@@ -12,6 +12,9 @@
 export const CHECKED_AT = '2026-10-12';
 export const CHECKED_LABEL = 'October 2026';
 
+const slothActiveMonthly = '₹399';
+const slothActiveYearly = '₹3,599';
+
 export const COMPETITORS = {
   calendly: {
     name: 'Calendly',
@@ -92,6 +95,24 @@ export const COMPETITORS = {
     sms: 'Via SMS provider integrations',
     commission: 'None',
     trial: null,
+  },
+  bookasloth: {
+    name: 'Book A Sloth',
+    path: '/compare/bookasloth-vs-meeticulous',
+    domain: 'bookasloth.com',
+    source: 'https://bookasloth.com/pricing',
+    checkedLabel: 'December 2026',
+    freePlan: 'Yes: unlimited bookings, 5% per paid booking',
+    paidFrom: `${slothActiveMonthly} / month or ${slothActiveYearly} / year (Sloth Active)`,
+    monthlyPrice: slothActiveMonthly,
+    yearlyPrice: slothActiveYearly,
+    currency: 'INR, GST included',
+    payments: 'UPI and cards via Razorpay',
+    upi: true,
+    whatsapp: 'Limited on Sloth, included on Sloth Active',
+    commission: '5% on Sloth, 0% on Sloth Active',
+    appointments: 'Available on both plans',
+    digitalProducts: '3 on Sloth, unlimited on Sloth Active',
   },
   topmate: {
     name: 'Topmate',

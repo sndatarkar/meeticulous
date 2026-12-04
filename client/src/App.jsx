@@ -92,6 +92,7 @@ const Compare        = lazy(() => import('./pages/Compare'));
 
 // Competitor comparison pages (/compare/*, formerly /lp/*). Pages not yet rebuilt
 // still draw their own header/footer and call useHideChrome() to drop the global nav.
+const BookASlothVsMeeticulous = lazy(() => import('./pages/compare/BookASlothVsMeeticulous'));
 const TopmateVsMeeticulous = lazy(() => import('./pages/compare/TopmateVsMeeticulous'));
 const CalendlyAlternative  = lazy(() => import('./pages/compare/CalendlyAlternative'));
 const SetmoreAlternative   = lazy(() => import('./pages/compare/SetmoreAlternative'));
@@ -700,6 +701,7 @@ function App() {
           {/* Public */}
           <Route path="/" element={<HomeGate />} />
           {/* Competitor comparison pages — live under the /compare hub. */}
+          <Route path="/compare/bookasloth-vs-meeticulous" element={<BookASlothVsMeeticulous />} />
           <Route path="/compare/topmate-alternative" element={<TopmateVsMeeticulous />} />
           <Route path="/compare/calendly-alternative" element={<CalendlyAlternative />} />
           <Route path="/compare/setmore-alternative" element={<SetmoreAlternative />} />
