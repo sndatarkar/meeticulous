@@ -98,6 +98,7 @@ const PRERENDER_ROUTES = [
   '/appointment-booking-software',
   '/compare/calendly-alternative',
   '/compare/topmate-alternative',
+  '/compare/bookasloth-vs-meeticulous',
   '/compare/setmore-alternative',
   '/compare/acuity-alternative',
   '/compare/simplybook-alternative',

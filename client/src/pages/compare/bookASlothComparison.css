@@ -1,0 +1,32 @@
+.book-a-sloth-comparison {
+  --duggu-tint: color-mix(in srgb, var(--duggu-orange) 14%, var(--duggu-cream));
+  --mt-maroon: var(--duggu-brown);
+  --color-ink: var(--duggu-brown);
+  --bg-page: var(--duggu-cream);
+  --bg-sunken: var(--duggu-tint);
+  --bg-blush: var(--duggu-tint);
+  --bg-brand: var(--duggu-brown);
+  --fg-1: var(--duggu-brown);
+  --fg-brand: var(--duggu-brown);
+  --fg-on-brand: var(--duggu-cream);
+  --fg-on-brand-2: var(--duggu-tint);
+  --border-1: color-mix(in srgb, var(--duggu-brown) 18%, var(--duggu-cream));
+  --border-2: color-mix(in srgb, var(--duggu-brown) 28%, var(--duggu-cream));
+  --border-strong: var(--duggu-brown);
+  --border-brand: var(--duggu-brown);
+  --action-primary: var(--duggu-brown);
+  --action-primary-hover: color-mix(in srgb, var(--duggu-brown) 87%, var(--duggu-orange));
+  --action-primary-press: color-mix(in srgb, var(--duggu-brown) 75%, var(--duggu-orange));
+  --action-secondary-hover: var(--duggu-tint);
+  --focus-ring-color: var(--duggu-brown);
+  --focus-ring: 0 0 0 3px var(--duggu-brown);
+}
+
+.book-a-sloth-comparison .mt-btn--secondary:active {
+  --_bg: var(--duggu-tint);
+}
+
+.book-a-sloth-comparison .mt-badge--brand {
+  background: var(--duggu-tint);
+  color: var(--duggu-brown);
+}
