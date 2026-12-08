@@ -1,0 +1,40 @@
+/* Social canvas tokens (px on the export canvas, not web layout). Direction: Slot + thread, see ../SOCIAL.md.
+   Not imported by styles.css: the website does not use these. Mirrors the social family in the Design System artifact. */
+:root {
+  --social-ig-feed-w: 1080px; /* Instagram feed post and carousel slide (primary). Key content inside the centre 1012px for the 3:4 grid crop. Width. */
+  --social-ig-feed-h: 1350px; /* Instagram feed post and carousel slide (primary). Key content inside the centre 1012px for the 3:4 grid crop. Height. */
+  --social-ig-square-w: 1080px; /* Instagram square post. Width. */
+  --social-ig-square-h: 1080px; /* Instagram square post. Height. */
+  --social-story-w: 1080px; /* Story, reel cover, WhatsApp status. Top 250 and bottom 340 stay empty. Width. */
+  --social-story-h: 1920px; /* Story, reel cover, WhatsApp status. Top 250 and bottom 340 stay empty. Height. */
+  --social-li-portrait-w: 1080px; /* LinkedIn portrait post and document carousel page. Width. */
+  --social-li-portrait-h: 1350px; /* LinkedIn portrait post and document carousel page. Height. */
+  --social-li-square-w: 1200px; /* LinkedIn square post. Width. */
+  --social-li-square-h: 1200px; /* LinkedIn square post. Height. */
+  --social-li-link-w: 1200px; /* LinkedIn link card. Headline only. Width. */
+  --social-li-link-h: 627px; /* LinkedIn link card. Headline only. Height. */
+  --social-x-w: 1600px; /* X post image. Width. */
+  --social-x-h: 900px; /* X post image. Height. */
+  --social-yt-thumb-w: 1280px; /* YouTube thumbnail. Bottom-right 260×110 stays clear. Width. */
+  --social-yt-thumb-h: 720px; /* YouTube thumbnail. Bottom-right 260×110 stays clear. Height. */
+  --social-avatar-w: 1080px; /* Profile avatar, circle crop, mark inside the centre 60%. Width. */
+  --social-avatar-h: 1080px; /* Profile avatar, circle crop, mark inside the centre 60%. Height. */
+  --social-margin: 72px; /* Text margin on 1080-wide canvases (64 story, 80 on 1200 and 1600 wide, 56 link card). */
+  --social-slot-inset: 40px; /* Gap between canvas edge and the slot. Story: top 250, bottom 340. */
+  --social-slot-radius: 64px; /* Slot corner on 1080-wide canvases (56 landscape small, 72 on 1200). EXTENSION of the radius scale. */
+  --social-slot-pad: 56px; /* Padding inside the slot (44 on landscape). */
+  --social-photo-radius: 48px; /* Photo and screenshot crop inside a slot. */
+  --social-safe-story-top: 250px; /* Story top zone kept empty for platform UI. */
+  --social-safe-story-bottom: 340px; /* Story bottom zone kept empty for platform UI. */
+  --social-type-stat: 300px; /* One number, Stat family only. Bricolage 800. */
+  --social-type-display-l: 120px; /* Cover and single-post headline. */
+  --social-type-display-m: 96px; /* Longer headline, story, square. */
+  --social-type-display-s: 72px; /* Carousel inner slide, link card, quote. */
+  --social-type-subhead: 44px; /* Step titles, names. Poppins 600. */
+  --social-type-body: 36px; /* Body. Never under 32px on any canvas. */
+  --social-type-meta: 32px; /* Time line, series marker, counter, pill. Poppins 600. */
+  --social-type-legal: 26px; /* Mandatory small print and source lines only. */
+  --social-dot: 44px; /* Booked dot, top-right of a maroon slot. */
+  --social-logo-w: 220px; /* Wordmark width on a 1080 canvas, bottom-left inside the slot. */
+  --social-mascot-max: 340px; /* Largest mascot width on a 1080 canvas (sources are 400px). */
+}

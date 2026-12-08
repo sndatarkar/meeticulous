@@ -13,5 +13,6 @@ user-invocable: true
 5. Use the official files in `assets/`. Never redraw the logo, the ee, the camera+calendar icon or the illustrations.
 6. Open `guidelines/*.html` in a browser for visual specimens of every foundation.
 7. When restructuring the website, follow `WEBSITE_MIGRATION.md` step by step.
+8. Social posts (Instagram, LinkedIn, X, YouTube, stories): follow `SOCIAL.md` and run its 12-point checklist.
 
 If invoked without a task, ask what the user wants to build (page, component, email, social, deck), then build it in this system.

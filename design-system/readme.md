@@ -11,7 +11,8 @@ Meeticulous is a scheduling and appointment-booking platform for professionals w
 
 ## Index
 - `styles.css`: the single entry point (imports only).
-- `tokens/`: `fonts` · `colors` · `typography` · `spacing` · `radius` · `elevation` · `stroke` · `motion` · `base`
+- `tokens/`: `fonts` · `colors` · `typography` · `spacing` · `radius` · `elevation` · `stroke` · `motion` · `base` · `social` (export-canvas sizes for social posts; not imported by `styles.css`)
+- `SOCIAL.md`: the social post system ("Slot + thread"): formats, type scale, placement rules, 15 template families, captions, pre-publish checklist, brief template.
 - `components/`: `components.css` (class layer) plus React primitives:
   - actions: **Button**, **IconButton**
   - forms: **Input**, **Select**, **Checkbox**, **Radio**, **Switch**
