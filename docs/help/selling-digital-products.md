@@ -1,5 +1,5 @@
 ---
-last_verified: 2026-12-08
+last_verified: 2026-12-09
 verified_against: server/controllers/productController.js
 product_area: digital-products
 ---
@@ -16,7 +16,7 @@ When someone buys, they get a secure download link automatically. Each link allo
 
 ## How many products can I sell?
 
-The number of digital products depends on your plan — the free tier includes a small number, and paid plans include more, up to unlimited on the top tier. See the [pricing](/pricing) page.
+As many as you like — digital products are **unlimited on both Starter and Pro**. See the [pricing](/pricing) page.
 
 ## A buyer says their link expired or hit the limit
 
@@ -44,7 +44,7 @@ After purchasing (or claiming a free product), customers receive a secure, token
 
 ## Is there a limit on downloading a Digital Product?
 
-Yes. Each secure link allows up to 3 downloads and **expires after 24 hours**. If it expires or the limit is reached, contact the creator for a new link.
+Yes. Each secure link allows up to 3 downloads and **expires after 24 hours**. If it expires or the limit is reached, use **Already purchased? Resend my download link** on the product's checkout page to get a fresh one.
 
 ## Can I sell paid Digital Products?
 
@@ -84,11 +84,11 @@ No. Only customers who purchased or claimed it receive a secure download link.
 
 ## Can I upload more than one Digital Product?
 
-Yes, depending on your plan's limits. Higher plans allow more.
+Yes. Digital products are unlimited on both plans.
 
 ## How many Digital Products can I create?
 
-It depends on your subscription plan — see the [pricing](/pricing) page. If you hit the limit, upgrade to add more.
+As many as you like — there's no limit on either plan. See the [pricing](/pricing) page.
 
 ## Can I replace the uploaded file after publishing?
 
@@ -148,7 +148,7 @@ If activation/deactivation is available, you can hide a product without deleting
 
 ## Why isn't my Digital Product visible on my profile?
 
-Make sure it published successfully and you haven't exceeded your plan limits. If it continues, contact Support.
+Make sure it published successfully and that the file is under 2 MB. If it continues, reach us from the [Help](/help) page.
 
 ## Can I sell the same Digital Product to multiple customers?
 
@@ -184,11 +184,11 @@ Yes. Payments for Digital Products contribute to your earnings, viewable from yo
 
 ## Is there any platform commission on Digital Product sales?
 
-Platform rules apply to transactions. For questions on commissions or payouts, check your earnings dashboard or contact Support.
+Yes. Meeticulous takes **12%** on Starter and **4%** on Pro. There's no Platform Fee for buyers on products. The payment gateway fee and TDS/TCS also apply. Your earnings dashboard shows the breakdown.
 
 ## Can I request a payout for my Digital Product earnings?
 
-Yes. Once your eligible balance meets the minimum withdrawal, submit a payout request from your dashboard.
+You don't need to request one — payouts are automatic, with no withdraw button. Your earnings go to your bank once your KYC is done and your payout account is active. See [Getting paid](/help/docs/getting-paid).
 
 ## What happens if I upload the wrong file?
 

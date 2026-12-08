@@ -13,19 +13,19 @@
   },
   {
     "pattern": "become a host",
-    "answer": "Start hosting from the [Become a host](/become-a-host) page in just **7 simple steps**.\n\n---\n\n**⭐ 1. Sign in with Google**  \nNo passwords. If you've booked as a guest before, use the same account.\n\n---\n\n**⭐ 2. Claim your username**  \nPick your public link, like `meeticulous.com/your-name`.\n\n---\n\n**⭐ 3. Verify WhatsApp**  \nReceive booking alerts and confirmations.\n\n---\n\n**⭐ 4. Complete your profile**  \nAdd your photo, bio, and profession.\n\n---\n\n**⭐ 5. Set your availability**  \nChoose when you're available for bookings.\n\n---\n\n**⭐ 6. Add your first service**  \nSet its name, duration, and price.\n\n---\n\n**⭐ 7. Choose a plan**  \nStart free with **Starter**, or upgrade to **Pro** for more features and **0% commission**.\n\n---\n\nYour page goes live once setup is complete. If you leave midway, just sign in again and continue where you left off.",
+    "answer": "Start hosting from the [Become a host](/become-a-host) page — after you sign in, it's **3 short screens**.\n\n---\n\n**⭐ Sign in with Google**  \nOr LinkedIn, if you see it. No passwords. If you've booked as a guest before, use the same account.\n\n---\n\n**⭐ 1. Your page**  \nConfirm your link, like `meeticulous.com/your-name`, and pick your profession.\n\n---\n\n**⭐ 2. First service**  \nName, length (15, 30, 45 or 60 min), price, and online / in person / both. You can skip this and add it later.\n\n---\n\n**⭐ 3. You're live**  \nOptional extras: turn on **WhatsApp booking alerts** and add a **cover photo**.\n\n---\n\nYou start on the free **Starter** plan automatically — no plan screen to get through. Upgrade to **Pro** any time from **Upgrade** in your dashboard. Leave midway? Sign in again and you pick up where you left off.",
     "enabled": true,
     "category": "General"
   },
   {
     "pattern": "booking kaise kare",
-    "answer": "Host ka page kholo, service select karo, date aur time choose karo, apni details bharo, aur payment karo (agar required ho).\n\nBooking confirm hote hi WhatsApp aur email par confirmation mil jayega. Apni saari bookings [My Bookings](/my-bookings) se manage kar sakte ho.",
+    "answer": "Host ka page kholo, service select karo, date aur time choose karo, apni details bharo, aur payment karo (agar required ho).\n\nBooking confirm hote hi email par confirmation mil jayega, aur WhatsApp par bhi jahan available ho. Apni saari bookings [My Bookings](/user/my-bookings) se manage kar sakte ho.",
     "enabled": true,
     "category": "General"
   },
   {
     "pattern": "booking kaise karen",
-    "answer": "Booking karna bilkul simple hai:\n\n1. Host ka page kholo (example: `meeticulous.com/their-name`) aur jo service chahiye wo select karo.\n2. Date aur time choose karo jo available ho.\n3. Apni details dalo. Agar account mein sign in nahi ho to hum WhatsApp aur email pe 6-digit code bhejenge confirm karne ke liye.\n4. Payment karo (agar service paid hai). Payment complete hote hi booking confirm ho jaata hai aur tume WhatsApp aur email pe confirmation mil jaata hai.\n\nFree service hai to payment step nahi hota — seedha confirm ho jaata hai.\n\nTeri bookings dekh sakte ho anytime [My Bookings](/my-bookings) page pe — phone number se sign in kar.",
+    "answer": "Booking karna bilkul simple hai:\n\n1. Host ka page kholo (example: `meeticulous.com/their-name`) aur jo service chahiye wo select karo.\n2. Date aur time choose karo jo available ho.\n3. Apni details dalo. Agar account mein sign in nahi ho to hum WhatsApp aur email pe 6-digit code bhejenge confirm karne ke liye (email abhi sabse reliable hai — spam bhi check karna).\n4. Payment karo (agar service paid hai). Payment complete hote hi booking confirm ho jaata hai aur email pe confirmation aata hai, WhatsApp pe bhi jahan available ho.\n\nFree service hai to payment step nahi hota — seedha confirm ho jaata hai.\n\nApni bookings anytime [My Bookings](/user/my-bookings) page pe dekh sakte ho — phone number se sign in karo.",
     "enabled": true,
     "category": "General"
   },
@@ -37,7 +37,19 @@
   },
   {
     "pattern": "can i get a refund",
-    "answer": "For any questions related to payments or refunds, please contact the Meeticulous Support Team. Share your Booking ID or Order ID, along with your registered email or phone number and a brief description of your issue. Our team will review your request and assist you as soon as possible.",
+    "answer": "Refunds are **automatic** when you cancel a paid booking — the money goes back to your original payment method.\n\n- Cancel **24+ hours** before the session: **100%** of the service price\n- **6–24 hours** before: **50%**\n- **Under 6 hours**: no refund\n\nThe Platform Fee and the gateway fee aren't refunded when you cancel. If the **host** cancels, you get everything back, fee included. Guest no-show: no refund. Host didn't show up or didn't deliver: email **team@meeticulous.com** within 7 days of the slot for a full refund.\n\nRefunds are started within **5–7 working days** and usually land in **5–10 working days**. Cancel from [My Bookings](/user/my-bookings) or the manage booking link in your confirmation email.\n\nNot received after that? Email **team@meeticulous.com** with your booking ID.",
+    "enabled": true,
+    "category": "General"
+  },
+  {
+    "pattern": "contact number",
+    "answer": "There's no phone line to call. Go to the [Help](/help) page and pick **chat**, **WhatsApp** or **email** — or write to **team@meeticulous.com** directly.\n\nInclude your booking ID (or your username, if you're a host) and we'll get back to you faster.",
+    "enabled": true,
+    "category": "General"
+  },
+  {
+    "pattern": "contact support",
+    "answer": "There's no phone line to call. Go to the [Help](/help) page and pick **chat**, **WhatsApp** or **email** — or write to **team@meeticulous.com** directly.\n\nInclude your booking ID (or your username, if you're a host) and we'll get back to you faster.",
     "enabled": true,
     "category": "General"
   },
@@ -61,7 +73,7 @@
   },
   {
     "pattern": "help with refund",
-    "answer": "Need a refund? Please contact the Meeticulous Support Team with your Booking ID, registered email/phone number, and the reason for your request. Our team will review your request based on the booking and refund policy and get back to you as soon as possible.",
+    "answer": "Refunds are **automatic** when you cancel a paid booking — the money goes back to your original payment method.\n\n- Cancel **24+ hours** before the session: **100%** of the service price\n- **6–24 hours** before: **50%**\n- **Under 6 hours**: no refund\n\nThe Platform Fee and the gateway fee aren't refunded when you cancel. If the **host** cancels, you get everything back, fee included. Guest no-show: no refund. Host didn't show up or didn't deliver: email **team@meeticulous.com** within 7 days of the slot for a full refund.\n\nRefunds are started within **5–7 working days** and usually land in **5–10 working days**. Cancel from [My Bookings](/user/my-bookings) or the manage booking link in your confirmation email.\n\nNot received after that? Email **team@meeticulous.com** with your booking ID.",
     "enabled": true,
     "category": "General"
   },
@@ -73,37 +85,37 @@
   },
   {
     "pattern": "how do i become a host?",
-    "answer": "Visit the [Become a host](/become-a-host) page and sign in with Google.\n\nThen choose your username, verify your WhatsApp number, set up your profile, availability, and first service, select a plan, and publish your page. Once setup is complete, you're ready to start accepting bookings.",
+    "answer": "Visit the [Become a host](/become-a-host) page and sign in with Google (or LinkedIn, if shown).\n\nThen it's three screens: **Your page** (confirm your link and pick your profession) → **First service** (name, length, price, online or in person — you can skip it) → **You're live** (optional WhatsApp booking alerts and a cover photo).\n\nYou start on the free Starter plan automatically, and can upgrade to Pro any time from **Upgrade** in your dashboard.",
     "enabled": true,
     "category": "General"
   },
   {
     "pattern": "how do i book a service",
-    "answer": "Booking on Meeticulous is straightforward. Here's how:\n\n1. Open the host's page (their link looks like `meeticulous.com/their-name`) and pick the service you want.\n2. Choose a date and time from the available slots shown.\n3. Enter your details. If you're not signed in, we'll send a 6-digit code to your phone via WhatsApp and email to confirm it's you.\n4. Pay for the service (if it has a price). Once payment goes through, your booking is confirmed and you get a confirmation by WhatsApp and email.\n\nYou don't need an account to book — it takes about a minute. If the service is free, there's no payment step and the booking confirms straight away. Everything you've booked lives on your My Bookings page, where you can reschedule or cancel anytime.",
+    "answer": "Booking on Meeticulous is straightforward. Here's how:\n\n1. Open the host's page (their link looks like `meeticulous.com/their-name`) and pick the service you want.\n2. Choose a date and time from the available slots shown.\n3. Enter your details. If you're not signed in, we'll send a 6-digit code by WhatsApp and email to confirm it's you.\n4. Pay for the service (if it has a price). Once payment goes through, your booking is confirmed and you get a confirmation by email, and on WhatsApp where available.\n\nYou don't need an account to book — it takes about a minute. If the service is free, there's no payment step and the booking confirms straight away. Everything you've booked lives on your [My Bookings](/user/my-bookings) page, where you can cancel — or reschedule, if your host is on Pro.",
     "enabled": true,
     "category": "General"
   },
   {
     "pattern": "how do i book a service?",
-    "answer": "Open the host's page, choose a service, pick an available date and time, enter your details, and complete payment (if required).\n\nYou'll receive a confirmation via WhatsApp and email. You can manage your bookings anytime from [My Bookings](/my-bookings).",
+    "answer": "Open the host's page, choose a service, pick an available date and time, enter your details, and complete payment (if required).\n\nYou'll receive a confirmation by email, and on WhatsApp where available. You can manage your bookings anytime from [My Bookings](/user/my-bookings).",
     "enabled": true,
     "category": "General"
   },
   {
     "pattern": "how do i cancel my booking?",
-    "answer": "Go to [My Bookings](/my-bookings), open the booking, and click **Cancel**.\n\nOnce cancelled, the booking can't be rescheduled. Refunds, if applicable, are handled by the host.",
+    "answer": "Go to [My Bookings](/user/my-bookings), open the booking, and tap **Cancel**. No login handy? The manage booking link in your confirmation email works too.\n\nFor a paid booking the refund is **automatic**, back to your original payment method: 100% of the service price if you cancel 24+ hours before, 50% at 6–24 hours, nothing under 6 hours. The Platform Fee isn't refunded.\n\nOnce cancelled, a booking can't be rescheduled — book a new time instead.",
     "enabled": true,
     "category": "General"
   },
   {
     "pattern": "how do i login",
-    "answer": "Depends on who you are.\n\n**As a guest** (booking a service): go to the [login page](/login), enter your phone number, and we'll send you a 6-digit code by WhatsApp and email. Enter the code and you're in. No password needed.\n\n**As a host** (publishing services): sign in with Google from the [Become a host](/become-a-host) page. That's it — no separate password to remember.",
+    "answer": "Depends on who you are.\n\n**As a guest** (booking a service): go to the [login page](/login), enter your phone number, and we'll send a 6-digit code on **WhatsApp**. Enter it and you're in. No password needed.\n\n**As a host** (publishing services): sign in with Google (or LinkedIn, if shown) from the [Become a host](/become-a-host) page to reach your dashboard. Hosts can also use phone login to open their guest space — it's the same account.",
     "enabled": true,
     "category": "General"
   },
   {
     "pattern": "how much is host+?",
-    "answer": "Host+ was an older plan — it's retired. Today there are just two:\n\n- **Starter** — ₹0 forever, 9% per paid appointment (12% on products, courses and memberships)\n- **Pro** — **₹199/month or ₹1,199/year** (about ₹3/day), **0% commission on appointments**, with no monthly limit, and 4% on products, courses and memberships\n\nPrices include GST. Yearly saves 50%. See [both plans](/pricing).",
+    "answer": "Host+ was an older plan — it's retired. Today there are just two:\n\n- **Starter** — ₹0 forever, 9% per paid appointment (12% on products, courses and memberships)\n- **Pro** — **₹199/month or ₹1,199/year** (about ₹3/day), **0% Meeticulous platform commission on appointments**, with no monthly limit, and 4% on products, courses and memberships\n\nPrices include GST. Yearly saves 50%. See [both plans](/pricing).",
     "enabled": true,
     "category": "General"
   },
@@ -115,7 +127,7 @@
   },
   {
     "pattern": "i cant log in",
-    "answer": "**Guests:** Go to the [Login](/login) page, enter your phone number, and verify the 6-digit code sent to your WhatsApp and email.\n\n**Hosts:** Sign in with Google from the [Become a host](/become-a-host) page.\n\nIf you still can't log in, visit the [Help](/help) page for support.",
+    "answer": "**Guests:** go to [Login](/login), enter your phone number, and enter the 6-digit code we send on **WhatsApp** — the login code goes to WhatsApp only, so check WhatsApp on that number. Codes last 10 minutes; use the newest one.\n\n**Hosts:** sign in with Google (or LinkedIn, if shown) from [Become a host](/become-a-host). Phone login at /login opens your guest space, not your dashboard.\n\nStill stuck? Reach us from the [Help](/help) page (chat, WhatsApp or email).",
     "enabled": true,
     "category": "General"
   },
@@ -127,31 +139,31 @@
   },
   {
     "pattern": "i want a refund",
-    "answer": "For any questions related to payments or refunds, please contact the Meeticulous Support Team. Share your Booking ID or Order ID, along with your registered email or phone number and a brief description of your issue. Our team will review your request and assist you as soon as possible.",
+    "answer": "Refunds are **automatic** when you cancel a paid booking — the money goes back to your original payment method.\n\n- Cancel **24+ hours** before the session: **100%** of the service price\n- **6–24 hours** before: **50%**\n- **Under 6 hours**: no refund\n\nThe Platform Fee and the gateway fee aren't refunded when you cancel. If the **host** cancels, you get everything back, fee included. Guest no-show: no refund. Host didn't show up or didn't deliver: email **team@meeticulous.com** within 7 days of the slot for a full refund.\n\nRefunds are started within **5–7 working days** and usually land in **5–10 working days**. Cancel from [My Bookings](/user/my-bookings) or the manage booking link in your confirmation email.\n\nNot received after that? Email **team@meeticulous.com** with your booking ID.",
     "enabled": true,
     "category": "General"
   },
   {
     "pattern": "i want my refund for service",
-    "answer": "For any questions related to payments or refunds, please contact the Meeticulous Support Team. Share your Booking ID or Order ID, along with your registered email or phone number and a brief description of your issue. Our team will review your request and assist you as soon as possible.",
+    "answer": "Refunds are **automatic** when you cancel a paid booking — the money goes back to your original payment method.\n\n- Cancel **24+ hours** before the session: **100%** of the service price\n- **6–24 hours** before: **50%**\n- **Under 6 hours**: no refund\n\nThe Platform Fee and the gateway fee aren't refunded when you cancel. If the **host** cancels, you get everything back, fee included. Guest no-show: no refund. Host didn't show up or didn't deliver: email **team@meeticulous.com** within 7 days of the slot for a full refund.\n\nRefunds are started within **5–7 working days** and usually land in **5–10 working days**. Cancel from [My Bookings](/user/my-bookings) or the manage booking link in your confirmation email.\n\nNot received after that? Email **team@meeticulous.com** with your booking ID.",
     "enabled": true,
     "category": "General"
   },
   {
     "pattern": "i want to change my number",
-    "answer": "**Guests:** update your phone number from your profile at [/user/profile](/user/profile) once you're signed in. Your WhatsApp number must stay verified to change account details.\n\n**Hosts:** your login is your Google account — to change the phone number on a host account, reach us from the [Help](/help) page.",
+    "answer": "**Guests:** your phone number is your sign-in identity, so it's read-only on your [profile](/user/profile). Email **team@meeticulous.com** from your registered email and we'll change it for you. Your name, photo and date of birth you can edit yourself.\n\n**Hosts:** your login is your Google account — to change the phone number on a host account, email team@meeticulous.com or reach us from the [Help](/help) page.",
     "enabled": true,
     "category": "General"
   },
   {
     "pattern": "is it free",
-    "answer": "Yep — **Starter is free forever**. No credit card needed.\n\nCatch: a **9% commission** per paid appointment (12% on products, courses and memberships) keeps it free. Want 0% on appointments? Upgrade to **Pro** (₹199/month or ₹1,199/year, incl. GST).\n\nDetails on the [pricing](/pricing) page.",
+    "answer": "Yep — **Starter is free forever**. No credit card needed.\n\nCatch: a **9% commission** per paid appointment (12% on products, courses and memberships) keeps it free. Want 0% Meeticulous platform commission on appointments? Upgrade to **Pro** (₹199/month or ₹1,199/year, incl. GST).\n\nDetails on the [pricing](/pricing) page.",
     "enabled": true,
     "category": "General"
   },
   {
     "pattern": "it works with whastapp",
-    "answer": "Yeah, Meeticulous uses WhatsApp to send you confirmations and the login code — but the actual booking happens on the web. You open a host's link in your browser, pick a time, enter your details, and pay. Then you get a confirmation message on WhatsApp and email.\n\nSo to be clear: the booking page itself is on the web, but WhatsApp is how we stay in touch about your booking.",
+    "answer": "Yeah, Meeticulous uses WhatsApp for the login code, booking alerts and (where available) confirmations — but the actual booking happens on the web. You open a host's link in your browser, pick a time, enter your details, and pay. Then you get a confirmation by email, and on WhatsApp where available.\n\nSo to be clear: the booking page itself is on the web, and WhatsApp is one of the ways we stay in touch about your booking.",
     "enabled": true,
     "category": "General"
   },
@@ -163,7 +175,7 @@
   },
   {
     "pattern": "notify",
-    "answer": "Not sure what you're looking for — do you mean notifications or reminders for your bookings? Or something else about Meeticulous?\n\nQuick rundown: **booking confirmations, reschedules, and cancellations** go out automatically by WhatsApp and email. **Reminders:** every plan sends a reminder 24 hours before a session; **Pro** adds a 1-hour reminder and reschedule alerts.\n\nWhat's the actual issue?",
+    "answer": "Not sure what you're looking for — do you mean notifications or reminders for your bookings? Or something else about Meeticulous?\n\nQuick rundown: **booking confirmations, reschedules, and cancellations** go out automatically by email, and on WhatsApp where available. **Reminders:** both plans send one 24 hours and one 1 hour before a session. On Starter, WhatsApp reminders are free for 60 days from the first confirmed booking; **Pro** keeps them on always and adds WhatsApp reschedule alerts.\n\nWhat's the actual issue?",
     "enabled": true,
     "category": "General"
   },
@@ -175,31 +187,31 @@
   },
   {
     "pattern": "paisa wapas chahiye",
-    "answer": "For any questions related to payments or refunds, please contact the Meeticulous Support Team. Share your Booking ID or Order ID, along with your registered email or phone number and a brief description of your issue. Our team will review your request and assist you as soon as possible.",
+    "answer": "Paid booking cancel karne par refund **automatic** hai — paisa usi payment method mein wapas jaata hai jisse pay kiya tha.\n\n- Session se **24+ ghante** pehle cancel: service price ka **100%**\n- **6–24 ghante** pehle: **50%**\n- **6 ghante se kam**: refund nahi\n\nPlatform Fee aur gateway fee cancel karne par wapas nahi hoti. **Host** cancel kare to poora paisa wapas, fee bhi. Aap nahi aaye to refund nahi. Host nahi aaya ya service nahi di — slot ke 7 din ke andar **team@meeticulous.com** pe email karo, poora refund milega.\n\nRefund **5–7 working days** mein start hota hai aur **5–10 working days** mein account mein aa jaata hai. Cancel [My Bookings](/user/my-bookings) se karo, ya confirmation email ke manage booking link se.\n\nItne din baad bhi nahi aaya? Apni booking ID ke saath **team@meeticulous.com** pe email karo.",
     "enabled": true,
     "category": "General"
   },
   {
     "pattern": "payments & refunds",
-    "answer": "For any questions related to payments or refunds, please contact the Meeticulous Support Team. Share your Booking ID or Order ID, along with your registered email or phone number and a brief description of your issue. Our team will review your request and assist you as soon as possible.",
+    "answer": "**Payment failed?** You're not charged for a failed attempt — just try again. A pending hold from your bank reverses on its own.\n\nRefunds are **automatic** when you cancel a paid booking — the money goes back to your original payment method.\n\n- Cancel **24+ hours** before the session: **100%** of the service price\n- **6–24 hours** before: **50%**\n- **Under 6 hours**: no refund\n\nThe Platform Fee and the gateway fee aren't refunded when you cancel. If the **host** cancels, you get everything back, fee included. Guest no-show: no refund. Host didn't show up or didn't deliver: email **team@meeticulous.com** within 7 days of the slot for a full refund.\n\nRefunds are started within **5–7 working days** and usually land in **5–10 working days**. Cancel from [My Bookings](/user/my-bookings) or the manage booking link in your confirmation email.\n\nNot received after that? Email **team@meeticulous.com** with your booking ID.",
     "enabled": true,
     "category": "General"
   },
   {
     "pattern": "plans pricing",
-    "answer": "Meeticulous has two plans:\n\n**Starter** — ₹0 forever, no credit card. Unlimited services, bookings and digital products, your booking page with UPI payments, 24-hour and 1-hour reminders, video courses and coupons. A **9% commission** applies per paid appointment (12% on products, courses and memberships).\n\n**Pro** — **₹199/month or ₹1,199/year** (incl. GST; yearly saves 50%). Everything in Starter plus **0% commission on appointments**, with no monthly limit, and 4% on products, courses and memberships, the full client CRM, guest self-reschedule and reschedule alerts, day-21 rebook automation, Creator Intelligence and priority support.\n\nFull comparison on the [pricing](/pricing) page.",
+    "answer": "Meeticulous has two plans:\n\n**Starter** — ₹0 forever, no credit card. Unlimited services, bookings and digital products (up to 2 free ₹0 services), your booking page with UPI payments, 24-hour and 1-hour reminders, video courses and coupons. A **9% commission** applies per paid appointment (12% on products, courses and memberships).\n\n**Pro** — **₹199/month or ₹1,199/year** (incl. GST; yearly saves 50%). Everything in Starter plus **0% Meeticulous platform commission on appointments**, with no monthly limit, and 4% on products, courses and memberships, the full client CRM, guest self-reschedule and reschedule alerts, day-21 rebook automation, Creator Intelligence and priority support. Gateway fee and TDS/TCS apply on both plans.\n\nPaying yearly and taking over about ₹1,110 a month in appointments? Pro already costs less than the 9%. Guests pay a ₹10 **Platform Fee** (GST included) only on appointments of ₹300 or more.\n\nFull comparison on the [pricing](/pricing) page.",
     "enabled": true,
     "category": "General"
   },
   {
     "pattern": "price",
-    "answer": "Depends on the plan.\n\n**Starter** is free forever — no upfront cost, 9% commission per paid appointment. **Pro** is ₹199/month or ₹1,199/year (incl. GST) with **0% commission on appointments**, however much you earn. Compare both on the [pricing](/pricing) page.\n\nYour guest pays a flat **₹10 booking fee, GST included**, on appointments of ₹300 or more — nothing on cheaper appointments, products, courses or memberships. It's shown at checkout and isn't charged to you.",
+    "answer": "Depends on the plan.\n\n**Starter** is free forever — no upfront cost, 9% commission per paid appointment. **Pro** is ₹199/month or ₹1,199/year (incl. GST) with **0% Meeticulous platform commission on appointments**, however much you earn (gateway fee and TDS/TCS still apply). Paying yearly and taking over about ₹1,110 a month in appointments? Pro already costs less than the 9%. Compare both on the [pricing](/pricing) page.\n\nYour guest pays a flat **₹10 Platform Fee, GST included**, on appointments of ₹300 or more — nothing on cheaper appointments, free services, products, courses or memberships. It's shown at checkout and isn't charged to you.",
     "enabled": true,
     "category": "General"
   },
   {
     "pattern": "reschedule or cancel",
-    "answer": "You can reschedule or cancel a booking from your **My Bookings** page.\n\n**To reschedule:** Open the booking, choose **Reschedule**, and pick a new time from the host's available slots. Your first reschedule is always free. Some hosts charge ₹10 for the second reschedule onward — you'll see that fee before you confirm. Many hosts don't charge at all.\n\n**To cancel:** Open the booking and choose **Cancel**. Only you or the host can cancel it. Note: once cancelled, you can't reschedule it — you'd need to book a new time instead. Cancelling doesn't automatically refund you; refunds are handled case by case.\n\nIf you see \"Reschedule is currently disabled\", the host has that turned off. Message them directly or reach us from the Help page to sort it out.",
+    "answer": "Both live on your [My Bookings](/user/my-bookings) page — or the manage booking link in your confirmation email, no login needed.\n\n**To reschedule:** open the booking and choose **Reschedule**. Self-serve rescheduling works when your **host is on Pro**. If you see \"This host doesn't offer self-serve rescheduling\", message the host — they can move it for you on any plan. Your first reschedule is free; from the second, a ₹10 fee applies only if the host has set one, and you'll see it before you confirm. Past bookings can't be changed.\n\n**To cancel:** open the booking and choose **Cancel**. Paid bookings refund automatically: 100% of the service price 24+ hours before, 50% at 6–24 hours, nothing under 6 hours (the Platform Fee isn't refunded). A cancelled booking can't be rescheduled.\n\nSeeing \"Reschedule is currently disabled\"? Rescheduling is paused across Meeticulous for now — message the host or reach us from the [Help](/help) page.",
     "enabled": true,
     "category": "General"
   },
@@ -211,7 +223,7 @@
   },
   {
     "pattern": "talk to a human",
-    "answer": "A human? Damn. I thought we had something special. 💔\nFine, you can [talk to our support team](/support). They'll take it from here.",
+    "answer": "A human? Damn. I thought we had something special. 💔\nFine — head to the [Help](/help) page and pick chat, WhatsApp or email, or write to team@meeticulous.com. They'll take it from here.",
     "enabled": true,
     "category": "General"
   },
@@ -223,7 +235,13 @@
   },
   {
     "pattern": "what does it cost",
-    "answer": "Our plans:\n\n- **Starter** — ₹0 forever (+9% per paid appointment)\n- **Pro** — ₹199/mo or ₹1,199/yr (~₹3/day), 0% on appointments, no limit\n\nPrices include GST. Yearly saves 50%. Taking over ₹1,110 a month in bookings? Pro already costs less than the 9%. [See both plans](/pricing).",
+    "answer": "Our plans:\n\n- **Starter** — ₹0 forever (+9% per paid appointment)\n- **Pro** — ₹199/mo or ₹1,199/yr (~₹3/day), 0% Meeticulous platform commission on appointments, no limit\n\nPrices include GST. Yearly saves 50%. Paying yearly and taking over about ₹1,110 a month in appointments? Pro already costs less than the 9%. Guests pay a ₹10 Platform Fee (GST included) only on appointments of ₹300 or more. [See both plans](/pricing).",
+    "enabled": true,
+    "category": "General"
+  },
+  {
+    "pattern": "who can see my details",
+    "answer": "When you book, the host sees your **name, email, phone number, booking time and any notes** you add.\n\n- Hosts on **Starter** see your phone number only from **15 minutes before** the session.\n- Hosts on **Pro** keep your details in their client book and can export them.\n\nNobody else sees them, and your data is never sold. More in [Is my payment and data safe?](/help/docs/is-my-payment-and-data-safe).",
     "enabled": true,
     "category": "General"
   }
