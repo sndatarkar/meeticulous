@@ -52,7 +52,7 @@ export const USE_CASES_CONFIG = [
   },
   {
     label: 'Fitness Trainers',
-    desc: 'Schedule personal and group sessions.',
+    desc: 'Schedule one-to-one sessions.',
     href: '/for/fitness',
     icon: Zap,
     category: 'fitness',

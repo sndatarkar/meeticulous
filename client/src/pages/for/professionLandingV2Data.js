@@ -131,7 +131,7 @@ export const V2_LANDING = {
         { title: 'Reviews & ratings', desc: 'Collect learner reviews that win the next enrolment.' },
         { title: 'Get discovered', desc: 'List your school on the Meeticulous Explore marketplace.' },
       ],
-      addons: ['Multiple instructors', 'Learner accounts', 'Recurring lesson slots', 'Custom booking rules'],
+      addons: ['Learner accounts', 'Digital products', 'Client CRM', 'Custom booking rules'],
     },
 
     // ── Before / After — the core pitch, as a comparison ──────────────────────
@@ -260,9 +260,9 @@ export const V2_LANDING = {
       titleAccent: 'not a long thread.',
       lead: 'Organisers compare a few venues in an afternoon and book the one that answers first. Meeticulous gives them live availability and a way to pay on the spot.',
       items: [
-        { title: 'Live availability', desc: 'Organisers see which halls and slots are free right now — no "let me check and get back to you".' },
+        { title: 'Live availability', desc: 'Organisers see which slots are free right now — no "let me check and get back to you".' },
         { title: 'Paid upfront', desc: 'The booking fee is collected online via UPI, card or netbanking, with a GST invoice. A date is held with money behind it, not a verbal yes.' },
-        { title: 'No double-booked dates', desc: 'Every hall locks the moment a slot is taken. One live calendar across every room you run.' },
+        { title: 'No double-booked dates', desc: 'A slot locks the moment it is taken, and Google Calendar sync blocks your busy times.' },
       ],
     },
 
@@ -272,7 +272,7 @@ export const V2_LANDING = {
       title: 'A booking in three steps.',
       steps: [
         { title: 'Share your link', desc: 'Put one link on your website, Google profile, venue listings and WhatsApp. Organisers need no app.' },
-        { title: 'They book & pay', desc: 'An organiser picks a hall and a slot, pays the fee online, and the date locks instantly.' },
+        { title: 'They book & pay', desc: 'An organiser picks a slot, pays the fee online, and the date locks instantly.' },
         { title: 'You just host', desc: 'It lands on your Google Calendar, reminders go out automatically, and the money is already in.' },
       ],
     },
@@ -285,14 +285,14 @@ export const V2_LANDING = {
       items: [
         { title: 'Online payments', desc: 'Collect the booking fee upfront by UPI, card or netbanking.' },
         { title: 'Hourly, half-day & full-day', desc: 'Price each hall by the slot length that suits it, from a one-hour boardroom to a full-day conference.' },
-        { title: 'Many halls, one calendar', desc: 'List every hall and room as its own service. Each locks separately when booked.' },
+        { title: 'One space, one calendar', desc: 'Built for one bookable hall per account. Each booking locks its slot so the date can never be sold twice.' },
         { title: 'WhatsApp + email reminders', desc: 'Automatic reminders go out before the event so timings and setup stay on track.' },
         { title: 'Google Calendar sync', desc: 'Busy times blocked, bookings added — never double-booked.' },
         { title: 'GST invoices', desc: 'A proper GST invoice for every payment — what corporate accounts teams ask for.' },
         { title: 'Reviews & ratings', desc: 'Collect organiser reviews that win the next booking.' },
         { title: 'Get discovered', desc: 'List your venue on the Meeticulous Explore marketplace.' },
       ],
-      addons: ['Recurring bookings', 'Corporate accounts', 'Multiple venues', 'Custom booking rules'],
+      addons: ['Guest accounts', 'Digital products', 'Client CRM', 'Custom booking rules'],
     },
 
     // ── Before / After — the core pitch, as a comparison ──────────────────────
@@ -309,7 +309,7 @@ export const V2_LANDING = {
       after: [
         'Live availability on one link, 24/7',
         'Fee paid upfront, GST invoice generated automatically',
-        'Each hall locks the instant a slot is booked',
+        'Each slot locks the instant it is booked',
         'Sales desk freed to handle the big enquiries',
       ],
     },
@@ -337,7 +337,7 @@ export const V2_LANDING = {
     faq: [
       { q: 'What is the best conference hall booking software in India?', a: 'Meeticulous lets organisers check live availability and book your conference hall, seminar room or boardroom online, pay the fee upfront via UPI or card, and get automatic reminders. It syncs with Google Calendar, generates GST invoices and charges 0% commission on paid plans.' },
       { q: 'Can I price halls by the hour, half day or full day?', a: 'Yes. Add each hall as a service with the duration and price that suits it — an hourly boardroom, a half-day seminar hall, a full-day conference hall. Organisers book the exact slot and pay upfront.' },
-      { q: 'Can I manage several halls on one booking page?', a: 'Yes. Add every hall or room as its own service with its own price. Each one locks separately when booked, and Google Calendar sync keeps your busy times blocked.' },
+      { q: 'Can I manage several halls on one booking page?', a: 'Not in parallel yet. Meeticulous is built for one bookable space per account: services on one account share a single calendar, so two halls cannot be booked for the same slot. Parallel booking across several halls is on our roadmap; until then a separate account per hall is the workaround. We would rather tell you upfront.' },
       { q: 'Do organisers need an app or account to book?', a: 'No. Organisers open your link, pick a hall and a slot, and pay. It works straight from your website, venue listing, Google profile or WhatsApp.' },
       { q: 'How much does it cost?', a: 'You can start free on Starter with a 9% Meeticulous platform commission per paid booking. Pro costs about ₹3.28 a day (billed yearly) and takes that commission to 0%; gateway charges and TDS/TCS apply separately.' },
     ],
@@ -450,7 +450,7 @@ export const V2_LANDING = {
         { title: 'Reviews & ratings', desc: 'Collect client reviews that win the next shoot.' },
         { title: 'Get discovered', desc: 'List your studio on the Meeticulous Explore marketplace.' },
       ],
-      addons: ['Recurring bookings', 'Client accounts', 'Multiple studios', 'Custom booking rules'],
+      addons: ['Client accounts', 'Digital products', 'Client CRM', 'Custom booking rules'],
     },
 
     // ── Before / After — the core pitch, as a comparison ──────────────────────
@@ -611,7 +611,7 @@ export const V2_LANDING = {
         { title: 'Reviews & ratings', desc: 'Collect client reviews that win the next enquiry.' },
         { title: 'Get discovered', desc: 'List your practice on the Meeticulous Explore marketplace.' },
       ],
-      addons: ['Recurring sessions', 'Client accounts', 'Group sessions', 'Custom booking rules'],
+      addons: ['Client accounts', 'Digital products', 'Client CRM', 'Custom booking rules'],
     },
 
     // ── Before / After — the core pitch, as a comparison ──────────────────────
@@ -776,7 +776,7 @@ export const V2_LANDING = {
         { title: 'Reviews & ratings', desc: 'Collect reviews from people you have worked with to win the next booking.' },
         { title: 'Get discovered', desc: 'List yourself on the Meeticulous Explore marketplace.' },
       ],
-      addons: ['Session packs', 'Recurring mentoring', 'Fan accounts', 'Custom booking rules'],
+      addons: ['Fan accounts', 'Digital products', 'Client CRM', 'Custom booking rules'],
     },
 
     // ── Before / After — the core pitch, as a comparison ──────────────────────
@@ -942,7 +942,7 @@ export const V2_LANDING = {
         { title: 'Reviews & ratings', desc: 'Collect parent and student reviews that bring in the next enquiry.' },
         { title: 'Get discovered', desc: 'List your classes on the Meeticulous Explore marketplace.' },
       ],
-      addons: ['Recurring weekly classes', 'Student accounts', 'Batch bookings', 'Custom booking rules'],
+      addons: ['Student accounts', 'Digital products', 'Client CRM', 'Custom booking rules'],
     },
 
     // ── Before / After — the core pitch, as a comparison ──────────────────────
@@ -1104,7 +1104,7 @@ export const V2_LANDING = {
         { title: 'GST invoices', desc: 'A proper GST invoice is generated for every payment automatically.' },
         { title: 'Reviews & discovery', desc: 'Collect student reviews and get listed on the Meeticulous Explore marketplace.' },
       ],
-      addons: ['Recurring weekly lessons', 'Student accounts', 'Lesson packs', 'Custom booking rules'],
+      addons: ['Student accounts', 'Digital products', 'Client CRM', 'Custom booking rules'],
     },
 
     // ── Before / After — the core pitch, as a comparison ──────────────────────
@@ -1269,7 +1269,7 @@ export const V2_LANDING = {
         { title: 'Reviews & ratings', desc: 'Collect learner reviews that build trust with your next student.' },
         { title: 'Get discovered', desc: 'List your lessons on the Meeticulous Explore marketplace.' },
       ],
-      addons: ['Lesson packs', 'Recurring weekly slots', 'Learner accounts', 'Custom booking rules'],
+      addons: ['Learner accounts', 'Digital products', 'Client CRM', 'Custom booking rules'],
     },
 
     // ── Before / After — the core pitch, as a comparison ──────────────────────
@@ -1400,7 +1400,7 @@ export const V2_LANDING = {
       items: [
         { title: 'Self-serve booking', desc: 'Members pick a desk, cabin or room and a time from your live availability — no calls, no WhatsApp back-and-forth.' },
         { title: 'Paid upfront', desc: 'The fee is collected at booking via UPI, card or netbanking, with a GST invoice. No chasing payments at month-end.' },
-        { title: 'Never double-booked', desc: 'Every seat and room locks the moment it is taken. One live calendar across your whole floor.' },
+        { title: 'Never double-booked', desc: 'A slot locks the moment it is taken, and Google Calendar sync blocks your busy times.' },
       ],
     },
 
@@ -1430,7 +1430,7 @@ export const V2_LANDING = {
         { title: 'Reviews & ratings', desc: 'Collect member reviews that win the next booking.' },
         { title: 'Get discovered', desc: 'List your space on the Meeticulous Explore marketplace.' },
       ],
-      addons: ['Recurring desk plans', 'Member accounts', 'Team bookings', 'Custom booking rules'],
+      addons: ['Member accounts', 'Digital products', 'Client CRM', 'Custom booking rules'],
     },
 
     // ── Before / After — the core pitch, as a comparison ──────────────────────
@@ -1447,7 +1447,7 @@ export const V2_LANDING = {
       after: [
         'One link takes every desk and room booking',
         'Fee paid upfront, GST invoice generated automatically',
-        'Each seat and room locks the instant it is booked',
+        'Each slot locks the instant it is booked',
         'Front desk freed to actually host members',
       ],
     },
@@ -1474,7 +1474,7 @@ export const V2_LANDING = {
     // ── FAQ (drives FAQPage schema) ───────────────────────────────────────────
     faq: [
       { q: 'What is the best coworking space booking software in India?', a: 'Meeticulous lets your members book hot desks, private cabins and meeting rooms online, pay the fee upfront via UPI or card, and get automatic WhatsApp and email reminders. It syncs with Google Calendar, generates GST invoices and charges 0% commission on paid plans.' },
-      { q: 'Can members book meeting rooms by the hour?', a: 'Yes. Add each meeting room as an hourly service; members pick the exact slot they need and pay for it upfront. The room locks instantly so it can never be double-booked.' },
+      { q: 'Can members book meeting rooms by the hour?', a: 'Yes. Add each meeting room as an hourly service; members pick the exact slot they need and pay for it upfront. The slot locks instantly so it can never be double-booked. Meeticulous is built for one bookable space per account, so each room you rent out in parallel needs its own account for now.' },
       { q: 'Can I sell day passes and hot desks without a membership?', a: 'Yes. Offer a day pass or hot-desk service that anyone can book and pay for online — no membership, no sign-up call needed.' },
       { q: 'Do members need an app or account to book?', a: 'No. Members open your link, pick a desk or room, and pay. It works straight from your website, Google profile or WhatsApp.' },
       { q: 'How much does it cost?', a: 'You can start free on Starter with a 9% Meeticulous platform commission per paid booking. Pro costs about ₹3.28 a day (billed yearly) and takes that commission to 0%; gateway charges and TDS/TCS apply separately.' },
@@ -1574,14 +1574,14 @@ export const V2_LANDING = {
       items: [
         { title: 'Advance payments', desc: 'Collect an advance or the full fee at booking via UPI, card or netbanking.' },
         { title: 'Time-zone aware slots', desc: 'Clients see your real free slots in their own time zone — no maths, no back-and-forth.' },
-        { title: 'Paid discovery calls', desc: 'A small paid or deposit slot means only serious prospects book your time.' },
+        { title: 'Paid discovery calls', desc: 'A small paid slot means only serious prospects book your time.' },
         { title: 'WhatsApp + email reminders', desc: 'Reminders send themselves before every call — you never chase a client.' },
         { title: 'Google Calendar sync', desc: 'Busy times blocked, bookings added — never double-booked across clients.' },
         { title: 'GST invoices', desc: 'A proper GST invoice is generated for every payment automatically.' },
         { title: 'A branded booking page', desc: 'A clean page with Razorpay checkout — the polish that wins better-paying clients.' },
         { title: 'Client details stay private', desc: 'Encrypted, access-controlled and never sold. Your client list belongs to you alone.' },
       ],
-      addons: ['Packages & retainers', 'Digital products', 'Client CRM', 'Custom booking rules'],
+      addons: ['Client accounts', 'Digital products', 'Client CRM', 'Custom booking rules'],
     },
 
     // ── With / without (from the v1 pain points) ──────────────────────────────
@@ -1614,7 +1614,7 @@ export const V2_LANDING = {
       { q: 'What is the best booking and payment software for freelancers in India?', a: 'Meeticulous is built for Indian freelancers — clients book calls online, pay an advance or full fee upfront via UPI or card, and get automatic reminders. It syncs with your calendar, handles GST invoices and charges 0% commission on paid plans.' },
       { q: 'Can I collect an advance payment when a client books?', a: 'Yes. Your fee is shown on the booking page and collected at checkout through Razorpay (UPI, cards, netbanking) before the call. You can take an advance or the full amount upfront.' },
       { q: 'Does it handle clients in other time zones?', a: 'Yes. Your availability is shown in each client’s own time zone, and Google Calendar busy-time blocking keeps your real free slots accurate — so overseas clients book without any back-and-forth.' },
-      { q: 'How does it reduce no-shows on discovery calls?', a: 'Automatic email and WhatsApp reminders go out before every call, and making the slot paid or deposit-based means only serious prospects book your time.' },
+      { q: 'How does it reduce no-shows on discovery calls?', a: 'Automatic email and WhatsApp reminders go out before every call, and making the slot paid means only serious prospects book your time.' },
       { q: 'How much does it cost?', a: 'You can start free with a 9% commission per paid appointment. Pro costs about ₹3.28 a day (billed yearly) and takes Meeticulous platform commission on appointments to 0%; gateway charges and TDS/TCS apply separately.' },
       { q: 'Is it suitable for designers, developers, writers and consultants?', a: 'Yes. Any freelancer who sells booked time — designers, developers, writers, marketers, video editors and consultants — can use Meeticulous to run bookings and payments from one professional link.' },
     ],

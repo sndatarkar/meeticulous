@@ -50,7 +50,6 @@ import { FREE_PLAN, PREMIUM_PLAN, PREMIUM_ANNUAL_SAVE_PCT } from '../../data/pla
 import razorpayLogo from '../enterprise-v2/assets/logo/razorpay.png';
 import outlookLogo from '../enterprise-v2/assets/logo/outlook.svg';
 import meetLogo from '../enterprise-v2/assets/logo/meet.svg';
-import zoomLogo from '../enterprise-v2/assets/logo/zoom.svg';
 import calendarLogo from '../enterprise-v2/assets/logo/calendar.svg';
 import OperatorCredit from '../../components/common/OperatorCredit';
 import PageGuides from '../../components/common/PageGuides';
@@ -105,7 +104,6 @@ const TOOLS = [
   { name: 'Google Calendar', logo: calendarLogo, sub: 'Busy times blocked, bookings added to your calendar' },
   { name: 'WhatsApp', logo: WHATSAPP_LOGO, sub: 'Send reminders and updates' },
   { name: 'Google Meet', logo: meetLogo, sub: 'Auto-add a video link to every reading' },
-  { name: 'Zoom', logo: zoomLogo, sub: 'Share meeting links automatically' },
   { name: 'Outlook', logo: outlookLogo, sub: 'Keep your calendar in sync' },
   { name: 'Razorpay', logo: razorpayLogo, sub: 'Payments, refunds and GST invoices' },
 ];
@@ -145,7 +143,7 @@ const TRUST_STRIP = [
   { icon: BadgePercent, value: '0%', label: 'Meeticulous platform commission on Pro' },
   { icon: Receipt, value: 'GST invoices', label: 'Tax invoices generated automatically' },
   { icon: Lock, value: 'UPI + Cards', label: 'Razorpay signature-verified payments' },
-  { icon: MapPin, value: 'Made in India', label: 'Hosted in Mumbai · DPDP Act 2023 aligned' },
+  { icon: MapPin, value: 'Made in India', label: 'Encrypted in transit and at rest · DPDP Act 2023' },
 ];
 
 const FAQ = [
@@ -154,7 +152,7 @@ const FAQ = [
   { q: 'Can I share my booking link on Instagram and WhatsApp?', a: 'Yes. Your booking link works anywhere — put it in your Instagram bio, share it on WhatsApp status, in your email signature or on your website. One link handles every booking request.' },
   { q: 'Can I send WhatsApp reminders?', a: 'Yes. Meeticulous sends automatic booking confirmations and reminders over WhatsApp and email before each session, which cuts no-shows. WhatsApp reminders are included on the Pro plan (and free for your first two months on the Starter plan).' },
   { q: 'Can I collect the consultation fee upfront?', a: 'Yes. Collect your fee before the session through Razorpay — UPI, cards or netbanking. Upfront payment ends no-shows, and a GST invoice is generated automatically for every paid booking.' },
-  { q: 'Can I offer readings online and in person?', a: 'Yes. Offer online sessions with automatic Google Meet or Zoom links, or mark a service as in-person at your space — or both. Seekers pick the mode that suits them.' },
+  { q: 'Can I offer readings online and in person?', a: 'Yes. Offer online sessions with automatic Google Meet links, or mark a service as in-person at your space — or both. Seekers pick the mode that suits them.' },
   { q: 'Can I manage multiple services?', a: 'Yes. Create as many services as you need — horoscope readings, love and career guidance, Vastu, numerology, puja and remedies — each with its own duration, price and availability.' },
   { q: 'Do I need any technical knowledge?', a: 'No. Setup takes minutes and needs no technical skills. You add your services and hours, and your booking page is ready to share — your clients need nothing more than the link.' },
   { q: 'Is there a free plan?', a: 'Yes. The Starter plan is free forever — an online booking page, unlimited services and bookings, UPI payments, 24-hour and 1-hour reminders and GST invoices — with a 9% commission per paid appointment. Pro takes appointment commission to 0% and adds WhatsApp automation and growth tools.' },
