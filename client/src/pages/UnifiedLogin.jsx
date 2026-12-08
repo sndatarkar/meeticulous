@@ -106,8 +106,18 @@ const UnifiedLogin = () => {
   const [view, setView] = useState(() => initialView(location.search, location.pathname));
 
   // Honour ?redirect= only for internal single-slash paths (avoid open-redirects).
-  const rawRedirect = searchParams.get("redirect") || "";
-  const redirectTo = isInternalPath(rawRedirect) ? rawRedirect : "/user";
+  // `?next=` is an older spelling some pages still send (ProfileTabs, CoursePage).
+  const rawRedirect = searchParams.get("redirect") || searchParams.get("next") || "";
+  const hasReturn = isInternalPath(rawRedirect);
+  const redirectTo = hasReturn ? rawRedirect : "/user";
+
+  // Host login leaves the app for Google/LinkedIn, which drops the query string.
+  // Stash the return path where GoogleAuthDone / LinkedinAuthDone read it, so a
+  // host who signs in from /community lands back on /community.
+  useEffect(() => {
+    if (!hasReturn) return;
+    try { sessionStorage.setItem("mt_after_host_login", rawRedirect); } catch { /* storage blocked */ }
+  }, [hasReturn, rawRedirect]);
 
   const [busy, setBusy] = useState(false);
   // Guest OTP state
@@ -132,7 +142,7 @@ const UnifiedLogin = () => {
   useEffect(() => {
     if (!user || justLoggedIn.current) return;
     if (view === "host") {
-      if (mode === "hosting" || user.role === "superadmin") navigate("/dashboard", { replace: true });
+      if (mode === "hosting" || user.role === "superadmin") navigate(hasReturn ? rawRedirect : "/dashboard", { replace: true });
       else logout({ to: "/login?as=host" });
     } else {
       if (mode === "traveling") navigate(redirectTo, { replace: true });
