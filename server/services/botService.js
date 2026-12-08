@@ -329,26 +329,32 @@ const normalize = (s) => String(s || '').toLowerCase().replace(/[^\w\s]/g, ' ').
 // prices are GST-inclusive, matching client/src/data/plans.js (pricing v2: ₹199/₹1,199).
 // Update here if the pricing page changes.
 const PRICING = {
-  free:    '**Starter — ₹0, free forever.** Unlimited services and bookings, your booking page, UPI payments and 24-hour + 1-hour reminders. We take 9% on appointments (12% on products, courses and memberships) only when you actually get paid. [Start free](/pricing).',
-  premium: '**Pro — about ₹3 a day.** ₹1,199/year (save 50%), or ₹199/month. 0% commission on appointments with no monthly limit, 4% on products, courses and memberships, plus the full Client CRM, rebook automation and priority support. All prices include GST. [Go Premium](/pricing).',
+  free:    '**Starter — ₹0, free forever.** Unlimited services and bookings, your booking page, UPI payments and 24-hour + 1-hour reminders. We take 9% on appointments (12% on products, courses and memberships) only when you actually get paid. Your guest pays a ₹10 Platform Fee (GST included) on appointments of ₹300 or more — it isn\'t taken from you. [Start free](/pricing).',
+  premium: '**Pro — about ₹3 a day.** ₹1,199/year (save 50%), or ₹199/month. 0% Meeticulous platform commission on appointments with no monthly limit, 4% on products, courses and memberships, plus the full Client CRM, rebook automation and priority support. All prices include GST. [See Pro](/pricing).',
 };
 // Pricing intent — deliberately excludes bare "plan"/"plans" so it doesn't hijack
 // plan-management questions ("how do I change my plan"). Plan name alone isn't enough.
-const PRICING_INTENT = /\bpric\w*|\bcosts?\b|\bcharges?\b|\bfees?\b|\bhow much\b|\bper (?:month|year)\b|\bmonthly\b|\byearly\b|\bannual\b|\bsubscription\b|\bupgrade\b|\brupees?\b|\brs\b/;
+// Commission/percent/"cut" (and common typos: "charg", "commision") are pricing too —
+// "do u charg commision from sellers" fell through to the model, which said Starter is 0%.
+const PRICING_INTENT = /\bpric\w*|\bcosts?\b|\bcharg\w*|\bfees?\b|\bhow much\b|\bper (?:month|year)\b|\bmonthly\b|\byearly\b|\bannual\b|\bsubscription\b|\bupgrade\b|\brupees?\b|\brs\b|\bcomm?iss?ions?\b|\bpercent\w*|\bcut\b/;
 const pricingReply = (question) => {
   const nq = normalize(question);
   if (!nq) return null;
   const raw = String(question || '').toLowerCase();
-  if (!PRICING_INTENT.test(nq) && !raw.includes('₹')) return null;
+  if (!PRICING_INTENT.test(nq) && !raw.includes('₹') && !raw.includes('%')) return null;
   // Legacy tier names still arrive from older blog posts and comparison pages,
   // so they route to the plan that replaced them rather than falling through.
-  if (/\bpro\b/.test(nq) || nq.includes('active') || nq.includes('premium') || nq.includes('studio')
-      || /\bhost\b/.test(nq) || raw.includes('host+') || nq.includes('host plus')) return PRICING.premium;
-  if (nq.includes('free') || nq.includes('starter')) return PRICING.free;
+  // NOT bare "host": every host asking about Starter says "host", and that word used to
+  // route "how much does a host pay on Starter" to the Pro (0%) answer.
+  const asksPro = /\bpro\b/.test(nq) || nq.includes('active') || nq.includes('premium') || nq.includes('studio')
+      || raw.includes('host+') || nq.includes('host plus');
+  const asksFree = nq.includes('free') || nq.includes('starter');
+  if (asksPro && !asksFree) return PRICING.premium;
+  if (asksFree && !asksPro) return PRICING.free;
   return 'Two plans, that\'s it:\n\n' +
     '- **Starter** — ₹0 forever. Unlimited services and bookings; we take 9% on appointments only when you get paid.\n' +
     '- **Pro** — about ₹3/day. ₹1,199/yr (save 50%) or ₹199/mo, and appointment commission drops to 0%.\n\n' +
-    'All prices include GST. Taking over ₹1,110 a month in bookings? Pro already costs you less than the 9%. [See both plans](/pricing).';
+    'All prices include GST. Paying yearly? Pro costs less than Starter\'s 9% once you take about ₹1,110 a month in appointments (about ₹2,210 on monthly Pro). [See both plans](/pricing).';
 };
 
 // A canned FAQ answers only when its pattern IS most of the question, on whole words.
