@@ -194,6 +194,7 @@ app.use('/api/feature-flags',  require('./routes/featureFlagRoutes'));
 app.use('/api/notifications', require('./routes/notificationWebhookRoutes')); // public AiSensy webhook (secret-gated)
 app.use('/api/webhooks',      require('./routes/webhookRoutes')); // public provider webhooks (Resend, Svix-signed)
 app.use('/api/notifications', require('./routes/notificationRoutes'));         // in-app feed (bell panel, auth-gated)
+app.use('/api/push',          require('./routes/pushRoutes'));                 // Web Push device registration (web_push flag)
 app.use('/api/email',         require('./routes/emailRoutes')); // public unsubscribe (signed-token gated)
 app.use('/api/contact',       require('./routes/contactRoutes')); // public contact form → support email
 app.use('/api/bot',           require('./routes/botRoutes')); // public "Tithi" support bot (grounded on docs/)

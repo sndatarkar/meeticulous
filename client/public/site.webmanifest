@@ -1,7 +1,10 @@
 {
+  "id": "/",
   "name": "Meeticulous",
   "short_name": "Meeticulous",
   "description": "Booked & paid at 0% commission — the calm booking + payments platform for India.",
+  "start_url": "/",
+  "scope": "/",
   "icons": [
     {
       "src": "/web-app-manifest-192x192.png",
