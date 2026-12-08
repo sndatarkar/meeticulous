@@ -4,6 +4,33 @@ All significant changes are recorded here by sprint. Most recent first.
 
 ---
 
+## [Release 2026-12, ship of 2026-12-08] — main `23d6b7a8` (release PRs #509 + #513)
+
+### Added
+- Book A Sloth alternative page — `/compare/bookasloth-vs-meeticulous`, in the sitemap; plan figures read from `PLAN_MATRIX` (#494, #496).
+- Host Lab mobile Money tab, catalog icons, Intel/Money V2 tweaks (#494).
+- Loop & Slot email system — all 94 templates on generated design tokens, shared components, one-sign header, cream footer with Help/Privacy/Terms/Refunds, brand guard. Send paths, event keys and senders unchanged (#511).
+- Logged-in product tracking — named funnel events, richer PostHog identify (no phone/DOB), and PostHog session replay on `/dashboard`, `/user`, `/vendor-register` (Analytics consent only, 50% sampled, all inputs masked). Privacy page updated; event dictionary in `docs/tracking-plan.md` (#507).
+
+### Changed
+- Product checkout refresh — searchable Indian-state dropdown restored (canonical `INDIAN_STATES`), billing address carried to the GST invoice, Platform Fee and "GST on Platform Fee" on separate rows (#494, #496).
+- Free downloads now validate and store the buyer's state (`product_purchases.buyer_state`).
+- Mascots renamed everywhere, including `/agents`: Tara (purple), Rupy (orange, was Duggu), Ankur (green), Pal (blue); image files renamed to `mascot-{tara,rupy,ankur,pal}.png` (#496, #504).
+- Pricing copy on compare and feature pages: Starter 9% on appointments, 12% on products/courses/memberships; Pro 0% on appointments, 4% on products (#496).
+- Two nudge emails and FOUNDING_SPOTS_LOW drop the last banned pricing claims; they now say "0% Meeticulous platform commission on appointments" (#508).
+- Email copy synced to the DB on Render boot (`templateSync`); admin-edited templates kept.
+
+### Fixed
+- Website build: extensionless `themeUtils` imports in plain `.js` data files crashed `prerender.mjs` under Node ESM while Vite and CI passed (#510, #512).
+- Pre-render ran out of time: Vercel `PRERENDER_POOL` set back from 10 to 4. The build now finishes all 269 routes in 18.8 min with 0 over budget (env change, no PR).
+- `money.mobile.css`: 76 hard-coded colours replaced with design tokens (#496).
+
+### Note
+- meeticulous.com had been serving the 2026-11-28 build until this ship: the website builds of `91643da2` (12:12, 12:53) and `58c7ddc0` all failed. The API (Render) was not affected.
+- Entries for 2026-11-16 → 2026-12-07 are not written yet.
+
+---
+
 ## [Release 2026-11, week of 2026-11-09] — 2026-11-14 (DISHA draft, sourced from merged commits)
 
 ### Added
