@@ -323,6 +323,14 @@ export const AuthProvider = ({ children }) => {
     // (its login link carries ?redirect=). Private spaces keep the old doors.
     const { pathname, search } = window.location;
     const isPrivate = /^\/(dashboard|user|admin|super-dashboard|vendor-register|onboarding|kyc|login|login-as-vendor|auth)(\/|$)/.test(pathname);
+    // Stop this device's booking pushes for the account being left (while the
+    // session can still authenticate the DELETE). Capped so logout never hangs.
+    if ('serviceWorker' in navigator) {
+      await Promise.race([
+        import('../utils/push').then((m) => m.disablePush()).catch(() => {}),
+        new Promise((r) => setTimeout(r, 1500)),
+      ]);
+    }
     await clearSession();
     window.location.assign(opts.to || (!isPrivate ? pathname + search : wasHost ? '/login?as=host' : '/'));
   };
