@@ -100,7 +100,7 @@ const TOOLS_LEFT = [
   { name: 'Player Records', logo: '/favicon.svg', sub: 'Every regular, note and history in one place' },
 ];
 const TOOLS_RIGHT = [
-  { name: 'Razorpay', logo: razorpayLogo, sub: 'Online payments, refunds and GST invoices' },
+  { name: 'Razorpay', logo: razorpayLogo, sub: 'Online payments and refunds' },
   { name: 'PhonePe', logo: '/images/logos/phonepe.svg', sub: 'Accept instant UPI payments' },
   { name: 'Gmail', logo: '/images/logos/gmail.svg', sub: 'Booking confirmation emails, automatic' },
 ];
@@ -147,12 +147,12 @@ const TRUST_STRIP = [
 const FAQ = [
   { q: 'Is Meeticulous good for a turf or sports arena?', a: 'Yes. If you run a bookable ground or court — box cricket, football turf, a badminton or pickleball court — you get an online booking page where players pick an open slot and pay upfront, with automatic WhatsApp reminders. It works best for a single bookable facility per account (see the multi-court question below).' },
   { q: 'Can players book my ground by the hour?', a: 'Yes. Set your operating hours (say 6 AM to 11 PM) and a slot length such as 60 minutes, and players can book back-to-back hourly slots like 7–8 PM or 8–9 PM themselves — no calls or waiting for a reply.' },
-  { q: 'Can I take payment online before they play?', a: 'Yes. Collect the full slot fee upfront through Razorpay — UPI, cards or netbanking — at the time of booking. A GST invoice is generated automatically for every paid booking.' },
+  { q: 'Can I take payment online before they play?', a: 'Yes. Collect the full slot fee upfront through Razorpay — UPI, cards or netbanking — at the time of booking.' },
   { q: 'Can I send WhatsApp reminders?', a: 'Yes. Meeticulous sends automatic booking confirmations and reminders over WhatsApp and email before each slot, which cuts no-shows. WhatsApp reminders are included on the Pro plan (and free for your first two months on the Starter plan).' },
   { q: 'What if I run more than one turf or court?', a: 'Right now Meeticulous is built for a single bookable ground or court per account — two facilities on one account share the same calendar, so they cannot be booked in parallel. If you run a multi-court arena, true parallel-court booking is on our roadmap; in the meantime a separate account per court is the workaround. We would rather tell you this upfront than have it surprise you after setup.' },
   { q: 'Can I set different prices for peak and off-peak hours?', a: 'Each service has its own fixed price, so automatic time-based (peak vs off-peak) pricing is not built yet. You can create separate listings — for example an off-peak morning slot and an evening slot at different prices — as a manual workaround.' },
   { q: 'Do I need any technical knowledge?', a: 'No. Setup takes minutes and needs no technical skills. You add your ground, slots and availability, and your booking page is ready to share — players need nothing more than the link.' },
-  { q: 'Is there a free plan?', a: 'Yes. The Starter plan is free forever — an online booking page, unlimited slots and bookings, UPI payments, 24-hour and 1-hour reminders and GST invoices — with a 9% commission per paid appointment. Pro takes appointment commission to 0% and adds WhatsApp automation and growth tools.' },
+  { q: 'Is there a free plan?', a: 'Yes. The Starter plan is free forever — an online booking page, unlimited slots and bookings, UPI payments, and 24-hour and 1-hour reminders — with a 9% commission per paid appointment. Pro takes appointment commission to 0% and adds WhatsApp automation and growth tools.' },
 ];
 
 const FOOTER_COLS = [
@@ -420,7 +420,7 @@ export default function SportsTurf() {
                 <span style={{ color: '#A3E635' }}>sports turfs and arenas</span> with open slots.
               </Reveal>
               <Reveal as="p" instant delay={0.05} className="mx-auto mt-5 max-w-xl text-base leading-relaxed text-white/70 sm:text-lg lg:mx-0">
-                Meeticulous is booking software for sports turfs and arenas — players see open slots, book and pay online for box cricket, football turf and courts, with reminders and GST invoices.
+                Meeticulous is booking software for sports turfs and arenas — players see open slots, book and pay online for box cricket, football turf and courts, with reminders.
               </Reveal>
               <Reveal instant delay={0.1} className="mt-8 flex flex-col items-center gap-3 sm:flex-row sm:gap-5 lg:justify-start">
                 <Link
@@ -539,7 +539,7 @@ export default function SportsTurf() {
           <div className="mt-12 grid gap-px overflow-hidden rounded-[20px] border border-white/10 bg-white/10 sm:grid-cols-3">
             {[
               { v: '24/7', l: 'Bookings taken, day or night', note: 'Your page never sleeps' },
-              { v: '100%', l: 'Kept on Pro', note: '0% commission — every rupee yours' },
+              { v: '0%', l: 'Platform commission on Pro', note: 'On appointments; gateway and TDS/TCS apply' },
               { v: '₹0', l: 'To get started', note: 'Free forever, no card' },
             ].map((s, i) => (
               <Reveal key={s.l} delay={i * 0.08} className="bg-ink p-8 text-center">

@@ -49,25 +49,25 @@ export function PeriodFilter({ value, onChange }) {
 
   return (
     <div className="flex flex-wrap items-end gap-3">
-      <label className="flex flex-col gap-1 text-[11px] uppercase tracking-wide adm-t3">
+      <label className="flex flex-col gap-1 text-[11px] adm-t3">
         Financial year
         <MeetDropdown size="sm" ariaLabel="Financial year" value={value.fy} onChange={(v) => set({ fy: v })}
           options={fyOptions.map((o) => ({ value: o.fy2, label: o.label }))} />
       </label>
-      <label className="flex flex-col gap-1 text-[11px] uppercase tracking-wide adm-t3">
+      <label className="flex flex-col gap-1 text-[11px] adm-t3">
         Period
         <MeetDropdown size="sm" ariaLabel="Period" value={value.mode} onChange={(v) => set({ mode: v })}
           options={[{ value: 'month', label: 'Month' }, { value: 'quarter', label: 'Quarter' }, { value: 'annual', label: 'Full year' }]} />
       </label>
       {value.mode === 'month' && (
-        <label className="flex flex-col gap-1 text-[11px] uppercase tracking-wide adm-t3">
+        <label className="flex flex-col gap-1 text-[11px] adm-t3">
           Month
           <MeetDropdown size="sm" searchable ariaLabel="Month" value={value.month} onChange={(v) => set({ month: Number(v) })}
             options={MONTHS.map((m, i) => ({ value: i + 1, label: m }))} />
         </label>
       )}
       {value.mode === 'quarter' && (
-        <label className="flex flex-col gap-1 text-[11px] uppercase tracking-wide adm-t3">
+        <label className="flex flex-col gap-1 text-[11px] adm-t3">
           Quarter
           <MeetDropdown size="sm" ariaLabel="Quarter" value={value.quarter} onChange={(v) => set({ quarter: Number(v) })}
             options={[{ value: 1, label: 'Q1 (Apr–Jun)' }, { value: 2, label: 'Q2 (Jul–Sep)' }, { value: 3, label: 'Q3 (Oct–Dec)' }, { value: 4, label: 'Q4 (Jan–Mar)' }]} />

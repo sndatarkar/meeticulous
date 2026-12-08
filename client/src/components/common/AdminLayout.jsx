@@ -7,6 +7,7 @@ import StackSidebar from '../admin/StackSidebar';
 import CommandPalette from '../admin/CommandPalette';
 import NotificationBell from '../admin/NotificationBell';
 import AdminEscalationRinger from '../admin/AdminEscalationRinger';
+import { ConfirmHost } from '../admin/ui/ConfirmDialog';
 import { useAdminTheme } from '../admin/useAdminTheme';
 import { adminOpsSummary } from '../../services/api';
 
@@ -101,6 +102,7 @@ const AdminLayout = ({ children }) => {
   return (
     <div className={`admin-shell adm-canvas min-h-screen ${dark ? 'dark' : ''}`} style={{ fontFamily:"var(--font-body)" }}>
       <AdminEscalationRinger />
+      <ConfirmHost />
 
       {/* Desktop stacked sidebar (lg+) */}
       <StackSidebar nav={nav} pathname={location.pathname} counts={counts}

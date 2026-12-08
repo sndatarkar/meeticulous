@@ -1,5 +1,5 @@
 ---
-last_verified: 2026-08-31
+last_verified: 2026-12-09
 verified_against: server/controllers/hostController.js
 product_area: branding
 ---
@@ -10,17 +10,17 @@ Your public page can reflect your brand rather than looking like a generic tool.
 
 ## Theme colours
 
-Set your page's theme colour from your dashboard **Profile**. The range of colours you can pick from depends on your plan — the free tier has a set of standard colours, and paid plans unlock more, up to full custom colours on the top tier.
+Set your page's theme colour from your dashboard **Profile**. You pick from a set palette: **Starter has 4 colours** and **Pro has 18** (Pro includes all of Starter's, so upgrading never takes away the colour you already chose). There's no free-form custom colour on either plan.
 
 ## "This colour isn't available on your plan"
 
-You've picked a colour beyond what your current plan includes. Either choose one from your plan's set, or upgrade to unlock more — see [Plans and upgrading](/help/docs/plans-and-upgrading).
+The full message is "This colour is not available on your plan. Upgrade to unlock more colours." You've picked one of Pro's 18 colours while on Starter. Choose one of Starter's 4, or upgrade to Pro — see [Plans and upgrading](/help/docs/plans-and-upgrading).
 
-If you enter a custom colour and it's rejected, make sure it's a valid hex value like `#FE5100`.
+If your plan lapses back to Starter, a Pro-only colour can't be saved again — pick one of Starter's colours.
 
 ## Custom branding
 
-Paid plans let your booking page carry your own branding, so it looks like *your* business — useful if you're building a personal brand and don't want an obviously third-party page. Higher tiers include more branding control. The [pricing](/pricing) page shows what each plan includes.
+Every plan lets your booking page carry your own branding, so it looks like *your* business — useful if you're building a personal brand and don't want an obviously third-party page. Pro gives you more colours (18 instead of 4). The [pricing](/pricing) page shows what each plan includes.
 
 ## Theme & Branding — the basics
 
@@ -36,9 +36,9 @@ Paid plans let your booking page carry your own branding, so it looks like *your
 
 Meeticulous uses a single **theme colour** — the main accent used across your public profile (buttons, highlights, and supporting elements all follow it). There isn't a separate "primary" and "secondary" colour or per-element colour control; the one theme colour drives the accents where the design supports it.
 
-**Choosing a colour.** Pick a colour that represents your business and reads clearly. Both light and dark colours work as long as they keep good contrast and readability. The range you can pick from depends on your plan — the free tier has standard colours, paid plans unlock more, up to full custom hex on the top tier.
+**Choosing a colour.** Pick a colour that represents your business and reads clearly. Both light and dark colours work as long as they keep good contrast and readability. Starter has 4 colours to choose from; Pro has 18.
 
-**Changing it later.** Pick a new colour and save; the new colour shows on your public profile immediately. There's no one-click "reset to default" — to go back, re-pick the earlier colour. If you enter a custom hex and it's rejected, check it's a valid value like `#FE5100`.
+**Changing it later.** Pick a new colour and save; the new colour shows on your public profile immediately. There's no one-click "reset to default" — to go back, re-pick the earlier colour.
 
 ## Logo and profile image
 
@@ -72,7 +72,7 @@ Branding applies to your overall **host profile**, not to individual services �
 
 ## Plans, mobile, and troubleshooting
 
-**Plans.** Available branding and customisation options depend on your active subscription. Upgrading can unlock more colour and customisation control — if a feature is greyed out, it's likely on a higher plan. See [Plans and upgrading](/help/docs/plans-and-upgrading).
+**Plans.** Starter has 4 theme colours and Pro has 18; cover images and profile photos are on every plan. Upgrading unlocks the extra colours — if a feature is greyed out, it's likely on a higher plan. See [Plans and upgrading](/help/docs/plans-and-upgrading).
 
 **Mobile.** You can manage Theme & Branding from supported mobile devices. It's worth previewing your profile on both desktop and mobile after changes.
 

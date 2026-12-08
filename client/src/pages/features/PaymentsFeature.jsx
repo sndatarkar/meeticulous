@@ -68,13 +68,13 @@ const inr = (n, dp = 2) => `₹${n.toLocaleString('en-IN', { minimumFractionDigi
 const PROOF = [
   { k: 'Checkout', v: 'UPI, cards, netbanking, wallets' },
   { k: 'Security', v: 'Every payment signature-verified on our servers' },
-  { k: 'Paperwork', v: 'A GST invoice on every paid booking' },
+  { k: 'Paperwork', v: 'GST invoice for the Meeticulous platform fee; you invoice your own service' },
   { k: 'Commission', v: `0% on ${PREMIUM_PLAN.name}` },
 ];
 
 const LEDGER = [
   { row: 'When you get paid', old: 'After the session, if they remember', now: 'Before the slot is even held' },
-  { row: 'The receipt', old: 'You type it up, or skip it', now: 'GST invoice generated for the guest' },
+  { row: 'The receipt', old: 'You type it up, or skip it', now: 'Meeticulous invoices its Platform Fee; you invoice your service' },
   { row: 'A no-show', old: 'An empty hour and nothing earned', now: 'They paid when they booked' },
   { row: 'Tax season', old: 'Scrolling for payment screenshots', now: 'Every booking and deduction in one dashboard' },
   { row: 'TDS and TCS', old: 'Your own spreadsheet', now: 'Deposited to your PAN and shown on your dashboard' },
@@ -84,13 +84,13 @@ const TIMELINE = [
   { t: '4:02 PM', title: 'Your client picks a slot', desc: 'From your booking page. No message, no "are you free?"' },
   { t: '4:03 PM', title: 'They pay at checkout', desc: 'UPI, card, netbanking or wallet, through Razorpay.' },
   { t: '4:03 PM', title: 'The payment is verified, the slot locks', desc: 'We check the Razorpay signature on our server before the booking is confirmed. Unpaid attempts never hold your time.' },
-  { t: '4:03 PM', title: 'Confirmation and invoice go out', desc: 'Your client gets a WhatsApp and email confirmation, and a GST invoice for what they paid.' },
+  { t: '4:03 PM', title: 'Confirmation goes out', desc: 'Your client gets a WhatsApp and email confirmation.' },
   { t: '+24 hrs', title: 'Your payout is released', desc: 'The transfer to your bank is created at payment and held until about 24 hours after the session ends, then released through Razorpay Route.' },
 ];
 
 const CAPS = [
   { icon: CreditCard, title: 'Every Indian payment method', body: 'UPI, cards, netbanking and wallets in one Razorpay checkout. No payment link to send by hand.' },
-  { icon: Receipt, title: 'A GST invoice, every time', body: `Each paid booking gets an invoice for your guest. On ${FREE_PLAN.name} we also issue you a tax invoice for the commission, so you can claim input credit.` },
+  { icon: Receipt, title: 'Clear GST on fees', body: `Meeticulous issues a GST invoice for its own platform fee; you invoice your own service. On ${FREE_PLAN.name} we also issue you a tax invoice for the commission, so you can claim input credit.` },
   { icon: FileText, title: 'A statement for every payout', body: 'Your price, commission, gateway charge, TDS and TCS, line by line, for each booking.' },
   { icon: RotateCcw, title: 'Clean cancellations', body: 'If you cancel, your guest is refunded in full, Platform Fee included. No awkward bank transfers.' },
   { icon: Gift, title: 'Free sessions stay free', body: 'A ₹0 service carries no Platform Fee, no commission and no TDS or TCS.' },
@@ -104,7 +104,7 @@ const FAQ = [
   { q: 'When do I get paid?', a: 'The transfer is created when your client pays and held until about 24 hours after the scheduled end of the session. It is then released to your bank, either when the booking is marked complete or automatically at the end of the hold.' },
   { q: 'What does it cost?', a: `Your client pays your price plus a ₹10 Platform Fee, GST included, on appointments of ₹300 or more. Separately from platform commission, indicative payment-gateway charges (~2%) and statutory TDS of 0.1% (plus 0.5% TCS if you are GST-registered, credited to your PAN) apply. On ${FREE_PLAN.name} the Meeticulous platform commission is 9% of paid appointments; on ${PREMIUM_PLAN.name} it is 0% Meeticulous platform commission.` },
   { q: 'Which payment methods can my clients use?', a: 'UPI, credit and debit cards, netbanking and wallets, all through Razorpay.' },
-  { q: 'Are GST invoices automatic?', a: 'Yes. Every paid booking generates a GST invoice for your client, with nothing for you to type.' },
+  { q: 'Are GST invoices automatic?', a: 'Meeticulous issues a GST invoice for its own platform fee; you invoice your own service.' },
   { q: 'What happens if a payment fails?', a: 'The booking is not confirmed and the slot stays open. Nobody can hold your time without paying.' },
   { q: 'What if I have to cancel?', a: 'Your client is refunded in full, including the Platform Fee, and no payout is made for that booking.' },
   { q: 'Do I need a PAN?', a: 'Yes. A valid PAN is needed before you can accept paid bookings, because TDS and TCS are deposited against it.' },
@@ -177,7 +177,7 @@ function CheckoutDemo() {
                 </div>
             </div>
             <div className={panel(2)} aria-hidden={step !== 2}>
-                <div className="flex items-center gap-2 font-heading text-sm font-bold"><Receipt size={16} className="text-action" aria-hidden /> Tax invoice</div>
+                <div className="flex items-center gap-2 font-heading text-sm font-bold"><Receipt size={16} className="text-action" aria-hidden /> Payment summary</div>
                 <div className="mt-3 space-y-2 rounded-[16px] border border-dashed border-black/15 p-3.5 text-[13px]">
                   <div className="flex justify-between"><span className="text-neutral-500">Billed to</span><span>Priya Nair</span></div>
                   <div className="flex justify-between"><span className="text-neutral-500">Discovery call</span><span className="tabular-nums">{inr(1500)}</span></div>
@@ -271,15 +271,15 @@ function KeepCalculator() {
 export default function PaymentsFeature() {
   const canonical = `${SITE_URL}/features/payments`;
   const seo = {
-    title: 'Online Payments & GST Invoices for Freelancers in India | Meeticulous',
-    description: 'Collect payment before every session over UPI, cards and netbanking, with a GST invoice on every booking and payouts to your bank. 0% commission on Pro. Start free.',
+    title: 'Online Payments for Freelancers in India | Meeticulous',
+    description: 'Collect payment before every session over UPI, cards and netbanking, with payouts to your bank. 0% commission on Pro. Start free.',
   };
   const jsonLd = professionGraphJsonLd({
     canonical,
     name: seo.title,
     description: seo.description,
     breadcrumbName: 'Payments & Invoicing',
-    serviceType: 'Online payment collection and GST invoicing for appointment bookings',
+    serviceType: 'Online payment collection for appointment bookings',
     image: ogCard('features-payments'),
     steps: TIMELINE.map((s) => ({ title: s.title, desc: s.desc })),
     faqs: FAQ,
@@ -321,7 +321,7 @@ export default function PaymentsFeature() {
               Get paid before the session, <span style={{ color: GOLD }}>not after.</span>
             </Reveal>
             <Reveal as="p" instant delay={0.05} className="mt-4 max-w-xl text-base leading-relaxed text-cream/75 lg:text-[17px]">
-              Online payments for freelancers, coaches and consultants in India. Clients pay by UPI, card or netbanking when they book, every booking gets a GST invoice, and your payout lands in your bank.
+              Online payments for freelancers, coaches and consultants in India. Clients pay by UPI, card or netbanking when they book, and your payout lands in your bank.
             </Reveal>
             <Reveal instant delay={0.1} className="mt-7 flex items-center gap-3 sm:gap-6 max-sm:[&>a:first-child]:px-4 [&_svg]:shrink-0">
               <PrimaryCta dark>Start free <ArrowRight size={16} /></PrimaryCta>

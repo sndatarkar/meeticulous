@@ -61,7 +61,7 @@ export default function AdminGstOverview() {
           {/* Net liability — the most prominent number */}
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-4">
             <Card className="lg:col-span-1 flex flex-col justify-center">
-              <div className="text-[11px] uppercase tracking-wide adm-t3">Net GST Liability</div>
+              <div className="text-[11px] adm-t3">Net GST Liability</div>
               <div className="text-[34px] font-semibold tabular-nums leading-tight mt-1">{inr(k.netLiability)}</div>
               <div className="text-xs adm-t3 mt-1">Output GST − ITC (ITC = 0, no input-GST data)</div>
               <Link to={txnLink()} className="text-xs mt-3" style={{ color: 'var(--adm-accent)' }}>View transactions →</Link>
@@ -109,7 +109,7 @@ export default function AdminGstOverview() {
             <Card>
               <div className="text-sm font-semibold mb-3">By supply stream</div>
               <table className="w-full text-sm tabular-nums">
-                <thead><tr className="text-[11px] uppercase tracking-wide adm-t3 border-b adm-border">
+                <thead><tr className="text-[11px] adm-t3 border-b adm-border">
                   <th className="text-left py-2">Stream</th><th className="text-right py-2">Taxable</th><th className="text-right py-2">GST</th><th className="text-right py-2">Count</th>
                 </tr></thead>
                 <tbody>

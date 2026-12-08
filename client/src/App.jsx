@@ -21,7 +21,8 @@ import ForHeroFit from './components/common/ForHeroFit';
 import RouteErrorBoundary from './components/common/RouteErrorBoundary';
 import PetalSpinner from './components/common/PetalSpinner';
 import { useAuth } from './context/AuthContext';
-import { useFeature } from './context/FeatureContext';
+import { useFeature, useFeatures } from './context/FeatureContext';
+import { syncPushSubscription } from './utils/push';
 
 // Community-shell routes that render inside CommunityLayout (which carries its own
 // top bar under community_v2). Profile pages (/community/<slug>, /team) are NOT
@@ -196,6 +197,7 @@ const ProfileSetupV2 = lazy(() => import('./pages/ProfileSetupV2'));
 // Grow (Kept): one section with tabs — Overview · Your page · Reviews · Refer & earn · Community.
 const GrowOverview = lazy(() => import('./pages/grow/GrowOverview'));
 const GrowYourPage = lazy(() => import('./pages/grow/YourPage'));
+const GrowBadges = lazy(() => import('./pages/grow/GrowBadges'));
 const GrowCommunity = lazy(() => import('./pages/grow/GrowCommunity'));
 const UpgradePlanV2  = lazy(() => import('./pages/UpgradePlanV2'));
 const KycHomeV2      = lazy(() => import('./pages/kyc/KycHomeV2'));
@@ -488,6 +490,10 @@ function GrowHomeRoute() {
   const { flags } = useFeatureFlags();
   return flags.dashboard_v2 ? <GrowOverview /> : <Navigate to="/dashboard/testimonials" replace />;
 }
+function GrowBadgesRoute() {
+  const { flags } = useFeatureFlags();
+  return flags.dashboard_v2 ? <GrowBadges /> : <Navigate to="/dashboard/testimonials" replace />;
+}
 function GrowPageRoute() {
   const { flags } = useFeatureFlags();
   return flags.dashboard_v2 ? <GrowYourPage /> : <Navigate to="/dashboard/profile" replace />;
@@ -610,6 +616,22 @@ function App() {
   // Snapshot marketing attribution (UTM/referrer/landing) on first arrival, once,
   // before any signup/newsletter/enterprise call reads it (CRM Phase 2b).
   useEffect(() => { captureAttribution(); }, []);
+
+  // Web Push (flag web_push, ships OFF). Strict check — FeatureContext fails OPEN
+  // while loading, and a service worker must never register before the flag says so.
+  const { flags, ready: flagsReady } = useFeatures();
+  const pushOn = flagsReady && flags.web_push === true;
+  useEffect(() => {
+    if (!pushOn || !user?.id || !('serviceWorker' in navigator)) return undefined;
+    syncPushSubscription();
+    // sw.js falls back to postMessage when it can't navigate an open tab itself.
+    const onMessage = (e) => {
+      const url = e.data && e.data.type === 'push:navigate' ? e.data.url : null;
+      if (typeof url === 'string' && url.startsWith('/') && !url.startsWith('//')) window.location.assign(url);
+    };
+    navigator.serviceWorker.addEventListener('message', onMessage);
+    return () => navigator.serviceWorker.removeEventListener('message', onMessage);
+  }, [pushOn, user?.id]);
 
   // Full-bleed pages (error / offline) flip this on via ChromeContext so the
   // global Navbar + Footer drop — even the catch-all 404, whose URL is unknown
@@ -853,6 +875,7 @@ function App() {
           <Route path="/dashboard/testimonials" element={<DashboardWrapper><TestimonialsRoute /></DashboardWrapper>} />
           <Route path="/dashboard/grow" element={<DashboardWrapper><GrowHomeRoute /></DashboardWrapper>} />
           <Route path="/dashboard/grow/page" element={<DashboardWrapper><GrowPageRoute /></DashboardWrapper>} />
+          <Route path="/dashboard/grow/badges" element={<DashboardWrapper><GrowBadgesRoute /></DashboardWrapper>} />
           <Route path="/dashboard/upgrade" element={<DashboardWrapper><UpgradeRoute /></DashboardWrapper>} />
           <Route path="/dashboard/payments/payouts" element={<DashboardWrapper><PayoutsRoute /></DashboardWrapper>} />
           <Route path="/dashboard/referrals" element={<DashboardWrapper><ReferralsRoute /></DashboardWrapper>} />

@@ -88,9 +88,9 @@ export const PROFESSION_LANDING = {
     // ── Trust badges (Trust & Authority pattern) ─────────────────────────────
     trust: [
       { icon: Lock, label: 'Razorpay-secured payments' },
-      { icon: FileCheck, label: 'Automatic GST invoices' },
+      { icon: FileCheck, label: 'Clear GST on fees' },
       { icon: ShieldCheck, label: 'SSL encrypted & private' },
-      { icon: BadgePercent, label: '0% commission on paid plans' },
+      { icon: BadgePercent, label: '0% platform commission on Pro' },
     ],
 
     // ── Authority stat band ──────────────────────────────────────────────────
@@ -146,7 +146,7 @@ export const PROFESSION_LANDING = {
       {
         icon: Wallet,
         title: 'Get paid before you advise',
-        desc: 'Collect the full fee or an advance upfront via UPI, card or netbanking. GST invoice generated automatically.',
+        desc: 'Collect the full fee or an advance upfront via UPI, card or netbanking.',
       },
       {
         icon: ShieldCheck,
@@ -170,7 +170,7 @@ export const PROFESSION_LANDING = {
     faq: [
       {
         q: 'What is the best appointment booking software for lawyers in India?',
-        a: 'Meeticulous is built for Indian legal professionals — it lets clients book consultations online, pay your fee upfront via UPI or card, syncs with your Google Calendar around court dates, and sends automatic reminders. It handles GST invoicing and charges 0% commission on paid plans.',
+        a: 'Meeticulous is built for Indian legal professionals — it lets clients book consultations online, pay your fee upfront via UPI or card, syncs with your Google Calendar around court dates, and sends automatic reminders. Pro takes 0% Meeticulous platform commission on appointments.',
       },
       {
         q: 'Can clients pay my consultation fee when they book?',
@@ -267,7 +267,7 @@ export const PROFESSION_LANDING = {
     seo: {
       title: 'Appointment Booking Software for Doctors & Clinics | Meeticulous',
       description:
-        'Let patients book appointments online. Meeticulous is appointment booking software for doctors & clinics — online scheduling, automatic reminders that cut no-shows, prepaid consultations and GST invoices. From ₹4/day.',
+        'Let patients book appointments online. Meeticulous is appointment booking software for doctors & clinics — online scheduling, automatic reminders that cut no-shows and prepaid consultations. From ₹4/day.',
       keywords:
         'appointment booking software for doctors, clinic appointment software, patient booking system India, doctor scheduling software, online doctor appointment booking, reduce patient no-shows, clinic management booking page',
       // Clickbait — OG / social share only (NOT the indexed title)
@@ -303,9 +303,9 @@ export const PROFESSION_LANDING = {
     // ── Trust badges ─────────────────────────────────────────────────────────
     trust: [
       { icon: Lock, label: 'Razorpay-secured payments' },
-      { icon: FileCheck, label: 'Automatic GST invoices' },
+      { icon: FileCheck, label: 'Clear GST on fees' },
       { icon: ShieldCheck, label: 'Patient data encrypted & private' },
-      { icon: BadgePercent, label: '0% commission on paid plans' },
+      { icon: BadgePercent, label: '0% platform commission on Pro' },
     ],
 
     // ── Authority stat band ──────────────────────────────────────────────────
@@ -331,7 +331,7 @@ export const PROFESSION_LANDING = {
       {
         icon: IndianRupee,
         problem: 'Chasing or fumbling the consultation fee at the desk',
-        solution: 'Fees are collected online at booking. Patients arrive already paid, with a GST invoice.',
+        solution: 'Fees are collected online at booking. Patients arrive already paid.',
       },
       {
         icon: CalendarX2,
@@ -360,7 +360,7 @@ export const PROFESSION_LANDING = {
       {
         icon: Wallet,
         title: 'Fees paid before the visit',
-        desc: 'Collect the consultation fee online via UPI, card or netbanking. GST invoice generated automatically.',
+        desc: 'Collect the consultation fee online via UPI, card or netbanking.',
       },
       {
         icon: ShieldCheck,
@@ -396,7 +396,7 @@ export const PROFESSION_LANDING = {
     faq: [
       {
         q: 'What is the best appointment booking software for doctors and clinics in India?',
-        a: 'Meeticulous is built for Indian clinics and independent practitioners — patients book appointments online, pay the consultation fee upfront via UPI or card, and get automatic WhatsApp and email reminders that reduce no-shows. It handles GST invoicing and charges 0% commission on paid plans.',
+        a: 'Meeticulous is built for Indian clinics and independent practitioners — patients book appointments online, pay the consultation fee upfront via UPI or card, and get automatic WhatsApp and email reminders that reduce no-shows. Pro takes 0% Meeticulous platform commission on appointments.',
       },
       {
         q: 'How does it reduce patient no-shows?',
@@ -404,7 +404,7 @@ export const PROFESSION_LANDING = {
       },
       {
         q: 'Can patients pay the consultation fee while booking?',
-        a: 'Yes. Your fee is shown on the booking page and collected at checkout through Razorpay (UPI, cards, netbanking) before the visit. Patients arrive already paid, and a GST invoice is generated automatically.',
+        a: 'Yes. Your fee is shown on the booking page and collected at checkout through Razorpay (UPI, cards, netbanking) before the visit. Patients arrive already paid.',
       },
       {
         q: 'Is patient data kept private and secure?',
@@ -480,7 +480,7 @@ export const PROFESSION_LANDING = {
     seo: {
       title: 'Appointment Booking Software for Business Consultants | Meeticulous',
       description:
-        'Let clients book paid strategy sessions online. Meeticulous is appointment booking software for business consultants — fees collected upfront, calendar synced, no-shows gone, GST invoices. From ₹4/day.',
+        'Let clients book paid strategy sessions online. Meeticulous is appointment booking software for business consultants — fees collected upfront, calendar synced, no-shows gone. From ₹4/day.',
       keywords:
         'appointment booking software for consultants, business consultant scheduling, book strategy session online, consulting appointment software, consultant booking page India, discovery call scheduling',
       ogTitle: 'Still booking discovery calls over email? Fix it for ₹4/day.',
@@ -515,9 +515,9 @@ export const PROFESSION_LANDING = {
     // ── Trust badges ─────────────────────────────────────────────────────────
     trust: [
       { icon: Lock, label: 'Razorpay-secured payments' },
-      { icon: FileCheck, label: 'Automatic GST invoices' },
+      { icon: FileCheck, label: 'Clear GST on fees' },
       { icon: ShieldCheck, label: 'Client data encrypted & private' },
-      { icon: BadgePercent, label: '0% commission on paid plans' },
+      { icon: BadgePercent, label: '0% platform commission on Pro' },
     ],
 
     // ── Authority stat band ──────────────────────────────────────────────────
@@ -572,7 +572,7 @@ export const PROFESSION_LANDING = {
       {
         icon: Wallet,
         title: 'Paid before you advise',
-        desc: 'Collect the full fee upfront via UPI, card or netbanking. GST invoice generated automatically.',
+        desc: 'Collect the full fee upfront via UPI, card or netbanking.',
       },
       {
         icon: ShieldCheck,
@@ -608,7 +608,7 @@ export const PROFESSION_LANDING = {
     faq: [
       {
         q: 'What is the best appointment booking software for business consultants in India?',
-        a: 'Meeticulous is built for Indian independent consultants — clients book strategy and discovery sessions online, pay your fee upfront via UPI or card, and get automatic reminders. It syncs with your calendar, handles GST invoicing and charges 0% commission on paid plans.',
+        a: 'Meeticulous is built for Indian independent consultants — clients book strategy and discovery sessions online, pay your fee upfront via UPI or card, and get automatic reminders. It syncs with your calendar and Pro takes 0% Meeticulous platform commission on appointments.',
       },
       {
         q: 'Can clients pay my consulting fee when they book?',
@@ -692,7 +692,7 @@ export const PROFESSION_LANDING = {
     seo: {
       title: 'Appointment Booking Software for Salons & Spas | Meeticulous',
       description:
-        'Let clients book their own appointments online. Meeticulous is appointment booking software for salons & spas — 24/7 booking, fees collected upfront, automatic reminders that cut no-shows, and GST invoices. From ₹4/day.',
+        'Let clients book their own appointments online. Meeticulous is appointment booking software for salons & spas — 24/7 booking, fees collected upfront, automatic reminders that cut no-shows. From ₹4/day.',
       keywords:
         'salon booking software, spa appointment software, salon appointment booking India, online booking for salons, beauty parlour booking system, reduce salon no-shows, salon scheduling app',
       ogTitle: 'Still taking salon bookings on WhatsApp? Fix it for ₹4/day.',
@@ -727,9 +727,9 @@ export const PROFESSION_LANDING = {
     // ── Trust badges ─────────────────────────────────────────────────────────
     trust: [
       { icon: Lock, label: 'Razorpay-secured payments' },
-      { icon: FileCheck, label: 'Automatic GST invoices' },
+      { icon: FileCheck, label: 'Clear GST on fees' },
       { icon: ShieldCheck, label: 'Client data encrypted & private' },
-      { icon: BadgePercent, label: '0% commission on paid plans' },
+      { icon: BadgePercent, label: '0% platform commission on Pro' },
     ],
 
     // ── Authority stat band ──────────────────────────────────────────────────
@@ -765,7 +765,7 @@ export const PROFESSION_LANDING = {
       {
         icon: IndianRupee,
         problem: 'Awkward payments to collect at the counter',
-        solution: 'Payment is taken online at booking, with a GST invoice — no cash-counter awkwardness.',
+        solution: 'Payment is taken online at booking — no cash-counter awkwardness.',
       },
       {
         icon: Clock3,
@@ -784,7 +784,7 @@ export const PROFESSION_LANDING = {
       {
         icon: Wallet,
         title: 'Paid upfront',
-        desc: 'Collect the full price online via UPI, card or netbanking. GST invoice generated automatically.',
+        desc: 'Collect the full price online via UPI, card or netbanking.',
       },
       {
         icon: ShieldCheck,
@@ -820,7 +820,7 @@ export const PROFESSION_LANDING = {
     faq: [
       {
         q: 'What is the best appointment booking software for salons and spas in India?',
-        a: 'Meeticulous is built for Indian salons and spas — clients book their own appointments online, pay upfront via UPI or card, and get automatic WhatsApp and email reminders that cut no-shows. It handles GST invoicing and charges 0% commission on paid plans.',
+        a: 'Meeticulous is built for Indian salons and spas — clients book their own appointments online, pay upfront via UPI or card, and get automatic WhatsApp and email reminders that cut no-shows. Pro takes 0% Meeticulous platform commission on appointments.',
       },
       {
         q: 'How does it reduce salon no-shows?',
@@ -828,7 +828,7 @@ export const PROFESSION_LANDING = {
       },
       {
         q: 'Can clients pay upfront while booking?',
-        a: 'Yes. Clients pay the full service price at checkout through Razorpay (UPI, cards, netbanking), with a GST invoice generated automatically.',
+        a: 'Yes. Clients pay the full service price at checkout through Razorpay (UPI, cards, netbanking).',
       },
       {
         q: 'Can I manage bookings for multiple stylists or therapists?',
@@ -904,7 +904,7 @@ export const PROFESSION_LANDING = {
     seo: {
       title: 'Appointment Booking Software for Freelancers | Meeticulous',
       description:
-        'Let clients book calls and pay you online. Meeticulous is booking + payment software for freelancers — advances collected upfront, calendar synced, no-shows gone, GST invoices. From ₹4/day.',
+        'Let clients book calls and pay you online. Meeticulous is booking + payment software for freelancers — advances collected upfront, calendar synced, no-shows gone. From ₹4/day.',
       keywords:
         'booking software for freelancers, freelancer scheduling app, collect advance payment freelancer, freelance discovery call booking, freelancer booking page India, get paid upfront freelance',
       ogTitle: 'Still chasing freelance clients for payment? Fix it for ₹4/day.',
@@ -939,9 +939,9 @@ export const PROFESSION_LANDING = {
     // ── Trust badges ─────────────────────────────────────────────────────────
     trust: [
       { icon: Lock, label: 'Razorpay-secured payments' },
-      { icon: FileCheck, label: 'Automatic GST invoices' },
+      { icon: FileCheck, label: 'Clear GST on fees' },
       { icon: ShieldCheck, label: 'Client data encrypted & private' },
-      { icon: BadgePercent, label: '0% commission on paid plans' },
+      { icon: BadgePercent, label: '0% platform commission on Pro' },
     ],
 
     // ── Authority stat band ──────────────────────────────────────────────────
@@ -996,7 +996,7 @@ export const PROFESSION_LANDING = {
       {
         icon: Wallet,
         title: 'Paid before you start',
-        desc: 'Collect an advance or full fee upfront via UPI, card or netbanking. GST invoice generated automatically.',
+        desc: 'Collect an advance or full fee upfront via UPI, card or netbanking.',
       },
       {
         icon: ShieldCheck,
@@ -1032,7 +1032,7 @@ export const PROFESSION_LANDING = {
     faq: [
       {
         q: 'What is the best booking and payment software for freelancers in India?',
-        a: 'Meeticulous is built for Indian freelancers — clients book calls online, pay an advance or full fee upfront via UPI or card, and get automatic reminders. It syncs with your calendar, handles GST invoicing and charges 0% Meeticulous platform commission on Pro appointments.',
+        a: 'Meeticulous is built for Indian freelancers — clients book calls online, pay an advance or full fee upfront via UPI or card, and get automatic reminders. It syncs with your calendar and charges 0% Meeticulous platform commission on Pro appointments.',
       },
       {
         q: 'Can I collect an advance payment when a client books?',
@@ -1116,7 +1116,7 @@ export const PROFESSION_LANDING = {
     seo: {
       title: 'Appointment Booking Software for Fitness Trainers | Meeticulous',
       description:
-        'Let clients book sessions and classes online. Meeticulous is booking software for fitness trainers & studios — sessions paid upfront, automatic reminders that cut no-shows, GST invoices. From ₹4/day.',
+        'Let clients book sessions and classes online. Meeticulous is booking software for fitness trainers & studios — sessions paid upfront, automatic reminders that cut no-shows. From ₹4/day.',
       keywords:
         'booking software for fitness trainers, gym class booking software, personal trainer scheduling app, yoga class booking India, fitness studio booking system, reduce no-shows gym, PT session booking',
       ogTitle: 'Still booking gym clients on WhatsApp? Fix it for ₹4/day.',
@@ -1151,9 +1151,9 @@ export const PROFESSION_LANDING = {
     // ── Trust badges ─────────────────────────────────────────────────────────
     trust: [
       { icon: Lock, label: 'Razorpay-secured payments' },
-      { icon: FileCheck, label: 'Automatic GST invoices' },
+      { icon: FileCheck, label: 'Clear GST on fees' },
       { icon: ShieldCheck, label: 'Client data encrypted & private' },
-      { icon: BadgePercent, label: '0% commission on paid plans' },
+      { icon: BadgePercent, label: '0% platform commission on Pro' },
     ],
 
     // ── Authority stat band ──────────────────────────────────────────────────
@@ -1179,7 +1179,7 @@ export const PROFESSION_LANDING = {
       {
         icon: IndianRupee,
         problem: 'Chasing clients for package and monthly fees',
-        solution: 'Sell sessions prepaid online — money’s in before the session, with a GST invoice.',
+        solution: 'Sell sessions prepaid online — money’s in before the session.',
       },
       {
         icon: CalendarX2,
@@ -1208,7 +1208,7 @@ export const PROFESSION_LANDING = {
       {
         icon: Wallet,
         title: 'Sessions paid upfront',
-        desc: 'Sell sessions prepaid via UPI, card or netbanking. GST invoice generated automatically.',
+        desc: 'Sell sessions prepaid via UPI, card or netbanking.',
       },
       {
         icon: ShieldCheck,
@@ -1244,7 +1244,7 @@ export const PROFESSION_LANDING = {
     faq: [
       {
         q: 'What is the best booking software for fitness trainers and studios in India?',
-        a: 'Meeticulous is built for Indian trainers and studios — clients book sessions and classes online, pay for a session or prepaid package upfront via UPI or card, and get automatic reminders that cut no-shows. It manages class capacity, handles GST invoicing and charges 0% commission on paid plans.',
+        a: 'Meeticulous is built for Indian trainers and studios — clients book sessions and classes online, pay for a session or prepaid package upfront via UPI or card, and get automatic reminders that cut no-shows. It manages class capacity and Pro takes 0% Meeticulous platform commission on appointments.',
       },
       {
         q: 'Can I sell prepaid session packages?',
@@ -1319,7 +1319,7 @@ export const PROFESSION_LANDING = {
     seo: {
       title: 'Appointment Booking Software for Tutors & Educators | Meeticulous',
       description:
-        'Let students and parents book classes online. Meeticulous is booking software for tutors & educators — fees paid upfront, batches scheduled, automatic reminders that cut no-shows, GST invoices. From ₹4/day.',
+        'Let students and parents book classes online. Meeticulous is booking software for tutors & educators — fees paid upfront, batches scheduled, automatic reminders that cut no-shows. From ₹4/day.',
       keywords:
         'booking software for tutors, online class booking, tuition scheduling app, book tutor online India, coaching class booking system, reduce student no-shows, demo class booking',
       ogTitle: 'Still fixing tuition timings over WhatsApp? Fix it for ₹4/day.',
@@ -1348,9 +1348,9 @@ export const PROFESSION_LANDING = {
     socialProof: 'Trusted by tutors, coaching classes and independent educators across India.',
     trust: [
       { icon: Lock, label: 'Razorpay-secured payments' },
-      { icon: FileCheck, label: 'Automatic GST invoices' },
+      { icon: FileCheck, label: 'Clear GST on fees' },
       { icon: ShieldCheck, label: 'Student data encrypted & private' },
-      { icon: BadgePercent, label: '0% commission on paid plans' },
+      { icon: BadgePercent, label: '0% platform commission on Pro' },
     ],
     stats: [
       { icon: CalendarClock, value: '24/7', label: 'Classes & demos booked, any hour' },
@@ -1360,7 +1360,7 @@ export const PROFESSION_LANDING = {
     ],
     painPoints: [
       { icon: MessageSquareX, problem: 'Fixing class timings over endless parent WhatsApps', solution: 'One link. Students and parents pick a slot themselves — no group-chat scheduling.' },
-      { icon: IndianRupee, problem: 'Chasing monthly fees class after class', solution: 'Fees are collected online upfront — prepaid batches with a GST invoice, no reminders needed.' },
+      { icon: IndianRupee, problem: 'Chasing monthly fees class after class', solution: 'Fees are collected online upfront — prepaid batches, no reminders needed.' },
       { icon: UserX, problem: 'Students booking demos and never turning up', solution: 'Reminders plus a paid or confirmed slot mean only serious learners take your time.' },
       { icon: CalendarX2, problem: 'Batch timings and 1:1 slots clashing', solution: 'Every slot locks the moment it’s taken. Batches and private lessons never overlap.' },
       { icon: BookOpen, problem: 'Juggling students across boards, grades and subjects', solution: 'Separate services per subject and level — students book exactly the right class.' },
@@ -1368,7 +1368,7 @@ export const PROFESSION_LANDING = {
     ],
     features: [
       { icon: CalendarCheck, title: 'Bookings around the clock', desc: 'Your class page is live 24/7. Students book demos and batches while you’re teaching another group.' },
-      { icon: Wallet, title: 'Fees paid upfront', desc: 'Collect per-class or prepaid batch fees via UPI, card or netbanking. GST invoice generated automatically.' },
+      { icon: Wallet, title: 'Fees paid upfront', desc: 'Collect per-class or prepaid batch fees via UPI, card or netbanking.' },
       { icon: ShieldCheck, title: 'Student details stay private', desc: 'Encrypted, access-controlled and never sold. Your student list and history belong to you alone.' },
       { icon: BellRing, title: 'Reminders that cut no-shows', desc: 'Email + WhatsApp reminders send themselves before every class — you never chase a student.' },
     ],
@@ -1378,8 +1378,8 @@ export const PROFESSION_LANDING = {
       afterHow: { text: 'Your next student is ready to enrol. Make it one click.', ctaText: 'Set Up My Page Free' },
     },
     faq: [
-      { q: 'What is the best booking software for tutors and coaching classes in India?', a: 'Meeticulous is built for Indian tutors and educators — students and parents book classes online, pay the fee upfront via UPI or card, and get automatic reminders that cut no-shows. It handles batches, GST invoicing and charges 0% commission on paid plans.' },
-      { q: 'Can I collect class fees when students book?', a: 'Yes. Your fee is shown on the booking page and collected at checkout through Razorpay (UPI, cards, netbanking) before the class, with a GST invoice generated automatically. You can charge per class or per batch.' },
+      { q: 'What is the best booking software for tutors and coaching classes in India?', a: 'Meeticulous is built for Indian tutors and educators — students and parents book classes online, pay the fee upfront via UPI or card, and get automatic reminders that cut no-shows. It handles batches and Pro takes 0% Meeticulous platform commission on appointments.' },
+      { q: 'Can I collect class fees when students book?', a: 'Yes. Your fee is shown on the booking page and collected at checkout through Razorpay (UPI, cards, netbanking) before the class. You can charge per class or per batch.' },
       { q: 'Can I run both batches and 1:1 lessons?', a: 'Yes. You can set up separate services for group batches and private lessons, each with its own capacity and availability, so bookings never clash.' },
       { q: 'How does it reduce demo-class no-shows?', a: 'Automatic email and WhatsApp reminders go out before every class, and making demos confirmed or paid means only serious students book your time.' },
       { q: 'How much does it cost?', a: 'You can start free with a 9% commission per paid appointment. Pro costs about ₹3.28 a day (billed yearly) and takes Meeticulous platform commission on appointments to 0%; gateway charges and TDS/TCS apply separately.' },
@@ -1409,7 +1409,7 @@ export const PROFESSION_LANDING = {
     seo: {
       title: 'Appointment Booking Software for Photographers | Meeticulous',
       description:
-        'Let clients book shoots and pay online. Meeticulous is booking software for photographers — fees collected upfront, calendar synced, automatic reminders, GST invoices. From ₹4/day.',
+        'Let clients book shoots and pay online. Meeticulous is booking software for photographers — fees collected upfront, calendar synced, automatic reminders. From ₹4/day.',
       keywords:
         'booking software for photographers, photography shoot booking, photographer scheduling app, book photoshoot online India, studio booking system, collect shoot payment, wedding photographer booking',
       ogTitle: 'Still booking shoots in your Instagram DMs? Fix it for ₹4/day.',
@@ -1440,9 +1440,9 @@ export const PROFESSION_LANDING = {
     socialProof: 'Trusted by portrait, wedding and event photographers across India.',
     trust: [
       { icon: Lock, label: 'Razorpay-secured payments' },
-      { icon: FileCheck, label: 'Automatic GST invoices' },
+      { icon: FileCheck, label: 'Clear GST on fees' },
       { icon: ShieldCheck, label: 'Client data encrypted & private' },
-      { icon: BadgePercent, label: '0% commission on paid plans' },
+      { icon: BadgePercent, label: '0% platform commission on Pro' },
     ],
     stats: [
       { icon: CalendarClock, value: '24/7', label: 'Shoots booked, even between sessions' },
@@ -1460,7 +1460,7 @@ export const PROFESSION_LANDING = {
     ],
     features: [
       { icon: CalendarCheck, title: 'Bookings around the clock', desc: 'Your booking page is live 24/7. Clients reserve shoots while you’re on set or editing.' },
-      { icon: Wallet, title: 'Paid upfront', desc: 'Collect the full fee via UPI, card or netbanking. GST invoice generated automatically.' },
+      { icon: Wallet, title: 'Paid upfront', desc: 'Collect the full fee via UPI, card or netbanking.' },
       { icon: ShieldCheck, title: 'Client details stay private', desc: 'Encrypted, access-controlled and never sold. Your client list and shoots belong to you alone.' },
       { icon: BellRing, title: 'Reminders that cut no-shows', desc: 'Email + WhatsApp reminders send themselves before every shoot — you never chase a client.' },
     ],
@@ -1470,8 +1470,8 @@ export const PROFESSION_LANDING = {
       afterHow: { text: 'Your next client is ready to book a shoot. Make it one click.', ctaText: 'Set Up My Page Free' },
     },
     faq: [
-      { q: 'What is the best booking software for photographers in India?', a: 'Meeticulous is built for Indian photographers — clients book shoots online, pay upfront via UPI or card, and get automatic reminders. It syncs with your calendar, handles GST invoicing and charges 0% commission on paid plans.' },
-      { q: 'Can I collect payment when a client books?', a: 'Yes. The client pays the full fee at checkout through Razorpay (UPI, cards, netbanking) before the shoot, with a GST invoice generated automatically.' },
+      { q: 'What is the best booking software for photographers in India?', a: 'Meeticulous is built for Indian photographers — clients book shoots online, pay upfront via UPI or card, and get automatic reminders. It syncs with your calendar and Pro takes 0% Meeticulous platform commission on appointments.' },
+      { q: 'Can I collect payment when a client books?', a: 'Yes. The client pays the full fee at checkout through Razorpay (UPI, cards, netbanking) before the shoot.' },
       { q: 'Does it stop double-booking dates?', a: 'Yes. Each date and slot locks the moment it’s booked, and Google Calendar busy-time blocking keeps your real availability accurate — so you never double-book a shoot.' },
       { q: 'How does it reduce cancellations and no-shows?', a: 'Requiring payment upfront filters out flaky enquiries, and automatic reminders before every shoot keep confirmed clients showing up.' },
       { q: 'Do clients need an app to book?', a: 'No. Clients open your link, pick a date and pay — no app or account needed. It works straight from your Instagram bio or website.' },
@@ -1502,7 +1502,7 @@ export const PROFESSION_LANDING = {
     seo: {
       title: 'Appointment Booking Software for Event Organisers | Meeticulous',
       description:
-        'Let clients book consultations and secure dates online. Meeticulous is booking software for event planners & organisers — advances collected upfront, calendar synced, automatic reminders, GST invoices. From ₹4/day.',
+        'Let clients book consultations and secure dates online. Meeticulous is booking software for event planners & organisers — advances collected upfront, calendar synced, automatic reminders. From ₹4/day.',
       keywords:
         'booking software for event planners, event consultation booking, event organiser scheduling, book event planner online India, secure event date payment, wedding planner booking system',
       ogTitle: 'Still locking event dates over phone calls? Fix it for ₹4/day.',
@@ -1531,9 +1531,9 @@ export const PROFESSION_LANDING = {
     socialProof: 'Trusted by wedding planners, event organisers and decorators across India.',
     trust: [
       { icon: Lock, label: 'Razorpay-secured payments' },
-      { icon: FileCheck, label: 'Automatic GST invoices' },
+      { icon: FileCheck, label: 'Clear GST on fees' },
       { icon: ShieldCheck, label: 'Client data encrypted & private' },
-      { icon: BadgePercent, label: '0% commission on paid plans' },
+      { icon: BadgePercent, label: '0% platform commission on Pro' },
     ],
     stats: [
       { icon: CalendarClock, value: '24/7', label: 'Consultations booked, any hour' },
@@ -1551,7 +1551,7 @@ export const PROFESSION_LANDING = {
     ],
     features: [
       { icon: CalendarCheck, title: 'Bookings around the clock', desc: 'Your booking page is live 24/7. Clients book consultations while you’re running an event.' },
-      { icon: Wallet, title: 'Advances paid upfront', desc: 'Collect consultation fees or a date-hold advance via UPI, card or netbanking. GST invoice automatic.' },
+      { icon: Wallet, title: 'Advances paid upfront', desc: 'Collect consultation fees or a date-hold advance via UPI, card or netbanking.' },
       { icon: ShieldCheck, title: 'Client details stay private', desc: 'Encrypted, access-controlled and never sold. Your client list and events belong to you alone.' },
       { icon: BellRing, title: 'Reminders that cut no-shows', desc: 'Email + WhatsApp reminders send themselves before every meeting — you never chase a client.' },
     ],
@@ -1561,8 +1561,8 @@ export const PROFESSION_LANDING = {
       afterHow: { text: 'Your next client is ready to book a consultation. Make it one click.', ctaText: 'Set Up My Page Free' },
     },
     faq: [
-      { q: 'What is the best booking software for event planners in India?', a: 'Meeticulous is built for Indian event planners — clients book consultations online, pay an advance to hold a date via UPI or card, and get automatic reminders. It syncs with your calendar, handles GST invoicing and charges 0% commission on paid plans.' },
-      { q: 'Can clients pay an advance to hold their date?', a: 'Yes. You can collect a consultation fee or a date-hold advance at checkout through Razorpay (UPI, cards, netbanking), with a GST invoice generated automatically — so only committed clients block your calendar.' },
+      { q: 'What is the best booking software for event planners in India?', a: 'Meeticulous is built for Indian event planners — clients book consultations online, pay an advance to hold a date via UPI or card, and get automatic reminders. It syncs with your calendar and Pro takes 0% Meeticulous platform commission on appointments.' },
+      { q: 'Can clients pay an advance to hold their date?', a: 'Yes. You can collect a consultation fee or a date-hold advance at checkout through Razorpay (UPI, cards, netbanking) — so only committed clients block your calendar.' },
       { q: 'Does it prevent double-booking peak dates?', a: 'Yes. A date locks the moment its advance is paid, and Google Calendar busy-time blocking keeps availability accurate — so two clients can never hold the same date.' },
       { q: 'How does it reduce no-shows for planning meetings?', a: 'Automatic email and WhatsApp reminders go out before every consultation, and paid consultations mean serious clients actually attend.' },
       { q: 'How much does it cost?', a: 'You can start free with a 9% commission per paid appointment. Pro costs about ₹3.28 a day (billed yearly) and takes Meeticulous platform commission on appointments to 0%; gateway charges and TDS/TCS apply separately.' },
@@ -1593,7 +1593,7 @@ export const PROFESSION_LANDING = {
     seo: {
       title: 'Appointment Booking Software for Agencies & Studios | Meeticulous',
       description:
-        'Let clients book discovery calls with your team online. Meeticulous is booking software for agencies & studios — calls routed, fees collected upfront, calendar synced, GST invoices. From ₹4/day.',
+        'Let clients book discovery calls with your team online. Meeticulous is booking software for agencies & studios — calls routed, fees collected upfront, calendar synced. From ₹4/day.',
       keywords:
         'booking software for agencies, discovery call scheduling, agency client booking, studio booking system India, book agency consultation, team scheduling software, creative studio booking',
       ogTitle: 'Still scheduling discovery calls over email chains? Fix it for ₹4/day.',
@@ -1622,9 +1622,9 @@ export const PROFESSION_LANDING = {
     socialProof: 'Trusted by design, marketing and creative studios across India.',
     trust: [
       { icon: Lock, label: 'Razorpay-secured payments' },
-      { icon: FileCheck, label: 'Automatic GST invoices' },
+      { icon: FileCheck, label: 'Clear GST on fees' },
       { icon: ShieldCheck, label: 'Client data encrypted & private' },
-      { icon: BadgePercent, label: '0% commission on paid plans' },
+      { icon: BadgePercent, label: '0% platform commission on Pro' },
     ],
     stats: [
       { icon: CalendarClock, value: '24/7', label: 'Discovery calls booked, any time zone' },
@@ -1636,13 +1636,13 @@ export const PROFESSION_LANDING = {
       { icon: MessageSquareX, problem: 'Discovery calls scheduled across long email chains', solution: 'One link. Prospects pick a slot themselves — no “does Thursday work for your team?”' },
       { icon: Users, problem: 'Discovery calls booked into a clashing calendar', solution: 'Google Calendar sync blocks your busy times, so a prospect only sees slots you can actually take.' },
       { icon: Target, problem: 'Unqualified leads eating your team’s time', solution: 'Paid strategy slots filter tyre-kickers before they reach the calendar.' },
-      { icon: IndianRupee, problem: 'Paid workshops and audits invoiced after the fact', solution: 'Charge for paid sessions upfront — money’s in before the call, with a GST invoice.' },
+      { icon: IndianRupee, problem: 'Paid workshops and audits invoiced after the fact', solution: 'Charge for paid sessions upfront — money’s in before the call.' },
       { icon: UserX, problem: 'Prospects no-showing booked pitch calls', solution: 'Automatic reminders before every call keep your pipeline meetings actually happening.' },
       { icon: Clock3, problem: 'Overseas leads lost to slow scheduling', solution: 'Your page books 24/7 in the client’s time zone — a lead reserves while your team sleeps.' },
     ],
     features: [
       { icon: CalendarCheck, title: 'Bookings around the clock', desc: 'Your booking page is live 24/7. Prospects reserve calls while your team is deep in delivery.' },
-      { icon: Wallet, title: 'Paid sessions upfront', desc: 'Charge for strategy sessions, audits or workshops via UPI, card or netbanking. GST invoice automatic.' },
+      { icon: Wallet, title: 'Paid sessions upfront', desc: 'Charge for strategy sessions, audits or workshops via UPI, card or netbanking.' },
       { icon: ShieldCheck, title: 'Client details stay private', desc: 'Encrypted, access-controlled and never sold. Your pipeline and client list belong to you alone.' },
       { icon: BellRing, title: 'Reminders that cut no-shows', desc: 'Email + WhatsApp reminders send themselves before every call — no one on the team chases leads.' },
     ],
@@ -1652,9 +1652,9 @@ export const PROFESSION_LANDING = {
       afterHow: { text: 'Your next lead is ready to book a call. Make it one click.', ctaText: 'Set Up My Page Free' },
     },
     faq: [
-      { q: 'What is the best booking software for agencies and studios in India?', a: 'Meeticulous is built for Indian agencies and studios — prospects book discovery calls online, pay for paid sessions upfront via UPI or card, and get automatic reminders. It syncs with Google Calendar, handles GST invoicing and charges 0% commission on paid plans.' },
+      { q: 'What is the best booking software for agencies and studios in India?', a: 'Meeticulous is built for Indian agencies and studios — prospects book discovery calls online, pay for paid sessions upfront via UPI or card, and get automatic reminders. It syncs with Google Calendar and Pro takes 0% Meeticulous platform commission on appointments.' },
       { q: 'Can I route calls to different team members?', a: 'Not yet. Meeticulous is built for one bookable calendar per account, so team routing and multiple team members on one page are not available today. Each person who takes calls can run their own account and booking link.' },
-      { q: 'Can I charge for paid strategy sessions or audits?', a: 'Yes. You can offer free discovery calls and paid sessions side by side, collecting fees at checkout through Razorpay with a GST invoice generated automatically.' },
+      { q: 'Can I charge for paid strategy sessions or audits?', a: 'Yes. You can offer free discovery calls and paid sessions side by side, collecting fees at checkout through Razorpay.' },
       { q: 'Can I filter out unqualified leads?', a: 'Yes. Making strategy slots paid filters out tyre-kickers before they ever reach your calendar.' },
       { q: 'How much does it cost?', a: 'You can start free with a 9% commission per paid appointment. Pro costs about ₹3.28 a day (billed yearly) and takes Meeticulous platform commission on appointments to 0%; gateway charges and TDS/TCS apply separately.' },
       { q: 'Is it suitable for design, marketing and dev studios?', a: 'Yes. Design, branding, marketing, development and creative studios of any size can use Meeticulous to take discovery calls and collect payments from one link.' },
@@ -1726,7 +1726,7 @@ PROFESSION_LANDING.therapists = {
 
   trust: [
     { icon: Lock, label: 'Razorpay-secured payments' },
-    { icon: FileCheck, label: 'Automatic GST invoices' },
+    { icon: FileCheck, label: 'Clear GST on fees' },
     { icon: ShieldCheck, label: 'Client data encrypted & private' },
     { icon: BadgePercent, label: '0% commission on Pro' },
   ],
@@ -1781,7 +1781,7 @@ PROFESSION_LANDING.therapists = {
     {
       icon: Wallet,
       title: 'Sessions paid upfront',
-      desc: 'Clients pay by UPI, card or netbanking at booking. The booking confirms on payment and a GST invoice is generated automatically.',
+      desc: 'Clients pay by UPI, card or netbanking at booking. The booking confirms on payment.',
     },
     {
       icon: ShieldCheck,
@@ -1814,11 +1814,11 @@ PROFESSION_LANDING.therapists = {
   faq: [
     {
       q: 'What is the best booking and payment software for therapists in India?',
-      a: 'Meeticulous is built for Indian therapists, psychologists and counsellors. Clients book a private session from your link, pay upfront by UPI, card or netbanking, and get automatic reminders and a Google Meet link for online sessions. It generates GST invoices and charges 0% commission on Pro.',
+      a: 'Meeticulous is built for Indian therapists, psychologists and counsellors. Clients book a private session from your link, pay upfront by UPI, card or netbanking, and get automatic reminders and a Google Meet link for online sessions. Pro takes 0% Meeticulous platform commission on appointments.',
     },
     {
       q: 'Can clients pay for therapy sessions in advance?',
-      a: 'Yes. Your fee is shown on each service and collected at checkout through Razorpay by UPI, card or netbanking. The booking confirms automatically once the payment goes through, and a GST invoice is generated.',
+      a: 'Yes. Your fee is shown on each service and collected at checkout through Razorpay by UPI, card or netbanking. The booking confirms automatically once the payment goes through.',
     },
     {
       q: 'Can I run weekly recurring sessions?',
@@ -1911,7 +1911,7 @@ PROFESSION_LANDING['yoga-instructors'] = {
 
   trust: [
     { icon: Lock, label: 'Razorpay-secured payments' },
-    { icon: FileCheck, label: 'Automatic GST invoices' },
+    { icon: FileCheck, label: 'Clear GST on fees' },
     { icon: ShieldCheck, label: 'Student data encrypted & private' },
     { icon: BadgePercent, label: '0% commission on Pro' },
   ],
@@ -1933,7 +1933,7 @@ PROFESSION_LANDING['yoga-instructors'] = {
     {
       icon: IndianRupee,
       problem: 'Chasing fees and UPI screenshots every month',
-      solution: 'Students pay by UPI, card or netbanking when they book, and each payment comes with a GST invoice. Nothing is left to chase.',
+      solution: 'Students pay by UPI, card or netbanking when they book. Nothing is left to chase.',
     },
     {
       icon: UserX,
@@ -1966,7 +1966,7 @@ PROFESSION_LANDING['yoga-instructors'] = {
     {
       icon: Wallet,
       title: 'Fees paid upfront by UPI',
-      desc: 'Collect each class fee at booking via UPI, card or netbanking. A GST invoice is generated automatically.',
+      desc: 'Collect each class fee at booking via UPI, card or netbanking.',
     },
     {
       icon: BellRing,
@@ -1999,7 +1999,7 @@ PROFESSION_LANDING['yoga-instructors'] = {
   faq: [
     {
       q: 'What is the best yoga class booking software for instructors in India?',
-      a: 'Meeticulous is built for Indian yoga instructors. Students book trial and private classes from your link, pay upfront by UPI, card or netbanking, and get automatic reminders and a Google Meet link for online classes. It generates GST invoices and charges 0% commission on Pro.',
+      a: 'Meeticulous is built for Indian yoga instructors. Students book trial and private classes from your link, pay upfront by UPI, card or netbanking, and get automatic reminders and a Google Meet link for online classes. Pro takes 0% Meeticulous platform commission on appointments.',
     },
     {
       q: 'Can I offer a free trial class?',
@@ -2007,7 +2007,7 @@ PROFESSION_LANDING['yoga-instructors'] = {
     },
     {
       q: 'Can students pay monthly batch fees by UPI?',
-      a: 'Every booking on Meeticulous is paid upfront by UPI, card or netbanking, with a GST invoice. Each slot takes one booking, and there is no automatic monthly billing, so group batches with shared seats are not supported today. It works best for trial classes, private sessions and 1:1 online classes, where each student books their own slot.',
+      a: 'Every booking on Meeticulous is paid upfront by UPI, card or netbanking. Each slot takes one booking, and there is no automatic monthly billing, so group batches with shared seats are not supported today. It works best for trial classes, private sessions and 1:1 online classes, where each student books their own slot.',
     },
     {
       q: 'Can I teach online with Google Meet?',

@@ -1,5 +1,5 @@
 ---
-last_verified: 2026-08-31
+last_verified: 2026-12-09
 verified_against: server/controllers/serviceController.js, planMiddleware.js
 product_area: services
 ---
@@ -13,7 +13,7 @@ A service is anything bookable you offer — a session, a class, a consult, a sl
 In your dashboard, go to **Services → Add New** and fill in:
 
 - **Title and description** — what it is.
-- **Price** — paid services have a **₹100 minimum**; or set it free (₹0), up to your plan's free-service limit.
+- **Price** — paid services have a **₹100 minimum**; or set it free (₹0) — Starter allows up to 2 free services, Pro unlimited.
 - **Duration** — how long it runs, which drives your available slots.
 - **Inclusions, exclusions, and FAQs** — so guests know exactly what they're booking.
 - **Thumbnail** — an image for the service.
@@ -28,7 +28,7 @@ From your Services list you can edit a service, duplicate one to reuse its setup
 
 ## How many services can I have?
 
-The number of services (and how many can be free) depends on your plan. If you hit your plan's limit, you'll be prompted to upgrade — see [Plans and upgrading](/help/docs/plans-and-upgrading).
+Services are **unlimited on both plans**. Starter caps **free (₹0) services at 2** and **service categories at 1**; Pro removes those caps. If you hit one, you'll be asked to set a price or upgrade — see [Plans and upgrading](/help/docs/plans-and-upgrading).
 
 ## A service isn't showing on my page
 
@@ -96,7 +96,7 @@ Reviews appear on the host's profile after customers complete bookings, helping 
 
 ## Can hosts offer multiple services?
 
-Yes, depending on the limits of their subscription plan.
+Yes. Services are unlimited on both plans (Starter allows up to 2 free ones).
 
 ## How does a host create a new service?
 
@@ -148,7 +148,7 @@ Make sure the service is active, your profile is published, and you've completed
 
 ## How many services can a host create?
 
-It depends on your subscription plan. Upgrading lets you publish more.
+As many as you like — services are unlimited on both Starter and Pro. Starter caps free (₹0) services at 2 and categories at 1.
 
 ## Can I add FAQs to my service?
 
@@ -192,11 +192,11 @@ Ensure your profile is complete, the service is active, availability is configur
 
 ## Can I create services before completing onboarding?
 
-No. Complete onboarding first to fully access your dashboard and publish services.
+Yes — your first service is the second screen of setup (you can skip it). Add more from **Services** in your dashboard once you're live.
 
 ## Can I change my service after upgrading my plan?
 
-Yes. Upgrading unlocks more features and higher service limits.
+Yes. Upgrading to Pro lifts Starter's caps on free services and categories, and adds features like guest self-reschedule.
 
 ## Are service bookings automatically confirmed?
 

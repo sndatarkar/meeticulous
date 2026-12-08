@@ -113,7 +113,7 @@ const STEPS = [
   { title: 'Your client books', desc: 'They pick a slot on your booking page and verify their phone with an OTP. That number is where WhatsApp messages go.' },
   { title: 'Both of you get a confirmation', desc: 'A WhatsApp message and an email go to your client, and a new-booking notice comes to you. With Google Calendar connected, online sessions get a Meet link.' },
   { title: 'Reminders fire on schedule', desc: `24 hours before the session, for both of you, with the Meet link or your directions. ${PREMIUM_PLAN.name} adds a reminder 1 hour before.` },
-  { title: 'The thank-you follows', desc: `After the session your client gets a thank-you with a link to review you. On ${PREMIUM_PLAN.name}, rebook nudges follow on day 3 and day 21.` },
+  { title: 'The thank-you follows', desc: `After the session your client gets a thank-you with a link to review you. On ${PREMIUM_PLAN.name}, rebook nudges by email follow on day 3 and day 21.` },
 ];
 
 // Channel × event matrix. Only cells verified in server/ (see header).
@@ -121,11 +121,11 @@ const BOTH = 'Both plans';
 const MATRIX = [
   { event: 'Booking confirmation', icon: CalendarCheck, wa: true, email: true, who: 'Client + you', plan: BOTH },
   { event: '24-hour reminder', icon: BellRing, wa: 'note', email: true, who: 'Client + you', plan: BOTH },
-  { event: '1-hour reminder', icon: Bell, wa: true, email: true, who: 'Client + you', plan: PREMIUM_PLAN.name },
+  { event: '1-hour reminder', icon: Bell, wa: 'note', email: true, who: 'Client + you', plan: BOTH },
   { event: 'Reschedule notice', icon: RefreshCw, wa: true, email: true, who: 'Client + you', plan: PREMIUM_PLAN.name },
   { event: 'Cancellation notice', icon: CalendarX2, wa: true, email: true, who: 'Client + you', plan: BOTH },
   { event: 'Thank-you + review link', icon: Star, wa: true, email: true, who: 'Client', plan: BOTH },
-  { event: 'Rebook nudge, day 3 + day 21', icon: Repeat, wa: true, email: true, who: 'Client', plan: PREMIUM_PLAN.name },
+  { event: 'Rebook nudge, day 3 + day 21', icon: Repeat, wa: false, email: true, who: 'Client', plan: PREMIUM_PLAN.name },
 ];
 
 const EXTRAS = [
@@ -138,7 +138,7 @@ const EXTRAS = [
 const FLOW = [
   { k: 'confirm', label: 'Booking confirmation', when: 'The moment they book', free: 'on', note: null },
   { k: '24h', label: '24-hour reminder', when: 'A day before', free: 'on', note: 'WhatsApp for your first 2 months, then by email' },
-  { k: '1h', label: '1-hour reminder', when: 'An hour before', free: 'off', note: null },
+  { k: '1h', label: '1-hour reminder', when: 'An hour before', free: 'on', note: 'WhatsApp for your first 2 months, then by email' },
   { k: 'resched', label: 'Reschedule on WhatsApp + email', when: 'When a time changes', free: 'off', note: 'Starter shows an in-app notice instead' },
   { k: 'cancel', label: 'Cancellation notice', when: 'When a booking is cancelled', free: 'on', note: null },
   { k: 'thanks', label: 'Thank-you + review link', when: 'After the session', free: 'on', note: null },
@@ -149,12 +149,12 @@ const PICKED = ['Dr. Yukta Bawankar', 'Mukesh Tidke', 'Ar. Pranav Kadoo'];
 const QUOTES = PICKED.map((n) => ALL_TESTIMONIALS.find((t) => t.name === n)).filter(Boolean);
 
 const FAQ = [
-  { q: 'Does Meeticulous send automatic appointment reminders on WhatsApp?', a: `Yes. Every booking gets a reminder 24 hours before the session, sent to your client and to you on WhatsApp and email. ${PREMIUM_PLAN.name} adds a second reminder 1 hour before.` },
+  { q: 'Does Meeticulous send automatic appointment reminders on WhatsApp?', a: `Yes. Every booking gets reminders 24 hours and 1 hour before the session, sent to your client and to you on WhatsApp and email. On ${FREE_PLAN.name}, WhatsApp reminders run for your first 2 months, then go by email.` },
   { q: `Are WhatsApp reminders free on ${FREE_PLAN.name}?`, a: `For your first 2 months, yes. After that, ${FREE_PLAN.name} reminders go out by email only. Hosts who joined before 1 October 2026 get their 2 months from that date. On ${PREMIUM_PLAN.name}, reminders stay on WhatsApp for as long as you subscribe. Booking confirmations and cancellations go out on WhatsApp on both plans.` },
   { q: 'What happens if a client books at the last minute?', a: 'If the session is already inside the reminder window when they book, a reminder goes out straight after the confirmation, so no one is skipped.' },
   { q: 'Do I get notified too?', a: 'Yes. You get your own confirmation for every new booking, the same reminders before each session, and notices when a booking is cancelled. They also appear in your dashboard.' },
   { q: 'What happens when a booking is rescheduled or cancelled?', a: `Cancellations notify both of you on WhatsApp and email on every plan. Reschedules go out on WhatsApp and email on ${PREMIUM_PLAN.name}. On ${FREE_PLAN.name}, a reschedule shows up as an in-app notice instead.` },
-  { q: 'Can I change when reminders are sent?', a: `Not at the moment. Reminders run at fixed times: 24 hours before on every plan, plus 1 hour before on ${PREMIUM_PLAN.name}. Times are written in your time zone.` },
+  { q: 'Can I change when reminders are sent?', a: `Not at the moment. Reminders run at fixed times: 24 hours and 1 hour before, on every plan. Times are written in your time zone.` },
   { q: 'Will my client get emails as well?', a: 'If they added an email when booking, yes. Clients book with their phone number, so WhatsApp always goes to the number they verified, and email goes wherever one was given.' },
   { q: 'Can a client stop the WhatsApp messages?', a: 'Yes. Replying STOP turns off WhatsApp messages for that number. One-time booking codes still arrive so they can keep booking.' },
 ];

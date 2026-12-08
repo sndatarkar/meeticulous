@@ -3,6 +3,7 @@ import { useState, useEffect } from "react";
 import { adminGetRazorpay, adminUpdateRazorpay, adminTestRazorpay } from "../../services/api";
 import toast from "react-hot-toast";
 import { PageHeader, Card, Btn } from "../../components/admin/ui";
+import { SkeletonRows } from '../../components/admin/ui/Skeleton';
 
 const AdminPaymentSettings = () => {
   const [cfg, setCfg] = useState(null);
@@ -64,7 +65,7 @@ const AdminPaymentSettings = () => {
     }
   };
 
-  if (loading) return <div className="text-center py-12 adm-t3">Loading…</div>;
+  if (loading) return <SkeletonRows />;
 
   return (
     <div className="max-w-2xl">

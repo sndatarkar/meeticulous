@@ -42,7 +42,7 @@ export function ScoreDonut({ value, label, size = 60 }) {
         </svg>
         <span className="absolute inset-0 flex items-center justify-center text-[15px] font-bold tabular-nums" style={{ color: c }}>{value ?? '—'}</span>
       </div>
-      {label && <span className="text-[11px] font-semibold adm-t3 uppercase tracking-wide">{label}</span>}
+      {label && <span className="text-[11px] font-semibold adm-t3">{label}</span>}
     </div>
   );
 }
@@ -74,7 +74,7 @@ export function Delta({ value, goodUp = true, suffix = '' }) {
 export function SectionTitle({ icon, children, right }) {
   return (
     <div className="flex items-center justify-between mb-2 mt-5 first:mt-0">
-      <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider adm-t3">
+      <div className="flex items-center gap-2 text-[11px] font-boldr adm-t3">
         {icon && <Ic d={IC[icon]} size={13} />}{children}
       </div>
       {right}

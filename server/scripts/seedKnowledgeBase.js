@@ -193,6 +193,18 @@ async function main() {
   perFile.sort((a, b) => b[1] - a[1]);
   for (const [rel, n] of perFile) console.log(`  ${String(n).padStart(3)}  ${rel}`);
   console.log(`\nSeeded ${rows.length} chunks from ${files.length} docs into kb_chunks.`);
+
+  // New knowledge is live — close the open gaps it now answers. --no-gaps to skip.
+  if (!process.argv.includes('--no-gaps')) {
+    try {
+      const { resolveCoveredGaps } = require('../services/bot/gapResolver');
+      const out = await resolveCoveredGaps();
+      if (out.skipped) console.log(`Gap auto-resolve skipped (${out.skipped}).`);
+      else console.log(`Gap auto-resolve: checked ${out.checked}, resolved ${out.resolved.length}, still open ${out.stillOpen.length}.`);
+    } catch (e) {
+      console.log(`Gap auto-resolve skipped (${e.message}).`);
+    }
+  }
 }
 
 module.exports = { chunkMarkdown, toSections };

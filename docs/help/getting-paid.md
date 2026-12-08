@@ -1,6 +1,6 @@
 ---
-last_verified: 2026-08-31
-verified_against: server/lib/pricingEngine.js, server/services/settlementService.js
+last_verified: 2026-12-09
+verified_against: server/lib/pricingEngine.js, server/services/routeAutoPayoutService.js, server/services/kycOnboarding.js
 product_area: payouts
 ---
 
@@ -8,20 +8,28 @@ product_area: payouts
 
 ## How earnings work
 
-When a guest pays for a booking, the money is collected through the platform and added to your earnings. You can see your balance and every transaction under **Earnings** in your dashboard. Earnings from a booking become withdrawable once the session is **completed** and a short clearing period has passed — not the instant a guest pays.
+When a guest pays for a booking, the money is collected through the platform and your share is set aside for you. You can see your balance and every transaction under **Earnings** in your dashboard.
 
-On **Pro, we take 0% commission on appointments**, with no monthly limit, and 4% on products, courses and memberships. On the free Starter plan, 9% applies per appointment and 12% on products, courses and memberships. The exact figures are on the [pricing](/pricing) page. A separate payment-gateway fee (Razorpay's, not ours) also applies, and **statutory taxes (TDS/TCS) may be withheld** from payouts where applicable — your Earnings statement shows the full breakdown.
+On **Pro, there's 0% Meeticulous platform commission on appointments**, with no monthly limit, and 4% on products, courses and memberships. On the free Starter plan, 9% applies per appointment and 12% on products, courses and memberships. The exact figures are on the [pricing](/pricing) page. A separate payment-gateway fee (Razorpay's, not ours) also applies, and **statutory taxes (TDS/TCS) may be withheld** where applicable — your Earnings statement shows the full breakdown.
 
 ## Requesting a payout
 
-Once you've earned enough, request a payout from **Earnings → Payouts**. The **minimum payout is ₹1.** Our team reviews the request and marks it paid once the transfer is done. You can track the status — pending, approved, or paid — on the same page.
+You don't need to. Payouts are **automatic** through Razorpay Route — there's no withdraw button and nothing to request.
 
-Make sure your payout bank details are filled in, or a payout can't be sent.
+Your share of each booking is held until **24 hours after the session ends** (sooner if the guest marks it complete), then it's sent to your bank account.
+
+You need to finish **KYC** first, so Razorpay can set up your payout account. Until then, your earnings keep adding up and are paid out once your payout account is active. See [KYC and identity verification](/help/docs/kyc-and-verification).
 
 ## Why is my payout delayed?
 
-A payout needs a request first, then review before it's released — it isn't instant. Check the request status and that your bank details are complete. If it's stuck longer than expected, reach us from the [Help](/help) page with your payout request details.
+Check these first:
+
+- **The session hasn't cleared yet** — money is released 24 hours after the session ends.
+- **KYC isn't done, or your payout account isn't active yet** — earnings wait until it is.
+- **Bank details don't match** — a mismatch stops Razorpay activating your payout account.
+
+If it's still stuck, reach us from the [Help](/help) page or email team@meeticulous.com with the booking ID.
 
 ## Do I add my own payment gateway?
 
-No. Payments run on the platform's own secure checkout — you don't connect your own keys. Guests pay through it, and you receive your earnings as payouts.
+No. Payments run on the platform's own secure checkout — you don't connect your own keys. Guests pay through it, and your earnings are paid out to your bank automatically.
