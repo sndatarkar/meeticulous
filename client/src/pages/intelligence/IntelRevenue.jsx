@@ -206,7 +206,7 @@ const IntelRevenue = () => {
   const pending = data?.settlement?.pending || 0;
 
   const band = !data ? null : has ? (
-    <InsightBand mascot="purple" eyebrow={`Revenue${p.phrase ? ` · ${p.label}` : ''}`}
+    <InsightBand mascot="tara" eyebrow={`Revenue${p.phrase ? ` · ${p.label}` : ''}`}
       title={kept != null
         ? <>You keep {inr(kept)} <em className={serif}>of every ₹100 guests pay.</em></>
         : <>{plural(s.bookings, 'paid booking')} <em className={serif}>{p.phrase ? p.phrase.trim() : 'so far'}.</em></>}
@@ -216,7 +216,7 @@ const IntelRevenue = () => {
       ].filter(Boolean).join(' ') || `You kept ${inr(s.net)} from ${plural(s.bookings, 'paid booking')}${p.phrase}.`}
       actions={<BandLink to="/dashboard/payments/payouts">See payouts <ArrowRight className="h-4 w-4" strokeWidth={2.4} /></BandLink>} />
   ) : (
-    <InsightBand mascot="purple" eyebrow="Revenue"
+    <InsightBand mascot="tara" eyebrow="Revenue"
       title={period === 'all' ? <>No paid bookings <em className={serif}>yet.</em></> : <>No paid bookings <em className={serif}>{p.phrase.trim()}.</em></>}
       sub={period === 'all' ? 'What guests pay, what comes out and what reaches you fills in here once a guest pays.' : 'Try a longer period to see more.'}
       actions={period === 'all' ? <BandLink to="/dashboard/bookings">See bookings <ArrowRight className="h-4 w-4" strokeWidth={2.4} /></BandLink> : null} />

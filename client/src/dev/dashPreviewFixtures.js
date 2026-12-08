@@ -63,7 +63,7 @@ const ME = {
   username: 'riyakapoor', role: 'vendor', is_host: true, is_verified: true,
   plan: 'starter', profession: 'Growth coach', tagline: 'Growth sprints for small teams',
   bio: 'I help small teams find the one funnel fix that matters.', location: 'Pune',
-  profile_image: '/about/mascot-blue.png', cover_image: '', theme_color: '#960D32',
+  profile_image: '/about/mascot-pal.png', cover_image: '', theme_color: '#960D32',
   google_calendar_connected: true, calendar_skipped: false, password_set: false,
   social_links: {}, badges: [], safety_keys: [], fee_only_mode: false,
 };

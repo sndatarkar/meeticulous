@@ -61,7 +61,7 @@ const GuestBookingDetail = () => {
   if (!b) {
     return (
       <div className="flex flex-col gap-4">{back}
-        <GuestEmpty mascot="blue" title="Booking not found" sub="It may belong to another account, or the link is out of date."
+        <GuestEmpty mascot="pal" title="Booking not found" sub="It may belong to another account, or the link is out of date."
           action={<Link to="/user/my-bookings" className={btnPrimary}>See your bookings</Link>} />
       </div>
     );
