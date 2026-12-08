@@ -58,7 +58,7 @@ Naming: `mt-<family>-<variant>-<tone|ground>.svg`
 - **The thread:** one per layout, bleeding off an edge, behind content, never under body text, never rotated. Pink/white on maroon; rose/maroon on light grounds.
 - **Backgrounds & textures:** flat colour by default. Pattern tiles go at low contrast (the tone-on-tone `-on-*` files) for social posts, email headers and empty states. Never put a pattern behind paragraphs.
 - **Imagery:** warm, natural-light photography of real people at work (coaching calls, studios, desks). No stock handshakes. Photos can sit inside a camera-frame or slot-shaped crop with a 24px radius. Don't recolour photos.
-- **Corner radii:** nothing is square. xs 6 (checkbox) · sm 10 · md 16 (inputs) · lg 20 (slots, toasts) · xl 24 (cards) · 2xl 32 (dialogs) · pill (buttons, tags, badges). The radii come from the icon body (corner ≈ 18% of the short side).
+- **Corner radii:** nothing is square. xs 6 (checkbox) · sm 10 · md 16 · input 8 (`--radius-input`: inputs and textareas are rectangles, retuned from 16 in PR #411) · lg 20 (slots, toasts) · xl 24 (cards) · 2xl 32 (dialogs) · pill (buttons, tags, badges). The radii come from the icon body (corner ≈ 18% of the short side).
 - **Cards:** flat fills (white on cream, blush, maroon), 24px radius, no border by default. The outline variant uses a 2px `--border-1`. Shadows are reserved for overlays and hover lift.
 - **Borders:** 2px is the UI default, 3px for selected or strong states, 1px hairlines only inside dense tables.
 - **Shadows:** warm maroon-tinted `--shadow-sm/md/lg`; no grey shadows and no inner shadows.
