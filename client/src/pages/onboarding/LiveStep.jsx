@@ -159,12 +159,17 @@ const LiveStep = () => {
 
       <main className="mx-auto max-w-5xl px-5 pt-8 sm:px-8 sm:pt-10">
         <div className="onb-rise text-center">
-          <div className="onb-pop mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-primary-light ring-8 ring-primary-light/50">
-            <Check className="h-8 w-8 text-primary" strokeWidth={2.6} />
-          </div>
-          <h1 className="mt-5 font-heading text-[clamp(30px,5vw,44px)] font-extrabold leading-[1.1] tracking-tight">
+          {/* Sprout celebrates a real publish (mascot: onboarding + celebrations). */}
+          {published ? (
+            <img src="/about/mascot-green.png" alt="" aria-hidden="true" className="onb-pop mx-auto h-28 w-28 object-contain" />
+          ) : (
+            <div className="onb-pop mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-primary-light ring-8 ring-primary-light/50">
+              <Check className="h-8 w-8 text-primary" strokeWidth={2.6} />
+            </div>
+          )}
+          <h1 className="mt-5 font-display text-primary text-[clamp(30px,5vw,44px)] font-extrabold leading-[1.1] tracking-tight">
             {published
-              ? <>You’re live{firstName ? `, ${firstName}` : ''}<span className="text-primary-cta">.</span></>
+              ? <>You’re live{firstName ? `, ${firstName}` : ''}<span className="font-serif font-normal italic tracking-normal text-rose">!</span></>
               : <>Your page is <span className="text-primary-cta">up.</span></>}
           </h1>
           <p className="mx-auto mt-2.5 max-w-md text-[15px] text-muted">

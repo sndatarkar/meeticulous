@@ -1,4 +1,5 @@
 const usernameService = require('../services/usernameService');
+const { checkAvailability } = require('../services/reservedSlugService');
 const { isReserved } = require('../utils/reservedUsernames');
 const { isBlocked } = require('../utils/adultContentFilter');
 const { normalizeSlug } = require('../utils/slugNormalize');
@@ -26,8 +27,11 @@ const checkUsername = async (req, res) => {
     const slug = normalizeSlug(req.params.slug);
     const formatErr = validateFormat(slug);
     if (formatErr) return res.json({ available: false, reason: formatErr });
-    const taken = await usernameService.usernameExists(slug);
-    return res.json({ available: !taken, reason: taken ? 'That username is taken.' : null });
+    // Same layers the change_username RPC enforces (incl. L2 reserved_slugs).
+    const r = await checkAvailability(slug, { selfUserId: req.user?.id });
+    if (r.ok) return res.json({ available: true, reason: null });
+    const reason = r.reason === 'taken' ? 'That username is taken.' : "That username isn't available.";
+    return res.json({ available: false, reason });
   } catch (error) {
     safeError(res, error);
   }
