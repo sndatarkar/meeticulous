@@ -199,7 +199,7 @@ export const PLAN_MATRIX = [
   {
     group: "Getting paid",
     rows: [
-      { label: "GST tax invoices", free: true, premium: true },
+      { label: "GST invoices for your plan and commission", free: true, premium: true },
       { label: "Payouts to your bank (KYC)", free: true, premium: true },
       { label: "Earnings & transaction history", free: true, premium: true },
       { label: "Commission tracker — see what you've paid", free: true, premium: true },
