@@ -44,7 +44,7 @@ export default function StatsPage() {
       </div>
 
       <div>
-        <p className="mb-2 text-xs font-semibold uppercase tracking-wide adm-t3">Which .md doc answers the most (last 1000 cited answers)</p>
+        <p className="mb-2 text-xs font-semibold adm-t3">Which .md doc answers the most (last 1000 cited answers)</p>
         {topDocs.length === 0 ? <p className="text-sm adm-t3">No cited answers yet.</p> : (
           <div className="adm-card space-y-1.5 rounded-2xl p-4">
             {topDocs.map((d) => {
