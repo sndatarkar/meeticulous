@@ -115,7 +115,7 @@
 - **Website widget (inline embed):** `client/public/embed.js` turns `<div class="meeticulous-embed" data-username data-service?>`
   into an iframe of `/embed/:profileSlug[/:serviceSlug]` (`pages/embed/EmbedBooking.jsx`: service list, or
   `ServiceBooking` wrapped in a shell that posts its height to the parent, keeps `/embed/*` links in the frame and
-  opens every other link in a new tab, and always shows "Powered by Meeticulous"). Payment (Razorpay) runs inside
+  opens every other link in a new tab, and shows "Powered by Meeticulous" unless `host.show_branding === false` — set server-side by `planService.showsBranding`, expiry-aware, on `GET /api/host/:username` and `/:username/:slug`). Payment (Razorpay) runs inside
   the frame (`allow="payment"`). Modes (`data-mode`): `inline` (auto-height), `popup` (button → modal; the host's own
   child element can be the trigger) and `floating` (corner button, one per page). Popup frames are named
   `meeticulous-popup`, so the shell skips height posting and lets them scroll.
