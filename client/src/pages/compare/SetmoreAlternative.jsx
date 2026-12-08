@@ -163,8 +163,8 @@ const RECEIPTS = {
     ],
     total: ['Monthly price', inr(FREE_PLAN.monthly)],
     notes: [
-      'Clients pay a flat ₹10 booking fee (GST included, appointments of ₹300+) per paid booking. The gateway charge (~2%) and TDS 0.1% (plus 0.5% TCS if GST-registered) come off your payout.',
-      `${PREMIUM_PLAN.name}: ${inr(PREMIUM_PLAN.monthly)} / month, ${commission.premium} commission.`,
+      'Clients pay a flat ₹10 Platform Fee (GST included, appointments of ₹300+) per paid booking. The indicative gateway charge (~2%) and statutory TDS 0.1% (plus 0.5% TCS if GST-registered) come off your payout.',
+      `${PREMIUM_PLAN.name}: ${inr(PREMIUM_PLAN.monthly)} / month, ${commission.premium} Meeticulous platform commission.`,
     ],
   },
 };
@@ -194,7 +194,7 @@ export const FAQ = [
   },
   {
     q: 'What is a free Setmore alternative with UPI?',
-    a: `Meeticulous's ${FREE_PLAN.name} plan costs ${inr(FREE_PLAN.monthly)} a month and takes UPI at booking. You pay a ${commission.free} commission on paid bookings, plus the gateway charge (about 2%) and TDS 0.1% (plus 0.5% TCS if GST-registered) on payouts. Clients pay a ₹10 booking fee (GST included, appointments of ₹300+). ${PREMIUM_PLAN.name} at ${inr(PREMIUM_PLAN.monthly)} a month drops the commission to ${commission.premium}.`,
+    a: `Meeticulous's ${FREE_PLAN.name} plan costs ${inr(FREE_PLAN.monthly)} a month and takes UPI at booking. You pay a ${commission.free} commission on paid bookings, plus the indicative gateway charge (~2%) and statutory TDS 0.1% (plus 0.5% TCS if GST-registered) on payouts. Clients pay a ₹10 Platform Fee (GST included, appointments of ₹300+). ${PREMIUM_PLAN.name} at ${inr(PREMIUM_PLAN.monthly)} a month drops the Meeticulous platform commission to ${commission.premium}.`,
   },
   {
     q: 'Can I move from Setmore to Meeticulous?',
@@ -210,7 +210,7 @@ export const FAQ = [
   },
   {
     q: 'How much does Meeticulous cost?',
-    a: `${FREE_PLAN.name} is ${inr(FREE_PLAN.monthly)} a month with ${commission.free} commission on paid bookings. ${PREMIUM_PLAN.name} is ${inr(PREMIUM_PLAN.monthly)} a month or ${inr(PREMIUM_PLAN.yearly)} a year, GST included, with ${commission.premium} commission. On each paid booking the client pays a ₹10 booking fee (GST included, appointments of ₹300+), and the gateway charge (about 2%) plus TDS 0.1% (plus 0.5% TCS if GST-registered) come out of your payout.`,
+    a: `${FREE_PLAN.name} is ${inr(FREE_PLAN.monthly)} a month with ${commission.free} commission on paid bookings. ${PREMIUM_PLAN.name} is ${inr(PREMIUM_PLAN.monthly)} a month or ${inr(PREMIUM_PLAN.yearly)} a year, GST included, with ${commission.premium} Meeticulous platform commission. On each paid booking the client pays a ₹10 Platform Fee (GST included, appointments of ₹300+), and the indicative gateway charge (~2%) plus statutory TDS 0.1% (plus 0.5% TCS if GST-registered) come out of your payout.`,
   },
 ];
 
@@ -468,7 +468,7 @@ const SetmoreAlternative = () => {
             ))}
           </div>
           <p className={`mt-8 max-w-3xl text-sm leading-relaxed ${MUTED}`}>
-            What it costs, in full: clients pay a flat ₹10 booking fee (GST included, appointments of ₹300+) per paid booking. The payment gateway charge (about 2%) is passed through at cost, and TDS 0.1% (plus 0.5% TCS if GST-registered) is deducted on payout, so on ₹1,000 on {PREMIUM_PLAN.name} you receive ₹978.80.{' '}
+            What it costs, in full: clients pay a flat ₹10 Platform Fee (GST included, appointments of ₹300+) per paid booking. Separately, the indicative payment gateway charge (~2%) and statutory TDS 0.1% (plus 0.5% TCS if GST-registered) are deducted on payout, so on ₹1,000 on {PREMIUM_PLAN.name}, indicative payout is ₹978.80.{' '}
             <Link to="/host-fees" className={TEXT_LINK}>See every fee on the host fees page</Link>.
           </p>
         </div>

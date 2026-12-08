@@ -1332,7 +1332,7 @@ const ServiceBooking = () => {
                     </div>
                     {isPaid && fees.bookingFee > 0 && (
                       <div className="mt-0.5 text-xs text-gray-400">
-                        ₹{service.price} service + ₹{Math.round(fees.bookingFee * 100) / 100} booking fee <span className="text-gray-300">(incl. GST)</span>
+                        ₹{service.price} service + ₹{Math.round(fees.bookingFee * 100) / 100} Platform Fee <span className="text-gray-300">(incl. GST)</span>
                       </div>
                     )}
                   </div>

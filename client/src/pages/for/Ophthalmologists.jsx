@@ -149,7 +149,7 @@ const TRUST_FACTS = [
   { icon: Lock, value: 'Razorpay', label: 'Every payment signature-verified on our servers' },
   { icon: Landmark, value: 'Hosted in India', label: 'Your clinic data runs on servers in Mumbai' },
   { icon: ShieldCheck, value: 'DPDP 2023', label: "Operated under India's data protection law" },
-  { icon: BadgePercent, value: '0% commission', label: 'On Pro — keep every rupee' },
+  { icon: BadgePercent, value: '0%', label: 'Meeticulous platform commission on Pro' },
 ];
 
 const FAQ = [
@@ -257,7 +257,7 @@ export default function Ophthalmologists() {
   const canonical = `${SITE_URL}/for/ophthalmologists`;
   const seo = {
     title: 'Appointment Booking Software for Ophthalmologists & Eye Clinics | Meeticulous',
-    description: 'Meeticulous is appointment booking software for ophthalmologists and eye clinics in India. Let patients book eye exams and cataract consultations online — fees collected upfront, WhatsApp reminders, GST invoices, 0% commission. Start free.',
+    description: 'Meeticulous is appointment booking software for ophthalmologists and eye clinics in India. Let patients book eye exams and cataract consultations online — fees collected upfront, WhatsApp reminders, GST invoices, 0% commission on Pro. Start free.',
     keywords: 'appointment booking software for ophthalmologists, eye clinic scheduling software india, book eye exam online, eye hospital appointment booking, ophthalmology booking page, cataract consultation scheduling',
     ogTitle: 'Your clinic runs on appointments. Let Meeticulous schedule them.',
     ogDescription: 'Patients book eye exams and consultations, pay upfront and get WhatsApp reminders — automatically. A clean booking page for eye clinics in India.',
@@ -608,7 +608,7 @@ export default function Ophthalmologists() {
                   <div className="font-heading text-lg font-bold">{PREMIUM_PLAN.name}</div>
                   <span className="rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-[color:var(--ca-ink)]" style={{ background: 'color-mix(in srgb, var(--ca-accent) 24%, transparent)' }}>Recommended</span>
                 </div>
-                <p className="mt-1 text-sm text-slate-500">Keep every rupee. Automate the rest.</p>
+                <p className="mt-1 text-sm text-slate-500">0% Meeticulous platform commission. Automate the rest.</p>
                 <div className="mt-5 flex items-end gap-1">
                   <span className="pb-1 text-xl font-bold" style={{ color: 'var(--ca-primary)' }}>₹</span>
                   <span className="font-heading text-4xl font-extrabold tracking-tight" style={{ color: 'var(--ca-primary)' }}>{yearly ? Math.round(PREMIUM_PLAN.yearly / 12) : PREMIUM_PLAN.monthly}</span>
