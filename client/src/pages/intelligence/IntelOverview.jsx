@@ -88,7 +88,7 @@ const BandAside = ({ leak }) => {
       </div>
       <p className="mb-0 mt-2.5 text-[12.5px] text-white/75">Last 12 months: {inr(leak.commissionPaid)} on commission</p>
     </div>
-    <img src="/about/mascot-purple.png" alt="" aria-hidden="true" className="w-[112px] shrink-0 object-contain xl:w-[136px]" />
+    <img src="/about/mascot-tara.png" alt="" aria-hidden="true" className="w-[112px] shrink-0 object-contain xl:w-[136px]" />
     </div>
   );
 };
@@ -280,7 +280,7 @@ const IntelOverview = () => {
 
   return (
     <div className="flex flex-col gap-4 sm:gap-5">
-      <InsightBand mascot={showAside ? undefined : 'purple'} eyebrow={band.eyebrow} title={band.title} sub={band.sub}
+      <InsightBand mascot={showAside ? undefined : 'tara'} eyebrow={band.eyebrow} title={band.title} sub={band.sub}
         aside={showAside ? <BandAside leak={leak} /> : null}
         actions={(
           <>

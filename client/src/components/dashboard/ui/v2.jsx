@@ -483,11 +483,11 @@ export const MeetIcon = ({ className }) => (
  * Maroon-700 band with the loop pattern, ONE ee thread and at most one mascot.
  * States the page's single most important finding as a sentence built from real
  * figures, with at most two actions. Once per page, at the top. Mascot by domain:
- * purple = Intelligence/Pro, orange = Money/KYC, blue = Bookings/Today,
- * green = Grow/first steps. Decorative art is aria-hidden. */
+ * Tara (purple) = Intelligence/Pro, Rupy (orange) = Money/KYC, Pal (blue) =
+ * Bookings/Today, Ankur (green) = Grow/first steps. Decorative art is aria-hidden. */
 const MASCOT = {
-  purple: '/about/mascot-purple.png', orange: '/about/mascot-orange.png',
-  blue: '/about/mascot-blue.png', green: '/about/mascot-green.png',
+  tara: '/about/mascot-tara.png', rupy: '/about/mascot-rupy.png',
+  pal: '/about/mascot-pal.png', ankur: '/about/mascot-ankur.png',
 };
 export const InsightBand = ({ eyebrow, title, sub, actions, aside, mascot, compact = false, className = '' }) => (
   <section className={cn('relative isolate flex flex-col justify-center overflow-hidden rounded-[28px] bg-maroon-700 px-5 py-6 text-white sm:rounded-[32px] sm:px-9 sm:py-8', className)}>

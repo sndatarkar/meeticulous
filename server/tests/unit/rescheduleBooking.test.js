@@ -133,3 +133,13 @@ describe('guest self-reschedule is Pro-only (host plan)', () => {
     expect(sent.find((a) => a.event === 'BOOKING_RESCHEDULED_VENDOR')).toBeUndefined();
   });
 });
+
+test('F-10: rejects reschedule with 409 once original session start time has passed', async () => {
+  featureFlags.isFeatureEnabled.mockResolvedValue(true);
+  wire({ ...baseBooking, scheduled_at: '2020-01-01T05:00:00.000Z' });
+  const r = res();
+  await rescheduleBooking({ params: { id: 'b1' }, user: { id: 'g1' }, body: { scheduled_at: futureISO } }, r);
+  expect(r.status).toHaveBeenCalledWith(409);
+  expect(r.json).toHaveBeenCalledWith(expect.objectContaining({ message: expect.stringMatching(/started or ended/i) }));
+  expect(updateCalendarEvent).not.toHaveBeenCalled();
+});

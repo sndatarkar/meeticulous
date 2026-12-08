@@ -99,7 +99,7 @@ const AdminLayout = ({ children }) => {
   })();
 
   return (
-    <div className={`admin-shell adm-canvas min-h-screen ${dark ? 'dark' : ''}`} style={{ fontFamily:"'Poppins',system-ui,sans-serif" }}>
+    <div className={`admin-shell adm-canvas min-h-screen ${dark ? 'dark' : ''}`} style={{ fontFamily:"var(--font-body)" }}>
       <AdminEscalationRinger />
 
       {/* Desktop stacked sidebar (lg+) */}
@@ -108,30 +108,28 @@ const AdminLayout = ({ children }) => {
 
       {/* Mobile drawer — every visible section stacked (rail + sidebar collapse into one) */}
       {mobileOpen && <div className="fixed inset-0 bg-black/50 z-40 lg:hidden" onClick={() => setMobileOpen(false)} />}
-      <aside className={`fixed inset-y-0 left-0 z-50 w-[272px] flex flex-col bg-[#17171A] transition-transform duration-300 lg:hidden ${mobileOpen ? 'translate-x-0' : '-translate-x-full'}`}>
-        <div className="flex items-center justify-between px-4 h-[60px] border-b border-ink flex-shrink-0">
+      <aside className={`fixed inset-y-0 left-0 z-50 w-[272px] flex flex-col bg-[var(--maroon-900)] transition-transform duration-300 lg:hidden ${mobileOpen ? 'translate-x-0' : '-translate-x-full'}`}>
+        <div className="flex items-center justify-between px-4 h-[60px] border-b border-white/10 flex-shrink-0">
           <div className="flex items-center gap-2.5">
-            <div className="w-7 h-7 rounded-lg flex items-center justify-center" style={{ background:"var(--mt-maroon)" }}>
-              <Ic d={IC.zap} size={12} className="text-white" strokeWidth={2.5} />
-            </div>
+            <img src="/brand/ds/01-logo/icon/mt-icon-color-reversed.svg" alt="" width="28" height="28" className="w-7 h-7" />
             <span className="text-white font-bold text-sm">Meeticulous</span>
           </div>
-          <button onClick={() => setMobileOpen(false)} aria-label="Close menu" className="text-gray-500 hover:text-white p-1 rounded"><Ic d={IC.x} size={16} /></button>
+          <button onClick={() => setMobileOpen(false)} aria-label="Close menu" className="text-white/60 hover:text-white p-1 rounded-lg"><Ic d={IC.x} size={16} /></button>
         </div>
         <StackSidebar variant="drawer" nav={nav} pathname={location.pathname} counts={counts}
           onNavigate={() => setMobileOpen(false)} onLogout={handleLogout} />
-        <div className="border-t border-ink flex-shrink-0 p-3 space-y-0.5">
-          <Link to="/dashboard" className="flex items-center gap-2.5 rounded-lg text-gray-600 hover:text-gray-300 hover:bg-white/[0.04] transition-colors text-[12px] px-2.5 py-2">
+        <div className="border-t border-white/10 flex-shrink-0 p-3 space-y-0.5">
+          <Link to="/dashboard" className="flex items-center gap-2.5 rounded-lg text-white/60 hover:text-white hover:bg-white/[0.06] transition-colors text-[12px] px-2.5 py-2">
             <Ic d={IC.external} size={14} /><span>Host Dashboard</span>
           </Link>
-          <button onClick={handleLogout} className="w-full flex items-center gap-2.5 rounded-lg text-gray-700 hover:text-red-400 hover:bg-red-500/[0.05] transition-colors text-[12px] px-2.5 py-2">
+          <button onClick={handleLogout} className="w-full flex items-center gap-2.5 rounded-lg text-white/60 hover:text-[var(--pink-400)] hover:bg-white/[0.06] transition-colors text-[12px] px-2.5 py-2">
             <Ic d={IC.logout} size={14} /><span>Sign out</span>
           </button>
         </div>
       </aside>
 
       <div className="min-w-0 flex flex-col min-h-screen lg:ml-[272px]">
-        <header className="adm-header sticky top-0 z-20 backdrop-blur h-[60px] flex items-center gap-3 px-4 md:px-5 flex-shrink-0">
+        <header className="adm-header sticky top-0 z-20 h-[60px] flex items-center gap-3 px-4 md:px-5 flex-shrink-0">
           <button onClick={() => setMobileOpen(o => !o)} aria-label="Open menu"
             className="p-1.5 rounded-lg adm-t3 adm-hoverable transition-colors flex-shrink-0 lg:hidden">
             <Ic d={IC.hamb} size={17} />
@@ -142,7 +140,7 @@ const AdminLayout = ({ children }) => {
               ? <span className="font-semibold adm-t1">Dashboard</span>
               : breadcrumbs.map((crumb, i) => (
                 <span key={crumb.to} className="flex items-center gap-1 min-w-0">
-                  {i > 0 && <Ic d={IC.chevR} size={10} className="text-gray-300 flex-shrink-0" />}
+                  {i > 0 && <Ic d={IC.chevR} size={10} className="adm-t3 flex-shrink-0" />}
                   {i === breadcrumbs.length - 1
                     ? <span className="font-semibold adm-t1 truncate">{crumb.label}</span>
                     : <Link to={crumb.to} className="hover:opacity-80 truncate transition-colors">{crumb.label}</Link>}
@@ -166,12 +164,12 @@ const AdminLayout = ({ children }) => {
               </button>
               {showQuick && (
                 <div className="absolute right-0 top-full mt-2 adm-card rounded-xl shadow-xl w-52 z-50 overflow-hidden">
-                  <p className="px-3 pt-2.5 pb-1 text-[10px] font-bold text-gray-400 uppercase tracking-widest">Quick Actions</p>
+                  <p className="px-3 pt-2.5 pb-1 text-[12px] font-semibold adm-t3">Quick actions</p>
                   {QUICK_ACTIONS.map(a => (
                     <Link key={a.to} to={a.to} onClick={() => setShowQuick(false)}
                       className="flex items-center gap-2.5 px-3 py-2.5 text-[13px] adm-t2 adm-hoverable transition-colors">
                       <div className="w-6 h-6 rounded-md adm-chip flex items-center justify-center flex-shrink-0">
-                        <Ic d={IC[a.icon]} size={12} className="text-gray-500" />
+                        <Ic d={IC[a.icon]} size={12} className="adm-t3" />
                       </div>
                       {a.label}
                     </Link>
@@ -188,14 +186,14 @@ const AdminLayout = ({ children }) => {
             <div className="relative" ref={profileRef}>
               <button onClick={() => setShowProfile(o => !o)}
                 className={`flex items-center gap-2 pl-1 pr-2 py-1 rounded-lg transition-colors ${showProfile ? 'adm-chip' : 'adm-hoverable'}`}>
-                <div className="w-7 h-7 rounded-lg flex items-center justify-center text-white text-[11px] font-bold flex-shrink-0" style={{ background:"var(--mt-maroon)" }}>
+                <div className="w-7 h-7 rounded-lg flex items-center justify-center text-white text-[11px] font-bold flex-shrink-0" style={{ background:'var(--maroon-600)' }}>
                   {(session.name || session.username || 'A')[0].toUpperCase()}
                 </div>
                 <div className="hidden md:block text-left leading-none">
                   <p className="text-[12px] font-semibold adm-t1">{session.name || 'Super Admin'}</p>
                   <p className="text-[10px] adm-t3 mt-0.5">@{session.username || 'admin'}</p>
                 </div>
-                <Ic d={IC.chevD} size={11} className="text-gray-400 hidden md:block" />
+                <Ic d={IC.chevD} size={11} className="adm-t3 hidden md:block" />
               </button>
               {showProfile && (
                 <div className="absolute right-0 top-full mt-2 adm-card rounded-xl shadow-xl w-52 z-50 overflow-hidden">
@@ -211,7 +209,7 @@ const AdminLayout = ({ children }) => {
                   </div>
                   <div className="border-t adm-border py-1">
                     <button onClick={handleLogout}
-                      className="w-full flex items-center gap-2.5 px-3 py-2 text-[13px] text-red-500 hover:bg-[var(--adm-danger-bg)] transition-colors">
+                      className="w-full flex items-center gap-2.5 px-3 py-2 text-[13px] text-[var(--adm-danger)] hover:bg-[var(--adm-danger-bg)] transition-colors">
                       <Ic d={IC.logout} size={13} />Sign out
                     </button>
                   </div>
