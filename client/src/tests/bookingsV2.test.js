@@ -1,4 +1,17 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
+import { createElement } from 'react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
+import { getBookingReview, getHostBookings } from '../services/api';
+import BookingsV2 from '../pages/BookingsV2';
+
+vi.mock('../services/api', async (importOriginal) => ({
+  ...await importOriginal(),
+  getHostBookings: vi.fn(),
+  getBookingReview: vi.fn(),
+}));
+vi.mock('../context/AuthContext', () => ({ useAuth: () => ({ user: null }) }));
+vi.mock('../hooks/useFeatureFlags', () => ({ default: () => ({ on: () => true }) }));
 import { dayLabel, groupByDay, splitByTime, payKey, rowPills, matchesFilter, bandLine, endOf } from '../pages/BookingsV2';
 
 const now = new Date(2026, 10, 25, 12, 0); // Wed 25 Nov 2026, noon
@@ -77,4 +90,27 @@ describe('BookingsV2 bandLine', () => {
   it('says nothing else today when today is clear', () => {
     expect(bandLine([bk('d', at(28))], now)).toBe('Nothing else today, 1 in the next 7 days.');
   });
+});
+
+it('opens the guest review as a centered dialog above the mobile booking sheet', async () => {
+  getHostBookings.mockResolvedValue({
+    data: [bk('review-booking', '2025-11-20T08:20:00Z', {
+      status: 'completed', guest_id: 'guest-1', guest_name: 'Sam Example',
+    })],
+  });
+  getBookingReview.mockResolvedValue({ data: null });
+
+  render(createElement(MemoryRouter, null, createElement(BookingsV2)));
+  const pastTab = await screen.findAllByRole('tab', { name: /past/i });
+  fireEvent.click(pastTab[0]);
+  fireEvent.click((await screen.findAllByRole('button', { name: /^Sam Example,/ }))[0]);
+  const details = await screen.findByRole('dialog', { name: 'Booking details' });
+  fireEvent.click(within(details).getByRole('button', { name: 'Review guest' }));
+
+  const review = await screen.findByRole('dialog', { name: 'Review your guest' });
+  expect(review).not.toBe(details);
+  expect(review.parentElement.classList.contains("items-center")).toBe(true);
+  expect(review.parentElement.parentElement).toBe(document.body);
+  expect(within(review).getByRole('button', { name: 'rate 5' })).toBeInTheDocument();
+  expect(within(review).getByRole('button', { name: 'Submit review' })).toBeInTheDocument();
 });
