@@ -133,7 +133,7 @@ const TRUST_STRIP = [
   { icon: Lock, value: 'Razorpay', label: 'Every payment signature-verified on our servers' },
   { icon: Landmark, value: 'Hosted in India', label: 'Your practice data runs on servers in Mumbai' },
   { icon: ShieldCheck, value: 'DPDP 2023', label: 'Operated under India’s data protection law' },
-  { icon: BadgePercent, value: '0% commission', label: 'On Pro — keep every rupee you earn' },
+  { icon: BadgePercent, value: '0%', label: 'Meeticulous platform commission on Pro' },
 ];
 
 const FAQ = [
@@ -314,7 +314,7 @@ export default function LifeCoaches() {
   const canonical = `${SITE_URL}/for/life-coaches`;
   const seo = {
     title: 'Appointment Booking Software for Life Coaches in India | Meeticulous',
-    description: 'Meeticulous is appointment booking software for life coaches and wellness coaches in India. Let clients book coaching sessions and paid discovery calls online — fees collected upfront, WhatsApp reminders, GST invoices, 0% commission. Start free.',
+    description: 'Meeticulous is appointment booking software for life coaches and wellness coaches in India. Let clients book coaching sessions and paid discovery calls online — fees collected upfront, WhatsApp reminders, GST invoices, 0% commission on Pro. Start free.',
     keywords: 'appointment booking software for coaches, life coach scheduling software india, book coaching session online, wellness coach booking page, paid discovery call scheduling, coaching appointment software',
     ogTitle: 'Your practice runs on sessions. Let Meeticulous schedule them.',
     ogDescription: 'Clients book coaching sessions, pay upfront and get WhatsApp reminders — automatically. A calm booking page for life and wellness coaches in India.',
@@ -668,7 +668,7 @@ export default function LifeCoaches() {
                   </div>
                   {yearly && <span className="rounded-full px-2.5 py-0.5 text-xs font-bold text-white" style={{ background: 'var(--ca-accent)' }}>Save {PREMIUM_ANNUAL_SAVE_PCT}%</span>}
                 </div>
-                <p className="mt-1 text-sm text-neutral-500">Keep every rupee. Automate the rest.</p>
+                <p className="mt-1 text-sm text-neutral-500">0% Meeticulous platform commission. Automate the rest.</p>
                 <div className="mt-6 flex items-end gap-1">
                   <span className="pb-1.5 text-2xl font-bold" style={{ color: 'var(--ca-primary)' }}>₹</span>
                   <span className="font-heading text-5xl font-extrabold tracking-tight" style={{ color: 'var(--ca-primary)' }}>{yearly ? Math.round(PREMIUM_PLAN.yearly / 12) : PREMIUM_PLAN.monthly}</span>

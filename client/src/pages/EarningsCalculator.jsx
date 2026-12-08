@@ -25,7 +25,7 @@ const CTA_LABEL = { free: "Get Started", premium: "Start on Pro" };
 // One-line "who's this for" per plan.
 const POSITION = {
   free: "Test the waters, free.",
-  premium: "Booking grows, you keep it all.",
+  premium: "Bookings grow, 0% platform commission.",
 };
 
 // Concise, REAL feature highlights — mirrors data/plans.js. Keep in sync if plans change.

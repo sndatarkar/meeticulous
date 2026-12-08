@@ -59,7 +59,7 @@ export const GLOSSARY = [
     details: [
       'Advance payment turns a booking from a promise into a commitment. A client who has already paid ₹1,000 by UPI is far more likely to turn up, or at least to reschedule in time. It also removes the awkward end-of-session moment of asking for money, sharing a QR code and waiting for the "payment done" screenshot.',
       'For Indian professionals it helps cash flow too. The money is collected before you spend the time, you are not chasing pending dues at month end, and every payment has a record you can match to an invoice.',
-      'Show the full fee on the service before checkout, state your cancellation policy next to it, and send an automatic receipt. On Meeticulous the client pays your price plus a ₹10 booking fee and GST on that fee at checkout, through Razorpay by UPI, card or netbanking. The booking confirms the moment the payment succeeds, and your payout is released about 24 hours after the session ends.',
+      'Show the full fee on the service before checkout, state your cancellation policy next to it, and send an automatic receipt. On Meeticulous the client pays your price plus a ₹10 Platform Fee (GST included, on appointments of ₹300 or more) at checkout, through Razorpay by UPI, card or netbanking. The booking confirms the moment the payment succeeds, and your payout is released about 24 hours after the session ends.',
     ],
     example: 'A Mumbai lawyer charges ₹2,500 for a 30-minute first consultation, collected by UPI when the client books, so the call starts on time and nobody discusses fees on it.',
     related: ['no-show', 'upi', 'gst-invoice'],
@@ -211,7 +211,7 @@ export const GLOSSARY = [
     slug: 'payout',
     term: 'Payout',
     short: 'The transfer of your earned booking money to your bank account.',
-    def: 'A payout is the transfer of money a client paid for a booking into your own bank account. The payment is collected upfront and your share settles to you after the session. On Pro there is 0% commission on appointments, so you keep your full price; the client pays a flat ₹10 booking fee, GST included, on appointments of ₹300 or more.',
+    def: 'A payout is the transfer of money a client paid for a booking into your own bank account. The payment is collected upfront and your share settles to you after the session. On Pro there is 0% commission on appointments, so you keep your full price; the client pays a flat ₹10 Platform Fee, GST included, on appointments of ₹300 or more.',
     details: [
       'A payout is the moment money you earned becomes money in your bank. With online bookings the client pays first, the platform or gateway holds it, and then transfers your share to your account. Knowing when that happens, and what is deducted, matters more for cash flow than the headline fee.',
       'Deductions usually include the gateway\'s charge and any platform commission. When payments pass through an e-commerce operator in India, TDS under income tax and TCS under GST can also apply. Both are credited against your PAN, so you can claim them when you file your returns.',
