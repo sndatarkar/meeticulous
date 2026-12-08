@@ -101,7 +101,7 @@ const HOME_JSONLD = [
     operatingSystem: "Web",
     url: SITE_URL,
     description:
-      "Meeticulous is appointment booking software for creators, professionals and independent coaches who sell their time — a booking page, online scheduling, upfront UPI payments, GST invoices and WhatsApp & email appointment reminders in one link.",
+      "Meeticulous is appointment booking software for creators, professionals and independent coaches who sell their time — a booking page, online scheduling, upfront UPI payments and WhatsApp & email appointment reminders in one link.",
     offers: { "@type": "Offer", price: "0", priceCurrency: "INR" },
     // No aggregateRating. The /wall-of-love host stories are approved quotes, not
     // star ratings, so they must not be counted as reviews. Add one only when it
@@ -283,14 +283,14 @@ const AUDIENCES = [
     icon: Briefcase,
     title: "Professional Services",
     tagline: "Bill for your expertise, not your admin.",
-    desc: "Chartered accountants, lawyers, consultants and architects sell consults that are paid before they start, sync with Google Calendar and come with a GST invoice.",
+    desc: "Chartered accountants, lawyers, consultants and architects sell consults that are paid before they start and sync with Google Calendar.",
     who: [
       { label: "Chartered Accountants", href: "/for/chartered-accountants" },
       { label: "Lawyers", href: "/for/lawyers" },
       { label: "Business Consultants", href: "/for/business-consultant" },
       { label: "Architects", href: "/for/architects" },
     ],
-    points: ["Paid consults, upfront", "Google Calendar + Meet links", "Automatic GST invoices"],
+    points: ["Paid consults, upfront", "Google Calendar + Meet links", "Clear GST on fees"],
     learnMore: "/for/business-consultant",
     color: "#2563EB",
   },
@@ -400,7 +400,7 @@ const PROBLEMS = [
   },
   {
     title: "Making invoices by hand",
-    fixes: ["A GST invoice is generated for every paid booking.", "All your invoices live in one dashboard."],
+    fixes: ["Meeticulous issues a GST invoice for its own platform fee; you invoice your own service.", "All your invoices live in one dashboard."],
     icon: Users,
     tile: "bg-red-100 text-red-500",
     band: "bg-red-900",
@@ -463,7 +463,7 @@ const FAQS = [
   { q: "Can I connect Google Calendar?", a: "Yes. Two-way sync — your availability updates automatically and bookings appear in your calendar in real time." },
   { q: "What Google permissions does Meeticulous request?", a: "Only the minimum needed for scheduling: create and manage booking events on your calendar, read your free/busy times so booked slots stay hidden, and read your calendar timezone once. Google data is used solely to provide these features — never for ads, never sold — and you can revoke access anytime from your Google Account settings." },
   { q: "Can I sell more than live sessions?", a: "Yes. Alongside 1:1 sessions you can list digital products — guides, templates or downloads — on the same booking page." },
-  { q: "Is GST handled?", a: "Yes. GST invoices are generated automatically for every booking." },
+  { q: "Is GST handled?", a: "Meeticulous issues a GST invoice for its own platform fee; you invoice your own service." },
   { q: "Will reminders reduce my no-shows?", a: "They help. Automatic email and WhatsApp reminders go out before every session, and because clients pay upfront, they're far more likely to turn up." },
   { q: "Can I cancel anytime?", a: "Yes. No contracts, no lock-in. Cancel from your dashboard whenever you like." },
   { q: "Can I move from another platform?", a: "Yes. Set up your services and share your new link — you can be live the same day." },
@@ -647,7 +647,7 @@ const Home = () => {
     <main id="top" className="home-wide overflow-x-clip bg-white text-ink">
       <Seo
         title="Appointment Booking Software for Creators, Pros & Bros — Meeticulous"
-        description="Meeticulous is appointment booking software for creators, consultants, coaches, freelancers and fitness trainers. One link handles scheduling, upfront UPI payments, GST invoices and WhatsApp reminders — clients book and pay themselves. Free to start, built for India."
+        description="Meeticulous is appointment booking software for creators, consultants, coaches, freelancers and fitness trainers. One link handles scheduling, upfront UPI payments and WhatsApp reminders — clients book and pay themselves. Free to start, built for India."
         keywords="appointment booking software, online booking system, booking software for creators, booking app for coaches, booking software for fitness trainers, appointment scheduling software, take payments for appointments, booking page, UPI booking, India"
         canonical={`${SITE_URL}/`}
         robots="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"

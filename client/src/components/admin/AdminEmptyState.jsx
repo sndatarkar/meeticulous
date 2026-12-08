@@ -29,7 +29,7 @@ const AdminEmptyState = ({
   <div className="adm-card rounded-2xl">
     <div className="flex flex-col items-center justify-center py-20 px-6 text-center">
       {badge && (
-        <span className={`inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest px-2.5 py-1 rounded-full mb-5 ${badgeColor}`}>
+        <span className={`inline-flex items-center gap-1.5 text-[10px] font-boldst px-2.5 py-1 rounded-full mb-5 ${badgeColor}`}>
           <Ic d={IC.lock} size={10} />
           {badge}
         </span>

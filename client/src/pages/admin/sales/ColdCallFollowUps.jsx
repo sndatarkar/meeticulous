@@ -93,10 +93,10 @@ export default function ColdCallFollowUps() {
         <Card className="w-full xl:w-[220px] xl:shrink-0 !p-4 space-y-3">
           <div className="flex items-center justify-between"><span className="text-[14px] font-bold adm-t1" style={HEADING}>Filters</span>
             <button type="button" className="!min-h-0 text-[12px] font-semibold text-maroon" onClick={() => { setFilters({ outcome: '', listId: '', category: '', priority: '', q: '' }); setPage(1); }}>Reset</button></div>
-          <label className="block"><span className="text-[11px] font-semibold uppercase tracking-wide adm-t3">Search</span>
+          <label className="block"><span className="text-[11px] font-semibold adm-t3">Search</span>
             <input className="fb-input text-[13px] !w-full !min-h-0 !py-1.5 mt-1" placeholder="Business or phone" value={filters.q} onChange={(e) => setF('q', e.target.value)} /></label>
           <div>
-            <span className="text-[11px] font-semibold uppercase tracking-wide adm-t3">When</span>
+            <span className="text-[11px] font-semibold adm-t3">When</span>
             {BUCKETS.map(([k, label]) => (
               <label key={k} className="flex items-center gap-2 text-[13px] adm-t2 py-1 cursor-pointer">
                 <input type="radio" name="bucket" className="!w-4 !h-4 !min-h-0 !p-0 accent-maroon" checked={bucket === k} onChange={() => { setBucket(k); setPage(1); }} />
@@ -112,10 +112,10 @@ export default function ColdCallFollowUps() {
             ['listId', 'List', [['', 'All lists'], ...(lists || []).filter((l) => l.source === 'cold_call').map((l) => [l.id, l.name])]],
             ['priority', 'Priority', [['', 'All priorities'], ['P1', 'P1'], ['P2', 'P2'], ['P3', 'P3']]],
           ].map(([k, label, opts]) => (
-            <label key={k} className="block"><span className="text-[11px] font-semibold uppercase tracking-wide adm-t3">{label}</span>
+            <label key={k} className="block"><span className="text-[11px] font-semibold adm-t3">{label}</span>
               <MeetDropdown size="sm" className="mt-1" value={filters[k]} onChange={(v) => setF(k, v)} ariaLabel={label} options={opts.map(([v, l]) => ({ value: v, label: l }))} /></label>
           ))}
-          <label className="block"><span className="text-[11px] font-semibold uppercase tracking-wide adm-t3">Category</span>
+          <label className="block"><span className="text-[11px] font-semibold adm-t3">Category</span>
             <input className="fb-input text-[13px] !w-full !min-h-0 !py-1.5 mt-1" placeholder="e.g. Dental" value={filters.category} onChange={(e) => setF('category', e.target.value)} /></label>
         </Card>
 
@@ -129,7 +129,7 @@ export default function ColdCallFollowUps() {
           {data === null ? <div className="p-4"><Skeleton className="h-64" /></div> : rows.length === 0 ? <div className="p-10 text-center adm-t3 text-[13px]">Nothing here.</div> : (
             <div className="overflow-x-auto">
               <table className="adm-table w-full text-left min-w-[760px]">
-                <thead><tr className="text-[11px] font-semibold uppercase tracking-wide adm-t3">
+                <thead><tr className="text-[11px] font-semibold adm-t3">
                   <th className="px-3 py-2.5 w-8"><input type="checkbox" aria-label="Select all" className="!w-4 !h-4 !min-h-0 !p-0 accent-maroon" checked={checked.size === rows.length} onChange={(e) => setChecked(e.target.checked ? new Set(rows.map((r) => r.lead.id)) : new Set())} /></th>
                   <th className="px-3 py-2.5">Business</th><th className="px-3 py-2.5">Last call</th><th className="px-3 py-2.5">Outcome</th>
                   <th className="px-3 py-2.5">Next follow-up</th><th className="px-3 py-2.5">Priority</th><th className="px-3 py-2.5 text-right">Actions</th>
