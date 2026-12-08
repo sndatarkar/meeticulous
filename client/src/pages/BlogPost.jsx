@@ -44,6 +44,35 @@ const bandText = () => ({
 // Right-hand hero visual: the post image in a rounded slot, inset on the maroon
 // band (Loop & Slot — nothing full-bleed or square-cornered). No image → a blush
 // slot with the camera+calendar illustration, not the old dark fallback panel.
+// Which of the six official illustrations fits the post (slug → name). Lives here,
+// not in the DB, because the page renders from the API and `blogs` has no column
+// for it. Unlisted posts keep `availability`. Never draw new ones (BRAND_RULES).
+const HERO_ILLO = {
+  'digital-products': 'payment',
+  'how-to-sell-digital-products-online': 'payment',
+  'best-platform-to-sell-digital-products-india': 'payment',
+  'how-to-create-digital-products': 'live',
+  'digital-product-ideas-india': 'live',
+  'how-to-market-digital-products': 'reminder',
+  'how-to-get-clients': 'group',
+  'how-to-get-clients-for-digital-marketing': 'group',
+  'how-to-get-clients-as-a-freelancer': 'availability',
+  'how-to-get-clients-for-web-development': 'availability',
+  'how-to-get-clients-for-ca-firm': 'reschedule',
+  'how-to-get-coaching-clients': 'group',
+  'how-to-get-international-clients': 'payment',
+  'how-to-get-interior-design-clients': 'availability',
+  'how-to-ask-customers-for-reviews': 'reminder',
+  'how-to-thank-customers-for-feedback': 'reminder',
+  'how-to-ask-clients-for-feedback': 'reminder',
+  'seo-marketing-for-law-firms': 'reschedule',
+  'digital-marketing-for-architects': 'group',
+  'content-marketing-for-financial-advisors': 'payment',
+  'how-to-become-freelance-personal-trainer': 'live',
+  'how-to-start-online-yoga-classes': 'live',
+};
+export const heroIllo = (slug) => `/brand/ds/04-illustrations/mt-illo-${HERO_ILLO[slug] || 'availability'}-light.svg`;
+
 const HeroVisual = ({ post, t }) => (
   <div className="relative z-10 hidden items-stretch p-6 lg:flex xl:p-8" style={{ backgroundColor: t.band }}>
     <div className="relative w-full overflow-hidden rounded-3xl" style={{ backgroundColor: post.image ? undefined : SUNK }}>
@@ -51,7 +80,7 @@ const HeroVisual = ({ post, t }) => (
         <img src={post.image} alt={post.title} className="absolute inset-0 h-full w-full object-cover" />
       ) : (
         <div className="flex h-full min-h-[18rem] w-full items-center justify-center p-10">
-          <img src="/brand/ds/04-illustrations/mt-illo-availability-light.svg" alt="" aria-hidden="true"
+          <img src={heroIllo(post.slug)} alt="" aria-hidden="true"
             className="h-auto w-full max-w-sm" />
         </div>
       )}
@@ -62,24 +91,26 @@ const HeroVisual = ({ post, t }) => (
 // Inline rich-text: turn [label](href) into links. Internal hrefs ('/x') use
 // the SPA router (no full reload); external ('http…') open in a new, safe tab.
 // Anything without a link token passes straight through as plain text.
-// ponytail: markdown-link only — no bold/italic parsing, which the copy doesn't need.
+// Bold is <b>…</b> (rendered as <strong>; links inside it still work).
+// ponytail: links + <b> only — no italic/other markup, which the copy doesn't need.
 // Colour is per-category, so it stays inline; the underline-wipe and the
 // +100 weight live in .blog-link (index.css) — a pseudo/background effect
 // CSS has to own.
 const linkStyle = (accent) => ({ color: accent });
-const rich = (text, accent) => {
-  if (typeof text !== 'string' || text.indexOf('](') === -1) return text;
-  const re = /\[([^\]]+)\]\(([^)\s]+)\)/g;
+export const rich = (text, accent) => {
+  if (typeof text !== 'string' || (text.indexOf('](') === -1 && text.indexOf('<b>') === -1)) return text;
+  const re = /<b>(.+?)<\/b>|\[([^\]]+)\]\(([^)\s]+)\)/g;
   const out = [];
   let last = 0;
   let m;
   let k = 0;
   while ((m = re.exec(text)) !== null) {
     if (m.index > last) out.push(text.slice(last, m.index));
-    const [full, label, href] = m;
+    const [full, bold, label, href] = m;
     const st = linkStyle(accent);
     out.push(
-      href.startsWith('/')
+      bold !== undefined ? <strong key={k++}>{rich(bold, accent)}</strong>
+      : href.startsWith('/')
         ? <Link key={k++} to={href} style={st} className="blog-link">{label}</Link>
         : <a key={k++} href={href} target="_blank" rel="noopener noreferrer" style={st} className="blog-link">{label}</a>,
     );
@@ -99,7 +130,7 @@ const Block = ({ block, accent }) => {
       <ul className="mt-6 space-y-3.5">
         {block.ul.map((item, i) => (
           <li key={i} className="flex gap-3 text-base leading-[1.75] sm:text-[17px]" style={{ color: BODY_TX }}>
-            <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full" style={{ backgroundColor: accent }} />
+            <span className="mt-3 h-1.5 w-1.5 shrink-0 rounded-full" style={{ backgroundColor: accent }} />
             <span>{rich(item, accent)}</span>
           </li>
         ))}
@@ -123,7 +154,7 @@ const Block = ({ block, accent }) => {
       <ol className="mt-7 space-y-5">
         {block.steps.map((item, i) => (
           <li key={i} className="flex gap-4 text-base leading-[1.75] sm:text-[17px]" style={{ color: BODY_TX }}>
-            <span className="shrink-0 pt-0.5 font-mono text-xs font-bold tabular-nums tracking-wider" style={{ color: accent }}>
+            <span className="shrink-0 font-mono text-xs font-bold leading-[28px] tabular-nums tracking-wider sm:leading-[29.75px]" style={{ color: accent }}>
               {String(i + 1).padStart(2, '0')}
             </span>
             <span>{rich(item, accent)}</span>

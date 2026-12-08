@@ -32,7 +32,7 @@ const FAQS = [
   },
   {
     q: "Does Meeticulous handle GST invoices?",
-    a: "Yes — every paid booking can generate a GST-ready invoice automatically, so you don't need a separate invoicing tool. See host fees for details.",
+    a: "Meeticulous issues a GST invoice for its own platform fee; you invoice your own service. See host fees for details.",
   },
 ];
 
@@ -150,10 +150,10 @@ const GstCalculator = () => {
         </div>
 
         <div className="mt-10 rounded-[16px] border border-black/10 bg-white p-6 sm:p-8">
-          <h2 className="font-heading text-xl font-bold">Skip the invoicing admin</h2>
+          <h2 className="font-heading text-xl font-bold">Get paid at booking</h2>
           <p className="mt-2 max-w-2xl text-neutral-600">
-            Meeticulous generates GST-ready invoices automatically on every paid booking, and
-            collects payment over UPI at the time of booking — no separate accounting tool.
+            Meeticulous collects payment over UPI at the time of booking. It issues a GST invoice for
+            its own platform fee; you invoice your own service.
           </p>
           <div className="mt-5 flex flex-wrap gap-3">
             <Link to="/become-a-host" className="inline-flex items-center gap-1.5 rounded-full bg-primary px-5 py-2.5 font-semibold text-white hover:no-underline">

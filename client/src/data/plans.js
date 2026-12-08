@@ -42,7 +42,7 @@ export const FREE_PLAN = {
     "Online & in-person appointments",
     "Unlimited digital products, video courses & coupons",
     "Day-3 rebook automation",
-    "GST invoices & payouts",
+    "Payouts to your bank",
   ],
 };
 
@@ -199,7 +199,7 @@ export const PLAN_MATRIX = [
   {
     group: "Getting paid",
     rows: [
-      { label: "GST tax invoices", free: true, premium: true },
+      { label: "GST invoices for your plan and commission", free: true, premium: true },
       { label: "Payouts to your bank (KYC)", free: true, premium: true },
       { label: "Earnings & transaction history", free: true, premium: true },
       { label: "Commission tracker — see what you've paid", free: true, premium: true },
