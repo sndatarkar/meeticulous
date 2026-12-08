@@ -4,6 +4,7 @@ import toast from 'react-hot-toast';
 import { PageHeader, Card, Btn, Badge } from '../../components/admin/ui';
 import { adminGetReferralRules, adminUpdateReferralRule, adminGetReferrals } from '../../services/api';
 import { planLabel as displayPlan } from '../../utils/themeUtils';
+import { SkeletonRows } from '../../components/admin/ui/Skeleton';
 
 const planLabel = (s) => displayPlan(s) || '—';
 const fmtDate = (s) => {
@@ -105,7 +106,7 @@ const AdminReferrals = () => {
       />
 
       {loading ? (
-        <p className="adm-t3 text-sm py-10 text-center">Loading…</p>
+        <SkeletonRows />
       ) : error ? (
         <p className="adm-t3 text-sm py-10 text-center">Could not load referral config.</p>
       ) : (

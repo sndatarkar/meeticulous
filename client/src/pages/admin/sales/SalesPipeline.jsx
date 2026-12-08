@@ -6,6 +6,7 @@ import { crmListLeads, crmSetStatus, crmListFollowUps, adminListStaff } from '..
 import { BOARDS, STATUS_LABEL, needsReason, relTime } from './salesConstants';
 import ReasonModal from './ReasonModal';
 import toast from 'react-hot-toast';
+import { SkeletonRows } from '../../../components/admin/ui/Skeleton';
 
 const PER_COL = 50;
 
@@ -135,7 +136,7 @@ export default function SalesPipeline() {
 
       <p className="text-[11px] adm-t3 mb-3 md:hidden">On mobile, open a lead to change its stage (drag-drop needs a mouse).</p>
 
-      {loading ? <p className="adm-t3">Loading…</p> : (
+      {loading ? <SkeletonRows /> : (
         <div className="flex gap-3 overflow-x-auto pb-4">
           {/* Columns stretch (flex-1) to fill the width so 4–5 boards fit a wide
               screen with no horizontal scroll; the min-width only bites (and
