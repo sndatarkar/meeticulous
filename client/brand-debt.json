@@ -1448,7 +1448,7 @@
   "pages/onboarding/PageStep.jsx": {
     "offPalette": 9,
     "radius": 3,
-    "shadow": 4
+    "shadow": 3
   },
   "pages/onboarding/PlansStep.jsx": {
     "colour": 1,
