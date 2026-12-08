@@ -48,7 +48,7 @@ const rows = [
   ['Commission on products, courses & memberships', `${goodsCommission.free} on ${FREE_PLAN.name}, ${goodsCommission.premium} on ${PREMIUM_PLAN.name}`, 'See Book A Sloth pricing'],
   ['Booking payments', 'UPI and cards via Razorpay', sloth.payments],
   ['WhatsApp reminders', `First 60 days of bookings on ${FREE_PLAN.name}; every booking on ${PREMIUM_PLAN.name}`, sloth.whatsapp],
-  ['GST invoices', 'Available on both plans', 'Available on both plans'],
+  ['GST invoices', 'For the Meeticulous platform fee; you invoice your own service', 'Available on both plans'],
   ['Online and in-person appointments', 'Available on both plans', sloth.appointments],
   ['Digital products', 'Unlimited on both plans', sloth.digitalProducts],
 ];
@@ -60,7 +60,7 @@ const faqs = [
   },
   {
     q: 'Can my clients pay by UPI when they book?',
-    a: 'Yes. Both platforms support UPI payments through Razorpay at checkout and offer GST invoices.',
+    a: 'Yes. Both platforms support UPI payments through Razorpay at checkout.',
   },
   {
     q: 'Is Meeticulous Pro commission-free?',
@@ -101,8 +101,8 @@ export default function BookASlothVsMeeticulous() {
               <span className={headingAccent}>Book A Sloth alternative</span>{' '}for India
             </h1>
             <p className="mt-5 max-w-xl text-lg leading-relaxed">
-              Meeticulous is a Book A Sloth alternative built for India. Clients pay by UPI or card when they book,
-              and every booking gets a GST invoice. Meeticulous {PREMIUM_PLAN.name} charges {proAppointmentRate} Meeticulous
+              Meeticulous is a Book A Sloth alternative built for India. Clients pay by UPI or card when they book.
+              Meeticulous {PREMIUM_PLAN.name} charges {proAppointmentRate} Meeticulous
               platform commission on appointments ({goodsCommission.premium} on products, courses and memberships) and costs <strong>{inr(PREMIUM_PLAN.monthly)} a month</strong>, compared with
               {' '}{sloth.monthlyPrice} for Sloth Active.
             </p>
