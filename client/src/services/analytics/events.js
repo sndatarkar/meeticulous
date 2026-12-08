@@ -88,6 +88,34 @@ export const EVENTS = Object.freeze({
   COMMUNITY_AD_IMPRESSION:  'community_ad_impression',   // a variant rendered in the rail
   COMMUNITY_AD_CLICKED:     'community_ad_clicked',       // its CTA was clicked
 
+  // ── Logged-in product usage — emitted ONLY by apiActions.js (API interceptor),
+  //    never from a click handler, so they survive every dashboard redesign.
+  //    props always: { route, method } (+ kind / action where noted). ──
+  CATALOG_ITEM_CREATED:   'catalog_item_created',   // { kind: service|product|course }
+  CATALOG_ITEM_UPDATED:   'catalog_item_updated',   // { kind }
+  CATALOG_ITEM_DELETED:   'catalog_item_deleted',   // { kind }
+  CATALOG_ITEM_TOGGLED:   'catalog_item_toggled',   // live/hidden switch
+  CATALOG_ITEM_DUPLICATED:'catalog_item_duplicated',
+  CATALOG_REORDERED:      'catalog_reordered',
+  AI_LISTING_GENERATED:   'ai_listing_generated',
+  AVAILABILITY_SAVED:     'availability_saved',
+  PROFILE_UPDATED:        'profile_updated',
+  USERNAME_CHANGED:       'username_changed',
+  KYC_SUBMITTED:          'kyc_submitted',
+  BOOKING_MANAGED:        'booking_managed',        // { action: cancel|complete|no-show|reschedule|… }
+  COUPON_CREATED:         'coupon_created',
+  TESTIMONIAL_ADDED:      'testimonial_added',
+  MEMBERSHIP_TIER_CREATED:'membership_tier_created',
+  MEMBERSHIP_PUBLISHED:   'membership_published',
+  PAYOUT_REQUESTED:       'payout_requested',
+  CLIENT_NOTE_ADDED:      'client_note_added',
+  SUPPORT_THREAD_OPENED:  'support_thread_opened',
+  FEATURE_INTEREST_SHOWN: 'feature_interest_shown',
+  HOST_MODE_ENABLED:      'host_mode_enabled',      // guest became a host
+  SUBSCRIPTION_CANCEL_REQUESTED: 'subscription_cancel_requested', // intent; server emits the actual cancel
+  APP_ACTION:             'app_action',             // catch-all: any other logged-in write, { route, method }
+  APP_ACTION_FAILED:      'app_action_failed',      // { route, method, status, intended } — friction signal
+
   // ── System / reliability (client-only) ──
   ERROR_PAGE_VIEWED:  'error_page_viewed',   // a branded error/offline page rendered
   APP_ERROR:          'app_error_boundary',  // an uncaught render error hit RouteErrorBoundary
