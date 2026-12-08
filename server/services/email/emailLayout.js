@@ -1,261 +1,182 @@
 /**
- * emailLayout.js — recipient-driven email shells.
- *
- * Three layouts, selected by the RECIPIENT audience (not the template row tag):
- *   • customer → wordmark + status pill header, text footer (reply line + legal);
- *                marketing mail adds the nav + unsubscribe row.
- *   • vendor   → same frame, footer without nav (hosts already know the brand).
- *   • cold     → NO header chrome, legal-floor footer only (sender + address +
- *                unsubscribe). Founder cold outreach: reads like a 1:1 note.
+ * emailLayout.js — recipient-driven email shells (Loop & Slot, 2026-12).
  *
  * renderLayout({ audience, ... }) dispatches:
- *   'vendor'                      → renderVendorLayout
- *   'cold'                        → renderColdLayout
- *   'customer' | 'all' | missing  → renderCustomerLayout (safe default; it is
- *                                   platform-branded and carries unsubscribe)
+ *   'cold'                        → renderColdLayout  (founder 1:1 note: no chrome)
+ *   anything else                 → the branded shell
  *
- * Shared private helpers (card wrapper, CTA, header block, footer, escaping)
- * keep the two variants from drifting — they differ ONLY in the footer nav.
- * Frame (2026-11 redesign): 1.5px crimson card border, no top accent bar.
+ * Branded shell = cream page, one 24px card, a maroon header band carrying ONE brand sign,
+ * the body, then a maroon footer (entity, full postal address, why you got it, and an
+ * unsubscribe link on lifecycle + marketing mail).
+ *
+ * Header sign (founder call 2026-12-08: the wordmark and the ee thread crowd each other):
+ *   'wordmark-left'   receipts, money, security: the mail reads like a document
+ *   'wordmark-center' guest-facing booking mail: the reader may not know us yet
+ *   'ee'              hosts, lifecycle, community, team: the ee thread alone, bleeding off
+ *                     the top-right edge; the sender name carries identity
+ * Callers may pass `header`; otherwise it is chosen from the category and audience.
  *
  * Email-client notes:
- *   • Table-based layout for Outlook / Gmail / Apple Mail / dark-mode.
- *   • Chip tint is a precomputed SOLID hex (brand blended toward white), NOT
- *     8-digit alpha hex — Outlook desktop does not render alpha hex.
- *   • Fluid card, max width 600px; @media rules only widen padding/buttons on phones. Design tokens inlined (no CSS custom properties in email).
+ *   • Tables + solid colours. MSO ghost table holds the 600 column in Outlook.
+ *   • Dark: color-scheme light dark + prefers-color-scheme (Apple Mail/iOS) + [data-ogsc]
+ *     (Outlook.com). The maroon bands survive Gmail's forced inversion.
+ *   • Colours, fonts, radii come only from emailTokens.generated.js (no hex in this file).
  *
- * Placeholders are resolved BEFORE the layout runs (resolver only touches the
- * template body/subject/cta). So values the layout needs — host logo/name,
- * unsubscribe token — are read from `data`, NOT from {{tokens}}.
+ * Placeholders are resolved BEFORE the layout runs, so values the layout needs (unsubscribe
+ * token, reason) are read from `data` / options, never from {{tokens}}.
  */
 
 'use strict';
 
-const { themeForCategory } = require('./emailThemes');
+const { color: C, font: F, radius: R } = require('./emailTokens.generated');
+const { button, esc: escHtml, asset } = require('./emailComponents');
 
 const esc = (s) => String(s == null ? '' : s).replace(/"/g, '&quot;');
 
-// Brand design tokens — Meeticulous email style guide (light).
-// Ink/Body/Muted/Line are the guide's text + divider tokens; bg is the guide's
-// blush Page color behind the card. Keep Poppins as the body face (brand decision
-// to override the guide's Helvetica).
-const D = {
-  brand:  '#960D32', // Crimson — links
-  dark:   '#2B1218', // Ink — headlines, bold values
-  body:   '#4A3A3E', // Body copy
-  muted:  '#7D6B70', // Muted — footer, labels, helper text
-  sub:    '#7D6B70',
-  border: '#F1DCE1', // Line — dividers
-  bg:     '#FBF4F5', // Page — outer background behind the card
-  cardBg: '#ffffff',
-  white:  '#ffffff',
-  note:   '#7D6B70',
-  font:   "'Poppins','Plus Jakarta Sans',Arial,sans-serif",
-};
+// Legal floor (owner decisions 2026-11-03 and 2026-12-08). The © line carries the brand.
+const COMPANY = 'Rajmudra Media LLP';
+const ADDRESS = 'Eureka Coworking, 2nd Floor, Mate Square, Nagpur, Maharashtra 440022, India';
+const SOCIALS = [
+  ['instagram', 'https://www.instagram.com/meeticulousapp', 'Instagram'],
+  ['linkedin', 'https://www.linkedin.com/company/meeticulous', 'LinkedIn'],
+  ['twitter', 'https://x.com/meeticulous', 'X'],
+];
 
-// Fixed brand constants (legal entity, address, platform footer mark).
-// COMPANY = registered legal entity (shown on the legal line). The © line
-// carries the BRAND, not the entity (owner decision 2026-11-03).
-// ADDRESS updated 2026-11-03 to the short Eureka office line (owner request).
-const COMPANY    = 'Rajmudra Media LLP';
-const ADDRESS    = 'Eureka Coworking, 2nd Floor, Mate Square, Nagpur, MH - 22';
-// Hosted on the site itself (client/public/images/email → served at
-// meeticulous.com by Vercel), so emails no longer depend on an external CDN.
-// Header = full wordmark (26px tall, left). The footer is text-only.
-const HEADER_LOGO = 'https://meeticulous.com/images/email/meeticulous-wordmark-full-color.png';
+const DOCUMENT_CATEGORIES = new Set(['Payment Receipt', 'Security Check', 'Security Alert', 'Account Update']);
+const GUEST_CATEGORIES = new Set(['Booking Confirmed', 'Reminder', 'Booking Cancelled', 'Rescheduled', 'Session Complete']);
 
-/** Blend a #rrggbb color toward white. ratio 0 = original, 1 = white. */
-function tint(hex, ratio) {
-  const m = /^#?([0-9a-f]{6})$/i.exec(String(hex || ''));
-  if (!m) return '#FFF4EE';
-  const n = parseInt(m[1], 16);
-  const mix = (c) => Math.round(c + (255 - c) * ratio);
-  const r = mix((n >> 16) & 255), g = mix((n >> 8) & 255), b = mix(n & 255);
-  return '#' + [r, g, b].map((c) => c.toString(16).padStart(2, '0')).join('');
+function pickHeader({ header, emailCategory, audience, marketing }) {
+  if (header) return header;
+  if (DOCUMENT_CATEGORIES.has(emailCategory)) return 'wordmark-left';
+  if (!marketing && audience !== 'vendor' && GUEST_CATEGORIES.has(emailCategory)) return 'wordmark-center';
+  return 'ee';
 }
 
-// ── Shared pieces ──────────────────────────────────────────────────────────
-
-// Categories that read as good news get a check mark in the header pill.
-const POSITIVE = new Set(['Booking Confirmed', 'New Booking', 'Session Complete', 'Payment Receipt', 'Achievement Unlocked', 'Welcome']);
-
-/**
- * Header: Meeticulous wordmark (left) + one crimson-tint status pill (right).
- * The pill is the email's single status label — bodies no longer repeat it.
- */
-function headerBlock({ category, theme }) {
-  const pill = category
-    ? `<td align="right" style="vertical-align:middle;white-space:nowrap;padding-left:12px;">
-         <span style="display:inline-block;padding:5px 12px;border-radius:999px;background:${theme.tint};color:${theme.text};font-size:12px;font-weight:600;font-family:${D.font};">${POSITIVE.has(category) ? '&#10003; ' : ''}${esc(category)}</span>
-       </td>`
-    : '';
-  return `<tr>
-    <td class="px" style="padding:22px 32px;border-bottom:1px solid ${D.border};">
-      <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
-        <tr>
-          <td align="left" style="vertical-align:middle;">
-            <img src="${esc(HEADER_LOGO)}" alt="Meeticulous" height="26" style="display:block;border:0;height:26px;width:auto;">
-          </td>
-          ${pill}
-        </tr>
-      </table>
-    </td>
-  </tr>`;
+function headerRow(kind) {
+  if (kind === 'ee') {
+    return `<tr><td bgcolor="${C.bgBrand}" align="right" style="background:${C.bgBrand};padding:34px 0 30px;font-size:0;line-height:0;text-align:right;">
+      <img src="${asset('mt-ee-thread-pink-right')}" width="400" height="50" alt="" style="display:inline-block;border:0;width:400px;max-width:72%;height:auto;">
+    </td></tr>`;
+  }
+  const align = kind === 'wordmark-center' ? 'center' : 'left';
+  return `<tr><td bgcolor="${C.bgBrand}" align="${align}" class="mt-px" style="background:${C.bgBrand};padding:30px 40px;text-align:${align};">
+      <img src="${asset('mt-wordmark-inverse')}" width="150" height="24" alt="Meeticulous" style="display:${align === 'center' ? 'inline-block' : 'block'};border:0;width:150px;height:24px;">
+    </td></tr>`;
 }
 
-/** CTA button (6px radius). Rendered only when both label and url are present. */
-function ctaButton(label, url, brand) {
-  if (!label || !url) return '';
-  return `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:22px 0 6px;">
-    <tr><td style="border-radius:6px;background:${esc(brand)};">
-      <a href="${esc(url)}" style="display:inline-block;padding:13px 26px;font-size:15px;font-weight:600;color:#ffffff;text-decoration:none;border-radius:6px;font-family:${D.font};">${esc(label)}</a>
-    </td></tr>
-  </table>`;
+function footerRow({ support, website, fromName, reason, unsubscribeUrl, ids = [] }) {
+  const s = `color:${C.fgOnBrand2};font:400 13px/1.7 ${F.body};`;
+  const a = `color:${C.fgOnBrand};font-weight:600;text-decoration:none;`;
+  return `<tr><td bgcolor="${C.bgBrand}" class="mt-px" style="background:${C.bgBrand};padding:32px 40px 36px;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>
+      <td class="mt-stack" valign="middle" style="padding-bottom:16px;"><img src="${asset('mt-wordmark-inverse')}" width="140" height="22" alt="Meeticulous" style="display:block;border:0;width:140px;height:22px;"></td>
+      <td class="mt-stack" align="right" valign="middle" style="padding-bottom:16px;">${SOCIALS.map(([n, url, label]) => `<a href="${esc(url)}" style="display:inline-block;margin-left:14px;"><img src="${asset('lu-' + n + '-white')}" width="22" height="22" alt="${label}" style="display:block;border:0;width:22px;height:22px;"></a>`).join('')}</td>
+    </tr></table>
+    <div style="border-top:1px solid ${C.borderOnBrand};padding-top:18px;">
+      <p style="margin:0 0 8px;${s}">Questions? Reply to this email, or write to <a href="mailto:${esc(support)}" style="${a}">${escHtml(support)}</a> &nbsp;&middot;&nbsp; <a href="${esc(website)}/help" style="${a}">Help centre</a></p>
+      ${ids.length ? `<p style="margin:0 0 8px;${s}">${ids.map(escHtml).join(' &middot; ')}</p>` : ''}
+      ${reason || unsubscribeUrl ? `<p style="margin:0 0 8px;${s}">${escHtml(reason || '')}${unsubscribeUrl ? ` <a href="${esc(unsubscribeUrl)}" style="color:${C.fgOnBrand};text-decoration:underline;">Unsubscribe</a>` : ''}</p>` : ''}
+      <p style="margin:0;${s}">${escHtml(fromName)} is run by ${escHtml(COMPANY)}, ${escHtml(ADDRESS)}.</p>
+    </div>
+  </td></tr>`;
 }
 
-/**
- * Text footer shared by both branded layouts: reply line + legal entity/address,
- * with the nav + unsubscribe row on marketing mail only.
- */
-function footerBlock({ support, fromName, nav = '' }) {
-  const year = new Date().getFullYear();
-  // Stacked blocks with an even margin rhythm (the old one crammed every line
-  // into <br>s). Order: nav → reply → [socials slot] → legal entity → address → ©.
-  // Socials row is deferred until the icon art lands; drop it at the marked slot.
-  return `<tr>
-    <td class="px" style="padding:28px 32px 30px;border-top:1px solid ${D.border};background:${D.bg};text-align:center;font-size:12px;line-height:1.6;color:${D.muted};font-family:${D.font};">
-      ${nav ? `<p style="margin:0 0 18px;font-size:12px;line-height:2;">${nav}</p>` : ''}
-      <p style="margin:0 0 18px;font-size:13px;line-height:1.6;color:${D.body};">Questions? Just reply &mdash; it reaches the ${esc(fromName)} team at <a href="mailto:${esc(support)}" style="color:${D.brand};text-decoration:none;font-weight:600;">${esc(support)}</a></p>
-      <!-- socials row slots here (pending icon art) -->
-      <p style="margin:0 0 4px;">${esc(COMPANY)}</p>
-      <p style="margin:0 0 14px;">${esc(ADDRESS)}</p>
-      <p style="margin:0;color:${D.note};">&copy; ${year} ${esc(fromName)}</p>
-    </td>
-  </tr>`;
-}
+// Dark rules, written once and emitted twice: under prefers-color-scheme (Apple Mail, iOS)
+// and prefixed with [data-ogsc] (Outlook.com). Links in prose only: buttons keep their fill.
+const DARK_RULES = [
+  ['.mt-page', `background:${C.mtInk}`],
+  ['.mt-card', `background:${C.maroon900}`],
+  ['.mt-fg1', `color:${C.mtCream}`],
+  ['.mt-fg2', `color:${C.neutral300}`],
+  ['.mt-h', `color:${C.mtPink}`],
+  ['.mt-soft', `background:${C.maroon800}`],
+  ['.mt-line', `border-color:${C.neutral700}`],
+  ['.mt-rule', `border-color:${C.mtCream}`],
+  ['.mt-link', `color:${C.mtPink}`],
+  ['.mt-body p a', `color:${C.mtPink}`],
+  ['.mt-light', 'display:none'],
+  ['.mt-dark', 'display:inline-block!important;max-height:none!important;overflow:visible'],
+];
+const darkCss = (prefix = '') => DARK_RULES.map(([sel, decl]) => `${prefix}${sel}{${decl}!important}`).join('\n  ');
 
-/** Document shell + card open (1.5px crimson card border, 10px radius). */
-function shellOpen({ previewText, fromName, brand }) {
+function shell({ title, previewText, header, bodyHtml, footer }) {
   return `<!DOCTYPE html>
-<html lang="en">
+<html lang="en" xmlns:v="urn:schemas-microsoft-com:vml" xmlns:o="urn:schemas-microsoft-com:office:office">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="color-scheme" content="light">
-  <title>${esc(fromName)}</title>
-  <style>
-    @media (max-width:620px){
-      .outer{padding:16px 6px!important}
-      .px{padding-left:20px!important;padding-right:20px!important}
-    }
-  </style>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="x-apple-disable-message-reformatting">
+<meta name="color-scheme" content="light dark"><meta name="supported-color-schemes" content="light dark">
+<title>${escHtml(title)}</title>
+<!--[if mso]><noscript><xml><o:OfficeDocumentSettings><o:PixelsPerInch>96</o:PixelsPerInch></o:OfficeDocumentSettings></xml></noscript><![endif]-->
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Instrument+Serif:ital@1&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  body{margin:0;padding:0;-webkit-text-size-adjust:100%}
+  .mt-body a{color:${C.fgBrand}}
+  @media (max-width:620px){
+    .mt-px{padding-left:20px!important;padding-right:20px!important}
+    .mt-btn-wrap{width:100%!important}
+    .mt-btn{display:block!important;text-align:center!important}
+    .mt-h1{font-size:28px!important}
+    .mt-stack{display:block!important;width:100%!important;text-align:left!important}
+  }
+  @media (prefers-color-scheme:dark){
+  ${darkCss()}
+  }
+  ${darkCss('[data-ogsc] ')}
+</style>
 </head>
-<body style="margin:0;padding:0;background:${D.bg};font-family:${D.font};">
-
-  <span style="display:none!important;opacity:0;color:transparent;height:0;width:0;max-height:0;max-width:0;overflow:hidden;font-size:1px;">${esc(previewText)}</span>
-
-  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${D.bg};">
-    <tr><td class="outer" align="center" style="padding:24px 12px;">
-      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;background:${D.white};border:1.5px solid ${esc(brand)};border-radius:10px;overflow:hidden;">`;
+<body class="mt-page" style="margin:0;padding:0;background:${C.bgPage};">
+<div style="display:none;max-height:0;overflow:hidden;mso-hide:all;font-size:1px;line-height:1px;color:${C.bgPage};">${escHtml(previewText)}&#8199;&#65279;&#847;&#8199;&#65279;&#847;&#8199;&#65279;&#847;</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" class="mt-page" style="background:${C.bgPage};"><tr><td align="center" style="padding:24px 12px;" class="mt-page">
+<!--[if mso]><table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0"><tr><td><![endif]-->
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" class="mt-card" style="max-width:600px;background:${C.bgSurface};border-radius:${R.radiusXl};overflow:hidden;border-collapse:separate;">
+${header}
+<tr><td class="mt-px mt-card mt-body" style="background:${C.bgSurface};padding:36px 40px 40px;font:400 16px/1.6 ${F.body};color:${C.fg1};">
+${bodyHtml}
+</td></tr>
+${footer}
+</table>
+<!--[if mso]></td></tr></table><![endif]-->
+</td></tr></table>
+</body></html>`;
 }
 
-/**
- * Body cell + card/document close, with the supplied footer row injected.
- * The CTA goes at the end of the body, or where the body puts a <!--cta--> marker
- * (e.g. above a sign-off).
- */
-function shellClose({ bodyHtml, cta, footerRow }) {
+function renderBranded({ bodyHtml, previewText, ctaLabel, ctaUrl, emailCategory, header, reason, settings, data, marketing, audience }) {
+  const website = settings.website_url || 'https://meeticulous.com';
+  const support = settings.support_email || 'team@meeticulous.com';
+  const fromName = settings.from_name || 'Meeticulous';
+  const cta = button({ label: ctaLabel, url: ctaUrl, top: 28 });
   const body = bodyHtml.includes('<!--cta-->') ? bodyHtml.replace('<!--cta-->', cta) : bodyHtml + cta;
-  return `
-        <tr>
-          <td class="px" style="padding:30px 32px 26px;font-size:15px;line-height:1.65;color:${D.body};font-family:${D.font};">
-            ${body}
-          </td>
-        </tr>
-        ${footerRow}
-      </table>
-    </td></tr>
-  </table>
-
-</body>
-</html>`;
-}
-
-// ── Customer layout ──────────────────────────────────────────────────────────
-
-function renderCustomerLayout({ bodyHtml, previewText, ctaLabel, ctaUrl, emailCategory, settings, data, marketing = false }) {
-  const brand    = settings.brand_color   || '#960D32';
-  const website  = settings.website_url   || 'https://meeticulous.com';
-  const support  = settings.support_email || 'team@meeticulous.com';
-  const fromName = settings.from_name     || 'Meeticulous';
-  const unsubToken = data.unsubscribe_token || '';
-
-  const header = headerBlock({ category: emailCategory, theme: themeForCategory(emailCategory) });
-
-  const lk = (href, label) =>
-    `<a href="${esc(href)}" style="color:${D.muted};text-decoration:none;font-size:12px;font-family:${D.font};">${label}</a>`;
-  const dot = `<span style="color:${D.note};margin:0 6px;">&middot;</span>`;
-  // Only MARKETING mail carries the nav + unsubscribe link. On transactional mail
-  // that link is the strongest "this is bulk" signal to Gmail (→ Updates/Promotions
-  // tab), so a confirmation/receipt/welcome ships a clean footer and lands in Primary.
-  const nav = marketing ? [
-    lk(`${website}/user/my-bookings`, 'My Bookings'),
-    lk(`${website}/help`,        'Help'),
-    lk(`${website}/privacy`,     'Privacy'),
-    lk(`${website}/unsubscribe?u=${esc(unsubToken)}`, 'Unsubscribe'),
-  ].join(dot) : '';
-
-  const footerRow = footerBlock({ support, fromName, nav });
-
-  return shellOpen({ previewText, fromName, brand })
-    + header
-    + shellClose({ bodyHtml, cta: ctaButton(ctaLabel, ctaUrl, brand), footerRow });
-}
-
-// ── Vendor layout ────────────────────────────────────────────────────────────
-
-function renderVendorLayout({ bodyHtml, previewText, ctaLabel, ctaUrl, emailCategory, settings, data }) {
-  const brand     = settings.brand_color   || '#960D32';
-  const fromName  = settings.from_name     || 'Meeticulous';
-  const support   = settings.support_email || 'team@meeticulous.com';
-
-  const header = headerBlock({ category: emailCategory, theme: themeForCategory(emailCategory) });
-
-  const footerRow = footerBlock({ support, fromName });
-
-  return shellOpen({ previewText, fromName, brand })
-    + header
-    + shellClose({ bodyHtml, cta: ctaButton(ctaLabel, ctaUrl, brand), footerRow });
+  const unsubscribeUrl = marketing ? `${website}/unsubscribe?u=${data.unsubscribe_token || ''}` : '';
+  return shell({
+    title: fromName,
+    previewText,
+    header: headerRow(pickHeader({ header, emailCategory, audience, marketing })),
+    bodyHtml: body,
+    footer: footerRow({ support, website, fromName, reason, unsubscribeUrl, ids: data.footer_ids || [] }),
+  });
 }
 
 // ── Cold layout ──────────────────────────────────────────────────────────────
-// For founder cold outreach: NO header chrome (no logo/pill — reads like a 1:1
-// note, not a bulk blast, which lands better than a branded template). Footer is
-// the legal floor only: sender identity + postal address + unsubscribe (DPDP /
-// CAN-SPAM require all three on commercial cold mail). No nav, no "My Bookings",
-// no rights-reserved. ponytail: reuses the shared shell, just drops the header row.
-// Founder cold outreach — a hand-typed 1:1 note. NO card, NO grey page background,
-// NO centered brand shell, NO orange buttons: white ground, left-aligned text, plain
-// links, and a faint legal-floor footer (sender + address + unsubscribe). The point
-// is it must NOT read as a marketing blast — plainer lands better in a cold inbox and
-// protects sender reputation. `bodyHtml` is pre-styled plain by emailService (links
-// stay inline, not promoted to buttons), so no ctaButton here.
+// Founder cold outreach: a hand-typed 1:1 note. NO card, NO page colour, NO header, NO
+// buttons; a faint legal-floor footer (sender + address + unsubscribe; DPDP / CAN-SPAM).
+// Plainer lands better in a cold inbox and protects sender reputation. bodyHtml is
+// pre-styled plain by crm/emailService (links stay inline, not promoted to buttons).
 function renderColdLayout({ bodyHtml, previewText, settings, data }) {
-  const website  = settings.website_url || 'https://meeticulous.com';
-  const fromName = settings.from_name   || 'Meeticulous';
+  const website = settings.website_url || 'https://meeticulous.com';
+  const fromName = settings.from_name || 'Meeticulous';
   const unsubToken = data.unsubscribe_token || '';
-  const font = "-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif";
   return `<!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><title>${esc(fromName)}</title></head>
-<body style="margin:0;padding:0;background:#ffffff;font-family:${font};">
-  <span style="display:none!important;opacity:0;color:transparent;height:0;width:0;max-height:0;max-width:0;overflow:hidden;font-size:1px;">${esc(previewText)}</span>
-  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#ffffff;">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><title>${escHtml(fromName)}</title></head>
+<body style="margin:0;padding:0;background:${C.bgSurface};font-family:${F.system};">
+  <div style="display:none;max-height:0;overflow:hidden;mso-hide:all;font-size:1px;line-height:1px;">${escHtml(previewText)}</div>
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${C.bgSurface};">
     <tr><td align="left" style="padding:22px 20px;">
       <div style="max-width:560px;text-align:left;">
         ${bodyHtml}
-        <div style="margin-top:22px;font-size:12px;line-height:1.6;color:${D.note};font-family:${font};">
-          ${esc(fromName)} · ${esc(COMPANY)}, ${esc(ADDRESS)}<br>
-          <a href="${esc(website)}/unsubscribe?u=${esc(unsubToken)}" style="color:${D.note};text-decoration:underline;">Unsubscribe</a>
+        <div style="margin-top:22px;font-size:12px;line-height:1.6;color:${C.fg2};font-family:${F.system};">
+          ${escHtml(fromName)} · ${escHtml(COMPANY)}, ${escHtml(ADDRESS)}<br>
+          <a href="${esc(website)}/unsubscribe?u=${esc(unsubToken)}" style="color:${C.fg2};text-decoration:underline;">Unsubscribe</a>
         </div>
       </div>
     </td></tr>
@@ -263,43 +184,30 @@ function renderColdLayout({ bodyHtml, previewText, settings, data }) {
 </body></html>`;
 }
 
-// ── Dispatcher ───────────────────────────────────────────────────────────────
-
 /**
- * Render a complete email HTML document, choosing the shell by recipient audience.
+ * Render a complete email HTML document.
  *
  * @param {object}  opts
- * @param {string}  [opts.audience]      'vendor' → vendor shell; else customer shell
+ * @param {string}  [opts.audience]      'cold' → cold note; 'vendor' | 'customer' | 'all' → branded
  * @param {string}  opts.bodyHtml        resolved template body (no layout chrome)
  * @param {string}  [opts.previewText]   inbox preheader
- * @param {string}  [opts.ctaLabel]      block button text (omitted if blank)
- * @param {string}  [opts.ctaUrl]        block button URL
- * @param {string}  [opts.emailCategory] header sub-label (e.g. "Booking Notification")
- * @param {string}  [opts.headerChip]    header pill chip (e.g. "#1234"); from data.header_chip
+ * @param {string}  [opts.ctaLabel]      button text (omitted if blank)
+ * @param {string}  [opts.ctaUrl]        button URL
+ * @param {string}  [opts.emailCategory] picks the header sign when `header` is not given
+ * @param {string}  [opts.header]        'wordmark-left' | 'wordmark-center' | 'ee'
+ * @param {string}  [opts.reason]        footer "why you got this" line (template email_reason)
  * @param {object}  opts.settings        email_settings row
- * @param {object}  [opts.data]          per-send data (company_logo, company_name, unsubscribe_token, header_chip)
+ * @param {object}  [opts.data]          per-send data (unsubscribe_token, footer_ids)
+ * @param {boolean} [opts.marketing]     lifecycle/marketing → unsubscribe link in the footer
  * @returns {string} full HTML document
  */
 function renderLayout({
-  audience      = 'all',
-  bodyHtml      = '',
-  previewText   = '',
-  ctaLabel      = '',
-  ctaUrl        = '',
-  emailCategory = '',
-  headerChip    = '',
-  settings      = {},
-  data          = {},
-  marketing     = false,
+  audience = 'all', bodyHtml = '', previewText = '', ctaLabel = '', ctaUrl = '',
+  emailCategory = '', header = '', reason = '', settings = {}, data = {}, marketing = false,
 } = {}) {
-  const args = {
-    bodyHtml, previewText, ctaLabel, ctaUrl,
-    emailCategory,
-    settings, data: data || {}, marketing,
-  };
-  if (audience === 'vendor') return renderVendorLayout(args);
-  if (audience === 'cold')   return renderColdLayout(args);
-  return renderCustomerLayout(args);
+  const args = { audience, bodyHtml, previewText, ctaLabel, ctaUrl, emailCategory, header, reason, settings: settings || {}, data: data || {}, marketing };
+  if (audience === 'cold') return renderColdLayout(args);
+  return renderBranded(args);
 }
 
-module.exports = { renderLayout, tint };
+module.exports = { renderLayout, pickHeader, COMPANY, ADDRESS };

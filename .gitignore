@@ -112,3 +112,6 @@ cold-email-preview.html
 
 # local-only backups (never commit)
 *.local.bak
+
+# offline email previews (server/scripts/emailGallery.js)
+/email-gallery/

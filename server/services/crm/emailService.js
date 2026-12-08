@@ -22,7 +22,8 @@ const { makeToken } = require('../email/unsubscribeToken');
 const { loadSettings } = require('../email/communicationEngine');
 const { signOff } = require('../email/emailComponents');
 
-const BRAND = '#960D32';
+const { color: TK, radius: RK } = require('../email/emailTokens.generated');
+const BRAND = TK.bgBrand;
 const FONT = "'Poppins','Plus Jakarta Sans',Arial,sans-serif";
 
 // Turn the raw sequence body into house-styled HTML: readable typography + any
@@ -35,11 +36,11 @@ function styleBody(html) {
   ).replace(
     /<a\s+href="([^"]*)"[^>]*>([\s\S]*?)<\/a>/gi,
     (_m, href, label) =>
-      `<a href="${href}" style="display:inline-block;background:${BRAND};color:#ffffff;` +
-      `text-decoration:none;font-weight:600;font-size:14px;padding:12px 22px;border-radius:6px;` +
+      `<a href="${href}" style="display:inline-block;background:${BRAND};color:${TK.fgOnBrand};` +
+      `text-decoration:none;font-weight:600;font-size:14px;padding:12px 22px;border-radius:${RK.radiusPill};` +
       `margin:8px 0;font-family:${FONT};">${label}</a>`,
   );
-  return `<div style="font-family:${FONT};font-size:15px;line-height:1.65;color:#4A3A3E;">${withButtons}</div>`;
+  return `<div style="font-family:${FONT};font-size:15px;line-height:1.65;color:${TK.fg1};">${withButtons}</div>`;
 }
 
 // Plain (founder cold) styling: keep links INLINE and underlined — never promote to
@@ -58,13 +59,13 @@ function plainBody(html) {
       // A `class="sig"` link (the founder's signature name) stays an inline text link;
       // any other link (the CTA) becomes an orange filled button.
       if (/\bclass="[^"]*\bsig\b[^"]*"/i.test(pre + post)) {
-        return `<a href="${href}" style="color:#1f2733;text-decoration:underline;">${label}</a>`;
+        return `<a href="${href}" style="color:${TK.fg1};text-decoration:underline;">${label}</a>`;
       }
-      return `<a href="${href}" style="display:inline-block;background:${BRAND};color:#ffffff;` +
-        `text-decoration:none;font-weight:600;font-size:15px;padding:12px 22px;border-radius:6px;margin:6px 0;">${label}</a>`;
+      return `<a href="${href}" style="display:inline-block;background:${BRAND};color:${TK.fgOnBrand};` +
+        `text-decoration:none;font-weight:600;font-size:15px;padding:12px 22px;border-radius:${RK.radiusPill};margin:6px 0;">${label}</a>`;
     },
   );
-  return `<div style="font-family:${PLAIN_FONT};font-size:15px;line-height:1.62;color:#1f2733;text-align:left;">${linked}</div>`;
+  return `<div style="font-family:${PLAIN_FONT};font-size:15px;line-height:1.62;color:${TK.fg1};text-align:left;">${linked}</div>`;
 }
 
 /**

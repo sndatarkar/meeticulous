@@ -23,6 +23,7 @@ const { supabaseAdmin } = require('../config/supabase');
 const sendEmail = require('../utils/sendEmail');
 const { inAppNotify } = require('../utils/inAppNotify');
 const { heroImage } = require('./email/emailComponents');
+const { color: TK, radius: RK } = require('./email/emailTokens.generated');
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const WEEK_MS = 7 * DAY_MS;
@@ -95,8 +96,8 @@ async function computeHostWeek(hostId) {
 function recapEmailHtml(host, s, base) {
   const name = (host.name || '').split(' ')[0] || 'there';
   const line = (label, value) =>
-    `<tr><td style="padding:6px 0;color:#666">${label}</td>` +
-    `<td style="padding:6px 0;text-align:right;font-weight:700;color:#111">${value}</td></tr>`;
+    `<tr><td style="padding:6px 0;color:${TK.fg2}">${label}</td>` +
+    `<td style="padding:6px 0;text-align:right;font-weight:700;color:${TK.fg1}">${value}</td></tr>`;
   return (
     heroImage('weekly-recap', 'Your week on Meeticulous') +
     `<p>Hi ${name},</p>` +
@@ -107,9 +108,9 @@ function recapEmailHtml(host, s, base) {
     line('Coming up (next 7 days)', s.upcoming) +
     `</table>` +
     `<p style="margin-top:16px"><a href="${base}/dashboard" style="display:inline-block;` +
-    `padding:10px 18px;background:#960D32;color:#fff;text-decoration:none;border-radius:10px;` +
+    `padding:10px 18px;background:${TK.bgBrand};color:${TK.fgOnBrand};text-decoration:none;border-radius:${RK.radiusPill};` +
     `font-weight:600">Open your dashboard</a></p>` +
-    `<p style="color:#888;font-size:12px">You get this because you have activity on Meeticulous.</p>`
+    `<p style="color:${TK.fg3};font-size:12px">You get this because you have activity on Meeticulous.</p>`
   );
 }
 
