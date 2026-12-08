@@ -62,24 +62,26 @@ const HeroVisual = ({ post, t }) => (
 // Inline rich-text: turn [label](href) into links. Internal hrefs ('/x') use
 // the SPA router (no full reload); external ('http…') open in a new, safe tab.
 // Anything without a link token passes straight through as plain text.
-// ponytail: markdown-link only — no bold/italic parsing, which the copy doesn't need.
+// Bold is <b>…</b> (rendered as <strong>; links inside it still work).
+// ponytail: links + <b> only — no italic/other markup, which the copy doesn't need.
 // Colour is per-category, so it stays inline; the underline-wipe and the
 // +100 weight live in .blog-link (index.css) — a pseudo/background effect
 // CSS has to own.
 const linkStyle = (accent) => ({ color: accent });
-const rich = (text, accent) => {
-  if (typeof text !== 'string' || text.indexOf('](') === -1) return text;
-  const re = /\[([^\]]+)\]\(([^)\s]+)\)/g;
+export const rich = (text, accent) => {
+  if (typeof text !== 'string' || (text.indexOf('](') === -1 && text.indexOf('<b>') === -1)) return text;
+  const re = /<b>(.+?)<\/b>|\[([^\]]+)\]\(([^)\s]+)\)/g;
   const out = [];
   let last = 0;
   let m;
   let k = 0;
   while ((m = re.exec(text)) !== null) {
     if (m.index > last) out.push(text.slice(last, m.index));
-    const [full, label, href] = m;
+    const [full, bold, label, href] = m;
     const st = linkStyle(accent);
     out.push(
-      href.startsWith('/')
+      bold !== undefined ? <strong key={k++}>{rich(bold, accent)}</strong>
+      : href.startsWith('/')
         ? <Link key={k++} to={href} style={st} className="blog-link">{label}</Link>
         : <a key={k++} href={href} target="_blank" rel="noopener noreferrer" style={st} className="blog-link">{label}</a>,
     );

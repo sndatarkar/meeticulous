@@ -1182,10 +1182,10 @@ export const BLOG_POSTS = [
       "p": "Two free channels do most of the work for local professionals: Google Business Profile and Instagram."
     },
     {
-      "p": "**Google Business Profile.** When someone searches \"physiotherapist near me\" or \"CA in Wakad\", Google shows a map with a short list of businesses. Google says [businesses with complete and accurate information are easier to match with the right searches](https://support.google.com/business/answer/7091?hl=en), and that review count and score count towards local ranking. So fill every field, pick the right category, add photos, and collect reviews steadily. Then add a booking button so the searcher can book without calling: see [how to add a booking button on Google Business Profile](/blog/book-button-google-business-profile)."
+      "p": "<b>Google Business Profile.</b> When someone searches \"physiotherapist near me\" or \"CA in Wakad\", Google shows a map with a short list of businesses. Google says [businesses with complete and accurate information are easier to match with the right searches](https://support.google.com/business/answer/7091?hl=en), and that review count and score count towards local ranking. So fill every field, pick the right category, add photos, and collect reviews steadily. Then add a booking button so the searcher can book without calling: see [how to add a booking button on Google Business Profile](/blog/book-button-google-business-profile)."
     },
     {
-      "p": "**Instagram.** Instagram works when people can see your work: fitness, makeup, design, coaching. Post what a client gets, not what you did. Then fix the bio. Most profiles lose clients at \"DM for details\". Put a [booking link in your Instagram bio](/blog/booking-link-instagram-bio) so a follower can go from a Reel to a paid slot in two taps."
+      "p": "<b>Instagram.</b> Instagram works when people can see your work: fitness, makeup, design, coaching. Post what a client gets, not what you did. Then fix the bio. Most profiles lose clients at \"DM for details\". Put a [booking link in your Instagram bio](/blog/booking-link-instagram-bio) so a follower can go from a Reel to a paid slot in two taps."
     },
     {
       "h2": "How do you get clients through LinkedIn?"
@@ -1233,11 +1233,11 @@ export const BLOG_POSTS = [
     },
     {
       "ol": [
-        "**No clear price.** \"Depends on requirement\" sounds flexible to you and slippery to the client. Publish a starting price, even if bigger jobs cost more.",
-        "**Too many channels at once.** Instagram on Monday, LinkedIn on Wednesday, a website plan on Friday, and none of them done for more than two weeks. Pick two and stay for three months.",
-        "**Slow replies.** An enquiry that waits until night has often booked someone else by then. Reply with your price and a link the same hour if you can.",
-        "**No proof.** No reviews, no results, no screenshots of a happy client message (shared with permission). Strangers need one reason to believe you.",
-        "**Every booking is a negotiation.** If fixing a slot takes ten messages, you are doing admin, not sales. Let the client choose from your open slots."
+        "<b>No clear price.</b> \"Depends on requirement\" sounds flexible to you and slippery to the client. Publish a starting price, even if bigger jobs cost more.",
+        "<b>Too many channels at once.</b> Instagram on Monday, LinkedIn on Wednesday, a website plan on Friday, and none of them done for more than two weeks. Pick two and stay for three months.",
+        "<b>Slow replies.</b> An enquiry that waits until night has often booked someone else by then. Reply with your price and a link the same hour if you can.",
+        "<b>No proof.</b> No reviews, no results, no screenshots of a happy client message (shared with permission). Strangers need one reason to believe you.",
+        "<b>Every booking is a negotiation.</b> If fixing a slot takes ten messages, you are doing admin, not sales. Let the client choose from your open slots."
       ]
     },
     {
@@ -1274,13 +1274,13 @@ export const BLOG_POSTS = [
     },
     {
       "ul": [
-        "**Digital marketers:** case studies and LinkedIn outreach to local businesses. Read [how to get clients for digital marketing](/blog/how-to-get-clients-for-digital-marketing).",
-        "**Freelancers (writing, design, video):** portfolio, marketplaces to start, then referrals. Read [how to get clients as a freelancer](/blog/how-to-get-clients-as-a-freelancer).",
-        "**Web developers:** fix-and-rebuild offers to businesses with slow or broken sites. Read [how to get clients for web development](/blog/how-to-get-clients-for-web-development).",
-        "**Chartered accountants:** ICAI rules limit advertising, so content, referrals and a strong Google profile matter more. Read [how to get clients for a CA firm](/blog/how-to-get-clients-for-ca-firm).",
-        "**Coaches:** a narrow niche, a paid discovery session and Instagram or LinkedIn content. Read [how to get coaching clients](/blog/how-to-get-coaching-clients).",
-        "**Freelancers selling abroad:** platforms, cold email and getting paid in foreign currency. Read [how to get international clients](/blog/how-to-get-international-clients).",
-        "**Interior designers:** Instagram, Google reviews and builder or architect tie-ups. Read [how to get interior design clients](/blog/how-to-get-interior-design-clients)."
+        "<b>Digital marketers:</b> case studies and LinkedIn outreach to local businesses. Read [how to get clients for digital marketing](/blog/how-to-get-clients-for-digital-marketing).",
+        "<b>Freelancers (writing, design, video):</b> portfolio, marketplaces to start, then referrals. Read [how to get clients as a freelancer](/blog/how-to-get-clients-as-a-freelancer).",
+        "<b>Web developers:</b> fix-and-rebuild offers to businesses with slow or broken sites. Read [how to get clients for web development](/blog/how-to-get-clients-for-web-development).",
+        "<b>Chartered accountants:</b> ICAI rules limit advertising, so content, referrals and a strong Google profile matter more. Read [how to get clients for a CA firm](/blog/how-to-get-clients-for-ca-firm).",
+        "<b>Coaches:</b> a narrow niche, a paid discovery session and Instagram or LinkedIn content. Read [how to get coaching clients](/blog/how-to-get-coaching-clients).",
+        "<b>Freelancers selling abroad:</b> platforms, cold email and getting paid in foreign currency. Read [how to get international clients](/blog/how-to-get-international-clients).",
+        "<b>Interior designers:</b> Instagram, Google reviews and builder or architect tie-ups. Read [how to get interior design clients](/blog/how-to-get-interior-design-clients)."
       ]
     },
     {
@@ -2163,11 +2163,11 @@ export const BLOG_POSTS = [
     },
     {
       "steps": [
-        "**Pick one problem you solve in sessions.** Scroll your last 30 days of WhatsApp and find the question clients ask most.",
-        "**Validate it with existing clients.** Message 10 to 15 past clients with the product and the price. Count advance payments, not compliments.",
-        "**Build the smallest version.** One PDF, one sheet or a few short videos, made with Canva, Google Docs or Sheets and your phone camera.",
-        "**Price it against your session fee.** A product that replaces part of one session can cost a fraction of one session.",
-        "**Set up delivery.** Use a checkout that takes UPI, sends the file on its own and records who bought what."
+        "<b>Pick one problem you solve in sessions.</b> Scroll your last 30 days of WhatsApp and find the question clients ask most.",
+        "<b>Validate it with existing clients.</b> Message 10 to 15 past clients with the product and the price. Count advance payments, not compliments.",
+        "<b>Build the smallest version.</b> One PDF, one sheet or a few short videos, made with Canva, Google Docs or Sheets and your phone camera.",
+        "<b>Price it against your session fee.</b> A product that replaces part of one session can cost a fraction of one session.",
+        "<b>Set up delivery.</b> Use a checkout that takes UPI, sends the file on its own and records who bought what."
       ]
     },
     {
@@ -2287,10 +2287,10 @@ export const BLOG_POSTS = [
     },
     {
       "ul": [
-        "**Building before asking.** Three weekends on a product nobody pre-ordered is the most common loss.",
-        "**Solving everything at once.** \"Complete fitness guide\" is hard to finish and hard to sell. \"Desk-job back pain: 10-minute daily routine\" is neither.",
-        "**Hiding the price.** \"DM for price\" on WhatsApp loses buyers who would have paid ₹299 without asking.",
-        "**Manual delivery forever.** It eats the time the product was meant to save."
+        "<b>Building before asking.</b> Three weekends on a product nobody pre-ordered is the most common loss.",
+        "<b>Solving everything at once.</b> \"Complete fitness guide\" is hard to finish and hard to sell. \"Desk-job back pain: 10-minute daily routine\" is neither.",
+        "<b>Hiding the price.</b> \"DM for price\" on WhatsApp loses buyers who would have paid ₹299 without asking.",
+        "<b>Manual delivery forever.</b> It eats the time the product was meant to save."
       ]
     },
     {
@@ -2572,10 +2572,10 @@ export const BLOG_POSTS = [
     },
     {
       "ul": [
-        "**One-off session:** the same evening, or the next morning before 11am IST.",
-        "**Package of sessions:** after the second session, early enough to fix things, and again after the last.",
-        "**Monthly coaching or a retainer:** once a month, on a fixed date.",
-        "**After something went wrong** (late start, payment trouble, a reschedule): within 24 hours, about that one thing."
+        "<b>One-off session:</b> the same evening, or the next morning before 11am IST.",
+        "<b>Package of sessions:</b> after the second session, early enough to fix things, and again after the last.",
+        "<b>Monthly coaching or a retainer:</b> once a month, on a fixed date.",
+        "<b>After something went wrong</b> (late start, payment trouble, a reschedule): within 24 hours, about that one thing."
       ]
     },
     {
@@ -2586,12 +2586,12 @@ export const BLOG_POSTS = [
     },
     {
       "ol": [
-        "**Ask one specific question, not \"any feedback?\"** \"What was most useful, and what felt slow?\" gets a real answer. \"How was it?\" gets \"Good\".",
-        "**Ask what to change, not whether they liked it.** \"If you could change one thing, what would it be?\" gives permission to criticise.",
-        "**Start with a 1 to 10 score.** A number is easy to give. Then ask what would make it one point higher.",
-        "**Keep it to two or three questions.** Long forms get abandoned on a phone.",
-        "**Say what you will do with it.** \"I am planning next month's sessions and your answer will shape them\" tells them it is not a formality.",
-        "**Thank them for criticism before explaining anything.** Defending yourself in the first reply teaches clients not to be honest next time."
+        "<b>Ask one specific question, not \"any feedback?\"</b> \"What was most useful, and what felt slow?\" gets a real answer. \"How was it?\" gets \"Good\".",
+        "<b>Ask what to change, not whether they liked it.</b> \"If you could change one thing, what would it be?\" gives permission to criticise.",
+        "<b>Start with a 1 to 10 score.</b> A number is easy to give. Then ask what would make it one point higher.",
+        "<b>Keep it to two or three questions.</b> Long forms get abandoned on a phone.",
+        "<b>Say what you will do with it.</b> \"I am planning next month's sessions and your answer will shape them\" tells them it is not a formality.",
+        "<b>Thank them for criticism before explaining anything.</b> Defending yourself in the first reply teaches clients not to be honest next time."
       ]
     },
     {
@@ -2740,9 +2740,9 @@ export const BLOG_POSTS = [
     },
     {
       "ul": [
-        "**You make it once.** The work happens before the sale, not during it.",
-        "**Every copy is the same.** The 100th buyer gets what the first buyer got.",
-        "**Delivery is automatic.** Payment goes through, the file or login arrives, and you do not have to be awake for it."
+        "<b>You make it once.</b> The work happens before the sale, not during it.",
+        "<b>Every copy is the same.</b> The 100th buyer gets what the first buyer got.",
+        "<b>Delivery is automatic.</b> Payment goes through, the file or login arrives, and you do not have to be awake for it."
       ]
     },
     {
@@ -2820,12 +2820,12 @@ export const BLOG_POSTS = [
     },
     {
       "ul": [
-        "**Tutors:** chapter-wise notes, previous-year question banks with solutions, a recorded crash course before boards.",
-        "**Fitness trainers:** a 30-day home workout plan, a recorded beginner programme, a meal-prep guide.",
-        "**Nutritionists:** a PCOS-friendly recipe e-book, a weekly meal planner template, a grocery list for diabetics.",
-        "**Therapists and counsellors:** a journalling workbook, guided breathing audio, a self-help guide on exam stress.",
-        "**Consultants and CAs:** a GST compliance calendar, a startup financial model in Excel, a checklist for filing ITR.",
-        "**Coaches:** a goal-setting workbook, a recorded workshop, a monthly membership with group calls."
+        "<b>Tutors:</b> chapter-wise notes, previous-year question banks with solutions, a recorded crash course before boards.",
+        "<b>Fitness trainers:</b> a 30-day home workout plan, a recorded beginner programme, a meal-prep guide.",
+        "<b>Nutritionists:</b> a PCOS-friendly recipe e-book, a weekly meal planner template, a grocery list for diabetics.",
+        "<b>Therapists and counsellors:</b> a journalling workbook, guided breathing audio, a self-help guide on exam stress.",
+        "<b>Consultants and CAs:</b> a GST compliance calendar, a startup financial model in Excel, a checklist for filing ITR.",
+        "<b>Coaches:</b> a goal-setting workbook, a recorded workshop, a monthly membership with group calls."
       ]
     },
     {
@@ -2899,11 +2899,11 @@ export const BLOG_POSTS = [
     },
     {
       "ul": [
-        "**Nobody knows it exists.** A product with no audience behind it sells zero copies. Making it is the easy half.",
-        "**It is too broad.** \"Complete guide to fitness\" loses to a free YouTube playlist. \"Post-pregnancy core plan for the first 12 weeks\" does not.",
-        "**It gets shared.** One buyer forwards the PDF to a WhatsApp group of 200. You cannot stop this fully. Watermarks with the buyer's name, login-based access and regular updates make copies less useful.",
-        "**Support is not zero.** Buyers will message you about a broken link, a wrong file or an invoice. Budget a little time for it every week.",
-        "**It goes stale.** Tax rules, exam patterns and app screens change. A 2023 ITR checklist is a liability in 2026."
+        "<b>Nobody knows it exists.</b> A product with no audience behind it sells zero copies. Making it is the easy half.",
+        "<b>It is too broad.</b> \"Complete guide to fitness\" loses to a free YouTube playlist. \"Post-pregnancy core plan for the first 12 weeks\" does not.",
+        "<b>It gets shared.</b> One buyer forwards the PDF to a WhatsApp group of 200. You cannot stop this fully. Watermarks with the buyer's name, login-based access and regular updates make copies less useful.",
+        "<b>Support is not zero.</b> Buyers will message you about a broken link, a wrong file or an invoice. Budget a little time for it every week.",
+        "<b>It goes stale.</b> Tax rules, exam patterns and app screens change. A 2023 ITR checklist is a liability in 2026."
       ]
     },
     {
@@ -3185,10 +3185,10 @@ export const BLOG_POSTS = [
     },
     {
       "ul": [
-        "**Anything outside your field.** A yoga trainer selling a stock-trading course has no reason to be trusted on it.",
-        "**Copied or resold content.** \"PLR\" e-books and bought course bundles are easy to find and easy to spot. They also put your name on someone else's mistakes.",
-        "**Personal advice dressed as a product.** A therapist cannot diagnose through a PDF, and a CA cannot give one tax answer that fits every buyer. Keep products general and send personal cases to a session.",
-        "**Huge first projects.** A 40-hour course as product number one usually never gets finished. A 10-page guide does."
+        "<b>Anything outside your field.</b> A yoga trainer selling a stock-trading course has no reason to be trusted on it.",
+        "<b>Copied or resold content.</b> \"PLR\" e-books and bought course bundles are easy to find and easy to spot. They also put your name on someone else's mistakes.",
+        "<b>Personal advice dressed as a product.</b> A therapist cannot diagnose through a PDF, and a CA cannot give one tax answer that fits every buyer. Keep products general and send personal cases to a session.",
+        "<b>Huge first projects.</b> A 40-hour course as product number one usually never gets finished. A 10-page guide does."
       ]
     },
     {
@@ -3517,11 +3517,11 @@ export const BLOG_POSTS = [
     { "p": "Guides from scheduling tools agree on the basics: apologise for the inconvenience, state the date and time being cancelled, keep the reason brief, and offer alternatives straight away ([Apptoto](https://www.apptoto.com/best-practices/appointment-reschedule-requests-text-messages)). Two or three specific alternative slots work better than \"let me know what suits you\", because the client only has to say yes." },
     {
       "steps": [
-        "**Send it early.** As soon as you know. A cancellation a day ahead can be refilled; one an hour ahead cannot.",
-        "**Name the booking.** Service, day, date and time in IST, so there is no doubt which appointment you mean.",
-        "**Keep the reason to one line.** \"Unwell\" or \"a clash I cannot move\" is enough. Long explanations read as excuses.",
-        "**Offer a next step.** Two slots, or one rebooking link. This is what turns a cancellation into a reschedule.",
-        "**Settle money in the same message.** If the client had paid, say whether it is refunded or carried to the new slot."
+        "<b>Send it early.</b> As soon as you know. A cancellation a day ahead can be refilled; one an hour ahead cannot.",
+        "<b>Name the booking.</b> Service, day, date and time in IST, so there is no doubt which appointment you mean.",
+        "<b>Keep the reason to one line.</b> \"Unwell\" or \"a clash I cannot move\" is enough. Long explanations read as excuses.",
+        "<b>Offer a next step.</b> Two slots, or one rebooking link. This is what turns a cancellation into a reschedule.",
+        "<b>Settle money in the same message.</b> If the client had paid, say whether it is refunded or carried to the new slot."
       ]
     },
     { "h2": "Templates when you have to cancel or move the booking" },
@@ -3591,21 +3591,21 @@ export const BLOG_POSTS = [
     { "h2": "What causes double booking?" },
     {
       "ul": [
-        "**Manual entry.** You say yes on WhatsApp, a client books through your link, and nobody updates the other place.",
-        "**Calendars that do not sync.** Your booking tool does not see the commitments in your personal or work calendar, so it keeps offering a slot that is already taken.",
-        "**Several booking channels.** Instagram DMs, phone calls and a booking page each write to a different list.",
-        "**Two people booking at the same moment.** Without a hard check at the final step, both requests can look free when they arrive.",
-        "**Overruns.** A session that runs 15 minutes long collides with the next one, which feels like a double booking even when the calendar was right."
+        "<b>Manual entry.</b> You say yes on WhatsApp, a client books through your link, and nobody updates the other place.",
+        "<b>Calendars that do not sync.</b> Your booking tool does not see the commitments in your personal or work calendar, so it keeps offering a slot that is already taken.",
+        "<b>Several booking channels.</b> Instagram DMs, phone calls and a booking page each write to a different list.",
+        "<b>Two people booking at the same moment.</b> Without a hard check at the final step, both requests can look free when they arrive.",
+        "<b>Overruns.</b> A session that runs 15 minutes long collides with the next one, which feels like a double booking even when the calendar was right."
       ]
     },
     { "h2": "How to prevent double booking: 5 fixes" },
     {
       "steps": [
-        "**Use one calendar as the source of truth.** Every booking channel should write to, and read from, the same calendar. Mark busy time as busy on any calendar your scheduling tool checks.",
-        "**Turn on two-way calendar sync.** Real-time two-way sync marks a booked slot unavailable everywhere else, and blocks slots that are busy in your own calendar. Without real-time sync, double booking can still happen ([Acuity Scheduling](https://acuityscheduling.com/learn/avoid-double-booking-appointments)).",
-        "**Add buffer time between sessions.** A short gap absorbs overruns and stops back-to-back bookings. Ten or fifteen minutes is common for one-to-one work.",
-        "**Set booking rules.** Limit how many bookings a slot or a day can take, set a minimum notice period, and open only the windows you want to work ([Cal.com](https://cal.com/blog/double-booking)).",
-        "**Cut no-shows so you are never tempted to overbook.** Reminders and [advance payment](/blog/advance-payment-for-appointments) make a booked slot a real commitment. See [how to reduce no-shows](/blog/how-to-reduce-no-shows) for the full playbook."
+        "<b>Use one calendar as the source of truth.</b> Every booking channel should write to, and read from, the same calendar. Mark busy time as busy on any calendar your scheduling tool checks.",
+        "<b>Turn on two-way calendar sync.</b> Real-time two-way sync marks a booked slot unavailable everywhere else, and blocks slots that are busy in your own calendar. Without real-time sync, double booking can still happen ([Acuity Scheduling](https://acuityscheduling.com/learn/avoid-double-booking-appointments)).",
+        "<b>Add buffer time between sessions.</b> A short gap absorbs overruns and stops back-to-back bookings. Ten or fifteen minutes is common for one-to-one work.",
+        "<b>Set booking rules.</b> Limit how many bookings a slot or a day can take, set a minimum notice period, and open only the windows you want to work ([Cal.com](https://cal.com/blog/double-booking)).",
+        "<b>Cut no-shows so you are never tempted to overbook.</b> Reminders and [advance payment](/blog/advance-payment-for-appointments) make a booked slot a real commitment. See [how to reduce no-shows](/blog/how-to-reduce-no-shows) for the full playbook."
       ]
     },
     {
@@ -6227,7 +6227,7 @@ export const BLOG_POSTS = [
       "p": "Every small business in India hits the same wall around month six. The product works. Two friends and an aunt have bought it. And then the WhatsApp status views stop turning into orders. I'm [Shubham](/sndatarkar), I run Meeticulous, and this week four new hosts joined who fix exactly that wall, from four different sides."
     },
     {
-      "p": "Short version, if you're in a hurry: you can book a free 15-minute **marketing triage** call with an ad agency founder ([Sujata Mishra](/sujatamishra), online), a **marketing consultant online** in India ([Aditya Mahajan](/adityamahajan), 60 minutes, listed at ₹1,800), a **B2B lead generation expert** ([Abhishek Toksiya](/abhishektoksiya16), 30 minutes, free), and a **coworking day pass** with an open desk ([Eureka CoWorking](/eureka-coworking), a full working day, listed at ₹348). Direction, story, pipeline, and a desk to work on all three. That's most of a growth plan."
+      "p": "Short version, if you're in a hurry: you can book a free 15-minute <b>marketing triage</b> call with an ad agency founder ([Sujata Mishra](/sujatamishra), online), a <b>marketing consultant online</b> in India ([Aditya Mahajan](/adityamahajan), 60 minutes, listed at ₹1,800), a <b>B2B lead generation expert</b> ([Abhishek Toksiya](/abhishektoksiya16), 30 minutes, free), and a <b>coworking day pass</b> with an open desk ([Eureka CoWorking](/eureka-coworking), a full working day, listed at ₹348). Direction, story, pipeline, and a desk to work on all three. That's most of a growth plan."
     },
     {
       "h2": "Sujata Mishra: a digital marketer and ad agency founder for free marketing triage"
@@ -6243,8 +6243,8 @@ export const BLOG_POSTS = [
     },
     {
       "ul": [
-        "**Book her if:** you know sales need to grow but can't tell whether the fix is ads, content, branding or outreach.",
-        "**Bring:** what you sell, who buys it today, and what you've already tried."
+        "<b>Book her if:</b> you know sales need to grow but can't tell whether the fix is ads, content, branding or outreach.",
+        "<b>Bring:</b> what you sell, who buys it today, and what you've already tried."
       ]
     },
     {
@@ -6261,9 +6261,9 @@ export const BLOG_POSTS = [
     },
     {
       "ul": [
-        "**Book him if:** you're launching, rebranding, or your Instagram looks busy but sells nothing.",
-        "**Bring:** your product, your current posts, and the one line you use to describe the business.",
-        "**See his work first:** [Instagram](https://instagram.com/lekhaaditya), [LinkedIn](https://www.linkedin.com/in/aditya-mahajan-writer/), [Behance](https://www.behance.net/adityamahajan5)."
+        "<b>Book him if:</b> you're launching, rebranding, or your Instagram looks busy but sells nothing.",
+        "<b>Bring:</b> your product, your current posts, and the one line you use to describe the business.",
+        "<b>See his work first:</b> [Instagram](https://instagram.com/lekhaaditya), [LinkedIn](https://www.linkedin.com/in/aditya-mahajan-writer/), [Behance](https://www.behance.net/adityamahajan5)."
       ]
     },
     {
@@ -6283,8 +6283,8 @@ export const BLOG_POSTS = [
     },
     {
       "ul": [
-        "**Book him if:** you sell to businesses and your pipeline depends on whoever replied to last month's cold email.",
-        "**Bring:** your ideal customer (industry, company size, job title) and the list you're using today, however embarrassing."
+        "<b>Book him if:</b> you sell to businesses and your pipeline depends on whoever replied to last month's cold email.",
+        "<b>Bring:</b> your ideal customer (industry, company size, job title) and the list you're using today, however embarrassing."
       ]
     },
     {
@@ -6301,8 +6301,8 @@ export const BLOG_POSTS = [
     },
     {
       "ul": [
-        "**Book it if:** you work from home and need one focused day a week, or you're testing coworking before signing a monthly plan.",
-        "**Pairs well with:** a call with Aditya or Abhishek. Take it from a proper desk, not the dining table."
+        "<b>Book it if:</b> you work from home and need one focused day a week, or you're testing coworking before signing a monthly plan.",
+        "<b>Pairs well with:</b> a call with Aditya or Abhishek. Take it from a proper desk, not the dining table."
       ]
     },
     {
@@ -6542,7 +6542,7 @@ export const BLOG_POSTS = [
   "excerpt": "Online nutritionist for PCOS in India? Meet 4 new Meeticulous hosts: a PCOS diet consult, reflective tarot, a free life coach and a free style consult.",
   "body": [
     {
-      "p": "Somewhere in India right now, a woman is scrolling a reel that says jeera water fixes PCOS, while her mother forwards a different reel that says jeera water causes it. I'm [Shubham](/sndatarkar), I run Meeticulous, and this week four new hosts joined who each answer a different kind of 3 a.m. question. If you want an **online nutritionist for PCOS in India**, book [Varun Mahajan](/fabled-bison-v88ym) for a 30-minute personalised diet consultation, listed at ₹999. If you want a tarot reading online that helps you think rather than predicts your future, book [Mehak S](/mehak), from ₹333. If you want a life coach session online without paying for it, [Tatharth Ghate](/humble-jaguar-1lszx) offers a free 30-minute call. And if the question is about how you show up (your personal style, or a boutique you want to build), fashion designer [Muktanjali Koche](/muktanjali) offers a free 30-minute consult. All four sessions happen online."
+      "p": "Somewhere in India right now, a woman is scrolling a reel that says jeera water fixes PCOS, while her mother forwards a different reel that says jeera water causes it. I'm [Shubham](/sndatarkar), I run Meeticulous, and this week four new hosts joined who each answer a different kind of 3 a.m. question. If you want an <b>online nutritionist for PCOS in India</b>, book [Varun Mahajan](/fabled-bison-v88ym) for a 30-minute personalised diet consultation, listed at ₹999. If you want a tarot reading online that helps you think rather than predicts your future, book [Mehak S](/mehak), from ₹333. If you want a life coach session online without paying for it, [Tatharth Ghate](/humble-jaguar-1lszx) offers a free 30-minute call. And if the question is about how you show up (your personal style, or a boutique you want to build), fashion designer [Muktanjali Koche](/muktanjali) offers a free 30-minute consult. All four sessions happen online."
     },
     {
       "p": "Different problems, same shape: you have a question, and you would like one human being to sit with it for half an hour. That is the whole idea of this platform. If you are new to booking one, here is a short guide to [finding the right expert online](/blog/how-to-find-book-expert-online)."
@@ -6564,9 +6564,9 @@ export const BLOG_POSTS = [
     },
     {
       "ul": [
-        "**Who it's for:** anyone living with PCOS or PCOD who wants a diet consultation online built around them, or anyone with a broader wellness goal.",
-        "**What you leave with:** a personalised eating plan and concrete next steps.",
-        "**What it isn't:** a replacement for your gynaecologist or endocrinologist. Diet is one part of PCOS management; keep your doctor in the loop."
+        "<b>Who it's for:</b> anyone living with PCOS or PCOD who wants a diet consultation online built around them, or anyone with a broader wellness goal.",
+        "<b>What you leave with:</b> a personalised eating plan and concrete next steps.",
+        "<b>What it isn't:</b> a replacement for your gynaecologist or endocrinologist. Diet is one part of PCOS management; keep your doctor in the loop."
       ]
     },
     {
@@ -6607,9 +6607,9 @@ export const BLOG_POSTS = [
     },
     {
       "ul": [
-        "**Personal style:** how you show up, at work, on camera, at your cousin's sangeet. Looking put-together and feeling good tend to travel together, which is why she belongs in a health-and-growth post.",
-        "**Fashion business questions:** if you are sketching a label, running a boutique from a spare room or wondering how to price your first collection, half an hour with a designer is a sensible first conversation.",
-        "**Cost:** zero rupees. The only thing you spend is the 30 minutes."
+        "<b>Personal style:</b> how you show up, at work, on camera, at your cousin's sangeet. Looking put-together and feeling good tend to travel together, which is why she belongs in a health-and-growth post.",
+        "<b>Fashion business questions:</b> if you are sketching a label, running a boutique from a spare room or wondering how to price your first collection, half an hour with a designer is a sensible first conversation.",
+        "<b>Cost:</b> zero rupees. The only thing you spend is the 30 minutes."
       ]
     },
     {
@@ -7224,11 +7224,11 @@ export const BLOG_POSTS = [
     },
     {
       "ul": [
-        "**Content creation** is the slowest. YouTube only pays once you clear its subscriber and watch-hour thresholds — months of unpaid work for most people before a single rupee arrives.",
-        "**Digital products** (templates, ebooks, presets) earn while you sleep, but only after you've built an audience to sell to.",
-        "**Affiliate marketing** pays a cut of sales you refer. No audience, no sales.",
-        "**Reselling** through platforms means buying or sourcing stock and managing delivery. Real work, real margins, real risk.",
-        "**Surveys and micro-tasks** are the honest bottom of the list: legitimate, but the pay is tiny."
+        "<b>Content creation</b> is the slowest. YouTube only pays once you clear its subscriber and watch-hour thresholds — months of unpaid work for most people before a single rupee arrives.",
+        "<b>Digital products</b> (templates, ebooks, presets) earn while you sleep, but only after you've built an audience to sell to.",
+        "<b>Affiliate marketing</b> pays a cut of sales you refer. No audience, no sales.",
+        "<b>Reselling</b> through platforms means buying or sourcing stock and managing delivery. Real work, real margins, real risk.",
+        "<b>Surveys and micro-tasks</b> are the honest bottom of the list: legitimate, but the pay is tiny."
       ]
     },
     {
@@ -7251,11 +7251,11 @@ export const BLOG_POSTS = [
     },
     {
       "steps": [
-        "**Pick one skill** people already ask you about. Not the one you wish you had — the one you already use.",
-        "**Set a price** for 30 minutes of it. Undercharging is the most common mistake; start at what feels slightly uncomfortable.",
-        "**Set up a booking page** so one link books the slot and collects [payment](/pricing). This is the whole business.",
-        "**Share the link** with the people who've already asked — DMs, your bio, a WhatsApp status.",
-        "**Show up and get paid.** Let reminders and invoices run themselves."
+        "<b>Pick one skill</b> people already ask you about. Not the one you wish you had — the one you already use.",
+        "<b>Set a price</b> for 30 minutes of it. Undercharging is the most common mistake; start at what feels slightly uncomfortable.",
+        "<b>Set up a booking page</b> so one link books the slot and collects [payment](/pricing). This is the whole business.",
+        "<b>Share the link</b> with the people who've already asked — DMs, your bio, a WhatsApp status.",
+        "<b>Show up and get paid.</b> Let reminders and invoices run themselves."
       ]
     },
     {
@@ -12568,9 +12568,9 @@ export const BLOG_POSTS = [
     },
     {
       "ul": [
-        "**Vetted platforms.** Booking marketplaces screen their experts, which does the first filter for you. GrowthMentor, for example, [accepts about 5% of applicants](https://www.growthmentor.com/blog/online-mentoring-platforms-software) and runs a 4.8/5 average across 60,000+ sessions. Selectivity like that is a signal — someone vetted them before you did.",
-        "**Warm referrals.** Ask people who have solved your problem who they paid to help. A referral comes with a real review attached.",
-        "**Communities.** Niche Slack groups, subreddits, and local founder circles surface people who help before they sell. Watch who gives useful answers, then approach them."
+        "<b>Vetted platforms.</b> Booking marketplaces screen their experts, which does the first filter for you. GrowthMentor, for example, [accepts about 5% of applicants](https://www.growthmentor.com/blog/online-mentoring-platforms-software) and runs a 4.8/5 average across 60,000+ sessions. Selectivity like that is a signal — someone vetted them before you did.",
+        "<b>Warm referrals.</b> Ask people who have solved your problem who they paid to help. A referral comes with a real review attached.",
+        "<b>Communities.</b> Niche Slack groups, subreddits, and local founder circles surface people who help before they sell. Watch who gives useful answers, then approach them."
       ]
     },
     {
@@ -14762,12 +14762,12 @@ export const BLOG_POSTS = [
     },
     {
       "ul": [
-        "**Time slot** — start and end, with the time zone spelled out for remote candidates.",
-        "**Round** — phone screen, technical, panel, or final.",
-        "**Candidate** — full name and the role they are up for.",
-        "**Interviewer** — who leads, and anyone shadowing.",
-        "**Focus** — the one skill or trait this round is meant to test.",
-        "**Notes / next step** — space for the scorecard and the handoff to the next interviewer."
+        "<b>Time slot</b> — start and end, with the time zone spelled out for remote candidates.",
+        "<b>Round</b> — phone screen, technical, panel, or final.",
+        "<b>Candidate</b> — full name and the role they are up for.",
+        "<b>Interviewer</b> — who leads, and anyone shadowing.",
+        "<b>Focus</b> — the one skill or trait this round is meant to test.",
+        "<b>Notes / next step</b> — space for the scorecard and the handoff to the next interviewer."
       ]
     },
     {
@@ -14961,11 +14961,11 @@ export const BLOG_POSTS = [
     },
     {
       "ul": [
-        "**A clear subject line** — reply on the existing thread, or use \"Interview Confirmation: [Your Name].\"",
-        "**A thank-you** — short and sincere.",
-        "**The details, repeated** — day, date, time, time zone, and format. This catches mistakes before they cost you.",
-        "**A clear \"yes\"** — the actual confirmation that you will attend.",
-        "**Your phone number** — so they can reach you if plans change."
+        "<b>A clear subject line</b> — reply on the existing thread, or use \"Interview Confirmation: [Your Name].\"",
+        "<b>A thank-you</b> — short and sincere.",
+        "<b>The details, repeated</b> — day, date, time, time zone, and format. This catches mistakes before they cost you.",
+        "<b>A clear \"yes\"</b> — the actual confirmation that you will attend.",
+        "<b>Your phone number</b> — so they can reach you if plans change."
       ]
     },
     {
@@ -15015,9 +15015,9 @@ export const BLOG_POSTS = [
     },
     {
       "ul": [
-        "**Waiting a day or two \"to sound busy.\"** You do not. You sound slow.",
-        "**Not repeating the details.** A one-word \"Confirmed\" leaves both of you guessing about the time zone.",
-        "**Over-explaining a reschedule.** Two sentences and three alternative slots. No paragraph-long apology."
+        "<b>Waiting a day or two \"to sound busy.\"</b> You do not. You sound slow.",
+        "<b>Not repeating the details.</b> A one-word \"Confirmed\" leaves both of you guessing about the time zone.",
+        "<b>Over-explaining a reschedule.</b> Two sentences and three alternative slots. No paragraph-long apology."
       ]
     },
     {
@@ -15083,13 +15083,13 @@ export const BLOG_POSTS = [
       "p": "Start here: interviewers open with what Databricks is and why the lakehouse exists. Databricks is a unified, cloud-based analytics platform built on Apache Spark that brings data engineering, data science, machine learning, and SQL analytics onto one platform."
     },
     {
-      "p": "**Q: What is Databricks?** A managed platform, founded in 2013 by the original authors of Apache Spark, that runs on AWS, Azure, and GCP. It provides an optimised Spark runtime, collaborative notebooks, managed clusters, and governance in one place, so teams do not have to stitch those pieces together themselves."
+      "p": "<b>Q: What is Databricks?</b> A managed platform, founded in 2013 by the original authors of Apache Spark, that runs on AWS, Azure, and GCP. It provides an optimised Spark runtime, collaborative notebooks, managed clusters, and governance in one place, so teams do not have to stitch those pieces together themselves."
     },
     {
-      "p": "**Q: What is a data lakehouse?** An architecture that combines the low cost and flexibility of a data lake with the reliability and performance of a data warehouse. It lets you run BI and ML on the same copy of data, avoiding the old split between a lake for raw data and a warehouse for reporting."
+      "p": "<b>Q: What is a data lakehouse?</b> An architecture that combines the low cost and flexibility of a data lake with the reliability and performance of a data warehouse. It lets you run BI and ML on the same copy of data, avoiding the old split between a lake for raw data and a warehouse for reporting."
     },
     {
-      "p": "**Q: What is the difference between Apache Spark and Databricks?** Spark is the open-source distributed compute engine. Databricks is the commercial platform around it — a tuned runtime, notebooks, cluster management, Delta Lake, and Unity Catalog. Spark is the engine; Databricks is the car built around it."
+      "p": "<b>Q: What is the difference between Apache Spark and Databricks?</b> Spark is the open-source distributed compute engine. Databricks is the commercial platform around it — a tuned runtime, notebooks, cluster management, Delta Lake, and Unity Catalog. Spark is the engine; Databricks is the car built around it."
     },
     {
       "h2": "Apache Spark interview questions"
@@ -15098,13 +15098,13 @@ export const BLOG_POSTS = [
       "p": "Spark questions check whether you understand distributed processing, not just the syntax. The core idea: Spark splits work across a cluster and runs it in parallel using lazy evaluation, and by keeping data in memory it can run workloads up to 100 times faster than traditional MapReduce."
     },
     {
-      "p": "**Q: What is the difference between a transformation and an action?** Transformations (like `map`, `filter`, `select`) are lazy — they build a plan but do not run. Actions (like `count`, `collect`, `write`) trigger execution of that plan. Nothing computes until an action is called."
+      "p": "<b>Q: What is the difference between a transformation and an action?</b> Transformations (like `map`, `filter`, `select`) are lazy — they build a plan but do not run. Actions (like `count`, `collect`, `write`) trigger execution of that plan. Nothing computes until an action is called."
     },
     {
-      "p": "**Q: What are narrow and wide transformations?** Narrow transformations (`map`, `filter`) need data from only one partition, so no data moves between nodes. Wide transformations (`groupBy`, `join`, `distinct`) require a shuffle, moving data across the cluster — which is where most performance problems live."
+      "p": "<b>Q: What are narrow and wide transformations?</b> Narrow transformations (`map`, `filter`) need data from only one partition, so no data moves between nodes. Wide transformations (`groupBy`, `join`, `distinct`) require a shuffle, moving data across the cluster — which is where most performance problems live."
     },
     {
-      "p": "**Q: RDD vs DataFrame vs Dataset — when do you use each?** In Databricks, reach for DataFrames by default. The Catalyst optimiser and Tungsten execution make them fast without hand-tuning."
+      "p": "<b>Q: RDD vs DataFrame vs Dataset — when do you use each?</b> In Databricks, reach for DataFrames by default. The Catalyst optimiser and Tungsten execution make them fast without hand-tuning."
     },
     {
       "table": {
@@ -15143,16 +15143,16 @@ export const BLOG_POSTS = [
       "p": "Delta Lake is the heart of most Databricks answers, so know it cold. Delta Lake is an [open-source storage layer that adds ACID transactions](https://docs.delta.io/), schema enforcement, and time travel to data stored in a data lake."
     },
     {
-      "p": "**Q: How does Delta Lake actually work?** It stores data as Parquet files plus a transaction log (the `_delta_log` folder). Every write is recorded as an atomic commit in the log, which is how Delta guarantees ACID transactions on top of cheap cloud object storage."
+      "p": "<b>Q: How does Delta Lake actually work?</b> It stores data as Parquet files plus a transaction log (the `_delta_log` folder). Every write is recorded as an atomic commit in the log, which is how Delta guarantees ACID transactions on top of cheap cloud object storage."
     },
     {
-      "p": "**Q: What is time travel?** Time travel lets you query an earlier version of a Delta table by version number or timestamp — for example, `SELECT * FROM table VERSION AS OF 5`. It is useful for audits, reproducing a report, or rolling back a bad write."
+      "p": "<b>Q: What is time travel?</b> Time travel lets you query an earlier version of a Delta table by version number or timestamp — for example, `SELECT * FROM table VERSION AS OF 5`. It is useful for audits, reproducing a report, or rolling back a bad write."
     },
     {
-      "p": "**Q: What do OPTIMIZE and Z-ORDER do?** `OPTIMIZE` compacts many small files into fewer large ones to speed up reads. `ZORDER BY` co-locates related data in the same files so Spark can skip files it does not need. Together they fix the \"small files problem\" and cut scan time."
+      "p": "<b>Q: What do OPTIMIZE and Z-ORDER do?</b> `OPTIMIZE` compacts many small files into fewer large ones to speed up reads. `ZORDER BY` co-locates related data in the same files so Spark can skip files it does not need. Together they fix the \"small files problem\" and cut scan time."
     },
     {
-      "p": "**Q: What is Auto Loader?** Auto Loader (`cloudFiles`) incrementally and efficiently ingests new files from cloud storage as they arrive, tracking what it has already processed. It is the standard way to build a streaming ingestion layer without reprocessing everything."
+      "p": "<b>Q: What is Auto Loader?</b> Auto Loader (`cloudFiles`) incrementally and efficiently ingests new files from cloud storage as they arrive, tracking what it has already processed. It is the standard way to build a streaming ingestion layer without reprocessing everything."
     },
     {
       "h2": "Clusters and notebooks interview questions"
@@ -15161,13 +15161,13 @@ export const BLOG_POSTS = [
       "p": "Cluster questions test cost-awareness and how you run code day to day. Databricks clusters are managed groups of compute that run your Spark workloads, and choosing the right type controls both speed and spend."
     },
     {
-      "p": "**Q: All-purpose vs job clusters — what is the difference?** All-purpose clusters are interactive and shared, used for development and exploration in notebooks. Job clusters are created for a single automated job and terminate when it finishes. Job clusters are cheaper for production because they do not sit idle."
+      "p": "<b>Q: All-purpose vs job clusters — what is the difference?</b> All-purpose clusters are interactive and shared, used for development and exploration in notebooks. Job clusters are created for a single automated job and terminate when it finishes. Job clusters are cheaper for production because they do not sit idle."
     },
     {
-      "p": "**Q: What is autoscaling?** Autoscaling adds or removes worker nodes based on load, so you pay for capacity only when the workload needs it. It is a default lever for controlling cost on variable pipelines."
+      "p": "<b>Q: What is autoscaling?</b> Autoscaling adds or removes worker nodes based on load, so you pay for capacity only when the workload needs it. It is a default lever for controlling cost on variable pipelines."
     },
     {
-      "p": "**Q: How do notebooks support multiple languages?** A Databricks notebook can mix Python, SQL, Scala, and R using magic commands like `%sql` or `%python` per cell. This lets a team explore in SQL and productionise in Python in the same document."
+      "p": "<b>Q: How do notebooks support multiple languages?</b> A Databricks notebook can mix Python, SQL, Scala, and R using magic commands like `%sql` or `%python` per cell. This lets a team explore in SQL and productionise in Python in the same document."
     },
     {
       "h2": "Unity Catalog and governance questions"
@@ -15176,13 +15176,13 @@ export const BLOG_POSTS = [
       "p": "Unity Catalog questions have become standard, so do not skip them. Unity Catalog is [Databricks' centralised governance layer for all data and AI assets](https://docs.databricks.com/aws/en/data-governance/unity-catalog/) across every workspace in an account."
     },
     {
-      "p": "**Q: What problem does Unity Catalog solve?** It replaces per-workspace, inconsistent permissions with one governance model. You get fine-grained access control (down to rows and columns), automatic data lineage, auditing, and a searchable data catalogue — managed once, applied everywhere."
+      "p": "<b>Q: What problem does Unity Catalog solve?</b> It replaces per-workspace, inconsistent permissions with one governance model. You get fine-grained access control (down to rows and columns), automatic data lineage, auditing, and a searchable data catalogue — managed once, applied everywhere."
     },
     {
-      "p": "**Q: Explain the three-level namespace.** Unity Catalog uses `catalog.schema.table`. The catalog is the top container, the schema (database) groups related tables, and the table holds the data. This structure is how it isolates and organises data across teams and environments."
+      "p": "<b>Q: Explain the three-level namespace.</b> Unity Catalog uses `catalog.schema.table`. The catalog is the top container, the schema (database) groups related tables, and the table holds the data. This structure is how it isolates and organises data across teams and environments."
     },
     {
-      "p": "**Q: Managed vs external tables?** For managed tables, Unity Catalog controls both the metadata and the underlying files, and dropping the table deletes the data. For external tables, it manages the metadata while the files live in a location you control, so dropping the table leaves the data in place."
+      "p": "<b>Q: Managed vs external tables?</b> For managed tables, Unity Catalog controls both the metadata and the underlying files, and dropping the table deletes the data. For external tables, it manages the metadata while the files live in a location you control, so dropping the table leaves the data in place."
     },
     {
       "h2": "Medallion architecture and pipelines"
@@ -15192,19 +15192,19 @@ export const BLOG_POSTS = [
     },
     {
       "ul": [
-        "**Bronze** — raw data ingested as-is from source systems. No cleaning. Full history.",
-        "**Silver** — cleaned, filtered, and conformed data, joined and deduplicated into usable tables.",
-        "**Gold** — business-level aggregates ready for reporting, dashboards, and ML features."
+        "<b>Bronze</b> — raw data ingested as-is from source systems. No cleaning. Full history.",
+        "<b>Silver</b> — cleaned, filtered, and conformed data, joined and deduplicated into usable tables.",
+        "<b>Gold</b> — business-level aggregates ready for reporting, dashboards, and ML features."
       ]
     },
     {
       "p": "Data flows Bronze to Silver to Gold, getting more trustworthy at each step."
     },
     {
-      "p": "**Q: What are Delta Live Tables (DLT)?** DLT is a declarative framework for building reliable pipelines. You define the transformations and the data-quality rules (\"expectations\"), and Databricks manages the dependencies, orchestration, and error handling. It differs from plain Jobs by being declarative rather than a set of manually ordered tasks."
+      "p": "<b>Q: What are Delta Live Tables (DLT)?</b> DLT is a declarative framework for building reliable pipelines. You define the transformations and the data-quality rules (\"expectations\"), and Databricks manages the dependencies, orchestration, and error handling. It differs from plain Jobs by being declarative rather than a set of manually ordered tasks."
     },
     {
-      "p": "**Q: What is the Photon engine?** Photon is a native vectorised query engine written in C++ that speeds up SQL and DataFrame workloads on Databricks. It runs the same code faster, with no query rewrite needed — you just enable it on the cluster."
+      "p": "<b>Q: What is the Photon engine?</b> Photon is a native vectorised query engine written in C++ that speeds up SQL and DataFrame workloads on Databricks. It runs the same code faster, with no query rewrite needed — you just enable it on the cluster."
     },
     {
       "h2": "Reading answers is not the same as saying them out loud"
@@ -15279,10 +15279,10 @@ export const BLOG_POSTS = [
     },
     {
       "ul": [
-        "**E-books, guides and PDFs.** The lowest barrier. A 40-page guide on one narrow problem usually outsells a 200-page general book, and it is the cheapest way to find out if anyone cares about your topic.",
-        "**Online courses and video lessons.** The highest price and the most work: recorded lessons, worksheets, sometimes a group. Fewer sales, more production.",
-        "**Templates, presets and design files.** Notion dashboards, Excel trackers, Canva packs, Lightroom presets. The buyer gets value in minutes, so refund requests stay low.",
-        "**Software and tools.** Chrome extensions, plugins, small apps. The highest technical bar, and the strongest case for monthly billing instead of one-off sales."
+        "<b>E-books, guides and PDFs.</b> The lowest barrier. A 40-page guide on one narrow problem usually outsells a 200-page general book, and it is the cheapest way to find out if anyone cares about your topic.",
+        "<b>Online courses and video lessons.</b> The highest price and the most work: recorded lessons, worksheets, sometimes a group. Fewer sales, more production.",
+        "<b>Templates, presets and design files.</b> Notion dashboards, Excel trackers, Canva packs, Lightroom presets. The buyer gets value in minutes, so refund requests stay low.",
+        "<b>Software and tools.</b> Chrome extensions, plugins, small apps. The highest technical bar, and the strongest case for monthly billing instead of one-off sales."
       ]
     },
     {
@@ -15368,10 +15368,10 @@ export const BLOG_POSTS = [
     },
     {
       "ul": [
-        "**Your existing clients.** The people who already paid you for sessions are the warmest buyers you will ever have. Tell them first, on WhatsApp, with a short personal note.",
-        "**Search and content.** Write the free version of your paid product as a blog post or video, answer the exact questions buyers type into Google, and link the product from it. Slow, but it keeps working.",
-        "**Email or WhatsApp broadcast.** A few hundred people who trust you beat thousands of passive followers. Give a small free product first, then send something useful every week.",
-        "**Social.** Show the process, not just the product. Short videos suit visual products, LinkedIn suits templates and tools for professionals."
+        "<b>Your existing clients.</b> The people who already paid you for sessions are the warmest buyers you will ever have. Tell them first, on WhatsApp, with a short personal note.",
+        "<b>Search and content.</b> Write the free version of your paid product as a blog post or video, answer the exact questions buyers type into Google, and link the product from it. Slow, but it keeps working.",
+        "<b>Email or WhatsApp broadcast.</b> A few hundred people who trust you beat thousands of passive followers. Give a small free product first, then send something useful every week.",
+        "<b>Social.</b> Show the process, not just the product. Short videos suit visual products, LinkedIn suits templates and tools for professionals."
       ]
     },
     {
