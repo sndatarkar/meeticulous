@@ -694,7 +694,11 @@ const onNewHostCreated = async ({ profile, email, method, statePayload, req }) =
     // Acquisition conversion: brand-new host account created. Server-side so
     // the signup survives ad-blockers; fans out to GA4 (sign_up) + Meta
     // (CompleteRegistration). Fire-and-forget — never blocks the redirect.
-    trackServer(profileId, "user_registered", { method, role: "host" }, { email, req });
+    // value = expected revenue of a new host (META_SIGNUP_VALUE, INR, set on Render =
+    // Pro price × free→Pro rate). Lets Meta bid on value before Subscribe has volume.
+    // Unset → 0, same as before. A marketing estimate, not a plan price.
+    trackServer(profileId, "user_registered", { method, role: "host" },
+      { email, req, value: Number(process.env.META_SIGNUP_VALUE) || 0 });
     // A brand-new host is also a Lead for the host-acquisition funnel (fuels
     // Meta lookalike audiences). Same moment, separate standard event.
     trackServer(profileId, "lead_captured", { method, role: "host" }, { email, req });
