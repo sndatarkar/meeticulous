@@ -4,6 +4,7 @@ import { crmListLeads } from '../../../services/api';
 import { FUNNEL, STATUS_LABEL, rupees, relTime } from './salesConstants';
 import { guardedSetStatus } from './statusMove';
 import toast from 'react-hot-toast';
+import { SkeletonRows } from '../../../components/admin/ui/Skeleton';
 
 const PER_COL = 40;
 
@@ -42,7 +43,7 @@ export default function LeadsBoard({ filters = {}, onOpen }) {
     } catch { toast.error('Move failed'); load(); }
   };
 
-  if (loading) return <p className="adm-t3">Loading…</p>;
+  if (loading) return <SkeletonRows />;
   return (
     <div className="flex gap-3 overflow-x-auto pb-4">
       {FUNNEL.map((s) => {

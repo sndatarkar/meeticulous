@@ -21,6 +21,7 @@ import EmptyState from './EmptyState';
 import { InlineText, InlineStatus } from './InlineCell';
 import { useSearchParams } from 'react-router-dom';
 import toast from 'react-hot-toast';
+import { confirmDialog } from '../../../components/admin/ui/ConfirmDialog';
 
 const PAGE_SIZE = 25;
 
@@ -369,8 +370,8 @@ export default function SalesLeads() {
           <Btn size="sm" onClick={() => setBulkMode('wa')}>WhatsApp</Btn>
           <Btn size="sm" onClick={() => setBulkMode('email')}>Email</Btn>
           <Btn variant="outline" size="sm" onClick={() => setBulkMode('enroll')}>Enrol</Btn>
-          <Btn variant="outline" size="sm" onClick={() => { if (confirm('Mark selected as Do Not Contact?')) bulk('dnc'); }}>Do Not Contact</Btn>
-          <Btn variant="outline" size="sm" onClick={() => { if (confirm('Move selected back to a List (cold)? Paying customers are skipped.')) bulk('status', 'list'); }}>Move to List</Btn>
+          <Btn variant="outline" size="sm" onClick={async () => { if (await confirmDialog('Mark selected as Do Not Contact?')) bulk('dnc'); }}>Do Not Contact</Btn>
+          <Btn variant="outline" size="sm" onClick={async () => { if (await confirmDialog('Move selected back to a List (cold)? Paying customers are skipped.')) bulk('status', 'list'); }}>Move to List</Btn>
           <button className="text-[12px] adm-t3 ml-auto" onClick={() => setSel(new Set())}>Clear selection</button>
         </Card>
       )}
@@ -550,7 +551,7 @@ function ManageTagsModal({ tags, onClose, onChanged }) {
   };
   const recolor = async (t, color) => { try { await crmUpdateTag(t.id, { color }); onChanged(); } catch { toast.error('Failed'); } };
   const rename = async (t) => { const n = prompt('Rename tag:', t.name); if (n && n.trim() && n !== t.name) { try { await crmUpdateTag(t.id, { name: n.trim() }); onChanged(); } catch { toast.error('Failed'); } } };
-  const del = async (t) => { if (confirm(`Delete tag "${t.name}" from the catalogue? (leads keep the label)`)) { try { await crmDeleteTag(t.id); onChanged(); } catch { toast.error('Failed'); } } };
+  const del = async (t) => { if (await confirmDialog(`Delete tag "${t.name}" from the catalogue? (leads keep the label)`)) { try { await crmDeleteTag(t.id); onChanged(); } catch { toast.error('Failed'); } } };
   return (
     <Modal title="Manage tags" onClose={onClose}>
       <div className="flex items-center gap-2 mb-4">

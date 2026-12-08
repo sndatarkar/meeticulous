@@ -8,6 +8,7 @@ import {
 } from '../../services/api';
 import { PageHeader, Card, Btn, Badge } from '../../components/admin/ui';
 import AdminCampaignComposer from './AdminCampaignComposer';
+import { SkeletonRows } from '../../components/admin/ui/Skeleton';
 
 const LARGE_AUDIENCE = 50; // above this, require typing the exact count to confirm
 
@@ -228,7 +229,7 @@ const AdminCampaigns = () => {
               <button onClick={() => setDetailTarget(null)} className="adm-t3 text-lg leading-none">×</button>
             </div>
 
-            {!detail ? <p className="text-xs adm-t3 p-4">Loading…</p> : (
+            {!detail ? <SkeletonRows /> : (
               <>
                 <div className="flex flex-wrap gap-2 px-4 py-3 border-b adm-border">
                   {[['total', 'Total'], ['queued', 'Queued'], ['sent', 'Sent'], ['delivered', 'Delivered'], ['opened', 'Opened'], ['clicked', 'Clicked'], ['bounced', 'Bounced'], ['failed', 'Failed'], ['skipped', 'Skipped']]

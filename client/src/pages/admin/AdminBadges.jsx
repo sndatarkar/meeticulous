@@ -7,6 +7,7 @@ import {
   adminVendorBadges, adminAssignBadge, adminRevokeBadge, adminGetUsers, adminUploadImage,
 } from '../../services/api';
 import { PageHeader, Card, Btn, Badge } from '../../components/admin/ui';
+import { SkeletonRows } from '../../components/admin/ui/Skeleton';
 
 const STATUS_TONE = {
   draft: 'neutral',
@@ -189,7 +190,7 @@ const AdminBadges = () => {
 
       {/* Badge list */}
       <div className="adm-card rounded-xl overflow-hidden mb-8">
-        {loading ? <p className="text-center text-sm adm-t3 py-8">Loading…</p> : (
+        {loading ? <SkeletonRows /> : (
           <div className="overflow-x-auto">
             <table className="adm-table w-full text-sm">
               <thead>

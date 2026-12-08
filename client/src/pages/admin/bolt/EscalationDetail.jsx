@@ -7,6 +7,7 @@ import { adminGetEscalation, adminReplyEscalation, adminUpdateEscalation } from 
 import { Badge } from '../../../components/admin/ui';
 import { REASON_GROUPS } from '../../../utils/supportReasons';
 import MeetDropdown from '../../../components/ui/MeetDropdown';
+import { SkeletonRows } from '../../../components/admin/ui/Skeleton';
 
 const STATUS_TONE = { open: 'warn', replied: 'ok', closed: 'neutral' };
 const RATING_EMOJI = { 1: '😠', 2: '😕', 3: '😐', 4: '🙂', 5: '🤩' };
@@ -50,7 +51,7 @@ export default function EscalationDetail({ id, onBack, onChanged }) {
     } catch { toast.error('Update failed'); }
   };
 
-  if (!sel) return <div className="p-3 text-sm adm-t3">Loading…</div>;
+  if (!sel) return <SkeletonRows />;
   const e = sel.escalation;
   const wa = e.phone ? `https://wa.me/${String(e.phone).replace(/[^\d]/g, '')}` : null;
 

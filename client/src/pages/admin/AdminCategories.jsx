@@ -6,6 +6,8 @@ import {
 } from '../../services/api';
 import { groupCategories } from '../../utils/categoryUtils';
 import MeetDropdown from '../../components/ui/MeetDropdown';
+import { confirmDialog } from '../../components/admin/ui/ConfirmDialog';
+import { SkeletonRows } from '../../components/admin/ui/Skeleton';
 
 const fmtDate = (s) => {
   if (!s) return '—';
@@ -75,7 +77,7 @@ const AdminCategories = () => {
 
   const remove = async (cat) => {
     if ((cat.registered_hosts || 0) > 0) return;
-    if (!window.confirm(`Delete "${cat.label}"? This cannot be undone.`)) return;
+    if (!await confirmDialog(`Delete "${cat.label}"? This cannot be undone.`)) return;
     try {
       await adminDeleteCategory(cat.id);
       toast.success('Deleted');
@@ -171,7 +173,7 @@ const AdminCategories = () => {
       </div>
 
       {loading ? (
-        <p className="text-gray-400 text-sm py-10 text-center">Loading…</p>
+        <SkeletonRows />
       ) : (
         <>
           {pending.length > 0 && (
