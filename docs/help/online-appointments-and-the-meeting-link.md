@@ -1,12 +1,18 @@
+---
+last_verified: 2026-12-09
+verified_against: client/src/App.jsx
+product_area: booking
+---
+
 # Online appointments and the meeting link
 
 Every service on Meeticulous is either **online** or **in-person**. For an online booking, your meeting happens over a video call — and the link to join is created for you.
 
 ## Where is my meeting link? (guests)
 
-For an online booking, open [My Bookings](/my-bookings) and you'll see a **Join** button on the appointment once it's confirmed. Tap it at your appointment time to join the video call.
+For an online booking, open [My Bookings](/user/my-bookings) and you'll see a **Join** button on the appointment once it's confirmed. Tap it at your appointment time to join the video call.
 
-The same link is on your [booking details](/my-bookings) page, and — because you're added as a guest on the host's calendar invite — it also lands in your Google Calendar for that time. So you can join from your bookings page or straight from your calendar.
+The same link is on your [booking details](/user/my-bookings) page, and — because you're added as a guest on the host's calendar invite — it also lands in your Google Calendar for that time. So you can join from your bookings page or straight from your calendar.
 
 The Join button shows for **upcoming** online bookings. Past appointments don't show it.
 
