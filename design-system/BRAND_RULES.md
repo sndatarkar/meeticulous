@@ -42,6 +42,7 @@ Direction: **Loop & Slot**. A rounded calendar slot is the layout module, the ee
 
 ## Signature elements
 - **ee thread** (`assets/02-ee/`): ONE per layout, bleeding off an edge, behind content. Never under body text, never rotated, never two at once.
+- **ee clip** (About gallery only, founder call 2026-12-08): the official ee (`assets/02-ee/mt-ee-rose.svg`), turned 90°, is the clip that holds each print on the polaroid line, hung on a maroon string at the clip's own weight (5px). The ONE sanctioned rotation of the ee: never turned anywhere else, never redrawn or recoloured.
 - **Pink dot** = booked/live. It is data, not decoration.
 - **Slot cell** states: empty (outline) · open (marigold) · booked (maroon + pink dot) · busy (hatched) · selected (rose ring).
 - **Patterns** (`assets/03-patterns/`): tone-on-tone only, behind headlines, empty states, email headers or social posts. Never behind paragraphs.
