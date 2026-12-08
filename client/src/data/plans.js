@@ -22,7 +22,7 @@
  * one GST-inclusive basis.
  */
 
-import { DEFAULT_THEME_COLOR } from '../utils/themeUtils';
+import { DEFAULT_THEME_COLOR } from '../utils/themeUtils.js';
 
 export const FREE_PLAN = {
   name: "Starter",
