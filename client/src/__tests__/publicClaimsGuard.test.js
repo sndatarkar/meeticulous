@@ -37,6 +37,7 @@ const RULES = [
   { why: 'no region claim: DB is eu-west-2, API Singapore', re: /servers in Mumbai|hosted in (India )?\(?Mumbai|Mumbai hosting/i },
   { why: 'not built: Zoom links', re: /Google Meet or Zoom links|Zoom links? automatically/i },
   { why: 'not built: SMS reminders', re: /\b(SMS (and|\+) (email|WhatsApp)|(email|WhatsApp),? (and|\+) SMS) reminders|automatic SMS/i },
+  { why: 'only invoice to a guest is for the ₹10 Platform Fee', re: /GST invoice (generated |is generated )?(automatically|for every (payment|booking|appointment))|(handles|generates) GST invoic|Automatic GST invoices|keep what (they|you) earn/i },
   { why: 'not built: deposits / partial payment', re: /pay a deposit|deposits? (paid|collected) upfront|or a deposit|deposit-based/i },
 ];
 
