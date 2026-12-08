@@ -36,11 +36,9 @@ describe("HostQuotes", () => {
   });
 
   it("never presents a team member as a customer", () => {
-    // Pranav Kadoo and Tushar Malvi are on the team and also have testimonials;
-    // the quotes are kept on purpose (owner decision, 2026-10-31).
-    // Anyone else on the team must not appear as a customer.
-    const ALSO_HOSTS = new Set(["Pranav Kadoo", "Tushar Malvi"]);
-    const staff = new Set(team.members.map((m) => m.name).filter((n) => !ALSO_HOSTS.has(n)));
+    // Pranav Kadoo and Tushar Malvi left the team page (founder, 2026-12-08)
+    // and stay as host testimonials. No team member may appear as a customer.
+    const staff = new Set(team.members.map((m) => m.name));
     testimonials.items.forEach((t) => expect(staff.has(t.name)).toBe(false));
   });
 });
