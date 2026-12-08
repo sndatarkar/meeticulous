@@ -18,6 +18,7 @@ const ROUTES = [
   'backstage', 'super-dashboard', 'admin', 'dashboard', 'user', 'review', 'manage-booking', 'lp', 'for',
   'host-lab', // host-dashboard redesign prototype — client owns /host-lab/*, so L1 must reserve it too
   'preview', // guest-console restyle prototype — client owns /preview/*, so L1 must reserve it too
+  'embed', // website widget — client owns /embed/* (pages/embed/EmbedBooking.jsx)
   'og', // /og/blog/:slug — render target for the OG card generator
   'my-bookings', 'profile', 'reviews', 'loyalty', 'settings', 'search', 'wall-of-love', 'submit-review', 'moments',
   'opening', 'inaugurators', // "The Opening" launch event + permanent Inaugurators Wall
