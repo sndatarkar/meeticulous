@@ -322,7 +322,7 @@ export const AuthProvider = ({ children }) => {
     const { pathname, search } = window.location;
     const isPrivate = /^\/(dashboard|user|admin|super-dashboard|vendor-register|onboarding|kyc|login|login-as-vendor|auth)(\/|$)/.test(pathname);
     await clearSession();
-    window.location.assign(opts.to || (!isPrivate ? pathname + search : wasHost ? '/login-as-vendor' : '/'));
+    window.location.assign(opts.to || (!isPrivate ? pathname + search : wasHost ? '/login?as=host' : '/'));
   };
 
   const updateUser = (updatedData) => {

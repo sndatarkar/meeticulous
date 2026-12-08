@@ -573,6 +573,15 @@ function ForPageScope() {
   return <div className="for-page" style={{ display: 'contents' }}><Outlet /></div>;
 }
 
+// /login-as-vendor → /login?as=host, keeping ?error= / ?redirect= (OAuth
+// callbacks still land on the old path, so the route itself must stay).
+function HostLoginRedirect() {
+  const { search } = useLocation();
+  const qs = new URLSearchParams(search);
+  qs.set('as', 'host');
+  return <Navigate to={`/login?${qs}`} replace />;
+}
+
 function BookingRedirect() {
   const { profileSlug } = useParams();
   return <Navigate to={`/${profileSlug}`} replace />;
@@ -765,7 +774,7 @@ function App() {
           {/* Host signup — Google (+ LinkedIn when host_linkedin_login is ON) */}
           <Route path="/become-a-host" element={<BecomeAHost />} />
           {/* Host login door (Google, + LinkedIn when host_linkedin_login is ON) — also the Google/LinkedIn callback error target. */}
-          <Route path="/login-as-vendor" element={<UnifiedLogin />} />
+          <Route path="/login-as-vendor" element={<HostLoginRedirect />} />
           <Route path="/auth/google/done" element={<GoogleAuthDone />} />
           <Route path="/auth/linkedin/done" element={<LinkedinAuthDone />} />
 
