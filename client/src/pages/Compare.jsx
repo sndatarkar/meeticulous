@@ -15,7 +15,7 @@ import { FREE_PLAN, PREMIUM_PLAN, PLAN_MATRIX } from '../data/plans';
 
 const TITLE = 'Meeticulous vs the alternatives | Compare';
 const DESCRIPTION =
-  'How Meeticulous compares to Calendly, Acuity, Setmore, SimplyBook, Zoho Bookings and Topmate: free plans, prices, commission, UPI and WhatsApp reminders, side by side.';
+  'How Meeticulous compares to Calendly, Acuity, Setmore, SimplyBook, Zoho Bookings, Topmate and Book A Sloth: free plans, prices, commission, UPI and WhatsApp reminders, side by side.';
 
 const inr = (n) => `₹${n.toLocaleString('en-IN')}`;
 const commission = PLAN_MATRIX.flatMap((g) => g.rows).find((r) => r.label === 'Commission on appointments');
@@ -28,6 +28,7 @@ const VERDICT = {
   setmore: 'A generous free plan, with payments through Square, Stripe or PayPal. Meeticulous takes UPI and bills in rupees.',
   simplybook: 'Its free plan stops at 50 bookings a month, and plans bill in euros. Meeticulous’s free plan has no booking cap.',
   zoho: 'Bills per user in USD and connects to Razorpay. Meeticulous includes UPI payments on its free plan, priced in rupees.',
+  bookasloth: 'Both offer UPI and unlimited bookings. Meeticulous Pro has a lower monthly and yearly subscription price than Sloth Active.',
   topmate: `Takes a cut of every sale. ${PREMIUM_PLAN.name} takes ${commission.premium} commission for a flat ${inr(PREMIUM_PLAN.monthly)} a month.`,
 };
 
@@ -39,7 +40,7 @@ const ROWS = [
   ['Commission', `${commission.free} on ${FREE_PLAN.name}, ${commission.premium} on ${PREMIUM_PLAN.name}`, 'commission'],
   ['Taking payments', 'UPI and cards, through Razorpay', 'payments'],
   ['UPI at booking', true, 'upi'],
-  ['WhatsApp reminders', `Yes, on ${PREMIUM_PLAN.name}`, 'whatsapp'],
+  ['WhatsApp reminders', `Limited on ${FREE_PLAN.name}, included on ${PREMIUM_PLAN.name}`, 'whatsapp'],
 ];
 
 // Guides people read while comparing, answered in ₹.
@@ -92,7 +93,7 @@ export default function Compare() {
           </h1>
           <p className="mt-5 max-w-2xl text-base leading-relaxed text-neutral-600 sm:text-lg">
             An honest, side-by-side look at the booking tools people compare us with. Prices are
-            as each company publishes them, checked in {CHECKED_LABEL}.
+            as each company publishes them.
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
             <Link to="/become-a-host" className="rounded-full bg-ink px-6 py-3 text-sm font-semibold text-white shadow-[0_8px_30px_rgba(26,26,26,0.12)] hover:no-underline hover:opacity-90">
@@ -146,7 +147,7 @@ export default function Compare() {
           </p>
           <div className="mt-10 overflow-x-auto rounded-[16px] border border-black/5 bg-white shadow-[0_8px_30px_rgba(26,26,26,0.04)]">
             <table className="w-full min-w-[960px] border-collapse text-left text-sm">
-              <caption className="sr-only">Meeticulous compared with six booking tools</caption>
+              <caption className="sr-only">Meeticulous compared with other booking tools</caption>
               <thead>
                 <tr className="border-b border-black/5">
                   <th scope="col" className="sticky left-0 z-10 bg-white p-4 text-xs font-semibold uppercase tracking-wide text-neutral-500">&nbsp;</th>
@@ -172,11 +173,10 @@ export default function Compare() {
             </table>
           </div>
           <p className="mt-5 text-xs leading-relaxed text-neutral-500">
-            Checked against each company&rsquo;s own pricing page in {CHECKED_LABEL}. Their prices are shown as published, in
-            their currency, and may have changed since. Sources:{' '}
+            Prices may have changed since we checked them. Sources:{' '}
             {COMPETITOR_LIST.map((c, i) => (
               <span key={c.key}>
-                <a href={c.source} target="_blank" rel="noopener noreferrer nofollow" className="text-neutral-500 underline underline-offset-2 hover:text-ink">{c.name}</a>
+                <a href={c.source} target="_blank" rel="noopener noreferrer nofollow" className="text-neutral-500 underline underline-offset-2 hover:text-ink">{c.name}</a> ({c.checkedLabel ?? CHECKED_LABEL})
                 {i < COMPETITOR_LIST.length - 1 ? ', ' : '.'}
               </span>
             ))}

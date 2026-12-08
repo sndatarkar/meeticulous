@@ -29,11 +29,12 @@ import PageGuides from '../../components/common/PageGuides';
 import { V2Integrations, V2Pricing, V2About } from './v2Sections';
 import { ArrowRight, Plus, Heart, MessageCircle, Send, Check, Pin, BadgeCheck, Link2, CreditCard, Video, Inbox, CalendarCheck } from 'lucide-react';
 import ForFaqIntro from '../../components/common/ForFaqIntro';
+import { DEFAULT_THEME_COLOR } from '../../utils/themeUtils';
 
 const FOCUS = 'focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-rose';
 const CARD = 'rounded-[24px] border-2 border-[rgba(23,17,31,0.1)]';
 const BORDER = 'rgba(23,17,31,0.12)';
-const RED = '#960D32'; // brand primary maroon (--mt-maroon): light surfaces; white on it 8.75:1
+const RED = DEFAULT_THEME_COLOR; // brand primary maroon (--mt-maroon): light surfaces; white on it 8.75:1
 const RED_BRIGHT = '#D7263D'; // crimson of the same red, for the dark ink: shapes 3.7:1, white text on it 4.96:1
 const LILAC = '#C4B5FD'; // light accent on the ink background
 const STEP_ICONS = [Link2, CreditCard, Video];

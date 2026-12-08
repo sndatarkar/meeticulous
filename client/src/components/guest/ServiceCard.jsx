@@ -46,7 +46,7 @@ export default function ServiceCard({ service, rank }) {
       className="page-card group flex flex-col overflow-hidden transition-shadow hover:shadow-md"
     >
       {/* Cover 4:3, host chip overlaid on it */}
-      <div className="relative aspect-[4/3] overflow-hidden bg-[#F8FAFC]">
+      <div className="relative aspect-[4/3] overflow-hidden bg-canvas">
         <img src={coverImage || '/service-og-default.jpg'} alt={title} loading="lazy"
              className="h-full w-full object-cover transition-transform duration-200 group-hover:scale-[1.03]" />
 
@@ -110,7 +110,7 @@ export default function ServiceCard({ service, rank }) {
           {/* A <span>, not an <a> — the whole card is already a <Link>; nesting anchors is invalid. */}
           <span className="btn inline-flex shrink-0 items-center gap-1.5 bg-primary px-4 py-2
                            text-[13px] font-semibold text-white transition-colors duration-150
-                           group-hover:bg-[#2B0A14]">
+                           group-hover:bg-ink">
             Book Now <ArrowRight size={14} />
           </span>
         </div>

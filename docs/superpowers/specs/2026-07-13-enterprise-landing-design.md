@@ -1,5 +1,7 @@
 # Enterprise Landing Page (`/enterprise`) — Design Spec
 
+> **Current implementation:** `/enterprise` uses the inquiry form as its conversion entry point. The hero buttons, closing CTA block, and shared footer sign-up banner are omitted. The sections below describe the original design.
+
 **Date:** 2026-07-13
 **Branch:** `feat/enterprise-landing`
 **Status:** Approved design → ready for implementation plan

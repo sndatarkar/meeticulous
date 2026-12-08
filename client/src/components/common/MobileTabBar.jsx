@@ -8,6 +8,7 @@ import { cn } from '../dashboard/ui/cn';
 import {
   ICON_DIR, visibleSections, resolveActive, firstItemTo, computeBadges,
 } from './ConsoleSidebar';
+import { DEFAULT_THEME_COLOR } from '../../utils/themeUtils';
 
 /* Native-app bottom tab bar for the host dashboard on mobile (< lg). Reuses the
  * sidebar's NAV model, active-route resolution and attention badges verbatim —
@@ -23,7 +24,7 @@ import {
 const LEFT_IDS = ['catalog', 'money'];
 const CENTER_ID = 'bookings';
 const RIGHT_IDS = ['messages'];
-const MAROON = '#960D32';
+const MAROON = DEFAULT_THEME_COLOR;
 
 const AttentionDot = () => (
   <span aria-hidden="true" className="absolute -right-1 -top-0.5 h-2 w-2 rounded-full bg-rose ring-2 ring-white" />

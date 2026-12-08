@@ -8,7 +8,7 @@ const AV_BG = 'radial-gradient(120% 120% at 30% 20%,#FFD7E0,#FF9FB0 60%,#E0506F)
 function Seal({ size = 15 }) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-label="Verified" className="shrink-0">
-      <path fill="#960D32" d="M21 12c0 1.27-.63 2.39-1.59 3.07a3.75 3.75 0 0 1-1.04 3.3 3.75 3.75 0 0 1-3.3 1.04A3.75 3.75 0 0 1 12 21c-1.27 0-2.39-.63-3.07-1.59a3.75 3.75 0 0 1-3.3-1.04 3.75 3.75 0 0 1-1.04-3.3A3.75 3.75 0 0 1 3 12c0-1.27.63-2.39 1.59-3.07a3.75 3.75 0 0 1 1.04-3.3 3.75 3.75 0 0 1 3.3-1.04A3.75 3.75 0 0 1 12 3c1.27 0 2.39.63 3.07 1.59a3.75 3.75 0 0 1 3.3 1.04 3.75 3.75 0 0 1 1.04 3.3A3.75 3.75 0 0 1 21 12z" />
+      <path fill="var(--mt-maroon)" d="M21 12c0 1.27-.63 2.39-1.59 3.07a3.75 3.75 0 0 1-1.04 3.3 3.75 3.75 0 0 1-3.3 1.04A3.75 3.75 0 0 1 12 21c-1.27 0-2.39-.63-3.07-1.59a3.75 3.75 0 0 1-3.3-1.04 3.75 3.75 0 0 1-1.04-3.3A3.75 3.75 0 0 1 3 12c0-1.27.63-2.39 1.59-3.07a3.75 3.75 0 0 1 1.04-3.3 3.75 3.75 0 0 1 3.3-1.04A3.75 3.75 0 0 1 12 3c1.27 0 2.39.63 3.07 1.59a3.75 3.75 0 0 1 3.3 1.04 3.75 3.75 0 0 1 1.04 3.3A3.75 3.75 0 0 1 21 12z" />
       <path d="M8.5 12.5l2.25 2.25L15.5 10" stroke="#fff" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
@@ -53,7 +53,7 @@ export default function CommunityProfileRail({ user }) {
       <div className="overflow-hidden rounded-2xl border border-line bg-white shadow-sm">
         <div className="h-16 bg-gradient-to-br from-blush via-cream to-[#FFF3E3]" />
         <div className="flex flex-col items-center px-4 pb-4 text-center">
-          <div className="-mt-8 grid h-16 w-16 place-items-center rounded-[20px] border-4 border-white font-display text-2xl font-extrabold text-[#5c0620]" style={{ background: AV_BG }}>
+          <div className="-mt-8 grid h-16 w-16 place-items-center rounded-[20px] border-4 border-white font-display text-2xl font-extrabold text-maroon-800" style={{ background: AV_BG }}>
             {user?.profile_image
               ? <img src={user.profile_image} alt="" className="h-full w-full rounded-[16px] object-cover" />
               : initial}

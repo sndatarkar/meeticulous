@@ -13,6 +13,7 @@
 // FAQPage + BreadcrumbList), the plan/fee hooks, Reveal and useLenis. Marketing
 // only — every CTA hands off to the real host signup funnel.
 
+import IndustryNavbar from './IndustryNavbar';
 import { useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -44,6 +45,12 @@ import { V2Integrations, V2Pricing, V2About } from './v2Sections';
 import ForFaqIntro from '../../components/common/ForFaqIntro';
 
 const ROUTE_START = '/become-a-host';
+const NAV = [
+  { label: 'How It Works', to: '/how-it-works' },
+  { label: 'Integrations', href: '#integrations' },
+  { label: 'Pricing', href: '#pricing' },
+  { label: 'FAQ', href: '#faq' },
+];
 
 const GET_ICONS = [Wallet, CalendarClock, DoorOpen, BellRing, CalendarCheck, FileCheck, StarIcon, Compass];
 
@@ -286,17 +293,7 @@ export default function ProfessionLandingV2() {
       />
 
       {/* ── Header ── */}
-      <header className="sticky top-0 z-40 border-b border-black/5 backdrop-blur-md" style={{ background: 'color-mix(in srgb, var(--v2-canvas) 86%, transparent)' }}>
-        <div className={`mx-auto flex ${wrap} items-center justify-between px-5 py-3.5 sm:px-8`}>
-          <Link to="/" className="flex items-center gap-2 hover:no-underline" aria-label="Meeticulous — home">
-            <img src="/favicon.svg" alt="" className="h-7 w-7 rounded-md" onError={(e) => { e.currentTarget.style.display = 'none'; }} />
-            <span className="font-heading text-[15px] font-extrabold tracking-tight text-[color:var(--v2-ink)]">Meeticulous</span>
-          </Link>
-          <Link to={ROUTE_START} className="inline-flex items-center gap-1.5 rounded-full px-5 py-2.5 text-sm font-semibold text-white transition-opacity hover:opacity-90 hover:no-underline" style={{ background: 'var(--v2-accent-cta)' }}>
-            {hero.ctaText} <ArrowRight size={15} />
-          </Link>
-        </div>
-      </header>
+      <IndustryNavbar items={NAV} style={{ '--ca-primary': 'var(--v2-accent-cta)', '--ca-ink': 'var(--v2-ink)', '--ca-cream': 'var(--v2-wash)' }} />
 
       {/* ════════ HERO (light, textured; layout per design.heroVariant) ════════ */}
       {hero.image ? (
@@ -489,7 +486,7 @@ export default function ProfessionLandingV2() {
           <PageGuides />
 
           {/* ════════ FAQ (two-column accordion) ════════ */}
-          <section className="px-5 py-20 sm:px-8 lg:py-24">
+          <section id="faq" className="scroll-mt-20 px-5 py-20 sm:px-8 lg:py-24">
             <div className="mx-auto grid max-w-6xl items-start gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16">
               <div className="text-center lg:sticky lg:top-28 lg:text-left lg:[&_.text-center]:text-left lg:[&_.mx-auto]:mx-0">
                 <h2 className="text-center font-heading text-[clamp(1.7rem,3.3vw,2.4rem)] font-extrabold tracking-[-0.01em]">Frequently asked questions.</h2>

@@ -60,7 +60,8 @@ result = await supabaseAdmin.from('table').insert(safePayload);
 - Public profiles: `/:username`
 - Service detail: `/:username/:serviceSlug`
 - Booking flow: `/:username/booking/:serviceSlug`
-- Product purchase: `/:username/product/:productId`
+- Product detail: `/:username/product/:productId` (also `/:username/products/:productId`)
+- Product checkout: `/:username/product/:productId/checkout`
 - Dashboard: `/dashboard/*`
 - Admin: `/admin/*` (login at `/backstage`)
 

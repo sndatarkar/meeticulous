@@ -26,13 +26,14 @@
 // accordion/toggle, AA-contrast palette, visible focus, prefers-reduced-motion is
 // respected (no marquees on this page; Reveal already guards motion).
 
+import IndustryNavbar, { NavLink } from './IndustryNavbar';
 import { useState } from 'react';
 import { Stethoscope as StethoscopeIcon } from 'lucide-react';
 import IconArt from '../../components/common/IconArt';
 import { Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
-  ArrowRight, Check, Menu, X, Plus, Star,
+  ArrowRight, Check, X, Plus, Star,
   CalendarCheck, LayoutDashboard, BellRing, HeartPulse,
   Landmark,
   Stethoscope, Thermometer, ClipboardCheck, Syringe, Video,
@@ -168,11 +169,6 @@ const FOOTER_COLS = [
 
 /* ─────────────────────────────  PRIMITIVES  ────────────────────────────── */
 
-function NavLink({ item, className, onClick }) {
-  if (item.to) return <Link to={item.to} className={className} onClick={onClick}>{item.label}</Link>;
-  return <a href={item.href} className={className} onClick={onClick}>{item.label}</a>;
-}
-
 function CtaButton({ to, children, variant = 'solid', className = '' }) {
   const base = 'inline-flex items-center justify-center gap-2 rounded-full px-6 py-3.5 text-sm font-semibold transition-all hover:no-underline';
   const styles = {
@@ -235,7 +231,6 @@ function FaqAccordion() {
 
 export default function GeneralPhysicians() {
   useLenis();
-  const [menuOpen, setMenuOpen] = useState(false);
   const [yearly, setYearly] = useState(true);
 
   const canonical = `${SITE_URL}/for/doctors`;
@@ -290,44 +285,10 @@ export default function GeneralPhysicians() {
       />
 
       {/* ═══════════════ 1 · NAV (shared shell) ═══════════════ */}
-      <header className="sticky top-0 z-50 border-b border-black/5 bg-white/85 backdrop-blur-md">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-3.5 sm:px-8">
-          <Link to="/" className="flex items-center gap-2 hover:no-underline" aria-label="Meeticulous — home">
-            <img src="/favicon.svg" alt="" className="h-7 w-7 rounded-md" onError={(e) => { e.currentTarget.style.display = 'none'; }} />
-            <span className="font-heading text-[15px] font-extrabold tracking-tight text-[color:var(--ca-primary)]">Meeticulous</span>
-          </Link>
-          <nav className="hidden items-center gap-7 lg:flex" aria-label="Primary">
-            {NAV.map((item) => (
-              <NavLink key={item.label} item={item} className="text-sm font-medium text-[color:var(--ca-ink)] transition-colors hover:text-[color:var(--ca-primary)] hover:no-underline" />
-            ))}
-          </nav>
-          <div className="hidden items-center gap-4 lg:flex">
-            <Link to={LOGIN} className="text-sm font-semibold text-[color:var(--ca-ink)] hover:text-[color:var(--ca-primary)] hover:no-underline">Login</Link>
-            <CtaButton to={START} className="!px-5 !py-2.5">Start Free <ArrowRight size={15} /></CtaButton>
-          </div>
-          <button type="button" className="lg:hidden" aria-label="Toggle menu" aria-expanded={menuOpen} onClick={() => setMenuOpen((v) => !v)}>
-            {menuOpen ? <X size={22} /> : <Menu size={22} />}
-          </button>
-        </div>
-        <AnimatePresence>
-          {menuOpen && (
-            <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden border-t border-black/5 bg-white lg:hidden">
-              <div className="flex flex-col gap-1 px-5 py-4">
-                {NAV.map((item) => (
-                  <NavLink key={item.label} item={item} onClick={() => setMenuOpen(false)} className="rounded-lg px-2 py-2.5 text-sm font-medium text-[color:var(--ca-ink)] hover:bg-[color:var(--ca-cream)] hover:no-underline" />
-                ))}
-                <div className="mt-2 flex items-center gap-3 border-t border-black/5 pt-3">
-                  <Link to={LOGIN} className="flex-1 rounded-[16px] border-2 border-black/10 py-2.5 text-center text-sm font-semibold text-[color:var(--ca-ink)] hover:no-underline">Login</Link>
-                  <CtaButton to={START} className="flex-1">Start Free <ArrowRight size={15} /></CtaButton>
-                </div>
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </header>
+      <IndustryNavbar items={NAV} startTo={START} loginTo={LOGIN} />
 
       {/* ═══════════════ 2 · HERO (framed wide scene + text over white left half) ═══════════════ */}
-      <section id="top" className="relative overflow-hidden lg:flex lg:flex-col lg:min-h-[calc(100svh_-_69px)]" style={{ background: 'linear-gradient(135deg, #DBEAFE 0%, #EFF4FF 45%, #FFFFFF 100%)' }}>
+      <section id="top" className="relative overflow-hidden lg:flex lg:flex-col lg:min-h-[calc(100svh_-_69px)]" style={{ background: "linear-gradient(135deg, #DBEAFE 0%, #EFF4FF 45%, var(--mt-white) 100%)" }}>
         {/* DESKTOP — wide scene as the hero background; the photo's white left half holds the text. */}
         <img
           src="/images/hero/doctor-hero-wide.webp"
@@ -348,7 +309,7 @@ export default function GeneralPhysicians() {
             </Reveal>
             <Reveal instant delay={0.1} className="mt-8 flex flex-col items-center gap-3 sm:flex-row sm:gap-4 lg:justify-start">
               <CtaButton to={START} className="w-full sm:w-auto">Set Up My Clinic Page <ArrowRight size={16} /></CtaButton>
-              <Link to="/contact" className="group inline-flex items-center gap-1.5 text-sm font-semibold text-[color:var(--ca-ink)] transition-colors hover:text-[color:var(--ca-primary)] hover:no-underline">
+              <Link to="/team/book-a-demo-for-meeticulous" className="group inline-flex items-center gap-1.5 text-sm font-semibold text-[color:var(--ca-ink)] transition-colors hover:text-[color:var(--ca-primary)] hover:no-underline">
                 Book A Demo <ArrowRight size={15} className="transition-transform group-hover:translate-x-0.5" />
               </Link>
             </Reveal>
@@ -561,9 +522,9 @@ export default function GeneralPhysicians() {
               Yearly <span className="ml-1 rounded-full px-2 py-0.5 text-xs font-bold" style={{ background: 'color-mix(in srgb, var(--ca-primary) 12%, transparent)', color: 'var(--ca-primary)' }}>Save {PREMIUM_ANNUAL_SAVE_PCT}%</span>
             </span>
           </Reveal>
-          <div className="mx-auto mt-10 grid max-w-3xl gap-5 sm:grid-cols-2 sm:gap-6">
+          <div className="mx-auto mt-10 grid auto-rows-fr max-w-3xl gap-5 sm:grid-cols-2 sm:gap-6">
             <Reveal>
-              <div className="flex h-full flex-col rounded-[16px] border border-black/[0.08] bg-white p-7">
+              <div className="flex h-full min-h-[32rem] flex-col rounded-[16px] border border-black/[0.08] bg-white p-7">
                 <div className="font-heading text-lg font-bold">{FREE_PLAN.name}</div>
                 <p className="mt-1 text-sm text-slate-500">Everything you need to get booked.</p>
                 <div className="mt-6 flex items-end gap-1">
@@ -572,7 +533,7 @@ export default function GeneralPhysicians() {
                   <span className="pb-2 text-sm text-slate-500">/month</span>
                 </div>
                 <p className="mt-1.5 text-xs font-semibold text-slate-500">Free forever · 9% per booking</p>
-                <ul className="mt-6 flex flex-col gap-3">
+                <ul className="mt-6 flex flex-col gap-3 flex-1">
                   {FREE_PLAN.features.slice(0, 5).map((f) => (
                     <li key={f} className="flex items-start gap-2.5 text-sm text-slate-600">
                       <Check size={16} className="mt-0.5 shrink-0" style={{ color: 'var(--ca-primary)' }} /> <span>{f}</span>
@@ -583,7 +544,7 @@ export default function GeneralPhysicians() {
               </div>
             </Reveal>
             <Reveal delay={0.08}>
-              <div className="relative flex h-full flex-col overflow-hidden rounded-[16px] border-2 bg-white p-7 shadow-[0_24px_60px_-30px_rgba(16,24,40,0.14)]" style={{ borderColor: 'var(--ca-primary)' }}>
+              <div className="relative flex h-full min-h-[32rem] flex-col overflow-hidden rounded-[16px] border-2 bg-white p-7 shadow-[0_24px_60px_-30px_rgba(16,24,40,0.14)]" style={{ borderColor: 'var(--ca-primary)' }}>
                 <span aria-hidden className="absolute inset-x-0 top-0 h-1" style={{ background: 'linear-gradient(90deg, var(--ca-primary), var(--ca-accent))' }} />
                 <div className="flex items-center gap-2">
                   <div className="font-heading text-lg font-bold">{PREMIUM_PLAN.name}</div>
@@ -597,7 +558,7 @@ export default function GeneralPhysicians() {
                   {yearly && <span className="pb-2 ml-1 text-sm text-slate-400 line-through">₹{PREMIUM_PLAN.monthly}</span>}
                 </div>
                 <p className="mt-1.5 text-xs font-semibold text-slate-500">{yearly ? `Billed ₹${PREMIUM_PLAN.yearly.toLocaleString('en-IN')}/year · GST included` : 'Billed monthly · GST included'}</p>
-                <ul className="mt-6 flex flex-col gap-3">
+                <ul className="mt-6 flex flex-col gap-3 flex-1">
                   <li className="flex items-start gap-2.5 text-sm font-semibold text-[color:var(--ca-ink)]">
                     <Check size={16} className="mt-0.5 shrink-0" style={{ color: 'var(--ca-primary)' }} /> <span>Everything in Free</span>
                   </li>
@@ -684,7 +645,7 @@ export default function GeneralPhysicians() {
             <Link to={START} className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-white px-8 py-4 text-sm font-bold shadow-[0_12px_34px_-10px_rgba(0,0,0,0.5)] transition-shadow hover:shadow-[0_18px_44px_-10px_rgba(0,0,0,0.65)] hover:no-underline sm:w-auto" style={{ color: 'var(--ca-primary)' }}>
               Launch My Clinic Page <ArrowRight size={16} />
             </Link>
-            <Link to="/contact" className="inline-flex w-full items-center justify-center gap-2 rounded-full border-2 border-white/30 px-7 py-4 text-sm font-semibold text-white transition-colors hover:border-white/60 hover:no-underline sm:w-auto">
+            <Link to="/team/book-a-demo-for-meeticulous" className="inline-flex w-full items-center justify-center gap-2 rounded-full border-2 border-white/30 px-7 py-4 text-sm font-semibold text-white transition-colors hover:border-white/60 hover:no-underline sm:w-auto">
               Book A Demo
             </Link>
           </Reveal>
@@ -699,7 +660,7 @@ export default function GeneralPhysicians() {
       </section>
 
       {/* ═══════════════ 14 · FOOTER (shared shell) ═══════════════ */}
-      <footer className="border-t border-black/5 px-5 py-16 sm:px-8" style={{ background: '#ffffff' }}>
+      <footer className="border-t border-black/5 px-5 py-16 sm:px-8" style={{ background: "var(--mt-white)" }}>
         <div className="mx-auto max-w-7xl">
           <div className="grid gap-10 lg:grid-cols-[1.4fr_repeat(4,1fr)]">
             <div>
