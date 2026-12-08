@@ -28,7 +28,7 @@ const DAY = 24 * 60 * 60 * 1000;
  * kept" figure is the same number: on Starter it is what they paid, and that is
  * precisely what Pro would have kept for them.
  */
-function commissionLeak(bookings = [], { proYearly = 999, now = Date.now() } = {}) {
+function commissionLeak(bookings = [], { proYearly = 1199, now = Date.now() } = {}) {
   // TRAILING 12 MONTHS, not financial-year-to-date. CA ruling 2026-11-17 (Q2):
   // FY-to-date resets on 1 April, so on 2 April a host who paid ₹40,000 in
   // commission last year is shown ₹0 and told Pro has not paid for itself —
