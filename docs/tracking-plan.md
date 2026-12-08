@@ -1,0 +1,93 @@
+# Tracking plan
+
+The contract between the product and whoever analyses it. A data engineer or data
+scientist joining later should be able to read this page, open PostHog + Postgres,
+and trust what they see. Change an event → change this page in the same PR.
+
+## Sources of truth
+
+| Question | Source | Why |
+|---|---|---|
+| Money, bookings, subscriptions, users, hosts | **Postgres** (Supabase) | Authoritative rows. Never rebuild these from events. |
+| What people *did* in the product | **PostHog** events | Behaviour has no row anywhere else. |
+| Why they got stuck | **PostHog session replay** (logged-in app) + **Clarity** (public site) | Qualitative. |
+| Which ad / channel brought them | **GA4** + **Meta** (pixel + Conversions API) | Attribution + ad optimisation only. |
+
+Join key everywhere: **`profiles.id`** = PostHog `distinct_id` = GA4 `user_id` =
+Meta `external_id` (hashed) = Clarity custom id. Anonymous visitors are merged into
+the person on login (`identify` in `client/src/context/AuthContext.jsx`).
+
+## Where events come from
+
+| Layer | File | Fires |
+|---|---|---|
+| Server | `server/utils/trackServer.js` | Money + acquisition (`booking_paid`, `subscription_purchased`, `user_registered`, `host_first_booking`, …). Fans to PostHog, GA4 MP, Meta CAPI. **Owns** these in PostHog. |
+| API interceptor | `client/src/services/analytics/apiActions.js` | Every logged-in **write**: a named event for funnel actions, `app_action` for the rest, `app_action_failed` on 4xx/5xx. Redesign-proof: keyed to API routes, not buttons. |
+| Page components | `analytics.track(EVENTS.X)` | Intent that never reaches the API (views, CTA clicks, shares). |
+| Router | `AnalyticsBridge.jsx` | `$pageview` + `page_viewed` on every route. |
+
+Event names live in **one file**: `client/src/services/analytics/events.js`
+(snake_case, `object_action`). Unknown names warn in dev.
+
+## Person properties (set on identify, refreshed when they change)
+
+`email, name, role, is_host, mode (hosting|traveling), plan, billing_cadence,
+subscription_status, has_payment_mandate, gifted_plan, username, profession,
+kyc_verified, whatsapp_verified, linkedin_verified, calendar_connected,
+calendar_skipped, signed_up_at` — see `services/analytics/person.js`.
+
+Deliberately **not** person properties: booking counts, revenue, service counts.
+Compute those in the warehouse from Postgres — exact, not a client snapshot.
+
+## Logged-in product events (API interceptor)
+
+All carry `{ route, method }`; `route` is a template (`/services/:id/toggle`).
+
+| Event | Trigger | Extra props |
+|---|---|---|
+| `catalog_item_created/updated/deleted` | service / product / course write | `kind` |
+| `catalog_item_toggled`, `catalog_item_duplicated`, `catalog_reordered` | | |
+| `ai_listing_generated` | AI listing writer used | |
+| `availability_saved` | schedule saved | |
+| `profile_updated`, `username_changed` | | |
+| `kyc_submitted` | | |
+| `booking_managed` | host/guest cancels, completes, reschedules, no-shows | `action` |
+| `coupon_created`, `testimonial_added` | | |
+| `membership_tier_created`, `membership_published` | | |
+| `payout_requested`, `client_note_added` | | |
+| `support_thread_opened`, `feature_interest_shown` | | |
+| `host_mode_enabled` | guest became a host | |
+| `subscription_cancel_requested` | intent (server emits the actual cancel) | |
+| `app_action` | any other logged-in write | |
+| `app_action_failed` | write returned 4xx/5xx (not 401) | `status`, `intended` |
+
+Never tracked: `/admin*`, auth + OTP, payment verification, request/response bodies.
+
+## Core funnels (build these first)
+
+1. **Host activation**: `user_registered` → `catalog_item_created` → `availability_saved`
+   → `profile_link_shared` → `host_first_booking`.
+2. **Pro conversion**: `upgrade_prompt_viewed` → `upgrade_started` → `subscription_purchased`
+   (break down by `trigger`).
+3. **Guest booking**: `service_viewed` → `booking_started` → `booking_slot_picked`
+   → `checkout_started` → `booking_paid`.
+4. **Friction**: `app_action_failed` by `route` × `status`, weekly.
+
+## Session replay
+
+PostHog, logged-in app only (`/dashboard`, `/user`, `/vendor-register`), Analytics
+consent required, 50% of sessions (`REPLAY_SAMPLE` in `services/analytics/index.js`),
+all inputs masked. Add `data-ph-mask` to any element that *displays* PII (PAN, bank,
+phone) to blank it in recordings.
+
+## Consent
+
+PostHog events = necessary (first-party). GA4, Clarity, PostHog replay = Analytics.
+Meta pixel = Marketing. Server events are not cookie-based. Banner: `ConsentBanner.jsx`.
+
+## Rules for adding tracking
+
+1. A write the user makes? It is already tracked as `app_action`. Promote it to a
+   named event in `apiActions.js` only if a funnel needs it.
+2. Never put free text, phone, PAN, bank or DOB in event props or person props.
+3. New event → add to `events.js` and this page in the same PR.

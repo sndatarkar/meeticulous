@@ -33,7 +33,7 @@ function buildGlobals(settings = {}, user = {}) {
     current_year: String(new Date().getFullYear()),
     support_email: settings.support_email || 'team@meeticulous.com',
     website_url: websiteUrl,
-    brand_color: settings.brand_color || '#960D32',
+    brand_color: settings.brand_color || require('./emailTokens.generated').color.bgBrand,
     dashboard_url: `${websiteUrl}/dashboard`,
     profile_url: user.username ? `${websiteUrl}/${user.username}` : websiteUrl,
     user_name: name,

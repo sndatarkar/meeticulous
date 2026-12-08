@@ -1,5 +1,6 @@
 import { createContext, useContext, useState, useEffect, useRef } from 'react';
 import { analytics, EVENTS } from '../services/analytics';
+import { personProps } from '../services/analytics/person';
 import { registerUser, loginUser, loginUnified as apiLoginUnified, loginWithPhone as apiLoginWithPhone, verifyOtpLogin as apiVerifyOtpLogin, setUserPassword, getGoogleAuthUrl, getVendorGoogleUrl, recordInviteVisit, getMe, becomeHost as apiBecomeHost, cancelHosting as apiCancelHosting } from '../services/api';
 import { readInvite, stashInvite, inviteCodeFromUrl } from '../utils/inviteStash';
 import { getSupabase } from '../services/supabaseClient';
@@ -77,21 +78,22 @@ export const AuthProvider = ({ children }) => {
   // the anon distinct_id would churn on every page load and break anonymous funnels.
   // distinct_id MUST match what the backend sends later (posthog-node) so events
   // join on one person.
+  // Re-identifies whenever a person property changes (plan upgrade, KYC, calendar,
+  // mode switch) — keyed on the serialized props, not just the id, so cohorts like
+  // "Pro hosts" are current within the session instead of after the next login.
+  const identityProps = user ? personProps(user, mode) : null;
+  const identityKey = identityProps ? JSON.stringify(identityProps) : '';
   useEffect(() => {
     const id = user?.id || user?._id;
     if (id) {
-      analytics.identify(String(id), {
-        email: user.email,
-        name: user.name,
-        role: user.role,
-        plan: user.plan,
-      });
+      analytics.identify(String(id), identityProps);
       wasIdentified.current = true;
     } else if (wasIdentified.current) {
       analytics.reset();
       wasIdentified.current = false;
     }
-  }, [user?.id, user?._id]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user?.id, user?._id, identityKey]);
 
   useEffect(() => {
     // Refer & Earn: stash a ?ref=<username> from the landing URL so it survives the
