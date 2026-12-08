@@ -130,22 +130,6 @@ export const team = {
       socials: [{ type: "linkedin" }, { type: "meeticulous" }],
     },
     {
-      name: "Pranav Kadoo",
-      position: "Team Member",
-      role: "Team",
-      photo: "/about/mascot-ankur.png",
-      bio: "Pranav is part of the small team building Meeticulous in India, working to make every booking feel simple for hosts and the people who book them.",
-      socials: [{ type: "linkedin" }, { type: "meeticulous" }],
-    },
-    {
-      name: "Tushar Malvi",
-      position: "Team Member",
-      role: "Team",
-      photo: "/about/mascot-rupy.png",
-      bio: "Tushar is part of the small team building Meeticulous in India, helping turn one booking link into calm, paid sessions for creators and pros.",
-      socials: [{ type: "linkedin" }, { type: "meeticulous" }],
-    },
-    {
       name: "Durga Laxne",
       position: "Team Member",
       role: "Team",

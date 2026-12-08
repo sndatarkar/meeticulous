@@ -17,6 +17,7 @@ const whatsapp = require('./whatsappService');
 const email = require('./emailService');
 const { logActivity } = require('./activity');
 const senderRegistry = require('../email/senderRegistry');
+const sendBudget = require('../email/sendBudget');
 const { MARKETING_PROVIDER } = require('../email/providers');
 
 const isMissingColumn = (e) => e?.code === '42703' || e?.code === 'PGRST204'
@@ -32,6 +33,16 @@ const BATCH = 50;
 const PLAIN_SENDERS = new Set(['shubham']);
 
 const SITE_URL = process.env.SITE_URL || 'https://meeticulous.com';
+
+// ms until the next 10:00 IST — when a cold-capped row is retried. Always after the
+// 00:00 UTC (05:30 IST) cap reset, so tomorrow's allowance is there when it wakes.
+const IST_MS = 5.5 * 3600e3;
+function msToNextIstMorning(now = Date.now()) {
+  const ist = now + IST_MS;
+  let target = Math.floor(ist / 86400e3) * 86400e3 + 10 * 3600e3;
+  if (target <= ist) target += 86400e3;
+  return target - ist;
+}
 
 /** Render {{var}} tokens from a lead. Unknown tokens collapse to ''. */
 function renderVars(str, lead, extra = {}) {
@@ -151,7 +162,12 @@ async function dispatch(row, leadArg, opts = {}) {
     // Send FROM the message's persona (Tithi lifecycle / Sujata offers); null → global default.
     // An active crm_<persona> sender moves it onto the cold-outreach domain.
     const sender = await senderRegistry.forCrm(row.sender_key);
-    result = await email.send({
+    // Cold-domain warm-up ramp: automated sends from the cold domain stop at its own
+    // daily cap and skip Sundays / the 31st (same rule as cold campaigns), then wait
+    // for tomorrow. Human composer sends are exempt but still count toward the cap.
+    const coldHold = automated && sendBudget.isColdDomain(sender?.fromEmail)
+      && (sendBudget.coldSkipToday() || (await sendBudget.coldDomainRemainingToday()) <= 0);
+    result = coldHold ? { defer: true, reason: 'cold_daily_cap' } : await email.send({
       lead, subject, html, text: renderVars(row.variables?.text, lead, extra),
       category: row.sender_key === 'sujata' ? 'Offer' : '',   // header pill
       previewText: row.variables?.preview ? renderVars(row.variables.preview, lead, extra) : '',
@@ -163,7 +179,8 @@ async function dispatch(row, leadArg, opts = {}) {
   // Quiet-hours / frequency-capped: re-queue for later WITHOUT consuming a retry
   // attempt — this is "not now", not a failure.
   if (result.defer) {
-    const delayMs = result.reason === 'quiet_hours' ? 60 * 60 * 1000 : 6 * 60 * 60 * 1000;
+    const delayMs = result.reason === 'quiet_hours' ? 60 * 60 * 1000
+      : result.reason === 'cold_daily_cap' ? msToNextIstMorning() : 6 * 60 * 60 * 1000;
     const next = new Date(Date.now() + delayMs).toISOString();
     const now = new Date().toISOString();
     await supabaseAdmin.from('crm_messages')
@@ -270,4 +287,4 @@ async function processQueue() {
   return { sent, failed, skipped };
 }
 
-module.exports = { enqueue, dispatch, processQueue, renderVars, renderParams };
+module.exports = { enqueue, dispatch, processQueue, renderVars, renderParams, msToNextIstMorning };

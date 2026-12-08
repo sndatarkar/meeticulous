@@ -34,7 +34,9 @@ Event names live in **one file**: `client/src/services/analytics/events.js`
 `email, name, role, is_host, mode (hosting|traveling), plan, billing_cadence,
 subscription_status, has_payment_mandate, gifted_plan, username, profession,
 kyc_verified, whatsapp_verified, linkedin_verified, calendar_connected,
-calendar_skipped, signed_up_at` — see `services/analytics/person.js`.
+calendar_skipped, signed_up_at`, plus first touch: `first_utm_source/medium/campaign/content, first_click_id (fbclid|gclid), first_referrer_host, first_landing_path` — see `services/analytics/person.js`.
+
+Meta click id: landing with `?fbclid=` sets a first-party `_fbc` cookie (`utils/attribution.js`) so CAPI conversions carry it even without Marketing consent.
 
 Deliberately **not** person properties: booking counts, revenue, service counts.
 Compute those in the warehouse from Postgres — exact, not a client snapshot.

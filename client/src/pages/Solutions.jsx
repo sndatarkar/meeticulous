@@ -20,7 +20,6 @@ import { CATEGORIES } from '../data/solutionProfessions';
 import ProfessionCategories from '../components/solutions/ProfessionCategories';
 import SolutionsHeroVisual from '../components/solutions/SolutionsHeroVisual';
 import WhyMeeticulous from '../components/solutions/WhyMeeticulous';
-import '../components/solutions/solutionsStats.css';
 
 const TITLE = 'Book the Right Expert | Meeticulous';
 const DESCRIPTION =
@@ -28,14 +27,8 @@ const DESCRIPTION =
 
 const CHIPS = ['Career advice', 'Business growth', 'Fitness guidance', 'Creative support'];
 
-// ponytail: static marketing figures, matching the design. Wire to a live stats
-// endpoint only if these ever need to be real — not worth it for v1.
-const STATS = [
-  { value: '50K+',  label: 'Sessions booked' },
-  { value: '4.9/5', label: 'Average rating' },
-  { value: '10K+',  label: 'Verified experts' },
-  { value: '100+',  label: 'Industries' },
-];
+// Unverified marketing figures (50K+ sessions, 4.9/5, 10K+ experts) removed
+// 2026-12-08, brand audit: only state numbers we can source.
 
 
 
@@ -144,33 +137,6 @@ export default function Solutions() {
               appointment booking software
             </Link>.
           </p>
-        </div>
-      </section>
-
-      {/* ════════════════ STATS BAND ════════════════ */}
-      <section className="solutions-stats px-5 sm:px-8" aria-labelledby="solutions-stats-heading">
-        <div className="solutions-stats__layout">
-          <div className="solutions-stats__intro">
-            <Reveal className="solutions-stats__people" aria-hidden="true">
-              {['pranav-kadoo', 'yukta-bawankar', 'vishal-chaware'].map((name) => (
-                <img key={name} src={`/images/testimonials/${name}.webp`} alt="" width="40" height="40" loading="lazy" />
-              ))}
-            </Reveal>
-            <Reveal as="h2" delay={0.05} id="solutions-stats-heading" className="solutions-stats__heading">
-              Real people.<br />Real progress.
-            </Reveal>
-            <Reveal as="p" delay={0.1} className="solutions-stats__description">
-              Trusted by learners, creators, founders and more
-            </Reveal>
-          </div>
-          <dl className="solutions-stats__metrics">
-            {STATS.map(({ value, label }, i) => (
-              <Reveal key={label} delay={i * 0.08} className="solutions-stats__metric">
-                <dt>{label}</dt>
-                <dd>{value}</dd>
-              </Reveal>
-            ))}
-          </dl>
         </div>
       </section>
 
