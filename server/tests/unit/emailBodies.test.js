@@ -54,7 +54,7 @@ describe('email bodies — full render', () => {
     expect(html).toContain('calendar.google.com/calendar/render');    // add-to-calendar link
     expect(html).toMatch(/full refund/i);                             // cancellation policy line
     expect(html).toContain('mt-wordmark-inverse.png');                 // one brand sign, no pill
-    expect(html).not.toContain('mt-ee-thread');
+    expect(html).not.toContain('mt-ee-thread-pink-right'); // header thread; the footer always closes with the rose thread
   });
 
   test('no template carries a second palette (green/orange/slate)', () => {

@@ -51,7 +51,8 @@ describe('renderLayout: footer', () => {
     expect(html).toContain('Rajmudra Media LLP');
     expect(html).toContain('Nagpur, Maharashtra 440022, India');
     expect(html).toContain('Because you booked.');
-    expect(html).toContain('https://x.test/help');
+    for (const p of ['/help', '/privacy', '/terms', '/refund']) expect(html).toContain(`https://x.test${p}`);
+    expect(html).toContain('images/email/ds/mt-ee-thread-rose-bleed.png'); // the thread closes every branded email
   });
 
   test('marketing/lifecycle: unsubscribe link carries the token from data', () => {

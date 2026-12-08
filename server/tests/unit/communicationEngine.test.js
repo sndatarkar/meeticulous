@@ -221,7 +221,7 @@ describe('communicationEngine.renderEmail — recipient-driven layout', () => {
       data: { company_logo: 'https://cdn.test/host.png', company_name: 'Asha Studio' },
     });
     expect(html).toContain('images/email/ds/mt-ee-thread-pink-right.png');
-    expect(html).toContain('Questions? Reply to this email');
+    expect(html).toContain('Questions? Just reply');
     expect(html).not.toMatch(/Unsubscribe/i);
     expect(html).toContain('body Asha'); // same body resolves regardless of shell
   });
