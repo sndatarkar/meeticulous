@@ -539,7 +539,7 @@ export default function SportsTurf() {
           <div className="mt-12 grid gap-px overflow-hidden rounded-[20px] border border-white/10 bg-white/10 sm:grid-cols-3">
             {[
               { v: '24/7', l: 'Bookings taken, day or night', note: 'Your page never sleeps' },
-              { v: '100%', l: 'Kept on Pro', note: '0% commission — every rupee yours' },
+              { v: '0%', l: 'Platform commission on Pro', note: 'On appointments; gateway and TDS/TCS apply' },
               { v: '₹0', l: 'To get started', note: 'Free forever, no card' },
             ].map((s, i) => (
               <Reveal key={s.l} delay={i * 0.08} className="bg-ink p-8 text-center">

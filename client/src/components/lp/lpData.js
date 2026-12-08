@@ -93,7 +93,7 @@ export const TESTIMONIALS = [
 /* ─── Block 6: bento grid ("What you get") ─── */
 export const BENTO = [
   { big: COMMISSION.premium, label: `commission on ${PREMIUM_PLAN.name}`, sub: `A flat ${PRICE_LINE}, ${PER_DAY_LINE}.`, color: "c-pink", span: false },
-  { big: COMMISSION.free, label: `on the free ${FREE_PLAN.name} plan`, sub: `Half of Topmate's 10%. Move to ${PREMIUM_PLAN.name} whenever it pays off.`, color: "c-violet", span: false },
+  { big: COMMISSION.free, label: `on the free ${FREE_PLAN.name} plan`, sub: `Move to ${PREMIUM_PLAN.name} whenever it pays off.`, color: "c-violet", span: false },
   { big: "UPI", label: "and cards at booking", sub: "Razorpay checkout, settled to your Indian bank after a one-time KYC.", color: "c-blue", span: false },
   { big: "GST", label: "invoice on every paid booking", sub: "Sent automatically on both plans. No separate billing tool.", color: "c-emerald", span: false },
   { big: "1 link", label: "for everything you sell", sub: "Sign in with Google, claim your page, add services and share it.", color: "c-amber", span: false },
