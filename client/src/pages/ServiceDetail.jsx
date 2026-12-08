@@ -8,11 +8,12 @@ import DOMPurify from 'dompurify';
 import { svcGetPublicByProfile, getAvailableSlots } from '../services/api';
 import { applyProfileTheme, isValidHex, DEFAULT_THEME_COLOR } from '../utils/themeUtils';
 import Seo from '../components/common/Seo';
+import PoweredByMeeticulous from '../components/common/PoweredByMeeticulous';
 import RenamedHostRedirect from '../components/common/RenamedHostRedirect';
 import ErrorPage from './ErrorPage';
 import TransientError from '../components/error/TransientError';
 import { isNotFoundError } from '../utils/fetchError';
-import { useMinimalFooter } from '../context/ChromeContext';
+import { useMinimalFooter, useServiceChrome } from '../context/ChromeContext';
 import { resolveServiceSeo, serviceGraphJsonLd, SITE_URL } from '../utils/seo';
 import { serviceFaqs } from '../utils/serviceFaqs';
 import PetalSpinner from '../components/common/PetalSpinner';
@@ -347,7 +348,7 @@ const AvailableSlotsPreview = ({ hostId, serviceId, onViewAll }) => {
       <div className="flex items-center justify-between mb-4">
         <h3 className="text-sm font-bold text-gray-900">Available slots</h3>
         <button onClick={onViewAll} className="text-sm font-medium hover:underline"
-          style={{ color: 'var(--profile-accent, #960D32)' }}>
+          style={{ color: "var(--profile-accent, var(--mt-maroon))" }}>
           View all →
         </button>
       </div>
@@ -430,7 +431,7 @@ const ReviewsTab = ({ reviews = [], avgRating, ratingBreakdown = [] }) => {
       {/* Summary — score + per-star bars on a blush panel */}
       <div className="flex flex-col sm:flex-row items-stretch gap-5 rounded-2xl p-5 mb-4 bg-blush">
         <div className="flex flex-shrink-0 flex-col items-center justify-center text-center sm:border-r sm:pr-6"
-          style={{ borderColor: 'color-mix(in srgb, var(--mt-maroon, #960D32) 16%, transparent)' }}>
+          style={{ borderColor: "color-mix(in srgb, var(--mt-maroon) 16%, transparent)" }}>
           <div className="text-5xl font-black leading-none text-maroon">{avg.toFixed(1)}<span className="text-xl font-bold text-gray-400">/5</span></div>
           <div className="mt-2 flex gap-0.5">{[1,2,3,4,5].map(s => <RevStar key={s} filled={s <= Math.round(avg)} />)}</div>
           <p className="mt-1.5 text-xs text-gray-500">{total} review{total === 1 ? '' : 's'}</p>
@@ -443,7 +444,7 @@ const ReviewsTab = ({ reviews = [], avgRating, ratingBreakdown = [] }) => {
                 <span className="w-3 text-right text-xs font-medium text-gray-500">{star}</span>
                 <RevStar filled />
                 <div className="h-2 flex-1 overflow-hidden rounded-full bg-white">
-                  <div className="h-full rounded-full transition-all" style={{ width: `${pct}%`, background: 'var(--mt-maroon, #960D32)' }}/>
+                  <div className="h-full rounded-full transition-all" style={{ width: `${pct}%`, background: "var(--mt-maroon)" }}/>
                 </div>
                 <span className="w-9 text-right text-xs text-gray-500">{pct}%</span>
               </div>
@@ -471,7 +472,7 @@ const ReviewsTab = ({ reviews = [], avgRating, ratingBreakdown = [] }) => {
                 {featured.comment}
               </blockquote>
               <figcaption className="flex items-center flex-wrap gap-x-3 gap-y-2">
-                <span className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-full font-bold text-white" style={{ background: 'var(--mt-maroon, #960D32)' }}>
+                <span className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-full font-bold text-white" style={{ background: "var(--mt-maroon)" }}>
                   {featured.profiles?.name?.charAt(0) || '?'}
                 </span>
                 <span>
@@ -769,6 +770,7 @@ export default function ServiceDetail() {
   const [error, setError]   = useState('');
   // Not-found state gets the stripped minimal footer, header kept.
   useMinimalFooter(!loading && (!!error || !data));
+  useServiceChrome(loading || (!error && !!data));
   const [activeSection, setActiveSection] = useState('');
 
   // Desktop sidebar polish: collapse the booking-card thumbnail once the reader
@@ -956,17 +958,17 @@ export default function ServiceDetail() {
             <mask id="slot-mask"><rect width="1200" height="520" fill="url(#slot-fade)"/></mask>
           </defs>
           <g mask="url(#slot-mask)">
-            <rect x="760" y="56" width="150" height="46" rx="20" fill="none" stroke="#FF9FB0" strokeWidth="1.5" opacity="0.5"/>
-            <rect x="936" y="56" width="110" height="46" rx="20" fill="none" stroke="#FF9FB0" strokeWidth="1.5" opacity="0.32"/>
-            <rect x="820" y="128" width="130" height="46" rx="20" fill="none" stroke="#F6C35A" strokeWidth="1.5" opacity="0.6"/>
-            <rect x="978" y="128" width="92" height="46" rx="20" fill="#7A0A28"/>
-            <circle cx="998" cy="151" r="4" fill="#FF9FB0"/>
-            <rect x="700" y="200" width="118" height="46" rx="20" fill="none" stroke="#FF9FB0" strokeWidth="1.5" opacity="0.3"/>
-            <rect x="846" y="200" width="150" height="46" rx="20" fill="none" stroke="#FF9FB0" strokeWidth="1.5" opacity="0.42"/>
-            <rect x="1024" y="200" width="88" height="46" rx="20" fill="none" stroke="#F6C35A" strokeWidth="1.5" opacity="0.5"/>
-            <rect x="768" y="272" width="112" height="46" rx="20" fill="none" stroke="#FF9FB0" strokeWidth="1.5" opacity="0.24"/>
-            <rect x="908" y="272" width="146" height="46" rx="20" fill="#7A0A28"/>
-            <circle cx="928" cy="295" r="4" fill="#FF9FB0"/>
+            <rect x="760" y="56" width="150" height="46" rx="20" fill="none" stroke="var(--mt-pink)" strokeWidth="1.5" opacity="0.5"/>
+            <rect x="936" y="56" width="110" height="46" rx="20" fill="none" stroke="var(--mt-pink)" strokeWidth="1.5" opacity="0.32"/>
+            <rect x="820" y="128" width="130" height="46" rx="20" fill="none" stroke="var(--mt-marigold)" strokeWidth="1.5" opacity="0.6"/>
+            <rect x="978" y="128" width="92" height="46" rx="20" fill="var(--mt-maroon-dark)"/>
+            <circle cx="998" cy="151" r="4" fill="var(--mt-pink)"/>
+            <rect x="700" y="200" width="118" height="46" rx="20" fill="none" stroke="var(--mt-pink)" strokeWidth="1.5" opacity="0.3"/>
+            <rect x="846" y="200" width="150" height="46" rx="20" fill="none" stroke="var(--mt-pink)" strokeWidth="1.5" opacity="0.42"/>
+            <rect x="1024" y="200" width="88" height="46" rx="20" fill="none" stroke="var(--mt-marigold)" strokeWidth="1.5" opacity="0.5"/>
+            <rect x="768" y="272" width="112" height="46" rx="20" fill="none" stroke="var(--mt-pink)" strokeWidth="1.5" opacity="0.24"/>
+            <rect x="908" y="272" width="146" height="46" rx="20" fill="var(--mt-maroon-dark)"/>
+            <circle cx="928" cy="295" r="4" fill="var(--mt-pink)"/>
           </g>
         </svg>
 
@@ -1083,6 +1085,7 @@ export default function ServiceDetail() {
             </div>
           </div>
         </div>
+        <PoweredByMeeticulous />
       </div>
 
       {/* ── Mobile: sticky bottom CTA bar ── */}

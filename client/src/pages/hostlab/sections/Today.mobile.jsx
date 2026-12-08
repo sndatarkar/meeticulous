@@ -13,6 +13,7 @@ import {
   fmtTime, inr, pct, relDay, useLast,
 } from '../labUi';
 import mock from '../mockData';
+import { DEFAULT_THEME_COLOR } from '../../../utils/themeUtils';
 
 const DAY = 86_400_000;
 const sameDay = (a, b) => a.toDateString() === b.toDateString();
@@ -154,7 +155,7 @@ const Glance = ({ idx, label, value, onClick }) => (
  * booking statuses, with a legend. (Multi-hue + marigold are off the kit's
  * single-hue / open-slots-only rules — kept here on the founder's spec.) ──── */
 const STATUS = [
-  ['Confirmed', '#960D32'], // maroon, solid
+  ['Confirmed', DEFAULT_THEME_COLOR], // maroon, solid
   ['Completed', '#E0506F'], // rose, hatched
   ['Pending', '#F6C35A'],   // marigold, solid
   ['Cancelled', '#D4D4D8'], // neutral, hatched

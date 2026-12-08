@@ -346,7 +346,7 @@ export default function ReviewsFeature() {
               <Reveal as="p" instant delay={0.05} className="mt-4 max-w-xl text-base leading-relaxed text-white/80 lg:text-[17px]">
                 After every completed session we ask the client for a review. Only real bookings can leave one, and it shows on your page where new clients decide.
               </Reveal>
-              <Reveal instant delay={0.1} className="mt-7 flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-6">
+              <Reveal instant delay={0.1} className="mt-7 flex items-center gap-3 sm:gap-6 max-sm:[&>a:first-child]:px-4 [&_svg]:shrink-0">
                 <PrimaryCta onDark>Start free <ArrowRight size={16} /></PrimaryCta>
                 <a href="#verified" className="inline-flex items-center gap-1.5 text-sm font-semibold text-white hover:no-underline hover:opacity-80">
                   How reviews get verified <ArrowRight size={15} />

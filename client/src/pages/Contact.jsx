@@ -53,7 +53,7 @@ function Channel({ c }) {
       </span>
       <span className="min-w-0 flex-1">
         <span className="block text-sm font-semibold text-ink">{c.label}</span>
-        <span className="mt-0.5 block truncate text-sm text-ink/60">{c.value}</span>
+        <span className="mt-0.5 block break-words text-sm text-ink/60">{c.value}</span>
       </span>
       <ArrowUpRight size={18} className="flex-shrink-0 text-ink/30 transition-colors group-hover:text-primary" aria-hidden="true" />
     </>
@@ -104,7 +104,7 @@ const Contact = () => {
         jsonLd={contactPageJsonLd({})}
       />
 
-      <div className="mx-auto grid w-full max-w-6xl items-center gap-12 lg:grid-cols-[1fr_1.1fr] lg:gap-16">
+      <div className="mx-auto grid w-full max-w-6xl grid-cols-1 items-center gap-12 lg:grid-cols-[1fr_1.1fr] lg:gap-16">
         {/* Left: heading + ways to reach us */}
         <div>
           <h1 className="font-heading text-4xl font-extrabold leading-[1.08] text-ink sm:text-5xl">
@@ -115,7 +115,7 @@ const Contact = () => {
             that suits you.
           </p>
 
-          <div className="mt-8 grid gap-3">
+          <div className="mt-8 grid grid-cols-1 gap-3">
             {CHANNELS.map((c) => (
               <Channel key={c.label} c={c} />
             ))}

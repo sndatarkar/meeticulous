@@ -4,9 +4,11 @@
 //
 // `color` defaults to the brand orange (DEFAULT_THEME_COLOR); pass a host's
 // theme_color to theme it, e.g. on the booking flow.
+import { DEFAULT_THEME_COLOR } from '../../utils/themeUtils';
+
 export default function PetalSpinner({
   size = 48,
-  color = '#960D32',
+  color = DEFAULT_THEME_COLOR,
   className = '',
   label = 'Loading',
 }) {

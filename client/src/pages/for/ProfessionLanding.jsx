@@ -12,6 +12,7 @@
 // AEO/GEO citation by ChatGPT / Claude / Gemini / Perplexity. New profession URLs
 // must also be added to scripts/prerender.mjs so scrapers see the baked HTML.
 
+import IndustryNavbar from './IndustryNavbar';
 import { useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -33,28 +34,13 @@ import { getV2Landing } from './professionLandingV2Data';
 import ForFaqIntro from '../../components/common/ForFaqIntro';
 
 const ROUTE_START = '/become-a-host';
+const NAV = [
+  { label: 'How It Works', href: '#how' },
+  { label: 'Features', href: '#features' },
+  { label: 'Pricing', href: '#pricing' },
+  { label: 'FAQ', href: '#faq' },
+];
 const YEAR = 2026;
-
-/* ── Minimal page header — logo left, themed CTA right; mobile = logo centered ── */
-function ForHeader({ ctaText }) {
-  return (
-    <header className="sticky top-0 z-40 border-b border-black/5 bg-white/90 backdrop-blur-md">
-      <div className="mx-auto flex max-w-7xl items-center justify-center px-5 py-3.5 sm:justify-between sm:px-8">
-        <Link to="/" className="flex items-center gap-2 hover:no-underline" aria-label="Meeticulous — home">
-          <img src="/favicon.svg" alt="" className="h-7 w-7 rounded-md" onError={(e) => { e.currentTarget.style.display = 'none'; }} />
-          <span className="text-[15px] font-bold tracking-tight text-[color:var(--lp-primary)]">Meeticulous</span>
-        </Link>
-        <Link
-          to={ROUTE_START}
-          className="hidden items-center gap-1.5 rounded-full px-5 py-2.5 text-sm font-semibold text-white transition-all hover:no-underline sm:inline-flex"
-          style={{ background: 'var(--lp-accent-cta)' }}
-        >
-          {ctaText} <ArrowRight size={15} />
-        </Link>
-      </div>
-    </header>
-  );
-}
 
 /* ── Minimal page footer — brand line + accent trust line + "Made for India's …" ── */
 function ForFooter({ madeFor, label }) {
@@ -339,7 +325,7 @@ function ProfessionLandingV1() {
         image={seo.ogImage}
         jsonLd={jsonLd}
       />
-      <ForHeader ctaText="Get Started" />
+      <IndustryNavbar items={NAV} style={{ '--ca-primary': 'var(--lp-accent-cta)', '--ca-ink': 'var(--lp-primary)', '--ca-cream': 'var(--lp-tint)' }} />
 
       {/* ════════════════ HERO ════════════════ */}
       {hero.image ? (
@@ -504,7 +490,7 @@ function ProfessionLandingV1() {
       <MidCta text={midCtas.afterProblems?.text} ctaText={midCtas.afterProblems?.ctaText} />
 
       {/* ════════════════ FEATURES / BENEFITS ════════════════ */}
-      <section className="px-5 py-20 sm:px-8 lg:py-28" style={{ background: 'var(--lp-tint)' }}>
+      <section id="features" className="scroll-mt-20 px-5 py-20 sm:px-8 lg:py-28" style={{ background: 'var(--lp-tint)' }}>
         <div className="mx-auto max-w-6xl">
           <Reveal as="p" className="text-center text-sm font-medium uppercase tracking-[0.2em]" style={{ color: 'var(--lp-accent-cta)' }}>
             {headings.features.eyebrow}
@@ -529,7 +515,7 @@ function ProfessionLandingV1() {
       </section>
 
       {/* ════════════════ HOW IT WORKS (dark, themed) ════════════════ */}
-      <section className="px-5 py-20 text-white sm:px-8 lg:py-28" style={{ background: 'var(--lp-primary)' }}>
+      <section id="how" className="scroll-mt-20 px-5 py-20 text-white sm:px-8 lg:py-28" style={{ background: 'var(--lp-primary)' }}>
         <div className="mx-auto max-w-6xl">
           <Reveal as="h2" className="mx-auto max-w-[750px] text-center text-3xl font-bold leading-tight text-white sm:text-4xl">
             From link to paid. <span className="italic" style={{ color: 'var(--lp-accent)' }}>In three steps.</span>
@@ -623,7 +609,7 @@ function ProfessionLandingV1() {
       </section>
 
       {/* ════════════════ PRICING TEASER ════════════════ */}
-      <section className="px-5 py-20 sm:px-8 lg:py-28" style={{ background: 'var(--lp-tint)' }}>
+      <section id="pricing" className="scroll-mt-20 px-5 py-20 sm:px-8 lg:py-28" style={{ background: 'var(--lp-tint)' }}>
         <div className="mx-auto max-w-3xl text-center">
           <Reveal as="span" className="inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-xs font-semibold uppercase tracking-wide" style={{ backgroundColor: 'color-mix(in srgb, var(--lp-accent) 14%, transparent)', color: 'var(--lp-accent-cta)' }}>
             <Sparkles size={13} /> {pricing.hook}
@@ -651,7 +637,7 @@ function ProfessionLandingV1() {
       <PageGuides />
 
       {/* ════════════════ FAQ ════════════════ */}
-      <section className="px-5 py-20 sm:px-8 lg:py-28">
+      <section id="faq" className="scroll-mt-20 px-5 py-20 sm:px-8 lg:py-28">
         <div className="mx-auto grid max-w-6xl items-start gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16">
           <div className="text-center lg:sticky lg:top-28 lg:text-left lg:[&_.text-center]:text-left lg:[&_.mx-auto]:mx-0">
             <Reveal as="h2" className="text-center text-3xl font-bold leading-tight sm:text-4xl">

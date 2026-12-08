@@ -1,4 +1,5 @@
 import Reveal from '../../../components/home/Reveal';
+import { DEFAULT_THEME_COLOR } from '../../../utils/themeUtils';
 
 // One link → the things it quietly unifies. Turns the claim into a picture.
 const NODES = [
@@ -10,7 +11,7 @@ const NODES = [
 
 export default function S03Idea({ hostCtx }) {
   const u = hostCtx?.host?.username || 'you';
-  const tc = hostCtx?.activeHost?.accent_color || '#960D32';
+  const tc = hostCtx?.activeHost?.accent_color || DEFAULT_THEME_COLOR;
   return (
     <div className="text-center">
       <Reveal><h2 className="font-heading text-3xl sm:text-4xl">One calm link connects <span className="text-primary">all of it</span>.</h2></Reveal>

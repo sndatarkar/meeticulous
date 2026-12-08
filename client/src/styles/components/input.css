@@ -18,7 +18,7 @@
 .fb-input:focus {
     outline: none;
     border-color: transparent;
-    border-bottom-color: var(--color-primary, #960D32);
+    border-bottom-color: var(--color-primary, var(--mt-maroon));
     box-shadow: none;
 }
 

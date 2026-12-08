@@ -1,6 +1,7 @@
 import { Suspense, useEffect, useState } from 'react';
 import { getBackground } from './registry';
 import { tint } from './palette';
+import { DEFAULT_THEME_COLOR } from '../utils/themeUtils';
 
 function usePrefersReducedMotion() {
   const [reduced, setReduced] = useState(false);
@@ -16,7 +17,7 @@ function usePrefersReducedMotion() {
 }
 
 // Owns the above-the-fold band (top 70% of fold) + fade-to-transparent mask.
-export default function HostBackground({ typeKey, color = '#960D32', params = {} }) {
+export default function HostBackground({ typeKey, color = DEFAULT_THEME_COLOR, params = {} }) {
   const reduced = usePrefersReducedMotion();
   const entry = getBackground(typeKey);
   const Engine = entry?.Component;

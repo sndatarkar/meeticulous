@@ -211,10 +211,11 @@
 ## 11. Digital Products
 **Purpose:** Hosts sell downloadable digital products.
 - **Primary:** `productController.js`, `productRoutes.js`
-- **Client:** `Products.jsx`, `ProductPurchase.jsx`
-- **Routes:** `/api/products/*`
+- **Client:** `Products.jsx` for the dashboard and `ProductPurchase.jsx` for public product details and checkout.
+- **Public routes:** `/:username/product/:productId` and `/:username/products/:productId` for details, and `/:username/product/:productId/checkout` for checkout.
+- **API routes:** `/api/products/*`, `POST /api/payment/create-product-order`, and `POST /api/payment/verify-product`. Checkout verifies the WhatsApp number before issuing a free download or creating a paid order. The free download accepts an optional `buyer_state`, which the checkout UI requires. The paid order accepts `buyer_state`, `buyer_gstin`, and an optional `buyer_address` of up to 255 characters for the invoice.
 - **DB Tables:** `products`, `product_purchases`
-- **Plan Limit:** Explorer=0, Creator=5, Professional=unlimited
+- **Plan limit:** Starter allows three active products. Pro allows unlimited products.
 - **Related:** Payments, Plan Management
 
 ---

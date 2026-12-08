@@ -8,6 +8,7 @@ const { round2 } = require('../lib/pricingEngine');
 const { sortHostOrder, applyHostOrder } = require('../services/catalogOrder');
 const { withGuestPrices } = require('../services/guestPrice');
 const platformConfig = require('../services/platformConfig');
+const stateService = require('../services/stateService');
 const { sendProductDownloadEmail } = require('../utils/productEmail');
 const { runInBackground } = require('../utils/background');
 const { canActivateMore } = require('../middleware/planMiddleware');
@@ -235,6 +236,10 @@ const freeDownload = async (req, res) => {
       return res.status(400).json({ message: 'A valid email is required' });
     }
 
+    const billing = stateService.normalizeBilling({ state: req.body.buyer_state }, { requireState: false });
+    if (!billing.ok) return res.status(400).json({ message: billing.error, field: 'buyer_state' });
+    const buyerState = billing.billing?.state;
+
     // Identity check: the caller must prove ownership with a verified OTP
     // (single-use, same store as guest booking). Keyed phone-first via
     // identifierOf to match send-otp (the product page sends a WhatsApp-keyed
@@ -278,13 +283,15 @@ const freeDownload = async (req, res) => {
     const downloadToken = crypto.randomUUID();
     const tokenExpires = new Date(Date.now() + 24 * 60 * 60 * 1000);
 
-    const { data: purchase } = await supabaseAdmin.from('product_purchases').insert({
+    const { data: purchase, error } = await supabaseAdmin.from('product_purchases').insert({
       product_id, host_id: product.host_id,
       buyer_id: buyerId, buyer_name, buyer_email: buyerEmail, buyer_phone,
+      ...(buyerState && { buyer_state: buyerState }),
       amount_paid: 0, platform_fee: 0, payment_status: 'paid',
       download_token: downloadToken,
       download_token_expires_at: tokenExpires.toISOString(),
     }).select().single();
+    if (error) throw error;
 
     emailLink(downloadToken);
     res.json({ download_token: downloadToken, purchase });
