@@ -116,24 +116,27 @@ export const CardLink = ({ children, onClick }) => (
 /* ── AreaChart — one measure over time. Crosshair + tooltip by default. ──
  *   One series only. Two measures of different scale get two of these, side
  *   by side, never two y-axes on one plot. ─────────────────────────────── */
-export const AreaChart = ({ data, format = (v) => inr(v, { compact: true }), height = 128, color = C.series, id = 'a' }) => {
+export const AreaChart = ({ data, format = (v) => inr(v, { compact: true }), height = 128, color = C.series, id = 'a', showAxes = false }) => {
   const [hover, setHover] = useState(null);
-  const W = 520;
+  const W = showAxes ? 1000 : 520;
   const PAD_B = 16;
   const max = Math.max(...data.map((d) => d.value), 1);
-  const x = (i) => (i / Math.max(data.length - 1, 1)) * W;
+  const x = (i) => showAxes ? ((i + 0.5) / data.length) * W : (i / Math.max(data.length - 1, 1)) * W;
   const y = (v) => 6 + (1 - v / max) * (height - PAD_B - 6);
 
   if (!data.length) return <p className="py-6 text-center text-[12px] font-medium text-ink/40">Nothing in this range.</p>;
 
   const line = data.map((d, i) => `${x(i)},${y(d.value)}`).join(' ');
-  const area = `${line} ${W},${height - PAD_B} 0,${height - PAD_B}`;
+  const area = `${line} ${showAxes ? x(data.length - 1) : W},${height - PAD_B} ${x(0)},${height - PAD_B}`;
   const peak = data.reduce((a, b, i) => (b.value > data[a].value ? i : a), 0);
-  const shown = hover ?? peak;
+  const shown = data[hover] ? hover : peak;
 
   return (
-    <div className="relative">
-      <svg viewBox={`0 0 ${W} ${height}`} className="w-full" style={{ height }} role="img" aria-label={`${format(max)} peak over ${data.length} points`}>
+    <div className={cn('relative', showAxes && 'pl-12')}>
+      {showAxes && <div aria-hidden="true" className="absolute inset-y-0 bottom-8 left-0 flex flex-col justify-between py-1 text-[10px] font-semibold text-muted">
+        {[max, max / 2, 0].map((value) => <span key={value}>{format(value)}</span>)}
+      </div>}
+      <svg viewBox={`0 0 ${W} ${height}`} preserveAspectRatio={showAxes ? 'none' : undefined} className="w-full" style={{ height }} role="img" aria-label={`${format(max)} peak over ${data.length} points`}>
         <defs>
           <linearGradient id={`fill-${id}`} x1="0" y1="0" x2="0" y2="1">
             <stop offset="0%" stopColor={color} stopOpacity="0.16" />
@@ -141,12 +144,13 @@ export const AreaChart = ({ data, format = (v) => inr(v, { compact: true }), hei
           </linearGradient>
         </defs>
         {[0, 0.5, 1].map((t) => (
-          <line key={t} x1="0" x2={W} y1={y(max * t)} y2={y(max * t)} stroke={C.grid} strokeWidth="1" />
+          <line key={t} x1="0" x2={W} y1={y(max * t)} y2={y(max * t)} stroke={C.grid} strokeWidth="1" strokeDasharray={showAxes && t ? '4 4' : undefined} />
         ))}
         <polygon points={area} fill={`url(#fill-${id})`} />
         <polyline points={line} fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-        <line x1={x(shown)} x2={x(shown)} y1="0" y2={height - PAD_B} stroke={color} strokeWidth="1" strokeOpacity="0.35" />
-        <circle cx={x(shown)} cy={y(data[shown].value)} r="4" fill={color} stroke={C.surface} strokeWidth="2" />
+        {(!showAxes || hover != null) && <line x1={x(shown)} x2={x(shown)} y1="0" y2={height - PAD_B} stroke={color} strokeWidth="1" strokeOpacity="0.35" />}
+        {showAxes ? data.map((point, index) => <circle key={point.label} cx={x(index)} cy={y(point.value)} r={index === hover ? 5 : 4} fill={color} stroke={C.surface} strokeWidth="2" />) :
+          <circle cx={x(shown)} cy={y(data[shown].value)} r="4" fill={color} stroke={C.surface} strokeWidth="2" />}
         {data.map((d, i) => (
           <rect
             key={d.label} x={x(i) - W / data.length / 2} y="0" width={W / data.length} height={height}
@@ -157,13 +161,15 @@ export const AreaChart = ({ data, format = (v) => inr(v, { compact: true }), hei
           />
         ))}
       </svg>
-      <div className="flex items-center justify-between text-[10px] font-semibold text-ink/35">
+      {showAxes ? <div className="-mt-2 flex text-center text-[10px] font-semibold text-muted">
+        {data.map((point, index) => <span className={cn('min-w-0 flex-1', index === hover && 'text-maroon')} key={point.label} title={format(point.value)}>{point.label}</span>)}
+      </div> : <div className="flex items-center justify-between text-[10px] font-semibold text-ink/35">
         <span>{data[0].label}</span>
         <span className="rounded-full bg-cream px-2 py-0.5 text-[10.5px] font-bold text-ink/70">
           {data[shown].label} · {format(data[shown].value)}
         </span>
         <span>{data[data.length - 1].label}</span>
-      </div>
+      </div>}
     </div>
   );
 };

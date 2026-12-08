@@ -22,6 +22,7 @@ import {
 } from '../labUi';
 import { Filter, FilterBar } from '../filters';
 import mock from '../mockData';
+import MoneyMobile from './Money.mobile';
 
 const PERIODS = [
   { value: '30d', label: 'Last 30 days' },
@@ -441,21 +442,26 @@ const Money = () => {
   const page = useSubPage('money');
 
   return (
-    <div className="flex flex-col gap-2.5">
-      <SubPageHeader
-        page={page}
-        action={(
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-success-bg px-2.5 py-1.5 text-[10.5px] font-bold text-success-fg">
-            <Clock className="h-3.5 w-3.5" strokeWidth={2.4} /> {inr(mock.payouts.available)} ready · next payout {relDay(mock.payouts.next_payout_on).toLowerCase()}
-          </span>
-        )}
-      />
+    <>
+      <div className="lg:hidden">
+        <MoneyMobile page={page} periods={PERIODS} windowFor={windowFor} />
+      </div>
+      <div className="hidden flex-col gap-2.5 lg:flex">
+        <SubPageHeader
+          page={page}
+          action={(
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-success-bg px-2.5 py-1.5 text-[10.5px] font-bold text-success-fg">
+              <Clock className="h-3.5 w-3.5" strokeWidth={2.4} /> {inr(mock.payouts.available)} ready · next payout {relDay(mock.payouts.next_payout_on).toLowerCase()}
+            </span>
+          )}
+        />
 
-      {page.slug === 'earnings' && <Earnings />}
-      {page.slug === 'payouts' && <Payouts />}
-      {page.slug === 'transactions' && <Transactions />}
-      {page.slug === 'invoices' && <Invoices />}
-    </div>
+        {page.slug === 'earnings' && <Earnings />}
+        {page.slug === 'payouts' && <Payouts />}
+        {page.slug === 'transactions' && <Transactions />}
+        {page.slug === 'invoices' && <Invoices />}
+      </div>
+    </>
   );
 };
 

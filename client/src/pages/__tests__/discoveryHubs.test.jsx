@@ -47,7 +47,7 @@ test('Book A Sloth comparison shows both plans and links back to the hub', () =>
   renderAt(BookASlothVsMeeticulous);
   expect(screen.getByRole('heading', { level: 1, name: 'Book A Sloth alternative for India' })).toBeTruthy();
   expect(screen.getByRole('cell', { name: /₹399.*₹3,599/ })).toBeTruthy();
-  expect(screen.getByRole('cell', { name: /₹235.*₹1,179/ })).toBeTruthy();
+  expect(screen.getByRole('cell', { name: /₹199.*₹1,199/ })).toBeTruthy();
   expect(screen.getByRole('link', { name: 'Compare', exact: true }).getAttribute('href')).toBe('/compare');
   const comparisons = within(screen.getByRole('region', { name: 'More comparisons' }));
   expect(comparisons.getByRole('link', { name: 'Meeticulous vs Setmore' }).getAttribute('href')).toBe('/compare/setmore-alternative');
@@ -61,6 +61,6 @@ test('Book A Sloth pricing switches both plans to yearly billing', () => {
   const yearly = pricing.getByRole('button', { name: 'Yearly' });
   fireEvent.click(yearly);
   expect(yearly.getAttribute('aria-pressed')).toBe('true');
-  expect(pricing.getByText('₹1,179')).toBeTruthy();
+  expect(pricing.getByText('₹1,199')).toBeTruthy();
   expect(pricing.getByText('₹3,599')).toBeTruthy();
 });

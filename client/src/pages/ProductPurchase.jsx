@@ -20,7 +20,7 @@ import Seo from "../components/common/Seo";
 import PoweredByMeeticulous from "../components/common/PoweredByMeeticulous";
 import ProductHeroArtwork from "../components/booking/ProductHeroArtwork";
 import { SITE_URL, productGraphJsonLd, productMeta, productPath as productPathFor, catalogRobots } from "../utils/seo";
-import { catalogFaqs } from "../utils/profileFaqs";
+import { catalogFaqs, updatedLabel } from "../utils/profileFaqs";
 import toast from "react-hot-toast";
 
 const TYPE_LABELS = {
@@ -79,7 +79,9 @@ const ProductPurchase = ({ checkoutPage = false }) => {
     if (!product || checkoutPage) return;
     const nav = document.getElementById("product-section-nav");
     const hero = document.getElementById("product-hero");
-    const sections = PRODUCT_SECTIONS.map(({ id }) => document.getElementById(id));
+    const sections = PRODUCT_SECTIONS.map(({ id }) => document.getElementById(id)).filter(Boolean);
+    // Nothing to track while the page is redirecting to its canonical slug URL.
+    if (!nav || !hero) return;
     const updateScrollState = () => {
       const stickyTop = parseFloat(getComputedStyle(nav).top);
       setThumbnailCollapsed(hero.getBoundingClientRect().bottom <= stickyTop);
@@ -396,6 +398,7 @@ const ProductPurchase = ({ checkoutPage = false }) => {
   const meta = productMeta({ product, host: host || {} });
   // Visible FAQ = the same Q&A the FAQPage JSON-LD carries.
   const faqs = catalogFaqs({ kind: "product", host: host || {}, item: product });
+  const updated = updatedLabel(product.updated_at);
   const canonical = `${SITE_URL}${productPath}`;
   const isPreview = searchParams.get("preview") === "1";
   const [overview, included] = isKitPreview && !product.description?.trim()
@@ -533,7 +536,7 @@ const ProductPurchase = ({ checkoutPage = false }) => {
               >
                 <div className="min-h-0 overflow-hidden">
                   {cover ? (
-                    <img src={cover} alt="" className="block aspect-[16/10] w-full bg-[var(--profile-accent-light)] object-contain" />
+                    <img src={cover} alt={`${product.title} cover`} className="block aspect-[16/10] w-full bg-[var(--profile-accent-light)] object-contain" />
                   ) : (
                     <div aria-hidden="true" className="grid aspect-[16/10] place-items-center bg-gradient-to-br from-[color:var(--profile-accent-light)] to-[color-mix(in_srgb,var(--profile-accent)_25%,white)] text-[color:var(--product-accent-ink)]">
                       <div className="rounded-2xl border border-white/80 bg-white/75 p-7 shadow-lg">
@@ -1025,12 +1028,15 @@ const ProductPurchase = ({ checkoutPage = false }) => {
             <div className="divide-y divide-rose-100 px-5 sm:px-6">
               <section id="product-about" className="scroll-mt-32 py-6">
                 <h2 className="font-heading text-2xl font-extrabold">Overview</h2>
+                {/* Answer-first summary (AEO/GEO) — the data-built meta description. */}
+                <p className="mt-3 text-sm leading-relaxed text-neutral-700">{meta.description}</p>
+                {updated && <p className="mt-1 text-xs text-muted"><time dateTime={product.updated_at}>{updated}</time></p>}
                 <p className="mt-3 whitespace-pre-wrap break-words text-sm leading-relaxed text-neutral-700">
                   {overview || `${product.title} is a downloadable ${productType.toLowerCase()} by ${hostName}.`}
                 </p>
               </section>
               <section id="product-included" className="scroll-mt-32 py-6">
-                <h2 className="font-heading text-2xl font-extrabold">What’s included</h2>
+                <h2 className="font-heading text-2xl font-extrabold">What's included</h2>
                 {included ? (
                   <ul className="mt-3 list-disc space-y-1 pl-5 text-sm leading-relaxed text-neutral-700">
                     {included.split("\n").map((item) => <li key={item}>{item.replace(/^- /, "")}</li>)}
@@ -1055,6 +1061,13 @@ const ProductPurchase = ({ checkoutPage = false }) => {
                   ))}
                 </dl>
               </section>
+              <section id="product-maker" className="scroll-mt-32 py-6">
+                <h2 className="font-heading text-2xl font-extrabold">Who made it</h2>
+                <p className="mt-3 text-sm leading-relaxed text-neutral-700">
+                  <Link to={`/${username}`} className="font-semibold text-[color:var(--product-accent-ink)]">{hostName}</Link>
+                  {host?.profession ? `, ${host.profession}` : ""}
+                </p>
+              </section>
               <section id="product-delivery" className="scroll-mt-32 py-6">
                 <h2 className="font-heading text-2xl font-extrabold">How you get it</h2>
                 <ol className="mt-3 list-decimal space-y-2 pl-5 text-sm leading-relaxed text-neutral-700 marker:font-bold marker:text-[color:var(--product-accent-ink)]">
@@ -1076,6 +1089,7 @@ const ProductPurchase = ({ checkoutPage = false }) => {
 
                     return (
                       <div key={question} className={`rounded-xl border border-maroon-100 ${isOpen ? "bg-[var(--profile-accent-light)]" : ""}`}>
+                        <h3 className="m-0">
                         <button
                           type="button"
                           aria-expanded={isOpen}
@@ -1086,6 +1100,7 @@ const ProductPurchase = ({ checkoutPage = false }) => {
                           {question}
                           <ChevronDown size={16} aria-hidden="true" className={`shrink-0 transition-transform duration-300 motion-reduce:transition-none ${isOpen ? "rotate-180" : ""}`} />
                         </button>
+                        </h3>
                         <div
                           id={answerId}
                           aria-hidden={!isOpen}

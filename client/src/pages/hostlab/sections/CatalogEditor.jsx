@@ -18,6 +18,7 @@ import { Field, LabInput, LabSelect, LabTextarea, Panel, SubPageHeader, Toggle, 
 import { CATALOG_TYPES, blankItem, groupsFor } from '../catalogTypes';
 import { allItems } from '../catalogData';
 import mock from '../mockData';
+import CatalogTypeIcon from './CatalogTypeIcon';
 
 /* ── One field, driven entirely by its descriptor ──────────────────────── */
 const Control = ({ field, value, onChange, disabled }) => {
@@ -149,7 +150,8 @@ const CatalogEditor = () => {
           <ArrowLeft className="h-3.5 w-3.5" strokeWidth={2.6} /> Catalog
         </button>
         <span className="inline-flex items-center gap-1 rounded-full bg-blush px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-maroon">
-          <type.icon className="h-3 w-3" strokeWidth={2.6} /> {type.label}
+          <CatalogTypeIcon kind={typeKey} size="h-5 w-5 lg:h-3 lg:w-3" glyph="h-3 w-3"
+            className="lg:bg-transparent lg:text-inherit" /> {type.label}
         </span>
         <div className="w-full">
           <SubPageHeader title={isNew ? `New ${type.label.toLowerCase()}` : name || `Untitled ${type.label.toLowerCase()}`}>
