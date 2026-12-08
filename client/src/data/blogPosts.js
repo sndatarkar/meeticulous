@@ -75,7 +75,7 @@ export const BLOG_POSTS = [
 {
   "slug": "how-to-get-clients-as-a-consultant",
   "title": "How to Get Clients as a Consultant in India: 12 Ways",
-  "date": "Dec 9, 2026",
+  "date": "Dec 10, 2026",
   "icons": [
     "users",
     "target",
