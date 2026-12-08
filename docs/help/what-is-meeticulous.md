@@ -1,3 +1,9 @@
+---
+last_verified: 2026-12-09
+verified_against: server/lib/pricingEngine.js
+product_area: overview
+---
+
 # What is Meeticulous?
 
 Meeticulous is a booking-and-payments platform for people who sell their time — coaches, tutors, consultants, therapists, freelancers, and creators.
@@ -15,8 +21,8 @@ You set up your services once, share one link, and clients pick a time and pay i
 
 - **Get paid at the moment of booking**, not chased for it afterward.
 - **Phone-first for guests, Google for hosts** — identity that matches how people actually work, no extra passwords.
-- **0% commission on Pro** — on the Pro plan, you keep the full price your client pays.
-- **Built for India** — payments through Razorpay (UPI, cards, netbanking), and confirmations on WhatsApp and email.
+- **0% Meeticulous platform commission on appointments on Pro** — the payment gateway fee and TDS/TCS still apply.
+- **Built for India** — payments through Razorpay (UPI, cards, netbanking), and confirmations by email, and on WhatsApp where available.
 
 ## Getting started
 

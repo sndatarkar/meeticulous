@@ -1,12 +1,20 @@
+---
+last_verified: 2026-12-09
+verified_against: server/controllers/bookingController.js, server/lib/cancellationPolicy.js, server/services/refundService.js
+product_area: booking
+---
+
 # Reschedule or cancel a booking
 
-You can move or cancel your own bookings from your [My Bookings](/my-bookings) page.
+You can move or cancel your own upcoming bookings from your [My Bookings](/user/my-bookings) page. Past bookings can't be changed.
 
 ## How to reschedule
 
 Open the booking, choose **Reschedule**, and pick a new time from the host's available slots. The host is notified of the change.
 
-Your **first reschedule is always free.** Some hosts set a small reschedule fee (₹10) that applies only from the *second* reschedule onward — if one is due, you'll be asked to pay it before the new time is confirmed. Many hosts charge nothing at all.
+Self-serve rescheduling is available when the **host is on the Pro plan**. If you see "This host doesn't offer self-serve rescheduling", message the host — they can move your booking for you on any plan.
+
+Your **first reschedule is free.** From the *second* reschedule onward, a ₹10 fee applies only if the host has set one — you'll see it before you confirm. Many hosts charge nothing at all.
 
 ## How to cancel
 
@@ -16,8 +24,18 @@ A cancelled booking can't be rescheduled — you'd book a new time instead.
 
 ## What about a refund?
 
-Cancelling doesn't automatically refund a payment. Refunds are handled case by case — see [Refunds and failed payments](/help/docs/refunds-and-failed-payments).
+If you cancel a **paid** booking, the refund is **automatic** and goes back to your original payment method. How much depends on how early you cancel (the standard policy):
+
+- **24 hours or more** before the session — 100% of the service price.
+- **6 to 24 hours** before — 50% of the service price.
+- **Less than 6 hours** before — no refund.
+
+The Platform Fee and the payment gateway fee aren't refunded when you cancel. If the **host** cancels, you get a full refund, fee included. See [Refunds and failed payments](/help/docs/refunds-and-failed-payments) for timelines.
+
+## Manage without logging in
+
+Your booking confirmation email has a **manage booking** link. It opens your booking straight away — no login needed — so you can cancel or reschedule from there.
 
 ## "Reschedule is currently disabled"
 
-Occasionally a host has rescheduling turned off. If you see this and need to change your time, reach us from the [Help](/help) page and we'll sort it out.
+This means rescheduling is paused across Meeticulous for now. If you need to change your time, message the host, or reach us from the [Help](/help) page (chat, WhatsApp or email) and we'll sort it out.

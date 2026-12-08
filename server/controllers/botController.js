@@ -5,8 +5,9 @@
 //
 // Escalation flow:
 //   • logged-in → escalate immediately, auto-attaching identity + a one-line summary.
-//   • anonymous → DON'T email yet; the client asks how to be reached (WhatsApp/email),
-//     verifies via OTP, then hits /escalate/verify which records + emails support.
+//   • anonymous → record + email support at once (no contact yet), then the client asks
+//     how to be reached (WhatsApp/email), verifies via OTP, and /escalate/verify fills
+//     the contact into that same record + emails support again with it.
 
 const { askBot, askBotStream, recordFeedback } = require('../services/botService');
 const escalation = require('../services/bot/escalationService');
@@ -111,7 +112,12 @@ exports.ask = async (req, res) => {
         channel = rec.channel;
         contact = rec.contact;
       } else {
-        needsContact = true; // anon: client will collect a verified contact, then /escalate/verify
+        needsContact = true; // anon: client still offers the verified-contact step
+        const rec = await escalation.recordPending({
+          conversationId: result.conversationId, question, reason: result.escalateReason,
+          pageUrl: req.body?.pageUrl, userAgent: req.get('user-agent'), visitorUuid: req.body?.visitorId || null,
+        });
+        escalationId = rec.escalationId;
       }
     }
 
@@ -165,7 +171,12 @@ exports.askStream = async (req, res) => {
         channel = rec.channel;
         contact = rec.contact;
       } else {
-        needsContact = true;
+        needsContact = true; // anon: recorded now (see recordPending), contact step optional
+        const rec = await escalation.recordPending({
+          conversationId: result.conversationId, question, reason: result.escalateReason,
+          pageUrl: req.body?.pageUrl, userAgent: req.get('user-agent'), visitorUuid: req.body?.visitorId || null,
+        });
+        escalationId = rec.escalationId;
       }
     }
 
@@ -229,9 +240,10 @@ exports.escalateVerifyOtp = async (req, res) => {
       email: channel === 'email' ? contact : null,
       phone: channel === 'whatsapp' ? contact : null,
     };
+    const pending = await escalation.findPending(conversationId);
     const rec = await escalation.recordAndNotify({
       conversationId, question: req.body?.question || '', reason: req.body?.reason || 'model_unsure',
-      pageUrl: req.body?.pageUrl, userAgent: req.get('user-agent'), identity,
+      pageUrl: req.body?.pageUrl, userAgent: req.get('user-agent'), identity, existingId: pending ? pending.id : null,
     });
     return res.json({ ok: true, reference: rec.reference, escalationId: rec.escalationId });
   } catch (err) {
