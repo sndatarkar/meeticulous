@@ -326,7 +326,7 @@ export const PROFESSION_LANDING = {
       {
         icon: UserX,
         problem: 'No-shows leaving empty slots you can’t fill',
-        solution: 'Automatic SMS + WhatsApp reminders go out before every visit. No-shows drop sharply.',
+        solution: 'Automatic WhatsApp + email reminders go out before every visit. No-shows drop sharply.',
       },
       {
         icon: IndianRupee,
@@ -396,7 +396,7 @@ export const PROFESSION_LANDING = {
     faq: [
       {
         q: 'What is the best appointment booking software for doctors and clinics in India?',
-        a: 'Meeticulous is built for Indian clinics and independent practitioners — patients book appointments online, pay the consultation fee upfront via UPI or card, and get automatic SMS and WhatsApp reminders that reduce no-shows. It handles GST invoicing and charges 0% commission on paid plans.',
+        a: 'Meeticulous is built for Indian clinics and independent practitioners — patients book appointments online, pay the consultation fee upfront via UPI or card, and get automatic WhatsApp and email reminders that reduce no-shows. It handles GST invoicing and charges 0% commission on paid plans.',
       },
       {
         q: 'How does it reduce patient no-shows?',
@@ -543,7 +543,7 @@ export const PROFESSION_LANDING = {
       {
         icon: UserX,
         problem: 'Prospects no-showing your free discovery calls',
-        solution: 'Automatic reminders — plus a paid or deposit option — mean serious clients actually turn up.',
+        solution: 'Automatic reminders — plus paid slots — mean serious clients actually turn up.',
       },
       {
         icon: CalendarX2,
@@ -553,7 +553,7 @@ export const PROFESSION_LANDING = {
       {
         icon: Target,
         problem: 'Unqualified leads eating hours of your week',
-        solution: 'Intake questions and paid slots filter tyre-kickers before they ever hit your calendar.',
+        solution: 'Paid slots filter tyre-kickers before they ever hit your calendar.',
       },
       {
         icon: PhoneOff,
@@ -572,7 +572,7 @@ export const PROFESSION_LANDING = {
       {
         icon: Wallet,
         title: 'Paid before you advise',
-        desc: 'Collect the full fee or a deposit upfront via UPI, card or netbanking. GST invoice generated automatically.',
+        desc: 'Collect the full fee upfront via UPI, card or netbanking. GST invoice generated automatically.',
       },
       {
         icon: ShieldCheck,
@@ -612,15 +612,15 @@ export const PROFESSION_LANDING = {
       },
       {
         q: 'Can clients pay my consulting fee when they book?',
-        a: 'Yes. Your fee is shown on the booking page and collected at checkout through Razorpay (UPI, cards, netbanking) before the session. You can charge the full fee or take a deposit.',
+        a: 'Yes. Your fee is shown on the booking page and collected at checkout through Razorpay (UPI, cards, netbanking) before the session.',
       },
       {
         q: 'Can I stop unqualified leads from booking my time?',
-        a: 'Yes. You can add intake questions and make sessions paid or deposit-based, which filters out tyre-kickers so only serious clients reach your calendar.',
+        a: 'Yes. Making sessions paid filters out tyre-kickers so only serious clients reach your calendar.',
       },
       {
         q: 'Does it reduce no-shows on discovery calls?',
-        a: 'Yes. Automatic email and WhatsApp reminders go out before every session, and prepaid or deposit slots make prospects far more likely to attend.',
+        a: 'Yes. Automatic email and WhatsApp reminders go out before every session, and prepaid slots make prospects far more likely to attend.',
       },
       {
         q: 'How much does it cost?',
@@ -653,7 +653,7 @@ export const PROFESSION_LANDING = {
     // ── Consultant testimonials (real) ───────────────────────────────────────
     testimonials: [
       {
-        quote: 'Discovery calls used to be a scheduling nightmare. Now clients book and pay a deposit — my calendar fills with serious leads only.',
+        quote: 'Discovery calls used to be a scheduling nightmare. Now clients book and pay upfront — my calendar fills with serious leads only.',
         name: 'Rahul Khanna',
         role: 'Strategy Consultant',
         avatar: null,
@@ -692,12 +692,12 @@ export const PROFESSION_LANDING = {
     seo: {
       title: 'Appointment Booking Software for Salons & Spas | Meeticulous',
       description:
-        'Let clients book their own appointments online. Meeticulous is appointment booking software for salons & spas — 24/7 booking, deposits collected upfront, automatic reminders that cut no-shows, and GST invoices. From ₹4/day.',
+        'Let clients book their own appointments online. Meeticulous is appointment booking software for salons & spas — 24/7 booking, fees collected upfront, automatic reminders that cut no-shows, and GST invoices. From ₹4/day.',
       keywords:
         'salon booking software, spa appointment software, salon appointment booking India, online booking for salons, beauty parlour booking system, reduce salon no-shows, salon scheduling app',
       ogTitle: 'Still taking salon bookings on WhatsApp? Fix it for ₹4/day.',
       ogDescription:
-        'Clients book their own slot, pay a deposit, and get reminded — automatically. The booking page every salon and spa in India should already have.',
+        'Clients book their own slot, pay upfront, and get reminded — automatically. The booking page every salon and spa in India should already have.',
       ogImage: 'https://company-assets.meeticulous.in/images/seo/for-salon-og-1200x630.jpg',
     },
 
@@ -708,7 +708,7 @@ export const PROFESSION_LANDING = {
       headlineAccent: 'for salons & spas',
       headlineTail: '— chairs booked and filled without the phone ringing off the hook.',
       subline:
-        'You make clients look their best. Meeticulous handles everything around it — clients pick a slot, pay a deposit, and get reminded — so it’s fewer no-shows and more time behind the chair.',
+        'You make clients look their best. Meeticulous handles everything around it — clients pick a slot, pay upfront, and get reminded — so it’s fewer no-shows and more time behind the chair.',
       ctaText: 'Set Up My Salon Page',
       microcopy: 'Free to start · No card needed · No lock-in · Live in minutes',
       mock: {
@@ -735,7 +735,7 @@ export const PROFESSION_LANDING = {
     // ── Authority stat band ──────────────────────────────────────────────────
     stats: [
       { icon: CalendarClock, value: '24/7', label: 'Appointments booked, even after closing' },
-      { icon: TrendingDown, value: 'Fewer', label: 'No-shows, thanks to deposits + reminders' },
+      { icon: TrendingDown, value: 'Fewer', label: 'No-shows, thanks to upfront payment + reminders' },
       { icon: IndianRupee, value: '~₹4', label: 'A day for the top, unlimited plan' },
       { icon: CalendarCheck, value: '< 5 min', label: 'To go live with your salon page' },
     ],
@@ -750,7 +750,7 @@ export const PROFESSION_LANDING = {
       {
         icon: UserX,
         problem: 'No-shows leaving stylists idle and chairs empty',
-        solution: 'A small deposit at booking plus automatic reminders means no-shows drop right away.',
+        solution: 'Payment at booking plus automatic reminders means no-shows drop right away.',
       },
       {
         icon: MessageSquareX,
@@ -764,8 +764,8 @@ export const PROFESSION_LANDING = {
       },
       {
         icon: IndianRupee,
-        problem: 'Awkward deposits and no-show charges to collect',
-        solution: 'Deposits are taken online at booking, with a GST invoice — no cash-counter awkwardness.',
+        problem: 'Awkward payments to collect at the counter',
+        solution: 'Payment is taken online at booking, with a GST invoice — no cash-counter awkwardness.',
       },
       {
         icon: Clock3,
@@ -783,8 +783,8 @@ export const PROFESSION_LANDING = {
       },
       {
         icon: Wallet,
-        title: 'Deposits paid upfront',
-        desc: 'Collect a deposit or the full price online via UPI, card or netbanking. GST invoice generated automatically.',
+        title: 'Paid upfront',
+        desc: 'Collect the full price online via UPI, card or netbanking. GST invoice generated automatically.',
       },
       {
         icon: ShieldCheck,
@@ -820,15 +820,15 @@ export const PROFESSION_LANDING = {
     faq: [
       {
         q: 'What is the best appointment booking software for salons and spas in India?',
-        a: 'Meeticulous is built for Indian salons and spas — clients book their own appointments online, pay a deposit upfront via UPI or card, and get automatic WhatsApp and email reminders that cut no-shows. It handles GST invoicing and charges 0% commission on paid plans.',
+        a: 'Meeticulous is built for Indian salons and spas — clients book their own appointments online, pay upfront via UPI or card, and get automatic WhatsApp and email reminders that cut no-shows. It handles GST invoicing and charges 0% commission on paid plans.',
       },
       {
         q: 'How does it reduce salon no-shows?',
-        a: 'Every booking can require a deposit and triggers automatic reminders before the appointment. Together, these make clients far more likely to turn up — most salons see a clear drop in no-shows within weeks.',
+        a: 'Every paid booking is paid at checkout and triggers automatic reminders before the appointment. Together, these make clients far more likely to turn up — most salons see a clear drop in no-shows within weeks.',
       },
       {
-        q: 'Can clients pay a deposit while booking?',
-        a: 'Yes. You can collect a deposit or the full service price at checkout through Razorpay (UPI, cards, netbanking), with a GST invoice generated automatically.',
+        q: 'Can clients pay upfront while booking?',
+        a: 'Yes. Clients pay the full service price at checkout through Razorpay (UPI, cards, netbanking), with a GST invoice generated automatically.',
       },
       {
         q: 'Can I manage bookings for multiple stylists or therapists?',
@@ -972,7 +972,7 @@ export const PROFESSION_LANDING = {
       {
         icon: UserX,
         problem: 'Prospects ghosting your free discovery calls',
-        solution: 'A small paid or deposit slot plus reminders means only serious clients book your time.',
+        solution: 'A small paid slot plus reminders means only serious clients book your time.',
       },
       {
         icon: MessageSquareX,
@@ -1044,7 +1044,7 @@ export const PROFESSION_LANDING = {
       },
       {
         q: 'How does it reduce no-shows on discovery calls?',
-        a: 'Automatic email and WhatsApp reminders go out before every call, and making the slot paid or deposit-based means only serious prospects book your time.',
+        a: 'Automatic email and WhatsApp reminders go out before every call, and making the slot paid means only serious prospects book your time.',
       },
       {
         q: 'How much does it cost?',
@@ -1116,7 +1116,7 @@ export const PROFESSION_LANDING = {
     seo: {
       title: 'Appointment Booking Software for Fitness Trainers | Meeticulous',
       description:
-        'Let clients book sessions and classes online. Meeticulous is booking software for fitness trainers & studios — packages paid upfront, class capacity managed, automatic reminders that cut no-shows, GST invoices. From ₹4/day.',
+        'Let clients book sessions and classes online. Meeticulous is booking software for fitness trainers & studios — sessions paid upfront, automatic reminders that cut no-shows, GST invoices. From ₹4/day.',
       keywords:
         'booking software for fitness trainers, gym class booking software, personal trainer scheduling app, yoga class booking India, fitness studio booking system, reduce no-shows gym, PT session booking',
       ogTitle: 'Still booking gym clients on WhatsApp? Fix it for ₹4/day.',
@@ -1140,7 +1140,7 @@ export const PROFESSION_LANDING = {
         practiceTag: 'Personal Trainer · Strength',
         services: [
           { name: '1:1 Training Session', meta: '45 min · In-studio', price: '₹800' },
-          { name: '10-Session Package', meta: 'Save 15% · Prepaid', price: '₹6,800' },
+          { name: 'Personal Training', meta: '60 min · Prepaid', price: '₹800' },
         ],
       },
     },
@@ -1179,7 +1179,7 @@ export const PROFESSION_LANDING = {
       {
         icon: IndianRupee,
         problem: 'Chasing clients for package and monthly fees',
-        solution: 'Sell prepaid packages online — money’s in before the first session, with a GST invoice.',
+        solution: 'Sell sessions prepaid online — money’s in before the session, with a GST invoice.',
       },
       {
         icon: CalendarX2,
@@ -1207,8 +1207,8 @@ export const PROFESSION_LANDING = {
       },
       {
         icon: Wallet,
-        title: 'Packages paid upfront',
-        desc: 'Sell single sessions or prepaid packages via UPI, card or netbanking. GST invoice generated automatically.',
+        title: 'Sessions paid upfront',
+        desc: 'Sell sessions prepaid via UPI, card or netbanking. GST invoice generated automatically.',
       },
       {
         icon: ShieldCheck,
@@ -1248,7 +1248,7 @@ export const PROFESSION_LANDING = {
       },
       {
         q: 'Can I sell prepaid session packages?',
-        a: 'Yes. You can offer single sessions or prepaid multi-session packages, collected online at booking through Razorpay, with a GST invoice generated automatically.',
+        a: 'Not yet. Multi-session packages are not available today; each session is booked and paid for online at booking through Razorpay, with a GST invoice for the Meeticulous platform fee.',
       },
       {
         q: 'How does it reduce no-shows?',
@@ -1409,12 +1409,12 @@ export const PROFESSION_LANDING = {
     seo: {
       title: 'Appointment Booking Software for Photographers | Meeticulous',
       description:
-        'Let clients book shoots and pay online. Meeticulous is booking software for photographers — deposits collected upfront, calendar synced, automatic reminders, GST invoices. From ₹4/day.',
+        'Let clients book shoots and pay online. Meeticulous is booking software for photographers — fees collected upfront, calendar synced, automatic reminders, GST invoices. From ₹4/day.',
       keywords:
-        'booking software for photographers, photography shoot booking, photographer scheduling app, book photoshoot online India, studio booking system, collect shoot deposit, wedding photographer booking',
+        'booking software for photographers, photography shoot booking, photographer scheduling app, book photoshoot online India, studio booking system, collect shoot payment, wedding photographer booking',
       ogTitle: 'Still booking shoots in your Instagram DMs? Fix it for ₹4/day.',
       ogDescription:
-        'Clients book a shoot slot, pay a deposit upfront, and get reminded — automatically. The booking page every photographer in India should already have.',
+        'Clients book a shoot slot, pay upfront, and get reminded — automatically. The booking page every photographer in India should already have.',
       ogImage: 'https://company-assets.meeticulous.in/images/seo/for-photographers-og-1200x630.jpg',
     },
     hero: {
@@ -1425,7 +1425,7 @@ export const PROFESSION_LANDING = {
       headlineAccent: 'for photographers',
       headlineTail: '— shoots booked and secured before you pack the gear.',
       subline:
-        'You make great images. Meeticulous handles everything around it — clients pick a slot, pay a deposit upfront, and get reminded — so you stay behind the lens, not in your inbox.',
+        'You make great images. Meeticulous handles everything around it — clients pick a slot, pay upfront, and get reminded — so you stay behind the lens, not in your inbox.',
       ctaText: 'Set Up My Booking Page',
       microcopy: 'Free to start · No card needed · No lock-in · Live in minutes',
       mock: {
@@ -1433,7 +1433,7 @@ export const PROFESSION_LANDING = {
         practiceTag: 'Portrait & Wedding Photography',
         services: [
           { name: 'Portrait Session', meta: '60 min · On-location', price: '₹5,000' },
-          { name: 'Pre-Wedding Shoot', meta: 'Half day · Deposit', price: '₹8,000' },
+          { name: 'Pre-Wedding Shoot', meta: 'Half day · Prepaid', price: '₹8,000' },
         ],
       },
     },
@@ -1446,21 +1446,21 @@ export const PROFESSION_LANDING = {
     ],
     stats: [
       { icon: CalendarClock, value: '24/7', label: 'Shoots booked, even between sessions' },
-      { icon: TrendingDown, value: 'Fewer', label: 'Cancellations, thanks to deposits' },
+      { icon: TrendingDown, value: 'Fewer', label: 'Cancellations, thanks to upfront payment' },
       { icon: IndianRupee, value: '~₹4', label: 'A day for the top, unlimited plan' },
       { icon: CalendarCheck, value: '< 5 min', label: 'To go live with your page' },
     ],
     painPoints: [
       { icon: MessageSquareX, problem: 'Shoot bookings buried in Instagram and WhatsApp DMs', solution: 'One link in your bio takes every booking — no scrolling messages to piece together dates.' },
-      { icon: IndianRupee, problem: 'Clients backing out after you’ve blocked the date', solution: 'A deposit at booking secures the slot — flaky enquiries filter themselves out.' },
+      { icon: IndianRupee, problem: 'Clients backing out after you’ve blocked the date', solution: 'Payment at booking secures the slot — flaky enquiries filter themselves out.' },
       { icon: CalendarX2, problem: 'Double-booking two shoots on the same day', solution: 'Every date locks the moment it’s taken. One live calendar, no clashes.' },
       { icon: MessageSquareX, problem: 'Sharing a UPI QR for the advance feels unprofessional', solution: 'A clean branded page with Razorpay checkout — the polish premium clients expect.' },
       { icon: Clock3, problem: 'Enquiries at all hours you can’t always answer', solution: 'Your page books 24/7 — a couple reserves their date at midnight while you edit.' },
-      { icon: UserX, problem: 'No-shows for portfolio and trial sessions', solution: 'Reminders plus a deposit mean clients actually turn up for the shoot.' },
+      { icon: UserX, problem: 'No-shows for portfolio and trial sessions', solution: 'Reminders plus upfront payment mean clients actually turn up for the shoot.' },
     ],
     features: [
       { icon: CalendarCheck, title: 'Bookings around the clock', desc: 'Your booking page is live 24/7. Clients reserve shoots while you’re on set or editing.' },
-      { icon: Wallet, title: 'Deposits paid upfront', desc: 'Collect a deposit or full fee via UPI, card or netbanking. GST invoice generated automatically.' },
+      { icon: Wallet, title: 'Paid upfront', desc: 'Collect the full fee via UPI, card or netbanking. GST invoice generated automatically.' },
       { icon: ShieldCheck, title: 'Client details stay private', desc: 'Encrypted, access-controlled and never sold. Your client list and shoots belong to you alone.' },
       { icon: BellRing, title: 'Reminders that cut no-shows', desc: 'Email + WhatsApp reminders send themselves before every shoot — you never chase a client.' },
     ],
@@ -1470,10 +1470,10 @@ export const PROFESSION_LANDING = {
       afterHow: { text: 'Your next client is ready to book a shoot. Make it one click.', ctaText: 'Set Up My Page Free' },
     },
     faq: [
-      { q: 'What is the best booking software for photographers in India?', a: 'Meeticulous is built for Indian photographers — clients book shoots online, pay a deposit upfront via UPI or card, and get automatic reminders. It syncs with your calendar, handles GST invoicing and charges 0% commission on paid plans.' },
-      { q: 'Can I collect a shoot deposit when a client books?', a: 'Yes. You can collect a deposit or the full fee at checkout through Razorpay (UPI, cards, netbanking) before the shoot, with a GST invoice generated automatically.' },
+      { q: 'What is the best booking software for photographers in India?', a: 'Meeticulous is built for Indian photographers — clients book shoots online, pay upfront via UPI or card, and get automatic reminders. It syncs with your calendar, handles GST invoicing and charges 0% commission on paid plans.' },
+      { q: 'Can I collect payment when a client books?', a: 'Yes. The client pays the full fee at checkout through Razorpay (UPI, cards, netbanking) before the shoot, with a GST invoice generated automatically.' },
       { q: 'Does it stop double-booking dates?', a: 'Yes. Each date and slot locks the moment it’s booked, and Google Calendar busy-time blocking keeps your real availability accurate — so you never double-book a shoot.' },
-      { q: 'How does it reduce cancellations and no-shows?', a: 'Requiring a deposit filters out flaky enquiries, and automatic reminders before every shoot keep confirmed clients showing up.' },
+      { q: 'How does it reduce cancellations and no-shows?', a: 'Requiring payment upfront filters out flaky enquiries, and automatic reminders before every shoot keep confirmed clients showing up.' },
       { q: 'Do clients need an app to book?', a: 'No. Clients open your link, pick a date and pay — no app or account needed. It works straight from your Instagram bio or website.' },
       { q: 'Is it suitable for wedding, portrait and event photographers?', a: 'Yes. Wedding, portrait, product, event and pre-wedding photographers, plus videographers and studios, can all use Meeticulous for shoot bookings and payments.' },
     ],
@@ -1504,7 +1504,7 @@ export const PROFESSION_LANDING = {
       description:
         'Let clients book consultations and secure dates online. Meeticulous is booking software for event planners & organisers — advances collected upfront, calendar synced, automatic reminders, GST invoices. From ₹4/day.',
       keywords:
-        'booking software for event planners, event consultation booking, event organiser scheduling, book event planner online India, secure event date deposit, wedding planner booking system',
+        'booking software for event planners, event consultation booking, event organiser scheduling, book event planner online India, secure event date payment, wedding planner booking system',
       ogTitle: 'Still locking event dates over phone calls? Fix it for ₹4/day.',
       ogDescription:
         'Clients book a consultation, pay an advance to hold the date, and get reminded — automatically. The booking page every event planner in India should already have.',
@@ -1628,14 +1628,14 @@ export const PROFESSION_LANDING = {
     ],
     stats: [
       { icon: CalendarClock, value: '24/7', label: 'Discovery calls booked, any time zone' },
-      { icon: Users, value: 'Whole', label: 'Team on one shared calendar' },
+      { icon: Wallet, value: 'Upfront', label: 'Paid strategy sessions, money in first' },
       { icon: IndianRupee, value: '~₹4', label: 'A day for the top, unlimited plan' },
       { icon: CalendarCheck, value: '< 5 min', label: 'To go live with your page' },
     ],
     painPoints: [
       { icon: MessageSquareX, problem: 'Discovery calls scheduled across long email chains', solution: 'One link. Prospects pick a slot themselves — no “does Thursday work for your team?”' },
-      { icon: Users, problem: 'Juggling one calendar across the whole team', solution: 'Route each call to the right person; every team member’s real availability, one page.' },
-      { icon: Target, problem: 'Unqualified leads eating your team’s time', solution: 'Intake questions and paid strategy slots filter tyre-kickers before they reach the calendar.' },
+      { icon: Users, problem: 'Discovery calls booked into a clashing calendar', solution: 'Google Calendar sync blocks your busy times, so a prospect only sees slots you can actually take.' },
+      { icon: Target, problem: 'Unqualified leads eating your team’s time', solution: 'Paid strategy slots filter tyre-kickers before they reach the calendar.' },
       { icon: IndianRupee, problem: 'Paid workshops and audits invoiced after the fact', solution: 'Charge for paid sessions upfront — money’s in before the call, with a GST invoice.' },
       { icon: UserX, problem: 'Prospects no-showing booked pitch calls', solution: 'Automatic reminders before every call keep your pipeline meetings actually happening.' },
       { icon: Clock3, problem: 'Overseas leads lost to slow scheduling', solution: 'Your page books 24/7 in the client’s time zone — a lead reserves while your team sleeps.' },
@@ -1652,12 +1652,12 @@ export const PROFESSION_LANDING = {
       afterHow: { text: 'Your next lead is ready to book a call. Make it one click.', ctaText: 'Set Up My Page Free' },
     },
     faq: [
-      { q: 'What is the best booking software for agencies and studios in India?', a: 'Meeticulous is built for Indian agencies and studios — prospects book discovery calls with the right team member online, pay for paid sessions upfront via UPI or card, and get automatic reminders. It syncs each person’s calendar, handles GST invoicing and charges 0% commission on paid plans.' },
-      { q: 'Can I route calls to different team members?', a: 'Yes. Each team member can have their own services and availability, so prospects book the right person and slots never clash across the team.' },
+      { q: 'What is the best booking software for agencies and studios in India?', a: 'Meeticulous is built for Indian agencies and studios — prospects book discovery calls online, pay for paid sessions upfront via UPI or card, and get automatic reminders. It syncs with Google Calendar, handles GST invoicing and charges 0% commission on paid plans.' },
+      { q: 'Can I route calls to different team members?', a: 'Not yet. Meeticulous is built for one bookable calendar per account, so team routing and multiple team members on one page are not available today. Each person who takes calls can run their own account and booking link.' },
       { q: 'Can I charge for paid strategy sessions or audits?', a: 'Yes. You can offer free discovery calls and paid sessions side by side, collecting fees at checkout through Razorpay with a GST invoice generated automatically.' },
-      { q: 'Can I filter out unqualified leads?', a: 'Yes. Intake questions and paid strategy slots filter out tyre-kickers before they ever reach your team’s calendar.' },
+      { q: 'Can I filter out unqualified leads?', a: 'Yes. Making strategy slots paid filters out tyre-kickers before they ever reach your calendar.' },
       { q: 'How much does it cost?', a: 'You can start free with a 9% commission per paid appointment. Pro costs about ₹3.28 a day (billed yearly) and takes Meeticulous platform commission on appointments to 0%; gateway charges and TDS/TCS apply separately.' },
-      { q: 'Is it suitable for design, marketing and dev studios?', a: 'Yes. Design, branding, marketing, development and creative studios of any size can use Meeticulous to route discovery calls and collect payments from one shared link.' },
+      { q: 'Is it suitable for design, marketing and dev studios?', a: 'Yes. Design, branding, marketing, development and creative studios of any size can use Meeticulous to take discovery calls and collect payments from one link.' },
     ],
     finalCta: { icon: TrendingUp, urgency: 'Every slow reply is a lead that booked a competitor.', headline: 'More pitches. Less scheduling.', subline: 'Set up your agency booking page in minutes. Free to start, no card required — cancel anytime, no lock-in.', ctaText: 'Create My Booking Page' },
     headings: {
@@ -1757,8 +1757,8 @@ PROFESSION_LANDING.therapists = {
     },
     {
       icon: ClipboardList,
-      problem: 'Repeating intake questions in the first session',
-      solution: 'Add intake fields to your booking form on Pro and read the answers before you meet.',
+      problem: 'Starting every session from memory',
+      solution: 'On Pro, a client record keeps private notes and booking history, so you pick up where you left off.',
     },
     {
       icon: Lock,
@@ -1826,7 +1826,7 @@ PROFESSION_LANDING.therapists = {
     },
     {
       q: 'Can I collect intake information before the first session?',
-      a: 'Yes. On Pro you can add custom intake fields to your booking form, so you read the client’s answers before you meet. Pro also keeps a client record with private notes and booking history.',
+      a: 'Custom intake fields on the booking form are not available yet. Pro keeps a client record with private notes and booking history.',
     },
     {
       q: 'How are client details kept confidential?',
