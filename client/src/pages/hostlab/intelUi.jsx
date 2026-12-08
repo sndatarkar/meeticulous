@@ -26,9 +26,10 @@ import { useMemo, useState } from 'react';
 import { ArrowDown, ArrowRight, ArrowUp, Info, Lock, TrendingDown, TrendingUp } from 'lucide-react';
 import { cn } from '../../components/dashboard/ui';
 import { inr } from './labUi';
+import { DEFAULT_THEME_COLOR } from '../../utils/themeUtils';
 
 export const C = {
-  series: '#960D32',
+  series: DEFAULT_THEME_COLOR,
   open: '#C68A12',
   alt: '#A12A47',
   grid: 'rgba(43, 10, 20, 0.09)',

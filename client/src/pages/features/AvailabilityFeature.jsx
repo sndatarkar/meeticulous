@@ -278,7 +278,7 @@ function WeekPanel({ variant }) {
             {messy && MESSY.filter((m) => m.d === d).map((m) => (
               <span
                 key={`${m.top}-${m.label}`}
-                className={`absolute rounded-[4px] border px-1 py-0.5 text-[9px] font-semibold leading-tight sm:text-[10px] ${m.clash ? 'border-[#201E1D]/30 bg-white text-ink' : 'border-dashed border-neutral-400 bg-neutral-200/80 text-neutral-600'}`}
+                className={`absolute rounded-[4px] border px-1 py-0.5 text-[9px] font-semibold leading-tight sm:text-[10px] ${m.clash ? 'border-ink/30 bg-white text-ink' : 'border-dashed border-neutral-400 bg-neutral-200/80 text-neutral-600'}`}
                 style={{ top: `${m.top}%`, height: `${m.h}%`, left: `${m.x}%`, width: '78%' }}
               >
                 {m.label}
@@ -493,7 +493,7 @@ export default function AvailabilityFeature() {
             <Reveal as="p" instant delay={0.05} className="mt-4 max-w-xl text-base leading-relaxed text-neutral-600 text-pretty">
               Your weekly hours, breaks, days off and a buffer between sessions, set one time. Your booking page only offers the hours you are actually free, every week, without you touching it.
             </Reveal>
-            <Reveal instant delay={0.1} className="mt-7 flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-6">
+            <Reveal instant delay={0.1} className="mt-7 flex items-center gap-3 sm:gap-6 max-sm:[&>a:first-child]:px-4 [&_svg]:shrink-0">
               <PrimaryCta>Start free <ArrowRight size={16} /></PrimaryCta>
               <a href="#buffer" className="inline-flex items-center gap-1.5 text-sm font-semibold hover:no-underline hover:opacity-80" style={{ color: TEAL }}>
                 Try the buffer maths <ArrowRight size={15} />

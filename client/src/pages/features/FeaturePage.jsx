@@ -39,10 +39,11 @@ import { HERO_FACES } from '../../components/home/images';
 import PageGuides from '../../components/common/PageGuides';
 import FeatureFaq from '../../components/features/FeatureFaq';
 import './featurePage.css';
+import { DEFAULT_THEME_COLOR } from '../../utils/themeUtils';
 
 const ROUTE = '/become-a-host';
 // Brand palette cycled for icon chips / borders so a page never reads one-note.
-const PALETTE = ['#960D32', '#E0506F', '#F6C35A', '#FF9FB0', '#EB93A6', '#C43A59'];
+const PALETTE = [DEFAULT_THEME_COLOR, '#E0506F', '#F6C35A', '#FF9FB0', '#EB93A6', '#C43A59'];
 const soft = (hex) => `color-mix(in srgb, ${hex} 14%, white)`;
 
 // Icon-name → component. featureData refers to icons by string.
@@ -312,7 +313,7 @@ function Timeline({ timeline }) {
           <svg className="fp-tl-center__shape" viewBox="-18 -18 476 386" preserveAspectRatio="none" aria-hidden="true">
             <defs>
               <linearGradient id={`tlGrad-${timeline.heading?.length}-${active}`} x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stopColor="#ffffff" />
+                <stop offset="0%" stopColor="var(--mt-white)" />
                 <stop offset="100%" stopColor={soft(color)} />
               </linearGradient>
             </defs>

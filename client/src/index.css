@@ -228,20 +228,20 @@ h2.font-sans:where(:not(.for-page *):not(.feature-page-dark *)) {
    Sidebar chrome stays permanently dark; ONLY content area switches. */
 .admin-shell {
   --adm-bg: #F6F7F9;
-  --adm-card: #ffffff;
+  --adm-card: var(--mt-white);
   --adm-card-hover: #fafafa;
   --adm-border: rgba(229, 231, 235, 0.8);
   --adm-text-1: #111827;
   --adm-text-2: #4b5563;
   --adm-text-3: #9ca3af;
-  --adm-accent: #960D32;
+  --adm-accent: var(--mt-maroon);
   --adm-th-bg: #f9fafb;
   --adm-hover: rgba(17, 24, 39, 0.045);
   --adm-header-bg: rgba(255, 255, 255, 0.95);
   --adm-ok: #15803d;      --adm-ok-bg: #f0fdf4;
   --adm-warn: #b45309;    --adm-warn-bg: #fffbeb;
   --adm-danger: #dc2626;  --adm-danger-bg: #fef2f2;
-  --adm-info: #960D32;    --adm-info-bg: #eff6ff;
+  --adm-info: var(--mt-maroon);    --adm-info-bg: #eff6ff;
 }
 .admin-shell.dark {
   --adm-bg: #0f0f10;
@@ -563,7 +563,7 @@ table {
     justify-content: center;
     border-radius: var(--btn-radius);
     background: var(--color-primary);
-    color: #ffffff;
+    color: var(--mt-white);
     font-weight: 700;
     box-shadow: 0 12px 26px rgba(46, 16, 101, 0.22);
   }
@@ -582,7 +582,7 @@ table {
     justify-content: center;
     border: var(--btn-border-width) solid var(--btn-border-color);
     border-radius: var(--btn-radius);
-    background: #ffffff;
+    background: var(--mt-white);
     color: var(--color-ink);
     font-weight: 700;
   }
@@ -648,7 +648,7 @@ button[role='switch'] {
 /* Calm neutral surface palette */
 .brand-bg-canvas { background: #F8FAFC; }
 .brand-bg-sand   { background: #F1F5F9; }
-.brand-ink       { color: #2B0A14; }
+.brand-ink       { color: var(--mt-ink); }
 .brand-muted     { color: #6b6b6b; }
 
 /* Hero ambient aura — soft warm wash on the flat canvas (no palette change).
@@ -843,7 +843,7 @@ button[role='switch'] {
 .onb-pulse-b { animation: onb-pulse-b .7s ease }
 .onb-shimmer {
   height: 10px; border-radius: 4px;
-  background: linear-gradient(90deg, #F5E9EC 0%, #FBF5F3 50%, #F5E9EC 100%);
+  background: linear-gradient(90deg, #F5E9EC 0%, var(--mt-cream) 50%, #F5E9EC 100%);
   background-size: 200% 100%; animation: onb-shimmer 1.1s linear infinite;
 }
 @media (prefers-reduced-motion: reduce) {

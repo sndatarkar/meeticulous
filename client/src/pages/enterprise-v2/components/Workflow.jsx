@@ -142,7 +142,7 @@ export function Workflow() {
             >
 
               <h2 className="workflowOrbit__title">
-                From inquiry
+                From inquiry{' '}
                 <br />
                 to insight.
               </h2>

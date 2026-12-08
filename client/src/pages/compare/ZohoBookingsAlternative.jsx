@@ -1,7 +1,7 @@
 // /compare/zoho-bookings-alternative — Meeticulous vs Zoho Bookings.
 //
 // Design system "Crimson & Cream": warm cream paper, charcoal ink, a deep
-// crimson used sparingly, Meeticulous orange for CTAs. Motif: flow diagrams
+// crimson used sparingly. Motif: flow diagrams
 // joined by dashed connector lines. Page mechanic: "Who handles the payment?",
 // a two-lane flow (Zoho Bookings vs Meeticulous) with a toggle.
 //
@@ -30,7 +30,6 @@ import { FREE_PLAN, PREMIUM_PLAN, PLAN_MATRIX } from '../../data/plans';
 import { TESTIMONIALS } from '../../data/testimonials';
 
 const SLUG = 'zoho-bookings-alternative';
-const START = '/become-a-host';
 const Z = COMPETITORS.zoho;
 
 const THEME = {
@@ -202,18 +201,6 @@ const SECTION = 'px-5 py-20 sm:px-8 lg:py-28';
 const CARD = 'rounded-[16px] border border-black/5 bg-white shadow-[0_8px_30px_rgba(26,26,26,0.04)]';
 const INLINE_LINK = 'font-semibold text-[color:var(--zb-crimson)] underline decoration-[color:var(--zb-line)] underline-offset-4 hover:decoration-[color:var(--zb-crimson)]';
 
-function StartCta({ slot, track }) {
-  return (
-    <Link
-      to={START}
-      onClick={() => track(slot)}
-      className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full bg-primary px-6 py-3 text-sm font-semibold text-white shadow-[0_8px_30px_rgba(194,61,0,0.22)] transition-opacity hover:no-underline hover:opacity-90"
-    >
-      Start free <ArrowRight size={16} aria-hidden />
-    </Link>
-  );
-}
-
 function Cell({ value }) {
   if (value == null) return <span className="text-[color:var(--zb-muted)]">Not listed</span>;
   return <span>{value}</span>;
@@ -325,7 +312,6 @@ function PaymentLanes() {
 
 export default function ZohoBookingsAlternative() {
   const utm = useUtm();
-  const track = (slot) => analytics.track(EVENTS.LP_CTA_CLICKED, { slug: SLUG, slot, ...utm });
   const canonical = `${SITE_URL}${Z.path}`;
 
   useEffect(() => {
@@ -366,7 +352,6 @@ export default function ZohoBookingsAlternative() {
               gateway. Every paid booking gets a GST invoice, and the {FREE_PLAN.name} plan costs {FREE_MO} a month.
             </p>
             <div className="mt-6 flex flex-wrap items-center gap-3">
-              <StartCta slot="hero" track={track} />
               <a href="#side-by-side" className="inline-flex min-h-[44px] items-center justify-center rounded-full border border-black/10 bg-white px-6 py-3 text-sm font-semibold text-[color:var(--zb-ink)] transition-opacity hover:no-underline hover:opacity-90">
                 See the side-by-side
               </a>
@@ -533,7 +518,6 @@ export default function ZohoBookingsAlternative() {
               </li>
             ))}
           </ol>
-          <div className="mt-12"><StartCta slot="switch" track={track} /></div>
         </div>
       </section>
 
@@ -584,7 +568,7 @@ export default function ZohoBookingsAlternative() {
         </div>
       </section>
 
-      {/* ═══════════ 10 · RELATED + FINAL CTA ═══════════ */}
+      {/* ═══════════ 10 · RELATED ═══════════ */}
       <section className="px-5 py-16 sm:px-8 lg:py-20">
         <div className="mx-auto max-w-6xl">
           <h2 className="font-heading text-2xl font-extrabold text-[color:var(--zb-ink)]">More <span className="text-primary-cta">comparisons</span></h2>
@@ -603,23 +587,6 @@ export default function ZohoBookingsAlternative() {
               </Link>
             </li>
           </ul>
-        </div>
-      </section>
-
-      <section className="bg-[var(--zb-ink)] px-5 py-20 sm:px-8 lg:py-28">
-        <div className="mx-auto max-w-3xl text-center">
-          <h2 className="font-heading text-4xl font-extrabold leading-[1.08] tracking-tight text-[#FBF6EE] sm:text-5xl">
-            Let clients pay when they book. <span className="text-primary">Start free.</span>
-          </h2>
-          <p className="mx-auto mt-5 max-w-xl text-base leading-relaxed text-[#FBF6EE]/75">
-            UPI and cards at checkout, a GST invoice on every paid booking, and payouts to your bank. {FREE_PLAN.name} costs {FREE_MO} a month.
-          </p>
-          <div className="mt-9 flex flex-col items-center justify-center gap-4 sm:flex-row sm:gap-6">
-            <StartCta slot="final" track={track} />
-            <Link to="/pricing" className="inline-flex min-h-[44px] items-center gap-1.5 text-sm font-semibold text-[#FBF6EE] hover:no-underline hover:opacity-80">
-              Compare plans and pricing <ArrowRight size={15} aria-hidden />
-            </Link>
-          </div>
         </div>
       </section>
     </main>

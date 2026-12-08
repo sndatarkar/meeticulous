@@ -158,7 +158,8 @@ Public:
   /:username/booking/:slug            Booking flow
   /:username/:slug                    Service detail (legacy)
   /:username/badges                   Badge showcase
-  /:username/product/:id              Product purchase
+  /:username/product/:id              Product detail (also /:username/products/:id)
+  /:username/product/:id/checkout     Free and paid product checkout
 
 Vendor onboarding (10 steps):
   /vendor-register → /vendor-register/:slug/verify → /password

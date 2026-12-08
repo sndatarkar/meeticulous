@@ -56,7 +56,7 @@ Quick fixes for the errors and hiccups you might run into. Still stuck after try
 
 **I can't upload a file / upload keeps failing.** Check the file meets the format and size limits, and your connection is stable, then retry. Don't refresh mid-upload.
 
-**My download link expired.** Secure product download links expire and have a download limit. For a fresh link, contact the host or Support. See [Buying digital products](/help/docs/buying-digital-products).
+**My download link expired.** Secure product download links expire and have a download limit. For a fresh link, use **Already purchased? Resend my download link** at product checkout. Contact Support if email verification or recovery fails. See [Buying digital products](/help/docs/buying-digital-products).
 
 ## Subscriptions and payouts (hosts)
 

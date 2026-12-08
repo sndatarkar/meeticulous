@@ -98,13 +98,13 @@ function ContextRail({ ctx, thread }) {
         <div className="mb-2 flex items-center justify-between">
           <p className="text-[11px] font-semibold uppercase tracking-wide adm-t3">Customer</p>
           {isHost && thread.user_id && (
-            <a href={`/admin/host360/${thread.user_id}`} target="_blank" rel="noreferrer" className="text-[11px] font-medium text-[#960D32] hover:underline">Open Host360 ↗</a>
+            <a href={`/admin/host360/${thread.user_id}`} target="_blank" rel="noreferrer" className="text-[11px] font-medium text-maroon hover:underline">Open Host360 ↗</a>
           )}
         </div>
         <div className="flex items-center gap-2.5">
           {/* Real photo when we have one; initials show through if it's missing/broken. */}
           <div className="relative h-9 w-9 shrink-0">
-            <div className="flex h-9 w-9 items-center justify-center rounded-full bg-[#FFF4EC] text-[13px] font-bold text-[#960D32]">
+            <div className="flex h-9 w-9 items-center justify-center rounded-full bg-maroon-50 text-[13px] font-bold text-maroon">
               {(p.name || '?').trim().slice(0, 2).toUpperCase()}
             </div>
             {p.photo && (
@@ -143,7 +143,7 @@ function ContextRail({ ctx, thread }) {
           : (
             <div className="flex flex-col gap-2">
               {ctx.bookings.map((b, i) => (
-                <div key={i} className="rounded-lg bg-[#faf9f7] p-2 text-[12px]">
+                <div key={i} className="rounded-lg bg-canvas p-2 text-[12px]">
                   <div className="flex items-center justify-between">
                     <code className="text-[11px] font-semibold adm-t2">{b.ref}</code>
                     <span className="adm-t3">{fmtDay(b.when)}</span>
@@ -164,7 +164,7 @@ function ContextRail({ ctx, thread }) {
             <div className="flex flex-col gap-2">
               <p className="text-[12px] font-medium adm-t2">{ctx.tickets.total} conversation{ctx.tickets.total > 1 ? 's' : ''}</p>
               {ctx.tickets.items.map((tk, i) => (
-                <div key={i} className="flex items-center justify-between gap-2 rounded-lg bg-[#faf9f7] p-2 text-[12px]">
+                <div key={i} className="flex items-center justify-between gap-2 rounded-lg bg-canvas p-2 text-[12px]">
                   <div className="min-w-0">
                     <p className="truncate adm-t1">{tk.subject || 'Conversation'}</p>
                     <p className="text-[11px] adm-t3"><code className="font-semibold">{tk.ref}</code> · {fmtDay(tk.at)}</p>
@@ -192,11 +192,11 @@ function Bubble({ m }) {
   return (
     <div className={'flex max-w-[82%] flex-col ' + (mine ? 'self-end items-end' : 'items-start')}>
       <div className={'rounded-2xl px-3 py-2 text-[13.5px] leading-relaxed ' + (
-        mine ? 'rounded-tr-sm bg-[#960D32] text-white'
+        mine ? 'rounded-tr-sm bg-maroon text-white'
           : isBot ? 'rounded-tl-sm bg-violet-50 text-gray-800'
-            : 'rounded-tl-sm bg-[#f0ede6] text-gray-800')}>
+            : 'rounded-tl-sm bg-neutral-100 text-gray-800')}>
         {!mine && (m.sender_name || isBot) && (
-          <p className={'mb-0.5 text-[11px] font-semibold ' + (isBot ? 'text-violet-700' : 'text-[#960D32]')}>
+          <p className={'mb-0.5 text-[11px] font-semibold ' + (isBot ? 'text-violet-700' : 'text-maroon')}>
             {isBot ? 'Tithi' : m.sender_name}
           </p>
         )}
@@ -362,7 +362,7 @@ export default function AdminSupportChat() {
       <div className="flex flex-col h-[calc(100dvh-6.5rem)] lg:h-[calc(100dvh-7.5rem)]">
         {/* Minimal contextual header — not a card. Back + ticket identity only. */}
         <div className="mb-2.5 flex flex-shrink-0 flex-wrap items-center gap-2 text-[12px]">
-          <button onClick={() => setSel(null)} className="text-sm font-medium text-[#960D32]">← Back to queue</button>
+          <button onClick={() => setSel(null)} className="text-sm font-medium text-maroon">← Back to queue</button>
           <span className="adm-border ml-1 border-l pl-2.5" />
           <code className="text-sm font-bold tracking-tight adm-t1">{t.reference}</code>
           <span className="adm-t3">· {who(t)}</span>
@@ -399,7 +399,7 @@ export default function AdminSupportChat() {
                 // Unassigned: no composer — take ownership first.
                 <div className="flex flex-col items-center gap-1.5 px-4 py-5">
                   <button onClick={assignToMe} disabled={assigning}
-                    className="rounded-lg bg-[#960D32] px-6 py-2.5 text-sm font-semibold text-white hover:brightness-95 disabled:opacity-40">
+                    className="rounded-lg bg-maroon px-6 py-2.5 text-sm font-semibold text-white hover:brightness-95 disabled:opacity-40">
                     {assigning ? 'Assigning…' : 'Assign to me'}
                   </button>
                   <p className="text-[12px] adm-t3">Take ownership of this conversation to start replying.</p>
@@ -412,7 +412,7 @@ export default function AdminSupportChat() {
                     {QUICK_REPLIES.map((q) => (
                       <button key={q.label} type="button" title={q.text} onClick={() => postReply(q.text)}
                         disabled={reply.busy}
-                        className="flex-shrink-0 whitespace-nowrap rounded-full bg-[#f0ede6] px-2 py-0.5 text-[11px] font-medium adm-t2 transition-colors hover:bg-[#FFE9DC] hover:text-[#960D32] disabled:opacity-40">
+                        className="flex-shrink-0 whitespace-nowrap rounded-full bg-neutral-100 px-2 py-0.5 text-[11px] font-medium adm-t2 transition-colors hover:bg-[#FFE9DC] hover:text-maroon disabled:opacity-40">
                         {q.label}
                       </button>
                     ))}
@@ -422,23 +422,23 @@ export default function AdminSupportChat() {
                     value={reply.body} onChange={(ev) => setReply((r) => ({ ...r, body: ev.target.value }))}
                     onKeyDown={(ev) => { if (ev.key === 'Enter' && !ev.shiftKey) send(ev); }}
                     rows={2} placeholder={`Reply to ${firstName}…`} aria-label="Reply"
-                    className="w-full resize-none rounded-lg border adm-border px-2.5 py-1.5 text-sm outline-none focus:border-[#960D32] focus:ring-0" />
+                    className="w-full resize-none rounded-lg border adm-border px-2.5 py-1.5 text-sm outline-none focus:border-maroon focus:ring-0" />
                   <div className="mt-2 flex items-center justify-end gap-2">
                     <button type="button" onClick={() => setResolveOpen((v) => !v)}
-                      className="rounded-lg border adm-border px-3 py-2 text-sm font-medium adm-t2 hover:border-[#960D32]">Resolve</button>
+                      className="rounded-lg border adm-border px-3 py-2 text-sm font-medium adm-t2 hover:border-maroon">Resolve</button>
                     <button type="submit" disabled={reply.busy || !reply.body.trim()}
-                      className="rounded-lg bg-[#960D32] px-4 py-2 text-sm font-medium text-white disabled:opacity-40">
+                      className="rounded-lg bg-maroon px-4 py-2 text-sm font-medium text-white disabled:opacity-40">
                       {reply.busy ? 'Sending…' : 'Send →'}
                     </button>
                   </div>
                   {resolveOpen && (
-                    <div className="mt-2 flex flex-wrap items-center gap-2 rounded-lg border adm-border bg-[#faf9f7] px-3 py-2">
+                    <div className="mt-2 flex flex-wrap items-center gap-2 rounded-lg border adm-border bg-canvas px-3 py-2">
                       <span className="text-xs font-medium adm-t2">Why did they need us?</span>
                       {/* MeetDropdown has no optgroups — the category rides as each option's sublabel. */}
                       <MeetDropdown size="sm" searchable ariaLabel="Resolution reason" className="w-64"
                         value={reasonCode} onChange={setReasonCode} placeholder="Select a reason…"
                         options={REASON_GROUPS.flatMap((g) => g.items.map((r) => ({ value: r.code, label: r.label, sublabel: g.category })))} />
-                      <button type="button" onClick={doResolve} disabled={!reasonCode} className="rounded-lg bg-[#960D32] px-2.5 py-1 text-xs font-medium text-white disabled:opacity-40">Resolve ticket</button>
+                      <button type="button" onClick={doResolve} disabled={!reasonCode} className="rounded-lg bg-maroon px-2.5 py-1 text-xs font-medium text-white disabled:opacity-40">Resolve ticket</button>
                       <button type="button" onClick={() => { setResolveOpen(false); setReasonCode(''); }} className="text-xs adm-t3">Cancel</button>
                     </div>
                   )}
@@ -470,7 +470,7 @@ export default function AdminSupportChat() {
         {FILTERS.map((f) => (
           <button key={f.id} onClick={() => setFilter(f.id)}
             className={'-mb-px border-b-2 pb-2 text-sm font-semibold transition-colors ' +
-              (filter === f.id ? 'border-[#960D32] text-[#960D32]' : 'border-transparent adm-t3 hover:adm-t1')}>
+              (filter === f.id ? 'border-maroon text-maroon' : 'border-transparent adm-t3 hover:adm-t1')}>
             {f.label}
           </button>
         ))}
@@ -499,14 +499,14 @@ export default function AdminSupportChat() {
                 const claimable = it._kind === 'thread' ? (it.status === 'waiting' || it.status === 'bot') : it.status === 'open';
                 const ageMins = it.at ? Math.max(0, Math.round((now - new Date(it.at).getTime()) / 60000)) : null;
                 // Left accent = urgency at a glance, scanning down the column.
-                const accent = lvl === 'breach' ? 'bg-rose-500' : it.waitingOnUs ? 'bg-[#960D32]' : it.agent ? 'bg-blue-500' : 'bg-gray-300';
+                const accent = lvl === 'breach' ? 'bg-rose-500' : it.waitingOnUs ? 'bg-maroon' : it.agent ? 'bg-blue-500' : 'bg-gray-300';
                 return (
                   <button key={`${it._kind}:${it.id}`}
                     onClick={() => (it._kind === 'thread' ? open(it.id) : setSelEsc(it.id))}
-                    className="group relative flex flex-col rounded border adm-border bg-white p-3 pl-3.5 text-left transition hover:border-[#960D32]">
+                    className="group relative flex flex-col rounded border adm-border bg-white p-3 pl-3.5 text-left transition hover:border-maroon">
                     <span className={'absolute left-0 top-2.5 bottom-2.5 w-[3px] rounded ' + accent} />
                     <div className="mb-1 flex items-center gap-1.5">
-                      <span className="flex h-[18px] w-[18px] items-center justify-center rounded bg-[#f0ede6] text-gray-500"
+                      <span className="flex h-[18px] w-[18px] items-center justify-center rounded bg-neutral-100 text-gray-500"
                         title={it._kind === 'thread' ? 'Dashboard chat' : 'Tithi widget escalation'}>
                         <Ic d={it._kind === 'thread' ? IC.chat : ICN.robot} size={11} />
                       </span>
@@ -514,7 +514,7 @@ export default function AdminSupportChat() {
                       {it.team === 'cxo' && <span className="rounded bg-violet-100 px-1.5 py-0.5 text-[9.5px] font-bold uppercase tracking-wide text-violet-700">CXO</span>}
                       {it.priority === 'high' && <span className="rounded bg-rose-100 px-1.5 py-0.5 text-[9.5px] font-bold uppercase tracking-wide text-rose-700">High</span>}
                       {mins != null && (
-                        <span className={'rounded px-1.5 py-0.5 text-[9.5px] font-bold uppercase tracking-wide ' + (lvl === 'breach' ? 'bg-rose-100 text-rose-700' : lvl === 'warn' ? 'bg-amber-50 text-amber-700' : 'bg-[#fff1e9] text-[#c2410c]')}>
+                        <span className={'rounded px-1.5 py-0.5 text-[9.5px] font-bold uppercase tracking-wide ' + (lvl === 'breach' ? 'bg-rose-100 text-rose-700' : lvl === 'warn' ? 'bg-amber-50 text-amber-700' : 'bg-[#fff1e9] text-action-dark')}>
                           {lvl === 'breach' ? `Overdue ${fmtWait(mins)}` : `Waiting ${fmtWait(mins)}`}
                         </span>
                       )}
@@ -527,7 +527,7 @@ export default function AdminSupportChat() {
                       <span>·</span>
                       {it.agent ? <span className="font-medium text-blue-600">{it.agent}</span> : <span>Unassigned</span>}
                       {it.unread > 0 && <span className="rounded bg-amber-100 px-1.5 py-0.5 text-[9.5px] font-bold text-amber-700">{it.unread} new</span>}
-                      <span className={'ml-auto rounded px-2 py-1 text-[11px] font-semibold ' + (claimable ? 'bg-[#960D32] text-white' : 'bg-gray-100 text-gray-500')}>
+                      <span className={'ml-auto rounded px-2 py-1 text-[11px] font-semibold ' + (claimable ? 'bg-maroon text-white' : 'bg-gray-100 text-gray-500')}>
                         {claimable ? 'Open & claim →' : it.agent ? 'View →' : 'Open →'}
                       </span>
                     </div>

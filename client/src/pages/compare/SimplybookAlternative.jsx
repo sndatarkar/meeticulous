@@ -1,6 +1,6 @@
 // /compare/simplybook-alternative — SimplyBook.me vs Meeticulous (Oct 2026 rebuild).
 //
-// Design system "Sky & Ink": pale sky + deep navy ink, Meeticulous orange on CTAs,
+// Design system "Sky & Ink": pale sky + deep navy ink,
 // a meter/gauge motif. Mechanics unique to this page: hero free-plan gauge ·
 // interactive booking-cap meter (range slider, deterministic default) · stepped
 // progress rail for the switch.
@@ -27,9 +27,9 @@ import { analytics, EVENTS } from '../../services/analytics';
 import { COMPETITORS, COMPETITOR_LIST, CHECKED_LABEL } from '../../data/competitors';
 import { FREE_PLAN, PREMIUM_PLAN, PLAN_MATRIX } from '../../data/plans';
 import { TESTIMONIALS } from '../../data/testimonials';
+import { DEFAULT_THEME_COLOR } from '../../utils/themeUtils';
 
 const SLUG = 'simplybook-alternative';
-const START = '/become-a-host';
 const SB = COMPETITORS.simplybook;
 const CANONICAL = `${SITE_URL}${SB.path}`;
 
@@ -53,7 +53,7 @@ const METER_DEFAULT = 40;
 
 /* ─────────────────────────────  PALETTE  ───────────────────────────── */
 
-const C = { sky: '#EAF3FB', skyDeep: '#CFE2F3', navy: '#12233F', navySoft: '#46587A', steel: '#3B6EA8', orange: '#960D32', onDark: '#FF9A66' };
+const C = { sky: '#EAF3FB', skyDeep: '#CFE2F3', navy: '#12233F', navySoft: '#46587A', steel: '#3B6EA8', orange: DEFAULT_THEME_COLOR, onDark: '#FF9A66' };
 const THEME = { '--sky': C.sky, '--sky-deep': C.skyDeep, '--navy': C.navy, '--navy-soft': C.navySoft, '--steel': C.steel };
 const CARD = 'rounded-[16px] border border-black/5 bg-white shadow-[0_8px_30px_rgba(18,35,63,0.05)]';
 const H2 = 'font-heading text-4xl font-extrabold leading-[1.08] tracking-tight text-[color:var(--navy)] sm:text-5xl';
@@ -170,19 +170,6 @@ const RELATED = COMPETITOR_LIST.filter((c) => c.key !== 'simplybook');
 const favicon = (domain) => `https://www.google.com/s2/favicons?domain=${domain}&sz=64`;
 
 /* ─────────────────────────────  PIECES  ───────────────────────────── */
-
-function StartCta({ slot, children = 'Start free' }) {
-  const utm = useUtm();
-  return (
-    <Link
-      to={START}
-      onClick={() => analytics.track(EVENTS.LP_CTA_CLICKED, { slug: SLUG, slot, ...utm })}
-      className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full bg-primary px-5 py-3 text-sm font-semibold text-white shadow-[0_8px_30px_rgba(194,61,0,0.22)] transition-opacity hover:text-white hover:no-underline hover:opacity-90"
-    >
-      {children} <ArrowRight size={16} aria-hidden="true" />
-    </Link>
-  );
-}
 
 // Semicircle meter, 0 → METER_MAX bookings a month. Thick steel zone = SimplyBook.me's free cap;
 // thin orange outer arc = Meeticulous's free plan, which runs the whole dial. Decorative: the
@@ -346,7 +333,6 @@ const SimplybookAlternative = () => {
               on {PREM} for {commission.premium} commission.
             </p>
             <div className="mt-6 flex flex-wrap items-center gap-3">
-              <StartCta slot="hero" />
               <a href="#side-by-side" className="inline-flex min-h-[44px] items-center rounded-full border border-[color:var(--sky-deep)] bg-white px-4 py-3 text-sm font-semibold text-[color:var(--navy)] hover:text-[color:var(--navy)] hover:no-underline hover:opacity-90">
                 See the comparison
               </a>
@@ -527,7 +513,6 @@ const SimplybookAlternative = () => {
               </li>
             ))}
           </ol>
-          <div className="mt-12"><StartCta slot="switch">Start free in 3 steps</StartCta></div>
         </div>
       </section>
 
@@ -572,7 +557,7 @@ const SimplybookAlternative = () => {
         </div>
       </section>
 
-      {/* ═══════════════ 10 · RELATED + FINAL CTA ═══════════════ */}
+      {/* ═══════════════ 10 · RELATED ═══════════════ */}
       <section aria-labelledby="related-title" className="border-t border-black/5 px-5 py-20 sm:px-8 lg:py-28">
         <div className="mx-auto max-w-6xl">
           <h2 id="related-title" className="font-heading text-2xl font-extrabold text-[color:var(--navy)]">More comparisons</h2>
@@ -590,23 +575,6 @@ const SimplybookAlternative = () => {
             See <Link to="/compare" className={LINK}>every booking tool compared side by side</Link>, or read{' '}
             <Link to="/blog/best-appointment-booking-apps-india" className={LINK}>our guide to appointment booking apps in India</Link>.
           </p>
-        </div>
-      </section>
-
-      <section aria-labelledby="final-title" className="bg-[color:var(--navy)] px-5 py-20 sm:px-8 lg:py-24">
-        <div className="mx-auto max-w-3xl text-center">
-          <h2 id="final-title" className="font-heading text-4xl font-extrabold leading-[1.08] tracking-tight text-white sm:text-5xl">
-            Start free, with <span style={{ color: C.onDark }}>no booking cap</span>
-          </h2>
-          <p className="mx-auto mt-4 max-w-xl text-[15px] leading-relaxed text-white/75">
-            {FREE} is free with {commission.free} commission per paid booking. {PREM} is {MONTHLY} a month for {commission.premium} commission.
-          </p>
-          <div className="mt-8 flex flex-wrap items-center justify-center gap-4">
-            <StartCta slot="final" />
-            <Link to="/pricing" className="inline-flex min-h-[44px] items-center py-3 text-sm font-semibold text-white underline underline-offset-2 hover:text-white hover:opacity-90">
-              Compare {FREE} and {PREM} pricing
-            </Link>
-          </div>
         </div>
       </section>
     </main>

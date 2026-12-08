@@ -631,7 +631,8 @@ function App() {
   // 'default' → normal footer rules; 'minimal' → a not-found error state asked
   // for the stripped footer, forced on even when it would normally be hidden.
   const [footerMode, setFooterMode] = useState('default');
-  const chromeValue = useMemo(() => ({ setChromeHidden, setFooterMode }), []);
+  const [serviceChrome, setServiceChrome] = useState(false);
+  const chromeValue = useMemo(() => ({ setChromeHidden, setFooterMode, setServiceChrome }), []);
 
   const hideNavbar =
     chromeHidden ||
@@ -666,6 +667,7 @@ function App() {
   // footer — CTA band + legal bar only, no link columns — so checkout stays focused.
   const isBookingPage = /^\/[^/]+\/booking\/[^/]+\/?$/.test(location.pathname);
 
+  const isProductPage = /^\/[^/]+\/products?\/[^/]+(?:\/checkout)?\/*$/i.test(location.pathname);
   const hideFooter = (hideNavbar || !!user || isAuthPage) && !isBookingPage;
 
   // Support bot rides along on public + host surfaces, but not admin, onboarding,
@@ -695,7 +697,7 @@ function App() {
       {!chromeHidden && (
         <ConsentBanner variant={location.pathname.startsWith('/lp') ? 'slim' : 'full'} />
       )}
-      {!hideNavbar && <Navbar />}
+      {!hideNavbar && <Navbar compact={serviceChrome} />}
       <Suspense fallback={<PageLoader />}>
         <Routes>
           {/* Public */}
@@ -1106,6 +1108,7 @@ function App() {
           {/* Catalog items: slug-only /:u/products/:slug and /:u/courses/:slug; the
               old singular paths redirect (LegacyCatalogRedirect + edge 301). */}
           <Route path="/:profileSlug/products/:productSlug" element={<ProductPurchase />} />
+          <Route path="/:profileSlug/products/:productSlug/checkout" element={<ProductPurchase key="product-checkout" checkoutPage />} />
           <Route path="/:username/courses/:slug" element={<CoursePage />} />
           <Route path="/:profileSlug/product/:key" element={<LegacyCatalogRedirect kind="products" />} />
           <Route path="/:profileSlug/course/:key" element={<LegacyCatalogRedirect kind="courses" />} />
@@ -1157,9 +1160,9 @@ function App() {
         </Routes>
       </Suspense>
       {!GUIDES_IN_PAGE.test(location.pathname) && <PageGuides pathname={location.pathname} />}
-      {footerMode === 'minimal'
+      {!isProductPage && !serviceChrome && (footerMode === 'minimal'
         ? !chromeHidden && !location.pathname.startsWith('/admin') && <Footer variant="minimal" />
-        : !hideFooter && <Footer variant={isBookingPage ? 'minimal' : 'full'} />}
+        : !hideFooter && <Footer variant={isBookingPage ? 'minimal' : 'full'} showSignupCta={!/^\/(?:how-it-works|enterprise)\/*$/i.test(location.pathname)} />)}
       </RouteErrorBoundary>
       {!hideBot && (
         <Suspense fallback={null}>

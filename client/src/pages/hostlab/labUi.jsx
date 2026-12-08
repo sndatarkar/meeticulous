@@ -24,6 +24,7 @@ import { cn } from '../../components/dashboard/ui';
 import MeetDropdown from '../../components/ui/MeetDropdown';
 import { optionsFromChildren } from '../../components/ui/selectChildren';
 import { pageMeta } from './nav';
+import { DEFAULT_THEME_COLOR } from '../../utils/themeUtils';
 
 /* ── Drawer ───────────────────────────────────────────────────────────────
  * Two bugs in the kit's Modal, both only visible once you close one.
@@ -352,7 +353,7 @@ export const Sparkline = ({ values, width = 62, height = 20 }) => {
   }, [values, width, height]);
   return (
     <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`} role="img" aria-label="Trend over the last 12 months" className="shrink-0">
-      <polyline points={d} fill="none" stroke="#960D32" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+      <polyline points={d} fill="none" stroke="var(--mt-maroon)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
 };
@@ -389,7 +390,7 @@ export const RankedBars = ({ rows, valueKey = 'views', labelKey = 'label', forma
  * source's count, share and name; tap again to clear back to the total. Donut
  * and legend sit side-by-side when the panel is wide and wrap to a column when
  * it is narrow, so one component serves mobile and desktop. ─────────────── */
-const DONUT_RAMP = ['#960D32', '#B83651', '#E0506F', '#F27D93', '#FF9FB0', '#C8B0B8'];
+const DONUT_RAMP = [DEFAULT_THEME_COLOR, '#B83651', '#E0506F', '#F27D93', '#FF9FB0', '#C8B0B8'];
 
 export const SourceDonut = ({ rows, valueKey = 'bookings', labelKey = 'label', stack = false }) => {
   const [active, setActive] = useState(null);

@@ -20,6 +20,8 @@
  *   skin        — 'studio' → photoStudioSkin.jsx · 'coworking' → coworkingSkin.jsx · 'conference' → conferenceSkin.jsx · 'driving' → drivingSkin.jsx · 'freelance' → freelanceSkin.jsx · 'language' → languageSkin.jsx · 'educator' → educatorSkin.jsx · 'creator' → creatorSkin.jsx
  */
 
+import { DEFAULT_THEME_COLOR } from '../../utils/themeUtils';
+
 export const V2_LANDING = {
   'driving-schools': {
     slug: 'driving-schools',
@@ -1499,8 +1501,8 @@ export const V2_LANDING = {
     design: {
       ink: '#2B0A14',
       accent: '#E0506F',
-      accentInk: '#960D32',
-      accentCta: '#960D32',
+      accentInk: DEFAULT_THEME_COLOR,
+      accentCta: DEFAULT_THEME_COLOR,
       wash: '#FFE4EA',
       surfaceDark: '#7A0A28',
       canvas: '#FBF5F3',

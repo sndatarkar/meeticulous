@@ -26,11 +26,12 @@
 // Legacy --ca-* CSS var names are kept (cosmetic) so shared classNames stay
 // valid; values are retuned to a charcoal-slate + amber "corporate" palette.
 
+import IndustryNavbar, { NavLink } from './IndustryNavbar';
 import { useState, useRef, useLayoutEffect, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
-  ArrowRight, Check, Menu, X, Plus, Star,
+  ArrowRight, Check, X, Plus, Star,
   CalendarCheck, LayoutDashboard,
   Wallet, BellRing,
   Users,Landmark,
@@ -186,11 +187,6 @@ const FOOTER_COLS = [
 ];
 
 /* ─────────────────────────────  PRIMITIVES  ────────────────────────────── */
-
-function NavLink({ item, className, onClick }) {
-  if (item.to) return <Link to={item.to} className={className} onClick={onClick}>{item.label}</Link>;
-  return <a href={item.href} className={className} onClick={onClick}>{item.label}</a>;
-}
 
 function CtaButton({ to, children, variant = 'solid', className = '' }) {
   const base = 'inline-flex items-center justify-center gap-2 rounded-full px-6 py-3.5 text-sm font-semibold transition-all hover:no-underline';
@@ -491,7 +487,6 @@ function FaqAccordion() {
 
 export default function BusinessConsultants() {
   useLenis();
-  const [menuOpen, setMenuOpen] = useState(false);
   const [yearly, setYearly] = useState(true);
 
   // Keep the hero exactly as tall as the viewport below the sticky nav, so it
@@ -562,46 +557,7 @@ export default function BusinessConsultants() {
       />
 
       {/* ═══════════════ 1 · NAV ═══════════════ */}
-      <header ref={headerRef} className="sticky top-0 z-50 border-b border-black/5 bg-white/85 backdrop-blur-md">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-3.5 sm:px-8">
-          <Link to="/" className="flex items-center gap-2 hover:no-underline" aria-label="Meeticulous — home">
-            <img src="/favicon.svg" alt="" className="h-7 w-7 rounded-md" onError={(e) => { e.currentTarget.style.display = 'none'; }} />
-            <span className="font-heading text-[15px] font-extrabold tracking-tight text-[color:var(--ca-primary)]">Meeticulous</span>
-          </Link>
-
-          <nav className="hidden items-center gap-7 lg:flex">
-            {NAV.map((item) => (
-              <NavLink key={item.label} item={item} className="text-sm font-medium text-[color:var(--ca-ink)] transition-colors hover:text-[color:var(--ca-primary)] hover:no-underline" />
-            ))}
-          </nav>
-
-          <div className="hidden items-center gap-4 lg:flex">
-            <Link to={LOGIN} className="text-sm font-semibold text-[color:var(--ca-ink)] hover:text-[color:var(--ca-primary)] hover:no-underline">Login</Link>
-            <CtaButton to={START} className="!px-5 !py-2.5">Start for Free <ArrowRight size={15} /></CtaButton>
-          </div>
-
-          <button type="button" className="lg:hidden" aria-label="Menu" onClick={() => setMenuOpen((v) => !v)}>
-            {menuOpen ? <X size={22} /> : <Menu size={22} />}
-          </button>
-        </div>
-
-        {/* mobile menu */}
-        <AnimatePresence>
-          {menuOpen && (
-            <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden border-t border-black/5 bg-white lg:hidden">
-              <div className="flex flex-col gap-1 px-5 py-4">
-                {NAV.map((item) => (
-                  <NavLink key={item.label} item={item} onClick={() => setMenuOpen(false)} className="rounded-lg px-2 py-2.5 text-sm font-medium text-[color:var(--ca-ink)] hover:bg-[color:var(--ca-cream)] hover:no-underline" />
-                ))}
-                <div className="mt-2 flex items-center gap-3 border-t border-black/5 pt-3">
-                  <Link to={LOGIN} className="flex-1 rounded-[16px] border-2 border-black/10 py-2.5 text-center text-sm font-semibold text-[color:var(--ca-ink)] hover:no-underline">Login</Link>
-                  <CtaButton to={START} className="flex-1">Start for Free <ArrowRight size={15} /></CtaButton>
-                </div>
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </header>
+      <IndustryNavbar items={NAV} startTo={START} loginTo={LOGIN} headerRef={headerRef} />
 
       {/* ═══════════════ 2 · HERO (split business editorial) ═══════════════ */}
       <section id="top" className="relative overflow-hidden bg-white">
@@ -635,7 +591,7 @@ export default function BusinessConsultants() {
                 >
                   Create a Free Account <ArrowRight size={16} />
                 </Link>
-                <Link to="/contact" className="group inline-flex items-center gap-1.5 text-sm font-semibold text-[color:var(--ca-ink)] transition-colors hover:text-[color:var(--ca-primary)] hover:no-underline">
+                <Link to="/team/book-a-demo-for-meeticulous" className="group inline-flex items-center gap-1.5 text-sm font-semibold text-[color:var(--ca-ink)] transition-colors hover:text-[color:var(--ca-primary)] hover:no-underline">
                   Book A Demo <ArrowRight size={15} className="transition-transform group-hover:translate-x-0.5" />
                 </Link>
               </Reveal>
@@ -797,7 +753,7 @@ export default function BusinessConsultants() {
 
           <div className="mx-auto mt-12 max-w-4xl overflow-hidden rounded-[16px] border border-black/[0.08] bg-white shadow-[0_14px_40px_-24px_rgba(15,23,42,0.25)]">
             <div className="grid grid-cols-2 border-b-2" style={{ borderColor: 'var(--ca-primary)' }}>
-              <div className="flex items-center gap-2 px-5 py-4 sm:px-6"><X size={16} className="text-[#DC2626]" /><span className="font-heading text-sm font-bold text-neutral-500">The old way</span></div>
+              <div className="flex items-center gap-2 px-5 py-4 sm:px-6"><X size={16} className="text-error-fg" /><span className="font-heading text-sm font-bold text-neutral-500">The old way</span></div>
               <div className="flex items-center gap-2 border-l border-black/[0.06] px-5 py-4 sm:px-6" style={{ background: 'var(--ca-primary)' }}><Check size={16} style={{ color: AMBER }} /><span className="font-heading text-sm font-bold text-white">With Meeticulous</span></div>
             </div>
             {OLD_WAY.map((o, i) => (
@@ -839,10 +795,10 @@ export default function BusinessConsultants() {
           </Reveal>
 
           <div className="relative mx-auto mt-10 max-w-3xl">
-            <div className="relative grid gap-5 sm:grid-cols-2 sm:gap-6">
+            <div className="relative grid auto-rows-fr gap-5 sm:grid-cols-2 sm:gap-6">
               {/* Starter (free) */}
               <Reveal>
-                <div className="flex h-full flex-col rounded-[18px] border border-black/[0.08] bg-white p-7">
+                <div className="flex h-full min-h-[32rem] flex-col rounded-[18px] border border-black/[0.08] bg-white p-7">
                   <div className="font-heading text-lg font-bold">{FREE_PLAN.name}</div>
                   <p className="mt-1 text-sm text-neutral-500">Everything you need to get booked.</p>
                   <div className="mt-6 flex items-end gap-1">
@@ -851,7 +807,7 @@ export default function BusinessConsultants() {
                     <span className="pb-2 text-sm text-neutral-500">/month</span>
                   </div>
                   <p className="mt-1.5 text-xs font-semibold text-neutral-500">Free forever · 9% per booking</p>
-                  <ul className="mt-6 flex flex-col gap-3">
+                  <ul className="mt-6 flex flex-col gap-3 flex-1">
                     {FREE_PLAN.features.slice(0, 5).map((f) => (
                       <li key={f} className="flex items-start gap-2.5 text-sm text-neutral-600">
                         <Check size={16} className="mt-0.5 shrink-0" style={{ color: 'var(--ca-accent)' }} />
@@ -865,7 +821,7 @@ export default function BusinessConsultants() {
 
               {/* Pro (premium) — recommended */}
               <Reveal delay={0.08}>
-                <div className="relative flex h-full flex-col overflow-hidden rounded-[18px] border-2 bg-white p-7 shadow-[0_24px_60px_-30px_rgba(16,24,40,0.14)]" style={{ borderColor: 'var(--ca-primary)' }}>
+                <div className="relative flex h-full min-h-[32rem] flex-col overflow-hidden rounded-[18px] border-2 bg-white p-7 shadow-[0_24px_60px_-30px_rgba(16,24,40,0.14)]" style={{ borderColor: 'var(--ca-primary)' }}>
                   <span aria-hidden className="absolute inset-x-0 top-0 h-1" style={{ background: 'linear-gradient(90deg, var(--ca-primary), #B45309)' }} />
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
@@ -882,7 +838,7 @@ export default function BusinessConsultants() {
                     {yearly && <span className="pb-2 ml-1 text-sm text-neutral-500 line-through">₹{PREMIUM_PLAN.monthly}</span>}
                   </div>
                   <p className="mt-1.5 text-xs font-semibold text-neutral-500">{yearly ? `Billed ₹${PREMIUM_PLAN.yearly.toLocaleString('en-IN')}/year · GST included` : 'Billed monthly · GST included'}</p>
-                  <ul className="mt-6 flex flex-col gap-3">
+                  <ul className="mt-6 flex flex-col gap-3 flex-1">
                     <li className="flex items-start gap-2.5 text-sm font-semibold" style={{ color: 'var(--ca-ink)' }}>
                       <Check size={16} className="mt-0.5 shrink-0" style={{ color: 'var(--ca-primary)' }} />
                       <span>Everything in Free</span>
@@ -995,7 +951,7 @@ export default function BusinessConsultants() {
       </section>
 
       {/* ═══════════════ 17 · FOOTER ═══════════════ */}
-      <footer className="border-t border-black/5 px-5 py-16 sm:px-8" style={{ background: '#ffffff' }}>
+      <footer className="border-t border-black/5 px-5 py-16 sm:px-8" style={{ background: "var(--mt-white)" }}>
         <div className="mx-auto max-w-7xl">
           <div className="grid gap-10 lg:grid-cols-[1.4fr_repeat(4,1fr)]">
             <div>

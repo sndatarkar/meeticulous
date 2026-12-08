@@ -1,5 +1,4 @@
 import { motion } from 'framer-motion'
-import { ArrowRight } from 'lucide-react'
 
 export function Hero() {
   return (
@@ -28,23 +27,6 @@ export function Hero() {
               locations, bookings, payments, and customer communication through
               an appointment booking platform designed around their workflow.
             </p>
-
-            <div className="enterpriseHero__actions">
-              <a
-                href="#contact"
-                className="enterpriseHero__button enterpriseHero__button--primary"
-              >
-                Talk to Enterprise Sales
-                <ArrowRight size={19} />
-              </a>
-
-              <a
-                href="#demo"
-                className="enterpriseHero__button enterpriseHero__button--secondary"
-              >
-                Book a Demo
-              </a>
-            </div>
           </motion.div>
 
           <motion.div

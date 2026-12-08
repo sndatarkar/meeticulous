@@ -175,7 +175,7 @@ function PrimaryCta({ to = START, children, onDark = true }) {
 
 function ProTag({ className = '' }) {
   return (
-    <span className={`inline-flex items-center gap-1 rounded-full border border-white/15 px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.08em] text-[#F6E3C6]/70 ${className}`}>
+    <span className={`inline-flex items-center gap-1 rounded-full border border-white/15 px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.08em] text-cream/70 ${className}`}>
       <Lock size={9} aria-hidden /> {PREMIUM_PLAN.name}
     </span>
   );
@@ -202,7 +202,7 @@ function ReminderPhone() {
     <div className="mx-auto w-full max-w-[30rem]">
       <div className="overflow-hidden rounded-[16px] border border-white/10 shadow-[0_40px_80px_-30px_rgba(0,0,0,0.7)]" style={{ background: CHAT_BG }}>
         <div className="flex items-center gap-3 px-4 py-3" style={{ background: CHAT_BUBBLE }}>
-          <span className="flex h-8 w-8 items-center justify-center rounded-full font-heading text-xs font-extrabold" style={{ background: PURPLE, color: '#FFFFFF' }}>BS</span>
+          <span className="flex h-8 w-8 items-center justify-center rounded-full font-heading text-xs font-extrabold" style={{ background: PURPLE, color: "var(--mt-white)" }}>BS</span>
           <div className="min-w-0">
             <div className="truncate text-sm font-semibold text-[#E9EDEF]">Meeticulous</div>
             <div className="text-[11px] text-[#E9EDEF]/55">Business account</div>
@@ -229,19 +229,19 @@ function ReminderPhone() {
             type="button"
             aria-pressed={step === i}
             onClick={() => { setStep(i); setPaused(true); }}
-            className={`flex flex-col items-start gap-1 rounded-[6px] border px-3 py-2 text-left text-xs font-semibold transition-colors ${step === i ? 'border-transparent' : 'border-white/10 text-[#F6E3C6]/70 hover:border-white/25 hover:text-[#F6E3C6]'}`}
+            className={`flex flex-col items-start gap-1 rounded-[6px] border px-3 py-2 text-left text-xs font-semibold transition-colors ${step === i ? 'border-transparent' : 'border-white/10 text-cream/70 hover:border-white/25 hover:text-cream'}`}
             style={step === i ? { background: PURPLE, color: '#FFFFFF' } : undefined}
           >
             {m.marker}
             {m.active && (
-              <span className={`text-[10px] font-bold uppercase tracking-[0.06em] ${step === i ? 'text-white/70' : 'text-[#F6E3C6]/50'}`}>
+              <span className={`text-[10px] font-bold uppercase tracking-[0.06em] ${step === i ? 'text-white/70' : 'text-cream/50'}`}>
                 {PREMIUM_PLAN.name} only
               </span>
             )}
           </button>
         ))}
       </div>
-      <p className="mt-3 text-center text-[11px] text-[#F6E3C6]/45">Illustration of the messages a client receives. Real wording may differ.</p>
+      <p className="mt-3 text-center text-[11px] text-cream/45">Illustration of the messages a client receives. Real wording may differ.</p>
     </div>
   );
 }
@@ -271,7 +271,7 @@ function PlanToggle() {
             type="button"
             aria-pressed={plan === p.k}
             onClick={() => setPlan(p.k)}
-            className={`flex-1 rounded-[5px] px-4 py-2.5 text-sm font-semibold transition-colors ${plan === p.k ? '' : 'text-[#F6E3C6]/65 hover:text-[#F6E3C6]'}`}
+            className={`flex-1 rounded-[5px] px-4 py-2.5 text-sm font-semibold transition-colors ${plan === p.k ? '' : 'text-cream/65 hover:text-cream'}`}
             style={plan === p.k ? { background: PURPLE, color: '#FFFFFF' } : undefined}
           >
             {p.name}
@@ -292,8 +292,8 @@ function PlanToggle() {
             >
               <span className="font-heading text-sm font-extrabold tabular-nums" style={{ color: on ? GREEN : 'rgba(246,227,198,0.3)' }}>{String(i + 1).padStart(2, '0')}</span>
               <div className="min-w-0">
-                <div className={`font-heading text-[15px] font-bold ${on ? 'text-[#F6E3C6]' : 'text-[#F6E3C6]/35'}`}>{f.label}</div>
-                <div className={`mt-0.5 text-xs ${on ? 'text-[#F6E3C6]/60' : 'text-[#F6E3C6]/30'}`}>{f.when}{note ? `. ${note}` : ''}</div>
+                <div className={`font-heading text-[15px] font-bold ${on ? 'text-cream' : 'text-cream/35'}`}>{f.label}</div>
+                <div className={`mt-0.5 text-xs ${on ? 'text-cream/60' : 'text-cream/30'}`}>{f.when}{note ? `. ${note}` : ''}</div>
               </div>
               {on ? (
                 <span className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-bold" style={{ background: 'rgba(142,91,199,0.14)', color: GREEN }}>
@@ -306,7 +306,7 @@ function PlanToggle() {
           );
         })}
       </ol>
-      <p className="mx-auto mt-8 max-w-2xl text-center text-sm leading-relaxed text-[#F6E3C6]/65">
+      <p className="mx-auto mt-8 max-w-2xl text-center text-sm leading-relaxed text-cream/65">
         {PREMIUM_PLAN.name} is ₹{PREMIUM_PLAN.monthly} a month or ₹{PREMIUM_PLAN.yearly.toLocaleString('en-IN')} a year, GST included, with 0% commission on your bookings.
         {' '}<Link to="/pricing" className="font-semibold underline decoration-white/30 underline-offset-4 hover:decoration-white" style={{ color: GREEN }}>Compare plans</Link>
       </p>
@@ -338,7 +338,7 @@ export default function NotificationsFeature() {
   });
 
   return (
-    <main className="feature-page-dark overflow-x-clip bg-[#241B33] text-[#F6E3C6]">
+    <main className="feature-page-dark overflow-x-clip bg-[#241B33] text-cream">
       <Seo
         title={seo.title}
         description={seo.description}
@@ -358,22 +358,22 @@ export default function NotificationsFeature() {
         <div aria-hidden className="pointer-events-none absolute -left-40 top-10 h-[28rem] w-[28rem] rounded-full blur-3xl" style={{ background: 'radial-gradient(closest-side, rgba(142,91,199,0.12), transparent)' }} />
         <div className="relative mx-auto grid w-full max-w-6xl items-start gap-10 lg:items-center lg:gap-14 lg:grid-cols-[1fr_1fr]">
           <div>
-            <nav aria-label="Breadcrumb" className="text-xs text-[#F6E3C6]/55">
-              <Link to="/" className="text-[#F6E3C6]/55 hover:text-[#F6E3C6] hover:no-underline">Home</Link>
+            <nav aria-label="Breadcrumb" className="text-xs text-cream/55">
+              <Link to="/" className="text-cream/55 hover:text-cream hover:no-underline">Home</Link>
               <span aria-hidden className="mx-2">/</span>
               <span>Features</span>
               <span aria-hidden className="mx-2">/</span>
-              <span aria-current="page" className="text-[#F6E3C6]/85">Notifications</span>
+              <span aria-current="page" className="text-cream/85">Notifications</span>
             </nav>
-            <Reveal as="h1" instant className="mt-4 font-heading text-[clamp(2.1rem,3.7vw,3.2rem)] font-extrabold uppercase leading-[0.95] tracking-[-0.03em] text-[#F6E3C6]">
+            <Reveal as="h1" instant className="mt-4 font-heading text-[clamp(2.1rem,3.7vw,3.2rem)] font-extrabold uppercase leading-[0.95] tracking-[-0.03em] text-cream">
               The appointment reminder system that <span style={{ color: GREEN }}>texts clients for you.</span>
             </Reveal>
-            <Reveal as="p" instant delay={0.05} className="mt-4 max-w-xl text-base leading-relaxed text-[#F6E3C6]/75 lg:text-[17px]">
+            <Reveal as="p" instant delay={0.05} className="mt-4 max-w-xl text-base leading-relaxed text-cream/75 lg:text-[17px]">
               Automated WhatsApp and email reminders for coaches, therapists, tutors and consultants in India. Every booking is confirmed, reminded and followed up without you typing a word.
             </Reveal>
-            <Reveal instant delay={0.1} className="mt-7 flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-6">
+            <Reveal instant delay={0.1} className="mt-7 flex items-center gap-3 sm:gap-6 max-sm:[&>a:first-child]:px-4 [&_svg]:shrink-0">
               <PrimaryCta>Start free <ArrowRight size={16} /></PrimaryCta>
-              <a href="#plans" className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#F6E3C6] hover:no-underline hover:opacity-80">
+              <a href="#plans" className="inline-flex items-center gap-1.5 text-sm font-semibold text-cream hover:no-underline hover:opacity-80">
                 See what fires on each plan <ArrowRight size={15} />
               </a>
             </Reveal>
@@ -391,8 +391,8 @@ export default function NotificationsFeature() {
             <Reveal key={p.n} delay={i * 0.05} className="flex min-h-[11rem] flex-col justify-between sm:aspect-square rounded-[24px] border border-white/10 bg-[#2F2442] p-4 sm:p-6">
               <span className="font-heading text-4xl font-extrabold tabular-nums sm:text-6xl" style={{ color: GREEN }}>{p.n}</span>
               <div>
-                <div className="font-heading text-lg font-extrabold leading-tight text-[#F6E3C6] sm:text-2xl">{p.big}</div>
-                <p className="mt-1.5 text-xs leading-snug text-[#F6E3C6]/60 sm:text-sm">{p.small}</p>
+                <div className="font-heading text-lg font-extrabold leading-tight text-cream sm:text-2xl">{p.big}</div>
+                <p className="mt-1.5 text-xs leading-snug text-cream/60 sm:text-sm">{p.small}</p>
               </div>
             </Reveal>
           ))}
@@ -400,7 +400,7 @@ export default function NotificationsFeature() {
       </section>
 
       {/* ═══════════════ 3 · WITHOUT vs WITH (light: hand-typed bubbles vs automated log) ═══════════════ */}
-      <section className="bg-[#F6E3C6] px-5 py-20 text-[#241B33] sm:px-8 lg:py-28">
+      <section className="bg-cream px-5 py-20 text-[#241B33] sm:px-8 lg:py-28">
         <div className="mx-auto max-w-6xl">
           <Reveal as="h2" className="max-w-3xl font-heading text-4xl font-extrabold leading-[1.05] tracking-tight text-[#241B33] sm:text-5xl">
             Stop texting every client <span style={{ color: GREEN_INK }}>by hand.</span>
@@ -424,7 +424,7 @@ export default function NotificationsFeature() {
               </p>
             </Reveal>
 
-            <Reveal delay={0.06} className="rounded-[24px] bg-[#241B33] p-6 text-[#F6E3C6] sm:p-8">
+            <Reveal delay={0.06} className="rounded-[24px] bg-[#241B33] p-6 text-cream sm:p-8">
               <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.18em]" style={{ color: GREEN }}>
                 <Check size={14} aria-hidden /> Meeticulous, automatically
               </div>
@@ -432,11 +432,11 @@ export default function NotificationsFeature() {
                 {AUTOMATED.map((a) => (
                   <li key={a.t} className="flex items-center gap-3.5 rounded-[16px] border border-white/10 px-4 py-3.5">
                     <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[16px]" style={{ background: 'rgba(142,91,199,0.14)', color: GREEN }}><a.icon size={17} aria-hidden /></span>
-                    <span className="text-sm font-medium text-[#F6E3C6]">{a.t}</span>
+                    <span className="text-sm font-medium text-cream">{a.t}</span>
                   </li>
                 ))}
               </ul>
-              <p className="mt-6 border-t border-white/10 pt-5 text-sm leading-relaxed text-[#F6E3C6]/65">
+              <p className="mt-6 border-t border-white/10 pt-5 text-sm leading-relaxed text-cream/65">
                 You set up your booking page once. Every message after that sends itself.
               </p>
             </Reveal>
@@ -447,16 +447,16 @@ export default function NotificationsFeature() {
       {/* ═══════════════ 4 · HOW IT WORKS (dark numbered cards) ═══════════════ */}
       <section className="px-5 py-20 sm:px-8 lg:py-28">
         <div className="mx-auto max-w-6xl">
-          <Reveal as="h2" className="font-heading text-4xl font-extrabold leading-[1.05] tracking-tight text-[#F6E3C6] sm:text-5xl lg:whitespace-nowrap">
+          <Reveal as="h2" className="font-heading text-4xl font-extrabold leading-[1.05] tracking-tight text-cream sm:text-5xl lg:whitespace-nowrap">
             One booking. <span style={{ color: GREEN }}>Every message after it.</span>
           </Reveal>
           <ol className="mt-14 grid gap-5 sm:gap-6 md:grid-cols-2 lg:grid-cols-4">
             {STEPS.map((s, i) => (
               <Reveal as="li" key={s.title} delay={i * 0.05} className="flex flex-col rounded-[24px] border border-white/10 bg-[#2F2442] p-6 sm:p-7">
-                <span className="font-heading text-6xl font-extrabold leading-none tabular-nums text-[#F6E3C6]/10">{String(i + 1).padStart(2, '0')}</span>
+                <span className="font-heading text-6xl font-extrabold leading-none tabular-nums text-cream/10">{String(i + 1).padStart(2, '0')}</span>
                 <span className="mt-5 h-1 w-10 rounded-full" style={{ background: GREEN }} aria-hidden />
-                <h3 className="mt-5 font-heading text-xl font-bold text-[#F6E3C6]">{s.title}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-[#F6E3C6]/65">{s.desc}</p>
+                <h3 className="mt-5 font-heading text-xl font-bold text-cream">{s.title}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-cream/65">{s.desc}</p>
               </Reveal>
             ))}
           </ol>
@@ -473,7 +473,7 @@ export default function NotificationsFeature() {
       </section>
 
       {/* ═══════════════ 5 · CAPABILITIES (light: channel × event matrix) ═══════════════ */}
-      <section className="bg-[#F6E3C6] px-5 py-20 text-[#241B33] sm:px-8 lg:py-28">
+      <section className="bg-cream px-5 py-20 text-[#241B33] sm:px-8 lg:py-28">
         <div className="mx-auto max-w-6xl">
           <Reveal as="h2" className="max-w-3xl font-heading text-4xl font-extrabold leading-[1.05] tracking-tight text-[#241B33] sm:text-5xl">
             Every event, <span style={{ color: GREEN_INK }}>every channel.</span>
@@ -507,7 +507,7 @@ export default function NotificationsFeature() {
                     <td className="px-4 py-4"><Cell v={r.email} /></td>
                     <td className="px-4 py-4 text-neutral-600">{r.who}</td>
                     <td className="px-5 py-4">
-                      <span className={`inline-flex rounded-full px-2.5 py-1 text-[11px] font-bold ${r.plan === BOTH ? 'bg-[#8E5BC7]/10 text-[#8E5BC7]' : 'bg-[#241B33] text-[#F6E3C6]'}`}>{r.plan}</span>
+                      <span className={`inline-flex rounded-full px-2.5 py-1 text-[11px] font-bold ${r.plan === BOTH ? 'bg-[#8E5BC7]/10 text-[#8E5BC7]' : 'bg-[#241B33] text-cream'}`}>{r.plan}</span>
                     </td>
                   </tr>
                 ))}
@@ -534,10 +534,10 @@ export default function NotificationsFeature() {
       <section id="plans" className="scroll-mt-20 px-5 py-20 sm:px-8 lg:py-28">
         <div className="mx-auto max-w-3xl">
           <div className="text-center">
-            <Reveal as="h2" className="font-heading text-4xl font-extrabold leading-[1.05] tracking-tight text-[#F6E3C6] sm:text-5xl">
+            <Reveal as="h2" className="font-heading text-4xl font-extrabold leading-[1.05] tracking-tight text-cream sm:text-5xl">
               Flip the plan. <span style={{ color: GREEN }}>See what fires.</span>
             </Reveal>
-            <Reveal as="p" delay={0.05} className="mx-auto mt-5 max-w-2xl text-base leading-relaxed text-[#F6E3C6]/70">
+            <Reveal as="p" delay={0.05} className="mx-auto mt-5 max-w-2xl text-base leading-relaxed text-cream/70">
               {FREE_PLAN.name} covers the essentials for free. {PREMIUM_PLAN.name} adds the last-call reminder, reschedule alerts and rebook nudges.
             </Reveal>
           </div>
@@ -550,14 +550,14 @@ export default function NotificationsFeature() {
         <section className="border-t border-white/10 bg-[#2F2442] px-5 py-20 sm:px-8 lg:py-28">
           <div className="mx-auto max-w-6xl">
             <Reveal as="figure" className="max-w-4xl">
-              <blockquote className="font-heading text-[clamp(1.9rem,4.4vw,3.4rem)] font-extrabold leading-[1.1] tracking-tight text-[#F6E3C6]">
+              <blockquote className="font-heading text-[clamp(1.9rem,4.4vw,3.4rem)] font-extrabold leading-[1.1] tracking-tight text-cream">
                 <span style={{ color: GREEN }}>&ldquo;</span>{QUOTES[0].quote}<span style={{ color: GREEN }}>&rdquo;</span>
               </blockquote>
               <figcaption className="mt-8 flex items-center gap-4">
                 <img src={QUOTES[0].avatar} alt="" loading="lazy" className="h-12 w-12 rounded-full object-cover" />
                 <div>
-                  <div className="font-semibold text-[#F6E3C6]">{QUOTES[0].name}</div>
-                  <div className="text-sm text-[#F6E3C6]/55">{QUOTES[0].role}</div>
+                  <div className="font-semibold text-cream">{QUOTES[0].name}</div>
+                  <div className="text-sm text-cream/55">{QUOTES[0].role}</div>
                 </div>
               </figcaption>
             </Reveal>
@@ -565,12 +565,12 @@ export default function NotificationsFeature() {
               <div className="mt-14 grid gap-5 sm:gap-6 md:grid-cols-2">
                 {QUOTES.slice(1).map((t, i) => (
                   <Reveal as="figure" key={t.name} delay={i * 0.05} className="rounded-[24px] border border-white/10 p-6 sm:p-7">
-                    <blockquote className="text-[15px] leading-relaxed text-[#F6E3C6]/85">&ldquo;{t.quote}&rdquo;</blockquote>
+                    <blockquote className="text-[15px] leading-relaxed text-cream/85">&ldquo;{t.quote}&rdquo;</blockquote>
                     <figcaption className="mt-5 flex items-center gap-3">
                       <img src={t.avatar} alt="" loading="lazy" className="h-9 w-9 rounded-full object-cover" />
                       <div className="text-sm">
-                        <div className="font-semibold text-[#F6E3C6]">{t.name}</div>
-                        <div className="text-[#F6E3C6]/55">{t.role}</div>
+                        <div className="font-semibold text-cream">{t.name}</div>
+                        <div className="text-cream/55">{t.role}</div>
                       </div>
                     </figcaption>
                   </Reveal>
@@ -587,7 +587,7 @@ export default function NotificationsFeature() {
       <section id="faq" className="px-5 py-20 sm:px-8 lg:py-28">
         <FeatureFaq
           heading={(
-            <Reveal as="h2" className="font-heading text-4xl font-extrabold leading-[1.05] tracking-tight text-[#F6E3C6] sm:text-5xl">
+            <Reveal as="h2" className="font-heading text-4xl font-extrabold leading-[1.05] tracking-tight text-cream sm:text-5xl">
               Reminder questions, <span style={{ color: GREEN }}>answered.</span>
             </Reveal>
           )}
@@ -595,12 +595,12 @@ export default function NotificationsFeature() {
           itemClassName="rounded-[16px] border border-white/10 bg-[#2F2442]"
           openItemClassName="border-white/20"
           summaryClassName="flex items-start gap-4 px-5 py-5"
-          answerClassName="px-5 pb-6 pl-16 text-[15px] leading-relaxed text-[#F6E3C6]/70"
+          answerClassName="px-5 pb-6 pl-16 text-[15px] leading-relaxed text-cream/70"
           renderSummary={(f, i, open) => (
             <>
               <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[16px] font-heading text-[11px] font-extrabold tabular-nums" style={{ background: 'rgba(142,91,199,0.14)', color: GREEN }}>{String(i + 1).padStart(2, '0')}</span>
-              <span className="flex-1 pt-0.5 font-heading text-[16px] font-bold text-[#F6E3C6]">{f.q}</span>
-              <span aria-hidden className={`pt-0.5 text-xl leading-none text-[#F6E3C6]/50 transition-transform ${open ? 'rotate-45' : ''}`}>+</span>
+              <span className="flex-1 pt-0.5 font-heading text-[16px] font-bold text-cream">{f.q}</span>
+              <span aria-hidden className={`pt-0.5 text-xl leading-none text-cream/50 transition-transform ${open ? 'rotate-45' : ''}`}>+</span>
             </>
           )}
         />

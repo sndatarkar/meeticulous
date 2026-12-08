@@ -378,7 +378,7 @@ function ConnectFlow() {
       </ol>
 
       <div className="lg:pt-2">
-        <div className="mx-auto max-w-sm overflow-hidden rounded-[16px] border border-black/5 bg-white shadow-[0_24px_60px_-28px_rgba(32,33,36,0.28)]" aria-live="polite">
+        <div className="mx-auto max-w-sm overflow-hidden rounded-[16px] border border-black/5 bg-white shadow-[0_24px_60px_-28px_rgba(32,33,36,0.28)] [container-type:inline-size]" aria-live="polite">
           <div className="flex items-center gap-2 border-b border-black/5 px-5 py-3 text-xs" style={{ color: MUTED }}>
             <Lock size={12} aria-hidden /> {step === 2 ? 'Meeticulous dashboard' : 'Sign-in with your Google account'}
           </div>
@@ -511,7 +511,7 @@ export default function GoogleCalendarFeature() {
             <Reveal as="p" instant delay={0.05} className="mt-4 max-w-xl text-base leading-relaxed lg:text-[17px]" style={{ color: MUTED }}>
               Your busy times hide the slots you can&rsquo;t take. Every online booking lands in your calendar with a Google Meet link, and moves when you reschedule.
             </Reveal>
-            <Reveal instant delay={0.1} className="mt-7 flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-6">
+            <Reveal instant delay={0.1} className="mt-7 flex items-center gap-3 sm:gap-6 max-sm:[&>a:first-child]:px-4 [&_svg]:shrink-0">
               <PrimaryCta>Connect your calendar free <ArrowRight size={16} /></PrimaryCta>
               <a href="#sync" className="inline-flex items-center gap-1.5 text-sm font-semibold hover:no-underline hover:opacity-80" style={{ color: LINK }}>
                 What syncs which way <ArrowRight size={15} />
@@ -538,8 +538,8 @@ export default function GoogleCalendarFeature() {
 
       {/* ═══════════════ 3 · WITHOUT vs WITH (double-booking scenario) ═══════════════ */}
       <section className="px-5 py-20 sm:px-8 lg:py-28">
-        <div className="mx-auto max-w-5xl">
-          <Reveal as="h2" className="max-w-3xl font-heading text-4xl font-extrabold leading-[1.05] tracking-tight sm:text-5xl">
+        <div className="mx-auto max-w-5xl [container-type:inline-size]">
+          <Reveal as="h2" className="font-heading font-extrabold leading-[1.05] tracking-tight whitespace-nowrap text-[min(3rem,4.2cqi)]">
             Two calendars is how you <span style={{ color: LINK }}>get double-booked.</span>
           </Reveal>
           <Reveal as="p" delay={0.05} className="mt-5 max-w-2xl text-base leading-relaxed" style={{ color: MUTED }}>
@@ -554,8 +554,8 @@ export default function GoogleCalendarFeature() {
 
       {/* ═══════════════ 4 · HOW IT WORKS (connect flow + consent mock) ═══════════════ */}
       <section className="px-5 py-20 sm:px-8 lg:py-28" style={{ background: SURFACE }}>
-        <div className="mx-auto max-w-6xl">
-          <Reveal as="h2" className="max-w-3xl font-heading text-4xl font-extrabold leading-[1.05] tracking-tight sm:text-5xl">
+        <div className="mx-auto max-w-6xl [container-type:inline-size]">
+          <Reveal as="h2" className="font-heading font-extrabold leading-[1.05] tracking-tight whitespace-nowrap text-[min(3rem,5cqi)]">
             Connected the moment <span style={{ color: LINK }}>you sign up.</span>
           </Reveal>
           <ConnectFlow />
@@ -566,8 +566,8 @@ export default function GoogleCalendarFeature() {
       <section className="px-5 py-20 sm:px-8 lg:py-28">
         <div className="mx-auto max-w-6xl">
           <div className="grid gap-10 lg:grid-cols-[1fr_1fr] lg:items-end">
-            <div>
-              <Reveal as="h2" className="font-heading text-4xl font-extrabold leading-[1.05] tracking-tight sm:text-5xl">
+            <div className="[container-type:inline-size]">
+              <Reveal as="h2" className="font-heading font-extrabold leading-[1.05] tracking-tight whitespace-nowrap text-[min(3rem,6.5cqi)]">
                 Your calendar, <span style={{ color: LINK }}>kept honest.</span>
               </Reveal>
               <Reveal as="p" delay={0.05} className="mt-5 max-w-md text-base leading-relaxed" style={{ color: MUTED }}>
@@ -590,8 +590,8 @@ export default function GoogleCalendarFeature() {
                 <span aria-hidden className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full" style={{ background: ACCENT_SOFT }}>
                   <Check size={15} strokeWidth={2.5} style={{ color: ACCENT }} />
                 </span>
-                <div className="min-w-0">
-                  <h3 className="font-heading text-lg font-bold">{c.title}</h3>
+                <div className="min-w-0 flex-1 [container-type:inline-size]">
+                  <h3 className="whitespace-nowrap font-heading text-[min(1.125rem,5cqi)] font-bold">{c.title}</h3>
                   <p className="mt-1 text-[15px] leading-relaxed" style={{ color: MUTED }}>{c.body}</p>
                 </div>
               </Reveal>
@@ -603,7 +603,7 @@ export default function GoogleCalendarFeature() {
       {/* ═══════════════ 6 · THE DIFFERENCE (what syncs which way) ═══════════════ */}
       <section id="sync" className="scroll-mt-20 px-5 py-20 sm:px-8 lg:py-28" style={{ background: SURFACE }}>
         <div className="mx-auto max-w-5xl">
-          <Reveal as="h2" className="max-w-3xl font-heading text-4xl font-extrabold leading-[1.05] tracking-tight sm:text-5xl">
+          <Reveal as="h2" className="font-heading font-extrabold leading-[1.05] tracking-tight whitespace-nowrap text-[min(3rem,7cqi)]">
             What syncs <span style={{ color: LINK }}>which way.</span>
           </Reveal>
           <Reveal as="p" delay={0.05} className="mt-5 max-w-2xl text-base leading-relaxed" style={{ color: MUTED }}>
@@ -633,8 +633,8 @@ export default function GoogleCalendarFeature() {
       {/* ═══════════════ 7 · TESTIMONIALS (minimal quote cards) ═══════════════ */}
       {QUOTES.length > 0 && (
         <section className="px-5 py-20 sm:px-8 lg:py-28">
-          <div className="mx-auto max-w-6xl">
-            <Reveal as="h2" className="max-w-3xl font-heading text-4xl font-extrabold leading-[1.05] tracking-tight sm:text-5xl">
+          <div className="mx-auto max-w-6xl [container-type:inline-size]">
+            <Reveal as="h2" className="font-heading font-extrabold leading-[1.05] tracking-tight whitespace-nowrap text-[min(3rem,4.2cqi)]">
               Less &ldquo;are you free at 4?&rdquo; <span style={{ color: LINK }}>More booked time.</span>
             </Reveal>
             <div className="mt-14 grid gap-5 sm:gap-6 md:grid-cols-2 lg:grid-cols-4">
@@ -660,9 +660,10 @@ export default function GoogleCalendarFeature() {
 
       <section id="faq" className="border-t border-black/5 px-5 py-20 sm:px-8 lg:py-28">
         <FeatureFaq
+          headingClassName="[container-type:inline-size] lg:sticky lg:top-24 lg:self-start"
           heading={(
             <>
-              <Reveal as="h2" className="font-heading text-4xl font-extrabold leading-[1.05] tracking-tight sm:text-5xl">
+              <Reveal as="h2" className="font-heading font-extrabold leading-[1.05] tracking-tight whitespace-nowrap text-[min(3rem,5.8cqi)]">
                 Calendar questions, <span style={{ color: LINK }}>answered.</span>
               </Reveal>
             </>

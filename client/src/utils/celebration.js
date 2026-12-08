@@ -1,8 +1,9 @@
 import confetti from 'canvas-confetti';
+import { DEFAULT_THEME_COLOR } from './themeUtils';
 
 // Brand palette only — no purple/orange (Loop & Slot). maroon · rose · pink ·
 // marigold · blush.
-const BRAND = ['#960D32', '#E0506F', '#FF9FB0', '#F6C35A', '#FFE4EA'];
+const BRAND = [DEFAULT_THEME_COLOR, '#E0506F', '#FF9FB0', '#F6C35A', '#FFE4EA'];
 
 // Custom particle shapes (built once). shapeFromPath normalises the path box.
 //   ribbon — tall thin strip that flutters down like a streamer

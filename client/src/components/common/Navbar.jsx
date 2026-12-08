@@ -601,11 +601,12 @@ export const PublicCenterNav = () => {
 
 // ── Main component ────────────────────────────────────────────────────────────
 
-const Navbar = () => {
+const Navbar = ({ compact = false }) => {
   const { user, logout, mode, setMode } = useAuth();
   const appearance = useAppearance();
   const location = useLocation();
   const onCommunity = location.pathname.startsWith('/community');
+  const compactNavbar = compact || /^\/[^/]+\/products?\/[^/]+(?:\/checkout)?\/*$/i.test(location.pathname);
 
   const [menuOpen,    setMenuOpen]    = useState(false);
   const [dropdownOpen, setDropdownOpen] = useState(false);
@@ -707,13 +708,13 @@ const Navbar = () => {
     if (role && role !== mode) setMode(role);
   }, [location.pathname, canHost, mode, setMode]);
 
-  // Lock body scroll while the mobile drawer is open so the page behind it
-  // cannot be scrolled/seen. Mirrors Modal.jsx.
+  // Lock the viewport so the sticky navbar stays pinned above the drawer.
   useEffect(() => {
     if (!menuOpen) return;
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    return () => { document.body.style.overflow = prev; };
+    const root = document.documentElement;
+    const prev = root.style.overflow;
+    root.style.overflow = 'hidden';
+    return () => { root.style.overflow = prev; };
   }, [menuOpen]);
 
   const isActive = ({ href, exact }) =>
@@ -741,7 +742,7 @@ const Navbar = () => {
 
           {/* Center nav (desktop only) */}
           <div className="hidden md:flex items-stretch flex-1 justify-start">
-            {!user && !onCommunity ? <PublicCenterNav /> : navItems.map((item) => {
+            {compactNavbar ? null : !user && !onCommunity ? <PublicCenterNav /> : navItems.map((item) => {
               const active = isActive(item);
               const Icon   = item.icon;
               return (
@@ -947,6 +948,24 @@ const Navbar = () => {
                   )}
                 </div>
               </>
+            ) : compactNavbar ? (
+              <>
+                <Link
+                  to="/login"
+                  aria-label="Sign in to view notifications"
+                  className="rounded-full p-2.5 text-gray-500 hover:bg-primary/5 hover:text-primary"
+                >
+                  <Bell size={19} strokeWidth={1.7} />
+                </Link>
+                <Link
+                  to="/login"
+                  aria-label="Sign in to your account"
+                  className="flex items-center gap-1.5 rounded-full py-1 pl-1 pr-2 hover:bg-gray-100"
+                >
+                  <BrandAvatar appearance={appearance} className="h-8 w-8" />
+                  <ChevronDown size={13} strokeWidth={2.5} className="text-gray-400" />
+                </Link>
+              </>
             ) : (
               /* Public CTAs */
               <>
@@ -960,7 +979,7 @@ const Navbar = () => {
             )}
 
             {/* Mobile hamburger */}
-            <button
+            {!compactNavbar && <button
               className="md:hidden p-2.5 rounded-lg text-gray-500 hover:bg-gray-100 transition-colors duration-150 outline-none focus-visible:ring-2 focus-visible:ring-primary ml-1"
               onClick={() => { setMenuOpen(o => !o); setDropdownOpen(false); setNotifOpen(false); setSignInOpen(false); }}
               aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'}
@@ -968,7 +987,7 @@ const Navbar = () => {
               aria-controls="mobile-menu"
             >
               {menuOpen ? <X size={20} /> : <Menu size={20} />}
-            </button>
+            </button>}
           </div>
         </div>
 
@@ -976,18 +995,20 @@ const Navbar = () => {
         {/* Portaled to <body>: the nav's backdrop-blur makes it a containing block
             for fixed descendants, which would otherwise clamp the drawer to the
             56px bar height. Portaling resolves `fixed` against the viewport. */}
-        {menuOpen && createPortal(
+        {!compactNavbar && menuOpen && createPortal(
           <>
             {/* Backdrop: dims + blocks the page behind the drawer (below the bar) */}
             <div
-              className="fixed left-0 right-0 top-14 bottom-0 z-50 bg-black/40 md:hidden"
+              className="fixed left-0 right-0 top-[57px] bottom-0 z-50 bg-black/40 md:hidden"
+              data-lenis-prevent
               onClick={() => setMenuOpen(false)}
               aria-hidden="true"
             />
             {/* Fixed full-height drawer */}
             <div
               id="mobile-menu"
-              className="fixed top-14 right-0 bottom-0 z-50 flex w-[82%] max-w-xs flex-col overflow-y-auto overscroll-contain bg-white pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))] shadow-2xl md:hidden"
+              className="fixed top-[57px] right-0 bottom-0 z-50 flex w-[82%] max-w-xs flex-col overflow-y-auto overscroll-contain bg-white pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))] shadow-2xl md:hidden"
+              data-lenis-prevent
               aria-label="Mobile navigation"
             >
             {/* Nav links */}
