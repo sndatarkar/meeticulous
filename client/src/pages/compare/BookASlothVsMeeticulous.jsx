@@ -14,7 +14,7 @@ const heading = 'Meeticulous vs Book A Sloth';
 const description = 'Compare Meeticulous and Book A Sloth on subscription prices, booking commissions, UPI payments, and WhatsApp reminders.';
 const canonical = `${SITE_URL}${sloth.path}`;
 const inr = (amount) => `₹${amount.toLocaleString('en-IN')}`;
-const commission = PLAN_MATRIX[0].rows.find((row) => row.label === 'Commission on your bookings');
+const commission = PLAN_MATRIX[0].rows.find((row) => row.label === 'Commission on appointments');
 const sectionHeading = 'font-[family-name:var(--font-display)] text-3xl font-extrabold tracking-[-0.03em] text-[color:var(--fg-brand)] sm:text-4xl';
 const headingAccent = 'text-[color:var(--maroon-600)]';
 const sectionSpacing = 'mt-10 scroll-mt-24 pt-8 sm:mt-16 sm:pt-12';
@@ -229,7 +229,7 @@ export default function BookASlothVsMeeticulous() {
             <h3 className="text-lg font-bold text-[color:var(--fg-brand)]">At {inr(exampleRevenue)} in monthly paid bookings</h3>
             <dl className="grid gap-3 sm:grid-cols-3">
               {[
-                ['Either free plan at 5% commission', exampleCommission],
+                [`Meeticulous ${FREE_PLAN.name} at ${commission.free} commission`, exampleCommission],
                 [`Meeticulous ${PREMIUM_PLAN.name}`, inr(PREMIUM_PLAN.monthly)],
                 ['Sloth Active', sloth.monthlyPrice],
               ].map(([label, cost]) => (

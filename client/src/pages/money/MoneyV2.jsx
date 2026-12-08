@@ -142,7 +142,7 @@ const BalanceCells = ({ buckets, verified, verifyLabel, onVerify }) => {
   );
 };
 
-const BalanceBand = ({ data, onVerify }) => {
+const BalanceBand = ({ data, buckets, copy, onVerify }) => {
   if (data.status === 'loading') {
     return <><Skeleton className="h-[200px] rounded-[28px] sm:rounded-[32px]" /><Skeleton className="h-[120px] rounded-[24px]" /></>;
   }
@@ -152,15 +152,12 @@ const BalanceBand = ({ data, onVerify }) => {
         sub="Your money is safe. This is a problem showing it." actions={<BandPrimary onClick={data.reload}>Try again</BandPrimary>} />
     );
   }
-  const buckets = balanceBuckets(data.balance);
-  const c = bandCopy({ buckets, kyc: data.kyc });
+  const c = copy;
   return (
     <section aria-label="Your balance" className="flex flex-col gap-3">
       <InsightBand mascot="orange" compact className="sm:py-6" eyebrow={c.eyebrow}
         title={<>{c.title[0]} <em className={serif}>{c.title[1]}</em></>}
-        sub={c.sub}
-        // On a phone the verify button is pinned in the thumb zone instead (PinnedAction).
-        actions={c.verify ? <span className="hidden lg:contents"><BandPrimary onClick={onVerify}><ShieldCheck className="h-4 w-4" strokeWidth={2.4} />{VERIFY[c.verify]}</BandPrimary></span> : null} />
+        sub={c.sub} />
       {/* Nothing in any bucket: the band already says so, three "nothing" rows would repeat it. */}
       {buckets.total > 0 && <BalanceCells buckets={buckets} verified={isVerified(data.kyc)} verifyLabel={c.verify && VERIFY[c.verify]} onVerify={onVerify} />}
     </section>
@@ -416,9 +413,8 @@ export default function MoneyV2({ tab = 'payouts', children }) {
   const navigate = useNavigate();
   const data = useBalance();
   const verified = isVerified(data.kyc);
-  const verifyKey = tab === 'payouts' && data.status === 'ready'
-    ? bandCopy({ buckets: balanceBuckets(data.balance), kyc: data.kyc }).verify
-    : null;
+  const buckets = balanceBuckets(data.balance);
+  const copy = tab === 'payouts' && data.status === 'ready' ? bandCopy({ buckets, kyc: data.kyc }) : null;
   const goVerify = () => navigate('/dashboard/kyc');
 
   return (
@@ -430,18 +426,18 @@ export default function MoneyV2({ tab = 'payouts', children }) {
 
       {/* Balance first — on the Payouts tab, which is where Money opens. The other
           tabs start right under the tabs, so a phone sees their list at once. */}
-      {tab === 'payouts' && <BalanceBand data={data} onVerify={goVerify} />}
+      {tab === 'payouts' && <BalanceBand data={data} buckets={buckets} copy={copy} onVerify={goVerify} />}
       {tab === 'payouts' && (data.status === 'loading'
         ? <Skeleton className="h-[320px] rounded-[24px]" />
         : <PayoutsTab verified={verified} />)}
       {tab !== 'payouts' && children?.({ verified, data })}
-
-      {verifyKey && (
-        <>
-          <PinnedAction label={VERIFY[verifyKey]} onClick={goVerify} />
-          {/* Room for the pinned button, so the last row can scroll clear of it. */}
-          <div aria-hidden="true" className="h-16 lg:hidden" />
-        </>
+      {copy?.verify && (
+        <footer className="flex justify-end">
+          <button type="button" onClick={goVerify}
+            className={cn('flex h-[52px] w-full items-center justify-center gap-2 rounded-[14px] bg-maroon px-5 text-[15px] font-semibold text-white hover:bg-maroon-700 sm:w-auto', tappable, ring)}>
+            <ShieldCheck className="h-5 w-5" strokeWidth={2.2} />{VERIFY[copy.verify]}
+          </button>
+        </footer>
       )}
     </div>
   );

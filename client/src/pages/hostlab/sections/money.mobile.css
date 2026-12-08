@@ -1,0 +1,944 @@
+.hostlab .mobile-money { --today-maroon: #960d32; }
+
+
+.hostlab .mobile-money .earnings-header {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 4px 8px;
+}
+
+.hostlab .mobile-money .earnings-header > div {
+  display: contents;
+}
+
+.hostlab .mobile-money .earnings-header h1 {
+  grid-area: 1 / 1;
+  font-size: 24px;
+}
+
+.hostlab .mobile-money .earnings-header p {
+  grid-column: 1 / -1;
+  font-size: 12px;
+}
+
+.hostlab .mobile-money .earnings-period {
+  grid-area: 1 / 2;
+  position: relative;
+  display: inline-flex;
+}
+
+.hostlab .mobile-money .earnings-period > svg {
+  top: 50%;
+  left: 8px;
+  width: 12px;
+  height: 12px;
+  transform: translateY(-50%);
+  color: var(--today-maroon);
+}
+
+.hostlab .mobile-money .earnings-period::after {
+  position: absolute;
+  top: 50%;
+  right: 9px;
+  width: 5px;
+  height: 5px;
+  border-right: 2px solid var(--today-maroon);
+  border-bottom: 2px solid var(--today-maroon);
+  content: "";
+  pointer-events: none;
+  transform: translateY(-70%) rotate(45deg);
+}
+
+.hostlab .mobile-money .earnings-period-select {
+  min-height: 30px;
+  padding-inline: 24px 20px;
+  appearance: none;
+  border: 1px solid #ebbdcd;
+  border-radius: 999px;
+  background: #fff6f8;
+  color: var(--today-maroon);
+  font-size: 10.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.hostlab .mobile-money .earnings-summary {
+  display: grid;
+  grid-template-columns: none;
+  grid-auto-flow: column;
+  grid-auto-columns: clamp(90px, 25%, 118px);
+  gap: 8px;
+  padding: 0 0 5px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  scroll-snap-type: x proximity;
+  scroll-padding-inline: 2px;
+}
+
+.hostlab .mobile-money .earnings-summary:focus-visible {
+  outline: 2px solid var(--today-maroon);
+  outline-offset: 2px;
+}
+
+.hostlab .mobile-money .earnings-summary .earnings-summary-card {
+  --earnings-art-tint: #fbe3e9;
+  --earnings-art: url("/brand/host-lab/earnings-earned-art.png");
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 0 0 4px;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  scroll-snap-align: start;
+}
+
+.hostlab .mobile-money .earnings-summary-card::before {
+  content: "";
+  display: block;
+  width: 72px;
+  aspect-ratio: 1;
+  margin-bottom: 2px;
+  border-radius: 12px;
+  background: var(--earnings-art-tint) var(--earnings-art) center / contain no-repeat;
+}
+
+.hostlab .mobile-money .earnings-summary .earnings-summary-card:nth-child(2) {
+  --earnings-art-tint: #e7f2e9;
+  --earnings-art: url("/brand/host-lab/earnings-paid-art.png");
+}
+
+.hostlab .mobile-money .earnings-summary .earnings-summary-card:nth-child(3) {
+  --earnings-art-tint: #fdf0d9;
+  --earnings-art: url("/brand/host-lab/earnings-average-art.png");
+}
+
+.hostlab .mobile-money .earnings-summary .earnings-summary-card:nth-child(4) {
+  --earnings-art-tint: #f1e8f8;
+  --earnings-art: url("/brand/host-lab/earnings-fees-art.png");
+}
+
+.hostlab .mobile-money .earnings-summary-card dt {
+  min-height: 1.25em;
+  color: #795969;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.hostlab .mobile-money .earnings-summary-card dd:first-of-type {
+  color: var(--today-maroon);
+  font: 800 17px/1 Bricolage Grotesque, Poppins, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+
+.hostlab .mobile-money .earnings-comparison {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 3px;
+  color: #655d65;
+  font-size: 10px;
+  line-height: 1.25;
+}
+
+.hostlab .mobile-money .earnings-delta {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 4px;
+  border-radius: 6px;
+  background: #fae5eb;
+  color: #960d32;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.hostlab .mobile-money .earnings-delta[data-positive="true"] {
+  background: #eaf7e7;
+  color: #167638;
+}
+
+.hostlab .mobile-money {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+}
+
+.hostlab .mobile-money .money-tabs {
+  position: sticky;
+  top: 44px;
+  z-index: 20;
+  display: grid;
+  grid-template-columns: 1fr 1fr 1.35fr 1fr;
+  gap: 3px;
+  padding: 4px;
+  border: 1px solid #ead6dc;
+  border-radius: 12px;
+  background: #fff6f8;
+}
+
+.hostlab .mobile-money .money-tabs a {
+  display: grid;
+  min-height: 36px;
+  place-items: center;
+  border-radius: 8px;
+  color: var(--today-maroon);
+  font-size: 11px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.hostlab .mobile-money .money-tabs a[aria-current="page"] {
+  background: var(--today-maroon);
+  color: white;
+}
+
+.hostlab .mobile-money .money-tabs a:focus-visible {
+  outline: 2px solid var(--today-maroon);
+  outline-offset: 1px;
+}
+
+.hostlab .mobile-money .earnings-insight-card {
+  min-width: 0;
+  border: 1px solid #ead6dc;
+  border-radius: 14px;
+  background: #fffdfc;
+}
+
+.hostlab .mobile-money .earnings-insight-card > header {
+  padding: 9px 11px;
+  border-bottom: 1px solid #f0e0e6;
+}
+
+.hostlab .mobile-money .earnings-insight-card h2 {
+  color: var(--today-maroon);
+  font: 800 14px/1.2 Bricolage Grotesque, Poppins, sans-serif;
+}
+
+.hostlab .mobile-money .earnings-insight-card > header p {
+  color: #69525b;
+}
+
+.hostlab .mobile-money .earnings-revenue-card > header > button {
+  border-radius: 7px;
+  background: #fcf0f4;
+  color: var(--today-maroon);
+  white-space: nowrap;
+}
+
+.hostlab .mobile-money .earnings-mobile-chart {
+  display: grid;
+  min-width: 0;
+  gap: 8px;
+}
+
+.hostlab .mobile-money .earnings-chart-latest {
+  display: grid;
+  justify-items: start;
+  gap: 3px;
+  color: #69525b;
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.hostlab .mobile-money .earnings-chart-latest strong {
+  color: var(--today-maroon);
+  font: 800 17px/1 Bricolage Grotesque, Poppins, sans-serif;
+}
+
+.hostlab .mobile-money .earnings-mobile-chart > .relative {
+  min-width: 0;
+  padding-left: 36px;
+}
+
+.hostlab .mobile-money .earnings-mobile-chart > .relative > div {
+  font-size: 8px;
+}
+
+.hostlab .mobile-money .earnings-mobile-chart svg polyline {
+  vector-effect: non-scaling-stroke;
+}
+
+.hostlab .mobile-money .earnings-rank-list {
+  display: grid;
+  gap: 7px;
+}
+
+.hostlab .mobile-money .earnings-rank-list li {
+  display: grid;
+  grid-template-columns: 23px minmax(0, 1fr);
+  align-items: center;
+  gap: 7px;
+  padding: 6px 7px;
+  border: 1px solid #f0e0e6;
+  border-radius: 8px;
+  background: #fffaf9;
+}
+
+.hostlab .mobile-money .earnings-rank-position {
+  display: grid;
+  height: 23px;
+  place-items: center;
+  border-radius: 6px;
+  background: #fae8ee;
+  color: var(--today-maroon);
+  font-size: 10px;
+  font-weight: 800;
+}
+
+.hostlab .mobile-money .earnings-rank-data {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 4px 6px;
+  align-items: baseline;
+  font-size: 10px;
+}
+
+.hostlab .mobile-money .earnings-rank-data > span:first-child {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.hostlab .mobile-money .earnings-rank-data strong {
+  color: var(--today-maroon);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.hostlab .mobile-money .earnings-rank-track {
+  display: block;
+  height: 4px;
+  grid-column: 1 / -1;
+  overflow: hidden;
+  border-radius: 4px;
+  background: #f0e0e6;
+}
+
+.hostlab .mobile-money .earnings-rank-track > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--today-maroon);
+}
+
+.hostlab .mobile-money .earnings-plan-summary {
+  display: grid;
+  gap: 8px;
+}
+
+.hostlab .mobile-money .earnings-plan-savings {
+  display: grid;
+  gap: 4px;
+  padding: 10px;
+  border: 1px solid #d7eadc;
+  border-radius: 9px;
+  background: #eef7f0;
+  color: #286341;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.hostlab .mobile-money .earnings-plan-savings strong {
+  font: 800 23px/1 Bricolage Grotesque, Poppins, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+
+.hostlab .mobile-money .earnings-plan-costs {
+  display: grid;
+  gap: 5px;
+}
+
+.hostlab .mobile-money .earnings-plan-costs > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 8px;
+  border: 1px solid #f0e0e6;
+  border-radius: 8px;
+  background: #fffaf9;
+}
+
+.hostlab .mobile-money .earnings-plan-costs dt {
+  display: grid;
+  gap: 1px;
+  font-size: 11px;
+}
+
+.hostlab .mobile-money .earnings-plan-costs dt span {
+  color: #69525b;
+  font-size: 10px;
+}
+
+.hostlab .mobile-money .earnings-plan-costs dd {
+  color: var(--today-maroon);
+  font-size: 12px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.hostlab .mobile-money .mobile-payouts {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+}
+
+.hostlab .mobile-money .payout-balance {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  padding: 14px;
+  border-radius: 15px;
+  background: var(--today-maroon);
+  color: white;
+}
+
+.hostlab .mobile-money .payout-balance h2 {
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.hostlab .mobile-money .payout-balance strong {
+  display: block;
+  margin-top: 4px;
+  font: 800 32px/1 Bricolage Grotesque, Poppins, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+
+.hostlab .mobile-money .payout-balance p {
+  margin-top: 6px;
+  color: #fbe4eb;
+  font-size: 10px;
+}
+
+.hostlab .mobile-money .payout-balance-art {
+  width: 61px;
+  height: 61px;
+  border: 1px solid #cb718b;
+  border-radius: 13px;
+  background: #fae8ee url("/brand/host-lab/glance-sprite.png") left top / 200% 200% no-repeat;
+}
+
+.hostlab .mobile-money .payout-balance button {
+  grid-column: 1 / -1;
+  min-height: 36px;
+  border-radius: 8px;
+  background: white;
+  color: var(--today-maroon);
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.hostlab .mobile-money .payout-balance button:disabled {
+  opacity: .55;
+}
+
+.hostlab .mobile-money .payout-pending {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+}
+
+.hostlab .mobile-money .payout-pending > div {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr);
+  align-items: center;
+  gap: 3px 6px;
+  padding: 8px;
+  border: 1px solid #ead6dc;
+  border-radius: 10px;
+  background: #fffdfc;
+}
+
+.hostlab .mobile-money .payout-state-icon,
+.hostlab .mobile-money .payout-bank-icon {
+  display: grid;
+  width: 28px;
+  height: 28px;
+  place-items: center;
+  border-radius: 7px;
+  background: #fae8ee;
+  color: var(--today-maroon);
+}
+
+.hostlab .mobile-money .payout-state-icon {
+  grid-row: span 2;
+}
+
+.hostlab .mobile-money .payout-pending [data-tone="gold"] .payout-state-icon {
+  background: #fcf0d6;
+  color: #80551f;
+}
+
+.hostlab .mobile-money .payout-pending dt,
+.hostlab .mobile-money .payout-pending .payout-state-hint {
+  color: #69525b;
+  font-size: 10px;
+}
+
+.hostlab .mobile-money .payout-pending dd {
+  color: var(--today-maroon);
+  font: 800 17px/1 Bricolage Grotesque, Poppins, sans-serif;
+}
+
+.hostlab .mobile-money .payout-pending .payout-state-hint {
+  grid-column: 1 / -1;
+  margin-top: 3px;
+  font: 500 9px/1.3 Poppins, sans-serif;
+}
+
+.hostlab .mobile-money .payout-bank-card,
+.hostlab .mobile-money .mobile-payout-history {
+  min-width: 0;
+  border: 1px solid #ead6dc;
+  border-radius: 12px;
+  background: #fffdfc;
+}
+
+.hostlab .mobile-money .payout-bank-card {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 7px;
+  padding: 9px;
+}
+
+.hostlab .mobile-money .payout-bank-card h2,
+.hostlab .mobile-money .payout-history-heading h2 {
+  color: var(--today-maroon);
+  font: 800 15px/1.2 Bricolage Grotesque, Poppins, sans-serif;
+}
+
+.hostlab .mobile-money .payout-bank-card p {
+  color: #69525b;
+  font-size: 10px;
+}
+
+.hostlab .mobile-money .payout-bank-card div > p {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 3px 5px;
+  margin-top: 3px;
+}
+
+.hostlab .mobile-money .payout-bank-card div > p span {
+  padding: 2px 4px;
+  border-radius: 5px;
+  background: #e8f4ea;
+  color: #286341;
+  font-size: 9px;
+  font-weight: 700;
+}
+
+.hostlab .mobile-money .payout-bank-next {
+  display: flex;
+  grid-column: 1 / -1;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 6px;
+  border-top: 1px solid #f0e0e6;
+}
+
+.hostlab .mobile-money .payout-bank-next strong {
+  color: var(--today-maroon);
+}
+
+.hostlab .mobile-money .payout-history-heading {
+  padding: 10px;
+  border-bottom: 1px solid #f0e0e6;
+}
+
+.hostlab .mobile-money .payout-history-list {
+  display: grid;
+  gap: 5px;
+  padding: 7px;
+}
+
+.hostlab .mobile-money .payout-history-list button {
+  display: grid;
+  width: 100%;
+  min-height: 48px;
+  grid-template-columns: minmax(0, 1fr) auto 13px;
+  align-items: center;
+  gap: 5px;
+  padding: 6px;
+  border: 1px solid #f0e0e6;
+  border-radius: 8px;
+  background: #fffaf9;
+  text-align: left;
+}
+
+.hostlab .mobile-money .payout-history-meta,
+.hostlab .mobile-money .payout-history-value {
+  display: grid;
+  min-width: 0;
+  gap: 3px;
+  font-size: 10px;
+}
+
+.hostlab .mobile-money .payout-history-meta small,
+.hostlab .mobile-money .payout-history-empty {
+  color: #69525b;
+  font-size: 9px;
+}
+
+.hostlab .mobile-money .payout-history-value {
+  justify-items: end;
+  color: var(--today-maroon);
+  white-space: nowrap;
+}
+
+.hostlab .mobile-money .payout-status {
+  padding: 2px 4px;
+  border-radius: 5px;
+  font-size: 9px;
+  font-weight: 700;
+}
+
+.hostlab .mobile-money .payout-history-empty {
+  padding: 10px;
+}
+
+.hostlab .mobile-money .payout-history-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px;
+  padding: 7px;
+  border-top: 1px solid #f0e0e6;
+  font-size: 10px;
+}
+
+.hostlab .mobile-money .payout-history-footer :is(button, select) {
+  min-height: 28px;
+}
+
+.hostlab .mobile-money .mobile-payouts :is(button, select):focus-visible {
+  outline: 2px solid #c4728d;
+  outline-offset: 1px;
+}
+
+.hostlab .mobile-money .mobile-transactions,
+.hostlab .mobile-money .transaction-feed {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 9px;
+}
+
+.hostlab .mobile-money .transaction-summary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 5px;
+}
+
+.hostlab .mobile-money .transaction-summary > div {
+  display: grid;
+  grid-template-rows: minmax(24px, auto) auto 1fr;
+  row-gap: 3px;
+  padding: 7px 6px;
+  border: 1px solid #ead6dc;
+  border-radius: 10px;
+  background: #fffdfc;
+  color: #69525b;
+  font-size: 9px;
+  line-height: 1.25;
+}
+
+.hostlab .mobile-money .transaction-summary > [data-tone="collected"] {
+  background: #fae8ee;
+}
+
+
+
+
+.hostlab .mobile-money .transaction-summary dt {
+  align-self: center;
+  font-weight: 700;
+}
+
+
+.hostlab .mobile-money .transaction-summary dd:first-of-type {
+  color: var(--today-maroon);
+  font: 800 17px/1 Bricolage Grotesque, Poppins, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+
+.hostlab .mobile-money .transaction-feed {
+  padding: 8px;
+  border: 1px solid #ead6dc;
+  border-radius: 13px;
+  background: #fffdfc;
+}
+
+.hostlab .mobile-money .transaction-feed > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.hostlab .mobile-money .transaction-feed h2 {
+  color: var(--today-maroon);
+  font: 800 15px/1.2 Bricolage Grotesque, Poppins, sans-serif;
+}
+
+.hostlab .mobile-money .transaction-search {
+  display: flex;
+  min-width: 0;
+  min-height: 36px;
+  align-items: center;
+  gap: 6px;
+  padding-inline: 7px;
+  border: 1px solid #ead6dc;
+  border-radius: 8px;
+  background: #fffaf9;
+  color: #69525b;
+}
+
+.hostlab .mobile-money .transaction-search svg {
+  flex-shrink: 0;
+}
+
+.hostlab .mobile-money .transaction-search input {
+  width: 100%;
+  min-width: 0;
+  align-self: stretch;
+  background: transparent;
+  font-size: 11px;
+}
+
+.hostlab .mobile-money .transaction-status-tabs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 3px;
+  padding: 3px;
+  border-radius: 8px;
+  background: #faedf2;
+}
+
+.hostlab .mobile-money .transaction-status-tabs button {
+  min-height: 31px;
+  border-radius: 6px;
+  color: var(--today-maroon);
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.hostlab .mobile-money .transaction-status-tabs button[aria-pressed="true"] {
+  background: var(--today-maroon);
+  color: white;
+}
+
+.hostlab .mobile-money .transaction-list {
+  display: grid;
+  gap: 5px;
+}
+
+.hostlab .mobile-money .transaction-list li > button {
+  display: grid;
+  width: 100%;
+  min-height: 54px;
+  grid-template-columns: 36px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 6px;
+  padding: 6px;
+  border: 1px solid #f0e0e6;
+  border-radius: 8px;
+  background: #fffaf9;
+  text-align: left;
+}
+
+.hostlab .mobile-money .transaction-avatar {
+  display: grid;
+  height: 29px;
+  place-items: center;
+  border-radius: 50%;
+  background: #fae8ee;
+  color: var(--today-maroon);
+  font-size: 9px;
+  font-weight: 800;
+}
+
+.hostlab .mobile-money .transaction-copy,
+.hostlab .mobile-money .transaction-value {
+  display: grid;
+  min-width: 0;
+  gap: 2px;
+  font-size: 10px;
+}
+
+.hostlab .mobile-money .transaction-copy > :not(strong),
+.hostlab .mobile-money .transaction-empty {
+  color: #69525b;
+  font-size: 9px;
+}
+
+.hostlab .mobile-money .transaction-copy > :is(strong,span) {
+  overflow-wrap: anywhere;
+}
+
+.hostlab .mobile-money .transaction-value {
+  justify-items: end;
+  color: var(--today-maroon);
+  white-space: nowrap;
+}
+
+.hostlab .mobile-money .transaction-empty {
+  padding: 12px;
+  text-align: center;
+}
+
+.hostlab .mobile-money .transaction-details {
+  display: grid;
+  gap: 6px;
+  padding: 8px;
+  font-size: 11px;
+}
+
+.hostlab .mobile-money .transaction-details > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  padding: 5px;
+  border-bottom: 1px solid #f0e0e6;
+}
+
+.hostlab .mobile-money .transaction-details dd {
+  max-width: 180px;
+  color: var(--today-maroon);
+  font-weight: 700;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+.hostlab .mobile-money .mobile-transactions :is(button,input):focus-visible {
+  outline: 2px solid #c4728d;
+  outline-offset: 1px;
+}
+
+.hostlab .mobile-money .mobile-invoices {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  padding: 8px;
+  border: 1px solid #ead6dc;
+  border-radius: 13px;
+  background: #fffdfc;
+}
+
+.hostlab .mobile-money .invoice-list-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 7px;
+}
+
+.hostlab .mobile-money .invoice-list-heading h2 {
+  color: var(--today-maroon);
+  font: 800 16px/1.2 Bricolage Grotesque, Poppins, sans-serif;
+}
+
+.hostlab .mobile-money .invoice-list-heading p,
+.hostlab .mobile-money .invoice-card time,
+.hostlab .mobile-money .invoice-empty {
+  color: #69525b;
+  font-size: 10px;
+}
+
+.hostlab .mobile-money .invoice-list-heading > button {
+  min-height: 32px;
+  gap: 4px;
+  padding-inline: 7px;
+  border-radius: 7px;
+  border-color: var(--today-maroon);
+  background: var(--today-maroon);
+  font-size: 10px;
+  white-space: nowrap;
+}
+
+.hostlab .mobile-money .invoice-type-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 3px;
+  padding: 3px;
+  border-radius: 8px;
+  background: #faedf2;
+}
+
+.hostlab .mobile-money .invoice-type-tabs button {
+  min-height: 31px;
+  border-radius: 6px;
+  color: var(--today-maroon);
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.hostlab .mobile-money .invoice-type-tabs button[aria-pressed="true"] {
+  background: var(--today-maroon);
+  color: white;
+}
+
+.hostlab .mobile-money .invoice-card-list {
+  display: grid;
+  gap: 6px;
+}
+
+.hostlab .mobile-money .invoice-card {
+  display: grid;
+  grid-template-columns: 29px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 6px;
+  padding: 7px;
+  border: 1px solid #f0e0e6;
+  border-radius: 9px;
+  background: #fffaf9;
+}
+
+.hostlab .mobile-money .invoice-card-icon {
+  display: grid;
+  height: 36px;
+  place-items: center;
+  border-radius: 7px;
+  background: #fae8ee;
+  color: var(--today-maroon);
+}
+
+.hostlab .mobile-money .invoice-card-copy {
+  display: grid;
+  min-width: 0;
+  gap: 3px;
+  font-size: 11px;
+}
+
+.hostlab .mobile-money .invoice-card-copy strong {
+  overflow-wrap: anywhere;
+}
+
+.hostlab .mobile-money .invoice-card-amount {
+  color: var(--today-maroon);
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+
+.hostlab .mobile-money .invoice-card time {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.hostlab .mobile-money .invoice-empty {
+  padding: 14px;
+  text-align: center;
+}
+
+.hostlab .mobile-money .mobile-invoices button:focus-visible {
+  outline: 2px solid #c4728d;
+  outline-offset: 1px;
+}
