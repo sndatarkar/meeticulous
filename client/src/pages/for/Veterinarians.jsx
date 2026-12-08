@@ -104,7 +104,7 @@ const TOOLS = [
 // Teal impact band.
 const METRICS = [
   { v: '24/7', l: 'Appointments, day or night' },
-  { v: '100%', l: 'Kept on Pro' },
+  { v: '0%', l: 'Platform commission on Pro' },
   { v: '₹0', l: 'To get started' },
   { v: 'GST', l: 'Invoices, automatic' },
 ];

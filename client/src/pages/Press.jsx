@@ -29,7 +29,7 @@ const FACTS = [
 ];
 
 const BOILERPLATE =
-  "Meeticulous is an India-first booking and payments platform for people who sell their time — coaches, consultants, creators, clinicians and small studios. Clients discover a professional's page, pick a slot and pay upfront over UPI, and the professional gets automatic WhatsApp and email reminders, Google Calendar sync and GST-ready invoices in one link. Meeticulous charges 0% commission on paid plans, so professionals keep what they earn.";
+  "Meeticulous is an India-first booking and payments platform for people who sell their time — coaches, consultants, creators, clinicians and small studios. Clients discover a professional's page, pick a slot and pay upfront over UPI, and the professional gets automatic WhatsApp and email reminders, Google Calendar sync and GST-ready invoices in one link. Meeticulous charges 0% Meeticulous platform commission on Pro appointments, so professionals keep what they earn.";
 
 const Press = () => (
   <div className="min-h-dvh bg-canvas text-ink">
