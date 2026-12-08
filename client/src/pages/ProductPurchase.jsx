@@ -549,7 +549,7 @@ const ProductPurchase = ({ checkoutPage = false }) => {
                 <p className="font-heading text-3xl font-semibold tabular-nums">{productPrice}</p>
                 {!isFree && (fee > 0 || gst > 0) && (
                   <p className="mt-1 text-xs leading-relaxed text-muted">
-                    {fee > 0 && <span>+ {formatPrice(fee)} platform fee</span>}
+                    {fee > 0 && <span>+ {formatPrice(fee)} Platform Fee</span>}
                     {gst > 0 && <span>{fee > 0 ? " and " : "+ "}{formatPrice(gst)} GST</span>}
                     {" "}at checkout.
                   </p>
@@ -909,13 +909,13 @@ const ProductPurchase = ({ checkoutPage = false }) => {
                   </div>
                   {fee > 0 && (
                     <div className="flex justify-between mb-1">
-                      <span className="text-muted">Platform Fee (₹{fee} + GST)</span>
+                      <span className="text-muted">Platform Fee</span>
                       <span>₹{fee}</span>
                     </div>
                   )}
                   {gst > 0 && (
                     <div className="flex justify-between mb-1">
-                      <span className="text-muted">GST</span>
+                      <span className="text-muted">GST on Platform Fee</span>
                       <span>₹{gst}</span>
                     </div>
                   )}
