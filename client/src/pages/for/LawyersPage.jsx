@@ -110,7 +110,7 @@ const TOOLS = [
 // Case-file impact ledger (figures + notes from the old page's stat rows).
 const METRICS = [
   { v: '24/7', l: 'Bookings, day or night', note: 'Your booking page never sleeps — clients reserve consultations any time.' },
-  { v: '0%', l: 'Commission on Pro', note: 'Keep every rupee you earn — no per-booking cut.' },
+  { v: '0%', l: 'Commission on Pro', note: 'No Meeticulous platform commission per booking.' },
   { v: '₹0', l: 'To get started', note: 'Free forever plan — no card, no lock-in.' },
   { v: 'GST', l: 'Invoices, automatic', note: 'A tax invoice generated for every paid booking.' },
 ];
@@ -146,7 +146,7 @@ const TRUST_STRIP = [
   { icon: Lock, value: 'Razorpay', label: 'Every payment signature-verified on our servers' },
   { icon: Landmark, value: 'Hosted in India', label: 'Your practice data runs on servers in Mumbai' },
   { icon: FileText, value: 'DPDP 2023', label: "Operated under India's data protection law" },
-  { icon: BadgePercent, value: '0% commission', label: 'On Pro — keep every rupee' },
+  { icon: BadgePercent, value: '0%', label: 'Meeticulous platform commission on Pro' },
 ];
 
 const FAQ = [
@@ -306,7 +306,7 @@ export default function LawyersPage() {
   const canonical = `${SITE_URL}/for/lawyers`;
   const seo = {
     title: 'Appointment Booking Software for Advocates & Law Firms | Meeticulous',
-    description: 'Meeticulous is appointment booking software for lawyers, advocates and law firms in India. Let the clients you work with book consultations online — fees collected upfront, WhatsApp reminders, GST invoices, 0% commission. A practice-scheduling tool, not an advertising channel. Start free.',
+    description: 'Meeticulous is appointment booking software for lawyers, advocates and law firms in India. Let the clients you work with book consultations online — fees collected upfront, WhatsApp reminders, GST invoices, 0% commission on Pro. A practice-scheduling tool, not an advertising channel. Start free.',
     keywords: 'appointment booking software for advocates, law firm scheduling software india, book legal consultation online, lawyer appointment scheduling, advocate practice management, consultation booking for law firms',
     ogTitle: 'Your practice runs on consultations. Let Meeticulous schedule them.',
     ogDescription: 'Clients book consultations, pay upfront and get WhatsApp reminders — automatically. A calm scheduling page for advocates and law firms in India.',
@@ -703,7 +703,7 @@ export default function LawyersPage() {
                   <div className="font-heading text-lg font-bold">{PREMIUM_PLAN.name}</div>
                   <span className="rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white" style={{ background: 'var(--ca-primary)' }}>Recommended</span>
                 </div>
-                <p className="mt-1 text-sm text-neutral-500">Keep every rupee. Automate the rest.</p>
+                <p className="mt-1 text-sm text-neutral-500">0% Meeticulous platform commission. Automate the rest.</p>
                 <div className="mt-6 flex items-end gap-1">
                   <span className="pb-1.5 text-2xl font-bold" style={{ color: 'var(--ca-primary)' }}>₹</span>
                   <span className="font-heading text-5xl font-extrabold tracking-tight" style={{ color: 'var(--ca-primary)' }}>{yearly ? Math.round(PREMIUM_PLAN.yearly / 12) : PREMIUM_PLAN.monthly}</span>

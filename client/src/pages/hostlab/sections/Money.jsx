@@ -116,15 +116,13 @@ const Earnings = () => {
         <Panel title="What earns the most" subtitle="Last 30 days">
           <RankedBars rows={byService} valueKey="revenue" format={(v) => inr(v, { compact: true })} />
         </Panel>
-        {/* A year against a year. This compared ONE month's commission with
-            Pro's annual price, which made Pro look twelve times dearer than it
-            is. ₹999 is the yearly ex-GST price; the monthly one is ₹199. */}
+        {/* A year against a year. ₹1,199 is the yearly GST-inclusive Pro price; monthly is ₹199. */}
         <Panel title="How your plan pays off" subtitle="Last 12 months">
           <ul className="flex flex-col gap-1.5 text-[11.5px]">
             {[
-              ['Commission you would owe on Starter (5%)', inr(Math.round(mock.YEAR_REVENUE * 0.05))],
+              ['Commission you would owe on Starter (9%)', inr(Math.round(mock.YEAR_REVENUE * 0.09))],
               ['What Pro costs a year', inr(mock.PRO_YEARLY)],
-              ['Pro is cheaper by', inr(Math.round(mock.YEAR_REVENUE * 0.05) - mock.PRO_YEARLY)],
+              ['Pro is cheaper by', inr(Math.round(mock.YEAR_REVENUE * 0.09) - mock.PRO_YEARLY)],
             ].map(([k, v], i) => (
               <li key={k} className={cn('flex items-baseline justify-between gap-2', i === 2 && 'border-t-2 border-neutral-200 pt-2.5')}>
                 <span className={cn('font-medium', i === 2 ? 'font-bold text-ink' : 'text-ink/65')}>{k}</span>

@@ -156,7 +156,7 @@ export const V2_LANDING = {
       eyebrow: 'Why Meeticulous',
       title: 'Built for how Indian driving schools run.',
       items: [
-        { title: '0% commission on Pro', desc: 'Keep every rupee of every lesson fee. No cut on your revenue.' },
+        { title: '0% commission on Pro', desc: 'No Meeticulous platform commission on any lesson fee. Gateway charges and TDS/TCS apply separately.' },
         { title: 'Your learners are yours', desc: 'Learner and booking data stays private to your school — encrypted, never sold.' },
         { title: 'UPI, GST & WhatsApp', desc: 'Payments, invoices and reminders built for India, not bolted on.' },
         { title: 'Live in minutes', desc: 'Set up your booking page the same afternoon. No developer, no lock-in.' },
@@ -176,7 +176,7 @@ export const V2_LANDING = {
       { q: 'Can I list different lesson types with different prices?', a: 'Yes. Add each lesson — car, two-wheeler, refresher, highway practice — as its own service with its own duration and price. Learners pick the one they want and a free slot.' },
       { q: 'Will it stop learners from skipping a booked lesson?', a: 'No tool can stop every no-show, but paying upfront and getting automatic WhatsApp and email reminders makes a missed lesson far less likely. The fee is already collected, so there is nothing to chase.' },
       { q: 'Do learners need an app or account to book?', a: 'No. Learners open your link, pick a lesson and a slot, and pay. It works straight from your website, Google profile, Instagram or WhatsApp.' },
-      { q: 'How much does it cost?', a: 'You can start free with a small per-booking fee. The top paid plan is about ₹4 a day and removes all commission, so you keep 100% of every lesson fee.' },
+      { q: 'How much does it cost?', a: 'You can start free on Starter with a 9% Meeticulous platform commission per paid booking. Pro costs about ₹3.28 a day (billed yearly) and takes that commission to 0%; gateway charges and TDS/TCS apply separately.' },
     ],
 
     // ── Final CTA ─────────────────────────────────────────────────────────────
@@ -317,7 +317,7 @@ export const V2_LANDING = {
       eyebrow: 'Why Meeticulous',
       title: 'Built for how Indian venues run.',
       items: [
-        { title: '0% commission on Pro', desc: 'Keep every rupee of every hall booking. No cut on your revenue.' },
+        { title: '0% commission on Pro', desc: 'No Meeticulous platform commission on any hall booking. Gateway charges and TDS/TCS apply separately.' },
         { title: 'Your clients are yours', desc: 'Organiser and booking data stays private to your venue — encrypted, never sold.' },
         { title: 'UPI, GST & WhatsApp', desc: 'Payments, invoices and reminders built for India, not bolted on.' },
         { title: 'Live in minutes', desc: 'Set up your booking page the same afternoon. No developer, no lock-in.' },
@@ -337,7 +337,7 @@ export const V2_LANDING = {
       { q: 'Can I price halls by the hour, half day or full day?', a: 'Yes. Add each hall as a service with the duration and price that suits it — an hourly boardroom, a half-day seminar hall, a full-day conference hall. Organisers book the exact slot and pay upfront.' },
       { q: 'Can I manage several halls on one booking page?', a: 'Yes. Add every hall or room as its own service with its own price. Each one locks separately when booked, and Google Calendar sync keeps your busy times blocked.' },
       { q: 'Do organisers need an app or account to book?', a: 'No. Organisers open your link, pick a hall and a slot, and pay. It works straight from your website, venue listing, Google profile or WhatsApp.' },
-      { q: 'How much does it cost?', a: 'You can start free with a small per-booking fee. The top paid plan is about ₹4 a day and removes all commission, so you keep 100% of every booking.' },
+      { q: 'How much does it cost?', a: 'You can start free on Starter with a 9% Meeticulous platform commission per paid booking. Pro costs about ₹3.28 a day (billed yearly) and takes that commission to 0%; gateway charges and TDS/TCS apply separately.' },
     ],
 
     // ── Final CTA ─────────────────────────────────────────────────────────────
@@ -473,7 +473,7 @@ export const V2_LANDING = {
     whyUs: {
       title: 'Built for how Indian studios work.',
       items: [
-        { title: '0% commission on Pro', desc: 'Keep every rupee of every shoot. No cut on your revenue.' },
+        { title: '0% commission on Pro', desc: 'No Meeticulous platform commission on any shoot. Gateway charges and TDS/TCS apply separately.' },
         { title: 'Your clients are yours', desc: 'Client and booking data stays private to your studio — encrypted, never sold.' },
         { title: 'UPI, GST & WhatsApp', desc: 'Payments, invoices and reminders built for India, not bolted on.' },
         { title: 'Live in minutes', desc: 'Set up your booking page the same afternoon. No developer, no lock-in.' },
@@ -493,7 +493,7 @@ export const V2_LANDING = {
       { q: 'Can I rent my studio by the hour and sell shoots too?', a: 'Yes. Add studio hire as an hourly service and each shoot type — portraits, products, family sessions — as its own service with its own duration and price. Everything shares one live calendar.' },
       { q: 'Can I take bookings from my Instagram bio?', a: 'Yes. Meeticulous gives you one booking link you can put in your Instagram bio, website, Google profile or WhatsApp. Clients tap it, choose a slot and pay — no app or sign-up call needed.' },
       { q: 'Will it block my calendar when I am already booked?', a: 'Yes. With Google Calendar sync your busy times are blocked automatically and every new booking is added, so a client can never book a slot you are already on.' },
-      { q: 'How much does it cost?', a: 'You can start free with a small per-booking fee. The top paid plan is about ₹4 a day and removes all commission, so you keep 100% of every shoot fee.' },
+      { q: 'How much does it cost?', a: 'You can start free on Starter with a 9% Meeticulous platform commission per paid booking. Pro costs about ₹3.28 a day (billed yearly) and takes that commission to 0%; gateway charges and TDS/TCS apply separately.' },
     ],
 
     // ── Final CTA ─────────────────────────────────────────────────────────────
@@ -636,7 +636,7 @@ export const V2_LANDING = {
       eyebrow: 'Why Meeticulous',
       title: 'Built for how Indian coaches work.',
       items: [
-        { title: '0% commission on Pro', desc: 'Keep every rupee of every session. No cut on your income.' },
+        { title: '0% commission on Pro', desc: 'No Meeticulous platform commission on any session. Gateway charges and TDS/TCS apply separately.' },
         { title: 'Your clients are yours', desc: 'Client and session data stays private to your practice — encrypted, never sold.' },
         { title: 'UPI, GST & WhatsApp', desc: 'Payments, invoices and reminders built for India, not bolted on.' },
         { title: 'Live in minutes', desc: 'Set up your booking page the same afternoon. No developer, no lock-in.' },
@@ -656,7 +656,7 @@ export const V2_LANDING = {
       { q: 'Can I offer an intro call and longer paid sessions?', a: 'Yes. Add each offering — an intro session, a one-to-one session, a mock interview — as its own service with its own duration and price. Clients pick the one they want and a free time.' },
       { q: 'Can clients book from LinkedIn or Instagram?', a: 'Yes. You get one booking link to put in your LinkedIn profile, Instagram bio, email signature or WhatsApp. Clients tap it, choose a time and pay — no app or sign-up call needed.' },
       { q: 'Will it stop clients from booking over my other commitments?', a: 'Yes. With Google Calendar sync your busy times are blocked automatically and every new booking is added, so clients only see the times you are really free.' },
-      { q: 'How much does it cost?', a: 'You can start free with a small per-booking fee. The top paid plan is about ₹4 a day and removes all commission, so you keep 100% of every session fee.' },
+      { q: 'How much does it cost?', a: 'You can start free on Starter with a 9% Meeticulous platform commission per paid booking. Pro costs about ₹3.28 a day (billed yearly) and takes that commission to 0%; gateway charges and TDS/TCS apply separately.' },
     ],
 
     // ── Final CTA ─────────────────────────────────────────────────────────────
@@ -801,7 +801,7 @@ export const V2_LANDING = {
       eyebrow: 'Why Meeticulous',
       title: 'Built for how Indian creators earn.',
       items: [
-        { title: '0% commission on Pro', desc: 'Keep every rupee of every paid call. No cut taken from your income.' },
+        { title: '0% commission on Pro', desc: 'No Meeticulous platform commission on any paid call. Gateway charges and TDS/TCS apply separately.' },
         { title: 'Your audience is yours', desc: 'Client and booking data stays private to you — encrypted, never sold.' },
         { title: 'UPI, GST & WhatsApp', desc: 'Payments, invoices and reminders built for India, not bolted on.' },
         { title: 'Live in minutes', desc: 'Set up your booking page before your next upload. No developer, no lock-in.' },
@@ -821,7 +821,7 @@ export const V2_LANDING = {
       { q: 'Can I charge for 1:1 calls with my followers?', a: 'Yes. Add each call type — a content audit, a strategy session, a paid Q&A — as its own service with its own price and duration. People pay when they book, so you are paid before the call starts.' },
       { q: 'Can brands book a discovery call with me?', a: 'Yes. Add a brand or collaboration call as a service and share the link in your media kit or bio. Sponsors choose a slot from your live availability instead of going back and forth over email.' },
       { q: 'Where do I put my booking link?', a: 'Anywhere you already share links — your Instagram bio, YouTube video descriptions, link-in-bio page, newsletter or WhatsApp. People open the link, pick a slot and pay; there is no app for them to install.' },
-      { q: 'How much does it cost?', a: 'You can start free with a small per-booking fee. The top paid plan is about ₹4 a day, and paid plans take 0% commission, so you keep 100% of every call you sell.' },
+      { q: 'How much does it cost?', a: 'You can start free on Starter with a 9% Meeticulous platform commission per paid booking. Pro costs about ₹3.28 a day (billed yearly) and takes that commission to 0%; gateway charges and TDS/TCS apply separately.' },
     ],
 
     // ── Final CTA ─────────────────────────────────────────────────────────────
@@ -967,7 +967,7 @@ export const V2_LANDING = {
       eyebrow: 'Why Meeticulous',
       title: 'Built for how Indian educators teach.',
       items: [
-        { title: '0% commission on Pro', desc: 'Keep every rupee of every class fee. No cut on your teaching income.' },
+        { title: '0% commission on Pro', desc: 'No Meeticulous platform commission on any class fee. Gateway charges and TDS/TCS apply separately.' },
         { title: 'Your students are yours', desc: 'Student and booking data stays private to you — encrypted, never sold.' },
         { title: 'UPI, GST & WhatsApp', desc: 'Payments, invoices and reminders built for India, not bolted on.' },
         { title: 'Live in minutes', desc: 'Set up your class page the same evening. No developer, no lock-in.' },
@@ -987,7 +987,7 @@ export const V2_LANDING = {
       { q: 'Can parents pay for a class before it starts?', a: 'Yes. The fee is collected when the slot is booked, via UPI, card or netbanking, and a GST invoice is generated automatically. You are paid before the class, not after a reminder.' },
       { q: 'Can I offer a trial class for new students?', a: 'Yes. Add a trial or demo class as its own service with a shorter duration and a lower price. New students book it themselves, with no phone call needed.' },
       { q: 'Does it work for online and in-person classes?', a: 'Yes. Add each class type as a service. You teach it online or in person as you prefer — the booking page handles the slot, the payment and the reminders either way.' },
-      { q: 'How much does it cost?', a: 'You can start free with a small per-booking fee. The top paid plan is about ₹4 a day, and paid plans take 0% commission, so you keep 100% of every class fee.' },
+      { q: 'How much does it cost?', a: 'You can start free on Starter with a 9% Meeticulous platform commission per paid booking. Pro costs about ₹3.28 a day (billed yearly) and takes that commission to 0%; gateway charges and TDS/TCS apply separately.' },
     ],
 
     // ── Final CTA ─────────────────────────────────────────────────────────────
@@ -1129,7 +1129,7 @@ export const V2_LANDING = {
       eyebrow: 'Why Meeticulous',
       title: 'Built for how Indian musicians work.',
       items: [
-        { title: '0% commission on Pro', desc: 'Keep every rupee of every lesson and gig advance. No cut taken from your earnings.' },
+        { title: '0% commission on Pro', desc: 'No Meeticulous platform commission on any lesson and gig advance. Gateway charges and TDS/TCS apply separately.' },
         { title: 'Your students are yours', desc: 'Student, organiser and booking data stays private to you — encrypted, never sold.' },
         { title: 'UPI, GST & WhatsApp', desc: 'Payments, invoices and reminders built for India, not bolted on.' },
         { title: 'Live in minutes', desc: 'Set up your booking page before your next rehearsal. No developer, no lock-in.' },
@@ -1149,7 +1149,7 @@ export const V2_LANDING = {
       { q: 'Can I take lesson bookings and gig advances on the same page?', a: 'Yes. Add each as its own service — a 45-minute guitar lesson, a vocal coaching hour, a gig booking advance — each with its own price and duration. One link covers all of them.' },
       { q: 'Can I rent out my studio or rehearsal room by the hour?', a: 'Yes. Add studio or jam-room time as an hourly service; people pick the exact slot and pay upfront. The slot locks instantly so it can never be double-booked.' },
       { q: 'Do students need an app to book?', a: 'No. Students and organisers open your link, pick a slot and pay. It works straight from your Instagram bio, website or WhatsApp.' },
-      { q: 'How much does it cost?', a: 'You can start free with a small per-booking fee. The top paid plan is about ₹4 a day, and paid plans take 0% commission, so you keep 100% of every lesson and advance.' },
+      { q: 'How much does it cost?', a: 'You can start free on Starter with a 9% Meeticulous platform commission per paid booking. Pro costs about ₹3.28 a day (billed yearly) and takes that commission to 0%; gateway charges and TDS/TCS apply separately.' },
     ],
 
     // ── Final CTA ─────────────────────────────────────────────────────────────
@@ -1294,7 +1294,7 @@ export const V2_LANDING = {
       eyebrow: 'Why Meeticulous',
       title: 'Built for how Indian tutors teach.',
       items: [
-        { title: '0% commission on Pro', desc: 'Keep every rupee of every lesson. No cut taken from your teaching income.' },
+        { title: '0% commission on Pro', desc: 'No Meeticulous platform commission on any lesson. Gateway charges and TDS/TCS apply separately.' },
         { title: 'Your learners are yours', desc: 'Learner and booking data stays private to you — encrypted, never sold.' },
         { title: 'UPI, GST & WhatsApp', desc: 'Payments, invoices and reminders built for India, not bolted on.' },
         { title: 'Live in minutes', desc: 'Set up your lesson page the same evening. No developer, no lock-in.' },
@@ -1314,7 +1314,7 @@ export const V2_LANDING = {
       { q: 'Can learners book a trial lesson?', a: 'Yes. Add a trial lesson as its own service with a shorter duration and a lower price. New learners book and pay for it online, with no messaging needed to find a time.' },
       { q: 'Does it work for online lessons?', a: 'Yes. Add each lesson type as a service with its own price and duration. You teach on whichever video app you already use — the booking page handles the slot, the payment and the reminders.' },
       { q: 'Can I teach more than one language from the same page?', a: 'Yes. Add each language or level — French beginner, German A1, spoken English — as a separate service with its own price, all under one link.' },
-      { q: 'How much does it cost?', a: 'You can start free with a small per-booking fee. The top paid plan is about ₹4 a day, and paid plans take 0% commission, so you keep 100% of every lesson fee.' },
+      { q: 'How much does it cost?', a: 'You can start free on Starter with a 9% Meeticulous platform commission per paid booking. Pro costs about ₹3.28 a day (billed yearly) and takes that commission to 0%; gateway charges and TDS/TCS apply separately.' },
     ],
 
     // ── Final CTA ─────────────────────────────────────────────────────────────
@@ -1455,7 +1455,7 @@ export const V2_LANDING = {
       eyebrow: 'Why Meeticulous',
       title: 'Built for how Indian spaces run.',
       items: [
-        { title: '0% commission on Pro', desc: 'Keep every rupee of every booking. No cut on your revenue.' },
+        { title: '0% commission on Pro', desc: 'No Meeticulous platform commission on any booking. Gateway charges and TDS/TCS apply separately.' },
         { title: 'Your members are yours', desc: 'Member and booking data stays private to your space — encrypted, never sold.' },
         { title: 'UPI, GST & WhatsApp', desc: 'Payments, invoices and reminders built for India, not bolted on.' },
         { title: 'Live in minutes', desc: 'Set up your booking page the same afternoon. No developer, no lock-in.' },
@@ -1475,7 +1475,7 @@ export const V2_LANDING = {
       { q: 'Can members book meeting rooms by the hour?', a: 'Yes. Add each meeting room as an hourly service; members pick the exact slot they need and pay for it upfront. The room locks instantly so it can never be double-booked.' },
       { q: 'Can I sell day passes and hot desks without a membership?', a: 'Yes. Offer a day pass or hot-desk service that anyone can book and pay for online — no membership, no sign-up call needed.' },
       { q: 'Do members need an app or account to book?', a: 'No. Members open your link, pick a desk or room, and pay. It works straight from your website, Google profile or WhatsApp.' },
-      { q: 'How much does it cost?', a: 'You can start free with a small per-booking fee. Paid plans begin at roughly ₹4 a day and remove all commission, so you keep 100% of every booking.' },
+      { q: 'How much does it cost?', a: 'You can start free on Starter with a 9% Meeticulous platform commission per paid booking. Pro costs about ₹3.28 a day (billed yearly) and takes that commission to 0%; gateway charges and TDS/TCS apply separately.' },
     ],
 
     // ── Final CTA ─────────────────────────────────────────────────────────────
@@ -1550,7 +1550,7 @@ export const V2_LANDING = {
     // ── Animated stat counters ────────────────────────────────────────────────
     stats: [
       { to: 24, suffix: '/7', label: 'Calls booked, across any client time zone' },
-      { to: 0, suffix: '%', label: 'Commission on Pro — you keep every rupee' },
+      { to: 0, suffix: '%', label: 'Meeticulous platform commission on Pro' },
       { to: 4, prefix: '~₹', suffix: '/day', label: 'For the top, unlimited plan' },
       { to: 5, prefix: '< ', suffix: ' min', label: 'To go live with your page' },
     ],
@@ -1613,7 +1613,7 @@ export const V2_LANDING = {
       { q: 'Can I collect an advance payment when a client books?', a: 'Yes. Your fee is shown on the booking page and collected at checkout through Razorpay (UPI, cards, netbanking) before the call. You can take an advance or the full amount upfront.' },
       { q: 'Does it handle clients in other time zones?', a: 'Yes. Your availability is shown in each client’s own time zone, and Google Calendar busy-time blocking keeps your real free slots accurate — so overseas clients book without any back-and-forth.' },
       { q: 'How does it reduce no-shows on discovery calls?', a: 'Automatic email and WhatsApp reminders go out before every call, and making the slot paid or deposit-based means only serious prospects book your time.' },
-      { q: 'How much does it cost?', a: 'You can start free with a 9% commission per paid appointment. Pro begins at roughly ₹3 a day (billed yearly) and takes appointment commission to 0%, so you keep 100% of every fee.' },
+      { q: 'How much does it cost?', a: 'You can start free with a 9% commission per paid appointment. Pro costs about ₹3.28 a day (billed yearly) and takes Meeticulous platform commission on appointments to 0%; gateway charges and TDS/TCS apply separately.' },
       { q: 'Is it suitable for designers, developers, writers and consultants?', a: 'Yes. Any freelancer who sells booked time — designers, developers, writers, marketers, video editors and consultants — can use Meeticulous to run bookings and payments from one professional link.' },
     ],
 

@@ -448,7 +448,7 @@ const TEMPLATES = [
   (() => { const t = themeForCategory('Renewal'); return {
     event_key: 'SUBSCRIPTION_EXPIRING', audience: 'all', category: 'Subscription', sender_key: 'payments',
     name: 'Premium Expiring', subject: 'Your {{plan_name}} plan renews in {{days_left}} days',
-    preview_text: "Keep your 0% commission — don't slip back to 5%.",
+    preview_text: "Keep your 0% commission — don't slip back to 9%.",
     email_category: 'Renewal',
     email_reason: 'You are receiving this email because your Meeticulous subscription is due to renew soon.',
     html_content:
@@ -833,15 +833,15 @@ const TEMPLATES = [
 
   (() => { const t = themeForCategory('Upgrade'); return {
     event_key: 'UPGRADE_COMMISSION_NUDGE', audience: 'all', category: 'Marketing', sender_key: 'news',
-    name: 'Upgrade — Keep Every Rupee', subject: "You paid {{commission_total}} in commission this month",
+    name: 'Upgrade — 0% Commission', subject: "You paid {{commission_total}} in commission this month",
     preview_text: 'Pro costs less than that — and takes 0%.',
     email_category: 'Upgrade',
     email_reason: 'You are receiving this because you are a Meeticulous host on the free plan.',
     html_content:
       C.heroBand(t, { kick: 'Commission given up', big: '{{commission_total}}', sub: "On Pro that's ₹0, {{first_name}}." }) +
-      lead("You've earned well — but the free plan takes <strong>5%</strong> of every booking. In the last 30 days you handed back <strong>{{commission_total}}</strong> across {{bookings_count}} bookings. Pro yearly works out to ₹98 a month and takes 0%.") +
-      C.compareRow(t, { leftLabel: 'Starter', leftPct: '5%', leftCap: 'per booking', rightLabel: 'Pro', rightPct: '0%', rightCap: 'you keep it all' }) +
-      C.stars({ rating: 5, text: 'Hosts who upgraded keep every rupee they earn.' }),
+      lead("You've earned well — but the free plan takes <strong>9%</strong> Meeticulous platform commission on every paid booking. In the last 30 days you handed back <strong>{{commission_total}}</strong> across {{bookings_count}} bookings. Pro yearly works out to ₹99 a month (₹1,199 a year, GST included) and takes 0%.") +
+      C.compareRow(t, { leftLabel: 'Starter', leftPct: '9%', leftCap: 'per paid booking', rightLabel: 'Pro', rightPct: '0%', rightCap: 'platform commission' }) +
+      C.stars({ rating: 5, text: 'Pro hosts pay 0% Meeticulous platform commission on appointments.' }),
     cta_label: 'Upgrade to 0% commission', cta_url: '{{upgrade_url}}',
   }; })(),
 

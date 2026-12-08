@@ -133,7 +133,7 @@ const CatalogEditor = () => {
     back();
   };
 
-  const fee = Math.round((Number(form.price) || 0) * 0.05);
+  const fee = Math.round((Number(form.price) || 0) * 0.09);
 
   return (
     <div className="flex flex-col gap-3">
@@ -213,8 +213,8 @@ const CatalogEditor = () => {
                   <p className="text-[10px] font-bold uppercase tracking-wide text-ink/45">On each sale</p>
                   <ul className="mt-1.5 flex flex-col gap-1 text-[11.5px]">
                     <li className="flex justify-between"><span className="font-medium text-ink/65">Guest pays</span><span className="font-bold tabular-nums text-ink">{inr(form.price)}</span></li>
-                    <li className="flex justify-between"><span className="font-medium text-ink/65">Platform fee on Starter (5%)</span><span className="font-bold tabular-nums text-ink/55">−{inr(fee)}</span></li>
-                    <li className="flex justify-between border-t-2 border-neutral-200 pt-1"><span className="font-bold text-ink">You keep on Pro</span><span className="font-bold tabular-nums text-maroon">{inr(form.price)}</span></li>
+                    <li className="flex justify-between"><span className="font-medium text-ink/65">Platform commission on Starter (9%)</span><span className="font-bold tabular-nums text-ink/55">−{inr(fee)}</span></li>
+                    <li className="flex justify-between border-t-2 border-neutral-200 pt-1"><span className="font-bold text-ink">Pro (0% platform commission)</span><span className="font-bold tabular-nums text-maroon">{inr(form.price)}</span></li>
                   </ul>
                 </div>
               )}
