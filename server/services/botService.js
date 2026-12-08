@@ -1269,6 +1269,7 @@ async function getRecentMessages(conversationId, limit = 10) {
 
 module.exports = {
   askBot, askBotStream, runToolLoop, toolLoopSystem, recordFeedback, getRecentMessages, matchFaq, logGap,
+  retrieve, callModel, embedRetrievalQuery, // gapResolver re-asks open gaps through the same pipeline
   HANDOFF, SENSITIVE_RE, MIN_RANK, ESCALATE_TOKEN, buildRetrievalQuery, toModelHistory,
   smalltalkReply, SMALLTALK_REPLIES, mergeChunks, redactPii, pricingReply,
   isUnsupportedInput, UNSUPPORTED_INPUT_MSG, OVER_BUDGET_MSG,
