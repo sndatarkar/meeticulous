@@ -105,7 +105,7 @@ async function verifyContactOtp({ channel, contact, otp }) {
 // ---- Persist + notify ------------------------------------------------------
 // identity: { logged_in, user_id, is_host, name, email, phone, contact_channel,
 //             contact_verified, visitor_uuid }
-async function recordAndNotify({ conversationId, question, reason, pageUrl, userAgent, identity = {} }) {
+async function recordAndNotify({ conversationId, question, reason, pageUrl, userAgent, identity = {}, existingId = null }) {
   const reference = buildReference(conversationId);
   // Resolve the concrete channel we'll actually reach them on. Anon flows pin a
   // verified channel; logged-in identities are 'auto' (both on file) — prefer
@@ -124,9 +124,7 @@ async function recordAndNotify({ conversationId, question, reason, pageUrl, user
     // supabase-js resolves { data, error } — it does NOT throw on a query error, so
     // the error field must be inspected explicitly or genuine insert failures
     // (schema missing, constraint, RLS) go silent and escalationId stays null.
-    const { data, error } = await supabaseAdmin
-      .from('bot_escalations')
-      .insert({
+    const row = {
         conversation_id: conversationId || null,
         reference,
         visitor_uuid: identity.visitor_uuid || null,
@@ -141,9 +139,13 @@ async function recordAndNotify({ conversationId, question, reason, pageUrl, user
         page_url: pageUrl || null,
         user_agent: userAgent || null,
         reason: reason || null,
-      })
-      .select('id')
-      .single();
+    };
+    // existingId: an anonymous visitor's handoff was already recorded (recordPending);
+    // verifying a contact fills in THAT row instead of opening a second one.
+    const q = existingId
+      ? supabaseAdmin.from('bot_escalations').update(row).eq('id', existingId)
+      : supabaseAdmin.from('bot_escalations').insert(row);
+    const { data, error } = await q.select('id').single();
     if (error) throw error;
     escalationId = data ? data.id : null;
   } catch (e) {
@@ -198,6 +200,37 @@ async function recordAndNotify({ conversationId, question, reason, pageUrl, user
   return { reference, escalationId, channel, contact };
 }
 
+// The open, contact-less handoff recorded for an anonymous chat, if any. Best-effort.
+async function findPending(conversationId) {
+  if (!conversationId) return null;
+  try {
+    const { data, error } = await supabaseAdmin
+      .from('bot_escalations').select('id')
+      .eq('conversation_id', conversationId).eq('logged_in', false)
+      .eq('contact_verified', false).eq('status', 'open')
+      .order('created_at', { ascending: false }).limit(1);
+    if (error) throw error;
+    return (data && data[0]) || null;
+  } catch (e) {
+    if (!isMissingSchema(e)) console.error('[bot] pending escalation lookup failed:', e.message);
+    return null;
+  }
+}
+
+// Anonymous visitor escalated. Record it NOW, before any contact is given: until
+// 2026-12-09 nothing was stored until the visitor verified a WhatsApp/email, so every
+// anon who closed the contact card was told "getting this to a human" and silently
+// dropped (6 of 8 handoffs in one 48h window). One row + one support email per chat —
+// later handoffs in the same chat reuse it. The contact step, if completed, fills it in.
+async function recordPending({ conversationId, question, reason, pageUrl, userAgent, visitorUuid = null }) {
+  const existing = await findPending(conversationId);
+  if (existing) return { reference: buildReference(conversationId), escalationId: existing.id, channel: null, contact: null };
+  return recordAndNotify({
+    conversationId, question, reason, pageUrl, userAgent,
+    identity: { logged_in: false, visitor_uuid: visitorUuid, contact_verified: false },
+  });
+}
+
 // Store the 1–5 satisfaction rating the widget collects after the handoff.
 async function recordRating(escalationId, rating) {
   const r = Number(rating);
@@ -215,6 +248,6 @@ async function recordRating(escalationId, rating) {
 
 module.exports = {
   buildReference, otpKey, summarize,
-  sendContactOtp, verifyContactOtp, recordAndNotify, recordRating,
+  sendContactOtp, verifyContactOtp, recordAndNotify, recordPending, findPending, recordRating,
   _isMissingSchema: isMissingSchema,
 };

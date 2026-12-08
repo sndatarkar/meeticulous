@@ -51,7 +51,7 @@ export const FLOW_STEPS = [
     events: [
       { icon: CreditCard, text: "Checkout: UPI, card or netbanking", color: "var(--c-blue)" },
       { icon: Wallet, text: "Client pays upfront", color: "var(--c-emerald)" },
-      { icon: Receipt, text: "GST invoice generated automatically", color: "var(--c-amber)" },
+      { icon: Receipt, text: "GST invoice for the Meeticulous platform fee", color: "var(--c-amber)" },
     ],
     tint: "#F97316", // orange
   },

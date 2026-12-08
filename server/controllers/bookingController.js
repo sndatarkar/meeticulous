@@ -2046,6 +2046,12 @@ const sendBookingReminder = async (b, host, tz) => {
       recipientUserId: b.host_id, bookingId: b.id,
     },
   });
+  // Phone push (web_push flag; no-op without a registered device). Push-only —
+  // reminders never had a bell row, and adding one now would double the feed.
+  const { pushNotify } = require("../services/push/webPush");
+  const what = s?.title || "Your booking";
+  pushNotify(b.host_id, { title: "Upcoming booking", body: `${b.guest_name || "A guest"} · ${what} · ${when}`, link: "/dashboard/bookings", tag: `BOOKING_REMINDER:${b.id}` });
+  pushNotify(b.guest_id, { title: "Reminder", body: `${what} with ${host.name || "your host"} · ${when}`, link: "/user/my-bookings", tag: `BOOKING_REMINDER:${b.id}` });
 };
 
 // Catch-up reminder for last-minute bookings. The 5-min cron only matches a

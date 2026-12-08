@@ -1,5 +1,5 @@
 ---
-last_verified: 2026-11-27
+last_verified: 2026-12-09
 verified_against: server/lib/pricingEngine.js, server/services/planService.js, client/src/data/plans.js
 product_area: pricing
 ---
@@ -40,7 +40,7 @@ Pro pays for itself once you take roughly ₹1,110 a month in appointment bookin
 
 ## Fees on a paid booking
 
-- A flat **₹10 booking fee, GST included** — paid by your guest on appointments of **₹300 or more**, on either plan. The ₹10 is ₹8.47 for us plus ₹1.53 GST, and the guest's receipt shows both lines. Appointments under ₹300, free (₹0) services, digital products, video courses and memberships carry **no** booking fee.
+- A flat **₹10 Platform Fee, GST included** — paid by your guest on appointments of **₹300 or more**, on either plan. The ₹10 is ₹8.47 for us plus ₹1.53 GST, and the guest's receipt shows both lines. Appointments under ₹300, free (₹0) services, digital products, video courses and memberships carry **no** Platform Fee.
 - The **payment gateway's processing fee** (Razorpay's) — deducted from your payout, not added to what your guest pays. It's what the gateway actually charges, with no markup.
 
 Your earnings are calculated from the service price you set, not the total the guest pays.

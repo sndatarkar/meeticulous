@@ -2,11 +2,11 @@
 # GitHub requests the review automatically. To make it BLOCK the merge, turn on
 # "Require review from Code Owners" in the repo ruleset (Settings → Rules).
 
-/design-system/                  @thekalamwala
-/client/src/styles/brand.css     @thekalamwala
-/client/tailwind.config.js       @thekalamwala
-/client/public/brand/            @thekalamwala
-/client/brand-debt.json          @thekalamwala
-/client/scripts/brandDebt.mjs    @thekalamwala
-/client/src/tests/brandDebt.test.js  @thekalamwala
-/.github/CODEOWNERS              @thekalamwala
+/design-system/                  @sndatarkar
+/client/src/styles/brand.css     @sndatarkar
+/client/tailwind.config.js       @sndatarkar
+/client/public/brand/            @sndatarkar
+/client/brand-debt.json          @sndatarkar
+/client/scripts/brandDebt.mjs    @sndatarkar
+/client/src/tests/brandDebt.test.js  @sndatarkar
+/.github/CODEOWNERS              @sndatarkar

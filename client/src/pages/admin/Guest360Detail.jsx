@@ -11,6 +11,8 @@ import {
   adminGuest360DeleteNote, adminGuest360Email, adminGuest360Suspend,
 } from '../../services/api';
 import { Card, Btn, Badge } from '../../components/admin/ui';
+import { confirmDialog } from '../../components/admin/ui/ConfirmDialog';
+import { SkeletonRows } from '../../components/admin/ui/Skeleton';
 
 const inr = (n) => `₹${Number(n || 0).toLocaleString('en-IN')}`;
 const fmtDate = (iso) => (iso ? new Date(iso).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : '—');
@@ -35,7 +37,7 @@ const STATUS_TONE = {
 const Stat = ({ label, value, tone }) => (
   <Card className="rounded-2xl p-4">
     <p className={`text-2xl font-bold ${tone || 'adm-t1'}`}>{value}</p>
-    <p className="text-[11px] uppercase tracking-wide adm-t3 mt-1">{label}</p>
+    <p className="text-[11px] adm-t3 mt-1">{label}</p>
   </Card>
 );
 
@@ -98,7 +100,7 @@ const Guest360Detail = () => {
     finally { setBusy(false); }
   };
   const toggleSuspend = async (suspend) => {
-    if (suspend && !window.confirm('Suspend this guest’s account? Their sessions are revoked immediately.')) return;
+    if (suspend && !await confirmDialog('Suspend this guest’s account? Their sessions are revoked immediately.')) return;
     setBusy(true);
     try { await adminGuest360Suspend(decodeURIComponent(key), { suspend }); toast.success(suspend ? 'Guest suspended' : 'Guest unsuspended'); }
     catch (e) { toast.error(e?.response?.data?.message || 'Failed'); } finally { setBusy(false); }
@@ -109,7 +111,7 @@ const Guest360Detail = () => {
       {err}<div className="mt-3"><Btn size="sm" variant="outline" onClick={() => navigate('/admin/guest360')}>Back to Guest 360°</Btn></div>
     </div>
   );
-  if (!data) return <div className="adm-card rounded-2xl py-12 text-center adm-t3 text-sm">Loading…</div>;
+  if (!data) return <div className="adm-card rounded-2xl p-4"><SkeletonRows /></div>;
 
   const { guest, red_flags = [], hosts_booked = [], bookings = [], reviews = [], support = [], marketing, timeline = [] } = data;
 

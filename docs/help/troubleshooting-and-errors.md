@@ -1,5 +1,5 @@
 ---
-last_verified: 2026-08-31
+last_verified: 2026-12-09
 verified_against: multiple controllers
 product_area: support
 ---
@@ -10,7 +10,7 @@ Quick fixes for the errors and hiccups you might run into. Still stuck after try
 
 ## OTP and sign-in
 
-**I'm not getting the OTP.** Check WhatsApp and your email inbox (including spam). Confirm the number/email is the one on your account, wait a minute, then request a new code. More on this in [OTP problems](/help/docs/otp-problems).
+**I'm not getting the OTP.** The [/login](/login) code goes to **WhatsApp only**; booking and checkout codes go to WhatsApp **and** email (check spam too). Confirm the number/email is the one on your account, wait a minute, then request a new code. More on this in [OTP problems](/help/docs/otp-problems).
 
 **"Invalid OTP".** Enter the *latest* code exactly as received — expired or already-used codes won't verify. If unsure, request a fresh one.
 
@@ -18,7 +18,7 @@ Quick fixes for the errors and hiccups you might run into. Still stuck after try
 
 **"Too many OTP requests".** You've hit the request limit. Wait for the cooldown to finish before asking for another code.
 
-**I can't log in.** Use the right door for your account: **guests** sign in with their **WhatsApp number + OTP** (no password); **hosts** sign in with **Google**. There's no email/password login, so an "invalid credentials" message usually means the wrong method or the wrong account.
+**I can't log in.** Use the right door: **guests** sign in with their **WhatsApp number + OTP** (no password); **hosts** reach their dashboard with **Google** (or LinkedIn where offered). Hosts can also use phone login to open their guest space — only admin numbers are refused there. There's no email/password login, so an "invalid credentials" message usually means the wrong method or the wrong account.
 
 **I can't log in with my phone.** Use the exact number registered to your account — that number *is* your guest identity.
 
@@ -42,7 +42,7 @@ Quick fixes for the errors and hiccups you might run into. Still stuck after try
 
 **Payment succeeded but my booking isn't confirmed.** Give verification a short while to catch up. If the booking still doesn't appear, contact Support with the amount and date — don't rebook.
 
-**My booking isn't in My Bookings.** Refresh, and confirm the booking actually completed. Check the [My Bookings](/my-bookings) list for its status.
+**My booking isn't in My Bookings.** Refresh, and confirm the booking actually completed. Check the [My Bookings](/user/my-bookings) list for its status.
 
 **No available slots / all slots booked.** The host has no open times for that date — try another date. Slots reflect the host's working hours minus what's booked and blocked.
 
@@ -62,11 +62,11 @@ Quick fixes for the errors and hiccups you might run into. Still stuck after try
 
 **My plan/subscription isn't active after paying.** Activation can lag payment slightly — wait for the status to update. If it stays inactive, contact Support.
 
-**My payout is delayed / not received.** Payouts are reviewed and approved before processing, and require approved KYC. Check the request status on your dashboard. See [Getting paid](/help/docs/getting-paid) and [KYC and identity verification](/help/docs/kyc-and-verification).
+**My payout is delayed / not received.** Payouts are automatic — there's nothing to request. Each booking's share is released 24 hours after the session ends (sooner if the guest marks it complete), and only once your KYC is done and your Razorpay payout account is active. See [Getting paid](/help/docs/getting-paid) and [KYC and identity verification](/help/docs/kyc-and-verification).
 
 ## Notifications
 
-**I didn't get a notification / confirmation / reminder.** Check spam, confirm your email and phone are correct, and note that reminders depend on your plan. You can also check the **notification bell** in your dashboard (hosts) or navbar (guests) — it shows recent alerts even if an email or WhatsApp message was missed. See [Reminders, notifications, and badges](/help/docs/reminders-notifications-and-badges).
+**I didn't get a notification / confirmation / reminder.** Check spam, and confirm your email and phone are correct. Reminders go out 24 hours and 1 hour before on both plans; on Starter, WhatsApp reminders are included for 60 days from the host's first confirmed booking (email keeps going). You can also check the **notification bell** in your dashboard (hosts) or navbar (guests) — it shows recent alerts even if an email or WhatsApp message was missed. See [Reminders, notifications, and badges](/help/docs/reminders-notifications-and-badges).
 
 ## Site and page errors
 

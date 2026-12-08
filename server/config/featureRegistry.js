@@ -165,6 +165,10 @@ const REGISTRY = [
   // registry upsert creates it OFF even before the migration runs). Graduates the
   // Host Lab Intelligence + Community console sections onto real data. Off = the
   // sections are hidden from the rail and their routes redirect to /dashboard.
+  // Opt-in (ships OFF — seeded disabled in v3.236, and `enabled: false` here so the
+  // registry upsert creates it OFF even before the migration runs). Also in
+  // FAIL_CLOSED_KEYS: a missing row or read error must never start sending pushes.
+  { key: 'web_push',             label: 'Web push notifications', category: 'Operations', scope: 'both', enabled: false, description: 'Booking push notifications + app icon badge for the installed Meeticulous app (Android, iPhone 16.4+ Home Screen, desktop). Off = no Enable button, no service worker, no pushes sent; the bell is unchanged.' },
   { key: 'dashboard_sections_v2', label: 'Dashboard sections v2 (Intelligence + Community)', category: 'Operations', scope: 'vendor', enabled: false, description: 'Graduates the Host Lab Intelligence and Community console sections onto REAL data: Intelligence > Overview + Revenue (live bookings), Community > Activity + Spaces + Answer (community API). Ships OFF. Off = the sections are hidden from the rail and their routes redirect to the dashboard home.' },
 ];
 

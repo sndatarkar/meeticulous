@@ -218,6 +218,8 @@ const evaluate = async ({ vendorIds = null, badgeId = null } = {}) => {
 
   const toAward = [];
   const toRevoke = [];
+  const awardedNotes = []; // { vendorId, badge } — for host notifications
+  const revokedNotes = [];
 
   for (const snap of snapshots) {
     for (const { badge, rules } of badgeSets) {
@@ -226,9 +228,11 @@ const evaluate = async ({ vendorIds = null, badgeId = null } = {}) => {
       const existing = held.get(key);
       if (passes && !existing) {
         toAward.push({ vendor_id: snap.vendor_id, badge_id: badge.id, assigned_by: null, reason: null });
+        awardedNotes.push({ vendorId: snap.vendor_id, badge });
       } else if (!passes && existing && existing.assigned_by === null) {
         // Auto-revoke only engine-awarded badges
         toRevoke.push(existing.id);
+        revokedNotes.push({ vendorId: snap.vendor_id, badge });
       }
     }
   }
@@ -247,6 +251,13 @@ const evaluate = async ({ vendorIds = null, badgeId = null } = {}) => {
     if (error) throw new Error(`badge revoke failed: ${error.message}`);
   }
 
+  // Tell hosts what changed. After the writes, so a failed write never notifies;
+  // never throws (a notification must not fail the engine pass).
+  if (awardedNotes.length || revokedNotes.length) {
+    require('./badgeNotify').notifyBadgeChanges({ awarded: awardedNotes, revoked: revokedNotes })
+      .catch((e) => console.error('badge notify failed (non-fatal):', e.message));
+  }
+
   return {
     evaluated: snapshots.length * badgeSets.length,
     awarded: toAward.length,
@@ -263,5 +274,5 @@ const previewRuleSet = async (badgeLike, rules) => {
 module.exports = {
   METRIC_FIELDS, OPERATORS,
   evaluateRule, evaluateBadge,
-  loadSnapshots, evaluate, previewRuleSet, isCustomDomainEmail,
+  loadSnapshots, evaluate, previewRuleSet, isCustomDomainEmail, RECENT_REVIEWS, HOST_CANCEL_WINDOW_DAYS,
 };

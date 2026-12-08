@@ -31,3 +31,37 @@ describe('escalationService.otpKey', () => {
     expect(svc.otpKey('email', 'A@B.com')).toBe('bot:em:a@b.com');
   });
 });
+
+// Anonymous handoffs are recorded before any contact is given (2026-12-09 fix — they
+// used to be dropped whenever the visitor skipped the contact card).
+describe('escalationService.recordPending', () => {
+  const { supabaseAdmin } = require('../config/supabase');
+  const CONV = '8f92abcd-1111-4111-8111-111111111111';
+  // Minimal thenable query builder: every filter returns itself, awaiting yields `result`.
+  const builder = (result, spy = {}) => {
+    const b = {};
+    for (const m of ['select', 'eq', 'order', 'limit', 'update']) b[m] = jest.fn(() => b);
+    b.insert = jest.fn((row) => { spy.inserted = row; return b; });
+    b.single = jest.fn(async () => ({ data: { id: 'new-esc' }, error: null }));
+    b.then = (res, rej) => Promise.resolve(result).then(res, rej);
+    return b;
+  };
+
+  it('inserts an unverified anonymous row when the chat has none', async () => {
+    const spy = {};
+    const lookup = builder({ data: [], error: null });
+    const write = builder(null, spy);
+    supabaseAdmin.from = jest.fn().mockReturnValueOnce(lookup).mockReturnValue(write);
+    const out = await svc.recordPending({ conversationId: CONV, question: 'delete my account', reason: 'sensitive' });
+    expect(out.escalationId).toBe('new-esc');
+    expect(spy.inserted).toMatchObject({ conversation_id: CONV, logged_in: false, contact_verified: false, reason: 'sensitive' });
+  });
+
+  it('reuses the open row instead of opening a second one in the same chat', async () => {
+    const write = builder(null);
+    supabaseAdmin.from = jest.fn().mockReturnValueOnce(builder({ data: [{ id: 'existing' }], error: null })).mockReturnValue(write);
+    const out = await svc.recordPending({ conversationId: CONV, question: 'again', reason: 'model_unsure' });
+    expect(out.escalationId).toBe('existing');
+    expect(write.insert).not.toHaveBeenCalled();
+  });
+});

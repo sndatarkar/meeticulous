@@ -79,11 +79,11 @@ const CommandPalette = ({ open, session, onClose }) => {
             <li key={it.key} role="option" aria-selected={i === clamped}
               onMouseEnter={() => setActive(i)} onMouseDown={() => it.run()}
               className={`flex items-center gap-2.5 px-4 py-2 cursor-pointer text-[13px] ${i === clamped ? 'bg-maroon/10 text-maroon' : 'adm-t2'}`}>
-              <span className="text-[10px] uppercase adm-t3 w-9 flex-shrink-0">{it.kind === 'Lead' || it.kind === 'Cmd' ? it.kind : ''}</span>
+              <span className="text-[10px] adm-t3 w-9 flex-shrink-0">{it.kind === 'Lead' || it.kind === 'Cmd' ? it.kind : ''}</span>
               <span className="flex-1 truncate">{it.label}</span>
               {it.hint
                 ? <span className="text-[11px] adm-t3 truncate flex-shrink-0 max-w-[45%]">{it.hint}</span>
-                : <span className="text-[10px] uppercase tracking-wider adm-t3">{it.kind !== 'Lead' && it.kind !== 'Cmd' ? it.kind : ''}</span>}
+                : <span className="text-[10px]r adm-t3">{it.kind !== 'Lead' && it.kind !== 'Cmd' ? it.kind : ''}</span>}
             </li>
           ))}
         </ul>

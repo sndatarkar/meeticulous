@@ -1,6 +1,6 @@
 ---
-last_verified: 2026-08-31
-verified_against: server/controllers/bookingController.js
+last_verified: 2026-12-09
+verified_against: server/controllers/bookingController.js, server/lib/cancellationPolicy.js, server/lib/pricingEngine.js
 product_area: booking
 ---
 
@@ -12,12 +12,12 @@ Booking on Meeticulous takes a minute, and you don't need an account to do it.
 
 1. Open the host's page (their link looks like `meeticulous.com/their-name`) and pick the service you want.
 2. Choose a date and time from the slots shown. Only times the host is actually free will appear.
-3. Enter your details. If you're not signed in, we'll send a 6-digit code to your phone (by WhatsApp and email) to confirm it's you.
-4. Pay for the service. Once payment goes through, your booking is confirmed and you get a confirmation by WhatsApp and email.
+3. Enter your details. If you're not signed in, we'll send a 6-digit code by WhatsApp and email to confirm it's you (email is the most reliable one right now).
+4. Pay for the service. Once payment goes through, your booking is confirmed and you get a confirmation by email, and on WhatsApp where available.
 
 ## Do I need to pay?
 
-If the service has a price, yes — you pay when you book, so the slot is yours and confirmed on the spot. A small booking fee (plus GST) is added at checkout on top of the service price.
+If the service has a price, yes — you pay when you book, so the slot is yours and confirmed on the spot. On appointments of ₹300 or more, a **Platform Fee** of ₹10 (GST included) is added at checkout on top of the service price. There's no Platform Fee on cheaper appointments, free services, products, courses or memberships.
 
 If the host offers the service for free, there's no payment step — the booking confirms straight away.
 
@@ -27,7 +27,7 @@ The times you see are the host's available slots: their working hours, minus any
 
 ## Where do I see my booking?
 
-Everything you've booked lives on your [My Bookings](/my-bookings) page. Sign in any time with your phone number to view, reschedule, or cancel.
+Everything you've booked lives on your [My Bookings](/user/my-bookings) page. Sign in any time with your phone number to view, reschedule, or cancel — or use the manage booking link in your confirmation email, no login needed.
 
 Still stuck at checkout? Reach us from the [Help](/help) page and we'll sort it out.
 
@@ -61,7 +61,7 @@ Yes. Multiple bookings are allowed provided the selected time slots do not overl
 
 ## Can I book a service for someone else?
 
-Yes. Simply enter the correct details of the person attending the appointment during the booking process.
+Yes. There's no separate attendee field, so either book with your own details and add their name in **Notes**, or enter their details if they can share the verification code with you.
 
 ## Can I book my own service (as the host)?
 
@@ -101,11 +101,11 @@ Yes. If cancellation is allowed, open your booking and select **Cancel**.
 
 ## How do I cancel a booking?
 
-Go to your [My Bookings](/my-bookings) page, open the booking you want to cancel, and click the **Cancel** option.
+Go to your [My Bookings](/user/my-bookings) page, open the booking you want to cancel, and click the **Cancel** option.
 
 ## Can I reschedule my booking?
 
-Yes. If the host has enabled rescheduling, you can choose another available slot.
+Yes, if your host is on the **Pro** plan — then you can pick another available slot yourself. If the host is on Starter, you'll see "This host doesn't offer self-serve rescheduling"; message the host and they can move it for you.
 
 ## How do I reschedule my booking?
 
@@ -113,7 +113,7 @@ Open your booking, click **Reschedule**, select a new available time, and confir
 
 ## Is there a fee for rescheduling?
 
-Your **first reschedule is always free.** After that, some hosts charge a small fee (₹10 is typical, and the host sets the amount) from the **second reschedule onward** — you'll always see any fee before you confirm. Many hosts don't charge at all.
+Your **first reschedule is free.** From the **second reschedule onward**, a ₹10 fee applies only if the host has set one — you'll always see it before you confirm. Many hosts don't charge at all.
 
 ## Can I reschedule a cancelled booking?
 
@@ -121,7 +121,7 @@ No. Once a booking is cancelled, it cannot be rescheduled.
 
 ## Why can't I reschedule my booking?
 
-Rescheduling may be disabled, or you may not have permission to modify that booking.
+Usually one of these: the host isn't on Pro (self-serve rescheduling is a Pro feature — message the host instead), the booking is already in the past, or you see "Reschedule is currently disabled", which means rescheduling is paused across Meeticulous for now.
 
 ## Who can cancel a booking?
 
@@ -137,7 +137,7 @@ Yes. Once confirmed, you'll receive a confirmation via email and/or WhatsApp.
 
 ## Will I receive booking reminders?
 
-Yes. The platform automatically sends reminder emails and WhatsApp notifications before your appointment.
+Yes. Reminders go out automatically 24 hours and 1 hour before your appointment, by email and on WhatsApp where available.
 
 ## What if I don't receive my booking confirmation?
 
@@ -145,7 +145,7 @@ Check your email inbox, spam folder, and WhatsApp. If you still haven't received
 
 ## Can I see my booking history?
 
-Yes. Your completed and previous bookings remain available in [My Bookings](/my-bookings).
+Yes. Your completed and previous bookings remain available in [My Bookings](/user/my-bookings).
 
 ## Can I leave a review after my booking?
 
@@ -177,7 +177,7 @@ Payments are processed securely through Razorpay using the payment options avail
 
 ## Can I get a refund if I cancel my booking?
 
-Refund eligibility depends on the platform's refund process and the creator's policy. Share your Booking ID with support for assistance.
+Yes, automatically, back to your original payment method. Cancel 24 hours or more before the session and you get 100% of the service price; 6–24 hours before, 50%; under 6 hours, nothing. The Platform Fee and gateway fee aren't refunded. See [Refunds and failed payments](/help/docs/refunds-and-failed-payments).
 
 ## How long does booking confirmation take?
 
@@ -245,11 +245,11 @@ Yes. Every service clearly displays its price before checkout. If the service is
 
 ## What information do I need before booking?
 
-Usually your name, phone number, and any details requested by the host. If payment is required, you'll also need a supported payment method.
+Your first name, email (required), phone number and state. Billing details and a GSTIN are optional. If payment is required, you'll also need a supported payment method.
 
 ## Can I change my appointment date after payment?
 
-Yes, if the host allows rescheduling. Open your booking and choose a new available slot. Some hosts may charge a small rescheduling fee.
+Yes, if your host is on Pro. Open your booking and choose a new available slot — the first reschedule is free. Otherwise, message the host and they can move it for you.
 
 ## Can I book at midnight or outside business hours?
 
@@ -257,7 +257,7 @@ You can make a booking online at any time. However, the appointment itself can o
 
 ## What happens if the host cancels my booking?
 
-You'll receive a notification. Depending on the situation, you may be offered a refund or asked to book another available time.
+You'll receive a notification and a **full refund**, Platform Fee included, back to your original payment method.
 
 ## Can I book recurring appointments?
 
@@ -285,15 +285,15 @@ It's recommended to use your own number, since OTP verification and booking noti
 
 ## Can I update my contact details after booking?
 
-Yes. Update your profile information from your **Profile** page. Note that changes may not affect notifications already sent for existing bookings.
+Your name, photo and date of birth can be changed from your [Profile](/user/profile). Your phone number and email are read-only there — email team@meeticulous.com to change them.
 
 ## Can I download my booking confirmation?
 
-You can always access your booking details from [My Bookings](/my-bookings) after logging in.
+You can always access your booking details from [My Bookings](/user/my-bookings) after logging in.
 
 ## What if I miss my appointment?
 
-Any further action depends on the host's cancellation and rescheduling policy. Contact the host or support for assistance.
+A guest no-show isn't refunded. If it was the **host** who didn't show up, email team@meeticulous.com within 7 days of the slot with your booking ID for a full refund.
 
 ## Can I join my appointment early?
 
@@ -317,7 +317,7 @@ If the booking wasn't completed, reopen the booking page and continue. If paymen
 
 ## Can I book without receiving email notifications?
 
-Yes. Email notifications are helpful but not mandatory — your booking status is always viewable from [My Bookings](/my-bookings).
+Yes. Email notifications are helpful but not mandatory — your booking status is always viewable from [My Bookings](/user/my-bookings).
 
 ## Can I receive only WhatsApp notifications?
 
@@ -329,7 +329,7 @@ Refresh the page and log in again. If it's still missing, contact support with y
 
 ## Can I search for my bookings?
 
-Yes. After logging in, visit [My Bookings](/my-bookings) to view your active, upcoming, and completed bookings.
+Yes. After logging in, visit [My Bookings](/user/my-bookings) to view your active, upcoming, and completed bookings.
 
 ## Will my booking expire if I don't pay?
 
@@ -365,7 +365,7 @@ This can happen due to a slow connection or temporary server issues. Refresh the
 
 ## Can I change the booking time without changing the date?
 
-Yes, if another time slot is available on the same date and the host allows rescheduling.
+Yes, if another time slot is free on the same date and your host is on Pro (self-serve rescheduling). Otherwise, message the host.
 
 ## Can I book a fully booked service?
 
@@ -385,7 +385,7 @@ Yes, provided the booking meets the cancellation conditions set by the platform 
 
 ## Can I reschedule after missing my appointment?
 
-This depends on the host's policy. If rescheduling is still available, choose another slot; otherwise you may need to create a new booking.
+No. Once the session time has passed, the booking can't be changed — make a new booking instead. If the host didn't show up, see "What if I miss my appointment?" above.
 
 ## Can I check whether my payment reached the host?
 
@@ -401,11 +401,11 @@ If the booking hasn't been completed yet, contact support or the host immediatel
 
 ## Can I see upcoming bookings separately?
 
-Yes. [My Bookings](/my-bookings) helps you track upcoming, completed, and cancelled appointments in one place.
+Yes. [My Bookings](/user/my-bookings) helps you track upcoming, completed, and cancelled appointments in one place.
 
 ## What time zone are booking times shown in?
 
-All slots, confirmations, and reminders use **India Standard Time (IST)**. Meeticulous is India-first, so times aren't localized to your device yet. If you're booking from outside India, convert the slot to your local time before you confirm — a 3:00 PM IST slot is 3:00 PM in India.
+Slots are shown in the **host's time zone**, and the booking page labels which one it is — for most hosts that's **India Standard Time (IST)**. Times aren't converted to your device's time zone, so if you're somewhere else, convert the slot to your local time before you confirm.
 
 ## How can I get help with my booking?
 
