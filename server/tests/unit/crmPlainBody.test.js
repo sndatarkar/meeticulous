@@ -14,7 +14,7 @@ test('a bare link becomes the orange CTA button', () => {
 test('class="sig" stays a dark inline link', () => {
   const out = plainBody('<a class="sig" href="https://x.in">Shubham</a>');
   expect(out).not.toContain(BUTTON);
-  expect(out).toContain('color:#1f2733;text-decoration:underline;');
+  expect(out).toContain(`color:${require('../../services/email/emailTokens.generated').color.fg1};text-decoration:underline;`);
 });
 
 test('class="inline" is an orange underlined text link, not a button', () => {

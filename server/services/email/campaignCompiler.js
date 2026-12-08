@@ -17,14 +17,10 @@
 
 'use strict';
 
-// Design tokens mirror emailLayout.js so composed mail matches transactional mail.
-const D = {
-  dark:  '#202124',
-  muted: '#5f6368',
-  border:'#edf0f2',
-  font:  "'Poppins','Plus Jakarta Sans',Arial,sans-serif",
-};
-const DEFAULT_BRAND = '#960D32';
+// Loop & Slot tokens, the same ones emailLayout.js uses, so composed mail matches transactional mail.
+const { color: TK, font: FK, radius: RK } = require('./emailTokens.generated');
+const D = { dark: TK.fg1, muted: TK.fg2, faint: TK.fg3, border: TK.border1, onBrand: TK.fgOnBrand, onBrand2: TK.fgOnBrand2, font: FK.body };
+const DEFAULT_BRAND = TK.bgBrand;
 
 /** Escape text for HTML body/attribute insertion. Leaves {{tokens}} intact. */
 const esc = (s) => String(s == null ? '' : s)
@@ -59,8 +55,8 @@ function button({ label = '', href = '', align = 'left', brand = DEFAULT_BRAND }
   if (!label || !href) return '';
   return `<tr><td style="padding:12px 0;text-align:${ALIGN(align)};">
     <table role="presentation" cellpadding="0" cellspacing="0" style="display:inline-block;">
-      <tr><td style="border-radius:1px;background:${esc(brand)};">
-        <a href="${esc(href)}" style="display:inline-block;padding:14px 28px;font-size:14px;font-weight:600;color:#ffffff;text-decoration:none;font-family:${D.font};">${esc(label)}</a>
+      <tr><td style="border-radius:${RK.radiusPill};background:${esc(brand)};">
+        <a href="${esc(href)}" style="display:inline-block;padding:14px 28px;font-size:14px;font-weight:600;color:${D.onBrand};text-decoration:none;font-family:${D.font};">${esc(label)}</a>
       </td></tr>
     </table>
   </td></tr>`;
@@ -79,7 +75,7 @@ function section({ background = '', blocks = [], brand = DEFAULT_BRAND }) {
   const inner = renderRows(blocks, brand);
   const bg = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(background) ? background : 'transparent';
   return `<tr><td style="padding:6px 0;">
-    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${bg};border-radius:1px;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${bg};border-radius:${RK.radiusLg};">
       <tr><td style="padding:${bg === 'transparent' ? '0' : '20px 24px'};">
         <table role="presentation" width="100%" cellpadding="0" cellspacing="0">${inner}</table>
       </td></tr>
@@ -92,10 +88,10 @@ function section({ background = '', blocks = [], brand = DEFAULT_BRAND }) {
 function metric({ value = '', label = '', background = D.dark }) {
   const bg = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(background) ? background : D.dark;
   return `<tr><td style="padding:6px 0;">
-    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${bg};border-radius:1px;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${bg};border-radius:${RK.radiusLg};">
       <tr><td style="padding:24px;text-align:center;font-family:${D.font};">
-        <span style="font-size:28px;font-weight:600;color:#ffffff;line-height:1.2;">${nl2br(value)}</span>
-        ${label ? `<div style="font-size:13px;color:#b0b3b8;margin-top:4px;">${nl2br(label)}</div>` : ''}
+        <span style="font-size:28px;font-weight:600;color:${D.onBrand};line-height:1.2;">${nl2br(value)}</span>
+        ${label ? `<div style="font-size:13px;color:${D.onBrand2};margin-top:4px;">${nl2br(label)}</div>` : ''}
       </td></tr>
     </table>
   </td></tr>`;
@@ -106,7 +102,7 @@ function callout({ text: t = '', barColor = '', background = '', brand = DEFAULT
   const bg = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(background) ? background : 'transparent';
   const cellPad = bg === 'transparent' ? '2px 0 2px 14px' : '16px 16px 16px 14px';
   return `<tr><td style="padding:10px 0;">
-    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${bg};border-radius:1px;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${bg};border-radius:${RK.radiusLg};">
       <tr>
         <td width="6" style="background:${bar};font-size:0;line-height:0;">&nbsp;</td>
         <td style="padding:${cellPad};font-size:14px;line-height:1.7;color:${D.muted};font-family:${D.font};">${nl2br(t)}</td>
@@ -138,7 +134,7 @@ function beforeAfter({ beforeTitle = 'Before', before = '', afterTitle = 'After'
 
 function caseCard({ name = '', text: t = '' }) {
   return `<tr><td style="padding:10px 0;">
-    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:1px solid ${D.border};border-radius:1px;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:1px solid ${D.border};border-radius:${RK.radiusLg};">
       <tr><td style="padding:20px;font-family:${D.font};">
         ${name ? `<strong style="color:${D.dark};font-size:14px;">${esc(name)}</strong>` : ''}
         ${t ? `<div style="font-size:14px;line-height:1.7;color:${D.muted};margin-top:6px;">${nl2br(t)}</div>` : ''}
@@ -150,13 +146,13 @@ function caseCard({ name = '', text: t = '' }) {
 function quote({ text: t = '', author = '', align = 'center' }) {
   return `<tr><td style="padding:20px 0;text-align:${ALIGN(align)};font-family:${D.font};">
     <div style="font-size:18px;line-height:1.6;color:${D.dark};">${nl2br(t)}</div>
-    ${author ? `<div style="font-size:13px;color:#80868b;margin-top:8px;">&mdash; ${esc(author)}</div>` : ''}
+    ${author ? `<div style="font-size:13px;color:${D.faint};margin-top:8px;">&mdash; ${esc(author)}</div>` : ''}
   </td></tr>`;
 }
 
 function editorial({ eyebrow = '', heading: h = '', body = '' }) {
   return `<tr><td style="padding:16px 0;font-family:${D.font};">
-    ${eyebrow ? `<div style="font-size:12px;color:#80868b;letter-spacing:1px;text-transform:uppercase;">${esc(eyebrow)}</div>` : ''}
+    ${eyebrow ? `<div style="font-size:12px;color:${D.faint};letter-spacing:1px;text-transform:uppercase;">${esc(eyebrow)}</div>` : ''}
     ${h ? `<div style="font-size:22px;font-weight:700;color:${D.dark};margin:10px 0;line-height:1.3;">${nl2br(h)}</div>` : ''}
     ${body ? `<div style="font-size:14px;line-height:1.8;color:${D.muted};">${nl2br(body)}</div>` : ''}
   </td></tr>`;

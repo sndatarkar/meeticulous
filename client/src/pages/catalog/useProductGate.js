@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { getPublicPlans } from '../../services/api';
-import { normalizePlan } from '../../utils/themeUtils';
+import { normalizePlan } from '../../utils/themeUtils.js';
 import { useAuth } from '../../context/AuthContext';
 import { useFeature } from '../../context/FeatureContext';
 

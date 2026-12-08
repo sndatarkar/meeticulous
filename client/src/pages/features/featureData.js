@@ -16,7 +16,7 @@
 
 // Shared social proof — generic host voices, reused across pages (as the
 // homepage/about pages do). Swap for per-feature quotes later if needed.
-import { DEFAULT_THEME_COLOR } from '../../utils/themeUtils';
+import { DEFAULT_THEME_COLOR } from '../../utils/themeUtils.js';
 
 const TESTIMONIALS = [
   { name: "Ananya Rao", role: "Independent Consultant", quote: "Meeticulous replaced three tools and the follow-up emails I used to send by hand. Clients book, pay and show up, and I just do the work." },

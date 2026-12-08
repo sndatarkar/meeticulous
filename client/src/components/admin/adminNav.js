@@ -7,7 +7,7 @@
 // the secondary-sidebar list. Ordered by operator priority (frequency × urgency),
 // not alphabetically. See docs/admin-nav-plan.md.
 
-import { DEFAULT_THEME_COLOR } from '../../utils/themeUtils';
+import { DEFAULT_THEME_COLOR } from '../../utils/themeUtils.js';
 
 export const IC = {
   grid:      'M3 3h7v7H3V3zm11 0h7v7h-7V3zM3 14h7v7H3v-7zm11 0h7v7h-7v-7z',
