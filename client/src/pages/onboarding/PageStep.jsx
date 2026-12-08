@@ -144,11 +144,23 @@ const PageStep = () => {
   };
 
   const startEdit = () => { setDraft(slug); setAvailable(true); setReason(null); setEditing(true); };
-  const saveEdit = () => {
+  // Claim on Save (not later on Continue) so "saved" means the server agreed;
+  // a rejection shows inline under the field instead of as a late toast.
+  const saveEdit = async () => {
     if (!available || checking) return;
-    setSlug(draft);
-    setEditing(false);
-    bump();
+    setChecking(true);
+    try {
+      await claimOnboardingSlug(draft);
+      setSlug(draft);
+      setEditing(false);
+      bump();
+    } catch (err) {
+      const m = err?.response?.data?.message || '';
+      setAvailable(false);
+      setReason(/reserved/i.test(m) ? 'reserved' : /taken/i.test(m) ? 'taken' : /available/i.test(m) ? 'blocked' : 'error');
+    } finally {
+      setChecking(false);
+    }
   };
 
   // ── "Something else" — long-tail category search (was CategoryStep) ──────

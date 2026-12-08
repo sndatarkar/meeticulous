@@ -1,3 +1,11 @@
+// checkAvailability's L2 table read is covered in reservedSlugService.test.js;
+// here it only forwards to the mocked usernameService so the controller is under test.
+jest.mock('../../services/reservedSlugService', () => ({
+  checkAvailability: jest.fn(async (s) => {
+    const taken = await require('../../services/usernameService').usernameExists(s);
+    return taken ? { ok: false, reason: 'taken' } : { ok: true, reason: 'ok' };
+  }),
+}));
 jest.mock('../../services/usernameService', () => ({
   changeUsername: jest.fn(),
   usernameExists: jest.fn(),

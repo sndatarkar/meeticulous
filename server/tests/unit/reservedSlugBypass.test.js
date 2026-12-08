@@ -1,3 +1,11 @@
+// checkAvailability's L2 table read is covered in reservedSlugService.test.js;
+// here it only forwards to the mocked usernameService so the controller is under test.
+jest.mock('../../services/reservedSlugService', () => ({
+  checkAvailability: jest.fn(async (s) => {
+    const taken = await require('../../services/usernameService').usernameExists(s);
+    return taken ? { ok: false, reason: 'taken' } : { ok: true, reason: 'ok' };
+  }),
+}));
 // Proves the reserved guard cannot be bypassed at the username-change endpoint
 // via case / unicode / zero-width tricks. Each variant must 400 and must NOT
 // reach usernameService.changeUsername (the RPC).
