@@ -22,7 +22,7 @@
   --focus-ring: 0 0 0 3px var(--duggu-brown);
 }
 
-.book-a-sloth-comparison .mt-btn--secondary:active {
+.book-a-sloth-comparison :is(.mt-btn--secondary, .mt-btn--ghost):active {
   --_bg: var(--duggu-tint);
 }
 

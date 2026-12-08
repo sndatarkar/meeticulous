@@ -24,7 +24,6 @@ import { FREE_PLAN, PREMIUM_PLAN, PLAN_MATRIX } from '../../data/plans';
 import { TESTIMONIALS } from '../../data/testimonials';
 
 const SLUG = 'calendly-alternative';
-const START = '/become-a-host';
 const C = COMPETITORS.calendly;
 
 /* ─────────────────────────────  FACTS  ────────────────────────────── */
@@ -55,7 +54,7 @@ const INK = 'text-[color:var(--lg-ink)]';
 const MUTED = 'text-[color:var(--lg-muted)]';
 const FAINT = 'text-[color:var(--lg-faint)]';
 const RULE = 'border-[color:var(--lg-rule)]';
-const PAPER_TXT = 'text-[#FBF8F2]';
+const PAPER_TXT = 'text-cream';
 const H2 = 'font-heading text-4xl font-extrabold leading-[1.05] tracking-tight sm:text-5xl';
 const KICKER = 'text-[11px] font-bold uppercase tracking-[0.18em]';
 
@@ -126,26 +125,7 @@ export const FAQ = [
   { q: 'Does Calendly send WhatsApp reminders?', a: `Calendly's pricing page doesn't list WhatsApp reminders (checked ${CHECKED_LABEL}). Meeticulous sends WhatsApp reminders on ${PREMIUM_PLAN.name}. On the free ${FREE_PLAN.name} plan they're included for your first 2 months, then reminders go by email. Booking confirmations go out by email and WhatsApp on both plans.` },
 ];
 
-const GUIDES = [
-  { to: '/blog/calendly-pricing-india', label: 'Calendly pricing in India, in rupees with GST' },
-  { to: '/blog/calendly-upi-payments', label: 'Can you take UPI payments on Calendly?' },
-  { to: '/blog/best-appointment-booking-apps-india', label: 'Appointment booking apps in India, compared' },
-];
-
 /* ─────────────────────────────  PIECES  ────────────────────────────── */
-
-function Cta({ slot, children = 'Start free', className = '' }) {
-  const utm = useUtm();
-  return (
-    <Link
-      to={START}
-      onClick={() => analytics.track(EVENTS.LP_CTA_CLICKED, { slug: SLUG, slot, ...utm })}
-      className={`inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full bg-primary px-6 py-3 text-sm font-semibold text-white shadow-[0_8px_30px_rgba(194,61,0,0.2)] transition-opacity hover:no-underline hover:opacity-90 ${className}`}
-    >
-      {children} <ArrowRight size={16} aria-hidden />
-    </Link>
-  );
-}
 
 function Cell({ value }) {
   if (value === true) return <span className="inline-flex items-center gap-1.5 font-semibold"><Check size={15} className="text-emerald-700" aria-hidden />Yes</span>;
@@ -246,7 +226,7 @@ function TwoCheckouts() {
               aria-pressed={plan === p.key}
               aria-controls="cal-checkout"
               onClick={() => setPlan(p.key)}
-              className={`min-h-[44px] flex-1 rounded-[16px] border px-3 text-xs font-semibold transition-colors sm:text-sm ${plan === p.key ? `border-transparent bg-[#FBF8F2] ${INK}` : `border-white/20 bg-transparent ${PAPER_TXT} hover:bg-white/5`}`}
+              className={`min-h-[44px] flex-1 rounded-[16px] border px-3 text-xs font-semibold transition-colors sm:text-sm ${plan === p.key ? `border-transparent bg-cream ${INK}` : `border-white/20 bg-transparent ${PAPER_TXT} hover:bg-white/5`}`}
             >
               {p.label}
             </button>
@@ -362,7 +342,6 @@ export default function CalendlyAlternative() {
               Meeticulous is a Calendly alternative built for India. Clients pay by UPI or card when they book, each paid booking gets a GST invoice, and plans are billed in rupees. Calendly&rsquo;s free plan has no payment step, and its paid plans collect through Stripe or PayPal, priced in {C.currency}.
             </p>
             <div className="mt-6 flex flex-wrap items-center gap-3">
-              <Cta slot="hero" />
               <a href="#side-by-side" className={`inline-flex min-h-[44px] items-center justify-center rounded-full border ${RULE} bg-white px-6 py-3 text-sm font-semibold ${INK} hover:no-underline hover:opacity-90`}>
                 Compare side by side
               </a>
@@ -484,12 +463,12 @@ export default function CalendlyAlternative() {
         <div className="mx-auto max-w-5xl">
           <p className={`${KICKER} text-primary`}>Same booking, two checkouts</p>
           <h2 id="checkouts-title" className={`mt-3 ${H2} ${PAPER_TXT}`}>Can clients pay by UPI <span className="text-primary">on Calendly?</span></h2>
-          <p className="mt-5 max-w-2xl text-base leading-relaxed text-[#FBF8F2]/75">
+          <p className="mt-5 max-w-2xl text-base leading-relaxed text-cream/75">
             No, not with the options Calendly lists. On Calendly Standard your client pays through Stripe or PayPal, and on the free plan there&rsquo;s no payment step. On Meeticulous they pay by UPI or card while booking and get a GST invoice. Here&rsquo;s one 30-minute booking on each.
-            {' '}<Link to="/blog/calendly-upi-payments" className="font-semibold text-[#FBF8F2] underline decoration-white/30 underline-offset-4 hover:decoration-white">Calendly UPI workarounds, compared</Link>.
+            {' '}<Link to="/blog/calendly-upi-payments" className="font-semibold text-cream underline decoration-white/30 underline-offset-4 hover:decoration-white">Calendly UPI workarounds, compared</Link>.
           </p>
           <TwoCheckouts />
-          <p className="mt-6 text-xs text-[#FBF8F2]/60">Illustration of what a client sees. Calendly steps are based on its pricing page; amounts are an example.</p>
+          <p className="mt-6 text-xs text-cream/60">Illustration of what a client sees. Calendly steps are based on its pricing page; amounts are an example.</p>
         </div>
       </section>
 
@@ -506,7 +485,6 @@ export default function CalendlyAlternative() {
               </li>
             ))}
           </ol>
-          <div className="mt-10"><Cta slot="switch">Start free with Google</Cta></div>
         </div>
       </section>
 
@@ -554,12 +532,12 @@ export default function CalendlyAlternative() {
         </div>
       </section>
 
-      {/* ═══════════ 10 · RELATED + FINAL CTA ═══════════ */}
+      {/* ═══════════ 10 · RELATED ═══════════ */}
       <section aria-labelledby="related-title" className={`border-t ${RULE} px-5 py-16 sm:px-8`}>
-        <div className="mx-auto grid max-w-6xl gap-10 md:grid-cols-[1.4fr_1fr]">
+        <div className="mx-auto max-w-6xl">
           <div>
             <h2 id="related-title" className={`font-heading text-2xl font-extrabold ${INK}`}>More comparisons</h2>
-            <ul className="mt-5 grid gap-x-6 sm:grid-cols-2">
+            <ul className="mt-5 grid gap-x-6 sm:grid-cols-2 lg:grid-cols-3">
               {others.map((c) => (
                 <li key={c.key}>
                   <Link to={c.path} className={`flex min-h-[44px] items-center gap-2.5 border-b ${RULE} py-2 text-sm font-semibold ${INK} hover:text-primary-cta hover:no-underline`}>
@@ -574,31 +552,6 @@ export default function CalendlyAlternative() {
                 </Link>
               </li>
             </ul>
-          </div>
-          <div>
-            <h2 className={`font-heading text-2xl font-extrabold ${INK}`}>Guides</h2>
-            <ul className="mt-5">
-              {GUIDES.map((g) => (
-                <li key={g.to}>
-                  <Link to={g.to} className={`flex min-h-[44px] items-center border-b ${RULE} py-2 text-sm font-semibold ${INK} hover:text-primary-cta hover:no-underline`}>{g.label}</Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
-      </section>
-
-      <section aria-labelledby="final-title" className={`bg-[color:var(--lg-ink)] px-5 py-20 text-center sm:px-8 lg:py-28 ${PAPER_TXT}`}>
-        <div className="mx-auto max-w-3xl">
-          <h2 id="final-title" className={`${H2} ${PAPER_TXT}`}>One link for the booking <span className="text-primary">and the payment.</span></h2>
-          <p className="mx-auto mt-5 max-w-xl text-base leading-relaxed text-[#FBF8F2]/75">
-            Start on {FREE_PLAN.name} for ₹0 and take UPI from your first booking. Move to {PREMIUM_PLAN.name} when you want {COMMISSION.premium} commission.
-          </p>
-          <div className="mt-8 flex flex-wrap items-center justify-center gap-4">
-            <Cta slot="final" />
-            <Link to="/pricing" className={`inline-flex min-h-[44px] items-center gap-1.5 text-sm font-semibold ${PAPER_TXT} hover:no-underline hover:opacity-80`}>
-              See pricing <ArrowRight size={15} aria-hidden />
-            </Link>
           </div>
         </div>
       </section>

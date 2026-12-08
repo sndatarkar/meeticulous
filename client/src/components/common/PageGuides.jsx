@@ -12,7 +12,7 @@ export const GUIDES_IN_PAGE = /^\/(for|features)\//;
  * entry in PAGE_GUIDES. App mounts it above the footer for most routes; /for and
  * /features place it above their FAQ. Renders nothing on unmapped routes.
  */
-export default function PageGuides({ pathname }) {
+export default function PageGuides({ pathname, titleSizeClassName = "text-2xl" }) {
   const location = useLocation();
   const path = (pathname ?? location.pathname).replace(/\/+$/, "");
   let guides = PAGE_GUIDES[path];
@@ -23,7 +23,7 @@ export default function PageGuides({ pathname }) {
   return (
     <section aria-labelledby="page-guides-title" className="bg-canvas px-5 py-14 sm:px-8">
       <div className="mx-auto max-w-6xl">
-        <h2 id="page-guides-title" className="font-heading text-2xl font-extrabold text-ink">Guides</h2>
+        <h2 id="page-guides-title" className={`font-heading ${titleSizeClassName} font-extrabold text-ink`}>Guides</h2>
         <ul className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {guides.map((g) => (
             <li key={g.slug}>

@@ -22,6 +22,8 @@
  * one GST-inclusive basis.
  */
 
+import { DEFAULT_THEME_COLOR } from '../utils/themeUtils';
+
 export const FREE_PLAN = {
   name: "Starter",
   slug: "free",
@@ -52,7 +54,7 @@ export const PREMIUM_PLAN = {
   monthly: 199,
   yearly: 1199,
   recommended: true,
-  accent: "#960D32",
+  accent: DEFAULT_THEME_COLOR,
   icon: "Rocket",
   // ₹1,199 ÷ 12 ÷ 9% = ₹1,110/month of bookings: past that, Pro yearly costs less
   // than Starter's commission (spec §2.2 — ₹13,322 a year, about 2 bookings a month).

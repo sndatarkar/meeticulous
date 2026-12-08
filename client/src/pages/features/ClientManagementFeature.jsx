@@ -343,37 +343,43 @@ function PlanLens() {
 
   return (
     <div className="mt-12 grid items-start gap-8 lg:grid-cols-[1fr_1.1fr]">
-      <div className="rounded-[24px] border border-black/5 bg-white p-6 shadow-[0_8px_30px_rgba(26,26,26,0.04)] sm:p-7">
-        <div className="inline-flex rounded-full p-1" style={{ background: CREAM_DEEP }} role="group" aria-label="Compare plans">
-          {[['free', FREE_PLAN.name], ['premium', PREMIUM_PLAN.name]].map(([k, label]) => (
-            <button
-              key={k}
-              type="button"
-              aria-pressed={plan === k}
-              onClick={() => setPlan(k)}
-              className="rounded-full px-4 py-1.5 text-sm font-semibold transition-colors"
-              style={plan === k ? { background: ACCENT, color: '#fff' } : { color: MUTED }}
-            >
-              {label}
-            </button>
-          ))}
+      <div>
+        <div className="rounded-[24px] border border-black/5 bg-white p-6 shadow-[0_8px_30px_rgba(26,26,26,0.04)] sm:p-7">
+          <div className="inline-flex rounded-full p-1" style={{ background: CREAM_DEEP }} role="group" aria-label="Compare plans">
+            {[['free', FREE_PLAN.name], ['premium', PREMIUM_PLAN.name]].map(([k, label]) => (
+              <button
+                key={k}
+                type="button"
+                aria-pressed={plan === k}
+                onClick={() => setPlan(k)}
+                className="rounded-full px-4 py-1.5 text-sm font-semibold transition-colors"
+                style={plan === k ? { background: ACCENT, color: '#fff' } : { color: MUTED }}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+          <div className="mt-6 grid grid-cols-7 gap-2.5">
+            {GRID_NAMES.map((n, i) => {
+              const shown = !free || i < FREE_CRM_CLIENTS;
+              return (
+                <span key={n} className="flex justify-center transition-opacity duration-300" style={{ opacity: shown ? 1 : 0.22 }} title={n}>
+                  <Avatar name={n} i={i} size="h-10 w-10 text-[11px]" />
+                </span>
+              );
+            })}
+          </div>
+          <p className="mt-6 text-sm leading-relaxed" style={{ color: INK }} aria-live="polite" data-testid="plan-lens-note">
+            {free
+              ? `On ${FREE_PLAN.name}, your list shows your ${FREE_CRM_CLIENTS} most recent clients. Older ones are still in your bookings, they just leave the list.`
+              : `On ${PREMIUM_PLAN.name}, every client who has ever booked with you stays in your list.`}
+          </p>
+          <p className="mt-2 text-[11px]" style={{ color: MUTED }}>Illustration: a host with 14 sample clients</p>
         </div>
-        <div className="mt-6 grid grid-cols-7 gap-2.5">
-          {GRID_NAMES.map((n, i) => {
-            const shown = !free || i < FREE_CRM_CLIENTS;
-            return (
-              <span key={n} className="flex justify-center transition-opacity duration-300" style={{ opacity: shown ? 1 : 0.22 }} title={n}>
-                <Avatar name={n} i={i} size="h-10 w-10 text-[11px]" />
-              </span>
-            );
-          })}
-        </div>
-        <p className="mt-6 text-sm leading-relaxed" style={{ color: INK }} aria-live="polite" data-testid="plan-lens-note">
-          {free
-            ? `On ${FREE_PLAN.name}, your list shows your ${FREE_CRM_CLIENTS} most recent clients. Older ones are still in your bookings, they just leave the list.`
-            : `On ${PREMIUM_PLAN.name}, every client who has ever booked with you stays in your list.`}
+        <p className="mt-4 text-sm" style={{ color: MUTED }}>
+          Full plan details on the{' '}
+          <Link to="/pricing" className="font-semibold underline underline-offset-4" style={{ color: ACCENT }}>pricing page</Link>.
         </p>
-        <p className="mt-2 text-[11px]" style={{ color: MUTED }}>Illustration: a host with 14 sample clients</p>
       </div>
 
       <div className="overflow-hidden rounded-[16px] border border-black/5 bg-white shadow-[0_8px_30px_rgba(26,26,26,0.04)]">
@@ -445,7 +451,7 @@ export default function ClientManagementFeature() {
       <section className="relative overflow-hidden px-5 pb-20 pt-8 sm:px-8 lg:pb-28 lg:pt-6 lg:flex lg:min-h-[calc(100svh-57px)] lg:flex-col lg:justify-center">
         <div aria-hidden className="pointer-events-none absolute -left-40 top-10 h-[28rem] w-[28rem] rounded-full blur-3xl" style={{ background: 'radial-gradient(closest-side, rgba(246,227,198,0.9), transparent)' }} />
         <div className="relative mx-auto grid w-full max-w-6xl items-start gap-10 lg:items-center lg:gap-14 lg:grid-cols-[0.95fr_1.05fr]">
-          <div>
+          <div className="mt-4 lg:mt-0 lg:translate-y-8">
             <nav aria-label="Breadcrumb" className="text-xs" style={{ color: MUTED }}>
               <Link to="/" className="hover:no-underline hover:opacity-70" style={{ color: MUTED }}>Home</Link>
               <span aria-hidden className="mx-2">/</span>
@@ -462,13 +468,13 @@ export default function ClientManagementFeature() {
             <Reveal as="p" instant delay={0.06} className="mt-4 max-w-xl text-base leading-relaxed lg:text-[17px]" style={{ color: MUTED }}>
               Everyone who books you is saved automatically, with every session, what they have spent and your private notes. No CRM to maintain.
             </Reveal>
-            <Reveal instant delay={0.1} className="mt-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-6">
+            <Reveal instant delay={0.1} className="mt-6 flex items-center gap-3 sm:gap-6 max-sm:[&>a:first-child]:px-4 [&_svg]:shrink-0">
               <PrimaryCta>Start free <ArrowRight size={16} /></PrimaryCta>
               <a href="#plans" className="inline-flex items-center gap-1.5 text-sm font-semibold hover:no-underline hover:opacity-80" style={{ color: ACCENT }}>
                 What is free, what is not <ArrowRight size={15} />
               </a>
             </Reveal>
-            <Reveal as="ul" aria-hidden="true" instant delay={0.08} className="invisible mt-4 grid max-w-xl gap-x-6 gap-y-1.5 sm:grid-cols-2">
+            <Reveal as="ul" aria-hidden="true" instant delay={0.08} className="invisible mt-4 hidden max-w-xl grid-cols-2 gap-x-6 gap-y-1.5 lg:grid">
               {FACTS.map((f) => (
                 <li key={f} className="flex items-center gap-2 text-[14.5px] font-medium" style={{ color: INK }}>
                   <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full" style={{ background: PEACH }}><Check size={12} style={{ color: ACCENT }} aria-hidden /></span>
@@ -500,7 +506,7 @@ export default function ClientManagementFeature() {
       {/* ═══════════════ 3 · WITHOUT vs WITH (scattered sources vs one profile) ═══════════════ */}
       <section className="px-5 py-20 sm:px-8 lg:py-28">
         <div className="mx-auto max-w-6xl">
-          <Reveal as="h2" style={{ color: INK }} className="font-heading text-[clamp(0.75rem,3vw,2.3rem)] font-extrabold leading-[1.08] tracking-tight whitespace-nowrap">
+          <Reveal as="h2" style={{ color: INK }} className="font-heading text-3xl font-extrabold leading-[1.08] tracking-tight sm:text-4xl">
             Your clients are in five apps. <span style={{ color: ACCENT }}>They should be in one.</span>
           </Reveal>
           <Reveal as="p" delay={0.05} className="mt-5 max-w-2xl text-base leading-relaxed" style={{ color: MUTED }}>
@@ -584,7 +590,7 @@ export default function ClientManagementFeature() {
       {/* ═══════════════ 5 · CAPABILITIES (alternating text and image rows) ═══════════════ */}
       <section className="px-5 py-20 sm:px-8 lg:py-28">
         <div className="mx-auto max-w-6xl">
-          <Reveal as="h2" style={{ color: INK }} className="font-heading text-[clamp(0.75rem,3vw,2.3rem)] font-extrabold leading-[1.08] tracking-tight whitespace-nowrap">
+          <Reveal as="h2" style={{ color: INK }} className="font-heading text-3xl font-extrabold leading-[1.08] tracking-tight sm:text-4xl">
             Know who you are talking to <span style={{ color: ACCENT }}>before you say hello.</span>
           </Reveal>
           <div className="mt-16 space-y-20 lg:space-y-24">
@@ -629,17 +635,13 @@ export default function ClientManagementFeature() {
       {/* ═══════════════ 6 · THE DIFFERENCE (plan toggle over an avatar grid) ═══════════════ */}
       <section id="plans" className="scroll-mt-20 px-5 py-20 sm:px-8 lg:py-28" style={{ background: CREAM_DEEP }}>
         <div className="mx-auto max-w-6xl">
-          <Reveal as="h2" style={{ color: INK }} className="font-heading text-[clamp(0.75rem,3vw,2.3rem)] font-extrabold leading-[1.08] tracking-tight whitespace-nowrap">
+          <Reveal as="h2" style={{ color: INK }} className="font-heading text-3xl font-extrabold leading-[1.08] tracking-tight sm:text-4xl">
             Free to start. <span style={{ color: ACCENT }}>Everyone, when you grow.</span>
           </Reveal>
           <Reveal as="p" delay={0.05} className="mt-5 max-w-2xl text-base leading-relaxed" style={{ color: MUTED }}>
             Both plans build your client list from bookings. The difference is how far back it remembers. Flip between them.
           </Reveal>
           <PlanLens />
-          <p className="mt-8 text-sm" style={{ color: MUTED }}>
-            Full plan details on the{' '}
-            <Link to="/pricing" className="font-semibold underline underline-offset-4" style={{ color: ACCENT }}>pricing page</Link>.
-          </p>
         </div>
       </section>
 
@@ -667,7 +669,7 @@ export default function ClientManagementFeature() {
       )}
 
       {/* ═══════════════ 8 · FAQ (single-card accordion) ═══════════════ */}
-      <PageGuides />
+      <PageGuides titleSizeClassName="text-3xl sm:text-4xl" />
 
       <section id="faq" className="px-5 py-20 sm:px-8 lg:py-28" style={{ background: CREAM_DEEP }}>
         <FeatureFaq

@@ -49,6 +49,10 @@ test('Book A Sloth comparison shows both plans and links back to the hub', () =>
   expect(screen.getByRole('cell', { name: /₹399.*₹3,599/ })).toBeTruthy();
   expect(screen.getByRole('cell', { name: /₹235.*₹1,179/ })).toBeTruthy();
   expect(screen.getByRole('link', { name: 'Compare', exact: true }).getAttribute('href')).toBe('/compare');
+  const comparisons = within(screen.getByRole('region', { name: 'More comparisons' }));
+  expect(comparisons.getByRole('link', { name: 'Meeticulous vs Setmore' }).getAttribute('href')).toBe('/compare/setmore-alternative');
+  expect(comparisons.getByRole('link', { name: 'All booking tool comparisons' }).getAttribute('href')).toBe('/compare');
+  expect(comparisons.queryByRole('link', { name: /meeticulous vs book a sloth/i })).toBeNull();
 });
 
 test('Book A Sloth pricing switches both plans to yearly billing', () => {

@@ -692,13 +692,13 @@ const ProfileSetup = ({ embedded = false } = {}) => {
                           >
                             <input
                               type="color"
-                              value={isValidHex(customHex) ? customHex : '#960D32'}
+                              value={isValidHex(customHex) ? customHex : DEFAULT_THEME_COLOR}
                               onChange={handleCustomHex}
                               className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
                               aria-label="Custom theme colour picker"
                             />
                           </label>
-                          <Input type="text" placeholder="#960D32" maxLength={7} className="flex-1 font-mono" value={customHex} onChange={handleCustomHex} />
+                          <Input type="text" placeholder={DEFAULT_THEME_COLOR} maxLength={7} className="flex-1 font-mono" value={customHex} onChange={handleCustomHex} />
                         </div>
                       </div>
                     </FeatureGate>

@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { ArrowRight, Bell, CalendarDays, Check, ChevronDown, ChevronRight, CreditCard } from 'lucide-react';
 import Seo from '../../components/common/Seo';
 import { ogCard } from '../../config/ogImages';
-import { COMPETITORS } from '../../data/competitors';
+import { COMPETITORS, COMPETITOR_LIST } from '../../data/competitors';
 import { FREE_PLAN, PREMIUM_PLAN, PLAN_MATRIX } from '../../data/plans';
 import { TESTIMONIALS } from '../../data/testimonials';
 import { SITE_URL, comparisonGraphJsonLd } from '../../utils/seo';
@@ -21,6 +21,9 @@ const sectionSpacing = 'mt-10 scroll-mt-24 pt-8 sm:mt-16 sm:pt-12';
 const exampleRevenue = 10000;
 const exampleCommission = inr(exampleRevenue * Number.parseFloat(commission.free) / 100);
 const heroTestimonial = TESTIMONIALS.find(({ name }) => name === 'Vishal Chaware');
+const hostTestimonials = TESTIMONIALS.filter(({ name }) => [
+  'Ar. Pranav Kadoo', 'Dr. Yukta Bawankar', 'Tushar Malvi',
+].includes(name));
 
 const bookingSteps = [
   { Icon: CalendarDays, title: 'Pick a time', detail: 'Clients choose an available time from your booking page.' },
@@ -100,7 +103,6 @@ export default function BookASlothVsMeeticulous() {
               {' '}{sloth.monthlyPrice} for Sloth Active.
             </p>
             <div className="mt-6 flex flex-wrap gap-3">
-              <Link to="/become-a-host" className="mt-btn hover:no-underline">Start free <ArrowRight size={18} aria-hidden="true" /></Link>
               <a href="#comparison" className="mt-btn mt-btn--secondary hover:no-underline">Compare side by side</a>
             </div>
             <ul className="mt-5 flex flex-wrap gap-x-4 gap-y-2 text-sm">
@@ -113,7 +115,7 @@ export default function BookASlothVsMeeticulous() {
             </ul>
           </div>
 
-          <aside aria-labelledby="hero-prices" className="mt-card mx-auto w-full max-w-md bg-[var(--duggu-cream)] text-[color:var(--duggu-brown)]">
+          <aside aria-labelledby="hero-prices" className="mt-card mt-card--blush mx-auto w-full max-w-md border-2 border-[color:var(--duggu-brown)]">
             <h2 id="hero-prices" className="font-[family-name:var(--font-display)] text-2xl font-extrabold">
               <span className={headingAccent}>Monthly cost</span>{' '}at 0% commission
             </h2>
@@ -199,34 +201,45 @@ export default function BookASlothVsMeeticulous() {
           <h2 id="booking-cost-heading" className={sectionHeading}>
             Compare the{' '}<span className={headingAccent}>zero-commission plans</span>
           </h2>
-          <div role="group" aria-label="Billing period" className="mt-5 flex flex-wrap gap-2">
-            {['monthly', 'yearly'].map((period) => (
-              <button key={period} type="button" aria-pressed={billing === period}
-                className={billing === period ? 'mt-btn mt-btn--s' : 'mt-btn mt-btn--s mt-btn--secondary'}
-                onClick={() => setBilling(period)}>
-                {period === 'monthly' ? 'Monthly' : 'Yearly'}
-              </button>
-            ))}
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-4">
+            <p className="text-sm">Both plans charge 0% platform commission. Subscription prices include GST.</p>
+            <div role="group" aria-label="Billing period" className="inline-flex gap-1 rounded-full border border-[color:var(--border-1)] bg-[var(--bg-surface)] p-1">
+              {['monthly', 'yearly'].map((period) => (
+                <button key={period} type="button" aria-pressed={billing === period}
+                  className={billing === period ? 'mt-btn mt-btn--s' : 'mt-btn mt-btn--s mt-btn--ghost'}
+                  onClick={() => setBilling(period)}>
+                  {period === 'monthly' ? 'Monthly' : 'Yearly'}
+                </button>
+              ))}
+            </div>
           </div>
-          <div aria-live="polite" className="mt-5 grid gap-4 sm:grid-cols-2">
+          <div aria-live="polite" className="mt-6 grid gap-4 sm:grid-cols-2">
             <div className="mt-card mt-card--brand">
               <h3 className="mt-card__title text-lg font-bold">Meeticulous {PREMIUM_PLAN.name}</h3>
-              <p><strong className="text-3xl">{inr(yearly ? PREMIUM_PLAN.yearly : PREMIUM_PLAN.monthly)}</strong> / {yearly ? 'year' : 'month'}</p>
-              <p className="mt-card__body">WhatsApp reminders on every booking</p>
+              <p><strong className="text-4xl tabular-nums text-[color:var(--duggu-orange)]">{inr(yearly ? PREMIUM_PLAN.yearly : PREMIUM_PLAN.monthly)}</strong> / {yearly ? 'year' : 'month'}</p>
+              <p className="mt-card__body text-sm">WhatsApp reminders on every booking</p>
             </div>
             <div className="mt-card mt-card--blush">
               <h3 className="text-lg font-bold text-[color:var(--fg-brand)]">Sloth Active</h3>
-              <p><strong className="text-3xl">{yearly ? sloth.yearlyPrice : sloth.monthlyPrice}</strong> / {yearly ? 'year' : 'month'}</p>
-              <p>WhatsApp reminders included</p>
+              <p><strong className="text-4xl tabular-nums">{yearly ? sloth.yearlyPrice : sloth.monthlyPrice}</strong> / {yearly ? 'year' : 'month'}</p>
+              <p className="text-sm">WhatsApp reminders included</p>
             </div>
           </div>
           <div className="mt-card mt-5">
             <h3 className="text-lg font-bold text-[color:var(--fg-brand)]">At {inr(exampleRevenue)} in monthly paid bookings</h3>
-            <p className="max-w-3xl leading-relaxed">
-              The 5% platform fee comes to <strong>{exampleCommission}</strong> on either free plan. On monthly billing,
-              Meeticulous Pro costs {inr(PREMIUM_PLAN.monthly)} and Sloth Active costs {sloth.monthlyPrice}.
-              Subscription prices include GST. Payment gateway fees are separate.
-            </p>
+            <dl className="grid gap-3 sm:grid-cols-3">
+              {[
+                ['Either free plan at 5% commission', exampleCommission],
+                [`Meeticulous ${PREMIUM_PLAN.name}`, inr(PREMIUM_PLAN.monthly)],
+                ['Sloth Active', sloth.monthlyPrice],
+              ].map(([label, cost]) => (
+                <div key={label} className="rounded-[var(--radius-lg)] bg-[var(--bg-page)] p-4">
+                  <dt className="text-sm">{label}</dt>
+                  <dd className="mt-1 text-xl font-bold tabular-nums">{cost}</dd>
+                </div>
+              ))}
+            </dl>
+            <p className="text-sm">Example uses monthly billing and excludes payment gateway fees.</p>
             <Link to="/earnings-calculator" className="self-start font-semibold text-[color:var(--fg-brand)] underline underline-offset-2">
               Estimate your Meeticulous fees
             </Link>
@@ -272,6 +285,25 @@ export default function BookASlothVsMeeticulous() {
           </ol>
         </section>
 
+        <section className={sectionSpacing} aria-labelledby="host-testimonials-heading">
+          <h2 id="host-testimonials-heading" className={sectionHeading}>
+            What{' '}<span className={headingAccent}>Meeticulous hosts</span>{' '}say
+          </h2>
+          <div className="mt-5 grid gap-4 md:grid-cols-3">
+            {hostTestimonials.map(({ quote, name, role, avatar }) => (
+              <figure key={name} className="mt-card mt-card--outline">
+                <blockquote className="flex-1 text-sm leading-relaxed">&ldquo;{quote}&rdquo;</blockquote>
+                <figcaption className="flex items-center gap-3 text-sm">
+                  <img src={avatar} alt="" width="40" height="40" loading="lazy" className="shrink-0 rounded-full" />
+                  <span><span className="block font-semibold">{name}</span>{role}</span>
+                </figcaption>
+              </figure>
+            ))}
+          </div>
+        </section>
+
+
+
         <section id="faq" className={sectionSpacing} aria-labelledby="faq-heading">
           <h2 id="faq-heading" className={sectionHeading}>
             Frequently asked{' '}<span className={headingAccent}>questions</span>
@@ -288,16 +320,27 @@ export default function BookASlothVsMeeticulous() {
             ))}
           </div>
         </section>
-
-        <section className="mt-card mt-card--blush mt-12 items-center text-center sm:mt-16" aria-labelledby="signup-heading">
-          <h2 id="signup-heading" className={sectionHeading}>
-            Create your{' '}<span className={headingAccent}>Meeticulous booking page</span>
+        <section className={sectionSpacing} aria-labelledby="related-comparisons-heading">
+          <h2 id="related-comparisons-heading" className={sectionHeading}>
+            More <span className={headingAccent}>comparisons</span>
           </h2>
-          <p className="max-w-xl leading-relaxed">Start with one link for your services, availability, and payments.</p>
-          <div className="flex flex-wrap justify-center gap-3">
-            <Link to="/become-a-host" className="mt-btn hover:no-underline">Create your booking page</Link>
-            <Link to="/pricing" className="mt-btn mt-btn--secondary hover:no-underline">See Meeticulous plans</Link>
-          </div>
+          <ul className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {COMPETITOR_LIST.filter(({ key }) => key !== 'bookasloth').map(({ key, path, domain, name }) => (
+              <li key={key}>
+                <Link to={path} className="flex h-full min-h-14 items-center gap-3 rounded-[var(--radius-card)] border border-[color:var(--border-1)] bg-[var(--bg-surface)] p-4 text-sm font-semibold hover:no-underline hover:text-[color:var(--fg-brand)]">
+                  <img src={`https://www.google.com/s2/favicons?domain=${domain}&sz=64`} alt="" width="20" height="20" loading="lazy" className="shrink-0 rounded-full" />
+                  Meeticulous vs {name}
+                  <ArrowRight size={15} className="ml-auto shrink-0" aria-hidden="true" />
+                </Link>
+              </li>
+            ))}
+            <li>
+              <Link to="/compare" className="flex h-full min-h-14 items-center gap-3 rounded-[var(--radius-card)] border border-dashed border-[color:var(--border-1)] p-4 text-sm font-semibold hover:no-underline hover:text-[color:var(--fg-brand)]">
+                All booking tool comparisons
+                <ArrowRight size={15} className="ml-auto shrink-0" aria-hidden="true" />
+              </Link>
+            </li>
+          </ul>
         </section>
       </div>
     </main>

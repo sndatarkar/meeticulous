@@ -115,11 +115,11 @@ export function V2Pricing({ routeStart, Decor = null, cardClass = 'rounded-[24px
             Yearly <span className="ml-1 rounded-full px-2 py-0.5 text-[11px] font-bold" style={{ background: 'var(--v2-wash)', color: 'var(--v2-accent-ink)' }}>Save {PREMIUM_ANNUAL_SAVE_PCT}%</span>
           </button>
         </div>
-        <div className="mt-10 grid gap-5 md:grid-cols-2">
+        <div className="mt-10 grid auto-rows-fr gap-5 md:grid-cols-2">
           {plans.map(({ plan, price, note, features, cta, featured }, i) => (
             <Reveal key={plan.slug} delay={i * 0.06}>
               <div
-                className={`group relative flex h-full flex-col p-7 ${cardClass} ${featured ? '' : 'bg-white'}`}
+                className={`group relative flex h-full min-h-[32rem] flex-col p-7 ${cardClass} ${featured ? '' : 'bg-white'}`}
                 style={featured ? { borderColor: 'var(--v2-accent)', borderWidth: 2, background: '#fff' } : undefined}
               >
                 {Decor && <Decor />}

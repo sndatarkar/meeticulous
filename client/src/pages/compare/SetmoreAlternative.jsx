@@ -1,7 +1,7 @@
 // /compare/setmore-alternative — Meeticulous vs Setmore.
 //
 // Design system "Mint Grid": fresh mint tint + deep forest-green ink, a visible
-// graph-paper grid and square tiles throughout, Meeticulous orange on CTAs.
+// graph-paper grid and square tiles throughout.
 // Page mechanic: "free plan vs free plan" receipts + a "how do your clients
 // pay?" picker that says honestly which tool fits (international card →
 // Setmore is fine; UPI → Meeticulous). Deterministic initial state (UPI).
@@ -31,7 +31,6 @@ import { FREE_PLAN, PREMIUM_PLAN, PLAN_MATRIX } from '../../data/plans';
 import { TESTIMONIALS } from '../../data/testimonials';
 
 const SLUG = 'setmore-alternative';
-const START = '/become-a-host';
 const S = COMPETITORS.setmore;
 
 /* ─────────────────────────────  DATA HELPERS  ────────────────────────────── */
@@ -217,19 +216,6 @@ export const FAQ = [
 
 /* ─────────────────────────────  PIECES  ────────────────────────────── */
 
-function Cta({ slot, children = 'Start free', className = '' }) {
-  const utm = useUtm();
-  return (
-    <Link
-      to={START}
-      onClick={() => analytics.track(EVENTS.LP_CTA_CLICKED, { slug: SLUG, slot, ...utm })}
-      className={`inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full bg-primary px-6 py-3 text-sm font-semibold text-white shadow-[0_8px_30px_rgba(194,61,0,0.22)] transition-opacity hover:text-white hover:no-underline hover:opacity-90 motion-reduce:transition-none ${className}`}
-    >
-      {children} <ArrowRight size={16} aria-hidden />
-    </Link>
-  );
-}
-
 function Cell({ value }) {
   if (value === true) return <span className="inline-flex items-center gap-1.5 font-semibold"><Check size={15} className={GREEN} aria-hidden />Yes</span>;
   if (value === false) return <span className="inline-flex items-center gap-1.5"><X size={15} className="text-neutral-500" aria-hidden />No</span>;
@@ -394,7 +380,6 @@ const SetmoreAlternative = () => {
             </h1>
             <p className={`mt-4 max-w-xl text-[15px] leading-relaxed sm:text-base lg:text-[17px] ${MUTED}`}>{HERO_SUB}</p>
             <div className="mt-6 flex flex-wrap items-center gap-3">
-              <Cta slot="hero" />
               <a href="#side-by-side" className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-black/10 bg-white px-5 py-3 text-sm font-semibold ${INK} hover:text-[color:var(--mg-ink)] hover:no-underline hover:opacity-90`}>
                 See the side-by-side
               </a>
@@ -533,7 +518,6 @@ const SetmoreAlternative = () => {
               </li>
             ))}
           </ol>
-          <div className="mt-10"><Cta slot="steps">Start free with Google</Cta></div>
         </div>
       </section>
 
@@ -584,7 +568,7 @@ const SetmoreAlternative = () => {
         </div>
       </section>
 
-      {/* ═══════════════ 10 · RELATED + FINAL CTA ═══════════════ */}
+      {/* ═══════════════ 10 · RELATED ═══════════════ */}
       <section aria-labelledby="related-title" className="px-5 pb-20 sm:px-8 lg:pb-28">
         <div className="mx-auto max-w-6xl">
           <h2 id="related-title" className={`font-heading text-2xl font-extrabold ${INK}`}>More comparisons</h2>
@@ -605,23 +589,6 @@ const SetmoreAlternative = () => {
               </Link>
             </li>
           </ul>
-        </div>
-      </section>
-
-      <section className="px-5 py-20 text-white sm:px-8 lg:py-28" style={GRID_DARK}>
-        <div className="mx-auto max-w-3xl text-center">
-          <h2 className="font-heading text-4xl font-extrabold leading-[1.08] tracking-tight text-white sm:text-5xl">
-            Take UPI at booking. <span className="text-[color:var(--mg-glow)]">Start on the free plan.</span>
-          </h2>
-          <p className="mx-auto mt-5 max-w-xl text-base leading-relaxed text-white/80">
-            {FREE_PLAN.name} is {inr(FREE_PLAN.monthly)} a month with {commission.free} on paid bookings. Move to {PREMIUM_PLAN.name} for {commission.premium} commission when it pays off.
-          </p>
-          <div className="mt-8 flex flex-col items-center justify-center gap-4 sm:flex-row">
-            <Cta slot="final" />
-            <Link to="/pricing" className="inline-flex min-h-[44px] items-center gap-1.5 text-sm font-semibold text-white underline decoration-white/30 underline-offset-4 hover:text-white hover:decoration-white">
-              Compare Meeticulous plans <ArrowRight size={15} aria-hidden />
-            </Link>
-          </div>
         </div>
       </section>
     </main>

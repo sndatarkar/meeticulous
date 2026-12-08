@@ -447,7 +447,7 @@ export default function BookingPagesFeature() {
             <Reveal as="p" instant delay={0.06} className="mt-4 max-w-xl text-base leading-relaxed text-neutral-600 lg:text-lg">
               Your photo, bio, socials and every service with its price, at meeticulous.com/yourname. Clients pick a time and pay right there. Put it in your Instagram bio and let it do the asking.
             </Reveal>
-            <Reveal instant delay={0.1} className="mt-7 flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-6">
+            <Reveal instant delay={0.1} className="mt-7 flex items-center gap-3 sm:gap-6 max-sm:[&>a:first-child]:px-4 [&_svg]:shrink-0">
               <PrimaryCta>Claim your free link <ArrowRight size={16} /></PrimaryCta>
               <Link to={DEMO} className="inline-flex items-center gap-1.5 text-sm font-semibold hover:no-underline hover:opacity-80" style={{ color: ORANGE_INK }}>
                 See a live booking page <ArrowRight size={15} />

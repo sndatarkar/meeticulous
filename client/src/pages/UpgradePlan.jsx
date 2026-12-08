@@ -15,6 +15,7 @@ import { analytics, EVENTS } from "../services/analytics";
 import FoundingNote from "../components/pricing/FoundingNote";
 import GiftedProCard from "../components/dashboard/GiftedProCard";
 import PlanComparison from "../components/pricing/PlanComparison";
+import { DEFAULT_THEME_COLOR } from '../utils/themeUtils';
 
 const GST_RATE = 0.18; // display only — server is authoritative
 const inr = (n) => `₹${Number(n || 0).toLocaleString("en-IN")}`;
@@ -151,7 +152,7 @@ const UpgradePlan = ({ embedded = false } = {}) => {
           }
         },
         prefill: { name: user?.name, email: user?.email },
-        theme: { color: "#960D32" },
+        theme: { color: DEFAULT_THEME_COLOR },
       };
       new window.Razorpay(options).open();
     } catch (err) {
