@@ -168,13 +168,22 @@ const ShareKitCard = ({ url, username, onCopy, onQr }) => (
 );
 
 /* ── Website widget — the code from public/embed.js + the WordPress plugin zip. */
-const embedSnippet = (username) =>
-  `<div class="meeticulous-embed" data-username="${username}"></div>
-<script src="${window.location.origin}/embed.js" async></script>`;
+const EMBED_MODES = [
+  { key: 'inline', label: 'Inline', hint: 'Paste this where you want the booking calendar on your page.' },
+  { key: 'popup', label: 'Popup button', hint: 'Paste this where you want a "Book now" button. It opens booking in a popup.' },
+  { key: 'floating', label: 'Floating button', hint: 'Paste this anywhere. A "Book now" button stays in the corner of every page it is on.' },
+];
 
-const EmbedCard = ({ username }) => {
+const embedSnippet = (username, mode, color) => {
+  const extra = mode === 'inline' ? '' : ` data-mode="${mode}" data-text="Book now" data-color="${color}"`;
+  return `<div class="meeticulous-embed" data-username="${username}"${extra}></div>
+<script src="${window.location.origin}/embed.js" async></script>`;
+};
+
+const EmbedCard = ({ username, color }) => {
+  const [mode, setMode] = useState('inline');
   if (!username) return null;
-  const code = embedSnippet(username);
+  const code = embedSnippet(username, mode, color);
   const copyCode = () => navigator.clipboard.writeText(code).then(
     () => toast.success('Code copied — paste it into your website'),
     () => toast.error('Could not copy. Select the code and copy it by hand.'),
@@ -182,8 +191,18 @@ const EmbedCard = ({ username }) => {
   return (
     <section aria-labelledby="yp-embed" className={cn(card, 'p-5')}>
       <h2 id="yp-embed" className="mb-0 font-display text-[18px] font-bold tracking-[-0.02em] text-ink">Add booking to your website</h2>
-      <p className="mb-0 mt-1 text-[14px] text-muted">Paste this where you want the booking calendar. Guests book and pay without leaving your site.</p>
-      <pre className="mt-3 overflow-x-auto whitespace-pre-wrap break-all rounded-md bg-cream p-3 text-[12px] leading-relaxed text-ink">{code}</pre>
+      <p className="mb-0 mt-1 text-[14px] text-muted">Guests book and pay without leaving your site.</p>
+      <div role="group" aria-label="How it shows on your site" className="mt-3 flex flex-wrap gap-1.5">
+        {EMBED_MODES.map((m) => (
+          <button key={m.key} type="button" aria-pressed={mode === m.key} onClick={() => setMode(m.key)}
+            className={cn('rounded-full px-3 py-1.5 text-[13px] font-semibold', ring,
+              mode === m.key ? 'bg-maroon text-white' : 'bg-cream text-ink hover:bg-blush')}>
+            {m.label}
+          </button>
+        ))}
+      </div>
+      <p className="mb-0 mt-2 text-[13px] text-muted">{EMBED_MODES.find((m) => m.key === mode).hint}</p>
+      <pre className="mt-2 overflow-x-auto whitespace-pre-wrap break-all rounded-md bg-cream p-3 text-[12px] leading-relaxed text-ink">{code}</pre>
       <div className="mt-3 grid grid-cols-2 gap-2">
         <button type="button" onClick={copyCode} className={btnPrimary}><Copy className="h-4 w-4" strokeWidth={2.2} /> Copy code</button>
         <a href="/downloads/meeticulous-booking.zip" download className={cn(btnSoft, tappable)}><Download className="h-4 w-4" strokeWidth={2.2} /> WordPress plugin</a>
@@ -500,7 +519,8 @@ export default function YourPage() {
               still load a whole second copy of the app. */}
           {isDesktop && <PagePreview form={form} username={user?.username} />}
           <ShareKitCard url={url} username={user?.username} onCopy={copy} onQr={() => setSheet('qr')} />
-          <EmbedCard username={user?.username} />
+          {/* Saved colour (user), not the unsaved form, so the snippet matches the live page. */}
+          <EmbedCard username={user?.username} color={isValidHex(user?.theme_color) ? user.theme_color : DEFAULT_THEME_COLOR} />
         </aside>
       </div>
 
