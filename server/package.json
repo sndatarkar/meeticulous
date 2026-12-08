@@ -47,6 +47,7 @@
     "qrcode": "^1.5.4",
     "razorpay": "^2.9.8",
     "speakeasy": "^2.0.0",
+    "web-push": "^3.6.7",
     "winston": "^3.11.0"
   },
   "devDependencies": {

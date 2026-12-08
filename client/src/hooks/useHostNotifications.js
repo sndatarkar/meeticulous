@@ -3,11 +3,13 @@
 // the full-screen /dashboard/notifications list read the same state the same way.
 import { useCallback, useEffect, useState } from 'react';
 import { useAuth } from '../context/AuthContext';
+import { useFeatures } from '../context/FeatureContext';
 import useLiveNotifications from './useLiveNotifications';
 import {
   getNotifications, markAllNotificationsRead, markNotificationRead, getHostBookings, getMyKyc,
 } from '../services/api';
 import { buildQueue, readHandled, HANDLED_EVENT } from '../utils/attentionQueue';
+import { setAppBadge } from '../utils/push';
 
 const SEEN_KEY = 'mt_notifications_seen';
 const SEEN_EVENT = 'dash:notifications-seen';
@@ -36,6 +38,9 @@ export default function useHostNotifications() {
 
   useEffect(() => { reload(); }, [reload]);
   useLiveNotifications(user?.id, loadNotifs);
+  // App icon badge mirrors the bell (iOS Home Screen app, desktop; no-op elsewhere).
+  const badgeOn = useFeatures().flags.web_push === true; // strict: ships with the web_push flag
+  useEffect(() => { if (badgeOn && status === 'ready') setAppBadge(unread); }, [badgeOn, status, unread]);
   useEffect(() => {
     const onHandled = () => setHandled(readHandled());
     window.addEventListener(HANDLED_EVENT, onHandled);
