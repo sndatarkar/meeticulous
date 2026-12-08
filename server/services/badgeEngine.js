@@ -36,7 +36,13 @@ const METRIC_FIELDS = [
   // host signs in with an email on their own domain (not gmail/yahoo/…),
   // and host's platform review is live on the testimonials page.
   'has_custom_domain_email', 'featured_testimonial',
+  // Bookings the HOST cancelled in the last 90 days (bookings.cancelled_by,
+  // v3.235). Guest and system cancellations never count.
+  'host_cancellations_90d',
 ];
+
+const HOST_CANCEL_WINDOW_DAYS = 90;
+const isMissingColumn = (err) => /Could not find the|column.*does not exist/i.test(err?.message || '');
 
 // ponytail: short list of consumer mail domains; extend when a host slips through.
 const FREE_MAIL_DOMAINS = new Set([
@@ -103,11 +109,20 @@ const loadSnapshots = async (vendorIds = null) => {
 const enrichSnapshots = async (snaps) => {
   if (snaps.length === 0) return snaps;
   const ids = snaps.map((s) => s.vendor_id);
-  const [emails, reviews] = await Promise.all([
+  const since = new Date(Date.now() - HOST_CANCEL_WINDOW_DAYS * 864e5).toISOString();
+  const [emails, reviews, cancels] = await Promise.all([
     supabaseAdmin.from('profiles').select('id, email').in('id', ids),
     supabaseAdmin.from('platform_reviews').select('user_id')
       .in('user_id', ids).eq('status', 'approved').eq('consent_public', true),
+    supabaseAdmin.from('bookings').select('host_id')
+      .in('host_id', ids).eq('cancelled_by', 'host').gte('cancelled_at', since),
   ]);
+  // Before v3.235 the column is missing: leave the field out (its rules just fail).
+  if (cancels.error && !isMissingColumn(cancels.error)) {
+    throw new Error(`bookings cancel read failed: ${cancels.error.message}`);
+  }
+  const hostCancels = new Map();
+  if (!cancels.error) for (const b of cancels.data || []) hostCancels.set(b.host_id, (hostCancels.get(b.host_id) || 0) + 1);
   if (emails.error) throw new Error(`profiles email read failed: ${emails.error.message}`);
   if (reviews.error) throw new Error(`platform_reviews read failed: ${reviews.error.message}`);
   const emailById = new Map((emails.data || []).map((p) => [p.id, p.email]));
@@ -116,6 +131,7 @@ const enrichSnapshots = async (snaps) => {
     ...s,
     has_custom_domain_email: isCustomDomainEmail(emailById.get(s.vendor_id)) ? 1 : 0,
     featured_testimonial: featured.has(s.vendor_id) ? 1 : 0,
+    ...(!cancels.error && { host_cancellations_90d: hostCancels.get(s.vendor_id) || 0 }),
   }));
 };
 
