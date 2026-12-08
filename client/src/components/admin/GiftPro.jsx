@@ -214,7 +214,7 @@ export const GiftsTable = ({ refreshKey = 0 }) => {
         <div className="overflow-x-auto">
           <table className="w-full text-[13px]">
             <thead>
-              <tr className="text-left text-[10px] font-semibold adm-t3 uppercase tracking-wide">
+              <tr className="text-left text-[10px] font-semibold adm-t3">
                 <th className="pb-2 pr-3">Host</th><th className="pb-2 pr-3">Length</th><th className="pb-2 pr-3">Ends</th>
                 <th className="pb-2 pr-3">Campaign</th><th className="pb-2 pr-3">Status</th><th className="pb-2" />
               </tr>

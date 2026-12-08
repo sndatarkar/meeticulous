@@ -19,7 +19,7 @@ const TOOLS_COUNT = 3; // /tools: no-show, GST, earnings — keep in sync with T
 const FACTS = [
   { icon: Percent, value: "0%", label: "Commission on paid plans", sub: "A flat fee, never a cut of what you earn" },
   { icon: Smartphone, value: "UPI", label: "Payments, India-native", sub: "PhonePe, Google Pay, Paytm, cards & net banking via Razorpay" },
-  { icon: FileText, value: "Auto", label: "GST invoices", sub: "Tax-ready invoice generated on every paid booking" },
+  { icon: FileText, value: "Clear", label: "GST on fees", sub: "GST invoice for the Meeticulous platform fee; you invoice your own service" },
   { icon: MapPin, value: "🇮🇳", label: "Made in India", sub: "Built in Odisha for Indian professionals" },
   { icon: Wrench, value: String(FEATURES.length), label: "Core features", sub: "Scheduling, payments, reminders, calendar & more" },
   { icon: BookOpen, value: String(GLOSSARY.length), label: "Glossary terms", sub: "Plain-English booking & scheduling definitions" },
@@ -29,12 +29,12 @@ const Stats = () => (
   <div className="min-h-dvh bg-canvas text-ink">
     <Seo
       title="Meeticulous by the Numbers — Fast Facts"
-      description="Fast facts about Meeticulous: 0% commission on paid plans, UPI payments, automatic GST invoices, made in India. The citable facts for press and reference."
+      description="Fast facts about Meeticulous: 0% platform commission on Pro appointments, UPI payments, made in India. The citable facts for press and reference."
       canonical={CANONICAL}
       jsonLd={[
         collectionPageJsonLd({
           name: "Meeticulous by the numbers",
-          description: "Fast, citable product facts about Meeticulous — 0% commission, UPI payments, GST invoices, made in India.",
+          description: "Fast, citable product facts about Meeticulous — 0% commission, UPI payments, made in India.",
           url: CANONICAL,
         }),
         breadcrumbJsonLd({ items: [{ name: "Home", path: "/" }, { name: "Stats", path: "/stats" }] }),
@@ -67,8 +67,8 @@ const Stats = () => (
         <h2 className="font-heading text-xl font-bold">What Meeticulous does</h2>
         <p className="mt-2 leading-relaxed text-neutral-700">
           One link that lets a professional show their services, take bookings and get paid upfront
-          over UPI — with automatic WhatsApp and email reminders, Google Calendar sync and GST-ready
-          invoices. On paid plans there's 0% commission, so you keep what you earn. Also {TOOLS_COUNT}{" "}
+          over UPI — with automatic WhatsApp and email reminders and Google Calendar sync.
+          On Pro there's 0% Meeticulous platform commission on appointments. Also {TOOLS_COUNT}{" "}
           free <Link to="/tools" className="text-primary hover:underline">calculators</Link> and a{" "}
           <Link to="/glossary" className="text-primary hover:underline">glossary</Link> of booking terms.
         </p>

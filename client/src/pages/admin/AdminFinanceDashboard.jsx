@@ -49,7 +49,7 @@ const AdminFinanceDashboard = () => {
         <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-3">
           {CARDS.map((c) => (
             <Card key={c.key} className={`p-4 ${c.accent ? 'border-gray-900' : ''}`}>
-              <p className="text-[11px] uppercase tracking-wide adm-t3 font-semibold">{c.label}</p>
+              <p className="text-[11px] adm-t3 font-semibold">{c.label}</p>
               <p className="text-lg font-bold adm-t1 mt-1 tabular-nums">{inr(metrics[c.key])}</p>
               <p className="text-[11px] adm-t3 mt-1">{c.hint}</p>
             </Card>

@@ -1,11 +1,11 @@
-import { ArrowUpRight, CreditCard, Landmark, Link2, Mail, Receipt } from "lucide-react";
+import { ArrowUpRight, CreditCard, Landmark, Link2, Mail } from "lucide-react";
 import ToolLogo from "../../pages/for/toolLogos";
 import razorpayLogo from "../../pages/enterprise-v2/assets/logo/razorpay.png";
 import Reveal from "./Reveal";
 
 /* "Connected" band — two auto-scrolling rows of the tools Meeticulous really
    works with (no logo-wall padding): Razorpay checkout (UPI, cards, netbanking;
-   Google Pay / PhonePe are UPI apps paid through it), GST invoices, Google
+   Google Pay / PhonePe are UPI apps paid through it), Google
    sign-in + Calendar + Meet, WhatsApp and email reminders, the booking link.
    Uses the shared .brand-marquee CSS (static under prefers-reduced-motion);
    the card pauses both rows together on hover. */
@@ -23,7 +23,6 @@ const ROW_PAYMENTS = [
   { name: "PhonePe", mark: <Img src="/images/logos/phonepe.svg" /> },
   { name: "Cards", mark: <Ico icon={CreditCard} /> },
   { name: "Netbanking", mark: <Ico icon={Landmark} /> },
-  { name: "GST invoices", mark: <Ico icon={Receipt} /> },
 ];
 
 const ROW_CONNECT = [

@@ -50,7 +50,6 @@ import { FREE_PLAN, PREMIUM_PLAN, PREMIUM_ANNUAL_SAVE_PCT } from '../../data/pla
 import razorpayLogo from '../enterprise-v2/assets/logo/razorpay.png';
 import outlookLogo from '../enterprise-v2/assets/logo/outlook.svg';
 import meetLogo from '../enterprise-v2/assets/logo/meet.svg';
-import zoomLogo from '../enterprise-v2/assets/logo/zoom.svg';
 import calendarLogo from '../enterprise-v2/assets/logo/calendar.svg';
 import OperatorCredit from '../../components/common/OperatorCredit';
 import PageGuides from '../../components/common/PageGuides';
@@ -105,9 +104,8 @@ const TOOLS = [
   { name: 'Google Calendar', logo: calendarLogo, sub: 'Busy times blocked, bookings added to your calendar' },
   { name: 'WhatsApp', logo: WHATSAPP_LOGO, sub: 'Send reminders and updates' },
   { name: 'Google Meet', logo: meetLogo, sub: 'Auto-add a video link to every reading' },
-  { name: 'Zoom', logo: zoomLogo, sub: 'Share meeting links automatically' },
   { name: 'Outlook', logo: outlookLogo, sub: 'Keep your calendar in sync' },
-  { name: 'Razorpay', logo: razorpayLogo, sub: 'Payments, refunds and GST invoices' },
+  { name: 'Razorpay', logo: razorpayLogo, sub: 'Payments and refunds' },
 ];
 
 // Night-sky impact band — honest, verifiable (no fabricated client counts).
@@ -143,9 +141,9 @@ const WHY = [
 // Honest trust strip — verifiable facts only, NOT fabricated reading counts.
 const TRUST_STRIP = [
   { icon: BadgePercent, value: '0%', label: 'Meeticulous platform commission on Pro' },
-  { icon: Receipt, value: 'GST invoices', label: 'Tax invoices generated automatically' },
+  { icon: Receipt, value: 'Clear GST', label: 'GST invoice for the Meeticulous platform fee' },
   { icon: Lock, value: 'UPI + Cards', label: 'Razorpay signature-verified payments' },
-  { icon: MapPin, value: 'Made in India', label: 'Hosted in Mumbai · DPDP Act 2023 aligned' },
+  { icon: MapPin, value: 'Made in India', label: 'Encrypted in transit and at rest · DPDP Act 2023' },
 ];
 
 const FAQ = [
@@ -153,11 +151,11 @@ const FAQ = [
   { q: 'Can seekers book a reading online?', a: 'Yes. Clients open your booking link, choose a service such as a horoscope reading or a Vastu consultation, pick a convenient slot and confirm — no DMs or waiting for a reply.' },
   { q: 'Can I share my booking link on Instagram and WhatsApp?', a: 'Yes. Your booking link works anywhere — put it in your Instagram bio, share it on WhatsApp status, in your email signature or on your website. One link handles every booking request.' },
   { q: 'Can I send WhatsApp reminders?', a: 'Yes. Meeticulous sends automatic booking confirmations and reminders over WhatsApp and email before each session, which cuts no-shows. WhatsApp reminders are included on the Pro plan (and free for your first two months on the Starter plan).' },
-  { q: 'Can I collect the consultation fee upfront?', a: 'Yes. Collect your fee before the session through Razorpay — UPI, cards or netbanking. Upfront payment ends no-shows, and a GST invoice is generated automatically for every paid booking.' },
-  { q: 'Can I offer readings online and in person?', a: 'Yes. Offer online sessions with automatic Google Meet or Zoom links, or mark a service as in-person at your space — or both. Seekers pick the mode that suits them.' },
+  { q: 'Can I collect the consultation fee upfront?', a: 'Yes. Collect your fee before the session through Razorpay — UPI, cards or netbanking. Upfront payment ends no-shows for every paid booking.' },
+  { q: 'Can I offer readings online and in person?', a: 'Yes. Offer online sessions with automatic Google Meet links, or mark a service as in-person at your space — or both. Seekers pick the mode that suits them.' },
   { q: 'Can I manage multiple services?', a: 'Yes. Create as many services as you need — horoscope readings, love and career guidance, Vastu, numerology, puja and remedies — each with its own duration, price and availability.' },
   { q: 'Do I need any technical knowledge?', a: 'No. Setup takes minutes and needs no technical skills. You add your services and hours, and your booking page is ready to share — your clients need nothing more than the link.' },
-  { q: 'Is there a free plan?', a: 'Yes. The Starter plan is free forever — an online booking page, unlimited services and bookings, UPI payments, 24-hour and 1-hour reminders and GST invoices — with a 9% commission per paid appointment. Pro takes appointment commission to 0% and adds WhatsApp automation and growth tools.' },
+  { q: 'Is there a free plan?', a: 'Yes. The Starter plan is free forever — an online booking page, unlimited services and bookings, UPI payments, and 24-hour and 1-hour reminders — with a 9% commission per paid appointment. Pro takes appointment commission to 0% and adds WhatsApp automation and growth tools.' },
 ];
 
 const FOOTER_COLS = [
@@ -358,7 +356,7 @@ export default function Astrologers() {
   const canonical = `${SITE_URL}/for/astrologers`;
   const seo = {
     title: 'Appointment Booking Software for Astrologers | Meeticulous',
-    description: 'Meeticulous is appointment booking software for astrologers, tarot readers, numerologists and Vedic astrologers in India. Let seekers book readings online — fees collected upfront, WhatsApp reminders, GST invoices, 0% commission on Pro. Start free.',
+    description: 'Meeticulous is appointment booking software for astrologers, tarot readers, numerologists and Vedic astrologers in India. Let seekers book readings online — fees collected upfront, WhatsApp reminders, 0% commission on Pro. Start free.',
     keywords: 'appointment booking software for astrologers, astrology consultation booking, book astrology reading online, tarot booking software, numerology appointment scheduling, Vedic astrologer booking page India, astrologer scheduling software',
     ogTitle: 'Your astrology practice runs on readings. Let Meeticulous run the bookings.',
     ogDescription: 'Seekers book readings, pay upfront and get WhatsApp reminders — automatically. The booking page every astrologer in India should already have.',
