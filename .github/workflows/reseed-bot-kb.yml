@@ -40,7 +40,7 @@ jobs:
     name: Reseed kb_chunks + bot_faqs (prod)
     runs-on: ubuntu-latest
     # Never run on forks — the secrets aren't there and it would just fail noisily.
-    if: github.repository == 'thekalamwala/meeticulous'
+    if: github.repository == 'sndatarkar/meeticulous'
     defaults:
       run:
         working-directory: server
