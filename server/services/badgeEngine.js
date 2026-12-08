@@ -32,7 +32,24 @@ const METRIC_FIELDS = [
   // Founding-100 Pro member with a live subscription (v3.184) — drives the
   // automatic "Founding Member" badge, revoked if they cancel and lapse.
   'is_founding_member',
+  // Computed in code by enrichSnapshots (not view columns):
+  // host signs in with an email on their own domain (not gmail/yahoo/…),
+  // and host's platform review is live on the testimonials page.
+  'has_custom_domain_email', 'featured_testimonial',
 ];
+
+// ponytail: short list of consumer mail domains; extend when a host slips through.
+const FREE_MAIL_DOMAINS = new Set([
+  'gmail.com', 'googlemail.com', 'yahoo.com', 'yahoo.co.in', 'yahoo.in', 'ymail.com',
+  'rocketmail.com', 'rediffmail.com', 'rediff.com', 'hotmail.com', 'outlook.com',
+  'live.com', 'msn.com', 'icloud.com', 'me.com', 'mac.com', 'aol.com', 'proton.me',
+  'protonmail.com', 'zoho.com', 'zohomail.in', 'gmx.com', 'mail.com', 'yandex.com',
+]);
+
+const isCustomDomainEmail = (email) => {
+  const domain = String(email || '').trim().toLowerCase().split('@')[1];
+  return !!domain && domain.includes('.') && !FREE_MAIL_DOMAINS.has(domain);
+};
 
 const OPERATORS = {
   '=':  (a, b) => a === b,
@@ -75,7 +92,31 @@ const loadSnapshots = async (vendorIds = null) => {
   if (vendorIds && vendorIds.length) q = q.in('vendor_id', vendorIds);
   const { data, error } = await q;
   if (error) throw new Error(`vendor_metrics read failed: ${error.message}`);
-  return data || [];
+  return enrichSnapshots(data || []);
+};
+
+/**
+ * Add the code-computed attribute metrics (two batched queries, no N+1).
+ * A failed read throws like every other engine read: a pass with a missing
+ * field would revoke every engine-awarded badge that depends on it.
+ */
+const enrichSnapshots = async (snaps) => {
+  if (snaps.length === 0) return snaps;
+  const ids = snaps.map((s) => s.vendor_id);
+  const [emails, reviews] = await Promise.all([
+    supabaseAdmin.from('profiles').select('id, email').in('id', ids),
+    supabaseAdmin.from('platform_reviews').select('user_id')
+      .in('user_id', ids).eq('status', 'approved').eq('consent_public', true),
+  ]);
+  if (emails.error) throw new Error(`profiles email read failed: ${emails.error.message}`);
+  if (reviews.error) throw new Error(`platform_reviews read failed: ${reviews.error.message}`);
+  const emailById = new Map((emails.data || []).map((p) => [p.id, p.email]));
+  const featured = new Set((reviews.data || []).map((r) => r.user_id));
+  return snaps.map((s) => ({
+    ...s,
+    has_custom_domain_email: isCustomDomainEmail(emailById.get(s.vendor_id)) ? 1 : 0,
+    featured_testimonial: featured.has(s.vendor_id) ? 1 : 0,
+  }));
 };
 
 /** Load active automatic badges with their rules (two queries total). */
@@ -177,5 +218,5 @@ const previewRuleSet = async (badgeLike, rules) => {
 module.exports = {
   METRIC_FIELDS, OPERATORS,
   evaluateRule, evaluateBadge,
-  loadSnapshots, evaluate, previewRuleSet,
+  loadSnapshots, evaluate, previewRuleSet, isCustomDomainEmail,
 };

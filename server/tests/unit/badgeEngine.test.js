@@ -52,7 +52,7 @@ jest.mock('../../config/supabase', () => {
 });
 
 const {
-  evaluateRule, evaluateBadge, evaluate, METRIC_FIELDS,
+  evaluateRule, evaluateBadge, evaluate, METRIC_FIELDS, isCustomDomainEmail, loadSnapshots,
 } = require('../../services/badgeEngine');
 
 const SNAP = {
@@ -63,11 +63,12 @@ const SNAP = {
   inactive_days: 3, account_age_days: 400,
   // Attribute metrics (0/1) — see v3.173 (Google/LinkedIn verification badges).
   has_google_identity: 1, linkedin_verified: 0, is_founding_member: 0,
+  has_custom_domain_email: 0, featured_testimonial: 0,
 };
 
 describe('badgeEngine — rule evaluation', () => {
   test('all metric fields (14 PRD + 2 attribute) are supported', () => {
-    expect(METRIC_FIELDS).toHaveLength(17);
+    expect(METRIC_FIELDS).toHaveLength(19);
     expect(METRIC_FIELDS).toEqual(expect.arrayContaining(['has_google_identity', 'linkedin_verified', 'is_founding_member']));
     METRIC_FIELDS.forEach((f) => expect(SNAP).toHaveProperty(f));
   });
@@ -155,5 +156,29 @@ describe('badgeEngine — evaluate() pass', () => {
     mockDb.badges = [];
     const result = await evaluate();
     expect(result).toEqual({ evaluated: 0, awarded: 0, revoked: 0 });
+  });
+});
+
+describe('badgeEngine — computed attribute metrics', () => {
+  test('custom-domain email: own domain yes, consumer mail no', () => {
+    expect(isCustomDomainEmail('a@clinic.in')).toBe(true);
+    expect(isCustomDomainEmail('A@Gmail.com')).toBe(false);
+    expect(isCustomDomainEmail('a@rediffmail.com')).toBe(false);
+    expect(isCustomDomainEmail('a@ymail.com')).toBe(false);
+    expect(isCustomDomainEmail('')).toBe(false);
+    expect(isCustomDomainEmail(null)).toBe(false);
+  });
+
+  test('loadSnapshots adds has_custom_domain_email + featured_testimonial', async () => {
+    mockDb.vendor_metrics = [SNAP, { ...SNAP, vendor_id: 'v2' }];
+    mockDb.profiles = [{ id: 'v1', email: 'dr@clinic.in' }, { id: 'v2', email: 'x@gmail.com' }];
+    mockDb.platform_reviews = [
+      { user_id: 'v1', status: 'approved', consent_public: true },
+      { user_id: 'v2', status: 'pending', consent_public: true },
+    ];
+    const [a, b] = await loadSnapshots();
+    expect(a).toMatchObject({ has_custom_domain_email: 1, featured_testimonial: 1 });
+    expect(b).toMatchObject({ has_custom_domain_email: 0, featured_testimonial: 0 });
+    expect(METRIC_FIELDS).toEqual(expect.arrayContaining(['has_custom_domain_email', 'featured_testimonial']));
   });
 });
