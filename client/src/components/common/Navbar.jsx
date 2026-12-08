@@ -633,7 +633,8 @@ const Navbar = () => {
   // "Open App" button into their space (the old HomeGate auto-redirect is gone).
   const onHome        = location.pathname === '/';
   const showPublicNav = !onCommunity && (!user || onHome);
-  const appHref       = hostingView ? '/dashboard' : '/user';
+  const appHref       = user?.role === 'superadmin' ? '/super-dashboard'
+                      : hostingView ? '/dashboard' : '/user';
 
   // Notification feed — role-filtered (host vs guest), loaded on mount and on panel open
   const notifRole = hostingView ? 'host' : 'guest';
