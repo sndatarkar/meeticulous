@@ -77,7 +77,7 @@ export default function KycHomeV2() {
   return (
     <div className="flex flex-col gap-5 lg:gap-6">
       {head}
-      <InsightBand mascot="orange" compact className="sm:py-6" eyebrow={c.eyebrow}
+      <InsightBand mascot="rupy" compact className="sm:py-6" eyebrow={c.eyebrow}
         title={<>{c.title[0]} <em className={serif}>{c.title[1]}</em></>} sub={c.sub}
         actions={(c.action || c.secondary) ? (
           <span className={cn(c.action ? 'hidden lg:contents' : 'contents')}>

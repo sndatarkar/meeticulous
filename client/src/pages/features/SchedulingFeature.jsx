@@ -47,12 +47,12 @@ import PageGuides from '../../components/common/PageGuides';
 import FeatureFaq from '../../components/features/FeatureFaq';
 
 const START = '/become-a-host';
-const BLUE = '#7DBA3C';       // Mintu primary green — text + fills on white
+const BLUE = '#7DBA3C';       // Ankur primary green — text + fills on white
 const BLUE_DEEP = '#2E5518';  // deep green — dark section background
 const PALE = '#EFF6E3';       // soft pale-green (tint of the primary) — tinted section background
-const CREAM = '#F6E3C6';      // Mintu cream — warm accent on "confirmed" moments only
-const INK = '#201E1D';        // Mintu ink
-const HEAD_ACCENT = '#5E9A2A'; // Mintu dark green — highlighted heading words, half of the black/green heading
+const CREAM = '#F6E3C6';      // Ankur cream — warm accent on "confirmed" moments only
+const INK = '#201E1D';        // Ankur ink
+const HEAD_ACCENT = '#5E9A2A'; // Ankur dark green — highlighted heading words, half of the black/green heading
 const DOTS = { backgroundImage: 'radial-gradient(rgba(125,186,60,0.14) 1px, transparent 1px)', backgroundSize: '22px 22px' };
 
 /* ─────────────────────────────  SLOT MATH  ────────────────────────────── */

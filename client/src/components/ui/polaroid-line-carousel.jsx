@@ -222,6 +222,9 @@ const PL_CSS = [
   ".pl-note{height:46px;display:flex;align-items:center;justify-content:center;padding:0 6px;font:italic 400 15px/1.1 ui-serif,Georgia,'Times New Roman',serif;color:#3b3833;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}",
   ".pl-peg{position:absolute;left:50%;top:0;width:10px;height:26px;margin-left:-5px;border-radius:2px;background:linear-gradient(90deg,#c9a67a,#e3c9a1 45%,#b8915f);box-shadow:0 2px 3px rgba(0,0,0,.25)}",
   ".pl-peg::after{content:'';position:absolute;left:4px;top:8px;width:2px;height:7px;background:rgba(80,60,30,.45);border-radius:1px}",
+  // pegSrc: an image clip in place of the wooden peg (Meeticulous: the ee mark turned 90°).
+  // The box keeps the image's own landscape size, centred on the card, rotated about its centre.
+  ".pl-peg--img{width:46px;height:auto;margin-left:-23px;border-radius:0;background:none;box-shadow:none;transform:rotate(90deg);pointer-events:none}",
   ".pl-bar{position:absolute;left:clamp(16px,4vw,56px);right:clamp(16px,4vw,56px);bottom:clamp(20px,4vh,40px);display:flex;align-items:center;gap:clamp(12px,2vw,24px);cursor:default}",
   ".pl-cap{flex:1;min-width:0;overflow:hidden;padding-bottom:.15em}",
   ".pl-cap>*{display:block;animation:pl-in .55s cubic-bezier(.2,.8,.2,1) both}",
@@ -256,6 +259,8 @@ export default function PolaroidLineCarousel({
   drift = 0,
   widthRatio = 0.42,
   heightRatio = 0.42,
+  pegSrc,
+  stringWidth = 1.5,
 }) {
   const n = slides.length;
   const srcs = useSlideImages(slides);
@@ -479,7 +484,8 @@ export default function PolaroidLineCarousel({
     >
       <style>{PL_CSS}</style>
       <svg className="pl-string" aria-hidden="true">
-        <path ref={pathRef} fill="none" stroke={string} strokeWidth="1.5" strokeLinecap="round" />
+        {/* stroke via style so a CSS var (a brand token) works as the colour */}
+        <path ref={pathRef} fill="none" style={{ stroke: string }} strokeWidth={stringWidth} strokeLinecap="round" />
       </svg>
       {slides.map((sl, i) => (
         <div
@@ -494,7 +500,7 @@ export default function PolaroidLineCarousel({
             <div className="pl-shot">{srcs[i] ? <img src={srcs[i]} alt={sl.alt || sl.title || ""} draggable={false} /> : null}</div>
             <div className="pl-note" data-empty={showLabels ? undefined : "1"}>{showLabels ? sl.title || "" : ""}</div>
           </div>
-          <div className="pl-peg" />
+          {pegSrc ? <img className="pl-peg pl-peg--img" src={pegSrc} alt="" draggable={false} /> : <div className="pl-peg" />}
         </div>
       ))}
       {showBar && (

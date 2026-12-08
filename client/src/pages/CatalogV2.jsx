@@ -480,7 +480,7 @@ const CatalogV2 = () => {
   let band = null;
   if (none) {
     band = (
-      <InsightBand mascot="green" compact className="sm:py-7" eyebrow="Your catalog"
+      <InsightBand mascot="ankur" compact className="sm:py-7" eyebrow="Your catalog"
         title={<>Add your first service. <em className={serif}>Guests can book it today.</em></>}
         sub="A service puts paid time on your calendar. Products and courses sell while you sleep."
         actions={<button type="button" onClick={() => add('service')} className={cn(bandBtn, 'bg-white text-maroon hover:bg-pink-100')}><Plus className="h-4 w-4" strokeWidth={2.4} /> Add a service</button>} />

@@ -49,12 +49,12 @@ import PageGuides from '../../components/common/PageGuides';
 import FeatureFaq from '../../components/features/FeatureFaq';
 
 const START = '/become-a-host';
-const NAVY = '#122A4D';          // Tukku deep navy — page dark base
-const DEEP = '#15396B';          // Tukku deep blue for the feature sections (solid, no gradient)
-const VIOLET = '#2F7DD1';        // Tukku primary blue — decorative + accent fills (solid)
+const NAVY = '#122A4D';          // Pal deep navy — page dark base
+const DEEP = '#15396B';          // Pal deep blue for the feature sections (solid, no gradient)
+const VIOLET = '#2F7DD1';        // Pal primary blue — decorative + accent fills (solid)
 const VIOLET_SOFT = '#F5A3C0';   // soft light-pink accent text on dark
-const VIOLET_INK = '#2F7DD1';    // Tukku blue: CTA/button fill (AA with white)
-const HEAD_ACCENT = '#E9578A';   // Tukku pink — heading accents on the light sections
+const VIOLET_INK = '#2F7DD1';    // Pal blue: CTA/button fill (AA with white)
+const HEAD_ACCENT = '#E9578A';   // Pal pink — heading accents on the light sections
 const MIST = '#F6E3C6';          // cream body text on dark
 const LILAC = '#F6E3C6';         // cream light section background
 
