@@ -32,7 +32,7 @@ const IntelAudience = () => {
   if (data.locked) {
     return (
       <div className="flex flex-col gap-4 sm:gap-5">
-        <InsightBand mascot="purple" eyebrow="Audience · Pro"
+        <InsightBand mascot="tara" eyebrow="Audience · Pro"
           title={<>See who comes back, <em className={serif}>and who drifts away.</em></>}
           sub="Pro shows new and returning guests, your repeat rate and the guests who spend the most with you."
           actions={<BandLink to="/dashboard/upgrade?src=insights_audience"><Sparkles className="h-4 w-4" strokeWidth={2.4} /> See Pro</BandLink>} />
@@ -51,7 +51,7 @@ const IntelAudience = () => {
 
   return (
     <div className="flex flex-col gap-4 sm:gap-5">
-      <InsightBand mascot="purple" eyebrow="Audience" title={band.title} sub={band.sub}
+      <InsightBand mascot="tara" eyebrow="Audience" title={band.title} sub={band.sub}
         actions={total > 0 && <BandLink to="/dashboard/clients">See clients <ArrowRight className="h-4 w-4" strokeWidth={2.4} /></BandLink>} />
 
       {total > 0 && (

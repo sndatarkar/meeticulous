@@ -40,7 +40,7 @@ export const BandPrimary = (p) => <BandBtn cls={bandSolid} {...p} />;
 export const BandGhost = (p) => <BandBtn cls={bandGhost} {...p} />;
 
 /* Empty state with the page's one mascot. */
-const MASCOT = { blue: '/about/mascot-blue.png', green: '/about/mascot-green.png', orange: '/about/mascot-orange.png', purple: '/about/mascot-purple.png' };
+const MASCOT = { pal: '/about/mascot-pal.png', ankur: '/about/mascot-ankur.png', rupy: '/about/mascot-rupy.png', tara: '/about/mascot-tara.png' };
 export const GuestEmpty = ({ mascot, title, sub, action }) => (
   <div className="flex flex-col items-center gap-3 rounded-[24px] bg-white px-6 py-10 text-center">
     {mascot && <img src={MASCOT[mascot]} alt="" aria-hidden="true" className="h-24 w-24 object-contain" />}
