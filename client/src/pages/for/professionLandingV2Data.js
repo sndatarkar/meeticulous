@@ -174,7 +174,7 @@ export const V2_LANDING = {
 
     // ── FAQ (drives FAQPage schema) ───────────────────────────────────────────
     faq: [
-      { q: 'What is the best driving school booking software in India?', a: 'Meeticulous lets learners book car and two-wheeler lessons online, pay the fee upfront via UPI or card, and get automatic WhatsApp and email reminders. It syncs with Google Calendar, generates GST invoices and charges 0% commission on paid plans.' },
+      { q: 'What is the best driving school booking software in India?', a: 'Meeticulous lets learners book car and two-wheeler lessons online, pay the fee upfront via UPI or card, and get automatic WhatsApp and email reminders. It syncs with Google Calendar, generates GST invoices and Pro takes 0% Meeticulous platform commission on appointments.' },
       { q: 'Can I list different lesson types with different prices?', a: 'Yes. Add each lesson — car, two-wheeler, refresher, highway practice — as its own service with its own duration and price. Learners pick the one they want and a free slot.' },
       { q: 'Will it stop learners from skipping a booked lesson?', a: 'No tool can stop every no-show, but paying upfront and getting automatic WhatsApp and email reminders makes a missed lesson far less likely. The fee is already collected, so there is nothing to chase.' },
       { q: 'Do learners need an app or account to book?', a: 'No. Learners open your link, pick a lesson and a slot, and pay. It works straight from your website, Google profile, Instagram or WhatsApp.' },
@@ -335,7 +335,7 @@ export const V2_LANDING = {
 
     // ── FAQ (drives FAQPage schema) ───────────────────────────────────────────
     faq: [
-      { q: 'What is the best conference hall booking software in India?', a: 'Meeticulous lets organisers check live availability and book your conference hall, seminar room or boardroom online, pay the fee upfront via UPI or card, and get automatic reminders. It syncs with Google Calendar, generates GST invoices and charges 0% commission on paid plans.' },
+      { q: 'What is the best conference hall booking software in India?', a: 'Meeticulous lets organisers check live availability and book your conference hall, seminar room or boardroom online, pay the fee upfront via UPI or card, and get automatic reminders. It syncs with Google Calendar, generates GST invoices and Pro takes 0% Meeticulous platform commission on appointments.' },
       { q: 'Can I price halls by the hour, half day or full day?', a: 'Yes. Add each hall as a service with the duration and price that suits it — an hourly boardroom, a half-day seminar hall, a full-day conference hall. Organisers book the exact slot and pay upfront.' },
       { q: 'Can I manage several halls on one booking page?', a: 'Not in parallel yet. Meeticulous is built for one bookable space per account: services on one account share a single calendar, so two halls cannot be booked for the same slot. Parallel booking across several halls is on our roadmap; until then a separate account per hall is the workaround. We would rather tell you upfront.' },
       { q: 'Do organisers need an app or account to book?', a: 'No. Organisers open your link, pick a hall and a slot, and pay. It works straight from your website, venue listing, Google profile or WhatsApp.' },
@@ -491,7 +491,7 @@ export const V2_LANDING = {
 
     // ── FAQ (drives FAQPage schema) ───────────────────────────────────────────
     faq: [
-      { q: 'What is the best photo studio booking software in India?', a: 'Meeticulous lets clients book portrait sessions, product shoots and studio hire online, pay the fee upfront via UPI or card, and get automatic WhatsApp and email reminders. It syncs with Google Calendar, generates GST invoices and charges 0% commission on paid plans.' },
+      { q: 'What is the best photo studio booking software in India?', a: 'Meeticulous lets clients book portrait sessions, product shoots and studio hire online, pay the fee upfront via UPI or card, and get automatic WhatsApp and email reminders. It syncs with Google Calendar, generates GST invoices and Pro takes 0% Meeticulous platform commission on appointments.' },
       { q: 'Can I rent my studio by the hour and sell shoots too?', a: 'Yes. Add studio hire as an hourly service and each shoot type — portraits, products, family sessions — as its own service with its own duration and price. Everything shares one live calendar.' },
       { q: 'Can I take bookings from my Instagram bio?', a: 'Yes. Meeticulous gives you one booking link you can put in your Instagram bio, website, Google profile or WhatsApp. Clients tap it, choose a slot and pay — no app or sign-up call needed.' },
       { q: 'Will it block my calendar when I am already booked?', a: 'Yes. With Google Calendar sync your busy times are blocked automatically and every new booking is added, so a client can never book a slot you are already on.' },
@@ -654,7 +654,7 @@ export const V2_LANDING = {
 
     // ── FAQ (drives FAQPage schema) ───────────────────────────────────────────
     faq: [
-      { q: 'What is the best booking software for coaches in India?', a: 'Meeticulous lets clients book coaching and mentoring sessions online, pay the fee upfront via UPI or card, and get automatic WhatsApp and email reminders. It syncs with Google Calendar, generates GST invoices and charges 0% commission on paid plans.' },
+      { q: 'What is the best booking software for coaches in India?', a: 'Meeticulous lets clients book coaching and mentoring sessions online, pay the fee upfront via UPI or card, and get automatic WhatsApp and email reminders. It syncs with Google Calendar, generates GST invoices and Pro takes 0% Meeticulous platform commission on appointments.' },
       { q: 'Can I offer an intro call and longer paid sessions?', a: 'Yes. Add each offering — an intro session, a one-to-one session, a mock interview — as its own service with its own duration and price. Clients pick the one they want and a free time.' },
       { q: 'Can clients book from LinkedIn or Instagram?', a: 'Yes. You get one booking link to put in your LinkedIn profile, Instagram bio, email signature or WhatsApp. Clients tap it, choose a time and pay — no app or sign-up call needed.' },
       { q: 'Will it stop clients from booking over my other commitments?', a: 'Yes. With Google Calendar sync your busy times are blocked automatically and every new booking is added, so clients only see the times you are really free.' },
@@ -732,7 +732,7 @@ export const V2_LANDING = {
     // ── Animated stat counters ────────────────────────────────────────────────
     stats: [
       { to: 24, suffix: '/7', label: 'Paid calls booked while you are editing, travelling or asleep' },
-      { to: 0, suffix: '%', label: 'Commission on Pro — every rupee of a call is yours' },
+      { to: 0, suffix: '%', label: 'Meeticulous platform commission on Pro appointments' },
       { to: 5, prefix: '< ', suffix: ' min', label: 'To turn your bio link into a bookable page' },
       { to: 4, prefix: '~₹', suffix: '/day', label: 'For the top, unlimited plan' },
     ],
@@ -819,7 +819,7 @@ export const V2_LANDING = {
 
     // ── FAQ (drives FAQPage schema) ───────────────────────────────────────────
     faq: [
-      { q: 'What is the best booking software for content creators in India?', a: 'Meeticulous lets you publish one booking page where followers, brands and clients pick a call type and a time, then pay upfront via UPI, card or netbanking. It sends automatic WhatsApp and email reminders, syncs with Google Calendar, generates GST invoices and charges 0% commission on paid plans.' },
+      { q: 'What is the best booking software for content creators in India?', a: 'Meeticulous lets you publish one booking page where followers, brands and clients pick a call type and a time, then pay upfront via UPI, card or netbanking. It sends automatic WhatsApp and email reminders, syncs with Google Calendar, generates GST invoices and Pro takes 0% Meeticulous platform commission on appointments.' },
       { q: 'Can I charge for 1:1 calls with my followers?', a: 'Yes. Add each call type — a content audit, a strategy session, a paid Q&A — as its own service with its own price and duration. People pay when they book, so you are paid before the call starts.' },
       { q: 'Can brands book a discovery call with me?', a: 'Yes. Add a brand or collaboration call as a service and share the link in your media kit or bio. Sponsors choose a slot from your live availability instead of going back and forth over email.' },
       { q: 'Where do I put my booking link?', a: 'Anywhere you already share links — your Instagram bio, YouTube video descriptions, link-in-bio page, newsletter or WhatsApp. People open the link, pick a slot and pay; there is no app for them to install.' },
@@ -985,7 +985,7 @@ export const V2_LANDING = {
 
     // ── FAQ (drives FAQPage schema) ───────────────────────────────────────────
     faq: [
-      { q: 'What is the best booking software for educators in India?', a: 'Meeticulous lets students and parents book trial classes, 1:1 sessions and coaching slots online, pay the fee upfront via UPI or card, and get automatic WhatsApp and email reminders. It syncs with Google Calendar, generates GST invoices and charges 0% commission on paid plans.' },
+      { q: 'What is the best booking software for educators in India?', a: 'Meeticulous lets students and parents book trial classes, 1:1 sessions and coaching slots online, pay the fee upfront via UPI or card, and get automatic WhatsApp and email reminders. It syncs with Google Calendar, generates GST invoices and Pro takes 0% Meeticulous platform commission on appointments.' },
       { q: 'Can parents pay for a class before it starts?', a: 'Yes. The fee is collected when the slot is booked, via UPI, card or netbanking, and a GST invoice is generated automatically. You are paid before the class, not after a reminder.' },
       { q: 'Can I offer a trial class for new students?', a: 'Yes. Add a trial or demo class as its own service with a shorter duration and a lower price. New students book it themselves, with no phone call needed.' },
       { q: 'Does it work for online and in-person classes?', a: 'Yes. Add each class type as a service. You teach it online or in person as you prefer — the booking page handles the slot, the payment and the reminders either way.' },
@@ -1147,7 +1147,7 @@ export const V2_LANDING = {
 
     // ── FAQ (drives FAQPage schema) ───────────────────────────────────────────
     faq: [
-      { q: 'What is the best booking software for musicians in India?', a: 'Meeticulous lets students book music lessons and organisers book gigs online, paying the fee or booking advance upfront via UPI or card. It sends automatic WhatsApp and email reminders, syncs with Google Calendar, generates GST invoices and charges 0% commission on paid plans.' },
+      { q: 'What is the best booking software for musicians in India?', a: 'Meeticulous lets students book music lessons and organisers book gigs online, paying the fee or booking advance upfront via UPI or card. It sends automatic WhatsApp and email reminders, syncs with Google Calendar, generates GST invoices and Pro takes 0% Meeticulous platform commission on appointments.' },
       { q: 'Can I take lesson bookings and gig advances on the same page?', a: 'Yes. Add each as its own service — a 45-minute guitar lesson, a vocal coaching hour, a gig booking advance — each with its own price and duration. One link covers all of them.' },
       { q: 'Can I rent out my studio or rehearsal room by the hour?', a: 'Yes. Add studio or jam-room time as an hourly service; people pick the exact slot and pay upfront. The slot locks instantly so it can never be double-booked.' },
       { q: 'Do students need an app to book?', a: 'No. Students and organisers open your link, pick a slot and pay. It works straight from your Instagram bio, website or WhatsApp.' },
@@ -1312,7 +1312,7 @@ export const V2_LANDING = {
 
     // ── FAQ (drives FAQPage schema) ───────────────────────────────────────────
     faq: [
-      { q: 'What is the best booking software for language teachers in India?', a: 'Meeticulous lets learners book trial lessons, 1:1 classes and exam-prep sessions online, pay the fee upfront via UPI or card, and get automatic WhatsApp and email reminders. It syncs with Google Calendar, generates GST invoices and charges 0% commission on paid plans.' },
+      { q: 'What is the best booking software for language teachers in India?', a: 'Meeticulous lets learners book trial lessons, 1:1 classes and exam-prep sessions online, pay the fee upfront via UPI or card, and get automatic WhatsApp and email reminders. It syncs with Google Calendar, generates GST invoices and Pro takes 0% Meeticulous platform commission on appointments.' },
       { q: 'Can learners book a trial lesson?', a: 'Yes. Add a trial lesson as its own service with a shorter duration and a lower price. New learners book and pay for it online, with no messaging needed to find a time.' },
       { q: 'Does it work for online lessons?', a: 'Yes. Add each lesson type as a service with its own price and duration. You teach on whichever video app you already use — the booking page handles the slot, the payment and the reminders.' },
       { q: 'Can I teach more than one language from the same page?', a: 'Yes. Add each language or level — French beginner, German A1, spoken English — as a separate service with its own price, all under one link.' },
@@ -1473,7 +1473,7 @@ export const V2_LANDING = {
 
     // ── FAQ (drives FAQPage schema) ───────────────────────────────────────────
     faq: [
-      { q: 'What is the best coworking space booking software in India?', a: 'Meeticulous lets your members book hot desks, private cabins and meeting rooms online, pay the fee upfront via UPI or card, and get automatic WhatsApp and email reminders. It syncs with Google Calendar, generates GST invoices and charges 0% commission on paid plans.' },
+      { q: 'What is the best coworking space booking software in India?', a: 'Meeticulous lets your members book hot desks, private cabins and meeting rooms online, pay the fee upfront via UPI or card, and get automatic WhatsApp and email reminders. It syncs with Google Calendar, generates GST invoices and Pro takes 0% Meeticulous platform commission on appointments.' },
       { q: 'Can members book meeting rooms by the hour?', a: 'Yes. Add each meeting room as an hourly service; members pick the exact slot they need and pay for it upfront. The slot locks instantly so it can never be double-booked. Meeticulous is built for one bookable space per account, so each room you rent out in parallel needs its own account for now.' },
       { q: 'Can I sell day passes and hot desks without a membership?', a: 'Yes. Offer a day pass or hot-desk service that anyone can book and pay for online — no membership, no sign-up call needed.' },
       { q: 'Do members need an app or account to book?', a: 'No. Members open your link, pick a desk or room, and pay. It works straight from your website, Google profile or WhatsApp.' },
@@ -1611,7 +1611,7 @@ export const V2_LANDING = {
 
     // ── FAQ (carried over from v1; drives FAQPage schema) ─────────────────────
     faq: [
-      { q: 'What is the best booking and payment software for freelancers in India?', a: 'Meeticulous is built for Indian freelancers — clients book calls online, pay an advance or full fee upfront via UPI or card, and get automatic reminders. It syncs with your calendar, handles GST invoices and charges 0% commission on paid plans.' },
+      { q: 'What is the best booking and payment software for freelancers in India?', a: 'Meeticulous is built for Indian freelancers — clients book calls online, pay an advance or full fee upfront via UPI or card, and get automatic reminders. It syncs with your calendar, handles GST invoices and Pro takes 0% Meeticulous platform commission on appointments.' },
       { q: 'Can I collect an advance payment when a client books?', a: 'Yes. Your fee is shown on the booking page and collected at checkout through Razorpay (UPI, cards, netbanking) before the call. You can take an advance or the full amount upfront.' },
       { q: 'Does it handle clients in other time zones?', a: 'Yes. Your availability is shown in each client’s own time zone, and Google Calendar busy-time blocking keeps your real free slots accurate — so overseas clients book without any back-and-forth.' },
       { q: 'How does it reduce no-shows on discovery calls?', a: 'Automatic email and WhatsApp reminders go out before every call, and making the slot paid means only serious prospects book your time.' },
