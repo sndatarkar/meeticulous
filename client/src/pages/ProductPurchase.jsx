@@ -22,8 +22,7 @@ import Seo from "../components/common/Seo";
 import PoweredByMeeticulous from "../components/common/PoweredByMeeticulous";
 import ProductHeroArtwork from "../components/booking/ProductHeroArtwork";
 import { SITE_URL, productGraphJsonLd, productMeta, productPath as productPathFor, catalogRobots } from "../utils/seo";
-import { catalogFaqs, catalogSections, updatedLabel } from "../utils/profileFaqs";
-import { CatalogSections } from "../components/profile/ProfileTabs";
+import { catalogFaqs, updatedLabel } from "../utils/profileFaqs";
 import toast from "react-hot-toast";
 
 const TYPE_LABELS = {
@@ -61,9 +60,6 @@ const PRODUCT_SECTIONS = [
 
 // Only treat http(s) URLs as navigable. Anything else (javascript:, data:, …)
 // is rejected so a malicious stored URL can't be opened as a link.
-// CatalogSections chrome in brand tokens (ink text, cream card, line border).
-const SECTION_COLORS = { text: "var(--fg-1)", secondary: "var(--fg-2)", card: "var(--bg-page)", border: "var(--border-1)", muted: "var(--fg-3)" };
-
 const safeUrl = (url) =>
   /^https?:\/\//i.test(String(url || "")) ? url : null;
 
@@ -399,8 +395,6 @@ const ProductPurchase = ({ checkoutPage = false }) => {
   const meta = productMeta({ product, host: host || {} });
   // Visible FAQ = the same Q&A the FAQPage JSON-LD carries.
   const faqs = catalogFaqs({ kind: "product", host: host || {}, item: product });
-  // Headed, data-built AEO sections — the bot shell renders the same blocks.
-  const sections = catalogSections({ kind: "product", host: host || {}, item: product });
   const updated = updatedLabel(product.updated_at);
   const canonical = `${SITE_URL}${productPath}`;
   const isPreview = searchParams.get("preview") === "1";
@@ -1062,11 +1056,6 @@ const ProductPurchase = ({ checkoutPage = false }) => {
                   {host?.profession ? `, ${host.profession}` : ""}
                 </p>
               </section>
-              {sections?.length > 0 && (
-                <div className="py-6 [&>section:first-child]:mt-0">
-                  <CatalogSections sections={sections} C={SECTION_COLORS} />
-                </div>
-              )}
               <section id="product-delivery" className="scroll-mt-32 py-6">
                 <h2 className="font-heading text-2xl font-extrabold">How you get it</h2>
                 <ol className="mt-3 list-decimal space-y-2 pl-5 text-sm leading-relaxed text-neutral-700 marker:font-bold marker:text-[color:var(--product-accent-ink)]">
