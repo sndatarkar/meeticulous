@@ -316,8 +316,13 @@ export const AuthProvider = ({ children }) => {
     // destination is the door being switched INTO, not the capability of the
     // session being left.
     const wasHost = user?.is_host === true || user?.role === 'host' || user?.role === 'superadmin';
+    // Logging out from a public page (community, a profile, blog…) keeps the
+    // visitor on that page, so signing in again from it returns them there
+    // (its login link carries ?redirect=). Private spaces keep the old doors.
+    const { pathname, search } = window.location;
+    const isPrivate = /^\/(dashboard|user|admin|super-dashboard|vendor-register|onboarding|kyc|login|login-as-vendor|auth)(\/|$)/.test(pathname);
     await clearSession();
-    window.location.assign(opts.to || (wasHost ? '/login-as-vendor' : '/'));
+    window.location.assign(opts.to || (!isPrivate ? pathname + search : wasHost ? '/login-as-vendor' : '/'));
   };
 
   const updateUser = (updatedData) => {
