@@ -343,37 +343,43 @@ function PlanLens() {
 
   return (
     <div className="mt-12 grid items-start gap-8 lg:grid-cols-[1fr_1.1fr]">
-      <div className="rounded-[24px] border border-black/5 bg-white p-6 shadow-[0_8px_30px_rgba(26,26,26,0.04)] sm:p-7">
-        <div className="inline-flex rounded-full p-1" style={{ background: CREAM_DEEP }} role="group" aria-label="Compare plans">
-          {[['free', FREE_PLAN.name], ['premium', PREMIUM_PLAN.name]].map(([k, label]) => (
-            <button
-              key={k}
-              type="button"
-              aria-pressed={plan === k}
-              onClick={() => setPlan(k)}
-              className="rounded-full px-4 py-1.5 text-sm font-semibold transition-colors"
-              style={plan === k ? { background: ACCENT, color: '#fff' } : { color: MUTED }}
-            >
-              {label}
-            </button>
-          ))}
+      <div>
+        <div className="rounded-[24px] border border-black/5 bg-white p-6 shadow-[0_8px_30px_rgba(26,26,26,0.04)] sm:p-7">
+          <div className="inline-flex rounded-full p-1" style={{ background: CREAM_DEEP }} role="group" aria-label="Compare plans">
+            {[['free', FREE_PLAN.name], ['premium', PREMIUM_PLAN.name]].map(([k, label]) => (
+              <button
+                key={k}
+                type="button"
+                aria-pressed={plan === k}
+                onClick={() => setPlan(k)}
+                className="rounded-full px-4 py-1.5 text-sm font-semibold transition-colors"
+                style={plan === k ? { background: ACCENT, color: '#fff' } : { color: MUTED }}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+          <div className="mt-6 grid grid-cols-7 gap-2.5">
+            {GRID_NAMES.map((n, i) => {
+              const shown = !free || i < FREE_CRM_CLIENTS;
+              return (
+                <span key={n} className="flex justify-center transition-opacity duration-300" style={{ opacity: shown ? 1 : 0.22 }} title={n}>
+                  <Avatar name={n} i={i} size="h-10 w-10 text-[11px]" />
+                </span>
+              );
+            })}
+          </div>
+          <p className="mt-6 text-sm leading-relaxed" style={{ color: INK }} aria-live="polite" data-testid="plan-lens-note">
+            {free
+              ? `On ${FREE_PLAN.name}, your list shows your ${FREE_CRM_CLIENTS} most recent clients. Older ones are still in your bookings, they just leave the list.`
+              : `On ${PREMIUM_PLAN.name}, every client who has ever booked with you stays in your list.`}
+          </p>
+          <p className="mt-2 text-[11px]" style={{ color: MUTED }}>Illustration: a host with 14 sample clients</p>
         </div>
-        <div className="mt-6 grid grid-cols-7 gap-2.5">
-          {GRID_NAMES.map((n, i) => {
-            const shown = !free || i < FREE_CRM_CLIENTS;
-            return (
-              <span key={n} className="flex justify-center transition-opacity duration-300" style={{ opacity: shown ? 1 : 0.22 }} title={n}>
-                <Avatar name={n} i={i} size="h-10 w-10 text-[11px]" />
-              </span>
-            );
-          })}
-        </div>
-        <p className="mt-6 text-sm leading-relaxed" style={{ color: INK }} aria-live="polite" data-testid="plan-lens-note">
-          {free
-            ? `On ${FREE_PLAN.name}, your list shows your ${FREE_CRM_CLIENTS} most recent clients. Older ones are still in your bookings, they just leave the list.`
-            : `On ${PREMIUM_PLAN.name}, every client who has ever booked with you stays in your list.`}
+        <p className="mt-4 text-sm" style={{ color: MUTED }}>
+          Full plan details on the{' '}
+          <Link to="/pricing" className="font-semibold underline underline-offset-4" style={{ color: ACCENT }}>pricing page</Link>.
         </p>
-        <p className="mt-2 text-[11px]" style={{ color: MUTED }}>Illustration: a host with 14 sample clients</p>
       </div>
 
       <div className="overflow-hidden rounded-[16px] border border-black/5 bg-white shadow-[0_8px_30px_rgba(26,26,26,0.04)]">
@@ -445,7 +451,7 @@ export default function ClientManagementFeature() {
       <section className="relative overflow-hidden px-5 pb-20 pt-8 sm:px-8 lg:pb-28 lg:pt-6 lg:flex lg:min-h-[calc(100svh-57px)] lg:flex-col lg:justify-center">
         <div aria-hidden className="pointer-events-none absolute -left-40 top-10 h-[28rem] w-[28rem] rounded-full blur-3xl" style={{ background: 'radial-gradient(closest-side, rgba(246,227,198,0.9), transparent)' }} />
         <div className="relative mx-auto grid w-full max-w-6xl items-start gap-10 lg:items-center lg:gap-14 lg:grid-cols-[0.95fr_1.05fr]">
-          <div>
+          <div className="mt-4 lg:mt-0 lg:translate-y-8">
             <nav aria-label="Breadcrumb" className="text-xs" style={{ color: MUTED }}>
               <Link to="/" className="hover:no-underline hover:opacity-70" style={{ color: MUTED }}>Home</Link>
               <span aria-hidden className="mx-2">/</span>
@@ -636,10 +642,6 @@ export default function ClientManagementFeature() {
             Both plans build your client list from bookings. The difference is how far back it remembers. Flip between them.
           </Reveal>
           <PlanLens />
-          <p className="mt-8 text-sm" style={{ color: MUTED }}>
-            Full plan details on the{' '}
-            <Link to="/pricing" className="font-semibold underline underline-offset-4" style={{ color: ACCENT }}>pricing page</Link>.
-          </p>
         </div>
       </section>
 

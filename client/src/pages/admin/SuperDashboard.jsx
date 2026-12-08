@@ -80,7 +80,7 @@ const OverviewTab = ({ stats, ops }) => {
     { title: 'Manage Services',  desc: 'Review and moderate provider services',    to: '/admin/services',        icon: 'grid',     hex: '#DB2777' },
     { title: 'Payouts',          desc: 'Approve and release host payout requests', to: '/admin/finance/payouts', icon: 'rupee',    hex: '#960D32' },
     { title: 'Platform Settings',desc: 'Configure fees, maintenance, branding',    to: '/admin/settings',        icon: 'activity', hex: '#059669' },
-    { title: 'Support Tickets',  desc: 'Respond to user issues and disputes',      to: '/admin/support/tickets', icon: 'clock',    hex: '#D97706' },
+    { title: 'Support Chat',     desc: 'Respond to user issues and conversations', to: '/admin/support/chat',    icon: 'clock',    hex: '#D97706' },
   ];
 
   return (
@@ -332,13 +332,13 @@ const RevenueTab = ({ stats }) => {
       <RevenueTrendChart />
 
       <div className="flex gap-3">
-        <Link to="/admin/finance/transactions" className="btn btn--outline flex-1 adm-card p-4 hover:shadow-sm transition-all text-center">
-          <p className="font-semibold adm-t1 text-sm">All Transactions</p>
-          <p className="text-xs adm-t3 mt-0.5">View full transaction ledger</p>
+        <Link to="/admin/finance/journal" className="btn btn--outline flex-1 adm-card p-4 hover:shadow-sm transition-all text-center">
+          <p className="font-semibold adm-t1 text-sm">Accounting Journal</p>
+          <p className="text-xs adm-t3 mt-0.5">View double-entry ledger</p>
         </Link>
-        <Link to="/admin/finance/refunds" className="btn btn--outline flex-1 adm-card p-4 hover:shadow-sm transition-all text-center">
-          <p className="font-semibold adm-t1 text-sm">Refunds</p>
-          <p className="text-xs adm-t3 mt-0.5">Manage refund requests</p>
+        <Link to="/admin/bookings" className="btn btn--outline flex-1 adm-card p-4 hover:shadow-sm transition-all text-center">
+          <p className="font-semibold adm-t1 text-sm">Refunds &amp; Bookings</p>
+          <p className="text-xs adm-t3 mt-0.5">Issue policy or full refunds</p>
         </Link>
         <Link to="/admin/finance/payouts" className="btn btn--outline flex-1 adm-card p-4 hover:shadow-sm transition-all text-center">
           <p className="font-semibold adm-t1 text-sm">Payouts</p>
@@ -351,14 +351,22 @@ const RevenueTab = ({ stats }) => {
 
 // ══ Provider plan charts (dependency-free SVG) ════════════════
 // Plan visual identity. Starter = white (needs border), creator = grey, professional = brand orange.
-const PLAN_ORDER = ['starter', 'creator', 'professional'];
+const PLAN_ORDER = ['free', 'premium', 'premium_founding', 'creator', 'professional'];
 const PLAN_META = {
-  starter:      { label: 'Starter',  color: '#ffffff' },
-  creator:      { label: planLabel('creator'),      color: '#9ca3af' },
-  professional: { label: planLabel('professional'), color: '#960D32' },
+  free:             { label: 'Starter',        color: '#ffffff' },
+  premium:          { label: 'Pro',            color: '#960D32' },
+  premium_founding: { label: 'Pro (Founding)', color: '#BE185D' },
+  creator:          { label: planLabel('creator'),      color: '#9ca3af' },
+  professional:     { label: planLabel('professional'), color: '#d97706' },
 };
 const PIE_BORDER = '#374151'; // gray-700 — keeps the white slice readable on a white card
-const PLAN_NAME = { starter: 'Starter', creator: planLabel('creator'), professional: planLabel('professional') };
+const PLAN_NAME = {
+  free: 'Starter',
+  premium: 'Pro',
+  premium_founding: 'Pro (Founding)',
+  creator: planLabel('creator'),
+  professional: planLabel('professional'),
+};
 
 const polar = (cx, cy, r, deg) => {
   const rad = ((deg - 90) * Math.PI) / 180;
@@ -373,7 +381,12 @@ const arcPath = (cx, cy, r, start, end) => {
 
 // Plan-share pie — slice size = provider headcount. Border on pie + each slice.
 const PlanSharePie = ({ distribution }) => {
-  const data = PLAN_ORDER.map((k) => ({ key: k, ...PLAN_META[k], value: distribution?.[k] || 0 }));
+  const countFor = (k) => k === 'free'
+    ? ((distribution?.free || 0) + (distribution?.starter || 0))
+    : (distribution?.[k] || 0);
+  const data = PLAN_ORDER
+    .map((k) => ({ key: k, ...PLAN_META[k], value: countFor(k) }))
+    .filter((d) => ['free', 'premium', 'premium_founding'].includes(d.key) || d.value > 0);
   const total = data.reduce((s, d) => s + d.value, 0);
   const top = data.reduce((a, b) => (b.value > a.value ? b : a), data[0]);
   const cx = 90, cy = 90, r = 80;
@@ -435,10 +448,17 @@ const PlanSharePie = ({ distribution }) => {
 const EARN_PERIODS = [['all', 'All'], ['12m', '12m'], ['6m', '6m'], ['3m', '3m'], ['7d', 'Last week']];
 
 const PlanEarningsBars = ({ planContracted, planEarnings, period, onPeriod }) => {
-  const groups = [
-    { key: 'creator',      label: planLabel('creator') },
-    { key: 'professional', label: planLabel('professional') },
+  const allGroups = [
+    { key: 'premium',          label: 'Pro' },
+    { key: 'premium_founding', label: 'Pro (Founding)' },
+    { key: 'creator',          label: planLabel('creator') },
+    { key: 'professional',     label: planLabel('professional') },
   ];
+  const groups = allGroups.filter((g) =>
+    ['premium', 'premium_founding'].includes(g.key) ||
+    Number(planContracted?.[g.key]) > 0 ||
+    Number(planEarnings?.[g.key]) > 0
+  );
   const series = [
     { key: 'contracted', label: 'Contracted (plan × holders)', color: '#960D32', data: planContracted },
     { key: 'collected',  label: 'Collected (paid to us)',      color: '#2B0A14', data: planEarnings },

@@ -137,3 +137,12 @@ test('schema fallback: a full refund still flips payment_status when refunded_am
   const r = await issueBookingRefund({ bookingId: 'b1', mode: 'full' });
   expect(r).toMatchObject({ ok: true, paymentStatus: 'refunded' });
 });
+
+test('F-02: tiered refund respects discounted service_price snapshot over higher live service price', async () => {
+  wire({ ...booking, service_price: 500, discount_amount: 500, customer_total: 510, services: { price: 1000 } });
+  const client = mkClient();
+  razorpayConfig.getClient.mockResolvedValue(client);
+  const r = await issueBookingRefund({ bookingId: 'b1', mode: 'tiered' });
+  expect(client.payments.refund).toHaveBeenCalledWith('pay_1', expect.objectContaining({ amount: 50000 }));
+  expect(r).toMatchObject({ ok: true, amount: 500 });
+});

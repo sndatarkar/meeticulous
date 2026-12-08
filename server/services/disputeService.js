@@ -22,8 +22,26 @@ const isMissingTable = (err) => {
  * @param {object} a { bookingId, raisedBy: 'guest'|'admin'|'razorpay', reason, payoutAction }
  * @returns {Promise<object|null>} the dispute row, or null on schema-fallback.
  */
+// F-05: freeze disputed booking out of settlementService + payoutRail so a host
+// cannot withdraw funds while Razorpay holds or investigates a dispute.
+async function freezeDisputedBooking(bookingId) {
+  if (!bookingId) return;
+  try {
+    const q = supabaseAdmin.from('bookings');
+    if (q && typeof q.update === 'function') {
+      await q
+        .update({ settlement_status: 'not_eligible', updated_at: new Date().toISOString() })
+        .eq('id', bookingId)
+        .neq('settlement_status', 'cancelled');
+    }
+  } catch (err) {
+    securityLog('dispute_freeze_error', { bookingId, reason: err?.message });
+  }
+}
+
 async function recordDispute({ bookingId, raisedBy, reason = null, payoutAction = 'none' }) {
   try {
+    await freezeDisputedBooking(bookingId);
     const { data: existing } = await supabaseAdmin
       .from('booking_disputes').select('*').eq('booking_id', bookingId).eq('status', 'open').maybeSingle();
     if (existing) return existing;

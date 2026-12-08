@@ -869,7 +869,7 @@ const BookingsV2 = () => {
         footer={openBooking && (
           <BookingActions key={openBooking.id} b={openBooking} review={reviews[openBooking.id] || null} reviewsOn={on('review_submission')}
             onReschedule={() => { setOpenId(null); setRescheduling(openBooking); }}
-            onReview={() => { setOpenId(null); setReviewing(openBooking); }}
+            onReview={() => { setReviewing(openBooking); setOpenId(null); }}
             onDone={() => { setOpenId(null); load(); }} />
         )}>
         {openBooking && (
@@ -881,14 +881,14 @@ const BookingsV2 = () => {
       </Sheet>
 
       {/* The sheet/drawer sits above modals (z-101 vs 100), so it closes before these open. */}
-      {rescheduling && (
-        <RescheduleModal booking={rescheduling} onClose={() => setRescheduling(null)}
-          onDone={() => { setRescheduling(null); load(); }} />
-      )}
       {reviewing && (
         <ReviewModal open booking={reviewing} direction="host_to_guest" existing={reviews[reviewing.id] || null}
           onClose={() => setReviewing(null)}
           onDone={(saved) => { const id = reviewing.id; setReviewing(null); setReviews((m) => ({ ...m, [id]: saved })); }} />
+      )}
+      {rescheduling && (
+        <RescheduleModal booking={rescheduling} onClose={() => setRescheduling(null)}
+          onDone={() => { setRescheduling(null); load(); }} />
       )}
     </div>
   );
