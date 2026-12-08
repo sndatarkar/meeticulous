@@ -95,6 +95,7 @@ export const PAGE_GUIDES = {
     { slug: 'client-intake-form-questions', title: 'Client Intake Form Questions: Templates by Profession' },
   ],
   '/for/business-consultant': [
+    { slug: 'how-to-get-clients-as-a-consultant', title: 'How to Get Clients as a Consultant in India: 12 Ways' },
     { slug: 'consultation-fees-india', title: 'How Much to Charge for Consultation in India (2026)' },
     { slug: 'start-online-consultation-practice-india', title: 'How to Start an Online Consultation Business in India' },
     { slug: 'collect-payments-from-clients-india', title: 'How to Collect Payments from Clients Online in India (2026)' },
