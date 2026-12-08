@@ -643,7 +643,7 @@ const TEMPLATES = [
       h("You've earned {{earned_amount}}, {{first_name}}") +
       lead('Real money, from a real booking. One quick step to receive it — add your PAN and bank details so we can pay you out. About 2 minutes, one time only.') +
       C.amountRow(t, 'Ready to withdraw', '{{earned_amount}}') +
-      lead('After this, every rupee you earn lands in your account automatically.'),
+      lead('After this, your earnings reach your bank account automatically after each booking settles.'),
     cta_label: 'Set up payouts', cta_url: '{{kyc_url}}',
   }; })(),
 
@@ -834,14 +834,13 @@ const TEMPLATES = [
   (() => { const t = themeForCategory('Upgrade'); return {
     event_key: 'UPGRADE_COMMISSION_NUDGE', audience: 'all', category: 'Marketing', sender_key: 'news',
     name: 'Upgrade — 0% Commission', subject: "You paid {{commission_total}} in commission this month",
-    preview_text: 'Pro costs less than that — and takes 0%.',
+    preview_text: 'Pro costs less than that, with 0% Meeticulous platform commission.',
     email_category: 'Upgrade',
     email_reason: 'You are receiving this because you are a Meeticulous host on the free plan.',
     html_content:
-      C.heroBand(t, { kick: 'Commission given up', big: '{{commission_total}}', sub: "On Pro that's ₹0, {{first_name}}." }) +
-      lead("You've earned well — but the free plan takes <strong>9%</strong> Meeticulous platform commission on every paid booking. In the last 30 days you handed back <strong>{{commission_total}}</strong> across {{bookings_count}} bookings. Pro yearly works out to ₹99 a month (₹1,199 a year, GST included) and takes 0%.") +
-      C.compareRow(t, { leftLabel: 'Starter', leftPct: '9%', leftCap: 'per paid booking', rightLabel: 'Pro', rightPct: '0%', rightCap: 'platform commission' }) +
-      C.stars({ rating: 5, text: 'Pro hosts pay 0% Meeticulous platform commission on appointments.' }),
+      C.heroBand(t, { kick: 'Commission given up', big: '{{commission_total}}', sub: 'On Pro the Meeticulous platform commission on appointments is 0%, {{first_name}}.' }) +
+      lead("You've earned well — but the free plan takes <strong>9%</strong> Meeticulous platform commission on every paid booking. In the last 30 days you handed back <strong>{{commission_total}}</strong> across {{bookings_count}} bookings. Pro yearly works out to ₹99 a month (₹1,199 a year, GST included) with 0% Meeticulous platform commission on appointments.") +
+      C.compareRow(t, { leftLabel: 'Starter', leftPct: '9%', leftCap: 'per paid booking', rightLabel: 'Pro', rightPct: '0%', rightCap: 'platform commission' }),
     cta_label: 'Upgrade to 0% commission', cta_url: '{{upgrade_url}}',
   }; })(),
 
@@ -854,7 +853,7 @@ const TEMPLATES = [
     html_content:
       C.heroBand(t, { kick: 'Founding spots left', big: '{{spots_left}}', sub: 'of 100, {{first_name}}.' }) +
       lead('The founding Pro price — <strong>₹899/yr incl. GST, locked for life</strong> — closes after the first 100 hosts. After that, Pro is ₹1,199/yr.') +
-      lead("You've paid <strong>{{commission_total}}</strong> in commission so far. Pro takes 0%, keeps WhatsApp reminders on for every guest, and rebooks your regulars automatically."),
+      lead("You've paid <strong>{{commission_total}}</strong> in commission so far. Pro has 0% Meeticulous platform commission on appointments, keeps WhatsApp reminders on for every guest, and rebooks your regulars automatically."),
     cta_label: 'Claim a founding spot', cta_url: '{{upgrade_url}}',
   }; })(),
 
