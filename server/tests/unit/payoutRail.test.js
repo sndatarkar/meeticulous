@@ -124,10 +124,26 @@ describe('what is excluded from the rail', () => {
     expect(await payableBookings(HOST)).toEqual([]);
   });
 
+  it('F-04/F-05: excludes reversed transfers unless explicitly marked eligible_for_settlement', async () => {
+    withBookings([
+      booking({ transfer_status: 'reversed', settlement_status: 'pending_completion' }),
+      booking({ transfer_status: 'reversed', settlement_status: 'not_eligible' }),
+    ]);
+    expect(await payableBookings(HOST)).toEqual([]);
+  });
+
   it('treats a negative vendor_amount as nothing owed', async () => {
     // Only reachable through a corrupted row, but a negative here would
     // otherwise let the loop pay a booking and reduce the running total.
     withBookings([booking({ vendor_amount: -500 })]);
+    expect(await payableBookings(HOST)).toEqual([]);
+  });
+
+  it('F-04/F-05: excludes reversed transfers unless explicitly marked eligible_for_settlement', async () => {
+    withBookings([
+      booking({ transfer_status: 'reversed', settlement_status: 'pending_completion' }),
+      booking({ transfer_status: 'reversed', settlement_status: 'not_eligible' }),
+    ]);
     expect(await payableBookings(HOST)).toEqual([]);
   });
 });

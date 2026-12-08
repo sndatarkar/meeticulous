@@ -65,7 +65,7 @@ const { supabaseAdmin }  = require('../../config/supabase');
 const otpStore           = require('../../utils/otpStore');
 const featureFlags       = require('../../services/featureFlags');
 const {
-  registerVendor, registerUser, login, sendOtp, verifyOtp, getMe,
+  registerVendor, registerUser, login, sendOtp, verifyOtp, getMe, updateMe,
   normalizeSeedTimezone,
 } = require('../../controllers/authController');
 
@@ -329,6 +329,49 @@ describe('verifyOtp', () => {
     const payload = r.json.mock.calls[0][0];
     expect(payload.verified).toBe(true);
     expect(payload.user.role).toBe('guest');
+  });
+
+  test('F-13: phone OTP verification does not expose existing profile via unchallenged email', async () => {
+    otpStore.verify.mockResolvedValue({ valid: true });
+    supabaseAdmin.from.mockClear();
+    const r = res();
+    await verifyOtp(req({ phone: '+919876543210', email: 'bob@user.com', otp: '123456' }), r);
+    const payload = r.json.mock.calls[0][0];
+    expect(payload.verified).toBe(true);
+    expect(payload.user._id).toBeNull();
+    expect(payload.user.username).toBeUndefined();
+    expect(supabaseAdmin.from).not.toHaveBeenCalled();
+  });
+});
+
+// ── updateMe ──────────────────────────────────────────────────────────────────
+
+describe('updateMe (F-13 phone IDOR protection)', () => {
+  test('rejects setting a new unverified phone number with 400 PHONE_VERIFICATION_REQUIRED', async () => {
+    supabaseAdmin.from.mockReturnValue({
+      select: jest.fn().mockReturnThis(),
+      eq: jest.fn().mockReturnThis(),
+      maybeSingle: jest.fn().mockResolvedValue({ data: { phone: '+919999999999' } }),
+    });
+    const r = res();
+    await updateMe(req({ name: 'Bob', phone: '+918888888888' }, { id: 'user-uuid' }), r);
+    expect(r.status).toHaveBeenCalledWith(400);
+    expect(r.json).toHaveBeenCalledWith(expect.objectContaining({ code: 'PHONE_VERIFICATION_REQUIRED' }));
+  });
+
+  test('allows saving name when phone is unchanged', async () => {
+    const chain = {
+      select: jest.fn().mockReturnThis(),
+      update: jest.fn().mockReturnThis(),
+      eq: jest.fn().mockReturnThis(),
+      maybeSingle: jest.fn().mockResolvedValue({ data: { phone: '+919876543210' } }),
+      single: jest.fn().mockResolvedValue({ data: { ...USER_PROFILE, phone: '+919876543210', name: 'Bobby' }, error: null }),
+    };
+    supabaseAdmin.from.mockReturnValue(chain);
+    const r = res();
+    await updateMe(req({ name: 'Bobby', phone: '9876543210' }, { id: 'user-uuid' }), r);
+    expect(r.status).not.toHaveBeenCalledWith(400);
+    expect(r.json.mock.calls[0][0].name).toBe('Bobby');
   });
 });
 

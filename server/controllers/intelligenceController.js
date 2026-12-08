@@ -18,7 +18,9 @@
  * instead of re-proved at every branch.
  */
 const { supabaseAdmin } = require('../config/supabase');
-const { resolveVendorPlan } = require('../services/planService');
+const { resolveVendorPlan, getPlan } = require('../services/planService');
+const platformConfig = require('../services/platformConfig');
+const { computeSubscriptionBreakdown } = require('../lib/pricingEngine');
 const money = require('../services/intel/money');
 const { buildOverview } = require('../services/intel/overview');
 const { applyGate, hasInsights } = require('../services/intel/gate');
@@ -125,8 +127,16 @@ const getOverview = async (req, res) => {
     const hostId = req.user.id;
     const rows = await hostBookings(hostId);
     const plan = await planOf(hostId);
+    let proYearly = 1199;
+    try {
+      const [proPlan, cfg] = await Promise.all([getPlan('premium'), platformConfig.getConfig()]);
+      const annualExGst = Number(proPlan?.annual_price);
+      if (Number.isFinite(annualExGst) && annualExGst > 0) {
+        proYearly = Math.round(computeSubscriptionBreakdown({ planPrice: annualExGst, gstRate: cfg?.gstRate }).totalCharged);
+      }
+    } catch (_) { /* fail-safe: default ₹1,199 */ }
 
-    const full = buildOverview(rows, { now: Date.now() });
+    const full = buildOverview(rows, { now: Date.now(), proYearly });
     const gated = await applyGate(plan, full);
 
     return res.json({ ...envelope(req.query.range), ...gated });

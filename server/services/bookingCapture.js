@@ -20,10 +20,11 @@
 
 const { supabaseAdmin } = require('../config/supabase');
 const {
-  calculateVendorPayout, calculateTds, calculateTcs, calculateCommissionTaxable,
+  calculateVendorPayout, calculateTds, calculateTcs, calculateCommissionTaxable, resolveBookingServicePrice,
 } = require('../lib/pricingEngine');
 
 const round2 = (n) => Math.round(Number(n) * 100) / 100;
+const isMissingCol = (err) => /Could not find the|column.*does not exist/i.test(err?.message || '');
 
 /**
  * @param {object}  a
@@ -41,11 +42,15 @@ const round2 = (n) => Math.round(Number(n) * 100) / 100;
 async function finalizeBookingCapture({ bookingId, paymentId, feePaise, taxPaise, pricing }) {
   let snap = pricing;
   if (!snap) {
-    const { data: bk } = await supabaseAdmin
+    const BASE_COLS = 'commission_applied, commission_gst, commission_taxable, tds_amount, tcs_amount, platform_fee_amount, platform_fee_gst, customer_total, host_id, services(price)';
+    let { data: bk, error: bkErr } = await supabaseAdmin
       .from('bookings')
-      .select('commission_applied, commission_gst, commission_taxable, tds_amount, tcs_amount, platform_fee_amount, platform_fee_gst, customer_total, host_id, services(price)')
+      .select(`${BASE_COLS}, service_price, discount_amount, platform_fee_gross`)
       .eq('id', bookingId)
       .single();
+    if (bkErr && isMissingCol(bkErr)) {
+      ({ data: bk } = await supabaseAdmin.from('bookings').select(BASE_COLS).eq('id', bookingId).single());
+    }
     if (!bk) return { updated: null };
     snap = {
       commission_applied: bk.commission_applied,
@@ -57,7 +62,7 @@ async function finalizeBookingCapture({ bookingId, paymentId, feePaise, taxPaise
       platform_fee_gst: bk.platform_fee_gst,
       customer_total: bk.customer_total,
       host_id: bk.host_id,
-      service_price: bk.services?.price || 0,
+      service_price: resolveBookingServicePrice(bk),
     };
   }
 
@@ -78,7 +83,13 @@ async function finalizeBookingCapture({ bookingId, paymentId, feePaise, taxPaise
   const commissionTaxable = snap.commission_taxable != null ? Number(snap.commission_taxable)
     : (commission > 0 ? calculateCommissionTaxable(commission) : 0);
   // commission is GST-inclusive (its GST is inside), so it is NOT re-subtracted here.
-  const vendorAmount = calculateVendorPayout(servicePrice, commission, feeTotal, tds, tcs);
+  let vendorAmount = calculateVendorPayout(servicePrice, commission, feeTotal, tds, tcs);
+  const ledgerTotal = Number(snap.customer_total) || 0;
+  // Defensive invariant (F-02): never credit/transfer a host payout exceeding what the guest paid.
+  if (ledgerTotal > 0 && vendorAmount > ledgerTotal) {
+    console.error('bookingCapture: clamped vendorAmount exceeding customer_total', { bookingId, vendorAmount, ledgerTotal });
+    vendorAmount = round2(ledgerTotal);
+  }
 
   const paidAt = new Date().toISOString();
   const full = {
@@ -110,7 +121,6 @@ async function finalizeBookingCapture({ bookingId, paymentId, feePaise, taxPaise
   // Ledger: post ORDER_PAYMENT (non-fatal — payment is already recorded; the
   // ledger reconciler retries misses). Pre-v2.2 rows without a customer_total
   // snapshot can't balance → skip (the reconciler skips them too).
-  const ledgerTotal = Number(snap.customer_total) || 0;
   if (ledgerTotal > 0) {
     const { orderPaymentEntry } = require('./ledger/journalTemplates');
     const { postSafe } = require('./ledger/postingService');
@@ -185,11 +195,15 @@ function refundSourceId(refundId) {
 async function recordBookingRefund({
   bookingId, paymentId, refundAmount, refundAmountPaise, refundId, reason, reverseTransfer = true,
 }) {
-  const cols = 'id, host_id, razorpay_payment_id, vendor_amount, commission_taxable, commission_gst, platform_fee_amount, platform_fee_gst, tds_amount, tcs_amount, customer_total, services(price)';
-  const base = supabaseAdmin.from('bookings').select(cols);
-  const { data: bk } = await (bookingId
-    ? base.eq('id', bookingId).maybeSingle()
-    : base.eq('razorpay_payment_id', paymentId).maybeSingle());
+  const baseCols = 'id, host_id, razorpay_payment_id, vendor_amount, commission_taxable, commission_gst, platform_fee_amount, platform_fee_gst, tds_amount, tcs_amount, customer_total, services(price)';
+  const fetchBk = (cols) => {
+    const q = supabaseAdmin.from('bookings').select(cols);
+    return bookingId ? q.eq('id', bookingId).maybeSingle() : q.eq('razorpay_payment_id', paymentId).maybeSingle();
+  };
+  let { data: bk, error: selErr } = await fetchBk(`${baseCols}, service_price, discount_amount, platform_fee_gross, status`);
+  if (selErr && isMissingCol(selErr)) {
+    ({ data: bk } = await fetchBk(baseCols));
+  }
   // Not a booking payment (e.g. a subscription/product refund) or unknown id →
   // needs a manual decision; caller alerts. We never guess legs we can't map.
   if (!bk) return { posted: false, transferReversed: false, reason: bookingId ? 'booking_not_found' : 'no_booking_for_payment' };
@@ -222,7 +236,7 @@ async function recordBookingRefund({
       host_id: bk.host_id,
       refund_amount: amount,
       refund_id: refundId,
-      service_price: Number(bk.services?.price) || 0,
+      service_price: resolveBookingServicePrice(bk),
       vendor_amount: Number(bk.vendor_amount) || 0,
       commission_taxable: Number(bk.commission_taxable) || 0,
       commission_gst: Number(bk.commission_gst) || 0,
@@ -232,7 +246,37 @@ async function recordBookingRefund({
       tcs_amount: Number(bk.tcs_amount) || 0,
     }),
   });
+
+  // F-04: A dashboard or manual refund MUST also mark the booking row ineligible
+  // for settlement so settlementService / payoutRail never treat a refunded booking
+  // (whose transfer was just reversed) as still withdrawable.
+  const customerTotal = Number(bk.customer_total) || 0;
+  const isFullRefund = customerTotal > 0 && amount >= customerTotal;
+  const nowIso = new Date().toISOString();
+  const patch = {
+    settlement_status: isFullRefund ? 'cancelled' : 'not_eligible',
+    refunded_amount: amount,
+    refunded_at: nowIso,
+    updated_at: nowIso,
+    ...(isFullRefund ? { payment_status: 'refunded' } : {}),
+  };
+  try {
+    const q = supabaseAdmin.from('bookings');
+    if (q && typeof q.update === 'function') {
+      let { error: upErr } = await q.update(patch).eq('id', bk.id);
+      if (upErr && isMissingCol(upErr)) {
+        const minimal = {
+          settlement_status: patch.settlement_status,
+          updated_at: nowIso,
+          ...(isFullRefund ? { payment_status: 'refunded' } : {}),
+        };
+        await supabaseAdmin.from('bookings').update(minimal).eq('id', bk.id);
+      }
+    }
+  } catch (upEx) {
+    console.error('recordBookingRefund: booking status sync failed (non-fatal):', bk.id, upEx.message);
+  }
   return { posted: true, transferReversed, bookingId: bk.id };
 }
 
-module.exports = { finalizeBookingCapture, recordBookingRefund, refundSourceId };
+module.exports = { finalizeBookingCapture, recordBookingRefund, refundSourceId, resolveBookingServicePrice };

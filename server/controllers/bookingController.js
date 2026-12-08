@@ -639,6 +639,7 @@ const createBooking = async (req, res) => {
       meeting_link: meetingLink,
       google_event_id: googleEventId,
       vendor_amount:       vendorPayout,
+      service_price:       pricedValue,          // v3.233 snapshot of discounted price (authoritative for capture/refund/26Q)
       platform_fee_amount: platformFee,           // fee TAXABLE value, ex-GST (v3.229: backed out of the gross)
       platform_fee_gst:    pricing.gst,           // GST inside the fee = gross − taxable (v2.2; v3.229 inclusive)
       platform_fee_gross:  pricing.platformFeeGross, // v3.229: what the guest paid for the fee (GST-inclusive)
@@ -650,6 +651,7 @@ const createBooking = async (req, res) => {
       commission_gst:        pricing.commissionGst,      // v4: GST EXTRACTED from inside the (inclusive) commission
       commission_taxable:    pricing.commissionTaxable,  // v3.93: commission ex-GST (host invoice taxable value)
       tds_amount:            pricing.tds,                // v3.93: 194-O withholding on host gross sale
+      tds_rate:              _tdsRate,                   // v3.233: snapshot of TDS rate used (0.001 / 0.01 / 0.05)
       tcs_amount:            pricing.tcs,                // v3.93: GST Sec 52 collection
       commission_percentage: commissionPct,           // v2.8 snapshot
       vendor_plan_type:      effectivePlanSlug,       // v2.8 snapshot
@@ -739,6 +741,7 @@ const createBooking = async (req, res) => {
         coupon_id: _cid, discount_amount: _da,   // v3.204 — stripped if the migration hasn't run
         cancellation_policy: _canp,              // v3.206 — stripped if the migration hasn't run
         platform_fee_gross: _pfg,                // v3.229 — stripped if the migration hasn't run
+        service_price: _sp, tds_rate: _tr,       // v3.233 — stripped if the migration hasn't run
         ...payloadCore
       } = bookingPayload;
       bookingResult = await supabaseAdmin
@@ -1541,6 +1544,13 @@ const rescheduleBooking = async (req, res) => {
       return res
         .status(409)
         .json({ message: "This booking is already closed and can't be rescheduled." });
+    // F-10: once the original session start time has passed, block rescheduling
+    // so guests can't turn an already-attended/past slot into a free repeat session
+    // before the post-session auto-complete cron runs.
+    if (booking.scheduled_at && new Date(booking.scheduled_at).getTime() <= Date.now())
+      return res
+        .status(409)
+        .json({ message: "This session has already started or ended and can't be rescheduled." });
     if (
       req.user &&
       req.user.id !== booking.guest_id &&
