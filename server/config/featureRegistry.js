@@ -70,6 +70,9 @@ const REGISTRY = [
   // boot syncRegistry insert can't create it ON if the server deploys before the
   // migration). LinkedIn host login (Phase 2).
   { key: 'host_linkedin_login',  label: 'LinkedIn host login',  category: 'Auth',     scope: 'both',     enabled: false, description: 'Hosts can sign up and log in with LinkedIn on the host door. Off = LinkedIn button hidden and POST /api/auth/linkedin/host returns 503.' },
+  // Opt-in (ships OFF, enabled:false here so the registry upsert creates it OFF; no
+  // migration needed). Emails 2 + 4 of the Starter → Pro track (services/upgradeNudge.js).
+  { key: 'pro_upgrade_followups', label: 'Pro Upgrade Follow-ups', category: 'Marketing', scope: 'vendor', enabled: false, description: 'Two follow-up emails after the commission upgrade nudge: "Your regulars, remembered" at +3 days and a founder note at +12 days. Free hosts only; stops when the host upgrades; skipped while a Pro Taste ending/ended email went out in the last 7 days. Off = only the commission nudge sends.' },
   // Opt-in (ships OFF — seeded disabled in v3.207, and `enabled: false` here so the
   // registry upsert creates it OFF even before the migration runs). Tithi's agentic
   // account tool-loop on the authenticated support thread (read-only status lookups).
