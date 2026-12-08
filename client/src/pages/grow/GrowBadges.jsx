@@ -54,7 +54,7 @@ export default function GrowBadges() {
 
   return (
     <GrowShell sub="Badges show on your public page. Earn them automatically as you host.">
-      {badges === undefined && <Skeleton className="h-64 rounded-[24px]" />}
+      {badges === undefined && <Skeleton className="h-64 rounded-xl" />}
       {badges === null && <ErrorState message="Couldn't load your badges." onRetry={load} />}
 
       {warning && (
