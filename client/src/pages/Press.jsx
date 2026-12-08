@@ -24,12 +24,12 @@ const FACTS = [
   ["Founded", "2026"],
   ["Headquarters", "Nagpur, Maharashtra, India"],
   ["Category", "Appointment scheduling & payments (SaaS)"],
-  ["Model", "0% commission on paid plans — a flat fee, not a cut of your earnings"],
-  ["Payments", "UPI, cards, net banking & wallets via Razorpay; GST-ready invoices"],
+  ["Model", "Pro is a flat subscription with 0% Meeticulous platform commission on appointments (4% on products, courses and memberships); Starter is free with a 9% commission"],
+  ["Payments", "UPI, cards, net banking & wallets via Razorpay"],
 ];
 
 const BOILERPLATE =
-  "Meeticulous is an India-first booking and payments platform for people who sell their time — coaches, consultants, creators, clinicians and small studios. Clients discover a professional's page, pick a slot and pay upfront over UPI, and the professional gets automatic WhatsApp and email reminders, Google Calendar sync and GST-ready invoices in one link. Meeticulous charges 0% commission on paid plans, so professionals keep what they earn.";
+  "Meeticulous is an India-first booking and payments platform for people who sell their time — coaches, consultants, creators, clinicians and small studios. Clients discover a professional's page, pick a slot and pay upfront over UPI, and the professional gets automatic WhatsApp and email reminders and Google Calendar sync in one link. Pro is a flat subscription with 0% Meeticulous platform commission on appointments; gateway charges and TDS/TCS apply separately.";
 
 const Press = () => (
   <div className="min-h-dvh bg-canvas text-ink">

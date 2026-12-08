@@ -618,7 +618,7 @@ function ProfessionLandingV1() {
             About <span style={{ color: 'var(--lp-accent-cta)' }}>₹{perDay}/day</span> for a page that books &amp; bills for you.
           </Reveal>
           <Reveal as="p" delay={0.08} className="mt-2 text-xs text-neutral-400">
-            {topPlan.name} plan, billed yearly (₹{topPlan.yearly.toLocaleString('en-IN')}/year) · + 18% GST
+            {topPlan.name} plan, billed yearly (₹{topPlan.yearly.toLocaleString('en-IN')}/year) · incl. GST
           </Reveal>
           <Reveal as="p" delay={0.1} className="mx-auto mt-4 max-w-xl text-base text-neutral-500">
             {pricing.line}
