@@ -5,6 +5,26 @@
 // DOB, bio, links or free text. Counts that need a query (bookings, revenue) are
 // NOT here on purpose — they belong in the warehouse, joined from Postgres, where
 // they are exact instead of a stale client snapshot.
+import { getAttribution } from '../../utils/attribution';
+
+// First-touch acquisition (utils/attribution.js), so every funnel splits by
+// channel. Referrer is reduced to its host; the click id itself stays out (only
+// which network it came from). Empty object when this browser saw no tagged touch.
+export function firstTouch(att) {
+  if (!att) return {};
+  let ref = null;
+  try { ref = att.referrer ? new URL(att.referrer).hostname : null; } catch { /* bad url */ }
+  return {
+    first_utm_source: att.utm_source || null,
+    first_utm_medium: att.utm_medium || null,
+    first_utm_campaign: att.utm_campaign || null,
+    first_utm_content: att.utm_content || null,
+    first_click_id: att.fbclid ? 'fbclid' : att.gclid ? 'gclid' : null,
+    first_referrer_host: ref,
+    first_landing_path: att.landing_page ? att.landing_page.split('?')[0] : null,
+  };
+}
+
 export function personProps(user, mode) {
   if (!user) return null;
   return {
@@ -26,5 +46,6 @@ export function personProps(user, mode) {
     calendar_connected: !!user.google_calendar_connected,
     calendar_skipped: !!user.calendar_skipped,
     signed_up_at: user.created_at || null,    // cohort key
+    ...firstTouch(getAttribution()),
   };
 }
