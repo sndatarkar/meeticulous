@@ -262,7 +262,7 @@ const AdminReservedSlugs = () => {
               <div className="space-y-4">
                 {categoryEntries.map(([category, list]) => (
                   <div key={category}>
-                    <h3 className="text-xs font-semibold uppercase tracking-wide adm-t3 mb-2">
+                    <h3 className="text-xs font-semibold adm-t3 mb-2">
                       {category} <span className="font-normal">({list.length})</span>
                     </h3>
                     <div className="flex flex-wrap gap-1.5">

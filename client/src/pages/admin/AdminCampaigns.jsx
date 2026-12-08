@@ -190,7 +190,7 @@ const AdminCampaigns = () => {
 
       <div className="adm-card rounded-xl overflow-hidden">
         <table className="adm-table w-full text-sm">
-          <thead><tr className="text-left text-[11px] uppercase tracking-wider adm-t3 border-b adm-border">
+          <thead><tr className="text-left text-[11px]r adm-t3 border-b adm-border">
             <th className="px-4 py-2.5">Campaign</th><th className="px-4 py-2.5">Channel</th><th className="px-4 py-2.5">Status</th>
             <th className="px-4 py-2.5">Sent/Total</th><th className="px-4 py-2.5">Created</th><th className="px-4 py-2.5">Actions</th>
           </tr></thead>
@@ -246,7 +246,7 @@ const AdminCampaigns = () => {
                 </div>
                 <div className="overflow-auto">
                   <table className="w-full text-xs">
-                    <thead><tr className="text-left uppercase tracking-wide adm-t3 border-b adm-border sticky top-0 adm-card">
+                    <thead><tr className="text-left adm-t3 border-b adm-border sticky top-0 adm-card">
                       <th className="px-4 py-2">Name</th><th className="px-4 py-2">Email</th><th className="px-4 py-2">Status</th><th className="px-4 py-2">Delivery</th>
                     </tr></thead>
                     <tbody>

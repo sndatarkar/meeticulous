@@ -179,7 +179,7 @@ function IssuesTab() {
       {loading ? <Skeleton className="h-40" /> : (
         <Card className="p-0 overflow-x-auto">
           <table className="w-full text-sm">
-            <thead><tr className="text-[11px] uppercase tracking-wide adm-t3 border-b adm-border">
+            <thead><tr className="text-[11px] adm-t3 border-b adm-border">
               <th className="text-left py-2 px-4">Severity</th>
               <th className="text-left py-2 px-4">Category</th>
               <th className="text-left py-2 px-4">Title</th>
@@ -293,7 +293,7 @@ function FixesTab() {
       {loading ? <Skeleton className="h-40" /> : (
         <Card className="p-0 overflow-x-auto">
           <table className="w-full text-sm">
-            <thead><tr className="text-[11px] uppercase tracking-wide adm-t3 border-b adm-border">
+            <thead><tr className="text-[11px] adm-t3 border-b adm-border">
               <th className="text-left py-2 px-4">Level</th>
               <th className="text-left py-2 px-4">Rule</th>
               <th className="text-left py-2 px-4">URL</th>
@@ -408,7 +408,7 @@ function GscTab() {
       <div className="flex justify-end mb-3"><span className="text-[12px] adm-t3">Use <b>Run crawl + sync</b> in the header to refresh this data.</span></div>
       <Card className="p-0 overflow-x-auto">
         <table className="w-full text-sm">
-          <thead><tr className="text-[11px] uppercase tracking-wide adm-t3 border-b adm-border">
+          <thead><tr className="text-[11px] adm-t3 border-b adm-border">
             <th className="text-left py-2 px-4">URL</th>
             <th className="text-left py-2 px-4">Coverage</th>
             <th className="text-right py-2 px-4">Impressions</th>

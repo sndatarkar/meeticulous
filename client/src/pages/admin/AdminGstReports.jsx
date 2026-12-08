@@ -30,7 +30,7 @@ function RowsTable({ rows }) {
   return (
     <div className="overflow-x-auto">
       <table className="adm-table w-full text-sm tabular-nums">
-        <thead><tr className="text-[11px] uppercase tracking-wide adm-t3 border-b adm-border">
+        <thead><tr className="text-[11px] adm-t3 border-b adm-border">
           {cols.map((c) => <th key={c} className="text-left px-3 py-2">{c.replace(/_/g, ' ')}</th>)}
         </tr></thead>
         <tbody>
@@ -147,7 +147,7 @@ export default function AdminGstReports() {
 
       <div className="flex flex-wrap items-end gap-3 mb-4">
         <PeriodFilter value={period} onChange={setPeriod} />
-        <label className="flex flex-col gap-1 text-[11px] uppercase tracking-wide adm-t3">
+        <label className="flex flex-col gap-1 text-[11px] adm-t3">
           Report
           <MeetDropdown size="sm" ariaLabel="Report" value={type} onChange={(v) => { setType(v); setData(null); }}
             options={REPORTS.map((r) => ({ value: r.key, label: r.label }))} />

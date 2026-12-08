@@ -93,7 +93,7 @@ export default function EscalationDetail({ id, onBack, onChanged }) {
         </div>
 
         <div>
-          <p className="mb-1.5 text-xs font-semibold uppercase tracking-wide adm-t3">Transcript</p>
+          <p className="mb-1.5 text-xs font-semibold adm-t3">Transcript</p>
           <div className="space-y-1.5">
             {sel.transcript.length === 0 ? <p className="text-sm adm-t3">No transcript stored.</p> :
               sel.transcript.map((m, i) => (
@@ -106,7 +106,7 @@ export default function EscalationDetail({ id, onBack, onChanged }) {
 
         {sel.replies.length > 0 && (
           <div>
-            <p className="mb-1.5 text-xs font-semibold uppercase tracking-wide adm-t3">Replies</p>
+            <p className="mb-1.5 text-xs font-semibold adm-t3">Replies</p>
             <div className="space-y-1.5">
               {sel.replies.map((r) => (
                 <div key={r.id} className="rounded-lg border adm-border p-2 text-xs">
