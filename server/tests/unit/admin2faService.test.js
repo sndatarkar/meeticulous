@@ -7,6 +7,10 @@ test('newSecret returns a base32 secret and an otpauth keyuri', () => {
   expect(typeof secret).toBe('string');
   expect(secret.length).toBeGreaterThan(10);
   expect(otpauth).toMatch(/^otpauth:\/\/totp\//);
+  // Authenticator apps title the entry from these two; without them the entry
+  // keeps whatever name an older scan gave it.
+  expect(otpauth).toContain('issuer=Meeticulous%20Admin');
+  expect(decodeURIComponent(otpauth)).toContain('totp/Meeticulous Admin:admin@x.com');
 });
 
 test('verifyToken accepts a current standard TOTP code and rejects a wrong one', () => {

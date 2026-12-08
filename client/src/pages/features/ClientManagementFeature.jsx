@@ -8,7 +8,7 @@
 //   1 Hero + live demo · 2 Proof strip · 3 Without vs with · 4 How it works ·
 //   5 Capabilities · 6 The difference · 7 Testimonials · 8 FAQ · 9 Final CTA
 //
-// Design system B "Calm cream": soft cream grounds, Gajju purple accent (#8E5BC7
+// Design system B "Calm cream": soft cream grounds, Tara purple accent (#8E5BC7
 // for highlights and CTA fills, light-purple tints for surfaces), pill chips, an avatar-count
 // pill motif. Gentle and human, not dashboardy. Mechanics unique to this page:
 // clickable client list + client card (hero) · avatar-stack pill with fact chips ·
@@ -49,13 +49,13 @@ import PageGuides from '../../components/common/PageGuides';
 import FeatureFaq from '../../components/features/FeatureFaq';
 
 const START = '/become-a-host';
-const CREAM = '#FAF4E9';      // page ground (Gajju cream)
+const CREAM = '#FAF4E9';      // page ground (Tara cream)
 const CREAM_DEEP = '#F2EBDE'; // alternate section ground (deeper cream)
 const PEACH = '#F1ECF9';      // soft accent surface (light purple)
-const ACCENT = '#8E5BC7';     // Gajju purple — highlights + CTA fill (with white text)
+const ACCENT = '#8E5BC7';     // Tara purple — highlights + CTA fill (with white text)
 const INK = '#201E1D';        // ink
 const MUTED = '#605B68';      // body copy on cream (AA)
-const TINTS = ['#EDE7F7', '#F6E7D2', '#F3DCEA', '#E7E1F4']; // avatar backgrounds (Gajju pastels)
+const TINTS = ['#EDE7F7', '#F6E7D2', '#F3DCEA', '#E7E1F4']; // avatar backgrounds (Tara pastels)
 
 // Same cap the server applies on the free plan (planService limits.crm).
 export const FREE_CRM_CLIENTS = 10;

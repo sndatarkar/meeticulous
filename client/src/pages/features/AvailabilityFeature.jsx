@@ -40,12 +40,12 @@ import PageGuides from '../../components/common/PageGuides';
 import FeatureFaq from '../../components/features/FeatureFaq';
 
 const START = '/become-a-host';
-const INK = '#201E1D';       // Tukku ink
-const LIME = '#F6E3C6';      // Tukku cream — band under highlighted words (blue-on-cream mascot pairing)
-const LIME_DEEP = '#85B7EB'; // soft Tukku blue — markers, open cells, the FAQ bar
-const TEAL = '#2F7DD1';      // Tukku blue — accent text/icons on white
+const INK = '#201E1D';       // Pal ink
+const LIME = '#F6E3C6';      // Pal cream — band under highlighted words (blue-on-cream mascot pairing)
+const LIME_DEEP = '#85B7EB'; // soft Pal blue — markers, open cells, the FAQ bar
+const TEAL = '#2F7DD1';      // Pal blue — accent text/icons on white
 const LIME_WASH = '#FAF4E9'; // soft cream section tint
-const VIOLET = '#2F7DD1';    // Tukku blue — highlighted words
+const VIOLET = '#2F7DD1';    // Pal blue — highlighted words
 
 /* ─────────────────────────────  SLOT MATH  ────────────────────────────── */
 

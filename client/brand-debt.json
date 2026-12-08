@@ -1,0 +1,1541 @@
+{
+  "backgrounds/HostBackground.jsx": {
+    "colour": 3
+  },
+  "components/ContinueWithLinkedIn.jsx": {
+    "colour": 1
+  },
+  "components/EarningsTrendChart.jsx": {
+    "colour": 1,
+    "offPalette": 22
+  },
+  "components/about/BeliefGrid.jsx": {
+    "colour": 12
+  },
+  "components/about/ProblemCompare.jsx": {
+    "colour": 16,
+    "radius": 10
+  },
+  "components/about/StorySections.jsx": {
+    "radius": 3
+  },
+  "components/about/TeamMasonry.jsx": {
+    "radius": 4
+  },
+  "components/about/TeamModal.jsx": {
+    "radius": 2
+  },
+  "components/about/TeamSocials.jsx": {
+    "colour": 4
+  },
+  "components/about/WorkGallery.jsx": {
+    "colour": 2
+  },
+  "components/admin/AdminEmptyState.jsx": {
+    "colour": 4,
+    "offPalette": 2
+  },
+  "components/admin/AdminEscalationRinger.jsx": {
+    "colour": 1
+  },
+  "components/admin/BackgroundCurator.jsx": {
+    "colour": 1,
+    "offPalette": 5
+  },
+  "components/admin/CommandPalette.jsx": {
+    "colour": 2,
+    "offPalette": 2
+  },
+  "components/admin/GiftPro.jsx": {
+    "colour": 4
+  },
+  "components/admin/NotificationBell.jsx": {
+    "colour": 2,
+    "offPalette": 8
+  },
+  "components/admin/ReviewDrawer.jsx": {
+    "colour": 1,
+    "offPalette": 3
+  },
+  "components/admin/SeoDrawer.jsx": {
+    "colour": 3,
+    "offPalette": 25
+  },
+  "components/admin/SequenceFlow.jsx": {
+    "colour": 2,
+    "font": 1,
+    "radius": 6,
+    "shadow": 1
+  },
+  "components/admin/StackSidebar.jsx": {
+    "colour": 1,
+    "font": 1
+  },
+  "components/admin/adminNav.js": {
+    "colour": 10
+  },
+  "components/admin/seo/SeoDashboard.jsx": {
+    "colour": 1,
+    "offPalette": 8
+  },
+  "components/admin/seo/SeoInspector.jsx": {
+    "colour": 1
+  },
+  "components/admin/seo/SeoNetwork.jsx": {
+    "colour": 18
+  },
+  "components/admin/seo/seoShared.jsx": {
+    "colour": 1
+  },
+  "components/admin/ui/AdminFilters.jsx": {
+    "colour": 4
+  },
+  "components/admin/ui/Btn.jsx": {
+    "radius": 1
+  },
+  "components/admin/ui/Card.jsx": {
+    "radius": 1
+  },
+  "components/admin/ui/StatCard.jsx": {
+    "radius": 2
+  },
+  "components/admin/ui/Table.jsx": {
+    "radius": 1
+  },
+  "components/auth/AuthBrandPanel.jsx": {
+    "colour": 1,
+    "radius": 1,
+    "shadow": 1
+  },
+  "components/availability/BookingRulesCard.jsx": {
+    "colour": 9,
+    "radius": 1
+  },
+  "components/availability/CalendarConnect.jsx": {
+    "colour": 8,
+    "shadow": 3
+  },
+  "components/availability/HoursMobile.jsx": {
+    "shadow": 1
+  },
+  "components/blog/BlogHeroThumbnail.jsx": {
+    "colour": 6
+  },
+  "components/blog/RelatedPosts.jsx": {
+    "colour": 4
+  },
+  "components/booking/CancellationPolicyNote.jsx": {
+    "offPalette": 7
+  },
+  "components/booking/RescheduleModal.jsx": {
+    "colour": 4,
+    "offPalette": 5
+  },
+  "components/booking/ReviewModal.jsx": {
+    "colour": 2,
+    "offPalette": 2
+  },
+  "components/careers/OpenRoles.jsx": {
+    "colour": 4
+  },
+  "components/careers/WhyWorkHere.jsx": {
+    "colour": 3
+  },
+  "components/careers/careersContent.js": {
+    "colour": 6
+  },
+  "components/common/AccountModeToggle.jsx": {
+    "colour": 1,
+    "offPalette": 4
+  },
+  "components/common/BotWidget.jsx": {
+    "colour": 13
+  },
+  "components/common/ConsentBanner.jsx": {
+    "radius": 1,
+    "shadow": 2
+  },
+  "components/common/ConsoleSidebar.jsx": {
+    "colour": 1,
+    "shadow": 1
+  },
+  "components/common/CookieButton.jsx": {
+    "shadow": 1
+  },
+  "components/common/DashboardLayout.jsx": {
+    "shadow": 2
+  },
+  "components/common/DashboardLayoutV2.jsx": {
+    "radius": 10,
+    "shadow": 3
+  },
+  "components/common/Footer.jsx": {
+    "colour": 1
+  },
+  "components/common/GuestLayout.jsx": {
+    "radius": 1
+  },
+  "components/common/HostAvatar.jsx": {
+    "radius": 1
+  },
+  "components/common/IconArt.jsx": {
+    "radius": 1,
+    "shadow": 1
+  },
+  "components/common/ImageCropper.jsx": {
+    "colour": 2,
+    "offPalette": 18,
+    "radius": 2,
+    "shadow": 1
+  },
+  "components/common/KeptTabBar.jsx": {
+    "radius": 6
+  },
+  "components/common/LegalLayout.jsx": {
+    "colour": 1,
+    "offPalette": 7
+  },
+  "components/common/Markdown.jsx": {
+    "colour": 2,
+    "offPalette": 7
+  },
+  "components/common/MobileTabBar.jsx": {
+    "colour": 1,
+    "shadow": 1
+  },
+  "components/common/Navbar.jsx": {
+    "colour": 8,
+    "offPalette": 117,
+    "radius": 1,
+    "shadow": 4
+  },
+  "components/common/NotificationParts.jsx": {
+    "radius": 8
+  },
+  "components/common/NotificationsDrawer.jsx": {
+    "radius": 5
+  },
+  "components/common/OverviewLayout.jsx": {
+    "shadow": 1
+  },
+  "components/common/PageGuides.jsx": {
+    "radius": 1,
+    "shadow": 1
+  },
+  "components/common/PetalSpinner.jsx": {
+    "colour": 1
+  },
+  "components/common/RouteErrorBoundary.jsx": {
+    "colour": 2,
+    "offPalette": 2
+  },
+  "components/common/ThumbnailCropper.jsx": {
+    "offPalette": 5
+  },
+  "components/common/UseCasesMegaMenu.jsx": {
+    "colour": 8,
+    "offPalette": 9,
+    "shadow": 1
+  },
+  "components/common/footer/doodleArt.jsx": {
+    "colour": 66
+  },
+  "components/common/useCasesConfig.js": {
+    "colour": 11,
+    "offPalette": 15
+  },
+  "components/community/CommunityAd.jsx": {
+    "colour": 53
+  },
+  "components/community/CommunityProfileRail.jsx": {
+    "colour": 7,
+    "radius": 2
+  },
+  "components/community/ContributorProfile.jsx": {
+    "colour": 6,
+    "radius": 4
+  },
+  "components/community/IdentityBadge.jsx": {
+    "colour": 5,
+    "radius": 1,
+    "shadow": 1
+  },
+  "components/community/TipWidget.jsx": {
+    "colour": 3
+  },
+  "components/dashboard/BookingDetail.jsx": {
+    "radius": 7
+  },
+  "components/dashboard/DashboardKycBanner.jsx": {
+    "radius": 3
+  },
+  "components/dashboard/GiftedProCard.jsx": {
+    "shadow": 1
+  },
+  "components/dashboard/GoLiveChecklist.jsx": {
+    "radius": 1
+  },
+  "components/dashboard/NextStepCard.jsx": {
+    "offPalette": 14
+  },
+  "components/dashboard/ProfileCompletionPanel.jsx": {
+    "colour": 2,
+    "radius": 1,
+    "shadow": 1
+  },
+  "components/dashboard/SetupGuide.jsx": {
+    "radius": 2
+  },
+  "components/dashboard/UsernameField.jsx": {
+    "offPalette": 2
+  },
+  "components/dashboard/ui/Badge.jsx": {
+    "radius": 1
+  },
+  "components/dashboard/ui/Button.jsx": {
+    "radius": 3
+  },
+  "components/dashboard/ui/EmptyState.jsx": {
+    "radius": 2
+  },
+  "components/dashboard/ui/ErrorState.jsx": {
+    "radius": 2
+  },
+  "components/dashboard/ui/Fab.jsx": {
+    "shadow": 1
+  },
+  "components/dashboard/ui/Form.jsx": {
+    "radius": 2
+  },
+  "components/dashboard/ui/KeptSheet.jsx": {
+    "radius": 3,
+    "shadow": 1
+  },
+  "components/dashboard/ui/Skeleton.jsx": {
+    "radius": 2
+  },
+  "components/dashboard/ui/StatCard.jsx": {
+    "offPalette": 7
+  },
+  "components/dashboard/ui/StickyActionBar.jsx": {
+    "shadow": 1
+  },
+  "components/dashboard/ui/SuccessState.jsx": {
+    "offPalette": 2
+  },
+  "components/dashboard/ui/SwipeActions.jsx": {
+    "colour": 1
+  },
+  "components/dashboard/ui/v2.jsx": {
+    "colour": 18,
+    "radius": 9
+  },
+  "components/error/ErrorLayout.jsx": {
+    "colour": 15,
+    "offPalette": 5,
+    "shadow": 1
+  },
+  "components/error/TransientError.jsx": {
+    "offPalette": 4
+  },
+  "components/guest/Pagination.jsx": {
+    "colour": 5
+  },
+  "components/guest/ServiceCard.jsx": {
+    "colour": 2,
+    "offPalette": 5
+  },
+  "components/home/AppointmentFlow.jsx": {
+    "colour": 4,
+    "radius": 1,
+    "shadow": 1
+  },
+  "components/home/AudienceCarousel.jsx": {
+    "radius": 3,
+    "shadow": 2
+  },
+  "components/home/BlogSeoPricing.jsx": {
+    "shadow": 1
+  },
+  "components/home/HomeHero.jsx": {
+    "colour": 2,
+    "radius": 2
+  },
+  "components/home/HowItWorks.jsx": {
+    "colour": 2,
+    "radius": 1,
+    "shadow": 6
+  },
+  "components/home/IntegrationsMarquee.jsx": {
+    "radius": 5,
+    "shadow": 1
+  },
+  "components/lp/LpAccordion.jsx": {
+    "radius": 2,
+    "shadow": 1
+  },
+  "components/lp/LpBento.jsx": {
+    "radius": 1
+  },
+  "components/lp/LpCompareTable.jsx": {
+    "radius": 1
+  },
+  "components/lp/LpCreatorsCarousel.jsx": {
+    "radius": 4
+  },
+  "components/lp/LpFaq.jsx": {
+    "radius": 1
+  },
+  "components/lp/LpFlash.jsx": {
+    "colour": 1,
+    "radius": 7
+  },
+  "components/lp/LpHero.jsx": {
+    "colour": 5,
+    "radius": 2,
+    "shadow": 1
+  },
+  "components/lp/LpKit.jsx": {
+    "radius": 2,
+    "shadow": 2
+  },
+  "components/lp/LpTestimonials.jsx": {
+    "radius": 4,
+    "shadow": 1
+  },
+  "components/opening/ConfettiStorm.jsx": {
+    "colour": 6
+  },
+  "components/opening/OpeningCeremony.jsx": {
+    "colour": 3,
+    "radius": 2,
+    "shadow": 6
+  },
+  "components/opening/RibbonCut.jsx": {
+    "colour": 7,
+    "radius": 2,
+    "shadow": 3
+  },
+  "components/opening/Stone.jsx": {
+    "colour": 23,
+    "radius": 4,
+    "shadow": 4
+  },
+  "components/preloader/BrandPreloader.jsx": {
+    "colour": 1,
+    "font": 1
+  },
+  "components/pricing/PricingCards.jsx": {
+    "colour": 2,
+    "radius": 2
+  },
+  "components/profile/ProfileTabs.jsx": {
+    "colour": 6
+  },
+  "components/services/CancellationPolicyField.jsx": {
+    "offPalette": 5
+  },
+  "components/services/ServiceCategoryCard.jsx": {
+    "colour": 7,
+    "radius": 2,
+    "shadow": 1
+  },
+  "components/solutions/SolutionsHeroVisual.jsx": {
+    "colour": 2
+  },
+  "components/ui/polaroid-line-carousel.jsx": {
+    "colour": 41
+  },
+  "components/ui/stagger-testimonials.jsx": {
+    "colour": 4,
+    "shadow": 2
+  },
+  "components/whatsapp/WhatsAppVerify.jsx": {
+    "offPalette": 4
+  },
+  "data/blogPosts.js": {
+    "colour": 68
+  },
+  "data/competitors.js": {
+    "colour": 6
+  },
+  "data/plans.js": {
+    "colour": 2
+  },
+  "dev/dashPreviewFixtures.js": {
+    "colour": 1
+  },
+  "dev/dashPreviewProfile.js": {
+    "colour": 1
+  },
+  "pages/AppointmentBookingSoftware.jsx": {
+    "offPalette": 2,
+    "radius": 9,
+    "shadow": 7
+  },
+  "pages/AvailabilityV2.jsx": {
+    "radius": 27,
+    "shadow": 1
+  },
+  "pages/BadgeShowcase.jsx": {
+    "colour": 14,
+    "offPalette": 21,
+    "font": 1,
+    "radius": 1
+  },
+  "pages/BecomeAHost.jsx": {
+    "colour": 5,
+    "radius": 1,
+    "shadow": 1
+  },
+  "pages/Blog.jsx": {
+    "colour": 2,
+    "offPalette": 11
+  },
+  "pages/BlogPost.jsx": {
+    "colour": 20
+  },
+  "pages/Bookings.jsx": {
+    "shadow": 1
+  },
+  "pages/BookingsV2.jsx": {
+    "radius": 30,
+    "shadow": 1
+  },
+  "pages/CatalogV2.jsx": {
+    "radius": 25,
+    "shadow": 2
+  },
+  "pages/ClientDetail.jsx": {
+    "radius": 18
+  },
+  "pages/ClientsV2.jsx": {
+    "radius": 17
+  },
+  "pages/Compare.jsx": {
+    "radius": 3,
+    "shadow": 4
+  },
+  "pages/Contact.jsx": {
+    "radius": 6,
+    "shadow": 5
+  },
+  "pages/CoursePage.jsx": {
+    "colour": 1,
+    "offPalette": 14
+  },
+  "pages/CustomerBookings.jsx": {
+    "radius": 5
+  },
+  "pages/CustomerProfile.jsx": {
+    "radius": 2,
+    "shadow": 1
+  },
+  "pages/CustomerReviews.jsx": {
+    "radius": 3
+  },
+  "pages/Dashboard.jsx": {
+    "radius": 2,
+    "shadow": 3
+  },
+  "pages/EarningsCalculator.jsx": {
+    "radius": 1
+  },
+  "pages/Explore.jsx": {
+    "colour": 7,
+    "offPalette": 2,
+    "radius": 2
+  },
+  "pages/Glossary.jsx": {
+    "radius": 1
+  },
+  "pages/GlossaryTerm.jsx": {
+    "radius": 2,
+    "shadow": 1
+  },
+  "pages/GuestBookingDetail.jsx": {
+    "radius": 3
+  },
+  "pages/GuestInvoices.jsx": {
+    "radius": 2
+  },
+  "pages/GuestOverview.jsx": {
+    "radius": 2
+  },
+  "pages/Help.jsx": {
+    "colour": 12,
+    "offPalette": 10
+  },
+  "pages/HelpDoc.jsx": {
+    "colour": 3,
+    "offPalette": 5
+  },
+  "pages/HelpDocs.jsx": {
+    "colour": 6,
+    "offPalette": 11
+  },
+  "pages/Home.jsx": {
+    "colour": 5,
+    "offPalette": 35,
+    "radius": 17,
+    "shadow": 8
+  },
+  "pages/HostAgreement.jsx": {
+    "offPalette": 4
+  },
+  "pages/HostCoupons.jsx": {
+    "offPalette": 2
+  },
+  "pages/HostFees.jsx": {
+    "offPalette": 10
+  },
+  "pages/HostProfile.jsx": {
+    "colour": 56,
+    "radius": 9,
+    "shadow": 2
+  },
+  "pages/Inaugurators.jsx": {
+    "shadow": 1
+  },
+  "pages/InviteLanding.jsx": {
+    "colour": 4,
+    "offPalette": 2,
+    "radius": 7,
+    "shadow": 9
+  },
+  "pages/Loyalty.jsx": {
+    "radius": 4
+  },
+  "pages/ManageBooking.jsx": {
+    "colour": 4,
+    "offPalette": 25
+  },
+  "pages/Memberships.jsx": {
+    "radius": 4
+  },
+  "pages/MomentPage.jsx": {
+    "colour": 15
+  },
+  "pages/Moments.jsx": {
+    "colour": 2
+  },
+  "pages/MyCourses.jsx": {
+    "radius": 2
+  },
+  "pages/MyMemberships.jsx": {
+    "radius": 2
+  },
+  "pages/Offline.jsx": {
+    "offPalette": 5
+  },
+  "pages/Press.jsx": {
+    "colour": 1,
+    "radius": 5
+  },
+  "pages/Pricing.jsx": {
+    "colour": 4,
+    "radius": 7
+  },
+  "pages/Privacy.jsx": {
+    "offPalette": 3
+  },
+  "pages/ProductPurchase.jsx": {
+    "colour": 4,
+    "offPalette": 39
+  },
+  "pages/ProfileSetup.jsx": {
+    "colour": 10,
+    "radius": 4,
+    "shadow": 1
+  },
+  "pages/Refund.jsx": {
+    "offPalette": 5
+  },
+  "pages/ReviewPage.jsx": {
+    "colour": 2,
+    "offPalette": 10
+  },
+  "pages/Search.jsx": {
+    "shadow": 1
+  },
+  "pages/ServiceBooking.jsx": {
+    "colour": 35,
+    "offPalette": 93,
+    "font": 1,
+    "radius": 1,
+    "shadow": 4
+  },
+  "pages/ServiceDetail.jsx": {
+    "colour": 31,
+    "offPalette": 104,
+    "radius": 1,
+    "shadow": 1
+  },
+  "pages/Stats.jsx": {
+    "radius": 2
+  },
+  "pages/TemplatesIndex.jsx": {
+    "radius": 1,
+    "shadow": 1
+  },
+  "pages/TodayV2.jsx": {
+    "colour": 4,
+    "radius": 16,
+    "shadow": 1
+  },
+  "pages/Transactions.jsx": {
+    "shadow": 1
+  },
+  "pages/UnifiedLogin.jsx": {
+    "colour": 5,
+    "radius": 1,
+    "shadow": 1
+  },
+  "pages/Unsubscribe.jsx": {
+    "offPalette": 9
+  },
+  "pages/UpgradePlan.jsx": {
+    "colour": 1,
+    "radius": 15
+  },
+  "pages/admin/AdminActivation.jsx": {
+    "offPalette": 10
+  },
+  "pages/admin/AdminAppearance.jsx": {
+    "colour": 1,
+    "offPalette": 2
+  },
+  "pages/admin/AdminBadges.jsx": {
+    "colour": 3,
+    "offPalette": 16
+  },
+  "pages/admin/AdminBlockedIps.jsx": {
+    "offPalette": 3
+  },
+  "pages/admin/AdminBlogs.jsx": {
+    "offPalette": 2
+  },
+  "pages/admin/AdminBookings.jsx": {
+    "colour": 16,
+    "offPalette": 199
+  },
+  "pages/admin/AdminBotSupport.jsx": {
+    "colour": 1
+  },
+  "pages/admin/AdminCampaignComposer.jsx": {
+    "colour": 3,
+    "offPalette": 7,
+    "radius": 1
+  },
+  "pages/admin/AdminCampaigns.jsx": {
+    "offPalette": 4
+  },
+  "pages/admin/AdminCategories.jsx": {
+    "offPalette": 39
+  },
+  "pages/admin/AdminCommunication.jsx": {
+    "offPalette": 4
+  },
+  "pages/admin/AdminCommunity.jsx": {
+    "colour": 1,
+    "offPalette": 1
+  },
+  "pages/admin/AdminDisputes.jsx": {
+    "offPalette": 3
+  },
+  "pages/admin/AdminExplore.jsx": {
+    "colour": 10,
+    "offPalette": 3
+  },
+  "pages/admin/AdminFAQ.jsx": {
+    "offPalette": 2
+  },
+  "pages/admin/AdminFeatureStatus.jsx": {
+    "colour": 1,
+    "offPalette": 1
+  },
+  "pages/admin/AdminFinanceDashboard.jsx": {
+    "offPalette": 1
+  },
+  "pages/admin/AdminFooterBuilder.jsx": {
+    "offPalette": 2
+  },
+  "pages/admin/AdminInsights.jsx": {
+    "colour": 11,
+    "offPalette": 5
+  },
+  "pages/admin/AdminJournal.jsx": {
+    "offPalette": 1
+  },
+  "pages/admin/AdminKYC.jsx": {
+    "colour": 1,
+    "offPalette": 2
+  },
+  "pages/admin/AdminKycOverview.jsx": {
+    "colour": 2,
+    "offPalette": 3
+  },
+  "pages/admin/AdminMenuBuilder.jsx": {
+    "offPalette": 2
+  },
+  "pages/admin/AdminNewsletter.jsx": {
+    "offPalette": 2
+  },
+  "pages/admin/AdminNotifications.jsx": {
+    "offPalette": 13
+  },
+  "pages/admin/AdminPages.jsx": {
+    "offPalette": 2
+  },
+  "pages/admin/AdminPaymentSettings.jsx": {
+    "offPalette": 2
+  },
+  "pages/admin/AdminPayouts.jsx": {
+    "colour": 2,
+    "offPalette": 9
+  },
+  "pages/admin/AdminPlans.jsx": {
+    "offPalette": 6
+  },
+  "pages/admin/AdminProviders.jsx": {
+    "colour": 6,
+    "offPalette": 38
+  },
+  "pages/admin/AdminReservedSlugs.jsx": {
+    "offPalette": 7
+  },
+  "pages/admin/AdminReviews.jsx": {
+    "colour": 2,
+    "offPalette": 4
+  },
+  "pages/admin/AdminSeo.jsx": {
+    "colour": 8,
+    "offPalette": 3
+  },
+  "pages/admin/AdminServiceCategories.jsx": {
+    "colour": 7,
+    "offPalette": 59
+  },
+  "pages/admin/AdminServices.jsx": {
+    "colour": 10
+  },
+  "pages/admin/AdminSettings.jsx": {
+    "offPalette": 3
+  },
+  "pages/admin/AdminStaff.jsx": {
+    "colour": 4,
+    "offPalette": 2
+  },
+  "pages/admin/AdminSupportChat.jsx": {
+    "colour": 26,
+    "offPalette": 48
+  },
+  "pages/admin/AdminTestimonials.jsx": {
+    "colour": 1,
+    "offPalette": 4
+  },
+  "pages/admin/AdminTransactions.jsx": {
+    "offPalette": 2
+  },
+  "pages/admin/Guest360Detail.jsx": {
+    "colour": 3,
+    "offPalette": 17
+  },
+  "pages/admin/Guest360List.jsx": {
+    "colour": 2,
+    "offPalette": 9
+  },
+  "pages/admin/Host360Detail.jsx": {
+    "colour": 13,
+    "offPalette": 39
+  },
+  "pages/admin/Host360List.jsx": {
+    "colour": 4,
+    "offPalette": 20
+  },
+  "pages/admin/SuperDashboard.jsx": {
+    "colour": 64,
+    "offPalette": 8
+  },
+  "pages/admin/SupportInsights.jsx": {
+    "colour": 4,
+    "offPalette": 1
+  },
+  "pages/admin/bolt/EscalationDetail.jsx": {
+    "colour": 9
+  },
+  "pages/admin/bolt/EscalationsPage.jsx": {
+    "colour": 3
+  },
+  "pages/admin/bolt/FaqModal.jsx": {
+    "colour": 1
+  },
+  "pages/admin/bolt/FaqsPage.jsx": {
+    "colour": 3
+  },
+  "pages/admin/bolt/NeedsAnswerPage.jsx": {
+    "colour": 1
+  },
+  "pages/admin/bolt/StatsPage.jsx": {
+    "colour": 3,
+    "offPalette": 5
+  },
+  "pages/admin/community/ContentTab.jsx": {
+    "colour": 1
+  },
+  "pages/admin/community/MembersTab.jsx": {
+    "colour": 1
+  },
+  "pages/admin/community/SpacesTab.jsx": {
+    "colour": 1
+  },
+  "pages/admin/sales/ColdCallCommunicate.jsx": {
+    "colour": 16,
+    "offPalette": 7
+  },
+  "pages/admin/sales/ColdCallFollowUps.jsx": {
+    "colour": 15,
+    "offPalette": 2
+  },
+  "pages/admin/sales/ColdCallLead.jsx": {
+    "colour": 19,
+    "offPalette": 1
+  },
+  "pages/admin/sales/ColdCallLists.jsx": {
+    "colour": 1
+  },
+  "pages/admin/sales/ColdCallOverview.jsx": {
+    "colour": 8
+  },
+  "pages/admin/sales/ColdCallReports.jsx": {
+    "colour": 2,
+    "offPalette": 1
+  },
+  "pages/admin/sales/ColdCallToday.jsx": {
+    "colour": 1
+  },
+  "pages/admin/sales/CustomerDetail.jsx": {
+    "colour": 3,
+    "offPalette": 19
+  },
+  "pages/admin/sales/InlineCell.jsx": {
+    "colour": 1,
+    "offPalette": 5
+  },
+  "pages/admin/sales/LeadDrawer.jsx": {
+    "colour": 1,
+    "offPalette": 1
+  },
+  "pages/admin/sales/LeadPanel.jsx": {
+    "colour": 28,
+    "offPalette": 90
+  },
+  "pages/admin/sales/LeadsBoard.jsx": {
+    "colour": 2,
+    "offPalette": 1
+  },
+  "pages/admin/sales/MetricStrip.jsx": {
+    "colour": 3,
+    "offPalette": 4
+  },
+  "pages/admin/sales/ReasonModal.jsx": {
+    "colour": 6
+  },
+  "pages/admin/sales/RelationshipDesk.jsx": {
+    "colour": 9,
+    "offPalette": 16
+  },
+  "pages/admin/sales/SalesDesk.jsx": {
+    "colour": 9,
+    "offPalette": 7
+  },
+  "pages/admin/sales/SalesFollowUps.jsx": {
+    "offPalette": 1
+  },
+  "pages/admin/sales/SalesLeadDetail.jsx": {
+    "colour": 1
+  },
+  "pages/admin/sales/SalesLeads.jsx": {
+    "colour": 9,
+    "offPalette": 8
+  },
+  "pages/admin/sales/SalesPipeline.jsx": {
+    "colour": 3,
+    "shadow": 1
+  },
+  "pages/admin/sales/SalesReports.jsx": {
+    "offPalette": 3
+  },
+  "pages/admin/sales/SalesSequences.jsx": {
+    "colour": 1,
+    "offPalette": 2
+  },
+  "pages/admin/sales/SalesTemplates.jsx": {
+    "colour": 4,
+    "offPalette": 1
+  },
+  "pages/admin/sales/TagPicker.jsx": {
+    "offPalette": 2
+  },
+  "pages/admin/sales/TwoClock.jsx": {
+    "offPalette": 1
+  },
+  "pages/admin/sales/ccUi.jsx": {
+    "colour": 5,
+    "offPalette": 7,
+    "font": 1
+  },
+  "pages/admin/sales/salesConstants.js": {
+    "colour": 4
+  },
+  "pages/admin/sales/salesTagColors.js": {
+    "offPalette": 28
+  },
+  "pages/agents/sprites.js": {
+    "colour": 45
+  },
+  "pages/catalog/BottomSheet.jsx": {
+    "radius": 2
+  },
+  "pages/catalog/CatalogList.jsx": {
+    "offPalette": 12
+  },
+  "pages/catalog/CourseEditor.jsx": {
+    "radius": 1
+  },
+  "pages/catalog/KeptKit.jsx": {
+    "radius": 13
+  },
+  "pages/catalog/ProductEditor.jsx": {
+    "radius": 4
+  },
+  "pages/catalog/TierEditor.jsx": {
+    "radius": 1
+  },
+  "pages/community/CommunityActivity.jsx": {
+    "radius": 2
+  },
+  "pages/community/CommunityAnswer.jsx": {
+    "radius": 1
+  },
+  "pages/community/CommunityLayout.jsx": {
+    "colour": 5
+  },
+  "pages/community/CommunityMentions.jsx": {
+    "radius": 1
+  },
+  "pages/community/CommunitySpaces.jsx": {
+    "radius": 1
+  },
+  "pages/community/CommunityTeam.jsx": {
+    "colour": 1,
+    "radius": 1
+  },
+  "pages/compare/AcuityAlternative.jsx": {
+    "colour": 1,
+    "radius": 16,
+    "shadow": 6
+  },
+  "pages/compare/CalendlyAlternative.jsx": {
+    "colour": 11,
+    "offPalette": 1,
+    "radius": 8,
+    "shadow": 4
+  },
+  "pages/compare/SetmoreAlternative.jsx": {
+    "colour": 12,
+    "radius": 11,
+    "shadow": 3
+  },
+  "pages/compare/SimplybookAlternative.jsx": {
+    "colour": 10,
+    "offPalette": 1,
+    "radius": 3,
+    "shadow": 3
+  },
+  "pages/compare/TopmateVsMeeticulous.jsx": {
+    "radius": 2
+  },
+  "pages/compare/ZohoBookingsAlternative.jsx": {
+    "colour": 9,
+    "radius": 6,
+    "shadow": 3
+  },
+  "pages/enterprise-v2/components/EnterpriseForm.jsx": {
+    "colour": 1
+  },
+  "pages/enterprise-v2/components/Industries.jsx": {
+    "colour": 24
+  },
+  "pages/enterprise-v2/components/SolutionsTabs.jsx": {
+    "colour": 12
+  },
+  "pages/enterprise-v2/components/Timeline.jsx": {
+    "colour": 18
+  },
+  "pages/features/AnalyticsFeature.jsx": {
+    "colour": 60,
+    "radius": 18,
+    "shadow": 6
+  },
+  "pages/features/AvailabilityFeature.jsx": {
+    "colour": 17,
+    "radius": 14,
+    "shadow": 5
+  },
+  "pages/features/BookingPagesFeature.jsx": {
+    "colour": 15,
+    "radius": 17,
+    "shadow": 11
+  },
+  "pages/features/ClientManagementFeature.jsx": {
+    "colour": 19,
+    "radius": 14,
+    "shadow": 9
+  },
+  "pages/features/DigitalProductsFeature.jsx": {
+    "colour": 58,
+    "radius": 23,
+    "shadow": 7
+  },
+  "pages/features/FeaturePage.jsx": {
+    "colour": 13,
+    "radius": 3,
+    "shadow": 1
+  },
+  "pages/features/GoogleCalendarFeature.jsx": {
+    "colour": 12,
+    "radius": 11,
+    "shadow": 7
+  },
+  "pages/features/NotificationsFeature.jsx": {
+    "colour": 87,
+    "radius": 20,
+    "shadow": 4
+  },
+  "pages/features/PaymentsFeature.jsx": {
+    "colour": 70,
+    "radius": 9,
+    "shadow": 2
+  },
+  "pages/features/ReviewsFeature.jsx": {
+    "colour": 22,
+    "radius": 19,
+    "shadow": 7
+  },
+  "pages/features/SchedulingFeature.jsx": {
+    "colour": 29,
+    "offPalette": 31,
+    "radius": 19,
+    "shadow": 7
+  },
+  "pages/features/featureData.js": {
+    "colour": 98
+  },
+  "pages/for/ArchitectPage.jsx": {
+    "colour": 36,
+    "offPalette": 37,
+    "radius": 11,
+    "shadow": 4
+  },
+  "pages/for/Astrologers.jsx": {
+    "colour": 43,
+    "offPalette": 23,
+    "radius": 10,
+    "shadow": 12
+  },
+  "pages/for/BusinessConsultants.jsx": {
+    "colour": 28,
+    "radius": 12,
+    "shadow": 12
+  },
+  "pages/for/CharteredAccountants.jsx": {
+    "colour": 15,
+    "offPalette": 40,
+    "radius": 19,
+    "shadow": 9
+  },
+  "pages/for/DentistPage.jsx": {
+    "colour": 12,
+    "offPalette": 35,
+    "radius": 9,
+    "shadow": 8
+  },
+  "pages/for/Dermatologists.jsx": {
+    "colour": 19,
+    "offPalette": 29,
+    "radius": 7,
+    "shadow": 4
+  },
+  "pages/for/EntSpecialists.jsx": {
+    "colour": 15,
+    "offPalette": 39,
+    "radius": 15,
+    "shadow": 9
+  },
+  "pages/for/ForPageFooter.jsx": {
+    "offPalette": 6
+  },
+  "pages/for/GeneralPhysicians.jsx": {
+    "colour": 21,
+    "offPalette": 35,
+    "radius": 11,
+    "shadow": 4
+  },
+  "pages/for/Gynecologists.jsx": {
+    "colour": 19,
+    "offPalette": 32,
+    "radius": 12,
+    "shadow": 3
+  },
+  "pages/for/LawyersPage.jsx": {
+    "colour": 33,
+    "radius": 10,
+    "shadow": 4
+  },
+  "pages/for/LifeCoaches.jsx": {
+    "colour": 22,
+    "radius": 6,
+    "shadow": 5
+  },
+  "pages/for/Nutritionists.jsx": {
+    "colour": 26,
+    "offPalette": 40,
+    "radius": 11,
+    "shadow": 7
+  },
+  "pages/for/Ophthalmologists.jsx": {
+    "colour": 20,
+    "offPalette": 40,
+    "radius": 13,
+    "shadow": 7
+  },
+  "pages/for/Pediatricians.jsx": {
+    "colour": 17,
+    "offPalette": 30,
+    "radius": 10,
+    "shadow": 3
+  },
+  "pages/for/Physiotherapists.jsx": {
+    "colour": 25,
+    "radius": 13,
+    "shadow": 5
+  },
+  "pages/for/ProfessionLanding.jsx": {
+    "colour": 1,
+    "offPalette": 2,
+    "radius": 9,
+    "shadow": 7
+  },
+  "pages/for/ProfessionLandingV2.jsx": {
+    "colour": 5,
+    "offPalette": 2,
+    "radius": 11,
+    "shadow": 3
+  },
+  "pages/for/SalonPage.jsx": {
+    "colour": 12,
+    "radius": 4,
+    "shadow": 4
+  },
+  "pages/for/Spas.jsx": {
+    "colour": 17,
+    "offPalette": 32,
+    "radius": 7,
+    "shadow": 5
+  },
+  "pages/for/SportsTurf.jsx": {
+    "colour": 90,
+    "radius": 12,
+    "shadow": 8
+  },
+  "pages/for/Veterinarians.jsx": {
+    "colour": 20,
+    "offPalette": 39,
+    "radius": 10,
+    "shadow": 8
+  },
+  "pages/for/coachSkin.jsx": {
+    "colour": 24,
+    "radius": 12,
+    "shadow": 3
+  },
+  "pages/for/conferenceSkin.jsx": {
+    "colour": 20,
+    "radius": 17
+  },
+  "pages/for/coworkingSkin.jsx": {
+    "colour": 20,
+    "radius": 18,
+    "shadow": 1
+  },
+  "pages/for/creatorSkin.jsx": {
+    "colour": 31,
+    "radius": 11,
+    "shadow": 1
+  },
+  "pages/for/drivingSkin.jsx": {
+    "colour": 28,
+    "radius": 18
+  },
+  "pages/for/educatorSkin.jsx": {
+    "colour": 13,
+    "radius": 16
+  },
+  "pages/for/freelanceSkin.jsx": {
+    "colour": 13,
+    "radius": 24
+  },
+  "pages/for/languageSkin.jsx": {
+    "colour": 9,
+    "radius": 13
+  },
+  "pages/for/musicSkin.jsx": {
+    "colour": 22,
+    "radius": 15,
+    "shadow": 5
+  },
+  "pages/for/photoStudioSkin.jsx": {
+    "colour": 9,
+    "radius": 15
+  },
+  "pages/for/professionLandingData.js": {
+    "colour": 72
+  },
+  "pages/for/professionLandingV2Data.js": {
+    "colour": 75
+  },
+  "pages/for/toolLogos.jsx": {
+    "colour": 64
+  },
+  "pages/for/v2Sections.jsx": {
+    "colour": 3,
+    "radius": 3
+  },
+  "pages/grow/GrowCommunity.jsx": {
+    "radius": 9
+  },
+  "pages/grow/GrowOverview.jsx": {
+    "radius": 3
+  },
+  "pages/grow/GrowRefer.jsx": {
+    "radius": 5
+  },
+  "pages/grow/GrowReviews.jsx": {
+    "radius": 4
+  },
+  "pages/grow/GrowShell.jsx": {
+    "radius": 8,
+    "shadow": 1
+  },
+  "pages/grow/YourPage.jsx": {
+    "colour": 7,
+    "radius": 14,
+    "shadow": 1
+  },
+  "pages/guest/GuestKit.jsx": {
+    "radius": 4
+  },
+  "pages/help/FeedbackSheet.jsx": {
+    "radius": 7
+  },
+  "pages/help/HelpHub.jsx": {
+    "radius": 6
+  },
+  "pages/hostlab/HostLab.jsx": {
+    "shadow": 4
+  },
+  "pages/hostlab/intelUi.jsx": {
+    "colour": 11
+  },
+  "pages/hostlab/labUi.jsx": {
+    "colour": 16,
+    "radius": 4,
+    "shadow": 1
+  },
+  "pages/hostlab/sections/Catalog.jsx": {
+    "radius": 1
+  },
+  "pages/hostlab/sections/Schedule.jsx": {
+    "colour": 23,
+    "radius": 1,
+    "shadow": 6
+  },
+  "pages/hostlab/sections/Today.desktop.jsx": {
+    "radius": 1,
+    "shadow": 1
+  },
+  "pages/hostlab/sections/Today.mobile.jsx": {
+    "colour": 10,
+    "radius": 3
+  },
+  "pages/howitworks-v2/components/howItWorks/CustomerJourney.jsx": {
+    "colour": 2,
+    "radius": 1
+  },
+  "pages/howitworks-v2/components/howItWorks/ProcessOverview.jsx": {
+    "colour": 12
+  },
+  "pages/intelligence/Insights.jsx": {
+    "radius": 2
+  },
+  "pages/intelligence/IntelAudience.jsx": {
+    "radius": 1
+  },
+  "pages/intelligence/IntelDemand.jsx": {
+    "radius": 1
+  },
+  "pages/intelligence/IntelOverview.jsx": {
+    "radius": 12
+  },
+  "pages/intelligence/IntelRevenue.jsx": {
+    "radius": 6
+  },
+  "pages/intelligence/insightsUi.jsx": {
+    "radius": 15
+  },
+  "pages/kyc/KycAddress.jsx": {
+    "radius": 1
+  },
+  "pages/kyc/KycBank.jsx": {
+    "radius": 1
+  },
+  "pages/kyc/KycFlow.jsx": {
+    "radius": 3
+  },
+  "pages/kyc/KycHomeV2.jsx": {
+    "radius": 4
+  },
+  "pages/kyc/KycStart.jsx": {
+    "radius": 1
+  },
+  "pages/kyc/KycSubmitted.jsx": {
+    "radius": 2
+  },
+  "pages/money/InvoicesTab.jsx": {
+    "radius": 2
+  },
+  "pages/money/MoneyV2.jsx": {
+    "radius": 20,
+    "shadow": 1
+  },
+  "pages/money/Sheet.jsx": {
+    "radius": 2,
+    "shadow": 1
+  },
+  "pages/money/TransactionsTab.jsx": {
+    "radius": 4
+  },
+  "pages/notifications/NotificationsPage.jsx": {
+    "radius": 5
+  },
+  "pages/onboarding/GoogleStart.jsx": {
+    "colour": 4,
+    "radius": 5,
+    "shadow": 3
+  },
+  "pages/onboarding/LivePreviewCard.jsx": {
+    "radius": 7,
+    "shadow": 2
+  },
+  "pages/onboarding/LiveStep.jsx": {
+    "radius": 4,
+    "shadow": 2
+  },
+  "pages/onboarding/OnboardingStepper.jsx": {
+    "radius": 1
+  },
+  "pages/onboarding/PageStep.jsx": {
+    "offPalette": 9,
+    "radius": 3,
+    "shadow": 4
+  },
+  "pages/onboarding/PlansStep.jsx": {
+    "colour": 1,
+    "offPalette": 27
+  },
+  "pages/onboarding/ProgressBar.jsx": {
+    "offPalette": 3
+  },
+  "pages/onboarding/ServiceStep.jsx": {
+    "radius": 4,
+    "shadow": 2
+  },
+  "pages/presentation/BookingDemo.jsx": {
+    "colour": 6
+  },
+  "pages/presentation/GoogleButton.jsx": {
+    "colour": 4,
+    "radius": 1,
+    "shadow": 1
+  },
+  "pages/presentation/Presentation.jsx": {
+    "font": 1
+  },
+  "pages/presentation/SlideBackground.jsx": {
+    "colour": 6,
+    "radius": 1,
+    "shadow": 1
+  },
+  "pages/presentation/demoData.js": {
+    "colour": 5
+  },
+  "pages/presentation/slides/S01Hook.jsx": {
+    "colour": 2,
+    "shadow": 1
+  },
+  "pages/presentation/slides/S02Problem.jsx": {
+    "colour": 8
+  },
+  "pages/presentation/slides/S03Idea.jsx": {
+    "colour": 1,
+    "shadow": 1
+  },
+  "pages/presentation/slides/S07Transform.jsx": {
+    "colour": 1,
+    "shadow": 1
+  },
+  "pages/presentation/slides/index.jsx": {
+    "colour": 10
+  },
+  "pages/services/ServiceForm.jsx": {
+    "colour": 9,
+    "radius": 3
+  },
+  "pages/services/ServicesDirectory.jsx": {
+    "colour": 1,
+    "radius": 1,
+    "shadow": 1
+  },
+  "pages/settings/AccountPane.jsx": {
+    "radius": 3,
+    "shadow": 2
+  },
+  "pages/settings/IntegrationsPane.jsx": {
+    "radius": 2
+  },
+  "pages/settings/NotificationsPane.jsx": {
+    "radius": 3
+  },
+  "pages/settings/SettingsShell.jsx": {
+    "radius": 3
+  },
+  "pages/tools/GstCalculator.jsx": {
+    "radius": 12
+  },
+  "pages/tools/NoShowCalculator.jsx": {
+    "radius": 5
+  },
+  "pages/tools/ToolsIndex.jsx": {
+    "radius": 2
+  },
+  "utils/celebration.js": {
+    "colour": 7
+  },
+  "utils/receipt.js": {
+    "colour": 52
+  },
+  "utils/themeUtils.js": {
+    "colour": 49
+  }
+}

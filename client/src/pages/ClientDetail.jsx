@@ -334,7 +334,7 @@ const ClientDetail = () => {
 
       {/* Contact card: the page's one band. */}
       <div ref={bandRef}>
-      <InsightBand mascot="blue" compact className="sm:py-7" eyebrow={eyebrow}
+      <InsightBand mascot="pal" compact className="sm:py-7" eyebrow={eyebrow}
         title={(
           <>
             {c.name || 'Name not given'}
