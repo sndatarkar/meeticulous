@@ -103,7 +103,7 @@ const DIFFERENT = [
   },
   {
     title: 'Fees you can see up front',
-    body: `Your client pays a flat ₹10 booking fee (GST included, appointments of ₹300+) per paid booking. The gateway charge (about 2%) is passed through at cost, and TDS 0.1% (plus 0.5% TCS if GST-registered) is deducted on payout. On a ₹1,000 booking on ${PREMIUM_PLAN.name} you receive ${PAYOUT_ON_1000}. Paid services start at ₹100.`,
+    body: `Your client pays a flat ₹10 Platform Fee (GST included, appointments of ₹300+) per paid booking. Separately, the indicative gateway charge (~2%) and statutory TDS 0.1% (plus 0.5% TCS if GST-registered) are deducted on payout. On a ₹1,000 booking on ${PREMIUM_PLAN.name}, indicative payout is ${PAYOUT_ON_1000}. Paid services start at ₹100.`,
     link: { to: '/host-fees', label: 'Read the full host fee breakdown' },
   },
 ];
@@ -177,7 +177,7 @@ export const FAQ = [
   },
   {
     q: "What's the cheapest Zoho Bookings alternative in India?",
-    a: `It depends on what you earn from bookings. Meeticulous's ${FREE_PLAN.name} plan costs ${FREE_MO} a month and takes ${commission.free} of each paid booking. ${PREMIUM_PLAN.name} costs ${PAID_MO} a month or ${PAID_YR} a year and takes ${commission.premium}. On both, clients pay a flat ₹10 booking fee (GST included, appointments of ₹300+), and the gateway charge (about 2%) is passed through at cost.`,
+    a: `It depends on what you earn from bookings. Meeticulous's ${FREE_PLAN.name} plan costs ${FREE_MO} a month and takes ${commission.free} of each paid booking. ${PREMIUM_PLAN.name} costs ${PAID_MO} a month or ${PAID_YR} a year and takes ${commission.premium} Meeticulous platform commission. On both, clients pay a flat ₹10 Platform Fee (GST included, appointments of ₹300+), and indicative payment gateway charges (~2%) apply separately.`,
   },
   {
     q: 'Can I move from Zoho Bookings to Meeticulous?',

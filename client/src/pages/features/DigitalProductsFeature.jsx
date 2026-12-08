@@ -94,9 +94,9 @@ const CAPS = [
   { icon: ShieldCheck, title: 'Files checked on upload', body: 'The extension and the actual file content must match, so a renamed file is rejected before it reaches a buyer.' },
   { icon: Lock, title: 'No public file links', body: 'Uploaded files are never handed out as a permanent URL. Each download opens a link that expires within a minute.' },
   { icon: RefreshCw, title: 'Lost links, restored', body: 'If a buyer misses the 24 hour window, they verify their email with a code and get a fresh link on their own.' },
-  { icon: Gift, title: 'Free downloads, same delivery', body: 'Set a price of ₹0 for a checklist or a sample chapter. There is no booking fee, and the buyer gets the same secure link.' },
+  { icon: Gift, title: 'Free downloads, same delivery', body: 'Set a price of ₹0 for a checklist or a sample chapter. There is no Platform Fee, and the buyer gets the same secure link.' },
   { icon: Smartphone, title: 'No account to buy', body: 'Buyers give their name, email and WhatsApp number and confirm with a 6-digit WhatsApp code. No password, no app.' },
-  { icon: IndianRupee, title: 'UPI, card or wallet', body: 'Paid products use the same Razorpay checkout as your bookings. The buyer pays your price plus a ₹10 booking fee and GST on it.' },
+  { icon: IndianRupee, title: 'UPI, card or wallet', body: 'Paid products use the same Razorpay checkout as your bookings, with no Platform Fee added for the buyer.' },
 ];
 
 const PICKED = ['Happy Singh', 'Vishal Chaware', 'Sangharata Somkuvar'];
@@ -107,10 +107,10 @@ const FAQ = [
   { q: 'How big can a file be?', a: 'Up to 2 MB per uploaded file. For anything bigger, compress it into a ZIP or link to where it is hosted.' },
   { q: 'How does the buyer get the file?', a: 'Right after payment, a download link appears on screen and a copy is emailed to them. The link works for 24 hours and up to 3 downloads. If it lapses, the buyer verifies their email with a code and gets a new one.' },
   { q: 'Do buyers need an account?', a: 'No. They enter their name, email and WhatsApp number, confirm a 6-digit code sent on WhatsApp, and pay. No password and no app.' },
-  { q: 'What does the buyer pay?', a: 'Exactly your price. Digital products carry no booking fee, on either plan.' },
+  { q: 'What does the buyer pay?', a: 'Exactly your price. Digital products carry no Platform Fee, on either plan.' },
   { q: 'Do you take a commission on product sales?', a: `Yes: 12% on ${FREE_PLAN.name} and 4% on ${PREMIUM_PLAN.name}, GST included. The actual payment gateway charge is also deducted from the sale.` },
   { q: 'How many products can I sell?', a: `As many as you like, on ${FREE_PLAN.name} and ${PREMIUM_PLAN.name}. There is no product cap on either plan.` },
-  { q: 'Is there a GST invoice?', a: 'Yes. Every paid purchase generates a GST invoice for the booking fee, issued to the buyer.' },
+  { q: 'Is there a GST invoice?', a: 'Digital products carry no buyer Platform Fee. Where GST applies to platform commission or host subscriptions, tax invoices are issued accordingly, and buyers receive a payment receipt from Razorpay.' },
   { q: 'Can a buyer get a refund?', a: 'Digital products are not refundable once a download link has been issued, as set out in our refund policy.' },
 ];
 

@@ -10,6 +10,7 @@ import {
   PREMIUM_PLAN_USD,
   PREMIUM_USD_YEARLY_PER_MONTH,
   PREMIUM_USD_ANNUAL_SAVE_PCT,
+  STARTER_COMMISSION_PCT,
 } from "../../data/plans";
 import useFeeOnly from "../../hooks/useFeeOnly";
 import FoundingNote from "./FoundingNote";
@@ -177,7 +178,7 @@ export default function PricingCards({ freeAccent, startLabel = "Start free" } =
               <span className="mb-1.5 text-sm text-neutral-400">/ forever</span>
             </div>
             <p className="mt-1 text-xs text-neutral-400">
-              We take 5% when you get paid. Nothing when you don't.
+              We take {STARTER_COMMISSION_PCT}% Meeticulous platform commission when you get paid. Nothing when you don't.
             </p>
             <Link
               to={ROUTE_START}
@@ -201,7 +202,7 @@ export default function PricingCards({ freeAccent, startLabel = "Start free" } =
             className="mt-6 inline-flex items-center justify-center rounded-full px-6 py-3 text-sm font-semibold text-white transition-opacity hover:opacity-90 hover:no-underline"
             style={{ background: PREMIUM_PLAN.accent }}
           >
-            {intl ? "Get early access" : "Go Premium"}
+            {intl ? "Get early access" : "Go Pro"}
           </Link>
         </PlanCard>
       </div>
