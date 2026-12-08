@@ -1,5 +1,5 @@
 ---
-last_verified: 2026-08-31
+last_verified: 2026-12-09
 verified_against: server/utils/inAppNotify.js, notificationEngine
 product_area: notifications
 ---
@@ -8,7 +8,7 @@ product_area: notifications
 
 ## Booking notifications
 
-Confirmations, reschedules, and cancellations go out automatically by **WhatsApp and email** — to you and to your guest — whenever a booking changes. Nothing to set up; it happens on every booking.
+Confirmations, reschedules, and cancellations go out automatically **by email, and on WhatsApp where available** — to you and to your guest — whenever a booking changes. Nothing to set up; it happens on every booking.
 
 For these to land, keep your WhatsApp number verified and your guests' contact details correct.
 
@@ -18,10 +18,10 @@ Beyond email and WhatsApp, Meeticulous shows notifications in-app on a **bell ic
 
 ## Reminders before a session
 
-Automated reminders go out before a session to cut down no-shows. **How many reminder points you get depends on your plan:**
+Automated reminders go out before a session to cut down no-shows. **Both plans send a 24-hour and a 1-hour reminder.**
 
-- Starter (the free plan) includes a 24-hour reminder before the session.
-- Pro adds a 1-hour reminder and reschedule alerts.
+- **Starter** (the free plan) — email reminders always; WhatsApp reminders (and reschedule alerts) are free for 60 days from your first confirmed booking.
+- **Pro** — WhatsApp reminders always on, plus WhatsApp reschedule alerts.
 
 See the [pricing](/pricing) page for exactly what each plan includes.
 
@@ -33,9 +33,9 @@ If a badge you expected hasn't appeared, give it some time first. For verificati
 
 ## Notifications — common questions
 
-**What notifications does Meeticulous send?** Booking confirmations, reschedules, cancellations, payment confirmations, refund updates, and (on paid plans) session reminders — over **email, WhatsApp, and the in-app bell**. Both guests and hosts get the ones relevant to them. They're triggered automatically when the related action happens.
+**What notifications does Meeticulous send?** Booking confirmations, reschedules, cancellations, payment confirmations, refund updates, and session reminders — over **email, WhatsApp, and the in-app bell**. Both guests and hosts get the ones relevant to them. They're triggered automatically when the related action happens.
 
-**Do reminders go out for every booking?** Confirmations do, always. **Reminders are plan-based** — Starter includes the 24-hour reminder, and Pro adds the 1-hour reminder plus reschedule alerts. See [pricing](/pricing).
+**Do reminders go out for every booking?** Confirmations do, always. Reminders do too — 24 hours and 1 hour before, on both plans. On Starter, WhatsApp reminders are free for 60 days from the first confirmed booking (email keeps going after that); on Pro they're always on, plus reschedule alerts. See [pricing](/pricing).
 
 **Do free bookings still get notifications?** Yes. A ₹0 booking gets the same confirmation as a paid one.
 
@@ -47,7 +47,7 @@ If a badge you expected hasn't appeared, give it some time first. For verificati
 
 **A notification failed to send — is my booking affected?** No. Notification delays or failures never change your actual booking or payment status. Failed emails are retried automatically through the send queue.
 
-**How do I change where notifications go?** Update your email address and phone number on your [Profile](/profile). Future notifications use the new details.
+**How do I change where notifications go?** Guests: your phone number and email are read-only on your [Profile](/user/profile) — email team@meeticulous.com to change them. Hosts: update your contact details from your dashboard profile. Future notifications use the new details.
 
 **Can I turn off all notifications?** Essential transactional messages (booking, payment, refund) are sent automatically so you stay informed. Marketing/newsletter emails are separate and can be unsubscribed — see [Your profile and email preferences](/help/docs/your-profile-and-email-preferences).
 

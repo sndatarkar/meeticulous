@@ -1,5 +1,5 @@
 ---
-last_verified: 2026-08-31
+last_verified: 2026-12-09
 verified_against: server/controllers/authController.js
 product_area: auth
 ---
@@ -10,23 +10,23 @@ If you're booking a service, your phone number is your identity — there's no s
 
 ## How do I log in?
 
-To **log in** (or sign in) as a guest, go to the [login page](/login) and enter your phone number. We send you a 6-digit code on WhatsApp (and to your email too, if we have one on file) — enter it and you're logged in. No password needed to log in.
+To **log in** (or sign in) as a guest, go to the [login page](/login) and enter your phone number. We send you a 6-digit code on **WhatsApp** — enter it and you're logged in. No password needed.
 
-**Hosts (creators) log in differently** — with Google, not a phone number. See [Becoming a host](/help/docs/becoming-a-host).
+**Hosts (creators) log in with Google** (or LinkedIn, if you see that option) to reach their dashboard. See [Becoming a host](/help/docs/becoming-a-host).
 
 ## Trouble logging in?
 
 If you can't log in, it's almost always one of these:
 
-- **The code didn't arrive** — check WhatsApp and your email (including spam). See [OTP problems](/help/docs/otp-problems).
-- **"That number is a host account"** — you're using guest login with a host number; log in with Google instead.
-- **Wrong login for your account** — guests log in with a phone number; hosts log in with Google.
+- **The code didn't arrive** — the login code goes to WhatsApp only, so check WhatsApp on the number you entered. See [OTP problems](/help/docs/otp-problems).
+- **Wrong number** — use the exact number you booked with; that number *is* your guest account.
+- **Wrong door for what you want** — phone login opens your guest space; your host dashboard opens with Google.
 
-If you still can't log in after checking those, reach us from the [Help](/help) page and we'll help you get back in.
+If you still can't log in after checking those, reach us from the [Help](/help) page (chat, WhatsApp or email) and we'll help you get back in.
 
 ## How guest sign-in works
 
-Go to the [login page](/login) and enter your phone number. We send a 6-digit code on WhatsApp (and to your email if we have one) — enter it, and you're in. That's the whole flow.
+Go to the [login page](/login) and enter your phone number. We send a 6-digit code on WhatsApp — enter it, and you're in. That's the whole flow.
 
 The first time you book, an account is created for you automatically from your phone number, so your bookings are waiting for you next time you sign in. Once signed in, your **guest area** at `/user` keeps your bookings, invoices, reviews, and loyalty in one place.
 
@@ -38,7 +38,9 @@ There's no password login — a fresh 6-digit code every time is the only way in
 
 ## "That number is a host account"
 
-If you see a message that your number is registered as a host (creator) account, that number is set up for someone who *publishes* services, not books them. Use the host login instead — hosts sign in with Google.
+Hosts **can** use phone login at [/login](/login) — it opens their guest space (the bookings they've made as a guest). It's the same account as their host profile, just a different door. To manage your host page, sign in with Google instead.
+
+Only admin numbers are refused at phone login — admins use their own sign-in.
 
 ## Codes not arriving?
 

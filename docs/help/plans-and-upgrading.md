@@ -1,3 +1,9 @@
+---
+last_verified: 2026-12-09
+verified_against: server/services/planService.js, server/middleware/planMiddleware.js, client/src/App.jsx
+product_area: plans
+---
+
 # Plans and upgrading
 
 Meeticulous has two plans: **Starter** and **Pro**. See the [pricing](/pricing) page for the current comparison.
@@ -27,7 +33,7 @@ Starter caps a few things: **service categories** (1 — your primary profession
 
 ## What does "0% commission" mean?
 
-On Pro we take no percentage of your appointment price, however much you earn, and 4% of products, courses and memberships — you keep the rest, minus the payment-gateway fee and any statutory taxes. On Starter, 9% applies per appointment and 12% on products, courses and memberships. A separate flat ₹10 booking fee (GST included) is paid by your guest on appointments of ₹300 or more, on both plans; see [pricing and commission](/help/pricing-and-commission).
+On Pro we take no percentage of your appointment price, however much you earn, and 4% of products, courses and memberships — you keep the rest, minus the payment-gateway fee and any statutory taxes. On Starter, 9% applies per appointment and 12% on products, courses and memberships. A separate flat ₹10 **Platform Fee** (GST included) is paid by your guest on appointments of ₹300 or more, on both plans — never on free services, products, courses or memberships; see [pricing and commission](/help/docs/pricing-and-commission).
 
 ## Upgrading
 
@@ -51,13 +57,13 @@ You can cancel any time — there is no lock-in beyond the billing period you ha
 
 ## What happens when my plan expires or I cancel?
 
-Your account returns to the free Starter plan. **Nothing is deleted.** Your services, bookings, clients, digital products, earnings history, and booking link all stay exactly as they are — you simply lose the Pro features (0% commission, the Client CRM, the extra automation) until you resubscribe.
+Your account returns to the free Starter plan. **Nothing is deleted.** Your services, bookings, clients, digital products, earnings history, and booking link all stay exactly as they are — you simply lose the Pro features (0% appointment commission, the Client CRM, the extra automation) until you resubscribe.
 
 ## Will I lose my services, clients or digital products?
 
 No. Plan changes never delete your data.
 
-If you had more digital products than the free plan includes, the existing ones keep working and stay visible — you just cannot add new ones until you are back under the limit or resubscribe.
+Digital products are unlimited on both plans, so nothing is hidden. If you have more free (₹0) services than Starter allows (2), the existing ones keep working — you just can't add another free one until you're back under the limit or resubscribe.
 
 ## Can I keep accepting bookings after my plan expires?
 
@@ -121,7 +127,7 @@ No. Existing bookings are unaffected and you can keep taking new ones throughout
 
 ## Can I upgrade during onboarding?
 
-Yes. You can choose Pro while setting up, or publish on Starter and upgrade later from your dashboard.
+You start on Starter automatically — there's no plan to pick during setup. Upgrade to Pro any time from **Upgrade** in your dashboard.
 
 ## Can I use Meeticulous without paying?
 

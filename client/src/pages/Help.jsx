@@ -33,7 +33,7 @@ const FAQ = [
   },
   {
     q: "How do payments and refunds work?",
-    a: "Payments are processed by Razorpay. Refunds, when applicable, follow the host's policy and are returned to your original payment method.",
+    a: "Payments are processed by Razorpay. Cancelling a paid booking refunds automatically to your original payment method: the full service price 24+ hours before the session, half at 6–24 hours, nothing under 6 hours. If the host cancels, you get everything back.",
   },
   {
     q: "How do I become a host?",

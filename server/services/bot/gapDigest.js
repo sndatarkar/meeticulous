@@ -96,6 +96,12 @@ async function emailDigest(themes, stub, totalGaps) {
 // The weekly job. Flag-gated; fails soft; the digest email is best-effort.
 async function runGapDigest(now = new Date()) {
   if (!(await isFeatureEnabled(FLAG))) return { skipped: 'flag_off' };
+  // Close gaps the docs now answer BEFORE clustering, so the digest only reports real holes.
+  let autoResolved = 0;
+  try {
+    const r = await require('./gapResolver').resolveCoveredGaps();
+    autoResolved = (r.resolved || []).length;
+  } catch (e) { console.error('[gaps] auto-resolve failed:', e.message); }
   let rows;
   try {
     const { supabaseAdmin } = require('../../config/supabase');
@@ -104,6 +110,7 @@ async function runGapDigest(now = new Date()) {
       .from('knowledge_gaps')
       .select('question, reason, created_at')
       .eq('reason', 'escalated')
+      .eq('resolved', false)
       .gte('created_at', since)
       .limit(500);
     if (error) return { skipped: 'unavailable' };
@@ -112,10 +119,10 @@ async function runGapDigest(now = new Date()) {
     return { skipped: 'unavailable' };
   }
   const themes = clusterGaps(rows).slice(0, MAX_THEMES);
-  if (!themes.length) return { themes: 0, gaps: rows.length };
+  if (!themes.length) return { themes: 0, gaps: rows.length, autoResolved };
   const stub = await draftStub(themes[0]);
   try { await emailDigest(themes, stub, rows.length); } catch (_) { /* best-effort */ }
-  return { themes: themes.length, gaps: rows.length, drafted: !!stub };
+  return { themes: themes.length, gaps: rows.length, drafted: !!stub, autoResolved };
 }
 
 module.exports = { runGapDigest, clusterGaps, sigOf, draftStub, FLAG };

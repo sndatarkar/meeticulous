@@ -1,5 +1,5 @@
 ---
-last_verified: 2026-11-12
+last_verified: 2026-12-09
 verified_against: docs/help/whats-not-supported-yet.md, server/config/featureRegistry.js, server/services/invoiceService.js
 product_area: overview
 ---
@@ -14,13 +14,13 @@ A straight list of what's here today and what isn't yet — so you can decide if
 - **Book and pay in one flow.** Clients choose a slot and pay in the same step. Payments run through Razorpay — UPI, cards, and netbanking.
 - **Two-way Google Calendar sync.** Confirmed bookings are pushed to your Google Calendar (and updated or removed when they change), and your existing Google busy times are read back in so you're never double-booked.
 - **Buffer time between sessions.** You can set grace-period minutes before and/or after a service, so your day isn't wall-to-wall.
-- **Automatic confirmations and reminders.** Booking confirmations and reminders go out on WhatsApp and email — you don't send them by hand.
+- **Automatic confirmations and reminders.** Booking confirmations and reminders go out by email, and on WhatsApp where available — you don't send them by hand.
 - **Reviews and a verified badge.** Clients can leave reviews, and verified hosts get a badge on their page.
 - **Your own branding.** Set your page's theme colour so it looks like you, not a generic template.
 - **Digital products, not just appointments.** Sell downloadable products alongside your bookable services.
 - **Client CRM and follow-ups (Pro).** Your client list builds itself, with follow-up automation on the Pro plan.
 - **GST tax invoices.** Proper GST invoices (CGST/SGST or IGST) are issued for your subscription and bookings. See [GST invoices](/help/docs/gst-invoices).
-- **0% appointment commission on Pro.** On Pro you keep the full appointment price, however much you earn; on the free Starter plan we take 9% of appointments (12% of products, courses and memberships), and only when you actually get paid. See [Plans and upgrading](/help/docs/plans-and-upgrading).
+- **0% appointment commission on Pro.** On Pro there is 0% Meeticulous platform commission on appointments, however much you earn (the gateway fee and TDS/TCS still apply); on the free Starter plan we take 9% of appointments (12% of products, courses and memberships), and only when you actually get paid. See [Plans and upgrading](/help/docs/plans-and-upgrading).
 
 ## What it doesn't do yet
 
@@ -37,7 +37,7 @@ We'd rather tell you straight than have you find out later.
 
 ## "How does this compare to Calendly or Topmate?"
 
-Where Meeticulous lines up: one shareable booking link, two-way Google Calendar sync, payment taken at the moment of booking, buffer time between sessions, and 0% commission on Pro. Where it's behind today: recurring bookings, group sessions, multiple team members, non-Google calendar sync, and custom domains — those aren't shipped yet. See [Plans and upgrading](/help/docs/plans-and-upgrading) for what's included.
+Where Meeticulous lines up: one shareable booking link, two-way Google Calendar sync, payment taken at the moment of booking, buffer time between sessions, and 0% Meeticulous platform commission on appointments on Pro. Where it's behind today: recurring bookings, group sessions, multiple team members, non-Google calendar sync, and custom domains — those aren't shipped yet. See [Plans and upgrading](/help/docs/plans-and-upgrading) for what's included.
 
 ## Not sure if we do something?
 
