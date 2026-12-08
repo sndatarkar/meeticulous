@@ -15,7 +15,12 @@ const { round2 } = require('../lib/pricingEngine');
 const { DEFAULTS } = require('../lib/pricingEngine');
 
 // Pure core: group booking snapshot rows by host and sum. No DB, no side effects.
-// Each row: { host_id, tds_amount, tcs_amount }. rate = the TDS/TCS rate (1%).
+// Each row: { host_id, tds_amount, tcs_amount, service_price?, tds_rate?, customer_total?, ... }.
+// Gross sales precedence:
+//   1. r.service_price (exact v3.233 discounted price snapshot)
+//   2. r.tds_amount / r.tds_rate (per-row snapshotted rate)
+//   3. r.customer_total - fee gross (for rows where customer_total snapshot is present)
+//   4. r.tds_amount / rate (legacy 1% fallback when only tds_amount was supplied)
 function aggregateWithholding(rows, rate = DEFAULTS.tdsRate) {
   const byHost = new Map();
   for (const r of rows || []) {
@@ -23,8 +28,20 @@ function aggregateWithholding(rows, rate = DEFAULTS.tdsRate) {
     const tcs = Number(r.tcs_amount) || 0;
     if (tds === 0 && tcs === 0) continue;
     const g = byHost.get(r.host_id) || { host_id: r.host_id, grossSales: 0, tds: 0, tcs: 0, bookings: 0 };
-    // Gross = the withholding base. tds = rate × base ⇒ base = tds / rate.
-    g.grossSales += rate > 0 ? tds / rate : 0;
+    let base = 0;
+    if (r.service_price != null && Number(r.service_price) > 0) {
+      base = Number(r.service_price);
+    } else if (r.tds_rate != null && Number(r.tds_rate) > 0) {
+      base = tds / Number(r.tds_rate);
+    } else if (r.customer_total != null && Number(r.customer_total) > 0) {
+      const feeGross = r.platform_fee_gross != null
+        ? (Number(r.platform_fee_gross) || 0)
+        : (Number(r.platform_fee_amount) || 0) + (Number(r.platform_fee_gst) || 0);
+      base = Math.max(0, Number(r.customer_total) - feeGross);
+    } else {
+      base = rate > 0 ? tds / rate : 0;
+    }
+    g.grossSales += base;
     g.tds += tds;
     g.tcs += tcs;
     g.bookings += 1;
@@ -56,15 +73,36 @@ async function buildWithholdingReport({ from, to, revealPan = false, hostId = nu
   const { supabaseAdmin } = require('../config/supabase');
   const { decrypt, maskPan } = require('../utils/kycCrypto');
 
-  let q = supabaseAdmin
-    .from('bookings')
-    .select('host_id, tds_amount, tcs_amount, paid_at')
-    .eq('payment_status', 'paid')
-    .not('tds_amount', 'is', null);
-  if (hostId) q = q.eq('host_id', hostId);
-  if (from) q = q.gte('paid_at', from);
-  if (to) q = q.lte('paid_at', to);
-  const { data: rows, error } = await q;
+  const EXTENDED_COLS = 'host_id, tds_amount, tcs_amount, paid_at, service_price, tds_rate, customer_total, platform_fee_gross, platform_fee_amount, platform_fee_gst';
+  const LEGACY_COLS = 'host_id, tds_amount, tcs_amount, paid_at, customer_total, platform_fee_amount, platform_fee_gst';
+  const isMissingCol = (err) => /Could not find the|column.*does not exist/i.test(err?.message || '');
+
+  const runPaged = async (cols) => {
+    const PAGE = 1000;
+    const all = [];
+    for (let offset = 0; ; offset += PAGE) {
+      let q = supabaseAdmin
+        .from('bookings')
+        .select(cols)
+        .eq('payment_status', 'paid')
+        .not('tds_amount', 'is', null);
+      if (hostId) q = q.eq('host_id', hostId);
+      if (from) q = q.gte('paid_at', from);
+      if (to) q = q.lte('paid_at', to);
+      if (typeof q.range === 'function') q = q.range(offset, offset + PAGE - 1);
+      const { data, error } = await q;
+      if (error) return { data: null, error };
+      const batch = data || [];
+      all.push(...batch);
+      if (batch.length < PAGE || typeof q.range !== 'function') break;
+    }
+    return { data: all, error: null };
+  };
+
+  let { data: rows, error } = await runPaged(EXTENDED_COLS);
+  if (error && isMissingCol(error)) {
+    ({ data: rows, error } = await runPaged(LEGACY_COLS));
+  }
   if (error) throw error;
 
   const agg = aggregateWithholding(rows || []);

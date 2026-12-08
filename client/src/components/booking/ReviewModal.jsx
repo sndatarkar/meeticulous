@@ -3,7 +3,7 @@ import Modal from './Modal';
 import { createReview, updateReview } from '../../services/api';
 import toast from 'react-hot-toast';
 
-export default function ReviewModal({ open, booking, onClose, onDone, direction = 'guest_to_host', existing = null }) {
+function ReviewForm({ booking, onDone, direction = 'guest_to_host', existing = null }) {
   const [rating, setRating] = useState(existing?.rating || 0);
   const [comment, setComment] = useState(existing?.comment || '');
   const [busy, setBusy] = useState(false);
@@ -15,7 +15,6 @@ export default function ReviewModal({ open, booking, onClose, onDone, direction 
 
   const isEdit = !!existing;
   const isHostReviewing = direction === 'host_to_guest';
-  const title = isEdit ? 'Edit your review' : (isHostReviewing ? 'Review your guest' : 'Leave a review');
   const subjectName = isHostReviewing
     ? (booking?.guest_name || 'your guest')
     : (booking?.['profiles!bookings_host_id_fkey']?.name || booking?.profiles?.name || 'your host');
@@ -37,7 +36,7 @@ export default function ReviewModal({ open, booking, onClose, onDone, direction 
   };
 
   return (
-    <Modal open={open} title={title} onClose={onClose}>
+    <>
       <p className="text-sm text-gray-500 mb-3">How was your experience with {subjectName}?</p>
       <div className="flex gap-1 mb-3">
         {[1, 2, 3, 4, 5].map((n) => (
@@ -48,9 +47,18 @@ export default function ReviewModal({ open, booking, onClose, onDone, direction 
       <textarea className="fb-input mb-4" rows={3} placeholder="Optional comment"
         value={comment} onChange={(e) => setComment(e.target.value)} />
       <button type="button" onClick={submit} disabled={busy}
-        className="w-full bg-[#960D32] text-white py-2.5 rounded-lg text-sm font-medium disabled:opacity-50">
+        className="w-full bg-[#960D32] text-white py-2.5 rounded-full text-sm font-medium disabled:opacity-50">
         {busy ? 'Saving…' : (isEdit ? 'Update review' : 'Submit review')}
       </button>
+    </>
+  );
+}
+
+export default function ReviewModal({ open, onClose, ...formProps }) {
+  const title = formProps.existing ? 'Edit your review' : (formProps.direction === 'host_to_guest' ? 'Review your guest' : 'Leave a review');
+  return (
+    <Modal open={open} title={title} onClose={onClose} centered>
+      <ReviewForm {...formProps} />
     </Modal>
   );
 }
