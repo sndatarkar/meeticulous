@@ -557,3 +557,21 @@ a.mt-identity__name:hover{color:var(--fg-brand);text-decoration:underline}
 @media (prefers-reduced-motion:reduce){
   .mt-fx *,.mt-fx>svg{animation:none!important}
 }
+
+/* Strips: bands (assets/07-bands) + ee rows (assets/05-dividers). Rules in BRAND_RULES "Signature elements".
+   One band per screen, and a band IS the layout's thread: no other thread or ribbon in view. */
+.mt-band{display:flex;flex-direction:column;justify-content:center;gap:var(--space-4);min-height:280px;padding:var(--space-12) var(--space-8);background:var(--bg-brand) url('/brand/ds/07-bands/mt-band-ribbon-maroon.svg') center/auto 100% no-repeat;color:var(--fg-on-brand);overflow:hidden;--_head:var(--fg-on-brand)}
+.mt-band :is(h1,h2,h3,h4,h5,.mt-display){color:var(--_head)}
+.mt-band--blush{background-color:var(--bg-blush);background-image:url('/brand/ds/07-bands/mt-band-ribbon-blush.svg');color:var(--fg-1);--_head:var(--fg-brand)}
+/* B2 is loud: its ribbon runs along the foot at a fixed height, so type always sits above the loops. */
+.mt-band--segment{--_ribbon:180px;justify-content:flex-start;min-height:0;padding-bottom:calc(var(--_ribbon) + var(--space-11));background-color:var(--bg-page);background-image:url('/brand/ds/07-bands/mt-band-segment-cream.svg');background-size:auto var(--_ribbon);background-position:center bottom var(--space-8);color:var(--fg-1);--_head:var(--fg-brand)}
+@media (max-width:767px){
+  .mt-band{padding-top:var(--space-11);padding-inline:var(--space-6)}
+  .mt-band:not(.mt-band--segment){padding-bottom:var(--space-11)}
+  .mt-band--segment{--_ribbon:120px}
+}
+/* D5 ee row: separate ee marks with even gaps. <hr class="mt-divider-ee"> or a div with aria-hidden. */
+.mt-divider-ee{display:block;height:20px;margin:0;border:0;background:url('/brand/ds/05-dividers/mt-divider-ee-rose.svg') center/auto 100% repeat-x}
+.mt-divider-ee--maroon{background-image:url('/brand/ds/05-dividers/mt-divider-ee-maroon.svg')}
+.mt-divider-ee--pink{background-image:url('/brand/ds/05-dividers/mt-divider-ee-pink.svg')}
+.mt-divider-ee--white{background-image:url('/brand/ds/05-dividers/mt-divider-ee-white.svg')}
