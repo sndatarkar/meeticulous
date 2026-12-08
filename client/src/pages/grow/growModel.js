@@ -8,6 +8,7 @@
 
 export const GROW_HOME = '/dashboard/grow';
 export const GROW_PAGE = '/dashboard/grow/page';
+export const GROW_BADGES = '/dashboard/grow/badges';
 
 // `match` = every pathname prefix that lights the tab. Community is its own
 // rail section again (founder, 2026-11-26), with its own tabs (GrowCommunity).
@@ -16,6 +17,7 @@ export const growTabs = () => [
   { key: 'page', to: GROW_PAGE, label: 'Your page', match: [GROW_PAGE] },
   { key: 'reviews', to: '/dashboard/testimonials', label: 'Reviews', match: ['/dashboard/testimonials'] },
   { key: 'refer', to: '/dashboard/referrals', label: 'Refer & earn', match: ['/dashboard/referrals'] },
+  { key: 'badges', to: GROW_BADGES, label: 'Badges', match: [GROW_BADGES] },
 ];
 
 export const COMMUNITY_TABS = ['activity', 'mentions', 'answer', 'spaces'].map((k) => ({
@@ -94,3 +96,24 @@ export const pagePayload = (form) => {
   if (!out.theme_color) delete out.theme_color; // keep the stored/default colour
   return out;
 };
+
+// ── Badges tab ──────────────────────────────────────────────────────────────
+// A step from GET /vendor/badges: { label, met, current, target, kind }.
+const fmt = (n) => Number(n).toLocaleString('en-IN');
+
+// "62 of 100 completed bookings" · "Average rating 4.6 of 5" · flags read as-is.
+export const stepText = (s) => {
+  if (s.kind === 'flag') return s.label;
+  if (s.kind === 'zero') return s.current == null ? s.label : `${s.label} (now ${fmt(s.current)})`;
+  if (s.kind === 'rating') return `${s.label[0].toUpperCase()}${s.label.slice(1)}: ${s.current == null ? '—' : Number(s.current).toFixed(1)} of ${s.target}`;
+  return `${s.current == null ? 0 : fmt(Math.min(s.current, s.target))} of ${fmt(s.target)} ${s.label}`;
+};
+
+// Progress-bar percent, or null for steps that are yes/no.
+export const stepPct = (s) => {
+  if (s.kind !== 'count' && s.kind !== 'rating') return null;
+  if (!s.target) return null;
+  return Math.max(0, Math.min(100, Math.round(((Number(s.current) || 0) / Number(s.target)) * 100)));
+};
+
+export const badgeSummary = (n) => (n ? `You hold ${plural(n, 'badge')}. Guests see them on your page.` : 'Nothing yet.');

@@ -54,7 +54,7 @@ describe('runGapDigest', () => {
   test('no gaps → nothing emailed', async () => {
     supabaseAdmin.from.mockReturnValue(qb({ data: [], error: null }));
     const r = await runGapDigest();
-    expect(r).toEqual({ themes: 0, gaps: 0 });
+    expect(r).toEqual({ themes: 0, gaps: 0, autoResolved: 0 });
     expect(sendEmail).not.toHaveBeenCalled();
   });
 

@@ -1,5 +1,5 @@
 ---
-last_verified: 2026-11-12
+last_verified: 2026-12-09
 verified_against: server/utils/purgeUserStorage.js, server/scripts/one-off/cleanup_accounts_MANUAL_ONLY.sql
 product_area: account
 ---
@@ -10,7 +10,7 @@ You can delete your Meeticulous account and your data — there just isn't a sel
 
 ## How to delete your account
 
-Reach us from the [Help](/help) page and ask to delete your account. Tell us the account (your username or the phone number / email you use), and the team will remove it for you.
+Email **team@meeticulous.com** from the email address on your account (or reach us from the [Help](/help) page) and ask to delete your account. Tell us the account (your username or the phone number / email you use), and the team will remove it for you.
 
 ## What gets removed
 
@@ -25,4 +25,4 @@ A few things we're required to keep: records needed for **tax and legal reasons*
 
 ## Guests
 
-If you booked as a guest and want your data removed, the same route applies: ask from the [Help](/help) page and we'll take care of it.
+If you booked as a guest and want your data removed, the same route applies: email team@meeticulous.com from your registered email, or ask from the [Help](/help) page, and we'll take care of it.

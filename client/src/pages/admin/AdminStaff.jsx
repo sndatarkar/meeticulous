@@ -116,7 +116,7 @@ const AdminStaff = () => {
         <div className="adm-card rounded-2xl overflow-hidden">
           <table className="adm-table w-full text-sm">
             <thead>
-              <tr className="text-left text-[11px] uppercase tracking-wide adm-t3 border-b adm-border">
+              <tr className="text-left text-[11px] adm-t3 border-b adm-border">
                 <th className="px-4 py-3 font-semibold">Name</th>
                 <th className="px-4 py-3 font-semibold">Username</th>
                 <th className="px-4 py-3 font-semibold hidden md:table-cell">Role</th>
@@ -279,7 +279,7 @@ const AccountManagers = () => {
         <div className="adm-card rounded-2xl overflow-hidden">
           <table className="adm-table w-full text-sm">
             <thead>
-              <tr className="text-left text-[11px] uppercase tracking-wide adm-t3 border-b adm-border">
+              <tr className="text-left text-[11px] adm-t3 border-b adm-border">
                 <th className="px-4 py-3 font-semibold">Name</th>
                 <th className="px-4 py-3 font-semibold hidden md:table-cell">Email</th>
                 <th className="px-4 py-3 font-semibold hidden lg:table-cell">Phone</th>

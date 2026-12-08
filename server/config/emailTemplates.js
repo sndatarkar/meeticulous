@@ -370,6 +370,23 @@ const TEMPLATES = [
     cta_label: 'See my badges', cta_url: '{{profile_url}}/badges',
   }; })(),
 
+  // Needs Improvement went public on the host's page (badgeNotify). Transactional:
+  // a host must never learn this from a guest. Clears on its own (badge rules
+  // only look at the last 10 reviews and 90 days of cancellations).
+  (() => { const t = themeForCategory('Account Update'); return {
+    event_key: 'BADGE_NEEDS_IMPROVEMENT', sender_key: 'account', audience: 'vendor', category: 'Badge',
+    name: 'Needs Improvement Badge', subject: 'A Needs Improvement badge is on your Meeticulous page',
+    preview_text: 'It clears on its own as your reviews and cancellations improve.',
+    email_category: 'Account Update',
+    email_reason: 'You are receiving this email because a badge on your public Meeticulous page changed.',
+    html_content:
+      h('A Needs Improvement badge is on your page, {{first_name}}') +
+      lead('Your recent guest reviews or cancellations crossed our line, so guests now see a Needs Improvement badge on your page.') +
+      C.banner(t, { title: 'It is not permanent', sub: 'It only looks at your last 10 reviews and the last 90 days of cancellations, so it clears on its own as things improve.' }) +
+      note('Your dashboard shows exactly what triggered it and what clears it.'),
+    cta_label: 'See what to fix', cta_url: '{{dashboard_url}}/grow/badges',
+  }; })(),
+
   // ── Milestones ───────────────────────────────────────────────────────────────
 
   (() => { const t = themeForCategory('Achievement Unlocked'); return {

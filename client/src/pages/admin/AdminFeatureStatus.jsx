@@ -3,6 +3,7 @@ import { adminGetFeatures, adminToggleFeature, adminCreateFeature } from '../../
 import MeetDropdown from '../../components/ui/MeetDropdown';
 import toast from 'react-hot-toast';
 import { PageHeader, Card, Btn } from '../../components/admin/ui';
+import { SkeletonRows } from '../../components/admin/ui/Skeleton';
 
 const SCOPE_LABEL = { vendor: 'Host', customer: 'Customer', both: 'Shared' };
 const SCOPE_ORDER = ['vendor', 'customer', 'both'];
@@ -146,14 +147,14 @@ export default function AdminFeatureStatus() {
       )}
 
       {loading ? (
-        <p className="adm-t3">Loading…</p>
+        <SkeletonRows />
       ) : flags.length === 0 ? (
         <p className="adm-t3">No feature flags yet.</p>
       ) : (
         <div className="space-y-8">
           {groups.map(({ scope, items }) => (
             <div key={scope}>
-              <h2 className="text-sm font-bold adm-t2 uppercase tracking-wide mb-3">
+              <h2 className="text-sm font-bold adm-t2 mb-3">
                 {SCOPE_LABEL[scope]} <span className="adm-t3 font-normal">({items.length})</span>
               </h2>
               <div className="space-y-3">

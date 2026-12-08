@@ -1,10 +1,17 @@
+---
+last_verified: 2026-12-09
+verified_against: server/controllers/authController.js, server/utils/otpStore.js
+product_area: auth
+---
+
 # OTP code problems
 
 The 6-digit code we send to sign you in or confirm a booking is called an OTP. Here's how to fix the common issues.
 
 ## I didn't get the code
 
-- Check **both WhatsApp and your email** (including the spam or promotions folder) — we send the code to both.
+- **Signing in at [/login](/login)?** That code goes to **WhatsApp only**. Check WhatsApp on the number you entered.
+- **Confirming a booking or checkout?** That code goes to **WhatsApp and email**. Check both — email is the more reliable one right now, so look in your inbox and the spam or promotions folder.
 - Make sure the phone number and email you entered are correct.
 - Codes expire after 10 minutes. If it's been longer, request a fresh one and use the newest code.
 
@@ -20,4 +27,4 @@ For security, there's a limit of 3 codes per hour. If you go over it, there's a 
 
 ## Still not working?
 
-If codes never arrive after all of that, reach us from the [Help](/help) page — occasionally it's on our side and we'll get it fixed.
+If codes never arrive after all of that, reach us from the [Help](/help) page (chat, WhatsApp or email) or email team@meeticulous.com — occasionally it's on our side and we'll get it fixed.

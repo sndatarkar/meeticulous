@@ -14,6 +14,7 @@ export const POST_TAGS = {
   'digital-product-ideas-india': ['dp-pillar', 'digital-products', 'dp-3', 'dp-2'],
   'how-to-market-digital-products': ['dp-pillar', 'digital-products', 'dp-4', 'dp-3'],
   'how-to-get-clients': ['get-clients'],
+  'how-to-get-clients-as-a-consultant': ['get-clients', 'gc-7', 'gc-6'],
   'how-to-get-clients-for-digital-marketing': ['get-clients', 'gc-0', 'gc-6'],
   'how-to-get-clients-as-a-freelancer': ['get-clients', 'gc-1', 'gc-0'],
   'how-to-get-clients-for-web-development': ['get-clients', 'gc-2', 'gc-1'],

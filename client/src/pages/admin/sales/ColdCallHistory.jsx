@@ -7,6 +7,7 @@ import { crmColdCallHistory } from '../../../services/api';
 import { Chips } from './ccUi';
 import { OUTCOMES, outcomeLabel, outcomeTone } from './coldCallUtils';
 import MeetDropdown from '../../../components/ui/MeetDropdown';
+import { SkeletonRows } from '../../../components/admin/ui/Skeleton';
 
 const fmt = (iso) => new Date(iso).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
 
@@ -51,7 +52,7 @@ export default function ColdCallHistory() {
       </div>
       <Table columns={columns} rows={data?.rows || []} rowKey={(r) => r.id}
         onRowClick={(r) => navigate(`/admin/sales/cold-calling/lead/${r.lead.id}`)}
-        empty={<div className="p-10 text-center adm-t3 text-[13px]">{data === null ? 'Loading…' : 'No calls in this period.'}</div>} />
+        empty={<div className="p-10 text-center adm-t3 text-[13px]">{data === null ? <SkeletonRows /> : 'No calls in this period.'}</div>} />
       <div className="flex items-center justify-end gap-1 text-[12.5px] adm-t3">
         <Btn size="sm" variant="outline" disabled={page <= 1} onClick={() => setPage((p) => p - 1)}>‹</Btn>
         <span className="px-2">Page {page} of {pages}</span>

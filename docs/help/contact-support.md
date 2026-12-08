@@ -1,8 +1,14 @@
+---
+last_verified: 2026-12-09
+verified_against: client/src/pages/Help.jsx
+product_area: support
+---
+
 # Contact support
 
 ## Reach a human
 
-If this help center or the assistant can't sort something out, a real person on our team can. Get in touch from the [Help](/help) or [Support](/support) page, and we'll follow up by WhatsApp or email.
+If this help center or the assistant can't sort something out, a real person on our team can. Go to the [Help](/help) page and pick what suits you — **chat**, **WhatsApp** or **email**. You can also write to **team@meeticulous.com** directly. We'll follow up by WhatsApp or email.
 
 ## What to include
 
@@ -24,4 +30,4 @@ Many questions have a quick answer already:
 
 ## Anything about money, your account, or your data
 
-Refunds, payout questions, account changes, and data requests are always handled by a person — reach out from the [Help](/help) page and we'll take care of it.
+Refunds that didn't arrive, payout questions, account changes, and data requests are handled by a person — reach out from the [Help](/help) page or email team@meeticulous.com and we'll take care of it.
