@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback } from 'react';
 import toast from 'react-hot-toast';
 import { PageHeader, Card, Btn, Badge } from '../../components/admin/ui';
 import { adminGetInviteLinks, adminCreateInviteLink, adminUpdateInviteLink } from '../../services/api';
+import { SkeletonRows } from '../../components/admin/ui/Skeleton';
 
 // Invite Links admin — lead-source attribution (NO payouts, separate from Refer & Earn).
 export default function AdminInviteLinks() {
@@ -65,7 +66,7 @@ export default function AdminInviteLinks() {
 
       <Card>
         {loading ? (
-          <p className="p-4 text-sm text-neutral-500">Loading…</p>
+          <SkeletonRows />
         ) : links.length === 0 ? (
           <p className="p-4 text-sm text-neutral-500">No invite links yet. Create one above.</p>
         ) : (

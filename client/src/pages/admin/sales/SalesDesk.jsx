@@ -4,6 +4,7 @@ import { PageHeader, Card, Skeleton } from '../../../components/admin/ui';
 import LeadDrawer from './LeadDrawer';
 import { crmGetDesk, crmSetStatus, crmCreateFollowUp } from '../../../services/api';
 import { relTime } from './salesConstants';
+import { confirmDialog } from '../../../components/admin/ui/ConfirmDialog';
 
 // The Sales Desk: five auto-populated queues the one-person team works top to
 // bottom. Read-only over GET /admin/crm/desk (deskService) — no searching for
@@ -41,9 +42,9 @@ const ACTIONS = [
 function DeskLeadRow({ lead, onOpen, onAction }) {
   const lastTouch = lead.last_reply_at || lead.last_contacted_at;
   const open = () => onOpen(lead.id);
-  const fire = (e, a) => {
+  const fire = async (e, a) => {
     e.stopPropagation();
-    if (a.confirm && !window.confirm(a.confirm)) return;
+    if (a.confirm && !await confirmDialog(a.confirm)) return;
     onAction(lead.id, a.key);
   };
   return (

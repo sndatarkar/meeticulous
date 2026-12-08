@@ -108,9 +108,8 @@ const STEPS = [
 const TOOLS = [
   { name: 'Google Calendar', icon: 'google-calendar', sub: 'Busy times blocked, bookings added to your calendar' },
   { name: 'Google Meet', logo: '/images/logos/google-meet.svg', sub: 'Auto-add a video link to every booking' },
-  { name: 'Zoom', logo: '/images/logos/zoom.ico', sub: 'Share meeting links automatically' },
   { name: 'Outlook', logo: outlookLogo, sub: 'Sync bookings to your Outlook calendar' },
-  { name: 'Razorpay', logo: razorpayLogo, sub: 'Payments, refunds and GST invoices' },
+  { name: 'Razorpay', logo: razorpayLogo, sub: 'Payments and refunds' },
   { name: 'PhonePe', logo: '/images/logos/phonepe.svg', sub: 'Accept instant UPI payments' },
   { name: 'Gmail', logo: '/images/logos/gmail.svg', sub: 'Reminder emails, sent automatically' },
   { name: 'WhatsApp', logo: '/images/logos/whatsapp.svg', sub: 'Reminders and updates on autopilot' },
@@ -156,10 +155,10 @@ const RECONCILE = [
   { topic: 'Scheduling', icon: CalendarCheck, old: 'Double bookings slip through at deadlines', now: 'Conflict-free calendar, always accurate' },
 ];
 
-// Trust facts — verifiable only (Razorpay signatures, Mumbai hosting, DPDP 2023, 0% on Pro).
+// Trust facts — verifiable only (Razorpay signatures, encryption, DPDP 2023, 0% on Pro).
 const TRUST = [
   { icon: Lock, value: 'Razorpay', label: 'Every payment signature-verified on our servers' },
-  { icon: Landmark, value: 'Hosted in India', label: 'Your practice data runs on servers in Mumbai' },
+  { icon: Landmark, value: 'Encrypted', label: 'In transit and at rest, under India’s DPDP Act 2023' },
   { icon: ShieldCheck, value: 'DPDP 2023', label: 'Operated under India’s data protection law' },
   { icon: BadgePercent, value: '0%', label: 'Meeticulous platform commission on Pro' },
 ];
@@ -169,12 +168,12 @@ const FAQ = [
   { q: 'Can clients book appointments online?', a: 'Yes. Clients open your booking link, choose a service such as a tax or GST consultation, pick a convenient time slot and confirm — no calls or waiting for a reply from your office.' },
   { q: 'Can I share my booking link on WhatsApp?', a: 'Yes. Your booking link works anywhere — share it on WhatsApp, in your email signature, on your website or on social media. One link handles all your appointment requests.' },
   { q: 'Can I send WhatsApp reminders?', a: 'Yes. Meeticulous sends automatic booking confirmations and reminders over WhatsApp and email before each appointment, which cuts no-shows. WhatsApp reminders are included on the Pro plan (and free for your first two months on the Starter plan).' },
-  { q: 'Can I accept online payments?', a: 'Yes. Collect your consultation fee upfront through Razorpay — UPI, cards or netbanking — before the meeting. A GST invoice is generated automatically for every paid booking.' },
+  { q: 'Can I accept online payments?', a: 'Yes. Collect your consultation fee upfront through Razorpay — UPI, cards or netbanking — before the meeting.' },
   { q: 'Can I manage multiple services?', a: 'Yes. Create and manage as many services as you need — tax consultation, GST filing, audit meetings, advisory calls and more — each with its own duration, price and availability.' },
   { q: 'Can I use Meeticulous for virtual consultations?', a: 'Yes. Offer online consultations with automatic Google Meet links, or mark services as in-person at your office — or both. Clients pick the mode that suits them.' },
   { q: 'Do I need technical knowledge?', a: 'No. Setup takes minutes and requires no technical skills. You add your services and availability, and your booking page is ready to share — your clients need nothing more than the link.' },
   { q: 'Can I upgrade my plan later?', a: 'Yes. Start free on the Starter plan and upgrade to Pro whenever your practice needs 0% commission, WhatsApp automation, a full client CRM and advanced tools. You can change plans anytime.' },
-  { q: 'Is there a free plan?', a: 'Yes. The Starter plan is free forever — an online booking page, unlimited services and bookings, UPI payments, 24-hour and 1-hour reminders and GST invoices — with a 9% commission per paid appointment. Pro takes appointment commission to 0% and adds automation and growth tools.' },
+  { q: 'Is there a free plan?', a: 'Yes. The Starter plan is free forever — an online booking page, unlimited services and bookings, UPI payments, and 24-hour and 1-hour reminders — with a 9% commission per paid appointment. Pro takes appointment commission to 0% and adds automation and growth tools.' },
 ];
 
 const FOOTER_COLS = [
@@ -313,7 +312,7 @@ export default function CharteredAccountants() {
   const canonical = `${SITE_URL}/for/chartered-accountants`;
   const seo = {
     title: 'Appointment Booking Software for Chartered Accountants (CAs) | Meeticulous',
-    description: 'Meeticulous is appointment booking software for Chartered Accountants and CA firms in India. Let clients book tax, GST and advisory consultations online — fees collected upfront, WhatsApp reminders, GST invoices, 0% commission on Pro. Start free.',
+    description: 'Meeticulous is appointment booking software for Chartered Accountants and CA firms in India. Let clients book tax, GST and advisory consultations online — fees collected upfront, WhatsApp reminders, 0% commission on Pro. Start free.',
     keywords: 'appointment booking software for chartered accountants, CA appointment software, book CA consultation online, tax consultation booking, GST consultation scheduling, CA firm scheduling software India, accountant booking page',
     ogTitle: 'Your CA practice runs on client meetings. Let Meeticulous run them.',
     ogDescription: 'Clients book tax & GST consultations, pay upfront, and get WhatsApp reminders — automatically. The booking page every CA practice in India should already have.',
@@ -501,7 +500,7 @@ export default function CharteredAccountants() {
               Your practice, <span style={{ color: 'var(--ca-primary)' }}>balanced.</span>
             </Reveal>
             <Reveal as="p" delay={0.08} className="mt-4 text-base text-slate-500">
-              Less time on admin, more time with clients — and every rupee you earn stays yours.
+              Less time on admin, more time with clients — with 0% Meeticulous platform commission on Pro appointments.
             </Reveal>
           </div>
 

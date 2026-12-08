@@ -104,9 +104,9 @@ const TOOLS = [
 // Teal impact band.
 const METRICS = [
   { v: '24/7', l: 'Appointments, day or night' },
-  { v: '100%', l: 'Kept on Pro' },
+  { v: '0%', l: 'Platform commission on Pro' },
   { v: '₹0', l: 'To get started' },
-  { v: 'GST', l: 'Invoices, automatic' },
+  { v: 'GST', l: 'Clear on fees' },
 ];
 
 // Placeholder testimonials — clinic STAFF / vets about ADMIN relief, never pet
@@ -137,7 +137,7 @@ const NEW_WAY = [
 // Trust facts — verifiable only.
 const TRUST_STRIP = [
   { icon: Lock, value: 'Razorpay', label: 'Every payment signature-verified on our servers' },
-  { icon: Landmark, value: 'Hosted in India', label: 'Your clinic data runs on servers in Mumbai' },
+  { icon: Landmark, value: 'Encrypted', label: 'In transit and at rest, under India’s DPDP Act 2023' },
   { icon: ShieldCheck, value: 'DPDP 2023', label: 'Operated under India’s data protection law' },
   { icon: BadgePercent, value: '0%', label: 'Meeticulous platform commission on Pro' },
 ];
@@ -147,10 +147,10 @@ const FAQ = [
   { q: 'Can pet parents book appointments online?', a: 'Yes. A pet parent opens your booking link, chooses a service such as a consultation or vaccination, picks a convenient time and confirms — in under a minute, no calls needed.' },
   { q: 'Can I send vaccination reminders?', a: 'Yes. Meeticulous sends automatic WhatsApp and email reminders before every appointment, which helps pet parents keep their pet’s vaccination schedule on track.' },
   { q: 'Can I offer grooming, dental and online consultations?', a: 'Yes. Create as many services as you need — consultation, vaccination, grooming, dental care — and offer online consults with automatic Google Meet links for quick follow-ups.' },
-  { q: 'Can I collect the consultation fee online?', a: 'Yes. Collect the fee upfront through Razorpay — UPI, cards or netbanking — before the appointment. A GST invoice is generated automatically for every paid appointment.' },
-  { q: 'Is our clinic and client information kept private?', a: 'Meeticulous stores appointment and contact details for booking only — it is not a medical-records system. Your production data is hosted in India (Mumbai) and the platform operates under India’s DPDP Act 2023.' },
+  { q: 'Can I collect the consultation fee online?', a: 'Yes. Collect the fee upfront through Razorpay — UPI, cards or netbanking — before the appointment.' },
+  { q: 'Is our clinic and client information kept private?', a: 'Meeticulous stores appointment and contact details for booking only — it is not a medical-records system. Your data is encrypted in transit and at rest, and the platform operates under India’s DPDP Act 2023.' },
   { q: 'Do we need any technical setup?', a: 'No. Setup takes minutes and needs no technical skills. You add your services and clinic hours, and your booking page is ready to share — pet parents need nothing more than the link.' },
-  { q: 'Is there a free plan?', a: 'Yes. The Starter plan is free forever — an online booking page, unlimited services and bookings, UPI payments, 24-hour and 1-hour reminders and GST invoices — with a 9% commission per paid appointment. Pro takes appointment commission to 0% and adds WhatsApp automation and growth tools.' },
+  { q: 'Is there a free plan?', a: 'Yes. The Starter plan is free forever — an online booking page, unlimited services and bookings, UPI payments, and 24-hour and 1-hour reminders — with a 9% commission per paid appointment. Pro takes appointment commission to 0% and adds WhatsApp automation and growth tools.' },
 ];
 
 const FOOTER_COLS = [
@@ -289,7 +289,7 @@ export default function Veterinarians() {
   const canonical = `${SITE_URL}/for/veterinarians`;
   const seo = {
     title: 'Appointment Booking Software for Veterinarians & Pet Clinics | Meeticulous',
-    description: 'Meeticulous is appointment booking software for veterinarians and pet clinics in India. Let pet parents book consultations and vaccinations online — fees collected upfront, WhatsApp reminders, GST invoices, 0% commission on Pro. Start free.',
+    description: 'Meeticulous is appointment booking software for veterinarians and pet clinics in India. Let pet parents book consultations and vaccinations online — fees collected upfront, WhatsApp reminders, 0% commission on Pro. Start free.',
     keywords: 'appointment booking software for veterinarians, pet clinic scheduling software india, book vet appointment online, pet vaccination booking, pet vaccination reminder software, veterinary appointment app india, veterinary clinic booking page, animal clinic appointment system',
     ogTitle: 'Your clinic runs on appointments. Let Meeticulous schedule them.',
     ogDescription: 'Pet parents book consultations and vaccinations, pay upfront and get WhatsApp reminders — automatically. A friendly booking page for vets and pet clinics in India.',
@@ -470,7 +470,7 @@ export default function Veterinarians() {
             </div>
           </Reveal>
           <Reveal delay={0.1} className="mt-6 text-center text-sm text-slate-500">
-            Google Calendar busy-time blocking, auto Google Meet links, WhatsApp reminders, and Razorpay payments with automatic GST invoices.
+            Google Calendar busy-time blocking, auto Google Meet links, WhatsApp reminders, and Razorpay payments.
           </Reveal>
           <Reveal delay={0.12} className="mt-8 text-center">
             <Link to="/become-a-host" className="inline-flex items-center gap-2 text-sm font-semibold hover:no-underline" style={{ color: 'var(--ca-primary)' }}>

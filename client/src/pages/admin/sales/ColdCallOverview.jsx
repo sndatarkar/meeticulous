@@ -75,7 +75,7 @@ export default function ColdCallOverview() {
           <Bar value={pct(t.calls, t.target)} />
           <div className="grid grid-cols-3 gap-2 my-4">
             {[['Callbacks', count('callback') + count('later')], ['Retries', count('retry')], ['New', count('new')]].map(([l, n]) => (
-              <div key={l} className="rounded-xl border adm-border p-3"><div className="text-[11px] font-semibold uppercase tracking-wide adm-t3">{l}</div><div className="text-[20px] font-bold adm-t1">{n}</div></div>
+              <div key={l} className="rounded-xl border adm-border p-3"><div className="text-[11px] font-semibold adm-t3">{l}</div><div className="text-[20px] font-bold adm-t1">{n}</div></div>
             ))}
           </div>
           <div className="flex flex-wrap gap-2">
@@ -166,7 +166,7 @@ export default function ColdCallOverview() {
                   ))}
                 </div>
               </div>
-              <div className="text-[11px] font-semibold uppercase tracking-wide adm-t3 mt-4 mb-2">Top objections</div>
+              <div className="text-[11px] font-semibold adm-t3 mt-4 mb-2">Top objections</div>
               {s.objections.length === 0 ? <div className="text-[12.5px] adm-t3">Tag them on the lead page (Objections tab).</div>
                 : s.objections.map((o) => (
                   <div key={o.label} className="flex items-center gap-2 text-[12px] mb-1.5"><span className="adm-t2 w-40 truncate" title={o.label}>{o.label}</span><div className="flex-1"><Bar value={(o.n / maxObj) * 100} color="#fdba74" /></div><b className="adm-t1">{o.n}</b></div>

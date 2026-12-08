@@ -70,6 +70,7 @@ export const NAV = [
       { to: '/dashboard/courses', label: 'Courses', icon: 'nav-courses', visible: (c) => !!c.flags?.course_purchase },
       { to: '/dashboard/memberships', label: 'Memberships', icon: 'nav-memberships', visible: (c) => !!c.flags?.community_memberships },
       { to: '/dashboard/testimonials', label: 'Testimonials', icon: 'nav-testimonials' },
+      { to: '/dashboard/grow/badges', label: 'Badges', icon: 'nav-testimonials' },
       { to: '/dashboard/coupons', label: 'Coupons', icon: 'nav-coupons', visible: (c) => !!c.flags?.coupons },
     ],
   },
@@ -219,6 +220,7 @@ export const NAV_V2 = [
       { to: '/dashboard/grow/page', label: 'Your page', icon: 'nav-profile', matchPrefix: '/dashboard/grow/page' },
       { to: '/dashboard/testimonials', label: 'Reviews', icon: 'nav-testimonials' },
       { to: '/dashboard/referrals', label: 'Refer & earn', icon: 'nav-refer' },
+      { to: '/dashboard/grow/badges', label: 'Badges', icon: 'nav-testimonials', matchPrefix: '/dashboard/grow/badges' },
     ],
   },
   {

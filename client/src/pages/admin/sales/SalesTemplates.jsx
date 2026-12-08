@@ -3,6 +3,8 @@ import { PageHeader, Card, Btn, Badge } from '../../../components/admin/ui';
 import { crmListTemplates, crmCreateTemplate, crmDeleteTemplate } from '../../../services/api';
 import MeetDropdown from '../../../components/ui/MeetDropdown';
 import toast from 'react-hot-toast';
+import { confirmDialog } from '../../../components/admin/ui/ConfirmDialog';
+import { SkeletonRows } from '../../../components/admin/ui/Skeleton';
 
 const CATEGORIES = ['first_outreach', 'follow_up', 'demo', 'trial', 'activation', 'payment', 'winback', 'announcement', 'custom'];
 
@@ -19,7 +21,7 @@ export default function SalesTemplates() {
   useEffect(() => { load(); }, []);
 
   const del = async (id) => {
-    if (!confirm('Remove this template from the picker?')) return;
+    if (!await confirmDialog('Remove this template from the picker?')) return;
     try { await crmDeleteTemplate(id); load(); } catch { toast.error('Failed'); }
   };
 
@@ -31,7 +33,7 @@ export default function SalesTemplates() {
       <PageHeader title="Message Templates" subtitle="Approved WhatsApp templates + reusable emails the team sends from."
         actions={<div className="flex items-center gap-3"><a href="/admin/sales/sequences" className="text-[12px] adm-t2 hover:text-maroon">Sequences →</a><Btn size="sm" onClick={() => setShowNew(true)}>+ New template</Btn></div>} />
 
-      {loading ? <p className="adm-t3">Loading…</p> : (
+      {loading ? <SkeletonRows /> : (
         <>
           <Section title="WhatsApp" note="name = the exact approved AiSensy campaign name" items={wa} onDelete={del} />
           <Section title="Email" note="reusable subject + HTML body" items={email} onDelete={del} />
@@ -46,7 +48,7 @@ export default function SalesTemplates() {
 function Section({ title, note, items, onDelete }) {
   return (
     <div className="mb-8">
-      <h2 className="text-sm font-bold adm-t2 uppercase tracking-wide mb-1">{title} <span className="adm-t3 font-normal">({items.length})</span></h2>
+      <h2 className="text-sm font-bold adm-t2 mb-1">{title} <span className="adm-t3 font-normal">({items.length})</span></h2>
       <p className="text-[11px] adm-t3 mb-3">{note}</p>
       {items.length === 0 ? <Card className="rounded-2xl p-6 text-center adm-t3 text-sm">None yet.</Card> : (
         <div className="space-y-2">

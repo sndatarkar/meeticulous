@@ -77,7 +77,7 @@ export default function AdminGstInvoices() {
           <div className="overflow-x-auto">
             <table className="adm-table w-full text-sm tabular-nums">
               <thead>
-                <tr className="text-[11px] uppercase tracking-wide adm-t3 border-b adm-border">
+                <tr className="text-[11px] adm-t3 border-b adm-border">
                   <th className="text-left px-4 py-3">Invoice</th>
                   <th className="text-left px-4 py-3">Date</th>
                   <th className="text-left px-4 py-3">Buyer</th>
@@ -162,7 +162,7 @@ function InvoiceDetailModal({ detail, onClose }) {
               </div>
             </div>
 
-            <div className="text-[11px] uppercase tracking-wide adm-t3 mb-1">Buyer</div>
+            <div className="text-[11px] adm-t3 mb-1">Buyer</div>
             <div className="text-sm mb-1">{inv.buyer_name}</div>
             <div className="text-xs adm-t3 mb-4">
               {inv.buyer_gstin ? `GSTIN ${inv.buyer_gstin}` : 'No GSTIN'} · POS {inv.place_of_supply || '—'} · SAC {inv.sac_code || '—'}
@@ -180,7 +180,7 @@ function InvoiceDetailModal({ detail, onClose }) {
 
             {!!(detail.issues || []).length && (
               <div className="mb-4">
-                <div className="text-[11px] uppercase tracking-wide adm-t3 mb-2">Issues</div>
+                <div className="text-[11px] adm-t3 mb-2">Issues</div>
                 <div className="flex flex-col gap-2">
                   {detail.issues.map((i, idx) => (
                     <div key={idx} className="flex items-start gap-2">
@@ -192,7 +192,7 @@ function InvoiceDetailModal({ detail, onClose }) {
               </div>
             )}
 
-            <div className="text-[11px] uppercase tracking-wide adm-t3 mb-1">Source record</div>
+            <div className="text-[11px] adm-t3 mb-1">Source record</div>
             <div className="text-xs adm-t2">{detail.source?.type} · {detail.source?.id}{detail.source?.payment_id ? ` · payment ${detail.source.payment_id}` : ''}</div>
           </>
         )}

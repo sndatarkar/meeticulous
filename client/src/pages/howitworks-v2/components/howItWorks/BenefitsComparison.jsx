@@ -15,8 +15,8 @@ const BenefitsComparison = () => {
     const withMeeticulous = [
         { icon: Link2, title: 'One self-service booking link', desc: 'Customers pick a slot themselves—24/7, no messages needed.' },
         { icon: CalendarCheck2, title: 'Real-time availability', desc: 'Your live calendar is always up to date and accurate.' },
-        { icon: BellRing, title: 'Automated reminders', desc: 'SMS and email reminders drastically cut no-shows.' },
-        { icon: Wallet, title: 'Upfront payments', desc: 'Collect full payment or deposits at the time of booking.' },
+        { icon: BellRing, title: 'Automated reminders', desc: 'WhatsApp and email reminders drastically cut no-shows.' },
+        { icon: Wallet, title: 'Upfront payments', desc: 'Collect full payment at the time of booking.' },
         { icon: ShieldCheck, title: 'Conflict-free scheduling', desc: 'Built-in protection means no more double bookings.' },
         { icon: FolderCheck, title: 'Centralized customer records', desc: 'Every customer and their history in one dashboard.' }
     ];

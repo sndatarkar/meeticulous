@@ -22,6 +22,7 @@ import { sessionCan, IC } from '../../components/admin/adminNav';
 import { normalizePlan, getPlanBorderLabel } from '../../utils/themeUtils';
 import { GiftForm } from '../../components/admin/GiftPro';
 import MeetDropdown from '../../components/ui/MeetDropdown';
+import { confirmDialog } from '../../components/admin/ui/ConfirmDialog';
 
 const inr = (n) => `₹${Number(n || 0).toLocaleString('en-IN')}`;
 const fmtDate = (d) => (d ? new Date(d).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : '—');
@@ -244,7 +245,7 @@ const OverviewTab = ({ overview, goTab }) => {
             <span className="adm-t2">Open support tickets</span>
             <Badge tone={(overview?.open_tickets || 0) > 0 ? 'warn' : 'ok'}>{overview?.open_tickets ?? 0}</Badge>
           </div>
-          <p className="text-[12px] font-semibold adm-t3 uppercase tracking-wide mb-2">Red flags</p>
+          <p className="text-[12px] font-semibold adm-t3 mb-2">Red flags</p>
           {(!overview?.red_flags || overview.red_flags.length === 0) ? (
             <p className="adm-t3 text-[12.5px]">None.</p>
           ) : (
@@ -417,7 +418,7 @@ const NotesTab = ({ hostId, active }) => {
     catch { toast.error('Failed'); }
   };
   const del = async (id) => {
-    if (!window.confirm('Delete this note?')) return;
+    if (!await confirmDialog('Delete this note?')) return;
     try { await adminHost360DeleteNote(hostId, id); await refetch(); toast.success('Deleted'); }
     catch { toast.error('Failed'); }
   };
@@ -566,7 +567,7 @@ const DocumentsTab = ({ hostId, active }) => {
     finally { setBusy(false); }
   };
   const remove = async (doc) => {
-    if (!window.confirm(`Delete ${doc.name || 'this document'}? This cannot be undone.`)) return;
+    if (!await confirmDialog(`Delete ${doc.name || 'this document'}? This cannot be undone.`)) return;
     try { await adminHost360DeleteDoc(hostId, doc.id); await refetch(); toast.success('Document deleted'); }
     catch (err) { toast.error(err.response?.data?.message || 'Delete failed'); }
   };
@@ -686,7 +687,7 @@ const Host360Detail = () => {
 
   const handleSuspend = async () => {
     const next = !host.is_banned;
-    if (!window.confirm(`${next ? 'Suspend' : 'Reactivate'} ${host.name}?`)) return;
+    if (!await confirmDialog(`${next ? 'Suspend' : 'Reactivate'} ${host.name}?`)) return;
     try { await adminHost360Suspend(hostId, { suspend: next }); toast.success(next ? 'Suspended' : 'Reactivated'); loadOverview(); }
     catch { toast.error('Failed'); }
   };
@@ -726,7 +727,7 @@ const Host360Detail = () => {
           <tbody>
             <tr>
               {['Status', 'Verification', 'Account manager'].map(h => (
-                <th key={h} className="w-1/3 pb-1 text-left text-[10px] font-semibold adm-t3 uppercase tracking-wide">{h}</th>
+                <th key={h} className="w-1/3 pb-1 text-left text-[10px] font-semibold adm-t3">{h}</th>
               ))}
             </tr>
             <tr>
