@@ -90,7 +90,7 @@ Topbar:        logo (phone) · greeting on Home · Help lifebuoy · avatar   —
 
 ### Home `/user` (mirrors host Today's order)
 1. Topbar greeting: "Good evening, {first name}" (same `greetingFor` as host).
-2. **InsightBand** (blue axolotl on the ee), first matching state wins:
+2. **InsightBand** (Pal, the blue axolotl on the ee), first matching state wins:
    - **Ended session awaiting the guest** (`canConfirm`): "Did your session with {host} happen?"
      → [Yes, it did] [Report a problem]. Most urgent: it's the guest's dispute window before the
      ~24h auto-release.
@@ -138,11 +138,11 @@ phone = pushed screen with back; desktop = page in the shell.
 ### Library `/user/courses` · `/user/memberships`
 - Heading "Library" + `SubNav` tabs. Courses: thumbnail cards, borderless 24px, 2-up desktop /
   1-up phone. Memberships: hairline rows in one card; Cancel keeps `ConfirmSheet` + its copy.
-  Empty state: green sprout.
+  Empty state: Ankur (green sprout).
 
 ### Invoices `/user/invoices`
 One white card, hairline rows: date, what it was for, invoice no., amount, download. Same data
-(`getMyInvoices`) and download path as today. Empty state: orange panda.
+(`getMyInvoices`) and download path as today. Empty state: Rupy (orange panda).
 
 ### Profile `/user/profile`
 Kept form: grouped fields in white cards, 12px-radius controls, one primary Save. Same fields,
@@ -153,7 +153,7 @@ Reviews the guest has left: one card, a row per review (host, service, stars, te
 Same data and edit/delete behaviour as today. Empty state points to Past bookings to review.
 
 ### Rewards `/user/loyalty` — real progress (founder, option A)
-- **InsightBand** (purple star): "You've spent ₹{spent}. ₹{gap} to {next tier}." with a progress
+- **InsightBand** (Tara (purple star)): "You've spent ₹{spent}. ₹{gap} to {next tier}." with a progress
   bar; at the top tier: "You're {tier}." Small print: "Based on your paid bookings."
 - **Tier ladder**: Bronze → Silver → Gold → Platinum with thresholds; the guest's current tier is
   marked, passed tiers ticked.
@@ -172,7 +172,7 @@ Profile, Help, Log out. No plan badge, KYC row or setup checklist.
 
 ## 6. Mascots
 One per screen, in bands and empty states only, never beside a number or in a list row.
-Blue axolotl = Home / Bookings · green sprout = Library · orange panda = Invoices · purple star =
+Pal (Pal, the blue axolotl) = Home / Bookings · Ankur (green sprout) = Library · Rupy (orange panda) = Invoices · Tara (purple star) =
 Rewards. 400px sources in `client/public/about/mascot-*.png`.
 
 ## 7. Build shape (approach A)

@@ -257,7 +257,7 @@ export function startTerritory({ field, canvas, bar, legend }) {
   hud();
   every(hud, 500);
 
-  // Blinks: Pal often (eager), Ankur sometimes, Tara rarely (concentrating); Rupi only naps.
+  // Blinks: Pal often (eager), Ankur sometimes, Tara rarely (concentrating); Rupy only naps.
   if (!reduce) {
     for (const a of agents) {
       if (a.blink) every(() => { a.blinking = true; a.draw(); later(() => { a.blinking = false; a.draw(); }, 140); }, a.blink + Math.random() * 900);

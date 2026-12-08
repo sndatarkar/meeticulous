@@ -36,7 +36,7 @@ const GuestInvoices = () => {
       {error && !invoices ? <KeptError what="invoices" onRetry={load} />
         : !invoices ? <KeptSkeleton rows={3} />
           : invoices.length === 0 ? (
-            <GuestEmpty mascot="orange" title="No invoices yet" sub="Invoices appear here once you have a paid booking." />
+            <GuestEmpty mascot="rupy" title="No invoices yet" sub="Invoices appear here once you have a paid booking." />
           ) : (
             <ul className="divide-y divide-neutral-200 overflow-hidden rounded-[24px] bg-white">
               {invoices.map((inv) => (

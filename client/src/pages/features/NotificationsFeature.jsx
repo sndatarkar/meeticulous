@@ -54,12 +54,12 @@ import PageGuides from '../../components/common/PageGuides';
 import FeatureFaq from '../../components/features/FeatureFaq';
 
 const START = '/become-a-host';
-const INK = '#241B33';        // Gajju deep purple-tinted dark — dominant background
+const INK = '#241B33';        // Tara deep purple-tinted dark — dominant background
 const INK_2 = '#2F2442';      // raised cards on dark
-const PAPER = '#F6E3C6';      // Gajju cream — light text on dark + light section bg
-const PURPLE = '#8E5BC7';     // Gajju primary purple — solid fills (buttons, selected) + accent on light
+const PAPER = '#F6E3C6';      // Tara cream — light text on dark + light section bg
+const PURPLE = '#8E5BC7';     // Tara primary purple — solid fills (buttons, selected) + accent on light
 const GREEN = '#B794DB';      // light purple — accent text / icons on the dark sections
-const GREEN_INK = '#8E5BC7';  // Gajju purple — accent text on the light sections
+const GREEN_INK = '#8E5BC7';  // Tara purple — accent text on the light sections
 const CHAT_BG = '#0B141A';    // phone mock: chat wallpaper
 const CHAT_BUBBLE = '#1F2C33'; // phone mock: header + bubbles
 const CHAT_TEXT = '#E9EDEF';  // phone mock: text

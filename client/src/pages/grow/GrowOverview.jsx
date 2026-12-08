@@ -92,7 +92,7 @@ export default function GrowOverview() {
 
   return (
     <GrowShell sub="More people to your page, and more proof on it.">
-      <InsightBand mascot="green" compact className="sm:py-5" eyebrow="Grow"
+      <InsightBand mascot="ankur" compact className="sm:py-5" eyebrow="Grow"
         title={<>{band.title[0]} <em className={serif}>{band.title[1]}</em></>}
         sub={band.sub} actions={actions} />
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-3 lg:gap-4">

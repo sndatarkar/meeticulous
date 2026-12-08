@@ -34,7 +34,7 @@ const FEATURES = {
   premium: ["0% commission on appointments, no limit", "4% on products, courses & memberships", "Client CRM + full history", "Day-21 rebook automation", "Priority support"],
 };
 
-const PLAN_MASCOTS = { free: ["green"], premium: ["orange", "purple"] };
+const PLAN_MASCOTS = { free: ["ankur"], premium: ["rupy", "tara"] };
 
 const inr0 = (n) =>
   "₹" + new Intl.NumberFormat("en-IN", { maximumFractionDigits: 0 }).format(Number(n) || 0);
@@ -200,8 +200,8 @@ function PlanCard({ result, cycle, proAdvantage }) {
           <p className="earnings-plan__position">{POSITION[plan.key]}</p>
         </div>
         <div className="earnings-plan__art" aria-hidden="true">
-          {PLAN_MASCOTS[plan.key].map((color) => (
-            <img key={color} src={`/about/mascot-${color}.png`} alt="" loading="lazy" />
+          {PLAN_MASCOTS[plan.key].map((name) => (
+            <img key={name} src={`/about/mascot-${name}.png`} alt="" loading="lazy" />
           ))}
         </div>
       </div>

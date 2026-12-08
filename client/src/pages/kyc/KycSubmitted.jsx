@@ -4,7 +4,7 @@ import { Video } from 'lucide-react';
 export default function KycSubmitted() {
   return (
     <section className="flex flex-col items-center rounded-[24px] bg-white px-6 py-10 text-center">
-      <img src="/about/mascot-orange.png" alt="" className="h-24 w-24 object-contain" />
+      <img src="/about/mascot-rupy.png" alt="" className="h-24 w-24 object-contain" />
       <h2 className="mb-0 mt-3 font-display text-[20px] font-bold tracking-[-0.02em] text-ink sm:text-[22px]">Sent for review</h2>
       <p className="mb-6 mt-2 max-w-sm text-[14px] text-muted">
         We&apos;re checking your details. A short video KYC call gets you approved faster.
