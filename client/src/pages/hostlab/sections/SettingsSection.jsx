@@ -104,7 +104,7 @@ const Account = () => {
 const Plan = () => {
   // A year against a year. Comparing one month's commission with Pro's annual
   // price made Pro look twelve times more expensive than it is.
-  const wouldOwe = Math.round(mock.YEAR_REVENUE * 0.05);
+  const wouldOwe = Math.round(mock.YEAR_REVENUE * 0.09);
   return (
     <div className="flex flex-col gap-2.5">
       <Panel title="Your plan" subtitle="Last 12 months">
@@ -123,7 +123,7 @@ const Plan = () => {
         </div>
         <ul className="mt-2.5 flex flex-col gap-1.5 text-[11.5px]">
           {[
-            ['Commission you would have paid on Starter (5%)', inr(wouldOwe)],
+            ['Commission you would have paid on Starter (9%)', inr(wouldOwe)],
             ['What Pro costs a year', inr(mock.PRO_YEARLY)],
             ['You are ahead by', inr(wouldOwe - mock.PRO_YEARLY)],
           ].map(([k, v], i) => (

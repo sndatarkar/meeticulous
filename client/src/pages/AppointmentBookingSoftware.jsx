@@ -505,9 +505,9 @@ export default function AppointmentBookingSoftware() {
               Free online appointment booking software — <span className="text-primary-cta">not a trial.</span>
             </Reveal>
             <Reveal as="p" delay={0.05} className="mt-4 max-w-md text-neutral-500">
-              Start on the free Starter plan with unlimited services and bookings. You pay 9% only
-              when a client actually pays you, and nothing when they don't. Ready to keep every
-              rupee? Pro removes the commission for about ₹3 a day.
+              Start on the free Starter plan with unlimited services and bookings. You pay 9% Meeticulous
+              platform commission only when a client actually pays you, and nothing when they don't. Pro
+              drops paid appointment commission to 0% for about ₹3.28 a day.
             </Reveal>
             <Reveal delay={0.1} className="mt-6 space-y-3">
               {["Unlimited services & bookings on the free plan", "Upfront UPI & card payments", "WhatsApp + email reminders", "GST invoices and bank payouts"].map((t) => (

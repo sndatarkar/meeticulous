@@ -119,10 +119,10 @@ export const FAQ = [
   { q: 'Is Calendly free?', a: `Yes. Calendly has a free plan with ${CAL_FREE}, according to its pricing page (checked ${CHECKED_LABEL}). Taking payments isn't part of it: Calendly lists payments through Stripe or PayPal on paid plans. Meeticulous's ${FREE_PLAN.name} plan is also free, with unlimited services and bookings and UPI payments, and a ${COMMISSION.free} commission on paid bookings.` },
   { q: 'Does Calendly support UPI payments?', a: `No. Calendly's pricing page lists ${C.payments}, and UPI isn't one of the options. Meeticulous takes UPI and cards through Razorpay inside the booking flow on both of its plans, so your client pays when they book and gets a GST invoice for the payment.` },
   { q: 'How much does Calendly cost in India?', a: `Calendly's paid plans start at ${C.paidFrom}, and it publishes prices in ${C.currency}, not rupees. There is also a free plan with ${CAL_FREE}. Meeticulous is priced in rupees with GST included: ${FREE_PLAN.name} is ₹0 and ${PREMIUM_PLAN.name} is ${inr(PREMIUM_PLAN.monthly)} a month or ${inr(PREMIUM_PLAN.yearly)} a year.` },
-  { q: "What's the cheapest Calendly alternative for India?", a: `Meeticulous starts at ₹0 a month. Its ${FREE_PLAN.name} plan includes unlimited services and bookings, UPI payments and GST invoices, with a ${COMMISSION.free} commission on paid bookings. ${PREMIUM_PLAN.name} costs ${inr(PREMIUM_PLAN.monthly)} a month and takes ${COMMISSION.premium} commission. On both plans your client pays a flat ${inr(BOOKING_FEE)} booking fee, GST included, on paid bookings of ₹300+.` },
+  { q: "What's the cheapest Calendly alternative for India?", a: `Meeticulous starts at ₹0 a month. Its ${FREE_PLAN.name} plan includes unlimited services and bookings, UPI payments and GST invoices, with a ${COMMISSION.free} commission on paid bookings. ${PREMIUM_PLAN.name} costs ${inr(PREMIUM_PLAN.monthly)} a month and takes ${COMMISSION.premium} Meeticulous platform commission. On both plans your client pays a flat ${inr(BOOKING_FEE)} Platform Fee, GST included, on paid bookings of ₹300+.` },
   { q: 'Can I move from Calendly to Meeticulous?', a: 'Yes. Sign in with Google, set up each Calendly event type as a service with its price and your weekly availability, then share your new booking link wherever your Calendly link was. Paid services start at ₹100. To receive payments, complete a one-time KYC so payouts reach your Indian bank account.' },
   { q: 'Does Meeticulous send GST invoices?', a: `Yes, on both plans. Every paid booking generates a GST invoice for your client automatically, so you don't type receipts or collect payment screenshots. It comes with ${FREE_PLAN.name} and ${PREMIUM_PLAN.name} alike, with nothing extra to buy. Calendly's pricing page doesn't list GST invoicing (checked ${CHECKED_LABEL}).` },
-  { q: 'Does Meeticulous take a commission?', a: `${FREE_PLAN.name} takes ${COMMISSION.free} per paid appointment and ${PREMIUM_PLAN.name} takes ${COMMISSION.premium}. On every paid booking the client pays a ${inr(BOOKING_FEE)} booking fee (GST included, appointments of ₹300+), the gateway charge (about 2%) is passed through at cost, and TDS 0.1% (plus 0.5% TCS if GST-registered) is deducted on payout. On ${inr(EXAMPLE_PRICE)} on ${PREMIUM_PLAN.name} you receive ${EXAMPLE_PAYOUT}.` },
+  { q: 'Does Meeticulous take a commission?', a: `${FREE_PLAN.name} takes ${COMMISSION.free} per paid appointment and ${PREMIUM_PLAN.name} takes ${COMMISSION.premium} Meeticulous platform commission. On every paid booking the client pays a ${inr(BOOKING_FEE)} Platform Fee (GST included, appointments of ₹300+); the indicative gateway charge (~2%) and statutory TDS 0.1% (plus 0.5% TCS if GST-registered) apply separately. On ${inr(EXAMPLE_PRICE)} on ${PREMIUM_PLAN.name}, indicative payout is ${EXAMPLE_PAYOUT}.` },
   { q: 'Does Calendly send WhatsApp reminders?', a: `Calendly's pricing page doesn't list WhatsApp reminders (checked ${CHECKED_LABEL}). Meeticulous sends WhatsApp reminders on ${PREMIUM_PLAN.name}. On the free ${FREE_PLAN.name} plan they're included for your first 2 months, then reminders go by email. Booking confirmations go out by email and WhatsApp on both plans.` },
 ];
 
@@ -299,14 +299,14 @@ function TwoCheckouts() {
               <StepRow title="Your details">Name and contact details</StepRow>
               <StepRow n={3} title={`Pay ${inr(EXAMPLE_TOTAL, 2)}`} state="pay">
                 <PayTiles options={[['UPI', true], ['Card', false]]} />
-                <div className="mt-2 text-xs">{inr(EXAMPLE_PRICE)} session + {inr(BOOKING_FEE, 2)} booking fee, GST included</div>
+                <div className="mt-2 text-xs">{inr(EXAMPLE_PRICE)} session + {inr(BOOKING_FEE, 2)} Platform Fee, GST included</div>
               </StepRow>
               <StepRow title="GST invoice sent">
                 <div className={`mt-1 rounded-[16px] border border-dashed ${RULE} bg-white p-2.5 text-xs`}>
                   <div className={`mb-1 flex items-center gap-1.5 font-semibold ${INK}`}><Receipt size={13} aria-hidden /> Tax invoice</div>
                   <div className="flex justify-between"><span>Session</span><span className="tabular-nums">{inr(EXAMPLE_PRICE, 2)}</span></div>
-                  <div className="flex justify-between"><span>Booking fee</span><span className="tabular-nums">{inr(BOOKING_FEE_TAXABLE, 2)}</span></div>
-                  <div className="flex justify-between"><span>GST on fee (18%)</span><span className="tabular-nums">{inr(BOOKING_FEE_GST, 2)}</span></div>
+                  <div className="flex justify-between"><span>Platform Fee (ex-GST)</span><span className="tabular-nums">{inr(BOOKING_FEE_TAXABLE, 2)}</span></div>
+                  <div className="flex justify-between"><span>GST on Platform Fee (18%, incl.)</span><span className="tabular-nums">{inr(BOOKING_FEE_GST, 2)}</span></div>
                   <div className={`mt-1 flex justify-between border-t ${RULE} pt-1 font-semibold ${INK}`}><span>Paid in total</span><span className="tabular-nums">{inr(EXAMPLE_TOTAL, 2)}</span></div>
                 </div>
               </StepRow>

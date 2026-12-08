@@ -6,9 +6,10 @@ import {
   FREE_PLAN,
   PREMIUM_PLAN,
   PREMIUM_ANNUAL_SAVING,
-  PREMIUM_YEARLY_PER_MONTH,
+  PREMIUM_YEARLY_MONTHLY_EQUIV,
   PREMIUM_PLAN_USD,
   PREMIUM_USD_YEARLY_PER_MONTH,
+  STARTER_COMMISSION_PCT,
 } from "../../data/plans";
 import { getPricingRegion } from "../../lib/pricingRegion";
 
@@ -206,7 +207,7 @@ export default function BlogSeoPricing({ startLabel = "Get Started - Free" }) {
   const period = yearly ? "year" : "month";
   const amount = yearly ? prices.yearly : prices.monthly;
   const locale = intl ? "en-US" : "en-IN";
-  const monthlyEquivalent = intl ? PREMIUM_USD_YEARLY_PER_MONTH.toFixed(2) : PREMIUM_YEARLY_PER_MONTH;
+  const monthlyEquivalent = intl ? PREMIUM_USD_YEARLY_PER_MONTH.toFixed(2) : PREMIUM_YEARLY_MONTHLY_EQUIV;
   const taxNote = intl ? "USD" : "incl. GST";
   const proNote = yearly
     ? `Equivalent to ${currency}${monthlyEquivalent}/month · ${taxNote}`
@@ -225,7 +226,7 @@ export default function BlogSeoPricing({ startLabel = "Get Started - Free" }) {
         locale={locale}
         suffix={`/ ${period}`}
         note={proNote}
-        cta={intl ? "Get early access" : "Go Pro — keep every rupee"}
+        cta={intl ? "Get early access" : "Start on Pro"}
         ctaTo={intl ? "/contact" : ROUTE_START}
         yearly={yearly}
         onToggle={setYearly}
@@ -238,7 +239,7 @@ export default function BlogSeoPricing({ startLabel = "Get Started - Free" }) {
         currency={currency}
         locale={locale}
         suffix="/ forever"
-        note="We take 9% only when you get paid. Nothing when you don't."
+        note={`We take ${STARTER_COMMISSION_PCT}% Meeticulous platform commission only when you get paid. Nothing when you don't.`}
         cta={startLabel}
         ctaTo={ROUTE_START}
         chip="Always free"

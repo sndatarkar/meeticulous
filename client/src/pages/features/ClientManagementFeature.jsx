@@ -337,7 +337,7 @@ function PlanLens() {
     ['History, total spent and notes', `For those ${FREE_CRM_CLIENTS}`, 'For everyone'],
     ['CSV export', `Those ${FREE_CRM_CLIENTS}`, 'Your whole list'],
     ['Search, sort and Lapsed filter', 'Included', 'Included'],
-    ['Commission on bookings', '5%', '0%'],
+    ['Commission on bookings', '9%', '0% Meeticulous platform commission'],
     ['Price', '₹0', `₹${PREMIUM_PLAN.monthly}/mo or ₹${PREMIUM_PLAN.yearly.toLocaleString('en-IN')}/yr`],
   ];
 
