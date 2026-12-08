@@ -1007,16 +1007,18 @@ const getGuestBookings = async (req, res) => {
 // records analytics. Used by the session handler (cancelBooking) AND the
 // token-authorized manage-booking path (manageBookingController). Returns the
 // updated row; throws on a DB error (callers wrap in try/catch).
-//   cancelledBy : 'host' | 'guest' (for analytics).
+//   cancelledBy : 'host' | 'guest' — saved to bookings.cancelled_by (v3.235) and
+//                 used for analytics and the host "Needs Improvement" badge.
 //   actorUserId : the acting user id, or null for an anonymous manage-link guest.
 //                 The party that is NOT the actor gets the in-app notification.
 const cancelBookingRecord = async (booking, { cancelledBy, actorUserId = null } = {}) => {
   const cancelUpdate = { status: "cancelled", settlement_status: "cancelled", cancelled_at: new Date().toISOString(), updated_at: new Date().toISOString() };
+  if (cancelledBy === "host" || cancelledBy === "guest") cancelUpdate.cancelled_by = cancelledBy;
   let { data, error } = await supabaseAdmin
     .from("bookings").update(cancelUpdate).eq("id", booking.id).select().single();
   // P3-2: cancelled_at is added by v3.104; on a DB without it yet, retry minimally.
   if (error && /Could not find the|column.*does not exist/i.test(error.message)) {
-    const { cancelled_at: _ca, ...core } = cancelUpdate;
+    const { cancelled_at: _ca, cancelled_by: _cb, ...core } = cancelUpdate;
     ({ data, error } = await supabaseAdmin.from("bookings").update(core).eq("id", booking.id).select().single());
   }
   if (error) throw error;
@@ -2286,7 +2288,7 @@ const expireStalePendingBookings = async () => {
       .select("id")
       .limit(PENDING_REAP_BATCH);
 
-  let { data, error } = await reap({ cancelled_at: nowIso });
+  let { data, error } = await reap({ cancelled_at: nowIso, cancelled_by: "system" });
   // Legacy DB without a cancelled_at column: retry with the minimal update.
   if (error && /Could not find the|column.*does not exist/i.test(error.message)) {
     ({ data, error } = await reap({}));
