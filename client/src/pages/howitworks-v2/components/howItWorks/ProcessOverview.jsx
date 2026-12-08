@@ -44,7 +44,7 @@ const steps = [
     {
         icon: IndianRupee,
         title: 'Get paid',
-        desc: 'Collect full payments or deposits during the booking process.',
+        desc: 'Collect full payment during the booking process.',
         color: '#3B82F6',
         softColor: '#EEF6FF',
     },
