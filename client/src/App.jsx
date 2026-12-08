@@ -1160,9 +1160,11 @@ function App() {
         </Routes>
       </Suspense>
       {!GUIDES_IN_PAGE.test(location.pathname) && <PageGuides pathname={location.pathname} />}
-      {!isProductPage && !serviceChrome && (footerMode === 'minimal'
+      {/* The product/service chrome drops only the default footer: a not-found
+          state's minimal footer (useMinimalFooter) still renders there. */}
+      {footerMode === 'minimal'
         ? !chromeHidden && !location.pathname.startsWith('/admin') && <Footer variant="minimal" />
-        : !hideFooter && <Footer variant={isBookingPage ? 'minimal' : 'full'} showSignupCta={!/^\/(?:how-it-works|enterprise)\/*$/i.test(location.pathname)} />)}
+        : !isProductPage && !serviceChrome && !hideFooter && <Footer variant={isBookingPage ? 'minimal' : 'full'} showSignupCta={!/^\/(?:how-it-works|enterprise)\/*$/i.test(location.pathname)} />}
       </RouteErrorBoundary>
       {!hideBot && (
         <Suspense fallback={null}>

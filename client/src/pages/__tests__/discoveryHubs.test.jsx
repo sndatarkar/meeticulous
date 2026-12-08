@@ -57,7 +57,7 @@ test('Book A Sloth comparison shows both plans and links back to the hub', () =>
 
 test('Book A Sloth pricing switches both plans to yearly billing', () => {
   renderAt(BookASlothVsMeeticulous);
-  const pricing = within(screen.getByRole('region', { name: 'Compare the zero-commission plans' }));
+  const pricing = within(screen.getByRole('region', { name: 'Compare the paid plans' }));
   const yearly = pricing.getByRole('button', { name: 'Yearly' });
   fireEvent.click(yearly);
   expect(yearly.getAttribute('aria-pressed')).toBe('true');

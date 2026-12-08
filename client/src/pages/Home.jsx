@@ -1205,7 +1205,7 @@ const Home = () => {
           </Reveal>
 
           <Reveal delay={0.12} className="mt-8">
-            <BlogSeoPricing startLabel="Get Started - Free" compactFeatures proFirst />
+            <BlogSeoPricing startLabel="Get Started - Free" />
           </Reveal>
 
           <p className="mt-8 text-center">

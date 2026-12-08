@@ -45,7 +45,7 @@ import PageGuides from '../../components/common/PageGuides';
 import FeatureFaq from '../../components/features/FeatureFaq';
 
 const START = '/become-a-host';
-const PINK = '#E8772E';      // Duggu orange — accent; highlights, stars, checks, glow
+const PINK = '#E8772E';      // Rupy orange — accent; highlights, stars, checks, glow
 const PINK_INK = '#CC6220';  // dark orange for text / fills on white and light cream (AA)
 const BLUSH = '#FBF4EA';     // very light cream surface
 const PLUM = '#3A1E10';      // dark brown base under the photo tint and final CTA
