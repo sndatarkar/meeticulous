@@ -1,3 +1,9 @@
+---
+last_verified: 2026-12-09
+verified_against: client/src/App.jsx
+product_area: reviews
+---
+
 # Leaving a review
 
 ## When you can review
@@ -12,7 +18,7 @@ You can leave **one review per booking.** If you've already reviewed it, you'll 
 
 ## Where to find it
 
-Go to your [My Bookings](/my-bookings) page (or your [Reviews](/reviews) page for ones you've left), open the completed booking, and use the review option there.
+Go to your [My Bookings](/user/my-bookings) page (or your [Reviews](/user/reviews) page for ones you've left), open the completed booking, and use the review option there.
 
 ## The host can review you too
 
@@ -32,7 +38,7 @@ Reviews go both ways on Meeticulous — after a completed booking, the host can 
 
 **Do I have to give a rating?** Yes — the rating (1–5) is part of submitting a review; it isn't rating-only or comment-only, they go together.
 
-**Where do I manage my reviews?** From your [My Bookings](/my-bookings) page (or [Reviews](/reviews) for ones you've left) — open the completed booking to add or edit.
+**Where do I manage my reviews?** From your [My Bookings](/user/my-bookings) page (or [Reviews](/user/reviews) for ones you've left) — open the completed booking to add or edit.
 
 **My review isn't showing / the option is missing.** The booking may not be completed yet. If it's completed and you still can't submit or edit, refresh, then contact Meeticulous Support.
 
