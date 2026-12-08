@@ -145,7 +145,7 @@ const BookingBand = ({ focus, onOpen }) => {
     ? `On now · until ${fmtTime(endOf(b).toISOString())}`
     : `Next booking · ${isToday ? 'today' : whenWord(b.scheduled_at)}`;
   return (
-    <InsightBand mascot="blue" compact className="sm:py-5" eyebrow={eyebrow}
+    <InsightBand mascot="pal" compact className="sm:py-5" eyebrow={eyebrow}
       title={<>{b.guest_name || 'Guest'} <em className={serif}>at {fmtTime(b.scheduled_at)}</em></>}
       sub={(
         <span className="mt-1 flex flex-wrap gap-1.5">
@@ -174,7 +174,7 @@ const ProAdBand = ({ proPlan, go }) => {
   // Same display rule as the upgrade page: GST-inclusive (server is authoritative).
   const price = monthly ? `${inr(Math.round(monthly * 1.18))}/month` : annual ? `${inr(Math.round(annual * 1.18))}/year` : null;
   return (
-    <InsightBand mascot="purple" compact className="sm:py-5" eyebrow="Meeticulous Pro"
+    <InsightBand mascot="tara" compact className="sm:py-5" eyebrow="Meeticulous Pro"
       title={<>Your calendar is open. <em className={serif}>Fill it faster.</em></>}
       sub={(
         <span className="mt-1 flex flex-col gap-1">
@@ -196,7 +196,7 @@ const GrowBand = ({ username, views, onCopy }) => {
   const url = username ? `${window.location.origin}/${username}` : null;
   const share = url ? `https://wa.me/?text=${encodeURIComponent(`Book a session with me: ${url}`)}` : null;
   return (
-    <InsightBand mascot="green" compact className="sm:py-5" eyebrow="Your calendar is open"
+    <InsightBand mascot="ankur" compact className="sm:py-5" eyebrow="Your calendar is open"
       title={<>Nothing booked yet. <em className={serif}>Let&apos;s change that.</em></>}
       sub={views ? `${views.toLocaleString('en-IN')} people have seen your page. Put your link where your audience already is.` : 'Put your link where your audience already is: bio, WhatsApp status, email signature.'}
       actions={(
@@ -555,17 +555,17 @@ const TodayV2 = () => {
   const pageTo = user?.username ? `/${user.username}` : PROFILE_TO;
 
   // Mascot art in each metric's empty right side, by domain (founder call,
-  // 2026-11-25): orange = money, purple = insights, blue = bookings, green = growth.
+  // 2026-11-25): Rupy = money, Tara = insights, Pal = bookings, Ankur = growth.
   // Decorative — the label carries the meaning.
   const art = (who) => <img src={`/about/mascot-${who}.png`} alt="" className="h-20 w-20 object-contain lg:h-24 lg:w-24" />;
   const metrics = [
-    <Tile key="money" {...moneyTile} art={art('orange')} onClick={() => go('/dashboard/payments/payouts')} />,
+    <Tile key="money" {...moneyTile} art={art('rupy')} onClick={() => go('/dashboard/payments/payouts')} />,
     <Tile key="month" label="This month" value={money(thisMonth)} delta={delta ?? undefined} deltaLabel="vs last month"
-      hint="Paid bookings" art={art('purple')} onClick={() => go('/dashboard/intelligence/revenue')} />,
+      hint="Paid bookings" art={art('tara')} onClick={() => go('/dashboard/intelligence/revenue')} />,
     <Tile key="upcoming" label="Upcoming" value={upcomingList.length} hint={next ? `Next: ${fmtDayFull(next.scheduled_at)}` : 'Nothing scheduled'}
-      art={art('blue')} onClick={() => go('/dashboard/bookings')} />,
+      art={art('pal')} onClick={() => go('/dashboard/bookings')} />,
     <Tile key="views" label="Page views" value={views == null ? null : views.toLocaleString('en-IN')} note="Not tracked yet" hint="Your public page"
-      art={art('green')} onClick={() => go(pageTo)} />,
+      art={art('ankur')} onClick={() => go(pageTo)} />,
   ];
 
   const loading = status === 'loading';

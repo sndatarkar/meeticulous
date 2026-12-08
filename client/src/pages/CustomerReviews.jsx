@@ -68,7 +68,7 @@ const CustomerReviews = () => {
 
       {loading ? <KeptSkeleton rows={3} />
         : count === 0 ? (
-          <GuestEmpty mascot="blue" title="No reviews yet"
+          <GuestEmpty mascot="pal" title="No reviews yet"
             sub={tab === "hosting"
               ? "Guests can leave a review after a completed session with you. They'll show up here."
               : "After your sessions, hosts can leave a rating and a note about you. They'll show up here."}

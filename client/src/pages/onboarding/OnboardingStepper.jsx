@@ -1,4 +1,4 @@
-import { X } from 'lucide-react';
+import { ChevronLeft, X } from 'lucide-react';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
@@ -23,7 +23,8 @@ export const Wordmark = ({ className = '' }) => (
   </span>
 );
 
-const OnboardingStepper = ({ current }) => {
+// `onBack` (optional) shows an app-style back button for in-screen sub-steps.
+const OnboardingStepper = ({ current, onBack }) => {
   const step = Math.min(Math.max(current, 1), STEPS.length);
   const label = step === 3 ? 'Done · You’re live' : `Step ${step} of 2 · ${STEPS[step - 1]}`;
 
@@ -53,7 +54,11 @@ const OnboardingStepper = ({ current }) => {
   return (
     <div className="sticky top-0 z-30 border-b border-black/5 bg-white/90 pt-[env(safe-area-inset-top)] backdrop-blur">
       <div className="mx-auto flex max-w-6xl items-center gap-4 px-5 py-3 sm:gap-6 sm:px-8">
-        <Wordmark className="hidden sm:inline-flex" />
+        {onBack ? (
+          <button type="button" onClick={onBack} aria-label="Back" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-black/10 bg-white text-ink hover:bg-pink-50">
+            <ChevronLeft className="h-5 w-5" />
+          </button>
+        ) : <Wordmark className="hidden sm:inline-flex" />}
 
         <div className="min-w-0 flex-1">
           <div className="mb-1.5 flex items-center justify-between gap-3 text-xs">
