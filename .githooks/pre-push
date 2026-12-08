@@ -79,7 +79,14 @@ if [ "$RUN_CLIENT" = 1 ]; then
     # the command substitution aborted the hook with no output and blocked an
     # otherwise test-free push. Tolerate the empty match and fall through to skip.
     SRC_FILES=$(echo "$CLIENT_FILES" | grep -E '\.(jsx?|tsx?|css)$' || true)
-    if [ -n "$SRC_FILES" ]; then
+    # Windows caps a command line at ~8K characters. A big push (a train merged into
+    # a feature branch, a site-wide sweep) lists hundreds of files and npx dies with
+    # "The command line is too long", blocking the push (3 times on 2026-12-08). Past
+    # ~6K characters, run the full suite instead: stricter, and it always fits.
+    if [ -n "$SRC_FILES" ] && [ "${#SRC_FILES}" -gt 6000 ]; then
+      echo "pre-push: too many changed client files for one command line — running full CLIENT suite (vitest)…"
+      ( cd client && npx vitest run --maxWorkers=2 )
+    elif [ -n "$SRC_FILES" ]; then
       echo "pre-push: running CLIENT tests related to your changes (vitest related)…"
       ( cd client && npx vitest related --run --passWithNoTests $SRC_FILES )
     else
