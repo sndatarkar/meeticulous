@@ -623,6 +623,8 @@ const SCHEDULED_JOBS = [
   { name: 'pro-taste-nudges', min: 6 * 60, when: () => { const h = require('./services/crm/coldCallRules').istHour(); return h >= 10 && h < 19; }, run: () => require('./services/proTasteNudges').processProTasteNudges() },
   // Founding-100: founder alert at 90/100 paying Pro + one "spots low" email to earning free hosts at <=20 left.
   { name: 'founding-spots', min: 24 * 60, when: () => { const h = require('./services/crm/coldCallRules').istHour(); return h >= 10 && h < 19; }, run: async () => { await require('./services/foundingSpots').checkFoundingMilestones(); const r = await require('./services/upgradeNudge').sendFoundingSpotsLow(); if (r.sent) console.log(`Founding spots low: ${r.sent} sent`); } },
+  // Starter → Pro emails 2 + 4 (+3 / +12 days after the commission nudge). Flag `pro_upgrade_followups`, ships OFF.
+  { name: 'pro-upgrade-followups', min: 24 * 60, when: () => { const h = require('./services/crm/coldCallRules').istHour(); return h >= 10 && h < 19; }, run: async () => { const r = await require('./services/upgradeNudge').sendUpgradeFollowUps(); if (r.sent) console.log(`Pro upgrade follow-ups: ${r.sent} sent`); } },
   { name: 'weekly-recap', min: 24 * 60, run: async () => { const r = await require('./services/weeklyHostRecap').sendWeeklyRecaps(); if (r.sent) console.log(`Weekly recap: ${r.sent} sent, ${r.skipped} skipped`); } },
   { name: 'support-insights-digest', min: 24 * 60, run: async () => { const r = await require('./services/supportInsightsDigest').sendWeeklyInsightsDigest(); if (r.sent) console.log(`Support digest: sent to ${r.recipients} recipient(s)`); } },
   // Support hours only: a breach crossed after the last run of the day is alerted at the next open.
