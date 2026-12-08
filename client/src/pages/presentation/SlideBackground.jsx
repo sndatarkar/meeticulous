@@ -3,6 +3,8 @@
 // (visible at the edges, fades out behind text), plus two floating brand shapes.
 // Light-only, low-contrast — decoration, never competing with the message.
 
+import { DEFAULT_THEME_COLOR } from '../../utils/themeUtils';
+
 const FADE = 'radial-gradient(78% 82% at 50% 44%, transparent 26%, #000 82%)';
 
 function Tile({ pattern, accent, uid }) {
@@ -35,7 +37,7 @@ function Rings({ accent }) {
   );
 }
 
-export default function SlideBackground({ pattern = 'dots', accent = '#960D32', uid = 'x' }) {
+export default function SlideBackground({ pattern = 'dots', accent = DEFAULT_THEME_COLOR, uid = 'x' }) {
   const soft = `${accent}14`; // ~8% alpha hex
   return (
     <div className="absolute inset-0 overflow-hidden" style={{ background: '#F8FAFC' }} aria-hidden="true">

@@ -52,7 +52,7 @@ const faceOf = (value, options, multi, empty) => {
 /** One filter control. Shows its value when set; the ✕ clears it in place. */
 export const Filter = ({
   label, value, options, onChange,
-  multi = false, align = 'left', width = 'w-56', empty = 'all', icon: Icon,
+  multi = false, align = 'left', width = 'w-56', empty = 'all', icon: Icon, fieldPlaceholder,
 }) => {
   const [open, setOpen, ref] = usePopover();
   const face = faceOf(value, options, multi, empty);
@@ -64,18 +64,26 @@ export const Filter = ({
   };
 
   return (
-    <div ref={ref} className="relative shrink-0">
+    <div ref={ref} className="relative min-w-0 shrink-0">
+      {fieldPlaceholder && <span className="mb-1.5 block text-xs font-semibold text-ink/75">{label}</span>}
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
         aria-haspopup="listbox"
-        className={cn(CTRL, active ? ON : REST)}
+        aria-label={fieldPlaceholder ? `${label}: ${face ?? fieldPlaceholder}` : undefined}
+        className={cn(CTRL, active ? ON : REST, fieldPlaceholder && 'h-10 w-full justify-between rounded-md px-3 text-xs text-maroon')}
       >
         {Icon && <Icon className="h-3.5 w-3.5 shrink-0 opacity-70" strokeWidth={2.4} />}
-        <span className={active ? 'text-maroon/55' : 'text-ink/40'}>{label}</span>
-        {active && <span className="max-w-[110px] truncate">{face}</span>}
-        {active ? (
+        {fieldPlaceholder ? (
+          <span className="min-w-0 truncate">{face ?? fieldPlaceholder}</span>
+        ) : (
+          <>
+            <span className={active ? 'text-maroon/55' : 'text-ink/40'}>{label}</span>
+            {active && <span className="max-w-[110px] truncate">{face}</span>}
+          </>
+        )}
+        {active && !fieldPlaceholder ? (
           <span
             role="button"
             tabIndex={-1}
@@ -86,7 +94,7 @@ export const Filter = ({
             <X className="h-3 w-3" strokeWidth={3} />
           </span>
         ) : (
-          <ChevronDown className="h-3.5 w-3.5 opacity-55" strokeWidth={2.6} />
+          <ChevronDown className="h-3.5 w-3.5 shrink-0 opacity-70" strokeWidth={2.6} />
         )}
       </button>
 
@@ -95,7 +103,8 @@ export const Filter = ({
           role="listbox"
           aria-multiselectable={multi || undefined}
           className={cn(
-            'absolute z-50 mt-1 max-h-[300px] overflow-y-auto overflow-x-hidden rounded-sm border-2 border-neutral-200 bg-white py-1 dash-elev-3',
+            'z-50 mt-1 max-h-[300px] overflow-y-auto overflow-x-hidden rounded-sm border-2 border-neutral-200 bg-white py-1 dash-elev-3',
+            fieldPlaceholder ? 'static' : 'absolute',
             width,
             align === 'right' ? 'right-0' : 'left-0',
           )}

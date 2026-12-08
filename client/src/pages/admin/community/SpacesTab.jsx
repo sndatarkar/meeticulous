@@ -5,7 +5,7 @@ import { Btn, Card, Skeleton } from '../../../components/admin/ui';
 import { canModerate, errMsg } from './shared';
 import MeetDropdown from '../../../components/ui/MeetDropdown';
 
-const fld = 'border adm-border rounded-lg px-3 py-2 text-[12.5px] outline-none focus:ring-2 focus:ring-[#960D32]/30';
+const fld = 'border adm-border rounded-lg px-3 py-2 text-[12.5px] outline-none focus:ring-2 focus:ring-maroon/30';
 
 function SpaceForm({ s, can }) {
   const [f, setF] = useState({ name: s.name, description: s.description || '', post_policy: s.post_policy, reply_policy: s.reply_policy });

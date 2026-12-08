@@ -1,15 +1,14 @@
 import { useEffect } from "react";
-import { Link } from "react-router-dom";
 import useUtm from "../../hooks/useUtm";
 import useDocumentMeta from "../../hooks/useDocumentMeta";
 import { analytics, EVENTS } from "../../services/analytics";
 import Seo from "../../components/common/Seo";
+import Footer from "../../components/common/Footer";
 import { ogCard } from "../../config/ogImages";
 import { SITE_URL, comparisonGraphJsonLd } from "../../utils/seo";
-import { FAQ as TOPMATE_FAQ, PRICE_LINE, PER_DAY_LINE } from "../../components/lp/lpData";
+import { FAQ as TOPMATE_FAQ, PRICE_LINE } from "../../components/lp/lpData";
 import { PREMIUM_PLAN } from "../../data/plans";
 
-import { CtaButton } from "../../components/lp/LpKit";
 import LpHero from "../../components/lp/LpHero";
 import LpCreatorsCarousel from "../../components/lp/LpCreatorsCarousel";
 import LpFlash from "../../components/lp/LpFlash";
@@ -21,10 +20,7 @@ import LpFaq from "../../components/lp/LpFaq";
 import { useHideChrome } from "../../context/ChromeContext";
 
 /* ════════════════════════════════════════════════════════════════════
-   /compare/topmate-alternative — Topmate-style conversion landing page.
-   Single goal: start a 0%-commission host signup (→ /become-a-host).
-   Keeps its own minimal header/footer BY DESIGN (useHideChrome drops the
-   global nav) — the founder chose to keep this page's design as is.
+   /compare/topmate-alternative — Topmate comparison page.
    Blocks live in client/src/components/lp/*; content in lpData.js, which
    reads Topmate facts from data/competitors.js and prices from data/plans.js.
    ════════════════════════════════════════════════════════════════════ */
@@ -36,7 +32,6 @@ const TITLE = "Topmate Alternative: 0% Commission, UPI + GST | Meeticulous";
 const DESCRIPTION = `Meeticulous is a Topmate alternative for Indian creators: 0% commission on ${PREMIUM_PLAN.name} (${PRICE_LINE}), UPI at booking and GST invoices. Compare the fees.`;
 
 const TopmateVsMeeticulous = () => {
-  // This page keeps its own minimal header/footer (design unchanged by choice).
   useHideChrome();
   const utm = useUtm();
 
@@ -74,12 +69,6 @@ const TopmateVsMeeticulous = () => {
               0% commission
             </span>
           </div>
-          <CtaButton
-            slot="header"
-            className="!rounded-[16px] !px-4 !py-2 !text-[13px]"
-          >
-            Start My Page
-          </CtaButton>
         </div>
       </header>
 
@@ -93,39 +82,7 @@ const TopmateVsMeeticulous = () => {
       <LpCompareTable />
       <LpFaq />
 
-      {/* ───── Final CTA ───── */}
-      <section className="px-5 py-16 sm:px-8">
-        <div className="mx-auto max-w-4xl rounded-[16px] bg-ink px-6 py-16 text-center text-white sm:py-20">
-          <h2 className="mx-auto max-w-xl text-3xl leading-tight text-white sm:text-5xl">
-            Stop paying commission on your own work.
-          </h2>
-          <p className="mx-auto mt-4 max-w-md text-white/60">
-            Move to a flat {PRICE_LINE} on {PREMIUM_PLAN.name}, {PER_DAY_LINE}. 0% commission
-            from your next booking.
-          </p>
-          <div className="mt-9 flex justify-center">
-            <CtaButton slot="final" variant="light" />
-          </div>
-        </div>
-      </section>
-
-      {/* ───── Minimal footer ───── */}
-      <footer className="px-5 pb-10 sm:px-8">
-        <div className="mx-auto flex max-w-4xl flex-col items-center justify-between gap-3 border-t border-black/5 pt-8 text-xs text-neutral-500 sm:flex-row">
-          <p>© {new Date().getFullYear()} Meeticulous</p>
-          <div className="flex items-center gap-5">
-            <Link to="/privacy" className="hover:text-ink hover:no-underline">
-              Privacy
-            </Link>
-            <Link to="/help" className="hover:text-ink hover:no-underline">
-              Help
-            </Link>
-            <a href="mailto:team@meeticulous.com" className="hover:text-ink hover:no-underline">
-              team@meeticulous.com
-            </a>
-          </div>
-        </div>
-      </footer>
+      <Footer />
     </div>
   );
 };

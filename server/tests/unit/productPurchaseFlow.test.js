@@ -33,6 +33,7 @@ jest.mock('../../utils/background', () => ({ runInBackground: (label, fn) => { f
 jest.mock('../../utils/otpStore', () => ({ verify: jest.fn() }));
 jest.mock('../../utils/productEmail', () => ({ sendProductDownloadEmail: jest.fn() }));
 jest.mock('../../services/ledger/postingService', () => ({ postSafe: jest.fn() }));
+jest.mock('../../services/invoiceService', () => ({ generateInvoice: jest.fn() }));
 jest.mock('../../lib/subscriptionPricing', () => ({
   cadencePrice: jest.fn(), cadenceGross: jest.fn(), cadencePeriodDays: jest.fn(),
   computeSwitch: jest.fn(), normCadence: jest.fn(),
@@ -45,6 +46,7 @@ const razorpayConfig = require('../../services/razorpayConfig');
 const { verifySignature } = require('../../utils/razorpaySignature');
 const { sendProductDownloadEmail } = require('../../utils/productEmail');
 const { postSafe } = require('../../services/ledger/postingService');
+const { generateInvoice } = require('../../services/invoiceService');
 const { createProductOrder, verifyProductPayment } = require('../../controllers/paymentController');
 
 const res = () => {
@@ -99,7 +101,10 @@ describe('createProductOrder — OTP gate + order notes', () => {
     wireProduct();
     const r = res();
     await createProductOrder({
-      body: { product_id: 'prod_1', buyer_email: 'B@X.com', buyer_name: 'Bee', buyer_phone: '+91', otp: '123456' },
+      body: {
+        product_id: 'prod_1', buyer_email: 'B@X.com', buyer_name: 'Bee', buyer_phone: '+91',
+        buyer_address: '  12 Example Road  ', otp: '123456',
+      },
     }, r);
 
     expect(otpStore.verify).toHaveBeenCalledWith('b@x.com', '123456');
@@ -107,7 +112,7 @@ describe('createProductOrder — OTP gate + order notes', () => {
     const notes = ordersCreate.mock.calls[0][0].notes;
     expect(notes).toMatchObject({
       product_id: 'prod_1', product_price: 199, platform_fee: 0, platform_fee_gst: 0,
-      buyer_email: 'b@x.com', buyer_name: 'Bee', buyer_phone: '+91',
+      buyer_email: 'b@x.com', buyer_name: 'Bee', buyer_phone: '+91', buyer_address: '12 Example Road',
     });
     // No platform fee on digital goods (pricing v2): the order is the listed price.
     expect(ordersCreate.mock.calls[0][0].amount).toBe(19900);
@@ -179,6 +184,15 @@ describe('verifyProductPayment — trusts order notes', () => {
     expect(inserted.buyer_email).toBe('buyer@x.com'); // from notes, not body
     expect(inserted.payment_status).toBe('paid');
     expect(r.json).toHaveBeenCalledWith(expect.objectContaining({ message: 'Payment verified' }));
+  });
+
+  test('uses the verified order billing address when generating the invoice', async () => {
+    wire({ notes: { ...goodNotes, buyer_address: '12 Example Road' } });
+    const r = res();
+    await verifyProductPayment({ body: { ...reqBody, buyer_address: 'Untrusted replacement' } }, r);
+    expect(generateInvoice).toHaveBeenCalledWith(expect.objectContaining({
+      buyer: expect.objectContaining({ address: '12 Example Road' }),
+    }));
   });
 
   test('emails the secure download link on a fresh purchase', async () => {

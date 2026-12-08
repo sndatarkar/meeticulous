@@ -23,9 +23,6 @@ import TutorialLibrary from './howitworks-v2/components/howItWorks/TutorialLibra
 import AutomationFlow from './howitworks-v2/components/howItWorks/AutomationFlow';
 import BenefitsComparison from './howitworks-v2/components/howItWorks/BenefitsComparison';
 import FAQSection from './howitworks-v2/components/howItWorks/FAQSection';
-import FinalCTA from './howitworks-v2/components/howItWorks/FinalCTA';
-import StickyDemoButton from './howitworks-v2/components/howItWorks/StickyDemoButton';
-import DemoModal from './howitworks-v2/components/howItWorks/DemoModal';
 import VideoModal from './howitworks-v2/components/common/VideoModal';
 
 const HOW_IT_WORKS_JSONLD = faqJsonLd({
@@ -54,9 +51,6 @@ export default function HowItWorks() {
         <AutomationFlow />
         <BenefitsComparison />
         <FAQSection />
-        <FinalCTA />
-        <StickyDemoButton />
-        <DemoModal />
         <VideoModal />
       </main>
     </div>

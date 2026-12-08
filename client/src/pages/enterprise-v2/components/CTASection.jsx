@@ -36,7 +36,7 @@ export function CTASection() {
             </a>
 
             <a
-              href="#demo-booking"
+              href="/team/book-a-demo-for-meeticulous"
               className="
                 enterpriseCtaSection__button
                 enterpriseCtaSection__button--secondary

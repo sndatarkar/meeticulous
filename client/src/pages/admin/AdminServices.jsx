@@ -38,14 +38,14 @@ const ModeIcon = ({ mode }) => {
       className="inline-flex items-center justify-center w-7 h-7 rounded-lg"
       style={{ background: offline ? "#DC26261A" : "#960D321A" }}>
       <Ic d={offline ? IC.mapPin : IC.video} size={15}
-        className={offline ? "text-[#DC2626]" : "text-[#960D32]"} />
+        className={offline ? "text-error-fg" : "text-maroon"} />
     </span>
   );
 };
 
 const IconBtn = ({ icon, label, onClick, tone = "gray" }) => {
   const tones = {
-    gray:    "adm-t3 hover:text-[#960D32] hover:bg-[#960D32]/10",
+    gray:    "adm-t3 hover:text-maroon hover:bg-maroon/10",
     danger:  "text-rose-500 hover:text-rose-700 hover:bg-rose-50",
   };
   return (
@@ -144,7 +144,7 @@ const AdminServices = () => {
         subtitle={`${services.length} services on the platform.`}
         actions={
           <Link to="/admin/services/categories"
-            className="inline-flex items-center gap-2 px-3 py-2 rounded-lg text-[13px] font-medium bg-[#960D32] text-white hover:bg-[#e54900] transition-colors">
+            className="inline-flex items-center gap-2 px-3 py-2 rounded-lg text-[13px] font-medium bg-maroon text-white hover:bg-action-dark transition-colors">
             <Ic d={IC.layers} size={15} />All Service Categories
           </Link>
         }
@@ -177,7 +177,7 @@ const AdminServices = () => {
                     <td data-label="Service" className="px-4 py-3">
                       {username && s.slug ? (
                         <a href={`/${username}/${s.slug}`} target="_blank" rel="noreferrer"
-                          className="font-medium adm-t1 hover:text-[#960D32] hover:underline">
+                          className="font-medium adm-t1 hover:text-maroon hover:underline">
                           {s.title}
                         </a>
                       ) : (
@@ -222,7 +222,7 @@ const AdminServices = () => {
                     <td data-label="Host" className="px-4 py-3 text-xs adm-t2">
                       {username ? (
                         <a href={`/${username}`} target="_blank" rel="noreferrer"
-                          className="block hover:text-[#960D32]">
+                          className="block hover:text-maroon">
                           <span className="font-medium adm-t1">{s.profiles?.name}</span>
                           <span className="block adm-t3">@{username}</span>
                         </a>

@@ -69,9 +69,9 @@ const HelpDoc = () => {
         <div className="mt-6 text-center">
           <p className="text-sm text-gray-500">
             Still stuck?{' '}
-            <Link to="/help" className="font-semibold text-[#960D32] hover:underline">Contact support</Link>
+            <Link to="/help" className="font-semibold text-maroon hover:underline">Contact support</Link>
             {' '}or{' '}
-            <Link to="/help/docs" className="font-semibold text-[#960D32] hover:underline">browse all articles</Link>.
+            <Link to="/help/docs" className="font-semibold text-maroon hover:underline">browse all articles</Link>.
           </p>
         </div>
       </div>

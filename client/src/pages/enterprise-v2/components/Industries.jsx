@@ -10,6 +10,7 @@ import {
   Sparkles,
   Check,
 } from 'lucide-react'
+import { DEFAULT_THEME_COLOR } from '../../../utils/themeUtils';
 
 const industries = [
   {
@@ -49,7 +50,7 @@ const industries = [
     desc: 'Internal scheduling, HR interviews, and facility bookings at scale.',
     feature:
       'Role-based access and approval hierarchy match your reporting structure.',
-    color: '#960D32',
+    color: DEFAULT_THEME_COLOR,
     softColor: '#EFF6FF',
     shadowColor: 'rgba(37, 99, 235, 0.18)',
   },

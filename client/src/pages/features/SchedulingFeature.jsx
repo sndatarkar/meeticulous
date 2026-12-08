@@ -390,7 +390,7 @@ export default function SchedulingFeature() {
             <Reveal as="p" instant delay={0.05} className="mt-4 max-w-xl text-base leading-relaxed text-slate-600 lg:text-[17px]">
               Scheduling software for coaches, consultants and creators in India. Share one link, clients pick a time you are actually free, confirm with a WhatsApp code, and it is booked.
             </Reveal>
-            <Reveal instant delay={0.1} className="mt-7 flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-6">
+            <Reveal instant delay={0.1} className="mt-7 flex items-center gap-3 sm:gap-6 max-sm:[&>a:first-child]:px-4 [&_svg]:shrink-0">
               <PrimaryCta>Start free <ArrowRight size={16} /></PrimaryCta>
               <Link to="/contact" className="inline-flex items-center gap-1.5 text-sm font-semibold hover:no-underline hover:opacity-80" style={{ color: HEAD_ACCENT }}>
                 See a live booking page <ArrowRight size={15} />
@@ -449,7 +449,7 @@ export default function SchedulingFeature() {
             <Reveal delay={0.06} className="flex flex-col rounded-[24px] border border-[#7DBA3C]/30 bg-white p-6 shadow-[0_8px_30px_rgba(125,186,60,0.08)] sm:p-7">
               <div className="text-xs font-bold uppercase tracking-[0.16em]" style={{ color: HEAD_ACCENT }}>With Meeticulous: one link</div>
               <div className="mt-5 flex justify-end">
-                <span className="flex items-center gap-2 rounded-full px-3.5 py-2 text-sm font-semibold text-[#201E1D]" style={{ background: BLUE }}>
+                <span className="flex items-center gap-2 rounded-full px-3.5 py-2 text-sm font-semibold text-ink" style={{ background: BLUE }}>
                   <Link2 size={15} aria-hidden /> meeticulous.com/priya
                 </span>
               </div>
@@ -513,7 +513,7 @@ export default function SchedulingFeature() {
             {CAPS.map((c, i) => (
               <Reveal key={c.title} delay={(i % 3) * 0.05} className="rounded-[24px] border border-black/5 bg-white p-7 shadow-[0_8px_30px_rgba(26,26,26,0.04)]">
                 <div className="flex items-center gap-3.5">
-                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[16px] text-[#201E1D]" style={{ background: BLUE }}><c.icon size={20} aria-hidden /></span>
+                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[16px] text-ink" style={{ background: BLUE }}><c.icon size={20} aria-hidden /></span>
                   <h3 className="font-heading text-lg font-bold leading-tight">{c.title}</h3>
                 </div>
                 <p className="mt-4 text-sm leading-relaxed text-slate-600">{c.body}</p>
