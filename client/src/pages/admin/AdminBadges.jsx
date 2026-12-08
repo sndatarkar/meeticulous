@@ -194,7 +194,7 @@ const AdminBadges = () => {
           <div className="overflow-x-auto">
             <table className="adm-table w-full text-sm">
               <thead>
-                <tr className="text-left text-[11px] uppercase tracking-wider adm-t3 border-b adm-border">
+                <tr className="text-left text-[11px]r adm-t3 border-b adm-border">
                   <th className="px-4 py-2.5">Badge</th><th className="px-4 py-2.5">Category</th>
                   <th className="px-4 py-2.5">Type</th><th className="px-4 py-2.5">Status</th>
                   <th className="px-4 py-2.5">Earned</th><th className="px-4 py-2.5">Flags</th><th className="px-4 py-2.5">Actions</th>
@@ -306,7 +306,7 @@ const AdminBadges = () => {
 
             {step === 1 && (
               <div className="space-y-3">
-                <p className="text-xs font-bold adm-t3 uppercase tracking-wider">Step 1 — Basic information</p>
+                <p className="text-xs font-bold adm-t3r">Step 1 — Basic information</p>
                 <div><label className="block text-sm font-medium adm-t1 mb-1">Name</label>
                   <input className="fb-input" value={form.name} onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))} /></div>
                 <div><label className="block text-sm font-medium adm-t1 mb-1">Description</label>
@@ -346,7 +346,7 @@ const AdminBadges = () => {
 
             {step === 2 && (
               <div className="space-y-3">
-                <p className="text-xs font-bold adm-t3 uppercase tracking-wider">Step 2 — Badge type</p>
+                <p className="text-xs font-bold adm-t3r">Step 2 — Badge type</p>
                 {['automatic', 'manual'].map((t) => (
                   <label key={t} className={`flex items-start gap-3 border adm-border rounded-xl p-3 cursor-pointer ${form.badge_type === t ? 'border-maroon bg-orange-50/40' : ''}`}>
                     <input type="radio" checked={form.badge_type === t} onChange={() => setForm((f) => ({ ...f, badge_type: t }))} className="mt-1" />
@@ -364,7 +364,7 @@ const AdminBadges = () => {
             {step === 3 && form.badge_type === 'automatic' && (
               <div className="space-y-3">
                 <div className="flex items-center justify-between">
-                  <p className="text-xs font-bold adm-t3 uppercase tracking-wider">Step 3 — Rules</p>
+                  <p className="text-xs font-bold adm-t3r">Step 3 — Rules</p>
                   <div className="flex items-center gap-1 text-xs">
                     <span className="adm-t3">Combine with</span>
                     {['AND', 'OR'].map((l) => (
@@ -396,7 +396,7 @@ const AdminBadges = () => {
 
             {step === 4 && (
               <div className="space-y-3">
-                <p className="text-xs font-bold adm-t3 uppercase tracking-wider">Step 4 — Publish</p>
+                <p className="text-xs font-bold adm-t3r">Step 4 — Publish</p>
                 {['draft', 'active', 'archived'].map((s) => (
                   <label key={s} className={`flex items-start gap-3 border adm-border rounded-xl p-3 cursor-pointer ${form.status === s ? 'border-maroon bg-orange-50/40' : ''}`}>
                     <input type="radio" checked={form.status === s} onChange={() => setForm((f) => ({ ...f, status: s }))} className="mt-1" />

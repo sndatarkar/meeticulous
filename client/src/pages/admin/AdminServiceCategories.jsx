@@ -16,7 +16,7 @@ import { SkeletonRows } from '../../components/admin/ui/Skeleton';
 // ── Status badge ───────────────────────────────────────────────────────────────
 function StatusBadge({ active }) {
   return active ? (
-    <span className="inline-flex items-center text-[11px] font-medium rounded-full px-2 py-0.5 bg-green-50 text-green-700 border border-green-200">
+    <span className="inline-flex items-center text-[11px] font-medium rounded-full px-2 py-0.5 bg-[var(--green-100)] text-[var(--green-700)] border border-[var(--green-100)]">
       Active
     </span>
   ) : (
@@ -71,24 +71,24 @@ function CategoryModal({ open, onClose, onSaved, editing, primary, primaryLabel 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4" onClick={onClose}>
       <div className="bg-white rounded-xl shadow-xl w-full max-w-md" onClick={(e) => e.stopPropagation()}>
-        <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100">
-          <h2 className="text-base font-semibold text-gray-900">
+        <div className="flex items-center justify-between px-5 py-4 border-b border-neutral-100">
+          <h2 className="text-base font-semibold text-neutral-900">
             {editing ? 'Edit Service Category' : 'New Service Category'}
           </h2>
-          <button onClick={onClose} className="text-gray-400 hover:text-gray-700 p-1 rounded">
+          <button onClick={onClose} className="text-neutral-400 hover:text-neutral-700 p-1 rounded">
             <X className="w-5 h-5" />
           </button>
         </div>
 
         <div className="px-5 py-4 space-y-4">
           <div>
-            <label className="block text-xs font-medium text-gray-700 mb-1">Profession</label>
-            <div className="text-sm text-gray-900 bg-gray-50 border border-gray-200 rounded px-3 py-2">
+            <label className="block text-xs font-medium text-neutral-700 mb-1">Profession</label>
+            <div className="text-sm text-neutral-900 bg-neutral-50 border border-neutral-200 rounded px-3 py-2">
               {primaryLabel}
             </div>
           </div>
           <div>
-            <label className="block text-xs font-medium text-gray-700 mb-1">
+            <label className="block text-xs font-medium text-neutral-700 mb-1">
               Service name <span className="text-red-500">*</span>
             </label>
             <input
@@ -100,7 +100,7 @@ function CategoryModal({ open, onClose, onSaved, editing, primary, primaryLabel 
             />
           </div>
           <div>
-            <label className="block text-xs font-medium text-gray-700 mb-1">
+            <label className="block text-xs font-medium text-neutral-700 mb-1">
               SEO description (shown on /services pages; empty = auto template)
             </label>
             <textarea
@@ -112,7 +112,7 @@ function CategoryModal({ open, onClose, onSaved, editing, primary, primaryLabel 
             />
           </div>
           <div>
-            <label className="block text-xs font-medium text-gray-700 mb-1">
+            <label className="block text-xs font-medium text-neutral-700 mb-1">
               Icon key (optional, e.g. camera)
             </label>
             <input
@@ -124,7 +124,7 @@ function CategoryModal({ open, onClose, onSaved, editing, primary, primaryLabel 
           </div>
           <div className="grid grid-cols-2 gap-3 items-end">
             <div>
-              <label className="block text-xs font-medium text-gray-700 mb-1">Display order</label>
+              <label className="block text-xs font-medium text-neutral-700 mb-1">Display order</label>
               <input
                 type="number"
                 className="fb-input w-full"
@@ -134,14 +134,14 @@ function CategoryModal({ open, onClose, onSaved, editing, primary, primaryLabel 
               />
             </div>
             <div className="flex items-center justify-between py-1">
-              <span className="text-sm text-gray-700">Active</span>
+              <span className="text-sm text-neutral-700">Active</span>
               <button
                 type="button"
                 role="switch"
                 aria-checked={isActive}
                 aria-label="Active"
                 onClick={() => setIsActive((v) => !v)}
-                className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors ${isActive ? 'bg-maroon' : 'bg-gray-300'}`}
+                className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors ${isActive ? 'bg-maroon' : 'bg-neutral-300'}`}
               >
                 <span className={`inline-block h-4 w-4 rounded-full bg-white shadow transition-transform ${isActive ? 'translate-x-4.5' : 'translate-x-0.5'}`} />
               </button>
@@ -149,8 +149,8 @@ function CategoryModal({ open, onClose, onSaved, editing, primary, primaryLabel 
           </div>
         </div>
 
-        <div className="flex items-center justify-end gap-2 px-5 py-4 border-t border-gray-100">
-          <button onClick={onClose} className="btn text-sm text-gray-600 hover:bg-gray-100 px-4">Cancel</button>
+        <div className="flex items-center justify-end gap-2 px-5 py-4 border-t border-neutral-100">
+          <button onClick={onClose} className="btn text-sm text-neutral-600 hover:bg-neutral-100 px-4">Cancel</button>
           <button
             onClick={save}
             disabled={saving}
@@ -274,8 +274,8 @@ const AdminServiceCategories = () => {
     <div className="max-w-4xl">
       <div className="flex items-start justify-between mb-1">
         <div>
-          <h1 className="text-xl font-bold text-gray-900">Service Categories</h1>
-          <p className="text-sm text-gray-500 mt-0.5">
+          <h1 className="text-xl font-bold text-neutral-900">Service Categories</h1>
+          <p className="text-sm text-neutral-500 mt-0.5">
             The bookable services each profession offers. Hosts pick from their own profession's list.
           </p>
         </div>
@@ -291,36 +291,36 @@ const AdminServiceCategories = () => {
       {/* Stats */}
       {!loading && (
         <div className="grid grid-cols-3 gap-3 mt-5 mb-5">
-          <div className="rounded border border-gray-200 p-3">
-            <div className="text-2xl font-bold text-gray-900">{cats.length}</div>
-            <div className="text-xs text-gray-500">Total services</div>
+          <div className="rounded border border-neutral-200 p-3">
+            <div className="text-2xl font-bold text-neutral-900">{cats.length}</div>
+            <div className="text-xs text-neutral-500">Total services</div>
           </div>
-          <div className="rounded border border-gray-200 p-3">
-            <div className="text-2xl font-bold text-gray-900">{totalActive}</div>
-            <div className="text-xs text-gray-500">Active</div>
+          <div className="rounded border border-neutral-200 p-3">
+            <div className="text-2xl font-bold text-neutral-900">{totalActive}</div>
+            <div className="text-xs text-neutral-500">Active</div>
           </div>
-          <div className="rounded border border-gray-200 p-3">
-            <div className="text-2xl font-bold text-gray-900">{Object.keys(countByPrimary).length}</div>
-            <div className="text-xs text-gray-500">Professions covered</div>
+          <div className="rounded border border-neutral-200 p-3">
+            <div className="text-2xl font-bold text-neutral-900">{Object.keys(countByPrimary).length}</div>
+            <div className="text-xs text-neutral-500">Professions covered</div>
           </div>
         </div>
       )}
 
       {pending.length > 0 && (
-        <div className="mb-6 border border-amber-200 rounded overflow-hidden">
-          <div className="px-4 py-2 bg-amber-50 text-amber-700 text-sm font-medium">
+        <div className="mb-6 border border-marigold-300 rounded overflow-hidden">
+          <div className="px-4 py-2 bg-marigold-100 text-marigold-800 text-sm font-medium">
             Pending subcategory suggestions ({pending.length})
           </div>
           {pending.map((cat) => (
-            <div key={cat.id} className="flex items-center gap-3 px-4 py-2.5 border-t border-amber-100">
+            <div key={cat.id} className="flex items-center gap-3 px-4 py-2.5 border-t border-marigold-100">
               <span className="flex-1 text-sm">
-                <span className="font-medium text-gray-900">{cat.name}</span>
-                <span className="text-xs text-gray-400"> · {labelFor(cat.primary_category)}</span>
+                <span className="font-medium text-neutral-900">{cat.name}</span>
+                <span className="text-xs text-neutral-400"> · {labelFor(cat.primary_category)}</span>
               </span>
               <button onClick={() => moderate(cat, 'active')}
-                className="btn text-xs bg-green-600 text-white px-2 py-1 hover:bg-green-700">Approve</button>
+                className="btn text-xs bg-[var(--green-600)] text-white px-2 py-1 hover:bg-[var(--green-700)]">Approve</button>
               <button onClick={() => moderate(cat, 'rejected')}
-                className="text-xs text-gray-500 px-2 py-1 rounded hover:bg-gray-100">Reject</button>
+                className="text-xs text-neutral-500 px-2 py-1 rounded hover:bg-neutral-100">Reject</button>
             </div>
           ))}
         </div>
@@ -328,7 +328,7 @@ const AdminServiceCategories = () => {
 
       {/* Profession picker */}
       <div className="mb-4">
-        <label className="block text-xs font-medium text-gray-700 mb-1">Profession</label>
+        <label className="block text-xs font-medium text-neutral-700 mb-1">Profession</label>
         <MeetDropdown
           className="w-full max-w-sm"
           ariaLabel="Profession"
@@ -342,10 +342,10 @@ const AdminServiceCategories = () => {
       {loading ? (
         <SkeletonRows />
       ) : (
-        <div className="border border-gray-200 rounded-lg overflow-x-auto">
+        <div className="border border-neutral-200 rounded-lg overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
-              <tr className="bg-gray-50 text-left text-xs font-semibold text-gray-500 border-b border-gray-200">
+              <tr className="bg-neutral-50 text-left text-xs font-semibold text-neutral-500 border-b border-neutral-200">
                 <th className="px-3 py-2.5">Service</th>
                 <th className="px-3 py-2.5">Status</th>
                 <th className="px-3 py-2.5 text-center">In use</th>
@@ -356,7 +356,7 @@ const AdminServiceCategories = () => {
             <tbody>
               {rows.length === 0 ? (
                 <tr>
-                  <td colSpan={5} className="px-4 py-10 text-sm text-gray-400 text-center">
+                  <td colSpan={5} className="px-4 py-10 text-sm text-neutral-400 text-center">
                     No services for this profession yet.{' '}
                     {selected && (
                       <button onClick={openCreate} className="text-maroon underline">Add one</button>
@@ -365,26 +365,26 @@ const AdminServiceCategories = () => {
                 </tr>
               ) : (
                 rows.map((cat) => (
-                  <tr key={cat.id} className="border-b border-gray-100 last:border-0 hover:bg-gray-50/50 transition-colors">
+                  <tr key={cat.id} className="border-b border-neutral-100 last:border-0 hover:bg-neutral-50/50 transition-colors">
                     <td className="px-3 py-2.5">
-                      <div className="font-medium text-gray-900">{cat.name}</div>
-                      <div className="text-[11px] text-gray-400">/{cat.slug}</div>
+                      <div className="font-medium text-neutral-900">{cat.name}</div>
+                      <div className="text-[11px] text-neutral-400">/{cat.slug}</div>
                     </td>
                     <td className="px-3 py-2.5"><StatusBadge active={cat.is_active} /></td>
-                    <td className="px-3 py-2.5 text-center tabular-nums text-gray-600">{cat.serviceCount ?? 0}</td>
-                    <td className="px-3 py-2.5 text-center tabular-nums text-gray-500">{cat.display_order ?? 0}</td>
+                    <td className="px-3 py-2.5 text-center tabular-nums text-neutral-600">{cat.serviceCount ?? 0}</td>
+                    <td className="px-3 py-2.5 text-center tabular-nums text-neutral-500">{cat.display_order ?? 0}</td>
                     <td className="px-3 py-2.5">
                       <div className="flex items-center justify-end gap-1">
                         <button
                           onClick={() => handleToggle(cat)}
-                          className={`text-xs px-2 py-1 rounded border font-medium transition-colors ${cat.is_active ? 'border-red-200 text-red-600 hover:bg-red-50' : 'border-green-200 text-green-600 hover:bg-green-50'}`}
+                          className={`text-xs px-2 py-1 rounded border font-medium transition-colors ${cat.is_active ? 'border-red-200 text-red-600 hover:bg-red-50' : 'border-[var(--green-100)] text-[var(--green-600)] hover:bg-[var(--green-100)]'}`}
                         >
                           {cat.is_active ? 'Deactivate' : 'Activate'}
                         </button>
-                        <button onClick={() => openEdit(cat)} title="Edit" className="text-gray-400 hover:text-maroon p-1.5 rounded transition-colors">
+                        <button onClick={() => openEdit(cat)} title="Edit" className="text-neutral-400 hover:text-maroon p-1.5 rounded transition-colors">
                           <Pencil className="w-4 h-4" />
                         </button>
-                        <button onClick={() => handleDelete(cat)} title="Delete" className="text-gray-400 hover:text-red-600 p-1.5 rounded transition-colors">
+                        <button onClick={() => handleDelete(cat)} title="Delete" className="text-neutral-400 hover:text-red-600 p-1.5 rounded transition-colors">
                           <Trash2 className="w-4 h-4" />
                         </button>
                       </div>

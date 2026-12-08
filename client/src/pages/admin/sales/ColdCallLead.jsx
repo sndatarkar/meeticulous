@@ -207,7 +207,7 @@ function LeadCall({ initial, plan, queue, reload }) {
                 <div className="grid grid-cols-1 sm:grid-cols-2 2xl:grid-cols-3 gap-x-3 gap-y-1.5">
                   {DETAIL_FIELDS.map(([k, label, ph]) => (
                     <label key={k} className="block min-w-0">
-                      <span className="text-[10.5px] font-semibold uppercase tracking-wide adm-t3">{label}</span>
+                      <span className="text-[10.5px] font-semibold adm-t3">{label}</span>
                       <input className="fb-input text-[13px] !w-full !min-h-0 !h-8 !py-1 mt-0.5" value={form[k]} placeholder={ph || ''} onChange={(e) => setForm((f) => ({ ...f, [k]: e.target.value }))} />
                     </label>
                   ))}
@@ -246,7 +246,7 @@ function LeadCall({ initial, plan, queue, reload }) {
               {cc.pitch && <div className="rounded-xl bg-maroon/[0.07] p-3 text-[13px] adm-t1"><b>For this lead: </b>{cc.pitch}</div>}
               {pitch && (
                 <div className="rounded-xl border adm-border p-3">
-                  <div className="text-[12px] font-bold uppercase tracking-wide text-maroon mb-1">{pitch.title} angle</div>
+                  <div className="text-[12px] font-bold text-maroon mb-1">{pitch.title} angle</div>
                   <ul className="space-y-1 text-[13px] adm-t1">{pitch.points.map((p) => <li key={p}>• {p}</li>)}</ul>
                 </div>
               )}

@@ -119,7 +119,7 @@ export default function AdminActivation() {
             <p className="mb-3 text-sm text-neutral-500">The concierge call-list. Ask each: what stopped you sharing / getting booked?</p>
             <div className="overflow-x-auto rounded-xl border border-black/5">
               <table className="w-full text-sm">
-                <thead className="bg-neutral-50 text-left text-xs uppercase tracking-wide text-neutral-400">
+                <thead className="bg-neutral-50 text-left text-xs text-neutral-400">
                   <tr>
                     <th className="px-3 py-2">Host</th>
                     <th className="px-3 py-2">Phone</th>

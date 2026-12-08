@@ -95,7 +95,7 @@ const TOOLS = [
   { name: 'Google Calendar', icon: 'google-calendar', sub: 'Busy times blocked, sessions added to your calendar' },
   { name: 'Google Meet', logo: '/images/logos/google-meet.svg', sub: 'Video link on every online session' },
   { name: 'WhatsApp', logo: '/images/logos/whatsapp.svg', sub: 'Reminders on autopilot' },
-  { name: 'Razorpay', logo: razorpayLogo, sub: 'Payments, refunds & GST invoices' },
+  { name: 'Razorpay', logo: razorpayLogo, sub: 'Payments and refunds' },
   { name: 'PhonePe', logo: '/images/logos/phonepe.svg', sub: 'Instant UPI payments' },
   { name: 'Gmail', logo: '/images/logos/gmail.svg', sub: 'Automatic confirmation emails' },
 ];
@@ -105,7 +105,7 @@ const METRICS = [
   { v: '24/7', l: 'Sessions, day or night', note: 'Your booking page never sleeps — patients reserve sessions any time.' },
   { v: '0%', l: 'Platform commission on Pro', note: 'On appointments. Gateway charges and TDS/TCS apply separately.' },
   { v: '₹0', l: 'To get started', note: 'Free forever plan — no card, no lock-in.' },
-  { v: 'GST', l: 'Invoices, automatic', note: 'A tax invoice generated for every paid session.' },
+  { v: 'GST', l: 'Clear on fees', note: 'Meeticulous issues a GST invoice for its own platform fee; you invoice your own service.' },
 ];
 
 // Placeholder testimonials — swap for real quotes when available.
@@ -146,10 +146,10 @@ const FAQ = [
   { q: 'Can patients book sessions online?', a: 'Yes. A patient opens your booking link, chooses a service such as a physiotherapy assessment or rehab session, picks a convenient time and confirms — no calls or waiting for the desk to reply.' },
   { q: 'Can I offer recurring sessions or packages?', a: 'Not yet. Multi-session packages and automatic repeating bookings are not available today; patients rebook their next session from your link and pay for each one upfront.' },
   { q: 'Can I offer home visits or online sessions?', a: 'Yes. Offer online tele-rehab with automatic Google Meet links, or mark a service as an in-centre or home visit — the patient picks the mode that suits them.' },
-  { q: 'Can I collect the session fee online?', a: 'Yes. Collect the fee upfront through Razorpay — UPI, cards or netbanking — before the session. A GST invoice is generated automatically for every paid session.' },
+  { q: 'Can I collect the session fee online?', a: 'Yes. Collect the fee upfront through Razorpay — UPI, cards or netbanking — before the session.' },
   { q: 'Is our clinic and patient information kept private?', a: 'Meeticulous stores appointment and contact details for booking only — it is not a medical-records system. Your data is encrypted in transit and at rest, and the platform operates under India’s DPDP Act 2023.' },
   { q: 'Do we need any technical setup?', a: 'No. Setup takes minutes and needs no technical skills. You add your services and centre hours, and your booking page is ready to share — your patients need nothing more than the link.' },
-  { q: 'Is there a free plan?', a: 'Yes. The Starter plan is free forever — an online booking page, unlimited services and bookings, UPI payments, 24-hour and 1-hour reminders and GST invoices — with a 9% commission per paid appointment. Pro takes appointment commission to 0% and adds WhatsApp automation and growth tools.' },
+  { q: 'Is there a free plan?', a: 'Yes. The Starter plan is free forever — an online booking page, unlimited services and bookings, UPI payments, and 24-hour and 1-hour reminders — with a 9% commission per paid appointment. Pro takes appointment commission to 0% and adds WhatsApp automation and growth tools.' },
 ];
 
 const FOOTER_COLS = [
@@ -249,7 +249,7 @@ export default function Physiotherapists() {
   const canonical = `${SITE_URL}/for/physiotherapists`;
   const seo = {
     title: 'Appointment Booking Software for Physiotherapists & Rehab Centres | Meeticulous',
-    description: 'Meeticulous is appointment booking software for physiotherapists and rehab centres in India. Let patients book sessions online — fees collected upfront, WhatsApp reminders, GST invoices, tele-rehab, 0% commission on Pro. Start free.',
+    description: 'Meeticulous is appointment booking software for physiotherapists and rehab centres in India. Let patients book sessions online — fees collected upfront, WhatsApp reminders, tele-rehab, 0% commission on Pro. Start free.',
     keywords: 'appointment booking software for physiotherapists, physiotherapy clinic scheduling software india, book physio session online, rehab centre appointment booking, physiotherapist booking page, tele-rehab scheduling',
     ogTitle: 'Keep Patients Moving — Booking Software for Physiotherapists',
     ogDescription: 'Patients book physiotherapy sessions, pay upfront over UPI and get WhatsApp reminders — automatically. A clean booking page for physiotherapists and rehab centres in India. Free forever, no card required.',

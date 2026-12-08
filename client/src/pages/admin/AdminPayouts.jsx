@@ -119,7 +119,7 @@ const AdminPayouts = () => {
             <div className="adm-card rounded-xl overflow-x-auto">
               <table className="adm-table w-full border-collapse text-[13px]">
                 <thead>
-                  <tr className="text-[11px] uppercase tracking-wide adm-t3 text-left">
+                  <tr className="text-[11px] adm-t3 text-left">
                     <th className="px-4 py-2.5 font-semibold">Host</th>
                     <th className="px-4 py-2.5 font-semibold text-right">In Clearing</th>
                     <th className="px-4 py-2.5 font-semibold text-right">Pending Completion</th>
@@ -155,7 +155,7 @@ const AdminPayouts = () => {
         <div className="adm-card rounded-xl overflow-x-auto">
           <table className="adm-table w-full border-collapse text-[13px]">
             <thead>
-              <tr className="text-[11px] uppercase tracking-wide adm-t3 text-left">
+              <tr className="text-[11px] adm-t3 text-left">
                 <th className="px-4 py-2.5 font-semibold">Host</th>
                 <th className="px-4 py-2.5 font-semibold text-right">Amount</th>
                 <th className="px-4 py-2.5 font-semibold">Requested</th>

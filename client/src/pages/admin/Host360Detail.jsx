@@ -245,7 +245,7 @@ const OverviewTab = ({ overview, goTab }) => {
             <span className="adm-t2">Open support tickets</span>
             <Badge tone={(overview?.open_tickets || 0) > 0 ? 'warn' : 'ok'}>{overview?.open_tickets ?? 0}</Badge>
           </div>
-          <p className="text-[12px] font-semibold adm-t3 uppercase tracking-wide mb-2">Red flags</p>
+          <p className="text-[12px] font-semibold adm-t3 mb-2">Red flags</p>
           {(!overview?.red_flags || overview.red_flags.length === 0) ? (
             <p className="adm-t3 text-[12.5px]">None.</p>
           ) : (
@@ -727,7 +727,7 @@ const Host360Detail = () => {
           <tbody>
             <tr>
               {['Status', 'Verification', 'Account manager'].map(h => (
-                <th key={h} className="w-1/3 pb-1 text-left text-[10px] font-semibold adm-t3 uppercase tracking-wide">{h}</th>
+                <th key={h} className="w-1/3 pb-1 text-left text-[10px] font-semibold adm-t3">{h}</th>
               ))}
             </tr>
             <tr>

@@ -56,7 +56,7 @@ const favicon = (domain) => `https://www.google.com/s2/favicons?domain=${domain}
 
 const TITLE = 'Zoho Bookings Alternative in India (UPI, GST) | Meeticulous';
 const DESCRIPTION =
-  'Compare Zoho Bookings with Meeticulous for India: USD vs rupee pricing, UPI via Razorpay, WhatsApp reminders, GST invoices and payouts to your own bank.';
+  'Compare Zoho Bookings with Meeticulous for India: USD vs rupee pricing, UPI via Razorpay, WhatsApp reminders and payouts to your own Indian bank.';
 
 // One-line verdict + 3 short reasons per side. Detail lives in the table and FAQ below.
 const SHORT_ANSWER = `Working solo and want UPI without running a gateway? Pick Meeticulous. Already on Zoho apps, or need several users? Pick ${Z.name}.`;
@@ -92,8 +92,8 @@ const DIFFERENT = [
     link: { to: '/features/payments', label: 'How payments work on Meeticulous' },
   },
   {
-    title: 'A GST invoice on every paid booking',
-    body: 'Invoices are generated automatically on both plans, so you don’t have to type up receipts for clients.',
+    title: 'Clear GST on fees',
+    body: 'Meeticulous issues a GST invoice for its own platform fee; you invoice your own service.',
   },
   {
     title: 'Priced in rupees, GST included',
@@ -129,12 +129,11 @@ const LANES = {
   },
   bas: {
     name: 'Meeticulous',
-    summary: 'On Meeticulous, we handle the payment: we collect it, send the GST invoice and settle it to your bank. Your part is a one-time KYC.',
+    summary: 'On Meeticulous, we handle the payment: we collect it and settle it to your bank. Your part is a one-time KYC.',
     steps: [
       { who: 'You', title: 'Sign in with Google, finish a one-time KYC', body: 'No payment gateway account to open.' },
       { who: 'Your client', title: 'Client pays by UPI or card at booking', body: 'Through Razorpay, on both plans.' },
       { who: 'Meeticulous', title: 'Meeticulous collects the payment', body: 'It never passes through an account you run.' },
-      { who: 'Meeticulous', title: 'A GST invoice goes out automatically', body: 'On both plans.' },
       { who: 'Meeticulous', title: 'Settled to your Indian bank account', body: `Minus the gateway charge (about 2%, at cost), TDS 0.1% (plus 0.5% TCS if GST-registered), and ${commission.free} commission on ${FREE_PLAN.name} (${commission.premium} on ${PREMIUM_PLAN.name}).` },
     ],
   },
@@ -143,7 +142,7 @@ const LANES = {
 const HERO_FLOW = [
   { icon: CalendarPlus, t: 'Client picks a slot', s: 'On your booking page' },
   { icon: Smartphone, t: 'Pays by UPI or card', s: 'Through Razorpay' },
-  { icon: Receipt, t: 'Meeticulous collects it', s: 'GST invoice sent automatically' },
+  { icon: Receipt, t: 'Meeticulous collects it', s: 'No gateway of your own' },
   { icon: Landmark, t: 'Settled to your bank', s: 'After a one-time KYC' },
 ];
 
@@ -349,7 +348,7 @@ export default function ZohoBookingsAlternative() {
             <p className="mt-4 max-w-xl text-[15px] leading-relaxed text-[color:var(--zb-muted)] sm:text-[17px]">
               Meeticulous is a Zoho Bookings alternative built for India. Clients pay by UPI or card when they book, and we
               collect the money and settle it to your bank after a one-time KYC, so you don&rsquo;t need your own payment
-              gateway. Every paid booking gets a GST invoice, and the {FREE_PLAN.name} plan costs {FREE_MO} a month.
+              gateway. The {FREE_PLAN.name} plan costs {FREE_MO} a month.
             </p>
             <div className="mt-6 flex flex-wrap items-center gap-3">
               <a href="#side-by-side" className="inline-flex min-h-[44px] items-center justify-center rounded-full border border-black/10 bg-white px-6 py-3 text-sm font-semibold text-[color:var(--zb-ink)] transition-opacity hover:no-underline hover:opacity-90">
@@ -357,7 +356,7 @@ export default function ZohoBookingsAlternative() {
               </a>
             </div>
             <p className="mt-5 flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-[color:var(--zb-muted)]">
-              {[`${FREE_PLAN.name} plan: ${FREE_MO} a month`, 'UPI + cards via Razorpay', 'GST invoices on both plans'].map((t) => (
+              {[`${FREE_PLAN.name} plan: ${FREE_MO} a month`, 'UPI + cards via Razorpay'].map((t) => (
                 <span key={t} className="inline-flex items-center gap-1.5"><Check size={14} className="text-[color:var(--zb-crimson)]" aria-hidden />{t}</span>
               ))}
             </p>

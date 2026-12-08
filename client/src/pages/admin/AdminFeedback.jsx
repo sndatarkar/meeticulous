@@ -49,7 +49,7 @@ export default function AdminFeedback() {
         : (
           <div className="adm-card rounded-xl overflow-hidden">
             <table className="adm-table w-full text-sm">
-              <thead className="text-xs uppercase tracking-wider adm-t3">
+              <thead className="text-xsr adm-t3">
                 <tr><th className="text-left px-4 py-2">Host</th><th className="text-left px-4 py-2">Type</th><th className="text-left px-4 py-2">Feedback</th><th className="text-left px-4 py-2">Status</th><th className="px-4 py-2"></th></tr>
               </thead>
               <tbody>

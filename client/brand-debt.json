@@ -676,8 +676,7 @@
     "offPalette": 2
   },
   "pages/admin/AdminBookings.jsx": {
-    "colour": 4,
-    "offPalette": 199
+    "colour": 4
   },
   "pages/admin/AdminCampaignComposer.jsx": {
     "colour": 3,
@@ -686,9 +685,6 @@
   },
   "pages/admin/AdminCampaigns.jsx": {
     "offPalette": 4
-  },
-  "pages/admin/AdminCategories.jsx": {
-    "offPalette": 38
   },
   "pages/admin/AdminCommunication.jsx": {
     "offPalette": 4
@@ -761,9 +757,6 @@
   "pages/admin/AdminSeo.jsx": {
     "offPalette": 3
   },
-  "pages/admin/AdminServiceCategories.jsx": {
-    "offPalette": 58
-  },
   "pages/admin/AdminServices.jsx": {
     "colour": 2
   },
@@ -774,8 +767,7 @@
     "offPalette": 2
   },
   "pages/admin/AdminSupportChat.jsx": {
-    "colour": 2,
-    "offPalette": 48
+    "colour": 2
   },
   "pages/admin/AdminTestimonials.jsx": {
     "offPalette": 4
@@ -833,9 +825,6 @@
   },
   "pages/admin/sales/LeadDrawer.jsx": {
     "offPalette": 1
-  },
-  "pages/admin/sales/LeadPanel.jsx": {
-    "offPalette": 90
   },
   "pages/admin/sales/LeadsBoard.jsx": {
     "offPalette": 1

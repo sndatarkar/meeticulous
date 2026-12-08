@@ -48,7 +48,7 @@ export default function SalesTemplates() {
 function Section({ title, note, items, onDelete }) {
   return (
     <div className="mb-8">
-      <h2 className="text-sm font-bold adm-t2 uppercase tracking-wide mb-1">{title} <span className="adm-t3 font-normal">({items.length})</span></h2>
+      <h2 className="text-sm font-bold adm-t2 mb-1">{title} <span className="adm-t3 font-normal">({items.length})</span></h2>
       <p className="text-[11px] adm-t3 mb-3">{note}</p>
       {items.length === 0 ? <Card className="rounded-2xl p-6 text-center adm-t3 text-sm">None yet.</Card> : (
         <div className="space-y-2">

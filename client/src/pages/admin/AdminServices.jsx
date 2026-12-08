@@ -155,7 +155,7 @@ const AdminServices = () => {
       <div className="adm-card rounded-xl overflow-hidden">
         <div className="overflow-x-auto">
           <table className="adm-table w-full text-sm fb-table">
-            <thead className="text-left text-xs adm-t3 uppercase">
+            <thead className="text-left text-xs adm-t3">
               <tr>
                 <th className="px-4 py-3">Service</th>
                 <th className="px-4 py-3">Service Category</th>

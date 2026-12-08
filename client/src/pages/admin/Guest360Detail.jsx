@@ -37,7 +37,7 @@ const STATUS_TONE = {
 const Stat = ({ label, value, tone }) => (
   <Card className="rounded-2xl p-4">
     <p className={`text-2xl font-bold ${tone || 'adm-t1'}`}>{value}</p>
-    <p className="text-[11px] uppercase tracking-wide adm-t3 mt-1">{label}</p>
+    <p className="text-[11px] adm-t3 mt-1">{label}</p>
   </Card>
 );
 

@@ -51,7 +51,7 @@ const NotificationBell = () => {
       {open && (
         <div className="absolute right-0 top-full mt-2 adm-card rounded-xl shadow-xl w-72 z-50 overflow-hidden">
           <div className="flex items-center justify-between px-3 pt-2.5 pb-1.5 border-b adm-border">
-            <p className="text-[10px] font-bold adm-t3 uppercase tracking-widest">Needs attention</p>
+            <p className="text-[10px] font-bold adm-t3st">Needs attention</p>
             {total > 0 && <span className="text-[11px] font-semibold text-maroon">{total}</span>}
           </div>
           {state === 'loading' && <SkeletonRows />}

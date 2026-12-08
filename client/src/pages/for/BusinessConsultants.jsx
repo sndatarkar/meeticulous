@@ -76,7 +76,7 @@ const BENEFITS = [
   { icon: CalendarCheck, title: 'Booked & Confirmed', desc: 'Clients pick an advisory slot and it is confirmed — no email tag.' },
   { icon: Wallet, title: 'Paid Upfront', desc: 'Collect your consulting fee online before the session starts.' },
   { icon: BellRing, title: 'Fewer No-Shows', desc: 'Automatic WhatsApp reminders before every engagement.' },
-  { icon: FileText, title: 'GST Invoices, Automatic', desc: 'A tax invoice generated for every paid booking.' },
+  { icon: FileText, title: 'Clear GST on fees', desc: 'Meeticulous issues a GST invoice for its own platform fee; you invoice your own service.' },
 ];
 
 // Professional service cards — the advisory engagements a consultant sells.
@@ -103,7 +103,7 @@ const STEPS = [
 const TOOLS = [
   { name: 'Google Calendar', icon: 'google-calendar', sub: 'Busy times blocked, bookings added to your calendar' },
   { name: 'Google Meet', logo: '/images/logos/google-meet.svg', sub: 'Auto-add a video link to every booking' },
-  { name: 'Razorpay', logo: razorpayLogo, sub: 'Online payments, refunds and GST invoices' },
+  { name: 'Razorpay', logo: razorpayLogo, sub: 'Online payments and refunds' },
   { name: 'PhonePe', logo: '/images/logos/phonepe.svg', sub: 'Accept instant UPI payments' },
   { name: 'WhatsApp Automation', logo: '/images/logos/whatsapp.svg', sub: 'Reminders and updates on autopilot' },
   { name: 'Gmail', logo: '/images/logos/gmail.svg', sub: 'Booking confirmation emails, automatic' },
@@ -115,7 +115,7 @@ const METRICS = [
   { v: '24/7', l: 'Bookings, day or night', note: 'Your booking page never sleeps — clients reserve calls any time.' },
   { v: '0%', l: 'Platform commission on Pro', note: 'On appointments. Gateway charges and TDS/TCS apply separately.' },
   { v: '₹0', l: 'To get started', note: 'Free forever plan — no card, no lock-in.' },
-  { v: 'GST', l: 'Invoices, automatic', note: 'A tax invoice generated for every paid booking.' },
+  { v: 'GST', l: 'Clear on fees', note: 'Meeticulous issues a GST invoice for its own platform fee; you invoice your own service.' },
 ];
 
 // Placeholder testimonials — swap for real consultant quotes when available.
@@ -151,10 +151,10 @@ const FAQ = [
   { q: 'Can clients book advisory calls online?', a: 'Yes. A client opens your booking link, chooses a service such as a strategy consultation or discovery call, picks a convenient time and confirms — no email threads or waiting for the office to reply.' },
   { q: 'Can I take a paid discovery call?', a: 'Yes. Create a paid intro or discovery call with its own fee and duration. Clients pay upfront through Razorpay when they book, so you only spend time on qualified prospects.' },
   { q: 'Can I share my booking link on LinkedIn and in proposals?', a: 'Yes. Your link works anywhere — put it in your proposal, email signature, website or LinkedIn. One link handles all your booking requests.' },
-  { q: 'Can I collect consulting fees online?', a: 'Yes. Collect fees upfront through Razorpay — UPI, cards or netbanking — before the session. A GST invoice is generated automatically for every paid booking.' },
+  { q: 'Can I collect consulting fees online?', a: 'Yes. Collect fees upfront through Razorpay — UPI, cards or netbanking — before the session.' },
   { q: 'Can I run virtual consultations?', a: 'Yes. Offer online sessions with automatic Google Meet links, or mark a service as in-person — or both. The client picks the mode that suits the engagement.' },
   { q: 'Can I manage multiple services and a team?', a: 'Yes. Create as many services as you need — strategy, coaching, advisory, discovery calls — each with its own duration, fee and availability, and manage every client from one dashboard.' },
-  { q: 'Is there a free plan?', a: 'Yes. The Starter plan is free forever — an online booking page, unlimited services and bookings, UPI payments, 24-hour and 1-hour reminders and GST invoices — with a 9% commission per paid appointment. Pro takes appointment commission to 0% and adds WhatsApp automation and growth tools.' },
+  { q: 'Is there a free plan?', a: 'Yes. The Starter plan is free forever — an online booking page, unlimited services and bookings, UPI payments, and 24-hour and 1-hour reminders — with a 9% commission per paid appointment. Pro takes appointment commission to 0% and adds WhatsApp automation and growth tools.' },
 ];
 
 const FOOTER_COLS = [
@@ -507,7 +507,7 @@ export default function BusinessConsultants() {
   const canonical = `${SITE_URL}/for/business-consultant`;
   const seo = {
     title: 'Appointment Booking Software for Consultants & Advisory Firms | Meeticulous',
-    description: 'Meeticulous is appointment booking software for business consultants and advisory firms in India. Let clients book advisory calls and paid discovery sessions online — fees collected upfront, WhatsApp reminders, GST invoices, 0% commission on Pro. Start free.',
+    description: 'Meeticulous is appointment booking software for business consultants and advisory firms in India. Let clients book advisory calls and paid discovery sessions online — fees collected upfront, WhatsApp reminders, 0% commission on Pro. Start free.',
     keywords: 'appointment booking software for consultants, consultant scheduling software india, book advisory call online, management consultant booking page, paid discovery call scheduling, business advisory appointment software',
     ogTitle: 'Make Every Meeting Easier — Booking Software for Consultants',
     ogDescription: 'Let clients book advisory calls, pay upfront over UPI and get WhatsApp reminders — automatically. A professional booking page for consultants & advisory firms in India. Free forever, no card required.',
