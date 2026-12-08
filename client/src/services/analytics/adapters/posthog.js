@@ -64,7 +64,14 @@ export default {
           // hard-coded isEnabled. Add `capture_heatmaps: false` to drop that
           // last request (and its capture-phase click/mousemove listeners) —
           // left on because heatmaps are a separate product decision.
+          // Stays true: recording never auto-starts (and its 53 KiB recorder never
+          // loads) on public pages. replay(true) starts it explicitly — only on
+          // logged-in app routes, only after Analytics consent (see the bus).
           disable_session_recording: true,
+          session_recording: {
+            maskAllInputs: true,                 // every input/textarea/select, incl. KYC + bank fields
+            maskTextSelector: '[data-ph-mask]',  // opt-in masking for displayed PII (PAN, phone, amounts)
+          },
           disable_surveys: true,
           capture_dead_clicks: false,
           capture_performance: { web_vitals: false },
@@ -92,4 +99,6 @@ export default {
   },
   page(props) { call('capture', ['$pageview', props]); },
   reset() { call('reset', []); },
+  // Session replay on/off. Queued like every other call until the SDK loads.
+  replay(on) { call(on ? 'startSessionRecording' : 'stopSessionRecording', []); },
 };

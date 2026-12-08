@@ -56,11 +56,11 @@ export default function EscalationDetail({ id, onBack, onChanged }) {
 
   return (
     <div>
-      <button onClick={onBack} className="mb-3 text-sm font-medium text-[#960D32]">← Back to inbox</button>
+      <button onClick={onBack} className="mb-3 text-sm font-medium text-maroon">← Back to inbox</button>
       <div className="space-y-4">
         <div className="rounded-xl border adm-border p-3">
           <div className="mb-2 flex flex-wrap items-center gap-2">
-            <code className="rounded bg-[#FFF4EC] px-1.5 py-0.5 text-sm font-semibold text-[#2B0A14]">{e.reference}</code>
+            <code className="rounded bg-maroon-50 px-1.5 py-0.5 text-sm font-semibold text-ink">{e.reference}</code>
             <Badge tone={STATUS_TONE[e.status] || 'neutral'}>{e.status}</Badge>
             <Badge tone="neutral">Tithi</Badge>
             {e.contact_verified && <Badge tone="ok">verified</Badge>}
@@ -82,11 +82,11 @@ export default function EscalationDetail({ id, onBack, onChanged }) {
             {e.status === 'closed' && <button onClick={() => setEscalationStatus('open')} className="rounded-lg border adm-border px-2.5 py-1 text-xs adm-t2">Reopen</button>}
           </div>
           {closeOpen && e.status !== 'closed' && (
-            <div className="mt-2 flex flex-wrap items-center gap-2 rounded-lg bg-[#faf9f7] px-3 py-2">
+            <div className="mt-2 flex flex-wrap items-center gap-2 rounded-lg bg-canvas px-3 py-2">
               <span className="text-xs font-medium adm-t2">Why did they need us?</span>
               <MeetDropdown ariaLabel="Reason" size="sm" value={reasonCode} onChange={setReasonCode} placeholder="Reason (optional)…"
                 options={REASON_GROUPS.flatMap((g) => g.items.map((r) => ({ value: r.code, label: r.label, sublabel: g.category })))} />
-              <button onClick={() => setEscalationStatus('closed', reasonCode)} className="rounded-lg bg-[#960D32] px-2.5 py-1 text-xs font-medium text-white">Close</button>
+              <button onClick={() => setEscalationStatus('closed', reasonCode)} className="rounded-lg bg-maroon px-2.5 py-1 text-xs font-medium text-white">Close</button>
               <button onClick={() => { setCloseOpen(false); setReasonCode(''); }} className="text-xs adm-t3">Cancel</button>
             </div>
           )}
@@ -97,7 +97,7 @@ export default function EscalationDetail({ id, onBack, onChanged }) {
           <div className="space-y-1.5">
             {sel.transcript.length === 0 ? <p className="text-sm adm-t3">No transcript stored.</p> :
               sel.transcript.map((m, i) => (
-                <div key={i} className={'rounded-lg p-2 text-xs ' + (m.role === 'user' ? 'bg-[#FFF4EC]' : 'border adm-border')}>
+                <div key={i} className={'rounded-lg p-2 text-xs ' + (m.role === 'user' ? 'bg-maroon-50' : 'border adm-border')}>
                   <span className="font-semibold adm-t2">{m.role === 'user' ? 'Visitor' : 'Tithi'}:</span> <span className="adm-t1">{m.content}</span>
                 </div>
               ))}
@@ -128,7 +128,7 @@ export default function EscalationDetail({ id, onBack, onChanged }) {
               const label = ch === 'email' ? 'Email reply' : ch === 'whatsapp' ? 'Log WhatsApp' : 'Internal note';
               return (
                 <button key={ch} onClick={() => setReply((r) => ({ ...r, channel: ch }))} disabled={disabled}
-                  className={'rounded-lg px-2.5 py-1 text-xs font-medium ' + (reply.channel === ch ? 'bg-[#960D32] text-white' : 'border adm-border adm-t2') + (disabled ? ' opacity-40' : '')}>
+                  className={'rounded-lg px-2.5 py-1 text-xs font-medium ' + (reply.channel === ch ? 'bg-maroon text-white' : 'border adm-border adm-t2') + (disabled ? ' opacity-40' : '')}>
                   {label}
                 </button>
               );
@@ -138,7 +138,7 @@ export default function EscalationDetail({ id, onBack, onChanged }) {
             placeholder={reply.channel === 'email' ? `Reply to ${e.email || 'the visitor'}…` : reply.channel === 'whatsapp' ? 'Paste what you sent on WhatsApp (logs it to the thread)…' : 'Log an internal note (not sent to the visitor)…'}
             className="mb-2 w-full rounded-lg border adm-border px-3 py-2 text-sm" />
           <button onClick={sendReply} disabled={reply.busy || !reply.body.trim()}
-            className="rounded-lg bg-[#960D32] px-3 py-1.5 text-sm font-medium text-white disabled:opacity-40">
+            className="rounded-lg bg-maroon px-3 py-1.5 text-sm font-medium text-white disabled:opacity-40">
             {reply.busy ? 'Saving…' : reply.channel === 'email' ? 'Send email' : reply.channel === 'whatsapp' ? 'Log WhatsApp reply' : 'Save note'}
           </button>
           {reply.channel === 'email' && !e.email && <p className="mt-1 text-xs adm-t3">No verified email — use WhatsApp or a note.</p>}

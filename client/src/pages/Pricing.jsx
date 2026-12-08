@@ -49,6 +49,7 @@ const PLAN_MATRIX_USD = PLAN_MATRIX.map((s) => ({
 }));
 import { analytics, EVENTS } from "../services/analytics";
 import useUtm from "../hooks/useUtm";
+import { DEFAULT_THEME_COLOR } from '../utils/themeUtils';
 
 // /pricing — dedicated public pricing page. A product journey, not a spec sheet:
 //   Starter = Operate (free) → Pro = Grow (premium).
@@ -363,7 +364,7 @@ const VALUES = [
     icon: BarChart3,
     title: "Understand your business",
     body: "See your earnings, transaction history and exactly what commission you've paid — the numbers behind your bookings.",
-    accent: "#960D32",
+    accent: DEFAULT_THEME_COLOR,
   },
   {
     icon: TrendingUp,

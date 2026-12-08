@@ -43,17 +43,14 @@ export function MissionBand() {
 
 const DIFF_ICONS = [Tag, Wallet, MessageCircle, FileText, CalendarSync, Scale];
 
-// One accent per card, from the brand palette (crimson + the --c-* tokens).
-// Written out in full so Tailwind generates every class. Resting card: white
-// with a light tinted icon tile; on hover it becomes the "featured" card —
-// tinted background, accent border, deeper shadow, solid tile + white icon.
+// Keep the cards white at rest and reveal each card's accent on hover.
 const DIFF_ACCENTS = [
-  { tile: "bg-primary/10 text-primary group-hover:bg-primary", card: "hover:border-primary/40 hover:bg-primary/[0.06]" },
-  { tile: "bg-c-blue/10 text-c-blue group-hover:bg-c-blue", card: "hover:border-c-blue/40 hover:bg-c-blue/[0.06]" },
-  { tile: "bg-c-violet/10 text-c-violet group-hover:bg-c-violet", card: "hover:border-c-violet/40 hover:bg-c-violet/[0.06]" },
-  { tile: "bg-c-emerald/10 text-c-emerald group-hover:bg-c-emerald", card: "hover:border-c-emerald/40 hover:bg-c-emerald/[0.06]" },
-  { tile: "bg-c-amber/10 text-c-amber group-hover:bg-c-amber", card: "hover:border-c-amber/40 hover:bg-c-amber/[0.06]" },
-  { tile: "bg-c-pink/10 text-c-pink group-hover:bg-c-pink", card: "hover:border-c-pink/40 hover:bg-c-pink/[0.06]" },
+  { tile: "bg-cat-service-bg text-maroon-600 group-hover:bg-maroon-600", card: "hover:bg-cat-service-bg/50 hover:border-maroon-600/40" },
+  { tile: "bg-cat-product-bg text-cat-product-fg group-hover:bg-cat-product-fg", card: "hover:bg-cat-product-bg/50 hover:border-cat-product-fg/40" },
+  { tile: "bg-cat-course-bg text-cat-course-fg group-hover:bg-cat-course-fg", card: "hover:bg-cat-course-bg/50 hover:border-cat-course-fg/40" },
+  { tile: "bg-cat-membership-bg text-success-fg group-hover:bg-success-fg", card: "hover:bg-cat-membership-bg/50 hover:border-success-fg/40" },
+  { tile: "bg-info-bg text-info-fg group-hover:bg-info-fg", card: "hover:bg-info-bg/50 hover:border-info-fg/40" },
+  { tile: "bg-cat-offer-bg text-marigold-800 group-hover:bg-marigold-800", card: "hover:bg-cat-offer-bg/50 hover:border-marigold-800/40" },
 ];
 
 export function DifferenceSection() {
@@ -84,10 +81,7 @@ export function DifferenceSection() {
             return (
               <div
                 key={d.title}
-                // Transition colour/border/shadow ONLY: the GSAP reveal animates this
-                // card's opacity + transform, and a CSS transition on those makes
-                // gsap.from capture a mid-fade value (cards stuck invisible).
-                className={`js-item group rounded-[24px] border-2 border-neutral-200 bg-white p-7 transition-[background-color,border-color,box-shadow] duration-300 sm:p-8 ${accent.card}`}
+                className={`js-item group rounded-[24px] border-2 border-neutral-200 bg-white p-7 transition-colors duration-300 sm:p-8 ${accent.card}`}
               >
                 {/* Icon + heading side by side; description below */}
                 <div className="flex items-center gap-4">
@@ -98,7 +92,7 @@ export function DifferenceSection() {
                   </span>
                   <h3 className="font-heading text-xl font-bold leading-snug text-ink">{d.title}</h3>
                 </div>
-                <p className="mt-5 leading-relaxed text-ink/60">{d.body}</p>
+                <p className="mt-5 leading-relaxed text-ink/80">{d.body}</p>
               </div>
             );
           })}

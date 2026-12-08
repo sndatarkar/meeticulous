@@ -7,6 +7,8 @@
 // the secondary-sidebar list. Ordered by operator priority (frequency × urgency),
 // not alphabetically. See docs/admin-nav-plan.md.
 
+import { DEFAULT_THEME_COLOR } from '../../utils/themeUtils';
+
 export const IC = {
   grid:      'M3 3h7v7H3V3zm11 0h7v7h-7V3zM3 14h7v7H3v-7zm11 0h7v7h-7v-7z',
   trendUp:   ['M23 6l-9.5 9.5-5-5L1 18','M17 6h6v6'],
@@ -124,7 +126,7 @@ export const PATH_LABELS = {
 // Every `to` is an EXISTING route (App.jsx) — this restructure only regroups the
 // chrome; URLs, deep links and bookmarks are unchanged.
 export const NAV = [
-  { key:'home', label:'Home', icon:'grid', color:'#960D32', children:[
+  { key:'home', label:'Home', icon:'grid', color:DEFAULT_THEME_COLOR, children:[
     { label:'Dashboard',          icon:'grid',      to:'/super-dashboard', exact:true, perm:'ops.view' },
     { label:'Revenue',            icon:'trendUp',   to:'/super-dashboard/revenue', perm:'analytics.view' },
     { label:'Pending Actions',    icon:'clock',     to:'/super-dashboard/pending', perm:'ops.view' },

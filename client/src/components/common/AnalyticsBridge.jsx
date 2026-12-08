@@ -40,6 +40,7 @@ export default function AnalyticsBridge() {
     const path = pathname + search;
     analytics.page({ path });
     analytics.track(EVENTS.PAGE_VIEWED, { path });
+    analytics.syncReplay(pathname);
   }, [pathname, search]);
 
   return null;

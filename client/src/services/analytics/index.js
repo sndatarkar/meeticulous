@@ -47,6 +47,27 @@ export function analyticsEnabled() {
   return PROD_ANALYTICS_HOSTS.has(window.location.hostname);
 }
 
+// Session replay scope. Recorded ONLY when all hold:
+//   - a logged-in app surface (host dashboard, guest space, host onboarding) —
+//     never marketing pages, never /admin (staff tooling + other people's data)
+//   - the visitor allowed Analytics cookies (replay is not 'necessary')
+//   - this browser session was sampled in (REPLAY_SAMPLE) — keeps PostHog's free
+//     5k recordings/month from running out in week one
+// Inputs are always masked (adapters/posthog.js session_recording).
+const REPLAY_PATHS = /^\/(dashboard|user|vendor-register)(\/|$)/;
+const REPLAY_SAMPLE = 0.5; // ponytail: flat 50%; raise to 1 for a debugging week
+let replaying = false;
+function sampledIn() {
+  try {
+    let v = sessionStorage.getItem('mt_replay');
+    if (v == null) { v = Math.random() < REPLAY_SAMPLE ? '1' : '0'; sessionStorage.setItem('mt_replay', v); }
+    return v === '1';
+  } catch (_) { return false; }
+}
+export function shouldReplay(pathname, analyticsConsent) {
+  return !!analyticsConsent && REPLAY_PATHS.test(pathname || '') && sampledIn();
+}
+
 const ready = new Set();   // adapters that have run init()
 let lastIdentify = null;   // re-apply identity to adapters that init after login
 
@@ -100,6 +121,15 @@ export const analytics = {
   page(props = {}) {
     if (!analyticsEnabled()) return;
     activeAdapters().forEach((a) => { try { a.page?.(props); } catch (_) {} });
+  },
+
+  // Session replay follows the route: on inside the logged-in app, off everywhere
+  // else. Called by AnalyticsBridge on every navigation.
+  syncReplay(pathname) {
+    const on = analyticsEnabled() && shouldReplay(pathname, isGranted('analytics'));
+    if (on === replaying) return;
+    replaying = on;
+    try { posthog.replay(on); } catch (_) {}
   },
 
   // re-exported so UI (consent banner) can drive consent without a second import.

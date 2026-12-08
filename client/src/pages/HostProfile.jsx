@@ -40,7 +40,7 @@ const C = {
   secondary: '#6B524F',
   muted:     '#8C716D',
   border:    '#EBDCD9', // line
-  btnBg:     '#960D32', // maroon
+  btnBg:     DEFAULT_THEME_COLOR, // maroon
   btnText:   '#FFFFFF',
 };
 
@@ -185,7 +185,7 @@ const ServiceCard = ({ service: s, profileSlug }) => {
       {/* Type badge + tag */}
       <div className="flex items-center justify-between gap-2 mb-2.5">
         <span className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wide px-2.5 py-1 rounded-full"
-          style={{ background: 'var(--profile-accent-light, #FFE4EA)', color: 'var(--profile-accent, #960D32)' }}>
+          style={{ background: "var(--profile-accent-light, var(--mt-blush))", color: "var(--profile-accent, var(--mt-maroon))" }}>
           <svg className="w-3 h-3" fill="none" stroke="currentColor" strokeWidth={2.2} viewBox="0 0 24 24">
             <rect x="3" y="4" width="18" height="18" rx="2" /><path d="M16 2v4M8 2v4M3 10h18" />
           </svg>
@@ -245,7 +245,7 @@ const ServiceCard = ({ service: s, profileSlug }) => {
         {bookUrl && (
           <Link to={bookUrl}
             className="text-sm font-semibold flex items-center rounded-full transition-all hover:opacity-90 active:scale-[0.97]"
-            style={{ background: 'var(--profile-accent, #960D32)', color: 'var(--profile-accent-text, #ffffff)', height: 40, padding: '0 18px' }}>
+            style={{ background: "var(--profile-accent, var(--mt-maroon))", color: "var(--profile-accent-text, var(--mt-white))", height: 40, padding: '0 18px' }}>
             Book Now
           </Link>
         )}
@@ -271,12 +271,12 @@ const ProductCard = ({ product: p, profileSlug }) => {
 
       <Link to={detailUrl}
         className="relative flex-shrink-0 w-28 self-stretch sm:w-full sm:self-auto aspect-[16/9] overflow-hidden"
-        style={{ background: 'linear-gradient(135deg, var(--profile-accent-light, #FFE4EA), var(--profile-accent, #960D32))' }}>
+        style={{ background: "linear-gradient(135deg, var(--profile-accent-light, var(--mt-blush)), var(--profile-accent, var(--mt-maroon)))" }}>
         {p.thumbnail_url
           ? <img src={p.thumbnail_url} alt={`${p.title} cover`} loading="lazy" decoding="async" className="w-full h-full object-cover" />
           : <span className="absolute inset-0 flex items-center justify-center text-4xl opacity-50">{TYPE_ICONS[p.type] || '📦'}</span>}
         <span className="absolute top-2 left-2 text-[10px] font-bold uppercase tracking-wide px-2 py-0.5 rounded-full"
-          style={{ background: 'rgba(255,255,255,0.92)', color: 'var(--profile-accent, #960D32)' }}>
+          style={{ background: 'rgba(255,255,255,0.92)', color: "var(--profile-accent, var(--mt-maroon))" }}>
           {typeLabel}
         </span>
       </Link>
@@ -293,7 +293,7 @@ const ProductCard = ({ product: p, profileSlug }) => {
           <div className="font-display font-extrabold leading-none" style={{ color: C.text, fontSize: 20 }}><Price label={isFree ? 'Free' : `₹${p.price}`} /></div>
           <Link to={detailUrl}
             className="text-sm font-semibold flex items-center rounded-full transition-all hover:opacity-90 active:scale-[0.97]"
-            style={{ background: 'var(--profile-accent, #960D32)', color: 'var(--profile-accent-text, #ffffff)', height: 36, padding: '0 16px' }}>
+            style={{ background: "var(--profile-accent, var(--mt-maroon))", color: "var(--profile-accent-text, var(--mt-white))", height: 36, padding: '0 16px' }}>
             {isFree ? 'Get Free' : 'Buy Now'}
           </Link>
         </div>
@@ -338,7 +338,7 @@ const ProfileFeed = ({ host, profileSlug, tc }) => {
   const Shell = ({ children }) => (
     <div>
       <div className="mb-5">
-        <div className="font-serif italic text-base" style={{ color: '#E0506F' }}>Creator's</div>
+        <div className="font-serif italic text-base" style={{ color: "var(--mt-rose)" }}>Creator's</div>
         <h2 className="font-display font-extrabold text-2xl sm:text-3xl tracking-tight" style={{ color: C.text }}>Feed</h2>
       </div>
       {children}
@@ -878,7 +878,7 @@ const HostProfile = ({ tab = 'services' } = {}) => {
               <div aria-hidden="true" className="absolute inset-x-0 top-0" style={{ height: 52, background: 'linear-gradient(rgba(0,0,0,0.28), rgba(0,0,0,0))' }} />
               <button type="button" onClick={() => setNavOpen(false)} aria-label="Close"
                 className="absolute flex items-center justify-center rounded-full"
-                style={{ top: 12, right: 14, width: 32, height: 32, background: 'rgba(255,255,255,0.95)', color: '#2B0A14', boxShadow: '0 2px 8px rgba(0,0,0,0.20)' }}>
+                style={{ top: 12, right: 14, width: 32, height: 32, background: 'rgba(255,255,255,0.95)', color: "var(--mt-ink)", boxShadow: '0 2px 8px rgba(0,0,0,0.20)' }}>
                 <X className="w-4 h-4" />
               </button>
             </div>
@@ -914,7 +914,7 @@ const HostProfile = ({ tab = 'services' } = {}) => {
                 <div key={s.l} className="relative flex-1 px-1">
                   {i > 0 && <span aria-hidden="true" className="absolute left-0 top-1/2 -translate-y-1/2 w-px h-7" style={{ background: C.border }} />}
                   <div className="font-display font-extrabold text-[17px] leading-none flex items-center justify-center gap-0.5" style={{ color: C.text }}>
-                    {s.n}{s.star && <span className="text-[11px] -mt-0.5" style={{ color: '#F6C35A' }}>★</span>}
+                    {s.n}{s.star && <span className="text-[11px] -mt-0.5" style={{ color: "var(--mt-marigold)" }}>★</span>}
                   </div>
                   <div className="text-[10px] font-semibold tracking-wider uppercase mt-1.5" style={{ color: C.muted }}>{s.l}</div>
                 </div>
@@ -1037,7 +1037,7 @@ const HostProfile = ({ tab = 'services' } = {}) => {
                     <div key={s.l} className="relative flex-1 px-1">
                       {i > 0 && <span aria-hidden="true" className="absolute left-0 top-1/2 -translate-y-1/2 w-px h-7" style={{ background: C.border }} />}
                       <div className="font-display font-extrabold text-[17px] leading-none flex items-center justify-center gap-0.5" style={{ color: C.text }}>
-                        {s.n}{s.star && <span className="text-[11px] -mt-0.5" style={{ color: '#F6C35A' }}>★</span>}
+                        {s.n}{s.star && <span className="text-[11px] -mt-0.5" style={{ color: "var(--mt-marigold)" }}>★</span>}
                       </div>
                       <div className="text-[10px] font-semibold tracking-wider uppercase mt-1.5" style={{ color: C.muted }}>{s.l}</div>
                     </div>

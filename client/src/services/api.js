@@ -2,6 +2,7 @@ import axios from 'axios';
 import { getAttribution } from '../utils/attribution';
 import { batchedImport } from '../utils/batchImport';
 import { installDashPreview } from '../dev/dashPreview';
+import { trackApiSuccess, trackApiFailure } from './analytics/apiActions';
 
 // Resolve the API base. VITE_API_URL stays ABSOLUTE (…onrender.com/api) so the
 // build-time prerender script and its request-interceptor proxy keep working. But
@@ -60,8 +61,10 @@ let isRefreshing = false;
 let refreshQueue = [];
 
 API.interceptors.response.use(
-  (res) => res,
+  // Every logged-in write → product-usage event (see analytics/apiActions.js).
+  (res) => { trackApiSuccess(res.config); return res; },
   async (error) => {
+    trackApiFailure(error);
     const original = error.config;
     if (error.response?.status === 401 && !original._retry) {
       original._retry = true;

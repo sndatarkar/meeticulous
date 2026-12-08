@@ -33,7 +33,7 @@ const TenurePills = ({ value, onChange }) => (
     {TENURES.map(([m, label]) => (
       <button key={m} type="button" role="radio" aria-checked={value === m} onClick={() => onChange(m)}
         className={`px-3 py-1.5 rounded-full text-[12.5px] font-medium transition-colors
-          ${value === m ? 'bg-[#960D32] text-white' : 'adm-card adm-t2 adm-hoverable'}`}>
+          ${value === m ? 'bg-maroon text-white' : 'adm-card adm-t2 adm-hoverable'}`}>
         {label}
       </button>
     ))}
@@ -104,7 +104,7 @@ export const GiftForm = ({ presetHosts = null, onDone }) => {
               {results.map((u) => (
                 <div key={u.id} className="flex items-center justify-between text-sm px-3 py-1.5 rounded-lg bg-[var(--adm-hover)]">
                   <span className="adm-t2">{u.name} <span className="text-xs adm-t3">({u.email})</span></span>
-                  <button onClick={() => add(u)} className="text-xs font-bold text-[#960D32] hover:underline">Add</button>
+                  <button onClick={() => add(u)} className="text-xs font-bold text-maroon hover:underline">Add</button>
                 </div>
               ))}
             </div>
@@ -202,7 +202,7 @@ export const GiftsTable = ({ refreshKey = 0 }) => {
         <div className="flex flex-wrap gap-1 adm-card rounded-xl p-1">
           {TABS.map(([key, label]) => (
             <button key={key} onClick={() => setTab(key)}
-              className={`px-2.5 py-1 rounded-lg text-[12px] font-medium ${tab === key ? 'bg-[#960D32] text-white' : 'adm-t2'}`}>
+              className={`px-2.5 py-1 rounded-lg text-[12px] font-medium ${tab === key ? 'bg-maroon text-white' : 'adm-t2'}`}>
               {label}
             </button>
           ))}
@@ -235,7 +235,7 @@ export const GiftsTable = ({ refreshKey = 0 }) => {
                     <Badge tone={STATUS_TONE[g.status] || 'neutral'}>{g.status}</Badge>
                     {g.share_status && (
                       <p className="text-[11px] adm-t3 mt-1">
-                        Share: {g.share_status}{g.share_url && <> · <a href={g.share_url} target="_blank" rel="noreferrer" className="text-[#960D32] hover:underline">post</a></>}
+                        Share: {g.share_status}{g.share_url && <> · <a href={g.share_url} target="_blank" rel="noreferrer" className="text-maroon hover:underline">post</a></>}
                       </p>
                     )}
                   </td>

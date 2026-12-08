@@ -4,7 +4,7 @@
 .dash {
   /* Kept (2026-11-25): the dashboard sits on brand cream with warm, maroon-tinted
      shadows from the kit — not the generic admin slate it started with. */
-  --dash-canvas: var(--mt-cream, #FBF5F3);
+  --dash-canvas: var(--mt-cream);
   --elev-1: var(--shadow-sm);
   --elev-2: var(--shadow-md);
   --elev-3: var(--shadow-lg);
