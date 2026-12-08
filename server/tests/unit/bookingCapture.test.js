@@ -163,4 +163,46 @@ describe('recordBookingRefund', () => {
     expect(r.reason).toBe('booking_not_found');
     expect(post).not.toHaveBeenCalled();
   });
+
+  test('F-04: dashboard refund marks booking settlement_status cancelled and payment_status refunded on full refund', async () => {
+    const patches = [];
+    supabaseAdmin.from.mockImplementation(() => ({
+      select: jest.fn().mockReturnThis(),
+      eq: jest.fn().mockReturnThis(),
+      maybeSingle: jest.fn().mockResolvedValue({ data: BK, error: null }),
+      update: jest.fn((p) => {
+        patches.push(p);
+        return { eq: jest.fn().mockResolvedValue({ error: null }) };
+      }),
+    }));
+    await recordBookingRefund({ bookingId: 'b1', refundAmount: 1011.8, refundId: 'rfnd_full' });
+    expect(patches[0]).toMatchObject({
+      settlement_status: 'cancelled',
+      payment_status: 'refunded',
+      refunded_amount: 1011.8,
+    });
+  });
+
+  test('F-02: coupon-discounted booking uses service_price snapshot rather than live services.price', async () => {
+    const discountedBk = {
+      id: 'b_coupon', host_id: 'h1', razorpay_payment_id: 'pay_c',
+      commission_applied: 0, commission_gst: 0, commission_taxable: 0,
+      tds_amount: 0.5, tcs_amount: 0,
+      platform_fee_amount: 8.47, platform_fee_gst: 1.53, platform_fee_gross: 10,
+      customer_total: 510, service_price: 500, discount_amount: 500,
+      services: { price: 1000 },
+    };
+    const updateChain = chainOf({ data: [{ id: 'b_coupon' }], error: null });
+    let call = 0;
+    supabaseAdmin.from.mockImplementation(() => {
+      call += 1;
+      if (call === 1) {
+        return { select: jest.fn().mockReturnThis(), eq: jest.fn().mockReturnThis(), single: jest.fn().mockResolvedValue({ data: discountedBk, error: null }) };
+      }
+      return updateChain;
+    });
+    await finalizeBookingCapture({ bookingId: 'b_coupon', paymentId: 'pay_c', feePaise: 1200, taxPaise: 180 });
+    expect(updateChain.patch.vendor_amount).toBe(calculateVendorPayout(500, 0, 12, 0.5, 0));
+    expect(updateChain.patch.vendor_amount).toBeLessThan(discountedBk.customer_total);
+  });
 });

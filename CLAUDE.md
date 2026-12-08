@@ -261,7 +261,7 @@ All UI, pages, emails and graphics MUST follow the Meeticulous design system in 
   `cream`, `marigold` (open slots ONLY), `ink`; legacy names repointed (`canvas` = cream,
   `sand` = blush, `primary` = maroon). `font-display` (Bricolage 800), `font-sans` (Poppins),
   `font-serif` (Instrument Serif italic — one human phrase per layout).
-- Radius scale (Tailwind overridden to match): `rounded-md` 16 inputs · `rounded-lg` 20 slots ·
+- Radius scale (Tailwind overridden to match): `rounded-md` 16 · inputs `--radius-input` 8 · `rounded-lg` 20 slots ·
   `rounded-xl`/`2xl` 24 cards · `rounded-3xl` 32 dialogs · `rounded-full` buttons/tags/badges.
   Nothing is square-cornered.
 - Use components from `design-system/components/` or their classes (`.mt-btn`, `.mt-card`,

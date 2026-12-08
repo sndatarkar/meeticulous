@@ -33,7 +33,7 @@ Direction: **Loop & Slot**. A rounded calendar slot is the layout module, the ee
 - Sentence case everywhere. No ALL CAPS except overlines.
 
 ## Shape & space
-- Nothing is square-cornered. Radii: inputs 16 · slots 20 · cards 24 · dialogs 32 · buttons/tags/badges pill.
+- Nothing is square-cornered. Radii: inputs 8 (`--radius-input`, a rectangle, PR #411) · slots 20 · cards 24 · dialogs 32 · buttons/tags/badges pill.
 - 12-col grid, 24 gutter, 80 margin (20 mobile), 1280 container. Spacing on a 4px scale (`--space-*`).
 - Slot grid: 96px cells, 10px gap, 20px radius.
 - Borders 2px (3px selected). Shadows only for overlays and hover lift (`--shadow-*`). Cards are flat fills.
@@ -42,6 +42,8 @@ Direction: **Loop & Slot**. A rounded calendar slot is the layout module, the ee
 
 ## Signature elements
 - **ee thread** (`assets/02-ee/`): ONE per layout, bleeding off an edge, behind content. Never under body text, never rotated, never two at once.
+- **Bands** (`assets/07-bands/`, `.mt-band`): the section-opening headline band, and the ONLY place the ee runs at ribbon weight. One band per screen, and a band counts as the layout's thread: no other thread or ribbon in view. A headline, one short line and at most one button; never paragraphs or forms. B1 ribbon (`.mt-band` maroon, `--blush`) is tone-on-tone, so type may sit over it. B2 segmented (`--segment`: maroon → rose → pink) is loud, so its ribbon runs along the band's foot and type sits above it, never on the loops. Never crop, rotate or recolour the loops.
+- **ee row** (`assets/05-dividers/mt-divider-ee-*`, `.mt-divider-ee`): separate ee marks with even gaps, a section divider. It is not a thread, so it may share a screen with one, but never sits next to a band and never stacks. Rose/maroon on light grounds, pink/white on maroon.
 - **Pink dot** = booked/live. It is data, not decoration.
 - **Slot cell** states: empty (outline) · open (marigold) · booked (maroon + pink dot) · busy (hatched) · selected (rose ring).
 - **Patterns** (`assets/03-patterns/`): tone-on-tone only, behind headlines, empty states, email headers or social posts. Never behind paragraphs.
@@ -126,7 +128,7 @@ imagery). Pitch and guidelines: claude.ai/artifact/VKsrB9rmuxv2BN5rd3gGBH.
 
 ## Before shipping any page, check
 - [ ] Only tokens, no stray hexes or fonts
-- [ ] At most one thread, at most one serif phrase
+- [ ] At most one thread or band in view, at most one serif phrase
 - [ ] Marigold only on open slots
 - [ ] All corners rounded per the radius scale
 - [ ] Contrast ≥4.5:1 for body text

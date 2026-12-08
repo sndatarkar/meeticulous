@@ -34,6 +34,19 @@ describe('aggregateWithholding', () => {
   test('empty input → empty report', () => {
     expect(aggregateWithholding([])).toEqual([]);
   });
+
+  test('F-07: uses snapshotted service_price and tds_rate under tds_tcs_v2 (0.1% PAN & 5% no-PAN)', () => {
+    const out = aggregateWithholding([
+      { host_id: 'h_pan', tds_amount: 1, tcs_amount: 5, service_price: 1000, tds_rate: 0.001 },
+      { host_id: 'h_nopan', tds_amount: 50, tcs_amount: 0, tds_rate: 0.05 },
+    ]);
+    const hPan = out.find((r) => r.host_id === 'h_pan');
+    const hNoPan = out.find((r) => r.host_id === 'h_nopan');
+    expect(hPan.grossSales).toBe(1000);
+    expect(hPan.tds).toBe(1);
+    expect(hNoPan.grossSales).toBe(1000);
+    expect(hNoPan.tds).toBe(50);
+  });
 });
 
 describe('toCsv', () => {

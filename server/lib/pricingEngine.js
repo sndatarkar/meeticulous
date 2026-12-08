@@ -358,6 +358,26 @@ function computeSubscriptionBreakdown({ planPrice, gstRate }) {
   };
 }
 
+/**
+ * Authoritative net service price for a booking row.
+ * Prefers the immutable `bookings.service_price` snapshot (v3.233, discounted),
+ * then falls back to `services.price - discount_amount` for pre-v3.233 rows,
+ * then derives from `customer_total - fee_gross` if service price isn't loaded.
+ */
+function resolveBookingServicePrice(bk) {
+  if (bk?.service_price != null) return Math.max(0, round2(Number(bk.service_price) || 0));
+  if (bk?.services?.price != null) {
+    return Math.max(0, round2((Number(bk.services.price) || 0) - (Number(bk?.discount_amount) || 0)));
+  }
+  if (bk?.customer_total != null) {
+    const feeGross = bk.platform_fee_gross != null
+      ? (Number(bk.platform_fee_gross) || 0)
+      : (Number(bk.platform_fee_amount) || 0) + (Number(bk.platform_fee_gst) || 0);
+    return Math.max(0, round2(Number(bk.customer_total) - feeGross));
+  }
+  return 0;
+}
+
 module.exports = {
   DEFAULTS,
   WITHHOLDING_DEFAULTS,
@@ -376,5 +396,6 @@ module.exports = {
   computeBreakdown,
   platformNetFromBooking,
   computeSubscriptionBreakdown,
+  resolveBookingServicePrice,
   round2,
 };
