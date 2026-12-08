@@ -3,6 +3,7 @@ import { useParams } from 'react-router-dom';
 import { PageHeader, Table, Btn, Badge } from '../../components/admin/ui';
 import AdminEmptyState from '../../components/admin/AdminEmptyState';
 import { adminListKyc, adminGetKyc, adminDecideKyc } from '../../services/api';
+import { SkeletonRows } from '../../components/admin/ui/Skeleton';
 
 const ICON = 'M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10zM9 12l2 2 4-4';
 const TITLES = { pending: 'Pending KYC', approved: 'Verified KYC', rejected: 'Rejected KYC' };
@@ -45,7 +46,7 @@ export const KycDetail = ({ id, onClose, onDecided }) => {
           <button onClick={onClose} className="adm-t3 hover:adm-t1">✕</button>
         </div>
         {!row ? (
-          <p className="adm-t3 text-sm">Loading…</p>
+          <SkeletonRows />
         ) : (
           <div className="space-y-4 text-sm">
             <Badge tone={TONE[row.status]}>{row.status}</Badge>
@@ -109,7 +110,7 @@ const AdminKYC = () => {
     <div>
       <PageHeader title={TITLES[status] || 'KYC'} subtitle="Identity verification management" />
       {loading ? (
-        <p className="adm-t3 text-sm">Loading…</p>
+        <SkeletonRows />
       ) : rows.length === 0 ? (
         <AdminEmptyState icon={ICON} iconBg="bg-blue-50" iconColor="text-blue-500"
           title={`No ${status} submissions`} description="KYC submissions appear here as hosts complete verification." />

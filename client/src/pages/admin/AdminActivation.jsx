@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { adminGetActivation, adminTestNudges } from '../../services/api';
+import { SkeletonRows } from '../../components/admin/ui/Skeleton';
 
 // Host activation funnel board. Reads /admin/activation (host_activation views).
 // North Star: % of new hosts who reach their first payout. The stuck list =
@@ -63,7 +64,7 @@ export default function AdminActivation() {
         </label>
       </div>
 
-      {loading && <p className="mt-8 text-sm text-neutral-400">Loading…</p>}
+      {loading && <SkeletonRows />}
       {err && <p className="mt-8 text-sm text-red-600">{err}</p>}
       {data?.pending_migration && (
         <p className="mt-8 rounded-lg bg-amber-50 p-4 text-sm text-amber-800">

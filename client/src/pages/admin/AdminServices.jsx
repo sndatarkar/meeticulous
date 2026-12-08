@@ -10,6 +10,8 @@ import {
 import toast from "react-hot-toast";
 import SeoDrawer from "../../components/admin/SeoDrawer";
 import { PageHeader, Badge } from "../../components/admin/ui";
+import { confirmDialog } from '../../components/admin/ui/ConfirmDialog';
+import { SkeletonRows } from '../../components/admin/ui/Skeleton';
 
 // ── Inline SVG icons (1.75 stroke, no emoji) ──────────────────────
 const Ic = ({ d, size = 16, className = "", strokeWidth = 1.75 }) => (
@@ -125,7 +127,7 @@ const AdminServices = () => {
   };
 
   const handleDelete = async (id) => {
-    if (!window.confirm("Delete this service?")) return;
+    if (!await confirmDialog("Delete this service?")) return;
     try {
       await adminDeleteService(id);
       setServices((list) => list.filter((s) => s.id !== id));
@@ -135,7 +137,7 @@ const AdminServices = () => {
     }
   };
 
-  if (loading) return <div className="text-center py-12 adm-t3">Loading...</div>;
+  if (loading) return <SkeletonRows />;
 
   return (
     <div className="max-w-6xl">

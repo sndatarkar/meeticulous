@@ -7,6 +7,7 @@ import TagChip from './TagChip';
 import MeetDropdown from '../../../components/ui/MeetDropdown';
 import LeadDrawer from './LeadDrawer';
 import toast from 'react-hot-toast';
+import { confirmDialog } from '../../../components/admin/ui/ConfirmDialog';
 
 const PAGE_SIZE = 25;
 
@@ -164,7 +165,7 @@ function ListDetail({ listId }) {
       {sel.size > 0 && (
         <Card className="mb-3 rounded-xl p-3 flex flex-wrap items-center gap-2">
           <span className="text-[13px] font-semibold adm-t1">{sel.size} selected</span>
-          <Btn size="sm" onClick={() => { if (confirm(`Promote ${sel.size} to the pipeline (→ New)?`)) bulk('status', 'new'); }}>Promote → New</Btn>
+          <Btn size="sm" onClick={async () => { if (await confirmDialog(`Promote ${sel.size} to the pipeline (→ New)?`)) bulk('status', 'new'); }}>Promote → New</Btn>
           <Btn variant="outline" size="sm" onClick={() => bulk('email', null, promptEmail())}>Cold email</Btn>
           <button className="text-[12px] adm-t3 ml-auto" onClick={() => setSel(new Set())}>Clear</button>
         </Card>
