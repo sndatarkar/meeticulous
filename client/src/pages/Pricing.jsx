@@ -56,6 +56,7 @@ import { DEFAULT_THEME_COLOR } from '../utils/themeUtils';
 // (was 3 separate bands) → "What Pro does" + the pay-for-itself calculator side
 // by side → feature comparison → crimson closing CTA.
 
+const ROUTE_START = "/become-a-host";
 
 // Green (Starter / operate) vs crimson (Pro / grow) — the two plan accents from
 // plans.js, kept as locals so the storytelling reads the same hues as the cards.
@@ -145,8 +146,8 @@ export default function Pricing() {
         </div>
 
         {/* Plan cards — framed on a soft panel so they lift off the hero band */}
-        <div className="mx-auto mt-12 max-w-6xl">
-          <BlogSeoPricing compactFeatures proFirst />
+        <div className="mx-auto mt-12 max-w-[1050px]">
+          <BlogSeoPricing />
           <p className="mt-6 text-center text-xs text-neutral-400">
             {intl
               ? `Prices in USD · Yearly saves ${PREMIUM_USD_ANNUAL_SAVE_PCT}% · Cancel anytime`
@@ -204,6 +205,24 @@ export default function Pricing() {
             Teams, agencies or multi-location practices?{" "}
             <Link to="/enterprise" className="font-semibold text-primary">Talk to sales →</Link>
           </p>
+        </div>
+      </section>
+
+      {/* ── Closing CTA (design-system maroon band) ───────────────────────────────── */}
+      <section className="px-5 pb-24 pt-16 sm:px-8 lg:pt-20">
+        <div className="mx-auto max-w-5xl overflow-hidden rounded-[24px] bg-maroon px-8 py-14 text-center text-white sm:px-12">
+          <h2 className="font-display text-3xl font-extrabold text-white sm:text-4xl">
+            {feeOnly ? "Ready when you are." : "Start slow. Grow when it counts."}
+          </h2>
+          <p className="mx-auto mt-4 max-w-[520px] text-lg text-blush">
+            Put your business online for free in minutes. Become Pro in one click the day your bookings need it.
+          </p>
+          <Link
+            to={ROUTE_START}
+            className="mt-btn mt-btn--onbrand mt-8"
+          >
+            Get your booking link <ArrowRight size={16} />
+          </Link>
         </div>
       </section>
     </main>
