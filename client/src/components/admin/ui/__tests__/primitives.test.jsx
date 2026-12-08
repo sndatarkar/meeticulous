@@ -29,7 +29,7 @@ describe('admin ui primitives', () => {
     const onClick = vi.fn();
     render(<Btn variant="danger" icon={IC.trash} onClick={onClick}>Delete</Btn>);
     const btn = screen.getByRole('button');
-    expect(btn.className).toContain('bg-red-600');
+    expect(btn.className).toContain('bg-[var(--red-600)]');
     fireEvent.click(btn);
     expect(onClick).toHaveBeenCalledOnce();
   });
