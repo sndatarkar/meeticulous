@@ -20,8 +20,8 @@
    darken one step + soft lift on hover, translateY(1px) press, rose focus ring.
    No neo-brutalist hard offset shadow. */
 .cta-press {
-    background: var(--profile-accent, #960D32);
-    color: var(--profile-accent-text, #ffffff);
+    background: var(--profile-accent, var(--mt-maroon));
+    color: var(--profile-accent-text, var(--mt-white));
     border: none;
     transition: transform var(--motion-fast, 0.15s) ease,
                 box-shadow var(--motion-fast, 0.15s) ease,
@@ -40,15 +40,15 @@
 }
 
 .cta-press:focus-visible {
-    outline: 3px solid var(--mt-rose, #E0506F);
+    outline: 3px solid var(--mt-rose);
     outline-offset: 2px;
 }
 
 /* Ghost variant — transparent accent outline, fills with accent on hover. */
 .cta-ghost {
     background: transparent;
-    color: var(--profile-accent, #960D32);
-    border: 1px solid var(--profile-accent, #960D32);
+    color: var(--profile-accent, var(--mt-maroon));
+    border: 1px solid var(--profile-accent, var(--mt-maroon));
     transition: transform var(--motion-fast, 0.15s) ease,
                 box-shadow var(--motion-fast, 0.15s) ease,
                 background var(--motion-fast, 0.15s) ease,
@@ -56,8 +56,8 @@
 }
 
 .cta-ghost:hover {
-    background: var(--profile-accent, #960D32);
-    color: var(--profile-accent-text, #ffffff);
+    background: var(--profile-accent, var(--mt-maroon));
+    color: var(--profile-accent-text, var(--mt-white));
     box-shadow: 5px 5px 0 rgb(36, 36, 36);
 }
 
@@ -103,7 +103,7 @@
 
 .fb-btn--primary {
     background: linear-gradient(180deg, var(--primary), color-mix(in srgb, var(--primary) 80%, black 10%));
-    color: #ffffff;
+    color: var(--mt-white);
 }
 
 .fb-btn--secondary {

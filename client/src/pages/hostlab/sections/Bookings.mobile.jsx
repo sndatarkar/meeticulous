@@ -7,20 +7,20 @@
 // Three views, each its own route: List, Week, Month.
 // Every live action is preserved: confirm, complete, no-show, reschedule, cancel,
 // review, notes.
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
-  ArrowDownUp, CalendarX2, Check, Copy, Download,
-  Plus, RotateCcw, Trash2, UserX, X,
+  ArrowDownUp, CalendarDays, CalendarRange, CalendarX2, Check, Copy, Download,
+  List, MoreHorizontal, Plus, RotateCcw, Trash2, UserX, X,
   Search, SlidersHorizontal,
 } from 'lucide-react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { useSearchParams } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { Button, cn } from '../../../components/dashboard/ui';
 import {
   Avatar, LabInput as Input, LabSelect as Select,
   Drawer, MeetIcon, Panel, StatusPill, WhatsAppIcon, fmtDayFull, fmtTime, inr, relDay, useLast, useSubPage,
 } from '../labUi';
-import { CheckBox, Filter } from '../filters';
+import { CheckBox, Filter, ViewSwitch } from '../filters';
 import mock from '../mockData';
 
 const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
@@ -30,6 +30,10 @@ const startOfWeek = (base) => {
 };
 const addDays = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
 const sameDay = (a, b) => a.toDateString() === b.toDateString();
+const BOOKING_ACTION = '!h-8 !min-h-0 !gap-1 !border !px-2 !text-[11px]';
+const EMPTY_FILTERS = { savedView: null, statuses: [], payment: 'all', service: 'all', range: 'all' };
+const filterCount = ({ savedView, statuses, payment, service, range }) => savedView ? 1 :
+  Number(statuses.length > 0) + Number(payment !== 'all') + Number(service !== 'all') + Number(range !== 'all');
 
 const STATUSES = [
   { value: 'pending', label: 'Needs confirming' },
@@ -70,34 +74,18 @@ const inRange = (iso, range) => {
   }
 };
 
-/* ── Text segmented switch (List / Week / Month). The icon-only ViewSwitch
- * reads as three mystery glyphs on a phone; the mobile redesign labels them. ── */
-const SegSwitch = ({ value, options }) => (
-  <div className="flex flex-1 items-center rounded-full border-2 border-neutral-200 bg-white p-0.5">
-    {options.map((o) => {
-      const on = value === o.value;
-      return (
-        <Link
-          key={o.value}
-          to={o.to}
-          aria-current={on ? 'page' : undefined}
-          className={cn(
-            'flex-1 rounded-full py-1 text-center text-[11.5px] font-bold transition',
-            on ? 'bg-maroon text-white' : 'text-ink/55 hover:text-ink',
-          )}
-        >
-          {o.label}
-        </Link>
-      );
-    })}
-  </div>
-);
-
 /* ── Detail drawer — the list stays behind it, so you keep your place ──── */
 const BookingDrawer = ({ open, booking, onClose, onAction }) => {
   const [confirming, setConfirming] = useState(null);
+  const [showActions, setShowActions] = useState(false);
   const [note, setNote] = useState('');
-  useEffect(() => { setConfirming(null); setNote(booking?.host_note || ''); }, [booking]);
+  const actionsDialog = useRef(null);
+  useEffect(() => { setConfirming(null); setShowActions(false); setNote(booking?.host_note || ''); }, [booking, open]);
+  useEffect(() => {
+    const dialog = actionsDialog.current;
+    if (open && showActions && dialog && !dialog.open) dialog.showModal();
+    if ((!open || !showActions) && dialog?.open) dialog.close();
+  }, [open, showActions]);
   if (!booking) return null;
 
   const terminal = ['completed', 'cancelled', 'no_show'].includes(booking.status);
@@ -184,38 +172,62 @@ const BookingDrawer = ({ open, booking, onClose, onAction }) => {
           </Button>
         </div>
 
-        <div className="flex flex-wrap gap-1.5 border-t-2 border-neutral-200 pt-2.5">
-          <Button size="sm" variant="outline"><MeetIcon className="h-4 w-4" /> Join call</Button>
-          <Button size="sm" variant="outline"><WhatsAppIcon className="h-4 w-4" /> WhatsApp</Button>
-          <Button size="sm" variant="ghost" onClick={() => { navigator.clipboard?.writeText(booking.ref); toast.success(`${booking.ref} copied`); }}>
-            <Copy className="h-4 w-4" strokeWidth={2.4} /> Copy ref
+        <div className="flex flex-wrap gap-1 border-t border-neutral-200 pt-2">
+          <Button size="sm" className={BOOKING_ACTION} variant="outline"><MeetIcon className="h-3.5 w-3.5" /> Join call</Button>
+          <Button size="sm" className={BOOKING_ACTION} variant="outline"><WhatsAppIcon className="h-3.5 w-3.5" /> WhatsApp</Button>
+          <Button size="sm" className={BOOKING_ACTION} variant="ghost" onClick={() => { navigator.clipboard?.writeText(booking.ref); toast.success(`${booking.ref} copied`); }}>
+            <Copy className="h-3.5 w-3.5" strokeWidth={2.4} /> Copy ref
           </Button>
-        </div>
+          {ACTIONS.length > 0 && !confirming && (
+            <Button size="sm" className={BOOKING_ACTION} variant="outline" aria-haspopup="dialog" aria-expanded={showActions}
+              onClick={() => setShowActions(true)}>
+              <MoreHorizontal className="h-3.5 w-3.5" aria-hidden="true" /> More
+            </Button>
+          )}
 
-        {confirming ? (
-          <div className="rounded-xl border-2 border-maroon bg-maroon-50 p-2.5">
-            <p className="text-[11.5px] font-semibold text-ink/80">{CONFIRM_COPY[confirming]}</p>
-            <div className="mt-2.5 flex gap-1.5">
-              <Button size="sm" variant="outline" onClick={() => setConfirming(null)}>Back</Button>
-              <Button
-                size="sm"
-                variant={confirming === 'cancel' ? 'danger' : 'primary'}
-                onClick={() => { onAction(booking, confirming); setConfirming(null); }}
-              >
-                Yes, {confirming === 'no_show' ? 'no-show' : confirming}
-              </Button>
+          {confirming ? (
+            <div className="basis-full rounded-xl border-2 border-maroon bg-maroon-50 p-2.5">
+              <p className="text-[11.5px] font-semibold text-ink/80">{CONFIRM_COPY[confirming]}</p>
+              <div className="mt-2.5 flex gap-1.5">
+                <Button size="sm" variant="outline" onClick={() => setConfirming(null)}>Back</Button>
+                <Button
+                  size="sm"
+                  variant={confirming === 'cancel' ? 'danger' : 'primary'}
+                  onClick={() => { onAction(booking, confirming); setConfirming(null); }}
+                >
+                  Yes, {confirming === 'no_show' ? 'no-show' : confirming}
+                </Button>
+              </div>
             </div>
+          ) : null}
+          {terminal && <p className="basis-full text-[11px] font-medium text-ink/45">No actions left on a {booking.status.replace('_', '-')} booking.</p>}
+        </div>
+        <dialog ref={actionsDialog} aria-label="More booking actions"
+          onCancel={(event) => { event.preventDefault(); setShowActions(false); }}
+          onKeyDown={(event) => { if (event.key === 'Escape') event.stopPropagation(); }}
+          onClick={(event) => { if (event.target === event.currentTarget) setShowActions(false); }}
+          className="fixed inset-0 m-auto w-[calc(100%_-_2rem)] max-w-xs rounded-xl border border-neutral-200 bg-white p-0 shadow-xl backdrop:bg-black/30">
+          <div className="p-2">
+            <div className="flex items-center justify-between gap-2 px-2">
+              <h2 className="!m-0 text-sm font-bold text-ink">Booking options</h2>
+              <button type="button" aria-label="Close booking options" onClick={() => setShowActions(false)}
+                className="grid h-9 w-9 place-items-center rounded-sm text-ink/60 hover:bg-blush">
+                <X className="h-4 w-4" aria-hidden="true" />
+              </button>
+            </div>
+            <ul className="divide-y divide-neutral-200">
+              {ACTIONS.map((action) => (
+                <li key={action.key}>
+                  <button type="button" onClick={() => { setShowActions(false); setConfirming(action.key); }}
+                    className={cn('flex h-10 w-full items-center gap-2 rounded-sm px-2 text-left text-xs font-semibold hover:bg-blush focus-visible:ring-2 focus-visible:ring-rose',
+                      action.key === 'cancel' ? 'text-error-fg' : 'text-ink')}>
+                    <action.icon className="h-4 w-4" aria-hidden="true" /> {action.label}
+                  </button>
+                </li>
+              ))}
+            </ul>
           </div>
-        ) : (
-          <div className="flex flex-wrap gap-1.5">
-            {ACTIONS.map((a) => (
-              <Button key={a.key} size="sm" variant={a.variant} onClick={() => setConfirming(a.key)}>
-                <a.icon className="h-4 w-4" strokeWidth={2.4} /> {a.label}
-              </Button>
-            ))}
-            {terminal && <p className="text-[11px] font-medium text-ink/45">No actions left on a {booking.status.replace('_', '-')} booking.</p>}
-          </div>
-        )}
+        </dialog>
       </div>
     </Drawer>
   );
@@ -298,10 +310,12 @@ const Bookings = () => {
   const [sort, setSort] = useState('date_desc');
   const [picked, setPicked] = useState([]);
   const [openId, setOpenId] = useState(params.get('booking'));
+  const [selectedDay, setSelectedDay] = useState(null);
   const [adding, setAdding] = useState(params.get('new') === '1');
   const [rows, setRows] = useState(mock.bookings);
   const [savedView, setSavedView] = useState(null);
   const [filtersOpen, setFiltersOpen] = useState(false);
+  const [draft, setDraft] = useState(EMPTY_FILTERS);
 
   // Deep links from search / Today land straight on a booking.
   useEffect(() => {
@@ -337,22 +351,27 @@ const Bookings = () => {
     return [...out].sort(by[sort]);
   }, [rows, q, statuses, payment, service, range, sort]);
 
-  // How many things are narrowing the list — drives the one "Clear all".
-  const activeCount =
-    (statuses.length ? 1 : 0) + (payment !== 'all' ? 1 : 0) + (service !== 'all' ? 1 : 0)
-    + (range !== 'all' ? 1 : 0) + (q.trim() ? 1 : 0) + (savedView ? 1 : 0);
+  const activeCount = filterCount({ savedView, statuses, payment, service, range });
+  const draftCount = filterCount(draft);
 
   const clearAll = () => { setStatuses([]); setPayment('all'); setService('all'); setRange('all'); setQ(''); setSavedView(null); };
 
-  const applyView = (id) => {
-    if (!id || savedView === id) { clearAll(); return; }
-    const v = VIEWS.find((x) => x.id === id);
-    setStatuses(v.filters.statuses);
-    setPayment(v.filters.payment);
-    setRange(v.filters.range);
-    setService('all');
-    setQ('');
-    setSavedView(id);
+  const openFilters = () => {
+    setDraft({ savedView, statuses, payment, service, range });
+    setFiltersOpen(true);
+  };
+
+  const changeDraft = (key, value) => {
+    setDraft((current) => ({ ...current, [key]: value, savedView: null }));
+  };
+
+  const applyFilters = () => {
+    setStatuses(draft.statuses);
+    setPayment(draft.payment);
+    setRange(draft.range);
+    setService(draft.service);
+    setSavedView(draft.savedView);
+    setFiltersOpen(false);
   };
 
   const act = (booking, action) => {
@@ -397,6 +416,7 @@ const Bookings = () => {
   const openBooking = rows.find((b) => b.id === openId) || null;
   // Holds the booking on screen while the drawer animates out.
   const drawerBooking = useLast(openBooking);
+  const lastSelectedDay = useLast(selectedDay);
   const allPicked = filtered.length > 0 && picked.length === filtered.length;
 
   return (
@@ -417,14 +437,11 @@ const Bookings = () => {
         </Button>
       </header>
 
-      {/* Mobile redesign (from the standalone files): search on its own line,
-          then one Filters button (the five controls move into a sheet), Sort,
-          and a labelled List/Week/Month switch. */}
       <div className="relative">
         <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink/35" strokeWidth={2.4} />
         <input
           value={q}
-          onChange={(e) => { setQ(e.target.value); setSavedView(null); }}
+          onChange={(e) => setQ(e.target.value)}
           placeholder="Search name, email, service or reference"
           aria-label="Search bookings"
           className="h-11 w-full rounded-md border-2 border-neutral-200 bg-white pl-10 pr-9 text-[12.5px] font-medium text-ink outline-none transition placeholder:text-ink/35 focus:border-maroon/40 focus-visible:ring-[3px] focus-visible:ring-rose"
@@ -441,10 +458,10 @@ const Bookings = () => {
         )}
       </div>
 
-      <div className="flex items-center gap-2">
+      <div className="flex flex-wrap items-center gap-2">
         <button
           type="button"
-          onClick={() => setFiltersOpen(true)}
+          onClick={openFilters}
           className={cn(
             'inline-flex shrink-0 items-center gap-1.5 rounded-full border-2 px-3 py-1.5 text-[11.5px] font-bold transition',
             activeCount > 0 ? 'border-maroon bg-blush text-maroon' : 'border-neutral-200 bg-white text-ink/65 hover:border-maroon/40',
@@ -455,29 +472,32 @@ const Bookings = () => {
             <span className="grid h-4 min-w-4 place-items-center rounded-full bg-maroon px-1 text-[9.5px] font-bold text-white">{activeCount}</span>
           )}
         </button>
-        <Filter
-          label="Sort"
-          icon={ArrowDownUp}
-          value={sort}
-          empty="date_desc"
-          align="left"
-          width="w-44"
-          onChange={setSort}
-          options={[
-            { value: 'date_desc', label: 'Newest first' },
-            { value: 'date_asc', label: 'Oldest first' },
-            { value: 'amount_desc', label: 'Highest value' },
-            { value: 'name_asc', label: 'Client A-Z' },
-          ]}
-        />
-        <SegSwitch
-          value={mode}
-          options={[
-            { value: 'list', label: 'List', to: '/host-lab/bookings/list' },
-            { value: 'week', label: 'Week', to: '/host-lab/bookings/week' },
-            { value: 'month', label: 'Month', to: '/host-lab/bookings/month' },
-          ]}
-        />
+        <div className="ml-auto flex shrink-0 items-center gap-2">
+          <Filter
+            label="Sort"
+            icon={ArrowDownUp}
+            value={sort}
+            empty="date_desc"
+            width="w-40"
+            onChange={setSort}
+            options={[
+              { value: 'date_desc', label: 'Newest first' },
+              { value: 'date_asc', label: 'Oldest first' },
+              { value: 'amount_desc', label: 'Highest value' },
+              { value: 'name_asc', label: 'Client A-Z' },
+            ]}
+          />
+          <nav aria-label="Booking views">
+            <ViewSwitch
+              value={mode}
+              options={[
+                { value: 'list', label: 'List', icon: List, to: '/host-lab/bookings/list' },
+                { value: 'week', label: 'Week', icon: CalendarDays, to: '/host-lab/bookings/week' },
+                { value: 'month', label: 'Month', icon: CalendarRange, to: '/host-lab/bookings/month' },
+              ]}
+            />
+          </nav>
+        </div>
       </div>
 
       {/* Filters sheet — the five controls that used to sit in the inline row. */}
@@ -485,35 +505,49 @@ const Bookings = () => {
         open={filtersOpen}
         onClose={() => setFiltersOpen(false)}
         title="Filters"
-        subtitle={`${filtered.length} of ${rows.length} bookings shown`}
-        width="sm:w-[380px]"
+        bottomSheet
+        headerAction={
+          <button type="button" onClick={() => setDraft(EMPTY_FILTERS)} disabled={!draftCount}
+            className="rounded-sm px-2 py-1 text-xs font-bold text-maroon disabled:opacity-40">
+            Clear all
+          </button>
+        }
+        footer={
+          <div className="grid grid-cols-2 gap-2.5">
+            <Button variant="outline" onClick={() => setFiltersOpen(false)}>Cancel</Button>
+            <Button onClick={applyFilters}>Apply filters{draftCount > 0 && ` (${draftCount})`}</Button>
+          </div>
+        }
       >
-        <div className="flex flex-col gap-3">
+        <div className="grid grid-cols-2 items-start gap-x-2.5 gap-y-3 px-1">
           <Filter
             label="View"
-            value={savedView}
+            fieldPlaceholder="All views"
+            value={draft.savedView}
             empty={null}
             width="w-full"
-            onChange={(v) => applyView(v)}
-            options={VIEWS.map((v) => ({
+            onChange={(id) => setDraft({ ...EMPTY_FILTERS, ...VIEWS.find((view) => view.id === id)?.filters, savedView: id })}
+            options={[{ value: null, label: 'All views' }, ...VIEWS.map((v) => ({
               value: v.id,
               label: v.label,
               count: v.id === 'needs' ? counts.pending : v.id === 'unpaid' ? counts.unpaid : v.id === 'noshow' ? counts.no_show : undefined,
-            }))}
+            }))]}
           />
           <Filter
             label="Status"
+            fieldPlaceholder="Any status"
             multi
-            value={statuses}
+            value={draft.statuses}
             width="w-full"
-            onChange={(v) => { setStatuses(v); setSavedView(null); }}
+            onChange={(v) => changeDraft('statuses', v)}
             options={STATUSES.map((x) => ({ ...x, count: counts[x.value] }))}
           />
           <Filter
             label="Payment"
-            value={payment}
+            fieldPlaceholder="Any payment"
+            value={draft.payment}
             width="w-full"
-            onChange={(v) => { setPayment(v); setSavedView(null); }}
+            onChange={(v) => changeDraft('payment', v)}
             options={[
               { value: 'all', label: 'Any' },
               { value: 'paid', label: 'Paid' },
@@ -523,21 +557,15 @@ const Bookings = () => {
           />
           <Filter
             label="Service"
-            value={service}
+            fieldPlaceholder="All services"
+            value={draft.service}
             width="w-full"
-            onChange={(v) => { setService(v); setSavedView(null); }}
+            onChange={(v) => changeDraft('service', v)}
             options={[{ value: 'all', label: 'All services' }, ...mock.services.map((x) => ({ value: x.id, label: x.title }))]}
           />
-          <Filter
-            label="When"
-            value={range}
-            width="w-full"
-            onChange={(v) => { setRange(v); setSavedView(null); }}
-            options={RANGES}
-          />
-          <div className="mt-1 flex gap-1.5 border-t-2 border-neutral-200 pt-3">
-            <Button size="sm" onClick={() => setFiltersOpen(false)}>Show {filtered.length} bookings</Button>
-            {activeCount > 0 && <Button size="sm" variant="outline" onClick={clearAll}>Clear all</Button>}
+          <div className="col-span-2">
+            <Filter label="When" fieldPlaceholder="Any date" value={draft.range}
+              width="w-full" onChange={(v) => changeDraft('range', v)} options={RANGES} />
           </div>
         </div>
       </Drawer>
@@ -584,7 +612,7 @@ const Bookings = () => {
               <p className="max-w-sm text-[11px] font-medium text-ink/55">
                 {rows.length === 0 ? 'They appear here the moment someone books you.' : 'Loosen a filter, or clear them all.'}
               </p>
-              {activeFilters.length > 0 && <Button size="sm" variant="outline" className="mt-1" onClick={clearAll}>Clear filters</Button>}
+              {(activeCount > 0 || q.trim()) && <Button size="sm" variant="outline" className="mt-1" onClick={clearAll}>Clear filters</Button>}
             </div>
           ) : (
             <>
@@ -747,7 +775,9 @@ const Bookings = () => {
                       {items.length > 2 && (
                         <button
                           type="button"
-                          onClick={() => { setAnchor(date); setCalView('week'); }}
+                          aria-label={`Show all ${items.length} bookings for ${fmtDayFull(date)}`}
+                          aria-haspopup="dialog"
+                          onClick={() => setSelectedDay({ date, items: [...items].sort((a, b) => new Date(a.scheduled_at) - new Date(b.scheduled_at)) })}
                           className="px-1 text-[9px] font-bold text-maroon underline"
                         >
                           +{items.length - 2} more
@@ -762,6 +792,30 @@ const Bookings = () => {
         </Panel>
       )}
 
+      <Drawer
+        open={mode === 'month' && !!selectedDay}
+        onClose={() => setSelectedDay(null)}
+        title={lastSelectedDay ? `Bookings for ${fmtDayFull(lastSelectedDay.date)}` : 'Bookings'}
+        subtitle={lastSelectedDay && `${lastSelectedDay.items.length} bookings`}
+        bottomSheet
+      >
+        <ul className="divide-y divide-neutral-200">
+          {lastSelectedDay?.items.map((booking) => (
+            <li key={booking.id}>
+              <button type="button"
+                onClick={() => { setSelectedDay(null); setOpenId(booking.id); }}
+                className="grid min-h-12 w-full grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 rounded-sm px-1 py-2 text-left hover:bg-blush focus-visible:outline focus-visible:outline-2 focus-visible:outline-rose">
+                <time dateTime={booking.scheduled_at} className="text-xs font-bold text-maroon">{fmtTime(booking.scheduled_at)}</time>
+                <span className="min-w-0">
+                  <strong className="block truncate text-xs text-ink">{booking.guest_name}</strong>
+                  <span className="block truncate text-[11px] text-ink/65">{booking.services.title}</span>
+                </span>
+                <StatusPill status={booking.status} />
+              </button>
+            </li>
+          ))}
+        </ul>
+      </Drawer>
       <BookingDrawer
         open={!!openBooking}
         booking={drawerBooking}

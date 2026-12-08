@@ -1,5 +1,7 @@
 # Enterprise Landing Page Implementation Plan
 
+> **Current implementation:** `/enterprise` uses the inquiry form as its conversion entry point. The hero buttons, closing CTA block, and shared footer sign-up banner are omitted. The sections below describe the original design.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Ship a production-ready `/enterprise` landing page + a public enterprise-lead capture endpoint, positioning Meeticulous as enterprise appointment-booking infrastructure, with SEO/AEO/GEO integrated.

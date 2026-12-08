@@ -13,6 +13,7 @@ import { INDIAN_STATES } from '../../lib/indianStates';
 import PetalSpinner from '../../components/common/PetalSpinner';
 import FoundingNote from '../../components/pricing/FoundingNote';
 import { needsCalendar } from './needsCalendar';
+import { DEFAULT_THEME_COLOR } from '../../utils/themeUtils';
 
 const GST_RATE = 0.18; // display only — server is authoritative
 const inr = (n) => `₹${Number(n || 0).toLocaleString('en-IN')}`;
@@ -179,7 +180,7 @@ const PlansStep = () => {
           },
         },
         prefill: prefillData,
-        theme: { color: '#960D32' },
+        theme: { color: DEFAULT_THEME_COLOR },
       };
       new window.Razorpay(options).open();
     } catch (e) {

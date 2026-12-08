@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { ChevronDown } from "lucide-react";
-import { CtaButton } from "./LpKit";
 import { CAPABILITIES } from "./lpData";
 
 /* Left mockup card — re-renders whenever the open capability changes. */
@@ -86,9 +85,6 @@ export default function LpAccordion() {
                 );
               })}
             </ul>
-            <div className="mt-8">
-              <CtaButton slot="accordion" />
-            </div>
           </div>
         </div>
       </div>

@@ -8,7 +8,7 @@ import { PREMIUM_PLAN } from "../../data/plans";
 vi.mock("../../hooks/useUtm", () => ({ default: () => ({}) }));
 vi.mock("../../services/analytics", () => ({
   analytics: { page: vi.fn(), track: vi.fn() },
-  EVENTS: { LP_VIEWED: "LP_VIEWED", LP_CTA_CLICKED: "LP_CTA_CLICKED" },
+  EVENTS: { LP_VIEWED: "LP_VIEWED" },
 }));
 
 const SB = COMPETITORS.simplybook;
@@ -20,11 +20,11 @@ describe("SimplybookAlternative (/compare/simplybook-alternative)", () => {
     expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
   });
 
-  it("sends every Start free CTA to /become-a-host", () => {
+  it("omits sign-up CTAs and keeps the comparison link", () => {
     renderPage();
-    const ctas = screen.getAllByRole("link", { name: /start free/i });
-    expect(ctas.length).toBeGreaterThanOrEqual(2);
-    ctas.forEach((a) => expect(a.getAttribute("href")).toBe("/become-a-host"));
+    expect(screen.queryByRole("link", { name: /start free/i })).toBeNull();
+    expect(screen.queryByRole("heading", { name: /start free, with no booking cap/i })).toBeNull();
+    expect(screen.getByRole("link", { name: /see the comparison/i }).getAttribute("href")).toBe("#side-by-side");
   });
 
   it("shows SimplyBook's published paid price and Pro's monthly price in the table", () => {

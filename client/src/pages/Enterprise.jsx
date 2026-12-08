@@ -26,7 +26,6 @@ import { Deployment } from './enterprise-v2/components/Deployment';
 import { Timeline } from './enterprise-v2/components/Timeline';
 import { FAQ } from './enterprise-v2/components/FAQ';
 import { EnterpriseForm } from './enterprise-v2/components/EnterpriseForm';
-import { CTASection } from './enterprise-v2/components/CTASection';
 
 export default function Enterprise() {
   return (
@@ -55,7 +54,6 @@ export default function Enterprise() {
         <Timeline />
         <FAQ />
         <EnterpriseForm />
-        <CTASection />
       </main>
     </div>
   );

@@ -65,6 +65,7 @@ import { TESTIMONIALS } from "../data/testimonials";
 import BlogSeoPricing from "../components/home/BlogSeoPricing";
 import Seo from "../components/common/Seo";
 import { ogCard } from "../config/ogImages";
+import { DEFAULT_THEME_COLOR } from '../utils/themeUtils';
 
 /* Hero headline is a single static line now — the old cycling-word typewriter
    ("Calmer / Smoother / …") was retired with the copy reposition. */
@@ -652,7 +653,7 @@ const Home = () => {
         robots="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"
         siteName="Meeticulous"
         locale="en_IN"
-        themeColor="#960D32"
+        themeColor={DEFAULT_THEME_COLOR}
         ogTitle="Appointment booking software for creators, pros & bros"
         ogDescription="Get booked, paid and reminded — without the admin. One link for bookings, UPI payments, invoices and WhatsApp reminders."
         image={OG_IMAGE}

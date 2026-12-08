@@ -2,13 +2,14 @@ import { Link } from 'react-router-dom';
 import { ArrowRight, Calendar, Clock, Link2, Users } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { cn } from './ui/cn';
+import { DEFAULT_THEME_COLOR } from '../../utils/themeUtils';
 
 /* Profile-completion panel. Rendered as a floating popover anchored to the
  * toolbar rocket (see OverviewLayout) — it never occupies dashboard layout
  * space. Styling (75% ring, four checklist rows, icons, colours) is unchanged
  * from the original inline panel; only the Hide button was removed. */
 
-const MAROON = '#960D32';   // --mt-maroon
+const MAROON = DEFAULT_THEME_COLOR;   // --mt-maroon
 const TRACK  = '#EBDCD9';   // --border-1 (ring track)
 
 const Ring = ({ value = 75 }) => {

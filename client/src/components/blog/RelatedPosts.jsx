@@ -5,9 +5,10 @@
 import { Link } from 'react-router-dom';
 import { BLOG_POSTS } from '../../data/blogPosts';
 import { selectRelated } from '../../lib/relatedPosts';
+import { DEFAULT_THEME_COLOR } from '../../utils/themeUtils';
 
 // Loop & Slot brand: maroon heads/overlines, ink titles, white cards on cream.
-const HEAD_TX = '#960D32';  // --mt-maroon
+const HEAD_TX = DEFAULT_THEME_COLOR;  // --mt-maroon
 const TITLE_TX = '#2B0A14'; // --mt-ink
 const RULE = '#EBDCD9';     // --neutral-200
 const BY_SLUG = new Map(BLOG_POSTS.map((p) => [p.slug, p]));
@@ -28,7 +29,7 @@ export default function RelatedPosts({ slug }) {
         {posts.map((p) => (
           <Link key={p.slug} to={`/blog/${p.slug}`}
             className="group rounded-xl border p-4 transition-colors hover:border-maroon hover:no-underline"
-            style={{ borderColor: RULE, backgroundColor: '#FFFFFF' }}>
+            style={{ borderColor: RULE, backgroundColor: "var(--mt-white)" }}>
             <span className="text-[11px] font-semibold uppercase tracking-wide" style={{ color: HEAD_TX }}>{p.category}</span>
             <h3 className="mt-1 font-heading text-base font-bold tracking-tight" style={{ color: TITLE_TX }}>{p.title}</h3>
           </Link>

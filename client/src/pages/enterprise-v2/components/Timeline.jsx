@@ -12,12 +12,13 @@ import {
   Settings,
   ShieldCheck,
 } from 'lucide-react'
+import { DEFAULT_THEME_COLOR } from '../../../utils/themeUtils';
 
 const phases = [
   {
     title: 'Discovery',
     desc: 'We understand your business, workflows, and requirements through a structured discovery process.',
-    color: '#960D32',
+    color: DEFAULT_THEME_COLOR,
     softColor: '#FFF0E8',
     icon: Search,
   },
@@ -154,7 +155,7 @@ export function Timeline() {
             <motion.path
               d={pathData}
               fill="none"
-              stroke="#960D32"
+              stroke="var(--mt-maroon)"
               strokeWidth="5"
               strokeLinecap="round"
               strokeLinejoin="round"
@@ -250,7 +251,7 @@ export function Timeline() {
                 >
                   <stop
                     offset="0%"
-                    stopColor="#ffffff"
+                    stopColor="var(--mt-white)"
                   />
 
                   <stop
