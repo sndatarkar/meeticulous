@@ -25,7 +25,10 @@ function EmbedShell({ children }) {
 
   useEffect(() => {
     const el = rootRef.current;
-    if (!el || window.parent === window) return undefined;
+    // Popup / floating modes (embed.js names that frame) give it a fixed size:
+    // it scrolls like a normal page, so no height posting and no overflow lock.
+    // window.name survives in-frame navigation, unlike a query param.
+    if (!el || window.parent === window || window.name === "meeticulous-popup") return undefined;
     // Measure #root, not <html>/<body>: those are at least as tall as the iframe
     // itself, so the frame could grow but never shrink back between steps. #root
     // (not the shell) because it sits ~1px taller, and that sliver shows a scrollbar.

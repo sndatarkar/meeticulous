@@ -3,7 +3,7 @@
  * Plugin Name:       Meeticulous Booking
  * Plugin URI:        https://meeticulous.com
  * Description:       Show your Meeticulous booking page on any post or page. Add the [meeticulous] shortcode, or a Shortcode block in the editor.
- * Version:           1.0.0
+ * Version:           1.1.0
  * Requires at least: 5.0
  * Requires PHP:      7.0
  * Author:            Meeticulous
@@ -20,20 +20,30 @@ if (!defined('ABSPATH')) {
 define('MEETICULOUS_ORIGIN', 'https://meeticulous.com');
 
 /**
- * [meeticulous]                                  → uses the username from Settings → Meeticulous
+ * [meeticulous]                                  → inline booking, username from Settings → Meeticulous
  * [meeticulous username="your-username"]         → any host
- * [meeticulous username="you" service="slug"]    → one service directly
+ * [meeticulous service="slug"]                   → one service directly
+ * [meeticulous mode="popup" text="Book a call"]  → a button that opens booking in a popup
+ * [meeticulous mode="floating"]                  → a "Book now" button pinned to the corner
+ * [meeticulous mode="popup" color="#960D32"]     → button colour (default: your Meeticulous theme colour)
  *
  * Output is the same markup the website widget uses; embed.js turns it into the booking iframe.
  */
 function meeticulous_booking_shortcode($atts) {
     $atts = shortcode_atts(
-        array('username' => get_option('meeticulous_username', ''), 'service' => ''),
+        array(
+            'username' => get_option('meeticulous_username', ''),
+            'service'  => '',
+            'mode'     => 'inline',
+            'text'     => '',
+            'color'    => '',
+        ),
         $atts,
         'meeticulous'
     );
     $username = sanitize_title($atts['username']);
     $service  = sanitize_title($atts['service']);
+    $mode     = in_array($atts['mode'], array('inline', 'popup', 'floating'), true) ? $atts['mode'] : 'inline';
 
     if ($username === '') {
         // Only editors see the hint; visitors see nothing rather than a broken box.
@@ -44,11 +54,46 @@ function meeticulous_booking_shortcode($atts) {
 
     wp_enqueue_script('meeticulous-embed', MEETICULOUS_ORIGIN . '/embed.js', array(), null, true);
 
-    return sprintf(
-        '<div class="meeticulous-embed" data-username="%s"%s></div>',
-        esc_attr($username),
-        $service !== '' ? ' data-service="' . esc_attr($service) . '"' : ''
-    );
+    $attrs = ' data-username="' . esc_attr($username) . '"';
+    if ($service !== '') {
+        $attrs .= ' data-service="' . esc_attr($service) . '"';
+    }
+    if ($mode !== 'inline') {
+        $color = sanitize_hex_color($atts['color']);
+        if (!$color) {
+            $color = meeticulous_booking_theme_color($username);
+        }
+        $attrs .= ' data-mode="' . esc_attr($mode) . '"';
+        if ($atts['text'] !== '') {
+            $attrs .= ' data-text="' . esc_attr($atts['text']) . '"';
+        }
+        if ($color) {
+            $attrs .= ' data-color="' . esc_attr($color) . '"';
+        }
+    }
+
+    return '<div class="meeticulous-embed"' . $attrs . '></div>';
+}
+
+/**
+ * The host's theme colour from their public Meeticulous profile, cached 12 hours so a
+ * page view never waits on our API. Empty string on any failure → embed.js uses maroon.
+ */
+function meeticulous_booking_theme_color($username) {
+    $key    = 'meeticulous_color_' . md5($username);
+    $cached = get_transient($key);
+    if ($cached !== false) {
+        return $cached;
+    }
+    $color = '';
+    $res   = wp_remote_get(MEETICULOUS_ORIGIN . '/api/host/' . rawurlencode($username), array('timeout' => 3));
+    if (!is_wp_error($res) && wp_remote_retrieve_response_code($res) === 200) {
+        $body  = json_decode(wp_remote_retrieve_body($res), true);
+        $color = isset($body['host']['theme_color']) ? (string) sanitize_hex_color($body['host']['theme_color']) : '';
+    }
+    // A failure is cached for an hour only, so a blip doesn't pin maroon for half a day.
+    set_transient($key, $color, $color !== '' ? 12 * HOUR_IN_SECONDS : HOUR_IN_SECONDS);
+    return $color;
 }
 add_shortcode('meeticulous', 'meeticulous_booking_shortcode');
 
@@ -94,6 +139,8 @@ function meeticulous_booking_render_page() {
         <p><?php esc_html_e('Add this shortcode to any page or post (in the block editor, use a Shortcode block):', 'meeticulous-booking'); ?></p>
         <p><code>[meeticulous]</code></p>
         <p><?php esc_html_e('To open one service directly:', 'meeticulous-booking'); ?> <code>[meeticulous service="your-service-slug"]</code></p>
+        <p><?php esc_html_e('A button that opens booking in a popup:', 'meeticulous-booking'); ?> <code>[meeticulous mode="popup" text="Book a call"]</code></p>
+        <p><?php esc_html_e('A "Book now" button pinned to the corner of the page:', 'meeticulous-booking'); ?> <code>[meeticulous mode="floating"]</code></p>
     </div>
     <?php
 }

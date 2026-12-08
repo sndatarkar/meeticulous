@@ -116,7 +116,9 @@
   into an iframe of `/embed/:profileSlug[/:serviceSlug]` (`pages/embed/EmbedBooking.jsx`: service list, or
   `ServiceBooking` wrapped in a shell that posts its height to the parent, keeps `/embed/*` links in the frame and
   opens every other link in a new tab, and always shows "Powered by Meeticulous"). Payment (Razorpay) runs inside
-  the frame (`allow="payment"`). Only `/embed/*` may be framed: `client/vercel.json` scopes `X-Frame-Options`
+  the frame (`allow="payment"`). Modes (`data-mode`): `inline` (auto-height), `popup` (button → modal; the host's own
+  child element can be the trigger) and `floating` (corner button, one per page). Popup frames are named
+  `meeticulous-popup`, so the shell skips height posting and lets them scroll. Only `/embed/*` may be framed: `client/vercel.json` scopes `X-Frame-Options`
   to everything else. `embed` is a reserved first segment (client + server lists).
   Host gets the code from Dashboard → Your page. WordPress plugin source: `integrations/wordpress/`
   (rebuild `client/public/downloads/meeticulous-booking.zip` with `python integrations/wordpress/build-zip.py`).
