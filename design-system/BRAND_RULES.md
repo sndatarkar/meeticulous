@@ -41,8 +41,8 @@ Direction: **Loop & Slot**. A rounded calendar slot is the layout module, the ee
 - A form field is one box: the framed `.mt-input` carries the border/background; its inner `input`/`textarea`/`select` is bare (no border, fill, shadow or radius of its own). Never give a nested control its own chrome — it draws a second grey box inside the field. Guarded in `components.css`.
 
 ## Signature elements
-- **ee thread** (`assets/02-ee/`): ONE per layout, bleeding off an edge, behind content. Never under body text, never rotated, never two at once.
-- **ee clip** (About gallery only, founder call 2026-12-08): the official ee (`assets/02-ee/mt-ee-rose.svg`), turned 90°, is the clip that holds each print on the polaroid line, hung on a maroon string at the clip's own weight (5px). The ONE sanctioned rotation of the ee mark: never turned anywhere else, never redrawn or recoloured. (The ee threads, `mt-ee-thread-*`, are lines and may run at an angle, like the dashboard InsightBand diagonal.) Guarded by `client/src/tests/brandDebt.test.js`.
+- **ee thread** (`assets/02-ee/`): ONE per layout, bleeding off an edge, behind content. Never under body text, never rotated, never two at once. One exception: the dashboard InsightBand runs its thread on a diagonal (founder call 2026-11-25).
+- **ee clip** (About gallery only, founder call 2026-12-08): the official ee (`assets/02-ee/mt-ee-rose.svg`), turned 90°, is the clip that holds each print on the polaroid line, hung on a maroon string at the clip's own weight (5px). The ONE sanctioned rotation of the ee mark: never turned anywhere else, never redrawn or recoloured. Guarded by `client/src/tests/brandDebt.test.js`.
 - **Pink dot** = booked/live. It is data, not decoration.
 - **Slot cell** states: empty (outline) · open (marigold) · booked (maroon + pink dot) · busy (hatched) · selected (rose ring).
 - **Patterns** (`assets/03-patterns/`): tone-on-tone only, behind headlines, empty states, email headers or social posts. Never behind paragraphs.
