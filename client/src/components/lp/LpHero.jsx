@@ -67,7 +67,7 @@ export default function LpHero() {
 
           <p className="mx-auto mt-5 max-w-md text-lg leading-relaxed text-neutral-700 lg:mx-0">
             Meeticulous is a booking page for Indian creators and consultants. Clients pay by
-            UPI or card when they book, every paid booking gets a GST invoice, and{" "}
+            UPI or card when they book, and{" "}
             <strong className="text-ink">{PREMIUM_PLAN.name} takes 0% commission</strong> for a flat{" "}
             {PRICE_LINE}. Topmate takes 10% of each sale.
           </p>

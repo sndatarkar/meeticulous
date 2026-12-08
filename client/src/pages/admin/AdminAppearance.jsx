@@ -3,6 +3,7 @@ import { adminGetAppearance, adminUpdateAppearance, adminUploadImage } from "../
 import toast from "react-hot-toast";
 import BackgroundCurator from "../../components/admin/BackgroundCurator";
 import { PageHeader, Card, Btn } from "../../components/admin/ui";
+import { SkeletonRows } from '../../components/admin/ui/Skeleton';
 
 const MODES = [
   { key: "icon_text", label: "Icon + Text", hint: "Brand mark plus the “Meeticulous” wordmark." },
@@ -85,7 +86,7 @@ const AdminAppearance = () => {
     }
   };
 
-  if (loading || !form) return <div className="text-center py-12 adm-t3">Loading…</div>;
+  if (loading || !form) return <SkeletonRows />;
 
   const activeUrl = form[SLOT[form.navbar_logo_mode]];
 

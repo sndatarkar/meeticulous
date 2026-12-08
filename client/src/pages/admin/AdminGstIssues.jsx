@@ -59,7 +59,7 @@ export default function AdminGstIssues() {
 
       <div className="flex flex-wrap items-end gap-3 mb-4">
         <PeriodFilter value={period} onChange={setPeriod} />
-        <label className="flex flex-col gap-1 text-[11px] uppercase tracking-wide adm-t3">
+        <label className="flex flex-col gap-1 text-[11px] adm-t3">
           Status
           <MeetDropdown size="sm" ariaLabel="Status" value={statusFilter} onChange={setStatusFilter}
             options={[{ value: '', label: 'All' }, ...STATUSES.map((st) => ({ value: st, label: st.replace('_', ' ') }))]} />
@@ -68,10 +68,10 @@ export default function AdminGstIssues() {
 
       {s && (
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-4">
-          <Card><div className="text-[11px] uppercase tracking-wide adm-t3">Open + reviewing</div><div className="text-2xl font-semibold">{num(s.total)}</div></Card>
-          <Card><div className="text-[11px] uppercase tracking-wide adm-t3">High</div><div className="text-2xl font-semibold" style={{ color: 'var(--adm-danger)' }}>{num(s.high)}</div></Card>
-          <Card><div className="text-[11px] uppercase tracking-wide adm-t3">Medium</div><div className="text-2xl font-semibold" style={{ color: 'var(--adm-warn)' }}>{num(s.medium)}</div></Card>
-          <Card><div className="text-[11px] uppercase tracking-wide adm-t3">Low</div><div className="text-2xl font-semibold">{num(s.low)}</div></Card>
+          <Card><div className="text-[11px] adm-t3">Open + reviewing</div><div className="text-2xl font-semibold">{num(s.total)}</div></Card>
+          <Card><div className="text-[11px] adm-t3">High</div><div className="text-2xl font-semibold" style={{ color: 'var(--adm-danger)' }}>{num(s.high)}</div></Card>
+          <Card><div className="text-[11px] adm-t3">Medium</div><div className="text-2xl font-semibold" style={{ color: 'var(--adm-warn)' }}>{num(s.medium)}</div></Card>
+          <Card><div className="text-[11px] adm-t3">Low</div><div className="text-2xl font-semibold">{num(s.low)}</div></Card>
         </div>
       )}
 
@@ -84,7 +84,7 @@ export default function AdminGstIssues() {
           <div className="overflow-x-auto">
             <table className="adm-table w-full text-sm">
               <thead>
-                <tr className="text-[11px] uppercase tracking-wide adm-t3 border-b adm-border">
+                <tr className="text-[11px] adm-t3 border-b adm-border">
                   <th className="text-left px-4 py-3">Severity</th>
                   <th className="text-left px-4 py-3">Issue</th>
                   <th className="text-left px-4 py-3">Detail</th>

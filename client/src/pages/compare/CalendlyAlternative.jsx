@@ -61,7 +61,7 @@ const KICKER = 'text-[11px] font-bold uppercase tracking-[0.18em]';
 /* ─────────────────────────────  CONTENT  ────────────────────────────── */
 
 const SEO_TITLE = 'Calendly Alternative for India (UPI + GST) | Meeticulous';
-const SEO_DESC = 'Meeticulous is a Calendly alternative for India: clients pay by UPI or card when they book, every paid booking gets a GST invoice, and plans bill in rupees.';
+const SEO_DESC = 'Meeticulous is a Calendly alternative for India: clients pay by UPI or card when they book, and plans bill in rupees.';
 
 // One-line verdict + 3 short reasons per side. Detail lives in the table and FAQ below.
 const SHORT_ANSWER = `Clients pay by UPI? Pick Meeticulous. Only need free scheduling, or clients pay by international card? Pick ${C.name}.`;
@@ -73,7 +73,6 @@ const PICK_CAL = [
 ];
 const PICK_BAS = [
   "Clients pay by UPI when they book",
-  "You want a GST invoice per booking",
   "No payment gateway account to set up",
 ];
 
@@ -86,14 +85,13 @@ const ROWS = [
   ['Commission', C.commission, `${COMMISSION.free} on ${FREE_PLAN.name}, ${COMMISSION.premium} on ${PREMIUM_PLAN.name}`],
   ['Taking payments', C.payments, 'UPI and cards through Razorpay, on both plans'],
   ['UPI at booking', C.upi, true],
-  ['GST invoice for your client', null, 'Yes, on both plans'],
   ['Fee your client pays', null, `${inr(BOOKING_FEE)}, GST included, per paid booking of ₹300+`],
   ['WhatsApp reminders', C.whatsapp, `Yes on ${PREMIUM_PLAN.name}; first 2 months on ${FREE_PLAN.name}, then email`],
 ];
 
 const DIFFERENT = [
   { icon: IndianRupee, title: 'UPI at checkout, on both plans', body: `Your client pays by UPI or card through Razorpay while booking, on ${FREE_PLAN.name} and ${PREMIUM_PLAN.name}. Calendly lists ${C.payments}, and UPI isn't one of them.` },
-  { icon: Receipt, title: 'A GST invoice with every paid booking', body: "Each paid booking generates a GST invoice for your client, with nothing for you to type. Calendly's pricing page doesn't list GST invoicing." },
+  { icon: Receipt, title: 'Clear GST on fees', body: "Meeticulous issues a GST invoice for its own platform fee; you invoice your own service." },
   { icon: Landmark, title: 'Paid out to your Indian bank', body: "Meeticulous collects the payment and settles it to your bank account after a one-time KYC. You don't need a payment gateway account of your own." },
   { icon: MessageCircle, title: 'Reminders on WhatsApp', body: `Clients get WhatsApp reminders on ${PREMIUM_PLAN.name}. On ${FREE_PLAN.name} they're included for your first 2 months, then reminders go by email. Calendly's pricing page doesn't list WhatsApp reminders.` },
 ];
@@ -116,11 +114,11 @@ const QUOTES = ['Vishal Chaware', 'Ar. Pranav Kadoo', 'Happy Singh']
 
 export const FAQ = [
   { q: 'Is Calendly free?', a: `Yes. Calendly has a free plan with ${CAL_FREE}, according to its pricing page (checked ${CHECKED_LABEL}). Taking payments isn't part of it: Calendly lists payments through Stripe or PayPal on paid plans. Meeticulous's ${FREE_PLAN.name} plan is also free, with unlimited services and bookings and UPI payments, and a ${COMMISSION.free} commission on paid bookings.` },
-  { q: 'Does Calendly support UPI payments?', a: `No. Calendly's pricing page lists ${C.payments}, and UPI isn't one of the options. Meeticulous takes UPI and cards through Razorpay inside the booking flow on both of its plans, so your client pays when they book and gets a GST invoice for the payment.` },
+  { q: 'Does Calendly support UPI payments?', a: `No. Calendly's pricing page lists ${C.payments}, and UPI isn't one of the options. Meeticulous takes UPI and cards through Razorpay inside the booking flow on both of its plans, so your client pays when they book.` },
   { q: 'How much does Calendly cost in India?', a: `Calendly's paid plans start at ${C.paidFrom}, and it publishes prices in ${C.currency}, not rupees. There is also a free plan with ${CAL_FREE}. Meeticulous is priced in rupees with GST included: ${FREE_PLAN.name} is ₹0 and ${PREMIUM_PLAN.name} is ${inr(PREMIUM_PLAN.monthly)} a month or ${inr(PREMIUM_PLAN.yearly)} a year.` },
-  { q: "What's the cheapest Calendly alternative for India?", a: `Meeticulous starts at ₹0 a month. Its ${FREE_PLAN.name} plan includes unlimited services and bookings, UPI payments and GST invoices, with a ${COMMISSION.free} commission on paid bookings. ${PREMIUM_PLAN.name} costs ${inr(PREMIUM_PLAN.monthly)} a month and takes ${COMMISSION.premium} Meeticulous platform commission. On both plans your client pays a flat ${inr(BOOKING_FEE)} Platform Fee, GST included, on paid bookings of ₹300+.` },
+  { q: "What's the cheapest Calendly alternative for India?", a: `Meeticulous starts at ₹0 a month. Its ${FREE_PLAN.name} plan includes unlimited services and bookings plus UPI payments, with a ${COMMISSION.free} commission on paid bookings. ${PREMIUM_PLAN.name} costs ${inr(PREMIUM_PLAN.monthly)} a month and takes ${COMMISSION.premium} Meeticulous platform commission. On both plans your client pays a flat ${inr(BOOKING_FEE)} Platform Fee, GST included, on paid bookings of ₹300+.` },
   { q: 'Can I move from Calendly to Meeticulous?', a: 'Yes. Sign in with Google, set up each Calendly event type as a service with its price and your weekly availability, then share your new booking link wherever your Calendly link was. Paid services start at ₹100. To receive payments, complete a one-time KYC so payouts reach your Indian bank account.' },
-  { q: 'Does Meeticulous send GST invoices?', a: `Yes, on both plans. Every paid booking generates a GST invoice for your client automatically, so you don't type receipts or collect payment screenshots. It comes with ${FREE_PLAN.name} and ${PREMIUM_PLAN.name} alike, with nothing extra to buy. Calendly's pricing page doesn't list GST invoicing (checked ${CHECKED_LABEL}).` },
+  { q: 'Does Meeticulous send GST invoices?', a: `Meeticulous issues a GST invoice for its own platform fee; you invoice your own service. The ₹10 Platform Fee, GST included, applies to paid appointments of ₹300 or more, and your client gets the invoice for it. Meeticulous does not invoice your session for you. On ${FREE_PLAN.name} you also receive a tax invoice for the commission, so you can claim input credit.` },
   { q: 'Does Meeticulous take a commission?', a: `${FREE_PLAN.name} takes ${COMMISSION.free} per paid appointment and ${PREMIUM_PLAN.name} takes ${COMMISSION.premium} Meeticulous platform commission. On every paid booking the client pays a ${inr(BOOKING_FEE)} Platform Fee (GST included, appointments of ₹300+); the indicative gateway charge (~2%) and statutory TDS 0.1% (plus 0.5% TCS if GST-registered) apply separately. On ${inr(EXAMPLE_PRICE)} on ${PREMIUM_PLAN.name}, indicative payout is ${EXAMPLE_PAYOUT}.` },
   { q: 'Does Calendly send WhatsApp reminders?', a: `Calendly's pricing page doesn't list WhatsApp reminders (checked ${CHECKED_LABEL}). Meeticulous sends WhatsApp reminders on ${PREMIUM_PLAN.name}. On the free ${FREE_PLAN.name} plan they're included for your first 2 months, then reminders go by email. Booking confirmations go out by email and WhatsApp on both plans.` },
 ];
@@ -281,9 +279,9 @@ function TwoCheckouts() {
                 <PayTiles options={[['UPI', true], ['Card', false]]} />
                 <div className="mt-2 text-xs">{inr(EXAMPLE_PRICE)} session + {inr(BOOKING_FEE, 2)} Platform Fee, GST included</div>
               </StepRow>
-              <StepRow title="GST invoice sent">
+              <StepRow title="Payment confirmed">
                 <div className={`mt-1 rounded-[16px] border border-dashed ${RULE} bg-white p-2.5 text-xs`}>
-                  <div className={`mb-1 flex items-center gap-1.5 font-semibold ${INK}`}><Receipt size={13} aria-hidden /> Tax invoice</div>
+                  <div className={`mb-1 flex items-center gap-1.5 font-semibold ${INK}`}><Receipt size={13} aria-hidden /> Payment summary</div>
                   <div className="flex justify-between"><span>Session</span><span className="tabular-nums">{inr(EXAMPLE_PRICE, 2)}</span></div>
                   <div className="flex justify-between"><span>Platform Fee (ex-GST)</span><span className="tabular-nums">{inr(BOOKING_FEE_TAXABLE, 2)}</span></div>
                   <div className="flex justify-between"><span>GST on Platform Fee (18%, incl.)</span><span className="tabular-nums">{inr(BOOKING_FEE_GST, 2)}</span></div>
@@ -339,7 +337,7 @@ export default function CalendlyAlternative() {
               Calendly alternative for India, <span className="text-primary-cta">with UPI</span>
             </h1>
             <p className={`mt-4 max-w-xl text-[15px] leading-relaxed sm:text-base lg:text-[17px] ${MUTED}`}>
-              Meeticulous is a Calendly alternative built for India. Clients pay by UPI or card when they book, each paid booking gets a GST invoice, and plans are billed in rupees. Calendly&rsquo;s free plan has no payment step, and its paid plans collect through Stripe or PayPal, priced in {C.currency}.
+              Meeticulous is a Calendly alternative built for India. Clients pay by UPI or card when they book, and plans are billed in rupees. Calendly&rsquo;s free plan has no payment step, and its paid plans collect through Stripe or PayPal, priced in {C.currency}.
             </p>
             <div className="mt-6 flex flex-wrap items-center gap-3">
               <a href="#side-by-side" className={`inline-flex min-h-[44px] items-center justify-center rounded-full border ${RULE} bg-white px-6 py-3 text-sm font-semibold ${INK} hover:no-underline hover:opacity-90`}>
@@ -464,7 +462,7 @@ export default function CalendlyAlternative() {
           <p className={`${KICKER} text-primary`}>Same booking, two checkouts</p>
           <h2 id="checkouts-title" className={`mt-3 ${H2} ${PAPER_TXT}`}>Can clients pay by UPI <span className="text-primary">on Calendly?</span></h2>
           <p className="mt-5 max-w-2xl text-base leading-relaxed text-cream/75">
-            No, not with the options Calendly lists. On Calendly Standard your client pays through Stripe or PayPal, and on the free plan there&rsquo;s no payment step. On Meeticulous they pay by UPI or card while booking and get a GST invoice. Here&rsquo;s one 30-minute booking on each.
+            No, not with the options Calendly lists. On Calendly Standard your client pays through Stripe or PayPal, and on the free plan there&rsquo;s no payment step. On Meeticulous they pay by UPI or card while booking. Here&rsquo;s one 30-minute booking on each.
             {' '}<Link to="/blog/calendly-upi-payments" className="font-semibold text-cream underline decoration-white/30 underline-offset-4 hover:decoration-white">Calendly UPI workarounds, compared</Link>.
           </p>
           <TwoCheckouts />

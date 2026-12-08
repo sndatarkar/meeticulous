@@ -95,7 +95,7 @@ export default function HomeHero() {
 
           <Reveal instant as="p" delay={0.12} className="home-hero-sub mt-6 max-w-[34rem] leading-relaxed text-white/85">
             Get booked, paid and reminded — without the admin. One link turns your time, skills
-            and services into paid bookings, with UPI checkout, WhatsApp reminders and GST invoices built in.
+            and services into paid bookings, with UPI checkout and WhatsApp reminders built in.
           </Reveal>
 
           {/* Claim my link → Google sign-up (same flow as /become-a-host) */}

@@ -35,7 +35,7 @@ export default function ReasonModal({ open, onConfirm, onCancel, busy }) {
         <p className="text-[12px] adm-t3 mt-1">
           Moving <b>{label(open.from)}</b> → <b>{label(open.to)}</b> is a backward or exit move. Add a reason for the timeline.
         </p>
-        <label className="block text-[11px] font-semibold adm-t2 uppercase tracking-wide mt-4 mb-1">Reason</label>
+        <label className="block text-[11px] font-semibold adm-t2 mt-4 mb-1">Reason</label>
         <textarea
           ref={inputRef}
           value={reason}

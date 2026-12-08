@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom';
 import Ic from './Ic';
 import { IC } from './adminNav';
 import { adminOpsSummary } from '../../services/api';
+import { SkeletonRows } from './ui/Skeleton';
 
 const SEV = { danger: 'text-red-500 bg-red-50', warning: 'text-amber-600 bg-amber-50', ok: 'text-gray-400 bg-gray-100' };
 
@@ -50,10 +51,10 @@ const NotificationBell = () => {
       {open && (
         <div className="absolute right-0 top-full mt-2 adm-card rounded-xl shadow-xl w-72 z-50 overflow-hidden">
           <div className="flex items-center justify-between px-3 pt-2.5 pb-1.5 border-b adm-border">
-            <p className="text-[10px] font-bold adm-t3 uppercase tracking-widest">Needs attention</p>
+            <p className="text-[10px] font-bold adm-t3st">Needs attention</p>
             {total > 0 && <span className="text-[11px] font-semibold text-maroon">{total}</span>}
           </div>
-          {state === 'loading' && <p className="px-3 py-5 text-center text-[12px] adm-t3">Loading…</p>}
+          {state === 'loading' && <SkeletonRows />}
           {state === 'error' && <p className="px-3 py-5 text-center text-[12px] text-red-400">Couldn't load</p>}
           {state === 'idle' && shown.length === 0 && <p className="px-3 py-6 text-center text-[12px] adm-t3">Nothing needs attention</p>}
           {state === 'idle' && shown.map(i => (

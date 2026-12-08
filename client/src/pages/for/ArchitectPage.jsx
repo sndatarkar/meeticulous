@@ -109,7 +109,7 @@ const STEPS = [
 // Integration logos — REAL BAS integrations only (real logo files + ToolLogo).
 const TOOLS = [
   { name: 'Google Calendar', icon: 'google-calendar', sub: 'Busy times blocked, bookings added to your calendar' },
-  { name: 'Razorpay', logo: razorpayLogo, sub: 'Payments, refunds and GST invoices' },
+  { name: 'Razorpay', logo: razorpayLogo, sub: 'Payments and refunds' },
   { name: 'WhatsApp', logo: '/images/logos/whatsapp.svg', sub: 'Reminders and updates on autopilot' },
   { name: 'PhonePe', logo: '/images/logos/phonepe.svg', sub: 'Accept instant UPI payments' },
   { name: 'Gmail', logo: '/images/logos/gmail.svg', sub: 'Confirmation emails, sent automatically' },
@@ -142,7 +142,7 @@ const WITH_BAS = ['Clients pick a slot themselves', 'Automatic reminders cut no-
 // Honest trust strip — verifiable facts only.
 const TRUST_STRIP = [
   { icon: Lock, value: 'Razorpay', label: 'Every payment signature-verified on our servers' },
-  { icon: Landmark, value: 'Hosted in India', label: 'Your studio data runs on servers in Mumbai' },
+  { icon: Landmark, value: 'Encrypted', label: 'In transit and at rest, under India’s DPDP Act 2023' },
   { icon: ShieldCheck, value: 'DPDP 2023', label: "Operated under India's data protection law" },
   { icon: BadgePercent, value: '0%', label: 'Meeticulous platform commission on Pro' },
 ];
@@ -156,12 +156,12 @@ const ABOUT_FEATURES = [
 const FAQ = [
   { q: 'Is Meeticulous suitable for an architecture or interior-design studio?', a: 'Yes — for managing your client meetings: an online booking page for consultations, site visits and reviews, automatic reminders, optional upfront fees and one clear diary. It is a scheduling and reminder tool for your studio, not a client-acquisition or advertising channel.' },
   { q: 'Can clients book a consultation online?', a: 'Yes. A client opens your booking link, chooses a consultation type such as a design consult or site visit, picks a time and confirms — no email back-and-forth to settle a slot.' },
-  { q: 'Can I charge for consultations?', a: 'Optionally. Collect your consultation fee upfront through Razorpay — UPI, cards or netbanking — or leave it off and invoice later. A GST invoice is generated automatically for every paid booking, so charging for your time is simple.' },
+  { q: 'Can I charge for consultations?', a: 'Optionally. Collect your consultation fee upfront through Razorpay — UPI, cards or netbanking — or leave it off and invoice later. Charging for your time is simple.' },
   { q: 'Can I send WhatsApp reminders before site visits and meetings?', a: 'Yes. Meeticulous sends automatic confirmations and reminders over WhatsApp and email before each meeting, which cuts no-shows and wasted site trips. WhatsApp reminders are included on the Pro plan (and free for your first two months on the Starter plan).' },
   { q: 'Can I offer different meeting types and lengths?', a: 'Yes. Set up separate services — a 30-minute discovery call, a paid design consultation, a site visit, a concept review — each with its own duration, price and availability, and clients pick the one they need.' },
   { q: 'Can I manage more than one designer’s calendar?', a: 'Right now Meeticulous is best for a single booking calendar per account — two designers on one account share one diary and cannot be booked in parallel. Parallel multi-calendar scheduling is on our roadmap; in the meantime a separate account per designer is the workaround. We would rather tell you upfront than have it surprise you after setup.' },
   { q: 'Does it sync with my Google Calendar?', a: 'Yes. Meeticulous reads the busy times on your Google Calendar, so a slot you have blocked there is not offered to clients, and online bookings are added to your calendar with a Meet link.' },
-  { q: 'Is there a free plan?', a: 'Yes. The Starter plan is free forever — an online booking page, unlimited consultation types and bookings, UPI payments, 24-hour and 1-hour reminders and GST invoices — with a 9% commission per paid appointment. Pro takes appointment commission to 0% and adds WhatsApp automation and more.' },
+  { q: 'Is there a free plan?', a: 'Yes. The Starter plan is free forever — an online booking page, unlimited consultation types and bookings, UPI payments, and 24-hour and 1-hour reminders — with a 9% commission per paid appointment. Pro takes appointment commission to 0% and adds WhatsApp automation and more.' },
 ];
 
 const FOOTER_COLS = [
@@ -330,7 +330,7 @@ export default function ArchitectPage() {
   const canonical = `${SITE_URL}/for/architects`;
   const seo = {
     title: 'Appointment Booking Software for Architects & Interior Designers | Meeticulous',
-    description: 'Meeticulous is appointment booking software for architects and interior designers in India. Let clients book consultations, site visits and reviews online, with paid bookings, automatic WhatsApp reminders, GST invoices and 0% commission on Pro. A scheduling tool for your studio — not an advertising channel. Start free.',
+    description: 'Meeticulous is appointment booking software for architects and interior designers in India. Let clients book consultations, site visits and reviews online, with paid bookings, automatic WhatsApp reminders and 0% commission on Pro. A scheduling tool for your studio — not an advertising channel. Start free.',
     keywords: 'architect appointment software, interior designer booking software india, design studio scheduling, consultation booking software, architecture practice scheduling',
     ogTitle: 'Your studio runs on client meetings. Let Meeticulous schedule them.',
     ogDescription: 'Clients book consultations and site visits online, pay upfront, and get WhatsApp reminders — while you keep one clear diary. A calm scheduling page for architects and interior designers in India.',

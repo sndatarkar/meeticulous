@@ -6,6 +6,9 @@
  *   node -r dotenv/config scripts/seedBlogs.js dotenv_config_path=.env.staging
  *   node -r dotenv/config scripts/seedBlogs.js dotenv_config_path=.env
  *
+ * Publish only some posts (the rest stay untouched):
+ *   node -r dotenv/config scripts/seedBlogs.js --only=slug-a,slug-b
+ *
  * The client file is ESM; we dynamic-import it (client is type:module).
  */
 const path = require('path');
@@ -14,7 +17,12 @@ const { supabaseAdmin } = require('../config/supabase');
 
 async function main() {
   const src = pathToFileURL(path.join(__dirname, '../../client/src/data/blogPosts.js')).href;
-  const { BLOG_POSTS = [] } = await import(src);
+  const { BLOG_POSTS: ALL = [] } = await import(src);
+  const onlyArg = process.argv.find((a) => a.startsWith('--only='));
+  const only = onlyArg ? onlyArg.slice(7).split(',').filter(Boolean) : null;
+  const missing = only ? only.filter((s) => !ALL.some((p) => p.slug === s)) : [];
+  if (missing.length) throw new Error('unknown slug(s): ' + missing.join(', '));
+  const BLOG_POSTS = only ? ALL.filter((p) => only.includes(p.slug)) : ALL;
 
   let ok = 0;
   for (const p of BLOG_POSTS) {
@@ -33,6 +41,8 @@ async function main() {
       published_at: publishedAt && !isNaN(publishedAt) ? publishedAt.toISOString() : null,
       updated_at: new Date().toISOString(),
     };
+    // og_image only when the seed has one, so a full seed never wipes a card set elsewhere.
+    if (p.ogImage) row.og_image = p.ogImage;
     const { error } = await supabaseAdmin.from('blogs').upsert(row, { onConflict: 'slug' });
     if (error) { console.error('FAIL', p.slug, '-', error.message); process.exitCode = 1; }
     else { ok += 1; console.log('ok  ', p.slug); }
