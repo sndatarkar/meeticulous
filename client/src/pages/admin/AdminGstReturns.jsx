@@ -89,7 +89,7 @@ export default function AdminGstReturns() {
       <PageHeader title="GST Returns" subtitle="Preparation & filing status per period (monthly filer)" />
 
       <div className="mb-4">
-        <label className="flex flex-col gap-1 text-[11px] uppercase tracking-wide adm-t3 w-fit">
+        <label className="flex flex-col gap-1 text-[11px] adm-t3 w-fit">
           Financial year
           <MeetDropdown size="sm" ariaLabel="Financial year" value={fy} onChange={setFy}
             options={fyOptions.map((o) => ({ value: o.fy2, label: o.label }))} />
@@ -117,7 +117,7 @@ export default function AdminGstReturns() {
             <div className="text-lg font-semibold mb-1">{MONTHS[edit.calMonth - 1]} · {edit.return_type.replace('GSTR', 'GSTR-')}</div>
             <div className="text-xs adm-t3 mb-4">Set the preparation / filing status for this return.</div>
 
-            <label className="block text-[11px] uppercase tracking-wide adm-t3 mb-1">Status</label>
+            <label className="block text-[11px] adm-t3 mb-1">Status</label>
             <div className="w-full mb-3">
               <MeetDropdown ariaLabel="Return status" value={edit.status} onChange={(v) => setEdit({ ...edit, status: v })}
                 options={STATUSES.map((st) => ({ value: st, label: st.replace('_', ' ') }))} />
@@ -125,7 +125,7 @@ export default function AdminGstReturns() {
 
             {edit.status === 'filed' && (
               <>
-                <label className="block text-[11px] uppercase tracking-wide adm-t3 mb-1">ARN (required to file)</label>
+                <label className="block text-[11px] adm-t3 mb-1">ARN (required to file)</label>
                 <input className="fb-input text-sm w-full mb-3" value={edit.arn} placeholder="Acknowledgement Reference Number" onChange={(e) => setEdit({ ...edit, arn: e.target.value })} />
               </>
             )}

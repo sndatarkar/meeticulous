@@ -71,7 +71,7 @@ const Panel = ({ node, area, isRoot, pathname, counts, onNavigate, onOpen, onBac
     <div className="adm-stack-panel absolute inset-0 flex flex-col overflow-y-auto" style={{ scrollbarWidth: 'thin' }}>
       <div className="h-11 flex items-center gap-1.5 px-1.5 flex-shrink-0 sticky top-0 z-[1] bg-[var(--maroon-900)]">
         {isRoot ? (
-          <span className="px-2 text-[11px] font-bold tracking-[0.14em] uppercase text-white/50 select-none">Meeticulous Admin</span>
+          <span className="px-2 text-[11px] font-bold text-white/50 select-none">Meeticulous Admin</span>
         ) : (
           <>
             <button type="button" onClick={onBack} aria-label="Back"
@@ -88,7 +88,7 @@ const Panel = ({ node, area, isRoot, pathname, counts, onNavigate, onOpen, onBac
           if (child.group) lastGroup = child.group;
           return (
             <div key={child.key || child.to} style={{ display: 'contents' }}>
-              {grp && <p className="px-2.5 pt-3.5 pb-1 text-[10.5px] font-bold tracking-[0.13em] uppercase text-white/50 select-none">{grp}</p>}
+              {grp && <p className="px-2.5 pt-3.5 pb-1 text-[10.5px] font-bold text-white/50 select-none">{grp}</p>}
               <NavRow node={child} area={area} pathname={pathname} counts={counts} onNavigate={onNavigate} onOpen={onOpen} />
             </div>
           );

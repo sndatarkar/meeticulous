@@ -125,7 +125,7 @@ const AdminReviews = () => {
             <table className="adm-table w-full text-[13px]">
               <thead className="bg-gray-50 border-b adm-border">
                 <tr>{['Reviewer', 'Rating', 'Comment', 'Status', 'Date'].map(h => (
-                  <th key={h} className="px-3 py-2.5 text-left text-[10px] font-bold adm-t3 uppercase tracking-wider whitespace-nowrap">{h}</th>
+                  <th key={h} className="px-3 py-2.5 text-left text-[10px] font-bold adm-t3r whitespace-nowrap">{h}</th>
                 ))}</tr>
               </thead>
               <tbody className="divide-y adm-border">
