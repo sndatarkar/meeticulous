@@ -16,6 +16,7 @@ const { logger } = require('./logger');
 const { renderLayout } = require('../services/email/emailLayout');
 const { themeForCategory } = require('../services/email/emailThemes');
 const { infoCard, FONT } = require('../services/email/emailComponents');
+const { color: TK } = require('../services/email/emailTokens.generated');
 
 // Comma-separated list supported (e.g. "team@meeticulous.com, ops@meeticulous.com").
 // Providers wrap `to` as [to], so a comma string can't be one recipient — split
@@ -74,11 +75,11 @@ async function adminAlert({ subject, lines = [], key, link, category = '', to: t
       }
       const parts = [];
       if (plain.length) {
-        parts.push(`<p style="margin:0 0 4px;font-size:16px;font-weight:600;color:#202124;font-family:${FONT};">${escapeHtml(plain[0])}</p>`);
+        parts.push(`<p style="margin:0 0 4px;font-size:16px;font-weight:600;color:${TK.fg1};font-family:${FONT};">${escapeHtml(plain[0])}</p>`);
       }
       if (kv.length) parts.push(infoCard(theme, kv)); // infoCard HTML-escapes its own inputs
       for (const p of plain.slice(1)) {
-        parts.push(`<p style="margin:12px 0 0;font-size:14px;line-height:1.6;color:#5f6368;font-family:${FONT};">${escapeHtml(p)}</p>`);
+        parts.push(`<p style="margin:12px 0 0;font-size:14px;line-height:1.6;color:${TK.fg2};font-family:${FONT};">${escapeHtml(p)}</p>`);
       }
       return renderLayout({
         audience: 'vendor',
