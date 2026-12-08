@@ -28,6 +28,8 @@ const { color: T, font: F, radius: R } = require('../services/email/emailTokens.
 const lead    = (t) => `<p class="mt-fg1" style="margin:16px 0 0;font:400 16px/1.6 ${F.body};color:${T.fg1};">${t}</p>`;
 const h       = (t) => `<h1 class="mt-h mt-h1" style="margin:0;font-family:${F.display};font-weight:800;font-size:32px;line-height:1.1;letter-spacing:-0.03em;color:${T.fgBrand};">${t}</h1>`;
 const note    = (t) => `<p class="mt-fg2" style="margin:20px 0 0;font:400 13px/1.6 ${F.body};color:${T.fg2};">${t}</p>`;
+// Fee disclosure under every Pro price claim (canonical-pricing brief, 2026-12-08).
+const UPGRADE_DISCLOSURE = "Payment gateway charges and TDS/TCS apply on both plans and show separately on every payout. Your guests' ₹10 Platform Fee (GST included, appointments of ₹300 or more) is the same on both plans.";
 const ref     = (t) => `<p class="mt-fg2" style="margin:0 0 10px;font:600 13px/1.4 ${F.body};color:${T.fg2};">${t}</p>`;
 // Numbered setup step (host welcome checklist): the open-slot tile, then title + line.
 const step    = (n, title, sub) => `<tr><td width="44" valign="top" style="padding:0 0 12px;"><div style="width:36px;height:36px;border-radius:${R.radiusMd};background:${T.bgBlush};text-align:center;font:600 15px/36px ${F.body};color:${T.fgBrand};">${n}</div></td><td valign="top" style="padding:4px 0 12px 12px;"><div class="mt-fg1" style="font:600 15px/1.4 ${F.body};color:${T.fg1};">${title}</div><div class="mt-fg2" style="font:400 14px/1.5 ${F.body};color:${T.fg2};">${sub}</div></td></tr>`;
@@ -849,31 +851,77 @@ const TEMPLATES = [
 
   // ── Marketing ─────────────────────────────────────────────────────────────────
 
+  // ── Pro upgrade track (Starter → Pro, 2026-12-08) ─────────────────────────────
+  // One track, four emails, sent by services/upgradeNudge.js:
+  //   1 UPGRADE_COMMISSION_NUDGE  — the math, when 30-day commission passes Pro's cost
+  //   2 PRO_UPGRADE_CLIENTS       — +3 days: what Pro does for regulars
+  //   3 FOUNDING_SPOTS_LOW        — founding offer, once spots run low
+  //   4 PRO_UPGRADE_FOUNDER       — +12 days: Shubham's note, last email
+  // 2 and 4 are behind the `pro_upgrade_followups` flag (ships OFF). Every price
+  // claim carries UPGRADE_DISCLOSURE: never "no fees" / "keep every rupee".
+
   (() => { const t = themeForCategory('Upgrade'); return {
     event_key: 'UPGRADE_COMMISSION_NUDGE', audience: 'all', category: 'Marketing', sender_key: 'news',
-    name: 'Upgrade — 0% Commission', subject: "You paid {{commission_total}} in commission this month",
-    preview_text: 'Pro costs less than that, with 0% Meeticulous platform commission.',
+    name: 'Upgrade — 0% Commission', subject: 'What 9% cost you in the last 30 days',
+    preview_text: 'One number from your bookings, and what it would be on Pro.',
     email_category: 'Upgrade',
     email_reason: 'You are receiving this because you are a Meeticulous host on the free plan.',
     html_content:
-      C.heroBand(t, { kick: 'Commission given up', big: '{{commission_total}}', sub: 'On Pro the Meeticulous platform commission on appointments is 0%, {{first_name}}.' }) +
-      lead("You've earned well — but the free plan takes <strong>9%</strong> Meeticulous platform commission on every paid booking. In the last 30 days you handed back <strong>{{commission_total}}</strong> across {{bookings_count}} bookings. Pro yearly works out to ₹99 a month (₹1,199 a year, GST included) with 0% Meeticulous platform commission on appointments.") +
-      C.compareRow(t, { leftLabel: 'Starter', leftPct: '9%', leftCap: 'per paid booking', rightLabel: 'Pro', rightPct: '0%', rightCap: 'platform commission' }),
-    cta_label: 'Upgrade to 0% commission', cta_url: '{{upgrade_url}}',
+      C.heroBand(t, { kick: 'Commission in the last 30 days', big: '{{commission_total}}', sub: 'Your bookings, your math, {{first_name}}.' }) +
+      lead('On Starter, Meeticulous takes a <strong>9%</strong> platform commission on each appointment. Across your last {{bookings_count}} paid bookings that came to <strong>{{commission_total}}</strong>.') +
+      lead('Pro charges 0% Meeticulous platform commission on appointments, with no monthly limit. Yearly, it costs ₹1,199, about ₹99 a month.') +
+      C.infoCard(t, [['Starter', '9% per appointment'], ['Pro', '0% on appointments'], ['Pro yearly', '₹1,199 incl. GST'], ['Pro pays for itself at', '₹1,111 a month in bookings']]) +
+      lead('If your bookings already pass that line, Starter is the more expensive plan.') +
+      note(UPGRADE_DISCLOSURE),
+    cta_label: 'See my numbers on Pro', cta_url: '{{upgrade_url}}',
+  }; })(),
+
+  (() => { const t = themeForCategory('Upgrade'); return {
+    event_key: 'PRO_UPGRADE_CLIENTS', audience: 'vendor', category: 'Marketing', sender_key: 'news',
+    name: 'Upgrade — Your Regulars', subject: 'Your regulars, remembered',
+    preview_text: 'Every client, WhatsApp reminders on every booking, and a nudge on day 21.',
+    email_category: 'Upgrade',
+    email_reason: 'You are receiving this because you are a Meeticulous host on the free plan.',
+    html_content:
+      C.heroBand(t, { kick: 'Pro', h2: 'Fewer no-shows. More regulars.', sub: 'Three things change the day you switch, {{first_name}}.' }) +
+      lead('<strong>Every client, full history.</strong> Starter shows your 50 most recent clients with phone numbers masked. Pro keeps everyone, with notes, history and export.') +
+      lead('<strong>WhatsApp reminders on every booking.</strong> Starter sends them for your first 60 days, then email. Pro keeps WhatsApp on for good, so fewer people forget.') +
+      lead('<strong>A day-21 rebook nudge.</strong> On top of the day-3 follow-up, Pro reminds a guest to book again three weeks later. Guests can also reschedule themselves, and you get a WhatsApp alert.') +
+      lead('Plus 0% Meeticulous platform commission on appointments, unlimited AI service writing and Creator Intelligence for your forecast and win-backs.') +
+      note(UPGRADE_DISCLOSURE),
+    cta_label: 'Upgrade to Pro', cta_url: '{{upgrade_url}}',
   }; })(),
 
   (() => { const t = themeForCategory('Upgrade'); return {
     event_key: 'FOUNDING_SPOTS_LOW', audience: 'vendor', category: 'Marketing', sender_key: 'news',
-    name: 'Upgrade — Founding Spots Low', subject: '{{spots_left}} founding Pro spots left',
-    preview_text: 'Founding price ₹899/yr incl. GST, locked for life — then Pro is ₹1,199.',
+    name: 'Upgrade — Founding Spots Low', subject: '₹899 a year, locked for as long as you stay',
+    preview_text: 'Founding pricing for the first 100 Pro hosts. {{spots_left}} spots left.',
     email_category: 'Upgrade',
     email_reason: 'You are receiving this because you are a Meeticulous host on the free plan.',
     html_content:
       C.heroBand(t, { kick: 'Founding spots left', big: '{{spots_left}}', sub: 'of 100, {{first_name}}.' }) +
-      lead('The founding Pro price — <strong>₹899/yr incl. GST, locked for life</strong> — closes after the first 100 hosts. After that, Pro is ₹1,199/yr.') +
-      lead("You've paid <strong>{{commission_total}}</strong> in commission so far. Pro has 0% Meeticulous platform commission on appointments, keeps WhatsApp reminders on for every guest, and rebooks your regulars automatically."),
+      lead('The first 100 hosts who go Pro yearly pay <strong>₹899</strong> instead of ₹1,199, and keep that price for life.') +
+      C.infoCard(t, [['Founding yearly', '₹899 incl. GST, locked'], ['Standard yearly', '₹1,199 incl. GST'], ['Monthly', '₹199 either way'], ['Includes', 'Everything in Pro']]) +
+      lead("You've paid <strong>{{commission_total}}</strong> in commission so far. When the 100 are taken, yearly goes back to ₹1,199. Nothing else about Pro changes.") +
+      note(UPGRADE_DISCLOSURE),
     cta_label: 'Claim a founding spot', cta_url: '{{upgrade_url}}',
   }; })(),
+
+  {
+    event_key: 'PRO_UPGRADE_FOUNDER', audience: 'vendor', category: 'Marketing', sender_key: 'news',
+    name: 'Upgrade — Founder Note', subject: 'A quick note from Shubham',
+    preview_text: 'Why Pro exists, and what I would do in your place.',
+    email_category: 'Upgrade',
+    email_reason: 'You are receiving this because you are a Meeticulous host on the free plan.',
+    html_content:
+      lead('Hi {{first_name}},') +
+      lead('I built Meeticulous so people who sell their time can stop chasing bookings. Starter is free and stays free. You can run your whole practice on it.') +
+      lead("Pro is for the point where you're booked often enough that 9% starts to add up. For most hosts that's about two paid appointments a month. Past that, Pro costs less than the commission, and you get the client tools on top.") +
+      lead("If you're not there yet, ignore this, honestly. If you are, the founding price is still open while spots last.") +
+      lead('Either way, hit reply and tell me what would make Meeticulous more useful to you. I read every one.') +
+      '<!--cta-->' + C.signOff('Shubham', 'Founder, Meeticulous'),
+    cta_label: 'Compare Starter and Pro', cta_url: '{{upgrade_url}}',
+  },
 
   // ── Newsletter ────────────────────────────────────────────────────────────────
 

@@ -15,7 +15,7 @@ const Stars = ({ n }) => (
 );
 const Person = ({ p, label }) => (
   <div className="min-w-0">
-    <p className="text-[10px] font-bold uppercase tracking-wider adm-t3">{label}</p>
+    <p className="text-[10px] font-boldr adm-t3">{label}</p>
     <p className="font-medium adm-t2 truncate">{p?.name || '—'}</p>
     {p?.username && <p className="text-[11px] adm-t3 truncate">@{p.username}</p>}
   </div>
@@ -68,26 +68,26 @@ const ReviewDrawer = ({ review, busy, onClose, onModerate, onDelete }) => {
 
           {r.service?.title && (
             <div>
-              <p className="text-[10px] font-bold uppercase tracking-wider adm-t3">Service</p>
+              <p className="text-[10px] font-boldr adm-t3">Service</p>
               <p className="adm-t2">{r.service.title}</p>
             </div>
           )}
 
           <div>
-            <p className="text-[10px] font-bold uppercase tracking-wider adm-t3">Comment</p>
+            <p className="text-[10px] font-boldr adm-t3">Comment</p>
             <p className="mt-1 adm-t2 whitespace-pre-wrap break-words">
               {r.comment || <span className="adm-t3">— no comment —</span>}
             </p>
           </div>
 
           <div className="grid grid-cols-2 gap-4 text-[12px]">
-            <div><p className="text-[10px] font-bold uppercase tracking-wider adm-t3">Created</p><p className="adm-t2">{fmt(r.created_at)}</p></div>
-            <div><p className="text-[10px] font-bold uppercase tracking-wider adm-t3">Moderated</p><p className="adm-t2">{fmt(r.moderated_at)}</p></div>
+            <div><p className="text-[10px] font-boldr adm-t3">Created</p><p className="adm-t2">{fmt(r.created_at)}</p></div>
+            <div><p className="text-[10px] font-boldr adm-t3">Moderated</p><p className="adm-t2">{fmt(r.moderated_at)}</p></div>
           </div>
 
           {/* Admin note */}
           <div>
-            <p className="text-[10px] font-bold uppercase tracking-wider adm-t3">Admin note</p>
+            <p className="text-[10px] font-boldr adm-t3">Admin note</p>
             <textarea value={note} onChange={e => setNote(e.target.value)} rows={3}
               placeholder="Internal note (hosts never see this)…"
               className="mt-1 w-full rounded-lg border adm-border px-3 py-2 text-[13px] outline-none focus:ring-2 focus:ring-maroon/30" />

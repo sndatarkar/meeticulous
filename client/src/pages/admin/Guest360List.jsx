@@ -88,7 +88,7 @@ const Guest360List = () => {
             <table className="adm-table w-full text-sm">
               <thead className="bg-gray-50 border-b adm-border">
                 <tr>{['Guest', 'Contact', 'Bookings', 'Spent', 'Last booking', 'Account', ''].map((h) => (
-                  <th key={h} className="px-4 py-3 text-left text-[10px] font-bold adm-t3 uppercase tracking-wider">{h}</th>
+                  <th key={h} className="px-4 py-3 text-left text-[10px] font-bold adm-t3r">{h}</th>
                 ))}</tr>
               </thead>
               <tbody className="divide-y adm-border">

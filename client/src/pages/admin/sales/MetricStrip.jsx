@@ -58,7 +58,7 @@ export default function MetricStrip({ stats, active, onPick, loading }) {
 function Readout({ label, value }) {
   return (
     <span className="inline-flex items-baseline gap-1.5 text-[12px] whitespace-nowrap">
-      <span className="adm-t3 uppercase tracking-wide text-[10px] font-semibold">{label}</span>
+      <span className="adm-t3 text-[10px] font-semibold">{label}</span>
       <span className="font-bold adm-t1 tabular-nums">{value}</span>
     </span>
   );

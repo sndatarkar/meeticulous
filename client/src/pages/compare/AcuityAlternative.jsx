@@ -85,7 +85,7 @@ const PICK_ACUITY = [
 const PICK_BAS = [
   "Clients pay by UPI",
   "You want a free plan to start",
-  "You want rupee billing with GST invoices",
+  "You want rupee billing",
 ];
 
 // Table rows: [label, Meeticulous, Acuity]. Acuity cells are competitors.js
@@ -105,7 +105,7 @@ const ROWS = [
 const DIFFS = [
   { icon: IndianRupee, title: 'A free plan to start on', body: `${FREE} costs ${inr(FREE_PLAN.monthly)} a month, with unlimited services and bookings. You pay ${COMMISSION.free} only when a paid booking comes in. Acuity has no free plan; it has a ${ACU_TRIAL} trial.` },
   { icon: Wallet, title: 'UPI at booking, no gateway account needed', body: `Clients pay by UPI or card through Razorpay, on both plans. Meeticulous collects the money and settles it to your Indian bank account after a one-time KYC. Acuity takes ${ACU_PAYMENTS}, not UPI.`, link: { to: '/features/payments', label: 'How Meeticulous payments work' } },
-  { icon: Receipt, title: 'Rupee prices and GST invoices', body: `${PREM} is ${inr(PREMIUM_PLAN.monthly)} a month or ${inr(PREMIUM_PLAN.yearly)} a year with GST included, and every paid booking gets a GST invoice for your client. Acuity bills in USD with taxes extra.`, link: { to: '/pricing', label: 'See Meeticulous pricing' } },
+  { icon: Receipt, title: 'Rupee prices, GST included', body: `${PREM} is ${inr(PREMIUM_PLAN.monthly)} a month or ${inr(PREMIUM_PLAN.yearly)} a year with GST included. Acuity bills in USD with taxes extra.`, link: { to: '/pricing', label: 'See Meeticulous pricing' } },
   { icon: MessageCircle, title: 'WhatsApp reminders', body: `${PREM} sends reminders on WhatsApp. On ${FREE} you get them for your first 2 months, then by email. Acuity's pricing page doesn't list WhatsApp reminders.` },
 ];
 
@@ -134,7 +134,7 @@ export const FAQ = [
   { q: 'How much does Acuity Scheduling cost in India?', a: `Acuity Scheduling lists its prices in US dollars, with taxes extra: ${ACU_PLAN} is ${usd(ACU_YR)} a month billed yearly (${usd(ACU_YR * 12)} a year) or ${usd(ACU_MO)} month to month. We don't convert that to rupees because exchange rates change. Meeticulous bills in rupees with GST included: ${FREE} is ${inr(FREE_PLAN.monthly)} and ${PREM} is ${inr(PREMIUM_PLAN.monthly)} a month or ${inr(PREMIUM_PLAN.yearly)} a year.` },
   { q: 'Does Acuity Scheduling support UPI?', a: `No. Acuity Scheduling takes payments through ${ACU_PAYMENTS}, and UPI isn't one of them. On Meeticulous, clients pay by UPI or card through Razorpay when they book, on both plans. Meeticulous collects the payment and settles it to your Indian bank account after a one-time KYC, so you don't need a payment gateway account of your own.` },
   { q: 'Does Acuity Scheduling send WhatsApp reminders?', a: `Acuity's pricing page doesn't list WhatsApp reminders. It lists SMS reminders on the ${ACU.sms}. Meeticulous sends WhatsApp reminders on ${PREM}. On the free ${FREE} plan you get them for your first 2 months, then reminders go by email.` },
-  { q: 'Is there a free alternative to Acuity Scheduling?', a: `Yes. Meeticulous's ${FREE} plan costs ${inr(FREE_PLAN.monthly)} a month, with unlimited services and bookings, UPI and card payments, Google Calendar and Meet, and GST invoices. You pay a ${COMMISSION.free} commission only on paid bookings, plus the gateway charge (about 2%) at cost. When that commission adds up to more than ${inr(PREMIUM_YEARLY_PER_MONTH)} a month, ${PREM} at ${inr(PREMIUM_PLAN.yearly)} a year removes it.` },
+  { q: 'Is there a free alternative to Acuity Scheduling?', a: `Yes. Meeticulous's ${FREE} plan costs ${inr(FREE_PLAN.monthly)} a month, with unlimited services and bookings, UPI and card payments, and Google Calendar and Meet. You pay a ${COMMISSION.free} commission only on paid bookings, plus the gateway charge (about 2%) at cost. When that commission adds up to more than ${inr(PREMIUM_YEARLY_PER_MONTH)} a month, ${PREM} at ${inr(PREMIUM_PLAN.yearly)} a year removes it.` },
   { q: 'How much does Meeticulous cost?', a: `${FREE} is free, with a ${COMMISSION.free} commission on each paid booking. ${PREM} is ${inr(PREMIUM_PLAN.monthly)} a month or ${inr(PREMIUM_PLAN.yearly)} a year, GST included, with ${COMMISSION.premium} Meeticulous platform commission. On both plans your client pays a flat ₹10 Platform Fee (GST included, appointments of ₹300+), the indicative gateway charge (~2%) and statutory TDS 0.1% (plus 0.5% TCS if GST-registered) apply separately. On ₹1,000 on ${PREMIUM_PLAN.name}, indicative payout is ₹978.80.` },
   { q: 'Can I move from Acuity Scheduling to Meeticulous?', a: 'Yes. Sign in with Google, add your services and weekly availability, and share your new booking link with clients wherever you used your Acuity link. Google Calendar and Meet work on both plans. To receive payouts, complete a one-time KYC so Meeticulous can settle payments to your Indian bank account. Keep Acuity until your existing appointments are done.' },
 ];
@@ -153,7 +153,7 @@ function Cell({ value }) {
 
 /* Hero visual: an appointment slip, pure JSX/CSS. */
 const WEEK = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
-const SLIP = ['Paid by UPI at booking', 'GST invoice sent', 'WhatsApp reminder set'];
+const SLIP = ['Paid by UPI at booking', 'Booking confirmed', 'WhatsApp reminder set'];
 
 function AppointmentSlip() {
   return (
@@ -331,7 +331,7 @@ export default function AcuityAlternative() {
               </a>
             </div>
             <p className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px] text-[var(--ct-body)]">
-              {[`${FREE} plan is free`, 'Sign in with Google', 'GST invoices on both plans'].map((t) => (
+              {[`${FREE} plan is free`, 'Sign in with Google', 'UPI at booking'].map((t) => (
                 <span key={t} className="inline-flex items-center gap-1.5"><Check size={14} className="text-[var(--ct-mid)]" aria-hidden />{t}</span>
               ))}
             </p>

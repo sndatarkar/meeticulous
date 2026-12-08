@@ -41,17 +41,17 @@ export default function AdminGstReconciliation() {
         <>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
             <Card>
-              <div className="text-[11px] uppercase tracking-wide adm-t3">Our GST (invoices)</div>
+              <div className="text-[11px] adm-t3">Our GST (invoices)</div>
               <div className="text-2xl font-semibold tabular-nums mt-1">{inr(data.ours?.gst)}</div>
               <div className="text-xs adm-t3 mt-1">{data.ours?.invoices} invoices</div>
             </Card>
             <Card>
-              <div className="text-[11px] uppercase tracking-wide adm-t3">Ledger GST movement (2100)</div>
+              <div className="text-[11px] adm-t3">Ledger GST movement (2100)</div>
               <div className="text-2xl font-semibold tabular-nums mt-1">{data.ledger?.found ? inr(data.ledger?.gst) : '—'}</div>
               <div className="text-xs adm-t3 mt-1">{data.ledger?.found ? `credit ${inr(data.ledger.credit)} · debit ${inr(data.ledger.debit)}` : 'GST Payable account not found'}</div>
             </Card>
             <Card>
-              <div className="text-[11px] uppercase tracking-wide adm-t3">Difference</div>
+              <div className="text-[11px] adm-t3">Difference</div>
               <div className="text-2xl font-semibold tabular-nums mt-1">{inr(data.difference)}</div>
               <div className="mt-2"><Badge tone={data.status === 'matched' ? 'ok' : 'danger'}>{data.status}</Badge></div>
             </Card>
