@@ -699,3 +699,10 @@ Items previously listed here as pending are now live:
 - **v3.232** (`v3.232_pro_no_appointment_band.sql`) — applied 2026-11-28 on the Meeticulous DB and
   verified: Pro + founding `commission_rates` band keys set to null — founder ruling: no ₹25,000 ceiling,
   Pro is 0% on appointments however much the host earns (goods stay 4%). Band code stays, dormant.
+- **v3.236** (`v3.236_push_subscriptions.sql`) — **PENDING**, apply at merge of Web Push Phase 1:
+  `push_subscriptions` (one row per device: endpoint + p256dh/auth keys, `failure_count`,
+  `marketing_opt_in` reserved for Phase 2) + seeds the `web_push` flag OFF. RLS on / no policies /
+  anon+authenticated revoked. Additive; `services/push/webPush.js` fails soft without it. Needs Render
+  env `VAPID_PUBLIC_KEY` + `VAPID_PRIVATE_KEY` (generate once with `npx web-push generate-vapid-keys`
+  in server/; never rotate casually — every device subscription is bound to the public key).
+  Rollback: `DROP TABLE IF EXISTS push_subscriptions;`.

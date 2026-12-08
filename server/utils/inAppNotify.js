@@ -2,6 +2,7 @@ const { supabaseAdmin } = require("../config/supabase");
 const { runInBackground } = require("./background");
 const { broadcastTopic } = require("./realtimeBroadcast");
 const { notifChannelTopic } = require("./notifChannel");
+const push = require("../services/push/webPush");
 
 // Fire-and-forget in-app notification. Never throws into the request path —
 // a feed write must not break a booking/review/payout mutation.
@@ -48,6 +49,12 @@ function inAppNotify({ userId, role = "guest", type, title, body = null, link = 
       }
     }
     broadcastTopic(notifChannelTopic(userId), "notification", { role, type });
+    // Phone push for the types worth a buzz (webPush.PUSH_TYPES). Own background
+    // task, gated by the web_push flag inside; never throws into this path.
+    // Tag per booking: same-tag notifications REPLACE each other on the phone, so a
+    // type-only tag would let a second new booking hide the first.
+    const tag = data && data.bookingId ? `${type}:${data.bookingId}` : null;
+    if (push.PUSH_TYPES.has(type)) push.pushNotify(userId, { title, body, link, tag });
   });
 }
 

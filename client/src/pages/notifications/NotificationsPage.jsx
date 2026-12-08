@@ -10,6 +10,7 @@ import { fmtTime } from '../../components/dashboard/ui/v2';
 import {
   AttentionList, SectionTitle, UpdateRow, UpdatesEmpty, UpdatesError, UpdatesSkeleton,
 } from '../../components/common/NotificationParts';
+import EnablePushCard from '../../components/common/EnablePushCard';
 
 const dayKey = (iso) => { const d = new Date(iso); d.setHours(0, 0, 0, 0); return d.getTime(); };
 const dayLabel = (key) => {
@@ -61,6 +62,8 @@ export default function NotificationsPage() {
           </button>
         )}
       </header>
+
+      <EnablePushCard />
 
       {items.length > 0 && (
         <section aria-labelledby="n-attention" className="rounded-[24px] bg-white p-4 lg:p-5">
