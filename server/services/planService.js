@@ -215,4 +215,8 @@ const isCompedSlug = (slug) => COMPED_SLUGS.has(String(slug || '').toLowerCase()
  */
 const isSelfServable = (plan) => !!plan && plan.active !== false;
 
-module.exports = { loadPlans, getPlan, getLimit, getRate, hostRate, appointmentRateFor, reminderWindowsForPlan, rescheduleNotifyForPlan, resolveVendorPlan, normalizeSlug, isFreeSlug, isCompedSlug, isSelfServable, clearCache, FALLBACK_PLANS, REMINDER_WINDOWS, FREE_PLAN };
+/** Website widget / public pages: show "Powered by Meeticulous" unless the host is
+ *  on a paid plan RIGHT NOW (an expired Pro shows it again). Needs plan + plan_expires_at. */
+const showsBranding = (profile) => isFreeSlug(resolveVendorPlan(profile || {}));
+
+module.exports = { showsBranding, loadPlans, getPlan, getLimit, getRate, hostRate, appointmentRateFor, reminderWindowsForPlan, rescheduleNotifyForPlan, resolveVendorPlan, normalizeSlug, isFreeSlug, isCompedSlug, isSelfServable, clearCache, FALLBACK_PLANS, REMINDER_WINDOWS, FREE_PLAN };

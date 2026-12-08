@@ -237,6 +237,8 @@ const Loyalty          = lazy(() => import('./pages/Loyalty'));
 // Public host / service pages
 const HostProfile     = lazy(() => import('./pages/HostProfile'));
 const ServiceBooking  = lazy(() => import('./pages/ServiceBooking'));
+const EmbedList     = lazy(() => import('./pages/embed/EmbedBooking').then((m) => ({ default: m.EmbedList })));
+const EmbedService  = lazy(() => import('./pages/embed/EmbedBooking').then((m) => ({ default: m.EmbedService })));
 const ServiceDetail   = lazy(() => import('./pages/ServiceDetail'));
 const ProductPurchase = lazy(() => import('./pages/ProductPurchase'));
 
@@ -617,7 +619,10 @@ function App() {
   // Full-bleed pages (error / offline) flip this on via ChromeContext so the
   // global Navbar + Footer drop — even the catch-all 404, whose URL is unknown
   // ahead of time and so can't be matched by a pathname prefix.
-  const [chromeHidden, setChromeHidden] = useState(false);
+  const [chromeHiddenState, setChromeHidden] = useState(false);
+  // Website widget (/embed/*) runs inside a host's own site: no Navbar, footer,
+  // consent banner or bot — the same full-bleed rules as error pages.
+  const chromeHidden = chromeHiddenState || location.pathname.startsWith('/embed/');
   // 'default' → normal footer rules; 'minimal' → a not-found error state asked
   // for the stripped footer, forced on even when it would normally be hidden.
   const [footerMode, setFooterMode] = useState('default');
@@ -1112,6 +1117,9 @@ function App() {
           <Route path="/:profileSlug/courses" element={<HostProfile tab="courses" />} />
           <Route path="/:profileSlug/membership" element={<HostProfile tab="membership" />} />
           <Route path="/:profileSlug/booking" element={<BookingRedirect />} />
+          {/* Website widget — framed by public/embed.js on a host's own site. */}
+          <Route path="/embed/:profileSlug" element={<EmbedList />} />
+          <Route path="/embed/:profileSlug/:serviceSlug" element={<EmbedService />} />
           <Route path="/:profileSlug/booking/:serviceSlug" element={<ServiceBooking />} />
           <Route path="/:profileSlug/:serviceSlug" element={<ServiceDetail />} />
           <Route path="/:profileSlug" element={<HostProfile />} />
