@@ -54,7 +54,7 @@ export default function LeadsBoard({ filters = {}, onOpen }) {
             onDragLeave={() => setOver((d) => (d === s ? null : d))}
             onDrop={() => onDrop(s)}>
             <div className="flex items-center justify-between mb-2 px-2 pt-1">
-              <h3 className="text-[12px] font-bold adm-t1 uppercase tracking-wide">{STATUS_LABEL[s]}</h3>
+              <h3 className="text-[12px] font-bold adm-t1">{STATUS_LABEL[s]}</h3>
               <span className="text-[11px] adm-t3">{col.total}</span>
             </div>
             <div className="space-y-2 min-h-[40px]">

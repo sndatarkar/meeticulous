@@ -57,12 +57,12 @@ const who = (t) => (t.participant_type === 'host' ? 'Host' : t.participant_type 
 
 // Small status pill tones for booking/payment/kyc state on the context rail.
 const PILL = {
-  paid: 'bg-green-50 text-green-700', unpaid: 'bg-amber-50 text-amber-700', refunded: 'bg-gray-100 text-gray-600',
-  confirmed: 'bg-green-50 text-green-700', completed: 'bg-blue-50 text-blue-700', pending: 'bg-amber-50 text-amber-700',
+  paid: 'bg-[var(--green-100)] text-[var(--green-700)]', unpaid: 'bg-marigold-100 text-marigold-800', refunded: 'bg-neutral-100 text-neutral-600',
+  confirmed: 'bg-[var(--green-100)] text-[var(--green-700)]', completed: 'bg-maroon-50 text-maroon-700', pending: 'bg-marigold-100 text-marigold-800',
   cancelled: 'bg-rose-50 text-rose-700', no_show: 'bg-rose-50 text-rose-700',
-  approved: 'bg-green-50 text-green-700', rejected: 'bg-rose-50 text-rose-700', none: 'bg-gray-100 text-gray-500',
+  approved: 'bg-[var(--green-100)] text-[var(--green-700)]', rejected: 'bg-rose-50 text-rose-700', none: 'bg-neutral-100 text-neutral-500',
 };
-const Pill = ({ v }) => (v ? <span className={'rounded px-1.5 py-0.5 text-[10.5px] font-medium ' + (PILL[v] || 'bg-gray-100 text-gray-600')}>{String(v).replace('_', ' ')}</span> : null);
+const Pill = ({ v }) => (v ? <span className={'rounded px-1.5 py-0.5 text-[10.5px] font-medium ' + (PILL[v] || 'bg-neutral-100 text-neutral-600')}>{String(v).replace('_', ' ')}</span> : null);
 const fmtDay = (s) => { try { return s ? new Date(s).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: '2-digit' }) : '—'; } catch { return '—'; } };
 const Row = ({ k, children }) => (
   <div className="flex items-center justify-between gap-2 py-1 text-[12px]"><span className="adm-t3">{k}</span><span className="text-right font-medium adm-t1">{children}</span></div>
@@ -85,7 +85,7 @@ const QUICK_REPLIES = [
 ];
 
 // Tones for a past support thread's status in the Previous-tickets list.
-const TICKET_TONE = { resolved: 'bg-green-50 text-green-700', assigned: 'bg-blue-50 text-blue-700', waiting: 'bg-amber-50 text-amber-700', bot: 'bg-gray-100 text-gray-500' };
+const TICKET_TONE = { resolved: 'bg-[var(--green-100)] text-[var(--green-700)]', assigned: 'bg-maroon-50 text-maroon-700', waiting: 'bg-marigold-100 text-marigold-800', bot: 'bg-neutral-100 text-neutral-500' };
 
 // The context rail — "give support eyes". Customer's live record beside the chat.
 function ContextRail({ ctx, thread }) {
@@ -96,7 +96,7 @@ function ContextRail({ ctx, thread }) {
     <aside className="flex flex-col gap-3">
       <div className="rounded-xl border adm-border p-3">
         <div className="mb-2 flex items-center justify-between">
-          <p className="text-[11px] font-semibold uppercase tracking-wide adm-t3">Customer</p>
+          <p className="text-[11px] font-semibold adm-t3">Customer</p>
           {isHost && thread.user_id && (
             <a href={`/admin/host360/${thread.user_id}`} target="_blank" rel="noreferrer" className="text-[11px] font-medium text-maroon hover:underline">Open Host360 ↗</a>
           )}
@@ -137,7 +137,7 @@ function ContextRail({ ctx, thread }) {
       </div>
 
       <div className="rounded-xl border adm-border p-3">
-        <p className="mb-2 text-[11px] font-semibold uppercase tracking-wide adm-t3">Recent bookings</p>
+        <p className="mb-2 text-[11px] font-semibold adm-t3">Recent bookings</p>
         {(!ctx.bookings || ctx.bookings.length === 0)
           ? <p className="text-[12px] adm-t3">None found.</p>
           : (
@@ -157,7 +157,7 @@ function ContextRail({ ctx, thread }) {
       </div>
 
       <div className="rounded-xl border adm-border p-3">
-        <p className="mb-2 text-[11px] font-semibold uppercase tracking-wide adm-t3">Previous tickets</p>
+        <p className="mb-2 text-[11px] font-semibold adm-t3">Previous tickets</p>
         {(!ctx.tickets || ctx.tickets.total === 0)
           ? <p className="text-[12px] adm-t3">No earlier conversations.</p>
           : (
@@ -169,7 +169,7 @@ function ContextRail({ ctx, thread }) {
                     <p className="truncate adm-t1">{tk.subject || 'Conversation'}</p>
                     <p className="text-[11px] adm-t3"><code className="font-semibold">{tk.ref}</code> · {fmtDay(tk.at)}</p>
                   </div>
-                  <span className={'shrink-0 rounded px-1.5 py-0.5 text-[10.5px] font-medium capitalize ' + (TICKET_TONE[tk.status] || 'bg-gray-100 text-gray-600')}>
+                  <span className={'shrink-0 rounded px-1.5 py-0.5 text-[10.5px] font-medium capitalize ' + (TICKET_TONE[tk.status] || 'bg-neutral-100 text-neutral-600')}>
                     {tk.status || '—'}
                   </span>
                 </div>
@@ -193,10 +193,10 @@ function Bubble({ m }) {
     <div className={'flex max-w-[82%] flex-col ' + (mine ? 'self-end items-end' : 'items-start')}>
       <div className={'rounded-2xl px-3 py-2 text-[13.5px] leading-relaxed ' + (
         mine ? 'rounded-tr-sm bg-maroon text-white'
-          : isBot ? 'rounded-tl-sm bg-violet-50 text-gray-800'
-            : 'rounded-tl-sm bg-neutral-100 text-gray-800')}>
+          : isBot ? 'rounded-tl-sm bg-pink-100 text-neutral-800'
+            : 'rounded-tl-sm bg-neutral-100 text-neutral-800')}>
         {!mine && (m.sender_name || isBot) && (
-          <p className={'mb-0.5 text-[11px] font-semibold ' + (isBot ? 'text-violet-700' : 'text-maroon')}>
+          <p className={'mb-0.5 text-[11px] font-semibold ' + (isBot ? 'text-rose-700' : 'text-maroon')}>
             {isBot ? 'Tithi' : m.sender_name}
           </p>
         )}
@@ -207,7 +207,7 @@ function Bubble({ m }) {
           </a>
         )}
         {m.body && <p className="whitespace-pre-wrap break-words">{m.body}</p>}
-        <p className={'mt-1 text-[10px] ' + (mine ? 'text-white/60' : 'text-gray-400')}>{fmtTime(m.created_at)}</p>
+        <p className={'mt-1 text-[10px] ' + (mine ? 'text-white/60' : 'text-neutral-400')}>{fmtTime(m.created_at)}</p>
       </div>
     </div>
   );
@@ -370,7 +370,7 @@ export default function AdminSupportChat() {
           {pri === 'high' && <span className="rounded bg-rose-50 px-1.5 py-0.5 text-[10px] font-semibold text-rose-700">High</span>}
           {assignedLabel && <span className="adm-t3">· {assignedLabel}</span>}
           {wmin != null && (
-            <span className={'ml-auto font-medium ' + (wlvl === 'breach' ? 'text-rose-600' : wlvl === 'warn' ? 'text-amber-600' : 'adm-t3')}>
+            <span className={'ml-auto font-medium ' + (wlvl === 'breach' ? 'text-rose-600' : wlvl === 'warn' ? 'text-marigold-600' : 'adm-t3')}>
               ⏱ {fmtWait(wmin)}
             </span>
           )}
@@ -380,7 +380,7 @@ export default function AdminSupportChat() {
           {/* Chat column — the workspace. Only the message list scrolls. */}
           <div className="flex min-h-0 min-w-0 flex-col overflow-hidden rounded-xl border adm-border bg-white">
             {t.ai_summary && (
-              <p className="flex-shrink-0 border-b adm-border bg-violet-50 px-4 py-2 text-[12px] text-violet-900">
+              <p className="flex-shrink-0 border-b adm-border bg-pink-100 px-4 py-2 text-[12px] text-rose-700">
                 <span className="font-semibold">Tithi:</span> {t.ai_summary}
               </p>
             )}
@@ -499,22 +499,22 @@ export default function AdminSupportChat() {
                 const claimable = it._kind === 'thread' ? (it.status === 'waiting' || it.status === 'bot') : it.status === 'open';
                 const ageMins = it.at ? Math.max(0, Math.round((now - new Date(it.at).getTime()) / 60000)) : null;
                 // Left accent = urgency at a glance, scanning down the column.
-                const accent = lvl === 'breach' ? 'bg-rose-500' : it.waitingOnUs ? 'bg-maroon' : it.agent ? 'bg-blue-500' : 'bg-gray-300';
+                const accent = lvl === 'breach' ? 'bg-rose-500' : it.waitingOnUs ? 'bg-maroon' : it.agent ? 'bg-maroon-500' : 'bg-neutral-300';
                 return (
                   <button key={`${it._kind}:${it.id}`}
                     onClick={() => (it._kind === 'thread' ? open(it.id) : setSelEsc(it.id))}
                     className="group relative flex flex-col rounded border adm-border bg-white p-3 pl-3.5 text-left transition hover:border-maroon">
                     <span className={'absolute left-0 top-2.5 bottom-2.5 w-[3px] rounded ' + accent} />
                     <div className="mb-1 flex items-center gap-1.5">
-                      <span className="flex h-[18px] w-[18px] items-center justify-center rounded bg-neutral-100 text-gray-500"
+                      <span className="flex h-[18px] w-[18px] items-center justify-center rounded bg-neutral-100 text-neutral-500"
                         title={it._kind === 'thread' ? 'Dashboard chat' : 'Tithi widget escalation'}>
                         <Ic d={it._kind === 'thread' ? IC.chat : ICN.robot} size={11} />
                       </span>
                       <code className="text-[12px] font-bold tracking-tight adm-t1">{it.reference}</code>
-                      {it.team === 'cxo' && <span className="rounded bg-violet-100 px-1.5 py-0.5 text-[9.5px] font-bold uppercase tracking-wide text-violet-700">CXO</span>}
-                      {it.priority === 'high' && <span className="rounded bg-rose-100 px-1.5 py-0.5 text-[9.5px] font-bold uppercase tracking-wide text-rose-700">High</span>}
+                      {it.team === 'cxo' && <span className="rounded bg-pink-100 px-1.5 py-0.5 text-[9.5px] font-bold text-rose-700">CXO</span>}
+                      {it.priority === 'high' && <span className="rounded bg-rose-100 px-1.5 py-0.5 text-[9.5px] font-bold text-rose-700">High</span>}
                       {mins != null && (
-                        <span className={'rounded px-1.5 py-0.5 text-[9.5px] font-bold uppercase tracking-wide ' + (lvl === 'breach' ? 'bg-rose-100 text-rose-700' : lvl === 'warn' ? 'bg-amber-50 text-amber-700' : 'bg-[#fff1e9] text-action-dark')}>
+                        <span className={'rounded px-1.5 py-0.5 text-[9.5px] font-bold ' + (lvl === 'breach' ? 'bg-rose-100 text-rose-700' : lvl === 'warn' ? 'bg-marigold-100 text-marigold-800' : 'bg-[#fff1e9] text-action-dark')}>
                           {lvl === 'breach' ? `Overdue ${fmtWait(mins)}` : `Waiting ${fmtWait(mins)}`}
                         </span>
                       )}
@@ -525,9 +525,9 @@ export default function AdminSupportChat() {
                     <div className="mt-2 flex items-center gap-1.5 text-[11px] adm-t3">
                       <span>{it.whoLabel}</span>
                       <span>·</span>
-                      {it.agent ? <span className="font-medium text-blue-600">{it.agent}</span> : <span>Unassigned</span>}
-                      {it.unread > 0 && <span className="rounded bg-amber-100 px-1.5 py-0.5 text-[9.5px] font-bold text-amber-700">{it.unread} new</span>}
-                      <span className={'ml-auto rounded px-2 py-1 text-[11px] font-semibold ' + (claimable ? 'bg-maroon text-white' : 'bg-gray-100 text-gray-500')}>
+                      {it.agent ? <span className="font-medium text-maroon-600">{it.agent}</span> : <span>Unassigned</span>}
+                      {it.unread > 0 && <span className="rounded bg-marigold-100 px-1.5 py-0.5 text-[9.5px] font-bold text-marigold-800">{it.unread} new</span>}
+                      <span className={'ml-auto rounded px-2 py-1 text-[11px] font-semibold ' + (claimable ? 'bg-maroon text-white' : 'bg-neutral-100 text-neutral-500')}>
                         {claimable ? 'Open & claim →' : it.agent ? 'View →' : 'Open →'}
                       </span>
                     </div>

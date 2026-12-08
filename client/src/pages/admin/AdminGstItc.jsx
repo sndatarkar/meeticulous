@@ -46,7 +46,7 @@ export default function AdminGstItc() {
           <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
             {TILES.map(([key, label]) => (
               <Card key={key}>
-                <div className="text-[11px] uppercase tracking-wide adm-t3">{label}</div>
+                <div className="text-[11px] adm-t3">{label}</div>
                 <div className="text-2xl font-semibold tabular-nums mt-1">{inr(data?.summary?.[key] || 0)}</div>
               </Card>
             ))}

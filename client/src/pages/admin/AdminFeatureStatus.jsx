@@ -154,7 +154,7 @@ export default function AdminFeatureStatus() {
         <div className="space-y-8">
           {groups.map(({ scope, items }) => (
             <div key={scope}>
-              <h2 className="text-sm font-bold adm-t2 uppercase tracking-wide mb-3">
+              <h2 className="text-sm font-bold adm-t2 mb-3">
                 {SCOPE_LABEL[scope]} <span className="adm-t3 font-normal">({items.length})</span>
               </h2>
               <div className="space-y-3">

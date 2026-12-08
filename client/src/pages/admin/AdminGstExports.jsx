@@ -82,7 +82,7 @@ export default function AdminGstExports() {
           <div className="overflow-x-auto">
             <table className="adm-table w-full text-sm">
               <thead>
-                <tr className="text-[11px] uppercase tracking-wide adm-t3 border-b adm-border">
+                <tr className="text-[11px] adm-t3 border-b adm-border">
                   <th className="text-left px-4 py-3">Name</th>
                   <th className="text-left px-4 py-3">Type</th>
                   <th className="text-right px-4 py-3">Records</th>

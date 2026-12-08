@@ -132,7 +132,7 @@ const AdminCommunication = () => {
           </div>
           <div className="adm-card rounded-xl overflow-hidden">
             <table className="adm-table w-full text-sm">
-              <thead><tr className="text-left text-[11px] uppercase tracking-wider adm-t3 border-b adm-border">
+              <thead><tr className="text-left text-[11px]r adm-t3 border-b adm-border">
                 <th className="px-4 py-2.5">Template</th><th className="px-4 py-2.5">Category</th><th className="px-4 py-2.5">Status</th>
                 <th className="px-4 py-2.5">Last updated</th><th className="px-4 py-2.5">Actions</th>
               </tr></thead>
@@ -211,7 +211,7 @@ const AdminCommunication = () => {
           </div>
           <div className="overflow-x-auto">
             <table className="adm-table w-full text-sm">
-              <thead><tr className="text-left text-[11px] uppercase tracking-wider adm-t3 border-b adm-border">
+              <thead><tr className="text-left text-[11px]r adm-t3 border-b adm-border">
                 <th className="px-4 py-2">Time</th><th className="px-4 py-2">Recipient</th><th className="px-4 py-2">Event</th>
                 <th className="px-4 py-2">Status</th><th className="px-4 py-2">Tries</th><th className="px-4 py-2">Error</th><th className="px-4 py-2"></th>
               </tr></thead>
@@ -263,7 +263,7 @@ const AdminCommunication = () => {
       {tab === 'events' && (
         <div className="adm-card rounded-xl overflow-hidden">
           <table className="adm-table w-full text-sm">
-            <thead><tr className="text-left text-[11px] uppercase tracking-wider adm-t3 border-b adm-border">
+            <thead><tr className="text-left text-[11px]r adm-t3 border-b adm-border">
               <th className="px-4 py-2.5">Event</th><th className="px-4 py-2.5">Templates</th><th className="px-4 py-2.5">Active</th>
             </tr></thead>
             <tbody>

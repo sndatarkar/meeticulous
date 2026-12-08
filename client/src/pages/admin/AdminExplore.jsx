@@ -36,7 +36,7 @@ const Section = ({ children }) => (
 
 const Input = ({ label, ...props }) => (
   <label className="block">
-    <span className="text-xs font-bold adm-t1 uppercase tracking-wide mb-1 block">{label}</span>
+    <span className="text-xs font-bold adm-t1 mb-1 block">{label}</span>
     <input className="w-full border-2 adm-border rounded-lg px-3 py-2 text-sm font-medium
                       adm-card outline-none focus:border-maroon transition-colors" {...props} />
   </label>
@@ -84,7 +84,7 @@ function FeaturedTab() {
         <div className="grid grid-cols-2 gap-3">
           <Input label="Host ID *" value={form.vendor_id} onChange={e => setForm(f => ({ ...f, vendor_id: e.target.value }))} placeholder="profiles.id (UUID)" />
           <div>
-            <span className="text-xs font-bold adm-t1 uppercase tracking-wide mb-1 block">Slot Position (1–5) *</span>
+            <span className="text-xs font-bold adm-t1 mb-1 block">Slot Position (1–5) *</span>
             <MeetDropdown ariaLabel="Slot position" value={String(form.slot_position)} onChange={(v) => setForm(f => ({ ...f, slot_position: Number(v) }))}
               options={[1,2,3,4,5].map(n => ({ value: String(n), label: `Slot ${n}` }))} />
           </div>
@@ -281,7 +281,7 @@ function BoostsTab() {
         <div className="grid grid-cols-2 gap-3">
           <Input label="Host ID *" value={form.vendor_id} onChange={e => setForm(f => ({ ...f, vendor_id: e.target.value }))} />
           <div>
-            <span className="text-xs font-bold adm-t1 uppercase tracking-wide mb-1 block">Boost Type *</span>
+            <span className="text-xs font-bold adm-t1 mb-1 block">Boost Type *</span>
             <MeetDropdown ariaLabel="Boost type" value={form.boost_type} onChange={(v) => setForm(f => ({ ...f, boost_type: v }))}
               options={[{ value: 'standard', label: 'Standard (1.5×)' }, { value: 'premium', label: 'Premium (2.5×)' }]} />
           </div>

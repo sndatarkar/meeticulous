@@ -274,7 +274,7 @@ const AdminPlans = () => {
               </div>
             )}
 
-            <p className="text-xs font-bold adm-t3 uppercase tracking-wider mb-2">Limits <span className="normal-case font-normal">(-1 = unlimited)</span></p>
+            <p className="text-xs font-bold adm-t3r mb-2">Limits <span className="normal-case font-normal">(-1 = unlimited)</span></p>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4">
               {LIMIT_KEYS.map(([k, label]) => (
                 <div key={k}><label className="block text-[10px] font-semibold adm-t3 mb-1">{label}</label>
@@ -283,7 +283,7 @@ const AdminPlans = () => {
               ))}
             </div>
 
-            <p className="text-xs font-bold adm-t3 uppercase tracking-wider mb-2">Calendar integrations</p>
+            <p className="text-xs font-bold adm-t3r mb-2">Calendar integrations</p>
             <div className="flex gap-4 mb-4">
               {CALENDAR_APPS.map((app) => (
                 <label key={app} className="flex items-center gap-1.5 text-sm adm-t2">
@@ -302,7 +302,7 @@ const AdminPlans = () => {
               ))}
             </div>
 
-            <p className="text-xs font-bold adm-t3 uppercase tracking-wider mb-2">Feature toggles</p>
+            <p className="text-xs font-bold adm-t3r mb-2">Feature toggles</p>
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-x-4 gap-y-1.5 mb-4 text-[12px] adm-t2">
               {FEATURE_KEYS.map((k) => (
                 <label key={k} className="flex items-center gap-1.5">
