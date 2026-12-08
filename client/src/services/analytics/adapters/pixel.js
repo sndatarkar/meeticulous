@@ -24,6 +24,15 @@ const STANDARD = {
   lead_captured:     'Lead',
 };
 
+// Custom events Meta is allowed to see — each one is an audience we build:
+//   service_published → activated-host lookalike seed
+//   plan_viewed       → Pro-intent retargeting
+//   signup_started    → signup-abandoner retargeting
+// Everything else (page_viewed, error_page_viewed, lp_viewed, …) stays in
+// PostHog/GA4. Sending it all as trackCustom duplicated PageView and buried the
+// money signal Meta optimizes on. Add a name here only with the audience it feeds.
+const CUSTOM_ALLOW = new Set(['service_published', 'plan_viewed', 'signup_started']);
+
 let loaded = false;
 
 export default {
@@ -52,7 +61,7 @@ export default {
     // event_id lets Meta de-dupe this browser hit against the server CAPI hit.
     const opts = props.event_id ? { eventID: props.event_id } : undefined;
     if (std) window.fbq('track', std, props, opts);
-    else window.fbq('trackCustom', event, props, opts);
+    else if (CUSTOM_ALLOW.has(event)) window.fbq('trackCustom', event, props, opts);
   },
   page() {
     if (!window.fbq) return;
