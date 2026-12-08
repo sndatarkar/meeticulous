@@ -167,6 +167,31 @@ const ShareKitCard = ({ url, username, onCopy, onQr }) => (
   </section>
 );
 
+/* ── Website widget — the code from public/embed.js + the WordPress plugin zip. */
+const embedSnippet = (username) =>
+  `<div class="meeticulous-embed" data-username="${username}"></div>
+<script src="${window.location.origin}/embed.js" async></script>`;
+
+const EmbedCard = ({ username }) => {
+  if (!username) return null;
+  const code = embedSnippet(username);
+  const copyCode = () => navigator.clipboard.writeText(code).then(
+    () => toast.success('Code copied — paste it into your website'),
+    () => toast.error('Could not copy. Select the code and copy it by hand.'),
+  );
+  return (
+    <section aria-labelledby="yp-embed" className={cn(card, 'p-5')}>
+      <h2 id="yp-embed" className="mb-0 font-display text-[18px] font-bold tracking-[-0.02em] text-ink">Add booking to your website</h2>
+      <p className="mb-0 mt-1 text-[14px] text-muted">Paste this where you want the booking calendar. Guests book and pay without leaving your site.</p>
+      <pre className="mt-3 overflow-x-auto whitespace-pre-wrap break-all rounded-md bg-cream p-3 text-[12px] leading-relaxed text-ink">{code}</pre>
+      <div className="mt-3 grid grid-cols-2 gap-2">
+        <button type="button" onClick={copyCode} className={btnPrimary}><Copy className="h-4 w-4" strokeWidth={2.2} /> Copy code</button>
+        <a href="/downloads/meeticulous-booking.zip" download className={cn(btnSoft, tappable)}><Download className="h-4 w-4" strokeWidth={2.2} /> WordPress plugin</a>
+      </div>
+    </section>
+  );
+};
+
 /* ── Social links — a row per platform; tap to edit in a sheet. ─────────── */
 const SocialCard = ({ form, setSocial, isPro }) => {
   const [editing, setEditing] = useState(null);
@@ -475,6 +500,7 @@ export default function YourPage() {
               still load a whole second copy of the app. */}
           {isDesktop && <PagePreview form={form} username={user?.username} />}
           <ShareKitCard url={url} username={user?.username} onCopy={copy} onQr={() => setSheet('qr')} />
+          <EmbedCard username={user?.username} />
         </aside>
       </div>
 

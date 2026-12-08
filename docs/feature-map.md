@@ -112,6 +112,14 @@
 - **DB Tables:** `bookings`, `services`, `profiles`, `availability`, `otp_codes`
 - **Dependencies:** `pricingEngine.js`, `otpStore.js`, Razorpay SDK, Google Calendar
 - **Related:** OTP Verification, Payments, Host Profile
+- **Website widget (inline embed):** `client/public/embed.js` turns `<div class="meeticulous-embed" data-username data-service?>`
+  into an iframe of `/embed/:profileSlug[/:serviceSlug]` (`pages/embed/EmbedBooking.jsx`: service list, or
+  `ServiceBooking` wrapped in a shell that posts its height to the parent, keeps `/embed/*` links in the frame and
+  opens every other link in a new tab, and always shows "Powered by Meeticulous"). Payment (Razorpay) runs inside
+  the frame (`allow="payment"`). Only `/embed/*` may be framed: `client/vercel.json` scopes `X-Frame-Options`
+  to everything else. `embed` is a reserved first segment (client + server lists).
+  Host gets the code from Dashboard → Your page. WordPress plugin source: `integrations/wordpress/`
+  (rebuild `client/public/downloads/meeticulous-booking.zip` with `python integrations/wordpress/build-zip.py`).
 
 ---
 
