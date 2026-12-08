@@ -106,7 +106,7 @@ const TOOLS = [
   { name: 'Google Calendar', icon: 'google-calendar', sub: 'Busy times blocked, appointments added to your calendar' },
   { name: 'Google Meet', logo: '/images/logos/google-meet.svg', sub: 'Auto-add a video link to every tele-consult' },
   { name: 'WhatsApp Automation', logo: '/images/logos/whatsapp.svg', sub: 'Reminders and updates on autopilot' },
-  { name: 'Razorpay', logo: razorpayLogo, sub: 'Secure payments, refunds and GST invoices' },
+  { name: 'Razorpay', logo: razorpayLogo, sub: 'Secure payments and refunds' },
   { name: 'PhonePe', logo: '/images/logos/phonepe.svg', sub: 'Accept instant UPI payments' },
   { name: 'Gmail', logo: '/images/logos/gmail.svg', sub: 'Booking confirmation emails, automatic' },
 ];
@@ -114,9 +114,9 @@ const TOOLS = [
 // Indigo stat band.
 const METRICS = [
   { v: '24/7', l: 'Appointments, day or night', note: 'Your booking page never sleeps.' },
-  { v: '100%', l: 'Kept on Pro', note: '0% commission — every rupee is yours.' },
+  { v: '0%', l: 'Platform commission on Pro', note: 'On appointments. Gateway charges and TDS/TCS apply separately.' },
   { v: '₹0', l: 'To get started', note: 'Free forever plan — no card, no lock-in.' },
-  { v: 'GST', l: 'Invoices, automatic', note: 'A tax invoice for every paid appointment.' },
+  { v: 'GST', l: 'Clear on fees', note: 'Meeticulous issues a GST invoice for its own platform fee; you invoice your own service.' },
 ];
 
 // Placeholder testimonials — clinic STAFF about ADMIN, never patients about treatment.
@@ -147,11 +147,11 @@ const FAQ = [
   { q: 'Is Meeticulous suitable for ENT specialists and surgeons?', a: 'Yes. Whether you are a solo ENT specialist or a clinic with a team of surgeons, Meeticulous manages your services, availability, patient appointments and communication from one place — so your reception runs without constant phone calls. It is a scheduling and payment tool, not a medical-records system.' },
   { q: 'Can patients book consultations online?', a: 'Yes. A patient opens your booking link, chooses a service such as an ENT consultation or hearing test, picks a convenient time and confirms — no calls or waiting for the desk to reply.' },
   { q: 'Can I offer online (tele-ENT) consultations?', a: 'Yes. Offer online consults with automatic Google Meet links, or mark a service as in-clinic — or both. The patient picks the mode that suits them.' },
-  { q: 'Can I collect the consultation fee online?', a: 'Yes. Collect the fee upfront through Razorpay — UPI, cards or netbanking — before the appointment. A GST invoice is generated automatically for every paid appointment.' },
+  { q: 'Can I collect the consultation fee online?', a: 'Yes. Collect the fee upfront through Razorpay — UPI, cards or netbanking — before the appointment.' },
   { q: 'Can I manage multiple surgeons and services?', a: 'Yes. Create as many services as you need — consultation, audiology, sinus care, surgical reviews — each with its own duration, fee and availability, and manage every appointment from one clinic calendar.' },
   { q: 'Is our clinic and patient information kept private?', a: 'Meeticulous stores appointment and contact details for booking only — it is not a medical-records system. Your data is encrypted in transit and at rest, and the platform operates under India’s DPDP Act 2023.' },
   { q: 'Do we need any technical setup?', a: 'No. Setup takes minutes and needs no technical skills. You add your services and clinic hours, and your booking page is ready to share — your patients need nothing more than the link.' },
-  { q: 'Is there a free plan?', a: 'Yes. The Starter plan is free forever — an online booking page, unlimited services and bookings, UPI payments, 24-hour and 1-hour reminders and GST invoices — with a 9% commission per paid appointment. Pro takes appointment commission to 0% and adds WhatsApp automation and growth tools.' },
+  { q: 'Is there a free plan?', a: 'Yes. The Starter plan is free forever — an online booking page, unlimited services and bookings, UPI payments, and 24-hour and 1-hour reminders — with a 9% commission per paid appointment. Pro takes appointment commission to 0% and adds WhatsApp automation and growth tools.' },
 ];
 
 const FOOTER_COLS = [
@@ -401,7 +401,7 @@ export default function EntSpecialists() {
   const canonical = `${SITE_URL}/for/ent-specialists`;
   const seo = {
     title: 'Appointment Booking Software for ENT Specialists & Surgeons | Meeticulous',
-    description: 'Meeticulous is appointment booking software for ENT specialists and surgeons in India. Let patients book ENT consultations and hearing tests online — fees collected upfront, WhatsApp reminders, GST invoices, tele-ENT, 0% commission on Pro. Start free.',
+    description: 'Meeticulous is appointment booking software for ENT specialists and surgeons in India. Let patients book ENT consultations and hearing tests online — fees collected upfront, WhatsApp reminders, tele-ENT, 0% commission on Pro. Start free.',
     keywords: 'appointment booking software for ENT specialists, ENT clinic scheduling software india, book ENT consultation online, ear nose throat appointment booking, ENT surgeon booking page, audiology appointment system',
     ogTitle: 'Your clinic runs on appointments. Let Meeticulous schedule them.',
     ogDescription: 'Patients book ENT consultations, pay upfront and get WhatsApp reminders — automatically. A professional booking page for ENT clinics in India.',

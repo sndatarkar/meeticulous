@@ -306,7 +306,7 @@ const AdminNotifications = () => {
             <div className="overflow-x-auto">
               <table className="adm-table w-full text-sm">
                 <thead>
-                  <tr className="text-left text-[11px] uppercase tracking-wider adm-t3 border-b adm-border">
+                  <tr className="text-left text-[11px]r adm-t3 border-b adm-border">
                     <th className="px-4 py-2">Time</th><th className="px-4 py-2">Event</th>
                     <th className="px-4 py-2">Channel</th><th className="px-4 py-2">Destination</th>
                     <th className="px-4 py-2">Status</th><th className="px-4 py-2">Error</th><th className="px-4 py-2"></th>

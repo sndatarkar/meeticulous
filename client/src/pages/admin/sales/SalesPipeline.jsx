@@ -150,7 +150,7 @@ export default function SalesPipeline() {
                 onDragLeave={() => setDragOver((d) => (d === c.key ? null : d))}
                 onDrop={() => onDrop(c.key)}>
                 <div className="flex items-center justify-between mb-2 px-2 pt-1">
-                  <h3 className="text-[12px] font-bold adm-t1 uppercase tracking-wide flex items-center gap-1">
+                  <h3 className="text-[12px] font-bold adm-t1 flex items-center gap-1">
                     {c.label}{c.handoff && <span title="Shared handoff column" className="adm-t3 font-normal">↗</span>}
                   </h3>
                   <span className="text-[11px] adm-t3">{col.total}</span>

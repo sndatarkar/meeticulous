@@ -33,7 +33,7 @@ export default function SalesFollowUps() {
         <Card className="rounded-2xl p-10 text-center adm-t3">All clear.</Card>
       ) : groups.filter((g) => g.items.length).map((g) => (
         <div key={g.key} className="mb-6">
-          <h2 className={`text-sm font-bold uppercase tracking-wide mb-2 ${g.key === 'overdue' ? 'text-red-500' : 'adm-t2'}`}>{g.label} ({g.items.length})</h2>
+          <h2 className={`text-sm font-bold mb-2 ${g.key === 'overdue' ? 'text-red-500' : 'adm-t2'}`}>{g.label} ({g.items.length})</h2>
           <Card className="rounded-2xl divide-y divide-gray-100">
             {g.items.map((f) => (
               <div key={f.id} className="flex items-center justify-between gap-3 px-4 py-3">

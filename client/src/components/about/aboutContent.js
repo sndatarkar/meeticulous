@@ -50,7 +50,7 @@ export const problem = {
     { painTitle: "Endless conversations", pain: "Ten messages just to agree on one time slot.", fixTitle: "Self-service booking", fix: "Clients pick an open slot from your booking page." },
     { painTitle: "Payment chasing", pain: "Sending a QR code and waiting for a screenshot.", fixTitle: "Automatic payments", fix: "UPI, cards or netbanking via Razorpay, paid at booking." },
     { painTitle: "Missed appointments", pain: "Clients forget and don't turn up.", fixTitle: "Automatic reminders", fix: "Email and WhatsApp confirmations go out on their own." },
-    { painTitle: "Scattered records", pain: "Bookings and invoices spread across apps.", fixTitle: "One organised dashboard", fix: "Bookings and GST invoices in one place." },
+    { painTitle: "Scattered records", pain: "Bookings and invoices spread across apps.", fixTitle: "One organised dashboard", fix: "Bookings and payments in one place." },
   ],
 };
 
@@ -65,7 +65,7 @@ export const difference = {
     { title: "Services, not meetings", body: "Each service gets its own price, duration and description on your booking page — the way clients actually shop for your time." },
     { title: "Paid before the session", body: "Clients pay when they book, through Razorpay with UPI, cards or netbanking. No chasing after the call." },
     { title: "Reminders where clients read them", body: "Booking confirmations and reminders go out on WhatsApp as well as email, so fewer sessions are missed." },
-    { title: "Invoices handled", body: "GST invoices are generated for your bookings, so the paperwork keeps itself." },
+    { title: "Clear GST on fees", body: "Meeticulous issues a GST invoice for its own platform fee; you invoice your own service." },
     { title: "Synced with Google Calendar", body: "Your availability stays in step with the calendar you already use, so you don't get double-booked." },
     { title: "Pricing, stated plainly", body: "Start free on Starter, which takes a small commission on paid bookings. On Pro, commission is 0%." },
   ],
@@ -130,22 +130,6 @@ export const team = {
       socials: [{ type: "linkedin" }, { type: "meeticulous" }],
     },
     {
-      name: "Pranav Kadoo",
-      position: "Team Member",
-      role: "Team",
-      photo: "/about/mascot-ankur.png",
-      bio: "Pranav is part of the small team building Meeticulous in India, working to make every booking feel simple for hosts and the people who book them.",
-      socials: [{ type: "linkedin" }, { type: "meeticulous" }],
-    },
-    {
-      name: "Tushar Malvi",
-      position: "Team Member",
-      role: "Team",
-      photo: "/about/mascot-rupy.png",
-      bio: "Tushar is part of the small team building Meeticulous in India, helping turn one booking link into calm, paid sessions for creators and pros.",
-      socials: [{ type: "linkedin" }, { type: "meeticulous" }],
-    },
-    {
       name: "Durga Laxne",
       position: "Team Member",
       role: "Team",
@@ -203,7 +187,7 @@ export const faq = {
     },
     {
       q: "How is it different from a meeting scheduler?",
-      a: "A meeting scheduler helps two people find a time. Meeticulous is built for selling that time — each service has its own price, payment is collected when the client books, and invoices are generated for you.",
+      a: "A meeting scheduler helps two people find a time. Meeticulous is built for selling that time — each service has its own price, payment is collected when the client books.",
     },
     {
       q: "How do my clients pay?",

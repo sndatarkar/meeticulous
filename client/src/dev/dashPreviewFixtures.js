@@ -205,6 +205,24 @@ const GROW = (c) => {
 };
 
 // Keyed by path relative to the API base, without the query string.
+
+// Grow → Badges (GET /vendor/badges, shaped like badgeProgress.buildHostBadges).
+const BADGES = [
+  { id: 'b-ni', slug: 'needs-improvement', name: 'Needs Improvement', description: '', image_url: 'https://spquowzrefozmrzoszkf.supabase.co/storage/v1/object/public/images/badges/needs-improvement.png', earned: true, manual: false, warning: true, steps: [],
+    clear: ['You cancelled 3 bookings in the last 90 days. It clears when that is under 3. Each cancellation stops counting 90 days after it happened.'] },
+  { id: 'b-g', slug: 'google-verified', name: 'Google Verified', description: 'Signed in with Google.', image_url: 'https://spquowzrefozmrzoszkf.supabase.co/storage/v1/object/public/images/badges/google-verified-v2.png', earned: true, manual: false, warning: false, steps: [] },
+  { id: 'b-1y', slug: 'one-year-host', name: '1 Year on Meeticulous', description: 'Has been hosting on Meeticulous for a year.', image_url: 'https://spquowzrefozmrzoszkf.supabase.co/storage/v1/object/public/images/badges/first-year-medal.png', earned: true, manual: false, warning: false, steps: [] },
+  { id: 'b-reg', slug: 'loved-by-regulars', name: 'Loved by Regulars', description: '10 or more guests have come back to book again.', image_url: 'https://spquowzrefozmrzoszkf.supabase.co/storage/v1/object/public/images/badges/loved-by-regulars.png', earned: false, manual: false, warning: false,
+    steps: [{ label: 'guests who booked you again', met: false, current: 7, target: 10, kind: 'count' }] },
+  { id: 'b-100', slug: 'hundred-bookings-club', name: '100 Bookings Club', description: 'Has completed 100 bookings.', image_url: 'https://spquowzrefozmrzoszkf.supabase.co/storage/v1/object/public/images/badges/hundred-bookings-club.png', earned: false, manual: false, warning: false,
+    steps: [{ label: 'completed bookings', met: false, current: 62, target: 100, kind: 'count' }] },
+  { id: 'b-rel', slug: 'reliable-host', name: 'Reliable Host', description: '25+ completed bookings and no host cancellations in the last 90 days.', image_url: 'https://spquowzrefozmrzoszkf.supabase.co/storage/v1/object/public/images/badges/reliable-host.png', earned: false, manual: false, warning: false,
+    steps: [{ label: 'completed bookings', met: true, current: 62, target: 25, kind: 'count' }, { label: 'No bookings you cancelled in the last 90 days', met: false, current: 3, target: 0, kind: 'zero' }] },
+  { id: 'b-mail', slug: 'custom-domain-email', name: 'Business Email Verified', description: 'Signs in with an email on their own business domain.', image_url: 'https://spquowzrefozmrzoszkf.supabase.co/storage/v1/object/public/images/badges/email-verified.png', earned: false, manual: false, warning: false,
+    steps: [{ label: 'Sign in with an email on your own business domain', met: false, kind: 'flag' }] },
+  { id: 'b-top', slug: 'top-pick-by-bas-team', name: 'Top Pick by Meeticulous Team', description: '', image_url: '', earned: false, manual: true, warning: false, steps: [] },
+];
+
 export const buildFixtures = ({ pro = false } = {}) => ({
   '/auth/me': { ...ME, plan: pro ? 'premium' : 'starter' },
   '/feature-flags': {
@@ -257,6 +275,7 @@ export const buildFixtures = ({ pro = false } = {}) => ({
   '/vendor/intelligence/money': MONEY,
   '/vendor/intelligence/audience': AUDIENCE(pro),
   '/vendor/intelligence/demand': DEMAND(pro),
+  '/vendor/badges': { badges: BADGES },
   ...buildCrmFixtures(),
   ...GROW(growCase()),
   ...buildMoneyFixtures(),
