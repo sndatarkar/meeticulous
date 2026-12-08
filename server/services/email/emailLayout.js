@@ -42,6 +42,9 @@ const SOCIALS = [
   ['twitter', 'https://x.com/meeticulous', 'X'],
 ];
 
+// Footer link row (client routes in App.jsx), sits just above the ee thread.
+const FOOTER_LINKS = [['Help', '/help'], ['Privacy', '/privacy'], ['Terms', '/terms'], ['Refunds', '/refund']];
+
 const DOCUMENT_CATEGORIES = new Set(['Payment Receipt', 'Security Check', 'Security Alert', 'Account Update']);
 const GUEST_CATEGORIES = new Set(['Booking Confirmed', 'Reminder', 'Booking Cancelled', 'Rescheduled', 'Session Complete']);
 
@@ -64,20 +67,28 @@ function headerRow(kind) {
     </td></tr>`;
 }
 
+// Light/dark image pair: the dark twin hides in Outlook (mso) and shows via the dark CSS.
+const swap = (light, dark, w, h, alt, style = '') =>
+  `<img src="${asset(light)}" width="${w}" height="${h}" alt="${alt}" class="mt-light" style="display:inline-block;border:0;width:${w}px;height:${h}px;${style}">` +
+  `<!--[if !mso]><!--><img src="${asset(dark)}" width="${w}" height="${h}" alt="${alt}" class="mt-dark" style="display:none;max-height:0;overflow:hidden;border:0;width:${w}px;height:${h}px;${style}"><!--<![endif]-->`;
+
+// Footer (founder pick 2026-12-08, "B+F"): a quiet cream band inside the card, centred:
+// colour wordmark, socials, help line, why-you-got-this, legal floor. The original ee
+// thread closes the email, running edge to edge, left to right, as the header opens it.
 function footerRow({ support, website, fromName, reason, unsubscribeUrl, ids = [] }) {
-  const s = `color:${C.fgOnBrand2};font:400 13px/1.7 ${F.body};`;
-  const a = `color:${C.fgOnBrand};font-weight:600;text-decoration:none;`;
-  return `<tr><td bgcolor="${C.bgBrand}" class="mt-px" style="background:${C.bgBrand};padding:32px 40px 36px;">
-    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>
-      <td class="mt-stack" valign="middle" style="padding-bottom:16px;"><img src="${asset('mt-wordmark-inverse')}" width="140" height="22" alt="Meeticulous" style="display:block;border:0;width:140px;height:22px;"></td>
-      <td class="mt-stack" align="right" valign="middle" style="padding-bottom:16px;">${SOCIALS.map(([n, url, label]) => `<a href="${esc(url)}" style="display:inline-block;margin-left:14px;"><img src="${asset('lu-' + n + '-white')}" width="22" height="22" alt="${label}" style="display:block;border:0;width:22px;height:22px;"></a>`).join('')}</td>
-    </tr></table>
-    <div style="border-top:1px solid ${C.borderOnBrand};padding-top:18px;">
-      <p style="margin:0 0 8px;${s}">Questions? Reply to this email, or write to <a href="mailto:${esc(support)}" style="${a}">${escHtml(support)}</a> &nbsp;&middot;&nbsp; <a href="${esc(website)}/help" style="${a}">Help centre</a></p>
-      ${ids.length ? `<p style="margin:0 0 8px;${s}">${ids.map(escHtml).join(' &middot; ')}</p>` : ''}
-      ${reason || unsubscribeUrl ? `<p style="margin:0 0 8px;${s}">${escHtml(reason || '')}${unsubscribeUrl ? ` <a href="${esc(unsubscribeUrl)}" style="color:${C.fgOnBrand};text-decoration:underline;">Unsubscribe</a>` : ''}</p>` : ''}
-      <p style="margin:0;${s}">${escHtml(fromName)} is run by ${escHtml(COMPANY)}, ${escHtml(ADDRESS)}.</p>
+  const s = (size = 13, col = C.fg2) => `margin:0 0 6px;font:400 ${size}px/1.7 ${F.body};color:${col};`;
+  const a = `color:${C.fgBrand};font-weight:600;text-decoration:none;`;
+  return `<tr><td bgcolor="${C.bgSunken}" align="center" class="mt-soft" style="background:${C.bgSunken};padding:30px 0 0;text-align:center;">
+    <div class="mt-px" style="padding:0 40px;">
+      <div style="margin:0 0 14px;line-height:0;">${swap('mt-wordmark-full-color', 'mt-wordmark-inverse', 130, 21, 'Meeticulous')}</div>
+      <div style="margin:0 0 14px;line-height:0;">${SOCIALS.map(([n, url, label]) => `<a href="${esc(url)}" style="display:inline-block;margin:0 8px;">${swap('lu-' + n, 'lu-' + n + '-white', 20, 20, label)}</a>`).join('')}</div>
+      <p class="mt-fg2" style="${s()}">Questions? Just reply, or write to <a href="mailto:${esc(support)}" class="mt-link" style="${a}">${escHtml(support)}</a></p>
+      ${ids.length ? `<p class="mt-fg2" style="${s(12)}">${ids.map(escHtml).join(' &middot; ')}</p>` : ''}
+      ${reason || unsubscribeUrl ? `<p class="mt-fg2" style="${s(12, C.fg3)}">${escHtml(reason || '')}${unsubscribeUrl ? ` <a href="${esc(unsubscribeUrl)}" class="mt-link" style="color:${C.fg2};text-decoration:underline;">Unsubscribe</a>` : ''}</p>` : ''}
+      <p class="mt-fg2" style="${s(12, C.fg3)}margin:0;">${escHtml(fromName)} is run by ${escHtml(COMPANY)}, ${escHtml(ADDRESS)}.</p>
+      <p style="margin:16px 0 0;font:600 13px/1.7 ${F.body};">${FOOTER_LINKS.map(([label, p]) => `<a href="${esc(website)}${p}" class="mt-link" style="${a}">${label}</a>`).join(` <span class="mt-fg2" style="color:${C.fg3};">&nbsp;&middot;&nbsp;</span> `)}</p>
     </div>
+    <div style="margin:22px 0 0;line-height:0;font-size:0;"><img src="${asset('mt-ee-thread-rose-bleed')}" width="600" height="76" alt="" style="display:block;border:0;width:100%;max-width:600px;height:auto;"></div>
   </td></tr>`;
 }
 
