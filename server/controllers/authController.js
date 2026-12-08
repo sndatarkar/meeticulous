@@ -153,6 +153,8 @@ const serializeProfile = async (profile, session) => {
   // is_host: new capability flag (v3.34). role is the auto-mirrored shim until
   // the Phase 4 cleanup; both are returned during the transition.
   is_host:                  !!profile.is_host,
+  // Signup timestamp — the cohort key for analytics identify (client analytics/person.js).
+  created_at:               profile.created_at || null,
   plan:                     profile.plan || 'free',
   plan_expires_at:          profile.plan_expires_at || null,
   billing_cadence:          profile.billing_cadence || null,
