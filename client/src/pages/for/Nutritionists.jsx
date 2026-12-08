@@ -101,7 +101,6 @@ const STEPS = [
 const TOOLS = [
   { name: 'Google Calendar', icon: 'google-calendar' },
   { name: 'Google Meet', logo: '/images/logos/google-meet.svg' },
-  { name: 'Zoom', logo: '/images/logos/zoom.ico' },
   { name: 'Razorpay', logo: razorpayLogo },
   { name: 'WhatsApp', logo: '/images/logos/whatsapp.svg' },
   { name: 'Gmail', logo: '/images/logos/gmail.svg' },
@@ -151,7 +150,7 @@ const COMPARE = {
 // Trust facts — verifiable only.
 const TRUST_STRIP = [
   { icon: Lock, value: 'Razorpay', label: 'Every payment signature-verified on our servers' },
-  { icon: Landmark, value: 'Hosted in India', label: 'Your practice data runs on servers in Mumbai' },
+  { icon: Landmark, value: 'Encrypted', label: 'In transit and at rest, under India’s DPDP Act 2023' },
   { icon: ShieldCheck, value: 'DPDP 2023', label: "Operated under India's data protection law" },
   { icon: BadgePercent, value: '0%', label: 'Meeticulous platform commission on Pro' },
 ];
@@ -162,8 +161,8 @@ const FAQ = [
   { q: 'Can I take a paid discovery or intro consult?', a: 'Yes. Create a paid intro consult with its own fee and duration. Clients pay upfront through Razorpay when they book, so you only spend time on committed clients.' },
   { q: 'Can I share my booking link in my Instagram bio?', a: 'Yes. Your link works anywhere — put it in your Instagram or LinkedIn bio, your newsletter or your DMs. One link handles all your booking requests.' },
   { q: 'Can I collect consultation fees online?', a: 'Yes. Collect fees upfront through Razorpay — UPI, cards or netbanking — before the consult. A GST invoice is generated automatically for every paid booking.' },
-  { q: 'Can I sell diet packages or recurring plans?', a: 'Yes. Offer multi-session packages and recurring bookings, each with its own duration, fee and availability — ideal for an ongoing diet programme.' },
-  { q: 'Can I run online consultations?', a: 'Yes. Offer online consults with automatic Google Meet or Zoom links, or mark a service as in-person — the client picks the mode that suits them.' },
+  { q: 'Can I sell diet packages or recurring plans?', a: 'Not yet. Multi-session packages and recurring bookings are not available today; clients book and pay for each consult on its own, and you can sell diet plans as digital products.' },
+  { q: 'Can I run online consultations?', a: 'Yes. Offer online consults with automatic Google Meet links, or mark a service as in-person — the client picks the mode that suits them.' },
   { q: 'Is there a free plan?', a: 'Yes. The Starter plan is free forever — an online booking page, unlimited services and bookings, UPI payments, 24-hour and 1-hour reminders and GST invoices — with a 9% commission per paid appointment. Pro takes appointment commission to 0% and adds WhatsApp automation and growth tools.' },
 ];
 
