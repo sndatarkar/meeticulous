@@ -19,7 +19,7 @@
  *   gst            = gross − platformFee   (the REMAINDER, so the two always
  *                    sum to gross exactly: ₹10 → ₹8.47 + ₹1.53)
  *   commission     = commissionPercentage × servicePrice   (from plan record).
- *                    GST-INCLUSIVE — the 5% the host bears already contains 18% GST.
+ *                    GST-INCLUSIVE — the % the host bears (Starter 9%) already contains 18% GST.
  *   commissionGst  = commission − commission/(1+gstRate)   (EXTRACTED, not added)
  *   commissionTaxable = commission − commissionGst   (taxable value on host invoice)
  *   razorpayFee    = ALWAYS borne by the host; the ACTUAL fee Razorpay charged
@@ -27,13 +27,14 @@
  *   tcs            = Sec 52 collection, tcsRate × servicePrice (base only). Govt's.
  *   Host payout    = servicePrice − commission − razorpayFee − tds − tcs
  *
- *   Free plan (5% comm),  ₹1000, PG ₹20.24:  payout = 1000 − 50 − 20.24 − 10 − 10 = 909.76
- *   Paid plan (0% comm),  ₹1000, PG ₹20.24:  payout = 1000 −  0 − 20.24 − 10 − 10 = 959.76
- *   (All GST/TDS/TCS collected belongs to the government, not the platform. Host
- *    claims TDS/TCS credit and commission-GST input credit.)
+ *   Starter (9% comm),    ₹1000, PG ₹20.24:  payout = 1000 − 90 − 20.24 − 10 − 10 = 869.76
+ *   Pro (0% on appts),    ₹1000, PG ₹20.24:  payout = 1000 −  0 − 20.24 − 10 − 10 = 959.76
+ *   (TDS/TCS shown at the legacy DEFAULTS 1% + 1%; with tds_tcs_v2 on, resolveWithholding
+ *    picks the rates. All GST/TDS/TCS collected belongs to the government, not the
+ *    platform. Host claims TDS/TCS credit and commission-GST input credit.)
  *
- *   Subscriptions (PRD §5.2): GST is charged ON TOP of the plan price —
- *   ₹999 plan → GST ₹179.82 → total charged ₹1,178.82 (computeSubscriptionBreakdown).
+ *   Subscriptions (PRD §5.2): GST is charged ON TOP of the stored ex-GST plan price —
+ *   Pro ₹168.64 → GST ₹30.36 → total charged ₹199.00 (computeSubscriptionBreakdown).
  */
 
 'use strict';
@@ -124,7 +125,7 @@ function splitInclusiveFee(gross, opts = {}) {
 // ─── Commission (platform's cut, from the vendor's plan record) ──────────────
 /**
  * @param {number} servicePrice          service amount (≥ 0)
- * @param {number} commissionPercentage  e.g. 5 for 5% (read from plan; 0 for paid)
+ * @param {number} commissionPercentage  e.g. 9 for 9% (read from plan: Starter 9; Pro 0 on appointments)
  * @returns {number} commission in ₹
  */
 function calculateCommission(servicePrice, commissionPercentage) {
@@ -136,7 +137,7 @@ function calculateCommission(servicePrice, commissionPercentage) {
 
 // ─── GST inside the commission (EXTRACTED — commission is GST-inclusive) ─────
 /**
- * The 5% commission the host bears already CONTAINS 18% GST (v4, inclusive).
+ * The commission the host bears (e.g. Starter's 9%) already CONTAINS 18% GST (v4, inclusive).
  * We back the GST out of it rather than adding it on top.
  * @param {number} commission  commission amount (₹, GST-inclusive)
  * @param {object} [opts]      { gstRate } override (default 18%)
