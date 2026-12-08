@@ -41,7 +41,7 @@ Rebuild each section with these patterns (see `readme.md` VISUAL FOUNDATIONS and
 - **Pricing:** surface cards, with the recommended plan as a `brand` card and an `onBrand` button.
 - **CTA band:** a maroon field with the pink thread bleeding off the edge, a big headline and an `onBrand` button.
 - **Footer:** maroon-dark, inverse wordmark, binder-tab divider (`assets/05-dividers/mt-divider-tabs-pink.svg`).
-- **Section dividers:** a 2px ink rule, the binder-tab divider or the ee row (`.mt-divider-ee`). A section that opens with a headline may use one band (`.mt-band`) instead; see BRAND_RULES › Signature elements.
+- **Section dividers:** a 2px ink rule or the binder-tab divider.
 
 ## Phase 5: Content
 - Rewrite headlines as two-beat lines; buttons verb-first; sentence case everywhere.
