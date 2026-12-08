@@ -121,7 +121,7 @@ const NEW_WAY = [
 
 const TRUST_STRIP = [
   { icon: Lock, value: 'Razorpay', label: 'Every payment signature-verified on our servers' },
-  { icon: Landmark, value: 'Hosted in India', label: 'Your clinic data runs on servers in Mumbai' },
+  { icon: Landmark, value: 'Encrypted', label: 'In transit and at rest, under India’s DPDP Act 2023' },
   { icon: ShieldCheck, value: 'DPDP 2023', label: "Operated under India's data protection law" },
   { icon: BadgePercent, value: '0%', label: 'Meeticulous platform commission on Pro' },
 ];
@@ -129,7 +129,7 @@ const TRUST_STRIP = [
 const FAQ = [
   { q: 'Is Meeticulous suitable for gynecologists and OB-GYN clinics?', a: 'Yes. Whether you are a solo gynaecologist or a women’s-health clinic with a team, Meeticulous manages your services, availability, patient appointments and communication from one place — so your reception runs calmly without constant phone calls. It is a scheduling and payment tool, not a medical-records system.' },
   { q: 'Can patients book appointments online?', a: 'Yes. A patient opens your booking link, chooses a service such as a consultation or antenatal visit, picks a convenient time and confirms — privately, no calls needed.' },
-  { q: 'Is patient information kept private?', a: 'Meeticulous stores appointment and contact details for booking only — it is not a medical-records system. Your production data is hosted in India (Mumbai) and the platform operates under India’s DPDP Act 2023, and you control what a patient provides when booking.' },
+  { q: 'Is patient information kept private?', a: 'Meeticulous stores appointment and contact details for booking only — it is not a medical-records system. Your data is encrypted in transit and at rest, the platform operates under India’s DPDP Act 2023, and you control what a patient provides when booking.' },
   { q: 'Can I offer online consultations?', a: 'Yes. Offer private online consultations with automatic Google Meet links, or mark a service as in-clinic — or both. The patient picks the mode she is comfortable with.' },
   { q: 'Can I collect the consultation fee online?', a: 'Yes. Collect the fee upfront through Razorpay — UPI, cards or netbanking — before the appointment. A GST invoice is generated automatically for every paid appointment.' },
   { q: 'Can I manage multiple doctors and services?', a: 'Yes. Create as many services as you need — consultation, antenatal care, fertility, menopause care — each with its own duration, fee and availability, and manage every appointment from one calendar.' },

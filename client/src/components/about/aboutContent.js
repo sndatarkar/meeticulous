@@ -82,7 +82,7 @@ export const gallery = {
     { id: "1571019613454-1cb2f99b2d8b", title: "Fitness", caption: "Personal training, at home or in the studio." },
     { id: "1427504494785-3a9ca7044f45", title: "Study", caption: "Tutoring and exam prep, one session at a time." },
     { id: "1516035069371-29a1b244cc32", title: "Photography", caption: "Shoots booked and paid before the day." },
-    { id: "1556761175-5973dc0f32e7", title: "Workshops", caption: "Talks and group sessions with limited seats." },
+    { id: "1556761175-5973dc0f32e7", title: "Workshops", caption: "Talks and workshops." },
     { id: "1531482615713-2afd69097998", title: "Mentoring", caption: "1:1 calls and reviews, scheduled around work." },
     { id: "1510915361894-db8b60106cb1", title: "Music lessons", caption: "Weekly lessons from a single link." },
     { id: "1560066984-138dadb4c035", title: "Salons", caption: "Chairs filled without the phone calls." },
