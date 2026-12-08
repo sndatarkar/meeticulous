@@ -13,11 +13,13 @@
 
 'use strict';
 
+const { color: TK } = require('./emailTokens.generated');
+
 // One palette for every email (2026-11 redesign): crimson brand + its blush tint.
 // Categories no longer get their own colour — the header pill label carries the
 // meaning. Precomputed SOLID hex (no 8-digit alpha; Outlook-safe).
 const FAMILIES = {
-  brand: { accent: '#960D32', tint: '#FBE3E8', text: '#960D32' },
+  brand: { accent: TK.bgBrand, tint: TK.maroon100, text: TK.fgBrand },
 };
 
 const ICON_BASE = 'https://meeticulous.com/images/email/icons';
