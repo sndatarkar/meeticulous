@@ -66,11 +66,13 @@ const SNAP = {
   // Attribute metrics (0/1) — see v3.173 (Google/LinkedIn verification badges).
   has_google_identity: 1, linkedin_verified: 0, is_founding_member: 0,
   has_custom_domain_email: 0, featured_testimonial: 0, host_cancellations_90d: 0,
+  guest_review_count: 0, guest_avg_rating: 0, guest_five_star_reviews: 0,
+  recent_review_count: 0, recent_avg_rating: 0,
 };
 
 describe('badgeEngine — rule evaluation', () => {
   test('all metric fields (14 PRD + 2 attribute) are supported', () => {
-    expect(METRIC_FIELDS).toHaveLength(20);
+    expect(METRIC_FIELDS).toHaveLength(25);
     expect(METRIC_FIELDS).toEqual(expect.arrayContaining(['has_google_identity', 'linkedin_verified', 'is_founding_member']));
     METRIC_FIELDS.forEach((f) => expect(SNAP).toHaveProperty(f));
   });
@@ -190,5 +192,27 @@ describe('badgeEngine — computed attribute metrics', () => {
     expect(a).toMatchObject({ has_custom_domain_email: 1, featured_testimonial: 1 });
     expect(b).toMatchObject({ has_custom_domain_email: 0, featured_testimonial: 0 });
     expect(METRIC_FIELDS).toEqual(expect.arrayContaining(['has_custom_domain_email', 'featured_testimonial']));
+  });
+});
+
+describe('badgeEngine — guest rating metrics', () => {
+  test('only guest_to_host visible reviews count; recent = latest 10', async () => {
+    mockDb.vendor_metrics = [SNAP];
+    mockDb.profiles = [{ id: 'v1', email: 'x@gmail.com' }];
+    mockDb.platform_reviews = [];
+    mockDb.bookings = [];
+    const day = (n) => new Date(Date.UTC(2026, 0, n)).toISOString();
+    mockDb.reviews = [
+      // 5 old one-star reviews, then 10 newer five-star ones
+      ...[1, 2, 3, 4, 5].map((n) => ({ host_id: 'v1', rating: 1, created_at: day(n), direction: 'guest_to_host', status: 'visible' })),
+      ...[6, 7, 8, 9, 10, 11, 12, 13, 14, 15].map((n) => ({ host_id: 'v1', rating: 5, created_at: day(n), direction: 'guest_to_host', status: 'visible' })),
+      { host_id: 'v1', rating: 1, created_at: day(20), direction: 'host_to_guest', status: 'visible' }, // host rating a guest
+      { host_id: 'v1', rating: 1, created_at: day(21), direction: 'guest_to_host', status: 'hidden' },  // moderated out
+    ];
+    const [a] = await loadSnapshots();
+    expect(a).toMatchObject({
+      guest_review_count: 15, guest_five_star_reviews: 10, guest_avg_rating: 3.67,
+      recent_review_count: 10, recent_avg_rating: 5,
+    });
   });
 });

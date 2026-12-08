@@ -42,9 +42,10 @@ SELECT b.id, r.field, r.op, r.val, 0
     ('one-year-host',        'account_age_days',        '<',  '730'),
     ('two-year-host',        'account_age_days',        '>=', '730'),
     ('featured-testimonial', 'featured_testimonial',    '=',  '1'),
-    -- Perfect record: 10+ five-star reviews and an average of exactly 5.
-    ('five-star-host',       'five_star_reviews',       '>=', '10'),
-    ('five-star-host',       'avg_rating',              '>=', '5')
+    -- Perfect record: 10+ five-star guest reviews and an average of exactly 5.
+    -- guest_* fields come from badgeEngine (guest_to_host, visible reviews only).
+    ('five-star-host',       'guest_five_star_reviews', '>=', '10'),
+    ('five-star-host',       'guest_avg_rating',        '>=', '5')
   ) AS r(slug, field, op, val)
   JOIN badges b ON b.slug = r.slug;
 
