@@ -54,13 +54,13 @@ const START = '/become-a-host';
 const DEMO = '/contact';
 const CREAM = '#F5F9FE';      // cool light paper — page background
 const PAPER = '#FFFFFF';      // white alternate sections
-const INK = '#201E1D';        // Tukku ink — text + dark fills
-const ORANGE = '#2F7DD1';     // Tukku primary blue — doodles, dots, borders, fills
-const ORANGE_INK = '#2F7DD1'; // Tukku primary blue — solid fills, accent text, links, icons
-const HEAD_ACCENT = '#E9578A'; // Tukku pink — highlighted heading words only
+const INK = '#201E1D';        // Pal ink — text + dark fills
+const ORANGE = '#2F7DD1';     // Pal primary blue — doodles, dots, borders, fills
+const ORANGE_INK = '#2F7DD1'; // Pal primary blue — solid fills, accent text, links, icons
+const HEAD_ACCENT = '#E9578A'; // Pal pink — highlighted heading words only
 const BLUE_DEEP = '#15396B';  // deep blue — final CTA background
 const PEACH = '#EAF3FC';      // soft pale-blue tint — accent sections, chips
-const TCREAM = '#F6E3C6';     // Tukku cream — warm accent (sticky-note alt)
+const TCREAM = '#F6E3C6';     // Pal cream — warm accent (sticky-note alt)
 
 /* ─────────────────────────────  LINK SLUG  ────────────────────────────── */
 

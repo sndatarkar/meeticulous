@@ -31,7 +31,7 @@ const HomeBand = ({ band, actions, onReschedule, canReschedule }) => {
   if (band.kind === "confirm") {
     const busy = actions.busyId === b.id;
     return (
-      <InsightBand mascot="blue" compact eyebrow="Your session has ended"
+      <InsightBand mascot="pal" compact eyebrow="Your session has ended"
         title={<>Did your session with {hostOf(b).name || "your host"} <em className={serif}>happen?</em></>}
         sub={`${svcOf(b).title || "Your session"} · ${fmtWhen(b.scheduled_at)}. Saying yes pays your host now.`}
         actions={(
@@ -44,7 +44,7 @@ const HomeBand = ({ band, actions, onReschedule, canReschedule }) => {
   }
   if (band.kind === "next") {
     return (
-      <InsightBand mascot="blue" compact eyebrow={`Your next session · ${relWhen(b.scheduled_at)}`}
+      <InsightBand mascot="pal" compact eyebrow={`Your next session · ${relWhen(b.scheduled_at)}`}
         title={svcOf(b).title || "Your session"}
         sub={`with ${hostOf(b).name || "your host"} · ${fmtWhen(b.scheduled_at)}`}
         actions={(
@@ -61,14 +61,14 @@ const HomeBand = ({ band, actions, onReschedule, canReschedule }) => {
   }
   if (band.kind === "again") {
     return (
-      <InsightBand mascot="blue" compact eyebrow="Nothing coming up"
+      <InsightBand mascot="pal" compact eyebrow="Nothing coming up"
         title={<>Book again with <em className={serif}>{hostOf(b).name || "your host"}</em></>}
         sub={`Your last session was ${svcOf(b).title || "a session"} on ${fmtWhen(b.scheduled_at)}.`}
         actions={<BandPrimary onClick={() => navigate(rebookHref(b))}>Book again <ArrowRight className="h-4 w-4" strokeWidth={2.4} /></BandPrimary>} />
     );
   }
   return (
-    <InsightBand mascot="blue" compact eyebrow="Welcome"
+    <InsightBand mascot="pal" compact eyebrow="Welcome"
       title={<>Find your first <em className={serif}>session.</em></>}
       sub="Coaches, teachers and experts you can book in a few taps."
       actions={<BandPrimary onClick={() => navigate("/explore")}>Browse creators <ArrowRight className="h-4 w-4" strokeWidth={2.4} /></BandPrimary>} />

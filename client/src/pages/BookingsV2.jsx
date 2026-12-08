@@ -167,7 +167,7 @@ const BookingsBand = ({ bookings, onOpen, onCopy, username }) => {
     const url = username ? `${window.location.origin}/${username}` : null;
     const share = url ? `https://wa.me/?text=${encodeURIComponent(`Book a session with me: ${url}`)}` : null;
     return (
-      <InsightBand mascot="blue" compact eyebrow={bookings.length ? 'Nothing coming up' : 'No bookings yet'}
+      <InsightBand mascot="pal" compact eyebrow={bookings.length ? 'Nothing coming up' : 'No bookings yet'}
         title={<>Your calendar is open. <em className={serif}>Let&apos;s fill it.</em></>}
         sub="Put your booking link where your audience already is: bio, WhatsApp status, email signature."
         actions={(
@@ -184,7 +184,7 @@ const BookingsBand = ({ bookings, onOpen, onCopy, username }) => {
     : `Next booking · ${sameDay(new Date(b.scheduled_at), now) ? 'today' : whenWord(b.scheduled_at, now)}`;
   const wa = waLink(b.guest_phone);
   return (
-    <InsightBand mascot="blue" compact eyebrow={eyebrow}
+    <InsightBand mascot="pal" compact eyebrow={eyebrow}
       title={<>{b.guest_name || 'Guest'} <em className={serif}>at {fmtTime(b.scheduled_at)}</em></>}
       sub={bandLine(bookings, now)}
       actions={(
