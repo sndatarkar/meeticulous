@@ -119,14 +119,14 @@ export default function BookASlothVsMeeticulous() {
             </ul>
           </div>
 
-          <aside aria-labelledby="hero-prices" className="mt-card mt-card--blush mx-auto w-full max-w-md border-2 border-[color:var(--duggu-brown)]">
+          <aside aria-labelledby="hero-prices" className="mt-card mt-card--blush mx-auto w-full max-w-md border-2 border-[color:var(--rupy-brown)]">
             <h2 id="hero-prices" className="font-[family-name:var(--font-display)] text-2xl font-extrabold">
               <span className={headingAccent}>Monthly cost</span>{' '}at {proAppointmentRate} appointment commission
             </h2>
             <dl className="space-y-2">
-              <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-[var(--radius-lg)] bg-[var(--duggu-brown)] p-4 text-[color:var(--duggu-cream)]">
+              <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-[var(--radius-lg)] bg-[var(--rupy-brown)] p-4 text-[color:var(--rupy-cream)]">
                 <dt className="font-semibold">Meeticulous {PREMIUM_PLAN.name}</dt>
-                <dd className="text-xl font-bold"><span className="text-[color:var(--duggu-orange)]">{inr(PREMIUM_PLAN.monthly)}</span> <span className="text-sm font-normal">/ month</span></dd>
+                <dd className="text-xl font-bold"><span className="text-[color:var(--rupy-orange)]">{inr(PREMIUM_PLAN.monthly)}</span> <span className="text-sm font-normal">/ month</span></dd>
               </div>
               <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-[var(--radius-lg)] bg-[var(--bg-surface)] p-4">
                 <dt className="font-semibold">Sloth Active</dt>
@@ -134,7 +134,7 @@ export default function BookASlothVsMeeticulous() {
               </div>
             </dl>
             <p className="text-sm">GST included. Payment gateway fees are separate.</p>
-            <a href="#booking-cost" className="inline-flex items-center gap-2 self-start font-semibold text-[color:var(--duggu-brown)] underline underline-offset-2">
+            <a href="#booking-cost" className="inline-flex items-center gap-2 self-start font-semibold text-[color:var(--rupy-brown)] underline underline-offset-2">
               Compare yearly prices <ArrowRight size={16} aria-hidden="true" />
             </a>
             {heroTestimonial && (
@@ -220,7 +220,7 @@ export default function BookASlothVsMeeticulous() {
           <div aria-live="polite" className="mt-6 grid gap-4 sm:grid-cols-2">
             <div className="mt-card mt-card--brand">
               <h3 className="mt-card__title text-lg font-bold">Meeticulous {PREMIUM_PLAN.name}</h3>
-              <p><strong className="text-4xl tabular-nums text-[color:var(--duggu-orange)]">{inr(yearly ? PREMIUM_PLAN.yearly : PREMIUM_PLAN.monthly)}</strong> / {yearly ? 'year' : 'month'}</p>
+              <p><strong className="text-4xl tabular-nums text-[color:var(--rupy-orange)]">{inr(yearly ? PREMIUM_PLAN.yearly : PREMIUM_PLAN.monthly)}</strong> / {yearly ? 'year' : 'month'}</p>
               <p className="mt-card__body text-sm">WhatsApp reminders on every booking</p>
             </div>
             <div className="mt-card mt-card--blush">
