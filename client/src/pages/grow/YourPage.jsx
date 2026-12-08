@@ -180,7 +180,7 @@ const embedSnippet = (username, mode, color) => {
 <script src="${window.location.origin}/embed.js" async></script>`;
 };
 
-const EmbedCard = ({ username, color }) => {
+const EmbedCard = ({ username, color, isPro }) => {
   const [mode, setMode] = useState('inline');
   if (!username) return null;
   const code = embedSnippet(username, mode, color);
@@ -191,7 +191,10 @@ const EmbedCard = ({ username, color }) => {
   return (
     <section aria-labelledby="yp-embed" className={cn(card, 'p-5')}>
       <h2 id="yp-embed" className="mb-0 font-display text-[18px] font-bold tracking-[-0.02em] text-ink">Add booking to your website</h2>
-      <p className="mb-0 mt-1 text-[14px] text-muted">Guests book and pay without leaving your site.</p>
+      <p className="mb-0 mt-1 text-[14px] text-muted">
+        Guests book and pay without leaving your site.
+        {isPro ? ' No Meeticulous badge on Pro.' : <> Shows “Powered by Meeticulous” — <Link to="/dashboard/upgrade" className="font-semibold text-maroon">Pro removes it</Link>.</>}
+      </p>
       <div role="group" aria-label="How it shows on your site" className="mt-3 flex flex-wrap gap-1.5">
         {EMBED_MODES.map((m) => (
           <button key={m.key} type="button" aria-pressed={mode === m.key} onClick={() => setMode(m.key)}
@@ -528,7 +531,7 @@ export default function YourPage() {
           {isDesktop && <PagePreview form={form} username={user?.username} />}
           <ShareKitCard url={url} username={user?.username} onCopy={copy} onQr={() => setSheet('qr')} />
           {/* Saved colour (user), not the unsaved form, so the snippet matches the live page. */}
-          <EmbedCard username={user?.username} color={isValidHex(user?.theme_color) ? user.theme_color : DEFAULT_THEME_COLOR} />
+          <EmbedCard username={user?.username} color={isValidHex(user?.theme_color) ? user.theme_color : DEFAULT_THEME_COLOR} isPro={!isFreePlan(user?.plan)} />
         </aside>
       </div>
 

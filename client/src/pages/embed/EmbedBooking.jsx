@@ -6,7 +6,8 @@
 //   1. posts its height to the parent so the iframe grows with the step,
 //   2. keeps in-flow navigation inside the frame and opens every other link
 //      (profile, Read more, Manage, footer) in a new tab,
-//   3. always shows "Powered by Meeticulous",
+//   3. shows "Powered by Meeticulous" unless the host is on Pro (server decides:
+//      host.show_branding, expiry-aware). Hidden until known, so Pro never flashes it,
 //   4. talks to embed.js: says "ready", takes a guest prefill back, and reports
 //      "booking confirmed" (see PREFILL_KEY / postToParent below).
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -46,6 +47,9 @@ function EmbedShell({ children }) {
   const navigate = useNavigate();
   const rootRef = useRef(null);
   const [prefill, setPrefill] = useState(readPrefill);
+  // null = host not loaded yet. Only an explicit false (Pro) hides it for good.
+  const [showBranding, setShowBranding] = useState(null);
+  const onHostLoaded = useCallback((host) => setShowBranding(host?.show_branding !== false), []);
 
   useEffect(() => {
     if (!inFrame()) return undefined;
@@ -104,15 +108,17 @@ function EmbedShell({ children }) {
   return (
     // min-h-screen inside ServiceBooking would pin the frame to its own height.
     <div ref={rootRef} onClickCapture={onClickCapture} className="[&_.min-h-screen]:min-h-0">
-      {typeof children === "function" ? children({ prefill, onConfirmed }) : children}
-      <div className="pb-4">
-        <PoweredByMeeticulous />
-      </div>
+      {typeof children === "function" ? children({ prefill, onConfirmed, onHostLoaded }) : children}
+      {showBranding && (
+        <div className="pb-4">
+          <PoweredByMeeticulous />
+        </div>
+      )}
     </div>
   );
 }
 
-function EmbedServiceList() {
+function EmbedServiceList({ onHostLoaded }) {
   const { profileSlug } = useParams();
   const navigate = useNavigate();
   const [state, setState] = useState({ loading: true, host: null, services: [] });
@@ -124,10 +130,11 @@ function EmbedServiceList() {
         if (!alive) return;
         if (data.redirect && data.username) return navigate(`/embed/${data.username}`, { replace: true });
         setState({ loading: false, host: data.host, services: data.services || [] });
+        onHostLoaded(data.host);
       })
       .catch(() => alive && setState({ loading: false, host: null, services: [] }));
     return () => { alive = false; };
-  }, [profileSlug, navigate]);
+  }, [profileSlug, navigate, onHostLoaded]);
 
   if (state.loading) return <div className="grid place-items-center py-20"><PetalSpinner /></div>;
   if (!state.host) return <p className="py-16 text-center text-sm text-muted">This booking page isn't available.</p>;
@@ -180,7 +187,7 @@ function EmbedServiceList() {
 }
 
 export function EmbedList() {
-  return <EmbedShell><EmbedServiceList /></EmbedShell>;
+  return <EmbedShell>{({ onHostLoaded }) => <EmbedServiceList onHostLoaded={onHostLoaded} />}</EmbedShell>;
 }
 
 export function EmbedService() {

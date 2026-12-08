@@ -285,7 +285,8 @@ const OtpBoxes = ({ value, onChange, tc }) => {
 // Props are only used by the website widget (pages/embed/EmbedBooking.jsx):
 //   prefill      { name, email, phone } from the host's page — fills EMPTY fields only
 //   onConfirmed  called once with a PII-free summary when the booking is confirmed
-const ServiceBooking = ({ prefill = null, onConfirmed = null } = {}) => {
+//   onHostLoaded called with the public host (the widget reads host.show_branding)
+const ServiceBooking = ({ prefill = null, onConfirmed = null, onHostLoaded = null } = {}) => {
   const { profileSlug, serviceSlug } = useParams();
   const { user } = useAuth();
   // Raw flag map (fail-closed): don't show promo UI speculatively before flags load.
@@ -429,6 +430,7 @@ const ServiceBooking = ({ prefill = null, onConfirmed = null } = {}) => {
       try {
         const { data } = await getServiceBySlug(profileSlug, serviceSlug);
         setHost(data.host);
+        onHostLoaded?.(data.host);
         setService(data.service);
         setAvailability(data.availability);
         setFees({
