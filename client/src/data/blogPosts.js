@@ -75,7 +75,7 @@ export const BLOG_POSTS = [
 {
   "slug": "how-to-thank-customers-for-feedback",
   "title": "How to Thank Customers for Feedback: 24 Templates",
-  "date": "Dec 8, 2026",
+  "date": "Dec 3, 2026",
   "icons": [
     "heart",
     "quote",
@@ -303,7 +303,7 @@ export const BLOG_POSTS = [
 {
   "slug": "how-to-market-digital-products",
   "title": "Digital Product Marketing for Small Audiences in India",
-  "date": "Dec 8, 2026",
+  "date": "Nov 23, 2026",
   "icons": [
     "megaphone",
     "users",
@@ -494,7 +494,7 @@ export const BLOG_POSTS = [
 {
   "slug": "how-to-get-international-clients",
   "title": "How to Get International Clients from India (and Get Paid)",
-  "date": "Dec 8, 2026",
+  "date": "Nov 30, 2026",
   "icons": [
     "rocket",
     "wallet",
@@ -663,7 +663,7 @@ export const BLOG_POSTS = [
 {
   "slug": "how-to-get-interior-design-clients",
   "title": "How to Get Interior Design Clients in India",
-  "date": "Dec 8, 2026",
+  "date": "Dec 1, 2026",
   "icons": [
     "palette",
     "users",
@@ -835,7 +835,7 @@ export const BLOG_POSTS = [
 {
   "slug": "how-to-get-coaching-clients",
   "title": "How to Get Coaching Clients in India (Coaches, Consultants)",
-  "date": "Dec 8, 2026",
+  "date": "Nov 29, 2026",
   "icons": [
     "target",
     "users",
@@ -1040,7 +1040,7 @@ export const BLOG_POSTS = [
 {
   "slug": "how-to-get-clients",
   "title": "How to Get Clients: 7 Channels Ranked for Solo Pros in India",
-  "date": "Dec 8, 2026",
+  "date": "Nov 24, 2026",
   "icons": [
     "users",
     "target",
@@ -1315,7 +1315,7 @@ export const BLOG_POSTS = [
 {
   "slug": "how-to-get-clients-for-web-development",
   "title": "How to Get Clients for Web Development in India",
-  "date": "Dec 8, 2026",
+  "date": "Nov 27, 2026",
   "icons": [
     "code",
     "target",
@@ -1512,7 +1512,7 @@ export const BLOG_POSTS = [
 {
   "slug": "how-to-get-clients-for-digital-marketing",
   "title": "How to Get Clients for Digital Marketing (Agency Guide)",
-  "date": "Dec 8, 2026",
+  "date": "Nov 25, 2026",
   "icons": [
     "megaphone",
     "target",
@@ -1734,7 +1734,7 @@ export const BLOG_POSTS = [
 {
   "slug": "how-to-get-clients-for-ca-firm",
   "title": "How to Get Clients for a CA Firm (Within ICAI Rules)",
-  "date": "Dec 8, 2026",
+  "date": "Nov 28, 2026",
   "icons": [
     "users",
     "shield",
@@ -1918,7 +1918,7 @@ export const BLOG_POSTS = [
 {
   "slug": "how-to-get-clients-as-a-freelancer",
   "title": "How to Get Clients for Freelancing in India (2026)",
-  "date": "Dec 8, 2026",
+  "date": "Nov 26, 2026",
   "icons": [
     "users",
     "megaphone",
@@ -2131,7 +2131,7 @@ export const BLOG_POSTS = [
 {
   "slug": "how-to-create-digital-products",
   "title": "How to Create Digital Products: A 5-Step Guide",
-  "date": "Dec 8, 2026",
+  "date": "Nov 21, 2026",
   "icons": [
     "layers",
     "download",
@@ -2334,7 +2334,7 @@ export const BLOG_POSTS = [
 {
   "slug": "how-to-ask-customers-for-reviews",
   "title": "How to Ask Customers for Reviews (Without Sounding Needy)",
-  "date": "Dec 8, 2026",
+  "date": "Dec 2, 2026",
   "icons": [
     "star",
     "megaphone",
@@ -2546,7 +2546,7 @@ export const BLOG_POSTS = [
 {
   "slug": "how-to-ask-clients-for-feedback",
   "title": "How to Get Feedback From Clients: Templates + Timing",
-  "date": "Dec 8, 2026",
+  "date": "Dec 4, 2026",
   "icons": [
     "quote",
     "star",
@@ -2711,7 +2711,7 @@ export const BLOG_POSTS = [
 {
   "slug": "digital-products",
   "title": "Digital Products: Meaning, Types and Examples (India)",
-  "date": "Dec 8, 2026",
+  "date": "Nov 18, 2026",
   "icons": [
     "download",
     "layers",
@@ -3004,7 +3004,7 @@ export const BLOG_POSTS = [
 {
   "slug": "digital-product-ideas-india",
   "title": "Digital Product Ideas for Indian Coaches and Tutors",
-  "date": "Dec 8, 2026",
+  "date": "Nov 22, 2026",
   "icons": [
     "sparkles",
     "layers",
@@ -3253,7 +3253,7 @@ export const BLOG_POSTS = [
 {
   "slug": "best-platform-to-sell-digital-products-india",
   "title": "Digital Product Selling Website: 5 Platforms Compared",
-  "date": "Dec 8, 2026",
+  "date": "Nov 20, 2026",
   "icons": [
     "scale",
     "wallet",
@@ -10367,7 +10367,7 @@ export const BLOG_POSTS = [
 {
   "slug": "how-to-become-freelance-personal-trainer",
   "title": "How to Become a Freelance Personal Trainer",
-  "date": "Sep 29, 2026",
+  "date": "Dec 8, 2026",
   "icons": [
     "heart",
     "calendar",
@@ -13388,7 +13388,7 @@ export const BLOG_POSTS = [
 {
   "slug": "how-to-start-online-yoga-classes",
   "title": "How to Start Yoga Classes Online in India: Batches & UPI",
-  "date": "Sep 21, 2026",
+  "date": "Dec 9, 2026",
   "icons": [
     "heart",
     "calendar",
@@ -15244,7 +15244,7 @@ export const BLOG_POSTS = [
 {
   "slug": "how-to-sell-digital-products-online",
   "title": "How to Sell Digital Products Online in India (2026)",
-  "date": "Sep 14, 2026",
+  "date": "Nov 19, 2026",
   "icons": [
     "download",
     "wallet",
@@ -18403,7 +18403,7 @@ export const BLOG_POSTS = [
 {
   "slug": "seo-marketing-for-law-firms",
   "title": "SEO Marketing for Law Firms: 2026 Growth Playbook",
-  "date": "Sep 1, 2026",
+  "date": "Dec 5, 2026",
   "icons": [
     "scale",
     "search",
@@ -18630,7 +18630,7 @@ export const BLOG_POSTS = [
   {
     "slug": "digital-marketing-for-architects",
     "title": "Digital Marketing for Architects: A Portfolio-First Playbook",
-    "date": "Aug 29, 2026",
+    "date": "Dec 6, 2026",
     "icons": [
       "palette",
       "chart",
@@ -18942,7 +18942,7 @@ export const BLOG_POSTS = [
   {
     "slug": "content-marketing-for-financial-advisors",
     "title": "Content Marketing for Financial Advisors: A 2026 Guide",
-    "date": "Aug 14, 2026",
+    "date": "Dec 7, 2026",
     "icons": [
       "money",
       "shield",
