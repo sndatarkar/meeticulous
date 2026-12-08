@@ -241,7 +241,7 @@ const buildHostProfile = async (username) => {
   // v3.19 SEO migration isn't applied yet (so the profile still resolves).
   let { data: host, error } = await supabaseAdmin
     .from("profiles")
-    .select(`${HOST_PUBLIC_COLS}, ${HOST_SEO_COLS}`)
+    .select(`${HOST_PUBLIC_COLS}, ${HOST_SEO_COLS}, plan_expires_at`)
     .eq("username", username)
     .eq("role", "host")
     .single();
@@ -249,7 +249,7 @@ const buildHostProfile = async (username) => {
   if (error && /Could not find the|column.*does not exist/i.test(error.message)) {
     ({ data: host, error } = await supabaseAdmin
       .from("profiles")
-      .select(HOST_PUBLIC_COLS)
+      .select(`${HOST_PUBLIC_COLS}, plan_expires_at`)
       .eq("username", username)
       .eq("role", "host")
       .single());
@@ -347,6 +347,9 @@ const buildHostProfile = async (username) => {
   } catch { /* rating is best-effort — a reviews read hiccup must not drop the profile */ }
 
   // Public payload: whole days off only, no private reasons (utils/timeOff).
+  // plan_expires_at is read only to decide the badge; it never leaves the server.
+  host.show_branding = planService.showsBranding(host);
+  delete host.plan_expires_at;
   return { payload: { host, services: services || [], availability: publicAvailability(availability), reviews, avgRating } };
 };
 
@@ -901,13 +904,16 @@ const getServiceBySlug = async (req, res) => {
     const { data: host } = await supabaseAdmin
       .from("profiles")
       .select(
-        "id, name, username, tagline, profession, profile_image, cover_image, bio, location, social_links, badges, google_calendar_connected, theme_color, plan",
+        "id, name, username, tagline, profession, profile_image, cover_image, bio, location, social_links, badges, google_calendar_connected, theme_color, plan, plan_expires_at",
       )
       .eq("username", req.params.username)
       .eq("role", "host")
       .single();
 
     if (!host) return res.status(404).json({ message: "Host not found" });
+    // Read only to decide the "Powered by" badge; never sent to the client.
+    host.show_branding = planService.showsBranding(host);
+    delete host.plan_expires_at;
 
     const { data: service } = await supabaseAdmin
       .from("services")
