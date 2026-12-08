@@ -132,7 +132,7 @@ const OLD_WAY = [
 ];
 const NEW_WAY = [
   { title: 'A booking link that never rings', desc: 'Clients pick a slot themselves, 24/7 — the desk stays calm.' },
-  { title: 'Advance cuts no-shows', desc: 'A deposit at booking keeps your chairs full.' },
+  { title: 'Advance cuts no-shows', desc: 'Payment at booking keeps your chairs full.' },
   { title: 'Paid upfront', desc: 'Booking amount taken online, over UPI or card.' },
   { title: 'One neat calendar', desc: 'Every appointment and stylist in a single view.' },
   { title: 'Conflict-free chairs', desc: 'Availability stays accurate — no double-booked appointments.' },
@@ -141,7 +141,7 @@ const NEW_WAY = [
 // Trust facts — verifiable only.
 const TRUST_STRIP = [
   { icon: Lock, value: 'Razorpay', label: 'Every payment signature-verified on our servers' },
-  { icon: Landmark, value: 'Hosted in India', label: 'Your salon data runs on servers in Mumbai' },
+  { icon: Landmark, value: 'Encrypted', label: 'In transit and at rest, under India’s DPDP Act 2023' },
   { icon: FileText, value: 'DPDP 2023', label: 'Operated under India’s data protection law' },
   { icon: BadgePercent, value: '0%', label: 'Meeticulous platform commission on Pro' },
 ];

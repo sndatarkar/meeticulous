@@ -14,7 +14,7 @@ const AutomationFlow = () => {
 
     const features = [
         { icon: Zap, title: 'Instant confirmation', desc: 'Customers receive their booking confirmation the moment they complete checkout.' },
-        { icon: BellRing, title: 'Automatic reminders', desc: 'SMS and email reminders go out automatically to reduce no-shows.' },
+        { icon: BellRing, title: 'Automatic reminders', desc: 'WhatsApp and email reminders go out automatically to reduce no-shows.' },
         { icon: ShieldCheck, title: 'Secure payments', desc: 'Payments are verified and captured securely before the slot is locked in.' },
         { icon: CalendarClock, title: 'Calendar synchronization', desc: 'Every booking syncs to your calendar so nothing is ever double-booked.' },
         { icon: Users, title: 'Customer records', desc: 'Bookings build a complete, searchable customer history automatically.' },
