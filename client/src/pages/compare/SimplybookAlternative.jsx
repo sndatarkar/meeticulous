@@ -63,7 +63,7 @@ const LINK = 'font-semibold text-[color:var(--navy)] underline underline-offset-
 
 const SEO = {
   title: 'SimplyBook.me Alternative for India (UPI, ₹) | Meeticulous',
-  description: `SimplyBook.me's free plan stops at ${CAP} bookings a month. Meeticulous's free plan has no booking cap, takes UPI at booking and bills in rupees with GST invoices.`,
+  description: `SimplyBook.me's free plan stops at ${CAP} bookings a month. Meeticulous's free plan has no booking cap, takes UPI at booking and bills in rupees.`,
 };
 
 // One-line verdict + 3 short reasons per side. Detail lives in the table and FAQ below.
@@ -77,7 +77,7 @@ const PICK_SB = [
 const PICK_BAS = [
   `You get more than ${CAP} bookings a month`,
   "Clients pay by UPI at booking",
-  "You want rupee billing with GST invoices",
+  "You want rupee billing",
 ];
 
 // Table rows: [label, Meeticulous (plans.js / verified facts), SimplyBook.me (competitors.js)].
@@ -100,8 +100,8 @@ const DIFFERENT = [
     link: { to: '/features/payments', label: 'How payments work' },
   },
   {
-    icon: Receipt, title: 'Rupee pricing and GST invoices',
-    body: `${PREM} is ${MONTHLY} a month or ${YEARLY} a year, GST included. Every paid booking gets a GST invoice, on both plans.`,
+    icon: Receipt, title: 'Rupee pricing, GST included',
+    body: `${PREM} is ${MONTHLY} a month or ${YEARLY} a year, GST included.`,
     link: { to: '/pricing', label: 'See both plans' },
   },
   {
@@ -162,7 +162,7 @@ export const FAQ = [
   },
   {
     q: 'Can I move from SimplyBook.me to Meeticulous?',
-    a: `Yes. Sign in with Google, add your services and availability, and share your new booking link with clients. Paid services need a price of ₹100 or more. Both plans include unlimited services and bookings, Google Calendar and Meet, and GST invoices, so you can start on the free ${FREE} plan and move to ${PREM} later.`,
+    a: `Yes. Sign in with Google, add your services and availability, and share your new booking link with clients. Paid services need a price of ₹100 or more. Both plans include unlimited services and bookings, plus Google Calendar and Meet, so you can start on the free ${FREE} plan and move to ${PREM} later.`,
   },
 ];
 

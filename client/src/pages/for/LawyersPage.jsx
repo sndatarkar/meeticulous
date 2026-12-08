@@ -101,7 +101,7 @@ const STEPS = [
 const TOOLS = [
   { name: 'Google Calendar', icon: 'google-calendar', sub: 'Busy times blocked, bookings added to your calendar' },
   { name: 'WhatsApp Automation', logo: '/images/logos/whatsapp.svg', sub: 'Reminders and updates on autopilot' },
-  { name: 'Razorpay', logo: razorpayLogo, sub: 'Online payments, refunds and GST invoices' },
+  { name: 'Razorpay', logo: razorpayLogo, sub: 'Online payments and refunds' },
   { name: 'PhonePe', logo: '/images/logos/phonepe.svg', sub: 'Accept instant UPI payments' },
   { name: 'Gmail', logo: '/images/logos/gmail.svg', sub: 'Booking confirmation emails, automatic' },
   { name: 'Client Records', logo: '/favicon.svg', sub: 'Every client, note and history in one place' },
@@ -112,7 +112,7 @@ const METRICS = [
   { v: '24/7', l: 'Bookings, day or night', note: 'Your booking page never sleeps — clients reserve consultations any time.' },
   { v: '0%', l: 'Commission on Pro', note: 'No Meeticulous platform commission per booking.' },
   { v: '₹0', l: 'To get started', note: 'Free forever plan — no card, no lock-in.' },
-  { v: 'GST', l: 'Invoices, automatic', note: 'A tax invoice generated for every paid booking.' },
+  { v: 'GST', l: 'Clear on fees', note: 'Meeticulous issues a GST invoice for its own platform fee; you invoice your own service.' },
 ];
 
 // Placeholder testimonials — law-firm STAFF about ADMIN relief, never case outcomes.
@@ -154,10 +154,10 @@ const FAQ = [
   { q: 'Does using Meeticulous comply with Bar Council of India rules?', a: 'Advocates are bound by the Bar Council of India’s rules on advertising and solicitation (Rule 36). Meeticulous is a scheduling and payment tool — how you use it is your responsibility. We suggest sharing your booking link privately with clients you already represent or who approach you, rather than as public advertising, and following your Bar Council’s guidance. We do not advertise your services on your behalf.' },
   { q: 'Can clients book consultations online?', a: 'Yes. A client opens your booking link, chooses a consultation type, picks a convenient time and confirms — no calls or waiting for the office to reply.' },
   { q: 'Can I share my booking link on WhatsApp?', a: 'Yes. Your link works anywhere you choose to send it — share it privately with your clients over WhatsApp, email or your letterhead. One link handles your appointment requests.' },
-  { q: 'Can I collect consultation fees online?', a: 'Yes. Collect the fee upfront through Razorpay — UPI, cards or netbanking — before the consultation. A GST invoice is generated automatically for every paid booking.' },
+  { q: 'Can I collect consultation fees online?', a: 'Yes. Collect the fee upfront through Razorpay — UPI, cards or netbanking — before the consultation.' },
   { q: 'Can I offer virtual consultations?', a: 'Yes. Offer online consultations or mark a service as in-chambers — or both. The client picks the mode that suits the matter.' },
   { q: 'Is my client information kept private?', a: 'Your data is encrypted in transit and at rest, and the platform operates under India’s DPDP Act 2023. You control what appears on your booking page and what details a client provides when booking.' },
-  { q: 'Is there a free plan?', a: 'Yes. The Starter plan is free forever — an online booking page, unlimited services and bookings, UPI payments, 24-hour and 1-hour reminders and GST invoices — with a 9% commission per paid appointment. Pro takes appointment commission to 0% and adds WhatsApp automation and growth tools.' },
+  { q: 'Is there a free plan?', a: 'Yes. The Starter plan is free forever — an online booking page, unlimited services and bookings, UPI payments, and 24-hour and 1-hour reminders — with a 9% commission per paid appointment. Pro takes appointment commission to 0% and adds WhatsApp automation and growth tools.' },
 ];
 
 const FOOTER_COLS = [
@@ -300,7 +300,7 @@ export default function LawyersPage() {
   const canonical = `${SITE_URL}/for/lawyers`;
   const seo = {
     title: 'Appointment Booking Software for Advocates & Law Firms | Meeticulous',
-    description: 'Meeticulous is appointment booking software for lawyers, advocates and law firms in India. Let the clients you work with book consultations online — fees collected upfront, WhatsApp reminders, GST invoices, 0% commission on Pro. A practice-scheduling tool, not an advertising channel. Start free.',
+    description: 'Meeticulous is appointment booking software for lawyers, advocates and law firms in India. Let the clients you work with book consultations online — fees collected upfront, WhatsApp reminders, 0% commission on Pro. A practice-scheduling tool, not an advertising channel. Start free.',
     keywords: 'appointment booking software for advocates, law firm scheduling software india, book legal consultation online, lawyer appointment scheduling, advocate practice management, consultation booking for law firms',
     ogTitle: 'Your practice runs on consultations. Let Meeticulous schedule them.',
     ogDescription: 'Clients book consultations, pay upfront and get WhatsApp reminders — automatically. A calm scheduling page for advocates and law firms in India.',
