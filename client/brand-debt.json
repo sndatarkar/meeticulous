@@ -68,8 +68,7 @@
     "shadow": 1
   },
   "components/admin/StackSidebar.jsx": {
-    "colour": 13,
-    "offPalette": 13,
+    "colour": 1,
     "font": 1
   },
   "components/admin/adminNav.js": {
@@ -92,10 +91,16 @@
     "colour": 4
   },
   "components/admin/ui/Btn.jsx": {
-    "colour": 3
+    "radius": 1
+  },
+  "components/admin/ui/Card.jsx": {
+    "radius": 1
   },
   "components/admin/ui/StatCard.jsx": {
-    "offPalette": 2
+    "radius": 2
+  },
+  "components/admin/ui/Table.jsx": {
+    "radius": 1
   },
   "components/auth/AuthBrandPanel.jsx": {
     "colour": 1,
@@ -142,11 +147,6 @@
   "components/common/AccountModeToggle.jsx": {
     "colour": 1,
     "offPalette": 4
-  },
-  "components/common/AdminLayout.jsx": {
-    "colour": 7,
-    "offPalette": 8,
-    "font": 1
   },
   "components/common/BotWidget.jsx": {
     "colour": 13
@@ -855,7 +855,7 @@
   },
   "pages/admin/SuperDashboard.jsx": {
     "colour": 64,
-    "offPalette": 35
+    "offPalette": 8
   },
   "pages/admin/SupportInsights.jsx": {
     "colour": 4,
