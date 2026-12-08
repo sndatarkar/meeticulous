@@ -8,10 +8,10 @@
 // DRAWER with the full booking history and private notes in one place, bulk
 // WhatsApp + export, and a "win them back" list — the one thing a host with 60
 // clients cannot do by eye.
-import { useMemo, useState } from 'react';
+import { useId, useMemo, useState } from 'react';
 import {
   AlertTriangle, ArrowDownUp, ChevronDown, Download, MessageSquare, Phone, UserMinus,
-  StickyNote, Trash2, Users, Mail, Crown,
+  StickyNote, Trash2, Users, Mail, Crown, Share2,
 } from 'lucide-react';
 import { useSearchParams } from 'react-router-dom';
 import toast from 'react-hot-toast';
@@ -36,7 +36,18 @@ const daysSince = (iso) => Math.round((Date.now() - new Date(iso).getTime()) / 8
 const ClientDrawer = ({ open, client, onClose }) => {
   const [notes, setNotes] = useState(client?.notes || []);
   const [draft, setDraft] = useState('');
+  const [selectedAction, setSelectedAction] = useState(null);
+  const actionTooltipId = useId();
   if (!client) return null;
+
+  const actionDetails = {
+    whatsapp: `WhatsApp · ${client.phone}`,
+    call: client.phone,
+    email: client.email,
+    share: 'Send booking link',
+  };
+  const toggleAction = (action) => setSelectedAction((current) => current === action ? null : action);
+  const shareBooking = () => toast.success(`Booking link sent to ${client.name}`);
 
   const history = mock.bookings
     .filter((b) => b.client_id === client.id)
@@ -46,7 +57,7 @@ const ClientDrawer = ({ open, client, onClose }) => {
   return (
     <Drawer
       open={open}
-      onClose={onClose}
+      onClose={() => { setSelectedAction(null); onClose(); }}
       title={client.name}
       subtitle={`${client.bookings_count} bookings · ${inr(client.total_spent)} lifetime`}
     >
@@ -78,11 +89,33 @@ const ClientDrawer = ({ open, client, onClose }) => {
           ))}
         </div>
 
-        <div className="flex flex-wrap gap-1.5">
-          <Button size="sm"><MessageSquare className="h-4 w-4" strokeWidth={2.4} /> WhatsApp</Button>
-          <Button size="sm" variant="outline"><Phone className="h-4 w-4" strokeWidth={2.4} /> {client.phone}</Button>
-          <Button size="sm" variant="outline"><Mail className="h-4 w-4" strokeWidth={2.4} /> {client.email}</Button>
-          <Button size="sm" variant="ghost" onClick={() => toast.success(`Booking link sent to ${client.name}`)}>Send booking link</Button>
+        <div className="grid w-full grid-cols-4 gap-1.5 lg:flex lg:flex-wrap">
+          <Button size="sm" aria-label="WhatsApp" aria-describedby={selectedAction === 'whatsapp' ? actionTooltipId : undefined}
+            onClick={() => toggleAction('whatsapp')} className="max-lg:h-10 max-lg:w-full max-lg:border-green-200 max-lg:bg-green-50 max-lg:p-0 max-lg:text-green-800 max-lg:hover:bg-green-100">
+            <img src="/images/logos/whatsapp.svg" alt="" className="h-5 w-5 shrink-0 lg:hidden" />
+            <MessageSquare className="hidden h-4 w-4 lg:block" strokeWidth={2.4} /><span className="hidden lg:inline">WhatsApp</span>
+          </Button>
+          <Button size="sm" variant="outline" aria-label={`Call ${client.phone}`} aria-describedby={selectedAction === 'call' ? actionTooltipId : undefined}
+            onClick={() => toggleAction('call')} className="max-lg:h-10 max-lg:w-full max-lg:border-green-200 max-lg:p-0 max-lg:text-green-800 max-lg:hover:bg-green-50">
+            <Phone className="h-4 w-4 shrink-0 max-lg:text-green-600" aria-hidden="true" strokeWidth={2.4} /><span className="hidden lg:inline">{client.phone}</span>
+          </Button>
+          <Button size="sm" variant="outline" aria-label={`Email ${client.email}`} aria-describedby={selectedAction === 'email' ? actionTooltipId : undefined}
+            onClick={() => toggleAction('email')} className="max-lg:h-10 max-lg:w-full max-lg:border-neutral-200 max-lg:p-0 max-lg:text-ink max-lg:hover:bg-cream">
+            <img src="/images/logos/gmail.svg" alt="" className="h-4 w-4 shrink-0 object-contain lg:hidden" />
+            <Mail className="hidden h-4 w-4 lg:block" strokeWidth={2.4} /><span className="hidden lg:inline">{client.email}</span>
+          </Button>
+          <Button size="sm" variant="ghost" aria-label="Send booking link" aria-describedby={selectedAction === 'share' ? actionTooltipId : undefined}
+            className="max-lg:h-10 max-lg:w-full max-lg:bg-blue-50 max-lg:p-0 max-lg:text-blue-700 max-lg:hover:bg-blue-100"
+            onClick={() => window.matchMedia('(min-width: 1024px)').matches ? shareBooking() : toggleAction('share')}>
+            <Share2 className="h-4 w-4 shrink-0 text-blue-600 lg:hidden" aria-hidden="true" strokeWidth={2.4} /><span className="hidden lg:inline">Send booking link</span>
+          </Button>
+        </div>
+        <div className="relative min-h-7 lg:hidden">
+          {selectedAction && (
+            <div id={actionTooltipId} role="status" className="absolute inset-x-0 top-0 mx-auto w-fit max-w-full truncate rounded-sm bg-ink px-2.5 py-1 text-center text-xs font-semibold leading-4 text-white shadow-md">
+              {selectedAction === 'share' ? <button type="button" onClick={shareBooking}>{actionDetails.share}</button> : actionDetails[selectedAction]}
+            </div>
+          )}
         </div>
 
         <section>

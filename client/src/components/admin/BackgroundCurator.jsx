@@ -1,8 +1,9 @@
 import { BACKGROUNDS } from '../../backgrounds/registry';
 import HostBackground from '../../backgrounds/HostBackground';
 import MeetDropdown from '../ui/MeetDropdown';
+import { DEFAULT_THEME_COLOR } from '../../utils/themeUtils';
 
-const SAMPLE = '#960D32'; // platform accent — shows motion to admin
+const SAMPLE = DEFAULT_THEME_COLOR; // platform accent — shows motion to admin
 
 export default function BackgroundCurator({ value, onChange }) {
   const backgrounds = value?.backgrounds || {};

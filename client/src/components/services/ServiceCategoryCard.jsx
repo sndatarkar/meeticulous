@@ -9,13 +9,13 @@ import { iconFor } from '../../config/professionIcons';
 export default function ServiceCategoryCard({ service, profession }) {
   const Icon = iconFor(profession, service.icon);
   return (
-    <div className="flex flex-col gap-3 bg-white border-2 border-[#2B0A14] rounded-[6px] p-5
+    <div className="flex flex-col gap-3 bg-white border-2 border-ink rounded-[6px] p-5
                      shadow-[4px_4px_0_#2B0A14] transition-transform duration-150 hover:-translate-y-1">
       <div className="flex items-center gap-3">
-        <span className="flex items-center justify-center w-10 h-10 border-2 border-[#2B0A14] rounded-[16px] bg-[#F8FAFC]">
-          <Icon size={20} className="text-[#2B0A14]" aria-hidden="true" />
+        <span className="flex items-center justify-center w-10 h-10 border-2 border-ink rounded-[16px] bg-canvas">
+          <Icon size={20} className="text-ink" aria-hidden="true" />
         </span>
-        <h3 className="font-heading text-[15px] font-bold text-[#2B0A14] leading-tight">{service.name}</h3>
+        <h3 className="font-heading text-[15px] font-bold text-ink leading-tight">{service.name}</h3>
       </div>
       <p className="text-[13px] text-[#64748b] leading-snug">{service.description}</p>
       <Link

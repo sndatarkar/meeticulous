@@ -30,7 +30,7 @@ const NavRow = ({ node, area, pathname, counts, onNavigate, onOpen }) => {
   const isBranch = !!node.children;
   const active = !isBranch && itemActive(pathname, node);
   const count = rollupBadge(node, counts);
-  const cls = `w-full flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-[13.5px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[3px] focus-visible:ring-[var(--mt-rose)]/40 ${active ? 'font-semibold' : 'text-white/80 hover:text-white hover:bg-white/[0.06]'}`;
+  const cls = `w-full flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-[13.5px] transition-colors focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[var(--mt-rose)]/40 ${active ? 'font-semibold' : 'text-white/80 hover:text-white hover:bg-white/[0.06]'}`;
 
   const icon = node.icon
     ? <Ic d={IC[node.icon]} size={16} strokeWidth={active ? 2.1 : 1.75}

@@ -16,6 +16,8 @@
 
 // Shared social proof — generic host voices, reused across pages (as the
 // homepage/about pages do). Swap for per-feature quotes later if needed.
+import { DEFAULT_THEME_COLOR } from '../../utils/themeUtils.js';
+
 const TESTIMONIALS = [
   { name: "Ananya Rao", role: "Independent Consultant", quote: "Meeticulous replaced three tools and the follow-up emails I used to send by hand. Clients book, pay and show up, and I just do the work." },
   { name: "Rahul Menon", role: "Fitness Coach", quote: "No-shows dropped the week I turned on reminders. The slot locks on payment, so my calendar is finally honest." },
@@ -118,7 +120,7 @@ export const FEATURES = [
     title: "Booking Pages",
     tagline: "Booking pages",
     description: "Your booking page lives at your own meeticulous.com/username, styled with your colours, photo and bio. Showcase every service and let it double as your creator page.",
-    accent: "#960D32", accentLight: "rgba(254,81,0,0.10)", darkBg: "#1A1D24",
+    accent: DEFAULT_THEME_COLOR, accentLight: "rgba(254,81,0,0.10)", darkBg: "#1A1D24",
     signature: "timeline",
     hero: {
       pre: "A free booking page for", accent: "freelancers", post: "",
@@ -131,7 +133,7 @@ export const FEATURES = [
       { label: "Follow-up, 15 min", value: "Free", tint: "#269CEF" },
     ], go: "Book now" },
     heroGlass: [
-      { icon: "Link2", label: "Your link", value: "meeticulous.com/priya", tint: "#960D32" },
+      { icon: "Link2", label: "Your link", value: "meeticulous.com/priya", tint: DEFAULT_THEME_COLOR },
       { icon: "Star", label: "Rating", value: "4.9 from 120", tint: "#FFCC1C" },
     ],
     stats: [
@@ -609,7 +611,7 @@ export const FEATURES = [
     title: "Client Management",
     tagline: "Client management",
     description: "Every guest who books is saved automatically with their full booking history, so you always know who is new and who is coming back. No separate CRM to keep updated.",
-    accent: "#960D32", accentLight: "rgba(254,81,0,0.10)", darkBg: "#1A1D24",
+    accent: DEFAULT_THEME_COLOR, accentLight: "rgba(254,81,0,0.10)", darkBg: "#1A1D24",
     signature: "timeline",
     hero: {
       pre: "Free client management for", accent: "coaches", post: "",
@@ -622,7 +624,7 @@ export const FEATURES = [
       { label: "Meera Iyer", value: "3 bookings", tint: "#4AB765" },
     ], go: "Open client" },
     heroGlass: [
-      { icon: "UserPlus", label: "New client", value: "Saved automatically", tint: "#960D32" },
+      { icon: "UserPlus", label: "New client", value: "Saved automatically", tint: DEFAULT_THEME_COLOR },
       { icon: "Repeat", label: "Repeat client", value: "5th booking", tint: "#4AB765" },
     ],
     stats: [

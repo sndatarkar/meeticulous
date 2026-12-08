@@ -296,7 +296,7 @@ export default function DrivingSections({ data, wrap, Counter, icons, routeStart
                 <h3 className="font-heading text-[18px] font-bold text-black/60" style={{ margin: 0 }}>Without a booking link</h3>
                 <ul className="mt-5 space-y-3.5">
                   {beforeAfter.before.map((b) => (
-                    <li key={b} className="flex items-start gap-2.5 text-[14.5px] leading-relaxed text-black/60"><X size={17} className="mt-0.5 flex-shrink-0 text-[#EF4444]" />{b}</li>
+                    <li key={b} className="flex items-start gap-2.5 text-[14.5px] leading-relaxed text-black/60"><X size={17} className="mt-0.5 flex-shrink-0 text-error-fg" />{b}</li>
                   ))}
                 </ul>
               </div>

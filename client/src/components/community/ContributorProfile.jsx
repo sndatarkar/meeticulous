@@ -15,7 +15,7 @@ import Dialog from './Dialog';
 function Seal({ size = 22 }) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-label="Verified" className="shrink-0">
-      <path fill="#960D32" d="M21 12c0 1.27-.63 2.39-1.59 3.07a3.75 3.75 0 0 1-1.04 3.3 3.75 3.75 0 0 1-3.3 1.04A3.75 3.75 0 0 1 12 21c-1.27 0-2.39-.63-3.07-1.59a3.75 3.75 0 0 1-3.3-1.04 3.75 3.75 0 0 1-1.04-3.3A3.75 3.75 0 0 1 3 12c0-1.27.63-2.39 1.59-3.07a3.75 3.75 0 0 1 1.04-3.3 3.75 3.75 0 0 1 3.3-1.04A3.75 3.75 0 0 1 12 3c1.27 0 2.39.63 3.07 1.59a3.75 3.75 0 0 1 3.3 1.04 3.75 3.75 0 0 1 1.04 3.3A3.75 3.75 0 0 1 21 12z" />
+      <path fill="var(--mt-maroon)" d="M21 12c0 1.27-.63 2.39-1.59 3.07a3.75 3.75 0 0 1-1.04 3.3 3.75 3.75 0 0 1-3.3 1.04A3.75 3.75 0 0 1 12 21c-1.27 0-2.39-.63-3.07-1.59a3.75 3.75 0 0 1-3.3-1.04 3.75 3.75 0 0 1-1.04-3.3A3.75 3.75 0 0 1 3 12c0-1.27.63-2.39 1.59-3.07a3.75 3.75 0 0 1 1.04-3.3 3.75 3.75 0 0 1 3.3-1.04A3.75 3.75 0 0 1 12 3c1.27 0 2.39.63 3.07 1.59a3.75 3.75 0 0 1 3.3 1.04 3.75 3.75 0 0 1 1.04 3.3A3.75 3.75 0 0 1 21 12z" />
       <path d="M8.5 12.5l2.25 2.25L15.5 10" stroke="#fff" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
@@ -28,7 +28,7 @@ function Avatar({ avatar, name }) {
       {avatar?.src
         ? <img src={avatar.src} alt={name} className="h-24 w-24 rounded-[26px] border-[3px] border-white object-cover sm:h-28 sm:w-28" />
         : (
-          <span className="grid h-24 w-24 place-items-center rounded-[26px] border-[3px] border-white bg-gradient-to-br from-pink via-pink to-rose font-display text-4xl font-extrabold text-[#5c0620] sm:h-28 sm:w-28">
+          <span className="grid h-24 w-24 place-items-center rounded-[26px] border-[3px] border-white bg-gradient-to-br from-pink via-pink to-rose font-display text-4xl font-extrabold text-maroon-800 sm:h-28 sm:w-28">
             {avatar?.initial || name.charAt(0)}
           </span>
         )}
@@ -104,8 +104,8 @@ export default function ContributorProfile({ data }) {
           {data.cover && <img src={data.cover} alt="" className="absolute inset-0 h-full w-full object-cover" />}
           {!data.cover && (
             <svg viewBox="0 0 1120 224" preserveAspectRatio="none" aria-hidden="true" className="absolute inset-0 h-full w-full opacity-50">
-              <path d="M-20 160 C 200 70, 340 70, 540 140 S 920 210, 1140 100" fill="none" stroke="#E0506F" strokeWidth="2.5" opacity=".5" />
-              <path d="M-20 128 C 240 200, 440 180, 660 120 S 1000 48, 1140 150" fill="none" stroke="#FF9FB0" strokeWidth="2" opacity=".4" />
+              <path d="M-20 160 C 200 70, 340 70, 540 140 S 920 210, 1140 100" fill="none" stroke="var(--mt-rose)" strokeWidth="2.5" opacity=".5" />
+              <path d="M-20 128 C 240 200, 440 180, 660 120 S 1000 48, 1140 150" fill="none" stroke="var(--mt-pink)" strokeWidth="2" opacity=".4" />
             </svg>
           )}
           {data.houseLabel && (

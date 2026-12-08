@@ -24,7 +24,7 @@ export default function AdminCommunity() {
           <div role="tablist" aria-label="Community sections" className="flex gap-1 adm-card rounded-xl p-1">
             {TABS.map((t) => (
               <button key={t.key} role="tab" aria-selected={tab === t.key} onClick={() => setTab(t.key)}
-                className={`px-3 py-1.5 rounded-lg text-[12px] font-medium transition-all ${tab === t.key ? 'bg-[#960D32] text-white' : 'adm-t2 hover:text-gray-700'}`}>
+                className={`px-3 py-1.5 rounded-lg text-[12px] font-medium transition-all ${tab === t.key ? 'bg-maroon text-white' : 'adm-t2 hover:text-gray-700'}`}>
                 {t.label}
               </button>
             ))}

@@ -1,4 +1,4 @@
-import { CtaButton, Avatar } from "./LpKit";
+import { Avatar } from "./LpKit";
 import { HERO_COL_A, HERO_COL_B, PRICE_LINE } from "./lpData";
 import { PREMIUM_PLAN } from "../../data/plans";
 
@@ -53,7 +53,7 @@ export default function LpHero() {
       `}</style>
 
       <div className="mx-auto grid max-w-6xl items-center gap-10 lg:grid-cols-[1.05fr_0.95fr]">
-        {/* ── Left: copy + CTA ── */}
+        {/* ── Left: copy ── */}
         <div className="text-center lg:text-left">
           <span className="inline-flex items-center gap-1.5 rounded-full border border-black/5 bg-white/70 px-3.5 py-1.5 text-xs font-medium text-neutral-700 backdrop-blur">
             The Topmate alternative · Built for India
@@ -73,7 +73,6 @@ export default function LpHero() {
           </p>
 
           <div className="mt-8 flex flex-col items-center gap-5 sm:flex-row lg:items-center">
-            <CtaButton slot="hero" />
             <div className="flex flex-col gap-1.5 text-sm">
               <span className="inline-flex items-center justify-center rounded-full border border-black/5 bg-white/70 px-3 py-1 font-medium text-neutral-700">
                 0% commission · {PRICE_LINE}

@@ -8,7 +8,7 @@ import { PREMIUM_PLAN } from "../../data/plans";
 vi.mock("../../hooks/useUtm", () => ({ default: () => ({}) }));
 vi.mock("../../services/analytics", () => ({
   analytics: { page: vi.fn(), track: vi.fn() },
-  EVENTS: { LP_VIEWED: "LP_VIEWED", LP_CTA_CLICKED: "LP_CTA_CLICKED" },
+  EVENTS: { LP_VIEWED: "LP_VIEWED" },
 }));
 
 const renderPage = () => render(<MemoryRouter><CalendlyAlternative /></MemoryRouter>);
@@ -20,11 +20,10 @@ describe("CalendlyAlternative (/compare/calendly-alternative)", () => {
     expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
   });
 
-  it("primary CTAs go to /become-a-host", () => {
+  it("omits sign-up CTAs", () => {
     renderPage();
-    const ctas = screen.getAllByRole("link", { name: /start free/i });
-    expect(ctas.length).toBeGreaterThanOrEqual(1);
-    expect(ctas.every((a) => a.getAttribute("href") === "/become-a-host")).toBe(true);
+    expect(screen.queryByRole("link", { name: /start free/i })).toBeNull();
+    expect(screen.queryByRole("heading", { name: /one link for the booking/i })).toBeNull();
   });
 
   it("table shows Calendly's paidFrom and Pro's monthly price", () => {

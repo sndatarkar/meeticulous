@@ -52,7 +52,7 @@ const AdminTestimonials = () => {
       {TABS.map(t => (
         <button key={t.key} onClick={() => setStatus(t.key)}
           className={`px-3 py-1.5 rounded-lg text-[12px] font-medium transition-all
-            ${status === t.key ? 'bg-[#960D32] text-white' : 'adm-t2 hover:text-gray-700'}`}>
+            ${status === t.key ? 'bg-maroon text-white' : 'adm-t2 hover:text-gray-700'}`}>
           {t.label}
         </button>
       ))}

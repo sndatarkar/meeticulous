@@ -6,6 +6,7 @@ import { IC } from '../../components/admin/adminNav';
 import AdminInsights from './AdminInsights';
 import { PageHeader, Card, Badge } from '../../components/admin/ui';
 import { planLabel } from '../../utils/themeUtils';
+import { DEFAULT_THEME_COLOR } from '../../utils/themeUtils';
 
 const TABS = [
   { id: 'overview',   label: 'Overview',        to: '/super-dashboard' },
@@ -460,7 +461,7 @@ const PlanEarningsBars = ({ planContracted, planEarnings, period, onPeriod }) =>
     Number(planEarnings?.[g.key]) > 0
   );
   const series = [
-    { key: 'contracted', label: 'Contracted (plan × holders)', color: '#960D32', data: planContracted },
+    { key: 'contracted', label: 'Contracted (plan × holders)', color: DEFAULT_THEME_COLOR, data: planContracted },
     { key: 'collected',  label: 'Collected (paid to us)',      color: '#2B0A14', data: planEarnings },
   ];
   const valueOf = (g, s) => Number(s.data?.[g.key]) || 0;
@@ -622,7 +623,7 @@ const ProvidersTab = () => {
       <Card className="p-0 overflow-hidden">
         <div className="flex items-center justify-between px-5 py-4 border-b adm-border">
           <p className="font-semibold adm-t1 text-sm">Active Hosts</p>
-          <Link to="/admin/providers/active" className="text-[12px] text-[#960D32] hover:underline font-medium">View all</Link>
+          <Link to="/admin/providers/active" className="text-[12px] text-maroon hover:underline font-medium">View all</Link>
         </div>
         {loading ? (
           <div className="py-10 text-center adm-t3 text-sm">Loading...</div>
@@ -681,7 +682,7 @@ const BookingsTab = ({ stats }) => {
       <Card className="p-0 overflow-hidden">
         <div className="flex items-center justify-between px-5 py-4 border-b adm-border">
           <p className="font-semibold adm-t1 text-sm">Recent Bookings</p>
-          <Link to="/admin/bookings" className="text-[12px] text-[#960D32] hover:underline font-medium">View all</Link>
+          <Link to="/admin/bookings" className="text-[12px] text-maroon hover:underline font-medium">View all</Link>
         </div>
         {loading ? (
           <div className="py-10 text-center adm-t3 text-sm">Loading...</div>
@@ -720,7 +721,7 @@ const BookingsTab = ({ stats }) => {
 // per-browser in localStorage). The card still navigates; only the badge clears.
 const SEVERITY_STYLE = {
   danger:  'bg-red-50 text-red-600',
-  warning: 'bg-[#960D32]/10 text-[#960D32]',
+  warning: 'bg-maroon/10 text-maroon',
   ok:      'bg-neutral-100 text-neutral-400',
 };
 // Per-category tint so the six queues are scannable at a glance (keyed on the
@@ -836,7 +837,7 @@ const SuperDashboard = () => {
             onClick={() => navigate(tab.to)}
             className={`px-3.5 py-1.5 rounded-lg text-[12px] font-medium transition-all duration-150
               ${activeTab === tab.id
-                ? 'bg-[#960D32] text-white shadow-sm'
+                ? 'bg-maroon text-white shadow-sm'
                 : 'adm-t2 hover:text-neutral-700 hover:bg-neutral-50'}`}
           >
             {tab.label}
@@ -848,7 +849,7 @@ const SuperDashboard = () => {
       {loading ? (
         <div className="flex items-center justify-center py-20">
           <div className="flex flex-col items-center gap-3">
-            <div className="w-8 h-8 border-2 border-[#960D32] border-t-transparent rounded-full animate-spin" />
+            <div className="w-8 h-8 border-2 border-maroon border-t-transparent rounded-full animate-spin" />
             <p className="text-sm adm-t3">Loading dashboard...</p>
           </div>
         </div>
