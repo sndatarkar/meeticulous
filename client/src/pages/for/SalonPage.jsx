@@ -143,7 +143,7 @@ const TRUST_STRIP = [
   { icon: Lock, value: 'Razorpay', label: 'Every payment signature-verified on our servers' },
   { icon: Landmark, value: 'Hosted in India', label: 'Your salon data runs on servers in Mumbai' },
   { icon: FileText, value: 'DPDP 2023', label: 'Operated under India’s data protection law' },
-  { icon: BadgePercent, value: '0% commission', label: 'On Pro — keep every rupee' },
+  { icon: BadgePercent, value: '0%', label: 'Meeticulous platform commission on Pro' },
 ];
 
 const FAQ = [
@@ -254,7 +254,7 @@ export default function SalonPage() {
   const canonical = `${SITE_URL}/for/salon`;
   const seo = {
     title: 'Appointment Booking Software for Salons & Beauticians | Meeticulous',
-    description: 'Meeticulous is appointment booking software for salons, spas and beauticians in India. Let clients book haircuts, facials, colour and bridal appointments online — advance payments, WhatsApp reminders, GST invoices, 0% commission. Start free.',
+    description: 'Meeticulous is appointment booking software for salons, spas and beauticians in India. Let clients book haircuts, facials, colour and bridal appointments online — advance payments, WhatsApp reminders, GST invoices, 0% commission on Pro. Start free.',
     keywords: 'salon appointment booking software, beauty parlour booking system india, book salon appointment online, spa scheduling software, beautician booking page, salon booking app india, hair salon scheduling',
     ogTitle: 'Your salon runs on appointments. Let Meeticulous book them.',
     ogDescription: 'Clients book haircuts, facials and bridal appointments, pay an advance and get WhatsApp reminders — automatically. The booking page every salon in India should have.',
@@ -575,7 +575,7 @@ export default function SalonPage() {
                   <div className="font-heading text-lg font-bold">{PREMIUM_PLAN.name}</div>
                   <span className="rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white" style={{ background: 'var(--ca-accent)' }}>Recommended</span>
                 </div>
-                <p className="relative mt-1 text-sm text-white/60">Keep every rupee. Automate the rest.</p>
+                <p className="relative mt-1 text-sm text-white/60">0% Meeticulous platform commission. Automate the rest.</p>
                 <div className="relative mt-6 flex items-end gap-1">
                   <span className="pb-1.5 text-2xl font-bold" style={{ color: 'var(--ca-accent)' }}>₹</span>
                   <span className="font-heading text-5xl font-black tracking-tight" style={{ color: 'var(--ca-accent)' }}>{yearly ? Math.round(PREMIUM_PLAN.yearly / 12) : PREMIUM_PLAN.monthly}</span>

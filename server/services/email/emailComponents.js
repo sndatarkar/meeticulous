@@ -141,7 +141,7 @@ function heroBand(theme, { kick, big, sub, h2 } = {}) {
   </td></tr></table>`;
 }
 
-/** Two-column comparison (e.g. 5% vs 0%). Right column is the "win" (accent). */
+/** Two-column comparison (e.g. 9% vs 0%). Right column is the "win" (accent). */
 function compareRow(theme, { leftLabel, leftPct, leftCap, rightLabel, rightPct, rightCap } = {}) {
   const cell = (label, pct, cap, win) => `<td width="50%" valign="top" style="padding:0 5px;">
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:1px solid ${win ? theme.accent : '#F1DCE1'};background:${win ? theme.tint : '#ffffff'};border-radius:10px;"><tr><td align="center" style="padding:15px 10px;">

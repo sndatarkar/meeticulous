@@ -508,7 +508,7 @@ export default function BusinessConsultants() {
   const canonical = `${SITE_URL}/for/business-consultant`;
   const seo = {
     title: 'Appointment Booking Software for Consultants & Advisory Firms | Meeticulous',
-    description: 'Meeticulous is appointment booking software for business consultants and advisory firms in India. Let clients book advisory calls and paid discovery sessions online — fees collected upfront, WhatsApp reminders, GST invoices, 0% commission. Start free.',
+    description: 'Meeticulous is appointment booking software for business consultants and advisory firms in India. Let clients book advisory calls and paid discovery sessions online — fees collected upfront, WhatsApp reminders, GST invoices, 0% commission on Pro. Start free.',
     keywords: 'appointment booking software for consultants, consultant scheduling software india, book advisory call online, management consultant booking page, paid discovery call scheduling, business advisory appointment software',
     ogTitle: 'Make Every Meeting Easier — Booking Software for Consultants',
     ogDescription: 'Let clients book advisory calls, pay upfront over UPI and get WhatsApp reminders — automatically. A professional booking page for consultants & advisory firms in India. Free forever, no card required.',
@@ -830,7 +830,7 @@ export default function BusinessConsultants() {
                     </div>
                     {yearly && <span className="rounded-full px-2.5 py-0.5 text-xs font-bold text-white" style={{ background: 'var(--ca-accent)' }}>Save {PREMIUM_ANNUAL_SAVE_PCT}%</span>}
                   </div>
-                  <p className="mt-1 text-sm text-neutral-500">Keep every rupee. Automate the rest.</p>
+                  <p className="mt-1 text-sm text-neutral-500">0% Meeticulous platform commission. Automate the rest.</p>
                   <div className="mt-6 flex items-end gap-1">
                     <span className="pb-1.5 text-2xl font-bold" style={{ color: 'var(--ca-primary)' }}>₹</span>
                     <span className="font-heading text-5xl font-extrabold tracking-tight" style={{ color: 'var(--ca-primary)' }}>{yearly ? Math.round(PREMIUM_PLAN.yearly / 12) : PREMIUM_PLAN.monthly}</span>
@@ -887,7 +887,7 @@ export default function BusinessConsultants() {
                 { icon: ShieldCheck, title: 'Razorpay', sub: 'Every payment signature-verified on our servers.' },
                 { icon: Landmark, title: 'Hosted in India', sub: 'Your practice data runs on servers in Mumbai.' },
                 { icon: Lock, title: 'DPDP 2023', sub: "Operated under India's data protection law." },
-                { icon: BadgePercent, title: '0% commission', sub: 'On Pro — keep every rupee you earn.' },
+                { icon: BadgePercent, title: '0% commission', sub: 'Meeticulous platform commission on paid appointments, on Pro.' },
               ].map((it) => (
                 <div key={it.title} className="flex items-start gap-3">
                   <span className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-lg text-white" style={{ background: 'var(--ca-primary)' }}>

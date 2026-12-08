@@ -100,7 +100,7 @@ const TOOLS = [
 // Impact stat cards (middle one dark-highlighted).
 const METRICS = [
   { v: '24/7', l: 'Appointments, day or night', note: 'Your booking page never sleeps — patients reserve slots any time.' },
-  { v: '0%', l: 'Commission on Pro', note: 'Keep every rupee you earn — no cut on your consult fees.' },
+  { v: '0%', l: 'Commission on Pro', note: 'No Meeticulous platform commission on your consult fees.' },
   { v: '₹0', l: 'To get started', note: 'Free forever plan — no card, no lock-in.' },
   { v: 'GST', l: 'Invoices, automatic', note: 'A tax invoice generated for every paid appointment.' },
 ];
@@ -126,7 +126,7 @@ const TRUST_STRIP = [
   { icon: Lock, value: 'Razorpay', label: 'Every payment signature-verified on our servers' },
   { icon: Landmark, value: 'Hosted in India', label: 'Your clinic data runs on servers in Mumbai' },
   { icon: ShieldCheck, value: 'DPDP 2023', label: "Operated under India's data protection law" },
-  { icon: BadgePercent, value: '0% commission', label: 'On Pro — keep every rupee' },
+  { icon: BadgePercent, value: '0%', label: 'Meeticulous platform commission on Pro' },
 ];
 
 const FAQ = [
@@ -236,7 +236,7 @@ export default function GeneralPhysicians() {
   const canonical = `${SITE_URL}/for/doctors`;
   const seo = {
     title: 'Appointment Booking Software for Doctors & Clinics | Meeticulous',
-    description: 'Meeticulous is appointment booking software for doctors, general physicians and clinics in India. Let patients book consultations online — fees collected upfront, WhatsApp reminders, GST invoices, tele-medicine, 0% commission. Start free.',
+    description: 'Meeticulous is appointment booking software for doctors, general physicians and clinics in India. Let patients book consultations online — fees collected upfront, WhatsApp reminders, GST invoices, tele-medicine, 0% commission on Pro. Start free.',
     keywords: 'appointment booking software for doctors, clinic scheduling software india, book doctor appointment online, general physician booking page, tele-medicine appointment booking, clinic appointment system india',
     ogTitle: 'Book More Consultations — Appointment Software for Clinics',
     ogDescription: 'Patients book consultations, pay upfront over UPI and get WhatsApp reminders — automatically. A clean booking page for doctors and clinics in India. Free forever, no card required.',
@@ -550,7 +550,7 @@ export default function GeneralPhysicians() {
                   <div className="font-heading text-lg font-bold">{PREMIUM_PLAN.name}</div>
                   <span className="rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white" style={{ background: 'var(--ca-primary)' }}>Recommended</span>
                 </div>
-                <p className="mt-1 text-sm text-slate-500">Keep every rupee. Automate the rest.</p>
+                <p className="mt-1 text-sm text-slate-500">0% Meeticulous platform commission. Automate the rest.</p>
                 <div className="mt-6 flex items-end gap-1">
                   <span className="pb-1.5 text-2xl font-bold" style={{ color: 'var(--ca-primary)' }}>₹</span>
                   <span className="font-heading text-5xl font-extrabold tracking-tight" style={{ color: 'var(--ca-primary)' }}>{yearly ? Math.round(PREMIUM_PLAN.yearly / 12) : PREMIUM_PLAN.monthly}</span>

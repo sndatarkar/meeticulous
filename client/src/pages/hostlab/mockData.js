@@ -137,9 +137,8 @@ const BK = [
   [-30, 15, 0, 5, 1, 'completed', 'paid'],
 ];
 
-// Pro is ₹999 a year at 0% commission; Starter is 5%. One constant, so the
-// two cannot drift apart again.
-export const COMMISSION_RATE = host.plan === 'premium' ? 0 : 0.05;
+// Pro is ₹1,199 a year (GST incl.) at 0% commission; Starter is 9%.
+export const COMMISSION_RATE = host.plan === 'premium' ? 0 : 0.09;
 
 export const bookings = BK.map(([d, h, m, ci, si, status, payment], i) => {
   const client = clients[ci];
@@ -231,11 +230,8 @@ export const revenueByMonth = [
   { month: 'Oct', revenue: 68_400, bookings: 40 },
   { month: 'Nov', revenue: 84_950, bookings: 48 },
 ];
-// Pro is ₹999 a YEAR ex-GST (₹1,179 incl), or ₹199 a month (₹235 incl) — see
-// client/src/pages/Pricing.jsx, which is the authority. The prototype called it
-// "₹999 a month" in two places and then compared ONE month's commission against
-// it, overstating Pro's cost by twelve. Starter is free and takes 5%.
-export const PRO_YEARLY = 999;
+// Canonical Pro annual price (₹1,199/yr GST-inclusive) and monthly price (₹199/mo). Starter is free with 9% commission.
+export const PRO_YEARLY = 1199;
 export const YEAR_REVENUE = revenueByMonth.reduce((n, m) => n + m.revenue, 0);
 
 export const funnel = {

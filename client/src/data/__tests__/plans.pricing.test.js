@@ -3,6 +3,9 @@ import {
   ALL_PLANS, FREE_PLAN, PREMIUM_PLAN, PAID_PLANS, FOUNDING,
   PLAN_COLUMNS, PLAN_MATRIX, PREMIUM_PLAN_USD, PREMIUM_YEARLY_PER_MONTH,
   PREMIUM_ANNUAL_SAVING, PREMIUM_ANNUAL_SAVE_PCT, PREMIUM_PER_DAY,
+  STARTER_COMMISSION_RATE, STARTER_COMMISSION_PCT, PRO_COMMISSION_RATE,
+  PREMIUM_YEARLY_MONTHLY_EQUIV, PRO_MONTHLY_BREAKEVEN, PRO_ANNUAL_BREAKEVEN,
+  PLATFORM_FEE_INR, PLATFORM_FEE_FLOOR_INR, PLATFORM_FEE_LABEL,
 } from "../plans";
 
 describe("plan data", () => {
@@ -113,9 +116,10 @@ describe("pricing v2", () => {
     expect(row("Commission on products, courses & memberships")).toMatchObject({ free: "12%", premium: "4%" });
   });
 
-  it("the booking fee row says it is GST-inclusive, floored at ₹300, appointments only", () => {
-    const fee = row("Booking fee your guest pays");
+  it("the Platform Fee row says it is GST-inclusive, floored at ₹300, appointments only", () => {
+    const fee = row("Platform Fee your guest pays");
     expect(fee.free).toBe(fee.premium);
+    expect(fee.free).toMatch(/Platform Fee/);
     expect(fee.free).toMatch(/GST included/);
     expect(fee.free).toMatch(/none under ₹300/);
     expect(fee.free).not.toMatch(/\+ GST/);
@@ -133,5 +137,18 @@ describe("pricing v2", () => {
     const labels = rows.map((r) => r.label.toLowerCase());
     expect(labels.some((l) => l.includes("calendar"))).toBe(false);
     expect(labels.some((l) => l.includes("explore"))).toBe(false);
+  });
+
+  it("derives canonical break-even thresholds and Platform Fee config", () => {
+    expect(STARTER_COMMISSION_RATE).toBe(0.09);
+    expect(STARTER_COMMISSION_PCT).toBe(9);
+    expect(PRO_COMMISSION_RATE).toBe(0);
+    expect(PREMIUM_YEARLY_MONTHLY_EQUIV).toBe(99.92);
+    expect(PRO_MONTHLY_BREAKEVEN).toBe(2212);
+    expect(PRO_ANNUAL_BREAKEVEN).toBe(1111);
+    expect(PLATFORM_FEE_INR).toBe(10);
+    expect(PLATFORM_FEE_FLOOR_INR).toBe(300);
+    expect(PLATFORM_FEE_LABEL).toBe("Platform Fee");
+    expect(JSON.stringify(ALL_PLANS).toLowerCase()).not.toContain("keep every rupee");
   });
 });

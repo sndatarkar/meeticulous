@@ -16,6 +16,8 @@
 // reviewer can't be shown a total that doesn't add up.
 // ─────────────────────────────────────────────────────────────────────────────
 
+import { STARTER_COMMISSION_RATE, PREMIUM_PLAN } from '../../data/plans';
+
 /* ── Money (30 days) ───────────────────────────────────────────────────── */
 const SERVICE_REVENUE = 99_000;
 const PRODUCT_REVENUE = 34_291;
@@ -23,8 +25,8 @@ const GROSS = SERVICE_REVENUE + PRODUCT_REVENUE;
 const PAID_BOOKINGS = 79;
 
 // A free host pays 9%; Pro pays 0% and ₹1,199/year. Both are real plan terms.
-const COMMISSION_RATE = 0.05;
-const PRO_PRICE = 1_179;
+const COMMISSION_RATE = STARTER_COMMISSION_RATE;
+const PRO_PRICE = PREMIUM_PLAN.yearly;
 
 const platformFee = 0;                                  // Pro: flat fee, no per-booking cut
 const commission = Math.round(GROSS * COMMISSION_RATE); // what a FREE host would pay

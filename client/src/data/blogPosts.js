@@ -1441,11 +1441,11 @@ export const BLOG_POSTS = [
         "rows": [
           [
             "Meeticulous",
-            "Yes, 5% per paid booking",
-            "₹399 (Pro, GST included)",
+            "Yes, 9% per paid booking",
+            "₹199 (Pro, GST included)",
             "Yes, via Razorpay",
             "Yes, plus email",
-            "5% free plan, 0% Pro",
+            "9% free plan, 0% Pro",
             "Yes"
           ],
           [
@@ -1527,7 +1527,7 @@ export const BLOG_POSTS = [
       "h2": "2. Meeticulous: best for solo professionals paid by UPI"
     },
     {
-      "p": "Meeticulous is an India-first booking page for coaches, therapists, tutors, trainers, consultants, doctors and salons. Clients pick a slot, verify by phone OTP and pay upfront by UPI, card or netbanking through Razorpay; the booking confirms on payment. Email and WhatsApp confirmations and reminders, two-way Google Calendar sync, Google Meet links and GST invoices are included. The free plan has no subscription and takes 5% per paid booking; Pro is ₹399 a month or ₹3,599 a year, GST included, with 0% commission. Razorpay's gateway fee of about 2.4% applies on both. Limits: no multi-staff calendars, rupee payments only, and no recurring or subscription billing."
+      "p": "Meeticulous is an India-first booking page for coaches, therapists, tutors, trainers, consultants, doctors and salons. Clients pick a slot, verify by phone OTP and pay upfront by UPI, card or netbanking through Razorpay; the booking confirms on payment. Email and WhatsApp confirmations and reminders, two-way Google Calendar sync, Google Meet links and GST invoices are included. The free plan has no subscription and takes a 9% Meeticulous platform commission per paid booking; Pro is ₹199 a month or ₹1,199 a year, GST included, with 0% commission on appointments. Razorpay's gateway fee of about 2.4% applies on both. Limits: no multi-staff calendars, rupee payments only, and no recurring or subscription billing."
     },
     {
       "h2": "3. Calendly: best free scheduler for meetings and global clients"
@@ -1581,7 +1581,7 @@ export const BLOG_POSTS = [
       "h2": "Free appointment booking apps in India: what free really includes"
     },
     {
-      "p": "Every app here has a free option, but free means different things. Calendly Free has one event type. Zoho Bookings Free has one user. Setmore Free covers 4 users but no SMS. Picktime Free takes only PayPal. Appointy Free caps you at 100 appointments a month. Cal.com Free includes payments, but through Stripe and PayPal only. Meeticulous's free plan includes UPI payments and WhatsApp reminders and charges 5% only on paid bookings. Topmate charges nothing until you sell. Pick the free plan whose limit you are least likely to hit."
+      "p": "Every app here has a free option, but free means different things. Calendly Free has one event type. Zoho Bookings Free has one user. Setmore Free covers 4 users but no SMS. Picktime Free takes only PayPal. Appointy Free caps you at 100 appointments a month. Cal.com Free includes payments, but through Stripe and PayPal only. Meeticulous's free plan includes UPI payments and WhatsApp reminders and takes a 9% platform commission only on paid bookings. Topmate charges nothing until you sell. Pick the free plan whose limit you are least likely to hit."
     },
     {
       "h2": "Where Meeticulous fits, and where it doesn't"
@@ -1597,7 +1597,7 @@ export const BLOG_POSTS = [
         },
         {
           "q": "Is there a free appointment booking app in India?",
-          "a": "Yes. As of October 2026, Calendly, Cal.com, Zoho Bookings, Setmore, Picktime and Appointy all have free plans, and Meeticulous's free plan has no subscription and takes 5% only on paid bookings. Limits differ: Calendly Free allows one event type, Zoho Free one user, and Appointy Free 100 appointments a month."
+          "a": "Yes. As of October 2026, Calendly, Cal.com, Zoho Bookings, Setmore, Picktime and Appointy all have free plans, and Meeticulous's free plan has no subscription and takes a 9% platform commission only on paid bookings. Limits differ: Calendly Free allows one event type, Zoho Free one user, and Appointy Free 100 appointments a month."
         },
         {
           "q": "Which appointment booking apps accept UPI?",
@@ -1609,7 +1609,7 @@ export const BLOG_POSTS = [
         },
         {
           "q": "Do I pay GST on a booking app subscription in India?",
-          "a": "Usually yes, at 18%. Foreign tools such as Calendly say they charge GST to certain customers in India; if you are GST-registered and add your GSTIN, you typically pay it yourself under reverse charge and may claim input tax credit. Meeticulous's ₹399 Pro price already includes GST."
+          "a": "Usually yes, at 18%. Foreign tools such as Calendly say they charge GST to certain customers in India; if you are GST-registered and add your GSTIN, you typically pay it yourself under reverse charge and may claim input tax credit. Meeticulous's Pro price (₹199 a month or ₹1,199 a year) already includes GST."
         },
         {
           "q": "Is Zoho Bookings or Calendly better for India?",
@@ -2200,18 +2200,18 @@ export const BLOG_POSTS = [
             "6.3%"
           ],
           [
-            "Meeticulous free plan (5% commission)",
+            "Meeticulous free plan (9% commission)",
             "₹0",
-            "₹1,500 + about ₹720",
-            "₹2,220",
-            "7.4%"
+            "₹2,700 + about ₹720",
+            "₹3,420",
+            "11.4%"
           ],
           [
             "Meeticulous Pro",
-            "₹399",
+            "₹199",
             "about ₹720",
-            "₹1,119",
-            "3.7%"
+            "₹919",
+            "3.1%"
           ]
         ]
       }
@@ -2223,7 +2223,7 @@ export const BLOG_POSTS = [
       "h2": "If you mainly need paid 1:1 bookings in rupees"
     },
     {
-      "p": "Calendly is a strong scheduler, especially for teams that work in dollars. If your clients are in India and pay in rupees, Meeticulous was built for that case. Clients book at meeticulous.com/yourname and pay upfront by UPI, card or netbanking through Razorpay, and the booking confirms on payment. Confirmations and reminders go out on email and WhatsApp, and it syncs both ways with Google Calendar and creates Google Meet links. The free plan has no subscription and takes 5% per paid booking; Pro is ₹399 a month or ₹3,599 a year, GST included, with 0% commission. Razorpay's gateway fee of about 2.4% applies on both. It does not do multi-staff calendars or charge in foreign currencies. See [pricing](/pricing) or the [Calendly alternative](/compare/calendly-alternative) page for a side-by-side."
+      "p": "Calendly is a strong scheduler, especially for teams that work in dollars. If your clients are in India and pay in rupees, Meeticulous was built for that case. Clients book at meeticulous.com/yourname and pay upfront by UPI, card or netbanking through Razorpay, and the booking confirms on payment. Confirmations and reminders go out on email and WhatsApp, and it syncs both ways with Google Calendar and creates Google Meet links. The free plan has no subscription and takes a 9% Meeticulous platform commission per paid booking; Pro is ₹199 a month or ₹1,199 a year, GST included, with 0% commission on appointments. Razorpay's gateway fee of about 2.4% applies on both. It does not do multi-staff calendars or charge in foreign currencies. See [pricing](/pricing) or the [Calendly alternative](/compare/calendly-alternative) page for a side-by-side."
     },
     {
       "p": "Comparing more tools? Our [best appointment booking apps in India](/blog/best-appointment-booking-apps-india) list puts Calendly, Zoho Bookings, Cal.com, Setmore and others in one ₹ table. If you sell sessions on Topmate, see [Topmate's commission and fees](/blog/topmate-commission)."
@@ -2430,14 +2430,14 @@ export const BLOG_POSTS = [
           [
             "Meeticulous free plan",
             "₹0",
-            "₹1,200 commission (5%) + about ₹576 gateway",
-            "about ₹1,776"
+            "₹2,160 commission (9%) + about ₹576 gateway",
+            "about ₹2,736"
           ],
           [
             "Meeticulous Pro",
-            "₹399",
+            "₹199",
             "about ₹576 gateway",
-            "about ₹975"
+            "about ₹775"
           ]
         ]
       }
@@ -2459,7 +2459,7 @@ export const BLOG_POSTS = [
       "h2": "How Meeticulous handles UPI at booking"
     },
     {
-      "p": "Meeticulous is an India-first booking page. Clients choose a slot at meeticulous.com/yourname, verify their phone by OTP, and pay upfront by UPI, card or netbanking through Razorpay. The booking confirms automatically on payment, and email and WhatsApp confirmations and reminders follow. It syncs both ways with Google Calendar and creates Google Meet links. The free plan has no subscription and takes 5% per paid booking; Pro is ₹399 a month (GST included) with 0% commission. Razorpay's gateway fee of about 2.4% applies on both. It works in rupees only and does not offer multi-staff calendars. See how [payments](/features/payments) work, or the [Calendly alternative](/compare/calendly-alternative) comparison."
+      "p": "Meeticulous is an India-first booking page. Clients choose a slot at meeticulous.com/yourname, verify their phone by OTP, and pay upfront by UPI, card or netbanking through Razorpay. The booking confirms automatically on payment, and email and WhatsApp confirmations and reminders follow. It syncs both ways with Google Calendar and creates Google Meet links. The free plan has no subscription and takes a 9% Meeticulous platform commission per paid booking; Pro is ₹199 a month (GST included) with 0% commission on appointments. Razorpay's gateway fee of about 2.4% applies on both. It works in rupees only and does not offer multi-staff calendars. See how [payments](/features/payments) work, or the [Calendly alternative](/compare/calendly-alternative) comparison."
     },
     {
       "faq": [
@@ -2726,9 +2726,9 @@ export const BLOG_POSTS = [
           ],
           [
             "Meeticulous, free plan",
-            "₹50 (5%)",
+            "₹90 (9%)",
             "about ₹24 (Razorpay)",
-            "about ₹926",
+            "about ₹886",
             "None"
           ],
           [
@@ -2736,19 +2736,19 @@ export const BLOG_POSTS = [
             "₹0",
             "about ₹24 (Razorpay)",
             "about ₹976",
-            "₹399 (GST included)"
+            "₹199 a month (GST included)"
           ]
         ]
       }
     },
     {
-      "p": "Pro's ₹399 pays for itself once you bill about ₹8,000 a month compared with the 5% free plan. Run your own numbers in the [earnings calculator](/earnings-calculator)."
+      "p": "Pro at ₹199 a month pays for itself once you bill about ₹2,212 a month compared with the 9% free plan; on the ₹1,199 yearly plan the line is about ₹1,111 a month. Run your own numbers in the [earnings calculator](/earnings-calculator)."
     },
     {
       "h2": "Where Meeticulous fits"
     },
     {
-      "p": "Meeticulous is a booking page for Indian professionals who already have clients and want to keep more of each fee. Clients book at meeticulous.com/yourname and pay upfront by UPI, card or netbanking through Razorpay, and the booking confirms on payment. You get email and WhatsApp confirmations and reminders, two-way Google Calendar sync, Google Meet links and GST invoices. The free plan takes 5% per paid booking with no subscription; Pro is ₹399 a month or ₹3,599 a year, GST included, with 0% commission. Razorpay's gateway fee of about 2.4% applies to both. It is India-focused (rupee payments only) and has no multi-staff calendars. See [pricing](/pricing) or the full [Topmate vs Meeticulous](/compare/topmate-alternative) comparison, and our [best appointment booking apps in India](/blog/best-appointment-booking-apps-india) list for other options."
+      "p": "Meeticulous is a booking page for Indian professionals who already have clients and want to keep more of each fee. Clients book at meeticulous.com/yourname and pay upfront by UPI, card or netbanking through Razorpay, and the booking confirms on payment. You get email and WhatsApp confirmations and reminders, two-way Google Calendar sync, Google Meet links and GST invoices. The free plan takes a 9% Meeticulous platform commission per paid booking with no subscription; Pro is ₹199 a month or ₹1,199 a year, GST included, with 0% commission on appointments. Razorpay's gateway fee of about 2.4% applies to both. It is India-focused (rupee payments only) and has no multi-staff calendars. See [pricing](/pricing) or the full [Topmate vs Meeticulous](/compare/topmate-alternative) comparison, and our [best appointment booking apps in India](/blog/best-appointment-booking-apps-india) list for other options."
     },
     {
       "faq": [
@@ -3512,7 +3512,7 @@ export const BLOG_POSTS = [
       }
     },
     {
-      "p": "Add platform commission if you pay one. If Ananya also paid a 5% commission per booking, her total fee would be 7.36%, and ₹1,650 ÷ 0.9264 gives about ₹1,781. She would publish ₹1,800. At around ₹8,000 a month in bookings, a flat monthly plan usually costs less than a 5% commission, so check which plan fits your volume."
+      "p": "Add platform commission if you pay one. If Ananya also paid a 9% commission per booking, her total fee would be 11.36%, and ₹1,650 ÷ 0.8864 gives about ₹1,861. She would publish ₹1,900. Above about ₹2,212 a month in bookings, a flat ₹199 monthly plan costs less than a 9% commission, so check which plan fits your volume."
     },
     {
       "h2": "Consultation fee kitna lena chahiye? Public ₹ benchmarks"
@@ -3619,7 +3619,7 @@ export const BLOG_POSTS = [
       "h2": "Where Meeticulous fits"
     },
     {
-      "p": "Once you have a fee, publish it. On Meeticulous each service has a fixed price on your booking page, and [clients pay upfront by UPI](/blog/advance-payment-for-appointments), card or netbanking through Razorpay before the slot is confirmed. The free Starter plan charges 5% only on paid bookings. Pro is ₹399 a month with 0% commission. Razorpay's gateway fee of about 2.4% applies on both. Compare the plans on the [pricing page](/pricing) or estimate your take-home with the [earnings calculator](/earnings-calculator)."
+      "p": "Once you have a fee, publish it. On Meeticulous each service has a fixed price on your booking page, and [clients pay upfront by UPI](/blog/advance-payment-for-appointments), card or netbanking through Razorpay before the slot is confirmed. The free Starter plan takes a 9% platform commission only on paid bookings. Pro is ₹199 a month with 0% commission on appointments. Razorpay's gateway fee of about 2.4% applies on both. Compare the plans on the [pricing page](/pricing) or estimate your take-home with the [earnings calculator](/earnings-calculator)."
     },
     {
       "h2": "Consultation fees FAQs"
@@ -4407,7 +4407,7 @@ export const BLOG_POSTS = [
       "h2": "Where Meeticulous fits"
     },
     {
-      "p": "On Meeticulous you list each coaching offer, such as a clarity call or a paid first session, as a fixed-price service on your booking page. Clients pick a slot, pay upfront by UPI, card or netbanking through Razorpay, and the booking confirms on payment with a Google Meet link and WhatsApp reminders. Pro adds a client CRM with notes and history. It does not run recurring billing, so monthly retainers are collected as separate payments. See how it works for [life coaches](/for/life-coaches). The free plan charges 5% only on paid bookings; Pro is ₹399 a month with 0% commission, plus Razorpay's fee of about 2.4% on both."
+      "p": "On Meeticulous you list each coaching offer, such as a clarity call or a paid first session, as a fixed-price service on your booking page. Clients pick a slot, pay upfront by UPI, card or netbanking through Razorpay, and the booking confirms on payment with a Google Meet link and WhatsApp reminders. Pro adds a client CRM with notes and history. It does not run recurring billing, so monthly retainers are collected as separate payments. See how it works for [life coaches](/for/life-coaches). The free plan takes a 9% platform commission only on paid bookings; Pro is ₹199 a month with 0% commission on appointments, plus Razorpay's fee of about 2.4% on both."
     },
     {
       "h2": "Coaching pricing FAQs"
@@ -4651,7 +4651,7 @@ export const BLOG_POSTS = [
       "h2": "Where Meeticulous fits"
     },
     {
-      "p": "Meeticulous gives trainers a booking page with fixed-price services, so a client can pick a slot and pay by UPI, card or netbanking upfront. The booking confirms on payment, reminders go out on WhatsApp and email, and Google Calendar syncs both ways. It works for gym, home and online sessions. It does not run automatic recurring billing, so each month's pack is a fresh payment. See the setup for [fitness trainers](/for/fitness). The free Starter plan charges 5% only on paid bookings; Pro is ₹399 a month with 0% commission, and Razorpay's gateway fee of about 2.4% applies on both."
+      "p": "Meeticulous gives trainers a booking page with fixed-price services, so a client can pick a slot and pay by UPI, card or netbanking upfront. The booking confirms on payment, reminders go out on WhatsApp and email, and Google Calendar syncs both ways. It works for gym, home and online sessions. It does not run automatic recurring billing, so each month's pack is a fresh payment. See the setup for [fitness trainers](/for/fitness). The free Starter plan takes a 9% platform commission only on paid bookings; Pro is ₹199 a month with 0% commission on appointments, and Razorpay's gateway fee of about 2.4% applies on both."
     },
     {
       "h2": "Personal trainer charges FAQs"
@@ -5509,7 +5509,7 @@ export const BLOG_POSTS = [
       "p": "Meeticulous is built for the pay-at-booking model. You get a booking page at meeticulous.com/yourname with fixed-price services. Clients pay up-front through Razorpay by UPI, card or netbanking, and the booking confirms automatically once the payment succeeds. Confirmations and reminders go out on email and WhatsApp, and GST invoices are generated for you. You can read how it works on the [payments feature page](/features/payments)."
     },
     {
-      "p": "The free Starter plan charges 5% only on paid bookings. Pro costs ₹399 a month or ₹3,599 a year with 0% commission. Razorpay's gateway fee of about 2.4% applies on both. Compare the two on the [pricing page](/pricing). A [payment gateway](/glossary/payment-gateway) fee is unavoidable for automatic confirmation, so the real choice is how much of the admin you want to keep doing yourself."
+      "p": "The free Starter plan takes a 9% platform commission only on paid bookings. Pro costs ₹199 a month or ₹1,199 a year with 0% commission on appointments. Razorpay's gateway fee of about 2.4% applies on both. Compare the two on the [pricing page](/pricing). A [payment gateway](/glossary/payment-gateway) fee is unavoidable for automatic confirmation, so the real choice is how much of the admin you want to keep doing yourself."
     },
     {
       "faq": [
@@ -6170,7 +6170,7 @@ export const BLOG_POSTS = [
       "p": "Meeticulous was built around the two fixes with the strongest case: payment at booking and reminders. Clients book from your page at meeticulous.com/yourname, pay up-front by UPI, card or netbanking through Razorpay, and the booking confirms on payment. Confirmations and a 24-hour reminder go out by email and WhatsApp, and clients can reschedule or cancel from the link instead of disappearing. See how [booking notifications and reminders](/features/notifications) work."
     },
     {
-      "p": "The free Starter plan charges 5% only on paid bookings; Pro is ₹399 a month with 0% commission. Razorpay's gateway fee of about 2.4% applies on both. Details are on the [pricing page](/pricing)."
+      "p": "The free Starter plan takes a 9% platform commission only on paid bookings; Pro is ₹199 a month with 0% commission on appointments. Razorpay's gateway fee of about 2.4% applies on both. Details are on the [pricing page](/pricing)."
     },
     {
       "faq": [
@@ -6425,7 +6425,7 @@ export const BLOG_POSTS = [
       "h2": "Where Meeticulous fits"
     },
     {
-      "p": "Meeticulous gives you a booking page at meeticulous.com/yourname with fixed-price services. Clients book with a phone OTP, pay upfront through Razorpay by UPI, card or netbanking, and the booking confirms on payment. Confirmations and reminders go out on WhatsApp and email, Google Calendar syncs both ways, and online sessions get a Google Meet link automatically. See how [booking pages](/features/booking-pages) work, or [set up your page](/become-a-host) on the free Starter plan, which charges 5% only on paid bookings. Pro is ₹399 a month with 0% commission. Razorpay's gateway fee of about 2.4% applies on both plans."
+      "p": "Meeticulous gives you a booking page at meeticulous.com/yourname with fixed-price services. Clients book with a phone OTP, pay upfront through Razorpay by UPI, card or netbanking, and the booking confirms on payment. Confirmations and reminders go out on WhatsApp and email, Google Calendar syncs both ways, and online sessions get a Google Meet link automatically. See how [booking pages](/features/booking-pages) work, or [set up your page](/become-a-host) on the free Starter plan, which takes a 9% platform commission only on paid bookings. Pro is ₹199 a month with 0% commission on appointments. Razorpay's gateway fee of about 2.4% applies on both plans."
     },
     {
       "h2": "Online consultation business FAQs"
@@ -7354,7 +7354,7 @@ export const BLOG_POSTS = [
       "h2": "Two plans, not three: Starter and Pro"
     },
     {
-      "p": "The old three-tier ladder is gone. In its place are two public plans. Starter is free — unlimited services, unlimited bookings, unlimited categories, 24-hour reminders and [offline (in-person) appointments](/blog/refer-earn-studio-crm-offline-bookings) — with a 5% commission. Pro is ₹399/month or ₹3,599/year with zero commission plus the paid perks."
+      "p": "The old three-tier ladder is gone. In its place are two public plans. Starter is free — unlimited services, unlimited bookings, unlimited categories, 24-hour reminders and [offline (in-person) appointments](/blog/refer-earn-studio-crm-offline-bookings) — with a 9% Meeticulous platform commission on paid bookings. Pro is ₹199/month or ₹1,199/year with 0% commission on appointments plus the paid perks. These are today's prices, updated in late November 2026; when this update shipped, Starter took 5% and Pro was ₹399 a month."
     },
     {
       "table": {
@@ -7368,20 +7368,20 @@ export const BLOG_POSTS = [
           [
             "Starter",
             "₹0",
-            "5%",
+            "9%",
             "Getting booked and paid with no monthly fee"
           ],
           [
             "Pro",
-            "₹399/mo · ₹3,599/yr",
+            "₹199/mo · ₹1,199/yr",
             "0%",
-            "High-volume hosts who want to keep every rupee"
+            "High-volume hosts who want 0% commission on appointments"
           ]
         ]
       }
     },
     {
-      "p": "Only the two things with real marginal cost stay capped on the free plan: digital products (storage) and AI generations (model spend). The 5% commission is what lets the free plan stay genuinely useful instead of a crippled trial. If you want to understand why zero-commission sits behind a paid tier, we wrote about [the 0% commission bet](/blog/zero-commission-bet)."
+      "p": "Only the two things with real marginal cost stay capped on the free plan: digital products (storage) and AI generations (model spend). The commission is what lets the free plan stay genuinely useful instead of a crippled trial. If you want to understand why zero-commission sits behind a paid tier, we wrote about [the 0% commission bet](/blog/zero-commission-bet)."
     },
     {
       "p": "Two changes make Starter more generous than a typical free tier. The free plan now keeps a Client CRM of your 10 most recent clients instead of blocking it entirely, and WhatsApp reminders come with a two-month free grace period before falling back to email. Reminders are one of the highest-leverage things a booking tool does: controlled studies find automated appointment reminders cut no-shows by roughly a third ([JAMA](https://jamanetwork.com/journals/jama/fullarticle/388161))."
@@ -7435,11 +7435,11 @@ export const BLOG_POSTS = [
       "faq": [
         {
           "q": "How much does Meeticulous cost?",
-          "a": "Meeticulous has two plans. Starter is free with a 5% commission and includes unlimited services, bookings, categories, 24-hour reminders and offline appointments. Pro is ₹399/month or ₹3,599/year (GST inclusive) with zero commission."
+          "a": "Meeticulous has two plans. Starter is free with a 9% Meeticulous platform commission on paid bookings and includes unlimited services and bookings. Pro is ₹199/month or ₹1,199/year (GST inclusive) with 0% commission on appointments."
         },
         {
           "q": "What is the difference between Starter and Pro?",
-          "a": "Starter is free and charges a 5% commission on earnings. Pro removes the commission entirely for a flat monthly or yearly fee and adds paid perks. Both include unlimited services and bookings."
+          "a": "Starter is free and charges a 9% Meeticulous platform commission on paid bookings. Pro takes 0% commission on appointments for a flat monthly or yearly fee and adds paid perks. Both include unlimited services and bookings."
         },
         {
           "q": "Is the free plan actually usable?",
@@ -7661,7 +7661,7 @@ export const BLOG_POSTS = [
       "h2": "Sending confirmations automatically with Meeticulous"
     },
     {
-      "p": "On Meeticulous, a client books from your page at meeticulous.com/yourname and pays up front by UPI, card or netbanking through Razorpay. The booking confirms automatically when the payment goes through, and the client gets an email and WhatsApp confirmation with the date, time, place or auto-generated Google Meet link. Reminders, reschedule and cancel links follow from the same booking. See how the [booking notifications](/features/notifications) work. The free Starter plan charges 5% per paid booking only, and you can [create your booking page](/become-a-host) in a few minutes."
+      "p": "On Meeticulous, a client books from your page at meeticulous.com/yourname and pays up front by UPI, card or netbanking through Razorpay. The booking confirms automatically when the payment goes through, and the client gets an email and WhatsApp confirmation with the date, time, place or auto-generated Google Meet link. Reminders, reschedule and cancel links follow from the same booking. See how the [booking notifications](/features/notifications) work. The free Starter plan takes a 9% platform commission per paid booking only, and you can [create your booking page](/become-a-host) in a few minutes."
     },
     {
       "faq": [
@@ -8516,7 +8516,7 @@ export const BLOG_POSTS = [
       "p": "An away message without a next step tells the customer to wait. Many will message the next business on their list instead. A [booking link](/glossary/booking-link) gives them something to do while you are offline: see open slots, pick one, and pay. For more on handling the whole flow on WhatsApp, read [how to manage appointments on WhatsApp](/blog/manage-appointments-on-whatsapp), and use the [WhatsApp appointment reminder templates](/blog/appointment-reminder-templates) once the booking is in."
     },
     {
-      "p": "On Meeticulous, your [booking page](/features/booking-pages) lives at meeticulous.com/yourname. Clients pick a slot, verify with a phone OTP and pay up front by UPI, card or netbanking, with no app to download. The booking confirms on payment and the client gets email and WhatsApp confirmations and a reminder. That is the link to paste at the end of every template above. The free Starter plan has no monthly fee and charges 5% per paid booking only. Add the same link as a Book button on Google too, using [this Google Business Profile guide](/blog/book-button-google-business-profile)."
+      "p": "On Meeticulous, your [booking page](/features/booking-pages) lives at meeticulous.com/yourname. Clients pick a slot, verify with a phone OTP and pay up front by UPI, card or netbanking, with no app to download. The booking confirms on payment and the client gets email and WhatsApp confirmations and a reminder. That is the link to paste at the end of every template above. The free Starter plan has no monthly fee and takes a 9% platform commission per paid booking only. Add the same link as a Book button on Google too, using [this Google Business Profile guide](/blog/book-button-google-business-profile)."
     },
     {
       "faq": [
@@ -9904,7 +9904,7 @@ export const BLOG_POSTS = [
       "h2": "Sending appointment reminders automatically with Meeticulous"
     },
     {
-      "p": "Copying templates every evening works until a busy week. On Meeticulous, clients book and pay up front from your page, and each booking gets an email and WhatsApp confirmation plus a [WhatsApp reminder](/glossary/whatsapp-reminder), with a 24-hour reminder included on the free plan. Reschedule and cancel links come with every booking, and online sessions get an auto-generated Google Meet link. See how [booking notifications](/features/notifications) work. The free Starter plan charges 5% per paid booking only; Pro is ₹399 a month with 0% commission."
+      "p": "Copying templates every evening works until a busy week. On Meeticulous, clients book and pay up front from your page, and each booking gets an email and WhatsApp confirmation plus a [WhatsApp reminder](/glossary/whatsapp-reminder), with a 24-hour reminder included on the free plan. Reschedule and cancel links come with every booking, and online sessions get an auto-generated Google Meet link. See how [booking notifications](/features/notifications) work. The free Starter plan takes a 9% platform commission per paid booking only; Pro is ₹199 a month with 0% commission on appointments."
     },
     {
       "faq": [
@@ -10992,7 +10992,7 @@ export const BLOG_POSTS = [
       "p": "If you need a booking page to put in your bio, [Meeticulous booking pages](/features/booking-pages) give you a link at meeticulous.com/yourname. You list services with fixed prices, clients pick a slot and pay up-front through Razorpay by UPI, card or netbanking, and the booking confirms automatically on payment. Clients book with a phone OTP and do not need to download an app. Confirmations and reminders go out on WhatsApp and email, and rescheduling and cancellation are built in."
     },
     {
-      "p": "The free Starter plan charges 5% only on paid bookings. Pro costs ₹399 a month with 0% commission. Razorpay's gateway fee of about 2.4% applies on both. See [pricing](/pricing) for details."
+      "p": "The free Starter plan takes a 9% platform commission only on paid bookings. Pro costs ₹199 a month with 0% commission on appointments. Razorpay's gateway fee of about 2.4% applies on both. See [pricing](/pricing) for details."
     },
     {
       "faq": [
@@ -11219,7 +11219,7 @@ export const BLOG_POSTS = [
       "p": "If you need a booking page to link, [Meeticulous booking pages](/features/booking-pages) give you one at meeticulous.com/yourname. You list services with fixed prices, the client picks a slot in your availability and pays up-front through Razorpay by UPI, card or netbanking, and the booking confirms automatically on payment. Clients get WhatsApp and email confirmations and reminders, can reschedule from the link, and book with a phone OTP without downloading an app. Two-way Google Calendar sync keeps your Google slots and offline appointments from clashing."
     },
     {
-      "p": "The free Starter plan charges 5% only on paid bookings. Pro is ₹399 a month with 0% commission. Razorpay's gateway fee of about 2.4% applies on both. Details are on the [pricing page](/pricing)."
+      "p": "The free Starter plan takes a 9% platform commission only on paid bookings. Pro is ₹199 a month with 0% commission on appointments. Razorpay's gateway fee of about 2.4% applies on both. Details are on the [pricing page](/pricing)."
     },
     {
       "faq": [
@@ -16061,7 +16061,7 @@ export const BLOG_POSTS = [
         "steps": [
           "A client picks a slot on your link and pays over [UPI](https://www.npci.org.in/what-we-do/upi/product-overview), card, or netbanking.",
           "The payment is captured and verified on our server against Razorpay — never trusted from the browser.",
-          "We snapshot the price and compute your share: your listed price, minus a small platform fee, minus commission if you are on the free plan, minus the statutory bits.",
+          "We snapshot the price and compute your share: your listed price, minus commission if you are on the free plan, minus the gateway charge and the statutory bits. The Platform Fee is paid by the guest on top of your price, so it never comes out of your share.",
           "Your share is sent as a held transfer to your own [Razorpay Route](https://razorpay.com/docs/payments/route/) linked account — held, not spent, until the service is done plus a short buffer.",
           "When the booking completes, or the hold matures, the transfer releases and the money is yours.",
           "[Razorpay settles it from your linked account to your bank](/blog/razorpay-is-the-source-of-truth) on its settlement cycle.",
@@ -16075,7 +16075,7 @@ export const BLOG_POSTS = [
         "h2": "What the client pays, and what you keep"
       },
       {
-        "p": "The number a host actually cares about is take-home, so here is where every rupee goes. On a paid booking we add a small flat platform fee — the price of a chai — on top of your price. If you are on the free plan we also take a small [commission as you earn](/blog/you-only-pay-when-you-earn); on Host+ and Studio that commission is zero. Then the two bits that are not ours at all: [TDS under section 194-O](https://www.incometax.gov.in/) and [TCS under GST section 52](https://www.gst.gov.in/), which the law requires a marketplace to withhold and deposit against your PAN, and which you claim back when you file. We show every line, because a payout you cannot explain is a payout you do not trust."
+        "p": "The number a host actually cares about is take-home, so here is where every rupee goes. On a paid booking the guest pays a small flat Platform Fee — the price of a chai — on top of your price. If you are on the free plan we also take a 9% [commission as you earn](/blog/you-only-pay-when-you-earn); on Pro that commission is 0% on appointments. Then the two bits that are not ours at all: [TDS under section 194-O](https://www.incometax.gov.in/) and [TCS under GST section 52](https://www.gst.gov.in/), which the law requires a marketplace to withhold and deposit against your PAN, and which you claim back when you file. We show every line, because a payout you cannot explain is a payout you do not trust."
       },
       {
         "table": {
@@ -16085,15 +16085,15 @@ export const BLOG_POSTS = [
           ],
           "rows": [
             [
-              "Your listed price, minus the rows below",
+              "Your listed price, minus the commission, gateway and tax rows below",
               "You — the host"
             ],
             [
-              "Flat platform fee",
+              "Platform Fee (paid by the guest on top of your price)",
               "Meeticulous"
             ],
             [
-              "Commission (free plan only; 0% on paid plans)",
+              "Commission (9% on Starter; 0% on Pro appointments)",
               "Meeticulous"
             ],
             [
@@ -16153,7 +16153,7 @@ export const BLOG_POSTS = [
           },
           {
             "q": "What is deducted from a booking before the host is paid?",
-            "a": "A small flat platform fee, a commission only if you are on the free plan (0% on Pro), the payment-gateway charge, and statutory TDS (194-O) and TCS (GST §52) that are deposited against your PAN for you to claim back at filing. For how commission adds up over a year, see [the arithmetic of commission](/blog/the-arithmetic-of-commission)."
+            "a": "A commission only if you are on the free plan (9%; 0% on Pro appointments), the payment-gateway charge, and statutory TDS (194-O) and TCS (GST §52) that are deposited against your PAN for you to claim back at filing. The flat Platform Fee is paid by the guest on top of your price, not taken from your share. For how commission adds up over a year, see [the arithmetic of commission](/blog/the-arithmetic-of-commission)."
           },
           {
             "q": "What happens if a payout fails or gets stuck?",
@@ -16326,7 +16326,7 @@ export const BLOG_POSTS = [
         "p": "There are two honest ways to price a tool for people who are just starting out, and most companies pick a dishonest third. The dishonest one is to charge a subscription up front, on the promise that the tool will pay for itself later. It puts the risk entirely on the person with the least money and the least proof. We did not want to build that. It is the model behind most tools, as [Calendly's pricing in India](/blog/calendly-pricing-india) shows."
       },
       {
-        "p": "So the deal is plain. [Everyone can list and take bookings for free](/blog/kyc-only-after-you-earn). On a booking, we take a small, flat platform fee — the price of a chai — and that is it. No monthly charge to get started, no card to enter, nothing to lose. Free is not a trial that expires; it is a real place to run a real business."
+        "p": "So the deal is plain. [Everyone can list and take bookings for free](/blog/kyc-only-after-you-earn). On a paid booking, the guest pays a small, flat Platform Fee — the price of a chai — and on the free plan we take a 9% commission from what you earn. No monthly charge to get started, no card to enter, nothing to lose. Free is not a trial that expires; it is a real place to run a real business."
       },
       {
         "h2": "The fee is a floor, not the business"
@@ -16337,7 +16337,7 @@ export const BLOG_POSTS = [
       {
         "info": {
           "title": "Upgrade-on-success, in one sentence",
-          "text": "On the free plan we take a small commission as you earn; on the paid plans that commission is zero. So the upgrade pays for itself precisely when you are doing enough bookings that the commission you would have paid is larger than the plan. We show you that number, in rupees you actually made, and let you decide."
+          "text": "On the free plan we take a 9% commission as you earn; on Pro that commission is 0% on appointments. So the upgrade pays for itself precisely when you are doing enough bookings that the commission you would have paid is larger than the plan. We show you that number, in rupees you actually made, and let you decide."
         }
       },
       {
@@ -16363,11 +16363,11 @@ export const BLOG_POSTS = [
         "faq": [
           {
             "q": "Does Meeticulous charge a subscription to get started?",
-            "a": "No. You can list services and take bookings on the free plan with no monthly charge and no card. We take a small flat platform fee per booking; the subscription is optional and only worth it once you are earning enough that the free-plan commission exceeds the plan price."
+            "a": "No. You can list services and take bookings on the free plan with no monthly charge and no card. Guests pay a small flat Platform Fee per booking and the free plan takes a 9% commission on paid bookings; the subscription is optional and only worth it once the free-plan commission exceeds the plan price, which on Pro monthly happens at about ₹2,212 a month in bookings."
           },
           {
             "q": "What does the paid plan (Pro) actually remove?",
-            "a": "The commission. Free hosts pay a small percentage as they earn; Pro charges 0% commission, plus unlock reminders, custom branding and more. The dashboard shows what commission you have paid so the upgrade is a calculation, not a guess."
+            "a": "The commission. Free hosts pay 9% as they earn; Pro charges 0% commission on appointments, plus unlock reminders, custom branding and more. The dashboard shows what commission you have paid so the upgrade is a calculation, not a guess."
           },
           {
             "q": "Is the free plan a limited trial?",
@@ -17288,7 +17288,7 @@ export const BLOG_POSTS = [
         }
       },
       {
-        "p": "Our annual plan is ₹1,499 for the year. At a 15% cut, the same consultant hands over ₹28,800 in the same year. That is not a rounding difference. That is nineteen years of subscription, paid in twelve months, on work they did themselves."
+        "p": "Our annual plan is ₹1,199 for the year. At a 15% cut, the same consultant hands over ₹28,800 in the same year. That is not a rounding difference. That is twenty-four years of subscription, paid in twelve months, on work they did themselves."
       },
       {
         "p": "We are not going to tell you what any other platform charges, because rates change and we would rather you looked. Go and find the number. It is the single most consequential figure in your booking software, and it is almost never on the page you land on first."
@@ -17312,7 +17312,7 @@ export const BLOG_POSTS = [
         "h2": "The honest catch"
       },
       {
-        "p": "A flat fee is worse for you if you are tiny. If you take two ₹500 bookings a year, a percentage of almost nothing is almost nothing, and ₹1,499 is not. That maths is real and we are not going to pretend otherwise."
+        "p": "A flat fee is worse for you if you are tiny. If you take two ₹500 bookings a year, a percentage of almost nothing is almost nothing, and ₹1,199 is not. That maths is real and we are not going to pretend otherwise."
       },
       {
         "p": "Which is why there is a free tier. [Start there, take some bookings, and switch when the arithmetic turns](/blog/you-only-pay-when-you-earn) — and it turns early. At ₹2,000 a session, the annual plan pays for itself somewhere in your first month."
@@ -17324,11 +17324,11 @@ export const BLOG_POSTS = [
         "faq": [
           {
             "q": "Does Meeticulous charge commission on bookings?",
-            "a": "No. Paid plans are 0% commission. You pay a flat plan fee and keep every rupee a guest pays you."
+            "a": "On Pro, no: 0% Meeticulous platform commission on appointments, for a flat ₹199 a month or ₹1,199 a year. The free Starter plan takes a 9% commission, only on paid bookings. Razorpay's gateway fee and statutory TDS/TCS apply on both."
           },
           {
             "q": "Is a flat fee cheaper than commission?",
-            "a": "It depends on volume. At ₹2,000 a session and eight sessions a month, a 15% commission costs about ₹28,800 a year versus ₹1,499 for an annual plan. If you take only a handful of low-value bookings a year, a percentage is cheaper — which is why there is a free tier. For a real platform example, see [what Topmate commission costs you](/blog/topmate-commission)."
+            "a": "It depends on volume. At ₹2,000 a session and eight sessions a month, a 15% commission costs about ₹28,800 a year versus ₹1,199 for an annual plan. If you take only a handful of low-value bookings a year, a percentage is cheaper — which is why there is a free tier. For a real platform example, see [what Topmate commission costs you](/blog/topmate-commission)."
           },
           {
             "q": "Why do commission-based platforms cost more as you grow?",
@@ -17883,11 +17883,11 @@ export const BLOG_POSTS = [
         "faq": [
           {
             "q": "Does Meeticulous take a commission on bookings?",
-            "a": "No. Paid plans are 0% commission — every rupee a guest pays for your service reaches you. We charge a flat plan fee, not a cut of your work. See [pricing](/pricing)."
+            "a": "On Pro, no: 0% Meeticulous platform commission on appointments, for a flat plan fee instead of a cut of your work. The free Starter plan takes 9%, only on paid bookings. See [pricing](/pricing)."
           },
           {
-            "q": "What does the Host+ plan include?",
-            "a": "A booking page, 0% commission, GST invoices, WhatsApp reminders and calendar sync. Full breakdown on the [pricing page](/pricing)."
+            "q": "What does the Pro plan include?",
+            "a": "A booking page, 0% commission on appointments, GST invoices, WhatsApp reminders and calendar sync. Pro replaced Host+ when the lineup went to two plans. Full breakdown on the [pricing page](/pricing)."
           },
           {
             "q": "Can I pay annually?",
@@ -18195,7 +18195,7 @@ export const BLOG_POSTS = [
         "h2": "Monthly plans that renew themselves"
       },
       {
-        "p": "You can now go monthly, with auto-renewing subscriptions running on [Razorpay Subscriptions](https://razorpay.com/subscriptions/) in both monthly and annual cadences. Start small, see whether the platform earns its keep, upgrade when it clearly does. The [plan](/pricing) should fit where you are, not where we would like you to be. That is also why we take [0% commission](/blog/zero-commission-bet) on your bookings, the plan is the deal, not a tax on every session."
+        "p": "You can now go monthly, with auto-renewing subscriptions running on [Razorpay Subscriptions](https://razorpay.com/subscriptions/) in both monthly and annual cadences. Start small, see whether the platform earns its keep, upgrade when it clearly does. The [plan](/pricing) should fit where you are, not where we would like you to be. That is also why Pro takes [0% commission](/blog/zero-commission-bet) on your bookings: the plan is the deal, not a tax on every session."
       },
       {
         "h2": "A code, not a password"
@@ -19054,13 +19054,13 @@ export const BLOG_POSTS = [
     "readMins": 3,
     "category": "Internal",
     "image": null,
-    "excerpt": "We are building a 0% commission booking platform in the open. Here is why we share the messy middle, not just the launch.",
+    "excerpt": "We are building a booking platform with 0% commission on Pro, in the open. Here is why we share the messy middle, not just the launch.",
     "body": [
       {
         "p": "Most product stories you read are written after the fact, once everything worked out and the rough edges have been quietly sanded off. We wanted to do the opposite and write things down while they are still in motion, splinters and all. That includes postmortems like [a payout bug from one blank field](/blog/the-address-line-nobody-filled)."
       },
       {
-        "p": "Meeticulous is a place for creators and professionals to [get booked and get paid](/blog/the-booking-link-that-gets-you-paid), at [0% commission](/blog/zero-commission-bet). That promise is simple to say and hard to keep, and the only way we know to keep it honest is to show our work."
+        "p": "Meeticulous is a place for creators and professionals to [get booked and get paid](/blog/the-booking-link-that-gets-you-paid), with [0% commission on Pro](/blog/zero-commission-bet). That promise is simple to say and hard to keep, and the only way we know to keep it honest is to show our work."
       },
       {
         "h2": "What you’ll find here"
@@ -19094,13 +19094,13 @@ export const BLOG_POSTS = [
     "readMins": 4,
     "category": "Growth",
     "image": null,
-    "excerpt": "Every booking platform takes a cut. We decided not to. Here is the reasoning, and how the maths actually works out for a host.",
+    "excerpt": "Every booking platform takes a cut. On Pro, we decided not to. Here is the reasoning, and how the maths actually works out for a host.",
     "body": [
       {
         "p": "When you sell a session through most booking tools, the platform quietly [keeps a slice](/blog/the-arithmetic-of-commission), often 10% to 20%. For a creator running on thin margins, that slice is the whole difference between a side project and a living. It is also the part nobody mentions in the marketing. See what [Topmate's commission and fees](/blog/topmate-commission) leave you per ₹1,000."
       },
       {
-        "p": "We took the other side of that bet: hosts keep 100% of what they earn on their sessions. We make money on [subscriptions](/pricing) and add-ons, not by standing between a creator and their customer with our hand out."
+        "p": "We took the other side of that bet: on Pro, hosts pay 0% Meeticulous platform commission on their sessions. There we make our money from a flat [subscription](/pricing), not by standing between a creator and their customer with our hand out. The free Starter plan does take a 9% commission, and only when a client actually pays, so nobody pays us before they earn."
       },
       {
         "h2": "Doesn’t that leave money on the table?"
@@ -19110,9 +19110,9 @@ export const BLOG_POSTS = [
       },
       {
         "ul": [
-          "Hosts keep their full session price, every time.",
+          "Pro hosts keep their full session price, less only the gateway fee and statutory TDS/TCS.",
           "Payments [settle straight to verified hosts](/blog/where-your-money-sits) with [GST-ready invoices](/blog/gst-invoices-host-verification-mobile).",
-          "Our revenue comes from [optional plans](/blog/pricing-page-and-the-rebook-nudge), not a per-booking cut."
+          "On Pro, our revenue comes from [the plan](/blog/pricing-page-and-the-rebook-nudge), not a per-booking cut."
         ]
       },
       {
@@ -20255,7 +20255,7 @@ export const BLOG_POSTS = [
         "p": "Not another productivity app. Not another calendar. Not another CRM. A place where your business simply works."
       },
       {
-        "p": "Imagine sharing one link. Your customer picks a time, pays online, [receives confirmations](/blog/appointment-confirmation-message), gets reminders, joins the meeting, and leaves a review, and you never had to chase them once. That is the experience we are chasing, and we are doing it at [0% commission](/blog/zero-commission-bet)."
+        "p": "Imagine sharing one link. Your customer picks a time, pays online, [receives confirmations](/blog/appointment-confirmation-message), gets reminders, joins the meeting, and leaves a review, and you never had to chase them once. That is the experience we are chasing, and we are doing it with [0% commission on Pro](/blog/zero-commission-bet)."
       },
       {
         "h2": "What we’re building"

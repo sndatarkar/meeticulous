@@ -95,7 +95,7 @@ const priceFacts = (item) => {
   if (item.kind === 'membership') return { big: item.price === null ? 'Free' : `${inr(item.price)}/mo`, small: null };
   if (item.priceOnRequest) return { big: 'Price on request', small: 'Guests book, then you agree a price' };
   const g = item.guestTotal;
-  if (!item.price) return { big: 'Free', small: g ? `Guests pay a ${inr(g, { decimals: g % 1 !== 0 })} booking fee` : null };
+  if (!item.price) return { big: 'Free', small: g ? `Guests pay a ${inr(g, { decimals: g % 1 !== 0 })} Platform Fee` : null };
   // A paid service shows what the HOST gets (price less Meeticulous's commission,
   // server-computed host_earnings); products and courses still show the guest total.
   if (item.kind === 'service') {

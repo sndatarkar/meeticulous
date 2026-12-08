@@ -440,7 +440,7 @@ const PROBLEMS = [
   },
   {
     title: "Fees that eat into every booking",
-    fixes: ["Starter is free: we take 9% only when you get paid.", "Pro has 0% commission on appointments, so you keep every rupee."],
+    fixes: ["Starter is free: we take 9% Meeticulous platform commission only when you get paid.", "Pro charges 0% Meeticulous platform commission on paid appointments."],
     icon: IndianRupee,
     tile: "bg-cyan-100 text-cyan-500",
     band: "bg-cyan-900",
@@ -456,7 +456,7 @@ const PROBLEMS = [
 const FAQS = [
   { q: "What is appointment booking software?", a: "It's a tool that lets clients book time with you on their own — they see your open slots, pick one and confirm, without messaging back and forth. Meeticulous adds the parts around the booking too: upfront payment, reminders, invoices and a client list." },
   { q: "Who is Meeticulous for?", a: "Anyone who sells their time or skills: creators like photographers, artists and influencers; pros like consultants, coaches, freelancers and designers; and independents like fitness trainers, gaming coaches and mentors. If you get paid per session, it fits." },
-  { q: "Is Meeticulous really free?", a: "Yes. Starter costs nothing and has no time limit — unlimited services and bookings. We take 9% on appointments (12% on products, courses and memberships) only when you actually get paid. Pro takes 0% on appointments for ₹1,199 a year (about ₹3 a day), which pays for itself once you're taking about ₹1,110 a month in bookings." },
+  { q: "Is Meeticulous really free?", a: "Yes. Starter costs nothing and has no time limit — unlimited services and bookings. We take 9% on paid appointments (12% on products, courses and memberships) only when you actually get paid. Pro charges 0% Meeticulous platform commission on paid appointments for ₹1,199 a year (~₹3.28 a day) or ₹199 a month — paying for itself above ₹1,111/month (annual) or ₹2,212/month (monthly) in paid bookings." },
   { q: "Do you charge commission?", a: "On Pro, 0% on appointments, however much you earn, and 4% on products, courses and memberships. Starter (the free plan) charges 9% on appointments and 12% on products, courses and memberships — and nothing when you have no bookings." },
   { q: "Can clients pay while booking?", a: "Yes — that's the whole point. Clients pay via UPI, card or netbanking at checkout. You get paid before the session starts." },
   { q: "Do clients need an account?", a: "No. Clients book and pay without creating an account." },
@@ -1201,7 +1201,7 @@ const Home = () => {
             Simple pricing. <span className="text-rose">No surprises.</span>
           </Reveal>
           <Reveal as="p" delay={0.06} className="mx-auto mt-4 max-w-[750px] text-center text-muted">
-            Start free — we take 9% only when you get paid. Go Pro for 0% appointment commission and keep every rupee.
+            Start free — 9% platform commission only when you get paid. Go Pro for 0% Meeticulous platform commission on paid appointments.
           </Reveal>
 
           <Reveal delay={0.12} className="mt-8">
@@ -1214,7 +1214,7 @@ const Home = () => {
             </Link>
           </p>
           <p className="mt-3 text-center text-xs text-muted">
-            0% commission on Pro · All prices include GST · ~2.4% payment gateway fee applies (not our charge) · Cancel anytime
+            0% Meeticulous platform commission on Pro · All prices include GST · Guest Platform Fee (₹10 incl. GST on appointments ₹300+), payment gateway charges &amp; statutory TDS/TCS apply separately · Cancel anytime
           </p>
         </div>
       </section>
