@@ -166,13 +166,17 @@ Run in order for a fresh setup:
 ### Pages
 
 **Public:**
-- `Home.jsx` — landing page
+- Profession landing pages, blog posts, and Wall of Love route their visible **Book a Demo** links to `/team/book-a-demo-for-meeticulous`.
+- `Home.jsx` and `Pricing.jsx` — share `BlogSeoPricing.jsx`. Pro appears before Starter when both plans are visible. On mobile, price and sign-up appear before the feature list.
+- `HowItWorks.jsx` — walkthrough and FAQ. The page omits the floating demo button, closing CTA, and footer sign-up banner.
+- `Enterprise.jsx` — enterprise overview and inquiry form. The page omits the hero and closing CTA buttons and the footer sign-up banner.
+- `pages/compare/` — competitor comparisons. Calendly, Acuity, Setmore, SimplyBook.me, Zoho Bookings, and Book A Sloth omit the page-specific closing sign-up CTA. Topmate uses its compact header and the shared footer with its sign-up banner.
 - `Login.jsx` / `VendorSignup.jsx` / `UserSignup.jsx` — auth pages
 - `ForgotPassword.jsx` / `ResetPassword.jsx` — password reset
 - `HostProfile.jsx` — public creator profile (`/:username`)
-- `ServiceDetail.jsx` — service detail page (legacy `/:username/:slug`)
+- `ServiceDetail.jsx` — service detail page (`/:username/:slug`), with compact navigation and a homepage credit
 - `ServiceBooking.jsx` — full booking flow (time → details → OTP → payment → confirmed)
-- `ProductPurchase.jsx` — digital product purchase
+- `ProductPurchase.jsx` — public digital product detail and dedicated free or paid checkout, using the host color for purchase controls
 - `BadgeShowcase.jsx` — public badge display
 
 **Vendor Dashboard** (`/dashboard/*`):

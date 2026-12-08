@@ -2,7 +2,7 @@
 //
 // Shared /compare/* order: hero · short answer · side-by-side table · what's
 // different · where Acuity is the better choice · first-year cost · switch in 3
-// steps · testimonials · FAQ · related comparisons + final CTA.
+// steps · testimonials · FAQ · related comparisons.
 //
 // Design system "Clinic Teal": deep teal + soft mint tint + warm paper, Book A
 // Brand crimson on CTAs only. Mechanics unique to this page: an appointment-slip
@@ -34,7 +34,6 @@ import {
 import { TESTIMONIALS } from '../../data/testimonials';
 
 const SLUG = 'acuity-alternative';
-const START = '/become-a-host';
 const ACU = COMPETITORS.acuity;
 const FREE = FREE_PLAN.name;
 const PREM = PREMIUM_PLAN.name;
@@ -144,18 +143,6 @@ const RELATED = COMPETITOR_LIST.filter((c) => c.key !== 'acuity');
 const favicon = (domain) => `https://www.google.com/s2/favicons?domain=${domain}&sz=64`;
 
 /* ─────────────────────────────  PIECES  ────────────────────────────── */
-
-function StartCta({ onClick, children = 'Start free' }) {
-  return (
-    <Link
-      to={START}
-      onClick={onClick}
-      className="inline-flex items-center justify-center gap-2 rounded-full bg-primary px-6 py-3 text-sm font-semibold text-white shadow-[0_8px_30px_rgba(194,61,0,0.22)] transition-opacity hover:no-underline hover:opacity-90"
-    >
-      {children} <ArrowRight size={16} aria-hidden />
-    </Link>
-  );
-}
 
 function Cell({ value }) {
   if (value === true) return <span className="inline-flex items-center gap-1.5 font-semibold"><Check size={15} className="text-[var(--ct-mid)]" aria-hidden />Yes</span>;
@@ -304,7 +291,6 @@ const DESCRIPTION = 'Acuity Scheduling has no free plan and bills in USD. Meetic
 export default function AcuityAlternative() {
   const utm = useUtm();
   const canonical = `${SITE_URL}${ACU.path}`;
-  const track = (slot) => () => analytics.track(EVENTS.LP_CTA_CLICKED, { slug: SLUG, slot, ...utm });
 
   useEffect(() => {
     analytics.track(EVENTS.LP_VIEWED, { slug: SLUG, ...utm });
@@ -340,7 +326,6 @@ export default function AcuityAlternative() {
             </h1>
             <p className="mt-4 max-w-xl text-[15px] leading-relaxed text-[var(--ct-body)] sm:text-base lg:text-[17px]">{HERO_SUB}</p>
             <div className="mt-6 flex flex-wrap items-center gap-3">
-              <StartCta onClick={track('hero')} />
               <a href="#side-by-side" className="inline-flex items-center justify-center gap-2 rounded-full border border-black/10 bg-white px-6 py-3 text-sm font-semibold text-ink transition-opacity hover:no-underline hover:opacity-80">
                 See the comparison
               </a>
@@ -490,7 +475,6 @@ export default function AcuityAlternative() {
               </li>
             ))}
           </ol>
-          <div className="mt-10"><StartCta onClick={track('switch')}>Start free with Google</StartCta></div>
         </div>
       </section>
 
@@ -535,7 +519,7 @@ export default function AcuityAlternative() {
         </div>
       </section>
 
-      {/* ═══════════ 10 · RELATED + FINAL CTA ═══════════ */}
+      {/* ═══════════ 10 · RELATED ═══════════ */}
       <section className="border-t border-black/5 px-5 py-20 sm:px-8 lg:py-28">
         <div className="mx-auto max-w-6xl">
           <h2 className={`${H2} max-w-3xl`}>Compare other <span className="text-primary-cta">booking tools</span></h2>
@@ -560,21 +544,6 @@ export default function AcuityAlternative() {
             Still choosing? Read our guide to the{' '}
             <Link to="/blog/best-appointment-booking-apps-india" className="font-semibold text-[var(--ct-ink)] underline underline-offset-4">appointment booking apps people use in India</Link>.
           </p>
-        </div>
-      </section>
-
-      <section className="bg-[var(--ct-deep)] px-5 py-20 sm:px-8 lg:py-28">
-        <div className="mx-auto max-w-3xl text-center">
-          <h2 className={`${H2} text-[var(--ct-light)]`}>Start free and get paid <span className="text-[var(--ct-glow)]">by UPI</span></h2>
-          <p className="mx-auto mt-5 max-w-xl text-base leading-relaxed text-[var(--ct-soft)]">
-            Set up your booking page on the free {FREE} plan. Move to {PREM} when the {COMMISSION.free} per booking adds up to more than its price.
-          </p>
-          <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
-            <StartCta onClick={track('final')} />
-            <Link to="/pricing" className="inline-flex items-center justify-center gap-2 rounded-full border border-white/15 px-6 py-3 text-sm font-semibold text-[var(--ct-light)] hover:no-underline hover:opacity-80">
-              See pricing
-            </Link>
-          </div>
         </div>
       </section>
     </main>

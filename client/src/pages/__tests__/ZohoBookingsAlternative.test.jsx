@@ -8,7 +8,7 @@ import { PREMIUM_PLAN } from "../../data/plans";
 vi.mock("../../hooks/useUtm", () => ({ default: () => ({}) }));
 vi.mock("../../services/analytics", () => ({
   analytics: { page: vi.fn(), track: vi.fn() },
-  EVENTS: { LP_VIEWED: "LP_VIEWED", LP_CTA_CLICKED: "LP_CTA_CLICKED" },
+  EVENTS: { LP_VIEWED: "LP_VIEWED" },
 }));
 
 const Z = COMPETITORS.zoho;
@@ -21,11 +21,11 @@ describe("ZohoBookingsAlternative", () => {
     expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
   });
 
-  it("sends every Start free CTA to /become-a-host", () => {
+  it("omits sign-up CTAs and keeps the comparison link", () => {
     renderPage();
-    const ctas = screen.getAllByRole("link", { name: /start free/i });
-    expect(ctas.length).toBeGreaterThanOrEqual(1);
-    expect(ctas.every((a) => a.getAttribute("href") === "/become-a-host")).toBe(true);
+    expect(screen.queryByRole("link", { name: /start free/i })).toBeNull();
+    expect(screen.queryByRole("heading", { name: /let clients pay when they book/i })).toBeNull();
+    expect(screen.getByRole("link", { name: /see the side-by-side/i }).getAttribute("href")).toBe("#side-by-side");
   });
 
   it("shows Zoho's paidFrom and Meeticulous's monthly price in the table", () => {

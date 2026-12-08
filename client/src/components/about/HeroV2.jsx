@@ -19,11 +19,8 @@ export default function HeroV2() {
           near-invisible. The art now sits only on the right, contained, over the
           cream page background — matching the layout note above. */}
 
-      {/* lg+: left-anchor the copy to the page gutter (mr-auto) so it hugs the
-          left of the cream panel near the nav logo, instead of drifting right
-          with mx-auto centering as the viewport widens. Mobile stays centered. */}
-      <div className="relative mx-auto max-w-6xl px-5 pb-12 pt-12 sm:px-8 lg:ml-20 lg:mr-auto lg:flex lg:min-h-[calc(100svh-57px)] lg:items-center lg:py-20">
-        <div className="lg:max-w-[52%] lg:pr-6">
+      <div className="relative mx-auto grid max-w-7xl gap-8 px-5 py-12 sm:px-8 lg:min-h-[calc(100svh-57px)] lg:grid-cols-2 lg:items-center lg:gap-12 lg:py-20">
+        <div>
           <h1 className="font-display font-extrabold leading-[1.08] text-[clamp(2.4rem,5vw,3.75rem)]">
             {hero.title} <span className="text-rose">{hero.titleAccent}</span>
           </h1>
@@ -54,17 +51,15 @@ export default function HeroV2() {
 
         {/* Whole silhouette on the right — aspect-[3/2] matches the asset, so
             object-contain shows every pixel without cropping or a C-shaped cut. */}
-        <div className="flex items-center justify-center">
-          <div className="w-full max-w-[620px]">
-            <ImgWithSkeleton
-              src={hero.image}
-              alt={hero.imageAlt}
-              fallbackLabel="Meeticulous"
-              loading="eager"
-              objectFit="contain"
-              className="aspect-[3/2]"
-            />
-          </div>
+        <div className="mx-auto w-full max-w-xl">
+          <ImgWithSkeleton
+            src={hero.image}
+            alt={hero.imageAlt}
+            fallbackLabel="Meeticulous"
+            loading="eager"
+            objectFit="contain"
+            className="aspect-[3/2]"
+          />
         </div>
       </div>
     </section>

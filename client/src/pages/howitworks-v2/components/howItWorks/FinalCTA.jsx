@@ -26,10 +26,10 @@ const FinalCTA = () => {
                         <button className="final-cta-btn-primary" onClick={openDemoModal}>
                             Start for Free
                         </button>
-                        <button className="final-cta-btn-ghost" onClick={openDemoModal}>
+                        <a className="final-cta-btn-ghost" href="/team/book-a-demo-for-meeticulous">
                             <Play className="w-4 h-4 fill-current" aria-hidden="true" style={{ display: 'inline', marginRight: 6 }} />
                             Book a Demo
-                        </button>
+                        </a>
                     </div>
                 </motion.div>
             </div>

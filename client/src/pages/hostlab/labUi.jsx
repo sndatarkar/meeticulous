@@ -24,6 +24,7 @@ import { cn } from '../../components/dashboard/ui';
 import MeetDropdown from '../../components/ui/MeetDropdown';
 import { optionsFromChildren } from '../../components/ui/selectChildren';
 import { pageMeta } from './nav';
+import { DEFAULT_THEME_COLOR } from '../../utils/themeUtils';
 
 /* ── Drawer ───────────────────────────────────────────────────────────────
  * Two bugs in the kit's Modal, both only visible once you close one.
@@ -58,7 +59,7 @@ export const useLast = (value) => {
 // exactly where it was — which was the point of locking it in the first place.
 // The background stays scrollable behind the drawer, which is what Linear's
 // side peek does too.
-export const Drawer = ({ open, onClose, title, subtitle, children, width = 'sm:w-[480px]' }) => {
+export const Drawer = ({ open, onClose, title, subtitle, children, width = 'sm:w-[480px]', bottomSheet = false, headerAction, footer }) => {
   useEffect(() => {
     if (!open) return undefined;
     const onKey = (e) => { if (e.key === 'Escape') onClose(); };
@@ -77,7 +78,7 @@ export const Drawer = ({ open, onClose, title, subtitle, children, width = 'sm:w
         <>
           <motion.div
             key="drawer-backdrop"
-            className="fixed inset-0 z-[100] bg-ink/35"
+            className={cn('fixed inset-0 z-[100] bg-ink/35', bottomSheet && 'lg:hidden')}
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
@@ -90,30 +91,36 @@ export const Drawer = ({ open, onClose, title, subtitle, children, width = 'sm:w
             role="dialog"
             aria-modal="true"
             aria-label={title}
-            initial={{ x: '100%' }}
-            animate={{ x: 0 }}
-            exit={{ x: '100%' }}
+            initial={bottomSheet ? { y: '100%' } : { x: '100%' }}
+            animate={bottomSheet ? { y: 0 } : { x: 0 }}
+            exit={bottomSheet ? { y: '100%' } : { x: '100%' }}
             // Tween, not spring. A spring asymptotes, so AnimatePresence never
             // sees the exit finish and leaves the node mounted off-screen.
             // Bounded easing also matches the brand's 140–220ms, no-bounce rule.
             transition={{ duration: 0.22, ease: [0.22, 0.61, 0.36, 1] }}
-            className={cn('fixed inset-y-0 right-0 z-[101] flex w-full flex-col border-l-2 border-neutral-200 bg-white dash-elev-3', width)}
+            className={cn(
+              'fixed z-[101] flex w-full flex-col border-neutral-200 bg-white dash-elev-3',
+              bottomSheet
+                ? 'inset-x-0 bottom-0 max-h-[80dvh] rounded-t-xl border-t-2 pb-[env(safe-area-inset-bottom)] lg:hidden'
+                : cn('inset-y-0 right-0 border-l-2', width),
+            )}
           >
-            <header className="flex shrink-0 items-start gap-2 border-b-2 border-neutral-200 px-3 py-2.5">
+            <header className={cn('flex shrink-0 items-center gap-2 border-b-2 border-neutral-200', bottomSheet ? 'px-4 py-3.5' : 'items-start px-3 py-2.5')}>
               <div className="min-w-0 flex-1">
-                <h2 className="mb-0 truncate font-display text-[13.5px] font-bold tracking-[-0.02em] text-ink">{title}</h2>
+                <h2 className={cn('mb-0 truncate font-display font-bold tracking-[-0.02em]', bottomSheet ? 'text-lg text-maroon' : 'text-[13.5px] text-ink')}>{title}</h2>
                 {subtitle && <p className="mt-0.5 truncate text-[11px] font-medium text-ink/50">{subtitle}</p>}
               </div>
-              <button
+              {headerAction ?? <button
                 type="button"
                 onClick={onClose}
                 aria-label="Close"
                 className="grid h-7 w-7 shrink-0 place-items-center rounded-xs text-ink/45 transition hover:bg-blush hover:text-maroon"
               >
                 <X className="h-4 w-4" strokeWidth={2.4} />
-              </button>
+              </button>}
             </header>
-            <div className="min-h-0 flex-1 overflow-y-auto p-3">{children}</div>
+            <div className={cn('min-h-0 flex-1 overflow-y-auto p-3', bottomSheet && 'overscroll-contain')}>{children}</div>
+            {footer && <footer className="shrink-0 border-t-2 border-neutral-200 px-4 py-3">{footer}</footer>}
           </motion.aside>
         </>
       )}
@@ -352,7 +359,7 @@ export const Sparkline = ({ values, width = 62, height = 20 }) => {
   }, [values, width, height]);
   return (
     <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`} role="img" aria-label="Trend over the last 12 months" className="shrink-0">
-      <polyline points={d} fill="none" stroke="#960D32" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+      <polyline points={d} fill="none" stroke="var(--mt-maroon)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
 };
@@ -389,7 +396,7 @@ export const RankedBars = ({ rows, valueKey = 'views', labelKey = 'label', forma
  * source's count, share and name; tap again to clear back to the total. Donut
  * and legend sit side-by-side when the panel is wide and wrap to a column when
  * it is narrow, so one component serves mobile and desktop. ─────────────── */
-const DONUT_RAMP = ['#960D32', '#B83651', '#E0506F', '#F27D93', '#FF9FB0', '#C8B0B8'];
+const DONUT_RAMP = [DEFAULT_THEME_COLOR, '#B83651', '#E0506F', '#F27D93', '#FF9FB0', '#C8B0B8'];
 
 export const SourceDonut = ({ rows, valueKey = 'bookings', labelKey = 'label', stack = false }) => {
   const [active, setActive] = useState(null);

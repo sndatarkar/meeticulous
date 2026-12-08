@@ -282,7 +282,7 @@ export default function CommunityLayout({ active, onCompose, aside, children }) 
                 {unread > 0 && <span className="absolute -right-1 -top-1 min-w-[17px] rounded-full bg-maroon px-1 text-center text-[10px] font-bold leading-[17px] text-white">{unread > 9 ? '9+' : unread}</span>}
               </Link>
 
-              <button type="button" onClick={() => setDrawerOpen(true)} aria-label="Open profile menu" aria-expanded={drawerOpen} className="ml-0.5 grid h-9 w-9 place-items-center rounded-xl font-display text-[13px] font-extrabold text-[#5c0620] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-maroon/40" style={{ background: 'radial-gradient(120% 120% at 30% 20%,#FFD7E0,#FF9FB0 60%,#E0506F)' }}>
+              <button type="button" onClick={() => setDrawerOpen(true)} aria-label="Open profile menu" aria-expanded={drawerOpen} className="ml-0.5 grid h-9 w-9 place-items-center rounded-xl font-display text-[13px] font-extrabold text-maroon-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-maroon/40" style={{ background: "radial-gradient(120% 120% at 30% 20%,#FFD7E0,var(--mt-pink) 60%,var(--mt-rose))" }}>
                 {(user?.name || user?.first_name || 'Y').charAt(0).toUpperCase()}
               </button>
             </div>

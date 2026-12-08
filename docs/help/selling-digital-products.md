@@ -1,5 +1,5 @@
 ---
-last_verified: 2026-08-31
+last_verified: 2026-12-08
 verified_against: server/controllers/productController.js
 product_area: digital-products
 ---
@@ -20,7 +20,7 @@ The number of digital products depends on your plan — the free tier includes a
 
 ## A buyer says their link expired or hit the limit
 
-Re-issue a fresh download link for them from your Products area. Links are capped at 3 downloads on purpose; a new link resets that.
+Direct the buyer to **Already purchased? Resend my download link** on the product's checkout page. They can verify the email address used at checkout and request a fresh link with a new 24-hour window and three downloads.
 
 ## Upload won't go through
 

@@ -2,6 +2,7 @@ import { useState, useRef, useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 import { streamBot, sendBotFeedback, botEscalateSendOtp, botEscalateVerifyOtp, botEscalateRating } from '../../services/api';
 import Markdown from './Markdown';
+import { DEFAULT_THEME_COLOR } from '../../utils/themeUtils';
 
 // Persisted across reloads: a stable anonymous visitor id (so support can recognise
 // repeat visitors) and the current conversation id (so a refresh keeps the thread).
@@ -26,7 +27,7 @@ const isAllowedPath = (p) =>
 // The answer STREAMS in over SSE and renders through <Markdown>, so the model's
 // **bold**/links render as formatting — raw HTML tags are never shown.
 
-const PRIMARY = '#960D32';
+const PRIMARY = DEFAULT_THEME_COLOR;
 const INK = '#2B0A14';
 
 // Post-handoff satisfaction scale — 1..5, coloured worst→best. Click = auto-submit.
@@ -321,7 +322,7 @@ export default function BotWidget() {
           </div>
 
           {/* Messages / Welcome */}
-          <div ref={listRef} onScroll={onListScroll} className="min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain bg-[#F8FAFC] px-3.5 py-4">
+          <div ref={listRef} onScroll={onListScroll} className="min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain bg-canvas px-3.5 py-4">
             {messages.length === 0 ? (
               <div className="flex h-full flex-col items-center justify-center px-2 text-center">
                 <Avatar size={52} ring />
@@ -405,7 +406,7 @@ export default function BotWidget() {
                               <svg width="13" height="13" viewBox="0 0 24 24" fill={m.feedback === 'up' ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="2"><path d="M7 10v12" /><path d="M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88Z" /></svg>
                             </button>
                             <button type="button" disabled={!!m.feedback} onClick={() => rate(i, 'down')} aria-label="Not helpful" title="Not helpful"
-                              className={'grid h-6 w-6 place-items-center rounded-md ' + (m.feedback === 'down' ? 'text-[#ef4444]' : 'text-ink/40 hover:bg-ink/5 hover:text-ink/70')}>
+                              className={'grid h-6 w-6 place-items-center rounded-md ' + (m.feedback === 'down' ? 'text-error-fg' : 'text-ink/40 hover:bg-ink/5 hover:text-ink/70')}>
                               <svg width="13" height="13" viewBox="0 0 24 24" fill={m.feedback === 'down' ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="2"><path d="M17 14V2" /><path d="M9 18.12 10 14H4.17a2 2 0 0 1-1.92-2.56l2.33-8A2 2 0 0 1 6.5 2H20a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2.76a2 2 0 0 0-1.79 1.11L12 22a3.13 3.13 0 0 1-3-3.88Z" /></svg>
                             </button>
                           </>
@@ -546,7 +547,7 @@ export default function BotWidget() {
                         </button>
                       </div>
                     )}
-                    {escalation.error && <p className="mt-1 text-[10px] text-[#ef4444]">{escalation.error}</p>}
+                    {escalation.error && <p className="mt-1 text-[10px] text-error-fg">{escalation.error}</p>}
                     <button type="button" onClick={() => chooseChannel('browsing')}
                       className="mt-1.5 text-[10px] font-medium text-ink/40 hover:text-ink/70">
                       Cancel

@@ -10,13 +10,14 @@ import {
     ArrowLeft,
     ArrowRight,
 } from 'lucide-react';
+import { DEFAULT_THEME_COLOR } from '../../../../utils/themeUtils';
 
 const steps = [
     {
         icon: Pen,
         title: 'Create your page',
         desc: 'Build a professional booking profile for your business.',
-        color: '#960D32',
+        color: DEFAULT_THEME_COLOR,
         softColor: '#FFF0E8',
     },
     {

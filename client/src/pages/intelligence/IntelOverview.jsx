@@ -208,7 +208,7 @@ const WinBackPanel = ({ w, go }) => (
  * Ghost cards carry shapes only, no figures (the server sent none). */
 const GhostCard = ({ title, line, soon, shape }) => (
   <div aria-hidden="true" className="rounded-[18px] bg-cream p-4">
-    <div className="flex items-start justify-between gap-2">
+    <div className="flex flex-wrap items-start justify-between gap-x-2 gap-y-1">
       <p className="mb-0 text-[14px] font-semibold text-ink">{title}</p>
       {soon && <span className="shrink-0 rounded-[6px] bg-white px-1.5 py-0.5 text-[12px] font-medium text-muted">Soon</span>}
     </div>

@@ -36,7 +36,7 @@ export default function CommunityTeam() {
               className="group flex flex-col gap-4 rounded-3xl border-2 border-ink/10 bg-white p-6 no-underline transition-transform hover:-translate-y-0.5"
             >
               <div className="flex items-center gap-4">
-                <span className="grid h-16 w-16 shrink-0 place-items-center rounded-[22px] bg-gradient-to-br from-pink via-pink to-rose font-display text-2xl font-extrabold text-[#5c0620]">
+                <span className="grid h-16 w-16 shrink-0 place-items-center rounded-[22px] bg-gradient-to-br from-pink via-pink to-rose font-display text-2xl font-extrabold text-maroon-800">
                   {m.initial}
                 </span>
                 <div className="min-w-0">

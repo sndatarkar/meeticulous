@@ -17,6 +17,7 @@ import { NavLink } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { TrendingDown, TrendingUp, X } from 'lucide-react';
 import { cn } from './cn';
+import { DEFAULT_THEME_COLOR } from '../../../utils/themeUtils';
 
 export { cn };
 
@@ -315,7 +316,7 @@ export const Sparkline = ({ values, width = 62, height = 20 }) => {
   }, [values, width, height]);
   return (
     <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`} role="img" aria-label="Trend" className="shrink-0">
-      <polyline points={pts} fill="none" stroke="#960D32" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+      <polyline points={pts} fill="none" stroke="var(--mt-maroon)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
 };
@@ -347,7 +348,7 @@ export const RankedBars = ({ rows, valueKey = 'views', labelKey = 'label', forma
  * count, share and name; tap again to clear. Donut + legend sit side-by-side on
  * a wide panel, wrap to a column when narrow (stack), so one component serves
  * both layouts. Ported verbatim from the lab's labUi.jsx. ─────────────────── */
-const DONUT_RAMP = ['#960D32', '#B83651', '#E0506F', '#F27D93', '#FF9FB0', '#C8B0B8'];
+const DONUT_RAMP = [DEFAULT_THEME_COLOR, '#B83651', '#E0506F', '#F27D93', '#FF9FB0', '#C8B0B8'];
 
 export const SourceDonut = ({ rows, valueKey = 'bookings', labelKey = 'label', stack = false }) => {
   const [active, setActive] = useState(null);
