@@ -282,7 +282,10 @@ const OtpBoxes = ({ value, onChange, tc }) => {
   );
 };
 
-const ServiceBooking = () => {
+// Props are only used by the website widget (pages/embed/EmbedBooking.jsx):
+//   prefill      { name, email, phone } from the host's page — fills EMPTY fields only
+//   onConfirmed  called once with a PII-free summary when the booking is confirmed
+const ServiceBooking = ({ prefill = null, onConfirmed = null } = {}) => {
   const { profileSlug, serviceSlug } = useParams();
   const { user } = useAuth();
   // Raw flag map (fail-closed): don't show promo UI speculatively before flags load.
@@ -382,6 +385,44 @@ const ServiceBooking = () => {
   useEffect(() => {
     if (step === "confirmed") fireCelebration();
   }, [step]);
+
+  // Website widget: tell the host's page the booking is done (conversion tracking,
+  // thank-you redirect). No guest name/email/phone and no manage token in it.
+  const confirmedSent = useRef(false);
+  useEffect(() => {
+    if (step !== "confirmed" || !onConfirmed || confirmedSent.current || !service) return;
+    confirmedSent.current = true;
+    onConfirmed({
+      booking_id: confirmation?.id || null,
+      service: service.slug,
+      service_title: service.title,
+      scheduled_at: confirmation?.scheduled_at || null,
+      duration: service.duration,
+      amount: Number(confirmation?.customer_total) || 0,
+      currency: "INR",
+    });
+  }, [step, onConfirmed, confirmation, service]);
+
+  // Website widget: details the host's page already knows. Never overwrites what
+  // the guest (or their signed-in account) already filled.
+  useEffect(() => {
+    if (!prefill) return;
+    if (prefill.name) {
+      const [first, ...rest] = prefill.name.trim().split(/\s+/);
+      setFirstName((v) => v || first || "");
+      setLastName((v) => v || rest.join(" "));
+    }
+    if (prefill.email) setEmail((v) => v || prefill.email);
+    if (prefill.phone) {
+      const raw = String(prefill.phone).replace(/[^\d+]/g, "");
+      const code = DIAL_CODES.find((c) => raw.startsWith(c));
+      setPhone((v) => {
+        if (v) return v;
+        if (code) setDialCode(code);
+        return code ? raw.slice(code.length) : raw.replace(/^\+/, "");
+      });
+    }
+  }, [prefill]);
 
   useEffect(() => {
     const fetchService = async () => {

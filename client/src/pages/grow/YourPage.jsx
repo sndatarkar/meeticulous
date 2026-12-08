@@ -203,6 +203,14 @@ const EmbedCard = ({ username, color }) => {
       </div>
       <p className="mb-0 mt-2 text-[13px] text-muted">{EMBED_MODES.find((m) => m.key === mode).hint}</p>
       <pre className="mt-2 overflow-x-auto whitespace-pre-wrap break-all rounded-md bg-cream p-3 text-[12px] leading-relaxed text-ink">{code}</pre>
+      <details className="mt-2 text-[13px] text-muted">
+        <summary className="cursor-pointer font-semibold text-ink">More options</summary>
+        <ul className="mb-0 mt-2 list-disc space-y-1 pl-5">
+          <li>Thank-you page after a booking: add <code className="text-ink">data-redirect="https://your-site.com/thanks"</code></li>
+          <li>Fill in a signed-in member's details: <code className="text-ink">data-name</code>, <code className="text-ink">data-email</code>, <code className="text-ink">data-phone</code></li>
+          <li>Google Ads / Meta tracking: every booking sends a <code className="text-ink">meeticulous_booking</code> event to Google Tag Manager, with the amount paid.</li>
+        </ul>
+      </details>
       <div className="mt-3 grid grid-cols-2 gap-2">
         <button type="button" onClick={copyCode} className={btnPrimary}><Copy className="h-4 w-4" strokeWidth={2.2} /> Copy code</button>
         <a href="/downloads/meeticulous-booking.zip" download className={cn(btnSoft, tappable)}><Download className="h-4 w-4" strokeWidth={2.2} /> WordPress plugin</a>

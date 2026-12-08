@@ -118,7 +118,12 @@
   opens every other link in a new tab, and always shows "Powered by Meeticulous"). Payment (Razorpay) runs inside
   the frame (`allow="payment"`). Modes (`data-mode`): `inline` (auto-height), `popup` (button → modal; the host's own
   child element can be the trigger) and `floating` (corner button, one per page). Popup frames are named
-  `meeticulous-popup`, so the shell skips height posting and lets them scroll. Only `/embed/*` may be framed: `client/vercel.json` scopes `X-Frame-Options`
+  `meeticulous-popup`, so the shell skips height posting and lets them scroll.
+  Frame ↔ page messages: `meeticulous:ready` (frame) → `meeticulous:prefill` (embed.js, from `data-name/email/phone`,
+  posted only to our origin, kept in the frame's sessionStorage; fills EMPTY fields via `ServiceBooking`'s `prefill`
+  prop) and `meeticulous:booking_confirmed` (frame, from `ServiceBooking`'s `onConfirmed` — PII-free) → embed.js fires
+  a bubbling `meeticulous:booking` DOM event, pushes `meeticulous_booking` to GTM `dataLayer`, and follows
+  `data-redirect` (+`booking_id`) after 1.5s. Only `/embed/*` may be framed: `client/vercel.json` scopes `X-Frame-Options`
   to everything else. `embed` is a reserved first segment (client + server lists).
   Host gets the code from Dashboard → Your page. WordPress plugin source: `integrations/wordpress/`
   (rebuild `client/public/downloads/meeticulous-booking.zip` with `python integrations/wordpress/build-zip.py`).

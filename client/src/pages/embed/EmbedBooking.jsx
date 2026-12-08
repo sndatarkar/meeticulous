@@ -6,8 +6,10 @@
 //   1. posts its height to the parent so the iframe grows with the step,
 //   2. keeps in-flow navigation inside the frame and opens every other link
 //      (profile, Read more, Manage, footer) in a new tab,
-//   3. always shows "Powered by Meeticulous".
-import { useEffect, useRef, useState } from "react";
+//   3. always shows "Powered by Meeticulous",
+//   4. talks to embed.js: says "ready", takes a guest prefill back, and reports
+//      "booking confirmed" (see PREFILL_KEY / postToParent below).
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import ServiceBooking from "../ServiceBooking";
 import PetalSpinner from "../../components/common/PetalSpinner";
@@ -18,10 +20,48 @@ import { DEFAULT_THEME_COLOR, isValidHex } from "../../utils/themeUtils";
 // Same label the profile service cards use (HostProfile cardPriceLabel).
 const priceLabel = (s) => (s.price_on_request ? "On request" : Number(s.price) === 0 ? "Free" : `₹${s.price}`);
 
+const inFrame = () => window.parent !== window;
+// Messages to the host page carry no guest PII (see ServiceBooking onConfirmed),
+// so '*' is fine: the receiver is whichever page framed us.
+const postToParent = (msg) => inFrame() && window.parent.postMessage(msg, "*");
+
+// The prefill arrives once per frame, but the frame navigates (list → service),
+// so keep it for the frame's session. sessionStorage in a frame is per embedding site.
+const PREFILL_KEY = "mt-embed-prefill";
+const readPrefill = () => {
+  try { return JSON.parse(sessionStorage.getItem(PREFILL_KEY) || "null"); } catch { return null; }
+};
+// Accept only short strings: this comes from an arbitrary site.
+const cleanPrefill = (p) => {
+  if (!p || typeof p !== "object") return null;
+  const out = {};
+  for (const k of ["name", "email", "phone"]) {
+    if (typeof p[k] === "string" && p[k].trim() && p[k].length <= 200) out[k] = p[k].trim();
+  }
+  return Object.keys(out).length ? out : null;
+};
+
 function EmbedShell({ children }) {
   const { profileSlug } = useParams();
   const navigate = useNavigate();
   const rootRef = useRef(null);
+  const [prefill, setPrefill] = useState(readPrefill);
+
+  useEffect(() => {
+    if (!inFrame()) return undefined;
+    const onMessage = (e) => {
+      if (e.source !== window.parent || e.data?.type !== "meeticulous:prefill") return;
+      const p = cleanPrefill(e.data.prefill);
+      if (!p) return;
+      try { sessionStorage.setItem(PREFILL_KEY, JSON.stringify(p)); } catch { /* storage blocked: still works for this page */ }
+      setPrefill(p);
+    };
+    window.addEventListener("message", onMessage);
+    postToParent({ type: "meeticulous:ready" });
+    return () => window.removeEventListener("message", onMessage);
+  }, []);
+
+  const onConfirmed = useCallback((booking) => postToParent({ type: "meeticulous:booking_confirmed", booking }), []);
 
   useEffect(() => {
     const el = rootRef.current;
@@ -64,7 +104,7 @@ function EmbedShell({ children }) {
   return (
     // min-h-screen inside ServiceBooking would pin the frame to its own height.
     <div ref={rootRef} onClickCapture={onClickCapture} className="[&_.min-h-screen]:min-h-0">
-      {children}
+      {typeof children === "function" ? children({ prefill, onConfirmed }) : children}
       <div className="pb-4">
         <PoweredByMeeticulous />
       </div>
@@ -144,5 +184,5 @@ export function EmbedList() {
 }
 
 export function EmbedService() {
-  return <EmbedShell><ServiceBooking /></EmbedShell>;
+  return <EmbedShell>{(props) => <ServiceBooking {...props} />}</EmbedShell>;
 }
