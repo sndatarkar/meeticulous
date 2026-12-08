@@ -3,7 +3,7 @@
  * Plugin Name:       Meeticulous Booking
  * Plugin URI:        https://meeticulous.com
  * Description:       Show your Meeticulous booking page on any post or page. Add the [meeticulous] shortcode, or a Shortcode block in the editor.
- * Version:           1.1.0
+ * Version:           1.2.0
  * Requires at least: 5.0
  * Requires PHP:      7.0
  * Author:            Meeticulous
@@ -26,6 +26,11 @@ define('MEETICULOUS_ORIGIN', 'https://meeticulous.com');
  * [meeticulous mode="popup" text="Book a call"]  → a button that opens booking in a popup
  * [meeticulous mode="floating"]                  → a "Book now" button pinned to the corner
  * [meeticulous mode="popup" color="#960D32"]     → button colour (default: your Meeticulous theme colour)
+ * [meeticulous redirect="https://site/thanks"]   → go to your thank-you page after a booking
+ * [meeticulous prefill="user"]                   → fill in the signed-in WordPress user's name/email/phone
+ *
+ * Every booking also fires a "meeticulous:booking" event on the page and, with Google Tag
+ * Manager, a dataLayer "meeticulous_booking" event (see embed.js for the fields).
  *
  * Output is the same markup the website widget uses; embed.js turns it into the booking iframe.
  */
@@ -37,6 +42,8 @@ function meeticulous_booking_shortcode($atts) {
             'mode'     => 'inline',
             'text'     => '',
             'color'    => '',
+            'redirect' => '',
+            'prefill'  => '',
         ),
         $atts,
         'meeticulous'
@@ -69,6 +76,32 @@ function meeticulous_booking_shortcode($atts) {
         }
         if ($color) {
             $attrs .= ' data-color="' . esc_attr($color) . '"';
+        }
+    }
+
+    $redirect = esc_url_raw($atts['redirect'], array('http', 'https'));
+    if ($redirect !== '') {
+        $attrs .= ' data-redirect="' . esc_attr($redirect) . '"';
+    }
+
+    // Opt-in only: this writes the visitor's own details into the page HTML. A page cache
+    // that caches signed-in pages would serve them to other visitors — most don't, but
+    // that is why it is not the default.
+    if ($atts['prefill'] === 'user' && is_user_logged_in()) {
+        $u     = wp_get_current_user();
+        $name  = trim($u->first_name . ' ' . $u->last_name);
+        $phone = get_user_meta($u->ID, 'billing_phone', true); // WooCommerce, when present
+        if ($name === '') {
+            $name = $u->display_name;
+        }
+        if ($name !== '') {
+            $attrs .= ' data-name="' . esc_attr($name) . '"';
+        }
+        if ($u->user_email) {
+            $attrs .= ' data-email="' . esc_attr($u->user_email) . '"';
+        }
+        if (is_string($phone) && $phone !== '') {
+            $attrs .= ' data-phone="' . esc_attr($phone) . '"';
         }
     }
 
@@ -141,6 +174,9 @@ function meeticulous_booking_render_page() {
         <p><?php esc_html_e('To open one service directly:', 'meeticulous-booking'); ?> <code>[meeticulous service="your-service-slug"]</code></p>
         <p><?php esc_html_e('A button that opens booking in a popup:', 'meeticulous-booking'); ?> <code>[meeticulous mode="popup" text="Book a call"]</code></p>
         <p><?php esc_html_e('A "Book now" button pinned to the corner of the page:', 'meeticulous-booking'); ?> <code>[meeticulous mode="floating"]</code></p>
+        <p><?php esc_html_e('Go to your thank-you page after a booking:', 'meeticulous-booking'); ?> <code>[meeticulous redirect="https://your-site.com/thank-you"]</code></p>
+        <p><?php esc_html_e('Fill in the signed-in member’s name, email and phone:', 'meeticulous-booking'); ?> <code>[meeticulous prefill="user"]</code></p>
+        <p><?php esc_html_e('Conversion tracking: each booking sends a "meeticulous_booking" event to Google Tag Manager (with value and currency) and fires a "meeticulous:booking" event on the page.', 'meeticulous-booking'); ?></p>
     </div>
     <?php
 }

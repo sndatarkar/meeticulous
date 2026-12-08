@@ -12,8 +12,21 @@
  *   data-mode="floating"    a "Book now" button pinned to the bottom-right corner
  *   data-text="Book a call" button label (popup + floating)
  *   data-color="#960D32"    button colour (popup + floating)
+ *   data-name / data-email / data-phone
+ *                           pre-fill the guest's details (e.g. your signed-in member).
+ *                           Sent to the booking frame by postMessage, never in the URL.
+ *   data-redirect="https://your-site.com/thanks"
+ *                           go here after a booking (adds ?booking_id=…)
  *
-
+ * When a booking is confirmed:
+ *   - a "meeticulous:booking" DOM event fires on the div (it bubbles to document):
+ *       document.addEventListener('meeticulous:booking', function (e) { console.log(e.detail); });
+ *     e.detail = { booking_id, service, service_title, scheduled_at, duration, amount,
+ *                  currency, username } — no guest name, email or phone.
+ *   - if Google Tag Manager is on the page: dataLayer.push({ event: 'meeticulous_booking',
+ *     booking_id, service, value: amount, currency })
+ *   - data-redirect, if set, runs 1.5s later (the guest sees the confirmation first).
+ *
  * Colours come from the brand tokens (design-system/tokens): this file runs on the
  * host's own page, where our CSS variables don't exist.
  *
@@ -47,23 +60,72 @@
     return frame;
   }
 
+  /* ── Frames ↔ the div that owns them (for prefill + booking events) ─── */
+  // A popup frame is shared by every trigger with the same booking URL; its owner
+  // is the trigger last used, so data-name / data-redirect follow that button.
+  var owners = []; // { frame, el, popup }
+  function setOwner(frame, el, popup) {
+    for (var i = 0; i < owners.length; i++) if (owners[i].frame === frame) { owners[i].el = el; return; }
+    owners.push({ frame: frame, el: el, popup: popup });
+  }
+  function ownerOf(source) {
+    for (var i = 0; i < owners.length; i++) if (owners[i].frame.contentWindow === source) return owners[i];
+    return null;
+  }
+
+  function sendPrefill(o) {
+    var p = {}, any = false;
+    ['name', 'email', 'phone'].forEach(function (k) {
+      var v = (o.el.getAttribute('data-' + k) || '').trim();
+      if (v) { p[k] = v; any = true; }
+    });
+    // targetOrigin = our origin: guest details only ever reach the Meeticulous frame.
+    if (any) o.frame.contentWindow.postMessage({ type: 'meeticulous:prefill', prefill: p }, origin);
+  }
+
+  function onBooking(o, booking) {
+    var detail = {};
+    for (var k in booking) detail[k] = booking[k];
+    detail.username = o.el.getAttribute('data-username');
+    var ev;
+    try { ev = new CustomEvent('meeticulous:booking', { detail: detail, bubbles: true }); }
+    catch (err) { ev = document.createEvent('CustomEvent'); ev.initCustomEvent('meeticulous:booking', true, false, detail); }
+    o.el.dispatchEvent(ev);
+    if (window.dataLayer && typeof window.dataLayer.push === 'function') {
+      window.dataLayer.push({
+        event: 'meeticulous_booking', booking_id: detail.booking_id, service: detail.service,
+        value: detail.amount, currency: detail.currency,
+      });
+    }
+    var redirect = (o.el.getAttribute('data-redirect') || '').trim();
+    if (/^https?:\/\//i.test(redirect)) {
+      var url = new URL(redirect);
+      if (detail.booking_id) url.searchParams.set('booking_id', detail.booking_id);
+      setTimeout(function () { window.location.assign(url.href); }, 1500);
+    }
+  }
+
+  window.addEventListener('message', function (e) {
+    if (e.origin !== origin || !e.data) return;
+    var o = ownerOf(e.source);
+    if (!o) return;
+    if (e.data.type === 'meeticulous:height' && !o.popup) {
+      o.frame.style.height = Math.max(MIN_HEIGHT, Number(e.data.height) || 0) + 'px';
+    } else if (e.data.type === 'meeticulous:ready') {
+      sendPrefill(o);
+    } else if (e.data.type === 'meeticulous:booking_confirmed' && e.data.booking) {
+      onBooking(o, e.data.booking);
+    }
+  });
+
   /* ── Inline ─────────────────────────────────────────────────────────── */
   function mountInline(el, src) {
     var frame = makeFrame(src);
     frame.setAttribute('loading', 'lazy');
     frame.style.cssText = 'width:100%;min-width:300px;height:' + MIN_HEIGHT + 'px;border:0;display:block;';
+    setOwner(frame, el, false);
     el.appendChild(frame);
   }
-
-  window.addEventListener('message', function (e) {
-    if (e.origin !== origin || !e.data || e.data.type !== 'meeticulous:height') return;
-    var frames = document.querySelectorAll('.meeticulous-embed iframe');
-    for (var i = 0; i < frames.length; i++) {
-      if (frames[i].contentWindow === e.source) {
-        frames[i].style.height = Math.max(MIN_HEIGHT, Number(e.data.height) || 0) + 'px';
-      }
-    }
-  });
 
   /* ── Popup (shared by popup + floating) ─────────────────────────────── */
   // One modal per booking URL, built on first use and kept, so reopening is instant.
@@ -91,8 +153,8 @@
     document.head.appendChild(style);
   }
 
-  function getPopup(src) {
-    if (popups[src]) return popups[src];
+  function getPopup(src, el) {
+    if (popups[src]) { setOwner(popups[src].querySelector('iframe'), el, true); return popups[src]; }
     var wrap = document.createElement('div');
     wrap.className = 'mt-pop';
     wrap.setAttribute('role', 'dialog');
@@ -101,7 +163,9 @@
     wrap.innerHTML = '<div class="mt-pop-box"><div class="mt-pop-load">Loading…</div>' +
       '<button type="button" class="mt-pop-x" aria-label="Close booking">&times;</button></div>';
     var box = wrap.firstChild;
-    box.appendChild(makeFrame(src, POPUP_NAME));
+    var frame = makeFrame(src, POPUP_NAME);
+    setOwner(frame, el, true);
+    box.appendChild(frame);
     wrap.addEventListener('click', function (e) { if (e.target === wrap) close(wrap); });
     box.querySelector('.mt-pop-x').addEventListener('click', function () { close(wrap); });
     document.body.appendChild(wrap);
@@ -110,13 +174,17 @@
   }
 
   var prevOverflow = '';
-  function open(src) {
-    var pop = getPopup(src);
+  function open(src, el) {
+    var pop = getPopup(src, el);
     lastFocus = document.activeElement;
     prevOverflow = document.documentElement.style.overflow;
     document.documentElement.style.overflow = 'hidden';
     pop.classList.add('mt-open');
     pop.querySelector('.mt-pop-x').focus();
+    // This trigger may carry other details than the one that preloaded the frame.
+    // If the frame isn't ready yet the message is dropped and "ready" sends it again.
+    var o = ownerOf(pop.querySelector('iframe').contentWindow);
+    if (o) sendPrefill(o);
   }
   function close(pop) {
     pop.classList.remove('mt-open');
@@ -145,10 +213,10 @@
     // A host's own button/link inside the div becomes the trigger (popup mode only).
     var trigger = !floating && el.firstElementChild ? el.firstElementChild : makeButton(el, floating ? 'mt-float' : '');
     if (!trigger.parentNode) (floating ? document.body : el).appendChild(trigger);
-    trigger.addEventListener('click', function (e) { e.preventDefault(); open(src); });
+    trigger.addEventListener('click', function (e) { e.preventDefault(); open(src, el); });
     // Start loading on intent, so the popup is usually ready by the time it opens.
-    trigger.addEventListener('mouseenter', function () { getPopup(src); }, { once: true });
-    trigger.addEventListener('focus', function () { getPopup(src); }, { once: true });
+    trigger.addEventListener('mouseenter', function () { getPopup(src, el); }, { once: true });
+    trigger.addEventListener('focus', function () { getPopup(src, el); }, { once: true });
   }
 
   /* ── Mount ──────────────────────────────────────────────────────────── */
