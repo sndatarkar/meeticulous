@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { PageHeader, Card } from '../../../components/admin/ui';
 import { crmReports } from '../../../services/api';
 import { rupees, STATUS_LABEL } from './salesConstants';
+import { SkeletonRows } from '../../../components/admin/ui/Skeleton';
 
 const pct = (n) => `${Number(n || 0).toFixed(1)}%`;
 
@@ -62,7 +63,7 @@ export default function SalesReports() {
     crmReports().then(({ data }) => setR(data)).catch(() => setR(null)).finally(() => setLoading(false));
   }, []);
 
-  if (loading) return <div className="p-6 max-w-5xl"><PageHeader title="Reports" /><p className="adm-t3">Loading…</p></div>;
+  if (loading) return <div className="p-6 max-w-5xl"><PageHeader title="Reports" /><SkeletonRows /></div>;
   if (!r) return <div className="p-6 max-w-5xl"><PageHeader title="Reports" /><Card className="rounded-2xl p-10 text-center adm-t3">Could not load reports.</Card></div>;
 
   const t = r.totals || {};
