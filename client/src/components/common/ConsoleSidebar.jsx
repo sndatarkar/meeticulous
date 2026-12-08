@@ -219,6 +219,7 @@ export const NAV_V2 = [
       { to: '/dashboard/grow/page', label: 'Your page', icon: 'nav-profile', matchPrefix: '/dashboard/grow/page' },
       { to: '/dashboard/testimonials', label: 'Reviews', icon: 'nav-testimonials' },
       { to: '/dashboard/referrals', label: 'Refer & earn', icon: 'nav-refer' },
+      { to: '/dashboard/grow/badges', label: 'Badges', icon: 'nav-testimonials', matchPrefix: '/dashboard/grow/badges' },
     ],
   },
   {
