@@ -5,7 +5,7 @@ The system for every Meeticulous social post. Direction: **Slot + thread** (chos
 ## The idea
 
 - **Every post is one calendar slot.** The slot is the frame. Its state carries the meaning: maroon with the pink dot is booked (launches, stats, claims, end cards), blush is soft (tips, covers, greetings), outline is empty (steps, release notes, founder notes), marigold is open time (events with real open seats, nothing else).
-- **The ee thread connects.** One official thread runs through every carousel and may join a row of three posts on the profile grid. Above the slot fill, below content, in the lower third, bleeding off both edges. Never under body text, never rotated. The rotated ee clip stays in the About gallery only.
+- **The ee thread connects.** One official thread sits in every carousel (loop on the key slide, tail ends on the slides beside it) and may join posts on the profile grid. Thread width is 1.5× the canvas width (line about 37px on 1080); the asset has one weight, so size it by scaling and never restroke. Above the slot fill, below content, in the lower third, bleeding off an edge. Never under body text, never rotated. The rotated ee clip stays in the About gallery only.
 - **The time line is data.** Top-left of every slot: "Tue 15 Dec · 10:30". Publish day and scheduled time in IST, or the event time.
 
 ## Formats (tokens: `social-*`)
