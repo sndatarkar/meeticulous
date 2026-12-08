@@ -144,8 +144,9 @@ Full applied/pending log: **`docs/database-schema.md` → "Migration Status Log"
 migration or schema work, and record each new migration there (not here).
 - Live DB: Meeticulous `spquowzrefozmrzoszkf` (the only one reachable). Supabase MCP may be the wrong
   account — use the sbp token in `server/.env` + Management API.
-- **Not applied:** `v3.191_support_sla`, `v3.203_admin_token_version` (admin session revocation inert until it is).
-- **Open gap:** 149 public tables still grant `TRUNCATE` to anon/authenticated (unreachable via PostgREST; wants a follow-up migration).
+- **Applied 2026-12-09:** `v3.191_support_sla` (the SLA job had been erroring on the missing column), `v3.234_revoke_anon_truncate` (TRUNCATE grants 302 → 0, verified).
+- **Not applied:** `v3.203_admin_token_version` (admin session revocation inert until it is).
+- **Closed 2026-12-09:** the TRUNCATE gap (v3.234).
 - New function the browser calls needs an explicit GRANT; every new view sets `security_invoker = true`;
   every `SECURITY DEFINER` pins `search_path = public, pg_temp` (guarded by `tests/unit/lockdownAnonRpcMigration.test.js`).
 - `scripts/seedEmailTemplates.js` overwrites EVERY template — insert single rows instead.

@@ -52,7 +52,42 @@ const COLD_WINDOW_END = parseInt(process.env.COLD_WINDOW_END_IST || '20', 10); /
 // hand — deliberately not a persistent day-counter for a ~2-week one-off drain.
 const COLD_DAILY_MAX = parseInt(process.env.COLD_DAILY_MAX || String(SOFT_CAP), 10);
 
+// Cold-DOMAIN ramp (warm-up plan, option A, 2026-12-09). CRM mail from a sender on
+// COLD_DOMAIN (today crm_shubham, shubham@mail.meeticulous.in via Brevo) gets its own
+// daily cap, separate from the shared budget above, so the 1 Jan CRM restart can't
+// put 85 cold emails a day on a domain that has sent one. Bumped by hand on Render
+// one step a week while the stop rules stay green: 15 → 30 → 50 → 75 → 85.
+const COLD_DOMAIN = (process.env.COLD_DOMAIN || 'mail.meeticulous.in').toLowerCase();
+const COLD_DOMAIN_DAILY_MAX = parseInt(process.env.COLD_DOMAIN_DAILY_MAX || '15', 10);
+
 function utcDayStartISO() { const d = new Date(); d.setUTCHours(0, 0, 0, 0); return d.toISOString(); }
+
+const isColdDomain = (fromEmail) => String(fromEmail || '').toLowerCase().endsWith(`@${COLD_DOMAIN}`);
+
+// CRM persona keys whose crm_<key> sender sits on the cold domain (crm_messages
+// stores the bare persona key; senderRegistry.forCrm prefixes crm_).
+async function coldPersonaKeys() {
+  const senders = await require('./senderRegistry').loadSenders();
+  return [...senders.values()]
+    .filter((s) => s.sender_key.startsWith('crm_') && isColdDomain(s.from_email))
+    .map((s) => s.sender_key.slice(4));
+}
+
+// Cold-domain sends left today. Counts crm_messages by sent_at, which dispatch stamps
+// synchronously (no queue lag). Fail-CLOSED: a counting error returns 0 — the cold
+// domain's reputation is worth more than a delayed email.
+async function coldDomainRemainingToday() {
+  try {
+    const keys = await coldPersonaKeys();
+    if (!keys.length) return COLD_DOMAIN_DAILY_MAX;
+    const { count, error } = await supabaseAdmin
+      .from('crm_messages').select('id', { count: 'exact', head: true })
+      .eq('channel', 'email').in('sender_key', keys).gte('sent_at', utcDayStartISO())
+      .in('status', ['sent', 'delivered', 'bounced', 'failed']);
+    if (error) return 0;
+    return Math.max(0, COLD_DOMAIN_DAILY_MAX - (count || 0));
+  } catch (_) { return 0; }
+}
 
 function istHour() {
   return Number(new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Kolkata', hour: '2-digit', hourCycle: 'h23' }).format(new Date()));
@@ -175,5 +210,6 @@ async function coldAllowanceNow() {
 module.exports = {
   resendUsedToday, remainingToday, coldAllowanceNow, coldWindowOpen, coldSkipToday,
   coldBounceState, coldCircuitOpen, coldSentToday,
+  isColdDomain, coldDomainRemainingToday, COLD_DOMAIN, COLD_DOMAIN_DAILY_MAX,
   HARD_CAP, SOFT_CAP, COLD_DAILY_MAX, COLD_SEND_HOUR, COLD_WINDOW_END,
 };

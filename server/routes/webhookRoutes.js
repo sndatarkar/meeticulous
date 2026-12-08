@@ -8,6 +8,7 @@ const { handleResendWebhook } = require('../controllers/resendWebhookController'
 const { verifyMetaLeadgen, handleMetaLeadgen } = require('../controllers/metaLeadgenController');
 const { handleInbound } = require('../controllers/brevoInboundController');
 const { handleGithubWebhook } = require('../controllers/githubWebhookController');
+const { handleBrevoEvents } = require('../controllers/brevoEventsController');
 
 router.post('/resend', handleResendWebhook);
 
@@ -17,6 +18,10 @@ router.post('/github', handleGithubWebhook);
 
 // Brevo inbound parsing — CRM email replies (secret-gated, JSON body).
 router.post('/brevo/inbound', handleInbound);
+
+// Brevo delivery events for news. + mail.in — delivered / bounce / spam / open /
+// click / unsubscribe (secret-gated, JSON body). Feeds the warm-up stop rules.
+router.post('/brevo/events', handleBrevoEvents);
 
 // Facebook/Instagram Lead Ads. GET = one-time subscribe handshake; POST = signed
 // leadgen notifications (raw body mounted in server.js for signature verify).
