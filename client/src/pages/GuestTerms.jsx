@@ -13,7 +13,7 @@ const Mail = () => <a href="mailto:team@meeticulous.com" className="text-primary
 const GuestTerms = () => (
   <LegalLayout
     title="Guest Booking Terms"
-    updated="12 August 2026"
+    updated="8 December 2026"
     effective={MARKETPLACE_EFFECTIVE}
     current="/guest-terms"
     description="The terms on which you buy a service from a host through Meeticulous — who you are buying from, what is included, cancellations, rescheduling, and your rights if something goes wrong."
@@ -49,7 +49,7 @@ const GuestTerms = () => (
       </p>
       <p>
         <strong>1.2</strong> <strong>Meeticulous is the marketplace.</strong> We list the service, take your booking,
-        collect your payment, issue you a tax invoice for our booking fee, and provide support and grievance redressal.
+        collect your payment, issue you a tax invoice for our Platform Fee, and provide support and grievance redressal.
         We do not ourselves perform the service.
       </p>
       <p>
@@ -58,7 +58,7 @@ const GuestTerms = () => (
         under the Consumer Protection (E-Commerce) Rules, 2020.
       </p>
       <p>
-        <strong>1.4</strong> The GST invoice you receive from Meeticulous is for our booking fee. Where the host is
+        <strong>1.4</strong> The GST invoice you receive from Meeticulous is for our Platform Fee. Where the host is
         GST-registered, the host is responsible for invoicing their own service price.
       </p>
       <p>
@@ -79,7 +79,7 @@ const GuestTerms = () => (
         tax. Please review it before confirming.
       </p>
       <p>
-        <strong>2.3</strong> We issue you a <strong>tax invoice from Meeticulous</strong> for our booking fee. Where
+        <strong>2.3</strong> We issue you a <strong>tax invoice from Meeticulous</strong> for our Platform Fee. Where
         the host is GST-registered, the host is responsible for invoicing their own service price. Keep your booking
         confirmation and invoice &mdash; they are your record of purchase.
       </p>
