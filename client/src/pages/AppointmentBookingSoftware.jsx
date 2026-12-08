@@ -53,11 +53,11 @@ const FEATURES = [
 // page also passes internal-link equity to the profession pages.
 const PROFESSIONS = [
   { slug: "doctors", icon: Stethoscope, kw: "Doctor & clinic appointment booking software", to: "/for/doctors", desc: "Medical, dental and hospital scheduling with patient reminders, upfront consultation fees and GST receipts." },
-  { slug: "salon", icon: Scissors, kw: "Salon & spa appointment booking software", to: "/for/salon", desc: "Hair salon and spa bookings with deposits, service menus and no-show protection — the best fit for beauty & wellness." },
-  { slug: "fitness", icon: Dumbbell, kw: "Gym & fitness appointment booking software", to: "/for/fitness", desc: "Class and personal-training slots, session packs and reminders that keep members turning up." },
+  { slug: "salon", icon: Scissors, kw: "Salon & spa appointment booking software", to: "/for/salon", desc: "Hair salon and spa bookings paid upfront, with service menus and automatic reminders — the best fit for beauty & wellness." },
+  { slug: "fitness", icon: Dumbbell, kw: "Gym & fitness appointment booking software", to: "/for/fitness", desc: "Personal-training slots, paid upfront, with reminders that keep members turning up." },
   { slug: "consultant", icon: BarChart3, kw: "Consultant appointment booking software", to: "/for/business-consultant", desc: "Advisory and coaching calls booked and paid before they start, with automatic follow-ups." },
-  { slug: "tutors", icon: GraduationCap, kw: "Tutor appointment booking software", to: "/for/tutors", desc: "Online and in-person classes, recurring slots and parent reminders in one link." },
-  { slug: "photographers", icon: Camera, kw: "Photographer appointment booking software", to: "/for/photographers", desc: "Shoots booked with a deposit, calendar-synced, and confirmed without the back-and-forth." },
+  { slug: "tutors", icon: GraduationCap, kw: "Tutor appointment booking software", to: "/for/tutors", desc: "Online and in-person classes, paid upfront, with parent reminders in one link." },
+  { slug: "photographers", icon: Camera, kw: "Photographer appointment booking software", to: "/for/photographers", desc: "Shoots booked and paid upfront, calendar-synced, and confirmed without the back-and-forth." },
   { slug: "lawyers", icon: Scale, kw: "Lawyer & CA appointment booking software", to: "/for/lawyers", desc: "Paid consultations with clean GST invoicing for legal, tax and financial practices." },
   { slug: "agencies", icon: Building2, kw: "Agency appointment booking software", to: "/for/agencies", desc: "One booking page for the whole team, with payments and reminders handled end to end." },
 ];
@@ -77,7 +77,7 @@ const FAQ = [
   },
   {
     q: "Do you offer online appointment booking software for salons and spas?",
-    a: "Yes. Salons, hair studios and spas use Meeticulous as online appointment booking software with deposits, service menus and no-show protection, so a booked slot is a paid slot.",
+    a: "Yes. Salons, hair studios and spas use Meeticulous as online appointment booking software with upfront payment, service menus and automatic reminders, so a booked slot is a paid slot.",
   },
   {
     q: "Can I use it as a white-label appointment booking system?",
