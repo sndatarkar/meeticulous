@@ -23,6 +23,7 @@ import PoweredByMeeticulous from "../components/common/PoweredByMeeticulous";
 import ProductHeroArtwork from "../components/booking/ProductHeroArtwork";
 import { SITE_URL, productGraphJsonLd, productMeta, productPath as productPathFor, catalogRobots } from "../utils/seo";
 import { catalogFaqs, updatedLabel } from "../utils/profileFaqs";
+import RenamedHostRedirect from "../components/common/RenamedHostRedirect";
 import toast from "react-hot-toast";
 
 const TYPE_LABELS = {
@@ -68,7 +69,9 @@ const ProductPurchase = ({ checkoutPage = false }) => {
   // and the page replaces the URL with it (below).
   const { profileSlug: username, productSlug: productKey } = useParams();
   const [searchParams] = useSearchParams();
-  const { search } = useLocation();
+  const { search, pathname } = useLocation();
+  // The old singular /:u/product/:key path renders this page too (App.jsx).
+  const legacyPath = !pathname.includes('/products/');
   const { user } = useAuth();
 
   const [product, setProduct] = useState(null);
@@ -371,11 +374,13 @@ const ProductPurchase = ({ checkoutPage = false }) => {
     return <div className="text-center py-20 text-muted">Loading...</div>;
   if (!product)
     return (
-      <div className="text-center py-20 text-muted">Product not found</div>
+      <RenamedHostRedirect username={username}>
+        <div className="text-center py-20 text-muted">Product not found</div>
+      </RenamedHostRedirect>
     );
 
   // An id or legacy slug in the URL → the canonical slug URL (keeps ?dl=…).
-  if (product.slug && product.slug !== productKey) {
+  if (product.slug && (product.slug !== productKey || legacyPath)) {
     return <Navigate to={`${productPathFor(username, product.slug)}${checkoutPage ? "/checkout" : ""}${search}`} replace />;
   }
 

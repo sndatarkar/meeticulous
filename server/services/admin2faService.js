@@ -22,8 +22,14 @@ const ISSUER = 'Meeticulous Admin';
  * @returns {{ secret: string, otpauth: string }}
  */
 const newSecret = (label) => {
-  const s = speakeasy.generateSecret({ name: `${ISSUER} (${label})`, issuer: ISSUER });
-  return { secret: s.base32, otpauth: s.otpauth_url };
+  const s = speakeasy.generateSecret();
+  // Build the URI ourselves: generateSecret drops `issuer`, so the QR carried no
+  // issuer= param and authenticator apps had nothing to title the entry with.
+  // "Issuer:account" label + issuer= param is the Key Uri Format apps read.
+  const otpauth = speakeasy.otpauthURL({
+    secret: s.base32, encoding: 'base32', label: `${ISSUER}:${label}`, issuer: ISSUER,
+  });
+  return { secret: s.base32, otpauth };
 };
 
 /**

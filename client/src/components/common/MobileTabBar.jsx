@@ -30,21 +30,23 @@ const AttentionDot = () => (
   <span aria-hidden="true" className="absolute -right-1 -top-0.5 h-2 w-2 rounded-full bg-rose ring-2 ring-white" />
 );
 
-// PNG glyph: neutral `-inactive` file, forced maroon-ish white-out is not needed —
-// inactive is neutral; active tints via the label colour + top bar. Keep the glyph
-// as-is (monoline neutral reads on white in both states).
-const TabIcon = ({ icon }) => (
-  <img
-    src={`${ICON_DIR}/${icon}-inactive@2x.png`}
-    srcSet={`${ICON_DIR}/${icon}-inactive@2x.png 2x, ${ICON_DIR}/${icon}-inactive@3x.png 3x`}
-    width={22}
-    height={22}
-    alt=""
-    aria-hidden="true"
-    draggable={false}
-    className="shrink-0 select-none"
-  />
-);
+// PNG glyph on the white bar: maroon `-active` file on the current tab (matches its
+// maroon label + top bar), neutral `-inactive` on the rest.
+const TabIcon = ({ icon, active }) => {
+  const file = `${ICON_DIR}/${icon}-${active ? 'active' : 'inactive'}`;
+  return (
+    <img
+      src={`${file}@2x.png`}
+      srcSet={`${file}@2x.png 2x, ${file}@3x.png 3x`}
+      width={22}
+      height={22}
+      alt=""
+      aria-hidden="true"
+      draggable={false}
+      className="shrink-0 select-none"
+    />
+  );
+};
 
 const NavTab = ({ section, active, hasAttention, onClick }) => (
   <button
@@ -61,7 +63,7 @@ const NavTab = ({ section, active, hasAttention, onClick }) => (
       <span aria-hidden="true" className="absolute inset-x-[22%] top-0 h-[3px] rounded-full" style={{ backgroundColor: MAROON }} />
     )}
     <span className="relative">
-      <TabIcon icon={section.icon} />
+      <TabIcon icon={section.icon} active={active} />
       {hasAttention && <AttentionDot />}
     </span>
     <span className="max-w-full truncate text-[11px] font-medium leading-none">{section.label}</span>

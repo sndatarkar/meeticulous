@@ -214,3 +214,13 @@ test('lifetimeEarned still counts auto-paid money (matured moved to paidOut, not
   expect(b.available).toBe(100);
   expect(b.lifetimeEarned).toBe(600);
 });
+
+test('F-04: refunded payment_status is excluded from withdrawable balance even if settlement_status lags', async () => {
+  mockData(
+    [{ vendor_amount: 500, settlement_status: 'eligible_for_settlement', completed_at: daysAgo(10), payment_status: 'refunded', transfer_status: 'reversed' }],
+    []
+  );
+  const b = await computeSettlementBalance('h1', 7, NOW);
+  expect(b.available).toBe(0);
+  expect(b.lifetimeEarned).toBe(0);
+});

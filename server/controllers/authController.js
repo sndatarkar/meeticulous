@@ -195,12 +195,13 @@ const upsertProfile = async ({ id, name, email, role, username, first_name, last
   // Resolve the username. This upsert runs on every login (e.g. Google), so we
   // must NEVER regenerate over an existing one. Order: caller-supplied → the
   // row's current username (preserve it) → a fresh permanent username for a
-  // brand-new account ({email-handle}-{4 random}), recorded as 'auto' in history.
+  // brand-new account (from the name, else the email handle; -2, -3 on a clash),
+  // recorded as 'auto' in history.
   let slug = username;
   if (!slug) {
     const { data: existing } = await supabaseAdmin
       .from("profiles").select("username").eq("id", id).maybeSingle();
-    slug = existing?.username || await usernameService.createInitialUsername(email);
+    slug = existing?.username || await usernameService.createInitialUsername(email, name);
   }
 
   const payload = {
@@ -693,7 +694,11 @@ const onNewHostCreated = async ({ profile, email, method, statePayload, req }) =
     // Acquisition conversion: brand-new host account created. Server-side so
     // the signup survives ad-blockers; fans out to GA4 (sign_up) + Meta
     // (CompleteRegistration). Fire-and-forget — never blocks the redirect.
-    trackServer(profileId, "user_registered", { method, role: "host" }, { email, req });
+    // value = expected revenue of a new host (META_SIGNUP_VALUE, INR, set on Render =
+    // Pro price × free→Pro rate). Lets Meta bid on value before Subscribe has volume.
+    // Unset → 0, same as before. A marketing estimate, not a plan price.
+    trackServer(profileId, "user_registered", { method, role: "host" },
+      { email, req, value: Number(process.env.META_SIGNUP_VALUE) || 0 });
     // A brand-new host is also a Lead for the host-acquisition funnel (fuels
     // Meta lookalike audiences). Same moment, separate standard event.
     trackServer(profileId, "lead_captured", { method, role: "host" }, { email, req });
@@ -1054,7 +1059,8 @@ const sendOtp = async (req, res) => {
 const verifyOtp = async (req, res) => {
   try {
     const { email, phone, otp } = req.body;
-    if ((!email && !normalizePhone(phone)) || !otp)
+    const normalizedPhone = normalizePhone(phone);
+    if ((!email && !normalizedPhone) || !otp)
       return res.status(400).json({ message: "Mobile number (or email) and OTP required" });
 
     // Validate against the same identifier the code was issued under
@@ -1064,13 +1070,13 @@ const verifyOtp = async (req, res) => {
       return res.status(400).json({ message: result.reason });
     }
 
-    // The email is now verified. Ensure a guest profile exists so the booking can
-    // be linked to a guest account — but NEVER fail verification if it can't be
-    // created. A verified email is enough; the booking proceeds with a null
-    // guest_id in the worst case.
+    // Security fix (F-13): Only look up / attach an account profile by email when
+    // email WAS the OTP identifier challenged above (`!normalizedPhone`). If the
+    // challenge was verified on phone, looking up `email` would expose another
+    // account's id/name/role/username for an unchallenged email address.
     let profile = null;
     try {
-      if (email) profile = await ensureGuestProfile(email);
+      if (email && !normalizedPhone) profile = await ensureGuestProfile(email);
     } catch (e) {
       console.error("verify-otp: ensureGuestProfile error (non-fatal):", e.message);
     }
@@ -1450,7 +1456,31 @@ const updateMe = async (req, res) => {
     const { name, phone, profile_image, date_of_birth } = req.body;
     const patch = { updated_at: new Date().toISOString() };
     if (name !== undefined)          patch.name = String(name).trim();
-    if (phone !== undefined)         patch.phone = phone ? String(phone).trim() : null;
+    if (phone !== undefined) {
+      // Security fix (F-13): `GET /api/bookings/guest` matches bookings by
+      // `profiles.phone`. Never let any logged-in user set or change `phone`
+      // without OTP verification (only allow clearing or saving an unchanged value).
+      const trimmedPhone = phone ? String(phone).trim() : "";
+      if (!trimmedPhone) {
+        patch.phone = null;
+      } else {
+        const normalizedNew = normalizePhone(trimmedPhone);
+        if (!normalizedNew) return res.status(400).json({ message: "A valid mobile number is required" });
+        const { data: current } = await supabaseAdmin
+          .from("profiles").select("phone").eq("id", req.user.id).maybeSingle();
+        const d10 = (p) => String(p || "").replace(/\D/g, "").slice(-10);
+        const unchanged = !!(current?.phone && (
+          current.phone === normalizedNew ||
+          (d10(current.phone).length === 10 && d10(current.phone) === d10(normalizedNew))
+        ));
+        if (!unchanged) {
+          return res.status(400).json({
+            message: "Phone number changes require OTP verification.",
+            code: "PHONE_VERIFICATION_REQUIRED",
+          });
+        }
+      }
+    }
     if (profile_image !== undefined) patch.profile_image = profile_image || null;
     if (date_of_birth !== undefined) {
       // Private — only used for the birthday greeting (v3.138), never shown publicly.

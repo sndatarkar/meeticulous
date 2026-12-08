@@ -268,7 +268,7 @@ Numbers are the hero — a balance/price is the biggest glyph on its card.
 
 ## 5. Shape, depth, colour
 
-- **Radius:** inputs 16 · slots 20 · cards 24 · dialogs/sheets 32 · pills full.
+- **Radius:** inputs 8 · slots 20 · cards 24 · dialogs/sheets 32 · pills full.
   Nothing square-cornered (brand scale).
 - **Depth:** flat fills by default. Shadow ONLY for things that float above the
   page — sheets, the tab bar edge, a pressed card lift. No decorative shadows.

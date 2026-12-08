@@ -630,6 +630,12 @@ const Navbar = ({ compact = false }) => {
   // bookings/reviews). Logged-out users render PublicCenterNav.
   // Logged-in center nav is deliberately empty (profile dropdown is the only surface).
   const navItems     = [];
+  // A logged-in visitor on the homepage still gets the marketing nav, plus an
+  // "Open App" button into their space (the old HomeGate auto-redirect is gone).
+  const onHome        = location.pathname === '/';
+  const showPublicNav = !onCommunity && (!user || onHome);
+  const appHref       = user?.role === 'superadmin' ? '/super-dashboard'
+                      : hostingView ? '/dashboard' : '/user';
 
   // Notification feed — role-filtered (host vs guest), loaded on mount and on panel open
   const notifRole = hostingView ? 'host' : 'guest';
@@ -742,7 +748,7 @@ const Navbar = ({ compact = false }) => {
 
           {/* Center nav (desktop only) */}
           <div className="hidden md:flex items-stretch flex-1 justify-start">
-            {compactNavbar ? null : !user && !onCommunity ? <PublicCenterNav /> : navItems.map((item) => {
+            {compactNavbar ? null : showPublicNav ? <PublicCenterNav /> : navItems.map((item) => {
               const active = isActive(item);
               const Icon   = item.icon;
               return (
@@ -804,6 +810,14 @@ const Navbar = ({ compact = false }) => {
 
             {user ? (
               <>
+                {onHome && (
+                  <Link
+                    to={appHref}
+                    className="btn hidden md:inline-flex items-center whitespace-nowrap px-4 py-2 text-[11.9px] lg:px-5 lg:py-2.5 lg:text-[12.75px] font-semibold text-white bg-primary hover:bg-primary-dark transition-colors duration-150 shadow-sm outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 hover:no-underline"
+                  >
+                    Open App
+                  </Link>
+                )}
                 {/* Notifications bell */}
                 <div ref={notifRef} className="relative">
                   <button
@@ -1055,7 +1069,7 @@ const Navbar = ({ compact = false }) => {
             {/* Public (mobile): How It Works / Pricing / Explore / More, then the
                 CTA. Industry + info collapsed so the drawer stays short.
                 Hidden on /community — that section has no marketing nav. */}
-            {!user && !onCommunity && (
+            {showPublicNav && (
               <div className="px-2 pt-2 space-y-1.5">
                 <Link to="/how-it-works" className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-[13px] font-medium text-gray-600 hover:bg-primary/5 hover:text-primary hover:no-underline">
                   <Sparkles size={16} className="flex-shrink-0 text-gray-400" /> How It Works
@@ -1094,10 +1108,10 @@ const Navbar = ({ compact = false }) => {
 
                 {/* Primary conversion CTA — last in the sequence */}
                 <Link
-                  to="/become-a-host"
+                  to={user ? appHref : '/become-a-host'}
                   className="btn mt-1 block w-full rounded-lg bg-primary py-2.5 text-center text-[13px] font-semibold text-white shadow-sm transition-colors hover:bg-primary-dark hover:no-underline"
                 >
-                  Get Started - Free
+                  {user ? 'Open App' : 'Get Started - Free'}
                 </Link>
               </div>
             )}

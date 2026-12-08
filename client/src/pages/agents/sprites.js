@@ -2,7 +2,7 @@
 // Each body is 32x32. A 16-char row is the LEFT half and is mirrored to 32; a 32-char row is used as-is.
 // Palette letters: k outline · b body · h highlight · B shade · c face · p blush · m mouth
 //                  x eye shine + e eye top (both hidden when blinking/asleep) · E eye bottom
-//                  per-agent extras: g/G/q gills (Pal) · r ears/feet (Rupi) · d forehead dots (Tara)
+//                  per-agent extras: g/G/q gills (Pal) · r ears/feet (Rupy) · d forehead dots (Tara)
 
 const INK = '#2B0A14';
 export const SHARED = { k: INK, e: INK, E: INK, x: '#FFFFFF', c: '#FBE7D3', p: '#FF9FB0', m: '#C43A59', w: '#FFF6EC', f: 'rgba(43,10,20,.22)' };
@@ -17,7 +17,7 @@ export const BODY = {
     '......kBBbbbbbbb', '.......kkBbbbbbb', '.......kbbbbbccc', '......kbbkbbcccc',
     '.....kbbbkbbcccc', '.....kBbbkbbcccc', '......kkkbbbbccc', '........kBbbbbcc',
     '........kBbbbbbb', '........kBbbbbbk', '.......kbbbbbbbk', '........kkkkkkk.'] },
-  rupi: { pal: { b: '#F08A2C', B: '#C9661A', h: '#FFB067', r: '#7A3412' }, rows: [
+  rupy: { pal: { b: '#F08A2C', B: '#C9661A', h: '#FFB067', r: '#7A3412' }, rows: [
     '................', '................', '..kkkk..........', '.kwwwwk.........',
     '.kwrrwbk........', '.kwrrbbbkkkkkkkk', '.kwrbbbbbbbbbbbb', '.kbbbbbbbhhbbbbb',
     'kbbbbbbbbbbbbbbb', 'kbbbbbwwbbbbbbbb', 'kbbbbwwwwbbbbbbb', 'kbbbbbbbbbbbcccc',
@@ -75,7 +75,7 @@ export const PROP_PAL = { P: '#FF9FB0', q: '#FFC9D3', R: '#960D32', y: '#F6C35A'
 export const AGENTS = [
   { id: 'pal', name: 'Pal', role: 'Bookings', color: '#3D8BEB', ink: '#2A6CC4', speed: 28, reach: 4, bob: 2, step: 130, blink: 1800,
     prop: 'calendar', parts: [['floor', -1, 29, 0], ['body', 0, 0, 2], ['calendar', 17, 19, 3]] },
-  { id: 'rupi', name: 'Rupi', role: 'Payments', color: '#F08A2C', ink: '#B3560F', speed: 18, reach: 2, bob: 1, step: 260, blink: 0, naps: true,
+  { id: 'rupy', name: 'Rupy', role: 'Payments', color: '#F08A2C', ink: '#B3560F', speed: 18, reach: 2, bob: 1, step: 260, blink: 0, naps: true,
     prop: 'coin', parts: [['floor', -1, 29, 0], ['tail', 21, 14, 1], ['body', 0, 0, 2], ['coin', 2, 19, 3],
       ['z', 24, 4, 4, 'zz'], ['z', 26, 2, 4, 'zz z2'], ['z', 28, 0, 4, 'zz z3']] },
   { id: 'ankur', name: 'Ankur', role: 'Growth', color: '#7CC242', ink: '#4E8A22', speed: 24, reach: 1.5, bob: 1, step: 170, blink: 2600, zigzag: true,

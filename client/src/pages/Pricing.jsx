@@ -74,9 +74,9 @@ const JSON_LD = {
   // actually charges. These are indexed into rich results, so a stale number
   // here survives in Google for weeks after the page itself is corrected.
   offers: [
-    { "@type": "Offer", name: "Starter", price: "0", priceCurrency: "INR", availability: "https://schema.org/InStock" },
-    { "@type": "Offer", name: "Pro (monthly)", price: "235", priceCurrency: "INR", availability: "https://schema.org/InStock" },
-    { "@type": "Offer", name: "Pro (yearly)", price: "1179", priceCurrency: "INR", availability: "https://schema.org/InStock" },
+    { "@type": "Offer", name: "Starter", price: String(FREE_PLAN.monthly), priceCurrency: "INR", availability: "https://schema.org/InStock" },
+    { "@type": "Offer", name: "Pro (monthly)", price: String(PREMIUM_PLAN.monthly), priceCurrency: "INR", availability: "https://schema.org/InStock" },
+    { "@type": "Offer", name: "Pro (yearly)", price: String(PREMIUM_PLAN.yearly), priceCurrency: "INR", availability: "https://schema.org/InStock" },
   ],
   // No aggregateRating: Google penalises self-serving ratings that aren't
   // backed by real, verifiable reviews. Re-add (with an on-page badge) only

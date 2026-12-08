@@ -28,6 +28,7 @@
 const { supabaseAdmin } = require('../config/supabase');
 const razorpayConfig = require('./razorpayConfig');
 const { recordBookingRefund } = require('./bookingCapture');
+const { resolveBookingServicePrice } = require('../lib/pricingEngine');
 const { refundPctFor } = require('../lib/cancellationPolicy');
 
 const round2 = (n) => Math.round((Number(n) + Number.EPSILON) * 100) / 100;
@@ -66,12 +67,16 @@ async function issueBookingRefund({ bookingId, mode = 'tiered', reason, actorEma
     const BASE_COLS = 'id, payment_status, transfer_status, razorpay_payment_id, customer_total, scheduled_at, services(price)';
     let { data: bk, error: selErr } = await supabaseAdmin
       .from('bookings')
-      .select(`${BASE_COLS}, cancellation_policy`)
+      .select(`${BASE_COLS}, cancellation_policy, service_price, discount_amount, platform_fee_amount, platform_fee_gst, platform_fee_gross`)
       .eq('id', bookingId)
       .maybeSingle();
     if (selErr && isMissingColumn(selErr)) {
-      ({ data: bk } = await supabaseAdmin
-        .from('bookings').select(BASE_COLS).eq('id', bookingId).maybeSingle());
+      ({ data: bk, error: selErr } = await supabaseAdmin
+        .from('bookings').select(`${BASE_COLS}, cancellation_policy`).eq('id', bookingId).maybeSingle());
+      if (selErr && isMissingColumn(selErr)) {
+        ({ data: bk } = await supabaseAdmin
+          .from('bookings').select(BASE_COLS).eq('id', bookingId).maybeSingle());
+      }
     }
     if (!bk) return { ok: false, reason: 'booking_not_found' };
     if (bk.payment_status !== 'paid') return { ok: false, reason: 'not_paid' };
@@ -80,7 +85,7 @@ async function issueBookingRefund({ bookingId, mode = 'tiered', reason, actorEma
     // would leave the platform out of pocket. Recover from the host first (manual).
     if (bk.transfer_status === 'processed') return { ok: false, blocked: 'payout_settled' };
 
-    const servicePrice = Number(bk.services?.price) || 0;
+    const servicePrice = resolveBookingServicePrice(bk);
     const customerTotal = Number(bk.customer_total) || 0;
     let amount;
     if (mode === 'full') {
@@ -124,13 +129,22 @@ async function issueBookingRefund({ bookingId, mode = 'tiered', reason, actorEma
     // can see it. payment_status flips to 'refunded' only on a FULL refund; a
     // partial (tiered) refund keeps 'paid' and is visible via refunded_amount.
     let paymentStatus = bk.payment_status;
-    const patch = { refunded_amount: amount, refunded_at: new Date().toISOString(), updated_at: new Date().toISOString() };
-    if (amount >= customerTotal && customerTotal > 0) { patch.payment_status = 'refunded'; paymentStatus = 'refunded'; }
+    const isFull = amount >= customerTotal && customerTotal > 0;
+    const nowIso = new Date().toISOString();
+    const patch = {
+      refunded_amount: amount,
+      refunded_at: nowIso,
+      settlement_status: isFull ? 'cancelled' : 'not_eligible',
+      updated_at: nowIso,
+    };
+    if (isFull) { patch.payment_status = 'refunded'; paymentStatus = 'refunded'; }
     let { error: upErr } = await supabaseAdmin.from('bookings').update(patch).eq('id', bk.id);
     if (upErr && isMissingColumn(upErr)) {
       // Pre-v3.141 DB: refunded_amount/refunded_at not yet applied — still flip
       // payment_status on a full refund so the row isn't left saying "paid".
-      const minimal = patch.payment_status ? { payment_status: patch.payment_status, updated_at: patch.updated_at } : { updated_at: patch.updated_at };
+      const minimal = patch.payment_status
+        ? { payment_status: patch.payment_status, settlement_status: patch.settlement_status, updated_at: patch.updated_at }
+        : { settlement_status: patch.settlement_status, updated_at: patch.updated_at };
       ({ error: upErr } = await supabaseAdmin.from('bookings').update(minimal).eq('id', bk.id));
     }
     if (upErr) console.error('issueBookingRefund: booking row update failed (refund already issued):', bk.id, upErr.message);

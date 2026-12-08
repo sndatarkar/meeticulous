@@ -7,7 +7,7 @@ import { IC } from '../adminNav';
 // `to="#"`, so cards with no destination still rendered as links — pointer cursor,
 // hover lift, and a click that just dirtied the URL with a bare '#'.
 const Shell = ({ to, className, children }) => (to
-  ? <Link to={to} className={`${className} hover:shadow-sm group block`}>{children}</Link>
+  ? <Link to={to} className={`${className} hover:bg-[var(--adm-card-hover)] group block`}>{children}</Link>
   : <div className={className}>{children}</div>
 );
 
@@ -19,11 +19,11 @@ const Shell = ({ to, className, children }) => (to
 const StatCard = ({ label, value, sub, icon, iconColor, change, to, compact = false }) => {
   if (compact) {
     return (
-      <Shell to={to} className="adm-card rounded-xl px-3.5 py-2.5 transition-all">
-        <p className="text-[10px] font-semibold adm-t3 uppercase tracking-wide mb-1">{label}</p>
+      <Shell to={to} className="adm-card rounded-[20px] px-3.5 py-2.5 transition-colors">
+        <p className="text-[12px] font-medium adm-t3 mb-1">{label}</p>
         <div className="flex items-center gap-2">
           {icon && (
-            <span className={`w-6 h-6 rounded-lg flex items-center justify-center flex-shrink-0 ${iconColor || 'bg-gray-400'}`}>
+            <span className={`w-6 h-6 rounded-lg flex items-center justify-center flex-shrink-0 ${iconColor || 'bg-maroon'}`}>
               <Ic d={IC[icon]} size={13} className="text-white" />
             </span>
           )}
@@ -40,10 +40,10 @@ const StatCard = ({ label, value, sub, icon, iconColor, change, to, compact = fa
     );
   }
   return (
-    <Shell to={to} className="adm-card rounded-2xl p-5 transition-all">
-      <p className="text-[11px] font-medium adm-t3 uppercase tracking-wide mb-3">{label}</p>
+    <Shell to={to} className="adm-card rounded-[20px] p-5 transition-colors">
+      <p className="text-[13px] font-medium adm-t3 mb-3">{label}</p>
       <div className="flex items-center gap-3">
-        <div className={`w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0 ${iconColor || 'bg-gray-400'}`}>
+        <div className={`w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0 ${iconColor || 'bg-maroon'}`}>
           <Ic d={IC[icon]} size={16} className="text-white" />
         </div>
         <p className="text-2xl font-bold adm-t1 tracking-tight">{value}</p>

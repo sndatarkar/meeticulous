@@ -4,7 +4,7 @@ const HOST = {
   id: 'host-preview', username: 'riyakapoor', name: 'Riya Kapoor', profession: 'Growth coach',
   tagline: 'Growth sprints for small teams', location: 'Pune', theme_color: '#960D32',
   bio: 'I help small teams find the one funnel fix that matters.',
-  profile_image: '/about/mascot-blue.png', cover_image: '', is_verified: true, plan: 'starter',
+  profile_image: '/about/mascot-pal.png', cover_image: '', is_verified: true, plan: 'starter',
   social_links: { instagram: 'https://instagram.com/riya.grows', linkedin: 'https://linkedin.com/in/riyakapoor' },
 };
 const SERVICES = [

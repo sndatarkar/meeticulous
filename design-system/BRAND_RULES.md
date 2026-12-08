@@ -33,7 +33,7 @@ Direction: **Loop & Slot**. A rounded calendar slot is the layout module, the ee
 - Sentence case everywhere. No ALL CAPS except overlines.
 
 ## Shape & space
-- Nothing is square-cornered. Radii: inputs 16 · slots 20 · cards 24 · dialogs 32 · buttons/tags/badges pill.
+- Nothing is square-cornered. Radii: inputs 8 (`--radius-input`, a rectangle, PR #411) · slots 20 · cards 24 · dialogs 32 · buttons/tags/badges pill.
 - 12-col grid, 24 gutter, 80 margin (20 mobile), 1280 container. Spacing on a 4px scale (`--space-*`).
 - Slot grid: 96px cells, 10px gap, 20px radius.
 - Borders 2px (3px selected). Shadows only for overlays and hover lift (`--shadow-*`). Cards are flat fills.
@@ -41,7 +41,8 @@ Direction: **Loop & Slot**. A rounded calendar slot is the layout module, the ee
 - A form field is one box: the framed `.mt-input` carries the border/background; its inner `input`/`textarea`/`select` is bare (no border, fill, shadow or radius of its own). Never give a nested control its own chrome — it draws a second grey box inside the field. Guarded in `components.css`.
 
 ## Signature elements
-- **ee thread** (`assets/02-ee/`): ONE per layout, bleeding off an edge, behind content. Never under body text, never rotated, never two at once.
+- **ee thread** (`assets/02-ee/`): ONE per layout, bleeding off an edge, behind content. Never under body text, never rotated, never two at once. One exception: the dashboard InsightBand runs its thread on a diagonal (founder call 2026-11-25).
+- **ee clip** (About gallery only, founder call 2026-12-08): the official ee (`assets/02-ee/mt-ee-rose.svg`), turned 90°, is the clip that holds each print on the polaroid line, hung on a maroon string at the clip's own weight (5px). The ONE sanctioned rotation of the ee mark: never turned anywhere else, never redrawn or recoloured. Guarded by `client/src/tests/brandDebt.test.js`.
 - **Pink dot** = booked/live. It is data, not decoration.
 - **Slot cell** states: empty (outline) · open (marigold) · booked (maroon + pink dot) · busy (hatched) · selected (rose ring).
 - **Patterns** (`assets/03-patterns/`): tone-on-tone only, behind headlines, empty states, email headers or social posts. Never behind paragraphs.
@@ -55,6 +56,7 @@ Direction: **Loop & Slot**. A rounded calendar slot is the layout module, the ee
 
 ## Icons
 - Lucide (`lucide-static@0.460.0`), 2px round stroke, sizes 16/20/24/32, `currentColor`. No filled sets, no emoji.
+- Host dashboard nav uses its own glyphs (`icons/dashboard/`, illustration grammar, pre-coloured): `-onbrand` on the maroon active row, `-inactive` elsewhere. Never filter or recolour them; regenerate with `gen-svg.mjs`.
 
 ## Interaction
 - Hover: primary 600→700, outline/ghost get a pink-100 tint, cards lift 2px.
@@ -106,13 +108,13 @@ imagery). Pitch and guidelines: claude.ai/artifact/VKsrB9rmuxv2BN5rd3gGBH.
   clips the first and last rows. An inset row (with space around it inside the card) uses 12px.
   The dashboard sets `--btn-radius: 12px` on `.dash`, so a button with no radius class can never
   fall back to the marketing pill.
-- **Mascots** (`client/public/about/mascot-*.png`, 400px sources): purple star = Intelligence /
-  Pro, orange panda = Money / KYC, blue axolotl = Bookings / Today, green sprout = Grow / first
+- **Mascots** (`client/public/about/mascot-*.png`, 400px sources): **Tara** (purple star) = Intelligence /
+  Pro, **Rupy** (orange panda) = Money / KYC, **Pal** (blue axolotl) = Bookings / Today, **Ankur** (green sprout) = Grow / first
   steps. Use them in bands, empty states, Pro previews, onboarding and celebrations. **Exception
   (founder call, 2026-11-25):** Today carries more than one mascot on purpose: the band's mascot
   (standing on the ee), one per metric tile (80px, 96px on desktop) in the tile's empty right side,
-  matched by domain (orange = money, purple = insights, blue = bookings, green = growth) and placed
-  out of the flow so it never adds height, and the green sprout on the setup checklist (64px beside
+  matched by domain (Rupy = money, Tara = insights, Pal = bookings, Ankur = growth) and placed
+  out of the flow so it never adds height, and Ankur on the setup checklist (64px beside
   the heading on a phone; on desktop it fills the space under the heading). Every other page keeps one mascot per screen. Never in
   a table or a list row. Never recolour or crop through the face.
 - **Charts:** one hue (maroon-600); a second series or deduction is rose-500. Human labels

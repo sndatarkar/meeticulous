@@ -19,7 +19,7 @@ export default function SolutionsHeroVisual() {
         </svg>
 
         <div className="solutions-hero-visual__discover" aria-hidden="true">
-          <div className="solutions-hero-visual__mascot"><img src="/about/mascot-purple.png" alt="" width="256" height="256" /></div>
+          <div className="solutions-hero-visual__mascot"><img src="/about/mascot-tara.png" alt="" width="256" height="256" /></div>
           <strong>Find your expert</strong>
           <span className="solutions-hero-visual__tiny-search"><Search size={10} /> Architects & designers</span>
         </div>
@@ -39,7 +39,7 @@ export default function SolutionsHeroVisual() {
           <div className="solutions-hero-visual__video">
             <img className="solutions-hero-visual__portrait" src="/images/solutions/sample-architect.webp" alt="" width="180" height="180" />
             <span className="solutions-hero-visual__video-label"><Video size={9} /> Video session <b>Live</b></span>
-            <div className="solutions-hero-visual__friends"><img src="/about/mascot-green.png" alt="" /><img src="/about/mascot-orange.png" alt="" /></div>
+            <div className="solutions-hero-visual__friends"><img src="/about/mascot-ankur.png" alt="" /><img src="/about/mascot-rupy.png" alt="" /></div>
             <div className="solutions-hero-visual__call-tools"><span><Mic size={10} /></span><span><Video size={10} /></span><span><Phone size={10} /></span></div>
           </div>
           <strong>Connect live</strong>
