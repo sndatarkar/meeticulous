@@ -5,6 +5,7 @@ import toast from 'react-hot-toast';
 import { adminListBotFaqs, adminUpdateBotFaq, adminDeleteBotFaq } from '../../../services/api';
 import { Badge, Table, Skeleton } from '../../../components/admin/ui';
 import FaqModal from './FaqModal';
+import { confirmDialog } from '../../../components/admin/ui/ConfirmDialog';
 
 export default function FaqsPage() {
   const [faqs, setFaqs] = useState([]);
@@ -24,7 +25,7 @@ export default function FaqsPage() {
     catch { toast.error('Toggle failed'); }
   };
   const remove = async (f) => {
-    if (!window.confirm(`Delete FAQ "${f.pattern}"?`)) return;
+    if (!await confirmDialog(`Delete FAQ "${f.pattern}"?`)) return;
     try { await adminDeleteBotFaq(f.id); toast.success('Deleted'); load(); }
     catch { toast.error('Delete failed'); }
   };

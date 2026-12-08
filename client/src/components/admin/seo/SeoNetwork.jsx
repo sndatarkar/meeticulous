@@ -507,7 +507,7 @@ export default function SeoNetwork() {
                   <span className="font-bold adm-t1 text-[13.5px] leading-tight break-words">{hover.title || hover.path}</span>
                   <span className="ml-auto text-right flex-none">
                     <b className="adm-t1 text-[15px] tabular-nums">{hover.inbound}</b>
-                    <span className="block text-[9px] uppercase tracking-wide adm-t3">inbound</span>
+                    <span className="block text-[9px] adm-t3">inbound</span>
                   </span>
                 </div>
                 <div className="text-[11.5px] adm-t2 mt-0.5">{typeLabel(hover.page_type)}{problem ? ` · ${problem}` : orphan ? ' · orphan' : ''}</div>

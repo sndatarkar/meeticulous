@@ -57,7 +57,7 @@ const delta = (cur, prev) => {
 
 const Tile = ({ label, value, sub, foot, accent = DEFAULT_THEME_COLOR }) => (
   <div className="rounded-2xl p-4 border" style={{ background: `${accent}0F`, borderColor: `${accent}2E` }}>
-    <p className="text-[11px] font-semibold uppercase tracking-wide mb-1" style={{ color: accent }}>{label}</p>
+    <p className="text-[11px] font-semibold mb-1" style={{ color: accent }}>{label}</p>
     <p className="text-2xl font-bold adm-t1 tabular-nums">{value}</p>
     {sub && <p className="text-[11px] adm-t3 mt-1">{sub}</p>}
     {foot}

@@ -477,6 +477,8 @@ export const getMyProfileViews = ()              => API.get('/host/profile-views
 // Both read live bookings server-side. Overview is plan-gated (free hosts get
 // the headline tiles + commission leak; forecast/win-back/benchmarks/cohorts
 // are REMOVED from the payload, not hidden). Money (Revenue) is ungated.
+// Grow → Badges: the host's badges + progress.
+export const getMyBadges = () => API.get('/vendor/badges');
 export const getIntelligenceOverview = (params) => API.get('/vendor/intelligence/overview', { params });
 export const getIntelligenceAudience = (params) => API.get('/vendor/intelligence/audience', { params });
 export const getIntelligenceDemand   = (params) => API.get('/vendor/intelligence/demand', { params });

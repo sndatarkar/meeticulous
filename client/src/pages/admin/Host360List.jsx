@@ -13,6 +13,7 @@ import Ic from '../../components/admin/Ic';
 import { IC } from '../../components/admin/adminNav';
 import { normalizePlan, getPlanBorderLabel } from '../../utils/themeUtils';
 import MeetDropdown from '../../components/ui/MeetDropdown';
+import { SkeletonRows } from '../../components/admin/ui/Skeleton';
 
 const inr = (n) => `₹${Number(n || 0).toLocaleString('en-IN')}`;
 const SEARCH_ICON = 'M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z';
@@ -159,7 +160,7 @@ const Host360List = () => {
       </div>
 
       {loading ? (
-        <div className="adm-card rounded-2xl py-12 text-center adm-t3 text-sm">Loading…</div>
+        <div className="adm-card rounded-2xl p-4"><SkeletonRows /></div>
       ) : hosts.length === 0 ? (
         <div className="adm-card rounded-2xl py-12 text-center adm-t3 text-sm">No hosts match these filters.</div>
       ) : (
@@ -168,7 +169,7 @@ const Host360List = () => {
             <table className="adm-table w-full text-sm">
               <thead className="bg-gray-50 border-b adm-border">
                 <tr>{['Business','Contact Details','Plan','Rating','Revenue','Account Manager','Actions'].map(h => (
-                  <th key={h} className="px-4 py-3 text-left text-[10px] font-bold adm-t3 uppercase tracking-wider">{h}</th>
+                  <th key={h} className="px-4 py-3 text-left text-[10px] font-bold adm-t3r">{h}</th>
                 ))}</tr>
               </thead>
               <tbody className="divide-y adm-border">
