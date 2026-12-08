@@ -155,4 +155,79 @@ async function sendFoundingSpotsLow() {
   return out;
 }
 
-module.exports = { maybeSendUpgradeNudge, sendFoundingSpotsLow, THRESHOLD_INR, EVENT, SPOTS_EVENT };
+// ── Follow-ups to the commission nudge (emails 2 + 4 of the Pro track) ─────────
+// [event, days after the commission nudge]. Each fires once per nudge cycle.
+const FOLLOW_UPS = [['PRO_UPGRADE_CLIENTS', 3], ['PRO_UPGRADE_FOUNDER', 12]];
+const TASTE_EVENTS = ['PRO_TASTE_ENDING', 'PRO_TASTE_ENDED'];
+const TASTE_QUIET_DAYS = 7;
+
+/**
+ * Daily: for each free host whose commission nudge went out this cycle, send the
+ * follow-up that is due. Gated by `pro_upgrade_followups` (ships OFF). Skips hosts
+ * who upgraded, and hosts who got a Pro Taste ending/ended email in the last week
+ * (one upsell voice at a time). Deduped on email_logs since the nudge, so a new
+ * 60-day cycle starts the follow-ups fresh. Never throws.
+ */
+async function sendUpgradeFollowUps({ now = Date.now() } = {}) {
+  const out = { sent: 0 };
+  try {
+    if (!(await require('./featureFlags').isFeatureEnabled('pro_upgrade_followups'))) return { ...out, skipped: 'flag_off' };
+
+    const { data: nudges } = await supabaseAdmin
+      .from('email_logs').select('recipient, created_at')
+      .eq('event_key', EVENT).eq('status', 'sent')
+      .gte('created_at', new Date(now - REPEAT_DAYS * DAY_MS).toISOString());
+    // Latest nudge per recipient.
+    const latest = new Map();
+    for (const n of nudges || []) if (!latest.has(n.recipient) || Date.parse(n.created_at) > Date.parse(latest.get(n.recipient))) latest.set(n.recipient, n.created_at);
+    if (!latest.size) return out;
+
+    const { data: hosts } = await supabaseAdmin
+      .from('profiles').select('id, name, email, plan, plan_expires_at').in('email', [...latest.keys()]);
+    const base = process.env.CLIENT_URL || 'https://meeticulous.com';
+    const quietSince = new Date(now - TASTE_QUIET_DAYS * DAY_MS).toISOString();
+
+    for (const h of hosts || []) {
+      try {
+        if (!h.email || !isFreeSlug(resolveVendorPlan(h))) continue;
+        const nudgedAt = latest.get(h.email);
+        const age = (now - new Date(nudgedAt).getTime()) / DAY_MS;
+        // Only the latest due step; a missed earlier step is never sent late.
+        const due = FOLLOW_UPS.filter(([, d]) => age >= d).pop();
+        if (!due) continue;
+        const [event] = due;
+
+        const { data: logs } = await supabaseAdmin
+          .from('email_logs').select('event_key, created_at')
+          .eq('recipient', h.email)
+          .in('event_key', [...FOLLOW_UPS.map(([e]) => e), ...TASTE_EVENTS])
+          .in('status', ['sent', 'queued', 'sending'])
+          .gte('created_at', Date.parse(nudgedAt) < Date.parse(quietSince) ? nudgedAt : quietSince);
+        const rows = logs || [];
+        if (rows.some((l) => l.event_key === event && Date.parse(l.created_at) >= Date.parse(nudgedAt))) continue;
+        if (rows.some((l) => TASTE_EVENTS.includes(l.event_key) && Date.parse(l.created_at) >= Date.parse(quietSince))) continue;
+
+        await NotificationEngine.send({
+          event,
+          data: {
+            email: h.email, name: h.name, audience: 'vendor',
+            emailUser: { name: h.name, email: h.email },
+            emailData: {
+              first_name: (h.name || '').split(' ')[0] || 'there',
+              upgrade_url: `${base}/dashboard/upgrade?src=${event.toLowerCase()}`,
+            },
+            recipientUserId: h.id,
+          },
+        });
+        out.sent++;
+      } catch (err) {
+        console.error(`pro upgrade follow-up ${h.id} (non-fatal):`, err.message);
+      }
+    }
+  } catch (err) {
+    console.error('pro upgrade follow-ups (non-fatal):', err.message);
+  }
+  return out;
+}
+
+module.exports = { maybeSendUpgradeNudge, sendFoundingSpotsLow, sendUpgradeFollowUps, FOLLOW_UPS, THRESHOLD_INR, EVENT, SPOTS_EVENT };
