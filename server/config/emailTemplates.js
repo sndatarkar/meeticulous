@@ -20,21 +20,22 @@
 
 const { themeForCategory } = require('../services/email/emailThemes');
 const C = require('../services/email/emailComponents');
+const { color: T, font: F, radius: R } = require('../services/email/emailTokens.generated');
 
-// Prose helpers — keep seed readable and markup consistent. One crimson palette
-// (2026-11 redesign); the header pill is the only status label, so bodies carry
-// no eyebrow/chip repeating it.
-const lead    = (t) => `<p style="margin:0 0 16px;font-size:15px;line-height:1.65;color:#4A3A3E;font-family:'Poppins','Plus Jakarta Sans',Arial,sans-serif;">${t}</p>`;
-const h       = (t) => `<h1 style="margin:0 0 12px;font-size:26px;font-weight:700;line-height:1.25;color:#2B1218;font-family:'Poppins','Plus Jakarta Sans',Arial,sans-serif;">${t}</h1>`;
-const note    = (t) => `<p style="margin:16px 0 0;font-size:13px;color:#7D6B70;font-family:'Poppins','Plus Jakarta Sans',Arial,sans-serif;">${t}</p>`;
-const ref     = (t) => `<p style="margin:0 0 4px;font-size:12px;letter-spacing:.02em;color:#7D6B70;font-family:'Poppins','Plus Jakarta Sans',Arial,sans-serif;">${t}</p>`;
-// Numbered setup step (host welcome checklist).
-const step    = (n, title, sub) => `<tr><td style="width:34px;vertical-align:top;padding:10px 0;"><div style="width:26px;height:26px;line-height:26px;border-radius:999px;background:#FBE3E8;color:#960D32;font-weight:700;font-size:13px;text-align:center;font-family:'Poppins','Plus Jakarta Sans',Arial,sans-serif;">${n}</div></td><td style="padding:10px 0;border-bottom:1px solid #F1DCE1;font-family:'Poppins','Plus Jakarta Sans',Arial,sans-serif;"><div style="font-size:14px;font-weight:600;color:#2B1218;">${title}</div><div style="font-size:13px;color:#7D6B70;">${sub}</div></td></tr>`;
-const steps   = (...rows) => `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 4px;">${rows.join('')}</table>`;
-// Outlined pill link — a secondary action (e.g. add-to-calendar) that sits below
-// the one maroon CTA the layout owns. ponytail: inline, both booking-confirmed
-// bodies use it; promote to emailComponents if a third caller appears.
-const pillLink = (url, label) => `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:14px 0 4px;"><tr><td style="border:1px solid #F1DCE1;border-radius:999px;background:#FBF4F5;"><a href="${url}" style="display:inline-block;padding:10px 18px;font-size:14px;font-weight:600;color:#960D32;text-decoration:none;font-family:'Poppins','Plus Jakarta Sans',Arial,sans-serif;">${label}</a></td></tr></table>`;
+// Prose helpers on the Loop & Slot tokens (2026-12). Spacing runs top-down: every block
+// owns its top margin, so helpers and components stack without double gaps. The header
+// sign is the only status label, so bodies carry no eyebrow repeating it.
+const lead    = (t) => `<p class="mt-fg1" style="margin:16px 0 0;font:400 16px/1.6 ${F.body};color:${T.fg1};">${t}</p>`;
+const h       = (t) => `<h1 class="mt-h mt-h1" style="margin:0;font-family:${F.display};font-weight:800;font-size:32px;line-height:1.1;letter-spacing:-0.03em;color:${T.fgBrand};">${t}</h1>`;
+const note    = (t) => `<p class="mt-fg2" style="margin:20px 0 0;font:400 13px/1.6 ${F.body};color:${T.fg2};">${t}</p>`;
+const ref     = (t) => `<p class="mt-fg2" style="margin:0 0 10px;font:600 13px/1.4 ${F.body};color:${T.fg2};">${t}</p>`;
+// Numbered setup step (host welcome checklist): the open-slot tile, then title + line.
+const step    = (n, title, sub) => `<tr><td width="44" valign="top" style="padding:0 0 12px;"><div style="width:36px;height:36px;border-radius:${R.radiusMd};background:${T.bgBlush};text-align:center;font:600 15px/36px ${F.body};color:${T.fgBrand};">${n}</div></td><td valign="top" style="padding:4px 0 12px 12px;"><div class="mt-fg1" style="font:600 15px/1.4 ${F.body};color:${T.fg1};">${title}</div><div class="mt-fg2" style="font:400 14px/1.5 ${F.body};color:${T.fg2};">${sub}</div></td></tr>`;
+const steps   = (...rows) => `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:20px 0 0;">${rows.join('')}</table>`;
+// Secondary action (e.g. add-to-calendar) beside the one maroon CTA the layout owns.
+const pillLink = (url, label) => `<div style="margin:16px 0 0;">${C.pill(label, url, 'secondary')}</div>`;
+const linkStyle = `color:${T.fgBrand};font-weight:600;text-decoration:none`;
+const mutedLink = `color:${T.fg2};`;
 
 const TEMPLATES = [
 
@@ -430,18 +431,18 @@ const TEMPLATES = [
 
   (() => { const t = themeForCategory('Payment Receipt'); return {
     event_key: 'SUBSCRIPTION_PURCHASED', sender_key: 'payments', audience: 'all', category: 'Subscription',
-    name: 'Premium Activated', subject: "You're officially on {{plan_name}} 🎉",
+    name: 'Premium Activated', subject: "You're officially on {{plan_name}}",
     preview_text: "{{plan_name}} is live — your booking link's ready to get you paid.",
     email_category: 'Payment Receipt',
     email_reason: 'You are receiving this email because you made a purchase on Meeticulous.',
     html_content:
       C.heroImage('premium-active', 'Premium unlocked') +
-      h("You're officially on {{plan_name}}, {{first_name}} 🎉") +
+      h("You're officially on {{plan_name}}, {{first_name}}") +
       lead("Some people spend weeks 'thinking about it.' You just did the thing. Your {{plan_name}} plan is live, and everything you need to get booked and get paid is switched on.") +
       C.banner(t, { title: "Here's what just went live for you", sub: 'Your booking link is ready to share · payments land straight in your account · every guest gets automatic reminders and confirmations' }) +
       lead("Next move: get your page in front of people. One link in your bio beats a hundred “DM me to book” replies — and it works while you sleep.") +
       C.infoCard(t, [['Plan', '{{plan_name}}'], ['Amount paid', '{{amount_charged}}'], ['Renews', '{{expiry_date}}']]) +
-      note('GST tax invoice: <a href="{{invoice_url}}" style="color:#960D32;font-weight:600;text-decoration:none">view or download the PDF</a> — also filed under Transactions in your dashboard.'),
+      note('GST tax invoice: <a href="{{invoice_url}}" style="' + linkStyle + '">view or download the PDF</a> — also filed under Transactions in your dashboard.'),
     cta_label: 'Set up your page', cta_url: '{{dashboard_url}}',
   }; })(),
 
@@ -470,7 +471,7 @@ const TEMPLATES = [
       h("You're renewed, {{first_name}}") +
       lead('Your {{plan_name}} plan has been renewed.') +
       C.infoCard(t, [['Plan', '{{plan_name}}'], ['Amount paid', '{{amount_charged}}'], ['Renews', '{{expiry_date}}']]) +
-      lead('Your GST tax invoice is ready — <a href="{{invoice_url}}" style="color:#960D32;font-weight:600;text-decoration:none">view or download the PDF</a>. It is also under Transactions in your dashboard.'),
+      lead('Your GST tax invoice is ready — <a href="{{invoice_url}}" style="' + linkStyle + '">view or download the PDF</a>. It is also under Transactions in your dashboard.'),
     cta_label: 'View dashboard', cta_url: '{{dashboard_url}}',
   }; })(),
 
@@ -494,7 +495,7 @@ const TEMPLATES = [
 
   (() => { const t = themeForCategory('Community Update'); return {
     event_key: 'PLAN_GIFT_RECEIVED', audience: 'vendor', category: 'Subscription', sender_key: 'shubham',
-    name: 'Gifted Pro Received', subject: '{{gift_headline}} 🎁',
+    name: 'Gifted Pro Received', subject: '{{gift_headline}}',
     preview_text: 'Pro for {{tenure}}, on us. No card needed.',
     email_category: 'Community Update',
     email_reason: 'You are receiving this email because the Meeticulous team gifted your account a complimentary Pro plan.',
@@ -541,7 +542,7 @@ const TEMPLATES = [
 
   (() => { const t = themeForCategory('Payment Receipt'); return {
     event_key: 'REFERRAL_REWARD_RELEASED', sender_key: 'payments', audience: 'vendor', category: 'Payments',
-    name: 'Referral Reward Released', subject: 'You earned a referral reward 🎉',
+    name: 'Referral Reward Released', subject: 'You earned a referral reward',
     preview_text: 'Your referral reward is now in your withdrawable balance.',
     email_category: 'Payment Receipt',
     email_reason: 'You are receiving this email because a referral reward was credited to your Meeticulous account.',
@@ -621,7 +622,7 @@ const TEMPLATES = [
       h('Welcome to Meeticulous, {{first_name}}') +
       lead("I'm Shubham, founder of Meeticulous. I started it because booking time with the people you actually want to meet should feel effortless — no back-and-forth, no friction.") +
       lead('Three ways to get started:') +
-      `<ol style="margin:0 0 18px;padding-left:20px;font-size:16px;line-height:1.7;color:#4A3A3E;font-family:'Poppins','Plus Jakarta Sans',Arial,sans-serif;">` +
+      `<ol class="mt-fg1" style="margin:16px 0 0;padding-left:20px;font:400 16px/1.7 ${F.body};color:${T.fg1};">` +
         `<li><a href="{{website_url}}/explore" style="color:{{brand_color}};font-weight:600;text-decoration:none;">Explore creators</a> and find someone worth your time</li>` +
         `<li>Book your first session in a couple of taps</li>` +
         `<li>Manage everything from your bookings dashboard</li>` +
@@ -635,7 +636,7 @@ const TEMPLATES = [
 
   (() => { const t = themeForCategory('Payment Receipt'); return {
     event_key: 'KYC_EARN_NUDGE', audience: 'all', category: 'Payments', sender_key: 'tithi',
-    name: 'First Earning — Set Up Payouts', subject: "You've earned {{earned_amount}} 🎉",
+    name: 'First Earning — Set Up Payouts', subject: "You've earned {{earned_amount}}",
     preview_text: "It's yours — here's how to get it into your account.",
     email_category: 'Payment Receipt',
     email_reason: 'You are receiving this email because you have earnings waiting on Meeticulous.',
@@ -643,14 +644,14 @@ const TEMPLATES = [
       h("You've earned {{earned_amount}}, {{first_name}}") +
       lead('Real money, from a real booking. One quick step to receive it — add your PAN and bank details so we can pay you out. About 2 minutes, one time only.') +
       C.amountRow(t, 'Ready to withdraw', '{{earned_amount}}') +
-      lead('After this, every rupee you earn lands in your account automatically.'),
+      lead('After this, your earnings reach your bank account automatically after each booking settles.'),
     cta_label: 'Set up payouts', cta_url: '{{kyc_url}}',
   }; })(),
 
   // ── Payout / settlement lifecycle (host-facing) ──────────────────────────
   (() => { const t = themeForCategory('Payment Receipt'); return {
     event_key: 'PAYOUT_SENT', audience: 'all', category: 'Payments', sender_key: 'payments',
-    name: 'Payout — On The Way', subject: '{{payout_amount}} is on its way to your bank 💸',
+    name: 'Payout — On The Way', subject: '{{payout_amount}} is on its way to your bank',
     preview_text: 'Your earnings have been released and are settling to your account.',
     email_category: 'Payment Receipt',
     email_reason: 'You are receiving this email because you received a payout on Meeticulous.',
@@ -782,7 +783,7 @@ const TEMPLATES = [
       'Add my service'],
     ['HOST_SHARE_LINK_NUDGE', 'Host — Share Booking Link', 'Onboarding', 'Your page is live — now share it, {{first_name}}',
       'A page nobody sees gets no bookings.', 'Getting Started', 'You are receiving this because you have a live booking page on Meeticulous.',
-      'Your booking page is live, {{first_name}} 🎉',
+      'Your booking page is live, {{first_name}}',
       'The only thing between you and your first booking is people seeing your link. Share it with 5 people today — WhatsApp, your Instagram bio, anywhere your clients already are.',
       'Copy my link'],
     ['HOST_FIRST_BOOKING_NUDGE', 'Host — Get First Booking', 'Onboarding', "Still no bookings? Here's the fastest fix",
@@ -792,7 +793,7 @@ const TEMPLATES = [
       'Share my link'],
     ['HOST_PAYOUT_WAITING_NUDGE', 'Host — Payout Waiting (KYC)', 'Payments', 'You have a payout waiting, {{first_name}}',
       "Finish KYC and we'll send it to your bank.", 'Payment Receipt', 'You are receiving this because you have earnings waiting on Meeticulous.',
-      'Your money is waiting, {{first_name}} 💰',
+      'Your money is waiting, {{first_name}}',
       'You have earned on Meeticulous. To send it to your bank we need a quick KYC (PAN + bank details) — a regulatory requirement, about three minutes.',
       'Finish KYC'],
   ].map(([event_key, name, category, subject, preview_text, email_category, email_reason, title, body, cta_label]) => ({
@@ -807,9 +808,9 @@ const TEMPLATES = [
   // first booking. {{link}} is the dashboard / upgrade URL for each stage.
 
   ...[
-    ['PRO_TASTE_STARTED', 'Pro Taste — Started', 'Upgrade', 'Your first booking is in, {{first_name}} 🎉',
+    ['PRO_TASTE_STARTED', 'Pro Taste — Started', 'Upgrade', 'Your first booking is in, {{first_name}}',
       'WhatsApp reminders are on for 60 days.', 'Your plan', 'You are receiving this because you are a Meeticulous host on the free plan.',
-      'Your first booking is in, {{first_name}} 🎉',
+      'Your first booking is in, {{first_name}}',
       'For the next 60 days your guests get <strong>WhatsApp reminders</strong>, and you both get <strong>reschedule alerts</strong> — that is Pro, on us. After {{taste_ends_on}} they switch to email unless you go Pro.',
       'See my bookings'],
     ['PRO_TASTE_ENDING', 'Pro Taste — Ending Soon', 'Upgrade', '{{days_left}} days left of WhatsApp reminders',
@@ -834,14 +835,13 @@ const TEMPLATES = [
   (() => { const t = themeForCategory('Upgrade'); return {
     event_key: 'UPGRADE_COMMISSION_NUDGE', audience: 'all', category: 'Marketing', sender_key: 'news',
     name: 'Upgrade — 0% Commission', subject: "You paid {{commission_total}} in commission this month",
-    preview_text: 'Pro costs less than that — and takes 0%.',
+    preview_text: 'Pro costs less than that, with 0% Meeticulous platform commission.',
     email_category: 'Upgrade',
     email_reason: 'You are receiving this because you are a Meeticulous host on the free plan.',
     html_content:
-      C.heroBand(t, { kick: 'Commission given up', big: '{{commission_total}}', sub: "On Pro that's ₹0, {{first_name}}." }) +
-      lead("You've earned well — but the free plan takes <strong>9%</strong> Meeticulous platform commission on every paid booking. In the last 30 days you handed back <strong>{{commission_total}}</strong> across {{bookings_count}} bookings. Pro yearly works out to ₹99 a month (₹1,199 a year, GST included) and takes 0%.") +
-      C.compareRow(t, { leftLabel: 'Starter', leftPct: '9%', leftCap: 'per paid booking', rightLabel: 'Pro', rightPct: '0%', rightCap: 'platform commission' }) +
-      C.stars({ rating: 5, text: 'Pro hosts pay 0% Meeticulous platform commission on appointments.' }),
+      C.heroBand(t, { kick: 'Commission given up', big: '{{commission_total}}', sub: 'On Pro the Meeticulous platform commission on appointments is 0%, {{first_name}}.' }) +
+      lead("You've earned well — but the free plan takes <strong>9%</strong> Meeticulous platform commission on every paid booking. In the last 30 days you handed back <strong>{{commission_total}}</strong> across {{bookings_count}} bookings. Pro yearly works out to ₹99 a month (₹1,199 a year, GST included) with 0% Meeticulous platform commission on appointments.") +
+      C.compareRow(t, { leftLabel: 'Starter', leftPct: '9%', leftCap: 'per paid booking', rightLabel: 'Pro', rightPct: '0%', rightCap: 'platform commission' }),
     cta_label: 'Upgrade to 0% commission', cta_url: '{{upgrade_url}}',
   }; })(),
 
@@ -854,7 +854,7 @@ const TEMPLATES = [
     html_content:
       C.heroBand(t, { kick: 'Founding spots left', big: '{{spots_left}}', sub: 'of 100, {{first_name}}.' }) +
       lead('The founding Pro price — <strong>₹899/yr incl. GST, locked for life</strong> — closes after the first 100 hosts. After that, Pro is ₹1,199/yr.') +
-      lead("You've paid <strong>{{commission_total}}</strong> in commission so far. Pro takes 0%, keeps WhatsApp reminders on for every guest, and rebooks your regulars automatically."),
+      lead("You've paid <strong>{{commission_total}}</strong> in commission so far. Pro has 0% Meeticulous platform commission on appointments, keeps WhatsApp reminders on for every guest, and rebooks your regulars automatically."),
     cta_label: 'Claim a founding spot', cta_url: '{{upgrade_url}}',
   }; })(),
 
@@ -862,7 +862,7 @@ const TEMPLATES = [
 
   (() => { const t = themeForCategory('Newsletter'); return {
     event_key: 'NEWSLETTER_WELCOME', audience: 'all', category: 'Newsletter', sender_key: 'news',
-    name: 'Newsletter Welcome', subject: 'Welcome to the Collective 🎉',
+    name: 'Newsletter Welcome', subject: 'Welcome to the Collective',
     preview_text: 'Practical tips, templates and honest lessons — straight to your inbox.',
     email_category: 'Newsletter',
     email_reason: 'You are receiving this email because you subscribed to the Meeticulous newsletter.',
@@ -887,9 +887,7 @@ const TEMPLATES = [
       h('{{actor_name}} replied to your {{target_label}}') +
       lead('Hi {{first_name}}, here is what they said:') +
       C.infoCard(t, [['Reply', '{{excerpt}}']]) +
-      lead('Join the conversation whenever you are ready.') +
-      // In the body, not just the footer: the vendor (host) shell has no unsubscribe row.
-      note('Prefer not to get these emails? <a href="{{website_url}}/unsubscribe?u={{unsubscribe_token}}" style="color:#7D6B70;">Unsubscribe</a>.'),
+      lead('Join the conversation whenever you are ready.'),
     cta_label: 'View the reply', cta_url: '{{community_url}}',
   }; })(),
 
@@ -902,8 +900,7 @@ const TEMPLATES = [
     html_content:
       h('{{actor_name}} mentioned you') +
       lead('Hi {{first_name}}, you were mentioned in the community:') +
-      C.infoCard(t, [['Message', '{{excerpt}}']]) +
-      note('Prefer not to get these emails? <a href="{{website_url}}/unsubscribe?u={{unsubscribe_token}}" style="color:#7D6B70;">Unsubscribe</a>.'),
+      C.infoCard(t, [['Message', '{{excerpt}}']]),
     cta_label: 'See the mention', cta_url: '{{community_url}}',
   }; })(),
 
@@ -918,7 +915,7 @@ const TEMPLATES = [
       lead('Hi {{first_name}}, your answer was accepted on this question:') +
       C.infoCard(t, [['Question', '{{question_excerpt}}'], ['Your answer', '{{answer_excerpt}}']]) +
       lead('That is the whole point of this space — a real person got unstuck because you knew the thing. Thank you.') +
-      note('Prefer not to get these emails? <a href="{{website_url}}/unsubscribe?u={{unsubscribe_token}}" style="color:#7D6B70;">Unsubscribe</a>.'),
+      note('Prefer not to get these emails? <a href="{{website_url}}/unsubscribe?u={{unsubscribe_token}}" style="' + mutedLink + '">Unsubscribe</a>.'),
     cta_label: 'Open the thread', cta_url: '{{community_url}}',
   }; })(),
 
@@ -954,7 +951,7 @@ const TEMPLATES = [
         ['General', 'Say hi in one line. Lowest-stakes first post you can make.'],
       ]) +
       lead('The first post is the hardest one. After that, this gets easy — promise.') +
-      note('Prefer not to get these emails? <a href="{{website_url}}/unsubscribe?u={{unsubscribe_token}}" style="color:#7D6B70;">Unsubscribe</a>.'),
+      note('Prefer not to get these emails? <a href="{{website_url}}/unsubscribe?u={{unsubscribe_token}}" style="' + mutedLink + '">Unsubscribe</a>.'),
     cta_label: 'Open the community', cta_url: '{{community_url}}',
   }; })(),
 
@@ -973,7 +970,7 @@ const TEMPLATES = [
         ['Thread', 'Start an ongoing conversation that lives in a space.'],
       ]) +
       lead('You do not have to pick one and stick with it. Use whichever fits what you want to say today.') +
-      note('Prefer not to get these emails? <a href="{{website_url}}/unsubscribe?u={{unsubscribe_token}}" style="color:#7D6B70;">Unsubscribe</a>.'),
+      note('Prefer not to get these emails? <a href="{{website_url}}/unsubscribe?u={{unsubscribe_token}}" style="' + mutedLink + '">Unsubscribe</a>.'),
     cta_label: 'Browse the spaces', cta_url: '{{community_url}}',
   }; })(),
 
@@ -992,7 +989,7 @@ const TEMPLATES = [
         ['{{hot3_title}}', 'by {{hot3_author}} · {{hot3_likes}} likes · {{hot3_replies}} replies'],
       ]) +
       lead('The quiet way to get known in the community is to leave one good reply a week. That is it.') +
-      note('Prefer not to get these emails? <a href="{{website_url}}/unsubscribe?u={{unsubscribe_token}}" style="color:#7D6B70;">Unsubscribe</a>.'),
+      note('Prefer not to get these emails? <a href="{{website_url}}/unsubscribe?u={{unsubscribe_token}}" style="' + mutedLink + '">Unsubscribe</a>.'),
     cta_label: 'See all this week', cta_url: '{{community_url}}',
   }; })(),
 
@@ -1012,7 +1009,7 @@ const TEMPLATES = [
       ]) +
       lead('Most first posts get a reply within the hour. That is the whole point of this place.') +
       note('Stuck on what to write? Hit reply to this email — we will help you draft it.') +
-      note('Prefer not to get these emails? <a href="{{website_url}}/unsubscribe?u={{unsubscribe_token}}" style="color:#7D6B70;">Unsubscribe</a>.'),
+      note('Prefer not to get these emails? <a href="{{website_url}}/unsubscribe?u={{unsubscribe_token}}" style="' + mutedLink + '">Unsubscribe</a>.'),
     cta_label: 'Open the community', cta_url: '{{community_url}}',
   }; })(),
 
@@ -1027,7 +1024,7 @@ const TEMPLATES = [
       lead('Hi {{first_name}} — this is the last onboarding mail from us. You are still a member; we just do not want to keep landing in your inbox if the sequence is not useful to you.') +
       lead('You will still hear from us when someone replies to you or mentions you. Nothing else from this sequence.') +
       lead('The community is here whenever you want it. No pressure either way.') +
-      note('Rather not get any community emails at all? <a href="{{website_url}}/unsubscribe?u={{unsubscribe_token}}" style="color:#7D6B70;">Unsubscribe</a>.'),
+      note('Rather not get any community emails at all? <a href="{{website_url}}/unsubscribe?u={{unsubscribe_token}}" style="' + mutedLink + '">Unsubscribe</a>.'),
     cta_label: 'Open the community', cta_url: '{{community_url}}',
   }; })(),
 
