@@ -35,6 +35,7 @@ const EMAIL_ONLY_EVENTS = [
   ['KYC_APPROVED', 'KYC Approved'],
   ['KYC_REJECTED', 'KYC Rejected'],
   ['BADGE_UNLOCKED', 'Badge Unlocked'],
+  ['BADGE_NEEDS_IMPROVEMENT', 'Needs Improvement Badge'],
   ['MILESTONE_FIRST_BOOKING', 'Milestone — First Booking'],
   ['MILESTONE_10_BOOKINGS', 'Milestone — 10 Bookings'],
   ['MILESTONE_50_BOOKINGS', 'Milestone — 50 Bookings'],

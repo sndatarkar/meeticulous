@@ -1,13 +1,13 @@
 import { describe, it, expect } from 'vitest';
 import {
-  COMMUNITY_TABS, activeGrowTab, growBand, growTabs, pageFields, pagePayload, pageUrl, reviewsSentence, waShare,
+  COMMUNITY_TABS, activeGrowTab, stepText, stepPct, badgeSummary, growBand, growTabs, pageFields, pagePayload, pageUrl, reviewsSentence, waShare,
 } from '../pages/grow/growModel';
 
 const step = (key, done, title = key) => ({ key, done, title });
 
 describe('growTabs', () => {
-  it('is the four Grow tabs; Community is its own section', () => {
-    expect(growTabs().map((t) => t.key)).toEqual(['overview', 'page', 'reviews', 'refer']);
+  it('is the five Grow tabs; Community is its own section', () => {
+    expect(growTabs().map((t) => t.key)).toEqual(['overview', 'page', 'reviews', 'refer', 'badges']);
   });
   it('keeps the old routes as the Reviews and Refer & earn tabs', () => {
     const tabs = growTabs();
@@ -86,5 +86,26 @@ describe('pagePayload', () => {
   });
   it('drops an empty theme colour so the stored one stays', () => {
     expect(pagePayload(pageFields({ name: 'R' }))).not.toHaveProperty('theme_color');
+  });
+});
+
+describe('badge steps', () => {
+  it('words count, rating, zero and flag steps', () => {
+    expect(stepText({ kind: 'count', label: 'completed bookings', current: 62, target: 100 })).toBe('62 of 100 completed bookings');
+    expect(stepText({ kind: 'count', label: 'days on Meeticulous', current: 900, target: 730 })).toBe('730 of 730 days on Meeticulous');
+    expect(stepText({ kind: 'rating', label: 'average rating', current: 4.62, target: 5 })).toBe('Average rating: 4.6 of 5');
+    expect(stepText({ kind: 'zero', label: 'No bookings you cancelled', current: 2, target: 0 })).toBe('No bookings you cancelled (now 2)');
+    expect(stepText({ kind: 'flag', label: 'Sign in with Google' })).toBe('Sign in with Google');
+  });
+  it('progress percent is clamped and null for yes/no steps', () => {
+    expect(stepPct({ kind: 'count', current: 62, target: 100 })).toBe(62);
+    expect(stepPct({ kind: 'count', current: 500, target: 100 })).toBe(100);
+    expect(stepPct({ kind: 'count', current: null, target: 100 })).toBe(0);
+    expect(stepPct({ kind: 'flag' })).toBeNull();
+    expect(stepPct({ kind: 'zero', current: 1, target: 0 })).toBeNull();
+  });
+  it('summary', () => {
+    expect(badgeSummary(0)).toBe('Nothing yet.');
+    expect(badgeSummary(1)).toMatch(/^You hold 1 badge\./);
   });
 });
