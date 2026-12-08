@@ -19,7 +19,7 @@ const TABS = [
 const STATUS_DOT = {
   confirmed: 'bg-green-500',
   pending:   'bg-yellow-400',
-  completed: 'bg-blue-500',
+  completed: 'bg-maroon',
   cancelled: 'bg-red-400',
 };
 
@@ -68,19 +68,19 @@ const OverviewTab = ({ stats, ops }) => {
   const s = stats || {};
   const cards = [
     { label: 'Platform Revenue', value: inr(s.revenue), icon: 'rupee',    hex: '#960D32', to: '/super-dashboard/revenue' },
-    { label: 'Total Bookings',   value: (s.bookings || 0).toLocaleString(), icon: 'calendar', hex: '#1DA1F2', to: '/super-dashboard/bookings' },
+    { label: 'Total Bookings',   value: (s.bookings || 0).toLocaleString(), icon: 'calendar', hex: '#E0506F', to: '/super-dashboard/bookings' },
     { label: 'Active Hosts',     value: (s.vendors || 0).toLocaleString(),  icon: 'building', hex: '#960D32', to: '/super-dashboard/providers' },
-    { label: 'Total Users',      value: (s.users || 0).toLocaleString(),    icon: 'users',    hex: '#059669' },
-    { label: 'Active Services',  value: (s.services || 0).toLocaleString(), icon: 'grid',     hex: '#DB2777', to: '/admin/services' },
-    { label: 'Pending Actions',  value: (ops?.totalAttention ?? 0).toLocaleString(), icon: 'alert', hex: ops?.totalAttention ? '#DC2626' : '#D97706', to: '/super-dashboard/pending' },
+    { label: 'Total Users',      value: (s.users || 0).toLocaleString(),    icon: 'users',    hex: '#1F7A4D' },
+    { label: 'Active Services',  value: (s.services || 0).toLocaleString(), icon: 'grid',     hex: '#5C0820', to: '/admin/services' },
+    { label: 'Pending Actions',  value: (ops?.totalAttention ?? 0).toLocaleString(), icon: 'alert', hex: ops?.totalAttention ? '#B42318' : '#C68A12', to: '/super-dashboard/pending' },
   ];
 
   const manage = [
-    { title: 'Manage Bookings',  desc: 'View, update status, resolve disputes',    to: '/admin/bookings',        icon: 'calendar', hex: '#1DA1F2' },
-    { title: 'Manage Services',  desc: 'Review and moderate provider services',    to: '/admin/services',        icon: 'grid',     hex: '#DB2777' },
+    { title: 'Manage Bookings',  desc: 'View, update status, resolve disputes',    to: '/admin/bookings',        icon: 'calendar', hex: '#E0506F' },
+    { title: 'Manage Services',  desc: 'Review and moderate provider services',    to: '/admin/services',        icon: 'grid',     hex: '#5C0820' },
     { title: 'Payouts',          desc: 'Approve and release host payout requests', to: '/admin/finance/payouts', icon: 'rupee',    hex: '#960D32' },
-    { title: 'Platform Settings',desc: 'Configure fees, maintenance, branding',    to: '/admin/settings',        icon: 'activity', hex: '#059669' },
-    { title: 'Support Tickets',  desc: 'Respond to user issues and disputes',      to: '/admin/support/tickets', icon: 'clock',    hex: '#D97706' },
+    { title: 'Platform Settings',desc: 'Configure fees, maintenance, branding',    to: '/admin/settings',        icon: 'activity', hex: '#1F7A4D' },
+    { title: 'Support Chat',     desc: 'Respond to user issues and conversations', to: '/admin/support/chat',    icon: 'clock',    hex: '#C68A12' },
   ];
 
   return (
@@ -103,7 +103,7 @@ const OverviewTab = ({ stats, ops }) => {
               <p className="font-semibold adm-t1 text-sm">{item.title}</p>
               <p className="text-[12px] adm-t3 truncate mt-0.5">{item.desc}</p>
             </div>
-            <Ic d={IC.arrow} size={14} className="adm-t3 ml-auto group-hover:text-gray-500 transition-colors flex-shrink-0" />
+            <Ic d={IC.arrow} size={14} className="adm-t3 ml-auto group-hover:text-neutral-500 transition-colors flex-shrink-0" />
           </Link>
         ))}
       </div>
@@ -113,14 +113,14 @@ const OverviewTab = ({ stats, ops }) => {
 
 // ══ Revenue trend chart (dependency-free SVG line/area) ═══════
 const TREND_GRAN = [['weekly', 'Weekly'], ['monthly', 'Monthly'], ['quarterly', 'Quarterly']];
-const ACCENT = '#047857'; // Gross line = same green as the Gross Revenue card
+const ACCENT = '#17603C'; // Gross line = same green as the Gross Revenue card
 // Tooltip rows — one per revenue stream, hue-dotted.
 const TIP_ROWS = [
-  { key: 'gross',        label: 'Gross Revenue',        hex: '#047857' },
-  { key: 'total',        label: 'Total Revenue',        hex: '#059669' },
+  { key: 'gross',        label: 'Gross Revenue',        hex: '#17603C' },
+  { key: 'total',        label: 'Total Revenue',        hex: '#1F7A4D' },
   { key: 'subscription', label: 'Subscription Revenue', hex: '#960D32' },
   { key: 'platformFee',  label: 'Platform Fee Revenue', hex: '#960D32' },
-  { key: 'tax',          label: 'Govt Tax',             hex: '#DC2626' },
+  { key: 'tax',          label: 'Govt Tax',             hex: '#B42318' },
 ];
 // Compact ₹ for axis labels: 1.2k / 3.4L.
 const inrShort = (n) => {
@@ -169,10 +169,10 @@ const RevenueTrendChart = () => {
           <p className="text-sm font-semibold adm-t1">Gross revenue trend</p>
           <p className="text-xs adm-t3 mt-0.5">Gross = Total + tax, per period · since 30 Jun 2026 · tap a point for the breakdown</p>
         </div>
-        <div className="flex gap-0.5 bg-gray-100 rounded-lg p-0.5 flex-shrink-0">
+        <div className="flex gap-0.5 bg-neutral-100 rounded-lg p-0.5 flex-shrink-0">
           {TREND_GRAN.map(([k, lbl]) => (
             <button key={k} onClick={() => setGran(k)}
-              className={`px-2.5 py-1 rounded-md text-[11px] font-medium transition-colors ${gran === k ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-500 hover:text-gray-700'}`}>
+              className={`px-2.5 py-1 rounded-md text-[11px] font-medium transition-colors ${gran === k ? 'bg-white text-neutral-900 shadow-sm' : 'text-neutral-500 hover:text-neutral-700'}`}>
               {lbl}
             </button>
           ))}
@@ -291,22 +291,22 @@ const RevenueTab = ({ stats }) => {
 
   // Row 1 — revenue streams. Gross = Total + taxes; Total = net income (money kept).
   const revenueCards = [
-    { label: 'Gross Revenue',        value: money(b.grossRevenue),        hex: '#047857' },
-    { label: 'Total Revenue',        value: money(b.totalRevenue),        hex: '#059669' },
+    { label: 'Gross Revenue',        value: money(b.grossRevenue),        hex: '#17603C' },
+    { label: 'Total Revenue',        value: money(b.totalRevenue),        hex: '#1F7A4D' },
     { label: 'Subscription Revenue', value: money(b.subscriptionRevenue), hex: '#960D32' },
     { label: 'Platform Fee Revenue', value: money(b.platformFeeRevenue),  hex: '#960D32' },
   ];
   // Row 2 — average values (rounded to whole ₹).
   const avgCards = [
-    { label: 'Avg Revenue / Host',    value: money0(b.ltvPerHost),        hex: '#1DA1F2' },
-    { label: 'Avg Revenue / Guest',   value: money0(b.ltvPerGuest),       hex: '#DB2777' },
-    { label: 'Avg Revenue / Booking', value: money0(b.revenuePerBooking), hex: '#36D8FF' },
-    { label: 'Avg Revenue / Week',    value: money0(b.revenuePerWeek),    hex: '#D97706' },
+    { label: 'Avg Revenue / Host',    value: money0(b.ltvPerHost),        hex: '#E0506F' },
+    { label: 'Avg Revenue / Guest',   value: money0(b.ltvPerGuest),       hex: '#5C0820' },
+    { label: 'Avg Revenue / Booking', value: money0(b.revenuePerBooking), hex: '#D65A79' },
+    { label: 'Avg Revenue / Week',    value: money0(b.revenuePerWeek),    hex: '#C68A12' },
   ];
   // Row 3 — post-launch registered-user cohort.
   const cohortCards = [
-    { label: 'LTV / Registered User', value: money0(b.ltvPerRegisteredUser), hex: '#4F46E5' },
-    { label: 'Govt Tax', value: money(b.govtExtorted),                       hex: '#DC2626' },
+    { label: 'LTV / Registered User', value: money0(b.ltvPerRegisteredUser), hex: '#B8224C' },
+    { label: 'Govt Tax', value: money(b.govtExtorted),                       hex: '#B42318' },
   ];
 
   return (
@@ -332,13 +332,13 @@ const RevenueTab = ({ stats }) => {
       <RevenueTrendChart />
 
       <div className="flex gap-3">
-        <Link to="/admin/finance/transactions" className="btn btn--outline flex-1 adm-card p-4 hover:shadow-sm transition-all text-center">
-          <p className="font-semibold adm-t1 text-sm">All Transactions</p>
-          <p className="text-xs adm-t3 mt-0.5">View full transaction ledger</p>
+        <Link to="/admin/finance/journal" className="btn btn--outline flex-1 adm-card p-4 hover:shadow-sm transition-all text-center">
+          <p className="font-semibold adm-t1 text-sm">Accounting Journal</p>
+          <p className="text-xs adm-t3 mt-0.5">View double-entry ledger</p>
         </Link>
-        <Link to="/admin/finance/refunds" className="btn btn--outline flex-1 adm-card p-4 hover:shadow-sm transition-all text-center">
-          <p className="font-semibold adm-t1 text-sm">Refunds</p>
-          <p className="text-xs adm-t3 mt-0.5">Manage refund requests</p>
+        <Link to="/admin/bookings" className="btn btn--outline flex-1 adm-card p-4 hover:shadow-sm transition-all text-center">
+          <p className="font-semibold adm-t1 text-sm">Refunds &amp; Bookings</p>
+          <p className="text-xs adm-t3 mt-0.5">Issue policy or full refunds</p>
         </Link>
         <Link to="/admin/finance/payouts" className="btn btn--outline flex-1 adm-card p-4 hover:shadow-sm transition-all text-center">
           <p className="font-semibold adm-t1 text-sm">Payouts</p>
@@ -351,14 +351,22 @@ const RevenueTab = ({ stats }) => {
 
 // ══ Provider plan charts (dependency-free SVG) ════════════════
 // Plan visual identity. Starter = white (needs border), creator = grey, professional = brand orange.
-const PLAN_ORDER = ['starter', 'creator', 'professional'];
+const PLAN_ORDER = ['free', 'premium', 'premium_founding', 'creator', 'professional'];
 const PLAN_META = {
-  starter:      { label: 'Starter',  color: '#ffffff' },
-  creator:      { label: planLabel('creator'),      color: '#9ca3af' },
-  professional: { label: planLabel('professional'), color: '#960D32' },
+  free:             { label: 'Starter',        color: '#ffffff' },
+  premium:          { label: 'Pro',            color: '#960D32' },
+  premium_founding: { label: 'Pro (Founding)', color: '#B8224C' },
+  creator:          { label: planLabel('creator'),      color: '#B39A96' },
+  professional:     { label: planLabel('professional'), color: '#C68A12' },
 };
-const PIE_BORDER = '#374151'; // gray-700 — keeps the white slice readable on a white card
-const PLAN_NAME = { starter: 'Starter', creator: planLabel('creator'), professional: planLabel('professional') };
+const PIE_BORDER = '#4D3634'; // --neutral-700 — keeps the white slice readable on a white card
+const PLAN_NAME = {
+  free: 'Starter',
+  premium: 'Pro',
+  premium_founding: 'Pro (Founding)',
+  creator: planLabel('creator'),
+  professional: planLabel('professional'),
+};
 
 const polar = (cx, cy, r, deg) => {
   const rad = ((deg - 90) * Math.PI) / 180;
@@ -373,7 +381,12 @@ const arcPath = (cx, cy, r, start, end) => {
 
 // Plan-share pie — slice size = provider headcount. Border on pie + each slice.
 const PlanSharePie = ({ distribution }) => {
-  const data = PLAN_ORDER.map((k) => ({ key: k, ...PLAN_META[k], value: distribution?.[k] || 0 }));
+  const countFor = (k) => k === 'free'
+    ? ((distribution?.free || 0) + (distribution?.starter || 0))
+    : (distribution?.[k] || 0);
+  const data = PLAN_ORDER
+    .map((k) => ({ key: k, ...PLAN_META[k], value: countFor(k) }))
+    .filter((d) => ['free', 'premium', 'premium_founding'].includes(d.key) || d.value > 0);
   const total = data.reduce((s, d) => s + d.value, 0);
   const top = data.reduce((a, b) => (b.value > a.value ? b : a), data[0]);
   const cx = 90, cy = 90, r = 80;
@@ -435,10 +448,17 @@ const PlanSharePie = ({ distribution }) => {
 const EARN_PERIODS = [['all', 'All'], ['12m', '12m'], ['6m', '6m'], ['3m', '3m'], ['7d', 'Last week']];
 
 const PlanEarningsBars = ({ planContracted, planEarnings, period, onPeriod }) => {
-  const groups = [
-    { key: 'creator',      label: planLabel('creator') },
-    { key: 'professional', label: planLabel('professional') },
+  const allGroups = [
+    { key: 'premium',          label: 'Pro' },
+    { key: 'premium_founding', label: 'Pro (Founding)' },
+    { key: 'creator',          label: planLabel('creator') },
+    { key: 'professional',     label: planLabel('professional') },
   ];
+  const groups = allGroups.filter((g) =>
+    ['premium', 'premium_founding'].includes(g.key) ||
+    Number(planContracted?.[g.key]) > 0 ||
+    Number(planEarnings?.[g.key]) > 0
+  );
   const series = [
     { key: 'contracted', label: 'Contracted (plan × holders)', color: '#960D32', data: planContracted },
     { key: 'collected',  label: 'Collected (paid to us)',      color: '#2B0A14', data: planEarnings },
@@ -458,10 +478,10 @@ const PlanEarningsBars = ({ planContracted, planEarnings, period, onPeriod }) =>
           <p className="text-[12px] adm-t3">Contracted plan value vs cash actually collected</p>
         </div>
         {onPeriod && (
-          <div className="flex gap-0.5 bg-gray-100 rounded-lg p-0.5 flex-shrink-0 flex-wrap">
+          <div className="flex gap-0.5 bg-neutral-100 rounded-lg p-0.5 flex-shrink-0 flex-wrap">
             {EARN_PERIODS.map(([k, lbl]) => (
               <button key={k} onClick={() => onPeriod(k)}
-                className={`px-2 py-1 rounded-md text-[11px] font-medium transition-colors ${period === k ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-500 hover:text-gray-700'}`}>
+                className={`px-2 py-1 rounded-md text-[11px] font-medium transition-colors ${period === k ? 'bg-white text-neutral-900 shadow-sm' : 'text-neutral-500 hover:text-neutral-700'}`}>
                 {lbl}
               </button>
             ))}
@@ -491,7 +511,7 @@ const PlanEarningsBars = ({ planContracted, planEarnings, period, onPeriod }) =>
                       <div key={s.key} className="group relative flex flex-col items-center justify-end" style={{ height: H }}>
                         <span className="text-[10px] font-semibold adm-t2 tabular-nums mb-1 whitespace-nowrap">{inr(v)}</span>
                         <div className="w-9 rounded-t-md transition-opacity group-hover:opacity-80" style={{ height: h, background: s.color }} />
-                        <div className="pointer-events-none absolute bottom-full left-1/2 mb-1 -translate-x-1/2 whitespace-nowrap rounded-md bg-gray-900 px-2 py-1 text-[10px] font-medium text-white opacity-0 shadow-lg transition-opacity group-hover:opacity-100 z-10">
+                        <div className="pointer-events-none absolute bottom-full left-1/2 mb-1 -translate-x-1/2 whitespace-nowrap rounded-md bg-neutral-900 px-2 py-1 text-[10px] font-medium text-white opacity-0 shadow-lg transition-opacity group-hover:opacity-100 z-10">
                           {s.label}: {inr(v)}
                         </div>
                       </div>
@@ -557,27 +577,27 @@ const ProvidersTab = () => {
   const row1 = [
     { label: 'Total Hosts',      value: num(o.totalHosts),      icon: 'users',      hex: '#960D32' },
     { label: 'Premium Hosts',    value: num(o.premiumHosts),    icon: 'card',       hex: '#960D32' },
-    { label: 'Free Hosts',       value: num(o.freeHosts),       icon: 'userCheck',  hex: '#64748B' },
-    { label: 'Unverified Hosts', value: num(o.unverifiedHosts), icon: 'alert',      hex: '#D97706', to: '/admin/providers/pending' },
+    { label: 'Free Hosts',       value: num(o.freeHosts),       icon: 'userCheck',  hex: '#8C716D' },
+    { label: 'Unverified Hosts', value: num(o.unverifiedHosts), icon: 'alert',      hex: '#C68A12', to: '/admin/providers/pending' },
   ];
   // Row 2 — business generated (since 30 Jun 2026)
   const row2 = [
-    { label: 'Total Revenue',      value: money(o.completedValue),    icon: 'rupee',    hex: '#059669' },
+    { label: 'Total Revenue',      value: money(o.completedValue),    icon: 'rupee',    hex: '#1F7A4D' },
     { label: 'Completed Bookings', value: num(o.completedBookings),   icon: 'calCheck', hex: '#960D32' },
-    { label: 'Upcoming Bookings',  value: num(o.upcomingBookings),    icon: 'calendar', hex: '#1DA1F2' },
-    { label: 'Cancel / No-show Rate', value: pct(o.failRate),         icon: 'ban',      hex: '#DC2626' },
+    { label: 'Upcoming Bookings',  value: num(o.upcomingBookings),    icon: 'calendar', hex: '#E0506F' },
+    { label: 'Cancel / No-show Rate', value: pct(o.failRate),         icon: 'ban',      hex: '#B42318' },
   ];
   // Row 3 — growth
   const row3 = [
-    { label: 'New Hosts (30d)',      value: num(o.newHosts30),       icon: 'trendUp',  hex: '#D97706' },
-    { label: 'Active Hosts (30d)',   value: num(o.activeHosts30),    icon: 'activity', hex: '#059669' },
-    { label: 'Zero-Booking Hosts',   value: num(o.zeroBookingHosts), icon: 'alert',    hex: '#DC2626' },
-    { label: 'Avg Revenue / Host',   value: money(o.avgRevenuePerHost), icon: 'rupee', hex: '#1DA1F2' },
+    { label: 'New Hosts (30d)',      value: num(o.newHosts30),       icon: 'trendUp',  hex: '#C68A12' },
+    { label: 'Active Hosts (30d)',   value: num(o.activeHosts30),    icon: 'activity', hex: '#1F7A4D' },
+    { label: 'Zero-Booking Hosts',   value: num(o.zeroBookingHosts), icon: 'alert',    hex: '#B42318' },
+    { label: 'Avg Revenue / Host',   value: money(o.avgRevenuePerHost), icon: 'rupee', hex: '#E0506F' },
   ];
   // Row 4 — revenue breakdown (since 30 Jun 2026)
   const row4 = [
-    { label: 'GMV (Booking Value)',  value: money(o.gmv),                icon: 'rupee', hex: '#475569' },
-    { label: 'Platform Revenue',     value: money(o.platformRevenue),    icon: 'rupee', hex: '#059669' },
+    { label: 'GMV (Booking Value)',  value: money(o.gmv),                icon: 'rupee', hex: '#6B524F' },
+    { label: 'Platform Revenue',     value: money(o.platformRevenue),    icon: 'rupee', hex: '#1F7A4D' },
     { label: 'Subscription Revenue', value: money(o.subscriptionRevenue),icon: 'rupee', hex: '#960D32' },
     { label: 'Booking Fee Revenue',  value: money(o.bookingFeeRevenue),  icon: 'rupee', hex: '#960D32' },
   ];
@@ -612,7 +632,7 @@ const ProvidersTab = () => {
           <div className="divide-y adm-border">
             {providers.map(p => (
               <div key={p.id} className="flex items-center gap-3 px-5 py-3">
-                <div className="w-8 h-8 rounded-full flex items-center justify-center text-white text-[11px] font-bold flex-shrink-0 bg-blue-500">
+                <div className="w-8 h-8 rounded-full flex items-center justify-center text-white text-[11px] font-bold flex-shrink-0 bg-maroon">
                   {(p.name || p.email || '?')[0].toUpperCase()}
                 </div>
                 <div className="flex-1 min-w-0">
@@ -646,11 +666,11 @@ const BookingsTab = ({ stats }) => {
 
   const pending = (stats?.bookings || 0) - (stats?.confirmed || 0) - (stats?.cancelled || 0);
   const cards = [
-    { label: 'Total',     value: (stats?.bookings  || 0).toLocaleString(), icon: 'calendar', hex: '#475569' },
-    { label: 'Paid',      value: (stats?.confirmed || 0).toLocaleString(), icon: 'calCheck', hex: '#059669' },
-    { label: 'Pending',   value: Math.max(0, pending).toLocaleString(),     icon: 'clock',    hex: '#D97706' },
-    { label: 'Cancelled', value: (stats?.cancelled || 0).toLocaleString(), icon: 'ban',      hex: '#DC2626' },
-    { label: 'Disputed',  value: (stats?.disputed  || 0).toLocaleString(), icon: 'alert',    hex: '#1DA1F2' },
+    { label: 'Total',     value: (stats?.bookings  || 0).toLocaleString(), icon: 'calendar', hex: '#6B524F' },
+    { label: 'Paid',      value: (stats?.confirmed || 0).toLocaleString(), icon: 'calCheck', hex: '#1F7A4D' },
+    { label: 'Pending',   value: Math.max(0, pending).toLocaleString(),     icon: 'clock',    hex: '#C68A12' },
+    { label: 'Cancelled', value: (stats?.cancelled || 0).toLocaleString(), icon: 'ban',      hex: '#B42318' },
+    { label: 'Disputed',  value: (stats?.disputed  || 0).toLocaleString(), icon: 'alert',    hex: '#E0506F' },
   ];
 
   return (
@@ -673,7 +693,7 @@ const BookingsTab = ({ stats }) => {
               const dt = new Date(b.scheduled_at);
               return (
                 <div key={b.id} className="flex items-center gap-3 px-5 py-3">
-                  <div className={`w-2 h-2 rounded-full flex-shrink-0 ${STATUS_DOT[b.status] || 'bg-gray-300'}`} />
+                  <div className={`w-2 h-2 rounded-full flex-shrink-0 ${STATUS_DOT[b.status] || 'bg-neutral-300'}`} />
                   <div className="flex-1 min-w-0">
                     <p className="text-sm font-medium adm-t1 truncate">{b.services?.title || 'Service'}</p>
                     <p className="text-[11px] adm-t3">{b.guest_name || b.guest_email} · {dt.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}</p>
@@ -681,7 +701,7 @@ const BookingsTab = ({ stats }) => {
                   <div className="text-right flex-shrink-0">
                     <p className="text-sm font-semibold adm-t1">₹{b.services?.price || 0}</p>
                     <span className={`text-[10px] px-1.5 py-0.5 rounded font-medium capitalize
-                      ${b.status === 'confirmed' ? 'text-green-700 bg-green-50' : b.status === 'cancelled' ? 'text-red-600 bg-red-50' : 'text-amber-700 bg-amber-50'}`}>
+                      ${b.status === 'confirmed' ? 'text-green-700 bg-green-50' : b.status === 'cancelled' ? 'text-red-600 bg-red-50' : 'text-marigold-800 bg-marigold-100'}`}>
                       {b.status}
                     </span>
                   </div>
@@ -701,18 +721,18 @@ const BookingsTab = ({ stats }) => {
 const SEVERITY_STYLE = {
   danger:  'bg-red-50 text-red-600',
   warning: 'bg-[#960D32]/10 text-[#960D32]',
-  ok:      'bg-gray-100 text-gray-400',
+  ok:      'bg-neutral-100 text-neutral-400',
 };
 // Per-category tint so the six queues are scannable at a glance (keyed on the
 // stable item.key set server-side in opsAdminController). Falls back to the
 // severity tint for any unknown key.
 const CATEGORY_STYLE = {
   pending_payouts:       'bg-green-50 text-green-600',
-  pending_verifications: 'bg-blue-50 text-blue-600',
-  pending_reviews:       'bg-orange-50 text-orange-600',
+  pending_verifications: 'bg-maroon-50 text-maroon',
+  pending_reviews:       'bg-pink-100 text-rose-700',
   failed_emails:         'bg-red-50 text-red-600',
-  failed_notifications:  'bg-purple-50 text-purple-600',
-  stale_unpaid_bookings: 'bg-yellow-50 text-yellow-700',
+  failed_notifications:  'bg-neutral-100 text-neutral-700',
+  stale_unpaid_bookings: 'bg-marigold-100 text-marigold-800',
 };
 const DISMISS_KEY = 'sd_pending_dismissed';
 const DISMISS_MS = 24 * 60 * 60 * 1000;
@@ -817,7 +837,7 @@ const SuperDashboard = () => {
             className={`px-3.5 py-1.5 rounded-lg text-[12px] font-medium transition-all duration-150
               ${activeTab === tab.id
                 ? 'bg-[#960D32] text-white shadow-sm'
-                : 'adm-t2 hover:text-gray-700 hover:bg-gray-50'}`}
+                : 'adm-t2 hover:text-neutral-700 hover:bg-neutral-50'}`}
           >
             {tab.label}
           </button>

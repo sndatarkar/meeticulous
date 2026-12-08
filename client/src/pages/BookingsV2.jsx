@@ -167,7 +167,7 @@ const BookingsBand = ({ bookings, onOpen, onCopy, username }) => {
     const url = username ? `${window.location.origin}/${username}` : null;
     const share = url ? `https://wa.me/?text=${encodeURIComponent(`Book a session with me: ${url}`)}` : null;
     return (
-      <InsightBand mascot="blue" compact eyebrow={bookings.length ? 'Nothing coming up' : 'No bookings yet'}
+      <InsightBand mascot="pal" compact eyebrow={bookings.length ? 'Nothing coming up' : 'No bookings yet'}
         title={<>Your calendar is open. <em className={serif}>Let&apos;s fill it.</em></>}
         sub="Put your booking link where your audience already is: bio, WhatsApp status, email signature."
         actions={(
@@ -184,7 +184,7 @@ const BookingsBand = ({ bookings, onOpen, onCopy, username }) => {
     : `Next booking · ${sameDay(new Date(b.scheduled_at), now) ? 'today' : whenWord(b.scheduled_at, now)}`;
   const wa = waLink(b.guest_phone);
   return (
-    <InsightBand mascot="blue" compact eyebrow={eyebrow}
+    <InsightBand mascot="pal" compact eyebrow={eyebrow}
       title={<>{b.guest_name || 'Guest'} <em className={serif}>at {fmtTime(b.scheduled_at)}</em></>}
       sub={bandLine(bookings, now)}
       actions={(
@@ -468,7 +468,7 @@ const Earnings = ({ b, freePlan }) => {
           {freePlan && commission > 0 && (
             <Link to="/dashboard/upgrade?src=booking_commission"
               className={cn('mt-3 flex items-center justify-between gap-3 rounded-[12px] bg-cream px-3 py-2.5 text-[13.5px] text-muted transition hover:bg-blush', ring)}>
-              <span><span className="font-semibold text-maroon">{inr(Math.round(commission))}</span> went to the platform (5%). Pro charges 0%.</span>
+              <span><span className="font-semibold text-maroon">{inr(Math.round(commission))}</span> went to platform commission (9%). Pro charges 0% Meeticulous platform commission.</span>
               <span className="shrink-0 font-semibold text-maroon">Upgrade</span>
             </Link>
           )}
@@ -869,7 +869,7 @@ const BookingsV2 = () => {
         footer={openBooking && (
           <BookingActions key={openBooking.id} b={openBooking} review={reviews[openBooking.id] || null} reviewsOn={on('review_submission')}
             onReschedule={() => { setOpenId(null); setRescheduling(openBooking); }}
-            onReview={() => { setOpenId(null); setReviewing(openBooking); }}
+            onReview={() => { setReviewing(openBooking); setOpenId(null); }}
             onDone={() => { setOpenId(null); load(); }} />
         )}>
         {openBooking && (
@@ -881,14 +881,14 @@ const BookingsV2 = () => {
       </Sheet>
 
       {/* The sheet/drawer sits above modals (z-101 vs 100), so it closes before these open. */}
-      {rescheduling && (
-        <RescheduleModal booking={rescheduling} onClose={() => setRescheduling(null)}
-          onDone={() => { setRescheduling(null); load(); }} />
-      )}
       {reviewing && (
         <ReviewModal open booking={reviewing} direction="host_to_guest" existing={reviews[reviewing.id] || null}
           onClose={() => setReviewing(null)}
           onDone={(saved) => { const id = reviewing.id; setReviewing(null); setReviews((m) => ({ ...m, [id]: saved })); }} />
+      )}
+      {rescheduling && (
+        <RescheduleModal booking={rescheduling} onClose={() => setRescheduling(null)}
+          onDone={() => { setRescheduling(null); load(); }} />
       )}
     </div>
   );

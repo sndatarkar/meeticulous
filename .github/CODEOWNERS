@@ -1,0 +1,12 @@
+# Design owner reviews every change to the brand kit and its guards.
+# GitHub requests the review automatically. To make it BLOCK the merge, turn on
+# "Require review from Code Owners" in the repo ruleset (Settings → Rules).
+
+/design-system/                  @thekalamwala
+/client/src/styles/brand.css     @thekalamwala
+/client/tailwind.config.js       @thekalamwala
+/client/public/brand/            @thekalamwala
+/client/brand-debt.json          @thekalamwala
+/client/scripts/brandDebt.mjs    @thekalamwala
+/client/src/tests/brandDebt.test.js  @thekalamwala
+/.github/CODEOWNERS              @thekalamwala

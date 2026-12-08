@@ -7,7 +7,7 @@ const { securityLog, auditLog } = require("../utils/logger");
 const sendEmail = require("../utils/sendEmail");
 const { adminAlert } = require("../utils/adminAlert");
 const NotificationEngine = require("../services/notificationEngine");
-const { computeBreakdown, calculateVendorPayout, calculatePlatformFee, calculateCommission, calculateCommissionGst, calculateCommissionTaxable, computeSubscriptionBreakdown, round2 } = require("../lib/pricingEngine");
+const { computeBreakdown, calculateVendorPayout, calculatePlatformFee, calculateCommission, calculateCommissionGst, calculateCommissionTaxable, computeSubscriptionBreakdown, resolveBookingServicePrice, round2 } = require("../lib/pricingEngine");
 const planService = require("../services/planService");
 const foundingSpots = require("../services/foundingSpots");
 const platformConfig = require("../services/platformConfig");
@@ -287,10 +287,15 @@ const verifyPayment = async (req, res) => {
     const { booking_id, razorpay_payment_id, razorpay_order_id, razorpay_signature } = req.body;
 
     // Verify the order_id matches what we stored (replay attack prevention)
-    const { data: booking } = await supabaseAdmin
+    const VERIFY_BASE_COLS = "razorpay_order_id, payment_status, commission_applied, commission_gst, platform_fee_amount, platform_fee_gst, customer_total, meeting_link, scheduled_at, guest_name, guest_email, notes, host_id, service_id, billing_details, services(price, title, duration, meeting_mode)";
+    let { data: booking, error: verifySelErr } = await supabaseAdmin
       .from("bookings")
-      .select("razorpay_order_id, payment_status, commission_applied, commission_gst, platform_fee_amount, platform_fee_gst, customer_total, meeting_link, scheduled_at, guest_name, guest_email, notes, host_id, service_id, billing_details, services(price, title, duration, meeting_mode)")
+      .select(`${VERIFY_BASE_COLS}, service_price, discount_amount, platform_fee_gross`)
       .eq("id", booking_id).single();
+    if (verifySelErr && /Could not find the|column.*does not exist/i.test(verifySelErr.message || "")) {
+      ({ data: booking } = await supabaseAdmin
+        .from("bookings").select(VERIFY_BASE_COLS).eq("id", booking_id).single());
+    }
 
     if (!booking) return res.status(404).json({ message: "Booking not found" });
     if (booking.payment_status === "paid") return res.status(400).json({ message: "Already paid" });
@@ -367,7 +372,7 @@ const verifyPayment = async (req, res) => {
           platform_fee_gst: booking.platform_fee_gst,
           customer_total: booking.customer_total,
           host_id: booking.host_id,
-          service_price: booking.services?.price || 0,
+          service_price: resolveBookingServicePrice(booking),
         },
       });
       updated = r.updated;
@@ -1138,7 +1143,7 @@ const materializeProductPurchase = async ({ product, notes, orderId, paymentId, 
       sourceId: purchase.id,
       template: productPaymentEntry({
         purchase_id: purchase.id, host_id: product.host_id,
-        product_price: price, platform_fee: platformFee,
+        product_price: price, platform_fee: platformFee, platform_fee_gst: gstOnFee,
         customer_total: customerTotal, vendor_amount: vendorAmount,
         razorpay_fee_actual: feeExclTax, razorpay_tax_actual: tax,
         commission_applied: commission, commission_gst: commissionGst, commission_taxable: commissionTaxable,
@@ -1455,10 +1460,14 @@ const handleWebhook = async (req, res) => {
     const disputedPaymentId = dispute?.payment_id;
     try {
       if (disputedPaymentId) {
-        const r = await routeAutoPayoutService.reverseByPaymentId(disputedPaymentId, `dispute ${dispute.id} (${event.event})`);
+        const isWon = event.event === 'payment.dispute.won' || event.event === 'dispute.won';
+        const r = isWon
+          ? { ok: false, skipped: 'dispute_won' }
+          : await routeAutoPayoutService.reverseByPaymentId(disputedPaymentId, `dispute ${dispute.id} (${event.event})`);
         auditLog('WEBHOOK_DISPUTE_REVERSE', null, { dispute_id: dispute.id, payment_id: disputedPaymentId, event: event.event, reversed: r.ok, reason: r.error || r.skipped });
-        // Open a dispute record for the admin queue (best-effort).
-        if (r.bookingId || r.ok || r.skipped === 'no_held_transfer') {
+        // F-05: Always freeze settlement & open a dispute record on non-won disputes,
+        // even if Route transfer reversal returned an error (e.g., already settled).
+        if (!isWon) {
           const { data: bk } = await supabaseAdmin.from('bookings').select('id').eq('razorpay_payment_id', disputedPaymentId).maybeSingle();
           if (bk?.id) {
             await require('../services/disputeService').recordDispute({

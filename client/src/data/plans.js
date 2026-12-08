@@ -47,7 +47,7 @@ export const FREE_PLAN = {
 export const PREMIUM_PLAN = {
   name: "Pro",
   slug: "premium",
-  tagline: "Keep every rupee. Automate the rest.",
+  tagline: "0% Meeticulous platform commission. Automate the rest.",
   // GST-inclusive display — DB base 168.64 / 1016.10 + 18% (see the header note).
   monthly: 199,
   yearly: 1199,
@@ -100,6 +100,29 @@ export const PREMIUM_YEARLY_PER_MONTH = Math.floor(PREMIUM_PLAN.yearly / 12); //
 export const PREMIUM_ANNUAL_SAVING = PREMIUM_PLAN.monthly * 12 - PREMIUM_PLAN.yearly; // ₹1,189
 export const PREMIUM_ANNUAL_SAVE_PCT = Math.round((PREMIUM_ANNUAL_SAVING / (PREMIUM_PLAN.monthly * 12)) * 100); // 50
 
+/** Canonical Starter & Pro appointment platform commission rates. */
+export const STARTER_COMMISSION_RATE = 0.09;
+export const STARTER_COMMISSION_PCT = 9;
+export const PRO_COMMISSION_RATE = 0;
+export const PRO_COMMISSION_PCT = 0;
+
+/** Exact un-floored monthly equivalent for Pro Annual (₹1,199 / 12 = ₹99.92/mo). */
+export const PREMIUM_YEARLY_MONTHLY_EQUIV = Number((PREMIUM_PLAN.yearly / 12).toFixed(2)); // 99.92
+
+/**
+ * Cadence-aware break-even thresholds (monthly eligible paid bookings where
+ * Starter's 9% commission equals Pro's subscription cost):
+ *   Monthly Pro: 199 / 0.09 = ₹2,211.11 -> ₹2,212/mo
+ *   Annual Pro:  (1,199 / 12) / 0.09 = ₹1,110.19 -> ₹1,111/mo
+ */
+export const PRO_MONTHLY_BREAKEVEN = Math.ceil(PREMIUM_PLAN.monthly / STARTER_COMMISSION_RATE); // 2212
+export const PRO_ANNUAL_BREAKEVEN = Math.ceil((PREMIUM_PLAN.yearly / 12) / STARTER_COMMISSION_RATE); // 1111
+
+/** Guest Platform Fee (GST already included; charged only on appointments ≥ ₹300). */
+export const PLATFORM_FEE_INR = 10;
+export const PLATFORM_FEE_FLOOR_INR = 300;
+export const PLATFORM_FEE_LABEL = "Platform Fee";
+
 /**
  * Pro outside India (USD). Shown to visitors whose country isn't IN (see
  * lib/pricingRegion.js). No GST — exports of services are zero-rated, so the
@@ -146,7 +169,7 @@ export const PLAN_COLUMNS = [
   { key: "premium", name: "Pro", slug: "premium", recommended: true },
 ];
 
-const BOOKING_FEE = "₹10 flat on appointments, GST included · none under ₹300 · none on products, courses or memberships";
+const BOOKING_FEE = "₹10 flat Platform Fee on appointments, GST included · none under ₹300 · none on products, courses or memberships";
 
 export const PLAN_MATRIX = [
   {
@@ -156,7 +179,7 @@ export const PLAN_MATRIX = [
       { label: "Yearly price", free: "₹0", premium: "₹1,199" },
       { label: "Commission on appointments", free: "9%", premium: "0%, no monthly limit" },
       { label: "Commission on products, courses & memberships", free: "12%", premium: "4%" },
-      { label: "Booking fee your guest pays", free: BOOKING_FEE, premium: BOOKING_FEE },
+      { label: "Platform Fee your guest pays", free: BOOKING_FEE, premium: BOOKING_FEE },
     ],
   },
   {

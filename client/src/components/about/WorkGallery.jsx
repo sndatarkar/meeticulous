@@ -38,6 +38,13 @@ export default function WorkGallery() {
           drift={0.18}
           showBar={false}
           showLabels={false}
+          // Founder call (2026-12-08): the official ee mark, turned 90°, is the clip
+          // holding each print on the line. The asset as is: not redrawn or recoloured.
+          pegSrc="/brand/ds/02-ee/mt-ee-rose.svg"
+          // Maroon string at the clip's own weight: the ee stroke is 19u on a 161u
+          // mark drawn 46px wide, ≈5px, so line and clip read as one pair.
+          string="var(--mt-maroon)"
+          stringWidth={5}
           background="#ffffff"
           ink="#2B0A14"
           ariaLabel="Gallery: the work people sell with Meeticulous"

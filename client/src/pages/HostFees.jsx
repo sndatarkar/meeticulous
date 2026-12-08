@@ -6,15 +6,15 @@ import { FREE_PLAN, PREMIUM_PLAN } from '../data/plans';
 // Agreement (/host-agreement), kept as a separate page so charges can be amended
 // on 30 days' notice under clause 5.6 without re-executing the Agreement.
 //
-// MARKETPLACE MODEL v4: the host is the seller; Meeticulous charges a Platform Fee
-// (booking fee + commission) and invoices only that. GST positions are stated firmly
+// MARKETPLACE MODEL v4: the host is the seller; Meeticulous charges Meeticulous Fees
+// (Platform Fee + commission) and invoices only that. GST positions are stated firmly
 // per the v4 model.
 //
 // The worked examples are the source of truth hosts quote back at us, so they must
 // stay numerically identical to docs/payment-model.md v4 and to what pricingEngine
 // computes (₹1000 → guest ₹1,010.00; host ₹978.80 Pro / ₹888.80 Starter, for a
 // host with a PAN who is not GST-registered — withholding per tds_tcs_v2: TDS 0.1%,
-// 5% without a PAN, TCS 0.5% only with a GSTIN). If one changes, change all three. Pricing v2: the booking fee is GST-INCLUSIVE and appointments-only, and
+// 5% without a PAN, TCS 0.5% only with a GSTIN). If one changes, change all three. Pricing v2: the Platform Fee is GST-INCLUSIVE and appointments-only, and
 // Starter's commission is 9% (12% on digital goods).
 
 const Mail = () => <a href="mailto:team@meeticulous.com" className="text-primary hover:underline">team@meeticulous.com</a>;
@@ -29,10 +29,10 @@ const Td = ({ children, className = '' }) => (
 const HostFees = () => (
   <LegalLayout
     title="Host Fee & Payment Schedule"
-    updated="27 November 2026"
+    updated="8 December 2026"
     effective="on your acceptance during host onboarding"
     current="/host-fees"
-    description="What Meeticulous charges hosts — booking fee, platform commission, payment processing, TDS/TCS, how and when you are paid, and worked examples."
+    description="What Meeticulous charges hosts — Platform Fee, platform commission, payment processing, TDS/TCS, how and when you are paid, and worked examples."
     intro={
       <>
         <p>
@@ -43,7 +43,7 @@ const HostFees = () => (
         </p>
         <p className="rounded-xl border-2 border-primary/20 bg-primary/5 p-4">
           <strong>The short version.</strong> You set your price. On appointments of ₹300 or more, your Guest pays that
-          price plus our ₹10 booking fee, GST included. You receive your price, minus our commission, the payment-gateway
+          price plus our ₹10 Platform Fee, GST included. You receive your price, minus our commission, the payment-gateway
           charge, and the tax we are required to deduct at source (TDS and TCS). Your Guest pays the same amount
           whichever Plan you are on and however they choose to pay.
         </p>
@@ -56,7 +56,7 @@ const HostFees = () => (
           <thead className="bg-gray-50">
             <tr>
               <Th>Plan</Th>
-              <Th>Booking Fee</Th>
+              <Th>Platform Fee</Th>
               <Th>Platform Commission</Th>
               <Th>Payment Processing</Th>
             </tr>
@@ -82,23 +82,22 @@ const HostFees = () => (
         </table>
       </div>
       <p className="pt-1">
-        The <strong>booking fee</strong> is charged to your Guest on top of your price, on appointments only — products,
-        courses and memberships carry no booking fee. The <strong>commission</strong> is charged to you. On{' '}
+        The <strong>Platform Fee</strong> is charged to your Guest on top of your price, on appointments only — products,
+        courses and memberships carry no Platform Fee. The <strong>commission</strong> is charged to you. On{' '}
         {PREMIUM_PLAN.name}, appointments carry no commission, however much you earn. Subscription prices for {PREMIUM_PLAN.name} and Enterprise are shown
         on the <Link to="/pricing" className="text-primary hover:underline">Pricing page</Link> and are charged
         separately with GST.
       </p>
       <p>
-        <strong>Free bookings.</strong> A Service priced at ₹0 attracts no booking fee, no commission, no payment
+        <strong>Free bookings.</strong> A Service priced at ₹0 attracts no Platform Fee, no commission, no payment
         processing charge, and no TDS or TCS.
       </p>
       <p>
-        <strong>Appointments under ₹300.</strong> An appointment priced under ₹300 carries <strong>no booking fee</strong>.
+        <strong>Appointments under ₹300.</strong> An appointment priced under ₹300 carries <strong>no Platform Fee</strong>.
       </p>
       <p>
         <strong>Minimum price.</strong> A paid Service must be priced at <strong>₹100 or more</strong> on the{' '}
-        {FREE_PLAN.name} and {PREMIUM_PLAN.name} Plans. Free (₹0) Services remain available on every Plan, and the{' '}
-        <strong>Supreme</strong> Plan has no minimum price.
+        {FREE_PLAN.name} and {PREMIUM_PLAN.name} Plans. Free (₹0) Services remain available on every Plan.
       </p>
     </Section>
 
@@ -113,7 +112,7 @@ const HostFees = () => (
     <Section title="3. Tax deducted / collected at source">
       <p>
         As an e-commerce operator, we are required by law to deduct or collect tax from the sale value of your Service
-        (your price, not the booking fee):
+        (your price, not the Platform Fee):
       </p>
       <ul className="list-disc pl-5 space-y-1.5">
         <li><strong>TDS — 0.1%</strong> under <strong>section 194-O</strong> of the Income-tax Act, 1961, when your PAN
@@ -130,12 +129,12 @@ const HostFees = () => (
 
     <Section title="4. How your payout is computed">
       <div className="rounded-xl border-2 border-gray-200 bg-white p-4 font-mono text-xs leading-relaxed">
-        Guest pays&nbsp;&nbsp;=&nbsp;your price + ₹10 booking fee (GST included; none under ₹300)<br />
+        Guest pays&nbsp;&nbsp;=&nbsp;your price + ₹10 Platform Fee (GST included; none under ₹300)<br />
         You receive&nbsp;=&nbsp;your price &minus; commission &minus; gateway charge &minus; TDS (0.1%) &minus; TCS (0.5%, if GST-registered)
       </div>
       <p>
-        Your Guest pays your listed price plus a flat ₹10 booking fee. The ₹10 already includes GST — ₹8.47 is our
-        fee and ₹1.53 is GST, and the Guest&rsquo;s receipt shows both lines. The booking fee is the same regardless of
+        Your Guest pays your listed price plus a flat ₹10 Platform Fee. The ₹10 already includes GST — ₹8.47 is our
+        fee and ₹1.53 is GST, and the Guest&rsquo;s receipt shows both lines. The Platform Fee is the same regardless of
         your Plan, so <strong>your Guest pays the same amount whichever Plan you are on</strong>.
         Commission, where it applies, is taken from your side, not added to the Guest&rsquo;s price.
       </p>
@@ -157,7 +156,7 @@ const HostFees = () => (
         <table className="w-full text-xs border-2 border-gray-200 rounded-xl overflow-hidden">
           <tbody className="text-gray-600">
             <tr><Td>Your price</Td><Td className="text-right">₹1,000.00</Td></tr>
-            <tr><Td>Booking fee, GST included (₹8.47 + ₹1.53 GST) — paid by your Guest</Td><Td className="text-right">₹10.00</Td></tr>
+            <tr><Td>Platform Fee, GST included (₹8.47 + ₹1.53 GST) — paid by your Guest</Td><Td className="text-right">₹10.00</Td></tr>
             <tr><Td><strong>Your Guest pays</strong></Td><Td className="text-right"><strong>₹1,010.00</strong></Td></tr>
             <tr><Td>&minus; Payment gateway (~2%)</Td><Td className="text-right">₹20.20</Td></tr>
             <tr><Td>&minus; TDS (194-O, 0.1%)</Td><Td className="text-right">₹1.00</Td></tr>
@@ -172,7 +171,7 @@ const HostFees = () => (
         <table className="w-full text-xs border-2 border-gray-200 rounded-xl overflow-hidden">
           <tbody className="text-gray-600">
             <tr><Td>Your price</Td><Td className="text-right">₹1,000.00</Td></tr>
-            <tr><Td>Booking fee, GST included (₹8.47 + ₹1.53 GST) — paid by your Guest</Td><Td className="text-right">₹10.00</Td></tr>
+            <tr><Td>Platform Fee, GST included (₹8.47 + ₹1.53 GST) — paid by your Guest</Td><Td className="text-right">₹10.00</Td></tr>
             <tr><Td><strong>Your Guest pays</strong></Td><Td className="text-right"><strong>₹1,010.00</strong></Td></tr>
             <tr><Td>&minus; Commission 9% (incl. GST ₹13.73)</Td><Td className="text-right">₹90.00</Td></tr>
             <tr><Td>&minus; Payment gateway (~2%)</Td><Td className="text-right">₹20.20</Td></tr>
@@ -233,8 +232,8 @@ const HostFees = () => (
 
     <Section title="9. Cancellations and refunds">
       <ul className="list-disc pl-5 space-y-1.5">
-        <li><strong>You cancel or do not attend.</strong> The Guest is refunded in full, including the booking fee. No payout is payable to you, and clause 12.3 applies.</li>
-        <li><strong>Guest cancels in the refundable window.</strong> The Guest is refunded your price. The booking fee and payment processing charge are not refunded. No payout is payable to you.</li>
+        <li><strong>You cancel or do not attend.</strong> The Guest is refunded in full, including the Platform Fee. No payout is payable to you, and clause 12.3 applies.</li>
+        <li><strong>Guest cancels in the refundable window.</strong> The Guest is refunded your price. The Platform Fee and payment processing charge are not refunded. No payout is payable to you.</li>
         <li><strong>Guest cancels late or does not attend.</strong> Handled under the <Link to="/refund" className="text-primary hover:underline">Refund &amp; Cancellation Policy</Link>. Where the Booking is treated as non-refundable, your payout remains payable.</li>
       </ul>
     </Section>

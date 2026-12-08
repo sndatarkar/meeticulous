@@ -57,7 +57,7 @@ describe('intelData fixtures', () => {
     expect(sum).toBe(intel.money.paidBookings);
   });
 
-  it('commission figures are consistent with a 5% free plan', () => {
+  it('commission figures are consistent with the Starter rate', () => {
     expect(intel.leak.monthlyIfFree).toBe(intel.money.commissionIfFree);
     expect(intel.leak.runRateYear).toBe(intel.leak.monthlyIfFree * 12);
     expect(intel.leak.paybackDays).toBeGreaterThan(0);

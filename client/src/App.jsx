@@ -573,20 +573,20 @@ function ForPageScope() {
   return <div className="for-page" style={{ display: 'contents' }}><Outlet /></div>;
 }
 
+// /login-as-vendor → /login?as=host, keeping ?error= / ?redirect= (OAuth
+// callbacks still land on the old path, so the route itself must stay).
+function HostLoginRedirect() {
+  const { search } = useLocation();
+  const qs = new URLSearchParams(search);
+  qs.set('as', 'host');
+  return <Navigate to={`/login?${qs}`} replace />;
+}
+
 function BookingRedirect() {
   const { profileSlug } = useParams();
   return <Navigate to={`/${profileSlug}`} replace />;
 }
 
-// Old /:profileSlug/product/:key and /:profileSlug/course/:key → the slug scheme
-// (/:profileSlug/products|courses/:key), keeping the query (emailed ?dl= links).
-// The edge middleware 301s these for real requests; this covers in-app
-// navigation. The page then swaps an id / legacy slug for the canonical slug.
-function LegacyCatalogRedirect({ kind }) {
-  const { profileSlug, key } = useParams();
-  const { search } = useLocation();
-  return <Navigate to={`/${profileSlug}/${kind}/${encodeURIComponent(key)}${search}`} replace />;
-}
 
 // /blogs/* is a common mistype of the canonical /blog/* — keep the link alive.
 // In production Vercel 301s these before the app ever loads (client/vercel.json);
@@ -597,21 +597,6 @@ function BlogsRedirect() {
   return <Navigate to={slug ? `/blog/${slug}` : '/blog'} replace />;
 }
 
-// A logged-in host landing on "/" wants their dashboard, not the marketing
-// homepage. Guests still get Home (they book from it). Prerender/crawlers have
-// no session → user is null → Home renders normally, so SEO is untouched.
-function HomeGate() {
-  const { user, mode } = useAuth();
-  const isHost = user?.is_host === true || user?.role === 'host' || user?.role === 'superadmin';
-  if (isHost) {
-    // Dual-capability account respects its last-used mode (the profile-page
-    // switch). superadmin has is_host=false (trigger-forced) so it always lands
-    // in the host space, never bounced to guest.
-    const goGuest = user?.is_host === true && mode === 'traveling';
-    return <Navigate to={goGuest ? '/user' : '/dashboard'} replace />;
-  }
-  return <Home />;
-}
 
 function App() {
   const location = useLocation();
@@ -698,7 +683,7 @@ function App() {
       <Suspense fallback={<PageLoader />}>
         <Routes>
           {/* Public */}
-          <Route path="/" element={<HomeGate />} />
+          <Route path="/" element={<Home />} />
           {/* Competitor comparison pages — live under the /compare hub. */}
           <Route path="/compare/topmate-alternative" element={<TopmateVsMeeticulous />} />
           <Route path="/compare/calendly-alternative" element={<CalendlyAlternative />} />
@@ -780,7 +765,7 @@ function App() {
           {/* Host signup — Google (+ LinkedIn when host_linkedin_login is ON) */}
           <Route path="/become-a-host" element={<BecomeAHost />} />
           {/* Host login door (Google, + LinkedIn when host_linkedin_login is ON) — also the Google/LinkedIn callback error target. */}
-          <Route path="/login-as-vendor" element={<UnifiedLogin />} />
+          <Route path="/login-as-vendor" element={<HostLoginRedirect />} />
           <Route path="/auth/google/done" element={<GoogleAuthDone />} />
           <Route path="/auth/linkedin/done" element={<LinkedinAuthDone />} />
 
@@ -1102,11 +1087,13 @@ function App() {
           {/* Public host/service pages — specific before dynamic */}
           <Route path="/:profileSlug/badges" element={<BadgeShowcase />} />
           {/* Catalog items: slug-only /:u/products/:slug and /:u/courses/:slug; the
-              old singular paths redirect (LegacyCatalogRedirect + edge 301). */}
+              old singular paths render the same page, which resolves the key
+              (slug → id → legacy slug) and replaces the URL with the canonical
+              slug URL in ONE hop; the edge 301s real requests the same way. */}
           <Route path="/:profileSlug/products/:productSlug" element={<ProductPurchase />} />
           <Route path="/:username/courses/:slug" element={<CoursePage />} />
-          <Route path="/:profileSlug/product/:key" element={<LegacyCatalogRedirect kind="products" />} />
-          <Route path="/:profileSlug/course/:key" element={<LegacyCatalogRedirect kind="courses" />} />
+          <Route path="/:profileSlug/product/:productSlug" element={<ProductPurchase />} />
+          <Route path="/:username/course/:slug" element={<CoursePage />} />
           {/* Profile tabs — each its own URL on the same HostProfile (left card stays).
               These words are reserved service slugs server-side (serviceController
               RESERVED_SERVICE_SLUGS); /membership was the standalone MembershipSpace. */}

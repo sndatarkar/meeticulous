@@ -56,8 +56,8 @@ const ProtectedRoute = ({ children }) => {
     const next = encodeURIComponent(location.pathname + location.search);
     // Host space (/dashboard/*) logs in via the Google-only host door; every
     // other protected route (e.g. /review/:id) is guest space -> OTP /login.
-    const loginPath = location.pathname.startsWith('/dashboard') ? '/login-as-vendor' : '/login';
-    return <Navigate to={`${loginPath}?redirect=${next}`} replace />;
+    const loginPath = location.pathname.startsWith('/dashboard') ? '/login?as=host&' : '/login?';
+    return <Navigate to={`${loginPath}redirect=${next}`} replace />;
   }
 
   // A host is forced into onboarding ONLY if they have an in-progress, slug-based

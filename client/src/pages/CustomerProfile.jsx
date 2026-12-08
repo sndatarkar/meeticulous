@@ -8,8 +8,8 @@ import toast from "react-hot-toast";
 import { btnPrimary, btnQuiet, btnSoft, ring } from "./guest/GuestKit";
 
 // /user/profile — guest profile: view + edit (Kept).
-// Editable: name, phone, profile photo, date of birth. Email is the auth
-// identity → read-only.
+// Editable: name, profile photo, date of birth. Email and verified phone are
+// auth/booking-history identities → read-only here.
 
 const MAX_SIZE_BYTES = 2 * 1024 * 1024;
 
@@ -79,11 +79,10 @@ const CustomerProfile = () => {
     try {
       const { data } = await updateMe({
         name: form.name.trim(),
-        phone: form.phone.trim(),
         profile_image: form.profile_image,
         date_of_birth: form.date_of_birth || null,
       });
-      updateUser({ name: data.name, phone: data.phone, profile_image: data.profile_image });
+      updateUser({ name: data.name, profile_image: data.profile_image });
       toast.success("Profile updated");
       setEditing(false);
     } catch (err) {
@@ -132,8 +131,8 @@ const CustomerProfile = () => {
             <Field label="Full name">
               <input className={inputCls} disabled={!editing} value={form.name} onChange={set("name")} placeholder="Your name" />
             </Field>
-            <Field label="Phone number">
-              <input className={inputCls} disabled={!editing} value={form.phone} onChange={set("phone")} placeholder="+91…" inputMode="tel" />
+            <Field label="Phone number" hint="verified identity · can't be changed here">
+              <input className={inputCls} disabled value={form.phone} placeholder="—" inputMode="tel" />
             </Field>
             <Field label="Email" hint="can't be changed">
               <input className={inputCls} disabled value={form.email} />

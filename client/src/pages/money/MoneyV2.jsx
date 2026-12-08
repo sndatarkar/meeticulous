@@ -148,7 +148,7 @@ const BalanceBand = ({ data, onVerify }) => {
   }
   if (data.status === 'error') {
     return (
-      <InsightBand mascot="orange" compact eyebrow="Your balance" title="We couldn't load your balance."
+      <InsightBand mascot="rupy" compact eyebrow="Your balance" title="We couldn't load your balance."
         sub="Your money is safe. This is a problem showing it." actions={<BandPrimary onClick={data.reload}>Try again</BandPrimary>} />
     );
   }
@@ -156,7 +156,7 @@ const BalanceBand = ({ data, onVerify }) => {
   const c = bandCopy({ buckets, kyc: data.kyc });
   return (
     <section aria-label="Your balance" className="flex flex-col gap-3">
-      <InsightBand mascot="orange" compact className="sm:py-6" eyebrow={c.eyebrow}
+      <InsightBand mascot="rupy" compact className="sm:py-6" eyebrow={c.eyebrow}
         title={<>{c.title[0]} <em className={serif}>{c.title[1]}</em></>}
         sub={c.sub}
         // On a phone the verify button is pinned in the thumb zone instead (PinnedAction).
@@ -306,7 +306,7 @@ const BankLead = () => (
 // `art` off where the balance band above already carries the panda (one per screen).
 export const MoneyEmpty = ({ title, children, action, art = true }) => (
   <div className="flex flex-col items-center px-6 py-12 text-center">
-    {art && <img src="/about/mascot-orange.png" alt="" className="mb-3 h-24 w-24 object-contain" />}
+    {art && <img src="/about/mascot-rupy.png" alt="" className="mb-3 h-24 w-24 object-contain" />}
     <p className="mb-0 font-display text-[18px] font-bold tracking-[-0.02em] text-ink">{title}</p>
     <p className="mb-0 mt-1.5 max-w-[40ch] text-[13.5px] text-muted">{children}</p>
     {action}
