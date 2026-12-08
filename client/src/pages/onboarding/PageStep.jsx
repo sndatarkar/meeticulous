@@ -73,6 +73,9 @@ const PageStep = () => {
   // Selected category: { slug, label, tag? }
   const [picked, setPicked] = useState(null);
   const [saving, setSaving] = useState(false);
+  // One question per screen: 'link' (claim it) then 'what' (profession). Same
+  // route, same server order (claim-slug → save-persona), so resume links hold.
+  const [stage, setStage] = useState('link');
 
   // Hydrate name/photo + resume any category already saved.
   useEffect(() => {
@@ -203,6 +206,20 @@ const PageStep = () => {
     }
   };
 
+  // ── Screen 1: claim the link now, so "claimed" is server truth ──────────
+  const claimAndNext = async () => {
+    if (editing || saving) return;
+    setSaving(true);
+    try {
+      await claimOnboardingSlug(slug);
+      setStage('what');
+    } catch (err) {
+      toast.error(err?.response?.data?.message || 'Could not claim that link — try another.');
+    } finally {
+      setSaving(false);
+    }
+  };
+
   // ── Continue: claim link (idempotent for own slug) → save category ───────
   const handleContinue = async () => {
     if (!picked || editing || saving) return;
@@ -239,7 +256,7 @@ const PageStep = () => {
 
   return (
     <div className="min-h-screen bg-canvas pb-28 font-sans text-ink">
-      <OnboardingStepper current={1} />
+      <OnboardingStepper current={1} onBack={stage === 'what' ? () => setStage('link') : undefined} />
 
       <div className="mx-auto max-w-6xl px-5 pt-6 sm:px-8 sm:pt-10">
         {/* Phones: compact preview pinned under the stepper so every tap visibly lands. */}
@@ -247,14 +264,28 @@ const PageStep = () => {
 
         <div className="grid grid-cols-1 items-start gap-10 lg:grid-cols-[minmax(0,1fr)_360px]">
           <div className="onb-rise">
-            <h1 className="font-heading text-[clamp(28px,4.5vw,42px)] font-extrabold leading-[1.1] tracking-tight">
-              {firstName ? `Hi ${firstName}, your` : 'Your'} page is <span className="text-primary-cta">ready.</span>
-            </h1>
-            <p className="mt-2.5 text-[15px] text-muted">
-              We used your Google name and photo. Two quick taps to make it yours.
-            </p>
+            {stage === 'link' ? (
+              <div className="flex items-end gap-3">
+                <div className="min-w-0 flex-1">
+                  <h1 className="font-display text-[clamp(28px,4.5vw,42px)] font-extrabold leading-[1.1] tracking-tight text-primary">
+                    {firstName ? `Hi ${firstName}, pick` : 'Pick'} your <span className="font-serif font-normal italic tracking-normal text-rose">link.</span>
+                  </h1>
+                  <p className="mt-2.5 text-[15px] text-muted">This is what you share. We used your Google name and photo.</p>
+                </div>
+                {/* Sprout = first steps (BRAND_RULES mascots: onboarding, one per screen). */}
+                <img src="/about/mascot-green.png" alt="" aria-hidden="true" className="h-20 w-20 shrink-0 object-contain sm:h-24 sm:w-24" />
+              </div>
+            ) : (
+              <>
+                <h1 className="font-display text-[clamp(28px,4.5vw,42px)] font-extrabold leading-[1.1] tracking-tight text-primary">
+                  What do you do?
+                </h1>
+                <p className="mt-2.5 text-[15px] text-muted">We’ll set your page up for it. You can change this anytime.</p>
+              </>
+            )}
 
             {/* Link */}
+            {stage === 'link' && (
             <section className="mt-7 rounded-[24px] border border-black/5 bg-white p-5 shadow-[0_8px_30px_rgba(26,26,26,0.04)]">
               <p className="text-xs font-semibold uppercase tracking-wider text-muted">Your link</p>
               {!editing ? (
@@ -317,11 +348,12 @@ const PageStep = () => {
                 </div>
               )}
             </section>
+            )}
 
             {/* What do you do */}
+            {stage === 'what' && (
             <section className="mt-4 rounded-[24px] border border-black/5 bg-white p-5 shadow-[0_8px_30px_rgba(26,26,26,0.04)]">
-              <p className="text-xs font-semibold uppercase tracking-wider text-muted">What do you do?</p>
-              <div role="radiogroup" aria-label="What do you do" className="mt-3 flex flex-wrap gap-2">
+              <div role="radiogroup" aria-label="What do you do" className="flex flex-wrap gap-2">
                 {PERSONAS.map((p) => {
                   const on = picked?.slug === p.slug;
                   return (
@@ -398,6 +430,7 @@ const PageStep = () => {
                 </div>
               )}
             </section>
+            )}
           </div>
 
           <aside className="hidden lg:sticky lg:top-24 lg:block">
@@ -414,16 +447,27 @@ const PageStep = () => {
       <div className="fixed inset-x-0 bottom-0 z-20 border-t border-black/5 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-5 py-3 sm:px-8">
           <span className="hidden text-sm text-muted sm:block">
-            {picked ? 'Looking good. You can change both anytime.' : 'Pick what you do to continue.'}
+            {stage === 'link' ? 'You can change your link later.' : picked ? 'Looking good.' : 'Pick what you do to continue.'}
           </span>
+          {stage === 'link' ? (
+          <button
+            type="button"
+            onClick={claimAndNext}
+            disabled={editing || saving}
+            className="inline-flex min-h-[52px] w-full items-center justify-center gap-2 rounded-full bg-primary-cta px-7 py-3 text-[15px] font-semibold text-white disabled:cursor-not-allowed disabled:opacity-40 sm:ml-auto sm:w-auto"
+          >
+            {saving ? <><Loader2 className="h-4 w-4 animate-spin" /> Claiming…</> : <>Claim my link <ArrowRight className="h-4 w-4" /></>}
+          </button>
+          ) : (
           <button
             type="button"
             onClick={handleContinue}
             disabled={!picked || editing || saving}
-            className="ml-auto inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full bg-primary-cta px-7 py-3 text-sm font-semibold text-white shadow-[0_8px_30px_rgba(150,13,50,0.18)] transition hover:-translate-y-0.5 hover:opacity-90 disabled:translate-y-0 disabled:cursor-not-allowed disabled:opacity-40 disabled:shadow-none"
+            className="inline-flex min-h-[52px] w-full items-center justify-center gap-2 rounded-full bg-primary-cta px-7 py-3 text-[15px] font-semibold text-white disabled:cursor-not-allowed disabled:opacity-40 sm:ml-auto sm:w-auto"
           >
             {saving ? <><Loader2 className="h-4 w-4 animate-spin" /> Saving…</> : <>Looks good <ArrowRight className="h-4 w-4" /></>}
           </button>
+          )}
         </div>
       </div>
     </div>
