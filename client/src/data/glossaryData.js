@@ -211,7 +211,7 @@ export const GLOSSARY = [
     slug: 'payout',
     term: 'Payout',
     short: 'The transfer of your earned booking money to your bank account.',
-    def: 'A payout is the transfer of money a client paid for a booking into your own bank account. The payment is collected upfront and your share settles to you after the session. On Pro there is 0% commission on appointments, so you keep your full price; the client pays a flat ₹10 Platform Fee, GST included, on appointments of ₹300 or more.',
+    def: 'A payout is the transfer of money a client paid for a booking into your own bank account. The payment is collected upfront and your share settles to you after the session. On Pro, Meeticulous takes 0% platform commission on appointments (gateway charges and TDS/TCS still apply); the client pays a flat ₹10 Platform Fee, GST included, on appointments of ₹300 or more.',
     details: [
       'A payout is the moment money you earned becomes money in your bank. With online bookings the client pays first, the platform or gateway holds it, and then transfers your share to your account. Knowing when that happens, and what is deducted, matters more for cash flow than the headline fee.',
       'Deductions usually include the gateway\'s charge and any platform commission. When payments pass through an e-commerce operator in India, TDS under income tax and TCS under GST can also apply. Both are credited against your PAN, so you can claim them when you file your returns.',

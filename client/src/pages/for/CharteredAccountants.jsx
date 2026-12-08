@@ -500,7 +500,7 @@ export default function CharteredAccountants() {
               Your practice, <span style={{ color: 'var(--ca-primary)' }}>balanced.</span>
             </Reveal>
             <Reveal as="p" delay={0.08} className="mt-4 text-base text-slate-500">
-              Less time on admin, more time with clients — and every rupee you earn stays yours.
+              Less time on admin, more time with clients — with 0% Meeticulous platform commission on Pro appointments.
             </Reveal>
           </div>
 

@@ -109,7 +109,7 @@ const TOOLS = [
 // Light-green impact band.
 const METRICS = [
   { v: '24/7', l: 'Bookings, day or night', note: 'Your booking page never sleeps — clients reserve consults any time.' },
-  { v: '100%', l: 'Kept on Pro', note: '0% commission — every rupee you earn stays yours.' },
+  { v: '0%', l: 'Platform commission on Pro', note: 'On appointments. Gateway charges and TDS/TCS apply separately.' },
   { v: '₹0', l: 'To get started', note: 'Free forever plan — no card, no lock-in.' },
   { v: 'GST', l: 'Invoices, automatic', note: 'A tax invoice generated for every paid booking.' },
 ];
@@ -470,7 +470,7 @@ export default function Nutritionists() {
               Real impact for a <span style={{ color: 'var(--ca-primary)' }}>modern nutrition practice.</span>
             </Reveal>
             <Reveal as="p" delay={0.06} className="mt-3 text-base text-slate-500">
-              Less admin, more clients — and every rupee you earn stays yours.
+              Less admin, more clients — with 0% Meeticulous platform commission on Pro appointments.
             </Reveal>
           </div>
           <div className="mt-12 grid gap-10 sm:grid-cols-2 lg:grid-cols-4 lg:gap-6 lg:divide-x lg:divide-emerald-900/10">

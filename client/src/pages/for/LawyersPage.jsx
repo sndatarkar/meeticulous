@@ -521,7 +521,7 @@ export default function LawyersPage() {
                   Real impact for a modern law practice.
                 </h2>
                 <p className="mt-4 max-w-sm text-base leading-relaxed text-white/70">
-                  Less time on admin, more time on your matters — and every rupee you earn stays yours.
+                  Less time on admin, more time on your matters — with 0% Meeticulous platform commission on Pro appointments.
                 </p>
               </div>
               {/* right — the ledger */}
