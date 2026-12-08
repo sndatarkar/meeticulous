@@ -9,6 +9,8 @@ import { PageHeader, Card, Btn, Badge } from '../../components/admin/ui';
 import { normalizePlan, getPlanBorderLabel } from '../../utils/themeUtils';
 import { sessionCan } from '../../components/admin/adminNav';
 import { GiftForm, GiftsTable } from '../../components/admin/GiftPro';
+import { confirmDialog } from '../../components/admin/ui/ConfirmDialog';
+import { SkeletonRows } from '../../components/admin/ui/Skeleton';
 
 // Gifted Pro is super-admin only (the server enforces it; this just hides the UI).
 const isSuperAdmin = () => {
@@ -147,7 +149,7 @@ const AdminPlans = () => {
 
   const assign = async (vendor) => {
     if (!assignPlanSlug) return toast.error('Select a plan first');
-    if (!window.confirm(`Move ${vendor.name} to "${assignPlanSlug}"?`)) return;
+    if (!await confirmDialog(`Move ${vendor.name} to "${assignPlanSlug}"?`)) return;
     try {
       const r = await adminAssignPlan({ vendor_id: vendor.id, plan_slug: assignPlanSlug, reason: assignReason.trim() || undefined });
       toast.success(r.data.message);
@@ -164,7 +166,7 @@ const AdminPlans = () => {
         subtitle={`Database-driven — changes apply without deployment · ${activeCount} active (min ${rules.min_active_plans}, max ${rules.max_active_plans})`}
         actions={<Btn size="sm" onClick={() => openEdit('new')}>+ New Plan</Btn>} />
 
-      {loading ? <p className="text-center text-sm adm-t3 py-10">Loading…</p> : (
+      {loading ? <SkeletonRows /> : (
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-8">
           {plans.map((plan, i) => (
             <Card key={plan.id} className={!plan.active ? 'opacity-60' : ''}>
@@ -272,7 +274,7 @@ const AdminPlans = () => {
               </div>
             )}
 
-            <p className="text-xs font-bold adm-t3 uppercase tracking-wider mb-2">Limits <span className="normal-case font-normal">(-1 = unlimited)</span></p>
+            <p className="text-xs font-bold adm-t3r mb-2">Limits <span className="normal-case font-normal">(-1 = unlimited)</span></p>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4">
               {LIMIT_KEYS.map(([k, label]) => (
                 <div key={k}><label className="block text-[10px] font-semibold adm-t3 mb-1">{label}</label>
@@ -281,7 +283,7 @@ const AdminPlans = () => {
               ))}
             </div>
 
-            <p className="text-xs font-bold adm-t3 uppercase tracking-wider mb-2">Calendar integrations</p>
+            <p className="text-xs font-bold adm-t3r mb-2">Calendar integrations</p>
             <div className="flex gap-4 mb-4">
               {CALENDAR_APPS.map((app) => (
                 <label key={app} className="flex items-center gap-1.5 text-sm adm-t2">
@@ -300,7 +302,7 @@ const AdminPlans = () => {
               ))}
             </div>
 
-            <p className="text-xs font-bold adm-t3 uppercase tracking-wider mb-2">Feature toggles</p>
+            <p className="text-xs font-bold adm-t3r mb-2">Feature toggles</p>
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-x-4 gap-y-1.5 mb-4 text-[12px] adm-t2">
               {FEATURE_KEYS.map((k) => (
                 <label key={k} className="flex items-center gap-1.5">

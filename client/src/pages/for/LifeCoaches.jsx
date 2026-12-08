@@ -74,8 +74,8 @@ const SERVICES = [
   { icon: Target, label: '1:1 Coaching Session', desc: 'One-on-one sessions, booked and paid in advance.' },
   { icon: Sparkles, label: 'Life & Mindset Coaching', desc: 'Clarity, habits and personal growth work.' },
   { icon: Leaf, label: 'Wellness & Wellbeing', desc: 'Stress, balance and lifestyle sessions.' },
-  { icon: Sunrise, label: 'Coaching Packages', desc: 'Programmes with recurring sessions.' },
-  { icon: Users, label: 'Group Sessions & Workshops', desc: 'Run a cohort or a group programme.' },
+  { icon: Sunrise, label: 'Paid Discovery Calls', desc: 'Short paid intro calls that bring serious clients.' },
+  { icon: Users, label: 'Workshops & Courses', desc: 'Sell a recorded course or a digital workbook alongside your 1:1s.' },
 ];
 
 // Rising "journey" milestones.
@@ -90,7 +90,6 @@ const STEPS = [
 const TOOLS = [
   { name: 'Google Calendar', icon: 'google-calendar' },
   { name: 'Google Meet', logo: '/images/logos/google-meet.svg' },
-  { name: 'Zoom', logo: '/images/logos/zoom.ico' },
   { name: 'Razorpay', logo: razorpayLogo },
   { name: 'WhatsApp', logo: '/images/logos/whatsapp.svg' },
   { name: 'Gmail', logo: '/images/logos/gmail.svg' },
@@ -99,9 +98,9 @@ const TOOLS = [
 // Warm big-numeral impact band.
 const METRICS = [
   { v: '24/7', l: 'Sessions, day or night', note: 'Your booking page never sleeps — clients reserve sessions any time.' },
-  { v: '100%', l: 'Kept on Pro', note: '0% commission — every rupee you earn stays yours.' },
+  { v: '0%', l: 'Platform commission on Pro', note: 'On appointments. Gateway charges and TDS/TCS apply separately.' },
   { v: '₹0', l: 'To get started', note: 'Free forever plan — no card, no lock-in.' },
-  { v: 'GST', l: 'Invoices, automatic', note: 'A tax invoice generated for every paid session.' },
+  { v: 'GST', l: 'Clear on fees', note: 'Meeticulous issues a GST invoice for its own platform fee; you invoice your own service.' },
 ];
 
 // Magazine pull-quotes — labelled placeholders about the SOFTWARE's admin benefit,
@@ -132,7 +131,7 @@ const NEW_WAY = [
 // Trust facts — verifiable only.
 const TRUST_STRIP = [
   { icon: Lock, value: 'Razorpay', label: 'Every payment signature-verified on our servers' },
-  { icon: Landmark, value: 'Hosted in India', label: 'Your practice data runs on servers in Mumbai' },
+  { icon: Landmark, value: 'Encrypted', label: 'In transit and at rest, under India’s DPDP Act 2023' },
   { icon: ShieldCheck, value: 'DPDP 2023', label: 'Operated under India’s data protection law' },
   { icon: BadgePercent, value: '0%', label: 'Meeticulous platform commission on Pro' },
 ];
@@ -142,10 +141,10 @@ const FAQ = [
   { q: 'Can clients book coaching sessions online?', a: 'Yes. A client opens your booking link, chooses a session such as a discovery call or a 1:1, picks a convenient time and confirms — no DMs or waiting for a reply.' },
   { q: 'Can I take a paid discovery call?', a: 'Yes. Create a paid intro or discovery call with its own fee and duration. Clients pay upfront through Razorpay when they book, so you only spend time on committed clients.' },
   { q: 'Can I share my booking link in my Instagram bio?', a: 'Yes. Your link works anywhere — put it in your Instagram or LinkedIn bio, your newsletter or your DMs. One link handles all your booking requests.' },
-  { q: 'Can I collect session fees online?', a: 'Yes. Collect fees upfront through Razorpay — UPI, cards or netbanking — before the session. A GST invoice is generated automatically for every paid session.' },
-  { q: 'Can I sell coaching packages or run group sessions?', a: 'Yes. Offer multi-session packages, recurring 1:1s and group sessions or workshops — each with its own duration, fee and availability.' },
-  { q: 'Can I run online sessions?', a: 'Yes. Offer online sessions with automatic Google Meet or Zoom links, or mark a service as in-person — or both. The client picks the mode that suits them.' },
-  { q: 'Is there a free plan?', a: 'Yes. The Starter plan is free forever — an online booking page, unlimited services and bookings, UPI payments, 24-hour and 1-hour reminders and GST invoices — with a 9% commission per paid appointment. Pro takes appointment commission to 0% and adds WhatsApp automation and growth tools.' },
+  { q: 'Can I collect session fees online?', a: 'Yes. Collect fees upfront through Razorpay — UPI, cards or netbanking — before the session.' },
+  { q: 'Can I sell coaching packages or run group sessions?', a: 'You can offer as many 1:1 session types as you like, each with its own duration, fee and availability, and sell courses or digital products alongside them. Multi-session packages, recurring bookings and group sessions are not available yet; each session is booked and paid for on its own.' },
+  { q: 'Can I run online sessions?', a: 'Yes. Offer online sessions with automatic Google Meet links, or mark a service as in-person — or both. The client picks the mode that suits them.' },
+  { q: 'Is there a free plan?', a: 'Yes. The Starter plan is free forever — an online booking page, unlimited services and bookings, UPI payments, and 24-hour and 1-hour reminders — with a 9% commission per paid appointment. Pro takes appointment commission to 0% and adds WhatsApp automation and growth tools.' },
 ];
 
 const FOOTER_COLS = [
@@ -309,7 +308,7 @@ export default function LifeCoaches() {
   const canonical = `${SITE_URL}/for/life-coaches`;
   const seo = {
     title: 'Appointment Booking Software for Life Coaches in India | Meeticulous',
-    description: 'Meeticulous is appointment booking software for life coaches and wellness coaches in India. Let clients book coaching sessions and paid discovery calls online — fees collected upfront, WhatsApp reminders, GST invoices, 0% commission on Pro. Start free.',
+    description: 'Meeticulous is appointment booking software for life coaches and wellness coaches in India. Let clients book coaching sessions and paid discovery calls online — fees collected upfront, WhatsApp reminders, 0% commission on Pro. Start free.',
     keywords: 'appointment booking software for coaches, life coach scheduling software india, book coaching session online, wellness coach booking page, paid discovery call scheduling, coaching appointment software',
     ogTitle: 'Your practice runs on sessions. Let Meeticulous schedule them.',
     ogDescription: 'Clients book coaching sessions, pay upfront and get WhatsApp reminders — automatically. A calm booking page for life and wellness coaches in India.',
@@ -406,7 +405,7 @@ export default function LifeCoaches() {
               Appointment booking software for life coaches, <span style={{ color: 'var(--ca-primary)' }}>built around how you work.</span>
             </Reveal>
             <Reveal as="p" delay={0.06} className="mt-4 text-base text-neutral-500">
-              From discovery calls to 1:1s, packages and group sessions — manage every session in one place.
+              From discovery calls to 1:1s and courses — manage every session in one place.
             </Reveal>
           </div>
           <div className="mt-12 border-t border-black/10">
@@ -481,7 +480,7 @@ export default function LifeCoaches() {
               Real impact for <span style={{ color: 'var(--ca-primary)' }}>a modern coaching practice.</span>
             </Reveal>
             <Reveal as="p" delay={0.06} className="mt-3 text-base text-neutral-600">
-              Less admin, more presence — and every rupee you earn stays yours.
+              Less admin, more presence — with 0% Meeticulous platform commission on Pro appointments.
             </Reveal>
           </div>
           <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-4 lg:gap-6 lg:divide-x lg:divide-black/10">

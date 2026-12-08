@@ -4,6 +4,7 @@ import SequenceFlow from '../../../components/admin/SequenceFlow';
 import MeetDropdown from '../../../components/ui/MeetDropdown';
 import { crmListSequences, crmCreateSequence, crmListTemplates } from '../../../services/api';
 import toast from 'react-hot-toast';
+import { SkeletonRows } from '../../../components/admin/ui/Skeleton';
 
 // Drip sequences the lifecycle engine (and manual enrolment) fire step by step
 // through the gated send queue. Names matching the engine's SEQ constants
@@ -36,7 +37,7 @@ export default function SalesSequences({
       <PageHeader title={title} subtitle={subtitle}
         actions={<Btn size="sm" onClick={() => setShowNew(true)}>+ New sequence</Btn>} />
 
-      {loading ? <p className="adm-t3">Loading…</p> : sequences.length === 0 ? (
+      {loading ? <SkeletonRows /> : sequences.length === 0 ? (
         <Card className="rounded-2xl p-10 text-center">
           <p className="adm-t1 font-semibold mb-1">No sequences yet</p>
           <p className="adm-t3 text-sm mb-4">Build a nurture journey once; enrol {audience === 'lead' ? 'leads' : 'hosts'} into it from the lead panel.</p>

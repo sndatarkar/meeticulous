@@ -79,16 +79,16 @@ export default function AdminGstTransactions() {
 
       <div className="flex flex-wrap items-end gap-3 mb-4">
         <PeriodFilter value={period} onChange={(v) => { setPage(1); setPeriod(v); }} />
-        <label className="flex flex-col gap-1 text-[11px] uppercase tracking-wide adm-t3">
+        <label className="flex flex-col gap-1 text-[11px] adm-t3">
           Stream
           <MeetDropdown size="sm" ariaLabel="Source" value={filters.source_type} onChange={(v) => setFilter({ source_type: v })}
             options={[{ value: '', label: 'All' }, { value: 'booking', label: 'Booking fee' }, { value: 'subscription', label: 'Subscription' }, { value: 'commission', label: 'Commission' }]} />
         </label>
-        <label className="flex flex-col gap-1 text-[11px] uppercase tracking-wide adm-t3">
+        <label className="flex flex-col gap-1 text-[11px] adm-t3">
           Buyer GSTIN
           <input className="fb-input text-sm" value={filters.gstin} placeholder="27ABC…" onChange={(e) => setFilter({ gstin: e.target.value })} />
         </label>
-        <label className="flex flex-col gap-1 text-[11px] uppercase tracking-wide adm-t3">
+        <label className="flex flex-col gap-1 text-[11px] adm-t3">
           Place of supply
           <input className="fb-input text-sm w-24" value={filters.pos} placeholder="e.g. 27" onChange={(e) => setFilter({ pos: e.target.value })} />
         </label>
@@ -103,7 +103,7 @@ export default function AdminGstTransactions() {
           <div className="overflow-x-auto">
             <table className="adm-table w-full text-sm tabular-nums">
               <thead>
-                <tr className="text-[11px] uppercase tracking-wide adm-t3 border-b adm-border">
+                <tr className="text-[11px] adm-t3 border-b adm-border">
                   <th className="text-left px-4 py-3">Date</th>
                   <th className="text-left px-4 py-3">Invoice</th>
                   <th className="text-left px-4 py-3">Stream</th>

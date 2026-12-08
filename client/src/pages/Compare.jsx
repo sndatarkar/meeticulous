@@ -23,7 +23,7 @@ const commission = PLAN_MATRIX.flatMap((g) => g.rows).find((r) => r.label === 'C
 // One honest line per competitor: what they do, then what's different here.
 // Every competitor fact in these lines is backed by data/competitors.js.
 const VERDICT = {
-  calendly: 'Takes cards through Stripe or PayPal on paid plans. Meeticulous takes UPI too, sends GST invoices and bills in rupees.',
+  calendly: 'Takes cards through Stripe or PayPal on paid plans. Meeticulous takes UPI too and bills in rupees.',
   acuity: 'No free plan, billed in USD. Meeticulous is free to start and takes UPI at booking.',
   setmore: 'A generous free plan, with payments through Square, Stripe or PayPal. Meeticulous takes UPI and bills in rupees.',
   simplybook: 'Its free plan stops at 50 bookings a month, and plans bill in euros. Meeticulous’s free plan has no booking cap.',

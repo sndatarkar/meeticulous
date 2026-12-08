@@ -108,7 +108,7 @@ export default function AdminKycOverview() {
           ['Decisions today', t.todayDecisions ?? 0],
         ].map(([k, v]) => (
           <div key={k}>
-            <p className="text-[11px] font-medium uppercase tracking-wide adm-t3">{k}</p>
+            <p className="text-[11px] font-medium adm-t3">{k}</p>
             <p className="mt-0.5 text-lg font-bold adm-t1">{loading ? '—' : v}</p>
           </div>
         ))}

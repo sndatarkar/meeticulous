@@ -50,7 +50,7 @@ export const problem = {
     { painTitle: "Endless conversations", pain: "Ten messages just to agree on one time slot.", fixTitle: "Self-service booking", fix: "Clients pick an open slot from your booking page." },
     { painTitle: "Payment chasing", pain: "Sending a QR code and waiting for a screenshot.", fixTitle: "Automatic payments", fix: "UPI, cards or netbanking via Razorpay, paid at booking." },
     { painTitle: "Missed appointments", pain: "Clients forget and don't turn up.", fixTitle: "Automatic reminders", fix: "Email and WhatsApp confirmations go out on their own." },
-    { painTitle: "Scattered records", pain: "Bookings and invoices spread across apps.", fixTitle: "One organised dashboard", fix: "Bookings and GST invoices in one place." },
+    { painTitle: "Scattered records", pain: "Bookings and invoices spread across apps.", fixTitle: "One organised dashboard", fix: "Bookings and payments in one place." },
   ],
 };
 
@@ -65,7 +65,7 @@ export const difference = {
     { title: "Services, not meetings", body: "Each service gets its own price, duration and description on your booking page — the way clients actually shop for your time." },
     { title: "Paid before the session", body: "Clients pay when they book, through Razorpay with UPI, cards or netbanking. No chasing after the call." },
     { title: "Reminders where clients read them", body: "Booking confirmations and reminders go out on WhatsApp as well as email, so fewer sessions are missed." },
-    { title: "Invoices handled", body: "GST invoices are generated for your bookings, so the paperwork keeps itself." },
+    { title: "Clear GST on fees", body: "Meeticulous issues a GST invoice for its own platform fee; you invoice your own service." },
     { title: "Synced with Google Calendar", body: "Your availability stays in step with the calendar you already use, so you don't get double-booked." },
     { title: "Pricing, stated plainly", body: "Start free on Starter, which takes a small commission on paid bookings. On Pro, commission is 0%." },
   ],
@@ -82,7 +82,7 @@ export const gallery = {
     { id: "1571019613454-1cb2f99b2d8b", title: "Fitness", caption: "Personal training, at home or in the studio." },
     { id: "1427504494785-3a9ca7044f45", title: "Study", caption: "Tutoring and exam prep, one session at a time." },
     { id: "1516035069371-29a1b244cc32", title: "Photography", caption: "Shoots booked and paid before the day." },
-    { id: "1556761175-5973dc0f32e7", title: "Workshops", caption: "Talks and group sessions with limited seats." },
+    { id: "1556761175-5973dc0f32e7", title: "Workshops", caption: "Talks and workshops." },
     { id: "1531482615713-2afd69097998", title: "Mentoring", caption: "1:1 calls and reviews, scheduled around work." },
     { id: "1510915361894-db8b60106cb1", title: "Music lessons", caption: "Weekly lessons from a single link." },
     { id: "1560066984-138dadb4c035", title: "Salons", caption: "Chairs filled without the phone calls." },
@@ -127,22 +127,6 @@ export const team = {
       role: "Team",
       photo: "/about/mascot-pal.png",
       bio: "Shivani is part of the small team building Meeticulous in India, helping creators and professionals get booked, paid and reminded without the admin.",
-      socials: [{ type: "linkedin" }, { type: "meeticulous" }],
-    },
-    {
-      name: "Pranav Kadoo",
-      position: "Team Member",
-      role: "Team",
-      photo: "/about/mascot-ankur.png",
-      bio: "Pranav is part of the small team building Meeticulous in India, working to make every booking feel simple for hosts and the people who book them.",
-      socials: [{ type: "linkedin" }, { type: "meeticulous" }],
-    },
-    {
-      name: "Tushar Malvi",
-      position: "Team Member",
-      role: "Team",
-      photo: "/about/mascot-rupy.png",
-      bio: "Tushar is part of the small team building Meeticulous in India, helping turn one booking link into calm, paid sessions for creators and pros.",
       socials: [{ type: "linkedin" }, { type: "meeticulous" }],
     },
     {
@@ -203,7 +187,7 @@ export const faq = {
     },
     {
       q: "How is it different from a meeting scheduler?",
-      a: "A meeting scheduler helps two people find a time. Meeticulous is built for selling that time — each service has its own price, payment is collected when the client books, and invoices are generated for you.",
+      a: "A meeting scheduler helps two people find a time. Meeticulous is built for selling that time — each service has its own price, payment is collected when the client books.",
     },
     {
       q: "How do my clients pay?",
