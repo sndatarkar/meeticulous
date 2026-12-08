@@ -68,7 +68,7 @@ export const CAPABILITIES = [
   },
   {
     title: "Get paid before the session",
-    body: "Clients pay by UPI or card when they book. Meeticulous settles it to your Indian bank account after a one-time KYC, with a GST invoice for every paid booking.",
+    body: "Clients pay by UPI or card when they book. Meeticulous settles it to your Indian bank account after a one-time KYC.",
     preview: { kind: "paid", title: "Audit Call", meta: "45 min · Paid upfront", price: "₹1,999", accent: "c-emerald" },
   },
   {
@@ -110,7 +110,6 @@ export const COMPARE_TM = [
   { f: "Commission on your sales", bas: `${COMMISSION.premium} on ${PREMIUM_PLAN.name}, ${COMMISSION.free} on ${FREE_PLAN.name}`, tm: "10% of each sale", win: true },
   { f: "Marketplace sales to new customers", bas: `Same as above`, tm: "20% of each sale", win: true },
   { f: "Pricing model", bas: `Flat ${PRICE_LINE} on ${PREMIUM_PLAN.name}`, tm: "No subscription, a cut of each sale", win: null },
-  { f: "GST invoice on every paid booking", bas: "Yes, automatic", tm: "Not listed", win: "unlisted" },
   { f: "WhatsApp reminders", bas: `Yes, on ${PREMIUM_PLAN.name}`, tm: "Not listed", win: "unlisted" },
   { f: "Payments at booking", bas: "UPI and cards via Razorpay", tm: "Built in", win: null },
   { f: "Payout timing", bas: "After the session", tm: "Instant payouts", win: false },
@@ -124,13 +123,13 @@ export const COMPARE_SOURCE = TM.source;
 
 /* ─── Block 7: FAQ (answer-first, facts only; feeds the FAQPage JSON-LD) ─── */
 export const FAQ = [
-  { q: "Is Meeticulous a good Topmate alternative?", a: `Yes, if you want to stop paying commission. Meeticulous takes ${COMMISSION.premium} commission on ${PREMIUM_PLAN.name} for a flat ${PRICE_LINE}, or ${COMMISSION.free} on the free ${FREE_PLAN.name} plan. Clients pay by UPI or card at booking and every paid booking gets a GST invoice. Topmate takes 10% of each sale, with no subscription.` },
+  { q: "Is Meeticulous a good Topmate alternative?", a: `Yes, if you want to stop paying commission. Meeticulous takes ${COMMISSION.premium} commission on ${PREMIUM_PLAN.name} for a flat ${PRICE_LINE}, or ${COMMISSION.free} on the free ${FREE_PLAN.name} plan. Clients pay by UPI or card at booking. Topmate takes 10% of each sale, with no subscription.` },
   { q: "How much commission does Topmate take?", a: `Topmate's pricing page lists 10% of each sale made through your profile or link, and 20% on marketplace sales to new customers (checked ${CHECKED_LABEL}). Meeticulous takes ${COMMISSION.free} on the free ${FREE_PLAN.name} plan and ${COMMISSION.premium} on ${PREMIUM_PLAN.name}.` },
   { q: "When does Pro cost less than Topmate?", a: `Once you sell more than about ${inr(BREAKEVEN)} a month. At that point Topmate's 10% equals the flat ${PRICE_LINE} for ${PREMIUM_PLAN.name}, and every rupee above it costs you nothing extra in commission. Below that, the free ${FREE_PLAN.name} plan at ${COMMISSION.free} costs less than Topmate's 10%.` },
   { q: "Are there any other fees on Meeticulous?", a: `Your client pays a flat ₹10 Platform Fee (GST included, appointments of ₹300+) on each paid booking. Separately, indicative payment gateway charges (~2%) and statutory TDS 0.1% (plus 0.5% TCS if GST-registered) apply on payout as Indian tax law requires. On a ₹1,000 booking on ${PREMIUM_PLAN.name}, indicative payout is ₹978.80.` },
   { q: "Can my clients pay by UPI, and do I get paid in rupees?", a: "Yes. Clients pay upfront by UPI or card through Razorpay, and your earnings settle to your Indian bank account in rupees after a one-time KYC. There's no foreign-currency conversion." },
-  { q: "Do I get GST invoices automatically?", a: `Yes. Meeticulous sends a GST invoice for every paid booking on both the ${FREE_PLAN.name} and ${PREMIUM_PLAN.name} plans, so you don't need a separate billing tool.` },
+  { q: "Do I get GST invoices automatically?", a: `Meeticulous issues a GST invoice for its own platform fee; you invoice your own service.` },
   { q: "How do payouts work?", a: "Clients pay upfront when they book. Meeticulous settles your earnings to your bank account after the session, once your one-time KYC is done. Topmate advertises instant payouts, so if same-day money matters most to you, that is a real difference." },
   { q: "How do I switch from Topmate?", a: "Sign in with Google, add your services and availability, then share your new booking page link. You can keep your Topmate page running while your clients move over." },
-  { q: "Is Topmate better than Meeticulous for anything?", a: `Yes. Topmate has a larger creator marketplace today and advertises instant payouts, and it charges no subscription, which can suit you if you sell very little each month. Meeticulous suits you once commission starts to add up: ${COMMISSION.premium} commission for a flat ${PRICE_LINE}, GST invoices and WhatsApp reminders on ${PREMIUM_PLAN.name}.` },
+  { q: "Is Topmate better than Meeticulous for anything?", a: `Yes. Topmate has a larger creator marketplace today and advertises instant payouts, and it charges no subscription, which can suit you if you sell very little each month. Meeticulous suits you once commission starts to add up: ${COMMISSION.premium} commission for a flat ${PRICE_LINE} and WhatsApp reminders on ${PREMIUM_PLAN.name}.` },
 ];

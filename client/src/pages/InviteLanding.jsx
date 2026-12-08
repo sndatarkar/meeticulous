@@ -106,7 +106,7 @@ const FAQS = [
   { q: 'Can clients pay while booking?', a: 'Yes — that’s the point. Clients pay via UPI, card or netbanking at checkout, so you’re paid before the session starts.' },
   { q: 'Do clients need an account?', a: 'No. Clients book and pay without creating an account.' },
   { q: 'Can I connect Google Calendar?', a: 'Yes. Two-way sync keeps your availability accurate and adds Meet links to online bookings automatically.' },
-  { q: 'Is GST handled?', a: 'Yes. GST invoices are generated automatically for every booking.' },
+  { q: 'Is GST handled?', a: 'Meeticulous issues a GST invoice for its own platform fee; you invoice your own service.' },
   { q: 'Can I cancel anytime?', a: 'Yes. No contracts, no lock-in — cancel from your dashboard whenever you like.' },
 ];
 
