@@ -70,6 +70,7 @@ export const NAV = [
       { to: '/dashboard/courses', label: 'Courses', icon: 'nav-courses', visible: (c) => !!c.flags?.course_purchase },
       { to: '/dashboard/memberships', label: 'Memberships', icon: 'nav-memberships', visible: (c) => !!c.flags?.community_memberships },
       { to: '/dashboard/testimonials', label: 'Testimonials', icon: 'nav-testimonials' },
+      { to: '/dashboard/grow/badges', label: 'Badges', icon: 'nav-testimonials' },
       { to: '/dashboard/coupons', label: 'Coupons', icon: 'nav-coupons', visible: (c) => !!c.flags?.coupons },
     ],
   },
