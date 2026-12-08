@@ -17,6 +17,8 @@ import {
   adminGetExploreVerified, adminGrantExploreVerified, adminRevokeExploreVerified,
   adminGetExploreKeywords, adminCreateExploreKeyword, adminRevokeExploreKeyword,
 } from '../../services/api';
+import { confirmDialog } from '../../components/admin/ui/ConfirmDialog';
+import { SkeletonRows } from '../../components/admin/ui/Skeleton';
 
 // ── Shared empty-state ────────────────────────────────────────
 const Empty = ({ label }) => (
@@ -34,7 +36,7 @@ const Section = ({ children }) => (
 
 const Input = ({ label, ...props }) => (
   <label className="block">
-    <span className="text-xs font-bold adm-t1 uppercase tracking-wide mb-1 block">{label}</span>
+    <span className="text-xs font-bold adm-t1 mb-1 block">{label}</span>
     <input className="w-full border-2 adm-border rounded-lg px-3 py-2 text-sm font-medium
                       adm-card outline-none focus:border-maroon transition-colors" {...props} />
   </label>
@@ -70,7 +72,7 @@ function FeaturedTab() {
   };
 
   const remove = async (id) => {
-    if (!confirm('Remove this featured slot?')) return;
+    if (!await confirmDialog('Remove this featured slot?')) return;
     try { await adminDeleteExploreFeatured(id); toast.success('Removed'); load(); }
     catch { toast.error('Failed to remove'); }
   };
@@ -82,7 +84,7 @@ function FeaturedTab() {
         <div className="grid grid-cols-2 gap-3">
           <Input label="Host ID *" value={form.vendor_id} onChange={e => setForm(f => ({ ...f, vendor_id: e.target.value }))} placeholder="profiles.id (UUID)" />
           <div>
-            <span className="text-xs font-bold adm-t1 uppercase tracking-wide mb-1 block">Slot Position (1–5) *</span>
+            <span className="text-xs font-bold adm-t1 mb-1 block">Slot Position (1–5) *</span>
             <MeetDropdown ariaLabel="Slot position" value={String(form.slot_position)} onChange={(v) => setForm(f => ({ ...f, slot_position: Number(v) }))}
               options={[1,2,3,4,5].map(n => ({ value: String(n), label: `Slot ${n}` }))} />
           </div>
@@ -96,7 +98,7 @@ function FeaturedTab() {
 
       <Section>
         <h3 className="font-bold adm-t1">Active Featured Slots ({slots.length})</h3>
-        {loading ? <p className="text-sm adm-t3">Loading…</p> : slots.length === 0 ? <Empty label="No featured slots yet" /> : (
+        {loading ? <SkeletonRows /> : slots.length === 0 ? <Empty label="No featured slots yet" /> : (
           <div className="space-y-2">
             {slots.map(s => (
               <div key={s.id} className="flex items-center justify-between p-3 border-2 adm-border rounded-lg adm-chip">
@@ -158,7 +160,7 @@ function KeywordsTab() {
       </Section>
       <Section>
         <h3 className="font-bold adm-t1">Active Sponsorships ({keywords.length})</h3>
-        {loading ? <p className="text-sm adm-t3">Loading…</p> : keywords.length === 0 ? <Empty label="No sponsored keywords yet" /> : (
+        {loading ? <SkeletonRows /> : keywords.length === 0 ? <Empty label="No sponsored keywords yet" /> : (
           <div className="space-y-2">
             {keywords.map(k => (
               <div key={k.id} className="flex items-center justify-between p-3 border-2 adm-border rounded-lg">
@@ -222,7 +224,7 @@ function CollectionsTab() {
       </Section>
       <Section>
         <h3 className="font-bold adm-t1">Collections ({collections.length})</h3>
-        {loading ? <p className="text-sm adm-t3">Loading…</p> : collections.length === 0 ? <Empty label="No collections yet" /> : (
+        {loading ? <SkeletonRows /> : collections.length === 0 ? <Empty label="No collections yet" /> : (
           <div className="space-y-3">
             {collections.map(col => (
               <div key={col.id} className="border-2 adm-border rounded-lg p-4">
@@ -279,7 +281,7 @@ function BoostsTab() {
         <div className="grid grid-cols-2 gap-3">
           <Input label="Host ID *" value={form.vendor_id} onChange={e => setForm(f => ({ ...f, vendor_id: e.target.value }))} />
           <div>
-            <span className="text-xs font-bold adm-t1 uppercase tracking-wide mb-1 block">Boost Type *</span>
+            <span className="text-xs font-bold adm-t1 mb-1 block">Boost Type *</span>
             <MeetDropdown ariaLabel="Boost type" value={form.boost_type} onChange={(v) => setForm(f => ({ ...f, boost_type: v }))}
               options={[{ value: 'standard', label: 'Standard (1.5×)' }, { value: 'premium', label: 'Premium (2.5×)' }]} />
           </div>
@@ -291,7 +293,7 @@ function BoostsTab() {
       </Section>
       <Section>
         <h3 className="font-bold adm-t1">Active Boosts ({boosts.length})</h3>
-        {loading ? <p className="text-sm adm-t3">Loading…</p> : boosts.length === 0 ? <Empty label="No active boosts" /> : (
+        {loading ? <SkeletonRows /> : boosts.length === 0 ? <Empty label="No active boosts" /> : (
           <div className="space-y-2">
             {boosts.map(b => (
               <div key={b.id} className="flex items-center justify-between p-3 border-2 adm-border rounded-lg">
@@ -350,7 +352,7 @@ function VerifiedTab() {
       </Section>
       <Section>
         <h3 className="font-bold adm-t1">Verified Hosts ({verified.length})</h3>
-        {loading ? <p className="text-sm adm-t3">Loading…</p> : verified.length === 0 ? <Empty label="No verified hosts yet" /> : (
+        {loading ? <SkeletonRows /> : verified.length === 0 ? <Empty label="No verified hosts yet" /> : (
           <div className="space-y-2">
             {verified.map(v => (
               <div key={v.id} className="flex items-center justify-between p-3 border-2 adm-border rounded-lg">

@@ -77,7 +77,7 @@ const AdminAudit = () => {
         <div className="adm-card rounded-2xl overflow-hidden">
           <table className="adm-table w-full text-sm">
             <thead>
-              <tr className="text-left text-[11px] uppercase tracking-wide adm-t3 border-b adm-border">
+              <tr className="text-left text-[11px] adm-t3 border-b adm-border">
                 <th className="px-4 py-3 font-semibold">When</th>
                 <th className="px-4 py-3 font-semibold">Admin</th>
                 <th className="px-4 py-3 font-semibold">Action</th>

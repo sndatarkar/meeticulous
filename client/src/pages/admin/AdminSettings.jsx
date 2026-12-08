@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { adminGetSettings, adminUpdateSettings } from "../../services/api";
 import toast from "react-hot-toast";
 import { PageHeader, Card } from "../../components/admin/ui";
+import { SkeletonRows } from '../../components/admin/ui/Skeleton';
 
 const AdminSettings = () => {
   const [settings, setSettings] = useState({});
@@ -28,7 +29,7 @@ const AdminSettings = () => {
   };
 
   if (loading)
-    return <div className="text-center py-12 adm-t3">Loading...</div>;
+    return <SkeletonRows />;
 
   return (
     <div className="max-w-2xl">

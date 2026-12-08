@@ -107,9 +107,9 @@ const TOOLS = [
 // Fuchsia impact band — black numerals.
 const METRICS = [
   { v: '24/7', l: 'Appointments, day or night', note: 'Your booking page never sleeps — clients reserve slots any time.' },
-  { v: '100%', l: 'Kept on Pro', note: '0% commission — every rupee you earn stays yours.' },
+  { v: '0%', l: 'Platform commission on Pro', note: 'On appointments. Gateway charges and TDS/TCS apply separately.' },
   { v: '₹0', l: 'To get started', note: 'Free forever plan — no card, no lock-in.' },
-  { v: 'GST', l: 'Invoices, automatic', note: 'A tax invoice generated for every paid appointment.' },
+  { v: 'GST', l: 'Clear on fees', note: 'Meeticulous issues a GST invoice for its own platform fee; you invoice your own service.' },
 ];
 
 // Editorial quote blocks — salon OWNERS/managers about admin relief, never clients about looks.
@@ -132,7 +132,7 @@ const OLD_WAY = [
 ];
 const NEW_WAY = [
   { title: 'A booking link that never rings', desc: 'Clients pick a slot themselves, 24/7 — the desk stays calm.' },
-  { title: 'Advance cuts no-shows', desc: 'A deposit at booking keeps your chairs full.' },
+  { title: 'Advance cuts no-shows', desc: 'Payment at booking keeps your chairs full.' },
   { title: 'Paid upfront', desc: 'Booking amount taken online, over UPI or card.' },
   { title: 'One neat calendar', desc: 'Every appointment and stylist in a single view.' },
   { title: 'Conflict-free chairs', desc: 'Availability stays accurate — no double-booked appointments.' },
@@ -141,7 +141,7 @@ const NEW_WAY = [
 // Trust facts — verifiable only.
 const TRUST_STRIP = [
   { icon: Lock, value: 'Razorpay', label: 'Every payment signature-verified on our servers' },
-  { icon: Landmark, value: 'Hosted in India', label: 'Your salon data runs on servers in Mumbai' },
+  { icon: Landmark, value: 'Encrypted', label: 'In transit and at rest, under India’s DPDP Act 2023' },
   { icon: FileText, value: 'DPDP 2023', label: 'Operated under India’s data protection law' },
   { icon: BadgePercent, value: '0%', label: 'Meeticulous platform commission on Pro' },
 ];
@@ -153,8 +153,8 @@ const FAQ = [
   { q: 'Can I share my booking link on Instagram?', a: 'Yes. Your link works anywhere — put it in your Instagram bio, on WhatsApp, on Google or on your storefront. One link handles all your appointment requests.' },
   { q: 'Can I manage multiple stylists and services?', a: 'Yes. Create as many services as you need — hair, skin, nails, makeup, spa — each with its own duration, price and availability, and manage every appointment from one calendar.' },
   { q: 'Do I need any technical knowledge?', a: 'No. Setup takes minutes and needs no technical skills. You add your services and slots, and your booking page is ready to share — your clients need nothing more than the link.' },
-  { q: 'Does every appointment get a GST invoice?', a: 'Yes. A GST invoice is generated automatically for every paid appointment, and payouts go to your bank once KYC is complete.' },
-  { q: 'Is there a free plan?', a: 'Yes. The Starter plan is free forever — an online booking page, unlimited services and bookings, UPI payments, 24-hour and 1-hour reminders and GST invoices — with a 9% commission per paid appointment. Pro takes appointment commission to 0% and adds WhatsApp automation and growth tools.' },
+  { q: 'Does every appointment get a GST invoice?', a: 'Meeticulous issues a GST invoice for its own platform fee; you invoice your own service. Payouts go to your bank once KYC is complete.' },
+  { q: 'Is there a free plan?', a: 'Yes. The Starter plan is free forever — an online booking page, unlimited services and bookings, UPI payments, and 24-hour and 1-hour reminders — with a 9% commission per paid appointment. Pro takes appointment commission to 0% and adds WhatsApp automation and growth tools.' },
 ];
 
 const FOOTER_COLS = [
@@ -254,7 +254,7 @@ export default function SalonPage() {
   const canonical = `${SITE_URL}/for/salon`;
   const seo = {
     title: 'Appointment Booking Software for Salons & Beauticians | Meeticulous',
-    description: 'Meeticulous is appointment booking software for salons, spas and beauticians in India. Let clients book haircuts, facials, colour and bridal appointments online — advance payments, WhatsApp reminders, GST invoices, 0% commission on Pro. Start free.',
+    description: 'Meeticulous is appointment booking software for salons, spas and beauticians in India. Let clients book haircuts, facials, colour and bridal appointments online — advance payments, WhatsApp reminders, 0% commission on Pro. Start free.',
     keywords: 'salon appointment booking software, beauty parlour booking system india, book salon appointment online, spa scheduling software, beautician booking page, salon booking app india, hair salon scheduling',
     ogTitle: 'Your salon runs on appointments. Let Meeticulous book them.',
     ogDescription: 'Clients book haircuts, facials and bridal appointments, pay an advance and get WhatsApp reminders — automatically. The booking page every salon in India should have.',

@@ -84,7 +84,7 @@ const SERVICE_GROUPS = [
     items: [
       { icon: Sparkles, label: 'Facials & Skincare', desc: 'Facials, glow treatments and skincare.' },
       { icon: Sun, label: 'Sauna & Steam', desc: 'Sauna, steam and heat therapy.' },
-      { icon: Leaf, label: 'Wellness Packages', desc: 'Half-day and full-day spa journeys.' },
+      { icon: Leaf, label: 'Spa Journeys', desc: 'Half-day and full-day treatments, booked as one service.' },
     ],
   },
 ];
@@ -112,7 +112,7 @@ const METRICS = [
   { v: '24/7', l: 'Appointments, day or night' },
   { v: '0%', l: 'Commission on Pro' },
   { v: '₹0', l: 'To get started' },
-  { v: 'GST', l: 'Invoices, automatic' },
+  { v: 'GST', l: 'Clear on fees' },
 ];
 
 // Placeholder testimonials — spa OWNERS/MANAGERS about admin relief, never guests
@@ -142,7 +142,7 @@ const NEW_WAY = [
 // Trust facts — verifiable only.
 const TRUST = [
   { icon: Lock, value: 'Razorpay', label: 'Every payment signature-verified on our servers' },
-  { icon: Landmark, value: 'Hosted in India', label: 'Your spa data runs on servers in Mumbai' },
+  { icon: Landmark, value: 'Encrypted', label: 'In transit and at rest, under India’s DPDP Act 2023' },
   { icon: ShieldCheck, value: 'DPDP 2023', label: "Operated under India's data protection law" },
   { icon: BadgePercent, value: '0%', label: 'Meeticulous platform commission on Pro' },
 ];
@@ -151,11 +151,11 @@ const FAQ = [
   { q: 'Is Meeticulous suitable for spas and wellness centres?', a: 'Yes. Whether you are a boutique spa or a wellness centre with a team of therapists, Meeticulous manages your services, availability, guest appointments and communication from one place — so your front desk runs without the constant phone calls.' },
   { q: 'Can guests book treatments online?', a: 'Yes. A guest opens your booking link, chooses a treatment such as a massage or facial, picks a convenient time and confirms — no calls or waiting for the desk to reply.' },
   { q: 'Can I take an advance to cut no-shows?', a: 'Yes. Collect a booking amount or the full price upfront through Razorpay — UPI, cards or netbanking — when the guest books. Taking an advance is the simplest way to reduce no-shows.' },
-  { q: 'Can I sell spa packages and memberships?', a: 'Yes. Offer half-day and full-day spa journeys, multi-session packages and recurring appointments, each with its own duration, price and availability.' },
+  { q: 'Can I sell spa packages and memberships?', a: 'You can offer half-day and full-day spa journeys as single services, each with its own duration, price and availability. Multi-session packages and recurring appointments are not available yet; each visit is booked and paid for on its own.' },
   { q: 'Can I share my booking link on Instagram?', a: 'Yes. Your link works anywhere — put it in your Instagram bio, on WhatsApp, on Google or on your reception desk. One link handles all your appointment requests.' },
   { q: 'Can I manage multiple therapists and rooms?', a: 'Yes. Create as many services as you need and manage every appointment from one calm calendar, so no two guests are booked into the same therapist or room.' },
-  { q: 'Does every appointment get a GST invoice?', a: 'Yes. A GST invoice is generated automatically for every paid appointment, and payouts go to your bank once KYC is complete.' },
-  { q: 'Is there a free plan?', a: 'Yes. The Starter plan is free forever — an online booking page, unlimited services and bookings, UPI payments, 24-hour and 1-hour reminders and GST invoices — with a 9% commission per paid appointment. Pro takes appointment commission to 0% and adds WhatsApp automation and growth tools.' },
+  { q: 'Does every appointment get a GST invoice?', a: 'Meeticulous issues a GST invoice for its own platform fee; you invoice your own service. Payouts go to your bank once KYC is complete.' },
+  { q: 'Is there a free plan?', a: 'Yes. The Starter plan is free forever — an online booking page, unlimited services and bookings, UPI payments, and 24-hour and 1-hour reminders — with a 9% commission per paid appointment. Pro takes appointment commission to 0% and adds WhatsApp automation and growth tools.' },
 ];
 
 const FOOTER_COLS = [
@@ -253,7 +253,7 @@ export default function Spas() {
   const canonical = `${SITE_URL}/for/spa`;
   const seo = {
     title: 'Appointment Booking Software for Spas & Wellness Centres | Meeticulous',
-    description: 'Meeticulous is appointment booking software for spas and wellness centres in India. Let guests book massages, facials and spa treatments online — advance payments, WhatsApp reminders, GST invoices, 0% commission on Pro. Start free.',
+    description: 'Meeticulous is appointment booking software for spas and wellness centres in India. Let guests book massages, facials and spa treatments online — advance payments, WhatsApp reminders, 0% commission on Pro. Start free.',
     keywords: 'spa appointment booking software, wellness centre booking system india, book spa treatment online, massage booking software, spa scheduling app india, wellness spa booking page',
     ogTitle: 'The calm you sell — starting at your spa booking page.',
     ogDescription: 'Guests book massages, facials and spa journeys, pay an advance and get WhatsApp reminders — automatically. A serene booking page for spas and wellness centres in India. Free forever, no card required.',

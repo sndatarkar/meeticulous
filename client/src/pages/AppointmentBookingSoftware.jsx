@@ -45,7 +45,7 @@ const FEATURES = [
   { slug: "payments", icon: CreditCard, title: "Payments built in", desc: "Collect the fee upfront over UPI or card through Razorpay, so no-shows cost you nothing." },
   { slug: "reminders", icon: Bell, title: "Automatic reminders", desc: "Confirmation, 24-hour and 1-hour reminders over email and WhatsApp — the software chases, not you." },
   { slug: "calendar", icon: Calendar, title: "Calendar sync", desc: "Two-way Google Calendar and Meet, so a booking blocks your time and creates the meeting link instantly." },
-  { slug: "invoices", icon: IndianRupee, title: "GST invoices & payouts", desc: "Every paid booking generates a GST invoice and settles to your bank after KYC — books that reconcile themselves." },
+  { slug: "invoices", icon: IndianRupee, title: "Payouts & clear GST on fees", desc: "Every paid booking settles to your bank after KYC. Meeticulous issues a GST invoice for its own platform fee; you invoice your own service." },
   { slug: "crm", icon: Users, title: "Client CRM", desc: "Records, notes and history for every client, with follow-up and rebook automation to fill quiet weeks." },
 ];
 
@@ -53,19 +53,19 @@ const FEATURES = [
 // page also passes internal-link equity to the profession pages.
 const PROFESSIONS = [
   { slug: "doctors", icon: Stethoscope, kw: "Doctor & clinic appointment booking software", to: "/for/doctors", desc: "Medical, dental and hospital scheduling with patient reminders, upfront consultation fees and GST receipts." },
-  { slug: "salon", icon: Scissors, kw: "Salon & spa appointment booking software", to: "/for/salon", desc: "Hair salon and spa bookings with deposits, service menus and no-show protection — the best fit for beauty & wellness." },
-  { slug: "fitness", icon: Dumbbell, kw: "Gym & fitness appointment booking software", to: "/for/fitness", desc: "Class and personal-training slots, session packs and reminders that keep members turning up." },
+  { slug: "salon", icon: Scissors, kw: "Salon & spa appointment booking software", to: "/for/salon", desc: "Hair salon and spa bookings paid upfront, with service menus and automatic reminders — the best fit for beauty & wellness." },
+  { slug: "fitness", icon: Dumbbell, kw: "Gym & fitness appointment booking software", to: "/for/fitness", desc: "Personal-training slots, paid upfront, with reminders that keep members turning up." },
   { slug: "consultant", icon: BarChart3, kw: "Consultant appointment booking software", to: "/for/business-consultant", desc: "Advisory and coaching calls booked and paid before they start, with automatic follow-ups." },
-  { slug: "tutors", icon: GraduationCap, kw: "Tutor appointment booking software", to: "/for/tutors", desc: "Online and in-person classes, recurring slots and parent reminders in one link." },
-  { slug: "photographers", icon: Camera, kw: "Photographer appointment booking software", to: "/for/photographers", desc: "Shoots booked with a deposit, calendar-synced, and confirmed without the back-and-forth." },
-  { slug: "lawyers", icon: Scale, kw: "Lawyer & CA appointment booking software", to: "/for/lawyers", desc: "Paid consultations with clean GST invoicing for legal, tax and financial practices." },
+  { slug: "tutors", icon: GraduationCap, kw: "Tutor appointment booking software", to: "/for/tutors", desc: "Online and in-person classes, paid upfront, with parent reminders in one link." },
+  { slug: "photographers", icon: Camera, kw: "Photographer appointment booking software", to: "/for/photographers", desc: "Shoots booked and paid upfront, calendar-synced, and confirmed without the back-and-forth." },
+  { slug: "lawyers", icon: Scale, kw: "Lawyer & CA appointment booking software", to: "/for/lawyers", desc: "Paid consultations for legal, tax and financial practices." },
   { slug: "agencies", icon: Building2, kw: "Agency appointment booking software", to: "/for/agencies", desc: "One booking page for the whole team, with payments and reminders handled end to end." },
 ];
 
 const FAQ = [
   {
     q: "What is appointment booking software?",
-    a: "Appointment booking software lets clients see your availability and book a time slot online, instead of messaging you to arrange it. Meeticulous adds upfront payment, automatic email and WhatsApp reminders, calendar sync and GST invoicing, so the whole appointment — booked, paid and reminded — runs itself from a single link.",
+    a: "Appointment booking software lets clients see your availability and book a time slot online, instead of messaging you to arrange it. Meeticulous adds upfront payment, automatic email and WhatsApp reminders and calendar sync, so the whole appointment — booked, paid and reminded — runs itself from a single link.",
   },
   {
     q: "Is there free appointment booking software?",
@@ -73,11 +73,11 @@ const FAQ = [
   },
   {
     q: "Which is the best appointment booking software for doctors and clinics?",
-    a: "For Indian clinics, the best appointment booking software is one that collects the consultation fee upfront, sends patient reminders and produces GST invoices automatically. Meeticulous does all three, and works for dental, medical and multi-doctor hospital setups from one booking page.",
+    a: "For Indian clinics, the best appointment booking software is one that collects the consultation fee upfront and sends patient reminders. Meeticulous does both, and works for dental, medical and multi-doctor hospital setups from one booking page.",
   },
   {
     q: "Do you offer online appointment booking software for salons and spas?",
-    a: "Yes. Salons, hair studios and spas use Meeticulous as online appointment booking software with deposits, service menus and no-show protection, so a booked slot is a paid slot.",
+    a: "Yes. Salons, hair studios and spas use Meeticulous as online appointment booking software with upfront payment, service menus and automatic reminders, so a booked slot is a paid slot.",
   },
   {
     q: "Can I use it as a white-label appointment booking system?",
@@ -99,7 +99,7 @@ const JSON_LD = [
     operatingSystem: "Web",
     url: CANONICAL,
     description:
-      "Appointment booking software for Indian doctors, salons, gyms, consultants and creators — online scheduling, upfront payments, reminders and GST invoices in one link.",
+      "Appointment booking software for Indian doctors, salons, gyms, consultants and creators — online scheduling, upfront payments and reminders in one link.",
     offers: [
       { "@type": "Offer", price: "0", priceCurrency: "INR", name: "Starter plan (free)" },
       { "@type": "Offer", price: "3599", priceCurrency: "INR", name: "Pro plan (yearly)" },
@@ -115,7 +115,7 @@ const JSON_LD = [
     areaServed: "IN",
     url: CANONICAL,
     description:
-      "Online appointment booking and scheduling software with payments, reminders and GST invoicing for professionals in India.",
+      "Online appointment booking and scheduling software with payments and reminders for professionals in India.",
   },
   {
     "@context": "https://schema.org",
@@ -250,14 +250,14 @@ export default function AppointmentBookingSoftware() {
     <main className="overflow-x-clip bg-white">
       <Seo
         title="Appointment Booking Software for Clinics, Salons & Consultants | Meeticulous"
-        description="Appointment booking software for Indian doctors, salons, spas, gyms, tutors and consultants. Online scheduling, upfront UPI payments, WhatsApp reminders and GST invoices in one link. Free to start."
+        description="Appointment booking software for Indian doctors, salons, spas, gyms, tutors and consultants. Online scheduling, upfront UPI payments and WhatsApp reminders in one link. Free to start."
         keywords="appointment booking software, online appointment booking software, free appointment booking software, doctor appointment booking software, salon appointment booking software, best appointment booking software"
         canonical={CANONICAL}
         robots="index, follow, max-image-preview:large, max-snippet:-1"
         siteName="Meeticulous"
         locale="en_IN"
         ogTitle="Appointment Booking Software that books, bills and reminds for you"
-        ogDescription="One link for scheduling, payments, reminders and GST invoices — free to start. Built for professionals in India."
+        ogDescription="One link for scheduling, payments and reminders — free to start. Built for professionals in India."
         image={ogCard("home")}
         jsonLd={JSON_LD}
       />
@@ -277,8 +277,8 @@ export default function AppointmentBookingSoftware() {
             </Reveal>
             <Reveal as="p" delay={0.1} className="mx-auto mt-5 max-w-[560px] text-lg text-neutral-500 lg:mx-0">
               Online appointment booking software for professionals in India — doctors, salons,
-              gyms, tutors and consultants. One link handles scheduling, upfront payments,
-              WhatsApp reminders and GST invoices. Free to start.
+              gyms, tutors and consultants. One link handles scheduling, upfront payments
+              and WhatsApp reminders. Free to start.
             </Reveal>
             <Reveal delay={0.16} className="mt-8 flex flex-col items-center gap-3 sm:flex-row lg:justify-start">
               <Link
@@ -510,7 +510,7 @@ export default function AppointmentBookingSoftware() {
               drops paid appointment commission to 0% for about ₹3.28 a day.
             </Reveal>
             <Reveal delay={0.1} className="mt-6 space-y-3">
-              {["Unlimited services & bookings on the free plan", "Upfront UPI & card payments", "WhatsApp + email reminders", "GST invoices and bank payouts"].map((t) => (
+              {["Unlimited services & bookings on the free plan", "Upfront UPI & card payments", "WhatsApp + email reminders", "Payouts to your bank"].map((t) => (
                 <p key={t} className="flex items-start gap-2.5 text-sm text-neutral-600">
                   <Check size={16} className="mt-0.5 flex-shrink-0 text-primary" /> {t}
                 </p>

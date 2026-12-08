@@ -124,7 +124,7 @@ const SeoDrawer = ({ kind, entity, onClose, onSaved }) => {
         <div className="space-y-5 px-5 py-5">
           {/* Index status */}
           <div className="rounded-xl border border-gray-200 p-4">
-            <p className="text-[11px] font-bold uppercase tracking-wider text-gray-400">Index Status</p>
+            <p className="text-[11px] font-boldr text-gray-400">Index Status</p>
             <div className="mt-1.5 flex items-center justify-between gap-3">
               <span className="flex items-center gap-2 text-sm font-semibold">
                 <span className={`inline-block h-2.5 w-2.5 rounded-full ${indexable ? 'bg-green-500' : 'bg-red-500'}`} />
