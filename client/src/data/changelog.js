@@ -11,6 +11,18 @@
 //   New → destination board · Improved → KM stone · Fixed → turn sign · Security → shield.
 export const RELEASES = [
   {
+    version: '2.1.0',
+    date: 'Dec 8, 2026',
+    title: 'Fresher emails and a calmer checkout',
+    tags: ['Improved', 'New'],
+    points: [
+      'Redesigned emails — every booking, payment and reminder email now shares one clean Meeticulous look, with help and policy links in the footer.',
+      'A calmer product checkout — pick your state from a searchable list, see your billing address on the GST invoice, and the Platform Fee and its GST shown on separate lines.',
+      'Clearer plans everywhere — Starter is 9% on appointments; Pro is 0% Meeticulous platform commission on appointments.',
+      'Say hello to the crew — our four mascots now have names: Tara, Rupy, Ankur and Pal.',
+    ],
+  },
+  {
     version: '2.0.0',
     date: 'Nov 25, 2026',
     title: 'Meeticulous 2.0 — it all comes together',
