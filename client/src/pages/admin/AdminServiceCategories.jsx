@@ -10,6 +10,8 @@ import {
   adminListCategories,
 } from '../../services/api';
 import { categoryLabel } from '../../utils/categoryUtils';
+import { confirmDialog } from '../../components/admin/ui/ConfirmDialog';
+import { SkeletonRows } from '../../components/admin/ui/Skeleton';
 
 // ── Status badge ───────────────────────────────────────────────────────────────
 function StatusBadge({ active }) {
@@ -256,7 +258,7 @@ const AdminServiceCategories = () => {
       toast.error(`"${cat.name}" is used by ${cat.serviceCount} service${cat.serviceCount === 1 ? '' : 's'}. Deactivate it instead.`);
       return;
     }
-    if (!window.confirm(`Delete "${cat.name}"? This cannot be undone.`)) return;
+    if (!await confirmDialog(`Delete "${cat.name}"? This cannot be undone.`)) return;
     try {
       await adminDeleteServiceCategory(cat.id);
       toast.success('Deleted');
@@ -338,7 +340,7 @@ const AdminServiceCategories = () => {
 
       {/* Table */}
       {loading ? (
-        <p className="text-neutral-400 text-sm py-12 text-center">Loading…</p>
+        <SkeletonRows />
       ) : (
         <div className="border border-neutral-200 rounded-lg overflow-x-auto">
           <table className="w-full text-sm">

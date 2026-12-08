@@ -6,6 +6,7 @@ import {
 import toast from 'react-hot-toast';
 import MeetDropdown from '../../components/ui/MeetDropdown';
 import { PageHeader, Btn, Skeleton } from '../../components/admin/ui';
+import { confirmDialog } from '../../components/admin/ui/ConfirmDialog';
 
 // Journal browser — append-only double-entry record. Corrections happen ONLY
 // through adjustment/reversal entries (the modal); nothing is ever edited.
@@ -79,7 +80,7 @@ const AdminJournal = () => {
   };
 
   const reverse = async (id) => {
-    if (!window.confirm('Post a reversal entry mirroring this journal entry?')) return;
+    if (!await confirmDialog('Post a reversal entry mirroring this journal entry?')) return;
     try {
       await adminFinanceReversal({ journal_entry_id: id });
       toast.success('Reversal posted');

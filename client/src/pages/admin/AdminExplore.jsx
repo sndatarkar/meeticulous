@@ -17,6 +17,8 @@ import {
   adminGetExploreVerified, adminGrantExploreVerified, adminRevokeExploreVerified,
   adminGetExploreKeywords, adminCreateExploreKeyword, adminRevokeExploreKeyword,
 } from '../../services/api';
+import { confirmDialog } from '../../components/admin/ui/ConfirmDialog';
+import { SkeletonRows } from '../../components/admin/ui/Skeleton';
 
 // ── Shared empty-state ────────────────────────────────────────
 const Empty = ({ label }) => (
@@ -70,7 +72,7 @@ function FeaturedTab() {
   };
 
   const remove = async (id) => {
-    if (!confirm('Remove this featured slot?')) return;
+    if (!await confirmDialog('Remove this featured slot?')) return;
     try { await adminDeleteExploreFeatured(id); toast.success('Removed'); load(); }
     catch { toast.error('Failed to remove'); }
   };
@@ -96,7 +98,7 @@ function FeaturedTab() {
 
       <Section>
         <h3 className="font-bold adm-t1">Active Featured Slots ({slots.length})</h3>
-        {loading ? <p className="text-sm adm-t3">Loading…</p> : slots.length === 0 ? <Empty label="No featured slots yet" /> : (
+        {loading ? <SkeletonRows /> : slots.length === 0 ? <Empty label="No featured slots yet" /> : (
           <div className="space-y-2">
             {slots.map(s => (
               <div key={s.id} className="flex items-center justify-between p-3 border-2 adm-border rounded-lg adm-chip">
@@ -158,7 +160,7 @@ function KeywordsTab() {
       </Section>
       <Section>
         <h3 className="font-bold adm-t1">Active Sponsorships ({keywords.length})</h3>
-        {loading ? <p className="text-sm adm-t3">Loading…</p> : keywords.length === 0 ? <Empty label="No sponsored keywords yet" /> : (
+        {loading ? <SkeletonRows /> : keywords.length === 0 ? <Empty label="No sponsored keywords yet" /> : (
           <div className="space-y-2">
             {keywords.map(k => (
               <div key={k.id} className="flex items-center justify-between p-3 border-2 adm-border rounded-lg">
@@ -222,7 +224,7 @@ function CollectionsTab() {
       </Section>
       <Section>
         <h3 className="font-bold adm-t1">Collections ({collections.length})</h3>
-        {loading ? <p className="text-sm adm-t3">Loading…</p> : collections.length === 0 ? <Empty label="No collections yet" /> : (
+        {loading ? <SkeletonRows /> : collections.length === 0 ? <Empty label="No collections yet" /> : (
           <div className="space-y-3">
             {collections.map(col => (
               <div key={col.id} className="border-2 adm-border rounded-lg p-4">
@@ -291,7 +293,7 @@ function BoostsTab() {
       </Section>
       <Section>
         <h3 className="font-bold adm-t1">Active Boosts ({boosts.length})</h3>
-        {loading ? <p className="text-sm adm-t3">Loading…</p> : boosts.length === 0 ? <Empty label="No active boosts" /> : (
+        {loading ? <SkeletonRows /> : boosts.length === 0 ? <Empty label="No active boosts" /> : (
           <div className="space-y-2">
             {boosts.map(b => (
               <div key={b.id} className="flex items-center justify-between p-3 border-2 adm-border rounded-lg">
@@ -350,7 +352,7 @@ function VerifiedTab() {
       </Section>
       <Section>
         <h3 className="font-bold adm-t1">Verified Hosts ({verified.length})</h3>
-        {loading ? <p className="text-sm adm-t3">Loading…</p> : verified.length === 0 ? <Empty label="No verified hosts yet" /> : (
+        {loading ? <SkeletonRows /> : verified.length === 0 ? <Empty label="No verified hosts yet" /> : (
           <div className="space-y-2">
             {verified.map(v => (
               <div key={v.id} className="flex items-center justify-between p-3 border-2 adm-border rounded-lg">
