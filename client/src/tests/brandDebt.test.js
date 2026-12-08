@@ -26,7 +26,7 @@ How to fix (design-system/BRAND_RULES.md, "Use tokens"):
   shadow      → var(--shadow-*), overlays and hover lift only
 
 Moved or renamed a file, or the value is genuine data (a host theme palette, a
-third-party brand colour)? Run \`npm run brand:baseline\` in client/ and commit
+third-party brand colour)? Run \`node scripts/brandDebt.mjs\` in client/ and commit
 brand-debt.json. It is CODEOWNERS-protected, so the design owner reviews the raise.`;
 
 describe('brand debt ratchet', () => {
@@ -50,7 +50,7 @@ describe('brand debt ratchet', () => {
   it('removed debt is locked in', () => {
     expect(
       down,
-      `Nice: debt went DOWN. Lock it in so it can't creep back:\n  cd client && npm run brand:baseline\nthen commit brand-debt.json.\n  ${down.join('\n  ')}`,
+      `Nice: debt went DOWN. Lock it in so it can't creep back:\n  cd client && node scripts/brandDebt.mjs\nthen commit brand-debt.json.\n  ${down.join('\n  ')}`,
     ).toEqual([]);
   });
 });

@@ -7,7 +7,7 @@
 // brand-debt.json and fails when any count goes UP. Old debt never blocks
 // anyone; new debt can't land; the total only goes down.
 //
-//   npm run brand:baseline   → rewrites brand-debt.json from the current tree.
+//   cd client && node scripts/brandDebt.mjs   → rewrites brand-debt.json from the current tree.
 //
 // Run it after you REMOVE debt (the check asks you to, so the lower number is
 // locked in). Running it to ACCEPT new debt is possible, but the file is
