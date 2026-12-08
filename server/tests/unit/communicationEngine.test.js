@@ -215,14 +215,14 @@ describe('communicationEngine.renderEmail — recipient-driven layout', () => {
   const settings = { brand_color: '#FE5100', website_url: 'https://x.test', support_email: 's@x.test', from_name: 'Meeticulous', logo_url: 'https://cdn.test/bas.png' };
   const template = { subject: 'Hi', html_content: '<p>body {{first_name}}</p>', cta_label: '', cta_url: '', email_category: 'Booking', preview_text: '' };
 
-  test("audience 'vendor' → text footer without nav (constant logo header)", () => {
+  test("audience 'vendor' → ee-thread header, no unsubscribe on transactional mail", () => {
     const { html } = engine.renderEmail(template, {
       settings, audience: 'vendor', user: { name: 'Asha' },
       data: { company_logo: 'https://cdn.test/host.png', company_name: 'Asha Studio' },
     });
-    expect(html).toContain('images/email/meeticulous-wordmark-full-color.png'); // constant logo, both audiences
+    expect(html).toContain('images/email/ds/mt-ee-thread-pink-right.png');
     expect(html).toContain('Questions? Just reply');
-    expect(html).not.toMatch(/My Bookings/i);
+    expect(html).not.toMatch(/Unsubscribe/i);
     expect(html).toContain('body Asha'); // same body resolves regardless of shell
   });
 
@@ -230,8 +230,7 @@ describe('communicationEngine.renderEmail — recipient-driven layout', () => {
     const mkt = { ...template, event_key: 'BADGE_UNLOCKED' }; // in MARKETING_EVENTS
     for (const audience of ['customer', 'all', undefined]) {
       const { html } = engine.renderEmail(mkt, { settings, audience, user: { name: 'Asha' }, data: {} });
-      expect(html).toContain('images/email/meeticulous-wordmark-full-color.png'); // constant logo, both audiences
-      expect(html).toMatch(/My Bookings/i);
+      expect(html).toContain('images/email/ds/'); // hosted brand assets
       expect(html).toMatch(/Unsubscribe/i);
       expect(html).not.toMatch(/Powered by/i);
     }

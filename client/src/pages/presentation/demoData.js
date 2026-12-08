@@ -1,6 +1,6 @@
 // Curated fallback so an externally shared link never shows an empty demo.
 // Category personas re-skin the booking demo on slide 08.
-import { DEFAULT_THEME_COLOR } from '../../utils/themeUtils';
+import { DEFAULT_THEME_COLOR } from '../../utils/themeUtils.js';
 
 export const FALLBACK_HOST = {
   username: 'calmstudio',

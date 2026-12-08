@@ -5,7 +5,7 @@
 // always had (/dashboard/profile, /dashboard/upgrade, /dashboard/kyc);
 // Notifications and Integrations are new, additive routes under /dashboard/settings.
 import { Bell, CreditCard, Globe, Plug, ShieldCheck, UserRound } from 'lucide-react';
-import { normalizePlan, planLabel } from '../../utils/themeUtils';
+import { normalizePlan, planLabel } from '../../utils/themeUtils.js';
 
 export const SETTINGS_ROOT = '/dashboard/profile';
 

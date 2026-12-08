@@ -1,0 +1,27 @@
+{
+  "_note": "Ratchet for tests/unit/emailBrand.test.js. Numbers may only fall; delete a line once it is 0.",
+  "hex": {
+    "services/email/campaignCompiler.js": 5
+  },
+  "rawSendEmail": [
+    "controllers/authController.js",
+    "controllers/bookingController.js",
+    "controllers/botAdminController.js",
+    "controllers/brevoInboundController.js",
+    "controllers/categoryController.js",
+    "controllers/contactController.js",
+    "controllers/enterpriseLeadController.js",
+    "controllers/paymentController.js",
+    "services/bot/escalationService.js",
+    "services/bot/gapDigest.js",
+    "services/community/tithiWorker.js",
+    "services/crm/coldCallService.js",
+    "services/crm/emailService.js",
+    "services/crm/followUpService.js",
+    "services/supportActions.js",
+    "services/supportInsightsDigest.js",
+    "services/weeklyHostRecap.js",
+    "utils/adminAlert.js",
+    "utils/productEmail.js"
+  ]
+}

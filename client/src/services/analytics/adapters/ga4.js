@@ -26,7 +26,9 @@ export default {
   },
   identify(id) {
     if (!window.gtag || !MEASUREMENT_ID) return;
-    window.gtag('config', MEASUREMENT_ID, { user_id: String(id) });
+    // 'set', not 'config': a second 'config' call fires a page_view, and identify
+    // now re-runs whenever a person property changes.
+    window.gtag('set', { user_id: String(id) });
   },
   track(event, props) {
     if (!window.gtag) return;

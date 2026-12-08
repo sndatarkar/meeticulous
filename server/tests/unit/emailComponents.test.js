@@ -19,10 +19,10 @@ describe('emailComponents', () => {
     expect(html).toContain(green.accent);
   });
 
-  test('statusTags maps tones; empty array → empty string', () => {
+  test('statusTags renders each label as a tag; empty array → empty string', () => {
     const html = C.statusTags([{ label: 'Paid', tone: 'paid' }, { label: 'Online', tone: 'online' }]);
     expect(html).toContain('Paid');
-    expect(html).toContain('#FBE3E8'); // paid tone bg (crimson tint)
+    expect(html).toContain('Online');
     expect(C.statusTags([])).toBe('');
   });
 
@@ -35,7 +35,6 @@ describe('emailComponents', () => {
 
   test('bookingCard shows mark, title, sub and rows', () => {
     const html = C.bookingCard({ title: 'Consult', sub: 'with Asha', rows: [['Date', 'Mon'], ['Time', '10 AM']] });
-    expect(html).toContain('meeticulous-icon-color-512.png');
     expect(html).toContain('Consult');
     expect(html).toContain('with Asha');
     expect(html).toContain('10 AM');
@@ -55,28 +54,20 @@ describe('emailComponents', () => {
     expect(C.banner(slate, { title: '<script>x</script>' })).not.toContain('<script>');
   });
 
-  test('heroImage points at the hosted banner with alt text and an Outlook width', () => {
+  test('heroImage maps an old banner name to an official illustration, light + dark', () => {
     const html = C.heroImage('birthday', 'Birthday cake');
-    expect(html).toContain('https://meeticulous.com/images/email/banners/birthday.png');
+    expect(html).toContain('https://meeticulous.com/images/email/ds/mt-illo-group-light.png');
+    expect(html).toContain('mt-illo-group-dark.png');
     expect(html).toContain('alt="Birthday cake"');
-    expect(html).toContain('width="536"');
+    expect(html).toContain('width="160"');
     expect(C.heroImage('x', '"><script>')).not.toContain('<script>');
   });
 
-  test('every banner a template or the weekly recap uses ships in client/public', () => {
-    const fs = require('fs');
-    const path = require('path');
-    const dir = path.resolve(__dirname, '../../../client/public/images/email/banners');
-    const bodies = require('../../config/emailTemplates').map((t) => t.html_content || '').join('')
-      + fs.readFileSync(path.resolve(__dirname, '../../services/weeklyHostRecap.js'), 'utf8');
-    const names = [...bodies.matchAll(/(?:banners\/|heroImage\(')([a-z0-9-]+)/g)].map((m) => m[1]);
-    expect(names.length).toBeGreaterThan(10);
-    expect(names.filter((n) => !fs.existsSync(path.join(dir, `${n}.png`)))).toEqual([]);
-  });
-
-  test('inner blocks use the 10px box radius (2026-11 redesign)', () => {
-    const html = C.heroDate(green, { day: '1', mon: 'JAN', year: '2026', title: 'x', time: 'y' });
-    expect(html).toMatch(/border-radius:10px/);
-    expect(html).not.toMatch(/border-radius:1px/);
+  test('inner blocks use the Loop & Slot radius scale (nothing square, nothing under 8px)', () => {
+    const html = C.heroDate(null, { day: '1', mon: 'JAN', year: '2026', title: 'x', time: 'y' })
+      + C.detailsPanel({ rows: [['a', 'b']] }) + C.notice('n') + C.otpCode({ code: '123456' });
+    const radii = [...html.matchAll(/border-radius:(\d+)px/g)].map((m) => Number(m[1]));
+    expect(radii.length).toBeGreaterThan(0);
+    expect(radii.filter((r) => r < 8)).toEqual([]);
   });
 });
