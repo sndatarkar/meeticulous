@@ -46,6 +46,9 @@ const RECOMMENDED = [
   // fallback, so they are recommended-not-critical here.
   ['RAZORPAY_KEY_ID',      'Razorpay fallback (admin DB config preferred).'],
   ['RAZORPAY_KEY_SECRET',  'Razorpay fallback (admin DB config preferred).'],
+  ['KYC_ENCRYPTION_KEY',   'Encrypts host PAN/Aadhaar/bank details at rest — falls back if unset.'],
+  ['SELLER_LEGAL_NAME',    'GST tax invoice legal supplier name (prevents legacy entity fallback).'],
+  ['SELLER_GSTIN',         'GST tax invoice supplier GSTIN (prevents legacy entity fallback).'],
 ];
 
 const isMissing = (name) => {

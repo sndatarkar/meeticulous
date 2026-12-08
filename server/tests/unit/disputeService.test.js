@@ -43,3 +43,18 @@ test('missing table → null (schema fallback), never throws', async () => {
   const res = await recordDispute({ bookingId: 'b1', raisedBy: 'razorpay' });
   expect(res).toBeNull();
 });
+
+test('F-05: freezes disputed booking settlement_status=not_eligible when updating bookings', async () => {
+  const bkPatches = [];
+  supabaseAdmin.from.mockImplementation((table) => {
+    if (table === 'bookings') {
+      return {
+        update: jest.fn((p) => { bkPatches.push(p); return { eq: jest.fn().mockReturnThis(), neq: jest.fn().mockResolvedValue({ error: null }) }; }),
+      };
+    }
+    return chain({ inserted: { id: 'd2', booking_id: 'b1', status: 'open' } });
+  });
+  const res = await recordDispute({ bookingId: 'b1', raisedBy: 'razorpay', reason: 'chargeback' });
+  expect(res).toMatchObject({ id: 'd2' });
+  expect(bkPatches[0]).toMatchObject({ settlement_status: 'not_eligible' });
+});
