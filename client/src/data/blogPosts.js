@@ -32,7 +32,7 @@
 // Author — the byline links here and the JSON-LD Person entity is built from this.
 // On-site host profile is the canonical author identity (real, verifiable E-E-A-T);
 // sameAs are verified external identities only (no invented links).
-import { DEFAULT_THEME_COLOR } from '../utils/themeUtils';
+import { DEFAULT_THEME_COLOR } from '../utils/themeUtils.js';
 
 export const AUTHOR_URL = 'https://meeticulous.com/sndatarkar';
 export const AUTHOR = {
