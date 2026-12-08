@@ -253,7 +253,7 @@ function DashboardDemo() {
       <div className="overflow-hidden rounded-[16px] border border-white/10 shadow-[0_40px_80px_-30px_rgba(0,0,0,0.6)]" style={{ background: SLATE }}>
         {/* window bar */}
         <div className="flex items-center justify-between border-b border-white/10 px-4 py-3">
-          <div className="flex items-center gap-2 text-[12px] font-semibold text-[#D9C4C0]">
+          <div className="flex items-center gap-2 text-[12px] font-semibold text-neutral-300">
             <LayoutDashboard size={14} aria-hidden /> Host dashboard
           </div>
           <span className="rounded-full border px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-[0.12em]" style={{ borderColor: `${AMBER}66`, color: AMBER }}>
@@ -272,7 +272,7 @@ function DashboardDemo() {
               aria-selected={tab === i}
               aria-controls="ad-panel"
               onClick={() => { setTab(i); setPaused(true); }}
-              className={`flex items-center justify-center gap-1.5 border-b-2 py-2.5 text-xs font-semibold transition-colors ${tab === i ? 'text-[#FBF5F3]' : 'border-transparent text-[#B39A96] hover:text-[#EBDCD9]'}`}
+              className={`flex items-center justify-center gap-1.5 border-b-2 py-2.5 text-xs font-semibold transition-colors ${tab === i ? 'text-canvas' : 'border-transparent text-neutral-400 hover:text-neutral-200'}`}
               style={tab === i ? { borderColor: AMBER } : undefined}
             >
               <d.icon size={13} aria-hidden /> {d.label}
@@ -285,28 +285,28 @@ function DashboardDemo() {
           <div className="grid grid-cols-3 gap-2">
             {t.tiles.map((k) => (
               <div key={k.label} className="rounded-[16px] border border-white/10 px-2.5 py-2.5" style={{ background: CHARCOAL }}>
-                <div className="truncate text-[10px] uppercase tracking-[0.1em] text-[#B39A96]">{k.label}</div>
-                <div className="mt-1 font-mono text-[15px] font-bold tabular-nums text-[#FBF5F3] sm:text-base">{k.value}</div>
-                <div className="mt-0.5 truncate text-[10px] text-[#B39A96]">{k.delta}</div>
+                <div className="truncate text-[10px] uppercase tracking-[0.1em] text-neutral-400">{k.label}</div>
+                <div className="mt-1 font-mono text-[15px] font-bold tabular-nums text-canvas sm:text-base">{k.value}</div>
+                <div className="mt-0.5 truncate text-[10px] text-neutral-400">{k.delta}</div>
               </div>
             ))}
           </div>
 
           {/* chart */}
           <div className="mt-4 rounded-[16px] border border-white/10 p-3.5" style={{ background: CHARCOAL }}>
-            <div className="flex items-center justify-between text-[11px] text-[#B39A96]">
-              <span className="font-semibold text-[#D9C4C0]">{t.chartTitle}</span>
+            <div className="flex items-center justify-between text-[11px] text-neutral-400">
+              <span className="font-semibold text-neutral-300">{t.chartTitle}</span>
               <span className="font-mono">{horizontal ? 'Top spend' : '6M'}</span>
             </div>
             {horizontal ? (
               <ul className="mt-3 space-y-2">
                 {t.bars.map((b) => (
                   <li key={b.label} className="grid grid-cols-[4.5rem_1fr_4rem] items-center gap-2 text-[11px]">
-                    <span className="truncate text-[#D9C4C0]">{b.label}</span>
+                    <span className="truncate text-neutral-300">{b.label}</span>
                     <span className="h-2.5 rounded-[2px] bg-white/5">
                       <span className="block h-full rounded-[2px] transition-[width] duration-500 motion-reduce:transition-none" style={{ width: `${(b.value / max) * 100}%`, background: AMBER }} />
                     </span>
-                    <span className="text-right font-mono tabular-nums text-[#EBDCD9]">{b.text}</span>
+                    <span className="text-right font-mono tabular-nums text-neutral-200">{b.text}</span>
                   </li>
                 ))}
               </ul>
@@ -314,7 +314,7 @@ function DashboardDemo() {
               <div className="mt-3 grid h-36 grid-cols-6 gap-2 border-b border-white/10">
                 {t.bars.map((b, i) => (
                   <div key={b.label} className="flex h-full flex-col justify-end">
-                    <span className="mb-1 text-center font-mono text-[9px] tabular-nums text-[#B39A96]">{b.text}</span>
+                    <span className="mb-1 text-center font-mono text-[9px] tabular-nums text-neutral-400">{b.text}</span>
                     <span
                       className="block rounded-t-[2px] transition-[height] duration-500 motion-reduce:transition-none"
                       style={{ height: `${(b.value / max) * 78}%`, background: i === t.bars.length - 1 ? AMBER : '#475569' }}
@@ -324,14 +324,14 @@ function DashboardDemo() {
               </div>
             )}
             {!horizontal && (
-              <div className="mt-1.5 grid grid-cols-6 gap-2 text-center font-mono text-[10px] text-[#B39A96]">
+              <div className="mt-1.5 grid grid-cols-6 gap-2 text-center font-mono text-[10px] text-neutral-400">
                 {t.bars.map((b) => <span key={b.label}>{b.label}</span>)}
               </div>
             )}
           </div>
         </div>
       </div>
-      <p className="mt-3 text-center text-[11px] text-[#B39A96]">Illustration of the host dashboard. All figures are sample data.</p>
+      <p className="mt-3 text-center text-[11px] text-neutral-400">Illustration of the host dashboard. All figures are sample data.</p>
     </div>
   );
 }
@@ -353,17 +353,17 @@ function SheetMock() {
               ))}
             </tr>
           </thead>
-          <tbody className="text-[#4D3634]">
+          <tbody className="text-neutral-700">
             {SHEET_ROWS.map((r, i) => (
               <tr key={r[0]}>
-                <td className="border border-black/5 bg-neutral-50 px-1.5 py-1 text-center text-[#B39A96]">{i + 2}</td>
+                <td className="border border-black/5 bg-neutral-50 px-1.5 py-1 text-center text-neutral-400">{i + 2}</td>
                 {r.map((c, j) => (
                   <td key={j} className={`border border-black/5 px-2 py-1 ${c === '' ? 'bg-[#FEF3C7]/60' : ''} ${j === 3 ? 'text-right tabular-nums' : ''}`}>{c || ' '}</td>
                 ))}
               </tr>
             ))}
             <tr>
-              <td className="border border-black/5 bg-neutral-50 px-1.5 py-1 text-center text-[#B39A96]">7</td>
+              <td className="border border-black/5 bg-neutral-50 px-1.5 py-1 text-center text-neutral-400">7</td>
               <td colSpan={3} className="border border-black/5 px-2 py-1 text-right text-muted">total?</td>
               <td className="border border-black/5 px-2 py-1 text-right text-[#B91C1C]">=SUM(D2:D6)</td>
               <td className="border border-black/5 px-2 py-1" />
@@ -379,24 +379,24 @@ function SheetMock() {
 function DashMock() {
   const rows = [['Strategy call', 4, inr(5700)], ['Audit', 1, inr(2380)], ['Follow-up', 1, inr(760)]];
   return (
-    <div className="overflow-hidden rounded-[16px] text-[#FBF5F3] shadow-[0_24px_60px_-28px_rgba(15,23,42,0.5)]" style={{ background: CHARCOAL }}>
-      <div className="flex items-center justify-between border-b border-white/10 px-3 py-2 text-[11px] text-[#B39A96]">
+    <div className="overflow-hidden rounded-[16px] text-canvas shadow-[0_24px_60px_-28px_rgba(15,23,42,0.5)]" style={{ background: CHARCOAL }}>
+      <div className="flex items-center justify-between border-b border-white/10 px-3 py-2 text-[11px] text-neutral-400">
         <span className="flex items-center gap-2"><BarChart3 size={13} aria-hidden /> Earnings · September</span>
         <span className="font-mono text-[10px] uppercase tracking-[0.12em]" style={{ color: AMBER }}>Sample</span>
       </div>
       <div className="grid grid-cols-3 gap-px bg-white/10">
         {[['Net', inr(8840)], ['Gross', inr(9800)], ['Paid', '6']].map(([l, v]) => (
           <div key={l} className="px-3 py-3" style={{ background: CHARCOAL }}>
-            <div className="text-[10px] uppercase tracking-[0.1em] text-[#B39A96]">{l}</div>
+            <div className="text-[10px] uppercase tracking-[0.1em] text-neutral-400">{l}</div>
             <div className="mt-1 font-mono text-base font-bold tabular-nums">{v}</div>
           </div>
         ))}
       </div>
       <div className="border-t border-white/10 px-3 py-2.5">
-        <div className="text-[10px] uppercase tracking-[0.1em] text-[#B39A96]">Revenue by service</div>
+        <div className="text-[10px] uppercase tracking-[0.1em] text-neutral-400">Revenue by service</div>
         {rows.map(([s, n, v]) => (
           <div key={s} className="mt-1.5 flex items-center justify-between font-mono text-[11px]">
-            <span className="text-[#D9C4C0]">{s} <span className="text-muted">· {n}</span></span>
+            <span className="text-neutral-300">{s} <span className="text-muted">· {n}</span></span>
             <span className="tabular-nums">{v}</span>
           </div>
         ))}
@@ -418,7 +418,7 @@ function QuestionMap() {
             type="button"
             aria-pressed={active === i}
             onClick={() => setActive(i)}
-            className={`flex items-center justify-between gap-3 rounded-[6px] border px-4 py-3 text-left text-sm font-semibold transition-colors ${active === i ? 'text-ink' : 'border-white/10 text-[#D9C4C0] hover:border-white/25 hover:text-[#FBF5F3]'}`}
+            className={`flex items-center justify-between gap-3 rounded-[6px] border px-4 py-3 text-left text-sm font-semibold transition-colors ${active === i ? 'text-ink' : 'border-white/10 text-neutral-300 hover:border-white/25 hover:text-canvas'}`}
             style={active === i ? { background: AMBER, borderColor: AMBER } : undefined}
           >
             <span>{item.q}</span>
@@ -431,7 +431,7 @@ function QuestionMap() {
         <div className="grid gap-px overflow-hidden rounded-[16px] border border-white/10 bg-white/10 sm:grid-cols-2">
           {MAP.map((group) => (
             <div key={group.screen} className="p-4" style={{ background: SLATE }}>
-              <div className="font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-[#B39A96]">{group.screen}</div>
+              <div className="font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-neutral-400">{group.screen}</div>
               <div className="mt-2.5 flex flex-wrap gap-1.5">
                 {group.cells.map((c) => {
                   const on = q.cells.includes(c.id);
@@ -440,7 +440,7 @@ function QuestionMap() {
                       key={c.id}
                       data-metric={c.id}
                       data-active={on ? 'true' : 'false'}
-                      className={`rounded-[5px] border px-2.5 py-1.5 text-xs font-medium transition-colors ${on ? 'text-ink' : 'border-white/10 text-[#B39A96]'}`}
+                      className={`rounded-[5px] border px-2.5 py-1.5 text-xs font-medium transition-colors ${on ? 'text-ink' : 'border-white/10 text-neutral-400'}`}
                       style={on ? { background: AMBER, borderColor: AMBER } : undefined}
                     >
                       {c.label}
@@ -453,7 +453,7 @@ function QuestionMap() {
         </div>
         <div aria-live="polite" className="mt-5 rounded-[24px] border border-white/10 p-5" style={{ background: SLATE }}>
           <div className="font-mono text-[11px] uppercase tracking-[0.14em]" style={{ color: AMBER }}>Where: {q.where}</div>
-          <p className="mt-2 text-[15px] leading-relaxed text-[#EBDCD9]">{q.a}</p>
+          <p className="mt-2 text-[15px] leading-relaxed text-neutral-200">{q.a}</p>
         </div>
       </div>
     </div>
@@ -508,31 +508,31 @@ export default function AnalyticsFeature() {
         />
         <div className="relative mx-auto grid w-full max-w-6xl items-start gap-10 lg:items-center lg:gap-14 lg:grid-cols-[1fr_1fr]">
           <div>
-            <nav aria-label="Breadcrumb" className="text-xs text-[#B39A96]">
-              <Link to="/" className="text-[#B39A96] hover:text-[#FBF5F3] hover:no-underline">Home</Link>
+            <nav aria-label="Breadcrumb" className="text-xs text-neutral-400">
+              <Link to="/" className="text-neutral-400 hover:text-canvas hover:no-underline">Home</Link>
               <span aria-hidden className="mx-2">/</span>
               <span>Features</span>
               <span aria-hidden className="mx-2">/</span>
-              <span aria-current="page" className="text-[#EBDCD9]">Analytics</span>
+              <span aria-current="page" className="text-neutral-200">Analytics</span>
             </nav>
-            <Reveal instant className="mt-5 inline-flex items-center gap-2 rounded-full border border-white/10 px-3 py-1 font-mono text-[11px] uppercase tracking-[0.14em] text-[#D9C4C0]">
+            <Reveal instant className="mt-5 inline-flex items-center gap-2 rounded-full border border-white/10 px-3 py-1 font-mono text-[11px] uppercase tracking-[0.14em] text-neutral-300">
               <span className="h-1.5 w-1.5 rounded-full" style={{ background: AMBER }} aria-hidden /> Booking analytics
             </Reveal>
-            <Reveal as="h1" instant className="mt-4 font-heading text-[clamp(2.1rem,3.7vw,3.2rem)] font-extrabold leading-[1.02] tracking-[-0.03em] text-[#FBF5F3]">
+            <Reveal as="h1" instant className="mt-4 font-heading text-[clamp(2.1rem,3.7vw,3.2rem)] font-extrabold leading-[1.02] tracking-[-0.03em] text-canvas">
               Booking analytics, <span style={{ color: AMBER }}>without the spreadsheet.</span>
             </Reveal>
-            <Reveal as="p" instant delay={0.05} className="mt-4 max-w-xl text-base leading-relaxed text-[#D9C4C0] lg:text-[17px]">
+            <Reveal as="p" instant delay={0.05} className="mt-4 max-w-xl text-base leading-relaxed text-neutral-300 lg:text-[17px]">
               Earnings, paid bookings, revenue by service and your top clients, for freelancers and coaches. Every number comes straight from your bookings.
             </Reveal>
-            <Reveal instant delay={0.1} className="mt-7 flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-6">
+            <Reveal instant delay={0.1} className="mt-7 flex items-center gap-3 sm:gap-6 max-sm:[&>a:first-child]:px-4 [&_svg]:shrink-0">
               <PrimaryCta dark>Start free <ArrowRight size={16} /></PrimaryCta>
-              <a href="#questions" className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#FBF5F3] hover:no-underline hover:opacity-80">
+              <a href="#questions" className="inline-flex items-center gap-1.5 text-sm font-semibold text-canvas hover:no-underline hover:opacity-80">
                 See what it answers <ArrowRight size={15} />
               </a>
             </Reveal>
             <Reveal instant delay={0.14} className="mt-6 flex flex-wrap gap-x-6 gap-y-2">
               {HERO_TRUST.map((t) => (
-                <span key={t} className="flex items-center gap-1.5 text-[13px] text-[#B39A96]">
+                <span key={t} className="flex items-center gap-1.5 text-[13px] text-neutral-400">
                   <Check size={14} style={{ color: AMBER }} aria-hidden /> {t}
                 </span>
               ))}
@@ -614,12 +614,12 @@ export default function AnalyticsFeature() {
                   <p className="mt-1.5 text-sm leading-relaxed text-muted">{s.desc}</p>
                   <div className="mt-4 flex flex-wrap gap-1.5">
                     {s.fields.map((f) => (
-                      <span key={f} className="rounded-full border border-black/10 bg-neutral-50 px-2.5 py-0.5 font-mono text-[10px] text-[#4D3634]">{f}</span>
+                      <span key={f} className="rounded-full border border-black/10 bg-neutral-50 px-2.5 py-0.5 font-mono text-[10px] text-neutral-700">{f}</span>
                     ))}
                   </div>
                 </div>
                 {i < FLOW.length - 1 && (
-                  <span aria-hidden className="absolute right-0 top-1/2 hidden h-6 w-6 -translate-y-1/2 items-center justify-center text-[#B39A96] lg:flex">
+                  <span aria-hidden className="absolute right-0 top-1/2 hidden h-6 w-6 -translate-y-1/2 items-center justify-center text-neutral-400 lg:flex">
                     <ChevronRight size={18} />
                   </span>
                 )}
@@ -660,10 +660,10 @@ export default function AnalyticsFeature() {
       {/* ═══════════════ 6 · THE DIFFERENCE (questions it answers) ═══════════════ */}
       <section id="questions" className="scroll-mt-20 px-5 py-20 sm:px-8 lg:py-28" style={{ background: CHARCOAL, color: ON_DARK }}>
         <div className="mx-auto max-w-6xl">
-          <Reveal as="h2" className="max-w-3xl font-heading text-4xl font-extrabold leading-[1.05] tracking-tight text-[#FBF5F3] sm:text-5xl">
+          <Reveal as="h2" className="max-w-3xl font-heading text-4xl font-extrabold leading-[1.05] tracking-tight text-canvas sm:text-5xl">
             Ask it a question. <span style={{ color: AMBER }}>See where the answer lives.</span>
           </Reveal>
-          <Reveal as="p" delay={0.05} className="mt-5 max-w-2xl text-base leading-relaxed text-[#D9C4C0]">
+          <Reveal as="p" delay={0.05} className="mt-5 max-w-2xl text-base leading-relaxed text-neutral-300">
             These are the questions freelancers and coaches ask about their own business. Pick one and the metric that answers it lights up.
           </Reveal>
           <QuestionMap />
@@ -729,15 +729,15 @@ export default function AnalyticsFeature() {
       <section className="px-5 py-20 sm:px-8 lg:py-28" style={{ background: SLATE, color: ON_DARK }}>
         <div className="mx-auto grid max-w-6xl items-center gap-12 lg:grid-cols-[1.2fr_0.8fr]">
           <div>
-            <Reveal as="h2" className="font-heading text-[clamp(2.2rem,5vw,3.8rem)] font-extrabold leading-[1.02] tracking-[-0.03em] text-[#FBF5F3]">
+            <Reveal as="h2" className="font-heading text-[clamp(2.2rem,5vw,3.8rem)] font-extrabold leading-[1.02] tracking-[-0.03em] text-canvas">
               Stop guessing. <span style={{ color: AMBER }}>Read your numbers.</span>
             </Reveal>
-            <Reveal as="p" delay={0.05} className="mt-6 max-w-xl text-base leading-relaxed text-[#D9C4C0]">
+            <Reveal as="p" delay={0.05} className="mt-6 max-w-xl text-base leading-relaxed text-neutral-300">
               Set up your booking page free. Your first paid booking starts the chart.
             </Reveal>
             <Reveal delay={0.1} className="mt-9 flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-6">
               <PrimaryCta dark>Start free <ArrowRight size={16} /></PrimaryCta>
-              <Link to="/pricing" className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#FBF5F3] hover:no-underline hover:opacity-80">
+              <Link to="/pricing" className="inline-flex items-center gap-1.5 text-sm font-semibold text-canvas hover:no-underline hover:opacity-80">
                 See pricing <ArrowRight size={15} />
               </Link>
             </Reveal>
@@ -746,10 +746,10 @@ export default function AnalyticsFeature() {
             <ImgSlot slot="analytics-host-reviewing" alt="A freelancer reviewing their monthly earnings on a laptop" className="aspect-[4/3] w-full" dark />
           </Reveal>
         </div>
-        <nav aria-label="Related features" className="mx-auto mt-14 flex max-w-6xl flex-wrap gap-x-6 gap-y-2 border-t border-white/10 pt-8 text-sm text-[#B39A96]">
+        <nav aria-label="Related features" className="mx-auto mt-14 flex max-w-6xl flex-wrap gap-x-6 gap-y-2 border-t border-white/10 pt-8 text-sm text-neutral-400">
           <span className="font-mono text-[11px] uppercase tracking-[0.14em]">Works with</span>
           {RELATED.map((r) => (
-            <Link key={r.to} to={r.to} className="text-[#EBDCD9] underline decoration-white/20 underline-offset-4 hover:text-[#FBF5F3] hover:decoration-white">{r.label}</Link>
+            <Link key={r.to} to={r.to} className="text-neutral-200 underline decoration-white/20 underline-offset-4 hover:text-canvas hover:decoration-white">{r.label}</Link>
           ))}
         </nav>
       </section>

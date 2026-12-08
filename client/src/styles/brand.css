@@ -6,6 +6,11 @@
 
 /* ── tokens/colors.css ── */
 :root{
+  /* Rupy palette for mascot-themed marketing surfaces. */
+  --rupy-cream:#FBF4EA;
+  --rupy-brown:#3A1E10;
+  --rupy-orange:#E8772E;
+
   /* ── Brand base (from logo kit) ───────────────────── */
   --mt-maroon:#960D32;      /* Primary */
   --mt-maroon-dark:#7A0A28; /* Primary Dark */

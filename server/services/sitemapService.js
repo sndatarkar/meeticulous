@@ -126,6 +126,7 @@ const STATIC_ROUTES = [
   ...HELP_DOC_SLUGS.map((s) => ({ path: `/help/docs/${s}`, changefreq: 'monthly', priority: '0.4' })),
   ...FEATURE_SLUGS.map((s) => ({ path: `/features/${s}`, changefreq: 'monthly', priority: '0.7' })),
   { path: '/compare/topmate-alternative', changefreq: 'monthly', priority: '0.7' },
+  { path: '/compare/bookasloth-vs-meeticulous', changefreq: 'monthly', priority: '0.7' },
   { path: '/compare/calendly-alternative',  changefreq: 'monthly', priority: '0.7' },
   { path: '/compare/setmore-alternative',   changefreq: 'monthly', priority: '0.7' },
   { path: '/compare/acuity-alternative',    changefreq: 'monthly', priority: '0.7' },

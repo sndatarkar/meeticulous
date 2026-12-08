@@ -3,6 +3,7 @@ import usePreloader from './usePreloader';
 import { ensureGreetingFonts } from './fontLoader';
 import { resolveGreetings } from './greetings';
 import './preloader.css';
+import { DEFAULT_THEME_COLOR } from '../../utils/themeUtils';
 
 // ───────────────────────────────────────────────────────────────────────────
 // <BrandPreloader> — universal branded welcome overlay.
@@ -29,7 +30,7 @@ export default function BrandPreloader({
   variant = 'homepage',
   ready = false,
   profileName = null,
-  accentColor = '#960D32',
+  accentColor = DEFAULT_THEME_COLOR,
   minDuration,
   maxDuration,
   onDone,

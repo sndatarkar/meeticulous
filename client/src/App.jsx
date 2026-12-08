@@ -92,6 +92,7 @@ const Compare        = lazy(() => import('./pages/Compare'));
 
 // Competitor comparison pages (/compare/*, formerly /lp/*). Pages not yet rebuilt
 // still draw their own header/footer and call useHideChrome() to drop the global nav.
+const BookASlothVsMeeticulous = lazy(() => import('./pages/compare/BookASlothVsMeeticulous'));
 const TopmateVsMeeticulous = lazy(() => import('./pages/compare/TopmateVsMeeticulous'));
 const CalendlyAlternative  = lazy(() => import('./pages/compare/CalendlyAlternative'));
 const SetmoreAlternative   = lazy(() => import('./pages/compare/SetmoreAlternative'));
@@ -615,7 +616,8 @@ function App() {
   // 'default' → normal footer rules; 'minimal' → a not-found error state asked
   // for the stripped footer, forced on even when it would normally be hidden.
   const [footerMode, setFooterMode] = useState('default');
-  const chromeValue = useMemo(() => ({ setChromeHidden, setFooterMode }), []);
+  const [serviceChrome, setServiceChrome] = useState(false);
+  const chromeValue = useMemo(() => ({ setChromeHidden, setFooterMode, setServiceChrome }), []);
 
   const hideNavbar =
     chromeHidden ||
@@ -650,6 +652,7 @@ function App() {
   // footer — CTA band + legal bar only, no link columns — so checkout stays focused.
   const isBookingPage = /^\/[^/]+\/booking\/[^/]+\/?$/.test(location.pathname);
 
+  const isProductPage = /^\/[^/]+\/products?\/[^/]+(?:\/checkout)?\/*$/i.test(location.pathname);
   const hideFooter = (hideNavbar || !!user || isAuthPage) && !isBookingPage;
 
   // Support bot rides along on public + host surfaces, but not admin, onboarding,
@@ -679,12 +682,13 @@ function App() {
       {!chromeHidden && (
         <ConsentBanner variant={location.pathname.startsWith('/lp') ? 'slim' : 'full'} />
       )}
-      {!hideNavbar && <Navbar />}
+      {!hideNavbar && <Navbar compact={serviceChrome} />}
       <Suspense fallback={<PageLoader />}>
         <Routes>
           {/* Public */}
           <Route path="/" element={<Home />} />
           {/* Competitor comparison pages — live under the /compare hub. */}
+          <Route path="/compare/bookasloth-vs-meeticulous" element={<BookASlothVsMeeticulous />} />
           <Route path="/compare/topmate-alternative" element={<TopmateVsMeeticulous />} />
           <Route path="/compare/calendly-alternative" element={<CalendlyAlternative />} />
           <Route path="/compare/setmore-alternative" element={<SetmoreAlternative />} />
@@ -1091,6 +1095,7 @@ function App() {
               (slug → id → legacy slug) and replaces the URL with the canonical
               slug URL in ONE hop; the edge 301s real requests the same way. */}
           <Route path="/:profileSlug/products/:productSlug" element={<ProductPurchase />} />
+          <Route path="/:profileSlug/products/:productSlug/checkout" element={<ProductPurchase key="product-checkout" checkoutPage />} />
           <Route path="/:username/courses/:slug" element={<CoursePage />} />
           <Route path="/:profileSlug/product/:productSlug" element={<ProductPurchase />} />
           <Route path="/:username/course/:slug" element={<CoursePage />} />
@@ -1142,9 +1147,11 @@ function App() {
         </Routes>
       </Suspense>
       {!GUIDES_IN_PAGE.test(location.pathname) && <PageGuides pathname={location.pathname} />}
+      {/* The product/service chrome drops only the default footer: a not-found
+          state's minimal footer (useMinimalFooter) still renders there. */}
       {footerMode === 'minimal'
         ? !chromeHidden && !location.pathname.startsWith('/admin') && <Footer variant="minimal" />
-        : !hideFooter && <Footer variant={isBookingPage ? 'minimal' : 'full'} />}
+        : !isProductPage && !serviceChrome && !hideFooter && <Footer variant={isBookingPage ? 'minimal' : 'full'} showSignupCta={!/^\/(?:how-it-works|enterprise)\/*$/i.test(location.pathname)} />}
       </RouteErrorBoundary>
       {!hideBot && (
         <Suspense fallback={null}>

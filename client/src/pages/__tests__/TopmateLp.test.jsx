@@ -32,12 +32,15 @@ describe("TopmateVsMeeticulous (Topmate-style rebuild)", () => {
     expect(text).toMatch(/isn.t affiliated with Topmate/);
   });
 
-  it("uses single-button CTAs to /become-a-host and no email field", () => {
+  it("renders the sign-up section only in the site footer", () => {
     renderPage();
     expect(screen.queryByPlaceholderText("you@email.com")).toBeNull();
-    const ctas = screen.getAllByRole("link", { name: /start my page/i });
-    expect(ctas.length).toBeGreaterThanOrEqual(1);
-    expect(ctas.every((a) => a.getAttribute("href") === "/become-a-host")).toBe(true);
+    const footer = screen.getByRole("contentinfo");
+    expect(footer.querySelector('a[href="/compare"]')).toBeTruthy();
+    const signup = screen.getByRole("link", { name: "Get started for free" });
+    expect(footer.contains(signup)).toBe(true);
+    expect(signup.getAttribute("href")).toBe("/become-a-host");
+    expect(document.querySelectorAll('a[href="/become-a-host"]')).toHaveLength(1);
   });
 
   it("renders the creators showcase block", () => {

@@ -202,7 +202,7 @@ function ExploreFull() {
                 </button>
               )}
               <button type="submit" aria-label="Search"
-                className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-primary text-white transition-colors hover:bg-maroon-dark">
+                className="bg-primary px-5 text-white transition-colors hover:bg-ink">
                 <Search size={18} />
               </button>
             </div>
@@ -268,15 +268,15 @@ function ExploreFull() {
             ))}
           </div>
         ) : fetchError ? (
-          <div role="alert" className="rounded-[16px] border border-black/5 bg-[#F8FAFC] px-6 py-16 text-center">
+          <div role="alert" className="rounded-[16px] border border-black/5 bg-canvas px-6 py-16 text-center">
             <p className="font-heading text-lg font-bold text-ink">We couldn’t load the search results</p>
             <p className="mt-2 text-sm text-muted">The service may be temporarily unavailable. Try again in a moment.</p>
-            <button type="button" onClick={() => setRetry((attempt) => attempt + 1)} className="btn mt-5 inline-flex items-center bg-primary px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#2B0A14]">
+            <button type="button" onClick={() => setRetry((attempt) => attempt + 1)} className="btn mt-5 inline-flex items-center bg-primary px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-ink">
               Try again
             </button>
           </div>
         ) : services.length === 0 ? (
-          <div className="rounded-2xl border border-black/5 bg-[#F8FAFC] px-6 py-16 text-center">
+          <div className="rounded-2xl border border-black/5 bg-canvas px-6 py-16 text-center">
             <p className="font-heading text-lg font-bold text-ink">No services found</p>
             <p className="mt-1 text-sm text-muted">
               {q ? 'Try a different search' : 'Try a different category'} or clear your filters.
@@ -284,7 +284,7 @@ function ExploreFull() {
             {(q || category || service) && (
               <button
                 onClick={() => setSearchParams({}, { replace: true })}
-                className="btn mt-5 inline-flex items-center bg-primary px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors duration-150 hover:bg-[#2B0A14] hover:no-underline">
+                className="btn mt-5 inline-flex items-center bg-primary px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors duration-150 hover:bg-ink hover:no-underline">
                 Clear filters
               </button>
             )}
@@ -312,13 +312,13 @@ function ExploreFull() {
         <Pagination page={page} totalPages={meta.totalPages} hrefFor={hrefFor} />
 
         {/* BECOME A HOST CTA */}
-        <section className="flex flex-col items-center justify-between gap-4 rounded-2xl border border-black/5 bg-[#F8FAFC] p-8 md:flex-row">
+        <section className="flex flex-col items-center justify-between gap-4 rounded-2xl border border-black/5 bg-canvas p-8 md:flex-row">
           <div className="text-center md:text-left">
             <p className="font-heading text-xl font-bold text-ink">You could be on this page</p>
             <p className="mt-1 text-sm text-muted">Join coaches, mentors &amp; experts on Meeticulous</p>
           </div>
           <Link to="/become-a-host"
-            className="btn inline-flex shrink-0 items-center bg-primary px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors duration-150 hover:bg-[#2B0A14] hover:no-underline">
+            className="btn inline-flex shrink-0 items-center bg-primary px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors duration-150 hover:bg-ink hover:no-underline">
             Become a host →
           </Link>
         </section>
@@ -369,7 +369,7 @@ function ExploreComingSoon() {
         </p>
         <div className="flex flex-col items-center justify-center gap-3 sm:flex-row">
           <Link to="/categories"
-            className="btn inline-flex w-full items-center justify-center bg-primary px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors duration-150 hover:bg-[#2B0A14] hover:no-underline sm:w-auto">
+            className="btn inline-flex w-full items-center justify-center bg-primary px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors duration-150 hover:bg-ink hover:no-underline sm:w-auto">
             Browse Categories
           </Link>
           <Link to="/become-a-host"

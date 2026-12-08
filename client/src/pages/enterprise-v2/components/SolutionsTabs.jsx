@@ -9,13 +9,14 @@ import {
   ShieldCheck,
   Check,
 } from 'lucide-react'
+import { DEFAULT_THEME_COLOR } from '../../../utils/themeUtils';
 
 const tabs = [
   {
     id: 'scheduling',
     label: 'Scheduling',
     icon: CalendarDays,
-    color: '#960D32',
+    color: DEFAULT_THEME_COLOR,
     softColor: '#FFF4ED',
   },
   {
@@ -44,7 +45,7 @@ softColor: '#FDE7F8',
     id: 'security',
     label: 'Security',
     icon: ShieldCheck,
-    color: '#960D32',
+    color: DEFAULT_THEME_COLOR,
     softColor: '#eff6ff',
   },
   {

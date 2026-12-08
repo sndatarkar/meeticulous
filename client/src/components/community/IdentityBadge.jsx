@@ -2,6 +2,7 @@ import { useState, useRef, useEffect, useLayoutEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { Avatar } from './AuthorChip';
 import MiniProfileSheet from './MiniProfileSheet';
+import { DEFAULT_THEME_COLOR } from '../../utils/themeUtils';
 
 // Touch devices get the mini-profile bottom sheet; pointer devices keep the
 // inline popover. Evaluated once at module load (pointer type is stable enough).
@@ -14,8 +15,8 @@ const isCoarse = typeof window !== 'undefined' && window.matchMedia?.('(pointer:
 const ROLE_COLOR = {
   guest: '#8C716D',      // grey
   host: '#E0506F',       // rose
-  host_guest: '#960D32', // maroon
-  staff: '#960D32',      // maroon
+  host_guest: DEFAULT_THEME_COLOR, // maroon
+  staff: DEFAULT_THEME_COLOR,      // maroon
 };
 const ROLE_LABEL = { guest: 'Guest', host: 'Host', host_guest: 'Host & guest', staff: 'Staff' };
 
