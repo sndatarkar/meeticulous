@@ -20,7 +20,7 @@
  *   skin        — 'studio' → photoStudioSkin.jsx · 'coworking' → coworkingSkin.jsx · 'conference' → conferenceSkin.jsx · 'driving' → drivingSkin.jsx · 'freelance' → freelanceSkin.jsx · 'language' → languageSkin.jsx · 'educator' → educatorSkin.jsx · 'creator' → creatorSkin.jsx
  */
 
-import { DEFAULT_THEME_COLOR } from '../../utils/themeUtils';
+import { DEFAULT_THEME_COLOR } from '../../utils/themeUtils.js';
 
 export const V2_LANDING = {
   'driving-schools': {

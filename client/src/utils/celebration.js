@@ -1,5 +1,5 @@
 import confetti from 'canvas-confetti';
-import { DEFAULT_THEME_COLOR } from './themeUtils';
+import { DEFAULT_THEME_COLOR } from './themeUtils.js';
 
 // Brand palette only — no purple/orange (Loop & Slot). maroon · rose · pink ·
 // marigold · blush.
