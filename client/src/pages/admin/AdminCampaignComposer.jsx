@@ -13,6 +13,8 @@ import MeetDropdown from '../../components/ui/MeetDropdown';
 import toast from 'react-hot-toast';
 import { adminCampSegments, adminCampSegPreview, adminCampPreview, adminCampCreate, adminUploadImage, adminCampContacts, adminCampResolveAudience, adminCampTest } from '../../services/api';
 import { Card, Btn } from '../../components/admin/ui';
+import { confirmDialog } from '../../components/admin/ui/ConfirmDialog';
+import { SkeletonRows } from '../../components/admin/ui/Skeleton';
 
 // Palette: block type → factory for a fresh block.
 const NEW_BLOCK = {
@@ -258,10 +260,10 @@ const AdminCampaignComposer = ({ onClose }) => {
     catch { toast.error('Upload failed'); }
   }, []);
 
-  const loadStarter = (idx) => {
+  const loadStarter = async (idx) => {
     const d = STARTER_DESIGNS[idx];
     if (!d) return;
-    if (blocks.length && !window.confirm('Replace the current blocks with this layout?')) return;
+    if (blocks.length && !await confirmDialog('Replace the current blocks with this layout?')) return;
     setBlocks(JSON.parse(JSON.stringify(d.blocks)));
   };
   const addBlock = (type) => setBlocks((b) => [...b, NEW_BLOCK[type]()]);
@@ -443,7 +445,7 @@ const AdminCampaignComposer = ({ onClose }) => {
               <button onClick={() => setViewing(false)} className="adm-t3 text-lg leading-none">×</button>
             </div>
             <div className="overflow-auto">
-              {!recips ? <p className="text-xs adm-t3 p-4">Loading…</p> : (
+              {!recips ? <SkeletonRows /> : (
                 <table className="w-full text-xs">
                   <thead><tr className="text-left uppercase tracking-wide adm-t3 border-b adm-border">
                     <th className="px-4 py-2">Name</th><th className="px-4 py-2">Email</th><th className="px-4 py-2">Type</th>

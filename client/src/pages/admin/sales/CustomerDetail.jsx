@@ -7,6 +7,7 @@ import {
   Mail, Phone, MessageCircle, FileText, CheckCircle2, CalendarClock, Clock,
   MapPin, Briefcase, ExternalLink, TrendingUp,
 } from 'lucide-react';
+import { SkeletonRows } from '../../../components/admin/ui/Skeleton';
 
 /**
  * Customer 360 (audit Phase 3b) — ONE read-only screen that unifies the sales
@@ -128,7 +129,7 @@ export default function CustomerDetail() {
     return () => { alive = false; };
   }, [leadId]);
 
-  if (loading) return <div className="p-6 max-w-5xl"><p className="adm-t3">Loading…</p></div>;
+  if (loading) return <div className="p-6 max-w-5xl"><SkeletonRows /></div>;
   if (!lead) return <div className="p-6 max-w-5xl"><Card className="rounded-2xl p-10 text-center adm-t3">Customer not found.</Card></div>;
 
   const { score, temp } = leadScore(lead);

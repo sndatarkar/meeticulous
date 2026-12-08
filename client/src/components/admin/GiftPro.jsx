@@ -10,6 +10,7 @@ import {
 } from '../../services/api';
 import { Card, Btn, Badge } from './ui';
 import MeetDropdown from '../ui/MeetDropdown';
+import { SkeletonRows } from './ui/Skeleton';
 
 export const TENURES = [
   [1, '1 mo'], [2, '2 mo'], [6, '6 mo'], [12, '1 yr'], [24, '2 yr'], [60, '5 yr'],
@@ -209,7 +210,7 @@ export const GiftsTable = ({ refreshKey = 0 }) => {
         </div>
       </div>
 
-      {loading ? <p className="text-center text-sm adm-t3 py-6">Loading…</p>
+      {loading ? <SkeletonRows />
         : !rows.length ? <p className="text-center text-sm adm-t3 py-6">No gifts here.</p> : (
         <div className="overflow-x-auto">
           <table className="w-full text-[13px]">

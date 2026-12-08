@@ -7,6 +7,8 @@ import { PageHeader, Card, Btn, Badge } from '../../components/admin/ui';
 import {
   getReservedSlugs, createReservedSlug, releaseReservedSlug, checkReservedSlug,
 } from '../../services/api';
+import { confirmDialog } from '../../components/admin/ui/ConfirmDialog';
+import { SkeletonRows } from '../../components/admin/ui/Skeleton';
 
 const fmtDate = (s) => {
   if (!s) return '—';
@@ -99,7 +101,7 @@ const AdminReservedSlugs = () => {
   };
 
   const release = async (r) => {
-    if (!window.confirm(`Release the reservation for "${r.slug}"? It will become claimable again.`)) return;
+    if (!await confirmDialog(`Release the reservation for "${r.slug}"? It will become claimable again.`)) return;
     try {
       await releaseReservedSlug(r.id);
       toast.success('Reservation released');
@@ -200,7 +202,7 @@ const AdminReservedSlugs = () => {
       {/* ── Active reservations ────────────────────────────────── */}
       <h2 className="text-sm font-bold adm-t2 mb-3">Active reservations</h2>
       {loading ? (
-        <p className="adm-t3 text-sm py-10 text-center">Loading…</p>
+        <SkeletonRows />
       ) : error ? (
         <p className="adm-t3 text-sm py-10 text-center">Could not load reservations.</p>
       ) : (

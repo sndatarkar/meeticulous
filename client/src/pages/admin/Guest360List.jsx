@@ -7,6 +7,7 @@ import { useNavigate } from 'react-router-dom';
 import { adminGuest360List } from '../../services/api';
 import toast from 'react-hot-toast';
 import { PageHeader, Btn } from '../../components/admin/ui';
+import { SkeletonRows } from '../../components/admin/ui/Skeleton';
 
 const inr = (n) => `₹${Number(n || 0).toLocaleString('en-IN')}`;
 const SEARCH_ICON = 'M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z';
@@ -79,7 +80,7 @@ const Guest360List = () => {
       </div>
 
       {loading ? (
-        <div className="adm-card rounded-2xl py-12 text-center adm-t3 text-sm">Loading…</div>
+        <div className="adm-card rounded-2xl p-4"><SkeletonRows /></div>
       ) : guests.length === 0 ? (
         <div className="adm-card rounded-2xl py-12 text-center adm-t3 text-sm">No guests match this search.</div>
       ) : (

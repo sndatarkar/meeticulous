@@ -9,6 +9,7 @@ import {
 } from '../../services/api';
 import { PageHeader, Card, Btn, Badge } from '../../components/admin/ui';
 import AdminFilters from '../../components/admin/ui/AdminFilters';
+import { SkeletonRows } from '../../components/admin/ui/Skeleton';
 
 const STATUS_TONE = {
   active: 'ok', draft: 'neutral',
@@ -273,7 +274,7 @@ const AdminCommunication = () => {
                   <td className="px-4 py-2.5">{ev.has_active ? <Pill s="active" /> : <span className="text-xs text-red-500 font-semibold">none</span>}</td>
                 </tr>
               ))}
-              {events.length === 0 && <tr><td colSpan="3" className="text-center text-sm adm-t3 py-8">Loading…</td></tr>}
+              {events.length === 0 && <tr><td colSpan="3" className="text-center text-sm adm-t3 py-8"><SkeletonRows /></td></tr>}
             </tbody>
           </table>
         </div>

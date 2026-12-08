@@ -8,6 +8,7 @@ import {
   adminTestNotifSend, adminGetNotifLogs, adminRetryNotifLog,
 } from '../../services/api';
 import { PageHeader, Card, Btn, Badge } from '../../components/admin/ui';
+import { SkeletonRows } from '../../components/admin/ui/Skeleton';
 
 const Toggle = ({ on, onChange, color = 'bg-emerald-500', label }) => (
   <button onClick={onChange} type="button" role="switch" aria-checked={on} aria-label={label}
@@ -299,7 +300,7 @@ const AdminNotifications = () => {
             <Btn variant="outline" size="sm" onClick={loadLogs}>Refresh</Btn>
           </div>
           {loadingLogs ? (
-            <p className="text-center text-sm adm-t3 py-8">Loading…</p>
+            <SkeletonRows />
           ) : logs.length === 0 ? (
             <p className="text-center text-sm adm-t3 py-8">No notification logs yet.</p>
           ) : (

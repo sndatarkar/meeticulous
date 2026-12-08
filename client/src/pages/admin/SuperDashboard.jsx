@@ -7,6 +7,7 @@ import AdminInsights from './AdminInsights';
 import { PageHeader, Card, Badge } from '../../components/admin/ui';
 import { planLabel } from '../../utils/themeUtils';
 import { DEFAULT_THEME_COLOR } from '../../utils/themeUtils';
+import { SkeletonRows } from '../../components/admin/ui/Skeleton';
 
 const TABS = [
   { id: 'overview',   label: 'Overview',        to: '/super-dashboard' },
@@ -626,7 +627,7 @@ const ProvidersTab = () => {
           <Link to="/admin/providers/active" className="text-[12px] text-maroon hover:underline font-medium">View all</Link>
         </div>
         {loading ? (
-          <div className="py-10 text-center adm-t3 text-sm">Loading...</div>
+          <SkeletonRows />
         ) : providers.length === 0 ? (
           <Empty icon="building" title="No hosts yet" desc="Hosts will appear here once they register." />
         ) : (
@@ -685,7 +686,7 @@ const BookingsTab = ({ stats }) => {
           <Link to="/admin/bookings" className="text-[12px] text-maroon hover:underline font-medium">View all</Link>
         </div>
         {loading ? (
-          <div className="py-10 text-center adm-t3 text-sm">Loading...</div>
+          <SkeletonRows />
         ) : bookings.length === 0 ? (
           <Empty icon="calendar" title="No bookings yet" desc="Bookings will appear here once guests start booking." />
         ) : (

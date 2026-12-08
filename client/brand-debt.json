@@ -688,7 +688,7 @@
     "offPalette": 4
   },
   "pages/admin/AdminCategories.jsx": {
-    "offPalette": 39
+    "offPalette": 38
   },
   "pages/admin/AdminCommunication.jsx": {
     "offPalette": 4
@@ -762,7 +762,7 @@
     "offPalette": 3
   },
   "pages/admin/AdminServiceCategories.jsx": {
-    "offPalette": 59
+    "offPalette": 58
   },
   "pages/admin/AdminServices.jsx": {
     "colour": 2

@@ -17,6 +17,7 @@ import {
   CalendarClock, Clock, Plus, ArrowRight, ArrowLeft, IndianRupee, Tag, Activity, StickyNote, GitMerge, Search,
 } from 'lucide-react';
 import toast from 'react-hot-toast';
+import { SkeletonRows } from '../../../components/admin/ui/Skeleton';
 
 const MSG_TONE = { sent: 'ok', delivered: 'ok', read: 'ok', queued: 'neutral', processing: 'neutral', failed: 'danger', bounced: 'danger', skipped: 'warn' };
 const TABS = [['activity', 'Timeline'], ['messages', 'Messages'], ['notes', 'Notes'], ['followups', 'Follow-ups']];
@@ -96,7 +97,7 @@ function EnrollControl({ leadId, onDone }) {
       <Btn variant="outline" size="sm" onClick={() => setOpen((v) => !v)}>Enrol</Btn>
       {open && (
         <div className="absolute z-20 mt-1 w-60 rounded-xl adm-card shadow-lg max-h-60 overflow-auto">
-          {seqs === null ? <p className="px-3 py-2 text-[12px] adm-t3">Loading…</p>
+          {seqs === null ? <SkeletonRows />
             : seqs.length === 0 ? <p className="px-3 py-2 text-[12px] adm-t3">No active sequences. <a href="/admin/sales/sequences" className="text-maroon">Create one</a>.</p>
             : seqs.map((s) => (
               <button key={s.id} type="button" disabled={busy} onClick={() => enroll(s.id)}
@@ -228,7 +229,7 @@ export default function LeadPanel({ leadId, onChanged, onClose, variant = 'page'
     return out;
   }, [timeline]);
 
-  if (loading && !lead) return <div className="p-6"><p className="adm-t3">Loading…</p></div>;
+  if (loading && !lead) return <div className="p-6"><SkeletonRows /></div>;
   if (!lead) return <div className="p-6"><p className="adm-t3">Lead not found. <Link to="/admin/sales/leads" className="text-maroon">Back</Link></p></div>;
 
   const tagColors = colorMap(tagCatalog);
@@ -380,7 +381,7 @@ export default function LeadPanel({ leadId, onChanged, onClose, variant = 'page'
                 <>
                   <div className="fixed inset-0 z-10" onClick={() => setMoveOpen(false)} />
                   <div className="absolute z-20 mt-1 w-56 rounded-xl adm-card shadow-lg max-h-56 overflow-auto">
-                    {lists === null ? <p className="px-3 py-2 text-[12px] adm-t3">Loading…</p>
+                    {lists === null ? <SkeletonRows />
                       : lists.filter((l) => l.id !== lead.list_id).length === 0 ? <p className="px-3 py-2 text-[12px] adm-t3">No other lists.</p>
                       : lists.filter((l) => l.id !== lead.list_id).map((l) => (
                         <button key={l.id} type="button" onClick={() => moveToList(l.id)} className="w-full text-left px-3 py-2 adm-hoverable text-[13px] adm-t1">{l.name}</button>

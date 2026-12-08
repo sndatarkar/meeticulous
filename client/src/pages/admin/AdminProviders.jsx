@@ -6,6 +6,8 @@ import AdminEmptyState from '../../components/admin/AdminEmptyState';
 import SeoDrawer from '../../components/admin/SeoDrawer';
 import { PageHeader, Badge } from '../../components/admin/ui';
 import { normalizePlan, getPlanBorderLabel } from '../../utils/themeUtils';
+import { confirmDialog } from '../../components/admin/ui/ConfirmDialog';
+import { SkeletonRows } from '../../components/admin/ui/Skeleton';
 
 const PROVIDER_ICON = 'M16 21v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2M9 11a4 4 0 100-8 4 4 0 000 8M16 11l2 2 4-4';
 
@@ -218,7 +220,7 @@ const AdminProviders = () => {
   };
 
   const handleBan = async (u) => {
-    if (!window.confirm(`${u.is_banned ? 'Unban' : 'Suspend'} ${u.name}?`)) return;
+    if (!await confirmDialog(`${u.is_banned ? 'Unban' : 'Suspend'} ${u.name}?`)) return;
     try {
       await adminUpdateUser(u.id, { is_banned: !u.is_banned });
       toast.success(u.is_banned ? 'Unbanned' : 'Suspended');
@@ -227,7 +229,7 @@ const AdminProviders = () => {
   };
 
   const handleDelete = async (u) => {
-    if (!window.confirm(`Permanently delete ${u.name}? This cannot be undone.`)) return;
+    if (!await confirmDialog(`Permanently delete ${u.name}? This cannot be undone.`)) return;
     try {
       await adminDeleteUser(u.id);
       toast.success('Deleted');
@@ -273,7 +275,7 @@ const AdminProviders = () => {
       </div>
 
       {loading ? (
-        <div className="adm-card rounded-2xl py-12 text-center adm-t3 text-sm">Loading...</div>
+        <div className="adm-card rounded-2xl p-4"><SkeletonRows /></div>
       ) : providers.length === 0 ? (
         <AdminEmptyState icon={PROVIDER_ICON} iconBg="bg-blue-50" iconColor="text-blue-500"
           title={debounced ? 'No matches' : (TITLES[active] || 'No hosts')}
