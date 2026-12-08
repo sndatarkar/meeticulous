@@ -6,10 +6,10 @@
 
 /* ── tokens/colors.css ── */
 :root{
-  /* Duggu palette for mascot-themed marketing surfaces. */
-  --duggu-cream:#FBF4EA;
-  --duggu-brown:#3A1E10;
-  --duggu-orange:#E8772E;
+  /* Rupy palette for mascot-themed marketing surfaces. */
+  --rupy-cream:#FBF4EA;
+  --rupy-brown:#3A1E10;
+  --rupy-orange:#E8772E;
 
   /* ── Brand base (from logo kit) ───────────────────── */
   --mt-maroon:#960D32;      /* Primary */
