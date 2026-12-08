@@ -1,5 +1,5 @@
 ---
-last_verified: 2026-12-08
+last_verified: 2026-12-09
 verified_against: server/controllers/productController.js
 product_area: digital-products
 ---
@@ -13,8 +13,8 @@ Some hosts sell digital products — guides, templates, recordings — alongside
 Open the product on the host's page, then choose **Get it for free** or **Buy now** to open checkout.
 
 1. Enter your name, email address, WhatsApp number, and state.
-2. Enter the one-time code sent to your WhatsApp number.
-3. For a paid product, review the price, any booking fee and GST, and the total. Complete payment through Razorpay.
+2. Enter the one-time code we send to your WhatsApp and email (email is the most reliable one right now — check spam too).
+3. For a paid product, review the total — you pay the listed price, with no Platform Fee on products. Complete payment through Razorpay.
 
 Free products are ready to download after verification. Paid products are ready after payment. The download link appears in checkout, and Meeticulous emails a copy to the address you entered.
 

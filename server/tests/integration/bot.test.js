@@ -16,6 +16,8 @@ jest.mock('../../services/bot/escalationService', () => ({
   sendContactOtp: jest.fn().mockResolvedValue({ ok: true }),
   verifyContactOtp: jest.fn().mockResolvedValue({ valid: true }),
   recordRating: jest.fn().mockResolvedValue({ ok: true }),
+  recordPending: jest.fn().mockResolvedValue({ reference: 'CHAT-ABCDEF', escalationId: 'e-pending' }),
+  findPending: jest.fn().mockResolvedValue(null),
 }));
 // optionalProtect loads config/supabase at import; stub it as anonymous pass-through.
 jest.mock('../../middleware/authMiddleware', () => ({
@@ -74,7 +76,7 @@ describe('POST /api/bot/ask', () => {
     expect(escalation.recordAndNotify).not.toHaveBeenCalled();
   });
 
-  it('anonymous escalation asks for contact and does NOT email yet', async () => {
+  it('anonymous escalation is recorded at once and still offers the contact step', async () => {
     botService.askBot.mockResolvedValue({
       answer: 'handing to a human', cited_sources: [], escalate: true,
       escalateReason: 'sensitive', conversationId: UUID, messageId: UUID,
@@ -85,8 +87,11 @@ describe('POST /api/bot/ask', () => {
     expect(res.body.needsContact).toBe(true);
     expect(res.body.escalateReason).toBe('sensitive');
     expect(res.body.reference).toBeNull();
+    expect(res.body.escalationId).toBe('e-pending');
     await flush();
-    expect(escalation.recordAndNotify).not.toHaveBeenCalled(); // deferred until contact verified
+    // Recorded now (no contact yet) so a visitor who skips the contact card isn't lost.
+    expect(escalation.recordPending).toHaveBeenCalledWith(expect.objectContaining({ conversationId: UUID, reason: 'sensitive' }));
+    expect(escalation.recordAndNotify).not.toHaveBeenCalled();
   });
 });
 
@@ -126,7 +131,16 @@ describe('POST /api/bot/escalate/verify-otp', () => {
     expect(res.body.escalationId).toBe('e-1');
     expect(escalation.recordAndNotify).toHaveBeenCalledWith(expect.objectContaining({
       identity: expect.objectContaining({ contact_channel: 'email', email: 'a@b.com', contact_verified: true }),
+      existingId: null,
     }));
+  });
+
+  it('fills the contact into the handoff already recorded for this chat', async () => {
+    escalation.findPending.mockResolvedValueOnce({ id: 'e-pending' });
+    const res = await request(app).post('/api/bot/escalate/verify-otp')
+      .send({ channel: 'email', contact: 'a@b.com', otp: '123456', conversationId: UUID });
+    expect(res.status).toBe(200);
+    expect(escalation.recordAndNotify).toHaveBeenCalledWith(expect.objectContaining({ existingId: 'e-pending' }));
   });
 });
 

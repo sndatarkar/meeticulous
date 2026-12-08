@@ -24,8 +24,9 @@ const HANDLERS = {
   reschedule: {
     answer:
       "You can reschedule or cancel from **My bookings** — open the booking and choose " +
-      "Reschedule or Cancel. Any refund on a cancellation follows the host's policy shown " +
-      "at checkout.",
+      "Reschedule or Cancel. Cancelling a paid booking refunds automatically: the full " +
+      "service price 24+ hours before, half at 6–24 hours, nothing under 6 hours. Guests can " +
+      "self-reschedule when the host is on Pro; otherwise message the host to move it.",
     cards: [
       { label: 'My bookings',    action: { type: 'route', value: '/my-bookings' } },
       { label: 'How payments work', action: { type: 'send',  value: 'How do payments and invoices work?' } },
@@ -38,7 +39,7 @@ const HANDLERS = {
       "your account, a human on our team can look it up.",
     cards: [
       { label: 'How payments work', action: { type: 'send',  value: 'How do payments and invoices work?' } },
-      { label: 'Raise a ticket',    action: { type: 'route', value: '/support' } },
+      { label: 'Contact support',   action: { type: 'route', value: '/contact' } },
     ],
   },
   calendar: {

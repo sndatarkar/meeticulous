@@ -2,13 +2,14 @@ import { useEffect, useState } from 'react';
 import { PageHeader, Card } from '../../../components/admin/ui';
 import { crmReports } from '../../../services/api';
 import { rupees, STATUS_LABEL } from './salesConstants';
+import { SkeletonRows } from '../../../components/admin/ui/Skeleton';
 
 const pct = (n) => `${Number(n || 0).toFixed(1)}%`;
 
 function Kpi({ label, value, hint }) {
   return (
     <Card className="rounded-2xl p-4">
-      <p className="text-[11px] uppercase tracking-wide adm-t3">{label}</p>
+      <p className="text-[11px] adm-t3">{label}</p>
       <p className="text-2xl font-bold adm-t1 mt-1 tabular-nums">{value}</p>
       {hint && <p className="text-[11px] adm-t3 mt-1">{hint}</p>}
     </Card>
@@ -19,7 +20,7 @@ function Kpi({ label, value, hint }) {
 function BreakdownTable({ title, rows, empty }) {
   return (
     <div className="mb-6">
-      <h2 className="text-sm font-bold uppercase tracking-wide adm-t2 mb-2">{title}</h2>
+      <h2 className="text-sm font-bold adm-t2 mb-2">{title}</h2>
       <Card className="rounded-2xl overflow-hidden">
         {(!rows || rows.length === 0) ? (
           <p className="p-6 text-center adm-t3 text-[13px]">{empty || 'No data yet.'}</p>
@@ -27,7 +28,7 @@ function BreakdownTable({ title, rows, empty }) {
           <div className="overflow-x-auto">
             <table className="w-full text-[13px]">
               <thead>
-                <tr className="adm-t3 text-[11px] uppercase tracking-wide border-b border-gray-100">
+                <tr className="adm-t3 text-[11px] border-b border-gray-100">
                   <th className="text-left font-semibold px-4 py-2">Source</th>
                   <th className="text-right font-semibold px-4 py-2">Leads</th>
                   <th className="text-right font-semibold px-4 py-2">Paying</th>
@@ -62,7 +63,7 @@ export default function SalesReports() {
     crmReports().then(({ data }) => setR(data)).catch(() => setR(null)).finally(() => setLoading(false));
   }, []);
 
-  if (loading) return <div className="p-6 max-w-5xl"><PageHeader title="Reports" /><p className="adm-t3">Loading…</p></div>;
+  if (loading) return <div className="p-6 max-w-5xl"><PageHeader title="Reports" /><SkeletonRows /></div>;
   if (!r) return <div className="p-6 max-w-5xl"><PageHeader title="Reports" /><Card className="rounded-2xl p-10 text-center adm-t3">Could not load reports.</Card></div>;
 
   const t = r.totals || {};
@@ -82,7 +83,7 @@ export default function SalesReports() {
 
       {/* Funnel */}
       <div className="mb-6">
-        <h2 className="text-sm font-bold uppercase tracking-wide adm-t2 mb-2">Funnel</h2>
+        <h2 className="text-sm font-bold adm-t2 mb-2">Funnel</h2>
         <Card className="rounded-2xl p-4 space-y-2">
           {(r.funnel || []).map((f) => (
             <div key={f.status} className="flex items-center gap-3">
@@ -112,7 +113,7 @@ export default function SalesReports() {
 
       {/* Timing */}
       <div className="mb-2">
-        <h2 className="text-sm font-bold uppercase tracking-wide adm-t2 mb-2">Lead → customer time</h2>
+        <h2 className="text-sm font-bold adm-t2 mb-2">Lead → customer time</h2>
         <Card className="rounded-2xl p-4">
           {!ttc ? (
             <p className="adm-t3 text-[13px]">No converted leads with timestamps yet.</p>

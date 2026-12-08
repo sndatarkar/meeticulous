@@ -197,6 +197,7 @@ const ProfileSetupV2 = lazy(() => import('./pages/ProfileSetupV2'));
 // Grow (Kept): one section with tabs — Overview · Your page · Reviews · Refer & earn · Community.
 const GrowOverview = lazy(() => import('./pages/grow/GrowOverview'));
 const GrowYourPage = lazy(() => import('./pages/grow/YourPage'));
+const GrowBadges = lazy(() => import('./pages/grow/GrowBadges'));
 const GrowCommunity = lazy(() => import('./pages/grow/GrowCommunity'));
 const UpgradePlanV2  = lazy(() => import('./pages/UpgradePlanV2'));
 const KycHomeV2      = lazy(() => import('./pages/kyc/KycHomeV2'));
@@ -486,6 +487,10 @@ function TestimonialsRoute() {
 function GrowHomeRoute() {
   const { flags } = useFeatureFlags();
   return flags.dashboard_v2 ? <GrowOverview /> : <Navigate to="/dashboard/testimonials" replace />;
+}
+function GrowBadgesRoute() {
+  const { flags } = useFeatureFlags();
+  return flags.dashboard_v2 ? <GrowBadges /> : <Navigate to="/dashboard/testimonials" replace />;
 }
 function GrowPageRoute() {
   const { flags } = useFeatureFlags();
@@ -865,6 +870,7 @@ function App() {
           <Route path="/dashboard/testimonials" element={<DashboardWrapper><TestimonialsRoute /></DashboardWrapper>} />
           <Route path="/dashboard/grow" element={<DashboardWrapper><GrowHomeRoute /></DashboardWrapper>} />
           <Route path="/dashboard/grow/page" element={<DashboardWrapper><GrowPageRoute /></DashboardWrapper>} />
+          <Route path="/dashboard/grow/badges" element={<DashboardWrapper><GrowBadgesRoute /></DashboardWrapper>} />
           <Route path="/dashboard/upgrade" element={<DashboardWrapper><UpgradeRoute /></DashboardWrapper>} />
           <Route path="/dashboard/payments/payouts" element={<DashboardWrapper><PayoutsRoute /></DashboardWrapper>} />
           <Route path="/dashboard/referrals" element={<DashboardWrapper><ReferralsRoute /></DashboardWrapper>} />

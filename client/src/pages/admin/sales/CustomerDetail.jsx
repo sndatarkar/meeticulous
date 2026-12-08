@@ -7,6 +7,7 @@ import {
   Mail, Phone, MessageCircle, FileText, CheckCircle2, CalendarClock, Clock,
   MapPin, Briefcase, ExternalLink, TrendingUp,
 } from 'lucide-react';
+import { SkeletonRows } from '../../../components/admin/ui/Skeleton';
 
 /**
  * Customer 360 (audit Phase 3b) — ONE read-only screen that unifies the sales
@@ -47,7 +48,7 @@ function Attribution({ lead }) {
   const utm = [lead.utm_source, lead.utm_medium, lead.utm_campaign].filter(Boolean).join(' / ');
   return (
     <Card className="rounded-2xl p-4">
-      <h3 className="text-[11px] uppercase tracking-wide adm-t3 mb-3 font-semibold">Attribution</h3>
+      <h3 className="text-[11px] adm-t3 mb-3 font-semibold">Attribution</h3>
       <div className="space-y-1.5">
         <Row icon={TrendingUp} label="Source" value={lead.source} />
         <Row icon={TrendingUp} label="UTM" value={utm || null} />
@@ -71,7 +72,7 @@ function Account({ host, billing, profileId }) {
   return (
     <Card className="rounded-2xl p-4">
       <div className="flex items-center justify-between mb-3">
-        <h3 className="text-[11px] uppercase tracking-wide adm-t3 font-semibold">Account &amp; money</h3>
+        <h3 className="text-[11px] adm-t3 font-semibold">Account &amp; money</h3>
         <Link to={`/admin/host360/${profileId}`} className="text-[11px] text-maroon inline-flex items-center gap-1">Host 360 <ExternalLink size={11} /></Link>
       </div>
       <div className="grid grid-cols-2 gap-3 mb-3">
@@ -128,7 +129,7 @@ export default function CustomerDetail() {
     return () => { alive = false; };
   }, [leadId]);
 
-  if (loading) return <div className="p-6 max-w-5xl"><p className="adm-t3">Loading…</p></div>;
+  if (loading) return <div className="p-6 max-w-5xl"><SkeletonRows /></div>;
   if (!lead) return <div className="p-6 max-w-5xl"><Card className="rounded-2xl p-10 text-center adm-t3">Customer not found.</Card></div>;
 
   const { score, temp } = leadScore(lead);
@@ -155,7 +156,7 @@ export default function CustomerDetail() {
         {/* Left: identity + attribution + account */}
         <div className="space-y-4">
           <Card className="rounded-2xl p-4">
-            <h3 className="text-[11px] uppercase tracking-wide adm-t3 mb-3 font-semibold">Identity</h3>
+            <h3 className="text-[11px] adm-t3 mb-3 font-semibold">Identity</h3>
             <div className="space-y-1.5">
               <Row icon={Phone} label="Phone" value={lead.phone} />
               <Row icon={Mail} label="Email" value={lead.email} />
@@ -176,7 +177,7 @@ export default function CustomerDetail() {
 
         {/* Right: unified timeline */}
         <Card className="rounded-2xl p-4">
-          <h3 className="text-[11px] uppercase tracking-wide adm-t3 mb-3 font-semibold">Timeline</h3>
+          <h3 className="text-[11px] adm-t3 mb-3 font-semibold">Timeline</h3>
           {timeline.length === 0 ? (
             <p className="text-[13px] adm-t3">No activity yet.</p>
           ) : (

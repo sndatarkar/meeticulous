@@ -1,3 +1,9 @@
+---
+last_verified: 2026-12-09
+verified_against: server/controllers/bookingController.js, client/src/pages/CustomerProfile.jsx
+product_area: trust
+---
+
 # Is my payment and data safe?
 
 ## Payments
@@ -12,12 +18,21 @@ The price shown when you book is locked at that moment. If a host changes their 
 
 ## Your data
 
-Your account and booking information are used to run your bookings and send you confirmations — not sold. See the [privacy policy](/privacy) for the full detail on what's collected and how it's handled.
+Your account and booking information are used to run your bookings and send you confirmations — **never sold**. See the [privacy policy](/privacy) for the full detail on what's collected and how it's handled.
+
+## Who sees my details?
+
+When you book, the host sees your **name, email, phone number, booking time, and any notes** you add.
+
+- Hosts on **Starter** see your phone number only from **15 minutes before** the session.
+- Hosts on **Pro** keep your details in their client book and can export them.
+
+Nobody else sees them, and your data is never sold.
 
 ## Can I delete my account or my data?
 
-Yes — reach us from the [Help](/help) page and we'll handle account and data-deletion requests. One thing to know: your **booking history can't be erased** while the bookings themselves stand, because both you and the host need an accurate record of what was booked and paid. If you'd rather stop receiving marketing emails, you can opt out any time from the link in any such email or your email preferences — that's separate from deleting your account.
+There's no self-serve delete button. Email **team@meeticulous.com** from your registered email address and we'll handle it. One thing to know: tax and invoice records are kept, because the law requires them, and both you and the host need an accurate record of what was booked and paid. If you'd rather stop receiving marketing emails, you can opt out any time from the link in any such email or your email preferences — that's separate from deleting your account. See [Deleting your account](/help/docs/deleting-your-account).
 
 ## Something looks wrong
 
-If you ever see a charge you don't recognize or a booking that doesn't look right, contact us from the [Help](/help) page with the details and we'll investigate — payment discrepancies are treated as a priority, not a routine query.
+If you ever see a charge you don't recognize or a booking that doesn't look right, contact us from the [Help](/help) page or email team@meeticulous.com with the details and we'll investigate — payment discrepancies are treated as a priority, not a routine query.

@@ -16,7 +16,8 @@ const PILL_VOCAB = {
   how:      { label: 'How booking works',       action: { type: 'send',  value: 'How do I book a service?' } },
   payments: { label: 'Payments & refunds',      action: { type: 'send',  value: 'How do payments and refunds work?' } },
   host:     { label: 'Become a host',           action: { type: 'send',  value: 'How do I become a host?' } },
-  ticket:   { label: 'Create a support ticket', action: { type: 'route', value: '/support' } },
+  // /contact, not /support — /support is a "Coming soon" placeholder (2026-12-09 review).
+  ticket:   { label: 'Contact support', action: { type: 'route', value: '/contact' } },
 };
 
 // Sources where the only sensible next action is a human handoff.

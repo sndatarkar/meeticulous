@@ -1,6 +1,6 @@
 ---
-last_verified: 2026-08-31
-verified_against: server/controllers/authController.js
+last_verified: 2026-12-09
+verified_against: server/controllers/authController.js, client/src/pages/CustomerProfile.jsx
 product_area: profile
 ---
 
@@ -8,11 +8,11 @@ product_area: profile
 
 ## Updating your details
 
-Sign in with your phone, then open **[Profile](/user/profile)** in your guest area (under your account menu at `/user`) to update your **name, phone number, profile photo, and date of birth**.
+Sign in with your phone, then open **[Profile](/user/profile)** in your guest area (under your account menu at `/user`) to update your **name, profile photo, and date of birth**.
 
-Your **email address can't be changed** — it's tied to how you sign in, so it's shown but read-only. If it's wrong, contact Support from the [Help](/help) page.
+Your **phone number and email address are read-only** — your phone is your sign-in identity, and both are tied to your booking history. If either is wrong or has changed, email **team@meeticulous.com** and we'll update it for you.
 
-Keeping your phone number current matters — that's where your booking confirmations and reminders go. Your guest area (`/user`) also holds your **bookings, invoices, reviews, and loyalty** in one place.
+Keeping your contact details current matters — that's where your booking confirmations and reminders go. Your guest area (`/user`) also holds your **bookings, invoices, reviews, and loyalty** in one place.
 
 *(Note: the details above are your guest account. The rest of this page covers the **Host Profile** — your public business page — which is separate and edited from your host dashboard.)*
 
