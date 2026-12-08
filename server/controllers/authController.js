@@ -14,6 +14,7 @@ const crypto = require("crypto");
 const bcrypt = require("bcryptjs");
 const { encrypt: encryptToken, decrypt: decryptToken } = require("../utils/cryptoTokens");
 const profileSecrets = require("../utils/profileSecrets");
+const { throwawayPassword } = require("../utils/throwawayPassword");
 const planService = require("../services/planService");
 const inviteService = require("../services/inviteService");
 const { SAFETY_KEYS } = require("../config/featureRegistry");
@@ -250,7 +251,7 @@ const ensureGuestProfile = async (email, name = "Guest") => {
   let userId = null;
   const { data: created, error: createErr } = await supabaseAdmin.auth.admin.createUser({
     email: normalizedEmail,
-    password: `tmp_${Date.now()}_${Math.random().toString(36).slice(2)}`,
+    password: throwawayPassword(),
     email_confirm: true,
     user_metadata: { name: guestName },
   });
@@ -800,7 +801,7 @@ const googleCallback = async (req, res) => {
         const { data: created, error: createErr } =
           await supabaseAdmin.auth.admin.createUser({
             email: googleEmail,
-            password: `goog_${Date.now()}_${Math.random().toString(36).slice(2)}`,
+            password: throwawayPassword(),
             email_confirm: true,
             user_metadata: { name: googleUser.name || googleEmail.split("@")[0] },
           });
@@ -1149,7 +1150,7 @@ const findOrCreateProfileByPhone = async (normalizedPhone) => {
   const digits = String(normalizedPhone).replace(/\D/g, "");
   const { data: created } = await supabaseAdmin.auth.admin.createUser({
     email,
-    password: `tmp_${Date.now()}_${Math.random().toString(36).slice(2)}`,
+    password: throwawayPassword(),
     email_confirm: true,
     user_metadata: { name: "Guest" },
   });
