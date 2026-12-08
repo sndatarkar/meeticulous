@@ -13,13 +13,7 @@ const { isBlocked } = require('../utils/adultContentFilter');
 // characters (% and _) in the slug are treated literally. isValidSlug()
 // already blocks those characters upstream; this is defence-in-depth.
 async function usernameExists(slug) {
-  const normalized = String(slug).toLowerCase().trim();
-  const { data } = await supabaseAdmin
-    .from('username_history')
-    .select('id')
-    .eq('username', normalized)
-    .maybeSingle();
-  return !!data;
+  return !!(await usernameOwner(slug));
 }
 
 // Returns the user_id that owns a given username (current OR historical),
@@ -32,7 +26,16 @@ async function usernameOwner(slug) {
     .select('user_id')
     .eq('username', normalized)
     .maybeSingle();
-  return data?.user_id ?? null;
+  if (data?.user_id) return data.user_id;
+  // History was never backfilled for pre-v3.17 accounts (see resolve() below),
+  // so a history miss is not "free": fall back to the profiles cache. Without
+  // this the live check said "available" and the save then failed as taken.
+  const { data: profile } = await supabaseAdmin
+    .from('profiles')
+    .select('id')
+    .eq('username', normalized)
+    .maybeSingle();
+  return profile?.id ?? null;
 }
 
 // Resolve a slug to its owner + the owner's CURRENT username.
