@@ -106,7 +106,7 @@ function metaMatchFromReq(req) {
   if (!req) return {};
   let fbc = readCookie(req, '_fbc');
   const fbclid = (req.query && req.query.fbclid) || (req.body && req.body.fbclid);
-  if (!fbc && fbclid) fbc = `fb.1.${Math.floor(Date.now() / 1000)}.${fbclid}`;
+  if (!fbc && fbclid) fbc = `fb.1.${Date.now()}.${fbclid}`; // Meta: click time in ms
   return {
     ip: getClientIp(req) || req.ip,
     userAgent: req.headers && req.headers['user-agent'],
