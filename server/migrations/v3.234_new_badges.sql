@@ -13,7 +13,7 @@
 -- Idempotent. Rollback:
 --   DELETE FROM badges WHERE slug IN ('custom-domain-email','one-year-host',
 --     'two-year-host','featured-testimonial','five-star-host');   -- cascades rules/awards
---   UPDATE badges SET image_url = '' WHERE slug = 'vendor-of-the-month';
+--   UPDATE badges SET name = 'Vendor of the Month', image_url = '' WHERE slug = 'vendor-of-the-month';
 
 INSERT INTO badges (name, slug, description, image_url, category_id, badge_type, is_negative, is_bas_team, status, rule_logic)
 SELECT v.name, v.slug, v.description,
@@ -25,7 +25,7 @@ SELECT v.name, v.slug, v.description,
     ('1 Year on Meeticulous',   'one-year-host',       'Has been hosting on Meeticulous for a year.',          'first-year-medal'),
     ('2 Years on Meeticulous',  'two-year-host',       'Has been hosting on Meeticulous for two years.',       'second-anniversary-cake'),
     ('Featured Testimonial',    'featured-testimonial','Their review of Meeticulous is on our testimonials page.', 'heart-chat'),
-    ('Five-Star Host',          'five-star-host',      'Rated 4.8 or higher across at least 10 reviews.',      'five-stars-ring')
+    ('Five-Star Host',          'five-star-host',      'At least 10 reviews, every one of them five stars.',      'five-stars-ring')
   ) AS v(name, slug, description, icon)
  WHERE NOT EXISTS (SELECT 1 FROM badges b WHERE b.slug = v.slug);
 
@@ -42,11 +42,16 @@ SELECT b.id, r.field, r.op, r.val, 0
     ('one-year-host',        'account_age_days',        '<',  '730'),
     ('two-year-host',        'account_age_days',        '>=', '730'),
     ('featured-testimonial', 'featured_testimonial',    '=',  '1'),
-    ('five-star-host',       'avg_rating',              '>=', '4.8'),
-    ('five-star-host',       'review_count',            '>=', '10')
+    -- Perfect record: 10+ five-star reviews and an average of exactly 5.
+    ('five-star-host',       'five_star_reviews',       '>=', '10'),
+    ('five-star-host',       'avg_rating',              '>=', '5')
   ) AS r(slug, field, op, val)
   JOIN badges b ON b.slug = r.slug;
 
+-- Rename to "Host of the Month" (slug kept: existing awards + links stay valid).
 UPDATE badges
-   SET image_url = 'https://spquowzrefozmrzoszkf.supabase.co/storage/v1/object/public/images/badges/winged-star.png'
- WHERE slug = 'vendor-of-the-month' AND COALESCE(image_url, '') = '';
+   SET name = 'Host of the Month',
+       image_url = CASE WHEN COALESCE(image_url, '') = ''
+         THEN 'https://spquowzrefozmrzoszkf.supabase.co/storage/v1/object/public/images/badges/winged-star.png'
+         ELSE image_url END
+ WHERE slug = 'vendor-of-the-month';
