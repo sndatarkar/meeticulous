@@ -49,9 +49,32 @@ function fromUrl() {
   } catch { return null; }
 }
 
+// Meta click id → first-party `_fbc` cookie, in Meta's own format
+// (fb.1.<click ms>.<fbclid>). The pixel sets this cookie too, but only after
+// Marketing consent, so most ad visitors had none and server conversions
+// (trackServer → CAPI reads `_fbc` off the same-origin /api request) reached Meta
+// with no click id: the low "fbc coverage" Events Manager warns about. This is
+// what Meta's Parameter Builder SDK does, minus the SDK. Last click wins (Meta's
+// rule); the same fbclid again keeps its original click time; 90-day life.
+export function fbcFrom(fbclid, nowMs, existing) {
+  if (!fbclid || !/^[\w-]{1,500}$/.test(fbclid)) return null;
+  if (existing && existing.split('.').slice(3).join('.') === fbclid) return null;
+  return `fb.1.${nowMs}.${fbclid}`;
+}
+
+function captureFbc() {
+  try {
+    const fbclid = new URLSearchParams(window.location.search).get('fbclid');
+    const existing = (document.cookie.match(/(?:^|;\s*)_fbc=([^;]+)/) || [])[1];
+    const fbc = fbcFrom(fbclid, Date.now(), existing);
+    if (fbc) document.cookie = `_fbc=${fbc}; max-age=7776000; path=/; SameSite=Lax; Secure`;
+  } catch { /* cookies blocked — no-op */ }
+}
+
 // Call once on app load. Stores the FIRST utm-tagged touch and never overwrites
 // it — so the acquisition source survives later untagged navigation.
 export function captureAttribution() {
+  captureFbc();
   try {
     if (readStore()) return;            // first touch already recorded
     const att = fromUrl();
