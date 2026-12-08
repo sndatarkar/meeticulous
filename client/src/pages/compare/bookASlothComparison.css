@@ -1,32 +1,32 @@
 .book-a-sloth-comparison {
-  --duggu-tint: color-mix(in srgb, var(--duggu-orange) 14%, var(--duggu-cream));
-  --mt-maroon: var(--duggu-brown);
-  --color-ink: var(--duggu-brown);
-  --bg-page: var(--duggu-cream);
-  --bg-sunken: var(--duggu-tint);
-  --bg-blush: var(--duggu-tint);
-  --bg-brand: var(--duggu-brown);
-  --fg-1: var(--duggu-brown);
-  --fg-brand: var(--duggu-brown);
-  --fg-on-brand: var(--duggu-cream);
-  --fg-on-brand-2: var(--duggu-tint);
-  --border-1: color-mix(in srgb, var(--duggu-brown) 18%, var(--duggu-cream));
-  --border-2: color-mix(in srgb, var(--duggu-brown) 28%, var(--duggu-cream));
-  --border-strong: var(--duggu-brown);
-  --border-brand: var(--duggu-brown);
-  --action-primary: var(--duggu-brown);
-  --action-primary-hover: color-mix(in srgb, var(--duggu-brown) 87%, var(--duggu-orange));
-  --action-primary-press: color-mix(in srgb, var(--duggu-brown) 75%, var(--duggu-orange));
-  --action-secondary-hover: var(--duggu-tint);
-  --focus-ring-color: var(--duggu-brown);
-  --focus-ring: 0 0 0 3px var(--duggu-brown);
+  --rupy-tint: color-mix(in srgb, var(--rupy-orange) 14%, var(--rupy-cream));
+  --mt-maroon: var(--rupy-brown);
+  --color-ink: var(--rupy-brown);
+  --bg-page: var(--rupy-cream);
+  --bg-sunken: var(--rupy-tint);
+  --bg-blush: var(--rupy-tint);
+  --bg-brand: var(--rupy-brown);
+  --fg-1: var(--rupy-brown);
+  --fg-brand: var(--rupy-brown);
+  --fg-on-brand: var(--rupy-cream);
+  --fg-on-brand-2: var(--rupy-tint);
+  --border-1: color-mix(in srgb, var(--rupy-brown) 18%, var(--rupy-cream));
+  --border-2: color-mix(in srgb, var(--rupy-brown) 28%, var(--rupy-cream));
+  --border-strong: var(--rupy-brown);
+  --border-brand: var(--rupy-brown);
+  --action-primary: var(--rupy-brown);
+  --action-primary-hover: color-mix(in srgb, var(--rupy-brown) 87%, var(--rupy-orange));
+  --action-primary-press: color-mix(in srgb, var(--rupy-brown) 75%, var(--rupy-orange));
+  --action-secondary-hover: var(--rupy-tint);
+  --focus-ring-color: var(--rupy-brown);
+  --focus-ring: 0 0 0 3px var(--rupy-brown);
 }
 
 .book-a-sloth-comparison :is(.mt-btn--secondary, .mt-btn--ghost):active {
-  --_bg: var(--duggu-tint);
+  --_bg: var(--rupy-tint);
 }
 
 .book-a-sloth-comparison .mt-badge--brand {
-  background: var(--duggu-tint);
-  color: var(--duggu-brown);
+  background: var(--rupy-tint);
+  color: var(--rupy-brown);
 }

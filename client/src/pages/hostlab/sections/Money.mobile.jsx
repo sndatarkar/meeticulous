@@ -5,6 +5,7 @@ import toast from 'react-hot-toast';
 import { Button } from '../../../components/dashboard/ui';
 import { Drawer, Panel, StatusPill, SubPageHeader, fmtDayFull, inr } from '../labUi';
 import { AreaChart } from '../intelUi';
+import { DEFAULT_THEME_COLOR } from '../../../utils/themeUtils';
 import { SUBPAGES } from '../nav';
 import mock from '../mockData';
 import './money.mobile.css';
@@ -59,7 +60,7 @@ function Earnings({ periods, windowFor }) {
         action={<Button size="sm" variant="ghost" onClick={exportNotice}><ArrowDownToLine size={14} /> Export</Button>}>
         <div className="earnings-mobile-chart">
           {cur.length > 0 && <div className="earnings-chart-latest"><span>{cur.at(-1).month} revenue</span><strong>{inr(cur.at(-1).revenue)}</strong></div>}
-          <AreaChart key={period} id="earnings-months" data={cur.map(({ month, revenue }) => ({ label: month, value: revenue }))} height={113} color="#960d32" showAxes />
+          <AreaChart key={period} id="earnings-months" data={cur.map(({ month, revenue }) => ({ label: month, value: revenue }))} height={113} color={DEFAULT_THEME_COLOR} showAxes />
         </div>
       </Panel>
       <Panel className="earnings-insight-card earnings-rank-card" title="What earns the most" subtitle="Last 30 days">

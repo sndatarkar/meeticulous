@@ -11,6 +11,8 @@ import {
   resendProductLink,
 } from "../services/api";
 import { useAuth } from "../context/AuthContext";
+import MeetDropdown from "../components/ui/MeetDropdown";
+import { INDIAN_STATES } from "../lib/indianStates";
 import { analytics, EVENTS, gaClientId } from "../services/analytics";
 import useUtm from "../hooks/useUtm";
 import { applyProfileTheme, DEFAULT_THEME_COLOR, getContrastRatio, isValidHex, shadeHex } from "../utils/themeUtils";
@@ -377,12 +379,7 @@ const ProductPurchase = ({ checkoutPage = false }) => {
     return <Navigate to={`${productPathFor(username, product.slug)}${checkoutPage ? "/checkout" : ""}${search}`} replace />;
   }
 
-  const isKitPreview = import.meta.env.DEV
-    && username === "aastha-nikhare"
-    && product.slug === "ui-component-kit";
-  const description = product.description?.trim() || (isKitPreview
-    ? "A starter kit for building consistent web and app interfaces. Use the examples to explore how common controls, content blocks, and layouts fit together.\n\nSample contents\n- Buttons, text fields, and selection controls\n- Cards, navigation, and empty-state patterns\n- Examples of spacing, typography, and component states"
-    : "");
+  const overview = product.description?.trim() || "";
   const host = product.profiles;
   const hostName = host?.name || username;
   const productType = TYPE_LABELS[product.type] || TYPE_LABELS.other;
@@ -401,9 +398,6 @@ const ProductPurchase = ({ checkoutPage = false }) => {
   const updated = updatedLabel(product.updated_at);
   const canonical = `${SITE_URL}${productPath}`;
   const isPreview = searchParams.get("preview") === "1";
-  const [overview, included] = isKitPreview && !product.description?.trim()
-    ? description.split("\n\nSample contents\n")
-    : [description, ""];
 
 
   return (
@@ -675,18 +669,18 @@ const ProductPurchase = ({ checkoutPage = false }) => {
                       </p>
                     </div>
                     <div>
-                      <label htmlFor="product-state" className="block text-sm font-medium mb-1">
+                      <label className="block text-sm font-medium mb-1">
                         State <span aria-hidden="true" className="text-error-fg">*</span>
                       </label>
-                      <input
-                        type="text"
-                        id="product-state"
-                        autoComplete="address-level1"
-                        placeholder="Enter your state"
+                      {/* Canonical list, not free text: the server drops any state name it
+                          can't resolve, which would silently move the invoice's place of supply. */}
+                      <MeetDropdown
+                        ariaLabel="State"
+                        placeholder="Select state"
+                        searchable
                         value={buyerState}
-                        onChange={(e) => setBuyerState(e.target.value)}
-                        className="fb-input"
-                        required
+                        onChange={setBuyerState}
+                        options={INDIAN_STATES.map((s) => ({ value: s.name, label: s.name }))}
                       />
                     </div>
                   </div>
@@ -1037,15 +1031,9 @@ const ProductPurchase = ({ checkoutPage = false }) => {
               </section>
               <section id="product-included" className="scroll-mt-32 py-6">
                 <h2 className="font-heading text-2xl font-extrabold">What's included</h2>
-                {included ? (
-                  <ul className="mt-3 list-disc space-y-1 pl-5 text-sm leading-relaxed text-neutral-700">
-                    {included.split("\n").map((item) => <li key={item}>{item.replace(/^- /, "")}</li>)}
-                  </ul>
-                ) : (
-                  <p className="mt-3 text-sm leading-relaxed text-neutral-700">
-                    A downloadable copy of {product.title}.
-                  </p>
-                )}
+                <p className="mt-3 text-sm leading-relaxed text-neutral-700">
+                  A downloadable copy of {product.title}.
+                </p>
                 <dl className="mt-4 grid grid-cols-1 divide-y divide-rose-100 rounded-xl border border-maroon-100 bg-[var(--profile-accent-light)] sm:grid-cols-3 sm:divide-x sm:divide-y-0">
                   {[
                     { label: "Format", value: productType, Icon: FileText },
