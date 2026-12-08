@@ -100,7 +100,7 @@ function RoleAside({ job, mailto }) {
         <a href={mailto} className="job-detail__email"><Mail size={15} aria-hidden="true" /> Apply by email</a>
         <p>Questions? Write to <a href={`mailto:${HIRING_EMAIL}`}>{HIRING_EMAIL}</a></p>
       </div>
-      <div className="job-detail__team-note"><img src="/about/mascot-purple.png" alt="" width="100" height="100" loading="lazy" /><strong>Small team.<br />Real ownership.</strong><p>Build something useful for people who make a living doing what they love.</p></div>
+      <div className="job-detail__team-note"><img src="/about/mascot-tara.png" alt="" width="100" height="100" loading="lazy" /><strong>Small team.<br />Real ownership.</strong><p>Build something useful for people who make a living doing what they love.</p></div>
     </aside>
   );
 }

@@ -23,19 +23,19 @@ const indexBranches = (nav) => {
   return map;
 };
 
-const DANGER = 'var(--adm-danger, #DC2626)';
+const DANGER = 'var(--adm-danger)';
 
 // One row: a branch (button that pushes) or a leaf (Link that navigates).
 const NavRow = ({ node, area, pathname, counts, onNavigate, onOpen }) => {
   const isBranch = !!node.children;
   const active = !isBranch && itemActive(pathname, node);
   const count = rollupBadge(node, counts);
-  const cls = `w-full flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-[13.5px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#960D32]/50 ${active ? 'font-semibold' : 'text-gray-300 hover:text-gray-100 hover:bg-white/[0.04]'}`;
+  const cls = `w-full flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-[13.5px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[3px] focus-visible:ring-[var(--mt-rose)]/40 ${active ? 'font-semibold' : 'text-white/80 hover:text-white hover:bg-white/[0.06]'}`;
 
   const icon = node.icon
     ? <Ic d={IC[node.icon]} size={16} strokeWidth={active ? 2.1 : 1.75}
-        style={active ? { color: area.color } : undefined}
-        className={active ? '' : 'text-gray-500'} />
+        style={active ? { color: 'var(--pink-400)' } : undefined}
+        className={active ? '' : 'text-white/50'} />
     : <span className="w-[14px] flex-shrink-0" aria-hidden="true" />; // L3 leaf: keep indent, drop glyph
 
   const inner = (
@@ -45,7 +45,7 @@ const NavRow = ({ node, area, pathname, counts, onNavigate, onOpen }) => {
       {isBranch ? (
         <>
           {count > 0 && <span className="w-[7px] h-[7px] rounded-full flex-shrink-0" style={{ background: DANGER }} />}
-          <Ic d={IC.chevR} size={15} className="text-gray-500 flex-shrink-0" />
+          <Ic d={IC.chevR} size={15} className="text-white/40 flex-shrink-0" />
         </>
       ) : count > 0 && (
         <span className="min-w-[18px] h-[18px] px-1 flex items-center justify-center rounded-full text-[10px] font-bold text-white flex-shrink-0" style={{ background: DANGER }}>
@@ -58,7 +58,7 @@ const NavRow = ({ node, area, pathname, counts, onNavigate, onOpen }) => {
   if (isBranch) return <button type="button" onClick={() => onOpen(node.key)} className={cls}>{inner}</button>;
   return (
     <Link to={node.to} onClick={onNavigate} aria-current={active ? 'page' : undefined}
-      className={cls} style={active ? { background: `${area.color}1f`, color: area.color } : undefined}>
+      className={cls} style={active ? { background: 'rgba(255,159,176,0.14)', color: 'var(--pink-200)' } : undefined}>
       {inner}
     </Link>
   );
@@ -69,13 +69,13 @@ const Panel = ({ node, area, isRoot, pathname, counts, onNavigate, onOpen, onBac
   let lastGroup = null;
   return (
     <div className="adm-stack-panel absolute inset-0 flex flex-col overflow-y-auto" style={{ scrollbarWidth: 'thin' }}>
-      <div className="h-11 flex items-center gap-1.5 px-1.5 flex-shrink-0 sticky top-0 z-[1] bg-[#17171A]">
+      <div className="h-11 flex items-center gap-1.5 px-1.5 flex-shrink-0 sticky top-0 z-[1] bg-[var(--maroon-900)]">
         {isRoot ? (
-          <span className="px-2 text-[11px] font-bold tracking-[0.14em] uppercase text-gray-500 select-none">Meeticulous Admin</span>
+          <span className="px-2 text-[11px] font-bold tracking-[0.14em] uppercase text-white/50 select-none">Meeticulous Admin</span>
         ) : (
           <>
             <button type="button" onClick={onBack} aria-label="Back"
-              className="w-[30px] h-[30px] rounded-lg flex items-center justify-center text-gray-400 hover:text-white hover:bg-white/[0.06] transition-colors">
+              className="w-[30px] h-[30px] rounded-lg flex items-center justify-center text-white/60 hover:text-white hover:bg-white/[0.06] transition-colors">
               <Ic d={IC.chevL} size={17} strokeWidth={2.1} />
             </button>
             <span className="text-[13px] font-bold text-white truncate" style={{ fontFamily: "'Poppins',sans-serif" }}>{node.label}</span>
@@ -88,7 +88,7 @@ const Panel = ({ node, area, isRoot, pathname, counts, onNavigate, onOpen, onBac
           if (child.group) lastGroup = child.group;
           return (
             <div key={child.key || child.to} style={{ display: 'contents' }}>
-              {grp && <p className="px-2.5 pt-3.5 pb-1 text-[10.5px] font-bold tracking-[0.13em] uppercase text-gray-500 select-none">{grp}</p>}
+              {grp && <p className="px-2.5 pt-3.5 pb-1 text-[10.5px] font-bold tracking-[0.13em] uppercase text-white/50 select-none">{grp}</p>}
               <NavRow node={child} area={area} pathname={pathname} counts={counts} onNavigate={onNavigate} onOpen={onOpen} />
             </div>
           );
@@ -118,7 +118,7 @@ const StackSidebar = ({ nav, pathname, counts, onNavigate, onOpenPalette, onLogo
 
   const isRoot = openKeys.length === 0;
   const node = isRoot ? { children: nav } : (branches[openKeys[openKeys.length - 1]] || { children: nav });
-  const area = isRoot ? { color: '#960D32' } : (branches[openKeys[0]] || { color: '#960D32' });
+  const area = isRoot ? {} : (branches[openKeys[0]] || {});
 
   const panels = (
     <div className="relative flex-1 overflow-hidden">
@@ -138,28 +138,28 @@ const StackSidebar = ({ nav, pathname, counts, onNavigate, onOpenPalette, onLogo
   }
 
   return (
-    <aside className="hidden lg:flex flex-col w-[272px] flex-shrink-0 fixed inset-y-0 left-0 z-30 bg-[#17171A] border-r border-[#232327]">
+    <aside className="hidden lg:flex flex-col w-[272px] flex-shrink-0 fixed inset-y-0 left-0 z-30 bg-[var(--maroon-900)] border-r border-white/10">
       <style>{STYLE}</style>
-      <div className="h-[60px] flex items-center gap-2.5 px-4 flex-shrink-0 border-b border-[#2B0A14]">
-        <Link to="/super-dashboard" title="Meeticulous Admin"
-          className="w-7 h-7 rounded-lg flex items-center justify-center flex-shrink-0" style={{ background: '#960D32' }}>
-          <Ic d={IC.zap} size={13} className="text-white" strokeWidth={2.5} />
+      <div className="h-[60px] flex items-center gap-2.5 px-4 flex-shrink-0 border-b border-white/10">
+        <Link to="/super-dashboard" title="Meeticulous Admin" className="flex-shrink-0">
+          {/* Official camera+calendar icon, reversed for the maroon rail. Never redraw. */}
+          <img src="/brand/ds/01-logo/icon/mt-icon-color-reversed.svg" alt="" width="28" height="28" className="w-7 h-7" />
         </Link>
         <span className="text-white font-bold text-[13px]">Meeticulous</span>
-        <span className="ml-auto text-[10px] font-bold text-gray-400 bg-white/[0.06] px-2 py-0.5 rounded-full">Admin</span>
+        <span className="ml-auto text-[10px] font-bold text-[var(--pink-200)] bg-white/[0.08] px-2 py-0.5 rounded-full">Admin</span>
       </div>
       <button type="button" onClick={onOpenPalette}
-        className="mx-3 mt-2.5 mb-1.5 h-[34px] rounded-lg border border-[#232327] flex items-center gap-2 px-2.5 text-gray-500 hover:text-gray-300 hover:border-[#2c2c30] transition-colors text-[12.5px]">
+        className="mx-3 mt-2.5 mb-1.5 h-[34px] rounded-lg border border-white/10 flex items-center gap-2 px-2.5 text-white/50 hover:text-white hover:border-white/20 transition-colors text-[12.5px]">
         <Ic d={IC.search} size={13} /><span>Search…</span>
-        <span className="ml-auto text-[10px] font-mono border border-[#232327] rounded px-1">⌘K</span>
+        <span className="ml-auto text-[10px] font-mono border border-white/10 rounded px-1">⌘K</span>
       </button>
       {panels}
-      <div className="border-t border-[#2B0A14] flex-shrink-0 p-2 space-y-0.5">
-        <Link to="/dashboard" className="flex items-center gap-2.5 rounded-lg text-gray-600 hover:text-gray-300 hover:bg-white/[0.04] transition-colors text-[12.5px] px-2.5 py-2">
+      <div className="border-t border-white/10 flex-shrink-0 p-2 space-y-0.5">
+        <Link to="/dashboard" className="flex items-center gap-2.5 rounded-lg text-white/60 hover:text-white hover:bg-white/[0.06] transition-colors text-[12.5px] px-2.5 py-2">
           <Ic d={IC.external} size={14} /><span>Host Dashboard</span>
         </Link>
         <button type="button" onClick={onLogout}
-          className="w-full flex items-center gap-2.5 rounded-lg text-gray-700 hover:text-red-400 hover:bg-red-500/[0.05] transition-colors text-[12.5px] px-2.5 py-2">
+          className="w-full flex items-center gap-2.5 rounded-lg text-white/60 hover:text-[var(--pink-400)] hover:bg-white/[0.06] transition-colors text-[12.5px] px-2.5 py-2">
           <Ic d={IC.logout} size={14} /><span>Sign out</span>
         </button>
       </div>

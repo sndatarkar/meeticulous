@@ -28,7 +28,7 @@ const Loyalty = () => {
       <div className="flex flex-col gap-4">
         <PageHeading title="Rewards" sub="Climb tiers as you book. There's nothing to claim or apply for." />
         {!ready ? <div aria-hidden="true" className="h-[188px] animate-pulse rounded-[28px] bg-white sm:rounded-[32px]" /> : (
-          <InsightBand mascot="purple" compact eyebrow={`You're ${tier.name}`}
+          <InsightBand mascot="tara" compact eyebrow={`You're ${tier.name}`}
             title={next
               ? <>You&apos;ve spent {inr(spent)}. <em className={serif}>{inr(gap)} to {next.name}.</em></>
               : <>You&apos;ve spent {inr(spent)}. <em className={serif}>Top tier.</em></>}

@@ -1,3 +1,11 @@
+// checkAvailability's L2 table read is covered in reservedSlugService.test.js;
+// here it only forwards to the mocked usernameService so the controller is under test.
+jest.mock('../../services/reservedSlugService', () => ({
+  checkAvailability: jest.fn(async (s, { selfUserId } = {}) => {
+    const owner = await require('../../services/usernameService').usernameOwner(s);
+    return owner && owner !== selfUserId ? { ok: false, reason: 'taken' } : { ok: true, reason: 'ok' };
+  }),
+}));
 'use strict';
 // Mock supabase before requiring the controller so the module doesn't attempt
 // a real DB connection on load.
