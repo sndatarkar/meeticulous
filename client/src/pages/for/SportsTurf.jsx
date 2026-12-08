@@ -16,7 +16,7 @@
 //     upfront", never "pay X% to hold".
 //   - Hourly slot booking, flat per-service price, full online payment, WhatsApp
 //     reminders and 0% on Pro are all real.
-//   - Trust strip maps to real behaviour (Razorpay signature verify, Mumbai prod
+//   - Trust strip maps to real behaviour (Razorpay signature verify, encrypted prod
 //     DB, DPDP Privacy policy, 0% on Pro). Testimonials are labelled placeholders.
 //
 // The legacy --ca-* CSS var names are kept (cosmetic) so shared classNames stay
@@ -136,10 +136,10 @@ const NEW_WAY = [
 
 // Honest trust strip — verifiable facts only. Every claim maps to real product
 // behaviour: Razorpay signature-verified payments (razorpaySignature.js), prod DB
-// in Mumbai (CLAUDE.md), DPDP-based Privacy policy (Privacy.jsx), 0% on Pro (plans.js).
+// encrypted at rest (no region claim: DB is eu-west-2, API Singapore), DPDP-based Privacy policy (Privacy.jsx), 0% on Pro (plans.js).
 const TRUST_STRIP = [
   { icon: Lock, value: 'Razorpay', label: 'Every payment signature-verified on our servers' },
-  { icon: Landmark, value: 'Hosted in India', label: 'Your venue data runs on servers in Mumbai' },
+  { icon: Landmark, value: 'Encrypted', label: 'In transit and at rest, under India’s DPDP Act 2023' },
   { icon: FileText, value: 'DPDP 2023', label: 'Operated under India’s data protection law' },
   { icon: BadgePercent, value: '0%', label: 'Meeticulous platform commission on Pro' },
 ];

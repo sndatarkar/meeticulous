@@ -108,7 +108,6 @@ const STEPS = [
 const TOOLS = [
   { name: 'Google Calendar', icon: 'google-calendar', sub: 'Busy times blocked, bookings added to your calendar' },
   { name: 'Google Meet', logo: '/images/logos/google-meet.svg', sub: 'Auto-add a video link to every booking' },
-  { name: 'Zoom', logo: '/images/logos/zoom.ico', sub: 'Share meeting links automatically' },
   { name: 'Outlook', logo: outlookLogo, sub: 'Sync bookings to your Outlook calendar' },
   { name: 'Razorpay', logo: razorpayLogo, sub: 'Payments, refunds and GST invoices' },
   { name: 'PhonePe', logo: '/images/logos/phonepe.svg', sub: 'Accept instant UPI payments' },
@@ -156,10 +155,10 @@ const RECONCILE = [
   { topic: 'Scheduling', icon: CalendarCheck, old: 'Double bookings slip through at deadlines', now: 'Conflict-free calendar, always accurate' },
 ];
 
-// Trust facts — verifiable only (Razorpay signatures, Mumbai hosting, DPDP 2023, 0% on Pro).
+// Trust facts — verifiable only (Razorpay signatures, encryption, DPDP 2023, 0% on Pro).
 const TRUST = [
   { icon: Lock, value: 'Razorpay', label: 'Every payment signature-verified on our servers' },
-  { icon: Landmark, value: 'Hosted in India', label: 'Your practice data runs on servers in Mumbai' },
+  { icon: Landmark, value: 'Encrypted', label: 'In transit and at rest, under India’s DPDP Act 2023' },
   { icon: ShieldCheck, value: 'DPDP 2023', label: 'Operated under India’s data protection law' },
   { icon: BadgePercent, value: '0%', label: 'Meeticulous platform commission on Pro' },
 ];

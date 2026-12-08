@@ -25,7 +25,7 @@ export const processSteps = [
     {
         icon: 'payments',
         title: 'Get paid',
-        desc: 'Collect full payments or deposits during the booking process.'
+        desc: 'Collect full payment during the booking process.'
     },
     {
         icon: 'manage',
@@ -46,7 +46,7 @@ export const hostJourneySteps = [
         icon: 'services',
         title: 'Add services',
         description: 'Create services with pricing, duration, buffer time, category, meeting type, payment requirement, and cancellation rules.',
-        checklist: ['One-to-one services', 'Group sessions', 'Online or offline appointments', 'Free, paid, or deposit-based bookings'],
+        checklist: ['One-to-one services', 'Digital products and courses', 'Online or offline appointments', 'Free or paid bookings'],
         videoPath: '/videos/add-services.mp4'
     },
     {
@@ -67,7 +67,7 @@ export const hostJourneySteps = [
         icon: 'payments',
         title: 'Accept bookings and payments',
         description: 'Customers select their preferred service and time, provide their details, and complete payment securely.',
-        checklist: ['Real-time available slots', 'Razorpay-secured payments', 'Deposit collection', 'Automatic invoices', 'Instant booking confirmation'],
+        checklist: ['Real-time available slots', 'Razorpay-secured payments', 'Automatic invoices', 'Instant booking confirmation'],
         videoPath: '/videos/customer-booking.mp4'
     },
     {
@@ -84,21 +84,21 @@ export const customerJourneySteps = [
     { title: 'Select a service', desc: 'Browse your services with clear pricing, duration, and descriptions.' },
     { title: 'Choose an available date and time', desc: 'Pick from live availability that automatically avoids double bookings.' },
     { title: 'Enter booking information', desc: 'Add their name and contact details in a quick, friction-free form.' },
-    { title: 'Complete payment', desc: 'Pay securely with a deposit or full amount during booking.' },
+    { title: 'Complete payment', desc: 'Pay the full amount securely during booking.' },
     { title: 'Receive confirmation and reminders', desc: 'Get instant confirmation, and automatic reminders before the appointment.' }
 ];
 
 export const businessCategories = [
     { icon: 'consultant', title: 'Consultants and advisors', service: 'Business consultation', desc: 'Book client strategy sessions and advisory calls without the email ping-pong.' },
     { icon: 'doctor', title: 'Doctors and clinics', service: 'Patient appointments', desc: 'Manage check-ups and follow-ups with real-time slot availability.' },
-    { icon: 'salon', title: 'Salons and spas', service: 'Beauty and wellness treatments', desc: 'Take deposits on bookings so no-shows cost you nothing.' },
-    { icon: 'trainer', title: 'Personal trainers', service: 'Training sessions', desc: 'Sell session packages and keep every client on schedule.' },
+    { icon: 'salon', title: 'Salons and spas', service: 'Beauty and wellness treatments', desc: 'Take payment at booking so no-shows cost you nothing.' },
+    { icon: 'trainer', title: 'Personal trainers', service: 'Training sessions', desc: 'Sell prepaid sessions and keep every client on schedule.' },
     { icon: 'tutor', title: 'Tutors and educators', service: 'Lessons and classes', desc: 'Offer one-to-one or group classes with automatic reminders.' },
     { icon: 'photographer', title: 'Photographers', service: 'Photo shoots', desc: 'Collect location, package, and shoot details during booking.' },
-    { icon: 'lawyer', title: 'Lawyers and accountants', service: 'Client consultations', desc: 'Reserve time slots and collect retainers upfront.' },
+    { icon: 'lawyer', title: 'Lawyers and accountants', service: 'Client consultations', desc: 'Reserve time slots and collect consultation fees upfront.' },
     { icon: 'freelancer', title: 'Freelancers', service: 'Project calls', desc: 'Share one link and get paid before the call starts.' },
     { icon: 'agency', title: 'Agencies and creative teams', service: 'Creative services', desc: 'Coordinate team schedules and client-facing appointments.' },
-    { icon: 'event', title: 'Event professionals', service: 'Event planning', desc: 'Handle venue tours, planning calls, and deposits in one place.' }
+    { icon: 'event', title: 'Event professionals', service: 'Event planning', desc: 'Handle venue tours, planning calls and payments in one place.' }
 ];
 
 export const testimonials = [
@@ -129,15 +129,15 @@ export const testimonials = [
 ];
 
 export const faqs = [
-    { question: 'How long does it take to set up Meeticulous?', answer: 'Most businesses go live in under 10 minutes. Sign up, pick your booking URL, add your business details, and share your link—no technical skills required.' },
+    { question: 'How long does it take to set up Meeticulous?', answer: 'Most businesses can set up their page in one sitting. Sign up, pick your booking URL, add your business details, and share your link—no technical skills required.' },
     { question: 'Do I need a website?', answer: 'No. Meeticulous gives you a professional, ready-made booking page you can share anywhere. If you do have a website, you can embed or link to your booking page too.' },
-    { question: 'Can I collect payments during booking?', answer: 'Yes. You can require full payment, a deposit, or keep bookings free. Payments are processed securely, and you receive automatic invoices.' },
+    { question: 'Can I collect payments during booking?', answer: 'Yes. You can take full payment upfront or keep bookings free. Payments are processed securely, and you receive automatic invoices.' },
     { question: 'Can customers reschedule their appointments?', answer: 'Yes. Customers can reschedule or cancel from their confirmation link, subject to the cancellation rules you set for each service.' },
-    { question: 'Can I manage multiple staff members?', answer: 'Absolutely. Add staff, assign them to services, and let each staff member have their own availability that syncs with your calendar.' },
+    { question: 'Can I manage multiple staff members?', answer: 'Not yet. Each Meeticulous account is one bookable calendar, so staff scheduling is not available today. Each person who takes bookings can run their own account.' },
     { question: 'Does it prevent double bookings?', answer: 'Yes. Real-time availability means a slot is locked the moment someone books it, so double bookings are impossible.' },
     { question: 'Can I use Meeticulous for online appointments?', answer: 'Yes. Set any service to online or offline. For online appointments, customers get your meeting link automatically after booking.' },
     { question: 'Can I customize my booking page?', answer: 'Yes. Add your logo, brand colors, cover image, bio, social links, and even your own domain for a fully branded experience.' },
-    { question: 'Will customers receive reminders?', answer: 'Yes. Automated SMS and email reminders are sent before each appointment to reduce no-shows, and you can control reminder timing.' },
+    { question: 'Will customers receive reminders?', answer: 'Yes. Automated WhatsApp and email reminders are sent before each appointment to reduce no-shows, and you can control reminder timing.' },
     { question: 'Can I use it on mobile?', answer: 'Yes. Customers get a mobile-first booking experience, and you can manage your dashboard, view bookings, and send updates from any device.' }
 ];
 
