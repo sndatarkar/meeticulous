@@ -515,3 +515,17 @@ test('getRecentMessages returns the NEWEST turns, oldest first', async () => {
   expect(limit).toHaveBeenCalledWith(2);
   expect(out.map((m) => m.content)).toEqual(['q3', 'a3']);
 });
+
+describe('pricingReply — 2026-12-09 routing fixes', () => {
+  test('"host" no longer routes a Starter question to the Pro (0%) answer', () => {
+    expect(pricingReply('how much commission does a host pay on starter')).toMatch(/₹0, free forever/);
+    expect(pricingReply('how much commission does a host pay on starter')).toMatch(/9%/);
+  });
+  test('commission questions (with typos) are pricing, not left to the model', () => {
+    expect(pricingReply('do u charg commision from sellers')).toMatch(/9%/);
+    expect(pricingReply('how much % do meeticulous charge')).toMatch(/9%/);
+  });
+  test('naming both plans gets the comparison, not one plan', () => {
+    expect(pricingReply('starter vs pro price')).toMatch(/Two plans/);
+  });
+});
