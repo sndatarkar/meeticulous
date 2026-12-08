@@ -6,6 +6,24 @@
 
 // Per-post keyword tags. Every published slug MUST appear (enforced by test).
 export const POST_TAGS = {
+  // Keyword-tree batch (Dec 2026): three pillars, each its own cluster. Ring tags (dp-N / gc-N)
+  // pair every member with its neighbours so none is left an orphan.
+  'digital-products': ['dp-pillar', 'digital-products'],
+  'best-platform-to-sell-digital-products-india': ['dp-pillar', 'digital-products', 'dp-1', 'dp-0'],
+  'how-to-create-digital-products': ['dp-pillar', 'digital-products', 'dp-2', 'dp-1'],
+  'digital-product-ideas-india': ['dp-pillar', 'digital-products', 'dp-3', 'dp-2'],
+  'how-to-market-digital-products': ['dp-pillar', 'digital-products', 'dp-4', 'dp-3'],
+  'how-to-get-clients': ['get-clients'],
+  'how-to-get-clients-for-digital-marketing': ['get-clients', 'gc-0', 'gc-6'],
+  'how-to-get-clients-as-a-freelancer': ['get-clients', 'gc-1', 'gc-0'],
+  'how-to-get-clients-for-web-development': ['get-clients', 'gc-2', 'gc-1'],
+  'how-to-get-international-clients': ['get-clients', 'gc-3', 'gc-2'],
+  'how-to-get-clients-for-ca-firm': ['get-clients', 'gc-4', 'gc-3'],
+  'how-to-get-coaching-clients': ['get-clients', 'gc-5', 'gc-4'],
+  'how-to-get-interior-design-clients': ['get-clients', 'gc-6', 'gc-5'],
+  'how-to-ask-customers-for-reviews': ['client-reviews'],
+  'how-to-thank-customers-for-feedback': ['client-reviews'],
+  'how-to-ask-clients-for-feedback': ['client-reviews'],
   // India SEO batch (Oct 2026): own clusters so the batch links within itself.
   'best-appointment-booking-apps-india': ['india-pricing'],
   'calendly-pricing-india': ['india-pricing'],
@@ -55,7 +73,7 @@ export const POST_TAGS = {
   'how-to-list-property-on-airbnb': ['earn-online'],
   'payment-aggregators-india-consultants': ['india-service'],
   'best-psychologists-therapists-hyderabad': ['india-service'],
-  'how-to-sell-digital-products-online': ['sell-your-time', 'digital-products', 'money', 'growth', 'digital-selling'],
+  'how-to-sell-digital-products-online': ['sell-your-time', 'digital-products', 'money', 'growth', 'digital-selling', 'dp-pillar', 'dp-0', 'dp-4'],
   'how-to-become-paid-mentor': ['sell-your-time', 'growth'],
   'how-to-ask-client-for-payment-politely': ['sell-your-time', 'money', 'get-paid'],
   'how-to-book-an-appointment-online': ['sell-your-time', 'booking', 'work-guide', 'booking-links'],
@@ -107,7 +125,7 @@ export const POST_TAGS = {
   'the-first-booking': ['booking', 'building-in-public', 'milestones', 'origins'],
   'the-ledger-nobody-asked-for': ['payments', 'money', 'earnings'],
   'two-bookings-one-slot': ['security', 'booking', 'data', 'incident', 'double-booking'],
-  'how-to-avoid-double-booking-appointments': ['double-booking', 'no-shows'],
+  'how-to-avoid-double-booking-appointments': ['double-booking', 'no-shows', 'booking-links'],
   'payments-and-calendars-on-autopilot': ['payments', 'scheduling', 'booking'],
   'notifications-that-actually-arrive': ['booking', 'guest-experience', 'support'],
   'security-nobody-claps-for': ['security', 'trust', 'data'],
@@ -145,6 +163,20 @@ export const POST_TAGS = {
 // Clusters, highest priority first. priority breaks ties when a post matches
 // several clusters equally; priorityLinks floats curated siblings to the top.
 export const BLOG_CLUSTERS = [
+  // Keyword-tree batch (Dec 2026): one cluster per pillar, above the Oct batch so these
+  // posts pick their own pillar first instead of displacing saturated clusters.
+  { key: 'dp-pillar', keyword: 'digital products', pillar: 'digital-products',
+    tags: ['dp-pillar'], priority: 134,
+    description: 'What digital products are, and how to make, sell and market them from India.',
+    priorityLinks: [] },
+  { key: 'get-clients', keyword: 'how to get clients', pillar: 'how-to-get-clients',
+    tags: ['get-clients'], priority: 133,
+    description: 'Finding and winning paying clients as an Indian solo professional, by profession.',
+    priorityLinks: [] },
+  { key: 'client-reviews', keyword: 'client reviews and feedback', pillar: 'how-to-ask-customers-for-reviews',
+    tags: ['client-reviews'], priority: 132,
+    description: 'Asking for reviews and feedback, and thanking clients who give it.',
+    priorityLinks: ['how-to-thank-customers-for-feedback', 'how-to-ask-clients-for-feedback'] },
   // India SEO batch (Oct 2026). Priority above the older clusters so batch posts
   // pick their own pillar first. Future-dated posts are never priorityLinks.
   { key: 'teaching', keyword: 'teaching and classes online', pillar: 'how-to-start-online-tuition',
