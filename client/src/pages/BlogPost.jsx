@@ -101,7 +101,7 @@ const Block = ({ block, accent }) => {
       <ul className="mt-6 space-y-3.5">
         {block.ul.map((item, i) => (
           <li key={i} className="flex gap-3 text-base leading-[1.75] sm:text-[17px]" style={{ color: BODY_TX }}>
-            <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full" style={{ backgroundColor: accent }} />
+            <span className="mt-3 h-1.5 w-1.5 shrink-0 rounded-full" style={{ backgroundColor: accent }} />
             <span>{rich(item, accent)}</span>
           </li>
         ))}
