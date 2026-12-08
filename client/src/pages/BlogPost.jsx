@@ -125,7 +125,7 @@ const Block = ({ block, accent }) => {
       <ol className="mt-7 space-y-5">
         {block.steps.map((item, i) => (
           <li key={i} className="flex gap-4 text-base leading-[1.75] sm:text-[17px]" style={{ color: BODY_TX }}>
-            <span className="shrink-0 pt-0.5 font-mono text-xs font-bold tabular-nums tracking-wider" style={{ color: accent }}>
+            <span className="shrink-0 font-mono text-xs font-bold leading-[28px] tabular-nums tracking-wider sm:leading-[29.75px]" style={{ color: accent }}>
               {String(i + 1).padStart(2, '0')}
             </span>
             <span>{rich(item, accent)}</span>
