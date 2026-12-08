@@ -23,17 +23,17 @@ const SB = {
   icon: 17,       // glyph size in the row chip
 };
 
-// Nav glyphs are the existing pre-coloured PNGs. The `-active` files bake the OLD
-// per-section accent hues, which clash with the maroon active row, so we NEVER use
-// them: always load `-inactive` (neutral) and force it white via a filter when the
-// row is active. Recolour/replace = edit the SVG + re-export the `-inactive` PNG.
+// Nav glyphs are pre-coloured PNGs in the illustration grammar, drawn by
+// design-system/icons/dashboard/gen-svg.mjs and exported by export-png.js:
+// `-inactive` on white/cream rows, `-onbrand` (white + rose + pink dot) on the
+// maroon active row, `-active` (maroon) on light grounds like the mobile tab bar.
 export const ICON_DIR = '/icons/dashboard';
 
 /* ------------------------------------------------------------------ *
  *  Nav config — sections → items. Adding a page = one entry here.
  *  Routes are the real host dashboard routes (unchanged URLs).
  *
- *  icon         → PNG basename in ICON_DIR; the file is <icon>-inactive@2x/@3x.png.
+ *  icon         → PNG basename in ICON_DIR; the files are <icon>-{inactive,onbrand}@2x/@3x.png.
  *  item.locked  → plan slug(s) that unlock it; others see a lock (upsell).
  *  item.visible → hard gate; false = hidden entirely.
  *  item.badgeKey→ key into the runtime `badges` map (attention count).
@@ -67,14 +67,10 @@ export const NAV = [
     items: [
       { to: '/dashboard/services', label: 'Services', icon: 'nav-services', matchPrefix: '/dashboard/service' },
       { to: '/dashboard/products', label: 'Products', icon: 'nav-products' },
-      // Reuse nav-products glyph — no course icon exported (closest fit).
-      { to: '/dashboard/courses', label: 'Courses', icon: 'nav-products', visible: (c) => !!c.flags?.course_purchase },
-      // Reuse nav-plan glyph — no membership icon exported.
-      { to: '/dashboard/memberships', label: 'Memberships', icon: 'nav-plan', visible: (c) => !!c.flags?.community_memberships },
-      // Reuse nav-profile glyph — no testimonial icon exported.
-      { to: '/dashboard/testimonials', label: 'Testimonials', icon: 'nav-profile' },
-      // Reuse nav-refer glyph (promo/reward) — no discount icon exported.
-      { to: '/dashboard/coupons', label: 'Coupons', icon: 'nav-refer', visible: (c) => !!c.flags?.coupons },
+      { to: '/dashboard/courses', label: 'Courses', icon: 'nav-courses', visible: (c) => !!c.flags?.course_purchase },
+      { to: '/dashboard/memberships', label: 'Memberships', icon: 'nav-memberships', visible: (c) => !!c.flags?.community_memberships },
+      { to: '/dashboard/testimonials', label: 'Testimonials', icon: 'nav-testimonials' },
+      { to: '/dashboard/coupons', label: 'Coupons', icon: 'nav-coupons', visible: (c) => !!c.flags?.coupons },
     ],
   },
   {
@@ -174,16 +170,16 @@ export const NAV_V2 = [
       // shape Services always had with /dashboard/service/add-new.
       { to: '/dashboard/services', label: 'Services', icon: 'nav-services', matchPrefix: '/dashboard/service', addTo: '/dashboard/service/add-new', addLabel: 'Add a service' },
       { to: '/dashboard/products', label: 'Products', icon: 'nav-products', matchPrefix: ['/dashboard/products', '/dashboard/product/'], addTo: '/dashboard/product/add-new', addLabel: 'Add a product' },
-      { to: '/dashboard/courses', label: 'Courses', icon: 'nav-products', matchPrefix: ['/dashboard/courses', '/dashboard/course/'], addTo: '/dashboard/course/add-new', addLabel: 'Add a course', visible: (c) => !!c.flags?.course_purchase },
+      { to: '/dashboard/courses', label: 'Courses', icon: 'nav-courses', matchPrefix: ['/dashboard/courses', '/dashboard/course/'], addTo: '/dashboard/course/add-new', addLabel: 'Add a course', visible: (c) => !!c.flags?.course_purchase },
       // Memberships stays its OWN entry. It arrived on the base branch after this
       // one was cut, and the catalog cannot absorb it: catalogModel fetches
       // services, products, courses and coupons, so a membership program would
       // not appear in the list that replaced its rail line. Collapsing it would
       // leave /dashboard/memberships reachable only by typing the URL.
       // Its + adds a tier (a host has one program; tiers are the things it sells).
-      { to: '/dashboard/memberships', label: 'Memberships', icon: 'nav-plan', addTo: '/dashboard/memberships/tier/add-new', addLabel: 'Add a membership tier', visible: (c) => !!c.flags?.community_memberships },
+      { to: '/dashboard/memberships', label: 'Memberships', icon: 'nav-memberships', addTo: '/dashboard/memberships/tier/add-new', addLabel: 'Add a membership tier', visible: (c) => !!c.flags?.community_memberships },
       // Coupons are called Discounts in the product; the URL stays /dashboard/coupons.
-      { to: '/dashboard/coupons', label: 'Discounts', icon: 'nav-refer', matchPrefix: ['/dashboard/coupons', '/dashboard/coupon/'], addTo: '/dashboard/coupon/add-new', addLabel: 'Add a discount', visible: (c) => !!c.flags?.coupons },
+      { to: '/dashboard/coupons', label: 'Discounts', icon: 'nav-coupons', matchPrefix: ['/dashboard/coupons', '/dashboard/coupon/'], addTo: '/dashboard/coupon/add-new', addLabel: 'Add a discount', visible: (c) => !!c.flags?.coupons },
     ],
   },
   {
@@ -221,7 +217,7 @@ export const NAV_V2 = [
     items: [
       { to: '/dashboard/grow', label: 'Overview', icon: 'nav-overview', matchPrefix: '/dashboard/grow' },
       { to: '/dashboard/grow/page', label: 'Your page', icon: 'nav-profile', matchPrefix: '/dashboard/grow/page' },
-      { to: '/dashboard/testimonials', label: 'Reviews', icon: 'nav-profile' },
+      { to: '/dashboard/testimonials', label: 'Reviews', icon: 'nav-testimonials' },
       { to: '/dashboard/referrals', label: 'Refer & earn', icon: 'nav-refer' },
     ],
   },
@@ -352,21 +348,23 @@ const STACK_CSS = `
 @media (prefers-reduced-motion: reduce){ .sb-in,.sb-back{ animation:none } }
 `;
 
-// Decorative PNG glyph. Always the neutral `-inactive` file; forced white when the
-// row is active (maroon ground). @2x src so 1x screens downsample sharply.
-const NavIcon = ({ name, active, size }) => (
-  <img
-    src={`${ICON_DIR}/${name}-inactive@2x.png`}
-    srcSet={`${ICON_DIR}/${name}-inactive@2x.png 2x, ${ICON_DIR}/${name}-inactive@3x.png 3x`}
-    width={size}
-    height={size}
-    alt=""
-    aria-hidden="true"
-    draggable={false}
-    className="shrink-0 select-none"
-    style={active ? { filter: 'brightness(0) invert(1)' } : undefined}
-  />
-);
+// Decorative PNG glyph: `-onbrand` on the maroon active row, `-inactive` elsewhere.
+// @2x src so 1x screens downsample sharply.
+const NavIcon = ({ name, active, size }) => {
+  const file = `${ICON_DIR}/${name}-${active ? 'onbrand' : 'inactive'}`;
+  return (
+    <img
+      src={`${file}@2x.png`}
+      srcSet={`${file}@2x.png 2x, ${file}@3x.png 3x`}
+      width={size}
+      height={size}
+      alt=""
+      aria-hidden="true"
+      draggable={false}
+      className="shrink-0 select-none"
+    />
+  );
+};
 
 // Icon chip — rounded tile behind the glyph (blush on hover, white-tint on active).
 const IconChip = ({ name, active }) => (
