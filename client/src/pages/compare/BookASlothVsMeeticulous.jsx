@@ -10,11 +10,14 @@ import { SITE_URL, comparisonGraphJsonLd } from '../../utils/seo';
 import './bookASlothComparison.css';
 
 const sloth = COMPETITORS.bookasloth;
-const heading = 'Meeticulous vs Book A Sloth';
-const description = 'Compare Meeticulous and Book A Sloth on subscription prices, booking commissions, UPI payments, and WhatsApp reminders.';
+const heading = 'Book A Sloth alternative';
+const description = 'Looking for a Book A Sloth alternative? See how Meeticulous compares on subscription prices, commission, UPI payments, and WhatsApp reminders.';
 const canonical = `${SITE_URL}${sloth.path}`;
 const inr = (amount) => `₹${amount.toLocaleString('en-IN')}`;
+// Rates come from PLAN_MATRIX, so this page moves with the canonical pricing.
 const commission = PLAN_MATRIX[0].rows.find((row) => row.label === 'Commission on appointments');
+const goodsCommission = PLAN_MATRIX[0].rows.find((row) => row.label === 'Commission on products, courses & memberships');
+const proAppointmentRate = commission.premium.split(',')[0];
 const sectionHeading = 'font-[family-name:var(--font-display)] text-3xl font-extrabold tracking-[-0.03em] text-[color:var(--fg-brand)] sm:text-4xl';
 const headingAccent = 'text-[color:var(--maroon-600)]';
 const sectionSpacing = 'mt-10 scroll-mt-24 pt-8 sm:mt-16 sm:pt-12';
@@ -41,26 +44,27 @@ const rows = [
   ['Free plan', `${FREE_PLAN.name}: unlimited bookings, ${commission.free} per paid booking`, sloth.freePlan],
   ['Paid subscription', `${PREMIUM_PLAN.name}: ${inr(PREMIUM_PLAN.monthly)} / month or ${inr(PREMIUM_PLAN.yearly)} / year`, sloth.paidFrom],
   ['Billing currency', 'INR, GST included', sloth.currency],
-  ['Platform commission', `${commission.free} on ${FREE_PLAN.name}, ${commission.premium} on ${PREMIUM_PLAN.name}`, sloth.commission],
+  ['Commission on appointments', `${commission.free} on ${FREE_PLAN.name}, ${proAppointmentRate} on ${PREMIUM_PLAN.name}`, sloth.commission],
+  ['Commission on products, courses & memberships', `${goodsCommission.free} on ${FREE_PLAN.name}, ${goodsCommission.premium} on ${PREMIUM_PLAN.name}`, 'See Book A Sloth pricing'],
   ['Booking payments', 'UPI and cards via Razorpay', sloth.payments],
   ['WhatsApp reminders', `First 60 days of bookings on ${FREE_PLAN.name}; every booking on ${PREMIUM_PLAN.name}`, sloth.whatsapp],
   ['GST invoices', 'Available on both plans', 'Available on both plans'],
   ['Online and in-person appointments', 'Available on both plans', sloth.appointments],
-  ['Digital products', '3 on Starter, unlimited on Pro', sloth.digitalProducts],
+  ['Digital products', 'Unlimited on both plans', sloth.digitalProducts],
 ];
 
 const faqs = [
   {
     q: 'Can I start for free on both platforms?',
-    a: `Yes. Meeticulous ${FREE_PLAN.name} and the free Sloth plan both have no subscription fee and include unlimited bookings. Meeticulous charges ${commission.free} on paid bookings, and Book A Sloth charges 5%.`,
+    a: `Yes. Meeticulous ${FREE_PLAN.name} and the free Sloth plan both have no subscription fee and include unlimited bookings. Meeticulous charges ${commission.free} on paid appointments, and Book A Sloth charges 5%.`,
   },
   {
     q: 'Can my clients pay by UPI when they book?',
     a: 'Yes. Both platforms support UPI payments through Razorpay at checkout and offer GST invoices.',
   },
   {
-    q: 'Does zero platform commission include payment processing?',
-    a: 'Both paid plans remove the platform commission. Payment gateway fees are separate and still apply when you take an online payment.',
+    q: 'Is Meeticulous Pro commission-free?',
+    a: `${PREMIUM_PLAN.name} charges ${proAppointmentRate} Meeticulous platform commission on appointments and ${goodsCommission.premium} on products, courses and memberships. Payment gateway fees are separate and still apply when you take an online payment.`,
   },
   {
     q: 'How do WhatsApp reminders work on the free plans?',
@@ -97,9 +101,9 @@ export default function BookASlothVsMeeticulous() {
               <span className={headingAccent}>Book A Sloth alternative</span>{' '}for India
             </h1>
             <p className="mt-5 max-w-xl text-lg leading-relaxed">
-              Meeticulous is a Book A Sloth alternative built for India. Both platforms let clients pay by UPI or
-              card when they book and offer GST invoices. Both paid plans charge zero platform commission.
-              Meeticulous {PREMIUM_PLAN.name} costs <strong>{inr(PREMIUM_PLAN.monthly)} a month</strong>, compared with
+              Meeticulous is a Book A Sloth alternative built for India. Clients pay by UPI or card when they book,
+              and every booking gets a GST invoice. Meeticulous {PREMIUM_PLAN.name} charges {proAppointmentRate} Meeticulous
+              platform commission on appointments ({goodsCommission.premium} on products, courses and memberships) and costs <strong>{inr(PREMIUM_PLAN.monthly)} a month</strong>, compared with
               {' '}{sloth.monthlyPrice} for Sloth Active.
             </p>
             <div className="mt-6 flex flex-wrap gap-3">
@@ -117,7 +121,7 @@ export default function BookASlothVsMeeticulous() {
 
           <aside aria-labelledby="hero-prices" className="mt-card mt-card--blush mx-auto w-full max-w-md border-2 border-[color:var(--duggu-brown)]">
             <h2 id="hero-prices" className="font-[family-name:var(--font-display)] text-2xl font-extrabold">
-              <span className={headingAccent}>Monthly cost</span>{' '}at 0% commission
+              <span className={headingAccent}>Monthly cost</span>{' '}at {proAppointmentRate} appointment commission
             </h2>
             <dl className="space-y-2">
               <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-[var(--radius-lg)] bg-[var(--duggu-brown)] p-4 text-[color:var(--duggu-cream)]">
@@ -199,10 +203,10 @@ export default function BookASlothVsMeeticulous() {
 
         <section id="booking-cost" className={sectionSpacing} aria-labelledby="booking-cost-heading">
           <h2 id="booking-cost-heading" className={sectionHeading}>
-            Compare the{' '}<span className={headingAccent}>zero-commission plans</span>
+            Compare the{' '}<span className={headingAccent}>paid plans</span>
           </h2>
           <div className="mt-4 flex flex-wrap items-center justify-between gap-4">
-            <p className="text-sm">Both plans charge 0% platform commission. Subscription prices include GST.</p>
+            <p className="text-sm">Meeticulous {PREMIUM_PLAN.name}: {proAppointmentRate} commission on appointments, {goodsCommission.premium} on products, courses and memberships. Subscription prices include GST.</p>
             <div role="group" aria-label="Billing period" className="inline-flex gap-1 rounded-full border border-[color:var(--border-1)] bg-[var(--bg-surface)] p-1">
               {['monthly', 'yearly'].map((period) => (
                 <button key={period} type="button" aria-pressed={billing === period}
@@ -229,7 +233,7 @@ export default function BookASlothVsMeeticulous() {
             <h3 className="text-lg font-bold text-[color:var(--fg-brand)]">At {inr(exampleRevenue)} in monthly paid bookings</h3>
             <dl className="grid gap-3 sm:grid-cols-3">
               {[
-                [`Meeticulous ${FREE_PLAN.name} at ${commission.free} commission`, exampleCommission],
+                [`Meeticulous ${FREE_PLAN.name} at ${commission.free} appointment commission`, exampleCommission],
                 [`Meeticulous ${PREMIUM_PLAN.name}`, inr(PREMIUM_PLAN.monthly)],
                 ['Sloth Active', sloth.monthlyPrice],
               ].map(([label, cost]) => (
@@ -239,7 +243,7 @@ export default function BookASlothVsMeeticulous() {
                 </div>
               ))}
             </dl>
-            <p className="text-sm">Example uses monthly billing and excludes payment gateway fees.</p>
+            <p className="text-sm">Example assumes appointment bookings, monthly billing, and excludes payment gateway fees.</p>
             <Link to="/earnings-calculator" className="self-start font-semibold text-[color:var(--fg-brand)] underline underline-offset-2">
               Estimate your Meeticulous fees
             </Link>
@@ -254,7 +258,7 @@ export default function BookASlothVsMeeticulous() {
             <div className="mt-card mt-card--blush">
               <h3 className="text-lg font-bold text-[color:var(--fg-brand)]">Choose Meeticulous for a lower paid subscription</h3>
               <p className="mt-2 leading-relaxed">
-                If you want to remove platform commission and keep WhatsApp reminders on every booking,
+                If you want {proAppointmentRate} commission on appointments and WhatsApp reminders on every booking,
                 Meeticulous {PREMIUM_PLAN.name} includes both at a lower monthly and yearly price.
                 It also includes client notes and history, follow-ups, and unlimited digital products.
               </p>
