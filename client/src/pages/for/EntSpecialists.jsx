@@ -114,7 +114,7 @@ const TOOLS = [
 // Indigo stat band.
 const METRICS = [
   { v: '24/7', l: 'Appointments, day or night', note: 'Your booking page never sleeps.' },
-  { v: '100%', l: 'Kept on Pro', note: '0% commission — every rupee is yours.' },
+  { v: '0%', l: 'Platform commission on Pro', note: 'On appointments. Gateway charges and TDS/TCS apply separately.' },
   { v: '₹0', l: 'To get started', note: 'Free forever plan — no card, no lock-in.' },
   { v: 'GST', l: 'Invoices, automatic', note: 'A tax invoice for every paid appointment.' },
 ];

@@ -98,7 +98,7 @@ const TOOLS = [
 // Warm big-numeral impact band.
 const METRICS = [
   { v: '24/7', l: 'Sessions, day or night', note: 'Your booking page never sleeps — clients reserve sessions any time.' },
-  { v: '100%', l: 'Kept on Pro', note: '0% commission — every rupee you earn stays yours.' },
+  { v: '0%', l: 'Platform commission on Pro', note: 'On appointments. Gateway charges and TDS/TCS apply separately.' },
   { v: '₹0', l: 'To get started', note: 'Free forever plan — no card, no lock-in.' },
   { v: 'GST', l: 'Invoices, automatic', note: 'A tax invoice generated for every paid session.' },
 ];
@@ -480,7 +480,7 @@ export default function LifeCoaches() {
               Real impact for <span style={{ color: 'var(--ca-primary)' }}>a modern coaching practice.</span>
             </Reveal>
             <Reveal as="p" delay={0.06} className="mt-3 text-base text-neutral-600">
-              Less admin, more presence — and every rupee you earn stays yours.
+              Less admin, more presence — with 0% Meeticulous platform commission on Pro appointments.
             </Reveal>
           </div>
           <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-4 lg:gap-6 lg:divide-x lg:divide-black/10">

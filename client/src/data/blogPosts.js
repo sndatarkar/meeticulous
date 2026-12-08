@@ -11939,7 +11939,7 @@ export const BLOG_POSTS = [
       ]
     },
     {
-      "p": "When you're ready to sell, you don't need a separate storefront. [Meeticulous](/) lets you [list a digital product](/features/digital-products) on the same page where clients book your time, with UPI checkout, automatic delivery, and no per-sale commission on paid plans. [Start free](/become-a-host), upload your first product, and share one link. Build the catalogue, own the audience, and let the compounding do the work."
+      "p": "When you're ready to sell, you don't need a separate storefront. [Meeticulous](/) lets you [list a digital product](/features/digital-products) on the same page where clients book your time, with UPI checkout, automatic delivery, and a lower commission on Pro. [Start free](/become-a-host), upload your first product, and share one link. Build the catalogue, own the audience, and let the compounding do the work."
     },
     {
       "faq": [
