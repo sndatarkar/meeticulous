@@ -27,7 +27,7 @@ const MyCourses = () => {
             {[0, 1].map((i) => <li key={i} className="aspect-[4/3] animate-pulse rounded-[24px] bg-white" />)}
           </ul>
         ) : courses.length === 0 ? (
-          <GuestEmpty mascot="green" title="No courses yet" sub="Courses you buy will appear here to watch anytime."
+          <GuestEmpty mascot="ankur" title="No courses yet" sub="Courses you buy will appear here to watch anytime."
             action={<Link to="/explore" className={btnPrimary}>Browse creators</Link>} />
         ) : (
           <ul className="grid gap-4 sm:grid-cols-2">

@@ -41,7 +41,7 @@ import PageGuides from '../../components/common/PageGuides';
 import FeatureFaq from '../../components/features/FeatureFaq';
 
 const START = '/become-a-host';
-const GOLD = '#E8772E';       // Duggu orange — accent on dark brown only
+const GOLD = '#E8772E';       // Rupy orange — accent on dark brown only
 const GOLD_INK = '#CC6220';   // dark orange for text on light cream
 
 /* ─────────────────────────────  MONEY MATH  ────────────────────────────── */

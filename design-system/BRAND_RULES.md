@@ -109,13 +109,13 @@ imagery). Pitch and guidelines: claude.ai/artifact/VKsrB9rmuxv2BN5rd3gGBH.
   clips the first and last rows. An inset row (with space around it inside the card) uses 12px.
   The dashboard sets `--btn-radius: 12px` on `.dash`, so a button with no radius class can never
   fall back to the marketing pill.
-- **Mascots** (`client/public/about/mascot-*.png`, 400px sources): purple star = Intelligence /
-  Pro, orange panda = Money / KYC, blue axolotl = Bookings / Today, green sprout = Grow / first
+- **Mascots** (`client/public/about/mascot-*.png`, 400px sources): **Tara** (purple star) = Intelligence /
+  Pro, **Rupy** (orange panda) = Money / KYC, **Pal** (blue axolotl) = Bookings / Today, **Ankur** (green sprout) = Grow / first
   steps. Use them in bands, empty states, Pro previews, onboarding and celebrations. **Exception
   (founder call, 2026-11-25):** Today carries more than one mascot on purpose: the band's mascot
   (standing on the ee), one per metric tile (80px, 96px on desktop) in the tile's empty right side,
-  matched by domain (orange = money, purple = insights, blue = bookings, green = growth) and placed
-  out of the flow so it never adds height, and the green sprout on the setup checklist (64px beside
+  matched by domain (Rupy = money, Tara = insights, Pal = bookings, Ankur = growth) and placed
+  out of the flow so it never adds height, and Ankur on the setup checklist (64px beside
   the heading on a phone; on desktop it fills the space under the heading). Every other page keeps one mascot per screen. Never in
   a table or a list row. Never recolour or crop through the face.
 - **Charts:** one hue (maroon-600); a second series or deduction is rose-500. Human labels

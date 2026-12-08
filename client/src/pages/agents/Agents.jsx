@@ -5,7 +5,7 @@ import { SITE_URL } from '../../utils/seo';
 import { startTerritory } from './territory';
 import './agents.css';
 
-// /agents — the four Meeticulous agents (Pal, Rupi, Ankur, Tara) start in the centre on every
+// /agents — the four Meeticulous agents (Pal, Rupy, Ankur, Tara) start in the centre on every
 // visit and claim the page tile by tile, forever. React renders the shell; territory.js drives
 // the sprites and the canvas outside React's render loop.
 export default function Agents() {
@@ -25,8 +25,8 @@ export default function Agents() {
   return (
     <main className="agents-page" ref={fieldRef}>
       <Seo
-        title="Meet the Meeticulous Agents — Pal, Rupi, Ankur & Tara"
-        description="Pal books, Rupi collects payments, Ankur follows up on WhatsApp and Tara reads your numbers. Watch the four Meeticulous agents claim the page."
+        title="Meet the Meeticulous Agents — Pal, Rupy, Ankur & Tara"
+        description="Pal books, Rupy collects payments, Ankur follows up on WhatsApp and Tara reads your numbers. Watch the four Meeticulous agents claim the page."
         canonical={`${SITE_URL}/agents`}
       />
       <canvas ref={canvasRef} aria-hidden="true" />
