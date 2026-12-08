@@ -17,7 +17,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
-    "og:check": "node scripts/checkOgImages.mjs"
+    "og:check": "node scripts/checkOgImages.mjs",
+    "brand:baseline": "node scripts/brandDebt.mjs"
   },
   "dependencies": {
     "@gsap/react": "^2.1.2",
