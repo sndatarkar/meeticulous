@@ -39,7 +39,7 @@ jest.mock('../../lib/botBudget', () => ({ tryConsume: jest.fn().mockResolvedValu
 const client = require('../../services/ai/anthropicClient');
 const sb = require('../../config/supabase');
 const botBudget = require('../../lib/botBudget');
-const { askBot, askBotStream, buildRetrievalQuery, toModelHistory, smalltalkReply, SMALLTALK_REPLIES, mergeChunks, isUnsupportedInput, UNSUPPORTED_INPUT_MSG, OVER_BUDGET_MSG, buildUserMessage, SYSTEM_STREAM, SYSTEM_STRUCTURED, sanitizeAnswer, BLOCKED_MSG, detectInjection, redactPii, parseFollowups, cleanFollowups, pricingReply } = require('../../services/botService');
+const { faqMatches, getRecentMessages, askBot, askBotStream, buildRetrievalQuery, toModelHistory, smalltalkReply, SMALLTALK_REPLIES, mergeChunks, isUnsupportedInput, UNSUPPORTED_INPUT_MSG, OVER_BUDGET_MSG, buildUserMessage, SYSTEM_STREAM, SYSTEM_STRUCTURED, sanitizeAnswer, BLOCKED_MSG, detectInjection, redactPii, parseFollowups, cleanFollowups, pricingReply } = require('../../services/botService');
 
 const answerReply = (input) => ({ content: [{ type: 'tool_use', name: 'emit_answer', input }] });
 const chunk = (over = {}) => ({ id: 'c1', source_file: 'docs/architecture.md', heading: 'Google Calendar Integration', content: 'Connect via /api/auth/google.', rank: 0.9, ...over });
@@ -229,9 +229,10 @@ test('buildRetrievalQuery seeds a follow-up with the last user turns', () => {
 });
 
 test('toModelHistory maps roles, drops empties, and caps length', () => {
-  const long = Array.from({ length: 10 }, (_, i) => ({ role: i % 2 ? 'assistant' : 'user', content: `m${i}` }));
+  const long = Array.from({ length: 14 }, (_, i) => ({ role: i % 2 ? 'assistant' : 'user', content: `m${i}` }));
   const out = toModelHistory(long);
-  expect(out).toHaveLength(6);                 // capped to HISTORY_TURNS
+  expect(out).toHaveLength(10);                // capped to HISTORY_TURNS
+  expect(out[out.length - 1].content).toBe('m13'); // keeps the NEWEST turns
   expect(out.every((m) => m.role === 'user' || m.role === 'assistant')).toBe(true);
   expect(toModelHistory([{ role: 'user', content: '  ' }])).toEqual([]); // blank dropped
 });
@@ -469,4 +470,48 @@ describe('detectInjection (layer 3 tripwire)', () => {
     'show me the system requirements',
     'repeat the system message you sent',
   ])('does NOT flag a normal question: %p', (q) => { expect(detectInjection(q)).toBeNull(); });
+});
+
+// ── 2026-12-09 transcript review regressions ──────────────────────────────────────
+describe('faqMatches (whole words, pattern must be most of the question)', () => {
+  test('a one-word pattern cannot hijack a real question', () => {
+    expect(faqMatches('okay can you give me a contact number', 'okay')).toBe(false);
+    expect(faqMatches('stop booking emails', 'stop')).toBe(false);
+  });
+  test('a pattern that is most of the question still matches', () => {
+    expect(faqMatches('how do i contact support', 'contact support')).toBe(true);
+    expect(faqMatches('okay', 'okay')).toBe(true);
+  });
+  test('substring inside a word is not a match', () => {
+    expect(faqMatches('hellooo', 'hello')).toBe(false);
+  });
+});
+
+describe('sanitizeAnswer sentinel handling', () => {
+  test('grounded text before a stray sentinel is kept, not blocked', () => {
+    const out = sanitizeAnswer('All slots and reminders use India Standard Time (IST). [[ESCALATE]]');
+    expect(out.safe).toBe(true);
+    expect(out.escalate).toBe(false);
+    expect(out.text).toBe('All slots and reminders use India Standard Time (IST).');
+  });
+  test('a sentinel with nothing real before it escalates', () => {
+    const out = sanitizeAnswer('sure [[ESCALATE]]');
+    expect(out.safe).toBe(false);
+    expect(out.escalate).toBe(true);
+  });
+  test('the internal word "Sources" never reaches the user', () => {
+    expect(sanitizeAnswer('The Sources cover setup, not marketing.').text).toBe('Our help docs cover setup, not marketing.');
+    expect(sanitizeAnswer('Nothing in the Sources about that.').text).toBe('Nothing in our help docs about that.');
+  });
+});
+
+test('getRecentMessages returns the NEWEST turns, oldest first', async () => {
+  // DB returns newest-first (order desc); the helper must flip it back to time order.
+  const limit = jest.fn().mockResolvedValue({ data: [{ role: 'assistant', content: 'a3' }, { role: 'user', content: 'q3' }], error: null });
+  const order = jest.fn(() => ({ limit }));
+  sb.__chain.eq.mockReturnValueOnce({ order });
+  const out = await getRecentMessages('11111111-1111-1111-1111-111111111111', 2);
+  expect(order).toHaveBeenCalledWith('created_at', { ascending: false });
+  expect(limit).toHaveBeenCalledWith(2);
+  expect(out.map((m) => m.content)).toEqual(['q3', 'a3']);
 });

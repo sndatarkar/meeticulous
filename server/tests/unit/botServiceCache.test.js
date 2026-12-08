@@ -87,10 +87,10 @@ describe('support-thread history', () => {
     expect(voyage.embedQuery.mock.calls[0][0]).not.toContain('9876543210');
   });
 
-  test('keeps only the most recent 6 turns', async () => {
-    const turns = Array.from({ length: 10 }, (_, i) => ({ role: 'user', content: `q${i}` }));
+  test('keeps only the most recent 10 turns', async () => {
+    const turns = Array.from({ length: 14 }, (_, i) => ({ role: 'user', content: `q${i}` }));
     await askBot({ question: 'and what about that one?', history: turns });
-    expect(modelTurns().map((t) => t.content)).toEqual(['q4', 'q5', 'q6', 'q7', 'q8', 'q9']);
+    expect(modelTurns().map((t) => t.content)).toEqual(['q4', 'q5', 'q6', 'q7', 'q8', 'q9', 'q10', 'q11', 'q12', 'q13']);
   });
 
   test('caps a long turn only after redacting, so the cut cannot split a phone number', async () => {
