@@ -63,6 +63,12 @@ beforeEach(() => {
   api.markOnboardingComplete.mockResolvedValue({ data: {} });
 });
 
+// Screen 1 (link) → screen 2 (what you do): claim happens on "Claim my link".
+const toWhat = async () => {
+  fireEvent.click(await screen.findByRole('button', { name: /Claim my link/i }));
+  await screen.findByText(/What do you do\?/i);
+};
+
 describe('PageStep — your page', () => {
   beforeEach(() => {
     setPath('/vendor-register/priya-x4k9/claim');
@@ -73,12 +79,13 @@ describe('PageStep — your page', () => {
 
   test('greets by first name and shows the reserved link', async () => {
     renderAt('/vendor-register/priya-x4k9/claim');
-    expect(await screen.findByText(/Hi Priya, your/i)).toBeTruthy();
+    expect(await screen.findByText(/Hi Priya, pick/i)).toBeTruthy();
     expect(screen.getByText(/Reserved for you/i)).toBeTruthy();
   });
 
   test('Continue is blocked until a category is picked, then claims → saves → goes to service', async () => {
     renderAt('/vendor-register/priya-x4k9/claim');
+    await toWhat();
     const cta = await screen.findByRole('button', { name: /Looks good/i });
     expect(cta).toBeDisabled();
 
@@ -92,6 +99,22 @@ describe('PageStep — your page', () => {
     expect(api.claimOnboardingSlug.mock.invocationCallOrder[0])
       .toBeLessThan(api.saveOnboardingPersona.mock.invocationCallOrder[0]);
     expect(await screen.findByRole('button', { name: /Publish my page/i })).toBeTruthy();
+  });
+
+  test('a rejected claim keeps the host on the link screen', async () => {
+    api.claimOnboardingSlug.mockRejectedValueOnce({ response: { data: { message: 'That name is reserved' } } });
+    renderAt('/vendor-register/priya-x4k9/claim');
+    fireEvent.click(await screen.findByRole('button', { name: /Claim my link/i }));
+    await waitFor(() => expect(api.claimOnboardingSlug).toHaveBeenCalled());
+    expect(screen.queryByText(/What do you do\?/i)).toBeNull();
+    expect(screen.getByRole('button', { name: /Claim my link/i })).toBeTruthy();
+  });
+
+  test('back from screen 2 returns to the link', async () => {
+    renderAt('/vendor-register/priya-x4k9/claim');
+    await toWhat();
+    fireEvent.click(screen.getByRole('button', { name: /^Back$/i }));
+    expect(await screen.findByRole('button', { name: /Claim my link/i })).toBeTruthy();
   });
 
   test('editing the link: taken vs network error vs available', async () => {
@@ -129,6 +152,7 @@ describe('PageStep — your page', () => {
 
   test('"Something else" searches the full list inline and can pick from it', async () => {
     renderAt('/vendor-register/priya-x4k9/claim');
+    await toWhat();
     fireEvent.click(await screen.findByRole('button', { name: /Something else/i }));
     fireEvent.click(await screen.findByRole('button', { name: 'Yoga Instructor' }));
     fireEvent.click(screen.getByRole('button', { name: /Looks good/i }));
@@ -138,6 +162,7 @@ describe('PageStep — your page', () => {
   test('shows an Add row for an unknown category and suggests it', async () => {
     api.suggestCategory.mockResolvedValue({ data: { slug: 'tarot-reader', label: 'Tarot Reader', status: 'pending' } });
     renderAt('/vendor-register/priya-x4k9/claim');
+    await toWhat();
     fireEvent.click(await screen.findByRole('button', { name: /Something else/i }));
     fireEvent.change(screen.getByLabelText(/Search all categories/i), { target: { value: 'Tarot Reader' } });
     fireEvent.click(await screen.findByTestId('add-custom-row'));
