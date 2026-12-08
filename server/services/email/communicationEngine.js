@@ -48,9 +48,18 @@ const MARKETING_EVENTS = new Set([
   // Community reply/mention mail honours the unsubscribe list (spec §14); the bell is
   // separate and stays. COMMUNITY_CONTENT_REMOVED is a moderation notice: always sends.
   'COMMUNITY_REPLY', 'COMMUNITY_MENTION',
+  // Lifecycle tier (founder decision 2026-12-08): celebration, greeting and re-engagement
+  // mail honours the opt-out list and carries the unsubscribe link. Mail that carries
+  // account or money facts (plan gifts, welcomes, KYC earnings, low-rating alerts) stays
+  // transactional on purpose. Every GREETING_* event is lifecycle (see isMarketing).
+  'HOST_DORMANT_30D', 'HOST_DORMANT_60D', 'HOST_DORMANT_90D', 'HOST_START_KYC_NUDGE',
+  'GUEST_REVIEW_NUDGE', 'HOST_FIRST_REVIEW', 'HOST_FIRST_FIVE_STAR', 'HOST_PERFECT_MONTH',
+  'HOST_BOOKING_STREAK', 'HOST_FIRST_REPEAT', 'GUEST_EXPLORER_5_HOSTS', 'GUEST_COMEBACK',
+  'GUEST_REVIEW_LANDED',
 ]);
 
-const isMarketing = (event) => MARKETING_EVENTS.has(event) || String(event).startsWith('CAMPAIGN:');
+const isMarketing = (event) => MARKETING_EVENTS.has(event)
+  || String(event).startsWith('CAMPAIGN:') || String(event).startsWith('GREETING_');
 
 /**
  * Has this address opted out of marketing email? Fails OPEN: if the table is
@@ -86,7 +95,7 @@ async function loadSettings() {
   let value = {
     provider: 'smtp', from_name: 'Meeticulous', from_email: '',
     support_email: 'team@meeticulous.com', website_url: 'https://meeticulous.com',
-    logo_url: '', brand_color: '#960D32', footer_html: '',
+    logo_url: '', brand_color: require('./emailTokens.generated').color.bgBrand, footer_html: '',
   };
   try {
     const { data } = await supabaseAdmin.from('email_settings').select('*').eq('id', 1).maybeSingle();
@@ -136,6 +145,7 @@ function renderEmail(template, { data = {}, user = {}, settings, audience = 'all
     bodyHtml: r.html, previewText,
     ctaLabel: r.ctaLabel, ctaUrl: r.ctaUrl, settings,
     emailCategory: template.email_category || '',
+    reason: resolveString(template.email_reason || '', { ...globals, ...data }).text,
     data,
     // Only marketing mail gets the unsubscribe/nav footer; transactional stays
     // clean so Gmail files it in Primary, not Updates. Campaign/composer sends
