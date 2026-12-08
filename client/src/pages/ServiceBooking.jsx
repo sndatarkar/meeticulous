@@ -1788,7 +1788,7 @@ const ServiceBooking = () => {
                   : "Send my code"}
               </button>
               <p className="mt-2 text-center text-xs text-gray-400">
-                Free to cancel · We'll never spam you
+                {isPaid ? "Transparent cancellation policy · We'll never spam you" : "Free to cancel · We'll never spam you"}
               </p>
             </div>
           )}

@@ -39,7 +39,7 @@ async function computeSettlementBalance(hostId, clearingDays, nowMs = Date.now()
     // suppress a host's real matured balance, so treat it as 0 defensively.
     const amt = Math.max(0, Number(b.vendor_amount) || 0);
     const ss = b.settlement_status;
-    if (ss === 'cancelled' || ss === 'not_eligible') continue;
+    if (ss === 'cancelled' || ss === 'not_eligible' || b.payment_status === 'refunded') continue;
     // v3.99 auto Route rail: a booking already paid (processed) or in-flight (held,
     // pending) via its own per-booking transfer is NOT withdrawable through the
     // manual rail — counting it here too would let a host withdraw money they have
@@ -149,7 +149,7 @@ async function computeAllSettlementBalances(clearingDays, nowMs = Date.now()) {
     const b = bucket(bk.host_id);
     const amt = Math.max(0, Number(bk.vendor_amount) || 0);
     const ss = bk.settlement_status;
-    if (ss === 'cancelled' || ss === 'not_eligible') continue;
+    if (ss === 'cancelled' || ss === 'not_eligible' || bk.payment_status === 'refunded') continue;
     // Auto Route rail (see computeSettlementBalance): already-paid / held bookings are
     // not withdrawable via the manual rail. null / 'failed' / 'reversed' stay owed.
     const ts = bk.transfer_status;

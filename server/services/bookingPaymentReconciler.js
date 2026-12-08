@@ -19,6 +19,7 @@ const razorpayConfig = require('./razorpayConfig');
 const { trackServer } = require('../utils/trackServer');
 const { resolveGuestId } = require('../utils/posthog');
 const { finalizeBookingCapture } = require('./bookingCapture');
+const { resolveBookingServicePrice } = require('../lib/pricingEngine');
 const { sendBookingConfirmation } = require('./bookingConfirmation');
 // Same GST/commission invoice generators the verify + webhook paths use, so a
 // reconciler-healed booking mints a real invoice instead of the dashboard fallback.
@@ -35,15 +36,27 @@ async function reconcile() {
   const upper = new Date(now - GRACE_MIN * 60 * 1000).toISOString();
   const lower = new Date(now - LOOKBACK_HOURS * 60 * 60 * 1000).toISOString();
 
-  const { data: stuck } = await supabaseAdmin
+  const RECON_BASE_COLS = 'id, razorpay_order_id, host_id, guest_id, guest_email, customer_total, commission_applied, commission_gst, platform_fee_amount, platform_fee_gst, billing_details, services(title, price)';
+  let { data: stuck, error: reconErr } = await supabaseAdmin
     .from('bookings')
-    .select('id, razorpay_order_id, host_id, guest_id, guest_email, customer_total, commission_applied, commission_gst, platform_fee_amount, platform_fee_gst, billing_details, services(title, price)')
+    .select(`${RECON_BASE_COLS}, service_price, discount_amount, platform_fee_gross`)
     .eq('payment_status', 'unpaid')
     .not('razorpay_order_id', 'is', null)
     .neq('status', 'cancelled')
     .lt('updated_at', upper)
     .gt('updated_at', lower)
     .limit(100);
+  if (reconErr && /Could not find the|column.*does not exist/i.test(reconErr.message || '')) {
+    ({ data: stuck } = await supabaseAdmin
+      .from('bookings')
+      .select(RECON_BASE_COLS)
+      .eq('payment_status', 'unpaid')
+      .not('razorpay_order_id', 'is', null)
+      .neq('status', 'cancelled')
+      .lt('updated_at', upper)
+      .gt('updated_at', lower)
+      .limit(100));
+  }
 
   let checked = 0;
   let healed = 0;
@@ -81,7 +94,7 @@ async function reconcile() {
           platform_fee_gst: b.platform_fee_gst,
           customer_total: b.customer_total,
           host_id: b.host_id,
-          service_price: b.services?.price || 0,
+          service_price: resolveBookingServicePrice(b),
         },
       });
       if (!paid) continue; // someone else won the transition

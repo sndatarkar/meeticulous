@@ -158,7 +158,27 @@ const releasePayoutViaRoute = async (req, res) => {
       return res.status(422).json({ message: `Payout rail released nothing: ${why}` });
     }
 
-    const updated = await fetchPayout(p.id);
+    // F-06: Transition payout_requests from 'approved' -> 'paid' once money moves,
+    // recording exact paid amount (if partial shortfall) and booked route ref so
+    // settlementService never double-subtracts it from future host balances.
+    const nowIso = new Date().toISOString();
+    const movedIds = (result.results || []).filter((r) => r.ok).map((r) => r.bookingId).join(',');
+    const { data: updated, error: upErr } = await supabaseAdmin
+      .from('payout_requests')
+      .update({
+        status: 'paid',
+        amount: result.paid,
+        paid_by: req.admin.id,
+        paid_at: nowIso,
+        payment_reference: `route:${movedIds}`.slice(0, 200),
+        updated_at: nowIso,
+      })
+      .eq('id', p.id)
+      .eq('status', 'approved')
+      .select()
+      .single();
+    if (upErr) return safeError(res, upErr);
+
     await audit(req, {
       action: 'payout.pay_route', resource_type: 'payout_request', resource_id: p.id,
       before: { status: p.status },

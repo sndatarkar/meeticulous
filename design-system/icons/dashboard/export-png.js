@@ -1,4 +1,4 @@
-// Host dashboard sidebar icons: SVG sources here → PNGs the app serves.
+// Host dashboard sidebar icons: SVG sources here (drawn by gen-svg.mjs) → PNGs the app serves.
 // Usage: npm i sharp && node design-system/icons/dashboard/export-png.js
 // Writes <name>@2x.png and <name>@3x.png (transparent) to client/public/icons/dashboard.
 // Rail glyphs render at 20px, panel items at 17px (see SB in ConsoleSidebar.jsx).

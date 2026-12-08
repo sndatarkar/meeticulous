@@ -83,3 +83,28 @@ test('pay: a different admin may release a payout approved by someone else', asy
   expect(post).toHaveBeenCalledTimes(1);
   expect(res.json).toHaveBeenCalled();
 });
+
+test('F-06 pay-route: transitions payout_requests approved -> paid with reconciled amount and route ref', async () => {
+  const platformConfig = require('../../services/platformConfig');
+  const payoutRail = require('../../services/payoutRail');
+  jest.spyOn(platformConfig, 'getConfig').mockResolvedValueOnce({ feeOnlyMode: false });
+  jest.spyOn(payoutRail, 'releaseViaRail').mockResolvedValueOnce({
+    ok: true, paid: 600, requested: 1000, bookings: 1, shortfall: 400,
+    results: [{ bookingId: 'bk1', ok: true, amount: 600 }],
+  });
+  let updatePatch = null;
+  const row = { id: 'p1', status: 'approved', host_id: 'h1', amount: 1000, approved_by: 'adm2' };
+  const c = {
+    select: jest.fn(() => c),
+    eq: jest.fn(() => c),
+    maybeSingle: jest.fn(() => Promise.resolve({ data: row })),
+    update: jest.fn((p) => { updatePatch = p; return c; }),
+    insert: jest.fn(() => Promise.resolve({ error: null })),
+    single: jest.fn(() => Promise.resolve({ data: { ...row, ...updatePatch }, error: null })),
+  };
+  supabaseAdmin.from.mockReturnValue(c);
+  const res = mockRes();
+  await ctrl.releasePayoutViaRoute({ params: { id: 'p1' }, admin }, res);
+  expect(updatePatch).toMatchObject({ status: 'paid', amount: 600, paid_by: 'adm1', payment_reference: 'route:bk1' });
+  expect(res.json).toHaveBeenCalledWith(expect.objectContaining({ status: 'paid', amount: 600 }));
+});
