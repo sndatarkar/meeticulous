@@ -3,6 +3,7 @@ const { supabaseAdmin } = require("../config/supabase");
 const { isReserved } = require("../utils/reservedUsernames");
 const { isBlocked } = require("../utils/adultContentFilter");
 const usernameService = require("../services/usernameService");
+const { checkAvailability } = require("../services/reservedSlugService");
 const planService = require("../services/planService");
 const { capture: phCapture } = require("../utils/posthog");
 const { trackServer } = require("../utils/trackServer");
@@ -59,16 +60,17 @@ const generateUniqueSlug = async (baseName) => {
 //   So the host's OWN pre-filled slug immediately returns available:false — bugged.
 //   Additionally checkSlugAvailable ignores username_history, disagreeing with
 //   claimSlug's authority on taken names (divergence between feedback and enforce).
+// Uses reservedSlugService.checkAvailability — the same L1 + L2 (reserved_slugs
+// table: admin/premium/prefix) + taken layers the set_onboarding_username RPC
+// enforces. Before this, L2 was skipped here, so a premium/reserved name showed
+// "available" and then failed on claim as "taken".
+const AVAIL_REASON = { format: 'invalid', reserved_route: 'reserved', reserved_admin: 'reserved', blocked: 'blocked', taken: 'taken' };
 const slugAvailableForUser = async (vendorId, slug) => {
   const clean = (slug || '').toLowerCase().trim();
   if (!isValidSlug(clean)) return { available: false, reason: 'invalid' };
   if (isReserved(clean))   return { available: false, reason: 'reserved' };
-  if (isBlocked(clean))    return { available: false, reason: 'blocked' };
-  // History-backed: rejects names that are current OR retired in username_history.
-  // Allow the caller's own name through (self-aware / idempotent).
-  const owner = await usernameService.usernameOwner(clean);
-  if (owner && owner !== vendorId) return { available: false, reason: 'taken' };
-  return { available: true };
+  const r = await checkAvailability(clean, { selfUserId: vendorId });
+  return r.ok ? { available: true } : { available: false, reason: AVAIL_REASON[r.reason] || 'taken' };
 };
 
 // ─── Authed Slug Claim (Google flow, step 2) ─────────────────────────────
@@ -94,6 +96,11 @@ const claimSlug = async (vendorId, slug) => {
   // Adult/sexual-content guard — same generic wording as the reserved case.
   if (isBlocked(clean)) {
     throw new Error("That name isn't available");
+  }
+  // L2 (reserved_slugs table) — the RPC also rejects these, but as "taken".
+  const avail = await checkAvailability(clean, { selfUserId: vendorId });
+  if (avail.reason === "reserved_admin") {
+    throw new Error("That name is reserved");
   }
 
   // History-backed availability check: rejects names that are current OR retired
