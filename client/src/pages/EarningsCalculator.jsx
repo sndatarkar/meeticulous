@@ -354,7 +354,7 @@ export default function EarningsCalculator() {
             </div>
 
             <p className="earnings-fineprint mt-5 text-center">
-              Your guest pays <strong>{inr2(winner.guestPays)}</strong> at a {inr0(earning)} price — your price plus a flat ₹10 booking fee, GST included. You never pay it; your take-home is your price minus commission, the gateway charge and TDS.
+              Your guest pays <strong>{inr2(winner.guestPays)}</strong> at a {inr0(earning)} price — your price plus a flat ₹10 Platform Fee, GST included. You never pay it; your take-home is your price minus Meeticulous platform commission, the gateway charge and statutory TDS/TCS.
             </p>
           </div>
 
