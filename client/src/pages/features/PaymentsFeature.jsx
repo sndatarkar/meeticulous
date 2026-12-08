@@ -41,7 +41,7 @@ import PageGuides from '../../components/common/PageGuides';
 import FeatureFaq from '../../components/features/FeatureFaq';
 
 const START = '/become-a-host';
-const GOLD = '#E8772E';       // Duggu orange — accent on dark brown only
+const GOLD = '#E8772E';       // Rupy orange — accent on dark brown only
 const GOLD_INK = '#CC6220';   // dark orange for text on light cream
 
 /* ─────────────────────────────  MONEY MATH  ────────────────────────────── */
@@ -92,8 +92,8 @@ const CAPS = [
   { icon: CreditCard, title: 'Every Indian payment method', body: 'UPI, cards, netbanking and wallets in one Razorpay checkout. No payment link to send by hand.' },
   { icon: Receipt, title: 'A GST invoice, every time', body: `Each paid booking gets an invoice for your guest. On ${FREE_PLAN.name} we also issue you a tax invoice for the commission, so you can claim input credit.` },
   { icon: FileText, title: 'A statement for every payout', body: 'Your price, commission, gateway charge, TDS and TCS, line by line, for each booking.' },
-  { icon: RotateCcw, title: 'Clean cancellations', body: 'If you cancel, your guest is refunded in full, booking fee included. No awkward bank transfers.' },
-  { icon: Gift, title: 'Free sessions stay free', body: 'A ₹0 service carries no booking fee, no commission and no TDS or TCS.' },
+  { icon: RotateCcw, title: 'Clean cancellations', body: 'If you cancel, your guest is refunded in full, Platform Fee included. No awkward bank transfers.' },
+  { icon: Gift, title: 'Free sessions stay free', body: 'A ₹0 service carries no Platform Fee, no commission and no TDS or TCS.' },
 ];
 
 const PICKED = ['Vishal Chaware', 'Ar. Pranav Kadoo', 'Happy Singh', 'Arjun Ravikumar'];
@@ -102,11 +102,11 @@ const QUOTES = PICKED.map((n) => ALL_TESTIMONIALS.find((t) => t.name === n)).fil
 const FAQ = [
   { q: 'Do I need my own Razorpay account?', a: 'No. Meeticulous runs the checkout. You complete KYC in your dashboard, which sets up a Razorpay Linked Account, and your payouts go to the bank account on it.' },
   { q: 'When do I get paid?', a: 'The transfer is created when your client pays and held until about 24 hours after the scheduled end of the session. It is then released to your bank, either when the booking is marked complete or automatically at the end of the hold.' },
-  { q: 'What does it cost?', a: `Your client pays your price plus a ₹10 booking fee, GST included, on appointments of ₹300 or more. You pay the actual payment-gateway charge (about 2%) and TDS of 0.1% (plus 0.5% TCS if you are GST-registered), which is credited to your PAN. On ${FREE_PLAN.name} the commission is 9% of appointments; on ${PREMIUM_PLAN.name} it is 0%, however much you earn.` },
+  { q: 'What does it cost?', a: `Your client pays your price plus a ₹10 Platform Fee, GST included, on appointments of ₹300 or more. Separately from platform commission, indicative payment-gateway charges (~2%) and statutory TDS of 0.1% (plus 0.5% TCS if you are GST-registered, credited to your PAN) apply. On ${FREE_PLAN.name} the Meeticulous platform commission is 9% of paid appointments; on ${PREMIUM_PLAN.name} it is 0% Meeticulous platform commission.` },
   { q: 'Which payment methods can my clients use?', a: 'UPI, credit and debit cards, netbanking and wallets, all through Razorpay.' },
   { q: 'Are GST invoices automatic?', a: 'Yes. Every paid booking generates a GST invoice for your client, with nothing for you to type.' },
   { q: 'What happens if a payment fails?', a: 'The booking is not confirmed and the slot stays open. Nobody can hold your time without paying.' },
-  { q: 'What if I have to cancel?', a: 'Your client is refunded in full, including the booking fee, and no payout is made for that booking.' },
+  { q: 'What if I have to cancel?', a: 'Your client is refunded in full, including the Platform Fee, and no payout is made for that booking.' },
   { q: 'Do I need a PAN?', a: 'Yes. A valid PAN is needed before you can accept paid bookings, because TDS and TCS are deposited against it.' },
 ];
 
@@ -158,7 +158,7 @@ function CheckoutDemo() {
             <div className={panel(0)} aria-hidden={step !== 0}>
                 <dl className="space-y-2.5 text-sm">
                   <div className="flex justify-between"><dt className="text-neutral-500">Session</dt><dd className="tabular-nums">{inr(1500)}</dd></div>
-                  <div className="flex justify-between"><dt className="text-neutral-500">Booking fee (GST included)</dt><dd className="tabular-nums">{inr(DEMO.fee)}</dd></div>
+                  <div className="flex justify-between"><dt className="text-neutral-500">Platform Fee (GST included)</dt><dd className="tabular-nums">{inr(DEMO.fee)}</dd></div>
                   <div className="flex justify-between border-t border-black/10 pt-2.5 font-heading font-bold"><dt>Total</dt><dd className="tabular-nums">{inr(DEMO.guestPays)}</dd></div>
                 </dl>
                 <div className="mt-4 grid grid-cols-4 gap-1.5 text-center text-[11px] font-semibold">
@@ -181,8 +181,8 @@ function CheckoutDemo() {
                 <div className="mt-3 space-y-2 rounded-[16px] border border-dashed border-black/15 p-3.5 text-[13px]">
                   <div className="flex justify-between"><span className="text-neutral-500">Billed to</span><span>Priya Nair</span></div>
                   <div className="flex justify-between"><span className="text-neutral-500">Discovery call</span><span className="tabular-nums">{inr(1500)}</span></div>
-                  <div className="flex justify-between"><span className="text-neutral-500">Booking fee</span><span className="tabular-nums">{inr(DEMO.feeTaxable)}</span></div>
-                  <div className="flex justify-between"><span className="text-neutral-500">GST on fee (18%)</span><span className="tabular-nums">{inr(DEMO.feeGst)}</span></div>
+                  <div className="flex justify-between"><span className="text-neutral-500">Platform Fee (ex-GST)</span><span className="tabular-nums">{inr(DEMO.feeTaxable)}</span></div>
+                  <div className="flex justify-between"><span className="text-neutral-500">GST on Platform Fee (18%, incl.)</span><span className="tabular-nums">{inr(DEMO.feeGst)}</span></div>
                   <div className="flex justify-between border-t border-black/10 pt-2 font-semibold"><span>Paid</span><span className="tabular-nums">{inr(DEMO.guestPays)}</span></div>
                 </div>
                 <div className="mt-3 text-center text-xs text-neutral-500">Confirmation sent on WhatsApp and email</div>
@@ -246,12 +246,12 @@ function KeepCalculator() {
             </div>
             <dl className={`mt-5 space-y-2 text-sm ${i === 1 ? 'text-neutral-600' : 'text-[#FBF3E8]/65'}`}>
               <div className="flex justify-between"><dt>Your client pays</dt><dd className="tabular-nums">{inr(p.b.guestPays)}</dd></div>
-              <div className="flex justify-between"><dt>Commission ({i === 1 ? '0%' : '9%'})</dt><dd className="tabular-nums">− {inr(p.b.commission)}</dd></div>
-              <div className="flex justify-between"><dt>Gateway (~{GATEWAY_PCT}%)</dt><dd className="tabular-nums">− {inr(p.b.gateway)}</dd></div>
-              <div className="flex justify-between"><dt>TDS 0.1%, to your PAN (+0.5% TCS if GST-registered)</dt><dd className="tabular-nums">− {inr(p.b.tds + p.b.tcs)}</dd></div>
+              <div className="flex justify-between"><dt>Platform commission ({i === 1 ? '0%' : '9%'})</dt><dd className="tabular-nums">− {inr(p.b.commission)}</dd></div>
+              <div className="flex justify-between"><dt>Gateway (indicative ~{GATEWAY_PCT}%)</dt><dd className="tabular-nums">− {inr(p.b.gateway)}</dd></div>
+              <div className="flex justify-between"><dt>Statutory TDS 0.1% (indicative; +0.5% TCS if GST-reg.)</dt><dd className="tabular-nums">− {inr(p.b.tds + p.b.tcs)}</dd></div>
             </dl>
             <div className={`mt-5 flex items-baseline justify-between border-t pt-4 ${i === 1 ? 'border-black/10' : 'border-white/10'}`}>
-              <span className="text-sm font-semibold">You keep</span>
+              <span className="text-sm font-semibold">Indicative payout</span>
               <span className="font-heading text-3xl font-extrabold tabular-nums" style={i === 1 ? { color: '#CC6220' } : { color: GOLD }}>{inr(p.b.keep)}</span>
             </div>
           </div>
@@ -259,7 +259,7 @@ function KeepCalculator() {
       </div>
 
       <p className="mx-auto mt-8 max-w-2xl text-center text-sm leading-relaxed text-[#FBF3E8]/70">
-        Your client pays the same on both plans. Taking more than about ₹1,110 a month in bookings? {PREMIUM_PLAN.name} yearly costs less than the 9% it saves you.
+        Your client pays the same on both plans (listed price plus flat ₹10 Platform Fee, GST included, on appointments ₹300+). Gateway and TDS/TCS lines above are indicative; taking more than ₹2,212/month (monthly Pro) or ₹1,111/month (annual Pro) in paid bookings makes Pro cheaper than Starter&apos;s 9% commission.
         {' '}<Link to="/host-fees" className="font-semibold underline decoration-white/30 underline-offset-4 hover:decoration-white" style={{ color: GOLD }}>Full fee breakdown</Link>
       </p>
     </div>

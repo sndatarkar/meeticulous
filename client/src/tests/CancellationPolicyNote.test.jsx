@@ -30,7 +30,7 @@ describe('CancellationPolicyNote', () => {
     render(<MemoryRouter><CancellationPolicyNote /></MemoryRouter>);
     expect(screen.getByText('Cancellation policy')).toBeInTheDocument();
     expect(screen.getByText('Full refund')).toBeInTheDocument();
-    expect(screen.getByText(/booking fee is non-refundable/i)).toBeInTheDocument();
+    expect(screen.getByText(/Platform Fee is non-refundable/i)).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /full policy/i })).toHaveAttribute('href', '/refund');
   });
 });

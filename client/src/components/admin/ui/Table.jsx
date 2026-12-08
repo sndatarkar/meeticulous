@@ -4,14 +4,14 @@
 // instead of crashing the page into the route error boundary.
 // rowClassName(row) is an optional per-row class hook (e.g. banned-row tint).
 const Table = ({ columns, rows = [], rowKey, empty, onRowClick, rowClassName }) => (
-  <div className="adm-card rounded-2xl overflow-hidden">
+  <div className="adm-card rounded-[24px] overflow-hidden">
     {rows.length === 0 && empty ? empty : (
       <div className="overflow-x-auto">
         <table className="adm-table w-full text-left">
           <thead>
             <tr>
               {columns.map(c => (
-                <th key={c.key} className={`px-4 py-2.5 text-[11px] font-semibold adm-t3 uppercase tracking-wider ${c.className || ''}`}>
+                <th key={c.key} className={`px-4 py-2.5 text-[12px] font-semibold adm-t3 ${c.className || ''}`}>
                   {c.label}
                 </th>
               ))}

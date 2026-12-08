@@ -688,7 +688,7 @@ export default function ServiceForm({ initialData, serviceId }) {
                 <div className="rounded-xl border-2 border-neutral-100 bg-neutral-50 px-3 py-2.5 text-sm text-neutral-500">
                   Paid pricing is currently unavailable. Your service is listed as{' '}
                   <span className="font-semibold text-ink">Free</span> — guests pay only Meeticulous&rsquo;s
-                  booking fee at checkout.
+                  Platform Fee at checkout.
                 </div>
               ) : (
                 <div className="relative">

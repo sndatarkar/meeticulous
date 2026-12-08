@@ -40,8 +40,8 @@ export default function CommissionMeter({ commissionPaid, isFree, src = 'commiss
     ? `You've paid ${rupees(paid)} in commission — more than Pro costs (${rupees(PREMIUM_PLAN.yearly)}/yr)`
     : `You've paid ${rupees(paid)} in commission`;
   const sub = pastPrice
-    ? 'Go Pro and keep every rupee — 0% commission.'
-    : 'Pro charges 0% commission — keep every rupee you earn.';
+    ? 'Go Pro for 0% Meeticulous platform commission on paid appointments.'
+    : 'Pro charges 0% Meeticulous platform commission on paid appointments.';
 
   const dismiss = () => {
     try { sessionStorage.setItem(DISMISS_KEY, '1'); } catch { /* ignore */ }

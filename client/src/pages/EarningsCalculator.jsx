@@ -25,7 +25,7 @@ const CTA_LABEL = { free: "Get Started", premium: "Start on Pro" };
 // One-line "who's this for" per plan.
 const POSITION = {
   free: "Test the waters, free.",
-  premium: "Booking grows, you keep it all.",
+  premium: "Bookings grow, 0% platform commission.",
 };
 
 // Concise, REAL feature highlights — mirrors data/plans.js. Keep in sync if plans change.
@@ -34,7 +34,7 @@ const FEATURES = {
   premium: ["0% commission on appointments, no limit", "4% on products, courses & memberships", "Client CRM + full history", "Day-21 rebook automation", "Priority support"],
 };
 
-const PLAN_MASCOTS = { free: ["green"], premium: ["orange", "purple"] };
+const PLAN_MASCOTS = { free: ["ankur"], premium: ["rupy", "tara"] };
 
 const inr0 = (n) =>
   "₹" + new Intl.NumberFormat("en-IN", { maximumFractionDigits: 0 }).format(Number(n) || 0);
@@ -200,8 +200,8 @@ function PlanCard({ result, cycle, proAdvantage }) {
           <p className="earnings-plan__position">{POSITION[plan.key]}</p>
         </div>
         <div className="earnings-plan__art" aria-hidden="true">
-          {PLAN_MASCOTS[plan.key].map((color) => (
-            <img key={color} src={`/about/mascot-${color}.png`} alt="" loading="lazy" />
+          {PLAN_MASCOTS[plan.key].map((name) => (
+            <img key={name} src={`/about/mascot-${name}.png`} alt="" loading="lazy" />
           ))}
         </div>
       </div>
@@ -354,7 +354,7 @@ export default function EarningsCalculator() {
             </div>
 
             <p className="earnings-fineprint mt-5 text-center">
-              Your guest pays <strong>{inr2(winner.guestPays)}</strong> at a {inr0(earning)} price — your price plus a flat ₹10 booking fee, GST included. You never pay it; your take-home is your price minus commission, the gateway charge and TDS.
+              Your guest pays <strong>{inr2(winner.guestPays)}</strong> at a {inr0(earning)} price — your price plus a flat ₹10 Platform Fee, GST included. You never pay it; your take-home is your price minus Meeticulous platform commission, the gateway charge and statutory TDS/TCS.
             </p>
           </div>
 

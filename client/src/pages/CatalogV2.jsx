@@ -95,7 +95,7 @@ const priceFacts = (item) => {
   if (item.kind === 'membership') return { big: item.price === null ? 'Free' : `${inr(item.price)}/mo`, small: null };
   if (item.priceOnRequest) return { big: 'Price on request', small: 'Guests book, then you agree a price' };
   const g = item.guestTotal;
-  if (!item.price) return { big: 'Free', small: g ? `Guests pay a ${inr(g, { decimals: g % 1 !== 0 })} booking fee` : null };
+  if (!item.price) return { big: 'Free', small: g ? `Guests pay a ${inr(g, { decimals: g % 1 !== 0 })} Platform Fee` : null };
   // A paid service shows what the HOST gets (price less Meeticulous's commission,
   // server-computed host_earnings); products and courses still show the guest total.
   if (item.kind === 'service') {
@@ -480,7 +480,7 @@ const CatalogV2 = () => {
   let band = null;
   if (none) {
     band = (
-      <InsightBand mascot="green" compact className="sm:py-7" eyebrow="Your catalog"
+      <InsightBand mascot="ankur" compact className="sm:py-7" eyebrow="Your catalog"
         title={<>Add your first service. <em className={serif}>Guests can book it today.</em></>}
         sub="A service puts paid time on your calendar. Products and courses sell while you sleep."
         actions={<button type="button" onClick={() => add('service')} className={cn(bandBtn, 'bg-white text-maroon hover:bg-pink-100')}><Plus className="h-4 w-4" strokeWidth={2.4} /> Add a service</button>} />

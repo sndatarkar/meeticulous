@@ -111,7 +111,7 @@ const TOOLS = [
 
 // Night-sky impact band — honest, verifiable (no fabricated client counts).
 const IMPACT_STATS = [
-  { value: '0%', desc: 'Commission on Pro — you keep every rupee you earn.', icon: BadgePercent },
+  { value: '0%', desc: 'Meeticulous platform commission on paid appointments, on Pro.', icon: BadgePercent },
   { value: '< 5 min', desc: 'To set up your services and go live with your own page.', icon: Sparkles },
   { value: '24/7', desc: 'Seekers book a reading any time — no phone, no waiting.', icon: CalendarCheck },
 ];
@@ -141,7 +141,7 @@ const WHY = [
 
 // Honest trust strip — verifiable facts only, NOT fabricated reading counts.
 const TRUST_STRIP = [
-  { icon: BadgePercent, value: '0% commission', label: 'On Pro — keep every rupee' },
+  { icon: BadgePercent, value: '0%', label: 'Meeticulous platform commission on Pro' },
   { icon: Receipt, value: 'GST invoices', label: 'Tax invoices generated automatically' },
   { icon: Lock, value: 'UPI + Cards', label: 'Razorpay signature-verified payments' },
   { icon: MapPin, value: 'Made in India', label: 'Hosted in Mumbai · DPDP Act 2023 aligned' },
@@ -363,7 +363,7 @@ export default function Astrologers() {
   const canonical = `${SITE_URL}/for/astrologers`;
   const seo = {
     title: 'Appointment Booking Software for Astrologers | Meeticulous',
-    description: 'Meeticulous is appointment booking software for astrologers, tarot readers, numerologists and Vedic astrologers in India. Let seekers book readings online — fees collected upfront, WhatsApp reminders, GST invoices, 0% commission. Start free.',
+    description: 'Meeticulous is appointment booking software for astrologers, tarot readers, numerologists and Vedic astrologers in India. Let seekers book readings online — fees collected upfront, WhatsApp reminders, GST invoices, 0% commission on Pro. Start free.',
     keywords: 'appointment booking software for astrologers, astrology consultation booking, book astrology reading online, tarot booking software, numerology appointment scheduling, Vedic astrologer booking page India, astrologer scheduling software',
     ogTitle: 'Your astrology practice runs on readings. Let Meeticulous run the bookings.',
     ogDescription: 'Seekers book readings, pay upfront and get WhatsApp reminders — automatically. The booking page every astrologer in India should already have.',
@@ -781,7 +781,7 @@ export default function Astrologers() {
                   <div className="font-heading text-lg font-bold">{PREMIUM_PLAN.name}</div>
                   <span className="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wide" style={{ background: 'var(--ca-accent)', color: '#3d2a00' }}><Star size={10} style={{ fill: '#3d2a00' }} /> Recommended</span>
                 </div>
-                <p className="relative mt-1 text-sm text-white/75">Keep every rupee. Automate the rest.</p>
+                <p className="relative mt-1 text-sm text-white/75">0% Meeticulous platform commission. Automate the rest.</p>
                 <div className="relative mt-6 flex items-end gap-1">
                   <span className="pb-1.5 text-2xl font-bold" style={{ color: 'var(--ca-accent)' }}>₹</span>
                   <span className="font-heading text-5xl font-extrabold tracking-tight" style={{ color: 'var(--ca-accent)' }}>{yearly ? Math.round(PREMIUM_PLAN.yearly / 12) : PREMIUM_PLAN.monthly}</span>

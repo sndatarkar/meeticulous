@@ -162,8 +162,9 @@ function productPaymentEntry(snapshot) {
   const tags = { vendor_id: snapshot.host_id, order_item_id: snapshot.purchase_id };
   const price = Number(snapshot.product_price || 0);
   const platformFee = round2(Number(snapshot.platform_fee || 0));
+  const platformFeeGst = round2(Number(snapshot.platform_fee_gst || 0));
   const gatewayTotal = round2(Number(snapshot.razorpay_fee_actual || 0) + Number(snapshot.razorpay_tax_actual || 0));
-  const customerTotal = round2(snapshot.customer_total != null ? snapshot.customer_total : price + platformFee);
+  const customerTotal = round2(snapshot.customer_total != null ? snapshot.customer_total : price + platformFee + platformFeeGst);
   const vendorAmount = round2(snapshot.vendor_amount != null ? snapshot.vendor_amount
     : price - Number(snapshot.commission_applied || 0) - gatewayTotal);
 
@@ -175,13 +176,14 @@ function productPaymentEntry(snapshot) {
     lines.push(line(ACCOUNTS.PLATFORM_FEE_REVENUE, 'credit', platformFee, tags));
   }
   const commission = round2(Number(snapshot.commission_applied || 0));
+  const commissionGst = commission > 0 ? round2(Number(snapshot.commission_gst || 0)) : 0;
   if (commission > 0) {
-    const commissionGst = round2(Number(snapshot.commission_gst || 0));
     // BAS revenue — commission ex-GST; its GST is a government payable.
     lines.push(line(ACCOUNTS.COMMISSION_REVENUE, 'credit',
       snapshot.commission_taxable != null ? Number(snapshot.commission_taxable) : round2(commission - commissionGst), tags));
-    if (commissionGst > 0) lines.push(line(ACCOUNTS.GST_PAYABLE, 'credit', commissionGst, tags));
   }
+  const totalGst = round2(commissionGst + platformFeeGst);
+  if (totalGst > 0) lines.push(line(ACCOUNTS.GST_PAYABLE, 'credit', totalGst, tags));
   if (gatewayTotal > 0) {
     // Gateway deducts its fee from the remittance (relieve receivable)…
     lines.push(line(ACCOUNTS.RZP_CHARGES_ORDERS, 'debit', gatewayTotal, tags));

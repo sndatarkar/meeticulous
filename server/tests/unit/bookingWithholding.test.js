@@ -84,6 +84,8 @@ test('flag ON, GST-registered individual + PAN, FY gross unknown → 0.1% TDS / 
   wire({ host: host({ host_entity_type: 'individual_huf', billing_details: { gstin: '27ABCDE1234F1Z5' } }), panOnFile: true });
   await createBooking(reqFor(), res());
   expect(captured.tds_amount).toBe(0.5);
+  expect(captured.tds_rate).toBe(0.001);
+  expect(captured.service_price).toBe(500);
   expect(captured.tcs_amount).toBe(2.5);
 });
 

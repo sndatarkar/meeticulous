@@ -206,9 +206,9 @@ h2.font-sans:where(:not(.for-page *):not(.feature-page-dark *)) {
   color: var(--mt-maroon);
 }
 
-/* Admin/super-admin dashboard: entirely Poppins, headings included. */
+/* Admin/super-admin dashboard: Poppins, sub-headings included. Page titles (h1)
+   take the display face — see the token block below. */
 .admin-shell,
-.admin-shell h1,
 .admin-shell h2,
 .admin-shell h3,
 .admin-shell h4,
@@ -227,21 +227,22 @@ h2.font-sans:where(:not(.for-page *):not(.feature-page-dark *)) {
    Light values on .admin-shell, dark on .admin-shell.dark.
    Sidebar chrome stays permanently dark; ONLY content area switches. */
 .admin-shell {
-  --adm-bg: #F6F7F9;
-  --adm-card: #ffffff;
-  --adm-card-hover: #fafafa;
-  --adm-border: rgba(229, 231, 235, 0.8);
-  --adm-text-1: #111827;
-  --adm-text-2: #4b5563;
-  --adm-text-3: #9ca3af;
-  --adm-accent: #960D32;
-  --adm-th-bg: #f9fafb;
-  --adm-hover: rgba(17, 24, 39, 0.045);
-  --adm-header-bg: rgba(255, 255, 255, 0.95);
-  --adm-ok: #15803d;      --adm-ok-bg: #f0fdf4;
-  --adm-warn: #b45309;    --adm-warn-bg: #fffbeb;
-  --adm-danger: #dc2626;  --adm-danger-bg: #fef2f2;
-  --adm-info: #960D32;    --adm-info-bg: #eff6ff;
+  /* Loop & Slot tokens (brand.css): cream page, white cards, ink text, maroon accent. */
+  --adm-bg: var(--neutral-50);
+  --adm-card: var(--neutral-0);
+  --adm-card-hover: var(--pink-50);
+  --adm-border: var(--neutral-200);
+  --adm-text-1: var(--neutral-900);
+  --adm-text-2: var(--neutral-700);
+  --adm-text-3: var(--neutral-500);
+  --adm-accent: var(--maroon-600);
+  --adm-th-bg: var(--neutral-50);
+  --adm-hover: var(--pink-100);
+  --adm-header-bg: var(--neutral-0);
+  --adm-ok: var(--green-600);      --adm-ok-bg: var(--green-100);
+  --adm-warn: var(--marigold-800); --adm-warn-bg: var(--marigold-100);
+  --adm-danger: var(--red-600);    --adm-danger-bg: var(--red-100);
+  --adm-info: var(--maroon-600);   --adm-info-bg: var(--maroon-50);
 }
 .admin-shell.dark {
   --adm-bg: #0f0f10;
@@ -257,7 +258,7 @@ h2.font-sans:where(:not(.for-page *):not(.feature-page-dark *)) {
   --adm-ok: #4ade80;      --adm-ok-bg: rgba(34, 197, 94, 0.12);
   --adm-warn: #fbbf24;    --adm-warn-bg: rgba(245, 158, 11, 0.12);
   --adm-danger: #f87171;  --adm-danger-bg: rgba(239, 68, 68, 0.12);
-  --adm-info: #60a5fa;    --adm-info-bg: rgba(59, 130, 246, 0.12);
+  --adm-info: var(--pink-400); --adm-info-bg: rgba(255, 159, 176, 0.12);
 }
 
 /* Token utilities — avoids Tailwind text-[var(...)] ambiguity pitfalls */
@@ -285,6 +286,9 @@ h2.font-sans:where(:not(.for-page *):not(.feature-page-dark *)) {
 
 /* Dark content-area default ink — replaces the deleted legacy override */
 .admin-shell.dark main { color: var(--adm-text-2); }
+
+/* Page titles in the display face (Bricolage 800, tight tracking). */
+.admin-shell h1 { font-family: var(--font-display); font-weight: 800; letter-spacing: -0.03em; }
 
 /* No link underline on host profile page (incl. hover). */
 .host-profile a,

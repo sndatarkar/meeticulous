@@ -59,7 +59,7 @@ export const GLOSSARY = [
     details: [
       'Advance payment turns a booking from a promise into a commitment. A client who has already paid ₹1,000 by UPI is far more likely to turn up, or at least to reschedule in time. It also removes the awkward end-of-session moment of asking for money, sharing a QR code and waiting for the "payment done" screenshot.',
       'For Indian professionals it helps cash flow too. The money is collected before you spend the time, you are not chasing pending dues at month end, and every payment has a record you can match to an invoice.',
-      'Show the full fee on the service before checkout, state your cancellation policy next to it, and send an automatic receipt. On Meeticulous the client pays your price plus a ₹10 booking fee and GST on that fee at checkout, through Razorpay by UPI, card or netbanking. The booking confirms the moment the payment succeeds, and your payout is released about 24 hours after the session ends.',
+      'Show the full fee on the service before checkout, state your cancellation policy next to it, and send an automatic receipt. On Meeticulous the client pays your price plus a ₹10 Platform Fee (GST included, on appointments of ₹300 or more) at checkout, through Razorpay by UPI, card or netbanking. The booking confirms the moment the payment succeeds, and your payout is released about 24 hours after the session ends.',
     ],
     example: 'A Mumbai lawyer charges ₹2,500 for a 30-minute first consultation, collected by UPI when the client books, so the call starts on time and nobody discusses fees on it.',
     related: ['no-show', 'upi', 'gst-invoice'],
@@ -211,7 +211,7 @@ export const GLOSSARY = [
     slug: 'payout',
     term: 'Payout',
     short: 'The transfer of your earned booking money to your bank account.',
-    def: 'A payout is the transfer of money a client paid for a booking into your own bank account. The payment is collected upfront and your share settles to you after the session. On Pro there is 0% commission on appointments, so you keep your full price; the client pays a flat ₹10 booking fee, GST included, on appointments of ₹300 or more.',
+    def: 'A payout is the transfer of money a client paid for a booking into your own bank account. The payment is collected upfront and your share settles to you after the session. On Pro there is 0% commission on appointments, so you keep your full price; the client pays a flat ₹10 Platform Fee, GST included, on appointments of ₹300 or more.',
     details: [
       'A payout is the moment money you earned becomes money in your bank. With online bookings the client pays first, the platform or gateway holds it, and then transfers your share to your account. Knowing when that happens, and what is deducted, matters more for cash flow than the headline fee.',
       'Deductions usually include the gateway\'s charge and any platform commission. When payments pass through an e-commerce operator in India, TDS under income tax and TCS under GST can also apply. Both are credited against your PAN, so you can claim them when you file your returns.',
@@ -228,7 +228,7 @@ export const GLOSSARY = [
     details: [
       'Commission is a percentage the platform keeps from each booking, so it grows with your price. At 10%, a ₹500 session costs you ₹50 and a ₹5,000 session costs you ₹500, for the same work by the platform. It makes most sense when the platform finds the client for you. When you bring the client yourself, through Instagram, referrals or your own clinic, a percentage cut is harder to justify.',
       'Compare commission with a fixed subscription using your own monthly bookings. At low volume a small percentage can be cheaper. Past a certain point, a flat monthly fee costs less. Work out your break-even before choosing a plan.',
-      'Meeticulous has two plans. The free Starter plan charges 9% commission per paid appointment. Pro costs ₹199 a month or ₹1,199 a year, GST included, and charges 0% on appointments, with no monthly limit. On monthly billing the break-even is about ₹2,210 of bookings a month (9% of ₹2,210 is about ₹199). On yearly billing, about ₹99 a month, it is about ₹1,110. The payment gateway\'s charge applies on both plans.',
+      'Meeticulous has two plans. The free Starter plan charges 9% commission per paid appointment. Pro costs ₹199 a month or ₹1,199 a year, GST included, and charges 0% Meeticulous platform commission on paid appointments, with no monthly limit. On monthly billing the break-even is about ₹2,212/month of paid bookings (9% of ₹2,212 is about ₹199). On yearly billing (₹99.92/month equivalent), it is about ₹1,111/month. The payment gateway\'s charge applies on both plans.',
     ],
     example: 'A Bengaluru coach earning ₹40,000 a month from bookings would pay ₹3,600 in commission at 9%, against ₹199 for a month of Pro at 0%.',
     related: ['payout', 'platform-fee'],
@@ -237,13 +237,13 @@ export const GLOSSARY = [
     slug: 'platform-fee',
     term: 'Platform fee',
     short: 'A small fixed charge per booking, instead of a percentage cut.',
-    def: 'A platform fee is a fixed amount charged per booking. Unlike commission, it does not grow with your price. On Meeticulous the client pays a flat ₹10 booking fee, GST included, on top of your price for appointments of ₹300 or more, on every plan, so a bigger booking does not mean a bigger platform fee.',
+    def: 'A platform fee is a fixed amount charged per booking. Unlike commission, it does not grow with your price. On Meeticulous the client pays a flat ₹10 Platform Fee, GST included, on top of your price for appointments of ₹300 or more, on every plan, so a bigger booking does not mean a bigger charge.',
     details: [
       'A platform fee is a fixed charge per booking or transaction, set in rupees rather than as a percentage. Because it stays the same whether the session costs ₹300 or ₹3,000, it is easier to predict than commission and it does not penalise higher prices.',
       'Check who pays it. Some platforms deduct it from your earnings. Others add it to the client\'s checkout total, like a convenience fee on a movie or train ticket. Either way, show clients the full amount before they pay, so nothing surprises them at checkout and nobody feels misled.',
-      'On Meeticulous the client pays a ₹10 booking fee, GST included, on top of your price at checkout. Sessions under ₹300 and free (₹0) sessions carry no booking fee. Separately, you pay the payment gateway\'s charge, plus a 9% commission on the free Starter plan. Pro takes appointment commission to 0% for a flat ₹199 a month or ₹1,199 a year, GST included.',
+      'On Meeticulous the client pays a ₹10 Platform Fee, GST included, on top of your price at checkout. Sessions under ₹300 and free (₹0) sessions carry no Platform Fee. Separately, you pay the payment gateway\'s charge, statutory TDS/TCS where applicable, and a 9% platform commission on the free Starter plan. Pro takes paid appointment platform commission to 0% for a flat ₹199 a month or ₹1,199 a year, GST included.',
     ],
-    example: 'A client booking a ₹1,500 counselling session in Indore pays ₹1,511.80 at checkout: the counsellor\'s ₹1,500 fee, the ₹10 booking fee and ₹1.80 GST on that fee.',
+    example: 'A client booking a ₹1,500 counselling session in Indore pays ₹1,510 at checkout: the counsellor\'s ₹1,500 fee and the flat ₹10 Platform Fee (GST included).',
     related: ['commission', 'payout'],
   },
   {

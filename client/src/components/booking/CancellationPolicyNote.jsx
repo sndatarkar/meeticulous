@@ -23,7 +23,7 @@ export default function CancellationPolicyNote({ tiers, className = '' }) {
         ))}
       </ul>
       <p className="mt-2 text-[10.5px] leading-snug text-gray-400">
-        Refunds are on the service price; the booking fee is non-refundable.{' '}
+        Refunds are on the service price; the Platform Fee is non-refundable.{' '}
         <Link to="/refund" target="_blank" rel="noreferrer" className="underline hover:text-gray-600">Full policy</Link>
       </p>
     </div>

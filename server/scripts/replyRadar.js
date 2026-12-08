@@ -65,10 +65,10 @@ consultants, coaches, therapists, tutors, doctors, salons.
 - Hosts publish services (1:1 calls, sessions, packages, digital products) on a page like meeticulous.com/<username>.
 - Guests book with WhatsApp OTP (no account/password), pay via Razorpay (UPI, cards, netbanking).
 - Google Calendar sync, Google Meet links, WhatsApp + email reminders, payouts to the host's bank.
-- Plans (prices include GST): Starter = free forever, 5% commission only when you get paid.
-  Pro = ₹3,599/year (~₹300/month), 0% commission, adds automation + client CRM.
-  ~2.4% payment-gateway fee applies on both (Razorpay's charge, not ours).
-- Breakeven: above ~₹6,000/month in bookings, Pro costs less than the 5%.`;
+- Plans (prices include GST): Starter = free forever, 9% Meeticulous platform commission only when you get paid.
+  Pro = ₹199/month or ₹1,199/year (~₹99/month), 0% commission on appointments, adds automation + client CRM.
+  Guests pay a ₹10 Platform Fee (GST included) on appointments of ₹300+; the payment-gateway charge and TDS/TCS apply on both plans.
+- Breakeven: above ~₹2,212/month in paid bookings (Pro monthly) or ~₹1,111/month (Pro yearly), Pro costs less than the 9%.`;
 
 const SYSTEM = `You help the founder of Meeticulous find online threads worth replying to,
 and draft the reply they will post by hand from their own account.

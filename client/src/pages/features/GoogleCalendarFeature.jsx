@@ -8,7 +8,7 @@
 //   1 Hero + live demo · 2 Proof strip · 3 Without vs with · 4 How it works ·
 //   5 Capabilities · 6 The difference · 7 Testimonials · 8 FAQ · 9 Final CTA
 //
-// Two-colour scheme: one accent (#8E5BC7, Gajju purple) plus a charcoal-ink
+// Two-colour scheme: one accent (#8E5BC7, Tara purple) plus a charcoal-ink
 // contrast, on white + soft-cream surfaces. The accent is the ONLY colour, used for
 // bars, chips, links and CTAs; headings are charcoal ink and "no / clash /
 // unavailable" states use a neutral grey, not a second hue. No decorative dots. No Google logo
@@ -55,11 +55,11 @@ import FeatureFaq from '../../components/features/FeatureFaq';
 const START = '/become-a-host';
 
 // Two colours only: one accent + a neutral contrast, on white/cream surfaces.
-// The accent is the Gajju mascot purple; everything that used the four Google hues
+// The accent is the Tara mascot purple; everything that used the four Google hues
 // collapses to it. Genuine "no / clash / unavailable" states use a neutral grey so
 // the yes/no meaning survives without introducing a third colour. Purple-on-cream
-// echoes the Gajju mascot (purple body, cream face).
-const ACCENT = '#8E5BC7';       // Gajju purple — the single accent
+// echoes the Tara mascot (purple body, cream face).
+const ACCENT = '#8E5BC7';       // Tara purple — the single accent
 const ACCENT_SOFT = '#F1ECF9';  // light purple tint (event chips, positive callouts)
 const NEG = '#605B68';          // neutral grey for no / unavailable / clash
 const NEG_SOFT = '#EFEDF3';     // neutral grey tint
@@ -70,9 +70,9 @@ const YELLOW = ACCENT;
 const GREEN = ACCENT;
 // Text-safe tokens (AA on white and on SURFACE).
 const LINK = ACCENT;     // accent for links, the CTA fill and headline highlights
-const INK = '#201E1D';   // the contrast colour: headings and body text (Gajju ink)
+const INK = '#201E1D';   // the contrast colour: headings and body text (Tara ink)
 const MUTED = '#605B68'; // secondary text (neutral)
-const SURFACE = '#FAF4E9'; // soft cream section tint (Gajju cream)
+const SURFACE = '#FAF4E9'; // soft cream section tint (Tara cream)
 
 /* ─────────────────────────────  DEMO MODEL  ────────────────────────────── */
 
