@@ -7,6 +7,8 @@ import {
   adminGetBlockedIps, adminCreateBlockedIp, adminDeleteBlockedIp,
   adminGetAllowlist, adminCreateAllowlistIp, adminDeleteAllowlistIp,
 } from '../../services/api';
+import { confirmDialog } from '../../components/admin/ui/ConfirmDialog';
+import { SkeletonRows } from '../../components/admin/ui/Skeleton';
 
 const fmtDate = (s) => {
   if (!s) return '—';
@@ -74,7 +76,7 @@ const AdminBlockedIps = () => {
   };
 
   const unblock = async (row) => {
-    if (!window.confirm(`Unblock ${row.ip}?`)) return;
+    if (!await confirmDialog(`Unblock ${row.ip}?`)) return;
     try {
       await adminDeleteBlockedIp(row.ip);
       toast.success('IP unblocked');
@@ -99,7 +101,7 @@ const AdminBlockedIps = () => {
   };
 
   const unallow = async (row) => {
-    if (!window.confirm(`Remove ${row.ip} from the allowlist?`)) return;
+    if (!await confirmDialog(`Remove ${row.ip} from the allowlist?`)) return;
     try {
       await adminDeleteAllowlistIp(row.ip);
       toast.success('Removed from allowlist');
@@ -133,7 +135,7 @@ const AdminBlockedIps = () => {
       </div>
 
       {loading ? (
-        <p className="adm-t3 text-sm py-10 text-center">Loading…</p>
+        <SkeletonRows />
       ) : (
         <>
           <div className="adm-card rounded-2xl overflow-hidden mb-10">

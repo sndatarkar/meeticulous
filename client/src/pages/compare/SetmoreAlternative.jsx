@@ -77,9 +77,9 @@ const TEXT_LINK = `font-semibold underline underline-offset-4 ${GREEN} hover:tex
 /* ─────────────────────────────  CONTENT  ────────────────────────────── */
 
 const TITLE = 'Setmore Alternative for India (UPI + GST) | Meeticulous';
-const DESCRIPTION = "Setmore and Meeticulous both have free plans. Meeticulous's takes UPI at booking, sends GST invoices and bills in rupees. Compare both plans side by side.";
+const DESCRIPTION = "Setmore and Meeticulous both have free plans. Meeticulous's takes UPI at booking and bills in rupees. Compare both plans side by side.";
 
-const HERO_SUB = `Meeticulous is a ${S.name} alternative for India if your clients pay by UPI. Both have free plans. ${S.name}'s covers ${SET_FREE[0]} and unlimited appointments. Meeticulous's ${FREE_PLAN.name} plan takes UPI and cards at booking and sends GST invoices, for ${commission.free} per paid booking.`;
+const HERO_SUB = `Meeticulous is a ${S.name} alternative for India if your clients pay by UPI. Both have free plans. ${S.name}'s covers ${SET_FREE[0]} and unlimited appointments. Meeticulous's ${FREE_PLAN.name} plan takes UPI and cards at booking, for ${commission.free} per paid booking.`;
 
 // One-line verdict + 3 short reasons per side. Detail lives in the table and FAQ below.
 const SHORT_ANSWER = `Clients pay by UPI? Pick Meeticulous. A small team sharing one free plan? Pick ${S.name}.`;
@@ -91,8 +91,8 @@ const PICK_SETMORE = [
 ];
 const PICK_BAS = [
   "Clients pay by UPI at booking",
-  "You want a GST invoice per booking",
   "No payment gateway account to set up",
+  "You want plans billed in rupees",
 ];
 
 // Side-by-side rows: [label, Meeticulous, Setmore]. true/false → Yes/No, null → Not listed.
@@ -111,7 +111,7 @@ const ROWS = [
 const DIFFERENT = [
   { Icon: Smartphone, title: 'UPI at checkout, on both plans', body: `Clients pay by UPI or card through Razorpay when they book, on the free ${FREE_PLAN.name} plan too.`, link: { to: '/features/payments', label: 'How payments work' } },
   { Icon: Landmark, title: 'No gateway account to set up', body: 'Meeticulous collects the payment and settles it to your Indian bank account after a one-time KYC. You never open a payment gateway account of your own.' },
-  { Icon: Receipt, title: 'GST invoices, rupee pricing', body: `Every paid booking gets a GST invoice, on both plans. Plans are priced in rupees with GST included: ${inr(FREE_PLAN.monthly)} or ${inr(PREMIUM_PLAN.monthly)} a month.`, link: { to: '/pricing', label: 'See pricing' } },
+  { Icon: Receipt, title: 'Rupee pricing, GST included', body: `Plans are priced in rupees with GST included: ${inr(FREE_PLAN.monthly)} or ${inr(PREMIUM_PLAN.monthly)} a month.`, link: { to: '/pricing', label: 'See pricing' } },
   { Icon: MessageCircle, title: 'WhatsApp reminders', body: `${PREMIUM_PLAN.name} sends WhatsApp reminders. ${FREE_PLAN.name} gets them for your first 2 months, then switches to email. Google Calendar and Meet work on both plans.` },
 ];
 
@@ -156,7 +156,6 @@ const RECEIPTS = {
     lines: [
       ['Bookings', row('Paid services, bookings & digital products').free],
       ['Payments', 'UPI + cards via Razorpay'],
-      ['GST invoices', 'Included'],
       ['Payouts', 'To your Indian bank (KYC)'],
       ['Team seats', 'Just you'],
       ['Commission', `${commission.free} per paid booking`],
@@ -182,7 +181,7 @@ const QUOTES = ['Ar. Pranav Kadoo', 'Vishal Chaware', 'Mukesh Tidke']
 export const FAQ = [
   {
     q: 'Is Setmore free?',
-    a: `Yes. ${S.name}'s pricing page lists a free plan with ${SET_FREE.join(' and ')}, as checked in ${CHECKED_LABEL}. Paid plans start at ${S.paidFrom}, billed in ${S.currency}. Meeticulous's ${FREE_PLAN.name} plan is also free, with unlimited bookings, UPI payments and GST invoices, and a ${commission.free} commission on paid bookings.`,
+    a: `Yes. ${S.name}'s pricing page lists a free plan with ${SET_FREE.join(' and ')}, as checked in ${CHECKED_LABEL}. Paid plans start at ${S.paidFrom}, billed in ${S.currency}. Meeticulous's ${FREE_PLAN.name} plan is also free, with unlimited bookings and UPI payments, and a ${commission.free} commission on paid bookings.`,
   },
   {
     q: 'Does Setmore support UPI payments?',
@@ -240,7 +239,7 @@ function HeroTiles() {
         <div className="aspect-square rounded-[24px] p-4 text-white shadow-[0_8px_30px_rgba(15,59,46,0.18)] sm:p-5" style={{ background: 'var(--mg-ink)' }}>
           <div className="text-[11px] font-bold uppercase tracking-[0.14em] text-white/70">{FREE_PLAN.name} · Free</div>
           <div className="mt-3 font-heading text-3xl font-extrabold text-white">{inr(FREE_PLAN.monthly)}</div>
-          <div className="mt-1 text-xs leading-snug text-white/80">UPI at booking, GST invoices</div>
+          <div className="mt-1 text-xs leading-snug text-white/80">UPI at booking</div>
         </div>
         <div className="aspect-square rounded-[24px] border border-black/5 p-4 sm:p-5" style={{ background: 'var(--mg-tile)' }}>
           <Globe size={20} className={GREEN} aria-hidden />
@@ -385,7 +384,7 @@ const SetmoreAlternative = () => {
               </a>
             </div>
             <p className={`mt-5 flex flex-wrap gap-x-5 gap-y-1.5 text-[13px] ${MUTED}`}>
-              {['Free plan', 'UPI + cards', 'GST invoices'].map((t) => (
+              {['Free plan', 'UPI + cards'].map((t) => (
                 <span key={t} className="inline-flex items-center gap-1.5"><Check size={14} className={GREEN} aria-hidden />{t}</span>
               ))}
             </p>

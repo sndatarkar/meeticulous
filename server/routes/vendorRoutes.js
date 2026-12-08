@@ -20,6 +20,8 @@ router.use(protect);
 // design (see services/intel/gate.js); Overview gates six blocks on the
 // subscription_plans limits.insights key.
 const { getMoney, getOverview, getAudience, getDemand } = require('../controllers/intelligenceController');
+// Grow → Badges: the host's own badges + progress (badgeHostController).
+router.get('/badges', requireHost, require('../controllers/badgeHostController').getMyBadges);
 router.get('/intelligence/money', getMoney);
 router.get('/intelligence/overview', getOverview);
 router.get('/intelligence/audience', getAudience);

@@ -6,6 +6,7 @@ import {
 import toast from 'react-hot-toast';
 import MeetDropdown from '../../components/ui/MeetDropdown';
 import { PageHeader, Btn, Skeleton } from '../../components/admin/ui';
+import { confirmDialog } from '../../components/admin/ui/ConfirmDialog';
 
 // Journal browser — append-only double-entry record. Corrections happen ONLY
 // through adjustment/reversal entries (the modal); nothing is ever edited.
@@ -79,7 +80,7 @@ const AdminJournal = () => {
   };
 
   const reverse = async (id) => {
-    if (!window.confirm('Post a reversal entry mirroring this journal entry?')) return;
+    if (!await confirmDialog('Post a reversal entry mirroring this journal entry?')) return;
     try {
       await adminFinanceReversal({ journal_entry_id: id });
       toast.success('Reversal posted');
@@ -179,7 +180,7 @@ const AdminJournal = () => {
         <div className="adm-card rounded-2xl overflow-hidden">
           <table className="adm-table w-full text-sm">
             <thead>
-              <tr className="text-left text-[11px] uppercase tracking-wide adm-t3 border-b adm-border">
+              <tr className="text-left text-[11px] adm-t3 border-b adm-border">
                 <th className="px-4 py-3 font-semibold">Entry</th>
                 <th className="px-4 py-3 font-semibold">Date</th>
                 <th className="px-4 py-3 font-semibold">Source</th>
@@ -207,7 +208,7 @@ const AdminJournal = () => {
                         ) : (
                           <table className="w-full text-[12px]">
                             <thead>
-                              <tr className="text-left text-[10px] uppercase tracking-wide adm-t3">
+                              <tr className="text-left text-[10px] adm-t3">
                                 <th className="py-1 pr-3 font-semibold">Account</th>
                                 <th className="py-1 pr-3 font-semibold" />
                                 <th className="py-1 pr-3 font-semibold">Who gets it</th>

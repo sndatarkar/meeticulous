@@ -6,6 +6,8 @@ import {
 } from '../../services/api';
 import { groupCategories } from '../../utils/categoryUtils';
 import MeetDropdown from '../../components/ui/MeetDropdown';
+import { confirmDialog } from '../../components/admin/ui/ConfirmDialog';
+import { SkeletonRows } from '../../components/admin/ui/Skeleton';
 
 const fmtDate = (s) => {
   if (!s) return '—';
@@ -75,7 +77,7 @@ const AdminCategories = () => {
 
   const remove = async (cat) => {
     if ((cat.registered_hosts || 0) > 0) return;
-    if (!window.confirm(`Delete "${cat.label}"? This cannot be undone.`)) return;
+    if (!await confirmDialog(`Delete "${cat.label}"? This cannot be undone.`)) return;
     try {
       await adminDeleteCategory(cat.id);
       toast.success('Deleted');
@@ -98,22 +100,22 @@ const AdminCategories = () => {
   const Row = (cat) => {
     const locked = (cat.registered_hosts || 0) > 0;
     return (
-      <tr key={cat.id} className="border-b border-gray-100 last:border-0">
+      <tr key={cat.id} className="border-b border-neutral-100 last:border-0">
         <td className="px-3 py-2.5">
-          <div className="font-medium text-gray-900">{cat.label}</div>
-          <div className="text-[11px] text-gray-400">/{cat.slug}</div>
+          <div className="font-medium text-neutral-900">{cat.label}</div>
+          <div className="text-[11px] text-neutral-400">/{cat.slug}</div>
         </td>
         <td className="px-3 py-2.5">{StatusCell(cat)}</td>
         <td className="px-3 py-2.5 text-center tabular-nums">{cat.registered_hosts || 0}</td>
         <td className="px-3 py-2.5 text-center tabular-nums">{cat.active_services || 0}</td>
-        <td className="px-3 py-2.5 text-xs text-gray-500 whitespace-nowrap">{fmtDate(cat.created_at)}</td>
+        <td className="px-3 py-2.5 text-xs text-neutral-500 whitespace-nowrap">{fmtDate(cat.created_at)}</td>
         <td className="px-3 py-2.5 text-center">
           <button
             onClick={() => setAllowSuggest(cat, !cat.allow_subcategory_suggestions)}
             className={`text-xs font-medium rounded px-2 py-1 border ${
               cat.allow_subcategory_suggestions
-                ? 'border-green-300 bg-green-50 text-green-700'
-                : 'border-gray-200 bg-gray-50 text-gray-500'
+                ? 'border-[var(--green-600)] bg-[var(--green-100)] text-[var(--green-700)]'
+                : 'border-neutral-200 bg-neutral-50 text-neutral-500'
             }`}
           >
             {cat.allow_subcategory_suggestions ? 'On' : 'Off'}
@@ -124,7 +126,7 @@ const AdminCategories = () => {
             onClick={() => remove(cat)}
             disabled={locked}
             title={locked ? `${cat.registered_hosts} hosts registered — set to Off instead` : 'Delete'}
-            className="text-gray-400 hover:text-red-600 disabled:opacity-30 disabled:cursor-not-allowed p-1"
+            className="text-neutral-400 hover:text-red-600 disabled:opacity-30 disabled:cursor-not-allowed p-1"
           >
             <Trash2 className="w-4 h-4" />
           </button>
@@ -135,24 +137,24 @@ const AdminCategories = () => {
 
   return (
     <div className="max-w-5xl">
-      <h1 className="text-xl font-bold text-gray-900 mb-1">Industry Categories</h1>
-      <p className="text-sm text-gray-500 mb-5">
+      <h1 className="text-xl font-bold text-neutral-900 mb-1">Industry Categories</h1>
+      <p className="text-sm text-neutral-500 mb-5">
         Switch categories on/off to control what hosts can pick at onboarding. Phased rollout: turn the next set 🟢 Active when ready.
       </p>
 
       {!loading && (
         <div className="grid grid-cols-3 gap-3 mb-5">
-          <div className="rounded border border-gray-200 p-3">
-            <div className="text-2xl font-bold text-gray-900">{totals.active}</div>
-            <div className="text-xs text-gray-500">Active categories</div>
+          <div className="rounded border border-neutral-200 p-3">
+            <div className="text-2xl font-bold text-neutral-900">{totals.active}</div>
+            <div className="text-xs text-neutral-500">Active categories</div>
           </div>
-          <div className="rounded border border-gray-200 p-3">
-            <div className="text-2xl font-bold text-gray-900">{totals.hosts}</div>
-            <div className="text-xs text-gray-500">Hosts categorised</div>
+          <div className="rounded border border-neutral-200 p-3">
+            <div className="text-2xl font-bold text-neutral-900">{totals.hosts}</div>
+            <div className="text-xs text-neutral-500">Hosts categorised</div>
           </div>
-          <div className="rounded border border-gray-200 p-3">
-            <div className="text-sm font-bold text-gray-900 truncate">{totals.top?.label || '—'}</div>
-            <div className="text-xs text-gray-500">Top category</div>
+          <div className="rounded border border-neutral-200 p-3">
+            <div className="text-sm font-bold text-neutral-900 truncate">{totals.top?.label || '—'}</div>
+            <div className="text-xs text-neutral-500">Top category</div>
           </div>
         </div>
       )}
@@ -171,32 +173,32 @@ const AdminCategories = () => {
       </div>
 
       {loading ? (
-        <p className="text-gray-400 text-sm py-10 text-center">Loading…</p>
+        <SkeletonRows />
       ) : (
         <>
           {pending.length > 0 && (
-            <div className="mb-6 border border-amber-200 rounded overflow-hidden">
-              <div className="flex items-center gap-2 px-4 py-2 bg-amber-50 text-amber-700 text-sm font-medium">
+            <div className="mb-6 border border-marigold-300 rounded overflow-hidden">
+              <div className="flex items-center gap-2 px-4 py-2 bg-marigold-100 text-marigold-800 text-sm font-medium">
                 <Clock className="w-4 h-4" /> Pending suggestions ({pending.length})
               </div>
               {pending.map((cat) => (
-                <div key={cat.id} className="flex items-center gap-3 px-4 py-2.5 border-t border-amber-100">
-                  <span className="flex-1 font-medium text-gray-900">{cat.label} <span className="text-xs text-gray-400">/{cat.slug}</span></span>
+                <div key={cat.id} className="flex items-center gap-3 px-4 py-2.5 border-t border-marigold-100">
+                  <span className="flex-1 font-medium text-neutral-900">{cat.label} <span className="text-xs text-neutral-400">/{cat.slug}</span></span>
                   <button onClick={() => setStatus(cat, 'active')}
-                    className="btn flex items-center gap-1 text-xs bg-green-600 text-white px-2 py-1 hover:bg-green-700">
+                    className="btn flex items-center gap-1 text-xs bg-[var(--green-600)] text-white px-2 py-1 hover:bg-[var(--green-700)]">
                     <Check className="w-3.5 h-3.5" strokeWidth={3} /> Approve
                   </button>
                   <button onClick={() => setStatus(cat, 'rejected')}
-                    className="text-xs text-gray-500 px-2 py-1 rounded hover:bg-gray-100">Reject</button>
+                    className="text-xs text-neutral-500 px-2 py-1 rounded hover:bg-neutral-100">Reject</button>
                 </div>
               ))}
             </div>
           )}
 
-          <div className="border border-gray-200 rounded overflow-x-auto">
+          <div className="border border-neutral-200 rounded overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
-                <tr className="bg-gray-50 text-left text-xs font-semibold text-gray-500">
+                <tr className="bg-neutral-50 text-left text-xs font-semibold text-neutral-500">
                   <th className="px-3 py-2">Category Name</th>
                   <th className="px-3 py-2">Status</th>
                   <th className="px-3 py-2 text-center">Registered Hosts</th>
@@ -209,14 +211,14 @@ const AdminCategories = () => {
               <tbody>
                 {groups.map((g) => (
                   <Fragment key={g.group}>
-                    <tr className="bg-gray-50/60">
-                      <td colSpan={7} className="px-3 py-1.5 text-xs font-semibold uppercase tracking-wide text-gray-400">{g.group}</td>
+                    <tr className="bg-neutral-50/60">
+                      <td colSpan={7} className="px-3 py-1.5 text-xs font-semibold text-neutral-400">{g.group}</td>
                     </tr>
                     {g.items.map(Row)}
                   </Fragment>
                 ))}
                 {live.length === 0 && (
-                  <tr><td colSpan={7} className="px-4 py-6 text-sm text-gray-400 text-center">No categories yet.</td></tr>
+                  <tr><td colSpan={7} className="px-4 py-6 text-sm text-neutral-400 text-center">No categories yet.</td></tr>
                 )}
               </tbody>
             </table>
