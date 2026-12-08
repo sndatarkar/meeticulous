@@ -21,7 +21,7 @@ const TOOLS = [
   { name: 'Google Calendar', icon: 'google-calendar', sub: 'Busy times blocked, bookings added to your calendar' },
   { name: 'Google Meet', logo: '/images/logos/google-meet.svg', sub: 'Auto-add a video link to every booking' },
   { name: 'Outlook', logo: outlookLogo, sub: 'Sync bookings to your Outlook calendar' },
-  { name: 'Razorpay', logo: razorpayLogo, sub: 'Payments, refunds and GST invoices' },
+  { name: 'Razorpay', logo: razorpayLogo, sub: 'Payments and refunds' },
   { name: 'PhonePe', logo: '/images/logos/phonepe.svg', sub: 'Accept instant UPI payments' },
   { name: 'Gmail', logo: '/images/logos/gmail.svg', sub: 'Reminder emails, sent automatically' },
   { name: 'WhatsApp', logo: '/images/logos/whatsapp.svg', sub: 'Reminders and updates on autopilot' },

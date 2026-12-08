@@ -42,7 +42,7 @@ export const FREE_PLAN = {
     "Online & in-person appointments",
     "Unlimited digital products, video courses & coupons",
     "Day-3 rebook automation",
-    "GST invoices & payouts",
+    "Payouts to your bank",
   ],
 };
 
