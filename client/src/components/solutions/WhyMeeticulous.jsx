@@ -3,10 +3,10 @@ import { ArrowRight, ChevronLeft, ChevronRight, ShieldCheck, CalendarCheck, Lock
 import './whyMeeticulous.css';
 
 const FEATURES = [
-  { title: 'Verified experts', eyebrow: 'Trusted experts', body: 'Real professionals, real experience. Discover verified hosts, explore their services, and find the right person for your next step.', tags: ['Public profiles', 'Clear service details', 'Book online'], mascot: 'orange', icon: ShieldCheck, badge: 'Verified hosts', next: 'Flexible scheduling' },
-  { title: 'Flexible scheduling', eyebrow: 'Your time, your terms', body: 'Choose an available slot that fits your day. Book directly from a professional’s page without the back-and-forth.', tags: ['Live availability', 'Book your own slot', 'Automatic reminders'], mascot: 'purple', icon: CalendarCheck, badge: 'Your time', next: 'Secure payments' },
-  { title: 'Secure payments', eyebrow: 'Simple, secure bookings', body: 'See the price before you book, pay online with UPI or card, and keep your booking confirmation in one place.', tags: ['UPI & cards', 'Upfront prices', 'Booking confirmation'], mascot: 'blue', icon: LockKeyhole, badge: 'Pay securely', next: 'For every goal' },
-  { title: 'For every goal', eyebrow: 'A little help goes a long way', body: 'Learn a skill, get advice, or make your next move. Find professionals across work, learning, creativity and wellbeing.', tags: ['Learn something new', 'Get expert advice', 'Make progress'], mascot: 'green', icon: Heart, badge: 'Keep growing', next: 'Verified experts' },
+  { title: 'Verified experts', eyebrow: 'Trusted experts', body: 'Real professionals, real experience. Discover verified hosts, explore their services, and find the right person for your next step.', tags: ['Public profiles', 'Clear service details', 'Book online'], mascot: 'rupy', icon: ShieldCheck, badge: 'Verified hosts', next: 'Flexible scheduling' },
+  { title: 'Flexible scheduling', eyebrow: 'Your time, your terms', body: 'Choose an available slot that fits your day. Book directly from a professional’s page without the back-and-forth.', tags: ['Live availability', 'Book your own slot', 'Automatic reminders'], mascot: 'tara', icon: CalendarCheck, badge: 'Your time', next: 'Secure payments' },
+  { title: 'Secure payments', eyebrow: 'Simple, secure bookings', body: 'See the price before you book, pay online with UPI or card, and keep your booking confirmation in one place.', tags: ['UPI & cards', 'Upfront prices', 'Booking confirmation'], mascot: 'pal', icon: LockKeyhole, badge: 'Pay securely', next: 'For every goal' },
+  { title: 'For every goal', eyebrow: 'A little help goes a long way', body: 'Learn a skill, get advice, or make your next move. Find professionals across work, learning, creativity and wellbeing.', tags: ['Learn something new', 'Get expert advice', 'Make progress'], mascot: 'ankur', icon: Heart, badge: 'Keep growing', next: 'Verified experts' },
 ];
 
 export default function WhyMeeticulous() {

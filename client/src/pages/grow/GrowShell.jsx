@@ -177,10 +177,10 @@ export const PinnedBar = ({ children, show = true }) => createPortal(
   document.body,
 );
 
-/* ── Empty — an honest empty state with the green sprout (Grow / first steps). */
+/* ── Empty — an honest empty state with Ankur, the green sprout (Grow / first steps). */
 export const Empty = ({ title, body, action, compact = false }) => (
   <div className={cn('flex flex-col items-center px-5 text-center', compact ? 'py-6' : 'py-10')}>
-    <img src="/about/mascot-green.png" alt="" aria-hidden="true" className={cn('object-contain', compact ? 'h-16 w-16' : 'h-24 w-24')} />
+    <img src="/about/mascot-ankur.png" alt="" aria-hidden="true" className={cn('object-contain', compact ? 'h-16 w-16' : 'h-24 w-24')} />
     <p className="mb-0 mt-3 font-display text-[17px] font-bold tracking-[-0.02em] text-ink lg:text-[18px]">{title}</p>
     {body && <p className="mb-0 mt-1 max-w-[40ch] text-[13.5px] text-muted lg:text-[14px]">{body}</p>}
     {action && <div className="mt-4">{action}</div>}

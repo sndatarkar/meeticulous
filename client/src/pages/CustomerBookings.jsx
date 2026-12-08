@@ -88,7 +88,7 @@ const CustomerBookings = () => {
       {error && !bookings ? <KeptError what="bookings" onRetry={load} />
         : !bookings ? <KeptSkeleton rows={4} />
           : bookings.length === 0 ? (
-            <GuestEmpty mascot="blue" title="No bookings yet" sub="When you book a session, it'll show up here."
+            <GuestEmpty mascot="pal" title="No bookings yet" sub="When you book a session, it'll show up here."
               action={<Link to="/explore" className={btnPrimary}>Find a creator to book</Link>} />
           ) : list.length === 0 ? (
             <div className="rounded-[24px] bg-white px-6 py-10 text-center text-[14px] text-muted">

@@ -37,7 +37,7 @@ export default function MyMemberships() {
       {error && !subs ? <KeptError what="memberships" onRetry={load} />
         : !subs ? <div aria-hidden="true" className="h-40 animate-pulse rounded-[24px] bg-white" />
           : subs.length === 0 ? (
-            <GuestEmpty mascot="green" title="No memberships yet" sub="Join a host's membership from their page to see it here."
+            <GuestEmpty mascot="ankur" title="No memberships yet" sub="Join a host's membership from their page to see it here."
               action={<Link to="/explore" className={btnPrimary}>Browse creators</Link>} />
           ) : (
             <ul className="divide-y divide-neutral-200 overflow-hidden rounded-[24px] bg-white">

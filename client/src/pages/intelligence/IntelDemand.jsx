@@ -68,7 +68,7 @@ const IntelDemand = () => {
   if (data.locked) {
     return (
       <div className="flex flex-col gap-4 sm:gap-5">
-        <InsightBand mascot="purple" eyebrow="Demand · Pro"
+        <InsightBand mascot="tara" eyebrow="Demand · Pro"
           title={<>See when guests book, <em className={serif}>and plan around it.</em></>}
           sub="Pro shows the days and hours guests book most, and how often they come back."
           actions={<BandLink to="/dashboard/upgrade?src=insights_demand"><Sparkles className="h-4 w-4" strokeWidth={2.4} /> See Pro</BandLink>} />
@@ -90,7 +90,7 @@ const IntelDemand = () => {
 
   return (
     <div className="flex flex-col gap-4 sm:gap-5">
-      <InsightBand mascot="purple" eyebrow="Demand"
+      <InsightBand mascot="tara" eyebrow="Demand"
         title={days.length
           ? <>Guests book most <em className={serif}>on {days.length > 2 ? 'several days' : days.map((d) => `${d}s`).join(' and ')}.</em></>
           : <>Busy days show up here <em className={serif}>after a few bookings.</em></>}
