@@ -40,7 +40,7 @@ test('reaped holds are stamped status AND settlement_status = cancelled (F11)', 
   wire({ ids: ['b1', 'b2'] });
   const result = await expireStalePendingBookings();
   expect(result.expired).toBe(2);
-  expect(updatePatch).toMatchObject({ status: 'cancelled', settlement_status: 'cancelled' });
+  expect(updatePatch).toMatchObject({ status: 'cancelled', settlement_status: 'cancelled', cancelled_by: 'system' });
 });
 
 test('a DB error returns zero without throwing', async () => {
