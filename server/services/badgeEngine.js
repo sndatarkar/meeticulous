@@ -39,7 +39,15 @@ const METRIC_FIELDS = [
   // Bookings the HOST cancelled in the last 90 days (bookings.cancelled_by,
   // v3.235). Guest and system cancellations never count.
   'host_cancellations_90d',
+  // Ratings from guest_to_host, visible reviews only (the vendor_metrics view
+  // also counts host_to_guest reviews, i.e. the host rating their guests).
+  // recent_* = the host's latest RECENT_REVIEWS reviews, so a host who improves
+  // sheds "Needs Improvement" as new reviews push old ones out.
+  'guest_review_count', 'guest_avg_rating', 'guest_five_star_reviews',
+  'recent_review_count', 'recent_avg_rating',
 ];
+
+const RECENT_REVIEWS = 10;
 
 const HOST_CANCEL_WINDOW_DAYS = 90;
 const isMissingColumn = (err) => /Could not find the|column.*does not exist/i.test(err?.message || '');
@@ -110,13 +118,33 @@ const enrichSnapshots = async (snaps) => {
   if (snaps.length === 0) return snaps;
   const ids = snaps.map((s) => s.vendor_id);
   const since = new Date(Date.now() - HOST_CANCEL_WINDOW_DAYS * 864e5).toISOString();
-  const [emails, reviews, cancels] = await Promise.all([
+  const [emails, reviews, cancels, ratings] = await Promise.all([
     supabaseAdmin.from('profiles').select('id, email').in('id', ids),
     supabaseAdmin.from('platform_reviews').select('user_id')
       .in('user_id', ids).eq('status', 'approved').eq('consent_public', true),
     supabaseAdmin.from('bookings').select('host_id')
       .in('host_id', ids).eq('cancelled_by', 'host').gte('cancelled_at', since),
+    supabaseAdmin.from('reviews').select('host_id, rating, created_at')
+      .in('host_id', ids).eq('direction', 'guest_to_host').eq('status', 'visible'),
   ]);
+  if (ratings.error) throw new Error(`reviews read failed: ${ratings.error.message}`);
+  const ratingsByHost = new Map();
+  for (const r of ratings.data || []) {
+    if (!ratingsByHost.has(r.host_id)) ratingsByHost.set(r.host_id, []);
+    ratingsByHost.get(r.host_id).push(r);
+  }
+  const avg = (rs) => (rs.length ? Math.round((rs.reduce((t, r) => t + Number(r.rating), 0) / rs.length) * 100) / 100 : 0);
+  const ratingStats = (hostId) => {
+    const rs = ratingsByHost.get(hostId) || [];
+    const recent = [...rs].sort((x, y) => String(y.created_at).localeCompare(String(x.created_at))).slice(0, RECENT_REVIEWS);
+    return {
+      guest_review_count: rs.length,
+      guest_avg_rating: avg(rs),
+      guest_five_star_reviews: rs.filter((r) => Number(r.rating) === 5).length,
+      recent_review_count: recent.length,
+      recent_avg_rating: avg(recent),
+    };
+  };
   // Before v3.235 the column is missing: leave the field out (its rules just fail).
   if (cancels.error && !isMissingColumn(cancels.error)) {
     throw new Error(`bookings cancel read failed: ${cancels.error.message}`);
@@ -131,6 +159,7 @@ const enrichSnapshots = async (snaps) => {
     ...s,
     has_custom_domain_email: isCustomDomainEmail(emailById.get(s.vendor_id)) ? 1 : 0,
     featured_testimonial: featured.has(s.vendor_id) ? 1 : 0,
+    ...ratingStats(s.vendor_id),
     ...(!cancels.error && { host_cancellations_90d: hostCancels.get(s.vendor_id) || 0 }),
   }));
 };
