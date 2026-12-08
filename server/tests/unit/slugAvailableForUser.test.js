@@ -1,3 +1,11 @@
+// checkAvailability's L2 table read is covered in reservedSlugService.test.js;
+// here it only forwards to the mocked usernameService so the controller is under test.
+jest.mock('../../services/reservedSlugService', () => ({
+  checkAvailability: jest.fn(async (s, { selfUserId } = {}) => {
+    const owner = await require('../../services/usernameService').usernameOwner(s);
+    return owner && owner !== selfUserId ? { ok: false, reason: 'taken' } : { ok: true, reason: 'ok' };
+  }),
+}));
 'use strict';
 /**
  * Unit tests for slugAvailableForUser.
@@ -89,4 +97,13 @@ describe('slugAvailableForUser', () => {
     // after .toLowerCase().trim() → 'cool-slug' which is valid and free
     expect(result).toEqual({ available: true });
   });
+});
+
+// Regression: an L2 (reserved_slugs table) name used to show "available" here
+// and then fail on claim as "taken", because this check skipped L2.
+test('reports reserved (not available) for an L2 admin/premium name', async () => {
+  const { checkAvailability } = require('../../services/reservedSlugService');
+  checkAvailability.mockResolvedValueOnce({ ok: false, reason: 'reserved_admin' });
+  await expect(slugAvailableForUser(CALLER_ID, 'premiumname'))
+    .resolves.toEqual({ available: false, reason: 'reserved' });
 });

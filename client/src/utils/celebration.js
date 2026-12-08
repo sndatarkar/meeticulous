@@ -4,14 +4,16 @@ import confetti from 'canvas-confetti';
 // marigold · blush.
 const BRAND = ['#960D32', '#E0506F', '#FF9FB0', '#F6C35A', '#FFE4EA'];
 
-// Custom particle shapes (built once). shapeFromPath normalises the path box.
+// Custom particle shapes (built once) drawn from Loop & Slot itself — no emoji
+// (BRAND_RULES bans them). shapeFromPath normalises the path box.
 //   ribbon — tall thin strip that flutters down like a streamer
 //   petal  — teardrop, the brand's falling-petal motif
-let RIBBON, PETAL, SPARKLE;
+//   slot   — a rounded calendar slot, the layout module (marigold = open time)
+let RIBBON, PETAL, SLOT;
 try {
   RIBBON = confetti.shapeFromPath({ path: 'M0 0 L7 0 L7 30 L0 30 Z' });
   PETAL = confetti.shapeFromPath({ path: 'M6 0 C10 7 10 17 6 24 C2 17 2 7 6 0 Z' });
-  SPARKLE = confetti.shapeFromText({ text: '✨', scalar: 2 });
+  SLOT = confetti.shapeFromPath({ path: 'M4 0 H16 Q20 0 20 4 V10 Q20 14 16 14 H4 Q0 14 0 10 V4 Q0 0 4 0 Z' });
 } catch { /* older canvas-confetti without custom shapes — fall back to built-ins */ }
 
 // Celebration for a real publish: an opening burst, ribbons + petals + sparkles
@@ -39,7 +41,7 @@ export function fireCelebration() {
         scalar: 1.3, angle: 270, origin: { x: 0.5, y: 0 },
       });
       confetti({
-        colors: ['#F6C35A', '#FF9FB0'], shapes: SPARKLE ? [SPARKLE] : ['star'], particleCount: 14,
+        colors: ['#F6C35A', '#FFE4EA'], shapes: SLOT ? [SLOT] : ['square'], particleCount: 18,
         spread: 100, startVelocity: 28, gravity: 0.7, ticks: 260, origin: { x: 0.5, y: 0.2 },
       });
     }, 150);
