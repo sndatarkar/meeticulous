@@ -418,16 +418,14 @@ function SelectField({
         )}
       </label>
 
-      <div className="enterpriseFormField__select">
-        <MeetDropdown
-          id={name}
-          name={name}
-          value={value}
-          onChange={(v) => onChange({ target: { value: v } })}
-          placeholder={placeholder}
-          options={options}
-        />
-      </div>
+      <MeetDropdown
+        id={name}
+        name={name}
+        value={value}
+        onChange={(value) => onChange({ target: { name, value } })}
+        placeholder={placeholder}
+        options={options}
+      />
     </div>
   )
 }

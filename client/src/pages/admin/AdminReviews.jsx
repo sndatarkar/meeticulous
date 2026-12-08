@@ -92,7 +92,7 @@ const AdminReviews = () => {
       {STATUS_TABS.map(t => (
         <button key={t.key} onClick={() => setStatus(t.key)}
           className={`px-3 py-1.5 rounded-lg text-[12px] font-medium transition-all
-            ${status === t.key ? 'bg-[#960D32] text-white' : 'adm-t2 hover:text-gray-700'}`}>
+            ${status === t.key ? 'bg-maroon text-white' : 'adm-t2 hover:text-gray-700'}`}>
           {t.label}
         </button>
       ))}
@@ -110,7 +110,7 @@ const AdminReviews = () => {
         <MeetDropdown size="sm" className="flex-1" ariaLabel="Rating" placeholder="Any rating" value={rating} onChange={setRating}
           options={[{ value: '', label: 'Any rating' }, ...[5, 4, 3, 2, 1].map(n => ({ value: String(n), label: `${n} ★` }))]} />
         <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search comment…"
-          className="flex-1 border adm-border rounded-lg px-3 py-2 text-[12.5px] outline-none focus:ring-2 focus:ring-[#960D32]/30" />
+          className="flex-1 border adm-border rounded-lg px-3 py-2 text-[12.5px] outline-none focus:ring-2 focus:ring-maroon/30" />
       </div>
 
       {loading ? (

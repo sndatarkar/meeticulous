@@ -24,7 +24,7 @@ const AccountModeToggle = () => {
 
   const seg = (active) =>
     `px-3 py-1 text-xs font-semibold rounded-full transition ${
-      active ? "bg-[#960D32] text-white shadow-sm" : "text-gray-500 hover:text-gray-800"
+      active ? "bg-maroon text-white shadow-sm" : "text-gray-500 hover:text-gray-800"
     }`;
 
   // Compact: one slim row. "Viewing as" + the two labels already say what it does,

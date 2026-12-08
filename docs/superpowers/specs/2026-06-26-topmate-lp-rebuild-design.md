@@ -1,5 +1,7 @@
 # Topmate LP Rebuild — Design Spec
 
+> **Current implementation:** `/compare/topmate-alternative` uses a compact header and the shared footer. The footer sign-up banner is active, and the page-specific sign-up buttons described below were removed.
+
 **Date:** 2026-06-26
 **Branch:** `feat/landing-page`
 **Target:** `client/src/pages/lp/TopmateVsMeeticulous.jsx` (`/lp/topmate-vs-meeticulous`)

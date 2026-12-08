@@ -7,7 +7,7 @@ import { PREMIUM_PLAN } from '../../data/plans';
 
 vi.mock('../../services/analytics', () => ({
   analytics: { page: vi.fn(), track: vi.fn() },
-  EVENTS: { LP_VIEWED: 'LP_VIEWED', LP_CTA_CLICKED: 'LP_CTA_CLICKED' },
+  EVENTS: { LP_VIEWED: 'LP_VIEWED' },
 }));
 
 const ACU = COMPETITORS.acuity;
@@ -15,12 +15,11 @@ const inr = (n) => `₹${n.toLocaleString('en-IN')}`;
 const renderPage = () => render(<MemoryRouter><AcuityAlternative /></MemoryRouter>);
 
 describe('AcuityAlternative (/compare/acuity-alternative)', () => {
-  it('renders exactly one h1 and a primary CTA to /become-a-host', () => {
+  it('renders exactly one h1 without sign-up CTAs', () => {
     renderPage();
     expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
-    const ctas = screen.getAllByRole('link', { name: /start free/i });
-    expect(ctas.length).toBeGreaterThan(0);
-    ctas.forEach((a) => expect(a.getAttribute('href')).toBe('/become-a-host'));
+    expect(screen.queryByRole('link', { name: /start free/i })).toBeNull();
+    expect(screen.queryByRole('heading', { name: /start free and get paid/i })).toBeNull();
     expect(screen.getByRole('link', { name: /see the comparison/i }).getAttribute('href')).toBe('#side-by-side');
   });
 

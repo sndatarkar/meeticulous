@@ -9,6 +9,7 @@ import { isValidHex } from "../utils/themeUtils";
 import loadRazorpay from "../utils/loadRazorpay";
 import toast from "react-hot-toast";
 import { Play, Lock, CheckCircle } from "lucide-react";
+import { DEFAULT_THEME_COLOR } from '../utils/themeUtils';
 import Seo from "../components/common/Seo";
 import FaqAccordion from "../components/FaqAccordion";
 import { SITE_URL, courseMeta, courseGraphJsonLd, coursePath, catalogRobots } from "../utils/seo";
@@ -56,7 +57,7 @@ const CoursePage = () => {
   };
   useEffect(() => { load(); /* eslint-disable-next-line */ }, [username, slug, user?.id]);
 
-  const accent = isValidHex(course?.profiles?.theme_color) ? course.profiles.theme_color : "#960D32";
+  const accent = isValidHex(course?.profiles?.theme_color) ? course.profiles.theme_color : DEFAULT_THEME_COLOR;
   const fee = Number(course?.platform_fee ?? 0);
   const gst = Number(course?.platform_fee_gst ?? 0);
   const total = course ? (course.total != null ? Number(course.total) : Number(course.price) + fee + gst) : 0;

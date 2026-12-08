@@ -26,14 +26,15 @@
 // (Money and Settings keep their tabs on purpose: those are different views of
 // one subject, not one list filtered.)
 import { useMemo, useState } from 'react';
-import { Eye, EyeOff, Package, Plus } from 'lucide-react';
+import { Eye, EyeOff, Package, Plus, Search, SlidersHorizontal, TrendingUp } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { cn } from '../../../components/dashboard/ui';
 import { StatusPill, SubPageHeader, inr, pct } from '../labUi';
 import { Filter, FilterBar } from '../filters';
-import { CATALOG_TYPES, TYPE_LIST } from '../catalogTypes';
+import { TYPE_LIST } from '../catalogTypes';
 import { allItems, couponState, summarise } from '../catalogData';
+import CatalogTypeIcon from './CatalogTypeIcon';
 
 const SORTS = [
   { value: 'revenue', label: 'Earning most' },
@@ -42,16 +43,21 @@ const SORTS = [
   { value: 'type', label: 'Grouped by type' },
 ];
 
-// One tint per catalog kind, from the --mt-cat-* tokens (design-system brand
-// extension — pending founder sign-off). coupon rows use the "offer" tint.
-// Shared by the table tiles (TypeIcon) and the New-item menu.
-const KIND_TINT = {
-  service: 'bg-cat-service-bg text-cat-service-fg',
-  product: 'bg-cat-product-bg text-cat-product-fg',
-  course: 'bg-cat-course-bg text-cat-course-fg',
-  membership: 'bg-cat-membership-bg text-cat-membership-fg',
-  coupon: 'bg-cat-offer-bg text-cat-offer-fg',
-};
+const SHOWN_OPTIONS = [
+  { value: 'all', label: 'Live and hidden' },
+  { value: 'live', label: 'Live only' },
+  { value: 'hidden', label: 'Hidden only' },
+];
+
+const CatalogFilterField = ({ label, value, onChange, options }) => (
+  <label className="grid grid-cols-[3.25rem_minmax(0,1fr)] items-center gap-2 text-xs font-medium text-ink">
+    <span>{label}</span>
+    <select value={value} onChange={(event) => onChange(event.target.value)}
+      className="h-8 w-full rounded-xs border border-neutral-200 bg-white px-2.5 text-xs text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose">
+      {options.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
+    </select>
+  </label>
+);
 
 /* ── New-item menu: pick what you are making, then get a page ──────────────
    Catalog keeps its create button where Bookings lost one: a host fills this
@@ -64,7 +70,7 @@ const NewMenu = ({ onPick }) => {
         type="button"
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
-        className="inline-flex h-8 items-center gap-1 rounded-full bg-maroon px-3 text-[11.5px] font-bold text-white transition hover:bg-maroon-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose"
+        className="inline-flex h-9 items-center gap-1 rounded-full bg-maroon px-3.5 text-[11.5px] font-bold text-white transition hover:bg-maroon-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose lg:h-8 lg:px-3"
       >
         <Plus className="h-3.5 w-3.5" strokeWidth={2.8} /> New
       </button>
@@ -80,9 +86,7 @@ const NewMenu = ({ onPick }) => {
                 onClick={() => { setOpen(false); onPick(t.key); }}
                 className="flex w-full items-start gap-2 rounded-none px-3 py-2 text-left transition hover:bg-blush"
               >
-                <span className={cn('mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-xs', KIND_TINT[t.key] || 'bg-blush text-maroon')}>
-                  <t.icon className="h-3 w-3" strokeWidth={2.4} />
-                </span>
+                <CatalogTypeIcon kind={t.key} size="mt-0.5 h-8 w-8 lg:h-5 lg:w-5" glyph="h-3 w-3" />
                 <span className="min-w-0">
                   <span className="block text-[11.5px] font-bold text-ink">{t.label}</span>
                   <span className="block text-[10.5px] font-medium leading-snug text-ink/50">{t.blurb}</span>
@@ -104,6 +108,7 @@ const Catalog = () => {
   const [kind, setKind] = useState('all');
   const [state, setState] = useState('all');
   const [sort, setSort] = useState('revenue');
+  const [filtersOpen, setFiltersOpen] = useState(false);
 
   const open = (id) => navigate(`/host-lab/catalog/${id}`);
   const create = (typeKey) => navigate(`/host-lab/catalog/new?type=${typeKey}`);
@@ -134,6 +139,7 @@ const Catalog = () => {
 
   const earned = items.reduce((n, i) => n + i.revenue_30d, 0);
   const activeCount = (kind !== 'all' ? 1 : 0) + (state !== 'all' ? 1 : 0) + (q.trim() ? 1 : 0);
+  const resetFilters = () => { setKind('all'); setState('all'); setQ(''); };
 
   const toggleLive = (item) => {
     setItems((v) => v.map((x) => (x.id === item.id ? { ...x, active: !x.active } : x)));
@@ -142,15 +148,6 @@ const Catalog = () => {
 
   // Live is the ordinary state, so only the exceptions wear a pill.
   const stateOf = (item) => (item.kind === 'coupon' ? couponState(item) : item.active ? 'active' : 'inactive');
-
-  const TypeIcon = ({ item, size = 'h-7 w-7', glyph = 'h-3.5 w-3.5' }) => {
-    const type = CATALOG_TYPES[item.kind];
-    return (
-      <span className={cn('grid shrink-0 place-items-center rounded-xs', KIND_TINT[item.kind] || 'bg-blush text-maroon', size)} title={type.label}>
-        <type.icon className={glyph} strokeWidth={2.4} />
-      </span>
-    );
-  };
 
   const LiveToggle = ({ item, className = '' }) => (
     <button
@@ -164,21 +161,8 @@ const Catalog = () => {
     </button>
   );
 
-  return (
-    <div className="flex flex-col gap-2.5">
-      <SubPageHeader title="Catalog" action={<NewMenu onPick={create} />}>
-        {items.length} things you sell · {inr(earned)} earned in the last 30 days
-      </SubPageHeader>
-
-      <FilterBar
-        bare
-        search={{ value: q, onChange: setQ, placeholder: 'Search what you sell' }}
-        activeCount={activeCount}
-        onClearAll={() => { setKind('all'); setState('all'); setQ(''); }}
-        trailing={(
-          <Filter label="Sort" value={sort} empty="revenue" align="right" width="w-48" onChange={setSort} options={SORTS} />
-        )}
-      >
+  const catalogFilters = (
+    <>
         <Filter
           label="Type"
           value={kind}
@@ -191,16 +175,66 @@ const Catalog = () => {
           value={state}
           width="w-40"
           onChange={setState}
-          options={[
-            { value: 'all', label: 'Live and hidden' },
-            { value: 'live', label: 'Live only' },
-            { value: 'hidden', label: 'Hidden only' },
-          ]}
+          options={SHOWN_OPTIONS}
         />
-      </FilterBar>
+    </>
+  );
+  const sortFilter = <Filter label="Sort" value={sort} empty="revenue" align="right" width="w-48" onChange={setSort} options={SORTS} />;
+
+  return (
+    <div className="flex flex-col gap-2.5">
+      <div className="hidden lg:contents">
+        <SubPageHeader title="Catalog" action={<NewMenu onPick={create} />}>
+          {items.length} things you sell · {inr(earned)} earned in the last 30 days
+        </SubPageHeader>
+        <FilterBar bare search={{ value: q, onChange: setQ, placeholder: 'Search what you sell' }}
+          activeCount={activeCount} onClearAll={resetFilters} trailing={sortFilter}>
+          {catalogFilters}
+        </FilterBar>
+      </div>
+
+      <header className="relative space-y-3.5 px-1 lg:hidden">
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <h1 className="m-0 font-display text-[28px] font-extrabold leading-none text-maroon">Catalog</h1>
+            <span className="rounded-full bg-maroon/10 px-1.5 py-0.5 text-xs font-bold text-ink/70" aria-label={`${items.length} items`}>{items.length}</span>
+          </div>
+          <NewMenu onPick={create} />
+        </div>
+        <p className="-translate-y-1.5 !mt-2 flex items-center gap-1.5 text-[11.5px] font-semibold text-ink/70">
+          <TrendingUp className="h-4 w-4 shrink-0 text-cat-service-fg" aria-hidden="true" />
+          {inr(earned)} earned in the last 30 days
+        </p>
+        <div className="flex items-center gap-1.5">
+          <label className="relative min-w-0 flex-1">
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink/65" aria-hidden="true" />
+            <input type="search" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search catalog"
+              placeholder="Search catalog..." className="h-9 w-full rounded-md border border-neutral-200 bg-white pl-8 pr-2 text-xs outline-none focus-visible:ring-2 focus-visible:ring-rose" />
+          </label>
+          <button type="button" aria-label="Catalog filters" aria-expanded={filtersOpen} aria-controls="catalog-mobile-filters"
+            onClick={() => setFiltersOpen((open) => !open)}
+            className={cn('grid h-9 w-11 shrink-0 place-items-center rounded-md border border-neutral-200 bg-white text-ink/65 focus-visible:ring-2 focus-visible:ring-rose',
+              (kind !== 'all' || state !== 'all' || sort !== 'revenue') && 'border-maroon bg-blush text-maroon')}>
+            <SlidersHorizontal className="h-4 w-4" aria-hidden="true" />
+          </button>
+        </div>
+        {filtersOpen && (
+          <div id="catalog-mobile-filters" role="group" aria-label="Catalog filters"
+            className="absolute inset-x-1 top-full z-20 !mt-1 grid gap-2 rounded-md border border-neutral-200 bg-cream p-2.5">
+            <CatalogFilterField label="Type" value={kind} onChange={setKind}
+              options={[{ value: 'all', label: 'Everything' }, ...TYPE_LIST.map((type) => ({ value: type.key, label: type.plural }))]} />
+            <CatalogFilterField label="Shown" value={state} onChange={setState} options={SHOWN_OPTIONS} />
+            <CatalogFilterField label="Sort" value={sort} onChange={setSort} options={SORTS} />
+            <button type="button" onClick={() => setFiltersOpen(false)}
+              className="justify-self-end rounded-xs bg-maroon px-2.5 py-1.5 text-xs font-semibold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose">
+              Done
+            </button>
+          </div>
+        )}
+      </header>
 
       <div className="flex flex-col gap-1.5">
-        <p className="px-1 text-[10px] font-bold uppercase tracking-wide text-ink/40">
+        <p className="hidden px-1 text-[10px] font-bold uppercase tracking-wide text-ink/40 lg:block">
           {rows.length} {rows.length === 1 ? 'item' : 'items'}
         </p>
         <div className="overflow-hidden rounded-2xl bg-white">
@@ -242,7 +276,7 @@ const Catalog = () => {
                       >
                         <td className="px-3 py-2">
                           <div className="flex items-center gap-2">
-                            <TypeIcon item={item} />
+                            <CatalogTypeIcon kind={item.kind} />
                             <span className="min-w-0">
                               <span className="flex items-center gap-1.5">
                                 <span className="truncate text-[12px] font-bold text-ink">{item.title}</span>
@@ -272,7 +306,7 @@ const Catalog = () => {
                 return (
                   <li key={item.id} className="flex items-center gap-2 px-2.5 py-1.5">
                     <button type="button" onClick={() => open(item.id)} className="flex min-w-0 flex-1 items-center gap-2 text-left">
-                      <TypeIcon item={item} size="h-8 w-8" glyph="h-4 w-4" />
+                      <CatalogTypeIcon kind={item.kind} size="h-8 w-8" glyph="h-4 w-4" />
                       <span className="min-w-0 flex-1">
                         <span className="flex items-center gap-1.5">
                           <span className="truncate text-[12px] font-bold text-ink">{item.title}</span>

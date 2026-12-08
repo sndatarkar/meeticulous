@@ -49,7 +49,7 @@ export default function Search() {
   };
 
   return (
-    <div className="flex h-[100dvh] flex-col overflow-hidden bg-surface">
+    <div className="flex min-h-[100dvh] flex-col bg-surface">
       <Seo
         title="Search — Meeticulous"
         description="Search hosts and services, or jump straight to explore, nearby, and your bookings on Meeticulous."
@@ -70,9 +70,8 @@ export default function Search() {
       </header>
 
       {/* Main */}
-      <main className="flex min-h-0 flex-1 flex-col items-center justify-center px-6 py-4">
-        {/* Featured moment — original image ratio. Width capped to 75% of the search
-            bar on mobile, 50% on desktop; max-h keeps the page within 100dvh. */}
+      <main className="flex flex-auto flex-col items-center justify-center px-6 py-4">
+        {/* Featured moment — original image ratio, capped relative to the search bar. */}
         <div className="mb-5 flex w-full max-w-3xl justify-center">
           <Link to={`/moments/${FEATURED.slug}`} title={FEATURED.title} aria-label={FEATURED.title} className="block w-3/4 sm:w-1/2">
             <img

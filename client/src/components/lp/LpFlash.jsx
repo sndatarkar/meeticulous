@@ -1,5 +1,5 @@
 import { Zap } from "lucide-react";
-import { CtaButton, Avatar } from "./LpKit";
+import { Avatar } from "./LpKit";
 import { PROFILES } from "./lpData";
 
 const NOTES = [
@@ -27,11 +27,6 @@ export default function LpFlash() {
             Sign in with Google, claim your link, add your services and availability,
             then share it. Clients book and pay from that one link.
           </p>
-          <div className="mt-8">
-            <CtaButton slot="flash" variant="link">
-              Launch your page
-            </CtaButton>
-          </div>
         </div>
 
         {/* ── Right mockup ── */}

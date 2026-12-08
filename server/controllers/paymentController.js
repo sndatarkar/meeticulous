@@ -938,6 +938,10 @@ const createProductOrder = async (req, res) => {
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(buyerEmail)) {
       return res.status(400).json({ message: 'A valid email is required' });
     }
+    const buyerAddress = typeof req.body.buyer_address === 'string' ? req.body.buyer_address.trim() : '';
+    if (buyerAddress.length > 255) {
+      return res.status(400).json({ message: 'Billing address must be 255 characters or fewer', field: 'buyer_address' });
+    }
     // Verify against the SAME identifier the OTP was issued under. send-otp is
     // phone-first (normalizePhone(phone) || email), so the product page's
     // WhatsApp-keyed code must be verified phone-first too — verifying by email
@@ -988,6 +992,7 @@ const createProductOrder = async (req, res) => {
         product_price: product.price, commission_pct: commissionPct,
         buyer_name: buyer_name || '', buyer_email: buyerEmail, buyer_phone: buyer_phone || '',
         buyer_state: buyerState, buyer_state_code: buyerStateCode, buyer_gstin: buyerGstin,
+        ...(buyerAddress && { buyer_address: buyerAddress }),
       },
     });
     res.json({ razorpay_order_id: order.id, amount: order.amount, currency: order.currency,
@@ -1160,7 +1165,10 @@ const materializeProductPurchase = async ({ product, notes, orderId, paymentId, 
       const invoiceService = require('../services/invoiceService');
       await invoiceService.generateInvoice({
         sourceType: 'product', sourceId: purchase.id, paymentId,
-        buyer: { name: notes.buyer_name, email: baseRow.buyer_email, gstin: notes.buyer_gstin, stateName: notes.buyer_state, stateCode: notes.buyer_state_code },
+        buyer: {
+          name: notes.buyer_name, email: baseRow.buyer_email, gstin: notes.buyer_gstin,
+          address: notes.buyer_address, stateName: notes.buyer_state, stateCode: notes.buyer_state_code,
+        },
         taxableValue: platformFee, gstAmount: gstOnFee,
       });
     } catch (e) { console.error('product invoice (non-fatal):', e.message); }
@@ -1221,6 +1229,7 @@ const verifyProductPayment = async (req, res) => {
       buyer_state: orderNotes.buyer_state || '',
       buyer_state_code: orderNotes.buyer_state_code || '',
       buyer_gstin: orderNotes.buyer_gstin || '',
+      buyer_address: orderNotes.buyer_address || '',
     };
     const expectedPaise = Math.round((Number(notes.product_price) + Number(notes.platform_fee) + Number(notes.platform_fee_gst || 0)) * 100);
     if (String(orderNotes.product_id) !== String(product_id) || Number(rzpOrder?.amount) !== expectedPaise) {

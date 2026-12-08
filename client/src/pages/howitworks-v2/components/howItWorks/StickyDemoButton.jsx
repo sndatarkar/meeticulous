@@ -1,10 +1,12 @@
 import React, { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { CalendarDays } from 'lucide-react';
 import Button from '../common/Button';
 
 // Floating "Book a Demo" button: visible after the process section, hidden at the final CTA.
 const StickyDemoButton = () => {
+    const navigate = useNavigate();
     const [isVisible, setIsVisible] = useState(false);
     const [isMobile, setIsMobile] = useState(false);
 
@@ -37,9 +39,7 @@ const StickyDemoButton = () => {
         return () => window.removeEventListener('scroll', handleScroll);
     }, []);
 
-    const openDemoModal = () => {
-        window.dispatchEvent(new Event('open-demo-modal'));
-    };
+    const openDemoBooking = () => navigate('/team/book-a-demo-for-meeticulous');
 
     return (
         <>
@@ -50,7 +50,7 @@ const StickyDemoButton = () => {
                     animate={{ y: isVisible ? 0 : 120 }}
                     transition={{ duration: 0.3 }}
                 >
-                    <Button variant="primary" size="lg" onClick={openDemoModal}>
+                    <Button variant="primary" size="lg" onClick={openDemoBooking}>
                         <CalendarDays className="w-5 h-5" aria-hidden="true" />
                         Book a Demo
                     </Button>
@@ -61,7 +61,7 @@ const StickyDemoButton = () => {
                     initial={{ x: 100, opacity: 0 }}
                     animate={{ x: isVisible ? 0 : 100, opacity: isVisible ? 1 : 0 }}
                     transition={{ duration: 0.3 }}
-                    onClick={openDemoModal}
+                    onClick={openDemoBooking}
                     aria-label="Book a Demo"
                 >
                     <CalendarDays className="w-6 h-6" aria-hidden="true" />
