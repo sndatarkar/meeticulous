@@ -84,7 +84,7 @@ export const BLOG_POSTS = [
   "author": "Shubham N Datarkar",
   "readMins": 7,
   "category": "Guide",
-  "image": "https://spquowzrefozmrzoszkf.supabase.co/storage/v1/object/public/images/blog-og/how-to-thank-customers-for-feedback.png",
+  "image": null,
   "ogImage": "https://spquowzrefozmrzoszkf.supabase.co/storage/v1/object/public/images/blog-og/how-to-thank-customers-for-feedback.png",
   "excerpt": "How to thank customers for their feedback: reply fast, name what they said, tell them what changes. 24 WhatsApp, email, Google review and Hinglish templates.",
   "body": [
@@ -313,7 +313,7 @@ export const BLOG_POSTS = [
   "author": "Shubham N Datarkar",
   "readMins": 7,
   "category": "Growth",
-  "image": "https://spquowzrefozmrzoszkf.supabase.co/storage/v1/object/public/images/blog-og/how-to-market-digital-products.png",
+  "image": null,
   "ogImage": "https://spquowzrefozmrzoszkf.supabase.co/storage/v1/object/public/images/blog-og/how-to-market-digital-products.png",
   "excerpt": "Digital product marketing with 300 followers: a free mini-product, WhatsApp broadcasts, Instagram and an honest referral commission. Built for Indian solo pros.",
   "body": [
@@ -505,7 +505,7 @@ export const BLOG_POSTS = [
   "author": "Shubham N Datarkar",
   "readMins": 7,
   "category": "Growth",
-  "image": "https://spquowzrefozmrzoszkf.supabase.co/storage/v1/object/public/images/blog-og/how-to-get-international-clients.png",
+  "image": null,
   "ogImage": "https://spquowzrefozmrzoszkf.supabase.co/storage/v1/object/public/images/blog-og/how-to-get-international-clients.png",
   "excerpt": "How Indian freelancers and consultants get international clients for web development and digital marketing, and get paid from abroad: cards, PayPal, wire, LUT.",
   "body": [
@@ -675,7 +675,7 @@ export const BLOG_POSTS = [
   "author": "Shubham N Datarkar",
   "readMins": 7,
   "category": "Growth",
-  "image": "https://spquowzrefozmrzoszkf.supabase.co/storage/v1/object/public/images/blog-og/how-to-get-interior-design-clients.png",
+  "image": null,
   "ogImage": "https://spquowzrefozmrzoszkf.supabase.co/storage/v1/object/public/images/blog-og/how-to-get-interior-design-clients.png",
   "excerpt": "How to get interior design clients in India: a photo-first portfolio, builders and brokers as referral partners, handover timing and a paid first site visit.",
   "body": [
@@ -848,7 +848,7 @@ export const BLOG_POSTS = [
   "author": "Shubham N Datarkar",
   "readMins": 7,
   "category": "Growth",
-  "image": "https://spquowzrefozmrzoszkf.supabase.co/storage/v1/object/public/images/blog-og/how-to-get-coaching-clients.png",
+  "image": null,
   "ogImage": "https://spquowzrefozmrzoszkf.supabase.co/storage/v1/object/public/images/blog-og/how-to-get-coaching-clients.png",
   "excerpt": "How to get clients for a coaching business in India: pick a narrow niche, decide free call or paid first session, use LinkedIn for B2B, and ask for meetings.",
   "body": [
@@ -1054,7 +1054,7 @@ export const BLOG_POSTS = [
   "author": "Shubham N Datarkar",
   "readMins": 11,
   "category": "Growth",
-  "image": "https://spquowzrefozmrzoszkf.supabase.co/storage/v1/object/public/images/blog-og/how-to-get-clients.png",
+  "image": null,
   "ogImage": "https://spquowzrefozmrzoszkf.supabase.co/storage/v1/object/public/images/blog-og/how-to-get-clients.png",
   "excerpt": "How to get clients as a coach, tutor, consultant or freelancer in India: seven channels ranked by effort and speed, LinkedIn, and turning interest into bookings.",
   "body": [
@@ -1330,7 +1330,7 @@ export const BLOG_POSTS = [
   "author": "Shubham N Datarkar",
   "readMins": 7,
   "category": "Growth",
-  "image": "https://spquowzrefozmrzoszkf.supabase.co/storage/v1/object/public/images/blog-og/how-to-get-clients-for-web-development.png",
+  "image": null,
   "ogImage": "https://spquowzrefozmrzoszkf.supabase.co/storage/v1/object/public/images/blog-og/how-to-get-clients-for-web-development.png",
   "excerpt": "How to get clients for web development as an Indian freelancer: build three real projects, pitch local businesses, work with agencies, charge for discovery.",
   "body": [
@@ -1528,7 +1528,7 @@ export const BLOG_POSTS = [
   "author": "Shubham N Datarkar",
   "readMins": 8,
   "category": "Growth",
-  "image": "https://spquowzrefozmrzoszkf.supabase.co/storage/v1/object/public/images/blog-og/how-to-get-clients-for-digital-marketing.png",
+  "image": null,
   "ogImage": "https://spquowzrefozmrzoszkf.supabase.co/storage/v1/object/public/images/blog-og/how-to-get-clients-for-digital-marketing.png",
   "excerpt": "How to get clients for your digital marketing agency or freelance practice in India: pick a niche, open with a free audit, sell a paid strategy call first.",
   "body": [
@@ -1751,7 +1751,7 @@ export const BLOG_POSTS = [
   "author": "Shubham N Datarkar",
   "readMins": 8,
   "category": "Growth",
-  "image": "https://spquowzrefozmrzoszkf.supabase.co/storage/v1/object/public/images/blog-og/how-to-get-clients-for-ca-firm.png",
+  "image": null,
   "ogImage": "https://spquowzrefozmrzoszkf.supabase.co/storage/v1/object/public/images/blog-og/how-to-get-clients-for-ca-firm.png",
   "excerpt": "How to get clients for a CA firm in India without breaking ICAI's rules on advertising and solicitation: what is allowed, what is not, and what works.",
   "body": [
@@ -1936,7 +1936,7 @@ export const BLOG_POSTS = [
   "author": "Shubham N Datarkar",
   "readMins": 9,
   "category": "Growth",
-  "image": "https://spquowzrefozmrzoszkf.supabase.co/storage/v1/object/public/images/blog-og/how-to-get-clients-as-a-freelancer.png",
+  "image": null,
   "ogImage": "https://spquowzrefozmrzoszkf.supabase.co/storage/v1/object/public/images/blog-og/how-to-get-clients-as-a-freelancer.png",
   "excerpt": "How to get clients for freelancing in India: start with your own network, compare Upwork and Fiverr fees honestly, send a short outreach message, take an advance.",
   "body": [
@@ -2150,7 +2150,7 @@ export const BLOG_POSTS = [
   "author": "Shubham N Datarkar",
   "readMins": 8,
   "category": "Guide",
-  "image": "https://spquowzrefozmrzoszkf.supabase.co/storage/v1/object/public/images/blog-og/how-to-create-digital-products.png",
+  "image": null,
   "ogImage": "https://spquowzrefozmrzoszkf.supabase.co/storage/v1/object/public/images/blog-og/how-to-create-digital-products.png",
   "excerpt": "How to create digital products from work you already do: pick one session problem, test it on WhatsApp, build it small, price it and automate delivery.",
   "body": [
@@ -2354,7 +2354,7 @@ export const BLOG_POSTS = [
   "author": "Shubham N Datarkar",
   "readMins": 9,
   "category": "Growth",
-  "image": "https://spquowzrefozmrzoszkf.supabase.co/storage/v1/object/public/images/blog-og/how-to-ask-customers-for-reviews.png",
+  "image": null,
   "ogImage": "https://spquowzrefozmrzoszkf.supabase.co/storage/v1/object/public/images/blog-og/how-to-ask-customers-for-reviews.png",
   "excerpt": "How to ask customers for reviews: when to ask, word-for-word WhatsApp scripts, sharing a Google review link, what Google and Indian rules forbid, and referrals.",
   "body": [
@@ -2567,7 +2567,7 @@ export const BLOG_POSTS = [
   "author": "Shubham N Datarkar",
   "readMins": 6,
   "category": "Growth",
-  "image": "https://spquowzrefozmrzoszkf.supabase.co/storage/v1/object/public/images/blog-og/how-to-ask-clients-for-feedback.png",
+  "image": null,
   "ogImage": "https://spquowzrefozmrzoszkf.supabase.co/storage/v1/object/public/images/blog-og/how-to-ask-clients-for-feedback.png",
   "excerpt": "How to get feedback from clients that is honest and useful: when to ask, what to ask, and copy-paste WhatsApp, email, call and Hinglish templates.",
   "body": [
@@ -2733,7 +2733,7 @@ export const BLOG_POSTS = [
   "author": "Shubham N Datarkar",
   "readMins": 10,
   "category": "Guide",
-  "image": "https://spquowzrefozmrzoszkf.supabase.co/storage/v1/object/public/images/blog-og/digital-products.png",
+  "image": null,
   "ogImage": "https://spquowzrefozmrzoszkf.supabase.co/storage/v1/object/public/images/blog-og/digital-products.png",
   "excerpt": "What digital products are, the main types with Indian examples, how a product differs from a digital service, and how GST treats them in India.",
   "body": [
@@ -3027,7 +3027,7 @@ export const BLOG_POSTS = [
   "author": "Shubham N Datarkar",
   "readMins": 7,
   "category": "Growth",
-  "image": "https://spquowzrefozmrzoszkf.supabase.co/storage/v1/object/public/images/blog-og/digital-product-ideas-india.png",
+  "image": null,
   "ogImage": "https://spquowzrefozmrzoszkf.supabase.co/storage/v1/object/public/images/blog-og/digital-product-ideas-india.png",
   "excerpt": "Digital product ideas for Indian coaches, tutors, therapists, consultants and trainers, built from work you already do: notes, sheets and batch classes.",
   "body": [
@@ -3277,7 +3277,7 @@ export const BLOG_POSTS = [
   "author": "Shubham N Datarkar",
   "readMins": 9,
   "category": "Comparison",
-  "image": "https://spquowzrefozmrzoszkf.supabase.co/storage/v1/object/public/images/blog-og/best-platform-to-sell-digital-products-india.png",
+  "image": null,
   "ogImage": "https://spquowzrefozmrzoszkf.supabase.co/storage/v1/object/public/images/blog-og/best-platform-to-sell-digital-products-india.png",
   "excerpt": "Gumroad, Etsy, Shopify, Razorpay Payment Pages and Meeticulous compared for Indian sellers: fees on a ₹499 sale, UPI, GST and payout to an Indian bank.",
   "body": [
@@ -10392,7 +10392,7 @@ export const BLOG_POSTS = [
   "author": "Shubham N Datarkar",
   "readMins": 8,
   "category": "Growth",
-  "image": "https://spquowzrefozmrzoszkf.supabase.co/storage/v1/object/public/images/blog-og/how-to-become-freelance-personal-trainer.png",
+  "image": null,
   "ogImage": "https://spquowzrefozmrzoszkf.supabase.co/storage/v1/object/public/images/blog-og/how-to-become-freelance-personal-trainer.png",
   "excerpt": "How to become a freelance personal trainer in India: get certified, pick a niche, set your prices, and take bookings and payments online without the admin.",
   "body": [
@@ -13414,7 +13414,7 @@ export const BLOG_POSTS = [
   "author": "Shubham N Datarkar",
   "readMins": 8,
   "category": "Guide",
-  "image": "https://spquowzrefozmrzoszkf.supabase.co/storage/v1/object/public/images/blog-og/how-to-start-online-yoga-classes.png",
+  "image": null,
   "ogImage": "https://spquowzrefozmrzoszkf.supabase.co/storage/v1/object/public/images/blog-og/how-to-start-online-yoga-classes.png",
   "excerpt": "How to start yoga classes online in India: pick a niche, fix batch timings in IST, price monthly batches, collect fees by UPI and share Zoom links safely.",
   "body": [
@@ -15271,7 +15271,7 @@ export const BLOG_POSTS = [
   "author": "Shubham N Datarkar",
   "readMins": 9,
   "category": "Guide",
-  "image": "https://spquowzrefozmrzoszkf.supabase.co/storage/v1/object/public/images/blog-og/how-to-sell-digital-products-online.png",
+  "image": null,
   "ogImage": "https://spquowzrefozmrzoszkf.supabase.co/storage/v1/object/public/images/blog-og/how-to-sell-digital-products-online.png",
   "excerpt": "How to sell digital products online in India: test demand, build a small first version, pick a platform with UPI, price it, market it and handle GST.",
   "body": [
@@ -18431,7 +18431,7 @@ export const BLOG_POSTS = [
   "author": "Shubham N Datarkar",
   "readMins": 6,
   "category": "Guide",
-  "image": "https://spquowzrefozmrzoszkf.supabase.co/storage/v1/object/public/images/blog-og/seo-marketing-for-law-firms.png",
+  "image": null,
   "ogImage": "https://spquowzrefozmrzoszkf.supabase.co/storage/v1/object/public/images/blog-og/seo-marketing-for-law-firms.png",
   "excerpt": "SEO marketing for law firms in 2026: win with practice-area pages, local SEO, smart PPC, content authority, and visibility inside AI answers.",
   "body": [
@@ -18659,7 +18659,7 @@ export const BLOG_POSTS = [
     "author": "Shubham N Datarkar",
     "readMins": 8,
     "category": "Growth",
-    "image": "https://spquowzrefozmrzoszkf.supabase.co/storage/v1/object/public/images/blog-og/digital-marketing-for-architects.png",
+    "image": null,
     "ogImage": "https://spquowzrefozmrzoszkf.supabase.co/storage/v1/object/public/images/blog-og/digital-marketing-for-architects.png",
     "excerpt": "A plain-spoken guide to digital marketing for architects and interior designers — portfolio case studies, visual platforms, local SEO, and getting recommended by AI assistants.",
     "body": [
@@ -18972,7 +18972,7 @@ export const BLOG_POSTS = [
     "author": "Shubham N Datarkar",
     "readMins": 9,
     "category": "Growth",
-    "image": "https://spquowzrefozmrzoszkf.supabase.co/storage/v1/object/public/images/blog-og/content-marketing-for-financial-advisors.png",
+    "image": null,
     "ogImage": "https://spquowzrefozmrzoszkf.supabase.co/storage/v1/object/public/images/blog-og/content-marketing-for-financial-advisors.png",
     "excerpt": "Content marketing for financial advisors and accountants in India: trust-led, compliant content and AEO tactics to get cited by AI and win clients.",
     "body": [

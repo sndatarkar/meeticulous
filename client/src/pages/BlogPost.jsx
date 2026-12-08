@@ -44,6 +44,35 @@ const bandText = () => ({
 // Right-hand hero visual: the post image in a rounded slot, inset on the maroon
 // band (Loop & Slot — nothing full-bleed or square-cornered). No image → a blush
 // slot with the camera+calendar illustration, not the old dark fallback panel.
+// Which of the six official illustrations fits the post (slug → name). Lives here,
+// not in the DB, because the page renders from the API and `blogs` has no column
+// for it. Unlisted posts keep `availability`. Never draw new ones (BRAND_RULES).
+const HERO_ILLO = {
+  'digital-products': 'payment',
+  'how-to-sell-digital-products-online': 'payment',
+  'best-platform-to-sell-digital-products-india': 'payment',
+  'how-to-create-digital-products': 'live',
+  'digital-product-ideas-india': 'live',
+  'how-to-market-digital-products': 'reminder',
+  'how-to-get-clients': 'group',
+  'how-to-get-clients-for-digital-marketing': 'group',
+  'how-to-get-clients-as-a-freelancer': 'availability',
+  'how-to-get-clients-for-web-development': 'availability',
+  'how-to-get-clients-for-ca-firm': 'reschedule',
+  'how-to-get-coaching-clients': 'group',
+  'how-to-get-international-clients': 'payment',
+  'how-to-get-interior-design-clients': 'availability',
+  'how-to-ask-customers-for-reviews': 'reminder',
+  'how-to-thank-customers-for-feedback': 'reminder',
+  'how-to-ask-clients-for-feedback': 'reminder',
+  'seo-marketing-for-law-firms': 'reschedule',
+  'digital-marketing-for-architects': 'group',
+  'content-marketing-for-financial-advisors': 'payment',
+  'how-to-become-freelance-personal-trainer': 'live',
+  'how-to-start-online-yoga-classes': 'live',
+};
+export const heroIllo = (slug) => `/brand/ds/04-illustrations/mt-illo-${HERO_ILLO[slug] || 'availability'}-light.svg`;
+
 const HeroVisual = ({ post, t }) => (
   <div className="relative z-10 hidden items-stretch p-6 lg:flex xl:p-8" style={{ backgroundColor: t.band }}>
     <div className="relative w-full overflow-hidden rounded-3xl" style={{ backgroundColor: post.image ? undefined : SUNK }}>
@@ -51,7 +80,7 @@ const HeroVisual = ({ post, t }) => (
         <img src={post.image} alt={post.title} className="absolute inset-0 h-full w-full object-cover" />
       ) : (
         <div className="flex h-full min-h-[18rem] w-full items-center justify-center p-10">
-          <img src="/brand/ds/04-illustrations/mt-illo-availability-light.svg" alt="" aria-hidden="true"
+          <img src={heroIllo(post.slug)} alt="" aria-hidden="true"
             className="h-auto w-full max-w-sm" />
         </div>
       )}
