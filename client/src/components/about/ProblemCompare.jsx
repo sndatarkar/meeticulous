@@ -33,12 +33,12 @@ const Underline = ({ className = "" }) => (
 // envelope and a QR-code note — grey line art (the old way is all greys).
 const ChaosDoodle = () => (
   <svg viewBox="0 0 300 150" aria-hidden="true" className="h-auto w-full">
-    <g fill="none" stroke="#8C716D" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+    <g fill="none" stroke="var(--neutral-500)" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
       {/* chat bubble */}
       <path d="M22 44c0-11 9-19 22-19h12c13 0 22 8 22 19s-9 19-22 19h-9l-12 9v-9c-8-2-13-10-13-19z" fill="#fff" />
-      <circle cx="40" cy="44" r="2" fill="#8C716D" />
-      <circle cx="50" cy="44" r="2" fill="#8C716D" />
-      <circle cx="60" cy="44" r="2" fill="#8C716D" />
+      <circle cx="40" cy="44" r="2" fill="var(--neutral-500)" />
+      <circle cx="50" cy="44" r="2" fill="var(--neutral-500)" />
+      <circle cx="60" cy="44" r="2" fill="var(--neutral-500)" />
       {/* scribble knot */}
       <path d="M128 30c-14 2-18 14-8 20 12 7 30-4 22-14-7-9-26-2-24 10 1 9 18 12 26 3 6-7-2-17-12-15-9 2-12 12-4 15" />
       <path d="M118 52c4 6 8 9 14 10M146 50c-2 6-6 10-12 12" opacity=".7" />
@@ -53,7 +53,7 @@ const ChaosDoodle = () => (
       <rect x="118" y="70" width="58" height="76" rx="9" fill="#fff" />
       <path d="M140 78h14" />
       <path d="M128 96h38M128 108h30M128 120h34" opacity=".55" />
-      <circle cx="176" cy="72" r="11" fill="#6B524F" stroke="#6B524F" />
+      <circle cx="176" cy="72" r="11" fill="var(--neutral-600)" stroke="var(--neutral-600)" />
       <text x="176" y="76" textAnchor="middle" fontSize="10" fontWeight="700" fill="#fff" stroke="none" fontFamily="Poppins, sans-serif">9+</text>
       {/* buzz lines */}
       <path d="M106 86l-8-4M104 100h-10M106 114l-8 4M188 96l8-3M190 110h9" />

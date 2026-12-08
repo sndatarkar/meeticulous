@@ -1,5 +1,7 @@
 # Topmate LP Rebuild Implementation Plan
 
+> **Current implementation:** `/compare/topmate-alternative` uses a compact header and the shared footer. The footer sign-up banner is active, and the page-specific sign-up buttons described below were removed.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Rebuild `/lp/topmate-vs-meeticulous` to look like Topmate's own homepage (warm cream, playful, rounded floating cards) while the copy sells against Topmate; switch the CTA to one-click Google; fix the consent-banner leak onto /lp.

@@ -160,7 +160,7 @@ const Socials = () => (
   </div>
 );
 
-export default function Footer({ variant = 'full' }) {
+export default function Footer({ variant = 'full', showSignupCta = true }) {
   const year = new Date().getFullYear();
   const minimal = variant === 'minimal';
   const [open, setOpen] = useState({}); // mobile accordion state per column
@@ -173,7 +173,7 @@ export default function Footer({ variant = 'full' }) {
           (bleeds past the footer's side + top padding), then a tilted pink
           strip scrolling the product keywords. The whole maroon strip is one
           link to sign-up; the last thing people see is the next step. */}
-      {!minimal && (
+      {!minimal && showSignupCta && (
         <>
           <Link
             to={ROUTE_START}

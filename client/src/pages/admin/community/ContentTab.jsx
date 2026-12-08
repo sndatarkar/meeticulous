@@ -6,7 +6,7 @@ import { Badge, Btn, Card, Skeleton } from '../../../components/admin/ui';
 import MeetDropdown from '../../../components/ui/MeetDropdown';
 import { askNote, canModerate, errMsg } from './shared';
 
-const fld = 'border adm-border rounded-lg px-3 py-2 text-[12.5px] outline-none focus:ring-2 focus:ring-[#960D32]/30';
+const fld = 'border adm-border rounded-lg px-3 py-2 text-[12.5px] outline-none focus:ring-2 focus:ring-maroon/30';
 const TONE = { visible: 'ok', hidden: 'warn', removed: 'danger', deleted: 'neutral' };
 
 export default function ContentTab() {

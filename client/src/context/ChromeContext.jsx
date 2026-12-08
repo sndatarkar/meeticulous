@@ -10,6 +10,7 @@ import { createContext, useContext, useLayoutEffect, useEffect } from 'react';
 export const ChromeContext = createContext({
   setChromeHidden: () => {},
   setFooterMode: () => {},
+  setServiceChrome: () => {},
 });
 
 export function useHideChrome() {
@@ -31,6 +32,16 @@ export function useMinimalFooter(active) {
     setFooterMode('minimal');
     return () => setFooterMode('default');
   }, [active, setFooterMode]);
+}
+
+// Service pages share the compact product header and omit the marketing footer.
+export function useServiceChrome(active) {
+  const { setServiceChrome } = useContext(ChromeContext);
+  useLayoutEffect(() => {
+    if (!active) return undefined;
+    setServiceChrome(true);
+    return () => setServiceChrome(false);
+  }, [active, setServiceChrome]);
 }
 
 export default ChromeContext;

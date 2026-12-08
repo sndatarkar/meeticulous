@@ -35,7 +35,7 @@
 | `HostProfile.jsx` | `/:username` | Public host profile |
 | `ServiceDetail.jsx` | `/:username/:serviceSlug` | Service detail page |
 | `ServiceBooking.jsx` | `/:username/booking/:serviceSlug` | Full booking flow |
-| `ProductPurchase.jsx` | `/:username/product/:productId` | Digital product purchase |
+| `ProductPurchase.jsx` | `/:username/product/:productId`, `/:username/products/:productId`, `/:username/product/:productId/checkout` | Digital product detail and free or paid checkout |
 | `NotFound.jsx` | `*` | 404 page |
 
 ### pages/services/

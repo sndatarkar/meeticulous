@@ -3,6 +3,7 @@ import { QRCodeSVG } from 'qrcode.react';
 import { Heart, Pencil } from 'lucide-react';
 import { buildUpiUri } from '../../utils/upi';
 import SlideToConfirm from './SlideToConfirm';
+import { DEFAULT_THEME_COLOR } from '../../utils/themeUtils';
 
 // Peer-to-peer UPI tip jar. Payer scans the QR (desktop) or slides to pay (mobile)
 // and pays the recipient's VPA directly — nothing is recorded here. Push-only
@@ -117,7 +118,7 @@ export default function TipWidget({ vpa, payeeName, note = 'Community tip', head
           {/* QR — a single framed tile, no nested cards */}
           <figure className="flex flex-col items-center gap-2.5">
             <div className="rounded-2xl border-2 border-ink/10 bg-white p-3 shadow-sm">
-              <QRCodeSVG value={uri} size={158} level="H" fgColor="#960D32" bgColor="#FFFFFF"
+              <QRCodeSVG value={uri} size={158} level="H" fgColor={DEFAULT_THEME_COLOR} bgColor="#FFFFFF"
                 imageSettings={{ src: LOGO, height: 34, width: 34, excavate: true }} />
             </div>
             <figcaption className="text-center">

@@ -96,8 +96,8 @@ Admin endpoints require the admin JWT (`localStorage['bas_admin']`).
 | POST | `/webhook` | — | Razorpay webhook (raw body, HMAC verified) |
 | POST | `/subscribe-plan` | ✓ | Create plan subscription order. Body: `{ plan }` |
 | POST | `/verify-subscription` | ✓ | Verify plan payment. Body: `{ razorpay_payment_id, plan }` |
-| POST | `/purchase-product` | — | Create product order. Body: `{ product_id, buyer_email, buyer_name, buyer_phone }` |
-| POST | `/verify-product` | — | Verify product payment. Body: `{ razorpay_payment_id, product_id, buyer_email }` |
+| POST | `/create-product-order` | — | Verify the phone-first OTP and create a paid Razorpay order. Body: `{ product_id, buyer_email, buyer_name, buyer_phone, otp, buyer_state?, buyer_gstin?, buyer_address? }`. The optional billing address is limited to 255 characters. |
+| POST | `/verify-product` | Optional | Verify the Razorpay signature and return the download token. Body: `{ product_id, razorpay_payment_id, razorpay_order_id, razorpay_signature }`. Buyer and price details come from the order. |
 
 ---
 
@@ -142,10 +142,15 @@ Admin endpoints require the admin JWT (`localStorage['bas_admin']`).
 
 | Method | Path | Auth | Description |
 |---|---|---|---|
-| GET | `/` | ✓ | Get own products |
+| GET | `/mine/all` | ✓ | Get own products |
 | POST | `/` | ✓ Plan | Create product (plan limit enforced) |
 | PUT | `/:id` | ✓ | Update product |
 | DELETE | `/:id` | ✓ | Delete product |
+| GET | `/host/:username` | — | List a host’s active products |
+| GET | `/p/:username/:key` | — | Get an active product by host and product slug or ID, including the computed fee, GST, and total |
+| GET | `/:id` | — | Get an active product by ID |
+| POST | `/free-download` | Optional | Verify checkout OTP and issue or reuse a download token. Body: `{ product_id, buyer_name, buyer_email, buyer_phone, otp, buyer_state? }`. |
+| POST | `/resend-link` | Optional | Reissue a download link. Body: `{ product_id, buyer_email, otp }`. An authenticated buyer who owns the purchase can omit the OTP. |
 | GET | `/download/:token` | — | Download file via time-limited token |
 
 ---

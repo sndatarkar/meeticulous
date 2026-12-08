@@ -343,7 +343,7 @@ export default function FreelanceSections({ data, wrap, Counter, icons, routeSta
       </section>
 
       {/* ════════ FINAL CTA — a laptop ════════ */}
-      <section className="relative w-full overflow-hidden px-5 py-16 text-center sm:px-8 lg:py-20" style={{ background: '#2B0A14' }}>
+      <section className="relative w-full overflow-hidden px-5 py-16 text-center sm:px-8 lg:py-20" style={{ background: "var(--mt-ink)" }}>
         <div className="relative mx-auto w-full lg:w-[70%]">
           <h2 className="mx-auto font-heading text-[clamp(1.9rem,3.8vw,2.8rem)] font-extrabold leading-tight tracking-[-0.02em] text-white">{finalCta.headline}</h2>
           <p className="mx-auto mt-4 text-[15px] leading-relaxed text-white/70">{finalCta.subline}</p>

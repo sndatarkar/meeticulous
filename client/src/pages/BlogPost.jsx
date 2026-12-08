@@ -11,6 +11,7 @@ import { SITE_URL, resolveBlogSeo, articleGraphJsonLd } from '../utils/seo';
 import RelatedPosts from '../components/blog/RelatedPosts';
 import PetalSpinner from '../components/common/PetalSpinner';
 import { prerendered } from '../services/prerenderData';
+import { DEFAULT_THEME_COLOR } from '../utils/themeUtils';
 
 // /blog/:slug — immersive post page. A split hero (left = maroon brand field +
 // text, right = image, hidden on mobile) over a light cream reading body,
@@ -23,14 +24,14 @@ import { prerendered } from '../services/prerenderData';
 const BODY_BG = '#FBF5F3';  // --mt-cream, page ground
 const BODY_TX = '#2B0A14';  // --mt-ink, body text
 const BODY_DIM = '#6B524F'; // --neutral-600, secondary text
-const HEAD_TX = '#960D32';  // --mt-maroon, headings on cream
-const ACCENT = '#960D32';   // --mt-maroon, links/markers/rules (rose is ≥24px only)
+const HEAD_TX = DEFAULT_THEME_COLOR;  // --mt-maroon, headings on cream
+const ACCENT = DEFAULT_THEME_COLOR;   // --mt-maroon, links/markers/rules (rose is ≥24px only)
 const RULE = '#EBDCD9';     // --neutral-200, hairline borders
 const SUNK = '#FFE4EA';     // --mt-blush, subtle fills (table head, info/faq cards)
 const ROW = '#F5ECEA';      // --neutral-100, table row divider
 
 // Fixed brand theme for the hero / bottom band — maroon field, white text.
-const THEME = { band: '#960D32', accent: ACCENT, light: false };
+const THEME = { band: DEFAULT_THEME_COLOR, accent: ACCENT, light: false };
 
 // Band (hero / bottom) text colours on the maroon field.
 const bandText = () => ({
@@ -271,8 +272,8 @@ const AuthorLink = ({ name, className, style }) => (
 // Sits beside the article on lg+ and stays in view while reading (position:
 // sticky, offset clears the top-0 navbar). Hidden on mobile — the bottom CTA
 // band already covers small screens. "Create free account" reuses the vendor
-// Google OAuth flow (same as /become-a-host); "Book a demo" points at the live
-// /demo host page. Primary button takes the post's page (band) colour; text
+// Google OAuth flow (same as /become-a-host); "Book a demo" opens the shared
+// demo booking page. Primary button takes the post's page (band) colour; text
 // flips dark/light off the theme so it stays readable on any category.
 const SidebarCta = ({ theme }) => {
   const { startVendorGoogleAuth } = useAuth();
@@ -296,10 +297,10 @@ const SidebarCta = ({ theme }) => {
       </p>
       <button type="button" onClick={signup} disabled={loading}
         className="btn mt-5 flex w-full items-center justify-center rounded-full py-3 text-sm font-semibold transition-opacity hover:opacity-90 disabled:opacity-50"
-        style={{ backgroundColor: theme.band, color: '#FFFFFF' }}>
+        style={{ backgroundColor: theme.band, color: "var(--mt-white)" }}>
         {loading ? 'Opening Google…' : 'Create free account'}
       </button>
-      <Link to="/contact"
+      <Link to="/team/book-a-demo-for-meeticulous"
         className="btn mt-2.5 flex w-full items-center justify-center rounded-full border-2 py-3 text-sm font-semibold transition-colors hover:no-underline"
         style={{ borderColor: ACCENT, color: ACCENT }}>
         Book a demo
@@ -361,7 +362,7 @@ const BlogPost = () => {
           <p className="text-base" style={{ color: BODY_TX }}>This article didn’t load. Please try again.</p>
           <button type="button" onClick={() => window.location.reload()}
             className="btn mt-5 inline-flex rounded-full px-5 py-2.5 text-sm font-semibold"
-            style={{ backgroundColor: ACCENT, color: '#FFFFFF' }}>
+            style={{ backgroundColor: ACCENT, color: "var(--mt-white)" }}>
             Reload
           </button>
           <p className="mt-4 text-sm"><Link to="/blog" style={{ color: BODY_DIM }}>Back to all posts</Link></p>
@@ -450,8 +451,8 @@ const BlogPost = () => {
 
             {/* Category pill with the pink live-dot (post is published = live). */}
             <span className="mt-8 inline-flex items-center gap-2 rounded-full px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.18em]"
-              style={{ backgroundColor: 'rgba(255,255,255,0.12)', color: '#FFFFFF' }}>
-              <span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: '#FF9FB0' }} />
+              style={{ backgroundColor: 'rgba(255,255,255,0.12)', color: "var(--mt-white)" }}>
+              <span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: "var(--mt-pink)" }} />
               {post.category}
             </span>
             <h1 className="mt-4 font-heading text-3xl font-extrabold leading-[1.08] tracking-tight sm:text-5xl" style={{ color: tt.title }}>
@@ -527,7 +528,7 @@ const BlogPost = () => {
             </p>
             <Link to="/become-a-host"
               className="btn mt-6 inline-flex items-center px-6 py-3 text-sm font-semibold transition-transform hover:no-underline"
-              style={{ backgroundColor: '#FF9FB0', color: '#7A0A28' }}>
+              style={{ backgroundColor: "var(--mt-pink)", color: "var(--mt-maroon-dark)" }}>
               Become a host
             </Link>
           </div>
