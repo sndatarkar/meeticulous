@@ -205,6 +205,42 @@ describe('SupportChat', () => {
     await waitFor(() => expect(screen.getByText('How did we do?')).toBeInTheDocument());
   });
 
+  describe('Reopen on resolved topics (audit U6)', () => {
+    const resolved = (rating = null) => getSupportThread.mockResolvedValueOnce({ data: { thread: { id: 't1', status: 'resolved', rating }, messages: [] } });
+
+    it('a resolved topic shows a Reopen button beside the CSAT strip', async () => {
+      resolved();
+      render(<SupportChat />);
+      await waitFor(() => expect(screen.getByText('How did we do?')).toBeInTheDocument());
+      expect(screen.getByRole('button', { name: /^reopen$/i })).toBeInTheDocument();
+    });
+
+    it('Reopen focuses the composer and swaps the banner', async () => {
+      resolved(5);
+      render(<SupportChat />);
+      const btn = await screen.findByRole('button', { name: /^reopen$/i });
+      fireEvent.click(btn);
+      expect(document.activeElement).toBe(screen.getByLabelText('Message'));
+      expect(screen.getByText("Tell us what's still not working — sending reopens this conversation.")).toBeInTheDocument();
+      expect(screen.queryByText(/marked resolved/i)).toBeNull();
+    });
+
+    it('sending after Reopen posts the message as before', async () => {
+      resolved();
+      render(<SupportChat />);
+      fireEvent.click(await screen.findByRole('button', { name: /^reopen$/i }));
+      fireEvent.change(screen.getByLabelText('Message'), { target: { value: 'still broken' } });
+      fireEvent.click(screen.getByLabelText('Send'));
+      await waitFor(() => expect(sendSupportMessage).toHaveBeenCalledWith('t1', { body: 'still broken' }));
+    });
+
+    it('no Reopen button on an open topic', async () => {
+      render(<SupportChat />);
+      await waitFor(() => expect(screen.getByText('Hi, I am Tithi')).toBeInTheDocument());
+      expect(screen.queryByRole('button', { name: /^reopen$/i })).toBeNull();
+    });
+  });
+
   describe('message chime + title badge', () => {
     const setVisibility = (v) => Object.defineProperty(document, 'visibilityState', { value: v, configurable: true });
     afterEach(() => { setVisibility('visible'); chimeMock.muted = false; document.title = 'Meeticulous'; });
