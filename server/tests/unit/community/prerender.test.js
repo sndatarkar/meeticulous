@@ -267,6 +267,15 @@ describe('home, space, guidelines', () => {
     expect(m.buildHtmlArgs.canonical).toBe('https://meeticulous.com/community/s/general');
     expect(m.buildHtmlArgs.bodyHtml).toContain('In general');
     expect(m.buildHtmlArgs.breadcrumbJsonLd.itemListElement).toHaveLength(2);
+    // One indexable thread is a thin space: noindex until it has 3 (never deleted).
+    expect(m.buildHtmlArgs.robots).toBe('noindex,follow');
+  });
+
+  test('space page indexes once it lists 3 indexable threads', async () => {
+    setup({ posts: [post(), post(), post({ is_indexable: false })] });
+    expect((await resolveCommunitySpace('general')).buildHtmlArgs.robots).toBe('noindex,follow');
+    setup({ posts: [post(), post(), post()] });
+    expect((await resolveCommunitySpace('general')).buildHtmlArgs.robots).toBe('index,follow');
   });
 
   test('guidelines page renders when the flag is on', async () => {

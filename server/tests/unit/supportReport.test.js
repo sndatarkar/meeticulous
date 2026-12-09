@@ -197,3 +197,9 @@ describe('GET /api/agents/reports/support auth', () => {
     await request(app).post('/api/agents/reports/support').set('x-agent-token', GOOD).expect(404);
   });
 });
+
+test('definitions say the widget rating is a handoff rating, not CSAT', async () => {
+  const r = await buildSupportReport({ now: new Date('2026-11-04T06:00:00Z') });
+  expect(r.definitions.handoff_rating).toMatch(/widget/i);
+  expect(r.definitions.csat).toMatch(/support threads/i);
+});

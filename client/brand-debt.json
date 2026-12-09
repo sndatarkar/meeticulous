@@ -213,9 +213,6 @@
     "radius": 1,
     "shadow": 1
   },
-  "components/common/RouteErrorBoundary.jsx": {
-    "offPalette": 2
-  },
   "components/common/ThumbnailCropper.jsx": {
     "offPalette": 5,
     "rawErrorToast": 1
@@ -227,8 +224,7 @@
     "colour": 53
   },
   "components/community/CommunityProfileRail.jsx": {
-    "colour": 5,
-    "radius": 2
+    "colour": 2
   },
   "components/community/ContributorProfile.jsx": {
     "colour": 2,
@@ -313,14 +309,6 @@
   "components/dashboard/ui/v2.jsx": {
     "colour": 16,
     "radius": 9
-  },
-  "components/error/ErrorLayout.jsx": {
-    "colour": 1,
-    "offPalette": 5,
-    "shadow": 1
-  },
-  "components/error/TransientError.jsx": {
-    "offPalette": 4
   },
   "components/guest/Pagination.jsx": {
     "colour": 4
@@ -465,7 +453,7 @@
     "shadow": 1
   },
   "pages/BadgeShowcase.jsx": {
-    "offPalette": 21,
+    "offPalette": 19,
     "font": 1,
     "radius": 1
   },
@@ -1044,7 +1032,7 @@
     "radius": 1
   },
   "pages/community/CommunityLayout.jsx": {
-    "colour": 2
+    "colour": 1
   },
   "pages/community/CommunityMentions.jsx": {
     "radius": 1

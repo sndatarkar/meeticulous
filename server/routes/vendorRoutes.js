@@ -21,7 +21,19 @@ router.use(protect);
 // subscription_plans limits.insights key.
 const { getMoney, getOverview, getAudience, getDemand } = require('../controllers/intelligenceController');
 // Grow → Badges: the host's own badges + progress (badgeHostController).
-router.get('/badges', requireHost, require('../controllers/badgeHostController').getMyBadges);
+const badgeHost = require('../controllers/badgeHostController');
+router.get('/badges', requireHost, badgeHost.getMyBadges);
+// Badges v2: verify a business email by 6-character code (never a login).
+// otpStore caps 3 sends/hour per address; this caps one host at 5 a day so the
+// route can't be used to spray codes at strangers' inboxes.
+const businessEmailSendLimit = require('express-rate-limit')({
+  store: require('../middleware/rateLimitStore').makeRateLimitStore('badge_business_email'),
+  windowMs: 24 * 60 * 60 * 1000, max: 5, standardHeaders: true, legacyHeaders: false,
+  keyGenerator: (req) => req.user?.id || req.ip,
+  message: { code: 'rate_limited', message: 'Too many codes today. Try again tomorrow.' },
+});
+router.post('/badges/business-email/send', requireHost, businessEmailSendLimit, badgeHost.sendBusinessEmailCode);
+router.post('/badges/business-email/verify', requireHost, badgeHost.verifyBusinessEmailCode);
 router.get('/intelligence/money', getMoney);
 router.get('/intelligence/overview', getOverview);
 router.get('/intelligence/audience', getAudience);

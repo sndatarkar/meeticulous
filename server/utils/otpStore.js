@@ -34,6 +34,16 @@ const _isMissingSchema = (error) =>
 const generate = () => (isLoadTestMode() ? '000000' : crypto.randomInt(100000, 1000000).toString());
 
 /**
+ * 6-character letter+digit code (business-email badge). 31 symbols with the
+ * look-alikes removed (no 0/O, 1/I/L), so 31^6 ≈ 887 million codes. Callers
+ * upper-case what the user typed before verify(); hashing/limits are unchanged.
+ */
+const ALNUM = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+const generateAlnum = () => (isLoadTestMode()
+  ? 'AAAAAA'
+  : Array.from({ length: 6 }, () => ALNUM[crypto.randomInt(ALNUM.length)]).join(''));
+
+/**
  * Store (or replace) an OTP for the given email, enforcing send rate limits.
  * Returns { ok: true } or { ok: false, reason }.
  * Throws only on unexpected DB errors.
@@ -203,4 +213,4 @@ const cleanup = async () => {
   if (error) throw new Error(`otp cleanup failed: ${error.message}`);
 };
 
-module.exports = { set, verify, cleanup, generate, MAX_ATTEMPTS, MAX_SENDS, TTL_MS, LOCKOUT_MS };
+module.exports = { set, verify, cleanup, generate, generateAlnum, ALNUM, MAX_ATTEMPTS, MAX_SENDS, TTL_MS, LOCKOUT_MS };
