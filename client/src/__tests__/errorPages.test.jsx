@@ -47,10 +47,12 @@ describe('ErrorPage renders from config', () => {
     expect(screen.getByRole('button', { name: 'Go Home' })).toBeInTheDocument();
   });
 
-  it('renders inline line-art (no CDN image) for the 404 page', () => {
+  it('404 is the game page: no illustration, no search, a way out', () => {
     const { container } = renderAt(<ErrorPage code={404} />);
     expect(container.querySelector('img.bas-error-art')).toBeNull();
-    expect(container.querySelector('svg')).toBeTruthy();
+    expect(screen.getByRole('group', { name: 'e-tac-toe board' })).toBeInTheDocument();
+    expect(screen.queryByLabelText('Search Meeticulous')).toBeNull();
+    expect(screen.getByRole('link', { name: 'Contact support' })).toBeInTheDocument();
   });
 
   it('renders the 403 access-denied CTA', () => {
@@ -93,36 +95,6 @@ describe('ErrorIllustration image mode', () => {
     const { container } = rtlRender(<ErrorIllustration art="lost" />);
     expect(container.querySelector('img')).toBeNull();
     expect(container.querySelector('svg')).toBeTruthy();
-  });
-});
-
-describe('lost-page search box', () => {
-  const withLocation = (ui) => {
-    let loc;
-    const Probe = () => { loc = useLocation(); return null; };
-    render(<MemoryRouter>{ui}<Probe /></MemoryRouter>);
-    return () => loc;
-  };
-
-  it('shows a search box on 404 and routes to /explore with the query', () => {
-    const getLoc = withLocation(<ErrorPage code={404} />);
-    const input = screen.getByLabelText('Search Meeticulous');
-    fireEvent.change(input, { target: { value: 'yoga coach' } });
-    fireEvent.submit(input.closest('form'));
-    expect(getLoc().pathname).toBe('/explore');
-    expect(getLoc().search).toBe(`?q=${encodeURIComponent('yoga coach')}`);
-  });
-
-  it('empty submit just opens /explore', () => {
-    const getLoc = withLocation(<ErrorPage code={404} />);
-    fireEvent.submit(screen.getByLabelText('Search Meeticulous').closest('form'));
-    expect(getLoc().pathname).toBe('/explore');
-    expect(getLoc().search).toBe('');
-  });
-
-  it('does NOT show the search box on a non-lost page (500)', () => {
-    render(<MemoryRouter><ErrorPage code={500} /></MemoryRouter>);
-    expect(screen.queryByLabelText('Search Meeticulous')).toBeNull();
   });
 });
 
