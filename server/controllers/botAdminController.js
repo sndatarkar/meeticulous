@@ -352,7 +352,9 @@ const replyEscalation = async (req, res) => {
       .from('bot_escalation_replies')
       .insert({ escalation_id: id, channel, body, sent_by: req.admin?.email || req.admin?.username || req.admin?.id || null, delivered })
       .select('id, channel, body, sent_by, delivered, created_at').single();
-    await supabaseAdmin.from('bot_escalations').update({ status: 'replied' }).eq('id', id);
+    // A note is internal — the customer still hasn't heard back, so it stays 'open'
+    // (the SLA nudge and waiting digest only see open escalations).
+    if (channel !== 'note') await supabaseAdmin.from('bot_escalations').update({ status: 'replied' }).eq('id', id);
     res.json({ ok: true, reply });
   } catch (error) {
     safeError(res, error);

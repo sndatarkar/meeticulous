@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { Send, Headset, ShieldQuestion, Plus, ChevronDown, Paperclip, X, MessagesSquare } from 'lucide-react';
 import toast from 'react-hot-toast';
-import { getSupabase } from '../../services/supabaseClient';
+import { getRealtime } from '../../services/supabaseClient';
 import {
   getSupportThread, getSupportThreads, getSupportMessages, startSupportTopic,
   sendSupportMessage, uploadSupportAttachment, escalateSupport, rateSupportThread,
@@ -125,7 +125,13 @@ export default function SupportChat({ frame } = {}) {
     let active = true;
     (async () => {
       try {
-        const { data } = await getSupportThread();
+        let { data } = await getSupportThread();
+        // Deep link from a reply/resolved email or bell: ?thread=<id> opens that topic.
+        // ponytail: reads window.location so the panel needs no Router; a bad id falls back.
+        const wanted = new URLSearchParams(window.location.search).get('thread');
+        if (wanted && wanted !== data.thread?.id) {
+          try { ({ data } = await getSupportMessages(wanted)); } catch { /* keep the default topic */ }
+        }
         if (!active) return;
         setThread(data.thread);
         setMessages(data.messages || []);
@@ -190,7 +196,7 @@ export default function SupportChat({ frame } = {}) {
     if (!thread?.id) return undefined;
     let cancelled = false;
     (async () => {
-      const sb = await getSupabase();
+      const sb = await getRealtime();
       if (cancelled) return;
       const chan = sb
         .channel(`support:thread:${thread.id}`)
@@ -202,7 +208,10 @@ export default function SupportChat({ frame } = {}) {
           }
         })
         .on('broadcast', { event: 'status' }, ({ payload }) => setThread((t) => ({ ...t, ...payload })))
-        .subscribe();
+        .subscribe((status, err) => {
+            // A failed join is otherwise silent — the poll hides it. Surface it.
+            if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') console.warn('[support realtime]', status, err?.message || '');
+          });
       chanRef.current = chan;
     })();
 
@@ -221,7 +230,7 @@ export default function SupportChat({ frame } = {}) {
     return () => {
       cancelled = true;
       clearInterval(poll);
-      if (chanRef.current) getSupabase().then((sb) => sb.removeChannel(chanRef.current)).catch(() => {});
+      if (chanRef.current) getRealtime().then((sb) => sb.removeChannel(chanRef.current)).catch(() => {});
     };
   }, [thread?.id, append]);
 
