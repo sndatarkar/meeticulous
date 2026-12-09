@@ -488,14 +488,14 @@ export default function SalonPage() {
           <div className="mt-14 grid gap-12 lg:grid-cols-2 lg:gap-16">
             {/* Before */}
             <Reveal>
-              <h3 className="text-xs font-bold uppercase tracking-[0.22em] text-neutral-400">The manual way</h3>
+              <h3 className="text-xs font-bold uppercase tracking-[0.22em] text-muted">The manual way</h3>
               <ul className="mt-5 divide-y divide-black/10 border-t border-black/10">
                 {OLD_WAY.map((o) => (
                   <li key={o.title} className="flex items-start gap-3.5 py-4">
                     <X size={18} className="mt-0.5 flex-shrink-0 text-neutral-300" />
                     <div>
                       <p className="text-[15px] font-semibold text-neutral-500 line-through decoration-neutral-300">{o.title}</p>
-                      <p className="mt-0.5 text-[13px] leading-snug text-neutral-400">{o.desc}</p>
+                      <p className="mt-0.5 text-[13px] leading-snug text-muted">{o.desc}</p>
                     </div>
                   </li>
                 ))}

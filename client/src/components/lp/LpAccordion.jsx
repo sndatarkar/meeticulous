@@ -60,7 +60,7 @@ export default function LpAccordion() {
                       onClick={() => setOpen(i)}
                       className="flex w-full items-center gap-4 py-5 text-left"
                     >
-                      <span className={`font-heading text-sm font-bold ${active ? "text-primary" : "text-neutral-400"}`}>
+                      <span className={`font-heading text-sm font-bold ${active ? "text-primary" : "text-muted"}`}>
                         0{i + 1}
                       </span>
                       <span className={`flex-1 text-lg font-bold ${active ? "text-ink" : "text-neutral-700"}`}>

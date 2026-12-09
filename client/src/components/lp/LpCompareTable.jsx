@@ -9,7 +9,7 @@ export default function LpCompareTable() {
     <section id="compare" className="bg-canvas px-5 py-24 sm:px-8">
       <div className="mx-auto max-w-4xl">
         <h2 className="text-center text-3xl font-extrabold tracking-tight text-ink sm:text-[2.8rem]">
-          Meeticulous <span className="text-neutral-400">vs</span>{" "}
+          Meeticulous <span className="text-muted">vs</span>{" "}
           <span className="text-primary">Topmate</span>
         </h2>
         <p className="mx-auto mt-3 max-w-md text-center text-sm leading-relaxed text-neutral-600">
@@ -22,13 +22,13 @@ export default function LpCompareTable() {
             <caption className="sr-only">Meeticulous compared with Topmate</caption>
             <thead>
               <tr className="border-b border-black/5">
-                <th className="px-5 py-4 text-xs font-semibold uppercase tracking-wide text-neutral-400">
+                <th className="px-5 py-4 text-xs font-semibold uppercase tracking-wide text-muted">
                   Feature
                 </th>
                 <th className="px-5 py-4 font-heading text-sm font-extrabold text-primary">
                   Meeticulous 🇮🇳
                 </th>
-                <th className="px-5 py-4 text-sm font-semibold text-neutral-400">
+                <th className="px-5 py-4 text-sm font-semibold text-muted">
                   Topmate
                 </th>
               </tr>
@@ -58,7 +58,7 @@ export default function LpCompareTable() {
                   <td className="px-5 py-3">
                     <span
                       className={`inline-flex items-center gap-1.5 text-sm ${
-                        row.win === true || row.win === "unlisted" ? "text-neutral-400" : "text-neutral-600"
+                        row.win === true || row.win === "unlisted" ? "text-muted" : "text-neutral-600"
                       }`}
                     >
                       {row.win === "unlisted" ? (
@@ -77,7 +77,7 @@ export default function LpCompareTable() {
           </table>
         </div>
 
-        <p className="mt-3 text-center text-xs text-neutral-400">
+        <p className="mt-3 text-center text-xs text-muted">
           {COMPARE_NOTE}{" "}
           <a href={COMPARE_SOURCE} target="_blank" rel="noopener noreferrer nofollow" className="underline underline-offset-2 hover:text-ink">
             See Topmate&apos;s pricing

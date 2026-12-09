@@ -43,7 +43,7 @@ function Field({ label, hint, value, onChange, min, max, step, prefix, suffix })
       <span className="text-sm font-bold text-ink">{label}</span>
       {hint && <span className="mt-0.5 block text-xs text-neutral-500">{hint}</span>}
       <span className="mt-2 flex items-center gap-2 rounded-[16px] border border-black/10 bg-white px-3 py-2.5 focus-within:ring-2 focus-within:ring-primary/25">
-        {prefix && <span className="text-neutral-400">{prefix}</span>}
+        {prefix && <span className="text-muted">{prefix}</span>}
         <input
           type="number"
           inputMode="decimal"
@@ -55,7 +55,7 @@ function Field({ label, hint, value, onChange, min, max, step, prefix, suffix })
           className="w-full border-0 bg-transparent p-0 text-lg font-bold text-ink outline-none focus:outline-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none"
           aria-label={label}
         />
-        {suffix && <span className="text-neutral-400">{suffix}</span>}
+        {suffix && <span className="text-muted">{suffix}</span>}
       </span>
     </label>
   );
