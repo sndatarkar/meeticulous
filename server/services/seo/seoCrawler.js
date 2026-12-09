@@ -1,7 +1,7 @@
 // server/services/seo/seoCrawler.js
 const sm = require('../sitemapService');
 const { fetchUrl } = require('./seoFetch');
-const { parse } = require('./seoParse');
+const { parse, flattenJsonLd } = require('./seoParse');
 const { buildContext, runRules, runSiteRules } = require('./rules');
 const { prioritize } = require('./prioritize');
 const { score } = require('./healthScore');
@@ -71,7 +71,11 @@ async function crawlPrerendered(seed) {
       responseMs, contentType: 'text/html',
       title: args.title || null, metaDescription: args.description || null, canonical: args.canonical || null,
       robots, h1: [], headings: [],
-      links: { internal: [], external: [] }, images: [], jsonLd: args.jsonLd ? [args.jsonLd] : [],
+      links: { internal: [], external: [] }, images: [],
+      // Same scripts buildHtml() emits, flattened like seoParse does for live HTML: the
+      // prerender jsonLd is ONE { @graph: [...] } wrapper, and pushing it raw hid every
+      // Person/Service/Organization node (and their sameAs) from the rules + scorer.
+      jsonLd: flattenJsonLd([args.jsonLd, args.faqJsonLd, args.breadcrumbJsonLd]),
       wordCount: contentModel?.wordCount || 0, viewport: 'width=device-width,initial-scale=1', bodyCrawled: false, contentModel,
       indexable: m.status === 200 && !(robots && robots.includes('noindex')), fetchError: null,
     };
@@ -105,15 +109,9 @@ async function crawlOne(seed) {
 
 // Fail-soft: missing table / no creds / not synced yet all resolve to an
 // empty map (rules/gsc.js then emits nothing) — never throws into the crawl.
-async function loadGscMap() {
-  try {
-    const { data, error } = await supabaseAdmin.from('seo_gsc_urls').select('*');
-    if (error || !data) return new Map();
-    return new Map(data.map((r) => [r.url, r]));
-  } catch {
-    return new Map();
-  }
-}
+// gscData keys by a normalised URL (www./http/trailing-slash variants) and pages
+// past PostgREST's 1000-row cap.
+const loadGscMap = () => require('./gscData').loadGscMap(supabaseAdmin);
 
 async function pool(items, n, worker) {
   const results = []; let idx = 0;

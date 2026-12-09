@@ -14,7 +14,7 @@ import ErrorPage from './ErrorPage';
 import TransientError from '../components/error/TransientError';
 import { isNotFoundError } from '../utils/fetchError';
 import { useMinimalFooter, useServiceChrome } from '../context/ChromeContext';
-import { resolveServiceSeo, serviceGraphJsonLd, SITE_URL } from '../utils/seo';
+import { resolveServiceSeo, serviceGraphJsonLd, serviceSummary, SITE_URL } from '../utils/seo';
 import { serviceFaqs } from '../utils/serviceFaqs';
 import PetalSpinner from '../components/common/PetalSpinner';
 import { prerendered } from '../services/prerenderData';
@@ -304,6 +304,31 @@ const HostTab = ({ vendor, totalServices = 0, totalBookings = 0, rating = 0, rev
         </div>
       </div>
     </div>
+  );
+};
+
+// ─── More from this host — the host's other active services (audit G-3) ────────
+// Real rows from the service payload (moreServices); internal links to each page.
+const moreLabel = (s) => [
+  Number(s.duration) > 0 ? `${Number(s.duration)} min` : null,
+  s.meeting_mode === 'offline' ? 'In person' : 'Online',
+  s.price_on_request ? 'Price on request' : Number(s.price) > 0 ? `₹${Number(s.price).toLocaleString('en-IN')}` : 'Free',
+].filter(Boolean).join(' · ');
+const MoreFromHost = ({ vendor, services = [] }) => {
+  return (
+    <section aria-labelledby="more-from-host" className="mt-5">
+      <h3 id="more-from-host" className="font-display text-base font-bold text-ink">More from {vendor.name}</h3>
+      <ul className="mt-3 grid gap-2 sm:grid-cols-2">
+        {services.map((s) => (
+          <li key={s.slug}>
+            <Link to={`/${vendor.username}/${s.slug}`} className="mt-card mt-card--blush block p-4 no-underline transition-opacity hover:opacity-90">
+              <span className="block text-sm font-semibold text-ink">{s.title}</span>
+              <span className="mt-1 block text-xs text-muted">{moreLabel(s)}</span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 };
 
@@ -870,7 +895,7 @@ export default function ServiceDetail() {
   if (error === 'notfound') return <RenamedHostRedirect username={profileSlug}><ErrorPage code={404} /></RenamedHostRedirect>;
   if (!data) return <ErrorPage code={404} />;
 
-  const { service, vendor, totalServices, totalBookings, reviews, avgRating, ratingBreakdown, bookingFee, bookingFeeBreakdown } = data;
+  const { service, vendor, totalServices, totalBookings, reviews, avgRating, ratingBreakdown, bookingFee, bookingFeeBreakdown, moreServices } = data;
 
   const handleBookNow = () => {
     // Navigate to /:profileSlug/booking/:serviceSlug
@@ -917,6 +942,7 @@ export default function ServiceDetail() {
         <>
           <HostTab vendor={vendor} totalServices={totalServices} totalBookings={totalBookings} rating={rating} reviewCount={reviewCount} onBook={handleBookNow} />
           <AvailableSlotsPreview hostId={vendor?.id} serviceId={service.id} onViewAll={handleBookNow} />
+          {vendor?.username && moreServices?.length > 0 && <MoreFromHost vendor={vendor} services={moreServices} />}
         </>
       ) },
     hasFAQs && { id: 'faq', label: 'FAQ', count: faqs.length, heading: 'FAQ',
@@ -1015,7 +1041,8 @@ export default function ServiceDetail() {
               </h1>
 
               {/* Short description — 90% width */}
-              {service.short_description && (
+              {/* Skipped when it only repeats the title (G-3). */}
+              {serviceSummary({ title: service.title, short_description: service.short_description }) && (
                 <p className="text-base sm:text-lg text-white/80 mb-6 leading-relaxed" style={{ maxWidth: '90%' }}>{service.short_description}</p>
               )}
 

@@ -7,7 +7,7 @@
 import { useEffect, useRef } from 'react';
 import toast from 'react-hot-toast';
 import { useNavigate } from 'react-router-dom';
-import { getSupabase } from '../../services/supabaseClient';
+import { getRealtime } from '../../services/supabaseClient';
 
 const RING_SRC = '/sounds/tring_tring.mp3';
 
@@ -70,7 +70,7 @@ export default function AdminEscalationRinger() {
     let cancelled = false;
     let chan = null;
     (async () => {
-      const sb = await getSupabase();
+      const sb = await getRealtime();
       if (cancelled) return;
       chan = sb
         .channel('support:admin')
@@ -94,7 +94,7 @@ export default function AdminEscalationRinger() {
     return () => {
       cancelled = true;
       stopRing();
-      if (chan) getSupabase().then((sb) => sb.removeChannel(chan)).catch(() => {});
+      if (chan) getRealtime().then((sb) => sb.removeChannel(chan)).catch(() => {});
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [navigate]);
