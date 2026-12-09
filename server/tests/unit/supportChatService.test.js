@@ -20,7 +20,7 @@ const chat = require('../../services/supportChatService');
 // Chainable builder whose terminals (single/maybeSingle) and await (.then) resolve `result`.
 const makeChain = (result) => {
   const chain = {};
-  for (const m of ['select', 'insert', 'update', 'eq', 'neq', 'in', 'order', 'limit']) chain[m] = jest.fn(() => chain);
+  for (const m of ['select', 'insert', 'update', 'eq', 'neq', 'in', 'order', 'limit', 'is', 'gte']) chain[m] = jest.fn(() => chain);
   chain.single = jest.fn(() => Promise.resolve(result));
   chain.maybeSingle = jest.fn(() => Promise.resolve(result));
   chain.then = (resolve) => resolve(result);
@@ -172,4 +172,69 @@ test('getOpenThread returns the open thread, never inserting', async () => {
 test('getOpenThread returns null when there is no open thread', async () => {
   supabaseAdmin.from.mockReturnValueOnce(makeChain({ data: [] }));
   expect(await chat.getOpenThread({ userId: 'u1' })).toBeNull();
+});
+
+describe('subject / category / recent-resolved (P1a)', () => {
+  test('setSubjectIfEmpty trims to 80 chars and only writes when subject is null', async () => {
+    const c = makeChain({ data: null, error: null });
+    supabaseAdmin.from.mockReturnValue(c);
+    await chat.setSubjectIfEmpty('t1', '  ' + 'x'.repeat(100) + '  ');
+    expect(c.update).toHaveBeenCalledWith({ subject: 'x'.repeat(80) });
+    expect(c.is).toHaveBeenCalledWith('subject', null);
+  });
+  test('setSubjectIfEmpty ignores blank text', async () => {
+    await chat.setSubjectIfEmpty('t1', '   ');
+    expect(supabaseAdmin.from).not.toHaveBeenCalled();
+  });
+  test('setCategory writes only a known category', async () => {
+    const c = makeChain({ data: null, error: null });
+    supabaseAdmin.from.mockReturnValue(c);
+    await chat.setCategory('t1', 'billing');
+    expect(c.update).toHaveBeenCalledWith({ category: 'billing' });
+    supabaseAdmin.from.mockClear();
+    await chat.setCategory('t1', 'nope');
+    expect(supabaseAdmin.from).not.toHaveBeenCalled();
+  });
+  test('getRecentUnratedResolved filters resolved, unrated, within the window', async () => {
+    const row = { id: 'tr' };
+    const c = makeChain({ data: [row], error: null });
+    supabaseAdmin.from.mockReturnValue(c);
+    expect(await chat.getRecentUnratedResolved({ userId: 'u1', days: 7 })).toBe(row);
+    expect(c.eq).toHaveBeenCalledWith('status', 'resolved');
+    expect(c.is).toHaveBeenCalledWith('rating', null);
+    expect(c.eq).toHaveBeenCalledWith('user_id', 'u1');
+    const since = c.gte.mock.calls[0];
+    expect(since[0]).toBe('updated_at');
+    expect(Date.now() - new Date(since[1]).getTime()).toBeGreaterThan(6.9 * 864e5);
+  });
+  test('getRecentUnratedResolved returns null on error (e.g. no rows)', async () => {
+    supabaseAdmin.from.mockReturnValue(makeChain({ data: null, error: { message: 'x' } }));
+    expect(await chat.getRecentUnratedResolved({ userId: 'u1', days: 7 })).toBeNull();
+  });
+});
+
+describe('reopen helpers (P1a)', () => {
+  test('hasHumanReply ignores the automatic assign intro', async () => {
+    const { introMessage } = require('../../config/supportAgents');
+    supabaseAdmin.from.mockReturnValue(makeChain({ data: [{ body: introMessage('Durga', 'Rahul') }], error: null }));
+    expect(await chat.hasHumanReply('t1')).toBe(false);
+    supabaseAdmin.from.mockReturnValue(makeChain({ data: [{ body: introMessage('Durga', 'Rahul') }, { body: 'Fixed your payout' }], error: null }));
+    expect(await chat.hasHumanReply('t1')).toBe(true);
+  });
+
+  test('alertReopen rings the admin station and emails once per message', async () => {
+    const t = { id: 't1', reference: 'SUP-1', participant_type: 'host', agent_name: 'Durga' };
+    await chat.alertReopen(t, 'm9');
+    await chat.alertReopen(t, 'm9');
+    const ring = global.fetch.mock.calls.filter(([, o]) => String(o?.body || '').includes('support:admin'));
+    expect(ring.length).toBeGreaterThanOrEqual(1);
+    expect(sendEmail).toHaveBeenCalledTimes(1);
+    expect(JSON.stringify(sendEmail.mock.calls[0])).toMatch(/Durga/);
+  });
+
+  test('alertReopen stays quiet off-hours (the digest picks it up)', async () => {
+    supportHours.isOpen.mockReturnValueOnce(false);
+    await chat.alertReopen({ id: 't2', reference: 'SUP-2' }, 'm1');
+    expect(sendEmail).not.toHaveBeenCalled();
+  });
 });

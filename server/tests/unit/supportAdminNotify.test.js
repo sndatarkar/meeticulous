@@ -2,7 +2,7 @@
 jest.mock('../../config/supabase', () => ({ supabaseAdmin: { from: jest.fn() } }));
 jest.mock('../../services/supportChatService', () => ({
   getThread: jest.fn(), assign: jest.fn(), setAgentName: jest.fn(), hasAdminMessage: jest.fn(),
-  postMessage: jest.fn(), setReasonCode: jest.fn(), resolve: jest.fn(),
+  postMessage: jest.fn(), setReasonCode: jest.fn(), resolve: jest.fn(), listMessages: jest.fn(() => Promise.resolve([])),
 }));
 jest.mock('../../services/supportContextService', () => ({ getSupportContext: jest.fn() }));
 jest.mock('../../services/supportNotify', () => ({ notifyHostOfReply: jest.fn(), notifyHostResolved: jest.fn() }));

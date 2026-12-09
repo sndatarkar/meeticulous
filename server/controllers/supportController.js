@@ -7,6 +7,7 @@
 const { safeError } = require('../utils/httpError');
 const supportHours = require('../utils/supportHours');
 const chat = require('../services/supportChatService');
+const SUPPORT_CATEGORIES = require('../config/supportCategories');
 const bot = require('../services/botService');
 const supportActions = require('../services/supportActions');
 const supportContext = require('../services/supportContextService');
@@ -40,7 +41,18 @@ async function recentThreadHistory(threadId, messageId) {
 // is still bot-handled (status 'bot') — once a human takes over ('waiting'/'assigned')
 // Bolt stays silent. Fire-and-forget: the HTTP response already returned, and the
 // bot's answer reaches the client over the thread's realtime broadcast. Never throws.
+// Posted when Bolt errors or returns nothing, so a host is never left watching a
+// typing indicator that never resolves (audit B7).
+const BOT_FALLBACK = "I couldn't answer that one. Tap 'Talk to a person' and the team will pick it up.";
+
 async function botAutoReply(thread, question, messageId) {
+  // Set once a bot message lands for this turn — after that a later failure (e.g. in
+  // escalate) must not add a second, contradictory "couldn't answer" message.
+  let posted = false;
+  const say = async (body) => {
+    await chat.postMessage({ threadId: thread.id, sender: 'bot', senderName: 'Tithi', body });
+    posted = true;
+  };
   try {
     const identity = { userId: thread.user_id, guestPhone: thread.guest_phone, isHost: thread.participant_type === 'host' };
 
@@ -58,10 +70,10 @@ async function botAutoReply(thread, question, messageId) {
           msg = r.message;
         } catch (e) {
           console.error('support action failed', action, thread?.id, e.message);
-          msg = "I hit a snag doing that just now. Tap 'Talk to a human' and a teammate will sort it out.";
+          msg = "I hit a snag doing that just now. Tap 'Talk to a person' and a teammate will sort it out.";
         }
         if (msg) {
-          await chat.postMessage({ threadId: thread.id, sender: 'bot', senderName: 'Tithi', body: msg });
+          await say(msg);
           return; // handled — skip the FAQ bot
         }
       }
@@ -81,12 +93,13 @@ async function botAutoReply(thread, question, messageId) {
 
     const history = await recentThreadHistory(thread.id, messageId);
     const out = await bot.askBot({ question, sessionRef: thread.reference, context: ctx, identity, history });
-    if (!out || !String(out.answer || '').trim()) return;
-    await chat.postMessage({ threadId: thread.id, sender: 'bot', senderName: 'Tithi', body: out.answer });
+    if (!out || !String(out.answer || '').trim()) { await say(BOT_FALLBACK); return; }
+    await say(out.answer);
     // Bolt couldn't answer confidently → hand to a human (flips the banner to 'waiting').
     if (out.escalate) await chat.escalate(thread.id, question);
   } catch (e) {
     console.error('bolt auto-reply failed', thread?.id, e.message);
+    if (!posted) await say(BOT_FALLBACK).catch(() => {});
   }
 }
 
@@ -111,26 +124,19 @@ const owns = (thread, user) =>
     (!!thread.guest_phone && thread.guest_phone === user?.phone)
   );
 
-// GET /api/support/thread — the caller's open thread (created on first use).
+// GET /api/support/thread — the caller's current topic, or null. Never creates one
+// (audit B5: opening Help used to mint an empty thread on every visit); the client
+// shows the greeting locally and the first send creates the topic. With nothing
+// open, a topic resolved in the last 7 days and not yet rated is returned so the
+// CSAT strip is seen (B4) — sending on it reopens it like any resolved topic.
 const getMyThread = async (req, res) => {
   try {
-    const participantType = await resolveParticipantType(req.user?.id);
-    const existingCount = null; // (reserved) — could return unread here later
-    const thread = await chat.getOrCreateOpenThread({
-      participantType,
-      userId: req.user?.id,
-      guestPhone: req.user?.phone,
-    });
-    // Seed a one-time greeting so a brand-new thread isn't empty.
-    const messages = await chat.listMessages(thread.id);
-    if (messages.length === 0) {
-      await chat.postMessage({
-        threadId: thread.id, sender: 'system',
-        body: "Hi! Ask us anything — the Tithi assistant answers instantly, and our team can jump in when you need a person.",
-      });
-    }
+    const who = { userId: req.user?.id, guestPhone: req.user?.phone };
+    const thread = (await chat.getOpenThread(who))
+      || (await chat.getRecentUnratedResolved({ ...who, days: 7 }));
+    if (!thread) return res.json({ thread: null, messages: [] });
     await chat.markRead(thread.id, 'user');
-    res.json({ thread, messages: await chat.listMessages(thread.id), unused: existingCount });
+    res.json({ thread, messages: await chat.listMessages(thread.id) });
   } catch (e) { safeError(res, e); }
 };
 
@@ -143,20 +149,21 @@ const listThreads = async (req, res) => {
   } catch (e) { safeError(res, e); }
 };
 
-// POST /api/support/thread/new — "Start new topic": open a fresh thread even when
-// one is already open, so a new question isn't buried in old history.
+// POST /api/support/thread/new  { body?, attachment_url? } — open a fresh topic.
+// With a body this IS the host's first message (lazy topics, audit B5): the thread
+// and its first message are created in one call, so Tithi answers and the subject is
+// set exactly as on any later send. Without a body it's an empty topic (the client
+// uses that only to get an id for a first-message image upload).
 const startTopic = async (req, res) => {
   try {
     const participantType = await resolveParticipantType(req.user?.id);
     const thread = await chat.createThread({
       participantType, userId: req.user?.id, guestPhone: req.user?.phone,
     });
-    await chat.postMessage({
-      threadId: thread.id, sender: 'system',
-      body: "New topic started. Ask away — Tithi replies instantly, and our team can jump in when you need a person.",
-    });
-    await chat.markRead(thread.id, 'user');
-    res.status(201).json({ thread, messages: await chat.listMessages(thread.id) });
+    const hasFirst = String(req.body?.body || '').trim() || req.body?.attachment_url;
+    const msg = hasFirst ? await postHostMessage(thread, req) : null;
+    res.status(201).json({ thread, messages: msg ? [msg] : [] });
+    if (msg) afterHostMessage(thread, msg);
   } catch (e) { safeError(res, e); }
 };
 
@@ -170,27 +177,50 @@ const getMessages = async (req, res) => {
   } catch (e) { safeError(res, e); }
 };
 
+// One host turn, shared by the first send (startTopic) and every later send.
+// Reopens a resolved topic, posts the message, and titles the topic from it.
+async function postHostMessage(thread, req) {
+  // Messaging a resolved thread reopens it — otherwise the message posts into a
+  // thread the admin queue hides, and it's lost. If a person had answered, it goes
+  // back to the team as 'waiting' with its agent kept (assigned_admin untouched, so
+  // it's in their "Mine") and the clock restarted (audit B9). A bot-only topic goes
+  // back to Tithi, who can re-escalate if needed.
+  let reopenedToTeam = false;
+  if (thread.status === 'resolved') {
+    reopenedToTeam = await chat.hasHumanReply(thread.id).catch(() => false);
+    if (reopenedToTeam) {
+      await chat.setStatus(thread.id, 'waiting', { sla_waiting_since: new Date().toISOString() });
+      thread.status = 'waiting';
+    } else {
+      await chat.setStatus(thread.id, 'bot');
+      thread.status = 'bot';
+    }
+  }
+  const msg = await chat.postMessage({
+    threadId: thread.id, sender: 'user',
+    senderId: req.user?.id, senderName: req.user?.name,
+    body: req.body?.body, attachmentUrl: req.body?.attachment_url,
+  });
+  if (reopenedToTeam) Promise.resolve().then(() => chat.alertReopen(thread, msg?.id)).catch(() => {});
+  // Best-effort and off the reply path: a failed title write never fails the send.
+  if (msg?.body) Promise.resolve().then(() => chat.setSubjectIfEmpty(thread.id, msg.body)).catch(() => {});
+  return msg;
+}
+
+// After the response: Bolt answers while the thread is still bot-handled. Skipped
+// when the turn is an image with no text (nothing for Bolt to answer).
+function afterHostMessage(thread, msg) {
+  if (thread.status === 'bot' && msg?.body) botAutoReply(thread, msg.body, msg.id);
+}
+
 // POST /api/support/thread/:id/messages  { body }
 const sendMessage = async (req, res) => {
   try {
     const thread = await chat.getThread(req.params.id);
     if (!owns(thread, req.user)) return res.status(404).json({ message: 'Thread not found' });
-    // Messaging a resolved thread reopens it to the bot phase — otherwise the
-    // message posts into a thread the admin queue hides, and it's lost. Reopening
-    // puts Bolt back on it and lets it re-escalate if needed.
-    if (thread.status === 'resolved') {
-      await chat.setStatus(thread.id, 'bot');
-      thread.status = 'bot';
-    }
-    const msg = await chat.postMessage({
-      threadId: thread.id, sender: 'user',
-      senderId: req.user?.id, senderName: req.user?.name,
-      body: req.body?.body, attachmentUrl: req.body?.attachment_url,
-    });
+    const msg = await postHostMessage(thread, req);
     res.status(201).json(msg);
-    // Async Bolt reply while the thread is still bot-handled — after the response.
-    // Skip when the turn is an image with no text (nothing for Bolt to answer).
-    if (thread.status === 'bot' && msg.body) botAutoReply(thread, msg.body, msg.id);
+    afterHostMessage(thread, msg);
   } catch (e) { safeError(res, e); }
 };
 
@@ -226,6 +256,11 @@ const escalateThread = async (req, res) => {
     const thread = await chat.getThread(req.params.id);
     if (!owns(thread, req.user)) return res.status(404).json({ message: 'Thread not found' });
     const summary = (req.body?.summary || '').trim() || null;
+    // Intake category (audit U3) → priority + team in the inbox. Best-effort: an
+    // unknown value is ignored and a write failure (pre-v3.238) never blocks the handoff.
+    if (SUPPORT_CATEGORIES.includes(req.body?.category)) {
+      await chat.setCategory(thread.id, req.body.category).catch((e) => console.error('support category write failed', thread.id, e.message));
+    }
     const open = supportHours.isOpen();
     // Honest expectation-setting: a live handoff in hours, a logged ticket after.
     const note = open
@@ -238,8 +273,15 @@ const escalateThread = async (req, res) => {
 };
 
 // GET /api/support/hours — is live support open now? Drives the client's
-// "Talk to a human" vs "Raise a ticket" copy. { open, label }.
-const hours = (req, res) => res.json({ open: supportHours.isOpen(), label: supportHours.LABEL });
+// "Talk to a person" vs "Raise a ticket" copy, plus the honest wait: the reply
+// target in hours, and when the team is next on off-hours.
+const hours = (req, res) => res.json({
+  open: supportHours.isOpen(),
+  label: supportHours.LABEL,
+  next_open: supportHours.nextOpen().toISOString(),
+  next_open_label: supportHours.nextOpenLabel(),
+  reply_target_label: supportHours.REPLY_TARGET_LABEL,
+});
 
 // GET /api/support/unread — the caller's unread reply count for a sidebar/tab
 // badge. Read-only: never creates a thread. { count, thread_id }.

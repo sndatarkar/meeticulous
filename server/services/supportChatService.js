@@ -145,6 +145,41 @@ async function setAgentName(threadId, agentName) {
   await supabaseAdmin.from('support_threads').update({ agent_name: agentName }).eq('id', threadId);
 }
 
+// Topic title = the host's first message, set once (audit B3). Best-effort: the
+// subject only feeds the inbox label and the priority/team fallback.
+async function setSubjectIfEmpty(threadId, text) {
+  const subject = String(text || '').trim().slice(0, 80);
+  if (!subject) return;
+  await supabaseAdmin.from('support_threads').update({ subject }).eq('id', threadId).is('subject', null);
+}
+
+// Intake category (audit U3): drives priority + team in the admin inbox. Column
+// added by v3.238; callers treat a failure as non-fatal until it is applied.
+const CATEGORIES = require('../config/supportCategories');
+async function setCategory(threadId, category) {
+  if (!CATEGORIES.includes(category)) return;
+  const { error } = await supabaseAdmin.from('support_threads').update({ category }).eq('id', threadId);
+  if (error) throw error;
+}
+
+// The newest topic resolved in the last `days` days that the host hasn't rated —
+// surfaced on their next Help visit so the CSAT strip is actually seen (audit B4).
+// updated_at is the resolve time: nothing writes a resolved thread until it reopens.
+async function getRecentUnratedResolved({ userId, guestPhone, days = 7 } = {}) {
+  let q = supabaseAdmin
+    .from('support_threads')
+    .select('*')
+    .eq('status', 'resolved')
+    .is('rating', null)
+    .gte('updated_at', new Date(Date.now() - days * 864e5).toISOString())
+    .order('updated_at', { ascending: false })
+    .limit(1);
+  q = userId ? q.eq('user_id', userId) : q.eq('guest_phone', guestPhone || '');
+  const { data, error } = await q;
+  if (error) return null;
+  return (data && data[0]) || null;
+}
+
 // Best-effort contact-reason stamp (analytics). Isolated from resolve() so a
 // missing reason_code column (pre-v3.117) never blocks resolving a thread.
 async function setReasonCode(threadId, reasonCode) {
@@ -227,6 +262,37 @@ async function escalate(threadId, aiSummary) {
   return t;
 }
 
+// Has a person actually answered on this thread? The automatic "Assign to me" intro
+// doesn't count (same rule as the SLA nudge). Decides where a reopened topic goes.
+async function hasHumanReply(threadId) {
+  const { isIntroMessage } = require('../config/supportAgents');
+  const { data } = await supabaseAdmin
+    .from('support_messages').select('body').eq('thread_id', threadId).eq('sender', 'admin');
+  return (data || []).some((m) => !isIntroMessage(m.body));
+}
+
+// A host wrote again on a topic a person had resolved (audit B9): ring the admin
+// station and email the team, naming the agent who owned it. In hours only, like
+// escalate — off-hours the 'waiting' topic is in the next window's digest. Throttled
+// per message, so a retry never double-sends.
+async function alertReopen(t, messageId) {
+  if (!t || !supportHours.isOpen()) return;
+  broadcastTopic('support:admin', 'escalation', {
+    thread_id: t.id, reference: t.reference, participant_type: t.participant_type, summary: 'Reopened by the customer', reopened: true,
+  });
+  await adminAlert({
+    to: SUPPORT_EMAIL,
+    subject: `Support reopened — ${t.reference}`,
+    key: `support-reopen:${t.id}:${messageId}`,
+    lines: [
+      `${describeParticipant(t)} wrote again on a resolved conversation.`,
+      t.agent_name ? `${t.agent_name} handled it — it's back in the queue as waiting.` : "It's back in the queue as waiting.",
+    ],
+    link: adminChatLink(),
+    category: 'Support Alert',
+  }).catch(() => {});
+}
+
 // The off-hours queue: one email listing every thread still 'waiting'. The scheduler
 // (server.js, 'support-waiting-digest') runs this on the first tick of each window.
 // ponytail: the 'waiting' status IS the queue, so no column or migration. Ceilings: a
@@ -296,5 +362,6 @@ async function listQueue({ filter = 'waiting', adminId } = {}) {
 module.exports = {
   refFrom, broadcast, createThread, getOrCreateOpenThread, getOpenThread, getThread, listThreads, listMessages,
   hasAdminMessage, setAgentName, setReasonCode, setRating,
+  CATEGORIES, setSubjectIfEmpty, setCategory, getRecentUnratedResolved, hasHumanReply, alertReopen,
   postMessage, setStatus, escalate, sendWaitingDigest, assign, resolve, markRead, listQueue,
 };
