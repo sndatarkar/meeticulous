@@ -184,8 +184,8 @@
     "shadow": 1
   },
   "components/common/Navbar.jsx": {
-    "colour": 8,
-    "offPalette": 119,
+    "colour": 2,
+    "offPalette": 115,
     "radius": 1,
     "shadow": 3
   },
@@ -208,17 +208,8 @@
   "components/common/ThumbnailCropper.jsx": {
     "offPalette": 5
   },
-  "components/common/UseCasesMegaMenu.jsx": {
-    "colour": 2,
-    "offPalette": 9,
-    "shadow": 1
-  },
   "components/common/footer/doodleArt.jsx": {
     "colour": 22
-  },
-  "components/common/useCasesConfig.js": {
-    "colour": 11,
-    "offPalette": 15
   },
   "components/community/CommunityAd.jsx": {
     "colour": 53
@@ -545,9 +536,9 @@
   },
   "pages/Home.jsx": {
     "colour": 4,
-    "offPalette": 35,
-    "radius": 17,
-    "shadow": 8
+    "offPalette": 34,
+    "radius": 9,
+    "shadow": 4
   },
   "pages/HostAgreement.jsx": {
     "offPalette": 4
@@ -983,11 +974,6 @@
     "colour": 58,
     "radius": 23,
     "shadow": 7
-  },
-  "pages/features/FeaturePage.jsx": {
-    "colour": 11,
-    "radius": 3,
-    "shadow": 1
   },
   "pages/features/GoogleCalendarFeature.jsx": {
     "colour": 12,
