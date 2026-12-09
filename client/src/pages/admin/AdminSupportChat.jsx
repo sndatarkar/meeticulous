@@ -322,10 +322,9 @@ export default function AdminSupportChat() {
     };
   }, [sel?.thread?.id, append]);
 
-  // Poll the open thread for newer messages: every 5s, or 30s once Realtime has
-  // proven it delivers. Results for a thread the agent has since left are dropped.
-  const lastAtRef = useRef(null);
-  lastAtRef.current = sel?.messages?.length ? sel.messages[sel.messages.length - 1].created_at : null;
+  // Poll the open thread: every 5s, or 30s once Realtime has proven it delivers.
+  // Full refetch merged by id — a time cursor would skip a customer message that
+  // landed just before the agent's own reply. Results for a left thread are dropped.
   useEffect(() => {
     const id = sel?.thread?.id;
     if (!id) return undefined;
@@ -334,8 +333,7 @@ export default function AdminSupportChat() {
     const tick = async () => {
       if (document.visibilityState === 'visible') {
         try {
-          const after = lastAtRef.current;
-          const { data } = await adminGetSupportThread(id, after ? { after } : {});
+          const { data } = await adminGetSupportThread(id);
           setSel((s) => {
             if (!s || s.thread.id !== id) return s;
             const fresh = (data.messages || []).filter((m) => !s.messages.some((x) => x.id === m.id));

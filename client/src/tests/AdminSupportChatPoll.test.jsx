@@ -33,6 +33,12 @@ const m = (id, body, t, thread = 't1') => ({ id, thread_id: thread, sender: 'use
 const full = { t1: { thread: T1, messages: [m('m1', 'First hello', '2026-08-25T10:00:00Z')] },
   t2: { thread: T2, messages: [m('m5', 'Second hello', '2026-08-25T09:00:00Z', 't2')] } };
 
+let store;
+// Mirrors the server: an `after` cursor returns only strictly newer messages.
+const serve = (id, params) => {
+  const a = Date.parse(params.after);
+  return Number.isNaN(a) ? store[id] : { ...store[id], messages: store[id].messages.filter((x) => Date.parse(x.created_at) > a) };
+};
 const setVisibility = (v) => Object.defineProperty(document, 'visibilityState', { value: v, configurable: true });
 
 beforeAll(() => { window.HTMLElement.prototype.scrollIntoView = vi.fn(); });
@@ -40,8 +46,8 @@ beforeEach(() => {
   vi.useFakeTimers({ shouldAdvanceTime: true });
   setVisibility('visible');
   adminGetSupportThread.mockReset();
-  adminGetSupportThread.mockImplementation((id, params = {}) =>
-    Promise.resolve({ data: params.after ? { thread: full[id].thread, messages: [] } : full[id] }));
+  store = { t1: { ...full.t1 }, t2: { ...full.t2 } };
+  adminGetSupportThread.mockImplementation((id, params = {}) => Promise.resolve({ data: serve(id, params) }));
 });
 afterEach(() => { vi.useRealTimers(); });
 
@@ -55,12 +61,9 @@ const openFirst = async () => {
 describe('AdminSupportChat live safety net', () => {
   it('polls the open thread every 5s while visible and appends new messages once', async () => {
     await openFirst();
-    const fresh = m('m2', 'Host says hi again', '2026-08-25T10:02:00Z');
-    adminGetSupportThread.mockImplementation((id, params = {}) =>
-      Promise.resolve({ data: params.after ? { thread: T1, messages: [fresh] } : full[id] }));
+    store.t1 = { thread: T1, messages: [...full.t1.messages, m('m2', 'Host says hi again', '2026-08-25T10:02:00Z')] };
     await act(async () => { await vi.advanceTimersByTimeAsync(5000); });
     await waitFor(() => expect(screen.getByText('Host says hi again')).toBeInTheDocument());
-    expect(adminGetSupportThread).toHaveBeenLastCalledWith('t1', { after: '2026-08-25T10:00:00Z' });
     await act(async () => { await vi.advanceTimersByTimeAsync(5000); });
     expect(screen.getAllByText('Host says hi again')).toHaveLength(1);
   });
@@ -76,11 +79,12 @@ describe('AdminSupportChat live safety net', () => {
   it('switching threads drops a stale poll result', async () => {
     await openFirst();
     let release;
-    adminGetSupportThread.mockImplementation((id, params = {}) => {
-      if (id === 't1' && params.after) {
+    let polls = 0;
+    adminGetSupportThread.mockImplementation((id) => {
+      if (id === 't1' && ++polls === 1) {
         return new Promise((r) => { release = () => r({ data: { thread: T1, messages: [m('m9', 'Stale from one', '2026-08-25T10:03:00Z')] } }); });
       }
-      return Promise.resolve({ data: params.after ? { thread: full[id].thread, messages: [] } : full[id] });
+      return Promise.resolve({ data: serve(id, {}) });
     });
     await act(async () => { await vi.advanceTimersByTimeAsync(5000); }); // t1 poll in flight
     fireEvent.click(screen.getByText(/back to queue/i)); // phone-width layout: list behind the thread
@@ -91,8 +95,7 @@ describe('AdminSupportChat live safety net', () => {
     expect(screen.queryByText('Stale from one')).not.toBeInTheDocument();
     // The left thread's in-flight poll must not reschedule itself.
     await act(async () => { await vi.advanceTimersByTimeAsync(20000); });
-    const t1Polls = adminGetSupportThread.mock.calls.filter(([id, p]) => id === 't1' && p?.after).length;
-    expect(t1Polls).toBe(1);
+    expect(polls).toBe(1);
   });
 
   it('queue reloads every 30s', async () => {
@@ -101,5 +104,19 @@ describe('AdminSupportChat live safety net', () => {
     const calls = adminSupportQueue.mock.calls.length;
     await act(async () => { await vi.advanceTimersByTimeAsync(30000); });
     expect(adminSupportQueue.mock.calls.length).toBeGreaterThan(calls);
+  });
+
+  it('a host message sent just before the agent replies is still picked up', async () => {
+    await openFirst();
+    // Host writes at 10:01 (Realtime down) …
+    store.t1 = { thread: T1, messages: [...full.t1.messages, m('m3', 'Host wrote first', '2026-08-25T10:01:00Z')] };
+    // … then the agent's own reply (10:02) lands locally before the poll runs.
+    const { adminReplySupport } = await import('../services/api');
+    adminReplySupport.mockResolvedValueOnce({ data: { id: 'm4', sender: 'admin', sender_name: 'S', body: 'On it', created_at: '2026-08-25T10:02:00Z' } });
+    fireEvent.change(screen.getByLabelText('Reply'), { target: { value: 'On it' } });
+    fireEvent.click(screen.getByRole('button', { name: /send/i }));
+    await waitFor(() => expect(screen.getByText('On it')).toBeInTheDocument());
+    await act(async () => { await vi.advanceTimersByTimeAsync(5000); });
+    await waitFor(() => expect(screen.getByText('Host wrote first')).toBeInTheDocument());
   });
 });

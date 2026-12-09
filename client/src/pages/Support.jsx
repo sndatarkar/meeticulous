@@ -8,7 +8,8 @@ import { useAuth } from '../context/AuthContext';
  * a logged-in host's Help chat, everyone else the public Help hub.
  */
 const Support = () => {
-  const { user } = useAuth();
+  const { user, loading } = useAuth();
+  if (loading) return null; // session restores in an effect; deciding now sends hosts to /help
   return <Navigate replace to={user?.is_host ? '/dashboard/chat' : '/help'} />;
 };
 
