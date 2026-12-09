@@ -116,7 +116,7 @@ export default function BadgeShelf() {
 
           {team.length > 0 && (
             <section aria-labelledby="bdg-team" className={cn(card, 'p-5 sm:p-6')}>
-              <h2 id="bdg-team" className="mb-0 text-[16px] font-semibold text-ink">Awarded by the Meeticulous team</h2>
+              <h2 id="bdg-team" className="mb-0 font-display text-[20px] font-extrabold tracking-[-0.02em] text-ink">Awarded by the Meeticulous team</h2>
               <p className="mb-0 mt-1 text-[13.5px] text-muted">You can't apply for these. The team gives them to hosts who stand out.</p>
               <ul className="mb-0 mt-4 grid list-none grid-cols-3 gap-3 p-0 sm:grid-cols-5 lg:grid-cols-9">
                 {team.map((b) => (
