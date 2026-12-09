@@ -705,6 +705,8 @@ Items previously listed here as pending are now live:
   mirrors v3.191), `notification_events` rows `SUPPORT_REPLY` / `SUPPORT_RESOLVED` (email ON, WhatsApp OFF),
   and their two `email_templates` (inserted singly, guarded by NOT EXISTS). Code degrades without it: no
   escalation SLA alerts, and the reply/resolve emails find no template (bell still lands).
+- **v3.238** (`v3.238_support_category.sql`) — **PENDING** (written 2026-12-09, PR feat/support-p1a; apply only on
+  founder approval). Adds `support_threads.category` + CHECK on payout|kyc|bookings|billing|bug. Code degrades without it.
 - **v3.236** (`v3.236_push_subscriptions.sql`) — applied 2026-12-09 on the Meeticulous DB
   (`spquowzrefozmrzoszkf`) and verified (12 cols, RLS ON / 0 policies, 0 anon/auth grants, 3 indexes,
   4 constraints, `web_push` flag row OFF, 0 rows). Web Push Phase 1 (PR #539):
