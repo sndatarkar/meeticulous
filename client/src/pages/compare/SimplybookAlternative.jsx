@@ -20,6 +20,7 @@ import {
   CreditCard, Layers, CalendarClock, LogIn, Share2, Info, Plus,
 } from 'lucide-react';
 import Seo from '../../components/common/Seo';
+import PageByline from '../../components/common/PageByline';
 import { ogCard } from '../../config/ogImages';
 import { SITE_URL, comparisonGraphJsonLd } from '../../utils/seo';
 import useUtm from '../../hooks/useUtm';
@@ -540,6 +541,7 @@ const SimplybookAlternative = () => {
       </section>
 
       {/* ═══════════════ 9 · FAQ ═══════════════ */}
+      <PageByline className="" />
       <section id="faq" aria-labelledby="faq-title" className="px-5 py-20 sm:px-8 lg:py-28">
         <div className="mx-auto max-w-3xl">
           <h2 id="faq-title" className={H2}>SimplyBook.me questions, <span className="text-primary-cta">answered</span></h2>

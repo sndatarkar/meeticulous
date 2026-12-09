@@ -53,6 +53,7 @@ import meetLogo from '../enterprise-v2/assets/logo/meet.svg';
 import calendarLogo from '../enterprise-v2/assets/logo/calendar.svg';
 import OperatorCredit from '../../components/common/OperatorCredit';
 import PageGuides from '../../components/common/PageGuides';
+import PageByline from '../../components/common/PageByline';
 import ForFaqIntro from '../../components/common/ForFaqIntro';
 
 const WHATSAPP_LOGO = '/for/astrologers/whatsapp.svg'; // green WhatsApp mark (public asset)
@@ -809,6 +810,7 @@ export default function Astrologers() {
       </section>
 
       {/* ═══════════════ 11 · FAQ (two-column) ═══════════════ */}
+      <PageByline />
       <PageGuides />
 
       <section id="faq" className="px-5 py-20 sm:px-8 lg:py-28">
