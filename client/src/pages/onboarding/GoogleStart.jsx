@@ -49,7 +49,7 @@ const GoogleStart = () => {
   return (
     <div className="min-h-screen bg-canvas font-sans text-ink">
       <Seo title="Set up your Meeticulous page" robots="noindex,nofollow" />
-      <main className="mx-auto flex min-h-screen max-w-6xl flex-wrap items-center gap-14 px-5 py-14 sm:px-8">
+      <div className="mx-auto flex min-h-screen max-w-6xl flex-wrap items-center gap-14 px-5 py-14 sm:px-8">
         <div className="onb-rise min-w-0 flex-[999_1_440px]">
           <Wordmark />
           <h1 className="mt-7 font-heading text-[clamp(34px,5vw,56px)] font-extrabold leading-[1.06] tracking-tight">
@@ -104,7 +104,7 @@ const GoogleStart = () => {
             </div>
           </div>
         </div>
-      </main>
+      </div>
     </div>
   );
 };

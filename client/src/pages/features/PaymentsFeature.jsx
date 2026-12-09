@@ -290,7 +290,7 @@ export default function PaymentsFeature() {
   });
 
   return (
-    <main className="overflow-x-clip bg-white text-ink">
+    <div className="overflow-x-clip bg-white text-ink">
       <Seo
         title={seo.title}
         description={seo.description}
@@ -507,6 +507,6 @@ export default function PaymentsFeature() {
         />
       </section>
 
-    </main>
+    </div>
   );
 }

@@ -652,8 +652,19 @@ const Navbar = ({ compact = false }) => {
     exact ? location.pathname === href : location.pathname.startsWith(href);
 
   return (
+    // <header> carries the sticky positioning: a sticky <nav> inside it would be
+    // pinned only within the header's own height and scroll away.
+    <header className="sticky top-0 z-50">
+    {/* First focusable element on every public page: jumps past the nav to the
+        single <main id="content"> that App.jsx renders. Hidden until focused. */}
+    <a
+      href="#content"
+      className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-2 focus:z-[60] focus:rounded-full focus:bg-maroon focus:px-5 focus:py-2.5 focus:text-sm focus:font-semibold focus:text-white"
+    >
+      Skip to content
+    </a>
     <nav
-      className="sticky top-0 z-50 bg-white/95 backdrop-blur-sm border-b border-gray-200/80 shadow-[0_1px_8px_rgba(0,0,0,0.05)]"
+      className="bg-white/95 backdrop-blur-sm border-b border-gray-200/80 shadow-[0_1px_8px_rgba(0,0,0,0.05)]"
       aria-label="Main navigation"
     >
       <div className="mx-auto max-w-7xl px-5 sm:px-8">
@@ -1083,6 +1094,7 @@ const Navbar = ({ compact = false }) => {
         )}
       </div>
     </nav>
+    </header>
   );
 };
 

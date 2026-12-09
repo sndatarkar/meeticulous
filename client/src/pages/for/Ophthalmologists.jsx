@@ -298,7 +298,7 @@ export default function Ophthalmologists() {
   ];
 
   return (
-    <main className="overflow-x-clip bg-white text-[color:var(--ca-ink)]" style={styleVars}>
+    <div className="overflow-x-clip bg-white text-[color:var(--ca-ink)]" style={styleVars}>
       <Seo
         title={seo.title}
         description={seo.description}
@@ -747,6 +747,6 @@ export default function Ophthalmologists() {
           </div>
         </div>
       </footer>
-    </main>
+    </div>
   );
 }

@@ -14,7 +14,7 @@ import { Link } from 'react-router-dom';
  */
 export default function TransientError({ message = 'This page didn’t load. Please try again.' }) {
   return (
-    <main className="grid min-h-[60vh] place-items-center px-6 text-center">
+    <div className="grid min-h-[60vh] place-items-center px-6 text-center">
       <div>
         <p className="text-base text-gray-700">{message}</p>
         <button
@@ -28,6 +28,6 @@ export default function TransientError({ message = 'This page didn’t load. Ple
           <Link to="/" className="text-gray-500 hover:underline">Back to home</Link>
         </p>
       </div>
-    </main>
+    </div>
   );
 }

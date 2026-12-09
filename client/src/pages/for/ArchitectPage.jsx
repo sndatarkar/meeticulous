@@ -368,7 +368,7 @@ export default function ArchitectPage() {
   };
 
   return (
-    <main ref={mainRef} className="overflow-x-clip bg-white text-[color:var(--ca-ink)]" style={styleVars}>
+    <div ref={mainRef} className="overflow-x-clip bg-white text-[color:var(--ca-ink)]" style={styleVars}>
       <Seo
         title={seo.title}
         description={seo.description}
@@ -899,6 +899,6 @@ export default function ArchitectPage() {
           </div>
         </div>
       </footer>
-    </main>
+    </div>
   );
 }

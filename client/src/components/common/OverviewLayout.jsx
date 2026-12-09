@@ -319,11 +319,11 @@ const OverviewLayout = ({ children }) => {
           />
 
           {/* pb clears the fixed mobile tab bar (+ safe area); desktop keeps py-4. */}
-          <main className="px-4 py-4 pb-[calc(68px+env(safe-area-inset-bottom))] sm:px-6 lg:pb-4">
+          <div className="px-4 py-4 pb-[calc(68px+env(safe-area-inset-bottom))] sm:px-6 lg:pb-4">
             <PullToRefresh>
               <PageTransition>{children}</PageTransition>
             </PullToRefresh>
-          </main>
+          </div>
         </div>
 
         {/* Native-app bottom tab bar — mobile only (< lg). Its "More" button is
