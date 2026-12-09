@@ -16,6 +16,7 @@ import FoundingNote from "../components/pricing/FoundingNote";
 import GiftedProCard from "../components/dashboard/GiftedProCard";
 import PlanComparison from "../components/pricing/PlanComparison";
 import { DEFAULT_THEME_COLOR } from '../utils/themeUtils';
+import { validPlan, clearPlanIntent } from '../utils/planIntent';
 
 const GST_RATE = 0.18; // display only — server is authoritative
 const inr = (n) => `₹${Number(n || 0).toLocaleString("en-IN")}`;
@@ -60,6 +61,9 @@ const UpgradePlan = ({ embedded = false } = {}) => {
   // conversion funnel's trigger key (docs/host-lifecycle-nurture.md).
   const [params] = useSearchParams();
   const trigger = params.get("src") || "direct";
+  // ?plan=premium from a public "Go Pro" CTA: preselect that plan (open its
+  // billing step). Selection only — the price still comes from the server.
+  const wantedPlan = validPlan(params.get("plan"));
   const [plans, setPlans] = useState([]);
   const [loading, setLoading] = useState(true);
   const [cadence, setCadence] = useState("annual"); // 'monthly' | 'annual'
@@ -106,8 +110,17 @@ const UpgradePlan = ({ embedded = false } = {}) => {
     const paid = plans
       .filter((p) => (Number(p.monthly_price) || 0) > 0 || (Number(p.annual_price) || 0) > 0)
       .sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0));
-    return paid[0]?.slug || null;
-  }, [plans]);
+    return paid.find((p) => p.slug === wantedPlan)?.slug || paid[0]?.slug || null;
+  }, [plans, wantedPlan]);
+
+  // The Go Pro intent is consumed once the host is here.
+  useEffect(() => { clearPlanIntent(); }, []);
+  useEffect(() => {
+    if (loading || !wantedPlan || gift) return;
+    const plan = plans.find((p) => p.slug === wantedPlan);
+    if (plan && isPaid(plan) && plan.slug !== currentPlan) setPendingPlan(plan);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [loading]);
 
   useEffect(() => {
     if (!loading && !onPaidPlan) analytics.track(EVENTS.UPGRADE_PROMPT_VIEWED, { trigger });

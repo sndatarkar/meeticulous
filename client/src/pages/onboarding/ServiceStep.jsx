@@ -209,6 +209,7 @@ const ServiceStep = () => {
   const preview = {
     displayName: snap?.name || '',
     photoUrl: snap?.profileImage || null,
+    coverUrl: snap?.coverImage || null,
     slug,
     personaLabel: persona?.label || null,
     personaTag: persona?.tag || null,

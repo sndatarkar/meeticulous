@@ -222,7 +222,7 @@ function PlanCard({ result, cycle, proAdvantage }) {
         ))}
       </ul>
 
-      <Link to={ROUTE_START} className={`mt-btn mt-btn--block ${isRec ? "" : "mt-btn--secondary"}`}>
+      <Link to={plan.key === "premium" ? `${ROUTE_START}?plan=premium` : ROUTE_START} className={`mt-btn mt-btn--block ${isRec ? "" : "mt-btn--secondary"}`}>
         {CTA_LABEL[plan.key]} <ArrowRight size={16} aria-hidden="true" />
       </Link>
     </article>
