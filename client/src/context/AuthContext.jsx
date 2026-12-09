@@ -331,6 +331,8 @@ export const AuthProvider = ({ children }) => {
         new Promise((r) => setTimeout(r, 1500)),
       ]);
     }
+    // The next sign-in is a new session: the booking-alerts prompt may show again.
+    try { sessionStorage.removeItem('mt_push_prompt_dismissed'); } catch { /* private mode */ }
     await clearSession();
     window.location.assign(opts.to || (!isPrivate ? pathname + search : wasHost ? '/login?as=host' : '/'));
   };

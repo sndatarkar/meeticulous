@@ -53,6 +53,27 @@ const safeLink = (link) =>
   typeof link === 'string' && link.startsWith('/') && !link.startsWith('//') && !link.includes('\\')
     ? link : '/';
 
+// Big picture (Android + desktop only; iOS drops it). HTTPS on our own hosts —
+// a third-party image URL would let that host see who opened the alert.
+const IMAGE_HOSTS = [/^(.+\.)?meeticulous\.com$/i, /^[a-z0-9-]+\.supabase\.co$/i];
+function safeImage(url) {
+  if (typeof url !== 'string' || url.length > 2048) return null;
+  try {
+    const u = new URL(url);
+    return u.protocol === 'https:' && IMAGE_HOSTS.some((re) => re.test(u.hostname)) ? u.href : null;
+  } catch { return null; }
+}
+
+// Up to 2 buttons (the platform max), each opening one of OUR paths.
+// [{ title, link }] → [{ action: 'a0', title, url }]. Invalid entries are dropped.
+function safeActions(actions) {
+  if (!Array.isArray(actions)) return [];
+  return actions
+    .filter((a) => a && typeof a.title === 'string' && a.title.trim())
+    .slice(0, 2)
+    .map((a, i) => ({ action: `a${i}`, title: a.title.trim().slice(0, 24), url: safeLink(a.link) }));
+}
+
 async function unreadCount(userId) {
   const { count } = await supabaseAdmin
     .from('in_app_notifications')
@@ -62,7 +83,7 @@ async function unreadCount(userId) {
 }
 
 /** Push to every device of one user. Resolves { sent, reason? }; never rejects. */
-async function sendToUser(userId, { title, body = '', link = '/', tag = null } = {}) {
+async function sendToUser(userId, { title, body = '', link = '/', tag = null, image = null, actions = null } = {}) {
   try {
     if (!userId || !title) return { sent: 0, reason: 'bad_input' };
     if (!configure()) return { sent: 0, reason: 'no_vapid' };
@@ -79,6 +100,8 @@ async function sendToUser(userId, { title, body = '', link = '/', tag = null } =
       body: String(body || '').slice(0, 200),
       url: safeLink(link),
       tag,
+      image: safeImage(image),
+      actions: safeActions(actions),
       badge: await unreadCount(userId).catch(() => 0),
     });
 
@@ -118,4 +141,4 @@ function pushNotify(userId, msg) {
   runInBackground('pushNotify', () => sendToUser(userId, msg));
 }
 
-module.exports = { sendToUser, pushNotify, safeLink, PUSH_TYPES, MAX_FAILURES, _reset: () => { _configured = null; } };
+module.exports = { sendToUser, pushNotify, safeLink, safeImage, safeActions, PUSH_TYPES, MAX_FAILURES, _reset: () => { _configured = null; } };
