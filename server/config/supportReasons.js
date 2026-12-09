@@ -39,6 +39,8 @@ const REASONS = [
 
 const BY_CODE = Object.fromEntries(REASONS.map((r) => [r.code, r]));
 const isValidReason = (code) => typeof code === 'string' && Object.prototype.hasOwnProperty.call(BY_CODE, code);
+// A code a person may pick: valid and not one the system stamps itself (auto).
+const isManualReason = (code) => isValidReason(code) && BY_CODE[code].type !== 'auto';
 // Conversations we could have prevented with a better product/UX.
 const isProductCaused = (code) => ['product', 'ux'].includes(BY_CODE[code]?.type);
 
@@ -66,4 +68,4 @@ function suggestReason(text) {
   return null;
 }
 
-module.exports = { REASONS, BY_CODE, isValidReason, isProductCaused, suggestReason };
+module.exports = { REASONS, BY_CODE, isValidReason, isManualReason, isProductCaused, suggestReason };

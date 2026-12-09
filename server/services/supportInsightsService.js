@@ -83,6 +83,7 @@ async function computeInsights(days = 30) {
 
   const productCaused = withReason.filter((r) => isProductCaused(r.reason_code)).length;
   const denom = withReason.length || 1;
+  const humanTotal = rows.filter((r) => r.reason_code !== 'auto_closed').length; // coverage = human-taggable resolves only
 
   const rated = rows.filter((r) => r.rating >= 1 && r.rating <= 5);
   const csat = rated.length ? +(rated.reduce((s, r) => s + r.rating, 0) / rated.length).toFixed(2) : null;
@@ -94,7 +95,7 @@ async function computeInsights(days = 30) {
     window_days: window,
     total_resolved: total,
     tagged: withReason.length,
-    coverage_rate: total ? +(withReason.length / total).toFixed(3) : 0,
+    coverage_rate: humanTotal ? +(withReason.length / humanTotal).toFixed(3) : 0,
     product_caused_rate: +(productCaused / denom).toFixed(3),
     csat, csat_responses: rated.length,
     by_reason: byReason,
