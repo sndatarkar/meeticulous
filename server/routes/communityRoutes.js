@@ -25,6 +25,7 @@ router.get('/mentions', protect, communityGate, c.listMentions);
 router.get('/mention-suggest', protect, communityGate, requireWrites, c.mentionSuggest);
 router.patch('/prefs', protect, communityGate, requireWrites, c.updatePrefs);
 router.get('/users/:id/activity', ...read, c.authorActivity);
+router.get('/link-preview', ...read, c.linkPreview);
 
 const write = [protect, communityGate, requireWrites, requireTerms];
 
@@ -35,6 +36,7 @@ router.patch('/items/:id', ...write, c.updateItem);
 router.delete('/items/:id', ...write, c.deleteItem);
 router.post('/items/:id/comments', ...write, commentLimiter, c.createComment);
 router.post('/items/:id/accept', ...write, c.acceptAnswer);
+router.post('/items/:id/vote', ...write, reactionLimiter, c.votePoll);
 
 router.patch('/comments/:id', ...write, c.updateComment);
 router.delete('/comments/:id', ...write, c.deleteComment);
