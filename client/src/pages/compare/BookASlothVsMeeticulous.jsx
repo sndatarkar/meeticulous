@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Bell, CalendarDays, Check, ChevronDown, ChevronRight, CreditCard } from 'lucide-react';
 import Seo from '../../components/common/Seo';
+import PageByline from '../../components/common/PageByline';
 import { ogCard } from '../../config/ogImages';
 import { COMPETITORS, COMPETITOR_LIST, CHECKED_LABEL } from '../../data/competitors';
 import { FREE_PLAN, PREMIUM_PLAN, PLAN_MATRIX } from '../../data/plans';
@@ -308,6 +309,7 @@ export default function BookASlothVsMeeticulous() {
 
 
 
+        <PageByline className="" />
         <section id="faq" className={sectionSpacing} aria-labelledby="faq-heading">
           <h2 id="faq-heading" className={sectionHeading}>
             Frequently asked{' '}<span className={headingAccent}>questions</span>

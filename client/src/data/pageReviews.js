@@ -1,0 +1,40 @@
+// Who reviews the marketing pages, and when each one was last checked (audit M-1).
+//
+// Every /features, /compare, /for, /glossary and /help page shows "Reviewed by
+// Shubham Datarkar, Founder · Updated <date>" and carries the same facts in its
+// JSON-LD (author / reviewedBy / dateModified + a Person node). A named,
+// accountable reviewer and a real date are what answer engines look for, and
+// comparison/pricing claims go stale — so the date is a promise, not decoration.
+//
+// RULE: move a page's date ONLY when someone actually re-reads that page and
+// confirms it is still true. Never bump dates in bulk to look fresh.
+// A page not listed in REVIEWED uses REVIEWED_DEFAULT. Help docs use their own
+// `last_verified` front-matter instead (see content/helpDocs.js).
+
+export const FOUNDER = {
+  name: 'Shubham Datarkar',
+  jobTitle: 'Founder',
+  path: '/sndatarkar', // on-site host profile = canonical identity (same Person @id as that page)
+  sameAs: [
+    'https://linkedin.com/in/sndatarkar',
+    'https://x.com/sndatarkar',
+    'https://www.instagram.com/sndatarkar',
+    'https://shubhamdatarkar.com',
+  ],
+};
+
+// Full audit of all marketing pages, 2026-12-09 (docs/seo-aeo-audit.md).
+export const REVIEWED_DEFAULT = '2026-12-09';
+
+// Per-page overrides, keyed by path without trailing slash: { '/compare/calendly-alternative': '2027-01-15' }
+export const REVIEWED = {};
+
+export const reviewedOn = (path = '') =>
+  REVIEWED[String(path).replace(/^https?:\/\/[^/]+/i, '').replace(/\/+$/, '') || '/'] || REVIEWED_DEFAULT;
+
+// '2026-12-09' → '9 Dec 2026' (fixed, locale-free so prerender and hydration match).
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+export const formatReviewDate = (iso) => {
+  const [y, m, d] = String(iso).split('-').map(Number);
+  return `${d} ${MONTHS[m - 1]} ${y}`;
+};
