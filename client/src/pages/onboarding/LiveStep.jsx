@@ -157,7 +157,7 @@ const LiveStep = () => {
     <div className="min-h-screen bg-canvas pb-16 font-sans text-ink">
       <OnboardingStepper current={3} />
 
-      <main className="mx-auto max-w-5xl px-5 pt-8 sm:px-8 sm:pt-10">
+      <div className="mx-auto max-w-5xl px-5 pt-8 sm:px-8 sm:pt-10">
         <div className="onb-rise text-center">
           {/* Sprout celebrates a real publish (mascot: onboarding + celebrations). */}
           {published ? (
@@ -254,7 +254,7 @@ const LiveStep = () => {
             Go to my dashboard <ArrowRight className="h-4 w-4" />
           </button>
         </div>
-      </main>
+      </div>
     </div>
   );
 };

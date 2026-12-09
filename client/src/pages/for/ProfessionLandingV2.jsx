@@ -172,7 +172,7 @@ function HeroCopy({ hero, centered = false, lift = true }) {
   return (
     <div className={centered ? 'text-center' : 'text-center lg:text-left'}>
       {hero.eyebrow && <Reveal as="p" className="font-heading text-xs font-bold uppercase tracking-[0.18em]" style={{ color: 'var(--v2-accent-ink)' }}>{hero.eyebrow}</Reveal>}
-      <Reveal as="h1" delay={0.05} className="mt-4 font-heading text-[clamp(2rem,5.2vw,3.5rem)] font-extrabold leading-[1.05] tracking-[-0.02em]">
+      <Reveal instant as="h1" delay={0.05} className="mt-4 font-heading text-[clamp(2rem,5.2vw,3.5rem)] font-extrabold leading-[1.05] tracking-[-0.02em]">
         {hero.headline}{' '}<span style={{ color: 'var(--v2-heading-accent)' }}>{hero.headlineAccent}</span>{hero.headlineTail ? ` ${hero.headlineTail}` : ''}
       </Reveal>
       <Reveal as="p" delay={0.12} className={`mt-5 max-w-xl text-[15.5px] leading-relaxed text-black/60 sm:text-base ${centered ? 'mx-auto' : 'mx-auto lg:mx-0'}`}>{hero.subline}</Reveal>
@@ -285,7 +285,7 @@ export default function ProfessionLandingV2() {
   ];
 
   return (
-    <main className={`overflow-x-clip font-sans text-[color:var(--v2-ink)] ${design.wideLayout ? 'home-wide' : ''}`} style={{ ...styleVars, background: 'var(--v2-canvas)' }}>
+    <div className={`overflow-x-clip font-sans text-[color:var(--v2-ink)] ${design.wideLayout ? 'home-wide' : ''}`} style={{ ...styleVars, background: 'var(--v2-canvas)' }}>
       <Seo
         title={seo.title} description={seo.description} keywords={seo.keywords} canonical={canonical}
         robots="index, follow, max-image-preview:large, max-snippet:-1" siteName="Meeticulous" locale="en_IN"
@@ -511,6 +511,6 @@ export default function ProfessionLandingV2() {
 
       {/* ── Footer ── */}
       <ForPageFooter madeFor={madeFor || `India's ${label}`} label={label} />
-    </main>
+    </div>
   );
 }

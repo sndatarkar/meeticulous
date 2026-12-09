@@ -121,7 +121,7 @@ export default function ManageBooking() {
   };
 
   return (
-    <main className="mx-auto max-w-lg px-5 py-12 sm:py-16">
+    <div className="mx-auto max-w-lg px-5 py-12 sm:py-16">
       <h1 className="text-2xl font-bold text-ink">Manage your booking</h1>
 
       {loading ? (
@@ -216,6 +216,6 @@ export default function ManageBooking() {
           )}
         </div>
       )}
-    </main>
+    </div>
   );
 }

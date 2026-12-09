@@ -688,7 +688,7 @@ const HostLab = () => {
           emits what it can see as a literal string in the source. */}
       <div className={cn('transition-[padding] duration-200', railCollapsed ? 'lg:pl-[56px]' : 'lg:pl-[200px]')}>
         <Topbar onOpenNav={() => setNavOpen(true)} onOpenSearch={() => setSearchOpen(true)} onGo={go} />
-        <main className="mx-auto w-full max-w-[1180px] px-2.5 pb-20 pt-3.5 sm:px-4 lg:pb-7">
+        <div className="mx-auto w-full max-w-[1180px] px-2.5 pb-20 pt-3.5 sm:px-4 lg:pb-7">
           <Suspense fallback={<div className="py-20 text-center text-[11.5px] font-semibold text-ink/40">Loading…</div>}>
             <Routes>
               <Route index element={<Today go={go} />} />
@@ -712,7 +712,7 @@ const HostLab = () => {
               <Route path="*" element={<Navigate to="/host-lab" replace />} />
             </Routes>
           </Suspense>
-        </main>
+        </div>
       </div>
 
       <TabBar />

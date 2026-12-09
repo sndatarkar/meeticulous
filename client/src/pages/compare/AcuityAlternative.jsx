@@ -298,7 +298,7 @@ export default function AcuityAlternative() {
   }, []);
 
   return (
-    <main className="overflow-x-clip bg-[var(--ct-paper)] text-ink" style={THEME}>
+    <div className="overflow-x-clip bg-[var(--ct-paper)] text-ink" style={THEME}>
       <Seo
         title={TITLE}
         description={DESCRIPTION}
@@ -546,6 +546,6 @@ export default function AcuityAlternative() {
           </p>
         </div>
       </section>
-    </main>
+    </div>
   );
 }

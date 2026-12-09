@@ -127,7 +127,7 @@ export default function Pricing() {
   useEffect(() => { analytics.track(EVENTS.PLAN_VIEWED, { ...utm }); }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
-    <main className="bg-canvas">
+    <div className="bg-canvas">
       <Seo
         title={feeOnly ? "Pricing — Meeticulous | Pro for creators & professionals" : "Pricing — Meeticulous | Start free. Go Pro as you grow."}
         description={feeOnly ? "Simple, honest pricing for your booking page — scheduling, reminders and automation. Pro is ₹1,199 a year, GST included." : "Two plans, that's it. Starter is free forever — put your business online and start taking bookings. Pro turns those bookings into a business system. All prices include GST."}
@@ -154,7 +154,7 @@ export default function Pricing() {
 
         {/* Plan cards — framed on a soft panel so they lift off the hero band */}
         <div className="mx-auto mt-12 max-w-[1050px]">
-          <BlogSeoPricing />
+          <BlogSeoPricing headingAs="h2" />
           <p className="mt-6 text-center text-xs text-muted">
             {intl
               ? `Prices in USD · Yearly saves ${PREMIUM_USD_ANNUAL_SAVE_PCT}% · Cancel anytime`
@@ -232,7 +232,7 @@ export default function Pricing() {
           </Link>
         </div>
       </section>
-    </main>
+    </div>
   );
 }
 

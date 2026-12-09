@@ -42,7 +42,7 @@ export default function ErrorLayout({
   };
 
   return (
-    <main className="bas-error min-h-screen w-full flex items-center justify-center px-5 py-12 bg-[#F1F2F2] text-ink">
+    <div className="bas-error min-h-screen w-full flex items-center justify-center px-5 py-12 bg-[#F1F2F2] text-ink">
       {/* Error pages must never be indexed and carry no canonical. */}
       <Seo title={seoTitle} robots="noindex, nofollow, noarchive" />
 
@@ -113,6 +113,6 @@ export default function ErrorLayout({
           </a>
         </p>
       </div>
-    </main>
+    </div>
   );
 }
