@@ -5,6 +5,8 @@ import { Check, ExternalLink, EyeOff, Globe, ShieldAlert } from 'lucide-react';
 import { getLinkPreview, votePoll } from '../../services/communityApi';
 import { classifyExternal, hostOf, isTrustedHost } from './LinkifiedText';
 import useRequireLogin from './useRequireLogin';
+import '../../styles/community-v2.css';
+import { DEFAULT_THEME_COLOR } from '../../utils/themeUtils';
 
 const fmtPrice = (price) => {
   const n = Number(price || 0);
@@ -91,7 +93,7 @@ export function PollCard({ postId, poll: initialPoll, preview = false }) {
             {showResults && (
               <span
                 aria-hidden="true"
-                className={`absolute inset-y-0 left-0 transition-[width] duration-300 ease-out ${picked ? 'bg-blush' : 'bg-[#F4EAE7]'}`}
+                className={`absolute inset-y-0 left-0 transition-[width] duration-300 ease-out ${picked ? 'bg-blush' : 'bg-neutral-100'}`}
                 style={{ width: `${pct}%` }}
               />
             )}
@@ -125,13 +127,13 @@ export function PollCard({ postId, poll: initialPoll, preview = false }) {
 
 const HEX_COLOR = /^#([0-9a-fA-F]{6})$/;
 const ctaColors = (themeColor) => {
-  const bg = HEX_COLOR.test(String(themeColor || '').trim()) ? String(themeColor).trim() : '#960D32';
+  const bg = HEX_COLOR.test(String(themeColor || '').trim()) ? String(themeColor).trim() : DEFAULT_THEME_COLOR;
   const r = parseInt(bg.slice(1, 3), 16);
   const g = parseInt(bg.slice(3, 5), 16);
   const b = parseInt(bg.slice(5, 7), 16);
   // Relative luminance check so light host profile colors keep high-contrast ink text.
   const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
-  return { backgroundColor: bg, color: lum > 0.68 ? '#2B0A14' : '#FFFFFF' };
+  return { backgroundColor: bg, color: lum > 0.68 ? 'var(--mt-ink)' : 'var(--mt-white)' };
 };
 
 // ── 2. Service Card Embed (horizontal 16:9 on desktop, stacked 16:9 on mobile) ──
@@ -250,7 +252,7 @@ export function SlotDropCard({ slotDrop }) {
             const time = fmtSlotTime(slot.start);
             if (slot.booked) {
               return (
-                <div key={slot.start || i} className="flex flex-col items-start gap-1 rounded-[14px] border border-line bg-cream px-3 py-2.5">
+                <div key={slot.start || i} className="flex flex-col items-start gap-1 rounded-md border border-line bg-cream px-3 py-2.5">
                   <span className="font-display text-[15px] font-extrabold leading-none text-muted/70 line-through">{time}</span>
                   <span className="inline-flex items-center gap-1.5 text-[12px] font-medium text-muted">
                     <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-pink-400" />Booked
@@ -263,11 +265,10 @@ export function SlotDropCard({ slotDrop }) {
               <Link
                 key={slot.start || i}
                 to={href}
-                className="flex flex-col items-start gap-1 rounded-[14px] border-2 px-3 py-2.5 no-underline transition-colors hover:bg-[#F6C35A]"
-                style={{ borderColor: 'var(--mt-marigold)', background: '#FFF9EB' }}
+                className="flex flex-col items-start gap-1 mt-c-open-tint rounded-md border-2 border-marigold px-3 py-2.5 no-underline transition-colors hover:bg-marigold"
               >
                 <span className="font-display text-[15px] font-extrabold leading-none text-ink">{time}</span>
-                <span className="text-[12px] font-semibold" style={{ color: '#9A6700' }}>Book slot →</span>
+                <span className="mt-c-open-ink text-[12px] font-semibold">Book slot →</span>
               </Link>
             );
           })}
@@ -285,49 +286,49 @@ export const CREATIVE_THEMES = {
     key: 'blush',
     label: 'Blush',
     mascotName: 'Pal',
-    bg: '#FFE4EA',
-    border: '#F2C6D0',
-    text: '#960D32',
+    bg: 'var(--mt-blush)',
+    border: 'var(--maroon-200)',
+    text: 'var(--mt-maroon)',
     pattern: '/brand/ds/03-patterns/mt-pattern-loop-on-blush.svg',
     patternOpacity: 0.45,
     mascot: '/about/mascot-pal.png',
-    swatchText: '#960D32',
+    swatchText: 'var(--mt-maroon)',
   },
   maroon: {
     key: 'maroon',
     label: 'Maroon',
     mascotName: 'Tara',
-    bg: '#960D32',
-    border: '#960D32',
-    text: '#FFFFFF',
+    bg: 'var(--mt-maroon)',
+    border: 'var(--mt-maroon)',
+    text: 'var(--mt-white)',
     pattern: '/brand/ds/03-patterns/mt-pattern-loop-on-maroon.svg',
     patternOpacity: 0.35,
     mascot: '/about/mascot-tara.png',
-    swatchText: '#FFFFFF',
+    swatchText: 'var(--mt-white)',
   },
   cream: {
     key: 'cream',
     label: 'Cream',
     mascotName: 'Ankur',
-    bg: '#FBF5F3',
-    border: '#E6D6D9',
-    text: '#2B0A14',
+    bg: 'var(--mt-cream)',
+    border: 'var(--neutral-200)',
+    text: 'var(--mt-ink)',
     pattern: '/brand/ds/03-patterns/mt-pattern-dots-on-cream.svg',
     patternOpacity: 0.55,
     mascot: '/about/mascot-ankur.png',
-    swatchText: '#2B0A14',
+    swatchText: 'var(--mt-ink)',
   },
   ink: {
     key: 'ink',
     label: 'Wine',
     mascotName: 'Rupy',
-    bg: '#2B0A14',
-    border: '#2B0A14',
-    text: '#FFF5F7',
+    bg: 'var(--mt-ink)',
+    border: 'var(--mt-ink)',
+    text: 'var(--pink-50)',
     pattern: '/brand/ds/03-patterns/mt-pattern-loop-on-maroondark.svg',
     patternOpacity: 0.4,
     mascot: '/about/mascot-rupy.png',
-    swatchText: '#FFF5F7',
+    swatchText: 'var(--pink-50)',
   },
 };
 
@@ -460,8 +461,7 @@ export function LinkPreviewCard({ url, initialPreview = null }) {
         className="flex flex-col items-center justify-center rounded-2xl border border-line bg-cream px-5 py-5 text-center"
       >
         <span
-          className="mb-2 inline-flex h-9 w-9 items-center justify-center rounded-xl"
-          style={{ background: info.sensitive ? '#FFF5DA' : '#FFE4EA', color: info.sensitive ? '#9A6700' : '#960D32' }}
+          className={`mb-2 inline-flex h-9 w-9 items-center justify-center rounded-xl ${info.sensitive ? 'mt-c-sensitive' : 'bg-blush text-maroon'}`}
         >
           <ShieldAlert size={18} aria-hidden="true" />
         </span>

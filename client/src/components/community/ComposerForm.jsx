@@ -656,7 +656,7 @@ export default function ComposerForm({ variant = 'modal', onClose, onCreated, de
                   <button
                     key={t.key}
                     type="button"
-                    style={{ minHeight: 0, backgroundColor: t.bg, borderColor: active ? '#960D32' : t.border, color: t.swatchText }}
+                    style={{ minHeight: 0, backgroundColor: t.bg, borderColor: active ? 'var(--mt-maroon)' : t.border, color: t.swatchText }}
                     aria-pressed={active}
                     onClick={() => setCardTheme(active ? '' : t.key)}
                     className={`inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full border pl-1.5 pr-3 text-[12px] font-semibold ${
@@ -1078,7 +1078,7 @@ export default function ComposerForm({ variant = 'modal', onClose, onCreated, de
                                   onClick={() => toggleSlotTime(tm)}
                                   className={`h-8 rounded-lg border px-2.5 text-[12px] font-semibold transition-colors disabled:opacity-40 ${
                                     picked
-                                      ? 'border-[#F6C35A] bg-[#FFF9EB] text-ink'
+                                      ? 'border-marigold mt-c-open-tint text-ink'
                                       : 'border-line bg-white text-ink hover:border-maroon/40 hover:bg-blush/30'
                                   }`}
                                 >
@@ -1146,7 +1146,7 @@ export default function ComposerForm({ variant = 'modal', onClose, onCreated, de
                         <button
                           key={t.key}
                           type="button"
-                          style={{ minHeight: 0, backgroundColor: t.bg, borderColor: active ? '#960D32' : t.border, color: t.swatchText }}
+                          style={{ minHeight: 0, backgroundColor: t.bg, borderColor: active ? 'var(--mt-maroon)' : t.border, color: t.swatchText }}
                           aria-pressed={active}
                           onClick={() => setCardTheme(active ? '' : t.key)}
                           className={`inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full border pl-1.5 pr-3 text-[12px] font-semibold transition-opacity hover:opacity-95 ${
