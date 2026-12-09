@@ -38,9 +38,9 @@ describe('JobDetail page', () => {
     expect(screen.queryByText('Application received')).toBeNull();
   });
 
-  it('shows a friendly not-found block for an unknown slug', () => {
+  it('shows the branded 404 with a careers CTA for an unknown slug', () => {
     renderAt('/careers/nope-not-real');
     expect(screen.getByText(/role.*(not|no longer).*(found|open|available)/i)).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /back to careers/i })).toHaveAttribute('href', '/careers');
+    expect(screen.getByRole('button', { name: /back to careers/i })).toBeInTheDocument();
   });
 });
