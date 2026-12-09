@@ -48,7 +48,7 @@ describe('GET /support/thread', () => {
     const res = mkRes();
     await getMyThread(req(), res);
     expect(chat.getRecentUnratedResolved).toHaveBeenCalledWith({ userId: 'u1', guestPhone: '+9199', days: 7 });
-    expect(res.json.mock.calls[0][0].thread).toBe(resolved);
+    expect(res.json.mock.calls[0][0].thread).toEqual(resolved);
   });
 
   test('an open topic beats a resolved one', async () => {
@@ -57,7 +57,7 @@ describe('GET /support/thread', () => {
     const res = mkRes();
     await getMyThread(req(), res);
     expect(chat.getRecentUnratedResolved).not.toHaveBeenCalled();
-    expect(res.json.mock.calls[0][0].thread).toBe(open);
+    expect(res.json.mock.calls[0][0].thread).toEqual(open);
     expect(chat.markRead).toHaveBeenCalledWith('to', 'user');
   });
 });
@@ -103,5 +103,17 @@ describe('escalate with a category', () => {
     const res = mkRes();
     await escalateThread({ ...req({ summary: 'x', category: 'kyc' }), params: { id: 't1' } }, res);
     expect(res.json).toHaveBeenCalledWith(expect.objectContaining({ thread: { id: 't1', status: 'waiting' } }));
+  });
+});
+
+describe('the agent brief never reaches the host (P1b)', () => {
+  test('GET /support/thread strips ai_brief', async () => {
+    chat.getOpenThread.mockResolvedValue({ id: 'to', status: 'assigned', ai_brief: 'Issue: x', ai_brief_at: 'now' });
+    const res = mkRes();
+    await getMyThread(req(), res);
+    const t = res.json.mock.calls[0][0].thread;
+    expect(t.id).toBe('to');
+    expect(t).not.toHaveProperty('ai_brief');
+    expect(t).not.toHaveProperty('ai_brief_at');
   });
 });

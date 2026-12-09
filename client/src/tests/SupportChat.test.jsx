@@ -22,7 +22,7 @@ vi.mock('../services/api', () => ({
   getSupportThreads: vi.fn(() => Promise.resolve({ data: { threads: [] } })),
   getSupportMessages: vi.fn(() => Promise.resolve({ data: { thread: { id: 't1', status: 'bot' }, messages: [] } })),
   startSupportTopic: vi.fn((data) => Promise.resolve({ data: { thread: { id: 't-new', status: 'bot' }, messages: data?.body ? [{ id: 'mf', sender: 'user', body: data.body, created_at: '2026-08-25T10:02:00Z' }] : [] } })),
-  uploadSupportAttachment: vi.fn(() => Promise.resolve({ data: { url: 'https://x/img.png' } })),
+  uploadSupportAttachment: vi.fn(() => Promise.resolve({ data: { path: 'support://t1/1_ab.png', url: 'https://x/signed.png' } })),
   rateSupportThread: vi.fn(() => Promise.resolve({ data: { thread: { id: 't1', status: 'resolved', rating: 5 } } })),
 }));
 vi.mock('react-hot-toast', () => ({ default: { error: vi.fn(), success: vi.fn() } }));
@@ -44,6 +44,18 @@ describe('SupportChat', () => {
     await waitFor(() => expect(screen.getByText('Hi, I am Tithi')).toBeInTheDocument());
     expect(screen.getByRole('button', { name: /talk to a person/i })).toBeInTheDocument();
     expect(screen.queryByText(/talk to a human/i)).toBeNull();
+  });
+
+  it('sends the stored path of an uploaded image, never the signed preview url', async () => {
+    const api = await import('../services/api');
+    globalThis.URL.createObjectURL = globalThis.URL.createObjectURL || (() => 'blob:x');
+    globalThis.URL.revokeObjectURL = globalThis.URL.revokeObjectURL || (() => {});
+    const { container } = render(<SupportChat />);
+    await screen.findByText('Hi, I am Tithi');
+    const file = new File([new Uint8Array([1])], 'a.png', { type: 'image/png' });
+    fireEvent.change(container.querySelector('input[type="file"]'), { target: { files: [file] } });
+    fireEvent.click(screen.getByRole('button', { name: /send/i }));
+    await waitFor(() => expect(api.sendSupportMessage).toHaveBeenCalledWith('t1', expect.objectContaining({ attachment_url: 'support://t1/1_ab.png' })));
   });
 
   it('sends a message and appends it', async () => {

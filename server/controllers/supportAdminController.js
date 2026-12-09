@@ -104,6 +104,10 @@ const assign = async (req, res) => {
       });
     }
     res.json({ thread: updated });
+    // AI brief for the agent (audit M11) — after the response, never blocking it.
+    // Lazy require keeps the bot stack off this module's load path.
+    Promise.resolve().then(() => require('../services/supportBrief').refreshBrief(updated || thread))
+      .catch((e) => console.error('support brief on assign failed', thread.id, e.message));
   } catch (e) { safeError(res, e); }
 };
 

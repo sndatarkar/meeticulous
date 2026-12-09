@@ -195,6 +195,7 @@ export const sendBotFeedback = (data) => API.post('/bot/feedback', data);
 export const botEscalateSendOtp = (data) => API.post('/bot/escalate/send-otp', data);
 export const botEscalateVerifyOtp = (data) => API.post('/bot/escalate/verify-otp', data);
 export const botEscalateRating = (data) => API.post('/bot/escalate/rating', data);
+export const botEscalateHandoff = (data) => API.post('/bot/escalate/handoff', data);
 
 // ── Support chat (host/guest ↔ Bolt → human) ──────────────────
 export const getSupportUnread   = ()         => API.get('/support/unread');
