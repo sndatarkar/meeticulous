@@ -42,18 +42,29 @@ function EMark() {
 const S = 0.13; // = the cell mark: 62% of an 18-unit cell over the 86-unit viewBox
 const place = (c) => (x, y) => [c.x + S * (x - 4.8 + y * 0.0875 - 45), c.y + S * (y - 54)];
 const fmt = (f) => (x, y) => f(x, y).map((n) => n.toFixed(2)).join(' ');
-function threadPath(cells) {
-  const f0 = fmt(place(cells[0]));
-  let d = `M ${f0(14, 63)} C ${f0(30, 62)} ${f0(55, 56)} ${f0(62, 44)}${loopD(f0)}`;
+// Returns one path per stroke. Level or rising joins use the ee's own joining
+// stroke, stretched to the gap. A join that drops (vertical, diagonal down)
+// lifts the pen instead: there is no room between stacked cells to join
+// without cutting through a letter, so each e is written on its own, in turn.
+function threadPaths(cells) {
+  const n = (v) => v.toFixed(2);
+  const start = (f) => `M ${f(14, 63)} C ${f(30, 62)} ${f(55, 56)} ${f(62, 44)}${loopD(f)}`;
+  const tail = (f) => ` C ${f(84, 71)} ${f(92, 66)} ${f(98, 62)}`;
+  const out = [start(fmt(place(cells[0])))];
   for (let i = 1; i < cells.length; i += 1) {
-    const [ex, ey] = place(cells[i - 1])(72, 78);
-    const [tx, ty] = place(cells[i])(62, 44);
-    const k = Math.hypot(tx - ex, ty - ey) / 60;
-    const n = (v) => v.toFixed(2);
-    d += ` C ${n(ex + 18 * k)} ${n(ey - 12 * k)} ${n(tx - 12 * k)} ${n(ty + 12 * k)} ${n(tx)} ${n(ty)}${loopD(fmt(place(cells[i])))}`;
+    const f = fmt(place(cells[i]));
+    if (cells[i].y > cells[i - 1].y + 1) {
+      out[out.length - 1] += tail(fmt(place(cells[i - 1])));
+      out.push(start(f));
+    } else {
+      const [ex, ey] = place(cells[i - 1])(72, 78);
+      const [tx, ty] = place(cells[i])(62, 44);
+      const k = Math.hypot(tx - ex, ty - ey) / 60;
+      out[out.length - 1] += ` C ${n(ex + 18 * k)} ${n(ey - 12 * k)} ${n(tx - 12 * k)} ${n(ty + 12 * k)} ${n(tx)} ${n(ty)}${loopD(f)}`;
+    }
   }
-  const fl = fmt(place(cells[cells.length - 1]));
-  return `${d} C ${fl(84, 71)} ${fl(92, 66)} ${fl(98, 62)}`;
+  out[out.length - 1] += tail(fmt(place(cells[cells.length - 1])));
+  return out;
 }
 
 function Shape({ shape }) {
@@ -120,7 +131,14 @@ export default function ErrorGame() {
         })}
         {thread && (
           <svg className="ett-line" viewBox="0 0 100 100" aria-hidden="true">
-            <path d={threadPath(thread)} pathLength="1" />
+            {threadPaths(thread).map((d, k, all) => (
+              <path
+                key={k}
+                d={d}
+                pathLength="1"
+                style={all.length > 1 ? { animationDuration: '450ms', animationDelay: `${k * 380}ms` } : undefined}
+              />
+            ))}
           </svg>
         )}
       </div>
