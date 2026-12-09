@@ -326,7 +326,7 @@ const SidebarCta = ({ theme }) => {
         Get appointments booked &amp; paid — start free today
       </h3>
       <p className="mt-2 text-sm leading-relaxed" style={{ color: BODY_DIM }}>
-        Publish your services, share one link and get paid at 0% commission.
+        Publish your services, share one link and get paid, with 0% platform commission on Pro.
       </p>
       <button type="button" onClick={signup} disabled={loading}
         className="btn mt-5 flex w-full items-center justify-center rounded-full py-3 text-sm font-semibold transition-opacity hover:opacity-90 disabled:opacity-50"
@@ -557,7 +557,7 @@ const BlogPost = () => {
               Want this for your own bookings?
             </h2>
             <p className="mx-auto mt-3 max-w-md text-sm sm:text-base" style={{ color: tt.soft }}>
-              Set up your page, sync your calendar, and start getting paid at 0% commission.
+              Set up your page, sync your calendar, and start getting paid, with 0% platform commission on Pro.
             </p>
             <Link to="/become-a-host"
               className="btn mt-6 inline-flex items-center px-6 py-3 text-sm font-semibold transition-transform hover:no-underline"

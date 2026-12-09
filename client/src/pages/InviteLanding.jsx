@@ -102,7 +102,7 @@ const TRUST = [
 ];
 
 const FAQS = [
-  { q: 'Is Meeticulous really free?', a: 'Yes. The free plan has no time limit — you pay a 9% commission only when you get paid. Upgrade to 0% appointment commission once you’re booking regularly.' },
+  { q: 'Is Meeticulous really free?', a: 'Yes. The free plan has no time limit — you pay a 9% commission only when you get paid. Upgrade to Pro for 0% appointment commission once you’re booking regularly.' },
   { q: 'Can clients pay while booking?', a: 'Yes — that’s the point. Clients pay via UPI, card or netbanking at checkout, so you’re paid before the session starts.' },
   { q: 'Do clients need an account?', a: 'No. Clients book and pay without creating an account.' },
   { q: 'Can I connect Google Calendar?', a: 'Yes. Two-way sync keeps your availability accurate and adds Meet links to online bookings automatically.' },
@@ -298,7 +298,7 @@ export default function InviteLanding() {
             Simple, <span className="text-primary-cta">honest</span> pricing
           </h2>
           <p className="mx-auto mb-10 max-w-[560px] text-center text-neutral-500">
-            Start free. Upgrade only when you're earning enough that 0% commission beats the 9%.
+            Start free. Upgrade to Pro only when you're earning enough that its 0% commission beats the 9%.
           </p>
           <PricingCards />
         </div>

@@ -204,7 +204,7 @@ const Changelog = () => {
             Want all of this for your bookings?
           </h2>
           <p className="mx-auto mt-2 max-w-md text-sm text-ink/70">
-            Set up your page, sync your calendar and start getting paid — at 0% commission.
+            Set up your page, sync your calendar and start getting paid — with 0% platform commission on Pro.
           </p>
           <Link to="/become-a-host" className="mt-btn mt-5 hover:no-underline">
             Become a host
