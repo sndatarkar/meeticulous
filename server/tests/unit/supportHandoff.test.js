@@ -6,6 +6,10 @@ jest.mock('../../services/supportChatService', () => ({
   postMessage: jest.fn(), escalate: jest.fn(),
 }));
 jest.mock('../../services/botService', () => ({ getRecentMessages: jest.fn() }));
+const mockOwner = { session_ref: 'u1' };
+jest.mock('../../config/supabase', () => ({
+  supabaseAdmin: { from: () => ({ select: () => ({ eq: () => ({ maybeSingle: () => Promise.resolve({ data: mockOwner, error: null }) }) }) }) },
+}));
 
 const chat = require('../../services/supportChatService');
 const bot = require('../../services/botService');
@@ -16,6 +20,7 @@ const CONV = '11111111-2222-3333-4444-555555555555';
 
 beforeEach(() => {
   jest.clearAllMocks();
+  mockOwner.session_ref = 'u1';
   process.env.CLIENT_URL = 'https://meeticulous.test';
   chat.findActiveThread.mockResolvedValue(null);
   chat.createThread.mockResolvedValue({ id: 't9', reference: 'SUP-T9', status: 'bot' });
@@ -85,4 +90,18 @@ test('a failed transcript import still hands over', async () => {
   const ack = await routeWidgetHandoff({ identity: host, conversationId: CONV, question: 'q' });
   expect(chat.escalate).toHaveBeenCalled();
   expect(ack.channel).toBe('chat');
+});
+
+// Review fixes (P1b final review).
+test('escalate that did not reach waiting (silent status-write failure) → null, so the caller falls back', async () => {
+  chat.escalate.mockResolvedValue({ id: 't9', status: 'bot' });
+  expect(await routeWidgetHandoff({ identity: host, conversationId: CONV, question: 'q' })).toBeNull();
+});
+
+test("never copies a widget conversation that isn't the caller's", async () => {
+  mockOwner.session_ref = 'someone-else';
+  const ack = await routeWidgetHandoff({ identity: host, conversationId: CONV, question: 'q' });
+  expect(bot.getRecentMessages).not.toHaveBeenCalled();
+  expect(chat.importMessages).not.toHaveBeenCalled();
+  expect(ack.channel).toBe('chat'); // the handoff itself still happens
 });

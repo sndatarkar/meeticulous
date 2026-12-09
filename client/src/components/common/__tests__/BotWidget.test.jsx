@@ -2,7 +2,7 @@ import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import BotWidget from '../BotWidget';
-import { streamBot, sendBotFeedback, botEscalateRating } from '../../../services/api';
+import { streamBot, sendBotFeedback, botEscalateRating, botEscalateHandoff } from '../../../services/api';
 
 // The widget now streams over SSE via streamBot(payload, { onDelta, onDone }).
 vi.mock('../../../services/api', () => ({
@@ -11,6 +11,7 @@ vi.mock('../../../services/api', () => ({
   botEscalateSendOtp: vi.fn().mockResolvedValue({ data: { ok: true } }),
   botEscalateVerifyOtp: vi.fn().mockResolvedValue({ data: { ok: true, reference: 'CHAT-123456', escalationId: 'e-1' } }),
   botEscalateRating: vi.fn().mockResolvedValue({ data: { ok: true } }),
+  botEscalateHandoff: vi.fn(),
 }));
 
 // Markdown renders <Link>, so the widget must sit inside a router.
@@ -112,6 +113,33 @@ describe('BotWidget', () => {
     expect(screen.getByText('SUP-T9')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /rate 1 of 5/i })).not.toBeInTheDocument();
     expect(screen.queryByText(/contact you/i)).not.toBeInTheDocument();
+  });
+
+  // Review fix: the manual link must route a logged-in user into Help chat too.
+  const answerOnce = () => streamBot.mockImplementation(async (_p, { onDelta, onDone }) => {
+    onDelta('Payouts settle in two days.');
+    onDone({ escalate: false, cited_sources: [], conversationId: '11111111-2222-3333-4444-555555555555', messageId: 'm6' });
+  });
+
+  it('manual "talk to a person" while logged in lands in Help chat', async () => {
+    answerOnce();
+    botEscalateHandoff.mockResolvedValue({ data: { needsContact: false, reference: 'SUP-T7', channel: 'chat', chatUrl: 'https://x/dashboard/chat?thread=t7' } });
+    renderWidget();
+    open();
+    ask('where is my payout');
+    fireEvent.click(await screen.findByRole('button', { name: /talk to a person/i }));
+    expect(await screen.findByText(/the team will reply in your Help chat/i)).toBeInTheDocument();
+    expect(botEscalateHandoff).toHaveBeenCalledWith(expect.objectContaining({ question: 'where is my payout', conversationId: '11111111-2222-3333-4444-555555555555' }));
+  });
+
+  it('manual "talk to a person" while anonymous asks how to contact them', async () => {
+    answerOnce();
+    botEscalateHandoff.mockResolvedValue({ data: { needsContact: true } });
+    renderWidget();
+    open();
+    ask('where is my payout');
+    fireEvent.click(await screen.findByRole('button', { name: /talk to a person/i }));
+    expect(await screen.findByRole('button', { name: /continue with whatsapp/i })).toBeInTheDocument();
   });
 
   it('collects an emoji rating after the handoff, then offers ticket tracking', async () => {
