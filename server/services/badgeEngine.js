@@ -101,7 +101,7 @@ const evaluateBadge = (snapshot, badge, rules) => {
 };
 
 /**
- * Login email + verified business email (v3.240). Before v3.240 the business
+ * Login email + verified business email (v3.241). Before v3.241 the business
  * columns are missing: fall back to the login email alone.
  */
 const loadProfileEmails = async (ids) => {
