@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { getSupabase } from '../services/supabaseClient';
+import { getRealtime } from '../services/supabaseClient';
 import { getNotificationChannel } from '../services/api';
 
 // Live in-app notifications: subscribe to the recipient's realtime topic and call
@@ -22,7 +22,7 @@ export default function useLiveNotifications(userId, onPing) {
       try { ({ data: { topic } = {} } = await getNotificationChannel()); }
       catch { return; } // no channel → the poll + focus fallbacks below still cover it
       if (cancelled || !topic) return;
-      const sb = await getSupabase();
+      const sb = await getRealtime();
       if (cancelled) return;
       chan = sb
         .channel(topic)
@@ -47,7 +47,7 @@ export default function useLiveNotifications(userId, onPing) {
       cancelled = true;
       clearInterval(poll);
       window.removeEventListener('focus', onFocus);
-      if (chan) getSupabase().then((sb) => sb.removeChannel(chan)).catch(() => {});
+      if (chan) getRealtime().then((sb) => sb.removeChannel(chan)).catch(() => {});
     };
   }, [userId, onPing]);
 }

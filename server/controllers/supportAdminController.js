@@ -9,6 +9,7 @@ const context = require('../services/supportContextService');
 const { personaFor, introMessage } = require('../config/supportAgents');
 const { REASONS, isValidReason } = require('../config/supportReasons');
 const { computeInsights } = require('../services/supportInsightsService');
+const notify = require('../services/supportNotify');
 
 // Real admin id — used for attribution, the 'mine' filter, and audit. Never shown
 // to the customer.
@@ -67,6 +68,8 @@ const reply = async (req, res) => {
       senderId: adminId(req), senderName: persona(req),
       body: req.body?.body,
     });
+    // Tell the customer (bell + email). Fire-and-forget: never delays or fails the reply.
+    notify.notifyHostOfReply(thread, msg).catch(() => {});
     res.status(201).json(msg);
   } catch (e) { safeError(res, e); }
 };
@@ -101,6 +104,10 @@ const assign = async (req, res) => {
       });
     }
     res.json({ thread: updated });
+    // AI brief for the agent (audit M11) — after the response, never blocking it.
+    // Lazy require keeps the bot stack off this module's load path.
+    Promise.resolve().then(() => require('../services/supportBrief').refreshBrief(updated || thread))
+      .catch((e) => console.error('support brief on assign failed', thread.id, e.message));
   } catch (e) { safeError(res, e); }
 };
 
@@ -111,9 +118,19 @@ const resolve = async (req, res) => {
     if (!isValidReason(rc)) return res.status(400).json({ message: 'A valid reason code is required to resolve' });
     const thread = await chat.getThread(req.params.id);
     if (!thread) return res.status(404).json({ message: 'Thread not found' });
+    // Never close on the host's unanswered message by accident (audit B9): if the
+    // last real turn is theirs, ask the agent to confirm (client re-sends force:true).
+    // Tithi or an agent having the last word doesn't block; system notes are skipped.
+    if (req.body?.force !== true) {
+      const turns = (await chat.listMessages(thread.id)).filter((m) => ['user', 'admin', 'bot'].includes(m.sender));
+      if (turns.length && turns[turns.length - 1].sender === 'user') {
+        return res.status(409).json({ code: 'HOST_SPOKE_LAST', message: 'The host spoke last. Resolve anyway?' });
+      }
+    }
     await chat.setReasonCode(thread.id, rc); // best-effort, never blocks resolve
     await chat.postMessage({ threadId: thread.id, sender: 'system', body: 'This conversation was marked resolved.' });
     const updated = await chat.resolve(thread.id);
+    notify.notifyHostResolved(thread).catch(() => {});
     res.json({ thread: updated });
   } catch (e) { safeError(res, e); }
 };
