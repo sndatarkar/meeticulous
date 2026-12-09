@@ -551,7 +551,7 @@ async function hydrateComments(rows, viewerId) {
 // (a ban doesn't recompute is_indexable). ponytail: one query, capped by PostgREST max-rows;
 // page with .range() once the community outgrows a single sitemap fetch.
 const listIndexableRows = async () => (await run(db('community_posts')
-  .select('kind, slug, author_id, last_activity_at').eq('status', 'visible').eq('is_indexable', true)
+  .select('kind, slug, author_id, space_id, last_activity_at').eq('status', 'visible').eq('is_indexable', true)
   .order('last_activity_at', { ascending: false }))) || [];
 
 // Topic tags with their use_count, most-used first. Soft-fails to [] if the

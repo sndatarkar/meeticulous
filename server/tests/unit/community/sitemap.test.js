@@ -37,13 +37,14 @@ function setup({ flag = true, missing = false } = {}) {
   const err = missing ? { code: '42P01', message: 'relation "community_posts" does not exist' } : null;
   db.on('community_posts', () => (err ? { data: null, error: err } : {
     data: [
-      { kind: 'thread', slug: 'pricing-ab12', author_id: 'ok', last_activity_at: '2026-11-02T09:30:00.000Z' },
-      { kind: 'post', slug: 'hello-cd34', author_id: BAD, last_activity_at: '2026-11-01T09:30:00.000Z' },
-      { kind: 'post', slug: 'loved-ef56', author_id: null, last_activity_at: '2026-10-30T07:00:00.000Z' },
+      { kind: 'thread', slug: 'pricing-ab12', author_id: 'ok', space_id: 's1', last_activity_at: '2026-11-02T09:30:00.000Z' },
+      { kind: 'post', slug: 'hello-cd34', author_id: BAD, space_id: 's2', last_activity_at: '2026-11-01T09:30:00.000Z' },
+      { kind: 'post', slug: 'loved-ef56', author_id: null, space_id: 's1', last_activity_at: '2026-10-30T07:00:00.000Z' },
+      { kind: 'thread', slug: 'tips-gh78', author_id: 'ok', space_id: 's1', last_activity_at: '2026-10-29T07:00:00.000Z' },
     ],
     error: null,
   }));
-  db.on('community_spaces', () => (err ? { data: null, error: err } : { data: [{ id: 's1', key: 'help', is_active: true }], error: null }));
+  db.on('community_spaces', () => (err ? { data: null, error: err } : { data: [{ id: 's1', key: 'help', is_active: true }, { id: 's2', key: 'general', is_active: true }], error: null }));
   db.on('community_hashtags', () => (err ? { data: null, error: err } : { data: [{ tag: 'pricing', use_count: 5 }, { tag: 'rare', use_count: 1 }], error: null }));
   db.on('community_members', () => ({ data: [{ user_id: BAD }], error: null }));
   db.on('profiles', () => ({ data: [], error: null }));
@@ -71,11 +72,12 @@ describe('communityEntries', () => {
 });
 
 describe('fetchCommunity', () => {
-  test('indexable items minus banned authors, plus active spaces (no tag hubs: SEO-001)', async () => {
+  test('indexable items minus banned authors, plus active spaces with 3+ of them (no tag hubs: SEO-001)', async () => {
     setup();
     const rows = await fetchCommunity();
     // spaces, then items minus banned. Tag hubs are not listed (no prerender renderer for them).
-    expect(rows.map((r) => r.slug || r.key || r.tag)).toEqual(['help', 'pricing-ab12', 'loved-ef56']);
+    // 'general' has only a banned author's post left: thin, so noindex and not sitemapped.
+    expect(rows.map((r) => r.slug || r.key || r.tag)).toEqual(['help', 'pricing-ab12', 'loved-ef56', 'tips-gh78']);
   });
 
   test('flag off -> empty, and the community table is never read', async () => {
