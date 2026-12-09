@@ -484,7 +484,7 @@ export default function AnalyticsFeature() {
   });
 
   return (
-    <main className="overflow-x-clip bg-white text-ink">
+    <div className="overflow-x-clip bg-white text-ink">
       <Seo
         title={seo.title}
         description={seo.description}
@@ -753,6 +753,6 @@ export default function AnalyticsFeature() {
           ))}
         </nav>
       </section>
-    </main>
+    </div>
   );
 }

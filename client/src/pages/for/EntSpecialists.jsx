@@ -434,7 +434,7 @@ export default function EntSpecialists() {
   };
 
   return (
-    <main className="overflow-x-clip bg-white text-[color:var(--ca-ink)]" style={styleVars}>
+    <div className="overflow-x-clip bg-white text-[color:var(--ca-ink)]" style={styleVars}>
       <style>{`
         @keyframes ent-eqpulse { 0%,100%{transform:scaleY(0.78)} 50%{transform:scaleY(1)} }
         .eq-bar { transform-box: fill-box; transform-origin: bottom; animation: ent-eqpulse 1.8s ease-in-out infinite; }
@@ -811,6 +811,6 @@ export default function EntSpecialists() {
           </div>
         </div>
       </footer>
-    </main>
+    </div>
   );
 }

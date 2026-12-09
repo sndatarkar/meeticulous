@@ -16,7 +16,7 @@ export default function CommunityTeam() {
   useEffect(() => { document.title = 'Meet the team — Meeticulous Community'; }, []);
 
   return (
-    <main className="min-h-screen bg-cream text-ink">
+    <div className="min-h-screen bg-cream text-ink">
       <div className="mx-auto max-w-5xl px-5 py-12 lg:py-16">
         <header className="flex flex-col gap-3">
           <p className="mt-overline text-faint">Meeticulous Circle</p>
@@ -52,6 +52,6 @@ export default function CommunityTeam() {
           ))}
         </div>
       </div>
-    </main>
+    </div>
   );
 }

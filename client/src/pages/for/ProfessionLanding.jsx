@@ -310,7 +310,7 @@ function ProfessionLandingV1() {
   };
 
   return (
-    <main className="overflow-x-clip bg-white text-[color:var(--lp-primary)]" style={styleVars}>
+    <div className="overflow-x-clip bg-white text-[color:var(--lp-primary)]" style={styleVars}>
       <Seo
         title={seo.title}
         description={seo.description}
@@ -342,7 +342,7 @@ function ProfessionLandingV1() {
                 <Reveal as="p" className="text-xs font-semibold uppercase tracking-[0.22em]" style={{ color: 'var(--lp-accent-cta)' }}>
                   {hero.eyebrow}
                 </Reveal>
-                <Reveal as="h1" delay={0.05} className="mt-4 text-[clamp(1.5rem,3.6vw,2.5rem)] font-bold leading-[1.1] tracking-[-0.02em] text-neutral-900">
+                <Reveal instant as="h1" delay={0.05} className="mt-4 text-[clamp(1.5rem,3.6vw,2.5rem)] font-bold leading-[1.1] tracking-[-0.02em] text-neutral-900">
                   {hero.headline}{' '}
                   <span style={{ color: 'var(--lp-accent-cta)' }}>{hero.headlineAccent}</span>{' '}
                   {hero.headlineTail}
@@ -380,7 +380,7 @@ function ProfessionLandingV1() {
             <Reveal as="p" className="text-xs font-semibold uppercase tracking-[0.22em]" style={{ color: 'var(--lp-accent)' }}>
               {hero.eyebrow}
             </Reveal>
-            <Reveal as="h1" delay={0.05} className="mt-5 text-[clamp(2rem,5.4vw,3.6rem)] font-bold leading-[1.08] tracking-[-0.02em] text-white">
+            <Reveal instant as="h1" delay={0.05} className="mt-5 text-[clamp(2rem,5.4vw,3.6rem)] font-bold leading-[1.08] tracking-[-0.02em] text-white">
               {hero.headline}{' '}
               <span className="italic" style={{ color: 'var(--lp-accent)' }}>{hero.headlineAccent}</span>{' '}
               {hero.headlineTail}
@@ -678,6 +678,6 @@ function ProfessionLandingV1() {
       </section>
 
       <ForFooter madeFor={madeFor} label={label} />
-    </main>
+    </div>
   );
 }

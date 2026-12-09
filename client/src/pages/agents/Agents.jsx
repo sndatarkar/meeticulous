@@ -23,7 +23,7 @@ export default function Agents() {
   }), []);
 
   return (
-    <main className="agents-page" ref={fieldRef}>
+    <div className="agents-page" ref={fieldRef}>
       <Seo
         title="Meet the Meeticulous Agents — Pal, Rupy, Ankur & Tara"
         description="Pal books, Rupy collects payments, Ankur follows up on WhatsApp and Tara reads your numbers. Watch the four Meeticulous agents claim the page."
@@ -36,6 +36,6 @@ export default function Agents() {
         <div className="agents-bar" ref={barRef} />
         <div className="agents-legend" ref={legendRef} />
       </aside>
-    </main>
+    </div>
   );
 }

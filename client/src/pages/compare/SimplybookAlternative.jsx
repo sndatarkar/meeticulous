@@ -295,7 +295,7 @@ const SimplybookAlternative = () => {
   }, []);
 
   return (
-    <main className="overflow-x-clip bg-white text-[color:var(--navy)]" style={THEME}>
+    <div className="overflow-x-clip bg-white text-[color:var(--navy)]" style={THEME}>
       <Seo
         title={SEO.title}
         description={SEO.description}
@@ -577,7 +577,7 @@ const SimplybookAlternative = () => {
           </p>
         </div>
       </section>
-    </main>
+    </div>
   );
 };
 

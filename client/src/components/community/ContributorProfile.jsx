@@ -93,7 +93,7 @@ export default function ContributorProfile({ data }) {
   ];
 
   return (
-    <main className="min-h-screen bg-cream text-ink">
+    <div className="min-h-screen bg-cream text-ink">
       <div className="mx-auto max-w-6xl px-5 py-8 lg:py-10">
        <div className="grid gap-6 lg:grid-cols-[55fr_45fr] lg:items-start">
         {/* LEFT — the whole profile card */}
@@ -249,6 +249,6 @@ export default function ContributorProfile({ data }) {
           </form>
         </Dialog>
       )}
-    </main>
+    </div>
   );
 }

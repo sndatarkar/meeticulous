@@ -98,7 +98,7 @@ const NoShowCalculator = () => {
         })}
       />
 
-      <main className="mx-auto max-w-4xl px-5 py-14 sm:px-8">
+      <div className="mx-auto max-w-4xl px-5 py-14 sm:px-8">
         <nav className="mb-6 text-sm text-neutral-500">
           <Link to="/tools" className="hover:text-ink">Tools</Link> <span aria-hidden>→</span> No-Show Cost Calculator
         </nav>
@@ -171,7 +171,7 @@ const NoShowCalculator = () => {
           Also try the <Link to="/tools/gst-calculator" className="text-primary hover:underline">GST calculator</Link> and the{" "}
           <Link to="/earnings-calculator" className="text-primary hover:underline">earnings calculator</Link>.
         </p>
-      </main>
+      </div>
     </div>
   );
 };
