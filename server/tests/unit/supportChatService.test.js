@@ -93,7 +93,8 @@ test('escalate sets status waiting and broadcasts a status event', async () => {
 
 test('re-escalating the same thread emails once (throttled per-thread)', async () => {
   const row = { data: { id: 't1', status: 'waiting', reference: 'SUP-1' } };
-  supabaseAdmin.from.mockReturnValueOnce(makeChain(row)).mockReturnValueOnce(makeChain(row));
+  // per escalate: setStatus update, then the first_waiting_at lifecycle stamp
+  supabaseAdmin.from.mockReturnValueOnce(makeChain(row)).mockReturnValueOnce(makeChain({})).mockReturnValueOnce(makeChain(row)).mockReturnValueOnce(makeChain({}));
   await chat.escalate('t1', 'first');
   await chat.escalate('t1', 'again');
   expect(sendEmail).toHaveBeenCalledTimes(1);

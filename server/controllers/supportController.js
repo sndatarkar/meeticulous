@@ -210,6 +210,10 @@ async function postHostMessage(thread, req) {
     if (reopenedToTeam) {
       await chat.setStatus(thread.id, 'waiting', { sla_waiting_since: new Date().toISOString() });
       thread.status = 'waiting';
+      // Reopen lifecycle (audit M2) — best-effort, off the reply path.
+      Promise.resolve().then(() => chat.stampThread(thread.id, {
+        reopened_at: new Date().toISOString(), reopen_count: (thread.reopen_count || 0) + 1,
+      })).catch(() => {});
     } else {
       await chat.setStatus(thread.id, 'bot');
       thread.status = 'bot';
@@ -279,6 +283,10 @@ const escalateThread = async (req, res) => {
   try {
     const thread = await chat.getThread(req.params.id);
     if (!owns(thread, req.user)) return res.status(404).json({ message: 'Thread not found' });
+    // Already handed off: a double-tap / retry must not post a second note or re-escalate.
+    if (thread.status === 'waiting' || thread.status === 'assigned') {
+      return res.json({ thread: hostView(thread), open: supportHours.isOpen() });
+    }
     const summary = (req.body?.summary || '').trim() || null;
     // Intake category (audit U3) → priority + team in the inbox. Best-effort: an
     // unknown value is ignored and a write failure (pre-v3.238) never blocks the handoff.
@@ -311,8 +319,7 @@ const hours = (req, res) => res.json({
 // badge. Read-only: never creates a thread. { count, thread_id }.
 const unread = async (req, res) => {
   try {
-    const thread = await chat.getOpenThread({ userId: req.user?.id, guestPhone: req.user?.phone });
-    res.json({ count: thread?.user_unread || 0, thread_id: thread?.id || null });
+    res.json(await chat.unreadSummary({ userId: req.user?.id, guestPhone: req.user?.phone }));
   } catch (e) { safeError(res, e); }
 };
 
@@ -321,6 +328,7 @@ const rateThread = async (req, res) => {
   try {
     const thread = await chat.getThread(req.params.id);
     if (!owns(thread, req.user)) return res.status(404).json({ message: 'Thread not found' });
+    if (thread.status !== 'resolved') return res.status(409).json({ message: 'You can rate a conversation once it is resolved.' });
     const updated = await chat.setRating(thread.id, req.body?.rating);
     if (!updated) return res.status(400).json({ message: 'Rating must be 1–5.' });
     res.json({ thread: hostView(updated) });
