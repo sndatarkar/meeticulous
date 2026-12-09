@@ -215,4 +215,26 @@ describe('SupportChat', () => {
       expect(screen.getByRole('button', { name: /unmute message sounds/i })).toBeInTheDocument();
     });
   });
+
+  it('a poll kick while a poll request is in flight never starts a second polling loop', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    const { getSupportMessages } = await import('../services/api');
+    render(<SupportChat />);
+    await waitFor(() => expect(screen.getByText('Hi, I am Tithi')).toBeInTheDocument());
+    let release;
+    getSupportMessages.mockImplementationOnce(() => new Promise((r) => { release = r; }));
+    await act(async () => { await vi.advanceTimersByTimeAsync(10050); }); // first tick — left in flight
+    expect(getSupportMessages).toHaveBeenCalledTimes(1);
+    fireEvent.change(screen.getByLabelText('Message'), { target: { value: 'still there?' } });
+    fireEvent.click(screen.getByLabelText('Send')); // Tithi now due → kicks the poll
+    await waitFor(() => expect(screen.getByText('still there?')).toBeInTheDocument());
+    const typing = { data: { thread: { id: 't1', status: 'bot' }, messages: [{ id: 'm2', sender: 'user', body: 'still there?', created_at: '2026-08-25T10:01:00Z' }] } };
+    getSupportMessages.mockResolvedValue(typing);
+    await act(async () => { release(typing); await vi.advanceTimersByTimeAsync(0); });
+    const before = getSupportMessages.mock.calls.length;
+    await act(async () => { await vi.advanceTimersByTimeAsync(9000); }); // 3 fast ticks for ONE loop
+    expect(getSupportMessages.mock.calls.length - before).toBeLessThanOrEqual(3);
+    getSupportMessages.mockReset();
+    getSupportMessages.mockResolvedValue({ data: { thread: { id: 't1', status: 'bot' }, messages: [] } });
+  });
 });
