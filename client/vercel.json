@@ -26,6 +26,46 @@
       "statusCode": 301
     },
     {
+      "source": "/features",
+      "destination": "/appointment-booking-software",
+      "statusCode": 301
+    },
+    {
+      "source": "/for",
+      "destination": "/solutions",
+      "statusCode": 301
+    },
+    {
+      "source": "/get-in-touch",
+      "destination": "/contact",
+      "statusCode": 301
+    },
+    {
+      "source": "/register",
+      "destination": "/become-a-host",
+      "statusCode": 301
+    },
+    {
+      "source": "/my-bookings",
+      "destination": "/user/my-bookings",
+      "statusCode": 301
+    },
+    {
+      "source": "/profile",
+      "destination": "/user/profile",
+      "statusCode": 301
+    },
+    {
+      "source": "/reviews",
+      "destination": "/user/reviews",
+      "statusCode": 301
+    },
+    {
+      "source": "/loyalty",
+      "destination": "/user/loyalty",
+      "statusCode": 301
+    },
+    {
       "source": "/blogs",
       "destination": "/blog",
       "statusCode": 301

@@ -33,10 +33,14 @@ const REASONS = [
   ['product_bug',         'Product bug / error',             'product',  'product'],
   ['how_to',              'How-to / guidance',               'guidance', 'expected'],
   ['other',               'Other',                           'other',    'unknown'],
+  // Stamped by the auto-close job (no human tagged it): never counts as coverage or product-caused.
+  ['auto_closed',         'Auto-closed (no reply)',          'other',    'auto'],
 ].map(([code, label, category, type]) => ({ code, label, category, type }));
 
 const BY_CODE = Object.fromEntries(REASONS.map((r) => [r.code, r]));
 const isValidReason = (code) => typeof code === 'string' && Object.prototype.hasOwnProperty.call(BY_CODE, code);
+// A code a person may pick: valid and not one the system stamps itself (auto).
+const isManualReason = (code) => isValidReason(code) && BY_CODE[code].type !== 'auto';
 // Conversations we could have prevented with a better product/UX.
 const isProductCaused = (code) => ['product', 'ux'].includes(BY_CODE[code]?.type);
 
@@ -64,4 +68,4 @@ function suggestReason(text) {
   return null;
 }
 
-module.exports = { REASONS, BY_CODE, isValidReason, isProductCaused, suggestReason };
+module.exports = { REASONS, BY_CODE, isValidReason, isManualReason, isProductCaused, suggestReason };

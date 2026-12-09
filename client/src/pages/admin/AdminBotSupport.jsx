@@ -9,6 +9,7 @@ import NeedsAnswerPage from './bolt/NeedsAnswerPage';
 import FaqsPage from './bolt/FaqsPage';
 import AutoSavedPage from './bolt/AutoSavedPage';
 import EscalationsPage from './bolt/EscalationsPage';
+import HoursPage from './bolt/HoursPage';
 
 const PAGES = [
   ['stats', 'Stats', StatsPage],
@@ -16,6 +17,7 @@ const PAGES = [
   ['faqs', 'FAQs', FaqsPage],
   ['auto-saved', 'Auto-saved', AutoSavedPage],
   ['escalations', 'Escalations', EscalationsPage],
+  ['hours', 'Hours & holidays', HoursPage],
 ];
 
 export default function AdminBotSupport() {

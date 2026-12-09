@@ -6,6 +6,7 @@ import { getManageBooking, cancelManageBooking, payManageBooking, verifyPayment 
 import loadRazorpay from "../utils/loadRazorpay";
 import PetalSpinner from "../components/common/PetalSpinner";
 import Seo from "../components/common/Seo";
+import { toastError } from '../utils/toastError';
 
 // /manage-booking/:token — public, token-authorized self-service for anonymous
 // (no-session) guests (MF3 #516). View + cancel exactly one booking. Reschedule
@@ -102,7 +103,7 @@ export default function ManageBooking() {
       if (err.response?.data?.code === "BILLING_STATE_REQUIRED") {
         toast.error("We need your billing state to issue the invoice — please finish from your original booking link.");
       } else {
-        toast.error(err.response?.data?.message || "Couldn't start payment. Please try again.");
+        toastError(err, "Couldn't start payment. Please try again.");
       }
     }
   };
@@ -115,7 +116,7 @@ export default function ManageBooking() {
       setBooking(data);
       toast.success("Booking cancelled");
     } catch (err) {
-      toast.error(err.response?.data?.message || "Could not cancel. Please try again or contact support.");
+      toastError(err, "Could not cancel. Please try again or contact support.");
     } finally {
       setCancelling(false);
     }

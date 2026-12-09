@@ -53,6 +53,7 @@ import ToolLogo from './toolLogos';
 import razorpayLogo from '../enterprise-v2/assets/logo/razorpay.png';
 import OperatorCredit from '../../components/common/OperatorCredit';
 import PageGuides from '../../components/common/PageGuides';
+import PageByline from '../../components/common/PageByline';
 import ForFaqIntro from '../../components/common/ForFaqIntro';
 
 const START = '/become-a-host';      // real host signup funnel
@@ -289,8 +290,8 @@ export default function Veterinarians() {
 
   const canonical = `${SITE_URL}/for/veterinarians`;
   const seo = {
-    title: 'Appointment Booking Software for Veterinarians & Pet Clinics | Meeticulous',
-    description: 'Meeticulous is appointment booking software for veterinarians and pet clinics in India. Let pet parents book consultations and vaccinations online — fees collected upfront, WhatsApp reminders, 0% commission on Pro. Start free.',
+    title: 'Appointment Booking for Vet & Pet Clinics | Meeticulous',
+    description: 'Appointment booking software for veterinarians and pet clinics in India. Pet parents book consultations and vaccinations online. 0% commission on Pro.',
     keywords: 'appointment booking software for veterinarians, pet clinic scheduling software india, book vet appointment online, pet vaccination booking, pet vaccination reminder software, veterinary appointment app india, veterinary clinic booking page, animal clinic appointment system',
     ogTitle: 'Your clinic runs on appointments. Let Meeticulous schedule them.',
     ogDescription: 'Pet parents book consultations and vaccinations, pay upfront and get WhatsApp reminders — automatically. A friendly booking page for vets and pet clinics in India.',
@@ -642,7 +643,7 @@ export default function Veterinarians() {
                   <div className="font-heading text-lg font-bold">{PREMIUM_PLAN.name}</div>
                   <span className="rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide" style={{ background: 'color-mix(in srgb, var(--ca-accent) 18%, white)', color: 'var(--ca-ink)' }}>Recommended</span>
                 </div>
-                <p className="mt-1 text-sm text-slate-500">0% Meeticulous platform commission. Automate the rest.</p>
+                <p className="mt-1 text-sm text-slate-500">0% Meeticulous platform commission on Pro. Automate the rest.</p>
                 <div className="mt-6 flex items-end gap-1">
                   <span className="pb-1.5 text-2xl font-bold" style={{ color: 'var(--ca-primary)' }}>₹</span>
                   <span className="font-heading text-5xl font-extrabold tracking-tight" style={{ color: 'var(--ca-primary)' }}>{yearly ? Math.round(PREMIUM_PLAN.yearly / 12) : PREMIUM_PLAN.monthly}</span>
@@ -712,6 +713,7 @@ export default function Veterinarians() {
       </section>
 
       {/* ═══════════════ 11 · FAQ (two-column accordion) ═══════════════ */}
+      <PageByline />
       <PageGuides />
 
       <section id="faq" className="px-5 py-20 sm:px-8 lg:py-28" style={{ background: 'var(--ca-grey)' }}>

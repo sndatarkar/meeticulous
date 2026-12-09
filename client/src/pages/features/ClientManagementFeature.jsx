@@ -46,6 +46,7 @@ import { SITE_URL, professionGraphJsonLd } from '../../utils/seo';
 import { FREE_PLAN, PREMIUM_PLAN } from '../../data/plans';
 import { TESTIMONIALS as ALL_TESTIMONIALS } from '../../data/testimonials';
 import PageGuides from '../../components/common/PageGuides';
+import PageByline from '../../components/common/PageByline';
 import FeatureFaq from '../../components/features/FeatureFaq';
 
 const START = '/become-a-host';
@@ -337,7 +338,7 @@ function PlanLens() {
     ['History, total spent and notes', `For those ${FREE_CRM_CLIENTS}`, 'For everyone'],
     ['CSV export', `Those ${FREE_CRM_CLIENTS}`, 'Your whole list'],
     ['Search, sort and Lapsed filter', 'Included', 'Included'],
-    ['Commission on bookings', '9%', '0% Meeticulous platform commission'],
+    ['Commission on bookings', '9%', '0% Meeticulous platform commission'], // Starter | Pro columns
     ['Price', '₹0', `₹${PREMIUM_PLAN.monthly}/mo or ₹${PREMIUM_PLAN.yearly.toLocaleString('en-IN')}/yr`],
   ];
 
@@ -669,6 +670,7 @@ export default function ClientManagementFeature() {
       )}
 
       {/* ═══════════════ 8 · FAQ (single-card accordion) ═══════════════ */}
+      <PageByline />
       <PageGuides titleSizeClassName="text-3xl sm:text-4xl" />
 
       <section id="faq" className="px-5 py-20 sm:px-8 lg:py-28" style={{ background: CREAM_DEEP }}>

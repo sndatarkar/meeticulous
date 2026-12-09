@@ -21,6 +21,7 @@ export const searchMentions = (q) => body(API.get('/community/mention-suggest', 
 export const updateCommunityPrefs = (patch) => body(API.patch('/community/prefs', patch));
 // A host's public activity feed → { posts, comments }. 404 = community gate closed.
 export const getAuthorActivity = (userId) => body(API.get(`/community/users/${encodeURIComponent(userId)}/activity`));
+export const getLinkPreview = (url) => body(API.get('/community/link-preview', { params: { url } }));
 
 // Writes (logged in; COMMUNITY_TERMS_REQUIRED until acceptTerms)
 export const acceptTerms = () => body(API.post('/community/terms'));
@@ -31,6 +32,7 @@ export const createComment = (itemId, payload) => body(API.post(`/community/item
 export const updateComment = (id, patch) => body(API.patch(`/community/comments/${id}`, patch));
 export const deleteComment = (id) => body(API.delete(`/community/comments/${id}`));
 export const acceptAnswer = (itemId, commentId) => body(API.post(`/community/items/${itemId}/accept`, { comment_id: commentId }));
+export const votePoll = (itemId, optionId) => body(API.post(`/community/items/${itemId}/vote`, { option_id: optionId }));
 export const like = (targetType, id) => body(API.post('/community/reactions', { target_type: targetType, target_id: id }));
 export const unlike = (targetType, id) => body(API.delete('/community/reactions', { data: { target_type: targetType, target_id: id } }));
 export const report = (payload) => body(API.post('/community/reports', payload));

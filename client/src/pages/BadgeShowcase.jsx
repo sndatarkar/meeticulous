@@ -4,6 +4,8 @@ import { getVendorBadges, getVendorBadgeDetail } from '../services/api';
 import Seo from '../components/common/Seo';
 import { SITE_URL } from '../utils/seo';
 import PetalSpinner from '../components/common/PetalSpinner';
+import ErrorPage from './ErrorPage';
+import TransientError from '../components/error/TransientError';
 
 /**
  * Public badge showcase — domain.com/:username/badges
@@ -72,13 +74,9 @@ const BadgeShowcase = () => {
     </div>
   );
 
-  if (notFound || !data) return (
-    <div className="min-h-screen flex flex-col items-center justify-center bg-canvas px-6 text-center">
-      <h1 className="text-2xl font-extrabold text-gray-900 mb-2">Page not found</h1>
-      <p className="text-sm text-gray-500 mb-6">This badge showcase doesn't exist.</p>
-      <Link to="/" className="text-maroon font-semibold text-sm hover:underline">← Back to Meeticulous</Link>
-    </div>
-  );
+  // Only a real 404 gets the noindex ErrorPage; anything else is a blip (see fetchError.js).
+  if (notFound) return <ErrorPage code={404} />;
+  if (!data) return <TransientError message="These badges didn’t load. Please try again." />;
 
   const { vendor, badges, total } = data;
 
@@ -88,6 +86,7 @@ const BadgeShowcase = () => {
         title={`${vendor.name} — Badges | Meeticulous`}
         description={`Badges and achievements earned by ${vendor.name} on Meeticulous.`}
         canonical={`${SITE_URL}/${username}/badges`}
+        robots="noindex,follow"
       />
       <div className="max-w-5xl mx-auto px-4 sm:px-6 py-10">
         {/* Header */}

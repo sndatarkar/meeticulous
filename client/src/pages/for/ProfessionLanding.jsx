@@ -22,8 +22,9 @@ import useLenis from '../../hooks/useLenis';
 import Seo from '../../components/common/Seo';
 import OperatorCredit from '../../components/common/OperatorCredit';
 import PageGuides from '../../components/common/PageGuides';
+import PageByline from '../../components/common/PageByline';
 import ErrorPage from '../ErrorPage';
-import { SITE_URL } from '../../utils/seo';
+import { SITE_URL, faqJsonLd } from '../../utils/seo';
 import { HERO_FACES } from '../../components/home/images';
 import { TESTIMONIALS } from '../../data/testimonials';
 import { FREE_PLAN, PAID_PLANS } from '../../data/plans';
@@ -280,15 +281,8 @@ function ProfessionLandingV1() {
       description: seo.description,
       url: canonical,
     },
-    {
-      '@context': 'https://schema.org',
-      '@type': 'FAQPage',
-      mainEntity: faq.map((f) => ({
-        '@type': 'Question',
-        name: f.q,
-        acceptedAnswer: { '@type': 'Answer', text: f.a },
-      })),
-    },
+    // FAQPage carries the founder byline (M-1); <PageByline /> shows it on the page.
+    faqJsonLd({ faqs: faq, reviewedUrl: canonical }),
     {
       '@context': 'https://schema.org',
       '@type': 'BreadcrumbList',
@@ -634,6 +628,7 @@ function ProfessionLandingV1() {
         </div>
       </section>
 
+      <PageByline />
       <PageGuides />
 
       {/* ════════════════ FAQ ════════════════ */}

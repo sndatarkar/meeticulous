@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { useAuth } from '../context/AuthContext';
-import { AUTHOR_URL, AUTHOR } from '../data/blogPosts';
+import { blogAuthor } from '../data/blogPosts';
 import { getBlogBySlug } from '../services/api';
 import { isNotFoundError } from '../utils/fetchError';
 import ErrorPage from './ErrorPage';
@@ -293,11 +293,13 @@ const ShareRow = ({ title }) => {
   );
 };
 
-const AuthorLink = ({ name, className, style }) => (
-  <a href={AUTHOR_URL} target="_blank" rel="noopener noreferrer" className={className} style={style}>
-    {name}
+// Byline: the founder links to his profile; any other stored author is plain text
+// (no borrowed profile link — blogAuthor in data/blogPosts.js, audit B-2).
+const AuthorLink = ({ author, className, style }) => (author?.url ? (
+  <a href={author.url} target="_blank" rel="noopener noreferrer" className={className} style={style}>
+    {author.name}
   </a>
-);
+) : <span style={style}>{author?.name || 'Meeticulous'}</span>);
 
 // ── Sticky promo rail (cal.com-style) ───────────────────────────────
 // Sits beside the article on lg+ and stays in view while reading (position:
@@ -324,7 +326,7 @@ const SidebarCta = ({ theme }) => {
         Get appointments booked &amp; paid — start free today
       </h3>
       <p className="mt-2 text-sm leading-relaxed" style={{ color: BODY_DIM }}>
-        Publish your services, share one link and get paid at 0% commission.
+        Publish your services, share one link and get paid, with 0% platform commission on Pro.
       </p>
       <button type="button" onClick={signup} disabled={loading}
         className="btn mt-5 flex w-full items-center justify-center rounded-full py-3 text-sm font-semibold transition-opacity hover:opacity-90 disabled:opacity-50"
@@ -454,7 +456,7 @@ const BlogPost = () => {
           imageHeight: cardDims.height,
           datePublished: post.published_at,
           dateModified: post.updated_at,
-          author: { ...AUTHOR, name: post.author || AUTHOR.name },
+          author: blogAuthor(post.author),
           breadcrumb: crumbs,
           // FAQPage only when the post actually shows the Q&A on the page —
           // structured data for content a reader can't see earns a manual action.
@@ -506,7 +508,7 @@ const BlogPost = () => {
                 <div>
                   <dt className="text-[11px] font-semibold uppercase tracking-wide" style={{ color: tt.faint }}>Author</dt>
                   <dd className="mt-1 text-[13px] font-semibold sm:text-sm">
-                    <AuthorLink name={post.author} className="underline decoration-from-font underline-offset-2 hover:opacity-80" style={{ color: tt.title }} />
+                    <AuthorLink author={blogAuthor(post.author)} className="underline decoration-from-font underline-offset-2 hover:opacity-80" style={{ color: tt.title }} />
                   </dd>
                 </div>
                 <div>
@@ -531,7 +533,7 @@ const BlogPost = () => {
             <div className="mt-14 flex flex-wrap items-center justify-between gap-4 border-t pt-6"
               style={{ borderColor: RULE }}>
               <p className="text-sm" style={{ color: BODY_DIM }}>
-                by <AuthorLink name={post.author} className="font-semibold underline decoration-from-font underline-offset-2 transition-opacity hover:opacity-80" style={{ color: ACCENT }} />
+                by <AuthorLink author={blogAuthor(post.author)} className="font-semibold underline decoration-from-font underline-offset-2 transition-opacity hover:opacity-80" style={{ color: ACCENT }} />
               </p>
               <ShareRow title={post.title} />
             </div>
@@ -555,7 +557,7 @@ const BlogPost = () => {
               Want this for your own bookings?
             </h2>
             <p className="mx-auto mt-3 max-w-md text-sm sm:text-base" style={{ color: tt.soft }}>
-              Set up your page, sync your calendar, and start getting paid at 0% commission.
+              Set up your page, sync your calendar, and start getting paid, with 0% platform commission on Pro.
             </p>
             <Link to="/become-a-host"
               className="btn mt-6 inline-flex items-center px-6 py-3 text-sm font-semibold transition-transform hover:no-underline"

@@ -7,7 +7,8 @@ import AuthMobilePattern from '../components/auth/AuthMobilePattern';
 import Seo from '../components/common/Seo';
 import ContinueWithLinkedIn, { useLinkedinEnabled } from '../components/ContinueWithLinkedIn';
 import { ogCard } from '../config/ogImages';
-import { SITE_URL } from '../utils/seo';
+import { SITE_URL, faqJsonLd } from '../utils/seo';
+import { PREMIUM_PLAN, STARTER_COMMISSION_PCT, PRO_COMMISSION_PCT, PLATFORM_FEE_INR, PLATFORM_FEE_FLOOR_INR } from '../data/plans';
 import { peekHeroSlug } from '../utils/heroSlug';
 import { savePlanIntent } from '../utils/planIntent';
 
@@ -72,6 +73,7 @@ const BecomeAHost = () => {
   };
 
   return (
+    <div className="w-full">
     <div className="relative grid h-[100dvh] w-full overflow-hidden lg:grid-cols-[1.05fr_1fr]">
       <AuthMobilePattern />
       <Seo
@@ -79,6 +81,7 @@ const BecomeAHost = () => {
         description="Start taking bookings in minutes. Create your Meeticulous host page, publish services, and get paid — sign up free with Google."
         canonical={`${SITE_URL}/become-a-host`}
         image={ogCard('become-a-host', 'png')}
+        jsonLd={faqJsonLd({ faqs: HOST_FAQS })}
       />
       {/* ── LEFT · crimson brand-art panel (lg+ only) ──────────────────────────── */}
       <AuthBrandPanel />
@@ -151,8 +154,112 @@ const BecomeAHost = () => {
         </div>
       </div>
     </div>
+    <HostPitch />
+    </div>
   );
 };
+
+// ── Below the sign-in: what a host gets, how it works, what it costs, FAQ ─────
+// Audit M-4: the page was a 111-word sign-in card. Every number comes from
+// data/plans.js (so it moves with pricing) or PaymentsFeature.jsx's payout rule;
+// nothing here is a stat or a promise the product doesn't keep. The FAQ is also
+// the page's FAQPage JSON-LD, so schema and visible text stay one source.
+const inr = (n) => `₹${Number(n).toLocaleString('en-IN')}`;
+
+const HOST_GETS = [
+  { title: 'Your own booking page', body: 'One link, meeticulous.com/yourname, that lists your services with their duration and price. Guests pick a free slot and book it themselves.' },
+  { title: 'Payments that reach your bank', body: 'Guests pay by UPI, card or wallet through Razorpay. Your payout is released about 24 hours after each session.' },
+  { title: 'A calendar that stays right', body: 'Google Calendar sync keeps your busy times from being booked, and online sessions get a Google Meet link on their own.' },
+  { title: 'Reminders you don’t have to send', body: 'Guests get reminders 24 hours and 1 hour before the session, without you sending a message.' },
+  { title: 'More than sessions', body: 'Sell digital products and video courses, and run coupons, from the same page.' },
+];
+
+const STEPS = [
+  { title: 'Sign up with Google', body: 'No password to create. Your Google account is your login, and your calendar connects in the same step.' },
+  { title: 'Add your services', body: 'Give each one a name, a duration and a price, or make it free. Then set the hours you are available.' },
+  { title: 'Share your link', body: 'Put your page in your Instagram bio, WhatsApp status or email signature. Guests book and pay, and you get notified.' },
+];
+
+export const HOST_FAQS = [
+  { q: 'Is it free to become a host?', a: `Yes. The Starter plan costs ₹0 a month. Meeticulous takes a ${STARTER_COMMISSION_PCT}% platform commission on each paid booking, so you pay only when you earn.` },
+  { q: 'What does Pro cost, and what changes?', a: `Pro is ${inr(PREMIUM_PLAN.monthly)} a month or ${inr(PREMIUM_PLAN.yearly)} a year, GST included. You pay ${PRO_COMMISSION_PCT}% platform commission on appointments on Pro, and 4% on products, courses and memberships. WhatsApp reminders go out on every booking.` },
+  { q: 'When do I get paid?', a: 'The transfer is created when your guest pays and held until about 24 hours after the session ends. It is then released to your bank through Razorpay.' },
+  { q: 'Do guests pay anything extra?', a: `On appointments of ${inr(PLATFORM_FEE_FLOOR_INR)} or more, guests pay a ${inr(PLATFORM_FEE_INR)} Platform Fee, GST included. It is shown before they pay.` },
+  { q: 'Do I need a password?', a: 'No. You sign up with your Google account, which also connects your Google Calendar so busy times never get booked.' },
+  { q: 'Who is Meeticulous for?', a: 'Coaches, consultants, tutors, trainers and other professionals who sell their time, in one-on-one sessions held online or in person.' },
+];
+
+const HostPitch = () => (
+  <div className="bg-cream px-5 py-16 text-ink sm:py-20">
+    <div className="mx-auto max-w-5xl">
+      <section aria-labelledby="host-gets">
+        <h2 id="host-gets" className="font-display text-2xl font-extrabold tracking-tight text-maroon sm:text-3xl">What you get as a host</h2>
+        <p className="mt-3 max-w-2xl text-[15px] leading-relaxed text-muted">
+          Everything you need to take bookings and get paid for your time, without chasing anyone on WhatsApp.
+        </p>
+        <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {HOST_GETS.map((g) => (
+            <li key={g.title} className="mt-card">
+              <h3 className="font-display text-lg font-bold text-ink">{g.title}</h3>
+              <p className="text-sm leading-relaxed text-muted">{g.body}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section aria-labelledby="host-steps" className="mt-16">
+        <h2 id="host-steps" className="font-display text-2xl font-extrabold tracking-tight text-maroon sm:text-3xl">How it works</h2>
+        <ol className="mt-8 grid gap-4 sm:grid-cols-3">
+          {STEPS.map((st, i) => (
+            <li key={st.title} className="mt-card mt-card--blush">
+              <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-maroon font-display text-sm font-bold text-white" aria-hidden="true">{i + 1}</span>
+              <h3 className="font-display text-lg font-bold text-ink">{st.title}</h3>
+              <p className="text-sm leading-relaxed text-muted">{st.body}</p>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <section aria-labelledby="host-pricing" className="mt-16">
+        <h2 id="host-pricing" className="font-display text-2xl font-extrabold tracking-tight text-maroon sm:text-3xl">What it costs</h2>
+        <div className="mt-8 grid gap-4 sm:grid-cols-2">
+          <div className="mt-card">
+            <h3 className="font-display text-lg font-bold text-ink">Starter · ₹0 a month</h3>
+            <p className="text-sm leading-relaxed text-muted">{STARTER_COMMISSION_PCT}% platform commission on each paid booking. Unlimited services and bookings, UPI payments and reminders.</p>
+          </div>
+          <div className="mt-card mt-card--brand">
+            <h3 className="font-display text-lg font-bold">Pro · {inr(PREMIUM_PLAN.monthly)} a month or {inr(PREMIUM_PLAN.yearly)} a year</h3>
+            <p className="text-sm leading-relaxed text-white/80">{PRO_COMMISSION_PCT}% platform commission on appointments on Pro, 4% on products, courses and memberships. GST included in the price.</p>
+          </div>
+        </div>
+        <p className="mt-4 text-sm text-muted">
+          Compare every feature on the <Link to="/pricing" className="font-semibold text-maroon hover:underline">pricing page</Link>.
+        </p>
+      </section>
+
+      <section aria-labelledby="host-faq" className="mt-16">
+        <h2 id="host-faq" className="font-display text-2xl font-extrabold tracking-tight text-maroon sm:text-3xl">Questions hosts ask</h2>
+        <div className="mt-8 space-y-6">
+          {HOST_FAQS.map((f) => (
+            <div key={f.q}>
+              <h3 className="font-display text-base font-bold text-ink">{f.q}</h3>
+              <p className="mt-1.5 max-w-3xl text-sm leading-relaxed text-muted">{f.a}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <nav aria-label="Learn more" className="mt-16 flex flex-wrap gap-x-6 gap-y-2 text-sm font-semibold">
+        <Link to="/appointment-booking-software" className="text-maroon hover:underline">Appointment booking software</Link>
+        <Link to="/features/payments" className="text-maroon hover:underline">How payments work</Link>
+        <Link to="/features/booking-pages" className="text-maroon hover:underline">Booking pages</Link>
+        <Link to="/features/google-calendar" className="text-maroon hover:underline">Google Calendar sync</Link>
+        <Link to="/solutions" className="text-maroon hover:underline">Who uses Meeticulous</Link>
+        <Link to="/help" className="text-maroon hover:underline">Help centre</Link>
+      </nav>
+    </div>
+  </div>
+);
 
 // Instant click feedback — swaps in for the Google mark while the OAuth URL loads.
 const Spinner = () => (

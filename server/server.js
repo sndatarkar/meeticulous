@@ -630,6 +630,8 @@ const SCHEDULED_JOBS = [
   { name: 'support-insights-digest', min: 24 * 60, run: async () => { const r = await require('./services/supportInsightsDigest').sendWeeklyInsightsDigest(); if (r.sent) console.log(`Support digest: sent to ${r.recipients} recipient(s)`); } },
   // Support hours only: a breach crossed after the last run of the day is alerted at the next open.
   { name: 'support-sla-nudge', min: 15, when: () => require('./utils/supportHours').isOpen(), run: async () => { const r = await require('./services/supportSlaNudge').run(); if (r.alerted) console.log(`Support SLA nudge: ${r.alerted} breach alert(s)`); } },
+  // Silent assigned chats: nudge at 2 business days, auto-close at 5 (audit M6). A { skipped } result is recorded as skipped.
+  { name: 'support-auto-close', min: 60, when: () => require('./utils/supportHours').isOpen(), run: async () => { const r = await require('./services/supportAutoClose').run(); if (r.skipped) return r; if (r.nudged || r.closed) console.log(`Support auto-close: ${r.nudged} nudged, ${r.closed} closed`); } },
   // Off-hours support queue: emails still-waiting threads when a support window opens (`when` gates to open hours; 12h interval = once per window).
   { name: 'support-waiting-digest', min: 12 * 60, when: () => require('./utils/supportHours').isOpen(), run: async () => { const r = await require('./services/supportChatService').sendWaitingDigest(); if (r.sent) console.log(`Support waiting digest: ${r.count} thread(s)`); } },
   { name: 'crm-attribution', min: Number(process.env.CRM_ATTRIBUTION_INTERVAL_MIN) || 60, run: crmOnly(async () => { const r = await crmAttribution.run(); if (r.linked || r.updated) console.log(`CRM attribution: ${r.linked} linked, ${r.updated} refreshed`); }) },
@@ -658,6 +660,9 @@ const SCHEDULED_JOBS = [
   { name: 'cold-call-recap', min: 20 * 60, when: () => require('./services/crm/coldCallRules').istHour() === 18, run: crmOnly(() => require('./services/crm/coldCallService').dailyRecap()) },
   { name: 'gsc-sync', min: Number(process.env.GSC_SYNC_INTERVAL_MIN) || 24 * 60, run: () => require('./services/seo/gscSync').run() },
 ];
+// Support holidays: one cheap select at boot + every 10 min (admin edits also refresh
+// the instance that served them). Not a job — it would write job_runs every tick.
+{ const { refreshHolidays } = require('./utils/supportHours'); refreshHolidays(); setInterval(refreshHolidays, 10 * 60000).unref(); }
 const SCHEDULER_TICK_MIN = Number(process.env.SCHEDULER_TICK_MIN) || 5;
 scheduleCron(async () => {
   for (const job of SCHEDULED_JOBS) {

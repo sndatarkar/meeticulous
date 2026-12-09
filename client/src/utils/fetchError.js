@@ -13,3 +13,19 @@
  * page indexable through a blip. See BlogPost.jsx.
  */
 export const isNotFoundError = (err) => err?.response?.status === 404;
+
+/**
+ * For SIGNED-IN pages only (dashboard, guest space): which branded ErrorPage a
+ * failed load should show, or null to keep the page's own retry state.
+ *
+ * Here a 403 is real ("this belongs to someone else"), unlike on public pages
+ * where it is an edge/IP guard — never use this on a public, prerendered page.
+ * A 403 that asks for an upgrade is a plan gate, not an error: the page shows
+ * its upgrade prompt, so it returns null.
+ */
+export const privateErrorCode = (err) => {
+  const status = err?.response?.status;
+  if (status === 404) return 404;
+  if (status === 403 && !err.response.data?.upgrade_required) return 403;
+  return null;
+};

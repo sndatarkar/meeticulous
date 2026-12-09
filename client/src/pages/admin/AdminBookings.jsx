@@ -5,6 +5,7 @@ import toast from 'react-hot-toast';
 import { PageHeader, Skeleton } from '../../components/admin/ui';
 import MeetDropdown from '../../components/ui/MeetDropdown';
 import { DEFAULT_THEME_COLOR } from '../../utils/themeUtils';
+import { toastError } from '../../utils/toastError';
 
 // ───────────────────────────────────────────────────────────────
 // Admin Bookings — support/operations console
@@ -1214,7 +1215,7 @@ const AdminBookings = () => {
         setRaw(rs => rs.map(r => (r.id === id ? { ...r, payment_status: data.payment_status } : r)));
         setDetail(d => (d && d.id === id ? { ...d, payment_status: data.payment_status } : d));
       }
-    } catch (e) { toast.error(e?.response?.data?.message || 'Refund failed'); }
+    } catch (e) { toastError(e, 'Refund failed'); }
   };
 
   return (

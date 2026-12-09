@@ -17,6 +17,7 @@ import useHiddenPosts from '../../components/community/useHiddenPosts';
 import ReportDialog from '../../components/community/ReportDialog';
 import MeetDropdown from '../../components/ui/MeetDropdown';
 import CommunityLayout, { EmptyState, ListStatus, SITE_DESC, useCursorList } from './CommunityLayout';
+import FeedFinale from '../../components/community/FeedFinale';
 
 const TABS = [
   { key: 'everyone', label: 'Everyone' },
@@ -50,8 +51,13 @@ export default function CommunityFeed() {
   if (list.status === 404) return <ErrorPage code={404} />;
 
   const title = 'Meeticulous Community';
+  const showFinale = v2 && list.status === 200 && !list.hasMore && !list.loading && list.items.length > 0;
   return (
-    <CommunityLayout active="feed" onCompose={compose}>
+    <CommunityLayout
+      active="feed"
+      onCompose={compose}
+      footer={showFinale ? <FeedFinale onCompose={() => compose('post')} /> : null}
+    >
       <Seo
         title={title}
         description={SITE_DESC}
@@ -66,19 +72,13 @@ export default function CommunityFeed() {
         ]}
       />
 
-      {/* v2: a slim one-line greeting, not a full-height hero, so the first post
-          sits above the fold on a 390px phone. v1: the original hero. */}
-      {/* The greeting is one group: heading and subhead sit tight together (gap-y-1) with
-          real air above and below, so it reads as a block between the nav and the first
-          post instead of being squeezed against both. */}
-      <div className={v2 ? 'grid grid-cols-1 gap-x-4 gap-y-1 pb-2 pt-4 lg:grid-cols-[1fr_auto] lg:items-start' : 'flex flex-col gap-5 py-1'}>
-        <h1 className={`order-1 font-display font-extrabold leading-tight tracking-tight text-maroon ${v2 ? 'text-xl lg:col-start-1 lg:row-start-1' : 'text-3xl sm:text-4xl'}`}>
-          Ask, share, learn. <span className="font-serif font-normal italic text-rose">Find your people.</span>
-        </h1>
-        <p className={`order-2 text-sm text-muted ${v2 ? 'lg:col-start-1 lg:row-start-2' : ''}`}>Hosts and guests talking about sessions, pricing and the craft.</p>
-
-        {v2 ? (
-          <div className="relative hidden lg:block lg:col-start-2 lg:row-start-1 lg:row-span-2 lg:justify-self-end lg:self-center">
+      {/* v2: single clean headline + feed filter dropdown (middle cards & composer stay untouched). */}
+      {v2 ? (
+        <div className="flex items-center justify-between gap-3 py-1">
+          <h1 className="m-0 font-display text-[15.5px] font-bold leading-snug tracking-tight text-ink">
+            Hosts and guests talking about sessions, pricing and the craft.
+          </h1>
+          <div className="relative hidden shrink-0 lg:block">
             <MeetDropdown
               size="sm"
               ariaLabel="Filter the feed"
@@ -87,7 +87,13 @@ export default function CommunityFeed() {
               options={TABS.map((t) => ({ value: t.key, label: `${t.label}${t.soon ? ' · soon' : ''}`, disabled: t.soon }))}
             />
           </div>
-        ) : (
+        </div>
+      ) : (
+        <div className="flex flex-col gap-5 py-1">
+          <h1 className="font-display text-3xl font-extrabold leading-tight tracking-tight text-maroon sm:text-4xl">
+            Ask, share, learn. <span className="font-serif font-normal italic text-rose">Find your people.</span>
+          </h1>
+          <p className="text-sm text-muted">Hosts and guests talking about sessions, pricing and the craft.</p>
           <div role="tablist" aria-label="Feed" className="mt-tabs flex">
             {TABS.map((t) => (
               <button
@@ -104,8 +110,8 @@ export default function CommunityFeed() {
               </button>
             ))}
           </div>
-        )}
-      </div>
+        </div>
+      )}
 
       {/* Topics used to sit here, costing every reader a band of chrome before the first
           post. Narrow screens now reach them in the spaces sheet (bottom bar → Spaces),

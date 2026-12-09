@@ -2,8 +2,8 @@ import { Link, Navigate, useParams } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, Check } from 'lucide-react';
 import Seo from "../components/common/Seo";
 import { ogCard } from "../config/ogImages";
-import { SITE_URL, breadcrumbJsonLd } from "../utils/seo";
-import { SORTED_RELEASES, findRelease } from '../data/changelog';
+import { SITE_URL, articleGraphJsonLd } from "../utils/seo";
+import { SORTED_RELEASES, findRelease, releaseIso } from '../data/changelog';
 
 // /changelog/:version — one release, plain and readable. Reached from a road
 // sign on /changelog. Unknown version -> 404 via <Navigate> (same as MomentPage).
@@ -16,20 +16,35 @@ const ChangelogRelease = () => {
   const newer = SORTED_RELEASES[idx - 1];
   const older = SORTED_RELEASES[idx + 1];
   const path = `/changelog/${r.version}`;
+  const iso = releaseIso(r);
+  const description = `What changed in Meeticulous v${r.version} (${r.date}): ${r.points[0]}`;
+  // A point reads "Lead — detail". The lead becomes an H3 so the page has real
+  // structure; a point with no dash stays plain text.
+  const split = (p) => { const i = p.indexOf(' — '); return i > 0 ? [p.slice(0, i), p.slice(i + 3)] : [null, p]; };
 
   return (
     <div className="bg-cream">
       <Seo
         title={`Meeticulous v${r.version} — ${r.title}`}
-        description={`What changed in Meeticulous v${r.version} (${r.date}): ${r.points[0]}`}
+        description={description}
         image={ogCard('changelog')}
         canonical={`${SITE_URL}${path}`}
+        ogType="article"
+        articlePublishedTime={iso}
         jsonLd={[
-          breadcrumbJsonLd({ items: [
-            { name: 'Home', path: '/' },
-            { name: 'Changelog', path: '/changelog' },
-            { name: `v${r.version}`, path },
-          ] }),
+          articleGraphJsonLd({
+            url: `${SITE_URL}${path}`,
+            type: 'Article',
+            headline: `Meeticulous v${r.version} — ${r.title}`,
+            description,
+            image: ogCard('changelog'),
+            datePublished: iso,
+            breadcrumb: [
+              { name: 'Home', path: '/' },
+              { name: 'Changelog', path: '/changelog' },
+              { name: `v${r.version}`, path },
+            ],
+          }),
         ]}
       />
       <div className="app-container py-12 sm:py-16">
@@ -43,7 +58,7 @@ const ChangelogRelease = () => {
               {r.tags.map((t) => (
                 <span key={t} className="mt-badge mt-badge--brand"><span className="mt-badge__dot" />{t}</span>
               ))}
-              <time className="text-sm text-ink/70">{r.date}</time>
+              <time dateTime={iso} className="text-sm text-ink/70">{r.date}</time>
             </div>
             <h1 className="mt-4 font-display text-5xl font-extrabold tracking-[-0.04em] text-maroon sm:text-7xl">
               v{r.version}
@@ -58,14 +73,20 @@ const ChangelogRelease = () => {
               What changed
             </h2>
             <ul className="mt-5 space-y-5">
-              {r.points.map((p) => (
-                <li key={p} className="flex gap-4 text-[15px] leading-relaxed text-ink sm:text-base">
-                  <span className="mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-full bg-maroon text-pink" aria-hidden="true">
-                    <Check size={16} strokeWidth={2.5} />
-                  </span>
-                  <span>{p}</span>
-                </li>
-              ))}
+              {r.points.map((p) => {
+                const [lead, rest] = split(p);
+                return (
+                  <li key={p} className="flex gap-4 text-[15px] leading-relaxed text-ink sm:text-base">
+                    <span className="mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-full bg-maroon text-pink" aria-hidden="true">
+                      <Check size={16} strokeWidth={2.5} />
+                    </span>
+                    <span>
+                      {lead && <h3 className="font-display text-lg font-extrabold tracking-[-0.02em] text-ink">{lead}</h3>}
+                      {rest}
+                    </span>
+                  </li>
+                );
+              })}
             </ul>
           </section>
 

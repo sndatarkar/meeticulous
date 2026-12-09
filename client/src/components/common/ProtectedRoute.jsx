@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
+import PetalSpinner from './PetalSpinner';
 import { isHost } from '../../utils/roleRoutes';
 import { RESUME } from '../../pages/onboarding/useOnboardingGuard';
 import { peekPlanIntent, upgradePath } from '../../utils/planIntent';
@@ -48,7 +49,7 @@ const ProtectedRoute = ({ children }) => {
   }, [user, loading, isHostEntry]);
 
   if (loading || statusLoading) {
-    return <div className="text-center py-10">Loading...</div>;
+    return <div className="grid min-h-[50vh] place-items-center" role="status" aria-label="Loading"><PetalSpinner size={40} /></div>;
   }
 
   if (!user) {

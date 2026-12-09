@@ -83,6 +83,23 @@ async function resolveAudience(req) {
   return inferAudienceFromUrl(req.body?.pageUrl);
 }
 
+// A logged-in user's handoff goes into Help chat (audit A3/U4); anonymous visitors,
+// and any routing failure, take the bot_escalations path. Never loses a handoff.
+async function escalateLoggedIn(req, result, question) {
+  const identity = await resolveIdentity(req);
+  // Lazy: supportHandoff pulls config/supabase, which throws on load without the
+  // service key (the bot integration tests load this controller bare).
+  const { routeWidgetHandoff } = require('../services/supportHandoff');
+  const routed = await routeWidgetHandoff({ identity, conversationId: result.conversationId, question })
+    .catch((e) => { console.error('[bot] handoff routing threw:', e.message); return null; });
+  if (routed) return routed;
+  const rec = await escalation.recordAndNotify({
+    conversationId: result.conversationId, question, reason: result.escalateReason,
+    pageUrl: req.body?.pageUrl, userAgent: req.get('user-agent'), identity,
+  });
+  return { ...rec, chatUrl: null };
+}
+
 exports.ask = async (req, res) => {
   try {
     const question = String(req.body?.question || '').trim();
@@ -99,18 +116,16 @@ exports.ask = async (req, res) => {
     let escalationId = null;
     let channel = null;
     let contact = null;
+    let chatUrl = null;
     let needsContact = false;
     if (result.escalate) {
       if (req.user?.id) {
-        const identity = await resolveIdentity(req);
-        const rec = await escalation.recordAndNotify({
-          conversationId: result.conversationId, question, reason: result.escalateReason,
-          pageUrl: req.body?.pageUrl, userAgent: req.get('user-agent'), identity,
-        });
+        const rec = await escalateLoggedIn(req, result, question);
         reference = rec.reference;
         escalationId = rec.escalationId;
         channel = rec.channel;
         contact = rec.contact;
+        chatUrl = rec.chatUrl;
       } else {
         needsContact = true; // anon: client still offers the verified-contact step
         const rec = await escalation.recordPending({
@@ -123,7 +138,7 @@ exports.ask = async (req, res) => {
 
     return res.json({
       answer: result.answer, cited_sources: result.cited_sources, escalate: result.escalate,
-      escalateReason: result.escalateReason || null, needsContact, reference, escalationId, channel, contact,
+      escalateReason: result.escalateReason || null, needsContact, reference, escalationId, channel, contact, chatUrl,
       conversationId: result.conversationId, messageId: result.messageId,
       pills: result.pills || [], locked: !!result.locked,
     });
@@ -156,20 +171,18 @@ exports.askStream = async (req, res) => {
     let escalationId = null;
     let channel = null;
     let contact = null;
+    let chatUrl = null;
     let needsContact = false;
     if (result.escalate) {
       if (req.user?.id) {
-        const identity = await resolveIdentity(req);
-        // Await only the fast insert (summary + email run in the background) so the
-        // done event carries the reference + id the rating step needs.
-        const rec = await escalation.recordAndNotify({
-          conversationId: result.conversationId, question, reason: result.escalateReason,
-          pageUrl: req.body?.pageUrl, userAgent: req.get('user-agent'), identity,
-        });
+        // Help chat topic, or (fallback) the fast bot_escalations insert — summary +
+        // email run in the background so the done event isn't held up.
+        const rec = await escalateLoggedIn(req, result, question);
         reference = rec.reference;
         escalationId = rec.escalationId;
         channel = rec.channel;
         contact = rec.contact;
+        chatUrl = rec.chatUrl;
       } else {
         needsContact = true; // anon: recorded now (see recordPending), contact step optional
         const rec = await escalation.recordPending({
@@ -182,7 +195,7 @@ exports.askStream = async (req, res) => {
 
     sse('done', {
       escalate: result.escalate, escalateReason: result.escalateReason || null,
-      needsContact, reference, escalationId, channel, contact,
+      needsContact, reference, escalationId, channel, contact, chatUrl,
       cited_sources: result.cited_sources, followups: result.followups || [],
       conversationId: result.conversationId, messageId: result.messageId,
       pills: result.pills || [], locked: !!result.locked,
@@ -192,6 +205,25 @@ exports.askStream = async (req, res) => {
     console.error('[bot] stream failed:', err.message);
     sse('error', { message: 'Something went wrong. Please try again.' });
     res.end();
+  }
+};
+
+// Manual "talk to a person" from the widget. Logged in → straight into Help chat
+// (audit A3/U4), same routing + fallback as a model-triggered handoff. Anonymous →
+// the client runs the verified-contact flow; nothing is recorded here.
+exports.manualHandoff = async (req, res) => {
+  try {
+    const conversationId = req.body?.conversationId || null;
+    if (conversationId && !UUID_RE.test(conversationId)) return res.status(400).json({ message: 'Invalid conversation reference.' });
+    if (!req.user?.id) return res.json({ needsContact: true });
+    const question = String(req.body?.question || '').trim().slice(0, MAX_QUESTION_LEN) || 'Manual support request';
+    const rec = await escalateLoggedIn(req, { conversationId, escalateReason: 'manual' }, question);
+    return res.json({
+      needsContact: false, reference: rec.reference, escalationId: rec.escalationId,
+      channel: rec.channel, contact: rec.contact, chatUrl: rec.chatUrl,
+    });
+  } catch (err) {
+    return safeError(res, err);
   }
 };
 

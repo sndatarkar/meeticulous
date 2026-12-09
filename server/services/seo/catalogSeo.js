@@ -140,6 +140,13 @@ const profileMeta = ({ host = {}, services = [], rating = null } = {}) => {
   };
 };
 
+// A service's summary line — short_description, else description — but never one
+// that only repeats the title ("Code review. Code review." — audit G-3). '' if none.
+// MIRRORED in client/src/utils/seo.js and server/services/seo/catalogSeo.js.
+const sameText = (a, b) => String(a || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim() === String(b || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+const serviceSummary = (service = {}) =>
+  [service.short_description, service.description].find((t) => String(t || '').trim() && !sameText(t, service.title)) || '';
+
 // Service: "Book a 30-min online {Service} with {Name} for ₹{price}. {summary}"
 const serviceDescription = ({ service = {}, vendor = {} } = {}) => {
   const t = service.title || 'Service';
@@ -150,7 +157,7 @@ const serviceDescription = ({ service = {}, vendor = {} } = {}) => {
     : service.price != null && Number(service.price) === 0 ? ' for free' : '';
   return fitDescription({
     head: [`Book ${article(lead)} ${lead} ${t}${vendor.name ? ` with ${vendor.name}` : ''}${price}.`],
-    flex: firstSentence(service.short_description || service.description),
+    flex: firstSentence(serviceSummary(service)),
     fillers: [
       ['Pick a time that suits you and pay securely online.', 'Pay securely online.'],
       ['Instant confirmation and reminders.', 'Instant confirmation.'],
@@ -270,5 +277,5 @@ const productPath = (username, slug) => `/${username}/products/${slug}`;
 const coursePath = (username, slug) => `/${username}/courses/${slug}`;
 
 module.exports = {
-  roleFor, cityForSeo, firstSentence, fitDescription, profileMeta, serviceDescription, profileTabMeta, productMeta, courseMeta, tierAnchors, catalogRobots, productPath, coursePath, productType, capFirst,
+  roleFor, cityForSeo, firstSentence, fitDescription, profileMeta, serviceDescription, serviceSummary, profileTabMeta, productMeta, courseMeta, tierAnchors, catalogRobots, productPath, coursePath, productType, capFirst,
 };

@@ -169,6 +169,7 @@ const REGISTRY = [
   // registry upsert creates it OFF even before the migration runs). Also in
   // FAIL_CLOSED_KEYS: a missing row or read error must never start sending pushes.
   { key: 'web_push',             label: 'Web push notifications', category: 'Operations', scope: 'both', enabled: false, description: 'Booking push notifications + app icon badge for the installed Meeticulous app (Android, iPhone 16.4+ Home Screen, desktop). Off = no Enable button, no service worker, no pushes sent; the bell is unchanged.' },
+  { key: 'badges_v2',            label: 'Badges v2 (trophy shelf)', category: 'Operations', scope: 'vendor', enabled: false, description: 'Grow > Badges as a 3-across trophy grid with a page per badge (/dashboard/grow/badges/:slug), an Earn button per badge, business email verification by 6-character code, and a 1080x1920 story image to share. Off = the old badge list.' },
   { key: 'dashboard_sections_v2', label: 'Dashboard sections v2 (Intelligence + Community)', category: 'Operations', scope: 'vendor', enabled: false, description: 'Graduates the Host Lab Intelligence and Community console sections onto REAL data: Intelligence > Overview + Revenue (live bookings), Community > Activity + Spaces + Answer (community API). Ships OFF. Off = the sections are hidden from the rail and their routes redirect to the dashboard home.' },
 ];
 

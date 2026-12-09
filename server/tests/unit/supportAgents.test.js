@@ -3,8 +3,9 @@
 const { personaFor, introMessage, FALLBACK } = require('../../config/supportAgents');
 
 test('maps a known admin email to its persona (case/space-insensitive)', () => {
-  expect(personaFor('tithi@meeticulous.com')).toBe('Tithi');
-  expect(personaFor('  Tithi@meeticulous.com ')).toBe('Tithi');
+  // Tithi is the AI assistant's name, so the tithi@ login replies as the team.
+  expect(personaFor('tithi@meeticulous.com')).toBe('Support Team');
+  expect(personaFor('  Tithi@meeticulous.com ')).toBe('Support Team');
 });
 
 test('unmapped or empty email falls back to a safe generic name (never leaks the email)', () => {

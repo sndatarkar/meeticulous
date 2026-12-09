@@ -39,6 +39,7 @@ import BookingDetail from '../components/dashboard/BookingDetail';
 import ReviewModal from '../components/booking/ReviewModal';
 import { RescheduleModal } from './Bookings';
 import { focusBooking, whenWord } from './TodayV2';
+import { toastError } from '../utils/toastError';
 
 const DAY = 86_400_000;
 const lower = (s) => String(s || '').toLowerCase();
@@ -499,7 +500,7 @@ const BookingActions = ({ b, review, reviewsOn, onReschedule, onReview, onDone }
       if (action === 'cancel') { await cancelBooking(b.id); toast.success('Booking cancelled'); }
       onDone();
     } catch (err) {
-      toast.error(err.response?.data?.message || 'Failed');
+      toastError(err, 'Failed');
     } finally { setBusy(false); setConfirming(null); }
   };
 

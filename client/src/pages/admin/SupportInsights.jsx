@@ -6,6 +6,8 @@ import { adminSupportInsights } from '../../services/api';
 import { PageHeader, Skeleton } from '../../components/admin/ui';
 
 const RANGES = [{ d: 7, label: '7d' }, { d: 30, label: '30d' }, { d: 90, label: '90d' }];
+const fmtMin = (m) => (m == null ? '—' : m >= 60 ? `${Math.floor(m / 60)}h ${m % 60}m` : `${m}m`);
+const pctOrDash = (x) => (x == null ? '—' : `${Math.round(x * 100)}%`);
 const pct = (x) => `${Math.round((x || 0) * 100)}%`;
 
 function Tile({ label, value, sub, tone }) {
@@ -14,6 +16,24 @@ function Tile({ label, value, sub, tone }) {
       <p className="text-[11px] font-semibold adm-t3">{label}</p>
       <p className={'mt-1 text-2xl font-bold ' + (tone === 'bad' ? 'text-rose-600' : tone === 'good' ? 'text-emerald-600' : 'adm-t1')}>{value}</p>
       {sub && <p className="mt-0.5 text-xs adm-t3">{sub}</p>}
+    </div>
+  );
+}
+
+function Kpis({ k }) {
+  const off = !k.available;
+  const hint = off ? 'needs v3.240' : null;
+  const b = k.backlog;
+  return (
+    <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <Tile label="First reply (median)" value={off ? '—' : fmtMin(k.fhrt?.median_min)}
+        sub={hint || `p90 ${fmtMin(k.fhrt?.p90_min)} · ${k.fhrt?.n || 0} threads`} />
+      <Tile label="Within 2 business hours" value={off ? '—' : pctOrDash(k.sla_attainment?.pct)}
+        sub={hint || `${k.sla_attainment?.n || 0} threads`} />
+      <Tile label="Waiting now" value={off ? '—' : (b.lt1 + b.d1to3 + b.gt3)}
+        sub={hint || `<1d ${b.lt1} · 1–3d ${b.d1to3} · >3d ${b.gt3}`} />
+      <Tile label="Reopen rate" value={off ? '—' : pctOrDash(k.reopen_rate?.pct)}
+        sub={hint || `${k.reopen_rate?.n || 0} resolved`} />
     </div>
   );
 }
@@ -60,6 +80,8 @@ export default function SupportInsights() {
                   sub={data.csat_responses ? `${data.csat_responses} rating${data.csat_responses > 1 ? 's' : ''}` : 'no ratings yet'} />
                 <Tile label="Tagged" value={pct(data.coverage_rate)} sub={`${data.tagged} of ${data.total_resolved} given a reason`} />
               </div>
+
+              {data.kpis && <Kpis k={data.kpis} />}
 
               <h3 className="mt-6 mb-2 text-sm font-semibold adm-t1">Top contact reasons</h3>
               {data.by_reason.length === 0

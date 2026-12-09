@@ -9,6 +9,7 @@ const { scorePage } = require('./healthScore');
 const { categoryForType } = require('./pageClassify');
 const v2 = require('./scoring');
 const robotsAudit = require('./robotsAudit');
+const gscData = require('./gscData');
 
 const unwrap = ({ data, error }) => {
   if (error) throw error;
@@ -159,20 +160,10 @@ async function maturityByUrl() {
 }
 
 // ── GSC read helpers (fail soft: tables may be pre-migration / unsynced) ──────
-async function gscMapByUrl() {
-  try {
-    const rows = unwrap(await supabaseAdmin.from('seo_gsc_urls').select('*'));
-    return new Map((rows || []).map((r) => [r.url, r]));
-  } catch { return new Map(); }
-}
-async function queriesByUrl() {
-  try {
-    const rows = unwrap(await supabaseAdmin.from('seo_gsc_queries').select('*'));
-    const m = new Map();
-    for (const r of rows || []) { if (!m.has(r.url)) m.set(r.url, []); m.get(r.url).push(r); }
-    return m;
-  } catch { return new Map(); }
-}
+// gscData normalises the URL key (GSC may report www./http/trailing-slash variants
+// of the crawled URL) and pages past PostgREST's 1000-row cap.
+const gscMapByUrl = () => gscData.loadGscMap(supabaseAdmin);
+const queriesByUrl = () => gscData.loadQueryMap(supabaseAdmin);
 // Flatten a seo_gsc_urls row into the drawer/list performance block with deltas.
 // positionChange > 0 means the page IMPROVED (lower average position is better).
 function gscDelta(g) {
