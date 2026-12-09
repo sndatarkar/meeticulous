@@ -10,6 +10,23 @@ const SITE_HOST = (() => {
 const attr = (el, name) => (el ? el.getAttribute(name) || null : null);
 const clean = (s) => (s == null ? null : String(s).replace(/\s+/g, ' ').trim() || null);
 
+// JSON-LD can be a single node, an array of nodes, or a { @graph: [...] } wrapper (and a
+// graph member may itself hold a @graph) — all valid. Flatten to individual typed nodes so
+// type/author/sameAs checks see e.g. Person inside a graph instead of a wrapper with no
+// top-level @type. Shared by the HTML parser, the prerender crawl path (seoCrawler) and the
+// scorer (scoring/signals, which also reads rows persisted before this existed). Idempotent.
+function flattenJsonLd(input) {
+  const out = [];
+  const walk = (n) => {
+    if (Array.isArray(n)) { n.forEach(walk); return; }
+    if (!n || typeof n !== 'object') return;
+    if (Array.isArray(n['@graph'])) { n['@graph'].forEach(walk); return; }
+    out.push(n);
+  };
+  walk(input);
+  return out;
+}
+
 function parse(html, headers = {}) {
   const root = parseHtml(html || '', { comment: false });
 
@@ -52,8 +69,7 @@ function parse(html, headers = {}) {
     const raw = s.text.trim();
     let parsed;
     try { parsed = JSON.parse(raw); } catch { return [{ __invalid: true, raw }]; }
-    const nodes = Array.isArray(parsed) ? parsed : [parsed];
-    return nodes.flatMap((n) => (n && Array.isArray(n['@graph']) ? n['@graph'] : [n]));
+    return flattenJsonLd(parsed);
   });
 
   const bodyText = (root.querySelector('body')?.text || '').replace(/\s+/g, ' ').trim();
@@ -62,4 +78,4 @@ function parse(html, headers = {}) {
   return { title, metaDescription, canonical, robots, viewport, h1, headings, links, images, jsonLd, wordCount, bodyText };
 }
 
-module.exports = { parse };
+module.exports = { parse, flattenJsonLd };

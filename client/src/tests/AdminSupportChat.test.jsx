@@ -4,7 +4,7 @@ import AdminSupportChat from '../pages/admin/AdminSupportChat';
 
 // Realtime client — no-op channel that chains .on().subscribe().
 vi.mock('../services/supabaseClient', () => ({
-  getSupabase: vi.fn(() => Promise.resolve({
+  getRealtime: vi.fn(() => Promise.resolve({
     channel: () => { const c = { on: () => c, subscribe: () => c }; return c; },
     removeChannel: vi.fn(),
   })),
@@ -71,10 +71,49 @@ describe('AdminSupportChat', () => {
     await waitFor(() => expect(screen.getByText('On it — checking now')).toBeInTheDocument());
   });
 
-  it('auto-sends a quick reply on one click', async () => {
+  // Audit M11: the AI brief, once written, replaces the raw intake line.
+  it('shows the AI brief card when the thread has one, the intake line otherwise', async () => {
+    const api = await import('../services/api');
+    api.adminGetSupportThread.mockImplementationOnce(() => Promise.resolve({ data: {
+      thread: { id: 't1', reference: 'SUP-ABC123', status: 'assigned', participant_type: 'host', ai_summary: 'payout late',
+        ai_brief: ['Issue: payout late', 'Tithi tried: explained T+2', 'Account: KYC approved', 'They want: payout released'].join(String.fromCharCode(10)) },
+      messages: [{ id: 'm1', sender: 'user', sender_name: 'Riya', body: 'My payout is late', created_at: '2026-08-25T10:00:00Z' }],
+    } }));
+    await openThread();
+    const card = await screen.findByLabelText('AI brief');
+    expect(card.textContent).toContain('Tithi tried: explained T+2');
+    expect(screen.queryByText('payout late', { exact: true })).not.toBeInTheDocument();
+  });
+
+  it('falls back to the intake line when there is no brief', async () => {
+    const api = await import('../services/api');
+    api.adminGetSupportThread.mockImplementationOnce(() => Promise.resolve({ data: {
+      thread: { id: 't1', reference: 'SUP-ABC123', status: 'waiting', participant_type: 'host', ai_summary: 'payout late' },
+      messages: [{ id: 'm1', sender: 'user', sender_name: 'Riya', body: 'My payout is late', created_at: '2026-08-25T10:00:00Z' }],
+    } }));
+    await openThread();
+    await screen.findByText('payout late');
+    expect(screen.queryByLabelText('AI brief')).not.toBeInTheDocument();
+  });
+
+  // Audit M8: a misclick must never send a canned line mid-issue — chips insert.
+  it('a quick reply inserts into the composer and does not send', async () => {
     await claimThread();
+    adminReplySupport.mockClear();
     fireEvent.click(screen.getByRole('button', { name: 'Thanks' }));
-    await waitFor(() => expect(adminReplySupport).toHaveBeenCalledWith('t1', { body: expect.stringMatching(/thank you so much/i) }));
+    const box = screen.getByLabelText('Reply');
+    expect(box.value).toMatch(/^Thank you so much/);
+    expect(document.activeElement).toBe(box);
+    expect(adminReplySupport).not.toHaveBeenCalled();
+  });
+
+  it('a quick reply appends after a draft with one space', async () => {
+    await claimThread();
+    adminReplySupport.mockClear();
+    fireEvent.change(screen.getByLabelText('Reply'), { target: { value: 'Got your payout query.  ' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Looking into it' }));
+    expect(screen.getByLabelText('Reply').value).toMatch(/^Got your payout query\. I'm looking into this/);
+    expect(adminReplySupport).not.toHaveBeenCalled();
   });
 
   it('requires a reason before the thread can be resolved', async () => {
@@ -101,5 +140,32 @@ describe('AdminSupportChat', () => {
     fireEvent.click(screen.getByRole('button', { name: /assign to me/i }));
     await waitFor(() => expect(screen.getByLabelText('Reply')).toBeInTheDocument());
     expect(screen.queryByRole('combobox')).not.toBeInTheDocument();
+  });
+
+  it('host spoke last: the 409 asks the agent to confirm, then resolves with force', async () => {
+    adminResolveSupport.mockRejectedValueOnce({ response: { status: 409, data: { code: 'HOST_SPOKE_LAST', message: 'The host spoke last. Resolve anyway?' } } });
+    const confirmSpy = vi.spyOn(window, 'confirm').mockReturnValue(true);
+    await claimThread();
+    fireEvent.click(screen.getByRole('button', { name: /^resolve$/i }));
+    fireEvent.click(screen.getByLabelText('Resolution reason'));
+    fireEvent.click(screen.getByRole('option', { name: /Payout \/ earnings/ }));
+    fireEvent.click(screen.getByRole('button', { name: /resolve ticket/i }));
+    await waitFor(() => expect(adminResolveSupport).toHaveBeenLastCalledWith('t1', { reason_code: 'host_payout', force: true }));
+    expect(confirmSpy).toHaveBeenCalledWith('The host spoke last. Resolve anyway?');
+    confirmSpy.mockRestore();
+  });
+
+  it('host spoke last: declining the confirm leaves the thread open', async () => {
+    adminResolveSupport.mockClear();
+    adminResolveSupport.mockRejectedValueOnce({ response: { status: 409, data: { code: 'HOST_SPOKE_LAST' } } });
+    const confirmSpy = vi.spyOn(window, 'confirm').mockReturnValue(false);
+    await claimThread();
+    fireEvent.click(screen.getByRole('button', { name: /^resolve$/i }));
+    fireEvent.click(screen.getByLabelText('Resolution reason'));
+    fireEvent.click(screen.getByRole('option', { name: /Payout \/ earnings/ }));
+    fireEvent.click(screen.getByRole('button', { name: /resolve ticket/i }));
+    await waitFor(() => expect(confirmSpy).toHaveBeenCalled());
+    expect(adminResolveSupport).toHaveBeenCalledTimes(1);
+    confirmSpy.mockRestore();
   });
 });

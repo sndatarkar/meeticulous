@@ -195,13 +195,14 @@ export const sendBotFeedback = (data) => API.post('/bot/feedback', data);
 export const botEscalateSendOtp = (data) => API.post('/bot/escalate/send-otp', data);
 export const botEscalateVerifyOtp = (data) => API.post('/bot/escalate/verify-otp', data);
 export const botEscalateRating = (data) => API.post('/bot/escalate/rating', data);
+export const botEscalateHandoff = (data) => API.post('/bot/escalate/handoff', data);
 
 // ── Support chat (host/guest ↔ Bolt → human) ──────────────────
 export const getSupportUnread   = ()         => API.get('/support/unread');
 export const getSupportHours    = ()         => API.get('/support/hours');
 export const getSupportThread   = ()         => API.get('/support/thread');
 export const getSupportThreads  = ()         => API.get('/support/threads');
-export const startSupportTopic  = ()         => API.post('/support/thread/new');
+export const startSupportTopic  = (data)     => API.post('/support/thread/new', data || {});
 export const getSupportMessages = (id)       => API.get(`/support/thread/${id}/messages`);
 export const sendSupportMessage = (id, data) => API.post(`/support/thread/${id}/messages`, data);
 export const uploadSupportAttachment = (id, file) => {

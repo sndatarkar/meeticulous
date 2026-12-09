@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
-import { streamBot, sendBotFeedback, botEscalateSendOtp, botEscalateVerifyOtp, botEscalateRating } from '../../services/api';
+import { streamBot, sendBotFeedback, botEscalateSendOtp, botEscalateVerifyOtp, botEscalateRating, botEscalateHandoff } from '../../services/api';
 import Markdown from './Markdown';
 import { DEFAULT_THEME_COLOR } from '../../utils/themeUtils';
 
@@ -186,7 +186,7 @@ export default function BotWidget() {
           // (reference returned) → show the confirmation. Anonymous visitors must
           // first choose a verified contact channel.
           if (d.escalate && d.reference) {
-            setEscalation({ step: 'done', reference: d.reference, escalationId: d.escalationId || null, channel: d.channel || null, contact: d.contact || null });
+            setEscalation({ step: 'done', reference: d.reference, escalationId: d.escalationId || null, channel: d.channel || null, contact: d.contact || null, chatUrl: d.chatUrl || null });
           } else if (d.escalate && d.needsContact) {
             setEscalation({ step: 'choose', reason: d.escalateReason || 'model_unsure', question, conversationId: d.conversationId || conversationId });
           }
@@ -213,12 +213,22 @@ export default function BotWidget() {
     return () => window.removeEventListener('bolt:open', openBolt);
   }, []);
 
-  // Manual "talk to a human" — routes into the same contact-capture flow the model
-  // triggers, instead of a dead link. Uses the last question for context.
-  const startHandoff = () => {
+  // Manual "talk to a person". The server decides: a logged-in user goes straight
+  // into Help chat (audit A3/U4); an anonymous visitor gets the same contact-capture
+  // flow the model triggers. Uses the last question for context.
+  const startHandoff = async () => {
     const lastUser = [...messages].reverse().find((m) => m.role === 'user');
-    setEscalation({ step: 'choose', reason: 'manual', question: lastUser?.content || 'Manual support request', conversationId });
+    const question = lastUser?.content || 'Manual support request';
+    const anon = { step: 'choose', reason: 'manual', question, conversationId };
     setOpen(true);
+    try {
+      const { data: d } = await botEscalateHandoff({ question, conversationId, pageUrl: window.location.href });
+      if (d?.reference) {
+        setEscalation({ step: 'done', reference: d.reference, escalationId: d.escalationId || null, channel: d.channel || null, contact: d.contact || null, chatUrl: d.chatUrl || null });
+        return;
+      }
+    } catch { /* fall through to the contact flow */ }
+    setEscalation(anon);
   };
 
   // ---- Anonymous escalation contact flow --------------------------------
@@ -382,7 +392,7 @@ export default function BotWidget() {
                               </a>{' or '}</> : <>Still stuck? </>}
                             <button type="button" onClick={startHandoff}
                               className="font-medium text-primary underline decoration-primary/40 underline-offset-2 hover:text-primary/80">
-                              talk to a human
+                              talk to a person
                             </button>.
                           </div>
                         );
@@ -443,7 +453,25 @@ export default function BotWidget() {
                 land straight on the confirmation (escalated server-side already). */}
             {escalation && (
               <div className="rounded-xl border-2 border-ink/10 bg-white p-3 shadow-sm">
-                {escalation.step === 'done' ? (
+                {escalation.step === 'done' && escalation.channel === 'chat' ? (
+                  // Logged-in handoff routed into Help chat (audit A3/U4): the reply
+                  // arrives there, so link to it. No rating here — it comes after resolve.
+                  <div className="flex items-start gap-2.5">
+                    <span className="grid h-8 w-8 flex-shrink-0 place-items-center rounded-full bg-blush text-base">✅</span>
+                    <div className="text-[12px] leading-relaxed text-ink/80">
+                      <strong className="text-ink">Support request sent</strong> — the team will reply in your Help chat.
+                      {escalation.reference && (
+                        <><br />Reference: <span className="font-mono font-semibold text-ink">{escalation.reference}</span></>
+                      )}
+                      {escalation.chatUrl && (
+                        <a href={escalation.chatUrl}
+                          className="mt-2 inline-flex rounded-full bg-primary px-3 py-1.5 text-[12px] font-semibold text-white transition-transform active:scale-[0.97]">
+                          Open Help chat
+                        </a>
+                      )}
+                    </div>
+                  </div>
+                ) : escalation.step === 'done' ? (
                   <div>
                     <div className="flex items-start gap-2.5">
                       <span className="grid h-8 w-8 flex-shrink-0 place-items-center rounded-full bg-[#DCFCE7] text-base">✅</span>

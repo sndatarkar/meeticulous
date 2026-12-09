@@ -14,7 +14,7 @@ const req = (rating) => ({ user: { id: 'u1', phone: '+91' }, params: { id: 't1' 
 beforeEach(() => jest.clearAllMocks());
 
 test('records a valid rating for the thread owner', async () => {
-  chat.getThread.mockResolvedValue({ id: 't1', user_id: 'u1' });
+  chat.getThread.mockResolvedValue({ id: 't1', user_id: 'u1', status: 'resolved' });
   chat.setRating.mockResolvedValue({ id: 't1', rating: 5 });
   const res = mkRes();
   await rateThread(req(5), res);
@@ -23,7 +23,7 @@ test('records a valid rating for the thread owner', async () => {
 });
 
 test('rejects an out-of-range rating (setRating returns null)', async () => {
-  chat.getThread.mockResolvedValue({ id: 't1', user_id: 'u1' });
+  chat.getThread.mockResolvedValue({ id: 't1', user_id: 'u1', status: 'resolved' });
   chat.setRating.mockResolvedValue(null);
   const res = mkRes();
   await rateThread(req(9), res);
@@ -37,3 +37,13 @@ test('404s when the thread is not the caller\'s', async () => {
   expect(res.status).toHaveBeenCalledWith(404);
   expect(chat.setRating).not.toHaveBeenCalled();
 });
+
+test('rating an open thread is refused', async () => {
+  chat.getThread.mockResolvedValue({ id: 't1', user_id: 'u1', status: 'waiting' });
+  const res = mkRes();
+  await rateThread(req(5), res);
+  expect(res.status).toHaveBeenCalledWith(409);
+  expect(res.json).toHaveBeenCalledWith({ message: 'You can rate a conversation once it is resolved.' });
+  expect(chat.setRating).not.toHaveBeenCalled();
+});
+

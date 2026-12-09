@@ -5,6 +5,7 @@ import toast from 'react-hot-toast';
 import { useAuth } from '../../context/AuthContext';
 import TipWidget from './TipWidget';
 import Dialog from './Dialog';
+import Seo from '../common/Seo';
 
 // Public profile for a community contributor (Tithi, the founder, …). Presentational:
 // all copy comes in via `data`. Loop & Slot tokens only. Layout follows a classic
@@ -94,6 +95,8 @@ export default function ContributorProfile({ data }) {
 
   return (
     <div className="min-h-screen bg-cream text-ink">
+      {/* Hand-written profiles (/community/tithi, /community/sndatarkar, /agent-tithi): noindex, audit S-7. */}
+      <Seo robots="noindex,follow" />
       <div className="mx-auto max-w-6xl px-5 py-8 lg:py-10">
        <div className="grid gap-6 lg:grid-cols-[55fr_45fr] lg:items-start">
         {/* LEFT — the whole profile card */}
