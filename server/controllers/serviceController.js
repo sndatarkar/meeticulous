@@ -629,12 +629,15 @@ const buildPublicServiceByProfileAndSlug = async (profileSlug, serviceSlug) => {
     { count: totalBookings },
     { data: availability },
     { data: reviews },
+    { data: hostServices },
   ] = await Promise.all([
     supabaseAdmin.from('services').select('id', { count: 'exact', head: true }).eq('host_id', vendor.id).eq('is_active', true),
     // Host-level booking count (paid + free-confirmed both carry payment_status='paid').
     supabaseAdmin.from('bookings').select('id', { count: 'exact', head: true }).eq('host_id', vendor.id).eq('payment_status', 'paid'),
     supabaseAdmin.from('availability').select('*').eq('host_id', vendor.id).single(),
     supabaseAdmin.from('reviews').select('id,rating,comment,created_at,profiles!reviews_reviewer_id_fkey(name,profile_image)').eq('service_id', svc.id).eq('direction', 'guest_to_host').neq('status', 'hidden').order('created_at', { ascending: false }).limit(20),
+    // "More from this host" (audit G-3). Its own query so a failure only empties the list.
+    supabaseAdmin.from('services').select('id, title, slug, price, duration, meeting_mode, price_on_request').eq('host_id', vendor.id).eq('is_active', true).order('created_at', { ascending: true }).limit(5),
   ]);
 
   const reviewList = reviews || [];
@@ -694,6 +697,9 @@ const buildPublicServiceByProfileAndSlug = async (profileSlug, serviceSlug) => {
       reviews: reviewList,
       avgRating,
       ratingBreakdown,
+      // Up to 4 of this host's other active services — internal links, public fields only.
+      moreServices: (hostServices || []).filter((s) => s && s.id !== svc.id && s.slug && s.title).slice(0, 4)
+        .map(({ id: _id, ...s }) => s),
       bookingFee,
       bookingFeeBreakdown,
       feeOnly,

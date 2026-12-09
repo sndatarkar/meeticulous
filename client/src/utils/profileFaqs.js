@@ -10,6 +10,8 @@
 // the crawler's content model (headings + text) so the /admin/seo drawer score
 // reflects what this renders. Keep the two in sync.
 
+import { roleFor } from './seo';
+
 const inr = (n) => `₹${Number(n).toLocaleString('en-IN')}`;
 
 // host: { name, profession, location, social_links, ... }; services: [{ title, price }]
@@ -33,10 +35,11 @@ export function profileFaqs({ host = {}, services = [] } = {}) {
     });
   }
 
-  if (host.profession) {
+  const role = roleFor(host);
+  if (role) {
     faqs.push({
       q: `What does ${name} do?`,
-      a: `${name} is a ${host.profession}${host.location ? ` based in ${host.location}` : ''} taking bookings on Meeticulous.`,
+      a: `${name} is ${an(role)} ${role}${host.location ? ` based in ${host.location}` : ''} taking bookings on Meeticulous.`,
     });
   }
 
@@ -184,7 +187,7 @@ export function catalogSections({ kind, host = {}, items = [], item = null, serv
     const since = host.created_at && !Number.isNaN(new Date(host.created_at).getTime()) ? new Date(host.created_at).getUTCFullYear() : null;
     if (since) facts.push(`On Meeticulous since ${since}`);
     if (!facts.length) return [];
-    const prof = String(host.profession || '').trim();
+    const prof = roleFor(host);
     return [{
       key: 'about',
       heading: `About ${name}`,

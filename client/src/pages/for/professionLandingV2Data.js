@@ -51,7 +51,7 @@ export const V2_LANDING = {
     seo: {
       title: 'Driving School Booking Software in India | Meeticulous',
       description:
-        'Let learners book car and two-wheeler lessons online. Meeticulous is driving school booking software for India — lesson slots paid upfront via UPI, Google Calendar sync and automatic WhatsApp reminders. From ₹4/day.',
+        'Let learners book car and two-wheeler lessons online. Driving school booking software for India: lessons paid upfront via UPI, WhatsApp reminders. From ₹4/day.',
       keywords:
         'driving school booking software, driving school management software india, online driving lesson booking, driving school app, book driving lessons online, driving instructor scheduling software, motor training school software',
       ogTitle: 'Still booking driving lessons over phone calls? Fix it for ₹4/day.',
@@ -213,7 +213,7 @@ export const V2_LANDING = {
     seo: {
       title: 'Conference Hall Booking Software in India | Meeticulous',
       description:
-        'Let organisers check live availability and book your hall online. Meeticulous is conference hall booking software for India — hourly, half-day and full-day slots paid upfront via UPI, with Google Calendar sync. From ₹4/day.',
+        'Let organisers check live availability and book your hall. Conference hall booking software for India: hourly to full-day slots paid via UPI. From ₹4/day.',
       keywords:
         'conference hall booking software, seminar hall booking system india, venue booking software, meeting hall booking online, banquet hall booking software, boardroom booking system, book a conference hall online',
       ogTitle: 'Still answering "is the hall free?" all day? Fix it for ₹4/day.',
@@ -374,7 +374,7 @@ export const V2_LANDING = {
     seo: {
       title: 'Photo Studio Booking Software in India | Meeticulous',
       description:
-        'Let clients book portrait sessions, product shoots and studio hire online. Meeticulous is photo studio booking software for India — slots paid upfront via UPI, Google Calendar sync and automatic WhatsApp reminders. From ₹4/day.',
+        'Let clients book portrait sessions, product shoots and studio hire. Photo studio booking software for India: UPI upfront, WhatsApp reminders. From ₹4/day.',
       keywords:
         'photo studio booking software, photography studio booking system india, studio rental booking, photographer booking app, book a photoshoot online, photo studio scheduling software, studio hire booking',
       ogTitle: 'Still booking shoots over Instagram DMs? Fix it for ₹4/day.',
@@ -530,7 +530,7 @@ export const V2_LANDING = {
     seo: {
       title: 'Booking Software for Coaches in India | Meeticulous',
       description:
-        'Let clients book coaching sessions online. Meeticulous is booking software for coaches and mentors in India — session slots paid upfront via UPI, Google Calendar sync and automatic WhatsApp reminders. From ₹4/day.',
+        'Let clients book coaching sessions online. Booking software for coaches and mentors in India: slots paid upfront via UPI, WhatsApp reminders. From ₹4/day.',
       keywords:
         'booking software for coaches, coaching appointment booking software, coach scheduling software india, online session booking for coaches, mentor booking app, life coach booking system, career coach scheduling tool',
       ogTitle: 'Still scheduling coaching sessions over WhatsApp? Fix it for ₹4/day.',
@@ -696,7 +696,7 @@ export const V2_LANDING = {
     seo: {
       title: 'Booking Software for Content Creators in India | Meeticulous',
       description:
-        'Turn followers into paid calls. Meeticulous is booking software for content creators in India — strategy calls, content audits and mentoring sessions, paid upfront via UPI, Google Calendar sync and automatic reminders. From ₹4/day.',
+        'Turn followers into paid calls. Booking software for content creators in India: strategy calls and mentoring paid upfront via UPI, with reminders. From ₹4/day.',
       keywords:
         'booking software for content creators, paid calls for creators, creator booking page india, monetise instagram followers, 1:1 call booking app, link in bio booking, sell consultation calls online, youtuber appointment booking',
       ogTitle: 'Still negotiating your rate in the DMs? Get paid before the call.',
@@ -860,9 +860,9 @@ export const V2_LANDING = {
 
     // ── SEO (commercial intent for Google) ───────────────────────────────────
     seo: {
-      title: 'Booking Software for Educators & Tutors in India | Meeticulous',
+      title: 'Educator & Tutor Booking Software in India | Meeticulous',
       description:
-        'Let students and parents book classes online. Meeticulous is booking software for educators in India — trial classes, doubt-clearing sessions and coaching slots, paid upfront via UPI, Google Calendar sync and automatic reminders. From ₹4/day.',
+        'Let students and parents book classes online. Booking software for educators in India: trial classes and coaching slots paid upfront via UPI. From ₹4/day.',
       keywords:
         'booking software for educators, tutor booking software india, class scheduling app, online tutoring booking system, coaching class booking, tuition fee collection online, doubt clearing session booking, tutor appointment app',
       ogTitle: 'Still chasing tuition fees on WhatsApp? Let parents pay before the class.',
@@ -1024,7 +1024,7 @@ export const V2_LANDING = {
     seo: {
       title: 'Booking Software for Musicians in India | Meeticulous',
       description:
-        'Take music lesson and gig bookings online. Meeticulous is booking software for musicians in India — lessons, studio hours and gig advances paid upfront via UPI, Google Calendar sync and automatic reminders. From ₹4/day.',
+        'Take music lesson and gig bookings online. Booking software for musicians in India: lessons, studio hours and gig advances paid upfront via UPI. From ₹4/day.',
       keywords:
         'booking software for musicians, music lesson booking app india, music teacher scheduling software, gig booking software, band booking page, studio hour booking, guitar class booking, vocal coaching booking',
       ogTitle: 'Your calendar should keep time. Take lesson and gig bookings for ₹4/day.',
@@ -1188,9 +1188,9 @@ export const V2_LANDING = {
 
     // ── SEO (commercial intent for Google) ───────────────────────────────────
     seo: {
-      title: 'Booking Software for Language Teachers in India | Meeticulous',
+      title: 'Language Teacher Booking Software in India | Meeticulous',
       description:
-        'Let learners book lessons online. Meeticulous is booking software for language teachers in India — trial lessons, 1:1 classes and exam-prep sessions, paid upfront via UPI, Google Calendar sync and automatic reminders. From ₹4/day.',
+        'Let learners book lessons online. Booking software for language teachers in India: trial, 1:1 and exam-prep sessions paid upfront via UPI. From ₹4/day.',
       keywords:
         'booking software for language teachers, language tutor booking app india, online language class scheduling, french tutor booking, spoken english class booking, german tutor scheduling, trial lesson booking, language teacher payment collection',
       ogTitle: 'Teaching a language, not chasing payments. Fix your lesson bookings for ₹4/day.',
@@ -1350,7 +1350,7 @@ export const V2_LANDING = {
     seo: {
       title: 'Coworking Space Booking Software in India | Meeticulous',
       description:
-        'Let members book desks and meeting rooms online. Meeticulous is coworking space booking software for India — hot-desk and meeting-room booking, paid upfront via UPI, Google Calendar sync and automatic reminders. From ₹4/day.',
+        'Let members book desks and meeting rooms online. Coworking space booking software for India: desks and rooms paid upfront via UPI, with reminders. From ₹4/day.',
       keywords:
         'coworking space booking software, meeting room booking system india, hot desk booking app, desk booking software, coworking management software, book a coworking space online, conference room scheduling',
       ogTitle: 'Still booking your coworking space over WhatsApp? Fix it for ₹4/day.',
@@ -1517,7 +1517,7 @@ export const V2_LANDING = {
     seo: {
       title: 'Appointment Booking Software for Freelancers | Meeticulous',
       description:
-        'Let clients book calls and pay you online. Meeticulous is booking + payment software for freelancers — advances collected upfront, calendar synced, no-shows gone. From ₹4/day.',
+        'Let clients book calls and pay you online. Booking and payment software for freelancers: advances upfront, calendar synced, no-shows gone. From ₹4/day.',
       keywords:
         'booking software for freelancers, freelancer scheduling app, collect advance payment freelancer, freelance discovery call booking, freelancer booking page India, get paid upfront freelance',
       ogTitle: 'Still chasing freelance clients for payment? Fix it for ₹4/day.',

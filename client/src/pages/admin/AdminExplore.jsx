@@ -19,6 +19,7 @@ import {
 } from '../../services/api';
 import { confirmDialog } from '../../components/admin/ui/ConfirmDialog';
 import { SkeletonRows } from '../../components/admin/ui/Skeleton';
+import { toastError } from '../../utils/toastError';
 
 // ── Shared empty-state ────────────────────────────────────────
 const Empty = ({ label }) => (
@@ -135,13 +136,13 @@ function KeywordsTab() {
     if (!form.vendor_id || !form.keyword || !form.starts_at || !form.ends_at) return toast.error('Fill all fields');
     setSaving(true);
     try { await adminCreateExploreKeyword(form); toast.success('Keyword created'); setForm({ vendor_id: '', keyword: '', bid_amount: '', starts_at: '', ends_at: '' }); load(); }
-    catch { toast.error('Failed'); }
+    catch (err) { toastError(err, 'That didn’t go through. Please try again.'); }
     finally { setSaving(false); }
   };
 
   const revoke = async (id) => {
     try { await adminRevokeExploreKeyword(id); toast.success('Revoked'); load(); }
-    catch { toast.error('Failed'); }
+    catch (err) { toastError(err, 'That didn’t go through. Please try again.'); }
   };
 
   return (
@@ -197,13 +198,13 @@ function CollectionsTab() {
     if (!form.title || !form.slug) return toast.error('Title and slug are required');
     setSaving(true);
     try { await adminCreateExploreCollection(form); toast.success('Collection created'); setForm({ title: '', subtitle: '', slug: '', icon_emoji: '✨', is_paid: false }); load(); }
-    catch { toast.error('Failed'); }
+    catch (err) { toastError(err, 'That didn’t go through. Please try again.'); }
     finally { setSaving(false); }
   };
 
   const toggle = async (col) => {
     try { await adminUpdateExploreCollection(col.id, { is_active: !col.is_active }); load(); }
-    catch { toast.error('Failed'); }
+    catch (err) { toastError(err, 'That didn’t go through. Please try again.'); }
   };
 
   return (
@@ -265,13 +266,13 @@ function BoostsTab() {
     if (!form.vendor_id || !form.starts_at || !form.ends_at) return toast.error('Fill all fields');
     setSaving(true);
     try { await adminCreateExploreBoost(form); toast.success('Boost created'); setForm({ vendor_id: '', boost_type: 'standard', starts_at: '', ends_at: '', price_paid: '' }); load(); }
-    catch { toast.error('Failed'); }
+    catch (err) { toastError(err, 'That didn’t go through. Please try again.'); }
     finally { setSaving(false); }
   };
 
   const revoke = async (id) => {
     try { await adminRevokeExploreBoost(id); toast.success('Boost revoked'); load(); }
-    catch { toast.error('Failed'); }
+    catch (err) { toastError(err, 'That didn’t go through. Please try again.'); }
   };
 
   return (
@@ -330,13 +331,13 @@ function VerifiedTab() {
     if (!form.vendor_id) return toast.error('Host ID required');
     setSaving(true);
     try { await adminGrantExploreVerified(form); toast.success('Badge granted'); setForm({ vendor_id: '', expires_at: '', price_paid: '' }); load(); }
-    catch { toast.error('Failed'); }
+    catch (err) { toastError(err, 'That didn’t go through. Please try again.'); }
     finally { setSaving(false); }
   };
 
   const revoke = async (id) => {
     try { await adminRevokeExploreVerified(id); toast.success('Badge revoked'); load(); }
-    catch { toast.error('Failed'); }
+    catch (err) { toastError(err, 'That didn’t go through. Please try again.'); }
   };
 
   return (

@@ -260,7 +260,7 @@ export const BLOG_CLUSTERS = [
     tags: ['interview'], priority: 97,
     description: 'Interview scheduling, confirmation and preparation guides.',
     priorityLinks: ['interview-schedule-template', 'how-to-acknowledge-interview-email', 'databricks-interview-questions'] },
-  { key: 'commission', keyword: '0% commission', pillar: 'zero-commission-bet',
+  { key: 'commission', keyword: '0% commission', pillar: 'zero-commission-bet', // search keyword, not copy (Pro)
     tags: ['commission', 'pricing', 'earnings'], priority: 100,
     description: 'The 0%-commission / flat-fee pricing argument.',
     priorityLinks: ['the-first-host-who-paid', 'you-only-pay-when-you-earn', 'monthly-plans-whatsapp-verification-reminders'] },

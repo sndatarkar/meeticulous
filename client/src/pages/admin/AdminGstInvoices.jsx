@@ -2,10 +2,10 @@
 // Sales invoices are real; purchase/credit/debit/cancelled are empty by design
 // (no input GST, no credit notes yet) and render the server's explanatory note.
 import React, { useState, useEffect, useCallback } from 'react';
-import toast from 'react-hot-toast';
 import { PageHeader, Card, Badge, Btn, Skeleton } from '../../components/admin/ui';
 import { adminGstInvoices, adminGstInvoice, adminGstInvoiceDownload } from '../../services/api';
 import { inr, num, PeriodFilter, defaultPeriod, periodParams, SOURCE_LABEL, downloadBlob } from './gstShared';
+import { toastError } from '../../utils/toastError';
 
 const LIMIT = 50;
 const fmtDate = (d) => (d ? new Date(d).toLocaleDateString('en-IN', { dateStyle: 'medium' }) : '—');
@@ -28,7 +28,7 @@ export default function AdminGstInvoices() {
       const res = await adminGstInvoices({ ...periodParams(period), tab, page, limit: LIMIT });
       setState({ rows: res.data.rows || [], total: res.data.total || 0, empty: !!res.data.empty, note: res.data.note || '' });
     } catch (e) {
-      toast.error(e.response?.data?.message || 'Failed to load invoices');
+      toastError(e, 'Failed to load invoices');
       setState({ rows: [], total: 0, empty: false, note: '' });
     } finally {
       setLoading(false);
@@ -43,7 +43,7 @@ export default function AdminGstInvoices() {
       const res = await adminGstInvoice(id);
       setDetail({ loading: false, ...res.data });
     } catch (e) {
-      toast.error(e.response?.data?.message || 'Failed to load invoice');
+      toastError(e, 'Failed to load invoice');
       setDetail(null);
     }
   };
@@ -137,7 +137,7 @@ function InvoiceDetailModal({ detail, onClose }) {
       const res = await adminGstInvoiceDownload(inv.id);
       downloadBlob(res, `${inv.invoice_number || 'invoice'}.html`);
     } catch (e) {
-      toast.error(e.response?.data?.message || 'Failed to download invoice');
+      toastError(e, 'Failed to download invoice');
     } finally {
       setDownloading(false);
     }

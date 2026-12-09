@@ -4,7 +4,7 @@ import { ArrowRight, CornerUpRight, Flag, Milestone, ShieldCheck } from 'lucide-
 import Seo from "../components/common/Seo";
 import { ogCard } from "../config/ogImages";
 import { SITE_URL, collectionPageJsonLd, breadcrumbJsonLd } from "../utils/seo";
-import { SORTED_RELEASES } from '../data/changelog';
+import { SORTED_RELEASES, releaseIso } from '../data/changelog';
 import './changelog.css';
 
 // /changelog — public "What's New" as a road trip. A road switchbacks down the
@@ -60,9 +60,9 @@ const Sign = ({ r }) => {
       {kind === 'stone' && <span className="cl-stone-cap" aria-hidden="true">KM</span>}
       <span className="cl-plate">
         <span className="cl-plate__v">v{r.version}</span>
-        <span className="cl-plate__title">{r.title}</span>
+        <h2 className="cl-plate__title">{r.title}</h2>
         <span className="cl-plate__meta">
-          <time>{r.date}</time>
+          <time dateTime={releaseIso(r)}>{r.date}</time>
           <span className="inline-flex items-center gap-1 font-semibold">
             Read <ArrowRight size={16} strokeWidth={2} aria-hidden="true" />
           </span>
@@ -143,6 +143,8 @@ const Changelog = () => {
             url: '/changelog',
             items: SORTED_RELEASES.map((r) => ({ name: `v${r.version} — ${r.title}`, url: `/changelog/${r.version}` })),
           }),
+          // ponytail: newest/oldest release dates give the index its freshness; ItemList entries stay undated.
+          ...(releaseIso(SORTED_RELEASES[0]) ? [{ '@context': 'https://schema.org', '@type': 'WebPage', '@id': `${SITE_URL}/changelog#webpage`, url: `${SITE_URL}/changelog`, datePublished: releaseIso(SORTED_RELEASES[SORTED_RELEASES.length - 1]), dateModified: releaseIso(SORTED_RELEASES[0]) }] : []),
           breadcrumbJsonLd({ items: [{ name: 'Home', path: '/' }, { name: 'Changelog', path: '/changelog' }] }),
         ]}
       />
@@ -202,7 +204,7 @@ const Changelog = () => {
             Want all of this for your bookings?
           </h2>
           <p className="mx-auto mt-2 max-w-md text-sm text-ink/70">
-            Set up your page, sync your calendar and start getting paid — at 0% commission.
+            Set up your page, sync your calendar and start getting paid — with 0% platform commission on Pro.
           </p>
           <Link to="/become-a-host" className="mt-btn mt-5 hover:no-underline">
             Become a host

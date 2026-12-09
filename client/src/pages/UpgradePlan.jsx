@@ -17,6 +17,7 @@ import GiftedProCard from "../components/dashboard/GiftedProCard";
 import PlanComparison from "../components/pricing/PlanComparison";
 import { DEFAULT_THEME_COLOR } from '../utils/themeUtils';
 import { validPlan, clearPlanIntent } from '../utils/planIntent';
+import { toastError } from '../utils/toastError';
 
 const GST_RATE = 0.18; // display only — server is authoritative
 const inr = (n) => `₹${Number(n || 0).toLocaleString("en-IN")}`;
@@ -25,7 +26,7 @@ const inr = (n) => `₹${Number(n || 0).toLocaleString("en-IN")}`;
 // paid-plan feature set — only perks the server actually gates; Starter already has
 // unlimited services and bookings). Kept short so the whole case reads at a glance.
 const UPGRADE_REASONS = [
-  { Icon: Wallet,        title: "0% platform commission", body: "Drop to 0% Meeticulous platform commission on paid appointments." },
+  { Icon: Wallet,        title: "0% platform commission on Pro", body: "Drop to 0% Meeticulous platform commission on paid appointments." },
   { Icon: MessageCircle, title: "WhatsApp reminders, always", body: "Every guest gets a WhatsApp reminder — not just for your first 60 days." },
   { Icon: BellRing,      title: "1-hour + reschedule alerts", body: "A last-minute nudge before each session, and an alert whenever a booking moves." },
   { Icon: Users,         title: "Your full client list", body: "Every client with notes and history, plus automatic rebook follow-ups." },
@@ -41,7 +42,7 @@ const featureLines = (plan) => {
     lim(L.services, "services"),
     L.bookings_per_year === -1 ? "Unlimited bookings" : `${(L.bookings_per_year ?? 0).toLocaleString("en-IN")} bookings / year`,
     lim(L.digital_products, "digital products"),
-    Number(plan.commission_percentage) > 0 ? `${Number(plan.commission_percentage)}% commission` : "0% commission",
+    Number(plan.commission_percentage) > 0 ? `${Number(plan.commission_percentage)}% commission` : "0% commission", // only Pro is 0% (plans.js)
   ];
   const cals = plan.integrations?.calendar_apps || [];
   if (cals.length) lines.push(`Calendars: ${cals.map((c) => c.replace(/_/g, " ")).join(", ")}`);
@@ -169,7 +170,7 @@ const UpgradePlan = ({ embedded = false } = {}) => {
       };
       new window.Razorpay(options).open();
     } catch (err) {
-      toast.error(err.response?.data?.message || "Failed to start subscription");
+      toastError(err, "Failed to start subscription");
     } finally {
       setPaying(null);
     }
@@ -183,7 +184,7 @@ const UpgradePlan = ({ embedded = false } = {}) => {
       updateUser({ subscription_status: "cancelled" });
       toast.success(data.message || "Subscription cancelled");
     } catch (err) {
-      toast.error(err.response?.data?.message || "Cancel failed");
+      toastError(err, "Cancel failed");
     } finally {
       setCancelling(false);
     }

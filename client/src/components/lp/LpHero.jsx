@@ -62,7 +62,7 @@ export default function LpHero() {
           <h1 className="mt-6 text-[2.6rem] font-extrabold leading-[1.02] tracking-tight text-ink sm:text-[3.4rem] lg:text-[4rem]">
             The Topmate alternative
             <br />
-            with <span className="text-primary">0% commission</span>
+            with <span className="text-primary">0% commission on Pro</span>
           </h1>
 
           <p className="mx-auto mt-5 max-w-md text-lg leading-relaxed text-neutral-700 lg:mx-0">
@@ -75,7 +75,7 @@ export default function LpHero() {
           <div className="mt-8 flex flex-col items-center gap-5 sm:flex-row lg:items-center">
             <div className="flex flex-col gap-1.5 text-sm">
               <span className="inline-flex items-center justify-center rounded-full border border-black/5 bg-white/70 px-3 py-1 font-medium text-neutral-700">
-                0% commission · {PRICE_LINE}
+                0% platform commission on Pro · {PRICE_LINE}
               </span>
             </div>
           </div>

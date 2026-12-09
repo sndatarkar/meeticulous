@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ChevronDown, CircleAlert, CircleHelp, Headset, Image, ImagePlus, Megaphone, MessagesSquare, Type, UserPlus, X } from 'lucide-react';
+import { ArrowLeft, BarChart2, Briefcase, CalendarClock, ChevronDown, CircleAlert, CircleHelp, Headset, Image, ImagePlus, LayoutGrid, Megaphone, Plus, Type, UserPlus, X } from 'lucide-react';
 import { createItem, getMe, getSpaces } from '../../services/communityApi';
 import useKeyboardInset from './useKeyboardInset';
 import MeetDropdown from '../ui/MeetDropdown';
-import { uploadImage, getMyMembership } from '../../services/api';
+import { uploadImage, getMyMembership, getMyServices, getAvailableSlots } from '../../services/api';
 import { analytics, EVENTS } from '../../services/analytics';
 import { useAuth } from '../../context/AuthContext';
 import { useFeature } from '../../context/FeatureContext';
@@ -13,16 +13,28 @@ import useTermsGate from './useTermsGate';
 import { errCode, errorCopy, fmtCount } from './communityErrors';
 import ItemCard, { SpaceIcon } from './ItemCard';
 import CollaboratorPicker from './CollaboratorPicker';
+import { CREATIVE_MAX_CHARS, CREATIVE_THEMES } from './PostEmbeds';
 
 const LIMITS = { TITLE: 150, THREAD: 10000, POST: 1000 }; // mirrors server/services/community/text.js
-const MAX_PHOTOS = 4;
+const MAX_PHOTOS = 10;
 const MAX_BYTES = 2 * 1024 * 1024;
 const TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 const FORMATS = {
-  text: { label: 'Text', hint: 'A post with up to 4 photos', Icon: Type },
+  text: { label: 'Text', hint: 'A post with up to 10 photos', Icon: Type },
   question: { label: 'Question', hint: 'You can mark the best answer', Icon: CircleHelp },
   announcement: { label: 'Announcement', hint: 'Official accounts only', Icon: Megaphone },
 };
+const INTENT_HINTS = {
+  post: 'Quick update or win · up to 10 photos',
+  question: 'You can mark the best answer from replies',
+  thread: 'Longer discussion with a title · up to 10,000 chars',
+  announcement: 'Official team announcement',
+};
+const STARTER_PROMPTS = [
+  { label: 'Share a win', text: 'One small change that reduced my no-shows this month: ' },
+  { label: 'Ask about pricing', text: 'How are other hosts pricing 4-session bundles compared to single bookings?' },
+  { label: 'Ask for feedback', text: 'Looking for feedback on my booking page — specifically my intro service description.' },
+];
 // Spec §13: the Updates space and announcements are for official accounts only (not staff).
 const isOfficial = (member) => member?.badge === 'official';
 // Defamation nudge (spec 10.7): an @mention plus a complaint word. Advice only, never blocks.
@@ -46,6 +58,55 @@ const measure = (file) => new Promise((resolve) => {
   img.src = src;
 });
 
+// Auto-fitting left Preview stage: measures the stage and natural card height via ResizeObserver
+// and smoothly scales the preview card down whenever a tall 4:5 photo, poll, or embed would
+// otherwise overflow the viewport — zero scrollbars on the left side.
+function PreviewStage({ spaceLabel, children }) {
+  const stageRef = useRef(null);
+  const contentRef = useRef(null);
+  const [scale, setScale] = useState(1);
+
+  useEffect(() => {
+    const stage = stageRef.current;
+    const content = contentRef.current;
+    if (!stage || !content) return undefined;
+    const fit = () => {
+      const availH = stage.clientHeight - 48;
+      const availW = stage.clientWidth - 48;
+      const natH = content.scrollHeight;
+      const natW = content.scrollWidth;
+      if (availH <= 0 || availW <= 0 || natH <= 0 || natW <= 0) return;
+      const next = Math.min(1, availH / natH, availW / natW);
+      setScale(Math.max(0.55, Number(next.toFixed(3))));
+    };
+    fit();
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(fit) : null;
+    ro?.observe(stage);
+    ro?.observe(content);
+    window.addEventListener('resize', fit);
+    return () => {
+      ro?.disconnect();
+      window.removeEventListener('resize', fit);
+    };
+  }, []);
+
+  return (
+    <main ref={stageRef} className="hidden h-full min-w-0 flex-col items-center justify-center overflow-hidden p-6 lg:flex lg:w-1/2">
+      <div
+        ref={contentRef}
+        className="w-full max-w-[520px] origin-center transition-transform duration-200 ease-out"
+        style={{ transform: scale < 1 ? `scale(${scale})` : undefined }}
+      >
+        <div className="mb-2.5 flex items-center justify-between">
+          <span className="font-display text-[15px] font-bold text-ink">Preview</span>
+          <span className="text-[12px] text-muted">{spaceLabel}</span>
+        </div>
+        <div>{children}</div>
+      </div>
+    </main>
+  );
+}
+
 // The composer form + all its state. Rendered inside a Dialog (modal) by Composer.jsx,
 // or full-width with a live preview by the /community/new page (NewPost.jsx).
 // `variant`: 'modal' | 'page'. `dirtyRef` (modal): the wrapper reads it to confirm before closing.
@@ -68,6 +129,26 @@ export default function ComposerForm({ variant = 'modal', onClose, onCreated, de
   const [busy, setBusy] = useState(false);
   const [banned, setBanned] = useState(false);
   const [audienceOpen, setAudienceOpen] = useState(false);
+  const [intentOpen, setIntentOpen] = useState(false);
+  const [spaceOpen, setSpaceOpen] = useState(false);
+  const [titleOpen, setTitleOpen] = useState(defaultKind === 'thread');
+  const [dragging, setDragging] = useState(false);
+  // Rich Meeticulous composer attachments: 'none' | 'poll' | 'service' | 'slot_drop'
+  const [attachMode, setAttachMode] = useState('none');
+  const [cardTheme, setCardTheme] = useState('');
+  const [themeOpen, setThemeOpen] = useState(false);
+  const [pollOptions, setPollOptions] = useState(['', '']);
+  const [pollDuration, setPollDuration] = useState(24);
+  const [myServices, setMyServices] = useState([]);
+  const [selectedServiceId, setSelectedServiceId] = useState('');
+  const [slotDate, setSlotDate] = useState(() => {
+    const d = new Date(Date.now() + 24 * 3600 * 1000);
+    return d.toISOString().slice(0, 10);
+  });
+  const [availSlots, setAvailSlots] = useState([]);
+  const [slotsLoading, setSlotsLoading] = useState(false);
+  const [slotTimes, setSlotTimes] = useState([]);
+  const MAX_SLOTS = 6;
   // Collaborators (community_collaborators): up to 2 credited co-authors.
   const collabOn = useFeature('community_collaborators');
   const [collaborators, setCollaborators] = useState([]);
@@ -112,6 +193,58 @@ export default function ComposerForm({ variant = 'modal', onClose, onCreated, de
     return () => { live = false; };
   }, []);
 
+  // Load the host's own services when they open Service or Slot Drop attachment mode.
+  useEffect(() => {
+    if (!user?.is_host || (attachMode !== 'service' && attachMode !== 'slot_drop') || myServices.length) return;
+    let live = true;
+    const p = getMyServices?.();
+    if (p?.then) {
+      p.then((res) => {
+        if (!live) return;
+        const rows = res?.data?.services || res?.data || [];
+        const list = Array.isArray(rows) ? rows : [];
+        setMyServices(list);
+        if (list.length && !selectedServiceId) setSelectedServiceId(list[0].id);
+      }).catch(() => {});
+    }
+    return () => { live = false; };
+  }, [user?.is_host, attachMode, myServices.length, selectedServiceId]);
+
+  // Fetch real server-computed open slots for the chosen service + date.
+  useEffect(() => {
+    if (!user?.id || attachMode !== 'slot_drop' || !selectedServiceId || !slotDate) return undefined;
+    let live = true;
+    setSlotsLoading(true);
+    setSlotTimes([]);
+    const p = getAvailableSlots?.(user.id, selectedServiceId, slotDate);
+    if (p?.then) {
+      p.then((res) => {
+        if (!live) return;
+        const list = res?.data?.slots || [];
+        setAvailSlots(Array.isArray(list) ? list : []);
+      }).catch(() => { if (live) setAvailSlots([]); })
+        .finally(() => { if (live) setSlotsLoading(false); });
+    } else {
+      setSlotsLoading(false);
+    }
+    return () => { live = false; };
+  }, [user?.id, attachMode, selectedServiceId, slotDate]);
+
+  const toggleSlotTime = (hhmm) => {
+    setSlotTimes((prev) => {
+      if (prev.includes(hhmm)) return prev.filter((t) => t !== hhmm);
+      if (prev.length >= MAX_SLOTS) return prev;
+      return [...prev, hhmm].sort();
+    });
+  };
+
+  const fmtHHMM = (hhmm) => {
+    const [h, m] = String(hhmm).split(':').map(Number);
+    if (Number.isNaN(h) || Number.isNaN(m)) return hhmm;
+    const d = new Date(2000, 0, 1, h, m);
+    return d.toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit', hour12: true });
+  };
+
   const eligible = spaces.filter((s) => canPost(s, user, member));
   const effSpace = eligible.some((s) => s.key === space) ? space : (kind === 'thread' ? eligible[0]?.key || '' : '');
   const formats = Object.keys(FORMATS).filter((f) => f !== 'announcement' || isOfficial(member));
@@ -119,7 +252,19 @@ export default function ComposerForm({ variant = 'modal', onClose, onCreated, de
   const max = thread ? LIMITS.THREAD : LIMITS.POST;
   const uploading = photos.some((p) => p.busy);
   const over = body.length > max || title.length > LIMITS.TITLE;
-  const ready = body.trim() && (!thread || (title.trim() && effSpace)) && !over && !uploading && !busy && !banned;
+  const cleanPollOpts = pollOptions.map((s) => s.trim()).filter(Boolean);
+  const selectedService = myServices.find((s) => s.id === selectedServiceId) || null;
+  const parsedSlots = slotTimes
+    .map((t) => (slotDate && t ? new Date(`${slotDate}T${t}:00`) : null))
+    .filter((d) => d && !Number.isNaN(d.getTime()))
+    .map((d) => d.toISOString());
+  const attachValid = attachMode === 'none'
+    || (attachMode === 'poll' && cleanPollOpts.length >= 2)
+    || (attachMode === 'service' && !!selectedServiceId)
+    || (attachMode === 'slot_drop' && !!selectedServiceId && parsedSlots.length >= 1);
+  const canCreative = !thread && attachMode === 'none' && photos.length === 0 && body.length <= CREATIVE_MAX_CHARS;
+  const effectiveTheme = canCreative ? cardTheme : '';
+  const ready = body.trim() && (!thread || (title.trim() && effSpace)) && attachValid && !over && !uploading && !busy && !banned;
   const text = `${title} ${body}`;
   const nudge = MENTION.test(text) && COMPLAINT.test(text);
   // The modal wrapper reads this to ask before discarding a draft on Esc / backdrop / Close.
@@ -174,10 +319,15 @@ export default function ComposerForm({ variant = 'modal', onClose, onCreated, de
     if (!ready) return;
     setBusy(true);
     setErr('');
+    const effFormat = attachMode !== 'none' ? attachMode : format;
     const payload = {
-      kind, format, body: body.trim(),
+      kind, format: effFormat, body: body.trim(),
       ...(thread && { title: title.trim() }),
       ...(effSpace && { space_key: effSpace }),
+      ...(attachMode === 'poll' && { poll: { options: cleanPollOpts, duration_hours: pollDuration } }),
+      ...(attachMode === 'service' && selectedServiceId && { service_id: selectedServiceId }),
+      ...(attachMode === 'slot_drop' && selectedServiceId && { service_id: selectedServiceId, slots: parsedSlots }),
+      ...(effectiveTheme && { card_theme: effectiveTheme }),
       ...(canGate && audience !== 'public' && { audience }),
       ...(canGate && audience === 'tier' && audienceTierId && { audience_tier_id: audienceTierId }),
       ...(canGate && audience !== 'public' && teaserLine.trim() && { teaser_line: teaserLine.trim() }),
@@ -201,10 +351,37 @@ export default function ComposerForm({ variant = 'modal', onClose, onCreated, de
   };
 
   const F = FORMATS[format];
+  const activeIntent = thread ? 'thread' : (format === 'question' ? 'question' : (format === 'announcement' ? 'announcement' : 'post'));
+  const pickIntent = (next) => {
+    if (next === 'thread') { setKind('thread'); setFormat('text'); }
+    else if (next === 'question') { setKind('post'); setFormat('question'); }
+    else if (next === 'announcement') { setKind('post'); setFormat('announcement'); }
+    else { setKind('post'); setFormat('text'); }
+  };
+  const intentOptions = [
+    { key: 'post', label: 'Post' },
+    { key: 'question', label: 'Question' },
+    { key: 'thread', label: 'Thread' },
+    ...(isOfficial(member) ? [{ key: 'announcement', label: 'Announcement' }] : []),
+  ];
+  const pageHeading = thread ? 'New thread' : 'New post';
+  const submitLabel = thread ? 'Post thread' : 'Post';
 
   // Live preview (page only): the real feed card built from the current draft.
+  const previewSvc = selectedService ? {
+    id: selectedService.id,
+    title: selectedService.title,
+    description: selectedService.description || null,
+    duration: selectedService.duration || null,
+    price: selectedService.price ?? 0,
+    image_url: selectedService.image_url || null,
+    service_type: selectedService.service_type || null,
+    booking_url: user?.username ? `/${user.username}?service=${selectedService.id}` : null,
+    theme_color: user?.theme_color || null,
+  } : null;
+
   const previewItem = {
-    id: 'preview', kind, format,
+    id: 'preview', kind, format: attachMode !== 'none' ? attachMode : format,
     title: thread ? title.trim() : '',
     body: body.trim() || 'Your post will appear here as you write.',
     status: 'visible', created_at: new Date().toISOString(),
@@ -214,7 +391,21 @@ export default function ComposerForm({ variant = 'modal', onClose, onCreated, de
       role: user?.is_host ? 'host' : 'guest',
     },
     space: effSpace ? (eligible.find((s) => s.key === effSpace) || null) : null,
-    media: photos.filter((p) => p.url).map((p) => ({ url: p.url, width: p.width, height: p.height })),
+    media: photos.map((p) => (p.busy
+      ? { id: p.id, busy: true }
+      : { id: p.id, url: p.url, width: p.width, height: p.height })),
+    poll: attachMode === 'poll' ? {
+      closes_at: new Date(Date.now() + pollDuration * 3600 * 1000).toISOString(),
+      total_votes: 0,
+      viewer_option_id: null,
+      options: pollOptions.map((label, i) => ({ id: `p-${i}`, label: label.trim() || `Option ${i + 1}`, vote_count: 0 })),
+    } : null,
+    service: attachMode === 'service' ? previewSvc : null,
+    slot_drop: attachMode === 'slot_drop' && parsedSlots.length ? {
+      service: previewSvc,
+      slots: parsedSlots.map((start) => ({ start, booked: false })),
+    } : null,
+    card_theme: effectiveTheme || null,
     like_count: 0, comment_count: 0, viewer: { liked: false }, url: '#',
   };
 
@@ -298,7 +489,7 @@ export default function ComposerForm({ variant = 'modal', onClose, onCreated, de
       {nudge && (
         <div className="mt-nudge" role="status">
           <Headset size={20} aria-hidden="true" />
-          <span className="flex-1">Problem with a booking? <Link to="/support">Support can help →</Link></span>
+          <span className="flex-1">Problem with a booking? <Link to="/help">Support can help →</Link></span>
         </div>
       )}
 
@@ -354,43 +545,71 @@ export default function ComposerForm({ variant = 'modal', onClose, onCreated, de
     </form>
   );
 
-  // Full-screen mobile composer (v2): X / audience / Post header, autofocus body,
-  // and a bottom toolbar kept above the keyboard via VisualViewport (kbInset).
+  // Full-screen mobile composer (v2): X / space / Post header, unified Post·Question·Thread
+  // intent bar, borderless canvas with starter chips, and keyboard-aware bottom toolbar.
   if (variant === 'fullscreen') {
-    const audienceLabel = effSpace ? (eligible.find((s) => s.key === effSpace)?.name || 'Space') : 'Everyone';
+    const audienceLabel = effSpace ? (eligible.find((s) => s.key === effSpace)?.name || 'Space') : 'Feed only';
     return (
       <>
-        <div ref={fullRef} className="mt-composer-full" role="dialog" aria-modal="true" aria-label={thread ? 'New thread' : 'New post'} onKeyDown={onFullKey}>
+        <div ref={fullRef} className="mt-composer-full" role="dialog" aria-modal="true" aria-label={pageHeading} onKeyDown={onFullKey}>
           <header className="mt-composer-full__head">
-            <button type="button" onClick={onClose} aria-label="Close composer" className="mt-btn mt-btn--ghost mt-iconbtn mt-btn--s"><X size={20} aria-hidden="true" /></button>
-            <button type="button" onClick={() => setAudienceOpen((o) => !o)} aria-haspopup="menu" aria-expanded={audienceOpen} className="mt-btn mt-btn--secondary mt-btn--s gap-1">
-              {audienceLabel}<ChevronDown size={16} aria-hidden="true" />
+            <button type="button" onClick={onClose} aria-label="Close composer" className="grid h-10 w-10 shrink-0 place-items-center rounded-xl text-ink hover:bg-blush/50"><X size={20} aria-hidden="true" /></button>
+            <button type="button" onClick={() => setAudienceOpen((o) => !o)} aria-haspopup="menu" aria-expanded={audienceOpen} className="flex h-9 items-center gap-1.5 rounded-xl bg-cream px-3 text-[13px] font-semibold text-ink hover:bg-blush/50">
+              {audienceLabel}<ChevronDown size={15} aria-hidden="true" />
             </button>
-            <button type="button" onClick={submit} disabled={!ready} className="mt-btn mt-btn--s ml-auto">{thread ? 'Post thread' : 'Post'}</button>
+            <button type="button" onClick={submit} disabled={!ready} className="ml-auto flex h-9 items-center justify-center rounded-xl bg-maroon px-4 text-[13px] font-semibold text-white transition-colors hover:bg-maroon-dark disabled:opacity-40">{submitLabel}</button>
           </header>
+
+          {/* Compact unified intent bar */}
+          <div role="tablist" aria-label="Post type" className="flex items-center gap-1 border-b border-line bg-cream/60 px-4 py-2">
+            {intentOptions.map((o) => (
+              <button
+                key={o.key}
+                type="button"
+                role="tab"
+                aria-selected={activeIntent === o.key}
+                onClick={() => pickIntent(o.key)}
+                className={`h-8 rounded-lg px-3 text-[12.5px] font-semibold transition-colors ${
+                  activeIntent === o.key ? 'bg-white text-maroon' : 'text-muted hover:text-ink'
+                }`}
+              >
+                {o.label}
+              </button>
+            ))}
+          </div>
 
           {audienceOpen && (
             <div className="mt-composer-full__audience" role="menu" aria-label="Audience">
               {!thread && (
-                <button type="button" role="menuitemradio" aria-checked={!effSpace} onClick={() => { setSpace(''); setAudienceOpen(false); }} className={`mt-tag ${!effSpace ? 'mt-tag--selected' : ''}`}>Everyone</button>
+                <button type="button" role="menuitemradio" aria-checked={!effSpace} onClick={() => { setSpace(''); setAudienceOpen(false); }} className={`rounded-lg px-3 py-1.5 text-[12.5px] font-semibold ${!effSpace ? 'bg-blush text-maroon' : 'bg-cream text-ink'}`}>Feed only</button>
               )}
               {eligible.map((s) => (
-                <button key={s.key} type="button" role="menuitemradio" aria-checked={effSpace === s.key} onClick={() => { setSpace(s.key); setAudienceOpen(false); }} className={`mt-tag ${effSpace === s.key ? 'mt-tag--selected' : ''}`}>
-                  <SpaceIcon spaceKey={s.key} size={16} />{s.name}
+                <button key={s.key} type="button" role="menuitemradio" aria-checked={effSpace === s.key} onClick={() => { setSpace(s.key); setAudienceOpen(false); }} className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-[12.5px] font-semibold ${effSpace === s.key ? 'bg-blush text-maroon' : 'bg-cream text-ink'}`}>
+                  <SpaceIcon spaceKey={s.key} size={15} />{s.name}
                 </button>
               ))}
             </div>
           )}
 
           {thread && (
-            <input className="mt-composer-full__title" aria-label="Title" placeholder="Title" value={title} onChange={(e) => setTitle(e.target.value)} maxLength={LIMITS.TITLE} />
+            <input className="mt-composer-full__title font-display text-lg font-extrabold" aria-label="Title" placeholder="Add a clear title…" value={title} onChange={(e) => setTitle(e.target.value)} maxLength={LIMITS.TITLE} />
           )}
 
           <div className="relative flex min-h-0 flex-1 flex-col">
             {/* eslint-disable-next-line jsx-a11y/no-autofocus -- a composer the user tapped into to write */}
-            <textarea ref={bodyRef} autoFocus aria-label="Share something with the community" placeholder="Share something with the community…" value={body} onChange={mention.onChange} onKeyDown={mention.onKeyDown} {...mention.aria} className="mt-composer-full__body" />
+            <textarea ref={bodyRef} autoFocus aria-label={thread ? 'Details' : "What's on your mind?"} placeholder="Share a win, ask about pricing, or swap a playbook…" value={body} onChange={mention.onChange} onKeyDown={mention.onKeyDown} {...mention.aria} className="mt-composer-full__body" />
             {mention.list}
           </div>
+
+          {!body.trim() && (
+            <div className="flex gap-1.5 overflow-x-auto px-4 pb-2">
+              {STARTER_PROMPTS.map((p) => (
+                <button key={p.label} type="button" onClick={() => { setBody(p.text); bodyRef.current?.focus(); }} className="shrink-0 rounded-lg bg-cream px-2.5 py-1.5 text-[12px] font-medium text-muted hover:bg-blush/50 hover:text-maroon">
+                  {p.label}
+                </button>
+              ))}
+            </div>
+          )}
 
           {err && <p role="alert" className="mt-hint mt-field--error px-4 pb-2">{err}</p>}
 
@@ -399,7 +618,12 @@ export default function ComposerForm({ variant = 'modal', onClose, onCreated, de
               {photos.map((p, i) => (
                 <div key={p.id} className={`mt-thumb ${p.busy ? 'mt-thumb--busy' : ''}`}>
                   {p.preview ? <img src={p.preview} alt={`Photo ${i + 1}`} /> : <ImagePlus size={24} aria-hidden="true" />}
-                  {p.busy && <span className="sr-only" role="status">Uploading photo {i + 1}</span>}
+                  {p.busy && (
+                    <div className="mt-jar-wrap" role="status" aria-label={`Uploading photo ${i + 1}`}>
+                      <div className="mt-jar-fill" />
+                      <span className="mt-jar-label">Uploading</span>
+                    </div>
+                  )}
                   <button type="button" className="mt-btn mt-btn--secondary" aria-label={`Remove photo ${i + 1}`} onClick={() => setPhotos((x) => x.filter((y) => y.id !== p.id))}><X size={16} aria-hidden="true" /></button>
                 </div>
               ))}
@@ -407,19 +631,69 @@ export default function ComposerForm({ variant = 'modal', onClose, onCreated, de
           )}
 
           {collabOn && collabOpen && (
-            <div className="border-t border-[var(--border-1)] px-4 py-3">
-              <span className="mt-label mb-2 block">Collaborators <span className="mt-hint">(up to 2)</span></span>
+            <div className="border-t border-line px-4 py-3">
+              <span className="mb-2 block text-[12.5px] font-semibold text-ink">Collaborators <span className="font-normal text-muted">(up to 2)</span></span>
               <CollaboratorPicker value={collaborators} onChange={setCollaborators} selfId={user?.id} />
             </div>
           )}
 
-          <div className="mt-composer-full__toolbar" style={kbInset ? { transform: `translateY(-${kbInset}px)` } : undefined}>
-            <button type="button" onClick={() => fileRef.current?.click()} aria-label="Add photo" className="mt-btn mt-btn--ghost mt-btn--s gap-2"><Image size={20} aria-hidden="true" />Photo</button>
-            <button type="button" aria-pressed={format === 'question'} onClick={() => setFormat((f) => (f === 'question' ? 'text' : 'question'))} className="mt-btn mt-btn--ghost mt-btn--s gap-2"><CircleHelp size={20} aria-hidden="true" />Ask</button>
-            <button type="button" aria-pressed={thread} onClick={() => setKind((k) => (k === 'thread' ? 'post' : 'thread'))} className="mt-btn mt-btn--ghost mt-btn--s gap-2"><MessagesSquare size={20} aria-hidden="true" />Thread</button>
-            {collabOn && (
-              <button type="button" aria-pressed={collabOpen} aria-label="Add collaborators" onClick={() => setCollabOpen((o) => !o)} className="mt-btn mt-btn--ghost mt-btn--s gap-2"><UserPlus size={20} aria-hidden="true" />People{collaborators.length ? ` · ${collaborators.length}` : ''}</button>
-            )}
+          {themeOpen && canCreative && (
+            <div className="flex items-center gap-2 overflow-x-auto border-t border-line px-4 py-2.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+              <button
+                type="button"
+                style={{ minHeight: 0 }}
+                aria-pressed={!cardTheme}
+                onClick={() => setCardTheme('')}
+                className={`inline-flex h-8 shrink-0 items-center rounded-full border px-3 text-[12px] font-semibold transition-colors ${
+                  !cardTheme ? 'border-maroon bg-blush text-maroon' : 'border-line bg-white text-ink'
+                }`}
+              >
+                Plain
+              </button>
+              {Object.values(CREATIVE_THEMES).map((t) => {
+                const active = cardTheme === t.key;
+                return (
+                  <button
+                    key={t.key}
+                    type="button"
+                    style={{ minHeight: 0, backgroundColor: t.bg, borderColor: active ? 'var(--mt-maroon)' : t.border, color: t.swatchText }}
+                    aria-pressed={active}
+                    onClick={() => setCardTheme(active ? '' : t.key)}
+                    className={`inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full border pl-1.5 pr-3 text-[12px] font-semibold ${
+                      active ? 'ring-2 ring-maroon ring-offset-1' : ''
+                    }`}
+                  >
+                    <img src={t.mascot} alt="" aria-hidden="true" className="h-5 w-5 object-contain" />
+                    {t.label}
+                  </button>
+                );
+              })}
+            </div>
+          )}
+
+          <div className="mt-composer-full__toolbar items-center" style={kbInset ? { transform: `translateY(-${kbInset}px)` } : undefined}>
+            <div className="flex items-center gap-1">
+              <button type="button" onClick={() => fileRef.current?.click()} aria-label="Add photo" className="flex min-h-[44px] items-center gap-1.5 rounded-xl px-3 text-[13px] font-medium text-ink hover:bg-blush/50 hover:text-maroon"><Image size={18} aria-hidden="true" />Photo</button>
+              {canCreative && (
+                <button
+                  type="button"
+                  aria-pressed={themeOpen || !!cardTheme}
+                  aria-label="Card background"
+                  onClick={() => setThemeOpen((o) => !o)}
+                  className={`flex min-h-[44px] items-center gap-1.5 rounded-xl px-3 text-[13px] font-bold ${
+                    cardTheme || themeOpen ? 'bg-blush text-maroon' : 'text-ink hover:bg-blush/50 hover:text-maroon'
+                  }`}
+                >
+                  Aa
+                </button>
+              )}
+              {collabOn && (
+                <button type="button" aria-pressed={collabOpen} aria-label="Add collaborators" onClick={() => setCollabOpen((o) => !o)} className="flex min-h-[44px] items-center gap-1.5 rounded-xl px-3 text-[13px] font-medium text-ink hover:bg-blush/50 hover:text-maroon"><UserPlus size={18} aria-hidden="true" />People{collaborators.length ? ` · ${collaborators.length}` : ''}</button>
+              )}
+            </div>
+            <span aria-live="polite" className={`pr-2 text-[12px] tabular-nums ${body.length > max ? 'mt-counter--over font-semibold text-error-fg' : 'text-muted'}`}>
+              {fmtCount(body.length)} / {fmtCount(max)}
+            </span>
             <input ref={fileRef} type="file" accept={TYPES.join(',')} multiple hidden onChange={(e) => addFiles(e.target.files)} />
           </div>
         </div>
@@ -428,14 +702,637 @@ export default function ComposerForm({ variant = 'modal', onClose, onCreated, de
     );
   }
 
+  // Desktop v2 full-viewport 50/50 split studio:
+  // Left 50%: centered live Preview stage on warm cream.
+  // Right 50% (spaced on all 4 sides): airy LinkedIn-inspired flat white composer card —
+  // Avatar + Name + compact inline pill dropdowns (Type, Space, Collaborators) at top,
+  // pure borderless writing canvas in the middle, minimal icon row + right-aligned Post CTA at bottom.
   if (variant === 'page') {
+    const authorName = user?.name || user?.first_name || 'You';
+    const authorInitial = authorName.charAt(0).toUpperCase();
+    const spaceLabel = effSpace ? (eligible.find((s) => s.key === effSpace)?.name || 'Space') : 'Main feed';
+    const isQuestion = !thread && format === 'question';
+    const onDropFiles = (e) => {
+      e.preventDefault();
+      setDragging(false);
+      if (e.dataTransfer?.files?.length) addFiles(e.dataTransfer.files);
+    };
+    const toggleQuestion = () => {
+      if (isQuestion) { setFormat('text'); return; }
+      setKind('post');
+      setTitle('');
+      setAttachMode('none');
+      setFormat('question');
+    };
+    const enableTitle = () => {
+      setTitleOpen(true);
+      setAttachMode('none');
+      setCardTheme('');
+      setThemeOpen(false);
+    };
+    const onTitleChange = (val) => {
+      setTitle(val);
+      if (val.trim()) {
+        setKind('thread');
+        setFormat('text');
+        setAttachMode('none');
+        setCardTheme('');
+      } else {
+        setKind('post');
+      }
+    };
+    const removeTitle = () => {
+      setTitleOpen(false);
+      setKind('post');
+      setTitle('');
+    };
+
     return (
       <>
-        <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
-          <div className="mt-card p-5 sm:p-6">{form}</div>
-          <div className="lg:sticky lg:top-24">
-            <span className="mt-card__kicker mb-2 block">Preview</span>
+        <div className="relative flex h-screen overflow-hidden bg-cream">
+          {/* Top-left Close X outside the Preview stage */}
+          <Link
+            to="/community"
+            aria-label="Back to the community"
+            className="fixed left-5 top-5 z-30 grid h-10 w-10 place-items-center rounded-xl border border-line bg-white text-ink no-underline transition-colors hover:bg-blush hover:text-maroon focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose"
+          >
+            <X size={19} aria-hidden="true" />
+          </Link>
+
+          {/* ── LEFT 50%: Auto-fitting Preview stage (zero scrollbars, scales smoothly to post height) ── */}
+          <PreviewStage spaceLabel={spaceLabel}>
             <ItemCard item={previewItem} detail />
+          </PreviewStage>
+
+          {/* ── RIGHT 50%: Floating airy white composer card with spacing on all 4 sides (zero scroll) ── */}
+          <div className="flex h-full w-full overflow-hidden p-4 sm:p-6 lg:w-1/2 lg:shrink-0">
+            <form
+              onSubmit={submit}
+              onDragOver={(e) => { e.preventDefault(); setDragging(true); }}
+              onDragLeave={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) setDragging(false); }}
+              onDrop={onDropFiles}
+              className={`flex h-full w-full flex-col overflow-hidden rounded-3xl border bg-white transition-colors ${
+                dragging ? 'border-maroon ring-2 ring-rose/30' : 'border-line'
+              }`}
+            >
+              <h1 className="sr-only">{pageHeading}</h1>
+
+              {/* Top Identity left · active mode badge (Question / Official Announcement) right */}
+              <header className="flex shrink-0 items-center justify-between gap-3 px-6 pb-3 pt-5">
+                <div className="flex min-w-0 items-center gap-3">
+                  <div className="grid h-11 w-11 shrink-0 place-items-center overflow-hidden rounded-full bg-blush font-display text-[16px] font-extrabold text-maroon">
+                    {user?.profile_image
+                      ? <img src={user.profile_image} alt={authorName} className="h-full w-full object-cover" />
+                      : authorInitial}
+                  </div>
+                  <div className="truncate font-display text-[15.5px] font-extrabold leading-tight text-ink">{authorName}</div>
+                </div>
+
+                <div className="flex shrink-0 items-center gap-1.5">
+                  {isQuestion && (
+                    <button
+                      type="button"
+                      style={{ minHeight: 0 }}
+                      onClick={() => setFormat('text')}
+                      title="Remove Question badge"
+                      className="inline-flex h-7 items-center gap-1.5 rounded-full bg-blush px-3 text-[12px] font-semibold text-maroon transition-colors hover:bg-blush/80"
+                    >
+                      <CircleHelp size={13} aria-hidden="true" />
+                      Question
+                      <X size={12} aria-hidden="true" />
+                    </button>
+                  )}
+                  {isOfficial(member) && !thread && (
+                    <button
+                      type="button"
+                      style={{ minHeight: 0 }}
+                      aria-pressed={format === 'announcement'}
+                      onClick={() => setFormat((f) => (f === 'announcement' ? 'text' : 'announcement'))}
+                      className={`inline-flex h-7 items-center gap-1.5 rounded-full px-3 text-[12px] font-semibold transition-colors ${
+                        format === 'announcement' ? 'bg-blush text-maroon' : 'bg-cream text-muted hover:text-maroon'
+                      }`}
+                    >
+                      <Megaphone size={13} aria-hidden="true" />
+                      Announcement
+                    </button>
+                  )}
+                </div>
+              </header>
+
+              {/* Pure Borderless Writing Canvas — optional + Add title above, counter tucked bottom-right */}
+              <div
+                className="flex min-h-0 flex-1 flex-col gap-3 overflow-hidden px-6 py-3"
+                onClick={() => { setSpaceOpen(false); }}
+              >
+                {(thread || titleOpen) ? (
+                  <div className="flex shrink-0 items-center gap-2 border-b border-line pb-2.5">
+                    <input
+                      id="composer-title"
+                      aria-label="Title"
+                      value={title}
+                      onChange={(e) => onTitleChange(e.target.value)}
+                      placeholder="Add a title to start a thread (optional)…"
+                      className="min-w-0 flex-1 border-0 bg-transparent p-0 font-display text-[21px] font-extrabold tracking-tight text-ink outline-none placeholder:text-muted/65 focus:ring-0"
+                    />
+                    <button
+                      type="button"
+                      style={{ minHeight: 0 }}
+                      onClick={removeTitle}
+                      title="Remove title"
+                      aria-label="Remove title"
+                      className="grid h-7 w-7 shrink-0 place-items-center rounded-full text-muted transition-colors hover:bg-cream hover:text-maroon"
+                    >
+                      <X size={15} aria-hidden="true" />
+                    </button>
+                  </div>
+                ) : (
+                  <button
+                    type="button"
+                    style={{ minHeight: 0 }}
+                    onClick={enableTitle}
+                    className="inline-flex w-fit shrink-0 items-center gap-1 rounded-full bg-transparent px-0 py-0.5 text-[12.5px] font-semibold text-muted/85 transition-colors hover:text-maroon"
+                  >
+                    <Plus size={14} aria-hidden="true" />
+                    Add title
+                  </button>
+                )}
+
+                <div className="relative flex min-h-0 flex-1 flex-col">
+                  <textarea
+                    id="composer-body"
+                    aria-label={thread ? 'Details' : "What's on your mind?"}
+                    aria-describedby={err ? 'composer-err' : undefined}
+                    aria-invalid={!!err || undefined}
+                    value={body}
+                    placeholder="Share your thoughts…"
+                    className="min-h-0 w-full flex-1 resize-none border-0 bg-transparent p-0 pb-6 text-[16px] leading-relaxed text-ink outline-none placeholder:text-muted/75 focus:ring-0"
+                    {...bodyProps}
+                  />
+                  <span
+                    aria-live="polite"
+                    className={`pointer-events-none absolute bottom-0 right-0 mt-counter text-[11.5px] tabular-nums ${
+                      body.length > max ? 'mt-counter--over font-semibold text-error-fg' : 'text-muted/80'
+                    }`}
+                  >
+                    {fmtCount(body.length)} / {fmtCount(max)}
+                  </span>
+                  {v2 && mention.list}
+                </div>
+
+                {err && (
+                  <span id="composer-err" role="alert" className="mt-hint mt-hint-row text-error-fg">
+                    <CircleAlert size={15} aria-hidden="true" />{err}
+                  </span>
+                )}
+
+                {nudge && (
+                  <div className="mt-nudge" role="status">
+                    <Headset size={18} aria-hidden="true" />
+                    <span className="flex-1 text-[12.5px]">Problem with a booking? <Link to="/help">Support can help →</Link></span>
+                  </div>
+                )}
+
+                {(photos.length > 0 || photoErr) && (
+                  <div className="flex shrink-0 flex-col gap-1.5">
+                    <div className="flex items-center gap-2.5 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+                      {photos.map((p, i) => (
+                        <div
+                          key={p.id}
+                          className="relative h-[72px] w-[72px] shrink-0 overflow-hidden rounded-xl border border-line bg-cream"
+                        >
+                          {p.preview
+                            ? <img src={p.preview} alt={`Photo ${i + 1}`} className="h-full w-full object-cover" />
+                            : <div className="grid h-full w-full place-items-center text-muted"><ImagePlus size={20} aria-hidden="true" /></div>}
+                          {p.busy && (
+                            <div className="mt-jar-wrap" role="status" aria-label={`Uploading photo ${i + 1}`}>
+                              <div className="mt-jar-fill" />
+                              <span className="mt-jar-label">Uploading</span>
+                            </div>
+                          )}
+                          <button
+                            type="button"
+                            aria-label={`Remove photo ${i + 1}`}
+                            style={{ minHeight: 0, minWidth: 0 }}
+                            onClick={() => setPhotos((x) => x.filter((y) => y.id !== p.id))}
+                            className="absolute right-1 top-1 z-10 grid h-5 w-5 place-items-center rounded-full bg-ink/80 p-0 text-white transition-colors hover:bg-maroon"
+                          >
+                            <X size={12} strokeWidth={2.5} aria-hidden="true" />
+                          </button>
+                        </div>
+                      ))}
+                      {photos.length < MAX_PHOTOS && (
+                        <button
+                          type="button"
+                          onClick={() => fileRef.current?.click()}
+                          style={{ minHeight: 0 }}
+                          className="flex h-[72px] w-[72px] shrink-0 flex-col items-center justify-center gap-1 rounded-xl border border-dashed border-line-strong bg-white p-0 text-[11.5px] font-semibold text-maroon transition-colors hover:border-maroon hover:bg-blush/30"
+                        >
+                          <ImagePlus size={18} aria-hidden="true" />
+                          <span>Add</span>
+                        </button>
+                      )}
+                    </div>
+                    {photoErr && <span role="alert" className="mt-hint mt-field--error">{photoErr}</span>}
+                  </div>
+                )}
+
+                {collabOn && collabOpen && (
+                  <div className="shrink-0 border-t border-line pt-3">
+                    <div className="mb-1.5 flex items-center justify-between">
+                      <span className="text-[12px] font-semibold text-ink">
+                        Collaborators <span className="font-normal text-muted">(up to 2)</span>
+                      </span>
+                      <button
+                        type="button"
+                        style={{ minHeight: 0 }}
+                        onClick={() => setCollabOpen(false)}
+                        className="text-[12px] font-semibold text-muted hover:text-maroon"
+                      >
+                        Done
+                      </button>
+                    </div>
+                    <CollaboratorPicker value={collaborators} onChange={setCollaborators} selfId={user?.id} />
+                  </div>
+                )}
+
+                {/* Inline Poll Builder */}
+                {attachMode === 'poll' && (
+                  <div className="flex flex-col gap-2 rounded-2xl border border-line bg-cream p-3.5">
+                    <div className="flex items-center justify-between">
+                      <span className="text-[12.5px] font-semibold text-ink">Poll options</span>
+                      <button type="button" onClick={() => setAttachMode('none')} className="text-[12px] font-semibold text-muted hover:text-maroon">Remove</button>
+                    </div>
+                    {pollOptions.map((opt, idx) => (
+                      <div key={idx} className="flex items-center gap-2">
+                        <input
+                          type="text"
+                          maxLength={80}
+                          value={opt}
+                          onChange={(e) => setPollOptions((prev) => prev.map((v, i) => (i === idx ? e.target.value : v)))}
+                          placeholder={`Choice ${idx + 1}`}
+                          className="h-9 flex-1 rounded-xl border border-line bg-white px-3 text-[13px] text-ink outline-none placeholder:text-muted focus:border-maroon"
+                        />
+                        {pollOptions.length > 2 && (
+                          <button
+                            type="button"
+                            aria-label={`Remove choice ${idx + 1}`}
+                            onClick={() => setPollOptions((prev) => prev.filter((_, i) => i !== idx))}
+                            className="grid h-8 w-8 shrink-0 place-items-center rounded-lg text-muted hover:bg-blush hover:text-maroon"
+                          >
+                            <X size={15} aria-hidden="true" />
+                          </button>
+                        )}
+                      </div>
+                    ))}
+                    <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+                      {pollOptions.length < 4 ? (
+                        <button
+                          type="button"
+                          onClick={() => setPollOptions((prev) => [...prev, ''])}
+                          className="inline-flex h-7 items-center gap-1 rounded-lg bg-white px-2.5 text-[12px] font-semibold text-maroon hover:bg-blush"
+                        >
+                          <Plus size={13} aria-hidden="true" />Add choice
+                        </button>
+                      ) : <span />}
+                      <div className="inline-flex items-center gap-1">
+                        {[[24, '1 day'], [72, '3 days'], [168, '7 days']].map(([h, lbl]) => (
+                          <button
+                            key={h}
+                            type="button"
+                            onClick={() => setPollDuration(h)}
+                            className={`h-7 rounded-lg px-2.5 text-[11.5px] font-semibold transition-colors ${
+                              pollDuration === h ? 'bg-maroon text-white' : 'bg-white text-muted hover:text-ink'
+                            }`}
+                          >
+                            {lbl}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {/* Inline Service / Slot Drop Picker (hosts) */}
+                {(attachMode === 'service' || attachMode === 'slot_drop') && (
+                  <div className="flex flex-col gap-2.5 rounded-2xl border border-line bg-cream p-3.5">
+                    <div className="flex items-center justify-between">
+                      <span className="text-[12.5px] font-semibold text-ink">
+                        {attachMode === 'slot_drop' ? 'Drop open time slots' : 'Attach a service'}
+                      </span>
+                      <button type="button" onClick={() => setAttachMode('none')} className="text-[12px] font-semibold text-muted hover:text-maroon">Remove</button>
+                    </div>
+
+                    {myServices.length === 0 ? (
+                      <p className="text-[12.5px] text-muted">No published services found yet. Add a service in your dashboard first.</p>
+                    ) : (
+                      <div className="flex flex-wrap gap-1.5">
+                        {myServices.map((s) => (
+                          <button
+                            key={s.id}
+                            type="button"
+                            onClick={() => setSelectedServiceId(s.id)}
+                            className={`h-8 rounded-lg px-3 text-[12px] font-semibold transition-colors ${
+                              selectedServiceId === s.id ? 'bg-blush text-maroon' : 'bg-white text-ink hover:bg-blush/50'
+                            }`}
+                          >
+                            {s.title}
+                          </button>
+                        ))}
+                      </div>
+                    )}
+
+                    {attachMode === 'slot_drop' && myServices.length > 0 && (
+                      <div className="flex flex-col gap-2 border-t border-line pt-2.5">
+                        <div className="flex items-center justify-between gap-2">
+                          <div className="flex items-center gap-2">
+                            <label htmlFor="slot-drop-date" className="text-[12px] font-semibold text-muted">Date</label>
+                            <input
+                              id="slot-drop-date"
+                              type="date"
+                              min={new Date().toISOString().slice(0, 10)}
+                              value={slotDate}
+                              onChange={(e) => setSlotDate(e.target.value)}
+                              className="h-8 rounded-lg border border-line bg-white px-2.5 text-[12.5px] text-ink outline-none focus:border-maroon"
+                            />
+                          </div>
+                          <span className="text-[12px] font-medium text-muted tabular-nums">
+                            {slotTimes.length} / {MAX_SLOTS} selected
+                          </span>
+                        </div>
+
+                        {slotsLoading ? (
+                          <p className="text-[12px] text-muted">Checking your open slots…</p>
+                        ) : availSlots.length === 0 ? (
+                          <p className="text-[12px] text-muted">No open slots on this date — try another day.</p>
+                        ) : (
+                          <div className="flex flex-wrap gap-1.5">
+                            {availSlots.map((tm) => {
+                              const picked = slotTimes.includes(tm);
+                              const maxed = !picked && slotTimes.length >= MAX_SLOTS;
+                              return (
+                                <button
+                                  key={tm}
+                                  type="button"
+                                  disabled={maxed}
+                                  aria-pressed={picked}
+                                  onClick={() => toggleSlotTime(tm)}
+                                  className={`h-8 rounded-lg border px-2.5 text-[12px] font-semibold transition-colors disabled:opacity-40 ${
+                                    picked
+                                      ? 'border-marigold mt-c-open-tint text-ink'
+                                      : 'border-line bg-white text-ink hover:border-maroon/40 hover:bg-blush/30'
+                                  }`}
+                                >
+                                  {fmtHHMM(tm)}
+                                </button>
+                              );
+                            })}
+                          </div>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {canGate && (
+                  <div className="flex flex-col gap-2 rounded-2xl bg-cream p-3">
+                    <div className="flex items-center justify-between gap-2">
+                      <label className="text-[12.5px] font-semibold text-ink" htmlFor="composer-audience">Who can see this?</label>
+                      <MeetDropdown
+                        id="composer-audience"
+                        size="sm"
+                        ariaLabel="Who can see this?"
+                        value={audience === 'tier' ? audienceTierId : audience}
+                        onChange={pickAudience}
+                        options={[
+                          { value: 'public', label: 'Everyone' },
+                          ...(hasLiveFree ? [{ value: 'free_subscribers', label: 'Free subscribers' }] : []),
+                          ...liveTiers.filter((t) => t.type === 'paid').map((t) => ({
+                            value: t.id, label: `${t.name} (₹${t.price_inr}/mo)`,
+                          })),
+                        ]}
+                      />
+                    </div>
+                    {audience !== 'public' && (
+                      <input
+                        className="h-9 w-full rounded-xl border border-line bg-white px-3 text-[12.5px] text-ink outline-none placeholder:text-muted focus:border-maroon"
+                        maxLength={200}
+                        value={teaserLine}
+                        onChange={(e) => setTeaserLine(e.target.value)}
+                        placeholder="Teaser line for non-members (optional)"
+                      />
+                    )}
+                  </div>
+                )}
+              </div>
+
+              {/* Inline Mascot Creative Card Swatch Picker (≤ 140 chars, text-only) */}
+              {themeOpen && canCreative && (
+                <div className="flex shrink-0 items-center justify-between gap-2 border-t border-line bg-cream/60 px-5 py-2.5">
+                  <div className="flex items-center gap-1.5 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+                    <button
+                      type="button"
+                      style={{ minHeight: 0 }}
+                      aria-pressed={!cardTheme}
+                      onClick={() => setCardTheme('')}
+                      className={`inline-flex h-8 shrink-0 items-center rounded-full border px-3 text-[12px] font-semibold transition-colors ${
+                        !cardTheme ? 'border-maroon bg-blush text-maroon' : 'border-line bg-white text-ink hover:border-maroon/40'
+                      }`}
+                    >
+                      Plain
+                    </button>
+                    {Object.values(CREATIVE_THEMES).map((t) => {
+                      const active = cardTheme === t.key;
+                      return (
+                        <button
+                          key={t.key}
+                          type="button"
+                          style={{ minHeight: 0, backgroundColor: t.bg, borderColor: active ? 'var(--mt-maroon)' : t.border, color: t.swatchText }}
+                          aria-pressed={active}
+                          onClick={() => setCardTheme(active ? '' : t.key)}
+                          className={`inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full border pl-1.5 pr-3 text-[12px] font-semibold transition-opacity hover:opacity-95 ${
+                            active ? 'ring-2 ring-maroon ring-offset-1' : ''
+                          }`}
+                        >
+                          <img src={t.mascot} alt="" aria-hidden="true" className="h-5 w-5 object-contain" />
+                          <span>{t.label}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                  <button
+                    type="button"
+                    style={{ minHeight: 0 }}
+                    onClick={() => setThemeOpen(false)}
+                    aria-label="Close card background picker"
+                    className="grid h-7 w-7 shrink-0 place-items-center rounded-full text-muted hover:bg-blush hover:text-maroon"
+                  >
+                    <X size={14} aria-hidden="true" />
+                  </button>
+                </div>
+              )}
+
+              {/* Single Unified Bottom Bar: Photo · Question · Poll · Service · Slot drop · Aa Creative · Collaborators left · Space + Post CTA right */}
+              <div className="flex shrink-0 items-center justify-between gap-3 border-t border-line px-5 py-3.5">
+                <div className="flex items-center gap-1">
+                  <button
+                    type="button"
+                    onClick={() => fileRef.current?.click()}
+                    title={`Add photos (${photos.length}/${MAX_PHOTOS})`}
+                    aria-label="Add photos"
+                    style={{ minHeight: 0 }}
+                    className="grid h-9 w-9 place-items-center rounded-full text-muted transition-colors hover:bg-cream hover:text-maroon focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose"
+                  >
+                    <Image size={19} aria-hidden="true" />
+                  </button>
+                  <button
+                    type="button"
+                    aria-pressed={isQuestion}
+                    onClick={toggleQuestion}
+                    title="Ask a question (lets you mark the best answer)"
+                    aria-label="Ask a question"
+                    style={{ minHeight: 0 }}
+                    className={`grid h-9 w-9 place-items-center rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose ${
+                      isQuestion ? 'bg-blush text-maroon' : 'text-muted hover:bg-cream hover:text-maroon'
+                    }`}
+                  >
+                    <CircleHelp size={19} aria-hidden="true" />
+                  </button>
+                  <button
+                    type="button"
+                    aria-pressed={attachMode === 'poll'}
+                    onClick={() => setAttachMode((m) => (m === 'poll' ? 'none' : 'poll'))}
+                    title="Create a poll"
+                    aria-label="Create a poll"
+                    style={{ minHeight: 0 }}
+                    className={`grid h-9 w-9 place-items-center rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose ${
+                      attachMode === 'poll' ? 'bg-blush text-maroon' : 'text-muted hover:bg-cream hover:text-maroon'
+                    }`}
+                  >
+                    <BarChart2 size={19} aria-hidden="true" />
+                  </button>
+                  {user?.is_host && (
+                    <>
+                      <button
+                        type="button"
+                        aria-pressed={attachMode === 'service'}
+                        onClick={() => setAttachMode((m) => (m === 'service' ? 'none' : 'service'))}
+                        title="Tag a service"
+                        aria-label="Tag a service"
+                        style={{ minHeight: 0 }}
+                        className={`grid h-9 w-9 place-items-center rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose ${
+                          attachMode === 'service' ? 'bg-blush text-maroon' : 'text-muted hover:bg-cream hover:text-maroon'
+                        }`}
+                      >
+                        <Briefcase size={18} aria-hidden="true" />
+                      </button>
+                      <button
+                        type="button"
+                        aria-pressed={attachMode === 'slot_drop'}
+                        onClick={() => setAttachMode((m) => (m === 'slot_drop' ? 'none' : 'slot_drop'))}
+                        title="Drop open slots"
+                        aria-label="Drop open slots"
+                        style={{ minHeight: 0 }}
+                        className={`grid h-9 w-9 place-items-center rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose ${
+                          attachMode === 'slot_drop' ? 'bg-blush text-maroon' : 'text-muted hover:bg-cream hover:text-maroon'
+                        }`}
+                      >
+                        <CalendarClock size={18} aria-hidden="true" />
+                      </button>
+                    </>
+                  )}
+                  <button
+                    type="button"
+                    disabled={!canCreative}
+                    aria-pressed={themeOpen || !!effectiveTheme}
+                    onClick={() => setThemeOpen((o) => !o)}
+                    title={canCreative ? 'Style short post as a mascot card (up to 140 chars)' : 'Available for short text-only posts (up to 140 chars)'}
+                    aria-label="Card background"
+                    style={{ minHeight: 0 }}
+                    className={`grid h-9 w-9 place-items-center rounded-full font-display text-[13.5px] font-extrabold tracking-tight transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose disabled:cursor-not-allowed disabled:opacity-35 ${
+                      effectiveTheme || (themeOpen && canCreative) ? 'bg-blush text-maroon' : 'text-muted hover:bg-cream hover:text-maroon'
+                    }`}
+                  >
+                    Aa
+                  </button>
+                  {collabOn && (
+                    <button
+                      type="button"
+                      onClick={() => setCollabOpen((o) => !o)}
+                      title="Add collaborators"
+                      aria-label="Add collaborators"
+                      style={{ minHeight: 0 }}
+                      className={`grid h-9 w-9 place-items-center rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose ${
+                        collabOpen || collaborators.length ? 'bg-blush text-maroon' : 'text-muted hover:bg-cream hover:text-maroon'
+                      }`}
+                    >
+                      <UserPlus size={19} aria-hidden="true" />
+                    </button>
+                  )}
+                  <input ref={fileRef} type="file" accept={TYPES.join(',')} multiple hidden onChange={(e) => addFiles(e.target.files)} />
+                </div>
+
+                <div className="flex items-center gap-2">
+                  {/* Single destination dropdown next to Post button: Main feed or a Space (opens upward cleanly) */}
+                  <div className="relative">
+                    <button
+                      type="button"
+                      onClick={() => setSpaceOpen((o) => !o)}
+                      aria-haspopup="menu"
+                      aria-expanded={spaceOpen}
+                      style={{ minHeight: 0 }}
+                      className="inline-flex h-9 items-center gap-1.5 rounded-full bg-cream px-3.5 text-[12.5px] font-semibold text-ink transition-colors hover:bg-blush/60 hover:text-maroon focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose"
+                    >
+                      {effSpace ? <SpaceIcon spaceKey={effSpace} size={13} /> : <LayoutGrid size={13} aria-hidden="true" />}
+                      <span className="max-w-[130px] truncate">{spaceLabel}</span>
+                      <ChevronDown size={13} aria-hidden="true" />
+                    </button>
+                    {spaceOpen && (
+                      <div role="menu" aria-label="Where to post" className="absolute bottom-[calc(100%+8px)] right-0 z-30 min-w-[176px] rounded-xl border border-line bg-white p-1 shadow-lg">
+                        {!thread && (
+                          <button
+                            type="button"
+                            role="menuitemradio"
+                            aria-checked={!effSpace}
+                            style={{ minHeight: 0 }}
+                            onClick={() => { setSpace(''); setSpaceOpen(false); }}
+                            className={`flex h-8 w-full items-center gap-2 rounded-lg px-2.5 text-left text-[12.5px] font-medium transition-colors ${
+                              !effSpace ? 'bg-blush font-semibold text-maroon' : 'text-ink hover:bg-cream'
+                            }`}
+                          >
+                            <LayoutGrid size={13} aria-hidden="true" />
+                            Main feed
+                          </button>
+                        )}
+                        {eligible.map((s) => (
+                          <button
+                            key={s.key}
+                            type="button"
+                            role="menuitemradio"
+                            aria-checked={effSpace === s.key}
+                            style={{ minHeight: 0 }}
+                            onClick={() => { setSpace(s.key); setSpaceOpen(false); }}
+                            className={`flex h-8 w-full items-center gap-2 rounded-lg px-2.5 text-left text-[12.5px] font-medium transition-colors ${
+                              effSpace === s.key ? 'bg-blush font-semibold text-maroon' : 'text-ink hover:bg-cream'
+                            }`}
+                          >
+                            <SpaceIcon spaceKey={s.key} size={13} />
+                            <span className="truncate">{s.name}</span>
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+
+                  <button
+                    type="submit"
+                    disabled={!ready}
+                    className="inline-flex h-9 items-center justify-center rounded-full bg-maroon px-5 text-[13.5px] font-semibold text-white transition-colors hover:bg-maroon-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose disabled:cursor-not-allowed disabled:bg-cream disabled:text-muted"
+                  >
+                    {busy ? 'Publishing…' : submitLabel}
+                  </button>
+                </div>
+              </div>
+            </form>
           </div>
         </div>
         {termsDialog}

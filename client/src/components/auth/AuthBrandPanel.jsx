@@ -3,11 +3,11 @@
 // auth door (guest login, host login, host signup) reads as one family.
 // Deliberately single-tone (flat maroon, Loop & Slot); never follows light/dark.
 
-const HOST_POINTS = ['0% commission', 'Calendar synced', 'Paid instantly', 'Google Meet built-in'];
+const HOST_POINTS = ['0% platform commission on Pro', 'Calendar synced', 'Paid out after each session', 'Google Meet built-in'];
 
 const AuthBrandPanel = ({
   title = (<><span className="whitespace-nowrap">Whatever you’re great at,</span><br /><span className="font-serif italic text-primary-light">get booked for it.</span></>),
-  subtitle = 'Coaches, consultants, tutors and more run their whole booking business on Meeticulous — at 0% commission.',
+  subtitle = 'Coaches, consultants, tutors and more run their whole booking business on Meeticulous — with 0% Meeticulous platform commission on Pro.',
   points = HOST_POINTS,
 }) => (
   <aside className="relative hidden overflow-hidden bg-maroon px-10 py-12 text-white lg:flex lg:flex-col lg:justify-center xl:px-16">
