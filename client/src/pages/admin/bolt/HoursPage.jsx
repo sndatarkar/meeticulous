@@ -2,7 +2,7 @@
 // business time against. Dates are IST calendar dates: formatted from the parts
 // with timeZone 'UTC' so the browser timezone can never shift them.
 import { useEffect, useState } from 'react';
-import toast from 'react-hot-toast';
+import { toastError } from '../../../utils/toastError';
 import { adminSupportHolidays, adminAddSupportHoliday, adminDeleteSupportHoliday } from '../../../services/api';
 import { Skeleton } from '../../../components/admin/ui';
 
@@ -33,7 +33,7 @@ export default function HoursPage() {
       await adminAddSupportHoliday({ date, label: label.trim() });
       setDate(''); setLabel('');
       await load();
-    } catch (err) { toast.error(err?.response?.data?.message || 'Could not add holiday'); }
+    } catch (err) { toastError(err, 'Could not add holiday'); }
     finally { setBusy(false); }
   };
 
@@ -42,7 +42,7 @@ export default function HoursPage() {
     if (!window.confirm(`Remove ${h.label || h.date} (${fmt(h.date)}) from holidays?`)) return;
     setRemoving(h.date);
     try { await adminDeleteSupportHoliday(h.date); await load(); }
-    catch (err) { toast.error(err?.response?.data?.message || 'Could not remove holiday'); }
+    catch (err) { toastError(err, 'Could not remove holiday'); }
     finally { setRemoving(null); }
   };
 

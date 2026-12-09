@@ -61,7 +61,7 @@ describe('HoursPage', () => {
     await screen.findByText('Republic Day');
     fireEvent.change(screen.getByLabelText('Date'), { target: { value: '2027-01-26' } });
     fireEvent.click(screen.getByRole('button', { name: 'Add' }));
-    await waitFor(() => expect(toast.error).toHaveBeenCalledWith('That date is already a holiday.'));
+    await waitFor(() => expect(toast.error.mock.calls[0][0]).toBe('That date is already a holiday.'));
   });
 
   it('shows an error with Retry (not the empty state) when load fails, and Retry refetches', async () => {
