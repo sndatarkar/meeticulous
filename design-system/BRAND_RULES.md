@@ -50,8 +50,11 @@ Direction: **Loop & Slot**. A rounded calendar slot is the layout module, the ee
 
 ## Logo
 - Wordmark = brand sign-off (site header, email header, deck cover). Inverse version on maroon.
-- Camera+calendar icon = product/UI/favicon. Use the `-small-` file under 24px.
-- ee = app-store icon and motif source.
+- Camera+calendar icon = in-page product/UI mark. Use the `-small-` file under 24px.
+- ee = app icon everywhere the OS or browser shows us: installed-app (home screen) icon, browser-tab
+  favicon, push-notification icon (maroon `mt-app-rounded-primary`), and the Android status-bar
+  badge (white `mt-ee-mark-white`). Also the motif source. Founder decision 2026-12-09.
+  Rasters live in `assets/06-favicon/ee/` (rendered from the official SVGs, never redrawn).
 - Clear space = ¼ of mark width. Minimum 16px on screen. Never stretch, rotate, recolour, add effects, or move the dot.
 
 ## Icons
