@@ -711,6 +711,10 @@ Items previously listed here as pending are now live:
   founder-approved, PR #568) and verified: `support_threads.ai_brief` (text) + `ai_brief_at` (timestamptz), private
   `support` bucket (2 MB, JPG/PNG/WEBP). `scripts/moveSupportAttachments.js --apply` ran the same day: 1/1 public
   support screenshot moved to `support://…`, public copy deleted (old URL now 4xx).
+- **v3.241** (`v3.241_badges_v2.sql`) — applied 2026-12-09 on the Meeticulous DB (`spquowzrefozmrzoszkf`) and
+  verified: private `profiles.business_email` + `business_email_verified_at` (anon/authenticated hold only
+  REFERENCES, no SELECT), partial unique index `profiles_business_email_verified_uniq`, `badges.earn_action`
+  set on 8 badges. Badges v2 (PR #578); `badges_v2` flag still OFF.
 - **v3.236** (`v3.236_push_subscriptions.sql`) — applied 2026-12-09 on the Meeticulous DB
   (`spquowzrefozmrzoszkf`) and verified (12 cols, RLS ON / 0 policies, 0 anon/auth grants, 3 indexes,
   4 constraints, `web_push` flag row OFF, 0 rows). Web Push Phase 1 (PR #539):
