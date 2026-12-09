@@ -81,8 +81,11 @@ describe('Blog index paging', () => {
     expect(screen.queryByRole('navigation', { name: /blog pages/i })).toBeNull();
   });
 
-  it('bylines each card with the post author', async () => {
+  it('shows the brand illustration on each card, not a generated thumbnail', async () => {
     renderAt('/blog');
-    expect(await screen.findAllByText('Shubham N Datarkar')).toHaveLength(13);
+    const cards = await postCards();
+    cards.forEach((a) => {
+      expect(a.querySelector('img').getAttribute('src')).toMatch(/^\/brand\/ds\/04-illustrations\/mt-illo-[a-z]+-light\.svg$/);
+    });
   });
 });
