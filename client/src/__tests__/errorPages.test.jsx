@@ -2,15 +2,14 @@
 // ErrorPage render, the unknown-code fallback, and the Offline page. Analytics is
 // mocked so the dynamic import in ErrorPage's effect can't pull the real adapters.
 import { describe, it, expect, vi } from 'vitest';
-import { render, screen, fireEvent, render as rtlRender } from '@testing-library/react';
-import { MemoryRouter, useLocation } from 'react-router-dom';
+import { render, screen } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
 
 vi.mock('../services/analytics', () => ({ analytics: { track: vi.fn() } }));
 vi.mock('../services/analytics/events', () => ({ EVENTS: { ERROR_PAGE_VIEWED: 'error_page_viewed' } }));
 
 import ErrorPage from '../pages/ErrorPage';
 import Offline from '../pages/Offline';
-import ErrorIllustration from '../components/error/ErrorIllustration';
 import { ERROR_CATALOG, ACTIONS, getErrorEntry, FALLBACK_CODE } from '../config/errorCatalog';
 
 const renderAt = (ui) => render(<MemoryRouter>{ui}</MemoryRouter>);
@@ -44,15 +43,16 @@ describe('ErrorPage renders from config', () => {
     renderAt(<ErrorPage code={404} />);
     // #984 flat redesign dropped the "Error 404" eyebrow — title + CTA are the page now.
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('This page pulled a vanishing act');
-    expect(screen.getByRole('button', { name: 'Go Home' })).toBeInTheDocument();
+    // no Go Home button: the wordmark is the way home
+    expect(screen.queryByRole('button', { name: 'Go Home' })).toBeNull();
   });
 
-  it('404 is the game page: no illustration, no search, a way out', () => {
+  it('404 is the game page: no illustration, no search, a person to write to', () => {
     const { container } = renderAt(<ErrorPage code={404} />);
     expect(container.querySelector('img.bas-error-art')).toBeNull();
     expect(screen.getByRole('group', { name: 'e-tac-toe board' })).toBeInTheDocument();
     expect(screen.queryByLabelText('Search Meeticulous')).toBeNull();
-    expect(screen.getByRole('link', { name: 'Contact support' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'team@meeticulous.com' })).toHaveAttribute('href', 'mailto:team@meeticulous.com');
   });
 
   it('renders the 403 access-denied CTA', () => {
@@ -70,7 +70,7 @@ describe('Offline page', () => {
   it('renders the offline title and a connection status', () => {
     renderAt(<Offline />);
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe("You're offline");
-    expect(screen.getByRole('status')).toBeInTheDocument();
+    expect(screen.getByText(/Waiting for a connection|Back online/)).toHaveAttribute('role', 'status');
   });
 });
 
@@ -82,19 +82,6 @@ describe('404/410 catalog entries', () => {
   });
   it('uses the new detective copy for 404', () => {
     expect(ERROR_CATALOG[404].title).toBe('This page pulled a vanishing act');
-  });
-});
-
-describe('ErrorIllustration image mode', () => {
-  it('ignores image mode and still renders line-art', () => {
-    const { container } = rtlRender(<ErrorIllustration art="lost" image />);
-    expect(container.querySelector('img')).toBeNull();
-    expect(container.querySelector('svg')).toBeTruthy();
-  });
-  it('renders the SVG (no img) when image is not set', () => {
-    const { container } = rtlRender(<ErrorIllustration art="lost" />);
-    expect(container.querySelector('img')).toBeNull();
-    expect(container.querySelector('svg')).toBeTruthy();
   });
 });
 

@@ -39,7 +39,10 @@
    Meeticulous plays "e" in brand maroon; the guest plays a shape in one of
    four outsider tones (picked per game). Inner 3×3 = white slots; the ring
    around it = dashed "outside the lines" cells only Meeticulous may use, once. */
-.ett { --ett-you: var(--neutral-500); width: 100%; max-width: 460px; }
+.ett { --ett-you: var(--neutral-500); width: 100%; }
+/* The game column sizes to the screen height so the page fits in one view. */
+.ett-col { width: 100%; max-width: 460px; }
+@media (min-width: 1024px) { .ett-col { width: min(460px, max(280px, calc(100dvh - 300px))); } }
 .ett--marigold { --ett-you: var(--mt-marigold); }
 .ett--green { --ett-you: var(--green-600); }
 .ett--blue { --ett-you: var(--blue-600); }

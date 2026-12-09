@@ -9,7 +9,7 @@
 // Each entry:
 //   title    — short, human, calm (sentence case, no "Error N")
 //   message  — one or two plain sentences; never expose technical detail
-//   art      — illustration key (see ErrorIllustration.jsx)
+//   art      — illustration key (unused since every error page is the e-tac-toe page)
 //   cta      — the SINGLE primary action. action ∈ ACTIONS below.
 //
 // Copy voice: calm and reassuring, lightly on-brand (unhurried). Reads as
