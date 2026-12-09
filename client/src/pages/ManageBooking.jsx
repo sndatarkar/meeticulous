@@ -5,6 +5,7 @@ import toast from "react-hot-toast";
 import { getManageBooking, cancelManageBooking, payManageBooking, verifyPayment } from "../services/api";
 import loadRazorpay from "../utils/loadRazorpay";
 import PetalSpinner from "../components/common/PetalSpinner";
+import Seo from "../components/common/Seo";
 
 // /manage-booking/:token — public, token-authorized self-service for anonymous
 // (no-session) guests (MF3 #516). View + cancel exactly one booking. Reschedule
@@ -122,6 +123,7 @@ export default function ManageBooking() {
 
   return (
     <div className="mx-auto max-w-lg px-5 py-12 sm:py-16">
+      <Seo title="Manage your booking | Meeticulous" robots="noindex,nofollow,noarchive" />
       <h1 className="text-2xl font-bold text-ink">Manage your booking</h1>
 
       {loading ? (
