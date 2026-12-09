@@ -1,8 +1,10 @@
 import { useParams, Link } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
 import Seo from '../components/common/Seo';
+import PageByline from '../components/common/PageByline';
 import { ogCard } from '../config/ogImages';
 import { SITE_URL, articleGraphJsonLd } from '../utils/seo';
+import { FOUNDER } from '../data/pageReviews';
 import Markdown from '../components/common/Markdown';
 import { getHelpDoc } from '../content/helpDocs';
 import ErrorPage from './ErrorPage';
@@ -21,8 +23,9 @@ const HelpDoc = () => {
   // One resolved description string for both the meta tag and the schema, so the
   // meta description equals the schema description.
   const description = doc.excerpt || `${doc.title} — Meeticulous help.`;
-  // Same trail as the BreadcrumbList JSON-LD below. Help docs carry no author or
-  // dates, so — per "don't invent" — the graph omits the Person and date nodes.
+  // Same trail as the BreadcrumbList JSON-LD below. Author + dateModified come from
+  // the founder byline (M-1) and the doc's own `last_verified` front-matter — a real
+  // check against the code, so nothing is invented. No date → no byline, no dates.
   const crumbs = [
     { name: 'Home', path: '/' },
     { name: 'Help', path: '/help/docs' },
@@ -45,6 +48,10 @@ const HelpDoc = () => {
           imageWidth: 1200,
           imageHeight: 630,
           breadcrumb: crumbs,
+          ...(doc.lastVerified ? {
+            dateModified: doc.lastVerified,
+            author: { name: FOUNDER.name, url: `${SITE_URL}${FOUNDER.path}`, jobTitle: FOUNDER.jobTitle, sameAs: FOUNDER.sameAs },
+          } : {}),
         })}
       />
       <div className="app-container py-8 sm:py-12 max-w-3xl">
@@ -62,6 +69,8 @@ const HelpDoc = () => {
             <li aria-current="page" className="max-w-[18rem] truncate text-gray-700">{doc.title}</li>
           </ol>
         </nav>
+
+        {doc.lastVerified && <PageByline inline date={doc.lastVerified} className="mb-4" />}
 
         <article className="bg-white border rounded-2xl p-6 sm:p-8">
           <Markdown source={doc.body} />

@@ -54,6 +54,7 @@ import razorpayLogo from '../enterprise-v2/assets/logo/razorpay.png';
 import outlookLogo from '../enterprise-v2/assets/logo/outlook.svg';
 import OperatorCredit from '../../components/common/OperatorCredit';
 import PageGuides from '../../components/common/PageGuides';
+import PageByline from '../../components/common/PageByline';
 import ForFaqIntro from '../../components/common/ForFaqIntro';
 
 const START = '/become-a-host';      // real host signup funnel
@@ -751,6 +752,7 @@ export default function CharteredAccountants() {
       </section>
 
       {/* ═══════════════ 11 · FAQ (two-column accordion) ═══════════════ */}
+      <PageByline />
       <PageGuides />
 
       <section id="faq" className="px-5 py-20 sm:px-8 lg:py-28">
