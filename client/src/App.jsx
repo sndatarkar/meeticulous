@@ -316,7 +316,6 @@ const LifeCoaches        = lazy(() => import('./pages/for/LifeCoaches'));
 const Spas               = lazy(() => import('./pages/for/Spas'));
 const SalonPage          = lazy(() => import('./pages/for/SalonPage'));
 const Veterinarians      = lazy(() => import('./pages/for/Veterinarians'));
-const FeaturePage = lazy(() => import('./pages/features/FeaturePage'));
 const PaymentsFeature = lazy(() => import('./pages/features/PaymentsFeature'));
 const SchedulingFeature       = lazy(() => import('./pages/features/SchedulingFeature'));
 const BookingPagesFeature     = lazy(() => import('./pages/features/BookingPagesFeature'));
@@ -1063,8 +1062,8 @@ function App() {
           <Route path="/for/:profession" element={<ProfessionLanding />} />
           </Route>
 
-          {/* Feature marketing pages (/features/:slug) — use the global Navbar + Footer */}
-          {/* Bespoke feature pages precede the /features/:slug template */}
+          {/* Feature marketing pages — one bespoke page per slug, global Navbar + Footer.
+              Unknown /features/* slugs fall through to the 404 route. */}
           <Route path="/features/payments" element={<PaymentsFeature />} />
           <Route path="/features/online-scheduling" element={<SchedulingFeature />} />
           <Route path="/features/booking-pages" element={<BookingPagesFeature />} />
@@ -1075,7 +1074,6 @@ function App() {
           <Route path="/features/digital-products" element={<DigitalProductsFeature />} />
           <Route path="/features/reviews" element={<ReviewsFeature />} />
           <Route path="/features/analytics" element={<AnalyticsFeature />} />
-          <Route path="/features/:slug" element={<FeaturePage />} />
 
           {/* Support / Contact — placeholders; MUST precede the /:profileSlug catch-all */}
           <Route path="/support" element={<Support />} />

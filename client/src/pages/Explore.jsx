@@ -368,9 +368,9 @@ function ExploreComingSoon() {
           A place to discover coaches, mentors, therapists &amp; experts — search by skill and book instantly.
         </p>
         <div className="flex flex-col items-center justify-center gap-3 sm:flex-row">
-          <Link to="/categories"
+          <Link to="/services"
             className="btn inline-flex w-full items-center justify-center bg-primary px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors duration-150 hover:bg-ink hover:no-underline sm:w-auto">
-            Browse Categories
+            Browse services
           </Link>
           <Link to="/become-a-host"
             className="btn btn--outline inline-flex w-full items-center justify-center border border-black/10 bg-white px-5 py-2.5 text-sm font-semibold text-ink transition-colors duration-150 hover:bg-black/[0.04] hover:no-underline sm:w-auto">

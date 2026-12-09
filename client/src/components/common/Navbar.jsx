@@ -4,8 +4,6 @@ import { Link, NavLink, useLocation } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import useAppearance from '../../hooks/useAppearance';
 import useLiveNotifications from '../../hooks/useLiveNotifications';
-// UseCasesMegaMenu (Explore) intentionally not rendered in the nav for now; the
-// /explore route + page stay live. Re-import + render in PublicCenterNav to restore.
 import { isHost, routeRole } from '../../utils/roleRoutes';
 import { getNotifications, markAllNotificationsRead, markNotificationRead, getGuestBookings } from '../../services/api';
 import { getPlanBorderLabel, normalizePlan, GIFTED_PRO_LABEL } from '../../utils/themeUtils';
@@ -121,18 +119,6 @@ const RESOURCES_MENU = [
     { label: 'FAQ',         href: '/#faq',    desc: 'Quick answers',     icon: MessageCircle },
     { label: 'Contact',     href: '/contact', desc: 'Talk to a human',   icon: Mail },
   ] },
-];
-
-// Compare — a mega-menu of "Meeticulous vs <competitor>" cards. Each carries the
-// competitor's domain (favicon) and primary brand colour (hover tint). Only LPs
-// that exist. `label` (mobile) kept alongside name/domain/color (desktop cards).
-const COMPARE_MENU = [
-  { label: 'vs Calendly',      name: 'Calendly',      href: '/compare/calendly-alternative',      domain: 'calendly.com',         color: '#006BFF' },
-  { label: 'vs Acuity',        name: 'Acuity',        href: '/compare/acuity-alternative',        domain: 'acuityscheduling.com', color: '#1B7FA8' },
-  { label: 'vs Setmore',       name: 'Setmore',       href: '/compare/setmore-alternative',       domain: 'setmore.com',          color: '#009DE0' },
-  { label: 'vs SimplyBook',    name: 'SimplyBook',    href: '/compare/simplybook-alternative',    domain: 'simplybook.me',        color: '#2FA8C9' },
-  { label: 'vs Zoho Bookings', name: 'Zoho Bookings', href: '/compare/zoho-bookings-alternative', domain: 'zoho.com',             color: '#E42527' },
-  { label: 'vs Topmate',       name: 'Topmate',       href: '/compare/topmate-alternative',     domain: 'topmate.io',           color: '#FF3E5F' },
 ];
 
 // Flat lists derived from the mega configs — reused by the mobile accordions.
@@ -345,9 +331,7 @@ const NavDropdown = ({ id, label, icon: Icon, align = 'left', wide = false, acti
   // is in the server-rendered / prerendered HTML — crawlers and Google's first pass
   // follow them even though the panel is visually hidden (opacity-0) until opened.
   // (This was the fix for landing/compare pages that were only reachable via the
-  // menu and so read as orphaned in the SEO audit.) The one thing that used to make
-  // lazy-mount worthwhile — Compare's competitor favicons — stays deferred to `open`
-  // inside CompareItem, so we still don't fetch those images on every page load.
+  // menu and so read as orphaned in the SEO audit.)
   return (
     <div
       data-navmenu
@@ -423,16 +407,13 @@ const TILE_MAP = {
   red:     { tile: 'bg-red-100 text-red-500',         solid: 'group-hover/mi:bg-red-500 group-hover/mi:text-white',        txt: 'group-hover/mi:text-red-600',     c1: 'bg-red-50',     c2: 'bg-red-100' },
 };
 
-// PNG icons for the Product / Resources / Compare menu items — drop files in
-// client/public/nav/ (and /nav/compare/). Keyed by item label; a missing file
-// falls back to the lucide glyph behind it (see MegaItem / CompareItem onError).
+// PNG icons for the Product / Resources menu items — drop files in
+// client/public/nav/. Keyed by item label; a missing file
+// falls back to the lucide glyph behind it (see MegaItem onError).
 // "Who it's for" deliberately keeps the coloured lucide tiles.
 const NAV_PNG = {
   'Online scheduling': '/nav/online-scheduling.png', 'Booking pages': '/nav/booking-pages.png', 'Payments': '/nav/payments.png', 'Client management': '/nav/client-management.png', 'Digital products': '/nav/digital-products.png', 'Google Calendar': '/nav/google-calendar.png', 'Notifications': '/nav/notifications.png', 'Availability': '/nav/availability.png', 'Reviews & ratings': '/nav/reviews.png', 'Explore': '/nav/explore.png',
   'How it works': '/nav/how-it-works.png', 'Earnings calculator': '/nav/earnings-calculator.png', 'Documentation': '/nav/documentation.png', 'Blog': '/nav/blog.png', 'Wall of Love': '/nav/wall-of-love.png', 'About': '/nav/about.png', 'Careers': '/nav/careers.png', 'Help center': '/nav/help-center.png', 'FAQ': '/nav/faq.png', 'Contact': '/nav/contact.png',
-};
-const COMPARE_PNG = {
-  'Calendly': '/nav/compare/calendly.png', 'Acuity': '/nav/compare/acuity.png', 'Setmore': '/nav/compare/setmore.png', 'SimplyBook': '/nav/compare/simplybook.png', 'Zoho Bookings': '/nav/compare/zoho-bookings.png', 'Topmate': '/nav/compare/topmate.png',
 };
 
 const MegaItem = ({ item, tone, compact }) => {
@@ -460,9 +441,9 @@ const MegaItem = ({ item, tone, compact }) => {
 };
 
 // One consistent grid system for every mega-menu: fixed equal-width columns,
-// same gap + padding everywhere; the panel auto-sizes to fit. The promo tile and
-// the Compare cards use the same MENU_COL width so nothing feels off-rhythm.
-const MENU_COL = 'w-60'; // 15rem — every column, promo tile and compare cell
+// same gap + padding everywhere; the panel auto-sizes to fit. The promo tile
+// uses the same MENU_COL width so nothing feels off-rhythm.
+const MENU_COL = 'w-60'; // 15rem — every column and the promo tile
 
 // Renders grouped columns + an optional promo tile on the right. `colClass` lets
 // a menu widen its columns (Product uses fewer, wider columns).
@@ -494,62 +475,6 @@ const MegaMenu = ({ sections, promo, colClass = MENU_COL, compact }) => (
     )}
   </div>
 );
-
-// ── Compare mega-menu: "Meeticulous vs <competitor>" cards ─────────────────────────
-// Favicons come from Google's favicon service (reliable, avoids pinging the
-// competitor); if that is blocked the img hides and a brand-colour monogram
-// shows instead. The competitor's primary brand colour (--bc) drives the
-// two-layer curtain + the name on hover.
-const CompareItem = ({ item, active }) => {
-  const [imgOk, setImgOk] = useState(true);
-  const favicon = `https://www.google.com/s2/favicons?domain=${item.domain}&sz=64`;
-  return (
-    <Link
-      to={item.href}
-      role="menuitem"
-      style={{ '--bc': item.color }}
-      className="group/mi relative flex items-center gap-3 overflow-hidden rounded-xl px-3 py-2.5 hover:no-underline"
-    >
-      {/* Two-layer brand-colour curtain (inline bg = the competitor colour) */}
-      <span aria-hidden="true" style={{ backgroundColor: item.color, opacity: 0.1 }} className="pointer-events-none absolute inset-0 -translate-x-full transition-transform duration-500 ease-out group-hover/mi:translate-x-0 motion-reduce:transition-none" />
-      <span aria-hidden="true" style={{ backgroundColor: item.color, opacity: 0.16 }} className="pointer-events-none absolute inset-0 -translate-x-full transition-transform duration-300 ease-out group-hover/mi:translate-x-0 motion-reduce:transition-none" />
-
-      {/* Meeticulous mark  vs  competitor favicon (sized to match the other menu tiles) */}
-      <span className="relative z-10 flex flex-shrink-0 items-center gap-1.5">
-        <img src="/brand/meeticulous-icon.svg" alt="Meeticulous" width="36" height="36" loading="lazy" className="h-9 w-9 rounded-lg bg-gray-50 p-1" />
-        <span className="text-[10px] font-bold uppercase tracking-wide text-gray-400">vs</span>
-        {/* Only fetch the competitor favicon once the menu is actually open — the
-            panel now always renders (for crawlable links), so gate the network here. */}
-        {active && imgOk ? (
-          <img src={COMPARE_PNG[item.name] || favicon} alt="" aria-hidden="true" width="36" height="36" loading="lazy" onError={() => setImgOk(false)} className="h-9 w-9 rounded-lg bg-gray-50 p-1" />
-        ) : (
-          <span className="flex h-9 w-9 items-center justify-center rounded-lg text-[14px] font-bold text-white" style={{ backgroundColor: item.color }}>
-            {item.name[0]}
-          </span>
-        )}
-      </span>
-      <span className="relative z-10 text-[14px] font-bold text-ink transition-colors group-hover/mi:text-[var(--bc)]">{item.name}</span>
-    </Link>
-  );
-};
-
-const CompareMega = ({ active }) => {
-  // Three columns (two cards each) so Compare matches the Resources width.
-  const per = Math.ceil(COMPARE_MENU.length / 3);
-  const cols = [0, 1, 2].map((n) => COMPARE_MENU.slice(n * per, n * per + per));
-  return (
-    <div className="p-5">
-      <p className="mb-2 px-3 text-[11px] font-normal uppercase tracking-wider text-gray-400">Switching? See how we compare</p>
-      <div className="flex gap-5">
-        {cols.map((group, i) => (
-          <div key={i} className={`${MENU_COL} space-y-0.5`}>
-            {group.map((c) => <CompareItem key={c.href} item={c} active={active} />)}
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-};
 
 // ── Public center nav (logged-out): mega-menus + Pricing ─────────────────────
 // Owns the single "which menu is open" state so switching between triggers is an

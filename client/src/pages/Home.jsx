@@ -7,18 +7,12 @@ import {
   useReducedMotion,
 } from "framer-motion";
 import {
-  Search,
   CalendarCheck,
   Wallet,
-  CreditCard,
-  Mail,
-  Globe,
   Users,
   IndianRupee,
-  Sparkles,
   ArrowRight,
   Check,
-  ArrowUpRight,
   Link2,
   ShieldCheck,
   Code2,
@@ -48,7 +42,6 @@ import {
   Clock,
   LayoutDashboard,
 } from "lucide-react";
-import { searchVendors, subscribeNewsletter } from "../services/api";
 import { useAuth } from "../context/AuthContext";
 import toast from "react-hot-toast";
 import useLenis from "../hooks/useLenis";
@@ -60,7 +53,6 @@ import IntegrationsMarquee from "../components/home/IntegrationsMarquee";
 import BrandTrustStrip from "../components/home/BrandTrustStrip";
 import HomeHero from "../components/home/HomeHero";
 import ProblemGlyph from "../components/home/ProblemGlyph";
-import { PERSONAS, NEWSLETTER } from "../components/home/images";
 import { TESTIMONIALS } from "../data/testimonials";
 import BlogSeoPricing from "../components/home/BlogSeoPricing";
 import Seo from "../components/common/Seo";
@@ -227,39 +219,6 @@ const TAvatar = ({ src, name }) => {
   );
 };
 
-
-/* ════════════════════════════════════════════════════════════
-   FEATURES (bento)
-   ════════════════════════════════════════════════════════════ */
-const FEATURES = [
-  { icon: CreditCard, title: "Payments Built In", desc: "Clients pay up-front. Your time finally bills itself." },
-  { icon: Mail, title: "Email Reminders", desc: "Gentle nudges so no session is ever forgotten." },
-  { icon: Globe, title: "Personal booking page", desc: "A mini-site that books and bills on your behalf." },
-  { icon: Users, title: "Light CRM", desc: "Notes, history, receipts — zero spreadsheets." },
-  { icon: IndianRupee, title: "India First", desc: "GST, INR, UPI — built for how India pays." },
-  { icon: Sparkles, title: "AI Assistant", desc: "Suggests slots, drafts briefs, sends thank-yous." },
-];
-
-
-
-/* "Who it's for" personas */
-const WHO = [
-  { key: "freelancer", title: "Freelancers", desc: "Collect advances, never chase invoices." },
-  { key: "tutor", title: "Tutors", desc: "Schedule classes, auto-bill parents." },
-  { key: "coach", title: "Coaches", desc: "Focus on people, not payment links." },
-  { key: "therapist", title: "Therapists", desc: "A calm, private booking space." },
-  { key: "consultant", title: "Consultants", desc: "Sell your hours, peacefully." },
-  { key: "studio", title: "Agencies & Studios", desc: "One calendar for the whole team." },
-];
-
-const TRENDING = [
-  "Career coach",
-  "Yoga teacher",
-  "UI designer",
-  "Therapist",
-  "Math tutor",
-  "Business consultant",
-];
 
 /* ── Stats strip — live launch numbers ── */
 export const STATS = [
@@ -522,64 +481,6 @@ const Home = () => {
 
   const [openFaq, setOpenFaq] = useState(null); // FAQ: single-open accordion
 
-  // ── Newsletter ──
-  const [emailInput, setEmailInput] = useState("");
-  const [newsletterState, setNewsletterState] = useState("idle"); // idle|loading|ok|err
-  const submitNewsletter = async (e) => {
-    e.preventDefault();
-    const email = emailInput.trim();
-    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
-      setNewsletterState("err");
-      return;
-    }
-    setNewsletterState("loading");
-    try {
-      await subscribeNewsletter(email);
-    } catch {
-      // Network hiccup — the subscribe route already records contact + lead
-      // server-side, so just stash the address client-side as a safety net.
-      try {
-        const leads = JSON.parse(localStorage.getItem("newsletterLeads") || "[]");
-        localStorage.setItem("newsletterLeads", JSON.stringify([...leads, email].slice(-200)));
-      } catch { /* storage unavailable — ignore */ }
-    }
-    setNewsletterState("ok");
-    setEmailInput("");
-  };
-
-  // ── Search (UNCHANGED logic — debounced searchVendors) ──
-  const [query, setQuery] = useState("");
-  const [results, setResults] = useState(null);
-  const [searching, setSearching] = useState(false);
-  const [searchError, setSearchError] = useState(false);
-  const searchTimeout = useRef(null);
-
-  const handleSearch = (q) => {
-    setQuery(q);
-    clearTimeout(searchTimeout.current);
-    if (!q.trim()) {
-      setResults(null);
-      setSearchError(false);
-      return;
-    }
-    searchTimeout.current = setTimeout(async () => {
-      setSearching(true);
-      setSearchError(false);
-      try {
-        const { data } = await searchVendors(q);
-        setResults(data);
-      } catch {
-        setResults(null);
-        setSearchError(true);
-      } finally {
-        setSearching(false);
-      }
-    }, 400);
-  };
-
-  const hasResults =
-    results && (results.vendors?.length > 0 || results.services?.length > 0);
-
   // ── Testimonials carousel: centred active card fills the 28%→72% middle cell.
   //    Transform-based track (the page runs Lenis smooth-scroll, which blocks inner
   //    scrollLeft — so we translate, not scroll). List is tripled; the auto-advance
@@ -634,14 +535,6 @@ const Home = () => {
   const tFrac = tW >= 1024 ? 0.44 : tW >= 640 ? 0.6 : 0.84;
   const tCardW = tW ? tW * tFrac : 0;
   const tOffset = tW ? (tW - tCardW) / 2 - activeT * (tCardW + T_GAP) : 0;
-
-  // ── Competitor comparison tiles (favicons via Google's favicon service) ──
-  const COMPETITORS = [
-    { name: "Topmate", domain: "topmate.io", href: "/compare/topmate-alternative" },
-    { name: "Calendly", domain: "calendly.com", href: "/compare/calendly-alternative" },
-    { name: "Cal.com", domain: "cal.com" }, // page not built yet → active tile, no link
-    { name: "DaySchedule", domain: "dayschedule.com" }, // page not built yet
-  ];
 
   return (
     <main id="top" className="home-wide overflow-x-clip bg-white text-ink">
@@ -762,148 +655,6 @@ const Home = () => {
       </section>
 
 
-      {/* ════════════════ SEARCH — "Find a vendor" ════════════════
-         TEMPORARILY DISABLED (keep for later). The whole section is preserved
-         below; it just doesn't render. To bring it back, delete the
-         `{false && (` line here and its matching `)}` after </section>. */}
-      {false && (
-      <section id="find" className="px-5 py-20 sm:px-8 lg:py-28">
-        <div className="mx-auto max-w-3xl text-center">
-          <Reveal as="h2" className="text-4xl text-maroon sm:text-5xl">
-            Find a vendor
-          </Reveal>
-          <Reveal as="p" delay={0.06} className="mx-auto mt-4 max-w-md text-muted">
-            Search a name, a skill, a service. Discover calm professionals near you.
-          </Reveal>
-
-          <Reveal delay={0.12} className="relative mx-auto mt-10 max-w-2xl">
-            <label htmlFor="vendor-search" className="sr-only">
-              Search hosts by name, skill or service
-            </label>
-            <Search
-              size={20}
-              className="pointer-events-none absolute left-5 top-1/2 -translate-y-1/2 text-neutral-400"
-            />
-            <input
-              id="vendor-search"
-              type="search"
-              placeholder="e.g. career coach, UI designer, yoga teacher…"
-              value={query}
-              onChange={(e) => handleSearch(e.target.value)}
-              className="!h-16 w-full rounded-full border border-black/5 bg-white !pl-14 !pr-14 text-base shadow-[0_12px_40px_-12px_rgba(26,26,26,0.18)] focus:!border-primary"
-            />
-            {searching && (
-              <div className="absolute right-6 top-1/2 h-4 w-4 -translate-y-1/2 animate-spin rounded-full border-2 border-primary border-t-transparent" />
-            )}
-            {/* Screen-reader status — announces search progress/outcome */}
-            <div role="status" aria-live="polite" className="sr-only">
-              {searching
-                ? "Searching"
-                : searchError
-                ? "Search failed, please try again"
-                : query && !hasResults
-                ? `No results for ${query}`
-                : ""}
-            </div>
-          </Reveal>
-
-          {/* Trending chips */}
-          {!query && (
-            <Reveal delay={0.18} className="mt-6 flex flex-wrap justify-center gap-2">
-              <span className="py-1.5 text-xs font-medium uppercase tracking-wide text-neutral-400">
-                Trending
-              </span>
-              {TRENDING.map((c) => (
-                <button
-                  key={c}
-                  onClick={() => handleSearch(c)}
-                  className="rounded-full border border-black/5 bg-white px-4 py-1.5 text-sm text-muted transition-colors hover:border-primary/30 hover:text-primary"
-                >
-                  {c}
-                </button>
-              ))}
-            </Reveal>
-          )}
-
-          {/* Results (unchanged data shape) */}
-          {query && (
-            <div className="mt-6 text-left">
-              {!hasResults && !searching && (
-                <p className="py-6 text-center text-sm text-muted">
-                  {searchError
-                    ? "Something went wrong. Please try again."
-                    : `No results for “${query}”.`}
-                </p>
-              )}
-
-              {results?.vendors?.length > 0 && (
-                <div className="mb-5">
-                  <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-neutral-400">
-                    Hosts
-                  </p>
-                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                    {results.vendors.map((v) => (
-                      <Link
-                        key={v.id}
-                        to={`/${v.username}`}
-                        className="flex items-center gap-3 rounded-2xl border border-black/5 bg-white p-3 transition-shadow hover:shadow-md hover:no-underline"
-                      >
-                        <HostAvatar src={v.profile_image} name={v.name} themeColor={v.theme_color}
-                                    size={40} shape="rounded" decorative />
-                        <div className="min-w-0">
-                          <div className="flex items-center gap-1">
-                            <p className="truncate text-sm font-medium text-ink">{v.name}</p>
-                            {v.is_verified && <Check size={14} className="flex-shrink-0 text-green-500" />}
-                          </div>
-                          <p className="truncate text-xs text-neutral-400">
-                            {v.profession || v.tagline || "@" + v.username}
-                          </p>
-                        </div>
-                      </Link>
-                    ))}
-                  </div>
-                </div>
-              )}
-
-              {results?.services?.length > 0 && (
-                <div>
-                  <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-neutral-400">
-                    Services
-                  </p>
-                  <div className="space-y-2">
-                    {results.services.map((s) => (
-                      <Link
-                        key={s.id}
-                        to={`/${s.profiles?.username}/${s.slug || s.id}`}
-                        className="flex items-center gap-3 rounded-2xl border border-black/5 bg-white p-3 transition-shadow hover:shadow-md hover:no-underline"
-                      >
-                        {s.thumbnail_url ? (
-                          <img src={s.thumbnail_url} alt={s.title} className="h-10 w-12 flex-shrink-0 rounded-lg object-cover" />
-                        ) : (
-                          <div className="flex h-10 w-12 flex-shrink-0 items-center justify-center rounded-lg bg-primary/5">
-                            <CalendarCheck size={18} className="text-primary/40" />
-                          </div>
-                        )}
-                        <div className="min-w-0 flex-1">
-                          <p className="truncate text-sm font-medium text-ink">{s.title}</p>
-                          <p className="text-xs text-neutral-400">
-                            by {s.profiles?.name} · {s.duration} min
-                          </p>
-                        </div>
-                        <span className="flex-shrink-0 text-sm font-semibold text-primary-cta">
-                          {s.price === 0 ? "Free" : `₹${s.price}`}
-                        </span>
-                      </Link>
-                    ))}
-                  </div>
-                </div>
-              )}
-            </div>
-          )}
-        </div>
-      </section>
-      )}
-
 
       {/* ════════════════ HOW THE CALM WORKS ════════════════ */}
       <section id="how-it-works" className="scroll-mt-24 px-5 py-20 sm:px-8 lg:py-28">
@@ -930,97 +681,6 @@ const Home = () => {
           </Reveal>
         </div>
       </section>
-
-      {/* ════════════════ FEATURES (BENTO) ════════════════
-         REMOVED FROM PAGE (duplicate of the pastel "modern features" grid above).
-         Preserved below; re-enable by deleting `{false && (` and its `)}`. */}
-      {false && (
-      <section className="px-5 py-20 sm:px-8 lg:py-28">
-        <div className="mx-auto max-w-6xl">
-          <div className="grid auto-rows-[minmax(0,1fr)] gap-4 md:grid-cols-3">
-            {/* Big intro card */}
-            <Reveal className="md:col-span-2 md:row-span-2">
-              <div className="flex h-full flex-col justify-between overflow-hidden rounded-[2rem] bg-ink p-8 text-white sm:p-10">
-                <div>
-                  <Sparkles size={24} className="text-primary" />
-                  <h2 className="mt-6 text-3xl leading-tight sm:text-4xl">
-                    More than a scheduler.
-                    <br />
-                    <span className="text-white/50">Your calm business partner.</span>
-                  </h2>
-                  <p className="mt-4 max-w-md text-white/60">
-                    Everything you need to run a one-person practice or a small
-                    studio — booking, payments, reminders and a beautiful page —
-                    in one quiet place.
-                  </p>
-                </div>
-                <Link
-                  to={ROUTE_START}
-                  className="mt-8 inline-flex w-fit items-center gap-2 rounded-full bg-primary px-6 py-3 text-sm font-semibold text-white transition-transform hover:bg-primary-dark hover:no-underline"
-                >
-                  Get Started <ArrowRight size={16} />
-                </Link>
-              </div>
-            </Reveal>
-
-            {/* Feature cards */}
-            {FEATURES.map((f, i) => (
-              <Reveal key={f.title} delay={(i % 3) * 0.06}>
-                <motion.div
-                  whileHover={{ y: -4 }}
-                  transition={{ duration: 0.3, ease: EASE }}
-                  className="flex h-full flex-col rounded-[2rem] border border-black/5 bg-white p-6 shadow-[0_8px_30px_rgba(26,26,26,0.04)]"
-                >
-                  <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-neutral-100 text-ink">
-                    <f.icon size={20} />
-                  </span>
-                  <h3 className="mt-4 font-heading text-base font-bold text-ink">
-                    {f.title}
-                  </h3>
-                  <p className="mt-1.5 text-sm text-muted">{f.desc}</p>
-                </motion.div>
-              </Reveal>
-            ))}
-          </div>
-        </div>
-      </section>
-      )}
-
-      {/* ════════════════ WHO IT'S FOR ════════════════
-         REMOVED from page (keep for later). Restore by deleting `{false && (`
-         and its matching `)}` after </section>. */}
-      {false && (
-      <section className="px-5 py-20 sm:px-8 lg:py-28">
-        <div className="mx-auto max-w-6xl">
-          <Reveal as="h2" className="max-w-xl text-4xl text-maroon sm:text-5xl">
-            Built for the new
-            <br />
-            <span className="text-neutral-400">Indian professional.</span>
-          </Reveal>
-
-          <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {WHO.map((p, i) => (
-              <Reveal key={p.key} delay={(i % 3) * 0.07}>
-                <div className="group relative overflow-hidden rounded-[2rem] bg-sand shadow-sm transition-shadow duration-300 hover:shadow-[0_24px_50px_-20px_rgba(26,26,26,0.35)]">
-                  <div className="aspect-[4/5] overflow-hidden">
-                    <img
-                      src={PERSONAS[p.key]}
-                      alt={p.title}
-                      loading="lazy"
-                      className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
-                    />
-                  </div>
-                  <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent p-6 pt-16">
-                    <h3 className="font-heading text-lg font-bold text-white">{p.title}</h3>
-                    <p className="mt-0.5 text-sm text-white/70">{p.desc}</p>
-                  </div>
-                </div>
-              </Reveal>
-            ))}
-          </div>
-        </div>
-      </section>
-      )}
 
 
       {/* ════════════════ INTEGRATIONS (dark panel, two moving logo rows) ════════════════ */}
@@ -1151,47 +811,6 @@ const Home = () => {
         </div>
       </section>
 
-      {/* ════════════════ CALM ECONOMY / MANIFESTO ════════════════
-         REMOVED from page (keep for later). Restore by deleting `{false && (`
-         and its matching `)}` after </section>. */}
-      {false && (
-      <section id="manifesto" className="px-5 py-20 sm:px-8 lg:py-32">
-        <div className="mx-auto grid max-w-6xl gap-12 lg:grid-cols-12">
-          <Reveal className="lg:col-span-4">
-            <h2 className="mt-4 text-4xl leading-[1.05] text-ink sm:text-5xl">
-              Work slower.
-              <br />
-              <span className="font-extrabold text-neutral-400">Earn smarter.</span>
-            </h2>
-          </Reveal>
-
-          <Reveal delay={0.1} className="space-y-5 text-lg leading-relaxed text-muted lg:col-span-5">
-            <p>Work shouldn't feel like warfare.</p>
-            <p>
-              You shouldn't need five tabs, three apps and a daily dose of anxiety
-              to do the thing you actually love.
-            </p>
-            <p>
-              Meeticulous is part of a new rhythm — where peace and profit can
-              finally coexist. Less hustle. More flow.
-            </p>
-          </Reveal>
-
-          <Reveal delay={0.18} className="lg:col-span-3">
-            <ul className="space-y-4 border-l border-neutral-200 pl-6">
-              {["Less hustle, more flow.", "Balance over burnout.", "Time earns better when it's calm.", "Quiet tools, loud results."].map(
-                (t) => (
-                  <li key={t} className="text-lg text-ink">
-                    {t}
-                  </li>
-                )
-              )}
-            </ul>
-          </Reveal>
-        </div>
-      </section>
-      )}
-
 
       {/* ════════════ PRICING (home-only notebook cards — Starter + Pro) ════════════
          /pricing and the other pages keep the shared PricingCards. */}
@@ -1218,199 +837,6 @@ const Home = () => {
           </p>
         </div>
       </section>
-
-      {/* ════════════════ PRICING (legacy, hidden) ════════════════
-         REMOVED from page (keep for later). Restore by deleting `{false && (`
-         and its matching `)}` after </section>. Its id is `pricing-legacy` so it
-         does not clash with the active section's `#pricing` — rename it back to
-         `pricing` if you restore this as the canonical pricing section. */}
-      {false && (
-      <section id="pricing-legacy" className="px-5 py-20 sm:px-8 lg:py-28">
-        <div className="mx-auto max-w-5xl">
-          <Reveal as="h2" className="text-center text-4xl text-maroon sm:text-5xl">
-            Calm plans, no contracts.
-          </Reveal>
-          <Reveal as="p" delay={0.06} className="mt-4 text-center text-muted">
-            Cancel anytime. Start free, forever.
-          </Reveal>
-
-          {/* Top row: Pro + Studio */}
-          <div className="mt-14 grid gap-5 md:grid-cols-2">
-            {[
-              {
-                tier: "Pro",
-                tagline: "For growing freelancers & coaches.",
-                price: "₹499",
-                period: "/ month",
-                popular: true,
-                perks: ["Unlimited bookings", "Payments + reminders", "Custom booking page", "AI calm assistant"],
-              },
-              {
-                tier: "Studio Plan",
-                tagline: "For agencies & multi-person studios.",
-                price: "₹1,499",
-                period: "/ month",
-                perks: ["Everything in Pro", "Team calendars", "Multiple members", "Priority support"],
-              },
-            ].map((p, i) => (
-              <Reveal key={p.tier} delay={i * 0.08}>
-                <div
-                  className={`relative flex h-full flex-col rounded-[2rem] p-8 ${
-                    p.popular
-                      ? "bg-ink text-white shadow-[0_30px_70px_-25px_rgba(26,26,26,0.6)]"
-                      : "border border-black/5 bg-white"
-                  }`}
-                >
-                  {p.popular && (
-                    <span className="absolute right-6 top-6 rounded-full bg-primary px-3 py-1 text-xs font-semibold text-white">
-                      Most popular
-                    </span>
-                  )}
-                  <h3 className="font-heading text-lg font-bold">{p.tier}</h3>
-                  <p className={`mt-1 text-sm ${p.popular ? "text-white/60" : "text-muted"}`}>
-                    {p.tagline}
-                  </p>
-                  <div className="mt-6 flex items-end gap-1">
-                    <span className="text-5xl">{p.price}</span>
-                    <span className={`mb-1.5 text-sm ${p.popular ? "text-white/50" : "text-neutral-400"}`}>
-                      {p.period}
-                    </span>
-                  </div>
-                  <ul className="mt-6 flex-1 space-y-3">
-                    {p.perks.map((perk) => (
-                      <li key={perk} className="flex items-center gap-2.5 text-sm">
-                        <Check size={16} className="text-primary" />
-                        <span className={p.popular ? "text-white/80" : "text-muted"}>{perk}</span>
-                      </li>
-                    ))}
-                  </ul>
-                  <Link
-                    to={ROUTE_START}
-                    className={`mt-8 inline-flex items-center justify-center rounded-full py-3 text-sm font-semibold transition-transform hover:no-underline ${
-                      p.popular
-                        ? "bg-primary text-white hover:bg-primary-dark"
-                        : "bg-neutral-100 text-ink hover:bg-neutral-200"
-                    }`}
-                  >
-                    Get started
-                  </Link>
-                </div>
-              </Reveal>
-            ))}
-          </div>
-
-          {/* Full-width Free Forever */}
-          <Reveal delay={0.1} className="mt-5">
-            <div className="flex flex-col items-center gap-6 rounded-[2rem] border border-black/5 bg-white p-8 sm:flex-row sm:justify-between sm:p-10">
-              <div className="text-center sm:text-left">
-                <h3 className="font-heading text-xl font-bold text-ink">Free Forever</h3>
-                <p className="mt-1 max-w-sm text-sm text-muted">
-                  Everything you need to get booked and paid. No card, no catch.
-                </p>
-              </div>
-              <div className="text-center">
-                <span className="text-5xl text-ink">₹0</span>
-                <p className="text-xs text-neutral-400">forever</p>
-              </div>
-              <Link
-                to={ROUTE_START}
-                className="inline-flex items-center gap-2 rounded-full bg-ink px-7 py-3.5 text-sm font-semibold text-white transition-transform hover:no-underline"
-              >
-                Get Started <ArrowRight size={15} />
-              </Link>
-            </div>
-          </Reveal>
-        </div>
-      </section>
-      )}
-
-      {/* ════════════════ COMPARISON / COMPETITORS (full-width dark band) ════════════════ */}
-      {/* Hidden for now — re-enable once all comparison pages are ready by removing the {false && (...)} wrapper. */}
-      {false && (
-      <section className="bg-ink px-5 py-20 text-white sm:px-8 lg:py-28">
-        <Reveal className="mx-auto max-w-7xl">
-          <div className="lg:flex lg:items-end lg:justify-between">
-            <div>
-              <h2 className="mt-4 max-w-[750px] text-4xl leading-tight text-white sm:text-5xl">
-                A calmer alternative to the tools you know.
-              </h2>
-            </div>
-            <Link
-              to={ROUTE_START}
-              className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-primary-cta hover:no-underline lg:mb-2 lg:mt-0"
-            >
-              See for yourself <ArrowUpRight size={16} />
-            </Link>
-          </div>
-
-          <div className="mt-10 grid grid-cols-2 border-l border-t border-white/10 lg:grid-cols-4">
-            {COMPETITORS.map((c) => {
-              const Tag = c.href ? Link : "div";
-              const tagProps = c.href ? { to: c.href } : {};
-              return (
-                <Tag
-                  key={c.name}
-                  {...tagProps}
-                  className={`group relative flex min-h-[170px] flex-col justify-between border-b border-r border-white/10 p-6 ${
-                    c.soon ? "opacity-50" : c.href ? "transition-colors hover:bg-white/[0.04] hover:no-underline" : ""
-                  }`}
-                >
-                  <div className="flex items-start justify-between">
-                    {/* competitor icon vs Meeticulous icon — no white tile */}
-                    <div className="flex items-center gap-1.5">
-                      <img
-                        src={`https://www.google.com/s2/favicons?sz=64&domain=${c.domain}`}
-                        alt=""
-                        loading="lazy"
-                        className="h-7 w-7 object-contain"
-                      />
-                      <span className="text-xs font-medium text-white/40">vs</span>
-                      <img
-                        src="/brand/meeticulous-icon.svg"
-                        alt="Meeticulous"
-                        loading="lazy"
-                        className="h-7 w-7 rounded-[16px] object-contain"
-                      />
-                    </div>
-                    {c.soon ? (
-                      <span className="rounded-full bg-white/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-white/50">
-                        Soon
-                      </span>
-                    ) : (
-                      <ArrowUpRight size={18} className="text-white/40 transition-colors group-hover:text-white" />
-                    )}
-                  </div>
-                  <p className="text-base font-semibold text-white">{c.name} vs Meeticulous</p>
-                </Tag>
-              );
-            })}
-          </div>
-
-          <p className="mt-8 text-sm text-white/60">
-            More comparisons coming. Want to see one?{" "}
-            <a href="mailto:team@meeticulous.com?subject=Comparison%20request" className="font-semibold text-primary-cta hover:no-underline">Tell us →</a>
-            <span className="mt-2 block text-xs text-white/40">
-              No mail app?{" "}
-              <button
-                type="button"
-                onClick={(e) => {
-                  navigator.clipboard?.writeText("team@meeticulous.com");
-                  const b = e.currentTarget;
-                  const prev = b.textContent;
-                  b.textContent = "Copied!";
-                  setTimeout(() => { b.textContent = prev; }, 1600);
-                }}
-                className="font-semibold text-white/70 underline underline-offset-2 hover:text-white"
-              >
-                Copy our email
-              </button>{" "}
-              or visit the{" "}
-              <Link to="/help" className="font-semibold text-white/70 underline underline-offset-2 hover:text-white">Help Center</Link>.
-            </span>
-          </p>
-        </Reveal>
-      </section>
-      )}
 
       {/* ════════════════ TRUST & SECURITY ════════════════ */}
       <section id="trust" className="px-5 py-16 sm:px-8 lg:py-12">
@@ -1564,60 +990,6 @@ const Home = () => {
           </Reveal>
         </div>
       </section>
-
-      {/* ════════════════ NEWSLETTER ════════════════
-         REMOVED from page (keep for later). Restore by deleting `{false && (`
-         and its matching `)}` after </section>. */}
-      {false && (
-      <section id="newsletter" className="px-5 py-20 sm:px-8">
-        <Reveal className="mx-auto max-w-4xl overflow-hidden rounded-[2.5rem] bg-sand">
-          <div className="grid items-center gap-8 p-8 sm:p-12 lg:grid-cols-2">
-            <div>
-              <h2 className="text-3xl text-ink sm:text-4xl">
-                Letters from the calm side.
-              </h2>
-              <p className="mt-3 max-w-sm text-muted">
-                Tips, templates and the occasional truth bomb — delivered weekly,
-                quietly.
-              </p>
-              <form onSubmit={submitNewsletter} noValidate className="mt-6 flex flex-col gap-2 sm:flex-row">
-                <label htmlFor="newsletter-email" className="sr-only">Email address</label>
-                <input
-                  id="newsletter-email"
-                  type="email"
-                  autoComplete="email"
-                  placeholder="your@email.com"
-                  value={emailInput}
-                  onChange={(e) => {
-                    setEmailInput(e.target.value);
-                    if (newsletterState !== "idle") setNewsletterState("idle");
-                  }}
-                  aria-invalid={newsletterState === "err"}
-                  className="!h-12 flex-1 rounded-full border border-black/5 bg-white px-5 text-sm focus:!border-primary"
-                />
-                <button
-                  type="submit"
-                  disabled={newsletterState === "loading"}
-                  className="inline-flex items-center justify-center rounded-full bg-primary px-6 py-3 text-sm font-semibold text-white transition-transform hover:bg-primary-dark disabled:opacity-60"
-                >
-                  {newsletterState === "loading" ? "Joining…" : "Join the Collective"}
-                </button>
-              </form>
-              <p role="status" aria-live="polite" className="mt-3 text-xs text-muted">
-                {newsletterState === "ok"
-                  ? "You’re in — welcome to the Collective."
-                  : newsletterState === "err"
-                  ? "Please enter a valid email address."
-                  : "No spam. Unsubscribe anytime."}
-              </p>
-            </div>
-            <div className="hidden overflow-hidden rounded-[1.5rem] lg:block">
-              <img src={NEWSLETTER} alt="" loading="lazy" className="aspect-[4/3] w-full object-cover" />
-            </div>
-          </div>
-        </Reveal>
-      </section>
-      )}
 
     </main>
   );
