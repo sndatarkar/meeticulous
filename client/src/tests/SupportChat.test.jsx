@@ -4,7 +4,7 @@ import SupportChat from '../components/chat/SupportChat';
 
 // Realtime client — a no-op channel that chains .on().subscribe().
 vi.mock('../services/supabaseClient', () => ({
-  getSupabase: vi.fn(() => Promise.resolve({
+  getRealtime: vi.fn(() => Promise.resolve({
     channel: () => { const c = { on: () => c, subscribe: () => c }; return c; },
     removeChannel: vi.fn(),
   })),

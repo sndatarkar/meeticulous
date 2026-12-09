@@ -32,8 +32,14 @@ const getThread = async (req, res) => {
   try {
     const thread = await chat.getThread(req.params.id);
     if (!thread) return res.status(404).json({ message: 'Thread not found' });
-    await chat.markRead(thread.id, 'admin');
-    res.json({ thread, messages: await chat.listMessages(thread.id) });
+    // ?after=<iso> — the inbox poll asks only for newer messages. ponytail: filtered
+    // in JS, threads are short; push it into the query if they ever get long.
+    const after = Date.parse(req.query?.after);
+    let messages = await chat.listMessages(thread.id);
+    if (!Number.isNaN(after)) messages = messages.filter((m) => Date.parse(m.created_at) > after);
+    // A poll that found nothing new mustn't keep touching the read counter.
+    if (Number.isNaN(after) || messages.length) await chat.markRead(thread.id, 'admin');
+    res.json({ thread, messages });
   } catch (e) { safeError(res, e); }
 };
 
