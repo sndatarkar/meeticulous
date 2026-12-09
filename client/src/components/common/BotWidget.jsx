@@ -457,7 +457,7 @@ export default function BotWidget() {
                   // Logged-in handoff routed into Help chat (audit A3/U4): the reply
                   // arrives there, so link to it. No rating here — it comes after resolve.
                   <div className="flex items-start gap-2.5">
-                    <span className="grid h-8 w-8 flex-shrink-0 place-items-center rounded-full bg-[#DCFCE7] text-base">✅</span>
+                    <span className="grid h-8 w-8 flex-shrink-0 place-items-center rounded-full bg-blush text-base">✅</span>
                     <div className="text-[12px] leading-relaxed text-ink/80">
                       <strong className="text-ink">Support request sent</strong> — the team will reply in your Help chat.
                       {escalation.reference && (
