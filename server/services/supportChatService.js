@@ -467,6 +467,7 @@ async function listQueue({ filter = 'waiting', adminId } = {}) {
       .from('support_messages')
       .select('thread_id, body, created_at')
       .in('thread_id', ids)
+      .neq('sender', 'note') // internal notes never become the preview or the waiting-digest line
       .order('created_at', { ascending: false });
     const latest = {};
     (msgs || []).forEach((m) => { if (!latest[m.thread_id] && m.body) latest[m.thread_id] = m.body; });
