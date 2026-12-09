@@ -79,3 +79,17 @@ describe('Solutions profession browser', () => {
     }
   });
 });
+
+// SEO audit M-7: the live DB has no lawyer, doctor or salon hosts. Those
+// professions may appear as "built for" pages, never as supply guests can book.
+describe('Solutions supply claims', () => {
+  it('does not claim lawyers, doctors or salons as hosts in the description or hero', () => {
+    renderPage();
+    const description = document.head.querySelector('meta[name="description"]').getAttribute('content');
+    const hero = document.querySelector('.solutions-hero').textContent;
+    for (const text of [description, hero]) {
+      expect(text).not.toMatch(/lawyers|doctors|salons/i);
+    }
+    expect(description).toMatch(/built for/i);
+  });
+});
