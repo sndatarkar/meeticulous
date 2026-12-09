@@ -16,6 +16,16 @@
       "statusCode": 308
     },
     {
+      "source": "/support",
+      "destination": "/help",
+      "statusCode": 301
+    },
+    {
+      "source": "/moments/fifa-2026-winners-spain",
+      "destination": "/moments",
+      "statusCode": 301
+    },
+    {
       "source": "/blogs",
       "destination": "/blog",
       "statusCode": 301
@@ -176,11 +186,6 @@
       "statusCode": 301
     },
     {
-      "source": "/blog/how-to-become-freelance-personal-trainer",
-      "destination": "/blog",
-      "statusCode": 301
-    },
-    {
       "source": "/blog/september-2026-product-update",
       "destination": "/blog",
       "statusCode": 301
@@ -236,11 +241,6 @@
       "statusCode": 301
     },
     {
-      "source": "/blog/how-to-start-online-yoga-classes",
-      "destination": "/blog",
-      "statusCode": 301
-    },
-    {
       "source": "/blog/client-intake-form-questions",
       "destination": "/blog",
       "statusCode": 301
@@ -272,11 +272,6 @@
     },
     {
       "source": "/blog/interview-schedule-template",
-      "destination": "/blog",
-      "statusCode": 301
-    },
-    {
-      "source": "/blog/how-to-sell-digital-products-online",
       "destination": "/blog",
       "statusCode": 301
     },
@@ -361,22 +356,12 @@
       "statusCode": 301
     },
     {
-      "source": "/blog/seo-marketing-for-law-firms",
-      "destination": "/blog",
-      "statusCode": 301
-    },
-    {
       "source": "/blog/marketing-for-banking-services",
       "destination": "/blog",
       "statusCode": 301
     },
     {
       "source": "/blog/digital-marketing-for-schools",
-      "destination": "/blog",
-      "statusCode": 301
-    },
-    {
-      "source": "/blog/digital-marketing-for-architects",
       "destination": "/blog",
       "statusCode": 301
     },
@@ -402,11 +387,6 @@
     },
     {
       "source": "/blog/you-only-pay-when-you-earn",
-      "destination": "/blog",
-      "statusCode": 301
-    },
-    {
-      "source": "/blog/content-marketing-for-financial-advisors",
       "destination": "/blog",
       "statusCode": 301
     },

@@ -298,7 +298,7 @@ export default function ComposerForm({ variant = 'modal', onClose, onCreated, de
       {nudge && (
         <div className="mt-nudge" role="status">
           <Headset size={20} aria-hidden="true" />
-          <span className="flex-1">Problem with a booking? <Link to="/support">Support can help →</Link></span>
+          <span className="flex-1">Problem with a booking? <Link to="/help">Support can help →</Link></span>
         </div>
       )}
 
