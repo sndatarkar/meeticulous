@@ -127,7 +127,7 @@ export default function ErrorGame() {
               onClick={() => play(i)}
               aria-label={label}
             >
-              {v === 'e' && !(g.drawn && winSet.has(i)) && <EMark />}
+              {v === 'e' && <EMark />}
               {v === 'you' && <Shape shape={g.shape} />}
             </button>
           );
