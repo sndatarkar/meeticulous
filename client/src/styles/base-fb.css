@@ -65,7 +65,8 @@ a {
 }
 
 :focus-visible {
-    outline: 3px solid rgba(20, 83, 45, 0.14);
+    /* Brand rose (3.5:1 on cream). The old 14% green read 1.26:1, e.g. on <summary>. */
+    outline: 3px solid var(--focus-ring-color);
     outline-offset: 3px;
 }
 

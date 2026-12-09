@@ -45,7 +45,7 @@ export default function Solutions() {
   const jsonLdItems = CATEGORIES.map((c) => ({ name: c.label, url: c.to }));
 
   return (
-    <main className="overflow-x-clip bg-canvas text-ink">
+    <div className="overflow-x-clip bg-canvas text-ink">
       <Seo
         title={TITLE}
         description={DESCRIPTION}
@@ -142,6 +142,6 @@ export default function Solutions() {
 
       <WhyMeeticulous />
 
-    </main>
+    </div>
   );
 }

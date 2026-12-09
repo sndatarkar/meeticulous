@@ -52,7 +52,7 @@ export default function CommunityGuidelines() {
     if (!early) return <ErrorPage code={404} />;
   }
   return (
-    <main className="bg-cream min-h-screen">
+    <div className="bg-cream min-h-screen">
       <Seo title="Community Guidelines — Meeticulous Community" description={DESC}
         canonical={`${SITE_URL}/community/guidelines`} robots="index,follow" />
       <div className="mx-auto max-w-2xl px-5 py-10 text-ink leading-relaxed">
@@ -83,6 +83,6 @@ export default function CommunityGuidelines() {
         </p>
         <p className="mt-3">We acknowledge complaints within 24 hours and resolve them within 15 days.</p>
       </div>
-    </main>
+    </div>
   );
 }

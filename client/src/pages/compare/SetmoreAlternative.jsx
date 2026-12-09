@@ -352,7 +352,7 @@ const SetmoreAlternative = () => {
   }, []);
 
   return (
-    <main className={`overflow-x-clip bg-white ${INK}`} style={VARS}>
+    <div className={`overflow-x-clip bg-white ${INK}`} style={VARS}>
       <Seo
         title={TITLE}
         description={DESCRIPTION}
@@ -590,7 +590,7 @@ const SetmoreAlternative = () => {
           </ul>
         </div>
       </section>
-    </main>
+    </div>
   );
 };
 

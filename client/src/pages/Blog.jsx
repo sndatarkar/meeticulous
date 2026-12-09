@@ -1,61 +1,33 @@
 import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { themeFor } from '../data/blogPosts';
 import { getBlogs } from '../services/api';
 import Seo from "../components/common/Seo";
 import { ogCard } from "../config/ogImages";
 import { SITE_URL, collectionPageJsonLd, breadcrumbJsonLd } from "../utils/seo";
-import BlogHeroThumbnail from '../components/blog/BlogHeroThumbnail';
+import { heroIllo } from './BlogPost';
 
 // /blog — index of posts. Content now lives in the `blogs` table and is served
 // by GET /api/blogs (see server/controllers/blogController.js). Presentation
-// (category colours via themeFor) still comes from src/data/blogPosts.js.
-// Card art reuses the same visual the post hero uses, so index and post agree.
+// Card art reuses the illustration the post hero uses, so index and post agree.
 //
 // Paging is client-side: GET /api/blogs returns every post in one payload, so
 // slicing here costs nothing and needs no API change. Revisit if the post count
 // ever outgrows a single response.
-// ponytail: 13 = 1 featured + 12 in the 2-col grid (6 rows).
+// ponytail: 13 = 1 featured + 12 in the 3-col grid (4 rows).
 const PER_PAGE = 13;
 
-const Tag = ({ label }) => {
-  const s = themeFor(label);
-  return (
-    <span
-      className="inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-semibold"
-      style={{ backgroundColor: s.chipBg, color: s.chipFg }}
-    >
-      {label}
-    </span>
-  );
-};
-
-// Top corners of a card: category left, publish date right.
-const Meta = ({ post }) => (
-  <div className="flex items-center justify-between gap-3">
-    <Tag label={post.category} />
-    <time className="text-xs font-semibold uppercase tracking-wide text-gray-400">
-      {post.date}
-    </time>
-  </div>
+// Card bits, modelled on a "rest = art + title, hover = summary slides up" card.
+const Overline = ({ children }) => (
+  <span className="text-[11px] font-bold uppercase tracking-wide text-maroon">{children}</span>
 );
 
-// Bottom corners of a card: byline left, CTA right. The CTA takes the post's
-// category colour from --card-hov (set on the card <Link>). The byline is
-// plain text, not an author link — a card is one big <Link>, and <a> inside
-// <a> is invalid markup.
-const CardFoot = ({ post }) => (
-  <div className="mt-5 flex items-end justify-between gap-3">
-    <span className="text-xs text-gray-400">
-      by <span className="font-semibold text-gray-500">{post.author}</span>
-    </span>
-    <span className="inline-flex items-center gap-1.5 text-sm font-semibold [color:var(--card-hov)]">
-      Read More
-      <svg viewBox="0 0 24 24" className="h-4 w-4 transition-transform duration-150 group-hover:translate-x-0.5" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-        <path d="M5 12h14M13 6l6 6-6 6" />
-      </svg>
-    </span>
-  </div>
+const ReadMore = () => (
+  <span className="mt-auto inline-flex items-center gap-1 pt-4 text-sm font-semibold text-maroon">
+    Read
+    <svg viewBox="0 0 24 24" className="h-4 w-4 transition-transform duration-150 group-hover:translate-x-0.5" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M5 12h14M13 6l6 6-6 6" />
+    </svg>
+  </span>
 );
 
 // Pager. Real <Link>s, not buttons — a page is a URL, so it stays
@@ -105,20 +77,18 @@ const Pager = ({ page, totalPages }) => {
   );
 };
 
-// Card art: the post's own image if it has one, else the generated hero
-// thumbnail (same component the post page uses — see BlogHeroThumbnail).
-const CardVisual = ({ post, className, w, h }) => {
-  const t = themeFor(post.category);
-  return (
-    <div className={`relative overflow-hidden ${className}`} style={{ backgroundColor: t.band }}>
-      {post.image ? (
-        <img src={post.image} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
-      ) : (
-        <BlogHeroThumbnail post={post} theme={t} w={w} h={h} />
-      )}
-    </div>
-  );
-};
+// Card art: the post's own image if it has one, else its official brand
+// illustration (same mapping the post hero uses — heroIllo in BlogPost).
+const CardVisual = ({ post, className = '' }) => (
+  <div className={`relative overflow-hidden bg-blush ${className}`}>
+    <img
+      src={post.image || heroIllo(post.slug)}
+      alt=""
+      loading="lazy"
+      className={post.image ? 'absolute inset-0 h-full w-full object-cover' : 'absolute inset-0 h-full w-full object-contain p-6'}
+    />
+  </div>
+);
 
 const Blog = () => {
   const [posts, setPosts] = useState([]);
@@ -169,7 +139,7 @@ const Blog = () => {
           breadcrumbJsonLd({ items: [{ name: 'Home', path: '/' }, { name: 'Blog', path: '/blog' }] }),
         ]}
       />
-      <div className="mx-auto max-w-4xl">
+      <div className="mx-auto max-w-6xl">
         {/* Header */}
         <header className="text-center">
           <h1 className="font-heading text-3xl font-extrabold tracking-tight text-ink sm:text-5xl">
@@ -195,45 +165,47 @@ const Blog = () => {
           </p>
         ) : (
           <>
-            {/* Featured post */}
+            {/* Featured post: art left, story right. */}
             <Link
               to={`/blog/${featured.slug}`}
-              style={{ '--card-hov': themeFor(featured.category).chipFg }}
-              className="page-card group mt-12 grid overflow-hidden transition-shadow hover:shadow-md sm:mt-16 sm:grid-cols-2"
+              className="group mt-12 grid overflow-hidden rounded-2xl border border-black/10 bg-white transition-colors duration-150 hover:border-maroon/50 sm:mt-16 md:grid-cols-2"
             >
-              <CardVisual post={featured} w={600} h={440} className="h-44 sm:order-last sm:h-full sm:min-h-[16rem]" />
+              <CardVisual post={featured} className="aspect-[16/9] md:aspect-auto md:min-h-[20rem]" />
               <div className="flex flex-col p-6 sm:p-8">
-                <Meta post={featured} />
-                <h2 className="mt-3 font-heading text-2xl font-bold tracking-tight text-ink transition-colors duration-150 group-hover:[color:var(--card-hov)] sm:text-3xl">
+                <Overline>Featured · {featured.category}</Overline>
+                <h2 className="mt-3 font-heading text-2xl font-bold leading-snug tracking-tight text-ink sm:text-3xl">
                   {featured.title}
                 </h2>
-                <p className="mt-3 flex-1 text-[15px] leading-relaxed text-gray-600">
-                  {featured.excerpt}
-                </p>
-                <CardFoot post={featured} />
+                <p className="mt-3 text-[15px] leading-relaxed text-gray-600">{featured.excerpt}</p>
+                <ReadMore />
               </div>
             </Link>
 
-            {/* Rest of posts */}
+            {/* Rest: art + title at rest; the summary slides up over the card on
+                hover/focus. The panel repeats the title, so it is aria-hidden. */}
             {rest.length > 0 && (
-              <div className="mt-6 grid gap-6 sm:mt-8 sm:grid-cols-2">
+              <div className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
                 {rest.map((post) => (
                   <Link
                     key={post.slug}
                     to={`/blog/${post.slug}`}
-                    style={{ '--card-hov': themeFor(post.category).chipFg }}
-                    className="page-card group flex flex-col overflow-hidden transition-shadow hover:shadow-md"
+                    className="group relative flex flex-col overflow-hidden rounded-2xl border border-black/10 bg-white transition-colors duration-150 hover:border-maroon/50"
                   >
-                    <CardVisual post={post} w={600} h={240} className="h-36" />
-                    <div className="flex flex-1 flex-col p-5 sm:p-6">
-                      <Meta post={post} />
-                      <h2 className="mt-2.5 font-heading text-lg font-bold tracking-tight text-ink transition-colors duration-150 group-hover:[color:var(--card-hov)] sm:text-xl">
+                    <CardVisual post={post} className="aspect-[16/9]" />
+                    <div className="flex flex-1 flex-col p-5">
+                      <Overline>{post.category}</Overline>
+                      <h2 className="mt-2 font-heading text-lg font-bold leading-snug tracking-tight text-ink">
                         {post.title}
                       </h2>
-                      <p className="mt-2 flex-1 text-sm leading-relaxed text-gray-600">
-                        {post.excerpt}
-                      </p>
-                      <CardFoot post={post} />
+                    </div>
+                    <div
+                      aria-hidden="true"
+                      className="absolute inset-0 flex translate-y-full flex-col bg-white p-6 transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-y-0 group-focus-visible:translate-y-0 motion-reduce:transition-none"
+                    >
+                      <Overline>{post.category}</Overline>
+                      <p className="mt-2 font-heading text-lg font-bold leading-snug tracking-tight text-ink">{post.title}</p>
+                      <p className="mt-3 line-clamp-6 text-sm leading-relaxed text-gray-600">{post.excerpt}</p>
+                      <ReadMore />
                     </div>
                   </Link>
                 ))}

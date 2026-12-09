@@ -1,4 +1,6 @@
+import { useEffect, useState } from 'react';
 import { Video, MapPin, Repeat } from 'lucide-react';
+import { HostCover } from '../../components/common/HostAvatar';
 
 // Live preview of the host's future public page. Deliberately mirrors the real
 // HostProfile left card (client/src/pages/HostProfile.jsx): a 3:1 cover, a
@@ -21,11 +23,19 @@ const pulseClass = (k) => (!k ? '' : k % 2 ? 'onb-pulse-a' : 'onb-pulse-b');
 // Host the page will actually live on — correct on staging/preview deploys too.
 const host = () => (typeof window !== 'undefined' ? window.location.host : 'meeticulous.com');
 
-const Avatar = ({ photoUrl, initial, className }) => (
-  <div className={`flex items-center justify-center overflow-hidden bg-primary-light font-heading font-extrabold text-primary ${className}`}>
-    {photoUrl ? <img src={photoUrl} alt="" className="h-full w-full object-cover" /> : initial}
-  </div>
-);
+// A photo URL that fails to load (expired or rate-limited Google link) falls
+// back to the initial instead of a broken-image box.
+const Avatar = ({ photoUrl, initial, className }) => {
+  const [failed, setFailed] = useState(false);
+  useEffect(() => setFailed(false), [photoUrl]);
+  return (
+    <div className={`flex items-center justify-center overflow-hidden bg-primary-light font-heading font-extrabold text-primary ${className}`}>
+      {photoUrl && !failed
+        ? <img src={photoUrl} alt="" referrerPolicy="no-referrer" onError={() => setFailed(true)} className="h-full w-full object-cover" />
+        : initial}
+    </div>
+  );
+};
 
 const LivePreviewCard = ({
   displayName,
@@ -36,6 +46,7 @@ const LivePreviewCard = ({
   city,
   tagline,
   photoUrl,
+  coverUrl,
   serviceTitle,
   serviceDuration,
   showServiceSlot = false,
@@ -69,8 +80,8 @@ const LivePreviewCard = ({
 
   return (
     <div className={`overflow-hidden rounded-[16px] border border-black/5 bg-white shadow-[0_8px_30px_rgba(26,26,26,0.06)] ${pulseClass(pulseKey)}`}>
-      {/* Cover — 3:1, like the real page; brand crimson until they pick a theme */}
-      <div className="bg-gradient-to-br from-primary/20 to-primary/85" style={{ aspectRatio: '3 / 1' }} />
+      {/* Cover — 3:1, the same branded default cover the real page shows until they add one */}
+      <HostCover src={coverUrl} className="w-full" />
 
       <div className="-mt-10 flex justify-center">
         <Avatar photoUrl={photoUrl} initial={initial} className="h-20 w-20 rounded-[16px] border-[3px] border-white text-2xl" />

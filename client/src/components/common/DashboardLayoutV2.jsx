@@ -372,7 +372,7 @@ const DashboardLayoutV2 = ({ children, config = null }) => {
         <div className={cn('transition-[padding] duration-200', railCollapsed ? 'lg:pl-[64px]' : 'lg:pl-[232px]')}>
           <TopbarV2 user={user} plan={plan} initial={initial} logout={logout} onHome={pathname === home} home={home}
             helpTo={config?.helpTo} showBell={config?.showBell ?? true} accountMenu={config?.AccountMenu ? <config.AccountMenu /> : null} />
-          <main className="min-h-[calc(100dvh-44px)]">
+          <div className="min-h-[calc(100dvh-44px)]">
             {/* No scrollerRef: the window scrolls here. Passing <main> made scrollTop read 0
                 on every drag, so scrolling back UP on a phone was hijacked into a refresh. */}
             <PullToRefresh>
@@ -385,7 +385,7 @@ const DashboardLayoutV2 = ({ children, config = null }) => {
                 <PageTransition>{children}</PageTransition>
               </div>
             </PullToRefresh>
-          </main>
+          </div>
         </div>
 
         <KeptTabBar config={config?.tabBar} />

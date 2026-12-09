@@ -553,8 +553,8 @@ const DashboardLayout = ({ children }) => {
   return (
     <RefreshProvider>
     {/* h-[100dvh] + overflow-hidden (NOT min-h-screen): the shell must be viewport-
-        bounded so the inner <main overflow-y-auto> is the real scroll container. With
-        min-h-screen the shell grew to content height, <main> never scrolled (the window
+        bounded so the inner <div overflow-y-auto> is the real scroll container. With
+        min-h-screen the shell grew to content height, <div> never scrolled (the window
         did), so main.scrollTop stayed 0 — and PullToRefresh (scrollerRef={mainRef}) read
         that as "always at the top" and preventDefault'd every downward touch, killing
         touch scroll on mobile. dvh tracks the mobile browser chrome. */}
@@ -564,7 +564,7 @@ const DashboardLayout = ({ children }) => {
       {/* Main — offset by the fixed single-column sidebar (272px) on lg+ (the
           sidebar is out of flow). overscroll-contain hands the top overscroll
           to pull-to-refresh instead of the browser's native gesture. */}
-      <main ref={mainRef} className="flex min-w-0 flex-1 flex-col overflow-y-auto overscroll-y-contain lg:pl-[272px]">
+      <div ref={mainRef} className="flex min-w-0 flex-1 flex-col overflow-y-auto overscroll-y-contain lg:pl-[272px]">
         <DashTopbar
           user={user}
           plan={plan}
@@ -582,7 +582,7 @@ const DashboardLayout = ({ children }) => {
             </div>
           </div>
         </PullToRefresh>
-      </main>
+      </div>
 
       {/* Native-app bottom tab bar — mobile only (< lg). Its "More" button is the
           mobile nav opener (the topbar hamburger moved here). */}

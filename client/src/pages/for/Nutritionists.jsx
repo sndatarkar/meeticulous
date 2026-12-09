@@ -56,6 +56,7 @@ import PageGuides from '../../components/common/PageGuides';
 import ForFaqIntro from '../../components/common/ForFaqIntro';
 
 const START = '/become-a-host';      // real host signup funnel
+const START_PRO = '/become-a-host?plan=premium'; // Go Pro carries plan intent (B9)
 const LOGIN = '/login?as=host'; // host login (Google-only door)
 
 /* ─────────────────────────────  CONTENT  ────────────────────────────── */
@@ -296,7 +297,7 @@ export default function Nutritionists() {
   const plateGradient = 'conic-gradient(from -90deg, #22C55E 0deg 150deg, #86EFAC 150deg 240deg, #CA8A04 240deg 315deg, #FDE68A 315deg 360deg)';
 
   return (
-    <main className="overflow-x-clip bg-white text-[color:var(--ca-ink)]" style={styleVars}>
+    <div className="overflow-x-clip bg-white text-[color:var(--ca-ink)]" style={styleVars}>
       <Seo
         title={seo.title}
         description={seo.description}
@@ -638,7 +639,7 @@ export default function Nutritionists() {
                   ))}
                 </ul>
                 <div className="mt-auto pt-7">
-                  <CtaButton to={START} className="w-full">Go Pro</CtaButton>
+                  <CtaButton to={START_PRO} className="w-full">Go Pro</CtaButton>
                 </div>
               </div>
             </Reveal>
@@ -759,6 +760,6 @@ export default function Nutritionists() {
           </div>
         </div>
       </footer>
-    </main>
+    </div>
   );
 }

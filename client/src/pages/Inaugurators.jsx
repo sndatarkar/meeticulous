@@ -47,7 +47,7 @@ export default function Inaugurators() {
   const match = (s) => needle && s.name.toLowerCase().includes(needle);
 
   return (
-    <main className="min-h-screen bg-sand">
+    <div className="min-h-screen bg-sand">
       <Seo title="The Inaugurators — Meeticulous"
            description="The people who opened the doors. Every founder who cut the ribbon on launch day, in stone, forever."
            image={ogCard('inaugurators', 'png')} />
@@ -91,6 +91,6 @@ export default function Inaugurators() {
           <p className="py-8 text-center text-sm text-muted">That’s everyone. The wall is sealed.</p>
         )}
       </section>
-    </main>
+    </div>
   );
 }

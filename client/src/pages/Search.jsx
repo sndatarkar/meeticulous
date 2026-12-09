@@ -70,7 +70,7 @@ export default function Search() {
       </header>
 
       {/* Main */}
-      <main className="flex flex-auto flex-col items-center justify-center px-6 py-4">
+      <div className="flex flex-auto flex-col items-center justify-center px-6 py-4">
         {/* Featured moment — original image ratio, capped relative to the search bar. */}
         <div className="mb-5 flex w-full max-w-3xl justify-center">
           <Link to={`/moments/${FEATURED.slug}`} title={FEATURED.title} aria-label={FEATURED.title} className="block w-3/4 sm:w-1/2">
@@ -135,7 +135,7 @@ export default function Search() {
           <span className="font-semibold text-ink">AI Mode:</span>
           Get instant answers with AI →
         </Link>
-      </main>
+      </div>
 
       {/* Footer */}
       <footer className="flex shrink-0 flex-col items-center justify-between gap-3 border-t-2 border-ink/10 px-6 py-4 text-sm sm:flex-row sm:px-9">

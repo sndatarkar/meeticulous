@@ -71,3 +71,20 @@ describe('UpgradePlan — tier-aware CTAs', () => {
     expect(screen.queryByRole('button', { name: /downgrade/i })).toBeNull();
   });
 });
+
+describe('UpgradePlan — ?plan= preselect from a public Go Pro CTA', () => {
+  test('a free host arriving with ?plan=premium gets the billing step opened and the intent cleared', async () => {
+    sessionStorage.setItem('mt_plan_intent', 'premium');
+    useAuth.mockReturnValue({ user: { plan: 'free' }, updateUser: vi.fn() });
+    render(<MemoryRouter initialEntries={['/dashboard/upgrade?plan=premium']}><UpgradePlan /></MemoryRouter>);
+    await waitFor(() => expect(screen.getByText('Billing details')).toBeTruthy());
+    expect(sessionStorage.getItem('mt_plan_intent')).toBeNull();
+  });
+
+  test('a host already on Pro is not pushed into checkout', async () => {
+    useAuth.mockReturnValue({ user: { plan: 'premium' }, updateUser: vi.fn() });
+    render(<MemoryRouter initialEntries={['/dashboard/upgrade?plan=premium']}><UpgradePlan /></MemoryRouter>);
+    await waitFor(() => expect(screen.getAllByText('Current Plan').length).toBeGreaterThan(0));
+    expect(screen.queryByText('Billing details')).toBeNull();
+  });
+});

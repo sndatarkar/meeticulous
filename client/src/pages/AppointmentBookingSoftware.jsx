@@ -172,7 +172,7 @@ function Placeholder({ w, h, file, className = "" }) {
     >
       <ImageIcon size={30} className="text-primary/50" />
       <span className="text-sm font-semibold text-primary/80">{file}</span>
-      <span className="text-xs text-neutral-400">{w} × {h}px</span>
+      <span className="text-xs text-muted">{w} × {h}px</span>
     </div>
   );
 }
@@ -247,7 +247,7 @@ function FaqAccordion({ faq }) {
 export default function AppointmentBookingSoftware() {
   const testimonials = TESTIMONIALS.slice(0, 3);
   return (
-    <main className="overflow-x-clip bg-white">
+    <div className="overflow-x-clip bg-white">
       <Seo
         title="Appointment Booking Software for Clinics, Salons & Consultants | Meeticulous"
         description="Appointment booking software for Indian doctors, salons, spas, gyms, tutors and consultants. Online scheduling, upfront UPI payments and WhatsApp reminders in one link. Free to start."
@@ -272,7 +272,7 @@ export default function AppointmentBookingSoftware() {
             <Reveal as="span" className="inline-flex items-center gap-1.5 rounded-full border border-primary/20 bg-primary/5 px-3 py-1 text-xs font-semibold text-primary">
               <Sparkles size={13} /> Booking · payments · reminders in one link
             </Reveal>
-            <Reveal as="h1" delay={0.05} className="mt-5 text-4xl font-extrabold leading-[1.08] tracking-tight text-ink sm:text-5xl lg:text-6xl">
+            <Reveal instant as="h1" delay={0.05} className="mt-5 text-4xl font-extrabold leading-[1.08] tracking-tight text-ink sm:text-5xl lg:text-6xl">
               Appointment booking software <span className="text-primary-cta">that runs itself.</span>
             </Reveal>
             <Reveal as="p" delay={0.1} className="mx-auto mt-5 max-w-[560px] text-lg text-neutral-500 lg:mx-0">
@@ -301,7 +301,7 @@ export default function AppointmentBookingSoftware() {
                   {[0, 1, 2, 3, 4].map((i) => <Star key={i} size={13} className="fill-amber-400 text-amber-400" />)}
                   <span className="ml-1 text-sm font-semibold text-ink">5/5</span>
                 </div>
-                <p className="text-xs text-neutral-400">Loved by India's creators, clinics &amp; coaches.</p>
+                <p className="text-xs text-muted">Loved by India's creators, clinics &amp; coaches.</p>
               </div>
             </Reveal>
           </div>
@@ -319,7 +319,7 @@ export default function AppointmentBookingSoftware() {
                 <CalendarCheck size={15} className="text-primary-cta" />
               </span>
               <div>
-                <div className="text-[10px] font-medium text-neutral-400">Payment received</div>
+                <div className="text-[10px] font-medium text-muted">Payment received</div>
                 <div className="text-xs font-bold text-ink">₹2,500 · upfront</div>
               </div>
             </div>
@@ -486,7 +486,7 @@ export default function AppointmentBookingSoftware() {
                     <TAvatar src={t.avatar} name={t.name} />
                     <div>
                       <div className="text-sm font-bold text-ink">{t.name}</div>
-                      <div className="text-xs text-neutral-400">{t.role}</div>
+                      <div className="text-xs text-muted">{t.role}</div>
                     </div>
                   </figcaption>
                 </figure>
@@ -591,6 +591,6 @@ export default function AppointmentBookingSoftware() {
           </div>
         </div>
       </section>
-    </main>
+    </div>
   );
 }

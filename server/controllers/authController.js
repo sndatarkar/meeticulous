@@ -700,10 +700,10 @@ const onNewHostCreated = async ({ profile, email, method, statePayload, req }) =
     // Pro price × free→Pro rate). Lets Meta bid on value before Subscribe has volume.
     // Unset → 0, same as before. A marketing estimate, not a plan price.
     trackServer(profileId, "user_registered", { method, role: "host" },
-      { email, req, value: Number(process.env.META_SIGNUP_VALUE) || 0 });
+      { email, name: profile.name, req, value: Number(process.env.META_SIGNUP_VALUE) || 0 });
     // A brand-new host is also a Lead for the host-acquisition funnel (fuels
     // Meta lookalike audiences). Same moment, separate standard event.
-    trackServer(profileId, "lead_captured", { method, role: "host" }, { email, req });
+    trackServer(profileId, "lead_captured", { method, role: "host" }, { email, name: profile.name, req });
 
     // Welcome the brand-new host — one email nudging them to finish setup +
     // publish. Reuses the existing VENDOR_WELCOME template (Tithi);
@@ -776,9 +776,15 @@ const googleCallback = async (req, res) => {
     // ── Flow A: vendor signup/login via Google ──────────────────────────────
     if (statePayload?.flow === "vendor_auth") {
       const { data: existing } = await supabaseAdmin
-        .from("profiles").select("id, role, is_host, email, google_calendar_connected").eq("email", googleEmail).maybeSingle();
+        .from("profiles").select("id, role, is_host, email, google_calendar_connected, profile_image").eq("email", googleEmail).maybeSingle();
 
       let profileId = existing?.id || null;
+      // An existing account (e.g. a WhatsApp-OTP guest becoming a host) never got a
+      // photo: upsertProfile only runs for brand-new rows below. Fill it from Google
+      // when the profile has none — never overwrite a photo the host chose.
+      if (profileId && !existing.profile_image && googleUser.picture) {
+        await supabaseAdmin.from("profiles").update({ profile_image: googleUser.picture }).eq("id", profileId);
+      }
       // Unified identity: an existing CUSTOMER signing in via "Become a host" /
       // vendor-login is no longer a dead-end. Attach hosting to their SAME
       // account (flip is_host + seed onboarding) — exactly what becomeHost does,
