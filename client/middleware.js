@@ -70,6 +70,8 @@ export const config = {
 
 // Community crawlers: Googlebot/Bing included HERE ONLY (see the /community branch in route()).
 const SEARCH_BOT_RE = /Googlebot|bingbot/i;
+// Community paths with no prerender renderer (App.jsx routes) — never sent to the prerender (SEO-001).
+const COMMUNITY_SPA_ONLY = new Set(['tag', 'team', 'tithi', 'sndatarkar']);
 
 // passStatus (community only): hand crawlers the prerender's real 301/404/410 instead of
 // falling through to the 200 SPA shell, and don't follow the 301 (redirect: 'manual') —
@@ -151,7 +153,9 @@ async function route(request) {
   // the same content a person sees (title, body, author, replies) — dynamic rendering,
   // not cloaking. Runs before the SKIP/bot logic below ('community' is in SKIP).
   // Prerender failure (timeout/5xx) falls through to the SPA.
-  if (segments[0] === 'community') {
+  // Tag hubs, /community/team and the contributor pages have no server renderer (the
+  // prerender catch-all would 404 them), so crawlers get the SPA shell like people do.
+  if (segments[0] === 'community' && !COMMUNITY_SPA_ONLY.has(segments[1])) {
     const ua = request.headers.get('user-agent') || '';
     if (BOT_UA_RE.test(ua) || SEARCH_BOT_RE.test(ua)) {
       const prerenderResponse = await fetchPrerender(url.pathname, { passStatus: true });

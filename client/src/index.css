@@ -285,7 +285,7 @@ h2.font-sans:where(:not(.for-page *):not(.feature-page-dark *)) {
 .adm-table tbody tr + tr { border-top: 1px solid var(--adm-border); }
 
 /* Dark content-area default ink — replaces the deleted legacy override */
-.admin-shell.dark main { color: var(--adm-text-2); }
+.admin-shell.dark .admin-main { color: var(--adm-text-2); }
 
 /* Page titles in the display face (Bricolage 800, tight tracking). */
 .admin-shell h1 { font-family: var(--font-display); font-weight: 800; letter-spacing: -0.03em; }
@@ -697,7 +697,7 @@ button[role='switch'] {
 /* Homepage content width: section containers (max-w-6xl / 7xl) span 80% of the
    window on lg+ instead of the fixed 1152/1280px caps. Narrow text columns
    (max-w-5xl and below) keep their readable widths; phones/tablets keep the
-   normal px-5/sm:px-8 gutters. Scoped to <main class="home-wide"> in Home.jsx
+   normal px-5/sm:px-8 gutters. Scoped to <div class="home-wide"> in Home.jsx
    (also /for/* v2 pages with design.wideLayout). */
 @media (min-width: 1024px) {
   .home-wide .max-w-6xl,

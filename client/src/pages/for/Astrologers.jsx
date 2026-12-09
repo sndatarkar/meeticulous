@@ -390,7 +390,7 @@ export default function Astrologers() {
   };
 
   return (
-    <main className="astro-cosmic overflow-x-clip bg-white text-[color:var(--ca-ink)]" style={styleVars}>
+    <div className="astro-cosmic overflow-x-clip bg-white text-[color:var(--ca-ink)]" style={styleVars}>
       <style>{`
         .astro-cosmic .cosmic-stars{position:absolute;inset:0;overflow:hidden;pointer-events:none}
         .astro-cosmic .cosmic-stars::before,.astro-cosmic .cosmic-stars::after{content:'';position:absolute;inset:-12%;background-repeat:no-repeat}
@@ -884,6 +884,6 @@ export default function Astrologers() {
           </div>
         </div>
       </footer>
-    </main>
+    </div>
   );
 }

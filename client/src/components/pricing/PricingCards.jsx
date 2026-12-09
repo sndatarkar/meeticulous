@@ -175,9 +175,9 @@ export default function PricingCards({ freeAccent, startLabel = "Start free" } =
           <PlanCard plan={freePlan} yearly={yearly} savePct={savePct}>
             <div className="mt-6 flex items-end gap-2">
               <span className="font-heading text-5xl font-extrabold text-ink">{intl ? "$0" : "₹0"}</span>
-              <span className="mb-1.5 text-sm text-neutral-400">/ forever</span>
+              <span className="mb-1.5 text-sm text-muted">/ forever</span>
             </div>
-            <p className="mt-1 text-xs text-neutral-400">
+            <p className="mt-1 text-xs text-muted">
               We take {STARTER_COMMISSION_PCT}% Meeticulous platform commission when you get paid. Nothing when you don't.
             </p>
             <Link
@@ -193,9 +193,9 @@ export default function PricingCards({ freeAccent, startLabel = "Start free" } =
         <PlanCard plan={PREMIUM_PLAN} yearly={yearly} savePct={savePct}>
           <div className="mt-6 flex items-end gap-2">
             <span className="font-heading text-5xl font-extrabold text-ink">{displayPrice}</span>
-            <span className="mb-1.5 text-sm text-neutral-400">/ month</span>
+            <span className="mb-1.5 text-sm text-muted">/ month</span>
           </div>
-          <p className="mt-1 text-xs text-neutral-400">{priceNote}</p>
+          <p className="mt-1 text-xs text-muted">{priceNote}</p>
           {!intl && <FoundingNote className="mt-3" />}
           <Link
             to={intl ? "/contact" : ROUTE_START}

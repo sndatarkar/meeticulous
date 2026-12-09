@@ -37,7 +37,7 @@ export default function NewPost() {
   }
 
   return (
-    <main className="min-h-screen bg-cream pb-16">
+    <div className="min-h-screen bg-cream pb-16">
       <Seo title={`${heading}${TITLE_SUFFIX}`} canonical={`${SITE_URL}/community/new`} robots="noindex,follow" />
       <div className="mx-auto max-w-5xl px-4 pt-6 sm:px-5">
         <div className="mb-5 flex items-center gap-3">
@@ -48,6 +48,6 @@ export default function NewPost() {
         </div>
         <ComposerForm variant="page" defaultKind={kind} defaultSpaceKey={spaceKey} />
       </div>
-    </main>
+    </div>
   );
 }

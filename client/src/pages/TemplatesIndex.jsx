@@ -75,7 +75,7 @@ const TemplatesIndex = () => (
       ]}
     />
 
-    <main className="mx-auto max-w-4xl px-5 py-14 sm:px-8">
+    <div className="mx-auto max-w-4xl px-5 py-14 sm:px-8">
       <h1 className="font-heading text-3xl font-extrabold leading-tight sm:text-4xl">Free message &amp; policy templates</h1>
       <p className="mt-3 max-w-2xl text-neutral-600">
         Copy-paste messages for the parts of running a practice that eat your day: confirming,
@@ -109,7 +109,7 @@ const TemplatesIndex = () => (
         confirmations and <Link to="/features/notifications" className="text-primary-cta hover:underline">WhatsApp reminders</Link> for
         you, and takes payment before the session.
       </p>
-    </main>
+    </div>
   </div>
 );
 

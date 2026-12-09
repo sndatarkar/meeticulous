@@ -332,7 +332,7 @@ export default function DentistPage() {
   };
 
   return (
-    <main className="overflow-x-clip bg-white text-[color:var(--ca-ink)]" style={styleVars}>
+    <div className="overflow-x-clip bg-white text-[color:var(--ca-ink)]" style={styleVars}>
       <style>{`
         .dent-rail::-webkit-scrollbar{display:none;}
       `}</style>
@@ -788,6 +788,6 @@ export default function DentistPage() {
           </div>
         </div>
       </footer>
-    </main>
+    </div>
   );
 }

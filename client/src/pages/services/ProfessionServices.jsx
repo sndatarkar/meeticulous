@@ -1,6 +1,7 @@
 // /services/:profession — SEO landing page: every bookable service for one profession.
 import { useEffect, useState } from 'react';
-import { useParams, useNavigate, Link } from 'react-router-dom';
+import { useParams, Link } from 'react-router-dom';
+import ErrorPage from '../ErrorPage';
 import Seo from '../../components/common/Seo';
 import { SITE_URL, faqJsonLd } from '../../utils/seo';
 import ServiceCategoryCard from '../../components/services/ServiceCategoryCard';
@@ -16,7 +17,6 @@ const humanizeSlug = (s) => String(s || '')
 
 export default function ProfessionServices() {
   const { profession } = useParams();
-  const navigate = useNavigate();
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
 
@@ -25,11 +25,11 @@ export default function ProfessionServices() {
     getProfessionServices(profession)
       .then((res) => setData(res.data))
       .catch((err) => {
-        if (err?.response?.status === 404) navigate('/404', { replace: true });
-        else setData({ error: true });
+        // Unknown profession → branded noindex 404 in place (not a redirect: soft 404).
+        setData(err?.response?.status === 404 ? { notFound: true } : { error: true });
       })
       .finally(() => setLoading(false));
-  }, [profession, navigate]);
+  }, [profession]);
 
   // Meta is rendered in EVERY state (loading/error/loaded), not gated behind the
   // fetch — otherwise the build-time prerender bakes the generic shell <title> for
@@ -42,6 +42,9 @@ export default function ProfessionServices() {
   const hosts = prof ? (data.hosts || []) : [];
   const label = prof?.label || humanizeSlug(profession);
   const canonical = `${SITE_URL}/services/${prof?.slug || profession}`;
+  // Thin supply → noindex,follow. The real-host threshold (founder decision SEO-002)
+  // lives on the server (server/lib/professionIndexing.js), which also gates the sitemap.
+  const robots = prof && data.indexable === false ? 'noindex,follow' : undefined;
   const description = services.length
     ? `Browse ${services.length} bookable ${label.toLowerCase()} services — ${services.slice(0, 3).map((s) => s.name).join(', ')} and more. Compare hosts and book online.`
     : `Browse and book ${label.toLowerCase()} services online on Meeticulous — compare hosts, see pricing, and book instantly.`;
@@ -75,9 +78,10 @@ export default function ProfessionServices() {
     }] : []),
   ] : undefined;
   const seo = (
-    <Seo title={`Book ${withArticle(label)} online | Meeticulous`} description={description} canonical={canonical} jsonLd={jsonLd} />
+    <Seo title={`Book ${withArticle(label)} online | Meeticulous`} description={description} canonical={canonical} robots={robots} jsonLd={jsonLd} />
   );
 
+  if (data?.notFound) return <ErrorPage code={404} />;
   if (loading) return <div className="app-container py-16">{seo}Loading…</div>;
   if (!prof) return <div className="app-container py-16">{seo}Could not load this page. Please retry.</div>;
 
@@ -90,6 +94,7 @@ export default function ProfessionServices() {
         title={`Book ${withArticle(label)} online | Meeticulous`}
         description={description}
         canonical={canonical}
+        robots={robots}
         jsonLd={faqLd ? [...jsonLd, faqLd] : jsonLd}
       />
       <nav className="mb-6 text-sm text-neutral-500">

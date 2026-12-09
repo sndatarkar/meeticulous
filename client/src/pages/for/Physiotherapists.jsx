@@ -284,7 +284,7 @@ export default function Physiotherapists() {
   };
 
   return (
-    <main className="overflow-x-clip bg-white text-[color:var(--ca-ink)]" style={styleVars}>
+    <div className="overflow-x-clip bg-white text-[color:var(--ca-ink)]" style={styleVars}>
       <Seo
         title={seo.title}
         description={seo.description}
@@ -656,7 +656,7 @@ export default function Physiotherapists() {
                     <span className="pb-1 text-xl font-bold" style={{ color: 'var(--ca-primary)' }}>₹</span>
                     <span className="font-heading text-4xl font-extrabold tracking-tight" style={{ color: 'var(--ca-primary)' }}>{yearly ? Math.round(PREMIUM_PLAN.yearly / 12) : PREMIUM_PLAN.monthly}</span>
                     <span className="pb-1.5 text-sm text-neutral-500">/mo{yearly ? '' : ''}</span>
-                    {yearly && <span className="pb-1.5 ml-1 text-sm text-neutral-400 line-through">₹{PREMIUM_PLAN.monthly}</span>}
+                    {yearly && <span className="pb-1.5 ml-1 text-sm text-muted line-through">₹{PREMIUM_PLAN.monthly}</span>}
                   </div>
                   <p className="mt-1 text-xs font-semibold text-neutral-500">{yearly ? `Billed ₹${PREMIUM_PLAN.yearly.toLocaleString('en-IN')}/yr · GST incl.` : 'Billed monthly · GST included'}</p>
                 </div>
@@ -796,6 +796,6 @@ export default function Physiotherapists() {
           </div>
         </div>
       </footer>
-    </main>
+    </div>
   );
 }
