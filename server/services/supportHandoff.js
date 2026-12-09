@@ -16,6 +16,14 @@ const TRANSCRIPT_TURNS = 12;
 const chatUrl = (isHost, threadId) =>
   `${process.env.CLIENT_URL || 'https://meeticulous.com'}/${isHost ? 'dashboard/chat' : 'user/chat'}?thread=${threadId}`;
 
+async function ownsConversation(conversationId, userId) {
+  if (!conversationId || !userId) return false;
+  const { supabaseAdmin } = require('../config/supabase');
+  const { data, error } = await supabaseAdmin
+    .from('bot_conversations').select('session_ref').eq('id', conversationId).maybeSingle();
+  return !error && data?.session_ref === userId;
+}
+
 async function routeWidgetHandoff({ identity, conversationId, question }) {
   if (!identity?.logged_in || !identity.user_id || typeof identity.is_host !== 'boolean') return null;
   const q = String(question || '').trim();
@@ -41,6 +49,9 @@ async function routeWidgetHandoff({ identity, conversationId, question }) {
     // The widget conversation, so the agent sees what was said. Best-effort: a failed
     // copy still hands over (the intake line carries the question).
     try {
+      // Only the caller's own widget conversation: the id comes from the client, and
+      // a copied transcript becomes readable in their Help chat.
+      if (!(await ownsConversation(conversationId, identity.user_id))) throw new Error('conversation not owned');
       const { getRecentMessages } = require('./botService'); // lazy: heavy bot stack
       const history = await getRecentMessages(conversationId, TRANSCRIPT_TURNS);
       const rows = history.filter((m) => m.content).map((m) => (m.role === 'assistant'
@@ -51,7 +62,10 @@ async function routeWidgetHandoff({ identity, conversationId, question }) {
       console.error('widget handoff transcript copy failed', thread.id, e.message);
     }
     await chat.postMessage({ threadId: thread.id, sender: 'system', body: HANDOFF_NOTE });
-    await chat.escalate(thread.id, q || null);
+    // escalate() can come back without reaching 'waiting' (a status write that failed
+    // silently). Then the topic is outside the queue, SLA and digest: fall back.
+    const escalated = await chat.escalate(thread.id, q || null);
+    if (escalated?.status !== 'waiting') throw new Error(`escalate left status ${escalated?.status}`);
     return ack(thread);
   } catch (e) {
     console.error('widget handoff routing failed', e.message);

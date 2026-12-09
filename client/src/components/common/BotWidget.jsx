@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
-import { streamBot, sendBotFeedback, botEscalateSendOtp, botEscalateVerifyOtp, botEscalateRating } from '../../services/api';
+import { streamBot, sendBotFeedback, botEscalateSendOtp, botEscalateVerifyOtp, botEscalateRating, botEscalateHandoff } from '../../services/api';
 import Markdown from './Markdown';
 import { DEFAULT_THEME_COLOR } from '../../utils/themeUtils';
 
@@ -213,12 +213,22 @@ export default function BotWidget() {
     return () => window.removeEventListener('bolt:open', openBolt);
   }, []);
 
-  // Manual "talk to a human" — routes into the same contact-capture flow the model
-  // triggers, instead of a dead link. Uses the last question for context.
-  const startHandoff = () => {
+  // Manual "talk to a person". The server decides: a logged-in user goes straight
+  // into Help chat (audit A3/U4); an anonymous visitor gets the same contact-capture
+  // flow the model triggers. Uses the last question for context.
+  const startHandoff = async () => {
     const lastUser = [...messages].reverse().find((m) => m.role === 'user');
-    setEscalation({ step: 'choose', reason: 'manual', question: lastUser?.content || 'Manual support request', conversationId });
+    const question = lastUser?.content || 'Manual support request';
+    const anon = { step: 'choose', reason: 'manual', question, conversationId };
     setOpen(true);
+    try {
+      const { data: d } = await botEscalateHandoff({ question, conversationId, pageUrl: window.location.href });
+      if (d?.reference) {
+        setEscalation({ step: 'done', reference: d.reference, escalationId: d.escalationId || null, channel: d.channel || null, contact: d.contact || null, chatUrl: d.chatUrl || null });
+        return;
+      }
+    } catch { /* fall through to the contact flow */ }
+    setEscalation(anon);
   };
 
   // ---- Anonymous escalation contact flow --------------------------------
@@ -382,7 +392,7 @@ export default function BotWidget() {
                               </a>{' or '}</> : <>Still stuck? </>}
                             <button type="button" onClick={startHandoff}
                               className="font-medium text-primary underline decoration-primary/40 underline-offset-2 hover:text-primary/80">
-                              talk to a human
+                              talk to a person
                             </button>.
                           </div>
                         );

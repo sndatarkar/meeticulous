@@ -206,6 +206,25 @@ exports.askStream = async (req, res) => {
   }
 };
 
+// Manual "talk to a person" from the widget. Logged in → straight into Help chat
+// (audit A3/U4), same routing + fallback as a model-triggered handoff. Anonymous →
+// the client runs the verified-contact flow; nothing is recorded here.
+exports.manualHandoff = async (req, res) => {
+  try {
+    const conversationId = req.body?.conversationId || null;
+    if (conversationId && !UUID_RE.test(conversationId)) return res.status(400).json({ message: 'Invalid conversation reference.' });
+    if (!req.user?.id) return res.json({ needsContact: true });
+    const question = String(req.body?.question || '').trim().slice(0, MAX_QUESTION_LEN) || 'Manual support request';
+    const rec = await escalateLoggedIn(req, { conversationId, escalateReason: 'manual' }, question);
+    return res.json({
+      needsContact: false, reference: rec.reference, escalationId: rec.escalationId,
+      channel: rec.channel, contact: rec.contact, chatUrl: rec.chatUrl,
+    });
+  } catch (err) {
+    return safeError(res, err);
+  }
+};
+
 // Anonymous visitor: send an OTP to the chosen WhatsApp number / email.
 exports.escalateSendOtp = async (req, res) => {
   try {

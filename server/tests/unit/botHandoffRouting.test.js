@@ -15,7 +15,7 @@ jest.mock('../../config/supabase', () => ({
 const { askBot } = require('../../services/botService');
 const escalation = require('../../services/bot/escalationService');
 const { routeWidgetHandoff } = require('../../services/supportHandoff');
-const { ask } = require('../../controllers/botController');
+const { ask, manualHandoff } = require('../../controllers/botController');
 
 const mkRes = () => { const r = {}; r.json = jest.fn(() => r); r.status = jest.fn(() => r); return r; };
 const req = () => ({ user: { id: 'u1' }, body: { question: 'talk to a person' }, get: () => 'ua', headers: {}, ip: '1.1.1.1', socket: {} });
@@ -50,4 +50,26 @@ test('routing throws → falls back to recordAndNotify', async () => {
   const res = mkRes();
   await ask(req(), res);
   expect(escalation.recordAndNotify).toHaveBeenCalled();
+});
+
+describe('manual "talk to a person" (review fix)', () => {
+  const C = '11111111-2222-3333-4444-555555555555';
+  test('logged in → routed into Help chat', async () => {
+    routeWidgetHandoff.mockResolvedValue({ reference: 'SUP-T9', escalationId: null, channel: 'chat', contact: null, chatUrl: 'u' });
+    const res = mkRes();
+    await manualHandoff({ ...req(), body: { question: 'help', conversationId: C } }, res);
+    expect(routeWidgetHandoff).toHaveBeenCalledWith(expect.objectContaining({ conversationId: C, question: 'help' }));
+    expect(res.json).toHaveBeenCalledWith(expect.objectContaining({ reference: 'SUP-T9', channel: 'chat', needsContact: false }));
+  });
+  test('anonymous → asks for a contact, records nothing', async () => {
+    const res = mkRes();
+    await manualHandoff({ body: { question: 'help' }, get: () => 'ua' }, res);
+    expect(routeWidgetHandoff).not.toHaveBeenCalled();
+    expect(res.json).toHaveBeenCalledWith({ needsContact: true });
+  });
+  test('a bad conversation id is rejected', async () => {
+    const res = mkRes();
+    await manualHandoff({ ...req(), body: { question: 'help', conversationId: 'nope' } }, res);
+    expect(res.status).toHaveBeenCalledWith(400);
+  });
 });
