@@ -53,6 +53,7 @@ import ToolLogo from './toolLogos';
 import razorpayLogo from '../enterprise-v2/assets/logo/razorpay.png';
 import OperatorCredit from '../../components/common/OperatorCredit';
 import PageGuides from '../../components/common/PageGuides';
+import PageByline from '../../components/common/PageByline';
 import ForFaqIntro from '../../components/common/ForFaqIntro';
 
 const START = '/become-a-host';      // real host signup funnel
@@ -261,8 +262,8 @@ export default function Nutritionists() {
 
   const canonical = `${SITE_URL}/for/nutritionists`;
   const seo = {
-    title: 'Appointment Booking Software for Nutritionists & Dietitians | Meeticulous',
-    description: 'Meeticulous is appointment booking software for nutritionists and dietitians in India. Let clients book diet consultations online — fees collected upfront, WhatsApp reminders, 0% commission on Pro. Start free.',
+    title: 'Appointment Booking for Nutritionists | Meeticulous',
+    description: 'Appointment booking software for nutritionists and dietitians in India. Clients book diet consultations online, fees upfront. 0% commission on Pro. Start free.',
     keywords: 'appointment booking software for nutritionists, dietitian scheduling software india, book diet consultation online, nutritionist booking page, online nutrition consultation scheduling, diet clinic appointment system',
     ogTitle: 'Your practice runs on consults. Let Meeticulous schedule them.',
     ogDescription: 'Clients book diet consultations, pay upfront and get WhatsApp reminders — automatically. A clean booking page for nutritionists and dietitians in India.',
@@ -687,6 +688,7 @@ export default function Nutritionists() {
       </section>
 
       {/* ═══════════════ 11 · FAQ (two-column accordion) ═══════════════ */}
+      <PageByline />
       <PageGuides />
 
       <section id="faq" className="px-5 py-20 sm:px-8 lg:py-28">

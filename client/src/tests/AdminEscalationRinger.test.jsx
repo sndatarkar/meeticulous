@@ -11,7 +11,7 @@ const { store, toastFn } = vi.hoisted(() => ({
 
 // Capturing channel: records the broadcast handler so the test can fire an event.
 vi.mock('../services/supabaseClient', () => ({
-  getSupabase: vi.fn(() => Promise.resolve({
+  getRealtime: vi.fn(() => Promise.resolve({
     channel: () => {
       const c = { on: (_t, filter, cb) => { store.handlers[filter.event] = cb; return c; }, subscribe: () => c };
       return c;

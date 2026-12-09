@@ -4,7 +4,8 @@
 // SupportChat panel publishes to (`support:thread:<id>`); REST history is truth.
 import { useEffect, useRef, useState, useCallback } from 'react';
 import toast from 'react-hot-toast';
-import { getSupabase } from '../../services/supabaseClient';
+import { Bell, BellOff } from 'lucide-react';
+import { getRealtime } from '../../services/supabaseClient';
 import {
   adminSupportQueue, adminGetSupportThread, adminReplySupport, adminResolveSupport,
   adminAssignSupport, adminSupportContext, adminListEscalations,
@@ -14,9 +15,12 @@ import Ic from '../../components/admin/Ic';
 import { IC } from '../../components/admin/adminNav';
 import EscalationDetail from './bolt/EscalationDetail';
 import { priorityOf, waitMinutes, slaLevel, fmtWait, inboxSort, SLA_BREACH_MIN } from '../../utils/supportSla';
-import { teamForText, TEAM_FILTERS } from '../../utils/supportTeams';
+import { teamForText, teamFor, priorityFor, TEAM_FILTERS } from '../../utils/supportTeams';
+import { playChime, isMuted, setMuted } from '../../utils/chime';
+import { useMessageChime } from '../../hooks/useMessageChime';
 import { REASON_GROUPS } from '../../utils/supportReasons';
 import MeetDropdown from '../../components/ui/MeetDropdown';
+import { mergeMessages } from '../../utils/supportMessages';
 
 const FILTERS = [
   { id: 'mine', label: 'My inbox' },
@@ -43,7 +47,8 @@ const normThread = (t) => ({
   agent: t.status === 'assigned' ? t.agent_name : null, at: t.last_message_at || t.created_at,
   // Waiting on us: escalated & unclaimed, or a customer replied on a claimed thread.
   waitingOnUs: t.status === 'waiting' || (t.status === 'assigned' && (t.admin_unread || 0) > 0),
-  waitingSince: t.last_message_at, priority: priorityOf(t.subject), team: teamForText(t.subject),
+  // Intake category first (audit U3), subject regex for topics without one.
+  waitingSince: t.last_message_at, priority: priorityFor(t), team: teamFor(t),
 });
 const normEsc = (e) => ({
   _kind: 'esc', id: e.id, reference: e.reference, status: e.status, tone: ESC_TONE[e.status] || 'neutral',
@@ -71,6 +76,12 @@ const Row = ({ k, children }) => (
 // One-click canned replies — short chip label + the full, warm customer-care
 // message that gets SENT (no draft step; clicking a chip posts it immediately).
 // Human templates in our tone, not AI.
+const THREAD_POLL_MS = 5000;  // open thread, until Realtime proves itself
+const QUEUE_POLL_MS = 30000;  // queue, and the open thread once Realtime delivers
+// The thread pane auto-scrolls to every new message, so the agent is always "at the
+// bottom": an open-thread chime only plays when the tab is hidden.
+const ALWAYS_AT_BOTTOM = { current: true };
+
 const QUICK_REPLIES = [
   { label: 'Greeting', text: "Hi there! Thanks so much for reaching out — I'm here to help. Give me just a moment to look into this for you." },
   { label: 'Sorry', text: "I'm really sorry for the inconvenience — I completely understand how frustrating this must be, and I'll do my very best to sort it out for you." },
@@ -227,8 +238,13 @@ export default function AdminSupportChat() {
   const [resolveOpen, setResolveOpen] = useState(false); // reason picker before resolve
   const [reasonCode, setReasonCode] = useState('');
   const bottomRef = useRef(null);
-  const chanRef = useRef(null);
   const replyRef = useRef(null);
+  const rtHealthyRef = useRef(false); // flips once a Realtime message actually arrives
+  const unreadRef = useRef(null);      // { filter, sum } of admin_unread at the last queue load
+  const [muted, setMutedState] = useState(isMuted);
+  const toggleMute = () => { setMuted(!muted); setMutedState(!muted); };
+  // Chime + title badge for host messages in the open thread (audit M10).
+  useMessageChime(sel?.messages, { threadId: sel?.thread?.id, isOther: (m) => m.sender === 'user', atBottomRef: ALWAYS_AT_BOTTOM, label: 'New message' });
 
   // Re-render each minute so waiting timers + breach badges stay live.
   useEffect(() => {
@@ -238,8 +254,8 @@ export default function AdminSupportChat() {
 
   // Unified queue: dashboard threads + Bolt escalations in one list. Escalations
   // have no assignee, so the "Mine" filter shows threads only.
-  const loadQueue = useCallback(async () => {
-    setLoading(true);
+  const loadQueue = useCallback(async ({ silent = false } = {}) => {
+    if (!silent) setLoading(true); // the 30s background refresh must not flash the spinner
     // "Unassigned" is a client-side view over the full open set (no server filter);
     // the sort/filter step below keeps only rows with no assignee.
     const serverFilter = filter === 'unassigned' ? 'all' : filter;
@@ -250,6 +266,13 @@ export default function AdminSupportChat() {
     ]);
     if (tq.status === 'rejected' && eq.status === 'rejected') toast.error('Could not load the inbox');
     const threads = (tq.value?.data?.threads || []).map(normThread);
+    // A refresh that finds MORE unread host messages than the last one (same view)
+    // means someone wrote on a thread the agent isn't looking at — chime.
+    if (tq.status === 'fulfilled') {
+      const sum = threads.reduce((n, t) => n + (t.unread || 0), 0);
+      if (unreadRef.current?.filter === filter && sum > unreadRef.current.sum) playChime();
+      unreadRef.current = { filter, sum };
+    }
     let escs = (eq.value?.data?.escalations || []);
     if (serverFilter === 'all') escs = escs.filter((e) => e.status !== 'closed'); // "All" = open work only
     setItems([...threads, ...escs.map(normEsc)]); // sorted at render with the live clock
@@ -257,9 +280,32 @@ export default function AdminSupportChat() {
   }, [filter]);
   useEffect(() => { loadQueue(); }, [loadQueue]);
 
+  // Safety net: Realtime can silently fail to join, which left new host messages
+  // invisible until a manual refresh. Poll the queue every 30s while the tab is visible.
+  useEffect(() => {
+    const id = setInterval(() => { if (document.visibilityState === 'visible') loadQueue({ silent: true }); }, QUEUE_POLL_MS);
+    return () => clearInterval(id);
+  }, [loadQueue]);
+
   const append = useCallback((m) => {
-    setSel((s) => (s && !s.messages.some((x) => x.id === m.id) ? { ...s, messages: [...s.messages, m] } : s));
+    setSel((s) => {
+      if (!s) return s;
+      const messages = mergeMessages(s.messages, [m]);
+      return messages === s.messages ? s : { ...s, messages };
+    });
   }, []);
+
+  // Quick replies insert, never send (audit M8): a misclick mid-issue used to post a
+  // canned line. Appended after any draft with one space; the agent edits and sends.
+  const insertQuickReply = (text) => {
+    setReply((r) => ({ ...r, body: r.body.trim() ? `${r.body.trimEnd()} ${text}` : text }));
+    replyRef.current?.focus();
+    // Caret to the end once the new value has rendered.
+    requestAnimationFrame(() => {
+      const el = replyRef.current;
+      if (el) el.setSelectionRange(el.value.length, el.value.length);
+    });
+  };
 
   const open = async (id) => {
     setReply({ body: '', busy: false });
@@ -292,20 +338,51 @@ export default function AdminSupportChat() {
     const id = sel?.thread?.id;
     if (!id) return undefined;
     let cancelled = false;
+    let chan = null;
     (async () => {
-      const sb = await getSupabase();
+      const sb = await getRealtime();
       if (cancelled) return;
-      chanRef.current = sb
+      chan = sb
         .channel(`support:thread:${id}`)
-        .on('broadcast', { event: 'message' }, ({ payload }) => append(payload))
+        .on('broadcast', { event: 'message' }, ({ payload }) => { rtHealthyRef.current = true; append(payload); })
         .on('broadcast', { event: 'status' }, ({ payload }) => setSel((s) => (s ? { ...s, thread: { ...s.thread, ...payload } } : s)))
-        .subscribe();
+        .subscribe((status, err) => {
+          // A failed join is otherwise silent — the poll hides it. Surface it.
+          if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') console.warn('[support realtime]', status, err?.message || '');
+        });
     })();
     return () => {
       cancelled = true;
-      if (chanRef.current) getSupabase().then((sb) => sb.removeChannel(chanRef.current)).catch(() => {});
+      // Remove THIS effect's channel.
+      if (chan) getRealtime().then((sb) => sb.removeChannel(chan)).catch(() => {});
     };
   }, [sel?.thread?.id, append]);
+
+  // Poll the open thread: every 5s, or 30s once Realtime has proven it delivers.
+  // Full refetch merged by id — a time cursor would skip a customer message that
+  // landed just before the agent's own reply. Results for a left thread are dropped.
+  useEffect(() => {
+    const id = sel?.thread?.id;
+    if (!id) return undefined;
+    let timer;
+    let stopped = false;
+    const tick = async () => {
+      if (document.visibilityState === 'visible') {
+        try {
+          const { data } = await adminGetSupportThread(id);
+          setSel((s) => {
+            if (!s || s.thread.id !== id) return s;
+            // Merge by id; a held signed attachment url is refreshed before it expires.
+            return { ...s, thread: { ...s.thread, ...data.thread }, messages: mergeMessages(s.messages, data.messages) };
+          });
+        } catch { /* next tick retries */ }
+      }
+      if (stopped) return; // agent left this thread while the request was in flight
+      timer = setTimeout(tick, rtHealthyRef.current ? QUEUE_POLL_MS : THREAD_POLL_MS);
+    };
+    timer = setTimeout(tick, rtHealthyRef.current ? QUEUE_POLL_MS : THREAD_POLL_MS);
+    return () => { stopped = true; clearTimeout(timer); };
+  }, [sel?.thread?.id]);
 
   useEffect(() => { bottomRef.current?.scrollIntoView({ behavior: 'smooth' }); }, [sel?.messages]);
 
@@ -332,7 +409,15 @@ export default function AdminSupportChat() {
   const doResolve = async () => {
     if (!sel || !reasonCode) return;
     try {
-      await adminResolveSupport(sel.thread.id, { reason_code: reasonCode });
+      try {
+        await adminResolveSupport(sel.thread.id, { reason_code: reasonCode });
+      } catch (e) {
+        // The host had the last word (audit B9): confirm before closing on them.
+        const d = e?.response?.data;
+        if (e?.response?.status !== 409 || d?.code !== 'HOST_SPOKE_LAST') throw e;
+        if (!window.confirm(d.message || 'The host spoke last. Resolve anyway?')) return;
+        await adminResolveSupport(sel.thread.id, { reason_code: reasonCode, force: true });
+      }
       toast.success('Marked resolved');
       setSel((s) => (s ? { ...s, thread: { ...s.thread, status: 'resolved' } } : s));
       setResolveOpen(false); setReasonCode('');
@@ -350,7 +435,7 @@ export default function AdminSupportChat() {
     const t = sel.thread;
     const unclaimed = t.status === 'bot' || t.status === 'waiting';
     const assignedLabel = t.status === 'assigned' ? (t.agent_name || 'Support Team') : null;
-    const pri = priorityOf(t.subject);
+    const pri = priorityFor(t);
     const waitRow = { waitingOnUs: t.status === 'waiting' || (t.status === 'assigned' && (t.admin_unread || 0) > 0), waitingSince: t.last_message_at };
     const wmin = waitMinutes(waitRow, now);
     const wlvl = slaLevel(wmin);
@@ -379,7 +464,16 @@ export default function AdminSupportChat() {
         <div className="grid min-h-0 flex-1 gap-4 lg:grid-cols-[1fr_300px]">
           {/* Chat column — the workspace. Only the message list scrolls. */}
           <div className="flex min-h-0 min-w-0 flex-col overflow-hidden rounded-xl border adm-border bg-white">
-            {t.ai_summary && (
+            {/* AI brief (audit M11) — written on assign/reopen, picked up by the 5s
+                thread poll. Until it lands (or with no AI budget) the intake line shows. */}
+            {t.ai_brief ? (
+              <section aria-label="AI brief" className="flex-shrink-0 border-b adm-border bg-pink-100 px-4 py-2.5">
+                <p className="mb-1 text-[10px] font-semibold uppercase tracking-wide text-rose-700/70">AI brief</p>
+                <ul className="space-y-0.5 text-[12px] leading-snug text-rose-800">
+                  {t.ai_brief.split('\n').filter(Boolean).map((line) => <li key={line}>{line}</li>)}
+                </ul>
+              </section>
+            ) : t.ai_summary && (
               <p className="flex-shrink-0 border-b adm-border bg-pink-100 px-4 py-2 text-[12px] text-rose-700">
                 <span className="font-semibold">Tithi:</span> {t.ai_summary}
               </p>
@@ -410,7 +504,7 @@ export default function AdminSupportChat() {
                   {/* Quick replies — one scrollable row so they never steal the message area. */}
                   <div className="mb-2 flex gap-1.5 overflow-x-auto pb-0.5" style={{ scrollbarWidth: 'none' }}>
                     {QUICK_REPLIES.map((q) => (
-                      <button key={q.label} type="button" title={q.text} onClick={() => postReply(q.text)}
+                      <button key={q.label} type="button" title={q.text} onClick={() => insertQuickReply(q.text)}
                         disabled={reply.busy}
                         className="flex-shrink-0 whitespace-nowrap rounded-full bg-neutral-100 px-2 py-0.5 text-[11px] font-medium adm-t2 transition-colors hover:bg-[#FFE9DC] hover:text-maroon disabled:opacity-40">
                         {q.label}
@@ -464,7 +558,14 @@ export default function AdminSupportChat() {
   const breaches = sorted.reduce((n, it) => n + (slaLevel(waitMinutes(it, now)) === 'breach' ? 1 : 0), 0);
   return (
     <div>
-      <PageHeader title="Support Inbox" subtitle="Every conversation in one place — dashboard chats and Tithi widget escalations." />
+      <PageHeader title="Support Inbox" subtitle="Every conversation in one place — dashboard chats and Tithi widget escalations."
+        actions={(
+          <button type="button" onClick={toggleMute} aria-pressed={muted}
+            aria-label={muted ? 'Unmute message sounds' : 'Mute message sounds'} title={muted ? 'Sounds off' : 'Sounds on'}
+            className="grid h-9 w-9 place-items-center rounded-lg border adm-border adm-t2 hover:border-maroon">
+            {muted ? <BellOff className="h-4 w-4" /> : <Bell className="h-4 w-4" />}
+          </button>
+        )} />
       {/* Underlined pill-tabs */}
       <div className="mb-3 flex flex-wrap items-center gap-5 border-b adm-border">
         {FILTERS.map((f) => (

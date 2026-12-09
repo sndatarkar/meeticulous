@@ -3,6 +3,7 @@ import useUtm from "../../hooks/useUtm";
 import useDocumentMeta from "../../hooks/useDocumentMeta";
 import { analytics, EVENTS } from "../../services/analytics";
 import Seo from "../../components/common/Seo";
+import PageByline from "../../components/common/PageByline";
 import Footer from "../../components/common/Footer";
 import { ogCard } from "../../config/ogImages";
 import { SITE_URL, comparisonGraphJsonLd } from "../../utils/seo";
@@ -80,6 +81,7 @@ const TopmateVsMeeticulous = () => {
       <LpTestimonials />
       <LpBento />
       <LpCompareTable />
+      <PageByline className="" />
       <LpFaq />
 
       <Footer />

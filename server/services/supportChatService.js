@@ -97,6 +97,30 @@ async function listThreads({ userId, guestPhone } = {}) {
   return data || [];
 }
 
+// The participant's topic that is already with the team (waiting or assigned), if
+// any — a widget handoff adds to it instead of opening a second topic.
+async function findActiveThread({ userId } = {}) {
+  if (!userId) return null;
+  const { data } = await supabaseAdmin
+    .from('support_threads')
+    .select('*')
+    .eq('user_id', userId)
+    .in('status', ['waiting', 'assigned'])
+    .order('created_at', { ascending: false })
+    .limit(1);
+  return (data && data[0]) || null;
+}
+
+// Copy earlier turns into a thread in one insert (the widget transcript on handoff).
+// Keeps their original created_at; deliberately no unread bump and no broadcast —
+// these are history, not new messages. rows: [{ sender, sender_name, body, created_at }].
+async function importMessages(threadId, rows) {
+  if (!rows?.length) return;
+  const { error } = await supabaseAdmin.from('support_messages')
+    .insert(rows.map((r) => ({ thread_id: threadId, sender: r.sender, sender_name: r.sender_name || null, body: r.body, created_at: r.created_at })));
+  if (error) throw error;
+}
+
 const getThread = async (threadId) => {
   const { data } = await supabaseAdmin.from('support_threads').select('*').eq('id', threadId).maybeSingle();
   return data || null;
@@ -116,13 +140,65 @@ async function getOpenThread({ userId, guestPhone } = {}) {
   return (data && data[0]) || null;
 }
 
+// Badge summary (audit B10): unread replies summed across EVERY topic the caller owns.
+// thread_id = newest topic that has unread (what the client's Realtime channel follows),
+// else the newest topic, else null.
+async function unreadSummary({ userId, guestPhone } = {}) {
+  let q = supabaseAdmin.from('support_threads').select('id, user_unread, last_message_at');
+  q = userId ? q.eq('user_id', userId) : q.eq('guest_phone', guestPhone || '');
+  const { data } = await q;
+  const rows = [...(data || [])].sort((a, b) => String(b.last_message_at || '').localeCompare(String(a.last_message_at || '')));
+  const count = rows.reduce((n, t) => n + (t.user_unread || 0), 0);
+  const pick = rows.find((t) => t.user_unread > 0) || rows[0];
+  return { count, thread_id: pick?.id || null };
+}
+
+// Private attachments (audit B11). Uploads live in the private `support` bucket and
+// a message stores `support://<threadId>/<key>`; every path that hands a message out
+// (listMessages, postMessage's return + broadcast) swaps that for a 1-hour signed URL,
+// one batched call per list. Legacy https:// attachments pass through untouched. A
+// signing failure yields null (no image), never the raw key.
+const SUPPORT_BUCKET = 'support';
+const ATTACHMENT_PREFIX = 'support://';
+const SIGN_TTL_S = 3600;
+const isPrivate = (u) => typeof u === 'string' && u.startsWith(ATTACHMENT_PREFIX);
+
+async function signAttachments(msgs) {
+  const keys = [...new Set(msgs.filter((m) => isPrivate(m?.attachment_url))
+    .map((m) => m.attachment_url.slice(ATTACHMENT_PREFIX.length)))];
+  if (!keys.length) return msgs;
+  let byKey = new Map();
+  try {
+    const { data, error } = await supabaseAdmin.storage.from(SUPPORT_BUCKET).createSignedUrls(keys, SIGN_TTL_S);
+    if (error) throw error;
+    byKey = new Map((data || []).map((d) => [d.path, d.signedUrl]));
+  } catch (e) {
+    console.error('support attachment signing failed', e.message);
+  }
+  return msgs.map((m) => (isPrivate(m?.attachment_url)
+    ? { ...m, attachment_url: byKey.get(m.attachment_url.slice(ATTACHMENT_PREFIX.length)) || null }
+    : m));
+}
+
+// One signed URL for a just-uploaded key (the composer's preview). null on failure.
+async function signedUrl(key) {
+  try {
+    const { data, error } = await supabaseAdmin.storage.from(SUPPORT_BUCKET).createSignedUrl(key, SIGN_TTL_S);
+    if (error) throw error;
+    return data?.signedUrl || null;
+  } catch (e) {
+    console.error('support attachment signing failed', e.message);
+    return null;
+  }
+}
+
 const listMessages = async (threadId) => {
   const { data } = await supabaseAdmin
     .from('support_messages')
     .select('*')
     .eq('thread_id', threadId)
     .order('created_at', { ascending: true });
-  return data || [];
+  return signAttachments(data || []);
 };
 
 // Has a human agent already replied on this thread? Guards the one-time auto-intro
@@ -145,6 +221,41 @@ async function setAgentName(threadId, agentName) {
   await supabaseAdmin.from('support_threads').update({ agent_name: agentName }).eq('id', threadId);
 }
 
+// Topic title = the host's first message, set once (audit B3). Best-effort: the
+// subject only feeds the inbox label and the priority/team fallback.
+async function setSubjectIfEmpty(threadId, text) {
+  const subject = String(text || '').trim().slice(0, 80);
+  if (!subject) return;
+  await supabaseAdmin.from('support_threads').update({ subject }).eq('id', threadId).is('subject', null);
+}
+
+// Intake category (audit U3): drives priority + team in the admin inbox. Column
+// added by v3.238; callers treat a failure as non-fatal until it is applied.
+const CATEGORIES = require('../config/supportCategories');
+async function setCategory(threadId, category) {
+  if (!CATEGORIES.includes(category)) return;
+  const { error } = await supabaseAdmin.from('support_threads').update({ category }).eq('id', threadId);
+  if (error) throw error;
+}
+
+// The newest topic resolved in the last `days` days that the host hasn't rated —
+// surfaced on their next Help visit so the CSAT strip is actually seen (audit B4).
+// updated_at is the resolve time: nothing writes a resolved thread until it reopens.
+async function getRecentUnratedResolved({ userId, guestPhone, days = 7 } = {}) {
+  let q = supabaseAdmin
+    .from('support_threads')
+    .select('*')
+    .eq('status', 'resolved')
+    .is('rating', null)
+    .gte('updated_at', new Date(Date.now() - days * 864e5).toISOString())
+    .order('updated_at', { ascending: false })
+    .limit(1);
+  q = userId ? q.eq('user_id', userId) : q.eq('guest_phone', guestPhone || '');
+  const { data, error } = await q;
+  if (error) return null;
+  return (data && data[0]) || null;
+}
+
 // Best-effort contact-reason stamp (analytics). Isolated from resolve() so a
 // missing reason_code column (pre-v3.117) never blocks resolving a thread.
 async function setReasonCode(threadId, reasonCode) {
@@ -158,6 +269,20 @@ async function setRating(threadId, rating) {
   if (!(r >= 1 && r <= 5)) return null;
   const { data } = await supabaseAdmin.from('support_threads').update({ rating: r }).eq('id', threadId).select('*').single();
   return data || null;
+}
+
+// Lifecycle timestamps (audit M2, v3.240). Best-effort: a missing column (42703) or any
+// other error is logged and swallowed so it can never fail the user action. Pass
+// `onlyIfNull` (a column name) to write once and never overwrite.
+async function stampThread(threadId, patch, onlyIfNull) {
+  try {
+    let q = supabaseAdmin.from('support_threads').update(patch).eq('id', threadId);
+    if (onlyIfNull) q = q.is(onlyIfNull, null);
+    const { error } = await q;
+    if (error) console.warn('[support] lifecycle stamp skipped:', error.message);
+  } catch (e) {
+    console.warn('[support] lifecycle stamp failed:', e.message);
+  }
 }
 
 /**
@@ -184,9 +309,23 @@ async function postMessage({ threadId, sender, senderId, senderName, body, attac
   if (sender === 'user') patch.admin_unread = (thread?.admin_unread || 0) + 1;
   else if (sender === 'admin' || sender === 'bot') patch.user_unread = (thread?.user_unread || 0) + 1;
   await supabaseAdmin.from('support_threads').update(patch).eq('id', threadId);
+  // First real human reply (the auto-intro on assign is not a reply) — set once.
+  if (sender === 'admin' && !require('../config/supportAgents').isIntroMessage(text)) {
+    await stampThread(threadId, { first_human_response_at: msg.created_at }, 'first_human_response_at');
+  }
 
-  await broadcast(threadId, 'message', msg);
-  return msg;
+  const [out] = await signAttachments([msg]);
+  await broadcast(threadId, 'message', out);
+  return out;
+}
+
+// The agent's AI brief (audit M11, services/supportBrief.js). Deliberately NOT
+// broadcast: the host's panel subscribes to the same thread channel. The admin pane's
+// 5s thread poll picks it up. Throws on error (the caller logs and moves on).
+async function setBrief(threadId, brief) {
+  const { error } = await supabaseAdmin.from('support_threads')
+    .update({ ai_brief: brief, ai_brief_at: new Date().toISOString() }).eq('id', threadId);
+  if (error) throw error;
 }
 
 // Status transitions. Each broadcasts a `status` event so open panels update live.
@@ -204,6 +343,8 @@ async function setStatus(threadId, status, extra = {}) {
 async function escalate(threadId, aiSummary) {
   const updated = await setStatus(threadId, 'waiting', aiSummary ? { ai_summary: aiSummary } : {});
   const t = updated || (await getThread(threadId));
+  // First handoff time, set once — reopen resets sla_waiting_since, this never moves.
+  await stampThread(threadId, { first_waiting_at: new Date().toISOString() }, 'first_waiting_at');
   // Ring + email ONLY during support hours — no point alerting a team that's offline
   // at 3am. Off-hours the thread just stays 'waiting', and sendWaitingDigest emails
   // it when the next window opens.
@@ -227,6 +368,37 @@ async function escalate(threadId, aiSummary) {
   return t;
 }
 
+// Has a person actually answered on this thread? The automatic "Assign to me" intro
+// doesn't count (same rule as the SLA nudge). Decides where a reopened topic goes.
+async function hasHumanReply(threadId) {
+  const { isIntroMessage } = require('../config/supportAgents');
+  const { data } = await supabaseAdmin
+    .from('support_messages').select('body').eq('thread_id', threadId).eq('sender', 'admin');
+  return (data || []).some((m) => !isIntroMessage(m.body));
+}
+
+// A host wrote again on a topic a person had resolved (audit B9): ring the admin
+// station and email the team, naming the agent who owned it. In hours only, like
+// escalate — off-hours the 'waiting' topic is in the next window's digest. Throttled
+// per message, so a retry never double-sends.
+async function alertReopen(t, messageId) {
+  if (!t || !supportHours.isOpen()) return;
+  broadcastTopic('support:admin', 'escalation', {
+    thread_id: t.id, reference: t.reference, participant_type: t.participant_type, summary: 'Reopened by the customer', reopened: true,
+  });
+  await adminAlert({
+    to: SUPPORT_EMAIL,
+    subject: `Support reopened — ${t.reference}`,
+    key: `support-reopen:${t.id}:${messageId}`,
+    lines: [
+      `${describeParticipant(t)} wrote again on a resolved conversation.`,
+      t.agent_name ? `${t.agent_name} handled it — it's back in the queue as waiting.` : "It's back in the queue as waiting.",
+    ],
+    link: adminChatLink(),
+    category: 'Support Alert',
+  }).catch(() => {});
+}
+
 // The off-hours queue: one email listing every thread still 'waiting'. The scheduler
 // (server.js, 'support-waiting-digest') runs this on the first tick of each window.
 // ponytail: the 'waiting' status IS the queue, so no column or migration. Ceilings: a
@@ -235,18 +407,19 @@ async function escalate(threadId, aiSummary) {
 // notified_at column fixes both if either starts to matter.
 async function sendWaitingDigest() {
   const threads = await listQueue({ filter: 'waiting' });
-  const count = threads.length;
+  // Open Tithi-widget escalations wait for a human too (empty on query error).
+  const escalations = await require('./supportSlaNudge').listOpenEscalations();
+  const count = threads.length + escalations.length;
   if (!count) return { sent: false, count };
   const plural = count === 1 ? 'thread' : 'threads';
+  const oneLine = (s, fallback) => String(s || fallback).replace(/\s+/g, ' ').slice(0, 140);
   const result = await adminAlert({
     to: SUPPORT_EMAIL,
     subject: `${count} support ${plural} waiting for a human`,
     lines: [
       `${count} support ${plural} waiting as support hours open (${supportHours.LABEL}).`,
-      ...threads.map((t) => {
-        const about = String(t.ai_summary || t.last_message || 'Asked to talk to a person.').replace(/\s+/g, ' ').slice(0, 140);
-        return `${t.reference}: ${describeParticipant(t)} · ${about}`;
-      }),
+      ...threads.map((t) => `${t.reference}: ${describeParticipant(t)} · ${oneLine(t.ai_summary || t.last_message, 'Asked to talk to a person.')}`),
+      ...escalations.map((e) => `${e.reference}: ${e.is_host ? 'Host' : 'Visitor'} (Tithi widget) · ${oneLine(e.summary || e.reason, 'Asked to talk to a person.')}`),
     ],
     link: adminChatLink(),
     category: 'Support Alert',
@@ -255,7 +428,11 @@ async function sendWaitingDigest() {
 }
 
 const assign   = (threadId, adminId) => setStatus(threadId, 'assigned', { assigned_admin: adminId || null });
-const resolve  = (threadId, rating) => setStatus(threadId, 'resolved', rating ? { rating } : {});
+const resolve  = async (threadId, rating) => {
+  const t = await setStatus(threadId, 'resolved', rating ? { rating } : {});
+  await stampThread(threadId, { resolved_at: new Date().toISOString() });
+  return t;
+};
 
 // Zero the unread counter for one side after they've read the thread.
 async function markRead(threadId, side) {
@@ -293,7 +470,9 @@ async function listQueue({ filter = 'waiting', adminId } = {}) {
 }
 
 module.exports = {
-  refFrom, broadcast, createThread, getOrCreateOpenThread, getOpenThread, getThread, listThreads, listMessages,
+  SUPPORT_BUCKET, ATTACHMENT_PREFIX, signedUrl, setBrief, findActiveThread, importMessages,
+  refFrom, broadcast, createThread, getOrCreateOpenThread, getOpenThread, unreadSummary, getThread, listThreads, listMessages,
   hasAdminMessage, setAgentName, setReasonCode, setRating,
-  postMessage, setStatus, escalate, sendWaitingDigest, assign, resolve, markRead, listQueue,
+  CATEGORIES, setSubjectIfEmpty, setCategory, getRecentUnratedResolved, hasHumanReply, alertReopen,
+  postMessage, stampThread, setStatus, escalate, sendWaitingDigest, assign, resolve, markRead, listQueue,
 };

@@ -19,7 +19,7 @@ const {
   profileFaqs, serviceFaqs, catalogFaqs, catalogSections, updatedLabel, latestUpdate, sameAsFrom,
 } = require('../services/seo/pageContentModel');
 const {
-  cityForSeo, profileMeta, serviceDescription, profileTabMeta, productMeta, courseMeta,
+  roleFor, cityForSeo, profileMeta, serviceDescription, profileTabMeta, productMeta, courseMeta,
   tierAnchors, catalogRobots, productPath, coursePath, productType, capFirst,
 } = require('../services/seo/catalogSeo');
 const { cloudinaryHostCard, cloudinaryServiceCard } = require('../services/seo/hostOgCard');
@@ -274,13 +274,13 @@ function buildProfileGraph({ host = {}, services = [], rating = null, faqs = [],
     '@id': `${url}#person`,
     name: host.name || 'Host',
     url,
-    jobTitle: host.profession || undefined,
+    jobTitle: roleFor(host) || undefined,
     description: host.seo_description || host.bio || undefined,
     image: upscaleAvatar(host.seo_image || host.profile_image) || undefined,
     ...(sameAs.length ? { sameAs } : {}),
-    ...(host.profession ? {
+    ...(roleFor(host) ? {
       hasOccupation: {
-        '@type': 'Occupation', name: host.profession,
+        '@type': 'Occupation', name: roleFor(host),
         ...(host.primary_category ? { occupationalCategory: humanizeSlug(host.primary_category) } : {}),
       },
     } : {}),

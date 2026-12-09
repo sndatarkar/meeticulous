@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
-import { Send, Headset, ShieldQuestion, Plus, ChevronDown, Paperclip, X, MessagesSquare } from 'lucide-react';
+import { Send, Headset, ShieldQuestion, Plus, ChevronDown, Paperclip, X, MessagesSquare, Bell, BellOff } from 'lucide-react';
 import toast from 'react-hot-toast';
-import { getSupabase } from '../../services/supabaseClient';
+import { getRealtime } from '../../services/supabaseClient';
 import {
   getSupportThread, getSupportThreads, getSupportMessages, startSupportTopic,
   sendSupportMessage, uploadSupportAttachment, escalateSupport, rateSupportThread,
@@ -10,7 +10,11 @@ import {
 
 const CSAT_EMOJI = { 1: '😠', 2: '😕', 3: '😐', 4: '🙂', 5: '🤩' };
 import { cn } from '../dashboard/ui/cn';
+import { SUPPORT_CATEGORIES } from '../../utils/supportTeams';
+import { isMuted, setMuted } from '../../utils/chime';
+import { useMessageChime } from '../../hooks/useMessageChime';
 import Markdown from '../common/Markdown';
+import { mergeMessages } from '../../utils/supportMessages';
 
 // Tame the article-scale <Markdown> styles down to chat-bubble size: no giant
 // headings, tight paragraph/list spacing, no dangling last-child margin.
@@ -39,14 +43,26 @@ const TypingBubble = () => (
 // over the thread's Supabase Realtime broadcast channel; the REST history is the
 // source of truth (the broadcast just pushes new rows in).
 
+// Tithi is Meeticulous's AI assistant (founder rule, 2026-12-09): named as one, and a
+// person always appears under their own name — "Talk to a person" never lands on Tithi.
+const GREETING = "Hi! I'm Tithi, Meeticulous's AI assistant. Ask me anything — and tap 'Talk to a person' whenever you want the team.";
+
+// Host-side poll cadence (audit B6, was a flat 1.5s): fast only while Tithi's reply
+// is due, slow otherwise, and slower still once Realtime has proven it delivers.
+const POLL_TYPING_MS = 3000;
+const POLL_IDLE_MS = 10000;
+const POLL_RT_MS = 30000;
+const TYPING_TIMEOUT_MS = 30000;
+
 const BANNER = {
-  bot:      { text: 'Tithi is here to help. Ask anything — tap "Talk to a human" if you need a person.', cls: 'border-rose/20 bg-blush text-maroon' },
+  bot:      { text: 'Tithi is Meeticulous’s AI assistant. Tap "Talk to a person" any time you want the team.', cls: 'border-rose/20 bg-blush text-maroon' },
   waiting:  { text: 'You’re in the queue — the Meeticulous team will reply right here.', cls: 'border-marigold-300 bg-marigold-100 text-marigold-800' },
   assigned: { text: 'A support agent is with you.', cls: 'border-c-emerald/20 bg-c-emerald/10 text-c-emerald' },
   resolved: { text: 'This conversation was marked resolved. Send a message to reopen it.', cls: 'border-ink/10 bg-ink/5 text-ink/60' },
 };
 
 const fmtTime = (iso) => {
+  if (!iso) return '';
   try { return new Date(iso).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' }); } catch { return ''; }
 };
 
@@ -108,6 +124,13 @@ export default function SupportChat({ frame } = {}) {
   const scrollRef = useRef(null);
   const atBottomRef = useRef(true);
   const chanRef = useRef(null);
+  const sendingRef = useRef(false); // sync guard: a double-click must not create two topics
+  const typingRef = useRef(false);  // mirrors showTyping for the poll loop
+  const pollKickRef = useRef(null); // re-arms the poll at the fast cadence
+  const [muted, setMutedState] = useState(isMuted);
+  const toggleMute = () => { setMuted(!muted); setMutedState(!muted); };
+  // Chime + title badge for replies from Tithi or the team — never your own.
+  useMessageChime(messages, { threadId: thread?.id, isOther: (m) => m.sender === 'admin' || m.sender === 'bot', atBottomRef });
 
   // Track whether the user is pinned to the bottom, so incoming messages don't
   // yank them down mid-scroll while they read history.
@@ -117,7 +140,7 @@ export default function SupportChat({ frame } = {}) {
   };
 
   const append = useCallback((m) => {
-    setMessages((prev) => (prev.some((x) => x.id === m.id) ? prev : [...prev, m]));
+    setMessages((prev) => mergeMessages(prev, [m]));
   }, []);
 
   // Initial load.
@@ -125,9 +148,15 @@ export default function SupportChat({ frame } = {}) {
     let active = true;
     (async () => {
       try {
-        const { data } = await getSupportThread();
+        let { data } = await getSupportThread();
+        // Deep link from a reply/resolved email or bell: ?thread=<id> opens that topic.
+        // ponytail: reads window.location so the panel needs no Router; a bad id falls back.
+        const wanted = new URLSearchParams(window.location.search).get('thread');
+        if (wanted && wanted !== data.thread?.id) {
+          try { ({ data } = await getSupportMessages(wanted)); } catch { /* keep the default topic */ }
+        }
         if (!active) return;
-        setThread(data.thread);
+        setThread(data.thread || null);
         setMessages(data.messages || []);
         // Loading the thread marks it read server-side — clear the nav badge.
         window.dispatchEvent(new Event('support:unread-changed'));
@@ -140,7 +169,7 @@ export default function SupportChat({ frame } = {}) {
     return () => { active = false; };
   }, []);
 
-  // Whether live support is open now — drives "Talk to a human" vs "Raise a ticket".
+  // Whether live support is open now — drives "Talk to a person" vs "Raise a ticket".
   useEffect(() => {
     let active = true;
     getSupportHours().then(({ data }) => { if (active) setHours(data); }).catch(() => {});
@@ -168,18 +197,13 @@ export default function SupportChat({ frame } = {}) {
   };
 
   // Start a fresh topic — a clean panel, old history untouched and still reachable.
-  const newTopic = async () => {
+  // Nothing is created until the first send (audit B5: no empty topics).
+  const newTopic = () => {
     setShowTopics(false);
     if (switching) return;
-    setSwitching(true);
-    try {
-      const { data } = await startSupportTopic();
-      setThread(data.thread);
-      setMessages(data.messages || []);
-      setIntake(null);
-      refreshThreads();
-    } catch { toast.error('Couldn’t start a new topic'); }
-    finally { setSwitching(false); }
+    setThread(null);
+    setMessages([]);
+    setIntake(null);
   };
 
   // Realtime: subscribe to this thread's broadcast channel. Anon client is fine —
@@ -189,12 +213,14 @@ export default function SupportChat({ frame } = {}) {
   useEffect(() => {
     if (!thread?.id) return undefined;
     let cancelled = false;
+    let rtHealthy = false;
     (async () => {
-      const sb = await getSupabase();
+      const sb = await getRealtime();
       if (cancelled) return;
       const chan = sb
         .channel(`support:thread:${thread.id}`)
         .on('broadcast', { event: 'message' }, ({ payload }) => {
+          rtHealthy = true; // Realtime delivers here — the poll can relax to 30s
           append(payload);
           if (payload.sender !== 'user') {
             markSupportRead(thread.id).catch(() => {});
@@ -202,26 +228,49 @@ export default function SupportChat({ frame } = {}) {
           }
         })
         .on('broadcast', { event: 'status' }, ({ payload }) => setThread((t) => ({ ...t, ...payload })))
-        .subscribe();
+        .subscribe((status, err) => {
+            // A failed join is otherwise silent — the poll hides it. Surface it.
+            if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') console.warn('[support realtime]', status, err?.message || '');
+          });
       chanRef.current = chan;
     })();
 
     // Poll fallback — reconcile against server history while the tab is visible.
-    // `append` dedupes by id, so re-seeing known messages is a no-op; only genuinely
-    // missed replies get added. Kept very short (1.5s) so a bot/human reply feels
-    // near-instant even when the realtime broadcast never arrives (the common case:
-    // anon channel join fails silently), instead of only on refresh.
-    const poll = setInterval(() => {
-      if (document.visibilityState !== 'visible') return;
-      getSupportMessages(thread.id)
-        .then(({ data }) => { (data.messages || []).forEach(append); })
-        .catch(() => {});
-    }, 1500);
+    // Full refetch merged by id (`append` dedupes; no time cursor — a cursor once lost
+    // messages, P0 review). Also picks up status changes a dropped broadcast missed.
+    // Cadence: 3s while Tithi's reply is due, else 10s, 30s once Realtime works.
+    const id = thread.id;
+    let timer;
+    let inFlight = false; // one loop only: a kick mid-request must not start a second
+    const delay = () => (rtHealthy ? POLL_RT_MS : typingRef.current ? POLL_TYPING_MS : POLL_IDLE_MS);
+    const tick = async () => {
+      inFlight = true;
+      if (document.visibilityState === 'visible') {
+        try {
+          const { data } = await getSupportMessages(id);
+          if (cancelled) return;
+          (data.messages || []).forEach(append);
+          if (data.thread) setThread((t) => (t?.id === data.thread.id ? { ...t, ...data.thread } : t));
+        } catch { /* next tick retries */ }
+      }
+      inFlight = false;
+      clearTimeout(timer);
+      if (!cancelled) timer = setTimeout(tick, delay());
+    };
+    timer = setTimeout(tick, delay());
+    // While a request is in flight the tick reschedules itself at delay(), which is
+    // already fast once Tithi is due — so the kick only re-arms an idle wait.
+    pollKickRef.current = () => {
+      if (inFlight || cancelled) return;
+      clearTimeout(timer);
+      timer = setTimeout(tick, POLL_TYPING_MS);
+    };
 
     return () => {
       cancelled = true;
-      clearInterval(poll);
-      if (chanRef.current) getSupabase().then((sb) => sb.removeChannel(chanRef.current)).catch(() => {});
+      clearTimeout(timer);
+      pollKickRef.current = null;
+      if (chanRef.current) getRealtime().then((sb) => sb.removeChannel(chanRef.current)).catch(() => {});
     };
   }, [thread?.id, append]);
 
@@ -235,9 +284,21 @@ export default function SupportChat({ frame } = {}) {
   // user's — i.e. the async Bolt reply is on its way.
   const last = messages[messages.length - 1];
   const botTyping = thread?.status === 'bot' && last?.sender === 'user';
+  // Give up on the indicator after 30s (audit B7) — a late reply still renders.
+  const [typingGaveUp, setTypingGaveUp] = useState(null); // id of the message it gave up on
   useEffect(() => {
-    if (botTyping && atBottomRef.current) bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
-  }, [botTyping]);
+    if (!botTyping) return undefined;
+    const lastId = last?.id;
+    const t = setTimeout(() => setTypingGaveUp(lastId), TYPING_TIMEOUT_MS);
+    return () => clearTimeout(t);
+  }, [botTyping, last?.id]);
+  const showTyping = botTyping && typingGaveUp !== last?.id;
+  typingRef.current = showTyping;
+  useEffect(() => {
+    if (!showTyping) return;
+    pollKickRef.current?.(); // a reply is due — check soon, not in 10s
+    if (atBottomRef.current) bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
+  }, [showTyping]);
 
   // Stage an image the user picked — validate size/type client-side, show a
   // preview, upload only on send. Revokes the old preview URL to avoid a leak.
@@ -254,25 +315,43 @@ export default function SupportChat({ frame } = {}) {
   const send = async (e) => {
     e?.preventDefault();
     const body = input.trim();
-    if ((!body && !attach) || !thread || sending) return;
+    if ((!body && !attach) || sendingRef.current) return;
+    sendingRef.current = true;
     const staged = attach;
     setInput('');
     clearAttach();
     setSending(true);
     atBottomRef.current = true; // sending your own message always scrolls to it
     try {
+      let t = thread;
+      // First message of a topic creates it (audit B5) — in one call when it's text,
+      // so Tithi answers and the topic is titled from it.
+      if (!t && !staged) {
+        const { data } = await startSupportTopic({ body });
+        setThread(data.thread);
+        setMessages(data.messages || []);
+        refreshThreads();
+        return;
+      }
+      if (!t) { // an image first needs a topic id to upload against
+        ({ data: { thread: t } } = await startSupportTopic());
+        setThread(t);
+        refreshThreads();
+      }
       let attachment_url;
       if (staged) {
-        const { data } = await uploadSupportAttachment(thread.id, staged.file);
-        attachment_url = data.url;
+        // Send the stored path; `url` is only a signed preview (audit B11).
+        const { data } = await uploadSupportAttachment(t.id, staged.file);
+        attachment_url = data.path;
       }
-      const { data: msg } = await sendSupportMessage(thread.id, { body, attachment_url });
+      const { data: msg } = await sendSupportMessage(t.id, { body, attachment_url });
       append(msg);
     } catch {
       toast.error('Message failed to send');
       setInput(body);
       if (staged) setAttach(staged); // restore so the user can retry
     } finally {
+      sendingRef.current = false;
       setSending(false);
     }
   };
@@ -283,11 +362,11 @@ export default function SupportChat({ frame } = {}) {
   const submitIntake = async (e) => {
     e?.preventDefault();
     const detail = (intake?.detail || '').trim();
-    if (detail.length < 15 || !thread) return;
+    if (detail.length < 15 || !intake?.category || !thread) return;
     setIntake((s) => ({ ...s, busy: true }));
     atBottomRef.current = true;
     try {
-      const { data } = await escalateSupport(thread.id, { summary: detail });
+      const { data } = await escalateSupport(thread.id, { summary: detail, category: intake.category });
       setThread((t) => ({ ...t, ...data.thread }));
       setIntake(null);
     } catch {
@@ -306,12 +385,16 @@ export default function SupportChat({ frame } = {}) {
   };
 
   const banner = thread ? BANNER[thread.status] : null;
+  // The honest wait (audit U2): the reply target in hours, the next opening off hours.
+  const bannerText = thread?.status === 'waiting'
+    ? (hours.open
+      ? `Usually replies within ${hours.reply_target_label || '2 business hours'}${hours.label ? ` · ${hours.label}` : ''}`
+      : `The team is offline — back ${hours.next_open_label || 'soon'}. We'll reply right here.`)
+    : banner?.text;
   const showCsat = thread?.status === 'resolved' && !thread?.rating && !rated;
   const isBotPhase = thread?.status === 'bot';
-  // Offer the human option only after Bolt has actually replied — nudges users to
-  // try the bot first instead of reflexively asking for a person.
-  const botHasReplied = messages.some((m) => m.sender === 'bot');
-  const canEscalate = isBotPhase && botHasReplied && !intake;
+  // A person is always one tap away in the bot phase (audit B7) — no dead ends.
+  const canEscalate = isBotPhase && !intake;
 
   return (
     <div className={frame || 'flex h-[calc(100vh-9rem)] min-h-[440px] flex-col overflow-hidden rounded-2xl border border-maroon/10 bg-white shadow-sm'}>
@@ -323,7 +406,7 @@ export default function SupportChat({ frame } = {}) {
         <div className="min-w-0 flex-1">
           <p className="truncate font-heading text-sm font-bold text-ink">Meeticulous support</p>
           <p className="truncate text-[12px] text-ink/50">
-            {isBotPhase ? 'Tithi assistant · replies instantly' : 'Our team is on it'}
+            {!thread || isBotPhase ? 'Tithi · AI assistant' : 'Our team is on it'}
             {thread?.reference && <span className="text-ink/30"> · {thread.reference}</span>}
           </p>
         </div>
@@ -360,13 +443,18 @@ export default function SupportChat({ frame } = {}) {
             )}
           </div>
         )}
+        <button type="button" onClick={toggleMute} aria-pressed={muted}
+          aria-label={muted ? 'Unmute message sounds' : 'Mute message sounds'} title={muted ? 'Sounds off' : 'Sounds on'}
+          className="grid h-9 w-9 shrink-0 place-items-center rounded-full text-ink/40 hover:bg-blush/60 hover:text-muted">
+          {muted ? <BellOff className="h-4 w-4" strokeWidth={1.9} /> : <Bell className="h-4 w-4" strokeWidth={1.9} />}
+        </button>
         <button type="button" onClick={newTopic} disabled={switching} title="Start a new topic" aria-label="New topic"
           className="inline-flex h-9 min-w-[36px] shrink-0 items-center justify-center gap-1 rounded-full border border-primary/30 bg-white px-2 text-[12px] font-semibold text-primary hover:bg-primary/5 disabled:opacity-40 sm:h-auto sm:px-2.5 sm:py-1.5">
           <Plus className="h-4 w-4 sm:h-3.5 sm:w-3.5" /> <span className="hidden sm:inline">New topic</span>
         </button>
       </div>
 
-      {banner && <div className={cn('mx-3 mt-3 rounded-xl border px-3 py-2 text-[12.5px] font-medium', banner.cls)}>{banner.text}</div>}
+      {banner && <div className={cn('mx-3 mt-3 rounded-xl border px-3 py-2 text-[12.5px] font-medium', banner.cls)}>{bannerText}</div>}
 
       {showCsat && (
         <div className="mx-3 mt-2 rounded-xl border border-maroon/5 bg-white px-3 py-2 text-center">
@@ -392,19 +480,20 @@ export default function SupportChat({ frame } = {}) {
           </div>
         ) : (
           <>
+            {!thread && <Bubble m={{ id: 'greeting', sender: 'bot', body: GREETING }} />}
             {messages.map((m) => <Bubble key={m.id} m={m} />)}
-            {botTyping && <TypingBubble />}
+            {showTyping && <TypingBubble />}
             <div ref={bottomRef} />
           </>
         )}
       </div>
 
-      {/* Human-handoff nudge — appears only after Bolt has replied. */}
+      {/* Human handoff — always offered in the bot phase. */}
       {canEscalate && (
         <div className="flex items-center justify-center border-t border-maroon/5 bg-white px-3 py-2">
-          <button type="button" onClick={() => setIntake({ detail: '', busy: false })}
+          <button type="button" onClick={() => setIntake({ detail: '', category: null, busy: false })}
             className="inline-flex items-center gap-1.5 rounded-full border border-primary/30 bg-white px-3 py-1.5 text-xs font-semibold text-primary hover:bg-primary/5">
-            <Headset className="h-3.5 w-3.5" /> {hours.open ? 'Talk to a human' : 'Raise a ticket'}
+            <Headset className="h-3.5 w-3.5" /> {hours.open ? 'Talk to a person' : 'Raise a ticket'}
           </button>
         </div>
       )}
@@ -420,6 +509,16 @@ export default function SupportChat({ frame } = {}) {
               ? 'Describe the problem in detail — include booking IDs, dates, or links so we can help fast.'
               : `We're offline right now (${hours.label || 'off-hours'}). Add full detail and we'll reply here when we're back.`}
           </p>
+          <div role="radiogroup" aria-label="What is it about?" className="mb-2 flex flex-wrap gap-1.5">
+            {SUPPORT_CATEGORIES.map((c) => (
+              <button key={c.id} type="button" role="radio" aria-checked={intake.category === c.id}
+                onClick={() => setIntake((s) => ({ ...s, category: c.id }))}
+                className={cn('rounded-full border px-3 py-1 text-[12px] font-medium transition-colors',
+                  intake.category === c.id ? 'border-primary bg-primary text-white' : 'border-maroon/15 bg-white text-ink/70 hover:bg-blush/50')}>
+                {c.label}
+              </button>
+            ))}
+          </div>
           <textarea
             value={intake.detail}
             onChange={(e) => setIntake((s) => ({ ...s, detail: e.target.value }))}
@@ -430,9 +529,9 @@ export default function SupportChat({ frame } = {}) {
           />
           <div className="mt-2 flex items-center justify-between gap-2">
             <button type="button" onClick={() => setIntake(null)} className="text-xs font-medium text-ink/40 hover:text-muted">Cancel</button>
-            <button type="submit" disabled={intake.busy || intake.detail.trim().length < 15}
+            <button type="submit" disabled={intake.busy || !intake.category || intake.detail.trim().length < 15}
               className="rounded-full bg-primary px-4 py-2 text-xs font-semibold text-white hover:bg-primary-dark disabled:opacity-40">
-              {intake.busy ? 'Sending…' : hours.open ? 'Connect me to a human' : 'Submit ticket'}
+              {intake.busy ? 'Sending…' : hours.open ? 'Connect me to a person' : 'Submit ticket'}
             </button>
           </div>
         </form>
