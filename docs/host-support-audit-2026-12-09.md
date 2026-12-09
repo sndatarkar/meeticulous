@@ -200,6 +200,11 @@ Severity: **Critical** = a host's issue can be lost; **High** = wrong behaviour 
 - **Fix:** one shared `slaClock(thread)` on the server, returned in the queue payload. Exclude the intro from FRT.
 - **Priority:** P1 (bundled with K-columns).
 
+### B15 · High: chat updates are one-way, so agents see host messages only after a refresh
+- **Evidence:** the admin's replies reach the host instantly, because the host panel polls every 1.5 s (SupportChat.jsx:214-220). The admin's open thread relies only on the Supabase realtime broadcast (AdminSupportChat.jsx:291-308), which the code itself notes usually fails to join with the anon key (SupportChat.jsx:211-213). The queue reloads only on a filter change or the agent's own action (241-258); the only interval is a 60 s clock tick (235).
+- **Fix:** fix the realtime join first, since both sides need it. Until then, poll the open thread every 5 s with an after-cursor (only new rows) and the queue every 30 s. Show a "new message" pill when the agent has scrolled up.
+- **Priority:** P0. **Success:** a host message is visible to the agent within 5 s, with no refresh.
+
 ### B14 · Low: smaller defects
 - `rateThread` accepts a rating at any status and overwrites it (supportController.js:254-262). Guard it with `status='resolved'`.
 - `escalateThread` has no status guard, so a double submit posts two handoff notes (supportController.js:224-238).
@@ -228,6 +233,8 @@ Severity: **Critical** = a host's issue can be lost; **High** = wrong behaviour 
 | # | Capability | Why it matters at our stage | Cost | Pri |
 |---|---|---|---|---|
 | M1 | **Outbound reply notification** (email now, WA later) | B1, the core of the loop | S | P0 |
+| M10 | **Message tones and attention signals at both ends.** Host: a soft chime plus a "(1)" in the tab title when a reply arrives and the chat is hidden or unfocused. Admin: a short ping, distinct from the escalation ring, for a new host message on threads assigned to them, plus a title flash and an optional browser notification. Mute toggle; never for your own messages. | The only sound today is the escalation ring (AdminEscalationRinger.jsx:12, 77). Replies on assigned threads make no sound and change no title on either side. Needs B15 so the event arrives; admin pings ride a `support:admin` "message" broadcast carrying `assigned_admin`. | S | P1 |
+| M11 | **AI brief on "Assign to me".** A 4-line brief from the full transcript and context rail: the issue, what Tithi already said or tried, relevant account state, and what the host wants. Pinned above the transcript; refreshed on reassign and reopen. | The "Tithi:" banner is not a summary: it is the host's intake text, or their last question verbatim on auto-handoff (supportController.js:87, 235; AdminSupportChat.jsx:382-386). SUP-93BAAB had 15 host and Tithi messages before the first agent reply. Reuse the budget-gated Haiku summariser (escalationService.js:43-73). | S | P1 |
 | M2 | **Lifecycle timestamps:** `first_human_response_at`, `resolved_at`, `reopened_at`, `reopen_count`, `category`, `priority` on `support_threads`; `closed_at`, `first_reply_at` on `bot_escalations` | Every KPI is guessed from message scans today (supportReportService.js:100-127). Needs a migration on both DBs and an entry in the schema log. | S | P1 |
 | M3 | **Internal notes on chat threads** | Escalations have notes (`channel='note'`); chat threads don't. Agents hand over in their heads. | S | P2 |
 | M4 | **Transfer / unassign** | Only "Assign to me" exists; a second agent can't hand off. Matters once there is more than one agent. | S | P2 |
@@ -245,7 +252,7 @@ Deliberately **not** recommended now: a full helpdesk (Zendesk/Freshdesk), multi
 
 | # | Finding | Evidence | Fix | Pri |
 |---|---|---|---|---|
-| A1 | **The inbox doesn't refresh itself.** The queue reloads only on filter change or own actions. An open thread relies on realtime with no poll fallback, the same mechanism the host side says usually fails. | AdminSupportChat.jsx:241-258, 291-308 vs SupportChat.jsx:211-213 | Poll the queue every 30 s and the open thread every 10 s (with `?after=`). | P1 |
+| A1 | **The inbox doesn't refresh itself** (detailed in B15). The queue reloads only on filter change or own actions. An open thread relies on realtime with no poll fallback, the same mechanism the host side says usually fails. | AdminSupportChat.jsx:241-258, 291-308 vs SupportChat.jsx:211-213 | Poll the queue every 30 s and the open thread every 10 s (with `?after=`). | P1 |
 | A2 | **The ring and escalation email fire only in hours.** Off-hours you get a single digest at the next window. Fine for the stated hours, but a weekend ticket waits 64 hours with no host-side expectation (U2). | supportChatService.js:210-226 | Keep, and add U2 copy. Optional founder "on-call" env to ring off-hours. | P2 |
 | A3 | **Two stores, two reply mechanics.** Chat threads get in-app replies; widget escalations get email or a *manual* wa.me copy-paste logged after the fact. | EscalationDetail.jsx:127-146 | For logged-in hosts, route widget handoffs into `support_threads` (one inbox, one reply box, B1 notifies). Keep `bot_escalations` for anonymous visitors only. | P1 |
 | A4 | **CSAT on escalations measures the handoff, not the outcome.** The widget asks for a rating right after "Support Request Sent". Live: 3 ratings, average 4.67, on escalations that were *never answered*. | BotWidget.jsx:33; DB | Move the rating to after close (in the close email). Exclude the handoff rating from CSAT. | P1 |
@@ -290,6 +297,7 @@ All KPIs **per participant type = host**, IST, business-hours-adjusted where not
 | 2 | **Reply notification email + in-app** on admin reply and resolve (debounced, deep link) | B1, M1 | S (½–1 day) | Eng | 100% of admin replies notify; host return rate after reply ≥ 70% |
 | 3 | **SLA nudge + waiting digest include widget escalations** | B2 | S | Eng | No open escalation > 1 business day without an alert |
 | 4 | Redirect `/support` → `/help` | B12 | XS | Eng | 0 dead-end links |
+| 4a | Live host messages in the admin inbox (realtime fix; 5 s / 30 s poll until then) | B15, A1 | S | Eng | Host message visible to the agent within 5 s |
 | **P1 · next 2 weeks** |||||
 | 5 | Migration: lifecycle columns (`first_human_response_at`, `resolved_at`, `reopen_count`, `reopened_at`, `category`, `priority`; `closed_at`/`first_reply_at` on escalations), on both DBs, logged in database-schema.md | M2, B13 | S | Eng | KPIs computed from columns, not scans |
 | 6 | Set `subject` from the first message + intake **category chips**; priority/team read category | B3, U3 | S | Eng | 100% subject/category coverage; CXO filter populated |
@@ -301,6 +309,8 @@ All KPIs **per participant type = host**, IST, business-hours-adjusted where not
 | 12 | Private bucket + signed URLs for support attachments | B11 | S | Eng | No public support images |
 | 13 | Quick replies insert instead of send | M8 | XS | Eng | — |
 | 14 | **Decide the Tithi bot vs human naming rule** (U1); show the expected reply time (U2) | U1, U2 | Decision + XS | Founder | One consistent rule in all strings |
+| 14a | Message tones, title badge and mute toggle on both ends | M10 | S | Eng | No reply goes unseen for more than 5 min while the tab is open |
+| 14b | AI brief on Assign to me | M11 | S | Eng | First agent reply within 2 min of the claim |
 | 15 | Route logged-in host widget handoffs into `support_threads` | A3, U4 | M | Eng | One inbox, one reply path for hosts |
 | **P2 · next quarter** |||||
 | 16 | Unread badge = sum across topics | B10 | XS | Eng | Badge correct |
