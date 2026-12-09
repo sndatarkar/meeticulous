@@ -29,6 +29,9 @@ vi.mock('../services/api', () => ({
   adminReplySupport: vi.fn(),
   adminResolveSupport: vi.fn(),
   adminAssignSupport: vi.fn(),
+  adminSupportAgents: vi.fn(() => Promise.resolve({ data: { agents: [] } })),
+  adminTransferSupport: vi.fn(),
+  adminUnassignSupport: vi.fn(),
   adminSupportContext: vi.fn(() => Promise.resolve({ data: { context: null } })),
   adminListEscalations: vi.fn(() => Promise.resolve({ data: { escalations: [] } })),
 }));

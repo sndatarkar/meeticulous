@@ -935,6 +935,9 @@ export const adminSupportContext   = (id)         => API.get(`/admin/support/thr
 export const adminReplySupport     = (id, data)   => API.post(`/admin/support/thread/${id}/reply`, data);
 export const adminNoteSupport      = (id, body)   => API.post(`/admin/support/thread/${id}/note`, { body });
 export const adminAssignSupport    = (id, data)   => API.post(`/admin/support/thread/${id}/assign`, data || {});
+export const adminTransferSupport  = (id, adminId) => API.post(`/admin/support/thread/${id}/transfer`, { adminId });
+export const adminUnassignSupport  = (id)         => API.post(`/admin/support/thread/${id}/unassign`);
+export const adminSupportAgents    = ()           => API.get('/admin/support/agents');
 export const adminResolveSupport   = (id, data)   => API.post(`/admin/support/thread/${id}/resolve`, data || {});
 export const adminSupportInsights  = (days)       => API.get('/admin/support/insights', { params: { days } });
 export const adminSupportReasons   = ()           => API.get('/admin/support/reasons');
