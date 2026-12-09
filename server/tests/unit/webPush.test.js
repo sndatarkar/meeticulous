@@ -72,7 +72,7 @@ describe('sendToUser delivery', () => {
     mockSubs = [sub('a'), sub('b')];
     const r = await push.sendToUser('u1', { title: 'New booking', body: 'Priya', link: '/dashboard/bookings', tag: 'BOOKING_NEW' });
     expect(r).toEqual({ sent: 2 });
-    expect(mockSent[0].payload).toEqual({ title: 'New booking', body: 'Priya', url: '/dashboard/bookings', tag: 'BOOKING_NEW', badge: 3 });
+    expect(mockSent[0].payload).toEqual({ title: 'New booking', body: 'Priya', url: '/dashboard/bookings', tag: 'BOOKING_NEW', image: null, actions: [], badge: 3 });
     expect(mockSent[0].sub).toEqual({ endpoint: 'https://push.example/a', keys: { p256dh: 'p', auth: 'a' } });
   });
 
@@ -102,6 +102,47 @@ describe('sendToUser delivery', () => {
   test('never rejects', async () => {
     mockSubs = null; // simulate a broken read shape
     await expect(push.sendToUser('u1', { title: 'x' })).resolves.toBeDefined();
+  });
+});
+
+describe('image + buttons', () => {
+  test('payload carries a valid image and up to 2 buttons with safe links', async () => {
+    await push.sendToUser('u1', {
+      title: 'Offer', image: 'https://meeticulous.com/og-image.png',
+      actions: [{ title: 'Claim offer', link: '/pricing' }, { title: 'Not now', link: 'https://evil.example' }, { title: 'Third', link: '/x' }],
+    });
+    const p = mockSent[0].payload;
+    expect(p.image).toBe('https://meeticulous.com/og-image.png');
+    expect(p.actions).toEqual([
+      { action: 'a0', title: 'Claim offer', url: '/pricing' },
+      { action: 'a1', title: 'Not now', url: '/' },
+    ]);
+  });
+
+  test.each([
+    ['https://meeticulous.com/a.png', true],
+    ['https://cdn.meeticulous.com/a.png', true],
+    ['https://abcd1234.supabase.co/storage/v1/object/public/images/push/a.png', true],
+    ['http://meeticulous.com/a.png', false],
+    ['https://evilmeeticulous.com/a.png', false],
+    ['https://meeticulous.com.evil.example/a.png', false],
+    ['https://tracker.example/pixel.png', false],
+    ['javascript:alert(1)', false],
+    [null, false],
+  ])('safeImage(%s) allowed=%s', (url, ok) => expect(push.safeImage(url) !== null).toBe(ok));
+
+  test('buttons: blank titles dropped, long titles cut to 24', () => {
+    expect(push.safeActions([{ title: '  ' }, { title: 'A very very long button label here', link: '/a' }]))
+      .toEqual([{ action: 'a0', title: 'A very very long button ', url: '/a' }]);
+    expect(push.safeActions('nope')).toEqual([]);
+  });
+});
+
+describe('broadcast parseArgs', () => {
+  const { parseArgs } = require('../../scripts/sendPushBroadcast');
+  test('repeatable --action "Label|/path", plus --image and --to', () => {
+    expect(parseArgs(['--title', 'T', '--action', 'View|/dashboard', '--action', 'Later|/', '--image', 'https://meeticulous.com/i.png', '--to', 'u1', '--send']))
+      .toMatchObject({ title: 'T', send: true, to: 'u1', image: 'https://meeticulous.com/i.png', actions: [{ title: 'View', link: '/dashboard' }, { title: 'Later', link: '/' }] });
   });
 });
 

@@ -700,10 +700,10 @@ const onNewHostCreated = async ({ profile, email, method, statePayload, req }) =
     // Pro price × free→Pro rate). Lets Meta bid on value before Subscribe has volume.
     // Unset → 0, same as before. A marketing estimate, not a plan price.
     trackServer(profileId, "user_registered", { method, role: "host" },
-      { email, req, value: Number(process.env.META_SIGNUP_VALUE) || 0 });
+      { email, name: profile.name, req, value: Number(process.env.META_SIGNUP_VALUE) || 0 });
     // A brand-new host is also a Lead for the host-acquisition funnel (fuels
     // Meta lookalike audiences). Same moment, separate standard event.
-    trackServer(profileId, "lead_captured", { method, role: "host" }, { email, req });
+    trackServer(profileId, "lead_captured", { method, role: "host" }, { email, name: profile.name, req });
 
     // Welcome the brand-new host — one email nudging them to finish setup +
     // publish. Reuses the existing VENDOR_WELCOME template (Tithi);
