@@ -377,7 +377,7 @@ const markComplete = async (vendorId) => {
 const getOnboardingStatus = async (vendorId) => {
   const { data: profile, error } = await supabaseAdmin
     .from("profiles")
-    .select("onboarding_slug, onboarding_step_completed, onboarding_completed, name, profile_image, primary_category, google_calendar_connected, calendar_skipped")
+    .select("onboarding_slug, onboarding_step_completed, onboarding_completed, name, profile_image, cover_image, primary_category, google_calendar_connected, calendar_skipped")
     .eq("id", vendorId)
     .maybeSingle();
 
@@ -391,6 +391,7 @@ const getOnboardingStatus = async (vendorId) => {
     isComplete: profile.onboarding_completed || false,
     name: profile.name || null,
     profileImage: profile.profile_image || null,
+    coverImage: profile.cover_image || null,
     primaryCategory: profile.primary_category || null,
     calendarConnected: !!profile.google_calendar_connected,
     calendarSkipped: !!profile.calendar_skipped,

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import toast from 'react-hot-toast';
-import { ArrowRight, Check, Loader2, Pencil, Plus, Search } from 'lucide-react';
+import { ArrowRight, Camera, Check, Loader2, Pencil, Plus, Search } from 'lucide-react';
 import {
   checkOnboardingSlug,
   claimOnboardingSlug,
@@ -9,7 +9,9 @@ import {
   getOnboardingStatus,
   saveOnboardingPersona,
   suggestCategory,
+  updateMe,
 } from '../../services/api';
+import ImageCropper from '../../components/common/ImageCropper';
 import useOnboardingGuard from './useOnboardingGuard';
 import OnboardingStepper from './OnboardingStepper';
 import LivePreviewCard from './LivePreviewCard';
@@ -206,9 +208,24 @@ const PageStep = () => {
     }
   };
 
+  // ── Photo (required): a page with a face gets booked. Google's photo counts;
+  // only once status loaded, so a status blip never locks the host out.
+  const [cropOpen, setCropOpen] = useState(false);
+  const needPhoto = !!snap && !snap.profileImage;
+  const onPhoto = async (url) => {
+    setCropOpen(false);
+    try {
+      await updateMe({ profile_image: url });
+      setSnap((s) => ({ ...s, profileImage: url }));
+      bump();
+    } catch (err) {
+      toast.error(err?.response?.data?.message || 'Could not save your photo — try again.');
+    }
+  };
+
   // ── Screen 1: claim the link now, so "claimed" is server truth ──────────
   const claimAndNext = async () => {
-    if (editing || saving) return;
+    if (editing || saving || needPhoto) return;
     setSaving(true);
     try {
       await claimOnboardingSlug(slug);
@@ -247,6 +264,7 @@ const PageStep = () => {
   const preview = {
     displayName: snap?.name || '',
     photoUrl: snap?.profileImage || null,
+    coverUrl: snap?.coverImage || null,
     slug,
     personaLabel: picked?.label,
     personaTag: picked?.tag,
@@ -270,10 +288,10 @@ const PageStep = () => {
                   <h1 className="font-display text-[clamp(28px,4.5vw,42px)] font-extrabold leading-[1.1] tracking-tight text-primary">
                     {firstName ? `Hi ${firstName}, pick` : 'Pick'} your <span className="font-serif font-normal italic tracking-normal text-rose">link.</span>
                   </h1>
-                  <p className="mt-2.5 text-[15px] text-muted">This is what you share. We used your Google name and photo.</p>
+                  <p className="mt-2.5 text-[15px] text-muted">This is what you share. Add a photo so guests know who they’re booking.</p>
                 </div>
                 {/* Sprout = first steps (BRAND_RULES mascots: onboarding, one per screen). */}
-                <img src="/about/mascot-green.png" alt="" aria-hidden="true" className="h-20 w-20 shrink-0 object-contain sm:h-24 sm:w-24" />
+                <img src="/about/mascot-ankur.png" alt="" aria-hidden="true" className="h-20 w-20 shrink-0 object-contain sm:h-24 sm:w-24" />
               </div>
             ) : (
               <>
@@ -284,9 +302,49 @@ const PageStep = () => {
               </>
             )}
 
+            {/* Photo */}
+            {stage === 'link' && (
+            <section className="mt-7 flex items-center gap-4 rounded-[24px] border border-black/5 bg-white p-5 shadow-[0_8px_30px_rgba(26,26,26,0.04)]">
+              <button
+                type="button"
+                onClick={() => setCropOpen(true)}
+                aria-label={snap?.profileImage ? 'Change your photo' : 'Add your photo'}
+                className="relative flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-[16px] bg-primary-light text-primary"
+              >
+                {snap?.profileImage
+                  ? <img src={snap.profileImage} alt="" referrerPolicy="no-referrer" className="h-full w-full object-cover" />
+                  : <Camera className="h-6 w-6" />}
+              </button>
+              <div className="min-w-0 flex-1">
+                <p className="text-xs font-semibold uppercase tracking-wider text-muted">Your photo</p>
+                <p className={`mt-1 text-sm ${needPhoto ? 'text-warning-fg' : 'text-muted'}`}>
+                  {needPhoto ? 'Add a clear photo of you to continue.' : 'Looks great. Guests see this on your page.'}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setCropOpen(true)}
+                className="inline-flex min-h-[40px] shrink-0 items-center gap-1 px-1 text-sm font-semibold text-primary-cta hover:opacity-80"
+              >
+                <Camera className="h-3.5 w-3.5" /> {snap?.profileImage ? 'Change' : 'Add photo'}
+              </button>
+            </section>
+            )}
+            {cropOpen && (
+              <ImageCropper
+                aspect={1}
+                folder="profiles"
+                currentUrl={snap?.profileImage || ''}
+                name={snap?.name || ''}
+                onUploaded={onPhoto}
+                onClose={() => setCropOpen(false)}
+                label="Profile Photo"
+              />
+            )}
+
             {/* Link */}
             {stage === 'link' && (
-            <section className="mt-7 rounded-[24px] border border-black/5 bg-white p-5 shadow-[0_8px_30px_rgba(26,26,26,0.04)]">
+            <section className="mt-4 rounded-[24px] border border-black/5 bg-white p-5 shadow-[0_8px_30px_rgba(26,26,26,0.04)]">
               <p className="text-xs font-semibold uppercase tracking-wider text-muted">Your link</p>
               {!editing ? (
                 <div className="mt-2.5 flex flex-wrap items-center gap-2.5">
@@ -447,13 +505,13 @@ const PageStep = () => {
       <div className="fixed inset-x-0 bottom-0 z-20 border-t border-black/5 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-5 py-3 sm:px-8">
           <span className="hidden text-sm text-muted sm:block">
-            {stage === 'link' ? 'You can change your link later.' : picked ? 'Looking good.' : 'Pick what you do to continue.'}
+            {stage === 'link' ? (needPhoto ? 'Add your photo to continue.' : 'You can change your link later.') : picked ? 'Looking good.' : 'Pick what you do to continue.'}
           </span>
           {stage === 'link' ? (
           <button
             type="button"
             onClick={claimAndNext}
-            disabled={editing || saving}
+            disabled={editing || saving || needPhoto}
             className="inline-flex min-h-[52px] w-full items-center justify-center gap-2 rounded-full bg-primary-cta px-7 py-3 text-[15px] font-semibold text-white disabled:cursor-not-allowed disabled:opacity-40 sm:ml-auto sm:w-auto"
           >
             {saving ? <><Loader2 className="h-4 w-4 animate-spin" /> Claiming…</> : <>Claim my link <ArrowRight className="h-4 w-4" /></>}
