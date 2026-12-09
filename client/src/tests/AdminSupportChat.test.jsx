@@ -22,12 +22,15 @@ vi.mock('../services/api', () => ({
   adminNoteSupport: vi.fn((id, body) => Promise.resolve({ data: { message: { id: 'n1', sender: 'note', sender_name: 'Support', body, created_at: '2026-08-25T10:02:00Z' } } })),
   adminResolveSupport: vi.fn(() => Promise.resolve({ data: {} })),
   adminAssignSupport: vi.fn(() => Promise.resolve({ data: { thread: {} } })),
+  adminSupportAgents: vi.fn(() => Promise.resolve({ data: { agents: [{ id: 'a2', email: 'x@y.z', name: 'Durga' }] } })),
+  adminTransferSupport: vi.fn(() => Promise.resolve({ data: { thread: { id: 't1', status: 'assigned', agent_name: 'Durga' } } })),
+  adminUnassignSupport: vi.fn(() => Promise.resolve({ data: { thread: { id: 't1', status: 'waiting' } } })),
   adminSupportContext: vi.fn(() => Promise.resolve({ data: { context: { kind: 'guest', profile: {}, bookings: [], host: null } } })),
   adminListEscalations: vi.fn(() => Promise.resolve({ data: { escalations: [] } })),
 }));
 vi.mock('react-hot-toast', () => ({ default: { error: vi.fn(), success: vi.fn() } }));
 
-import { adminReplySupport, adminNoteSupport, adminResolveSupport } from '../services/api';
+import { adminReplySupport, adminNoteSupport, adminResolveSupport, adminTransferSupport, adminUnassignSupport } from '../services/api';
 
 beforeAll(() => { window.HTMLElement.prototype.scrollIntoView = vi.fn(); });
 
@@ -83,6 +86,19 @@ describe('AdminSupportChat', () => {
     expect(adminReplySupport).not.toHaveBeenCalled();
     await waitFor(() => expect(screen.getByText('Host is a repeat caller')).toBeInTheDocument());
     expect(screen.getByText(/^Internal note · Support/)).toBeInTheDocument();
+  });
+
+  it('transfer select calls adminTransferSupport', async () => {
+    await claimThread();
+    await waitFor(() => expect(screen.getByRole('option', { name: 'Durga' })).toBeInTheDocument());
+    fireEvent.change(screen.getByLabelText('Transfer'), { target: { value: 'a2' } });
+    await waitFor(() => expect(adminTransferSupport).toHaveBeenCalledWith('t1', 'a2'));
+  });
+
+  it('unassign button calls adminUnassignSupport', async () => {
+    await claimThread();
+    fireEvent.click(screen.getByRole('button', { name: 'Unassign' }));
+    await waitFor(() => expect(adminUnassignSupport).toHaveBeenCalledWith('t1'));
   });
 
   it('reply mode still sends a reply', async () => {
@@ -164,7 +180,7 @@ describe('AdminSupportChat', () => {
     await waitFor(() => expect(screen.getByText('My payout is late')).toBeInTheDocument());
     fireEvent.click(screen.getByRole('button', { name: /assign to me/i }));
     await waitFor(() => expect(screen.getByLabelText('Reply')).toBeInTheDocument());
-    expect(screen.queryByRole('combobox')).not.toBeInTheDocument();
+    expect(screen.queryByLabelText('Resolution reason')).not.toBeInTheDocument(); // reason picker closed (Transfer select is also a combobox)
   });
 
   it('host spoke last: the 409 asks the agent to confirm, then resolves with force', async () => {

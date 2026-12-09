@@ -10,12 +10,13 @@ const { personaFor, introMessage } = require('../config/supportAgents');
 const { REASONS, isValidReason } = require('../config/supportReasons');
 const { computeInsights } = require('../services/supportInsightsService');
 const notify = require('../services/supportNotify');
+const { supabaseAdmin } = require('../config/supabase');
 
 // Real admin id — used for attribution, the 'mine' filter, and audit. Never shown
 // to the customer.
 const adminId = (req) => req.admin?.id || req.admin?.email || 'admin';
 // Customer-facing display name: the warm support persona for this admin.
-const persona = (req) => personaFor(req.admin?.email);
+const persona = (req) => personaFor(req.admin?.email, req.admin?.name);
 
 const firstName = (full) => (full ? String(full).trim().split(/\s+/)[0] : null);
 
@@ -131,6 +132,57 @@ const assign = async (req, res) => {
   } catch (e) { safeError(res, e); }
 };
 
+// Best-effort internal note: the action it records must succeed even before
+// migration v3.241 lands (the CHECK then rejects sender 'note').
+const softNote = async (threadId, req, body) => {
+  try {
+    await chat.postMessage({ threadId, sender: 'note', senderId: adminId(req), senderName: persona(req), body });
+  } catch (e) { console.warn('support note skipped', threadId, e?.code || e.message); }
+};
+
+// GET /api/admin/support/agents — active admins, named by their support persona.
+const agents = async (_req, res) => {
+  try {
+    const { data } = await supabaseAdmin.from('admin_users').select('id, email, name').eq('is_active', true);
+    res.json({ agents: (data || []).map((a) => ({ id: a.id, email: a.email, name: personaFor(a.email, a.name) })) });
+  } catch (e) { safeError(res, e); }
+};
+
+// POST /api/admin/support/thread/:id/transfer  { adminId } — hand an open chat to
+// another agent. No intro: the customer is already mid-conversation.
+const transfer = async (req, res) => {
+  try {
+    const thread = await chat.getThread(req.params.id);
+    if (!thread) return res.status(404).json({ message: 'Thread not found' });
+    if (thread.status === 'resolved') return res.status(409).json({ message: 'This conversation is resolved.' });
+    const to = req.body?.adminId;
+    const { data: target } = to
+      ? await supabaseAdmin.from('admin_users').select('id, email, name').eq('id', to).maybeSingle()
+      : { data: null };
+    if (!target || target.id === thread.assigned_admin) return res.status(400).json({ message: 'Pick a different agent.' });
+    const toName = personaFor(target.email, target.name);
+    const updated = await chat.assign(thread.id, target.id);
+    await chat.setAgentName(thread.id, toName);
+    await softNote(thread.id, req, `Transferred from ${thread.agent_name || persona(req)} to ${toName}.`);
+    res.json({ thread: { ...updated, agent_name: toName } });
+    Promise.resolve().then(() => require('../services/supportBrief').refreshBrief(updated || thread))
+      .catch((e) => console.error('support brief on transfer failed', thread.id, e.message));
+  } catch (e) { safeError(res, e); }
+};
+
+// POST /api/admin/support/thread/:id/unassign — back to the waiting queue. The
+// v3.191 trigger won't restart the SLA clock for assigned→waiting, so we do.
+const unassign = async (req, res) => {
+  try {
+    const thread = await chat.getThread(req.params.id);
+    if (!thread) return res.status(404).json({ message: 'Thread not found' });
+    if (thread.status !== 'assigned') return res.status(409).json({ message: 'This conversation is not assigned.' });
+    const updated = await chat.setStatus(thread.id, 'waiting', { assigned_admin: null, sla_waiting_since: new Date().toISOString() });
+    await softNote(thread.id, req, `Unassigned by ${persona(req)} — back in the queue.`);
+    res.json({ thread: updated });
+  } catch (e) { safeError(res, e); }
+};
+
 // POST /api/admin/support/thread/:id/resolve  { reason_code }
 const resolve = async (req, res) => {
   try {
@@ -166,4 +218,4 @@ const insights = async (req, res) => {
 // GET /api/admin/support/reasons — the taxonomy for the resolve/close picker.
 const reasons = (_req, res) => res.json({ reasons: REASONS });
 
-module.exports = { queue, getThread, threadContext, reply, note, assign, resolve, insights, reasons };
+module.exports = { queue, getThread, threadContext, reply, note, assign, transfer, unassign, agents, resolve, insights, reasons };

@@ -8,7 +8,7 @@ import { Bell, BellOff } from 'lucide-react';
 import { getRealtime } from '../../services/supabaseClient';
 import {
   adminSupportQueue, adminGetSupportThread, adminReplySupport, adminNoteSupport, adminResolveSupport,
-  adminAssignSupport, adminSupportContext, adminListEscalations,
+  adminAssignSupport, adminTransferSupport, adminUnassignSupport, adminSupportAgents, adminSupportContext, adminListEscalations,
 } from '../../services/api';
 import { PageHeader, Badge, Skeleton } from '../../components/admin/ui';
 import Ic from '../../components/admin/Ic';
@@ -247,6 +247,7 @@ export default function AdminSupportChat() {
   const [noteMode, setNoteMode] = useState(false); // composer posts an internal note instead of a reply
   const [context, setContext] = useState(null);
   const [assigning, setAssigning] = useState(false);
+  const [agents, setAgents] = useState([]);  // transfer targets (active admins, persona names)
   const [now, setNow] = useState(() => Date.now()); // ticks the SLA clock
   const [resolveOpen, setResolveOpen] = useState(false); // reason picker before resolve
   const [reasonCode, setReasonCode] = useState('');
@@ -345,6 +346,20 @@ export default function AdminSupportChat() {
     } catch { toast.error('Could not assign'); }
     finally { setAssigning(false); }
   };
+
+  useEffect(() => { adminSupportAgents().then(({ data }) => setAgents(data.agents || [])).catch(() => {}); }, []);
+
+  // Transfer / unassign: reload the thread so the note + new status show.
+  const reassign = async (call, failMsg) => {
+    try {
+      await call();
+      const { data } = await adminGetSupportThread(sel.thread.id);
+      setSel(data);
+      loadQueue();
+    } catch (e) { toast.error(e?.response?.data?.message || failMsg); }
+  };
+  const transferTo = (adminId) => adminId && reassign(() => adminTransferSupport(sel.thread.id, adminId), 'Could not transfer');
+  const unassign = () => reassign(() => adminUnassignSupport(sel.thread.id), 'Could not unassign');
 
   // Live updates for the open thread only.
   useEffect(() => {
@@ -476,6 +491,16 @@ export default function AdminSupportChat() {
           <Badge tone={STATUS_TONE[t.status] || 'neutral'}><span className="capitalize">{t.status}</span></Badge>
           {pri === 'high' && <span className="rounded bg-rose-50 px-1.5 py-0.5 text-[10px] font-semibold text-rose-700">High</span>}
           {assignedLabel && <span className="adm-t3">· {assignedLabel}</span>}
+          {t.status === 'assigned' && (
+            <>
+              <select aria-label="Transfer" value="" onChange={(e) => transferTo(e.target.value)}
+                className="rounded-full border adm-border bg-white px-2 py-0.5 text-[12px] text-maroon">
+                <option value="">Transfer…</option>
+                {agents.filter((a) => a.id !== t.assigned_admin).map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}
+              </select>
+              <button onClick={unassign} className="rounded-full border adm-border px-2.5 py-0.5 text-[12px] font-medium text-maroon">Unassign</button>
+            </>
+          )}
           {wmin != null && (
             <span className={'ml-auto font-medium ' + (wlvl === 'breach' ? 'text-rose-600' : wlvl === 'warn' ? 'text-marigold-600' : 'adm-t3')}>
               ⏱ {fmtWait(wmin)}
