@@ -76,8 +76,8 @@
   stroke-dasharray: 1; stroke-dashoffset: 1;
   animation: ettDraw 420ms cubic-bezier(0.23, 1, 0.32, 1) forwards;
 }
-/* The win writes three e's in one stroke, left to right, where the marks were. */
-.ett-line path { stroke: var(--mt-maroon); stroke-width: 2.5; animation-duration: 1200ms; animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1); }
+/* The strip strikes through the three e's, left to right. */
+.ett-line line { stroke: var(--mt-rose); stroke-width: 3.2; animation-duration: 600ms; opacity: 0.9; }
 @keyframes ettDraw { to { stroke-dashoffset: 0; } }
 
 .ett-foot { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); margin-top: var(--space-5); }
