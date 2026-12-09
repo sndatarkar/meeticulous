@@ -188,6 +188,10 @@ router.post('/support/thread/:id/transfer', requireAdmin('support.assign'), supp
 router.post('/support/thread/:id/unassign', requireAdmin('support.assign'), supportAdmin.unassign);
 router.get('/support/agents',             requireAdmin('support.view'),   supportAdmin.agents);
 router.post('/support/thread/:id/resolve', requireAdmin('support.assign'), supportAdmin.resolve);
+const supportHolidays = require('../controllers/supportHolidaysController');
+router.get('/support/holidays',           requireAdmin('support.view'),   supportHolidays.list);
+router.post('/support/holidays',          requireAdmin('support.assign'), supportHolidays.add);
+router.delete('/support/holidays/:date',  requireAdmin('support.assign'), supportHolidays.remove);
 
 const botAdmin = require('../controllers/botAdminController');
 router.get('/bot/gaps',         requireAdmin('support.view'),   botAdmin.listGaps);
