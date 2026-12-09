@@ -240,8 +240,10 @@ export default function SupportChat({ frame } = {}) {
     // Cadence: 3s while Tithi's reply is due, else 10s, 30s once Realtime works.
     const id = thread.id;
     let timer;
+    let inFlight = false; // one loop only: a kick mid-request must not start a second
     const delay = () => (rtHealthy ? POLL_RT_MS : typingRef.current ? POLL_TYPING_MS : POLL_IDLE_MS);
     const tick = async () => {
+      inFlight = true;
       if (document.visibilityState === 'visible') {
         try {
           const { data } = await getSupportMessages(id);
@@ -250,10 +252,18 @@ export default function SupportChat({ frame } = {}) {
           if (data.thread) setThread((t) => (t?.id === data.thread.id ? { ...t, ...data.thread } : t));
         } catch { /* next tick retries */ }
       }
+      inFlight = false;
+      clearTimeout(timer);
       if (!cancelled) timer = setTimeout(tick, delay());
     };
     timer = setTimeout(tick, delay());
-    pollKickRef.current = () => { clearTimeout(timer); if (!cancelled) timer = setTimeout(tick, POLL_TYPING_MS); };
+    // While a request is in flight the tick reschedules itself at delay(), which is
+    // already fast once Tithi is due — so the kick only re-arms an idle wait.
+    pollKickRef.current = () => {
+      if (inFlight || cancelled) return;
+      clearTimeout(timer);
+      timer = setTimeout(tick, POLL_TYPING_MS);
+    };
 
     return () => {
       cancelled = true;
