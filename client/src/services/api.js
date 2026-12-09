@@ -933,6 +933,7 @@ export const adminSupportQueue     = (filter)     => API.get('/admin/support/que
 export const adminGetSupportThread = (id)         => API.get(`/admin/support/thread/${id}`);
 export const adminSupportContext   = (id)         => API.get(`/admin/support/thread/${id}/context`);
 export const adminReplySupport     = (id, data)   => API.post(`/admin/support/thread/${id}/reply`, data);
+export const adminNoteSupport      = (id, body)   => API.post(`/admin/support/thread/${id}/note`, { body });
 export const adminAssignSupport    = (id, data)   => API.post(`/admin/support/thread/${id}/assign`, data || {});
 export const adminResolveSupport   = (id, data)   => API.post(`/admin/support/thread/${id}/resolve`, data || {});
 export const adminSupportInsights  = (days)       => API.get('/admin/support/insights', { params: { days } });

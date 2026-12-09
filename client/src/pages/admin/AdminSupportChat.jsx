@@ -7,7 +7,7 @@ import toast from 'react-hot-toast';
 import { Bell, BellOff } from 'lucide-react';
 import { getRealtime } from '../../services/supabaseClient';
 import {
-  adminSupportQueue, adminGetSupportThread, adminReplySupport, adminResolveSupport,
+  adminSupportQueue, adminGetSupportThread, adminReplySupport, adminNoteSupport, adminResolveSupport,
   adminAssignSupport, adminSupportContext, adminListEscalations,
 } from '../../services/api';
 import { PageHeader, Badge, Skeleton } from '../../components/admin/ui';
@@ -198,6 +198,18 @@ function Bubble({ m }) {
   if (m.sender === 'system') {
     return <div className="mx-auto rounded-full border adm-border px-3 py-1 text-center text-[11.5px] adm-t3">{m.body}</div>;
   }
+  // Internal note: agent-only. Dashed kit-tinted card, right-aligned like admin messages.
+  if (m.sender === 'note') {
+    return (
+      <div className="flex max-w-[82%] flex-col self-end items-end">
+        <div className="rounded-2xl rounded-tr-sm border border-dashed border-maroon/30 bg-cream px-3 py-2 text-[13.5px] leading-relaxed text-ink">
+          <p className="mb-0.5 text-[11px] font-semibold text-maroon">Internal note{m.sender_name ? ` · ${m.sender_name}` : ''}</p>
+          {m.body && <p className="whitespace-pre-wrap break-words">{m.body}</p>}
+          <p className="mt-1 text-[10px] adm-t3">{fmtTime(m.created_at)}</p>
+        </div>
+      </div>
+    );
+  }
   const mine = m.sender === 'admin';
   const isBot = m.sender === 'bot';
   return (
@@ -232,6 +244,7 @@ export default function AdminSupportChat() {
   const [sel, setSel] = useState(null);        // { thread, messages }
   const [selEsc, setSelEsc] = useState(null);  // escalation id when a Bolt row is open
   const [reply, setReply] = useState({ body: '', busy: false });
+  const [noteMode, setNoteMode] = useState(false); // composer posts an internal note instead of a reply
   const [context, setContext] = useState(null);
   const [assigning, setAssigning] = useState(false);
   const [now, setNow] = useState(() => Date.now()); // ticks the SLA clock
@@ -386,19 +399,28 @@ export default function AdminSupportChat() {
 
   useEffect(() => { bottomRef.current?.scrollIntoView({ behavior: 'smooth' }); }, [sel?.messages]);
 
+  useEffect(() => { setNoteMode(false); }, [sel?.thread?.id]);
+
   // Post a reply — shared by the composer (Send) and the auto-send quick chips.
   const postReply = async (text) => {
     const body = (text ?? '').trim();
     if (!body || reply.busy || !sel) return;
     setReply({ body: '', busy: true });
     try {
+      if (noteMode) {
+        // Internal note: appended locally (never broadcast); no status change, no queue reload.
+        const { data } = await adminNoteSupport(sel.thread.id, body);
+        append(data.message);
+        setReply({ body: '', busy: false });
+        return;
+      }
       const { data: msg } = await adminReplySupport(sel.thread.id, { body });
       append(msg);
       // Replying claims the thread server-side (bot/waiting → assigned).
       setSel((s) => (s && s.thread.status !== 'assigned' ? { ...s, thread: { ...s.thread, status: 'assigned' } } : s));
       loadQueue();
-    } catch {
-      toast.error('Reply failed');
+    } catch (err) {
+      toast.error(noteMode ? (err?.response?.data?.message || 'Note failed') : 'Reply failed');
       setReply({ body, busy: false });
       return;
     }
@@ -501,8 +523,17 @@ export default function AdminSupportChat() {
               ) : (
                 // Assigned: full composer. Quick-reply chips auto-send on click.
                 <form onSubmit={send} className="px-3 pb-3 pt-2.5">
-                  {/* Quick replies — one scrollable row so they never steal the message area. */}
-                  <div className="mb-2 flex gap-1.5 overflow-x-auto pb-0.5" style={{ scrollbarWidth: 'none' }}>
+                  <div className="mb-2 flex gap-1.5" role="group" aria-label="Composer mode">
+                    {[[false, 'Reply'], [true, 'Internal note']].map(([v, label]) => (
+                      <button key={label} type="button" aria-pressed={noteMode === v} onClick={() => setNoteMode(v)}
+                        className={'rounded-full px-2.5 py-0.5 text-[11.5px] font-medium transition-colors ' + (noteMode === v
+                          ? 'bg-maroon text-white' : 'border adm-border adm-t2 hover:border-maroon')}>
+                        {label}
+                      </button>
+                    ))}
+                  </div>
+                  {/* Quick replies — one scrollable row so they never steal the message area. Hidden in note mode. */}
+                  {!noteMode && <div className="mb-2 flex gap-1.5 overflow-x-auto pb-0.5" style={{ scrollbarWidth: 'none' }}>
                     {QUICK_REPLIES.map((q) => (
                       <button key={q.label} type="button" title={q.text} onClick={() => insertQuickReply(q.text)}
                         disabled={reply.busy}
@@ -510,19 +541,19 @@ export default function AdminSupportChat() {
                         {q.label}
                       </button>
                     ))}
-                  </div>
+                  </div>}
                   <textarea
                     ref={replyRef}
                     value={reply.body} onChange={(ev) => setReply((r) => ({ ...r, body: ev.target.value }))}
                     onKeyDown={(ev) => { if (ev.key === 'Enter' && !ev.shiftKey) send(ev); }}
-                    rows={2} placeholder={`Reply to ${firstName}…`} aria-label="Reply"
-                    className="w-full resize-none rounded-lg border adm-border px-2.5 py-1.5 text-sm outline-none focus:border-maroon focus:ring-0" />
+                    rows={2} placeholder={noteMode ? 'Only agents can see this note…' : `Reply to ${firstName}…`} aria-label={noteMode ? 'Internal note' : 'Reply'}
+                    className={'w-full resize-none rounded-lg border px-2.5 py-1.5 text-sm outline-none focus:border-maroon focus:ring-0 ' + (noteMode ? 'border-dashed border-maroon/30 bg-cream' : 'adm-border')} />
                   <div className="mt-2 flex items-center justify-end gap-2">
                     <button type="button" onClick={() => setResolveOpen((v) => !v)}
                       className="rounded-lg border adm-border px-3 py-2 text-sm font-medium adm-t2 hover:border-maroon">Resolve</button>
                     <button type="submit" disabled={reply.busy || !reply.body.trim()}
                       className="rounded-lg bg-maroon px-4 py-2 text-sm font-medium text-white disabled:opacity-40">
-                      {reply.busy ? 'Sending…' : 'Send →'}
+                      {reply.busy ? 'Sending…' : noteMode ? 'Add note' : 'Send →'}
                     </button>
                   </div>
                   {resolveOpen && (
