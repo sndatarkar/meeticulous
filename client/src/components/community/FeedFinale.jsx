@@ -50,19 +50,19 @@ export default function FeedFinale({ onCompose }) {
           ))}
         </div>
 
-        <span className="inline-flex items-center gap-1.5 rounded-full border border-[#FFE4EA]/20 bg-[#960D32]/50 px-3.5 py-1 text-[12px] font-semibold text-[#FFE4EA]">
+        <span className="inline-flex items-center gap-1.5 rounded-full border border-blush/20 bg-maroon/50 px-3.5 py-1 text-[12px] font-semibold text-blush">
           <Sparkles size={13} aria-hidden="true" />
           You’re all caught up
         </span>
 
         <h2 className="mt-5 font-display text-[32px] font-extrabold leading-[1.12] tracking-tight text-white sm:text-[42px]">
           That’s everything in the Circle.{' '}
-          <span className="font-serif font-normal italic text-[#FF9FB0]">
+          <span className="font-serif font-normal italic text-pink">
             Your turn to spark the next thread.
           </span>
         </h2>
 
-        <p className="mt-4 max-w-[44ch] text-[15px] leading-relaxed text-[#FFE4EA]/80">
+        <p className="mt-4 max-w-[44ch] text-[15px] leading-relaxed text-blush/80">
           Share a booking win, ask a pricing question, run a poll, or drop a few open slots for the week.
         </p>
 
@@ -72,7 +72,7 @@ export default function FeedFinale({ onCompose }) {
               type="button"
               onClick={onCompose}
               style={{ minHeight: 0 }}
-              className="mt-finale__cta inline-flex h-11 items-center justify-center gap-2 rounded-full bg-[#FFE4EA] px-6 text-[14px] font-bold text-[#960D32] transition-transform duration-200 hover:-translate-y-0.5 hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF9FB0]"
+              className="mt-finale__cta inline-flex h-11 items-center justify-center gap-2 rounded-full bg-blush px-6 text-[14px] font-bold text-maroon transition-transform duration-200 hover:-translate-y-0.5 hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pink"
             >
               <SquarePen size={16} aria-hidden="true" />
               Start a conversation
@@ -82,14 +82,14 @@ export default function FeedFinale({ onCompose }) {
             type="button"
             onClick={scrollTop}
             style={{ minHeight: 0 }}
-            className="inline-flex h-11 items-center justify-center gap-2 rounded-full border border-[#FFE4EA]/25 bg-white/5 px-5 text-[14px] font-semibold text-[#FFE4EA] transition-colors hover:border-[#FFE4EA]/50 hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF9FB0]"
+            className="inline-flex h-11 items-center justify-center gap-2 rounded-full border border-blush/25 bg-white/5 px-5 text-[14px] font-semibold text-blush transition-colors hover:border-blush/50 hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pink"
           >
             <ArrowUp size={15} aria-hidden="true" />
             Back to top
           </button>
         </div>
 
-        <div className="mt-14 flex items-center justify-center gap-2 text-[12px] text-[#FFE4EA]/55">
+        <div className="mt-14 flex items-center justify-center gap-2 text-[12px] text-blush/55">
           <span>Meeticulous Circle</span>
           <span aria-hidden="true">·</span>
           <span>Built for independent hosts &amp; curious guests</span>

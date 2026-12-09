@@ -84,7 +84,7 @@ export default function CommunityProfileMenu() {
         <div
           role="menu"
           aria-label="Account"
-          className="absolute right-0 top-[calc(100%+8px)] z-50 w-72 overflow-hidden rounded-[20px] border border-line bg-white shadow-xl"
+          className="absolute right-0 top-[calc(100%+8px)] z-50 w-72 overflow-hidden rounded-lg border border-line bg-white shadow-xl"
         >
           {/* Mini identity header — mirrors DashboardLayout.jsx */}
           <div>

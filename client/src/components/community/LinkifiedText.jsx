@@ -6,6 +6,7 @@
 import { Fragment, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AlertTriangle, ExternalLink, ShieldAlert, X } from 'lucide-react';
+import '../../styles/community-v2.css';
 
 // DUPLICATED from server/services/community/text.js (URL_RE + BARE_TLDS + trailing-punctuation
 // strip in extractUrls). The client can't import server code; keep the two in sync.
@@ -102,8 +103,7 @@ function ExternalLinkWarning({ href, onClose }) {
       aria-modal="true"
       aria-label="External link warning"
       onClick={onClose}
-      className="fixed inset-0 z-[95] flex items-center justify-center p-4"
-      style={{ background: 'rgba(43, 10, 20, 0.55)' }}
+      className="fixed inset-0 z-[95] flex items-center justify-center bg-ink/[0.55] p-4"
     >
       <div
         onClick={(e) => e.stopPropagation()}
@@ -120,8 +120,7 @@ function ExternalLinkWarning({ href, onClose }) {
         </button>
 
         <div
-          className="mb-3.5 inline-flex h-11 w-11 items-center justify-center rounded-2xl"
-          style={{ background: info.sensitive ? '#FFF5DA' : '#FFE4EA', color: info.sensitive ? '#9A6700' : '#960D32' }}
+          className={`mb-3.5 inline-flex h-11 w-11 items-center justify-center rounded-2xl ${info.sensitive ? 'mt-c-sensitive' : 'bg-blush text-maroon'}`}
         >
           {info.sensitive ? <ShieldAlert size={22} aria-hidden="true" /> : <AlertTriangle size={22} aria-hidden="true" />}
         </div>

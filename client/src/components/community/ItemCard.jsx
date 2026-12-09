@@ -60,8 +60,7 @@ function PhotoLightbox({ photos, index, onClose, onIndex }) {
       aria-modal="true"
       aria-label={`Photo ${index + 1} of ${photos.length}`}
       onClick={onClose}
-      className="fixed inset-0 z-[90] flex items-center justify-center p-4"
-      style={{ background: 'rgba(43, 10, 20, 0.90)' }}
+      className="fixed inset-0 z-[90] flex items-center justify-center bg-ink/90 p-4"
     >
       {/* Top counter + Close button */}
       <div className="pointer-events-none fixed inset-x-0 top-0 flex items-center justify-between px-5 py-4">
