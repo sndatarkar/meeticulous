@@ -232,6 +232,13 @@ export const profileMeta = ({ host = {}, services = [], rating = null } = {}) =>
   };
 };
 
+// A service's summary line — short_description, else description — but never one
+// that only repeats the title ("Code review. Code review." — audit G-3). '' if none.
+// MIRRORED in client/src/utils/seo.js and server/services/seo/catalogSeo.js.
+const sameText = (a, b) => String(a || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim() === String(b || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+export const serviceSummary = (service = {}) =>
+  [service.short_description, service.description].find((t) => String(t || '').trim() && !sameText(t, service.title)) || '';
+
 // Service: "Book a 30-min online {Service} with {Name} for ₹{price}. {summary}"
 export const serviceDescription = ({ service = {}, vendor = {} } = {}) => {
   const t = service.title || 'Service';
@@ -242,7 +249,7 @@ export const serviceDescription = ({ service = {}, vendor = {} } = {}) => {
     : service.price != null && Number(service.price) === 0 ? ' for free' : '';
   return fitDescription({
     head: [`Book ${article(lead)} ${lead} ${t}${vendor.name ? ` with ${vendor.name}` : ''}${price}.`],
-    flex: firstSentence(service.short_description || service.description),
+    flex: firstSentence(serviceSummary(service)),
     fillers: [
       ['Pick a time that suits you and pay securely online.', 'Pay securely online.'],
       ['Instant confirmation and reminders.', 'Instant confirmation.'],
@@ -585,7 +592,7 @@ export const serviceGraphJsonLd = ({ service = {}, vendor = {}, siteUrl = SITE_U
     '@id': `${url}#service`,
     name: service.title || 'Service',
     url,
-    description: service.seo_description || service.short_description || service.description || undefined,
+    description: service.seo_description || serviceSummary(service) || undefined,
     ...(service.category_label ? { serviceType: service.category_label } : {}),
     ...(vendor.profession ? { category: vendor.profession } : {}),
     ...(service.seo_image || service.thumbnail_url ? { image: service.seo_image || service.thumbnail_url } : {}),
