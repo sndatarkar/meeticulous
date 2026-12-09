@@ -140,6 +140,19 @@ async function getOpenThread({ userId, guestPhone } = {}) {
   return (data && data[0]) || null;
 }
 
+// Badge summary (audit B10): unread replies summed across EVERY topic the caller owns.
+// thread_id = newest topic that has unread (what the client's Realtime channel follows),
+// else the newest topic, else null.
+async function unreadSummary({ userId, guestPhone } = {}) {
+  let q = supabaseAdmin.from('support_threads').select('id, user_unread, last_message_at');
+  q = userId ? q.eq('user_id', userId) : q.eq('guest_phone', guestPhone || '');
+  const { data } = await q;
+  const rows = [...(data || [])].sort((a, b) => String(b.last_message_at || '').localeCompare(String(a.last_message_at || '')));
+  const count = rows.reduce((n, t) => n + (t.user_unread || 0), 0);
+  const pick = rows.find((t) => t.user_unread > 0) || rows[0];
+  return { count, thread_id: pick?.id || null };
+}
+
 // Private attachments (audit B11). Uploads live in the private `support` bucket and
 // a message stores `support://<threadId>/<key>`; every path that hands a message out
 // (listMessages, postMessage's return + broadcast) swaps that for a 1-hour signed URL,
@@ -258,6 +271,20 @@ async function setRating(threadId, rating) {
   return data || null;
 }
 
+// Lifecycle timestamps (audit M2, v3.240). Best-effort: a missing column (42703) or any
+// other error is logged and swallowed so it can never fail the user action. Pass
+// `onlyIfNull` (a column name) to write once and never overwrite.
+async function stampThread(threadId, patch, onlyIfNull) {
+  try {
+    let q = supabaseAdmin.from('support_threads').update(patch).eq('id', threadId);
+    if (onlyIfNull) q = q.is(onlyIfNull, null);
+    const { error } = await q;
+    if (error) console.warn('[support] lifecycle stamp skipped:', error.message);
+  } catch (e) {
+    console.warn('[support] lifecycle stamp failed:', e.message);
+  }
+}
+
 /**
  * Persist a message, advance the thread (last_message_at + the OTHER side's unread),
  * then broadcast it. sender ∈ user|bot|admin|system.
@@ -282,6 +309,10 @@ async function postMessage({ threadId, sender, senderId, senderName, body, attac
   if (sender === 'user') patch.admin_unread = (thread?.admin_unread || 0) + 1;
   else if (sender === 'admin' || sender === 'bot') patch.user_unread = (thread?.user_unread || 0) + 1;
   await supabaseAdmin.from('support_threads').update(patch).eq('id', threadId);
+  // First real human reply (the auto-intro on assign is not a reply) — set once.
+  if (sender === 'admin' && !require('../config/supportAgents').isIntroMessage(text)) {
+    await stampThread(threadId, { first_human_response_at: msg.created_at }, 'first_human_response_at');
+  }
 
   const [out] = await signAttachments([msg]);
   await broadcast(threadId, 'message', out);
@@ -312,6 +343,8 @@ async function setStatus(threadId, status, extra = {}) {
 async function escalate(threadId, aiSummary) {
   const updated = await setStatus(threadId, 'waiting', aiSummary ? { ai_summary: aiSummary } : {});
   const t = updated || (await getThread(threadId));
+  // First handoff time, set once — reopen resets sla_waiting_since, this never moves.
+  await stampThread(threadId, { first_waiting_at: new Date().toISOString() }, 'first_waiting_at');
   // Ring + email ONLY during support hours — no point alerting a team that's offline
   // at 3am. Off-hours the thread just stays 'waiting', and sendWaitingDigest emails
   // it when the next window opens.
@@ -395,7 +428,11 @@ async function sendWaitingDigest() {
 }
 
 const assign   = (threadId, adminId) => setStatus(threadId, 'assigned', { assigned_admin: adminId || null });
-const resolve  = (threadId, rating) => setStatus(threadId, 'resolved', rating ? { rating } : {});
+const resolve  = async (threadId, rating) => {
+  const t = await setStatus(threadId, 'resolved', rating ? { rating } : {});
+  await stampThread(threadId, { resolved_at: new Date().toISOString() });
+  return t;
+};
 
 // Zero the unread counter for one side after they've read the thread.
 async function markRead(threadId, side) {
@@ -434,8 +471,8 @@ async function listQueue({ filter = 'waiting', adminId } = {}) {
 
 module.exports = {
   SUPPORT_BUCKET, ATTACHMENT_PREFIX, signedUrl, setBrief, findActiveThread, importMessages,
-  refFrom, broadcast, createThread, getOrCreateOpenThread, getOpenThread, getThread, listThreads, listMessages,
+  refFrom, broadcast, createThread, getOrCreateOpenThread, getOpenThread, unreadSummary, getThread, listThreads, listMessages,
   hasAdminMessage, setAgentName, setReasonCode, setRating,
   CATEGORIES, setSubjectIfEmpty, setCategory, getRecentUnratedResolved, hasHumanReply, alertReopen,
-  postMessage, setStatus, escalate, sendWaitingDigest, assign, resolve, markRead, listQueue,
+  postMessage, stampThread, setStatus, escalate, sendWaitingDigest, assign, resolve, markRead, listQueue,
 };
