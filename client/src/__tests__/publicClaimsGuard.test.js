@@ -41,6 +41,18 @@ const RULES = [
   { why: 'not built: deposits / partial payment', re: /pay a deposit|deposits? (paid|collected) upfront|or a deposit|deposit-based/i },
 ];
 
+// Plan-qualified claims (SEO audit M-4, PR #562 follow-ups): only Pro is 0% —
+// Starter pays 9% — and payouts release ~24h after the session (PaymentsFeature).
+// These two also scan the blog seed, the Topmate compare page and the host-lab
+// mocks, which the rules above skip: those files make OUR claims too. A line that
+// names Pro (or the PREMIUM_PLAN constant) qualifies itself; competitor lines
+// (Topmate / tm: column) describe their product, not ours.
+const QUALIFIED_RULES = [
+  { why: '"0% commission" must say "on Pro"', re: /\b0%\s+(\w+\s+){0,3}commission|\b0%\s+on\s+commission/i, ok: /\bPro\b|PREMIUM_PLAN|premium:|zero-commission-bet|The 0% commission bet/ },
+  { why: 'payouts are not instant: "Paid out after each session"', re: /paid (out )?instantly|instant payouts?|instant payment on purchase/i, ok: /Topmate|\btm:|advertises|lists instant payouts|If we paid out instantly/ },
+];
+const QUALIFIED_ALSO = ['src/data/blogPosts.js', 'src/pages/compare/TopmateVsMeeticulous.jsx', 'src/pages/hostlab/'];
+
 const walk = (p) => {
   if (!fs.existsSync(p)) return [];
   if (fs.statSync(p).isFile()) return [p];
@@ -50,6 +62,13 @@ const walk = (p) => {
 const files = SCAN.flatMap((s) => walk(path.join(ROOT, s)))
   .map((f) => path.relative(ROOT, f).split(path.sep).join('/'))
   .filter((f) => /\.(jsx?|txt)$/.test(f) && !SKIP.some((s) => f.includes(s)));
+
+const qualifiedFiles = SCAN.flatMap((s) => walk(path.join(ROOT, s)))
+  .map((f) => path.relative(ROOT, f).split(path.sep).join('/'))
+  .filter((f) => /\.(jsx?|txt)$/.test(f) && !/__tests__|\.test\./.test(f)
+    && (!SKIP.some((s) => f.includes(s)) || QUALIFIED_ALSO.some((s) => f.includes(s)))
+    // Real, consented host stories in the host's approved words (file header) — not ours to reword.
+    && f !== 'src/data/wallOfLove.js');
 
 describe('public claims guard', () => {
   it('scans a real file set', () => {
@@ -65,6 +84,18 @@ describe('public claims guard', () => {
         // testimonial quotes are the customer's own words (founder ruling).
         if (/^\s*(\/\/|\*|\/\*)/.test(line) || /\bquote:/.test(line)) return;
         if (rule.re.test(line)) hits.push(`${f}:${i + 1}`);
+      });
+    }
+    expect(hits).toEqual([]);
+  });
+
+  it.each(QUALIFIED_RULES.map((r) => [r.why, r]))('every claim is qualified: %s', (_why, rule) => {
+    expect(qualifiedFiles).toContain('src/data/blogPosts.js');
+    const hits = [];
+    for (const f of qualifiedFiles) {
+      fs.readFileSync(path.join(ROOT, f), 'utf8').split('\n').forEach((line, i) => {
+        if (/^\s*(\/\/|\*|\/\*)/.test(line) || /\bquote:/.test(line)) return;
+        if (rule.re.test(line) && !rule.ok.test(line)) hits.push(`${f}:${i + 1}`);
       });
     }
     expect(hits).toEqual([]);
