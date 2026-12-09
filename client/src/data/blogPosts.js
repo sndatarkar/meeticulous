@@ -34,17 +34,28 @@
 // sameAs are verified external identities only (no invented links).
 import { DEFAULT_THEME_COLOR } from '../utils/themeUtils.js';
 
+import { FOUNDER } from './pageReviews.js';
+
 export const AUTHOR_URL = 'https://meeticulous.com/sndatarkar';
+// The founder as a blog author: ONE Person entity with the marketing-page byline
+// (same name, @id and sameAs as FOUNDER in pageReviews.js — audit B-2).
 export const AUTHOR = {
-  name: 'Shubham N Datarkar',
+  id: `${AUTHOR_URL}#person`,
+  name: FOUNDER.name,
   url: AUTHOR_URL,
   jobTitle: 'Founder, Meeticulous',
   image: 'https://company-assets.meeticulous.in/images/about/shubham-datarkar.jpg',
-  sameAs: [
-    'https://x.com/sndatarkar',
-    'https://www.instagram.com/sndatarkar',
-    'https://shubhamdatarkar.com',
-  ],
+  sameAs: FOUNDER.sameAs,
+};
+
+// A post's stored author → who the byline and Person schema describe. Only the
+// founder maps to the founder entity ("Shubham N Datarkar" and "Shubham Datarkar"
+// are the same man); anyone else keeps their own name with no borrowed profile
+// link or sameAs. No stored author → null (schema falls back to the Organization).
+const nameKey = (n) => String(n || '').toLowerCase().split(/[^a-z]+/).filter((w) => w.length > 1).join(' ');
+export const blogAuthor = (name) => {
+  if (!String(name || '').trim()) return null;
+  return nameKey(name) === nameKey(FOUNDER.name) ? AUTHOR : { name: String(name).trim() };
 };
 
 // One colour theme per blog category. The post hero (+ bottom CTA band) use
