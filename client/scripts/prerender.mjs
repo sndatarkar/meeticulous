@@ -172,7 +172,6 @@ const PRERENDER_ROUTES = [
   '/careers/mern-stack-developer',
   '/careers/sales-associate',
   '/contact',
-  '/support',
   // Moments archive + each moment. Imported from the static data file (pure ESM,
   // no lucide) so this list never drifts as moments are added.
   '/moments',

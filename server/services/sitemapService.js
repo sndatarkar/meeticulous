@@ -103,7 +103,6 @@ const STATIC_ROUTES = [
   { path: '/changelog',                changefreq: 'weekly',  priority: '0.4' },
   ...CHANGELOG_VERSIONS.map((v) => ({ path: `/changelog/${v}`, changefreq: 'yearly', priority: '0.3' })),
   { path: '/contact',                  changefreq: 'monthly', priority: '0.4' },
-  { path: '/support',                  changefreq: 'monthly', priority: '0.4' },
   { path: '/help',                     changefreq: 'monthly', priority: '0.4' },
   { path: '/privacy',                  changefreq: 'yearly',  priority: '0.3' },
   { path: '/terms',                    changefreq: 'yearly',  priority: '0.3' },
