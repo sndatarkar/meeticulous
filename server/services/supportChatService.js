@@ -452,15 +452,31 @@ async function markRead(threadId, side) {
 }
 
 // Admin inbox. filter: 'waiting' (needs a human), 'mine' (assigned to me), 'all'.
-async function listQueue({ filter = 'waiting', adminId } = {}) {
-  let q = supabaseAdmin
-    .from('support_threads')
-    .select('*')
-    .order('last_message_at', { ascending: false, nullsFirst: false })
-    .limit(100);
-  if (filter === 'waiting') q = q.eq('status', 'waiting');
-  else if (filter === 'mine') q = q.eq('assigned_admin', adminId || '').neq('status', 'resolved');
-  else q = q.neq('status', 'resolved'); // 'all' open threads
+const RESOLVED_PAGE = 50;
+// Escape a user term for ilike (% _ \) and drop what breaks PostgREST's or() grammar (, ( ) ").
+const likeTerm = (s) => String(s).trim().slice(0, 80).replace(/[,()"]/g, '').replace(/[\\%_]/g, '\\$&');
+
+async function listQueue({ filter = 'waiting', adminId, q: term, page = 0 } = {}) {
+  let q = supabaseAdmin.from('support_threads').select('*');
+  if (filter === 'resolved') {
+    const pg = Math.max(0, parseInt(page, 10) || 0);
+    q = q.eq('status', 'resolved')
+      .order('resolved_at', { ascending: false, nullsFirst: false })
+      .order('updated_at', { ascending: false })
+      .range(pg * RESOLVED_PAGE, pg * RESOLVED_PAGE + RESOLVED_PAGE - 1);
+    const like = likeTerm(term || '');
+    if (like) {
+      const pat = `%${like}%`;
+      const { data: ppl } = await supabaseAdmin.from('profiles').select('id').ilike('name', pat).limit(50);
+      const ids = (ppl || []).map((p) => p.id);
+      q = q.or([`reference.ilike.${pat}`, `subject.ilike.${pat}`, ...(ids.length ? [`user_id.in.(${ids.join(',')})`] : [])].join(','));
+    }
+  } else {
+    q = q.order('last_message_at', { ascending: false, nullsFirst: false }).limit(100);
+    if (filter === 'waiting') q = q.eq('status', 'waiting');
+    else if (filter === 'mine') q = q.eq('assigned_admin', adminId || '').neq('status', 'resolved');
+    else q = q.neq('status', 'resolved'); // 'all' open threads
+  }
   const { data } = await q;
   const threads = data || [];
 

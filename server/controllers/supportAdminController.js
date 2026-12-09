@@ -20,10 +20,10 @@ const persona = (req) => personaFor(req.admin?.email, req.admin?.name);
 
 const firstName = (full) => (full ? String(full).trim().split(/\s+/)[0] : null);
 
-// GET /api/admin/support/queue?filter=waiting|mine|all
+// GET /api/admin/support/queue?filter=waiting|mine|all|resolved&q=&page=
 const queue = async (req, res) => {
   try {
-    const threads = await chat.listQueue({ filter: req.query?.filter || 'waiting', adminId: adminId(req) });
+    const threads = await chat.listQueue({ filter: req.query?.filter || 'waiting', adminId: adminId(req), q: req.query?.q, page: req.query?.page });
     res.json({ threads });
   } catch (e) { safeError(res, e); }
 };
