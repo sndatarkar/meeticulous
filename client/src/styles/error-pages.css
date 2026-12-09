@@ -60,10 +60,7 @@
 .ett-cell--outside { background: transparent; border-style: dashed; border-color: var(--pink-300); }
 .ett-cell--won { background: var(--mt-blush); }
 
-.ett-e {
-  font-family: var(--font-display); font-weight: 800; line-height: 1; letter-spacing: -0.04em;
-  font-size: clamp(32px, 9vw, 56px); color: var(--mt-maroon); transform: translateY(-8%);
-}
+.ett-mark { display: block; width: 62%; height: auto; color: var(--mt-maroon); overflow: visible; }
 .ett-shape { display: block; width: 42%; aspect-ratio: 1; box-sizing: border-box; color: var(--ett-you); border: 6px solid var(--ett-you); }
 .ett-shape--circle { border-radius: 50%; }
 .ett-shape--square { border-radius: 8px; }
@@ -76,10 +73,8 @@
   stroke-dasharray: 1; stroke-dashoffset: 1;
   animation: ettDraw 420ms cubic-bezier(0.23, 1, 0.32, 1) forwards;
 }
-/* The thread writes itself left to right through the three e's. */
-.ett-line path { stroke-width: 2.2; animation-duration: 1100ms; animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1); }
-.ett-line--house { stroke: var(--mt-rose); }
-.ett-line--you { stroke: var(--ett-you); }
+/* The win writes three e's in one stroke, left to right, where the marks were. */
+.ett-line path { stroke: var(--mt-maroon); stroke-width: 2.5; animation-duration: 1200ms; animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1); }
 @keyframes ettDraw { to { stroke-dashoffset: 0; } }
 
 .ett-foot { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); margin-top: var(--space-5); }

@@ -1,33 +1,59 @@
 // ErrorGame — e-tac-toe, the small game on every branded error page.
 //
 // The guest plays a random shape in a random colour (circle/square/diamond/
-// triangle × grey/marigold/green/blue); Meeticulous plays "e" in brand maroon.
-// Meeticulous may step outside the 3×3 grid once, to close its own row of
-// three: the loop. Rules live in eTacToe.js (pure, tested); this file only
-// draws. Styles: .ett-* in styles/error-pages.css.
+// triangle × grey/marigold/green/blue); Meeticulous plays the brand's single
+// e (one half of the official ee path) in maroon, wins through the outer ring
+// and cheats to make sure it always does. Rules live in eTacToe.js (pure,
+// tested); this file only draws. Styles: .ett-* in styles/error-pages.css.
 import { useEffect, useRef, useState } from 'react';
-import { emptyBoard, houseMove, innerFull, isCorner, isInner, winLine } from './eTacToe';
+import { emptyBoard, houseTurn, isCorner, isInner, winLine } from './eTacToe';
 
 const SHAPES = ['circle', 'square', 'diamond', 'triangle'];
 const TONES = ['grey', 'marigold', 'green', 'blue'];
 const pickOne = (list) => list[Math.floor(Math.random() * list.length)];
-const fresh = () => ({ board: emptyBoard(), turn: 'you', winner: null, line: null, outsideWin: false, shape: pickOne(SHAPES), tone: pickOne(TONES) });
+const fresh = () => ({ board: emptyBoard(), turn: 'you', winner: null, line: null, shape: pickOne(SHAPES), tone: pickOne(TONES) });
 
 // Cell centre in the board's 0–100 viewBox (5 cells, 4 gaps of 2.5%).
 const centre = (i) => ({ x: (i % 5) * 20.5 + 9, y: Math.floor(i / 5) * 20.5 + 9 });
 
-// The ee thread, redrawn live: one cursive stroke that curls an "e" loop
-// around each winning cell, written left to right. Built flat along +x with
-// loops every `d` units, then rotated onto the winning line.
-const R = 7.5;
-function threadPath(d) {
-  let p = `M ${-1.6 * R} ${0.6 * R}`;
-  for (const c of [0, d, 2 * d]) {
-    p += ` C ${c - R} ${0.6 * R} ${c + R} ${0.2 * R} ${c + R} ${-0.4 * R}`;
-    p += ` C ${c + R} ${-1.3 * R} ${c - R} ${-1.3 * R} ${c - R} ${-0.2 * R}`;
-    p += ` C ${c - R} ${0.9 * R} ${c + 0.6 * R} ${1.1 * R} ${c + 1.6 * R} ${0.6 * R}`;
+// One e of the official ee mark (design-system/assets/02-ee): the first half
+// of its path, same skew. Never redrawn, only cropped.
+const E_ENTRY = 'M14 63 C30 62 55 56 62 44';
+const E_LOOP = [68, 30, 55, 18, 42, 22, 25, 27, 18, 50, 22, 68, 26, 86, 50, 92, 72, 78];
+const loopD = (f) => {
+  let out = '';
+  for (let k = 0; k < E_LOOP.length; k += 6) {
+    out += ` C ${f(E_LOOP[k], E_LOOP[k + 1])} ${f(E_LOOP[k + 2], E_LOOP[k + 3])} ${f(E_LOOP[k + 4], E_LOOP[k + 5])}`;
   }
-  return `${p} L ${2 * d + 2.3 * R} ${0.4 * R}`;
+  return out;
+};
+
+function EMark() {
+  return (
+    <svg viewBox="2 8 86 92" className="ett-mark" aria-hidden="true">
+      <path transform="translate(-4.8 0) skewX(5)" d={E_ENTRY + loopD((x, y) => `${x} ${y}`)} fill="none" stroke="currentColor" strokeWidth="19" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+// The win: the same e written three times, upright, one per winning cell,
+// joined by the ee's own connecting stroke. Points are the ee path's, skewed,
+// scaled by S and centred on each cell.
+const S = 0.13; // = the cell mark: 62% of an 18-unit cell over the 86-unit viewBox
+const place = (c) => (x, y) => [c.x + S * (x - 4.8 + y * 0.0875 - 45), c.y + S * (y - 54)];
+const fmt = (f) => (x, y) => f(x, y).map((n) => n.toFixed(2)).join(' ');
+function threadPath(cells) {
+  const f0 = fmt(place(cells[0]));
+  let d = `M ${f0(14, 63)} C ${f0(30, 62)} ${f0(55, 56)} ${f0(62, 44)}${loopD(f0)}`;
+  for (let i = 1; i < cells.length; i += 1) {
+    const [ex, ey] = place(cells[i - 1])(72, 78);
+    const [tx, ty] = place(cells[i])(62, 44);
+    const k = Math.hypot(tx - ex, ty - ey) / 60;
+    const n = (v) => v.toFixed(2);
+    d += ` C ${n(ex + 18 * k)} ${n(ey - 12 * k)} ${n(tx - 12 * k)} ${n(ty + 12 * k)} ${n(tx)} ${n(ty)}${loopD(fmt(place(cells[i])))}`;
+  }
+  const fl = fmt(place(cells[cells.length - 1]));
+  return `${d} C ${fl(84, 71)} ${fl(92, 66)} ${fl(98, 62)}`;
 }
 
 function Shape({ shape }) {
@@ -49,18 +75,14 @@ export default function ErrorGame() {
   const play = (i) => {
     if (g.winner || g.turn !== 'you' || g.board[i] || !isInner(i)) return;
     const board = g.board.slice();
-    board[i] = 'you';
-    const line = winLine(board, 'you');
-    if (line) { setG({ ...g, board, winner: 'you', line }); return; }
+    board[i] = 'you'; // the guest never wins: houseTurn answers every threat with a win
     setG({ ...g, board, turn: 'house' });
     timer.current = setTimeout(() => {
       setG((cur) => {
         const b = cur.board.slice();
-        const m = houseMove(b);
-        if (m == null) return { ...cur, turn: 'you' };
-        b[m] = 'e';
-        const hl = winLine(b, 'e');
-        return { ...cur, board: b, turn: 'you', winner: hl ? 'house' : null, line: hl, outsideWin: Boolean(hl) && !isInner(m) };
+        for (const m of houseTurn(b)) b[m] = 'e';
+        const line = winLine(b, 'e');
+        return { ...cur, board: b, turn: 'you', winner: line ? 'house' : null, line };
       });
     }, 450);
   };
@@ -69,16 +91,11 @@ export default function ErrorGame() {
 
   let status = `Your move. You're the ${g.shape}.`;
   if (g.turn === 'house') status = 'Meeticulous is thinking…';
-  if (g.winner === 'you') status = 'You beat us. Fair and square.';
-  if (g.winner === 'house') status = g.outsideWin ? 'We stepped outside the grid to close the loop: e, e, e.' : "Three e's, one loop. We win this one.";
-  if (!g.winner && innerFull(g.board)) status = 'A draw. Another round?';
+  if (g.winner) status = 'We stepped outside the lines. We always do.';
 
   const winSet = new Set(g.line || []);
-  // Always written left to right (top to bottom on a vertical line).
-  let [a, b] = g.line ? [centre(g.line[0]), centre(g.line[2])] : [];
-  if (a && (b.x < a.x || (b.x === a.x && b.y < a.y))) [a, b] = [b, a];
-  const angle = a && (Math.atan2(b.y - a.y, b.x - a.x) * 180) / Math.PI;
-  const step = a && Math.hypot(b.x - a.x, b.y - a.y) / 2;
+  // Written left to right (top to bottom on a vertical line).
+  const thread = g.line && g.line.map(centre).sort((p, q) => p.x - q.x || p.y - q.y);
 
   return (
     <div className={`ett ett--${g.tone}`}>
@@ -96,18 +113,14 @@ export default function ErrorGame() {
               onClick={() => play(i)}
               aria-label={label}
             >
-              {v === 'e' && <span className="ett-e" aria-hidden="true">e</span>}
+              {v === 'e' && !winSet.has(i) && <EMark />}
               {v === 'you' && <Shape shape={g.shape} />}
             </button>
           );
         })}
-        {g.line && (
+        {thread && (
           <svg className="ett-line" viewBox="0 0 100 100" aria-hidden="true">
-            {g.winner === 'house' ? (
-              <path d={threadPath(step)} pathLength="1" transform={`translate(${a.x} ${a.y}) rotate(${angle})`} className="ett-line--house" />
-            ) : (
-              <line x1={a.x} y1={a.y} x2={b.x} y2={b.y} pathLength="1" className="ett-line--you" />
-            )}
+            <path d={threadPath(thread)} pathLength="1" />
           </svg>
         )}
       </div>

@@ -77,7 +77,7 @@ export default function ErrorLayout({
             <h1 className="font-display text-[40px] sm:text-[52px] leading-[1.04] tracking-[-0.04em] text-maroon">{title}</h1>
             <p className="font-serif italic text-[36px] sm:text-[48px] leading-[1.1] text-rose mb-5">Fancy a round?</p>
             <p className="text-[16px] sm:text-[17px] leading-relaxed text-muted mb-7 max-w-lg">
-              {message} While you’re here, beat us at three in a row. We play e, and we may step outside the grid once to close our loop.
+              {message} While you’re here, try three in a row against us. We play e. Fair warning: we don’t play fair.
             </p>
             {searchForm}
             {children}

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { LINES, INNER, emptyBoard, winLine, houseMove, isInner, isCorner } from '../eTacToe';
+import { LINES, INNER, emptyBoard, winLine, houseTurn, isInner, isCorner, innerFull } from '../eTacToe';
 
 const board = (cells) => {
   const b = emptyBoard();
@@ -18,37 +18,46 @@ describe('e-tac-toe rules', () => {
       expect(l.filter((i) => !isInner(i)).length).toBeLessThanOrEqual(1);
       expect(l.some(isCorner)).toBe(false);
     }
-    // the 8 classic lines are all there
     expect(LINES.filter((l) => l.every(isInner))).toHaveLength(8);
   });
 
-  it('three in a row inside the grid wins', () => {
+  it('the guest wins on any row; Meeticulous only through the ring', () => {
     expect(winLine(board({ 6: 'you', 7: 'you', 8: 'you' }), 'you')).toEqual([6, 7, 8]);
-    expect(winLine(board({ 6: 'you', 7: 'you' }), 'you')).toBe(null);
+    expect(winLine(board({ 6: 'e', 7: 'e', 8: 'e' }), 'e')).toBe(null);
+    expect(winLine(board({ 5: 'e', 6: 'e', 7: 'e' }), 'e')).toEqual([5, 6, 7]);
   });
 
-  it('Meeticulous finishes its own row first', () => {
-    expect(houseMove(board({ 6: 'e', 7: 'e', 11: 'you', 12: 'you' }))).toBe(8);
+  it('finishes a ring line with one outside cell', () => {
+    const m = houseTurn(board({ 11: 'e', 12: 'e', 6: 'you', 8: 'you' }));
+    expect(m).toHaveLength(1);
+    expect(isInner(m[0])).toBe(false);
   });
 
-  it('Meeticulous steps outside once to close the loop', () => {
-    // Inner grid is full with no line: only an outside cell can finish one.
-    const before = { 7: 'e', 8: 'e', 6: 'you', 12: 'you', 18: 'you', 16: 'you', 11: 'you', 13: 'e', 17: 'e' };
-    const m = houseMove(board(before));
-    expect(isInner(m)).toBe(false);
-    const b = board(before);
-    b[m] = 'e';
+  it('cheats with a double move when the guest threatens', () => {
+    const m = houseTurn(board({ 12: 'e', 6: 'you', 7: 'you' }));
+    expect(m).toHaveLength(2);
+    const b = board({ 12: 'e', 6: 'you', 7: 'you' });
+    for (const i of m) b[i] = 'e';
     expect(winLine(b, 'e')).toBeTruthy();
   });
 
-  it('never steps outside a second time', () => {
-    // already used its outside cell (2); 7+8 could close on 9, but that would be a second step.
-    const m = houseMove(board({ 2: 'e', 7: 'e', 8: 'e', 6: 'you', 12: 'you', 16: 'you', 11: 'you', 13: 'you', 17: 'you', 18: 'e' }));
-    expect(m === null || isInner(m)).toBe(true);
-  });
-
-  it('blocks the guest and otherwise takes the centre', () => {
-    expect(houseMove(board({ 6: 'you', 7: 'you', 12: 'e' }))).toBe(8);
-    expect(houseMove(board({ 6: 'you' }))).toBe(12);
+  it('always wins, through the ring, against any guest', () => {
+    let seed = 7;
+    const rand = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+    for (let game = 0; game < 2000; game += 1) {
+      const b = emptyBoard();
+      let winner = null;
+      while (!winner) {
+        const free = INNER.filter((i) => !b[i]);
+        if (!free.length) break;
+        b[free[Math.floor(rand() * free.length)]] = 'you';
+        if (winLine(b, 'you')) { winner = 'you'; break; }
+        for (const i of houseTurn(b, rand)) b[i] = 'e';
+        if (winLine(b, 'e')) winner = 'e';
+        if (!winner && innerFull(b) && !winLine(b, 'e')) { winner = 'stuck'; }
+      }
+      expect(winner).toBe('e');
+      expect(winLine(b, 'e').some((i) => !isInner(i))).toBe(true);
+    }
   });
 });
