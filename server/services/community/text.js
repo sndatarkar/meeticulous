@@ -109,7 +109,7 @@ function validateDraft({ kind, title, body } = {}, { linksAllowed = false } = {}
   const full = t ? `${t}\n${b}` : b;
   const bad = checkSafety(full, { linksAllowed });
   if (bad) return { ok: false, ...bad };
-  return { ok: true, title: t, body: b, shadowBanned: hasCompetitorLink(full) };
+  return { ok: true, title: t, body: b, ...(hasCompetitorLink(full) ? { shadowBanned: true } : {}) };
 }
 
 function validateComment(body, { linksAllowed = false } = {}) {
@@ -118,7 +118,7 @@ function validateComment(body, { linksAllowed = false } = {}) {
   if (b.length > LIMITS.COMMENT) return fail('BODY_TOO_LONG');
   const bad = checkSafety(b, { linksAllowed });
   if (bad) return { ok: false, ...bad };
-  return { ok: true, body: b, shadowBanned: hasCompetitorLink(b) };
+  return { ok: true, body: b, ...(hasCompetitorLink(b) ? { shadowBanned: true } : {}) };
 }
 
 // Markdown -> plain text for the community feed, which renders raw text (no markdown).
