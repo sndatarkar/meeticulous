@@ -34,17 +34,27 @@ test('escalates to a human when Tithi returns escalate=true', async () => {
   expect(chat.escalate).toHaveBeenCalledWith('t1', 'my dispute is unresolved');
 });
 
-test('stays silent (no message) on an empty answer', async () => {
+const FALLBACK = "I couldn't answer that one. Tap 'Talk to a person' and the team will pick it up.";
+
+test('an empty bot answer posts the fallback so the host is never left hanging', async () => {
   bot.askBot.mockResolvedValue({ answer: '   ', escalate: false });
   await botAutoReply(thread, 'hi');
-  expect(chat.postMessage).not.toHaveBeenCalled();
+  expect(chat.postMessage).toHaveBeenCalledWith({ threadId: 't1', sender: 'bot', senderName: 'Tithi', body: FALLBACK });
   expect(chat.escalate).not.toHaveBeenCalled();
 });
 
-test('never throws when askBot fails', async () => {
+test('no fallback when the answer was posted and escalate already ran, even if escalate throws', async () => {
+  bot.askBot.mockResolvedValue({ answer: 'Connecting you.', escalate: true });
+  chat.escalate.mockRejectedValueOnce(new Error('db down'));
+  await botAutoReply(thread, 'help');
+  expect(chat.postMessage).toHaveBeenCalledTimes(1);
+  expect(chat.postMessage.mock.calls[0][0].body).toBe('Connecting you.');
+});
+
+test('never throws when askBot fails, and posts the fallback', async () => {
   bot.askBot.mockRejectedValue(new Error('model down'));
   await expect(botAutoReply(thread, 'anything')).resolves.toBeUndefined();
-  expect(chat.postMessage).not.toHaveBeenCalled();
+  expect(chat.postMessage).toHaveBeenCalledWith({ threadId: 't1', sender: 'bot', senderName: 'Tithi', body: FALLBACK });
 });
 
 describe('thread history', () => {
@@ -79,5 +89,21 @@ describe('thread history', () => {
     await botAutoReply(thread, 'latest', 'now');
     expect(lastHistory()).toEqual([]);
     expect(chat.postMessage).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('copy + hours endpoint', () => {
+  const { hours } = require('../../controllers/supportController');
+  test('/hours returns next_open, next_open_label and the reply target', () => {
+    const res = { json: jest.fn() };
+    hours({}, res);
+    const body = res.json.mock.calls[0][0];
+    expect(body).toEqual(expect.objectContaining({ open: expect.any(Boolean), label: expect.any(String), reply_target_label: '2 business hours' }));
+    expect(new Date(body.next_open).toString()).not.toBe('Invalid Date');
+    expect(body.next_open_label).toMatch(/^[A-Z][a-z]+day, \d+(am|pm) IST$/);
+  });
+  test('controller copy never says "Talk to a human" (the button is "Talk to a person")', () => {
+    const src = require('fs').readFileSync(require.resolve('../../controllers/supportController'), 'utf8');
+    expect(src).not.toMatch(/Talk to a human/);
   });
 });

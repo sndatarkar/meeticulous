@@ -19,7 +19,9 @@
 // email (lower-cased) → display name shown to customers.
 const PERSONAS = {
   'sndatarkar@gmail.com': 'Shubham', // founder's admin login (see admin_users)
-  'tithi@meeticulous.com': 'Tithi',
+  // tithi@ is deliberately NOT mapped: "Tithi" is the AI assistant's name in support
+  // chat (founder ruling 2026-12-09), so a person must never reply as Tithi — that
+  // login falls back to "Support Team".
   // 8 team members from the About page — fill real login emails when provisioned.
   'durga@meeticulous.com': 'Durga',
   'aarav@meeticulous.com': 'Aarav',

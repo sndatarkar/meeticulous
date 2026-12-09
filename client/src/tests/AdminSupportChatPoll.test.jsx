@@ -4,11 +4,18 @@ import AdminSupportChat from '../pages/admin/AdminSupportChat';
 
 // Poll safety net for the admin inbox: host messages must appear without a refresh
 // even when Realtime never delivers. Realtime here is a silent no-op channel.
+// Handlers are captured so a test can push a Realtime message by hand.
+const rt = vi.hoisted(() => ({ handlers: {} }));
 vi.mock('../services/supabaseClient', () => ({
   getRealtime: vi.fn(() => Promise.resolve({
-    channel: () => { const c = { on: () => c, subscribe: () => c }; return c; },
+    channel: () => { const c = { on: (_t, { event }, cb) => { rt.handlers[event] = cb; return c; }, subscribe: () => c }; return c; },
     removeChannel: vi.fn(),
   })),
+}));
+const chime = vi.hoisted(() => ({ playChime: vi.fn(() => true), muted: false }));
+vi.mock('../utils/chime', () => ({
+  playChime: chime.playChime, unlockAudio: vi.fn(),
+  isMuted: () => chime.muted, setMuted: (v) => { chime.muted = v; },
 }));
 
 const T1 = { id: 't1', reference: 'SUP-AAA111', status: 'assigned', participant_type: 'host' };
@@ -46,6 +53,8 @@ beforeEach(() => {
   vi.useFakeTimers({ shouldAdvanceTime: true });
   setVisibility('visible');
   adminGetSupportThread.mockReset();
+  chime.playChime.mockClear();
+  rt.handlers = {};
   store = { t1: { ...full.t1 }, t2: { ...full.t2 } };
   adminGetSupportThread.mockImplementation((id, params = {}) => Promise.resolve({ data: serve(id, params) }));
 });
@@ -118,5 +127,54 @@ describe('AdminSupportChat live safety net', () => {
     await waitFor(() => expect(screen.getByText('On it')).toBeInTheDocument());
     await act(async () => { await vi.advanceTimersByTimeAsync(5000); });
     await waitFor(() => expect(screen.getByText('Host wrote first')).toBeInTheDocument());
+  });
+
+  it('a host message arriving while the tab is hidden chimes and badges the title', async () => {
+    document.title = 'Admin';
+    await openFirst();
+    expect(chime.playChime).not.toHaveBeenCalled(); // history is silent
+    setVisibility('hidden');
+    await act(async () => { rt.handlers.message({ payload: m('m7', 'Are you there?', '2026-08-25T10:07:00Z') }); });
+    expect(chime.playChime).toHaveBeenCalledTimes(1);
+    expect(document.title).toBe('(1) New message · Admin');
+    setVisibility('visible');
+    act(() => { document.dispatchEvent(new Event('visibilitychange')); });
+    expect(document.title).toBe('Admin');
+  });
+
+  it('chimes when a queue refresh finds more unread host messages than before', async () => {
+    render(<AdminSupportChat />);
+    await waitFor(() => expect(screen.getByText('First topic')).toBeInTheDocument());
+    expect(chime.playChime).not.toHaveBeenCalled();
+    adminSupportQueue.mockResolvedValue({ data: { threads: [
+      { ...T1, subject: 'First topic', admin_unread: 2, last_message_at: '2026-08-25T10:05:00Z' },
+      { ...T2, subject: 'Second topic', last_message_at: '2026-08-25T09:00:00Z' },
+    ] } });
+    await act(async () => { await vi.advanceTimersByTimeAsync(30000); });
+    await waitFor(() => expect(chime.playChime).toHaveBeenCalledTimes(1));
+    await act(async () => { await vi.advanceTimersByTimeAsync(30000); }); // same count → silent
+    expect(chime.playChime).toHaveBeenCalledTimes(1);
+    adminSupportQueue.mockReset();
+    adminSupportQueue.mockResolvedValue({ data: { threads: [
+      { ...T1, subject: 'First topic', last_message_at: '2026-08-25T10:00:00Z' },
+      { ...T2, subject: 'Second topic', last_message_at: '2026-08-25T09:00:00Z' },
+    ] } });
+  });
+
+  it('the inbox has a mute toggle for message sounds', async () => {
+    render(<AdminSupportChat />);
+    await waitFor(() => expect(screen.getByText('First topic')).toBeInTheDocument());
+    fireEvent.click(screen.getByRole('button', { name: /mute message sounds/i }));
+    expect(chime.muted).toBe(true);
+    chime.muted = false;
+  });
+
+  it('a categorised thread is routed by its category, not its subject', async () => {
+    adminSupportQueue.mockResolvedValueOnce({ data: { threads: [
+      { ...T1, subject: 'hello there', category: 'payout', last_message_at: '2026-08-25T10:00:00Z' },
+    ] } });
+    render(<AdminSupportChat />);
+    await waitFor(() => expect(screen.getByText('hello there')).toBeInTheDocument());
+    expect(screen.getAllByText('High').length).toBeGreaterThan(0);
   });
 });

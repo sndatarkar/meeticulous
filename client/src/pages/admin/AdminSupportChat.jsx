@@ -4,6 +4,7 @@
 // SupportChat panel publishes to (`support:thread:<id>`); REST history is truth.
 import { useEffect, useRef, useState, useCallback } from 'react';
 import toast from 'react-hot-toast';
+import { Bell, BellOff } from 'lucide-react';
 import { getRealtime } from '../../services/supabaseClient';
 import {
   adminSupportQueue, adminGetSupportThread, adminReplySupport, adminResolveSupport,
@@ -14,7 +15,9 @@ import Ic from '../../components/admin/Ic';
 import { IC } from '../../components/admin/adminNav';
 import EscalationDetail from './bolt/EscalationDetail';
 import { priorityOf, waitMinutes, slaLevel, fmtWait, inboxSort, SLA_BREACH_MIN } from '../../utils/supportSla';
-import { teamForText, TEAM_FILTERS } from '../../utils/supportTeams';
+import { teamForText, teamFor, priorityFor, TEAM_FILTERS } from '../../utils/supportTeams';
+import { playChime, isMuted, setMuted } from '../../utils/chime';
+import { useMessageChime } from '../../hooks/useMessageChime';
 import { REASON_GROUPS } from '../../utils/supportReasons';
 import MeetDropdown from '../../components/ui/MeetDropdown';
 
@@ -43,7 +46,8 @@ const normThread = (t) => ({
   agent: t.status === 'assigned' ? t.agent_name : null, at: t.last_message_at || t.created_at,
   // Waiting on us: escalated & unclaimed, or a customer replied on a claimed thread.
   waitingOnUs: t.status === 'waiting' || (t.status === 'assigned' && (t.admin_unread || 0) > 0),
-  waitingSince: t.last_message_at, priority: priorityOf(t.subject), team: teamForText(t.subject),
+  // Intake category first (audit U3), subject regex for topics without one.
+  waitingSince: t.last_message_at, priority: priorityFor(t), team: teamFor(t),
 });
 const normEsc = (e) => ({
   _kind: 'esc', id: e.id, reference: e.reference, status: e.status, tone: ESC_TONE[e.status] || 'neutral',
@@ -73,6 +77,9 @@ const Row = ({ k, children }) => (
 // Human templates in our tone, not AI.
 const THREAD_POLL_MS = 5000;  // open thread, until Realtime proves itself
 const QUEUE_POLL_MS = 30000;  // queue, and the open thread once Realtime delivers
+// The thread pane auto-scrolls to every new message, so the agent is always "at the
+// bottom": an open-thread chime only plays when the tab is hidden.
+const ALWAYS_AT_BOTTOM = { current: true };
 
 const QUICK_REPLIES = [
   { label: 'Greeting', text: "Hi there! Thanks so much for reaching out — I'm here to help. Give me just a moment to look into this for you." },
@@ -232,6 +239,11 @@ export default function AdminSupportChat() {
   const bottomRef = useRef(null);
   const replyRef = useRef(null);
   const rtHealthyRef = useRef(false); // flips once a Realtime message actually arrives
+  const unreadRef = useRef(null);      // { filter, sum } of admin_unread at the last queue load
+  const [muted, setMutedState] = useState(isMuted);
+  const toggleMute = () => { setMuted(!muted); setMutedState(!muted); };
+  // Chime + title badge for host messages in the open thread (audit M10).
+  useMessageChime(sel?.messages, { threadId: sel?.thread?.id, isOther: (m) => m.sender === 'user', atBottomRef: ALWAYS_AT_BOTTOM, label: 'New message' });
 
   // Re-render each minute so waiting timers + breach badges stay live.
   useEffect(() => {
@@ -253,6 +265,13 @@ export default function AdminSupportChat() {
     ]);
     if (tq.status === 'rejected' && eq.status === 'rejected') toast.error('Could not load the inbox');
     const threads = (tq.value?.data?.threads || []).map(normThread);
+    // A refresh that finds MORE unread host messages than the last one (same view)
+    // means someone wrote on a thread the agent isn't looking at — chime.
+    if (tq.status === 'fulfilled') {
+      const sum = threads.reduce((n, t) => n + (t.unread || 0), 0);
+      if (unreadRef.current?.filter === filter && sum > unreadRef.current.sum) playChime();
+      unreadRef.current = { filter, sum };
+    }
     let escs = (eq.value?.data?.escalations || []);
     if (serverFilter === 'all') escs = escs.filter((e) => e.status !== 'closed'); // "All" = open work only
     setItems([...threads, ...escs.map(normEsc)]); // sorted at render with the live clock
@@ -373,7 +392,15 @@ export default function AdminSupportChat() {
   const doResolve = async () => {
     if (!sel || !reasonCode) return;
     try {
-      await adminResolveSupport(sel.thread.id, { reason_code: reasonCode });
+      try {
+        await adminResolveSupport(sel.thread.id, { reason_code: reasonCode });
+      } catch (e) {
+        // The host had the last word (audit B9): confirm before closing on them.
+        const d = e?.response?.data;
+        if (e?.response?.status !== 409 || d?.code !== 'HOST_SPOKE_LAST') throw e;
+        if (!window.confirm(d.message || 'The host spoke last. Resolve anyway?')) return;
+        await adminResolveSupport(sel.thread.id, { reason_code: reasonCode, force: true });
+      }
       toast.success('Marked resolved');
       setSel((s) => (s ? { ...s, thread: { ...s.thread, status: 'resolved' } } : s));
       setResolveOpen(false); setReasonCode('');
@@ -391,7 +418,7 @@ export default function AdminSupportChat() {
     const t = sel.thread;
     const unclaimed = t.status === 'bot' || t.status === 'waiting';
     const assignedLabel = t.status === 'assigned' ? (t.agent_name || 'Support Team') : null;
-    const pri = priorityOf(t.subject);
+    const pri = priorityFor(t);
     const waitRow = { waitingOnUs: t.status === 'waiting' || (t.status === 'assigned' && (t.admin_unread || 0) > 0), waitingSince: t.last_message_at };
     const wmin = waitMinutes(waitRow, now);
     const wlvl = slaLevel(wmin);
@@ -505,7 +532,14 @@ export default function AdminSupportChat() {
   const breaches = sorted.reduce((n, it) => n + (slaLevel(waitMinutes(it, now)) === 'breach' ? 1 : 0), 0);
   return (
     <div>
-      <PageHeader title="Support Inbox" subtitle="Every conversation in one place — dashboard chats and Tithi widget escalations." />
+      <PageHeader title="Support Inbox" subtitle="Every conversation in one place — dashboard chats and Tithi widget escalations."
+        actions={(
+          <button type="button" onClick={toggleMute} aria-pressed={muted}
+            aria-label={muted ? 'Unmute message sounds' : 'Mute message sounds'} title={muted ? 'Sounds off' : 'Sounds on'}
+            className="grid h-9 w-9 place-items-center rounded-lg border adm-border adm-t2 hover:border-maroon">
+            {muted ? <BellOff className="h-4 w-4" /> : <Bell className="h-4 w-4" />}
+          </button>
+        )} />
       {/* Underlined pill-tabs */}
       <div className="mb-3 flex flex-wrap items-center gap-5 border-b adm-border">
         {FILTERS.map((f) => (
