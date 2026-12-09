@@ -1,7 +1,7 @@
 // server/services/seo/seoCrawler.js
 const sm = require('../sitemapService');
 const { fetchUrl } = require('./seoFetch');
-const { parse } = require('./seoParse');
+const { parse, flattenJsonLd } = require('./seoParse');
 const { buildContext, runRules, runSiteRules } = require('./rules');
 const { prioritize } = require('./prioritize');
 const { score } = require('./healthScore');
@@ -71,7 +71,11 @@ async function crawlPrerendered(seed) {
       responseMs, contentType: 'text/html',
       title: args.title || null, metaDescription: args.description || null, canonical: args.canonical || null,
       robots, h1: [], headings: [],
-      links: { internal: [], external: [] }, images: [], jsonLd: args.jsonLd ? [args.jsonLd] : [],
+      links: { internal: [], external: [] }, images: [],
+      // Same scripts buildHtml() emits, flattened like seoParse does for live HTML: the
+      // prerender jsonLd is ONE { @graph: [...] } wrapper, and pushing it raw hid every
+      // Person/Service/Organization node (and their sameAs) from the rules + scorer.
+      jsonLd: flattenJsonLd([args.jsonLd, args.faqJsonLd, args.breadcrumbJsonLd]),
       wordCount: contentModel?.wordCount || 0, viewport: 'width=device-width,initial-scale=1', bodyCrawled: false, contentModel,
       indexable: m.status === 200 && !(robots && robots.includes('noindex')), fetchError: null,
     };
