@@ -7,13 +7,17 @@
  *
  * Guarantees:
  *   • Never throws — callers fire-and-forget from the admin request path.
- *   • At most one per thread per 10 minutes: the bell row's dedupe_key is the
- *     marker, keyed on a 10-minute bucket, so a burst of replies sends once.
+ *   • At most one per thread per 10-minute bucket: the bell row is inserted FIRST
+ *     and awaited, against the unique (user_id, dedupe_key) index — that insert is
+ *     the claim, so concurrent replies race safely and only the winner emails.
+ *     ponytail: fixed buckets, so replies straddling a boundary can send twice;
+ *     a rolling-window lookup fixes that if it ever matters.
  *   • Email carries a ~200-char preview only, never the whole thread.
  */
 
 const { supabaseAdmin } = require('../config/supabase');
-const { inAppNotify } = require('../utils/inAppNotify');
+const { broadcastTopic } = require('../utils/realtimeBroadcast');
+const { notifChannelTopic } = require('../utils/notifChannel');
 const NotificationEngine = require('./notificationEngine');
 
 const BUCKET_MS = 10 * 60 * 1000;
@@ -35,22 +39,20 @@ async function fanOut({ thread, event, dedupeKey, title, body, emailData }) {
   try {
     if (!thread?.user_id) return { sent: false, reason: 'no_user' };
 
-    const { data: existing } = await supabaseAdmin
-      .from('in_app_notifications').select('id')
-      .eq('user_id', thread.user_id).eq('dedupe_key', dedupeKey)
-      .limit(1).maybeSingle();
-    if (existing) return { sent: false, reason: 'deduped' };
+    const link = chatPath(thread);
+    const role = thread.participant_type === 'host' ? 'host' : 'guest';
+    const { error: claimError } = await supabaseAdmin.from('in_app_notifications').insert({
+      user_id: thread.user_id, role, type: event, title, body, link,
+      data: { thread_id: thread.id, reference: thread.reference }, dedupe_key: dedupeKey,
+    });
+    if (claimError) {
+      if (claimError.code === '23505') return { sent: false, reason: 'deduped' };
+      throw new Error(claimError.message);
+    }
+    broadcastTopic(notifChannelTopic(thread.user_id), 'notification', { role, type: event }); // live bell
 
     const { data: profile } = await supabaseAdmin
       .from('profiles').select('id, email, name').eq('id', thread.user_id).maybeSingle();
-
-    const link = chatPath(thread);
-    inAppNotify({
-      userId: thread.user_id,
-      role: thread.participant_type === 'host' ? 'host' : 'guest',
-      type: event, title, body, link, dedupeKey,
-      data: { thread_id: thread.id, reference: thread.reference },
-    });
 
     if (!profile?.email) return { sent: true, reason: 'no_email' };
 
