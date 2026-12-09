@@ -157,11 +157,12 @@ const transfer = async (req, res) => {
     if (thread.status === 'resolved') return res.status(409).json({ message: 'This conversation is resolved.' });
     const to = req.body?.adminId;
     const { data: target } = to
-      ? await supabaseAdmin.from('admin_users').select('id, email, name').eq('id', to).maybeSingle()
+      ? await supabaseAdmin.from('admin_users').select('id, email, name').eq('id', to).eq('is_active', true).maybeSingle()
       : { data: null };
     if (!target || target.id === thread.assigned_admin) return res.status(400).json({ message: 'Pick a different agent.' });
     const toName = personaFor(target.email, target.name);
-    const updated = await chat.assign(thread.id, target.id);
+    const updated = await chat.assign(thread.id, target.id, ['waiting', 'assigned']);
+    if (!updated) return res.status(409).json({ message: 'This conversation is resolved.' }); // resolved since we read it
     await chat.setAgentName(thread.id, toName);
     await softNote(thread.id, req, `Transferred from ${thread.agent_name || persona(req)} to ${toName}.`);
     res.json({ thread: { ...updated, agent_name: toName } });
@@ -177,7 +178,8 @@ const unassign = async (req, res) => {
     const thread = await chat.getThread(req.params.id);
     if (!thread) return res.status(404).json({ message: 'Thread not found' });
     if (thread.status !== 'assigned') return res.status(409).json({ message: 'This conversation is not assigned.' });
-    const updated = await chat.setStatus(thread.id, 'waiting', { assigned_admin: null, sla_waiting_since: new Date().toISOString() });
+    const updated = await chat.setStatus(thread.id, 'waiting', { assigned_admin: null, sla_waiting_since: new Date().toISOString() }, ['assigned']);
+    if (!updated) return res.status(409).json({ message: 'This conversation is not assigned.' }); // changed since we read it
     await softNote(thread.id, req, `Unassigned by ${persona(req)} — back in the queue.`);
     res.json({ thread: updated });
   } catch (e) { safeError(res, e); }

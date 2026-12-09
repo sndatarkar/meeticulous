@@ -2,14 +2,15 @@
 const mockAdmins = [
   { id: 'a1', email: 'durga@meeticulous.com', name: 'Durga Patil', is_active: true },
   { id: 'a2', email: 'sndatarkar@gmail.com', name: 'Shubham D', is_active: true },
+  { id: 'a3', email: 'old@meeticulous.com', name: 'Old', is_active: false },
 ];
 jest.mock('../../config/supabase', () => ({
   supabaseAdmin: { from: jest.fn(() => {
-    let id = null;
+    let id = null; let active = false;
     const c = {
       select: () => c,
-      eq: (col, v) => { if (col === 'id') id = v; return c; },
-      maybeSingle: () => Promise.resolve({ data: mockAdmins.find((a) => a.id === id) || null }),
+      eq: (col, v) => { if (col === 'id') id = v; if (col === 'is_active') active = v; return c; },
+      maybeSingle: () => Promise.resolve({ data: mockAdmins.find((a) => a.id === id && (!active || a.is_active)) || null }),
       then: (ok) => Promise.resolve({ data: mockAdmins.filter((a) => a.is_active) }).then(ok),
     };
     return c;
@@ -39,7 +40,7 @@ beforeEach(() => {
 test('transfer moves assignment, renames agent, posts a note, no intro', async () => {
   const res = mkRes();
   await transfer(req({ adminId: 'a2' }), res);
-  expect(chat.assign).toHaveBeenCalledWith('t1', 'a2');
+  expect(chat.assign).toHaveBeenCalledWith('t1', 'a2', ['waiting', 'assigned']);
   expect(chat.setAgentName).toHaveBeenCalledWith('t1', 'Shubham');
   expect(chat.postMessage).toHaveBeenCalledTimes(1);
   const m = chat.postMessage.mock.calls[0][0];
@@ -101,4 +102,29 @@ test('agents lists admin_users with persona names', async () => {
     { id: 'a1', email: 'durga@meeticulous.com', name: 'Durga' },
     { id: 'a2', email: 'sndatarkar@gmail.com', name: 'Shubham' },
   ] });
+});
+
+test('transfer refuses a deactivated admin', async () => {
+  const res = mkRes();
+  await transfer(req({ adminId: 'a3' }), res);
+  expect(res.status).toHaveBeenCalledWith(400);
+  expect(chat.assign).not.toHaveBeenCalled();
+});
+
+test('transfer: thread resolved between read and write -> 409, no note', async () => {
+  chat.assign.mockResolvedValue(null);
+  const res = mkRes();
+  await transfer(req({ adminId: 'a2' }), res);
+  expect(res.status).toHaveBeenCalledWith(409);
+  expect(chat.setAgentName).not.toHaveBeenCalled();
+  expect(chat.postMessage).not.toHaveBeenCalled();
+});
+
+test('unassign: thread resolved between read and write -> 409, no note', async () => {
+  chat.setStatus.mockResolvedValue(null);
+  const res = mkRes();
+  await unassign(req(), res);
+  expect(res.status).toHaveBeenCalledWith(409);
+  expect(chat.setStatus.mock.calls[0][3]).toEqual(['assigned']);
+  expect(chat.postMessage).not.toHaveBeenCalled();
 });
