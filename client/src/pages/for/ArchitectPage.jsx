@@ -57,6 +57,7 @@ import PageGuides from '../../components/common/PageGuides';
 import ForFaqIntro from '../../components/common/ForFaqIntro';
 
 const START = '/become-a-host';
+const START_PRO = '/become-a-host?plan=premium'; // Go Pro carries plan intent (B9)
 const LOGIN = '/login?as=host';
 
 /* ─────────────────────────────  CONTENT  ────────────────────────────── */
@@ -769,7 +770,7 @@ export default function ArchitectPage() {
                     <li key={f} className="flex items-start gap-2.5 text-sm text-white/85"><Check size={16} className="mt-0.5 shrink-0" style={{ color: 'var(--ca-accent)' }} /><span>{f}</span></li>
                   ))}
                 </ul>
-                <Link to={START} className="relative mt-7 inline-flex w-full items-center justify-center gap-2 rounded-full px-6 py-3.5 text-sm font-semibold text-[color:var(--ca-ink)] transition-all hover:brightness-95 hover:no-underline" style={{ background: '#fff' }}>
+                <Link to={START_PRO} className="relative mt-7 inline-flex w-full items-center justify-center gap-2 rounded-full px-6 py-3.5 text-sm font-semibold text-[color:var(--ca-ink)] transition-all hover:brightness-95 hover:no-underline" style={{ background: '#fff' }}>
                   Go Pro <ArrowRight size={15} />
                 </Link>
               </div>
