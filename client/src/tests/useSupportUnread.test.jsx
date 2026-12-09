@@ -5,15 +5,15 @@ import useSupportUnread from '../hooks/useSupportUnread';
 const { api } = vi.hoisted(() => ({ api: { getSupportUnread: vi.fn() } }));
 
 vi.mock('../services/api', () => ({ getSupportUnread: api.getSupportUnread }));
-const { channelSpy } = vi.hoisted(() => ({ channelSpy: vi.fn() }));
+const { channelSpy, removeSpy } = vi.hoisted(() => ({ channelSpy: vi.fn(), removeSpy: vi.fn() }));
 vi.mock('../services/supabaseClient', () => ({
   getRealtime: vi.fn(() => Promise.resolve({
     channel: (name) => { channelSpy(name); const c = { on: () => c, subscribe: () => c }; return c; },
-    removeChannel: vi.fn(),
+    removeChannel: removeSpy,
   })),
 }));
 
-beforeEach(() => { api.getSupportUnread.mockReset(); channelSpy.mockReset(); });
+beforeEach(() => { api.getSupportUnread.mockReset(); channelSpy.mockReset(); removeSpy.mockReset(); });
 
 describe('useSupportUnread', () => {
   it('returns the server unread count', async () => {
@@ -49,5 +49,36 @@ describe('useSupportUnread', () => {
     await waitFor(() => expect(result.current).toBe(3));
     await waitFor(() => expect(channelSpy).toHaveBeenCalledWith('support:thread:t2'));
     expect(channelSpy).toHaveBeenCalledTimes(2);
+    await waitFor(() => expect(removeSpy).toHaveBeenCalledTimes(1));
+  });
+
+  it('schedules no timer: no refetch after 5 minutes', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: false });
+    try {
+      api.getSupportUnread.mockResolvedValue({ data: { count: 1, thread_id: 't1' } });
+      renderHook(() => useSupportUnread());
+      await act(async () => { await vi.advanceTimersByTimeAsync(5 * 60 * 1000); });
+      expect(api.getSupportUnread).toHaveBeenCalledTimes(1);
+    } finally { vi.useRealTimers(); }
+  });
+
+  it('refetches when the tab becomes visible', async () => {
+    api.getSupportUnread.mockResolvedValue({ data: { count: 1, thread_id: 't1' } });
+    renderHook(() => useSupportUnread());
+    await waitFor(() => expect(api.getSupportUnread).toHaveBeenCalledTimes(1));
+    act(() => document.dispatchEvent(new Event('visibilitychange')));
+    await waitFor(() => expect(api.getSupportUnread).toHaveBeenCalledTimes(2));
+  });
+
+  it('ignores a stale out-of-order response', async () => {
+    let first;
+    api.getSupportUnread
+      .mockImplementationOnce(() => new Promise((res) => { first = res; }))
+      .mockResolvedValue({ data: { count: 5, thread_id: 't1' } });
+    const { result } = renderHook(() => useSupportUnread());
+    act(() => window.dispatchEvent(new Event('support:unread-changed')));
+    await waitFor(() => expect(result.current).toBe(5));
+    await act(async () => { first({ data: { count: 1, thread_id: 't1' } }); });
+    expect(result.current).toBe(5);
   });
 });
