@@ -334,7 +334,7 @@ export default function LawyersPage() {
   };
 
   return (
-    <main className="overflow-x-clip bg-white text-[color:var(--ca-ink)]" style={styleVars} id="top">
+    <div className="overflow-x-clip bg-white text-[color:var(--ca-ink)]" style={styleVars} id="top">
       <Seo
         title={seo.title}
         description={seo.description}
@@ -797,6 +797,6 @@ export default function LawyersPage() {
           </div>
         </div>
       </footer>
-    </main>
+    </div>
   );
 }

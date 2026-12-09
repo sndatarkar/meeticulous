@@ -5,15 +5,10 @@ import toast, { Toaster } from 'react-hot-toast';
 import Navbar from './components/common/Navbar';
 import Footer from './components/common/Footer';
 import PageGuides, { GUIDES_IN_PAGE } from './components/common/PageGuides';
-import DashboardLayout from './components/common/DashboardLayout';
-import DashboardLayoutV2 from './components/common/DashboardLayoutV2';
-import OverviewLayout from './components/common/OverviewLayout';
 import useFeatureFlags from './hooks/useFeatureFlags';
-import AdminLayout from './components/common/AdminLayout';
 import ProtectedRoute from './components/common/ProtectedRoute';
 import HostRoute from './components/common/HostRoute';
 import GuestRoute from './components/common/GuestRoute';
-import GuestLayout from './components/common/GuestLayout';
 import AnalyticsBridge from './components/common/AnalyticsBridge';
 import ConsentBanner from './components/common/ConsentBanner';
 import ScrollToTop from './components/common/ScrollToTop';
@@ -39,6 +34,15 @@ import lazyWithRetry from './utils/lazyWithRetry';
 // fresh build — instead of throwing an unrecoverable white screen.
 const lazy = lazyWithRetry;
 
+// Signed-in shells (host / admin / guest) are lazy too: public visitors never
+// render them, so they stay out of the public entry bundle. They suspend into
+// the route-level <Suspense> below like every lazy page.
+const DashboardLayout = lazy(() => import('./components/common/DashboardLayout'));
+const DashboardLayoutV2 = lazy(() => import('./components/common/DashboardLayoutV2'));
+const OverviewLayout = lazy(() => import('./components/common/OverviewLayout'));
+const AdminLayout = lazy(() => import('./components/common/AdminLayout'));
+const GuestLayout = lazy(() => import('./components/common/GuestLayout'));
+
 // Bottom-right floating circle: re-opens the cookie/consent banner. It replaced
 // the Bolt (now Tithi) support-chat launcher site-wide (owner request 2026-10-31).
 // Exception: the Help pages mount the Tithi widget in that same corner instead,
@@ -49,7 +53,7 @@ const HELP_PAGE = /^\/help(\/|$)/;
 const OpeningTakeover = lazy(() => import('./components/opening/OpeningTakeover'));
 
 // ── Route-level lazy loading ──────────────────────────────────────────────────
-// Layout / guard components stay eager (always needed, small).
+// Guard components stay eager (always needed, small); layouts are lazy (above).
 // Every page component is lazy — only downloaded when the route is visited.
 
 // Public pages
@@ -712,6 +716,10 @@ function App() {
         <ConsentBanner variant={location.pathname.startsWith('/lp') ? 'slim' : 'full'} />
       )}
       {!hideNavbar && <Navbar compact={serviceChrome} />}
+      {/* The ONE <main> landmark for every route (pages and shells render <div>s);
+          the Navbar's skip link targets it. Always rendered, never swapped by
+          route, so the route tree never remounts when the chrome changes. */}
+      <main id="content" tabIndex={-1} className="outline-none">
       <Suspense fallback={<PageLoader />}>
         <Routes>
           {/* Public */}
@@ -1178,6 +1186,7 @@ function App() {
           <Route path="*" element={<ErrorPage code={404} />} />
         </Routes>
       </Suspense>
+      </main>
       {!GUIDES_IN_PAGE.test(location.pathname) && <PageGuides pathname={location.pathname} />}
       {/* The product/service chrome drops only the default footer: a not-found
           state's minimal footer (useMinimalFooter) still renders there. */}

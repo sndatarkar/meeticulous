@@ -53,7 +53,7 @@ const ResetPassword = () => {
         subtitle="Enter the 6-digit code from your email and choose a new password — then you’re back in."
         points={["Secure reset", "Code expires in 10 min", "8+ chars, 1 upper, 1 number"]}
       />
-      <main className="relative z-10 flex flex-col items-center justify-center overflow-y-auto px-5 py-4">
+      <div className="relative z-10 flex flex-col items-center justify-center overflow-y-auto px-5 py-4">
       <div className="w-full max-w-md p-6 sm:p-8">
         <img src="/brand/ee-rounded-primary.svg" alt="Meeticulous" className="mb-5 h-11 w-11 lg:hidden" />
         <h1 className="font-display text-maroon text-2xl font-bold mb-2">Reset password</h1>
@@ -132,7 +132,7 @@ const ResetPassword = () => {
           </Link>
         </p>
       </div>
-      </main>
+      </div>
     </div>
   );
 };

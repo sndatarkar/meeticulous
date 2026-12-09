@@ -338,7 +338,7 @@ export default function NotificationsFeature() {
   });
 
   return (
-    <main className="feature-page-dark overflow-x-clip bg-[#241B33] text-cream">
+    <div className="feature-page-dark overflow-x-clip bg-[#241B33] text-cream">
       <Seo
         title={seo.title}
         description={seo.description}
@@ -606,6 +606,6 @@ export default function NotificationsFeature() {
         />
       </section>
 
-    </main>
+    </div>
   );
 }

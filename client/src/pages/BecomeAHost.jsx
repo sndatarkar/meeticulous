@@ -78,7 +78,7 @@ const BecomeAHost = () => {
       <AuthBrandPanel />
 
       {/* ── RIGHT · signup card ──────────────────────────────────────────────── */}
-      <main className="relative z-10 flex flex-col items-center justify-center overflow-y-auto px-5 py-4">
+      <div className="relative z-10 flex flex-col items-center justify-center overflow-y-auto px-5 py-4">
         <div className="w-full max-w-lg p-5 text-center sm:p-7">
           <Link to="/" aria-label="Meeticulous — home" className="inline-block lg:hidden">
             <Logo className="mx-auto h-12 w-12" />
@@ -143,7 +143,7 @@ const BecomeAHost = () => {
             <Link to="/login?as=host" className="font-semibold text-primary hover:underline">Log in</Link>
           </p>
         </div>
-      </main>
+      </div>
     </div>
   );
 };

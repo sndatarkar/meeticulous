@@ -29,7 +29,7 @@ const HelpDoc = () => {
   ];
 
   return (
-    <main className="min-h-screen" style={{ background: '#F8FAFC' }}>
+    <div className="min-h-screen" style={{ background: '#F8FAFC' }}>
       <Seo
         title={`${doc.title} — Help — Meeticulous`}
         description={description}
@@ -75,7 +75,7 @@ const HelpDoc = () => {
           </p>
         </div>
       </div>
-    </main>
+    </div>
   );
 };
 

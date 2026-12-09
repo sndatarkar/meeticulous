@@ -411,7 +411,7 @@ export default function BookingPagesFeature() {
   });
 
   return (
-    <main className="feature-page-dark overflow-x-clip text-ink" style={{ background: CREAM, color: INK }}>
+    <div className="feature-page-dark overflow-x-clip text-ink" style={{ background: CREAM, color: INK }}>
       <Seo
         title={seo.title}
         description={seo.description}
@@ -652,6 +652,6 @@ export default function BookingPagesFeature() {
         />
       </section>
 
-    </main>
+    </div>
   );
 }

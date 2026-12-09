@@ -187,9 +187,9 @@
   },
   "components/common/Navbar.jsx": {
     "colour": 2,
-    "offPalette": 115,
+    "offPalette": 116,
     "radius": 1,
-    "shadow": 3
+    "shadow": 4
   },
   "components/common/NotificationParts.jsx": {
     "radius": 8

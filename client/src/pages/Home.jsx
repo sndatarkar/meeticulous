@@ -537,7 +537,7 @@ const Home = () => {
   const tOffset = tW ? (tW - tCardW) / 2 - activeT * (tCardW + T_GAP) : 0;
 
   return (
-    <main id="top" className="home-wide overflow-x-clip bg-white text-ink">
+    <div id="top" className="home-wide overflow-x-clip bg-white text-ink">
       <Seo
         title="Appointment Booking Software for Creators, Pros & Bros — Meeticulous"
         description="Meeticulous is appointment booking software for creators, consultants, coaches, freelancers and fitness trainers. One link handles scheduling, upfront UPI payments and WhatsApp reminders — clients book and pay themselves. Free to start, built for India."
@@ -991,7 +991,7 @@ const Home = () => {
         </div>
       </section>
 
-    </main>
+    </div>
   );
 };
 

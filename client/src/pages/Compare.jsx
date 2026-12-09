@@ -68,7 +68,7 @@ export default function Compare() {
   ];
 
   return (
-    <main className="bg-canvas">
+    <div className="bg-canvas">
       <Seo
         title={TITLE}
         description={DESCRIPTION}
@@ -209,6 +209,6 @@ export default function Compare() {
           </p>
         </div>
       </section>
-    </main>
+    </div>
   );
 }

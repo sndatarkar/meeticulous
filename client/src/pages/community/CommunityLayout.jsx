@@ -152,7 +152,7 @@ export default function CommunityLayout({ active, onCompose, aside, children }) 
   }, []);
 
   return (
-    <main className={`min-h-screen overflow-x-hidden bg-cream ${v2 ? 'community-v2 pb-[calc(6rem+env(safe-area-inset-bottom,0px))]' : 'pb-16'}`}>
+    <div className={`min-h-screen overflow-x-hidden bg-cream ${v2 ? 'community-v2 pb-[calc(6rem+env(safe-area-inset-bottom,0px))]' : 'pb-16'}`}>
       {v2 && (
         <header
           className="sticky top-0 z-40 flex items-center justify-between border-b border-line bg-white px-4 py-1.5 lg:hidden"
@@ -433,7 +433,7 @@ export default function CommunityLayout({ active, onCompose, aside, children }) 
       )}
 
       {v2 && <ProfileDrawer open={drawerOpen} onClose={() => setDrawerOpen(false)} user={user} />}
-    </main>
+    </div>
   );
 }
 

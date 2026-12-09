@@ -129,7 +129,7 @@ export default function OpeningCeremony({ status: statusProp, embedded = false, 
 
   if (status.state === 'pending') {
     return (
-      <main className={stageCls}>{CloseBtn}
+      <div className={stageCls}>{CloseBtn}
         <div className="op-rise text-center">
           <LogoTile />
           <p className="mt-5 font-heading text-xs font-bold uppercase tracking-[.2em] text-primary">The grand opening</p>
@@ -137,12 +137,12 @@ export default function OpeningCeremony({ status: statusProp, embedded = false, 
           <p className="mx-auto mt-4 max-w-md text-white/70">Come back to cut the ribbon and put your name in stone — forever.</p>
           <Countdown to={status.opens_at} prefix="Opens in" />
         </div>
-      </main>
+      </div>
     );
   }
   if (status.state === 'closed' || status.state === 'error') {
     return (
-      <main className={stageCls}>{CloseBtn}
+      <div className={stageCls}>{CloseBtn}
         <div className="op-rise text-center">
           <LogoTile />
           <h1 className="mt-6 font-heading text-3xl font-extrabold text-white sm:text-5xl">The doors are open.</h1>
@@ -151,12 +151,12 @@ export default function OpeningCeremony({ status: statusProp, embedded = false, 
             See the Inaugurators <ArrowRight size={18} />
           </Link>
         </div>
-      </main>
+      </div>
     );
   }
 
   return (
-    <main className={stageCls}>{CloseBtn}
+    <div className={stageCls}>{CloseBtn}
       {(phase === 'reveal' || phase === 'capture') && <ConfettiStorm />}
       <div className="relative z-10 w-full max-w-xl px-1 text-center">
 
@@ -269,6 +269,6 @@ export default function OpeningCeremony({ status: statusProp, embedded = false, 
           </div>
         )}
       </div>
-    </main>
+    </div>
   );
 }

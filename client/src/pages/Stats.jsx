@@ -41,7 +41,7 @@ const Stats = () => (
       ]}
     />
 
-    <main className="mx-auto max-w-4xl px-5 py-14 sm:px-8">
+    <div className="mx-auto max-w-4xl px-5 py-14 sm:px-8">
       <nav className="mb-6 text-sm text-neutral-500">
         <Link to="/" className="hover:text-ink">Home</Link> <span aria-hidden>→</span> By the numbers
       </nav>
@@ -86,7 +86,7 @@ const Stats = () => (
           Press kit
         </Link>
       </div>
-    </main>
+    </div>
   </div>
 );
 

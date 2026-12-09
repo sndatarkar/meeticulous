@@ -313,7 +313,7 @@ export default function CalendlyAlternative() {
   }, []);
 
   return (
-    <main className={`overflow-x-clip bg-[color:var(--lg-paper)] ${INK}`} style={PALETTE}>
+    <div className={`overflow-x-clip bg-[color:var(--lg-paper)] ${INK}`} style={PALETTE}>
       <Seo
         title={SEO_TITLE}
         description={SEO_DESC}
@@ -553,6 +553,6 @@ export default function CalendlyAlternative() {
           </div>
         </div>
       </section>
-    </main>
+    </div>
   );
 }
