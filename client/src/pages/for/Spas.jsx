@@ -254,8 +254,8 @@ export default function Spas() {
 
   const canonical = `${SITE_URL}/for/spa`;
   const seo = {
-    title: 'Appointment Booking Software for Spas & Wellness Centres | Meeticulous',
-    description: 'Meeticulous is appointment booking software for spas and wellness centres in India. Let guests book massages, facials and spa treatments online — advance payments, WhatsApp reminders, 0% commission on Pro. Start free.',
+    title: 'Appointment Booking for Spas & Wellness | Meeticulous',
+    description: 'Appointment booking software for spas and wellness centres in India. Guests book massages and treatments online, advance payments. 0% commission on Pro.',
     keywords: 'spa appointment booking software, wellness centre booking system india, book spa treatment online, massage booking software, spa scheduling app india, wellness spa booking page',
     ogTitle: 'The calm you sell — starting at your spa booking page.',
     ogDescription: 'Guests book massages, facials and spa journeys, pay an advance and get WhatsApp reminders — automatically. A serene booking page for spas and wellness centres in India. Free forever, no card required.',

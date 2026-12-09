@@ -237,8 +237,8 @@ export default function GeneralPhysicians() {
 
   const canonical = `${SITE_URL}/for/doctors`;
   const seo = {
-    title: 'Appointment Booking Software for Doctors & Clinics | Meeticulous',
-    description: 'Meeticulous is appointment booking software for doctors, general physicians and clinics in India. Let patients book consultations online — fees collected upfront, WhatsApp reminders, tele-medicine, 0% commission on Pro. Start free.',
+    title: 'Appointment Booking for Doctors & Clinics | Meeticulous',
+    description: 'Appointment booking software for doctors, general physicians and clinics in India. Patients book online, fees upfront. 0% commission on Pro. Start free.',
     keywords: 'appointment booking software for doctors, clinic scheduling software india, book doctor appointment online, general physician booking page, tele-medicine appointment booking, clinic appointment system india',
     ogTitle: 'Book More Consultations — Appointment Software for Clinics',
     ogDescription: 'Patients book consultations, pay upfront over UPI and get WhatsApp reminders — automatically. A clean booking page for doctors and clinics in India. Free forever, no card required.',
