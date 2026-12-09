@@ -54,6 +54,7 @@ import ToolLogo from './toolLogos';
 import razorpayLogo from '../enterprise-v2/assets/logo/razorpay.png';
 import OperatorCredit from '../../components/common/OperatorCredit';
 import PageGuides from '../../components/common/PageGuides';
+import PageByline from '../../components/common/PageByline';
 import ForFaqIntro from '../../components/common/ForFaqIntro';
 
 const START = '/become-a-host';      // real host signup funnel
@@ -249,8 +250,8 @@ export default function Physiotherapists() {
 
   const canonical = `${SITE_URL}/for/physiotherapists`;
   const seo = {
-    title: 'Appointment Booking Software for Physiotherapists & Rehab Centres | Meeticulous',
-    description: 'Meeticulous is appointment booking software for physiotherapists and rehab centres in India. Let patients book sessions online — fees collected upfront, WhatsApp reminders, tele-rehab, 0% commission on Pro. Start free.',
+    title: 'Appointment Booking for Physiotherapists | Meeticulous',
+    description: 'Appointment booking software for physiotherapists and rehab centres in India. Patients book sessions online, fees upfront. 0% commission on Pro. Start free.',
     keywords: 'appointment booking software for physiotherapists, physiotherapy clinic scheduling software india, book physio session online, rehab centre appointment booking, physiotherapist booking page, tele-rehab scheduling',
     ogTitle: 'Keep Patients Moving — Booking Software for Physiotherapists',
     ogDescription: 'Patients book physiotherapy sessions, pay upfront over UPI and get WhatsApp reminders — automatically. A clean booking page for physiotherapists and rehab centres in India. Free forever, no card required.',
@@ -723,6 +724,7 @@ export default function Physiotherapists() {
       </section>
 
       {/* ═══════════════ 12 · FAQ (two-column) ═══════════════ */}
+      <PageByline />
       <PageGuides />
 
       <section id="faq" className="px-5 py-20 sm:px-8 lg:py-28">
