@@ -4,12 +4,15 @@
 // shared ErrorLayout, wires the single CTA to its action, and logs the visit for
 // analytics. New error pages need a catalog entry + a <Route> — never a new
 // component. Unknown codes fall back to 500 (see getErrorEntry).
+//
+// A page with better context may override the copy and the CTA target
+// (e.g. a closed job role → "Back to Careers"); layout, art and noindex stay.
 import { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import ErrorLayout from '../components/error/ErrorLayout';
 import { getErrorEntry, ACTIONS } from '../config/errorCatalog';
 
-export default function ErrorPage({ code = 404 }) {
+export default function ErrorPage({ code = 404, title, message, ctaLabel, ctaTo }) {
   const navigate = useNavigate();
   const entry = getErrorEntry(code);
 
@@ -32,6 +35,7 @@ export default function ErrorPage({ code = 404 }) {
   }, [code]);
 
   const runAction = () => {
+    if (ctaTo) { navigate(ctaTo); return; }
     switch (entry.cta.action) {
       case ACTIONS.BACK:
         // Go back if there's somewhere to go; otherwise home.
@@ -60,14 +64,12 @@ export default function ErrorPage({ code = 404 }) {
   return (
     <ErrorLayout
       eyebrow={isNumeric ? `Error ${code}` : undefined}
-      title={entry.title}
-      message={entry.message}
-      art={entry.art}
-      image={entry.image}
-      showSearch={Boolean(entry.image)}
-      primaryLabel={entry.cta.label}
+      title={title ?? entry.title}
+      message={message ?? entry.message}
+      // The wordmark already goes home, so a plain 'Go Home' button is dropped.
+      primaryLabel={ctaLabel ?? (entry.cta.action === ACTIONS.HOME ? undefined : entry.cta.label)}
       onPrimary={runAction}
-      seoTitle={`${isNumeric ? `${code} — ` : ''}${entry.title} · Meeticulous`}
+      seoTitle={`${isNumeric ? `${code} — ` : ''}${title ?? entry.title} · Meeticulous`}
     />
   );
 }

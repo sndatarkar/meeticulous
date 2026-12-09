@@ -5,6 +5,7 @@ import { crmListFollowUps, crmCompleteFollowUp } from '../../../services/api';
 import { relTime } from './salesConstants';
 import toast from 'react-hot-toast';
 import { SkeletonRows } from '../../../components/admin/ui/Skeleton';
+import { toastError } from '../../../utils/toastError';
 
 export default function SalesFollowUps() {
   const [items, setItems] = useState([]);
@@ -17,7 +18,7 @@ export default function SalesFollowUps() {
 
   useEffect(() => { load(); }, []);
 
-  const done = async (id) => { try { await crmCompleteFollowUp(id); toast.success('Done'); load(); } catch { toast.error('Failed'); } };
+  const done = async (id) => { try { await crmCompleteFollowUp(id); toast.success('Done'); load(); } catch (err) { toastError(err, 'That didn’t go through. Please try again.'); } };
 
   const now = Date.now();
   const dayEnd = new Date(new Date().setHours(23, 59, 59)).getTime();

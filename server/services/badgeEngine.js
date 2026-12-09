@@ -100,6 +100,23 @@ const evaluateBadge = (snapshot, badge, rules) => {
     : groupResults.every(Boolean);
 };
 
+/**
+ * Login email + verified business email (v3.241). Before v3.241 the business
+ * columns are missing: fall back to the login email alone.
+ */
+const loadProfileEmails = async (ids) => {
+  const full = await supabaseAdmin.from('profiles')
+    .select('id, email, business_email, business_email_verified_at').in('id', ids);
+  if (full.error && isMissingColumn(full.error)) {
+    return supabaseAdmin.from('profiles').select('id, email').in('id', ids);
+  }
+  return full;
+};
+
+/** Own-domain login email, or a business email the host proved by code. */
+const hasCustomDomainEmail = (p) => !!p && (isCustomDomainEmail(p.email)
+  || (!!p.business_email_verified_at && isCustomDomainEmail(p.business_email)));
+
 /** Load metric snapshots — all vendors or a specific set (one query). */
 const loadSnapshots = async (vendorIds = null) => {
   let q = supabaseAdmin.from('vendor_metrics').select('*');
@@ -119,7 +136,7 @@ const enrichSnapshots = async (snaps) => {
   const ids = snaps.map((s) => s.vendor_id);
   const since = new Date(Date.now() - HOST_CANCEL_WINDOW_DAYS * 864e5).toISOString();
   const [emails, reviews, cancels, ratings] = await Promise.all([
-    supabaseAdmin.from('profiles').select('id, email').in('id', ids),
+    loadProfileEmails(ids),
     supabaseAdmin.from('platform_reviews').select('user_id')
       .in('user_id', ids).eq('status', 'approved').eq('consent_public', true),
     supabaseAdmin.from('bookings').select('host_id')
@@ -153,11 +170,11 @@ const enrichSnapshots = async (snaps) => {
   if (!cancels.error) for (const b of cancels.data || []) hostCancels.set(b.host_id, (hostCancels.get(b.host_id) || 0) + 1);
   if (emails.error) throw new Error(`profiles email read failed: ${emails.error.message}`);
   if (reviews.error) throw new Error(`platform_reviews read failed: ${reviews.error.message}`);
-  const emailById = new Map((emails.data || []).map((p) => [p.id, p.email]));
+  const profById = new Map((emails.data || []).map((p) => [p.id, p]));
   const featured = new Set((reviews.data || []).map((r) => r.user_id));
   return snaps.map((s) => ({
     ...s,
-    has_custom_domain_email: isCustomDomainEmail(emailById.get(s.vendor_id)) ? 1 : 0,
+    has_custom_domain_email: hasCustomDomainEmail(profById.get(s.vendor_id)) ? 1 : 0,
     featured_testimonial: featured.has(s.vendor_id) ? 1 : 0,
     ...ratingStats(s.vendor_id),
     ...(!cancels.error && { host_cancellations_90d: hostCancels.get(s.vendor_id) || 0 }),
@@ -274,5 +291,5 @@ const previewRuleSet = async (badgeLike, rules) => {
 module.exports = {
   METRIC_FIELDS, OPERATORS,
   evaluateRule, evaluateBadge,
-  loadSnapshots, evaluate, previewRuleSet, isCustomDomainEmail, RECENT_REVIEWS, HOST_CANCEL_WINDOW_DAYS,
+  loadSnapshots, evaluate, previewRuleSet, isCustomDomainEmail, hasCustomDomainEmail, RECENT_REVIEWS, HOST_CANCEL_WINDOW_DAYS,
 };

@@ -2,15 +2,14 @@
 // ErrorPage render, the unknown-code fallback, and the Offline page. Analytics is
 // mocked so the dynamic import in ErrorPage's effect can't pull the real adapters.
 import { describe, it, expect, vi } from 'vitest';
-import { render, screen, fireEvent, render as rtlRender } from '@testing-library/react';
-import { MemoryRouter, useLocation } from 'react-router-dom';
+import { render, screen } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
 
 vi.mock('../services/analytics', () => ({ analytics: { track: vi.fn() } }));
 vi.mock('../services/analytics/events', () => ({ EVENTS: { ERROR_PAGE_VIEWED: 'error_page_viewed' } }));
 
 import ErrorPage from '../pages/ErrorPage';
 import Offline from '../pages/Offline';
-import ErrorIllustration from '../components/error/ErrorIllustration';
 import { ERROR_CATALOG, ACTIONS, getErrorEntry, FALLBACK_CODE } from '../config/errorCatalog';
 
 const renderAt = (ui) => render(<MemoryRouter>{ui}</MemoryRouter>);
@@ -44,13 +43,16 @@ describe('ErrorPage renders from config', () => {
     renderAt(<ErrorPage code={404} />);
     // #984 flat redesign dropped the "Error 404" eyebrow — title + CTA are the page now.
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('This page pulled a vanishing act');
-    expect(screen.getByRole('button', { name: 'Go Home' })).toBeInTheDocument();
+    // no Go Home button: the wordmark is the way home
+    expect(screen.queryByRole('button', { name: 'Go Home' })).toBeNull();
   });
 
-  it('renders inline line-art (no CDN image) for the 404 page', () => {
+  it('404 is the game page: no illustration, no search, a person to write to', () => {
     const { container } = renderAt(<ErrorPage code={404} />);
     expect(container.querySelector('img.bas-error-art')).toBeNull();
-    expect(container.querySelector('svg')).toBeTruthy();
+    expect(screen.getByRole('group', { name: 'e-tac-toe board' })).toBeInTheDocument();
+    expect(screen.queryByLabelText('Search Meeticulous')).toBeNull();
+    expect(screen.getByRole('link', { name: 'team@meeticulous.com' })).toHaveAttribute('href', 'mailto:team@meeticulous.com');
   });
 
   it('renders the 403 access-denied CTA', () => {
@@ -68,7 +70,7 @@ describe('Offline page', () => {
   it('renders the offline title and a connection status', () => {
     renderAt(<Offline />);
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe("You're offline");
-    expect(screen.getByRole('status')).toBeInTheDocument();
+    expect(screen.getByText(/Waiting for a connection|Back online/)).toHaveAttribute('role', 'status');
   });
 });
 
@@ -83,45 +85,13 @@ describe('404/410 catalog entries', () => {
   });
 });
 
-describe('ErrorIllustration image mode', () => {
-  it('ignores image mode and still renders line-art', () => {
-    const { container } = rtlRender(<ErrorIllustration art="lost" image />);
-    expect(container.querySelector('img')).toBeNull();
-    expect(container.querySelector('svg')).toBeTruthy();
-  });
-  it('renders the SVG (no img) when image is not set', () => {
-    const { container } = rtlRender(<ErrorIllustration art="lost" />);
-    expect(container.querySelector('img')).toBeNull();
-    expect(container.querySelector('svg')).toBeTruthy();
-  });
-});
-
-describe('lost-page search box', () => {
-  const withLocation = (ui) => {
-    let loc;
-    const Probe = () => { loc = useLocation(); return null; };
-    render(<MemoryRouter>{ui}<Probe /></MemoryRouter>);
-    return () => loc;
-  };
-
-  it('shows a search box on 404 and routes to /explore with the query', () => {
-    const getLoc = withLocation(<ErrorPage code={404} />);
-    const input = screen.getByLabelText('Search Meeticulous');
-    fireEvent.change(input, { target: { value: 'yoga coach' } });
-    fireEvent.submit(input.closest('form'));
-    expect(getLoc().pathname).toBe('/explore');
-    expect(getLoc().search).toBe(`?q=${encodeURIComponent('yoga coach')}`);
-  });
-
-  it('empty submit just opens /explore', () => {
-    const getLoc = withLocation(<ErrorPage code={404} />);
-    fireEvent.submit(screen.getByLabelText('Search Meeticulous').closest('form'));
-    expect(getLoc().pathname).toBe('/explore');
-    expect(getLoc().search).toBe('');
-  });
-
-  it('does NOT show the search box on a non-lost page (500)', () => {
-    render(<MemoryRouter><ErrorPage code={500} /></MemoryRouter>);
-    expect(screen.queryByLabelText('Search Meeticulous')).toBeNull();
+describe('e-tac-toe on the error page', () => {
+  it('shows the board: 9 playable cells, the outside ring locked for the guest', () => {
+    renderAt(<ErrorPage code={404} />);
+    const board = screen.getByRole('group', { name: 'e-tac-toe board' });
+    const cells = board.querySelectorAll('button');
+    expect(cells).toHaveLength(21);
+    expect([...cells].filter((b) => !b.disabled)).toHaveLength(9);
+    expect(screen.getByRole('status').textContent).toMatch(/^Your move\./);
   });
 });

@@ -16,6 +16,8 @@ import toast from 'react-hot-toast';
 import { useAuth } from '../context/AuthContext';
 import { crmGetCustomer, crmGetNotes, crmAddNote, crmDeleteNote, svcGetAll } from '../services/api';
 import { ErrorState, Skeleton } from '../components/dashboard/ui';
+import ErrorPage from './ErrorPage';
+import { privateErrorCode } from '../utils/fetchError';
 import {
   Avatar, InsightBand, Panel, StatusPill, Tile, WhatsAppIcon, cn, fmtDayFull, inr,
 } from '../components/dashboard/ui/v2';
@@ -260,6 +262,7 @@ const ClientDetail = () => {
       })
       .catch((err) => {
         if (err.response?.status === 403 && err.response?.data?.upgrade_required) setStatus('gated');
+        else if (privateErrorCode(err) === 403) setStatus('forbidden');
         else setStatus(err.response?.status === 404 ? 'missing' : 'error');
       });
   }, [id]);
@@ -295,6 +298,8 @@ const ClientDetail = () => {
       </div>
     );
   }
+
+  if (status === 'forbidden') return <ErrorPage code={403} />;
 
   if (status !== 'ready') {
     const missing = status === 'missing';

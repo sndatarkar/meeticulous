@@ -17,6 +17,7 @@ import GiftedProCard from "../components/dashboard/GiftedProCard";
 import PlanComparison from "../components/pricing/PlanComparison";
 import { DEFAULT_THEME_COLOR } from '../utils/themeUtils';
 import { validPlan, clearPlanIntent } from '../utils/planIntent';
+import { toastError } from '../utils/toastError';
 
 const GST_RATE = 0.18; // display only — server is authoritative
 const inr = (n) => `₹${Number(n || 0).toLocaleString("en-IN")}`;
@@ -169,7 +170,7 @@ const UpgradePlan = ({ embedded = false } = {}) => {
       };
       new window.Razorpay(options).open();
     } catch (err) {
-      toast.error(err.response?.data?.message || "Failed to start subscription");
+      toastError(err, "Failed to start subscription");
     } finally {
       setPaying(null);
     }
@@ -183,7 +184,7 @@ const UpgradePlan = ({ embedded = false } = {}) => {
       updateUser({ subscription_status: "cancelled" });
       toast.success(data.message || "Subscription cancelled");
     } catch (err) {
-      toast.error(err.response?.data?.message || "Cancel failed");
+      toastError(err, "Cancel failed");
     } finally {
       setCancelling(false);
     }

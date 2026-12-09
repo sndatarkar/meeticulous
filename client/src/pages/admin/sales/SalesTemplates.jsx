@@ -5,6 +5,7 @@ import MeetDropdown from '../../../components/ui/MeetDropdown';
 import toast from 'react-hot-toast';
 import { confirmDialog } from '../../../components/admin/ui/ConfirmDialog';
 import { SkeletonRows } from '../../../components/admin/ui/Skeleton';
+import { toastError } from '../../../utils/toastError';
 
 const CATEGORIES = ['first_outreach', 'follow_up', 'demo', 'trial', 'activation', 'payment', 'winback', 'announcement', 'custom'];
 
@@ -22,7 +23,7 @@ export default function SalesTemplates() {
 
   const del = async (id) => {
     if (!await confirmDialog('Remove this template from the picker?')) return;
-    try { await crmDeleteTemplate(id); load(); } catch { toast.error('Failed'); }
+    try { await crmDeleteTemplate(id); load(); } catch (err) { toastError(err, 'That didn’t go through. Please try again.'); }
   };
 
   const wa = templates.filter((t) => t.channel === 'whatsapp');
