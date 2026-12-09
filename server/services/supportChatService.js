@@ -140,6 +140,19 @@ async function getOpenThread({ userId, guestPhone } = {}) {
   return (data && data[0]) || null;
 }
 
+// Badge summary (audit B10): unread replies summed across EVERY topic the caller owns.
+// thread_id = newest topic that has unread (what the client's Realtime channel follows),
+// else the newest topic, else null.
+async function unreadSummary({ userId, guestPhone } = {}) {
+  let q = supabaseAdmin.from('support_threads').select('id, user_unread, last_message_at');
+  q = userId ? q.eq('user_id', userId) : q.eq('guest_phone', guestPhone || '');
+  const { data } = await q;
+  const rows = [...(data || [])].sort((a, b) => String(b.last_message_at || '').localeCompare(String(a.last_message_at || '')));
+  const count = rows.reduce((n, t) => n + (t.user_unread || 0), 0);
+  const pick = rows.find((t) => t.user_unread > 0) || rows[0];
+  return { count, thread_id: pick?.id || null };
+}
+
 // Private attachments (audit B11). Uploads live in the private `support` bucket and
 // a message stores `support://<threadId>/<key>`; every path that hands a message out
 // (listMessages, postMessage's return + broadcast) swaps that for a 1-hour signed URL,
@@ -458,7 +471,7 @@ async function listQueue({ filter = 'waiting', adminId } = {}) {
 
 module.exports = {
   SUPPORT_BUCKET, ATTACHMENT_PREFIX, signedUrl, setBrief, findActiveThread, importMessages,
-  refFrom, broadcast, createThread, getOrCreateOpenThread, getOpenThread, getThread, listThreads, listMessages,
+  refFrom, broadcast, createThread, getOrCreateOpenThread, getOpenThread, unreadSummary, getThread, listThreads, listMessages,
   hasAdminMessage, setAgentName, setReasonCode, setRating,
   CATEGORIES, setSubjectIfEmpty, setCategory, getRecentUnratedResolved, hasHumanReply, alertReopen,
   postMessage, stampThread, setStatus, escalate, sendWaitingDigest, assign, resolve, markRead, listQueue,
