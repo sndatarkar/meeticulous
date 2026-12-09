@@ -1,20 +1,21 @@
-import { useParams, Link, Navigate } from 'react-router-dom';
+import { useParams, Link } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
 import Seo from '../components/common/Seo';
 import { ogCard } from '../config/ogImages';
 import { SITE_URL, articleGraphJsonLd } from '../utils/seo';
 import Markdown from '../components/common/Markdown';
 import { getHelpDoc } from '../content/helpDocs';
+import ErrorPage from './ErrorPage';
 
 /**
  * /help/docs/:slug — a single help article, rendered from docs/help/<slug>.md.
- * Unknown slugs redirect to the help index (only known slugs are prerendered).
+ * Unknown slugs render the branded noindex 404 (a redirect to the index is a soft 404).
  */
 
 const HelpDoc = () => {
   const { slug } = useParams();
   const doc = getHelpDoc(slug);
-  if (!doc) return <Navigate to="/help/docs" replace />;
+  if (!doc) return <ErrorPage code={404} />;
 
   const canonical = `${SITE_URL}/help/docs/${doc.slug}`;
   // One resolved description string for both the meta tag and the schema, so the
@@ -29,7 +30,7 @@ const HelpDoc = () => {
   ];
 
   return (
-    <main className="min-h-screen" style={{ background: '#F8FAFC' }}>
+    <div className="min-h-screen" style={{ background: '#F8FAFC' }}>
       <Seo
         title={`${doc.title} — Help — Meeticulous`}
         description={description}
@@ -75,7 +76,7 @@ const HelpDoc = () => {
           </p>
         </div>
       </div>
-    </main>
+    </div>
   );
 };
 

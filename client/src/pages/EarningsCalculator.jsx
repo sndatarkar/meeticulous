@@ -86,7 +86,7 @@ function StepperInput({ n, title, sublabel, value, min, max, step, prefix, onCha
         </div>
       </div>
       <div className="mt-3 flex items-center gap-2 rounded-[16px] border border-black/10 bg-white px-3 py-2 transition-all duration-150 hover:border-black/20 focus-within:ring-2 focus-within:ring-primary/25">
-        {prefix && <span className="text-neutral-400">{prefix}</span>}
+        {prefix && <span className="text-muted">{prefix}</span>}
         <input
           type="number" inputMode="numeric" min={min} max={max} step={step}
           value={value}

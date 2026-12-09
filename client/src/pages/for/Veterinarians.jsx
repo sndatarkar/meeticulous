@@ -322,7 +322,7 @@ export default function Veterinarians() {
   };
 
   return (
-    <main className="overflow-x-clip bg-white text-[color:var(--ca-ink)]" style={styleVars}>
+    <div className="overflow-x-clip bg-white text-[color:var(--ca-ink)]" style={styleVars}>
       <Seo
         title={seo.title}
         description={seo.description}
@@ -781,6 +781,6 @@ export default function Veterinarians() {
           </div>
         </div>
       </footer>
-    </main>
+    </div>
   );
 }

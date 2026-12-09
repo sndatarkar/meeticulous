@@ -461,7 +461,7 @@ export default function AvailabilityFeature() {
   });
 
   return (
-    <main className="feature-page-dark overflow-x-clip bg-white text-ink">
+    <div className="feature-page-dark overflow-x-clip bg-white text-ink">
       <Seo
         title={seo.title}
         description={seo.description}
@@ -640,6 +640,6 @@ export default function AvailabilityFeature() {
         />
       </section>
 
-    </main>
+    </div>
   );
 }

@@ -256,7 +256,7 @@ export default function Pediatricians() {
   const tints = ['#EFF6FF', '#FEF3C7', '#ECFDF5', '#FCE7F3'];
 
   return (
-    <main className="overflow-x-clip bg-white text-[color:var(--ca-ink)]" style={styleVars}>
+    <div className="overflow-x-clip bg-white text-[color:var(--ca-ink)]" style={styleVars}>
       <Seo
         title={seo.title}
         description={seo.description}
@@ -645,6 +645,6 @@ export default function Pediatricians() {
           </div>
         </div>
       </footer>
-    </main>
+    </div>
   );
 }

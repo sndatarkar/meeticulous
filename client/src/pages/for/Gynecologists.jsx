@@ -266,7 +266,7 @@ export default function Gynecologists() {
   const tints = ['#ECFDF5', '#FDF2F8', '#EFF6FF', '#FEFCE8']; // soft pastel stat tints
 
   return (
-    <main className="overflow-x-clip bg-white text-[color:var(--ca-ink)]" style={styleVars}>
+    <div className="overflow-x-clip bg-white text-[color:var(--ca-ink)]" style={styleVars}>
       <Seo
         title={seo.title}
         description={seo.description}
@@ -673,6 +673,6 @@ export default function Gynecologists() {
           </div>
         </div>
       </footer>
-    </main>
+    </div>
   );
 }

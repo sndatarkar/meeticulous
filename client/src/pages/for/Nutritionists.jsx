@@ -296,7 +296,7 @@ export default function Nutritionists() {
   const plateGradient = 'conic-gradient(from -90deg, #22C55E 0deg 150deg, #86EFAC 150deg 240deg, #CA8A04 240deg 315deg, #FDE68A 315deg 360deg)';
 
   return (
-    <main className="overflow-x-clip bg-white text-[color:var(--ca-ink)]" style={styleVars}>
+    <div className="overflow-x-clip bg-white text-[color:var(--ca-ink)]" style={styleVars}>
       <Seo
         title={seo.title}
         description={seo.description}
@@ -759,6 +759,6 @@ export default function Nutritionists() {
           </div>
         </div>
       </footer>
-    </main>
+    </div>
   );
 }

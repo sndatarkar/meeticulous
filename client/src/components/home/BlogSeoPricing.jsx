@@ -135,15 +135,16 @@ function PlanCard({
   yearly,
   onToggle,
   chip,
+  Heading,
 }) {
   return (
     <div className="overflow-hidden rounded-3xl border border-black/5 bg-white shadow-[0_24px_60px_-34px_rgba(61,5,22,0.4)]">
       <div className="grid lg:grid-cols-[1.4fr_1fr]">
         {/* LEFT — who it's for + what's included */}
         <div className="p-7 sm:p-10">
-          <h3 className="font-display text-3xl font-extrabold tracking-tight text-ink sm:text-4xl">
+          <Heading className="font-display text-3xl font-extrabold tracking-tight text-ink sm:text-4xl">
             {plan.name} Plan
-          </h3>
+          </Heading>
           <p className="mt-4 max-w-[480px] text-[15px] leading-relaxed text-muted">
             {plan.persona.blurb}
           </p>
@@ -181,7 +182,7 @@ function PlanCard({
             <span className="font-display text-5xl font-extrabold text-ink sm:text-6xl">
               <OdometerPrice value={amount} currency={currency} locale={locale} />
             </span>
-            <span className="text-left text-sm font-semibold leading-tight text-neutral-400">{suffix}</span>
+            <span className="text-left text-sm font-semibold leading-tight text-muted">{suffix}</span>
           </p>
           <p className="mt-2 text-sm text-muted" aria-live={onToggle ? "polite" : undefined}>{note}</p>
 
@@ -198,7 +199,9 @@ function PlanCard({
   );
 }
 
-export default function BlogSeoPricing({ startLabel = "Get Started - Free" }) {
+// headingAs: the plan-name level. h3 under a section h2 (Home); /pricing passes
+// "h2" because the cards sit straight under its h1 (no h1 → h3 skip).
+export default function BlogSeoPricing({ startLabel = "Get Started - Free", headingAs = "h3" }) {
   const [yearly, setYearly] = useState(true);
   const [intl] = useState(() => getPricingRegion() === "INTL");
 
@@ -231,6 +234,7 @@ export default function BlogSeoPricing({ startLabel = "Get Started - Free" }) {
         yearly={yearly}
         onToggle={setYearly}
         chip={yearly ? `Save ${proSave}` : undefined}
+        Heading={headingAs}
       />
       <PlanCard
         plan={FREE_PLAN}
@@ -243,6 +247,7 @@ export default function BlogSeoPricing({ startLabel = "Get Started - Free" }) {
         cta={startLabel}
         ctaTo={ROUTE_START}
         chip="Always free"
+        Heading={headingAs}
       />
     </div>
   );

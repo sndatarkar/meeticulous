@@ -157,7 +157,7 @@ function BookingMock({ mock, label }) {
             <span className="h-2.5 w-2.5 rounded-full bg-neutral-300" />
             <span className="h-2.5 w-2.5 rounded-full bg-neutral-300" />
           </span>
-          <div className="ml-2 flex-1 truncate rounded-full bg-white px-3 py-1 text-[11px] text-neutral-400 ring-1 ring-inset ring-black/5">
+          <div className="ml-2 flex-1 truncate rounded-full bg-white px-3 py-1 text-[11px] text-muted ring-1 ring-inset ring-black/5">
             meeticulous.com/meera-law
           </div>
         </div>
@@ -182,7 +182,7 @@ function BookingMock({ mock, label }) {
               <div key={s.name} className="flex items-center justify-between rounded-[16px] border border-neutral-100 bg-white p-3">
                 <div className="min-w-0">
                   <div className="truncate text-xs font-semibold text-[color:var(--lp-primary)]">{s.name}</div>
-                  <div className="mt-0.5 text-[10px] text-neutral-400">{s.meta}</div>
+                  <div className="mt-0.5 text-[10px] text-muted">{s.meta}</div>
                 </div>
                 <div className="flex items-center gap-2 pl-2">
                   <span className="text-xs font-bold text-[color:var(--lp-primary)]">{s.price}</span>
@@ -199,7 +199,7 @@ function BookingMock({ mock, label }) {
       </div>
       {/* Floating "paid" chip */}
       <div className="absolute -right-3 top-16 hidden rounded-2xl bg-white px-3 py-2 shadow-xl ring-1 ring-black/5 sm:block">
-        <div className="text-[10px] font-medium text-neutral-400">Fee received</div>
+        <div className="text-[10px] font-medium text-muted">Fee received</div>
         <div className="text-sm font-bold" style={{ color: 'var(--lp-accent-cta)' }}>₹2,500</div>
       </div>
     </div>
@@ -310,7 +310,7 @@ function ProfessionLandingV1() {
   };
 
   return (
-    <main className="overflow-x-clip bg-white text-[color:var(--lp-primary)]" style={styleVars}>
+    <div className="overflow-x-clip bg-white text-[color:var(--lp-primary)]" style={styleVars}>
       <Seo
         title={seo.title}
         description={seo.description}
@@ -342,7 +342,7 @@ function ProfessionLandingV1() {
                 <Reveal as="p" className="text-xs font-semibold uppercase tracking-[0.22em]" style={{ color: 'var(--lp-accent-cta)' }}>
                   {hero.eyebrow}
                 </Reveal>
-                <Reveal as="h1" delay={0.05} className="mt-4 text-[clamp(1.5rem,3.6vw,2.5rem)] font-bold leading-[1.1] tracking-[-0.02em] text-neutral-900">
+                <Reveal instant as="h1" delay={0.05} className="mt-4 text-[clamp(1.5rem,3.6vw,2.5rem)] font-bold leading-[1.1] tracking-[-0.02em] text-neutral-900">
                   {hero.headline}{' '}
                   <span style={{ color: 'var(--lp-accent-cta)' }}>{hero.headlineAccent}</span>{' '}
                   {hero.headlineTail}
@@ -380,7 +380,7 @@ function ProfessionLandingV1() {
             <Reveal as="p" className="text-xs font-semibold uppercase tracking-[0.22em]" style={{ color: 'var(--lp-accent)' }}>
               {hero.eyebrow}
             </Reveal>
-            <Reveal as="h1" delay={0.05} className="mt-5 text-[clamp(2rem,5.4vw,3.6rem)] font-bold leading-[1.08] tracking-[-0.02em] text-white">
+            <Reveal instant as="h1" delay={0.05} className="mt-5 text-[clamp(2rem,5.4vw,3.6rem)] font-bold leading-[1.08] tracking-[-0.02em] text-white">
               {hero.headline}{' '}
               <span className="italic" style={{ color: 'var(--lp-accent)' }}>{hero.headlineAccent}</span>{' '}
               {hero.headlineTail}
@@ -557,7 +557,7 @@ function ProfessionLandingV1() {
                     <TAvatar src={t.avatar} name={t.name} />
                     <div>
                       <div className="text-sm font-bold text-[color:var(--lp-primary)]">{t.name}</div>
-                      <div className="text-xs text-neutral-400">{t.role}</div>
+                      <div className="text-xs text-muted">{t.role}</div>
                     </div>
                   </figcaption>
                 </figure>
@@ -617,7 +617,7 @@ function ProfessionLandingV1() {
           <Reveal as="h2" delay={0.05} className="mt-5 text-3xl font-bold leading-tight sm:text-4xl">
             About <span style={{ color: 'var(--lp-accent-cta)' }}>₹{perDay}/day</span> for a page that books &amp; bills for you.
           </Reveal>
-          <Reveal as="p" delay={0.08} className="mt-2 text-xs text-neutral-400">
+          <Reveal as="p" delay={0.08} className="mt-2 text-xs text-muted">
             {topPlan.name} plan, billed yearly (₹{topPlan.yearly.toLocaleString('en-IN')}/year) · incl. GST
           </Reveal>
           <Reveal as="p" delay={0.1} className="mx-auto mt-4 max-w-xl text-base text-neutral-500">
@@ -678,6 +678,6 @@ function ProfessionLandingV1() {
       </section>
 
       <ForFooter madeFor={madeFor} label={label} />
-    </main>
+    </div>
   );
 }

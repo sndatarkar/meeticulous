@@ -14,7 +14,8 @@
   },
   "components/about/ProblemCompare.jsx": {
     "colour": 10,
-    "radius": 10
+    "radius": 10,
+    "lowContrast": 1
   },
   "components/about/StorySections.jsx": {
     "radius": 3
@@ -152,7 +153,8 @@
     "shadow": 3
   },
   "components/common/Footer.jsx": {
-    "colour": 1
+    "colour": 1,
+    "lowContrast": 1
   },
   "components/common/GuestLayout.jsx": {
     "radius": 1
@@ -185,9 +187,9 @@
   },
   "components/common/Navbar.jsx": {
     "colour": 2,
-    "offPalette": 115,
+    "offPalette": 116,
     "radius": 1,
-    "shadow": 3
+    "shadow": 4
   },
   "components/common/NotificationParts.jsx": {
     "radius": 8
@@ -325,12 +327,14 @@
   },
   "components/home/HomeHero.jsx": {
     "colour": 2,
-    "radius": 2
+    "radius": 2,
+    "lowContrast": 1
   },
   "components/home/HowItWorks.jsx": {
     "colour": 2,
     "radius": 1,
-    "shadow": 6
+    "shadow": 6,
+    "lowContrast": 1
   },
   "components/home/IntegrationsMarquee.jsx": {
     "radius": 5,
@@ -344,7 +348,8 @@
     "radius": 1
   },
   "components/lp/LpCompareTable.jsx": {
-    "radius": 1
+    "radius": 1,
+    "lowContrast": 2
   },
   "components/lp/LpCreatorsCarousel.jsx": {
     "radius": 4
@@ -435,7 +440,8 @@
   "pages/AppointmentBookingSoftware.jsx": {
     "offPalette": 2,
     "radius": 9,
-    "shadow": 7
+    "shadow": 7,
+    "lowContrast": 1
   },
   "pages/AvailabilityV2.jsx": {
     "radius": 27,
@@ -909,7 +915,8 @@
   "pages/compare/AcuityAlternative.jsx": {
     "colour": 1,
     "radius": 16,
-    "shadow": 5
+    "shadow": 5,
+    "lowContrast": 1
   },
   "pages/compare/BookASlothVsMeeticulous.jsx": {
     "font": 3,
@@ -953,17 +960,20 @@
   "pages/features/AnalyticsFeature.jsx": {
     "colour": 14,
     "radius": 18,
-    "shadow": 6
+    "shadow": 6,
+    "lowContrast": 19
   },
   "pages/features/AvailabilityFeature.jsx": {
     "colour": 16,
     "radius": 14,
-    "shadow": 5
+    "shadow": 5,
+    "lowContrast": 1
   },
   "pages/features/BookingPagesFeature.jsx": {
     "colour": 15,
     "radius": 17,
-    "shadow": 11
+    "shadow": 11,
+    "lowContrast": 1
   },
   "pages/features/ClientManagementFeature.jsx": {
     "colour": 19,
@@ -973,7 +983,8 @@
   "pages/features/DigitalProductsFeature.jsx": {
     "colour": 58,
     "radius": 23,
-    "shadow": 7
+    "shadow": 7,
+    "lowContrast": 2
   },
   "pages/features/GoogleCalendarFeature.jsx": {
     "colour": 12,
@@ -983,17 +994,20 @@
   "pages/features/NotificationsFeature.jsx": {
     "colour": 42,
     "radius": 20,
-    "shadow": 4
+    "shadow": 4,
+    "lowContrast": 1
   },
   "pages/features/PaymentsFeature.jsx": {
     "colour": 14,
     "radius": 9,
-    "shadow": 2
+    "shadow": 2,
+    "lowContrast": 1
   },
   "pages/features/ReviewsFeature.jsx": {
     "colour": 22,
     "radius": 19,
-    "shadow": 7
+    "shadow": 7,
+    "lowContrast": 2
   },
   "pages/features/SchedulingFeature.jsx": {
     "colour": 27,
@@ -1008,18 +1022,21 @@
     "colour": 35,
     "offPalette": 37,
     "radius": 10,
-    "shadow": 4
+    "shadow": 4,
+    "lowContrast": 2
   },
   "pages/for/Astrologers.jsx": {
     "colour": 37,
     "offPalette": 23,
     "radius": 10,
-    "shadow": 12
+    "shadow": 12,
+    "lowContrast": 2
   },
   "pages/for/BusinessConsultants.jsx": {
     "colour": 26,
     "radius": 11,
-    "shadow": 12
+    "shadow": 12,
+    "lowContrast": 1
   },
   "pages/for/CharteredAccountants.jsx": {
     "colour": 13,
@@ -1095,24 +1112,28 @@
   "pages/for/Physiotherapists.jsx": {
     "colour": 23,
     "radius": 13,
-    "shadow": 5
+    "shadow": 5,
+    "lowContrast": 1
   },
   "pages/for/ProfessionLanding.jsx": {
     "colour": 1,
     "offPalette": 2,
     "radius": 9,
-    "shadow": 7
+    "shadow": 7,
+    "lowContrast": 3
   },
   "pages/for/ProfessionLandingV2.jsx": {
     "colour": 5,
     "offPalette": 2,
     "radius": 11,
-    "shadow": 3
+    "shadow": 3,
+    "lowContrast": 2
   },
   "pages/for/SalonPage.jsx": {
     "colour": 11,
     "radius": 4,
-    "shadow": 4
+    "shadow": 4,
+    "lowContrast": 1
   },
   "pages/for/Spas.jsx": {
     "colour": 15,
@@ -1123,7 +1144,8 @@
   "pages/for/SportsTurf.jsx": {
     "colour": 80,
     "radius": 11,
-    "shadow": 8
+    "shadow": 8,
+    "lowContrast": 2
   },
   "pages/for/Veterinarians.jsx": {
     "colour": 18,
@@ -1134,7 +1156,8 @@
   "pages/for/coachSkin.jsx": {
     "colour": 24,
     "radius": 12,
-    "shadow": 3
+    "shadow": 3,
+    "lowContrast": 1
   },
   "pages/for/conferenceSkin.jsx": {
     "colour": 20,
@@ -1143,7 +1166,8 @@
   "pages/for/coworkingSkin.jsx": {
     "colour": 20,
     "radius": 18,
-    "shadow": 1
+    "shadow": 1,
+    "lowContrast": 1
   },
   "pages/for/creatorSkin.jsx": {
     "colour": 30,
@@ -1169,11 +1193,13 @@
   "pages/for/musicSkin.jsx": {
     "colour": 22,
     "radius": 15,
-    "shadow": 5
+    "shadow": 5,
+    "lowContrast": 4
   },
   "pages/for/photoStudioSkin.jsx": {
     "colour": 9,
-    "radius": 15
+    "radius": 15,
+    "lowContrast": 5
   },
   "pages/for/professionLandingData.js": {
     "colour": 72
