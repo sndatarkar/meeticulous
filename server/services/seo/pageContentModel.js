@@ -13,7 +13,7 @@
 // body page: { headings, links:{internal,external}, images, wordCount, bodyText,
 // entity:{type,name,author,sameAs,dates}, evidence:{reviewCount,avgRating} }.
 
-const { roleFor } = require('./catalogSeo');
+const { roleFor, serviceSummary } = require('./catalogSeo');
 const SITE_URL = (process.env.SITE_URL || 'https://meeticulous.com').replace(/\/$/, '');
 
 const clean = (s) => (s == null ? null : String(s).replace(/\s+/g, ' ').trim() || null);
@@ -372,7 +372,7 @@ function hostContent(payload) {
     Number(host.booking_count) > 0 ? plural(Number(host.booking_count), 'booking') : null].filter(Boolean).join(', ');
   const { bodyText, wordCount } = wc([
     host.bio, host.profession, stats ? `${stats}.` : null, ratingLine(reviews.length, payload?.avgRating),
-    ...bookable.flatMap((s) => [serviceLine(s), s.short_description, s.description]),
+    ...bookable.flatMap((s) => [serviceLine(s), serviceSummary(s)]),
     ...faqs.flatMap((f) => [f.q, f.a]),
     ...quoted(reviews),
   ]);
@@ -396,6 +396,7 @@ function serviceContent(payload) {
   if (providerName) headings.push({ tag: 'h2', text: `With ${providerName}` });
   const internal = [];
   if (vendor.username) internal.push(`${SITE_URL}/${vendor.username}`);
+  for (const s of payload.moreServices || []) if (vendor.username && s && s.slug) internal.push(`${SITE_URL}/${vendor.username}/${s.slug}`);
   const images = [];
   const thumb = service.seo_image || service.thumbnail_url;
   if (thumb) images.push({ src: thumb, alt: title });
@@ -414,7 +415,8 @@ function serviceContent(payload) {
     Number(payload.totalServices) > 0 ? plural(Number(payload.totalServices), 'service') : null].filter(Boolean).join(', ');
   const inc = (service.included_items || []).filter(Boolean);
   const { bodyText, wordCount } = wc([
-    serviceLine(service), service.short_description, service.description, ...inc,
+    serviceLine(service), serviceSummary(service),
+    service.description !== serviceSummary(service) ? serviceSummary({ title: service.title, description: service.description }) : null, ...inc,
     providerName, hostStats ? `${providerName || 'Host'}: ${hostStats}.` : null,
     ratingLine(total, avgRating), breakdown.length ? `${breakdown.join(', ')}.` : null, recommend,
     ...faqs.flatMap((f) => [f.q, f.a]),

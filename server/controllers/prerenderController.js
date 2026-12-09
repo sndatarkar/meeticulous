@@ -20,7 +20,7 @@ const {
 } = require('../services/seo/pageContentModel');
 const {
   roleFor, cityForSeo, profileMeta, serviceDescription, profileTabMeta, productMeta, courseMeta,
-  tierAnchors, catalogRobots, productPath, coursePath, productType, capFirst,
+  tierAnchors, catalogRobots, productPath, coursePath, productType, capFirst, serviceSummary,
 } = require('../services/seo/catalogSeo');
 const { cloudinaryHostCard, cloudinaryServiceCard } = require('../services/seo/hostOgCard');
 
@@ -149,8 +149,10 @@ function hostBody(payload) {
       const label = url ? `<a href="${url}">${esc(s.title)}</a>` : esc(s.title);
       const price = s.price_on_request ? ' — Price on request'
         : Number(s.price) > 0 ? ` — ${inr(s.price)}` : (s.price === 0 ? ' — Free' : '');
-      const desc = s.short_description ? `: ${esc(s.short_description)}` : '';
-      out.push(`<li>${label}${price}${desc}</li>`);
+      const mins = Number(s.duration) > 0 ? ` · ${Number(s.duration)} min` : '';
+      const summary = serviceSummary(s);
+      const desc = summary ? `: ${esc(summary)}` : '';
+      out.push(`<li>${label}${price}${mins}${desc}</li>`);
     }
     out.push(`</ul></section>`);
   }
@@ -179,8 +181,13 @@ function serviceBody(payload) {
   meta.push(service.meeting_mode === 'offline' ? 'In person' : 'Online');
   out.push(`<p>${esc(meta.join(' · '))}</p>`);
 
-  if (service.short_description) out.push(`<p>${esc(service.short_description)}</p>`);
-  if (service.description) out.push(`<p>${esc(service.description)}</p>`);
+  // Summary once, never a line that only repeats the title (G-3); then the full
+  // description when it adds something beyond that summary.
+  const summary = serviceSummary(service);
+  if (summary) out.push(`<p>${esc(summary)}</p>`);
+  if (service.description && service.description !== summary && serviceSummary({ title: service.title, description: service.description })) {
+    out.push(`<p>${esc(service.description)}</p>`);
+  }
 
   const inc = (service.included_items || []).filter(Boolean);
   if (inc.length) {
@@ -189,6 +196,16 @@ function serviceBody(payload) {
 
   out.push(faqSection(serviceFaqs(service, vendor)));
   out.push(reviewSection(reviews, `Reviews of ${title}`));
+
+  // "More from {host}" — mirrors MoreFromHost in ServiceDetail.jsx (audit G-3).
+  const more = ((payload && payload.moreServices) || []).filter((s) => s && s.slug && s.title);
+  if (vendor.username && more.length) {
+    out.push(`<section><h2>More from ${esc(vendor.name || 'this host')}</h2><ul>${more.map((s) => {
+      const price = s.price_on_request ? 'Price on request' : Number(s.price) > 0 ? inr(s.price) : 'Free';
+      const facts = [Number(s.duration) > 0 ? `${Number(s.duration)} min` : '', s.meeting_mode === 'offline' ? 'In person' : 'Online', price].filter(Boolean).join(' · ');
+      return `<li><a href="${site}/${esc(vendor.username)}/${esc(s.slug)}">${esc(s.title)}</a> — ${esc(facts)}</li>`;
+    }).join('')}</ul></section>`);
+  }
   return out.filter(Boolean).join('\n');
 }
 
@@ -323,7 +340,7 @@ function buildServiceGraph({ service = {}, vendor = {}, avgRating, reviewCount, 
     '@id': `${url}#service`,
     name: service.title || 'Service',
     url,
-    description: service.seo_description || service.short_description || service.description || undefined,
+    description: service.seo_description || serviceSummary(service) || undefined,
     ...(service.category_label ? { serviceType: service.category_label } : {}),
     ...(vendor.profession ? { category: vendor.profession } : {}),
     ...(service.seo_image || service.thumbnail_url ? { image: service.seo_image || service.thumbnail_url } : {}),
