@@ -130,6 +130,18 @@ test('sendWaitingDigest emails the support inbox one list of waiting threads', a
   expect(mail.text).toContain('SUP-BBB222: Guest · +919800000000 · Where is my invoice?');
 });
 
+test('sendWaitingDigest lists open escalations with CHAT- refs and counts them', async () => {
+  supabaseAdmin.from
+    .mockReturnValueOnce(makeChain({ data: [{ id: 't1', reference: 'SUP-AAA111', participant_type: 'host', ai_summary: 'Payout' }] }))
+    .mockReturnValueOnce(makeChain({ data: [] })) // listQueue's last-message lookup
+    .mockReturnValueOnce(makeChain({ data: [{ id: 'e1', reference: 'CHAT-EEE111', is_host: true, summary: 'Invoice\nwrong', reason: null }] }));
+  const out = await chat.sendWaitingDigest();
+  expect(out).toMatchObject({ sent: true, count: 2 });
+  const mail = sendEmail.mock.calls[0][0];
+  expect(mail.subject).toContain('2 support');
+  expect(mail.text).toContain('CHAT-EEE111: Host (Tithi widget) · Invoice wrong');
+});
+
 test('sendWaitingDigest sends nothing when no thread is waiting', async () => {
   supabaseAdmin.from.mockReturnValueOnce(makeChain({ data: [] }));
   expect(await chat.sendWaitingDigest()).toMatchObject({ sent: false, count: 0 });

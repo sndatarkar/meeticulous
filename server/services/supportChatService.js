@@ -235,18 +235,19 @@ async function escalate(threadId, aiSummary) {
 // notified_at column fixes both if either starts to matter.
 async function sendWaitingDigest() {
   const threads = await listQueue({ filter: 'waiting' });
-  const count = threads.length;
+  // Open Tithi-widget escalations wait for a human too (empty on query error).
+  const escalations = await require('./supportSlaNudge').listOpenEscalations();
+  const count = threads.length + escalations.length;
   if (!count) return { sent: false, count };
   const plural = count === 1 ? 'thread' : 'threads';
+  const oneLine = (s, fallback) => String(s || fallback).replace(/\s+/g, ' ').slice(0, 140);
   const result = await adminAlert({
     to: SUPPORT_EMAIL,
     subject: `${count} support ${plural} waiting for a human`,
     lines: [
       `${count} support ${plural} waiting as support hours open (${supportHours.LABEL}).`,
-      ...threads.map((t) => {
-        const about = String(t.ai_summary || t.last_message || 'Asked to talk to a person.').replace(/\s+/g, ' ').slice(0, 140);
-        return `${t.reference}: ${describeParticipant(t)} · ${about}`;
-      }),
+      ...threads.map((t) => `${t.reference}: ${describeParticipant(t)} · ${oneLine(t.ai_summary || t.last_message, 'Asked to talk to a person.')}`),
+      ...escalations.map((e) => `${e.reference}: ${e.is_host ? 'Host' : 'Visitor'} (Tithi widget) · ${oneLine(e.summary || e.reason, 'Asked to talk to a person.')}`),
     ],
     link: adminChatLink(),
     category: 'Support Alert',
