@@ -19,6 +19,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import Reveal from '../../components/home/Reveal';
 import PageGuides from '../../components/common/PageGuides';
+import PageByline from '../../components/common/PageByline';
 import { V2Integrations, V2Pricing, V2About } from './v2Sections';
 import { ArrowRight, Plus, Hand, Link2, CreditCard, Presentation, X, Check } from 'lucide-react';
 import ForFaqIntro from '../../components/common/ForFaqIntro';
@@ -341,6 +342,7 @@ export default function ConferenceSections({ data, wrap, Counter, icons, routeSt
       <V2About wrap={wrap} label={data.label} background="var(--v2-wash)" Decor={SeatsDecor} cardClass={CARD} cardsOnLeft />
 
       {/* Guides sit directly above the FAQ, as on the bespoke /for pages. */}
+      <PageByline />
       <PageGuides />
 
       {/* ════════ FAQ — a Q&A session ════════ */}

@@ -19,6 +19,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import Reveal from '../../components/home/Reveal';
 import PageGuides from '../../components/common/PageGuides';
+import PageByline from '../../components/common/PageByline';
 import { V2Integrations, V2Pricing, V2About } from './v2Sections';
 import ForFaqIntro from '../../components/common/ForFaqIntro';
 import {
@@ -340,6 +341,7 @@ export default function CoworkingSections({ data, wrap, Counter, icons, routeSta
       <V2About wrap={wrap} label={data.label} background="var(--v2-wash)" Decor={DoorDecor} cardClass={PLAN_CARD} cardsOnLeft />
 
       {/* Guides sit directly above the FAQ, as on the bespoke /for pages. */}
+      <PageByline />
       <PageGuides />
 
       {/* ════════ FAQ — two-column directory ════════ */}
