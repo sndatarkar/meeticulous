@@ -11,7 +11,7 @@ const { safeError } = require('../utils/httpError');
 const badgeEngine = require('../services/badgeEngine');
 const { buildHostBadges } = require('../services/badgeProgress');
 const otpStore = require('../utils/otpStore');
-const sendEmail = require('../utils/sendEmail');
+const communicationEngine = require('../services/email/communicationEngine');
 
 const OTP_TYPE = 'business_email';
 const BADGE_SLUG = 'custom-domain-email';
@@ -100,21 +100,9 @@ const emailProblem = async (email) => {
   return null;
 };
 
-const codeEmail = (code) => {
-  const spaced = `${code.slice(0, 2)} ${code.slice(2, 4)} ${code.slice(4)}`;
-  return {
-    subject: `${code} is your Meeticulous verification code`,
-    text: `Your code is ${code}. It expires in 10 minutes. You asked to verify this address for the Business Email Verified badge on Meeticulous. If that wasn't you, ignore this email.`,
-    html: `<div style="font-family:Poppins,Arial,sans-serif;background:#FFF7F9;padding:32px 16px">
-  <div style="max-width:440px;margin:0 auto;background:#ffffff;border-radius:24px;padding:32px;color:#2B0A14">
-    <p style="margin:0 0 8px;font-size:15px">Your verification code</p>
-    <p style="margin:0 0 20px;font-size:36px;font-weight:700;letter-spacing:6px;color:#960D32">${spaced}</p>
-    <p style="margin:0 0 8px;font-size:14px;line-height:1.6">Type it on the badge page to earn <b>Business Email Verified</b>. It expires in 10 minutes.</p>
-    <p style="margin:0;font-size:13px;color:#8C716D;line-height:1.6">You don't need an account for this, and it doesn't change how you sign in. If you didn't ask for it, ignore this email.</p>
-  </div>
-</div>`,
-  };
-};
+// The code rides the live BOOKING_OTP template (Communication Engine, brand
+// shell, 'verify' sender), spaced "K7 MP 4X" so it reads at a glance.
+const spacedCode = (code) => `${code.slice(0, 2)} ${code.slice(2, 4)} ${code.slice(4)}`;
 
 // POST /api/vendor/badges/business-email/send  { email }
 const sendBusinessEmailCode = async (req, res) => {
@@ -134,10 +122,12 @@ const sendBusinessEmailCode = async (req, res) => {
     const stored = await otpStore.set(email, code, OTP_TYPE);
     if (stored && stored.ok === false) return res.status(429).json({ code: 'rate_limited', message: stored.reason });
 
-    try {
-      await sendEmail({ to: email, ...codeEmail(code) });
-    } catch (e) {
-      console.error('business-email send failed:', e.message);
+    const sent = await communicationEngine.send({
+      event: 'BOOKING_OTP', to: email, audience: 'vendor', immediate: true,
+      data: { otp: spacedCode(code) }, recipientUserId: hostId,
+    }).catch((e) => ({ ok: false, reason: e.message }));
+    if (!sent?.ok) {
+      console.error('business-email send failed:', sent?.reason || sent?.error);
       return res.status(502).json({ code: 'send_failed', message: "We couldn't send the email. Try again in a minute." });
     }
     res.json({ sent: true, resend_in: RESEND_SECONDS });
@@ -184,4 +174,4 @@ const verifyBusinessEmailCode = async (req, res) => {
   }
 };
 
-module.exports = { getMyBadges, sendBusinessEmailCode, verifyBusinessEmailCode, emailProblem, codeEmail, OTP_TYPE };
+module.exports = { getMyBadges, sendBusinessEmailCode, verifyBusinessEmailCode, emailProblem, spacedCode, OTP_TYPE };
