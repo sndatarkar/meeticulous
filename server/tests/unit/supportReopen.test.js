@@ -4,6 +4,7 @@
 jest.mock('../../services/botService', () => ({ askBot: jest.fn(() => Promise.resolve({ answer: '', escalate: false })) }));
 jest.mock('../../services/supportActions', () => ({ detectAction: jest.fn(() => null), runAction: jest.fn() }));
 jest.mock('../../services/supportContextService', () => ({ getSupportContext: jest.fn() }));
+jest.mock('../../services/supportBrief', () => ({ refreshBrief: jest.fn(() => Promise.resolve(null)) }));
 jest.mock('../../services/supportChatService', () => ({
   getThread: jest.fn(),
   setStatus: jest.fn(() => Promise.resolve({})),
@@ -62,4 +63,23 @@ test('a bot-only resolved topic still reopens to bot with no alert', async () =>
   await sendMessage({ params: { id: 't1' }, user: { id: 'u1' }, body: { body: 'hi' } }, mockRes());
   expect(chat.setStatus).toHaveBeenCalledWith('t1', 'bot');
   expect(chat.alertReopen).not.toHaveBeenCalled();
+});
+
+describe('AI brief on reopen (P1b)', () => {
+  const brief = require('../../services/supportBrief');
+  const flush = () => new Promise((r) => setImmediate(r));
+  test('a resolved topic reopened to the team refreshes the brief', async () => {
+    chat.getThread.mockResolvedValue({ id: 't1', user_id: 'u1', status: 'resolved' });
+    chat.hasHumanReply.mockResolvedValue(true);
+    await sendMessage({ params: { id: 't1' }, user: { id: 'u1' }, body: { body: 'still broken' } }, mockRes());
+    await flush();
+    expect(brief.refreshBrief).toHaveBeenCalledWith(expect.objectContaining({ id: 't1', status: 'waiting' }));
+  });
+  test('a bot-only reopen does not brief', async () => {
+    chat.getThread.mockResolvedValue({ id: 't1', user_id: 'u1', status: 'resolved' });
+    chat.hasHumanReply.mockResolvedValue(false);
+    await sendMessage({ params: { id: 't1' }, user: { id: 'u1' }, body: { body: 'hi' } }, mockRes());
+    await flush();
+    expect(brief.refreshBrief).not.toHaveBeenCalled();
+  });
 });

@@ -464,7 +464,16 @@ export default function AdminSupportChat() {
         <div className="grid min-h-0 flex-1 gap-4 lg:grid-cols-[1fr_300px]">
           {/* Chat column — the workspace. Only the message list scrolls. */}
           <div className="flex min-h-0 min-w-0 flex-col overflow-hidden rounded-xl border adm-border bg-white">
-            {t.ai_summary && (
+            {/* AI brief (audit M11) — written on assign/reopen, picked up by the 5s
+                thread poll. Until it lands (or with no AI budget) the intake line shows. */}
+            {t.ai_brief ? (
+              <section aria-label="AI brief" className="flex-shrink-0 border-b adm-border bg-pink-100 px-4 py-2.5">
+                <p className="mb-1 text-[10px] font-semibold uppercase tracking-wide text-rose-700/70">AI brief</p>
+                <ul className="space-y-0.5 text-[12px] leading-snug text-rose-800">
+                  {t.ai_brief.split('\n').filter(Boolean).map((line) => <li key={line}>{line}</li>)}
+                </ul>
+              </section>
+            ) : t.ai_summary && (
               <p className="flex-shrink-0 border-b adm-border bg-pink-100 px-4 py-2 text-[12px] text-rose-700">
                 <span className="font-semibold">Tithi:</span> {t.ai_summary}
               </p>
