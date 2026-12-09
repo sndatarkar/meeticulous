@@ -117,3 +117,15 @@ describe('the agent brief never reaches the host (P1b)', () => {
     expect(t).not.toHaveProperty('ai_brief_at');
   });
 });
+
+describe('a second escalate is a no-op', () => {
+  test.each(['waiting', 'assigned'])('a %s thread posts no second note and does not re-escalate', async (status) => {
+    chat.getThread.mockResolvedValue({ id: 't1', user_id: 'u1', reference: 'SUP-1', status });
+    const res = mkRes();
+    await escalateThread({ ...req({ summary: 'again' }), params: { id: 't1' } }, res);
+    expect(chat.postMessage).not.toHaveBeenCalled();
+    expect(chat.escalate).not.toHaveBeenCalled();
+    expect(res.json).toHaveBeenCalledWith({ thread: { id: 't1', user_id: 'u1', reference: 'SUP-1', status }, open: expect.any(Boolean) });
+  });
+});
+
