@@ -328,18 +328,20 @@ const buildHostProfile = async (username) => {
   }
 
   // Review aggregate for the profile's schema.org aggregateRating (guest→host,
-  // not admin-hidden) — mirrors getHostReviews. Only rating rows are needed here;
-  // the full comment list is a separate public read. Best-effort: a failure here
+  // not admin-hidden) — mirrors getHostReviews. Comment text rides along (already
+  // public via getHostReviews) so the bot shell + SEO content model can quote the
+  // reviews the profile shows; the full list stays a separate read. Best-effort: a failure here
   // must not drop the profile, so reviewCount/avgRating default to 0.
   let reviews = [];
   let avgRating = 0;
   try {
     const { data: ratingRows } = await supabaseAdmin
       .from('reviews')
-      .select('rating')
+      .select('rating, comment, created_at')
       .eq('host_id', host.id)
       .eq('direction', 'guest_to_host')
-      .neq('status', 'hidden');
+      .neq('status', 'hidden')
+      .order('created_at', { ascending: false });
     if (Array.isArray(ratingRows) && ratingRows.length) {
       reviews = ratingRows;
       avgRating = Math.round((ratingRows.reduce((s, r) => s + (r.rating || 0), 0) / ratingRows.length) * 10) / 10;

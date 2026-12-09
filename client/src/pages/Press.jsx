@@ -35,7 +35,7 @@ const Press = () => (
   <div className="min-h-dvh bg-canvas text-ink">
     <Seo
       title="Press & Media Kit — Meeticulous"
-      description="Meeticulous press kit: company boilerplate, fast facts, brand assets and media contact. India-first booking & payments platform for professionals, 0% commission."
+      description="Meeticulous press kit: company boilerplate, fast facts, brand assets and media contact. India-first booking & payments platform for professionals, with 0% platform commission on Pro."
       canonical={CANONICAL}
       jsonLd={[
         organizationJsonLd(),

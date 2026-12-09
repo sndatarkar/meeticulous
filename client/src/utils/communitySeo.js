@@ -8,6 +8,12 @@ const MAX_SUGGESTED = 10;
 const trimSlash = (s) => String(s || '').replace(/\/+$/, '');
 const live = (comments) => (comments || []).filter((c) => c && c.status === 'visible'); // tombstones never appear
 
+// Space pages index only with 3+ indexable threads. MIRRORS server
+// services/community/indexable.js spaceIndexable (prerender + sitemap use it).
+export const SPACE_MIN_INDEXABLE = 3;
+export const spaceRobots = (items = []) =>
+  (items.filter((i) => i && i.is_indexable).length >= SPACE_MIN_INDEXABLE ? 'index,follow' : 'noindex,follow');
+
 export const headlineOf = (item) => item.title || String(item.body || '').replace(/\s+/g, ' ').trim().slice(0, 110);
 
 // Guests: first name only, no url. Hosts link to their public profile.

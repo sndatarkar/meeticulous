@@ -19,4 +19,10 @@ function computeIndexable({ status, kind, format, slug, body, accepted_comment_i
   return len >= 140 || visibleReplies >= 2;
 }
 
-module.exports = { computeIndexable };
+// A space page is only worth indexing once it lists real content: fewer than 3
+// indexable threads (e.g. /community/s/general at 21 words) = noindex + out of the
+// sitemap, never deleted. MIRRORED in client/src/utils/communitySeo.js.
+const SPACE_MIN_INDEXABLE = 3;
+const spaceIndexable = (indexableCount) => Number(indexableCount) >= SPACE_MIN_INDEXABLE;
+
+module.exports = { computeIndexable, SPACE_MIN_INDEXABLE, spaceIndexable };
