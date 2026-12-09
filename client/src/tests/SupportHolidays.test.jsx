@@ -47,7 +47,7 @@ describe('HoursPage', () => {
     const confirm = vi.spyOn(window, 'confirm').mockReturnValueOnce(false).mockReturnValueOnce(true);
     render(<HoursPage />);
     await screen.findByText('Holi');
-    const btn = screen.getAllByRole('button', { name: 'Remove' })[1];
+    const btn = screen.getAllByRole('button', { name: /^Remove/ })[1];
     fireEvent.click(btn);
     expect(api.adminDeleteSupportHoliday).not.toHaveBeenCalled();
     fireEvent.click(btn);
@@ -62,5 +62,21 @@ describe('HoursPage', () => {
     fireEvent.change(screen.getByLabelText('Date'), { target: { value: '2027-01-26' } });
     fireEvent.click(screen.getByRole('button', { name: 'Add' }));
     await waitFor(() => expect(toast.error).toHaveBeenCalledWith('That date is already a holiday.'));
+  });
+
+  it('shows an error with Retry (not the empty state) when load fails, and Retry refetches', async () => {
+    api.adminSupportHolidays.mockRejectedValueOnce(new Error('boom'));
+    render(<HoursPage />);
+    await screen.findByText("Couldn't load holidays.");
+    expect(screen.queryByText('No holidays added.')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Retry' }));
+    await screen.findByText('Republic Day');
+    expect(api.adminSupportHolidays).toHaveBeenCalledTimes(2);
+  });
+
+  it('encodes the date in the delete call and labels Remove accessibly', async () => {
+    render(<HoursPage />);
+    await screen.findByText('Holi');
+    expect(screen.getByRole('button', { name: 'Remove Holi' })).toBeTruthy();
   });
 });

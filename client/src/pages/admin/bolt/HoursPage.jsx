@@ -16,10 +16,12 @@ export default function HoursPage() {
   const [date, setDate] = useState('');
   const [label, setLabel] = useState('');
   const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const [removing, setRemoving] = useState(null);
 
   const load = async () => {
-    try { const { data } = await adminSupportHolidays(); setHolidays(data.holidays || []); }
-    catch { toast.error('Could not load holidays'); setHolidays([]); }
+    try { const { data } = await adminSupportHolidays(); setHolidays(data.holidays || []); setFailed(false); }
+    catch { setFailed(true); }
   };
   useEffect(() => { load(); }, []);
 
@@ -36,9 +38,12 @@ export default function HoursPage() {
   };
 
   const remove = async (h) => {
+    if (removing) return;
     if (!window.confirm(`Remove ${h.label || h.date} (${fmt(h.date)}) from holidays?`)) return;
+    setRemoving(h.date);
     try { await adminDeleteSupportHoliday(h.date); await load(); }
     catch (err) { toast.error(err?.response?.data?.message || 'Could not remove holiday'); }
+    finally { setRemoving(null); }
   };
 
   return (
@@ -48,17 +53,19 @@ export default function HoursPage() {
       <p className="mt-1 text-xs adm-t3">Holidays count as closed: they add no business time toward the 2-day nudge or 5-day auto-close.</p>
 
       <h3 className="mt-5 mb-2 text-sm font-semibold adm-t1">Holidays</h3>
-      {holidays === null ? <Skeleton className="h-20 rounded-xl" /> : holidays.length === 0
+      {failed ? (
+        <p className="text-sm adm-t2">Couldn't load holidays. <button type="button" onClick={load} className="ml-2 rounded-lg border adm-border px-3 py-1.5 text-xs font-medium adm-t2">Retry</button></p>
+      ) : holidays === null ? <Skeleton className="h-20 rounded-xl" /> : holidays.length === 0
         ? <p className="text-sm adm-t3">No holidays added.</p>
         : (
           <ul className="divide-y adm-border">
             {holidays.map((h) => (
               <li key={h.date} data-testid="holiday-row" className="flex items-center justify-between gap-3 py-2">
                 <div className="min-w-0">
-                  <p className="text-sm font-medium adm-t1">{h.label}</p>
+                  <p className="text-sm font-medium adm-t1">{h.label || fmt(h.date)}</p>
                   <p className="text-xs adm-t3">{fmt(h.date)}</p>
                 </div>
-                <button type="button" onClick={() => remove(h)} className="rounded-lg border adm-border px-3 py-1.5 text-xs font-medium adm-t2">Remove</button>
+                <button type="button" disabled={!!removing} aria-label={`Remove ${h.label || fmt(h.date)}`} onClick={() => remove(h)} className="rounded-lg border adm-border px-3 py-1.5 text-xs font-medium adm-t2 disabled:opacity-50">Remove</button>
               </li>
             ))}
           </ul>
