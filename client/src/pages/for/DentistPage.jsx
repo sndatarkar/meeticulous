@@ -299,8 +299,8 @@ export default function DentistPage() {
 
   const canonical = `${SITE_URL}/for/dentists`;
   const seo = {
-    title: 'Appointment Booking Software for Dental Clinics | Meeticulous',
-    description: 'Meeticulous is appointment booking software for dentists and dental clinics in India. Let your patients book and reschedule appointments online, with automatic WhatsApp reminders and 0% commission on Pro. A scheduling tool for your practice — not an advertising channel. Start free.',
+    title: 'Appointment Booking for Dental Clinics | Meeticulous',
+    description: 'Appointment booking software for dentists and dental clinics in India. Patients book and reschedule online, with WhatsApp reminders. 0% commission on Pro.',
     keywords: 'dental clinic appointment software, dentist booking software india, dental practice scheduling, patient appointment booking, dental clinic management booking',
     ogTitle: 'Your clinic runs on appointments. Let Meeticulous schedule them.',
     ogDescription: 'Patients book and reschedule online, get WhatsApp reminders, and your front desk spends less time on the phone. A calm scheduling page for dental clinics in India.',
