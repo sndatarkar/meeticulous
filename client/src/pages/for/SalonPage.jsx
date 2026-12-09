@@ -59,6 +59,7 @@ import ToolLogo from './toolLogos';
 import razorpayLogo from '../enterprise-v2/assets/logo/razorpay.png';
 import OperatorCredit from '../../components/common/OperatorCredit';
 import PageGuides from '../../components/common/PageGuides';
+import PageByline from '../../components/common/PageByline';
 import ForFaqIntro from '../../components/common/ForFaqIntro';
 
 const START = '/become-a-host';      // real host signup funnel
@@ -254,8 +255,8 @@ export default function SalonPage() {
 
   const canonical = `${SITE_URL}/for/salon`;
   const seo = {
-    title: 'Appointment Booking Software for Salons & Beauticians | Meeticulous',
-    description: 'Meeticulous is appointment booking software for salons, spas and beauticians in India. Let clients book haircuts, facials, colour and bridal appointments online — advance payments, WhatsApp reminders, 0% commission on Pro. Start free.',
+    title: 'Appointment Booking for Salons & Beauticians | Meeticulous',
+    description: 'Appointment booking software for salons, spas and beauticians in India. Clients book haircuts, facials and bridal slots online. 0% commission on Pro.',
     keywords: 'salon appointment booking software, beauty parlour booking system india, book salon appointment online, spa scheduling software, beautician booking page, salon booking app india, hair salon scheduling',
     ogTitle: 'Your salon runs on appointments. Let Meeticulous book them.',
     ogDescription: 'Clients book haircuts, facials and bridal appointments, pay an advance and get WhatsApp reminders — automatically. The booking page every salon in India should have.',
@@ -576,7 +577,7 @@ export default function SalonPage() {
                   <div className="font-heading text-lg font-bold">{PREMIUM_PLAN.name}</div>
                   <span className="rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white" style={{ background: 'var(--ca-accent)' }}>Recommended</span>
                 </div>
-                <p className="relative mt-1 text-sm text-white/60">0% Meeticulous platform commission. Automate the rest.</p>
+                <p className="relative mt-1 text-sm text-white/60">0% Meeticulous platform commission on Pro. Automate the rest.</p>
                 <div className="relative mt-6 flex items-end gap-1">
                   <span className="pb-1.5 text-2xl font-bold" style={{ color: 'var(--ca-accent)' }}>₹</span>
                   <span className="font-heading text-5xl font-black tracking-tight" style={{ color: 'var(--ca-accent)' }}>{yearly ? Math.round(PREMIUM_PLAN.yearly / 12) : PREMIUM_PLAN.monthly}</span>
@@ -650,6 +651,7 @@ export default function SalonPage() {
       </section>
 
       {/* ═══════════════ 11 · FAQ (two-column accordion) ═══════════════ */}
+      <PageByline />
       <PageGuides />
 
       <section id="faq" className="px-5 py-20 sm:px-8 lg:py-28">

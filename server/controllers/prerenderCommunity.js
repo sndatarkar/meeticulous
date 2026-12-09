@@ -9,6 +9,7 @@ const store = require('../services/community/store');
 const { canView, filterVisible } = require('../services/community/visibility');
 const { discussionForumPostingJsonLd, qaPageJsonLd, communityBreadcrumbJsonLd, headlineOf } = require('../services/community/jsonLd');
 const { isFeatureEnabled } = require('../services/featureFlags');
+const { spaceIndexable } = require('../services/community/indexable');
 const { buildHtml, esc, SITE_URL } = require('./prerenderController');
 
 const SITE = String(SITE_URL).replace(/\/+$/, '');
@@ -92,13 +93,16 @@ const resolveCommunitySpace = gated(async (key) => {
   const items = await latest({ spaceId: space.id, sortCol: 'last_activity_at' });
   const canonical = abs(`/community/s/${space.key}`);
   const description = space.description || `${space.name} threads on the Meeticulous Community.`;
+  // ponytail: counts the latest LIST threads only; a space with 3+ indexable threads
+  // all older than that stays noindex until one gets activity. Fine at today's size.
+  const indexable = spaceIndexable(items.filter((i) => i && i.is_indexable).length);
   return {
     status: 200,
     buildHtmlArgs: {
       title: `${space.name}${SUFFIX}`,
       description,
       canonical,
-      robots: 'index,follow',
+      robots: indexable ? 'index,follow' : 'noindex,follow',
       jsonLd: collectionLd(space.name, canonical, description, items),
       breadcrumbJsonLd: communityBreadcrumbJsonLd(null, space, SITE),
       bodyHtml: [

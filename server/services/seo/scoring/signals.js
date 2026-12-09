@@ -2,6 +2,8 @@
 // Normalizes one crawled page (+ its GSC data + robots map) into a uniform signal
 // object the SEO and GEO scorers read. Pure — no I/O. See docs/seo-scoring-framework.md.
 
+const { flattenJsonLd } = require('../seoParse');
+
 const ENTITY_TYPES = ['Organization', 'Person', 'ProfilePage', 'Service', 'LocalBusiness', 'Product', 'Article', 'BlogPosting'];
 const GENERIC_H1 = new Set(['meeticulous', 'home', 'welcome', 'untitled', 'services', 'profile']);
 
@@ -36,7 +38,9 @@ function bodyFrom(page) {
       images: cm.images || [],
       wordCount: cm.wordCount || 0,
       bodyText: cm.bodyText || '',
-      jsonLd: raw.jsonLd || [],
+      // Host/service rows persisted before the crawler flattened carry the prerender
+      // { @graph } wrapper as a single node — flatten here so they score correctly too.
+      jsonLd: flattenJsonLd(raw.jsonLd || []),
       entity: cm.entity || null,
       evidence: cm.evidence || { reviewCount: 0, avgRating: 0 },
       source: 'content-model',
@@ -48,7 +52,7 @@ function bodyFrom(page) {
     images: raw.images || [],
     wordCount: page.word_count || 0,
     bodyText: raw.bodyText || '',
-    jsonLd: raw.jsonLd || [],
+    jsonLd: flattenJsonLd(raw.jsonLd || []),
     entity: null,
     evidence: { reviewCount: 0, avgRating: 0 },
     source: page.page_type === 'host' || page.page_type === 'service' ? 'meta-only' : 'crawled',
@@ -103,7 +107,9 @@ function extract(page, { gsc = null, queries = [], robots = {} } = {}) {
   // links, else the Organization node's. Blogs carry no DB `entity`, so read jsonLd.
   const toArr = (v) => (Array.isArray(v) ? v : (v ? [v] : []));
   const orgNode = nodes.find((n) => typesOf(n).includes('Organization'));
-  const sameAs = [...new Set([...toArr(authorNode?.sameAs), ...toArr(orgNode?.sameAs)])];
+  // Also merge the DB content model's links: a service entity carries sameAs: [], which
+  // used to short-circuit geoScore's (entity.sameAs || sameAs) and hide the JSON-LD ones.
+  const sameAs = [...new Set([...toArr(body.entity?.sameAs), ...toArr(authorNode?.sameAs), ...toArr(orgNode?.sameAs)])];
 
   // Intent coverage: of the top ranking queries, how many have their terms present in
   // the page's title/headings/body. Direct measure of "does the page address what it

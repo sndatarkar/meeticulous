@@ -4,6 +4,7 @@ import { getAvailableSlots, rescheduleBooking, createRescheduleFeeOrder } from '
 import useFeatureFlags from '../../hooks/useFeatureFlags';
 import loadRazorpay from '../../utils/loadRazorpay';
 import toast from 'react-hot-toast';
+import { toastError } from '../../utils/toastError';
 
 const fmtTime = (iso) => new Date(iso).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
 
@@ -45,7 +46,7 @@ export default function RescheduleModal({ open, booking, onClose, onDone }) {
         getAvailableSlots(booking.host_id, svc.id || booking.service_id, date)
           .then(({ data }) => setSlots(Array.isArray(data?.slots) ? data.slots : []));
       } else if (err?.message !== 'cancelled') {
-        toast.error(err?.response?.data?.message || 'Could not reschedule');
+        toastError(err, 'Could not reschedule');
       }
     } finally {
       setBusy(false);

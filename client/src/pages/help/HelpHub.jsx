@@ -7,7 +7,8 @@
 //  • Phone: a list. "Chat with Tithi" pushes the conversation full screen
 //    (?view=chat, so Back closes it); feedback and articles open as sheets.
 //
-// Tithi is the support lead and is never described as an AI or a bot here.
+// Tithi is Meeticulous's AI assistant and is named as one (founder rule, 2026-12-09);
+// people on the team always appear under their own name, never as Tithi.
 import { useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Link, useSearchParams } from 'react-router-dom';
@@ -106,7 +107,7 @@ const TithiCard = ({ onOpen, unread }) => (
     </span>
     <span className="min-w-0 flex-1">
       <span className="block truncate font-display text-[18px] font-bold tracking-[-0.02em] text-ink">Chat with Tithi</span>
-      <span className="block truncate text-[13px] text-muted">{unread > 0 ? `${unread} new repl${unread > 1 ? 'ies' : 'y'} waiting` : 'Bookings, payouts, your page: ask anything'}</span>
+      <span className="block truncate text-[13px] text-muted">{unread > 0 ? `${unread} new repl${unread > 1 ? 'ies' : 'y'} waiting` : 'AI assistant: bookings, payouts, your page'}</span>
     </span>
     <ChevronRight className="h-5 w-5 shrink-0 text-faint" strokeWidth={2} aria-hidden="true" />
   </button>
@@ -118,7 +119,8 @@ export default function HelpHub() {
   const unread = useSupportUnread();
   const [params, setParams] = useSearchParams();
   const feedback = useMyFeedback();
-  const view = params.get('view');
+  // ?thread=<id> (reply/resolved email deep link) opens the chat on phones too.
+  const view = params.get('view') || (params.get('thread') ? 'chat' : null);
   const feedbackOpen = params.get('feedback') === '1';
   const docSlug = params.get('doc');
   const doc = docSlug ? getHelpDoc(docSlug) : null;
@@ -176,7 +178,7 @@ export default function HelpHub() {
     return createPortal(
       <motion.div initial={reduce ? false : { x: 28, opacity: 0.6 }} animate={{ x: 0, opacity: 1 }} transition={{ duration: 0.22, ease: EASE }}
         className="dash fixed inset-x-0 bottom-[calc(77px+env(safe-area-inset-bottom,0px))] top-[calc(56px+env(safe-area-inset-top,0px))] z-30 flex flex-col gap-1 bg-cream px-4 pb-8">
-        <button type="button" onClick={() => set('view')}
+        <button type="button" onClick={() => setParams((p) => { const n = new URLSearchParams(p); n.delete('view'); n.delete('thread'); return n; }, { replace: true })}
           className={cn('-ml-2 inline-flex min-h-[44px] w-fit shrink-0 items-center gap-0.5 rounded-[12px] pl-1 pr-3 text-[15px] font-semibold text-maroon active:bg-blush', focus)}>
           <ChevronLeft className="h-5 w-5" strokeWidth={2.2} aria-hidden="true" /> Help
         </button>

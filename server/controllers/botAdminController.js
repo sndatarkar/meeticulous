@@ -8,7 +8,7 @@
 
 const { supabaseAdmin } = require('../config/supabase');
 const { safeError } = require('../utils/httpError');
-const { isValidReason } = require('../config/supportReasons');
+const { isManualReason } = require('../config/supportReasons');
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const MAX_PATTERN = 200;
@@ -352,7 +352,13 @@ const replyEscalation = async (req, res) => {
       .from('bot_escalation_replies')
       .insert({ escalation_id: id, channel, body, sent_by: req.admin?.email || req.admin?.username || req.admin?.id || null, delivered })
       .select('id, channel, body, sent_by, delivered, created_at').single();
-    await supabaseAdmin.from('bot_escalations').update({ status: 'replied' }).eq('id', id);
+    // A note is internal — the customer still hasn't heard back, so it stays 'open'
+    // (the SLA nudge and waiting digest only see open escalations).
+    if (channel !== 'note') await supabaseAdmin.from('bot_escalations').update({ status: 'replied' }).eq('id', id);
+    // First reply time (audit M2, v3.240) — set once, best-effort (missing column ≠ failure).
+    if (channel !== 'note') {
+      try { await supabaseAdmin.from('bot_escalations').update({ first_reply_at: new Date().toISOString() }).eq('id', id).is('first_reply_at', null); } catch (_) { /* best-effort */ }
+    }
     res.json({ ok: true, reply });
   } catch (error) {
     safeError(res, error);
@@ -368,10 +374,14 @@ const updateEscalation = async (req, res) => {
     if (!['open', 'replied', 'closed'].includes(status)) return res.status(400).json({ message: 'Invalid status.' });
     const { error } = await supabaseAdmin.from('bot_escalations').update({ status }).eq('id', id);
     if (error) return safeError(res, error);
+    // Closed time (audit M2, v3.240) — best-effort so a missing column can't fail the status change.
+    if (status === 'closed') {
+      try { await supabaseAdmin.from('bot_escalations').update({ closed_at: new Date().toISOString() }).eq('id', id); } catch (_) { /* best-effort */ }
+    }
     // Best-effort contact-reason stamp (analytics). Separate write so a missing
     // reason_code column (pre-v3.117) can't fail the status change.
     const rc = req.body?.reason_code;
-    if (rc && isValidReason(rc)) {
+    if (rc && isManualReason(rc)) {
       const { error: rErr } = await supabaseAdmin.from('bot_escalations').update({ reason_code: rc }).eq('id', id);
       if (rErr) console.warn('[escalation] reason_code not stored:', rErr.message);
     }

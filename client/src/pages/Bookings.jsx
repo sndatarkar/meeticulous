@@ -21,6 +21,7 @@ import {
 import { isPreviewEnabled, getPreviewBookings } from "../utils/previewData";
 import { useRegisterRefresh } from "../components/dashboard/ui/refreshContext";
 import { isFreePlan } from "../utils/themeUtils";
+import { toastError } from '../utils/toastError';
 
 const fmtDate = (iso) =>
   new Date(iso).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
@@ -136,7 +137,7 @@ export const RescheduleModal = ({ booking, onClose, onDone }) => {
       toast.success("Booking rescheduled!");
       onDone();
     } catch (err) {
-      toast.error(err.response?.data?.message || "Failed");
+      toastError(err, "Failed");
     } finally { setSaving(false); }
   };
   const slots = getAvailSlots();
@@ -221,7 +222,7 @@ export const BookingDetailModal = ({ booking, onClose, onAction, review, onRevie
       if (action === "cancel") { await cancelBooking(booking.id); toast.success("Booking cancelled"); }
       onAction(); onClose();
     } catch (err) {
-      toast.error(err.response?.data?.message || "Failed");
+      toastError(err, "Failed");
     } finally { setBusy(false); setConfirming(null); }
   };
 

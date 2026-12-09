@@ -39,6 +39,10 @@ export const CATEGORIES = {
   // Nothing is square-cornered, and radii come from the scale (rounded-md … full).
   radius: [new RegExp(String.raw`\bborderRadius${NOT_VAR}`, 'g'), /\brounded(?:-[trblse]{1,2})?-(?:none|\[)/g],
   shadow: [new RegExp(String.raw`\bboxShadow${NOT_VAR}`, 'g'), /\bshadow-\[/g],
+  // Error copy is brand voice too: an API error goes through toastError(err,
+  // fallback) (utils/toastError.js + config/messageCatalog.js), never a
+  // hand-rolled `e.response?.data?.message || '…'` or a bare 'Failed'.
+  rawErrorToast: [/toast\.error\([^;]*?response\?\.data\?\.(?:message|error)\b/g, /toast\.error\(\s*['"]Failed['"]\s*\)/g],
 };
 
 // WCAG 2.2 AA (audit A11Y-002, BRAND_RULES "Contrast ≥4.5:1 for body text"):

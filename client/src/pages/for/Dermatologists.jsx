@@ -49,6 +49,7 @@ import ToolLogo from './toolLogos';
 import razorpayLogo from '../enterprise-v2/assets/logo/razorpay.png';
 import OperatorCredit from '../../components/common/OperatorCredit';
 import PageGuides from '../../components/common/PageGuides';
+import PageByline from '../../components/common/PageByline';
 import ForFaqIntro from '../../components/common/ForFaqIntro';
 
 const START = '/become-a-host';
@@ -293,8 +294,8 @@ export default function Dermatologists() {
 
   const canonical = `${SITE_URL}/for/dermatologists`;
   const seo = {
-    title: 'Appointment Booking Software for Dermatologists & Skin Clinics | Meeticulous',
-    description: 'Meeticulous is appointment booking software for dermatologists and skin clinics in India. Let patients book skin consultations and laser appointments online — fees collected upfront, WhatsApp reminders, teledermatology, 0% commission on Pro. Start free.',
+    title: 'Appointment Booking for Dermatologists | Meeticulous',
+    description: 'Appointment booking software for dermatologists and skin clinics in India. Patients book skin and laser visits online. 0% commission on Pro. Start free.',
     keywords: 'appointment booking software for dermatologists, skin clinic scheduling software india, book dermatology consultation online, teledermatology booking, skin clinic appointment system, dermatologist booking page',
     ogTitle: 'Fill Your Skin Clinic — Booking Software for Dermatologists',
     ogDescription: 'Patients book skin consultations, pay upfront over UPI and get WhatsApp reminders — automatically. A clean booking page for dermatologists and skin clinics in India. Free forever, no card required.',
@@ -560,7 +561,7 @@ export default function Dermatologists() {
                   <div className="font-heading text-lg font-bold">{PREMIUM_PLAN.name}</div>
                   <span className="rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white" style={{ background: 'var(--ca-primary)' }}>Recommended</span>
                 </div>
-                <p className="mt-1 text-sm text-slate-500">0% Meeticulous platform commission. Automate the rest.</p>
+                <p className="mt-1 text-sm text-slate-500">0% Meeticulous platform commission on Pro. Automate the rest.</p>
                 <div className="mt-5 flex items-end gap-1">
                   <span className="pb-1 text-xl font-bold" style={{ color: 'var(--ca-primary)' }}>₹</span>
                   <span className="font-heading text-4xl font-extrabold tracking-tight" style={{ color: 'var(--ca-primary)' }}>{yearly ? Math.round(PREMIUM_PLAN.yearly / 12) : PREMIUM_PLAN.monthly}</span>
@@ -617,6 +618,7 @@ export default function Dermatologists() {
       </section>
 
       {/* ═══════════════ 12 · FAQ (two-column) ═══════════════ */}
+      <PageByline />
       <PageGuides />
 
       <section id="faq" className="px-5 py-20 sm:px-8 lg:py-28">

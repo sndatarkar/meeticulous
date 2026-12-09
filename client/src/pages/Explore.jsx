@@ -154,14 +154,14 @@ function ExploreFull() {
     <div className="min-h-screen bg-surface">
       <Seo
         title="Explore Services — Meeticulous"
-        description="Discover and book 1:1 services from coaches, consultants, therapists and creators on Meeticulous. Search by skill or browse by category."
+        description="Discover and book 1:1 services from mentors, consultants and coaches on Meeticulous. Search by skill or browse by category."
         image={ogCard('explore')}
         canonical={`${SITE_URL}/explore`}
         robots={noindex ? 'noindex, follow' : undefined}
         jsonLd={[
           collectionPageJsonLd({
             name: 'Explore Services — Meeticulous',
-            description: 'Discover and book 1:1 services from coaches, consultants, therapists and creators on Meeticulous. Search by skill or browse by category.',
+            description: 'Discover and book 1:1 services from mentors, consultants and coaches on Meeticulous. Search by skill or browse by category.',
             url: '/explore',
           }),
           breadcrumbJsonLd({ items: [{ name: 'Home', path: '/' }, { name: 'Explore', path: '/explore' }] }),
@@ -184,7 +184,7 @@ function ExploreFull() {
             Find Your Perfect Expert
           </h1>
           <p className="mt-3 text-base text-muted">
-            Book 1:1 services with coaches, therapists, mentors &amp; more
+            Book 1:1 services with mentors, consultants, coaches &amp; more
           </p>
           <form onSubmit={handleSearchSubmit} className="relative mx-auto mt-8 max-w-xl">
             <div className="mt-input !h-14 !gap-1 !pr-1.5">
@@ -345,13 +345,13 @@ function ExploreComingSoon() {
     <div className="flex min-h-screen items-center justify-center bg-surface px-4 py-16">
       <Seo
         title="Explore Services — Meeticulous"
-        description="Discover and book 1:1 services from coaches, consultants, therapists and creators on Meeticulous."
+        description="Discover and book 1:1 services from mentors, consultants and coaches on Meeticulous."
         image={ogCard('explore')}
         canonical={`${SITE_URL}/explore`}
         jsonLd={[
           collectionPageJsonLd({
             name: 'Explore Services — Meeticulous',
-            description: 'Discover and book 1:1 services from coaches, consultants, therapists and creators on Meeticulous.',
+            description: 'Discover and book 1:1 services from mentors, consultants and coaches on Meeticulous.',
             url: '/explore',
           }),
           breadcrumbJsonLd({ items: [{ name: 'Home', path: '/' }, { name: 'Explore', path: '/explore' }] }),
@@ -365,7 +365,7 @@ function ExploreComingSoon() {
           Explore is on its way
         </h1>
         <p className="mb-8 text-[15px] leading-relaxed text-muted">
-          A place to discover coaches, mentors, therapists &amp; experts — search by skill and book instantly.
+          A place to discover mentors, consultants, coaches &amp; more — search by skill and book instantly.
         </p>
         <div className="flex flex-col items-center justify-center gap-3 sm:flex-row">
           <Link to="/services"

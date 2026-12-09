@@ -761,7 +761,7 @@ export const FEATURES = [
       { icon: "Download", title: "One-time downloads", body: "Upload a PDF, template or resource pack once and sell it unlimited times, with no inventory." },
       { icon: "ShieldCheck", title: "Secure delivery links", body: "Every purchase generates a unique, expiring download link, so files cannot be shared around." },
       { icon: "Layers", title: "Bundle with services", body: "Offer a template pack alongside a call on the same page, and let clients buy either or both." },
-      { icon: "CreditCard", title: "Instant payment on purchase", body: "Money settles the same way as bookings, through Razorpay, so there is one stream to track." },
+      { icon: "CreditCard", title: "Guests pay at checkout", body: "Money settles the same way as bookings, through Razorpay, so there is one stream to track." },
       { icon: "BarChart3", title: "Sales analytics", body: "See which products are actually selling and how much revenue they add next to your bookings." },
       { icon: "Receipt", title: "Recorded with your bookings", body: "Every purchase appears in your dashboard alongside your regular bookings and payments." },
     ],

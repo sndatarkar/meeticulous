@@ -182,8 +182,16 @@ router.get('/support/reasons',            requireAdmin('support.view'),   suppor
 router.get('/support/thread/:id',         requireAdmin('support.view'),   supportAdmin.getThread);
 router.get('/support/thread/:id/context', requireAdmin('support.view'),   supportAdmin.threadContext);
 router.post('/support/thread/:id/reply',  requireAdmin('support.assign'), supportAdmin.reply);
+router.post('/support/thread/:id/note',   requireAdmin('support.assign'), supportAdmin.note);
 router.post('/support/thread/:id/assign', requireAdmin('support.assign'), supportAdmin.assign);
+router.post('/support/thread/:id/transfer', requireAdmin('support.assign'), supportAdmin.transfer);
+router.post('/support/thread/:id/unassign', requireAdmin('support.assign'), supportAdmin.unassign);
+router.get('/support/agents',             requireAdmin('support.view'),   supportAdmin.agents);
 router.post('/support/thread/:id/resolve', requireAdmin('support.assign'), supportAdmin.resolve);
+const supportHolidays = require('../controllers/supportHolidaysController');
+router.get('/support/holidays',           requireAdmin('support.view'),   supportHolidays.list);
+router.post('/support/holidays',          requireAdmin('support.assign'), supportHolidays.add);
+router.delete('/support/holidays/:date',  requireAdmin('support.assign'), supportHolidays.remove);
 
 const botAdmin = require('../controllers/botAdminController');
 router.get('/bot/gaps',         requireAdmin('support.view'),   botAdmin.listGaps);

@@ -699,6 +699,22 @@ Items previously listed here as pending are now live:
 - **v3.232** (`v3.232_pro_no_appointment_band.sql`) — applied 2026-11-28 on the Meeticulous DB and
   verified: Pro + founding `commission_rates` band keys set to null — founder ruling: no ₹25,000 ceiling,
   Pro is 0% on appointments however much the host earns (goods stay 4%). Band code stays, dormant.
+- **v3.237** (`v3.237_support_p0.sql`) — applied 2026-12-09 on the Meeticulous DB (`spquowzrefozmrzoszkf`,
+  founder-approved, PR #559) and verified (2 SLA cols on bot_escalations, 2 notification_events rows email ON /
+  WhatsApp OFF, 2 active email_templates; reply template dry-rendered with HTML in {{preview}} escaped). Adds `bot_escalations.sla_alerted_clock` / `sla_alerted_level` (escalation SLA dedupe,
+  mirrors v3.191), `notification_events` rows `SUPPORT_REPLY` / `SUPPORT_RESOLVED` (email ON, WhatsApp OFF),
+  and their two `email_templates` (inserted singly, guarded by NOT EXISTS). Code degrades without it: no
+  escalation SLA alerts, and the reply/resolve emails find no template (bell still lands).
+- **v3.238** (`v3.238_support_category.sql`) — applied 2026-12-09 on the Meeticulous DB (`spquowzrefozmrzoszkf`,
+  founder-approved, PR #560) and verified (column `category text`, CHECK `support_threads_category_check` present). Adds `support_threads.category` + CHECK on payout|kyc|bookings|billing|bug. Code degrades without it.
+- **v3.239** (`v3.239_support_p1b.sql`) — applied 2026-12-09 on the Meeticulous DB (`spquowzrefozmrzoszkf`,
+  founder-approved, PR #568) and verified: `support_threads.ai_brief` (text) + `ai_brief_at` (timestamptz), private
+  `support` bucket (2 MB, JPG/PNG/WEBP). `scripts/moveSupportAttachments.js --apply` ran the same day: 1/1 public
+  support screenshot moved to `support://…`, public copy deleted (old URL now 4xx).
+- **v3.241** (`v3.241_badges_v2.sql`) — applied 2026-12-09 on the Meeticulous DB (`spquowzrefozmrzoszkf`) and
+  verified: private `profiles.business_email` + `business_email_verified_at` (anon/authenticated hold only
+  REFERENCES, no SELECT), partial unique index `profiles_business_email_verified_uniq`, `badges.earn_action`
+  set on 8 badges. Badges v2 (PR #578); `badges_v2` flag still OFF.
 - **v3.236** (`v3.236_push_subscriptions.sql`) — applied 2026-12-09 on the Meeticulous DB
   (`spquowzrefozmrzoszkf`) and verified (12 cols, RLS ON / 0 policies, 0 anon/auth grants, 3 indexes,
   4 constraints, `web_push` flag row OFF, 0 rows). Web Push Phase 1 (PR #539):
@@ -708,3 +724,21 @@ Items previously listed here as pending are now live:
   env `VAPID_PUBLIC_KEY` + `VAPID_PRIVATE_KEY` (generate once with `npx web-push generate-vapid-keys`
   in server/; never rotate casually — every device subscription is bound to the public key).
   Rollback: `DROP TABLE IF EXISTS push_subscriptions;`.
+- **v3.242** (`v3.242_support_p2c.sql`) — **APPLIED 2026-12-10** (verified live: support_holidays with RLS on + 5 seeded 2027 dates; support_threads.nudged_at). Support P2c: `support_holidays (date pk, label, created_at)` (RLS on, no policies, service role only) +
+  seeds 5 2027 holidays (founder verifies/edits in admin) and `support_threads.nudged_at timestamptz` (idle-nudge idempotency). Code degrades without it: holidays read empty,
+  the nudge job skips (`schema`), holiday admin API 409s "Support holidays need migration v3.242." Apply on BOTH DBs. Rollback: `DROP TABLE support_holidays; ALTER TABLE support_threads DROP COLUMN nudged_at;`.
+- **v3.241** (`v3.241_support_notes.sql`) — **APPLIED 2026-12-09** (live constraint verified: user|bot|admin|system|note). Support internal notes (audit M3): drops and re-creates
+  `support_messages_sender_check` as `CHECK (sender IN ('user','bot','admin','system','note'))` (live values verified 2026-12-09:
+  user|bot|admin|system). Until applied, posting a note 409s "Internal notes need migration v3.241." and replies are unaffected.
+  Apply on BOTH DBs. Rollback: re-create the check without `'note'` (delete note rows first).
+- **v3.240** (`v3.240_support_lifecycle.sql`) — **Applied 2026-12-09** on the Meeticulous DB (`spquowzrefozmrzoszkf`, founder-approved, PR #576) and verified: 3 non-bot threads backfilled (first_waiting_at from handoff note / sla_waiting_since / created_at; SUP-ED10BD resolved_at = its updated_at proxy). Support Phase 3a lifecycle
+  timestamps (audit M2): `support_threads.first_waiting_at / first_human_response_at / resolved_at / reopened_at /
+  reopen_count (int, default 0) / auto_closed_at` and `bot_escalations.first_reply_at / closed_at`, with idempotent
+  backfills from message history. All writers are best-effort (42703-safe), so code ships before the migration; KPI
+  cards show "needs v3.240" until applied. Apply on BOTH DBs. Rollback: `ALTER TABLE ... DROP COLUMN IF EXISTS` each.
+- **v3.235** (`v3.235_community_card_theme.sql`) — applied 2026-12-09 on the Meeticulous DB
+  (`spquowzrefozmrzoszkf`, PR #577) and verified: `community_posts.card_theme text` (nullable) + CHECK
+  `community_posts_card_theme_check` on blush|maroon|cream|ink; 509 existing posts, all NULL; PostgREST schema
+  reloaded. Mascot short-text creative theme for ≤140-char text-only posts. `communityController.js` drops the
+  field and retries on 42703, so code shipped first. Note: shares its number with `v3.235_bookings_cancelled_by.sql`.
+  Rollback: `ALTER TABLE community_posts DROP COLUMN IF EXISTS card_theme;`.

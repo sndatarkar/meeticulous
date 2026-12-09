@@ -3,6 +3,7 @@ import useUtm from "../../hooks/useUtm";
 import useDocumentMeta from "../../hooks/useDocumentMeta";
 import { analytics, EVENTS } from "../../services/analytics";
 import Seo from "../../components/common/Seo";
+import PageByline from "../../components/common/PageByline";
 import Footer from "../../components/common/Footer";
 import { ogCard } from "../../config/ogImages";
 import { SITE_URL, comparisonGraphJsonLd } from "../../utils/seo";
@@ -28,7 +29,7 @@ import { useHideChrome } from "../../context/ChromeContext";
 // Analytics slug kept from the old /lp URL so LP_VIEWED / LP_CTA_CLICKED history stays continuous.
 const SLUG = "topmate-vs-meeticulous";
 const CANONICAL = `${SITE_URL}/compare/topmate-alternative`;
-const TITLE = "Topmate Alternative: 0% Commission, UPI + GST | Meeticulous";
+const TITLE = "Topmate Alternative: 0% Commission on Pro | Meeticulous";
 const DESCRIPTION = `Meeticulous is a Topmate alternative for Indian creators: 0% commission on ${PREMIUM_PLAN.name} (${PRICE_LINE}) and UPI at booking. Compare the fees.`;
 
 const TopmateVsMeeticulous = () => {
@@ -52,7 +53,7 @@ const TopmateVsMeeticulous = () => {
         canonical={CANONICAL}
         jsonLd={comparisonGraphJsonLd({
           canonical: CANONICAL,
-          name: "Topmate Alternative: 0% Commission, UPI + GST",
+          name: "Topmate Alternative: 0% Commission on Pro",
           description: DESCRIPTION,
           breadcrumbName: "Topmate Alternative",
           faqs: TOPMATE_FAQ,
@@ -66,7 +67,7 @@ const TopmateVsMeeticulous = () => {
               Meeticulous
             </span>
             <span className="hidden rounded-full bg-primary/10 px-2.5 py-0.5 text-[11px] font-semibold text-primary sm:inline">
-              0% commission
+              0% commission on Pro
             </span>
           </div>
         </div>
@@ -80,6 +81,7 @@ const TopmateVsMeeticulous = () => {
       <LpTestimonials />
       <LpBento />
       <LpCompareTable />
+      <PageByline className="" />
       <LpFaq />
 
       <Footer />

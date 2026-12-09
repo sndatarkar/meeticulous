@@ -13,6 +13,7 @@ import { useFeature } from '../../context/FeatureContext';
 import { useAuth } from '../../context/AuthContext';
 import ProfileDrawer from '../../components/community/ProfileDrawer';
 import CommunityProfileRail from '../../components/community/CommunityProfileRail';
+import CommunityProfileMenu from '../../components/community/CommunityProfileMenu';
 import '../../styles/community-v2.css';
 
 export const SITE_DESC = 'Questions, tips and updates from hosts and guests on Meeticulous, the booking platform for independent professionals.';
@@ -47,38 +48,34 @@ const navCls = (on) => `flex h-10 items-center gap-3 rounded-full px-3 text-sm n
   on ? 'bg-white font-semibold text-maroon' : 'font-medium text-ink hover:bg-pink-100 hover:text-maroon'}`;
 
 // Spaces-sheet chip: wrapping pill, sized to its label (fluid, many per row).
-const chipCls = (on) => `rounded-full border px-3.5 py-2 text-sm font-semibold no-underline transition-colors ${
+const chipCls = (on) => `inline-flex h-10 items-center justify-center rounded-full border px-4 text-[13.5px] font-semibold leading-none no-underline transition-colors ${
   on ? 'border-transparent bg-maroon text-cream' : 'border-line bg-cream text-ink hover:border-maroon/40 hover:text-maroon'}`;
 const LOCK_LABEL = { hosts: 'Hosts post here', official: 'Team posts only' };
 
-// Dynamic community wordmark tag — intentionally varies (Gang/Circle/…), never
-// collapsed to one name. Stable within a day so the navbar doesn't flicker.
-// ponytail: a fixed rotation, not a naming engine; per-space names can come later.
-const TAGS = ['Gang', 'Circle', 'Crew', 'Table', 'Room'];
-const communityTag = () => TAGS[new Date().getDay() % TAGS.length];
+// Consistent community wordmark tag across header and rails.
+const COMMUNITY_TAG = 'Circle';
 
-// Canned prompts shown in the search dropdown until a real search index exists.
-const SEARCH_SUGGESTIONS = ['pricing', 'no-shows', 'getting more bookings', 'payouts', 'reviews'];
+// Popular searches shown in the expanding search dropdown until a full search index exists.
+const POPULAR_SEARCHES = ['pricing', 'no-shows', 'getting more bookings'];
 const RECENT_KEY = 'mt_community_recent';
+// Module-level cache so spaces render immediately across route changes without layout shift.
+let cachedSpaces = null;
 
-// Desktop top-bar icon button: maroon on white, active = maroon fill + white icon.
-const dIcon = (on) => `relative grid h-10 w-10 place-items-center rounded-xl border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-maroon/40 ${
-  on ? 'border-transparent bg-maroon text-white' : 'border-line bg-white text-maroon hover:bg-pink-100'}`;
+// Desktop top-bar ghost icon button (bell): 12px radius, background tint hover only.
+const gIcon = (on) => `relative grid h-9 w-9 place-items-center rounded-xl transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose ${
+  on ? 'bg-maroon text-white' : 'text-ink hover:bg-blush/50 hover:text-maroon'}`;
 
-// Desktop top-bar ghost icon button (bell): no border, hover fill.
-const gIcon = (on) => `relative grid h-9 w-9 place-items-center rounded-xl transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-maroon/40 ${
-  on ? 'bg-maroon text-white' : 'text-ink hover:bg-pink-100 hover:text-maroon'}`;
-
-// Desktop top-bar space pill: the community nav as words, active = maroon fill.
-const cSpace = (on) => `shrink-0 rounded-full px-3 py-1.5 text-[13px] font-semibold no-underline transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-maroon/40 ${
-  on ? 'bg-maroon text-white' : 'text-muted hover:bg-pink-100 hover:text-ink'}`;
+// Right-rail 2-column space button: 12px radius, calm cream ground, blush when active.
+const spaceTileCls = (on) => `flex h-9 min-w-0 items-center gap-2 rounded-xl px-2.5 text-[12.5px] no-underline transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose ${
+  on ? 'bg-blush font-semibold text-maroon' : 'bg-cream font-medium text-ink hover:bg-blush/50 hover:text-maroon'}`;
 
 // Shell: spaces rail (desktop) or chip row (mobile), the main column, optional right rail.
 // `active` = 'feed' or a space key. `onCompose(kind)` backs the "New post" button.
-export default function CommunityLayout({ active, onCompose, aside, children }) {
+export default function CommunityLayout({ active, onCompose, aside, footer, children }) {
   const v2 = useFeature('community_v2');
   const { user } = useAuth();
-  const [spaces, setSpaces] = useState([]);
+  const [spaces, setSpaces] = useState(() => cachedSpaces || []);
+  const [spacesLoaded, setSpacesLoaded] = useState(() => cachedSpaces !== null);
   // Profile drawer (grid tile + Profile tab). The panel + focus-trap land in M3;
   // M2 wires the open state and the aria-expanded semantics on both triggers.
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -95,7 +92,7 @@ export default function CommunityLayout({ active, onCompose, aside, children }) 
   const searchRef = useRef(null);
   const [sp] = useSearchParams();
   const curTab = sp.get('tab') || 'everyone';
-  const tag = communityTag();
+  const tag = COMMUNITY_TAG;
 
   // ⌘K / Ctrl-K focuses the top-bar search; Esc blurs it and closes any sheet.
   useEffect(() => {
@@ -147,12 +144,22 @@ export default function CommunityLayout({ active, onCompose, aside, children }) 
   const showRail = true;
   useEffect(() => {
     let live = true;
-    getSpaces().then((d) => { if (live) setSpaces(d.spaces || []); }).catch(() => {});
+    getSpaces()
+      .then((d) => {
+        const list = d.spaces || [];
+        cachedSpaces = list;
+        if (live) { setSpaces(list); setSpacesLoaded(true); }
+      })
+      .catch(() => { if (live) setSpacesLoaded(true); });
     return () => { live = false; };
   }, []);
 
   return (
-    <div className={`min-h-screen overflow-x-hidden bg-cream ${v2 ? 'community-v2 pb-[calc(6rem+env(safe-area-inset-bottom,0px))]' : 'pb-16'}`}>
+    <div className={`min-h-screen overflow-x-clip bg-cream ${v2 ? `community-v2 ${footer ? 'pb-[calc(4rem+env(safe-area-inset-bottom,0px))] lg:pb-0' : 'pb-[calc(6rem+env(safe-area-inset-bottom,0px))]'}` : 'pb-16'}`}>
+      {/* Sticky shell wrapper: when `footer` (end-of-feed finale) sits below this div,
+          the sticky topbar, left rail, middle feed, and right rail all scroll up and
+          out of view together as the finale rises in. */}
+      <div className="relative">
       {v2 && (
         <header
           className="sticky top-0 z-40 flex items-center justify-between border-b border-line bg-white px-4 py-1.5 lg:hidden"
@@ -195,10 +202,10 @@ export default function CommunityLayout({ active, onCompose, aside, children }) 
             <span className="mt-overline mb-2 block text-muted">Spaces</span>
             <nav aria-label="Spaces" className="flex flex-wrap gap-2">
               {!spaceQuery && (
-                <Link to="/community" onClick={() => setSpacesOpen(false)} aria-current={active === 'feed' ? 'page' : undefined} className={chipCls(active === 'feed')}>All</Link>
+                <Link to="/community" style={{ minHeight: 0 }} onClick={() => setSpacesOpen(false)} aria-current={active === 'feed' ? 'page' : undefined} className={chipCls(active === 'feed')}>All</Link>
               )}
               {spaces.filter((s) => (s.name || '').toLowerCase().includes(spaceQuery.toLowerCase())).map((s) => (
-                <Link key={s.key} to={`/community/s/${s.key}`} onClick={() => setSpacesOpen(false)} aria-current={active === s.key ? 'page' : undefined} className={chipCls(active === s.key)}>{s.name}</Link>
+                <Link key={s.key} to={`/community/s/${s.key}`} style={{ minHeight: 0 }} onClick={() => setSpacesOpen(false)} aria-current={active === s.key ? 'page' : undefined} className={chipCls(active === s.key)}>{s.name}</Link>
               ))}
               {spaceQuery && spaces.filter((s) => (s.name || '').toLowerCase().includes(spaceQuery.toLowerCase())).length === 0 && (
                 <p className="px-3 py-6 text-center text-sm text-muted">No spaces match “{spaceQuery}”.</p>
@@ -218,73 +225,98 @@ export default function CommunityLayout({ active, onCompose, aside, children }) 
         </div>
       )}
 
-      {/* v2 desktop top bar: wordmark + search + icon actions (replaces the global
-          navbar on the community shell; see inCommunityShell in App.jsx). */}
+      {/* v2 desktop top bar: solid white, 3-column grid aligned with the page rails,
+          expanding center search (matches middle column width on focus), and host-dashboard
+          profile dropdown on the right. */}
       {v2 && (
-        <header className="sticky top-0 z-40 hidden border-b border-line bg-white/90 backdrop-blur lg:block" style={{ top: 'env(safe-area-inset-top)' }}>
-          <div className="mx-auto flex max-w-7xl items-center gap-3 px-5 py-[11.5px]">
-            {/* Zone 1 — identity */}
-            <Link to="/community" aria-label="Meeticulous Circle" className="flex shrink-0 items-center gap-2 no-underline">
+        <header className="sticky top-0 z-40 hidden border-b border-line bg-white lg:block" style={{ top: 'env(safe-area-inset-top)' }}>
+          <div className="mx-auto grid h-[60px] max-w-[1380px] items-center gap-6 px-6 lg:grid-cols-[300px_minmax(0,1fr)_auto] xl:grid-cols-[320px_minmax(0,1fr)_300px]">
+            {/* Zone 1 — brand wordmark + Circle tag */}
+            <Link to="/community" aria-label="Meeticulous Circle" className="inline-flex shrink-0 items-center gap-2.5 no-underline">
               <img src="/brand/meeticulous-wordmark.svg" alt="Meeticulous" width="110" height="18" className="h-[18px] w-auto" />
-              <span className="rounded-full bg-blush px-2 py-0.5 text-xs font-semibold text-maroon">{tag}</span>
+              <span className="rounded-lg bg-blush px-2.5 py-0.5 text-[12px] font-semibold text-maroon">{tag}</span>
             </Link>
 
-            {/* Zone 2 — community nav: spaces as words */}
-            <nav aria-label="Spaces" className="flex min-w-0 items-center gap-1 overflow-x-auto">
-              <Link to="/community" aria-current={active === 'feed' ? 'page' : undefined} className={cSpace(active === 'feed')}>All</Link>
-              {spaces.map((s) => (
-                <Link key={s.key} to={`/community/s/${s.key}`} aria-current={active === s.key ? 'page' : undefined} className={cSpace(active === s.key)}>{s.name}</Link>
-              ))}
-            </nav>
-
-            {/* Zone 3 — search: visible bar that widens on focus and drops a
-                suggestions panel (Recent + prompts). Panel items use onMouseDown
-                so the choice registers before the input's blur closes it. */}
-            <div className="relative ml-auto shrink-0">
-              <form role="search" onSubmit={(e) => { e.preventDefault(); const q = searchQuery.trim(); if (q) pushRecent(q); }} className="flex w-40 items-center gap-2 rounded-full bg-cream px-3.5 py-1.5 transition-[width] duration-200 ease-out focus-within:w-72 focus-within:ring-2 focus-within:ring-maroon/20">
-                <Search size={14} className="shrink-0 text-muted" aria-hidden="true" />
-                <input ref={searchRef} type="search" value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} onFocus={() => setSearchFocused(true)} onBlur={() => setTimeout(() => setSearchFocused(false), 150)} aria-label="Search the community" aria-expanded={searchFocused} placeholder="Search hosts, posts, spaces…" className="h-6 min-h-0 min-w-0 flex-1 appearance-none border-0 bg-transparent p-0 text-[13px] leading-6 text-ink outline-none placeholder:text-muted focus:border-0 focus:outline-none focus:shadow-none focus:ring-0" />
+            {/* Zone 2 — expanding search bar (grows to 100% of middle column on focus) */}
+            <div className="relative w-full min-w-0">
+              <form
+                role="search"
+                onSubmit={(e) => { e.preventDefault(); const q = searchQuery.trim(); if (q) pushRecent(q); }}
+                className={`flex h-[38px] max-w-full items-center gap-2.5 rounded-xl border px-3.5 transition-[width,border-color,background-color] duration-200 ease-out ${
+                  searchFocused
+                    ? 'w-full border-maroon bg-white ring-2 ring-rose/30'
+                    : 'w-[340px] border-line bg-cream hover:border-line-strong'
+                }`}
+              >
+                <Search size={16} className="shrink-0 text-muted" aria-hidden="true" />
+                <input
+                  ref={searchRef}
+                  type="search"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  onFocus={() => setSearchFocused(true)}
+                  onBlur={() => setTimeout(() => setSearchFocused(false), 150)}
+                  aria-label="Search the community"
+                  aria-expanded={searchFocused}
+                  placeholder="Search posts, hosts, spaces…"
+                  className="h-6 min-h-0 min-w-0 flex-1 appearance-none border-0 bg-transparent p-0 text-[13.5px] leading-6 text-ink outline-none placeholder:text-muted focus:border-0 focus:outline-none focus:shadow-none focus:ring-0"
+                />
               </form>
               {searchFocused && (
-                <div className="absolute right-0 top-[calc(100%+8px)] z-50 w-80 overflow-hidden rounded-2xl border border-line bg-white py-2 shadow-xl">
+                <div className="absolute left-0 right-0 top-[calc(100%+8px)] z-50 overflow-hidden rounded-2xl border border-line bg-white p-2 shadow-xl">
                   {recent.length > 0 && (
                     <>
-                      <div className="flex items-center justify-between px-4 pb-1 pt-1">
-                        <span className="mt-overline text-muted">Recent</span>
-                        <button type="button" onMouseDown={(e) => { e.preventDefault(); clearRecent(); }} className="text-xs font-semibold text-maroon hover:underline">Clear all</button>
+                      <div className="flex items-center justify-between px-2.5 pb-1 pt-1">
+                        <span className="text-[12px] font-semibold text-muted">Recent</span>
+                        <button type="button" onMouseDown={(e) => { e.preventDefault(); clearRecent(); }} className="text-[12px] font-semibold text-maroon hover:underline">Clear all</button>
                       </div>
                       {recent.map((q) => (
-                        <button key={`r-${q}`} type="button" onMouseDown={(e) => { e.preventDefault(); runSuggest(q); }} className="flex w-full items-center gap-3 px-4 py-2 text-left text-sm text-ink hover:bg-pink-100">
-                          <Clock size={16} className="shrink-0 text-muted" aria-hidden="true" /><span className="truncate">{q}</span>
+                        <button key={`r-${q}`} type="button" onMouseDown={(e) => { e.preventDefault(); runSuggest(q); }} className="flex h-[38px] w-full items-center gap-2.5 rounded-xl px-2.5 text-left text-[13.5px] text-ink transition-colors hover:bg-blush/50 hover:text-maroon">
+                          <Clock size={15} className="shrink-0 text-muted" aria-hidden="true" /><span className="truncate">{q}</span>
                         </button>
                       ))}
                       <div className="my-1.5 border-t border-line" />
                     </>
                   )}
-                  <div className="px-4 pb-1 pt-1 mt-overline text-muted">Try searching for</div>
-                  {SEARCH_SUGGESTIONS.map((q) => (
-                    <button key={`s-${q}`} type="button" onMouseDown={(e) => { e.preventDefault(); runSuggest(q); }} className="flex w-full items-center gap-3 px-4 py-2 text-left text-sm text-ink hover:bg-pink-100">
-                      <Search size={16} className="shrink-0 text-muted" aria-hidden="true" /><span className="truncate">{q}</span>
+                  <div className="px-2.5 pb-1 pt-1 text-[12px] font-semibold text-muted">Popular searches</div>
+                  {POPULAR_SEARCHES.map((q) => (
+                    <button key={`s-${q}`} type="button" onMouseDown={(e) => { e.preventDefault(); runSuggest(q); }} className="flex h-[38px] w-full items-center gap-2.5 rounded-xl px-2.5 text-left text-[13.5px] text-ink transition-colors hover:bg-blush/50 hover:text-maroon">
+                      <Search size={15} className="shrink-0 text-muted" aria-hidden="true" /><span className="truncate">{q}</span>
                     </button>
                   ))}
                 </div>
               )}
             </div>
 
-            {/* Actions */}
-            <div className="flex shrink-0 items-center gap-2">
-              <button type="button" onClick={() => onCompose?.('post')} className="flex items-center gap-1 rounded-full bg-maroon px-3.5 py-1.5 text-[13px] font-semibold text-cream shadow-sm transition-colors hover:bg-maroon-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-maroon/40">
-                <Plus size={14} aria-hidden="true" /> Post
-              </button>
+            {/* Zone 3 — actions (host dashboard profile dropdown when signed in, clean Log in / Join when logged out) */}
+            <div className="flex shrink-0 items-center justify-end gap-2">
+              {user ? (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => onCompose?.('post')}
+                    className="flex h-9 items-center gap-1.5 rounded-xl bg-maroon px-4 text-[13px] font-semibold text-white transition-colors hover:bg-maroon-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose"
+                  >
+                    <Plus size={15} aria-hidden="true" /> New post
+                  </button>
 
-              <Link to="/community/alerts" aria-label={unread ? `Alerts, ${unread} unread` : 'Alerts'} aria-current={active === 'alerts' ? 'page' : undefined} className={gIcon(active === 'alerts')}>
-                <Bell size={16} aria-hidden="true" />
-                {unread > 0 && <span className="absolute -right-1 -top-1 min-w-[17px] rounded-full bg-maroon px-1 text-center text-[10px] font-bold leading-[17px] text-white">{unread > 9 ? '9+' : unread}</span>}
-              </Link>
+                  <Link to="/community/alerts" aria-label={unread ? `Alerts, ${unread} unread` : 'Alerts'} aria-current={active === 'alerts' ? 'page' : undefined} className={gIcon(active === 'alerts')}>
+                    <Bell size={18} aria-hidden="true" />
+                    {unread > 0 && <span className="absolute -right-1 -top-1 min-w-[17px] rounded-full bg-maroon px-1 text-center text-[10px] font-bold leading-[17px] text-white">{unread > 9 ? '9+' : unread}</span>}
+                  </Link>
 
-              <button type="button" onClick={() => setDrawerOpen(true)} aria-label="Open profile menu" aria-expanded={drawerOpen} className="ml-0.5 grid h-9 w-9 place-items-center rounded-xl font-display text-[13px] font-extrabold text-maroon-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-maroon/40" style={{ background: "radial-gradient(120% 120% at 30% 20%,#FFD7E0,var(--mt-pink) 60%,var(--mt-rose))" }}>
-                {(user?.name || user?.first_name || 'Y').charAt(0).toUpperCase()}
-              </button>
+                  <CommunityProfileMenu />
+                </>
+              ) : (
+                <>
+                  <Link to="/login" className="flex h-9 items-center justify-center rounded-xl px-3.5 text-[13px] font-semibold text-ink no-underline transition-colors hover:bg-blush/50 hover:text-maroon focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose">
+                    Log in
+                  </Link>
+                  <Link to="/become-a-host" className="flex h-9 items-center justify-center rounded-xl bg-maroon px-4 text-[13px] font-semibold text-white no-underline transition-colors hover:bg-maroon-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose">
+                    Join Circle
+                  </Link>
+                </>
+              )}
             </div>
           </div>
         </header>
@@ -299,12 +331,33 @@ export default function CommunityLayout({ active, onCompose, aside, children }) 
         ))}
       </nav>
 
-      {/* Columns: rail 240 · main ≤640 · aside 320 (aside only on xl, when given). */}
-      <div className={`mx-auto max-w-7xl gap-6 px-4 lg:grid lg:grid-cols-[15rem_minmax(0,46rem)] lg:justify-center lg:px-5 lg:pt-6 ${
-        showRail ? 'xl:grid-cols-[15rem_minmax(0,46rem)_20rem]' : ''}`}>
-        <aside aria-label="Community navigation" className={`sticky hidden flex-col gap-5 self-start lg:flex ${v2 ? 'lg:top-[60px]' : 'top-24'}`}>
+      {/* Columns: left profile rail 320 (matches HostProfile.jsx) · main feed · right rail 300 (Spaces + Ad).
+          Both rails are sticky and engineered to fit above the fold without scrolling. */}
+      <div className={`mx-auto gap-6 px-4 lg:grid lg:px-6 lg:pt-5 ${
+        v2
+          ? 'max-w-[1380px] lg:grid-cols-[300px_minmax(0,1fr)] xl:grid-cols-[320px_minmax(0,1fr)_300px]'
+          : `max-w-7xl lg:grid-cols-[15rem_minmax(0,46rem)] lg:justify-center ${showRail ? 'xl:grid-cols-[15rem_minmax(0,46rem)_20rem]' : ''}`
+      }`}>
+        <aside aria-label="Community profile" className={`sticky hidden flex-col gap-3.5 self-start lg:flex ${v2 ? 'lg:top-[80px]' : 'top-24'}`}>
           {v2 ? (
-            <CommunityProfileRail user={user} />
+            <>
+              <CommunityProfileRail user={user} />
+              <footer className="flex flex-col items-center gap-2.5 px-2 pt-1.5 text-center text-[12px] text-muted">
+                <div className="flex flex-wrap items-center justify-center gap-x-3.5 gap-y-1.5 leading-snug">
+                  <Link to="/about" className="text-muted no-underline transition-colors hover:text-maroon hover:underline">About</Link>
+                  <Link to="/community/guidelines" className="text-muted no-underline transition-colors hover:text-maroon hover:underline">Guidelines</Link>
+                  <Link to="/help" className="text-muted no-underline transition-colors hover:text-maroon hover:underline">Help Center</Link>
+                  <Link to="/privacy" className="text-muted no-underline transition-colors hover:text-maroon hover:underline">Privacy</Link>
+                  <Link to="/terms" className="text-muted no-underline transition-colors hover:text-maroon hover:underline">Terms</Link>
+                  <Link to="/become-a-host" className="text-muted no-underline transition-colors hover:text-maroon hover:underline">Become a Host</Link>
+                  <Link to="/contact" className="text-muted no-underline transition-colors hover:text-maroon hover:underline">Contact</Link>
+                </div>
+                <div className="flex items-center justify-center gap-1.5 text-[12px] leading-none text-ink">
+                  <img src="/brand/meeticulous-wordmark.svg" alt="Meeticulous" width="78" height="13" className="relative top-[0.5px] h-[13px] w-auto" />
+                  <span className="text-muted">Meeticulous.com © {new Date().getFullYear()}</span>
+                </div>
+              </footer>
+            </>
           ) : (
             <>
               <button type="button" onClick={() => onCompose?.('post')} className="mt-btn mt-btn--block">
@@ -334,27 +387,36 @@ export default function CommunityLayout({ active, onCompose, aside, children }) 
         <div className={`flex min-w-0 flex-col ${v2 ? 'gap-3' : 'gap-5'}`}>{children}</div>
 
         {showRail && (
-          <aside aria-label="About" className={`sticky hidden flex-col gap-5 self-start xl:flex ${v2 ? 'lg:top-[60px]' : 'top-24'}`}>
+          <aside aria-label="Spaces and featured" className={`sticky hidden flex-col gap-3.5 self-start xl:flex ${v2 ? 'lg:top-[80px]' : 'top-24'}`}>
             {aside}
-            <CommunityAd />
-            {/* Small-pill topic browser, under the ad (reporter request) */}
-            <CommunityTopics rail />
             {v2 && (
-              <div className="flex flex-col gap-2 px-1">
-                <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs">
-                  <Link to="/about" className="text-muted hover:text-maroon">About</Link>
-                  <Link to="/help" className="text-muted hover:text-maroon">Help</Link>
-                  <Link to="/privacy" className="text-muted hover:text-maroon">Privacy</Link>
-                  <Link to="/community/guidelines" className="text-muted hover:text-maroon">Guidelines</Link>
-                </div>
-                <div className="flex items-center gap-1.5 mt-post__meta leading-none">
-                  Powered by <img src="/brand/meeticulous-wordmark.svg" alt="Meeticulous" width="84" height="14" className="relative top-[0.5px] h-[13px] w-auto" />
-                </div>
-              </div>
+              <section aria-label="Community spaces" className="rounded-3xl bg-white p-3.5">
+                <nav aria-label="Spaces" className="grid grid-cols-2 gap-1.5">
+                  <Link to="/community" aria-current={active === 'feed' ? 'page' : undefined} className={spaceTileCls(active === 'feed')}>
+                    <House size={15} className="shrink-0" aria-hidden="true" />
+                    <span className="truncate">All feed</span>
+                  </Link>
+                  {!spacesLoaded && spaces.length === 0
+                    ? Array.from({ length: 5 }, (_, i) => (
+                      <div key={`sp-sk-${i}`} aria-hidden="true" className="mt-photo-shimmer h-9 rounded-xl" />
+                    ))
+                    : spaces.map((s) => (
+                      <Link key={s.key} to={`/community/s/${s.key}`} aria-current={active === s.key ? 'page' : undefined} className={spaceTileCls(active === s.key)}>
+                        <SpaceIcon spaceKey={s.key} size={15} />
+                        <span className="truncate">{s.name}</span>
+                      </Link>
+                    ))}
+                </nav>
+              </section>
             )}
+            <CommunityAd />
+            {!v2 && <CommunityTopics rail />}
           </aside>
         )}
       </div>
+      </div>
+
+      {footer}
 
       {/* Mobile "New post" FAB: v1 only. v2 drops it (overlapped content); posting
           lives in the inline composer + the full-screen composer (M4). */}

@@ -54,6 +54,22 @@ describe('staticEntries', () => {
       expect(locs.has(`https://meeticulous.com${path}`)).toBe(true);
     }
   });
+  // Audit S-10: every static URL carries a W3C-date lastmod that is NOT a
+  // per-request clock (repeat calls agree), with per-page dates where they exist.
+  test('every entry has a stable W3C-date lastmod', () => {
+    const a = staticEntries(SITE);
+    for (const e of a) expect(e.lastmod).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    expect(staticEntries(SITE)).toEqual(a);
+  });
+  test('changelog releases use their release date; help docs their last_verified', () => {
+    const byLoc = Object.fromEntries(staticEntries(SITE).map((e) => [e.loc, e.lastmod]));
+    expect(byLoc['https://meeticulous.com/changelog/1.0.0']).toBe('2026-11-01');
+    expect(byLoc['https://meeticulous.com/changelog/2.1.0']).toBe('2026-12-08');
+    expect(byLoc['https://meeticulous.com/changelog']).toBe('2026-12-08');
+    const raw = require('fs').readFileSync(require('path').join(__dirname, '../../../docs/help/what-is-meeticulous.md'), 'utf8');
+    const verified = raw.match(/^last_verified:\s*(\d{4}-\d{2}-\d{2})/m)[1];
+    expect(byLoc['https://meeticulous.com/help/docs/what-is-meeticulous']).toBe(verified);
+  });
 });
 
 describe('hostEntries', () => {
