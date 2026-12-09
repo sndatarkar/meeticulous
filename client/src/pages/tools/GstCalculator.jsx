@@ -80,7 +80,7 @@ const GstCalculator = () => {
             <label className="block">
               <span className="text-sm font-bold text-ink">Service fee</span>
               <span className="mt-2 flex items-center gap-2 rounded-[16px] border border-black/10 bg-white px-3 py-2.5 focus-within:ring-2 focus-within:ring-primary/25">
-                <span className="text-neutral-400">₹</span>
+                <span className="text-muted">₹</span>
                 <input
                   type="number" inputMode="decimal" min={0} step={50} value={amount}
                   onChange={(e) => setAmount(e.target.value)}

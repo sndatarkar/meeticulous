@@ -172,7 +172,7 @@ function Placeholder({ w, h, file, className = "" }) {
     >
       <ImageIcon size={30} className="text-primary/50" />
       <span className="text-sm font-semibold text-primary/80">{file}</span>
-      <span className="text-xs text-neutral-400">{w} × {h}px</span>
+      <span className="text-xs text-muted">{w} × {h}px</span>
     </div>
   );
 }
@@ -301,7 +301,7 @@ export default function AppointmentBookingSoftware() {
                   {[0, 1, 2, 3, 4].map((i) => <Star key={i} size={13} className="fill-amber-400 text-amber-400" />)}
                   <span className="ml-1 text-sm font-semibold text-ink">5/5</span>
                 </div>
-                <p className="text-xs text-neutral-400">Loved by India's creators, clinics &amp; coaches.</p>
+                <p className="text-xs text-muted">Loved by India's creators, clinics &amp; coaches.</p>
               </div>
             </Reveal>
           </div>
@@ -319,7 +319,7 @@ export default function AppointmentBookingSoftware() {
                 <CalendarCheck size={15} className="text-primary-cta" />
               </span>
               <div>
-                <div className="text-[10px] font-medium text-neutral-400">Payment received</div>
+                <div className="text-[10px] font-medium text-muted">Payment received</div>
                 <div className="text-xs font-bold text-ink">₹2,500 · upfront</div>
               </div>
             </div>
@@ -486,7 +486,7 @@ export default function AppointmentBookingSoftware() {
                     <TAvatar src={t.avatar} name={t.name} />
                     <div>
                       <div className="text-sm font-bold text-ink">{t.name}</div>
-                      <div className="text-xs text-neutral-400">{t.role}</div>
+                      <div className="text-xs text-muted">{t.role}</div>
                     </div>
                   </figcaption>
                 </figure>

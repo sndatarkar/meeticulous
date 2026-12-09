@@ -181,7 +181,7 @@ function PlanCard({
             <span className="font-display text-5xl font-extrabold text-ink sm:text-6xl">
               <OdometerPrice value={amount} currency={currency} locale={locale} />
             </span>
-            <span className="text-left text-sm font-semibold leading-tight text-neutral-400">{suffix}</span>
+            <span className="text-left text-sm font-semibold leading-tight text-muted">{suffix}</span>
           </p>
           <p className="mt-2 text-sm text-muted" aria-live={onToggle ? "polite" : undefined}>{note}</p>
 

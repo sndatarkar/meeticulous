@@ -155,7 +155,7 @@ export default function Pricing() {
         {/* Plan cards — framed on a soft panel so they lift off the hero band */}
         <div className="mx-auto mt-12 max-w-[1050px]">
           <BlogSeoPricing />
-          <p className="mt-6 text-center text-xs text-neutral-400">
+          <p className="mt-6 text-center text-xs text-muted">
             {intl
               ? `Prices in USD · Yearly saves ${PREMIUM_USD_ANNUAL_SAVE_PCT}% · Cancel anytime`
               : feeOnly
@@ -482,7 +482,7 @@ function PayForItself() {
         className="mt-4 h-2 w-full cursor-pointer appearance-none rounded-full bg-sand accent-primary"
         style={{ accentColor: GROW }}
       />
-      <div className="mt-1 flex justify-between text-[11px] text-neutral-400">
+      <div className="mt-1 flex justify-between text-[11px] text-muted">
         <span>₹0</span>
         <span>Break-even: {inr(breakeven)}/mo</span>
         <span>₹50,000+</span>
@@ -491,16 +491,16 @@ function PayForItself() {
       <div className="mt-7 grid gap-3 sm:grid-cols-2">
         <div className="rounded-[24px] border p-4" style={{ borderColor: `${OPERATE}44`, background: `${OPERATE}0d` }}>
           <p className="text-xs font-bold uppercase tracking-wide" style={{ color: OPERATE }}>Starter · {STARTER_COMMISSION_PCT}%</p>
-          <p className="mt-1 font-heading text-2xl font-extrabold text-ink">{inr(commission)}<span className="text-sm font-semibold text-neutral-400"> /mo</span></p>
-          <p className="mt-1 text-xs text-neutral-500">platform commission on paid bookings</p>
+          <p className="mt-1 font-heading text-2xl font-extrabold text-ink">{inr(commission)}<span className="text-sm font-semibold text-muted"> /mo</span></p>
+          <p className="mt-1 text-xs text-muted">platform commission on paid bookings</p>
         </div>
         <div className="rounded-[24px] border p-4" style={{ borderColor: `${GROW}55`, background: `${GROW}0d` }}>
           <p className="text-xs font-bold uppercase tracking-wide" style={{ color: GROW }}>Pro · {isAnnual ? "Annual" : "Monthly"}</p>
           <p className="mt-1 font-heading text-2xl font-extrabold text-ink">
             {isAnnual ? `₹${PREMIUM_YEARLY_MONTHLY_EQUIV}` : inr(PREMIUM_PLAN.monthly)}
-            <span className="text-sm font-semibold text-neutral-400"> /mo</span>
+            <span className="text-sm font-semibold text-muted"> /mo</span>
           </p>
-          <p className="mt-1 text-xs text-neutral-500">
+          <p className="mt-1 text-xs text-muted">
             0% Meeticulous platform commission · {isAnnual ? `${inr(PREMIUM_PLAN.yearly)}/yr (~${PREMIUM_PER_DAY}/day)` : "billed monthly"}
           </p>
         </div>
@@ -515,7 +515,7 @@ function PayForItself() {
         <p>{verdict}</p>
       </div>
 
-      <p className="mt-4 text-center text-[11px] text-neutral-400">
+      <p className="mt-4 text-center text-[11px] text-muted">
         Compares Meeticulous platform commission vs. Pro subscription cost only (excludes free bookings, guest {PLATFORM_FEE_LABEL} of ₹{PLATFORM_FEE_INR} incl. GST on appointments ₹{PLATFORM_FEE_FLOOR_INR}+, gateway charges, and TDS/TCS).
       </p>
     </div>

@@ -41,7 +41,22 @@ export const CATEGORIES = {
   shadow: [new RegExp(String.raw`\bboxShadow${NOT_VAR}`, 'g'), /\bshadow-\[/g],
 };
 
-const isTest = (rel) => /(^|\/)(tests|__tests__)\//.test(rel) || /\.test\.[jt]sx?$/.test(rel);
+// WCAG 2.2 AA (audit A11Y-002, BRAND_RULES "Contrast ≥4.5:1 for body text"):
+// neutral-400 is 2.63:1 on cream; white at ≤50% is 3.65:1 on maroon-dark.
+// Use text-muted (6.61:1 on cream) and white/70+ on maroon. Public marketing
+// files only: the dashboard keeps neutral-400 as its disabled tone (--fg-disabled).
+// ponytail: decorative icons count too (the background isn't knowable
+// statically); they sit in the frozen baseline, only new uses fail.
+export const PUBLIC_ONLY = {
+  lowContrast: [/\btext-neutral-400\b/g, /\btext-white\/(?:[1-4]?[05]|50|\[0?\.(?:[0-4]\d*|5)\])(?![\d.])/g],
+};
+export const isPublic = (rel) =>
+  /^components\/(?:home|pricing|lp|about|for|compare|features)\//.test(rel) ||
+  rel === 'components/common/Footer.jsx' ||
+  /^pages\/(?:compare|features|for|tools)\//.test(rel) ||
+  /^pages\/(?:Home|Pricing|Compare|About|Blog|BlogPost|AppointmentBookingSoftware|EarningsCalculator|Testimonials)\.jsx$/.test(rel);
+
+const isTest =(rel) => /(^|\/)(tests|__tests__)\//.test(rel) || /\.test\.[jt]sx?$/.test(rel);
 
 function walk(dir, out = []) {
   for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -57,10 +72,11 @@ function walk(dir, out = []) {
 // (so the `//` in "https://" survives).
 const stripComments = (src) => src.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|\s)\/\/.*$/gm, '$1');
 
-export function countFile(src) {
+export function countFile(src, rel = '') {
   const code = stripComments(src);
   const counts = {};
-  for (const [cat, patterns] of Object.entries(CATEGORIES)) {
+  const cats = isPublic(rel) ? { ...CATEGORIES, ...PUBLIC_ONLY } : CATEGORIES;
+  for (const [cat, patterns] of Object.entries(cats)) {
     const n = patterns.reduce((sum, re) => sum + (code.match(re)?.length ?? 0), 0);
     if (n) counts[cat] = n;
   }
@@ -79,7 +95,7 @@ export const sourceFiles = () =>
 export function countAll() {
   const result = {};
   for (const { rel, src } of sourceFiles()) {
-    const counts = countFile(src);
+    const counts = countFile(src, rel);
     if (Object.keys(counts).length) result[rel] = counts;
   }
   return result;
