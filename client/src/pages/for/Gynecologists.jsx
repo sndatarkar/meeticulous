@@ -232,8 +232,8 @@ export default function Gynecologists() {
 
   const canonical = `${SITE_URL}/for/gynecologists`;
   const seo = {
-    title: 'Appointment Booking Software for Gynecologists & OB-GYNs | Meeticulous',
-    description: 'Meeticulous is appointment booking software for gynecologists and OB-GYN clinics in India. Let patients book consultations and antenatal visits online — private, fees collected upfront, WhatsApp reminders, 0% commission on Pro. Start free.',
+    title: 'Appointment Booking for Gynecologists | Meeticulous',
+    description: 'Appointment booking software for gynecologists and OB-GYN clinics in India. Patients book consultations and antenatal visits online. 0% commission on Pro.',
     keywords: 'appointment booking software for gynecologists, OB-GYN clinic scheduling software india, book gynaecologist appointment online, antenatal appointment booking, women health clinic booking page, gynecology appointment system',
     ogTitle: 'A Calm, Private Way to Book Your Women’s-Health Clinic',
     ogDescription: 'Patients book gynaecology and antenatal visits, pay upfront over UPI and get gentle WhatsApp reminders — privately and automatically. A calm booking page for OB-GYN clinics in India. Free forever, no card required.',

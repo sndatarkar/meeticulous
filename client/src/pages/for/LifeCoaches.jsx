@@ -309,8 +309,8 @@ export default function LifeCoaches() {
 
   const canonical = `${SITE_URL}/for/life-coaches`;
   const seo = {
-    title: 'Appointment Booking Software for Life Coaches in India | Meeticulous',
-    description: 'Meeticulous is appointment booking software for life coaches and wellness coaches in India. Let clients book coaching sessions and paid discovery calls online — fees collected upfront, WhatsApp reminders, 0% commission on Pro. Start free.',
+    title: 'Appointment Booking for Life Coaches in India | Meeticulous',
+    description: 'Appointment booking software for life and wellness coaches in India. Clients book sessions and discovery calls online. 0% commission on Pro. Start free.',
     keywords: 'appointment booking software for coaches, life coach scheduling software india, book coaching session online, wellness coach booking page, paid discovery call scheduling, coaching appointment software',
     ogTitle: 'Your practice runs on sessions. Let Meeticulous schedule them.',
     ogDescription: 'Clients book coaching sessions, pay upfront and get WhatsApp reminders — automatically. A calm booking page for life and wellness coaches in India.',

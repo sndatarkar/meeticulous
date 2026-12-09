@@ -221,8 +221,8 @@ export default function Pediatricians() {
 
   const canonical = `${SITE_URL}/for/pediatricians`;
   const seo = {
-    title: 'Appointment Booking Software for Pediatricians & Child-Care Clinics | Meeticulous',
-    description: 'Meeticulous is appointment booking software for pediatricians and child-care clinics in India. Let parents book consultations and vaccinations online — fees collected upfront, WhatsApp reminders, 0% commission on Pro. Start free.',
+    title: 'Appointment Booking for Pediatricians | Meeticulous',
+    description: 'Appointment booking software for pediatricians and child-care clinics in India. Parents book consultations and vaccinations online. 0% commission on Pro.',
     keywords: 'appointment booking software for pediatricians, child clinic scheduling software india, book pediatrician appointment online, vaccination appointment booking, children clinic booking page, paediatric appointment system',
     ogTitle: 'Booking Software Parents Love — for Paediatric Clinics',
     ogDescription: 'Parents book consultations and vaccinations, pay upfront over UPI and get WhatsApp reminders — automatically. A friendly booking page for paediatric clinics in India. Free forever, no card required.',

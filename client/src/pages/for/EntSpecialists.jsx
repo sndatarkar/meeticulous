@@ -402,8 +402,8 @@ export default function EntSpecialists() {
 
   const canonical = `${SITE_URL}/for/ent-specialists`;
   const seo = {
-    title: 'Appointment Booking Software for ENT Specialists & Surgeons | Meeticulous',
-    description: 'Meeticulous is appointment booking software for ENT specialists and surgeons in India. Let patients book ENT consultations and hearing tests online — fees collected upfront, WhatsApp reminders, tele-ENT, 0% commission on Pro. Start free.',
+    title: 'Appointment Booking for ENT Specialists | Meeticulous',
+    description: 'Appointment booking software for ENT specialists in India. Patients book consultations and hearing tests online, fees upfront. 0% commission on Pro. Start free.',
     keywords: 'appointment booking software for ENT specialists, ENT clinic scheduling software india, book ENT consultation online, ear nose throat appointment booking, ENT surgeon booking page, audiology appointment system',
     ogTitle: 'Your clinic runs on appointments. Let Meeticulous schedule them.',
     ogDescription: 'Patients book ENT consultations, pay upfront and get WhatsApp reminders — automatically. A professional booking page for ENT clinics in India.',
