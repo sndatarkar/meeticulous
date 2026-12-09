@@ -55,7 +55,7 @@ const GUIDES = [
 function Cell({ value }) {
   if (value === true) return <span className="inline-flex items-center gap-1.5 font-semibold text-ink"><Check size={15} className="text-emerald-600" aria-hidden />Yes</span>;
   if (value === false) return <span className="inline-flex items-center gap-1.5 text-neutral-500"><X size={15} className="text-neutral-400" aria-hidden />No</span>;
-  if (value == null) return <span className="text-neutral-400">Not listed</span>;
+  if (value == null) return <span className="text-muted">Not listed</span>;
   return <span>{value}</span>;
 }
 

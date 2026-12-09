@@ -24,6 +24,7 @@ How to fix (design-system/BRAND_RULES.md, "Use tokens"):
   font        → font-display / font-sans / font-serif
   radius      → rounded-md (inputs) / lg (slots) / xl (cards) / 3xl (dialogs) / full (buttons, tags)
   shadow      → var(--shadow-*), overlays and hover lift only
+  lowContrast → (public marketing pages) text-muted, not text-neutral-400; white/70+ on maroon, not white/50 or lower
 
 Moved or renamed a file, or the value is genuine data (a host theme palette, a
 third-party brand colour)? Run \`node scripts/brandDebt.mjs\` in client/ and commit

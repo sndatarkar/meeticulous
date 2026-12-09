@@ -141,7 +141,7 @@ export default function Testimonials({ embedded = false } = {}) {
       )}
 
       {items === null ? (
-        <div className="py-10 text-center text-sm text-neutral-400">Loading…</div>
+        <div className="py-10 text-center text-sm text-muted">Loading…</div>
       ) : items.length === 0 && !showForm && loadError !== "error" ? (
         <EmptyState
           icon={Quote}
