@@ -7,11 +7,13 @@
 // tested); this file only draws. Styles: .ett-* in styles/error-pages.css.
 import { useEffect, useRef, useState } from 'react';
 import { emptyBoard, houseMove, isCorner, isInner, winLine } from './eTacToe';
+import { fireCelebration } from '../../utils/celebration';
 
 const SHAPES = ['circle', 'square', 'diamond', 'triangle'];
 const TONES = ['grey', 'marigold', 'green', 'blue'];
 const pickOne = (list) => list[Math.floor(Math.random() * list.length)];
-const fresh = () => ({ board: emptyBoard(), turn: 'you', winner: null, line: null, shape: pickOne(SHAPES), tone: pickOne(TONES) });
+const WIN_PAUSE_MS = 1100;
+const fresh = () => ({ board: emptyBoard(), turn: 'you', winner: null, line: null, drawn: false, shape: pickOne(SHAPES), tone: pickOne(TONES) });
 
 // Cell centre in the board's 0–100 viewBox (5 cells, 4 gaps of 2.5%).
 const centre = (i) => ({ x: (i % 5) * 20.5 + 9, y: Math.floor(i / 5) * 20.5 + 9 });
@@ -78,12 +80,16 @@ export default function ErrorGame() {
     board[i] = 'you'; // the guest never wins: houseMove never loses (eTacToe.test.js)
     setG({ ...g, board, turn: 'house' });
     timer.current = setTimeout(() => {
-      setG((cur) => {
-        const b = cur.board.slice();
-        for (const m of houseMove(b)) b[m] = 'e';
-        const line = winLine(b, 'e');
-        return { ...cur, board: b, turn: 'you', winner: line ? 'house' : null, line };
-      });
+      const b = board.slice();
+      for (const m of houseMove(b)) b[m] = 'e';
+      const line = winLine(b, 'e');
+      setG((cur) => ({ ...cur, board: b, turn: 'you', winner: line ? 'house' : null, line }));
+      // The winning e lands first and the onboarding confetti goes off; the
+      // e-e-e stroke writes itself over the three marks after a beat.
+      if (line) {
+        fireCelebration();
+        timer.current = setTimeout(() => setG((cur) => ({ ...cur, drawn: true })), WIN_PAUSE_MS);
+      }
     }, 450);
   };
 
@@ -118,12 +124,12 @@ export default function ErrorGame() {
               onClick={() => play(i)}
               aria-label={label}
             >
-              {v === 'e' && !winSet.has(i) && <EMark />}
+              {v === 'e' && !(g.drawn && winSet.has(i)) && <EMark />}
               {v === 'you' && <Shape shape={g.shape} />}
             </button>
           );
         })}
-        {thread && (
+        {thread && g.drawn && (
           <svg className="ett-line" viewBox="0 0 100 100" aria-hidden="true">
             <path d={threadPath(thread.step)} pathLength="1" transform={`translate(${thread.from.x} ${thread.from.y}) rotate(${thread.angle})`} />
           </svg>

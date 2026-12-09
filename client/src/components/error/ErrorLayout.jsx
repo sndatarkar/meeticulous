@@ -46,24 +46,6 @@ export default function ErrorLayout({
     navigate(v ? `/explore?q=${encodeURIComponent(v)}` : '/explore');
   };
 
-  const searchForm = showSearch && (
-    <form onSubmit={onSearch} className="mb-6 w-full max-w-md">
-      <div className="mt-input flex items-center gap-2 bg-white pl-4 pr-1.5 py-1.5">
-        <Search size={18} className="shrink-0 text-muted" aria-hidden="true" />
-        <input
-          value={q}
-          onChange={(e) => setQ(e.target.value)}
-          placeholder="Search hosts, services or help"
-          aria-label="Search Meeticulous"
-          className="min-w-0 flex-1 py-1.5 text-[15px] text-ink placeholder:text-muted"
-        />
-        <button type="submit" aria-label="Search" className="mt-btn mt-btn--s !h-11 !w-11 !p-0 shrink-0">
-          <Search size={16} />
-        </button>
-      </div>
-    </form>
-  );
-
   if (game) {
     return (
       <div className="bas-error relative min-h-screen w-full overflow-hidden bg-cream text-ink px-5 py-8 sm:px-10 lg:px-20 lg:py-12 flex flex-col">
@@ -72,23 +54,25 @@ export default function ErrorLayout({
           <img src="/brand/ds/01-logo/wordmark/mt-wordmark-full-color.svg" alt="Meeticulous" className="h-7 w-auto" />
         </a>
         <div className="bas-error__card relative flex-1 grid items-center gap-10 py-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,460px)] lg:gap-20 max-w-6xl w-full mx-auto">
-          <div className="flex flex-col items-start">
-            {eyebrow && <p className="mb-4 text-[13px] font-semibold uppercase tracking-[0.08em] text-muted">{eyebrow}</p>}
-            <h1 className="font-display text-[40px] sm:text-[52px] leading-[1.04] tracking-[-0.04em] text-maroon">{title}</h1>
-            <p className="font-serif italic text-[36px] sm:text-[48px] leading-[1.1] text-rose mb-5">Fancy a round?</p>
-            <p className="text-[16px] sm:text-[17px] leading-relaxed text-muted mb-7 max-w-lg">
-              {message} While you’re here, try three in a row against us. We play e. Fair warning: we don’t play fair.
-            </p>
-            {searchForm}
+          {/* Left stays minimal: what happened and the way out. The game
+              brings its own line, above the board. */}
+          <div className="flex flex-col items-start max-w-md">
+            {eyebrow && <p className="mb-3 text-[13px] font-semibold uppercase tracking-[0.08em] text-muted">{eyebrow}</p>}
+            <h1 className="font-display text-[40px] sm:text-[52px] leading-[1.04] tracking-[-0.04em] text-maroon mb-4">{title}</h1>
+            <p className="text-[16px] leading-relaxed text-muted mb-8">{message}</p>
             {children}
-            {primaryLabel && (
-              <button type="button" onClick={onPrimary} className="mt-btn mt-btn--l">{primaryLabel}</button>
-            )}
-            <p className="mt-6 text-[13px] text-muted">
-              Need a hand? <a href="/help" className="text-maroon underline underline-offset-2">Contact support</a>
-            </p>
+            <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+              {primaryLabel && (
+                <button type="button" onClick={onPrimary} className="mt-btn mt-btn--l">{primaryLabel}</button>
+              )}
+              <a href="/help" className="text-[14px] font-semibold text-maroon underline underline-offset-4">Contact support</a>
+            </div>
           </div>
-          <div className="flex justify-center lg:justify-end">
+          <div className="flex flex-col items-center lg:items-end">
+            <div className="w-full max-w-[460px] mb-5">
+              <p className="font-serif italic text-[32px] leading-none text-rose">Fancy a round?</p>
+              <p className="mt-2 text-[14px] text-muted">You go first. Fair warning: we don’t play fair.</p>
+            </div>
             <ErrorGame />
           </div>
         </div>
