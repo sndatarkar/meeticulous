@@ -8,6 +8,7 @@ import { PageHeader, Badge } from '../../components/admin/ui';
 import { normalizePlan, getPlanBorderLabel } from '../../utils/themeUtils';
 import { confirmDialog } from '../../components/admin/ui/ConfirmDialog';
 import { SkeletonRows } from '../../components/admin/ui/Skeleton';
+import { toastError } from '../../utils/toastError';
 
 const PROVIDER_ICON = 'M16 21v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2M9 11a4 4 0 100-8 4 4 0 000 8M16 11l2 2 4-4';
 
@@ -216,7 +217,7 @@ const AdminProviders = () => {
       await adminUpdateUser(u.id, { is_verified: !u.is_verified });
       toast.success(u.is_verified ? 'Unverified' : 'Verified');
       fetchProviders();
-    } catch { toast.error('Failed'); }
+    } catch (err) { toastError(err, 'That didn’t go through. Please try again.'); }
   };
 
   const handleBan = async (u) => {
@@ -225,7 +226,7 @@ const AdminProviders = () => {
       await adminUpdateUser(u.id, { is_banned: !u.is_banned });
       toast.success(u.is_banned ? 'Unbanned' : 'Suspended');
       fetchProviders();
-    } catch { toast.error('Failed'); }
+    } catch (err) { toastError(err, 'That didn’t go through. Please try again.'); }
   };
 
   const handleDelete = async (u) => {
@@ -234,7 +235,7 @@ const AdminProviders = () => {
       await adminDeleteUser(u.id);
       toast.success('Deleted');
       fetchProviders();
-    } catch { toast.error('Failed'); }
+    } catch (err) { toastError(err, 'That didn’t go through. Please try again.'); }
   };
 
   return (

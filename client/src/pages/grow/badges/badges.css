@@ -1,0 +1,128 @@
+/* Badges v2 — trophy shelf + badge page (the approved mock, on brand tokens).
+ * Founder's ask (2026-12-09): earned badges glow GOLD, glint and twinkle. This is
+ * the one sanctioned use of marigold outside open slots: an earned trophy.
+ * Motion is transform/opacity/filter only and switches off under reduced motion. */
+
+.bdg-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 44px; padding: 0 20px; border: 0; cursor: pointer; text-decoration: none; white-space: nowrap;
+  border-radius: 9999px;
+  background: var(--mt-maroon); color: var(--mt-white);
+  font: 600 14px/1 var(--font-body, Poppins, sans-serif);
+  transition: background 160ms var(--ease-out), transform 120ms var(--ease-out);
+}
+.bdg-btn:hover { background: var(--mt-maroon-dark); }
+.bdg-btn:active { transform: scale(.97); }
+.bdg-btn:disabled { opacity: .55; cursor: default; }
+.bdg-btn--ghost { background: transparent; color: var(--mt-maroon); box-shadow: inset 0 0 0 1px var(--mt-maroon); }
+.bdg-btn--ghost:hover { background: var(--pink-50); }
+.bdg-btn--sm { min-height: 40px; padding: 0 10px; font-size: 13px; width: 100%; }
+.bdg-btn:focus-visible, .bdg-card:focus-visible, .bdg-chip:focus-visible, .bdg-link:focus-visible { outline: 3px solid var(--mt-marigold); outline-offset: 2px; }
+
+.bdg-chip {
+  min-height: 44px; padding: 0 16px; cursor: pointer; white-space: nowrap;
+  border: 1px solid var(--pink-200); border-radius: 9999px; background: transparent; color: var(--mt-ink);
+  font: 500 14px/1 var(--font-body, Poppins, sans-serif);
+  transition: background 160ms var(--ease-out), color 160ms var(--ease-out);
+}
+.bdg-chip:hover { background: var(--pink-50); }
+.bdg-chip[aria-pressed="true"] { background: var(--mt-maroon); border-color: var(--mt-maroon); color: var(--mt-white); }
+
+.bdg-tag { display: inline-flex; align-items: center; font-size: 13px; font-weight: 500; color: var(--mt-maroon); background: var(--mt-blush); border-radius: 9999px; padding: 3px 12px; }
+.bdg-link { color: var(--mt-maroon); font-weight: 600; text-decoration: none; border-radius: 8px; }
+.bdg-link:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+/* Blush bands: the badge-page hero and the Next-up strip. */
+.bdg-hero { background: var(--mt-blush); border-radius: 32px; }
+.bdg-next { background: var(--mt-blush); border-radius: 24px; transition: background 160ms var(--ease-out); }
+.bdg-next:hover { background: color-mix(in srgb, var(--mt-pink) 30%, var(--mt-blush)); }
+
+/* ── Cards ───────────────────────────────────────────────────────── */
+.bdg-card {
+  position: relative; overflow: hidden; isolation: isolate;
+  display: flex; flex-direction: column; align-items: center; text-align: center;
+  border-radius: 24px; border: 1px solid var(--pink-200); background: var(--mt-white); color: inherit; text-decoration: none;
+  transition: background-color 160ms var(--ease-out);
+}
+/* Dashboard rule: hover tints, never moves. */
+.bdg-card:hover { background-color: var(--pink-50); text-decoration: none; }
+.bdg-card--earned {
+  border-color: color-mix(in srgb, var(--mt-marigold) 60%, var(--pink-200));
+  background: radial-gradient(120% 70% at 50% 0%, color-mix(in srgb, var(--mt-marigold) 26%, transparent), transparent 70%), var(--mt-white);
+}
+.bdg-card--earned::after {
+  /* One sheen for the whole shelf: the gradient is pinned to the viewport
+   * (background-attachment: fixed), so every earned card shows its slice of the
+   * SAME moving band and the light reads as one sweep crossing card to card.
+   * (iOS Safari ignores fixed: each card then sweeps on its own, in sync.) */
+  /* Sits under the card's content (z 0 vs 1): the light washes the card, never the text. */
+  content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none;
+  background-image: linear-gradient(105deg,
+    transparent 42%,
+    color-mix(in srgb, var(--mt-marigold) 22%, transparent) 46.5%,
+    color-mix(in srgb, var(--mt-marigold) 45%, transparent) 49%,
+    color-mix(in srgb, var(--mt-white) 70%, var(--mt-marigold)) 50%,
+    color-mix(in srgb, var(--mt-marigold) 45%, transparent) 51%,
+    color-mix(in srgb, var(--mt-marigold) 22%, transparent) 53.5%,
+    transparent 58%);
+  background-size: 200vw 100vh; background-repeat: no-repeat; background-attachment: fixed;
+  animation: bdg-sheen 5.5s cubic-bezier(.45, 0, .25, 1) infinite;
+}
+/* Content rides above the sheen. */
+.bdg-card--earned > * { position: relative; z-index: 1; }
+@keyframes bdg-sheen { 0% { background-position: -200vw 0; } 65%, 100% { background-position: 100vw 0; } }
+
+/* ── Medallion ───────────────────────────────────────────────────── */
+.bdg-med { position: relative; flex: none; display: grid; place-items: center; }
+.bdg-med__img { position: relative; z-index: 1; width: 100%; height: 100%; object-fit: contain; }
+.bdg-med--locked .bdg-med__img { filter: grayscale(1); opacity: .42; }
+.bdg-med:not(.bdg-med--locked) .bdg-med__img { animation: bdg-glow 3.6s infinite ease-in-out; }
+@keyframes bdg-glow {
+  0%, 100% { filter: drop-shadow(0 0 6px color-mix(in srgb, var(--mt-marigold) 50%, transparent)); }
+  50% { filter: drop-shadow(0 0 14px color-mix(in srgb, var(--mt-marigold) 85%, transparent)); }
+}
+.bdg-med__fallback { width: 72%; height: 72%; border-radius: 28%; background: var(--mt-blush); color: var(--mt-maroon); display: grid; place-items: center; font: 800 28px/1 var(--font-display, sans-serif); position: relative; z-index: 1; }
+.bdg-spark { position: absolute; z-index: 2; width: 15%; height: 15%; color: var(--mt-marigold); filter: drop-shadow(0 0 4px color-mix(in srgb, var(--mt-marigold) 80%, transparent)); animation: bdg-twinkle 2.4s var(--bdg-delay, 0s) infinite ease-in-out; }
+.bdg-spark--sm { width: 8%; height: 8%; }
+@keyframes bdg-twinkle { 0%, 100% { transform: scale(.2) rotate(0deg); opacity: 0; } 50% { transform: scale(1) rotate(45deg); opacity: 1; } }
+
+/* Earn moment: the medallion lands, one burst. */
+.bdg-pop { animation: bdg-pop 700ms cubic-bezier(.2, 1.3, .4, 1) both; }
+@keyframes bdg-pop { from { transform: scale(.35) rotate(-20deg); opacity: 0; } to { transform: none; opacity: 1; } }
+.bdg-burst { position: absolute; left: 50%; top: 50%; z-index: 3; pointer-events: none; }
+.bdg-burst i { position: absolute; width: 9px; height: 9px; border-radius: 3px; animation: bdg-fly 1000ms var(--ease-out) both; }
+@keyframes bdg-fly { from { transform: translate(-50%, -50%); opacity: 1; } to { transform: translate(var(--x), var(--y)) rotate(220deg); opacity: 0; } }
+
+/* ── 6-box code ──────────────────────────────────────────────────── */
+.bdg-code { display: grid; grid-template-columns: repeat(6, minmax(0, 52px)); gap: 8px; }
+.bdg-code input {
+  height: 60px; width: 100%; padding: 0; text-align: center; text-transform: uppercase;
+  border-radius: var(--radius-input, 8px); border: 2px solid var(--maroon-200); background: var(--mt-white);
+  color: var(--mt-ink); font: 700 24px/1 var(--font-body, Poppins, sans-serif); caret-color: var(--mt-maroon);
+  transition: border-color 140ms var(--ease-out), box-shadow 140ms var(--ease-out);
+}
+.bdg-code input:focus { outline: none; border-color: var(--mt-maroon); box-shadow: 0 0 0 3px color-mix(in srgb, var(--mt-rose) 30%, transparent); }
+.bdg-code input.is-filled { border-color: var(--maroon-300); }
+.bdg-code.is-bad input { border-color: var(--danger); }
+.bdg-code.is-bad { animation: bdg-shake 340ms ease-in-out; }
+.bdg-code.is-good input { border-color: var(--success); }
+.bdg-code input:disabled { opacity: .7; }
+@keyframes bdg-shake { 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+@media (max-width: 400px) { .bdg-code { gap: 6px; } .bdg-code input { height: 52px; font-size: 21px; } }
+
+.bdg-field {
+  height: 48px; width: 100%; padding: 0 14px; border-radius: var(--radius-input, 8px);
+  border: 2px solid var(--maroon-200); background: var(--mt-white); color: var(--mt-ink);
+  font: 400 16px/1 var(--font-body, Poppins, sans-serif);
+}
+.bdg-field:focus { outline: none; border-color: var(--mt-maroon); box-shadow: 0 0 0 3px color-mix(in srgb, var(--mt-rose) 30%, transparent); }
+
+/* Story preview: a phone-shaped frame around the canvas. */
+.bdg-phone { width: min(220px, 56vw); aspect-ratio: 9 / 16; border-radius: 28px; overflow: hidden; border: 6px solid var(--mt-ink); background: var(--mt-maroon); }
+.bdg-phone canvas { display: block; width: 100%; height: 100%; }
+
+@media (prefers-reduced-motion: reduce) {
+  .bdg-card--earned::after, .bdg-med__img, .bdg-spark, .bdg-pop, .bdg-burst i, .bdg-code.is-bad { animation: none !important; }
+  .bdg-spark { opacity: .9; transform: none; }
+  .bdg-burst { display: none; }
+}

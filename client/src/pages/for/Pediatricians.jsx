@@ -48,6 +48,7 @@ import ToolLogo from './toolLogos';
 import razorpayLogo from '../enterprise-v2/assets/logo/razorpay.png';
 import OperatorCredit from '../../components/common/OperatorCredit';
 import PageGuides from '../../components/common/PageGuides';
+import PageByline from '../../components/common/PageByline';
 import ForFaqIntro from '../../components/common/ForFaqIntro';
 
 const START = '/become-a-host';
@@ -220,8 +221,8 @@ export default function Pediatricians() {
 
   const canonical = `${SITE_URL}/for/pediatricians`;
   const seo = {
-    title: 'Appointment Booking Software for Pediatricians & Child-Care Clinics | Meeticulous',
-    description: 'Meeticulous is appointment booking software for pediatricians and child-care clinics in India. Let parents book consultations and vaccinations online — fees collected upfront, WhatsApp reminders, 0% commission on Pro. Start free.',
+    title: 'Appointment Booking for Pediatricians | Meeticulous',
+    description: 'Appointment booking software for pediatricians and child-care clinics in India. Parents book consultations and vaccinations online. 0% commission on Pro.',
     keywords: 'appointment booking software for pediatricians, child clinic scheduling software india, book pediatrician appointment online, vaccination appointment booking, children clinic booking page, paediatric appointment system',
     ogTitle: 'Booking Software Parents Love — for Paediatric Clinics',
     ogDescription: 'Parents book consultations and vaccinations, pay upfront over UPI and get WhatsApp reminders — automatically. A friendly booking page for paediatric clinics in India. Free forever, no card required.',
@@ -516,7 +517,7 @@ export default function Pediatricians() {
               <div className="relative flex h-full min-h-[32rem] flex-col overflow-hidden rounded-[22px] border-2 bg-white p-7 shadow-[0_24px_60px_-30px_rgba(16,24,40,0.14)]" style={{ borderColor: 'var(--ca-primary)' }}>
                 <span aria-hidden className="absolute right-[-38px] top-[18px] rotate-45 px-12 py-1 text-[10px] font-bold uppercase tracking-wide text-white" style={{ background: 'var(--ca-amber)' }}>Popular</span>
                 <div className="font-heading text-lg font-bold">{PREMIUM_PLAN.name}</div>
-                <p className="mt-1 text-sm text-slate-500">0% Meeticulous platform commission. Automate the rest.</p>
+                <p className="mt-1 text-sm text-slate-500">0% Meeticulous platform commission on Pro. Automate the rest.</p>
                 <div className="mt-6 flex items-end gap-1">
                   <span className="pb-1.5 text-2xl font-bold" style={{ color: 'var(--ca-primary)' }}>₹</span>
                   <span className="font-heading text-5xl font-extrabold tracking-tight" style={{ color: 'var(--ca-primary)' }}>{yearly ? Math.round(PREMIUM_PLAN.yearly / 12) : PREMIUM_PLAN.monthly}</span>
@@ -573,6 +574,7 @@ export default function Pediatricians() {
       </section>
 
       {/* ═══════════════ 12 · FAQ (two-column) ═══════════════ */}
+      <PageByline />
       <PageGuides />
 
       <section id="faq" className="px-5 py-20 sm:px-8 lg:py-28" style={{ background: 'var(--ca-grey)' }}>

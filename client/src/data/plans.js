@@ -49,7 +49,7 @@ export const FREE_PLAN = {
 export const PREMIUM_PLAN = {
   name: "Pro",
   slug: "premium",
-  tagline: "0% Meeticulous platform commission. Automate the rest.",
+  tagline: "0% Meeticulous platform commission. Automate the rest.", // Pro card only
   // GST-inclusive display — DB base 168.64 / 1016.10 + 18% (see the header note).
   monthly: 199,
   yearly: 1199,
@@ -61,7 +61,7 @@ export const PREMIUM_PLAN = {
   persona: { title: "Booked and growing", blurb: "Taking over ₹1,110 a month in bookings? Pro already costs less than the 9%." },
   intro: "Everything in Starter, plus:",
   features: [
-    "0% commission on appointments — no monthly limit",
+    "0% commission on appointments — no monthly limit", // Pro card only
     "4% on products, courses & memberships",
     "WhatsApp reminders on every booking",
     "Guests reschedule themselves + reschedule alerts",

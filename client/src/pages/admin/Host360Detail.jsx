@@ -23,6 +23,7 @@ import { normalizePlan, getPlanBorderLabel } from '../../utils/themeUtils';
 import { GiftForm } from '../../components/admin/GiftPro';
 import MeetDropdown from '../../components/ui/MeetDropdown';
 import { confirmDialog } from '../../components/admin/ui/ConfirmDialog';
+import { toastError } from '../../utils/toastError';
 
 const inr = (n) => `₹${Number(n || 0).toLocaleString('en-IN')}`;
 const fmtDate = (d) => (d ? new Date(d).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : '—');
@@ -415,12 +416,12 @@ const NotesTab = ({ hostId, active }) => {
   };
   const saveEdit = async (id) => {
     try { await adminHost360UpdateNote(hostId, id, { body: editBody }); setEditId(null); await refetch(); toast.success('Saved'); }
-    catch { toast.error('Failed'); }
+    catch (err) { toastError(err, 'That didn’t go through. Please try again.'); }
   };
   const del = async (id) => {
     if (!await confirmDialog('Delete this note?')) return;
     try { await adminHost360DeleteNote(hostId, id); await refetch(); toast.success('Deleted'); }
-    catch { toast.error('Failed'); }
+    catch (err) { toastError(err, 'That didn’t go through. Please try again.'); }
   };
 
   if (s.loading) return <TabSkeleton />;
@@ -689,7 +690,7 @@ const Host360Detail = () => {
     const next = !host.is_banned;
     if (!await confirmDialog(`${next ? 'Suspend' : 'Reactivate'} ${host.name}?`)) return;
     try { await adminHost360Suspend(hostId, { suspend: next }); toast.success(next ? 'Suspended' : 'Reactivated'); loadOverview(); }
-    catch { toast.error('Failed'); }
+    catch (err) { toastError(err, 'That didn’t go through. Please try again.'); }
   };
 
   return (

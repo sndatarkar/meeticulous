@@ -22,6 +22,7 @@ import { InlineText, InlineStatus } from './InlineCell';
 import { useSearchParams } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { confirmDialog } from '../../../components/admin/ui/ConfirmDialog';
+import { toastError } from '../../../utils/toastError';
 
 const PAGE_SIZE = 25;
 
@@ -253,7 +254,7 @@ export default function SalesLeads() {
       setSavedViews((vs) => [...vs, data]); toast.success(`Saved “${data.name}”`);
     } catch (e) { toast.error(e.response?.data?.message || 'Could not save'); }
   };
-  const deleteView = async (id) => { try { await crmDeleteView(id); setSavedViews((vs) => vs.filter((v) => v.id !== id)); } catch { toast.error('Failed'); } };
+  const deleteView = async (id) => { try { await crmDeleteView(id); setSavedViews((vs) => vs.filter((v) => v.id !== id)); } catch (err) { toastError(err, 'That didn’t go through. Please try again.'); } };
 
   // Save the current lead filter as a reusable CAMPAIGN audience (segment over
   // the prospect contacts). The tag filter maps to attributes.tags contains <tag>;
@@ -549,9 +550,9 @@ function ManageTagsModal({ tags, onClose, onChanged }) {
     try { await crmCreateTag({ name: newName.trim(), color: newColor }); setNewName(''); setNewColor('gray'); onChanged(); }
     catch (e) { toast.error(e.response?.data?.message || 'Could not create'); }
   };
-  const recolor = async (t, color) => { try { await crmUpdateTag(t.id, { color }); onChanged(); } catch { toast.error('Failed'); } };
-  const rename = async (t) => { const n = prompt('Rename tag:', t.name); if (n && n.trim() && n !== t.name) { try { await crmUpdateTag(t.id, { name: n.trim() }); onChanged(); } catch { toast.error('Failed'); } } };
-  const del = async (t) => { if (await confirmDialog(`Delete tag "${t.name}" from the catalogue? (leads keep the label)`)) { try { await crmDeleteTag(t.id); onChanged(); } catch { toast.error('Failed'); } } };
+  const recolor = async (t, color) => { try { await crmUpdateTag(t.id, { color }); onChanged(); } catch (err) { toastError(err, 'That didn’t go through. Please try again.'); } };
+  const rename = async (t) => { const n = prompt('Rename tag:', t.name); if (n && n.trim() && n !== t.name) { try { await crmUpdateTag(t.id, { name: n.trim() }); onChanged(); } catch (err) { toastError(err, 'That didn’t go through. Please try again.'); } } };
+  const del = async (t) => { if (await confirmDialog(`Delete tag "${t.name}" from the catalogue? (leads keep the label)`)) { try { await crmDeleteTag(t.id); onChanged(); } catch (err) { toastError(err, 'That didn’t go through. Please try again.'); } } };
   return (
     <Modal title="Manage tags" onClose={onClose}>
       <div className="flex items-center gap-2 mb-4">

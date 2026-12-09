@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import Seo from "../components/common/Seo";
+import PageByline from "../components/common/PageByline";
 import { SITE_URL, definedTermSetJsonLd, breadcrumbJsonLd } from "../utils/seo";
 import { GLOSSARY } from "../data/glossaryData";
 
@@ -38,6 +39,7 @@ const Glossary = () => (
       <h1 className="font-heading text-3xl font-extrabold leading-tight sm:text-4xl">
         Booking &amp; scheduling glossary
       </h1>
+      <PageByline inline />
       <p className="mt-3 max-w-2xl text-neutral-600">
         Plain-English definitions of the booking, scheduling and payment terms that come up when you
         sell your time — from <em>booking page</em> and <em>no-show</em> to <em>UPI</em> and{" "}

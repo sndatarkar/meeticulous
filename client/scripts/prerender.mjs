@@ -151,6 +151,7 @@ const PRERENDER_ROUTES = [
   // Marketing/event pages with bespoke OG cards — prerender so social scrapers
   // (which don't run JS) get the card + real title, not the default og:image.
   '/how-it-works',
+  '/agents', // territory page (PR #473): baked so crawlers get its title + H1, not the shell
   '/become-a-host',
   '/host-fees',
   '/earnings-calculator',
@@ -172,7 +173,6 @@ const PRERENDER_ROUTES = [
   '/careers/mern-stack-developer',
   '/careers/sales-associate',
   '/contact',
-  '/support',
   // Moments archive + each moment. Imported from the static data file (pure ESM,
   // no lucide) so this list never drifts as moments are added.
   '/moments',

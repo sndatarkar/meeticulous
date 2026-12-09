@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { SkeletonRows } from '../../../components/admin/ui/Skeleton';
+import { toastError } from '../../../utils/toastError';
 
 const MSG_TONE = { sent: 'ok', delivered: 'ok', read: 'ok', queued: 'neutral', processing: 'neutral', failed: 'danger', bounced: 'danger', skipped: 'warn' };
 const TABS = [['activity', 'Timeline'], ['messages', 'Messages'], ['notes', 'Notes'], ['followups', 'Follow-ups']];
@@ -186,18 +187,18 @@ export default function LeadPanel({ leadId, onChanged, onClose, variant = 'page'
     try {
       const ok = await guardedSetStatus(leadId, lead?.status, s);   // reason prompt on backward/exit
       if (ok) { toast.success(`Stage → ${STATUS_LABEL[s]}`); refresh(); }
-    } catch { toast.error('Failed'); }
+    } catch (err) { toastError(err, 'That didn’t go through. Please try again.'); }
   };
-  const toggleDnc = async () => { try { await crmSetDnc(leadId, !lead.do_not_contact); refresh(); } catch { toast.error('Failed'); } };
-  const removeTag = async (t) => { try { await crmRemoveTag(leadId, t); refresh(); } catch { toast.error('Failed'); } };
-  const pickTag = async (name) => { try { await crmAddTag(leadId, name); setShowTagPicker(false); refresh(); } catch { toast.error('Failed'); } };
+  const toggleDnc = async () => { try { await crmSetDnc(leadId, !lead.do_not_contact); refresh(); } catch (err) { toastError(err, 'That didn’t go through. Please try again.'); } };
+  const removeTag = async (t) => { try { await crmRemoveTag(leadId, t); refresh(); } catch (err) { toastError(err, 'That didn’t go through. Please try again.'); } };
+  const pickTag = async (name) => { try { await crmAddTag(leadId, name); setShowTagPicker(false); refresh(); } catch (err) { toastError(err, 'That didn’t go through. Please try again.'); } };
   const createTag = async (name, color) => { try { await crmCreateTag({ name, color }); await crmAddTag(leadId, name); setShowTagPicker(false); loadTags(); refresh(); } catch { toast.error('Could not create tag'); } };
-  const completeFollowUp = async (fid) => { try { await crmCompleteFollowUp(fid); refresh(); } catch { toast.error('Failed'); } };
-  const setPlanInterest = async (v) => { try { await crmUpdateLead(leadId, { plan_interest: v }); refresh(); } catch { toast.error('Failed'); } };
+  const completeFollowUp = async (fid) => { try { await crmCompleteFollowUp(fid); refresh(); } catch (err) { toastError(err, 'That didn’t go through. Please try again.'); } };
+  const setPlanInterest = async (v) => { try { await crmUpdateLead(leadId, { plan_interest: v }); refresh(); } catch (err) { toastError(err, 'That didn’t go through. Please try again.'); } };
   const saveValue = async () => {
     const rupeesNum = Math.max(0, Math.round(Number(valInput) || 0));
     try { await crmUpdateLead(leadId, { expected_value_paise: rupeesNum * 100 }); setEditVal(false); refresh(); }
-    catch { toast.error('Failed'); }
+    catch (err) { toastError(err, 'That didn’t go through. Please try again.'); }
   };
 
   // ── Cold-list actions (drawer, status='list') ──

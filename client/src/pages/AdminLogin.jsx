@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { adminLoginUser, adminChangePassword, admin2faSetup, admin2faConfirm, admin2faVerify } from "../services/api";
 import toast from "react-hot-toast";
+import { toastError } from '../utils/toastError';
 
 // SECURITY: Isolated admin login with TOTP 2FA.
 // Phase 1 — password:  POST /admin-auth/login
@@ -46,7 +47,7 @@ const PasswordStep = ({ onResult }) => {
       });
       onResult(data, form.password);
     } catch (err) {
-      toast.error(err.response?.data?.message || "Invalid credentials");
+      toastError(err, "Invalid credentials");
     } finally {
       setLoading(false);
     }
@@ -106,7 +107,7 @@ const CodeStep = ({ pendingToken, onSuccess }) => {
       const { data } = await admin2faVerify({ pending_token: pendingToken, code: code.trim() });
       onSuccess(data);
     } catch (err) {
-      toast.error(err.response?.data?.message || "Invalid code");
+      toastError(err, "Invalid code");
     } finally {
       setLoading(false);
     }
@@ -156,7 +157,7 @@ const EnrollStep = ({ qrDataUrl, secret, pendingToken, onSuccess }) => {
       const { data } = await admin2faConfirm({ pending_token: pendingToken, code: code.trim() });
       onSuccess(data);
     } catch (err) {
-      toast.error(err.response?.data?.message || "Invalid code");
+      toastError(err, "Invalid code");
     } finally {
       setLoading(false);
     }
@@ -231,7 +232,7 @@ const ChangePasswordStep = ({ changeToken, currentPassword, onDone }) => {
       toast.success("Password set — please log in again");
       onDone();
     } catch (err) {
-      toast.error(err.response?.data?.message || "Could not set password");
+      toastError(err, "Could not set password");
     } finally {
       setLoading(false);
     }
@@ -347,7 +348,7 @@ const AdminLogin = () => {
         setSecret(setupData.secret);
         setStep("enroll");
       } catch (err) {
-        toast.error(err.response?.data?.message || "Could not load 2FA setup");
+        toastError(err, "Could not load 2FA setup");
       }
       return;
     }

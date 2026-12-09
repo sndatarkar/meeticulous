@@ -51,7 +51,7 @@ export const PROFESSION_LANDING = {
     seo: {
       title: 'Appointment Booking Software for Lawyers | Meeticulous',
       description:
-        'Let clients book paid consultations online. Meeticulous is appointment booking software for lawyers & CAs — fees collected upfront, calendar synced, no-shows gone. From ₹4/day.',
+        'Let clients book paid consultations online. Appointment booking software for lawyers & CAs: fees upfront, calendar synced, no-shows gone. From ₹4/day.',
       keywords:
         'appointment booking software for lawyers, legal consultation booking, lawyer scheduling software, CA appointment software, book legal consultation online, advocate booking page India',
       // Clickbait — OG / social share only (NOT the indexed title)
@@ -163,7 +163,7 @@ export const PROFESSION_LANDING = {
     // ── Pricing framing ──────────────────────────────────────────────────────
     pricing: {
       hook: 'Less than a cup of chai a day.',
-      line: 'Start free. Go unlimited and 0% commission from about ₹4/day — it pays for itself in a single recovered no-show.',
+      line: 'Start free. Go Pro for 0% commission from about ₹4/day — it pays for itself in a single recovered no-show.',
     },
 
     // ── FAQ (drives FAQPage schema — AEO/GEO) ────────────────────────────────
@@ -265,9 +265,9 @@ export const PROFESSION_LANDING = {
 
     // ── SEO (Google, commercial intent) ─────────────────────────────────────
     seo: {
-      title: 'Appointment Booking Software for Doctors & Clinics | Meeticulous',
+      title: 'Appointment Booking for Doctors & Clinics | Meeticulous',
       description:
-        'Let patients book appointments online. Meeticulous is appointment booking software for doctors & clinics — online scheduling, automatic reminders that cut no-shows and prepaid consultations. From ₹4/day.',
+        'Let patients book appointments online. Appointment booking software for doctors & clinics: reminders that cut no-shows, prepaid consultations. From ₹4/day.',
       keywords:
         'appointment booking software for doctors, clinic appointment software, patient booking system India, doctor scheduling software, online doctor appointment booking, reduce patient no-shows, clinic management booking page',
       // Clickbait — OG / social share only (NOT the indexed title)
@@ -377,7 +377,7 @@ export const PROFESSION_LANDING = {
     // ── Pricing framing ──────────────────────────────────────────────────────
     pricing: {
       hook: 'Less than a cup of chai a day.',
-      line: 'Start free. Go unlimited and 0% commission from about ₹4/day — one recovered no-show pays for a month.',
+      line: 'Start free. Go Pro for 0% commission from about ₹4/day — one recovered no-show pays for a month.',
     },
 
     // ── Mid-page CTA banners ─────────────────────────────────────────────────
@@ -478,9 +478,9 @@ export const PROFESSION_LANDING = {
 
     // ── SEO ──────────────────────────────────────────────────────────────────
     seo: {
-      title: 'Appointment Booking Software for Business Consultants | Meeticulous',
+      title: 'Appointment Booking for Business Consultants | Meeticulous',
       description:
-        'Let clients book paid strategy sessions online. Meeticulous is appointment booking software for business consultants — fees collected upfront, calendar synced, no-shows gone. From ₹4/day.',
+        'Let clients book paid strategy sessions online. Booking software for business consultants: fees upfront, calendar synced, no-shows gone. From ₹4/day.',
       keywords:
         'appointment booking software for consultants, business consultant scheduling, book strategy session online, consulting appointment software, consultant booking page India, discovery call scheduling',
       ogTitle: 'Still booking discovery calls over email? Fix it for ₹4/day.',
@@ -589,7 +589,7 @@ export const PROFESSION_LANDING = {
     // ── Pricing framing ──────────────────────────────────────────────────────
     pricing: {
       hook: 'Less than a cup of chai a day.',
-      line: 'Start free. Go unlimited and 0% commission from about ₹4/day — one booked session covers a year.',
+      line: 'Start free. Go Pro for 0% commission from about ₹4/day — one booked session covers a year.',
     },
 
     // ── Mid-page CTA banners ─────────────────────────────────────────────────
@@ -692,7 +692,7 @@ export const PROFESSION_LANDING = {
     seo: {
       title: 'Appointment Booking Software for Salons & Spas | Meeticulous',
       description:
-        'Let clients book their own appointments online. Meeticulous is appointment booking software for salons & spas — 24/7 booking, fees collected upfront, automatic reminders that cut no-shows. From ₹4/day.',
+        'Let clients book their own appointments online. Booking software for salons & spas: 24/7 booking, fees upfront, reminders that cut no-shows. From ₹4/day.',
       keywords:
         'salon booking software, spa appointment software, salon appointment booking India, online booking for salons, beauty parlour booking system, reduce salon no-shows, salon scheduling app',
       ogTitle: 'Still taking salon bookings on WhatsApp? Fix it for ₹4/day.',
@@ -801,7 +801,7 @@ export const PROFESSION_LANDING = {
     // ── Pricing framing ──────────────────────────────────────────────────────
     pricing: {
       hook: 'Less than a cup of chai a day.',
-      line: 'Start free. Go unlimited and 0% commission from about ₹4/day — one recovered no-show covers a month.',
+      line: 'Start free. Go Pro for 0% commission from about ₹4/day — one recovered no-show covers a month.',
     },
 
     // ── Mid-page CTA banners ─────────────────────────────────────────────────
@@ -904,7 +904,7 @@ export const PROFESSION_LANDING = {
     seo: {
       title: 'Appointment Booking Software for Freelancers | Meeticulous',
       description:
-        'Let clients book calls and pay you online. Meeticulous is booking + payment software for freelancers — advances collected upfront, calendar synced, no-shows gone. From ₹4/day.',
+        'Let clients book calls and pay you online. Booking and payment software for freelancers: advances upfront, calendar synced, no-shows gone. From ₹4/day.',
       keywords:
         'booking software for freelancers, freelancer scheduling app, collect advance payment freelancer, freelance discovery call booking, freelancer booking page India, get paid upfront freelance',
       ogTitle: 'Still chasing freelance clients for payment? Fix it for ₹4/day.',
@@ -1013,7 +1013,7 @@ export const PROFESSION_LANDING = {
     // ── Pricing framing ──────────────────────────────────────────────────────
     pricing: {
       hook: 'Less than a cup of chai a day.',
-      line: 'Start free. Go unlimited and 0% commission from about ₹4/day — one booked call covers a year.',
+      line: 'Start free. Go Pro for 0% commission from about ₹4/day — one booked call covers a year.',
     },
 
     // ── Mid-page CTA banners ─────────────────────────────────────────────────
@@ -1114,9 +1114,9 @@ export const PROFESSION_LANDING = {
 
     // ── SEO ──────────────────────────────────────────────────────────────────
     seo: {
-      title: 'Appointment Booking Software for Fitness Trainers | Meeticulous',
+      title: 'Appointment Booking for Fitness Trainers | Meeticulous',
       description:
-        'Let clients book sessions and classes online. Meeticulous is booking software for fitness trainers & studios — sessions paid upfront, automatic reminders that cut no-shows. From ₹4/day.',
+        'Let clients book sessions and classes online. Booking software for fitness trainers & studios: paid upfront, reminders that cut no-shows. From ₹4/day.',
       keywords:
         'booking software for fitness trainers, gym class booking software, personal trainer scheduling app, yoga class booking India, fitness studio booking system, reduce no-shows gym, PT session booking',
       ogTitle: 'Still booking gym clients on WhatsApp? Fix it for ₹4/day.',
@@ -1225,7 +1225,7 @@ export const PROFESSION_LANDING = {
     // ── Pricing framing ──────────────────────────────────────────────────────
     pricing: {
       hook: 'Less than a cup of chai a day.',
-      line: 'Start free. Go unlimited and 0% commission from about ₹4/day — one recovered no-show covers a month.',
+      line: 'Start free. Go Pro for 0% commission from about ₹4/day — one recovered no-show covers a month.',
     },
 
     // ── Mid-page CTA banners ─────────────────────────────────────────────────
@@ -1317,9 +1317,9 @@ export const PROFESSION_LANDING = {
       tint: '#eef2ff', heroFrom: '#1e1b4b', heroTo: '#312e81',
     },
     seo: {
-      title: 'Appointment Booking Software for Tutors & Educators | Meeticulous',
+      title: 'Booking Software for Tutors & Educators | Meeticulous',
       description:
-        'Let students and parents book classes online. Meeticulous is booking software for tutors & educators — fees paid upfront, batches scheduled, automatic reminders that cut no-shows. From ₹4/day.',
+        'Let students and parents book classes online. Booking software for tutors & educators: fees upfront, batches scheduled, fewer no-shows. From ₹4/day.',
       keywords:
         'booking software for tutors, online class booking, tuition scheduling app, book tutor online India, coaching class booking system, reduce student no-shows, demo class booking',
       ogTitle: 'Still fixing tuition timings over WhatsApp? Fix it for ₹4/day.',
@@ -1372,7 +1372,7 @@ export const PROFESSION_LANDING = {
       { icon: ShieldCheck, title: 'Student details stay private', desc: 'Encrypted, access-controlled and never sold. Your student list and history belong to you alone.' },
       { icon: BellRing, title: 'Reminders that cut no-shows', desc: 'Email + WhatsApp reminders send themselves before every class — you never chase a student.' },
     ],
-    pricing: { hook: 'Less than a cup of chai a day.', line: 'Start free. Go unlimited and 0% commission from about ₹4/day — one enrolled student covers a year.' },
+    pricing: { hook: 'Less than a cup of chai a day.', line: 'Start free. Go Pro for 0% commission from about ₹4/day — one enrolled student covers a year.' },
     midCtas: {
       afterProblems: { text: 'Spend your time teaching, not texting.', ctaText: 'Get My Booking Link' },
       afterHow: { text: 'Your next student is ready to enrol. Make it one click.', ctaText: 'Set Up My Page Free' },
@@ -1409,7 +1409,7 @@ export const PROFESSION_LANDING = {
     seo: {
       title: 'Appointment Booking Software for Photographers | Meeticulous',
       description:
-        'Let clients book shoots and pay online. Meeticulous is booking software for photographers — fees collected upfront, calendar synced, automatic reminders. From ₹4/day.',
+        'Let clients book shoots and pay online. Booking software for photographers: fees collected upfront, calendar synced, automatic reminders. From ₹4/day.',
       keywords:
         'booking software for photographers, photography shoot booking, photographer scheduling app, book photoshoot online India, studio booking system, collect shoot payment, wedding photographer booking',
       ogTitle: 'Still booking shoots in your Instagram DMs? Fix it for ₹4/day.',
@@ -1464,7 +1464,7 @@ export const PROFESSION_LANDING = {
       { icon: ShieldCheck, title: 'Client details stay private', desc: 'Encrypted, access-controlled and never sold. Your client list and shoots belong to you alone.' },
       { icon: BellRing, title: 'Reminders that cut no-shows', desc: 'Email + WhatsApp reminders send themselves before every shoot — you never chase a client.' },
     ],
-    pricing: { hook: 'Less than a cup of chai a day.', line: 'Start free. Go unlimited and 0% commission from about ₹4/day — one secured shoot covers years.' },
+    pricing: { hook: 'Less than a cup of chai a day.', line: 'Start free. Go Pro for 0% commission from about ₹4/day — one secured shoot covers years.' },
     midCtas: {
       afterProblems: { text: 'Stay behind the lens, not in your DMs.', ctaText: 'Get My Booking Link' },
       afterHow: { text: 'Your next client is ready to book a shoot. Make it one click.', ctaText: 'Set Up My Page Free' },
@@ -1500,9 +1500,9 @@ export const PROFESSION_LANDING = {
       tint: '#faf5ff', heroFrom: '#3b0764', heroTo: '#581c87',
     },
     seo: {
-      title: 'Appointment Booking Software for Event Organisers | Meeticulous',
+      title: 'Booking Software for Event Organisers | Meeticulous',
       description:
-        'Let clients book consultations and secure dates online. Meeticulous is booking software for event planners & organisers — advances collected upfront, calendar synced, automatic reminders. From ₹4/day.',
+        'Let clients book consultations and secure dates online. Booking software for event planners: advances upfront, calendar synced, reminders. From ₹4/day.',
       keywords:
         'booking software for event planners, event consultation booking, event organiser scheduling, book event planner online India, secure event date payment, wedding planner booking system',
       ogTitle: 'Still locking event dates over phone calls? Fix it for ₹4/day.',
@@ -1555,7 +1555,7 @@ export const PROFESSION_LANDING = {
       { icon: ShieldCheck, title: 'Client details stay private', desc: 'Encrypted, access-controlled and never sold. Your client list and events belong to you alone.' },
       { icon: BellRing, title: 'Reminders that cut no-shows', desc: 'Email + WhatsApp reminders send themselves before every meeting — you never chase a client.' },
     ],
-    pricing: { hook: 'Less than a cup of chai a day.', line: 'Start free. Go unlimited and 0% commission from about ₹4/day — one held date covers years.' },
+    pricing: { hook: 'Less than a cup of chai a day.', line: 'Start free. Go Pro for 0% commission from about ₹4/day — one held date covers years.' },
     midCtas: {
       afterProblems: { text: 'Plan events, not your calendar.', ctaText: 'Get My Booking Link' },
       afterHow: { text: 'Your next client is ready to book a consultation. Make it one click.', ctaText: 'Set Up My Page Free' },
@@ -1591,9 +1591,9 @@ export const PROFESSION_LANDING = {
       tint: '#ecfeff', heroFrom: '#083344', heroTo: '#164e63',
     },
     seo: {
-      title: 'Appointment Booking Software for Agencies & Studios | Meeticulous',
+      title: 'Booking Software for Agencies & Studios | Meeticulous',
       description:
-        'Let clients book discovery calls with your team online. Meeticulous is booking software for agencies & studios — calls routed, fees collected upfront, calendar synced. From ₹4/day.',
+        'Let clients book discovery calls online. Booking software for agencies & studios: calls routed, fees upfront, calendar synced. From ₹4/day.',
       keywords:
         'booking software for agencies, discovery call scheduling, agency client booking, studio booking system India, book agency consultation, team scheduling software, creative studio booking',
       ogTitle: 'Still scheduling discovery calls over email chains? Fix it for ₹4/day.',
@@ -1646,7 +1646,7 @@ export const PROFESSION_LANDING = {
       { icon: ShieldCheck, title: 'Client details stay private', desc: 'Encrypted, access-controlled and never sold. Your pipeline and client list belong to you alone.' },
       { icon: BellRing, title: 'Reminders that cut no-shows', desc: 'Email + WhatsApp reminders send themselves before every call — no one on the team chases leads.' },
     ],
-    pricing: { hook: 'Less than a cup of chai a day.', line: 'Start free. Go unlimited and 0% commission from about ₹4/day — one closed lead covers years.' },
+    pricing: { hook: 'Less than a cup of chai a day.', line: 'Start free. Go Pro for 0% commission from about ₹4/day — one closed lead covers years.' },
     midCtas: {
       afterProblems: { text: 'Let your team pitch, not schedule.', ctaText: 'Get My Booking Link' },
       afterHow: { text: 'Your next lead is ready to book a call. Make it one click.', ctaText: 'Set Up My Page Free' },

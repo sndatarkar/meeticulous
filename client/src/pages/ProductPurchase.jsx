@@ -1072,6 +1072,9 @@ const ProductPurchase = ({ checkoutPage = false }) => {
                 <p className="mt-4 rounded-xl bg-[var(--profile-accent-light)] p-3 text-sm text-neutral-700">
                   We send the verification code to WhatsApp and the download link to your email. Each download link works for 24 hours and up to 3 downloads.
                 </p>
+                <p className="mt-3 text-sm text-neutral-700">
+                  Refunds on digital products follow our <Link to="/refund" className="font-semibold text-[color:var(--product-accent-ink)]">refund policy</Link>.
+                </p>
               </section>
               <section id="product-faq" className="scroll-mt-32 py-6">
                 <h2 className="font-heading text-2xl font-extrabold">Frequently asked questions</h2>

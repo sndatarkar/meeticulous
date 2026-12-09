@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import Modal from './Modal';
 import { createReview, updateReview } from '../../services/api';
 import toast from 'react-hot-toast';
+import { toastError } from '../../utils/toastError';
 
 function ReviewForm({ booking, onDone, direction = 'guest_to_host', existing = null }) {
   const [rating, setRating] = useState(existing?.rating || 0);
@@ -29,7 +30,7 @@ function ReviewForm({ booking, onDone, direction = 'guest_to_host', existing = n
       toast.success(isEdit ? 'Review updated' : 'Thanks for the review!');
       onDone?.(data);
     } catch (err) {
-      toast.error(err?.response?.data?.message || 'Could not submit review');
+      toastError(err, 'Could not submit review');
     } finally {
       setBusy(false);
     }
