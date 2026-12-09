@@ -97,6 +97,30 @@ async function listThreads({ userId, guestPhone } = {}) {
   return data || [];
 }
 
+// The participant's topic that is already with the team (waiting or assigned), if
+// any — a widget handoff adds to it instead of opening a second topic.
+async function findActiveThread({ userId } = {}) {
+  if (!userId) return null;
+  const { data } = await supabaseAdmin
+    .from('support_threads')
+    .select('*')
+    .eq('user_id', userId)
+    .in('status', ['waiting', 'assigned'])
+    .order('created_at', { ascending: false })
+    .limit(1);
+  return (data && data[0]) || null;
+}
+
+// Copy earlier turns into a thread in one insert (the widget transcript on handoff).
+// Keeps their original created_at; deliberately no unread bump and no broadcast —
+// these are history, not new messages. rows: [{ sender, sender_name, body, created_at }].
+async function importMessages(threadId, rows) {
+  if (!rows?.length) return;
+  const { error } = await supabaseAdmin.from('support_messages')
+    .insert(rows.map((r) => ({ thread_id: threadId, sender: r.sender, sender_name: r.sender_name || null, body: r.body, created_at: r.created_at })));
+  if (error) throw error;
+}
+
 const getThread = async (threadId) => {
   const { data } = await supabaseAdmin.from('support_threads').select('*').eq('id', threadId).maybeSingle();
   return data || null;
@@ -409,7 +433,7 @@ async function listQueue({ filter = 'waiting', adminId } = {}) {
 }
 
 module.exports = {
-  SUPPORT_BUCKET, ATTACHMENT_PREFIX, signedUrl, setBrief,
+  SUPPORT_BUCKET, ATTACHMENT_PREFIX, signedUrl, setBrief, findActiveThread, importMessages,
   refFrom, broadcast, createThread, getOrCreateOpenThread, getOpenThread, getThread, listThreads, listMessages,
   hasAdminMessage, setAgentName, setReasonCode, setRating,
   CATEGORIES, setSubjectIfEmpty, setCategory, getRecentUnratedResolved, hasHumanReply, alertReopen,
