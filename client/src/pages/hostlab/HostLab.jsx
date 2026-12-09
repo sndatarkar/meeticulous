@@ -30,6 +30,7 @@ import { cn } from '../../components/dashboard/ui';
 import { Avatar, CommandPalette, LabBanner, fmtTime, relDay } from './labUi';
 import { FLAT, NAV, SUBPAGES, TAB_BAR, href, landingFor } from './nav';
 import mock from './mockData';
+import Seo from '../../components/common/Seo';
 
 const Today = lazy(() => import('./sections/Today'));
 const Bookings = lazy(() => import('./sections/Bookings'));
@@ -603,6 +604,7 @@ const HostLab = () => {
 
   return (
     <div className="hostlab min-h-screen bg-cream">
+      <Seo title="Host lab (prototype) | Meeticulous" robots="noindex,nofollow" />
       {/* index.css carries unlayered element rules — `button { min-height: 40px }`
           and `input { min-height: 44px }` — that beat any `h-*` class, because a
           min-height always wins over a smaller height. Every compact control in
