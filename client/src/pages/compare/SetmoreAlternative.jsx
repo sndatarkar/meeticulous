@@ -24,6 +24,7 @@ import {
 import useUtm from '../../hooks/useUtm';
 import { analytics, EVENTS } from '../../services/analytics';
 import Seo from '../../components/common/Seo';
+import PageByline from '../../components/common/PageByline';
 import { ogCard } from '../../config/ogImages';
 import { SITE_URL, comparisonGraphJsonLd } from '../../utils/seo';
 import { COMPETITORS, COMPETITOR_LIST, CHECKED_LABEL } from '../../data/competitors';
@@ -546,6 +547,7 @@ const SetmoreAlternative = () => {
       )}
 
       {/* ═══════════════ 9 · FAQ ═══════════════ */}
+      <PageByline className="" />
       <section id="faq" aria-labelledby="faq-title" className="scroll-mt-20 px-5 py-20 sm:px-8 lg:py-28">
         <div className="mx-auto max-w-3xl">
           <h2 id="faq-title" className={H2}>{S.name} alternative: <span className="text-primary-cta">your questions</span></h2>

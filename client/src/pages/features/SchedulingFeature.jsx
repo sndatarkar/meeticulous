@@ -44,6 +44,7 @@ import { SITE_URL, professionGraphJsonLd } from '../../utils/seo';
 import { FREE_PLAN, PREMIUM_PLAN } from '../../data/plans';
 import { TESTIMONIALS as ALL_TESTIMONIALS } from '../../data/testimonials';
 import PageGuides from '../../components/common/PageGuides';
+import PageByline from '../../components/common/PageByline';
 import FeatureFaq from '../../components/features/FeatureFaq';
 
 const START = '/become-a-host';
@@ -560,6 +561,7 @@ export default function SchedulingFeature() {
       )}
 
       {/* ═══════════════ 8 · FAQ (two-column accordion) ═══════════════ */}
+      <PageByline />
       <PageGuides />
 
       <section id="faq" className="px-5 py-20 sm:px-8 lg:py-28">

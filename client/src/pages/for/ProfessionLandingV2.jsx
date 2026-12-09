@@ -27,7 +27,8 @@ import useLenis from '../../hooks/useLenis';
 import Seo from '../../components/common/Seo';
 import ForPageFooter from './ForPageFooter';
 import PageGuides from '../../components/common/PageGuides';
-import { SITE_URL } from '../../utils/seo';
+import PageByline from '../../components/common/PageByline';
+import { SITE_URL, faqJsonLd } from '../../utils/seo';
 import { FREE_PLAN, PAID_PLANS } from '../../data/plans';
 import useFeeOnly from '../../hooks/useFeeOnly';
 import { getV2Landing } from './professionLandingV2Data';
@@ -271,10 +272,8 @@ export default function ProfessionLandingV2() {
       provider: { '@type': 'Organization', name: 'Meeticulous', url: SITE_URL },
       areaServed: 'IN', description: seo.description, url: canonical,
     },
-    {
-      '@context': 'https://schema.org', '@type': 'FAQPage',
-      mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
-    },
+    // FAQPage carries the founder byline (M-1); <PageByline /> shows it on the page.
+    faqJsonLd({ faqs: faq, reviewedUrl: canonical }),
     {
       '@context': 'https://schema.org', '@type': 'BreadcrumbList',
       itemListElement: [
@@ -483,6 +482,7 @@ export default function ProfessionLandingV2() {
           <V2About wrap={wrap} label={label} background="transparent" />
 
           {/* Guides sit directly above the FAQ, as on the bespoke /for pages. */}
+          <PageByline />
           <PageGuides />
 
           {/* ════════ FAQ (two-column accordion) ════════ */}
