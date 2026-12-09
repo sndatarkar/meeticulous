@@ -283,6 +283,10 @@ const escalateThread = async (req, res) => {
   try {
     const thread = await chat.getThread(req.params.id);
     if (!owns(thread, req.user)) return res.status(404).json({ message: 'Thread not found' });
+    // Already handed off: a double-tap / retry must not post a second note or re-escalate.
+    if (thread.status === 'waiting' || thread.status === 'assigned') {
+      return res.json({ thread: hostView(thread), open: supportHours.isOpen() });
+    }
     const summary = (req.body?.summary || '').trim() || null;
     // Intake category (audit U3) → priority + team in the inbox. Best-effort: an
     // unknown value is ignored and a write failure (pre-v3.238) never blocks the handoff.
@@ -324,6 +328,7 @@ const rateThread = async (req, res) => {
   try {
     const thread = await chat.getThread(req.params.id);
     if (!owns(thread, req.user)) return res.status(404).json({ message: 'Thread not found' });
+    if (thread.status !== 'resolved') return res.status(409).json({ message: 'You can rate a conversation once it is resolved.' });
     const updated = await chat.setRating(thread.id, req.body?.rating);
     if (!updated) return res.status(400).json({ message: 'Rating must be 1–5.' });
     res.json({ thread: hostView(updated) });

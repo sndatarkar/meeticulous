@@ -123,3 +123,27 @@ test('when another instance holds the lease (runLocked skips), fn does not run',
   expect(r).toBeUndefined();
   expect(fn).not.toHaveBeenCalled();
 });
+
+test('skipped result stamps skipped:<reason> (a skip is not a failure, still counts as a run)', async () => {
+  const r = await runIfDue('support-insights-digest', HOUR, jest.fn().mockResolvedValue({ sent: false, skipped: 'too_soon' }));
+  expect(r).toEqual({ sent: false, skipped: 'too_soon' });
+  expect(mockUpserts[0]).toMatchObject({ last_outcome: 'skipped:too_soon' });
+  expect(mockUpserts[0].last_run_at).toBeTruthy();
+});
+
+test('a numeric skipped count (processed/skipped jobs) stays ok', async () => {
+  await runIfDue('dormant-nudges', HOUR, jest.fn().mockResolvedValue({ processed: 3, skipped: 2 }));
+  expect(mockUpserts[0]).toMatchObject({ last_outcome: 'ok' });
+});
+
+test('error still stamps error and retries', async () => {
+  mockScheduleRow = { last_run_at: new Date(Date.now() - 2 * HOUR).toISOString() };
+  await expect(runIfDue('ledger-reconcile', HOUR, jest.fn().mockRejectedValue(new Error('boom')), { retryOnError: true })).rejects.toThrow('boom');
+  expect(mockUpserts[0]).toMatchObject({ last_outcome: 'error' });
+  expect(mockUpserts[0].last_run_at).toBeUndefined();
+  mockScheduleRow = { last_run_at: mockScheduleRow.last_run_at, last_outcome: 'error', updated_at: new Date(Date.now() - 20 * 60 * 1000).toISOString() };
+  const fn = jest.fn().mockResolvedValue('ok');
+  await runIfDue('ledger-reconcile', HOUR, fn, { retryOnError: true });
+  expect(fn).toHaveBeenCalledTimes(1);
+});
+
