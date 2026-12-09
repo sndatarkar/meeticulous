@@ -33,7 +33,7 @@ Naming: `mt-<family>-<variant>-<tone|ground>.svg`
 - `03-patterns/` with seamless tiles: `loop` (one 62u period, tiles horizontally), `ee-scatter`, `camcal`, `slots`, `dots`, each as `-on-{maroon|blush|cream}`
 - `04-illustrations/` with `mt-camcal-{tone}` and `mt-illo-{availability|group|reschedule|reminder|payment|live}-{light|dark}`
 - `05-dividers/` with `mt-divider-tabs-{color}` (binder-tab rule)
-- `06-favicon/` with the favicon set and `head-snippet.html`
+- `06-favicon/` with the favicon set and `head-snippet.html`; `06-favicon/ee/` holds the ee app/favicon/badge set the site uses (tab, home screen, push), rasterised from `01-logo/app/mt-app-rounded-primary.svg` and `01-logo/mark/mt-ee-mark-white.svg`
 - To add an asset, copy the nearest existing file, keep the 240×160 illustration grid and 6u stroke, and add both light and dark versions.
 
 ---
