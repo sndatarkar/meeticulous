@@ -147,7 +147,7 @@ const Blog = () => {
           </h1>
           <p className="mx-auto mt-4 max-w-xl text-[15px] leading-relaxed text-gray-500 sm:text-base">
             Build logs, product thinking and engineering notes as we build a
-            0% commission booking platform — in the open.
+            booking platform with 0% platform commission on Pro — in the open.
           </p>
         </header>
 
@@ -222,7 +222,7 @@ const Blog = () => {
             Want this for your own bookings?
           </h3>
           <p className="mx-auto mt-2 max-w-md text-sm text-gray-500">
-            Set up your page, sync your calendar and start getting paid — at 0% commission.
+            Set up your page, sync your calendar and start getting paid — with 0% platform commission on Pro.
           </p>
           <Link
             to="/become-a-host"

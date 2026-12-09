@@ -126,10 +126,11 @@ const ProcessOverview = () => {
                     transition={{ duration: 0.55 }}
                 >
 
-                    <h2 className="section-title process-main-title">
+                    {/* The page's single H1 (SEO audit S-7); styling unchanged, .process-main-title sets size + face. */}
+                    <h1 className="section-title process-main-title">
                         One link.{' '}
                         <span>Get booked, get paid, get your time back.</span>
-                    </h2>
+                    </h1>
 
                     <p className="section-desc">
                         Six simple steps between you and getting booked, getting

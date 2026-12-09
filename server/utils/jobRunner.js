@@ -42,7 +42,7 @@ async function stampRun(name, outcome, error, { retryOnError = false } = {}) {
   try {
     await supabaseAdmin.from('job_runs').upsert({
       name,
-      ...(outcome === 'ok' || !retryOnError ? { last_run_at: now } : {}),
+      ...(outcome !== 'error' || !retryOnError ? { last_run_at: now } : {}),
       last_outcome: outcome,
       last_error: error ? String(error).slice(0, 500) : null,
       updated_at: now,
@@ -90,7 +90,11 @@ async function runIfDue(name, intervalMs, fn, { leaseMs, retryOnError = false } 
     let outcome = 'ok';
     let errMsg = null;
     try {
-      return await fn();
+      const result = await fn();
+      // Honest outcome: a job that did nothing says why (audit A6). Only a STRING
+      // `skipped` counts; other jobs return { processed, skipped: <number> }.
+      if (result && typeof result.skipped === 'string') outcome = `skipped:${result.skipped}`;
+      return result;
     } catch (e) {
       outcome = 'error';
       errMsg = e && e.message;

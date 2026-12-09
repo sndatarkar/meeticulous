@@ -50,7 +50,8 @@ export default function Inaugurators() {
     <div className="min-h-screen bg-sand">
       <Seo title="The Inaugurators — Meeticulous"
            description="The people who opened the doors. Every founder who cut the ribbon on launch day, in stone, forever."
-           image={ogCard('inaugurators', 'png')} />
+           image={ogCard('inaugurators', 'png')}
+           robots="noindex,follow" />
 
       <section className="mx-auto max-w-5xl px-4 py-14 text-center">
         <p className="inline-flex items-center gap-2 font-heading text-xs font-bold uppercase tracking-[.14em] text-primary">

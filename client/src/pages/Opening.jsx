@@ -13,7 +13,7 @@ export default function Opening() {
   const navigate = useNavigate();
   return (
     <>
-      <Seo title="The Opening — Meeticulous" description="Cut the ribbon. Open Meeticulous. Put your name in stone, forever." image={ogCard('opening', 'png')} />
+      <Seo title="The Opening — Meeticulous" description="Cut the ribbon. Open Meeticulous. Put your name in stone, forever." image={ogCard('opening', 'png')} robots="noindex,follow" />
       <OpeningCeremony onExit={(reason) => { if (reason === 'skip') navigate('/'); }} />
     </>
   );

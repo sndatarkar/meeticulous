@@ -41,10 +41,16 @@ describe('checkSafety', () => {
     expect(t.checkSafety('session at 5pm for ₹1499 in 2026')).toBeNull();
     expect(t.checkSafety('at 5.30pm, Rs.1499 only')).toBeNull();
   });
-  test('blocked hosts always blocked', () => {
+  test('blocked hosts and adult TLDs always blocked', () => {
     expect(t.checkSafety('book https://wa.me/919876543210', { linksAllowed: true }).code).toBe('BLOCKED_LINK');
     expect(t.checkSafety('wa.me/123', { linksAllowed: true }).code).toBe('BLOCKED_LINK');
-    expect(t.checkSafety('visit HTTPS://Sub.Calendly.com/x.', { linksAllowed: true }).code).toBe('BLOCKED_LINK');
+    expect(t.checkSafety('visit https://bit.ly/promo', { linksAllowed: true }).code).toBe('BLOCKED_LINK');
+    expect(t.checkSafety('visit https://site.xxx/watch', { linksAllowed: true }).code).toBe('BLOCKED_LINK');
+  });
+  test('competitor links are shadow-banned instead of hard-rejected', () => {
+    expect(t.checkSafety('visit HTTPS://Sub.Calendly.com/x.', { linksAllowed: false })).toBeNull();
+    expect(t.validateDraft({ kind: 'post', body: 'book on topmate.io/me' }, { linksAllowed: false }).shadowBanned).toBe(true);
+    expect(t.validateComment('try calendly.com/me', { linksAllowed: false }).shadowBanned).toBe(true);
   });
   test('link gating', () => {
     expect(t.checkSafety('see https://example.com', { linksAllowed: false }).code).toBe('LINK_NOT_ALLOWED');
@@ -61,8 +67,9 @@ describe('checkSafety', () => {
   test('12-digit run is treated as contact (Aadhaar pattern, intentional)', () => {
     expect(t.checkSafety('booking id 123456789012').code).toBe('CONTACT_NOT_ALLOWED');
   });
-  test('meeticulous.com always allowed', () => {
+  test('meeticulous.com and shubhamdatarkar.com always allowed', () => {
     expect(t.checkSafety('https://meeticulous.com/priya.', { linksAllowed: false })).toBeNull();
+    expect(t.checkSafety('https://shubhamdatarkar.com/blog', { linksAllowed: false })).toBeNull();
     expect(t.checkSafety('priya.meeticulous.com/x')).toBeNull();
     expect(t.checkSafety('notmeeticulous.com')).not.toBeNull();
   });

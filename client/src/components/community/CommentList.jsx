@@ -99,6 +99,16 @@ export default function CommentList({ comments, acceptedId, viewerId, canAccept,
             spending another 8px of indent on a phone. */}
         <Avatar author={c.author} size={depth ? 's' : 'm'} />
         <div className="mt-comment__main">
+          {/* Match the avatar height (32px nested / 40px root) so the author name row is
+              always vertically centered next to the photo at every reply depth. */}
+          <div className={`flex items-center ${depth ? 'min-h-8' : 'min-h-10'}`}>
+            <AuthorChip
+              author={c.author}
+              avatar={false}
+              meta={`${relTime(c.created_at)}${c.edited_at ? ' · edited' : ''}`}
+              badge={<IdentityBadge author={c.author} />}
+            />
+          </div>
           {/* Breadcrumb only when the reply was flattened (indent no longer shows its parent)
               and the parent is a real, visible comment. Nested replies skip it — the indent is the cue. */}
           {flattened && parent && !TOMBSTONE[parent.status] && (
@@ -107,12 +117,6 @@ export default function CommentList({ comments, acceptedId, viewerId, canAccept,
               Replying to <a href={`#c-${parent.id}`} className="font-medium text-maroon no-underline">{parent.author?.display_name}</a>
             </span>
           )}
-          <AuthorChip
-            author={c.author}
-            avatar={false}
-            meta={`${relTime(c.created_at)}${c.edited_at ? ' · edited' : ''}`}
-            badge={<IdentityBadge author={c.author} />}
-          />
           {isAccepted && (
             <span className="mt-badge mt-badge--s mt-badge--success self-start"><CircleCheck size={16} aria-hidden="true" />Accepted answer</span>
           )}

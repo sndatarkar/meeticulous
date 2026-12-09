@@ -24,7 +24,7 @@ function serializeAuthor(profile, member, dual = false) {
   };
 }
 
-function serializeItem(row, { author = null, member = null, space = null, viewer = { liked: false }, media = [], dual = false, collaborators = [] } = {}) {
+function serializeItem(row, { author = null, member = null, space = null, viewer = { liked: false }, media = [], dual = false, collaborators = [], poll = null, service = null, slot_drop = null } = {}) {
   const gone = GONE.includes(row.status);
   return {
     id: row.id,
@@ -55,6 +55,10 @@ function serializeItem(row, { author = null, member = null, space = null, viewer
       .map((m) => ({ url: m.url, width: m.width ?? null, height: m.height ?? null, alt: m.alt ?? null })),
     // Up to 2 credited collaborators (already ordered by loadCollaboratorsByPost).
     collaborators: gone ? [] : collaborators,
+    poll: gone ? null : poll,
+    service: gone ? null : service,
+    slot_drop: gone ? null : slot_drop,
+    card_theme: gone ? null : (row.card_theme || null),
     viewer,
   };
 }
