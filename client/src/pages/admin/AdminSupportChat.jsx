@@ -295,6 +295,18 @@ export default function AdminSupportChat() {
     });
   }, []);
 
+  // Quick replies insert, never send (audit M8): a misclick mid-issue used to post a
+  // canned line. Appended after any draft with one space; the agent edits and sends.
+  const insertQuickReply = (text) => {
+    setReply((r) => ({ ...r, body: r.body.trim() ? `${r.body.trimEnd()} ${text}` : text }));
+    replyRef.current?.focus();
+    // Caret to the end once the new value has rendered.
+    requestAnimationFrame(() => {
+      const el = replyRef.current;
+      if (el) el.setSelectionRange(el.value.length, el.value.length);
+    });
+  };
+
   const open = async (id) => {
     setReply({ body: '', busy: false });
     setContext(null);
@@ -483,7 +495,7 @@ export default function AdminSupportChat() {
                   {/* Quick replies — one scrollable row so they never steal the message area. */}
                   <div className="mb-2 flex gap-1.5 overflow-x-auto pb-0.5" style={{ scrollbarWidth: 'none' }}>
                     {QUICK_REPLIES.map((q) => (
-                      <button key={q.label} type="button" title={q.text} onClick={() => postReply(q.text)}
+                      <button key={q.label} type="button" title={q.text} onClick={() => insertQuickReply(q.text)}
                         disabled={reply.busy}
                         className="flex-shrink-0 whitespace-nowrap rounded-full bg-neutral-100 px-2 py-0.5 text-[11px] font-medium adm-t2 transition-colors hover:bg-[#FFE9DC] hover:text-maroon disabled:opacity-40">
                         {q.label}
