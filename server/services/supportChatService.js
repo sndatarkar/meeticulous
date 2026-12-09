@@ -192,12 +192,15 @@ async function signedUrl(key) {
   }
 }
 
-const listMessages = async (threadId) => {
-  const { data } = await supabaseAdmin
+// Internal notes (sender='note', audit M3) are agent-only. Host-facing reads and Tithi's
+// history use the default, which excludes them; only admin reads pass includeNotes.
+const listMessages = async (threadId, { includeNotes = false } = {}) => {
+  let q = supabaseAdmin
     .from('support_messages')
     .select('*')
-    .eq('thread_id', threadId)
-    .order('created_at', { ascending: true });
+    .eq('thread_id', threadId);
+  if (!includeNotes) q = q.neq('sender', 'note');
+  const { data } = await q.order('created_at', { ascending: true });
   return signAttachments(data || []);
 };
 
@@ -287,7 +290,9 @@ async function stampThread(threadId, patch, onlyIfNull) {
 
 /**
  * Persist a message, advance the thread (last_message_at + the OTHER side's unread),
- * then broadcast it. sender ∈ user|bot|admin|system.
+ * then broadcast it. sender ∈ user|bot|admin|system|note. A 'note' is a pure annotation:
+ * the row is inserted and returned, nothing else (no thread patch, unread, stamp or
+ * broadcast: the host shares the thread channel).
  */
 async function postMessage({ threadId, sender, senderId, senderName, body, attachmentUrl }) {
   const text = (body || '').trim();
@@ -302,6 +307,7 @@ async function postMessage({ threadId, sender, senderId, senderName, body, attac
     .select('*')
     .single();
   if (error) throw error;
+  if (sender === 'note') return msg;
 
   const thread = await getThread(threadId);
   const patch = { last_message_at: msg.created_at, updated_at: new Date().toISOString() };
@@ -329,9 +335,14 @@ async function setBrief(threadId, brief) {
 }
 
 // Status transitions. Each broadcasts a `status` event so open panels update live.
-async function setStatus(threadId, status, extra = {}) {
+// `onlyFrom` (optional status list) makes the write conditional: a thread no longer
+// in one of those statuses is left untouched and null is returned (no broadcast).
+async function setStatus(threadId, status, extra = {}, onlyFrom = null) {
   const patch = { status, updated_at: new Date().toISOString(), ...extra };
-  const { data } = await supabaseAdmin.from('support_threads').update(patch).eq('id', threadId).select('*').single();
+  let q = supabaseAdmin.from('support_threads').update(patch).eq('id', threadId);
+  if (onlyFrom) q = q.in('status', onlyFrom);
+  const { data } = onlyFrom ? await q.select('*').maybeSingle() : await q.select('*').single();
+  if (onlyFrom && !data) return null;
   await broadcast(threadId, 'status', { status, ...extra });
   return data;
 }
@@ -427,7 +438,7 @@ async function sendWaitingDigest() {
   return { ...result, count };
 }
 
-const assign   = (threadId, adminId) => setStatus(threadId, 'assigned', { assigned_admin: adminId || null });
+const assign   = (threadId, adminId, onlyFrom = null) => setStatus(threadId, 'assigned', { assigned_admin: adminId || null }, onlyFrom);
 const resolve  = async (threadId, rating) => {
   const t = await setStatus(threadId, 'resolved', rating ? { rating } : {});
   await stampThread(threadId, { resolved_at: new Date().toISOString() });
@@ -441,15 +452,31 @@ async function markRead(threadId, side) {
 }
 
 // Admin inbox. filter: 'waiting' (needs a human), 'mine' (assigned to me), 'all'.
-async function listQueue({ filter = 'waiting', adminId } = {}) {
-  let q = supabaseAdmin
-    .from('support_threads')
-    .select('*')
-    .order('last_message_at', { ascending: false, nullsFirst: false })
-    .limit(100);
-  if (filter === 'waiting') q = q.eq('status', 'waiting');
-  else if (filter === 'mine') q = q.eq('assigned_admin', adminId || '').neq('status', 'resolved');
-  else q = q.neq('status', 'resolved'); // 'all' open threads
+const RESOLVED_PAGE = 50;
+// Escape a user term for ilike (% _ \) and drop what breaks PostgREST's or() grammar (, ( ) " *).
+const likeTerm = (s) => String(s).trim().slice(0, 80).replace(/[,()"*]/g, '').replace(/[\\%_]/g, '\\$&');
+
+async function listQueue({ filter = 'waiting', adminId, q: term, page = 0 } = {}) {
+  let q = supabaseAdmin.from('support_threads').select('*');
+  if (filter === 'resolved') {
+    const pg = Math.max(0, parseInt(page, 10) || 0);
+    q = q.eq('status', 'resolved')
+      .order('resolved_at', { ascending: false, nullsFirst: false })
+      .order('updated_at', { ascending: false })
+      .range(pg * RESOLVED_PAGE, pg * RESOLVED_PAGE + RESOLVED_PAGE - 1);
+    const like = likeTerm(term || '');
+    if (like) {
+      const pat = `%${like}%`;
+      const { data: ppl } = await supabaseAdmin.from('profiles').select('id').ilike('name', pat).limit(50);
+      const ids = (ppl || []).map((p) => p.id);
+      q = q.or([`reference.ilike.${pat}`, `subject.ilike.${pat}`, ...(ids.length ? [`user_id.in.(${ids.join(',')})`] : [])].join(','));
+    }
+  } else {
+    q = q.order('last_message_at', { ascending: false, nullsFirst: false }).limit(100);
+    if (filter === 'waiting') q = q.eq('status', 'waiting');
+    else if (filter === 'mine') q = q.eq('assigned_admin', adminId || '').neq('status', 'resolved');
+    else q = q.neq('status', 'resolved'); // 'all' open threads
+  }
   const { data } = await q;
   const threads = data || [];
 
@@ -461,6 +488,7 @@ async function listQueue({ filter = 'waiting', adminId } = {}) {
       .from('support_messages')
       .select('thread_id, body, created_at')
       .in('thread_id', ids)
+      .neq('sender', 'note') // internal notes never become the preview or the waiting-digest line
       .order('created_at', { ascending: false });
     const latest = {};
     (msgs || []).forEach((m) => { if (!latest[m.thread_id] && m.body) latest[m.thread_id] = m.body; });

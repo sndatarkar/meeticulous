@@ -16,7 +16,8 @@ const context = require('./supportContextService');
 
 const BRIEF_MAX_TOKENS = 220;
 const BRIEF_MESSAGES = 40;
-const SPEAKER = { user: 'Customer', bot: 'Tithi', admin: 'Agent' };
+// 'note' = internal agent notes; the brief is agent-facing only, so it reads them too.
+const SPEAKER = { user: 'Customer', bot: 'Tithi', admin: 'Agent', note: 'Internal note' };
 
 const SYSTEM =
   'You brief a support agent who is about to take over a customer conversation. ' +
@@ -54,7 +55,7 @@ async function generateBrief(thread) {
     if (!thread || !anthropicClient.isConfigured()) return null;
     // Lazy: botService pulls the whole bot stack (and config/supabase) on load.
     const { redactPii } = require('./botService');
-    const msgs = (await chat.listMessages(thread.id))
+    const msgs = (await chat.listMessages(thread.id, { includeNotes: true }))
       .filter((m) => SPEAKER[m.sender] && m.body)
       .slice(-BRIEF_MESSAGES);
     const transcript = msgs.map((m) => `${SPEAKER[m.sender]}: ${redactPii(m.body)}`).join('\n') || '(no messages)';
