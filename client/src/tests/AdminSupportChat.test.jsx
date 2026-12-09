@@ -19,14 +19,18 @@ vi.mock('../services/api', () => ({
     messages: [{ id: 'm1', sender: 'user', sender_name: 'Riya', body: 'My payout is late', created_at: '2026-08-25T10:00:00Z' }],
   } })),
   adminReplySupport: vi.fn((id, { body }) => Promise.resolve({ data: { id: 'm2', sender: 'admin', sender_name: 'Support', body, created_at: '2026-08-25T10:01:00Z' } })),
+  adminNoteSupport: vi.fn((id, body) => Promise.resolve({ data: { message: { id: 'n1', sender: 'note', sender_name: 'Support', body, created_at: '2026-08-25T10:02:00Z' } } })),
   adminResolveSupport: vi.fn(() => Promise.resolve({ data: {} })),
   adminAssignSupport: vi.fn(() => Promise.resolve({ data: { thread: {} } })),
+  adminSupportAgents: vi.fn(() => Promise.resolve({ data: { agents: [{ id: 'a2', email: 'x@y.z', name: 'Durga' }] } })),
+  adminTransferSupport: vi.fn(() => Promise.resolve({ data: { thread: { id: 't1', status: 'assigned', agent_name: 'Durga' } } })),
+  adminUnassignSupport: vi.fn(() => Promise.resolve({ data: { thread: { id: 't1', status: 'waiting' } } })),
   adminSupportContext: vi.fn(() => Promise.resolve({ data: { context: { kind: 'guest', profile: {}, bookings: [], host: null } } })),
   adminListEscalations: vi.fn(() => Promise.resolve({ data: { escalations: [] } })),
 }));
 vi.mock('react-hot-toast', () => ({ default: { error: vi.fn(), success: vi.fn() } }));
 
-import { adminReplySupport, adminResolveSupport } from '../services/api';
+import { adminSupportQueue, adminReplySupport, adminNoteSupport, adminResolveSupport, adminTransferSupport, adminUnassignSupport } from '../services/api';
 
 beforeAll(() => { window.HTMLElement.prototype.scrollIntoView = vi.fn(); });
 
@@ -69,6 +73,43 @@ describe('AdminSupportChat', () => {
     fireEvent.click(screen.getByRole('button', { name: /^send/i }));
     await waitFor(() => expect(adminReplySupport).toHaveBeenCalledWith('t1', { body: 'On it — checking now' }));
     await waitFor(() => expect(screen.getByText('On it — checking now')).toBeInTheDocument());
+  });
+
+  it('note mode posts via adminNoteSupport and renders "Internal note"', async () => {
+    await claimThread();
+    adminReplySupport.mockClear();
+    fireEvent.click(screen.getByRole('button', { name: 'Internal note' })); // composer toggle
+    expect(screen.queryByRole('button', { name: 'Thanks' })).not.toBeInTheDocument(); // chips hidden
+    fireEvent.change(screen.getByLabelText('Internal note'), { target: { value: 'Host is a repeat caller' } });
+    fireEvent.click(screen.getByRole('button', { name: /add note/i }));
+    await waitFor(() => expect(adminNoteSupport).toHaveBeenCalledWith('t1', 'Host is a repeat caller'));
+    expect(adminReplySupport).not.toHaveBeenCalled();
+    await waitFor(() => expect(screen.getByText('Host is a repeat caller')).toBeInTheDocument());
+    expect(screen.getByText(/^Internal note · Support/)).toBeInTheDocument();
+  });
+
+  it('transfer select calls adminTransferSupport', async () => {
+    await claimThread();
+    await waitFor(() => expect(screen.getByRole('option', { name: 'Durga' })).toBeInTheDocument());
+    fireEvent.change(screen.getByLabelText('Transfer'), { target: { value: 'a2' } });
+    await waitFor(() => expect(adminTransferSupport).toHaveBeenCalledWith('t1', 'a2'));
+  });
+
+  it('unassign button calls adminUnassignSupport', async () => {
+    await claimThread();
+    fireEvent.click(screen.getByRole('button', { name: 'Unassign' }));
+    await waitFor(() => expect(adminUnassignSupport).toHaveBeenCalledWith('t1'));
+  });
+
+  it('reply mode still sends a reply', async () => {
+    await claimThread();
+    adminNoteSupport.mockClear();
+    fireEvent.click(screen.getByRole('button', { name: 'Internal note' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Reply' })); // back to reply mode
+    fireEvent.change(screen.getByLabelText('Reply'), { target: { value: 'Sent to the host' } });
+    fireEvent.click(screen.getByRole('button', { name: /^send/i }));
+    await waitFor(() => expect(adminReplySupport).toHaveBeenCalledWith('t1', { body: 'Sent to the host' }));
+    expect(adminNoteSupport).not.toHaveBeenCalled();
   });
 
   // Audit M11: the AI brief, once written, replaces the raw intake line.
@@ -139,7 +180,7 @@ describe('AdminSupportChat', () => {
     await waitFor(() => expect(screen.getByText('My payout is late')).toBeInTheDocument());
     fireEvent.click(screen.getByRole('button', { name: /assign to me/i }));
     await waitFor(() => expect(screen.getByLabelText('Reply')).toBeInTheDocument());
-    expect(screen.queryByRole('combobox')).not.toBeInTheDocument();
+    expect(screen.queryByLabelText('Resolution reason')).not.toBeInTheDocument(); // reason picker closed (Transfer select is also a combobox)
   });
 
   it('host spoke last: the 409 asks the agent to confirm, then resolves with force', async () => {
@@ -167,5 +208,33 @@ describe('AdminSupportChat', () => {
     await waitFor(() => expect(confirmSpy).toHaveBeenCalled());
     expect(adminResolveSupport).toHaveBeenCalledTimes(1);
     confirmSpy.mockRestore();
+  });
+});
+
+describe('AdminSupportChat resolved search', () => {
+  it('Resolved tab + search calls the queue with filter=resolved&q=', async () => {
+    render(<AdminSupportChat />);
+    await waitFor(() => expect(screen.getByText('SUP-ABC123')).toBeInTheDocument());
+    fireEvent.click(screen.getByRole('button', { name: 'Resolved' }));
+    await waitFor(() => expect(adminSupportQueue).toHaveBeenCalledWith('resolved', '', 0));
+    fireEvent.change(screen.getByLabelText('Search resolved chats'), { target: { value: 'riya' } });
+    await waitFor(() => expect(adminSupportQueue).toHaveBeenCalledWith('resolved', 'riya', 0));
+  });
+  it('drops a stale queue response that lands after a newer search', async () => {
+    render(<AdminSupportChat />);
+    await waitFor(() => expect(screen.getByText('SUP-ABC123')).toBeInTheDocument());
+    const pending = {};
+    adminSupportQueue.mockImplementation((f, q) => new Promise((res) => { pending[q] = res; }));
+    fireEvent.click(screen.getByRole('button', { name: 'Resolved' }));
+    await waitFor(() => expect(pending['']).toBeDefined());
+    fireEvent.change(screen.getByLabelText('Search resolved chats'), { target: { value: 'riya' } });
+    await waitFor(() => expect(pending.riya).toBeDefined());
+    const row = (id, subject) => ({ data: { threads: [{ id, reference: id, status: 'resolved', participant_type: 'host', subject }] } });
+    pending.riya(row('NEW1', 'Newer match'));
+    await waitFor(() => expect(screen.getByText('Newer match')).toBeInTheDocument());
+    pending[''](row('OLD1', 'Older rows'));
+    await new Promise((r) => setTimeout(r, 20));
+    expect(screen.queryByText('Older rows')).not.toBeInTheDocument();
+    expect(screen.getByText('Newer match')).toBeInTheDocument();
   });
 });

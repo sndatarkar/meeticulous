@@ -720,6 +720,10 @@ Items previously listed here as pending are now live:
   env `VAPID_PUBLIC_KEY` + `VAPID_PRIVATE_KEY` (generate once with `npx web-push generate-vapid-keys`
   in server/; never rotate casually — every device subscription is bound to the public key).
   Rollback: `DROP TABLE IF EXISTS push_subscriptions;`.
+- **v3.241** (`v3.241_support_notes.sql`) — **APPLIED 2026-12-09** (live constraint verified: user|bot|admin|system|note). Support internal notes (audit M3): drops and re-creates
+  `support_messages_sender_check` as `CHECK (sender IN ('user','bot','admin','system','note'))` (live values verified 2026-12-09:
+  user|bot|admin|system). Until applied, posting a note 409s "Internal notes need migration v3.241." and replies are unaffected.
+  Apply on BOTH DBs. Rollback: re-create the check without `'note'` (delete note rows first).
 - **v3.240** (`v3.240_support_lifecycle.sql`) — **Applied 2026-12-09** on the Meeticulous DB (`spquowzrefozmrzoszkf`, founder-approved, PR #576) and verified: 3 non-bot threads backfilled (first_waiting_at from handoff note / sla_waiting_since / created_at; SUP-ED10BD resolved_at = its updated_at proxy). Support Phase 3a lifecycle
   timestamps (audit M2): `support_threads.first_waiting_at / first_human_response_at / resolved_at / reopened_at /
   reopen_count (int, default 0) / auto_closed_at` and `bot_escalations.first_reply_at / closed_at`, with idempotent
