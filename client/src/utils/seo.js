@@ -14,6 +14,8 @@
 // (Vercel) through; falls back to the apex so previews still emit sane tags.
 export const SITE_URL = 'https://meeticulous.com';
 
+import { FOUNDER, reviewedOn } from '../data/pageReviews.js';
+
 const trimSlash = (s) => String(s || '').replace(/\/+$/, '');
 const truncate = (s, n = 160) => {
   const str = String(s || '').trim();
@@ -203,7 +205,7 @@ const productType = (t) => PRODUCT_TYPE[t] || PRODUCT_TYPE.other;
 // Profile: "{Name} — {Profession} in {City} | Meeticulous", parts dropped to fit.
 export const profileMeta = ({ host = {}, services = [], rating = null } = {}) => {
   const name = host.name || 'Host';
-  const prof = String(host.profession || '').trim();
+  const prof = roleFor(host);
   const city = cityForSeo(host.location);
   const withProf = prof ? `${name} — ${prof}` : name;
   const withCity = city ? `${withProf} in ${city}` : withProf;
@@ -414,6 +416,22 @@ const sameAsFromSocials = (social = {}) => [...new Set(
 // server prerender path (prerenderController.js) — keep both in sync. Topics are an
 // AEO/entity-clarity signal: they tell answer engines what this person is known for.
 const humanizeSlug = (s) => String(s || '').replace(/[-_]+/g, ' ').trim().replace(/\b\w/g, (c) => c.toUpperCase());
+
+// Role for machine-facing copy (meta title/description, FAQ, about line, Person.jobTitle).
+// The "Host title" field (profiles.profession) is free text, so hosts put taglines there
+// ("I Started This") and the "{name} is a {role}" templates read as broken English. The
+// curated category wins; the typed title is used only when it reads like a job noun;
+// otherwise no role (callers fall back to "takes bookings on Meeticulous"). The visible
+// page still shows the typed title. Internal categories (team accounts) are skipped.
+// MIRRORS roleFor in server/services/seo/catalogSeo.js — keep both in sync.
+const FIRST_PERSON = /\b(i|i'm|im|me|my|we|our|us)\b/i;
+const looksLikeRole = (s) => !!s && s.split(/\s+/).length <= 4 && !/[.!?]/.test(s) && !FIRST_PERSON.test(s) && !/meeticulous/i.test(s);
+export const roleFor = (host = {}) => {
+  const cat = humanizeSlug(host.primary_category);
+  if (looksLikeRole(cat)) return cat;
+  const typed = String(host.profession || '').trim();
+  return looksLikeRole(typed) ? typed : '';
+};
 const knowsAboutFrom = (host = {}) => [...new Set(
   [host.primary_category, ...(Array.isArray(host.categories) ? host.categories : [])]
     .filter(Boolean).map(humanizeSlug),
@@ -483,14 +501,14 @@ const profilePersonNode = ({ host = {}, services = [], rating = null, site } = {
     '@id': `${url}#person`,
     name: host.name || 'Host',
     url,
-    jobTitle: host.profession || undefined,
+    jobTitle: roleFor(host) || undefined,
     description: host.seo_description || host.bio || undefined,
     image: upscaleAvatar(host.seo_image || host.profile_image) || undefined,
     ...(sameAs.length ? { sameAs } : {}),
-    ...(host.profession ? {
+    ...(roleFor(host) ? {
       hasOccupation: {
         '@type': 'Occupation',
-        name: host.profession,
+        name: roleFor(host),
         ...(host.primary_category ? { occupationalCategory: humanizeSlug(host.primary_category) } : {}),
       },
     } : {}),
@@ -921,9 +939,11 @@ export const collectionPageJsonLd = ({ name, description, url, siteUrl = SITE_UR
 };
 
 // FAQPage from [{ q, a }]. `a` may contain plain text; strip to a safe string.
-export const faqJsonLd = ({ faqs = [] } = {}) => ({
+// `reviewedUrl` (opt-in): add the founder byline — only on pages that render <PageByline />.
+export const faqJsonLd = ({ faqs = [], reviewedUrl } = {}) => ({
   '@context': 'https://schema.org',
   '@type': 'FAQPage',
+  ...(reviewedUrl ? inlineByline(trimSlash(SITE_URL), reviewedUrl) : {}),
   mainEntity: (faqs || [])
     .filter((f) => f && f.q && f.a)
     .map((f) => ({
@@ -950,6 +970,32 @@ const orgNode = (site) => ({
   contactPoint: ORG_CONTACT_POINT,
   ...(ORG_SAME_AS.length ? { sameAs: ORG_SAME_AS } : {}),
 });
+
+// Founder byline (audit M-1) for /features, /compare, /for, /glossary and /help.
+// `page` spreads into the page's own WebPage-type node; `person` is the founder's
+// Person node, with the same @id as his host profile (/sndatarkar) so both pages
+// describe one entity. Pages that use this MUST render <PageByline /> so the
+// schema matches what a reader sees. Date: data/pageReviews.js (never bulk-bumped).
+export const reviewByline = (site, pageUrl, date = reviewedOn(pageUrl)) => {
+  const personId = `${site}${FOUNDER.path}#person`;
+  return {
+    page: { author: { '@id': personId }, reviewedBy: { '@id': personId }, lastReviewed: date, dateModified: date },
+    person: {
+      '@type': 'Person',
+      '@id': personId,
+      name: FOUNDER.name,
+      jobTitle: FOUNDER.jobTitle,
+      url: `${site}${FOUNDER.path}`,
+      worksFor: { '@id': `${site}/#organization` },
+      sameAs: FOUNDER.sameAs,
+    },
+  };
+};
+// Same facts for a standalone (non-@graph) node: the Person is inlined.
+const inlineByline = (site, pageUrl, date) => {
+  const { page, person } = reviewByline(site, pageUrl, date);
+  return { ...page, author: person };
+};
 
 /**
  * articleGraphJsonLd — the ONE structured-data object an article page emits.
@@ -1114,9 +1160,11 @@ export const professionGraphJsonLd = ({
     breadcrumb: `${pageUrl}#breadcrumb`,
   };
 
+  const byline = reviewByline(site, pageUrl);
   const graph = [
     { '@type': 'WebSite', '@id': id.website, url: `${site}/`, name: 'Meeticulous', publisher: { '@id': id.org }, inLanguage: 'en-IN' },
     orgNode(site),
+    byline.person,
     {
       '@type': 'WebPage',
       '@id': id.webpage,
@@ -1127,6 +1175,7 @@ export const professionGraphJsonLd = ({
       breadcrumb: { '@id': id.breadcrumb },
       primaryImageOfPage: image ? { '@type': 'ImageObject', url: image } : undefined,
       inLanguage: 'en-IN',
+      ...byline.page,
       // Answer-engine hint: the headline + FAQ are the spoken-answer candidates.
       speakable: { '@type': 'SpeakableSpecification', cssSelector: ['h1', '#faq'] },
     },
@@ -1222,9 +1271,11 @@ export const comparisonGraphJsonLd = ({
     breadcrumb: `${pageUrl}#breadcrumb`,
   };
 
+  const byline = reviewByline(site, pageUrl);
   const graph = [
     { '@type': 'WebSite', '@id': id.website, url: `${site}/`, name: 'Meeticulous', publisher: { '@id': id.org }, inLanguage: 'en-IN' },
     orgNode(site),
+    byline.person,
     {
       '@type': 'WebPage',
       '@id': id.webpage,
@@ -1234,6 +1285,7 @@ export const comparisonGraphJsonLd = ({
       isPartOf: { '@id': id.website },
       breadcrumb: { '@id': id.breadcrumb },
       inLanguage: 'en-IN',
+      ...byline.page,
       // Answer-engine hint: the headline + FAQ are the spoken-answer candidates.
       speakable: { '@type': 'SpeakableSpecification', cssSelector: ['h1', '#faq'] },
     },
@@ -1369,6 +1421,7 @@ export const definedTermSetJsonLd = ({ siteUrl = SITE_URL, url = '/glossary', na
     '@type': 'DefinedTermSet',
     '@id': `${setUrl}#termset`,
     name,
+    ...inlineByline(site, setUrl),
     description: description || undefined,
     url: setUrl,
     hasDefinedTerm: (terms || [])
@@ -1397,11 +1450,13 @@ export const glossaryTermJsonLd = ({ siteUrl = SITE_URL, slug, term, definition,
     term: `${pageUrl}#term`,
     breadcrumb: `${pageUrl}#breadcrumb`,
   };
+  const byline = reviewByline(site, pageUrl);
   return {
     '@context': 'https://schema.org',
     '@graph': [
       { '@type': 'WebSite', '@id': id.website, url: `${site}/`, name: 'Meeticulous', publisher: { '@id': id.org }, inLanguage: 'en-IN' },
       orgNode(site),
+      byline.person,
       {
         '@type': 'WebPage',
         '@id': id.webpage,
@@ -1411,6 +1466,7 @@ export const glossaryTermJsonLd = ({ siteUrl = SITE_URL, slug, term, definition,
         isPartOf: { '@id': id.website },
         breadcrumb: { '@id': id.breadcrumb },
         inLanguage: 'en-IN',
+        ...byline.page,
         speakable: { '@type': 'SpeakableSpecification', cssSelector: ['h1', '#definition'] },
         mainEntity: { '@id': id.term },
       },

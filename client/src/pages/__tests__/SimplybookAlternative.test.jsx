@@ -48,14 +48,14 @@ describe("SimplybookAlternative (/compare/simplybook-alternative)", () => {
     expect(screen.getByRole("link", { name: /SimplyBook\.me pricing page/i }).getAttribute("href")).toBe(SB.source);
   });
 
-  it("booking-cap meter starts at 40 (inside the free cap) and flips past the cap", () => {
-    expect(SB.freePlan).toMatch(/\b50 bookings/); // the cap the meter parses
+  it("booking-cap meter starts at 8 (inside the free cap) and flips past the cap", () => {
+    expect(SB.freePlan).toMatch(/\b10 bookings/); // the cap the meter parses
     renderPage();
     const slider = screen.getByLabelText("Bookings per month");
-    expect(slider.value).toBe("40");
+    expect(slider.value).toBe("8");
     expect(screen.queryByText("Paid plan needed")).toBeNull();
     fireEvent.change(slider, { target: { value: "120" } });
     expect(screen.getByText("Paid plan needed")).toBeTruthy();
-    expect(screen.getByText(/120 is 70 over the free plan's 50-booking cap/)).toBeTruthy();
+    expect(screen.getByText(/120 is 110 over the free plan's 10-booking cap/)).toBeTruthy();
   });
 });

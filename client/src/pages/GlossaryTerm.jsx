@@ -1,6 +1,7 @@
 import { useParams, Link } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
 import Seo from "../components/common/Seo";
+import PageByline from "../components/common/PageByline";
 import { SITE_URL, glossaryTermJsonLd } from "../utils/seo";
 import { glossaryBySlug, GLOSSARY } from "../data/glossaryData";
 import ErrorPage from "./ErrorPage";
@@ -47,6 +48,7 @@ const GlossaryTerm = () => {
         </nav>
 
         <h1 className="font-heading text-3xl font-extrabold leading-tight sm:text-4xl">{entry.term}</h1>
+        <PageByline inline />
         <p id="definition" className="mt-4 text-lg leading-relaxed text-neutral-700">{entry.def}</p>
 
         {entry.details?.length > 0 && (

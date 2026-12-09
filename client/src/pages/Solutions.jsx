@@ -23,7 +23,7 @@ import WhyMeeticulous from '../components/solutions/WhyMeeticulous';
 
 const TITLE = 'Book the Right Expert | Meeticulous';
 const DESCRIPTION =
-  '1:1 sessions with verified professionals across industries — lawyers, doctors, consultants, salons, freelancers, tutors, photographers and more. Get advice, solve problems, learn new skills, all in one place.';
+  'Book 1:1 sessions with independent experts — software mentors, marketing consultants and fitness coaches today. Meeticulous is built for every profession, from tutors to clinics.';
 
 const CHIPS = ['Career advice', 'Business growth', 'Fitness guidance', 'Creative support'];
 
@@ -68,8 +68,8 @@ export default function Solutions() {
               Book the right expert for your next big step.
             </Reveal>
             <Reveal instant as="p" delay={0.12} className="solutions-hero__description">
-              1:1 sessions with verified professionals across industries. Get advice, solve
-              problems, learn new skills — all in one place.
+              1:1 sessions with independent experts. Get advice, solve problems, learn new
+              skills — all in one place.
             </Reveal>
 
             <Reveal instant delay={0.18}>
@@ -129,9 +129,9 @@ export default function Solutions() {
             — browse{' '}
             <Link to="/services" className="font-semibold text-ink underline underline-offset-2 hover:text-primary">
               services by profession
-            </Link>, or find a{' '}
+            </Link>, or see a{' '}
             <Link to="/for/doctors" className="font-semibold text-ink underline underline-offset-2 hover:text-primary">
-              doctor in India
+              booking page for doctors
             </Link>, or see our{' '}
             <Link to="/appointment-booking-software" className="font-semibold text-ink underline underline-offset-2 hover:text-primary">
               appointment booking software
