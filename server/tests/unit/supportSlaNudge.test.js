@@ -22,16 +22,21 @@ const thread = (extra = {}) => ({
 });
 const msg = (sender, created_at, body = 'hello') => ({ thread_id: 't1', sender, created_at, body });
 
-function setup(threads, messages = [], errors = {}) {
+function setup(threads, messages = [], errors = {}, esc = {}) {
   const query = (result) => {
     const q = { then: (resolve) => resolve(result) };
-    for (const m of ['select', 'in', 'order']) q[m] = jest.fn(() => q);
+    for (const m of ['select', 'in', 'eq', 'order']) q[m] = jest.fn(() => q);
     return q;
   };
   const stamp = jest.fn(() => ({ eq: jest.fn(() => Promise.resolve({ error: null })) }));
-  supabaseAdmin.from.mockImplementation((table) => (table === 'support_messages'
-    ? query({ data: errors.messages ? null : messages, error: errors.messages || null })
-    : { ...query({ data: errors.threads ? null : threads, error: errors.threads || null }), update: stamp }));
+  const escStamp = jest.fn(() => ({ eq: jest.fn(() => Promise.resolve({ error: null })) }));
+  supabaseAdmin.from.mockImplementation((table) => {
+    if (table === 'support_messages') return query({ data: errors.messages ? null : messages, error: errors.messages || null });
+    if (table === 'bot_escalations') return { ...query({ data: esc.error ? null : (esc.rows || []), error: esc.error || null }), update: escStamp };
+    if (table === 'bot_escalation_replies') return query({ data: esc.replies || [], error: null });
+    return { ...query({ data: errors.threads ? null : threads, error: errors.threads || null }), update: stamp };
+  });
+  stamp.esc = escStamp;
   return stamp;
 }
 
@@ -108,4 +113,40 @@ test.each(['threads', 'messages'])('sends nothing and fails the job when the %s 
   setup([thread()], [], { [which]: { message: 'column does not exist' } });
   await expect(run(AT.p1)).rejects.toThrow('column does not exist');
   expect(adminAlert).not.toHaveBeenCalled();
+});
+
+// ── Widget escalations (bot_escalations) ride the same SLA clock ──────────────
+const esc = (extra = {}) => ({
+  id: 'e1', reference: 'CHAT-EEEEEE', is_host: true, logged_in: true, summary: 'Payout missing',
+  reason: 'asked for human', created_at: HANDOFF, sla_alerted_clock: null, sla_alerted_level: null, ...extra,
+});
+
+test('alerts P1 for an open escalation 2 business hours old', async () => {
+  const stamp = setup([], [], {}, { rows: [esc()] });
+  expect(await run(AT.p1)).toEqual({ alerted: 1 });
+  const a = adminAlert.mock.calls[0][0];
+  expect(a.subject).toBe('Support SLA breach (P1) — CHAT-EEEEEE');
+  expect(a.lines.join(' ')).toContain('Payout missing');
+  expect(stamp.esc).toHaveBeenCalledWith({ sla_alerted_clock: HANDOFF, sla_alerted_level: 1 });
+});
+
+test('escalation with only note replies is still alerted', async () => {
+  setup([], [], {}, { rows: [esc()], replies: [{ escalation_id: 'e1', channel: 'note' }] });
+  expect(await run(AT.p1)).toEqual({ alerted: 1 });
+});
+
+test('escalation with an email reply is skipped', async () => {
+  setup([], [], {}, { rows: [esc()], replies: [{ escalation_id: 'e1', channel: 'email' }] });
+  expect(await run(AT.p2)).toEqual({ alerted: 0 });
+});
+
+test('escalation already stamped at level 1 is not re-alerted at level 1', async () => {
+  setup([], [], {}, { rows: [esc({ sla_alerted_clock: '2026-08-25T05:00:00+00:00', sla_alerted_level: 1 })] });
+  expect(await run(AT.p1)).toEqual({ alerted: 0 });
+});
+
+test('escalation query error → threads still processed, no throw', async () => {
+  setup([thread()], [], {}, { error: { message: 'column sla_alerted_clock does not exist' } });
+  expect(await run(AT.p1)).toEqual({ alerted: 1 });
+  expect(adminAlert.mock.calls[0][0].subject).toContain('SUP-AAAAAA');
 });

@@ -4,7 +4,7 @@
 // SupportChat panel publishes to (`support:thread:<id>`); REST history is truth.
 import { useEffect, useRef, useState, useCallback } from 'react';
 import toast from 'react-hot-toast';
-import { getSupabase } from '../../services/supabaseClient';
+import { getRealtime } from '../../services/supabaseClient';
 import {
   adminSupportQueue, adminGetSupportThread, adminReplySupport, adminResolveSupport,
   adminAssignSupport, adminSupportContext, adminListEscalations,
@@ -71,6 +71,9 @@ const Row = ({ k, children }) => (
 // One-click canned replies — short chip label + the full, warm customer-care
 // message that gets SENT (no draft step; clicking a chip posts it immediately).
 // Human templates in our tone, not AI.
+const THREAD_POLL_MS = 5000;  // open thread, until Realtime proves itself
+const QUEUE_POLL_MS = 30000;  // queue, and the open thread once Realtime delivers
+
 const QUICK_REPLIES = [
   { label: 'Greeting', text: "Hi there! Thanks so much for reaching out — I'm here to help. Give me just a moment to look into this for you." },
   { label: 'Sorry', text: "I'm really sorry for the inconvenience — I completely understand how frustrating this must be, and I'll do my very best to sort it out for you." },
@@ -227,8 +230,8 @@ export default function AdminSupportChat() {
   const [resolveOpen, setResolveOpen] = useState(false); // reason picker before resolve
   const [reasonCode, setReasonCode] = useState('');
   const bottomRef = useRef(null);
-  const chanRef = useRef(null);
   const replyRef = useRef(null);
+  const rtHealthyRef = useRef(false); // flips once a Realtime message actually arrives
 
   // Re-render each minute so waiting timers + breach badges stay live.
   useEffect(() => {
@@ -238,8 +241,8 @@ export default function AdminSupportChat() {
 
   // Unified queue: dashboard threads + Bolt escalations in one list. Escalations
   // have no assignee, so the "Mine" filter shows threads only.
-  const loadQueue = useCallback(async () => {
-    setLoading(true);
+  const loadQueue = useCallback(async ({ silent = false } = {}) => {
+    if (!silent) setLoading(true); // the 30s background refresh must not flash the spinner
     // "Unassigned" is a client-side view over the full open set (no server filter);
     // the sort/filter step below keeps only rows with no assignee.
     const serverFilter = filter === 'unassigned' ? 'all' : filter;
@@ -256,6 +259,13 @@ export default function AdminSupportChat() {
     setLoading(false);
   }, [filter]);
   useEffect(() => { loadQueue(); }, [loadQueue]);
+
+  // Safety net: Realtime can silently fail to join, which left new host messages
+  // invisible until a manual refresh. Poll the queue every 30s while the tab is visible.
+  useEffect(() => {
+    const id = setInterval(() => { if (document.visibilityState === 'visible') loadQueue({ silent: true }); }, QUEUE_POLL_MS);
+    return () => clearInterval(id);
+  }, [loadQueue]);
 
   const append = useCallback((m) => {
     setSel((s) => (s && !s.messages.some((x) => x.id === m.id) ? { ...s, messages: [...s.messages, m] } : s));
@@ -292,20 +302,51 @@ export default function AdminSupportChat() {
     const id = sel?.thread?.id;
     if (!id) return undefined;
     let cancelled = false;
+    let chan = null;
     (async () => {
-      const sb = await getSupabase();
+      const sb = await getRealtime();
       if (cancelled) return;
-      chanRef.current = sb
+      chan = sb
         .channel(`support:thread:${id}`)
-        .on('broadcast', { event: 'message' }, ({ payload }) => append(payload))
+        .on('broadcast', { event: 'message' }, ({ payload }) => { rtHealthyRef.current = true; append(payload); })
         .on('broadcast', { event: 'status' }, ({ payload }) => setSel((s) => (s ? { ...s, thread: { ...s.thread, ...payload } } : s)))
-        .subscribe();
+        .subscribe((status, err) => {
+          // A failed join is otherwise silent — the poll hides it. Surface it.
+          if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') console.warn('[support realtime]', status, err?.message || '');
+        });
     })();
     return () => {
       cancelled = true;
-      if (chanRef.current) getSupabase().then((sb) => sb.removeChannel(chanRef.current)).catch(() => {});
+      // Remove THIS effect's channel.
+      if (chan) getRealtime().then((sb) => sb.removeChannel(chan)).catch(() => {});
     };
   }, [sel?.thread?.id, append]);
+
+  // Poll the open thread: every 5s, or 30s once Realtime has proven it delivers.
+  // Full refetch merged by id — a time cursor would skip a customer message that
+  // landed just before the agent's own reply. Results for a left thread are dropped.
+  useEffect(() => {
+    const id = sel?.thread?.id;
+    if (!id) return undefined;
+    let timer;
+    let stopped = false;
+    const tick = async () => {
+      if (document.visibilityState === 'visible') {
+        try {
+          const { data } = await adminGetSupportThread(id);
+          setSel((s) => {
+            if (!s || s.thread.id !== id) return s;
+            const fresh = (data.messages || []).filter((m) => !s.messages.some((x) => x.id === m.id));
+            return { ...s, thread: { ...s.thread, ...data.thread }, messages: fresh.length ? [...s.messages, ...fresh] : s.messages };
+          });
+        } catch { /* next tick retries */ }
+      }
+      if (stopped) return; // agent left this thread while the request was in flight
+      timer = setTimeout(tick, rtHealthyRef.current ? QUEUE_POLL_MS : THREAD_POLL_MS);
+    };
+    timer = setTimeout(tick, rtHealthyRef.current ? QUEUE_POLL_MS : THREAD_POLL_MS);
+    return () => { stopped = true; clearTimeout(timer); };
+  }, [sel?.thread?.id]);
 
   useEffect(() => { bottomRef.current?.scrollIntoView({ behavior: 'smooth' }); }, [sel?.messages]);
 

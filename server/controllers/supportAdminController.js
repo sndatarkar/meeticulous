@@ -9,6 +9,7 @@ const context = require('../services/supportContextService');
 const { personaFor, introMessage } = require('../config/supportAgents');
 const { REASONS, isValidReason } = require('../config/supportReasons');
 const { computeInsights } = require('../services/supportInsightsService');
+const notify = require('../services/supportNotify');
 
 // Real admin id — used for attribution, the 'mine' filter, and audit. Never shown
 // to the customer.
@@ -67,6 +68,8 @@ const reply = async (req, res) => {
       senderId: adminId(req), senderName: persona(req),
       body: req.body?.body,
     });
+    // Tell the customer (bell + email). Fire-and-forget: never delays or fails the reply.
+    notify.notifyHostOfReply(thread, msg).catch(() => {});
     res.status(201).json(msg);
   } catch (e) { safeError(res, e); }
 };
@@ -114,6 +117,7 @@ const resolve = async (req, res) => {
     await chat.setReasonCode(thread.id, rc); // best-effort, never blocks resolve
     await chat.postMessage({ threadId: thread.id, sender: 'system', body: 'This conversation was marked resolved.' });
     const updated = await chat.resolve(thread.id);
+    notify.notifyHostResolved(thread).catch(() => {});
     res.json({ thread: updated });
   } catch (e) { safeError(res, e); }
 };
