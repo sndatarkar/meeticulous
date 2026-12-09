@@ -522,7 +522,7 @@ export default function AdminSupportChat() {
               <select aria-label="Transfer" value="" onChange={(e) => transferTo(e.target.value)}
                 className="rounded-full border adm-border bg-white px-2 py-0.5 text-[12px] text-maroon">
                 <option value="">Transfer…</option>
-                {agents.filter((a) => a.id !== t.assigned_admin).map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}
+                {agents.filter((a) => a.id !== t.assigned_admin).map((a) => <option key={a.id} value={a.id}>{a.label || a.name}</option>)}
               </select>
               <button onClick={unassign} className="rounded-full border adm-border px-2.5 py-0.5 text-[12px] font-medium text-maroon">Unassign</button>
             </>

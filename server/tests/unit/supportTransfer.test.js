@@ -99,9 +99,16 @@ test('agents lists admin_users with persona names', async () => {
   const res = mkRes();
   await agents(req(), res);
   expect(res.json).toHaveBeenCalledWith({ agents: [
-    { id: 'a1', email: 'durga@meeticulous.com', name: 'Durga' },
-    { id: 'a2', email: 'sndatarkar@gmail.com', name: 'Shubham' },
+    { id: 'a1', email: 'durga@meeticulous.com', name: 'Durga', label: 'Durga Patil · durga@meeticulous.com' },
+    { id: 'a2', email: 'sndatarkar@gmail.com', name: 'Shubham', label: 'Shubham D · sndatarkar@gmail.com' },
   ] });
+});
+
+test('agents: two admins sharing a fallback persona still get distinct labels', async () => {
+  const res = mkRes();
+  await agents(req(), res);
+  const labels = res.json.mock.calls[0][0].agents.map((a) => a.label);
+  expect(new Set(labels).size).toBe(labels.length);
 });
 
 test('transfer refuses a deactivated admin', async () => {
