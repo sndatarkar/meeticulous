@@ -203,7 +203,7 @@ const productType = (t) => PRODUCT_TYPE[t] || PRODUCT_TYPE.other;
 // Profile: "{Name} — {Profession} in {City} | Meeticulous", parts dropped to fit.
 export const profileMeta = ({ host = {}, services = [], rating = null } = {}) => {
   const name = host.name || 'Host';
-  const prof = String(host.profession || '').trim();
+  const prof = roleFor(host);
   const city = cityForSeo(host.location);
   const withProf = prof ? `${name} — ${prof}` : name;
   const withCity = city ? `${withProf} in ${city}` : withProf;
@@ -414,6 +414,22 @@ const sameAsFromSocials = (social = {}) => [...new Set(
 // server prerender path (prerenderController.js) — keep both in sync. Topics are an
 // AEO/entity-clarity signal: they tell answer engines what this person is known for.
 const humanizeSlug = (s) => String(s || '').replace(/[-_]+/g, ' ').trim().replace(/\b\w/g, (c) => c.toUpperCase());
+
+// Role for machine-facing copy (meta title/description, FAQ, about line, Person.jobTitle).
+// The "Host title" field (profiles.profession) is free text, so hosts put taglines there
+// ("I Started This") and the "{name} is a {role}" templates read as broken English. The
+// curated category wins; the typed title is used only when it reads like a job noun;
+// otherwise no role (callers fall back to "takes bookings on Meeticulous"). The visible
+// page still shows the typed title. Internal categories (team accounts) are skipped.
+// MIRRORS roleFor in server/services/seo/catalogSeo.js — keep both in sync.
+const FIRST_PERSON = /\b(i|i'm|im|me|my|we|our|us)\b/i;
+const looksLikeRole = (s) => !!s && s.split(/\s+/).length <= 4 && !/[.!?]/.test(s) && !FIRST_PERSON.test(s) && !/meeticulous/i.test(s);
+export const roleFor = (host = {}) => {
+  const cat = humanizeSlug(host.primary_category);
+  if (looksLikeRole(cat)) return cat;
+  const typed = String(host.profession || '').trim();
+  return looksLikeRole(typed) ? typed : '';
+};
 const knowsAboutFrom = (host = {}) => [...new Set(
   [host.primary_category, ...(Array.isArray(host.categories) ? host.categories : [])]
     .filter(Boolean).map(humanizeSlug),
@@ -483,14 +499,14 @@ const profilePersonNode = ({ host = {}, services = [], rating = null, site } = {
     '@id': `${url}#person`,
     name: host.name || 'Host',
     url,
-    jobTitle: host.profession || undefined,
+    jobTitle: roleFor(host) || undefined,
     description: host.seo_description || host.bio || undefined,
     image: upscaleAvatar(host.seo_image || host.profile_image) || undefined,
     ...(sameAs.length ? { sameAs } : {}),
-    ...(host.profession ? {
+    ...(roleFor(host) ? {
       hasOccupation: {
         '@type': 'Occupation',
-        name: host.profession,
+        name: roleFor(host),
         ...(host.primary_category ? { occupationalCategory: humanizeSlug(host.primary_category) } : {}),
       },
     } : {}),
