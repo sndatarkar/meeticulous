@@ -1,5 +1,6 @@
 // One badge's medal: the badge's own official icon (badges.image_url), with a
-// pink halo + sparkles once earned, or greyed with a progress ring until then.
+// soft glow that follows the icon's own shape + sparkles once earned, greyed
+// until then. No circles drawn around it: progress lives in a bar beside it.
 import './badges.css';
 
 // Sparkle positions (% of the medal box) — corners and top, clear of the icon's centre.
@@ -15,21 +16,12 @@ const Sparkle = ({ x, y, d, white }) => (
 /**
  * @param badge     { name, image_url, earned }
  * @param size      px, or null to size it with className
- * @param progress  0–100, ring shown while locked and > 0
  * @param sparkles  how many sparkles when earned (0 = none)
  */
-export default function Medallion({ badge, size = 112, progress = 0, sparkles = 3, className = '' }) {
+export default function Medallion({ badge, size = 112, sparkles = 3, className = '' }) {
   const earned = !!badge?.earned;
-  const dash = `${((Math.max(0, Math.min(100, progress)) / 100) * 314).toFixed(1)} 314`;
   return (
     <div className={`bdg-med ${earned ? '' : 'bdg-med--locked'} ${className}`} style={size ? { width: size, height: size } : undefined} aria-hidden="true">
-      {earned && <span className="bdg-med__halo" />}
-      {!earned && progress > 0 && (
-        <svg className="bdg-med__ring" viewBox="0 0 106 106">
-          <circle className="track" cx="53" cy="53" r="50" />
-          <circle className="fill" cx="53" cy="53" r="50" strokeDasharray={dash} />
-        </svg>
-      )}
       {badge?.image_url
         ? <img className="bdg-med__img" src={badge.image_url} alt="" draggable="false" />
         : <span className="bdg-med__fallback">{(badge?.name || 'B').charAt(0).toUpperCase()}</span>}

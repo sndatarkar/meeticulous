@@ -71,8 +71,8 @@ export default function ProfilePreview({ badge, businessDomain }) {
           <div className="mt-5">
             <div className="mb-2 text-[10px] font-semibold uppercase tracking-wide text-faint">Badges</div>
             <div className="flex justify-center">
-              {/* Real size (22px) inside a ring that only this preview draws. */}
-              <span className="inline-flex h-9 w-9 items-center justify-center rounded-full ring-2 ring-pink ring-offset-2 ring-offset-white">
+              {/* Real size (22px), exactly as guests see it. */}
+              <span className="inline-flex h-9 w-9 items-center justify-center">
                 {badge.image_url
                   ? <img src={badge.image_url} alt={label} width={22} height={22} className="h-[22px] w-[22px] object-contain" />
                   : <span className="text-[11px] font-extrabold text-ink">{badge.name.charAt(0)}</span>}

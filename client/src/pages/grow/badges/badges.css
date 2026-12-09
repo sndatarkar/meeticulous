@@ -1,73 +1,74 @@
-/* Badges v2 — trophy shelf + badge page.
- * Glow, glint and sparkles are the founder's ask for earned badges (2026-12-09):
- * a pink halo (the brand's own accent, not marigold, which means "open slot"),
- * a white glint that crosses an earned card every 6s, and twinkling sparkles.
- * Motion is transform/opacity only and switches off under reduced motion.
- * Dashboard rules hold: cards never move on hover, they only tint. */
+/* Badges v2 — trophy shelf + badge page (the approved mock, on brand tokens).
+ * Founder's ask (2026-12-09): earned badges glow GOLD, glint and twinkle. This is
+ * the one sanctioned use of marigold outside open slots: an earned trophy.
+ * Motion is transform/opacity/filter only and switches off under reduced motion. */
 
 .bdg-btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-  height: 44px; padding: 0 20px; border: 0; cursor: pointer; text-decoration: none; white-space: nowrap;
-  border-radius: var(--btn-radius, 12px);
+  min-height: 44px; padding: 0 20px; border: 0; cursor: pointer; text-decoration: none; white-space: nowrap;
+  border-radius: 9999px;
   background: var(--mt-maroon); color: var(--mt-white);
   font: 600 14px/1 var(--font-body, Poppins, sans-serif);
-  transition: background 160ms var(--ease-out), transform 80ms var(--ease-out);
+  transition: background 160ms var(--ease-out), transform 120ms var(--ease-out);
 }
 .bdg-btn:hover { background: var(--mt-maroon-dark); }
-.bdg-btn:active { transform: translateY(1px); }
+.bdg-btn:active { transform: scale(.97); }
 .bdg-btn:disabled { opacity: .55; cursor: default; }
-.bdg-btn--ghost { background: transparent; color: var(--mt-maroon); box-shadow: inset 0 0 0 2px var(--maroon-200); }
+.bdg-btn--ghost { background: transparent; color: var(--mt-maroon); box-shadow: inset 0 0 0 1px var(--mt-maroon); }
 .bdg-btn--ghost:hover { background: var(--pink-50); }
-.bdg-btn--sm { height: 36px; padding: 0 12px; font-size: 13px; }
-.bdg-btn:focus-visible, .bdg-card:focus-visible, .bdg-chip:focus-visible, .bdg-link:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+.bdg-btn--sm { min-height: 40px; padding: 0 10px; font-size: 13px; width: 100%; }
+.bdg-btn:focus-visible, .bdg-card:focus-visible, .bdg-chip:focus-visible, .bdg-link:focus-visible { outline: 3px solid var(--mt-marigold); outline-offset: 2px; }
 
 .bdg-chip {
-  height: 40px; padding: 0 14px; border: 0; cursor: pointer; white-space: nowrap;
-  border-radius: var(--btn-radius, 12px); background: var(--mt-white); color: var(--mt-ink);
-  font: 500 13.5px/1 var(--font-body, Poppins, sans-serif);
+  min-height: 44px; padding: 0 16px; cursor: pointer; white-space: nowrap;
+  border: 1px solid var(--pink-200); border-radius: 9999px; background: transparent; color: var(--mt-ink);
+  font: 500 14px/1 var(--font-body, Poppins, sans-serif);
   transition: background 160ms var(--ease-out), color 160ms var(--ease-out);
 }
 .bdg-chip:hover { background: var(--pink-50); }
-.bdg-chip[aria-pressed="true"] { background: var(--mt-maroon); color: var(--mt-white); }
+.bdg-chip[aria-pressed="true"] { background: var(--mt-maroon); border-color: var(--mt-maroon); color: var(--mt-white); }
 
+.bdg-tag { display: inline-flex; align-items: center; font-size: 13px; font-weight: 500; color: var(--mt-maroon); background: var(--mt-blush); border-radius: 9999px; padding: 3px 12px; }
 .bdg-link { color: var(--mt-maroon); font-weight: 600; text-decoration: none; border-radius: 8px; }
 .bdg-link:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+/* Blush bands: the badge-page hero and the Next-up strip. */
+.bdg-hero { background: var(--mt-blush); border-radius: 32px; }
+.bdg-next { background: var(--mt-blush); border-radius: 24px; transition: background 160ms var(--ease-out); }
+.bdg-next:hover { background: color-mix(in srgb, var(--mt-pink) 30%, var(--mt-blush)); }
 
 /* ── Cards ───────────────────────────────────────────────────────── */
 .bdg-card {
   position: relative; overflow: hidden; isolation: isolate;
   display: flex; flex-direction: column; align-items: center; text-align: center;
-  border-radius: 24px; background: var(--mt-white); color: inherit; text-decoration: none;
-  transition: background 160ms var(--ease-out);
+  border-radius: 24px; border: 1px solid var(--pink-200); background: var(--mt-white); color: inherit; text-decoration: none;
+  transition: transform 200ms cubic-bezier(.2,.8,.2,1);
 }
-.bdg-card:hover { background: var(--pink-50); text-decoration: none; }
-.bdg-card--earned { background: color-mix(in srgb, var(--mt-pink) 14%, var(--mt-white)); }
-.bdg-card--earned:hover { background: color-mix(in srgb, var(--mt-pink) 22%, var(--mt-white)); }
+@media (hover: hover) { .bdg-card:hover { transform: translateY(-3px); text-decoration: none; } }
+.bdg-card--earned {
+  border-color: color-mix(in srgb, var(--mt-marigold) 60%, var(--pink-200));
+  background: radial-gradient(120% 70% at 50% 0%, color-mix(in srgb, var(--mt-marigold) 26%, transparent), transparent 70%), var(--mt-white);
+}
 .bdg-card--earned::after {
-  content: ""; position: absolute; z-index: 2; top: -20%; bottom: -20%; left: 0; width: 38%; pointer-events: none;
-  background: linear-gradient(100deg, transparent, color-mix(in srgb, var(--mt-white) 70%, transparent), transparent);
-  transform: translateX(-170%) skewX(-12deg);
-  animation: bdg-glint 6s var(--bdg-delay, 0s) infinite var(--ease-out);
+  content: ""; position: absolute; z-index: 2; top: -20%; bottom: -20%; left: 0; width: 40%; pointer-events: none;
+  background: linear-gradient(100deg, transparent, color-mix(in srgb, var(--mt-white) 60%, transparent), transparent);
+  transform: translateX(-160%) skewX(-12deg);
+  animation: bdg-glint 6s var(--bdg-delay, 0s) infinite;
 }
-@keyframes bdg-glint { 0%, 72% { transform: translateX(-170%) skewX(-12deg); } 100% { transform: translateX(400%) skewX(-12deg); } }
+@keyframes bdg-glint { 0%, 70% { transform: translateX(-160%) skewX(-12deg); } 100% { transform: translateX(380%) skewX(-12deg); } }
 
 /* ── Medallion ───────────────────────────────────────────────────── */
 .bdg-med { position: relative; flex: none; display: grid; place-items: center; }
 .bdg-med__img { position: relative; z-index: 1; width: 100%; height: 100%; object-fit: contain; }
 .bdg-med--locked .bdg-med__img { filter: grayscale(1); opacity: .42; }
-.bdg-med__halo {
-  position: absolute; inset: -14%; border-radius: 9999px; z-index: 0;
-  background: radial-gradient(closest-side, color-mix(in srgb, var(--mt-pink) 60%, transparent), transparent);
-  animation: bdg-breathe 3.6s infinite ease-in-out;
+.bdg-med:not(.bdg-med--locked) .bdg-med__img { animation: bdg-glow 3.6s infinite ease-in-out; }
+@keyframes bdg-glow {
+  0%, 100% { filter: drop-shadow(0 0 6px color-mix(in srgb, var(--mt-marigold) 50%, transparent)); }
+  50% { filter: drop-shadow(0 0 14px color-mix(in srgb, var(--mt-marigold) 85%, transparent)); }
 }
-@keyframes bdg-breathe { 0%, 100% { opacity: .7; transform: scale(.96); } 50% { opacity: 1; transform: scale(1.04); } }
-.bdg-med__ring { position: absolute; inset: -6%; width: 112%; height: 112%; transform: rotate(-90deg); z-index: 0; }
-.bdg-med__ring circle { fill: none; stroke-width: 3.5; }
-.bdg-med__ring .track { stroke: var(--mt-blush); }
-.bdg-med__ring .fill { stroke: var(--mt-maroon); stroke-linecap: round; transition: stroke-dasharray 600ms var(--ease-out); }
-.bdg-med__fallback { width: 80%; height: 80%; border-radius: 9999px; background: var(--mt-blush); color: var(--mt-maroon); display: grid; place-items: center; font: 800 28px/1 var(--font-display, sans-serif); position: relative; z-index: 1; }
-.bdg-spark { position: absolute; z-index: 2; width: 12%; height: 12%; color: var(--mt-pink); animation: bdg-twinkle 2.4s var(--bdg-delay, 0s) infinite ease-in-out; }
-.bdg-spark--w { color: var(--mt-white); filter: drop-shadow(0 0 2px var(--mt-pink)); }
+.bdg-med__fallback { width: 72%; height: 72%; border-radius: 28%; background: var(--mt-blush); color: var(--mt-maroon); display: grid; place-items: center; font: 800 28px/1 var(--font-display, sans-serif); position: relative; z-index: 1; }
+.bdg-spark { position: absolute; z-index: 2; width: 11%; height: 11%; color: var(--mt-marigold); animation: bdg-twinkle 2.4s var(--bdg-delay, 0s) infinite ease-in-out; }
+.bdg-spark--w { color: var(--mt-white); filter: drop-shadow(0 0 2px var(--mt-marigold)); }
 @keyframes bdg-twinkle { 0%, 100% { transform: scale(.2) rotate(0deg); opacity: 0; } 50% { transform: scale(1) rotate(45deg); opacity: 1; } }
 
 /* Earn moment: the medallion lands, one burst. */
@@ -106,7 +107,7 @@
 .bdg-phone canvas { display: block; width: 100%; height: 100%; }
 
 @media (prefers-reduced-motion: reduce) {
-  .bdg-card--earned::after, .bdg-med__halo, .bdg-spark, .bdg-pop, .bdg-burst i, .bdg-code.is-bad { animation: none !important; }
+  .bdg-card--earned::after, .bdg-med__img, .bdg-spark, .bdg-pop, .bdg-burst i, .bdg-code.is-bad { animation: none !important; }
   .bdg-spark { opacity: .9; transform: none; }
   .bdg-burst { display: none; }
 }

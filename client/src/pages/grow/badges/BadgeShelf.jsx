@@ -31,11 +31,10 @@ const Tally = ({ earned, total }) => (
 const NextUp = ({ b }) => {
   const a = earnActionOf(b);
   return (
-    <Link to={badgePath(b.slug)} className={cn(card, 'bdg-card flex-row items-center gap-4 p-4 text-left sm:gap-5 sm:p-5')}>
-      <Medallion badge={b} size={64} progress={progressOf(b)} />
+    <Link to={badgePath(b.slug)} className="bdg-next flex items-center gap-4 p-4 text-left no-underline sm:gap-5 sm:px-5">
+      <Medallion badge={b} size={64} />
       <div className="min-w-0 flex-1">
-        <p className="mb-0 text-[13px] font-medium text-muted">Next up</p>
-        <p className="mb-0 font-display text-[19px] font-extrabold leading-tight tracking-[-0.02em] text-ink">{b.name}</p>
+        <p className="mb-0 text-[15px] font-semibold leading-tight text-ink">Next up: {b.name}</p>
         <p className="mb-0 mt-0.5 text-[13px] text-muted">{statusLine(b)}</p>
       </div>
       <span className="bdg-btn hidden sm:inline-flex">{a.label}</span>
@@ -49,15 +48,20 @@ const Card = ({ b, i }) => {
     <Link to={badgePath(b.slug)} aria-label={`${b.name}. ${statusLine(b)}`}
       className={cn('bdg-card gap-2 px-2 pb-3 pt-4 sm:gap-2.5 sm:px-4 sm:pb-4 sm:pt-6', b.earned && 'bdg-card--earned')}
       style={{ '--bdg-delay': `${((i * 0.9) % 6).toFixed(1)}s` }}>
-      <Medallion badge={b} size={null} progress={progressOf(b)} className="h-[72px] w-[72px] sm:h-[112px] sm:w-[112px]" />
+      <Medallion badge={b} size={null} className="h-[72px] w-[72px] sm:h-[112px] sm:w-[112px]" />
       <p className="mb-0 mt-1 line-clamp-2 min-h-[2.5em] text-[13px] font-semibold leading-tight text-ink sm:text-[15px]">{b.name}</p>
       <p className="mb-0 hidden text-[13px] text-muted sm:block">{statusLine(b)}</p>
-      <span className="mt-auto pt-1">
+      {!b.earned && progressOf(b) > 0 && (
+        <span aria-hidden="true" className="block h-1 w-3/5 overflow-hidden rounded-full bg-blush">
+          <span className="block h-full rounded-full bg-maroon" style={{ width: `${progressOf(b)}%` }} />
+        </span>
+      )}
+      <span className="mt-auto flex w-full justify-center pt-1">
         {b.earned
-          ? <span className="inline-flex h-8 items-center text-[12.5px] font-semibold text-maroon">On your page</span>
+          ? <span className="bdg-tag">On your page</span>
           : a
             ? <span className="bdg-btn bdg-btn--sm">{a.short}</span>
-            : <span className="inline-flex h-8 items-center text-[12.5px] text-muted">{progressOf(b)}%</span>}
+            : <span className="bdg-tag">Earns itself</span>}
       </span>
     </Link>
   );
