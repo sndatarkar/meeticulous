@@ -195,13 +195,14 @@ export const sendBotFeedback = (data) => API.post('/bot/feedback', data);
 export const botEscalateSendOtp = (data) => API.post('/bot/escalate/send-otp', data);
 export const botEscalateVerifyOtp = (data) => API.post('/bot/escalate/verify-otp', data);
 export const botEscalateRating = (data) => API.post('/bot/escalate/rating', data);
+export const botEscalateHandoff = (data) => API.post('/bot/escalate/handoff', data);
 
 // ── Support chat (host/guest ↔ Bolt → human) ──────────────────
 export const getSupportUnread   = ()         => API.get('/support/unread');
 export const getSupportHours    = ()         => API.get('/support/hours');
 export const getSupportThread   = ()         => API.get('/support/thread');
 export const getSupportThreads  = ()         => API.get('/support/threads');
-export const startSupportTopic  = ()         => API.post('/support/thread/new');
+export const startSupportTopic  = (data)     => API.post('/support/thread/new', data || {});
 export const getSupportMessages = (id)       => API.get(`/support/thread/${id}/messages`);
 export const sendSupportMessage = (id, data) => API.post(`/support/thread/${id}/messages`, data);
 export const uploadSupportAttachment = (id, file) => {
@@ -479,6 +480,9 @@ export const getMyProfileViews = ()              => API.get('/host/profile-views
 // are REMOVED from the payload, not hidden). Money (Revenue) is ungated.
 // Grow → Badges: the host's badges + progress.
 export const getMyBadges = () => API.get('/vendor/badges');
+// Badges v2: business email verified by a 6-character code (never a login).
+export const sendBusinessEmailCode = (email) => API.post('/vendor/badges/business-email/send', { email });
+export const verifyBusinessEmailCode = (email, code) => API.post('/vendor/badges/business-email/verify', { email, code });
 export const getIntelligenceOverview = (params) => API.get('/vendor/intelligence/overview', { params });
 export const getIntelligenceAudience = (params) => API.get('/vendor/intelligence/audience', { params });
 export const getIntelligenceDemand   = (params) => API.get('/vendor/intelligence/demand', { params });
@@ -928,11 +932,15 @@ export const adminBotGraph     = ()         => API.get('/admin/bot/graph');
 export const adminListBotCache = ()         => API.get('/admin/bot/cache');
 export const adminDeleteBotCache = (id)     => API.delete(`/admin/bot/cache/${id}`);
 // Support chat inbox — live host/guest ↔ admin threads (filter: waiting|mine|all)
-export const adminSupportQueue     = (filter)     => API.get('/admin/support/queue', { params: { filter } });
+export const adminSupportQueue     = (filter, q, page) => API.get('/admin/support/queue', { params: { filter, q: q || undefined, page: page || undefined } });
 export const adminGetSupportThread = (id)         => API.get(`/admin/support/thread/${id}`);
 export const adminSupportContext   = (id)         => API.get(`/admin/support/thread/${id}/context`);
 export const adminReplySupport     = (id, data)   => API.post(`/admin/support/thread/${id}/reply`, data);
+export const adminNoteSupport      = (id, body)   => API.post(`/admin/support/thread/${id}/note`, { body });
 export const adminAssignSupport    = (id, data)   => API.post(`/admin/support/thread/${id}/assign`, data || {});
+export const adminTransferSupport  = (id, adminId) => API.post(`/admin/support/thread/${id}/transfer`, { adminId });
+export const adminUnassignSupport  = (id)         => API.post(`/admin/support/thread/${id}/unassign`);
+export const adminSupportAgents    = ()           => API.get('/admin/support/agents');
 export const adminResolveSupport   = (id, data)   => API.post(`/admin/support/thread/${id}/resolve`, data || {});
 export const adminSupportInsights  = (days)       => API.get('/admin/support/insights', { params: { days } });
 export const adminSupportReasons   = ()           => API.get('/admin/support/reasons');

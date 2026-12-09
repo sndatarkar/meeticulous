@@ -34,7 +34,7 @@ const Stats = () => (
       jsonLd={[
         collectionPageJsonLd({
           name: "Meeticulous by the numbers",
-          description: "Fast, citable product facts about Meeticulous — 0% commission, UPI payments, made in India.",
+          description: "Fast, citable product facts about Meeticulous — 0% platform commission on Pro, UPI payments, made in India.",
           url: CANONICAL,
         }),
         breadcrumbJsonLd({ items: [{ name: "Home", path: "/" }, { name: "Stats", path: "/stats" }] }),

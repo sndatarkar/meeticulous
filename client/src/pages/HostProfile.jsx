@@ -13,7 +13,7 @@ import Seo from "../components/common/Seo";
 import ErrorPage from "./ErrorPage";
 import TransientError from "../components/error/TransientError";
 import { isNotFoundError } from "../utils/fetchError";
-import { resolveProfileSeo, profileTabSeo, profileGraphJsonLd, profileTabGraphJsonLd, membershipGraphJsonLd, productPath, SITE_URL } from "../utils/seo";
+import { resolveProfileSeo, profileTabSeo, profileGraphJsonLd, profileTabGraphJsonLd, membershipGraphJsonLd, productPath, serviceSummary, SITE_URL } from "../utils/seo";
 import { CourseCard, ProfileMembership, ProfileTabHeading, ProfileTabFaq, CatalogSections, UpdatedNote } from "../components/profile/ProfileTabs";
 import { profileFaqs, catalogFaqs, catalogSections, updatedLabel, latestUpdate } from "../utils/profileFaqs";
 import FaqAccordion from "../components/FaqAccordion";
@@ -172,7 +172,7 @@ const Price = ({ label }) => {
 
 // ─── Service Card ──────────────────────────────────────────────────────────────
 const ServiceCard = ({ service: s, profileSlug }) => {
-  const _rawDesc  = s.short_description || s.description || '';
+  const _rawDesc  = serviceSummary(s); // never a line that only repeats the title (G-3)
   const desc      = _rawDesc.length > 95 ? `${_rawDesc.slice(0, 94)}…` : _rawDesc;
   const detailUrl = s.slug ? `/${profileSlug}/${s.slug}` : null;
   const bookUrl   = s.slug ? `/${profileSlug}/booking/${s.slug}` : null;

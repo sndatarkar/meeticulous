@@ -13,7 +13,7 @@
 // body page: { headings, links:{internal,external}, images, wordCount, bodyText,
 // entity:{type,name,author,sameAs,dates}, evidence:{reviewCount,avgRating} }.
 
-const { roleFor } = require('./catalogSeo');
+const { roleFor, serviceSummary } = require('./catalogSeo');
 const SITE_URL = (process.env.SITE_URL || 'https://meeticulous.com').replace(/\/$/, '');
 
 const clean = (s) => (s == null ? null : String(s).replace(/\s+/g, ' ').trim() || null);
@@ -328,6 +328,23 @@ function catalogSections({ kind, host = {}, items = [], item = null, services = 
   return [];
 }
 
+// ── Evidence lines (audit T-1 follow-up) ────────────────────────────────────
+// The rendered page carries concrete facts the meta-only model used to drop: each
+// service's price + duration, the hero stats (services / bookings / rating), and
+// review text shown in quotation marks. Same data, same wording shape, so host/
+// service mode scores evidence like the live page does. Real payload fields only.
+const priceLabel = (s) => (s.price_on_request ? 'Price on request'
+  : Number(s.price) > 0 ? rupee(s.price) : (s.price === 0 || Number(s.price) === 0 ? 'Free' : null));
+function serviceLine(s) {
+  return [clean(s.title), s.duration ? `${s.duration} min` : null,
+    s.meeting_mode === 'offline' ? 'In person' : 'Online', priceLabel(s),
+    Number(s.booking_count) > 0 ? `Booked ${Number(s.booking_count)}×` : null].filter(Boolean).join(' · ');
+}
+const quoted = (reviews = []) => (reviews || []).map((r) => clean(r && (r.comment || r.text))).filter(Boolean).map((t) => `“${t}”`);
+function ratingLine(count, avg) {
+  return count > 0 && avg > 0 ? `Rated ${Number(avg).toFixed(1)} out of 5 from ${plural(count, 'review')}.` : null;
+}
+
 function hostContent(payload) {
   const { host = {}, services = [] } = payload || {};
   const name = clean(host.name) || 'Host';
@@ -350,11 +367,14 @@ function hostContent(payload) {
   for (const f of faqs) headings.push({ tag: 'h3', text: f.q });
 
   const reviews = payload?.reviews || [];
+  const bookable = services.filter((s) => s && s.title);
+  const stats = [bookable.length ? plural(bookable.length, 'service') : null,
+    Number(host.booking_count) > 0 ? plural(Number(host.booking_count), 'booking') : null].filter(Boolean).join(', ');
   const { bodyText, wordCount } = wc([
-    host.bio, host.profession,
-    ...services.flatMap((s) => [s?.title, s?.short_description, s?.description]),
+    host.bio, host.profession, stats ? `${stats}.` : null, ratingLine(reviews.length, payload?.avgRating),
+    ...bookable.flatMap((s) => [serviceLine(s), serviceSummary(s)]),
     ...faqs.flatMap((f) => [f.q, f.a]),
-    ...reviews.map((r) => r?.comment || r?.text),
+    ...quoted(reviews),
   ]);
 
   return {
@@ -376,6 +396,7 @@ function serviceContent(payload) {
   if (providerName) headings.push({ tag: 'h2', text: `With ${providerName}` });
   const internal = [];
   if (vendor.username) internal.push(`${SITE_URL}/${vendor.username}`);
+  for (const s of payload.moreServices || []) if (vendor.username && s && s.slug) internal.push(`${SITE_URL}/${vendor.username}/${s.slug}`);
   const images = [];
   const thumb = service.seo_image || service.thumbnail_url;
   if (thumb) images.push({ src: thumb, alt: title });
@@ -385,10 +406,21 @@ function serviceContent(payload) {
   const faqs = serviceFaqs(service, vendor);
   for (const f of faqs) headings.push({ tag: 'h3', text: f.q });
 
+  // Reviews tab: per-star share + "% of guests recommend" (ServiceDetail.jsx ReviewsTab).
+  const total = reviews.length;
+  const breakdown = total ? (payload.ratingBreakdown || []).map((b) => `${b.star} star ${Math.round(((b.count || 0) / total) * 100)}%`) : [];
+  const positive = (payload.ratingBreakdown || []).filter((b) => b.star >= 4).reduce((n, b) => n + (b.count || 0), 0);
+  const recommend = total && positive ? `${Math.round((positive / total) * 100)}% of guests recommend this session.` : null;
+  const hostStats = [Number(payload.totalBookings) > 0 ? `${payload.totalBookings} booked` : null,
+    Number(payload.totalServices) > 0 ? plural(Number(payload.totalServices), 'service') : null].filter(Boolean).join(', ');
+  const inc = (service.included_items || []).filter(Boolean);
   const { bodyText, wordCount } = wc([
-    service.short_description, service.description, providerName,
+    serviceLine(service), serviceSummary(service),
+    service.description !== serviceSummary(service) ? serviceSummary({ title: service.title, description: service.description }) : null, ...inc,
+    providerName, hostStats ? `${providerName || 'Host'}: ${hostStats}.` : null,
+    ratingLine(total, avgRating), breakdown.length ? `${breakdown.join(', ')}.` : null, recommend,
     ...faqs.flatMap((f) => [f.q, f.a]),
-    ...reviews.map((r) => r?.comment || r?.text),
+    ...quoted(reviews),
   ]);
 
   return {

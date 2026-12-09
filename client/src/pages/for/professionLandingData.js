@@ -163,7 +163,7 @@ export const PROFESSION_LANDING = {
     // ── Pricing framing ──────────────────────────────────────────────────────
     pricing: {
       hook: 'Less than a cup of chai a day.',
-      line: 'Start free. Go unlimited and 0% commission from about ₹4/day — it pays for itself in a single recovered no-show.',
+      line: 'Start free. Go Pro for 0% commission from about ₹4/day — it pays for itself in a single recovered no-show.',
     },
 
     // ── FAQ (drives FAQPage schema — AEO/GEO) ────────────────────────────────
@@ -377,7 +377,7 @@ export const PROFESSION_LANDING = {
     // ── Pricing framing ──────────────────────────────────────────────────────
     pricing: {
       hook: 'Less than a cup of chai a day.',
-      line: 'Start free. Go unlimited and 0% commission from about ₹4/day — one recovered no-show pays for a month.',
+      line: 'Start free. Go Pro for 0% commission from about ₹4/day — one recovered no-show pays for a month.',
     },
 
     // ── Mid-page CTA banners ─────────────────────────────────────────────────
@@ -589,7 +589,7 @@ export const PROFESSION_LANDING = {
     // ── Pricing framing ──────────────────────────────────────────────────────
     pricing: {
       hook: 'Less than a cup of chai a day.',
-      line: 'Start free. Go unlimited and 0% commission from about ₹4/day — one booked session covers a year.',
+      line: 'Start free. Go Pro for 0% commission from about ₹4/day — one booked session covers a year.',
     },
 
     // ── Mid-page CTA banners ─────────────────────────────────────────────────
@@ -801,7 +801,7 @@ export const PROFESSION_LANDING = {
     // ── Pricing framing ──────────────────────────────────────────────────────
     pricing: {
       hook: 'Less than a cup of chai a day.',
-      line: 'Start free. Go unlimited and 0% commission from about ₹4/day — one recovered no-show covers a month.',
+      line: 'Start free. Go Pro for 0% commission from about ₹4/day — one recovered no-show covers a month.',
     },
 
     // ── Mid-page CTA banners ─────────────────────────────────────────────────
@@ -1013,7 +1013,7 @@ export const PROFESSION_LANDING = {
     // ── Pricing framing ──────────────────────────────────────────────────────
     pricing: {
       hook: 'Less than a cup of chai a day.',
-      line: 'Start free. Go unlimited and 0% commission from about ₹4/day — one booked call covers a year.',
+      line: 'Start free. Go Pro for 0% commission from about ₹4/day — one booked call covers a year.',
     },
 
     // ── Mid-page CTA banners ─────────────────────────────────────────────────
@@ -1225,7 +1225,7 @@ export const PROFESSION_LANDING = {
     // ── Pricing framing ──────────────────────────────────────────────────────
     pricing: {
       hook: 'Less than a cup of chai a day.',
-      line: 'Start free. Go unlimited and 0% commission from about ₹4/day — one recovered no-show covers a month.',
+      line: 'Start free. Go Pro for 0% commission from about ₹4/day — one recovered no-show covers a month.',
     },
 
     // ── Mid-page CTA banners ─────────────────────────────────────────────────
@@ -1372,7 +1372,7 @@ export const PROFESSION_LANDING = {
       { icon: ShieldCheck, title: 'Student details stay private', desc: 'Encrypted, access-controlled and never sold. Your student list and history belong to you alone.' },
       { icon: BellRing, title: 'Reminders that cut no-shows', desc: 'Email + WhatsApp reminders send themselves before every class — you never chase a student.' },
     ],
-    pricing: { hook: 'Less than a cup of chai a day.', line: 'Start free. Go unlimited and 0% commission from about ₹4/day — one enrolled student covers a year.' },
+    pricing: { hook: 'Less than a cup of chai a day.', line: 'Start free. Go Pro for 0% commission from about ₹4/day — one enrolled student covers a year.' },
     midCtas: {
       afterProblems: { text: 'Spend your time teaching, not texting.', ctaText: 'Get My Booking Link' },
       afterHow: { text: 'Your next student is ready to enrol. Make it one click.', ctaText: 'Set Up My Page Free' },
@@ -1464,7 +1464,7 @@ export const PROFESSION_LANDING = {
       { icon: ShieldCheck, title: 'Client details stay private', desc: 'Encrypted, access-controlled and never sold. Your client list and shoots belong to you alone.' },
       { icon: BellRing, title: 'Reminders that cut no-shows', desc: 'Email + WhatsApp reminders send themselves before every shoot — you never chase a client.' },
     ],
-    pricing: { hook: 'Less than a cup of chai a day.', line: 'Start free. Go unlimited and 0% commission from about ₹4/day — one secured shoot covers years.' },
+    pricing: { hook: 'Less than a cup of chai a day.', line: 'Start free. Go Pro for 0% commission from about ₹4/day — one secured shoot covers years.' },
     midCtas: {
       afterProblems: { text: 'Stay behind the lens, not in your DMs.', ctaText: 'Get My Booking Link' },
       afterHow: { text: 'Your next client is ready to book a shoot. Make it one click.', ctaText: 'Set Up My Page Free' },
@@ -1555,7 +1555,7 @@ export const PROFESSION_LANDING = {
       { icon: ShieldCheck, title: 'Client details stay private', desc: 'Encrypted, access-controlled and never sold. Your client list and events belong to you alone.' },
       { icon: BellRing, title: 'Reminders that cut no-shows', desc: 'Email + WhatsApp reminders send themselves before every meeting — you never chase a client.' },
     ],
-    pricing: { hook: 'Less than a cup of chai a day.', line: 'Start free. Go unlimited and 0% commission from about ₹4/day — one held date covers years.' },
+    pricing: { hook: 'Less than a cup of chai a day.', line: 'Start free. Go Pro for 0% commission from about ₹4/day — one held date covers years.' },
     midCtas: {
       afterProblems: { text: 'Plan events, not your calendar.', ctaText: 'Get My Booking Link' },
       afterHow: { text: 'Your next client is ready to book a consultation. Make it one click.', ctaText: 'Set Up My Page Free' },
@@ -1646,7 +1646,7 @@ export const PROFESSION_LANDING = {
       { icon: ShieldCheck, title: 'Client details stay private', desc: 'Encrypted, access-controlled and never sold. Your pipeline and client list belong to you alone.' },
       { icon: BellRing, title: 'Reminders that cut no-shows', desc: 'Email + WhatsApp reminders send themselves before every call — no one on the team chases leads.' },
     ],
-    pricing: { hook: 'Less than a cup of chai a day.', line: 'Start free. Go unlimited and 0% commission from about ₹4/day — one closed lead covers years.' },
+    pricing: { hook: 'Less than a cup of chai a day.', line: 'Start free. Go Pro for 0% commission from about ₹4/day — one closed lead covers years.' },
     midCtas: {
       afterProblems: { text: 'Let your team pitch, not schedule.', ctaText: 'Get My Booking Link' },
       afterHow: { text: 'Your next lead is ready to book a call. Make it one click.', ctaText: 'Set Up My Page Free' },

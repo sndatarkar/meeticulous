@@ -6,24 +6,7 @@ import { ogCard } from '../config/ogImages';
 import { breadcrumbJsonLd } from '../utils/seo';
 import { getJobBySlug, company, HIRING_EMAIL } from '../components/careers/careersContent';
 import '../components/careers/jobDetail.css';
-
-function NotFound() {
-  return (
-    <div className="bg-[var(--bg)]">
-      <Seo title="Role not found — Meeticulous Careers" robots="noindex,nofollow" />
-      <section className="mx-auto max-w-2xl px-5 py-28 text-center sm:px-8">
-        <h1 className="font-heading text-3xl font-bold sm:text-4xl">This role is no longer available</h1>
-        <p className="mt-3 text-ink/70">It may have been filled or taken down. See what else is open.</p>
-        <Link
-          to="/careers"
-          className="mt-8 inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:no-underline"
-        >
-          <ArrowLeft className="h-4 w-4" /> Back to Careers
-        </Link>
-      </section>
-    </div>
-  );
-}
+import ErrorPage from './ErrorPage';
 
 function RoleSection({ id, title, items }) {
   if (!items?.length) return null;
@@ -108,7 +91,13 @@ function RoleAside({ job, mailto }) {
 export default function JobDetail() {
   const { jobSlug } = useParams();
   const job = getJobBySlug(jobSlug);
-  if (!job || job.status !== 'open') return <NotFound />;
+  if (!job || job.status !== 'open') {
+    return (
+      <ErrorPage code={404} title="This role is no longer available"
+        message="It may have been filled or taken down. See what else is open."
+        ctaLabel="Back to Careers" ctaTo="/careers" />
+    );
+  }
   const mailto = `mailto:${HIRING_EMAIL}?subject=${encodeURIComponent(`Application — ${job.title}`)}`;
   const jsonLd = {
     '@context': 'https://schema.org',
