@@ -7,7 +7,8 @@
 //  • Phone: a list. "Chat with Tithi" pushes the conversation full screen
 //    (?view=chat, so Back closes it); feedback and articles open as sheets.
 //
-// Tithi is the support lead and is never described as an AI or a bot here.
+// Tithi is Meeticulous's AI assistant and is named as one (founder rule, 2026-12-09);
+// people on the team always appear under their own name, never as Tithi.
 import { useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Link, useSearchParams } from 'react-router-dom';
@@ -106,7 +107,7 @@ const TithiCard = ({ onOpen, unread }) => (
     </span>
     <span className="min-w-0 flex-1">
       <span className="block truncate font-display text-[18px] font-bold tracking-[-0.02em] text-ink">Chat with Tithi</span>
-      <span className="block truncate text-[13px] text-muted">{unread > 0 ? `${unread} new repl${unread > 1 ? 'ies' : 'y'} waiting` : 'Bookings, payouts, your page: ask anything'}</span>
+      <span className="block truncate text-[13px] text-muted">{unread > 0 ? `${unread} new repl${unread > 1 ? 'ies' : 'y'} waiting` : 'AI assistant: bookings, payouts, your page'}</span>
     </span>
     <ChevronRight className="h-5 w-5 shrink-0 text-faint" strokeWidth={2} aria-hidden="true" />
   </button>

@@ -6,6 +6,19 @@ const CXO_RE = /\b(payout|payment|refund|charg(?:e|ed|es)?|invoice|receipt|settl
 
 export const teamForText = (text) => (CXO_RE.test(text || '') ? 'cxo' : 'support');
 export const TEAM_LABEL = { cxo: 'CXO', support: 'Support' };
+
+// Intake categories the host picks before a person is called in (audit U3). Ids
+// mirror server/config/supportCategories.js and the v3.238 CHECK — change together.
+// `team`/`priority` route the topic in the admin inbox ahead of the subject regex.
+export const SUPPORT_CATEGORIES = [
+  { id: 'payout',   label: 'Payout',             team: 'cxo',     priority: 'high' },
+  { id: 'kyc',      label: 'KYC',                team: 'cxo',     priority: 'high' },
+  { id: 'bookings', label: 'Bookings',           team: 'support', priority: 'normal' },
+  { id: 'billing',  label: 'Plan & billing',     team: 'cxo',     priority: 'high' },
+  { id: 'bug',      label: "Something's broken", team: 'cxo',     priority: 'normal' },
+];
+export const CATEGORY_BY_ID = Object.fromEntries(SUPPORT_CATEGORIES.map((c) => [c.id, c]));
+
 export const TEAM_FILTERS = [
   { id: 'all', label: 'All teams' },
   { id: 'cxo', label: 'CXO' },
