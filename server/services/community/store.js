@@ -10,7 +10,7 @@ const { serializeItem, serializeComment } = require('./serialize');
 const { tierRank, requiredRank, postToTeaser } = require('./entitlement');
 
 const MISSING = /relation .* does not exist|Could not find the table/i;
-const PROFILE_COLS = 'id, is_host, is_verified, created_at, username, name, first_name, profile_image, is_banned';
+const PROFILE_COLS = 'id, is_host, is_verified, created_at, username, name, first_name, profile_image, cover_image, profession, location, theme_color, is_banned';
 const MEMBER_COLS = 'user_id, terms_version, terms_accepted_at, badge, banned_until, early_access, links_allowed, email_replies, post_count, comment_count';
 const WEEK_MS = 7 * 24 * 3600 * 1000;
 
@@ -407,7 +407,7 @@ async function loadAuthors(ids) {
   const list = uniq(ids);
   if (!list.length) return { profiles: new Map(), members: new Map(), dualIds: new Set() };
   const [p, m] = await Promise.all([
-    run(db('profiles').select('id, name, first_name, username, profile_image, is_host, is_banned').in('id', list)),
+    run(db('profiles').select('id, name, first_name, username, profile_image, is_host, is_banned, theme_color').in('id', list)),
     run(db('community_members').select('user_id, badge').in('user_id', list)),
   ]);
   const hostIds = (p || []).filter((r) => r.is_host).map((r) => r.id);
@@ -476,13 +476,142 @@ async function likedIds(userId, targetType, ids) {
   return new Set((rows || []).map((r) => r.target_id));
 }
 
+// Polls (community_polls + community_poll_options + community_poll_votes).
+async function insertPoll(postId, options, closesAt) {
+  await run(db('community_polls').insert({ post_id: postId, closes_at: closesAt }));
+  const rows = options.map((label, i) => ({ post_id: postId, label, position: i }));
+  return (await run(db('community_poll_options').insert(rows).select('*'))) || [];
+}
+
+async function loadPollsByPost(postIds, viewerId) {
+  const map = new Map();
+  if (!postIds.length) return map;
+  const polls = (await run(db('community_polls').select('post_id, closes_at, total_votes').in('post_id', postIds))) || [];
+  if (!polls.length) return map;
+  const pollPostIds = polls.map((p) => p.post_id);
+  const [opts, votes] = await Promise.all([
+    run(db('community_poll_options').select('id, post_id, label, position, vote_count').in('post_id', pollPostIds).order('position')),
+    viewerId
+      ? run(db('community_poll_votes').select('post_id, option_id').eq('user_id', viewerId).in('post_id', pollPostIds))
+      : Promise.resolve([]),
+  ]);
+  const optsByPost = new Map();
+  for (const o of opts || []) {
+    if (!optsByPost.has(o.post_id)) optsByPost.set(o.post_id, []);
+    optsByPost.get(o.post_id).push({ id: o.id, label: o.label, vote_count: o.vote_count || 0 });
+  }
+  const voteByPost = new Map((votes || []).map((v) => [v.post_id, v.option_id]));
+  for (const p of polls) {
+    map.set(p.post_id, {
+      closes_at: p.closes_at,
+      total_votes: p.total_votes || 0,
+      viewer_option_id: voteByPost.get(p.post_id) || null,
+      options: optsByPost.get(p.post_id) || [],
+    });
+  }
+  return map;
+}
+
+async function votePoll(postId, optionId, userId) {
+  try {
+    await run(db('community_poll_votes').insert({ post_id: postId, option_id: optionId, user_id: userId }));
+  } catch (e) {
+    if (e.code !== '23505') throw e; // already voted on this poll — idempotent read back
+  }
+  const map = await loadPollsByPost([postId], userId);
+  return map.get(postId) || null;
+}
+
+// Service + Slot Drop embeds (community_post_embeds).
+const getOwnedService = (hostId, serviceId) => run(db('services')
+  .select('id, title, description, duration, price, image_url, service_type, host_id')
+  .eq('id', serviceId).eq('host_id', hostId).maybeSingle());
+
+const insertEmbeds = async (rows) => (rows.length
+  ? ((await run(db('community_post_embeds').insert(rows).select('*'))) || [])
+  : []);
+
+async function loadEmbedsByPost(postIds, profilesById) {
+  const services = new Map();
+  const slotDrops = new Map();
+  if (!postIds.length) return { services, slotDrops };
+  const embeds = (await run(db('community_post_embeds')
+    .select('post_id, kind, position, service_id, slot_start')
+    .in('post_id', postIds).order('position'))) || [];
+  if (!embeds.length) return { services, slotDrops };
+
+  const svcIds = uniq(embeds.map((e) => e.service_id));
+  const svcRows = svcIds.length
+    ? ((await run(db('services').select('id, title, description, duration, price, image_url, service_type, host_id').in('id', svcIds))) || [])
+    : [];
+  const svcById = new Map(svcRows.map((s) => [s.id, s]));
+
+  // Live booked check for slot_drop embeds: mark any slot booked if an active booking
+  // exists at that (host_id, scheduled_at) or if the slot time has already passed.
+  const slotEmbeds = embeds.filter((e) => e.kind === 'slot' && e.slot_start);
+  const bookedKeys = new Set();
+  if (slotEmbeds.length) {
+    const slotHostIds = uniq(slotEmbeds.map((e) => svcById.get(e.service_id)?.host_id));
+    const slotTimes = uniq(slotEmbeds.map((e) => new Date(e.slot_start).toISOString()));
+    if (slotHostIds.length && slotTimes.length) {
+      const bRows = (await run(db('bookings')
+        .select('host_id, scheduled_at, status')
+        .in('host_id', slotHostIds)
+        .in('scheduled_at', slotTimes)
+        .not('status', 'in', '(cancelled,rejected)'))) || [];
+      for (const b of bRows) {
+        if (b.host_id && b.scheduled_at) {
+          bookedKeys.add(`${b.host_id}:${new Date(b.scheduled_at).toISOString()}`);
+        }
+      }
+    }
+  }
+
+  // Serialize a service record with its host booking URL.
+  const shapeSvc = (s) => {
+    if (!s) return null;
+    const host = profilesById?.get(s.host_id);
+    const bookingUrl = host?.username ? `/${host.username}?service=${s.id}` : null;
+    return {
+      id: s.id,
+      title: s.title,
+      description: s.description || null,
+      duration: s.duration || null,
+      price: s.price ?? 0,
+      image_url: s.image_url || null,
+      service_type: s.service_type || null,
+      booking_url: bookingUrl,
+      theme_color: host?.theme_color || null,
+    };
+  };
+
+  const nowMs = Date.now();
+  for (const e of embeds) {
+    if (e.kind === 'service' && !services.has(e.post_id)) {
+      const shaped = shapeSvc(svcById.get(e.service_id));
+      if (shaped) services.set(e.post_id, shaped);
+    } else if (e.kind === 'slot' && e.slot_start) {
+      const svc = svcById.get(e.service_id);
+      if (!slotDrops.has(e.post_id)) {
+        slotDrops.set(e.post_id, { service: shapeSvc(svc), slots: [] });
+      }
+      const iso = new Date(e.slot_start).toISOString();
+      const isBooked = new Date(iso).getTime() <= nowMs || (svc?.host_id ? bookedKeys.has(`${svc.host_id}:${iso}`) : false);
+      slotDrops.get(e.post_id).slots.push({ start: e.slot_start, booked: isBooked });
+    }
+  }
+  return { services, slotDrops };
+}
+
 // Batch-hydrate rows -> serialized items: one query each for authors, members, media, likes (+ cached spaces).
 async function hydrateItems(rows, viewerId) {
   const ids = rows.map((r) => r.id);
-  const [{ profiles, members, dualIds }, spaces, media, collabs, liked, saved] = await Promise.all([
+  const [{ profiles, members, dualIds }, spaces, media, collabs, liked, saved, polls] = await Promise.all([
     loadAuthors(rows.map((r) => r.author_id)), listSpaces(), loadMediaByPost(ids),
     loadCollaboratorsByPost(ids), likedIds(viewerId, 'post', ids), savedIds(viewerId, ids),
+    loadPollsByPost(ids, viewerId),
   ]);
+  const { services, slotDrops } = await loadEmbedsByPost(ids, profiles);
   const spaceById = new Map(spaces.map((s) => [s.id, s]));
   const items = rows.map((r) => serializeItem(r, {
     author: profiles.get(r.author_id) || null,
@@ -490,6 +619,9 @@ async function hydrateItems(rows, viewerId) {
     space: spaceById.get(r.space_id) || null,
     media: media.get(r.id) || [],
     collaborators: collabs.get(r.id) || [],
+    poll: polls.get(r.id) || null,
+    service: services.get(r.id) || null,
+    slot_drop: slotDrops.get(r.id) || null,
     viewer: { liked: liked.has(r.id), saved: saved.has(r.id) },
     dual: dualIds.has(r.author_id),
   }));
@@ -551,7 +683,7 @@ async function hydrateComments(rows, viewerId) {
 // (a ban doesn't recompute is_indexable). ponytail: one query, capped by PostgREST max-rows;
 // page with .range() once the community outgrows a single sitemap fetch.
 const listIndexableRows = async () => (await run(db('community_posts')
-  .select('kind, slug, author_id, last_activity_at').eq('status', 'visible').eq('is_indexable', true)
+  .select('kind, slug, author_id, space_id, last_activity_at').eq('status', 'visible').eq('is_indexable', true)
   .order('last_activity_at', { ascending: false }))) || [];
 
 // Topic tags with their use_count, most-used first. Soft-fails to [] if the
@@ -578,6 +710,7 @@ module.exports = {
   loadAuthors, loadMediaByPost, likedIds, resetReadCaches,
   linksAllowed, getProfile, getMember, acceptTerms, updateMemberPrefs, getSpaceByKey, getSpaceById, getOwnedLiveTier,
   insertPost, getPost, updatePost, insertMedia, listMedia, insertCollaborators, loadCollaboratorsByPost, mentionableByIds, resolveUsernames, insertMentions, listMentions, searchMentionable, hostCard,
+  insertPoll, loadPollsByPost, votePoll, getOwnedService, insertEmbeds, loadEmbedsByPost,
   getComment, insertComment, countCommentsByAuthorOnPost, countReplies, countRepliesByAuthor,
   listRecentTopLevelComments, updateComment, addReaction, removeReaction,
   addSave, removeSave, savedIds, addBlock, removeBlock,

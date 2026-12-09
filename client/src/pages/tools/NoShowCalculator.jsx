@@ -33,7 +33,7 @@ const FAQS = [
   },
   {
     q: "Is this calculator free?",
-    a: "Yes — it's a free tool, no sign-up needed. Meeticulous itself is free to start, then flat-fee plans with 0% commission.",
+    a: "Yes — it's a free tool, no sign-up needed. Meeticulous itself is free to start, and Pro is a flat-fee plan with 0% commission on appointments.",
   },
 ];
 

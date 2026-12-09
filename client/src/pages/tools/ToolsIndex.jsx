@@ -28,7 +28,7 @@ const TOOLS = [
     to: "/earnings-calculator",
     icon: Wallet,
     title: "Earnings calculator",
-    desc: "See your annual take-home on each plan, and how much more 0% commission keeps in your pocket.",
+    desc: "See your annual take-home on each plan, and how much more Pro's 0% commission keeps in your pocket.",
   },
 ];
 

@@ -133,3 +133,4 @@ Popular answered questions:
 
 - Host profiles are public and live at `https://meeticulous.com/{username}`. The full, always-current list is in the [sitemap](https://meeticulous.com/sitemap.xml).
 - Private app surfaces — host dashboard, admin, and sign-in/sign-up flows — are not intended for indexing or training (see [robots.txt](https://meeticulous.com/robots.txt)).
+- A single-file version with plans and pricing, key help articles in full, the glossary and the blog index is at [llms-full.txt](https://meeticulous.com/llms-full.txt). Both files are regenerated on every deploy.

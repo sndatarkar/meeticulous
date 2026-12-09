@@ -9,7 +9,7 @@
   "scripts": {
     "dev": "vite",
     "ensure-chrome": "node scripts/ensureChrome.mjs",
-    "build": "npm run ensure-chrome && vite build && node scripts/prerender.mjs",
+    "build": "npm run ensure-chrome && vite build && node scripts/llmsTxt.mjs && node scripts/prerender.mjs",
     "vercel-build": "node scripts/vercelBuildOnce.mjs",
     "build:no-prerender": "vite build",
     "preview": "vite preview",
