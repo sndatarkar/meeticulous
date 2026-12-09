@@ -720,7 +720,7 @@ Items previously listed here as pending are now live:
   env `VAPID_PUBLIC_KEY` + `VAPID_PRIVATE_KEY` (generate once with `npx web-push generate-vapid-keys`
   in server/; never rotate casually — every device subscription is bound to the public key).
   Rollback: `DROP TABLE IF EXISTS push_subscriptions;`.
-- **v3.241** (`v3.241_support_notes.sql`) — **PENDING (not applied)**. Support internal notes (audit M3): drops and re-creates
+- **v3.241** (`v3.241_support_notes.sql`) — **APPLIED 2026-12-09** (live constraint verified: user|bot|admin|system|note). Support internal notes (audit M3): drops and re-creates
   `support_messages_sender_check` as `CHECK (sender IN ('user','bot','admin','system','note'))` (live values verified 2026-12-09:
   user|bot|admin|system). Until applied, posting a note 409s "Internal notes need migration v3.241." and replies are unaffected.
   Apply on BOTH DBs. Rollback: re-create the check without `'note'` (delete note rows first).
