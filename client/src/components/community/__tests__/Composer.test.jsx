@@ -123,7 +123,7 @@ describe('Composer', () => {
     setup();
     const box = await screen.findByLabelText(/on your mind/i);
     await userEvent.type(box, '@priya total scam');
-    expect(screen.getByRole('link', { name: /Support can help/ })).toHaveAttribute('href', '/support');
+    expect(screen.getByRole('link', { name: /Support can help/ })).toHaveAttribute('href', '/help');
     await userEvent.clear(box);
     await userEvent.type(box, '@priya great session');
     expect(screen.queryByRole('link', { name: /Support can help/ })).not.toBeInTheDocument();
