@@ -3,8 +3,7 @@
 // The guest plays a random shape in a random colour (circle/square/diamond/
 // triangle × grey/marigold/green/blue); Meeticulous plays the brand's single
 // e (one half of the official ee path) in maroon. Guest first, turns
-// alternate, and Meeticulous always wins by its 4th move: a rose strip
-// strikes through its three e's, then confetti. Rules live in eTacToe.js (pure,
+// alternate, and Meeticulous always wins by its 4th move. Rules live in eTacToe.js (pure,
 // tested); this file only draws. Styles: .ett-* in styles/error-pages.css.
 import { useEffect, useRef, useState } from 'react';
 import { emptyBoard, houseMove, isCorner, isInner, winLine } from './eTacToe';
@@ -13,10 +12,10 @@ import { fireCelebration } from '../../utils/celebration';
 const SHAPES = ['circle', 'square', 'diamond', 'triangle'];
 const TONES = ['grey', 'marigold', 'green', 'blue'];
 const pickOne = (list) => list[Math.floor(Math.random() * list.length)];
-// Win beat: the 3rd e lands, a pause, the strip draws over the three e's,
-// then the confetti (the onboarding celebration).
-const WIN_PAUSE_MS = 700;
-const STRIP_MS = 600;
+// Win beat: the 3rd e lands, a pause, the e-e-e stroke writes itself over the
+// three marks (.ett-line path, 1200ms), then the onboarding confetti.
+const WIN_PAUSE_MS = 900;
+const STROKE_MS = 1200;
 const fresh = () => ({ board: emptyBoard(), turn: 'you', winner: null, line: null, drawn: false, shape: pickOne(SHAPES), tone: pickOne(TONES) });
 
 // Cell centre in the board's 0–100 viewBox (5 cells, 4 gaps of 2.5%).
@@ -40,6 +39,26 @@ function EMark() {
       <path transform="translate(-4.8 0) skewX(5)" d={E_ENTRY + loopD((x, y) => `${x} ${y}`)} fill="none" stroke="currentColor" strokeWidth="19" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
+}
+
+// The win: the same e written three times in one stroke, joined by the ee's
+// own connecting stroke, laid flat along +x with an e every `d` units, then
+// rotated onto the winning line. Points are the ee path's, skewed and scaled.
+const S = 0.13; // = the cell mark: 62% of an 18-unit cell over the 86-unit viewBox
+const place = (cx) => (x, y) => [cx + S * (x - 4.8 + y * 0.0875 - 45), S * (y - 54)];
+const fmt = (f) => (x, y) => f(x, y).map((n) => n.toFixed(2)).join(' ');
+function threadPath(d) {
+  const n = (v) => v.toFixed(2);
+  const f0 = fmt(place(0));
+  let out = `M ${f0(14, 63)} C ${f0(30, 62)} ${f0(55, 56)} ${f0(62, 44)}${loopD(f0)}`;
+  for (const i of [1, 2]) {
+    const [ex, ey] = place((i - 1) * d)(72, 78);
+    const [tx, ty] = place(i * d)(62, 44);
+    const k = Math.hypot(tx - ex, ty - ey) / 60;
+    out += ` C ${n(ex + 18 * k)} ${n(ey - 12 * k)} ${n(tx - 12 * k)} ${n(ty + 12 * k)} ${n(tx)} ${n(ty)}${loopD(fmt(place(i * d)))}`;
+  }
+  const fl = fmt(place(2 * d));
+  return `${out} C ${fl(84, 71)} ${fl(92, 66)} ${fl(98, 62)}`;
 }
 
 function Shape({ shape }) {
@@ -71,7 +90,7 @@ export default function ErrorGame() {
       if (line) {
         timer.current = setTimeout(() => {
           setG((cur) => ({ ...cur, drawn: true }));
-          timer.current = setTimeout(fireCelebration, STRIP_MS);
+          timer.current = setTimeout(fireCelebration, STROKE_MS);
         }, WIN_PAUSE_MS);
       }
     }, 450);
@@ -84,8 +103,13 @@ export default function ErrorGame() {
   if (g.winner) status = 'We stepped outside the lines. We always do.';
 
   const winSet = new Set(g.line || []);
-  // The strip runs left to right (top to bottom on a vertical line).
+  // Written left to right (top to bottom on a vertical line), along the line.
   const ends = g.line && g.line.map(centre).sort((p, q) => p.x - q.x || p.y - q.y);
+  const thread = ends && {
+    from: ends[0],
+    angle: (Math.atan2(ends[2].y - ends[0].y, ends[2].x - ends[0].x) * 180) / Math.PI,
+    step: Math.hypot(ends[2].x - ends[0].x, ends[2].y - ends[0].y) / 2,
+  };
 
   return (
     <div className={`ett ett--${g.tone}`}>
@@ -103,14 +127,14 @@ export default function ErrorGame() {
               onClick={() => play(i)}
               aria-label={label}
             >
-              {v === 'e' && <EMark />}
+              {v === 'e' && !(g.drawn && winSet.has(i)) && <EMark />}
               {v === 'you' && <Shape shape={g.shape} />}
             </button>
           );
         })}
-        {ends && g.drawn && (
+        {thread && g.drawn && (
           <svg className="ett-line" viewBox="0 0 100 100" aria-hidden="true">
-            <line x1={ends[0].x} y1={ends[0].y} x2={ends[2].x} y2={ends[2].y} pathLength="1" />
+            <path d={threadPath(thread.step)} pathLength="1" transform={`translate(${thread.from.x} ${thread.from.y}) rotate(${thread.angle})`} />
           </svg>
         )}
       </div>
