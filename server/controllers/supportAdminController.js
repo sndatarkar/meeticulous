@@ -144,7 +144,12 @@ const softNote = async (threadId, req, body) => {
 const agents = async (_req, res) => {
   try {
     const { data } = await supabaseAdmin.from('admin_users').select('id, email, name').eq('is_active', true);
-    res.json({ agents: (data || []).map((a) => ({ id: a.id, email: a.email, name: personaFor(a.email, a.name) })) });
+    // `name` is the customer-facing persona; `label` is admin-only and always unique
+    // (several admins can share the "Support Team" fallback persona).
+    res.json({ agents: (data || []).map((a) => ({
+      id: a.id, email: a.email, name: personaFor(a.email, a.name),
+      label: `${a.name || personaFor(a.email, a.name)} · ${a.email}`,
+    })) });
   } catch (e) { safeError(res, e); }
 };
 
@@ -162,7 +167,7 @@ const transfer = async (req, res) => {
     if (!target || target.id === thread.assigned_admin) return res.status(400).json({ message: 'Pick a different agent.' });
     const toName = personaFor(target.email, target.name);
     const updated = await chat.assign(thread.id, target.id, ['waiting', 'assigned']);
-    if (!updated) return res.status(409).json({ message: 'This conversation is resolved.' }); // resolved since we read it
+    if (!updated) return res.status(409).json({ message: "This conversation isn't open for transfer." }); // resolved (or back with the bot) since we read it
     await chat.setAgentName(thread.id, toName);
     await softNote(thread.id, req, `Transferred from ${thread.agent_name || persona(req)} to ${toName}.`);
     res.json({ thread: { ...updated, agent_name: toName } });
