@@ -15,6 +15,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Check, X, Minus, Receipt, Landmark, MessageCircle, IndianRupee } from 'lucide-react';
 import Seo from '../../components/common/Seo';
+import PageByline from '../../components/common/PageByline';
 import { ogCard } from '../../config/ogImages';
 import { SITE_URL, comparisonGraphJsonLd } from '../../utils/seo';
 import useUtm from '../../hooks/useUtm';
@@ -512,6 +513,7 @@ export default function CalendlyAlternative() {
       )}
 
       {/* ═══════════ 9 · FAQ ═══════════ */}
+      <PageByline className="" />
       <section id="faq" aria-labelledby="faq-title" className="px-5 py-20 sm:px-8 lg:py-28">
         <div className="mx-auto max-w-3xl">
           <h2 id="faq-title" className={`${H2} ${INK}`}>Calendly alternative <span className="text-primary-cta">questions</span></h2>

@@ -54,6 +54,7 @@ import ToolLogo from './toolLogos';
 import razorpayLogo from '../enterprise-v2/assets/logo/razorpay.png';
 import OperatorCredit from '../../components/common/OperatorCredit';
 import PageGuides from '../../components/common/PageGuides';
+import PageByline from '../../components/common/PageByline';
 import ForFaqIntro from '../../components/common/ForFaqIntro';
 
 const START = '/become-a-host';
@@ -330,8 +331,8 @@ export default function ArchitectPage() {
 
   const canonical = `${SITE_URL}/for/architects`;
   const seo = {
-    title: 'Appointment Booking Software for Architects & Interior Designers | Meeticulous',
-    description: 'Meeticulous is appointment booking software for architects and interior designers in India. Let clients book consultations, site visits and reviews online, with paid bookings, automatic WhatsApp reminders and 0% commission on Pro. A scheduling tool for your studio — not an advertising channel. Start free.',
+    title: 'Appointment Booking for Architects & Designers | Meeticulous',
+    description: 'Appointment booking software for architects and interior designers in India. Clients book consultations and site visits online. 0% commission on Pro.',
     keywords: 'architect appointment software, interior designer booking software india, design studio scheduling, consultation booking software, architecture practice scheduling',
     ogTitle: 'Your studio runs on client meetings. Let Meeticulous schedule them.',
     ogDescription: 'Clients book consultations and site visits online, pay upfront, and get WhatsApp reminders — while you keep one clear diary. A calm scheduling page for architects and interior designers in India.',
@@ -825,6 +826,7 @@ export default function ArchitectPage() {
       </section>
 
       {/* ═══════════════ 11 · FAQ (two-column accordion) ═══════════════ */}
+      <PageByline />
       <PageGuides />
 
       <section id="faq" className="px-5 py-20 sm:px-8 lg:py-28">

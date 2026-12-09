@@ -539,16 +539,16 @@ const Home = () => {
   return (
     <div id="top" className="home-wide overflow-x-clip bg-white text-ink">
       <Seo
-        title="Appointment Booking Software for Creators, Pros & Bros — Meeticulous"
-        description="Meeticulous is appointment booking software for creators, consultants, coaches, freelancers and fitness trainers. One link handles scheduling, upfront UPI payments and WhatsApp reminders — clients book and pay themselves. Free to start, built for India."
+        title="Appointment Booking Software with UPI Payments — Meeticulous"
+        description="Appointment booking software for Indian professionals. One booking page handles scheduling, upfront UPI payments and WhatsApp reminders. Free to start."
         keywords="appointment booking software, online booking system, booking software for creators, booking app for coaches, booking software for fitness trainers, appointment scheduling software, take payments for appointments, booking page, UPI booking, India"
         canonical={`${SITE_URL}/`}
         robots="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"
         siteName="Meeticulous"
         locale="en_IN"
         themeColor={DEFAULT_THEME_COLOR}
-        ogTitle="Appointment booking software for creators, pros & bros"
-        ogDescription="Get booked, paid and reminded — without the admin. One link for bookings, UPI payments, invoices and WhatsApp reminders."
+        ogTitle="Appointment booking software with UPI payments"
+        ogDescription="Appointment booking software for Indian professionals. One booking page handles scheduling, upfront UPI payments and WhatsApp reminders. Free to start."
         image={OG_IMAGE}
         jsonLd={[...HOME_JSONLD, FAQ_JSONLD]}
       />

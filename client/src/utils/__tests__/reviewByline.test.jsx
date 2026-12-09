@@ -1,0 +1,105 @@
+import { describe, it, expect } from 'vitest';
+import { readFileSync, readdirSync } from 'node:fs';
+import { join, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { render, screen } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
+import {
+  professionGraphJsonLd, comparisonGraphJsonLd, glossaryTermJsonLd,
+  definedTermSetJsonLd, faqJsonLd, toolAppJsonLd,
+} from '../seo';
+import { reviewedOn, formatReviewDate, REVIEWED_DEFAULT } from '../../data/pageReviews';
+import { getHelpDoc } from '../../content/helpDocs';
+import PageByline from '../../components/common/PageByline';
+
+// Audit M-1: founder byline on marketing pages — schema half + visible half.
+const PERSON_ID = 'https://meeticulous.com/sndatarkar#person';
+const graphOf = (ld) => ld['@graph'];
+const typed = (graph, t) => graph.filter((n) => n && n['@type'] === t);
+
+const expectBylineGraph = (ld) => {
+  const g = graphOf(ld);
+  const [person] = typed(g, 'Person');
+  expect(person).toMatchObject({ '@id': PERSON_ID, name: 'Shubham Datarkar', jobTitle: 'Founder' });
+  expect(person.sameAs).toContain('https://linkedin.com/in/sndatarkar');
+  const [page] = typed(g, 'WebPage');
+  expect(page).toMatchObject({
+    author: { '@id': PERSON_ID },
+    reviewedBy: { '@id': PERSON_ID },
+    dateModified: REVIEWED_DEFAULT,
+    lastReviewed: REVIEWED_DEFAULT,
+  });
+};
+
+describe('founder byline JSON-LD', () => {
+  it('profession / feature graph carries the byline', () => {
+    expectBylineGraph(professionGraphJsonLd({ canonical: 'https://meeticulous.com/for/lawyers', name: 'x', faqs: [{ q: 'q', a: 'a' }] }));
+  });
+
+  it('comparison graph carries the byline', () => {
+    expectBylineGraph(comparisonGraphJsonLd({ canonical: 'https://meeticulous.com/compare/calendly-alternative', name: 'x' }));
+  });
+
+  it('glossary term graph carries the byline', () => {
+    expectBylineGraph(glossaryTermJsonLd({ slug: 'no-show', term: 'No-show', definition: 'd' }));
+  });
+
+  it('glossary index inlines the Person', () => {
+    const ld = definedTermSetJsonLd({ name: 'g', terms: [] });
+    expect(ld.author).toMatchObject({ '@type': 'Person', '@id': PERSON_ID });
+    expect(ld.dateModified).toBe(REVIEWED_DEFAULT);
+  });
+
+  it('faqJsonLd adds the byline only when asked (it is shared by unreviewed pages)', () => {
+    expect(faqJsonLd({ faqs: [{ q: 'q', a: 'a' }] }).author).toBeUndefined();
+    const ld = faqJsonLd({ faqs: [{ q: 'q', a: 'a' }], reviewedUrl: 'https://meeticulous.com/help' });
+    expect(ld.author['@id']).toBe(PERSON_ID);
+    expect(ld.dateModified).toBe(REVIEWED_DEFAULT);
+  });
+
+  it('leaves out-of-scope builders alone (tools)', () => {
+    const ld = toolAppJsonLd({ canonical: 'https://meeticulous.com/tools/x', name: 'x' });
+    expect(JSON.stringify(ld)).not.toContain(PERSON_ID);
+  });
+});
+
+describe('review dates', () => {
+  it('normalises full URLs and trailing slashes to the default', () => {
+    expect(reviewedOn('https://meeticulous.com/for/lawyers/')).toBe(REVIEWED_DEFAULT);
+  });
+
+  it('formats without locale so prerender and hydration agree', () => {
+    expect(formatReviewDate('2026-12-09')).toBe('9 Dec 2026');
+  });
+
+  it('help docs expose their front-matter last_verified', () => {
+    expect(getHelpDoc('becoming-a-host').lastVerified).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+  });
+});
+
+describe('<PageByline />', () => {
+  it('names the founder, links his profile, and shows a machine-readable date', () => {
+    render(<MemoryRouter initialEntries={['/for/lawyers']}><PageByline /></MemoryRouter>);
+    expect(screen.getByText(/Reviewed by/).textContent.replace(/\s+/g, ' ')).toBe('Reviewed by Shubham Datarkar, Founder · Updated 9 Dec 2026');
+    expect(screen.getByRole('link', { name: 'Shubham Datarkar' }).getAttribute('href')).toBe('/sndatarkar');
+    expect(document.querySelector('time').getAttribute('datetime')).toBe(REVIEWED_DEFAULT);
+  });
+});
+
+// Schema must match what a reader sees: a page file that emits the byline schema
+// must also render <PageByline />, or Google sees an author the page never shows.
+describe('every page emitting the byline schema renders it', () => {
+  const pagesDir = join(dirname(fileURLToPath(import.meta.url)), '../../pages');
+  const walk = (d) => readdirSync(d, { withFileTypes: true }).flatMap((e) =>
+    e.isDirectory() ? walk(join(d, e.name)) : /\.jsx$/.test(e.name) ? [join(d, e.name)] : []);
+  const EMITS = /professionGraphJsonLd\(|comparisonGraphJsonLd\(|glossaryTermJsonLd\(|definedTermSetJsonLd\(|reviewedUrl:/;
+  const files = walk(pagesDir).filter((f) => EMITS.test(readFileSync(f, 'utf8')));
+
+  it('finds the marketing templates', () => {
+    expect(files.length).toBeGreaterThanOrEqual(35);
+  });
+
+  it.each(files.map((f) => [f.slice(pagesDir.length + 1)]))('%s', (rel) => {
+    expect(readFileSync(join(pagesDir, rel), 'utf8')).toMatch(/<PageByline\b/);
+  });
+});
