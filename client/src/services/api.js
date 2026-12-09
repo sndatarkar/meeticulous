@@ -929,11 +929,15 @@ export const adminBotGraph     = ()         => API.get('/admin/bot/graph');
 export const adminListBotCache = ()         => API.get('/admin/bot/cache');
 export const adminDeleteBotCache = (id)     => API.delete(`/admin/bot/cache/${id}`);
 // Support chat inbox — live host/guest ↔ admin threads (filter: waiting|mine|all)
-export const adminSupportQueue     = (filter)     => API.get('/admin/support/queue', { params: { filter } });
+export const adminSupportQueue     = (filter, q, page) => API.get('/admin/support/queue', { params: { filter, q: q || undefined, page: page || undefined } });
 export const adminGetSupportThread = (id)         => API.get(`/admin/support/thread/${id}`);
 export const adminSupportContext   = (id)         => API.get(`/admin/support/thread/${id}/context`);
 export const adminReplySupport     = (id, data)   => API.post(`/admin/support/thread/${id}/reply`, data);
+export const adminNoteSupport      = (id, body)   => API.post(`/admin/support/thread/${id}/note`, { body });
 export const adminAssignSupport    = (id, data)   => API.post(`/admin/support/thread/${id}/assign`, data || {});
+export const adminTransferSupport  = (id, adminId) => API.post(`/admin/support/thread/${id}/transfer`, { adminId });
+export const adminUnassignSupport  = (id)         => API.post(`/admin/support/thread/${id}/unassign`);
+export const adminSupportAgents    = ()           => API.get('/admin/support/agents');
 export const adminResolveSupport   = (id, data)   => API.post(`/admin/support/thread/${id}/resolve`, data || {});
 export const adminSupportInsights  = (days)       => API.get('/admin/support/insights', { params: { days } });
 export const adminSupportReasons   = ()           => API.get('/admin/support/reasons');

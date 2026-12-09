@@ -7,8 +7,8 @@ import toast from 'react-hot-toast';
 import { Bell, BellOff } from 'lucide-react';
 import { getRealtime } from '../../services/supabaseClient';
 import {
-  adminSupportQueue, adminGetSupportThread, adminReplySupport, adminResolveSupport,
-  adminAssignSupport, adminSupportContext, adminListEscalations,
+  adminSupportQueue, adminGetSupportThread, adminReplySupport, adminNoteSupport, adminResolveSupport,
+  adminAssignSupport, adminTransferSupport, adminUnassignSupport, adminSupportAgents, adminSupportContext, adminListEscalations,
 } from '../../services/api';
 import { PageHeader, Badge, Skeleton } from '../../components/admin/ui';
 import Ic from '../../components/admin/Ic';
@@ -27,7 +27,9 @@ const FILTERS = [
   { id: 'unassigned', label: 'Unassigned' },
   { id: 'all', label: 'All open' },
   { id: 'waiting', label: 'Waiting' },
+  { id: 'resolved', label: 'Resolved' },
 ];
+const RESOLVED_PAGE = 50; // server page size for the resolved list
 const STATUS_TONE = { bot: 'neutral', waiting: 'warn', assigned: 'ok', resolved: 'neutral' };
 const ESC_TONE = { open: 'warn', replied: 'ok', closed: 'neutral' };
 // Card icons not in the shared IC map — 24x24 stroke paths for the inbox chips.
@@ -198,6 +200,18 @@ function Bubble({ m }) {
   if (m.sender === 'system') {
     return <div className="mx-auto rounded-full border adm-border px-3 py-1 text-center text-[11.5px] adm-t3">{m.body}</div>;
   }
+  // Internal note: agent-only. Dashed kit-tinted card, right-aligned like admin messages.
+  if (m.sender === 'note') {
+    return (
+      <div className="flex max-w-[82%] flex-col self-end items-end">
+        <div className="rounded-2xl rounded-tr-sm border border-dashed border-maroon/30 bg-cream px-3 py-2 text-[13.5px] leading-relaxed text-ink">
+          <p className="mb-0.5 text-[11px] font-semibold text-maroon">Internal note{m.sender_name ? ` · ${m.sender_name}` : ''}</p>
+          {m.body && <p className="whitespace-pre-wrap break-words">{m.body}</p>}
+          <p className="mt-1 text-[10px] adm-t3">{fmtTime(m.created_at)}</p>
+        </div>
+      </div>
+    );
+  }
   const mine = m.sender === 'admin';
   const isBot = m.sender === 'bot';
   return (
@@ -226,20 +240,26 @@ function Bubble({ m }) {
 
 export default function AdminSupportChat() {
   const [filter, setFilter] = useState('waiting');
+  const [search, setSearch] = useState('');        // Resolved tab search box
+  const [dq, setDq] = useState('');                // debounced copy that drives the query
+  const [more, setMore] = useState({ page: 0, hasMore: false, busy: false }); // Resolved paging
   const [teamFilter, setTeamFilter] = useState('all');
   const [items, setItems] = useState([]);      // merged threads + Bolt escalations
   const [loading, setLoading] = useState(true);
   const [sel, setSel] = useState(null);        // { thread, messages }
   const [selEsc, setSelEsc] = useState(null);  // escalation id when a Bolt row is open
   const [reply, setReply] = useState({ body: '', busy: false });
+  const [noteMode, setNoteMode] = useState(false); // composer posts an internal note instead of a reply
   const [context, setContext] = useState(null);
   const [assigning, setAssigning] = useState(false);
+  const [agents, setAgents] = useState([]);  // transfer targets (active admins, persona names)
   const [now, setNow] = useState(() => Date.now()); // ticks the SLA clock
   const [resolveOpen, setResolveOpen] = useState(false); // reason picker before resolve
   const [reasonCode, setReasonCode] = useState('');
   const bottomRef = useRef(null);
   const replyRef = useRef(null);
   const rtHealthyRef = useRef(false); // flips once a Realtime message actually arrives
+  const seqRef = useRef(0);            // bumped per queue request; a response from an older one is dropped
   const unreadRef = useRef(null);      // { filter, sum } of admin_unread at the last queue load
   const [muted, setMutedState] = useState(isMuted);
   const toggleMute = () => { setMuted(!muted); setMutedState(!muted); };
@@ -252,6 +272,9 @@ export default function AdminSupportChat() {
     return () => clearInterval(id);
   }, []);
 
+  // Debounce the search box (300ms) — no polling, one request per pause in typing.
+  useEffect(() => { const id = setTimeout(() => setDq(search.trim()), 300); return () => clearTimeout(id); }, [search]);
+
   // Unified queue: dashboard threads + Bolt escalations in one list. Escalations
   // have no assignee, so the "Mine" filter shows threads only.
   const loadQueue = useCallback(async ({ silent = false } = {}) => {
@@ -259,11 +282,13 @@ export default function AdminSupportChat() {
     // "Unassigned" is a client-side view over the full open set (no server filter);
     // the sort/filter step below keeps only rows with no assignee.
     const serverFilter = filter === 'unassigned' ? 'all' : filter;
-    const wantEsc = serverFilter !== 'mine';
+    const seq = ++seqRef.current;
+    const wantEsc = serverFilter !== 'mine' && serverFilter !== 'resolved';
     const [tq, eq] = await Promise.allSettled([
-      adminSupportQueue(serverFilter),
+      serverFilter === 'resolved' ? adminSupportQueue('resolved', dq, 0) : adminSupportQueue(serverFilter),
       wantEsc ? adminListEscalations({ status: serverFilter === 'waiting' ? 'open' : 'all' }) : Promise.resolve({ data: { escalations: [] } }),
     ]);
+    if (seq !== seqRef.current) return; // a newer filter/search superseded this request
     if (tq.status === 'rejected' && eq.status === 'rejected') toast.error('Could not load the inbox');
     const threads = (tq.value?.data?.threads || []).map(normThread);
     // A refresh that finds MORE unread host messages than the last one (same view)
@@ -276,14 +301,29 @@ export default function AdminSupportChat() {
     let escs = (eq.value?.data?.escalations || []);
     if (serverFilter === 'all') escs = escs.filter((e) => e.status !== 'closed'); // "All" = open work only
     setItems([...threads, ...escs.map(normEsc)]); // sorted at render with the live clock
+    setMore({ page: 0, hasMore: serverFilter === 'resolved' && threads.length === RESOLVED_PAGE, busy: false });
     setLoading(false);
-  }, [filter]);
+  }, [filter, dq]);
   useEffect(() => { loadQueue(); }, [loadQueue]);
+
+  const loadMore = async () => {
+    const page = more.page + 1;
+    const seq = ++seqRef.current;
+    setMore((m) => ({ ...m, busy: true }));
+    try {
+      const { data } = await adminSupportQueue('resolved', dq, page);
+      if (seq !== seqRef.current) return; // filter/search changed while loading
+      const rows = (data?.threads || []).map(normThread);
+      setItems((cur) => [...cur, ...rows]);
+      setMore({ page, hasMore: rows.length === RESOLVED_PAGE, busy: false });
+    } catch { toast.error('Could not load more'); setMore((m) => ({ ...m, busy: false })); }
+  };
 
   // Safety net: Realtime can silently fail to join, which left new host messages
   // invisible until a manual refresh. Poll the queue every 30s while the tab is visible.
   useEffect(() => {
-    const id = setInterval(() => { if (document.visibilityState === 'visible') loadQueue({ silent: true }); }, QUEUE_POLL_MS);
+    // Resolved is history: a poll would reset its pages, so it is skipped there.
+    const id = setInterval(() => { if (document.visibilityState === 'visible' && filter !== 'resolved') loadQueue({ silent: true }); }, QUEUE_POLL_MS);
     return () => clearInterval(id);
   }, [loadQueue]);
 
@@ -332,6 +372,20 @@ export default function AdminSupportChat() {
     } catch { toast.error('Could not assign'); }
     finally { setAssigning(false); }
   };
+
+  useEffect(() => { adminSupportAgents().then(({ data }) => setAgents(data.agents || [])).catch(() => {}); }, []);
+
+  // Transfer / unassign: reload the thread so the note + new status show.
+  const reassign = async (call, failMsg) => {
+    try {
+      await call();
+      const { data } = await adminGetSupportThread(sel.thread.id);
+      setSel(data);
+      loadQueue();
+    } catch (e) { toast.error(e?.response?.data?.message || failMsg); }
+  };
+  const transferTo = (adminId) => adminId && reassign(() => adminTransferSupport(sel.thread.id, adminId), 'Could not transfer');
+  const unassign = () => reassign(() => adminUnassignSupport(sel.thread.id), 'Could not unassign');
 
   // Live updates for the open thread only.
   useEffect(() => {
@@ -386,19 +440,28 @@ export default function AdminSupportChat() {
 
   useEffect(() => { bottomRef.current?.scrollIntoView({ behavior: 'smooth' }); }, [sel?.messages]);
 
+  useEffect(() => { setNoteMode(false); }, [sel?.thread?.id]);
+
   // Post a reply — shared by the composer (Send) and the auto-send quick chips.
   const postReply = async (text) => {
     const body = (text ?? '').trim();
     if (!body || reply.busy || !sel) return;
     setReply({ body: '', busy: true });
     try {
+      if (noteMode) {
+        // Internal note: appended locally (never broadcast); no status change, no queue reload.
+        const { data } = await adminNoteSupport(sel.thread.id, body);
+        append(data.message);
+        setReply({ body: '', busy: false });
+        return;
+      }
       const { data: msg } = await adminReplySupport(sel.thread.id, { body });
       append(msg);
       // Replying claims the thread server-side (bot/waiting → assigned).
       setSel((s) => (s && s.thread.status !== 'assigned' ? { ...s, thread: { ...s.thread, status: 'assigned' } } : s));
       loadQueue();
-    } catch {
-      toast.error('Reply failed');
+    } catch (err) {
+      toast.error(noteMode ? (err?.response?.data?.message || 'Note failed') : 'Reply failed');
       setReply({ body, busy: false });
       return;
     }
@@ -454,6 +517,16 @@ export default function AdminSupportChat() {
           <Badge tone={STATUS_TONE[t.status] || 'neutral'}><span className="capitalize">{t.status}</span></Badge>
           {pri === 'high' && <span className="rounded bg-rose-50 px-1.5 py-0.5 text-[10px] font-semibold text-rose-700">High</span>}
           {assignedLabel && <span className="adm-t3">· {assignedLabel}</span>}
+          {t.status === 'assigned' && (
+            <>
+              <select aria-label="Transfer" value="" onChange={(e) => transferTo(e.target.value)}
+                className="rounded-full border adm-border bg-white px-2 py-0.5 text-[12px] text-maroon">
+                <option value="">Transfer…</option>
+                {agents.filter((a) => a.id !== t.assigned_admin).map((a) => <option key={a.id} value={a.id}>{a.label || a.name}</option>)}
+              </select>
+              <button onClick={unassign} className="rounded-full border adm-border px-2.5 py-0.5 text-[12px] font-medium text-maroon">Unassign</button>
+            </>
+          )}
           {wmin != null && (
             <span className={'ml-auto font-medium ' + (wlvl === 'breach' ? 'text-rose-600' : wlvl === 'warn' ? 'text-marigold-600' : 'adm-t3')}>
               ⏱ {fmtWait(wmin)}
@@ -501,8 +574,17 @@ export default function AdminSupportChat() {
               ) : (
                 // Assigned: full composer. Quick-reply chips auto-send on click.
                 <form onSubmit={send} className="px-3 pb-3 pt-2.5">
-                  {/* Quick replies — one scrollable row so they never steal the message area. */}
-                  <div className="mb-2 flex gap-1.5 overflow-x-auto pb-0.5" style={{ scrollbarWidth: 'none' }}>
+                  <div className="mb-2 flex gap-1.5" role="group" aria-label="Composer mode">
+                    {[[false, 'Reply'], [true, 'Internal note']].map(([v, label]) => (
+                      <button key={label} type="button" aria-pressed={noteMode === v} onClick={() => setNoteMode(v)}
+                        className={'rounded-full px-2.5 py-0.5 text-[11.5px] font-medium transition-colors ' + (noteMode === v
+                          ? 'bg-maroon text-white' : 'border adm-border adm-t2 hover:border-maroon')}>
+                        {label}
+                      </button>
+                    ))}
+                  </div>
+                  {/* Quick replies — one scrollable row so they never steal the message area. Hidden in note mode. */}
+                  {!noteMode && <div className="mb-2 flex gap-1.5 overflow-x-auto pb-0.5" style={{ scrollbarWidth: 'none' }}>
                     {QUICK_REPLIES.map((q) => (
                       <button key={q.label} type="button" title={q.text} onClick={() => insertQuickReply(q.text)}
                         disabled={reply.busy}
@@ -510,19 +592,19 @@ export default function AdminSupportChat() {
                         {q.label}
                       </button>
                     ))}
-                  </div>
+                  </div>}
                   <textarea
                     ref={replyRef}
                     value={reply.body} onChange={(ev) => setReply((r) => ({ ...r, body: ev.target.value }))}
                     onKeyDown={(ev) => { if (ev.key === 'Enter' && !ev.shiftKey) send(ev); }}
-                    rows={2} placeholder={`Reply to ${firstName}…`} aria-label="Reply"
-                    className="w-full resize-none rounded-lg border adm-border px-2.5 py-1.5 text-sm outline-none focus:border-maroon focus:ring-0" />
+                    rows={2} placeholder={noteMode ? 'Only agents can see this note…' : `Reply to ${firstName}…`} aria-label={noteMode ? 'Internal note' : 'Reply'}
+                    className={'w-full resize-none rounded-lg border px-2.5 py-1.5 text-sm outline-none focus:border-maroon focus:ring-0 ' + (noteMode ? 'border-dashed border-maroon/30 bg-cream' : 'adm-border')} />
                   <div className="mt-2 flex items-center justify-end gap-2">
                     <button type="button" onClick={() => setResolveOpen((v) => !v)}
                       className="rounded-lg border adm-border px-3 py-2 text-sm font-medium adm-t2 hover:border-maroon">Resolve</button>
                     <button type="submit" disabled={reply.busy || !reply.body.trim()}
                       className="rounded-lg bg-maroon px-4 py-2 text-sm font-medium text-white disabled:opacity-40">
-                      {reply.busy ? 'Sending…' : 'Send →'}
+                      {reply.busy ? 'Sending…' : noteMode ? 'Add note' : 'Send →'}
                     </button>
                   </div>
                   {resolveOpen && (
@@ -554,7 +636,7 @@ export default function AdminSupportChat() {
   const sorted = [...items]
     .filter((it) => teamFilter === 'all' || it.team === teamFilter)
     .filter((it) => filter !== 'unassigned' || (!it.agent && it.status !== 'resolved')) // no assignee only
-    .sort((a, b) => inboxSort(a, b, now));
+    .sort((a, b) => (filter === 'resolved' ? 0 : inboxSort(a, b, now))); // resolved keeps the server's newest-resolved-first order
   const breaches = sorted.reduce((n, it) => n + (slaLevel(waitMinutes(it, now)) === 'breach' ? 1 : 0), 0);
   return (
     <div>
@@ -576,6 +658,13 @@ export default function AdminSupportChat() {
           </button>
         ))}
       </div>
+      {filter === 'resolved' && (
+        <div className="mb-3">
+          <input type="search" value={search} onChange={(e) => setSearch(e.target.value)} maxLength={80}
+            placeholder="Search reference, subject or name" aria-label="Search resolved chats"
+            className="w-full max-w-sm rounded-md border adm-border bg-white px-3 py-2 text-sm adm-t1 focus:border-maroon focus:outline-none" />
+        </div>
+      )}
       {/* Team dropdown */}
       <div className="mb-3 flex flex-wrap items-center gap-2">
         <div className="inline-flex items-center gap-1.5 text-sm adm-t2" title="Route: CXO handles money & bugs, Support the rest">
@@ -590,7 +679,7 @@ export default function AdminSupportChat() {
         </div>
       )}
       {loading ? <div className="space-y-2">{[0, 1, 2].map((i) => <Skeleton key={i} className="h-16" />)}</div>
-        : sorted.length === 0 ? <p className="text-sm adm-t3">{filter === 'waiting' ? 'Nothing waiting — Tithi is handling everything.' : 'Nothing open here.'}</p>
+        : sorted.length === 0 ? <p className="text-sm adm-t3">{filter === 'waiting' ? 'Nothing waiting — Tithi is handling everything.' : filter === 'resolved' ? 'No resolved chats match.' : 'Nothing open here.'}</p>
           : (
             <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
               {sorted.map((it) => {
@@ -637,6 +726,11 @@ export default function AdminSupportChat() {
               })}
             </div>
           )}
+      {filter === 'resolved' && more.hasMore && !loading && (
+        <div className="mt-3 text-center">
+          <button type="button" onClick={loadMore} disabled={more.busy} className="mt-btn mt-btn--secondary mt-btn--s">{more.busy ? 'Loading…' : 'Load more'}</button>
+        </div>
+      )}
     </div>
   );
 }
