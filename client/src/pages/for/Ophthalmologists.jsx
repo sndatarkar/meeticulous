@@ -257,8 +257,8 @@ export default function Ophthalmologists() {
 
   const canonical = `${SITE_URL}/for/ophthalmologists`;
   const seo = {
-    title: 'Appointment Booking Software for Ophthalmologists & Eye Clinics | Meeticulous',
-    description: 'Meeticulous is appointment booking software for ophthalmologists and eye clinics in India. Let patients book eye exams and cataract consultations online — fees collected upfront, WhatsApp reminders, 0% commission on Pro. Start free.',
+    title: 'Appointment Booking for Eye Clinics | Meeticulous',
+    description: 'Appointment booking software for ophthalmologists and eye clinics in India. Patients book eye exams and consultations online. 0% commission on Pro. Start free.',
     keywords: 'appointment booking software for ophthalmologists, eye clinic scheduling software india, book eye exam online, eye hospital appointment booking, ophthalmology booking page, cataract consultation scheduling',
     ogTitle: 'Your clinic runs on appointments. Let Meeticulous schedule them.',
     ogDescription: 'Patients book eye exams and consultations, pay upfront and get WhatsApp reminders — automatically. A clean booking page for eye clinics in India.',

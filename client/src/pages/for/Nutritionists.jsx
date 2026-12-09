@@ -261,8 +261,8 @@ export default function Nutritionists() {
 
   const canonical = `${SITE_URL}/for/nutritionists`;
   const seo = {
-    title: 'Appointment Booking Software for Nutritionists & Dietitians | Meeticulous',
-    description: 'Meeticulous is appointment booking software for nutritionists and dietitians in India. Let clients book diet consultations online — fees collected upfront, WhatsApp reminders, 0% commission on Pro. Start free.',
+    title: 'Appointment Booking for Nutritionists | Meeticulous',
+    description: 'Appointment booking software for nutritionists and dietitians in India. Clients book diet consultations online, fees upfront. 0% commission on Pro. Start free.',
     keywords: 'appointment booking software for nutritionists, dietitian scheduling software india, book diet consultation online, nutritionist booking page, online nutrition consultation scheduling, diet clinic appointment system',
     ogTitle: 'Your practice runs on consults. Let Meeticulous schedule them.',
     ogDescription: 'Clients book diet consultations, pay upfront and get WhatsApp reminders — automatically. A clean booking page for nutritionists and dietitians in India.',

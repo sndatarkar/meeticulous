@@ -300,8 +300,8 @@ export default function LawyersPage() {
 
   const canonical = `${SITE_URL}/for/lawyers`;
   const seo = {
-    title: 'Appointment Booking Software for Advocates & Law Firms | Meeticulous',
-    description: 'Meeticulous is appointment booking software for lawyers, advocates and law firms in India. Let the clients you work with book consultations online — fees collected upfront, WhatsApp reminders, 0% commission on Pro. A practice-scheduling tool, not an advertising channel. Start free.',
+    title: 'Appointment Booking for Advocates & Law Firms | Meeticulous',
+    description: 'Appointment booking software for lawyers, advocates and law firms in India. Clients book consultations online, fees upfront. 0% commission on Pro. Start free.',
     keywords: 'appointment booking software for advocates, law firm scheduling software india, book legal consultation online, lawyer appointment scheduling, advocate practice management, consultation booking for law firms',
     ogTitle: 'Your practice runs on consultations. Let Meeticulous schedule them.',
     ogDescription: 'Clients book consultations, pay upfront and get WhatsApp reminders — automatically. A calm scheduling page for advocates and law firms in India.',
