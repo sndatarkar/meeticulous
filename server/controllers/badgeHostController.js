@@ -4,7 +4,7 @@
 //
 // Badges v2 adds the business-email flow behind the Business Email Verified
 // badge: the host proves an address on their own domain with a 6-character
-// code. It is never a login and never creates an account (v3.240).
+// code. It is never a login and never creates an account (v3.241).
 const dns = require('dns').promises;
 const { supabaseAdmin } = require('../config/supabase');
 const { safeError } = require('../utils/httpError');
@@ -23,7 +23,7 @@ const isMissingColumn = (err) => /Could not find the|column.*does not exist/i.te
 const normalizeEmail = (e) => String(e || '').trim().toLowerCase();
 const domainOf = (e) => String(e || '').split('@')[1] || '';
 
-// Active badges incl. earn_action; before v3.240 the column is missing → read without it.
+// Active badges incl. earn_action; before v3.241 the column is missing → read without it.
 const loadActiveBadges = async () => {
   const cols = 'id, slug, name, description, image_url, badge_type, is_negative, rule_logic';
   const q = await supabaseAdmin.from('badges').select(`${cols}, earn_action`).eq('status', 'active');
@@ -31,7 +31,7 @@ const loadActiveBadges = async () => {
   return q;
 };
 
-// The verified business domain shown on the badge page (null when none / pre-v3.240).
+// The verified business domain shown on the badge page (null when none / pre-v3.241).
 const loadBusinessDomain = async (hostId) => {
   const { data, error } = await supabaseAdmin.from('profiles')
     .select('business_email, business_email_verified_at').eq('id', hostId).maybeSingle();

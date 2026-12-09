@@ -1,4 +1,4 @@
--- v3.240 — Badges v2: verified business email + per-badge earn action.
+-- v3.241 — Badges v2: verified business email + per-badge earn action.
 --
 -- 1) profiles.business_email / business_email_verified_at
 --    A host proves they own an address on their own domain with a 6-character

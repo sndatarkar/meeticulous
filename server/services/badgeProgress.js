@@ -90,7 +90,7 @@ const buildHostBadges = ({ badges, rulesByBadge, held, snap, opts }) => {
       id: b.id, slug: b.slug, name: b.name, description: b.description || '',
       image_url: b.image_url || '', earned, assigned_at: earned ? held.get(b.id).assigned_at : null,
       manual: b.badge_type !== 'automatic',
-      // Which flow the badge page's Earn button runs (v3.240); null = no button.
+      // Which flow the badge page's Earn button runs (v3.241); null = no button.
       earn_action: b.earn_action || null,
       warning: b.slug === NEEDS_IMPROVEMENT,
       steps: [],
