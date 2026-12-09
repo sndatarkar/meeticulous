@@ -25,22 +25,22 @@ beforeEach(() => {
 test('claims the thread, snapshots the persona, and posts one warm intro when no human has replied', async () => {
   chat.hasAdminMessage.mockResolvedValue(false);
   const res = mkRes();
-  await assign(req('tithi@meeticulous.com'), res);
+  await assign(req('durga@meeticulous.com'), res);
 
   expect(chat.assign).toHaveBeenCalledWith('t1', 'adm-uuid');   // real id for the 'mine' filter
-  expect(chat.setAgentName).toHaveBeenCalledWith('t1', 'Tithi'); // persona for display
+  expect(chat.setAgentName).toHaveBeenCalledWith('t1', 'Durga'); // persona for display
   expect(chat.postMessage).toHaveBeenCalledTimes(1);
   const intro = chat.postMessage.mock.calls[0][0];
   expect(intro.sender).toBe('admin');
-  expect(intro.senderName).toBe('Tithi');
-  expect(intro.body).toContain('Tithi');
+  expect(intro.senderName).toBe('Durga');
+  expect(intro.body).toContain('Durga');
   expect(intro.body).toContain('Rahul'); // greeted by first name from context
 });
 
 test('re-assign does NOT re-greet once a human has already replied', async () => {
   chat.hasAdminMessage.mockResolvedValue(true);
   const res = mkRes();
-  await assign(req('tithi@meeticulous.com'), res);
+  await assign(req('durga@meeticulous.com'), res);
   expect(chat.postMessage).not.toHaveBeenCalled();
 });
 
@@ -48,9 +48,9 @@ test('intro still posts (name-less) when context lookup fails', async () => {
   chat.hasAdminMessage.mockResolvedValue(false);
   context.getSupportContext.mockRejectedValue(new Error('db down'));
   const res = mkRes();
-  await assign(req('tithi@meeticulous.com'), res);
+  await assign(req('durga@meeticulous.com'), res);
   expect(chat.postMessage).toHaveBeenCalledTimes(1);
-  expect(chat.postMessage.mock.calls[0][0].body).toContain('Tithi');
+  expect(chat.postMessage.mock.calls[0][0].body).toContain('Durga');
 });
 
 test('unmapped admin appears as the generic team name', async () => {
