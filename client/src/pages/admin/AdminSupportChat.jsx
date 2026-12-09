@@ -259,6 +259,7 @@ export default function AdminSupportChat() {
   const bottomRef = useRef(null);
   const replyRef = useRef(null);
   const rtHealthyRef = useRef(false); // flips once a Realtime message actually arrives
+  const seqRef = useRef(0);            // bumped per queue request; a response from an older one is dropped
   const unreadRef = useRef(null);      // { filter, sum } of admin_unread at the last queue load
   const [muted, setMutedState] = useState(isMuted);
   const toggleMute = () => { setMuted(!muted); setMutedState(!muted); };
@@ -281,11 +282,13 @@ export default function AdminSupportChat() {
     // "Unassigned" is a client-side view over the full open set (no server filter);
     // the sort/filter step below keeps only rows with no assignee.
     const serverFilter = filter === 'unassigned' ? 'all' : filter;
+    const seq = ++seqRef.current;
     const wantEsc = serverFilter !== 'mine' && serverFilter !== 'resolved';
     const [tq, eq] = await Promise.allSettled([
       serverFilter === 'resolved' ? adminSupportQueue('resolved', dq, 0) : adminSupportQueue(serverFilter),
       wantEsc ? adminListEscalations({ status: serverFilter === 'waiting' ? 'open' : 'all' }) : Promise.resolve({ data: { escalations: [] } }),
     ]);
+    if (seq !== seqRef.current) return; // a newer filter/search superseded this request
     if (tq.status === 'rejected' && eq.status === 'rejected') toast.error('Could not load the inbox');
     const threads = (tq.value?.data?.threads || []).map(normThread);
     // A refresh that finds MORE unread host messages than the last one (same view)
@@ -305,9 +308,11 @@ export default function AdminSupportChat() {
 
   const loadMore = async () => {
     const page = more.page + 1;
+    const seq = ++seqRef.current;
     setMore((m) => ({ ...m, busy: true }));
     try {
       const { data } = await adminSupportQueue('resolved', dq, page);
+      if (seq !== seqRef.current) return; // filter/search changed while loading
       const rows = (data?.threads || []).map(normThread);
       setItems((cur) => [...cur, ...rows]);
       setMore({ page, hasMore: rows.length === RESOLVED_PAGE, busy: false });
