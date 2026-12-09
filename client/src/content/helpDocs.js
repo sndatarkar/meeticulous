@@ -46,12 +46,19 @@ function parseMeta(raw) {
   return { title, excerpt: firstPara ? stripInline(firstPara) : '' };
 }
 
-// slug -> { slug, title, excerpt, body }
+// `last_verified: YYYY-MM-DD` from the front-matter: the date the doc was last
+// checked against the code. Shown as the page's "Updated" date (audit M-1).
+const lastVerified = (raw) => {
+  const fm = raw.match(/^﻿?---\r?\n([\s\S]*?)\r?\n---\r?\n/);
+  return (fm && (fm[1].match(/^last_verified:\s*(\d{4}-\d{2}-\d{2})\s*$/m) || [])[1]) || null;
+};
+
+// slug -> { slug, title, excerpt, body, lastVerified }
 const BY_SLUG = {};
 for (const [path, raw] of Object.entries(RAW)) {
   const slug = slugFromPath(path);
   const body = stripFrontmatter(raw);
-  BY_SLUG[slug] = { slug, body, ...parseMeta(body) };
+  BY_SLUG[slug] = { slug, body, lastVerified: lastVerified(raw), ...parseMeta(body) };
 }
 
 export const getHelpDoc = (slug) => BY_SLUG[slug] || null;

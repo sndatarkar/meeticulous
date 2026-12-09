@@ -53,6 +53,7 @@ import ToolLogo from './toolLogos';
 import razorpayLogo from '../enterprise-v2/assets/logo/razorpay.png';
 import OperatorCredit from '../../components/common/OperatorCredit';
 import PageGuides from '../../components/common/PageGuides';
+import PageByline from '../../components/common/PageByline';
 import ForFaqIntro from '../../components/common/ForFaqIntro';
 
 const START = '/become-a-host';      // real host signup funnel
@@ -506,8 +507,8 @@ export default function BusinessConsultants() {
 
   const canonical = `${SITE_URL}/for/business-consultant`;
   const seo = {
-    title: 'Appointment Booking Software for Consultants & Advisory Firms | Meeticulous',
-    description: 'Meeticulous is appointment booking software for business consultants and advisory firms in India. Let clients book advisory calls and paid discovery sessions online — fees collected upfront, WhatsApp reminders, 0% commission on Pro. Start free.',
+    title: 'Appointment Booking for Business Consultants | Meeticulous',
+    description: 'Appointment booking software for business consultants and advisory firms in India. Clients book advisory calls online. 0% commission on Pro. Start free.',
     keywords: 'appointment booking software for consultants, consultant scheduling software india, book advisory call online, management consultant booking page, paid discovery call scheduling, business advisory appointment software',
     ogTitle: 'Make Every Meeting Easier — Booking Software for Consultants',
     ogDescription: 'Let clients book advisory calls, pay upfront over UPI and get WhatsApp reminders — automatically. A professional booking page for consultants & advisory firms in India. Free forever, no card required.',
@@ -917,6 +918,7 @@ export default function BusinessConsultants() {
       </section>
 
       {/* ═══════════════ 15 · FAQ (tabbed / two-column) ═══════════════ */}
+      <PageByline />
       <PageGuides />
 
       <section id="faq" className="px-5 py-20 sm:px-8 lg:py-28">
