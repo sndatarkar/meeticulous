@@ -9,6 +9,7 @@ import OtpSlots from "../components/common/OtpSlots";
 import toast from "react-hot-toast";
 import ContinueWithLinkedIn, { useLinkedinEnabled } from "../components/ContinueWithLinkedIn";
 import { isInternalPath } from "../utils/safePath";
+import { toastError } from '../utils/toastError';
 
 // One login door for both sides of the single identity. A toggle picks the form:
 //  - "I'm booking" → guest WhatsApp OTP (the number IS the identity; accounts are
@@ -169,7 +170,7 @@ const UnifiedLogin = () => {
     try {
       await startVendorGoogleAuth("login");
     } catch (err) {
-      toast.error(err.response?.data?.message || "Could not start Google sign-in");
+      toastError(err, "Could not start Google sign-in");
       setBusy(false);
     }
   };
@@ -192,7 +193,7 @@ const UnifiedLogin = () => {
       setStep("otp");
       toast.success("Code sent on WhatsApp");
     } catch (err) {
-      toast.error(err.response?.data?.message || "Could not send code");
+      toastError(err, "Could not send code");
     } finally {
       setBusy(false);
     }
@@ -210,7 +211,7 @@ const UnifiedLogin = () => {
       const data = await loginWithOtp(phone, otp);
       finish(data);
     } catch (err) {
-      toast.error(err.response?.data?.message || "Invalid code");
+      toastError(err, "Invalid code");
       setOtp("");
     } finally {
       verifying.current = false;

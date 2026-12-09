@@ -5,6 +5,7 @@ import toast from "react-hot-toast";
 import AuthBrandPanel from "../components/auth/AuthBrandPanel";
 import AuthMobilePattern from "../components/auth/AuthMobilePattern";
 import Seo from "../components/common/Seo";
+import { toastError } from '../utils/toastError';
 
 // Shared split-panel shell so this page reads as one family with the login
 // doors: crimson brand panel on lg+, card on the right, ee ribbon on mobile.
@@ -37,7 +38,7 @@ const ForgotPassword = () => {
       setSent(true);
       toast.success("Reset code sent — check your email");
     } catch (err) {
-      toast.error(err.response?.data?.message || "Failed to send reset code");
+      toastError(err, "Failed to send reset code");
     } finally {
       setLoading(false);
     }

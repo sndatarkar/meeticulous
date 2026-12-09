@@ -32,6 +32,7 @@ import loadRazorpay from "../utils/loadRazorpay";
 import PetalSpinner from "../components/common/PetalSpinner";
 import CancellationPolicyNote from "../components/booking/CancellationPolicyNote";
 import { INDIAN_STATES } from "../lib/indianStates";
+import { toastError } from '../utils/toastError';
 
 const MONTHS = [
   "January",
@@ -794,7 +795,7 @@ const ServiceBooking = ({ prefill = null, onConfirmed = null, onHostLoaded = nul
         triggerFinalize("Booking confirmed!");
       }
     } catch (err) {
-      toast.error(err.response?.data?.message || "Booking failed");
+      toastError(err, "Booking failed");
     } finally {
       setVerifying(false);
     }
@@ -819,7 +820,7 @@ const ServiceBooking = ({ prefill = null, onConfirmed = null, onHostLoaded = nul
       setResendIn(30);
       setStep("otp");
     } catch (err) {
-      toast.error(err.response?.data?.message || "Failed to send code");
+      toastError(err, "Failed to send code");
     } finally {
       setOtpSending(false);
     }
@@ -871,7 +872,7 @@ const ServiceBooking = ({ prefill = null, onConfirmed = null, onHostLoaded = nul
         triggerFinalize("Booking confirmed!");
       }
     } catch (err) {
-      toast.error(err.response?.data?.message || "Booking failed");
+      toastError(err, "Booking failed");
     } finally {
       verifyingRef.current = false;
       setVerifying(false);
@@ -980,7 +981,7 @@ const ServiceBooking = ({ prefill = null, onConfirmed = null, onHostLoaded = nul
       });
       rzp.open();
     } catch (err) {
-      toast.error(err.response?.data?.message || "Failed to initiate payment");
+      toastError(err, "Failed to initiate payment");
     } finally {
       setPaymentLoading(false);
     }
