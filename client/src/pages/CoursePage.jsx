@@ -173,7 +173,7 @@ const CoursePage = () => {
                 <button onClick={handleBuy} disabled={paying} className="btn mt-4 w-full py-3 text-sm font-semibold text-white transition-opacity hover:opacity-90 disabled:opacity-50" style={{ background: accent }}>
                   {paying ? "Opening payment…" : course.price === 0 ? "Get this course" : `Buy for ₹${total}`}
                 </button>
-                <p className="mt-2 text-center text-xs text-gray-400">Buy once · watch anytime</p>
+                <p className="mt-2 text-center text-xs text-gray-400">Buy once · watch anytime · <Link to="/refund" className="underline">Refund policy</Link></p>
               </div>
             )}
             {owned && (

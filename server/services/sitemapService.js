@@ -17,6 +17,7 @@
 const { supabaseAdmin } = require('../config/supabase');
 const { isFeatureEnabled } = require('./featureFlags');
 const communityStore = require('./community/store');
+const { spaceIndexable } = require('./community/indexable');
 const { MIN_REAL_HOSTS_TO_INDEX_PROFESSION, realHostCountsByProfession } = require('../lib/professionIndexing');
 const { logger } = require('../utils/logger');
 
@@ -477,9 +478,13 @@ const fetchCommunity = async () => {
     const [spaces, items, banned] = await Promise.all([
       communityStore.listSpaces(), communityStore.listIndexableRows(), communityStore.bannedAuthorIds(),
     ]);
+    const listed = items.filter((i) => !(i.author_id && banned.has(i.author_id)));
+    // Thin spaces (< 3 indexable threads) are noindex, so keep them out of the sitemap too.
+    const perSpace = new Map();
+    for (const i of listed) if (i.space_id) perSpace.set(i.space_id, (perSpace.get(i.space_id) || 0) + 1);
     return [
-      ...spaces.map((s) => ({ key: s.key })),
-      ...items.filter((i) => !(i.author_id && banned.has(i.author_id))),
+      ...spaces.filter((s) => spaceIndexable(perSpace.get(s.id) || 0)).map((s) => ({ key: s.key })),
+      ...listed,
     ];
   } catch (e) {
     // Never rethrow: a community failure must not 500 the host/service/blog sitemaps.
