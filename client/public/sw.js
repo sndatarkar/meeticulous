@@ -5,8 +5,8 @@
  * when the `web_push` flag is on (src/utils/push.js).
  *
  * Payload (server/services/push/webPush.js): { title, body, url, tag, badge }.
- * ponytail: no `badge` (status-bar) icon — Android needs a white-on-transparent
- * mark we don't have as an official asset; it falls back to the browser's.
+ * Icons: the ee app icon in the alert, and the white ee mark as Android's
+ * status-bar badge (Android uses only its alpha, so it must be white-on-transparent).
  * ponytail: no pushsubscriptionchange handler — the app re-syncs its subscription
  * on every load (syncPushSubscription), which covers a rotated endpoint.
  */
@@ -22,7 +22,8 @@ self.addEventListener('push', (event) => {
 
   const shown = self.registration.showNotification(d.title || 'Meeticulous', {
     body: d.body || '',
-    icon: '/web-app-manifest-192x192.png',
+    icon: '/icons/ee/ee-192.png',
+    badge: '/icons/ee/ee-badge-96.png',
     tag: d.tag || undefined,
     data: { url: safePath(d.url) },
   });
