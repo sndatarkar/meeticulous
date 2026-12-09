@@ -144,7 +144,7 @@ Full applied/pending log: **`docs/database-schema.md` → "Migration Status Log"
 migration or schema work, and record each new migration there (not here).
 - Live DB: Meeticulous `spquowzrefozmrzoszkf` (the only one reachable). Supabase MCP may be the wrong
   account — use the sbp token in `server/.env` + Management API.
-- **Applied 2026-12-09:** `v3.191_support_sla` (the SLA job had been erroring on the missing column), `v3.234_revoke_anon_truncate` (TRUNCATE grants 302 → 0, verified).
+- **Applied 2026-12-09:** `v3.191_support_sla` (the SLA job had been erroring on the missing column), `v3.234_revoke_anon_truncate` (TRUNCATE grants 302 → 0, verified). `v3.237_support_p0` (support notify events/templates + escalation SLA cols).
 - **Not applied:** `v3.203_admin_token_version` (admin session revocation inert until it is).
 - **Closed 2026-12-09:** the TRUNCATE gap (v3.234).
 - New function the browser calls needs an explicit GRANT; every new view sets `security_invoker = true`;
