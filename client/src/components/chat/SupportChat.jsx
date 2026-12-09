@@ -14,6 +14,7 @@ import { SUPPORT_CATEGORIES } from '../../utils/supportTeams';
 import { isMuted, setMuted } from '../../utils/chime';
 import { useMessageChime } from '../../hooks/useMessageChime';
 import Markdown from '../common/Markdown';
+import { mergeMessages } from '../../utils/supportMessages';
 
 // Tame the article-scale <Markdown> styles down to chat-bubble size: no giant
 // headings, tight paragraph/list spacing, no dangling last-child margin.
@@ -139,7 +140,7 @@ export default function SupportChat({ frame } = {}) {
   };
 
   const append = useCallback((m) => {
-    setMessages((prev) => (prev.some((x) => x.id === m.id) ? prev : [...prev, m]));
+    setMessages((prev) => mergeMessages(prev, [m]));
   }, []);
 
   // Initial load.
@@ -339,8 +340,9 @@ export default function SupportChat({ frame } = {}) {
       }
       let attachment_url;
       if (staged) {
+        // Send the stored path; `url` is only a signed preview (audit B11).
         const { data } = await uploadSupportAttachment(t.id, staged.file);
-        attachment_url = data.url;
+        attachment_url = data.path;
       }
       const { data: msg } = await sendSupportMessage(t.id, { body, attachment_url });
       append(msg);

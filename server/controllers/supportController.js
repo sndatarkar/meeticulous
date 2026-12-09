@@ -117,6 +117,13 @@ async function resolveParticipantType(userId) {
   } catch (_) { return 'guest'; }
 }
 
+// The agent's AI brief is internal — never sent to the host's panel.
+const hostView = (t) => {
+  if (!t) return t;
+  const { ai_brief, ai_brief_at, ...rest } = t; // eslint-disable-line no-unused-vars
+  return rest;
+};
+
 // A participant owns a thread if the user_id matches, or (guest, no profile) the phone.
 const owns = (thread, user) =>
   !!thread && (
@@ -136,7 +143,7 @@ const getMyThread = async (req, res) => {
       || (await chat.getRecentUnratedResolved({ ...who, days: 7 }));
     if (!thread) return res.json({ thread: null, messages: [] });
     await chat.markRead(thread.id, 'user');
-    res.json({ thread, messages: await chat.listMessages(thread.id) });
+    res.json({ thread: hostView(thread), messages: await chat.listMessages(thread.id) });
   } catch (e) { safeError(res, e); }
 };
 
@@ -145,7 +152,7 @@ const getMyThread = async (req, res) => {
 const listThreads = async (req, res) => {
   try {
     const threads = await chat.listThreads({ userId: req.user?.id, guestPhone: req.user?.phone });
-    res.json({ threads });
+    res.json({ threads: (threads || []).map(hostView) });
   } catch (e) { safeError(res, e); }
 };
 
@@ -160,9 +167,11 @@ const startTopic = async (req, res) => {
     const thread = await chat.createThread({
       participantType, userId: req.user?.id, guestPhone: req.user?.phone,
     });
-    const hasFirst = String(req.body?.body || '').trim() || req.body?.attachment_url;
+    // Text only: an attachment must point into this topic, and no upload can target
+    // a topic before it exists (an image-first send creates an empty topic first).
+    const hasFirst = String(req.body?.body || '').trim();
     const msg = hasFirst ? await postHostMessage(thread, req) : null;
-    res.status(201).json({ thread, messages: msg ? [msg] : [] });
+    res.status(201).json({ thread: hostView(thread), messages: msg ? [msg] : [] });
     if (msg) afterHostMessage(thread, msg);
   } catch (e) { safeError(res, e); }
 };
@@ -173,9 +182,19 @@ const getMessages = async (req, res) => {
     const thread = await chat.getThread(req.params.id);
     if (!owns(thread, req.user)) return res.status(404).json({ message: 'Thread not found' });
     await chat.markRead(thread.id, 'user');
-    res.json({ thread, messages: await chat.listMessages(thread.id) });
+    res.json({ thread: hostView(thread), messages: await chat.listMessages(thread.id) });
   } catch (e) { safeError(res, e); }
 };
+
+// A send may only attach an upload made to THIS thread (audit B11): the stored
+// `support://<threadId>/<key>` form. Anything else — a public URL, another thread's
+// key, a path with "..", a signed URL echoed back — is dropped, never stored.
+function ownAttachment(thread, url) {
+  const prefix = `support://${thread.id}/`;
+  if (typeof url !== 'string' || !url.startsWith(prefix)) return undefined;
+  const rest = url.slice(prefix.length);
+  return /^[\w.-]+$/.test(rest) && !rest.includes('..') ? url : undefined;
+}
 
 // One host turn, shared by the first send (startTopic) and every later send.
 // Reopens a resolved topic, posts the message, and titles the topic from it.
@@ -199,9 +218,13 @@ async function postHostMessage(thread, req) {
   const msg = await chat.postMessage({
     threadId: thread.id, sender: 'user',
     senderId: req.user?.id, senderName: req.user?.name,
-    body: req.body?.body, attachmentUrl: req.body?.attachment_url,
+    body: req.body?.body, attachmentUrl: ownAttachment(thread, req.body?.attachment_url),
   });
-  if (reopenedToTeam) Promise.resolve().then(() => chat.alertReopen(thread, msg?.id)).catch(() => {});
+  if (reopenedToTeam) {
+    Promise.resolve().then(() => chat.alertReopen(thread, msg?.id)).catch(() => {});
+    // Fresh AI brief for the agent picking it back up (audit M11). Lazy, best-effort.
+    Promise.resolve().then(() => require('../services/supportBrief').refreshBrief(thread)).catch(() => {});
+  }
   // Best-effort and off the reply path: a failed title write never fails the send.
   if (msg?.body) Promise.resolve().then(() => chat.setSubjectIfEmpty(thread.id, msg.body)).catch(() => {});
   return msg;
@@ -227,7 +250,7 @@ const sendMessage = async (req, res) => {
 // POST /api/support/thread/:id/attachment — upload a screenshot/image for a
 // message (field "image"). Any thread OWNER may upload (guests included — unlike
 // /upload/image which is host/admin-only), so it lives here, not in uploadController.
-// Content is sniffed by magic bytes; only JPG/PNG/WEBP pass. Returns { url }.
+// Content is sniffed by magic bytes; only JPG/PNG/WEBP pass. Returns { path, url }.
 const uploadAttachment = async (req, res) => {
   try {
     // Lazy require: keep config/supabase off the module-load path (see note up top).
@@ -238,13 +261,14 @@ const uploadAttachment = async (req, res) => {
     if (!req.file) return res.status(400).json({ message: 'No file provided' });
     const sniffed = sniffImage(req.file.buffer);
     if (!sniffed) return res.status(400).json({ message: 'File must be a JPG, PNG, or WEBP image.' });
+    // Private bucket (audit B11): hosts send bank/KYC screenshots here. The client
+    // sends `path` back with the message; `url` is a 1-hour signed preview.
     const rand = Math.random().toString(36).slice(2, 8);
-    const key = `support/${thread.id}/${Date.now()}_${rand}${sniffed.ext}`;
+    const key = `${thread.id}/${Date.now()}_${rand}${sniffed.ext}`;
     const { error } = await supabaseAdmin.storage
-      .from('images').upload(key, req.file.buffer, { contentType: sniffed.mime, upsert: true });
+      .from(chat.SUPPORT_BUCKET || 'support').upload(key, req.file.buffer, { contentType: sniffed.mime, upsert: false });
     if (error) return safeError(res, error, 500, 'Upload failed. Please try again.');
-    const { data: { publicUrl } } = supabaseAdmin.storage.from('images').getPublicUrl(key);
-    res.json({ url: publicUrl });
+    res.json({ path: `support://${key}`, url: await chat.signedUrl(key) });
   } catch (e) { safeError(res, e); }
 };
 
@@ -268,7 +292,7 @@ const escalateThread = async (req, res) => {
       : `Thanks — our team is offline right now (${supportHours.LABEL}). Your ticket ${thread.reference} is logged and we'll reply here as soon as we're back. Tithi can still help meanwhile.`;
     await chat.postMessage({ threadId: thread.id, sender: 'system', body: note });
     const updated = await chat.escalate(thread.id, summary);
-    res.json({ thread: updated, open });
+    res.json({ thread: hostView(updated), open });
   } catch (e) { safeError(res, e); }
 };
 
@@ -299,7 +323,7 @@ const rateThread = async (req, res) => {
     if (!owns(thread, req.user)) return res.status(404).json({ message: 'Thread not found' });
     const updated = await chat.setRating(thread.id, req.body?.rating);
     if (!updated) return res.status(400).json({ message: 'Rating must be 1–5.' });
-    res.json({ thread: updated });
+    res.json({ thread: hostView(updated) });
   } catch (e) { safeError(res, e); }
 };
 

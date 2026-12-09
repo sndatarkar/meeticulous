@@ -20,6 +20,7 @@ import { playChime, isMuted, setMuted } from '../../utils/chime';
 import { useMessageChime } from '../../hooks/useMessageChime';
 import { REASON_GROUPS } from '../../utils/supportReasons';
 import MeetDropdown from '../../components/ui/MeetDropdown';
+import { mergeMessages } from '../../utils/supportMessages';
 
 const FILTERS = [
   { id: 'mine', label: 'My inbox' },
@@ -287,8 +288,24 @@ export default function AdminSupportChat() {
   }, [loadQueue]);
 
   const append = useCallback((m) => {
-    setSel((s) => (s && !s.messages.some((x) => x.id === m.id) ? { ...s, messages: [...s.messages, m] } : s));
+    setSel((s) => {
+      if (!s) return s;
+      const messages = mergeMessages(s.messages, [m]);
+      return messages === s.messages ? s : { ...s, messages };
+    });
   }, []);
+
+  // Quick replies insert, never send (audit M8): a misclick mid-issue used to post a
+  // canned line. Appended after any draft with one space; the agent edits and sends.
+  const insertQuickReply = (text) => {
+    setReply((r) => ({ ...r, body: r.body.trim() ? `${r.body.trimEnd()} ${text}` : text }));
+    replyRef.current?.focus();
+    // Caret to the end once the new value has rendered.
+    requestAnimationFrame(() => {
+      const el = replyRef.current;
+      if (el) el.setSelectionRange(el.value.length, el.value.length);
+    });
+  };
 
   const open = async (id) => {
     setReply({ body: '', busy: false });
@@ -355,8 +372,8 @@ export default function AdminSupportChat() {
           const { data } = await adminGetSupportThread(id);
           setSel((s) => {
             if (!s || s.thread.id !== id) return s;
-            const fresh = (data.messages || []).filter((m) => !s.messages.some((x) => x.id === m.id));
-            return { ...s, thread: { ...s.thread, ...data.thread }, messages: fresh.length ? [...s.messages, ...fresh] : s.messages };
+            // Merge by id; a held signed attachment url is refreshed before it expires.
+            return { ...s, thread: { ...s.thread, ...data.thread }, messages: mergeMessages(s.messages, data.messages) };
           });
         } catch { /* next tick retries */ }
       }
@@ -447,7 +464,16 @@ export default function AdminSupportChat() {
         <div className="grid min-h-0 flex-1 gap-4 lg:grid-cols-[1fr_300px]">
           {/* Chat column — the workspace. Only the message list scrolls. */}
           <div className="flex min-h-0 min-w-0 flex-col overflow-hidden rounded-xl border adm-border bg-white">
-            {t.ai_summary && (
+            {/* AI brief (audit M11) — written on assign/reopen, picked up by the 5s
+                thread poll. Until it lands (or with no AI budget) the intake line shows. */}
+            {t.ai_brief ? (
+              <section aria-label="AI brief" className="flex-shrink-0 border-b adm-border bg-pink-100 px-4 py-2.5">
+                <p className="mb-1 text-[10px] font-semibold uppercase tracking-wide text-rose-700/70">AI brief</p>
+                <ul className="space-y-0.5 text-[12px] leading-snug text-rose-800">
+                  {t.ai_brief.split('\n').filter(Boolean).map((line) => <li key={line}>{line}</li>)}
+                </ul>
+              </section>
+            ) : t.ai_summary && (
               <p className="flex-shrink-0 border-b adm-border bg-pink-100 px-4 py-2 text-[12px] text-rose-700">
                 <span className="font-semibold">Tithi:</span> {t.ai_summary}
               </p>
@@ -478,7 +504,7 @@ export default function AdminSupportChat() {
                   {/* Quick replies — one scrollable row so they never steal the message area. */}
                   <div className="mb-2 flex gap-1.5 overflow-x-auto pb-0.5" style={{ scrollbarWidth: 'none' }}>
                     {QUICK_REPLIES.map((q) => (
-                      <button key={q.label} type="button" title={q.text} onClick={() => postReply(q.text)}
+                      <button key={q.label} type="button" title={q.text} onClick={() => insertQuickReply(q.text)}
                         disabled={reply.busy}
                         className="flex-shrink-0 whitespace-nowrap rounded-full bg-neutral-100 px-2 py-0.5 text-[11px] font-medium adm-t2 transition-colors hover:bg-[#FFE9DC] hover:text-maroon disabled:opacity-40">
                         {q.label}

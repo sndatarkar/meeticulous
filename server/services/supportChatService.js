@@ -97,6 +97,30 @@ async function listThreads({ userId, guestPhone } = {}) {
   return data || [];
 }
 
+// The participant's topic that is already with the team (waiting or assigned), if
+// any — a widget handoff adds to it instead of opening a second topic.
+async function findActiveThread({ userId } = {}) {
+  if (!userId) return null;
+  const { data } = await supabaseAdmin
+    .from('support_threads')
+    .select('*')
+    .eq('user_id', userId)
+    .in('status', ['waiting', 'assigned'])
+    .order('created_at', { ascending: false })
+    .limit(1);
+  return (data && data[0]) || null;
+}
+
+// Copy earlier turns into a thread in one insert (the widget transcript on handoff).
+// Keeps their original created_at; deliberately no unread bump and no broadcast —
+// these are history, not new messages. rows: [{ sender, sender_name, body, created_at }].
+async function importMessages(threadId, rows) {
+  if (!rows?.length) return;
+  const { error } = await supabaseAdmin.from('support_messages')
+    .insert(rows.map((r) => ({ thread_id: threadId, sender: r.sender, sender_name: r.sender_name || null, body: r.body, created_at: r.created_at })));
+  if (error) throw error;
+}
+
 const getThread = async (threadId) => {
   const { data } = await supabaseAdmin.from('support_threads').select('*').eq('id', threadId).maybeSingle();
   return data || null;
@@ -116,13 +140,52 @@ async function getOpenThread({ userId, guestPhone } = {}) {
   return (data && data[0]) || null;
 }
 
+// Private attachments (audit B11). Uploads live in the private `support` bucket and
+// a message stores `support://<threadId>/<key>`; every path that hands a message out
+// (listMessages, postMessage's return + broadcast) swaps that for a 1-hour signed URL,
+// one batched call per list. Legacy https:// attachments pass through untouched. A
+// signing failure yields null (no image), never the raw key.
+const SUPPORT_BUCKET = 'support';
+const ATTACHMENT_PREFIX = 'support://';
+const SIGN_TTL_S = 3600;
+const isPrivate = (u) => typeof u === 'string' && u.startsWith(ATTACHMENT_PREFIX);
+
+async function signAttachments(msgs) {
+  const keys = [...new Set(msgs.filter((m) => isPrivate(m?.attachment_url))
+    .map((m) => m.attachment_url.slice(ATTACHMENT_PREFIX.length)))];
+  if (!keys.length) return msgs;
+  let byKey = new Map();
+  try {
+    const { data, error } = await supabaseAdmin.storage.from(SUPPORT_BUCKET).createSignedUrls(keys, SIGN_TTL_S);
+    if (error) throw error;
+    byKey = new Map((data || []).map((d) => [d.path, d.signedUrl]));
+  } catch (e) {
+    console.error('support attachment signing failed', e.message);
+  }
+  return msgs.map((m) => (isPrivate(m?.attachment_url)
+    ? { ...m, attachment_url: byKey.get(m.attachment_url.slice(ATTACHMENT_PREFIX.length)) || null }
+    : m));
+}
+
+// One signed URL for a just-uploaded key (the composer's preview). null on failure.
+async function signedUrl(key) {
+  try {
+    const { data, error } = await supabaseAdmin.storage.from(SUPPORT_BUCKET).createSignedUrl(key, SIGN_TTL_S);
+    if (error) throw error;
+    return data?.signedUrl || null;
+  } catch (e) {
+    console.error('support attachment signing failed', e.message);
+    return null;
+  }
+}
+
 const listMessages = async (threadId) => {
   const { data } = await supabaseAdmin
     .from('support_messages')
     .select('*')
     .eq('thread_id', threadId)
     .order('created_at', { ascending: true });
-  return data || [];
+  return signAttachments(data || []);
 };
 
 // Has a human agent already replied on this thread? Guards the one-time auto-intro
@@ -220,8 +283,18 @@ async function postMessage({ threadId, sender, senderId, senderName, body, attac
   else if (sender === 'admin' || sender === 'bot') patch.user_unread = (thread?.user_unread || 0) + 1;
   await supabaseAdmin.from('support_threads').update(patch).eq('id', threadId);
 
-  await broadcast(threadId, 'message', msg);
-  return msg;
+  const [out] = await signAttachments([msg]);
+  await broadcast(threadId, 'message', out);
+  return out;
+}
+
+// The agent's AI brief (audit M11, services/supportBrief.js). Deliberately NOT
+// broadcast: the host's panel subscribes to the same thread channel. The admin pane's
+// 5s thread poll picks it up. Throws on error (the caller logs and moves on).
+async function setBrief(threadId, brief) {
+  const { error } = await supabaseAdmin.from('support_threads')
+    .update({ ai_brief: brief, ai_brief_at: new Date().toISOString() }).eq('id', threadId);
+  if (error) throw error;
 }
 
 // Status transitions. Each broadcasts a `status` event so open panels update live.
@@ -360,6 +433,7 @@ async function listQueue({ filter = 'waiting', adminId } = {}) {
 }
 
 module.exports = {
+  SUPPORT_BUCKET, ATTACHMENT_PREFIX, signedUrl, setBrief, findActiveThread, importMessages,
   refFrom, broadcast, createThread, getOrCreateOpenThread, getOpenThread, getThread, listThreads, listMessages,
   hasAdminMessage, setAgentName, setReasonCode, setRating,
   CATEGORIES, setSubjectIfEmpty, setCategory, getRecentUnratedResolved, hasHumanReply, alertReopen,
