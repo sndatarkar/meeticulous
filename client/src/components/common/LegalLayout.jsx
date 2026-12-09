@@ -16,6 +16,32 @@ import { ogCard } from '../../config/ogImages';
 // this ONE constant to shift the effective date across all the pages that import it.
 export const MARKETPLACE_EFFECTIVE = '7 August 2026';
 
+// '28 November 2026' → '2026-11-28' (the page's own "Last updated" text, so schema and
+// the visible date can never disagree). Locale-free; '' when it doesn't parse.
+const MONTHS = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'];
+export const legalIsoDate = (text) => {
+  const m = String(text || '').trim().match(/^(\d{1,2})\s+([A-Za-z]+)\s+(\d{4})$/);
+  const mi = m ? MONTHS.indexOf(m[2].toLowerCase()) : -1;
+  return mi < 0 ? '' : `${m[3]}-${String(mi + 1).padStart(2, '0')}-${m[1].padStart(2, '0')}`;
+};
+
+// WebPage node for a legal document: dateModified = its "Last updated" date.
+export const legalPageJsonLd = ({ title, url, description, updated }) => {
+  const iso = legalIsoDate(updated);
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'WebPage',
+    '@id': `${url}#webpage`,
+    url,
+    name: title,
+    ...(description ? { description } : {}),
+    ...(iso ? { dateModified: iso } : {}),
+    inLanguage: 'en-IN',
+    isPartOf: { '@id': `${SITE_URL}/#website` },
+    publisher: { '@id': `${SITE_URL}/#organization` },
+  };
+};
+
 export const Section = ({ title, children }) => (
   <section className="mb-7 last:mb-0">
     <h2 className="text-[15px] font-semibold mb-2 text-ink">{title}</h2>
@@ -47,19 +73,21 @@ export default function LegalLayout({
 }) {
   useDocumentMeta({ title: `${title} | Meeticulous` });
   const canonical = current ? `${SITE_URL}${current}` : undefined;
+  const metaDescription = description || `${title} for Meeticulous — the online appointment booking and scheduling platform.`;
 
   return (
     <div className="min-h-screen" style={{ background: "#F8FAFC" }}>
     <Seo
       title={`${title} | Meeticulous`}
-      description={description || `${title} for Meeticulous — the online appointment booking and scheduling platform.`}
+      description={metaDescription}
       canonical={canonical}
       image={current ? ogCard(current.replace(/^\//, '')) : undefined}
+      jsonLd={canonical ? legalPageJsonLd({ title, url: canonical, description: metaDescription, updated }) : undefined}
     />
     <div className="app-container py-8 sm:py-12">
       <div className="mx-auto max-w-2xl">
         <h1 className="text-2xl sm:text-3xl font-bold mb-1 text-ink">{title}</h1>
-        <p className="text-xs text-gray-400 mb-6">Last updated: {updated} &middot; Effective: {effective || updated}</p>
+        <p className="text-xs text-gray-400 mb-6">Last updated: <time dateTime={legalIsoDate(updated) || undefined}>{updated}</time> &middot; Effective: {effective || updated}</p>
 
         {/* Cross-links between the three documents */}
         <nav className="flex flex-wrap gap-2 mb-7" aria-label="Legal documents">
