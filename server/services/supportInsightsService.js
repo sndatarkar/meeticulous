@@ -69,7 +69,7 @@ async function computeInsights(days = 30) {
   const rows = [...(tq.error ? [] : tq.data || []), ...(eq.error ? [] : eq.data || [])];
 
   const total = rows.length;
-  const withReason = rows.filter((r) => r.reason_code && BY_CODE[r.reason_code]);
+  const withReason = rows.filter((r) => r.reason_code && r.reason_code !== 'auto_closed' && BY_CODE[r.reason_code]); // auto_closed isn't human-tagged: out of coverage/product maths
   const counts = {};
   withReason.forEach((r) => { counts[r.reason_code] = (counts[r.reason_code] || 0) + 1; });
 

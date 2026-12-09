@@ -219,6 +219,10 @@ async function postHostMessage(thread, req) {
       thread.status = 'bot';
     }
   }
+  // The host spoke: re-arm the silent-chat nudge (audit M6). Best-effort, off the reply path.
+  if (thread.nudged_at) {
+    Promise.resolve().then(() => chat.stampThread(thread.id, { nudged_at: null })).catch(() => {});
+  }
   const msg = await chat.postMessage({
     threadId: thread.id, sender: 'user',
     senderId: req.user?.id, senderName: req.user?.name,
