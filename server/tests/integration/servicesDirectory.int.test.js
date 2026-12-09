@@ -183,6 +183,25 @@ describe('GET /api/services-directory/:profession', () => {
     expect(supabaseAdmin.from).toHaveBeenCalledTimes(3); // profession lookup + services + hosts, once total (cache serves the 2nd request)
   });
 
+  test.each([
+    [['a', 'b', 'c'], [], true],
+    [['a', 'b', 'c'], ['c'], false], // internal (team/demo) hosts don't count toward the threshold
+  ])('indexable only with >=3 real hosts (SEO-002): hosts %j internal %j -> %s', async (ids, internalIds, indexable) => {
+    const prof = { slug: 'photographer', label: 'Photographer', group_label: 'Creative' };
+    const services = [{ name: 'Wedding Photography', slug: 'wedding-photography', description: null, icon: null }];
+    supabaseAdmin.from
+      .mockReturnValueOnce({ select: jest.fn().mockReturnThis(), eq: jest.fn().mockReturnThis(), maybeSingle: jest.fn().mockResolvedValue({ data: prof, error: null }) })
+      .mockReturnValueOnce(awaitable({ data: services, error: null }))
+      .mockReturnValueOnce(awaitable({ data: ids.map((id) => ({ id, username: id })), error: null }))
+      .mockReturnValueOnce(awaitable({ data: internalIds.map((host_id) => ({ host_id })), error: null }));
+
+    const res = await request(app).get('/api/services-directory/photographer');
+
+    expect(res.status).toBe(200);
+    expect(res.body.hosts).toHaveLength(3);
+    expect(res.body.indexable).toBe(indexable);
+  });
+
   test('a cached notFound marker keeps returning 404 without re-querying', async () => {
     supabaseAdmin.from
       .mockReturnValueOnce({ select: jest.fn().mockReturnThis(), eq: jest.fn().mockReturnThis(), maybeSingle: jest.fn().mockResolvedValue({ data: null, error: null }) });

@@ -17,9 +17,9 @@ const Shell = ({ children }) => (
       subtitle="Reset it with a 6-digit code sent to your email — you’ll be back in under a minute."
       points={["Secure reset", "Code expires in 10 min", "Prefer Google? Just log in"]}
     />
-    <main className="relative z-10 flex flex-col items-center justify-center overflow-y-auto px-5 py-4">
+    <div className="relative z-10 flex flex-col items-center justify-center overflow-y-auto px-5 py-4">
       <div className="w-full max-w-md p-6 sm:p-8">{children}</div>
-    </main>
+    </div>
   </div>
 );
 

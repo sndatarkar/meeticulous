@@ -23,16 +23,6 @@
   src: url('/fonts/bricolage-grotesque-latin-var.woff2') format('woff2');
 }
 
-/* Plus Jakarta Sans — legacy, no longer a site font (an unused @font-face
-   downloads nothing). Variable font: one file covers weights 400–800. */
-@font-face {
-  font-family: 'Plus Jakarta Sans';
-  font-style: normal;
-  font-weight: 400 800;
-  font-display: swap;
-  src: url('/fonts/plus-jakarta-sans-latin-var.woff2') format('woff2');
-}
-
 /* Poppins — static weights (body, UI, card titles, admin). */
 @font-face {
   font-family: 'Poppins';
@@ -65,7 +55,7 @@
 
 /* Metric-matched fallbacks. With critical CSS inlined, the prerendered page paints
  * BEFORE the webfonts land, so the swap re-flowed text (CLS ~0.11 on mobile
- * Lighthouse). These local faces are scaled to Poppins / Plus Jakarta Sans metrics
+ * Lighthouse). These local faces are scaled to Poppins / Bricolage Grotesque metrics
  * (size-adjust from avg lowercase advance vs Arial; overrides from hhea), so the
  * swap is near-invisible. Recompute if the webfont files change. */
 @font-face {
@@ -84,14 +74,6 @@
   size-adjust: 105.43%;
   ascent-override: 88.21%;
   descent-override: 25.61%;
-  line-gap-override: 0%;
-}
-@font-face {
-  font-family: 'Plus Jakarta Sans Fallback';
-  src: local('Arial'), local('Helvetica'), local('Liberation Sans'), local('Arimo'), local('Roboto');
-  size-adjust: 106.05%;
-  ascent-override: 97.88%;
-  descent-override: 20.93%;
   line-gap-override: 0%;
 }
 

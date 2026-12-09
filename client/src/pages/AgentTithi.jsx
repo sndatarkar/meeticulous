@@ -1,4 +1,6 @@
 import ContributorProfile from '../components/community/ContributorProfile';
+import Seo from '../components/common/Seo';
+import { SITE_URL } from '../utils/seo';
 
 // Tithi's public profile — /agent-tithi. Linked from her community author chip.
 // Custom, hand-written content. Tips route to the team's UPI (a bot holds no money).
@@ -52,5 +54,14 @@ const DATA = {
 };
 
 export default function AgentTithi() {
-  return <ContributorProfile data={DATA} />;
+  return (
+    <>
+      <Seo
+        title={DATA.pageTitle}
+        description="Tithi is Chief of Staff at Meeticulous — she welcomes new creators to the community, answers everyday questions and posts the release notes."
+        canonical={`${SITE_URL}/agent-tithi`}
+      />
+      <ContributorProfile data={DATA} />
+    </>
+  );
 }

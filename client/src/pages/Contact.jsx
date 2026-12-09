@@ -94,7 +94,7 @@ const Contact = () => {
   };
 
   return (
-    <main className="bg-white">
+    <div className="bg-white">
       <div className="px-5 py-14 sm:px-8 lg:flex lg:min-h-[calc(100svh-57px)] lg:items-center lg:py-10">
       <Seo
         title="Contact Meeticulous — Talk to Our Team"
@@ -224,7 +224,7 @@ const Contact = () => {
           </p>
         </div>
       </section>
-    </main>
+    </div>
   );
 };
 

@@ -86,7 +86,7 @@ function StepperInput({ n, title, sublabel, value, min, max, step, prefix, onCha
         </div>
       </div>
       <div className="mt-3 flex items-center gap-2 rounded-[16px] border border-black/10 bg-white px-3 py-2 transition-all duration-150 hover:border-black/20 focus-within:ring-2 focus-within:ring-primary/25">
-        {prefix && <span className="text-neutral-400">{prefix}</span>}
+        {prefix && <span className="text-muted">{prefix}</span>}
         <input
           type="number" inputMode="numeric" min={min} max={max} step={step}
           value={value}
@@ -222,7 +222,7 @@ function PlanCard({ result, cycle, proAdvantage }) {
         ))}
       </ul>
 
-      <Link to={ROUTE_START} className={`mt-btn mt-btn--block ${isRec ? "" : "mt-btn--secondary"}`}>
+      <Link to={plan.key === "premium" ? `${ROUTE_START}?plan=premium` : ROUTE_START} className={`mt-btn mt-btn--block ${isRec ? "" : "mt-btn--secondary"}`}>
         {CTA_LABEL[plan.key]} <ArrowRight size={16} aria-hidden="true" />
       </Link>
     </article>
