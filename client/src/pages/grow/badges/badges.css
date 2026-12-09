@@ -42,9 +42,10 @@
   position: relative; overflow: hidden; isolation: isolate;
   display: flex; flex-direction: column; align-items: center; text-align: center;
   border-radius: 24px; border: 1px solid var(--pink-200); background: var(--mt-white); color: inherit; text-decoration: none;
-  transition: transform 200ms cubic-bezier(.2,.8,.2,1);
+  transition: background-color 160ms var(--ease-out);
 }
-@media (hover: hover) { .bdg-card:hover { transform: translateY(-3px); text-decoration: none; } }
+/* Dashboard rule: hover tints, never moves. */
+.bdg-card:hover { background-color: var(--pink-50); text-decoration: none; }
 .bdg-card--earned {
   border-color: color-mix(in srgb, var(--mt-marigold) 60%, var(--pink-200));
   background: radial-gradient(120% 70% at 50% 0%, color-mix(in srgb, var(--mt-marigold) 26%, transparent), transparent 70%), var(--mt-white);
