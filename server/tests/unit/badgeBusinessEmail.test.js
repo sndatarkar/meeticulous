@@ -39,7 +39,7 @@ jest.mock('../../utils/otpStore', () => ({
   verify: (...a) => mockOtp.verify(...a),
 }));
 const mockSend = jest.fn();
-jest.mock('../../utils/sendEmail', () => (...a) => mockSend(...a));
+jest.mock('../../services/email/communicationEngine', () => ({ send: (...a) => mockSend(...a) }));
 const mockEvaluate = jest.fn();
 jest.mock('../../services/badgeEngine', () => ({
   ...jest.requireActual('../../services/badgeEngine'),
@@ -63,7 +63,7 @@ beforeEach(() => {
   state.award = { assigned_at: '2026-12-09T10:00:00Z' };
   mockOtp.set.mockReset().mockResolvedValue({ ok: true });
   mockOtp.verify.mockReset().mockResolvedValue({ valid: true });
-  mockSend.mockReset().mockResolvedValue({});
+  mockSend.mockReset().mockResolvedValue({ ok: true });
   mockEvaluate.mockReset().mockResolvedValue({});
   mockMx.mockReset().mockResolvedValue([{ exchange: 'mx.ashaphysio.in', priority: 10 }]);
 });
@@ -132,7 +132,8 @@ describe('POST /badges/business-email/send', () => {
     expect(code).toMatch(/^[A-HJKMNP-Z2-9]{6}$/);
     expect(type).toBe('business_email');
     expect(mockSend.mock.calls[0][0].to).toBe('asha@ashaphysio.in');
-    expect(mockSend.mock.calls[0][0].subject).toContain(code);
+    expect(mockSend.mock.calls[0][0]).toMatchObject({ event: 'BOOKING_OTP', immediate: true });
+    expect(mockSend.mock.calls[0][0].data.otp.replace(/ /g, '')).toBe(code);
   });
 
   test('send cap from otpStore → 429', async () => {

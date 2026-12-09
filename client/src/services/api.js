@@ -480,6 +480,9 @@ export const getMyProfileViews = ()              => API.get('/host/profile-views
 // are REMOVED from the payload, not hidden). Money (Revenue) is ungated.
 // Grow → Badges: the host's badges + progress.
 export const getMyBadges = () => API.get('/vendor/badges');
+// Badges v2: business email verified by a 6-character code (never a login).
+export const sendBusinessEmailCode = (email) => API.post('/vendor/badges/business-email/send', { email });
+export const verifyBusinessEmailCode = (email, code) => API.post('/vendor/badges/business-email/verify', { email, code });
 export const getIntelligenceOverview = (params) => API.get('/vendor/intelligence/overview', { params });
 export const getIntelligenceAudience = (params) => API.get('/vendor/intelligence/audience', { params });
 export const getIntelligenceDemand   = (params) => API.get('/vendor/intelligence/demand', { params });
