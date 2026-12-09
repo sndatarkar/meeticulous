@@ -23,6 +23,7 @@ import {
   LogIn, CalendarClock, Share2,
 } from 'lucide-react';
 import Seo from '../../components/common/Seo';
+import PageByline from '../../components/common/PageByline';
 import { ogCard } from '../../config/ogImages';
 import { SITE_URL, comparisonGraphJsonLd } from '../../utils/seo';
 import useUtm from '../../hooks/useUtm';
@@ -502,6 +503,7 @@ export default function AcuityAlternative() {
       )}
 
       {/* ═══════════ 9 · FAQ ═══════════ */}
+      <PageByline className="" />
       <section id="faq" className="scroll-mt-20 px-5 py-20 sm:px-8 lg:py-28">
         <div className="mx-auto max-w-3xl">
           <h2 className={H2}>Acuity Scheduling questions, <span className="text-primary-cta">answered</span></h2>

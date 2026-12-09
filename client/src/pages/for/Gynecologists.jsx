@@ -48,6 +48,7 @@ import ToolLogo from './toolLogos';
 import razorpayLogo from '../enterprise-v2/assets/logo/razorpay.png';
 import OperatorCredit from '../../components/common/OperatorCredit';
 import PageGuides from '../../components/common/PageGuides';
+import PageByline from '../../components/common/PageByline';
 import ForFaqIntro from '../../components/common/ForFaqIntro';
 
 const START = '/become-a-host';
@@ -231,8 +232,8 @@ export default function Gynecologists() {
 
   const canonical = `${SITE_URL}/for/gynecologists`;
   const seo = {
-    title: 'Appointment Booking Software for Gynecologists & OB-GYNs | Meeticulous',
-    description: 'Meeticulous is appointment booking software for gynecologists and OB-GYN clinics in India. Let patients book consultations and antenatal visits online — private, fees collected upfront, WhatsApp reminders, 0% commission on Pro. Start free.',
+    title: 'Appointment Booking for Gynecologists | Meeticulous',
+    description: 'Appointment booking software for gynecologists and OB-GYN clinics in India. Patients book consultations and antenatal visits online. 0% commission on Pro.',
     keywords: 'appointment booking software for gynecologists, OB-GYN clinic scheduling software india, book gynaecologist appointment online, antenatal appointment booking, women health clinic booking page, gynecology appointment system',
     ogTitle: 'A Calm, Private Way to Book Your Women’s-Health Clinic',
     ogDescription: 'Patients book gynaecology and antenatal visits, pay upfront over UPI and get gentle WhatsApp reminders — privately and automatically. A calm booking page for OB-GYN clinics in India. Free forever, no card required.',
@@ -603,6 +604,7 @@ export default function Gynecologists() {
       </section>
 
       {/* ═══════════════ 12 · FAQ (two-column) ═══════════════ */}
+      <PageByline />
       <PageGuides />
 
       <section id="faq" className="px-5 py-20 sm:px-8 lg:py-28" style={{ background: 'var(--ca-cream)' }}>

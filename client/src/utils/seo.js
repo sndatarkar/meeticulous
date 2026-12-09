@@ -14,6 +14,8 @@
 // (Vercel) through; falls back to the apex so previews still emit sane tags.
 export const SITE_URL = 'https://meeticulous.com';
 
+import { FOUNDER, reviewedOn } from '../data/pageReviews.js';
+
 const trimSlash = (s) => String(s || '').replace(/\/+$/, '');
 const truncate = (s, n = 160) => {
   const str = String(s || '').trim();
@@ -937,9 +939,11 @@ export const collectionPageJsonLd = ({ name, description, url, siteUrl = SITE_UR
 };
 
 // FAQPage from [{ q, a }]. `a` may contain plain text; strip to a safe string.
-export const faqJsonLd = ({ faqs = [] } = {}) => ({
+// `reviewedUrl` (opt-in): add the founder byline — only on pages that render <PageByline />.
+export const faqJsonLd = ({ faqs = [], reviewedUrl } = {}) => ({
   '@context': 'https://schema.org',
   '@type': 'FAQPage',
+  ...(reviewedUrl ? inlineByline(trimSlash(SITE_URL), reviewedUrl) : {}),
   mainEntity: (faqs || [])
     .filter((f) => f && f.q && f.a)
     .map((f) => ({
@@ -966,6 +970,32 @@ const orgNode = (site) => ({
   contactPoint: ORG_CONTACT_POINT,
   ...(ORG_SAME_AS.length ? { sameAs: ORG_SAME_AS } : {}),
 });
+
+// Founder byline (audit M-1) for /features, /compare, /for, /glossary and /help.
+// `page` spreads into the page's own WebPage-type node; `person` is the founder's
+// Person node, with the same @id as his host profile (/sndatarkar) so both pages
+// describe one entity. Pages that use this MUST render <PageByline /> so the
+// schema matches what a reader sees. Date: data/pageReviews.js (never bulk-bumped).
+export const reviewByline = (site, pageUrl, date = reviewedOn(pageUrl)) => {
+  const personId = `${site}${FOUNDER.path}#person`;
+  return {
+    page: { author: { '@id': personId }, reviewedBy: { '@id': personId }, lastReviewed: date, dateModified: date },
+    person: {
+      '@type': 'Person',
+      '@id': personId,
+      name: FOUNDER.name,
+      jobTitle: FOUNDER.jobTitle,
+      url: `${site}${FOUNDER.path}`,
+      worksFor: { '@id': `${site}/#organization` },
+      sameAs: FOUNDER.sameAs,
+    },
+  };
+};
+// Same facts for a standalone (non-@graph) node: the Person is inlined.
+const inlineByline = (site, pageUrl, date) => {
+  const { page, person } = reviewByline(site, pageUrl, date);
+  return { ...page, author: person };
+};
 
 /**
  * articleGraphJsonLd — the ONE structured-data object an article page emits.
@@ -1130,9 +1160,11 @@ export const professionGraphJsonLd = ({
     breadcrumb: `${pageUrl}#breadcrumb`,
   };
 
+  const byline = reviewByline(site, pageUrl);
   const graph = [
     { '@type': 'WebSite', '@id': id.website, url: `${site}/`, name: 'Meeticulous', publisher: { '@id': id.org }, inLanguage: 'en-IN' },
     orgNode(site),
+    byline.person,
     {
       '@type': 'WebPage',
       '@id': id.webpage,
@@ -1143,6 +1175,7 @@ export const professionGraphJsonLd = ({
       breadcrumb: { '@id': id.breadcrumb },
       primaryImageOfPage: image ? { '@type': 'ImageObject', url: image } : undefined,
       inLanguage: 'en-IN',
+      ...byline.page,
       // Answer-engine hint: the headline + FAQ are the spoken-answer candidates.
       speakable: { '@type': 'SpeakableSpecification', cssSelector: ['h1', '#faq'] },
     },
@@ -1238,9 +1271,11 @@ export const comparisonGraphJsonLd = ({
     breadcrumb: `${pageUrl}#breadcrumb`,
   };
 
+  const byline = reviewByline(site, pageUrl);
   const graph = [
     { '@type': 'WebSite', '@id': id.website, url: `${site}/`, name: 'Meeticulous', publisher: { '@id': id.org }, inLanguage: 'en-IN' },
     orgNode(site),
+    byline.person,
     {
       '@type': 'WebPage',
       '@id': id.webpage,
@@ -1250,6 +1285,7 @@ export const comparisonGraphJsonLd = ({
       isPartOf: { '@id': id.website },
       breadcrumb: { '@id': id.breadcrumb },
       inLanguage: 'en-IN',
+      ...byline.page,
       // Answer-engine hint: the headline + FAQ are the spoken-answer candidates.
       speakable: { '@type': 'SpeakableSpecification', cssSelector: ['h1', '#faq'] },
     },
@@ -1385,6 +1421,7 @@ export const definedTermSetJsonLd = ({ siteUrl = SITE_URL, url = '/glossary', na
     '@type': 'DefinedTermSet',
     '@id': `${setUrl}#termset`,
     name,
+    ...inlineByline(site, setUrl),
     description: description || undefined,
     url: setUrl,
     hasDefinedTerm: (terms || [])
@@ -1413,11 +1450,13 @@ export const glossaryTermJsonLd = ({ siteUrl = SITE_URL, slug, term, definition,
     term: `${pageUrl}#term`,
     breadcrumb: `${pageUrl}#breadcrumb`,
   };
+  const byline = reviewByline(site, pageUrl);
   return {
     '@context': 'https://schema.org',
     '@graph': [
       { '@type': 'WebSite', '@id': id.website, url: `${site}/`, name: 'Meeticulous', publisher: { '@id': id.org }, inLanguage: 'en-IN' },
       orgNode(site),
+      byline.person,
       {
         '@type': 'WebPage',
         '@id': id.webpage,
@@ -1427,6 +1466,7 @@ export const glossaryTermJsonLd = ({ siteUrl = SITE_URL, slug, term, definition,
         isPartOf: { '@id': id.website },
         breadcrumb: { '@id': id.breadcrumb },
         inLanguage: 'en-IN',
+        ...byline.page,
         speakable: { '@type': 'SpeakableSpecification', cssSelector: ['h1', '#definition'] },
         mainEntity: { '@id': id.term },
       },
