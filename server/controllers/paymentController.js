@@ -287,7 +287,7 @@ const verifyPayment = async (req, res) => {
     const { booking_id, razorpay_payment_id, razorpay_order_id, razorpay_signature } = req.body;
 
     // Verify the order_id matches what we stored (replay attack prevention)
-    const VERIFY_BASE_COLS = "razorpay_order_id, payment_status, commission_applied, commission_gst, platform_fee_amount, platform_fee_gst, customer_total, meeting_link, scheduled_at, guest_name, guest_email, notes, host_id, service_id, billing_details, services(price, title, duration, meeting_mode)";
+    const VERIFY_BASE_COLS = "razorpay_order_id, payment_status, commission_applied, commission_gst, platform_fee_amount, platform_fee_gst, customer_total, meeting_link, scheduled_at, guest_name, guest_email, guest_phone, notes, host_id, service_id, billing_details, services(price, title, duration, meeting_mode)";
     let { data: booking, error: verifySelErr } = await supabaseAdmin
       .from("bookings")
       .select(`${VERIFY_BASE_COLS}, service_price, discount_amount, platform_fee_gross`)
@@ -413,6 +413,8 @@ const verifyPayment = async (req, res) => {
         value: Number(booking.customer_total) || 0,
         currency: "INR",
         email: booking.guest_email,
+        phone: booking.guest_phone,
+        name: booking.guest_name,
         req,                                    // EMQ match keys: IP/UA/fbp/fbc
         eventId: razorpay_payment_id,           // de-dupe vs browser pixel
         gaClientId: req.body?.ga_client_id,     // browser _ga id if client forwarded it

@@ -120,3 +120,26 @@ describe('ga4ClientId', () => {
     expect(a).toMatch(/^\d+\.\d+$/);         // GA client_id shape
   });
 });
+
+describe('buildMetaUserData (EMQ name + country keys)', () => {
+  const h = (v) => crypto.createHash('sha256').update(v).digest('hex');
+  test('splits name into hashed fn/ln, letters only', () => {
+    const ud = _internal.buildMetaUserData({ name: '  Priya  Sharma-Rao ' });
+    expect(ud.fn).toEqual([h('priya')]);
+    expect(ud.ln).toEqual([h('sharmarao')]);
+  });
+  test('single-word name → fn only; no name → no fn/ln', () => {
+    expect(_internal.buildMetaUserData({ name: 'Durga' }).ln).toBeUndefined();
+    expect(_internal.buildMetaUserData({}).fn).toBeUndefined();
+  });
+  test('always sends hashed country "in"; raw ip/ua/fbp stay raw', () => {
+    const ud = _internal.buildMetaUserData({ ip: '1.2.3.4', fbp: 'fb.1.1.2' });
+    expect(ud.country).toEqual([h('in')]);
+    expect(ud.client_ip_address).toBe('1.2.3.4');
+    expect(ud.fbp).toBe('fb.1.1.2');
+  });
+  test('hashes phone in 91-prefixed digits form; drops unusable phone', () => {
+    expect(_internal.buildMetaUserData({ phone: '98765 43210' }).ph).toEqual([h('919876543210')]);
+    expect(_internal.buildMetaUserData({ phone: '---' }).ph).toBeUndefined();
+  });
+});
