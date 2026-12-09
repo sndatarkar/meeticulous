@@ -6,9 +6,11 @@ jest.mock('../../services/supportChatService', () => ({
   hasAdminMessage: jest.fn(), postMessage: jest.fn(),
 }));
 jest.mock('../../services/supportContextService', () => ({ getSupportContext: jest.fn() }));
+jest.mock('../../services/supportBrief', () => ({ refreshBrief: jest.fn(() => Promise.resolve('brief')) }));
 
 const chat = require('../../services/supportChatService');
 const context = require('../../services/supportContextService');
+const brief = require('../../services/supportBrief');
 const { assign } = require('../../controllers/supportAdminController');
 
 const thread = { id: 't1', reference: 'SUP-1', user_id: 'u1', participant_type: 'host', guest_phone: null };
@@ -59,4 +61,26 @@ test('unmapped admin appears as the generic team name', async () => {
   await assign(req('stranger@example.com'), res);
   expect(chat.setAgentName).toHaveBeenCalledWith('t1', 'Support Team');
   expect(chat.postMessage.mock.calls[0][0].senderName).toBe('Support Team');
+});
+
+describe('AI brief (P1b, audit M11)', () => {
+  const flush = () => new Promise((r) => setImmediate(r));
+  test('assign triggers a brief refresh after responding', async () => {
+    chat.hasAdminMessage.mockResolvedValue(true);
+    const res = mkRes();
+    await assign(req('durga@meeticulous.com'), res);
+    await flush();
+    expect(res.json).toHaveBeenCalled();
+    expect(brief.refreshBrief).toHaveBeenCalledWith(expect.objectContaining({ id: 't1' }));
+  });
+
+  test('a brief failure never fails the assign', async () => {
+    chat.hasAdminMessage.mockResolvedValue(true);
+    brief.refreshBrief.mockRejectedValueOnce(new Error('boom'));
+    const res = mkRes();
+    await assign(req('durga@meeticulous.com'), res);
+    await flush();
+    expect(res.status).not.toHaveBeenCalled();
+    expect(res.json).toHaveBeenCalledWith({ thread: expect.objectContaining({ status: 'assigned' }) });
+  });
 });

@@ -71,6 +71,31 @@ describe('AdminSupportChat', () => {
     await waitFor(() => expect(screen.getByText('On it — checking now')).toBeInTheDocument());
   });
 
+  // Audit M11: the AI brief, once written, replaces the raw intake line.
+  it('shows the AI brief card when the thread has one, the intake line otherwise', async () => {
+    const api = await import('../services/api');
+    api.adminGetSupportThread.mockImplementationOnce(() => Promise.resolve({ data: {
+      thread: { id: 't1', reference: 'SUP-ABC123', status: 'assigned', participant_type: 'host', ai_summary: 'payout late',
+        ai_brief: ['Issue: payout late', 'Tithi tried: explained T+2', 'Account: KYC approved', 'They want: payout released'].join(String.fromCharCode(10)) },
+      messages: [{ id: 'm1', sender: 'user', sender_name: 'Riya', body: 'My payout is late', created_at: '2026-08-25T10:00:00Z' }],
+    } }));
+    await openThread();
+    const card = await screen.findByLabelText('AI brief');
+    expect(card.textContent).toContain('Tithi tried: explained T+2');
+    expect(screen.queryByText('payout late', { exact: true })).not.toBeInTheDocument();
+  });
+
+  it('falls back to the intake line when there is no brief', async () => {
+    const api = await import('../services/api');
+    api.adminGetSupportThread.mockImplementationOnce(() => Promise.resolve({ data: {
+      thread: { id: 't1', reference: 'SUP-ABC123', status: 'waiting', participant_type: 'host', ai_summary: 'payout late' },
+      messages: [{ id: 'm1', sender: 'user', sender_name: 'Riya', body: 'My payout is late', created_at: '2026-08-25T10:00:00Z' }],
+    } }));
+    await openThread();
+    await screen.findByText('payout late');
+    expect(screen.queryByLabelText('AI brief')).not.toBeInTheDocument();
+  });
+
   // Audit M8: a misclick must never send a canned line mid-issue — chips insert.
   it('a quick reply inserts into the composer and does not send', async () => {
     await claimThread();

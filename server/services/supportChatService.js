@@ -264,6 +264,15 @@ async function postMessage({ threadId, sender, senderId, senderName, body, attac
   return out;
 }
 
+// The agent's AI brief (audit M11, services/supportBrief.js). Deliberately NOT
+// broadcast: the host's panel subscribes to the same thread channel. The admin pane's
+// 5s thread poll picks it up. Throws on error (the caller logs and moves on).
+async function setBrief(threadId, brief) {
+  const { error } = await supabaseAdmin.from('support_threads')
+    .update({ ai_brief: brief, ai_brief_at: new Date().toISOString() }).eq('id', threadId);
+  if (error) throw error;
+}
+
 // Status transitions. Each broadcasts a `status` event so open panels update live.
 async function setStatus(threadId, status, extra = {}) {
   const patch = { status, updated_at: new Date().toISOString(), ...extra };
@@ -400,7 +409,7 @@ async function listQueue({ filter = 'waiting', adminId } = {}) {
 }
 
 module.exports = {
-  SUPPORT_BUCKET, ATTACHMENT_PREFIX, signedUrl,
+  SUPPORT_BUCKET, ATTACHMENT_PREFIX, signedUrl, setBrief,
   refFrom, broadcast, createThread, getOrCreateOpenThread, getOpenThread, getThread, listThreads, listMessages,
   hasAdminMessage, setAgentName, setReasonCode, setRating,
   CATEGORIES, setSubjectIfEmpty, setCategory, getRecentUnratedResolved, hasHumanReply, alertReopen,
