@@ -21,11 +21,11 @@ const CLOSE_MIN = 5 * hours.BUSINESS_DAY_MIN;
 const NUDGE = "Still need help with this? Just reply here and we'll pick it up.";
 const CLOSE_NOTE = 'Closed after 5 business days without a reply — send a message any time to reopen.';
 
-let schemaOk = null; // cached per process
-const _resetSchemaCache = () => { schemaOk = null; };
+let schemaOk = false; // only SUCCESS is cached; a failed probe re-runs next hour (one cheap query)
+const _resetSchemaCache = () => { schemaOk = false; };
 
 async function hasSchema() {
-  if (schemaOk === null) {
+  if (!schemaOk) {
     const { error } = await supabaseAdmin.from('support_threads').select('nudged_at').limit(0);
     schemaOk = !error;
   }
@@ -33,22 +33,29 @@ async function hasSchema() {
 }
 
 async function run({ now = new Date() } = {}) {
-  if (!hours.holidaysLoaded()) return 'holidays_not_loaded';
-  if (!(await hasSchema())) return 'schema';
+  if (!hours.holidaysLoaded()) return { skipped: 'holidays_not_loaded' };
+  if (!(await hasSchema())) return { skipped: 'schema' };
 
   const { data: threads, error } = await supabaseAdmin
     .from('support_threads')
     .select('id, reference, user_id, guest_phone, participant_type, agent_name, nudged_at')
     .eq('status', 'assigned');
-  if (error || !threads?.length) return { nudged: 0, closed: 0 };
+  if (error) return { skipped: 'query_failed' };
+  if (!threads?.length) return { nudged: 0, closed: 0 };
 
   // One query for all threads, newest first: first hit per sender kind is the latest.
-  const { data: msgs } = await supabaseAdmin
+  // ponytail: bounded to 14 calendar days. 5 business days is at most ~9 calendar days
+  // (weekend + holidays aside), so a thread whose newest agent turn is older was already
+  // past close and handled; no admin turn in the window => skipped below.
+  const since = new Date(now.getTime() - 14 * 86400000).toISOString();
+  const { data: msgs, error: msgErr } = await supabaseAdmin
     .from('support_messages')
     .select('thread_id, sender, body, created_at')
     .in('thread_id', threads.map((t) => t.id))
     .in('sender', ['user', 'admin'])
+    .gte('created_at', since)
     .order('created_at', { ascending: false });
+  if (msgErr) return { skipped: 'query_failed' };
   const last = {};
   for (const m of msgs || []) {
     const l = (last[m.thread_id] ||= {});
@@ -61,21 +68,29 @@ async function run({ now = new Date() } = {}) {
   for (const t of threads) {
     try {
       const { user, admin } = last[t.id] || {};
-      if (!admin || (user && Date.parse(user) > Date.parse(admin))) continue; // host spoke last / intro only
+      if (!admin || (user && Date.parse(user) >= Date.parse(admin))) continue; // host spoke last (tie = host) / intro only
       const mins = hours.businessMinutesBetween(new Date(admin), now);
 
       if (mins >= CLOSE_MIN) { // close first: a thread past 5 days closes even if never nudged
-        if (!(await chat.setStatus(t.id, 'resolved', {}, ['assigned']))) continue;
+        // One guarded write carries status + stamps + reason, so a half-closed thread can't exist.
+        const iso = now.toISOString();
+        if (!(await chat.setStatus(t.id, 'resolved',
+          { resolved_at: iso, auto_closed_at: iso, reason_code: 'auto_closed' }, ['assigned']))) continue;
         closed++;
-        await chat.setReasonCode(t.id, 'auto_closed');
-        await chat.postMessage({ threadId: t.id, sender: 'system', body: CLOSE_NOTE });
-        await chat.stampThread(t.id, { resolved_at: now.toISOString(), auto_closed_at: now.toISOString() });
-        notify.notifyHostResolved(t);
+        // Independent best-effort steps: a failed note must not stop the notification, or vice versa.
+        await chat.postMessage({ threadId: t.id, sender: 'system', body: CLOSE_NOTE })
+          .catch((e) => console.warn('[support-auto-close] close note failed:', t.id, e.message));
+        Promise.resolve().then(() => notify.notifyHostResolved(t)).catch(() => {});
       } else if (mins >= NUDGE_MIN && !t.nudged_at) {
+        // Claim BEFORE posting: only the run that wins this write nudges, and an error
+        // means no post, so a failing claim can never loop a nudge every hour.
+        const { data: won, error: claimErr } = await supabaseAdmin.from('support_threads')
+          .update({ nudged_at: now.toISOString() }).eq('id', t.id).eq('status', 'assigned')
+          .is('nudged_at', null).select('id');
+        if (claimErr || !won?.length) continue;
         const msg = await chat.postMessage({ threadId: t.id, sender: 'bot', body: NUDGE });
-        await supabaseAdmin.from('support_threads').update({ nudged_at: now.toISOString() }).eq('id', t.id);
         nudged++;
-        notify.notifyHostOfReply(t, msg);
+        Promise.resolve().then(() => notify.notifyHostOfReply(t, msg)).catch(() => {});
       }
     } catch (e) {
       console.warn('[support-auto-close] thread skipped:', t.id, e.message);
