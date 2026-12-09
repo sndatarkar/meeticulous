@@ -238,3 +238,55 @@ describe('reopen helpers (P1a)', () => {
     expect(sendEmail).not.toHaveBeenCalled();
   });
 });
+
+describe('private attachments (P1b)', () => {
+  const createSignedUrls = jest.fn();
+  beforeEach(() => {
+    createSignedUrls.mockReset();
+    supabaseAdmin.storage = { from: jest.fn(() => ({ createSignedUrls, createSignedUrl: jest.fn() })) };
+  });
+
+  test('listMessages signs support:// urls in one batch and leaves https ones alone', async () => {
+    supabaseAdmin.from.mockReturnValueOnce(makeChain({ data: [
+      { id: 'a', attachment_url: 'support://t1/1_a.png' },
+      { id: 'b', attachment_url: 'https://old.test/legacy.png' },
+      { id: 'c', attachment_url: null, body: 'hi' },
+      { id: 'd', attachment_url: 'support://t1/2_d.png' },
+    ] }));
+    createSignedUrls.mockResolvedValue({ data: [
+      { path: 't1/1_a.png', signedUrl: 'https://s/a' }, { path: 't1/2_d.png', signedUrl: 'https://s/d' },
+    ], error: null });
+    const out = await chat.listMessages('t1');
+    expect(supabaseAdmin.storage.from).toHaveBeenCalledWith('support');
+    expect(createSignedUrls).toHaveBeenCalledTimes(1);
+    expect(createSignedUrls).toHaveBeenCalledWith(['t1/1_a.png', 't1/2_d.png'], 3600);
+    expect(out.map((m) => m.attachment_url)).toEqual(['https://s/a', 'https://old.test/legacy.png', null, 'https://s/d']);
+  });
+
+  test('listMessages without private attachments never calls storage', async () => {
+    supabaseAdmin.from.mockReturnValueOnce(makeChain({ data: [{ id: 'c', body: 'hi' }] }));
+    await chat.listMessages('t1');
+    expect(createSignedUrls).not.toHaveBeenCalled();
+  });
+
+  test('a signing failure never leaks the raw support:// form', async () => {
+    supabaseAdmin.from.mockReturnValueOnce(makeChain({ data: [{ id: 'a', attachment_url: 'support://t1/1_a.png' }] }));
+    createSignedUrls.mockResolvedValue({ data: null, error: new Error('no bucket') });
+    const out = await chat.listMessages('t1');
+    expect(out[0].attachment_url).toBeNull();
+  });
+
+  test('postMessage stores the raw path but returns and broadcasts the signed url', async () => {
+    const insertChain = makeChain({ data: { id: 'm9', thread_id: 't1', sender: 'user', attachment_url: 'support://t1/1_a.png', created_at: 'x' } });
+    supabaseAdmin.from
+      .mockReturnValueOnce(insertChain)
+      .mockReturnValueOnce(makeChain({ data: { id: 't1', admin_unread: 0 } }))
+      .mockReturnValueOnce(makeChain({ data: {} }));
+    createSignedUrls.mockResolvedValue({ data: [{ path: 't1/1_a.png', signedUrl: 'https://s/a' }], error: null });
+    const out = await chat.postMessage({ threadId: 't1', sender: 'user', attachmentUrl: 'support://t1/1_a.png' });
+    expect(insertChain.insert).toHaveBeenCalledWith(expect.objectContaining({ attachment_url: 'support://t1/1_a.png' }));
+    expect(out.attachment_url).toBe('https://s/a');
+    const sent = JSON.parse(global.fetch.mock.calls[0][1].body).messages[0].payload;
+    expect(sent.attachment_url).toBe('https://s/a');
+  });
+});
