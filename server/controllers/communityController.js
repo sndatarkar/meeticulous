@@ -18,14 +18,16 @@ const { isFeatureEnabled } = require('../services/featureFlags');
 const membershipNotify = require('../services/community/membershipNotify');
 const { inAppNotify } = require('../utils/inAppNotify');
 
-const PHASE1_FORMATS = ['text', 'question', 'announcement'];
+const PHASE1_FORMATS = ['text', 'question', 'announcement', 'poll', 'service', 'slot_drop'];
+const POLL_DURATIONS_H = new Set([24, 72, 168]);
+const CARD_THEMES = new Set(['blush', 'maroon', 'cream', 'ink']);
 // Spec §6/§13: the `official` space policy and announcements are for badge 'official' only.
 // Staff keep early access and moderation (communityGate), not announcement rights.
 const isOfficial = (member) => member?.badge === 'official';
 const EDITABLE = ['visible', 'hidden'];
 const REPORT_REASONS = ['spam', 'harassment', 'hate', 'sexual', 'violence', 'off_platform', 'defamation', 'illegal', 'other'];
 const AUTO_HIDE_AT = 3; // distinct open reports before a visible target is hidden for review
-const MAX_MEDIA = 4;
+const MAX_MEDIA = 10;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 const MESSAGES = {
@@ -36,7 +38,7 @@ const MESSAGES = {
   SPACE_NOT_FOUND: "That space doesn't exist.",
   SPACE_NOT_ALLOWED: "You can't start a thread in this space.",
   REPLY_NOT_ALLOWED: 'Only hosts can reply in this space.',
-  MEDIA_NOT_ALLOWED: 'Add up to 4 photos uploaded from Meeticulous.',
+  MEDIA_NOT_ALLOWED: 'Add up to 10 photos uploaded from Meeticulous.',
   NOT_FOUND: 'Not found.',
   FORBIDDEN: 'You can only change your own content.',
   NOT_EDITABLE: "This can't be changed any more.",
@@ -205,11 +207,69 @@ const createItem = handle(async (req, res) => {
     }
   }
 
-  const item = await store.insertPost(
-    { kind, format, author_id: uid, space_id: space?.id || null, title: draft.title, body: draft.body,
-      audience, audience_tier_id: audienceTierId, teaser_line: teaserLine },
-    () => makeSlug(draft.title || draft.body),
-  );
+  // Validate Poll / Service / Slot Drop payloads BEFORE writing the post row.
+  let pollSpec = null;
+  let ownedService = null;
+  let slotStarts = [];
+  if (format === 'poll') {
+    const rawOpts = Array.isArray(req.body?.poll?.options) ? req.body.poll.options : [];
+    const cleanOpts = rawOpts.map((s) => String(s || '').trim()).filter(Boolean);
+    if (cleanOpts.length < 2 || cleanOpts.length > 4) {
+      return fail(res, 400, 'INVALID_POLL', 'Add between 2 and 4 poll options.');
+    }
+    if (cleanOpts.some((s) => s.length > 80)) {
+      return fail(res, 400, 'INVALID_POLL', 'Poll options can be up to 80 characters.');
+    }
+    const durH = Number(req.body?.poll?.duration_hours) || 24;
+    const hours = POLL_DURATIONS_H.has(durH) ? durH : 24;
+    pollSpec = { options: cleanOpts, closesAt: new Date(Date.now() + hours * 3600 * 1000).toISOString() };
+  }
+  if (format === 'service' || format === 'slot_drop') {
+    if (!profile?.is_host) return fail(res, 403, 'HOSTS_ONLY', 'Only hosts can attach services or slot drops.');
+    const svcId = String(req.body?.service_id || '').trim();
+    if (!UUID.test(svcId)) return fail(res, 400, 'SERVICE_REQUIRED', 'Pick one of your services.');
+    ownedService = await store.getOwnedService(uid, svcId);
+    if (!ownedService) return fail(res, 400, 'SERVICE_NOT_FOUND', 'Pick one of your own services.');
+    if (format === 'slot_drop') {
+      const rawSlots = Array.isArray(req.body?.slots) ? req.body.slots : [];
+      const parsed = rawSlots
+        .map((x) => (typeof x === 'string' ? x : x?.start))
+        .map((iso) => new Date(iso))
+        .filter((d) => !Number.isNaN(d.getTime()))
+        .map((d) => d.toISOString());
+      slotStarts = [...new Set(parsed)].slice(0, 6);
+      if (!slotStarts.length) return fail(res, 400, 'SLOTS_REQUIRED', 'Add at least 1 open time slot.');
+    }
+  }
+
+  const rawTheme = String(req.body?.card_theme || '').trim();
+  const cardTheme = (
+    CARD_THEMES.has(rawTheme)
+    && kind === 'post'
+    && (format === 'text' || format === 'question')
+    && mediaRows.length === 0
+    && draft.body.length <= 140
+  ) ? rawTheme : null;
+
+  const postRow = {
+    kind, format, author_id: uid, space_id: space?.id || null, title: draft.title, body: draft.body,
+    audience, audience_tier_id: audienceTierId, teaser_line: teaserLine,
+    ...(cardTheme ? { card_theme: cardTheme } : {}),
+    // Shadow-ban competitor links: author still sees their post, never shown on public feed or indexed.
+    ...(draft.shadowBanned ? { status: 'hidden', is_indexable: false } : {}),
+  };
+  let item;
+  try {
+    item = await store.insertPost(postRow, () => makeSlug(draft.title || draft.body));
+  } catch (e) {
+    // Graceful fallback if v3.235_community_card_theme.sql hasn't been applied yet.
+    if (cardTheme && (e.code === '42703' || /card_theme/i.test(e.message || ''))) {
+      const { card_theme: _drop, ...fallbackRow } = postRow;
+      item = await store.insertPost(fallbackRow, () => makeSlug(draft.title || draft.body));
+    } else {
+      throw e;
+    }
+  }
   let savedMedia;
   try {
     savedMedia = await store.insertMedia(mediaRows.map((m, i) => ({ post_id: item.id, kind: 'image', ...m, position: i })));
@@ -241,12 +301,58 @@ const createItem = handle(async (req, res) => {
     }
   }
 
-  await recordMentions({ item, comment: null, text: `${draft.title || ''}\n${draft.body}`, actorId: uid });
-  item.is_indexable = await safeRefresh(item.id);
-  bustSitemapCache();
+  let savedPoll = null;
+  if (pollSpec) {
+    try {
+      const savedOpts = await store.insertPoll(item.id, pollSpec.options, pollSpec.closesAt);
+      savedPoll = {
+        closes_at: pollSpec.closesAt,
+        total_votes: 0,
+        viewer_option_id: null,
+        options: savedOpts.map((o) => ({ id: o.id, label: o.label, vote_count: 0 })),
+      };
+    } catch (e) {
+      await store.updatePost(item.id, { status: 'deleted', deleted_at: now() }).catch(() => null);
+      throw e;
+    }
+  }
 
-  // New members-only post → notify entitled members (batched, fire-and-forget).
-  if (audience !== 'public') membershipNotify.newPost(item);
+  let savedService = null;
+  let savedSlotDrop = null;
+  if (ownedService) {
+    const embedRows = format === 'slot_drop'
+      ? slotStarts.map((iso, i) => ({ post_id: item.id, kind: 'slot', position: i, service_id: ownedService.id, slot_start: iso }))
+      : [{ post_id: item.id, kind: 'service', position: 0, service_id: ownedService.id }];
+    try {
+      await store.insertEmbeds(embedRows);
+    } catch (e) {
+      await store.updatePost(item.id, { status: 'deleted', deleted_at: now() }).catch(() => null);
+      throw e;
+    }
+    const shapedSvc = {
+      id: ownedService.id,
+      title: ownedService.title,
+      description: ownedService.description || null,
+      duration: ownedService.duration || null,
+      price: ownedService.price ?? 0,
+      image_url: ownedService.image_url || null,
+      service_type: ownedService.service_type || null,
+      booking_url: profile?.username ? `/${profile.username}?service=${ownedService.id}` : null,
+    };
+    if (format === 'slot_drop') savedSlotDrop = { service: shapedSvc, slots: slotStarts.map((start) => ({ start, booked: false })) };
+    else savedService = shapedSvc;
+  }
+
+  if (!draft.shadowBanned) {
+    await recordMentions({ item, comment: null, text: `${draft.title || ''}\n${draft.body}`, actorId: uid });
+    item.is_indexable = await safeRefresh(item.id);
+    bustSitemapCache();
+
+    // New members-only post → notify entitled members (batched, fire-and-forget).
+    if (audience !== 'public') membershipNotify.newPost(item);
+  } else {
+    item.is_indexable = false;
+  }
 
   // Admin ping: a brand-new account's first post is the spam / sock-puppet canary.
   // member.post_count is the pre-insert value (counted from community_members),
@@ -270,7 +376,27 @@ const createItem = handle(async (req, res) => {
     }
   }
 
-  return res.status(201).json({ item: serializeItem(item, { author: profile, member, space, media: savedMedia || [] }) });
+  return res.status(201).json({
+    item: serializeItem(item, {
+      author: profile, member, space, media: savedMedia || [],
+      poll: savedPoll, service: savedService, slot_drop: savedSlotDrop,
+    }),
+  });
+});
+
+// POST /items/:id/vote — cast a single vote on an open poll.
+const votePoll = handle(async (req, res) => {
+  const uid = req.user.id;
+  const postId = req.params.id;
+  const optionId = String(req.body?.option_id || '').trim();
+  if (!UUID.test(postId) || !UUID.test(optionId)) return fail(res, 400, 'INVALID_VOTE', 'Pick a valid poll option.');
+  const map = await store.loadPollsByPost([postId], uid);
+  const existing = map.get(postId);
+  if (!existing) return fail(res, 404, 'NOT_FOUND');
+  if (new Date(existing.closes_at).getTime() <= Date.now()) return fail(res, 409, 'POLL_CLOSED', 'This poll has ended.');
+  if (!existing.options.some((o) => o.id === optionId)) return fail(res, 400, 'INVALID_OPTION', 'That option is not part of this poll.');
+  const poll = await store.votePoll(postId, optionId, uid);
+  return res.json({ poll });
 });
 
 // PATCH /items/:id — re-validates text; mentions are not re-parsed or re-notified.
@@ -287,9 +413,10 @@ const updateItem = handle(async (req, res) => {
 
   const patch = { body: draft.body, edited_at: now() };
   if (item.kind === 'thread') patch.title = draft.title;
+  if (draft.shadowBanned) { patch.status = 'hidden'; patch.is_indexable = false; }
   const updated = await store.updatePost(item.id, patch, { status: item.status }); // lost a race with moderation -> null
   if (!updated) return fail(res, 409, 'NOT_EDITABLE');
-  updated.is_indexable = await safeRefresh(item.id);
+  updated.is_indexable = draft.shadowBanned ? false : await safeRefresh(item.id);
   const [space, media] = await Promise.all([item.space_id ? store.getSpaceById(item.space_id) : null, store.listMedia(item.id)]);
   return res.json({ item: serializeItem(updated, { author: profile, member, space, media }) });
 });
@@ -330,10 +457,15 @@ const createComment = handle(async (req, res) => {
     parentId = parent.id;
   }
 
-  const comment = await store.insertComment({ post_id: item.id, parent_id: parentId, author_id: uid, body: v.body });
-  bg(() => notify.onComment({ item, comment, actorId: uid }));
-  await recordMentions({ item, comment, text: v.body, actorId: uid });
-  await safeRefresh(item.id);
+  const comment = await store.insertComment({
+    post_id: item.id, parent_id: parentId, author_id: uid, body: v.body,
+    ...(v.shadowBanned ? { status: 'hidden' } : {}),
+  });
+  if (!v.shadowBanned) {
+    bg(() => notify.onComment({ item, comment, actorId: uid }));
+    await recordMentions({ item, comment, text: v.body, actorId: uid });
+    await safeRefresh(item.id);
+  }
   return res.status(201).json({ comment: serializeComment(comment, { author: profile, member }) });
 });
 
@@ -347,7 +479,8 @@ const updateComment = handle(async (req, res) => {
   const profile = await store.getProfile(uid);
   const v = validateComment(req.body?.body, { linksAllowed: await store.linksAllowed(profile, member) });
   if (!v.ok) return fail(res, 400, v.code, v.message);
-  const updated = await store.updateComment(c.id, { body: v.body, edited_at: now() }, { status: c.status });
+  const patch = { body: v.body, edited_at: now(), ...(v.shadowBanned ? { status: 'hidden' } : {}) };
+  const updated = await store.updateComment(c.id, patch, { status: c.status });
   if (!updated) return fail(res, 409, 'NOT_EDITABLE');
   return res.json({ comment: serializeComment(updated, { author: profile, member }) });
 });
@@ -722,6 +855,11 @@ const myCard = handle(async (req, res) => {
     is_host: isHost,
     verified: !!profile?.is_verified,
     username: profile?.username || null,
+    profile_image: profile?.profile_image || null,
+    cover_image: profile?.cover_image || null,
+    profession: profile?.profession || null,
+    location: profile?.location || null,
+    theme_color: profile?.theme_color || null,
     member_since: profile?.created_at ? new Date(profile.created_at).getFullYear() : null,
     ...stats,
   });
@@ -737,9 +875,73 @@ const mentionSuggest = handle(async (req, res) => {
   return res.json({ members });
 });
 
+// GET /link-preview?url= — SSRF-safe OpenGraph preview for FB/X-style link cards in the feed.
+const { parse: parseHtml } = require('node-html-parser');
+const { isBlockedHost, isCompetitorHost } = require('../services/community/text');
+const LINK_PREVIEW_CACHE = new Map(); // url -> { data, exp }
+const PRIVATE_HOST_RE = /^(localhost|127\.|10\.|192\.168\.|169\.254\.|0\.0\.0\.0|\[?::1\]?|172\.(1[6-9]|2\d|3[01])\.)|\.(local|internal|localhost)$/i;
+
+const linkPreview = handle(async (req, res) => {
+  const raw = String(req.query.url || '').trim();
+  if (!raw || raw.length > 500) return res.json({ preview: null });
+  let parsed;
+  try {
+    parsed = new URL(/^https?:\/\//i.test(raw) ? raw : `https://${raw}`);
+  } catch {
+    return res.json({ preview: null });
+  }
+  if (!['http:', 'https:'].includes(parsed.protocol)) return res.json({ preview: null });
+  const host = parsed.hostname.replace(/^www\./i, '').toLowerCase();
+  if (!host || PRIVATE_HOST_RE.test(host) || isBlockedHost(host) || isCompetitorHost(host)) return res.json({ preview: null });
+
+  const cacheKey = parsed.toString();
+  const cached = LINK_PREVIEW_CACHE.get(cacheKey);
+  if (cached && cached.exp > Date.now()) {
+    res.set('Cache-Control', 'public, max-age=600');
+    return res.json({ preview: cached.data });
+  }
+
+  let data = { url: cacheKey, domain: host, title: host, description: null, image: null };
+  try {
+    const resp = await fetch(cacheKey, {
+      redirect: 'follow',
+      signal: AbortSignal.timeout(3500),
+      headers: { 'User-Agent': 'MeeticulousLinkPreview/1.0 (+https://meeticulous.com)', Accept: 'text/html' },
+    });
+    const ct = resp.headers.get('content-type') || '';
+    if (resp.ok && ct.includes('text/html')) {
+      const html = (await resp.text()).slice(0, 120000);
+      const root = parseHtml(html);
+      const meta = (k) => (
+        root.querySelector(`meta[property="${k}"]`)?.getAttribute('content')
+        || root.querySelector(`meta[name="${k}"]`)?.getAttribute('content')
+        || ''
+      ).trim();
+      const ogTitle = meta('og:title') || meta('twitter:title') || (root.querySelector('title')?.text || '').trim();
+      const ogDesc = meta('og:description') || meta('twitter:description') || meta('description');
+      let ogImg = meta('og:image') || meta('twitter:image') || '';
+      if (ogImg && !/^https?:\/\//i.test(ogImg)) {
+        try { ogImg = new URL(ogImg, cacheKey).toString(); } catch { ogImg = ''; }
+      }
+      data = {
+        url: cacheKey,
+        domain: host,
+        title: (ogTitle || host).slice(0, 160),
+        description: ogDesc ? ogDesc.slice(0, 220) : null,
+        image: /^https?:\/\//i.test(ogImg) ? ogImg : null,
+      };
+    }
+  } catch { /* graceful fallback to clean domain card */ }
+
+  if (LINK_PREVIEW_CACHE.size > 300) LINK_PREVIEW_CACHE.clear();
+  LINK_PREVIEW_CACHE.set(cacheKey, { data, exp: Date.now() + 15 * 60 * 1000 });
+  res.set('Cache-Control', 'public, max-age=600');
+  return res.json({ preview: data });
+});
+
 module.exports = {
-  listSpaces, feed, spaceThreads, tags, tagThreads, itemDetail, itemComments, me, myCard, authorActivity, listMentions, mentionSuggest, updatePrefs,
-  acceptTerms, createItem, updateItem, deleteItem, createComment, updateComment, deleteComment,
+  listSpaces, feed, spaceThreads, tags, tagThreads, itemDetail, itemComments, me, myCard, authorActivity, listMentions, mentionSuggest, linkPreview, updatePrefs,
+  acceptTerms, createItem, votePoll, updateItem, deleteItem, createComment, updateComment, deleteComment,
   acceptAnswer, addReaction, removeReaction, createReport,
   createSave, removeSave, createBlock, removeBlock,
 };
