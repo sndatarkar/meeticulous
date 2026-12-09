@@ -1,13 +1,15 @@
-import { useParams, Link, Navigate } from "react-router-dom";
+import { useParams, Link } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
 import Seo from "../components/common/Seo";
 import { SITE_URL, glossaryTermJsonLd } from "../utils/seo";
 import { glossaryBySlug, GLOSSARY } from "../data/glossaryData";
+import ErrorPage from "./ErrorPage";
 
 /**
  * /glossary/:slug — a single glossary term. Answer-first definition (first
  * sentence stands alone for AEO), related terms, and a CTA. DefinedTerm +
- * WebPage + BreadcrumbList JSON-LD via glossaryTermJsonLd. Unknown slug → /glossary.
+ * WebPage + BreadcrumbList JSON-LD via glossaryTermJsonLd. Unknown slug → branded
+ * noindex 404 (a redirect to the index is Google's soft-404 pattern).
  * Optional `details` (paragraphs) and `example` render below the definition.
  */
 
@@ -19,7 +21,7 @@ const titleFor = (term) => {
 const GlossaryTerm = () => {
   const { slug } = useParams();
   const entry = glossaryBySlug(slug);
-  if (!entry) return <Navigate to="/glossary" replace />;
+  if (!entry) return <ErrorPage code={404} />;
 
   const canonical = `${SITE_URL}/glossary/${entry.slug}`;
   const related = (entry.related || []).map(glossaryBySlug).filter(Boolean);
@@ -38,7 +40,7 @@ const GlossaryTerm = () => {
         })}
       />
 
-      <main className="mx-auto max-w-2xl px-5 py-14 sm:px-8">
+      <div className="mx-auto max-w-2xl px-5 py-14 sm:px-8">
         <nav className="mb-6 text-sm text-neutral-500">
           <Link to="/" className="hover:text-ink">Home</Link> <span aria-hidden>→</span>{" "}
           <Link to="/glossary" className="hover:text-ink">Glossary</Link> <span aria-hidden>→</span> {entry.term}
@@ -88,7 +90,7 @@ const GlossaryTerm = () => {
             </Link>
           </div>
         </div>
-      </main>
+      </div>
     </div>
   );
 };

@@ -9,7 +9,7 @@ import '../components/careers/jobDetail.css';
 
 function NotFound() {
   return (
-    <main className="bg-[var(--bg)]">
+    <div className="bg-[var(--bg)]">
       <Seo title="Role not found — Meeticulous Careers" robots="noindex,nofollow" />
       <section className="mx-auto max-w-2xl px-5 py-28 text-center sm:px-8">
         <h1 className="font-heading text-3xl font-bold sm:text-4xl">This role is no longer available</h1>
@@ -21,7 +21,7 @@ function NotFound() {
           <ArrowLeft className="h-4 w-4" /> Back to Careers
         </Link>
       </section>
-    </main>
+    </div>
   );
 }
 
@@ -128,7 +128,7 @@ export default function JobDetail() {
   };
 
   return (
-    <main className="job-detail">
+    <div className="job-detail">
       <Seo title={`${job.title} — Careers at Meeticulous`} description={job.summary} canonical={`https://meeticulous.com/careers/${job.slug}`} image={ogCard('careers')} jsonLd={[jsonLd, breadcrumbJsonLd({ items: [
         { name: 'Home', path: '/' }, { name: 'Careers', path: '/careers' }, { name: job.title, path: `/careers/${job.slug}` },
       ] })]} />
@@ -157,6 +157,6 @@ export default function JobDetail() {
         </article>
         <RoleAside job={job} mailto={mailto} />
       </div>
-    </main>
+    </div>
   );
 }

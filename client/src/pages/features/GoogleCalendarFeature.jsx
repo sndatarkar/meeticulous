@@ -476,7 +476,7 @@ export default function GoogleCalendarFeature() {
   });
 
   return (
-    <main className="feature-page-dark overflow-x-clip bg-white" style={{ color: INK }}>
+    <div className="feature-page-dark overflow-x-clip bg-white" style={{ color: INK }}>
       <Seo
         title={seo.title}
         description={seo.description}
@@ -683,6 +683,6 @@ export default function GoogleCalendarFeature() {
         />
       </section>
 
-    </main>
+    </div>
   );
 }

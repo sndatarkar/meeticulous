@@ -49,7 +49,7 @@ const ToolsIndex = () => (
       ]}
     />
 
-    <main className="mx-auto max-w-4xl px-5 py-14 sm:px-8">
+    <div className="mx-auto max-w-4xl px-5 py-14 sm:px-8">
       <h1 className="font-heading text-3xl font-extrabold leading-tight sm:text-4xl">Free tools &amp; calculators</h1>
       <p className="mt-3 max-w-2xl text-neutral-600">
         Quick, free calculators for people who sell their time — no sign-up, no catch. Work out what
@@ -74,7 +74,7 @@ const ToolsIndex = () => (
       <p className="mt-10 text-sm text-neutral-500">
         Ready to take bookings and get paid upfront? <Link to="/become-a-host" className="text-primary hover:underline">Create your booking page</Link>.
       </p>
-    </main>
+    </div>
   </div>
 );
 

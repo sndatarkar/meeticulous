@@ -1,7 +1,7 @@
 /**
- * Marketing content for the /features/:slug pages. Pure data consumed by
- * FeaturePage.jsx. Every string is written without em dashes, and icons are
- * referenced by lucide-react name (mapped in FeaturePage's ICONS table).
+ * Marketing content for the /features/:slug pages. The pages themselves are
+ * bespoke components now; this list still feeds the prerender route list
+ * (scripts/prerender.mjs), the OG-card check and the Stats feature count.
  *
  * Per feature:
  *   accent / accentLight / darkBg  — piped in as CSS custom properties
@@ -81,7 +81,6 @@ export const FEATURES = [
       { icon: "Layers", title: "Multiple service types", body: "A 15 minute discovery call and a 90 minute workshop from one page, each with its own rules." },
       { icon: "Zap", title: "Instant confirmation", body: "The moment a client books, both of you get a confirmation, with no approval step." },
       { icon: "Globe", title: "Built for Indian time zones", body: "Clients in Dubai or New York see slots in their own local time, converted automatically." },
-      { icon: "Users", title: "Group sessions", body: "Cap a workshop at a fixed number of seats, so classes work like one-to-ones." },
     ],
     product: {
       eyebrow: "See it live", heading: "Your booking page, working",
@@ -105,7 +104,6 @@ export const FEATURES = [
       { q: "Do clients need an account to book?", a: "No. Guests book with just their phone number and an OTP, with no password and no app download." },
       { q: "Can I offer different durations for the same service?", a: "Yes. Each service can have its own duration, buffer time and pricing, all shown on your booking page." },
       { q: "What happens if two people try to book the same slot?", a: "The first confirmed payment locks the slot. Everyone else instantly sees it as unavailable, so there are no overlaps." },
-      { q: "Is this only for one-on-one appointments?", a: "No. You can cap group sessions at a fixed number of seats, so workshops and classes work the same way." },
     ],
     cta: { headline: "Stop scheduling over WhatsApp.", subline: "Set up your booking page free in under 5 minutes. Clients book, pay and get reminded, and you just show up." },
     seo: {
@@ -527,7 +525,6 @@ export const FEATURES = [
     ],
     stats: [
       { value: "38%", label: "fewer no-shows with reminders on" },
-      { value: "90%+", label: "WhatsApp message open rate" },
       { value: "3", label: "automatic touchpoints per booking" },
     ],
     benefits: {
@@ -992,7 +989,3 @@ export const FEATURES = [
     },
   },
 ];
-
-export function getFeature(slug) {
-  return FEATURES.find((feature) => feature.slug === slug);
-}

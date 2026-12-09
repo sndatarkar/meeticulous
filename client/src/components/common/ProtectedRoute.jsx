@@ -3,6 +3,7 @@ import { Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { isHost } from '../../utils/roleRoutes';
 import { RESUME } from '../../pages/onboarding/useOnboardingGuard';
+import { peekPlanIntent, upgradePath } from '../../utils/planIntent';
 
 const ProtectedRoute = ({ children }) => {
   const { user, loading } = useAuth();
@@ -74,6 +75,12 @@ const ProtectedRoute = ({ children }) => {
       return <Navigate to={`/vendor-register/${onboardingStatus.slug}/${RESUME[done] || 'claim'}`} replace />;
     }
   }
+
+  // A "Go Pro" click from a public pricing page (utils/planIntent) outlives the
+  // OAuth round-trip and onboarding; the host lands on the upgrade page the
+  // first time they reach /dashboard after it. UpgradePlan clears the intent.
+  const planIntent = isHostEntry && isHost(user) ? peekPlanIntent() : null;
+  if (planIntent) return <Navigate to={upgradePath(planIntent)} replace />;
 
   return children;
 };

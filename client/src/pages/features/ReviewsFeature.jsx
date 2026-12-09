@@ -310,7 +310,7 @@ export default function ReviewsFeature() {
   });
 
   return (
-    <main className="overflow-x-clip bg-white text-ink">
+    <div className="overflow-x-clip bg-white text-ink">
       <Seo
         title={seo.title}
         description={seo.description}
@@ -384,7 +384,7 @@ export default function ReviewsFeature() {
 
           <div className="mt-14 grid gap-5 sm:gap-6 md:grid-cols-2">
             <Reveal className="rounded-[24px] border border-black/5 bg-neutral-50 p-6 sm:p-8">
-              <div className="text-[11px] font-bold uppercase tracking-[0.18em] text-neutral-400">Testimonial screenshots</div>
+              <div className="text-[11px] font-bold uppercase tracking-[0.18em] text-muted">Testimonial screenshots</div>
               <div aria-hidden className="mt-5 space-y-2 rounded-[24px] border border-black/5 bg-neutral-100 p-4">
                 <div className="h-2 w-24 rounded-full bg-neutral-300" />
                 <div className="max-w-[80%] rounded-[16px] bg-white px-3 py-2 text-[13px] text-neutral-600">thank you so much, the session was great!!</div>
@@ -582,6 +582,6 @@ export default function ReviewsFeature() {
         />
       </section>
 
-    </main>
+    </div>
   );
 }

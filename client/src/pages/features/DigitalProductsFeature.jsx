@@ -315,7 +315,7 @@ export default function DigitalProductsFeature() {
   });
 
   return (
-    <main className="feature-page-dark overflow-x-clip bg-[#122A4D] text-[#F6E3C6]">
+    <div className="feature-page-dark overflow-x-clip bg-[#122A4D] text-[#F6E3C6]">
       <Seo
         title={seo.title}
         description={seo.description}
@@ -562,6 +562,6 @@ export default function DigitalProductsFeature() {
         />
       </section>
 
-    </main>
+    </div>
   );
 }

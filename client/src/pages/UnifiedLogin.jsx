@@ -242,7 +242,7 @@ const UnifiedLogin = () => {
       )}
 
       {/* ── RIGHT · toggle + the chosen form ── */}
-      <main className="relative z-10 flex flex-col items-center justify-center overflow-y-auto px-5 py-4">
+      <div className="relative z-10 flex flex-col items-center justify-center overflow-y-auto px-5 py-4">
         <div className="w-full max-w-md p-6 sm:p-8">
           <Logo className="mx-auto mb-5 h-12 w-12 lg:hidden" />
 
@@ -368,7 +368,7 @@ const UnifiedLogin = () => {
             </>
           )}
         </div>
-      </main>
+      </div>
     </div>
   );
 };

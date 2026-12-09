@@ -17,6 +17,7 @@
 const { supabaseAdmin } = require('../config/supabase');
 const { isFeatureEnabled } = require('./featureFlags');
 const communityStore = require('./community/store');
+const { MIN_REAL_HOSTS_TO_INDEX_PROFESSION, realHostCountsByProfession } = require('../lib/professionIndexing');
 const { logger } = require('../utils/logger');
 
 // ── Pure helpers ─────────────────────────────────────────────────────────────
@@ -228,7 +229,6 @@ const communityEntries = (rows, siteUrl) => {
     { loc: `${site}/community/guidelines`, changefreq: 'monthly', priority: '0.3' },
     ...list.map((r) => {
       if (r.key) return { loc: `${site}/community/s/${r.key}`, changefreq: 'daily', priority: '0.5' };
-      if (r.tag) return { loc: `${site}/community/tag/${r.tag}`, changefreq: 'weekly', priority: '0.4' };
       return r.slug && {
         loc: `${site}/community/${r.kind === 'thread' ? 't' : 'p'}/${r.slug}`,
         lastmod: toLastmod(r.last_activity_at),
@@ -376,8 +376,10 @@ const fetchServices = async () => {
 // Professions that own >=1 active bookable-service category (newest updated_at wins).
 // Intersected with ACTIVE professions (categories.status): the directory endpoint
 // 404s inactive/unknown professions, so emitting them here would sitemap 404 URLs.
+// And only with enough real hosts (lib/professionIndexing, founder decision SEO-002):
+// below the threshold the page is noindex, so listing it would sitemap a noindex URL.
 const fetchProfessions = async () => {
-  const [sc, prof] = await Promise.all([
+  const [sc, prof, realHosts] = await Promise.all([
     supabaseAdmin
       .from('service_categories')
       .select('primary_category, updated_at')
@@ -386,6 +388,7 @@ const fetchProfessions = async () => {
       .from('categories')
       .select('slug')
       .eq('status', 'active'),
+    realHostCountsByProfession(),
   ]);
   if (sc.error) throw sc.error;
   if (prof.error) throw prof.error;
@@ -393,6 +396,7 @@ const fetchProfessions = async () => {
   const newest = new Map();
   for (const r of sc.data || []) {
     if (!activeProfessions.has(r.primary_category)) continue;
+    if ((realHosts.get(r.primary_category) || 0) < MIN_REAL_HOSTS_TO_INDEX_PROFESSION) continue;
     const prev = newest.get(r.primary_category);
     if (!prev || (r.updated_at && r.updated_at > prev)) newest.set(r.primary_category, r.updated_at);
   }
@@ -420,14 +424,13 @@ const fetchBlogs = async () => {
 const fetchCommunity = async () => {
   if (!(await isFeatureEnabled('community').catch(() => false))) return [];
   try {
-    const [spaces, items, banned, tags] = await Promise.all([
+    // No /community/tag/* hubs: the prerender has no tag renderer, so crawlers were sent
+    // 404s for every sitemapped tag (audit SEO-001). Re-add once prerenderCommunity renders them.
+    const [spaces, items, banned] = await Promise.all([
       communityStore.listSpaces(), communityStore.listIndexableRows(), communityStore.bannedAuthorIds(),
-      communityStore.listTags().catch(() => []),
     ]);
     return [
       ...spaces.map((s) => ({ key: s.key })),
-      // Topic hubs: only tags with enough content to be worth a page (avoid thin hubs).
-      ...tags.filter((t) => (t.use_count || 0) >= 3).map((t) => ({ tag: t.tag })),
       ...items.filter((i) => !(i.author_id && banned.has(i.author_id))),
     ];
   } catch (e) {

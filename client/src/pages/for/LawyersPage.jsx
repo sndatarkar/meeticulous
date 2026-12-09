@@ -62,6 +62,7 @@ import PageGuides from '../../components/common/PageGuides';
 import ForFaqIntro from '../../components/common/ForFaqIntro';
 
 const START = '/become-a-host';        // real host signup funnel
+const START_PRO = '/become-a-host?plan=premium'; // Go Pro carries plan intent (B9)
 const LOGIN = '/login?as=host';   // host login (Google-only door)
 const ART_ICON = ScaleArt; // stands in for the removed mascot art
 
@@ -334,7 +335,7 @@ export default function LawyersPage() {
   };
 
   return (
-    <main className="overflow-x-clip bg-white text-[color:var(--ca-ink)]" style={styleVars} id="top">
+    <div className="overflow-x-clip bg-white text-[color:var(--ca-ink)]" style={styleVars} id="top">
       <Seo
         title={seo.title}
         description={seo.description}
@@ -586,7 +587,7 @@ export default function LawyersPage() {
                   {OLD_WAY.map((o) => (
                     <li key={o} className="flex items-start gap-2.5 text-sm">
                       <span aria-hidden className="mt-0.5 font-bold text-[#B45454]">−</span>
-                      <span className="text-neutral-400 line-through decoration-[#B45454]/60">{o}</span>
+                      <span className="text-muted line-through decoration-[#B45454]/60">{o}</span>
                     </li>
                   ))}
                 </ul>
@@ -668,7 +669,7 @@ export default function LawyersPage() {
                   <span className="pb-1.5 text-2xl font-bold" style={{ color: 'var(--ca-primary)' }}>₹</span>
                   <span className="font-heading text-5xl font-extrabold tracking-tight" style={{ color: 'var(--ca-primary)' }}>{yearly ? Math.round(PREMIUM_PLAN.yearly / 12) : PREMIUM_PLAN.monthly}</span>
                   <span className="pb-2 text-sm text-neutral-500">/month</span>
-                  {yearly && <span className="pb-2 ml-1 text-sm text-neutral-400 line-through">₹{PREMIUM_PLAN.monthly}</span>}
+                  {yearly && <span className="pb-2 ml-1 text-sm text-muted line-through">₹{PREMIUM_PLAN.monthly}</span>}
                 </div>
                 <p className="mt-1.5 text-xs font-semibold text-neutral-500">{yearly ? `Billed ₹${PREMIUM_PLAN.yearly.toLocaleString('en-IN')}/year · GST included` : 'Billed monthly · GST included'}</p>
                 <ul className="mt-6 flex flex-col gap-3 flex-1">
@@ -683,7 +684,7 @@ export default function LawyersPage() {
                     </li>
                   ))}
                 </ul>
-                <CtaButton to={START} className="mt-7 w-full">Go Pro</CtaButton>
+                <CtaButton to={START_PRO} className="mt-7 w-full">Go Pro</CtaButton>
               </div>
             </Reveal>
           </div>
@@ -797,6 +798,6 @@ export default function LawyersPage() {
           </div>
         </div>
       </footer>
-    </main>
+    </div>
   );
 }

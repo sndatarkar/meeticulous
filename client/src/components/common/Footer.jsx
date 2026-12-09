@@ -242,7 +242,7 @@ export default function Footer({ variant = 'full', showSignupCta = true }) {
                       type="button"
                       onClick={() => setOpen((o) => ({ ...o, [col.title]: !o[col.title] }))}
                       aria-expanded={isOpen}
-                      className="flex w-full items-center justify-between text-left text-sm font-medium text-white/50 sm:pointer-events-none sm:cursor-default"
+                      className="flex w-full items-center justify-between text-left text-sm font-medium text-white/70 sm:pointer-events-none sm:cursor-default"
                     >
                       {col.title}
                       <ChevronDown size={16} className={`transition-transform sm:hidden ${isOpen ? 'rotate-180' : ''}`} />
@@ -280,7 +280,7 @@ export default function Footer({ variant = 'full', showSignupCta = true }) {
         )}
 
         {/* Bottom row, under the wordmark: © left · operator credit · back to top */}
-        <div className="mt-3 flex flex-col gap-1.5 border-t border-white/10 pt-4 text-xs text-white/55 sm:mt-4 sm:flex-row sm:items-center sm:justify-between sm:gap-2">
+        <div className="mt-3 flex flex-col gap-1.5 border-t border-white/10 pt-4 text-xs text-white/70 sm:mt-4 sm:flex-row sm:items-center sm:justify-between sm:gap-2">
           <span>© {year} Meeticulous. All rights reserved.</span>
           {/* Company ownership visible site-wide — part of the Google OAuth
               verification checklist (homepage must identify the operator). */}
@@ -288,7 +288,7 @@ export default function Footer({ variant = 'full', showSignupCta = true }) {
           <button
             type="button"
             onClick={scrollTop}
-            className="inline-flex w-fit items-center gap-1.5 text-white/60 transition-colors hover:text-white"
+            className="inline-flex w-fit items-center gap-1.5 text-white/70 transition-colors hover:text-white"
           >
             Back to top <ArrowUp size={14} />
           </button>

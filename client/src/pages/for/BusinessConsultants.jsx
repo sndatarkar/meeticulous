@@ -6,7 +6,7 @@
 // funnel, prerender + Solutions hub). This bespoke route PRECEDES
 // /for/:profession in App.jsx, so it replaces the generic template that
 // previously served /for/business-consultant. Navbar, Solutions.jsx,
-// useCasesConfig.js, prerender.mjs and sitemapService.js already point here.
+// prerender.mjs and sitemapService.js already point here.
 //
 // Section design (per the profession design brief, #03 Consultants):
 //   split business-editorial hero · 3×2 benefits grid · professional service
@@ -540,7 +540,7 @@ export default function BusinessConsultants() {
   };
 
   return (
-    <main ref={mainRef} className="overflow-x-clip bg-white text-[color:var(--ca-ink)]" style={styleVars}>
+    <div ref={mainRef} className="overflow-x-clip bg-white text-[color:var(--ca-ink)]" style={styleVars}>
       <Seo
         title={seo.title}
         description={seo.description}
@@ -977,6 +977,6 @@ export default function BusinessConsultants() {
           </div>
         </div>
       </footer>
-    </main>
+    </div>
   );
 }
