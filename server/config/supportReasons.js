@@ -33,6 +33,8 @@ const REASONS = [
   ['product_bug',         'Product bug / error',             'product',  'product'],
   ['how_to',              'How-to / guidance',               'guidance', 'expected'],
   ['other',               'Other',                           'other',    'unknown'],
+  // Stamped by the auto-close job (no human tagged it): never counts as coverage or product-caused.
+  ['auto_closed',         'Auto-closed (no reply)',          'other',    'auto'],
 ].map(([code, label, category, type]) => ({ code, label, category, type }));
 
 const BY_CODE = Object.fromEntries(REASONS.map((r) => [r.code, r]));
