@@ -28,9 +28,14 @@ FROM (
 ) m
 WHERE m.thread_id = t.id AND t.first_human_response_at IS NULL;
 
--- first_waiting_at: threads that ever left the bot phase.
-UPDATE support_threads SET first_waiting_at = COALESCE(sla_waiting_since, created_at)
-WHERE first_waiting_at IS NULL AND status <> 'bot';
+-- first_waiting_at: threads that ever left the bot phase. Earliest handoff system note
+-- (every system note except the resolve note is a handoff), else sla_waiting_since, else created_at.
+UPDATE support_threads t SET first_waiting_at = COALESCE(
+  (SELECT MIN(m.created_at) FROM support_messages m
+    WHERE m.thread_id = t.id AND m.sender = 'system'
+      AND m.body <> 'This conversation was marked resolved.'),
+  t.sla_waiting_since, t.created_at)
+WHERE t.first_waiting_at IS NULL AND t.status <> 'bot';
 
 -- resolved_at: best available proxy for already-resolved threads.
 UPDATE support_threads SET resolved_at = updated_at

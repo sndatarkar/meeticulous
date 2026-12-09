@@ -28,22 +28,23 @@ async function computeKpis(cutoff, now = Date.now()) {
       supabaseAdmin.from('support_threads')
         .select('first_waiting_at, first_human_response_at, resolved_at, reopen_count').gte('updated_at', cutoff),
       supabaseAdmin.from('support_threads')
-        .select('first_waiting_at, created_at').in('status', ['waiting', 'assigned']),
+        .select('first_waiting_at, sla_waiting_since, created_at').in('status', ['waiting', 'assigned']),
       supabaseAdmin.from('bot_escalations').select('created_at').eq('status', 'open'),
     ]);
     if (win.error || open.error || esc.error) return NO_KPIS;
 
     const fh = (win.data || [])
-      .filter((r) => r.first_waiting_at && r.first_human_response_at)
-      .map((r) => businessMinutesBetween(r.first_waiting_at, r.first_human_response_at))
+      .filter((r) => r.first_waiting_at && r.first_human_response_at
+        && new Date(r.first_waiting_at) <= new Date(r.first_human_response_at)) // skip bogus backfilled pairs
+      .map((r) => Math.round(businessMinutesBetween(new Date(r.first_waiting_at), new Date(r.first_human_response_at))))
       .sort((a, b) => a - b);
     const resolved = (win.data || []).filter((r) => r.resolved_at && new Date(r.resolved_at) >= new Date(cutoff));
     const reopened = resolved.filter((r) => (r.reopen_count || 0) >= 1).length;
 
     const backlog = { lt1: 0, d1to3: 0, gt3: 0 };
-    [...(open.data || []).map((r) => r.first_waiting_at || r.created_at), ...(esc.data || []).map((r) => r.created_at)]
+    [...(open.data || []).map((r) => r.sla_waiting_since || r.first_waiting_at || r.created_at), ...(esc.data || []).map((r) => r.created_at)]
       .forEach((from) => {
-        const m = businessMinutesBetween(from, now);
+        const m = Math.round(businessMinutesBetween(new Date(from), new Date(now)));
         if (m < BUSINESS_DAY_MIN) backlog.lt1++; else if (m <= 1440) backlog.d1to3++; else backlog.gt3++;
       });
 

@@ -42,7 +42,7 @@ async function stampRun(name, outcome, error, { retryOnError = false } = {}) {
   try {
     await supabaseAdmin.from('job_runs').upsert({
       name,
-      ...(outcome === 'ok' || !retryOnError ? { last_run_at: now } : {}),
+      ...(outcome !== 'error' || !retryOnError ? { last_run_at: now } : {}),
       last_outcome: outcome,
       last_error: error ? String(error).slice(0, 500) : null,
       updated_at: now,
