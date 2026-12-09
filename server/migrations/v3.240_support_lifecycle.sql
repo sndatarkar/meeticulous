@@ -28,12 +28,17 @@ FROM (
 ) m
 WHERE m.thread_id = t.id AND t.first_human_response_at IS NULL;
 
--- first_waiting_at: threads that ever left the bot phase. Earliest handoff system note
--- (every system note except the resolve note is a handoff), else sla_waiting_since, else created_at.
+-- first_waiting_at: threads that ever left the bot phase. Earliest HANDOFF system note, else
+-- sla_waiting_since, else created_at. Welcome notes (also sender='system') are NOT handoffs.
+-- Matched texts mirror controllers/supportController.js (escalate: 'Thanks — connecting you to
+-- the Meeticulous team' / 'Thanks — our team is offline right now') and
+-- services/supportHandoff.js (HANDOFF_NOTE = 'Handed over from the website chat.').
 UPDATE support_threads t SET first_waiting_at = COALESCE(
   (SELECT MIN(m.created_at) FROM support_messages m
     WHERE m.thread_id = t.id AND m.sender = 'system'
-      AND m.body <> 'This conversation was marked resolved.'),
+      AND (m.body LIKE 'Thanks — connecting you to the Meeticulous team%'
+        OR m.body LIKE 'Thanks — our team is offline right now%'
+        OR m.body = 'Handed over from the website chat.')),
   t.sla_waiting_since, t.created_at)
 WHERE t.first_waiting_at IS NULL AND t.status <> 'bot';
 
