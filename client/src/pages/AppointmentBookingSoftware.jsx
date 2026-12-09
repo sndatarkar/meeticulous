@@ -34,7 +34,7 @@ const CANONICAL = `${SITE_URL}/appointment-booking-software`;
 const ASSET_BASE = "/images/abs";
 
 const STATS = [
-  { slug: "commission", icon: Percent, value: "0%", label: "Commission on the paid plan" },
+  { slug: "commission", icon: Percent, value: "0%", label: "Commission on appointments on Pro" },
   { slug: "per-day", icon: IndianRupee, value: "₹3.28", label: "A day for Pro" },
   { slug: "reminders", icon: Bell, value: "24×7", label: "Automatic WhatsApp & email reminders" },
   { slug: "setup", icon: Zap, value: "5 min", label: "To set up your booking page" },

@@ -8,7 +8,7 @@ import { getSpaceThreads } from '../../services/communityApi';
 import { analytics, EVENTS } from '../../services/analytics';
 import { useAuth } from '../../context/AuthContext';
 import { SITE_URL, collectionPageJsonLd } from '../../utils/seo';
-import { communityBreadcrumbJsonLd, headlineOf } from '../../utils/communitySeo';
+import { communityBreadcrumbJsonLd, headlineOf, spaceRobots } from '../../utils/communitySeo';
 import ItemCard, { SpaceIcon } from '../../components/community/ItemCard';
 import useRequireLogin from '../../components/community/useRequireLogin';
 import CommunityLayout, { EmptyState, ListStatus, TITLE_SUFFIX, useCursorList } from './CommunityLayout';
@@ -55,7 +55,7 @@ export default function CommunitySpace() {
           title={`${space.name}${TITLE_SUFFIX}`}
           description={description}
           canonical={`${SITE_URL}/community/s/${space.key}`}
-          robots="index,follow"
+          robots={spaceRobots(list.items)}
           jsonLd={[
             collectionPageJsonLd({
               name: space.name, description, url: `/community/s/${space.key}`,
