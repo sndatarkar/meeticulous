@@ -34,7 +34,7 @@ export async function drawStory(canvas, { badge, hostName, dateText, pageUrl }) 
   const x = canvas.getContext('2d');
   const c = {
     maroon: token('--mt-maroon'), dark: token('--mt-maroon-dark'), pink: token('--mt-pink'),
-    blush: token('--mt-blush'), white: token('--mt-white'),
+    blush: token('--mt-blush'), white: token('--mt-white'), gold: token('--mt-marigold'),
   };
   const display = token('--font-display') || 'sans-serif';
   const body = token('--font-body') || 'sans-serif';
@@ -43,13 +43,14 @@ export async function drawStory(canvas, { badge, hostName, dateText, pageUrl }) 
   }
   const [icon, mark] = await Promise.all([loadImage(badge.image_url, true), loadImage(WORDMARK, false)]);
 
-  // Ground: maroon field, darker foot band.
-  x.fillStyle = c.maroon; x.fillRect(0, 0, STORY_W, STORY_H);
-  x.fillStyle = c.dark; x.fillRect(0, 1640, STORY_W, 280);
+  // Ground: maroon sliding into maroon-dark.
+  const bg = x.createLinearGradient(0, 0, STORY_W, STORY_H);
+  bg.addColorStop(0, c.maroon); bg.addColorStop(1, c.dark);
+  x.fillStyle = bg; x.fillRect(0, 0, STORY_W, STORY_H);
 
-  // Glow behind the medal.
+  // Gold glow behind the medal (an earned trophy is the one marigold exception).
   const g = x.createRadialGradient(540, 800, 60, 540, 800, 520);
-  g.addColorStop(0, c.pink); g.addColorStop(1, 'transparent');
+  g.addColorStop(0, c.gold); g.addColorStop(1, 'transparent');
   x.globalAlpha = 0.55; x.fillStyle = g; x.fillRect(0, 260, STORY_W, 1100); x.globalAlpha = 1;
 
   // Sparkles (seeded so every share of a badge looks the same).
@@ -60,7 +61,7 @@ export async function drawStory(canvas, { badge, hostName, dateText, pageUrl }) 
     const py = 240 + rnd() * 1300;
     if (Math.hypot(px - 540, py - 800) < 300) continue; // keep the medal clear
     x.globalAlpha = 0.35 + rnd() * 0.6;
-    x.fillStyle = i % 3 ? c.pink : c.white;
+    x.fillStyle = i % 3 ? c.gold : c.white;
     sparkle(x, px, py, 4 + rnd() * 12);
   }
   x.globalAlpha = 1;
@@ -82,7 +83,7 @@ export async function drawStory(canvas, { badge, hostName, dateText, pageUrl }) 
   const lines = storyLines(badge.name);
   lines.forEach((l, i) => x.fillText(l, 540, 1320 + i * 108, 980));
   const y = 1320 + lines.length * 108 + 10;
-  x.fillStyle = c.pink; x.font = `600 46px ${body}`;
+  x.fillStyle = c.gold; x.font = `600 46px ${body}`;
   x.fillText(hostName || '', 540, y, 980);
   if (dateText) { x.fillStyle = c.blush; x.font = `400 38px ${body}`; x.fillText(dateText, 540, y + 62); }
 

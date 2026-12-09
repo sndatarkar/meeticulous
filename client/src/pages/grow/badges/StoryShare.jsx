@@ -40,7 +40,7 @@ export default function StoryShare({ badge, hostName, username }) {
   };
 
   return (
-    <section aria-labelledby="bdg-story" className={cn(card, 'p-5 sm:p-8')}>
+    <section aria-labelledby="bdg-story" className={cn(card, 'border border-pink-200 p-5 sm:p-8')}>
       <div className="grid items-center gap-6 sm:grid-cols-[auto_minmax(0,1fr)] sm:gap-10">
         <div className="bdg-phone mx-auto">
           <canvas ref={canvas} width={1080} height={1920} role="img" aria-label={`Story image: I just earned ${badge.name}`} />

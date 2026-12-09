@@ -39,7 +39,8 @@ const stepsFor = (b) => {
       .map((t) => ({ text: t, met: b.earned }));
   }
   if (b.manual) return [{ text: 'The Meeticulous team awards this to hosts who stand out.', met: b.earned }];
-  return (b.steps || []).map((s) => ({ text: stepText(s), met: b.earned || s.met, pct: b.earned || s.met ? null : stepPct(s) }));
+  const steps = (b.steps || []).map((s) => ({ text: stepText(s), met: b.earned || s.met, pct: b.earned || s.met ? null : stepPct(s) }));
+  return steps.length ? steps : [{ text: b.description || 'Earned automatically as you host.', met: b.earned }];
 };
 
 const Steps = ({ b }) => (
@@ -114,15 +115,15 @@ export default function BadgePage() {
         <ArrowLeft className="h-4 w-4" />All badges
       </Link>
 
-      <section aria-labelledby="bdg-name" className={cn(card, 'relative overflow-hidden p-5 sm:p-8')}>
+      <section aria-labelledby="bdg-name" className="bdg-hero relative overflow-hidden p-5 sm:p-11">
         <div className="grid items-center gap-6 sm:grid-cols-[auto_minmax(0,1fr)] sm:gap-10">
           <div className="relative mx-auto">
-            <Medallion badge={b} size={null} sparkles={6} progress={progress}
+            <Medallion badge={b} size={null} sparkles={6}
               className={cn('h-[160px] w-[160px] sm:h-[208px] sm:w-[208px]', celebrate && 'bdg-pop')} />
             {celebrate && <Burst />}
           </div>
           <div className="min-w-0 text-center sm:text-left">
-            <span className="inline-block rounded-xs bg-blush px-2.5 py-1 text-[12.5px] font-semibold text-maroon">{b.warning ? 'Needs attention' : groupOf(b)}</span>
+            <span className="bdg-tag bg-white">{b.warning ? 'Needs attention' : groupOf(b)}</span>
             {celebrate && <p className="mb-0 mt-3 text-[15px] font-semibold text-maroon">Badge earned</p>}
             <h1 id="bdg-name" className="mb-0 mt-2 font-display text-[30px] font-extrabold leading-[1.05] tracking-[-0.03em] text-maroon sm:text-[40px]">{b.name}</h1>
             {b.description && <p className="mx-auto mb-0 mt-2 max-w-[52ch] text-[15px] text-muted sm:mx-0">{b.description}</p>}
@@ -153,7 +154,7 @@ export default function BadgePage() {
                         <span className="font-semibold text-ink">{progress}% there</span>
                         <span className="text-muted">{statusLine(b)}</span>
                       </div>
-                      <div className="h-2 overflow-hidden rounded-full bg-blush" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress} aria-label="Progress to this badge">
+                      <div className="h-2 overflow-hidden rounded-full bg-white" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress} aria-label="Progress to this badge">
                         <div className="h-full rounded-full bg-maroon" style={{ width: `${progress}%` }} />
                       </div>
                     </div>
@@ -167,13 +168,13 @@ export default function BadgePage() {
       </section>
 
       <div className="grid gap-5 lg:grid-cols-2">
-        <section aria-labelledby="bdg-how" className={cn(card, 'p-5 sm:p-6')}>
+        <section aria-labelledby="bdg-how" className={cn(card, 'border border-pink-200 p-5 sm:p-6')}>
           <h2 id="bdg-how" className="mb-4 font-display text-[19px] font-extrabold tracking-[-0.02em] text-ink">
             {b.warning ? 'Why it shows, and how it clears' : 'How to earn it'}
           </h2>
           <Steps b={b} />
         </section>
-        <section aria-labelledby="bdg-see" className={cn(card, 'p-5 sm:p-6')}>
+        <section aria-labelledby="bdg-see" className={cn(card, 'border border-pink-200 p-5 sm:p-6')}>
           <h2 id="bdg-see" className="mb-4 font-display text-[19px] font-extrabold tracking-[-0.02em] text-ink">What guests see</h2>
           <ProfilePreview badge={b} businessDomain={businessDomain} />
         </section>
