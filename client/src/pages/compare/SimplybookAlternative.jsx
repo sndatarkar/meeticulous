@@ -42,14 +42,14 @@ const PREM = PREMIUM_PLAN.name;
 const MONTHLY = inr(PREMIUM_PLAN.monthly);
 const YEARLY = inr(PREMIUM_PLAN.yearly);
 
-// ponytail: the cap is parsed from the published free-plan line ("Yes: 50 bookings / month, 1 provider")
+// ponytail: the cap is parsed from the published free-plan line ("Yes: 10 bookings / month, 1 provider")
 // so a re-check stays one edit in competitors.js; the page test pins the parsed value.
 const SB_FREE = SB.freePlan.replace(/^Yes:\s*/, '');
 const CAP = Number(SB.freePlan.match(/(\d+)\s*bookings/)?.[1]);
-const TRIAL = SB.trial.replace(/(\d+) days/, '$1-day'); // "14 days" → "14-day"
+const TRIAL = SB.trial.replace(/(\d+) days/, '$1-day'); // "7 days" → "7-day"
 
 const METER_MAX = 200;
-const METER_DEFAULT = 40;
+const METER_DEFAULT = 8;
 
 /* ─────────────────────────────  PALETTE  ───────────────────────────── */
 

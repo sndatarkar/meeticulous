@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { ArrowRight, Bell, CalendarDays, Check, ChevronDown, ChevronRight, CreditCard } from 'lucide-react';
 import Seo from '../../components/common/Seo';
 import { ogCard } from '../../config/ogImages';
-import { COMPETITORS, COMPETITOR_LIST } from '../../data/competitors';
+import { COMPETITORS, COMPETITOR_LIST, CHECKED_LABEL } from '../../data/competitors';
 import { FREE_PLAN, PREMIUM_PLAN, PLAN_MATRIX } from '../../data/plans';
 import { TESTIMONIALS } from '../../data/testimonials';
 import { SITE_URL, comparisonGraphJsonLd } from '../../utils/seo';
@@ -60,7 +60,7 @@ const faqs = [
   },
   {
     q: 'Can my clients pay by UPI when they book?',
-    a: 'Yes. Both platforms support UPI payments through Razorpay at checkout.',
+    a: 'Yes. Both platforms take UPI payments at checkout. Meeticulous runs them through Razorpay.',
   },
   {
     q: 'Is Meeticulous Pro commission-free?',
@@ -196,8 +196,8 @@ export default function BookASlothVsMeeticulous() {
             </table>
           </div>
           <p className="mt-4 text-sm text-[color:var(--fg-1)]">
-            Payment gateway charges are separate from subscription prices and platform commission. Book A Sloth details checked in {sloth.checkedLabel}.{' '}
-            <a href={sloth.source} className="underline underline-offset-2">Book A Sloth pricing</a>
+            Payment gateway charges are separate from subscription prices and platform commission. Book A Sloth pricing checked {CHECKED_LABEL}.{' '}
+            <a href={sloth.source} target="_blank" rel="nofollow noopener noreferrer" className="underline underline-offset-2">Book A Sloth pricing</a>
           </p>
         </section>
 
