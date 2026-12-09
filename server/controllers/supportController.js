@@ -40,7 +40,18 @@ async function recentThreadHistory(threadId, messageId) {
 // is still bot-handled (status 'bot') — once a human takes over ('waiting'/'assigned')
 // Bolt stays silent. Fire-and-forget: the HTTP response already returned, and the
 // bot's answer reaches the client over the thread's realtime broadcast. Never throws.
+// Posted when Bolt errors or returns nothing, so a host is never left watching a
+// typing indicator that never resolves (audit B7).
+const BOT_FALLBACK = "I couldn't answer that one. Tap 'Talk to a person' and the team will pick it up.";
+
 async function botAutoReply(thread, question, messageId) {
+  // Set once a bot message lands for this turn — after that a later failure (e.g. in
+  // escalate) must not add a second, contradictory "couldn't answer" message.
+  let posted = false;
+  const say = async (body) => {
+    await chat.postMessage({ threadId: thread.id, sender: 'bot', senderName: 'Tithi', body });
+    posted = true;
+  };
   try {
     const identity = { userId: thread.user_id, guestPhone: thread.guest_phone, isHost: thread.participant_type === 'host' };
 
@@ -58,10 +69,10 @@ async function botAutoReply(thread, question, messageId) {
           msg = r.message;
         } catch (e) {
           console.error('support action failed', action, thread?.id, e.message);
-          msg = "I hit a snag doing that just now. Tap 'Talk to a human' and a teammate will sort it out.";
+          msg = "I hit a snag doing that just now. Tap 'Talk to a person' and a teammate will sort it out.";
         }
         if (msg) {
-          await chat.postMessage({ threadId: thread.id, sender: 'bot', senderName: 'Tithi', body: msg });
+          await say(msg);
           return; // handled — skip the FAQ bot
         }
       }
@@ -81,12 +92,13 @@ async function botAutoReply(thread, question, messageId) {
 
     const history = await recentThreadHistory(thread.id, messageId);
     const out = await bot.askBot({ question, sessionRef: thread.reference, context: ctx, identity, history });
-    if (!out || !String(out.answer || '').trim()) return;
-    await chat.postMessage({ threadId: thread.id, sender: 'bot', senderName: 'Tithi', body: out.answer });
+    if (!out || !String(out.answer || '').trim()) { await say(BOT_FALLBACK); return; }
+    await say(out.answer);
     // Bolt couldn't answer confidently → hand to a human (flips the banner to 'waiting').
     if (out.escalate) await chat.escalate(thread.id, question);
   } catch (e) {
     console.error('bolt auto-reply failed', thread?.id, e.message);
+    if (!posted) await say(BOT_FALLBACK).catch(() => {});
   }
 }
 
@@ -126,7 +138,7 @@ const getMyThread = async (req, res) => {
     if (messages.length === 0) {
       await chat.postMessage({
         threadId: thread.id, sender: 'system',
-        body: "Hi! Ask us anything — the Tithi assistant answers instantly, and our team can jump in when you need a person.",
+        body: "Hi! I'm Tithi, Meeticulous's AI assistant. Ask me anything — and tap 'Talk to a person' whenever you want the team.",
       });
     }
     await chat.markRead(thread.id, 'user');
@@ -238,8 +250,15 @@ const escalateThread = async (req, res) => {
 };
 
 // GET /api/support/hours — is live support open now? Drives the client's
-// "Talk to a human" vs "Raise a ticket" copy. { open, label }.
-const hours = (req, res) => res.json({ open: supportHours.isOpen(), label: supportHours.LABEL });
+// "Talk to a person" vs "Raise a ticket" copy, plus the honest wait: the reply
+// target in hours, and when the team is next on off-hours.
+const hours = (req, res) => res.json({
+  open: supportHours.isOpen(),
+  label: supportHours.LABEL,
+  next_open: supportHours.nextOpen().toISOString(),
+  next_open_label: supportHours.nextOpenLabel(),
+  reply_target_label: supportHours.REPLY_TARGET_LABEL,
+});
 
 // GET /api/support/unread — the caller's unread reply count for a sidebar/tab
 // badge. Read-only: never creates a thread. { count, thread_id }.
