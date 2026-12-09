@@ -48,7 +48,7 @@ const Card = ({ b, i }) => {
     <Link to={badgePath(b.slug)} aria-label={`${b.name}. ${statusLine(b)}`}
       className={cn('bdg-card gap-2 px-2 pb-3 pt-4 sm:gap-2.5 sm:px-4 sm:pb-4 sm:pt-6', b.earned && 'bdg-card--earned')}
       style={{ '--bdg-delay': `${((i * 0.9) % 6).toFixed(1)}s` }}>
-      <Medallion badge={b} size={null} className="h-[72px] w-[72px] sm:h-[112px] sm:w-[112px]" />
+      <Medallion badge={b} size={null} className="h-[72px] w-[72px] sm:h-[120px] sm:w-[120px]" />
       <p className="mb-0 mt-1 line-clamp-2 min-h-[2.5em] text-[13px] font-semibold leading-tight text-ink sm:text-[15px]">{b.name}</p>
       <p className="mb-0 hidden text-[13px] text-muted sm:block">{statusLine(b)}</p>
       {!b.earned && progressOf(b) > 0 && (
@@ -56,7 +56,7 @@ const Card = ({ b, i }) => {
           <span className="block h-full rounded-full bg-maroon" style={{ width: `${progressOf(b)}%` }} />
         </span>
       )}
-      <span className="mt-auto flex w-full justify-center pt-1">
+      <span className="mt-auto flex w-full justify-center pt-1 sm:mt-1">
         {b.earned
           ? <span className="bdg-tag">On your page</span>
           : a

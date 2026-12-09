@@ -4,10 +4,10 @@
 import './badges.css';
 
 // Sparkle positions (% of the medal box) — corners and top, clear of the icon's centre.
-const SPOTS = [[2, 10, 0], [84, 2, 0.5], [90, 70, 1], [-4, 74, 1.5], [44, -10, 0.8], [70, 92, 1.8]];
+const SPOTS = [[-6, 6, 0], [92, 2, 0.5], [94, 72, 1], [-8, 78, 1.5], [44, -12, 0.8], [72, 96, 1.8]];
 
-const Sparkle = ({ x, y, d, white }) => (
-  <svg viewBox="0 0 10 10" aria-hidden="true" className={`bdg-spark${white ? ' bdg-spark--w' : ''}`}
+const Sparkle = ({ x, y, d, small }) => (
+  <svg viewBox="0 0 10 10" aria-hidden="true" className={`bdg-spark${small ? ' bdg-spark--sm' : ''}`}
     style={{ left: `${x}%`, top: `${y}%`, '--bdg-delay': `${d}s` }}>
     <path fill="currentColor" d="M5 0l1.3 3.7L10 5 6.3 6.3 5 10 3.7 6.3 0 5l3.7-1.3z" />
   </svg>
@@ -25,7 +25,7 @@ export default function Medallion({ badge, size = 112, sparkles = 3, className =
       {badge?.image_url
         ? <img className="bdg-med__img" src={badge.image_url} alt="" draggable="false" />
         : <span className="bdg-med__fallback">{(badge?.name || 'B').charAt(0).toUpperCase()}</span>}
-      {earned && SPOTS.slice(0, sparkles).map(([x, y, d], i) => <Sparkle key={i} x={x} y={y} d={d} white={i % 2 === 1} />)}
+      {earned && SPOTS.slice(0, sparkles).map(([x, y, d], i) => <Sparkle key={i} x={x} y={y} d={d} small={i % 2 === 1} />)}
     </div>
   );
 }
