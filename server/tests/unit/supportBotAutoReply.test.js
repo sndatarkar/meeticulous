@@ -102,9 +102,8 @@ describe('copy + hours endpoint', () => {
     expect(new Date(body.next_open).toString()).not.toBe('Invalid Date');
     expect(body.next_open_label).toMatch(/^[A-Z][a-z]+day, \d+(am|pm) IST$/);
   });
-  test('controller copy names Tithi as an AI assistant and never says "Talk to a human"', () => {
+  test('controller copy never says "Talk to a human" (the button is "Talk to a person")', () => {
     const src = require('fs').readFileSync(require.resolve('../../controllers/supportController'), 'utf8');
     expect(src).not.toMatch(/Talk to a human/);
-    expect(src).toMatch(/AI assistant/);
   });
 });

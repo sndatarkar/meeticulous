@@ -145,6 +145,41 @@ async function setAgentName(threadId, agentName) {
   await supabaseAdmin.from('support_threads').update({ agent_name: agentName }).eq('id', threadId);
 }
 
+// Topic title = the host's first message, set once (audit B3). Best-effort: the
+// subject only feeds the inbox label and the priority/team fallback.
+async function setSubjectIfEmpty(threadId, text) {
+  const subject = String(text || '').trim().slice(0, 80);
+  if (!subject) return;
+  await supabaseAdmin.from('support_threads').update({ subject }).eq('id', threadId).is('subject', null);
+}
+
+// Intake category (audit U3): drives priority + team in the admin inbox. Column
+// added by v3.238; callers treat a failure as non-fatal until it is applied.
+const CATEGORIES = require('../config/supportCategories');
+async function setCategory(threadId, category) {
+  if (!CATEGORIES.includes(category)) return;
+  const { error } = await supabaseAdmin.from('support_threads').update({ category }).eq('id', threadId);
+  if (error) throw error;
+}
+
+// The newest topic resolved in the last `days` days that the host hasn't rated —
+// surfaced on their next Help visit so the CSAT strip is actually seen (audit B4).
+// updated_at is the resolve time: nothing writes a resolved thread until it reopens.
+async function getRecentUnratedResolved({ userId, guestPhone, days = 7 } = {}) {
+  let q = supabaseAdmin
+    .from('support_threads')
+    .select('*')
+    .eq('status', 'resolved')
+    .is('rating', null)
+    .gte('updated_at', new Date(Date.now() - days * 864e5).toISOString())
+    .order('updated_at', { ascending: false })
+    .limit(1);
+  q = userId ? q.eq('user_id', userId) : q.eq('guest_phone', guestPhone || '');
+  const { data, error } = await q;
+  if (error) return null;
+  return (data && data[0]) || null;
+}
+
 // Best-effort contact-reason stamp (analytics). Isolated from resolve() so a
 // missing reason_code column (pre-v3.117) never blocks resolving a thread.
 async function setReasonCode(threadId, reasonCode) {
@@ -296,5 +331,6 @@ async function listQueue({ filter = 'waiting', adminId } = {}) {
 module.exports = {
   refFrom, broadcast, createThread, getOrCreateOpenThread, getOpenThread, getThread, listThreads, listMessages,
   hasAdminMessage, setAgentName, setReasonCode, setRating,
+  CATEGORIES, setSubjectIfEmpty, setCategory, getRecentUnratedResolved,
   postMessage, setStatus, escalate, sendWaitingDigest, assign, resolve, markRead, listQueue,
 };
