@@ -104,7 +104,7 @@ export const urlFromHandle = (p, handle = '') => {
 // favicon service, no emoji). Marked "Coming soon" until each is wired up.
 const MORE_INTEGRATIONS = [
   { name: 'Zoom',                 domain: 'zoom.us',              desc: 'Auto-create Zoom meeting links' },
-  { name: 'Razorpay',             domain: 'razorpay.com',         desc: 'Payments & instant payouts' },
+  { name: 'Razorpay',             domain: 'razorpay.com',         desc: 'Payments & payouts after each session' },
   { name: 'PayPal',               domain: 'paypal.com',           desc: 'Accept PayPal payments' },
   { name: 'Zapier',               domain: 'zapier.com',           desc: 'Connect 6,000+ apps' },
   { name: 'Meta Pixel',           domain: 'facebook.com',         desc: 'Track ad conversions' },

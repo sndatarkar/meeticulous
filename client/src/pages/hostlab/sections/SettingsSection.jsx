@@ -114,7 +114,7 @@ const Plan = () => {
           </span>
           <div className="min-w-0 flex-1">
             <p className="font-display text-[13px] font-bold text-maroon">Pro</p>
-            <p className="text-[11px] font-medium text-ink/60">{inr(mock.PRO_YEARLY)} a year · 0% commission · renews 12 Dec</p>
+            <p className="text-[11px] font-medium text-ink/60">Pro · {inr(mock.PRO_YEARLY)} a year · 0% commission · renews 12 Dec</p>
           </div>
           <div className="flex gap-1.5">
             <Button size="sm" variant="outline" onClick={() => toast.success('Opens the plan comparison')}>Compare plans</Button>
@@ -138,7 +138,7 @@ const Plan = () => {
       <Panel title="What Pro unlocks" subtitle="All in use on this account" flush>
         <ul className="divide-y-2 divide-neutral-200">
           {[
-            ['0% commission on every booking', true],
+            ['0% commission on every booking', true], // "What Pro unlocks" list
             ['The Clients book and win-back lists', true],
             ['Booking limits per day, week and guest', true],
             ['Unlimited testimonials', true],

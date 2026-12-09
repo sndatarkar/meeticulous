@@ -62,7 +62,24 @@ export function renderProfile404Html(rawSlug) {
 // Bot User-Agent patterns — social scrapers + major non-JS crawlers.
 // Intentionally does NOT include Googlebot (renders JS fine) to avoid
 // double-serving and cache-busting for the world's most important crawler.
-const BOT_UA_RE = /Twitterbot|facebookexternalhit|LinkedInBot|Slackbot|Discordbot|WhatsApp|TelegramBot|Applebot|PinterestBot|Embedly|Quora Link Preview|Showyoubot|outbrain|vkShare|W3C_Validator|Baiduspider\/render|Sogou|YandexBot|PerplexityBot|ClaudeBot|GPTBot|Google-Extended|ia_archiver/i;
+const BOT_UA_RE = /Twitterbot|facebookexternalhit|LinkedInBot|Slackbot|Discordbot|WhatsApp|TelegramBot|Applebot|PinterestBot|Embedly|Quora Link Preview|Showyoubot|outbrain|vkShare|W3C_Validator|Baiduspider\/render|Sogou|YandexBot|ia_archiver/i;
+
+// AI crawlers — the same agents as the AI group in public/robots.txt (a test keeps the
+// two in sync). They get what Googlebot gets: the baked page when the route is baked,
+// and the server meta-shell only when it isn't (audit S-6 — they used to get the 7 KB
+// shell while Googlebot got the 146 KB page with reviews and about text).
+export const AI_BOT_RE = /GPTBot|ChatGPT-User|OAI-SearchBot|ClaudeBot|Claude-Web|Claude-SearchBot|Claude-User|anthropic-ai|PerplexityBot|Perplexity-User|Google-Extended|Applebot-Extended|meta-externalagent/i;
+
+// Is there a baked file for this path? A missing one is rewritten to spa-shell.html,
+// whose root is empty. The probe path has a dot, so it never re-enters this middleware.
+async function isBaked(url) {
+  try {
+    const res = await fetch(`${url.origin}${url.pathname.replace(/\/$/, '')}/index.html`);
+    return res.ok && !(await res.text()).includes('<div id="root"></div>');
+  } catch {
+    return false;
+  }
+}
 
 export const config = {
   matcher: ['/((?!api/|assets/|_next/|favicon|.*\\.).*)'],
@@ -157,7 +174,7 @@ async function route(request) {
   // prerender catch-all would 404 them), so crawlers get the SPA shell like people do.
   if (segments[0] === 'community' && !COMMUNITY_SPA_ONLY.has(segments[1])) {
     const ua = request.headers.get('user-agent') || '';
-    if (BOT_UA_RE.test(ua) || SEARCH_BOT_RE.test(ua)) {
+    if (BOT_UA_RE.test(ua) || SEARCH_BOT_RE.test(ua) || AI_BOT_RE.test(ua)) {
       const prerenderResponse = await fetchPrerender(url.pathname, { passStatus: true });
       if (prerenderResponse) return prerenderResponse;
     }
@@ -166,8 +183,9 @@ async function route(request) {
   const first = (segments[0] || '').toLowerCase();
   const hostPath = segments.length >= 1 && !SKIP.has(first);
   const ua = request.headers.get('user-agent') || '';
-  const bot = BOT_UA_RE.test(ua);
-  const crawler = bot || SEARCH_BOT_RE.test(ua);
+  const ai = AI_BOT_RE.test(ua);
+  const bot = !ai && BOT_UA_RE.test(ua); // social scrapers: meta-shell (Applebot-Extended is AI)
+  const crawler = bot || ai || SEARCH_BOT_RE.test(ua);
 
   // ── Old catalog URLs → the canonical slug URL in ONE hop ──────────────────
   // /:username/product|course/:key (key = slug, old id or legacy slug; username
@@ -203,7 +221,8 @@ async function route(request) {
   if (hostPath && segments.length === 3 && (segments[1] === 'products' || segments[1] === 'courses')) {
     if (crawler) {
       const prerenderResponse = await fetchPrerender(url.pathname, { passStatus: true });
-      if (prerenderResponse && (bot || prerenderResponse.status !== 200)) return prerenderResponse;
+      if (prerenderResponse && prerenderResponse.status !== 200) return prerenderResponse;
+      if (prerenderResponse && (bot || (ai && !(await isBaked(url))))) return prerenderResponse;
     }
     return;
   }
@@ -211,7 +230,7 @@ async function route(request) {
   // ── Bot prerender for dynamic profile/service routes ──────────────────────
   // /:username (1 segment, not a reserved route)
   // /:username/:serviceSlug (2 segments, not a reserved route)
-  if (bot && hostPath && segments.length <= 2) {
+  if (hostPath && segments.length <= 2 && (bot || (ai && !(await isBaked(url))))) {
     const prerenderResponse = await fetchPrerender(url.pathname);
     if (prerenderResponse) return prerenderResponse;
     // Fall through to SPA on prerender failure
