@@ -16,6 +16,20 @@ const fresh = () => ({ board: emptyBoard(), turn: 'you', winner: null, line: nul
 // Cell centre in the board's 0–100 viewBox (5 cells, 4 gaps of 2.5%).
 const centre = (i) => ({ x: (i % 5) * 20.5 + 9, y: Math.floor(i / 5) * 20.5 + 9 });
 
+// The ee thread, redrawn live: one cursive stroke that curls an "e" loop
+// around each winning cell, written left to right. Built flat along +x with
+// loops every `d` units, then rotated onto the winning line.
+const R = 7.5;
+function threadPath(d) {
+  let p = `M ${-1.6 * R} ${0.6 * R}`;
+  for (const c of [0, d, 2 * d]) {
+    p += ` C ${c - R} ${0.6 * R} ${c + R} ${0.2 * R} ${c + R} ${-0.4 * R}`;
+    p += ` C ${c + R} ${-1.3 * R} ${c - R} ${-1.3 * R} ${c - R} ${-0.2 * R}`;
+    p += ` C ${c - R} ${0.9 * R} ${c + 0.6 * R} ${1.1 * R} ${c + 1.6 * R} ${0.6 * R}`;
+  }
+  return `${p} L ${2 * d + 2.3 * R} ${0.4 * R}`;
+}
+
 function Shape({ shape }) {
   if (shape === 'triangle') {
     return (
@@ -27,11 +41,10 @@ function Shape({ shape }) {
   return <span className={`ett-shape ett-shape--${shape}`} aria-hidden="true" />;
 }
 
-export default function ErrorGame({ onResult }) {
+export default function ErrorGame() {
   const [g, setG] = useState(fresh);
   const timer = useRef(null);
   useEffect(() => () => clearTimeout(timer.current), []);
-  useEffect(() => { onResult?.(g.winner); }, [g.winner]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const play = (i) => {
     if (g.winner || g.turn !== 'you' || g.board[i] || !isInner(i)) return;
@@ -61,8 +74,11 @@ export default function ErrorGame({ onResult }) {
   if (!g.winner && innerFull(g.board)) status = 'A draw. Another round?';
 
   const winSet = new Set(g.line || []);
-  const a = g.line && centre(g.line[0]);
-  const b = g.line && centre(g.line[2]);
+  // Always written left to right (top to bottom on a vertical line).
+  let [a, b] = g.line ? [centre(g.line[0]), centre(g.line[2])] : [];
+  if (a && (b.x < a.x || (b.x === a.x && b.y < a.y))) [a, b] = [b, a];
+  const angle = a && (Math.atan2(b.y - a.y, b.x - a.x) * 180) / Math.PI;
+  const step = a && Math.hypot(b.x - a.x, b.y - a.y) / 2;
 
   return (
     <div className={`ett ett--${g.tone}`}>
@@ -87,7 +103,11 @@ export default function ErrorGame({ onResult }) {
         })}
         {g.line && (
           <svg className="ett-line" viewBox="0 0 100 100" aria-hidden="true">
-            <line x1={a.x} y1={a.y} x2={b.x} y2={b.y} className={g.winner === 'house' ? 'ett-line--house' : 'ett-line--you'} />
+            {g.winner === 'house' ? (
+              <path d={threadPath(step)} pathLength="1" transform={`translate(${a.x} ${a.y}) rotate(${angle})`} className="ett-line--house" />
+            ) : (
+              <line x1={a.x} y1={a.y} x2={b.x} y2={b.y} pathLength="1" className="ett-line--you" />
+            )}
           </svg>
         )}
       </div>

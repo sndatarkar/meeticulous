@@ -71,11 +71,13 @@
 .ett-shape--triangle { border: 0; width: 46%; }
 
 .ett-line { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
-.ett-line line {
-  stroke-width: 1.8; stroke-linecap: round;
-  stroke-dasharray: 100; stroke-dashoffset: 100;
+.ett-line line, .ett-line path {
+  fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round;
+  stroke-dasharray: 1; stroke-dashoffset: 1;
   animation: ettDraw 420ms cubic-bezier(0.23, 1, 0.32, 1) forwards;
 }
+/* The thread writes itself left to right through the three e's. */
+.ett-line path { stroke-width: 2.2; animation-duration: 1100ms; animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1); }
 .ett-line--house { stroke: var(--mt-rose); }
 .ett-line--you { stroke: var(--ett-you); }
 @keyframes ettDraw { to { stroke-dashoffset: 0; } }
@@ -88,11 +90,8 @@
 }
 .ett-again:focus-visible { outline: none; box-shadow: var(--focus-ring); border-radius: 6px; }
 
-/* The ee thread rewards a Meeticulous win: one per layout, bleeding off the bottom. */
-.bas-error__thread { position: absolute; left: -10%; bottom: 24px; width: 120%; max-width: none; pointer-events: none; opacity: 0; transform: translateY(8px); animation: basErrorFade 400ms cubic-bezier(0.16, 1, 0.3, 1) 300ms forwards; }
 
 @media (prefers-reduced-motion: reduce) {
-  .ett-line line { animation: none; stroke-dashoffset: 0; }
+  .ett-line line, .ett-line path { animation: none; stroke-dashoffset: 0; }
   .ett-cell { transition: none; }
-  .bas-error__thread { animation: none; opacity: 1; transform: none; }
 }

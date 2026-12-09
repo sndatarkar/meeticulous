@@ -37,7 +37,6 @@ export default function ErrorLayout({
   useHideChrome();
   const navigate = useNavigate();
   const [q, setQ] = useState('');
-  const [houseWon, setHouseWon] = useState(false);
 
   // Works like the /search launcher: hand the query to Explore, which does the
   // real search. Empty submit just opens Explore.
@@ -69,7 +68,6 @@ export default function ErrorLayout({
     return (
       <div className="bas-error relative min-h-screen w-full overflow-hidden bg-cream text-ink px-5 py-8 sm:px-10 lg:px-20 lg:py-12 flex flex-col">
         <Seo title={seoTitle} robots="noindex, nofollow, noarchive" />
-        {houseWon && <img className="bas-error__thread" src="/brand/ds/02-ee/mt-ee-thread-rose.svg" alt="" aria-hidden="true" />}
         <a href="/" className="relative self-start" aria-label="Meeticulous home">
           <img src="/brand/ds/01-logo/wordmark/mt-wordmark-full-color.svg" alt="Meeticulous" className="h-7 w-auto" />
         </a>
@@ -91,7 +89,7 @@ export default function ErrorLayout({
             </p>
           </div>
           <div className="flex justify-center lg:justify-end">
-            <ErrorGame onResult={(w) => setHouseWon(w === 'house')} />
+            <ErrorGame />
           </div>
         </div>
       </div>
