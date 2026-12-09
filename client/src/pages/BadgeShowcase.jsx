@@ -88,6 +88,7 @@ const BadgeShowcase = () => {
         title={`${vendor.name} — Badges | Meeticulous`}
         description={`Badges and achievements earned by ${vendor.name} on Meeticulous.`}
         canonical={`${SITE_URL}/${username}/badges`}
+        robots="noindex,follow"
       />
       <div className="max-w-5xl mx-auto px-4 sm:px-6 py-10">
         {/* Header */}
