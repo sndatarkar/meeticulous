@@ -107,4 +107,16 @@ describe('SupportChat', () => {
     fireEvent.click(screen.getByLabelText('Send'));
     await waitFor(() => expect(screen.getByRole('status', { name: /tithi is typing/i })).toBeInTheDocument());
   });
+  it('opens the topic named in ?thread= after initial load', async () => {
+    const { getSupportMessages } = await import('../services/api');
+    getSupportMessages.mockResolvedValueOnce({ data: {
+      thread: { id: 't2', reference: 'SUP-T2', status: 'assigned' },
+      messages: [{ id: 'm9', sender: 'admin', body: 'Reply on topic two', created_at: '2026-08-25T11:00:00Z' }],
+    } });
+    window.history.pushState({}, '', '/dashboard/chat?thread=t2');
+    render(<SupportChat />);
+    await waitFor(() => expect(screen.getByText('Reply on topic two')).toBeInTheDocument());
+    expect(getSupportMessages).toHaveBeenCalledWith('t2');
+    window.history.pushState({}, '', '/');
+  });
 });

@@ -125,7 +125,13 @@ export default function SupportChat({ frame } = {}) {
     let active = true;
     (async () => {
       try {
-        const { data } = await getSupportThread();
+        let { data } = await getSupportThread();
+        // Deep link from a reply/resolved email or bell: ?thread=<id> opens that topic.
+        // ponytail: reads window.location so the panel needs no Router; a bad id falls back.
+        const wanted = new URLSearchParams(window.location.search).get('thread');
+        if (wanted && wanted !== data.thread?.id) {
+          try { ({ data } = await getSupportMessages(wanted)); } catch { /* keep the default topic */ }
+        }
         if (!active) return;
         setThread(data.thread);
         setMessages(data.messages || []);
