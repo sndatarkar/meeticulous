@@ -71,10 +71,24 @@ describe('AdminSupportChat', () => {
     await waitFor(() => expect(screen.getByText('On it — checking now')).toBeInTheDocument());
   });
 
-  it('auto-sends a quick reply on one click', async () => {
+  // Audit M8: a misclick must never send a canned line mid-issue — chips insert.
+  it('a quick reply inserts into the composer and does not send', async () => {
     await claimThread();
+    adminReplySupport.mockClear();
     fireEvent.click(screen.getByRole('button', { name: 'Thanks' }));
-    await waitFor(() => expect(adminReplySupport).toHaveBeenCalledWith('t1', { body: expect.stringMatching(/thank you so much/i) }));
+    const box = screen.getByLabelText('Reply');
+    expect(box.value).toMatch(/^Thank you so much/);
+    expect(document.activeElement).toBe(box);
+    expect(adminReplySupport).not.toHaveBeenCalled();
+  });
+
+  it('a quick reply appends after a draft with one space', async () => {
+    await claimThread();
+    adminReplySupport.mockClear();
+    fireEvent.change(screen.getByLabelText('Reply'), { target: { value: 'Got your payout query.  ' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Looking into it' }));
+    expect(screen.getByLabelText('Reply').value).toMatch(/^Got your payout query\. I'm looking into this/);
+    expect(adminReplySupport).not.toHaveBeenCalled();
   });
 
   it('requires a reason before the thread can be resolved', async () => {
