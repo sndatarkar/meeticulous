@@ -2,11 +2,11 @@
 //
 // The guest plays a random shape in a random colour (circle/square/diamond/
 // triangle × grey/marigold/green/blue); Meeticulous plays the brand's single
-// e (one half of the official ee path) in maroon, wins through the outer ring
-// and cheats to make sure it always does. Rules live in eTacToe.js (pure,
+// e (one half of the official ee path) in maroon. Guest first, turns
+// alternate, and Meeticulous always wins by its 4th move. Rules live in eTacToe.js (pure,
 // tested); this file only draws. Styles: .ett-* in styles/error-pages.css.
 import { useEffect, useRef, useState } from 'react';
-import { emptyBoard, houseTurn, isCorner, isInner, winLine } from './eTacToe';
+import { emptyBoard, houseMove, isCorner, isInner, winLine } from './eTacToe';
 
 const SHAPES = ['circle', 'square', 'diamond', 'triangle'];
 const TONES = ['grey', 'marigold', 'green', 'blue'];
@@ -36,35 +36,24 @@ function EMark() {
   );
 }
 
-// The win: the same e written three times, upright, one per winning cell,
-// joined by the ee's own connecting stroke. Points are the ee path's, skewed,
-// scaled by S and centred on each cell.
+// The win: the same e written three times in one stroke, joined by the ee's
+// own connecting stroke, laid flat along +x with an e every `d` units, then
+// rotated onto the winning line. Points are the ee path's, skewed and scaled.
 const S = 0.13; // = the cell mark: 62% of an 18-unit cell over the 86-unit viewBox
-const place = (c) => (x, y) => [c.x + S * (x - 4.8 + y * 0.0875 - 45), c.y + S * (y - 54)];
+const place = (cx) => (x, y) => [cx + S * (x - 4.8 + y * 0.0875 - 45), S * (y - 54)];
 const fmt = (f) => (x, y) => f(x, y).map((n) => n.toFixed(2)).join(' ');
-// Returns one path per stroke. Level or rising joins use the ee's own joining
-// stroke, stretched to the gap. A join that drops (vertical, diagonal down)
-// lifts the pen instead: there is no room between stacked cells to join
-// without cutting through a letter, so each e is written on its own, in turn.
-function threadPaths(cells) {
+function threadPath(d) {
   const n = (v) => v.toFixed(2);
-  const start = (f) => `M ${f(14, 63)} C ${f(30, 62)} ${f(55, 56)} ${f(62, 44)}${loopD(f)}`;
-  const tail = (f) => ` C ${f(84, 71)} ${f(92, 66)} ${f(98, 62)}`;
-  const out = [start(fmt(place(cells[0])))];
-  for (let i = 1; i < cells.length; i += 1) {
-    const f = fmt(place(cells[i]));
-    if (cells[i].y > cells[i - 1].y + 1) {
-      out[out.length - 1] += tail(fmt(place(cells[i - 1])));
-      out.push(start(f));
-    } else {
-      const [ex, ey] = place(cells[i - 1])(72, 78);
-      const [tx, ty] = place(cells[i])(62, 44);
-      const k = Math.hypot(tx - ex, ty - ey) / 60;
-      out[out.length - 1] += ` C ${n(ex + 18 * k)} ${n(ey - 12 * k)} ${n(tx - 12 * k)} ${n(ty + 12 * k)} ${n(tx)} ${n(ty)}${loopD(f)}`;
-    }
+  const f0 = fmt(place(0));
+  let out = `M ${f0(14, 63)} C ${f0(30, 62)} ${f0(55, 56)} ${f0(62, 44)}${loopD(f0)}`;
+  for (const i of [1, 2]) {
+    const [ex, ey] = place((i - 1) * d)(72, 78);
+    const [tx, ty] = place(i * d)(62, 44);
+    const k = Math.hypot(tx - ex, ty - ey) / 60;
+    out += ` C ${n(ex + 18 * k)} ${n(ey - 12 * k)} ${n(tx - 12 * k)} ${n(ty + 12 * k)} ${n(tx)} ${n(ty)}${loopD(fmt(place(i * d)))}`;
   }
-  out[out.length - 1] += tail(fmt(place(cells[cells.length - 1])));
-  return out;
+  const fl = fmt(place(2 * d));
+  return `${out} C ${fl(84, 71)} ${fl(92, 66)} ${fl(98, 62)}`;
 }
 
 function Shape({ shape }) {
@@ -86,12 +75,12 @@ export default function ErrorGame() {
   const play = (i) => {
     if (g.winner || g.turn !== 'you' || g.board[i] || !isInner(i)) return;
     const board = g.board.slice();
-    board[i] = 'you'; // the guest never wins: houseTurn answers every threat with a win
+    board[i] = 'you'; // the guest never wins: houseMove never loses (eTacToe.test.js)
     setG({ ...g, board, turn: 'house' });
     timer.current = setTimeout(() => {
       setG((cur) => {
         const b = cur.board.slice();
-        for (const m of houseTurn(b)) b[m] = 'e';
+        for (const m of houseMove(b)) b[m] = 'e';
         const line = winLine(b, 'e');
         return { ...cur, board: b, turn: 'you', winner: line ? 'house' : null, line };
       });
@@ -105,8 +94,13 @@ export default function ErrorGame() {
   if (g.winner) status = 'We stepped outside the lines. We always do.';
 
   const winSet = new Set(g.line || []);
-  // Written left to right (top to bottom on a vertical line).
-  const thread = g.line && g.line.map(centre).sort((p, q) => p.x - q.x || p.y - q.y);
+  // Written left to right (top to bottom on a vertical line), along the line.
+  const ends = g.line && g.line.map(centre).sort((p, q) => p.x - q.x || p.y - q.y);
+  const thread = ends && {
+    from: ends[0],
+    angle: (Math.atan2(ends[2].y - ends[0].y, ends[2].x - ends[0].x) * 180) / Math.PI,
+    step: Math.hypot(ends[2].x - ends[0].x, ends[2].y - ends[0].y) / 2,
+  };
 
   return (
     <div className={`ett ett--${g.tone}`}>
@@ -131,14 +125,7 @@ export default function ErrorGame() {
         })}
         {thread && (
           <svg className="ett-line" viewBox="0 0 100 100" aria-hidden="true">
-            {threadPaths(thread).map((d, k, all) => (
-              <path
-                key={k}
-                d={d}
-                pathLength="1"
-                style={all.length > 1 ? { animationDuration: '450ms', animationDelay: `${k * 380}ms` } : undefined}
-              />
-            ))}
+            <path d={threadPath(thread.step)} pathLength="1" transform={`translate(${thread.from.x} ${thread.from.y}) rotate(${thread.angle})`} />
           </svg>
         )}
       </div>

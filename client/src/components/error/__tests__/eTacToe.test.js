@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { LINES, INNER, emptyBoard, winLine, houseTurn, isInner, isCorner, innerFull } from '../eTacToe';
+import { LINES, INNER, emptyBoard, winLine, houseMove, isInner, isCorner, MAX_HOUSE_MOVES } from '../eTacToe';
 
 const board = (cells) => {
   const b = emptyBoard();
@@ -21,43 +21,51 @@ describe('e-tac-toe rules', () => {
     expect(LINES.filter((l) => l.every(isInner))).toHaveLength(8);
   });
 
-  it('the guest wins on any row; Meeticulous only through the ring', () => {
+  it('any straight three wins, inside or through the ring', () => {
     expect(winLine(board({ 6: 'you', 7: 'you', 8: 'you' }), 'you')).toEqual([6, 7, 8]);
-    expect(winLine(board({ 6: 'e', 7: 'e', 8: 'e' }), 'e')).toBe(null);
+    expect(winLine(board({ 6: 'e', 7: 'e', 8: 'e' }), 'e')).toEqual([6, 7, 8]);
     expect(winLine(board({ 5: 'e', 6: 'e', 7: 'e' }), 'e')).toEqual([5, 6, 7]);
   });
 
-  it('finishes a ring line with one outside cell', () => {
-    const m = houseTurn(board({ 11: 'e', 12: 'e', 6: 'you', 8: 'you' }));
+  it('opens on the centre, or an inner corner if the guest took it', () => {
+    expect(houseMove(board({ 6: 'you' }))).toEqual([12]);
+    expect([6, 8, 16, 18]).toContain(houseMove(board({ 12: 'you' }))[0]);
+  });
+
+  it('takes a ring win when it has one', () => {
+    const m = houseMove(board({ 11: 'e', 12: 'e', 6: 'you', 8: 'you' }));
     expect(m).toHaveLength(1);
     expect(isInner(m[0])).toBe(false);
   });
 
-  it('cheats with a double move when the guest threatens', () => {
-    const m = houseTurn(board({ 12: 'e', 6: 'you', 7: 'you' }));
-    expect(m).toHaveLength(2);
-    const b = board({ 12: 'e', 6: 'you', 7: 'you' });
-    for (const i of m) b[i] = 'e';
-    expect(winLine(b, 'e')).toBeTruthy();
-  });
-
-  it('always wins, through the ring, against any guest', () => {
-    let seed = 7;
-    const rand = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
-    for (let game = 0; game < 2000; game += 1) {
-      const b = emptyBoard();
-      let winner = null;
-      while (!winner) {
-        const free = INNER.filter((i) => !b[i]);
-        if (!free.length) break;
-        b[free[Math.floor(rand() * free.length)]] = 'you';
-        if (winLine(b, 'you')) { winner = 'you'; break; }
-        for (const i of houseTurn(b, rand)) b[i] = 'e';
-        if (winLine(b, 'e')) winner = 'e';
-        if (!winner && innerFull(b) && !winLine(b, 'e')) { winner = 'stuck'; }
+  // Every possible guest game, guest first, turns alternating.
+  it('never loses, and always wins by its 4th move', () => {
+    let games = 0;
+    let cheats = 0;
+    const play = (b, houseMoves) => {
+      for (const g of INNER.filter((i) => !b[i])) {
+        const next = b.slice();
+        next[g] = 'you';
+        expect(winLine(next, 'you')).toBe(null);
+        const m = houseMove(next, () => 0);
+        expect(m.length).toBeGreaterThan(0);
+        for (const i of m) next[i] = 'e';
+        const won = winLine(next, 'e');
+        if (won) {
+          games += 1;
+          expect(houseMoves + 1).toBeLessThanOrEqual(MAX_HOUSE_MOVES);
+          // the 4th move always closes through the ring
+          if (houseMoves + 1 === MAX_HOUSE_MOVES) expect(won.some((i) => !isInner(i))).toBe(true);
+          if (m.length > 1) cheats += 1;
+        } else {
+          expect(houseMoves + 1).toBeLessThan(MAX_HOUSE_MOVES);
+          play(next, houseMoves + 1);
+        }
       }
-      expect(winner).toBe('e');
-      expect(winLine(b, 'e').some((i) => !isInner(i))).toBe(true);
-    }
+    };
+    play(emptyBoard(), 0);
+    expect(games).toBeGreaterThan(100);
+    // honest play wins most games; the cheat is the 4th-move backstop only
+    expect(cheats).toBeLessThan(games / 2);
   });
 });

@@ -4,7 +4,7 @@
 // 3×3 (rows/cols 1–3). The 12 cells around it are "outside the lines"; the four
 // corners don't exist. Guest plays 'you' (a random shape), Meeticulous plays
 // 'e' (the brand). The guest may only play inside the grid; Meeticulous wins
-// through the ring outside it, and cheats to make sure it always does.
+// through the ring outside it.
 export const SIZE = 5;
 export const CELLS = SIZE * SIZE;
 export const CENTRE = 12;
@@ -39,36 +39,100 @@ export const LINES = (() => {
 
 export const emptyBoard = () => Array(CELLS).fill(null);
 
-// Meeticulous only ever wins through the outer ring: its lines all hold one
-// outside cell. The guest wins on any line (but can never reach the ring).
-export const OUTER_LINES = LINES.filter((l) => l.some((i) => !isInner(i)));
-
-export const winLine = (board, who) =>
-  (who === 'e' ? OUTER_LINES : LINES).find((l) => l.every((i) => board[i] === who)) || null;
+// Any straight three wins, for either side. Only Meeticulous can reach the
+// ring, so only Meeticulous can win through it.
+export const winLine = (board, who) => LINES.find((l) => l.every((i) => board[i] === who)) || null;
 
 export const innerFull = (board) => INNER.every((i) => board[i]);
 
-// Meeticulous doesn't play fair. Its turn returns the cells it takes:
-// - one outside cell finishes a ring line → take it, win;
-// - the guest threatens a row, or the grid is full → cheat: fill the cheapest
-//   ring line in one turn (two cells, or over the guest's shape if it must);
-// - otherwise an ordinary move: centre, an inner corner, anything inside.
-// The guest can only win from a threat, and every threat is answered by a
-// win, so Meeticulous always wins.
-export function houseTurn(board, rand = Math.random) {
-  const cost = (l) => l.reduce((n, i) => n + (board[i] === 'e' ? 0 : board[i] ? 10 : 1), 0);
-  const best = OUTER_LINES.reduce((a, l) => (cost(l) < cost(a) ? l : a));
-  const take = best.filter((i) => board[i] !== 'e');
-  if (cost(best) === 1) return take;
+// Turns alternate, guest first: you, us, you, us, you, us, you, us.
+// Meeticulous plays proper tic-tac-toe and searches the whole game tree:
+// - first move: the centre, or an inner corner if the guest took it;
+// - after that, the move whose worst case is best: never lose, win as early
+//   as possible (through a ring cell when there's a choice).
+// - a guest who defends well can hold an honest board past our 3rd move. Our
+//   4th move always wins anyway: if no honest win is there, we cheat and
+//   finish a ring line in one turn (two cells, over a shape if we must).
+// Every move returns the list of cells Meeticulous takes.
+export const MAX_HOUSE_MOVES = 4;
+const WIN = 10;
+const CHEAT = 1;
+const FAIL = -50;
+const LOSS = -100;
 
-  const threat = LINES.some((l) => {
-    const empty = l.filter((i) => !board[i]);
-    return empty.length === 1 && isInner(empty[0]) && l.filter((i) => board[i] === 'you').length === 2;
+const winningCells = (b) =>
+  b.map((v, i) => i).filter((i) => {
+    if (b[i] || isCorner(i)) return false;
+    b[i] = 'e';
+    const w = winLine(b, 'e');
+    b[i] = null;
+    return Boolean(w);
   });
-  if (threat || innerFull(board)) return take;
 
-  if (!board[CENTRE]) return [CENTRE];
-  const corners = INNER_CORNERS.filter((i) => !board[i]);
-  const pool = corners.length ? corners : INNER.filter((i) => !board[i]);
-  return [pool[Math.floor(rand() * pool.length)]];
+// The cheapest ring line to fill in one cheating turn: fewest cells to take,
+// a guest's shape counting ten.
+export function cheat(board) {
+  const ring = LINES.filter((l) => l.some((i) => !isInner(i)));
+  const cost = (l) => l.reduce((n, i) => n + (board[i] === 'e' ? 0 : board[i] ? 10 : 1), 0);
+  return ring.reduce((a, l) => (cost(l) < cost(a) ? l : a)).filter((i) => board[i] !== 'e');
+}
+
+export function houseMove(board, rand = Math.random) {
+  const b = board.slice();
+  const made = b.filter((v) => v === 'e').length;
+  if (made === 0) {
+    if (!b[CENTRE]) return [CENTRE];
+    const corners = INNER_CORNERS.filter((i) => !b[i]);
+    return [corners[Math.floor(rand() * corners.length)]];
+  }
+
+  const memo = new Map();
+  const key = (k) => b.map((v) => (v ? v[0] : '-')).join('') + k;
+  // A win is always taken, through the ring when there is a choice.
+  const options = () => {
+    const wins = winningCells(b);
+    const ring = wins.filter((i) => !isInner(i));
+    if (wins.length) return ring.length ? ring : wins;
+    return INNER.filter((i) => !b[i]);
+  };
+  // Value with Meeticulous to move, `k` moves already made.
+  const ours = (k) => {
+    if (k >= MAX_HOUSE_MOVES) return FAIL;
+    const id = key(k);
+    if (memo.has(id)) return memo.get(id);
+    if (k === MAX_HOUSE_MOVES - 1 && !winningCells(b).length) return CHEAT;
+    let best = FAIL;
+    for (const m of options()) {
+      b[m] = 'e';
+      const v = winLine(b, 'e') ? WIN - (k + 1) : theirs(k + 1);
+      b[m] = null;
+      if (v > best) best = v;
+    }
+    memo.set(id, best);
+    return best;
+  };
+  // Value with the guest to move: they pick what's worst for us.
+  const theirs = (k) => {
+    const free = INNER.filter((i) => !b[i]);
+    if (!free.length) return FAIL;
+    let worst = Infinity;
+    for (const m of free) {
+      b[m] = 'you';
+      const v = winLine(b, 'you') ? LOSS : ours(k);
+      b[m] = null;
+      if (v < worst) worst = v;
+    }
+    return worst;
+  };
+
+  if (made >= MAX_HOUSE_MOVES - 1 && !winningCells(b).length) return cheat(b);
+  let best = -Infinity;
+  let picks = [];
+  for (const m of options()) {
+    b[m] = 'e';
+    const v = winLine(b, 'e') ? WIN - (made + 1) : theirs(made + 1);
+    b[m] = null;
+    if (v > best) { best = v; picks = [m]; } else if (v === best) picks.push(m);
+  }
+  return picks.length ? [picks[Math.floor(rand() * picks.length)]] : cheat(b);
 }
