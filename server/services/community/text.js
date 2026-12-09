@@ -8,11 +8,32 @@ const { isBlocked } = require('../../utils/adultContentFilter');
 
 const LIMITS = { TITLE: 150, THREAD_BODY: 10000, POST_BODY: 1000, COMMENT: 2000 };
 
-const BLOCKED_LINK_HOSTS = [
-  'wa.me', 'api.whatsapp.com', 'chat.whatsapp.com', 't.me', 'telegram.me',
-  'calendly.com', 'cal.com', 'topmate.io', 'bit.ly', 'tinyurl.com', 'linktr.ee',
+// Competitor booking, consultation & creator monetization platforms:
+// Shadow-banned instead of hard-rejected — the author can post & see their own post,
+// but it is saved as status='hidden', is_indexable=false, rel="nofollow", never shown
+// on the public feed, and never indexed by search engines.
+const COMPETITOR_LINK_HOSTS = [
+  'calendly.com', 'cal.com', 'topmate.io', 'cosmofeed.com', 'rigi.club', 'tagmango.com',
+  'graphy.com', 'superprofile.bio', 'stan.store', 'beacons.ai', 'gumroad.com',
+  'ko-fi.com', 'buymeacoffee.com', 'patreon.com', 'tidycal.com', 'acuityscheduling.com',
+  'simplybook.me', 'setmore.com', 'doodle.com', 'savvycal.com', 'youcanbook.me',
+  'intro.co', 'clarity.fm', 'mentorcruise.com', 'adplist.org',
 ];
-const ALWAYS_ALLOWED_HOSTS = ['meeticulous.com'];
+
+const BLOCKED_LINK_HOSTS = [
+  // Off-platform chat
+  'wa.me', 'api.whatsapp.com', 'chat.whatsapp.com', 't.me', 'telegram.me', 'telegram.org',
+  // URL shorteners (used to cloak blocked or adult links)
+  'bit.ly', 'tinyurl.com', 'linktr.ee', 'rb.gy', 'cutt.ly', 'is.gd',
+  'shorturl.at', 'rebrand.ly', 'ow.ly', 't.co', 'goo.gl', 'short.io',
+  // Adult / NSFW domains
+  'pornhub.com', 'xvideos.com', 'xnxx.com', 'xhamster.com', 'redtube.com', 'youporn.com',
+  'brazzers.com', 'onlyfans.com', 'fansly.com', 'chaturbate.com', 'stripchat.com',
+  'bongacams.com', 'cam4.com', 'livejasmin.com', 'spankbang.com', 'eporner.com',
+  'rule34.xxx', 'nhentai.net', 'youjizz.com', 'beeg.com', 'tnaflix.com', 'drtuber.com',
+];
+const BLOCKED_LINK_TLDS = new Set(['xxx', 'porn', 'sex', 'adult', 'cam', 'sexy', 'webcam']);
+const ALWAYS_ALLOWED_HOSTS = ['meeticulous.com', 'shubhamdatarkar.com'];
 
 const MESSAGES = {
   TITLE_REQUIRED: 'Give your thread a title.',
@@ -49,15 +70,29 @@ function hostOf(url) {
 }
 const hostMatches = (host, list) => list.some((h) => host === h || host.endsWith(`.${h}`));
 
+function isCompetitorHost(host) {
+  return hostMatches(host, COMPETITOR_LINK_HOSTS);
+}
+
+function hasCompetitorLink(text) {
+  return extractUrls(text).map(hostOf).some(isCompetitorHost);
+}
+
+function isBlockedHost(host) {
+  const tld = host.split('.').pop();
+  return BLOCKED_LINK_TLDS.has(tld) || hostMatches(host, BLOCKED_LINK_HOSTS);
+}
+
 function checkSafety(text, { linksAllowed = false } = {}) {
   const s = String(text ?? '');
   const hosts = extractUrls(s).map(hostOf);
-  // Blocked hosts first: a wa.me link carries a phone number, but BLOCKED_LINK is the clearer reason.
-  if (hosts.some((h) => hostMatches(h, BLOCKED_LINK_HOSTS))) return fail('BLOCKED_LINK');
+  // Blocked hosts & adult TLDs first: clearer reason than PII or generic link lock.
+  if (hosts.some(isBlockedHost)) return fail('BLOCKED_LINK');
   if (redactPii(s) !== s) return fail('CONTACT_NOT_ALLOWED');
   // isBlocked is slug-tuned; per-word keeps the substring tier from matching across word boundaries.
   if (s.split(/[^\p{L}\p{N}]+/u).some((w) => w && isBlocked(w))) return fail('BLOCKED_TERM');
-  if (!linksAllowed && hosts.some((h) => !hostMatches(h, ALWAYS_ALLOWED_HOSTS))) return fail('LINK_NOT_ALLOWED');
+  // Competitor links bypass LINK_NOT_ALLOWED so they get silently shadow-banned instead of tipped off.
+  if (!linksAllowed && hosts.some((h) => !hostMatches(h, ALWAYS_ALLOWED_HOSTS) && !isCompetitorHost(h))) return fail('LINK_NOT_ALLOWED');
   return null;
 }
 
@@ -71,9 +106,10 @@ function validateDraft({ kind, title, body } = {}, { linksAllowed = false } = {}
   }
   if (!b) return fail('BODY_REQUIRED');
   if (b.length > (kind === 'thread' ? LIMITS.THREAD_BODY : LIMITS.POST_BODY)) return fail('BODY_TOO_LONG');
-  const bad = checkSafety(t ? `${t}\n${b}` : b, { linksAllowed });
+  const full = t ? `${t}\n${b}` : b;
+  const bad = checkSafety(full, { linksAllowed });
   if (bad) return { ok: false, ...bad };
-  return { ok: true, title: t, body: b };
+  return { ok: true, title: t, body: b, shadowBanned: hasCompetitorLink(full) };
 }
 
 function validateComment(body, { linksAllowed = false } = {}) {
@@ -82,7 +118,7 @@ function validateComment(body, { linksAllowed = false } = {}) {
   if (b.length > LIMITS.COMMENT) return fail('BODY_TOO_LONG');
   const bad = checkSafety(b, { linksAllowed });
   if (bad) return { ok: false, ...bad };
-  return { ok: true, body: b };
+  return { ok: true, body: b, shadowBanned: hasCompetitorLink(b) };
 }
 
 // Markdown -> plain text for the community feed, which renders raw text (no markdown).
@@ -142,4 +178,7 @@ function extractMentions(text) {
   return [...out];
 }
 
-module.exports = { validateDraft, validateComment, checkSafety, makeSlug, extractMentions, extractUrls, toPlainText, BLOCKED_LINK_HOSTS, LIMITS };
+module.exports = {
+  validateDraft, validateComment, checkSafety, makeSlug, extractMentions, extractUrls, toPlainText,
+  isBlockedHost, isCompetitorHost, hasCompetitorLink, BLOCKED_LINK_HOSTS, COMPETITOR_LINK_HOSTS, LIMITS,
+};

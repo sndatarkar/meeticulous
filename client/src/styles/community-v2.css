@@ -168,17 +168,17 @@
 .mt-composer-full__toolbar .mt-btn > svg { flex-shrink: 0; }
 .mt-composer-full__toolbar [aria-pressed="true"] { color: var(--mt-maroon); }
 
-/* Action row (like / reply / share / save): the hover lands as a small circle
-   behind the ICON only, not across the whole pill. The count sits outside it. */
-.mt-actionrow .mt-btn { padding: 0; background: transparent; }
-.mt-actionrow .mt-btn > svg {
-  box-sizing: content-box;
-  padding: 7px;
-  border-radius: 50%;
-  transition: background var(--dur-fast) var(--ease-out);
+/* Action row (like / reply / share / save): clean rectangular tint on the button
+   itself — no circular border-radius on the SVG, which cropped icons. */
+.mt-actionrow .mt-btn {
+  padding: 6px 10px;
+  border-radius: 10px;
+  background: transparent;
+  transition: background var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
 }
-.mt-actionrow .mt-btn:hover > svg,
-.mt-actionrow .mt-btn:focus-visible > svg { background: var(--action-secondary-hover); }
+.mt-actionrow .mt-btn > svg { flex-shrink: 0; }
+.mt-actionrow .mt-btn:hover,
+.mt-actionrow .mt-btn:focus-visible { background: var(--action-secondary-hover); }
 
 /* ── @mention typeahead (M5) — shared by composer + comment replies ── */
 .mt-mention-list {
@@ -234,4 +234,146 @@
 @media (prefers-reduced-motion:reduce){
   .mt-bsheet__scrim,.mt-bsheet__panel{transition:none}
   .mt-bsheet__panel{transform:none}
+}
+
+/* ── Photo upload micro-interactions: jar-fill on input, warm shimmer on output ── */
+.mt-jar-wrap {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  background: rgba(43, 10, 20, 0.28);
+  pointer-events: none;
+}
+.mt-jar-fill {
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 0%;
+  background: rgba(150, 13, 50, 0.58);
+  border-top: 2px solid var(--mt-pink, #FF9FB0);
+  animation: mt-jar-rise 2.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+.mt-jar-label {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 11px;
+  font-weight: 700;
+  color: #fff;
+  letter-spacing: 0.02em;
+  text-shadow: 0 1px 2px rgba(43, 10, 20, 0.45);
+}
+@keyframes mt-jar-rise {
+  0%   { height: 10%; }
+  45%  { height: 62%; }
+  80%  { height: 86%; }
+  100% { height: 93%; }
+}
+
+.mt-photo-shimmer {
+  position: relative;
+  overflow: hidden;
+  background: #F5E6EA;
+}
+.mt-photo-shimmer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.65) 50%, transparent 100%);
+  animation: mt-shimmer-sweep 1.35s ease-in-out infinite;
+}
+@keyframes mt-shimmer-sweep {
+  100% { transform: translateX(100%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mt-jar-fill { animation: none; height: 65%; }
+  .mt-photo-shimmer::after { animation: none; }
+}
+
+/* ── End-of-feed glowing burgundy finale ── */
+.mt-finale {
+  background: radial-gradient(120% 90% at 50% 0%, #5A0820 0%, #2B0A14 58%, #1C050C 100%);
+  border-top: 1px solid rgba(255, 159, 176, 0.24);
+}
+
+.mt-finale__horizon {
+  pointer-events: none;
+  position: absolute;
+  top: -2px;
+  left: 50%;
+  width: min(920px, 94vw);
+  height: 3px;
+  transform: translateX(-50%);
+  background: linear-gradient(90deg, transparent 0%, rgba(255, 159, 176, 0.75) 50%, transparent 100%);
+  box-shadow: 0 0 36px 8px rgba(150, 13, 50, 0.85), 0 0 80px 18px rgba(224, 80, 111, 0.45);
+}
+
+.mt-finale__glow {
+  pointer-events: none;
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(72px);
+  will-change: transform, opacity;
+}
+
+.mt-finale__glow--primary {
+  top: 12%;
+  left: 50%;
+  width: 560px;
+  height: 340px;
+  transform: translateX(-50%);
+  background: radial-gradient(circle, rgba(190, 22, 70, 0.62) 0%, rgba(150, 13, 50, 0.28) 55%, transparent 75%);
+  animation: mt-burgundy-breathe 6.5s ease-in-out infinite;
+}
+
+.mt-finale__glow--left {
+  bottom: -60px;
+  left: -80px;
+  width: 360px;
+  height: 360px;
+  background: radial-gradient(circle, rgba(224, 80, 111, 0.34) 0%, transparent 70%);
+  animation: mt-burgundy-drift 9s ease-in-out infinite alternate;
+}
+
+.mt-finale__glow--right {
+  bottom: -40px;
+  right: -60px;
+  width: 340px;
+  height: 340px;
+  background: radial-gradient(circle, rgba(246, 195, 90, 0.16) 0%, rgba(150, 13, 50, 0.32) 55%, transparent 75%);
+  animation: mt-burgundy-drift 8s ease-in-out infinite alternate-reverse;
+}
+
+.mt-finale__cta {
+  box-shadow: 0 0 0 1px rgba(255, 228, 234, 0.4), 0 10px 32px rgba(150, 13, 50, 0.55);
+}
+
+.mt-finale__mascot {
+  animation: mt-mascot-float 4.2s ease-in-out infinite;
+  filter: drop-shadow(0 8px 18px rgba(20, 3, 9, 0.45));
+}
+
+@keyframes mt-burgundy-breathe {
+  0%, 100% { transform: translateX(-50%) scale(1); opacity: 0.78; }
+  50% { transform: translateX(-50%) scale(1.12); opacity: 1; }
+}
+
+@keyframes mt-burgundy-drift {
+  0% { transform: translate(0, 0) scale(1); opacity: 0.65; }
+  100% { transform: translate(28px, -22px) scale(1.1); opacity: 0.95; }
+}
+
+@keyframes mt-mascot-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mt-finale__glow--primary,
+  .mt-finale__glow--left,
+  .mt-finale__glow--right,
+  .mt-finale__mascot { animation: none; }
 }
