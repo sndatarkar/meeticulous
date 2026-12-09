@@ -303,42 +303,60 @@ describe('getPublicServiceByProfileAndSlug', () => {
 });
 
 // ── reserved slugs (public profile tab routes) ──────────────────────────────────
-describe('uniqueSlug never hands out a profile tab route', () => {
-  beforeEach(() => mockFrom(null)); // no existing service holds any slug
+// Fake DB: `taken` = service slugs held by ANY host; the profile row names the host.
+// Records every services .eq() so the test can prove the check is global.
+const fakeDb = (taken = [], profile = { name: 'Durga Laxne', username: 'djlaxne-1c9o' }) => {
+  const serviceEqs = [];
+  supabaseAdmin.from.mockImplementation((table) => {
+    const filters = {};
+    const q = {
+      select: jest.fn(() => q),
+      neq: jest.fn(() => q),
+      eq: jest.fn((col, val) => { filters[col] = val; if (table === 'services') serviceEqs.push(col); return q; }),
+      maybeSingle: jest.fn(async () => (table === 'profiles'
+        ? { data: profile }
+        : { data: taken.includes(filters.slug) ? { id: 'x' } : null })),
+    };
+    return q;
+  });
+  return serviceEqs;
+};
 
-  test.each(['products', 'courses', 'membership', 'badges', 'booking'])('%s gets a readable -2 suffix', async (word) => {
-    expect(await uniqueSlug(word, 'vendor-uuid')).toBe(`${word}-2`);
+describe('uniqueSlug never hands out a profile tab route', () => {
+  afterEach(() => supabaseAdmin.from.mockReset());
+
+  test.each(['products', 'courses', 'membership', 'badges', 'booking'])('%s goes straight to -by-<host>', async (word) => {
+    fakeDb();
+    expect(await uniqueSlug(word, 'vendor-uuid')).toBe(`${word}-by-durga-laxne`);
   });
 
-  test('a normal slug is kept as-is', async () => {
+  test('a free slug is kept as-is', async () => {
+    fakeDb();
     expect(await uniqueSlug('product-shoot', 'vendor-uuid')).toBe('product-shoot');
   });
 });
 
-describe('uniqueSlug collisions use -2, -3 (no random letters)', () => {
-  // Each candidate is one maybeSingle() probe; `takenUntil` probes report a hit.
-  const probes = (takenUntil) => {
-    let n = 0;
-    supabaseAdmin.from.mockImplementation(() => {
-      const q = { select: jest.fn(() => q), eq: jest.fn(() => q), neq: jest.fn(() => q) };
-      q.maybeSingle = jest.fn(async () => ({ data: n++ < takenUntil ? { id: 'x' } : null }));
-      return q;
-    });
-  };
+describe('uniqueSlug is GLOBAL (services_slug_unique_idx) and names the host on a clash', () => {
   afterEach(() => supabaseAdmin.from.mockReset());
 
-  test('base taken -> base-2', async () => {
-    probes(1);
-    expect(await uniqueSlug('seo-consultation', 'h1')).toBe('seo-consultation-2');
+  test('never scopes the taken-check to the host (that let two hosts collide on insert)', async () => {
+    const eqs = fakeDb();
+    await uniqueSlug('growth-strategy-call', 'h1');
+    expect(eqs).not.toContain('host_id');
   });
-  test('base and -2 taken -> base-3', async () => {
-    probes(2);
-    expect(await uniqueSlug('seo-consultation', 'h1')).toBe('seo-consultation-3');
+
+  test('another host holds the title slug -> <title>-by-<first-last>', async () => {
+    fakeDb(['growth-strategy-call']);
+    expect(await uniqueSlug('growth-strategy-call', 'h1')).toBe('growth-strategy-call-by-durga-laxne');
   });
-  test('reserved word that is also taken at -2 -> -3, digits only', async () => {
-    probes(1);
-    const slug = await uniqueSlug('membership', 'h1');
-    expect(slug).toBe('membership-3');
-    expect(slug).toMatch(/^[a-z-]+-\d+$/);
+
+  test('-by-<name> taken too -> random 4-char tail', async () => {
+    fakeDb(['growth-strategy-call', 'growth-strategy-call-by-durga-laxne']);
+    expect(await uniqueSlug('growth-strategy-call', 'h1')).toMatch(/^growth-strategy-call-by-durga-laxne-[a-z0-9]{4}$/);
+  });
+
+  test('no name -> falls back to the username', async () => {
+    fakeDb(['ads-review'], { name: '', username: 'djlaxne-1c9o' });
+    expect(await uniqueSlug('ads-review', 'h1')).toBe('ads-review-by-djlaxne-1c9o');
   });
 });
