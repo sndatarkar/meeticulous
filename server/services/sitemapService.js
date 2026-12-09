@@ -100,6 +100,8 @@ const STATIC_ROUTES = [
   { path: '/appointment-booking-software', changefreq: 'monthly', priority: '0.8' },
   { path: '/enterprise',               changefreq: 'monthly', priority: '0.7' },
   { path: '/about',                    changefreq: 'monthly', priority: '0.5' },
+  { path: '/how-it-works',             changefreq: 'monthly', priority: '0.6' },
+  { path: '/agents',                   changefreq: 'monthly', priority: '0.4' },
   // SEO discovery hubs — internally link every /for/* and /compare/* landing page.
   { path: '/solutions',                changefreq: 'monthly', priority: '0.7' },
   { path: '/compare',                  changefreq: 'monthly', priority: '0.7' },
