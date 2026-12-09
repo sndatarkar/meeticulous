@@ -18,7 +18,7 @@ const FIELDS = {
   recent_review_count:     { kind: 'count', label: 'recent reviews' },
   recent_avg_rating:       { kind: 'rating', label: `average of your last 10 reviews` },
   host_cancellations_90d:  { kind: 'count', label: 'bookings you cancelled in the last 90 days' },
-  has_custom_domain_email: { kind: 'flag', label: 'Sign in with an email on your own business domain' },
+  has_custom_domain_email: { kind: 'flag', label: 'Verify an email on your own business domain' },
   featured_testimonial:    { kind: 'flag', label: 'Get your review of Meeticulous featured on our testimonials page' },
   has_google_identity:     { kind: 'flag', label: 'Sign in with Google' },
   linkedin_verified:       { kind: 'flag', label: 'Verify your LinkedIn' },
@@ -90,6 +90,8 @@ const buildHostBadges = ({ badges, rulesByBadge, held, snap, opts }) => {
       id: b.id, slug: b.slug, name: b.name, description: b.description || '',
       image_url: b.image_url || '', earned, assigned_at: earned ? held.get(b.id).assigned_at : null,
       manual: b.badge_type !== 'automatic',
+      // Which flow the badge page's Earn button runs (v3.240); null = no button.
+      earn_action: b.earn_action || null,
       warning: b.slug === NEEDS_IMPROVEMENT,
       steps: [],
     };
