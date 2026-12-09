@@ -40,12 +40,12 @@ test('resolved filter returns only resolved, newest resolved first', async () =>
 
 test('search escapes wildcard and comma characters', async () => {
   route({});
-  await chat.listQueue({ filter: 'resolved', q: '50%_a\\b,c(d)' });
+  await chat.listQueue({ filter: 'resolved', q: '50%_a\\b,c(d)*e' });
   const filter = chains.support_threads[0].or.mock.calls[0][0];
-  expect(filter).toContain('reference.ilike.%50\\%\\_a\\\\bcd%');
-  expect(filter).toContain('subject.ilike.%50\\%\\_a\\\\bcd%');
+  expect(filter).toContain('reference.ilike.%50\\%\\_a\\\\bcde%');
+  expect(filter).toContain('subject.ilike.%50\\%\\_a\\\\bcde%');
   expect(filter.split(',').length).toBe(2); // only the grammar separator survives
-  expect(chains.profiles[0].ilike).toHaveBeenCalledWith('name', '%50\\%\\_a\\\\bcd%');
+  expect(chains.profiles[0].ilike).toHaveBeenCalledWith('name', '%50\\%\\_a\\\\bcde%');
 });
 
 test('search matches a profile name', async () => {

@@ -453,8 +453,8 @@ async function markRead(threadId, side) {
 
 // Admin inbox. filter: 'waiting' (needs a human), 'mine' (assigned to me), 'all'.
 const RESOLVED_PAGE = 50;
-// Escape a user term for ilike (% _ \) and drop what breaks PostgREST's or() grammar (, ( ) ").
-const likeTerm = (s) => String(s).trim().slice(0, 80).replace(/[,()"]/g, '').replace(/[\\%_]/g, '\\$&');
+// Escape a user term for ilike (% _ \) and drop what breaks PostgREST's or() grammar (, ( ) " *).
+const likeTerm = (s) => String(s).trim().slice(0, 80).replace(/[,()"*]/g, '').replace(/[\\%_]/g, '\\$&');
 
 async function listQueue({ filter = 'waiting', adminId, q: term, page = 0 } = {}) {
   let q = supabaseAdmin.from('support_threads').select('*');

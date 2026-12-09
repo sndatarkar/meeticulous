@@ -220,4 +220,21 @@ describe('AdminSupportChat resolved search', () => {
     fireEvent.change(screen.getByLabelText('Search resolved chats'), { target: { value: 'riya' } });
     await waitFor(() => expect(adminSupportQueue).toHaveBeenCalledWith('resolved', 'riya', 0));
   });
+  it('drops a stale queue response that lands after a newer search', async () => {
+    render(<AdminSupportChat />);
+    await waitFor(() => expect(screen.getByText('SUP-ABC123')).toBeInTheDocument());
+    const pending = {};
+    adminSupportQueue.mockImplementation((f, q) => new Promise((res) => { pending[q] = res; }));
+    fireEvent.click(screen.getByRole('button', { name: 'Resolved' }));
+    await waitFor(() => expect(pending['']).toBeDefined());
+    fireEvent.change(screen.getByLabelText('Search resolved chats'), { target: { value: 'riya' } });
+    await waitFor(() => expect(pending.riya).toBeDefined());
+    const row = (id, subject) => ({ data: { threads: [{ id, reference: id, status: 'resolved', participant_type: 'host', subject }] } });
+    pending.riya(row('NEW1', 'Newer match'));
+    await waitFor(() => expect(screen.getByText('Newer match')).toBeInTheDocument());
+    pending[''](row('OLD1', 'Older rows'));
+    await new Promise((r) => setTimeout(r, 20));
+    expect(screen.queryByText('Older rows')).not.toBeInTheDocument();
+    expect(screen.getByText('Newer match')).toBeInTheDocument();
+  });
 });
