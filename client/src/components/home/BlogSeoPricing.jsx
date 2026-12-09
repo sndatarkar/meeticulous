@@ -230,7 +230,7 @@ export default function BlogSeoPricing({ startLabel = "Get Started - Free", head
         suffix={`/ ${period}`}
         note={proNote}
         cta={intl ? "Get early access" : "Start on Pro"}
-        ctaTo={intl ? "/contact" : ROUTE_START}
+        ctaTo={intl ? "/contact" : `${ROUTE_START}?plan=premium`}
         yearly={yearly}
         onToggle={setYearly}
         chip={yearly ? `Save ${proSave}` : undefined}

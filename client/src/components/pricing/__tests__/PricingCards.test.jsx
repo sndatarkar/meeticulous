@@ -58,6 +58,8 @@ describe("PricingCards", () => {
     const { container } = setup();
     const links = [...container.querySelectorAll("a")].map((a) => a.getAttribute("href"));
     expect(links).toContain("/become-a-host");
+    // Go Pro carries the plan intent through signup (utils/planIntent).
+    expect(links).toContain("/become-a-host?plan=premium");
     // Enterprise is no longer a card — it's a single line under the comparison
     // table on /pricing, not a fourth plan here.
     expect(links).not.toContain("/enterprise");
