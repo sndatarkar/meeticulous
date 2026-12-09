@@ -151,4 +151,15 @@ export const RELEASES = [
 // string fine; sort is stable so same-day entries keep their authored order.
 export const SORTED_RELEASES = [...RELEASES].sort((a, b) => new Date(b.date) - new Date(a.date));
 
+// ISO yyyy-mm-dd for markup (<time dateTime>, JSON-LD). Built from the display
+// string by hand (no Date) so a timezone can never shift the day. Returns
+// undefined when the date does not parse, so a release is never given a
+// made-up date.
+const MONTHS = { Jan: 1, Feb: 2, Mar: 3, Apr: 4, May: 5, Jun: 6, Jul: 7, Aug: 8, Sep: 9, Oct: 10, Nov: 11, Dec: 12 };
+export const releaseIso = (r) => {
+  const m = /^([A-Z][a-z]{2}) (\d{1,2}), (\d{4})$/.exec(r?.date || '');
+  if (!m || !MONTHS[m[1]]) return undefined;
+  return `${m[3]}-${String(MONTHS[m[1]]).padStart(2, '0')}-${m[2].padStart(2, '0')}`;
+};
+
 export const findRelease = (version) => SORTED_RELEASES.find((r) => r.version === version);
