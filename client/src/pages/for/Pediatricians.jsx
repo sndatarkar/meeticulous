@@ -517,7 +517,7 @@ export default function Pediatricians() {
               <div className="relative flex h-full min-h-[32rem] flex-col overflow-hidden rounded-[22px] border-2 bg-white p-7 shadow-[0_24px_60px_-30px_rgba(16,24,40,0.14)]" style={{ borderColor: 'var(--ca-primary)' }}>
                 <span aria-hidden className="absolute right-[-38px] top-[18px] rotate-45 px-12 py-1 text-[10px] font-bold uppercase tracking-wide text-white" style={{ background: 'var(--ca-amber)' }}>Popular</span>
                 <div className="font-heading text-lg font-bold">{PREMIUM_PLAN.name}</div>
-                <p className="mt-1 text-sm text-slate-500">0% Meeticulous platform commission. Automate the rest.</p>
+                <p className="mt-1 text-sm text-slate-500">0% Meeticulous platform commission on Pro. Automate the rest.</p>
                 <div className="mt-6 flex items-end gap-1">
                   <span className="pb-1.5 text-2xl font-bold" style={{ color: 'var(--ca-primary)' }}>₹</span>
                   <span className="font-heading text-5xl font-extrabold tracking-tight" style={{ color: 'var(--ca-primary)' }}>{yearly ? Math.round(PREMIUM_PLAN.yearly / 12) : PREMIUM_PLAN.monthly}</span>

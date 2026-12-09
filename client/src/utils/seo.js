@@ -232,6 +232,13 @@ export const profileMeta = ({ host = {}, services = [], rating = null } = {}) =>
   };
 };
 
+// A service's summary line — short_description, else description — but never one
+// that only repeats the title ("Code review. Code review." — audit G-3). '' if none.
+// MIRRORED in client/src/utils/seo.js and server/services/seo/catalogSeo.js.
+const sameText = (a, b) => String(a || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim() === String(b || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+export const serviceSummary = (service = {}) =>
+  [service.short_description, service.description].find((t) => String(t || '').trim() && !sameText(t, service.title)) || '';
+
 // Service: "Book a 30-min online {Service} with {Name} for ₹{price}. {summary}"
 export const serviceDescription = ({ service = {}, vendor = {} } = {}) => {
   const t = service.title || 'Service';
@@ -242,7 +249,7 @@ export const serviceDescription = ({ service = {}, vendor = {} } = {}) => {
     : service.price != null && Number(service.price) === 0 ? ' for free' : '';
   return fitDescription({
     head: [`Book ${article(lead)} ${lead} ${t}${vendor.name ? ` with ${vendor.name}` : ''}${price}.`],
-    flex: firstSentence(service.short_description || service.description),
+    flex: firstSentence(serviceSummary(service)),
     fillers: [
       ['Pick a time that suits you and pay securely online.', 'Pay securely online.'],
       ['Instant confirmation and reminders.', 'Instant confirmation.'],
@@ -585,7 +592,7 @@ export const serviceGraphJsonLd = ({ service = {}, vendor = {}, siteUrl = SITE_U
     '@id': `${url}#service`,
     name: service.title || 'Service',
     url,
-    description: service.seo_description || service.short_description || service.description || undefined,
+    description: service.seo_description || serviceSummary(service) || undefined,
     ...(service.category_label ? { serviceType: service.category_label } : {}),
     ...(vendor.profession ? { category: vendor.profession } : {}),
     ...(service.seo_image || service.thumbnail_url ? { image: service.seo_image || service.thumbnail_url } : {}),
@@ -668,6 +675,11 @@ export const productGraphJsonLd = ({ product = {}, username, siteUrl = SITE_URL,
     description: product.description || undefined,
     category: capFirst(productType(product.type)),
     ...(product.thumbnail_url ? { image: product.thumbnail_url } : {}),
+    // Spec facts the page shows (audit G-5). MIRRORED client seo.js ↔ server prerender.
+    additionalProperty: [
+      { '@type': 'PropertyValue', name: 'Format', value: capFirst(productType(product.type)) },
+      { '@type': 'PropertyValue', name: 'Delivery', value: 'Instant download' },
+    ],
     offers: {
       '@type': 'Offer',
       price: String(product.price ?? 0),
@@ -708,6 +720,10 @@ export const courseGraphJsonLd = ({ course = {}, username, siteUrl = SITE_URL, f
     inLanguage: 'en',
     // Lessons carry no duration, so no courseWorkload is claimed.
     hasCourseInstance: { '@type': 'CourseInstance', courseMode: 'online' },
+    // The lesson list the page shows, as the syllabus (audit G-5). MIRRORED both paths.
+    ...((course.course_lessons || []).some((l) => l && l.title)
+      ? { syllabusSections: course.course_lessons.filter((l) => l && l.title).map((l) => ({ '@type': 'Syllabus', name: l.title })) }
+      : {}),
     ...rowDates(course),
     offers: {
       '@type': 'Offer',
@@ -1026,7 +1042,7 @@ export const articleGraphJsonLd = ({
   imageHeight,
   datePublished,
   dateModified,
-  author,            // { name, url, jobTitle?, image?, sameAs? } — Person node emitted only when name is set
+  author,            // { id?, name, url, jobTitle?, image?, sameAs? } — Person node emitted only when name is set
   breadcrumb = [],   // ordered [{ name, path }]
   faqs = [],
 } = {}) => {
@@ -1042,7 +1058,7 @@ export const articleGraphJsonLd = ({
     image: `${pageUrl}#primaryimage`,
     breadcrumb: `${pageUrl}#breadcrumb`,
     faq: `${pageUrl}#faq`,
-    person: author && author.name ? `${author.url || pageUrl}#author` : undefined,
+    person: author && author.name ? (author.id || `${author.url || pageUrl}#author`) : undefined,
   };
 
   const graph = [
