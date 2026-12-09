@@ -127,3 +127,12 @@ describe('controllers', () => {
     expect(res.json).toHaveBeenCalledWith({ message: 'Internal notes need migration v3.241.' });
   });
 });
+
+test('listQueue preview query excludes notes', async () => {
+  const threads = makeChain({ data: [{ id: 't1' }], error: null });
+  const msgs = makeChain({ data: [{ thread_id: 't1', body: 'real message', created_at: 'x' }], error: null });
+  route({ support_threads: threads, support_messages: msgs });
+  const out = await chat.listQueue({ filter: 'waiting' });
+  expect(msgs.neq).toHaveBeenCalledWith('sender', 'note');
+  expect(out[0].last_message).toBe('real message');
+});
