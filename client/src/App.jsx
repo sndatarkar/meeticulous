@@ -212,6 +212,7 @@ const NotificationsPane = lazy(() => import('./pages/settings/NotificationsPane'
 const IntegrationsPane  = lazy(() => import('./pages/settings/IntegrationsPane'));
 const HelpHub           = lazy(() => import('./pages/help/HelpHub'));
 const NotificationsPage = lazy(() => import('./pages/notifications/NotificationsPage'));
+const PushPrompt = lazy(() => import('./components/common/PushPrompt'));
 const ClientDetail = lazy(() => import('./pages/ClientDetail'));
 
 // KYC (host identity verification)
@@ -707,6 +708,8 @@ function App() {
           clears the error when the user navigates to a different path. */}
       <RouteErrorBoundary resetKey={location.pathname}>
       <AnalyticsBridge />
+      {/* Booking-alerts nudge: hosts, once per session, until on (web_push). */}
+      {pushOn && user?.id && <Suspense fallback={null}><PushPrompt /></Suspense>}
       {/* Keep error / offline pages a clean single card — consent is still
           surfaced on every normal page. */}
       {!chromeHidden && (
