@@ -11,7 +11,6 @@
 
 const { askBot, askBotStream, recordFeedback } = require('../services/botService');
 const escalation = require('../services/bot/escalationService');
-const { routeWidgetHandoff } = require('../services/supportHandoff');
 const { safeError } = require('../utils/httpError');
 const { getClientIp } = require('../lib/clientIp');
 
@@ -88,6 +87,9 @@ async function resolveAudience(req) {
 // and any routing failure, take the bot_escalations path. Never loses a handoff.
 async function escalateLoggedIn(req, result, question) {
   const identity = await resolveIdentity(req);
+  // Lazy: supportHandoff pulls config/supabase, which throws on load without the
+  // service key (the bot integration tests load this controller bare).
+  const { routeWidgetHandoff } = require('../services/supportHandoff');
   const routed = await routeWidgetHandoff({ identity, conversationId: result.conversationId, question })
     .catch((e) => { console.error('[bot] handoff routing threw:', e.message); return null; });
   if (routed) return routed;
