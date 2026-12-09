@@ -66,10 +66,8 @@ export default function ErrorPage({ code = 404, title, message, ctaLabel, ctaTo 
       eyebrow={isNumeric ? `Error ${code}` : undefined}
       title={title ?? entry.title}
       message={message ?? entry.message}
-      art={entry.art}
-      image={entry.image}
-      showSearch={Boolean(entry.image)}
-      primaryLabel={ctaLabel ?? entry.cta.label}
+      // The wordmark already goes home, so a plain 'Go Home' button is dropped.
+      primaryLabel={ctaLabel ?? (entry.cta.action === ACTIONS.HOME ? undefined : entry.cta.label)}
       onPrimary={runAction}
       seoTitle={`${isNumeric ? `${code} — ` : ''}${title ?? entry.title} · Meeticulous`}
     />
