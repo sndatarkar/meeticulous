@@ -103,7 +103,7 @@ const CalendarStep = () => {
   return (
     <div className="min-h-screen bg-canvas pb-16 font-sans text-ink">
       <OnboardingStepper current={2} />
-      <main className="mx-auto max-w-xl px-5 pt-8 sm:pt-12">
+      <div className="mx-auto max-w-xl px-5 pt-8 sm:pt-12">
         <div className="onb-rise">
           <h1 className="font-display text-[clamp(28px,4.5vw,42px)] font-extrabold leading-[1.1] tracking-tight text-maroon">
             Connect your <span className="font-serif font-normal italic">calendar</span>
@@ -144,7 +144,7 @@ const CalendarStep = () => {
             </div>
           </section>
         </div>
-      </main>
+      </div>
     </div>
   );
 };

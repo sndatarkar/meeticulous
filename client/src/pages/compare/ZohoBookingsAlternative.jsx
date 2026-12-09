@@ -320,7 +320,7 @@ export default function ZohoBookingsAlternative() {
   }, []);
 
   return (
-    <main className="overflow-x-clip bg-[var(--zb-paper)] text-[color:var(--zb-ink)]" style={THEME}>
+    <div className="overflow-x-clip bg-[var(--zb-paper)] text-[color:var(--zb-ink)]" style={THEME}>
       <Seo
         title={TITLE}
         description={DESCRIPTION}
@@ -588,6 +588,6 @@ export default function ZohoBookingsAlternative() {
           </ul>
         </div>
       </section>
-    </main>
+    </div>
   );
 }

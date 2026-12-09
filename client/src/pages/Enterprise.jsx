@@ -42,7 +42,7 @@ export default function Enterprise() {
       />
 
       <ScrollProgress />
-      <main>
+      <div>
         <Hero />
         <FeatureHighlights />
         <SolutionsTabs />
@@ -54,7 +54,7 @@ export default function Enterprise() {
         <Timeline />
         <FAQ />
         <EnterpriseForm />
-      </main>
+      </div>
     </div>
   );
 }

@@ -184,27 +184,49 @@ describe('fetchProfessions', () => {
   // Awaitable fluent chain: .select()/.eq() return `this`; awaiting resolves `resolved`.
   const awaitable = (resolved) => {
     const obj = {};
-    ['select', 'eq'].forEach((m) => { obj[m] = jest.fn().mockReturnValue(obj); });
+    ['select', 'eq', 'not'].forEach((m) => { obj[m] = jest.fn().mockReturnValue(obj); });
     obj.then = (resolve, reject) => Promise.resolve(resolved).then(resolve, reject);
     return obj;
   };
 
   test('excludes professions whose categories row is not active (directory 404s them)', async () => {
-    supabaseAdmin.from.mockImplementation((table) =>
-      table === 'service_categories'
-        ? awaitable({
-            data: [
-              { primary_category: 'therapy', updated_at: '2026-06-20T10:00:00Z' },
-              // profession disabled in `categories` → its rows must be dropped
-              { primary_category: 'astrology', updated_at: '2026-06-21T10:00:00Z' },
-            ],
-            error: null,
-          })
-        : awaitable({ data: [{ slug: 'therapy' }], error: null })
-    );
+    supabaseAdmin.from.mockImplementation((table) => mockTables({
+      service_categories: [
+        { primary_category: 'therapy', updated_at: '2026-06-20T10:00:00Z' },
+        // profession disabled in `categories` → its rows must be dropped
+        { primary_category: 'astrology', updated_at: '2026-06-21T10:00:00Z' },
+      ],
+      categories: [{ slug: 'therapy' }, { slug: 'yoga' }],
+    })(table));
 
     const rows = await fetchProfessions();
 
     expect(rows).toEqual([{ slug: 'therapy', updated_at: '2026-06-20T10:00:00Z' }]);
+  });
+
+  // SEO-002: a profession is listed only with >= 3 real (non-internal) hosts.
+  const realHosts = [
+    ...['t1', 't2', 't3'].map((id) => ({ id, primary_category: 'therapy' })),
+    ...['y1', 'y2', 'y3'].map((id) => ({ id, primary_category: 'yoga' })),
+  ];
+  const mockTables = (over) => (table) => awaitable({
+    data: {
+      profiles: realHosts,
+      host_activation: [{ host_id: 'y3' }], // yoga drops to 2 real hosts
+      ...over,
+    }[table] || [],
+    error: null,
+  });
+
+  test('excludes professions with fewer than 3 real hosts (internal hosts do not count)', async () => {
+    supabaseAdmin.from.mockImplementation(mockTables({
+      service_categories: [
+        { primary_category: 'therapy', updated_at: '2026-06-20T10:00:00Z' },
+        { primary_category: 'yoga', updated_at: '2026-06-20T10:00:00Z' },
+      ],
+      categories: [{ slug: 'therapy' }, { slug: 'yoga' }],
+    }));
+
+    expect((await fetchProfessions()).map((r) => r.slug)).toEqual(['therapy']);
   });
 });

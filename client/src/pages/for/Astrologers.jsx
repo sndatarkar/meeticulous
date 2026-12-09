@@ -58,6 +58,7 @@ import ForFaqIntro from '../../components/common/ForFaqIntro';
 const WHATSAPP_LOGO = '/for/astrologers/whatsapp.svg'; // green WhatsApp mark (public asset)
 
 const START = '/become-a-host';      // real host signup funnel
+const START_PRO = '/become-a-host?plan=premium'; // Go Pro carries plan intent (B9)
 const LOGIN = '/login?as=host'; // host login (Google-only door)
 
 /* ─────────────────────────────  CONTENT  ────────────────────────────── */
@@ -390,7 +391,7 @@ export default function Astrologers() {
   };
 
   return (
-    <main className="astro-cosmic overflow-x-clip bg-white text-[color:var(--ca-ink)]" style={styleVars}>
+    <div className="astro-cosmic overflow-x-clip bg-white text-[color:var(--ca-ink)]" style={styleVars}>
       <style>{`
         .astro-cosmic .cosmic-stars{position:absolute;inset:0;overflow:hidden;pointer-events:none}
         .astro-cosmic .cosmic-stars::before,.astro-cosmic .cosmic-stars::after{content:'';position:absolute;inset:-12%;background-repeat:no-repeat}
@@ -754,7 +755,7 @@ export default function Astrologers() {
                     <li key={f} className="flex items-start gap-2.5 text-sm text-white/90"><Check size={16} className="mt-0.5 shrink-0" style={{ color: 'var(--ca-accent)' }} /><span>{f}</span></li>
                   ))}
                 </ul>
-                <Link to={START} className="relative mt-7 inline-flex w-full items-center justify-center gap-2 rounded-full bg-white px-6 py-3.5 text-sm font-bold transition-shadow hover:shadow-[0_18px_44px_-10px_rgba(0,0,0,0.5)] hover:no-underline" style={{ color: 'var(--ca-primary)' }}>Go Pro <ArrowRight size={16} /></Link>
+                <Link to={START_PRO} className="relative mt-7 inline-flex w-full items-center justify-center gap-2 rounded-full bg-white px-6 py-3.5 text-sm font-bold transition-shadow hover:shadow-[0_18px_44px_-10px_rgba(0,0,0,0.5)] hover:no-underline" style={{ color: 'var(--ca-primary)' }}>Go Pro <ArrowRight size={16} /></Link>
               </div>
             </Reveal>
           </div>
@@ -884,6 +885,6 @@ export default function Astrologers() {
           </div>
         </div>
       </footer>
-    </main>
+    </div>
   );
 }

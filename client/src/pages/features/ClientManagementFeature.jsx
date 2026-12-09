@@ -432,7 +432,7 @@ export default function ClientManagementFeature() {
   const h2 = 'font-heading text-4xl font-extrabold leading-[1.08] tracking-tight sm:text-5xl';
 
   return (
-    <main className="overflow-x-clip" style={{ background: CREAM, color: INK }}>
+    <div className="overflow-x-clip" style={{ background: CREAM, color: INK }}>
       <Seo
         title={seo.title}
         description={seo.description}
@@ -695,6 +695,6 @@ export default function ClientManagementFeature() {
         />
       </section>
 
-    </main>
+    </div>
   );
 }

@@ -190,7 +190,7 @@ export default function InviteLanding() {
             <Reveal as="p" className="mb-4 inline-block rounded-full border border-black/5 bg-white px-4 py-1.5 text-xs font-semibold uppercase tracking-widest text-primary shadow-[0_8px_30px_rgba(26,26,26,0.04)]">
               You're invited
             </Reveal>
-            <Reveal as="h1" className="font-heading text-[clamp(2rem,6vw,3.4rem)] font-semibold leading-[1.08] tracking-[-0.03em]">
+            <Reveal instant as="h1" className="font-heading text-[clamp(2rem,6vw,3.4rem)] font-semibold leading-[1.08] tracking-[-0.03em]">
               Welcome, <span className="text-primary-cta">{label}</span>
             </Reveal>
             <Reveal as="p" delay={0.1} className="mx-auto mt-5 max-w-md text-lg text-neutral-500 lg:mx-0">

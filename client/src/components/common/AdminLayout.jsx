@@ -221,9 +221,9 @@ const AdminLayout = ({ children }) => {
           </div>
         </header>
 
-        <main className="flex-1 p-5 md:p-7">
+        <div className="admin-main flex-1 p-5 md:p-7">
           <div className="max-w-[1360px] mx-auto">{children}</div>
-        </main>
+        </div>
       </div>
       <CommandPalette open={paletteOpen} session={session} onClose={() => setPaletteOpen(false)} />
     </div>

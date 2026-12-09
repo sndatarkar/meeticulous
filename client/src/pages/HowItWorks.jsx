@@ -41,7 +41,7 @@ export default function HowItWorks() {
         jsonLd={HOW_IT_WORKS_JSONLD}
       />
 
-      <main className="how-it-works-page">
+      <div className="how-it-works-page">
         <ProcessOverview />
         {/* Hidden until real videos ready — placeholder/dummy YouTube content. Do not delete. */}
         {/* <MainDemoVideo /> */}
@@ -52,7 +52,7 @@ export default function HowItWorks() {
         <BenefitsComparison />
         <FAQSection />
         <VideoModal />
-      </main>
+      </div>
     </div>
   );
 }

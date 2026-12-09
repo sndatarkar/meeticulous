@@ -62,6 +62,7 @@ import PageGuides from '../../components/common/PageGuides';
 import ForFaqIntro from '../../components/common/ForFaqIntro';
 
 const START = '/become-a-host';      // real host signup funnel
+const START_PRO = '/become-a-host?plan=premium'; // Go Pro carries plan intent (B9)
 const LOGIN = '/login?as=host'; // host login (Google-only door)
 
 /* ─────────────────────────────  CONTENT  ────────────────────────────── */
@@ -287,7 +288,7 @@ export default function SalonPage() {
   };
 
   return (
-    <main className="overflow-x-clip bg-white text-[color:var(--ca-ink)]" style={styleVars}>
+    <div className="overflow-x-clip bg-white text-[color:var(--ca-ink)]" style={styleVars}>
       <Seo
         title={seo.title}
         description={seo.description}
@@ -488,14 +489,14 @@ export default function SalonPage() {
           <div className="mt-14 grid gap-12 lg:grid-cols-2 lg:gap-16">
             {/* Before */}
             <Reveal>
-              <h3 className="text-xs font-bold uppercase tracking-[0.22em] text-neutral-400">The manual way</h3>
+              <h3 className="text-xs font-bold uppercase tracking-[0.22em] text-muted">The manual way</h3>
               <ul className="mt-5 divide-y divide-black/10 border-t border-black/10">
                 {OLD_WAY.map((o) => (
                   <li key={o.title} className="flex items-start gap-3.5 py-4">
                     <X size={18} className="mt-0.5 flex-shrink-0 text-neutral-300" />
                     <div>
                       <p className="text-[15px] font-semibold text-neutral-500 line-through decoration-neutral-300">{o.title}</p>
-                      <p className="mt-0.5 text-[13px] leading-snug text-neutral-400">{o.desc}</p>
+                      <p className="mt-0.5 text-[13px] leading-snug text-muted">{o.desc}</p>
                     </div>
                   </li>
                 ))}
@@ -596,7 +597,7 @@ export default function SalonPage() {
                   ))}
                 </ul>
                 <div className="relative mt-7 flex-1" />
-                <Link to={START} className="relative inline-flex w-full items-center justify-center gap-2 rounded-full px-6 py-3.5 text-sm font-semibold text-white transition-all hover:no-underline hover:brightness-110" style={{ background: 'var(--ca-accent)' }}>
+                <Link to={START_PRO} className="relative inline-flex w-full items-center justify-center gap-2 rounded-full px-6 py-3.5 text-sm font-semibold text-white transition-all hover:no-underline hover:brightness-110" style={{ background: 'var(--ca-accent)' }}>
                   Go Pro <ArrowRight size={15} />
                 </Link>
               </div>
@@ -718,6 +719,6 @@ export default function SalonPage() {
           </div>
         </div>
       </footer>
-    </main>
+    </div>
   );
 }

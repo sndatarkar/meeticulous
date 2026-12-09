@@ -5,15 +5,10 @@ import toast, { Toaster } from 'react-hot-toast';
 import Navbar from './components/common/Navbar';
 import Footer from './components/common/Footer';
 import PageGuides, { GUIDES_IN_PAGE } from './components/common/PageGuides';
-import DashboardLayout from './components/common/DashboardLayout';
-import DashboardLayoutV2 from './components/common/DashboardLayoutV2';
-import OverviewLayout from './components/common/OverviewLayout';
 import useFeatureFlags from './hooks/useFeatureFlags';
-import AdminLayout from './components/common/AdminLayout';
 import ProtectedRoute from './components/common/ProtectedRoute';
 import HostRoute from './components/common/HostRoute';
 import GuestRoute from './components/common/GuestRoute';
-import GuestLayout from './components/common/GuestLayout';
 import AnalyticsBridge from './components/common/AnalyticsBridge';
 import ConsentBanner from './components/common/ConsentBanner';
 import ScrollToTop from './components/common/ScrollToTop';
@@ -39,6 +34,15 @@ import lazyWithRetry from './utils/lazyWithRetry';
 // fresh build — instead of throwing an unrecoverable white screen.
 const lazy = lazyWithRetry;
 
+// Signed-in shells (host / admin / guest) are lazy too: public visitors never
+// render them, so they stay out of the public entry bundle. They suspend into
+// the route-level <Suspense> below like every lazy page.
+const DashboardLayout = lazy(() => import('./components/common/DashboardLayout'));
+const DashboardLayoutV2 = lazy(() => import('./components/common/DashboardLayoutV2'));
+const OverviewLayout = lazy(() => import('./components/common/OverviewLayout'));
+const AdminLayout = lazy(() => import('./components/common/AdminLayout'));
+const GuestLayout = lazy(() => import('./components/common/GuestLayout'));
+
 // Bottom-right floating circle: re-opens the cookie/consent banner. It replaced
 // the Bolt (now Tithi) support-chat launcher site-wide (owner request 2026-10-31).
 // Exception: the Help pages mount the Tithi widget in that same corner instead,
@@ -49,7 +53,7 @@ const HELP_PAGE = /^\/help(\/|$)/;
 const OpeningTakeover = lazy(() => import('./components/opening/OpeningTakeover'));
 
 // ── Route-level lazy loading ──────────────────────────────────────────────────
-// Layout / guard components stay eager (always needed, small).
+// Guard components stay eager (always needed, small); layouts are lazy (above).
 // Every page component is lazy — only downloaded when the route is visited.
 
 // Public pages
@@ -208,6 +212,7 @@ const NotificationsPane = lazy(() => import('./pages/settings/NotificationsPane'
 const IntegrationsPane  = lazy(() => import('./pages/settings/IntegrationsPane'));
 const HelpHub           = lazy(() => import('./pages/help/HelpHub'));
 const NotificationsPage = lazy(() => import('./pages/notifications/NotificationsPage'));
+const PushPrompt = lazy(() => import('./components/common/PushPrompt'));
 const ClientDetail = lazy(() => import('./pages/ClientDetail'));
 
 // KYC (host identity verification)
@@ -316,7 +321,6 @@ const LifeCoaches        = lazy(() => import('./pages/for/LifeCoaches'));
 const Spas               = lazy(() => import('./pages/for/Spas'));
 const SalonPage          = lazy(() => import('./pages/for/SalonPage'));
 const Veterinarians      = lazy(() => import('./pages/for/Veterinarians'));
-const FeaturePage = lazy(() => import('./pages/features/FeaturePage'));
 const PaymentsFeature = lazy(() => import('./pages/features/PaymentsFeature'));
 const SchedulingFeature       = lazy(() => import('./pages/features/SchedulingFeature'));
 const BookingPagesFeature     = lazy(() => import('./pages/features/BookingPagesFeature'));
@@ -680,7 +684,10 @@ function App() {
   const isBookingPage = /^\/[^/]+\/booking\/[^/]+\/?$/.test(location.pathname);
 
   const isProductPage = /^\/[^/]+\/products?\/[^/]+(?:\/checkout)?\/*$/i.test(location.pathname);
-  const hideFooter = (hideNavbar || !!user || isAuthPage) && !isBookingPage;
+  // Signed-in users get the footer on public pages too: every app shell
+  // (/dashboard, /user, /admin, /vendor-register, community shell…) is already
+  // covered by hideNavbar, so a session alone is no reason to drop it.
+  const hideFooter = (hideNavbar || isAuthPage) && !isBookingPage;
 
   // Support bot rides along on public + host surfaces, but not admin, onboarding,
   // auth, or the stripped error/offline chrome.
@@ -704,12 +711,18 @@ function App() {
           clears the error when the user navigates to a different path. */}
       <RouteErrorBoundary resetKey={location.pathname}>
       <AnalyticsBridge />
+      {/* Booking-alerts nudge: hosts, once per session, until on (web_push). */}
+      {pushOn && user?.id && <Suspense fallback={null}><PushPrompt /></Suspense>}
       {/* Keep error / offline pages a clean single card — consent is still
           surfaced on every normal page. */}
       {!chromeHidden && (
         <ConsentBanner variant={location.pathname.startsWith('/lp') ? 'slim' : 'full'} />
       )}
       {!hideNavbar && <Navbar compact={serviceChrome} />}
+      {/* The ONE <main> landmark for every route (pages and shells render <div>s);
+          the Navbar's skip link targets it. Always rendered, never swapped by
+          route, so the route tree never remounts when the chrome changes. */}
+      <main id="content" tabIndex={-1} className="outline-none">
       <Suspense fallback={<PageLoader />}>
         <Routes>
           {/* Public */}
@@ -727,7 +740,10 @@ function App() {
           {['calendly', 'setmore', 'acuity', 'simplybook', 'zoho-bookings'].map((c) => (
             <Route key={c} path={`/lp/${c}-alternative`} element={<Navigate to={`/compare/${c}-alternative`} replace />} />
           ))}
-          <Route path="/lp/*" element={<Navigate to="/compare" replace />} />
+          {/* Unknown /lp/* and /compare/* slugs → branded noindex 404, not a redirect
+              to the hub (soft 404) nor the /:profileSlug/:serviceSlug catch. */}
+          <Route path="/lp/*" element={<ErrorPage code={404} />} />
+          <Route path="/compare/*" element={<ErrorPage code={404} />} />
           <Route path="/login" element={<UnifiedLogin />} />
           <Route path="/forgot-password" element={<ForgotPassword />} />
           <Route path="/reset-password" element={<ResetPassword />} />
@@ -1063,8 +1079,8 @@ function App() {
           <Route path="/for/:profession" element={<ProfessionLanding />} />
           </Route>
 
-          {/* Feature marketing pages (/features/:slug) — use the global Navbar + Footer */}
-          {/* Bespoke feature pages precede the /features/:slug template */}
+          {/* Feature marketing pages — one bespoke page per slug, global Navbar + Footer.
+              Unknown /features/* slugs fall through to the 404 route. */}
           <Route path="/features/payments" element={<PaymentsFeature />} />
           <Route path="/features/online-scheduling" element={<SchedulingFeature />} />
           <Route path="/features/booking-pages" element={<BookingPagesFeature />} />
@@ -1075,7 +1091,6 @@ function App() {
           <Route path="/features/digital-products" element={<DigitalProductsFeature />} />
           <Route path="/features/reviews" element={<ReviewsFeature />} />
           <Route path="/features/analytics" element={<AnalyticsFeature />} />
-          <Route path="/features/:slug" element={<FeaturePage />} />
 
           {/* Support / Contact — placeholders; MUST precede the /:profileSlug catch-all */}
           <Route path="/support" element={<Support />} />
@@ -1177,6 +1192,7 @@ function App() {
           <Route path="*" element={<ErrorPage code={404} />} />
         </Routes>
       </Suspense>
+      </main>
       {!GUIDES_IN_PAGE.test(location.pathname) && <PageGuides pathname={location.pathname} />}
       {/* The product/service chrome drops only the default footer: a not-found
           state's minimal footer (useMinimalFooter) still renders there. */}

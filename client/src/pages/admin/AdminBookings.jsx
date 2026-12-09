@@ -829,7 +829,7 @@ const BookingDetailModal = ({ b, status, onClose, onEdit, onCancel, onDelete, on
           </aside>
 
           {/* Center: tabs + content */}
-          <main className="lg:flex-1 lg:min-w-0 lg:overflow-y-auto">
+          <div className="lg:flex-1 lg:min-w-0 lg:overflow-y-auto">
             <div className="sticky top-0 z-10 bg-white/95 backdrop-blur border-b border-neutral-100 px-3 sm:px-4 flex gap-1 overflow-x-auto" style={{ scrollbarWidth: 'none' }}>
               {DETAIL_TABS.map(t => <TabBtn key={t} label={t} active={tab === t} onClick={() => setTab(t)} />)}
             </div>
@@ -968,7 +968,7 @@ const BookingDetailModal = ({ b, status, onClose, onEdit, onCancel, onDelete, on
                 </Card>
               )}
             </div>
-          </main>
+          </div>
 
           {/* Right action panel */}
           <aside className="lg:w-[284px] lg:flex-shrink-0 lg:overflow-y-auto border-t lg:border-t-0 lg:border-l border-neutral-100 p-4 space-y-5">

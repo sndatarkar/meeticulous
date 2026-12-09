@@ -141,7 +141,7 @@ export default function WallOfLove() {
       </header>
 
       {/* Wall */}
-      <main className="mx-auto mt-14 max-w-6xl">
+      <div className="mx-auto mt-14 max-w-6xl">
         {verified?.count > 0 && <VerifiedReviews data={verified} />}
 
         <section>
@@ -171,7 +171,7 @@ export default function WallOfLove() {
             </Link>
           </div>
         </section>
-      </main>
+      </div>
     </div>
   );
 }

@@ -77,7 +77,7 @@ export default function BookASlothVsMeeticulous() {
   const yearly = billing === 'yearly';
 
   return (
-    <main className="book-a-sloth-comparison bg-[var(--bg-page)] px-5 py-14 text-[color:var(--fg-1)] sm:px-8 sm:py-20">
+    <div className="book-a-sloth-comparison bg-[var(--bg-page)] px-5 py-14 text-[color:var(--fg-1)] sm:px-8 sm:py-20">
       <Seo
         title={`${heading} | Pricing and features`}
         description={description}
@@ -347,6 +347,6 @@ export default function BookASlothVsMeeticulous() {
           </ul>
         </section>
       </div>
-    </main>
+    </div>
   );
 }

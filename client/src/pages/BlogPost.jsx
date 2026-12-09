@@ -387,7 +387,7 @@ const BlogPost = () => {
   // reader gets a retry.
   if (status === 'error') {
     return (
-      <main className="blog-page grid min-h-[60vh] place-items-center px-6 text-center" style={{ backgroundColor: BODY_BG }}>
+      <div className="blog-page grid min-h-[60vh] place-items-center px-6 text-center" style={{ backgroundColor: BODY_BG }}>
         <Seo canonical={`${SITE_URL}/blog/${slug}`} />
         <div>
           <p className="text-base" style={{ color: BODY_TX }}>This article didn’t load. Please try again.</p>
@@ -398,7 +398,7 @@ const BlogPost = () => {
           </button>
           <p className="mt-4 text-sm"><Link to="/blog" style={{ color: BODY_DIM }}>Back to all posts</Link></p>
         </div>
-      </main>
+      </div>
     );
   }
   if (status === 'loading' || !post) {
@@ -431,7 +431,7 @@ const BlogPost = () => {
   ];
 
   return (
-    <main className="blog-page" style={{ backgroundColor: BODY_BG }}>
+    <div className="blog-page" style={{ backgroundColor: BODY_BG }}>
       <Seo
         title={blogSeo.title}
         description={blogSeo.description}
@@ -565,7 +565,7 @@ const BlogPost = () => {
           </div>
         </div>
       </section>
-    </main>
+    </div>
   );
 };
 

@@ -115,36 +115,68 @@ function metaMatchFromReq(req) {
   };
 }
 
-function sendMetaCapi(map, { value, currency = 'INR', email, phone, eventId,
-                             ip, userAgent, fbp, fbc, externalId }) {
-  if (!FB_PIXEL || !FB_TOKEN || !canFetch) return;
+// Meta name keys: lowercase, letters only (Meta strips punctuation before hashing).
+// "Priya  Sharma-Rao" → fn "priya", ln "sharmarao". Single word → fn only.
+function nameKeys(name) {
+  const parts = String(name || '').trim().split(/\s+/).filter(Boolean)
+    .map((w) => w.toLowerCase().replace(/[^\p{L}]/gu, '')).filter(Boolean);
+  if (!parts.length) return {};
+  return parts.length === 1 ? { fn: parts[0] } : { fn: parts[0], ln: parts.slice(1).join('') };
+}
+
+// user_data for a website event. Hashed: em/ph/fn/ln/country/external_id.
+// Raw: IP, UA, fbp, fbc. country is 'in' — every Meeticulous money event is INR.
+// ponytail: India-only, same assumption as normPhone; derive from phone prefix if we go global.
+function buildMetaUserData({ email, phone, name, externalId, ip, userAgent, fbp, fbc } = {}) {
   const user_data = {};
   if (email) user_data.em = [sha256(email)];
-  if (phone) user_data.ph = [sha256(normPhone(phone))];
-  if (externalId) user_data.external_id = [sha256(externalId)]; // Meta hashes external_id too
-  if (ip) user_data.client_ip_address = ip;          // sent raw (not hashed)
+  if (phone && normPhone(phone)) user_data.ph = [sha256(normPhone(phone))];
+  const { fn, ln } = nameKeys(name);
+  if (fn) user_data.fn = [sha256(fn)];
+  if (ln) user_data.ln = [sha256(ln)];
+  user_data.country = [sha256('in')];
+  if (externalId) user_data.external_id = [sha256(externalId)];
+  if (ip) user_data.client_ip_address = ip;
   if (userAgent) user_data.client_user_agent = userAgent;
-  if (fbp) user_data.fbp = fbp;                        // Meta cookie ids: raw, never hashed
+  if (fbp) user_data.fbp = fbp;
   if (fbc) user_data.fbc = fbc;
+  return user_data;
+}
+
+// POST to the Graph events endpoint. A rejected event (expired token, bad
+// payload) comes back as HTTP 4xx with a JSON error — fetch does NOT throw on
+// that, so without this check a dead token fails silently (it did, 2026-12-09).
+function postMetaEvents(payload, label) {
+  fetch(`https://graph.facebook.com/${FB_API_VER}/${FB_PIXEL}/events?access_token=${FB_TOKEN}`,
+    { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) })
+    .then(async (r) => {
+      if (r.ok) return;
+      const j = await r.json().catch(() => ({}));
+      console.error(`${label} rejected (non-fatal): HTTP ${r.status}`,
+        j.error ? `${j.error.type || ''} ${j.error.code || ''} ${j.error.message || ''}`.trim() : '');
+    })
+    .catch((e) => console.error(`${label} error (non-fatal):`, e.message));
+}
+
+function sendMetaCapi(map, { value, currency = 'INR', eventId, ...match }) {
+  if (!FB_PIXEL || !FB_TOKEN || !canFetch) return;
   const payload = {
     data: [{
       event_name: map.meta,
       event_time: Math.floor(Date.now() / 1000),
       action_source: 'website',
       event_id: eventId, // de-dupe vs browser pixel
-      user_data,
+      user_data: buildMetaUserData(match),
       custom_data: { value: Number(value) || 0, currency },
     }],
     ...(FB_TEST ? { test_event_code: FB_TEST } : {}),
   };
-  fetch(`https://graph.facebook.com/${FB_API_VER}/${FB_PIXEL}/events?access_token=${FB_TOKEN}`,
-    { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) })
-    .catch((e) => console.error('meta CAPI error (non-fatal):', e.message));
+  postMetaEvents(payload, 'meta CAPI');
 }
 
 // trackServer(distinctId, event, properties, conversion?)
 //   - distinctId/event/properties: identical contract to posthog capture()
-//   - conversion (optional): { value, currency, email, phone, gaClientId, eventId }
+//   - conversion (optional): { value, currency, email, phone, name, gaClientId, eventId }
 //     supplied for money/acquisition events so GA4 MP + Meta CAPI get amount + match keys.
 //     eventId should be stable+unique per conversion (e.g. razorpay_payment_id) so the
 //     browser pixel and this server hit de-dupe into one conversion.
@@ -212,12 +244,10 @@ function sendMetaCrmLead(opts = {}) {
   const payload = buildCrmLeadPayload(opts);
   const ud = payload.data[0].user_data;
   if (!ud.em && !ud.ph && ud.lead_id == null) return; // no identifiers → un-matchable
-  fetch(`https://graph.facebook.com/${FB_API_VER}/${FB_PIXEL}/events?access_token=${FB_TOKEN}`,
-    { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) })
-    .catch((e) => console.error('meta CRM lead error (non-fatal):', e.message));
+  postMetaEvents(payload, 'meta CRM lead');
 }
 
 module.exports = {
   trackServer, CONVERSIONS, sendMetaCrmLead,
-  _internal: { sha256, normPhone, ga4ClientId, metaMatchFromReq, buildCrmLeadPayload },
+  _internal: { sha256, nameKeys, buildMetaUserData, normPhone, ga4ClientId, metaMatchFromReq, buildCrmLeadPayload },
 };

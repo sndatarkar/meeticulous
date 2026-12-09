@@ -406,7 +406,7 @@ const ProductPurchase = ({ checkoutPage = false }) => {
 
 
   return (
-    <main ref={pageRef} className={`pp-page relative isolate min-h-screen text-ink ${checkoutPage ? "bg-canvas" : "bg-pink-100"}`}>
+    <div ref={pageRef} className={`pp-page relative isolate min-h-screen text-ink ${checkoutPage ? "bg-canvas" : "bg-pink-100"}`}>
       {/* Minimalist purchase fields: label above (already in the markup) + a clean
           bottom border instead of the heavy fb-input outline. Same colours; focus
           underlines in the product's accent. */}
@@ -1118,7 +1118,7 @@ const ProductPurchase = ({ checkoutPage = false }) => {
 
         {!checkoutPage && <PoweredByMeeticulous />}
       </div>
-    </main>
+    </div>
   );
 };
 

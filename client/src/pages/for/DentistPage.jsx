@@ -61,6 +61,7 @@ import PageGuides from '../../components/common/PageGuides';
 import ForFaqIntro from '../../components/common/ForFaqIntro';
 
 const START = '/become-a-host';
+const START_PRO = '/become-a-host?plan=premium'; // Go Pro carries plan intent (B9)
 const LOGIN = '/login?as=host';
 
 /* ─────────────────────────────  CONTENT  ────────────────────────────── */
@@ -332,7 +333,7 @@ export default function DentistPage() {
   };
 
   return (
-    <main className="overflow-x-clip bg-white text-[color:var(--ca-ink)]" style={styleVars}>
+    <div className="overflow-x-clip bg-white text-[color:var(--ca-ink)]" style={styleVars}>
       <style>{`
         .dent-rail::-webkit-scrollbar{display:none;}
       `}</style>
@@ -680,7 +681,7 @@ export default function DentistPage() {
                       </li>
                     ))}
                   </ul>
-                  <CtaButton to={START} className="mt-7 w-full">Go Pro</CtaButton>
+                  <CtaButton to={START_PRO} className="mt-7 w-full">Go Pro</CtaButton>
                 </div>
               </div>
             </Reveal>
@@ -788,6 +789,6 @@ export default function DentistPage() {
           </div>
         </div>
       </footer>
-    </main>
+    </div>
   );
 }
