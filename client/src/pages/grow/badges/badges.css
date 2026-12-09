@@ -51,14 +51,26 @@
   background: radial-gradient(120% 70% at 50% 0%, color-mix(in srgb, var(--mt-marigold) 26%, transparent), transparent 70%), var(--mt-white);
 }
 .bdg-card--earned::after {
-  content: ""; position: absolute; z-index: 2; top: -20%; bottom: -20%; left: 0; width: 40%; pointer-events: none;
-  /* Gold-white streak: a plain white glint vanishes on a white card. */
-  background: linear-gradient(100deg, transparent, color-mix(in srgb, var(--mt-marigold) 22%, transparent) 35%, color-mix(in srgb, var(--mt-white) 90%, transparent) 50%, color-mix(in srgb, var(--mt-marigold) 22%, transparent) 65%, transparent);
-  transform: translateX(-160%) skewX(-12deg);
-  animation: bdg-glint 6s var(--bdg-delay, 0s) infinite;
+  /* One sheen for the whole shelf: the gradient is pinned to the viewport
+   * (background-attachment: fixed), so every earned card shows its slice of the
+   * SAME moving band and the light reads as one sweep crossing card to card.
+   * (iOS Safari ignores fixed: each card then sweeps on its own, in sync.) */
+  /* Sits under the card's content (z 0 vs 1): the light washes the card, never the text. */
+  content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none;
+  background-image: linear-gradient(105deg,
+    transparent 42%,
+    color-mix(in srgb, var(--mt-marigold) 22%, transparent) 46.5%,
+    color-mix(in srgb, var(--mt-marigold) 45%, transparent) 49%,
+    color-mix(in srgb, var(--mt-white) 70%, var(--mt-marigold)) 50%,
+    color-mix(in srgb, var(--mt-marigold) 45%, transparent) 51%,
+    color-mix(in srgb, var(--mt-marigold) 22%, transparent) 53.5%,
+    transparent 58%);
+  background-size: 200vw 100vh; background-repeat: no-repeat; background-attachment: fixed;
+  animation: bdg-sheen 5.5s cubic-bezier(.45, 0, .25, 1) infinite;
 }
-@media (min-width: 640px) { .bdg-card { aspect-ratio: 1 / 1; justify-content: center; } }
-@keyframes bdg-glint { 0%, 70% { transform: translateX(-160%) skewX(-12deg); } 100% { transform: translateX(380%) skewX(-12deg); } }
+/* Content rides above the sheen. */
+.bdg-card--earned > * { position: relative; z-index: 1; }
+@keyframes bdg-sheen { 0% { background-position: -200vw 0; } 65%, 100% { background-position: 100vw 0; } }
 
 /* ── Medallion ───────────────────────────────────────────────────── */
 .bdg-med { position: relative; flex: none; display: grid; place-items: center; }
