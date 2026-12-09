@@ -675,6 +675,11 @@ export const productGraphJsonLd = ({ product = {}, username, siteUrl = SITE_URL,
     description: product.description || undefined,
     category: capFirst(productType(product.type)),
     ...(product.thumbnail_url ? { image: product.thumbnail_url } : {}),
+    // Spec facts the page shows (audit G-5). MIRRORED client seo.js ↔ server prerender.
+    additionalProperty: [
+      { '@type': 'PropertyValue', name: 'Format', value: capFirst(productType(product.type)) },
+      { '@type': 'PropertyValue', name: 'Delivery', value: 'Instant download' },
+    ],
     offers: {
       '@type': 'Offer',
       price: String(product.price ?? 0),
@@ -715,6 +720,10 @@ export const courseGraphJsonLd = ({ course = {}, username, siteUrl = SITE_URL, f
     inLanguage: 'en',
     // Lessons carry no duration, so no courseWorkload is claimed.
     hasCourseInstance: { '@type': 'CourseInstance', courseMode: 'online' },
+    // The lesson list the page shows, as the syllabus (audit G-5). MIRRORED both paths.
+    ...((course.course_lessons || []).some((l) => l && l.title)
+      ? { syllabusSections: course.course_lessons.filter((l) => l && l.title).map((l) => ({ '@type': 'Syllabus', name: l.title })) }
+      : {}),
     ...rowDates(course),
     offers: {
       '@type': 'Offer',
