@@ -335,9 +335,14 @@ async function setBrief(threadId, brief) {
 }
 
 // Status transitions. Each broadcasts a `status` event so open panels update live.
-async function setStatus(threadId, status, extra = {}) {
+// `onlyFrom` (optional status list) makes the write conditional: a thread no longer
+// in one of those statuses is left untouched and null is returned (no broadcast).
+async function setStatus(threadId, status, extra = {}, onlyFrom = null) {
   const patch = { status, updated_at: new Date().toISOString(), ...extra };
-  const { data } = await supabaseAdmin.from('support_threads').update(patch).eq('id', threadId).select('*').single();
+  let q = supabaseAdmin.from('support_threads').update(patch).eq('id', threadId);
+  if (onlyFrom) q = q.in('status', onlyFrom);
+  const { data } = onlyFrom ? await q.select('*').maybeSingle() : await q.select('*').single();
+  if (onlyFrom && !data) return null;
   await broadcast(threadId, 'status', { status, ...extra });
   return data;
 }
@@ -433,7 +438,7 @@ async function sendWaitingDigest() {
   return { ...result, count };
 }
 
-const assign   = (threadId, adminId) => setStatus(threadId, 'assigned', { assigned_admin: adminId || null });
+const assign   = (threadId, adminId, onlyFrom = null) => setStatus(threadId, 'assigned', { assigned_admin: adminId || null }, onlyFrom);
 const resolve  = async (threadId, rating) => {
   const t = await setStatus(threadId, 'resolved', rating ? { rating } : {});
   await stampThread(threadId, { resolved_at: new Date().toISOString() });
