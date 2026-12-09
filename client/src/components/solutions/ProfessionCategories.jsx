@@ -92,9 +92,9 @@ export default function ProfessionCategories() {
       <div className="profession-browser__heading">
         <div>
           <p className="profession-browser__eyebrow">Choose your path</p>
-          <h2>Explore professionals<br className="hidden sm:block" /> by category</h2>
+          <h2>Built for every<br className="hidden sm:block" /> kind of expert</h2>
         </div>
-        <p className="profession-browser__intro">From industry veterans to niche specialists, find the right expert for your goals.</p>
+        <p className="profession-browser__intro">See how Meeticulous works for each profession — bookings, payments and reminders in one place.</p>
       </div>
 
       <div role="tablist" aria-label="Filter professions" className="profession-browser__filters">
