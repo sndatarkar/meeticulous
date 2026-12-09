@@ -905,6 +905,8 @@ const createBooking = async (req, res) => {
       value: service.price,
       currency: "INR",
       email: guest_email,
+      phone: guest_phone,
+      name: guest_name,
       req,                    // EMQ match keys: IP/UA/fbp/fbc
       eventId: booking.id,
     });
