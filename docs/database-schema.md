@@ -720,6 +720,9 @@ Items previously listed here as pending are now live:
   env `VAPID_PUBLIC_KEY` + `VAPID_PRIVATE_KEY` (generate once with `npx web-push generate-vapid-keys`
   in server/; never rotate casually — every device subscription is bound to the public key).
   Rollback: `DROP TABLE IF EXISTS push_subscriptions;`.
+- **v3.242** (`v3.242_support_p2c.sql`) — **PENDING (not applied)**. Support P2c: `support_holidays (date pk, label, created_at)` (RLS on, no policies, service role only) +
+  seeds 5 2027 holidays (founder verifies/edits in admin) and `support_threads.nudged_at timestamptz` (idle-nudge idempotency). Code degrades without it: holidays read empty,
+  the nudge job skips (`schema`), holiday admin API 409s "Support holidays need migration v3.242." Apply on BOTH DBs. Rollback: `DROP TABLE support_holidays; ALTER TABLE support_threads DROP COLUMN nudged_at;`.
 - **v3.241** (`v3.241_support_notes.sql`) — **APPLIED 2026-12-09** (live constraint verified: user|bot|admin|system|note). Support internal notes (audit M3): drops and re-creates
   `support_messages_sender_check` as `CHECK (sender IN ('user','bot','admin','system','note'))` (live values verified 2026-12-09:
   user|bot|admin|system). Until applied, posting a note 409s "Internal notes need migration v3.241." and replies are unaffected.

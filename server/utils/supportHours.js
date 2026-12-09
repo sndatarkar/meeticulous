@@ -20,8 +20,31 @@ function istNow(now = new Date()) {
   return new Date(now.getTime() + 330 * 60000);
 }
 
+// Admin-editable holidays (support_holidays). In-memory set of IST 'YYYY-MM-DD' keys;
+// empty until loaded, which is exactly the pre-holiday behaviour. Callers stay sync.
+let holidays = new Set();
+let loaded = false;
+const dayKey = (t) => new Date(t).toISOString().slice(0, 10); // t is an IST-shifted ms value
+
+function setHolidays(dates) { holidays = new Set(dates); }
+function holidaysLoaded() { return loaded; }
+function isHoliday(now = new Date()) { return holidays.has(dayKey(istNow(now))); }
+
+async function refreshHolidays() {
+  try {
+    const { supabaseAdmin } = require('../config/supabase'); // lazy: tests load this file without env
+    const { data, error } = await supabaseAdmin.from('support_holidays').select('date, label').order('date');
+    if (error) throw error;
+    setHolidays((data || []).map((r) => String(r.date).slice(0, 10)));
+    loaded = true;
+  } catch (e) {
+    console.error('support holidays refresh failed:', e.code || e.message);
+  }
+}
+
 function isOpen(now = new Date()) {
   const i = istNow(now);
+  if (holidays.has(dayKey(i))) return false;
   return OPEN_DAYS.includes(i.getUTCDay()) && i.getUTCHours() >= START_HOUR && i.getUTCHours() < END_HOUR;
 }
 
@@ -29,8 +52,7 @@ const HOUR_MS = 3600000;
 const BUSINESS_DAY_MIN = (END_HOUR - START_HOUR) * 60;
 
 // Minutes of the support window between two instants. Walks one IST day at a time,
-// clipping each open day to START_HOUR..END_HOUR. Public holidays count as open days,
-// same as isOpen.
+// clipping each open day to START_HOUR..END_HOUR. Holidays add 0, same as isOpen.
 function businessMinutesBetween(from, to) {
   const end = istNow(to).getTime();
   let t = istNow(from).getTime();
@@ -38,7 +60,7 @@ function businessMinutesBetween(from, to) {
   while (t < end) {
     const d = new Date(t);
     const dayStart = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate());
-    if (OPEN_DAYS.includes(d.getUTCDay())) {
+    if (OPEN_DAYS.includes(d.getUTCDay()) && !holidays.has(dayKey(t))) {
       ms += Math.max(0, Math.min(end, dayStart + END_HOUR * HOUR_MS) - Math.max(t, dayStart + START_HOUR * HOUR_MS));
     }
     t = dayStart + 24 * HOUR_MS;
@@ -47,14 +69,13 @@ function businessMinutesBetween(from, to) {
 }
 
 // The next instant live support is open: `now` itself when open, else the next open
-// day's START_HOUR (IST). Public holidays are not modelled — they count as open days,
-// same as isOpen. ponytail: add a holiday list here if a closed weekday ever matters.
+// day's START_HOUR (IST), skipping weekends and holidays.
 function nextOpen(now = new Date()) {
   if (isOpen(now)) return new Date(now.getTime());
   const i = istNow(now);
   let day = Date.UTC(i.getUTCFullYear(), i.getUTCMonth(), i.getUTCDate());
   if (i.getUTCHours() >= START_HOUR) day += 24 * HOUR_MS; // today's window is over
-  for (let n = 0; n < 8 && !OPEN_DAYS.includes(new Date(day).getUTCDay()); n++) day += 24 * HOUR_MS;
+  for (let n = 0; n < 31 && (!OPEN_DAYS.includes(new Date(day).getUTCDay()) || holidays.has(dayKey(day))); n++) day += 24 * HOUR_MS;
   return new Date(day + START_HOUR * HOUR_MS - 330 * 60000);
 }
 
@@ -73,4 +94,4 @@ function nextOpenLabel(now = new Date()) {
 // in services/supportSlaNudge.js (LEVELS[1]) — the alarm and the promise must match.
 const REPLY_TARGET_LABEL = '2 business hours';
 
-module.exports = { isOpen, LABEL, BUSINESS_DAY_MIN, businessMinutesBetween, nextOpen, nextOpenLabel, REPLY_TARGET_LABEL };
+module.exports = { setHolidays, refreshHolidays, holidaysLoaded, isHoliday, isOpen, LABEL, BUSINESS_DAY_MIN, businessMinutesBetween, nextOpen, nextOpenLabel, REPLY_TARGET_LABEL };

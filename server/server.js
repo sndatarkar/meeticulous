@@ -658,6 +658,9 @@ const SCHEDULED_JOBS = [
   { name: 'cold-call-recap', min: 20 * 60, when: () => require('./services/crm/coldCallRules').istHour() === 18, run: crmOnly(() => require('./services/crm/coldCallService').dailyRecap()) },
   { name: 'gsc-sync', min: Number(process.env.GSC_SYNC_INTERVAL_MIN) || 24 * 60, run: () => require('./services/seo/gscSync').run() },
 ];
+// Support holidays: one cheap select at boot + every 10 min (admin edits also refresh
+// the instance that served them). Not a job — it would write job_runs every tick.
+{ const { refreshHolidays } = require('./utils/supportHours'); refreshHolidays(); setInterval(refreshHolidays, 10 * 60000).unref(); }
 const SCHEDULER_TICK_MIN = Number(process.env.SCHEDULER_TICK_MIN) || 5;
 scheduleCron(async () => {
   for (const job of SCHEDULED_JOBS) {
