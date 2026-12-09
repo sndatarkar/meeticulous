@@ -102,4 +102,31 @@ describe('AdminSupportChat', () => {
     await waitFor(() => expect(screen.getByLabelText('Reply')).toBeInTheDocument());
     expect(screen.queryByRole('combobox')).not.toBeInTheDocument();
   });
+
+  it('host spoke last: the 409 asks the agent to confirm, then resolves with force', async () => {
+    adminResolveSupport.mockRejectedValueOnce({ response: { status: 409, data: { code: 'HOST_SPOKE_LAST', message: 'The host spoke last. Resolve anyway?' } } });
+    const confirmSpy = vi.spyOn(window, 'confirm').mockReturnValue(true);
+    await claimThread();
+    fireEvent.click(screen.getByRole('button', { name: /^resolve$/i }));
+    fireEvent.click(screen.getByLabelText('Resolution reason'));
+    fireEvent.click(screen.getByRole('option', { name: /Payout \/ earnings/ }));
+    fireEvent.click(screen.getByRole('button', { name: /resolve ticket/i }));
+    await waitFor(() => expect(adminResolveSupport).toHaveBeenLastCalledWith('t1', { reason_code: 'host_payout', force: true }));
+    expect(confirmSpy).toHaveBeenCalledWith('The host spoke last. Resolve anyway?');
+    confirmSpy.mockRestore();
+  });
+
+  it('host spoke last: declining the confirm leaves the thread open', async () => {
+    adminResolveSupport.mockClear();
+    adminResolveSupport.mockRejectedValueOnce({ response: { status: 409, data: { code: 'HOST_SPOKE_LAST' } } });
+    const confirmSpy = vi.spyOn(window, 'confirm').mockReturnValue(false);
+    await claimThread();
+    fireEvent.click(screen.getByRole('button', { name: /^resolve$/i }));
+    fireEvent.click(screen.getByLabelText('Resolution reason'));
+    fireEvent.click(screen.getByRole('option', { name: /Payout \/ earnings/ }));
+    fireEvent.click(screen.getByRole('button', { name: /resolve ticket/i }));
+    await waitFor(() => expect(confirmSpy).toHaveBeenCalled());
+    expect(adminResolveSupport).toHaveBeenCalledTimes(1);
+    confirmSpy.mockRestore();
+  });
 });

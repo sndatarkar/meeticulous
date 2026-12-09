@@ -1,3 +1,5 @@
+import { priorityOf } from './supportSla';
+
 // Support team routing. Two teams: CXO owns money + bugs/technical; Support owns
 // everything else. Derived from the conversation's subject/summary (no migration) —
 // so an agent can filter to their team's queue. Keep in step with the reason
@@ -18,6 +20,11 @@ export const SUPPORT_CATEGORIES = [
   { id: 'bug',      label: "Something's broken", team: 'cxo',     priority: 'normal' },
 ];
 export const CATEGORY_BY_ID = Object.fromEntries(SUPPORT_CATEGORIES.map((c) => [c.id, c]));
+
+// Route a thread: its intake category first; topics without one (bot-only, older
+// threads, pre-v3.238) fall back to the subject regex.
+export const teamFor = (t) => CATEGORY_BY_ID[t?.category]?.team || teamForText(t?.subject);
+export const priorityFor = (t) => CATEGORY_BY_ID[t?.category]?.priority || priorityOf(t?.subject);
 
 export const TEAM_FILTERS = [
   { id: 'all', label: 'All teams' },

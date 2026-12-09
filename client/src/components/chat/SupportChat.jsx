@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
-import { Send, Headset, ShieldQuestion, Plus, ChevronDown, Paperclip, X, MessagesSquare } from 'lucide-react';
+import { Send, Headset, ShieldQuestion, Plus, ChevronDown, Paperclip, X, MessagesSquare, Bell, BellOff } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { getRealtime } from '../../services/supabaseClient';
 import {
@@ -11,6 +11,8 @@ import {
 const CSAT_EMOJI = { 1: '😠', 2: '😕', 3: '😐', 4: '🙂', 5: '🤩' };
 import { cn } from '../dashboard/ui/cn';
 import { SUPPORT_CATEGORIES } from '../../utils/supportTeams';
+import { isMuted, setMuted } from '../../utils/chime';
+import { useMessageChime } from '../../hooks/useMessageChime';
 import Markdown from '../common/Markdown';
 
 // Tame the article-scale <Markdown> styles down to chat-bubble size: no giant
@@ -124,6 +126,10 @@ export default function SupportChat({ frame } = {}) {
   const sendingRef = useRef(false); // sync guard: a double-click must not create two topics
   const typingRef = useRef(false);  // mirrors showTyping for the poll loop
   const pollKickRef = useRef(null); // re-arms the poll at the fast cadence
+  const [muted, setMutedState] = useState(isMuted);
+  const toggleMute = () => { setMuted(!muted); setMutedState(!muted); };
+  // Chime + title badge for replies from Tithi or the team — never your own.
+  useMessageChime(messages, { threadId: thread?.id, isOther: (m) => m.sender === 'admin' || m.sender === 'bot', atBottomRef });
 
   // Track whether the user is pinned to the bottom, so incoming messages don't
   // yank them down mid-scroll while they read history.
@@ -425,6 +431,11 @@ export default function SupportChat({ frame } = {}) {
             )}
           </div>
         )}
+        <button type="button" onClick={toggleMute} aria-pressed={muted}
+          aria-label={muted ? 'Unmute message sounds' : 'Mute message sounds'} title={muted ? 'Sounds off' : 'Sounds on'}
+          className="grid h-9 w-9 shrink-0 place-items-center rounded-full text-ink/40 hover:bg-blush/60 hover:text-muted">
+          {muted ? <BellOff className="h-4 w-4" strokeWidth={1.9} /> : <Bell className="h-4 w-4" strokeWidth={1.9} />}
+        </button>
         <button type="button" onClick={newTopic} disabled={switching} title="Start a new topic" aria-label="New topic"
           className="inline-flex h-9 min-w-[36px] shrink-0 items-center justify-center gap-1 rounded-full border border-primary/30 bg-white px-2 text-[12px] font-semibold text-primary hover:bg-primary/5 disabled:opacity-40 sm:h-auto sm:px-2.5 sm:py-1.5">
           <Plus className="h-4 w-4 sm:h-3.5 sm:w-3.5" /> <span className="hidden sm:inline">New topic</span>

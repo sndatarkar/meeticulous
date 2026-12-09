@@ -26,6 +26,11 @@ vi.mock('../services/api', () => ({
   rateSupportThread: vi.fn(() => Promise.resolve({ data: { thread: { id: 't1', status: 'resolved', rating: 5 } } })),
 }));
 vi.mock('react-hot-toast', () => ({ default: { error: vi.fn(), success: vi.fn() } }));
+const chimeMock = vi.hoisted(() => ({ playChime: vi.fn(() => true), unlockAudio: vi.fn(), muted: false }));
+vi.mock('../utils/chime', () => ({
+  playChime: chimeMock.playChime, unlockAudio: chimeMock.unlockAudio,
+  isMuted: () => chimeMock.muted, setMuted: (v) => { chimeMock.muted = v; },
+}));
 
 import { getSupportThread, sendSupportMessage, escalateSupport, startSupportTopic, getSupportHours } from '../services/api';
 
@@ -186,5 +191,28 @@ describe('SupportChat', () => {
     getSupportThread.mockResolvedValueOnce({ data: { thread: { id: 't1', status: 'resolved', rating: null }, messages: [] } });
     render(<SupportChat />);
     await waitFor(() => expect(screen.getByText('How did we do?')).toBeInTheDocument());
+  });
+
+  describe('message chime + title badge', () => {
+    const setVisibility = (v) => Object.defineProperty(document, 'visibilityState', { value: v, configurable: true });
+    afterEach(() => { setVisibility('visible'); chimeMock.muted = false; document.title = 'Meeticulous'; });
+
+    it('your own message never chimes', async () => {
+      render(<SupportChat />);
+      await waitFor(() => expect(screen.getByText('Hi, I am Tithi')).toBeInTheDocument());
+      setVisibility('hidden');
+      fireEvent.change(screen.getByLabelText('Message'), { target: { value: 'mine' } });
+      fireEvent.click(screen.getByLabelText('Send'));
+      await waitFor(() => expect(screen.getByText('mine')).toBeInTheDocument());
+      expect(chimeMock.playChime).not.toHaveBeenCalled();
+    });
+
+    it('mute toggle flips and persists', async () => {
+      render(<SupportChat />);
+      await waitFor(() => expect(screen.getByText('Hi, I am Tithi')).toBeInTheDocument());
+      fireEvent.click(screen.getByRole('button', { name: /mute message sounds/i }));
+      expect(chimeMock.muted).toBe(true);
+      expect(screen.getByRole('button', { name: /unmute message sounds/i })).toBeInTheDocument();
+    });
   });
 });
