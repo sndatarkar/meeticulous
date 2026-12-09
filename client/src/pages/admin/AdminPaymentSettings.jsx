@@ -4,6 +4,7 @@ import { adminGetRazorpay, adminUpdateRazorpay, adminTestRazorpay } from "../../
 import toast from "react-hot-toast";
 import { PageHeader, Card, Btn } from "../../components/admin/ui";
 import { SkeletonRows } from '../../components/admin/ui/Skeleton';
+import { toastError } from '../../utils/toastError';
 
 const AdminPaymentSettings = () => {
   const [cfg, setCfg] = useState(null);
@@ -36,7 +37,7 @@ const AdminPaymentSettings = () => {
       setForm((f) => ({ ...f, key_secret: "", webhook_secret: "" }));
       toast.success("Razorpay settings saved");
     } catch (e) {
-      toast.error(e?.response?.data?.message || "Save failed");
+      toastError(e, "Save failed");
     } finally {
       setSaving(false);
     }
@@ -52,7 +53,7 @@ const AdminPaymentSettings = () => {
       const { data } = await adminTestRazorpay(payload);
       data.ok ? toast.success(data.message) : toast.error(data.message);
     } catch (e) {
-      toast.error(e?.response?.data?.message || "Test failed — credentials rejected");
+      toastError(e, "Test failed — credentials rejected");
     } finally {
       setTesting(false);
     }

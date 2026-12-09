@@ -3,6 +3,7 @@ import { useSearchParams } from 'react-router-dom';
 import { adminGetPayouts, adminApprovePayout, adminRejectPayout, adminMarkPayoutPaid, adminReleasePayoutRoute, adminGetPayoutClearing, adminRunPayoutReconcile } from '../../services/api';
 import toast from 'react-hot-toast';
 import { PageHeader, Card, Btn, Badge, Skeleton } from '../../components/admin/ui';
+import { toastError } from '../../utils/toastError';
 
 const inr = (n) => `₹${Number(n || 0).toLocaleString('en-IN')}`;
 const fmt = (d) => d ? new Date(d).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : '—';
@@ -68,7 +69,7 @@ const AdminPayouts = () => {
 
   const act = async (fn, id, ...args) => {
     try { await fn(id, ...args); toast.success('Done'); load(); }
-    catch (e) { toast.error(e?.response?.data?.message || 'Action failed'); }
+    catch (e) { toastError(e, 'Action failed'); }
   };
 
   // Force a payout-reconciler run now — the cron is every 15 min and pauses when
@@ -80,7 +81,7 @@ const AdminPayouts = () => {
       if (data?.skipped === 'off') toast('Reconciler is off (set mode to observe/live).');
       else toast.success(`Reconcile (${data.mode}): created ${data.created || 0}, finalized ${data.finalized || 0}, released ${data.released || 0}`);
       load();
-    } catch (e) { toast.error(e?.response?.data?.message || 'Reconcile failed'); }
+    } catch (e) { toastError(e, 'Reconcile failed'); }
     finally { setReconciling(false); }
   };
 
