@@ -61,6 +61,9 @@
 .ett-cell--won { background: var(--mt-blush); }
 
 .ett-mark { display: block; width: 62%; height: auto; color: var(--mt-maroon); overflow: visible; }
+/* Each e lands with a small pop, so the winning e reads before the stroke. */
+.ett-mark { animation: ettPop 260ms cubic-bezier(0.23, 1, 0.32, 1); }
+@keyframes ettPop { from { transform: scale(0.6); opacity: 0; } }
 .ett-shape { display: block; width: 42%; aspect-ratio: 1; box-sizing: border-box; color: var(--ett-you); border: 6px solid var(--ett-you); }
 .ett-shape--circle { border-radius: 50%; }
 .ett-shape--square { border-radius: 8px; }
@@ -88,5 +91,6 @@
 
 @media (prefers-reduced-motion: reduce) {
   .ett-line line, .ett-line path { animation: none; stroke-dashoffset: 0; }
+  .ett-mark { animation: none; }
   .ett-cell { transition: none; }
 }
