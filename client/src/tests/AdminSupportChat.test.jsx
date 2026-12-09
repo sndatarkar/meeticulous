@@ -30,7 +30,7 @@ vi.mock('../services/api', () => ({
 }));
 vi.mock('react-hot-toast', () => ({ default: { error: vi.fn(), success: vi.fn() } }));
 
-import { adminReplySupport, adminNoteSupport, adminResolveSupport, adminTransferSupport, adminUnassignSupport } from '../services/api';
+import { adminSupportQueue, adminReplySupport, adminNoteSupport, adminResolveSupport, adminTransferSupport, adminUnassignSupport } from '../services/api';
 
 beforeAll(() => { window.HTMLElement.prototype.scrollIntoView = vi.fn(); });
 
@@ -208,5 +208,16 @@ describe('AdminSupportChat', () => {
     await waitFor(() => expect(confirmSpy).toHaveBeenCalled());
     expect(adminResolveSupport).toHaveBeenCalledTimes(1);
     confirmSpy.mockRestore();
+  });
+});
+
+describe('AdminSupportChat resolved search', () => {
+  it('Resolved tab + search calls the queue with filter=resolved&q=', async () => {
+    render(<AdminSupportChat />);
+    await waitFor(() => expect(screen.getByText('SUP-ABC123')).toBeInTheDocument());
+    fireEvent.click(screen.getByRole('button', { name: 'Resolved' }));
+    await waitFor(() => expect(adminSupportQueue).toHaveBeenCalledWith('resolved', '', 0));
+    fireEvent.change(screen.getByLabelText('Search resolved chats'), { target: { value: 'riya' } });
+    await waitFor(() => expect(adminSupportQueue).toHaveBeenCalledWith('resolved', 'riya', 0));
   });
 });

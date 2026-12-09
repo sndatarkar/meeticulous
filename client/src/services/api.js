@@ -929,7 +929,7 @@ export const adminBotGraph     = ()         => API.get('/admin/bot/graph');
 export const adminListBotCache = ()         => API.get('/admin/bot/cache');
 export const adminDeleteBotCache = (id)     => API.delete(`/admin/bot/cache/${id}`);
 // Support chat inbox — live host/guest ↔ admin threads (filter: waiting|mine|all)
-export const adminSupportQueue     = (filter)     => API.get('/admin/support/queue', { params: { filter } });
+export const adminSupportQueue     = (filter, q, page) => API.get('/admin/support/queue', { params: { filter, q: q || undefined, page: page || undefined } });
 export const adminGetSupportThread = (id)         => API.get(`/admin/support/thread/${id}`);
 export const adminSupportContext   = (id)         => API.get(`/admin/support/thread/${id}/context`);
 export const adminReplySupport     = (id, data)   => API.post(`/admin/support/thread/${id}/reply`, data);

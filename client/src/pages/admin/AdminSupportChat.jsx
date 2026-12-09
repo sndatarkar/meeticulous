@@ -27,7 +27,9 @@ const FILTERS = [
   { id: 'unassigned', label: 'Unassigned' },
   { id: 'all', label: 'All open' },
   { id: 'waiting', label: 'Waiting' },
+  { id: 'resolved', label: 'Resolved' },
 ];
+const RESOLVED_PAGE = 50; // server page size for the resolved list
 const STATUS_TONE = { bot: 'neutral', waiting: 'warn', assigned: 'ok', resolved: 'neutral' };
 const ESC_TONE = { open: 'warn', replied: 'ok', closed: 'neutral' };
 // Card icons not in the shared IC map — 24x24 stroke paths for the inbox chips.
@@ -238,6 +240,9 @@ function Bubble({ m }) {
 
 export default function AdminSupportChat() {
   const [filter, setFilter] = useState('waiting');
+  const [search, setSearch] = useState('');        // Resolved tab search box
+  const [dq, setDq] = useState('');                // debounced copy that drives the query
+  const [more, setMore] = useState({ page: 0, hasMore: false, busy: false }); // Resolved paging
   const [teamFilter, setTeamFilter] = useState('all');
   const [items, setItems] = useState([]);      // merged threads + Bolt escalations
   const [loading, setLoading] = useState(true);
@@ -266,6 +271,9 @@ export default function AdminSupportChat() {
     return () => clearInterval(id);
   }, []);
 
+  // Debounce the search box (300ms) — no polling, one request per pause in typing.
+  useEffect(() => { const id = setTimeout(() => setDq(search.trim()), 300); return () => clearTimeout(id); }, [search]);
+
   // Unified queue: dashboard threads + Bolt escalations in one list. Escalations
   // have no assignee, so the "Mine" filter shows threads only.
   const loadQueue = useCallback(async ({ silent = false } = {}) => {
@@ -273,9 +281,9 @@ export default function AdminSupportChat() {
     // "Unassigned" is a client-side view over the full open set (no server filter);
     // the sort/filter step below keeps only rows with no assignee.
     const serverFilter = filter === 'unassigned' ? 'all' : filter;
-    const wantEsc = serverFilter !== 'mine';
+    const wantEsc = serverFilter !== 'mine' && serverFilter !== 'resolved';
     const [tq, eq] = await Promise.allSettled([
-      adminSupportQueue(serverFilter),
+      serverFilter === 'resolved' ? adminSupportQueue('resolved', dq, 0) : adminSupportQueue(serverFilter),
       wantEsc ? adminListEscalations({ status: serverFilter === 'waiting' ? 'open' : 'all' }) : Promise.resolve({ data: { escalations: [] } }),
     ]);
     if (tq.status === 'rejected' && eq.status === 'rejected') toast.error('Could not load the inbox');
@@ -290,14 +298,27 @@ export default function AdminSupportChat() {
     let escs = (eq.value?.data?.escalations || []);
     if (serverFilter === 'all') escs = escs.filter((e) => e.status !== 'closed'); // "All" = open work only
     setItems([...threads, ...escs.map(normEsc)]); // sorted at render with the live clock
+    setMore({ page: 0, hasMore: serverFilter === 'resolved' && threads.length === RESOLVED_PAGE, busy: false });
     setLoading(false);
-  }, [filter]);
+  }, [filter, dq]);
   useEffect(() => { loadQueue(); }, [loadQueue]);
+
+  const loadMore = async () => {
+    const page = more.page + 1;
+    setMore((m) => ({ ...m, busy: true }));
+    try {
+      const { data } = await adminSupportQueue('resolved', dq, page);
+      const rows = (data?.threads || []).map(normThread);
+      setItems((cur) => [...cur, ...rows]);
+      setMore({ page, hasMore: rows.length === RESOLVED_PAGE, busy: false });
+    } catch { toast.error('Could not load more'); setMore((m) => ({ ...m, busy: false })); }
+  };
 
   // Safety net: Realtime can silently fail to join, which left new host messages
   // invisible until a manual refresh. Poll the queue every 30s while the tab is visible.
   useEffect(() => {
-    const id = setInterval(() => { if (document.visibilityState === 'visible') loadQueue({ silent: true }); }, QUEUE_POLL_MS);
+    // Resolved is history: a poll would reset its pages, so it is skipped there.
+    const id = setInterval(() => { if (document.visibilityState === 'visible' && filter !== 'resolved') loadQueue({ silent: true }); }, QUEUE_POLL_MS);
     return () => clearInterval(id);
   }, [loadQueue]);
 
@@ -610,7 +631,7 @@ export default function AdminSupportChat() {
   const sorted = [...items]
     .filter((it) => teamFilter === 'all' || it.team === teamFilter)
     .filter((it) => filter !== 'unassigned' || (!it.agent && it.status !== 'resolved')) // no assignee only
-    .sort((a, b) => inboxSort(a, b, now));
+    .sort((a, b) => (filter === 'resolved' ? 0 : inboxSort(a, b, now))); // resolved keeps the server's newest-resolved-first order
   const breaches = sorted.reduce((n, it) => n + (slaLevel(waitMinutes(it, now)) === 'breach' ? 1 : 0), 0);
   return (
     <div>
@@ -632,6 +653,13 @@ export default function AdminSupportChat() {
           </button>
         ))}
       </div>
+      {filter === 'resolved' && (
+        <div className="mb-3">
+          <input type="search" value={search} onChange={(e) => setSearch(e.target.value)} maxLength={80}
+            placeholder="Search reference, subject or name" aria-label="Search resolved chats"
+            className="w-full max-w-sm rounded-md border adm-border bg-white px-3 py-2 text-sm adm-t1 focus:border-maroon focus:outline-none" />
+        </div>
+      )}
       {/* Team dropdown */}
       <div className="mb-3 flex flex-wrap items-center gap-2">
         <div className="inline-flex items-center gap-1.5 text-sm adm-t2" title="Route: CXO handles money & bugs, Support the rest">
@@ -646,7 +674,7 @@ export default function AdminSupportChat() {
         </div>
       )}
       {loading ? <div className="space-y-2">{[0, 1, 2].map((i) => <Skeleton key={i} className="h-16" />)}</div>
-        : sorted.length === 0 ? <p className="text-sm adm-t3">{filter === 'waiting' ? 'Nothing waiting — Tithi is handling everything.' : 'Nothing open here.'}</p>
+        : sorted.length === 0 ? <p className="text-sm adm-t3">{filter === 'waiting' ? 'Nothing waiting — Tithi is handling everything.' : filter === 'resolved' ? 'No resolved chats match.' : 'Nothing open here.'}</p>
           : (
             <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
               {sorted.map((it) => {
@@ -693,6 +721,11 @@ export default function AdminSupportChat() {
               })}
             </div>
           )}
+      {filter === 'resolved' && more.hasMore && !loading && (
+        <div className="mt-3 text-center">
+          <button type="button" onClick={loadMore} disabled={more.busy} className="mt-btn mt-btn--secondary mt-btn--s">{more.busy ? 'Loading…' : 'Load more'}</button>
+        </div>
+      )}
     </div>
   );
 }
