@@ -90,7 +90,11 @@ async function runIfDue(name, intervalMs, fn, { leaseMs, retryOnError = false } 
     let outcome = 'ok';
     let errMsg = null;
     try {
-      return await fn();
+      const result = await fn();
+      // Honest outcome: a job that did nothing says why (audit A6). Only a STRING
+      // `skipped` counts; other jobs return { processed, skipped: <number> }.
+      if (result && typeof result.skipped === 'string') outcome = `skipped:${result.skipped}`;
+      return result;
     } catch (e) {
       outcome = 'error';
       errMsg = e && e.message;
