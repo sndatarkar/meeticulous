@@ -13,6 +13,49 @@
 
 const { supabaseAdmin } = require('../config/supabase');
 const { REASONS, BY_CODE, isProductCaused } = require('../config/supportReasons');
+const { businessMinutesBetween, BUSINESS_DAY_MIN } = require('../utils/supportHours');
+
+const SLA_TARGET_MIN = 120;
+const NO_KPIS = { available: false, fhrt: null, sla_attainment: null, backlog: null, reopen_rate: null };
+// nearest-rank percentile over an ascending array
+const pctile = (a, p) => (a.length ? a[Math.max(0, Math.ceil(p * a.length) - 1)] : null);
+
+// FHRT / SLA / backlog / reopen over business minutes. Needs the v3.240 columns;
+// any query error (42703 = column missing, or otherwise) degrades to available:false.
+async function computeKpis(cutoff, now = Date.now()) {
+  try {
+    const [win, open, esc] = await Promise.all([
+      supabaseAdmin.from('support_threads')
+        .select('first_waiting_at, first_human_response_at, resolved_at, reopen_count').gte('updated_at', cutoff),
+      supabaseAdmin.from('support_threads')
+        .select('first_waiting_at, created_at').in('status', ['waiting', 'assigned']),
+      supabaseAdmin.from('bot_escalations').select('created_at').eq('status', 'open'),
+    ]);
+    if (win.error || open.error || esc.error) return NO_KPIS;
+
+    const fh = (win.data || [])
+      .filter((r) => r.first_waiting_at && r.first_human_response_at)
+      .map((r) => businessMinutesBetween(r.first_waiting_at, r.first_human_response_at))
+      .sort((a, b) => a - b);
+    const resolved = (win.data || []).filter((r) => r.resolved_at && new Date(r.resolved_at) >= new Date(cutoff));
+    const reopened = resolved.filter((r) => (r.reopen_count || 0) >= 1).length;
+
+    const backlog = { lt1: 0, d1to3: 0, gt3: 0 };
+    [...(open.data || []).map((r) => r.first_waiting_at || r.created_at), ...(esc.data || []).map((r) => r.created_at)]
+      .forEach((from) => {
+        const m = businessMinutesBetween(from, now);
+        if (m < BUSINESS_DAY_MIN) backlog.lt1++; else if (m <= 1440) backlog.d1to3++; else backlog.gt3++;
+      });
+
+    return {
+      available: true,
+      fhrt: { median_min: pctile(fh, 0.5), p90_min: pctile(fh, 0.9), n: fh.length },
+      sla_attainment: { pct: fh.length ? +(fh.filter((m) => m <= SLA_TARGET_MIN).length / fh.length).toFixed(3) : null, n: fh.length },
+      backlog,
+      reopen_rate: { pct: resolved.length ? +(reopened / resolved.length).toFixed(3) : null, n: resolved.length },
+    };
+  } catch { return NO_KPIS; }
+}
 
 async function computeInsights(days = 30) {
   const window = Math.min(Math.max(parseInt(days, 10) || 30, 1), 365);
@@ -43,7 +86,10 @@ async function computeInsights(days = 30) {
   const rated = rows.filter((r) => r.rating >= 1 && r.rating <= 5);
   const csat = rated.length ? +(rated.reduce((s, r) => s + r.rating, 0) / rated.length).toFixed(2) : null;
 
+  const kpis = await computeKpis(cutoff);
+
   return {
+    kpis,
     window_days: window,
     total_resolved: total,
     tagged: withReason.length,
@@ -56,4 +102,4 @@ async function computeInsights(days = 30) {
   };
 }
 
-module.exports = { computeInsights };
+module.exports = { computeInsights, computeKpis };
