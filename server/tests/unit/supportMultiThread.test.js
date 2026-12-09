@@ -22,20 +22,18 @@ const req = { user: { id: 'u1', phone: '+9199' } };
 
 beforeEach(() => jest.clearAllMocks());
 
-test('startTopic creates a fresh thread, seeds a system greeting, and returns it with messages', async () => {
+test('startTopic with no body creates a fresh thread with no greeting (the client shows it locally)', async () => {
   const fresh = { id: 't-new', reference: 'SUP-NEW', status: 'bot' };
   chat.createThread.mockResolvedValue(fresh);
-  chat.listMessages.mockResolvedValue([{ id: 'm1', sender: 'system' }]);
+  chat.listMessages.mockResolvedValue([]);
   const res = mkRes();
 
   await startTopic(req, res);
 
   expect(chat.createThread).toHaveBeenCalledWith({ participantType: 'host', userId: 'u1', guestPhone: '+9199' });
-  const greeting = chat.postMessage.mock.calls[0][0];
-  expect(greeting).toMatchObject({ threadId: 't-new', sender: 'system' });
-  expect(greeting.body).toMatch(/new topic/i);
+  expect(chat.postMessage).not.toHaveBeenCalled();
   expect(res.status).toHaveBeenCalledWith(201);
-  expect(res.json).toHaveBeenCalledWith({ thread: fresh, messages: [{ id: 'm1', sender: 'system' }] });
+  expect(res.json).toHaveBeenCalledWith({ thread: fresh, messages: [] });
 });
 
 test('startTopic keys a guest by phone (participantType guest)', async () => {
