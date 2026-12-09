@@ -118,8 +118,11 @@ export default function SupportChat({ frame } = {}) {
   const [showTopics, setShowTopics] = useState(false);
   const [switching, setSwitching] = useState(false);
   const [rated, setRated] = useState(false); // local flag after CSAT submit
+  const [reopening, setReopening] = useState(false); // Reopen tapped: composer focused, banner swapped (client-only; sending reopens server-side)
+  const inputRef = useRef(null);
   const [attach, setAttach] = useState(null); // { file, preview } staged image, pre-send
   const fileRef = useRef(null);
+  useEffect(() => { setReopening(false); }, [thread?.id]);
   const bottomRef = useRef(null);
   const scrollRef = useRef(null);
   const atBottomRef = useRef(true);
@@ -346,6 +349,7 @@ export default function SupportChat({ frame } = {}) {
       }
       const { data: msg } = await sendSupportMessage(t.id, { body, attachment_url });
       append(msg);
+      setReopening(false);
     } catch {
       toast.error('Message failed to send');
       setInput(body);
@@ -390,7 +394,9 @@ export default function SupportChat({ frame } = {}) {
     ? (hours.open
       ? `Usually replies within ${hours.reply_target_label || '2 business hours'}${hours.label ? ` · ${hours.label}` : ''}`
       : `The team is offline — back ${hours.next_open_label || 'soon'}. We'll reply right here.`)
-    : banner?.text;
+    : (reopening && thread?.status === 'resolved')
+      ? "Tell us what's still not working — sending reopens this conversation."
+      : banner?.text;
   const showCsat = thread?.status === 'resolved' && !thread?.rating && !rated;
   const isBotPhase = thread?.status === 'bot';
   // A person is always one tap away in the bot phase (audit B7) — no dead ends.
@@ -456,6 +462,12 @@ export default function SupportChat({ frame } = {}) {
 
       {banner && <div className={cn('mx-3 mt-3 rounded-xl border px-3 py-2 text-[12.5px] font-medium', banner.cls)}>{bannerText}</div>}
 
+      {thread?.status === 'resolved' && (
+        <div className="mx-3 mt-2 flex justify-center">
+          <button type="button" onClick={() => { setReopening(true); inputRef.current?.focus(); }}
+            className="rounded-full border border-maroon/30 bg-white px-3 py-1.5 text-xs font-semibold text-maroon hover:bg-blush/50">Reopen</button>
+        </div>
+      )}
       {showCsat && (
         <div className="mx-3 mt-2 rounded-xl border border-maroon/5 bg-white px-3 py-2 text-center">
           <p className="mb-1 text-[12px] text-muted">How did we do?</p>
@@ -556,6 +568,7 @@ export default function SupportChat({ frame } = {}) {
               <Paperclip className="h-[18px] w-[18px]" strokeWidth={2} />
             </button>
             <input
+              ref={inputRef}
               value={input}
               onChange={(e) => setInput(e.target.value)}
               placeholder="Write a message…"

@@ -944,6 +944,9 @@ export const adminSupportAgents    = ()           => API.get('/admin/support/age
 export const adminResolveSupport   = (id, data)   => API.post(`/admin/support/thread/${id}/resolve`, data || {});
 export const adminSupportInsights  = (days)       => API.get('/admin/support/insights', { params: { days } });
 export const adminSupportReasons   = ()           => API.get('/admin/support/reasons');
+export const adminSupportHolidays = ()           => API.get('/admin/support/holidays');
+export const adminAddSupportHoliday = (data)     => API.post('/admin/support/holidays', data);
+export const adminDeleteSupportHoliday = (date)  => API.delete(`/admin/support/holidays/${encodeURIComponent(date)}`);
 // Escalations (human handoffs) — list, thread, reply, status
 export const adminListEscalations  = (params)   => API.get('/admin/bot/escalations', { params });
 export const adminGetEscalation    = (id)       => API.get(`/admin/bot/escalations/${id}`);

@@ -7,7 +7,7 @@ const { safeError } = require('../utils/httpError');
 const chat = require('../services/supportChatService');
 const context = require('../services/supportContextService');
 const { personaFor, introMessage } = require('../config/supportAgents');
-const { REASONS, isValidReason } = require('../config/supportReasons');
+const { REASONS, isManualReason } = require('../config/supportReasons');
 const { computeInsights } = require('../services/supportInsightsService');
 const notify = require('../services/supportNotify');
 const { supabaseAdmin } = require('../config/supabase');
@@ -194,7 +194,7 @@ const unassign = async (req, res) => {
 const resolve = async (req, res) => {
   try {
     const rc = req.body?.reason_code;
-    if (!isValidReason(rc)) return res.status(400).json({ message: 'A valid reason code is required to resolve' });
+    if (!isManualReason(rc)) return res.status(400).json({ message: 'A valid reason code is required to resolve' });
     const thread = await chat.getThread(req.params.id);
     if (!thread) return res.status(404).json({ message: 'Thread not found' });
     // Never close on the host's unanswered message by accident (audit B9): if the
@@ -223,6 +223,6 @@ const insights = async (req, res) => {
 };
 
 // GET /api/admin/support/reasons — the taxonomy for the resolve/close picker.
-const reasons = (_req, res) => res.json({ reasons: REASONS });
+const reasons = (_req, res) => res.json({ reasons: REASONS.filter((r) => r.type !== 'auto') });
 
 module.exports = { queue, getThread, threadContext, reply, note, assign, transfer, unassign, agents, resolve, insights, reasons };

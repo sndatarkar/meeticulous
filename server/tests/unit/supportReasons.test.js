@@ -2,7 +2,7 @@
 const { REASONS, isValidReason, isProductCaused, suggestReason } = require('../../config/supportReasons');
 
 test('every reason has a code, label, category and a known type', () => {
-  const types = new Set(['product', 'ux', 'expected', 'external', 'unknown']);
+  const types = new Set(['product', 'ux', 'expected', 'external', 'unknown', 'auto']);
   REASONS.forEach((r) => {
     expect(r.code).toMatch(/^[a-z_]+$/);
     expect(r.label.length).toBeGreaterThan(0);
