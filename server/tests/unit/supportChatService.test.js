@@ -212,3 +212,29 @@ describe('subject / category / recent-resolved (P1a)', () => {
     expect(await chat.getRecentUnratedResolved({ userId: 'u1', days: 7 })).toBeNull();
   });
 });
+
+describe('reopen helpers (P1a)', () => {
+  test('hasHumanReply ignores the automatic assign intro', async () => {
+    const { introMessage } = require('../../config/supportAgents');
+    supabaseAdmin.from.mockReturnValue(makeChain({ data: [{ body: introMessage('Durga', 'Rahul') }], error: null }));
+    expect(await chat.hasHumanReply('t1')).toBe(false);
+    supabaseAdmin.from.mockReturnValue(makeChain({ data: [{ body: introMessage('Durga', 'Rahul') }, { body: 'Fixed your payout' }], error: null }));
+    expect(await chat.hasHumanReply('t1')).toBe(true);
+  });
+
+  test('alertReopen rings the admin station and emails once per message', async () => {
+    const t = { id: 't1', reference: 'SUP-1', participant_type: 'host', agent_name: 'Durga' };
+    await chat.alertReopen(t, 'm9');
+    await chat.alertReopen(t, 'm9');
+    const ring = global.fetch.mock.calls.filter(([, o]) => String(o?.body || '').includes('support:admin'));
+    expect(ring.length).toBeGreaterThanOrEqual(1);
+    expect(sendEmail).toHaveBeenCalledTimes(1);
+    expect(JSON.stringify(sendEmail.mock.calls[0])).toMatch(/Durga/);
+  });
+
+  test('alertReopen stays quiet off-hours (the digest picks it up)', async () => {
+    supportHours.isOpen.mockReturnValueOnce(false);
+    await chat.alertReopen({ id: 't2', reference: 'SUP-2' }, 'm1');
+    expect(sendEmail).not.toHaveBeenCalled();
+  });
+});

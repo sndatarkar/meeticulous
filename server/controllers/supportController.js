@@ -180,18 +180,28 @@ const getMessages = async (req, res) => {
 // One host turn, shared by the first send (startTopic) and every later send.
 // Reopens a resolved topic, posts the message, and titles the topic from it.
 async function postHostMessage(thread, req) {
-  // Messaging a resolved thread reopens it to the bot phase — otherwise the
-  // message posts into a thread the admin queue hides, and it's lost. Reopening
-  // puts Bolt back on it and lets it re-escalate if needed.
+  // Messaging a resolved thread reopens it — otherwise the message posts into a
+  // thread the admin queue hides, and it's lost. If a person had answered, it goes
+  // back to the team as 'waiting' with its agent kept (assigned_admin untouched, so
+  // it's in their "Mine") and the clock restarted (audit B9). A bot-only topic goes
+  // back to Tithi, who can re-escalate if needed.
+  let reopenedToTeam = false;
   if (thread.status === 'resolved') {
-    await chat.setStatus(thread.id, 'bot');
-    thread.status = 'bot';
+    reopenedToTeam = await chat.hasHumanReply(thread.id).catch(() => false);
+    if (reopenedToTeam) {
+      await chat.setStatus(thread.id, 'waiting', { sla_waiting_since: new Date().toISOString() });
+      thread.status = 'waiting';
+    } else {
+      await chat.setStatus(thread.id, 'bot');
+      thread.status = 'bot';
+    }
   }
   const msg = await chat.postMessage({
     threadId: thread.id, sender: 'user',
     senderId: req.user?.id, senderName: req.user?.name,
     body: req.body?.body, attachmentUrl: req.body?.attachment_url,
   });
+  if (reopenedToTeam) Promise.resolve().then(() => chat.alertReopen(thread, msg?.id)).catch(() => {});
   // Best-effort and off the reply path: a failed title write never fails the send.
   if (msg?.body) Promise.resolve().then(() => chat.setSubjectIfEmpty(thread.id, msg.body)).catch(() => {});
   return msg;

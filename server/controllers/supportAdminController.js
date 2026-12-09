@@ -114,6 +114,15 @@ const resolve = async (req, res) => {
     if (!isValidReason(rc)) return res.status(400).json({ message: 'A valid reason code is required to resolve' });
     const thread = await chat.getThread(req.params.id);
     if (!thread) return res.status(404).json({ message: 'Thread not found' });
+    // Never close on the host's unanswered message by accident (audit B9): if the
+    // last real turn is theirs, ask the agent to confirm (client re-sends force:true).
+    // Tithi or an agent having the last word doesn't block; system notes are skipped.
+    if (req.body?.force !== true) {
+      const turns = (await chat.listMessages(thread.id)).filter((m) => ['user', 'admin', 'bot'].includes(m.sender));
+      if (turns.length && turns[turns.length - 1].sender === 'user') {
+        return res.status(409).json({ code: 'HOST_SPOKE_LAST', message: 'The host spoke last. Resolve anyway?' });
+      }
+    }
     await chat.setReasonCode(thread.id, rc); // best-effort, never blocks resolve
     await chat.postMessage({ threadId: thread.id, sender: 'system', body: 'This conversation was marked resolved.' });
     const updated = await chat.resolve(thread.id);
