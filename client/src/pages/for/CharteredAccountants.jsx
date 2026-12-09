@@ -312,8 +312,8 @@ export default function CharteredAccountants() {
 
   const canonical = `${SITE_URL}/for/chartered-accountants`;
   const seo = {
-    title: 'Appointment Booking Software for Chartered Accountants (CAs) | Meeticulous',
-    description: 'Meeticulous is appointment booking software for Chartered Accountants and CA firms in India. Let clients book tax, GST and advisory consultations online — fees collected upfront, WhatsApp reminders, 0% commission on Pro. Start free.',
+    title: 'Appointment Booking for Chartered Accountants | Meeticulous',
+    description: 'Appointment booking software for Chartered Accountants in India. Clients book tax, GST and advisory calls online. 0% commission on Pro. Start free.',
     keywords: 'appointment booking software for chartered accountants, CA appointment software, book CA consultation online, tax consultation booking, GST consultation scheduling, CA firm scheduling software India, accountant booking page',
     ogTitle: 'Your CA practice runs on client meetings. Let Meeticulous run them.',
     ogDescription: 'Clients book tax & GST consultations, pay upfront, and get WhatsApp reminders — automatically. The booking page every CA practice in India should already have.',

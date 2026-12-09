@@ -249,8 +249,8 @@ export default function Physiotherapists() {
 
   const canonical = `${SITE_URL}/for/physiotherapists`;
   const seo = {
-    title: 'Appointment Booking Software for Physiotherapists & Rehab Centres | Meeticulous',
-    description: 'Meeticulous is appointment booking software for physiotherapists and rehab centres in India. Let patients book sessions online — fees collected upfront, WhatsApp reminders, tele-rehab, 0% commission on Pro. Start free.',
+    title: 'Appointment Booking for Physiotherapists | Meeticulous',
+    description: 'Appointment booking software for physiotherapists and rehab centres in India. Patients book sessions online, fees upfront. 0% commission on Pro. Start free.',
     keywords: 'appointment booking software for physiotherapists, physiotherapy clinic scheduling software india, book physio session online, rehab centre appointment booking, physiotherapist booking page, tele-rehab scheduling',
     ogTitle: 'Keep Patients Moving — Booking Software for Physiotherapists',
     ogDescription: 'Patients book physiotherapy sessions, pay upfront over UPI and get WhatsApp reminders — automatically. A clean booking page for physiotherapists and rehab centres in India. Free forever, no card required.',
