@@ -34,3 +34,65 @@
   fill: var(--bas-error-accent);
   opacity: 0.06;
 }
+
+/* ── e-tac-toe (ErrorGame.jsx) ─────────────────────────────────────────────
+   Meeticulous plays "e" in brand maroon; the guest plays a shape in one of
+   four outsider tones (picked per game). Inner 3×3 = white slots; the ring
+   around it = dashed "outside the lines" cells only Meeticulous may use, once. */
+.ett { --ett-you: var(--neutral-500); width: 100%; max-width: 460px; }
+.ett--marigold { --ett-you: var(--mt-marigold); }
+.ett--green { --ett-you: var(--green-600); }
+.ett--blue { --ett-you: var(--blue-600); }
+
+.ett-board { position: relative; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 2.5%; aspect-ratio: 1; }
+.ett-void { display: block; }
+.ett-cell {
+  display: flex; align-items: center; justify-content: center; padding: 0; min-height: 0;
+  aspect-ratio: 1; border-radius: var(--radius-lg); border: 2px solid var(--border-1);
+  background: var(--bg-surface); cursor: pointer;
+  transition: background-color 160ms cubic-bezier(0.23, 1, 0.32, 1), transform 100ms cubic-bezier(0.23, 1, 0.32, 1);
+  -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+}
+.ett-cell:disabled { cursor: default; }
+@media (hover: hover) { .ett-cell:not(:disabled):hover { background: var(--pink-50); } }
+.ett-cell:not(:disabled):active { transform: translateY(1px); }
+.ett-cell:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+.ett-cell--outside { background: transparent; border-style: dashed; border-color: var(--pink-300); }
+.ett-cell--won { background: var(--mt-blush); }
+
+.ett-e {
+  font-family: var(--font-display); font-weight: 800; line-height: 1; letter-spacing: -0.04em;
+  font-size: clamp(32px, 9vw, 56px); color: var(--mt-maroon); transform: translateY(-8%);
+}
+.ett-shape { display: block; width: 42%; aspect-ratio: 1; box-sizing: border-box; color: var(--ett-you); border: 6px solid var(--ett-you); }
+.ett-shape--circle { border-radius: 50%; }
+.ett-shape--square { border-radius: 8px; }
+.ett-shape--diamond { width: 36%; border-radius: 6px; transform: rotate(45deg); }
+.ett-shape--triangle { border: 0; width: 46%; }
+
+.ett-line { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+.ett-line line {
+  stroke-width: 1.8; stroke-linecap: round;
+  stroke-dasharray: 100; stroke-dashoffset: 100;
+  animation: ettDraw 420ms cubic-bezier(0.23, 1, 0.32, 1) forwards;
+}
+.ett-line--house { stroke: var(--mt-rose); }
+.ett-line--you { stroke: var(--ett-you); }
+@keyframes ettDraw { to { stroke-dashoffset: 0; } }
+
+.ett-foot { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); margin-top: var(--space-5); }
+.ett-status { margin: 0; font-size: 15px; font-weight: 600; color: var(--mt-maroon); min-height: 1.5em; }
+.ett-again {
+  flex-shrink: 0; border: 0; background: none; padding: var(--space-2) 0; font: inherit; font-size: 14px; font-weight: 600;
+  color: var(--mt-maroon); text-decoration: underline; text-underline-offset: 3px; cursor: pointer;
+}
+.ett-again:focus-visible { outline: none; box-shadow: var(--focus-ring); border-radius: 6px; }
+
+/* The ee thread rewards a Meeticulous win: one per layout, bleeding off the bottom. */
+.bas-error__thread { position: absolute; left: -10%; bottom: 24px; width: 120%; max-width: none; pointer-events: none; opacity: 0; transform: translateY(8px); animation: basErrorFade 400ms cubic-bezier(0.16, 1, 0.3, 1) 300ms forwards; }
+
+@media (prefers-reduced-motion: reduce) {
+  .ett-line line { animation: none; stroke-dashoffset: 0; }
+  .ett-cell { transition: none; }
+  .bas-error__thread { animation: none; opacity: 1; transform: none; }
+}
