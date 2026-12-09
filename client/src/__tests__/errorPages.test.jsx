@@ -125,3 +125,14 @@ describe('lost-page search box', () => {
     expect(screen.queryByLabelText('Search Meeticulous')).toBeNull();
   });
 });
+
+describe('e-tac-toe on the error page', () => {
+  it('shows the board: 9 playable cells, the outside ring locked for the guest', () => {
+    renderAt(<ErrorPage code={404} />);
+    const board = screen.getByRole('group', { name: 'e-tac-toe board' });
+    const cells = board.querySelectorAll('button');
+    expect(cells).toHaveLength(21);
+    expect([...cells].filter((b) => !b.disabled)).toHaveLength(9);
+    expect(screen.getByRole('status').textContent).toMatch(/^Your move\./);
+  });
+});

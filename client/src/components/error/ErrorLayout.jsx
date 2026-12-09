@@ -6,14 +6,18 @@
 // copy, CTA) come in as props from the catalog via ErrorPage, so adding a new
 // error never touches this file.
 //
-// Colour: error pages are ALWAYS light (no dark-mode variant), on a #F1F2F2
-// ground with no card box — the email footer logo and copy sit directly on the
-// page. Forced light regardless of OS theme.
+// Colour: error pages are ALWAYS light (no dark-mode variant). Forced light
+// regardless of OS theme.
+//
+// `game` (every ErrorPage code): a two-column page on cream — copy on the left,
+// e-tac-toe (ErrorGame) on the right, stacked on a phone. Without it (Offline)
+// the original single centred column with the line-art illustration stays.
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Search } from 'lucide-react';
 import Seo from '../common/Seo';
 import ErrorIllustration from './ErrorIllustration';
+import ErrorGame from './ErrorGame';
 import { useHideChrome } from '../../context/ChromeContext';
 import '../../styles/error-pages.css';
 
@@ -27,11 +31,13 @@ export default function ErrorLayout({
   primaryLabel,
   onPrimary,
   seoTitle,
+  game = false,
   children,
 }) {
   useHideChrome();
   const navigate = useNavigate();
   const [q, setQ] = useState('');
+  const [houseWon, setHouseWon] = useState(false);
 
   // Works like the /search launcher: hand the query to Explore, which does the
   // real search. Empty submit just opens Explore.
@@ -40,6 +46,57 @@ export default function ErrorLayout({
     const v = q.trim();
     navigate(v ? `/explore?q=${encodeURIComponent(v)}` : '/explore');
   };
+
+  const searchForm = showSearch && (
+    <form onSubmit={onSearch} className="mb-6 w-full max-w-md">
+      <div className="mt-input flex items-center gap-2 bg-white pl-4 pr-1.5 py-1.5">
+        <Search size={18} className="shrink-0 text-muted" aria-hidden="true" />
+        <input
+          value={q}
+          onChange={(e) => setQ(e.target.value)}
+          placeholder="Search hosts, services or help"
+          aria-label="Search Meeticulous"
+          className="min-w-0 flex-1 py-1.5 text-[15px] text-ink placeholder:text-muted"
+        />
+        <button type="submit" aria-label="Search" className="mt-btn mt-btn--s !h-11 !w-11 !p-0 shrink-0">
+          <Search size={16} />
+        </button>
+      </div>
+    </form>
+  );
+
+  if (game) {
+    return (
+      <div className="bas-error relative min-h-screen w-full overflow-hidden bg-cream text-ink px-5 py-8 sm:px-10 lg:px-20 lg:py-12 flex flex-col">
+        <Seo title={seoTitle} robots="noindex, nofollow, noarchive" />
+        {houseWon && <img className="bas-error__thread" src="/brand/ds/02-ee/mt-ee-thread-rose.svg" alt="" aria-hidden="true" />}
+        <a href="/" className="relative self-start" aria-label="Meeticulous home">
+          <img src="/brand/ds/01-logo/wordmark/mt-wordmark-full-color.svg" alt="Meeticulous" className="h-7 w-auto" />
+        </a>
+        <div className="bas-error__card relative flex-1 grid items-center gap-10 py-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,460px)] lg:gap-20 max-w-6xl w-full mx-auto">
+          <div className="flex flex-col items-start">
+            {eyebrow && <p className="mb-4 text-[13px] font-semibold uppercase tracking-[0.08em] text-muted">{eyebrow}</p>}
+            <h1 className="font-display text-[40px] sm:text-[52px] leading-[1.04] tracking-[-0.04em] text-maroon">{title}</h1>
+            <p className="font-serif italic text-[36px] sm:text-[48px] leading-[1.1] text-rose mb-5">Fancy a round?</p>
+            <p className="text-[16px] sm:text-[17px] leading-relaxed text-muted mb-7 max-w-lg">
+              {message} While you’re here, beat us at three in a row. We play e, and we may step outside the grid once to close our loop.
+            </p>
+            {searchForm}
+            {children}
+            {primaryLabel && (
+              <button type="button" onClick={onPrimary} className="mt-btn mt-btn--l">{primaryLabel}</button>
+            )}
+            <p className="mt-6 text-[13px] text-muted">
+              Need a hand? <a href="/help" className="text-maroon underline underline-offset-2">Contact support</a>
+            </p>
+          </div>
+          <div className="flex justify-center lg:justify-end">
+            <ErrorGame onResult={(w) => setHouseWon(w === 'house')} />
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="bas-error min-h-screen w-full flex items-center justify-center px-5 py-12 bg-[#F1F2F2] text-ink">

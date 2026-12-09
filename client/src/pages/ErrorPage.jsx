@@ -67,6 +67,7 @@ export default function ErrorPage({ code = 404 }) {
       showSearch={Boolean(entry.image)}
       primaryLabel={entry.cta.label}
       onPrimary={runAction}
+      game
       seoTitle={`${isNumeric ? `${code} — ` : ''}${entry.title} · Meeticulous`}
     />
   );
