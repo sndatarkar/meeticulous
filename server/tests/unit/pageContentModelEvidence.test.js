@@ -36,7 +36,7 @@ describe('pageContentModel evidence', () => {
 
   test('never invents: no reviews → no rating line, no recommend share', () => {
     const m = build('service', { service: { title: 'X', price: 500 }, vendor: {}, reviews: [], avgRating: 0 });
-    expect(m.bodyText).not.toMatch(/Rated|recommend|d star/);
+    expect(m.bodyText).not.toMatch(/Rated|recommend|\d star/);
     expect(m.bodyText).toContain('X · Online · ₹500');
   });
 });
