@@ -48,7 +48,8 @@
     "offPalette": 3
   },
   "components/admin/SeoDrawer.jsx": {
-    "offPalette": 25
+    "offPalette": 25,
+    "rawErrorToast": 2
   },
   "components/admin/SequenceFlow.jsx": {
     "colour": 2,
@@ -65,10 +66,14 @@
   },
   "components/admin/seo/SeoDashboard.jsx": {
     "colour": 1,
-    "offPalette": 8
+    "offPalette": 8,
+    "rawErrorToast": 1
   },
   "components/admin/seo/SeoInspector.jsx": {
     "colour": 1
+  },
+  "components/admin/seo/SeoList.jsx": {
+    "rawErrorToast": 1
   },
   "components/admin/seo/SeoNetwork.jsx": {
     "colour": 18
@@ -103,6 +108,9 @@
   },
   "components/availability/HoursMobile.jsx": {
     "shadow": 1
+  },
+  "components/availability/useAvailabilityEditor.js": {
+    "rawErrorToast": 1
   },
   "components/blog/BlogHeroThumbnail.jsx": {
     "colour": 6
@@ -170,7 +178,8 @@
     "colour": 2,
     "offPalette": 18,
     "radius": 2,
-    "shadow": 1
+    "shadow": 1,
+    "rawErrorToast": 1
   },
   "components/common/KeptTabBar.jsx": {
     "radius": 6
@@ -205,7 +214,8 @@
     "shadow": 1
   },
   "components/common/ThumbnailCropper.jsx": {
-    "offPalette": 5
+    "offPalette": 5,
+    "rawErrorToast": 1
   },
   "components/common/footer/doodleArt.jsx": {
     "colour": 22
@@ -231,11 +241,15 @@
   "components/dashboard/BookingDetail.jsx": {
     "radius": 7
   },
+  "components/dashboard/CategoriesSection.jsx": {
+    "rawErrorToast": 1
+  },
   "components/dashboard/DashboardKycBanner.jsx": {
     "radius": 3
   },
   "components/dashboard/GiftedProCard.jsx": {
-    "shadow": 1
+    "shadow": 1,
+    "rawErrorToast": 1
   },
   "components/dashboard/GoLiveChecklist.jsx": {
     "radius": 1
@@ -252,7 +266,8 @@
     "radius": 2
   },
   "components/dashboard/UsernameField.jsx": {
-    "offPalette": 2
+    "offPalette": 2,
+    "rawErrorToast": 1
   },
   "components/dashboard/ui/Badge.jsx": {
     "radius": 1
@@ -387,7 +402,8 @@
     "radius": 2
   },
   "components/profile/ProfileTabs.jsx": {
-    "colour": 6
+    "colour": 6,
+    "rawErrorToast": 2
   },
   "components/services/CancellationPolicyField.jsx": {
     "offPalette": 5
@@ -408,7 +424,8 @@
     "shadow": 2
   },
   "components/whatsapp/WhatsAppVerify.jsx": {
-    "offPalette": 4
+    "offPalette": 4,
+    "rawErrorToast": 1
   },
   "data/blogPosts.js": {
     "colour": 63
@@ -443,13 +460,15 @@
   "pages/BecomeAHost.jsx": {
     "colour": 5,
     "radius": 1,
-    "shadow": 1
+    "shadow": 1,
+    "rawErrorToast": 1
   },
   "pages/Blog.jsx": {
     "offPalette": 8
   },
   "pages/BlogPost.jsx": {
-    "colour": 11
+    "colour": 11,
+    "rawErrorToast": 1
   },
   "pages/Bookings.jsx": {
     "shadow": 1
@@ -460,7 +479,8 @@
   },
   "pages/CatalogV2.jsx": {
     "radius": 25,
-    "shadow": 2
+    "shadow": 2,
+    "rawErrorToast": 3
   },
   "pages/ClientDetail.jsx": {
     "radius": 18
@@ -474,17 +494,20 @@
   },
   "pages/Contact.jsx": {
     "radius": 6,
-    "shadow": 5
+    "shadow": 5,
+    "rawErrorToast": 1
   },
   "pages/CoursePage.jsx": {
-    "offPalette": 14
+    "offPalette": 14,
+    "rawErrorToast": 1
   },
   "pages/CustomerBookings.jsx": {
     "radius": 5
   },
   "pages/CustomerProfile.jsx": {
     "radius": 2,
-    "shadow": 1
+    "shadow": 1,
+    "rawErrorToast": 2
   },
   "pages/CustomerReviews.jsx": {
     "radius": 3
@@ -499,6 +522,9 @@
   "pages/Explore.jsx": {
     "offPalette": 2,
     "radius": 2
+  },
+  "pages/Feedback.jsx": {
+    "rawErrorToast": 1
   },
   "pages/Glossary.jsx": {
     "radius": 1
@@ -532,13 +558,15 @@
     "colour": 4,
     "offPalette": 34,
     "radius": 9,
-    "shadow": 4
+    "shadow": 4,
+    "rawErrorToast": 1
   },
   "pages/HostAgreement.jsx": {
     "offPalette": 4
   },
   "pages/HostCoupons.jsx": {
-    "offPalette": 2
+    "offPalette": 2,
+    "rawErrorToast": 3
   },
   "pages/HostFees.jsx": {
     "offPalette": 10
@@ -564,7 +592,8 @@
     "offPalette": 25
   },
   "pages/Memberships.jsx": {
-    "radius": 4
+    "radius": 4,
+    "rawErrorToast": 2
   },
   "pages/MomentPage.jsx": {
     "colour": 15
@@ -576,7 +605,8 @@
     "radius": 2
   },
   "pages/MyMemberships.jsx": {
-    "radius": 2
+    "radius": 2,
+    "rawErrorToast": 1
   },
   "pages/Offline.jsx": {
     "offPalette": 5
@@ -592,6 +622,9 @@
   "pages/Privacy.jsx": {
     "offPalette": 3
   },
+  "pages/ProductPurchase.jsx": {
+    "rawErrorToast": 6
+  },
   "pages/ProfileSetup.jsx": {
     "colour": 8,
     "radius": 4,
@@ -600,8 +633,12 @@
   "pages/Refund.jsx": {
     "offPalette": 5
   },
+  "pages/ResetPassword.jsx": {
+    "rawErrorToast": 1
+  },
   "pages/ReviewPage.jsx": {
-    "offPalette": 10
+    "offPalette": 10,
+    "rawErrorToast": 1
   },
   "pages/Search.jsx": {
     "shadow": 1
@@ -622,9 +659,15 @@
   "pages/Stats.jsx": {
     "radius": 2
   },
+  "pages/SubmitReview.jsx": {
+    "rawErrorToast": 1
+  },
   "pages/TemplatesIndex.jsx": {
     "radius": 1,
     "shadow": 1
+  },
+  "pages/Testimonials.jsx": {
+    "rawErrorToast": 2
   },
   "pages/TodayV2.jsx": {
     "colour": 4,
@@ -640,7 +683,8 @@
     "shadow": 1
   },
   "pages/Unsubscribe.jsx": {
-    "offPalette": 9
+    "offPalette": 9,
+    "rawErrorToast": 2
   },
   "pages/UpgradePlan.jsx": {
     "radius": 15
@@ -649,13 +693,19 @@
     "offPalette": 10
   },
   "pages/admin/AdminAppearance.jsx": {
-    "offPalette": 2
+    "offPalette": 2,
+    "rawErrorToast": 2
+  },
+  "pages/admin/AdminAudit.jsx": {
+    "rawErrorToast": 1
   },
   "pages/admin/AdminBadges.jsx": {
-    "offPalette": 16
+    "offPalette": 16,
+    "rawErrorToast": 6
   },
   "pages/admin/AdminBlockedIps.jsx": {
-    "offPalette": 3
+    "offPalette": 3,
+    "rawErrorToast": 4
   },
   "pages/admin/AdminBlogs.jsx": {
     "offPalette": 2
@@ -669,16 +719,22 @@
     "radius": 1
   },
   "pages/admin/AdminCampaigns.jsx": {
-    "offPalette": 4
+    "offPalette": 4,
+    "rawErrorToast": 3
+  },
+  "pages/admin/AdminCategories.jsx": {
+    "rawErrorToast": 2
   },
   "pages/admin/AdminCommunication.jsx": {
-    "offPalette": 4
+    "offPalette": 4,
+    "rawErrorToast": 5
   },
   "pages/admin/AdminCommunity.jsx": {
     "offPalette": 1
   },
   "pages/admin/AdminDisputes.jsx": {
-    "offPalette": 3
+    "offPalette": 3,
+    "rawErrorToast": 2
   },
   "pages/admin/AdminExplore.jsx": {
     "colour": 1,
@@ -688,26 +744,65 @@
     "offPalette": 2
   },
   "pages/admin/AdminFeatureStatus.jsx": {
-    "offPalette": 1
+    "offPalette": 1,
+    "rawErrorToast": 1
+  },
+  "pages/admin/AdminFeedback.jsx": {
+    "rawErrorToast": 1
   },
   "pages/admin/AdminFinanceDashboard.jsx": {
-    "offPalette": 1
+    "offPalette": 1,
+    "rawErrorToast": 1
   },
   "pages/admin/AdminFooterBuilder.jsx": {
     "offPalette": 2
+  },
+  "pages/admin/AdminGstExports.jsx": {
+    "rawErrorToast": 3
+  },
+  "pages/admin/AdminGstIssues.jsx": {
+    "rawErrorToast": 2
+  },
+  "pages/admin/AdminGstItc.jsx": {
+    "rawErrorToast": 1
+  },
+  "pages/admin/AdminGstOverview.jsx": {
+    "rawErrorToast": 1
+  },
+  "pages/admin/AdminGstReconciliation.jsx": {
+    "rawErrorToast": 1
+  },
+  "pages/admin/AdminGstReports.jsx": {
+    "rawErrorToast": 2
+  },
+  "pages/admin/AdminGstReturns.jsx": {
+    "rawErrorToast": 2
+  },
+  "pages/admin/AdminGstSettings.jsx": {
+    "rawErrorToast": 1
+  },
+  "pages/admin/AdminGstTransactions.jsx": {
+    "rawErrorToast": 2
   },
   "pages/admin/AdminInsights.jsx": {
     "colour": 7,
     "offPalette": 5
   },
+  "pages/admin/AdminInviteLinks.jsx": {
+    "rawErrorToast": 1
+  },
   "pages/admin/AdminJournal.jsx": {
-    "offPalette": 1
+    "offPalette": 1,
+    "rawErrorToast": 5
   },
   "pages/admin/AdminKYC.jsx": {
     "offPalette": 2
   },
   "pages/admin/AdminKycOverview.jsx": {
     "offPalette": 3
+  },
+  "pages/admin/AdminLedger.jsx": {
+    "rawErrorToast": 2
   },
   "pages/admin/AdminMenuBuilder.jsx": {
     "offPalette": 2
@@ -716,7 +811,8 @@
     "offPalette": 2
   },
   "pages/admin/AdminNotifications.jsx": {
-    "offPalette": 13
+    "offPalette": 13,
+    "rawErrorToast": 5
   },
   "pages/admin/AdminPages.jsx": {
     "offPalette": 2
@@ -728,46 +824,63 @@
     "offPalette": 9
   },
   "pages/admin/AdminPlans.jsx": {
-    "offPalette": 6
+    "offPalette": 6,
+    "rawErrorToast": 4
   },
   "pages/admin/AdminProviders.jsx": {
-    "offPalette": 38
+    "offPalette": 38,
+    "rawErrorToast": 1
+  },
+  "pages/admin/AdminReferrals.jsx": {
+    "rawErrorToast": 1
   },
   "pages/admin/AdminReservedSlugs.jsx": {
-    "offPalette": 7
+    "offPalette": 7,
+    "rawErrorToast": 3
   },
   "pages/admin/AdminReviews.jsx": {
-    "offPalette": 4
+    "offPalette": 4,
+    "rawErrorToast": 2
   },
   "pages/admin/AdminSeo.jsx": {
-    "offPalette": 3
+    "offPalette": 3,
+    "rawErrorToast": 6
+  },
+  "pages/admin/AdminServiceCategories.jsx": {
+    "rawErrorToast": 3
   },
   "pages/admin/AdminServices.jsx": {
-    "colour": 2
+    "colour": 2,
+    "rawErrorToast": 2
   },
   "pages/admin/AdminSettings.jsx": {
-    "offPalette": 3
+    "offPalette": 3,
+    "rawErrorToast": 1
   },
   "pages/admin/AdminStaff.jsx": {
-    "offPalette": 2
+    "offPalette": 2,
+    "rawErrorToast": 7
   },
   "pages/admin/AdminSupportChat.jsx": {
     "colour": 2
   },
   "pages/admin/AdminTestimonials.jsx": {
-    "offPalette": 4
+    "offPalette": 4,
+    "rawErrorToast": 1
   },
   "pages/admin/AdminTransactions.jsx": {
     "offPalette": 2
   },
   "pages/admin/Guest360Detail.jsx": {
-    "offPalette": 17
+    "offPalette": 17,
+    "rawErrorToast": 2
   },
   "pages/admin/Guest360List.jsx": {
     "offPalette": 9
   },
   "pages/admin/Host360Detail.jsx": {
-    "offPalette": 39
+    "offPalette": 39,
+    "rawErrorToast": 7
   },
   "pages/admin/Host360List.jsx": {
     "offPalette": 20
@@ -780,27 +893,44 @@
     "offPalette": 1
   },
   "pages/admin/bolt/EscalationDetail.jsx": {
-    "colour": 1
+    "colour": 1,
+    "rawErrorToast": 1
+  },
+  "pages/admin/bolt/FaqModal.jsx": {
+    "rawErrorToast": 1
   },
   "pages/admin/bolt/StatsPage.jsx": {
     "offPalette": 5
   },
   "pages/admin/sales/ColdCallCommunicate.jsx": {
     "colour": 7,
-    "offPalette": 7
+    "offPalette": 7,
+    "rawErrorToast": 2
   },
   "pages/admin/sales/ColdCallFollowUps.jsx": {
-    "offPalette": 2
+    "offPalette": 2,
+    "rawErrorToast": 2
+  },
+  "pages/admin/sales/ColdCallHistory.jsx": {
+    "rawErrorToast": 1
   },
   "pages/admin/sales/ColdCallLead.jsx": {
-    "offPalette": 1
+    "offPalette": 1,
+    "rawErrorToast": 2
   },
   "pages/admin/sales/ColdCallOverview.jsx": {
     "colour": 8
   },
   "pages/admin/sales/ColdCallReports.jsx": {
     "colour": 1,
-    "offPalette": 1
+    "offPalette": 1,
+    "rawErrorToast": 1
+  },
+  "pages/admin/sales/ColdCallUpload.jsx": {
+    "rawErrorToast": 1
+  },
+  "pages/admin/sales/ColdCallingLayout.jsx": {
+    "rawErrorToast": 1
   },
   "pages/admin/sales/CustomerDetail.jsx": {
     "offPalette": 19
@@ -810,6 +940,9 @@
   },
   "pages/admin/sales/LeadDrawer.jsx": {
     "offPalette": 1
+  },
+  "pages/admin/sales/LeadPanel.jsx": {
+    "rawErrorToast": 6
   },
   "pages/admin/sales/LeadsBoard.jsx": {
     "offPalette": 1
@@ -821,29 +954,38 @@
     "colour": 4
   },
   "pages/admin/sales/RelationshipDesk.jsx": {
-    "offPalette": 16
+    "offPalette": 16,
+    "rawErrorToast": 1
   },
   "pages/admin/sales/SalesDesk.jsx": {
-    "offPalette": 7
+    "offPalette": 7,
+    "rawErrorToast": 1
   },
   "pages/admin/sales/SalesFollowUps.jsx": {
     "offPalette": 1
   },
   "pages/admin/sales/SalesLeads.jsx": {
-    "offPalette": 8
+    "offPalette": 8,
+    "rawErrorToast": 3
+  },
+  "pages/admin/sales/SalesLists.jsx": {
+    "rawErrorToast": 2
   },
   "pages/admin/sales/SalesPipeline.jsx": {
     "colour": 3,
-    "shadow": 1
+    "shadow": 1,
+    "rawErrorToast": 1
   },
   "pages/admin/sales/SalesReports.jsx": {
     "offPalette": 3
   },
   "pages/admin/sales/SalesSequences.jsx": {
-    "offPalette": 2
+    "offPalette": 2,
+    "rawErrorToast": 1
   },
   "pages/admin/sales/SalesTemplates.jsx": {
-    "offPalette": 1
+    "offPalette": 1,
+    "rawErrorToast": 1
   },
   "pages/admin/sales/TagPicker.jsx": {
     "offPalette": 2
@@ -880,7 +1022,8 @@
     "radius": 4
   },
   "pages/catalog/TierEditor.jsx": {
-    "radius": 1
+    "radius": 1,
+    "rawErrorToast": 2
   },
   "pages/community/CommunityActivity.jsx": {
     "radius": 2
@@ -1212,7 +1355,8 @@
     "radius": 5
   },
   "pages/grow/GrowReviews.jsx": {
-    "radius": 4
+    "radius": 4,
+    "rawErrorToast": 2
   },
   "pages/grow/GrowShell.jsx": {
     "radius": 8,
@@ -1224,10 +1368,12 @@
     "shadow": 1
   },
   "pages/guest/GuestKit.jsx": {
-    "radius": 4
+    "radius": 4,
+    "rawErrorToast": 3
   },
   "pages/help/FeedbackSheet.jsx": {
-    "radius": 7
+    "radius": 7,
+    "rawErrorToast": 1
   },
   "pages/help/HelpHub.jsx": {
     "radius": 6
@@ -1294,7 +1440,8 @@
     "radius": 15
   },
   "pages/kyc/KycAddress.jsx": {
-    "radius": 1
+    "radius": 1,
+    "rawErrorToast": 1
   },
   "pages/kyc/KycBank.jsx": {
     "radius": 1
@@ -1342,22 +1489,26 @@
     "shadow": 2
   },
   "pages/onboarding/OnboardingStepper.jsx": {
-    "radius": 1
+    "radius": 1,
+    "rawErrorToast": 1
   },
   "pages/onboarding/PageStep.jsx": {
     "offPalette": 9,
     "radius": 3,
-    "shadow": 3
+    "shadow": 3,
+    "rawErrorToast": 4
   },
   "pages/onboarding/PlansStep.jsx": {
-    "offPalette": 27
+    "offPalette": 27,
+    "rawErrorToast": 2
   },
   "pages/onboarding/ProgressBar.jsx": {
     "offPalette": 3
   },
   "pages/onboarding/ServiceStep.jsx": {
     "radius": 4,
-    "shadow": 2
+    "shadow": 2,
+    "rawErrorToast": 2
   },
   "pages/presentation/BookingDemo.jsx": {
     "colour": 4
@@ -1397,7 +1548,8 @@
   },
   "pages/services/ServiceForm.jsx": {
     "colour": 1,
-    "radius": 3
+    "radius": 3,
+    "rawErrorToast": 1
   },
   "pages/services/ServicesDirectory.jsx": {
     "colour": 1,
