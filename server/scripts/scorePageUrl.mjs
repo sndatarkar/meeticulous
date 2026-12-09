@@ -41,21 +41,38 @@ export function toRow(p) {
   };
 }
 
-export async function scoreUrl(url, pageType = 'static') {
+// Search Console context (seo_gsc_urls / seo_gsc_queries, filled by gscSync) — the
+// same data the admin dashboard scores with. Without it every page loses the
+// search_performance points and answer_coverage is capped "on structure only".
+// Fails soft to { gsc: null, queries: [] } (no creds yet / table empty / no DB).
+export async function loadGscContext(url, load) {
+  try {
+    const fn = load || (await import('../services/seo/gscData.js')).default.loadGscForUrl;
+    return await fn(url);
+  } catch {
+    return { gsc: null, queries: [] };
+  }
+}
+
+export async function scoreUrl(url, pageType = 'static', { gsc: useGsc = true } = {}) {
   const { crawlOne } = (await import('../services/seo/seoCrawler.js')).default;
   const page = await crawlOne({ url, pageType, inSitemap: false });
-  return { page, result: scorePage(toRow(page), {}) };
+  const ctx = useGsc ? await loadGscContext(page.url) : { gsc: null, queries: [] };
+  return { page, ctx, result: scorePage(toRow(page), ctx) };
 }
 
 async function main() {
   const url = process.argv[2];
   const typeArg = process.argv.indexOf('--type');
   const pageType = typeArg > -1 ? process.argv[typeArg + 1] : 'static';
-  if (!url) { console.error('usage: node scripts/scorePageUrl.mjs <url> [--type static]'); process.exit(2); }
+  if (!url) { console.error('usage: node scripts/scorePageUrl.mjs <url> [--type static] [--no-gsc]'); process.exit(2); }
 
-  const { page, result } = await scoreUrl(url, pageType);
+  const { page, ctx, result } = await scoreUrl(url, pageType, { gsc: !process.argv.includes('--no-gsc') });
   const { seo, geo, recommendations, signals } = result;
   console.log(`\nURL        ${page.url}`);
+  console.log(ctx.gsc
+    ? `GSC        ${ctx.gsc.impressions || 0} impr / ${ctx.gsc.clicks || 0} clicks / pos ${ctx.gsc.position != null ? Number(ctx.gsc.position).toFixed(1) : 'n/a'} / ${ctx.queries.length} queries`
+    : 'GSC        no Search Console row for this URL (not synced yet, or no impressions)');
   console.log(`HTTP ${page.httpStatus}  indexable=${page.indexable}  words=${signals.wordCount}  bodySource=${signals.bodySource}`);
   console.log(`SEO ${seo.score}/100   caps: ${(seo.caps || []).map((c) => `${c.cap}(${c.reason})`).join('; ') || 'none'}`);
   console.log(`GEO ${geo.score}/100   caps: ${(geo.caps || []).map((c) => `${c.cap}(${c.reason})`).join('; ') || 'none'}`);
