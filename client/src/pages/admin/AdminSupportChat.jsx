@@ -20,6 +20,7 @@ import { playChime, isMuted, setMuted } from '../../utils/chime';
 import { useMessageChime } from '../../hooks/useMessageChime';
 import { REASON_GROUPS } from '../../utils/supportReasons';
 import MeetDropdown from '../../components/ui/MeetDropdown';
+import { mergeMessages } from '../../utils/supportMessages';
 
 const FILTERS = [
   { id: 'mine', label: 'My inbox' },
@@ -287,7 +288,11 @@ export default function AdminSupportChat() {
   }, [loadQueue]);
 
   const append = useCallback((m) => {
-    setSel((s) => (s && !s.messages.some((x) => x.id === m.id) ? { ...s, messages: [...s.messages, m] } : s));
+    setSel((s) => {
+      if (!s) return s;
+      const messages = mergeMessages(s.messages, [m]);
+      return messages === s.messages ? s : { ...s, messages };
+    });
   }, []);
 
   const open = async (id) => {
@@ -355,8 +360,8 @@ export default function AdminSupportChat() {
           const { data } = await adminGetSupportThread(id);
           setSel((s) => {
             if (!s || s.thread.id !== id) return s;
-            const fresh = (data.messages || []).filter((m) => !s.messages.some((x) => x.id === m.id));
-            return { ...s, thread: { ...s.thread, ...data.thread }, messages: fresh.length ? [...s.messages, ...fresh] : s.messages };
+            // Merge by id; a held signed attachment url is refreshed before it expires.
+            return { ...s, thread: { ...s.thread, ...data.thread }, messages: mergeMessages(s.messages, data.messages) };
           });
         } catch { /* next tick retries */ }
       }
