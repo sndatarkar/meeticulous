@@ -16,16 +16,16 @@ export default function TransientError({ message = 'This page didn’t load. Ple
   return (
     <div className="grid min-h-[60vh] place-items-center px-6 text-center">
       <div>
-        <p className="text-base text-gray-700">{message}</p>
+        <p className="text-base text-ink">{message}</p>
         <button
           type="button"
           onClick={() => window.location.reload()}
-          className="mt-5 inline-flex items-center rounded-xl bg-gray-900 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-gray-700"
+          className="mt-btn mt-5"
         >
           Reload
         </button>
         <p className="mt-4 text-sm">
-          <Link to="/" className="text-gray-500 hover:underline">Back to home</Link>
+          <Link to="/" className="text-maroon hover:underline">Back to home</Link>
         </p>
       </div>
     </div>
