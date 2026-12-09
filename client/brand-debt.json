@@ -304,9 +304,6 @@
     "offPalette": 5,
     "shadow": 1
   },
-  "components/error/TransientError.jsx": {
-    "offPalette": 4
-  },
   "components/guest/Pagination.jsx": {
     "colour": 4
   },
@@ -448,7 +445,7 @@
     "shadow": 1
   },
   "pages/BadgeShowcase.jsx": {
-    "offPalette": 21,
+    "offPalette": 19,
     "font": 1,
     "radius": 1
   },
