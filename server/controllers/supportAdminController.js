@@ -33,7 +33,7 @@ const getThread = async (req, res) => {
     const thread = await chat.getThread(req.params.id);
     if (!thread) return res.status(404).json({ message: 'Thread not found' });
     await chat.markRead(thread.id, 'admin');
-    res.json({ thread, messages: await chat.listMessages(thread.id) });
+    res.json({ thread, messages: await chat.listMessages(thread.id, { includeNotes: true }) });
   } catch (e) { safeError(res, e); }
 };
 
@@ -72,6 +72,26 @@ const reply = async (req, res) => {
     notify.notifyHostOfReply(thread, msg).catch(() => {});
     res.status(201).json(msg);
   } catch (e) { safeError(res, e); }
+};
+
+// POST /api/admin/support/thread/:id/note  { body } — an internal note, visible to
+// agents only (never broadcast, never sent to the host). Needs migration v3.241.
+const note = async (req, res) => {
+  try {
+    const text = String(req.body?.body || '').trim();
+    if (!text || text.length > 4000) return res.status(400).json({ message: 'A note must be 1–4000 characters.' });
+    const thread = await chat.getThread(req.params.id);
+    if (!thread) return res.status(404).json({ message: 'Thread not found' });
+    const message = await chat.postMessage({
+      threadId: thread.id, sender: 'note',
+      senderId: adminId(req), senderName: persona(req),
+      body: text,
+    });
+    res.status(201).json({ message });
+  } catch (e) {
+    if (e?.code === '23514') return res.status(409).json({ message: 'Internal notes need migration v3.241.' });
+    safeError(res, e);
+  }
 };
 
 // POST /api/admin/support/thread/:id/assign — the "Assign to me" ritual. Claims the
@@ -146,4 +166,4 @@ const insights = async (req, res) => {
 // GET /api/admin/support/reasons — the taxonomy for the resolve/close picker.
 const reasons = (_req, res) => res.json({ reasons: REASONS });
 
-module.exports = { queue, getThread, threadContext, reply, assign, resolve, insights, reasons };
+module.exports = { queue, getThread, threadContext, reply, note, assign, resolve, insights, reasons };

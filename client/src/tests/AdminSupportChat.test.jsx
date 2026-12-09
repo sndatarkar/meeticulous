@@ -19,6 +19,7 @@ vi.mock('../services/api', () => ({
     messages: [{ id: 'm1', sender: 'user', sender_name: 'Riya', body: 'My payout is late', created_at: '2026-08-25T10:00:00Z' }],
   } })),
   adminReplySupport: vi.fn((id, { body }) => Promise.resolve({ data: { id: 'm2', sender: 'admin', sender_name: 'Support', body, created_at: '2026-08-25T10:01:00Z' } })),
+  adminNoteSupport: vi.fn((id, body) => Promise.resolve({ data: { message: { id: 'n1', sender: 'note', sender_name: 'Support', body, created_at: '2026-08-25T10:02:00Z' } } })),
   adminResolveSupport: vi.fn(() => Promise.resolve({ data: {} })),
   adminAssignSupport: vi.fn(() => Promise.resolve({ data: { thread: {} } })),
   adminSupportContext: vi.fn(() => Promise.resolve({ data: { context: { kind: 'guest', profile: {}, bookings: [], host: null } } })),
@@ -26,7 +27,7 @@ vi.mock('../services/api', () => ({
 }));
 vi.mock('react-hot-toast', () => ({ default: { error: vi.fn(), success: vi.fn() } }));
 
-import { adminReplySupport, adminResolveSupport } from '../services/api';
+import { adminReplySupport, adminNoteSupport, adminResolveSupport } from '../services/api';
 
 beforeAll(() => { window.HTMLElement.prototype.scrollIntoView = vi.fn(); });
 
@@ -69,6 +70,30 @@ describe('AdminSupportChat', () => {
     fireEvent.click(screen.getByRole('button', { name: /^send/i }));
     await waitFor(() => expect(adminReplySupport).toHaveBeenCalledWith('t1', { body: 'On it — checking now' }));
     await waitFor(() => expect(screen.getByText('On it — checking now')).toBeInTheDocument());
+  });
+
+  it('note mode posts via adminNoteSupport and renders "Internal note"', async () => {
+    await claimThread();
+    adminReplySupport.mockClear();
+    fireEvent.click(screen.getByRole('button', { name: 'Internal note' })); // composer toggle
+    expect(screen.queryByRole('button', { name: 'Thanks' })).not.toBeInTheDocument(); // chips hidden
+    fireEvent.change(screen.getByLabelText('Internal note'), { target: { value: 'Host is a repeat caller' } });
+    fireEvent.click(screen.getByRole('button', { name: /add note/i }));
+    await waitFor(() => expect(adminNoteSupport).toHaveBeenCalledWith('t1', 'Host is a repeat caller'));
+    expect(adminReplySupport).not.toHaveBeenCalled();
+    await waitFor(() => expect(screen.getByText('Host is a repeat caller')).toBeInTheDocument());
+    expect(screen.getByText(/^Internal note · Support/)).toBeInTheDocument();
+  });
+
+  it('reply mode still sends a reply', async () => {
+    await claimThread();
+    adminNoteSupport.mockClear();
+    fireEvent.click(screen.getByRole('button', { name: 'Internal note' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Reply' })); // back to reply mode
+    fireEvent.change(screen.getByLabelText('Reply'), { target: { value: 'Sent to the host' } });
+    fireEvent.click(screen.getByRole('button', { name: /^send/i }));
+    await waitFor(() => expect(adminReplySupport).toHaveBeenCalledWith('t1', { body: 'Sent to the host' }));
+    expect(adminNoteSupport).not.toHaveBeenCalled();
   });
 
   // Audit M11: the AI brief, once written, replaces the raw intake line.

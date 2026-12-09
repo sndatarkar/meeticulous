@@ -192,12 +192,15 @@ async function signedUrl(key) {
   }
 }
 
-const listMessages = async (threadId) => {
-  const { data } = await supabaseAdmin
+// Internal notes (sender='note', audit M3) are agent-only. Host-facing reads and Tithi's
+// history use the default, which excludes them; only admin reads pass includeNotes.
+const listMessages = async (threadId, { includeNotes = false } = {}) => {
+  let q = supabaseAdmin
     .from('support_messages')
     .select('*')
-    .eq('thread_id', threadId)
-    .order('created_at', { ascending: true });
+    .eq('thread_id', threadId);
+  if (!includeNotes) q = q.neq('sender', 'note');
+  const { data } = await q.order('created_at', { ascending: true });
   return signAttachments(data || []);
 };
 
@@ -287,7 +290,9 @@ async function stampThread(threadId, patch, onlyIfNull) {
 
 /**
  * Persist a message, advance the thread (last_message_at + the OTHER side's unread),
- * then broadcast it. sender ∈ user|bot|admin|system.
+ * then broadcast it. sender ∈ user|bot|admin|system|note. A 'note' is a pure annotation:
+ * the row is inserted and returned, nothing else (no thread patch, unread, stamp or
+ * broadcast: the host shares the thread channel).
  */
 async function postMessage({ threadId, sender, senderId, senderName, body, attachmentUrl }) {
   const text = (body || '').trim();
@@ -302,6 +307,7 @@ async function postMessage({ threadId, sender, senderId, senderName, body, attac
     .select('*')
     .single();
   if (error) throw error;
+  if (sender === 'note') return msg;
 
   const thread = await getThread(threadId);
   const patch = { last_message_at: msg.created_at, updated_at: new Date().toISOString() };
