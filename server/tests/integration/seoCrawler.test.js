@@ -40,7 +40,12 @@ const { fetchUrl } = require('../../services/seo/seoFetch');
 const { resolveProfileMeta, resolveServiceMeta } = require('../../controllers/prerenderController');
 const { run, seedUrls } = require('../../services/seo/seoCrawler');
 
-const selectResolves = (result) => ({ select: jest.fn(() => Promise.resolve(result)) });
+// gscData pages through PostgREST: select().order().range() — keep the chain thenable.
+const selectResolves = (result) => {
+  const q = { then: (res, rej) => Promise.resolve(result).then(res, rej) };
+  q.select = jest.fn(() => q); q.order = jest.fn(() => q); q.range = jest.fn(() => Promise.resolve(result));
+  return q;
+};
 
 describe('seoCrawler', () => {
   beforeEach(() => {
