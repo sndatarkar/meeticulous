@@ -699,6 +699,11 @@ Items previously listed here as pending are now live:
 - **v3.232** (`v3.232_pro_no_appointment_band.sql`) — applied 2026-11-28 on the Meeticulous DB and
   verified: Pro + founding `commission_rates` band keys set to null — founder ruling: no ₹25,000 ceiling,
   Pro is 0% on appointments however much the host earns (goods stay 4%). Band code stays, dormant.
+- **v3.237** (`v3.237_support_p0.sql`) — **PENDING** (written 2026-12-09, PR feat/support-p0; apply only on
+  founder approval). Adds `bot_escalations.sla_alerted_clock` / `sla_alerted_level` (escalation SLA dedupe,
+  mirrors v3.191), `notification_events` rows `SUPPORT_REPLY` / `SUPPORT_RESOLVED` (email ON, WhatsApp OFF),
+  and their two `email_templates` (inserted singly, guarded by NOT EXISTS). Code degrades without it: no
+  escalation SLA alerts, and the reply/resolve emails find no template (bell still lands).
 - **v3.236** (`v3.236_push_subscriptions.sql`) — applied 2026-12-09 on the Meeticulous DB
   (`spquowzrefozmrzoszkf`) and verified (12 cols, RLS ON / 0 policies, 0 anon/auth grants, 3 indexes,
   4 constraints, `web_push` flag row OFF, 0 rows). Web Push Phase 1 (PR #539):
