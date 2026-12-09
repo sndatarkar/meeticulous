@@ -83,15 +83,17 @@ export default function IdentityBadge({ author }) {
           <span className="flex items-center gap-3">
             <Avatar author={author} size="m" />
             <span className="min-w-0 flex-1">
-              <span className="flex items-center gap-1 text-sm font-semibold text-ink">
-                {author.display_name}<Seal color={color} size={14} />
+              <span className="flex min-w-0 items-center gap-1.5 text-sm font-semibold text-ink">
+                <span className="min-w-0 truncate" title={author.display_name}>{author.display_name}</span>
+                <span className="shrink-0"><Seal color={color} size={14} /></span>
               </span>
-              <span className="block mt-post__meta">{ROLE_LABEL[roleKey]}{isStaff ? ' · Meeticulous' : ''}</span>
+              <span className="mt-0.5 block truncate mt-post__meta">{ROLE_LABEL[roleKey]}{isStaff ? ' · Meeticulous' : ''}</span>
             </span>
           </span>
           {author.profile_url && (
             <Link to={author.profile_url} onClick={() => setOpen(false)}
-              className="mt-3 block rounded-full bg-maroon/10 py-2 text-center text-sm font-semibold text-maroon no-underline hover:bg-maroon/15">
+              style={{ minHeight: 0 }}
+              className="mt-3 flex h-9 w-full items-center justify-center rounded-full bg-maroon/10 text-sm font-semibold text-maroon no-underline transition-colors hover:bg-maroon/15">
               View profile
             </Link>
           )}
