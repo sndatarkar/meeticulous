@@ -1,0 +1,45 @@
+-- v3.240 — support Phase 3a ("measure"): lifecycle timestamps behind the KPI cards (audit M2).
+-- support_threads: first_waiting_at (first handoff, set once), first_human_response_at (first
+--   non-intro admin message, set once), resolved_at, reopened_at, reopen_count, auto_closed_at
+--   (written by a later phase's auto-close job; only the column is added here).
+-- bot_escalations: first_reply_at (first non-note reply), closed_at.
+-- Backfills are idempotent (only fill NULLs). Safe to re-run.
+
+ALTER TABLE support_threads ADD COLUMN IF NOT EXISTS first_waiting_at TIMESTAMPTZ;
+ALTER TABLE support_threads ADD COLUMN IF NOT EXISTS first_human_response_at TIMESTAMPTZ;
+ALTER TABLE support_threads ADD COLUMN IF NOT EXISTS resolved_at TIMESTAMPTZ;
+ALTER TABLE support_threads ADD COLUMN IF NOT EXISTS reopened_at TIMESTAMPTZ;
+ALTER TABLE support_threads ADD COLUMN IF NOT EXISTS reopen_count INT NOT NULL DEFAULT 0;
+ALTER TABLE support_threads ADD COLUMN IF NOT EXISTS auto_closed_at TIMESTAMPTZ;
+
+ALTER TABLE bot_escalations ADD COLUMN IF NOT EXISTS first_reply_at TIMESTAMPTZ;
+ALTER TABLE bot_escalations ADD COLUMN IF NOT EXISTS closed_at TIMESTAMPTZ;
+
+-- first_human_response_at: earliest admin message that is not the auto-intro.
+-- Mirrors config/supportAgents.isIntroMessage: body ENDS WITH the intro tail
+-- "Give me a moment to read your messages and I'll help you right away."
+UPDATE support_threads t SET first_human_response_at = m.first_at
+FROM (
+  SELECT thread_id, MIN(created_at) AS first_at
+  FROM support_messages
+  WHERE sender = 'admin'
+    AND NOT (body LIKE '%Give me a moment to read your messages and I''ll help you right away.')
+  GROUP BY thread_id
+) m
+WHERE m.thread_id = t.id AND t.first_human_response_at IS NULL;
+
+-- first_waiting_at: threads that ever left the bot phase.
+UPDATE support_threads SET first_waiting_at = COALESCE(sla_waiting_since, created_at)
+WHERE first_waiting_at IS NULL AND status <> 'bot';
+
+-- resolved_at: best available proxy for already-resolved threads.
+UPDATE support_threads SET resolved_at = updated_at
+WHERE status = 'resolved' AND resolved_at IS NULL;
+
+-- bot_escalations.first_reply_at: earliest non-note reply.
+UPDATE bot_escalations e SET first_reply_at = r.first_at
+FROM (
+  SELECT escalation_id, MIN(created_at) AS first_at
+  FROM bot_escalation_replies WHERE channel <> 'note' GROUP BY escalation_id
+) r
+WHERE r.escalation_id = e.id AND e.first_reply_at IS NULL;
