@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
+import Seo from '../../components/common/Seo';
 
 // Meet-the-team page — /community/team. The people who keep the Circle warm.
 // Roster is hand-kept; each card links to that person's contributor profile.
@@ -17,6 +18,7 @@ export default function CommunityTeam() {
 
   return (
     <div className="min-h-screen bg-cream text-ink">
+      <Seo robots="noindex,follow" />{/* thin roster page, audit S-7 */}
       <div className="mx-auto max-w-5xl px-5 py-12 lg:py-16">
         <header className="flex flex-col gap-3">
           <p className="mt-overline text-faint">Meeticulous Circle</p>
