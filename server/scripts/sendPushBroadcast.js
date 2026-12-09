@@ -5,6 +5,11 @@
  *   node scripts/sendPushBroadcast.js --title "…" --body "…" [--link /dashboard] [--tag welcome]   # dry run
  *   node scripts/sendPushBroadcast.js … --send                                                   # really send
  *
+ * Optional (Android + desktop only; iPhone shows title/body only):
+ *   --image https://meeticulous.com/….png    big picture, 2:1 (~1024×512), our hosts only
+ *   --action "View bookings|/dashboard/bookings"   button "Label|/path", up to 2 (repeat the flag)
+ *   --to <user-id>                            send to ONE user (for testing) instead of everyone
+ *
  * Safety:
  *   - Dry run by default: prints how many users/devices WOULD get it.
  *   - Sends through services/push/webPush.sendToUser, so the `web_push` flag
@@ -17,11 +22,14 @@ require('dotenv').config();
 const RENDER_SERVICE_ID = 'srv-dbhj4n8n74is73e5tahg'; // meeticulous-api
 
 function parseArgs(argv) {
-  const out = { send: false, link: '/', tag: 'broadcast' };
+  const out = { send: false, link: '/', tag: 'broadcast', actions: [] };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === '--send') out.send = true;
-    else if (a.startsWith('--')) out[a.slice(2)] = argv[++i];
+    else if (a === '--action') {
+      const [title, link] = String(argv[++i] || '').split('|');
+      out.actions.push({ title, link });
+    } else if (a.startsWith('--')) out[a.slice(2)] = argv[++i];
   }
   return out;
 }
@@ -50,9 +58,11 @@ async function main() {
   }
   const { supabaseAdmin } = require('../config/supabase');
   const { isFeatureEnabled } = require('../services/featureFlags');
-  const { sendToUser } = require('../services/push/webPush');
+  const { sendToUser, safeImage, safeActions } = require('../services/push/webPush');
 
-  const { data: subs, error } = await supabaseAdmin.from('push_subscriptions').select('user_id, platform');
+  let q = supabaseAdmin.from('push_subscriptions').select('user_id, platform');
+  if (args.to) q = q.eq('user_id', args.to);
+  const { data: subs, error } = await q;
   if (error) throw new Error(`push_subscriptions read failed: ${error.message}`);
   const users = [...new Set((subs || []).map((s) => s.user_id))];
   const byPlatform = (subs || []).reduce((m, s) => ({ ...m, [s.platform || 'unknown']: (m[s.platform || 'unknown'] || 0) + 1 }), {});
@@ -61,6 +71,9 @@ async function main() {
   console.log(`Recipients: ${users.length} users, ${subs.length} devices ${JSON.stringify(byPlatform)}`);
   console.log(`web_push flag: ${flagOn ? 'ON' : 'OFF'}`);
   console.log(`Message: "${args.title}" — ${args.body} → ${args.link}`);
+  if (args.image) console.log(`Image: ${safeImage(args.image) || 'REJECTED (https on meeticulous.com / supabase.co only)'}`);
+  if (args.actions.length) console.log(`Buttons: ${safeActions(args.actions).map((a) => `[${a.title} → ${a.url}]`).join(' ') || 'none valid'}`);
+  if (args.image && !safeImage(args.image)) { console.log('Not sent: fix the image URL.'); process.exitCode = 1; return; }
 
   if (!args.send) { console.log('Dry run. Add --send to deliver.'); return; }
   if (!flagOn) { console.log('Not sent: web_push is OFF.'); process.exitCode = 2; return; }
@@ -70,7 +83,7 @@ async function main() {
   console.log(`VAPID keys loaded from ${source}.`);
   let sent = 0;
   for (const u of users) {
-    const r = await sendToUser(u, { title: args.title, body: args.body, link: args.link, tag: args.tag });
+    const r = await sendToUser(u, { title: args.title, body: args.body, link: args.link, tag: args.tag, image: args.image, actions: args.actions });
     sent += r.sent || 0;
   }
   console.log(`Done: delivered to ${sent} of ${subs.length} devices (dead devices pruned).`);
