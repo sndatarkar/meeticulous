@@ -109,15 +109,9 @@ async function crawlOne(seed) {
 
 // Fail-soft: missing table / no creds / not synced yet all resolve to an
 // empty map (rules/gsc.js then emits nothing) — never throws into the crawl.
-async function loadGscMap() {
-  try {
-    const { data, error } = await supabaseAdmin.from('seo_gsc_urls').select('*');
-    if (error || !data) return new Map();
-    return new Map(data.map((r) => [r.url, r]));
-  } catch {
-    return new Map();
-  }
-}
+// gscData keys by a normalised URL (www./http/trailing-slash variants) and pages
+// past PostgREST's 1000-row cap.
+const loadGscMap = () => require('./gscData').loadGscMap(supabaseAdmin);
 
 async function pool(items, n, worker) {
   const results = []; let idx = 0;
