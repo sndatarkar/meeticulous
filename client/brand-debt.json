@@ -204,9 +204,6 @@
     "radius": 1,
     "shadow": 1
   },
-  "components/common/RouteErrorBoundary.jsx": {
-    "offPalette": 2
-  },
   "components/common/ThumbnailCropper.jsx": {
     "offPalette": 5
   },
@@ -298,11 +295,6 @@
   "components/dashboard/ui/v2.jsx": {
     "colour": 16,
     "radius": 9
-  },
-  "components/error/ErrorLayout.jsx": {
-    "colour": 1,
-    "offPalette": 5,
-    "shadow": 1
   },
   "components/error/TransientError.jsx": {
     "offPalette": 4

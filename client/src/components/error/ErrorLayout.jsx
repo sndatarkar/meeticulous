@@ -1,156 +1,44 @@
-// ErrorLayout — the single visual shell every branded error / offline page uses.
+// ErrorLayout — the single shell every branded error page uses: ErrorPage
+// (every catalog code), Offline and the route crash boundary. Same design,
+// different copy.
 //
-// No header, no footer (it calls useHideChrome to drop the global chrome), one
-// centred column, one primary CTA, calm fade-in, keyboard accessible. SEO is
-// locked to noindex/nofollow with no canonical. The page-specific bits (title,
-// copy, CTA) come in as props from the catalog via ErrorPage, so adding a new
-// error never touches this file.
-//
-// Colour: error pages are ALWAYS light (no dark-mode variant). Forced light
-// regardless of OS theme.
-//
-// `game` (every ErrorPage code): a two-column page on cream — copy on the left,
-// e-tac-toe (ErrorGame) on the right, stacked on a phone. Without it (Offline)
-// the original single centred column with the line-art illustration stays.
-import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { Search } from 'lucide-react';
+// Two columns on cream, one screen tall on desktop (stacked on a phone):
+// left = what happened (eyebrow, title, message, optional CTA, a person to
+// write to); right = e-tac-toe (ErrorGame). No header or footer (useHideChrome),
+// always light, noindex/nofollow with no canonical.
 import Seo from '../common/Seo';
-import ErrorIllustration from './ErrorIllustration';
 import ErrorGame from './ErrorGame';
 import { useHideChrome } from '../../context/ChromeContext';
 import '../../styles/error-pages.css';
 
-export default function ErrorLayout({
-  eyebrow,
-  title,
-  message,
-  art,
-  image,
-  showSearch = false,
-  primaryLabel,
-  onPrimary,
-  seoTitle,
-  game = false,
-  children,
-}) {
+export default function ErrorLayout({ eyebrow, title, message, primaryLabel, onPrimary, seoTitle, children }) {
   useHideChrome();
-  const navigate = useNavigate();
-  const [q, setQ] = useState('');
-
-  // Works like the /search launcher: hand the query to Explore, which does the
-  // real search. Empty submit just opens Explore.
-  const onSearch = (e) => {
-    e.preventDefault();
-    const v = q.trim();
-    navigate(v ? `/explore?q=${encodeURIComponent(v)}` : '/explore');
-  };
-
-  if (game) {
-    return (
-      <div className="bas-error relative min-h-screen w-full overflow-hidden bg-cream text-ink px-5 py-8 sm:px-10 lg:px-20 lg:py-12 flex flex-col">
-        <Seo title={seoTitle} robots="noindex, nofollow, noarchive" />
-        <a href="/" className="relative self-start" aria-label="Meeticulous home">
-          <img src="/brand/ds/01-logo/wordmark/mt-wordmark-full-color.svg" alt="Meeticulous" className="h-7 w-auto" />
-        </a>
-        <div className="bas-error__card relative flex-1 grid items-center gap-10 py-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,460px)] lg:gap-20 max-w-6xl w-full mx-auto">
-          {/* Left stays minimal: what happened and the way out. The game
-              brings its own line, above the board. */}
-          <div className="flex flex-col items-start max-w-md">
-            {eyebrow && <p className="mb-3 text-[13px] font-semibold uppercase tracking-[0.08em] text-muted">{eyebrow}</p>}
-            <h1 className="font-display text-[40px] sm:text-[52px] leading-[1.04] tracking-[-0.04em] text-maroon mb-4">{title}</h1>
-            <p className="text-[16px] leading-relaxed text-muted mb-8">{message}</p>
-            {children}
-            <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
-              {primaryLabel && (
-                <button type="button" onClick={onPrimary} className="mt-btn mt-btn--l">{primaryLabel}</button>
-              )}
-              <a href="/help" className="text-[14px] font-semibold text-maroon underline underline-offset-4">Contact support</a>
-            </div>
-          </div>
-          <div className="flex flex-col items-center lg:items-end">
-            <div className="w-full max-w-[460px] mb-5">
-              <p className="font-serif italic text-[32px] leading-none text-rose">Fancy a round?</p>
-              <p className="mt-2 text-[14px] text-muted">You go first. Fair warning: we don’t play fair.</p>
-            </div>
-            <ErrorGame />
-          </div>
-        </div>
-      </div>
-    );
-  }
-
   return (
-    <div className="bas-error min-h-screen w-full flex items-center justify-center px-5 py-12 bg-[#F1F2F2] text-ink">
-      {/* Error pages must never be indexed and carry no canonical. */}
+    <div className="bas-error relative min-h-screen lg:h-[100dvh] lg:min-h-[620px] w-full overflow-hidden bg-cream text-ink px-5 py-8 sm:px-10 lg:px-20 lg:py-10 flex flex-col">
       <Seo title={seoTitle} robots="noindex, nofollow, noarchive" />
-
-      {/* No card box — content sits directly on the page ground. */}
-      <div className="bas-error__card w-full max-w-3xl text-center px-7 py-10 sm:px-10 sm:py-12">
-        {/* Line-art illustration per error category. No
-            wordmark beside it. */}
-        <div className="flex justify-center mb-6 text-ink">
-          <ErrorIllustration art={art} image={image} />
+      <a href="/" className="relative self-start" aria-label="Meeticulous home">
+        <img src="/brand/ds/01-logo/wordmark/mt-wordmark-full-color.svg" alt="Meeticulous" className="h-7 w-auto" />
+      </a>
+      <div className="bas-error__card relative flex-1 min-h-0 grid items-center gap-10 py-8 lg:py-4 lg:grid-cols-[minmax(0,1fr)_auto] lg:gap-20 max-w-6xl w-full mx-auto">
+        <div className="flex flex-col items-start max-w-md">
+          {eyebrow && <p className="mb-3 text-[13px] font-semibold uppercase tracking-[0.08em] text-muted">{eyebrow}</p>}
+          <h1 className="font-display text-[40px] sm:text-[52px] leading-[1.04] tracking-[-0.04em] text-maroon mb-4">{title}</h1>
+          <p className="text-[16px] leading-relaxed text-muted mb-6">{message}</p>
+          {children}
+          {primaryLabel && (
+            <button type="button" onClick={onPrimary} className="mt-btn mt-btn--l mb-6">{primaryLabel}</button>
+          )}
+          <p className="text-[14px] text-muted">
+            Stuck for real? Write to <a href="mailto:team@meeticulous.com" className="font-semibold text-maroon underline underline-offset-4">team@meeticulous.com</a> and a person will reply.
+          </p>
         </div>
-
-        {/* Explicit colour: a global `h1 { color: var(--text) }` (base-fb.css) is
-            not theme-aware and would force the title dark-on-dark. */}
-        <h1 className="font-heading text-2xl sm:text-[28px] font-semibold leading-snug mb-3 text-ink">
-          {title}
-        </h1>
-
-        <p className="text-[15px] leading-relaxed text-gray-500 mb-8 max-w-xl mx-auto">
-          {message}
-        </p>
-
-        {/* Optional slot (e.g. offline live-status line). */}
-        {children}
-
-        {/* Lost-page search — same behaviour as the /search launcher: submit hands
-            the query to Explore. Only on the pages where "find what you lost"
-            helps (404/410), gated by showSearch. */}
-        {showSearch && (
-          <form onSubmit={onSearch} className="mb-6">
-            <div className="flex items-center gap-2 rounded-full border border-black/10 bg-white py-1.5 pl-4 pr-1.5 shadow-[0_4px_18px_-8px_rgba(20,20,20,0.2)] focus-within:border-maroon/60 transition-colors">
-              <Search size={18} className="shrink-0 text-gray-400" aria-hidden="true" />
-              <input
-                value={q}
-                onChange={(e) => setQ(e.target.value)}
-                placeholder="Search services by skill or topic…"
-                aria-label="Search Meeticulous"
-                className="min-w-0 flex-1 border-0 bg-transparent py-1.5 text-[15px] text-ink outline-none focus:outline-none focus:ring-0 focus:shadow-none focus:border-transparent placeholder:text-gray-400"
-              />
-              <button
-                type="submit"
-                aria-label="Search"
-                className="flex h-11 w-11 min-h-0 shrink-0 aspect-square items-center justify-center rounded-full bg-maroon text-white transition hover:bg-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-maroon focus-visible:ring-offset-2"
-              >
-                <Search size={16} />
-              </button>
-            </div>
-          </form>
-        )}
-
-        {primaryLabel && (
-          <button
-            type="button"
-            onClick={onPrimary}
-            className="inline-flex items-center justify-center w-full sm:w-auto px-7 py-3 rounded-md bg-maroon hover:bg-ink active:bg-ink text-white font-medium text-[15px] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-maroon focus-visible:ring-offset-2"
-          >
-            {primaryLabel}
-          </button>
-        )}
-
-        {/* Single quiet secondary link — support, not a competing CTA. */}
-        <p className="mt-6 text-[13px] text-gray-400">
-          Need a hand?{' '}
-          <a
-            href="/help"
-            className="text-gray-500 underline underline-offset-2 hover:text-maroon focus:outline-none focus-visible:text-maroon"
-          >
-            Contact support
-          </a>
-        </p>
+        <div className="ett-col mx-auto lg:mx-0">
+          <div className="mb-4">
+            <p className="font-serif italic text-[32px] leading-none text-rose">Fancy a round?</p>
+            <p className="mt-2 text-[14px] text-muted">You go first. Fair warning: we don’t play fair.</p>
+          </div>
+          <ErrorGame />
+        </div>
       </div>
     </div>
   );
