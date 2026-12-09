@@ -60,7 +60,10 @@
 .ett-cell--outside { background: transparent; border-style: dashed; border-color: var(--pink-300); }
 .ett-cell--won { background: var(--mt-blush); }
 
-.ett-mark { display: block; width: 62%; height: auto; color: var(--mt-maroon); overflow: visible; }
+.ett-mark {
+  display: block; width: 62%; height: auto; color: var(--mt-rose); overflow: visible;
+  transition: transform 550ms cubic-bezier(0.65, 0, 0.35, 1);
+}
 /* Each e lands with a small pop, so the winning e reads before the stroke. */
 .ett-mark { animation: ettPop 260ms cubic-bezier(0.23, 1, 0.32, 1); }
 @keyframes ettPop { from { transform: scale(0.6); opacity: 0; } }
@@ -77,7 +80,7 @@
   animation: ettDraw 420ms cubic-bezier(0.23, 1, 0.32, 1) forwards;
 }
 /* The win writes three e's in one stroke, left to right, where the marks were. */
-.ett-line path { stroke: var(--mt-maroon); stroke-width: 2.5; animation-duration: 1200ms; animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1); }
+.ett-line path { stroke: var(--mt-maroon); stroke-width: 2.8; animation-duration: 1200ms; animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1); }
 @keyframes ettDraw { to { stroke-dashoffset: 0; } }
 
 .ett-foot { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); margin-top: var(--space-5); }
@@ -91,6 +94,6 @@
 
 @media (prefers-reduced-motion: reduce) {
   .ett-line line, .ett-line path { animation: none; stroke-dashoffset: 0; }
-  .ett-mark { animation: none; }
+  .ett-mark { animation: none; transition: none; }
   .ett-cell { transition: none; }
 }
