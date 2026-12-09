@@ -23,7 +23,7 @@ const add = async (req, res) => {
     const { date } = req.body || {};
     const label = String(req.body?.label ?? '').trim();
     if (!validDate(date)) return res.status(400).json({ message: 'Date must be a real YYYY-MM-DD date.' });
-    if (label.length < 1 || label.length > 60) return res.status(400).json({ message: 'Label must be 1-60 characters.' });
+    if (label.length > 60) return res.status(400).json({ message: 'Label must be 60 characters or fewer.' }); // blank is fine: the page shows the date
     const { error } = await supabaseAdmin.from('support_holidays').insert({ date, label });
     if (error) throw error;
     await refreshHolidays();

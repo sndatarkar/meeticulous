@@ -57,7 +57,7 @@ test('holidaysLoaded is false until refreshHolidays succeeds, and stays false on
 });
 
 test('POST validates the date and label', async () => {
-  for (const body of [{ date: 'nope', label: 'x' }, { date: '2026-02-30', label: 'x' }, { date: '2026-08-31', label: '' }, { date: '2026-08-31', label: 'x'.repeat(61) }]) {
+  for (const body of [{ date: 'nope', label: 'x' }, { date: '2026-02-30', label: 'x' }, { date: '2026-08-31', label: 'x'.repeat(61) }]) {
     const r = res(); await ctl.add({ body }, r);
     expect(r.statusCode).toBe(400);
   }
@@ -89,4 +89,10 @@ test('missing table (42P01) -> 409', async () => {
   mockResult.select = { data: null, error: { code: '42P01' } };
   const l = res(); await ctl.list({}, l);
   expect(l.statusCode).toBe(409);
+});
+
+test('POST accepts a blank label (the page treats it as optional)', async () => {
+  mockResult.select = { data: [{ date: '2026-08-31', label: '' }], error: null };
+  const r = res(); await ctl.add({ body: { date: '2026-08-31', label: '  ' } }, r);
+  expect(r.statusCode).toBe(201);
 });
