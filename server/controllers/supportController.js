@@ -210,6 +210,10 @@ async function postHostMessage(thread, req) {
     if (reopenedToTeam) {
       await chat.setStatus(thread.id, 'waiting', { sla_waiting_since: new Date().toISOString() });
       thread.status = 'waiting';
+      // Reopen lifecycle (audit M2) — best-effort, off the reply path.
+      Promise.resolve().then(() => chat.stampThread(thread.id, {
+        reopened_at: new Date().toISOString(), reopen_count: (thread.reopen_count || 0) + 1,
+      })).catch(() => {});
     } else {
       await chat.setStatus(thread.id, 'bot');
       thread.status = 'bot';
