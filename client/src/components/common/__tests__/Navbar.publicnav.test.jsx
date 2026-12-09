@@ -28,8 +28,7 @@ describe('<PublicCenterNav> mega-menus', () => {
   // these pages read as orphaned in the SEO audit (crawlers/Google never open a menu).
   // NOTE: the Crimson nav redesign dropped the Compare mega-menu, so the /compare/*
   // competitor pages are no longer linked from the top nav (they remain in the sitemap
-  // + footer). Restore Compare under Resources if nav SEO for those pages matters —
-  // the CompareMega component still lives in Navbar.jsx.
+  // + footer). Restore Compare under Resources if nav SEO for those pages matters.
   test('mega-menu links are in the DOM without opening any menu (crawlable)', () => {
     const { container } = renderNav();
     ['/for/lawyers', '/for/business-consultant', '/about', '/earnings-calculator', '/wall-of-love']

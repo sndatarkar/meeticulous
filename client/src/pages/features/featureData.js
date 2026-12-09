@@ -1,7 +1,7 @@
 /**
- * Marketing content for the /features/:slug pages. Pure data consumed by
- * FeaturePage.jsx. Every string is written without em dashes, and icons are
- * referenced by lucide-react name (mapped in FeaturePage's ICONS table).
+ * Marketing content for the /features/:slug pages. The pages themselves are
+ * bespoke components now; this list still feeds the prerender route list
+ * (scripts/prerender.mjs), the OG-card check and the Stats feature count.
  *
  * Per feature:
  *   accent / accentLight / darkBg  — piped in as CSS custom properties
@@ -992,7 +992,3 @@ export const FEATURES = [
     },
   },
 ];
-
-export function getFeature(slug) {
-  return FEATURES.find((feature) => feature.slug === slug);
-}
