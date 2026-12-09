@@ -39,7 +39,6 @@ export default function Offline() {
       eyebrow="No connection"
       title={entry.title}
       message={entry.message}
-      art={entry.art}
       primaryLabel={entry.cta.label}
       onPrimary={() => window.location.reload()}
       seoTitle="Offline · Meeticulous"
