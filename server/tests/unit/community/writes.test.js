@@ -239,11 +239,18 @@ describe('createItem', () => {
     });
   });
 
-  test('phase-2 format -> 400 FORMAT_NOT_AVAILABLE', async () => {
+  test('unsupported format -> 400 FORMAT_NOT_AVAILABLE', async () => {
+    const r = res();
+    await ctrl.createItem(req({ kind: 'post', format: 'video', body: 'Watch this' }), r);
+    expect(statusOf(r)).toBe(400);
+    expect(bodyOf(r).code).toBe('FORMAT_NOT_AVAILABLE');
+  });
+
+  test('poll without options -> 400 INVALID_POLL', async () => {
     const r = res();
     await ctrl.createItem(req({ kind: 'post', format: 'poll', body: 'Pick one' }), r);
     expect(statusOf(r)).toBe(400);
-    expect(bodyOf(r).code).toBe('FORMAT_NOT_AVAILABLE');
+    expect(bodyOf(r).code).toBe('INVALID_POLL');
   });
 
   test('unknown space -> 400 SPACE_NOT_FOUND', async () => {
