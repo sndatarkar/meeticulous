@@ -38,3 +38,22 @@ export function getSupabase() {
   }
   return clientPromise;
 }
+
+// Session-less client for public BROADCAST channels (support chat, admin ringer,
+// notification bell). Realtime joins with the client's access token, so the auth
+// client's stale/expired session (e.g. an old host login in an admin browser) made
+// Realtime reject every join — CHANNEL_ERROR "Failed to validate JWT signature",
+// verified 2026-12-09 — and live updates died silently. Broadcast needs no RLS, so
+// this client never carries a user session.
+let realtimePromise = null;
+
+export function getRealtime() {
+  if (!realtimePromise) {
+    realtimePromise = import('@supabase/supabase-js').then(({ createClient }) =>
+      createClient(import.meta.env.VITE_SUPABASE_URL, import.meta.env.VITE_SUPABASE_ANON_KEY, {
+        auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false, storageKey: 'bas_sb_realtime' },
+      }),
+    );
+  }
+  return realtimePromise;
+}

@@ -3,6 +3,7 @@
 jest.mock('../../config/supabase', () => ({ supabaseAdmin: { from: jest.fn() } }));
 jest.mock('../../services/supportChatService', () => ({
   getThread: jest.fn(), setReasonCode: jest.fn(), postMessage: jest.fn(), resolve: jest.fn(),
+  listMessages: jest.fn(() => Promise.resolve([])),
 }));
 jest.mock('../../services/supportContextService', () => ({ getSupportContext: jest.fn() }));
 
@@ -51,4 +52,38 @@ test('unknown thread is still a 404 when the reason is valid', async () => {
 
   expect(res.status).toHaveBeenCalledWith(404);
   expect(chat.resolve).not.toHaveBeenCalled();
+});
+
+describe('host spoke last (audit B9)', () => {
+  const said = (...senders) => senders.map((sender, i) => ({ id: `m${i}`, sender, created_at: `2026-12-09T10:0${i}:00Z` }));
+
+  test('refuses with 409 HOST_SPOKE_LAST when the host has the last word', async () => {
+    chat.listMessages.mockResolvedValue(said('user', 'admin', 'user', 'system'));
+    const res = mkRes();
+    await resolve(req({ reason_code: 'host_payout' }), res);
+    expect(res.status).toHaveBeenCalledWith(409);
+    expect(res.json).toHaveBeenCalledWith(expect.objectContaining({ code: 'HOST_SPOKE_LAST' }));
+    expect(chat.resolve).not.toHaveBeenCalled();
+    expect(chat.setReasonCode).not.toHaveBeenCalled();
+  });
+
+  test('force:true resolves anyway', async () => {
+    chat.listMessages.mockResolvedValue(said('admin', 'user'));
+    const res = mkRes();
+    await resolve(req({ reason_code: 'host_payout', force: true }), res);
+    expect(chat.resolve).toHaveBeenCalledWith('t1');
+  });
+
+  test('Tithi having the last word does not block', async () => {
+    chat.listMessages.mockResolvedValue(said('user', 'bot'));
+    const res = mkRes();
+    await resolve(req({ reason_code: 'host_payout' }), res);
+    expect(chat.resolve).toHaveBeenCalled();
+  });
+
+  test('force never skips the reason code', async () => {
+    const res = mkRes();
+    await resolve(req({ force: true }), res);
+    expect(res.status).toHaveBeenCalledWith(400);
+  });
 });

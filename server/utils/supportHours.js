@@ -46,4 +46,31 @@ function businessMinutesBetween(from, to) {
   return ms / 60000;
 }
 
-module.exports = { isOpen, LABEL, BUSINESS_DAY_MIN, businessMinutesBetween };
+// The next instant live support is open: `now` itself when open, else the next open
+// day's START_HOUR (IST). Public holidays are not modelled — they count as open days,
+// same as isOpen. ponytail: add a holiday list here if a closed weekday ever matters.
+function nextOpen(now = new Date()) {
+  if (isOpen(now)) return new Date(now.getTime());
+  const i = istNow(now);
+  let day = Date.UTC(i.getUTCFullYear(), i.getUTCMonth(), i.getUTCDate());
+  if (i.getUTCHours() >= START_HOUR) day += 24 * HOUR_MS; // today's window is over
+  for (let n = 0; n < 8 && !OPEN_DAYS.includes(new Date(day).getUTCDay()); n++) day += 24 * HOUR_MS;
+  return new Date(day + START_HOUR * HOUR_MS - 330 * 60000);
+}
+
+const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+
+// "Monday, 10am IST" — formatted in IST on the server and shown verbatim, so every
+// host sees the same promise whatever their device timezone.
+function nextOpenLabel(now = new Date()) {
+  const i = istNow(nextOpen(now));
+  const h = i.getUTCHours();
+  const hr = `${h % 12 || 12}${h < 12 ? 'am' : 'pm'}`;
+  return `${WEEKDAYS[i.getUTCDay()]}, ${hr} IST`;
+}
+
+// The first-reply promise shown to a waiting host. Keep in step with the P1 target
+// in services/supportSlaNudge.js (LEVELS[1]) — the alarm and the promise must match.
+const REPLY_TARGET_LABEL = '2 business hours';
+
+module.exports = { isOpen, LABEL, BUSINESS_DAY_MIN, businessMinutesBetween, nextOpen, nextOpenLabel, REPLY_TARGET_LABEL };

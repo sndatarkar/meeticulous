@@ -1,6 +1,6 @@
 import { useEffect, useState, useCallback } from 'react';
 import { getSupportUnread } from '../services/api';
-import { getSupabase } from '../services/supabaseClient';
+import { getRealtime } from '../services/supabaseClient';
 
 // Live unread-reply count for the host sidebar / guest tab Chat badge. No polling:
 // an initial fetch, then refetch when the thread's realtime channel pushes a new
@@ -27,7 +27,7 @@ export default function useSupportUnread() {
     (async () => {
       const threadId = await refetch();
       if (cancelled || !threadId) return;
-      const sb = await getSupabase();
+      const sb = await getRealtime();
       if (cancelled) return;
       chan = sb
         .channel(`support:thread:${threadId}`)
@@ -45,7 +45,7 @@ export default function useSupportUnread() {
       cancelled = true;
       window.removeEventListener('focus', onFocus);
       window.removeEventListener('support:unread-changed', onRead);
-      if (chan) getSupabase().then((sb) => sb.removeChannel(chan)).catch(() => {});
+      if (chan) getRealtime().then((sb) => sb.removeChannel(chan)).catch(() => {});
     };
   }, [refetch]);
 
