@@ -161,7 +161,7 @@ const LiveStep = () => {
         <div className="onb-rise text-center">
           {/* Sprout celebrates a real publish (mascot: onboarding + celebrations). */}
           {published ? (
-            <img src="/about/mascot-green.png" alt="" aria-hidden="true" className="onb-pop mx-auto h-28 w-28 object-contain" />
+            <img src="/about/mascot-ankur.png" alt="" aria-hidden="true" className="onb-pop mx-auto h-28 w-28 object-contain" />
           ) : (
             <div className="onb-pop mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-primary-light ring-8 ring-primary-light/50">
               <Check className="h-8 w-8 text-primary" strokeWidth={2.6} />
