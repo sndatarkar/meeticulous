@@ -725,3 +725,9 @@ Items previously listed here as pending are now live:
   reopen_count (int, default 0) / auto_closed_at` and `bot_escalations.first_reply_at / closed_at`, with idempotent
   backfills from message history. All writers are best-effort (42703-safe), so code ships before the migration; KPI
   cards show "needs v3.240" until applied. Apply on BOTH DBs. Rollback: `ALTER TABLE ... DROP COLUMN IF EXISTS` each.
+- **v3.235** (`v3.235_community_card_theme.sql`) — applied 2026-12-09 on the Meeticulous DB
+  (`spquowzrefozmrzoszkf`, PR #577) and verified: `community_posts.card_theme text` (nullable) + CHECK
+  `community_posts_card_theme_check` on blush|maroon|cream|ink; 509 existing posts, all NULL; PostgREST schema
+  reloaded. Mascot short-text creative theme for ≤140-char text-only posts. `communityController.js` drops the
+  field and retries on 42703, so code shipped first. Note: shares its number with `v3.235_bookings_cancelled_by.sql`.
+  Rollback: `ALTER TABLE community_posts DROP COLUMN IF EXISTS card_theme;`.
