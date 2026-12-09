@@ -9,8 +9,8 @@
 //   - Meeticulous's own column comes from data/plans.js, never from this file.
 //   - Re-check every entry (and bump CHECKED_AT) before shipping a page that uses it.
 
-export const CHECKED_AT = '2026-10-12';
-export const CHECKED_LABEL = 'October 2026';
+export const CHECKED_AT = '2026-12-09';
+export const CHECKED_LABEL = 'December 2026';
 
 const slothActiveMonthly = '₹399';
 const slothActiveYearly = '₹3,599';
@@ -30,7 +30,7 @@ export const COMPETITORS = {
     whatsapp: null,
     sms: null,
     commission: 'None',
-    trial: null,
+    trial: '14 days, then it moves to the Free plan',
   },
   acuity: {
     name: 'Acuity Scheduling',
@@ -70,15 +70,15 @@ export const COMPETITORS = {
     domain: 'simplybook.me',
     color: '#2FA8C9',
     source: 'https://simplybook.me/en/pricing',
-    freePlan: 'Yes: 50 bookings / month, 1 provider',
+    freePlan: 'Yes: 10 bookings / month, 1 provider',
     paidFrom: '€11.90 / month (Basic, billed yearly)',
     currency: 'EUR',
-    payments: 'Stripe, PayPal, Square + regional gateways',
+    payments: 'Stripe, PayPal, Square, Authorize.net and more',
     upi: null,
     whatsapp: 'Paid credits ($8 per 100)',
     sms: 'Paid credits ($8 per 100)',
     commission: 'None',
-    trial: '14 days',
+    trial: '7 days',
   },
   zoho: {
     name: 'Zoho Bookings',
@@ -101,13 +101,12 @@ export const COMPETITORS = {
     path: '/compare/bookasloth-vs-meeticulous',
     domain: 'bookasloth.com',
     source: 'https://bookasloth.com/pricing',
-    checkedLabel: 'December 2026',
     freePlan: 'Yes: unlimited bookings, 5% per paid booking',
     paidFrom: `${slothActiveMonthly} / month or ${slothActiveYearly} / year (Sloth Active)`,
     monthlyPrice: slothActiveMonthly,
     yearlyPrice: slothActiveYearly,
     currency: 'INR, GST included',
-    payments: 'UPI and cards via Razorpay',
+    payments: 'UPI and cards',
     upi: true,
     whatsapp: 'Limited on Sloth, included on Sloth Active',
     commission: '5% on Sloth, 0% on Sloth Active',
