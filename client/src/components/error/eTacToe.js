@@ -3,9 +3,8 @@
 // Board: 25 cells, a 5×5 square read row by row. The real grid is the inner
 // 3×3 (rows/cols 1–3). The 12 cells around it are "outside the lines"; the four
 // corners don't exist. Guest plays 'you' (a random shape), Meeticulous plays
-// 'e' (the brand). The guest may only play inside the grid. Meeticulous may
-// step outside ONCE per game, and only to finish its own three in a row — the
-// "close the loop" move.
+// 'e' (the brand). The guest may only play inside the grid; Meeticulous wins
+// through the ring outside it, and cheats to make sure it always does.
 export const SIZE = 5;
 export const CELLS = SIZE * SIZE;
 export const CENTRE = 12;
@@ -40,34 +39,36 @@ export const LINES = (() => {
 
 export const emptyBoard = () => Array(CELLS).fill(null);
 
-export const winLine = (board, who) => LINES.find((l) => l.every((i) => board[i] === who)) || null;
+// Meeticulous only ever wins through the outer ring: its lines all hold one
+// outside cell. The guest wins on any line (but can never reach the ring).
+export const OUTER_LINES = LINES.filter((l) => l.some((i) => !isInner(i)));
+
+export const winLine = (board, who) =>
+  (who === 'e' ? OUTER_LINES : LINES).find((l) => l.every((i) => board[i] === who)) || null;
 
 export const innerFull = (board) => INNER.every((i) => board[i]);
 
-const completes = (board, cands, who) =>
-  cands.find((i) => {
-    const b = board.slice();
-    b[i] = who;
-    return winLine(b, who);
+// Meeticulous doesn't play fair. Its turn returns the cells it takes:
+// - one outside cell finishes a ring line → take it, win;
+// - the guest threatens a row, or the grid is full → cheat: fill the cheapest
+//   ring line in one turn (two cells, or over the guest's shape if it must);
+// - otherwise an ordinary move: centre, an inner corner, anything inside.
+// The guest can only win from a threat, and every threat is answered by a
+// win, so Meeticulous always wins.
+export function houseTurn(board, rand = Math.random) {
+  const cost = (l) => l.reduce((n, i) => n + (board[i] === 'e' ? 0 : board[i] ? 10 : 1), 0);
+  const best = OUTER_LINES.reduce((a, l) => (cost(l) < cost(a) ? l : a));
+  const take = best.filter((i) => board[i] !== 'e');
+  if (cost(best) === 1) return take;
+
+  const threat = LINES.some((l) => {
+    const empty = l.filter((i) => !board[i]);
+    return empty.length === 1 && isInner(empty[0]) && l.filter((i) => board[i] === 'you').length === 2;
   });
+  if (threat || innerFull(board)) return take;
 
-// Meeticulous's move: win (inside, then its one outside step), block the guest,
-// centre, an inner corner, anything inside. null when there is no move.
-export function houseMove(board, rand = Math.random) {
-  const inner = INNER.filter((i) => !board[i]);
-  const outsideUsed = board.some((v, i) => v === 'e' && !isInner(i));
-  const outside = outsideUsed
-    ? []
-    : board.map((_, i) => i).filter((i) => !isInner(i) && !isCorner(i) && !board[i]);
-
-  const pick = [
-    completes(board, inner, 'e'),
-    completes(board, outside, 'e'),
-    completes(board, inner, 'you'),
-  ].find((m) => m !== undefined);
-  if (pick !== undefined) return pick;
-  if (!board[CENTRE]) return CENTRE;
+  if (!board[CENTRE]) return [CENTRE];
   const corners = INNER_CORNERS.filter((i) => !board[i]);
-  const pool = corners.length ? corners : inner;
-  return pool.length ? pool[Math.floor(rand() * pool.length)] : null;
+  const pool = corners.length ? corners : INNER.filter((i) => !board[i]);
+  return [pool[Math.floor(rand() * pool.length)]];
 }
