@@ -16,4 +16,8 @@ test.each([
   [{ status: 'hidden', body: b(500) }, false],
   [{ body: b(500), authorBanned: true }, false],
   [{ kind: 'post', format: 'announcement', authorBanned: true }, false],
+  [{ kind: 'post', format: 'announcement', slug: 'drop-dead-cdn-pr-38', body: b(300) }, false],
+  [{ kind: 'post', format: 'announcement', slug: 'shipped-pr-475', body: b(127) }, false],
+  [{ kind: 'post', format: 'announcement', slug: 'shipped-pr-475', visibleReplies: 2 }, true],
+  [{ kind: 'post', format: 'announcement', slug: 'pr-review-tips' }, true],
 ])('%j -> %s', (o, want) => expect(computeIndexable({ ...base, ...o })).toBe(want));
