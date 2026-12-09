@@ -25,7 +25,7 @@ const featureLines = (plan) => {
   const lines = [
     lim(L.services, 'services'),
     L.bookings_per_year === -1 ? 'Unlimited bookings' : `${(L.bookings_per_year ?? 0).toLocaleString('en-IN')} bookings / year`,
-    Number(plan.commission_percentage) > 0 ? `${Number(plan.commission_percentage)}% commission` : '0% commission',
+    Number(plan.commission_percentage) > 0 ? `${Number(plan.commission_percentage)}% commission` : '0% commission', // only Pro is 0% (plans.js)
   ];
   if (plan.support_type) lines.push(`${plan.support_type.replace(/_/g, ' ')} support`);
   return lines;

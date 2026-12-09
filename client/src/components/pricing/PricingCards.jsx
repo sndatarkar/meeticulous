@@ -80,7 +80,7 @@ function PlanBadge({ plan, yearly, savePct }) {
         className="rounded-full px-3 py-1 text-xs font-semibold"
         style={{ color: plan.accent, background: `${plan.accent}14` }}
       >
-        0% commission
+        0% commission on Pro
       </span>
     );
   }
