@@ -13,6 +13,7 @@
 // body page: { headings, links:{internal,external}, images, wordCount, bodyText,
 // entity:{type,name,author,sameAs,dates}, evidence:{reviewCount,avgRating} }.
 
+const { roleFor } = require('./catalogSeo');
 const SITE_URL = (process.env.SITE_URL || 'https://meeticulous.com').replace(/\/$/, '');
 
 const clean = (s) => (s == null ? null : String(s).replace(/\s+/g, ' ').trim() || null);
@@ -55,10 +56,11 @@ function profileFaqs(host = {}, services = []) {
       a: `${name} offers ${services.length} bookable service${services.length > 1 ? 's' : ''} you can schedule directly on this page.`,
     });
   }
-  if (host.profession) {
+  const role = roleFor(host);
+  if (role) {
     faqs.push({
       q: `What does ${name} do?`,
-      a: `${name} is a ${clean(host.profession)}${host.location ? ` based in ${clean(host.location)}` : ''} taking bookings on Meeticulous.`,
+      a: `${name} is ${an(role)} ${clean(role)}${host.location ? ` based in ${clean(host.location)}` : ''} taking bookings on Meeticulous.`,
     });
   }
   faqs.push({
@@ -241,7 +243,7 @@ function catalogSections({ kind, host = {}, items = [], item = null, services = 
     const since = host.created_at && !Number.isNaN(new Date(host.created_at).getTime()) ? new Date(host.created_at).getUTCFullYear() : null;
     if (since) facts.push(`On Meeticulous since ${since}`);
     if (!facts.length) return [];
-    const prof = String(host.profession || '').trim();
+    const prof = roleFor(host);
     return [{
       key: 'about',
       heading: `About ${name}`,

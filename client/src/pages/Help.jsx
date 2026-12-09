@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { MessageCircle, MessageSquare, Phone, Mail, Sparkles, Copy, Check } from "lucide-react";
 import Seo from "../components/common/Seo";
+import PageByline from "../components/common/PageByline";
 import { ogCard } from "../config/ogImages";
 import { SITE_URL, faqJsonLd } from "../utils/seo";
 
@@ -123,7 +124,7 @@ const Help = () => (
       description="Get help with bookings, rescheduling, payments, and becoming a host on Meeticulous. Answers to common questions plus WhatsApp, email, and phone support."
       image={ogCard('help')}
       canonical={`${SITE_URL}/help`}
-      jsonLd={faqJsonLd({ faqs: FAQ })}
+      jsonLd={faqJsonLd({ faqs: FAQ, reviewedUrl: `${SITE_URL}/help` })}
     />
     <div className="app-container py-8 sm:py-12 max-w-3xl">
       <h1 className="text-2xl sm:text-3xl font-bold mb-2">Help & Support</h1>
@@ -171,6 +172,7 @@ const Help = () => (
           </div>
         ))}
       </div>
+      <PageByline inline className="mt-4" />
 
       <div className="text-center mt-8 space-x-4">
         <Link to="/help/docs" className="text-maroon hover:underline text-sm">Browse all help articles</Link>
