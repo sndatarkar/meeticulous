@@ -8,6 +8,8 @@ import Seo from '../components/common/Seo';
 import ContinueWithLinkedIn, { useLinkedinEnabled } from '../components/ContinueWithLinkedIn';
 import { ogCard } from '../config/ogImages';
 import { SITE_URL } from '../utils/seo';
+import { peekHeroSlug } from '../utils/heroSlug';
+import { savePlanIntent } from '../utils/planIntent';
 
 const GoogleIcon = () => (
   <svg className="w-5 h-5" viewBox="0 0 24 24">
@@ -44,16 +46,20 @@ const BecomeAHost = () => {
   const location = useLocation();
   const navigate = useNavigate();
 
+  // "Go Pro" CTAs link here with ?plan=premium. Stash it (survives OAuth +
+  // onboarding); ProtectedRoute forwards /dashboard to the upgrade page.
+  // Declared before the redirect below so a signed-in host is stashed first.
+  const planParam = new URLSearchParams(location.search).get('plan');
+  useEffect(() => { savePlanIntent(planParam); }, [planParam]);
+
   // A logged-in host has nothing to do here — send them to the dashboard.
   useEffect(() => {
     if (user?.is_host === true || user?.role === 'host' || user?.role === 'superadmin') navigate('/dashboard', { replace: true });
   }, [user, navigate]);
 
-  // Handle typed on the homepage hero — carried via router state, sessionStorage as fallback.
-  const desiredUsername =
-    location.state?.desiredUsername ||
-    (typeof sessionStorage !== 'undefined' && sessionStorage.getItem('pendingHostPage')) ||
-    '';
+  // Handle typed on the homepage hero — router state, else the hero's sessionStorage
+  // stash (utils/heroSlug, consumed by onboarding's PageStep).
+  const desiredUsername = location.state?.desiredUsername || peekHeroSlug();
 
   const handleGoogle = async () => {
     setLoading(true);

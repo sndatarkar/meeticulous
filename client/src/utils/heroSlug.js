@@ -16,6 +16,12 @@ export function saveHeroSlug(slug) {
   } catch { /* storage blocked — onboarding falls back to the auto slug */ }
 }
 
+// Non-consuming read, for the /become-a-host "Claiming …" chip (a reload or a
+// return from a cancelled OAuth still shows it). PageStep does the take.
+export function peekHeroSlug() {
+  try { return cleanSlug(sessionStorage.getItem(KEY)); } catch { return ""; }
+}
+
 export function takeHeroSlug() {
   try {
     const s = sessionStorage.getItem(KEY) || "";

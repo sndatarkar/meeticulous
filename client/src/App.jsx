@@ -683,7 +683,10 @@ function App() {
   const isBookingPage = /^\/[^/]+\/booking\/[^/]+\/?$/.test(location.pathname);
 
   const isProductPage = /^\/[^/]+\/products?\/[^/]+(?:\/checkout)?\/*$/i.test(location.pathname);
-  const hideFooter = (hideNavbar || !!user || isAuthPage) && !isBookingPage;
+  // Signed-in users get the footer on public pages too: every app shell
+  // (/dashboard, /user, /admin, /vendor-register, community shell…) is already
+  // covered by hideNavbar, so a session alone is no reason to drop it.
+  const hideFooter = (hideNavbar || isAuthPage) && !isBookingPage;
 
   // Support bot rides along on public + host surfaces, but not admin, onboarding,
   // auth, or the stripped error/offline chrome.
