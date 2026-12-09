@@ -7,6 +7,7 @@ const { supabaseAdmin } = require('../config/supabase');
 const { safeError } = require('../utils/httpError');
 const responseCache = require('../services/responseCache');
 const { setPublicCache } = require('../utils/httpCache');
+const { MIN_REAL_HOSTS_TO_INDEX_PROFESSION, fetchInternalHostIds } = require('../lib/professionIndexing');
 
 const DIRECTORY_CACHE_MS = Number(process.env.SERVICES_DIRECTORY_CACHE_MS) || 300_000;
 
@@ -83,10 +84,11 @@ const getProfession = async (req, res) => {
       // sitemap (verified + indexable + not banned + has username). Best-effort:
       // a hosts read error must not 404 the whole directory page.
       let hosts = [];
+      let realHostCount = 0;
       try {
         let h = await supabaseAdmin
           .from('profiles')
-          .select('username, name, profession, profile_image')
+          .select('id, username, name, profession, profile_image')
           .eq('role', 'host').eq('primary_category', slug)
           .eq('is_verified', true).eq('is_banned', false).eq('is_indexable', true)
           .not('username', 'is', null)
@@ -95,16 +97,19 @@ const getProfession = async (req, res) => {
         if (h.error && /Could not find the|column .* does not exist/i.test(h.error.message)) {
           h = await supabaseAdmin
             .from('profiles')
-            .select('username, name, profession, profile_image')
+            .select('id, username, name, profession, profile_image')
             .eq('role', 'host').eq('primary_category', slug)
             .eq('is_verified', true).eq('is_banned', false)
             .not('username', 'is', null)
             .limit(60);
         }
-        hosts = (h.data || []).filter((p) => p.username).map((p) => ({
+        const listed = (h.data || []).filter((p) => p.username);
+        hosts = listed.map((p) => ({
           username: p.username, name: p.name || p.username,
           profession: p.profession || null, profile_image: p.profile_image || null,
         }));
+        const internal = await fetchInternalHostIds();
+        realHostCount = listed.filter((p) => !internal.has(p.id)).length;
       } catch { /* hosts list is additive — page still renders without it */ }
 
       return {
@@ -116,6 +121,9 @@ const getProfession = async (req, res) => {
           icon: c.icon || null,
         })),
         hosts,
+        // Page emits noindex below the real-host threshold (lib/professionIndexing,
+        // founder decision SEO-002). A hosts read failure counts as 0 → noindex.
+        indexable: realHostCount >= MIN_REAL_HOSTS_TO_INDEX_PROFESSION,
       };
     });
 

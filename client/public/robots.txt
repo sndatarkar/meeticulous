@@ -22,6 +22,7 @@ Disallow: /reset-password
 Disallow: /*/booking/
 # Social-card render target (/og/blog/:slug) — an art board, not a page.
 Disallow: /og/
+# Guest's private booking link (the token is the auth) + the dashboard prototype.
 # Community: threads/posts/spaces are public; search + saved are per-user/thin.
 Allow: /community/
 Disallow: /community/search

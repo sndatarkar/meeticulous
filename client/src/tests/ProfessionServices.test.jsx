@@ -24,3 +24,30 @@ test('renders profession hero + one card per service', async () => {
   await waitFor(() => expect(screen.getByRole('heading', { level: 1 }).textContent).toMatch(/Photographer/));
   expect(screen.getAllByRole('link', { name: /find professionals/i })).toHaveLength(2);
 });
+
+// SEO-002: the server says whether supply clears the real-host threshold.
+test.each([[false, 'noindex,follow'], [true, null]])('indexable=%s -> robots %s', async (indexable, robots) => {
+  document.head.querySelector('meta[name="robots"]')?.remove();
+  getProfessionServices.mockResolvedValue({ data: {
+    profession: { slug: 'photographer', label: 'Photographer', group_label: 'Creative' },
+    services: [{ name: 'Wedding Photography', slug: 'wedding-photography', description: 'd1', icon: null }],
+    indexable,
+  }});
+  render(
+    <MemoryRouter initialEntries={['/services/photographer']}>
+      <Routes><Route path="/services/:profession" element={<ProfessionServices />} /></Routes>
+    </MemoryRouter>
+  );
+  await waitFor(() => expect(screen.getByRole('heading', { level: 1 }).textContent).toMatch(/Photographer/));
+  expect(document.head.querySelector('meta[name="robots"]')?.getAttribute('content') ?? null).toBe(robots);
+});
+
+test('unknown profession renders the 404 page in place (no redirect)', async () => {
+  getProfessionServices.mockRejectedValue({ response: { status: 404 } });
+  render(
+    <MemoryRouter initialEntries={['/services/nope']}>
+      <Routes><Route path="/services/:profession" element={<ProfessionServices />} /></Routes>
+    </MemoryRouter>
+  );
+  await waitFor(() => expect(document.head.querySelector('meta[name="robots"]')?.getAttribute('content')).toMatch(/noindex/));
+});

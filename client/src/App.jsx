@@ -737,7 +737,10 @@ function App() {
           {['calendly', 'setmore', 'acuity', 'simplybook', 'zoho-bookings'].map((c) => (
             <Route key={c} path={`/lp/${c}-alternative`} element={<Navigate to={`/compare/${c}-alternative`} replace />} />
           ))}
-          <Route path="/lp/*" element={<Navigate to="/compare" replace />} />
+          {/* Unknown /lp/* and /compare/* slugs → branded noindex 404, not a redirect
+              to the hub (soft 404) nor the /:profileSlug/:serviceSlug catch. */}
+          <Route path="/lp/*" element={<ErrorPage code={404} />} />
+          <Route path="/compare/*" element={<ErrorPage code={404} />} />
           <Route path="/login" element={<UnifiedLogin />} />
           <Route path="/forgot-password" element={<ForgotPassword />} />
           <Route path="/reset-password" element={<ResetPassword />} />

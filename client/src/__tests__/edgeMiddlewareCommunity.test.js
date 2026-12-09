@@ -55,6 +55,14 @@ describe('edge: community crawler routing', () => {
     expect(fetchMock.mock.calls[0][1].redirect).toBe('manual');
   });
 
+  it.each(['/community/tag/pricing', '/community/team', '/community/tithi', '/community/sndatarkar'])(
+    'Googlebot on %s skips the prerender (no renderer) and gets the SPA shell', async (path) => {
+      const res = await middleware(req(path, GOOGLEBOT));
+      expect(prerenderCalls(fetchMock)).toEqual([]);
+      expect(res?.status ?? 200).not.toBe(404);
+    },
+  );
+
   it('a prerender 5xx falls through to the SPA', async () => {
     fetchMock.mockImplementation(async () => new Response('err', { status: 500 }));
     const res = await middleware(req('/community/t/x', GOOGLEBOT));
