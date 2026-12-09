@@ -304,12 +304,12 @@ const PageStep = () => {
 
             {/* Photo */}
             {stage === 'link' && (
-            <section className="mt-7 flex items-center gap-4 rounded-[24px] border border-black/5 bg-white p-5 shadow-[0_8px_30px_rgba(26,26,26,0.04)]">
+            <section className="mt-7 flex items-center gap-4 rounded-xl border border-black/5 bg-white p-5">
               <button
                 type="button"
                 onClick={() => setCropOpen(true)}
                 aria-label={snap?.profileImage ? 'Change your photo' : 'Add your photo'}
-                className="relative flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-[16px] bg-primary-light text-primary"
+                className="relative flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-md bg-primary-light text-primary"
               >
                 {snap?.profileImage
                   ? <img src={snap.profileImage} alt="" referrerPolicy="no-referrer" className="h-full w-full object-cover" />
