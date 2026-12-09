@@ -5,14 +5,15 @@ import useSupportUnread from '../hooks/useSupportUnread';
 const { api } = vi.hoisted(() => ({ api: { getSupportUnread: vi.fn() } }));
 
 vi.mock('../services/api', () => ({ getSupportUnread: api.getSupportUnread }));
+const { channelSpy } = vi.hoisted(() => ({ channelSpy: vi.fn() }));
 vi.mock('../services/supabaseClient', () => ({
   getRealtime: vi.fn(() => Promise.resolve({
-    channel: () => { const c = { on: () => c, subscribe: () => c }; return c; },
+    channel: (name) => { channelSpy(name); const c = { on: () => c, subscribe: () => c }; return c; },
     removeChannel: vi.fn(),
   })),
 }));
 
-beforeEach(() => { api.getSupportUnread.mockReset(); });
+beforeEach(() => { api.getSupportUnread.mockReset(); channelSpy.mockReset(); });
 
 describe('useSupportUnread', () => {
   it('returns the server unread count', async () => {
@@ -36,5 +37,17 @@ describe('useSupportUnread', () => {
     const { result } = renderHook(() => useSupportUnread());
     await waitFor(() => expect(api.getSupportUnread).toHaveBeenCalled());
     expect(result.current).toBe(0);
+  });
+
+  it('resubscribes when thread_id changes', async () => {
+    api.getSupportUnread
+      .mockResolvedValueOnce({ data: { count: 1, thread_id: 't1' } })
+      .mockResolvedValue({ data: { count: 3, thread_id: 't2' } });
+    const { result } = renderHook(() => useSupportUnread());
+    await waitFor(() => expect(channelSpy).toHaveBeenCalledWith('support:thread:t1'));
+    act(() => window.dispatchEvent(new Event('support:unread-changed')));
+    await waitFor(() => expect(result.current).toBe(3));
+    await waitFor(() => expect(channelSpy).toHaveBeenCalledWith('support:thread:t2'));
+    expect(channelSpy).toHaveBeenCalledTimes(2);
   });
 });

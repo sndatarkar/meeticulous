@@ -315,8 +315,7 @@ const hours = (req, res) => res.json({
 // badge. Read-only: never creates a thread. { count, thread_id }.
 const unread = async (req, res) => {
   try {
-    const thread = await chat.getOpenThread({ userId: req.user?.id, guestPhone: req.user?.phone });
-    res.json({ count: thread?.user_unread || 0, thread_id: thread?.id || null });
+    res.json(await chat.unreadSummary({ userId: req.user?.id, guestPhone: req.user?.phone }));
   } catch (e) { safeError(res, e); }
 };
 
