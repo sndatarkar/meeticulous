@@ -1026,7 +1026,7 @@ export const articleGraphJsonLd = ({
   imageHeight,
   datePublished,
   dateModified,
-  author,            // { name, url, jobTitle?, image?, sameAs? } — Person node emitted only when name is set
+  author,            // { id?, name, url, jobTitle?, image?, sameAs? } — Person node emitted only when name is set
   breadcrumb = [],   // ordered [{ name, path }]
   faqs = [],
 } = {}) => {
@@ -1042,7 +1042,7 @@ export const articleGraphJsonLd = ({
     image: `${pageUrl}#primaryimage`,
     breadcrumb: `${pageUrl}#breadcrumb`,
     faq: `${pageUrl}#faq`,
-    person: author && author.name ? `${author.url || pageUrl}#author` : undefined,
+    person: author && author.name ? (author.id || `${author.url || pageUrl}#author`) : undefined,
   };
 
   const graph = [
