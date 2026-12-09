@@ -4,6 +4,7 @@
 // SupportChat panel publishes to (`support:thread:<id>`); REST history is truth.
 import { useEffect, useRef, useState, useCallback } from 'react';
 import toast from 'react-hot-toast';
+import { toastError } from '../../utils/toastError';
 import { Bell, BellOff } from 'lucide-react';
 import { getRealtime } from '../../services/supabaseClient';
 import {
@@ -382,7 +383,7 @@ export default function AdminSupportChat() {
       const { data } = await adminGetSupportThread(sel.thread.id);
       setSel(data);
       loadQueue();
-    } catch (e) { toast.error(e?.response?.data?.message || failMsg); }
+    } catch (e) { toastError(e, failMsg); }
   };
   const transferTo = (adminId) => adminId && reassign(() => adminTransferSupport(sel.thread.id, adminId), 'Could not transfer');
   const unassign = () => reassign(() => adminUnassignSupport(sel.thread.id), 'Could not unassign');
@@ -461,7 +462,7 @@ export default function AdminSupportChat() {
       setSel((s) => (s && s.thread.status !== 'assigned' ? { ...s, thread: { ...s.thread, status: 'assigned' } } : s));
       loadQueue();
     } catch (err) {
-      toast.error(noteMode ? (err?.response?.data?.message || 'Note failed') : 'Reply failed');
+      if (noteMode) toastError(err, 'Note failed'); else toast.error('Reply failed');
       setReply({ body, busy: false });
       return;
     }
