@@ -19,14 +19,15 @@ const CLOSE_NOW = new Date('2026-08-31T06:30:00Z');  // Mon 12:00 IST, 2490 busi
 const thread = (x = {}) => ({ id: 't1', reference: 'SUP-AAAAAA', user_id: 'u1', participant_type: 'host', agent_name: 'Mohini', nudged_at: null, ...x });
 const msg = (sender, created_at, body = 'hello') => ({ thread_id: 't1', sender, created_at, body });
 
-function setup(threads, messages, { schemaError = null, claim = { data: [{ id: 't1' }], error: null }, threadsError = null, msgError = null } = {}) {
+function setup(threads, messages, { schemaError = null, claim = { data: [{ id: 't1' }], error: null }, threadsError = null, msgError = null, late = null } = {}) {
+  let msgCalls = 0; // 1st support_messages query = the scan; later ones = the per-thread recheck (`late` = messages arriving in between)
   const claimQ = { then: (r) => r(claim) };
   for (const m of ['eq', 'is', 'select']) claimQ[m] = jest.fn(() => claimQ);
   const update = jest.fn(() => claimQ);
   const probes = [].concat(schemaError);
   const q = (result) => { const o = { then: (r) => r(result) }; for (const m of ['select', 'eq', 'in', 'order', 'limit', 'gte']) o[m] = jest.fn(() => o); return o; };
   supabaseAdmin.from.mockImplementation((table) => {
-    if (table === 'support_messages') return q({ data: msgError ? null : messages, error: msgError });
+    if (table === 'support_messages') { msgCalls++; return q({ data: msgError ? null : (msgCalls > 1 && late ? late : messages), error: msgError }); }
     const list = q({ data: threadsError ? null : threads, error: threadsError });
     return { update, select: jest.fn(() => ({ ...list, limit: () => q({ data: [], error: probes.length > 1 ? probes.shift() : probes[0] }) })) };
   });
@@ -202,4 +203,23 @@ test('isManualReason rejects auto codes', () => {
 test('job entry returns the { skipped } shape jobRunner records', () => {
   const src = require('fs').readFileSync(require('path').join(__dirname, '../../server.js'), 'utf8');
   expect(src).toMatch(/support-auto-close[^\n]*if \(r\.skipped\) return r/);
+});
+
+test('a host reply landing after the scan stops the close (recheck before acting)', async () => {
+  setup([thread()], [msg('admin', AGENT_AT)], { late: [msg('user', '2026-08-31T06:29:00Z')] });
+  expect(await job.run({ now: CLOSE_NOW })).toEqual({ nudged: 0, closed: 0 });
+  expect(chat.setStatus).not.toHaveBeenCalled();
+});
+
+test('a host reply landing after the scan stops the nudge', async () => {
+  const update = setup([thread()], [msg('admin', AGENT_AT)], { late: [msg('user', '2026-08-26T06:29:00Z')] });
+  expect(await job.run({ now: NUDGE_NOW })).toEqual({ nudged: 0, closed: 0 });
+  expect(update).not.toHaveBeenCalled();
+});
+
+test('the nudge notification is credited to Support, not the human agent', async () => {
+  setup([thread()], [msg('admin', AGENT_AT)]);
+  await job.run({ now: NUDGE_NOW });
+  await new Promise((r) => setImmediate(r));
+  expect(notify.notifyHostOfReply).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ sender_name: 'Support' }));
 });

@@ -8,7 +8,7 @@
  *   • time counts only in business hours, holidays closed (supportHours);
  *   • nudge once (nudged_at), close once (setStatus onlyFrom=['assigned'] → null = lost race);
  *   • cold start (holidays not loaded) or missing migration v3.242 (nudged_at) → skipped.
- * Returns { nudged, closed } or a string (jobRunner stamps it `skipped:<reason>`).
+ * Returns { nudged, closed } or { skipped: '<reason>' } (jobRunner stamps it `skipped:<reason>`).
  */
 const { supabaseAdmin } = require('../config/supabase');
 const hours = require('../utils/supportHours');
@@ -32,6 +32,16 @@ async function hasSchema() {
   return schemaOk;
 }
 
+// Re-check right before acting: the scan can be seconds old by the time this thread's
+// turn comes, and closing over a host message would hide it in a resolved thread (B9).
+// A query error counts as "replied" — when unsure, do nothing this hour.
+async function hostRepliedSince(threadId, adminAt) {
+  const { data, error } = await supabaseAdmin.from('support_messages').select('sender, created_at')
+    .eq('thread_id', threadId).eq('sender', 'user').gte('created_at', adminAt).limit(1);
+  if (error) return true;
+  return (data || []).some((m) => m.sender === 'user' && Date.parse(m.created_at) >= Date.parse(adminAt));
+}
+
 async function run({ now = new Date() } = {}) {
   if (!hours.holidaysLoaded()) return { skipped: 'holidays_not_loaded' };
   if (!(await hasSchema())) return { skipped: 'schema' };
@@ -44,9 +54,9 @@ async function run({ now = new Date() } = {}) {
   if (!threads?.length) return { nudged: 0, closed: 0 };
 
   // One query for all threads, newest first: first hit per sender kind is the latest.
-  // ponytail: bounded to 14 calendar days. 5 business days is at most ~9 calendar days
-  // (weekend + holidays aside), so a thread whose newest agent turn is older was already
-  // past close and handled; no admin turn in the window => skipped below.
+  // ponytail: bounded to 14 calendar days (5 business days is ~7-9 calendar days). A thread
+  // whose newest agent turn is older than that — e.g. silent since before this job existed,
+  // or through a long skip — is left assigned for a human to resolve, never auto-closed.
   const since = new Date(now.getTime() - 14 * 86400000).toISOString();
   const { data: msgs, error: msgErr } = await supabaseAdmin
     .from('support_messages')
@@ -70,6 +80,8 @@ async function run({ now = new Date() } = {}) {
       const { user, admin } = last[t.id] || {};
       if (!admin || (user && Date.parse(user) >= Date.parse(admin))) continue; // host spoke last (tie = host) / intro only
       const mins = hours.businessMinutesBetween(new Date(admin), now);
+      const due = mins >= CLOSE_MIN || (mins >= NUDGE_MIN && !t.nudged_at);
+      if (!due || await hostRepliedSince(t.id, admin)) continue;
 
       if (mins >= CLOSE_MIN) { // close first: a thread past 5 days closes even if never nudged
         // One guarded write carries status + stamps + reason, so a half-closed thread can't exist.
@@ -90,7 +102,8 @@ async function run({ now = new Date() } = {}) {
         if (claimErr || !won?.length) continue;
         const msg = await chat.postMessage({ threadId: t.id, sender: 'bot', body: NUDGE });
         nudged++;
-        Promise.resolve().then(() => notify.notifyHostOfReply(t, msg)).catch(() => {});
+        // Credited to Support: the bell/email must not say the human agent wrote the nudge.
+        Promise.resolve().then(() => notify.notifyHostOfReply(t, { ...msg, sender_name: 'Support' })).catch(() => {});
       }
     } catch (e) {
       console.warn('[support-auto-close] thread skipped:', t.id, e.message);
