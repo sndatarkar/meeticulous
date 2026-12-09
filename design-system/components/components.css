@@ -193,6 +193,12 @@ button.mt-slot:focus-visible{box-shadow:var(--focus-ring)}
 /* Community writing (composer, replies, terms, report) */
 .mt-card--accepted{border:var(--stroke-ui-strong) solid var(--success)}
 .mt-dialog--wide{max-width:560px;max-height:calc(100vh - var(--space-9));overflow-y:auto}
+/* Sheet = the dialog docked to the bottom on phones (thumb reach); Popover = a
+   non-modal card in the corner on desktop. Both reuse .mt-dialog's body. */
+.mt-dialog-backdrop--sheet{align-items:flex-end;padding:0}
+.mt-dialog--sheet{box-sizing:border-box;max-width:none;border-radius:var(--radius-2xl) var(--radius-2xl) 0 0;padding:var(--space-8) var(--space-7) calc(var(--space-8) + env(safe-area-inset-bottom))}
+.mt-dialog--sheet .mt-dialog__actions{flex-direction:column-reverse;align-items:stretch}
+.mt-dialog--popover{position:fixed;right:var(--space-7);bottom:var(--space-7);max-width:380px;z-index:var(--z-toast);padding:var(--space-7)}
 .mt-field-foot{display:flex;justify-content:space-between;gap:var(--space-4);align-items:flex-start}
 .mt-counter{font-size:var(--text-caption);color:var(--fg-2);font-variant-numeric:tabular-nums;white-space:nowrap}
 .mt-counter--over{color:var(--danger);font-weight:var(--weight-semibold)}
