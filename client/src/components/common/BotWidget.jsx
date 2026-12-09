@@ -186,7 +186,7 @@ export default function BotWidget() {
           // (reference returned) → show the confirmation. Anonymous visitors must
           // first choose a verified contact channel.
           if (d.escalate && d.reference) {
-            setEscalation({ step: 'done', reference: d.reference, escalationId: d.escalationId || null, channel: d.channel || null, contact: d.contact || null });
+            setEscalation({ step: 'done', reference: d.reference, escalationId: d.escalationId || null, channel: d.channel || null, contact: d.contact || null, chatUrl: d.chatUrl || null });
           } else if (d.escalate && d.needsContact) {
             setEscalation({ step: 'choose', reason: d.escalateReason || 'model_unsure', question, conversationId: d.conversationId || conversationId });
           }
@@ -443,7 +443,25 @@ export default function BotWidget() {
                 land straight on the confirmation (escalated server-side already). */}
             {escalation && (
               <div className="rounded-xl border-2 border-ink/10 bg-white p-3 shadow-sm">
-                {escalation.step === 'done' ? (
+                {escalation.step === 'done' && escalation.channel === 'chat' ? (
+                  // Logged-in handoff routed into Help chat (audit A3/U4): the reply
+                  // arrives there, so link to it. No rating here — it comes after resolve.
+                  <div className="flex items-start gap-2.5">
+                    <span className="grid h-8 w-8 flex-shrink-0 place-items-center rounded-full bg-[#DCFCE7] text-base">✅</span>
+                    <div className="text-[12px] leading-relaxed text-ink/80">
+                      <strong className="text-ink">Support request sent</strong> — the team will reply in your Help chat.
+                      {escalation.reference && (
+                        <><br />Reference: <span className="font-mono font-semibold text-ink">{escalation.reference}</span></>
+                      )}
+                      {escalation.chatUrl && (
+                        <a href={escalation.chatUrl}
+                          className="mt-2 inline-flex rounded-full bg-primary px-3 py-1.5 text-[12px] font-semibold text-white transition-transform active:scale-[0.97]">
+                          Open Help chat
+                        </a>
+                      )}
+                    </div>
+                  </div>
+                ) : escalation.step === 'done' ? (
                   <div>
                     <div className="flex items-start gap-2.5">
                       <span className="grid h-8 w-8 flex-shrink-0 place-items-center rounded-full bg-[#DCFCE7] text-base">✅</span>

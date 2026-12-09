@@ -290,3 +290,23 @@ describe('private attachments (P1b)', () => {
     expect(sent.attachment_url).toBe('https://s/a');
   });
 });
+
+describe('widget handoff helpers (P1b)', () => {
+  test('importMessages bulk-inserts with original timestamps, no unread bump, no broadcast', async () => {
+    const ins = makeChain({ error: null });
+    supabaseAdmin.from.mockReturnValueOnce(ins);
+    await chat.importMessages('t1', [{ sender: 'bot', sender_name: 'Tithi', body: 'hi', created_at: '2026-12-09T10:00:00Z' }]);
+    expect(supabaseAdmin.from).toHaveBeenCalledTimes(1);
+    expect(ins.insert).toHaveBeenCalledWith([{ thread_id: 't1', sender: 'bot', sender_name: 'Tithi', body: 'hi', created_at: '2026-12-09T10:00:00Z' }]);
+    expect(global.fetch).not.toHaveBeenCalled();
+  });
+
+  test('findActiveThread looks only at waiting/assigned topics of that user', async () => {
+    const q = makeChain({ data: [{ id: 't1', status: 'assigned' }] });
+    supabaseAdmin.from.mockReturnValueOnce(q);
+    expect((await chat.findActiveThread({ userId: 'u1' })).id).toBe('t1');
+    expect(q.eq).toHaveBeenCalledWith('user_id', 'u1');
+    expect(q.in).toHaveBeenCalledWith('status', ['waiting', 'assigned']);
+    expect(await chat.findActiveThread({})).toBeNull();
+  });
+});

@@ -96,6 +96,24 @@ describe('BotWidget', () => {
     expect(screen.getByText('CHAT-8F92AB')).toBeInTheDocument();
   });
 
+  // Audit A3/U4: a logged-in handoff now lands in Help chat — link there, no rating
+  // at handoff (rating comes after resolve), no "we'll contact you on…".
+  it('a handoff routed into Help chat links to it and asks for no rating', async () => {
+    streamBot.mockImplementation(async (_p, { onDelta, onDone }) => {
+      onDelta("I'm getting this to a person on our team.");
+      onDone({ escalate: true, needsContact: false, reference: 'SUP-T9', escalationId: null, channel: 'chat', contact: null,
+        chatUrl: 'https://meeticulous.test/dashboard/chat?thread=t9', cited_sources: [], conversationId: 'c1', messageId: 'm5' });
+    });
+    renderWidget();
+    open();
+    ask('Talk to a person please');
+    expect(await screen.findByText(/the team will reply in your Help chat/i)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /open help chat/i })).toHaveAttribute('href', 'https://meeticulous.test/dashboard/chat?thread=t9');
+    expect(screen.getByText('SUP-T9')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /rate 1 of 5/i })).not.toBeInTheDocument();
+    expect(screen.queryByText(/contact you/i)).not.toBeInTheDocument();
+  });
+
   it('collects an emoji rating after the handoff, then offers ticket tracking', async () => {
     streamBot.mockImplementation(async (_p, { onDelta, onDone }) => {
       onDelta('to a human.');
