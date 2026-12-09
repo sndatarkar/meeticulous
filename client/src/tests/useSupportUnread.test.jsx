@@ -70,6 +70,17 @@ describe('useSupportUnread', () => {
     await waitFor(() => expect(api.getSupportUnread).toHaveBeenCalledTimes(2));
   });
 
+  it('a window focus event alone makes no request; visible makes exactly one', async () => {
+    api.getSupportUnread.mockResolvedValue({ data: { count: 1, thread_id: 't1' } });
+    renderHook(() => useSupportUnread());
+    await waitFor(() => expect(api.getSupportUnread).toHaveBeenCalledTimes(1));
+    act(() => window.dispatchEvent(new Event('focus')));
+    await act(async () => { await Promise.resolve(); });
+    expect(api.getSupportUnread).toHaveBeenCalledTimes(1);
+    act(() => document.dispatchEvent(new Event('visibilitychange')));
+    await waitFor(() => expect(api.getSupportUnread).toHaveBeenCalledTimes(2));
+  });
+
   it('ignores a stale out-of-order response', async () => {
     let first;
     api.getSupportUnread

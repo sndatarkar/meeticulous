@@ -147,3 +147,9 @@ test('error still stamps error and retries', async () => {
   expect(fn).toHaveBeenCalledTimes(1);
 });
 
+
+test('retryOnError: a skipped:<reason> outcome advances last_run_at (not re-fired every tick)', async () => {
+  await runIfDue('support-insights-digest', HOUR, jest.fn().mockResolvedValue({ sent: false, skipped: 'x' }), { retryOnError: true });
+  expect(mockUpserts[0]).toMatchObject({ last_outcome: 'skipped:x' });
+  expect(mockUpserts[0].last_run_at).toBeTruthy();
+});

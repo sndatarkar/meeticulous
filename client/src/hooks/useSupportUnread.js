@@ -4,7 +4,7 @@ import { getRealtime } from '../services/supabaseClient';
 
 // Live unread-reply count for the host sidebar / guest tab Chat badge. The server sums
 // `user_unread` across EVERY topic (audit B10). No timer (5 components mount this hook;
-// a poll would multiply requests): refetch on mount, window focus, tab becoming visible
+// a poll would multiply requests): refetch on mount, tab becoming visible (not window focus: returning to a tab fires both)
 // and the `support:unread-changed` signal from SupportChat. Realtime is the live path:
 // one channel on the newest topic with unread (`thread_id`), resubscribed when it changes.
 export default function useSupportUnread() {
@@ -28,13 +28,11 @@ export default function useSupportUnread() {
   useEffect(() => {
     refetch();
     const onVisible = () => { if (document.visibilityState === 'visible') refetch(); };
-    window.addEventListener('focus', refetch);
     document.addEventListener('visibilitychange', onVisible);
     window.addEventListener('support:unread-changed', refetch);
     return () => {
       seq.current += 1; // invalidate any in-flight request
       document.removeEventListener('visibilitychange', onVisible);
-      window.removeEventListener('focus', refetch);
       window.removeEventListener('support:unread-changed', refetch);
     };
   }, [refetch]);
