@@ -81,9 +81,15 @@ const JOB_SLUGS = ['digital-marketeer', 'mern-stack-developer', 'sales-associate
 // Drift symptom: a live /moments/:slug missing from sitemap-pages.xml.
 const MOMENT_SLUGS = ['diwali-2026'];
 
-// Release pages (/changelog/:version). KEEP IN SYNC with RELEASES[].version in
-// client/src/data/changelog.js (ESM data file, mirrored here by hand like above).
-const CHANGELOG_VERSIONS = ['2.1.0', '2.0.0', '1.7.0', '1.6.0', '1.5.0', '1.4.0', '1.3.0', '1.2.1', '1.2.0', '1.1.0', '1.0.0'];
+// Release pages (/changelog/:version) -> release date (their sitemap <lastmod>).
+// KEEP IN SYNC with RELEASES[].version/date in client/src/data/changelog.js (ESM
+// data file, mirrored here by hand like above).
+const CHANGELOG_DATES = {
+  '2.1.0': '2026-12-08', '2.0.0': '2026-11-25', '1.7.0': '2026-11-23', '1.6.0': '2026-11-19',
+  '1.5.0': '2026-11-17', '1.4.0': '2026-11-14', '1.3.0': '2026-11-11', '1.2.1': '2026-11-09',
+  '1.2.0': '2026-11-05', '1.1.0': '2026-11-02', '1.0.0': '2026-11-01',
+};
+const CHANGELOG_VERSIONS = Object.keys(CHANGELOG_DATES);
 
 // Public, crawlable static routes. Host/service URLs come from the DB below.
 const STATIC_ROUTES = [
@@ -177,8 +183,49 @@ const STATIC_ROUTES = [
   { path: '/for/language-teachers',    changefreq: 'monthly', priority: '0.8' },
 ];
 
+// ── Honest <lastmod> for the static page set (audit S-10) ────────────────────
+// Never `new Date()` per request: that tells Google every page changed on every
+// crawl. Per-page dates where the content carries one, else the commit date of
+// the deployed code (every release merge to main redeploys this API, so it is
+// the date the static page set last shipped). Computed once, so repeat calls agree.
+const W3C_DATE = /^\d{4}-\d{2}-\d{2}$/;
+let deployDate;
+const getDeployDate = () => {
+  if (deployDate) return deployDate;
+  try {
+    const out = require('child_process')
+      .execFileSync('git', ['log', '-1', '--format=%cs'], { cwd: __dirname, stdio: ['ignore', 'pipe', 'ignore'], timeout: 5000 })
+      .toString().trim();
+    if (W3C_DATE.test(out)) return (deployDate = out);
+  } catch { /* no git at runtime — fall through */ }
+  // ponytail: no .git on the host -> process boot date (a deploy restarts it); stable per process.
+  return (deployDate = toLastmod(Date.now()));
+};
+
+// Help articles carry `last_verified: YYYY-MM-DD` front-matter in docs/help/*.md
+// (the same date the page shows as "Updated"). Read once; missing file -> null.
+const helpDocDates = {};
+const helpDocDate = (slug) => {
+  if (slug in helpDocDates) return helpDocDates[slug];
+  let d = null;
+  try {
+    const raw = require('fs').readFileSync(require('path').join(__dirname, '../../docs/help', `${slug}.md`), 'utf8');
+    d = (raw.match(/^last_verified:\s*(\d{4}-\d{2}-\d{2})\s*$/m) || [])[1] || null;
+  } catch { /* docs/ not shipped with the server — use the deploy date */ }
+  return (helpDocDates[slug] = d);
+};
+
+const NEWEST_RELEASE = Object.values(CHANGELOG_DATES).sort().pop();
+
+const staticLastmod = (path) => {
+  if (path === '/changelog') return NEWEST_RELEASE;
+  if (path.startsWith('/changelog/')) return CHANGELOG_DATES[path.slice('/changelog/'.length)] || getDeployDate();
+  if (path.startsWith('/help/docs/')) return helpDocDate(path.slice('/help/docs/'.length)) || getDeployDate();
+  return getDeployDate();
+};
+
 const staticEntries = (siteUrl) =>
-  STATIC_ROUTES.map((r) => ({ loc: `${trimSlash(siteUrl)}${r.path}`, changefreq: r.changefreq, priority: r.priority }));
+  STATIC_ROUTES.map((r) => ({ loc: `${trimSlash(siteUrl)}${r.path}`, lastmod: staticLastmod(r.path), changefreq: r.changefreq, priority: r.priority }));
 
 const hostEntries = (rows, siteUrl) =>
   (rows || [])
