@@ -65,24 +65,39 @@ const slugify = (text) =>
 // were already routes. Keep in sync with the /:profileSlug/* block in App.jsx.
 const RESERVED_SERVICE_SLUGS = new Set(['products', 'courses', 'membership', 'badges', 'booking']);
 
-// Per-host unique slug: same title on different hosts can share slug; the same
-// host gets readable -2, -3 … suffixes (never random letters — the slug is the
-// public URL). A reserved word is treated as taken, so it starts at -2
-// ("products-2"). One maybeSingle() probe per candidate.
+// GLOBALLY unique slug. The DB enforces it: services_slug_unique_idx is
+// UNIQUE(slug) across ALL hosts, and GET /api/services/public/:slug resolves by
+// slug alone. The old per-host check let a second host pick a title another host
+// already used ("Growth strategy call" from the onboarding chips); the insert then
+// failed on the unique index and the host could not publish at all.
+//
+// Order (founder ruling 2026-12-09): the plain title slug while free; on a clash
+// "<title>-by-<host-name>" ("growth-strategy-call-by-durga-laxne"); if that is
+// taken too (same host, same title again) a short random tail is added. A
+// reserved profile-tab word is never handed out bare, so it starts at -by-.
+const randomTail = () => Math.random().toString(36).slice(2, 6).padEnd(4, '0');
+
+const hostNameSlug = async (hostId) => {
+  const { data } = await supabaseAdmin.from('profiles').select('name, username').eq('id', hostId).maybeSingle();
+  return slugify(data?.name || '') || slugify(data?.username || '') || 'host';
+};
+
 const uniqueSlug = async (baseSlug, hostId, excludeId = null) => {
   const taken = async (slug) => {
-    let q = supabaseAdmin.from('services').select('id').eq('slug', slug).eq('host_id', hostId);
+    let q = supabaseAdmin.from('services').select('id').eq('slug', slug);
     if (excludeId) q = q.neq('id', excludeId);
     const { data } = await q.maybeSingle();
     return !!data;
   };
-  // ponytail: linear probe, capped — a host with 50 same-titled services gets a
-  // numeric timestamp suffix (still digits only) instead of more round trips.
-  for (let n = RESERVED_SERVICE_SLUGS.has(baseSlug) ? 2 : 1; n <= 50; n += 1) {
-    const slug = n === 1 ? baseSlug : `${baseSlug}-${n}`;
+  if (!RESERVED_SERVICE_SLUGS.has(baseSlug) && !(await taken(baseSlug))) return baseSlug;
+  const byHost = `${baseSlug}-by-${await hostNameSlug(hostId)}`;
+  if (!(await taken(byHost))) return byHost;
+  // ponytail: 4 base36 chars per name is plenty; 5 tries then a timestamp, never an open loop.
+  for (let i = 0; i < 5; i += 1) {
+    const slug = `${byHost}-${randomTail()}`;
     if (!(await taken(slug))) return slug;
   }
-  return `${baseSlug}-${Date.now()}`;
+  return `${byHost}-${Date.now().toString(36)}`;
 };
 
 // ─── Offline-venue guard ─────────────────────────────────────────────────────
