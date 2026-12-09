@@ -49,7 +49,8 @@ export const innerFull = (board) => INNER.every((i) => board[i]);
 // Meeticulous plays proper tic-tac-toe and searches the whole game tree:
 // - first move: the centre, or an inner corner if the guest took it;
 // - after that, the move whose worst case is best: never lose, win as early
-//   as possible (through a ring cell when there's a choice).
+//   as possible, inside the 3×3 when it can; the ring only when no inside
+//   cell wins.
 // - a guest who defends well can hold an honest board past our 3rd move. Our
 //   4th move always wins anyway: if no honest win is there, we cheat and
 //   finish a ring line in one turn (two cells, over a shape if we must).
@@ -88,11 +89,11 @@ export function houseMove(board, rand = Math.random) {
 
   const memo = new Map();
   const key = (k) => b.map((v) => (v ? v[0] : '-')).join('') + k;
-  // A win is always taken, through the ring when there is a choice.
+  // A win is always taken: inside the 3×3 if any inside cell wins, else the ring.
   const options = () => {
     const wins = winningCells(b);
-    const ring = wins.filter((i) => !isInner(i));
-    if (wins.length) return ring.length ? ring : wins;
+    const inside = wins.filter(isInner);
+    if (wins.length) return inside.length ? inside : wins;
     return INNER.filter((i) => !b[i]);
   };
   // Value with Meeticulous to move, `k` moves already made.

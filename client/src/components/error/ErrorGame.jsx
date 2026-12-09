@@ -124,7 +124,7 @@ export default function ErrorGame() {
 
   let status = `Your move. You're the ${g.shape}.`;
   if (g.turn === 'house') status = 'Meeticulous is thinking…';
-  if (g.winner) status = 'We stepped outside the lines. We always do.';
+  if (g.winner) status = g.line.every(isInner) ? 'Three in a row. Told you, we play to win.' : 'We stepped outside the lines. We always do.';
 
   const winSet = new Set(g.line || []);
   const thread = g.line && lineGeom(g.line);

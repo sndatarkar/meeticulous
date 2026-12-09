@@ -32,8 +32,9 @@ describe('e-tac-toe rules', () => {
     expect([6, 8, 16, 18]).toContain(houseMove(board({ 12: 'you' }))[0]);
   });
 
-  it('takes a ring win when it has one', () => {
-    const m = houseMove(board({ 11: 'e', 12: 'e', 6: 'you', 8: 'you' }));
+  it('wins inside the 3×3 when it can, through the ring only when it cannot', () => {
+    expect(houseMove(board({ 11: 'e', 12: 'e', 6: 'you', 8: 'you' }))).toEqual([13]);
+    const m = houseMove(board({ 11: 'e', 12: 'e', 13: 'you', 6: 'you' }));
     expect(m).toHaveLength(1);
     expect(isInner(m[0])).toBe(false);
   });
@@ -49,13 +50,15 @@ describe('e-tac-toe rules', () => {
         expect(winLine(next, 'you')).toBe(null);
         const m = houseMove(next, () => 0);
         expect(m.length).toBeGreaterThan(0);
+        const before = next.slice();
         for (const i of m) next[i] = 'e';
         const won = winLine(next, 'e');
         if (won) {
           games += 1;
           expect(houseMoves + 1).toBeLessThanOrEqual(MAX_HOUSE_MOVES);
-          // the 4th move always closes through the ring
-          if (houseMoves + 1 === MAX_HOUSE_MOVES) expect(won.some((i) => !isInner(i))).toBe(true);
+          // the ring is only used when no inside cell would have won
+          const insideWin = INNER.some((i) => { if (before[i]) return false; const t = before.slice(); t[i] = 'e'; return winLine(t, 'e'); });
+          if (m.length === 1 && insideWin) expect(isInner(m[0])).toBe(true);
           if (m.length > 1) cheats += 1;
         } else {
           expect(houseMoves + 1).toBeLessThan(MAX_HOUSE_MOVES);
