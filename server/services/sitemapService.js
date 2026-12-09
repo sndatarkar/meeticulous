@@ -79,7 +79,7 @@ const JOB_SLUGS = ['digital-marketeer', 'mern-stack-developer', 'sales-associate
 // Moment archive pages (/moments/:slug). KEEP IN SYNC with the MOMENTS array in
 // client/src/data/moments.js (ESM data file, mirrored here by hand like above).
 // Drift symptom: a live /moments/:slug missing from sitemap-pages.xml.
-const MOMENT_SLUGS = ['fifa-2026-winners-spain'];
+const MOMENT_SLUGS = ['diwali-2026'];
 
 // Release pages (/changelog/:version). KEEP IN SYNC with RELEASES[].version in
 // client/src/data/changelog.js (ESM data file, mirrored here by hand like above).

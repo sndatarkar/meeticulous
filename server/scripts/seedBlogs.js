@@ -24,6 +24,14 @@ async function main() {
   if (missing.length) throw new Error('unknown slug(s): ' + missing.join(', '));
   const BLOG_POSTS = only ? ALL.filter((p) => only.includes(p.slug)) : ALL;
 
+  // client/vercel.json 301s the ~120 removed posts to /blog, and edge redirects run
+  // before the SPA: a post seeded on one of those slugs is live in the DB + sitemap but
+  // unreachable (6 of the 2026-12-09 batch shipped that way). Refuse until it's unshadowed.
+  const vercel = require('../../client/vercel.json');
+  const redirected = new Set((vercel.redirects || []).map((r) => r.source));
+  const shadowed = BLOG_POSTS.filter((p) => redirected.has(`/blog/${p.slug}`)).map((p) => p.slug);
+  if (shadowed.length) throw new Error('client/vercel.json redirects these slugs; remove the redirect first: ' + shadowed.join(', '));
+
   let ok = 0;
   for (const p of BLOG_POSTS) {
     const publishedAt = p.date ? new Date(p.date) : null;

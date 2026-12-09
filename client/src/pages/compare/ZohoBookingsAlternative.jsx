@@ -21,6 +21,7 @@ import {
   MessageCircle, Gift, Plug, Users, Check,
 } from 'lucide-react';
 import Seo from '../../components/common/Seo';
+import PageByline from '../../components/common/PageByline';
 import { ogCard } from '../../config/ogImages';
 import { SITE_URL, comparisonGraphJsonLd } from '../../utils/seo';
 import useUtm from '../../hooks/useUtm';
@@ -546,6 +547,7 @@ export default function ZohoBookingsAlternative() {
       )}
 
       {/* ═══════════ 9 · FAQ ═══════════ */}
+      <PageByline className="bg-[var(--zb-cream)]" />
       <section id="faq" className={`scroll-mt-20 bg-[var(--zb-cream)] ${SECTION}`}>
         <div className="mx-auto max-w-3xl">
           <h2 className={H2}>Zoho Bookings alternative: your <span className="text-primary-cta">questions</span></h2>

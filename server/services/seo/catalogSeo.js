@@ -93,10 +93,27 @@ const capFirst = (s) => String(s || '').replace(/^\w/, (c) => c.toUpperCase());
 const PRODUCT_TYPE = { pdf: 'PDF', template: 'template', ebook: 'eBook', prompt_pack: 'prompt pack', resource: 'resource', other: 'digital product' };
 const productType = (t) => PRODUCT_TYPE[t] || PRODUCT_TYPE.other;
 
+const humanizeSlug = (s) => String(s || '').replace(/[-_]+/g, ' ').trim().replace(/\b\w/g, (c) => c.toUpperCase());
+// Role for machine-facing copy (meta title/description, FAQ, about line, Person.jobTitle).
+// The "Host title" field (profiles.profession) is free text, so hosts put taglines there
+// ("I Started This") and the "{name} is a {role}" templates read as broken English. The
+// curated category wins; the typed title is used only when it reads like a job noun;
+// otherwise no role (callers fall back to "takes bookings on Meeticulous"). The visible
+// page still shows the typed title. Internal categories (team accounts) are skipped.
+// MIRRORS roleFor in client/src/utils/seo.js — keep both in sync.
+const FIRST_PERSON = /\b(i|i'm|im|me|my|we|our|us)\b/i;
+const looksLikeRole = (s) => !!s && s.split(/\s+/).length <= 4 && !/[.!?]/.test(s) && !FIRST_PERSON.test(s) && !/meeticulous/i.test(s);
+const roleFor = (host = {}) => {
+  const cat = humanizeSlug(host.primary_category);
+  if (looksLikeRole(cat)) return cat;
+  const typed = String(host.profession || '').trim();
+  return looksLikeRole(typed) ? typed : '';
+};
+
 // Profile: "{Name} — {Profession} in {City} | Meeticulous", parts dropped to fit.
 const profileMeta = ({ host = {}, services = [], rating = null } = {}) => {
   const name = host.name || 'Host';
-  const prof = String(host.profession || '').trim();
+  const prof = roleFor(host);
   const city = cityForSeo(host.location);
   const withProf = prof ? `${name} — ${prof}` : name;
   const withCity = city ? `${withProf} in ${city}` : withProf;
@@ -253,5 +270,5 @@ const productPath = (username, slug) => `/${username}/products/${slug}`;
 const coursePath = (username, slug) => `/${username}/courses/${slug}`;
 
 module.exports = {
-  cityForSeo, firstSentence, fitDescription, profileMeta, serviceDescription, profileTabMeta, productMeta, courseMeta, tierAnchors, catalogRobots, productPath, coursePath, productType, capFirst,
+  roleFor, cityForSeo, firstSentence, fitDescription, profileMeta, serviceDescription, profileTabMeta, productMeta, courseMeta, tierAnchors, catalogRobots, productPath, coursePath, productType, capFirst,
 };

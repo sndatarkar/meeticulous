@@ -59,6 +59,7 @@ import ToolLogo from './toolLogos';
 import razorpayLogo from '../enterprise-v2/assets/logo/razorpay.png';
 import OperatorCredit from '../../components/common/OperatorCredit';
 import PageGuides from '../../components/common/PageGuides';
+import PageByline from '../../components/common/PageByline';
 import ForFaqIntro from '../../components/common/ForFaqIntro';
 
 const START = '/become-a-host';      // real host signup funnel
@@ -254,8 +255,8 @@ export default function SalonPage() {
 
   const canonical = `${SITE_URL}/for/salon`;
   const seo = {
-    title: 'Appointment Booking Software for Salons & Beauticians | Meeticulous',
-    description: 'Meeticulous is appointment booking software for salons, spas and beauticians in India. Let clients book haircuts, facials, colour and bridal appointments online — advance payments, WhatsApp reminders, 0% commission on Pro. Start free.',
+    title: 'Appointment Booking for Salons & Beauticians | Meeticulous',
+    description: 'Appointment booking software for salons, spas and beauticians in India. Clients book haircuts, facials and bridal slots online. 0% commission on Pro.',
     keywords: 'salon appointment booking software, beauty parlour booking system india, book salon appointment online, spa scheduling software, beautician booking page, salon booking app india, hair salon scheduling',
     ogTitle: 'Your salon runs on appointments. Let Meeticulous book them.',
     ogDescription: 'Clients book haircuts, facials and bridal appointments, pay an advance and get WhatsApp reminders — automatically. The booking page every salon in India should have.',
@@ -650,6 +651,7 @@ export default function SalonPage() {
       </section>
 
       {/* ═══════════════ 11 · FAQ (two-column accordion) ═══════════════ */}
+      <PageByline />
       <PageGuides />
 
       <section id="faq" className="px-5 py-20 sm:px-8 lg:py-28">
