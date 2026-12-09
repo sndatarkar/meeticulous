@@ -6,8 +6,8 @@ import { adminSupportInsights } from '../../services/api';
 import { PageHeader, Skeleton } from '../../components/admin/ui';
 
 const RANGES = [{ d: 7, label: '7d' }, { d: 30, label: '30d' }, { d: 90, label: '90d' }];
-const fmtMin = (m) => (m == null ? '—' : m >= 60 ? `${Math.floor(m / 60)}h ${m % 60}m` : `${m}m`);
-const pctOrDash = (x) => (x == null ? '—' : `${Math.round(x * 100)}%`);
+const fmtMin = (m) => (m == null ? 'â€”' : m >= 60 ? `${Math.floor(m / 60)}h ${m % 60}m` : `${m}m`);
+const pctOrDash = (x) => (x == null ? 'â€”' : `${Math.round(x * 100)}%`);
 const pct = (x) => `${Math.round((x || 0) * 100)}%`;
 
 function Tile({ label, value, sub, tone }) {
@@ -26,13 +26,13 @@ function Kpis({ k }) {
   const b = k.backlog;
   return (
     <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-      <Tile label="First reply (median)" value={off ? '—' : fmtMin(k.fhrt?.median_min)}
-        sub={hint || `p90 ${fmtMin(k.fhrt?.p90_min)} · ${k.fhrt?.n || 0} threads`} />
-      <Tile label="Within 2 business hours" value={off ? '—' : pctOrDash(k.sla_attainment?.pct)}
+      <Tile label="First reply (median)" value={off ? 'â€”' : fmtMin(k.fhrt?.median_min)}
+        sub={hint || `p90 ${fmtMin(k.fhrt?.p90_min)} Â· ${k.fhrt?.n || 0} threads`} />
+      <Tile label="Within 2 business hours" value={off ? 'â€”' : pctOrDash(k.sla_attainment?.pct)}
         sub={hint || `${k.sla_attainment?.n || 0} threads`} />
-      <Tile label="Waiting now" value={off ? '—' : (b.lt1 + b.d1to3 + b.gt3)}
-        sub={hint || `<1d ${b.lt1} · 1–3d ${b.d1to3} · >3d ${b.gt3}`} />
-      <Tile label="Reopen rate" value={off ? '—' : pctOrDash(k.reopen_rate?.pct)}
+      <Tile label="Waiting now" value={off ? 'â€”' : (b.lt1 + b.d1to3 + b.gt3)}
+        sub={hint || `<1d ${b.lt1} Â· 1â€“3d ${b.d1to3} Â· >3d ${b.gt3}`} />
+      <Tile label="Reopen rate" value={off ? 'â€”' : pctOrDash(k.reopen_rate?.pct)}
         sub={hint || `${k.reopen_rate?.n || 0} resolved`} />
     </div>
   );

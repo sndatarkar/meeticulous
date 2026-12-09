@@ -25,5 +25,6 @@ describe('SupportInsights KPIs', () => {
     render(<SupportInsights />);
     await screen.findByText('First reply (median)');
     expect(screen.getAllByText(/needs v3.240/)).toHaveLength(4);
+    expect(screen.getAllByText('—').length).toBeGreaterThanOrEqual(4);
   });
 });
