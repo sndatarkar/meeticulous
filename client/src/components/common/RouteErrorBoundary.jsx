@@ -1,5 +1,6 @@
 import { Component } from 'react';
 import { analytics, initAnalytics, EVENTS } from '../../services/analytics';
+import ErrorLayout from '../error/ErrorLayout';
 
 /**
  * Catches errors thrown while rendering lazy route chunks so a failed dynamic
@@ -93,20 +94,13 @@ class RouteErrorBoundary extends Component {
     if (!this.state.hasError) return this.props.children;
 
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center bg-white px-6 text-center">
-        <div className="w-12 h-12 mb-5 rounded-full border-4 border-maroon border-t-transparent" />
-        <h1 className="text-xl font-semibold text-gray-900">This page didn’t load</h1>
-        <p className="mt-2 max-w-sm text-sm text-gray-500">
-          Something interrupted the page. This usually fixes itself with a reload.
-        </p>
-        <button
-          type="button"
-          onClick={this.handleReload}
-          className="mt-6 rounded-lg bg-maroon px-5 py-2.5 text-sm font-medium text-white hover:opacity-90"
-        >
-          Reload page
-        </button>
-      </div>
+      <ErrorLayout
+        title="This page didn’t load"
+        message="Something interrupted the page. This usually fixes itself with a reload."
+        primaryLabel="Reload page"
+        onPrimary={this.handleReload}
+        seoTitle="This page didn’t load · Meeticulous"
+      />
     );
   }
 }
