@@ -97,7 +97,7 @@ async function processReminders() {
     const who = lead?.business_name || lead?.name || 'a lead';
     try {
       await sendEmail({
-        to: owner.email,
+        to: owner.email, internal: true,
         subject: `Follow-up due: ${f.title}`,
         html: `<p>Hi ${owner.name || 'there'},</p><p>Reminder to follow up with <b>${who}</b>:</p><blockquote>${f.title}</blockquote><p>Open the lead in the Meeticulous admin to continue.</p>`,
         text: `Follow up with ${who}: ${f.title}`,

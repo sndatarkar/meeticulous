@@ -169,7 +169,7 @@ async function recordAndNotify({ conversationId, question, reason, pageUrl, user
         ? `${esc(identity.name || '—')} · ${identity.is_host ? 'Host' : 'Guest'} · ${esc(identity.user_id || '')}`
         : 'Anonymous visitor';
       await sendEmail({
-        to: SUPPORT_EMAIL,
+        to: SUPPORT_EMAIL, internal: true,
         subject: `[Tithi] ${reference} — ${esc(summary)}`,
         html: `
           <h2>Tithi handed a conversation to support</h2>
