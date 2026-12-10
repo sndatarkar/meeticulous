@@ -523,8 +523,16 @@ async function votePoll(postId, optionId, userId) {
 }
 
 // Service + Slot Drop embeds (community_post_embeds).
+// services stores these as thumbnail_url / type; aliased to the names the embed card uses.
+const SERVICE_EMBED_COLS = 'id, title, description, duration, price, image_url:thumbnail_url, service_type:type, host_id, slug';
+// Book now / slot tiles open the booking page directly (slot pre-picked via ?slot=);
+// a service without a slug falls back to the host profile.
+const serviceBookingUrl = (username, svc) => {
+  if (!username) return null;
+  return svc?.slug ? `/${username}/booking/${svc.slug}` : `/${username}`;
+};
 const getOwnedService = (hostId, serviceId) => run(db('services')
-  .select('id, title, description, duration, price, image_url, service_type, host_id')
+  .select(SERVICE_EMBED_COLS)
   .eq('id', serviceId).eq('host_id', hostId).maybeSingle());
 
 const insertEmbeds = async (rows) => (rows.length
@@ -550,7 +558,7 @@ async function loadEmbedsByPost(postIds, profilesById) {
 
   const svcIds = uniq(embeds.map((e) => e.service_id));
   const svcRows = svcIds.length
-    ? ((await run(db('services').select('id, title, description, duration, price, image_url, service_type, host_id').in('id', svcIds))) || [])
+    ? ((await run(db('services').select(SERVICE_EMBED_COLS).in('id', svcIds))) || [])
     : [];
   const svcById = new Map(svcRows.map((s) => [s.id, s]));
 
@@ -579,7 +587,7 @@ async function loadEmbedsByPost(postIds, profilesById) {
   const shapeSvc = (s) => {
     if (!s) return null;
     const host = profilesById?.get(s.host_id);
-    const bookingUrl = host?.username ? `/${host.username}?service=${s.id}` : null;
+    const bookingUrl = serviceBookingUrl(host?.username, s);
     return {
       id: s.id,
       title: s.title,
@@ -718,7 +726,7 @@ module.exports = {
   loadAuthors, loadMediaByPost, likedIds, resetReadCaches,
   linksAllowed, getProfile, getMember, acceptTerms, updateMemberPrefs, getSpaceByKey, getSpaceById, getOwnedLiveTier,
   insertPost, getPost, updatePost, insertMedia, listMedia, insertCollaborators, loadCollaboratorsByPost, mentionableByIds, resolveUsernames, insertMentions, listMentions, searchMentionable, hostCard,
-  insertPoll, loadPollsByPost, votePoll, getOwnedService, insertEmbeds, loadEmbedsByPost,
+  insertPoll, loadPollsByPost, votePoll, getOwnedService, insertEmbeds, loadEmbedsByPost, serviceBookingUrl,
   getComment, insertComment, countCommentsByAuthorOnPost, countReplies, countRepliesByAuthor,
   listRecentTopLevelComments, updateComment, addReaction, removeReaction,
   addSave, removeSave, savedIds, addBlock, removeBlock,

@@ -11,6 +11,11 @@ jest.mock('../../utils/profileSecrets', () => ({ attachGoogleTokens: jest.fn() }
 jest.mock('../../utils/cryptoTokens', () => ({ decrypt: (x) => x }));
 jest.mock('../../utils/manageBookingToken', () => ({ sign: () => 'tok' }));
 jest.mock('../../controllers/bookingController', () => ({ fireDueReminders: jest.fn(() => Promise.resolve()) }));
+jest.mock('../../services/googleCalendarHealth', () => ({
+  ...jest.requireActual('../../services/googleCalendarHealth'),
+  reportMissingMeetLink: jest.fn(() => Promise.resolve()),
+}));
+const { reportMissingMeetLink } = require('../../services/googleCalendarHealth');
 
 const { supabaseAdmin } = require('../../config/supabase');
 const NotificationEngine = require('../../services/notificationEngine');
@@ -53,6 +58,18 @@ test('online but host has no refresh token: skips calendar, still confirms both'
   await sendBookingConfirmation({ bookingId: 'b1' });
   expect(createCalendarEvent).not.toHaveBeenCalled();
   expect(NotificationEngine.send).toHaveBeenCalledTimes(2);
+  // 2026-12-10: this skip used to be silent — now it must be reported.
+  expect(reportMissingMeetLink).toHaveBeenCalledWith(expect.objectContaining({ bookingId: 'b1', reason: 'no_refresh_token' }));
+});
+
+test('online, Google rejects the grant: reports google_auth_error, still confirms both', async () => {
+  const { attachGoogleTokens } = require('../../utils/profileSecrets');
+  attachGoogleTokens.mockImplementation((host) => { host.google_refresh_token = 'r'; host.google_access_token = 'a'; });
+  createCalendarEvent.mockRejectedValueOnce(Object.assign(new Error('invalid_grant'), { code: 400 }));
+  mockDb(baseBooking());
+  await sendBookingConfirmation({ bookingId: 'b1' });
+  expect(reportMissingMeetLink).toHaveBeenCalledWith(expect.objectContaining({ reason: 'google_auth_error' }));
+  expect(NotificationEngine.send).toHaveBeenCalledTimes(2);
 });
 
 test('online with host token: creates the calendar event, then confirms both', async () => {
@@ -62,6 +79,11 @@ test('online with host token: creates the calendar event, then confirms both', a
   await sendBookingConfirmation({ bookingId: 'b1' });
   expect(createCalendarEvent).toHaveBeenCalledTimes(1);
   expect(NotificationEngine.send).toHaveBeenCalledTimes(2);
+  expect(reportMissingMeetLink).not.toHaveBeenCalled();
+  // The Meet link must reach guest AND host in OUR email, not only Google's invite.
+  for (const [call] of NotificationEngine.send.mock.calls) {
+    expect(call.data.emailData.location).toBe('Google Meet: https://meet/x');
+  }
 });
 
 test('missing booking: no-op, no sends', async () => {
