@@ -24,6 +24,7 @@ const mockRes = () => {
   const res = {};
   res.status = jest.fn().mockReturnValue(res);
   res.json = jest.fn().mockReturnValue(res);
+  res.set = jest.fn().mockReturnValue(res);
   return res;
 };
 
@@ -123,6 +124,7 @@ describe('usernameController.resolveUsername', () => {
     const res = mockRes();
     await resolveUsername({ params: { slug: 'ghost' } }, res);
     expect(res.status).toHaveBeenCalledWith(404);
+    expect(res.set).not.toHaveBeenCalled();
   });
 
   it('returns canonical + isCurrent', async () => {
@@ -130,5 +132,6 @@ describe('usernameController.resolveUsername', () => {
     const res = mockRes();
     await resolveUsername({ params: { slug: 'old-name-3' } }, res);
     expect(res.json).toHaveBeenCalledWith({ found: true, current: 'now-name-7', isCurrent: false });
+    expect(res.set).toHaveBeenCalledWith('CDN-Cache-Control', 'max-age=300');
   });
 });
