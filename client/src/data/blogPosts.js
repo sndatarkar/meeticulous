@@ -774,7 +774,7 @@ export const BLOG_POSTS = [
       "h2": "Where does Meeticulous fit in?"
     },
     {
-      "p": "If you already take bookings, keeping your products on the same page means one link in your bio and one link in your broadcast. With [Meeticulous digital products](/features/digital-products), buyers pay by UPI or card through Razorpay. Starter is free with a 9% platform commission. Pro is ₹199 a month or ₹1,199 a year, with 4% on products. Buyers pay a ₹10 Platform Fee, GST included."
+      "p": "If you already take bookings, keeping your products on the same page means one link in your bio and one link in your broadcast. With [Meeticulous digital products](/features/digital-products), buyers pay by UPI or card through Razorpay. Starter is free, with a 12% platform commission on products. Pro is ₹199 a month or ₹1,199 a year, with 4% on products. Buyers pay the listed price; the ₹10 Platform Fee applies to appointment bookings only."
     },
     {
       "faq": [
@@ -1114,7 +1114,7 @@ export const BLOG_POSTS = [
       "h2": "Where Meeticulous fits"
     },
     {
-      "p": "[Meeticulous](/for/architects) gives you one booking page for paid site visits and consultations. The client picks a time, pays by UPI or card through Razorpay, and gets WhatsApp and email reminders. Starter is free with a 9% Meeticulous platform commission. Pro is ₹199 a month or ₹1,199 a year with 0% commission on appointments and 4% on products, courses and memberships. Guests pay a ₹10 Platform Fee, GST included. See [pricing](/pricing) for details."
+      "p": "[Meeticulous](/for/architects) gives you one booking page for paid site visits and consultations. The client picks a time, pays by UPI or card through Razorpay, and gets WhatsApp and email reminders. Starter is free, with a 9% Meeticulous platform commission on appointments and 12% on products, courses and memberships. Pro is ₹199 a month or ₹1,199 a year with 0% commission on appointments and 4% on products, courses and memberships. Guests pay a ₹10 Platform Fee, GST included. See [pricing](/pricing) for details."
     },
     {
       "h2": "Frequently asked questions"
@@ -1320,7 +1320,7 @@ export const BLOG_POSTS = [
       "h2": "Make booking and paying the easy part"
     },
     {
-      "p": "Once someone says yes, do not lose them in \"which time suits you?\" messages and a UPI screenshot hunt. Send one link where they pick a slot and pay. That is what [Meeticulous for business consultants](/for/business-consultant) and coaches does: the client books, pays by UPI or card through Razorpay, and gets WhatsApp and email reminders. Starter is free with a 9% Meeticulous platform commission. Pro is ₹199 a month or ₹1,199 a year with 0% commission on appointments and 4% on products, courses and memberships. Clients pay a ₹10 Platform Fee, GST included."
+      "p": "Once someone says yes, do not lose them in \"which time suits you?\" messages and a UPI screenshot hunt. Send one link where they pick a slot and pay. That is what [Meeticulous for business consultants](/for/business-consultant) and coaches does: the client books, pays by UPI or card through Razorpay, and gets WhatsApp and email reminders. Starter is free, with a 9% Meeticulous platform commission on appointments and 12% on products, courses and memberships. Pro is ₹199 a month or ₹1,199 a year with 0% commission on appointments and 4% on products, courses and memberships. Clients pay a ₹10 Platform Fee, GST included."
     },
     {
       "p": "If one-on-one sessions are your plan, our guide on [how to become a paid mentor](/blog/how-to-become-paid-mentor) covers setting up mentoring as a service."
@@ -1795,7 +1795,7 @@ export const BLOG_POSTS = [
       "p": "For the paid discovery call. Meeticulous gives you one booking link where a business owner picks a slot, pays by UPI or card through Razorpay, and gets WhatsApp and email reminders. No back and forth on timings, and the call is paid before it starts."
     },
     {
-      "p": "Starter is free with a 9% Meeticulous platform commission. Pro is ₹199 a month or ₹1,199 a year with 0% Meeticulous platform commission on appointments, and 4% on digital products, courses and memberships. Guests pay a ₹10 Platform Fee, GST included. See [pricing](/pricing)."
+      "p": "Starter is free, with a 9% Meeticulous platform commission on appointments and 12% on products, courses and memberships. Pro is ₹199 a month or ₹1,199 a year with 0% Meeticulous platform commission on appointments, and 4% on digital products, courses and memberships. Guests pay a ₹10 Platform Fee, GST included. See [pricing](/pricing)."
     },
     {
       "p": "If you build sites for clinics or salons, you can also point them to a [booking page with online payments](/features/payments) instead of building a booking system from scratch."
@@ -2021,7 +2021,7 @@ export const BLOG_POSTS = [
       "p": "For the paid strategy call. Meeticulous gives you one booking link where a business owner picks a slot, pays by UPI or card through Razorpay, and gets WhatsApp and email reminders, so the call actually happens."
     },
     {
-      "p": "Starter is free with a 9% Meeticulous platform commission on bookings. Pro is ₹199 a month or ₹1,199 a year with 0% Meeticulous platform commission on appointments, and 4% on digital products, courses and memberships if you also sell, say, an audit template. Guests pay a ₹10 Platform Fee, GST included. Details are on the [pricing page](/pricing)."
+      "p": "Starter is free, with a 9% Meeticulous platform commission on appointments and 12% on products, courses and memberships. Pro is ₹199 a month or ₹1,199 a year with 0% Meeticulous platform commission on appointments, and 4% on digital products, courses and memberships if you also sell, say, an audit template. Guests pay a ₹10 Platform Fee, GST included. Details are on the [pricing page](/pricing)."
     },
     {
       "faq": [
@@ -2417,7 +2417,7 @@ export const BLOG_POSTS = [
       "p": "Many freelancers start with a paid discovery call or a fixed first session: a 30-minute brand review, a website audit, a makeup trial. [Meeticulous](/pricing) gives you one booking link where the client picks a time and pays by UPI or card through Razorpay, and both of you get WhatsApp and email reminders."
     },
     {
-      "p": "Starter is free with a 9% Meeticulous platform commission. Pro is ₹199 a month or ₹1,199 a year, with 0% commission on appointments and 4% on products, courses and memberships. Guests pay a ₹10 Platform Fee, GST included. If you sell templates or presets as well, they can go on the same page."
+      "p": "Starter is free, with a 9% Meeticulous platform commission on appointments and 12% on products, courses and memberships. Pro is ₹199 a month or ₹1,199 a year, with 0% commission on appointments and 4% on products, courses and memberships. Guests pay a ₹10 Platform Fee, GST included. If you sell templates or presets as well, they can go on the same page."
     },
     {
       "h2": "Frequently asked questions"
@@ -2624,7 +2624,7 @@ export const BLOG_POSTS = [
       "p": "If you take bookings on Meeticulous, you can sell [digital products, courses and memberships](/features/digital-products) from the same page where clients book sessions. The buyer pays by UPI or card through Razorpay and gets the product without you sending anything by hand."
     },
     {
-      "p": "On the free Starter plan, Meeticulous takes a 9% platform commission. Pro costs ₹199 a month or ₹1,199 a year, with 0% commission on appointments and 4% on products, courses and memberships. Using the example above, 20 copies at ₹299 is ₹5,980: 9% on Starter is ₹538.20, and 4% on Pro is ₹239.20 plus the Pro subscription. Full details are on the [pricing page](/pricing)."
+      "p": "On the free Starter plan, Meeticulous takes a 9% platform commission on appointments and 12% on products, courses and memberships. Pro costs ₹199 a month or ₹1,199 a year, with 0% commission on appointments and 4% on products, courses and memberships. Using the example above, 20 copies at ₹299 is ₹5,980: 12% on Starter is ₹717.60, and 4% on Pro is ₹239.20 plus the Pro subscription. Full details are on the [pricing page](/pricing)."
     },
     {
       "faq": [
@@ -2646,7 +2646,7 @@ export const BLOG_POSTS = [
         },
         {
           "q": "Can I sell a digital product next to my sessions?",
-          "a": "Yes. On Meeticulous you can list products, courses and memberships on your booking page. Starter takes 9% commission; Pro takes 4% on these sales."
+          "a": "Yes. On Meeticulous you can list products, courses and memberships on your booking page. Starter takes 12% commission; Pro takes 4% on these sales."
         }
       ]
     },
@@ -3294,7 +3294,7 @@ export const BLOG_POSTS = [
       "p": "If you already take bookings, the simplest place for a product is the same page clients already visit. On [Meeticulous](/features/digital-products), a host can list products, courses and memberships beside their sessions, and buyers pay by UPI or card through Razorpay."
     },
     {
-      "p": "On the free Starter plan, Meeticulous takes a 9% platform commission. On Pro (₹199 a month or ₹1,199 a year) it is 0% on appointments and 4% on products, courses and memberships. Buyers pay a ₹10 platform fee, GST included. Full details are on the [pricing page](/pricing)."
+      "p": "On the free Starter plan, Meeticulous takes a 9% platform commission on appointments and 12% on products, courses and memberships. On Pro (₹199 a month or ₹1,199 a year) it is 0% on appointments and 4% on products, courses and memberships. Buyers pay the listed price; the ₹10 Platform Fee applies to appointment bookings only. Full details are on the [pricing page](/pricing)."
     },
     {
       "p": "If a term here was new to you, our [glossary](/glossary) explains it in one line."
@@ -3547,7 +3547,7 @@ export const BLOG_POSTS = [
       "h2": "Where to list your first product"
     },
     {
-      "p": "Put it where your clients already come to book you. On [Meeticulous](/features/digital-products), a host can list products, courses and memberships on the same page as their sessions, and buyers pay by UPI or card. Pro is ₹199 a month or ₹1,199 a year, with 4% commission on products, courses and memberships. Starter is free with a 9% platform commission. Details are on the [pricing page](/pricing)."
+      "p": "Put it where your clients already come to book you. On [Meeticulous](/features/digital-products), a host can list products, courses and memberships on the same page as their sessions, and buyers pay by UPI or card. Pro is ₹199 a month or ₹1,199 a year, with 4% commission on products, courses and memberships. Starter is free with a 12% platform commission on products, courses and memberships. Details are on the [pricing page](/pricing)."
     },
     {
       "faq": [
@@ -3664,8 +3664,8 @@ export const BLOG_POSTS = [
           ],
           [
             "Meeticulous Starter",
-            "Free plan, 9% platform commission",
-            "₹44.91",
+            "Free plan, 12% platform commission on products",
+            "₹59.88",
             "Yes, via Razorpay",
             "Yes"
           ],
@@ -3765,13 +3765,13 @@ export const BLOG_POSTS = [
     },
     {
       "ul": [
-        "Starter: free, with a 9% Meeticulous platform commission.",
+        "Starter: free, with a 9% Meeticulous platform commission on appointments and 12% on products, courses and memberships.",
         "Pro: ₹199 a month or ₹1,199 a year. 0% commission on appointments, 4% on products, courses and memberships.",
-        "Buyers pay a ₹10 Platform Fee, GST included."
+        "Products carry no buyer fee. The ₹10 Platform Fee, GST included, applies to appointment bookings only."
       ]
     },
     {
-      "p": "When does Pro pay for itself on product sales alone? Pro saves you 5 percentage points (9% minus 4%). ₹199 divided by 5% is ₹3,980. So past roughly ₹4,000 of product sales a month, monthly Pro is cheaper than Starter. On the yearly plan, ₹1,199 works out to about ₹100 a month, and the break-even drops to about ₹2,000."
+      "p": "When does Pro pay for itself on product sales alone? Pro saves you 8 percentage points (12% minus 4%). ₹199 divided by 8% is about ₹2,490. So past roughly ₹2,500 of product sales a month, monthly Pro is cheaper than Starter. On the yearly plan, ₹1,199 works out to about ₹100 a month, and the break-even drops to about ₹1,250."
     },
     {
       "info": {
@@ -3820,7 +3820,7 @@ export const BLOG_POSTS = [
         },
         {
           "q": "What does Meeticulous charge on digital products?",
-          "a": "On Starter, which is free, the Meeticulous platform commission is 9%. On Pro, at ₹199 a month or ₹1,199 a year, it is 4% on products, courses and memberships. Buyers pay a ₹10 Platform Fee, GST included."
+          "a": "On Starter, which is free, the Meeticulous platform commission is 12% on products, courses and memberships. On Pro, at ₹199 a month or ₹1,199 a year, it is 4% on products, courses and memberships. Buyers pay the listed price; the ₹10 Platform Fee applies to appointment bookings only."
         }
       ]
     },
@@ -15741,7 +15741,7 @@ export const BLOG_POSTS = [
       ]
     },
     {
-      "p": "When you are ready, you do not need a separate store. [Meeticulous](/features/digital-products) lets you list a digital product on the same page where clients book your time, with UPI checkout and automatic delivery. Starter is free with a 9% commission; Pro is ₹199 a month with 4% on products. See [pricing](/pricing) for the details, or go back to the [digital products guide](/blog/digital-products) for the bigger picture."
+      "p": "When you are ready, you do not need a separate store. [Meeticulous](/features/digital-products) lets you list a digital product on the same page where clients book your time, with UPI checkout and automatic delivery. Starter is free with a 12% commission on products; Pro is ₹199 a month with 4% on products. See [pricing](/pricing) for the details, or go back to the [digital products guide](/blog/digital-products) for the bigger picture."
     },
     {
       "faq": [
