@@ -80,7 +80,7 @@ async function sendWeeklyInsightsDigest() {
   // fails only its own send, not the whole digest.
   let sent = 0;
   for (const addr of to) {
-    try { await sendEmail({ to: addr, subject, html }); sent += 1; }
+    try { await sendEmail({ to: addr, subject, html, internal: true }); sent += 1; }
     catch (e) { console.error('support digest send failed for', addr, e.message); }
   }
   if (!sent) return { sent: false, skipped: 'all_sends_failed' };
