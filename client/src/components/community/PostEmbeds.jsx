@@ -5,6 +5,7 @@ import { Check, ExternalLink, EyeOff, Globe, ShieldAlert } from 'lucide-react';
 import { getLinkPreview, votePoll } from '../../services/communityApi';
 import { classifyExternal, hostOf, isTrustedHost } from './LinkifiedText';
 import useRequireLogin from './useRequireLogin';
+import useTermsGate from './useTermsGate';
 import '../../styles/community-v2.css';
 import { DEFAULT_THEME_COLOR } from '../../utils/themeUtils';
 import { slotHref } from '../../utils/slotDeepLink';
@@ -43,6 +44,9 @@ const fmtSlotTime = (iso) => {
 // ── 1. Poll Card (interactive in feed & detail; static in composer preview) ──
 export function PollCard({ postId, poll: initialPoll, preview = false }) {
   const requireLogin = useRequireLogin();
+  // A first-time member has not accepted the guidelines yet: the vote must open the terms
+  // dialog and retry, not fail with a generic toast (prod 2026-12-10: votes silently lost).
+  const [guard, termsDialog] = useTermsGate();
   const [poll, setPoll] = useState(initialPoll);
   const [busy, setBusy] = useState(false);
 
@@ -66,11 +70,11 @@ export function PollCard({ postId, poll: initialPoll, preview = false }) {
       options: cur.options.map((o) => (o.id === optId ? { ...o, vote_count: (o.vote_count || 0) + 1 } : o)),
     });
     try {
-      const res = await votePoll(postId, optId);
+      const res = await guard(() => votePoll(postId, optId));
       if (res?.poll) setPoll(res.poll);
-    } catch {
+    } catch (e) {
       setPoll(prev);
-      toast.error("Couldn't record your vote right now.");
+      if (!e?.cancelled) toast.error("Couldn't record your vote right now.");
     } finally {
       setBusy(false);
     }
@@ -122,6 +126,7 @@ export function PollCard({ postId, poll: initialPoll, preview = false }) {
           {cur.closes_at ? ` · ${fmtTimeLeft(cur.closes_at)}` : ''}
         </span>
       </div>
+      {termsDialog}
     </div>
   );
 }
