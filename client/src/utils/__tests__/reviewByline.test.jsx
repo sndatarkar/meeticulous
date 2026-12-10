@@ -6,7 +6,7 @@ import { render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import {
   professionGraphJsonLd, comparisonGraphJsonLd, glossaryTermJsonLd,
-  definedTermSetJsonLd, faqJsonLd, toolAppJsonLd,
+  definedTermSetJsonLd, faqJsonLd, toolAppJsonLd, marketingEntityJsonLd, ORG_SAME_AS,
 } from '../seo';
 import { reviewedOn, formatReviewDate, REVIEWED_DEFAULT } from '../../data/pageReviews';
 import { getHelpDoc } from '../../content/helpDocs';
@@ -57,6 +57,20 @@ describe('founder byline JSON-LD', () => {
     expect(ld.dateModified).toBe(REVIEWED_DEFAULT);
   });
 
+  it('static marketing pages: canonical Organization (sameAs) + byline', () => {
+    const ld = marketingEntityJsonLd('/pricing');
+    expectBylineGraph(ld);
+    const [org] = typed(graphOf(ld), 'Organization');
+    expect(org).toMatchObject({ '@id': 'https://meeticulous.com/#organization', sameAs: ORG_SAME_AS });
+    expect(typed(graphOf(ld), 'WebPage')[0]).toMatchObject({ '@id': 'https://meeticulous.com/pricing#webpage', url: 'https://meeticulous.com/pricing' });
+    expect(typed(graphOf(marketingEntityJsonLd('/')), 'WebPage')[0].url).toBe('https://meeticulous.com/');
+  });
+
+  it('static marketing pages: byline:false is the Organization alone; date overrides', () => {
+    expect(graphOf(marketingEntityJsonLd('/explore', { byline: false })).map((n) => n['@type'])).toEqual(['Organization']);
+    expect(typed(graphOf(marketingEntityJsonLd('/changelog', { date: '2026-12-01' })), 'WebPage')[0].dateModified).toBe('2026-12-01');
+  });
+
   it('leaves out-of-scope builders alone (tools)', () => {
     const ld = toolAppJsonLd({ canonical: 'https://meeticulous.com/tools/x', name: 'x' });
     expect(JSON.stringify(ld)).not.toContain(PERSON_ID);
@@ -92,7 +106,7 @@ describe('every page emitting the byline schema renders it', () => {
   const pagesDir = join(dirname(fileURLToPath(import.meta.url)), '../../pages');
   const walk = (d) => readdirSync(d, { withFileTypes: true }).flatMap((e) =>
     e.isDirectory() ? walk(join(d, e.name)) : /\.jsx$/.test(e.name) ? [join(d, e.name)] : []);
-  const EMITS = /professionGraphJsonLd\(|comparisonGraphJsonLd\(|glossaryTermJsonLd\(|definedTermSetJsonLd\(|reviewedUrl:/;
+  const EMITS = /marketingEntityJsonLd\((?![^)]*byline: false)|professionGraphJsonLd\(|comparisonGraphJsonLd\(|glossaryTermJsonLd\(|definedTermSetJsonLd\(|reviewedUrl:/;
   const files = walk(pagesDir).filter((f) => EMITS.test(readFileSync(f, 'utf8')));
 
   it('finds the marketing templates', () => {
