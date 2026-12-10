@@ -17,7 +17,7 @@ export default function FaqAccordion({ faqs = [], colors = {}, defaultOpen = 0, 
       {faqs.map((f, i) => {
         const isOpen = open === i;
         return (
-          <div key={f.q} className="rounded-xl overflow-hidden"
+          <div key={f.q} className="faq-item rounded-xl overflow-hidden"
             style={{ background: C.card, border: `1px solid ${C.border}` }}>
             <H className="m-0 font-sans text-base font-normal tracking-normal">
               <button
@@ -26,7 +26,7 @@ export default function FaqAccordion({ faqs = [], colors = {}, defaultOpen = 0, 
                 aria-controls={`${uid}-a${i}`}
                 aria-expanded={isOpen}
                 onClick={() => setOpen(isOpen ? -1 : i)}
-                className="w-full flex items-center justify-between gap-3 p-4 text-left"
+                className="faq-q w-full flex items-center justify-between gap-3 p-4 text-left"
               >
                 <span className="text-sm font-semibold" style={{ color: C.text }}>{f.q}</span>
                 <svg
@@ -44,7 +44,7 @@ export default function FaqAccordion({ faqs = [], colors = {}, defaultOpen = 0, 
               id={`${uid}-a${i}`}
               role="region"
               aria-labelledby={`${uid}-q${i}`}
-              className="grid transition-[grid-template-rows] duration-300 ease-in-out"
+              className="faq-a grid transition-[grid-template-rows] duration-300 ease-in-out"
               style={{ gridTemplateRows: isOpen ? '1fr' : '0fr' }}
             >
               <div className="overflow-hidden">
