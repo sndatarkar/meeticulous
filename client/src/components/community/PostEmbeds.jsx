@@ -170,23 +170,25 @@ export function ServiceEmbedCard({ service }) {
           )}
         </div>
 
-        <div className="flex items-center justify-between gap-3 border-t border-line pt-2.5">
-          <div className="flex items-baseline gap-1.5">
-            <span className="font-display text-[17px] font-extrabold text-ink tabular-nums">{fmtPrice(service.price)}</span>
-            {Number(service.price) > 0 && <span className="text-[12px] text-muted">per session</span>}
+        {/* Prices run to 5 digits (₹99,999): nothing in this row may break mid-word; if the
+            card is too narrow, the button wraps below the price as a whole. */}
+        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-t border-line pt-2.5">
+          <div className="flex min-w-0 items-baseline gap-1">
+            <span className="whitespace-nowrap font-display text-[17px] font-extrabold text-ink tabular-nums">{fmtPrice(service.price)}</span>
+            {Number(service.price) > 0 && <span className="whitespace-nowrap text-[12px] text-muted">/ session</span>}
           </div>
           {service.booking_url ? (
             <Link
               to={service.booking_url}
               style={btnStyle}
-              className="inline-flex h-9 items-center justify-center rounded-xl px-4 text-[13px] font-semibold no-underline transition-opacity hover:opacity-90"
+              className="inline-flex h-9 shrink-0 items-center justify-center whitespace-nowrap rounded-xl px-4 text-[13px] font-semibold no-underline transition-opacity hover:opacity-90"
             >
               Book now
             </Link>
           ) : (
             <span
               style={btnStyle}
-              className="inline-flex h-9 items-center justify-center rounded-xl px-4 text-[13px] font-semibold"
+              className="inline-flex h-9 shrink-0 items-center justify-center whitespace-nowrap rounded-xl px-4 text-[13px] font-semibold"
             >
               Book now
             </span>
