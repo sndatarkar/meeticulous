@@ -1113,6 +1113,7 @@ export default function ComposerForm({ variant = 'modal', onClose, onCreated, de
                       <MeetDropdown
                         id="composer-audience"
                         size="sm"
+                        placement="top-end"
                         ariaLabel="Who can see this?"
                         value={audience === 'tier' ? audienceTierId : audience}
                         onChange={pickAudience}
@@ -1141,7 +1142,7 @@ export default function ComposerForm({ variant = 'modal', onClose, onCreated, de
               {/* Inline Mascot Creative Card Swatch Picker (≤ 140 chars, text-only) */}
               {themeOpen && canCreative && (
                 <div className="flex shrink-0 items-center justify-between gap-2 border-t border-line bg-cream/60 px-5 py-2.5">
-                  <div className="flex items-center gap-1.5 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+                  <div className="-m-[3px] flex items-center gap-1.5 overflow-x-auto p-[3px] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
                     <button
                       type="button"
                       style={{ minHeight: 0 }}
