@@ -8,7 +8,7 @@
 import { useEffect, useState } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import {
-  CalendarCheck, Wallet, Wind, Star, Link2, CreditCard, BellRing, Users,
+  CalendarCheck, Wallet, Wind, Link2, CreditCard, BellRing, Users,
   Calendar, Sparkles, Lock, ShieldCheck, Eye, FileCheck, Plus, Minus,
 } from 'lucide-react';
 import { getInviteConfig, recordInviteVisit, getVendorGoogleUrl } from '../services/api';
@@ -211,11 +211,7 @@ export default function InviteLanding() {
                 {HERO_FACES.map((f, i) => <HeroFace key={i} src={f} />)}
               </div>
               <div className="text-left">
-                <div className="flex items-center gap-1">
-                  {[0, 1, 2, 3, 4].map((i) => <Star key={i} size={13} className="fill-amber-400 text-amber-400" />)}
-                  <span className="ml-1 text-sm font-semibold text-ink">5/5</span>
-                </div>
-                <p className="text-xs text-neutral-500">Loved by India's creators and coaches.</p>
+                <p className="text-xs text-neutral-500">Used by creators and coaches across India.</p>
               </div>
             </Reveal>
           </div>

@@ -23,3 +23,16 @@ export const TESTIMONIALS = [
   { quote: "Honestly I picked it because 0% commission. I charge for audits and Meeticulous doesn't take a cut.", name: "Arjun Ravikumar", role: "Performance Marketeer", avatar: "/images/testimonials/arjun-ravikumar.webp" },
   { quote: "I run mentoring calls on the side — slots fill, payment's sorted, zero admin after work hours.", name: "Tushar Malvi", role: "Management Trainee, ECL", avatar: "/images/testimonials/tushar-malvi.webp" },
 ];
+
+/**
+ * Real testimonials for a page, best role match first. `roles` are TESTIMONIALS
+ * roles to lead with (e.g. ['Physiotherapist']); the rest fill up to `n`.
+ * `company` is set so layouts that print "role · company" stay clean.
+ * Pages must use this (or TESTIMONIALS) instead of writing their own quotes:
+ * invented quotes were removed site-wide on 2026-12-10 (search readiness P0).
+ */
+export const pickTestimonials = (roles = [], n = 3) => {
+  const want = new Set(roles);
+  const ordered = [...TESTIMONIALS.filter((t) => want.has(t.role)), ...TESTIMONIALS.filter((t) => !want.has(t.role))];
+  return ordered.slice(0, n).map((t) => ({ ...t, company: 'Meeticulous host' }));
+};

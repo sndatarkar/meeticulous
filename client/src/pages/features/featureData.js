@@ -14,15 +14,12 @@
  * · #F59E0B amber · #269CEF blue · #8B5CF6 violet · #0F1111 / #1A1D24 dark.
  */
 
-// Shared social proof — generic host voices, reused across pages (as the
-// homepage/about pages do). Swap for per-feature quotes later if needed.
 import { DEFAULT_THEME_COLOR } from '../../utils/themeUtils.js';
+import { pickTestimonials } from '../../data/testimonials.js';
 
-const TESTIMONIALS = [
-  { name: "Ananya Rao", role: "Independent Consultant", quote: "Meeticulous replaced three tools and the follow-up emails I used to send by hand. Clients book, pay and show up, and I just do the work." },
-  { name: "Rahul Menon", role: "Fitness Coach", quote: "No-shows dropped the week I turned on reminders. The slot locks on payment, so my calendar is finally honest." },
-  { name: "Kavya S.", role: "Math Tutor", quote: "Parents book lesson times themselves now. I stopped negotiating slots over WhatsApp at 11pm." },
-];
+// Shared social proof: real, consented hosts only (data/testimonials.js).
+// Invented host voices removed 2026-12-10 (search readiness P0).
+const TESTIMONIALS = pickTestimonials([], 3);
 
 export const FEATURES = [
   /* ══════════════════ 1. ONLINE SCHEDULING (coverflow) ══════════════════ */

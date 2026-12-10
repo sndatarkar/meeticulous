@@ -22,7 +22,7 @@
 //
 // HONESTY: Meeticulous is a scheduling + payment tool for a studio — NOT a
 // client-acquisition/advertising channel. No fabricated project/rating counts.
-// Testimonials are labelled quotes from studio staff about ADMIN relief. Trust
+// Testimonials are real, consented Meeticulous hosts (data/testimonials.js). Trust
 // facts are verifiable only. JSON-LD has NO aggregateRating / review.
 //
 // A11Y: single <h1>, ordered headings, real <button>/<a>, aria-labels on the
@@ -34,7 +34,7 @@ import { useState, useRef, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
-  ArrowRight, Check, X, Plus, Star, ArrowUpRight,
+  ArrowRight, Check, X, Plus, ArrowUpRight,
   CalendarCheck, LayoutDashboard, MessagesSquare, MessageCircle, BellRing, Wallet,
   Landmark, FileText, Lock, BadgePercent, Zap, Share2, ShieldCheck,
   Compass, PenTool,Home,Hammer, Box,
@@ -56,6 +56,7 @@ import OperatorCredit from '../../components/common/OperatorCredit';
 import PageGuides from '../../components/common/PageGuides';
 import PageByline from '../../components/common/PageByline';
 import ForFaqIntro from '../../components/common/ForFaqIntro';
+import { pickTestimonials } from '../../data/testimonials';
 
 const START = '/become-a-host';
 const START_PRO = '/become-a-host?plan=premium'; // Go Pro carries plan intent (B9)
@@ -126,16 +127,8 @@ const IMPACT_STATS = [
   { value: 'GST', label: 'Auto invoices', desc: 'Generated for every paid booking, automatically.', icon: FileText },
 ];
 
-// Placeholder testimonials — architecture/interior STUDIO owners & staff reviewing
-// Meeticulous (the software), about admin relief. All 5-star; no fabricated dates.
-const TESTIMONIALS = [
-  { name: 'Aarav Deshpande', role: 'Studio Verde, Pune', quote: 'Clients used to email for days to fix a time. Now they pick a slot and pay upfront — only serious enquiries book.' },
-  { name: 'Meera Krishnan', role: 'Terra Interiors, Chennai', quote: 'Site visits and concept reviews all sit in one calendar now. No more double-booked afternoons or a missed measurement trip.' },
-  { name: 'Rohan Kapoor', role: 'Axis Design Co., Gurugram', quote: 'Setup took an evening. The WhatsApp reminders alone cut the no-shows on our discovery calls right down.' },
-  { name: 'Ananya Pillai', role: 'Form & Field, Bengaluru', quote: 'A calm, professional booking page that matches how a studio works — and 0% commission on Pro means the fee is ours.' },
-  { name: 'Vikram Sethi', role: 'Nirman Architects, Jaipur', quote: 'GST invoices for every paid consultation are generated automatically. It tidied up our billing completely.' },
-  { name: 'Kabir Menon', role: 'Studio Kaya, Kochi', quote: 'One link handles discovery calls, paid consults and site visits. The front desk stopped living on the phone.' },
-];
+// Real, consented hosts only (data/testimonials.js). Invented quotes removed 2026-12-10.
+const TESTIMONIALS = pickTestimonials(['Architect'], 6);
 
 // Ruled spec-comparison sheet.
 const WITHOUT = ['Days of email tag to fix a time', 'No-shows waste a whole site trip', 'Consultation fee chased afterwards', 'Reminders sent by hand, one by one'];
@@ -619,10 +612,10 @@ export default function ArchitectPage() {
         <div className="mx-auto max-w-6xl">
           <div className="mx-auto max-w-2xl text-center">
             <Reveal as="h2" delay={0.04} className="font-heading text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">
-              What studios say about <span style={{ color: 'var(--ca-primary)' }}>Meeticulous.</span>
+              What hosts say about <span style={{ color: 'var(--ca-primary)' }}>Meeticulous.</span>
             </Reveal>
             <Reveal as="p" delay={0.08} className="mt-3 text-base text-slate-500">
-              Reviews from architecture and interior-design studios using Meeticulous — about the software.
+              Real Meeticulous hosts, in their own words — about the software.
             </Reveal>
           </div>
           {/* the "sheet": bordered frame, ledger rows split into two columns */}
@@ -640,7 +633,6 @@ export default function ArchitectPage() {
                   <div>
                     <div className="flex items-center justify-between">
                       <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.18em]" style={{ color: 'var(--ca-accent)' }}>{`R-${String(i + 1).padStart(2, '0')}`}</span>
-                      <span className="flex gap-0.5">{[0, 1, 2, 3, 4].map((st) => <Star key={st} size={13} style={{ color: 'var(--ca-accent)', fill: 'var(--ca-accent)' }} />)}</span>
                     </div>
                     <blockquote className="mt-3 text-sm leading-relaxed text-slate-700">&ldquo;{t.quote}&rdquo;</blockquote>
                   </div>
