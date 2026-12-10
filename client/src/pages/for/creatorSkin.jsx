@@ -251,7 +251,7 @@ export default function CreatorSections({ data, wrap, Counter, icons, routeStart
       {/* ════════ TESTIMONIALS — comments under a post ════════ */}
       <section className="px-5 py-20 sm:px-8 lg:py-28">
         <div className={`mx-auto ${wrap}`}>
-          <SectionHead title="Top comments" accent="from creators." lead="What creators say after their first paid calls." oneLine />
+          <SectionHead title="Top comments" accent="from creators." lead="What hosts say about Meeticulous." oneLine />
           <div className="mt-12 grid gap-4 lg:grid-cols-3">
             {testimonials.map((t, i) => (
               <Reveal key={t.name} delay={i * 0.06} className="h-full">
