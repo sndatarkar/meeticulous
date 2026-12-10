@@ -991,6 +991,8 @@ const HostProfile = ({ tab = 'services' } = {}) => {
     : tab === 'services'
       ? []
       : catalogSections({ kind: tab, host, items: tabItems });
+  const introSec = sections.find((s) => s.key === 'intro');
+  const restSections = sections.filter((s) => s.key !== 'intro');
   const tabUpdatedTs =
     tab === 'membership' ? membership?.program?.updated_at : latestUpdate(tabItems);
   const tabUpdated = tab !== 'services' ? updatedLabel(tabUpdatedTs) : '';
@@ -1421,8 +1423,9 @@ const HostProfile = ({ tab = 'services' } = {}) => {
                         body={`Downloadable guides, templates, and digital resources created by ${host.name}${primaryRole ? ` (${primaryRole})` : ''}. Delivered immediately after checkout with a backup download link emailed to you.`}
                         updated={tabUpdated}
                         updatedTs={tabUpdatedTs}
+                        extra={introSec?.paras}
                       />
-                      <CatalogSections sections={sections} />
+                      <CatalogSections sections={restSections} />
                     </>
                   ) : tab === 'courses' ? (
                     /* ── TAB 3: Courses (no top banner; bottom SEO H1) ── */
@@ -1437,8 +1440,9 @@ const HostProfile = ({ tab = 'services' } = {}) => {
                         body={`Self-paced online video courses created by ${host.name}. Pay once for lifetime access across desktop and mobile.`}
                         updated={tabUpdated}
                         updatedTs={tabUpdatedTs}
+                        extra={introSec?.paras}
                       />
-                      <CatalogSections sections={sections} />
+                      <CatalogSections sections={restSections} />
                     </>
                   ) : tab === 'membership' ? (
                     /* ── TAB 4: Membership (no top banner; bottom SEO H1) ── */
@@ -1461,8 +1465,9 @@ const HostProfile = ({ tab = 'services' } = {}) => {
                           }
                           updated={tabUpdated}
                           updatedTs={tabUpdatedTs}
+                          extra={introSec?.paras}
                         />
-                        <CatalogSections sections={sections} />
+                        <CatalogSections sections={restSections} />
                       </>
                     )
                   ) : null}

@@ -54,7 +54,9 @@ export const ProfileTabHeading = ({ eyebrow, title }) => (
 // Bottom SEO/AEO About section for catalog/community tabs.
 // Keeps offering cards flush with the top of the left profile card while serving as
 // the tab's single exact-match <h1> (left card host name is demoted to <div> on tabs).
-export const TabAboutSection = ({ heading, body, updated, updatedTs }) => (
+// `extra` = the catalog 'intro' paras (count, price, how it's delivered), clubbed in
+// here so the tab has ONE about block instead of an h1 block + a near-identical h2.
+export const TabAboutSection = ({ heading, body, extra, updated, updatedTs }) => (
   <section className="hp-section-block" aria-label={heading}>
     <h1 className="hp-section-title" style={{ marginBottom: 8 }}>
       {heading}
@@ -67,6 +69,15 @@ export const TabAboutSection = ({ heading, body, updated, updatedTs }) => (
         {body}
       </p>
     )}
+    {(extra || []).map((t, i) => (
+      <p
+        key={i}
+        className="m-0 mt-2 leading-relaxed"
+        style={{ fontSize: 13.5, color: 'var(--neutral-600)', maxWidth: '64ch' }}
+      >
+        {t}
+      </p>
+    ))}
     {updated && (
       <p className="m-0 mt-2 text-xs" style={{ color: 'var(--neutral-500)' }}>
         <time dateTime={updatedTs || undefined}>{updated}</time>
