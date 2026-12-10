@@ -189,7 +189,12 @@ const STATIC_ROUTES = [
 // crawl. Per-page dates where the content carries one, else the commit date of
 // the deployed code (every release merge to main redeploys this API, so it is
 // the date the static page set last shipped). Computed once, so repeat calls agree.
+// Render's runtime has no .git, so the commit date is also stamped at install time
+// (scripts/writeBuildDate.js, npm postinstall → server/.build-date). Last resort is
+// the newest changelog release — a committed date. NEVER the clock: the free plan
+// restarts often, and a boot-time date told Google 121 pages "changed today".
 const W3C_DATE = /^\d{4}-\d{2}-\d{2}$/;
+const BUILD_DATE_FILE = require('path').join(__dirname, '..', '.build-date');
 let deployDate;
 const getDeployDate = () => {
   if (deployDate) return deployDate;
@@ -199,8 +204,11 @@ const getDeployDate = () => {
       .toString().trim();
     if (W3C_DATE.test(out)) return (deployDate = out);
   } catch { /* no git at runtime — fall through */ }
-  // ponytail: no .git on the host -> process boot date (a deploy restarts it); stable per process.
-  return (deployDate = toLastmod(Date.now()));
+  try {
+    const stamp = require('fs').readFileSync(BUILD_DATE_FILE, 'utf8').trim();
+    if (W3C_DATE.test(stamp)) return (deployDate = stamp);
+  } catch { /* no stamp (install ran without git) — fall through */ }
+  return (deployDate = NEWEST_RELEASE);
 };
 
 // Help articles carry `last_verified: YYYY-MM-DD` front-matter in docs/help/*.md

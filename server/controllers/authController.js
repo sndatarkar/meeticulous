@@ -594,7 +594,11 @@ const attachGoogleToProfile = async (profileId, tokens, googleUser, { calendarOk
   // Tokens are encrypted at rest (AES-256-GCM). Reads decrypt at point of use
   // in availabilityService + bookingController.
   const encAccess = encryptToken(tokens.access_token);
-  const encRefresh = encryptToken(tokens.refresh_token);
+  // Google returns a refresh_token only on a consent-prompted grant. A plain login
+  // returns none — so fall back to the stored one (if prod can still decrypt it)
+  // instead of overwriting it with null. Storing null here is what left 7/10 hosts
+  // "connected" with no usable token on 2026-12-10 (no Meet link, no invite).
+  let encRefresh = encryptToken(tokens.refresh_token) || null;
   // profiles stores only the connected flag now — the OAuth tokens live solely
   // in the server-only profile_private table (profiles.google_* is dropped in
   // v3.24, and was never anon-readable). Encrypted at rest (AES-256-GCM).
@@ -618,6 +622,7 @@ const attachGoogleToProfile = async (profileId, tokens, googleUser, { calendarOk
   try {
     const prior = await profileSecrets.getGoogleTokens(profileId);
     const priorRefresh = decryptToken(prior.google_refresh_token);
+    if (!encRefresh && priorRefresh) encRefresh = prior.google_refresh_token;
     // Only when Google actually issued a replacement — revoking without one
     // would leave the host with no working refresh token at all.
     if (priorRefresh && tokens.refresh_token && priorRefresh !== tokens.refresh_token) {
@@ -647,8 +652,11 @@ const attachGoogleToProfile = async (profileId, tokens, googleUser, { calendarOk
   // (identity mapping) is written either way. On a token-write failure the host
   // stays google_calendar_connected=false → the existing reconnect path, not a
   // silently-broken "connected" state.
+  // Connected only with a refresh token: an access token alone dies in an hour,
+  // after which every booking would silently skip the calendar + Meet link.
+  const connected = tokensStored && !!encRefresh;
   const base = {
-    google_calendar_connected: tokensStored,
+    google_calendar_connected: connected,
     updated_at: new Date().toISOString(),
   };
   let { error } = await supabaseAdmin
@@ -665,6 +673,7 @@ const attachGoogleToProfile = async (profileId, tokens, googleUser, { calendarOk
   // overwrite a timezone the vendor chose in the dashboard).
   await seedAvailabilityTimezone(
     profileId, () => getCalendarTimezone(tokens.access_token, tokens.refresh_token), seedTz);
+  return { hasRefresh: !!encRefresh };
 };
 
 // GET /api/auth/google/callback — single callback for BOTH flows, branched on
@@ -847,9 +856,26 @@ const googleCallback = async (req, res) => {
       // just gets a session — no repeated "calendar access" dance.
       const needsAttach =
         !existing || upgraded || !existing.google_calendar_connected || !!tokens.refresh_token;
+      // new=1 brand-new vendor · new=upgrade existing customer just gained
+      // hosting · new=0 returning host. A forced-consent second pass (below) sees
+      // the host as existing, so the first pass's flag rides along in state (nf).
+      const newFlag = statePayload?.nf || (!existing ? "1" : (upgraded ? "upgrade" : "0"));
       if (needsAttach) {
-        await attachGoogleToProfile(profileId, tokens, googleUser, { calendarOk, seedTz: validTz(statePayload?.tz), alreadyConnected: !!existing?.google_calendar_connected, identity: true });
+        const attached = await attachGoogleToProfile(profileId, tokens, googleUser, { calendarOk, seedTz: validTz(statePayload?.tz), alreadyConnected: !!existing?.google_calendar_connected, identity: true });
         if (!calendarOk) trackServer(profileId, "calendar_scope_denied", { source: existing ? "login" : "signup" }, { req });
+        // Calendar granted but Google sent no refresh token and we hold none
+        // (account had granted before, so Google skipped consent). Bounce through
+        // the consent screen ONCE (fc) to get one — otherwise the host looks
+        // connected but no booking ever gets a calendar event or Meet link.
+        if (calendarOk && attached && !attached.hasRefresh && !statePayload?.fc) {
+          const { iat, exp, ...rest } = statePayload || {}; // eslint-disable-line no-unused-vars
+          const retryState = jwt.sign(
+            { ...rest, fc: 1, ...(newFlag !== "0" ? { nf: newFlag } : {}) },
+            OAUTH_STATE_SECRET,
+            { expiresIn: "15m" },
+          );
+          return res.redirect(getAuthUrl(retryState, { prompt: "consent" }));
+        }
       }
 
       // This host authenticated via Google → has_google_identity is now true.
@@ -869,10 +895,8 @@ const googleCallback = async (req, res) => {
         console.error("google mint failed (account ready):", mintErr.message);
         return res.redirect(`${clientUrl}/login-as-vendor?error=signin_needed`);
       }
-      // new=1 brand-new vendor · new=upgrade existing customer just gained
-      // hosting · new=0 returning host. The client routes new!=0 through
-      // onboarding (ProtectedRoute does the slug-based redirect either way).
-      const newFlag = !existing ? "1" : (upgraded ? "upgrade" : "0");
+      // The client routes new!=0 through onboarding (ProtectedRoute does the
+      // slug-based redirect either way). newFlag is computed above.
       trackServer(profileId, "auth_completed", { method: "google", new: newFlag }, { req });
       return res.redirect(
         `${clientUrl}/auth/google/done#access_token=${encodeURIComponent(session.access_token)}` +
@@ -901,11 +925,14 @@ const googleCallback = async (req, res) => {
       targetConnected = !!tgt?.google_calendar_connected;
     }
 
-    await attachGoogleToProfile(targetId, tokens, googleUser, { calendarOk, alreadyConnected: targetConnected });
+    const attached = await attachGoogleToProfile(targetId, tokens, googleUser, { calendarOk, alreadyConnected: targetConnected });
     // Re-validate: state is signed, but the redirect target is cheap to re-check.
     const ret = statePayload?.flow === "calendar_connect" ? safeReturnPath(statePayload.ret) : null;
     if (!calendarOk) trackServer(targetId, "calendar_scope_denied", { source: ret && ret !== "/dashboard" ? "onboarding" : "dashboard" }, { req });
-    res.redirect(`${clientUrl}${ret || "/dashboard"}?google=${calendarOk ? "connected" : "denied"}`);
+    // This flow forces consent, so a missing refresh token is rare — but never
+    // tell the host "connected" when no booking could actually use the calendar.
+    const outcome = !calendarOk ? "denied" : (attached && !attached.hasRefresh ? "error&reason=no_refresh_token" : "connected");
+    res.redirect(`${clientUrl}${ret || "/dashboard"}?google=${outcome}`);
   } catch (error) {
     console.error("google callback error:", error.message);
     // Vendor-auth failures (e.g. session mint failed) → back to vendor login,

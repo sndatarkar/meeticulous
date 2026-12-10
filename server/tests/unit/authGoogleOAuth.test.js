@@ -537,3 +537,64 @@ describe('browser timezone fallback', () => {
     expect(availUpserts()).toEqual([]);
   });
 });
+
+// 2026-12-10 incident: 7/10 hosts showed "calendar connected" with NO usable
+// refresh token, so every booking silently skipped the calendar event + Meet
+// link. Cause: a plain (no-consent) login returns no refresh_token and
+// attachGoogleToProfile stored null over the good one, then flagged connected.
+describe('googleCallback — refresh token is never lost', () => {
+  const NO_RT = { access_token: 'at', scope: FULL_SCOPE };
+  const { getAuthUrl } = require('../../config/google');
+  const tokenWrites = () => profileSecrets.setGoogleTokens.mock.calls.map((c) => c[1]);
+
+  test('not-connected host, no refresh token returned, none stored → forced consent round-trip, no session yet', async () => {
+    getTokensFromCode.mockResolvedValue(NO_RT);
+    supa.__state.existing = { id: 'p-1', role: 'host', is_host: true, email: 'new@vendor.com', google_calendar_connected: false };
+    const r = res();
+    await googleCallback({ query: { code: 'abc', state: signState({ flow: 'vendor_auth', intent: 'login' }) } }, r);
+    expect(getAuthUrl).toHaveBeenCalledWith(expect.any(String), { prompt: 'consent' });
+    const st = jwt.verify(getAuthUrl.mock.calls[0][0], 'test-oauth-secret');
+    expect(st).toMatchObject({ flow: 'vendor_auth', intent: 'login', fc: 1 });
+    expect(mockMintSession).not.toHaveBeenCalled();
+    expect(profileUpdates().some((p) => p.google_calendar_connected === true)).toBe(false);
+  });
+
+  test('no refresh token returned but a readable one is stored → keeps it, stays connected, logs in', async () => {
+    getTokensFromCode.mockResolvedValue(NO_RT);
+    profileSecrets.getGoogleTokens.mockResolvedValue({ google_access_token: 'enc:old-at', google_refresh_token: 'enc:old-rt' });
+    supa.__state.existing = { id: 'p-1', role: 'host', is_host: true, email: 'new@vendor.com', google_calendar_connected: false };
+    const r = res();
+    await googleCallback({ query: { code: 'abc', state: signState({ flow: 'vendor_auth', intent: 'login' }) } }, r);
+    expect(tokenWrites()).toContainEqual({ google_access_token: 'enc:at', google_refresh_token: 'enc:old-rt' });
+    expect(profileUpdates()).toContainEqual(expect.objectContaining({ google_calendar_connected: true }));
+    expect(getAuthUrl).not.toHaveBeenCalled();
+    expect(r.redirect.mock.calls[0][0]).toContain('new=0');
+  });
+
+  test('second (forced) pass still without refresh token → no loop, logged in but NOT flagged connected', async () => {
+    getTokensFromCode.mockResolvedValue(NO_RT);
+    supa.__state.existing = { id: 'p-1', role: 'host', is_host: true, email: 'new@vendor.com', google_calendar_connected: false };
+    const r = res();
+    await googleCallback({ query: { code: 'abc', state: signState({ flow: 'vendor_auth', intent: 'login', fc: 1 }) } }, r);
+    expect(getAuthUrl).not.toHaveBeenCalled();
+    expect(profileUpdates().some((p) => p.google_calendar_connected === true)).toBe(false);
+    expect(mockMintSession).toHaveBeenCalled();
+  });
+
+  test('brand-new signup without refresh token → consent round-trip keeps the new=1 onboarding flag', async () => {
+    getTokensFromCode.mockResolvedValue(NO_RT);
+    await googleCallback({ query: { code: 'abc', state: signState({ flow: 'vendor_auth', intent: 'signup' }) } }, res());
+    const st = jwt.verify(getAuthUrl.mock.calls[0][0], 'test-oauth-secret');
+    expect(st).toMatchObject({ fc: 1, nf: '1' });
+
+    // Pass 2: Google now returns a refresh token; the host already exists.
+    jest.clearAllMocks();
+    getTokensFromCode.mockResolvedValue({ access_token: 'at', refresh_token: 'rt', scope: FULL_SCOPE });
+    supa.__state.existing = { id: 'p-1', role: 'host', is_host: true, email: 'new@vendor.com', google_calendar_connected: false };
+    mockMintSession.mockResolvedValue({ access_token: 'sess-at', refresh_token: 'sess-rt' });
+    const r = res();
+    await googleCallback({ query: { code: 'abc', state: signState({ flow: 'vendor_auth', intent: 'signup', fc: 1, nf: '1' }) } }, r);
+    expect(profileUpdates()).toContainEqual(expect.objectContaining({ google_calendar_connected: true }));
+    expect(r.redirect.mock.calls[0][0]).toContain('new=1');
+  });
+});
