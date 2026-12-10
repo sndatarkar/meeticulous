@@ -42,7 +42,8 @@ export default function HomeHero() {
       {/* Silhouette: small desktop-only art just above the pink "ee".
           Lives behind the copy and the ribbon (see .home-hero-figure). */}
       <div aria-hidden className="home-hero-figure">
-        <img src="/home/Four Plush Mascots on Pink Platform.png" alt="" decoding="async" />
+        {/* lazy: the figure is display:none below 1024px, so phones never fetch it. */}
+        <img src="/home/hero-mascots.webp" alt="" loading="lazy" decoding="async" width="1200" height="800" />
       </div>
 
       {/* Ribbon: one pink stroke in from the left edge, through the ee, out right. */}
