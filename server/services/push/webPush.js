@@ -17,6 +17,7 @@
  * Phase 1 is transactional only. Which in-app types also push is PUSH_TYPES;
  * everything else stays bell-only so the phone isn't buzzed for a badge award.
  */
+const crypto = require('crypto');
 const webpush = require('web-push');
 const { supabaseAdmin } = require('../../config/supabase');
 const { isFeatureEnabled } = require('../featureFlags');
@@ -66,12 +67,30 @@ function safeImage(url) {
 
 // Up to 2 buttons (the platform max), each opening one of OUR paths.
 // [{ title, link }] → [{ action: 'a0', title, url }]. Invalid entries are dropped.
+// An entry with `optout: true` becomes the marketing "Turn off offers" button
+// (action 'optout', no page): the service worker reports it instead of navigating.
 function safeActions(actions) {
   if (!Array.isArray(actions)) return [];
   return actions
     .filter((a) => a && typeof a.title === 'string' && a.title.trim())
     .slice(0, 2)
-    .map((a, i) => ({ action: `a${i}`, title: a.title.trim().slice(0, 24), url: safeLink(a.link) }));
+    .map((a, i) => (a.optout
+      ? { action: 'optout', title: a.title.trim().slice(0, 24) }
+      : { action: `a${i}`, title: a.title.trim().slice(0, 24), url: safeLink(a.link) }));
+}
+
+// Signed tracking id for marketing pushes. The SW posts { r, t } back to
+// /api/push/event on tap / dismiss / opt-out; t = HMAC(r) so those public calls
+// can't be forged or enumerated. Secret: PUSH_TRACK_SECRET, else the VAPID private
+// key (already a server-only secret), so no new env var is required.
+const trackSecret = () => process.env.PUSH_TRACK_SECRET || process.env.VAPID_PRIVATE_KEY || '';
+function trackToken(id) {
+  return crypto.createHmac('sha256', trackSecret()).update(String(id)).digest('base64url').slice(0, 32);
+}
+function verifyTrackToken(id, token) {
+  if (!trackSecret() || typeof id !== 'string' || typeof token !== 'string') return false;
+  const a = Buffer.from(trackToken(id)); const b = Buffer.from(token);
+  return a.length === b.length && crypto.timingSafeEqual(a, b);
 }
 
 async function unreadCount(userId) {
@@ -82,8 +101,12 @@ async function unreadCount(userId) {
   return count || 0;
 }
 
-/** Push to every device of one user. Resolves { sent, reason? }; never rejects. */
-async function sendToUser(userId, { title, body = '', link = '/', tag = null, image = null, actions = null } = {}) {
+/**
+ * Push to every device of one user. Resolves { sent, platforms, reason? }; never rejects.
+ * Marketing sends pass `track` (a campaign_recipients id): the payload carries it +
+ * its signature, and urgency drops to 'normal' (an offer must not wake the phone).
+ */
+async function sendToUser(userId, { title, body = '', link = '/', tag = null, image = null, actions = null, icon = null, track = null } = {}) {
   try {
     if (!userId || !title) return { sent: 0, reason: 'bad_input' };
     if (!configure()) return { sent: 0, reason: 'no_vapid' };
@@ -91,7 +114,7 @@ async function sendToUser(userId, { title, body = '', link = '/', tag = null, im
 
     const { data: subs, error } = await supabaseAdmin
       .from('push_subscriptions')
-      .select('id, endpoint, p256dh, auth, failure_count')
+      .select('id, endpoint, p256dh, auth, failure_count, platform')
       .eq('user_id', userId);
     if (error || !subs || subs.length === 0) return { sent: 0, reason: error ? 'db_error' : 'no_devices' };
 
@@ -102,18 +125,22 @@ async function sendToUser(userId, { title, body = '', link = '/', tag = null, im
       tag,
       image: safeImage(image),
       actions: safeActions(actions),
+      icon: safeImage(icon),
+      trk: track ? { r: String(track), t: trackToken(track) } : undefined,
       badge: await unreadCount(userId).catch(() => 0),
     });
 
     let sent = 0;
+    const platforms = new Set();
     await Promise.all(subs.map(async (s) => {
       try {
         await webpush.sendNotification(
           { endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } },
           payload,
-          { TTL: TTL_SECONDS, urgency: 'high' },
+          { TTL: TTL_SECONDS, urgency: track ? 'normal' : 'high' },
         );
         sent++;
+        platforms.add(s.platform || 'unknown');
         if (s.failure_count > 0) {
           await supabaseAdmin.from('push_subscriptions').update({ failure_count: 0 }).eq('id', s.id);
         }
@@ -128,7 +155,7 @@ async function sendToUser(userId, { title, body = '', link = '/', tag = null, im
         }
       }
     }));
-    return { sent };
+    return { sent, platforms: [...platforms] };
   } catch (e) {
     console.error('webPush.sendToUser failed:', e.message);
     return { sent: 0, reason: 'error' };
@@ -141,4 +168,4 @@ function pushNotify(userId, msg) {
   runInBackground('pushNotify', () => sendToUser(userId, msg));
 }
 
-module.exports = { sendToUser, pushNotify, safeLink, safeImage, safeActions, PUSH_TYPES, MAX_FAILURES, _reset: () => { _configured = null; } };
+module.exports = { sendToUser, pushNotify, safeLink, safeImage, safeActions, trackToken, verifyTrackToken, PUSH_TYPES, MAX_FAILURES, _reset: () => { _configured = null; } };

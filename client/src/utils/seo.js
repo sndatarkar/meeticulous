@@ -1013,6 +1013,25 @@ const inlineByline = (site, pageUrl, date) => {
   return { ...page, author: person };
 };
 
+// Static marketing pages (home, /pricing, /how-it-works, …): the canonical
+// Organization (logo + ORG_SAME_AS) and, with `byline`, the founder byline as a
+// WebPage (author/reviewedBy/dateModified) + Person node. Append it to the page's
+// own JSON-LD; the page must then drop any hand-rolled Organization node and,
+// with `byline`, render <PageByline /> so the schema matches what a reader sees.
+// `path` is site-relative, e.g. '/pricing' ('/' for home). `date` overrides the
+// pageReviews.js date for a page with its own record (changelog: latest release);
+// pass the same date to <PageByline date>.
+export const marketingEntityJsonLd = (path, { byline = true, date, siteUrl = SITE_URL } = {}) => {
+  const site = trimSlash(siteUrl);
+  const graph = [orgNode(site)];
+  if (byline) {
+    const url = `${site}${path}`;
+    const { page, person } = reviewByline(site, path, date || undefined);
+    graph.push({ '@type': 'WebPage', '@id': `${url}#webpage`, url, publisher: { '@id': `${site}/#organization` }, ...page }, person);
+  }
+  return { '@context': 'https://schema.org', '@graph': graph };
+};
+
 /**
  * articleGraphJsonLd — the ONE structured-data object an article page emits.
  *
@@ -1042,7 +1061,7 @@ export const articleGraphJsonLd = ({
   imageHeight,
   datePublished,
   dateModified,
-  author,            // { id?, name, url, jobTitle?, image?, sameAs? } — Person node emitted only when name is set
+  author,            // { id?, name, url, jobTitle?, image?, sameAs? } (or an array of them for co-authors) — Person node per named author
   breadcrumb = [],   // ordered [{ name, path }]
   faqs = [],
 } = {}) => {
@@ -1058,8 +1077,9 @@ export const articleGraphJsonLd = ({
     image: `${pageUrl}#primaryimage`,
     breadcrumb: `${pageUrl}#breadcrumb`,
     faq: `${pageUrl}#faq`,
-    person: author && author.name ? (author.id || `${author.url || pageUrl}#author`) : undefined,
   };
+  const authors = (Array.isArray(author) ? author : [author]).filter((a) => a && a.name);
+  const personIdOf = (a) => a.id || `${a.url || pageUrl}#author`;
 
   const graph = [
     { '@type': 'WebSite', '@id': id.website, url: `${site}/`, name: 'Meeticulous', publisher: { '@id': id.org }, inLanguage: 'en-IN' },
@@ -1073,11 +1093,11 @@ export const articleGraphJsonLd = ({
     graph.push(img);
   }
 
-  if (id.person) {
-    const person = { '@type': 'Person', '@id': id.person, name: author.name, url: author.url || undefined };
-    if (author.jobTitle) person.jobTitle = author.jobTitle;
-    if (author.image) person.image = author.image;
-    if (Array.isArray(author.sameAs) && author.sameAs.length) person.sameAs = author.sameAs;
+  for (const a of authors) {
+    const person = { '@type': 'Person', '@id': personIdOf(a), name: a.name, url: a.url || undefined };
+    if (a.jobTitle) person.jobTitle = a.jobTitle;
+    if (a.image) person.image = a.image;
+    if (Array.isArray(a.sameAs) && a.sameAs.length) person.sameAs = a.sameAs;
     graph.push(person);
   }
 
@@ -1114,7 +1134,10 @@ export const articleGraphJsonLd = ({
     isPartOf: { '@id': id.webpage },
     datePublished: datePublished || undefined,
     dateModified: dateModified || datePublished || undefined,
-    author: id.person ? { '@id': id.person } : { '@id': id.org },
+    // One author → a single ref (unchanged); co-authors → an array of Person refs.
+    author: authors.length > 1
+      ? authors.map((a) => ({ '@id': personIdOf(a) }))
+      : authors.length ? { '@id': personIdOf(authors[0]) } : { '@id': id.org },
     publisher: { '@id': id.org },
     inLanguage: 'en-IN',
   };

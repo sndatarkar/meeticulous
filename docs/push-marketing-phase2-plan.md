@@ -37,11 +37,10 @@ It is a free, home-grown "MoEngage-lite".
   and the buttons, prunes dead devices, and never throws.
 - `auditService.audit`, `requireAdmin(permission)`, and the Supabase `images` bucket for uploads.
 
-## 4. Data (migration v3.237, additive)
+## 4. Data (migration v3.244, additive — APPLIED 2026-12-10)
 
 ```sql
--- per person (drives segments); per device stays in push_subscriptions.marketing_opt_in (v3.236)
-ALTER TABLE contacts ADD COLUMN IF NOT EXISTS push_marketing_opt_in boolean NOT NULL DEFAULT false;
+-- per person, the ONE source of truth (launch reads it by user_id; no contacts copy)
 ALTER TABLE profiles ADD COLUMN IF NOT EXISTS push_marketing_opt_in boolean NOT NULL DEFAULT false;
 
 -- push campaign content (email_campaigns is the shared campaigns table)
@@ -65,8 +64,9 @@ ON CONFLICT (key) DO NOTHING;
 ```
 
 - No new tables, and RLS posture is unchanged: service-role only, with no anon/authenticated grants (v3.206).
-- `profiles.push_marketing_opt_in` is the source of truth, because the user owns it.
-  `contactsService.sync` copies it onto `contacts`, so segments can filter on it.
+- `profiles.push_marketing_opt_in` is the only consent store (the user owns it). Built simpler
+  than first planned: no `contacts` copy and no sync to go stale. Launch filters on it by
+  `user_id`. `push_subscriptions.marketing_opt_in` (v3.236) is left unused.
 - Code keeps the usual schema fallback until the migration is applied everywhere.
 
 ## 5. Consent (how hosts opt in)
@@ -74,7 +74,7 @@ ON CONFLICT (key) DO NOTHING;
 1. **The alerts prompt** (this PR) gets a second checkbox once Phase 2 ships: "Also send me
    offers & tips (max 1 a day)". It is **unticked** by default.
 2. **Settings → Notifications**: an "Offers & tips (push)" switch → `PATCH /api/push/preferences`
-   `{ marketing: true|false }`, which writes `profiles.push_marketing_opt_in` and every device row.
+   `{ marketing: true|false }`, which writes `profiles.push_marketing_opt_in`.
 3. **From the push itself**: every marketing push carries a "Turn off offers" button as its
    2nd action (Android/desktop). The click sends a beacon to `POST /api/push/opt-out` (signed
    token, see §8) and turns the opt-in OFF in one tap, with no login.
@@ -85,7 +85,7 @@ ON CONFLICT (key) DO NOTHING;
 
 `segmentService.contactable(c, 'push')` is true only when ALL of these hold:
 1. `c.user_id` is set, and `c.contact_type === 'vendor'` (D3, hosts only).
-2. `c.push_marketing_opt_in === true` and the contact is not suppressed.
+2. the linked profile has `push_marketing_opt_in = true` (read by `user_id` at launch), and the contact is not suppressed.
 3. The user has ≥ 1 `push_subscriptions` row. This is checked in one batched query at launch,
    not per contact.
 
@@ -159,10 +159,10 @@ bandwidth. The worker still sends in batches of 100 per tick.
 
 ## 11. Build slices (one PR each, all to the release train)
 
-1. **Data + consent:** v3.237, the `marketing_push` flag, the `campaigns.push` permission,
+1. **Data + consent (BUILT, PR below):** v3.244, the `marketing_push` flag, the `campaigns.push` permission,
    `PATCH /api/push/preferences`, the Settings switch, the prompt checkbox, and contacts sync.
    *Done when* a host can opt in/out, and the DB and contacts reflect it.
-2. **Send path:** `contactable('push')`, `launch` for push, the worker push branch (kill switch,
+2. **Send path (BUILT — `services/push/pushCampaign.js`, v3.245):** one signed `POST /api/push/event` (click / dismiss / optout) instead of two endpoints; every recipient row records devices, platforms, which button, dismiss and opt-out times; marketing pushes go at `urgency: normal`; "Turn off offers" is always the last button, so a campaign has one button of its own; optional `push_icon` thumbnail. `contactable('push')`, `launch` for push, the worker push branch (kill switch,
    quiet hours, cap, re-check), UTM + `r`/`t` on links, and the click + opt-out endpoints, plus
    the `sw.js` beacon. *Done when* the unit tests prove: no opt-in → never sent; 22:00 → sent
    09:00; 2nd campaign same day → `skipped: frequency_cap`; flag OFF → nothing leaves.
@@ -175,7 +175,7 @@ the existing `serviceWorker.test.js` harness extended for the click beacon.
 
 ## 12. Rollout
 
-1. Apply v3.237 on the live DB (verify columns + flag row), then merge slices 1–3 with `marketing_push` OFF.
+1. v3.244 applied 2026-12-10 (verify columns + flag row), then merge slices 1–3 with `marketing_push` OFF.
 2. Founder opts in on own phone → test send → flip `marketing_push` ON → campaign to an
    **internal segment** (team only).
 3. Check sent/clicked numbers and the opt-out button on a real Android phone.

@@ -17,6 +17,7 @@ import { NavLink } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { TrendingDown, TrendingUp, X } from 'lucide-react';
 import { cn } from './cn';
+import useSheetDrag from './useSheetDrag';
 import { DEFAULT_THEME_COLOR } from '../../../utils/themeUtils';
 
 export { cn };
@@ -81,6 +82,8 @@ export const useLast = (value) => {
 
 /* ── Drawer — right-side peek, animated, no scroll lock (Linear-style). ─── */
 export const Drawer = ({ open, onClose, title, subtitle, children, footer, bodyClassName = '', width = 'sm:w-[480px]' }) => {
+  // Push the header to the right to close, like a native side sheet.
+  const { motionProps, handleProps } = useSheetDrag({ onClose, axis: 'x' });
   useEffect(() => {
     if (!open) return undefined;
     const onKey = (e) => { if (e.key === 'Escape') onClose(); };
@@ -97,8 +100,9 @@ export const Drawer = ({ open, onClose, title, subtitle, children, footer, bodyC
           <motion.aside key="drawer-panel" role="dialog" aria-modal="true" aria-label={title}
             initial={{ x: '100%' }} animate={{ x: 0 }} exit={{ x: '100%' }}
             transition={{ duration: 0.22, ease: [0.22, 0.61, 0.36, 1] }}
+            {...motionProps}
             className={cn('fixed inset-y-0 right-0 z-[101] flex w-full flex-col bg-white dash-elev-3', width)}>
-            <header className="flex shrink-0 items-start gap-3 border-b border-neutral-200 px-5 py-4">
+            <header {...handleProps} className="flex shrink-0 items-start gap-3 border-b border-neutral-200 px-5 py-4">
               <div className="min-w-0 flex-1">
                 <h2 className="mb-0 truncate font-display text-[18px] font-bold tracking-[-0.02em] text-ink">{title}</h2>
                 {subtitle && <p className="mt-0.5 truncate text-[13px] text-faint">{subtitle}</p>}

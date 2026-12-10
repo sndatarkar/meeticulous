@@ -23,8 +23,7 @@
 // real salon photography in later. (Favicon + tool logos are the only real imgs.)
 //
 // HONESTY: salons are NOT medical. Meeticulous is a scheduling + payment tool;
-// testimonials are labelled placeholder quotes from salon OWNERS/managers about
-// ADMIN relief (no-shows, front-desk calls, deposits, billing) — never client
+// testimonials are real, consented Meeticulous hosts (data/testimonials.js) — never client
 // appearance/results. Trust facts are verifiable only; JSON-LD has NO
 // aggregateRating.
 //
@@ -61,6 +60,7 @@ import OperatorCredit from '../../components/common/OperatorCredit';
 import PageGuides from '../../components/common/PageGuides';
 import PageByline from '../../components/common/PageByline';
 import ForFaqIntro from '../../components/common/ForFaqIntro';
+import { pickTestimonials } from '../../data/testimonials';
 
 const START = '/become-a-host';      // real host signup funnel
 const START_PRO = '/become-a-host?plan=premium'; // Go Pro carries plan intent (B9)
@@ -114,15 +114,8 @@ const METRICS = [
   { v: 'GST', l: 'Clear on fees', note: 'Meeticulous issues a GST invoice for its own platform fee; you invoice your own service.' },
 ];
 
-// Editorial quote blocks — salon OWNERS/managers about admin relief, never clients about looks.
-const TESTIMONIALS = [
-  { quote: 'The front desk used to spend all morning on the phone fixing appointment times. Now clients book on our link and it is confirmed — the chaos is gone.', name: 'Priya Sharma', role: 'Owner', company: 'Glow Studio, Mumbai' },
-  { quote: 'Taking an advance at booking almost ended our no-shows. Fewer empty chairs, fewer wasted slots for the team.', name: 'Ritu Malhotra', role: 'Salon Manager', company: 'Blush Salon, Delhi' },
-  { quote: 'Automatic WhatsApp reminders mean clients actually turn up on time. Our stylists love the calmer day.', name: 'Anjali Nair', role: 'Founder', company: 'Radiance Beauty, Kochi' },
-  { quote: 'Clients book their facials and colour without waiting for us to reply on WhatsApp. Setup took one evening.', name: 'Kavya Reddy', role: 'Owner', company: 'Velvet Salon, Hyderabad' },
-  { quote: 'One calendar for the whole salon means no two clients booked into the same chair by mistake.', name: 'Neha Kapoor', role: 'Director', company: 'Bloom Studio, Pune' },
-  { quote: 'A pretty booking page, 0% commission on Pro, and payments straight to our account. It just works.', name: 'Sana Khan', role: 'Owner', company: 'Aura Beauty Bar, Bengaluru' },
-];
+// Real, consented hosts only (data/testimonials.js). Invented quotes removed 2026-12-10.
+const TESTIMONIALS = pickTestimonials(['Creative Lead'], 6);
 
 // Two stacked before/after lists.
 const OLD_WAY = [
@@ -153,7 +146,7 @@ const FAQ = [
   { q: 'Can clients book appointments online?', a: 'Yes. A client opens your booking link, chooses a service such as a haircut, facial or colour, picks a convenient time and confirms — no calls or waiting for the desk to reply.' },
   { q: 'Can I take an advance payment to cut no-shows?', a: 'Yes. Collect a booking amount or the full price upfront through Razorpay — UPI, cards or netbanking — when the client books. Taking an advance is the simplest way to reduce no-shows.' },
   { q: 'Can I share my booking link on Instagram?', a: 'Yes. Your link works anywhere — put it in your Instagram bio, on WhatsApp, on Google or on your storefront. One link handles all your appointment requests.' },
-  { q: 'Can I manage multiple stylists and services?', a: 'Yes. Create as many services as you need — hair, skin, nails, makeup, spa — each with its own duration, price and availability, and manage every appointment from one calendar.' },
+  { q: 'Can I manage multiple stylists and services?', a: 'Not in parallel yet. Meeticulous is built for one bookable calendar per account: services on one account share a single calendar, so two stylists cannot be booked for the same slot, and bookings are not assigned to a team member. You can create as many services as you need — hair, skin, nails, makeup, spa — each with its own duration, fee and availability. Until team scheduling ships, each stylist can run their own account and booking link.' },
   { q: 'Do I need any technical knowledge?', a: 'No. Setup takes minutes and needs no technical skills. You add your services and slots, and your booking page is ready to share — your clients need nothing more than the link.' },
   { q: 'Does every appointment get a GST invoice?', a: 'Meeticulous issues a GST invoice for its own platform fee; you invoice your own service. Payouts go to your bank once KYC is complete.' },
   { q: 'Is there a free plan?', a: 'Yes. The Starter plan is free forever — an online booking page, unlimited services and bookings, UPI payments, and 24-hour and 1-hour reminders — with a 9% commission per paid appointment. Pro takes appointment commission to 0% and adds WhatsApp automation and growth tools.' },
@@ -451,10 +444,10 @@ export default function SalonPage() {
         <div className="mx-auto max-w-5xl">
           <div className="mx-auto max-w-2xl text-center">
             <Reveal as="h2" className="font-heading text-3xl font-black leading-tight tracking-tight sm:text-5xl">
-              Salons that swapped the <span style={{ color: 'var(--ca-accent)' }}>phone for a link.</span>
+              Hosts who swapped the <span style={{ color: 'var(--ca-accent)' }}>phone for a link.</span>
             </Reveal>
             <Reveal as="p" delay={0.06} className="mt-3 text-base text-neutral-500">
-              How salons book more appointments and cut the admin with Meeticulous.
+              How hosts book more appointments and cut the admin with Meeticulous.
             </Reveal>
           </div>
           <div className="mx-auto mt-8 max-w-4xl divide-y divide-black/10">

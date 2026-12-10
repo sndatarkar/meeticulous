@@ -15,7 +15,7 @@ import {
 import Seo from '../components/common/Seo';
 import Reveal from '../components/home/Reveal';
 import { ogCard } from '../config/ogImages';
-import { SITE_URL, collectionPageJsonLd, breadcrumbJsonLd } from '../utils/seo';
+import { SITE_URL, collectionPageJsonLd, breadcrumbJsonLd, marketingEntityJsonLd } from '../utils/seo';
 import { CATEGORIES } from '../data/solutionProfessions';
 import ProfessionCategories from '../components/solutions/ProfessionCategories';
 import SolutionsHeroVisual from '../components/solutions/SolutionsHeroVisual';
@@ -54,6 +54,8 @@ export default function Solutions() {
         jsonLd={[
           collectionPageJsonLd({ name: TITLE, description: DESCRIPTION, url: '/solutions', items: jsonLdItems }),
           breadcrumbJsonLd({ items: [{ name: 'Home', path: '/' }, { name: 'Solutions', path: '/solutions' }] }),
+          // Directory page: brand entity only, no reviewed-by byline.
+          marketingEntityJsonLd('/solutions', { byline: false }),
         ]}
       />
 
