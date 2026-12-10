@@ -19,7 +19,7 @@ const USE_ROWS = [
 const Privacy = () => (
   <LegalLayout
     title="Privacy Policy"
-    updated="28 November 2026"
+    updated="10 December 2026"
     current="/privacy"
     description="How Meeticulous collects, uses, and protects your data under India's DPDP Act 2023 and GDPR. Read our full privacy policy."
     intro={
@@ -70,8 +70,9 @@ const Privacy = () => (
       <p><strong>Cookies and similar technologies:</strong> see Section 8.</p>
       <p className="font-medium text-ink pt-1">2.3 Data from third parties</p>
       <p><strong>Payment data:</strong> when you pay, our payment processor <strong>Razorpay</strong> collects and processes your card, UPI, netbanking, or wallet details. We do <strong>not</strong> receive or store your full payment instrument details. We only receive a transaction reference (e.g. a Razorpay payment ID), the amount, and the payment status. See Section 6.</p>
-      <p><strong>Google Calendar (Hosts only):</strong> if a host connects Google Calendar, we receive OAuth access and refresh tokens to read availability and create calendar events / meeting links on the host's behalf. We use these tokens only to provide the calendar and meeting-scheduling features.</p>
+      <p><strong>Google Calendar (Hosts only):</strong> if a host connects Google Calendar, we receive OAuth access and refresh tokens to check free/busy availability, read the calendar's timezone setting, and create, update, or cancel the calendar events / meeting links for the host's Meeticulous bookings. We use these tokens only to provide the calendar and meeting-scheduling features.</p>
       <p>Meeticulous's use and transfer of information received from Google APIs adheres to the <a href="https://developers.google.com/terms/api-services-user-data-policy" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">Google API Services User Data Policy</a>, including the Limited Use requirements. We do not use Google Calendar data for advertising, do not sell it, and do not transfer it to third parties except as necessary to provide the booking and scheduling features, to comply with applicable law, or as part of a merger or acquisition.</p>
+      <p>We do not use Google user data to develop, improve, or train generalised artificial intelligence or machine-learning models. No person at Meeticulous reads this data unless the host has given us permission for a specific request (for example, a support issue), it is needed for security purposes such as investigating abuse, or it is required to comply with applicable law. Hosts can revoke Meeticulous's access at any time from their Google Account (Security &rarr; Third-party apps with account access) or by contacting us; once access is revoked the tokens stop working, and we delete the stored tokens when Google notifies us of the revocation or when the host asks us to.</p>
       <p><strong>Image storage:</strong> images you upload (profile, cover, product, and service images) are stored and served through <strong>Supabase Storage</strong>.</p>
       <p className="font-medium text-ink pt-1">2.4 Marketing &amp; contact data</p>
       <p>If you opt in, we maintain contact records (email, phone, name, contact type) to send campaigns and notifications. We track your email and WhatsApp opt-in/opt-out status and honour suppression requests.</p>
