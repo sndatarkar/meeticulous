@@ -53,9 +53,21 @@ export const AUTHOR = {
 // are the same man); anyone else keeps their own name with no borrowed profile
 // link or sameAs. No stored author → null (schema falls back to the Organization).
 const nameKey = (n) => String(n || '').toLowerCase().split(/[^a-z]+/).filter((w) => w.length > 1).join(' ');
+const oneAuthor = (name) => (nameKey(name) === nameKey(FOUNDER.name) ? AUTHOR : { name: String(name).trim() });
+
+// Co-authors who are Meeticulous hosts: credited with their own public host page
+// (real, verifiable). No sameAs — add one only once it's a verified identity.
+const HOST_COAUTHORS = {
+  'aastha nikhare': { id: 'https://meeticulous.com/aastha-nikhare#person', name: 'Aastha Nikhare', url: 'https://meeticulous.com/aastha-nikhare' },
+};
+
+// "A & B" stored author → an array of Persons (byline + schema list both). A single
+// name keeps the exact single-author behaviour above.
 export const blogAuthor = (name) => {
-  if (!String(name || '').trim()) return null;
-  return nameKey(name) === nameKey(FOUNDER.name) ? AUTHOR : { name: String(name).trim() };
+  const names = String(name || '').split(/\s+&\s+/).map((s) => s.trim()).filter(Boolean);
+  if (!names.length) return null;
+  if (names.length === 1) return oneAuthor(names[0]);
+  return names.map((n) => HOST_COAUTHORS[nameKey(n)] || oneAuthor(n));
 };
 
 // One colour theme per blog category. The post hero (+ bottom CTA band) use
@@ -83,6 +95,296 @@ export const CATEGORY_THEME = {
 export const themeFor = (category) => CATEGORY_THEME[category] || CATEGORY_THEME.News;
 
 export const BLOG_POSTS = [
+{
+  "slug": "get-started-with-meeticulous",
+  "title": "Get Started with Meeticulous: A Beginner's Setup Guide",
+  "date": "Dec 10, 2026",
+  "icons": [
+    "calendar",
+    "users",
+    "target"
+  ],
+  "author": "Shubham Datarkar & Aastha Nikhare",
+  "readMins": 11,
+  "category": "Guide",
+  "image": null,
+  "excerpt": "New to Meeticulous? Learn the key terms, set up your booking page, add your first paid service, open your calendar and take your first booking, step by step.",
+  "body": [
+    {
+      "p": "To get started with Meeticulous, sign in with Google at [Become a Host](/become-a-host), claim your link (meeticulous.com/your-name), add one service with a length and a price, and share that link with clients. Guests pick a free slot, pay at checkout and the booking lands in your dashboard. The free Starter plan needs no card, and KYC is only needed later, before payouts reach your bank."
+    },
+    {
+      "p": "This guide is for coaches, consultants, tutors, therapists, trainers and other solo professionals in India who sell their time. It explains what Meeticulous is, defines the words you will see in the dashboard, walks through your first bookable service, and shows how one real host page is set up. If you only want prices, the [pricing page](/pricing) has every plan detail."
+    },
+    {
+      "h2": "What is Meeticulous?"
+    },
+    {
+      "p": "Meeticulous is an appointment booking platform for independent professionals in India. You get one public page that lists your services, shows only the times you are actually free, collects payment through Razorpay when a guest books, and pays your share out to your bank. It replaces the usual back-and-forth of \"when are you free?\" messages, UPI screenshots and manual calendar entries with a single link."
+    },
+    {
+      "p": "There are two sides. Hosts publish services and take bookings. Guests book those services. A host signs in with Google (or LinkedIn where that option shows), so there is no password to create. A guest does not need an account at all: one is created automatically the first time they book, and they confirm it is them with a 6-digit code."
+    },
+    {
+      "h2": "Key Meeticulous terms, defined"
+    },
+    {
+      "p": "These are the words you will meet in the dashboard and in help articles. Each one is explained in a sentence so you can skim back here later."
+    },
+    {
+      "table": {
+        "head": [
+          "Term",
+          "What it means on Meeticulous"
+        ],
+        "rows": [
+          [
+            "Host",
+            "The professional who publishes services and takes bookings. Also called a creator."
+          ],
+          [
+            "Guest",
+            "The client who books. Guests sign in with their phone number and a one-time code, never a password."
+          ],
+          [
+            "Service",
+            "Anything bookable you offer: a session, a consult, a class or a review. Each has a title, duration, price and mode (online, in person or both)."
+          ],
+          [
+            "Booking link",
+            "Your public page at meeticulous.com/your-name. Usernames are 3 to 30 characters: lowercase letters, numbers and hyphens."
+          ],
+          [
+            "Availability",
+            "Your weekly working hours, buffer time between bookings and blocked dates. Guests only see slots inside these hours."
+          ],
+          [
+            "Platform Fee",
+            "A flat ₹10 (GST included) added to the guest's checkout on appointments of ₹300 or more. None on cheaper or free appointments."
+          ],
+          [
+            "KYC",
+            "Identity verification (PAN, bank details, address) that hosts complete so Razorpay can activate their payout account."
+          ],
+          [
+            "Payout",
+            "Your share of a paid booking, sent automatically to your bank after the session. There is no withdraw button."
+          ]
+        ]
+      }
+    },
+    {
+      "h2": "What can you do with Meeticulous?"
+    },
+    {
+      "p": "Most hosts start with appointments, then add more as they grow. Everything below is live on the platform today:"
+    },
+    {
+      "ul": [
+        "<b>Sell one-on-one sessions.</b> Paid services start at ₹100, or you can offer a free (₹0) service such as a discovery call. Starter allows up to 2 free services; Pro allows unlimited.",
+        "<b>Take payment at booking.</b> Guests pay through Razorpay's checkout when they book, so a paid slot is confirmed only once the money has gone through.",
+        "<b>Avoid double bookings.</b> Connect Google Calendar and your busy times are removed from your open slots, while every confirmed booking is written to your calendar.",
+        "<b>Sell beyond appointments.</b> Digital products, courses and memberships sit in the same dashboard under Catalog, next to your services.",
+        "<b>Collect reviews.</b> Guests can leave a review after a completed booking, and reviews show on your public page."
+      ]
+    },
+    {
+      "h2": "What should you put on Meeticulous first?"
+    },
+    {
+      "p": "You do not need to move your whole practice on day one. A good first service has these five traits:"
+    },
+    {
+      "ul": [
+        "<b>It already sells.</b> Pick the session clients ask you for most. Example: a 30-minute career consultation you already do over WhatsApp.",
+        "<b>It has a fixed length.</b> Bookable slots come from the duration, so a clear 30 or 60 minutes works better than \"as long as it takes\".",
+        "<b>It has one clear price.</b> One price per service keeps checkout simple. Make a second service for a longer or premium version.",
+        "<b>It is easy to explain in one line.</b> \"Line-by-line resume review for your target role\" beats \"career help\".",
+        "<b>It can run online or at one address.</b> Online services need no setup; in-person services need a location or map link on your profile before they save."
+      ]
+    },
+    {
+      "h2": "How to set up Meeticulous: your first booking in 7 steps"
+    },
+    {
+      "p": "The whole setup takes three short onboarding screens, then a few minutes in the dashboard. Here is the exact order, with the button names you will see."
+    },
+    {
+      "steps": [
+        "<b>Sign in with Google.</b> Go to [Become a Host](/become-a-host) and choose Continue with Google. Your Google account is your login, so there is no password or email-verification step.",
+        "<b>Claim your page.</b> On the Your page screen, confirm your link (meeticulous.com/your-name), add a photo and pick your profession, then tap Claim my link or Looks good.",
+        "<b>Add your first service.</b> On the First service screen, give it a name, choose a length (15, 30, 45 or 60 minutes), set a price and pick Online, In person or Both. Tap Publish my page. You can choose I'll add a service later instead.",
+        "<b>Share your link from the You're live screen.</b> Copy your link or use the WhatsApp, Facebook, LinkedIn and Instagram buttons. Optional extras here: booking alerts on WhatsApp and a cover photo. Then tap Go to my dashboard.",
+        "<b>Set your availability.</b> In the dashboard, open Availability. Set working hours per weekday, add buffer time between bookings and block dates you are away. Any weekday you leave empty counts as closed once you save custom hours.",
+        "<b>Connect Google Calendar (optional, recommended).</b> Busy times on your primary Google calendar disappear from your open slots (Meeticulous reads them through Google's [free/busy API](https://developers.google.com/workspace/calendar/api/v3/reference/freebusy/query)), and each confirmed booking is added as an event.",
+        "<b>Finish KYC.</b> Open Settings, then Verification, and add your PAN, bank details and registered address. You can take bookings without it, but payouts only reach your bank once Razorpay activates your payout account. Details: [KYC and verification](/help/docs/kyc-and-verification)."
+      ]
+    },
+    {
+      "info": {
+        "title": "You start on Starter automatically",
+        "text": "There is no plan screen during onboarding. Every new host begins on the free Starter plan and can switch to Pro any time from Plan & billing in the dashboard."
+      }
+    },
+    {
+      "h2": "What happens when a guest books you?"
+    },
+    {
+      "p": "Your first booking follows the same path every time. The guest opens your link, picks a service, chooses a date and time from your open slots, enters their details and confirms with a 6-digit code. For a paid service they pay at checkout; for a free service the booking confirms straight away. You see it under Bookings, and if Google Calendar is connected it appears there too."
+    },
+    {
+      "p": "After the session, your share is held until 24 hours after the session ends (sooner if the guest marks it complete), then sent to your bank through Razorpay Route, Razorpay's split-payment product that supports holding a transfer until a set time ([Razorpay Route transfer docs](https://razorpay.com/docs/api/payments/route/create-transfers-payments/)). If your KYC is not done yet, your earnings keep adding up and are paid once your payout account is active. The full walkthrough is in [getting paid](/help/docs/getting-paid)."
+    },
+    {
+      "info": {
+        "title": "Testing your own page",
+        "text": "You cannot book your own service from your host account; the system blocks it. To test the guest flow, open your link from a different phone number."
+      }
+    },
+    {
+      "h2": "A real setup: how Aastha Nikhare's host page is configured"
+    },
+    {
+      "p": "Aastha Nikhare, a co-author of this guide, is a developer in Nagpur and a member of the Meeticulous product team who also runs her own host page at [meeticulous.com/aastha-nikhare](/aastha-nikhare). Her page is a useful worked example because it uses most of the setup steps above. Here is how it is configured, taken from her public page:"
+    },
+    {
+      "table": {
+        "head": [
+          "Service",
+          "Length · price · mode"
+        ],
+        "rows": [
+          [
+            "Code review",
+            "30 min · free (₹0) · online"
+          ],
+          [
+            "Resume + Portfolio Review",
+            "30 min · ₹699 · online"
+          ],
+          [
+            "Career Guidance Session",
+            "30 min · ₹1,000 · online"
+          ],
+          [
+            "Mock Interview",
+            "60 min · ₹1,499 · online"
+          ],
+          [
+            "System Design Session",
+            "60 min · ₹1,999 · online"
+          ]
+        ]
+      }
+    },
+    {
+      "ul": [
+        "<b>A free entry point, then paid steps up.</b> One free 30-minute code review sits alongside four paid sessions that rise from ₹699 to ₹1,999.",
+        "<b>Two lengths only.</b> Short reviews run 30 minutes; interview and design practice run 60 minutes.",
+        "<b>Weekday hours with a buffer.</b> Her availability is Monday to Friday, 9:00 to 17:00 IST, weekends closed, with a 30-minute buffer between bookings.",
+        "<b>Calendar connected, profile verified.</b> Her Google Calendar is connected and her page shows as verified. She is on the Pro plan."
+      ]
+    },
+    {
+      "p": "The pattern is easy to copy: one free or low-price service that answers \"is this person worth my time?\", and a short ladder of paid sessions for clients who are ready."
+    },
+    {
+      "h2": "Starter or Pro: which plan should you start on?"
+    },
+    {
+      "p": "Start on Starter. It costs ₹0, so you only pay when you earn. Move to Pro once commission on your bookings costs more than the subscription. On Pro yearly, that crossover is about ₹1,111 a month in appointment bookings."
+    },
+    {
+      "table": {
+        "head": [
+          "",
+          "Starter",
+          "Pro"
+        ],
+        "rows": [
+          [
+            "Price",
+            "₹0",
+            "₹199/month or ₹1,199/year, GST included"
+          ],
+          [
+            "Meeticulous platform commission on appointments",
+            "9% per paid booking",
+            "0%, no monthly limit"
+          ],
+          [
+            "Commission on products, courses and memberships",
+            "12%",
+            "4%"
+          ],
+          [
+            "Free (₹0) services",
+            "Up to 2",
+            "Unlimited"
+          ]
+        ]
+      }
+    },
+    {
+      "p": "On both plans, Razorpay's own payment-gateway fee applies separately, and statutory TDS or TCS may be withheld where the law requires it. Your Earnings statement shows the full breakdown for every booking."
+    },
+    {
+      "h2": "Tips for your first week on Meeticulous"
+    },
+    {
+      "ul": [
+        "<b>Write the description before you save.</b> A new service goes live as soon as you save it; there is no draft state.",
+        "<b>Add FAQs and inclusions to each service.</b> They answer the questions guests would otherwise send you on WhatsApp.",
+        "<b>Do KYC on day one.</b> Bookings do not need it, but your first payout waits for it. Enter PAN and bank details exactly as they appear officially.",
+        "<b>Put your link everywhere clients already look.</b> Instagram bio, WhatsApp Business profile, email signature and your Google Business Profile.",
+        "<b>Ask your first clients for a review.</b> Reviews on your page do more for the next booking than any copy you write. Our guide on [how to ask customers for reviews](/blog/how-to-ask-customers-for-reviews) has message templates."
+      ]
+    },
+    {
+      "h2": "Where to go next"
+    },
+    {
+      "ul": [
+        "<b>See the full flow:</b> [how Meeticulous works](/how-it-works) for hosts and guests.",
+        "<b>Compare plans:</b> the [pricing page](/pricing) has every limit and fee.",
+        "<b>Fill your calendar:</b> [how to get clients](/blog/how-to-get-clients) ranks 7 channels for solo professionals in India.",
+        "<b>Browse help articles:</b> the help docs cover services, availability, payouts and KYC in detail."
+      ]
+    },
+    {
+      "faq": [
+        {
+          "q": "Is Meeticulous free to start?",
+          "a": "Yes. Every new host starts on the Starter plan, which costs ₹0 a month. On Starter, Meeticulous takes a 9% platform commission per paid appointment booking. Pro costs ₹199 a month or ₹1,199 a year (GST included) and charges 0% Meeticulous platform commission on appointments."
+        },
+        {
+          "q": "Do I need a password to sign up as a host?",
+          "a": "No. Hosts sign in to Meeticulous with Google, or LinkedIn where that option is shown. There is no separate password and no email-verification step."
+        },
+        {
+          "q": "Do I need KYC before I can take bookings?",
+          "a": "No. A Meeticulous host can onboard, publish services and take bookings without KYC. KYC (PAN, bank details and address) is needed only before payouts can reach the host's bank account."
+        },
+        {
+          "q": "When do Meeticulous hosts get paid?",
+          "a": "Payouts on Meeticulous are automatic through Razorpay. The host's share of a paid booking is held until 24 hours after the session ends, or sooner if the guest marks it complete, and is then sent to the host's bank once KYC is done and the payout account is active."
+        },
+        {
+          "q": "Do guests need an account to book?",
+          "a": "No. A guest account on Meeticulous is created automatically during the first booking. Guests confirm their identity with a 6-digit code and never set a password."
+        },
+        {
+          "q": "What does a guest pay on top of the service price?",
+          "a": "On Meeticulous appointments of ₹300 or more, the guest pays a flat ₹10 Platform Fee, GST included. There is no Platform Fee on appointments under ₹300, free services, products, courses or memberships."
+        },
+        {
+          "q": "Can I sync Meeticulous with Google Calendar?",
+          "a": "Yes, on every plan. Connecting Google Calendar removes your busy times from your Meeticulous booking slots and writes each confirmed booking to your primary Google calendar as an event."
+        }
+      ]
+    }
+  ]
+},
 {
   "slug": "how-to-get-clients-as-a-consultant",
   "title": "How to Get Clients as a Consultant in India: 12 Ways",
@@ -774,7 +1076,7 @@ export const BLOG_POSTS = [
       "h2": "Where does Meeticulous fit in?"
     },
     {
-      "p": "If you already take bookings, keeping your products on the same page means one link in your bio and one link in your broadcast. With [Meeticulous digital products](/features/digital-products), buyers pay by UPI or card through Razorpay. Starter is free with a 9% platform commission. Pro is ₹199 a month or ₹1,199 a year, with 4% on products. Buyers pay a ₹10 Platform Fee, GST included."
+      "p": "If you already take bookings, keeping your products on the same page means one link in your bio and one link in your broadcast. With [Meeticulous digital products](/features/digital-products), buyers pay by UPI or card through Razorpay. Starter is free, with a 12% platform commission on products. Pro is ₹199 a month or ₹1,199 a year, with 4% on products. Buyers pay the listed price; the ₹10 Platform Fee applies to appointment bookings only."
     },
     {
       "faq": [
@@ -1114,7 +1416,7 @@ export const BLOG_POSTS = [
       "h2": "Where Meeticulous fits"
     },
     {
-      "p": "[Meeticulous](/for/architects) gives you one booking page for paid site visits and consultations. The client picks a time, pays by UPI or card through Razorpay, and gets WhatsApp and email reminders. Starter is free with a 9% Meeticulous platform commission. Pro is ₹199 a month or ₹1,199 a year with 0% commission on appointments and 4% on products, courses and memberships. Guests pay a ₹10 Platform Fee, GST included. See [pricing](/pricing) for details."
+      "p": "[Meeticulous](/for/architects) gives you one booking page for paid site visits and consultations. The client picks a time, pays by UPI or card through Razorpay, and gets WhatsApp and email reminders. Starter is free, with a 9% Meeticulous platform commission on appointments and 12% on products, courses and memberships. Pro is ₹199 a month or ₹1,199 a year with 0% commission on appointments and 4% on products, courses and memberships. Guests pay a ₹10 Platform Fee, GST included. See [pricing](/pricing) for details."
     },
     {
       "h2": "Frequently asked questions"
@@ -1320,7 +1622,7 @@ export const BLOG_POSTS = [
       "h2": "Make booking and paying the easy part"
     },
     {
-      "p": "Once someone says yes, do not lose them in \"which time suits you?\" messages and a UPI screenshot hunt. Send one link where they pick a slot and pay. That is what [Meeticulous for business consultants](/for/business-consultant) and coaches does: the client books, pays by UPI or card through Razorpay, and gets WhatsApp and email reminders. Starter is free with a 9% Meeticulous platform commission. Pro is ₹199 a month or ₹1,199 a year with 0% commission on appointments and 4% on products, courses and memberships. Clients pay a ₹10 Platform Fee, GST included."
+      "p": "Once someone says yes, do not lose them in \"which time suits you?\" messages and a UPI screenshot hunt. Send one link where they pick a slot and pay. That is what [Meeticulous for business consultants](/for/business-consultant) and coaches does: the client books, pays by UPI or card through Razorpay, and gets WhatsApp and email reminders. Starter is free, with a 9% Meeticulous platform commission on appointments and 12% on products, courses and memberships. Pro is ₹199 a month or ₹1,199 a year with 0% commission on appointments and 4% on products, courses and memberships. Clients pay a ₹10 Platform Fee, GST included."
     },
     {
       "p": "If one-on-one sessions are your plan, our guide on [how to become a paid mentor](/blog/how-to-become-paid-mentor) covers setting up mentoring as a service."
@@ -1795,7 +2097,7 @@ export const BLOG_POSTS = [
       "p": "For the paid discovery call. Meeticulous gives you one booking link where a business owner picks a slot, pays by UPI or card through Razorpay, and gets WhatsApp and email reminders. No back and forth on timings, and the call is paid before it starts."
     },
     {
-      "p": "Starter is free with a 9% Meeticulous platform commission. Pro is ₹199 a month or ₹1,199 a year with 0% Meeticulous platform commission on appointments, and 4% on digital products, courses and memberships. Guests pay a ₹10 Platform Fee, GST included. See [pricing](/pricing)."
+      "p": "Starter is free, with a 9% Meeticulous platform commission on appointments and 12% on products, courses and memberships. Pro is ₹199 a month or ₹1,199 a year with 0% Meeticulous platform commission on appointments, and 4% on digital products, courses and memberships. Guests pay a ₹10 Platform Fee, GST included. See [pricing](/pricing)."
     },
     {
       "p": "If you build sites for clinics or salons, you can also point them to a [booking page with online payments](/features/payments) instead of building a booking system from scratch."
@@ -2021,7 +2323,7 @@ export const BLOG_POSTS = [
       "p": "For the paid strategy call. Meeticulous gives you one booking link where a business owner picks a slot, pays by UPI or card through Razorpay, and gets WhatsApp and email reminders, so the call actually happens."
     },
     {
-      "p": "Starter is free with a 9% Meeticulous platform commission on bookings. Pro is ₹199 a month or ₹1,199 a year with 0% Meeticulous platform commission on appointments, and 4% on digital products, courses and memberships if you also sell, say, an audit template. Guests pay a ₹10 Platform Fee, GST included. Details are on the [pricing page](/pricing)."
+      "p": "Starter is free, with a 9% Meeticulous platform commission on appointments and 12% on products, courses and memberships. Pro is ₹199 a month or ₹1,199 a year with 0% Meeticulous platform commission on appointments, and 4% on digital products, courses and memberships if you also sell, say, an audit template. Guests pay a ₹10 Platform Fee, GST included. Details are on the [pricing page](/pricing)."
     },
     {
       "faq": [
@@ -2417,7 +2719,7 @@ export const BLOG_POSTS = [
       "p": "Many freelancers start with a paid discovery call or a fixed first session: a 30-minute brand review, a website audit, a makeup trial. [Meeticulous](/pricing) gives you one booking link where the client picks a time and pays by UPI or card through Razorpay, and both of you get WhatsApp and email reminders."
     },
     {
-      "p": "Starter is free with a 9% Meeticulous platform commission. Pro is ₹199 a month or ₹1,199 a year, with 0% commission on appointments and 4% on products, courses and memberships. Guests pay a ₹10 Platform Fee, GST included. If you sell templates or presets as well, they can go on the same page."
+      "p": "Starter is free, with a 9% Meeticulous platform commission on appointments and 12% on products, courses and memberships. Pro is ₹199 a month or ₹1,199 a year, with 0% commission on appointments and 4% on products, courses and memberships. Guests pay a ₹10 Platform Fee, GST included. If you sell templates or presets as well, they can go on the same page."
     },
     {
       "h2": "Frequently asked questions"
@@ -2624,7 +2926,7 @@ export const BLOG_POSTS = [
       "p": "If you take bookings on Meeticulous, you can sell [digital products, courses and memberships](/features/digital-products) from the same page where clients book sessions. The buyer pays by UPI or card through Razorpay and gets the product without you sending anything by hand."
     },
     {
-      "p": "On the free Starter plan, Meeticulous takes a 9% platform commission. Pro costs ₹199 a month or ₹1,199 a year, with 0% commission on appointments and 4% on products, courses and memberships. Using the example above, 20 copies at ₹299 is ₹5,980: 9% on Starter is ₹538.20, and 4% on Pro is ₹239.20 plus the Pro subscription. Full details are on the [pricing page](/pricing)."
+      "p": "On the free Starter plan, Meeticulous takes a 9% platform commission on appointments and 12% on products, courses and memberships. Pro costs ₹199 a month or ₹1,199 a year, with 0% commission on appointments and 4% on products, courses and memberships. Using the example above, 20 copies at ₹299 is ₹5,980: 12% on Starter is ₹717.60, and 4% on Pro is ₹239.20 plus the Pro subscription. Full details are on the [pricing page](/pricing)."
     },
     {
       "faq": [
@@ -2646,7 +2948,7 @@ export const BLOG_POSTS = [
         },
         {
           "q": "Can I sell a digital product next to my sessions?",
-          "a": "Yes. On Meeticulous you can list products, courses and memberships on your booking page. Starter takes 9% commission; Pro takes 4% on these sales."
+          "a": "Yes. On Meeticulous you can list products, courses and memberships on your booking page. Starter takes 12% commission; Pro takes 4% on these sales."
         }
       ]
     },
@@ -3294,7 +3596,7 @@ export const BLOG_POSTS = [
       "p": "If you already take bookings, the simplest place for a product is the same page clients already visit. On [Meeticulous](/features/digital-products), a host can list products, courses and memberships beside their sessions, and buyers pay by UPI or card through Razorpay."
     },
     {
-      "p": "On the free Starter plan, Meeticulous takes a 9% platform commission. On Pro (₹199 a month or ₹1,199 a year) it is 0% on appointments and 4% on products, courses and memberships. Buyers pay a ₹10 platform fee, GST included. Full details are on the [pricing page](/pricing)."
+      "p": "On the free Starter plan, Meeticulous takes a 9% platform commission on appointments and 12% on products, courses and memberships. On Pro (₹199 a month or ₹1,199 a year) it is 0% on appointments and 4% on products, courses and memberships. Buyers pay the listed price; the ₹10 Platform Fee applies to appointment bookings only. Full details are on the [pricing page](/pricing)."
     },
     {
       "p": "If a term here was new to you, our [glossary](/glossary) explains it in one line."
@@ -3547,7 +3849,7 @@ export const BLOG_POSTS = [
       "h2": "Where to list your first product"
     },
     {
-      "p": "Put it where your clients already come to book you. On [Meeticulous](/features/digital-products), a host can list products, courses and memberships on the same page as their sessions, and buyers pay by UPI or card. Pro is ₹199 a month or ₹1,199 a year, with 4% commission on products, courses and memberships. Starter is free with a 9% platform commission. Details are on the [pricing page](/pricing)."
+      "p": "Put it where your clients already come to book you. On [Meeticulous](/features/digital-products), a host can list products, courses and memberships on the same page as their sessions, and buyers pay by UPI or card. Pro is ₹199 a month or ₹1,199 a year, with 4% commission on products, courses and memberships. Starter is free with a 12% platform commission on products, courses and memberships. Details are on the [pricing page](/pricing)."
     },
     {
       "faq": [
@@ -3664,8 +3966,8 @@ export const BLOG_POSTS = [
           ],
           [
             "Meeticulous Starter",
-            "Free plan, 9% platform commission",
-            "₹44.91",
+            "Free plan, 12% platform commission on products",
+            "₹59.88",
             "Yes, via Razorpay",
             "Yes"
           ],
@@ -3765,13 +4067,13 @@ export const BLOG_POSTS = [
     },
     {
       "ul": [
-        "Starter: free, with a 9% Meeticulous platform commission.",
+        "Starter: free, with a 9% Meeticulous platform commission on appointments and 12% on products, courses and memberships.",
         "Pro: ₹199 a month or ₹1,199 a year. 0% commission on appointments, 4% on products, courses and memberships.",
-        "Buyers pay a ₹10 Platform Fee, GST included."
+        "Products carry no buyer fee. The ₹10 Platform Fee, GST included, applies to appointment bookings only."
       ]
     },
     {
-      "p": "When does Pro pay for itself on product sales alone? Pro saves you 5 percentage points (9% minus 4%). ₹199 divided by 5% is ₹3,980. So past roughly ₹4,000 of product sales a month, monthly Pro is cheaper than Starter. On the yearly plan, ₹1,199 works out to about ₹100 a month, and the break-even drops to about ₹2,000."
+      "p": "When does Pro pay for itself on product sales alone? Pro saves you 8 percentage points (12% minus 4%). ₹199 divided by 8% is about ₹2,490. So past roughly ₹2,500 of product sales a month, monthly Pro is cheaper than Starter. On the yearly plan, ₹1,199 works out to about ₹100 a month, and the break-even drops to about ₹1,250."
     },
     {
       "info": {
@@ -3820,7 +4122,7 @@ export const BLOG_POSTS = [
         },
         {
           "q": "What does Meeticulous charge on digital products?",
-          "a": "On Starter, which is free, the Meeticulous platform commission is 9%. On Pro, at ₹199 a month or ₹1,199 a year, it is 4% on products, courses and memberships. Buyers pay a ₹10 Platform Fee, GST included."
+          "a": "On Starter, which is free, the Meeticulous platform commission is 12% on products, courses and memberships. On Pro, at ₹199 a month or ₹1,199 a year, it is 4% on products, courses and memberships. Buyers pay the listed price; the ₹10 Platform Fee applies to appointment bookings only."
         }
       ]
     },
@@ -15741,7 +16043,7 @@ export const BLOG_POSTS = [
       ]
     },
     {
-      "p": "When you are ready, you do not need a separate store. [Meeticulous](/features/digital-products) lets you list a digital product on the same page where clients book your time, with UPI checkout and automatic delivery. Starter is free with a 9% commission; Pro is ₹199 a month with 4% on products. See [pricing](/pricing) for the details, or go back to the [digital products guide](/blog/digital-products) for the bigger picture."
+      "p": "When you are ready, you do not need a separate store. [Meeticulous](/features/digital-products) lets you list a digital product on the same page where clients book your time, with UPI checkout and automatic delivery. Starter is free with a 12% commission on products; Pro is ₹199 a month with 4% on products. See [pricing](/pricing) for the details, or go back to the [digital products guide](/blog/digital-products) for the bigger picture."
     },
     {
       "faq": [

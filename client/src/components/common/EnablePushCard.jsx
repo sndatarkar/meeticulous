@@ -3,7 +3,31 @@
 // installed app) · not asked → Enable · on → Turn off · blocked → how to unblock.
 // Renders nothing when the flag is off or the browser can't do push.
 import { BellRing, Share, SquarePlus } from 'lucide-react';
+import { useEffect, useState } from 'react';
 import usePushState from '../../hooks/usePushState';
+import { useFeatures } from '../../context/FeatureContext';
+import { getMarketingOptIn, setMarketingOptIn } from '../../utils/push';
+
+// "Offers & tips" switch (marketing push). Hidden until marketing_push is ON
+// (strict: FeatureContext fails open). Saves straight away; reverts on failure.
+export function OffersSwitch() {
+  const on = useFeatures().flags.marketing_push === true;
+  const [checked, setChecked] = useState(null); // null = loading
+  useEffect(() => { if (on) getMarketingOptIn().then(setChecked); }, [on]);
+  if (!on || checked === null) return null;
+  const toggle = async (e) => {
+    const next = e.target.checked;
+    setChecked(next);
+    if (!(await setMarketingOptIn(next))) setChecked(!next);
+  };
+  return (
+    <label className="mt-switch mt-3">
+      <input type="checkbox" checked={checked} onChange={toggle} />
+      <span className="mt-switch__track" aria-hidden="true" />
+      Offers &amp; tips from Meeticulous (max 1 a day)
+    </label>
+  );
+}
 
 // Add-to-Home-Screen steps (iPhone only pushes to the installed app). Shared with PushPrompt.
 export const IosInstallSteps = () => (
@@ -50,6 +74,7 @@ export default function EnablePushCard() {
           </div>
           <button type="button" onClick={turnOff} className="mt-btn mt-btn--ghost mt-btn--s">Turn off</button>
         </div>
+        <OffersSwitch />
       </Card>
     );
   }
