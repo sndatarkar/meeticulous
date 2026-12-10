@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import useAppearance from '../../hooks/useAppearance';
+import useSwipeClose from '../../hooks/useSwipeClose';
 import useLiveNotifications from '../../hooks/useLiveNotifications';
 import { isHost, routeRole } from '../../utils/roleRoutes';
 import { getNotifications, markAllNotificationsRead, markNotificationRead, getGuestBookings } from '../../services/api';
@@ -534,6 +535,7 @@ const Navbar = ({ compact = false }) => {
   const compactNavbar = compact || /^\/[^/]+\/products?\/[^/]+(?:\/checkout)?\/*$/i.test(location.pathname);
 
   const [menuOpen,    setMenuOpen]    = useState(false);
+  const menuSwipe = useSwipeClose(() => setMenuOpen(false)); // swipe the drawer right to close
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [notifOpen,   setNotifOpen]   = useState(false);
   const [signInOpen,  setSignInOpen]  = useState(false);
@@ -958,6 +960,8 @@ const Navbar = ({ compact = false }) => {
             <div
               id="mobile-menu"
               className="fixed top-[57px] right-0 bottom-0 z-50 flex w-[82%] max-w-xs flex-col overflow-y-auto overscroll-contain bg-white pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))] shadow-2xl md:hidden"
+              style={menuSwipe.style}
+              {...menuSwipe.handlers}
               data-lenis-prevent
               aria-label="Mobile navigation"
             >
