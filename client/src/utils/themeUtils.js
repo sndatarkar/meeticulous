@@ -218,11 +218,14 @@ export const shadeHex = (hex, amount) => {
  */
 export const applyProfileTheme = (element, color) => {
   if (!element || !color) return;
+  const light = shadeHex(color, 0.88);
+  const inkOnLight = getContrastRatio(color, light) >= 4.5 ? color : shadeHex(color, -0.55);
   element.style.setProperty('--profile-accent', color);
   element.style.setProperty('--profile-accent-text', getContrastColor(color));
   element.style.setProperty('--profile-accent-hover', shadeHex(color, -0.12));
-  element.style.setProperty('--profile-accent-light', shadeHex(color, 0.88));
+  element.style.setProperty('--profile-accent-light', light);
   element.style.setProperty('--profile-accent-dark', shadeHex(color, -0.3));
+  element.style.setProperty('--profile-accent-ink', inkOnLight);
 };
 
 /**
