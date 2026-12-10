@@ -17,8 +17,8 @@
 // IMAGES: intentional EMPTY ImgSlot placeholders with descriptive aria-label.
 //
 // HONESTY (medical): scheduling + payment tool, not a medical-records or advice
-// product. No treatment/outcome claims; testimonials are labelled placeholders from
-// clinic STAFF about admin; trust facts emphasise payment security + India data
+// product. No treatment/outcome claims; testimonials are
+// real, consented Meeticulous hosts (data/testimonials.js); trust facts emphasise payment security + India data
 // residency + DPDP; JSON-LD has NO aggregateRating.
 //
 // A11Y: single <h1>, ordered headings, real <button>/<a>, aria-labels on the
@@ -32,7 +32,7 @@ import IconArt from '../../components/common/IconArt';
 import { Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
-  ArrowRight, Check, X, Plus, Star,
+  ArrowRight, Check, X, Plus,
   CalendarCheck, LayoutDashboard, BellRing, Stethoscope,
   Landmark,Droplet, Syringe, Zap, Sparkles, Video,
   BadgePercent, Lock, ShieldCheck, Share2,
@@ -51,6 +51,7 @@ import OperatorCredit from '../../components/common/OperatorCredit';
 import PageGuides from '../../components/common/PageGuides';
 import PageByline from '../../components/common/PageByline';
 import ForFaqIntro from '../../components/common/ForFaqIntro';
+import { pickTestimonials } from '../../data/testimonials';
 
 const START = '/become-a-host';
 const START_PRO = '/become-a-host?plan=premium'; // Go Pro carries plan intent (B9)
@@ -105,13 +106,8 @@ const METRICS = [
   { v: 'GST', l: 'Clear on fees' },
 ];
 
-// Placeholder testimonials — clinic STAFF about admin, never patients about treatment.
-const TESTIMONIALS = [
-  { quote: 'Our front desk used to spend the day on the phone rescheduling. Patients now book skin consults on our link and it is confirmed — the admin load dropped sharply.', name: 'Dr. Ananya Sharma', role: 'Dermatologist', company: 'Clear Skin Clinic, Mumbai' },
-  { quote: 'Automatic WhatsApp reminders cut our no-shows noticeably. Fewer empty consultation slots across the week.', name: 'Rahul Verma', role: 'Clinic Manager', company: 'DermaCare, Delhi' },
-  { quote: 'Collecting the consultation fee upfront, with a GST invoice each time, cleaned up our billing completely.', name: 'Dr. Meera Nair', role: 'Consultant Dermatologist', company: 'SkinWorks, Kochi' },
-  { quote: 'Patients book laser follow-ups without calling the desk. Setup took an afternoon for the whole clinic.', name: 'Priya Reddy', role: 'Practice Coordinator', company: 'Glow Skin, Hyderabad' },
-];
+// Real, consented hosts only (data/testimonials.js). Invented quotes removed 2026-12-10.
+const TESTIMONIALS = pickTestimonials(['Physiotherapist'], 4);
 
 // Before/after toggle content.
 const COMPARE = {
@@ -485,14 +481,13 @@ export default function Dermatologists() {
         <div className="mx-auto max-w-6xl">
           <div className="mx-auto max-w-2xl text-center">
             <Reveal as="h2" className="font-heading text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">
-              Skin clinics that swapped the <span style={{ color: 'var(--ca-primary)' }}>phone for a link.</span>
+              Hosts who swapped the <span style={{ color: 'var(--ca-primary)' }}>phone for a link.</span>
             </Reveal>
           </div>
           <div className="mt-12 grid gap-5 sm:grid-cols-2">
             {TESTIMONIALS.map((t, i) => (
               <Reveal key={t.name} delay={(i % 2) * 0.06}>
                 <figure className={`flex h-full flex-col rounded-[16px] border p-6 ${i === 0 ? 'border-transparent text-white' : 'border-black/[0.08] bg-white'}`} style={i === 0 ? { background: 'var(--ca-primary)' } : undefined}>
-                  <div className="flex gap-0.5">{[0, 1, 2, 3, 4].map((s) => <Star key={s} size={15} style={{ color: i === 0 ? '#fff' : 'var(--ca-accent)', fill: i === 0 ? '#fff' : 'var(--ca-accent)' }} />)}</div>
                   <blockquote className={`mt-3 flex-1 text-sm leading-relaxed ${i === 0 ? 'text-white/95' : 'text-slate-700'}`}>&ldquo;{t.quote}&rdquo;</blockquote>
                   <figcaption className={`mt-4 flex items-center gap-3 border-t pt-4 ${i === 0 ? 'border-white/20' : 'border-black/5'}`}>
                     <span className="flex h-9 w-9 items-center justify-center rounded-full text-sm font-bold" style={i === 0 ? { background: 'rgba(255,255,255,0.18)', color: '#fff' } : { background: 'var(--ca-accent)', color: '#fff' }}>{t.name.replace('Dr. ', '').charAt(0)}</span>

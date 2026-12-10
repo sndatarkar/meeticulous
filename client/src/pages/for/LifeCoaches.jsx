@@ -17,8 +17,7 @@
 // IMAGES: intentional EMPTY ImgSlot placeholders with descriptive aria-label.
 //
 // HONESTY: scheduling + payment tool, not a coaching-outcomes product. Coaches are
-// NOT medical; testimonials are labelled placeholders from coaches/practice about
-// ADMIN relief (booking, no-shows, getting paid upfront) — never client life
+// NOT medical; testimonials are real, consented Meeticulous hosts (data/testimonials.js) — never client life
 // outcomes. Trust facts are verifiable; JSON-LD has NO aggregateRating.
 //
 // A11Y: single <h1>, ordered headings, real <button>/<a>, aria-labels on the
@@ -51,6 +50,7 @@ import OperatorCredit from '../../components/common/OperatorCredit';
 import PageGuides from '../../components/common/PageGuides';
 import PageByline from '../../components/common/PageByline';
 import ForFaqIntro from '../../components/common/ForFaqIntro';
+import { pickTestimonials } from '../../data/testimonials';
 
 const START = '/become-a-host';      // real host signup funnel
 const START_PRO = '/become-a-host?plan=premium'; // Go Pro carries plan intent (B9)
@@ -105,14 +105,8 @@ const METRICS = [
   { v: 'GST', l: 'Clear on fees', note: 'Meeticulous issues a GST invoice for its own platform fee; you invoice your own service.' },
 ];
 
-// Magazine pull-quotes — labelled placeholders about the SOFTWARE's admin benefit,
-// never coaching outcomes. First is the featured (larger) quote.
-const TESTIMONIALS = [
-  { quote: 'I used to lose clients in Instagram DMs trying to find a time. Now they book a paid session from my link and it is confirmed — I just show up and coach. It gave me my mornings back.', name: 'Ananya Menon', role: 'Life Coach', company: 'Bengaluru' },
-  { quote: 'Automatic reminders cut my no-shows to almost nothing. Fewer empty slots, fewer awkward follow-ups.', name: 'Rhea Kapoor', role: 'Wellness Coach', company: 'Mumbai' },
-  { quote: 'Taking the session fee upfront over UPI, with a GST invoice each time, made my practice feel like a real business.', name: 'Karan Malhotra', role: 'Mindset Coach', company: 'Delhi' },
-  { quote: 'Clients book their own sessions without waiting for me to reply. Setup took one evening.', name: 'Sneha Rao', role: 'Wellbeing Coach', company: 'Pune' },
-];
+// Real, consented hosts only (data/testimonials.js). Invented quotes removed 2026-12-10.
+const TESTIMONIALS = pickTestimonials(['Performance Marketeer', 'Salesforce Developer'], 4);
 
 // Before / after — a coach's day without vs with Meeticulous.
 const OLD_WAY = [
@@ -505,7 +499,7 @@ export default function LifeCoaches() {
               In their <span style={{ color: 'var(--ca-primary)' }}>own words.</span>
             </Reveal>
             <Reveal as="p" delay={0.06} className="mt-3 text-base text-neutral-500">
-              How coaches book more paid sessions and cut the admin with Meeticulous.
+              How hosts book more paid sessions and cut the admin with Meeticulous.
             </Reveal>
           </div>
           <div className="mt-14 space-y-12 sm:space-y-16">
