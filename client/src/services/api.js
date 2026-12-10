@@ -761,6 +761,7 @@ export const adminCampGet          = (id)       => API.get(`/admin/campaigns/${i
 export const adminCampRecipients   = (id)       => API.get(`/admin/campaigns/${id}/recipients`);
 export const adminCampUpdate       = (id, data) => API.put(`/admin/campaigns/${id}`, data);
 export const adminCampLaunch       = (id)       => API.post(`/admin/campaigns/${id}/launch`);
+export const adminCampTestPush     = (id, data = {}) => API.post(`/admin/campaigns/${id}/test-push`, data);
 // WhatsApp template registry (AiSensy approved templates + variable mapping)
 export const adminCampWaTemplates  = ()         => API.get('/admin/campaigns/wa-templates');
 export const adminCampWaCreate     = (data)     => API.post('/admin/campaigns/wa-templates', data);
