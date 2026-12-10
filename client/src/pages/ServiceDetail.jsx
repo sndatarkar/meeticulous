@@ -915,8 +915,11 @@ export default function ServiceDetail() {
   const hasDeliverables = (service.included_items?.length || 0) + (service.excluded_items?.length || 0) > 0;
 
   // Hero trust signals (derived from existing data — no schema change)
-  const rating      = avgRating || service.rating || 0;
-  const reviewCount = reviews?.length || service.total_reviews || 0;
+  // Real visible reviews only. services.rating / total_reviews are written by seed
+  // scripts alone (nothing maintains them), so falling back to them put seeded stars
+  // into the page and its aggregateRating JSON-LD (search readiness P0, 2026-12-10).
+  const rating      = (reviews?.length && avgRating) || 0;
+  const reviewCount = reviews?.length || 0;
   const bookings    = service.total_bookings || 0;
   // Bestseller heuristic: proven volume + high rating
   const isBestseller = bookings >= 10 && rating >= 4.5;
