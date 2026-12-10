@@ -44,7 +44,7 @@ exports.submitContact = async (req, res) => {
 
   try {
     await sendEmail({
-      to: SUPPORT_EMAIL,
+      to: SUPPORT_EMAIL, internal: true,
       subject: `[Contact] ${subject}`,
       html,
     });
