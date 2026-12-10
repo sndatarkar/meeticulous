@@ -5,6 +5,7 @@ import App from './App';
 import { AuthProvider } from './context/AuthContext';
 import { FeatureProvider } from './context/FeatureContext';
 import installDomTranslateGuard from './utils/domTranslateGuard';
+import './utils/installPrompt'; // catch beforeinstallprompt before lazy chunks load
 import './index.css';
 
 // Must run before React renders: makes DOM removeChild/insertBefore tolerate the
