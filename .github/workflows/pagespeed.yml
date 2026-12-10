@@ -1,0 +1,65 @@
+name: PageSpeed (changed pages)
+
+# Daily PageSpeed Insights check of prod, ONLY for pages whose content changed since
+# the last run (plus home, pricing and one blog post as a bundle-wide canary).
+# The script is server/scripts/psiCheck.mjs; the last-seen page hashes live in the
+# Actions cache. Results land in the run summary; the job fails if a page is under
+# the gate. Soft-skips until the PSI_API_KEY secret exists.
+# Run on demand with specific pages: Actions → this workflow → Run → urls "/pricing /about".
+
+on:
+  schedule:
+    - cron: '30 22 * * *' # 04:00 IST, after the evening ship
+  workflow_dispatch:
+    inputs:
+      urls:
+        description: 'Space-separated paths to check (blank = changed pages)'
+        required: false
+        default: ''
+
+jobs:
+  psi:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check secret
+        id: gate
+        run: |
+          if [ -z "${{ secrets.PSI_API_KEY }}" ]; then
+            echo "run=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::PSI_API_KEY not set — skipping."
+          else
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@v4
+        if: steps.gate.outputs.run == 'true'
+        with:
+          sparse-checkout: server/scripts/psiCheck.mjs
+          sparse-checkout-cone-mode: false
+
+      - uses: actions/setup-node@v4
+        if: steps.gate.outputs.run == 'true'
+        with:
+          node-version: '22'
+
+      - uses: actions/cache/restore@v4
+        if: steps.gate.outputs.run == 'true'
+        with:
+          path: .psi-state.json
+          key: psi-state-${{ github.run_id }}
+          restore-keys: psi-state-
+
+      - name: Run PageSpeed check
+        if: steps.gate.outputs.run == 'true'
+        env:
+          PSI_API_KEY: ${{ secrets.PSI_API_KEY }}
+          URLS: ${{ inputs.urls }}
+        # URLS unquoted on purpose: split into one arg per path.
+        run: node server/scripts/psiCheck.mjs --state=.psi-state.json $URLS
+
+      - uses: actions/cache/save@v4
+        if: ${{ always() && steps.gate.outputs.run == 'true' && hashFiles('.psi-state.json') != '' }}
+        with:
+          path: .psi-state.json
+          key: psi-state-${{ github.run_id }}

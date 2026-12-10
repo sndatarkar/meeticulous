@@ -19,7 +19,7 @@ import { Link, useParams } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import Reveal from '../../components/home/Reveal';
 import {
-  ArrowRight, Check, X, Star, Plus,
+  ArrowRight, Check, X, Plus,
   CalendarCheck, Wallet, DoorOpen, BellRing, CalendarClock,
   FileCheck, Star as StarIcon, Compass,
 } from 'lucide-react';
@@ -44,6 +44,7 @@ import CreatorSections, { CreatorProfileMock } from './creatorSkin';
 import CoachSections, { GoalTrackerMock } from './coachSkin';
 import { V2Integrations, V2Pricing, V2About } from './v2Sections';
 import ForFaqIntro from '../../components/common/ForFaqIntro';
+import { pickTestimonials } from '../../data/testimonials';
 
 const ROUTE_START = '/become-a-host';
 const NAV = [
@@ -221,6 +222,8 @@ export default function ProfessionLandingV2() {
   if (!data) return null; // dispatcher only sends real v2 slugs here
 
   const { design, seo, hero, stats, flow, whatYouGet, beforeAfter, testimonials, faq, finalCta, madeFor, label } = data;
+  // Real, consented hosts only (data/testimonials.js); invented per-profession quotes removed 2026-12-10.
+  const shownTestimonials = testimonials?.length ? testimonials : pickTestimonials(data.testimonialRoles || [], 3);
   const canonical = `${SITE_URL}/for/${data.slug}`;
 
   const styleVars = {
@@ -347,7 +350,7 @@ export default function ProfessionLandingV2() {
 
       {/* Body sections: a page skin (design.skin) or the shared template. */}
       {Skin ? (
-        <Skin data={data} wrap={wrap} Counter={Counter} icons={{ get: GET_ICONS }} routeStart={ROUTE_START} />
+        <Skin data={{ ...data, testimonials: shownTestimonials }} wrap={wrap} Counter={Counter} icons={{ get: GET_ICONS }} routeStart={ROUTE_START} />
       ) : (
         <>
           {/* ════════ SERVICES (what you get + host-signup CTA) ════════ */}
@@ -426,11 +429,10 @@ export default function ProfessionLandingV2() {
           <section className="px-5 py-20 sm:px-8 lg:py-24" style={{ background: 'var(--v2-wash)' }}>
             <div className={`mx-auto ${wrap}`}>
               <div className="flex items-center gap-1.5">
-                {[0, 1, 2, 3, 4].map((i) => <Star key={i} size={16} className="fill-amber-400 text-amber-400" />)}
-                <span className="ml-2 font-heading text-sm font-bold">What hosts say</span>
+                <span className="font-heading text-sm font-bold">What hosts say</span>
               </div>
               <div className="mt-8 grid gap-5 md:grid-cols-3">
-                {testimonials.map((t, i) => (
+                {shownTestimonials.map((t, i) => (
                   <Reveal key={t.name} delay={i * 0.06} className="flex flex-col rounded-[14px] border border-black/5 bg-white p-6">
                     <p className="text-[14.5px] leading-relaxed text-black/70">“{t.quote}”</p>
                     <div className="mt-5 flex items-center gap-3">
