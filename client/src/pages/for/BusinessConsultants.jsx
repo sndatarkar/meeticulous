@@ -154,7 +154,7 @@ const FAQ = [
   { q: 'Can I share my booking link on LinkedIn and in proposals?', a: 'Yes. Your link works anywhere — put it in your proposal, email signature, website or LinkedIn. One link handles all your booking requests.' },
   { q: 'Can I collect consulting fees online?', a: 'Yes. Collect fees upfront through Razorpay — UPI, cards or netbanking — before the session.' },
   { q: 'Can I run virtual consultations?', a: 'Yes. Offer online sessions with automatic Google Meet links, or mark a service as in-person — or both. The client picks the mode that suits the engagement.' },
-  { q: 'Can I manage multiple services and a team?', a: 'Yes. Create as many services as you need — strategy, coaching, advisory, discovery calls — each with its own duration, fee and availability, and manage every client from one dashboard.' },
+  { q: 'Can I manage multiple services and a team?', a: 'Not in parallel yet. Meeticulous is built for one bookable calendar per account: services on one account share a single calendar, so two consultants cannot be booked for the same slot, and bookings are not assigned to a team member. You can create as many services as you need — strategy, coaching, advisory, discovery calls — each with its own duration, fee and availability. Until team scheduling ships, each consultant can run their own account and booking link.' },
   { q: 'Is there a free plan?', a: 'Yes. The Starter plan is free forever — an online booking page, unlimited services and bookings, UPI payments, and 24-hour and 1-hour reminders — with a 9% commission per paid appointment. Pro takes appointment commission to 0% and adds WhatsApp automation and growth tools.' },
 ];
 
