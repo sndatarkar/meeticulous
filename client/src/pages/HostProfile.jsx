@@ -529,12 +529,6 @@ const ProfileFeed = ({ host, onStatsChange }) => {
                   decoding="async"
                   className="hp-media-thumb-img"
                 />
-                <div className="hp-media-pills">
-                  <span className="hp-pill hp-media-type-pill">
-                    <MtComment size={13} />
-                    <span>{spaceName}</span>
-                  </span>
-                </div>
               </Link>
 
               <div className="hp-community-body-wrap">
@@ -548,6 +542,7 @@ const ProfileFeed = ({ host, onStatsChange }) => {
                   </span>
                   {/* One line: name + seal (and each collaborator + seal), time pinned right.
                       Collab posts use first names so both fit: "Shubham ✓ and Aastha ✓". */}
+                  <div className="hp-community-author-meta">
                   <div className="hp-community-author-names">
                     {[{ id: 'host', display_name: host?.name, is_verified: host?.is_verified, profile_url: null }, ...(post.collaborators || [])].map((p, i, all) => {
                       const first = String(p.display_name || '').trim().split(/\s+/)[0];
@@ -569,6 +564,9 @@ const ProfileFeed = ({ host, onStatsChange }) => {
                         </Fragment>
                       );
                     })}
+                  </div>
+                  {/* Space (category) under the name; it replaced the pill on the cover. */}
+                  <span className="hp-community-author-space">{spaceName}</span>
                   </div>
                   {dateText && <span className="hp-community-author-sub">{dateText}</span>}
                 </div>
