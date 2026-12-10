@@ -272,7 +272,7 @@ export default function StudioSections({ data, wrap, Counter, icons, routeStart 
       {/* ════════ TESTIMONIALS — framed client notes ════════ */}
       <section className="px-5 py-20 sm:px-8 lg:py-28" style={{ background: 'var(--v2-wash)' }}>
         <div className={`mx-auto ${wrap}`}>
-          <SectionHead title="From the studios" accent="already booked out." lead="What studio owners say." oneLine />
+          <SectionHead title="From the studios" accent="already booked out." lead="What hosts say." oneLine />
           <div className="mt-12 grid gap-5 md:grid-cols-3">
             {testimonials.map((t, i) => (
               <Reveal key={t.name} delay={i * 0.06} className="h-full">
