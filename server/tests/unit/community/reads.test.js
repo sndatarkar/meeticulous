@@ -291,3 +291,16 @@ describe('GET /me', () => {
     expect(r.headers['Cache-Control']).toBe('private, no-store');
   });
 });
+
+// services has thumbnail_url + type, not image_url + service_type (prod 2026-12-10: every
+// service / slot-drop post failed with 'column services.image_url does not exist').
+test('service embed selects only real services columns', async () => {
+  setup();
+  const REAL = ['id', 'title', 'description', 'duration', 'price', 'thumbnail_url', 'type', 'host_id'];
+  await store.getOwnedService(ME, 'svc-1');
+  const sel = callsOn('services').at(-1).ops.find((o) => o[0] === 'select')[1];
+  const cols = sel.split(',').map((c) => c.trim().split(':').pop());
+  expect(cols.filter((c) => !REAL.includes(c))).toEqual([]);
+  expect(sel).toMatch(/image_url:thumbnail_url/);
+  expect(sel).toMatch(/service_type:type/);
+});
