@@ -55,6 +55,7 @@ function setup({ posts = [], comments = [], banned = [] } = {}) {
     : { data: [{ id: ME, first_name: 'Asha', is_host: false }], error: null }));
   db.on('community_media', () => ({ data: [], error: null }));
   db.on('community_reactions', () => ({ data: [], error: null }));
+  db.on('community_post_embeds', () => ({ data: [], error: null }));
 }
 
 function call(handler, { user = null, query = {}, params = {} } = {}) {
@@ -137,6 +138,14 @@ describe('GET /feed', () => {
     const r = await call(ctrl.feed);
     expect(r.status).toBe(200);
     expect(r.body).toEqual({ items: [], next_cursor: null });
+  });
+
+  test('missing community_post_embeds table (no migration yet) still returns the feed', async () => {
+    setup({ posts: [row(1), row(2)] });
+    db.on('community_post_embeds', () => ({ data: null, error: { code: '42P01', message: 'relation "community_post_embeds" does not exist' } }));
+    const r = await call(ctrl.feed);
+    expect(r.status).toBe(200);
+    expect(r.body.items.map((i) => i.id)).toEqual([uuid(1), uuid(2)]);
   });
 });
 

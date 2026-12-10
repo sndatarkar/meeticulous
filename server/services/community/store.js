@@ -535,9 +535,17 @@ async function loadEmbedsByPost(postIds, profilesById) {
   const services = new Map();
   const slotDrops = new Map();
   if (!postIds.length) return { services, slotDrops };
-  const embeds = (await run(db('community_post_embeds')
-    .select('post_id, kind, position, service_id, slot_start')
-    .in('post_id', postIds).order('position'))) || [];
+  // Embeds are an add-on: a missing table (its migration not applied yet) must not take the
+  // whole feed / thread / crawler page down with it (prod 2026-12-10: feed empty, bots 404).
+  let embeds;
+  try {
+    embeds = (await run(db('community_post_embeds')
+      .select('post_id, kind, position, service_id, slot_start')
+      .in('post_id', postIds).order('position'))) || [];
+  } catch (e) {
+    if (e.code !== 'COMMUNITY_UNAVAILABLE') throw e;
+    return { services, slotDrops };
+  }
   if (!embeds.length) return { services, slotDrops };
 
   const svcIds = uniq(embeds.map((e) => e.service_id));
