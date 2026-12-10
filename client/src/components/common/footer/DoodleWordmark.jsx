@@ -3,7 +3,7 @@ import { DOODLES } from "./doodleArt";
 import "./doodleWordmark.css";
 
 /* Footer signature: "Meeticulous" in chalky dry-brush letters on the dark
-   footer, with four mascot images (client/public/home/footer1–4.png) living on
+   footer, with four mascot images (client/public/home/footer1–4.webp) living on
    the letters and pastel doodles drifting down behind them.
 
    Behaviour
@@ -25,28 +25,28 @@ const CREW = {
   // M — wide cap; the mascot is as wide as the letter, centred on its box
   0: {
     key: "m1",
-    src: "/home/footer1.png",
+    src: "/home/footer1.webp",
     line: "Booked solid. Literally.",
     style: { left: "-0.02em", bottom: "0.72em", width: "0.95em" },
   },
   // second "e"
   2: {
     key: "m2",
-    src: "/home/footer2.png",
+    src: "/home/footer2.webp",
     line: "Paid before class? Love it.",
     style: { left: "-0.1em", bottom: "0.6em", width: "0.74em" },
   },
   // first "u"
   6: {
     key: "m3",
-    src: "/home/footer3.png",
+    src: "/home/footer3.webp",
     line: "Reminder sent. Beep boop.",
     style: { left: "-0.1em", bottom: "0.58em", width: "0.74em" },
   },
   // second "u"
   9: {
     key: "m4",
-    src: "/home/footer4.png",
+    src: "/home/footer4.webp",
     line: "Wake me for the next booking.",
     style: { left: "-0.1em", bottom: "0.58em", width: "0.74em" },
   },
