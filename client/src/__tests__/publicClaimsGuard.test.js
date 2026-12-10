@@ -51,6 +51,8 @@ const RULES = [
 // (Topmate / tm: column) describe their product, not ours.
 const QUALIFIED_RULES = [
   { why: '"0% commission" must say "on Pro"', re: /\b0%\s+(\w+\s+){0,3}commission|\b0%\s+on\s+commission/i, ok: /\bPro\b|PREMIUM_PLAN|premium:|zero-commission-bet|The 0% commission bet/ },
+  // Search readiness P0 (2026-12-10): 4 blog posts said Starter takes 9% on digital products.
+  { why: 'Starter is 9% on appointments only; products, courses & memberships are 12%', re: /\b9%[^"`]{0,200}\b(products?|courses|memberships)\b|\b(products?|courses|memberships)\b[^"`]{0,200}\b9%/i, ok: /12%|PRODUCT_COMMISSION/ },
   { why: 'payouts are not instant: "Paid out after each session"', re: /paid (out )?instantly|instant payouts?|instant payment on purchase/i, ok: /Topmate|\btm:|advertises|lists instant payouts|If we paid out instantly/ },
 ];
 const QUALIFIED_ALSO = ['src/data/blogPosts.js', 'src/pages/compare/TopmateVsMeeticulous.jsx', 'src/pages/hostlab/'];
