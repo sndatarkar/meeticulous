@@ -255,8 +255,9 @@ export const faqsFrom = (body) =>
     .filter((f) => f && f.q && f.a);
 
 // ── Share row ───────────────────────────────────────────────────────
-const ShareRow = ({ title }) => {
-  const url = typeof window !== 'undefined' ? window.location.href : '';
+// `url` is the canonical (SITE_URL + path), never window.location: at prerender
+// time the page runs on localhost:4173, which got baked into every share link.
+export const ShareRow = ({ title, url }) => {
   const enc = encodeURIComponent(url);
   const encT = encodeURIComponent(title);
   const links = [
@@ -295,7 +296,12 @@ const ShareRow = ({ title }) => {
 
 // Byline: the founder links to his profile; any other stored author is plain text
 // (no borrowed profile link — blogAuthor in data/blogPosts.js, audit B-2).
-const AuthorLink = ({ author, className, style }) => (author?.url ? (
+// Co-authors (an array) render as "A & B", each linked the same way.
+const AuthorLink = ({ author, className, style }) => (Array.isArray(author) ? (
+  author.map((a, i) => (
+    <span key={a.name}>{i > 0 && <span style={style}> &amp; </span>}<AuthorLink author={a} className={className} style={style} /></span>
+  ))
+) : author?.url ? (
   <a href={author.url} target="_blank" rel="noopener noreferrer" className={className} style={style}>
     {author.name}
   </a>
@@ -535,7 +541,7 @@ const BlogPost = () => {
               <p className="text-sm" style={{ color: BODY_DIM }}>
                 by <AuthorLink author={blogAuthor(post.author)} className="font-semibold underline decoration-from-font underline-offset-2 transition-opacity hover:opacity-80" style={{ color: ACCENT }} />
               </p>
-              <ShareRow title={post.title} />
+              <ShareRow title={post.title} url={canonical} />
             </div>
 
             {/* Related reading — cluster-aware internal links (static, prerendered) */}

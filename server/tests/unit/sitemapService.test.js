@@ -70,6 +70,29 @@ describe('staticEntries', () => {
     const verified = raw.match(/^last_verified:\s*(\d{4}-\d{2}-\d{2})/m)[1];
     expect(byLoc['https://meeticulous.com/help/docs/what-is-meeticulous']).toBe(verified);
   });
+
+  // Readiness 2026-12-10: no deploy/build date. Each page carries its own source
+  // date from config/pageDates.json (exact route, else its App.jsx pattern).
+  test('marketing pages use their source date, not one shared deploy date', () => {
+    const dates = require('../../config/pageDates.json');
+    const byLoc = Object.fromEntries(staticEntries(SITE).map((e) => [e.loc, e.lastmod]));
+    expect(byLoc[`${SITE}/pricing`]).toBe(dates['/pricing']);
+    expect(byLoc[`${SITE}/for/lawyers`]).toBe(dates['/for/lawyers']);
+    expect(byLoc[`${SITE}/for/coaches`]).toBe(dates['/for/:profession']);
+    expect(byLoc[`${SITE}/glossary/no-show`]).toBe(dates['/glossary/:slug']);
+    // host-profile patterns are never in the map (they'd swallow /section/slug paths)
+    expect(Object.keys(dates).some((k) => k.startsWith('/:'))).toBe(false);
+  });
+  test('a page with no known date gets no <lastmod> rather than a made-up one', () => {
+    let mod;
+    jest.isolateModules(() => {
+      jest.doMock('../../config/pageDates.json', () => ({}));
+      mod = require('../../services/sitemapService');
+    });
+    const e = mod.staticEntries(SITE).find((x) => x.loc === `${SITE}/pricing`);
+    expect(e).not.toHaveProperty('lastmod');
+    jest.dontMock('../../config/pageDates.json');
+  });
 });
 
 describe('hostEntries', () => {

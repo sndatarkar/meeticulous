@@ -1,5 +1,5 @@
 import { describe, test, expect } from 'vitest';
-import { resolveServiceSeo, resolveProfileSeo, profileTabSeo, resolveBlogSeo, serviceGraphJsonLd, profileGraphJsonLd, productGraphJsonLd, articleGraphJsonLd, professionGraphJsonLd, comparisonGraphJsonLd, toolAppJsonLd, definedTermSetJsonLd, glossaryTermJsonLd, cityForSeo } from '../seo';
+import { resolveServiceSeo, resolveProfileSeo, profileTabSeo, resolveBlogSeo, serviceGraphJsonLd, profileGraphJsonLd, productGraphJsonLd, articleGraphJsonLd, professionGraphJsonLd, comparisonGraphJsonLd, toolAppJsonLd, definedTermSetJsonLd, glossaryTermJsonLd, cityForSeo, trimMeta, clipTitle } from '../seo';
 
 // Pull a graph member by @type (the graph order is an implementation detail).
 const node = (ld, type) => ld['@graph'].find((n) => n['@type'] === type);
@@ -514,6 +514,12 @@ describe('toolAppJsonLd — one @graph for /tools calculator pages', () => {
     const g2 = toolAppJsonLd({ siteUrl: SITE, ...base, faqs: [] });
     expect(typesOf(g2)).not.toContain('FAQPage');
   });
+
+  test('hub: null makes a top-level tool breadcrumb (Home → page)', () => {
+    const g = toolAppJsonLd({ siteUrl: SITE, ...base, hub: null });
+    const bc = g['@graph'].find((n) => n['@type'] === 'BreadcrumbList');
+    expect(bc.itemListElement.map((i) => [i.position, i.name])).toEqual([[1, 'Home'], [2, 'No-Show Cost Calculator']]);
+  });
 });
 
 describe('definedTermSetJsonLd — glossary index', () => {
@@ -565,5 +571,29 @@ describe('profileTabSeo (mirrors server resolveProfileTabMeta)', () => {
   });
   test('unknown tab adds nothing', () => {
     expect(profileTabSeo({ tab: 'services', host: { name: 'Jane', username: 'jane' } })).toEqual({});
+  });
+});
+
+describe('trimMeta / clipTitle', () => {
+  it('keeps decimals and abbreviations intact', () => {
+    expect(trimMeta('Costs ₹99.92 per month.')).toBe('Costs ₹99.92 per month.');
+    expect(trimMeta('Apps, e.g. GPay, work. Fine.')).toBe('Apps, e.g. GPay, work. Fine.');
+    const long = `Pro costs ₹99.92 a month. ${'Extra words here. '.repeat(12)}`;
+    expect(trimMeta(long).startsWith('Pro costs ₹99.92 a month.')).toBe(true);
+  });
+  const long = 'UPI (Unified Payments Interface) is India\'s instant, bank-to-bank payment system used by apps like PhonePe, Google Pay and Paytm. For a booking business it means guests pay in seconds.';
+  test('trims at a sentence boundary within 155 chars', () => {
+    const out = trimMeta(long);
+    expect(out.length).toBeLessThanOrEqual(155);
+    expect(out.endsWith('Paytm.')).toBe(true);
+  });
+  test('single long sentence cuts at a word with an ellipsis', () => {
+    const out = trimMeta('word '.repeat(60).trim());
+    expect(out.length).toBeLessThanOrEqual(155);
+    expect(out).toMatch(/word…$/);
+  });
+  test('short text unchanged; clipTitle caps at 65', () => {
+    expect(trimMeta('Short one.')).toBe('Short one.');
+    expect(clipTitle('x '.repeat(50)).length).toBeLessThanOrEqual(65);
   });
 });

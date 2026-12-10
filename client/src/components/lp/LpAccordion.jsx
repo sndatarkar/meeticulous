@@ -15,7 +15,7 @@ function Preview({ item }) {
       <div className="w-full max-w-xs overflow-hidden rounded-[16px] bg-white shadow-[0_20px_60px_-25px_rgba(26,26,26,0.4)]">
         <div className="h-24" style={{ background: `linear-gradient(135deg, ${accent}, color-mix(in srgb, ${accent} 55%, white))` }} />
         <div className="p-5">
-          <h4 className="font-heading text-lg font-bold text-ink">{preview.title}</h4>
+          <h3 className="font-heading text-lg font-bold text-ink">{preview.title}</h3>
           <p className="mt-1 text-sm text-neutral-500">{preview.meta}</p>
           <div className="mt-5 flex items-center justify-between">
             <span className="text-lg font-extrabold text-ink">{preview.price}</span>

@@ -25,8 +25,8 @@
 //   strictly as PRACTICE SCHEDULING for clients an advocate already works with —
 //   no acquisition/solicitation language — and one FAQ item states the BCI
 //   position candidly and points advocates to their own Bar Council guidance.
-//   Testimonials are labelled placeholder quotes from law-firm STAFF about ADMIN
-//   relief (consult booking, no-shows, upfront fees) — never case outcomes.
+//   Testimonials are real, consented Meeticulous hosts (data/testimonials.js)
+//   — never case outcomes.
 //   Trust facts are verifiable product facts. JSON-LD has NO aggregateRating.
 //
 // The legacy --ca-* CSS var names are kept (shared classNames depend on them);
@@ -41,7 +41,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
-  ArrowRight, Check, Plus, Minus, Star,
+  ArrowRight, Check, Plus, Minus,
   CalendarCheck, LayoutDashboard, Wallet, BellRing, Share2,
   Scale, FileText, Gavel, Landmark, ShieldCheck, Users, Briefcase, Building2,
   Lock, BadgePercent,
@@ -61,6 +61,7 @@ import OperatorCredit from '../../components/common/OperatorCredit';
 import PageGuides from '../../components/common/PageGuides';
 import PageByline from '../../components/common/PageByline';
 import ForFaqIntro from '../../components/common/ForFaqIntro';
+import { pickTestimonials } from '../../data/testimonials';
 
 const START = '/become-a-host';        // real host signup funnel
 const START_PRO = '/become-a-host?plan=premium'; // Go Pro carries plan intent (B9)
@@ -117,15 +118,8 @@ const METRICS = [
   { v: 'GST', l: 'Clear on fees', note: 'Meeticulous issues a GST invoice for its own platform fee; you invoice your own service.' },
 ];
 
-// Placeholder testimonials — law-firm STAFF about ADMIN relief, never case outcomes.
-const TESTIMONIALS = [
-  { quote: 'My office used to spend the morning on the phone fixing consultation times. Clients now pick a slot on my booking link and it is confirmed — the admin just disappeared.', name: 'Adv. Rohan Malhotra', role: 'Advocate, Delhi' },
-  { quote: 'Automatic WhatsApp reminders cut our no-shows sharply. Fewer wasted consultation hours across the chamber.', name: 'Adv. Meera Krishnan', role: 'Partner, Chennai' },
-  { quote: 'Collecting the consultation fee upfront over UPI, with a GST invoice generated automatically, cleaned up our billing.', name: 'Adv. Sameer Joshi', role: 'Advocate, Mumbai' },
-  { quote: 'Clients book their appointments without waiting for the office to call back. Setup took an evening.', name: 'Adv. Ananya Bose', role: 'Advocate, Kolkata' },
-  { quote: 'One clear diary for the whole practice means no two clients penciled into the same hour.', name: 'Adv. Vikram Rao', role: 'Managing Partner, Hyderabad' },
-  { quote: 'A calm, professional booking page for consultations, 0% commission on Pro, and payments straight to the practice account.', name: 'Adv. Neha Gupta', role: 'Advocate, Chandigarh' },
-];
+// Real, consented hosts only (data/testimonials.js). Invented quotes removed 2026-12-10.
+const TESTIMONIALS = pickTestimonials(['Performance Marketeer', 'Salesforce Developer'], 6);
 
 // Redlined comparison — the practice's day marked-up (old) vs the clean copy (new).
 const OLD_WAY = [
@@ -213,7 +207,7 @@ function TestimonialRoster() {
   return (
     <div className="mt-12 grid items-stretch gap-6 lg:grid-cols-[0.85fr_1.15fr]">
       {/* Roster */}
-      <div className="rounded-[14px] border border-black/[0.08] bg-white p-2" role="tablist" aria-label="Choose an advocate to read their words">
+      <div className="rounded-[14px] border border-black/[0.08] bg-white p-2" role="tablist" aria-label="Choose a host to read their words">
         {TESTIMONIALS.map((it, i) => {
           const on = i === active;
           return (
@@ -245,7 +239,6 @@ function TestimonialRoster() {
         <span aria-hidden className="absolute right-7 top-3 font-heading text-[7rem] leading-none" style={{ color: 'rgba(194,137,26,0.18)' }}>&rdquo;</span>
         <AnimatePresence mode="wait">
           <motion.div key={active} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.26 }}>
-            <div className="flex gap-0.5">{[0, 1, 2, 3, 4].map((s) => <Star key={s} size={15} style={{ color: 'var(--ca-accent)', fill: 'var(--ca-accent)' }} />)}</div>
             <blockquote className="relative mt-4 text-lg font-medium leading-relaxed text-[color:var(--ca-ink)] sm:text-xl">
               &ldquo;{t.quote}&rdquo;
             </blockquote>
@@ -548,10 +541,10 @@ export default function LawyersPage() {
         <div className="mx-auto max-w-6xl">
           <div className="mx-auto max-w-2xl text-center">
             <Reveal as="h2" delay={0.04} className="font-heading text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">
-              Practices that swapped the <span style={{ color: 'var(--ca-ink)' }}>phone for a link.</span>
+              Hosts who swapped the <span style={{ color: 'var(--ca-ink)' }}>phone for a link.</span>
             </Reveal>
             <Reveal as="p" delay={0.08} className="mt-4 text-base text-neutral-500">
-              Select an advocate to read how Meeticulous cut their admin. (Illustrative quotes.)
+              Select a host to read how Meeticulous cut their admin.
             </Reveal>
           </div>
           <Reveal delay={0.08}><TestimonialRoster /></Reveal>

@@ -2,7 +2,7 @@ import { useParams, Link } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
 import Seo from "../components/common/Seo";
 import PageByline from "../components/common/PageByline";
-import { SITE_URL, glossaryTermJsonLd } from "../utils/seo";
+import { SITE_URL, glossaryTermJsonLd, trimMeta } from "../utils/seo";
 import { glossaryBySlug, GLOSSARY } from "../data/glossaryData";
 import ErrorPage from "./ErrorPage";
 
@@ -31,7 +31,7 @@ const GlossaryTerm = () => {
     <div className="min-h-dvh bg-canvas text-ink">
       <Seo
         title={titleFor(entry.term)}
-        description={entry.def.length <= 160 ? entry.def : `${entry.def.slice(0, 157).trimEnd()}…`}
+        description={trimMeta(entry.def)}
         canonical={canonical}
         jsonLd={glossaryTermJsonLd({
           slug: entry.slug,

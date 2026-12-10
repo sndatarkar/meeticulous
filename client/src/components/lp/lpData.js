@@ -16,6 +16,7 @@ const TM = COMPETITORS.topmate;
 const inr = (n) => `₹${n.toLocaleString("en-IN")}`;
 const ROW = (label) => PLAN_MATRIX.flatMap((g) => g.rows).find((r) => r.label === label);
 const COMMISSION = ROW("Commission on appointments");
+const PRODUCT_COMMISSION = ROW("Commission on products, courses & memberships");
 // Free-plan limits as plans.js words them, e.g. "2 free services".
 const FREE_SERVICES = ROW("Free (₹0) services").free.tip.split(" — ")[0];
 // Monthly sales at which a flat Pro fee equals Topmate's 10% cut.
@@ -107,8 +108,10 @@ export const BENTO = [
    pricing page doesn't say (rendered neutral, never as an X).
    ──────────────────────────────────────────────────────────────────── */
 export const COMPARE_TM = [
-  { f: "Commission on your sales", bas: `${COMMISSION.premium} on ${PREMIUM_PLAN.name}, ${COMMISSION.free} on ${FREE_PLAN.name}`, tm: "10% of each sale", win: true },
-  { f: "Marketplace sales to new customers", bas: `Same as above`, tm: "20% of each sale", win: true },
+  { f: "Commission on 1:1 sessions", bas: `${COMMISSION.premium} on ${PREMIUM_PLAN.name}, ${COMMISSION.free} on ${FREE_PLAN.name}`, tm: "10% of each sale", win: true },
+  // Products are a trade-off, not a win: Pro is below Topmate's 10%, Starter is above it.
+  { f: "Commission on digital products, courses & memberships", bas: `${PRODUCT_COMMISSION.premium} on ${PREMIUM_PLAN.name}, ${PRODUCT_COMMISSION.free} on ${FREE_PLAN.name}`, tm: "10% of each sale", win: null },
+  { f: "Marketplace sales to new customers", bas: `Same rates as above`, tm: "20% of each sale", win: true },
   { f: "Pricing model", bas: `Flat ${PRICE_LINE} on ${PREMIUM_PLAN.name}`, tm: "No subscription, a cut of each sale", win: null },
   { f: "WhatsApp reminders", bas: `Yes, on ${PREMIUM_PLAN.name}`, tm: "Not listed", win: "unlisted" },
   { f: "Payments at booking", bas: "UPI and cards via Razorpay", tm: "Built in", win: null },
@@ -123,9 +126,9 @@ export const COMPARE_SOURCE = TM.source;
 
 /* ─── Block 7: FAQ (answer-first, facts only; feeds the FAQPage JSON-LD) ─── */
 export const FAQ = [
-  { q: "Is Meeticulous a good Topmate alternative?", a: `Yes, if you want to stop paying commission. Meeticulous takes ${COMMISSION.premium} commission on ${PREMIUM_PLAN.name} for a flat ${PRICE_LINE}, or ${COMMISSION.free} on the free ${FREE_PLAN.name} plan. Clients pay by UPI or card at booking. Topmate takes 10% of each sale, with no subscription.` },
-  { q: "How much commission does Topmate take?", a: `Topmate's pricing page lists 10% of each sale made through your profile or link, and 20% on marketplace sales to new customers (checked ${CHECKED_LABEL}). Meeticulous takes ${COMMISSION.free} on the free ${FREE_PLAN.name} plan and ${COMMISSION.premium} on ${PREMIUM_PLAN.name}.` },
-  { q: "When does Pro cost less than Topmate?", a: `Once you sell more than about ${inr(BREAKEVEN)} a month. At that point Topmate's 10% equals the flat ${PRICE_LINE} for ${PREMIUM_PLAN.name}, and every rupee above it costs you nothing extra in commission. Below that, the free ${FREE_PLAN.name} plan at ${COMMISSION.free} costs less than Topmate's 10%.` },
+  { q: "Is Meeticulous a good Topmate alternative?", a: `Yes, if most of your income is 1:1 sessions. Meeticulous takes ${COMMISSION.premium} commission on appointments on ${PREMIUM_PLAN.name} for a flat ${PRICE_LINE}, or ${COMMISSION.free} on the free ${FREE_PLAN.name} plan. Digital products, courses and memberships carry ${PRODUCT_COMMISSION.premium} on ${PREMIUM_PLAN.name} and ${PRODUCT_COMMISSION.free} on ${FREE_PLAN.name}. Clients pay by UPI or card at booking. Topmate takes 10% of each sale, with no subscription.` },
+  { q: "How much commission does Topmate take?", a: `Topmate's pricing page lists 10% of each sale made through your profile or link, and 20% on marketplace sales to new customers (checked ${CHECKED_LABEL}). Meeticulous takes ${COMMISSION.free} on appointments on the free ${FREE_PLAN.name} plan and ${COMMISSION.premium} on ${PREMIUM_PLAN.name}; on digital products, courses and memberships it is ${PRODUCT_COMMISSION.free} on ${FREE_PLAN.name} and ${PRODUCT_COMMISSION.premium} on ${PREMIUM_PLAN.name}.` },
+  { q: "When does Pro cost less than Topmate?", a: `For 1:1 sessions, once you sell more than about ${inr(BREAKEVEN)} a month. At that point Topmate's 10% equals the flat ${PRICE_LINE} for ${PREMIUM_PLAN.name}, and every rupee above it costs you nothing extra in commission. Below that, the free ${FREE_PLAN.name} plan at ${COMMISSION.free} costs less than Topmate's 10%.` },
   { q: "Are there any other fees on Meeticulous?", a: `Your client pays a flat ₹10 Platform Fee (GST included, appointments of ₹300+) on each paid booking. Separately, indicative payment gateway charges (~2%) and statutory TDS 0.1% (plus 0.5% TCS if GST-registered) apply on payout as Indian tax law requires. On a ₹1,000 booking on ${PREMIUM_PLAN.name}, indicative payout is ₹978.80.` },
   { q: "Can my clients pay by UPI, and do I get paid in rupees?", a: "Yes. Clients pay upfront by UPI or card through Razorpay, and your earnings settle to your Indian bank account in rupees after a one-time KYC. There's no foreign-currency conversion." },
   { q: "Do I get GST invoices automatically?", a: `Meeticulous issues a GST invoice for its own platform fee; you invoice your own service.` },
