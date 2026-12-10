@@ -14,7 +14,8 @@ import {
 import Seo from "../components/common/Seo";
 import Tooltip from "../components/common/Tooltip";
 import { ogCard } from "../config/ogImages";
-import { SITE_URL } from "../utils/seo";
+import { SITE_URL, marketingEntityJsonLd } from "../utils/seo";
+import PageByline from "../components/common/PageByline";
 import {
   PLAN_COLUMNS,
   PLAN_MATRIX,
@@ -133,7 +134,7 @@ export default function Pricing() {
         description={feeOnly ? "Simple, honest pricing for your booking page — scheduling, reminders and automation. Pro is ₹1,199 a year, GST included." : "Two plans, that's it. Starter is free forever — put your business online and start taking bookings. Pro turns those bookings into a business system. All prices include GST."}
         image={ogCard('pricing')}
         canonical={`${SITE_URL}/pricing`}
-        jsonLd={JSON_LD}
+        jsonLd={[JSON_LD, marketingEntityJsonLd("/pricing")]}
       />
 
       {/* ── Hero (cream ground) + plan cards overlapping it ───────────── */}
@@ -214,6 +215,8 @@ export default function Pricing() {
           </p>
         </div>
       </section>
+
+      <PageByline className="" />
 
       {/* ── Closing CTA (design-system maroon band) ───────────────────────────────── */}
       <section className="px-5 pb-24 pt-16 sm:px-8 lg:pt-20">
