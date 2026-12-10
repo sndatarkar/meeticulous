@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" width="640" height="360">
+  <!-- Flat Loop & Slot default thumbnail: Community -->
+  <rect width="640" height="360" fill="#FBF5F3"/>
+
+  <!-- Subtle architectural grid lines -->
+  <g fill="none" stroke="#F0E0DD" stroke-width="2.5">
+    <rect x="32" y="210" width="58" height="58" rx="14"/>
+    <rect x="104" y="210" width="58" height="58" rx="14"/>
+    <rect x="32" y="282" width="58" height="58" rx="14"/>
+    <rect x="478" y="28" width="58" height="58" rx="14"/>
+    <rect x="550" y="28" width="58" height="58" rx="14"/>
+    <rect x="550" y="100" width="58" height="58" rx="14"/>
+  </g>
+  <rect x="478" y="100" width="58" height="58" rx="14" fill="#FFE4EA"/>
+
+  <!-- Subtle Loop curve across top-right to bottom-left -->
+  <path d="M402 316 C474 282 524 260 554 232 C576 210 546 172 512 184 C476 196 462 248 474 286 C488 328 552 338 616 304" fill="none" stroke="#F4D7DC" stroke-width="22" stroke-linecap="round"/>
+
+  <!-- Secondary reply bubble (blush, back-right) -->
+  <path d="M320 146 H452 Q472 146 472 166 V228 Q472 248 452 248 H426 L440 272 L404 248 H320 Q300 248 300 228 V166 Q300 146 320 146 Z" fill="#FFE4EA" stroke="#E0506F" stroke-width="3.5" stroke-linejoin="round"/>
+  <rect x="326" y="178" width="104" height="9" rx="4.5" fill="#960D32"/>
+  <rect x="326" y="198" width="76" height="8" rx="4" fill="#E0506F"/>
+  <circle cx="442" cy="218" r="7" fill="#960D32"/>
+
+  <!-- Primary host dispatch bubble (white, front-left) -->
+  <path d="M188 86 H364 Q386 86 386 108 V186 Q386 208 364 208 H248 L210 236 L224 208 H188 Q166 208 166 186 V108 Q166 86 188 86 Z" fill="#FFFFFF" stroke="#960D32" stroke-width="4" stroke-linejoin="round"/>
+
+  <!-- Host avatar dot + text lines inside primary bubble -->
+  <circle cx="206" cy="126" r="15" fill="#960D32"/>
+  <circle cx="206" cy="126" r="5" fill="#FF9FB0"/>
+  <rect x="234" y="116" width="118" height="10" rx="5" fill="#2B0A14"/>
+  <rect x="234" y="134" width="84" height="7" rx="3.5" fill="#B39A96"/>
+  <rect x="192" y="160" width="160" height="8" rx="4" fill="#EBDCD9"/>
+  <rect x="192" y="178" width="118" height="8" rx="4" fill="#EBDCD9"/>
+
+  <!-- Floating pink spark dot -->
+  <circle cx="144" cy="116" r="7" fill="#FF9FB0"/>
+</svg>
