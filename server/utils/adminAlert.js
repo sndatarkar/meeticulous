@@ -112,7 +112,7 @@ async function adminAlert({ subject, lines = [], key, link, category = '', to: t
   let sentAny = false;
   for (const addr of to) {
     try {
-      await sendEmail({ to: addr, subject: `[Meeticulous] ${subject}`, html, text });
+      await sendEmail({ to: addr, subject: `[Meeticulous] ${subject}`, html, text, internal: true });
       sentAny = true;
     } catch (err) {
       logger.error({ event: 'admin_alert_failed', subject, to: addr, message: err.message });

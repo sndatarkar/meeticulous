@@ -49,5 +49,6 @@ it('removes a picked collaborator', async () => {
   await userEvent.type(screen.getByRole('searchbox'), 'x');
   await userEvent.click(await screen.findByRole('button', { name: /Ava/ }));
   await userEvent.click(screen.getByRole('button', { name: 'Remove Ava' }));
-  expect(screen.queryByText('Ava')).not.toBeInTheDocument();
+  // The chip is gone (Ava may reappear in the still-open results, as a row).
+  expect(screen.queryByRole('button', { name: 'Remove Ava' })).not.toBeInTheDocument();
 });

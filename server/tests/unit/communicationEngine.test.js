@@ -82,6 +82,7 @@ jest.mock('../../config/supabase', () => {
       then(resolve) {
         // terminal: used for .select() list reads
         if (table === 'email_templates') return resolve({ data: db.email_templates, error: null });
+        if (table === 'email_senders') return resolve({ data: db.email_senders || [], error: null });
         if (table === 'email_logs') {
           // queue read: status=queued and next_attempt_at<=now. staleQueueRead models a
           // read that raced another worker's claim (returns rows as they WERE: queued).
@@ -99,15 +100,21 @@ jest.mock('../../config/supabase', () => {
 });
 
 jest.mock('../../services/email/providers', () => ({
-  getProvider: () => ({ name: 'smtp', sendEmail: async () => (mockProviderState.success ? { success: true, id: 'm1' } : { success: false, error: 'smtp down' }) }),
+  // Name-aware: mockProviderState.down lists providers that fail; success:false fails all.
+  getProvider: (name = 'smtp') => ({ name, sendEmail: async (args) => {
+    (mockProviderState.calls ||= []).push({ provider: name, ...args });
+    const ok = mockProviderState.success && !(mockProviderState.down || []).includes(name);
+    return ok ? { success: true, id: 'm1' } : { success: false, error: name + ' down' };
+  } }),
 }));
 
 jest.mock('../../utils/adminAlert', () => ({ adminAlert: jest.fn() }));
 
 const engine = require('../../services/email/communicationEngine');
 const { adminAlert } = require('../../utils/adminAlert');
+const senderRegistry = require('../../services/email/senderRegistry');
 
-beforeEach(() => { db.email_logs = []; db.email_unsubscribes = []; db.notification_logs = []; db.staleQueueRead = false; mockProviderState = { success: true }; engine.clearCache(); adminAlert.mockClear(); });
+beforeEach(() => { db.email_logs = []; db.email_unsubscribes = []; db.notification_logs = []; db.staleQueueRead = false; db.email_senders = []; mockProviderState = { success: true }; engine.clearCache(); senderRegistry.clearCache(); adminAlert.mockClear(); });
 
 describe('communicationEngine.send', () => {
   test('queues a normal email (status queued, not yet sent)', async () => {
@@ -131,6 +138,28 @@ describe('communicationEngine.send', () => {
     const r = await engine.send({ event: 'BOOKING_OTP', to: 'a@x.test', immediate: true, data: { otp: '1' } });
     expect(r.status).toBe('queued');
     expect(db.email_logs[0].status).toBe('queued');
+  });
+
+  test('immediate OTP retries once on the other provider when the primary fails', async () => {
+    // Resend hit its daily quota (2026-12-10): the code must still reach the host.
+    db.email_senders = [{ sender_key: 'news', from_name: 'News', from_email: 'hello@news.x.test', provider: 'brevo', active: true }];
+    mockProviderState.down = ['smtp'];
+    const r = await engine.send({ event: 'BOOKING_OTP', to: 'a@x.test', immediate: true, data: { otp: '9' } });
+    expect(r.ok).toBe(true);
+    expect(r.status).toBe('sent');
+    const fb = mockProviderState.calls.find((c) => c.provider === 'brevo');
+    expect(fb.fromEmail).toBe('hello@news.x.test');
+    expect(fb.fromName).toBe('Meeticulous'); // keeps the original display name
+    expect(db.email_logs[0]).toMatchObject({ status: 'sent', provider: 'brevo' });
+    expect(db.email_logs[0].provider_response.primary_error).toBe('smtp down');
+  });
+
+  test('no fallback when the fallback sender is on the provider that just failed', async () => {
+    db.email_senders = [{ sender_key: 'news', from_email: 'hello@news.x.test', provider: 'smtp', active: true }];
+    mockProviderState.down = ['smtp'];
+    const r = await engine.send({ event: 'BOOKING_OTP', to: 'a@x.test', immediate: true, data: { otp: '9' } });
+    expect(r.status).toBe('queued');
+    expect(mockProviderState.calls).toHaveLength(1);
   });
 
   test('test send is marked TEST and delivered', async () => {
