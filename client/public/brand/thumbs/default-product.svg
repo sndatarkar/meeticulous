@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" width="640" height="360">
+  <!-- Flat Loop & Slot default thumbnail: Digital Products -->
+  <rect width="640" height="360" fill="#FBF5F3"/>
+
+  <!-- Subtle slot grid motif (top-left & bottom-right) -->
+  <g fill="none" stroke="#F0DFDC" stroke-width="2.5">
+    <rect x="28" y="28" width="60" height="60" rx="14"/>
+    <rect x="102" y="28" width="60" height="60" rx="14"/>
+    <rect x="28" y="102" width="60" height="60" rx="14"/>
+    <rect x="478" y="200" width="60" height="60" rx="14"/>
+    <rect x="552" y="200" width="60" height="60" rx="14"/>
+    <rect x="552" y="274" width="60" height="60" rx="14"/>
+  </g>
+  <rect x="478" y="274" width="60" height="60" rx="14" fill="#FFE4EA"/>
+
+  <!-- Signature Loop ribbon sweeping subtly behind focal artifact -->
+  <path d="M-24 276 C64 236 122 216 154 186 C176 164 146 126 112 138 C74 152 60 206 72 246 C86 290 152 302 216 266" fill="none" stroke="#F4D7DC" stroke-width="24" stroke-linecap="round"/>
+
+  <!-- Focal layered Playbook / Template sheet (flat, crisp border, zero gradient) -->
+  <rect x="244" y="92" width="168" height="196" rx="22" fill="#FFE4EA" stroke="#EBCFD4" stroke-width="3"/>
+  <rect x="228" y="76" width="168" height="196" rx="22" fill="#FFFFFF" stroke="#960D32" stroke-width="4"/>
+
+  <!-- Top maroon accent bar inside sheet -->
+  <path d="M250 78 H374 Q394 78 394 98 V106 H230 V98 Q230 78 250 78 Z" fill="#960D32"/>
+  <circle cx="252" cy="92" r="4.5" fill="#FF9FB0"/>
+  <circle cx="268" cy="92" r="4.5" fill="#E0506F"/>
+
+  <!-- Clean geometric document content marks -->
+  <rect x="254" y="128" width="64" height="10" rx="5" fill="#960D32"/>
+  <rect x="254" y="150" width="116" height="8" rx="4" fill="#EBDCD9"/>
+  <rect x="254" y="168" width="96" height="8" rx="4" fill="#EBDCD9"/>
+
+  <!-- Highlighted slot row inside sheet -->
+  <rect x="254" y="194" width="116" height="48" rx="12" fill="#FBF5F3" stroke="#EBDCD9" stroke-width="2.5"/>
+  <circle cx="276" cy="218" r="10" fill="#FF9FB0"/>
+  <rect x="296" y="210" width="56" height="7" rx="3.5" fill="#2B0A14"/>
+  <rect x="296" y="223" width="38" height="6" rx="3" fill="#B39A96"/>
+
+  <!-- Floating Loop & Slot download badge -->
+  <circle cx="394" cy="252" r="26" fill="#960D32" stroke="#FBF5F3" stroke-width="6"/>
+  <path d="M394 242 V258 M387 252 L394 259 L401 252" fill="none" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="408" cy="238" r="5" fill="#FF9FB0"/>
+</svg>

@@ -19,8 +19,8 @@
 // descriptive aria-label — drop real photography in later without touching layout.
 //
 // HONESTY: scheduling + payment tool, not a medical-records or advice product.
-// No treatment/outcome claims; testimonials are labelled placeholders about the
-// SOFTWARE's admin benefit, never a patient's recovery; trust facts emphasise
+// No treatment/outcome claims; testimonials are real, consented Meeticulous hosts (data/testimonials.js)
+// about the SOFTWARE's admin benefit, never a patient's recovery; trust facts emphasise
 // payment security + India data residency + DPDP; JSON-LD has NO self-serving
 // aggregateRating.
 //
@@ -36,7 +36,7 @@ import IconArt from '../../components/common/IconArt';
 import { Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
-  ArrowRight, Check, X, Plus, Star,
+  ArrowRight, Check, X, Plus,
   CalendarCheck, Wallet, BellRing, Activity,
   Landmark,TrendingUp, FileText,
   Dumbbell, Bone, PersonStanding, Footprints, Video,
@@ -56,6 +56,7 @@ import OperatorCredit from '../../components/common/OperatorCredit';
 import PageGuides from '../../components/common/PageGuides';
 import PageByline from '../../components/common/PageByline';
 import ForFaqIntro from '../../components/common/ForFaqIntro';
+import { pickTestimonials } from '../../data/testimonials';
 
 const START = '/become-a-host';      // real host signup funnel
 const START_PRO = '/become-a-host?plan=premium'; // Go Pro carries plan intent (B9)
@@ -110,14 +111,8 @@ const METRICS = [
   { v: 'GST', l: 'Clear on fees', note: 'Meeticulous issues a GST invoice for its own platform fee; you invoice your own service.' },
 ];
 
-// Placeholder testimonials — swap for real quotes when available.
-// About the SOFTWARE's admin benefit, never a patient's recovery.
-const TESTIMONIALS = [
-  { quote: 'Our reception used to spend the day rescheduling rehab sessions by phone. Patients now book on our link and it is confirmed — the admin has almost vanished, and no-shows dropped noticeably.', name: 'Dr. Rohan Kulkarni', role: 'Physiotherapist', company: 'MoveWell Rehab, Pune' },
-  { quote: 'Automatic reminders mean patients actually turn up for their sessions on time. A real relief for the team.', name: 'Divya Nair', role: 'Centre Manager', company: 'Rehab Plus, Kochi' },
-  { quote: 'Collecting the session fee upfront, with a GST invoice each time, cleaned up our billing completely.', name: 'Amit Sharma', role: 'Sports Physiotherapist', company: 'PeakForm Physio, Delhi' },
-  { quote: 'Package bookings for a recovery programme just work — patients book the whole plan and pay once.', name: 'Sneha Rao', role: 'Rehab Lead', company: 'Stride Physio, Bengaluru' },
-];
+// Real, consented hosts only (data/testimonials.js). Invented quotes removed 2026-12-10.
+const TESTIMONIALS = pickTestimonials(['Physiotherapist'], 4);
 
 // Split old-vs-new comparison.
 const OLD_WAY = [
@@ -526,14 +521,13 @@ export default function Physiotherapists() {
         <div className="mx-auto grid max-w-6xl items-center gap-12 lg:grid-cols-[0.85fr_1.15fr]">
           <div className="text-center lg:text-left">
             <Reveal as="h2" className="font-heading text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">
-              Loved by clinics that were <span style={{ color: 'var(--ca-primary)' }}>drowning in admin.</span>
+              Hosts who were <span style={{ color: 'var(--ca-primary)' }}>drowning in admin.</span>
             </Reveal>
             <Reveal as="p" delay={0.06} className="mt-4 text-base text-neutral-500">
-              How rehab centres book more sessions and cut the phone tag with Meeticulous.
+              How hosts book more sessions and cut the phone tag with Meeticulous.
             </Reveal>
             <Reveal delay={0.1} className="mt-6 flex items-center justify-center gap-1 lg:justify-start">
-              {[0, 1, 2, 3, 4].map((s) => <Star key={s} size={18} style={{ color: 'var(--ca-accent)', fill: 'var(--ca-accent)' }} />)}
-              <span className="ml-2 text-sm font-semibold text-neutral-500">Real practices, honest words</span>
+              <span className="ml-2 text-sm font-semibold text-neutral-500">Real hosts, their own words</span>
             </Reveal>
           </div>
           {/* two masked columns scrolling in opposite feel; pause on hover */}

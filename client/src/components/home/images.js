@@ -13,12 +13,13 @@ export const u = (id, w = 800, h = 1000) =>
   `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=${w}&h=${h}&q=80`;
 
 
-// Hero "5/5" social-proof faces. Self-hosted from client/public.
-// 80×80 webp (2× the 40px display) — was 128px PNG (PageSpeed image-delivery).
+// Hero social-proof faces: real, consented hosts from data/testimonials.js
+// (Dr. Yukta Bawankar, Ar. Pranav Kadoo, Mukesh Tidke). Generic faces and the
+// unsourced "5/5" rating were removed 2026-12-10 (search readiness P0).
 export const HERO_FACES = [
-  "/images/hero/face-1.webp",
-  "/images/hero/face-2.webp",
-  "/images/hero/face-3.webp",
+  "/images/testimonials/yukta-bawankar.webp",
+  "/images/testimonials/pranav-kadoo.webp",
+  "/images/testimonials/mukesh-tidke.webp",
 ];
 
 // "Who it's for" — Indian-looking professionals across roles
