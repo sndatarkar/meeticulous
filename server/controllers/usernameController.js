@@ -43,6 +43,9 @@ const resolveUsername = async (req, res) => {
   try {
     const result = await usernameService.resolve(req.params.slug);
     if (!result) return res.status(404).json({ found: false });
+    // CDN-only cache for a FOUND result (the edge middleware calls this on every profile
+    // hit). Never on the 404 — a brand-new username must not 404 for minutes — or errors.
+    res.set('CDN-Cache-Control', 'max-age=300');
     return res.json({
       found: true,
       current: result.currentUsername,

@@ -1026,7 +1026,7 @@ const ProductPurchase = ({ checkoutPage = false }) => {
             </nav>
             <div className="divide-y divide-rose-100 px-5 sm:px-6">
               <section id="product-about" className="scroll-mt-32 py-6">
-                <h2 className="font-heading text-2xl font-extrabold">Overview</h2>
+                <h2 className="font-heading text-2xl font-extrabold">About {product.title}</h2>
                 {/* Answer-first summary (AEO/GEO) — the data-built meta description. */}
                 <p className="mt-3 text-sm leading-relaxed text-neutral-700">{meta.description}</p>
                 {updated && <p className="mt-1 text-xs text-muted"><time dateTime={product.updated_at}>{updated}</time></p>}

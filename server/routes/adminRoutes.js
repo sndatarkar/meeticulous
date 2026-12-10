@@ -319,6 +319,7 @@ router.get('/campaigns/:id',               requireAdmin('campaigns.view'),   cam
 router.get('/campaigns/:id/recipients',    requireAdmin('campaigns.view'),   campaigns.campaignRecipients);
 router.put('/campaigns/:id',               requireAdmin('campaigns.manage'), campaigns.updateCampaign);
 router.post('/campaigns/:id/launch',       requireAdmin('campaigns.manage'), campaigns.launchCampaign);
+router.post('/campaigns/:id/test-push',    requireAdmin('campaigns.push'),   campaigns.testPush);
 
 // ── Financial ledger (P1) ──────────────────────────────────────
 const finance = require('../controllers/financeAdminController');
