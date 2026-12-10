@@ -91,3 +91,20 @@ test('a 404 from the community gate renders the NotFound page', async () => {
   await waitFor(() => expect(screen.queryAllByTestId('item-card')).toHaveLength(0));
   expect(await screen.findByText(/pulled a vanishing act/)).toBeTruthy(); // ErrorPage 404 title
 });
+
+test('a thread card uses the post layout: author on top, space + reply count, title link', async () => {
+  getFeed.mockResolvedValue({
+    items: [item('t', {
+      kind: 'thread', title: 'Feed ideas', body: 'Let us talk.', comment_count: 3,
+      space: { key: 'help', name: 'Help & Questions' }, url: '/community/t/feed-ideas',
+    })],
+    next_cursor: null,
+  });
+  renderFeed();
+  const card = await screen.findByTestId('item-card');
+  const text = card.textContent;
+  expect(text.indexOf('Asha')).toBeLessThan(text.indexOf('Feed ideas'));
+  expect(text).toMatch(/Thread · 3 replies/);
+  expect(screen.getByRole('link', { name: 'Feed ideas' })).toHaveAttribute('href', '/community/t/feed-ideas');
+  expect(screen.getByRole('link', { name: /help & questions/i })).toBeInTheDocument();
+});
