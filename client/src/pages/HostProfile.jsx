@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react';
+import { Fragment, useState, useEffect, useRef } from 'react';
 import { useParams, useNavigate, Navigate, Link } from 'react-router-dom';
 import { isVanitySlug, VANITY_TARGET } from '../config/vanityRedirects';
 import {
@@ -546,10 +546,31 @@ const ProfileFeed = ({ host, onStatsChange }) => {
                       getInitials(host?.name)
                     )}
                   </span>
-                  <div className="hp-community-author-meta">
-                    <span className="hp-community-author-name">{host?.name}</span>
-                    {dateText && <span className="hp-community-author-sub">{dateText}</span>}
+                  {/* One line: name + seal (and each collaborator + seal), time pinned right.
+                      Collab posts use first names so both fit: "Shubham ✓ and Aastha ✓". */}
+                  <div className="hp-community-author-names">
+                    {[{ id: 'host', display_name: host?.name, is_verified: host?.is_verified, profile_url: null }, ...(post.collaborators || [])].map((p, i, all) => {
+                      const first = String(p.display_name || '').trim().split(/\s+/)[0];
+                      // ALL-CAPS Google names ('AASTHA NIKHARE') read as shouting next to the host's.
+                      const nm = all.length > 1
+                        ? (first === first.toUpperCase() ? first.charAt(0) + first.slice(1).toLowerCase() : first)
+                        : p.display_name;
+                      return (
+                        <Fragment key={p.id || i}>
+                          {i > 0 && <span className="hp-community-author-and">{i === all.length - 1 ? 'and' : ','}</span>}
+                          <span className="hp-community-author-name">
+                            {p.profile_url ? <Link to={p.profile_url}>{nm}</Link> : nm}
+                            {p.is_verified && (
+                              <span className="hp-verified-icon" aria-label="Verified">
+                                <MtVerified size={13} />
+                              </span>
+                            )}
+                          </span>
+                        </Fragment>
+                      );
+                    })}
                   </div>
+                  {dateText && <span className="hp-community-author-sub">{dateText}</span>}
                 </div>
 
                 <h3 className="hp-community-title">
