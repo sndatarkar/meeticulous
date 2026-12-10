@@ -21,7 +21,7 @@ export default {
         "ink-brand": "#3D0514",
         surface: "#ffffff",
         // Meeticulous design system (design-system/tokens/colors.css). Literal hex so
-        // Tailwind's /opacity modifier works. Marigold = open time slots ONLY.
+        // Tailwind's /opacity modifier works. Marigold = highlight / attention only; open slots are pink-100/pink-300/maroon (rose/blush).
         maroon: { DEFAULT: "#960D32", dark: "#7A0A28", 50: "#FDF2F4", 100: "#FBE3E8", 200: "#F5C2CD", 300: "#EB93A6", 400: "#D65A79", 500: "#B8224C", 600: "#960D32", 700: "#7A0A28", 800: "#5C0820", 900: "#3D0516" },
         rose: { DEFAULT: "#E0506F", 400: "#E87A92", 500: "#E0506F", 600: "#C43A59", 700: "#A12A47" },
         pink: { DEFAULT: "#FF9FB0", 50: "#FFF7F9", 100: "#FFF1F4", 200: "#FFE4EA", 300: "#FFC9D3", 400: "#FF9FB0" },

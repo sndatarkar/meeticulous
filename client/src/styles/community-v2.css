@@ -441,13 +441,12 @@
   .mt-finale__mascot { animation: none; }
 }
 
-/* ── Off-ramp tints for open slots + sensitive-link badges ──────────────
-   Marigold is for open time only (BRAND_RULES); these two warm tints sit
-   between the kit's marigold-100 and white, and the ink between marigold-600
-   and -800, so they live here as named classes rather than as hex in JSX.
+/* ── Open-slot tint (soft rose, --status-open*) + sensitive-link badge ──
+   Open slots are rose/blush (BRAND_RULES, 2026-12-10); the sensitive-link
+   badge keeps its warm attention tint. Named classes rather than hex in JSX.
    Imported by PostEmbeds/LinkifiedText too, so host-profile cards get them. */
-.mt-c-open-tint { background-color: #FFF9EB; }
-.mt-c-open-ink  { color: #9A6700; }
+.mt-c-open-tint { background-color: var(--status-open); }
+.mt-c-open-ink  { color: var(--status-open-fg); }
 .mt-c-sensitive { background-color: #FFF5DA; color: #9A6700; }
 
 /* ── Collaborator picker: person chips + result rows with faces ──
