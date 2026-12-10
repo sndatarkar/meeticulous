@@ -162,7 +162,7 @@ export const firstSentence = (text) => {
 const clipSentences = (text, n) => {
   const t = String(text || '').replace(/\s+/g, ' ').trim();
   if (!t || n <= 0) return '';
-  const sentences = t.match(/[^.!?]+[.!?]+(?=\s|$)|[^.!?]+$/g) || [t];
+  const sentences = t.match(/.+?[.!?]+(?=\s|$)|.+$/g) || [t];
   let out = '';
   for (const raw of sentences) {
     const next = joinS(out, /[.!?…]$/.test(raw.trim()) ? raw.trim() : `${raw.trim()}.`);
@@ -174,7 +174,10 @@ const clipSentences = (text, n) => {
 // Meta description from free text: whole sentences that fit in 155 chars, else the
 // first sentence cut at a word boundary with a trailing "…". Never cuts mid-word.
 export const clipTitle = (text, n = 65) => clip(text, n);
-export const trimMeta = (text, n = 155) => clipSentences(text, n);
+export const trimMeta = (text, n = 155) => {
+  const t = String(text || '').replace(/\s+/g, ' ').trim();
+  return t.length <= n ? t : clipSentences(t, n);
+};
 // head (always) + flex (whole sentences, clipped to fit) + fillers (only to reach
 // DESC_MIN) + tail. A filler may be [long, short] alternatives: the first that
 // still fits is used, so one data-true sentence lands the 140–160 window. `flex`
