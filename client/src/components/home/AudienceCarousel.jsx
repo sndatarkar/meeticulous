@@ -66,11 +66,10 @@ const Body = ({ a, wide }) => (
       <p className={`mt-2 text-sm leading-relaxed text-ink sm:mt-3 sm:text-base ${wide ? "" : "mx-auto max-w-sm"}`}>{a.desc}</p>
       <Link
         to={a.learnMore}
-        aria-label={`Learn more about Meeticulous for ${a.title.toLowerCase()}`}
         className="relative mt-3 inline-flex items-center justify-center gap-2 rounded-full bg-[var(--audience-color)] px-4 py-1.5 text-xs font-semibold text-white hover:text-white hover:no-underline max-md:!min-h-0 max-md:after:absolute max-md:after:inset-x-0 max-md:after:-inset-y-2 max-sm:mx-auto max-sm:flex max-sm:w-fit sm:mt-5"
         style={{ "--audience-color": a.color }}
       >
-        Learn more <ArrowRight size={14} aria-hidden />
+        Learn more<span className="sr-only"> about Meeticulous for {a.title.toLowerCase()}</span> <ArrowRight size={14} aria-hidden />
       </Link>
     </div>
   </div>
