@@ -39,6 +39,7 @@ const PROFILE_THEME_VARS = [
   '--profile-accent-hover',
   '--profile-accent-light',
   '--profile-accent-dark',
+  '--profile-accent-ink', // set by applyProfileTheme once PR #600 lands
 ];
 
 // Production base for canonical/OG (Vercel env overrides the apex default).
@@ -84,7 +85,6 @@ const shortDate = (d) =>
   new Date(d).toLocaleDateString('en-IN', { month: 'short', day: 'numeric' });
 
 // Map the service type enum to a human label for the hero eyebrow.
-const TYPE_LABEL = { '1-on-1': '1:1 Session', group: 'Group Session', paid_dm: 'Priority DM' };
 
 const Stars = ({ avg, count, size = 'sm' }) => {
   const sz = size === 'lg' ? 'w-5 h-5' : 'w-4 h-4';
@@ -421,8 +421,9 @@ const usePreviewSlots = (hostId, serviceId) => {
 
   useEffect(() => {
     let cancelled = false;
+    setDays(null); // back to skeleton: no "no slots" flash / stale slots across services
     (async () => {
-      if (!hostId || !serviceId) { setDays([]); return; }
+      if (!hostId || !serviceId) return; // still loading the service; keep skeleton
       const found = [];
       const today = new Date(); today.setHours(0, 0, 0, 0);
       for (let i = 0; i < 7 && found.length < 2; i++) {
@@ -764,7 +765,7 @@ const BookingCard = ({
 
         {/* Trust indicators — crisp single-line bullets */}
         <ul className="sd-trust-list">
-          {vendor?.is_verified !== false && (
+          {vendor?.is_verified === true && (
             <li>
               <span className="sd-trust-ico"><MtVerifiedIcon size={16} /></span>
               <span>Verified host</span>
@@ -922,7 +923,7 @@ const MobileBookingScreen = ({
 
           {/* 4 concise 1-line trust bullets */}
           <ul className="sd-mobile-trust-list">
-            {vendor?.is_verified !== false && (
+            {vendor?.is_verified === true && (
               <li>
                 <span className="sd-trust-ico"><MtVerifiedIcon size={15} /></span>
                 <span>Verified host</span>
@@ -1014,7 +1015,7 @@ export default function ServiceDetail() {
   const previewSlotDays = usePreviewSlots(data?.vendor?.id, data?.service?.id);
 
   // Desktop sidebar polish: collapse the booking-card thumbnail once the reader
-  // scrolls past the hero (IntersectionObserver — no scroll handler), and honour
+  // scrolls past the top 5% of the page (passive scroll listener), and honour
   // reduced-motion by skipping the collapse transition.
   const heroEndRef = useRef(null);
   const [heroInView, setHeroInView] = useState(true);
@@ -1185,7 +1186,7 @@ export default function ServiceDetail() {
     { id: 'host', label: 'Host', heading: 'Host',
       node: (
         <>
-          <HostTab vendor={vendor} totalServices={totalServices} totalBookings={totalBookings} rating={rating} reviewCount={reviewCount} onBook={handleBookNow} />
+          <HostTab vendor={vendor} totalServices={totalServices} totalBookings={totalBookings} rating={rating} onBook={handleBookNow} />
           <AvailableSlotsPreview days={previewSlotDays} onViewAll={handleBookNow} />
           {vendor?.username && moreServices?.length > 0 && <MoreFromHost vendor={vendor} services={moreServices} />}
         </>

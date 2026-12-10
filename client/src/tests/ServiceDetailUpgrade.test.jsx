@@ -167,6 +167,15 @@ describe('ServiceDetail targeted sidebar, host & section nav upgrade', () => {
     expect(screen.queryByText('Auto Google Meet link')).toBeNull();
   });
 
+  it('never claims "Verified host" when is_verified is null/missing', async () => {
+    svcGetPublicByProfile.mockResolvedValue({
+      data: makePayload({ vendor: { is_verified: null } }),
+    });
+    renderPage();
+    await waitFor(() => expect(screen.getAllByText('Auto Google Meet link').length).toBeGreaterThan(0));
+    expect(screen.queryByText('Verified host')).toBeNull();
+  });
+
   it('renders Dark HostTab (reversed camcal mark, mobile avatar-under rating, bio toggle, 2 CTAs) + soft rose slots + sticky icon section nav', async () => {
     svcGetPublicByProfile.mockResolvedValue({ data: makePayload() });
     const { container } = renderPage();
