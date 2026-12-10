@@ -1156,9 +1156,13 @@ export default function ServiceDetail() {
   // Host-authored FAQ wins; otherwise a data-derived templated FAQ so the page (and
   // its FAQPage schema) always carries real, extractable Q&A. Same rule server-side
   // (prerenderController + pageContentModel) so bot HTML matches what guests see.
-  const faqs = (Array.isArray(service.faqs) && service.faqs.length)
-    ? service.faqs
-    : serviceFaqs({ service, vendor });
+  // Rows come as {question,answer} OR {q,a} (seeded/demo services use the short keys;
+  // the {q,a} rows rendered as a blank FAQ card). Normalise both and drop blank rows,
+  // exactly like server pageContentModel.serviceFaqs; nothing real left → generated set.
+  const authoredFaqs = (Array.isArray(service.faqs) ? service.faqs : [])
+    .map((f) => ({ question: String(f?.question || f?.q || '').trim(), answer: String(f?.answer || f?.a || '').trim() }))
+    .filter((f) => f.question && f.answer);
+  const faqs = authoredFaqs.length ? authoredFaqs : serviceFaqs({ service, vendor });
   const hasFAQs = faqs.length > 0;
   const hasDeliverables = (service.included_items?.length || 0) + (service.excluded_items?.length || 0) > 0;
 
