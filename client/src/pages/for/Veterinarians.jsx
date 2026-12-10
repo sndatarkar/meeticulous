@@ -19,9 +19,8 @@
 // IMAGES: intentional EMPTY ImgSlot placeholders with descriptive alt.
 //
 // HONESTY (medical-adjacent): scheduling + payment tool, NOT a medical-records or
-// advice product. No treatment/outcome claims; testimonials are labelled
-// placeholders from clinic STAFF / vets about ADMIN relief (phone tag, no-shows,
-// reminders, getting paid up front) — never pet parents about an animal's care.
+// advice product. No treatment/outcome claims; testimonials are
+// real, consented Meeticulous hosts (data/testimonials.js) — never pet parents about an animal's care.
 // Trust facts emphasise payment security + India data residency + DPDP; JSON-LD
 // has NO aggregateRating.
 //
@@ -36,7 +35,7 @@ import IconArt from '../../components/common/IconArt';
 import { Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
-  ArrowRight, Check, X, Plus, Star, PawPrint,
+  ArrowRight, Check, X, Plus, PawPrint,
   CalendarCheck, LayoutDashboard, BellRing,
   Stethoscope, Syringe, Scissors, Bone, Heart, Video,
   ShieldCheck, Lock, Landmark, BadgePercent,
@@ -55,6 +54,7 @@ import OperatorCredit from '../../components/common/OperatorCredit';
 import PageGuides from '../../components/common/PageGuides';
 import PageByline from '../../components/common/PageByline';
 import ForFaqIntro from '../../components/common/ForFaqIntro';
+import { pickTestimonials } from '../../data/testimonials';
 
 const START = '/become-a-host';      // real host signup funnel
 const START_PRO = '/become-a-host?plan=premium'; // Go Pro carries plan intent (B9)
@@ -71,7 +71,7 @@ const NAV = [
 ];
 
 const SLOT_ICON = PawPrintIcon; // stands in for the removed mascot art
-const HERO_TRUST = ['No credit card required', 'Setup in minutes', 'Loved by pet parents'];
+const HERO_TRUST = ['No credit card required', 'Setup in minutes', 'Pay upfront, no chasing'];
 
 // Signature #2 — white service cards, filled-teal icon circle + coral tag.
 const SERVICES = [
@@ -111,14 +111,8 @@ const METRICS = [
   { v: 'GST', l: 'Clear on fees' },
 ];
 
-// Placeholder testimonials — clinic STAFF / vets about ADMIN relief, never pet
-// parents about an animal's care. Swap for real quotes when available.
-const TESTIMONIALS = [
-  { quote: 'Pet parents used to call the clinic all day. Now they book on our link and it is confirmed — reception is calm, our no-shows have dropped, and the vaccination reminders keep every pet on schedule.', name: 'Dr. Kabir Sethi', role: 'Veterinarian', company: 'Happy Paws Clinic, Bengaluru' },
-  { quote: 'The vaccination reminders alone have been worth it — far fewer families forgetting the next shot, so our schedule stays full.', name: 'Anjali Desai', role: 'Clinic Manager', company: 'PetCare, Pune' },
-  { quote: 'The front desk isn’t glued to the phone any more — pet parents book on the link themselves, in under a minute, and our no-shows have dropped.', name: 'Meera Iyer', role: 'Front Desk', company: 'Tails & Whiskers, Chennai' },
-  { quote: 'Collecting the consultation fee upfront, with a GST invoice each time, cleaned up our billing completely.', name: 'Dr. Priya Nair', role: 'Veterinarian', company: 'Whiskers Vet, Kochi' },
-];
+// Real, consented hosts only (data/testimonials.js). Invented quotes removed 2026-12-10.
+const TESTIMONIALS = pickTestimonials(['Physiotherapist'], 4);
 
 // Two-card comparison — manual reception vs an automated clinic workflow.
 const OLD_WAY = [
@@ -506,10 +500,10 @@ export default function Veterinarians() {
         <div className="mx-auto max-w-5xl">
           <div className="mx-auto max-w-2xl text-center">
             <Reveal as="h2" className="font-heading text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">
-              Clinics that swapped the <span style={{ color: 'var(--ca-primary)' }}>phone for a link.</span>
+              Hosts who swapped the <span style={{ color: 'var(--ca-primary)' }}>phone for a link.</span>
             </Reveal>
             <Reveal as="p" delay={0.06} className="mt-3 text-base text-slate-500">
-              What clinic teams say about running reception with Meeticulous.
+              What hosts say about running bookings with Meeticulous.
             </Reveal>
           </div>
           <div className="mt-12 grid grid-cols-1 gap-6 sm:grid-cols-2">
@@ -518,7 +512,6 @@ export default function Veterinarians() {
                 <figure className="rounded-[24px] border border-black/[0.07] bg-white p-7">
                   <div className="flex items-center justify-between">
                     <span aria-hidden className="font-heading text-5xl leading-none" style={{ color: 'color-mix(in srgb, var(--ca-accent) 55%, white)' }}>&ldquo;</span>
-                    <span className="flex gap-0.5">{[0, 1, 2, 3, 4].map((s) => <Star key={s} size={14} style={{ color: 'var(--ca-accent)', fill: 'var(--ca-accent)' }} />)}</span>
                   </div>
                   <blockquote className="mt-2 text-[15px] leading-relaxed text-slate-700">{t.quote}</blockquote>
                   <figcaption className="mt-6 flex items-center gap-3 border-t border-black/[0.06] pt-5">

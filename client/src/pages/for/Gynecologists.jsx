@@ -17,8 +17,8 @@
 // IMAGES: intentional EMPTY ImgSlot placeholders with descriptive aria-label.
 //
 // HONESTY (medical): scheduling + payment tool, not a medical-records or advice
-// product. No treatment/outcome claims; testimonials are labelled placeholders from
-// clinic STAFF about admin; trust facts emphasise privacy + payment security + India
+// product. No treatment/outcome claims; testimonials are
+// real, consented Meeticulous hosts (data/testimonials.js); trust facts emphasise privacy + payment security + India
 // data residency + DPDP; JSON-LD has NO aggregateRating.
 //
 // A11Y: single <h1>, ordered headings, real <button>/<a>, aria-labels on the
@@ -50,6 +50,7 @@ import OperatorCredit from '../../components/common/OperatorCredit';
 import PageGuides from '../../components/common/PageGuides';
 import PageByline from '../../components/common/PageByline';
 import ForFaqIntro from '../../components/common/ForFaqIntro';
+import { pickTestimonials } from '../../data/testimonials';
 
 const START = '/become-a-host';
 const START_PRO = '/become-a-host?plan=premium'; // Go Pro carries plan intent (B9)
@@ -100,11 +101,8 @@ const METRICS = [
   { v: 'GST', l: 'Clear on fees', note: 'Meeticulous issues a GST invoice for its own platform fee; you invoice your own service.' },
 ];
 
-const TESTIMONIALS = [
-  { quote: 'Our patients value privacy, and a calm booking link they can use themselves — instead of calling the desk — made the whole experience feel more considerate. Our no-shows dropped and reception is far quieter.', name: 'Dr. Kavita Menon', role: 'Gynaecologist', company: 'Aarogya Women’s Clinic, Bengaluru' },
-  { quote: 'Automatic reminders mean far fewer missed antenatal visits. It has been a real relief for the team.', name: 'Sunita Rao', role: 'Clinic Manager', company: 'Matru Care, Pune' },
-  { quote: 'Collecting the consultation fee upfront, with a GST invoice every time, tidied up our billing completely.', name: 'Dr. Anjali Verma', role: 'OB-GYN', company: 'Nova Women’s Health, Delhi' },
-];
+// Real, consented hosts only (data/testimonials.js). Invented quotes removed 2026-12-10.
+const TESTIMONIALS = pickTestimonials(['Physiotherapist'], 3);
 
 const OLD_WAY = [
   'Patients call the desk to book',
@@ -440,7 +438,7 @@ export default function Gynecologists() {
         <div className="mx-auto max-w-6xl">
           <div className="mx-auto max-w-2xl text-center">
             <Reveal as="h2" className="font-heading text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">
-              Clinics that made booking <span style={{ color: 'var(--ca-primary)' }}>feel considerate.</span>
+              Hosts who made booking <span style={{ color: 'var(--ca-primary)' }}>feel considerate.</span>
             </Reveal>
           </div>
           <div className="mt-12 grid gap-5 lg:grid-cols-3">
