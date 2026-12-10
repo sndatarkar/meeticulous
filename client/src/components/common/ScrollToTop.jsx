@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect } from "react";
+import useViewTransitionLinks from '../../hooks/useViewTransitionLinks';
 import { useLocation, useNavigationType } from "react-router-dom";
 
 /**
@@ -27,6 +28,8 @@ import { useLocation, useNavigationType } from "react-router-dom";
 const positions = new Map();
 
 export default function ScrollToTop() {
+  // Mounted once at the app root, so the site-wide page transitions ride along here.
+  useViewTransitionLinks();
   const { pathname, hash, key } = useLocation();
   const navType = useNavigationType(); // PUSH | POP | REPLACE
 
