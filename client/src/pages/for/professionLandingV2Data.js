@@ -165,12 +165,6 @@ export const V2_LANDING = {
       ],
     },
 
-    // ── Testimonials ──────────────────────────────────────────────────────────
-    testimonials: [
-      { quote: 'Learners book a lesson and pay on their phone. The office is no longer on calls from morning till evening, and our mornings fill up faster.', name: 'Rajesh Patil', role: 'Owner, motor driving school' },
-      { quote: 'Earlier a learner would skip a slot and the car just stood there. With the fee paid upfront and a reminder going out, that happens far less now.', name: 'Farhan Sheikh', role: 'Head Instructor' },
-      { quote: 'Two-wheeler and car lessons each have their own price and timings on one page. Parents book for their kids at night and we wake up to confirmed slots.', name: 'Divya Nair', role: 'Admin Manager' },
-    ],
 
     // ── FAQ (drives FAQPage schema) ───────────────────────────────────────────
     faq: [
@@ -326,12 +320,6 @@ export const V2_LANDING = {
       ],
     },
 
-    // ── Testimonials ──────────────────────────────────────────────────────────
-    testimonials: [
-      { quote: 'Training companies check the calendar, pick a half-day slot and pay right there. We used to lose those bookings while we were replying to emails.', name: 'Nikhil Deshmukh', role: 'Manager, conference venue' },
-      { quote: 'Having every hall on one live calendar ended the clashes. The GST invoice going out on its own also saves our accounts team a lot of back-and-forth.', name: 'Kavita Menon', role: 'Events Coordinator' },
-      { quote: 'Fee paid upfront means a date is actually booked, not just promised. That alone changed how seriously organisers treat our calendar.', name: 'Harpreet Singh', role: 'Owner, seminar and banquet hall' },
-    ],
 
     // ── FAQ (drives FAQPage schema) ───────────────────────────────────────────
     faq: [
@@ -482,12 +470,6 @@ export const V2_LANDING = {
       ],
     },
 
-    // ── Testimonials ──────────────────────────────────────────────────────────
-    testimonials: [
-      { quote: 'I put the link in my Instagram bio and portrait sessions started getting booked and paid overnight. No more scrolling DMs to find who asked for which date.', name: 'Ananya Bhatt', role: 'Photographer, portrait studio' },
-      { quote: 'Studio hire by the hour used to be a mess of calls. Now creators pick a slot, pay, and it is on my calendar. Clashes are gone.', name: 'Rohit Malhotra', role: 'Studio Owner' },
-      { quote: 'Brands book a product shoot and the GST invoice goes out automatically. It makes a small studio like mine look properly organised.', name: 'Meera Iyer', role: 'Product photographer' },
-    ],
 
     // ── FAQ (drives FAQPage schema) ───────────────────────────────────────────
     faq: [
@@ -645,12 +627,6 @@ export const V2_LANDING = {
       ],
     },
 
-    // ── Testimonials ──────────────────────────────────────────────────────────
-    testimonials: [
-      { quote: 'I used to lose half an hour a day finding slots and sending payment details. Now clients just book from my LinkedIn link and the session is on my calendar.', name: 'Tanvi Kapoor', role: 'Career coach' },
-      { quote: 'Getting paid before the session changed the relationship. Clients show up committed, and I never have to send an uncomfortable reminder.', name: 'Arjun Nambiar', role: 'Business mentor' },
-      { quote: 'The WhatsApp reminders alone were worth it. My no-shows dropped, and the GST invoice goes out on its own for my corporate clients.', name: 'Sunita Reddy', role: 'Wellness and life coach' },
-    ],
 
     // ── FAQ (drives FAQPage schema) ───────────────────────────────────────────
     faq: [
@@ -810,12 +786,6 @@ export const V2_LANDING = {
       ],
     },
 
-    // ── Testimonials ──────────────────────────────────────────────────────────
-    testimonials: [
-      { quote: 'I used to lose half a day to DMs about rates and timings. Now I put one link in my bio and the calls just appear on my calendar, already paid.', name: 'Ishaan Malhotra', role: 'Finance YouTuber' },
-      { quote: 'Brands and followers both book through the same page. I stopped double-booking calls over shoot days, which was honestly my biggest headache.', name: 'Tanvi Deshpande', role: 'Instagram creator & coach' },
-      { quote: 'Paid listener Q&As sell out without me posting more than once. The reminders mean people actually show up.', name: 'Rahul Menon', role: 'Podcaster' },
-    ],
 
     // ── FAQ (drives FAQPage schema) ───────────────────────────────────────────
     faq: [
@@ -976,12 +946,6 @@ export const V2_LANDING = {
       ],
     },
 
-    // ── Testimonials ──────────────────────────────────────────────────────────
-    testimonials: [
-      { quote: 'Parents book a slot and pay on the spot. I no longer spend the first week of every month reminding people about fees.', name: 'Deepa Narayanan', role: 'Maths tutor' },
-      { quote: 'The WhatsApp reminders alone cut my last-minute cancellations. I can plan my evenings around classes that will actually happen.', name: 'Arjun Bhatt', role: 'Physics coach' },
-      { quote: 'Trial classes used to need three messages each to schedule. Now new students book one themselves and I just get a calendar entry.', name: 'Farah Siddiqui', role: 'Spoken English trainer' },
-    ],
 
     // ── FAQ (drives FAQPage schema) ───────────────────────────────────────────
     faq: [
@@ -1138,12 +1102,6 @@ export const V2_LANDING = {
       ],
     },
 
-    // ── Testimonials ──────────────────────────────────────────────────────────
-    testimonials: [
-      { quote: 'My students book and pay for their own slots now. I stopped spending my Sundays sorting out next week timings on WhatsApp.', name: 'Sahil Bhandari', role: 'Guitar teacher' },
-      { quote: 'The reminders have noticeably cut missed classes. Parents get the message, the child shows up, and I do not lose the hour.', name: 'Nandini Rao', role: 'Hindustani vocal teacher' },
-      { quote: 'Taking an advance through the booking page makes organisers serious. A date is only blocked once the amount is paid.', name: 'Joel Fernandes', role: 'Session drummer' },
-    ],
 
     // ── FAQ (drives FAQPage schema) ───────────────────────────────────────────
     faq: [
@@ -1303,12 +1261,6 @@ export const V2_LANDING = {
       ],
     },
 
-    // ── Testimonials ──────────────────────────────────────────────────────────
-    testimonials: [
-      { quote: 'Learners book a trial lesson and pay for it before they even message me. That alone saved me an hour of scheduling every day.', name: 'Priyanka Joshi', role: 'German tutor' },
-      { quote: 'No more "sir, can we shift to 8?" on repeat. Learners pick a free slot, and my calendar always matches reality.', name: 'Varun Chopra', role: 'Spoken English coach' },
-      { quote: 'The reminders reduced my last-minute cancellations noticeably. Payment comes in before the class, which is a relief for a solo tutor.', name: 'Mitali Banerjee', role: 'French tutor' },
-    ],
 
     // ── FAQ (drives FAQPage schema) ───────────────────────────────────────────
     faq: [
@@ -1464,12 +1416,6 @@ export const V2_LANDING = {
       ],
     },
 
-    // ── Testimonials ──────────────────────────────────────────────────────────
-    testimonials: [
-      { quote: 'Members book a desk or a room themselves and pay on the spot. Our front desk finally has time to actually run the space.', name: 'Aditya Kulkarni', role: 'Founder, coworking space' },
-      { quote: 'Meeting-room clashes used to be a daily headache. Now every room locks the second it is booked — no more double bookings.', name: 'Sneha Rao', role: 'Community Manager' },
-      { quote: 'Day passes sell overnight without anyone picking up the phone. The page pays for itself in a couple of bookings.', name: 'Imran Qureshi', role: 'Operations Lead' },
-    ],
 
     // ── FAQ (drives FAQPage schema) ───────────────────────────────────────────
     faq: [
@@ -1602,12 +1548,6 @@ export const V2_LANDING = {
       ],
     },
 
-    // ── Testimonials (carried over from v1) ───────────────────────────────────
-    testimonials: [
-      { quote: 'Advances at booking ended my cash-flow stress. I start projects already paid instead of chasing invoices for weeks.', name: 'Ananya Rao', role: 'UX Designer' },
-      { quote: 'Overseas clients used to be a scheduling headache. Now they book in their own time zone and pay upfront — zero back-and-forth.', name: 'Karan Mehta', role: 'Freelance Developer' },
-      { quote: 'A clean booking link on my portfolio looks so much more professional than sending a UPI QR after every call.', name: 'Ishita Sen', role: 'Content Writer' },
-    ],
 
     // ── FAQ (carried over from v1; drives FAQPage schema) ─────────────────────
     faq: [
