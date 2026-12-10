@@ -3,7 +3,7 @@ const { safeError } = require('../utils/httpError');
 const { canCommunityUpload } = require('../middleware/communityGate');
 
 const MAX_SIZE_BYTES = 5 * 1024 * 1024; // 5MB
-const ALLOWED_FOLDERS = ['profiles', 'covers', 'services', 'branding', 'products', 'community'];
+const ALLOWED_FOLDERS = ['profiles', 'covers', 'services', 'branding', 'products', 'community', 'push'];
 
 // Content-based image detection via magic bytes — the client-supplied mimetype
 // and filename extension are both attacker-controlled, so they are never

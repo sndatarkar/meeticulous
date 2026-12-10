@@ -89,15 +89,20 @@ function FaqAccordion({ faq }) {
   );
 }
 
-/* ── Count-up number, triggered when scrolled into view ── */
-function Counter({ to, prefix = '', suffix = '', duration = 1400 }) {
+/* ── Count-up number, triggered when scrolled into view ──
+ * Renders the FINAL value until the count-up actually starts, so the prerendered
+ * HTML (and any no-JS crawler) reads the real stat ("24/7"), never "0/7" or "~₹0/day".
+ * The prerender's headless browser (navigator.webdriver) never animates, so a
+ * snapshot can't catch a mid-count value either. */
+export function Counter({ to, prefix = '', suffix = '', duration = 1400 }) {
   const ref = useRef(null);
-  const [v, setV] = useState(0);
+  const [v, setV] = useState(to);
   useEffect(() => {
     const el = ref.current;
+    setV(to);
     if (!el) return undefined;
     const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reduce || to === 0) { setV(to); return undefined; }
+    if (reduce || to === 0 || navigator.webdriver || typeof IntersectionObserver === 'undefined') return undefined;
     let raf;
     let started = false;
     const io = new IntersectionObserver((entries) => {

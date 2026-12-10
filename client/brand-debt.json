@@ -708,7 +708,7 @@
   },
   "pages/admin/AdminCampaigns.jsx": {
     "offPalette": 4,
-    "rawErrorToast": 3
+    "rawErrorToast": 2
   },
   "pages/admin/AdminCategories.jsx": {
     "rawErrorToast": 2
