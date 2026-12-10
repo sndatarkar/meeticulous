@@ -71,14 +71,15 @@ describe('sendToUser delivery', () => {
   test('sends to every device with title, body, safe url and unread badge', async () => {
     mockSubs = [sub('a'), sub('b')];
     const r = await push.sendToUser('u1', { title: 'New booking', body: 'Priya', link: '/dashboard/bookings', tag: 'BOOKING_NEW' });
-    expect(r).toEqual({ sent: 2 });
-    expect(mockSent[0].payload).toEqual({ title: 'New booking', body: 'Priya', url: '/dashboard/bookings', tag: 'BOOKING_NEW', image: null, actions: [], badge: 3 });
+    expect(r).toEqual({ sent: 2, platforms: ['unknown'] });
+    expect(mockSent[0].payload).toEqual({ title: 'New booking', body: 'Priya', url: '/dashboard/bookings', tag: 'BOOKING_NEW', image: null, actions: [], icon: null, badge: 3 });
+    expect(mockSent[0].opts.urgency).toBe('high'); // booking alerts wake the phone
     expect(mockSent[0].sub).toEqual({ endpoint: 'https://push.example/a', keys: { p256dh: 'p', auth: 'a' } });
   });
 
   test('410 Gone deletes the device', async () => {
     mockSendImpl = () => Promise.reject(Object.assign(new Error('gone'), { statusCode: 410 }));
-    expect(await push.sendToUser('u1', { title: 'x' })).toEqual({ sent: 0 });
+    expect(await push.sendToUser('u1', { title: 'x' })).toEqual({ sent: 0, platforms: [] });
     expect(mockDeleted).toEqual(['a']);
   });
 
@@ -135,6 +136,29 @@ describe('image + buttons', () => {
     expect(push.safeActions([{ title: '  ' }, { title: 'A very very long button label here', link: '/a' }]))
       .toEqual([{ action: 'a0', title: 'A very very long button ', url: '/a' }]);
     expect(push.safeActions('nope')).toEqual([]);
+  });
+});
+
+describe('marketing tracking', () => {
+  test('track adds a signed id, drops urgency to normal, keeps a safe thumbnail', async () => {
+    await push.sendToUser('u1', { title: 'Offer', track: 'rcpt-1', icon: 'https://meeticulous.com/t.png' });
+    const { payload, opts } = mockSent[0];
+    expect(payload.trk.r).toBe('rcpt-1');
+    expect(push.verifyTrackToken('rcpt-1', payload.trk.t)).toBe(true);
+    expect(payload.icon).toBe('https://meeticulous.com/t.png');
+    expect(opts.urgency).toBe('normal');
+  });
+
+  test('token is bound to its id and to the secret', () => {
+    const t = push.trackToken('rcpt-1');
+    expect(push.verifyTrackToken('rcpt-2', t)).toBe(false);
+    expect(push.verifyTrackToken('rcpt-1', t.slice(0, -1) + (t.endsWith('A') ? 'B' : 'A'))).toBe(false);
+    expect(push.verifyTrackToken('rcpt-1', undefined)).toBe(false);
+  });
+
+  test('optout entry becomes the "Turn off offers" button with no page', () => {
+    expect(push.safeActions([{ title: 'Book', link: '/pricing' }, { title: 'Turn off offers', optout: true }]))
+      .toEqual([{ action: 'a0', title: 'Book', url: '/pricing' }, { action: 'optout', title: 'Turn off offers' }]);
   });
 });
 

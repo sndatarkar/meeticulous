@@ -295,7 +295,12 @@ const ShareRow = ({ title }) => {
 
 // Byline: the founder links to his profile; any other stored author is plain text
 // (no borrowed profile link — blogAuthor in data/blogPosts.js, audit B-2).
-const AuthorLink = ({ author, className, style }) => (author?.url ? (
+// Co-authors (an array) render as "A & B", each linked the same way.
+const AuthorLink = ({ author, className, style }) => (Array.isArray(author) ? (
+  author.map((a, i) => (
+    <span key={a.name}>{i > 0 && <span style={style}> &amp; </span>}<AuthorLink author={a} className={className} style={style} /></span>
+  ))
+) : author?.url ? (
   <a href={author.url} target="_blank" rel="noopener noreferrer" className={className} style={style}>
     {author.name}
   </a>
