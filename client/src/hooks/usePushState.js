@@ -19,9 +19,20 @@ export default function usePushState() {
     if (kind !== 'ready') return undefined;
     if (Notification.permission === 'denied') { setState('denied'); return undefined; }
     let live = true;
+    const granted = Notification.permission === 'granted';
     currentSubscription()
-      .then((s) => { if (live) setState(s && Notification.permission === 'granted' ? 'on' : 'idle'); })
-      .catch(() => { if (live) setState('idle'); });
+      .then(async (s) => {
+        if (s && granted) return 'on';
+        if (!granted) return 'idle';
+        // Permission already granted but no subscription on this device (granted
+        // elsewhere, e.g. the cold-calling reminder ask, or a subscribe that failed
+        // after Allow). No gesture is needed once granted, so re-subscribe quietly
+        // and NEVER fall back to 'idle': 'idle' re-showed the nudge every session.
+        const r = await enablePush();
+        return r.ok ? 'on' : 'error';
+      })
+      .catch(() => (granted ? 'error' : 'idle'))
+      .then((next) => { if (live) setState(next); });
     return () => { live = false; };
   }, [kind]);
 
