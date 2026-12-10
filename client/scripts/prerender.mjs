@@ -22,6 +22,7 @@ import { MOMENTS } from '../src/data/moments.js';
 import { RELEASES } from '../src/data/changelog.js';
 import { GLOSSARY_SLUGS } from '../src/data/glossaryData.js';
 import { capHostService } from './lib/capHostService.mjs';
+import { hoistSeoTags } from './lib/hoistSeoTags.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const DIST = join(__dirname, '..', 'dist');
@@ -692,7 +693,7 @@ async function prerender() {
         outPath = join(dir, 'index.html');
       }
 
-      writeFileSync(outPath, await inlineCritical(html), 'utf-8');
+      writeFileSync(outPath, hoistSeoTags(await inlineCritical(html)), 'utf-8');
       ok = true;
       return outPath;
     } finally {

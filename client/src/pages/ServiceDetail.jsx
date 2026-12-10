@@ -1194,7 +1194,7 @@ export default function ServiceDetail() {
           {vendor?.username && moreServices?.length > 0 && <MoreFromHost vendor={vendor} services={moreServices} />}
         </>
       ) },
-    hasFAQs && { id: 'faq', label: 'FAQ', count: faqs.length, heading: 'FAQ',
+    hasFAQs && { id: 'faq', label: 'FAQ', count: faqs.length, heading: `Questions about ${service.title}`,
       node: <FAQTab faqs={faqs} /> },
     service.important_note && { id: 'notes', label: 'Important Notes', heading: 'Important Notes',
       node: <ImportantNotes text={service.important_note} /> },

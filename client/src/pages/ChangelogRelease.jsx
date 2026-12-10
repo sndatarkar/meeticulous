@@ -2,7 +2,7 @@ import { Link, Navigate, useParams } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, Check } from 'lucide-react';
 import Seo from "../components/common/Seo";
 import { ogCard } from "../config/ogImages";
-import { SITE_URL, articleGraphJsonLd } from "../utils/seo";
+import { SITE_URL, articleGraphJsonLd, clipTitle } from "../utils/seo";
 import { SORTED_RELEASES, findRelease, releaseIso } from '../data/changelog';
 
 // /changelog/:version — one release, plain and readable. Reached from a road
@@ -25,7 +25,7 @@ const ChangelogRelease = () => {
   return (
     <div className="bg-cream">
       <Seo
-        title={`Meeticulous v${r.version} — ${r.title}`}
+        title={clipTitle(r.seoTitle || `Meeticulous v${r.version} — ${r.title}`)}
         description={description}
         image={ogCard('changelog')}
         canonical={`${SITE_URL}${path}`}

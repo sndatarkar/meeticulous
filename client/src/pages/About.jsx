@@ -39,7 +39,7 @@ export default function About() {
     // site-wide --bg/canvas tint, which is a pale pink after the crimson rebrand.
     <div className="bg-canvas">
       <Seo
-        title="About Meeticulous — Online Booking Platform for Creators, Pros & Bros"
+        title="About Meeticulous — Booking Platform for Creators & Pros"
         description="Why Meeticulous exists: appointment booking software that lets creators and professionals sell their time — bookings, upfront payments and reminders in one place."
         image={ogCard('about')}
         canonical={`${SITE_URL}/about`}

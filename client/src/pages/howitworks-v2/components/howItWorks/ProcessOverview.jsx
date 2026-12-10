@@ -205,9 +205,9 @@ const ProcessOverview = () => {
 </div>
 
 <div className="process-card-body">
-    <h3 className="process-card-title">
+    <h2 className="process-card-title">
         {step.title}
-    </h3>
+    </h2>
 
     <p className="process-card-desc">
         {step.desc}

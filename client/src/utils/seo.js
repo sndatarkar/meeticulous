@@ -162,7 +162,7 @@ export const firstSentence = (text) => {
 const clipSentences = (text, n) => {
   const t = String(text || '').replace(/\s+/g, ' ').trim();
   if (!t || n <= 0) return '';
-  const sentences = t.match(/[^.!?]+[.!?]+(?=\s|$)|[^.!?]+$/g) || [t];
+  const sentences = t.match(/.+?[.!?]+(?=\s|$)|.+$/g) || [t];
   let out = '';
   for (const raw of sentences) {
     const next = joinS(out, /[.!?…]$/.test(raw.trim()) ? raw.trim() : `${raw.trim()}.`);
@@ -170,6 +170,13 @@ const clipSentences = (text, n) => {
     out = next;
   }
   return out || clip(firstSentence(t), n);
+};
+// Meta description from free text: whole sentences that fit in 155 chars, else the
+// first sentence cut at a word boundary with a trailing "…". Never cuts mid-word.
+export const clipTitle = (text, n = 65) => clip(text, n);
+export const trimMeta = (text, n = 155) => {
+  const t = String(text || '').replace(/\s+/g, ' ').trim();
+  return t.length <= n ? t : clipSentences(t, n);
 };
 // head (always) + flex (whole sentences, clipped to fit) + fillers (only to reach
 // DESC_MIN) + tail. A filler may be [long, short] alternatives: the first that
@@ -1385,6 +1392,7 @@ export const toolAppJsonLd = ({
   category = 'FinanceApplication',
   breadcrumbName,       // breadcrumb label for the tool
   faqs = [],            // [{ q, a }] → FAQPage (only when the page shows them)
+  hub = { name: 'Tools', path: '/tools' }, // breadcrumb parent; pass null for a top-level tool
 } = {}) => {
   const site = trimSlash(siteUrl);
   const pageUrl = canonical || `${site}/`;
@@ -1441,8 +1449,8 @@ export const toolAppJsonLd = ({
     '@id': id.breadcrumb,
     itemListElement: [
       { '@type': 'ListItem', position: 1, name: 'Home', item: `${site}/` },
-      { '@type': 'ListItem', position: 2, name: 'Tools', item: `${site}/tools` },
-      { '@type': 'ListItem', position: 3, name: breadcrumbName || name, item: pageUrl },
+      ...(hub ? [{ '@type': 'ListItem', position: 2, name: hub.name, item: `${site}${hub.path}` }] : []),
+      { '@type': 'ListItem', position: hub ? 3 : 2, name: breadcrumbName || name, item: pageUrl },
     ],
   });
 
