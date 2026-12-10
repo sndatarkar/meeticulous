@@ -379,4 +379,4 @@ const getPlatformBusyExcluding = async (hostId, windowStart, windowEnd, excludeB
   });
 };
 
-module.exports = { computeSlots, validateSlot, wallClockToUTC, isDateBlocked, timeOffIntervals, effectiveSchedule, DEFAULT_WEEKLY_SCHEDULE };
+module.exports = { flagGoogleDisconnected, computeSlots, validateSlot, wallClockToUTC, isDateBlocked, timeOffIntervals, effectiveSchedule, DEFAULT_WEEKLY_SCHEDULE };
