@@ -9,7 +9,7 @@ import toast from 'react-hot-toast';
 import { useAuth } from '../../../context/AuthContext';
 import { ErrorState, Skeleton } from '../../../components/dashboard/ui';
 import { WhatsAppIcon, cn } from '../../../components/dashboard/ui/v2';
-import GrowShell, { card, useCopyPageLink } from '../GrowShell';
+import GrowShell, { Sheet, card, useCopyPageLink, useIsDesktop } from '../GrowShell';
 import { GROW_BADGES, pageUrl, stepPct, stepText, waShare } from '../growModel';
 import Medallion from './Medallion';
 import BusinessEmailFlow from './BusinessEmailFlow';
@@ -92,9 +92,11 @@ export default function BadgePage() {
   const [flow, setFlow] = useState(false);
   const [celebrate, setCelebrate] = useState(false);
   const storyRef = useRef(null);
+  const [storyOpen, setStoryOpen] = useState(false);
+  const isDesktop = useIsDesktop();
   const copy = useCopyPageLink(user?.username);
 
-  useEffect(() => { setFlow(false); setCelebrate(false); }, [slug]);
+  useEffect(() => { setFlow(false); setCelebrate(false); setStoryOpen(false); }, [slug]);
 
   if (badges === undefined) return <GrowShell><Skeleton className="h-[480px] rounded-xl" /></GrowShell>;
   if (badges === null) return <GrowShell><ErrorState message="Couldn't load this badge." onRetry={reload} /></GrowShell>;
@@ -115,17 +117,19 @@ export default function BadgePage() {
         <ArrowLeft className="h-4 w-4" />All badges
       </Link>
 
+      {/* Phone: a tighter hero (120px medal) so the badge's one action sits above
+          the bottom tab bar on the first screen instead of under it. */}
       <section aria-labelledby="bdg-name" className="bdg-hero relative overflow-hidden p-5 sm:p-11">
-        <div className="grid items-center gap-6 sm:grid-cols-[auto_minmax(0,1fr)] sm:gap-10">
+        <div className="grid items-center gap-4 sm:grid-cols-[auto_minmax(0,1fr)] sm:gap-10">
           <div className="relative mx-auto">
             <Medallion badge={b} size={null} sparkles={6}
-              className={cn('h-[160px] w-[160px] sm:h-[208px] sm:w-[208px]', celebrate && 'bdg-pop')} />
+              className={cn('h-[120px] w-[120px] sm:h-[208px] sm:w-[208px]', celebrate && 'bdg-pop')} />
             {celebrate && <Burst />}
           </div>
           <div className="min-w-0 text-center sm:text-left">
             <span className="bdg-tag bg-white">{b.warning ? 'Needs attention' : groupOf(b)}</span>
             {celebrate && <p className="mb-0 mt-3 text-[15px] font-semibold text-maroon">Badge earned</p>}
-            <h1 id="bdg-name" className="mb-0 mt-2 font-display text-[30px] font-extrabold leading-[1.05] tracking-[-0.03em] text-maroon sm:text-[40px]">{b.name}</h1>
+            <h1 id="bdg-name" className="mb-0 mt-2 font-display text-[28px] font-extrabold leading-[1.05] tracking-[-0.03em] text-maroon sm:text-[40px]">{b.name}</h1>
             {b.description && <p className="mx-auto mb-0 mt-2 max-w-[52ch] text-[15px] text-muted sm:mx-0">{b.description}</p>}
 
             <div className="mt-5">
@@ -136,7 +140,8 @@ export default function BadgePage() {
                     {b.slug === 'custom-domain-email' && businessDomain ? <>, verified at <b>{businessDomain}</b>.</> : '.'}
                   </p>
                   <div className="flex flex-wrap justify-center gap-3 sm:justify-start">
-                    <button type="button" className="bdg-btn" onClick={() => storyRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' })}>
+                    <button type="button" className="bdg-btn"
+                      onClick={() => (isDesktop ? storyRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' }) : setStoryOpen(true))}>
                       <Share2 className="h-4 w-4" />Share as story
                     </button>
                     <button type="button" className="bdg-btn bdg-btn--ghost" onClick={copy}><Copy className="h-4 w-4" />Copy page link</button>
@@ -180,11 +185,17 @@ export default function BadgePage() {
         </section>
       </div>
 
-      {b.earned && !b.warning && (
+      {/* Desktop: the story sits under the page. Phone: it rises as a sheet from
+          the share button, the way a phone's own share flow does. */}
+      {b.earned && !b.warning && (isDesktop ? (
         <div ref={storyRef}>
           <StoryShare badge={b} hostName={user?.name} username={user?.username} />
         </div>
-      )}
+      ) : (
+        <Sheet open={storyOpen} onClose={() => setStoryOpen(false)} title="Share as story">
+          <StoryShare bare badge={b} hostName={user?.name} username={user?.username} />
+        </Sheet>
+      ))}
     </GrowShell>
   );
 }

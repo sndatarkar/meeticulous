@@ -11,31 +11,31 @@
   font: 600 14px/1 var(--font-body, Poppins, sans-serif);
   transition: background 160ms var(--ease-out), transform 120ms var(--ease-out);
 }
-.bdg-btn:hover { background: var(--mt-maroon-dark); }
+@media (hover: hover) and (pointer: fine) { .bdg-btn:hover { background: var(--mt-maroon-dark); } }
 .bdg-btn:active { transform: scale(.97); }
 .bdg-btn:disabled { opacity: .55; cursor: default; }
 .bdg-btn--ghost { background: transparent; color: var(--mt-maroon); box-shadow: inset 0 0 0 1px var(--mt-maroon); }
-.bdg-btn--ghost:hover { background: var(--pink-50); }
+@media (hover: hover) and (pointer: fine) { .bdg-btn--ghost:hover { background: var(--pink-50); } }
 .bdg-btn--sm { min-height: 40px; padding: 0 10px; font-size: 13px; width: 100%; }
-.bdg-btn:focus-visible, .bdg-card:focus-visible, .bdg-chip:focus-visible, .bdg-link:focus-visible { outline: 3px solid var(--mt-marigold); outline-offset: 2px; }
+.bdg-btn:focus-visible, .bdg-card:focus-visible, .bdg-link:focus-visible { outline: 3px solid var(--mt-marigold); outline-offset: 2px; }
 
-.bdg-chip {
-  min-height: 44px; padding: 0 16px; cursor: pointer; white-space: nowrap;
-  border: 1px solid var(--pink-200); border-radius: 9999px; background: transparent; color: var(--mt-ink);
-  font: 500 14px/1 var(--font-body, Poppins, sans-serif);
-  transition: background 160ms var(--ease-out), color 160ms var(--ease-out);
-}
-.bdg-chip:hover { background: var(--pink-50); }
-.bdg-chip[aria-pressed="true"] { background: var(--mt-maroon); border-color: var(--mt-maroon); color: var(--mt-white); }
 
 .bdg-tag { display: inline-flex; align-items: center; font-size: 13px; font-weight: 500; color: var(--mt-maroon); background: var(--mt-blush); border-radius: 9999px; padding: 3px 12px; }
 .bdg-link { color: var(--mt-maroon); font-weight: 600; text-decoration: none; border-radius: 8px; }
-.bdg-link:hover { text-decoration: underline; text-underline-offset: 3px; }
+@media (hover: hover) and (pointer: fine) { .bdg-link:hover { text-decoration: underline; text-underline-offset: 3px; } }
 
 /* Blush bands: the badge-page hero and the Next-up strip. */
 .bdg-hero { background: var(--mt-blush); border-radius: 32px; }
 .bdg-next { background: var(--mt-blush); border-radius: 24px; transition: background 160ms var(--ease-out); }
-.bdg-next:hover { background: color-mix(in srgb, var(--mt-pink) 30%, var(--mt-blush)); }
+@media (hover: hover) and (pointer: fine) { .bdg-next:hover { background: color-mix(in srgb, var(--mt-pink) 30%, var(--mt-blush)); } }
+.bdg-next:active { background: color-mix(in srgb, var(--mt-pink) 30%, var(--mt-blush)); }
+/* Phone: chevron, no button. This file loads after Tailwind, so a Tailwind
+   `hidden` on a .bdg-btn loses to `.bdg-btn { display }` — hide it here instead. */
+.bdg-next__btn { display: none; }
+@media (min-width: 640px) {
+  .bdg-next__btn { display: inline-flex; }
+  .bdg-next__chev { display: none; }
+}
 
 /* ── Cards ───────────────────────────────────────────────────────── */
 .bdg-card {
@@ -44,8 +44,9 @@
   border-radius: 24px; border: 1px solid var(--pink-200); background: var(--mt-white); color: inherit; text-decoration: none;
   transition: background-color 160ms var(--ease-out);
 }
-/* Dashboard rule: hover tints, never moves. */
-.bdg-card:hover { background-color: var(--pink-50); text-decoration: none; }
+/* Dashboard rule: hover tints, never moves. Touch gets the same tint on press. */
+.bdg-card:active { background-color: var(--pink-50); }
+@media (hover: hover) and (pointer: fine) { .bdg-card:hover { background-color: var(--pink-50); text-decoration: none; } }
 .bdg-card--earned {
   border-color: color-mix(in srgb, var(--mt-marigold) 60%, var(--pink-200));
   background: radial-gradient(120% 70% at 50% 0%, color-mix(in srgb, var(--mt-marigold) 26%, transparent), transparent 70%), var(--mt-white);

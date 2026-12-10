@@ -356,21 +356,9 @@ export default function ItemCard({ item, detail = false, onReply, actions, onHid
         </div>
       )}
 
-      {thread && !detail ? (
-        <>
-          <div className="flex flex-wrap items-center gap-3">
-            {space}
-            <span className="mt-post__meta">Thread · last reply {relTime(item.last_activity_at)}</span>
-          </div>
-          <Link to={item.url} className="mt-post__title">{item.title}</Link>
-          <p className="mt-post__body line-clamp-3 text-muted">{fullBody}</p>
-          <div className="flex items-center gap-3">
-            <AuthorChip author={item.author} size="s" badge={<IdentityBadge author={item.author} />} />
-            {menu && <span className="shrink-0">{menu}</span>}
-          </div>
-        </>
-      ) : (
-        <>
+      {/* Threads and posts share one card: identity row, chip row, content. In the feed
+          a thread adds its space + activity to the chip row and its title above the body. */}
+      <>
           {detail && (question || item.accepted_comment_id) && (
             <div className="flex flex-wrap gap-2">
               {question && <span className="mt-badge mt-badge--s"><CircleHelp size={16} aria-hidden="true" />Question</span>}
@@ -384,13 +372,24 @@ export default function ItemCard({ item, detail = false, onReply, actions, onHid
               never competes with the name for space. */}
           <div className="flex items-center gap-3">
             <AuthorChip author={item.author} meta={meta} badge={<IdentityBadge author={item.author} />} collaborators={item.collaborators || []} />
-            {menu && <span className="shrink-0">{menu}</span>}
+            {/* Two-line collaboration header: the ⋯ lines up with the author's name
+                (line 1), not the middle of both lines. */}
+            {menu && <span className={item.collaborators?.length ? 'shrink-0 -mt-3 self-start md:-mt-2' : 'shrink-0'}>{menu}</span>}
           </div>
           {/* Chips sit on their own row: inside the identity line they were what pushed
               the time, and then the handle, onto lines of their own. */}
-          {((!detail && question) || (detail && !item.title && space)) && (
+          {((!detail && (question || thread)) || (detail && !item.title && space)) && (
             <div className="flex flex-wrap items-center gap-2">
               {!detail && question && <span className="mt-badge mt-badge--s"><CircleHelp size={14} aria-hidden="true" />Question</span>}
+              {!detail && thread && (
+                <>
+                  {space}
+                  <span className="mt-post__meta">
+                    Thread · {item.comment_count || 0} {item.comment_count === 1 ? 'reply' : 'replies'}
+                    {item.last_activity_at && <> · last reply {relTime(item.last_activity_at)}</>}
+                  </span>
+                </>
+              )}
               {detail && !item.title && space}
             </div>
           )}
@@ -411,9 +410,10 @@ export default function ItemCard({ item, detail = false, onReply, actions, onHid
                   </button>
                 </div>
               )}
+              {!detail && thread && <Link to={item.url} className="mt-post__title">{item.title}</Link>}
               {isCreative ? (
                 <CreativeTextCard theme={item.card_theme} text={fullBody} />
-              ) : (
+              ) : (thread && !bodyText) ? null : (
                 <p className="mt-post__body">
                   <LinkifiedText text={bodyText} />
                   {long && <> <Link to={item.url} className="mt-post__more">see more</Link></>}
@@ -427,7 +427,6 @@ export default function ItemCard({ item, detail = false, onReply, actions, onHid
             </>
           )}
         </>
-      )}
 
       {/* Detail: the card's own edge closes the row, so no second rule under it. */}
       <div className={`mt-actionrow ${detail ? 'mt-actionrow--open' : ''} ${item.id === 'preview' ? 'pointer-events-none opacity-60' : ''}`}>

@@ -12,7 +12,8 @@
 // components/home/HowItWorks.jsx.
 import Seo from '../components/common/Seo';
 import { ogCard } from '../config/ogImages';
-import { SITE_URL, faqJsonLd } from '../utils/seo';
+import { SITE_URL, faqJsonLd, marketingEntityJsonLd } from '../utils/seo';
+import PageByline from '../components/common/PageByline';
 import { faqs } from './howitworks-v2/data/howItWorksData';
 import './howitworks-v2/howitworks.scoped.css';
 
@@ -38,7 +39,7 @@ export default function HowItWorks() {
         description="See how Meeticulous gets India's creators and professionals booked and paid: share one link, clients book and pay over UPI, with reminders and calendar sync handled."
         canonical={`${SITE_URL}/how-it-works`}
         image={ogCard('how-it-works', 'png')}
-        jsonLd={HOW_IT_WORKS_JSONLD}
+        jsonLd={[HOW_IT_WORKS_JSONLD, marketingEntityJsonLd('/how-it-works')]}
       />
 
       <div className="how-it-works-page">
@@ -50,7 +51,7 @@ export default function HowItWorks() {
         {/* <TutorialLibrary /> */}
         <AutomationFlow />
         <BenefitsComparison />
-        <FAQSection />
+        <FAQSection byline={<PageByline inline className="" />} />
         <VideoModal />
       </div>
     </div>

@@ -70,6 +70,41 @@ describe('staticEntries', () => {
     const verified = raw.match(/^last_verified:\s*(\d{4}-\d{2}-\d{2})/m)[1];
     expect(byLoc['https://meeticulous.com/help/docs/what-is-meeticulous']).toBe(verified);
   });
+
+  // Render runtime: no .git, maybe no build stamp. Must still be a fixed date —
+  // never the boot clock (the free plan restarts often).
+  describe('no git at runtime', () => {
+    const fs = require('fs');
+    const cp = require('child_process');
+    const realRead = fs.readFileSync;
+    let stamp;
+    const load = () => {
+      let mod;
+      jest.isolateModules(() => { mod = require('../../services/sitemapService'); });
+      return mod;
+    };
+    const lastmodOf = (mod, path) => mod.staticEntries(SITE).find((e) => e.loc === `${SITE}${path}`).lastmod;
+    beforeEach(() => {
+      jest.spyOn(cp, 'execFileSync').mockImplementation(() => { throw new Error('git: not found'); });
+      jest.spyOn(fs, 'readFileSync').mockImplementation((p, ...rest) => {
+        if (String(p).endsWith('.build-date')) { if (stamp) return stamp; throw new Error('ENOENT'); }
+        return realRead(p, ...rest);
+      });
+    });
+    afterEach(() => { jest.restoreAllMocks(); stamp = undefined; });
+
+    test('no stamp either: newest changelog release, stable across calls and reloads', () => {
+      const mod = load();
+      const a = lastmodOf(mod, '/pricing');
+      expect(a).toBe(lastmodOf(mod, '/changelog'));
+      expect(lastmodOf(mod, '/pricing')).toBe(a);
+      expect(lastmodOf(load(), '/pricing')).toBe(a); // a "restart" gives the same date
+    });
+    test('build stamp wins over the changelog fallback', () => {
+      stamp = '2026-12-10\n';
+      expect(lastmodOf(load(), '/pricing')).toBe('2026-12-10');
+    });
+  });
 });
 
 describe('hostEntries', () => {

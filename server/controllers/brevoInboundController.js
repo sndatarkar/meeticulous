@@ -91,7 +91,7 @@ async function processItem(item) {
       text || '(empty reply)',
     ].filter((l) => l !== null);
     await sendEmail({
-      to: forwardTarget(item),
+      to: forwardTarget(item), internal: true,
       subject: `[${label.intent}] ${subject || '(no subject)'}`,
       text: lines.join('\n'),
       html: `<pre style="font-family:inherit;white-space:pre-wrap">${escapeHtml(lines.join('\n'))}</pre>`,
