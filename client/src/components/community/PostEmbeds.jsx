@@ -205,7 +205,7 @@ export function ServiceEmbedCard({ service }) {
   );
 }
 
-// ── 3. Slot Drop Card (Loop & Slot grammar: marigold = open, pink dot = booked) ──
+// ── 3. Slot Drop Card (Loop & Slot grammar: soft rose = open, pink dot = booked) ──
 export function SlotDropCard({ slotDrop }) {
   if (!slotDrop?.slots?.length) return null;
   const svc = slotDrop.service;
@@ -250,7 +250,7 @@ export function SlotDropCard({ slotDrop }) {
       <div className="flex flex-col gap-2.5 p-4">
         <div className="flex items-center justify-between text-[12px] text-muted">
           <span className="inline-flex items-center gap-1.5 font-semibold text-ink">
-            <span aria-hidden="true" className="h-2 w-2 rounded-full" style={{ background: 'var(--mt-marigold)' }} />
+            <span aria-hidden="true" className="h-2 w-2 rounded-full" style={{ background: 'var(--mt-rose)' }} />
             {openCount} open {openCount === 1 ? 'slot' : 'slots'}
           </span>
         </div>
@@ -273,7 +273,7 @@ export function SlotDropCard({ slotDrop }) {
               <Link
                 key={slot.start || i}
                 to={href}
-                className="flex flex-col items-start gap-1 mt-c-open-tint rounded-md border-2 border-marigold px-3 py-2.5 no-underline transition-colors hover:bg-marigold"
+                className="flex flex-col items-start gap-1 mt-c-open-tint rounded-md border-2 border-pink-300 px-3 py-2.5 no-underline transition-colors hover:border-rose hover:bg-blush"
               >
                 <span className="font-display text-[15px] font-extrabold leading-none text-ink">{time}</span>
                 <span className="mt-c-open-ink text-[12px] font-semibold">Book slot →</span>
