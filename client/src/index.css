@@ -134,11 +134,17 @@ button, [role="button"] {
   }
 }
 
-/* Host dashboard only (useDashboardChrome): no browser pull-to-refresh or page
-   rubber-band, so the dashboard's own PullToRefresh is the only one. */
+/* Host + guest dashboards (useDashboardChrome). `contain`, not `none`: the native
+   edge bounce (iOS rubber-band, Android stretch) stays, so the app feels like an app
+   at the bottom of a page, while the browser's own pull-to-refresh and scroll
+   chaining stay off. At the top, PullToRefresh preventDefaults the pull, so ours is
+   still the only refresh. The cream canvas fills the gap the bounce opens. */
 html.dash-app,
 html.dash-app body {
-  overscroll-behavior-y: none;
+  overscroll-behavior-y: contain;
+}
+html.dash-app {
+  background-color: var(--mt-cream);
 }
 
 /* The dashboard hides the window scrollbar (founder call, 2026-11-25). When a page
