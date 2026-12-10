@@ -163,6 +163,21 @@ export default function ComposerForm({ variant = 'modal', onClose, onCreated, de
   const bodyRef = useRef(null);
   const fullRef = useRef(null);
   const kbInset = useKeyboardInset();
+  const collabRef = useRef(null);
+
+  // Full-screen composer: the body grows with its text so photos and collaborators
+  // follow it in ONE scroll area (a fixed-height box scrolled inside the page and
+  // let the rows below squash over each other on a phone).
+  useEffect(() => {
+    const el = bodyRef.current;
+    if (variant !== 'fullscreen' || !el) return;
+    el.style.height = 'auto';
+    el.style.height = `${el.scrollHeight}px`;
+  }, [body, variant]);
+  // Opening People scrolls the picker into view instead of leaving it off-screen.
+  useEffect(() => {
+    if (collabOpen) collabRef.current?.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' });
+  }, [collabOpen]);
 
   // Esc closes the full-screen composer; Tab stays within it. (Esc inside an open
   // mention list is swallowed there, so it closes the list first, not the sheet.)
@@ -551,7 +566,10 @@ export default function ComposerForm({ variant = 'modal', onClose, onCreated, de
     const audienceLabel = effSpace ? (eligible.find((s) => s.key === effSpace)?.name || 'Space') : 'Feed only';
     return (
       <>
-        <div ref={fullRef} className="mt-composer-full" role="dialog" aria-modal="true" aria-label={pageHeading} onKeyDown={onFullKey}>
+        {/* Keyboard that overlays (iOS): shrink the sheet to sit above it, so the
+            toolbar rests on the keyboard and the scroll area gives up the space. */}
+        <div ref={fullRef} className="mt-composer-full" role="dialog" aria-modal="true" aria-label={pageHeading} onKeyDown={onFullKey}
+          style={kbInset ? { bottom: kbInset } : undefined}>
           <header className="mt-composer-full__head">
             <button type="button" onClick={onClose} aria-label="Close composer" className="grid h-10 w-10 shrink-0 place-items-center rounded-xl text-ink hover:bg-blush/50"><X size={20} aria-hidden="true" /></button>
             <button type="button" onClick={() => setAudienceOpen((o) => !o)} aria-haspopup="menu" aria-expanded={audienceOpen} className="flex h-9 items-center gap-1.5 rounded-xl bg-cream px-3 text-[13px] font-semibold text-ink hover:bg-blush/50">
@@ -591,18 +609,22 @@ export default function ComposerForm({ variant = 'modal', onClose, onCreated, de
             </div>
           )}
 
+          {/* One scroll area between the fixed header and the toolbar: title, text,
+              prompts, photos and collaborators follow each other and scroll together.
+              Tapping the empty space below them puts the caret back in the text. */}
+          <div className="mt-composer-full__scroll" onClick={(e) => { if (e.target === e.currentTarget) bodyRef.current?.focus(); }}>
           {thread && (
             <input className="mt-composer-full__title font-display text-lg font-extrabold" aria-label="Title" placeholder="Add a clear title…" value={title} onChange={(e) => setTitle(e.target.value)} maxLength={LIMITS.TITLE} />
           )}
 
-          <div className="relative flex min-h-0 flex-1 flex-col">
+          <div className="relative">
             {/* eslint-disable-next-line jsx-a11y/no-autofocus -- a composer the user tapped into to write */}
-            <textarea ref={bodyRef} autoFocus aria-label={thread ? 'Details' : "What's on your mind?"} placeholder="Share a win, ask about pricing, or swap a playbook…" value={body} onChange={mention.onChange} onKeyDown={mention.onKeyDown} {...mention.aria} className="mt-composer-full__body" />
+            <textarea ref={bodyRef} autoFocus rows={4} aria-label={thread ? 'Details' : "What's on your mind?"} placeholder="Share a win, ask about pricing, or swap a playbook…" value={body} onChange={mention.onChange} onKeyDown={mention.onKeyDown} {...mention.aria} className="mt-composer-full__body" />
             {mention.list}
           </div>
 
           {!body.trim() && (
-            <div className="flex gap-1.5 overflow-x-auto px-4 pb-2">
+            <div className="dash-noscrollbar flex gap-1.5 overflow-x-auto px-4 pb-3">
               {STARTER_PROMPTS.map((p) => (
                 <button key={p.label} type="button" onClick={() => { setBody(p.text); bodyRef.current?.focus(); }} className="shrink-0 rounded-lg bg-cream px-2.5 py-1.5 text-[12px] font-medium text-muted hover:bg-blush/50 hover:text-maroon">
                   {p.label}
@@ -614,9 +636,9 @@ export default function ComposerForm({ variant = 'modal', onClose, onCreated, de
           {err && <p role="alert" className="mt-hint mt-field--error px-4 pb-2">{err}</p>}
 
           {photos.length > 0 && (
-            <div className="mt-photostrip px-4 pb-2">
+            <div className="mt-composer-full__photos dash-noscrollbar">
               {photos.map((p, i) => (
-                <div key={p.id} className={`mt-thumb ${p.busy ? 'mt-thumb--busy' : ''}`}>
+                <div key={p.id} className={`mt-composer-full__thumb ${p.busy ? 'is-busy' : ''}`}>
                   {p.preview ? <img src={p.preview} alt={`Photo ${i + 1}`} /> : <ImagePlus size={24} aria-hidden="true" />}
                   {p.busy && (
                     <div className="mt-jar-wrap" role="status" aria-label={`Uploading photo ${i + 1}`}>
@@ -624,18 +646,19 @@ export default function ComposerForm({ variant = 'modal', onClose, onCreated, de
                       <span className="mt-jar-label">Uploading</span>
                     </div>
                   )}
-                  <button type="button" className="mt-btn mt-btn--secondary" aria-label={`Remove photo ${i + 1}`} onClick={() => setPhotos((x) => x.filter((y) => y.id !== p.id))}><X size={16} aria-hidden="true" /></button>
+                  <button type="button" className="mt-composer-full__unthumb" aria-label={`Remove photo ${i + 1}`} onClick={() => setPhotos((x) => x.filter((y) => y.id !== p.id))}><X size={14} strokeWidth={2.5} aria-hidden="true" /></button>
                 </div>
               ))}
             </div>
           )}
 
           {collabOn && collabOpen && (
-            <div className="border-t border-line px-4 py-3">
-              <span className="mb-2 block text-[12.5px] font-semibold text-ink">Collaborators <span className="font-normal text-muted">(up to 2)</span></span>
+            <div ref={collabRef} className="border-t border-line px-4 py-3">
+              <span className="mb-2 block text-[13px] font-semibold text-ink">Collaborators <span className="font-normal text-muted">(up to 2)</span></span>
               <CollaboratorPicker value={collaborators} onChange={setCollaborators} selfId={user?.id} />
             </div>
           )}
+          </div>
 
           {themeOpen && canCreative && (
             <div className="flex items-center gap-2 overflow-x-auto border-t border-line px-4 py-2.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
@@ -671,7 +694,7 @@ export default function ComposerForm({ variant = 'modal', onClose, onCreated, de
             </div>
           )}
 
-          <div className="mt-composer-full__toolbar items-center" style={kbInset ? { transform: `translateY(-${kbInset}px)` } : undefined}>
+          <div className="mt-composer-full__toolbar items-center">
             <div className="flex items-center gap-1">
               <button type="button" onClick={() => fileRef.current?.click()} aria-label="Add photo" className="flex min-h-[44px] items-center gap-1.5 rounded-xl px-3 text-[13px] font-medium text-ink hover:bg-blush/50 hover:text-maroon"><Image size={18} aria-hidden="true" />Photo</button>
               {canCreative && (
