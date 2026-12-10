@@ -23,8 +23,7 @@
 // real salon photography in later. (Favicon + tool logos are the only real imgs.)
 //
 // HONESTY: salons are NOT medical. Meeticulous is a scheduling + payment tool;
-// testimonials are labelled placeholder quotes from salon OWNERS/managers about
-// ADMIN relief (no-shows, front-desk calls, deposits, billing) — never client
+// testimonials are real, consented Meeticulous hosts (data/testimonials.js) — never client
 // appearance/results. Trust facts are verifiable only; JSON-LD has NO
 // aggregateRating.
 //
@@ -61,6 +60,7 @@ import OperatorCredit from '../../components/common/OperatorCredit';
 import PageGuides from '../../components/common/PageGuides';
 import PageByline from '../../components/common/PageByline';
 import ForFaqIntro from '../../components/common/ForFaqIntro';
+import { pickTestimonials } from '../../data/testimonials';
 
 const START = '/become-a-host';      // real host signup funnel
 const START_PRO = '/become-a-host?plan=premium'; // Go Pro carries plan intent (B9)
@@ -114,15 +114,8 @@ const METRICS = [
   { v: 'GST', l: 'Clear on fees', note: 'Meeticulous issues a GST invoice for its own platform fee; you invoice your own service.' },
 ];
 
-// Editorial quote blocks — salon OWNERS/managers about admin relief, never clients about looks.
-const TESTIMONIALS = [
-  { quote: 'The front desk used to spend all morning on the phone fixing appointment times. Now clients book on our link and it is confirmed — the chaos is gone.', name: 'Priya Sharma', role: 'Owner', company: 'Glow Studio, Mumbai' },
-  { quote: 'Taking an advance at booking almost ended our no-shows. Fewer empty chairs, fewer wasted slots for the team.', name: 'Ritu Malhotra', role: 'Salon Manager', company: 'Blush Salon, Delhi' },
-  { quote: 'Automatic WhatsApp reminders mean clients actually turn up on time. Our stylists love the calmer day.', name: 'Anjali Nair', role: 'Founder', company: 'Radiance Beauty, Kochi' },
-  { quote: 'Clients book their facials and colour without waiting for us to reply on WhatsApp. Setup took one evening.', name: 'Kavya Reddy', role: 'Owner', company: 'Velvet Salon, Hyderabad' },
-  { quote: 'One calendar for the whole salon means no two clients booked into the same chair by mistake.', name: 'Neha Kapoor', role: 'Director', company: 'Bloom Studio, Pune' },
-  { quote: 'A pretty booking page, 0% commission on Pro, and payments straight to our account. It just works.', name: 'Sana Khan', role: 'Owner', company: 'Aura Beauty Bar, Bengaluru' },
-];
+// Real, consented hosts only (data/testimonials.js). Invented quotes removed 2026-12-10.
+const TESTIMONIALS = pickTestimonials(['Creative Lead'], 6);
 
 // Two stacked before/after lists.
 const OLD_WAY = [
@@ -451,10 +444,10 @@ export default function SalonPage() {
         <div className="mx-auto max-w-5xl">
           <div className="mx-auto max-w-2xl text-center">
             <Reveal as="h2" className="font-heading text-3xl font-black leading-tight tracking-tight sm:text-5xl">
-              Salons that swapped the <span style={{ color: 'var(--ca-accent)' }}>phone for a link.</span>
+              Hosts who swapped the <span style={{ color: 'var(--ca-accent)' }}>phone for a link.</span>
             </Reveal>
             <Reveal as="p" delay={0.06} className="mt-3 text-base text-neutral-500">
-              How salons book more appointments and cut the admin with Meeticulous.
+              How hosts book more appointments and cut the admin with Meeticulous.
             </Reveal>
           </div>
           <div className="mx-auto mt-8 max-w-4xl divide-y divide-black/10">

@@ -17,7 +17,7 @@ import { useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import Reveal from '../../components/home/Reveal';
-import { ArrowRight, Check, Star, Sparkles, ShieldCheck, Plus } from 'lucide-react';
+import { ArrowRight, Check, Sparkles, ShieldCheck, Plus } from 'lucide-react';
 import useLenis from '../../hooks/useLenis';
 import Seo from '../../components/common/Seo';
 import OperatorCredit from '../../components/common/OperatorCredit';
@@ -404,12 +404,6 @@ function ProfessionLandingV1() {
                 {HERO_FACES.map((f, i) => <HeroFace key={i} src={f} />)}
               </div>
               <div className="text-left">
-                <div className="flex items-center gap-1">
-                  {[0, 1, 2, 3, 4].map((i) => (
-                    <Star key={i} size={13} className="fill-amber-400 text-amber-400" />
-                  ))}
-                  <span className="ml-1 text-sm font-semibold text-white">5/5</span>
-                </div>
                 <p className="max-w-xs text-xs text-white/50">{socialProof}</p>
               </div>
             </Reveal>

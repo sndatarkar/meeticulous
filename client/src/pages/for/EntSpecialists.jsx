@@ -18,9 +18,8 @@
 // IMAGES: intentional EMPTY ImgSlot placeholders with descriptive alt.
 //
 // HONESTY (medical, strict): scheduling + payment tool, NOT medical records / advice
-// / treatment. No clinical outcome claims. Testimonials are labelled placeholder
-// quotes from clinic STAFF about ADMIN relief (no-shows, front-desk, billing) — never
-// patients about treatment. Trust facts emphasise payment security + India data
+// / treatment. No clinical outcome claims. Testimonials are
+// real, consented Meeticulous hosts (data/testimonials.js) — never patients about treatment. Trust facts emphasise payment security + India data
 // residency + DPDP. JSON-LD has NO aggregateRating.
 //
 // Legacy --ca-* CSS var names are kept (shared classNames depend on them); only the
@@ -33,7 +32,7 @@ import IconArt from '../../components/common/IconArt';
 import { Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
-  ArrowRight, Check, X, Plus, Star,
+  ArrowRight, Check, X, Plus,
   CalendarCheck, LayoutDashboard, BellRing, Share2,
   Ear, Stethoscope, Wind, Volume2, Mic, Activity,
   Landmark, Lock, ShieldCheck, BadgePercent, Zap,
@@ -52,6 +51,7 @@ import OperatorCredit from '../../components/common/OperatorCredit';
 import PageGuides from '../../components/common/PageGuides';
 import PageByline from '../../components/common/PageByline';
 import ForFaqIntro from '../../components/common/ForFaqIntro';
+import { pickTestimonials } from '../../data/testimonials';
 
 const START = '/become-a-host';      // real host signup funnel
 const START_PRO = '/become-a-host?plan=premium'; // Go Pro carries plan intent (B9)
@@ -121,12 +121,8 @@ const METRICS = [
   { v: 'GST', l: 'Clear on fees', note: 'Meeticulous issues a GST invoice for its own platform fee; you invoice your own service.' },
 ];
 
-// Placeholder testimonials — clinic STAFF about ADMIN, never patients about treatment.
-const TESTIMONIALS = [
-  { quote: 'Our reception used to be buried in calls. Patients now book ENT consultations on our link and it is confirmed — the desk is calm, and no-shows have dropped noticeably across the week.', name: 'Dr. Suresh Iyer', role: 'ENT Surgeon', company: 'ClearHear ENT Clinic, Chennai' },
-  { quote: 'Automatic reminders cut our missed appointments sharply. Fewer wasted consultation slots for the surgeons.', name: 'Anita Desai', role: 'Clinic Manager', company: 'Metro ENT, Mumbai' },
-  { quote: 'Collecting the consultation fee upfront, with a GST invoice each time, tidied up our billing completely.', name: 'Dr. Rahul Nair', role: 'ENT Specialist', company: 'Nair ENT Care, Kochi' },
-];
+// Real, consented hosts only (data/testimonials.js). Invented quotes removed 2026-12-10.
+const TESTIMONIALS = pickTestimonials(['Physiotherapist'], 3);
 
 // Row-by-row comparison.
 const COMPARE_ROWS = [
@@ -328,7 +324,6 @@ function TestimonialSpotlight() {
           transition={{ duration: 0.3 }}
           className="rounded-[20px] border border-black/[0.08] bg-white p-8 text-center shadow-[0_24px_60px_-40px_rgba(30,27,58,0.4)] sm:p-10"
         >
-          <div className="flex justify-center gap-0.5">{[0, 1, 2, 3, 4].map((s) => <Star key={s} size={16} style={{ color: 'var(--ca-accent)', fill: 'var(--ca-accent)' }} />)}</div>
           <blockquote className="mt-5 font-heading text-xl font-semibold leading-snug text-[color:var(--ca-ink)] sm:text-2xl">&ldquo;{t.quote}&rdquo;</blockquote>
           <figcaption className="mt-6 text-sm">
             <span className="font-bold text-[color:var(--ca-ink)]">{t.name}</span>
@@ -356,7 +351,7 @@ function TestimonialSpotlight() {
           );
         })}
       </div>
-      <p className="mt-5 text-center text-xs text-slate-400">Placeholder quotes from clinic staff about scheduling and front-desk admin — not patients, and not about treatment.</p>
+      <p className="mt-5 text-center text-xs text-slate-400">Real Meeticulous hosts on scheduling and admin — not patients, and not about treatment.</p>
     </div>
   );
 }
@@ -577,7 +572,7 @@ export default function EntSpecialists() {
         <div className="mx-auto max-w-6xl">
           <div className="mx-auto max-w-2xl text-center">
             <Reveal as="h2" className="font-heading text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">
-              Trusted by <span style={{ color: 'var(--ca-primary)' }}>ENT clinics</span> across India.
+              What hosts say about <span style={{ color: 'var(--ca-primary)' }}>Meeticulous.</span>
             </Reveal>
           </div>
           <Reveal delay={0.08}><TestimonialSpotlight /></Reveal>

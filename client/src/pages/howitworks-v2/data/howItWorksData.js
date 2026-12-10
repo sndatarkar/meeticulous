@@ -97,35 +97,8 @@ export const businessCategories = [
     { icon: 'photographer', title: 'Photographers', service: 'Photo shoots', desc: 'Collect location, package, and shoot details during booking.' },
     { icon: 'lawyer', title: 'Lawyers and accountants', service: 'Client consultations', desc: 'Reserve time slots and collect consultation fees upfront.' },
     { icon: 'freelancer', title: 'Freelancers', service: 'Project calls', desc: 'Share one link and get paid before the call starts.' },
-    { icon: 'agency', title: 'Agencies and creative teams', service: 'Creative services', desc: 'Coordinate team schedules and client-facing appointments.' },
+    { icon: 'agency', title: 'Agencies and creative teams', service: 'Creative services', desc: 'Book client discovery calls and collect fees upfront.' },
     { icon: 'event', title: 'Event professionals', service: 'Event planning', desc: 'Handle venue tours, planning calls and payments in one place.' }
-];
-
-export const testimonials = [
-    {
-        name: 'Sandeep Rao',
-        business: 'Salon owner',
-        avatar: 'SR',
-        rating: 5,
-        quote: 'We used to lose hours every week answering "do you have a slot?" messages. Now clients book themselves and we just show up.',
-        metric: '8 hours saved every week'
-    },
-    {
-        name: 'Ananya Mehta',
-        business: 'Physiotherapy clinic',
-        avatar: 'AM',
-        rating: 5,
-        quote: 'The automatic reminders have made a huge difference. Far fewer patients forget their appointments now.',
-        metric: '40% fewer missed appointments'
-    },
-    {
-        name: 'Rahul Verma',
-        business: 'Personal trainer',
-        avatar: 'RV',
-        rating: 5,
-        quote: 'Collecting payment in advance was the game changer. Clients commit, and I no longer chase anyone for fees.',
-        metric: '65% of bookings paid in advance'
-    }
 ];
 
 export const faqs = [
