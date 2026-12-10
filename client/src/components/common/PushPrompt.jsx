@@ -12,6 +12,8 @@ import toast from 'react-hot-toast';
 import { useAuth } from '../../context/AuthContext';
 import usePushState from '../../hooks/usePushState';
 import { IosInstallSteps } from './EnablePushCard';
+import { useFeatures } from '../../context/FeatureContext';
+import { setMarketingOptIn } from '../../utils/push';
 
 export const PROMPT_KEY = 'mt_push_prompt_dismissed';
 const SHOW_DELAY_MS = 1200; // let the page paint first
@@ -26,6 +28,8 @@ export default function PushPrompt() {
   const { kind, state, turnOn } = usePushState();
   const [open, setOpen] = useState(false);
   const [error, setError] = useState(false);
+  const [offers, setOffers] = useState(false); // consent: never pre-ticked
+  const offersOn = useFeatures().flags.marketing_push === true;
 
   const isHost = user?.is_host === true || user?.role === 'host';
   const wanted = isHost
@@ -53,7 +57,10 @@ export default function PushPrompt() {
   const enable = async () => {
     setError(false);
     const next = await turnOn();
-    if (next === 'on') { toast.success('Booking alerts are on'); setOpen(false); return; }
+    if (next === 'on') {
+      if (offersOn && offers) setMarketingOptIn(true);
+      toast.success('Booking alerts are on'); setOpen(false); return;
+    }
     if (next === 'error') { setError(true); return; }
     close(); // denied / dismissed the browser prompt: don't nag again this session
   };
@@ -64,6 +71,12 @@ export default function PushPrompt() {
   const body = ios
     ? 'iPhone only sends alerts to the Meeticulous app on your Home Screen. It takes 10 seconds:'
     : 'Get an alert the moment someone books, cancels or reschedules, even with Meeticulous closed.';
+  const offersBox = offersOn && !ios && (
+    <label className="mt-3 flex items-center gap-2 text-[14px] text-ink">
+      <input type="checkbox" checked={offers} onChange={(e) => setOffers(e.target.checked)} />
+      Also send me offers &amp; tips (max 1 a day)
+    </label>
+  );
   const errorLine = error && <p className="mb-0 mt-2 text-[14px] text-maroon">That didn’t work. Try again in a moment.</p>;
 
   // Desktop: small non-modal corner card with a toggle.
@@ -83,6 +96,7 @@ export default function PushPrompt() {
         </div>
         <div className="mt-dialog__body">
           {body}
+          {offersBox}
           {errorLine}
         </div>
         <label className="mt-switch">
@@ -108,6 +122,7 @@ export default function PushPrompt() {
         <div className="mt-dialog__body">
           {body}
           {ios && <IosInstallSteps />}
+          {offersBox}
           {errorLine}
         </div>
         <div className="mt-dialog__actions">
