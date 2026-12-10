@@ -26,7 +26,10 @@ export default function AnkurDock({ firstName, username, showBranding = true, is
   useEffect(() => {
     if (!visible) return undefined;
     const syncDockAboveFooter = () => {
-      const footer = document.querySelector('.host-profile footer');
+      // The site <Footer/> is the LAST <footer> in the page; testimonial cards
+      // also render <footer> elements, so querySelector (first match) is wrong.
+      const footers = document.querySelectorAll('.host-profile footer');
+      const footer = footers[footers.length - 1];
       const isMobile = window.innerWidth < 1024;
       const baseBottom = isMobile ? 74 : 20;
       if (!footer) {
@@ -145,7 +148,7 @@ export default function AnkurDock({ firstName, username, showBranding = true, is
 
           <div className="hp-mac-foot">
             <span>Built on Meeticulous</span>
-            <Link to="/login" className="hp-mac-signin">
+            <Link to="/login-as-vendor" className="hp-mac-signin">
               Already a host? Sign in
             </Link>
           </div>

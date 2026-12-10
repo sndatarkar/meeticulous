@@ -77,17 +77,23 @@ export const TabAboutSection = ({ heading, body, updated, updatedTs }) => (
 
 // Headed, self-contained sections from utils/profileFaqs catalogSections (real
 // data only; the bot shell renders the same blocks): h2 + text + list + steps.
-export const CatalogSections = ({ sections }) =>
+// `C` (colour map) = standalone use outside HostProfile (CoursePage), where
+// profileElevation.css is not loaded: keep the legacy self-styled headings.
+export const CatalogSections = ({ sections, C }) =>
   (sections || []).map((s) => (
-    <section key={s.key} className="hp-section-block" aria-labelledby={`sec-${s.key}`}>
-      <h2 id={`sec-${s.key}`} className="hp-section-title mb-3">
+    <section key={s.key} className={C ? 'mt-10' : 'hp-section-block'} aria-labelledby={`sec-${s.key}`}>
+      <h2
+        id={`sec-${s.key}`}
+        className={C ? 'font-display font-bold text-xl mb-3' : 'hp-section-title mb-3'}
+        style={C ? { color: C.text } : undefined}
+      >
         {s.heading}
       </h2>
       {(s.paras || []).map((t, i) => (
         <p
           key={i}
           className="text-sm leading-relaxed mb-2"
-          style={{ color: 'var(--neutral-600)', maxWidth: '66ch' }}
+          style={{ color: C ? C.secondary : 'var(--neutral-600)', maxWidth: C ? undefined : '66ch' }}
         >
           {t}
         </p>
@@ -95,7 +101,7 @@ export const CatalogSections = ({ sections }) =>
       {s.list?.length > 0 && (
         <ul
           className="list-disc pl-5 space-y-1 text-sm leading-relaxed"
-          style={{ color: 'var(--neutral-600)' }}
+          style={{ color: C ? C.secondary : 'var(--neutral-600)' }}
         >
           {s.list.map((t, i) => (
             <li key={i}>{t}</li>
@@ -105,7 +111,7 @@ export const CatalogSections = ({ sections }) =>
       {s.steps?.length > 0 && (
         <ol
           className="list-decimal pl-5 space-y-1 text-sm leading-relaxed"
-          style={{ color: 'var(--neutral-600)' }}
+          style={{ color: C ? C.secondary : 'var(--neutral-600)' }}
         >
           {s.steps.map((t, i) => (
             <li key={i}>{t}</li>
