@@ -24,7 +24,9 @@ describe('mobile-native baseline', () => {
   it('keeps touch inputs at 16px and the dashboard free of native pull-to-refresh', () => {
     const css = read('../index.css');
     expect(css).toMatch(/@media \(pointer: coarse\)[\s\S]*?font-size: 16px !important/);
-    expect(css).toMatch(/html\.dash-app[\s\S]*?overscroll-behavior-y: none/);
+    // `contain` keeps the native edge bounce but blocks browser pull-to-refresh;
+    // `none` would kill the bounce, `auto` would bring native PTR back.
+    expect(css).toMatch(/html\.dash-app[\s\S]*?overscroll-behavior-y: contain/);
     expect(css).toMatch(/-webkit-tap-highlight-color: transparent/);
   });
 
