@@ -11,6 +11,9 @@ import ErrorGame from './ErrorGame';
 import { useHideChrome } from '../../context/ChromeContext';
 import '../../styles/error-pages.css';
 
+// A deep link opened fresh has nothing to go back to.
+const canGoBack = () => typeof window !== 'undefined' && window.history.length > 1;
+
 export default function ErrorLayout({ eyebrow, title, message, primaryLabel, onPrimary, seoTitle, children }) {
   useHideChrome();
   return (
@@ -27,6 +30,14 @@ export default function ErrorLayout({ eyebrow, title, message, primaryLabel, onP
           {children}
           {primaryLabel && (
             <button type="button" onClick={onPrimary} className="mt-btn mt-btn--l mb-6">{primaryLabel}</button>
+          )}
+          {/* Phone: no one taps a logo to leave a dead end, and this page hides the
+              app's tab bar. With no CTA of its own (404), offer the way out as buttons. */}
+          {!primaryLabel && (
+            <div className="mb-6 flex flex-wrap gap-3 lg:hidden">
+              {canGoBack() && <button type="button" onClick={() => window.history.back()} className="mt-btn mt-btn--l">Go back</button>}
+              <a href="/" className={canGoBack() ? 'mt-btn mt-btn--secondary mt-btn--l' : 'mt-btn mt-btn--l'}>Home</a>
+            </div>
           )}
           <p className="text-[14px] text-muted">
             Stuck for real? Write to <a href="mailto:team@meeticulous.com" className="font-semibold text-maroon underline underline-offset-4">team@meeticulous.com</a> and a person will reply.
