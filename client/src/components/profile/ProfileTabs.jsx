@@ -54,7 +54,9 @@ export const ProfileTabHeading = ({ eyebrow, title }) => (
 // Bottom SEO/AEO About section for catalog/community tabs.
 // Keeps offering cards flush with the top of the left profile card while serving as
 // the tab's single exact-match <h1> (left card host name is demoted to <div> on tabs).
-export const TabAboutSection = ({ heading, body, updated, updatedTs }) => (
+// `extra` = the catalog 'intro' paras (count, price, how it's delivered), clubbed in
+// here so the tab has ONE about block instead of an h1 block + a near-identical h2.
+export const TabAboutSection = ({ heading, body, extra, updated, updatedTs }) => (
   <section className="hp-section-block" aria-label={heading}>
     <h1 className="hp-section-title" style={{ marginBottom: 8 }}>
       {heading}
@@ -67,6 +69,15 @@ export const TabAboutSection = ({ heading, body, updated, updatedTs }) => (
         {body}
       </p>
     )}
+    {(extra || []).map((t, i) => (
+      <p
+        key={i}
+        className="m-0 mt-2 leading-relaxed"
+        style={{ fontSize: 13.5, color: 'var(--neutral-600)', maxWidth: '64ch' }}
+      >
+        {t}
+      </p>
+    ))}
     {updated && (
       <p className="m-0 mt-2 text-xs" style={{ color: 'var(--neutral-500)' }}>
         <time dateTime={updatedTs || undefined}>{updated}</time>
@@ -84,8 +95,8 @@ export const CatalogSections = ({ sections, C }) =>
     <section key={s.key} className={C ? 'mt-10' : 'hp-section-block'} aria-labelledby={`sec-${s.key}`}>
       <h2
         id={`sec-${s.key}`}
-        className={C ? 'font-display font-bold text-xl mb-3' : 'hp-section-title mb-3'}
-        style={C ? { color: C.text } : undefined}
+        className={C ? 'font-display font-bold text-xl mb-3' : 'hp-section-title'}
+        style={C ? { color: C.text } : { marginBottom: 14 }}
       >
         {s.heading}
       </h2>
@@ -134,7 +145,8 @@ export const UpdatedNote = ({ ts, label }) =>
 export const ProfileTabFaq = ({ faqs, C }) =>
   faqs && faqs.length ? (
     <div className="hp-section-block">
-      <h2 className="hp-section-title mb-4">Frequently asked questions</h2>
+      {/* inline: .host-profile h2 { margin: 0 } outranks Tailwind mb-* */}
+      <h2 className="hp-section-title" style={{ marginBottom: 20 }}>Frequently asked questions</h2>
       <FaqAccordion faqs={faqs} colors={C} />
     </div>
   ) : null;
@@ -461,7 +473,7 @@ export const ProfileMembership = ({ username, data, onReload }) => {
       {/* Member updates */}
       {posts.length > 0 && (
         <div className="hp-section-block">
-          <h2 className="hp-section-title mb-3.5">Recent member updates</h2>
+          <h2 className="hp-section-title" style={{ marginBottom: 14 }}>Recent member updates</h2>
           <div className="hp-member-updates-list">
             {posts.map((mp) => {
               const locked = !!mp.locked;

@@ -76,6 +76,30 @@
   descent-override: 25.61%;
   line-gap-override: 0%;
 }
+/* Second-chance fallbacks for machines with none of the Arial-metric fonts above —
+   most Linux boxes, including the PageSpeed/Lighthouse lab, which then dropped to an
+   unscaled DejaVu and re-flowed the hero when the webfonts landed (home CLS 0.26,
+   2026-12-10). size-adjust measured as rendered text-width ratio (headless Chrome,
+   hero copy at 100px); ascent/descent/lineGap = Poppins 1050/350/100 and Bricolage
+   930/270/0 per 1000 em, divided by size-adjust. Verified: tuned DejaVu matches the
+   webfont line box exactly (H1 170px vs unscaled 212px at 375px wide). */
+@font-face {
+  font-family: 'Poppins Fallback DV';
+  src: local('DejaVu Sans'), local('DejaVuSans');
+  size-adjust: 98.59%;
+  ascent-override: 106.5%;
+  descent-override: 35.5%;
+  line-gap-override: 10.14%;
+}
+@font-face {
+  font-family: 'Bricolage Grotesque Fallback DV';
+  src: local('DejaVu Sans Bold'), local('DejaVuSans-Bold');
+  font-weight: 100 900; /* already bold: stop the browser faux-bolding it again */
+  size-adjust: 86.69%;
+  ascent-override: 107.28%;
+  descent-override: 31.15%;
+  line-gap-override: 0%;
+}
 
 /* Instrument Serif italic (OFL, @fontsource 5.3.0 latin subset) — the design-system
    script accent (Tailwind `font-serif`). One human phrase per layout only. */

@@ -356,7 +356,9 @@ describe('HostProfile — tabs', () => {
     getHostProducts.mockResolvedValue({ data: [{ id: 'p1', slug: 'meal-plan', title: 'Meal plan PDF', price: 299, type: 'pdf', updated_at: '2026-11-20T09:00:00Z' }] });
     renderTab('/jane-vendor/products');
     await waitFor(() => expect(screen.getByRole('heading', { level: 2, name: 'How buying works' })).toBeTruthy());
-    expect(screen.getByRole('heading', { level: 2, name: "About Jane Vendor's digital products" })).toBeTruthy();
+    // Intro copy is clubbed into the tab's h1 block, not a separate h2.
+    expect(screen.queryByRole('heading', { level: 2, name: "About Jane Vendor's digital products" })).toBeNull();
+    expect(screen.getByText('Jane Vendor sells 1 digital product on Meeticulous, from ₹299.')).toBeTruthy();
     expect(screen.queryByRole('heading', { level: 2, name: 'About Jane Vendor' })).toBeNull();
     expect(screen.getByRole('heading', { level: 3, name: 'Meal plan PDF' })).toBeTruthy();
     expect(screen.getByText('Updated 20 Nov 2026')).toBeTruthy();

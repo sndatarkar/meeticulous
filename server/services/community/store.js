@@ -430,7 +430,7 @@ async function insertCollaborators(postId, profileIds) {
     .insert(ids.map((profile_id, position) => ({ post_id: postId, profile_id, position }))));
 }
 
-// post_id -> ordered collaborator chips ({id, display_name, avatar_url, profile_url}).
+// post_id -> ordered collaborator chips ({id, display_name, avatar_url, profile_url, is_verified}).
 // Sorted by position in JS so the order holds regardless of DB ordering. Schema
 // fallback: an empty map before v3.226 is applied (feature degrades to none).
 async function loadCollaboratorsByPost(postIds) {
@@ -439,7 +439,7 @@ async function loadCollaboratorsByPost(postIds) {
   let rows;
   try {
     rows = await run(db('community_post_collaborators')
-      .select('post_id, position, profile:profiles(id, name, first_name, username, profile_image)')
+      .select('post_id, position, profile:profiles(id, name, first_name, username, profile_image, is_verified)')
       .in('post_id', postIds));
   } catch (e) {
     if (e.code === 'COMMUNITY_UNAVAILABLE') return map;
@@ -453,6 +453,7 @@ async function loadCollaboratorsByPost(postIds) {
       display_name: p.name || p.first_name || 'Member',
       avatar_url: p.profile_image || null,
       profile_url: p.username ? `/${p.username}` : null,
+      is_verified: p.is_verified === true,
     });
   }
   return map;
