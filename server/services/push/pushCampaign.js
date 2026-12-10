@@ -10,6 +10,7 @@
  * devices. Every send records devices + platforms; the SW reports tap / dismiss /
  * opt-out back through /api/push/event (signed), so each campaign leaves data.
  */
+const crypto = require('crypto');
 const { supabaseAdmin } = require('../../config/supabase');
 const { isFeatureEnabled } = require('../featureFlags');
 const { sendToUser, safeLink } = require('./webPush');
@@ -45,6 +46,16 @@ function trackedLink(link, campaignId, recipientId) {
 function campaignButtons(actions) {
   const own = (Array.isArray(actions) ? actions : []).filter((a) => a && !a.optout).slice(0, 1);
   return [...own, OPTOUT_BUTTON];
+}
+
+/**
+ * Fingerprint of everything a recipient sees. The mandatory test send stores it
+ * (email_campaigns.design_json.push_tested — design_json is otherwise unused by
+ * push); launch refuses unless it still matches, so any edit needs a fresh test.
+ */
+function contentHash(c) {
+  const seen = [c.push_title, c.push_body, c.push_image, c.push_icon, c.push_link, JSON.stringify(c.push_actions || [])];
+  return crypto.createHash('sha256').update(JSON.stringify(seen)).digest('hex').slice(0, 16);
 }
 
 /** Base rule, per contact: hosts only, must be a registered user. */
@@ -134,6 +145,6 @@ async function processCampaign(campaign, { now = new Date(), claim } = {}) {
 }
 
 module.exports = {
-  processCampaign, reachable, pushEligible, capReason, inSendWindow, trackedLink, campaignButtons,
+  processCampaign, reachable, pushEligible, capReason, inSendWindow, trackedLink, campaignButtons, contentHash,
   QUIET, CAP_DAY, CAP_WEEK,
 };

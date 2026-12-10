@@ -8,6 +8,7 @@ jest.mock('../../services/campaignService', () => ({
 jest.mock('../../config/supabase', () => ({
   supabaseAdmin: { from: () => ({
     select() { return this; }, order() { return this; }, eq() { return this; },
+    maybeSingle: () => Promise.resolve({ data: { channel: 'email' }, error: null }),
     insert(row) { return { select: () => ({ single: () => Promise.resolve({ data: { id: 'wt1', ...[].concat(row)[0] }, error: null }) }) }; },
     update(row) { return { eq: () => ({ select: () => ({ single: () => Promise.resolve({ data: { id: 'wt1', ...row }, error: null }) }) }) }; },
     then: (res) => res({ data: [{ id: 'wt1', name: 'Promo WA' }], error: null }),

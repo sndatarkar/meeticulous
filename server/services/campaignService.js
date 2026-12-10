@@ -5,6 +5,7 @@
 'use strict';
 const { supabaseAdmin } = require('../config/supabase');
 const segmentService = require('./segmentService');
+const pushCampaign = require('./push/pushCampaign');
 
 const isMissingSchema = (e) =>
   e && /Could not find the|does not exist|column .* does not exist/i.test(e.message || '');
@@ -49,6 +50,10 @@ async function launch(campaignId) {
   // Email needs either a saved template OR composed HTML (custom campaign).
   if (channel === 'email' && !campaign.template_id && !campaign.html_content) return { error: 'no_content' };
   if (channel === 'push' && (!campaign.push_title || !campaign.push_body)) return { error: 'no_content' };
+  // Push needs a test send of THIS exact content first (plan §9).
+  if (channel === 'push' && campaign.design_json?.push_tested !== pushCampaign.contentHash(campaign)) {
+    return { error: 'test_required' };
+  }
   if (!['draft', 'scheduled'].includes(campaign.status)) return { error: `cannot_launch_from_${campaign.status}` };
 
   // Manual / single audience → snapshot the explicit pick; else resolve the segment.
