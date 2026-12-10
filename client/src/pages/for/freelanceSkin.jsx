@@ -262,7 +262,7 @@ export default function FreelanceSections({ data, wrap, Counter, icons, routeSta
       {/* ════════ TESTIMONIALS — chat threads ════════ */}
       <section className="px-5 py-20 sm:px-8 lg:py-28">
         <div className={`mx-auto ${wrap}`}>
-          <SectionHead title="Booked, paid," accent="and back to work." lead="What designers, developers and writers say." oneLine />
+          <SectionHead title="Booked, paid," accent="and back to work." lead="What hosts say." oneLine />
           <div className="mt-12 grid gap-5 md:grid-cols-3">
             {testimonials.map((t, i) => (
               <Reveal key={t.name} delay={i * 0.06} className="h-full">
