@@ -362,7 +362,7 @@ const HostTab = ({ vendor, totalServices = 0, totalBookings = 0, rating = 0, onB
             <div className={`sd-host-actions${vendor.bio ? '' : ' sd-host-actions--no-bio'}`}>
               {onBook && (
                 <button type="button" onClick={onBook} className="sd-host-btn-primary">
-                  <span>Book a Slot</span>
+                  <span>Schedule It</span>
                   <MtArrowRightIcon size={14} />
                 </button>
               )}
@@ -752,7 +752,7 @@ const BookingCard = ({
 
         {/* Primary CTA */}
         <button type="button" onClick={onBookNow} className="sd-book-cta">
-          <span>Book a Slot</span>
+          <span>Schedule It</span>
           <MtArrowRightIcon size={15} />
         </button>
 
@@ -982,7 +982,7 @@ const MobileBookingScreen = ({
             )}
           </div>
           <button type="button" onClick={onBookNow} className="sd-mobile-footer-cta">
-            <span>Book a Slot</span>
+            <span>Schedule It</span>
             <MtArrowRightIcon size={15} />
           </button>
         </div>
@@ -1430,7 +1430,7 @@ export default function ServiceDetail() {
           tabIndex={mobileBookingInView ? -1 : undefined}
           className="flex-shrink-0 inline-flex items-center gap-2 rounded-full bg-maroon px-6 py-3 text-sm font-bold text-white transition-colors hover:bg-maroon-dark"
         >
-          Book a Slot
+          Schedule It
           <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
         </button>
       </div>
