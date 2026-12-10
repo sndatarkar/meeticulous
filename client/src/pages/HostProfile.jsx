@@ -326,7 +326,7 @@ const CrossOfferingShelf = ({
 
   return (
     <div className="hp-studio-shelf">
-      <h2 className="hp-section-title mb-3.5" style={{ fontSize: 19 }}>
+      <h2 className="hp-section-title" style={{ fontSize: 19, marginBottom: 14 }}>
         Also from {firstName}
       </h2>
       <div className="hp-shelf-cards">
@@ -1653,7 +1653,7 @@ const HostProfile = ({ tab = 'services' } = {}) => {
 
                       {faqs.length > 0 && (
                         <div className="hp-section-block">
-                          <h2 className="hp-section-title mb-4">Frequently asked questions</h2>
+                          <h2 className="hp-section-title" style={{ marginBottom: 20 }}>Frequently asked questions</h2>
                           <FaqAccordion faqs={faqs} colors={C} />
                         </div>
                       )}
