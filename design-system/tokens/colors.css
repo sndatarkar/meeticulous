@@ -12,7 +12,7 @@
   --mt-blush:#FFE4EA;       /* Light brand ground */
   --mt-cream:#FBF5F3;       /* Page ground */
   --mt-ink:#2B0A14;         /* Text — maroon-black */
-  --mt-marigold:#F6C35A;    /* Supporting accent — open time only */
+  --mt-marigold:#F6C35A;    /* Supporting accent — highlight / attention only (open slots are rose/blush) */
   --mt-white:#FFFFFF;
 
   /* ── Maroon ramp ─────────────────────────────────── */
@@ -72,8 +72,10 @@
   /* ── Semantic: booking status ───────────────────── */
   --status-booked:var(--mt-pink);
   --status-booked-bg:var(--mt-maroon);
-  --status-open:var(--mt-marigold);
-  --status-open-fg:var(--marigold-800);
+  --status-open:var(--pink-100);
+  --status-open-fg:var(--mt-maroon);
+  --status-open-line:var(--pink-300);
+  --status-open-hover:var(--mt-blush);
   --status-busy:var(--neutral-300);
   /* ── Semantic: feedback ─────────────────────────── */
   --success:var(--green-600); --success-bg:var(--green-100);

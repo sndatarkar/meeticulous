@@ -259,7 +259,7 @@ All UI, pages, emails and graphics MUST follow the Meeticulous design system in 
   In the client the kit is wired as `client/src/styles/brand.css` (generated copy of
   `design-system/tokens/*` + `components/components.css` — edit `design-system/` first, then re-sync)
   and mapped into `client/tailwind.config.js`: `maroon`, `maroon-dark`, `rose`, `pink`, `blush`,
-  `cream`, `marigold` (open slots ONLY), `ink`; legacy names repointed (`canvas` = cream,
+  `cream`, `marigold` (highlight / attention only — open slots are rose/blush), `ink`; legacy names repointed (`canvas` = cream,
   `sand` = blush, `primary` = maroon). `font-display` (Bricolage 800), `font-sans` (Poppins),
   `font-serif` (Instrument Serif italic — one human phrase per layout).
 - Radius scale (Tailwind overridden to match): `rounded-md` 16 · inputs `--radius-input` 8 · `rounded-lg` 20 slots ·

@@ -747,7 +747,7 @@ const Bookings = () => {
                           </button>
                         ))}
                         {items.length === 0 && open && (
-                          <span className="mt-2 block rounded-lg border-2 border-dashed border-marigold-300 bg-marigold-100/50 py-1.5 text-center text-[9.5px] font-bold text-marigold-800">
+                          <span className="mt-2 block rounded-lg border-2 border-dashed border-pink-300 bg-pink-100 py-1.5 text-center text-[9.5px] font-bold text-maroon">
                             Open
                           </span>
                         )}
