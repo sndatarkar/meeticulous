@@ -63,4 +63,33 @@ const unsubscribe = async (req, res) => {
   } catch (e) { safeError(res, e); }
 };
 
-module.exports = { key, subscribe, unsubscribe, parseSubscription };
+// "Offers & tips" consent for marketing push (Phase 2, v3.244). Person-level,
+// default OFF, on profiles — campaign launch reads it by user_id. Booking alerts
+// never look at it. Schema fallback: before v3.244 is applied, GET reads false
+// and PATCH answers 409 so the switch can't pretend to have saved.
+const missingColumn = (e) => e && /push_marketing_opt_in/.test(String(e.message || ''));
+
+// GET /api/push/preferences → { marketing }
+const getPreferences = async (req, res) => {
+  try {
+    const { data, error } = await supabaseAdmin.from('profiles')
+      .select('push_marketing_opt_in').eq('id', req.user.id).maybeSingle();
+    if (error && !missingColumn(error)) return safeError(res, error);
+    res.json({ marketing: data?.push_marketing_opt_in === true });
+  } catch (e) { safeError(res, e); }
+};
+
+// PATCH /api/push/preferences { marketing: boolean }
+const updatePreferences = async (req, res) => {
+  try {
+    const marketing = req.body && req.body.marketing;
+    if (typeof marketing !== 'boolean') return res.status(400).json({ error: 'invalid_preferences' });
+    const { error } = await supabaseAdmin.from('profiles')
+      .update({ push_marketing_opt_in: marketing }).eq('id', req.user.id);
+    if (missingColumn(error)) return res.status(409).json({ error: 'not_ready' });
+    if (error) return safeError(res, error);
+    res.json({ marketing });
+  } catch (e) { safeError(res, e); }
+};
+
+module.exports = { key, subscribe, unsubscribe, parseSubscription, getPreferences, updatePreferences };

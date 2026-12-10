@@ -1013,6 +1013,25 @@ const inlineByline = (site, pageUrl, date) => {
   return { ...page, author: person };
 };
 
+// Static marketing pages (home, /pricing, /how-it-works, …): the canonical
+// Organization (logo + ORG_SAME_AS) and, with `byline`, the founder byline as a
+// WebPage (author/reviewedBy/dateModified) + Person node. Append it to the page's
+// own JSON-LD; the page must then drop any hand-rolled Organization node and,
+// with `byline`, render <PageByline /> so the schema matches what a reader sees.
+// `path` is site-relative, e.g. '/pricing' ('/' for home). `date` overrides the
+// pageReviews.js date for a page with its own record (changelog: latest release);
+// pass the same date to <PageByline date>.
+export const marketingEntityJsonLd = (path, { byline = true, date, siteUrl = SITE_URL } = {}) => {
+  const site = trimSlash(siteUrl);
+  const graph = [orgNode(site)];
+  if (byline) {
+    const url = `${site}${path}`;
+    const { page, person } = reviewByline(site, path, date || undefined);
+    graph.push({ '@type': 'WebPage', '@id': `${url}#webpage`, url, publisher: { '@id': `${site}/#organization` }, ...page }, person);
+  }
+  return { '@context': 'https://schema.org', '@graph': graph };
+};
+
 /**
  * articleGraphJsonLd — the ONE structured-data object an article page emits.
  *

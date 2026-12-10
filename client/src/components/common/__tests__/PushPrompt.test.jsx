@@ -15,6 +15,8 @@ const pushMock = vi.hoisted(() => ({
   currentSubscription: vi.fn(() => Promise.resolve(null)),
   enablePush: vi.fn(() => Promise.resolve({ ok: true })),
   disablePush: vi.fn(),
+  getMarketingOptIn: vi.fn(() => Promise.resolve(false)),
+  setMarketingOptIn: vi.fn(() => Promise.resolve(true)),
 }));
 vi.mock('../../../utils/push', () => pushMock);
 
@@ -69,6 +71,28 @@ describe('PushPrompt', () => {
     await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Turn on alerts' })); });
     expect(pushMock.enablePush).toHaveBeenCalled();
     expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
+  test('offers checkbox: only with marketing_push, never pre-ticked, saved after alerts turn on', async () => {
+    const a = await renderAt();
+    expect(screen.queryByText(/offers & tips/)).toBeNull();
+    a.unmount();
+
+    flags = { web_push: true, marketing_push: true };
+    await renderAt();
+    const box = screen.getByRole('checkbox', { name: /offers & tips/ });
+    expect(box.checked).toBe(false);
+    fireEvent.click(box);
+    await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Turn on alerts' })); });
+    expect(pushMock.setMarketingOptIn).toHaveBeenCalledWith(true);
+  });
+
+  test('offers left unticked are not saved', async () => {
+    flags = { web_push: true, marketing_push: true };
+    pushMock.setMarketingOptIn.mockClear();
+    await renderAt();
+    await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Turn on alerts' })); });
+    expect(pushMock.setMarketingOptIn).not.toHaveBeenCalled();
   });
 
   test('Not now hides it for the rest of the session', async () => {

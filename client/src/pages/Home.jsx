@@ -56,6 +56,8 @@ import ProblemGlyph from "../components/home/ProblemGlyph";
 import { TESTIMONIALS } from "../data/testimonials";
 import BlogSeoPricing from "../components/home/BlogSeoPricing";
 import Seo from "../components/common/Seo";
+import PageByline from "../components/common/PageByline";
+import { marketingEntityJsonLd } from "../utils/seo";
 import { ogCard } from "../config/ogImages";
 import { DEFAULT_THEME_COLOR } from '../utils/themeUtils';
 
@@ -67,8 +69,7 @@ const ROUTE_START = "/become-a-host";
 const ROUTE_LOGIN = "/login?as=host";
 
 /* ── Homepage SEO ──────────────────────────────────────────────────────────
-   OG/Twitter image + Organization logo must be uploaded to these exact URLs
-   on company-assets.meeticulous.in (1200×630 for OG). */
+   OG/Twitter image comes from config/ogImages (1200×630). */
 const SITE_URL = "https://meeticulous.com";
 const OG_IMAGE = ogCard('home');
 
@@ -81,7 +82,6 @@ const HERO_SLOTS = [
   { state: "booked", time: "15:30", label: "Paid ₹800" },
   { state: "open", time: "17:00", label: "Open", selected: true },
 ];
-const ORG_LOGO = "https://company-assets.meeticulous.in/images/brand/logo.png";
 
 const HOME_JSONLD = [
   {
@@ -100,24 +100,8 @@ const HOME_JSONLD = [
     // can be computed from real verified reviews (platform_reviews, rating +
     // consent) — never hardcoded or inferred from testimonials.
   },
-  {
-    "@context": "https://schema.org",
-    "@type": "Organization",
-    name: "Meeticulous",
-    // Legal entity (source: /privacy, /terms). Mirrors ORG_LEGAL_NAME/ORG_CONTACT_POINT
-    // in utils/seo.js — keep in sync. No address until the LLP's registered office is set.
-    legalName: "Rajmudra Media LLP",
-    url: SITE_URL,
-    logo: ORG_LOGO,
-    description:
-      "The booking link that gets India's creators and professionals paid — bookings, UPI payments and reminders in one link.",
-    contactPoint: {
-      "@type": "ContactPoint",
-      contactType: "customer support",
-      email: "team@meeticulous.com",
-      availableLanguage: ["en", "hi"],
-    },
-  },
+  // Organization: the canonical node (legal name, logo, contact, sameAs) comes from
+  // marketingEntityJsonLd("/") in the Seo jsonLd below — never hand-roll a second one here.
   {
     "@context": "https://schema.org",
     "@type": "WebSite",
@@ -550,7 +534,7 @@ const Home = () => {
         ogTitle="Appointment booking software with UPI payments"
         ogDescription="Appointment booking software for Indian professionals. One booking page handles scheduling, upfront UPI payments and WhatsApp reminders. Free to start."
         image={OG_IMAGE}
-        jsonLd={[...HOME_JSONLD, FAQ_JSONLD]}
+        jsonLd={[...HOME_JSONLD, FAQ_JSONLD, marketingEntityJsonLd("/")]}
       />
       {/* ponytail: no BrandPreloader on the homepage — it was a fixed full-screen
           overlay gated on a post-hydration useEffect (fonts.ready + hero decode),
@@ -921,6 +905,8 @@ const Home = () => {
           </p>
         </div>
       </section>
+
+      <PageByline className="" />
 
       {/* ════════════════ FAQ ════════════════ */}
       {/* Split view: heading column sticky on lg+, questions scroll with the

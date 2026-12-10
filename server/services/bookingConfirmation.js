@@ -23,6 +23,7 @@
 const { supabaseAdmin } = require('../config/supabase');
 const NotificationEngine = require('./notificationEngine');
 const { createCalendarEvent } = require('../config/google');
+const { whyNoCalendar, isAuthError, reportMissingMeetLink } = require('./googleCalendarHealth');
 const { decrypt: decryptToken } = require('../utils/cryptoTokens');
 const profileSecrets = require('../utils/profileSecrets');
 const manageBookingToken = require('../utils/manageBookingToken');
@@ -70,10 +71,12 @@ async function sendBookingConfirmation({ bookingId, invoiceRef = null }) {
   // 1) Google Calendar event (+ Meet link) for online services — non-fatal, and
   //    skipped if a link already exists (idempotent across a retry).
   let meetingLink = booking.meeting_link || '';
+  let noLinkReason = null;
   if (isOnline && !meetingLink) {
     try {
       await profileSecrets.attachGoogleTokens(host);
-      if (host?.google_calendar_connected && host?.google_refresh_token) {
+      noLinkReason = whyNoCalendar(host);
+      if (!noLinkReason) {
         const startTime = new Date(booking.scheduled_at);
         const endTime = new Date(startTime.getTime() + (svc.duration || 30) * 60000);
         const event = await createCalendarEvent(
@@ -95,6 +98,7 @@ async function sendBookingConfirmation({ bookingId, invoiceRef = null }) {
           },
         );
         meetingLink = event.meetLink || '';
+        if (!meetingLink) noLinkReason = 'no_meet_link_returned';
         if (meetingLink) {
           let relink = await supabaseAdmin
             .from('bookings')
@@ -107,14 +111,17 @@ async function sendBookingConfirmation({ bookingId, invoiceRef = null }) {
       }
     } catch (calErr) {
       console.error('Booking confirmation calendar event error (non-fatal):', calErr.message);
+      noLinkReason = isAuthError(calErr) ? 'google_auth_error' : `google_error: ${calErr.message}`;
     }
+    // Never again silent: log + admin alert + host reconnect nudge.
+    if (noLinkReason) await reportMissingMeetLink({ bookingId, host, reason: noLinkReason });
   }
 
   // 2) BOOKING_CONFIRMED to guest + host (email + WhatsApp).
   const d = new Date(booking.scheduled_at);
   const when = d.toLocaleString('en-IN', { timeZone: tz });
   const where = isOnline
-    ? (meetingLink ? 'Online (link in your dashboard)' : 'Online')
+    ? (meetingLink ? `Google Meet: ${meetingLink}` : 'Online') // the link itself — the template has no Join button
     : (host.location || 'In person');
   const emailData = {
     service_name: svc.title || 'Service',
