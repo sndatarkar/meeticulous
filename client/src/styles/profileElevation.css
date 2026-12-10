@@ -2299,3 +2299,49 @@
 @media (prefers-reduced-motion: reduce) {
   .host-profile .faq-a { transition: none; }
 }
+
+/* Community card author row: names (+ seals) left, time pinned right on one line. */
+.hp-community-author-names {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  column-gap: 4px;
+  row-gap: 2px;
+}
+.hp-community-author-names .hp-community-author-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  max-width: 100%;
+}
+.hp-community-author-names .hp-community-author-name a {
+  color: inherit;
+  text-decoration: none;
+}
+.hp-community-author-names .hp-community-author-name a:hover {
+  text-decoration: underline;
+}
+.hp-community-author-and {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--neutral-500, #8C716D);
+}
+.hp-community-author > .hp-community-author-sub {
+  margin-left: auto;
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+.hp-community-author .hp-community-author-meta {
+  flex: 1;
+  min-width: 0;
+}
+.hp-community-author-space {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--neutral-500, #8C716D);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
