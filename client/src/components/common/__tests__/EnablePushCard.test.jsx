@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { describe, expect, test, vi, beforeEach } from 'vitest';
 
 let flags = {};
@@ -11,6 +11,8 @@ const pushMock = vi.hoisted(() => ({
   currentSubscription: vi.fn(() => Promise.resolve(null)),
   enablePush: vi.fn(),
   disablePush: vi.fn(),
+  getMarketingOptIn: vi.fn(() => Promise.resolve(false)),
+  setMarketingOptIn: vi.fn(() => Promise.resolve(true)),
 }));
 vi.mock('../../../utils/push', () => pushMock);
 
@@ -47,6 +49,23 @@ describe('EnablePushCard', () => {
     pushMock.pushSupported.mockReturnValue(false);
     const { container } = render(<EnablePushCard />);
     expect(container).toBeEmptyDOMElement();
+  });
+
+  test('offers switch: hidden while marketing_push is off, shown + saved when on', async () => {
+    globalThis.Notification = { permission: 'granted' };
+    pushMock.currentSubscription.mockResolvedValue({});
+    const { unmount } = render(<EnablePushCard />);
+    await screen.findByText('Booking alerts are on');
+    expect(screen.queryByText(/Offers & tips/)).toBeNull();
+    unmount();
+
+    flags = { web_push: true, marketing_push: true };
+    render(<EnablePushCard />);
+    const box = await screen.findByRole('checkbox', { name: /Offers & tips/ });
+    expect(box.checked).toBe(false);
+    fireEvent.click(box);
+    await waitFor(() => expect(pushMock.setMarketingOptIn).toHaveBeenCalledWith(true));
+    pushMock.currentSubscription.mockResolvedValue(null);
   });
 
   test('blocked permission explains how to unblock', async () => {
