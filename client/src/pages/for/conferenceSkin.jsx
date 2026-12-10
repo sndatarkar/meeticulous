@@ -281,7 +281,7 @@ export default function ConferenceSections({ data, wrap, Counter, icons, routeSt
       {/* ════════ TESTIMONIALS — event name badges ════════ */}
       <section className="px-5 py-20 sm:px-8 lg:py-28">
         <div className={`mx-auto ${wrap}`}>
-          <SectionHead title="Venues that stopped" accent="chasing enquiries." lead="What venue teams say." oneLine center />
+          <SectionHead title="Venues that stopped" accent="chasing enquiries." lead="What hosts say." oneLine center />
           <div className="mt-12 grid gap-6 md:grid-cols-3">
             {testimonials.map((t, i) => (
               <Reveal key={t.name} delay={i * 0.06} className="h-full">

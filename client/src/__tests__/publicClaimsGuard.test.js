@@ -89,6 +89,23 @@ describe('public claims guard', () => {
     expect(hits).toEqual([]);
   });
 
+  // Search readiness P0 (2026-12-10): ~170 invented testimonials, a "5/5" with no
+  // reviews behind it and an "Apple, Google…" logo wall were removed. Quotes on
+  // public pages come from data/testimonials.js (real, consented hosts) only.
+  it('no invented testimonials or unsourced ratings', () => {
+    const allowQuotes = ['src/data/testimonials.js', 'src/data/wallOfLove.js', 'src/components/lp/lpData.js', 'src/components/about/aboutContent.js', 'src/pages/hostlab/', 'src/dev/', 'src/data/moments.js' /* festival lines, not endorsements */];
+    const hits = [];
+    for (const f of files.concat(['src/data/testimonials.js'])) {
+      const quotesOk = allowQuotes.some((a) => f.includes(a));
+      fs.readFileSync(path.join(ROOT, f), 'utf8').split('\n').forEach((line, i) => {
+        if (/^\s*(\/\/|\*|\/\*)/.test(line)) return;
+        if (/>\s*5\/5\s*</.test(line) || /Used by people who work with/i.test(line)) hits.push(`${f}:${i + 1}`);
+        if (!quotesOk && /^\s*\{\s*quote:\s*['"]/.test(line)) hits.push(`${f}:${i + 1} (quote: use pickTestimonials)`);
+      });
+    }
+    expect(hits).toEqual([]);
+  });
+
   it.each(QUALIFIED_RULES.map((r) => [r.why, r]))('every claim is qualified: %s', (_why, rule) => {
     expect(qualifiedFiles).toContain('src/data/blogPosts.js');
     const hits = [];
