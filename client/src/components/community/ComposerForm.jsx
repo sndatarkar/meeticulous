@@ -12,6 +12,7 @@ import useMentionSuggest from './useMentionSuggest';
 import useTermsGate from './useTermsGate';
 import { errCode, errorCopy, fmtCount } from './communityErrors';
 import ItemCard, { SpaceIcon } from './ItemCard';
+import { Avatar } from './AuthorChip';
 import CollaboratorPicker from './CollaboratorPicker';
 import { CREATIVE_MAX_CHARS, CREATIVE_THEMES } from './PostEmbeds';
 
@@ -366,19 +367,19 @@ export default function ComposerForm({ variant = 'modal', onClose, onCreated, de
   };
 
   const F = FORMATS[format];
-  const activeIntent = thread ? 'thread' : (format === 'question' ? 'question' : (format === 'announcement' ? 'announcement' : 'post'));
-  const pickIntent = (next) => {
-    if (next === 'thread') { setKind('thread'); setFormat('text'); }
-    else if (next === 'question') { setKind('post'); setFormat('question'); }
-    else if (next === 'announcement') { setKind('post'); setFormat('announcement'); }
-    else { setKind('post'); setFormat('text'); }
+  // Full-screen composer: no post-type tabs before the first word. A title turns the
+  // post into a thread (as on the desktop page); Question and Announcement are toggles.
+  const spaceChosen = eligible.some((s) => s.key === space);
+  const toggleTitle = () => {
+    if (thread) { setKind('post'); setTitle(''); return; }
+    setKind('thread'); setFormat('text'); setCardTheme(''); setThemeOpen(false);
+    // A thread lives in a space: ask for it now instead of quietly picking one.
+    if (!spaceChosen) setAudienceOpen(true);
   };
-  const intentOptions = [
-    { key: 'post', label: 'Post' },
-    { key: 'question', label: 'Question' },
-    { key: 'thread', label: 'Thread' },
-    ...(isOfficial(member) ? [{ key: 'announcement', label: 'Announcement' }] : []),
-  ];
+  const toggleFormat = (f) => {
+    if (thread) { setKind('post'); setTitle(''); }
+    setFormat(format === f ? 'text' : f);
+  };
   const pageHeading = thread ? 'New thread' : 'New post';
   const submitLabel = thread ? 'Post thread' : 'Post';
 
@@ -560,49 +561,39 @@ export default function ComposerForm({ variant = 'modal', onClose, onCreated, de
     </form>
   );
 
-  // Full-screen mobile composer (v2): X / space / Post header, unified Post·Question·Thread
-  // intent bar, borderless canvas with starter chips, and keyboard-aware bottom toolbar.
+  // Full-screen mobile composer (v2): X / you / audience / Post header, borderless canvas
+  // with starter chips, and a keyboard-aware bottom toolbar that holds the post types.
   if (variant === 'fullscreen') {
-    const audienceLabel = effSpace ? (eligible.find((s) => s.key === effSpace)?.name || 'Space') : 'Feed only';
+    // Threads need a space the user picked, not the first eligible one.
+    const needSpace = thread && !spaceChosen;
+    const audienceLabel = needSpace ? 'Choose a space' : (effSpace ? (eligible.find((s) => s.key === effSpace)?.name || 'Space') : 'Main feed');
+    const dirty = !!(title.trim() || body.trim() || photos.length || collaborators.length);
+    // Close, Esc: ask before throwing away a draft (the modal does the same via dirtyRef).
+    const closeFull = () => { if (dirty && !window.confirm('Discard this draft?')) return; onClose?.(); };
+    const me = { display_name: user?.name || user?.first_name || 'You', avatar_url: user?.profile_image || null, role: user?.is_host ? 'host' : 'guest' };
+    const tool = (on) => `grid h-11 w-11 place-items-center rounded-xl ${on ? 'bg-blush text-maroon' : 'text-ink hover:bg-blush/50 hover:text-maroon'}`;
     return (
       <>
         {/* Keyboard that overlays (iOS): shrink the sheet to sit above it, so the
             toolbar rests on the keyboard and the scroll area gives up the space. */}
-        <div ref={fullRef} className="mt-composer-full" role="dialog" aria-modal="true" aria-label={pageHeading} onKeyDown={onFullKey}
+        <div ref={fullRef} className="mt-composer-full" role="dialog" aria-modal="true" aria-label={pageHeading} onKeyDown={(e) => (e.key === 'Escape' ? closeFull() : onFullKey(e))}
           style={kbInset ? { bottom: kbInset } : undefined}>
           <header className="mt-composer-full__head">
-            <button type="button" onClick={onClose} aria-label="Close composer" className="grid h-10 w-10 shrink-0 place-items-center rounded-xl text-ink hover:bg-blush/50"><X size={20} aria-hidden="true" /></button>
-            <button type="button" onClick={() => setAudienceOpen((o) => !o)} aria-haspopup="menu" aria-expanded={audienceOpen} className="flex h-9 items-center gap-1.5 rounded-xl bg-cream px-3 text-[13px] font-semibold text-ink hover:bg-blush/50">
-              {audienceLabel}<ChevronDown size={15} aria-hidden="true" />
+            <button type="button" onClick={closeFull} aria-label="Close composer" className="grid h-10 w-10 shrink-0 place-items-center rounded-xl text-ink hover:bg-blush/50"><X size={20} aria-hidden="true" /></button>
+            <Avatar author={me} size="s" />
+            <button type="button" onClick={() => setAudienceOpen((o) => !o)} aria-haspopup="menu" aria-expanded={audienceOpen} className={`flex h-9 min-w-0 items-center gap-1.5 rounded-xl px-3 text-[13px] font-semibold hover:bg-blush/50 ${needSpace ? 'border border-maroon bg-white text-maroon' : 'bg-cream text-ink'}`}>
+              <span className="truncate">{audienceLabel}</span><ChevronDown size={15} aria-hidden="true" className="shrink-0" />
             </button>
-            <button type="button" onClick={submit} disabled={!ready} className="ml-auto flex h-9 items-center justify-center rounded-xl bg-maroon px-4 text-[13px] font-semibold text-white transition-colors hover:bg-maroon-dark disabled:opacity-40">{submitLabel}</button>
+            <button type="button" onClick={submit} disabled={!ready || needSpace} className="ml-auto flex h-9 shrink-0 items-center justify-center rounded-xl bg-maroon px-4 text-[13px] font-semibold text-white transition-colors hover:bg-maroon-dark disabled:opacity-40">{submitLabel}</button>
           </header>
-
-          {/* Compact unified intent bar */}
-          <div role="tablist" aria-label="Post type" className="flex items-center gap-1 border-b border-line bg-cream/60 px-4 py-2">
-            {intentOptions.map((o) => (
-              <button
-                key={o.key}
-                type="button"
-                role="tab"
-                aria-selected={activeIntent === o.key}
-                onClick={() => pickIntent(o.key)}
-                className={`h-8 rounded-lg px-3 text-[12.5px] font-semibold transition-colors ${
-                  activeIntent === o.key ? 'bg-white text-maroon' : 'text-muted hover:text-ink'
-                }`}
-              >
-                {o.label}
-              </button>
-            ))}
-          </div>
 
           {audienceOpen && (
             <div className="mt-composer-full__audience" role="menu" aria-label="Audience">
               {!thread && (
-                <button type="button" role="menuitemradio" aria-checked={!effSpace} onClick={() => { setSpace(''); setAudienceOpen(false); }} className={`rounded-lg px-3 py-1.5 text-[12.5px] font-semibold ${!effSpace ? 'bg-blush text-maroon' : 'bg-cream text-ink'}`}>Feed only</button>
+                <button type="button" role="menuitemradio" aria-checked={!effSpace} onClick={() => { setSpace(''); setAudienceOpen(false); }} className={`rounded-lg px-3 py-1.5 text-[12.5px] font-semibold ${!effSpace ? 'bg-blush text-maroon' : 'bg-cream text-ink'}`}>Main feed</button>
               )}
               {eligible.map((s) => (
-                <button key={s.key} type="button" role="menuitemradio" aria-checked={effSpace === s.key} onClick={() => { setSpace(s.key); setAudienceOpen(false); }} className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-[12.5px] font-semibold ${effSpace === s.key ? 'bg-blush text-maroon' : 'bg-cream text-ink'}`}>
+                <button key={s.key} type="button" role="menuitemradio" aria-checked={!needSpace && effSpace === s.key} onClick={() => { setSpace(s.key); setAudienceOpen(false); }} className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-[12.5px] font-semibold ${!needSpace && effSpace === s.key ? 'bg-blush text-maroon' : 'bg-cream text-ink'}`}>
                   <SpaceIcon spaceKey={s.key} size={15} />{s.name}
                 </button>
               ))}
@@ -695,26 +686,25 @@ export default function ComposerForm({ variant = 'modal', onClose, onCreated, de
           )}
 
           <div className="mt-composer-full__toolbar items-center">
-            <div className="flex items-center gap-1">
-              <button type="button" onClick={() => fileRef.current?.click()} aria-label="Add photo" className="flex min-h-[44px] items-center gap-1.5 rounded-xl px-3 text-[13px] font-medium text-ink hover:bg-blush/50 hover:text-maroon"><Image size={18} aria-hidden="true" />Photo</button>
+            {/* Icon tools (44px): the post types live here now, not in tabs above the text. */}
+            <div className="flex min-w-0 items-center gap-0.5 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+              <button type="button" onClick={() => fileRef.current?.click()} aria-label="Add photo" className={tool(false)}><Image size={20} aria-hidden="true" /></button>
+              <button type="button" onClick={toggleTitle} aria-pressed={thread} aria-label={thread ? 'Remove title' : 'Add title (makes a thread)'} className={tool(thread)}><Type size={20} aria-hidden="true" /></button>
+              <button type="button" onClick={() => toggleFormat('question')} aria-pressed={!thread && format === 'question'} aria-label="Ask as a question" className={tool(!thread && format === 'question')}><CircleHelp size={20} aria-hidden="true" /></button>
+              {isOfficial(member) && (
+                <button type="button" onClick={() => toggleFormat('announcement')} aria-pressed={!thread && format === 'announcement'} aria-label="Post as announcement" className={tool(!thread && format === 'announcement')}><Megaphone size={20} aria-hidden="true" /></button>
+              )}
               {canCreative && (
-                <button
-                  type="button"
-                  aria-pressed={themeOpen || !!cardTheme}
-                  aria-label="Card background"
-                  onClick={() => setThemeOpen((o) => !o)}
-                  className={`flex min-h-[44px] items-center gap-1.5 rounded-xl px-3 text-[13px] font-bold ${
-                    cardTheme || themeOpen ? 'bg-blush text-maroon' : 'text-ink hover:bg-blush/50 hover:text-maroon'
-                  }`}
-                >
-                  Aa
-                </button>
+                <button type="button" aria-pressed={themeOpen || !!cardTheme} aria-label="Card background" onClick={() => setThemeOpen((o) => !o)} className={`${tool(themeOpen || !!cardTheme)} text-[14px] font-bold`}>Aa</button>
               )}
               {collabOn && (
-                <button type="button" aria-pressed={collabOpen} aria-label="Add collaborators" onClick={() => setCollabOpen((o) => !o)} className="flex min-h-[44px] items-center gap-1.5 rounded-xl px-3 text-[13px] font-medium text-ink hover:bg-blush/50 hover:text-maroon"><UserPlus size={18} aria-hidden="true" />People{collaborators.length ? ` · ${collaborators.length}` : ''}</button>
+                <button type="button" aria-pressed={collabOpen} aria-label={`Add collaborators${collaborators.length ? ` (${collaborators.length} added)` : ''}`} onClick={() => setCollabOpen((o) => !o)} className={`relative ${tool(collabOpen)}`}>
+                  <UserPlus size={20} aria-hidden="true" />
+                  {collaborators.length > 0 && <span aria-hidden="true" className="absolute right-1 top-1 grid h-4 min-w-4 place-items-center rounded-full bg-maroon px-1 text-[10px] font-bold text-white">{collaborators.length}</span>}
+                </button>
               )}
             </div>
-            <span aria-live="polite" className={`pr-2 text-[12px] tabular-nums ${body.length > max ? 'mt-counter--over font-semibold text-error-fg' : 'text-muted'}`}>
+            <span aria-live="polite" className={`shrink-0 pr-2 text-[12px] tabular-nums ${body.length > max ? 'mt-counter--over font-semibold text-error-fg' : 'text-muted'}`}>
               {fmtCount(body.length)} / {fmtCount(max)}
             </span>
             <input ref={fileRef} type="file" accept={TYPES.join(',')} multiple hidden onChange={(e) => addFiles(e.target.files)} />
