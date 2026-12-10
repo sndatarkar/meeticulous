@@ -162,7 +162,7 @@ bandwidth. The worker still sends in batches of 100 per tick.
 1. **Data + consent (BUILT, PR below):** v3.244, the `marketing_push` flag, the `campaigns.push` permission,
    `PATCH /api/push/preferences`, the Settings switch, the prompt checkbox, and contacts sync.
    *Done when* a host can opt in/out, and the DB and contacts reflect it.
-2. **Send path:** `contactable('push')`, `launch` for push, the worker push branch (kill switch,
+2. **Send path (BUILT — `services/push/pushCampaign.js`, v3.245):** one signed `POST /api/push/event` (click / dismiss / optout) instead of two endpoints; every recipient row records devices, platforms, which button, dismiss and opt-out times; marketing pushes go at `urgency: normal`; "Turn off offers" is always the last button, so a campaign has one button of its own; optional `push_icon` thumbnail. `contactable('push')`, `launch` for push, the worker push branch (kill switch,
    quiet hours, cap, re-check), UTM + `r`/`t` on links, and the click + opt-out endpoints, plus
    the `sw.js` beacon. *Done when* the unit tests prove: no opt-in → never sent; 22:00 → sent
    09:00; 2nd campaign same day → `skipped: frequency_cap`; flag OFF → nothing leaves.
