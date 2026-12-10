@@ -3,8 +3,11 @@ import { Link } from 'react-router-dom';
 import { ArrowRight, CornerUpRight, Flag, Milestone, ShieldCheck } from 'lucide-react';
 import Seo from "../components/common/Seo";
 import { ogCard } from "../config/ogImages";
-import { SITE_URL, collectionPageJsonLd, breadcrumbJsonLd } from "../utils/seo";
+import { SITE_URL, collectionPageJsonLd, breadcrumbJsonLd, marketingEntityJsonLd } from "../utils/seo";
+import PageByline from "../components/common/PageByline";
 import { SORTED_RELEASES, releaseIso } from '../data/changelog';
+
+const LATEST_ISO = releaseIso(SORTED_RELEASES[0]);
 import './changelog.css';
 
 // /changelog — public "What's New" as a road trip. A road switchbacks down the
@@ -146,6 +149,8 @@ const Changelog = () => {
           // ponytail: newest/oldest release dates give the index its freshness; ItemList entries stay undated.
           ...(releaseIso(SORTED_RELEASES[0]) ? [{ '@context': 'https://schema.org', '@type': 'WebPage', '@id': `${SITE_URL}/changelog#webpage`, url: `${SITE_URL}/changelog`, datePublished: releaseIso(SORTED_RELEASES[SORTED_RELEASES.length - 1]), dateModified: releaseIso(SORTED_RELEASES[0]) }] : []),
           breadcrumbJsonLd({ items: [{ name: 'Home', path: '/' }, { name: 'Changelog', path: '/changelog' }] }),
+          // Same #webpage @id as above, dated by the latest release, so the nodes merge cleanly.
+          marketingEntityJsonLd('/changelog', { date: LATEST_ISO }),
         ]}
       />
       <div className="app-container py-12 sm:py-16">
@@ -210,6 +215,8 @@ const Changelog = () => {
             Become a host
           </Link>
         </div>
+
+        <PageByline inline date={LATEST_ISO} className="mx-auto mt-10 max-w-3xl text-center" />
       </div>
     </div>
   );
