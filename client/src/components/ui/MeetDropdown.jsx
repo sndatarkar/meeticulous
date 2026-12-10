@@ -52,6 +52,7 @@ export default function MeetDropdown({
   id,
   name,
   className = '',
+  placement = 'bottom-start', // 'top-end': opens up, right-aligned (trigger at a card's bottom-right)
 }) {
   const opts = useMemo(() => options.map(norm), [options]);
   const rid = useId();
@@ -92,7 +93,17 @@ export default function MeetDropdown({
   }, [open]);
 
   // keep the active row scrolled into view
-  useEffect(() => { if (open) activeRef.current?.scrollIntoView?.({ block: 'nearest' }); }, [active, open]);
+  // Scroll only the list, never ancestors: scrollIntoView also scrolled overflow:hidden
+  // parents (the community composer card), shoving its content sideways.
+  useEffect(() => {
+    const el = activeRef.current;
+    const list = el?.parentElement;
+    if (!open || !el || !list) return;
+    const e = el.getBoundingClientRect();
+    const l = list.getBoundingClientRect();
+    if (e.top < l.top) list.scrollTop -= l.top - e.top;
+    else if (e.bottom > l.bottom) list.scrollTop += e.bottom - l.bottom;
+  }, [active, open]);
 
   const choose = (o) => {
     if (o.disabled) return;
@@ -126,7 +137,7 @@ export default function MeetDropdown({
   return (
     <div
       ref={rootRef}
-      className={cx('mt-dd', size === 'sm' && 'mt-dd--sm', className)}
+      className={cx('mt-dd', size === 'sm' && 'mt-dd--sm', placement === 'top-end' && 'mt-dd--top-end', className)}
       data-open={open ? 'true' : 'false'}
       onKeyDown={onKey}
     >

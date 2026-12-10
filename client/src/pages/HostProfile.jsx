@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react';
+import { Fragment, useState, useEffect, useRef } from 'react';
 import { useParams, useNavigate, Navigate, Link } from 'react-router-dom';
 import { isVanitySlug, VANITY_TARGET } from '../config/vanityRedirects';
 import {
@@ -326,7 +326,7 @@ const CrossOfferingShelf = ({
 
   return (
     <div className="hp-studio-shelf">
-      <h2 className="hp-section-title mb-3.5" style={{ fontSize: 19 }}>
+      <h2 className="hp-section-title" style={{ fontSize: 19, marginBottom: 14 }}>
         Also from {firstName}
       </h2>
       <div className="hp-shelf-cards">
@@ -529,12 +529,6 @@ const ProfileFeed = ({ host, onStatsChange }) => {
                   decoding="async"
                   className="hp-media-thumb-img"
                 />
-                <div className="hp-media-pills">
-                  <span className="hp-pill hp-media-type-pill">
-                    <MtComment size={13} />
-                    <span>{spaceName}</span>
-                  </span>
-                </div>
               </Link>
 
               <div className="hp-community-body-wrap">
@@ -546,10 +540,35 @@ const ProfileFeed = ({ host, onStatsChange }) => {
                       getInitials(host?.name)
                     )}
                   </span>
+                  {/* One line: name + seal (and each collaborator + seal), time pinned right.
+                      Collab posts use first names so both fit: "Shubham ✓ and Aastha ✓". */}
                   <div className="hp-community-author-meta">
-                    <span className="hp-community-author-name">{host?.name}</span>
-                    {dateText && <span className="hp-community-author-sub">{dateText}</span>}
+                  <div className="hp-community-author-names">
+                    {[{ id: 'host', display_name: host?.name, is_verified: host?.is_verified, profile_url: null }, ...(post.collaborators || [])].map((p, i, all) => {
+                      const first = String(p.display_name || '').trim().split(/\s+/)[0];
+                      // ALL-CAPS Google names ('AASTHA NIKHARE') read as shouting next to the host's.
+                      const nm = all.length > 1
+                        ? (first === first.toUpperCase() ? first.charAt(0) + first.slice(1).toLowerCase() : first)
+                        : p.display_name;
+                      return (
+                        <Fragment key={p.id || i}>
+                          {i > 0 && <span className="hp-community-author-and">{i === all.length - 1 ? 'and' : ','}</span>}
+                          <span className="hp-community-author-name">
+                            {p.profile_url ? <Link to={p.profile_url}>{nm}</Link> : nm}
+                            {p.is_verified && (
+                              <span className="hp-verified-icon" aria-label="Verified">
+                                <MtVerified size={13} />
+                              </span>
+                            )}
+                          </span>
+                        </Fragment>
+                      );
+                    })}
                   </div>
+                  {/* Space (category) under the name; it replaced the pill on the cover. */}
+                  <span className="hp-community-author-space">{spaceName}</span>
+                  </div>
+                  {dateText && <span className="hp-community-author-sub">{dateText}</span>}
                 </div>
 
                 <h3 className="hp-community-title">
@@ -991,6 +1010,8 @@ const HostProfile = ({ tab = 'services' } = {}) => {
     : tab === 'services'
       ? []
       : catalogSections({ kind: tab, host, items: tabItems });
+  const introSec = sections.find((s) => s.key === 'intro');
+  const restSections = sections.filter((s) => s.key !== 'intro');
   const tabUpdatedTs =
     tab === 'membership' ? membership?.program?.updated_at : latestUpdate(tabItems);
   const tabUpdated = tab !== 'services' ? updatedLabel(tabUpdatedTs) : '';
@@ -1421,8 +1442,9 @@ const HostProfile = ({ tab = 'services' } = {}) => {
                         body={`Downloadable guides, templates, and digital resources created by ${host.name}${primaryRole ? ` (${primaryRole})` : ''}. Delivered immediately after checkout with a backup download link emailed to you.`}
                         updated={tabUpdated}
                         updatedTs={tabUpdatedTs}
+                        extra={introSec?.paras}
                       />
-                      <CatalogSections sections={sections} />
+                      <CatalogSections sections={restSections} />
                     </>
                   ) : tab === 'courses' ? (
                     /* ── TAB 3: Courses (no top banner; bottom SEO H1) ── */
@@ -1437,8 +1459,9 @@ const HostProfile = ({ tab = 'services' } = {}) => {
                         body={`Self-paced online video courses created by ${host.name}. Pay once for lifetime access across desktop and mobile.`}
                         updated={tabUpdated}
                         updatedTs={tabUpdatedTs}
+                        extra={introSec?.paras}
                       />
-                      <CatalogSections sections={sections} />
+                      <CatalogSections sections={restSections} />
                     </>
                   ) : tab === 'membership' ? (
                     /* ── TAB 4: Membership (no top banner; bottom SEO H1) ── */
@@ -1461,8 +1484,9 @@ const HostProfile = ({ tab = 'services' } = {}) => {
                           }
                           updated={tabUpdated}
                           updatedTs={tabUpdatedTs}
+                          extra={introSec?.paras}
                         />
-                        <CatalogSections sections={sections} />
+                        <CatalogSections sections={restSections} />
                       </>
                     )
                   ) : null}
@@ -1648,7 +1672,7 @@ const HostProfile = ({ tab = 'services' } = {}) => {
 
                       {faqs.length > 0 && (
                         <div className="hp-section-block">
-                          <h2 className="hp-section-title mb-4">Frequently asked questions</h2>
+                          <h2 className="hp-section-title" style={{ marginBottom: 20 }}>Frequently asked questions</h2>
                           <FaqAccordion faqs={faqs} colors={C} />
                         </div>
                       )}

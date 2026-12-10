@@ -1296,6 +1296,12 @@
   cursor: pointer;
 }
 
+/* Tiles are <button>s, so '.host-profile button { border: 0 }' wiped the card hairline.
+   Founder ask: the thinnest border on the Also-from tiles. */
+.host-profile .hp-shelf-tile {
+  border: 1px solid var(--neutral-200, #EBDCD9);
+}
+
 .hp-shelf-stage {
   position: relative;
   flex: 1;
@@ -2232,4 +2238,110 @@
     transition: none !important;
     animation: none !important;
   }
+}
+
+/* ── Breakpoint visibility ─────────────────────────────────────────────────────
+   The display rules above (flex / inline-flex) load after Tailwind's utilities
+   at equal specificity, so they beat `hidden` / `lg:hidden` in the JSX and the
+   mobile app bars showed on desktop (and the desktop header bits on mobile).
+   Pin visibility here, at the same 1024px line as Tailwind `lg`. */
+@media (min-width: 1024px) {
+  .hp-mobile-host-trigger,
+  .hp-mobile-bottom-tabs,
+  .hp-sheet-backdrop {
+    display: none;
+  }
+}
+@media (max-width: 1023px) {
+  .hp-header-identity,
+  .hp-header-tabs {
+    display: none;
+  }
+}
+
+/* ── FAQ accordion (shared FaqAccordion) ───────────────────────────────────────
+   `.host-profile button { padding: 0 }` and the h3 display-font reset above beat
+   the component's Tailwind p-4 / font-sans, so questions sat flush against the
+   card edge in Bricolage. Restore the inset + body font here. One open at a time
+   and the grid-rows height animation come from the component itself. */
+.host-profile .faq-item {
+  border-radius: 20px;
+  background: var(--mt-white, #FFFFFF);
+  transition: border-color 200ms var(--hp-ease-out);
+}
+.host-profile .faq-item:has(.faq-q[aria-expanded='true']) {
+  border-color: var(--neutral-300, #D9C4C0) !important;
+}
+.host-profile .faq-item h3 {
+  font-family: var(--font-body, 'Poppins', sans-serif);
+}
+.host-profile .faq-q {
+  padding: 16px 20px;
+  min-height: 56px;
+}
+.host-profile .faq-q:hover {
+  background: var(--mt-cream, #FBF5F3);
+}
+.host-profile .faq-q:focus-visible {
+  outline: 2px solid var(--mt-maroon, #960D32);
+  outline-offset: -2px;
+  border-radius: 20px;
+}
+.host-profile .faq-a {
+  transition: grid-template-rows 320ms var(--hp-ease-out);
+}
+.host-profile .faq-a p {
+  margin: 0;
+  padding: 0 20px 18px;
+  font-size: 14px;
+  line-height: 1.65;
+}
+@media (prefers-reduced-motion: reduce) {
+  .host-profile .faq-a { transition: none; }
+}
+
+/* Community card author row: names (+ seals) left, time pinned right on one line. */
+.hp-community-author-names {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  column-gap: 4px;
+  row-gap: 2px;
+}
+.hp-community-author-names .hp-community-author-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  max-width: 100%;
+}
+.hp-community-author-names .hp-community-author-name a {
+  color: inherit;
+  text-decoration: none;
+}
+.hp-community-author-names .hp-community-author-name a:hover {
+  text-decoration: underline;
+}
+.hp-community-author-and {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--neutral-500, #8C716D);
+}
+.hp-community-author > .hp-community-author-sub {
+  margin-left: auto;
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+.hp-community-author .hp-community-author-meta {
+  flex: 1;
+  min-width: 0;
+}
+.hp-community-author-space {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--neutral-500, #8C716D);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
