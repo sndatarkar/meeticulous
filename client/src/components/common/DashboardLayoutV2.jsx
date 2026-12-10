@@ -32,6 +32,7 @@ import useFeatureFlags from '../../hooks/useFeatureFlags';
 import { normalizePlan } from '../../utils/themeUtils';
 import { cn } from '../dashboard/ui/cn';
 import { PageTransition } from '../dashboard/ui/PageTransition';
+import InstallPrompt from './InstallPrompt';
 import {
   visibleSections, resolveActive, firstItemTo, isLocked, computeBadges, isLeafSection,
 } from './ConsoleSidebar';
@@ -389,6 +390,7 @@ const DashboardLayoutV2 = ({ children, config = null }) => {
         </div>
 
         <KeptTabBar config={config?.tabBar} />
+        <InstallPrompt />
       </div>
     </RefreshProvider>
   );

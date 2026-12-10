@@ -134,6 +134,18 @@ button, [role="button"] {
   }
 }
 
+/* Page transitions on the public site (useViewTransitionLinks): the old page fades
+   out quickly, the new one fades in with a small lift, like an app screen change.
+   Reduced motion: the hook never starts a transition, and the tokens drop to 0. */
+::view-transition-old(root) {
+  animation: mt-vt-out var(--dur-fast) var(--ease-out) both;
+}
+::view-transition-new(root) {
+  animation: mt-vt-in var(--dur-base) var(--ease-out) both;
+}
+@keyframes mt-vt-out { to { opacity: 0; } }
+@keyframes mt-vt-in { from { opacity: 0; transform: translateY(8px); } }
+
 /* Host + guest dashboards (useDashboardChrome). `contain`, not `none`: the native
    edge bounce (iOS rubber-band, Android stretch) stays, so the app feels like an app
    at the bottom of a page, while the browser's own pull-to-refresh and scroll

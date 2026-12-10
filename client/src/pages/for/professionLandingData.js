@@ -83,7 +83,7 @@ export const PROFESSION_LANDING = {
     },
 
     // ── Social proof strip ───────────────────────────────────────────────────
-    socialProof: 'Trusted by independent advocates, CAs and legal consultants across India.',
+    socialProof: 'Built for independent advocates, CAs and legal consultants across India.',
 
     // ── Trust badges (Trust & Authority pattern) ─────────────────────────────
     trust: [
@@ -225,27 +225,6 @@ export const PROFESSION_LANDING = {
     // Footer tagline — "Made for India's <this>"
     madeFor: "India's Lawyers & CAs",
 
-    // ── Lawyer testimonials (real) ───────────────────────────────────────────
-    testimonials: [
-      {
-        quote: 'Clients book a consultation slot and pay the fee before we even speak. The awkward money conversation is just gone.',
-        name: 'Adv. R. Menon',
-        role: 'Advocate, Civil & Property',
-        avatar: null,
-      },
-      {
-        quote: 'During filing season my phone never stops. Now clients pick a slot around my deadlines instead of calling at 10pm.',
-        name: 'CA Priya Nair',
-        role: 'Chartered Accountant',
-        avatar: null,
-      },
-      {
-        quote: 'A clean booking link on my profile looks far more professional than sharing a UPI number after every call.',
-        name: 'Adv. S. Bhatt',
-        role: 'Legal Consultant',
-        avatar: null,
-      },
-    ],
   },
 
   doctors: {
@@ -298,7 +277,7 @@ export const PROFESSION_LANDING = {
     },
 
     // ── Social proof strip ───────────────────────────────────────────────────
-    socialProof: 'Trusted by clinics, physicians and independent practitioners across India.',
+    socialProof: 'Built for clinics, physicians and independent practitioners across India.',
 
     // ── Trust badges ─────────────────────────────────────────────────────────
     trust: [
@@ -438,27 +417,6 @@ export const PROFESSION_LANDING = {
 
     madeFor: "India's Doctors & Clinics",
 
-    // ── Doctor testimonials (real) ───────────────────────────────────────────
-    testimonials: [
-      {
-        quote: 'No-shows used to wreck my afternoon list. With automatic reminders and prepaid slots, my chairs actually stay full now.',
-        name: 'Dr. Kavita Desai',
-        role: 'Dentist',
-        avatar: null,
-      },
-      {
-        quote: 'My receptionist was on the phone all day. Patients now book themselves and the desk finally has time for people in the room.',
-        name: 'Dr. Imran Sheikh',
-        role: 'General Physician',
-        avatar: null,
-      },
-      {
-        quote: 'Follow-up visits are collected online before the call. No awkward payment talk, and every visit has a proper invoice.',
-        name: 'Dr. Neha Verma',
-        role: 'Physiotherapist',
-        avatar: null,
-      },
-    ],
   },
 
   'business-consultant': {
@@ -510,7 +468,7 @@ export const PROFESSION_LANDING = {
     },
 
     // ── Social proof strip ───────────────────────────────────────────────────
-    socialProof: 'Trusted by independent consultants, advisors and strategists across India.',
+    socialProof: 'Built for independent consultants, advisors and strategists across India.',
 
     // ── Trust badges ─────────────────────────────────────────────────────────
     trust: [
@@ -650,27 +608,6 @@ export const PROFESSION_LANDING = {
 
     madeFor: "India's Business Consultants",
 
-    // ── Consultant testimonials (real) ───────────────────────────────────────
-    testimonials: [
-      {
-        quote: 'Discovery calls used to be a scheduling nightmare. Now clients book and pay upfront — my calendar fills with serious leads only.',
-        name: 'Rahul Khanna',
-        role: 'Strategy Consultant',
-        avatar: null,
-      },
-      {
-        quote: 'I used to raise invoices after every session and chase them for weeks. Getting paid upfront changed my entire cash flow.',
-        name: 'Sneha Kapoor',
-        role: 'Management Consultant',
-        avatar: null,
-      },
-      {
-        quote: 'One clean link in my LinkedIn bio does all my booking now. It looks far more credible than trading emails to find a slot.',
-        name: 'Vikram Iyer',
-        role: 'Startup Advisor',
-        avatar: null,
-      },
-    ],
   },
 
   salon: {
@@ -722,7 +659,7 @@ export const PROFESSION_LANDING = {
     },
 
     // ── Social proof strip ───────────────────────────────────────────────────
-    socialProof: 'Trusted by salons, spas and independent beauty professionals across India.',
+    socialProof: 'Built for salons, spas and independent beauty professionals across India.',
 
     // ── Trust badges ─────────────────────────────────────────────────────────
     trust: [
@@ -862,27 +799,6 @@ export const PROFESSION_LANDING = {
 
     madeFor: "India's Salons & Spas",
 
-    // ── Salon testimonials (real) ────────────────────────────────────────────
-    testimonials: [
-      {
-        quote: 'No-shows used to cost us a fortune on weekends. Deposits at booking fixed it — the chairs stay full now.',
-        name: 'Ritu Malhotra',
-        role: 'Salon Owner',
-        avatar: null,
-      },
-      {
-        quote: 'We were drowning in Instagram DMs to book clients. One link took over and my front desk finally breathes.',
-        name: 'Farah Sheikh',
-        role: 'Spa Manager',
-        avatar: null,
-      },
-      {
-        quote: 'Clients book their own slot with my stylists and pay upfront. Way more professional than a WhatsApp back-and-forth.',
-        name: 'Deepak Nair',
-        role: 'Hair Studio Owner',
-        avatar: null,
-      },
-    ],
   },
 
   freelancers: {
@@ -934,7 +850,7 @@ export const PROFESSION_LANDING = {
     },
 
     // ── Social proof strip ───────────────────────────────────────────────────
-    socialProof: 'Trusted by designers, developers, writers and independent freelancers across India.',
+    socialProof: 'Built for designers, developers, writers and independent freelancers across India.',
 
     // ── Trust badges ─────────────────────────────────────────────────────────
     trust: [
@@ -1074,27 +990,6 @@ export const PROFESSION_LANDING = {
 
     madeFor: "India's Freelancers",
 
-    // ── Freelancer testimonials (real) ───────────────────────────────────────
-    testimonials: [
-      {
-        quote: 'Advances at booking ended my cash-flow stress. I start projects already paid instead of chasing invoices for weeks.',
-        name: 'Ananya Rao',
-        role: 'UX Designer',
-        avatar: null,
-      },
-      {
-        quote: 'Overseas clients used to be a scheduling headache. Now they book in their own time zone and pay upfront — zero back-and-forth.',
-        name: 'Karan Mehta',
-        role: 'Freelance Developer',
-        avatar: null,
-      },
-      {
-        quote: 'A clean booking link on my portfolio looks so much more professional than sending a UPI QR after every call.',
-        name: 'Ishita Sen',
-        role: 'Content Writer',
-        avatar: null,
-      },
-    ],
   },
 
   fitness: {
@@ -1146,7 +1041,7 @@ export const PROFESSION_LANDING = {
     },
 
     // ── Social proof strip ───────────────────────────────────────────────────
-    socialProof: 'Trusted by personal trainers, yoga teachers and fitness studios across India.',
+    socialProof: 'Built for personal trainers, yoga teachers and fitness studios across India.',
 
     // ── Trust badges ─────────────────────────────────────────────────────────
     trust: [
@@ -1285,27 +1180,6 @@ export const PROFESSION_LANDING = {
 
     madeFor: "India's Fitness Trainers & Studios",
 
-    // ── Fitness testimonials (real) ──────────────────────────────────────────
-    testimonials: [
-      {
-        quote: 'Selling prepaid packages online changed everything. Clients commit, they show up, and I’m not chasing monthly fees anymore.',
-        name: 'Arjun Sethi',
-        role: 'Personal Trainer',
-        avatar: null,
-      },
-      {
-        quote: 'My classes used to overfill or sit half-empty. Now capacity is set and clients just book the open spots themselves.',
-        name: 'Meera Joshi',
-        role: 'Yoga Teacher',
-        avatar: null,
-      },
-      {
-        quote: 'No-shows were killing my evenings. Prepaid slots plus reminders and my calendar actually stays full now.',
-        name: 'Rohit Nair',
-        role: 'Studio Owner',
-        avatar: null,
-      },
-    ],
   },
 
   tutors: {
@@ -1345,7 +1219,7 @@ export const PROFESSION_LANDING = {
         ],
       },
     },
-    socialProof: 'Trusted by tutors, coaching classes and independent educators across India.',
+    socialProof: 'Built for tutors, coaching classes and independent educators across India.',
     trust: [
       { icon: Lock, label: 'Razorpay-secured payments' },
       { icon: FileCheck, label: 'Clear GST on fees' },
@@ -1391,11 +1265,6 @@ export const PROFESSION_LANDING = {
       features: { eyebrow: 'What you get', title: 'A booking page that works like your', titleAccent: 'own class coordinator.' },
     },
     madeFor: "India's Tutors & Educators",
-    testimonials: [
-      { quote: 'Parents used to message me all day about timings and fees. Now they book a slot and pay online — my evenings are mine again.', name: 'Priya Sharma', role: 'Maths Tutor', avatar: null },
-      { quote: 'Prepaid batches ended my fee-chasing completely. Students commit for the month and actually show up.', name: 'Imtiaz Ali', role: 'Physics Coach', avatar: null },
-      { quote: 'Demo no-shows used to waste my slots. Reminders fixed that, and my calendar finally stays full.', name: 'Ananya Reddy', role: 'English Tutor', avatar: null },
-    ],
   },
 
   photographers: {
@@ -1437,7 +1306,7 @@ export const PROFESSION_LANDING = {
         ],
       },
     },
-    socialProof: 'Trusted by portrait, wedding and event photographers across India.',
+    socialProof: 'Built for portrait, wedding and event photographers across India.',
     trust: [
       { icon: Lock, label: 'Razorpay-secured payments' },
       { icon: FileCheck, label: 'Clear GST on fees' },
@@ -1484,11 +1353,6 @@ export const PROFESSION_LANDING = {
       testimonials: { title: 'Built for how shoots really get booked.', subtitle: 'Photographers and studios — dates booked and secured, without the back-and-forth.' },
     },
     madeFor: "India's Photographers",
-    testimonials: [
-      { quote: 'Deposits at booking ended last-minute cancellations. Clients who book now actually show up with the date locked.', name: 'Kabir Malhotra', role: 'Wedding Photographer', avatar: null },
-      { quote: 'My whole booking used to live in Instagram DMs. One link took over and I finally stopped losing track of dates.', name: 'Sara D’Souza', role: 'Portrait Photographer', avatar: null },
-      { quote: 'Clients pay the advance online before the shoot now. It looks far more professional than sending a GPay number.', name: 'Nikhil Verma', role: 'Studio Owner', avatar: null },
-    ],
   },
 
   events: {
@@ -1528,7 +1392,7 @@ export const PROFESSION_LANDING = {
         ],
       },
     },
-    socialProof: 'Trusted by wedding planners, event organisers and decorators across India.',
+    socialProof: 'Built for wedding planners, event organisers and decorators across India.',
     trust: [
       { icon: Lock, label: 'Razorpay-secured payments' },
       { icon: FileCheck, label: 'Clear GST on fees' },
@@ -1575,11 +1439,6 @@ export const PROFESSION_LANDING = {
       testimonials: { title: 'Built for how events really come together.', subtitle: 'Planners and organisers — consultations booked and dates held, without the chaos.' },
     },
     madeFor: "India's Event Planners",
-    testimonials: [
-      { quote: 'Date-hold advances online changed my business. Clients commit with a payment instead of a maybe, and I stopped losing peak dates.', name: 'Neha Kapoor', role: 'Wedding Planner', avatar: null },
-      { quote: 'Consultations used to be endless calls to find a time. Now clients just book a slot and pay — my week runs itself.', name: 'Suresh Pillai', role: 'Event Organiser', avatar: null },
-      { quote: 'Every enquiry now turns into a booked, paid consultation from one link. Nothing slips through the cracks anymore.', name: 'Anjali Rao', role: 'Event Decorator', avatar: null },
-    ],
   },
 
   agencies: {
@@ -1619,7 +1478,7 @@ export const PROFESSION_LANDING = {
         ],
       },
     },
-    socialProof: 'Trusted by design, marketing and creative studios across India.',
+    socialProof: 'Built for design, marketing and creative studios across India.',
     trust: [
       { icon: Lock, label: 'Razorpay-secured payments' },
       { icon: FileCheck, label: 'Clear GST on fees' },
@@ -1666,9 +1525,6 @@ export const PROFESSION_LANDING = {
       testimonials: { title: 'Built for how agencies really run.', subtitle: 'Studios and teams — discovery calls booked without the admin.' },
     },
     madeFor: "India's Agencies & Studios",
-    testimonials: [
-      { quote: 'Charging for strategy sessions upfront filtered out tyre-kickers overnight. My team only meets serious prospects now.', name: 'Tara Menon', role: 'Studio Director', avatar: null },
-    ],
   },
 };
 
