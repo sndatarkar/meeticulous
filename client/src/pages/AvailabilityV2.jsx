@@ -14,7 +14,7 @@
 // The backend stores weekly windows, a timezone, a buffer, full-day blocks and
 // Pro caps — nothing else — so the page shows exactly those (founder call,
 // 2026-11-25: no "coming soon" controls for date-specific hours or notice).
-// Marigold is reserved for open slots: only the week grid uses it.
+// Open slots are soft rose (pink-300 cells) per BRAND_RULES; only the week grid uses it.
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Link } from 'react-router-dom';
@@ -282,7 +282,7 @@ const WeeklyHours = ({ ed }) => {
   );
 };
 
-/* ── Your week — the shape of the week; open half-hours in marigold. ──── */
+/* ── Your week — the shape of the week; open half-hours in soft rose. ──── */
 const WeekGrid = ({ schedule }) => {
   const { rows, open } = weekGrid(schedule);
   const { label, minutes } = weekSummary(schedule);
@@ -298,12 +298,12 @@ const WeekGrid = ({ schedule }) => {
         {rows.map((t, r) => [
           <span key={`l${t}`} className="-mt-[7px] h-3 text-[12px] leading-none text-faint">{t % 60 === 0 ? fmtClock(`${pad(t / 60)}:00`).replace(' ', ' ') : ''}</span>,
           ...DAYS.map((d) => (
-            <span key={`${d}${t}`} className={cn('h-3 rounded-[4px] transition-colors duration-200', open[d][r] ? 'bg-marigold' : 'bg-neutral-100')} />
+            <span key={`${d}${t}`} className={cn('h-3 rounded-[4px] transition-colors duration-200', open[d][r] ? 'bg-pink-300' : 'bg-neutral-100')} />
           )),
         ])}
       </div>
       <div className="mt-4 flex items-center gap-4 text-[12.5px] text-muted">
-        <span className="inline-flex items-center gap-1.5"><span className="h-3 w-3 rounded-[4px] bg-marigold" /> Open</span>
+        <span className="inline-flex items-center gap-1.5"><span className="h-3 w-3 rounded-[4px] bg-pink-300" /> Open</span>
         <span className="inline-flex items-center gap-1.5"><span className="h-3 w-3 rounded-[4px] bg-neutral-100" /> Closed</span>
       </div>
     </Panel>
