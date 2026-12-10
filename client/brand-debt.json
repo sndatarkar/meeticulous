@@ -640,9 +640,8 @@
     "shadow": 4
   },
   "pages/ServiceDetail.jsx": {
-    "colour": 16,
-    "offPalette": 104,
-    "radius": 1,
+    "colour": 9,
+    "offPalette": 46,
     "shadow": 1
   },
   "pages/Stats.jsx": {
