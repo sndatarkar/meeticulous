@@ -123,7 +123,7 @@ select{accent-color:var(--mt-maroon)}
 .mt-badge{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 10px;border-radius:var(--radius-pill);font:var(--weight-medium) var(--text-caption)/1 var(--font-body);white-space:nowrap;background:var(--bg-sunken);color:var(--fg-1)}
 .mt-badge__dot{width:8px;height:8px;border-radius:50%;background:currentColor}
 .mt-badge--booked{background:var(--mt-maroon);color:var(--mt-white)}.mt-badge--booked .mt-badge__dot{background:var(--mt-pink)}
-.mt-badge--open{background:var(--marigold-100);color:var(--status-open-fg)}.mt-badge--open .mt-badge__dot{background:var(--mt-marigold)}
+.mt-badge--open{background:var(--status-open);color:var(--status-open-fg)}.mt-badge--open .mt-badge__dot{background:var(--mt-rose)}
 .mt-badge--busy{background:var(--bg-sunken);color:var(--fg-2)}
 .mt-badge--brand{background:var(--pink-200);color:var(--mt-maroon-dark)}.mt-badge--brand .mt-badge__dot{background:var(--mt-rose)}
 .mt-badge--success{background:var(--success-bg);color:var(--green-700)}
@@ -182,8 +182,8 @@ select{accent-color:var(--mt-maroon)}
 button.mt-slot{all:unset;box-sizing:border-box;position:relative;display:flex;flex-direction:column;justify-content:space-between;width:100%;min-height:var(--slot-size);padding:var(--space-4);border-radius:var(--slot-radius);border:var(--stroke-ui) solid var(--slot-line);font:var(--weight-regular) var(--text-caption)/1.3 var(--font-body);cursor:pointer;transition:all var(--dur-fast) var(--ease-out)}
 .mt-slot b{font-weight:var(--weight-semibold);color:inherit}
 .mt-slot__dot{width:12px;height:12px;border-radius:50%;background:var(--status-booked)}
-.mt-slot--open{background:var(--status-open);border-color:var(--status-open);color:var(--status-open-fg);font-weight:var(--weight-semibold)}
-button.mt-slot--open:hover{background:var(--marigold-300);border-color:var(--marigold-300)}
+.mt-slot--open{background:var(--status-open);border-color:var(--status-open-line);color:var(--status-open-fg);font-weight:var(--weight-semibold)}
+button.mt-slot--open:hover{background:var(--status-open-hover);border-color:var(--mt-rose)}
 .mt-slot--booked{background:var(--status-booked-bg);border-color:var(--status-booked-bg);color:var(--mt-white)}
 .mt-slot--busy{background:repeating-linear-gradient(135deg,var(--neutral-100) 0 6px,transparent 6px 12px);color:var(--fg-3)}
 .mt-slot--selected{box-shadow:0 0 0 3px var(--bg-page),0 0 0 6px var(--mt-rose)}
@@ -307,8 +307,8 @@ a.mt-identity__name:hover{color:var(--fg-brand);text-decoration:underline}
    this adds variety without inventing a palette. Each topic keeps the same tone wherever
    it appears (the caller hashes the tag). Every pairing clears 4.5:1 for its label.
    Red is left out: a topic that reads as an error state is a bug, not a colour.
-   NOTE: tone 5 is marigold, which BRAND_RULES otherwise reserves for open time slots.
-   That exception is deliberate and founder-approved for topics only — see readme. */
+   NOTE: tone 5 is marigold, BRAND_RULES' highlight / attention accent; as a topic
+   tone it is colour-as-data, founder-approved — see readme. */
 .mt-topic{display:inline-flex;align-items:center;gap:var(--space-2);height:28px;padding:0 var(--space-4);border-radius:var(--radius-pill);font-size:var(--text-caption);font-weight:var(--weight-semibold);line-height:1;white-space:nowrap;text-decoration:none;border:0;transition:filter var(--dur-fast) var(--ease-out)}
 .mt-topic:hover{filter:brightness(.94)}
 .mt-topic__n{font-weight:var(--weight-medium);opacity:.72;font-variant-numeric:tabular-nums}
