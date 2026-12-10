@@ -80,6 +80,10 @@ test('online with host token: creates the calendar event, then confirms both', a
   expect(createCalendarEvent).toHaveBeenCalledTimes(1);
   expect(NotificationEngine.send).toHaveBeenCalledTimes(2);
   expect(reportMissingMeetLink).not.toHaveBeenCalled();
+  // The Meet link must reach guest AND host in OUR email, not only Google's invite.
+  for (const [call] of NotificationEngine.send.mock.calls) {
+    expect(call.data.emailData.location).toBe('Google Meet: https://meet/x');
+  }
 });
 
 test('missing booking: no-op, no sends', async () => {
