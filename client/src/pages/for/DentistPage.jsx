@@ -25,9 +25,8 @@
 // and the tool-logo row. Each has a descriptive alt. No empty placeholders.
 //
 // HONESTY (medical): a scheduling + payment tool, NOT a dental-records or treatment
-// system. No treatment/outcome claims. Testimonials are labelled placeholder quotes
-// from clinic STAFF about ADMIN relief (no-shows, front desk, fee collection) — never
-// patients about treatment. Trust facts emphasise payment security + India data
+// system. No treatment/outcome claims. Testimonials are
+// real, consented Meeticulous hosts (data/testimonials.js) — never patients about treatment. Trust facts emphasise payment security + India data
 // residency + DPDP. JSON-LD has NO aggregateRating.
 //
 // A11Y: single <h1>, ordered headings, real <button>/<a>, aria-labels on icon-only
@@ -39,7 +38,7 @@ import { useState, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
-  ArrowRight, Check, X, Plus, Star, ChevronLeft, ChevronRight,
+  ArrowRight, Check, X, Plus, ChevronLeft, ChevronRight,
   CalendarCheck, LayoutDashboard, BellRing, Share2, MessageCircle,
   Smile, Sparkles, Stethoscope, Activity, ShieldCheck, Baby, Syringe, Clock3,
   Lock, Landmark, BadgePercent, Zap,
@@ -60,6 +59,7 @@ import OperatorCredit from '../../components/common/OperatorCredit';
 import PageGuides from '../../components/common/PageGuides';
 import PageByline from '../../components/common/PageByline';
 import ForFaqIntro from '../../components/common/ForFaqIntro';
+import { pickTestimonials } from '../../data/testimonials';
 
 const START = '/become-a-host';
 const START_PRO = '/become-a-host?plan=premium'; // Go Pro carries plan intent (B9)
@@ -116,15 +116,8 @@ const METRICS = [
   { value: '24/7', label: 'Always open to book', desc: 'Patients book or reschedule any time — no calls.', icon: CalendarCheck },
 ];
 
-// Placeholder testimonials — clinic STAFF about ADMIN relief (front desk, no-shows,
-// fee collection). NOT patients about treatment. Swap for real clinic quotes later.
-const TESTIMONIALS = [
-  { quote: 'Our front desk used to spend the whole morning on the phone. Patients now book their own slots and the reminders have cut our no-shows right down.', name: 'Kavya Nair', role: 'Practice Manager', company: 'Nair Dental Care, Kochi' },
-  { quote: 'Setup took an evening. One clear diary means no more double-booked chairs — exactly what a busy front desk needs.', name: 'Arjun Mehta', role: 'Clinic Owner', company: 'Smile Studio, Pune' },
-  { quote: 'Collecting the consult fee online before the visit tidied up our billing, and the GST invoices are generated for us automatically.', name: 'Sneha Rao', role: 'Front Desk Lead', company: 'DentaCare, Bengaluru' },
-  { quote: 'A calm, professional booking page — and 0% commission on Pro means every rupee stays with the practice.', name: 'Imran Sheikh', role: 'Practice Owner', company: 'City Dental, Hyderabad' },
-  { quote: 'The WhatsApp reminders alone save the reception hours every week that we used to spend chasing confirmations.', name: 'Ananya Gupta', role: 'Clinic Coordinator', company: 'Bright Smile, Delhi' },
-];
+// Real, consented hosts only (data/testimonials.js). Invented quotes removed 2026-12-10.
+const TESTIMONIALS = pickTestimonials(['Physiotherapist'], 5);
 
 // Comparison matrix — the front-desk task, the manual way, the Meeticulous way.
 const COMPARE = [
@@ -242,7 +235,7 @@ function FaqAccordion() {
 }
 
 /* Manual scroll-snap testimonial carousel — arrow controls, no auto-scroll (so no
-   reduced-motion concern), no dots. Clinic STAFF quotes about admin relief. */
+   reduced-motion concern), no dots. Real host quotes about admin relief. */
 function ReviewCarousel() {
   const ref = useRef(null);
   const scrollByCard = (dir) => {
@@ -266,7 +259,6 @@ function ReviewCarousel() {
             className="flex w-[86%] flex-shrink-0 snap-start flex-col rounded-[18px] border border-black/[0.07] bg-white p-6 shadow-[0_18px_44px_-30px_rgba(12,34,49,0.5)] sm:w-[47%] lg:w-[31.5%]"
           >
             <div className="flex items-center justify-between">
-              <div className="flex gap-0.5">{[0, 1, 2, 3, 4].map((s) => <Star key={s} size={15} style={{ color: 'var(--ca-accent)', fill: 'var(--ca-accent)' }} />)}</div>
               <span className="rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide" style={{ background: 'color-mix(in srgb, var(--ca-primary) 10%, transparent)', color: 'var(--ca-primary)' }}>Clinic staff</span>
             </div>
             <blockquote className="mt-3 flex-1 text-[14.5px] leading-relaxed text-slate-700">&ldquo;{t.quote}&rdquo;</blockquote>
@@ -565,10 +557,10 @@ export default function DentistPage() {
         <div className="mx-auto max-w-6xl">
           <div className="mx-auto max-w-2xl text-center">
             <Reveal as="h2" className="font-heading text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">
-              Clinics that swapped the <span style={{ color: 'var(--ca-primary)' }}>phone for a link.</span>
+              Hosts who swapped the <span style={{ color: 'var(--ca-primary)' }}>phone for a link.</span>
             </Reveal>
             <Reveal as="p" delay={0.06} className="mt-3 text-base text-slate-500">
-              Illustrative examples from clinic staff about the admin side — not patient reviews.
+              Real Meeticulous hosts on the admin side — not patient reviews.
             </Reveal>
           </div>
           <Reveal delay={0.08} className="mt-12"><ReviewCarousel /></Reveal>

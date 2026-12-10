@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import {
   Calendar, CreditCard, Bell, ShieldCheck, Globe, Zap, Users, IndianRupee,
   Stethoscope, Scissors, Dumbbell, BarChart3, GraduationCap, Camera, Scale, Building2,
-  Check, ArrowRight, Plus, Sparkles, Star, Percent, Clock, CalendarCheck, Image as ImageIcon,
+  Check, ArrowRight, Plus, Sparkles, Percent, Clock, CalendarCheck, Image as ImageIcon,
 } from "lucide-react";
 import Reveal from "../components/home/Reveal";
 import Seo from "../components/common/Seo";
@@ -298,11 +298,7 @@ export default function AppointmentBookingSoftware() {
                 {HERO_FACES.map((f, i) => <Face key={i} src={f} />)}
               </div>
               <div className="text-left">
-                <div className="flex items-center gap-1">
-                  {[0, 1, 2, 3, 4].map((i) => <Star key={i} size={13} className="fill-amber-400 text-amber-400" />)}
-                  <span className="ml-1 text-sm font-semibold text-ink">5/5</span>
-                </div>
-                <p className="text-xs text-muted">Loved by India's creators, clinics &amp; coaches.</p>
+                <p className="text-xs text-muted">Used by creators, clinics and coaches across India.</p>
               </div>
             </Reveal>
           </div>

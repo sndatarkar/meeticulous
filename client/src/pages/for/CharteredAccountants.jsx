@@ -20,8 +20,8 @@
 // previous version. Hero + about use icon art (mascot illustrations removed).
 //
 // HONESTY: Meeticulous is a scheduling + PAYMENT tool, NOT tax/financial advice or
-// an accounting system. No tax-outcome claims. Testimonials are labelled placeholder
-// quotes from CA-firm STAFF about ADMIN relief (booking, no-shows, fee collection).
+// an accounting system. No tax-outcome claims. Testimonials are
+// real, consented Meeticulous hosts (data/testimonials.js), about ADMIN relief.
 // Trust facts are verifiable only. JSON-LD carries NO self-serving rating markup.
 //
 // A11Y: single <h1>, ordered headings, real <button>/<a>, aria-labels on the mobile
@@ -33,7 +33,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
-  ArrowRight, Check, X, Plus, Star,
+  ArrowRight, Check, X, Plus,
   Calculator, Landmark, Receipt, FileText, LineChart, Briefcase,
   Users, ClipboardCheck, Building2, Folder, Scale, Video,
   LayoutDashboard, CalendarCheck, BellRing,
@@ -56,6 +56,7 @@ import OperatorCredit from '../../components/common/OperatorCredit';
 import PageGuides from '../../components/common/PageGuides';
 import PageByline from '../../components/common/PageByline';
 import ForFaqIntro from '../../components/common/ForFaqIntro';
+import { pickTestimonials } from '../../data/testimonials';
 
 const START = '/become-a-host';      // real host signup funnel
 const START_PRO = '/become-a-host?plan=premium'; // Go Pro carries plan intent (B9)
@@ -138,15 +139,8 @@ const BALANCE = {
   },
 };
 
-// Placeholder testimonials — CA-firm STAFF about ADMIN relief, never tax outcomes.
-const TESTIMONIALS = [
-  { quote: 'Meeticulous ended the endless WhatsApp back-and-forth for booking client consultations — clients now book tax and GST appointments online in seconds.', name: 'CA Rajesh Menon', role: 'Chartered Accountant, Mumbai' },
-  { quote: 'Automatic WhatsApp reminders cut our no-shows sharply. The whole practice now runs on one appointment booking platform.', name: 'CA Priya Nair', role: 'Partner, Nair & Associates, Kochi' },
-  { quote: 'Collecting consultation fees upfront through Razorpay, with GST invoices generated automatically, transformed our cash flow.', name: 'CA Arjun Shah', role: 'Firm Partner, Ahmedabad' },
-  { quote: 'Clients schedule income-tax filing appointments without waiting for the office to reply. Setup took minutes, not weeks.', name: 'CA Sneha Iyer', role: 'Chartered Accountant, Bengaluru' },
-  { quote: 'From booking to payment to follow-up, Meeticulous handles the admin so our team can focus on advisory work.', name: 'CA Vikram Desai', role: 'Managing Partner, Pune' },
-  { quote: 'A professional booking page our clients love, with 0% commission on Pro — the admin side of the practice finally runs itself.', name: 'CA Ananya Gupta', role: 'Gupta & Co., New Delhi' },
-];
+// Real, consented hosts only (data/testimonials.js). Invented quotes removed 2026-12-10.
+const TESTIMONIALS = pickTestimonials(['Performance Marketeer', 'Salesforce Developer'], 6);
 
 // COMPARISON — a reconciliation table (manual way vs Meeticulous), copy mined from old page.
 const RECONCILE = [
@@ -545,19 +539,16 @@ export default function CharteredAccountants() {
         <div className="mx-auto max-w-6xl">
           <div className="mx-auto max-w-2xl text-center">
             <Reveal as="h2" className="font-heading text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">
-              What CA teams say about the <span style={{ color: 'var(--ca-primary)' }}>admin they got back.</span>
+              What hosts say about the <span style={{ color: 'var(--ca-primary)' }}>admin they got back.</span>
             </Reveal>
             <Reveal as="p" delay={0.06} className="mt-3 text-base text-slate-500">
-              How practices cut the coordination — booking, no-shows and fee collection — with Meeticulous.
+              How hosts cut the coordination — booking, no-shows and fee collection — with Meeticulous.
             </Reveal>
           </div>
           <div className="mt-12 grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
             {TESTIMONIALS.map((t) => (
               <Reveal key={t.name} className="pt-5" style={{ borderTop: '2px solid var(--ca-accent)' }}>
                 <figure>
-                  <div className="flex gap-0.5">
-                    {[0, 1, 2, 3, 4].map((s) => <Star key={s} size={15} style={{ color: 'var(--ca-accent)', fill: 'var(--ca-accent)' }} />)}
-                  </div>
                   <blockquote className="mt-4 font-heading text-[16px] font-semibold leading-relaxed text-[color:var(--ca-ink)]">
                     &ldquo;{t.quote}&rdquo;
                   </blockquote>
@@ -574,7 +565,6 @@ export default function CharteredAccountants() {
               </Reveal>
             ))}
           </div>
-          <p className="mt-10 text-center text-xs text-slate-400">Illustrative quotes from CA-firm staff, shown as examples of the admin relief the tool provides.</p>
         </div>
       </section>
 

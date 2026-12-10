@@ -283,7 +283,7 @@ export default function CoworkingSections({ data, wrap, Counter, icons, routeSta
       {/* ════════ TESTIMONIALS — member desk plaques ════════ */}
       <section className="px-5 py-20 sm:px-8 lg:py-28">
         <div className={`mx-auto ${wrap}`}>
-          <SectionHead title="Spaces that run" accent="on one link." lead="What coworking teams say." oneLine />
+          <SectionHead title="Spaces that run" accent="on one link." lead="What hosts say." oneLine />
           <div className="mt-12 grid gap-5 md:grid-cols-3">
             {testimonials.map((t, i) => (
               <Reveal key={t.name} delay={i * 0.06} className="h-full">

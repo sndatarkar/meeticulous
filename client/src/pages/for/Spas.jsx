@@ -19,9 +19,8 @@
 // IMAGES: intentional EMPTY ImgSlot placeholders with descriptive aria-label.
 //
 // HONESTY: Meeticulous is a scheduling + payment tool, not a wellness/medical
-// product — no treatment or wellness-outcome claims. Testimonials are labelled
-// placeholders from spa OWNERS/MANAGERS about ADMIN relief (no-shows, front-desk,
-// deposits). Trust facts are verifiable only; JSON-LD has NO aggregateRating.
+// product — no treatment or wellness-outcome claims. Testimonials are
+// real, consented Meeticulous hosts (data/testimonials.js). Trust facts are verifiable only; JSON-LD has NO aggregateRating.
 //
 // A11Y: single <h1>, ordered headings, real <button>/<a>, aria-labels on the
 // billing switch + accordion, AA-contrast palette (primary ~6:1 on white), visible
@@ -53,6 +52,7 @@ import OperatorCredit from '../../components/common/OperatorCredit';
 import PageGuides from '../../components/common/PageGuides';
 import PageByline from '../../components/common/PageByline';
 import ForFaqIntro from '../../components/common/ForFaqIntro';
+import { pickTestimonials } from '../../data/testimonials';
 
 const START = '/become-a-host';      // real host signup funnel
 const START_PRO = '/become-a-host?plan=premium'; // Go Pro carries plan intent (B9)
@@ -117,13 +117,8 @@ const METRICS = [
   { v: 'GST', l: 'Clear on fees' },
 ];
 
-// Placeholder testimonials — spa OWNERS/MANAGERS about admin relief, never guests
-// about wellness or appearance outcomes.
-const TESTIMONIALS = [
-  { quote: 'Our front desk used to spend all day on the phone fixing appointment times. Now guests book on our link and it is confirmed — the calm we sell finally starts at reception.', name: 'Meera Pillai', role: 'Owner', company: 'Serenity Spa, Goa' },
-  { quote: 'Taking an advance at booking almost ended our no-shows. Fewer empty treatment rooms for the team.', name: 'Rohit Sharma', role: 'Spa Manager', company: 'Tranquil Wellness, Rishikesh' },
-  { quote: 'Automatic WhatsApp reminders mean guests arrive on time and relaxed. Our therapists love the smoother day.', name: 'Anita Rao', role: 'Founder', company: 'Bliss Retreat, Bengaluru' },
-];
+// Real, consented hosts only (data/testimonials.js). Invented quotes removed 2026-12-10.
+const TESTIMONIALS = pickTestimonials(['Physiotherapist', 'Coworking Space Owner'], 3);
 
 // Before / after — two soft columns.
 const OLD_WAY = [
@@ -463,7 +458,7 @@ export default function Spas() {
         <div className="mx-auto max-w-6xl">
           <div className="mx-auto max-w-2xl text-center">
             <Reveal as="h2" className="font-heading text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">
-              Spas that swapped the <span style={{ color: 'var(--ca-primary)' }}>phone for a link.</span>
+              Hosts who swapped the <span style={{ color: 'var(--ca-primary)' }}>phone for a link.</span>
             </Reveal>
           </div>
           <div className="mt-14 grid gap-y-12 sm:grid-cols-3 sm:gap-0 sm:divide-x sm:divide-black/[0.08]">
