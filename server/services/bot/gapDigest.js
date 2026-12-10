@@ -85,7 +85,7 @@ async function emailDigest(themes, stub, totalGaps) {
       + '<p style="color:#888">Verify + publish into docs/help if it\'s right.</p>'
     : '';
   await sendEmail({
-    to: SUPPORT_EMAIL,
+    to: SUPPORT_EMAIL, internal: true,
     subject: `[Tithi] ${themes.length} unanswered themes this week (${totalGaps} misses)`,
     html: `<h2>What Tithi couldn't answer — last ${WINDOW_DAYS} days</h2>`
       + `<p>${totalGaps} escalations, clustered into ${themes.length} themes (most frequent first):</p>`

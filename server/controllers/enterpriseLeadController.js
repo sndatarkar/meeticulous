@@ -62,7 +62,7 @@ async function submitEnterpriseLead(req, res) {
   } catch (e) { console.error('[enterprise-lead] insert failed:', e.message); }
 
   try {
-    await sendEmail({ to: SUPPORT_EMAIL, subject: `[Enterprise] ${cap(b.orgName, 200)}`, html: buildLeadEmail(b) });
+    await sendEmail({ to: SUPPORT_EMAIL, subject: `[Enterprise] ${cap(b.orgName, 200)}`, html: buildLeadEmail(b), internal: true });
     mailOk = true;
   } catch (e) { console.error('[enterprise-lead] email failed:', e.message); }
 

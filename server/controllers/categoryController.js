@@ -20,7 +20,7 @@ const notifyAdminOfSuggestion = async (category) => {
   if (!ADMIN_ALERT_EMAIL) return;
   try {
     await sendEmail({
-      to: ADMIN_ALERT_EMAIL,
+      to: ADMIN_ALERT_EMAIL, internal: true,
       subject: `New category suggestion: ${category.label}`,
       html: `
         <p>A vendor suggested a new category during onboarding.</p>
