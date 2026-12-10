@@ -8,8 +8,11 @@
 //
 // RULE: move a page's date ONLY when someone actually re-reads that page and
 // confirms it is still true. Never bump dates in bulk to look fresh.
-// A page not listed in REVIEWED uses REVIEWED_DEFAULT. Help docs use their own
-// `last_verified` front-matter instead (see content/helpDocs.js).
+// A page's date = the later of its REVIEWED entry and the last git commit that
+// changed its source (data/pageDates.json, from `node scripts/pageDates.mjs --write`).
+// REVIEWED_DEFAULT is only the fallback for a path neither knows. Help docs use their
+// own `last_verified` front-matter instead (see content/helpDocs.js).
+import PAGE_DATES from './pageDates.json';
 
 export const FOUNDER = {
   name: 'Shubham Datarkar',
@@ -26,11 +29,19 @@ export const FOUNDER = {
 // Full audit of all marketing pages, 2026-12-09 (docs/seo-aeo-audit.md).
 export const REVIEWED_DEFAULT = '2026-12-09';
 
-// Per-page overrides, keyed by path without trailing slash: { '/compare/calendly-alternative': '2027-01-15' }
+// Per-page re-reviews, keyed by path without trailing slash: { '/compare/calendly-alternative': '2027-01-15' }
 export const REVIEWED = {};
 
-export const reviewedOn = (path = '') =>
-  REVIEWED[String(path).replace(/^https?:\/\/[^/]+/i, '').replace(/\/+$/, '') || '/'] || REVIEWED_DEFAULT;
+// Exact route first, else the App.jsx pattern it matches ('/for/:profession').
+const patterns = Object.keys(PAGE_DATES).filter((k) => k.includes(':'))
+  .map((k) => [new RegExp(`^${k.replace(/:[^/]+/g, '[^/]+')}$`), PAGE_DATES[k]]);
+export const pageDate = (path) => PAGE_DATES[path] || patterns.find(([re]) => re.test(path))?.[1];
+
+export const reviewedOn = (url = '') => {
+  const path = String(url).replace(/^https?:\/\/[^/]+/i, '').replace(/\/+$/, '') || '/';
+  const dates = [REVIEWED[path], pageDate(path)].filter(Boolean).sort();
+  return dates.pop() || REVIEWED_DEFAULT;
+};
 
 // '2026-12-09' → '9 Dec 2026' (fixed, locale-free so prerender and hydration match).
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
