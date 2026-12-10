@@ -1091,7 +1091,7 @@ export default function ComposerForm({ variant = 'modal', onClose, onCreated, de
                                   onClick={() => toggleSlotTime(tm)}
                                   className={`h-8 rounded-lg border px-2.5 text-[12px] font-semibold transition-colors disabled:opacity-40 ${
                                     picked
-                                      ? 'border-marigold mt-c-open-tint text-ink'
+                                      ? 'border-pink-300 mt-c-open-tint text-ink'
                                       : 'border-line bg-white text-ink hover:border-maroon/40 hover:bg-blush/30'
                                   }`}
                                 >

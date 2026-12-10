@@ -273,7 +273,7 @@ Numbers are the hero — a balance/price is the biggest glyph on its card.
 - **Depth:** flat fills by default. Shadow ONLY for things that float above the
   page — sheets, the tab bar edge, a pressed card lift. No decorative shadows.
 - **Colour:** one accent (`--mt-maroon`) + calm grounds (`cream`, `blush`, white).
-  Proportion per BRAND_RULES. Marigold only for open slots. No gradients/blur/3D
+  Proportion per BRAND_RULES. Open slots soft rose/blush; marigold only as a rare highlight. No gradients/blur/3D
   unless a reference asset is explicitly approved (e.g. the glance sprite).
 
 ---

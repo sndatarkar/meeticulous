@@ -12,7 +12,7 @@ Direction: **Loop & Slot**. A rounded calendar slot is the layout module, the ee
 | `--mt-blush` | #FFE4EA | Light brand ground |
 | `--mt-cream` | #FBF5F3 | Page background |
 | `--mt-ink` | #2B0A14 | Body text |
-| `--mt-marigold` | #F6C35A | **Open time slots**, and one community topic tone (see below). Never decoration |
+| `--mt-marigold` | #F6C35A | **Highlight / attention** only: a rare emphasis (new, deadline, warning, an earned trophy) and one community topic tone (see below). Never decoration, never an open slot |
 
 - At most two grounds per page section: cream + maroon, or cream + blush.
 - Body text is ink or maroon. Rose is never used for body text.
@@ -22,8 +22,8 @@ Direction: **Loop & Slot**. A rounded calendar slot is the layout module, the ee
 - **Community topic pills are the one multicoloured surface** (`.mt-topic--1..8`): a topic
   hashes its name to a fixed tone so the same topic is always the same colour. The tones are
   existing tokens only — maroon-600, maroon-800, rose-500, pink-400, marigold-400, green-600,
-  blue-600, neutral-700 — never a new hex. This is the only place marigold appears away from an
-  open slot, and the only place green/blue appear outside a feedback state. Red is excluded so a
+  blue-600, neutral-700 — never a new hex. This is the only place green/blue appear outside a
+  feedback state. Red is excluded so a
   topic never reads as an error. Everywhere else the two-grounds rule above still holds.
 
 ## Type
@@ -44,7 +44,7 @@ Direction: **Loop & Slot**. A rounded calendar slot is the layout module, the ee
 - **ee thread** (`assets/02-ee/`): ONE per layout, bleeding off an edge, behind content. Never under body text, never rotated, never two at once. One exception: the dashboard InsightBand runs its thread on a diagonal (founder call 2026-11-25).
 - **ee clip** (About gallery only, founder call 2026-12-08): the official ee (`assets/02-ee/mt-ee-rose.svg`), turned 90°, is the clip that holds each print on the polaroid line, hung on a maroon string at the clip's own weight (5px). The ONE sanctioned rotation of the ee mark: never turned anywhere else, never redrawn or recoloured. Guarded by `client/src/tests/brandDebt.test.js`.
 - **Pink dot** = booked/live. It is data, not decoration.
-- **Slot cell** states: empty (outline) · open (marigold) · booked (maroon + pink dot) · busy (hatched) · selected (rose ring).
+- **Slot cell** states: empty (outline) · open (soft rose: `--status-open` pink-100 fill, `--status-open-line` pink-300 edge, maroon label; hover blush + rose edge) · booked (maroon + pink dot) · busy (hatched) · selected (rose ring). Open slots moved from marigold to rose/blush on 2026-12-10 (founder call).
 - **Patterns** (`assets/03-patterns/`): tone-on-tone only, behind headlines, empty states, email headers or social posts. Never behind paragraphs.
 - **Illustrations** (`assets/04-illustrations/`): the camera+calendar grammar only, light or dark versions. Never stretch the icon body.
 
@@ -131,7 +131,7 @@ imagery). Pitch and guidelines: claude.ai/artifact/VKsrB9rmuxv2BN5rd3gGBH.
 ## Before shipping any page, check
 - [ ] Only tokens, no stray hexes or fonts
 - [ ] At most one thread, at most one serif phrase
-- [ ] Marigold only on open slots
+- [ ] Open slots in soft rose/blush (`--status-open*`); marigold only as a rare highlight / attention
 - [ ] All corners rounded per the radius scale
 - [ ] Contrast ≥4.5:1 for body text
 - [ ] Focus ring visible on every interactive element
