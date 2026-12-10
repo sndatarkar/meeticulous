@@ -17,7 +17,7 @@
 //   - Hourly slot booking, flat per-service price, full online payment, WhatsApp
 //     reminders and 0% on Pro are all real.
 //   - Trust strip maps to real behaviour (Razorpay signature verify, encrypted prod
-//     DB, DPDP Privacy policy, 0% on Pro). Testimonials are labelled placeholders.
+//     DB, DPDP Privacy policy, 0% on Pro). Testimonials are real hosts.
 //
 // The legacy --ca-* CSS var names are kept (cosmetic) so shared classNames stay
 // valid; only their values are retuned to the floodlit palette.
@@ -53,6 +53,7 @@ import OperatorCredit from '../../components/common/OperatorCredit';
 import PageGuides from '../../components/common/PageGuides';
 import PageByline from '../../components/common/PageByline';
 import ForFaqIntro from '../../components/common/ForFaqIntro';
+import { pickTestimonials } from '../../data/testimonials';
 
 const START = '/become-a-host';      // real host signup funnel
 const LOGIN = '/login?as=host'; // host login (Google-only door)
@@ -107,16 +108,8 @@ const TOOLS_RIGHT = [
 ];
 const TOOLS_ALL = [...TOOLS_LEFT, ...TOOLS_RIGHT];
 
-// Placeholder testimonials — swap for real owner quotes/photos when available.
-// SEO-friendly copy (turf booking, slots, WhatsApp reminders, no-shows, UPI).
-const CA_TESTIMONIALS = [
-  { tone: 'white', quote: 'Players used to call all evening asking which slots were free. Now they see live openings and book my box-cricket ground themselves — the phone finally stopped ringing.', name: 'Rohan Patil', role: 'Box Cricket Arena, Pune' },
-  { tone: 'ink', quote: 'Automatic WhatsApp reminders cut our no-shows on prime 8 PM slots. Fewer empty grounds, more revenue.', name: 'Imran Shaikh', role: 'Football Turf Owner, Hyderabad' },
-  { tone: 'blue', quote: 'Collecting the full slot fee online through UPI before they turn up ended the cash-chasing completely.', name: 'Karthik Reddy', role: 'Sports Arena, Bengaluru' },
-  { tone: 'blue', quote: 'Players book badminton courts without waiting for a reply. Setup took an evening, not a week.', name: 'Ananya Rao', role: 'Badminton Court, Chennai' },
-  { tone: 'ink', quote: 'One clear calendar for my ground means no more two teams turning up for the same slot.', name: 'Harpreet Singh', role: 'Turf Ground, Ludhiana' },
-  { tone: 'white', quote: 'A proper booking page for my turf, 0% commission on Pro, and payments straight to my account — exactly what a small arena needs.', name: 'Vishal Nair', role: 'Multi-Sport Turf, Kochi' },
-];
+// Real, consented hosts only (data/testimonials.js). Invented quotes removed 2026-12-10.
+const CA_TESTIMONIALS = pickTestimonials(['Coworking Space Owner'], 6);
 
 // Before / after — the turf owner's day without vs with Meeticulous.
 const OLD_WAY = [
@@ -571,10 +564,10 @@ export default function SportsTurf() {
         <div className="mx-auto max-w-6xl">
           <div className="mx-auto max-w-2xl text-center">
             <Reveal as="h2" delay={0.05} className="mt-4 font-heading text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">
-              Trusted by <span style={{ color: 'var(--ca-primary)' }}>turf &amp; sports venues</span> across India.
+              What hosts say about <span style={{ color: 'var(--ca-primary)' }}>Meeticulous.</span>
             </Reveal>
             <Reveal as="p" delay={0.08} className="mt-3 text-base text-neutral-500">
-              Hear how grounds fill more slots and cut the admin with Meeticulous.
+              Hear how hosts fill more slots and cut the admin with Meeticulous.
             </Reveal>
           </div>
           <div className="mt-12 grid gap-5 lg:grid-cols-5">
@@ -583,7 +576,6 @@ export default function SportsTurf() {
               <figure className="relative flex h-full flex-col justify-between overflow-hidden rounded-[20px] p-8 text-white" style={{ background: 'var(--ca-ink)' }}>
                 <span aria-hidden className="pointer-events-none absolute inset-0" style={{ backgroundImage: 'repeating-linear-gradient(135deg, rgba(163,230,53,0.06) 0 1.5px, transparent 1.5px 12px)', maskImage: 'radial-gradient(circle at 90% 90%, #000, transparent 60%)', WebkitMaskImage: 'radial-gradient(circle at 90% 90%, #000, transparent 60%)' }} />
                 <div className="relative">
-                  <div className="flex gap-0.5">{[0, 1, 2, 3, 4].map((s) => <Star key={s} size={16} style={{ color: '#A3E635', fill: '#A3E635' }} />)}</div>
                   <blockquote className="mt-5 font-heading text-xl font-semibold leading-snug text-white sm:text-2xl">&ldquo;{CA_TESTIMONIALS[0].quote}&rdquo;</blockquote>
                 </div>
                 <figcaption className="relative mt-8 flex items-center gap-3">
@@ -601,7 +593,6 @@ export default function SportsTurf() {
               {CA_TESTIMONIALS.slice(1).map((t, i) => (
                 <Reveal key={t.name} delay={(i % 2) * 0.06}>
                   <figure className="flex h-full flex-col rounded-[16px] border border-black/[0.06] bg-white p-5 shadow-[0_8px_30px_rgba(17,17,17,0.05)]">
-                    <div className="flex gap-0.5">{[0, 1, 2, 3, 4].map((s) => <Star key={s} size={13} style={{ color: '#15803D', fill: '#15803D' }} />)}</div>
                     <blockquote className="mt-3 text-[13.5px] leading-relaxed text-neutral-600">&ldquo;{t.quote}&rdquo;</blockquote>
                     <figcaption className="mt-4 flex items-center gap-2.5">
                       <span className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-lg text-xs font-bold text-white" style={{ background: 'var(--ca-primary)' }}>{t.name.charAt(0)}</span>

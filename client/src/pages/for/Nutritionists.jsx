@@ -18,8 +18,8 @@
 // IMAGES: intentional EMPTY ImgSlot placeholders with descriptive aria-label.
 //
 // HONESTY: scheduling + payment tool, not medical/diet advice. No outcome claims;
-// testimonials are labelled placeholders from practitioners/clinic staff about the
-// ADMIN benefit (no-shows, DMs, billing), never client weight/health results; trust
+// testimonials are real, consented Meeticulous hosts (data/testimonials.js),
+// never client weight/health results; trust
 // facts are verifiable only; JSON-LD has NO aggregateRating.
 //
 // A11Y: single <h1>, ordered headings, real <button>/<a>, aria-labels on the
@@ -36,7 +36,7 @@ import IconArt from '../../components/common/IconArt';
 import { Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
-  ArrowRight, Check, X, Plus, Star,
+  ArrowRight, Check, X, Plus,
   CalendarCheck, LayoutDashboard, BellRing, Share2,
   Salad, Scale, Dumbbell, HeartPulse, Apple, Video,
   Landmark, Lock, ShieldCheck, BadgePercent, Leaf,
@@ -55,6 +55,7 @@ import OperatorCredit from '../../components/common/OperatorCredit';
 import PageGuides from '../../components/common/PageGuides';
 import PageByline from '../../components/common/PageByline';
 import ForFaqIntro from '../../components/common/ForFaqIntro';
+import { pickTestimonials } from '../../data/testimonials';
 
 const START = '/become-a-host';      // real host signup funnel
 const START_PRO = '/become-a-host?plan=premium'; // Go Pro carries plan intent (B9)
@@ -116,14 +117,8 @@ const METRICS = [
   { v: 'GST', l: 'Clear on fees', note: 'Meeticulous issues a GST invoice for its own platform fee; you invoice your own service.' },
 ];
 
-// Placeholder testimonials — practitioners/clinic staff about the ADMIN benefit,
-// never clients about diet or health outcomes.
-const TESTIMONIALS = [
-  { quote: 'I used to lose clients in Instagram DMs trying to fix a time. Now they book a paid consult from my link and it is confirmed — I just show up and coach. It gave me my evenings back.', name: 'Neha Agarwal', role: 'Nutritionist', company: 'Mumbai' },
-  { quote: 'Automatic reminders cut my no-shows to almost nothing. Fewer empty slots, fewer awkward follow-ups.', name: 'Ritika Jain', role: 'Dietitian', company: 'Delhi' },
-  { quote: 'Taking the consultation fee upfront over UPI, with a GST invoice each time, made my practice feel like a real business.', name: 'Sanjay Menon', role: 'Sports Nutritionist', company: 'Bengaluru' },
-  { quote: 'Clients book their diet consults without waiting for me to reply. Setup took one evening.', name: 'Pooja Rao', role: 'Clinical Dietitian', company: 'Hyderabad' },
-];
+// Real, consented hosts only (data/testimonials.js). Invented quotes removed 2026-12-10.
+const TESTIMONIALS = pickTestimonials(['Physiotherapist'], 4);
 
 // Two side-by-side cards: the manual way vs Meeticulous.
 const COMPARE = {
@@ -492,7 +487,7 @@ export default function Nutritionists() {
         <div className="mx-auto max-w-6xl">
           <div className="mx-auto max-w-2xl text-center">
             <Reveal as="h2" className="font-heading text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">
-              Loved by <span style={{ color: 'var(--ca-primary)' }}>nutritionists &amp; dietitians</span> across India.
+              What hosts say about <span style={{ color: 'var(--ca-primary)' }}>Meeticulous.</span>
             </Reveal>
           </div>
           <div className="mt-12 grid items-start gap-5 sm:grid-cols-2 lg:grid-cols-3">
@@ -507,7 +502,6 @@ export default function Nutritionists() {
                       <div className="text-[13px] font-bold text-[color:var(--ca-ink)]">{t.name}</div>
                       <div className="text-[11px] text-slate-500">{t.role} · {t.company}</div>
                     </div>
-                    <span className="ml-auto flex gap-0.5">{[0, 1, 2, 3, 4].map((n) => <Star key={n} size={12} style={{ color: 'var(--ca-accent)', fill: 'var(--ca-accent)' }} />)}</span>
                   </figcaption>
                 </figure>
               </Reveal>

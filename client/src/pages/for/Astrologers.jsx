@@ -21,8 +21,8 @@
 // illustrations). Descriptive alt on each; no empty placeholders.
 //
 // HONESTY: Meeticulous is a scheduling + payment tool. NO prediction-accuracy or
-// outcome claims. Testimonials are labelled PLACEHOLDER quotes from astrologers /
-// consultants about ADMIN relief (bookings, no-shows, upfront fees). Trust facts are
+// outcome claims. Testimonials are real, consented Meeticulous hosts (data/testimonials.js),
+// about ADMIN relief (bookings, no-shows, upfront fees). Trust facts are
 // verifiable only. JSON-LD carries NO aggregateRating / review.
 //
 // A11Y: single <h1>, ordered headings, real <button>/<a>, aria-labels on icon-only
@@ -55,6 +55,7 @@ import OperatorCredit from '../../components/common/OperatorCredit';
 import PageGuides from '../../components/common/PageGuides';
 import PageByline from '../../components/common/PageByline';
 import ForFaqIntro from '../../components/common/ForFaqIntro';
+import { pickTestimonials } from '../../data/testimonials';
 
 const WHATSAPP_LOGO = '/for/astrologers/whatsapp.svg'; // green WhatsApp mark (public asset)
 
@@ -117,16 +118,8 @@ const IMPACT_STATS = [
   { value: '24/7', desc: 'Seekers book a reading any time — no phone, no waiting.', icon: CalendarCheck },
 ];
 
-// Placeholder testimonials — astrologers / consultants about ADMIN relief. Swap for
-// real, approved quotes. NO claims about prediction accuracy or outcomes.
-const TESTIMONIALS = [
-  { quote: 'The DM chaos is gone. Seekers pick a slot, pay for the reading, and my day is planned before I wake up.', name: 'Priya Sharma', role: 'Vedic Astrologer, Jaipur', avatar: '/for/astrologers/astro-priya.svg' },
-  { quote: 'Upfront payment ended the no-shows. People who book a session actually show up for it now.', name: 'Rohit Verma', role: 'Numerologist, Pune', avatar: '/for/astrologers/astro-rohit.svg' },
-  { quote: 'One link in my Instagram bio does everything — bookings, reminders, invoices. I just read the charts.', name: 'Anjali Nair', role: 'Tarot Reader, Kochi', avatar: '' },
-  { quote: 'Clients love the WhatsApp reminders. My repeat bookings have gone up without me chasing anyone.', name: 'Deepak Rao', role: 'Vedic Astrologer, Hyderabad', avatar: '' },
-  { quote: 'Setting up my services took ten minutes. Now every consultation is booked and paid before it starts.', name: 'Meera Iyer', role: 'Vastu Consultant, Chennai', avatar: '' },
-  { quote: 'GST invoices are generated automatically — my accountant is happier and so am I.', name: 'Kabir Singh', role: 'Astrologer, Delhi', avatar: '' },
-];
+// Real, consented hosts only (data/testimonials.js). Invented quotes removed 2026-12-10.
+const TESTIMONIALS = pickTestimonials(['Performance Marketeer', 'Salesforce Developer'], 6);
 
 // Sunrise comparison — night (without) → dawn (with).
 const WITHOUT = ['Endless DMs just to fix a time', 'No-shows quietly waste your day', 'Chasing the fee after the reading', 'Reminders sent by hand, one by one'];
@@ -249,7 +242,7 @@ function ServiceCard({ s, compact = false }) {
   );
 }
 
-// Interactive testimonial "avatar picker" — a constellation of astrologers; click a
+// Interactive testimonial "avatar picker" — a constellation of hosts; click a
 // face to reveal that quote. Real avatar image, else an initial disc.
 function TestimonialPicker() {
   const [active, setActive] = useState(0);
@@ -267,9 +260,6 @@ function TestimonialPicker() {
         >
           <span aria-hidden className="font-heading text-5xl leading-none" style={{ color: 'color-mix(in srgb, var(--ca-accent) 60%, white)' }}>&ldquo;</span>
           <blockquote className="mt-2 text-lg leading-relaxed text-[color:var(--ca-ink)] sm:text-xl">{t.quote}</blockquote>
-          <div className="mt-6 flex items-center gap-1">
-            {[0, 1, 2, 3, 4].map((s) => <Star key={s} size={16} style={{ color: 'var(--ca-accent)', fill: 'var(--ca-accent)' }} />)}
-          </div>
           <figcaption className="mt-4 border-t border-black/[0.06] pt-4">
             <div className="font-heading text-[15px] font-bold text-[color:var(--ca-ink)]">{t.name}</div>
             <div className="text-[13px] text-slate-500">{t.role}</div>
@@ -277,7 +267,7 @@ function TestimonialPicker() {
         </motion.figure>
       </AnimatePresence>
 
-      <div role="tablist" aria-label="Choose an astrologer to read their words" className="grid grid-cols-3 gap-4 sm:grid-cols-6 lg:grid-cols-3">
+      <div role="tablist" aria-label="Choose a host to read their words" className="grid grid-cols-3 gap-4 sm:grid-cols-6 lg:grid-cols-3">
         {TESTIMONIALS.map((p, i) => {
           const on = i === active;
           return (
@@ -647,9 +637,9 @@ export default function Astrologers() {
           <div className="mx-auto max-w-2xl text-center">
             <Reveal as="p" className="text-sm font-bold uppercase tracking-[0.22em]" style={{ color: 'var(--ca-primary)' }}>Testimonials</Reveal>
             <Reveal as="h2" delay={0.05} className="mt-3 font-heading text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">
-              Astrologers who swapped the <span style={{ color: 'var(--ca-primary)' }}>DMs for a link.</span>
+              Hosts who swapped the <span style={{ color: 'var(--ca-primary)' }}>DMs for a link.</span>
             </Reveal>
-            <Reveal as="p" delay={0.08} className="mt-3 text-sm text-slate-400">Placeholder quotes about the admin, not the charts — swapped for real, approved words soon.</Reveal>
+            <Reveal as="p" delay={0.08} className="mt-3 text-sm text-slate-400">Real Meeticulous hosts on the admin — not the charts.</Reveal>
           </div>
           <Reveal delay={0.1}><TestimonialPicker /></Reveal>
         </div>

@@ -4,6 +4,7 @@
  *   - email    → render template + enqueue into the email queue (delivered by
  *                communicationEngine.processQueue with retry/backoff)
  *   - whatsapp → send the approved AiSensy template now, throttled
+ *   - push     → services/push/pushCampaign (kill switch, 09–21 IST, 1/day + 3/week cap)
  * Idempotent per recipient (only 'queued' rows are picked). Flips campaign to
  * 'sent' when no queued recipients remain. Consent/suppression is re-checked
  * here per channel (defence in depth over segment resolution).
@@ -15,6 +16,7 @@ const aisensy = require('./aisensyService');
 const waTemplates = require('./whatsappTemplateService');
 const NotificationEngine = require('./notificationEngine');
 const sendBudget = require('./email/sendBudget');
+const pushCampaign = require('./push/pushCampaign');
 
 // Recipients are claimed (status 'sending') before the send so two workers can't
 // both message one person. A claim older than this = the worker died mid-send; it
@@ -49,6 +51,13 @@ async function processDue() {
   let emailBudget = await sendBudget.coldAllowanceNow();
 
   for (const campaign of campaigns || []) {
+    // Push is its own provider (Web Push, no email budget) with its own gates.
+    if (campaign.channel === 'push') {
+      const r = await pushCampaign.processCampaign(campaign, { claim });
+      enqueued += r.sent; failed += r.failed;
+      if (!r.waiting) await closeIfDrained(campaign.id);
+      continue;
+    }
     const cap = campaign.throttle_per_min || 120;
     // Email campaign but no budget left today → skip its recipients this tick
     // (avoids pointless contact reads); they stay 'queued' for the next day.
@@ -120,15 +129,19 @@ async function processDue() {
       else      { await mark(rcpt.id, 'failed', r.reason || 'enqueue_failed'); failed++; }
     }
 
-    // Drained? Mark the campaign complete. A recipient still claimed ('sending') by a
-    // live or crashed worker keeps the campaign open until it is sent or swept failed.
-    const { data: remaining } = await supabaseAdmin
-      .from('campaign_recipients').select('id').eq('campaign_id', campaign.id).in('status', ['queued', 'sending']).limit(1);
-    if (!remaining || remaining.length === 0) {
-      await supabaseAdmin.from('email_campaigns').update({ status: 'sent', updated_at: new Date().toISOString() }).eq('id', campaign.id);
-    }
+    await closeIfDrained(campaign.id);
   }
   return { enqueued, failed };
+}
+
+// Drained? Mark the campaign complete. A recipient still claimed ('sending') by a
+// live or crashed worker keeps the campaign open until it is sent or swept failed.
+async function closeIfDrained(campaignId) {
+  const { data: remaining } = await supabaseAdmin
+    .from('campaign_recipients').select('id').eq('campaign_id', campaignId).in('status', ['queued', 'sending']).limit(1);
+  if (!remaining || remaining.length === 0) {
+    await supabaseAdmin.from('email_campaigns').update({ status: 'sent', updated_at: new Date().toISOString() }).eq('id', campaignId);
+  }
 }
 
 async function mark(id, status, error = null, email_log_id = null) {
