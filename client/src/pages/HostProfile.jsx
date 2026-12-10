@@ -199,11 +199,11 @@ const ServiceCard = ({ service: s, profileSlug }) => {
         )}
       </div>
 
-      <h3 className="m-0 font-display font-bold text-base leading-snug line-clamp-2">
+      <h2 className="m-0 font-display font-bold text-base leading-snug line-clamp-2">
         {detailUrl
           ? <Link to={detailUrl} className="hover:opacity-60 transition-opacity" style={{ color: C.text }}>{s.title}</Link>
           : <span style={{ color: C.text }}>{s.title}</span>}
-      </h3>
+      </h2>
 
       {desc && <p className="text-sm leading-relaxed line-clamp-2 mt-2" style={{ color: C.secondary }}>{desc}</p>}
 
@@ -408,7 +408,7 @@ const MembershipModal = ({ open, onClose, tc }) => {
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-center gap-2">
             <Crown className="w-5 h-5" style={{ color: tc }} />
-            <h3 className="font-display font-extrabold text-xl" style={{ color: C.text }}>Membership</h3>
+            <h2 className="font-display font-extrabold text-xl" style={{ color: C.text }}>Membership</h2>
           </div>
           <button onClick={onClose} aria-label="Close" className="p-1 rounded-full" style={{ color: C.muted }}><X className="w-5 h-5" /></button>
         </div>
@@ -1139,7 +1139,7 @@ const HostProfile = ({ tab = 'services' } = {}) => {
             {/* Products */}
             {showProducts && (
               <div className={showServices && gridServices.length ? 'mt-6' : ''}>
-                {filter === 'all' && <h3 className="font-display font-bold text-lg mb-4" style={{ color: C.text }}>Digital Products</h3>}
+                {filter === 'all' && <h2 className="font-display font-bold text-lg mb-4" style={{ color: C.text }}>Digital Products</h2>}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   {products.map(p => (
                     <ProductCard key={p.id} product={p} profileSlug={profileSlug} />

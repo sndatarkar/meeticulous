@@ -1389,6 +1389,7 @@ export const toolAppJsonLd = ({
   category = 'FinanceApplication',
   breadcrumbName,       // breadcrumb label for the tool
   faqs = [],            // [{ q, a }] → FAQPage (only when the page shows them)
+  hub = { name: 'Tools', path: '/tools' }, // breadcrumb parent; pass null for a top-level tool
 } = {}) => {
   const site = trimSlash(siteUrl);
   const pageUrl = canonical || `${site}/`;
@@ -1445,8 +1446,8 @@ export const toolAppJsonLd = ({
     '@id': id.breadcrumb,
     itemListElement: [
       { '@type': 'ListItem', position: 1, name: 'Home', item: `${site}/` },
-      { '@type': 'ListItem', position: 2, name: 'Tools', item: `${site}/tools` },
-      { '@type': 'ListItem', position: 3, name: breadcrumbName || name, item: pageUrl },
+      ...(hub ? [{ '@type': 'ListItem', position: 2, name: hub.name, item: `${site}${hub.path}` }] : []),
+      { '@type': 'ListItem', position: hub ? 3 : 2, name: breadcrumbName || name, item: pageUrl },
     ],
   });
 
