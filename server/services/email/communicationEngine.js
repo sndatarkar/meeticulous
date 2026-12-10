@@ -297,7 +297,19 @@ async function send(opts) {
 
   // OTP / critical → immediate send (PRD §17)
   if (immediate) {
-    const r = await deliver({ settings, to, subject, html, sender, marketing: isMarketing(event) });
+    let r = await deliver({ settings, to, subject, html, sender, marketing: isMarketing(event) });
+    // A code is only useful now — the queue's retry lands long after it expires.
+    // So when the primary ESP refuses (2026-12-10: Resend daily quota), try once
+    // through the 'news' sender's ESP (Brevo), keeping the display name.
+    if (!r.success) {
+      const fb = await senderRegistry.byKey('news');
+      if (fb?.provider && fb.provider !== r.provider) {
+        const r2 = await deliver({ settings, to, subject, html,
+          sender: { ...fb, fromName: sender?.fromName ?? settings.from_name } });
+        if (r2.success) r = { ...r2, response: { ...(r2.response || {}), primary_provider: r.provider, primary_error: r.error } };
+        else console.error(`communicationEngine: ${event} fallback via ${fb.provider} failed:`, r2.error);
+      }
+    }
     const logId = await insertLog({ ...baseLog,
       status: r.success ? 'sent' : 'queued', provider: r.provider,
       provider_response: r.response || {}, error: r.error || null,
