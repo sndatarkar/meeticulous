@@ -2,6 +2,7 @@ const { supabaseAdmin } = require("../config/supabase");
 const { safeError } = require('../utils/httpError');
 const { adminAlert } = require('../utils/adminAlert');
 const { createCalendarEvent, updateCalendarEvent, deleteCalendarEvent } = require("../config/google");
+const { whyNoCalendar, isAuthError, reportMissingMeetLink } = require("../services/googleCalendarHealth");
 const featureFlags = require("../services/featureFlags");
 const sendEmail = require("../utils/sendEmail");
 const NotificationEngine = require("../services/notificationEngine");
@@ -585,14 +586,14 @@ const createBooking = async (req, res) => {
     // longer available" bug) and to avoid orphan events from abandoned checkouts.
     let meetingLink = "";
     let googleEventId = null;
+    let noLinkReason = null; // set → reported loudly after the insert (never silent)
     const isOnline = service.meeting_mode !== "offline";
-    if (
+    const wantsCalendar =
       isOnline &&
       pricing.customerTotal === 0 &&
-      host.google_calendar_connected &&
-      host.google_refresh_token &&
-      (await featureFlags.isFeatureEnabled("google_calendar"))
-    ) {
+      (await featureFlags.isFeatureEnabled("google_calendar"));
+    if (wantsCalendar) noLinkReason = whyNoCalendar(host);
+    if (wantsCalendar && !noLinkReason) {
       try {
         const startTime = new Date(scheduled_at);
         const endTime = new Date(
@@ -618,8 +619,10 @@ const createBooking = async (req, res) => {
         );
         meetingLink = event.meetLink || "";
         googleEventId = event.eventId || null;
+        if (!meetingLink) noLinkReason = "no_meet_link_returned";
       } catch (calError) {
         console.error("Google Calendar error:", calError.message);
+        noLinkReason = isAuthError(calError) ? "google_auth_error" : `google_error: ${calError.message}`;
       }
     }
 
@@ -765,6 +768,9 @@ const createBooking = async (req, res) => {
         console.error("Orphan calendar cleanup failed (non-fatal):", delErr.message);
       }
       googleEventId = null;
+    }
+    if (!bookingResult.error && noLinkReason) {
+      await reportMissingMeetLink({ bookingId: bookingResult.data?.id, host, reason: noLinkReason });
     }
 
     // Concurrency backstop: the v2.5 exclusion constraint rejects a racing
