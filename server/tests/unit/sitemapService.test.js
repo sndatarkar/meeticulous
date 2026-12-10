@@ -71,39 +71,27 @@ describe('staticEntries', () => {
     expect(byLoc['https://meeticulous.com/help/docs/what-is-meeticulous']).toBe(verified);
   });
 
-  // Render runtime: no .git, maybe no build stamp. Must still be a fixed date —
-  // never the boot clock (the free plan restarts often).
-  describe('no git at runtime', () => {
-    const fs = require('fs');
-    const cp = require('child_process');
-    const realRead = fs.readFileSync;
-    let stamp;
-    const load = () => {
-      let mod;
-      jest.isolateModules(() => { mod = require('../../services/sitemapService'); });
-      return mod;
-    };
-    const lastmodOf = (mod, path) => mod.staticEntries(SITE).find((e) => e.loc === `${SITE}${path}`).lastmod;
-    beforeEach(() => {
-      jest.spyOn(cp, 'execFileSync').mockImplementation(() => { throw new Error('git: not found'); });
-      jest.spyOn(fs, 'readFileSync').mockImplementation((p, ...rest) => {
-        if (String(p).endsWith('.build-date')) { if (stamp) return stamp; throw new Error('ENOENT'); }
-        return realRead(p, ...rest);
-      });
+  // Readiness 2026-12-10: no deploy/build date. Each page carries its own source
+  // date from config/pageDates.json (exact route, else its App.jsx pattern).
+  test('marketing pages use their source date, not one shared deploy date', () => {
+    const dates = require('../../config/pageDates.json');
+    const byLoc = Object.fromEntries(staticEntries(SITE).map((e) => [e.loc, e.lastmod]));
+    expect(byLoc[`${SITE}/pricing`]).toBe(dates['/pricing']);
+    expect(byLoc[`${SITE}/for/lawyers`]).toBe(dates['/for/lawyers']);
+    expect(byLoc[`${SITE}/for/coaches`]).toBe(dates['/for/:profession']);
+    expect(byLoc[`${SITE}/glossary/no-show`]).toBe(dates['/glossary/:slug']);
+    // host-profile patterns are never in the map (they'd swallow /section/slug paths)
+    expect(Object.keys(dates).some((k) => k.startsWith('/:'))).toBe(false);
+  });
+  test('a page with no known date gets no <lastmod> rather than a made-up one', () => {
+    let mod;
+    jest.isolateModules(() => {
+      jest.doMock('../../config/pageDates.json', () => ({}));
+      mod = require('../../services/sitemapService');
     });
-    afterEach(() => { jest.restoreAllMocks(); stamp = undefined; });
-
-    test('no stamp either: newest changelog release, stable across calls and reloads', () => {
-      const mod = load();
-      const a = lastmodOf(mod, '/pricing');
-      expect(a).toBe(lastmodOf(mod, '/changelog'));
-      expect(lastmodOf(mod, '/pricing')).toBe(a);
-      expect(lastmodOf(load(), '/pricing')).toBe(a); // a "restart" gives the same date
-    });
-    test('build stamp wins over the changelog fallback', () => {
-      stamp = '2026-12-10\n';
-      expect(lastmodOf(load(), '/pricing')).toBe('2026-12-10');
-    });
+    const e = mod.staticEntries(SITE).find((x) => x.loc === `${SITE}/pricing`);
+    expect(e).not.toHaveProperty('lastmod');
+    jest.dontMock('../../config/pageDates.json');
   });
 });
 

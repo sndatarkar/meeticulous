@@ -166,7 +166,8 @@ bandwidth. The worker still sends in batches of 100 per tick.
    quiet hours, cap, re-check), UTM + `r`/`t` on links, and the click + opt-out endpoints, plus
    the `sw.js` beacon. *Done when* the unit tests prove: no opt-in → never sent; 22:00 → sent
    09:00; 2nd campaign same day → `skipped: frequency_cap`; flag OFF → nothing leaves.
-3. **Admin UI:** the composer, image upload, previews, mandatory test send, reach line and stats.
+3. **Admin UI (BUILT — `AdminPushComposer.jsx`):** test send stamps a content fingerprint in `email_campaigns.design_json.push_tested` and `campaignService.launch` refuses `test_required` until it matches (any edit re-locks); `POST /api/admin/campaigns/:id/test-push` (campaigns.push) instead of a separate image route (uploads reuse `/admin/upload/image?folder=push`); audience = saved segments only (quick filters + scheduling later); stats = detail view chips (swiped, turned off, held by cap/consent, platforms, CTR per sent).
+   Originally: the composer, image upload, previews, mandatory test send, reach line and stats.
    *Done when* the founder can compose → test → schedule → launch → read CTR in the browser.
 4. **Conversions:** the 7-day click→booking/upgrade/purchase join on the stats page.
 
