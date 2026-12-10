@@ -51,30 +51,46 @@ export function AuthorBadge({ author }) {
 export default function AuthorChip({ author, meta, size = 'm', avatar = true, badge = null, collaborators = [] }) {
   const name = author?.display_name || 'Deleted account';
   const handle = author?.profile_url ? `@${author.profile_url.replace(/^\//, '')}` : null;
+  const authorName = author?.profile_url
+    ? <Link to={author.profile_url} className="mt-identity__name">{name}</Link>
+    : <span className="mt-identity__name">{name}</span>;
+
+  // A collaboration post gets two lines: the author (+ seal) on the first, "with"
+  // co-author(s) · time on the second. No @handle — in one wrapping row the author's
+  // handle landed after the co-author's name and read as theirs, and the time fell
+  // onto a third line of its own.
+  if (collaborators.length) {
+    return (
+      <div className="flex min-w-0 flex-1 items-center gap-3">
+        {avatar && <Avatar author={author} size={size} />}
+        <div className="mt-identity-stack">
+          <div className="mt-identity">
+            {authorName}
+            {badge && <span className="mt-identity__seal">{badge}</span>}
+          </div>
+          <p className="mt-identity__line2">
+            <span className="mt-identity__with">with</span>
+            {collaborators.map((c, i) => (
+              <Fragment key={c.id}>
+                {i > 0 && <span className="mt-identity__with">&amp;</span>}
+                {c.profile_url
+                  ? <Link to={c.profile_url} className="mt-identity__coname">{c.display_name}</Link>
+                  : <span className="mt-identity__coname">{c.display_name}</span>}
+              </Fragment>
+            ))}
+            {meta && <span className="mt-identity__time">{meta}</span>}
+          </p>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="flex min-w-0 flex-1 items-center gap-3">
       {avatar && <Avatar author={author} size={size} />}
-      {/* With collaborators the row wraps (mt-identity--wrap) rather than truncating, and
-          the seal sits right after the author it belongs to — after the co-author it read
-          as theirs, and the author was the name that got cut ("Shub…"). */}
-      <div className={`mt-identity ${collaborators.length ? 'mt-identity--wrap' : ''}`}>
-        {author?.profile_url
-          ? <Link to={author.profile_url} className="mt-identity__name">{name}</Link>
-          : <span className="mt-identity__name">{name}</span>}
+      <div className="mt-identity">
+        {authorName}
         {badge && <span className="mt-identity__seal">{badge}</span>}
-        {collaborators.length > 0 && (
-          <span className="mt-identity__collab">
-            {' with '}
-            {collaborators.map((c, i) => (
-              <Fragment key={c.id}>
-                {i > 0 && ' & '}
-                {c.profile_url
-                  ? <Link to={c.profile_url} className="mt-identity__name">{c.display_name}</Link>
-                  : <span className="mt-identity__name">{c.display_name}</span>}
-              </Fragment>
-            ))}
-          </span>
-        )}
         {handle && <span className="mt-identity__handle">{handle}</span>}
         {meta && <span className="mt-identity__time">{meta}</span>}
       </div>

@@ -22,3 +22,12 @@ it('renders a collaborator without a profile as plain text, not a link', () => {
   expect(screen.getByText('Guesty')).toBeInTheDocument();
   expect(screen.queryByRole('link', { name: 'Guesty' })).not.toBeInTheDocument();
 });
+
+it('collaboration header: no @handle, co-author and time share the second line', () => {
+  const { container } = r(<AuthorChip author={author} meta="17m ago" collaborators={[collab()]} />);
+  expect(screen.queryByText('@ravi')).not.toBeInTheDocument();
+  const line2 = container.querySelector('.mt-identity__line2');
+  expect(line2.contains(screen.getByRole('link', { name: 'Ava' }))).toBe(true);
+  expect(line2.contains(screen.getByText('17m ago'))).toBe(true);
+  expect(line2.contains(screen.getByRole('link', { name: 'Ravi' }))).toBe(false);
+});

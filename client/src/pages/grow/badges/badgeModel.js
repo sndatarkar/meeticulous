@@ -22,10 +22,6 @@ const GROUP = {
 };
 export const groupOf = (b) => GROUP[b.slug] || (b.manual ? 'Team picks' : 'Milestones');
 
-export const FILTERS = ['All', 'Earned', 'In progress', 'Trust', 'Milestones', 'Quality', 'Community'];
-export const matchesFilter = (b, f) => (f === 'All' || (f === 'Earned' && b.earned)
-  || (f === 'In progress' && !b.earned && progressOf(b) > 0) || groupOf(b) === f);
-
 /**
  * The Earn button for each earn_action key. `inline` = runs on the badge page
  * (business email code); `share` = copy link + WhatsApp on the page; `to` = a
