@@ -159,10 +159,10 @@ describe('HostProfile — services listing', () => {
     });
   });
 
-  test('Book Now links use /:profileSlug/booking/:serviceSlug pattern', async () => {
+  test('Schedule It links use /:profileSlug/booking/:serviceSlug pattern', async () => {
     renderProfile();
     await waitFor(() => {
-      const bookLinks = screen.getAllByRole('link', { name: /book now/i });
+      const bookLinks = screen.getAllByRole('link', { name: /schedule it/i });
       bookLinks.forEach((link) => {
         expect(link.getAttribute('href')).toMatch(/\/jane-vendor\/booking\//);
         expect(link.getAttribute('href')).not.toMatch(/\/book$/); // old pattern gone
@@ -228,11 +228,11 @@ describe('HostProfile — theme color applied', () => {
     });
   });
 
-  test('Book Now buttons use CSS var for theme color', async () => {
+  test('Schedule It buttons use CSS var for theme color', async () => {
     getHostProfile.mockResolvedValue({ data: { host: HOST, services: SERVICES, availability: null } });
     renderProfile();
-    await waitFor(() => screen.getAllByRole('link', { name: /book now/i }));
-    const bookBtns = screen.getAllByRole('link', { name: /book now/i });
+    await waitFor(() => screen.getAllByRole('link', { name: /schedule it/i }));
+    const bookBtns = screen.getAllByRole('link', { name: /schedule it/i });
     bookBtns.forEach((btn) => {
       expect(btn.style.background).toContain('--profile-accent');
     });

@@ -194,7 +194,7 @@ const ServiceCard = ({ service: s, profileSlug }) => {
               <span className="hp-avail-hint-time">{availHint}</span>
             </div>
           )}
-          {bookUrl && <ExpandCta to={bookUrl} label="Book Now" />}
+          {bookUrl && <ExpandCta to={bookUrl} label="Schedule It" />}
         </div>
       </div>
     </article>
