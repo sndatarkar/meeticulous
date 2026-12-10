@@ -337,7 +337,7 @@ const createItem = handle(async (req, res) => {
       price: ownedService.price ?? 0,
       image_url: ownedService.image_url || null,
       service_type: ownedService.service_type || null,
-      booking_url: profile?.username ? `/${profile.username}?service=${ownedService.id}` : null,
+      booking_url: store.serviceBookingUrl(profile?.username, ownedService),
     };
     if (format === 'slot_drop') savedSlotDrop = { service: shapedSvc, slots: slotStarts.map((start) => ({ start, booked: false })) };
     else savedService = shapedSvc;

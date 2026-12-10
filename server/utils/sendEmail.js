@@ -17,10 +17,29 @@
 const { isLoadTestMode } = require('../config/loadTestMode');
 const { loadSettings } = require('../services/email/communicationEngine');
 const { getProvider } = require('../services/email/providers');
+const senderRegistry = require('../services/email/senderRegistry');
 
-const sendEmail = async ({ to, subject, html, text, attachments, fromName, fromEmail, replyTo, provider: providerName }) => {
+const sendEmail = async ({ to, subject, html, text, attachments, fromName, fromEmail, replyTo, provider: providerName, internal = false }) => {
   if (isLoadTestMode()) return; // no email egress in load mode
   const settings = await loadSettings();
+  // `internal` = mail to our own inboxes (alerts, digests, forwards). It rides the
+  // 'news' sender's ESP (Brevo) so it never spends the transactional provider's
+  // daily cap — on 2026-12-09 unlogged internal mail exhausted Resend's 100/day and
+  // OTPs stopped. If that send fails, fall through to the normal path below so an
+  // alert is never lost to one ESP being down.
+  if (internal && !providerName) {
+    const news = await senderRegistry.byKey('news');
+    if (news?.provider && news.provider !== settings.provider) {
+      const r = await getProvider(news.provider).sendEmail({
+        to, subject, html, text, attachments,
+        fromName: fromName || settings.from_name,
+        fromEmail: news.fromEmail,
+        replyTo: replyTo || settings.support_email || 'team@meeticulous.com',
+      });
+      if (r?.success) return r;
+      console.warn(`sendEmail: internal mail via ${news.provider} failed, using ${settings.provider}:`, r?.error);
+    }
+  }
   // `provider` override lets a bulk caller (CRM sales automation) force the
   // marketing SMTP transport; ad-hoc transactional callers omit it → global provider.
   const provider = getProvider(providerName || settings.provider);

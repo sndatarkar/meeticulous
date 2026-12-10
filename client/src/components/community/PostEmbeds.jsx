@@ -7,6 +7,7 @@ import { classifyExternal, hostOf, isTrustedHost } from './LinkifiedText';
 import useRequireLogin from './useRequireLogin';
 import '../../styles/community-v2.css';
 import { DEFAULT_THEME_COLOR } from '../../utils/themeUtils';
+import { slotHref } from '../../utils/slotDeepLink';
 
 const fmtPrice = (price) => {
   const n = Number(price || 0);
@@ -262,7 +263,7 @@ export function SlotDropCard({ slotDrop }) {
                 </div>
               );
             }
-            const href = svc?.booking_url ? `${svc.booking_url}&slot=${encodeURIComponent(slot.start)}` : '#';
+            const href = slotHref(svc?.booking_url, slot.start);
             return (
               <Link
                 key={slot.start || i}
