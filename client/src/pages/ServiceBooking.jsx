@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef, useMemo } from "react";
-import { useParams, Link } from "react-router-dom";
+import { useParams, Link, useSearchParams } from "react-router-dom";
 import { BadgeCheck } from "lucide-react";
 import {
   getServiceBySlug,
@@ -33,6 +33,7 @@ import PetalSpinner from "../components/common/PetalSpinner";
 import CancellationPolicyNote from "../components/booking/CancellationPolicyNote";
 import { INDIAN_STATES } from "../lib/indianStates";
 import { toastError } from '../utils/toastError';
+import { slotPartsInTz } from '../utils/slotDeepLink';
 
 const MONTHS = [
   "January",
@@ -584,6 +585,46 @@ const ServiceBooking = ({ prefill = null, onConfirmed = null, onHostLoaded = nul
     // Mobile: a real date tap jumps down to the times (auto-pick skips this path).
     if (!isDesktop) requestAnimationFrame(() => timesRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }));
   };
+
+  // Community slot drop (?slot=<UTC ISO>): pre-pick that day, and once its real open
+  // times load, pick the time and go straight to details. If the slot is gone (booked,
+  // past, outside hours) the guest stays on that day's times with a note. The server
+  // still re-checks availability and price when the booking is made.
+  const [searchParams] = useSearchParams();
+  const slotParam = searchParams.get("slot");
+  const deepSlotRef = useRef(null); // { time, sawLoading } while a deep link is pending
+  useEffect(() => {
+    if (!slotParam || !host || !availability || deepSlotRef.current) return;
+    const p = slotPartsInTz(slotParam, availability.timezone || "Asia/Kolkata");
+    if (!p) return;
+    const target = new Date(p.year, p.month, p.day);
+    if (target < today) return; // a past slot: ignore, normal flow
+    deepSlotRef.current = { time: p.time, sawLoading: false };
+    autoPickedRef.current = true;  // don't let the first-open-day auto-pick override it
+    autoModeRef.current = false;   // nor the skip-empty-days walk
+    setCalMonth(p.month);
+    setCalYear(p.year);
+    setSelectedDate(target);
+  }, [slotParam, host, availability]);
+  useEffect(() => {
+    const pending = deepSlotRef.current;
+    if (!pending || pending.done || !selectedDate) return;
+    // Wait for THIS day's slot fetch to start and finish (the first render after the
+    // date is set still shows the previous loading state).
+    if (slotsLoading) { pending.sawLoading = true; return; }
+    if (!pending.sawLoading) return;
+    pending.done = true;
+    const slots = serverSlots ?? getTimeSlots();
+    if (slots.includes(pending.time)) {
+      setSelectedTime(pending.time);
+      analytics.track(EVENTS.BOOKING_STARTED, {
+        service_id: service?.id, host_id: host?.id, price: Number(service?.price) || 0, source: "community_slot",
+      });
+      setStep("details");
+    } else {
+      toast("That slot isn't open any more — here are the other times that day.");
+    }
+  }, [slotsLoading, serverSlots, selectedDate]);
 
   // Auto-pick the first schedule-selectable day (today onward) once the service
   // loads, so the guest lands on open times without clicking. Current real month
