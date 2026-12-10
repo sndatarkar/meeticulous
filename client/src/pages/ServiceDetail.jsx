@@ -394,7 +394,7 @@ const MoreFromHost = ({ vendor, services = [] }) => {
       <ul className="mt-3 grid gap-2 sm:grid-cols-2">
         {services.map((s) => (
           <li key={s.slug}>
-            <Link to={`/${vendor.username}/${s.slug}`} className="mt-card mt-card--blush block p-4 no-underline transition-opacity hover:opacity-90">
+            <Link to={`/${vendor.username}/${s.slug}`} className="mt-card mt-card--blush block border border-neutral-200 p-4 no-underline transition-opacity hover:opacity-90">
               <span className="block text-sm font-semibold text-ink">{s.title}</span>
               <span className="mt-1 block text-xs text-muted">{moreLabel(s)}</span>
             </Link>
