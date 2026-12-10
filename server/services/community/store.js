@@ -523,8 +523,10 @@ async function votePoll(postId, optionId, userId) {
 }
 
 // Service + Slot Drop embeds (community_post_embeds).
+// services stores these as thumbnail_url / type; aliased to the names the embed card uses.
+const SERVICE_EMBED_COLS = 'id, title, description, duration, price, image_url:thumbnail_url, service_type:type, host_id';
 const getOwnedService = (hostId, serviceId) => run(db('services')
-  .select('id, title, description, duration, price, image_url, service_type, host_id')
+  .select(SERVICE_EMBED_COLS)
   .eq('id', serviceId).eq('host_id', hostId).maybeSingle());
 
 const insertEmbeds = async (rows) => (rows.length
@@ -550,7 +552,7 @@ async function loadEmbedsByPost(postIds, profilesById) {
 
   const svcIds = uniq(embeds.map((e) => e.service_id));
   const svcRows = svcIds.length
-    ? ((await run(db('services').select('id, title, description, duration, price, image_url, service_type, host_id').in('id', svcIds))) || [])
+    ? ((await run(db('services').select(SERVICE_EMBED_COLS).in('id', svcIds))) || [])
     : [];
   const svcById = new Map(svcRows.map((s) => [s.id, s]));
 
