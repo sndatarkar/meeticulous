@@ -115,3 +115,6 @@ cold-email-preview.html
 
 # offline email previews (server/scripts/emailGallery.js)
 /email-gallery/
+
+# Sitemap lastmod stamp, written by server/scripts/writeBuildDate.js (npm postinstall)
+server/.build-date
