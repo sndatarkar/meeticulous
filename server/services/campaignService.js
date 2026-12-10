@@ -24,6 +24,12 @@ async function create(input) {
     sender_key: input.sender_key || 'shubham',
     // v3.153: the send shell (customer|vendor|cold). Lets 'cold' outreach fire.
     layout: input.layout || 'customer',
+    // Push content (v3.244/v3.245). Only set for channel 'push'.
+    ...(input.channel === 'push' ? {
+      push_title: input.push_title || null, push_body: input.push_body || null,
+      push_image: input.push_image || null, push_icon: input.push_icon || null,
+      push_link: input.push_link || '/', push_actions: Array.isArray(input.push_actions) ? input.push_actions : [],
+    } : {}),
   };
   let { data, error } = await supabaseAdmin.from('email_campaigns').insert(row).select().single();
   if (error && isMissingSchema(error)) {
@@ -42,6 +48,7 @@ async function launch(campaignId) {
   if (channel === 'whatsapp' && !campaign.whatsapp_template_id) return { error: 'no_whatsapp_template' };
   // Email needs either a saved template OR composed HTML (custom campaign).
   if (channel === 'email' && !campaign.template_id && !campaign.html_content) return { error: 'no_content' };
+  if (channel === 'push' && (!campaign.push_title || !campaign.push_body)) return { error: 'no_content' };
   if (!['draft', 'scheduled'].includes(campaign.status)) return { error: `cannot_launch_from_${campaign.status}` };
 
   // Manual / single audience → snapshot the explicit pick; else resolve the segment.
@@ -54,9 +61,12 @@ async function launch(campaignId) {
   }
 
   if (recipients.length) {
+    // push: one row per USER (the worker fans out to their devices).
     const rows = recipients.map((c) => ({
       campaign_id: campaignId, contact_id: c.id, channel,
-      destination: channel === 'whatsapp' ? c.phone : c.email, status: 'queued', attempts: 0,
+      destination: channel === 'push' ? c.user_id : channel === 'whatsapp' ? c.phone : c.email,
+      ...(channel === 'push' ? { user_id: c.user_id } : {}),
+      status: 'queued', attempts: 0,
     }));
     const { error } = await supabaseAdmin.from('campaign_recipients').insert(rows).select();
     if (error) return { error: error.message };
