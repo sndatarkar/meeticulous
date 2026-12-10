@@ -317,7 +317,7 @@ export default function CoachSections({ data, wrap, Counter, icons, routeStart }
       {/* ════════ TESTIMONIALS — breakthrough-journal pages ════════ */}
       <section className="px-5 py-20 sm:px-8 lg:py-28">
         <div className={`mx-auto ${wrap}`}>
-          <SectionHead title="Fewer messages," accent="more breakthroughs." lead="What career coaches, mentors and life coaches say." />
+          <SectionHead title="Fewer messages," accent="more breakthroughs." lead="What hosts say." />
           <div className="mt-12 grid gap-8 md:grid-cols-3 md:gap-6">
             {testimonials.map((t, i) => {
               const cut = t.quote.indexOf('. ');
