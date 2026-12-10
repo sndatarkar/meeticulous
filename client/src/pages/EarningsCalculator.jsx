@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { Sprout, Sparkles, Rocket, Crown, Minus, Plus, ArrowRight, Info, Check, Zap, Wallet, Lock, Heart, TrendingUp } from "lucide-react";
 import Seo from "../components/common/Seo";
 import { ogCard } from "../config/ogImages";
-import { SITE_URL } from "../utils/seo";
+import { SITE_URL, toolAppJsonLd } from "../utils/seo";
 import "./earningsCalculator.css";
 import {
   resultsFor, pickWinner, annualSaving, deltaVsFree, ANNUAL_FEE, platformFeesPerYear, TOPMATE_FEES,
@@ -273,6 +273,13 @@ export default function EarningsCalculator() {
         description="Meeticulous earnings calculator: set your price and monthly bookings to see exactly what you keep — and whether Starter or Pro leaves you the most."
         canonical={canonical}
         image={ogCard("earnings-calculator", "png")}
+        jsonLd={toolAppJsonLd({
+          canonical,
+          name: 'Earnings Calculator',
+          description: 'Set your price and monthly bookings to see what you keep, and whether Starter or Pro leaves you the most.',
+          category: 'BusinessApplication',
+          hub: null,
+        })}
       />
       <div className="app-container py-10 sm:py-14">
         <div className="mx-auto max-w-5xl pb-24 sm:pb-0">

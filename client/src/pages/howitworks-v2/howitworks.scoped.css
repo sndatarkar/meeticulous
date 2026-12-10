@@ -944,6 +944,7 @@
 }
 
 .hiw-lp .process-card-title {
+    font-family: var(--font-heading);
     max-width: 220px;
     margin: 0 0 12px;
     text-align:left;

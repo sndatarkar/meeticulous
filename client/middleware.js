@@ -207,7 +207,7 @@ async function route(request) {
   // redirected by the SPA (RenamedHostRedirect / HostProfile), which avoids an
   // extra API round trip on every human page view.
   if (hostPath && segments.length >= 2 && crawler) {
-    const r = await resolveUsername(first);
+    const r = await resolveUsername(first, url.origin);
     if (r && r.found && r.current && r.current.toLowerCase() !== first) {
       url.pathname = `/${[r.current, ...segments.slice(1)].join('/')}`;
       return Response.redirect(url.toString(), 301);
@@ -240,7 +240,7 @@ async function route(request) {
   if (segments.length !== 1 || !hostPath) return;
 
   const slug = first;
-  const r = await resolveUsername(slug);
+  const r = await resolveUsername(slug, url.origin);
   if (!r) return; // fail open
   if (r.notFound) {
     // Resolver is explicit: this username never existed. Real 404, noindex —
@@ -259,11 +259,13 @@ async function route(request) {
 
 // GET /api/username/resolve/:slug → { found, current } | { notFound: true } | null
 // (null = network error / timeout / 5xx: callers fail open).
-async function resolveUsername(slug) {
+// Fetched via the site's own origin (the /api rewrite to Render; the matcher excludes api/ so
+// no recursion) so Vercel's CDN can serve it; the server marks FOUND results CDN-cacheable.
+async function resolveUsername(slug, origin) {
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 2000);
   try {
-    const res = await fetch(`${API_ORIGIN}/api/username/resolve/${encodeURIComponent(slug)}`, {
+    const res = await fetch(`${origin}/api/username/resolve/${encodeURIComponent(slug)}`, {
       headers: { accept: 'application/json' },
       signal: controller.signal,
     });

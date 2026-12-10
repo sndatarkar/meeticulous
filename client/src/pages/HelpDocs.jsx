@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { ChevronRight, ArrowLeft, Search } from 'lucide-react';
 import Seo from '../components/common/Seo';
 import { ogCard } from '../config/ogImages';
-import { SITE_URL } from '../utils/seo';
+import { SITE_URL, collectionPageJsonLd, breadcrumbJsonLd } from '../utils/seo';
 import { helpGroups } from '../content/helpDocs';
 
 /**
@@ -44,6 +44,14 @@ const HelpDocs = () => {
         description="Guides and answers for booking, sign-in, payments, hosting, plans, and payouts on Meeticulous."
         image={ogCard('help')}
         canonical={`${SITE_URL}/help/docs`}
+        jsonLd={[
+          collectionPageJsonLd({
+            name: 'Help articles',
+            description: 'Guides and answers for booking, sign-in, payments, hosting, plans, and payouts on Meeticulous.',
+            url: '/help/docs',
+          }),
+          breadcrumbJsonLd({ items: [{ name: 'Home', path: '/' }, { name: 'Help articles', path: '/help/docs' }] }),
+        ]}
       />
       <div className="app-container py-8 sm:py-12 max-w-5xl">
         <Link to="/help" className="inline-flex items-center gap-1.5 text-sm text-gray-500 hover:text-gray-700 mb-4">

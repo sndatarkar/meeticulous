@@ -255,8 +255,9 @@ export const faqsFrom = (body) =>
     .filter((f) => f && f.q && f.a);
 
 // ── Share row ───────────────────────────────────────────────────────
-const ShareRow = ({ title }) => {
-  const url = typeof window !== 'undefined' ? window.location.href : '';
+// `url` is the canonical (SITE_URL + path), never window.location: at prerender
+// time the page runs on localhost:4173, which got baked into every share link.
+export const ShareRow = ({ title, url }) => {
   const enc = encodeURIComponent(url);
   const encT = encodeURIComponent(title);
   const links = [
@@ -540,7 +541,7 @@ const BlogPost = () => {
               <p className="text-sm" style={{ color: BODY_DIM }}>
                 by <AuthorLink author={blogAuthor(post.author)} className="font-semibold underline decoration-from-font underline-offset-2 transition-opacity hover:opacity-80" style={{ color: ACCENT }} />
               </p>
-              <ShareRow title={post.title} />
+              <ShareRow title={post.title} url={canonical} />
             </div>
 
             {/* Related reading — cluster-aware internal links (static, prerendered) */}
