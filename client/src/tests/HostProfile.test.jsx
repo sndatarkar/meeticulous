@@ -3,7 +3,7 @@
  * Public creator profile page — theme color, services listing,
  * booking URL shape, social icons, loading/error states.
  */
-import { render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { vi } from 'vitest';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 
@@ -86,8 +86,8 @@ describe('HostProfile — profile info', () => {
 
   test('renders creator title/profession', async () => {
     renderProfile();
-    // Subtitle is "category/profession, location" on one line.
-    await waitFor(() => expect(screen.getAllByText('Life Coach, Mumbai').length).toBeGreaterThan(0));
+    // Approved elevation: profession/primary category sits on its own role line above location.
+    await waitFor(() => expect(screen.getAllByText('Life Coach').length).toBeGreaterThan(0));
   });
 
   test('no About stats block or summary line on the profile; the newest reviews show as quotes', async () => {
@@ -255,12 +255,12 @@ describe('HostProfile — booking social proof', () => {
     expect(screen.queryByText(/booked \d+ time/i)).toBeNull();
   });
 
-  test('shows per-service "Booked N×" when a service has a count', async () => {
-    // Count on SERVICES[1] — SERVICES[0] leads as the featured hero (no count row there).
+  test('shows per-service camera+calendar x N count when a service has bookings', async () => {
     const services = [SERVICES[0], { ...SERVICES[1], booking_count: 34 }];
     getHostProfile.mockResolvedValue({ data: { host: HOST, services, availability: null } });
     renderProfile();
-    await waitFor(() => expect(screen.getByText(/Booked 34×/)).toBeTruthy());
+    await waitFor(() => expect(screen.getByLabelText('Booked 34 times')).toBeTruthy());
+    expect(screen.getByText('34')).toBeTruthy();
   });
 });
 
@@ -316,11 +316,11 @@ describe('HostProfile — tabs', () => {
     getHostCourses.mockResolvedValue({ data: [{ id: 'c1', title: 'Breathwork 101', slug: 'breath', price: 499, lesson_count: 3 }] });
     renderTab('/jane-vendor/courses');
     await waitFor(() => expect(screen.getByText('Breathwork 101')).toBeTruthy());
-    expect(screen.getByText('3 lessons')).toBeTruthy();
+    expect(screen.getAllByText('3 lessons').length).toBeGreaterThan(0);
     expect(firstStat()).toEqual({ label: 'Courses', n: '1' });
   });
 
-  test('membership tab shows tiers and the actual member count', async () => {
+  test('membership tab shows tiers, bottom H1, and Tiers + Members stats', async () => {
     getMembershipSpace.mockResolvedValue({ data: {
       host: { username: 'jane-vendor', name: 'Jane Vendor' },
       program: { name: 'Inner circle', blurb: 'Monthly calls.' },
@@ -328,10 +328,11 @@ describe('HostProfile — tabs', () => {
       posts: [], viewer_membership: null, member_count: 42,
     } });
     renderTab('/jane-vendor/membership');
-    await waitFor(() => expect(screen.getByText('Inner circle')).toBeTruthy());
+    await waitFor(() => expect(screen.getByRole('heading', { level: 1, name: /Inner circle/i })).toBeTruthy());
     expect(screen.getByText('Monthly call')).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Join' })).toBeTruthy();
-    expect(firstStat()).toEqual({ label: 'Members', n: '42' });
+    expect(screen.getByRole('button', { name: 'Join Gold' })).toBeTruthy();
+    expect(firstStat()).toEqual({ label: 'Tiers', n: '1' });
+    expect(screen.getByText('42')).toBeTruthy();
   });
 
   test('products tab: own SEO, CollectionPage JSON-LD, no summary line, visible FAQ, slug links', async () => {
@@ -402,5 +403,81 @@ describe('HostProfile — preview mode', () => {
     expect(screen.queryByText('Hacked')).toBeNull();
     expect(recordProfileView).not.toHaveBeenCalled();
     expect(document.querySelector('meta[name="robots"]')?.getAttribute('content')).toBe('noindex');
+  });
+});
+
+// ── Profile Elevation (dark card, Ankur dock, shelf, single H1, rating pill) ──
+describe('HostProfile — elevation features', () => {
+  afterEach(() => {
+    getHostProducts.mockResolvedValue({ data: [] });
+    getHostCourses.mockResolvedValue({ data: [] });
+    getMembershipSpace.mockRejectedValue({ response: { status: 404 } });
+  });
+
+  test('profile card opens dark by default and flips via single cover button', async () => {
+    getHostProfile.mockResolvedValue({ data: { host: HOST, services: SERVICES, availability: null } });
+    renderProfile();
+    await waitFor(() => screen.getAllByText('Jane Vendor'));
+    const aside = document.querySelector('aside.hp-desktop-aside');
+    expect(aside?.classList.contains('hp-identity-dark')).toBe(true);
+    const toggle = screen.getByRole('button', { name: /switch profile card to light mode/i });
+    expect(toggle.getAttribute('aria-pressed')).toBe('true');
+    fireEvent.click(toggle);
+    await waitFor(() => {
+      expect(aside?.classList.contains('hp-identity-dark')).toBe(false);
+    });
+  });
+
+  test('removes "Start Your Page — Free" and Share from top header, shows circular Sign in icon, and renders floating Ankur dock (hidden on Pro white-label)', async () => {
+    getHostProfile.mockResolvedValue({ data: { host: { ...HOST, show_branding: true }, services: SERVICES, availability: null } });
+    const { unmount } = renderProfile();
+    await waitFor(() => screen.getAllByText('Jane Vendor'));
+    expect(screen.queryByRole('link', { name: /start your page/i })).toBeNull();
+    expect(screen.queryByRole('button', { name: /share/i })).toBeNull();
+    expect(document.querySelector('.hp-mobile-intro')).toBeNull();
+    const profileBtn = screen.getByRole('link', { name: /^sign in$/i });
+    expect(profileBtn.getAttribute('href')).toBe('/login');
+    const dockBtn = screen.getByRole('button', { name: /start your own page on meeticulous/i });
+    fireEvent.click(dockBtn);
+    expect(screen.getByRole('dialog', { name: /start your own meeticulous page/i })).toBeTruthy();
+    unmount();
+
+    // Pro white-label hides the Ankur dock
+    getHostProfile.mockResolvedValue({ data: { host: { ...HOST, show_branding: false }, services: SERVICES, availability: null } });
+    renderProfile();
+    await waitFor(() => screen.getAllByText('Jane Vendor'));
+    expect(screen.queryByRole('button', { name: /start your own page on meeticulous/i })).toBeNull();
+  });
+
+  test('renders Also from [FirstName] shelf only for offerings host has, and keeps one H1 per tab', async () => {
+    getHostProfile.mockResolvedValue({ data: { host: HOST, services: SERVICES, availability: null } });
+    getHostProducts.mockResolvedValue({ data: [{ id: 'p1', slug: 'guide', title: 'Coaching Guide', price: 299, type: 'pdf' }] });
+    renderTab('/jane-vendor');
+    await waitFor(() => expect(screen.getByText('Also from Jane')).toBeTruthy());
+    expect(screen.getByText('Digital Products')).toBeTruthy();
+    expect(screen.queryByText('Video Lessons')).toBeNull();
+    // Services tab has exactly one H1 (the host name on the left card)
+    expect(document.querySelectorAll('h1').length).toBe(1);
+    expect(document.querySelector('h1')?.textContent).toContain('Jane Vendor');
+  });
+
+  test('child tab demotes left-card name and renders single bottom SEO H1', async () => {
+    getHostProfile.mockResolvedValue({ data: { host: HOST, services: SERVICES, availability: null } });
+    getHostProducts.mockResolvedValue({ data: [{ id: 'p1', slug: 'guide', title: 'Coaching Guide', price: 299, type: 'pdf' }] });
+    renderTab('/jane-vendor/products');
+    await waitFor(() => expect(screen.getByRole('heading', { level: 1, name: 'Digital Products by Jane Vendor' })).toBeTruthy());
+    expect(document.querySelectorAll('h1').length).toBe(1);
+  });
+
+  test('renders color-coded rating pill only when rating > 0', async () => {
+    const rated = [
+      { ...SERVICES[0], avg_rating: 4.8 },
+      { ...SERVICES[1], avg_rating: 0 },
+    ];
+    getHostProfile.mockResolvedValue({ data: { host: HOST, services: rated, availability: null } });
+    renderProfile();
+    await waitFor(() => expect(screen.getByLabelText('Rated 4.8 out of 5')).toBeTruthy());
+    expect(document.querySelectorAll('.hp-pill-rating').length).toBe(1);
+    expect(document.querySelector('.hp-pill-rating-high')).toBeTruthy();
   });
 });

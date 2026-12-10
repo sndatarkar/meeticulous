@@ -401,10 +401,6 @@
     "colour": 2,
     "radius": 2
   },
-  "components/profile/ProfileTabs.jsx": {
-    "colour": 6,
-    "rawErrorToast": 2
-  },
   "components/services/CancellationPolicyField.jsx": {
     "offPalette": 5
   },
@@ -570,11 +566,6 @@
   },
   "pages/HostFees.jsx": {
     "offPalette": 10
-  },
-  "pages/HostProfile.jsx": {
-    "colour": 42,
-    "radius": 9,
-    "shadow": 2
   },
   "pages/Inaugurators.jsx": {
     "shadow": 1
