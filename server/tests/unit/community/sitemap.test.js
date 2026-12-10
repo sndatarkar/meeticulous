@@ -77,7 +77,20 @@ describe('fetchCommunity', () => {
     const rows = await fetchCommunity();
     // spaces, then items minus banned. Tag hubs are not listed (no prerender renderer for them).
     // 'general' has only a banned author's post left: thin, so noindex and not sitemapped.
-    expect(rows.map((r) => r.slug || r.key || r.tag)).toEqual(['help', 'pricing-ab12', 'loved-ef56', 'tips-gh78']);
+    // 'help' has 2 threads + 1 post: posts don't count (the space page lists threads
+    // only and says noindex), so it stays out too — readiness 2026-12-10, /community/s/general.
+    expect(rows.map((r) => r.slug || r.key || r.tag)).toEqual(['pricing-ab12', 'loved-ef56', 'tips-gh78']);
+  });
+
+  test('a space is listed once it has 3 indexable threads', async () => {
+    setup();
+    const base = db.handlers.community_posts([]).data;
+    db.on('community_posts', () => ({
+      data: [...base, { kind: 'thread', slug: 'third-ij90', author_id: 'ok', space_id: 's1', last_activity_at: '2026-10-28T07:00:00.000Z' }],
+      error: null,
+    }));
+    const rows = await fetchCommunity();
+    expect(rows[0]).toEqual({ key: 'help' });
   });
 
   test('flag off -> empty, and the community table is never read', async () => {
