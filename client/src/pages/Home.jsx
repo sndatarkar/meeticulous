@@ -50,7 +50,6 @@ import Reveal from "../components/home/Reveal";
 import AppointmentFlow from "../components/home/AppointmentFlow";
 import AudienceCarousel from "../components/home/AudienceCarousel";
 import IntegrationsMarquee from "../components/home/IntegrationsMarquee";
-import BrandTrustStrip from "../components/home/BrandTrustStrip";
 import HomeHero from "../components/home/HomeHero";
 import ProblemGlyph from "../components/home/ProblemGlyph";
 import { TESTIMONIALS } from "../data/testimonials";
@@ -546,10 +545,8 @@ const Home = () => {
          (claim-my-link box + sample booking card) — replaces the DS slot-grid hero. */}
       <HomeHero />
 
-      {/* ════════════════ COMPANY TRUST STRIP ════════════════
-         Brand marquee right under the hero. Replaces the STATS proof strip
-         (hidden, not deleted — STATS + Odometer stay exported above). */}
-      <BrandTrustStrip />
+      {/* Company logo trust strip (Apple, Google… marquee) removed
+         2026-12-10: unverifiable social proof (search readiness P0, founder decision). */}
 
       {/* ════════════════ WHO IT'S FOR — Creators / Pros / Bros ════════════════
          Audience carousel on a plain white band: the active audience sits
