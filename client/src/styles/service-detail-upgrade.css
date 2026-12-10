@@ -448,7 +448,7 @@
 
 /* ── LEFT HOST SECTION: Dark Loop & Slot HostTab ── */
 .sd-host-card {
-  background: #2B0A14;
+  background: var(--mt-ink);
   border: 2px solid #4A1B2B;
   border-radius: var(--radius-lg, 20px);
   padding: 22px 24px;
@@ -506,8 +506,8 @@
   height: 24px;
   border-radius: 50%;
   background: var(--mt-pink);
-  color: #2B0A14;
-  border: 2.5px solid #2B0A14;
+  color: var(--mt-ink);
+  border: 2.5px solid var(--mt-ink);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -1118,3 +1118,9 @@
   cursor: pointer;
 }
 
+
+/* ── Rose focus ring on every interactive .sd-* element (BRAND_RULES: never browser blue) ── */
+:is(a, button, [role='tab'], [tabindex]):is([class*='sd-'], [class*='sd-'] *):focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
