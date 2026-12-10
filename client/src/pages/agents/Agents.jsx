@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { useHideChrome } from '../../context/ChromeContext';
 import Seo from '../../components/common/Seo';
-import { SITE_URL } from '../../utils/seo';
+import { SITE_URL, collectionPageJsonLd, breadcrumbJsonLd } from '../../utils/seo';
 import { startTerritory } from './territory';
 import './agents.css';
 
@@ -28,6 +28,14 @@ export default function Agents() {
         title="Meet the Meeticulous Agents — Pal, Rupy, Ankur & Tara"
         description="Pal books, Rupy collects payments, Ankur follows up on WhatsApp and Tara reads your numbers. Watch the four Meeticulous agents claim the page."
         canonical={`${SITE_URL}/agents`}
+        jsonLd={[
+          collectionPageJsonLd({
+            name: 'Meet the Meeticulous Agents',
+            description: 'Pal books, Rupy collects payments, Ankur follows up on WhatsApp and Tara reads your numbers.',
+            url: '/agents',
+          }),
+          breadcrumbJsonLd({ items: [{ name: 'Home', path: '/' }, { name: 'Agents', path: '/agents' }] }),
+        ]}
       />
       <canvas ref={canvasRef} aria-hidden="true" />
       <aside className="agents-hud" aria-label="Territory score">

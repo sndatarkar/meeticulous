@@ -514,6 +514,12 @@ describe('toolAppJsonLd — one @graph for /tools calculator pages', () => {
     const g2 = toolAppJsonLd({ siteUrl: SITE, ...base, faqs: [] });
     expect(typesOf(g2)).not.toContain('FAQPage');
   });
+
+  test('hub: null makes a top-level tool breadcrumb (Home → page)', () => {
+    const g = toolAppJsonLd({ siteUrl: SITE, ...base, hub: null });
+    const bc = g['@graph'].find((n) => n['@type'] === 'BreadcrumbList');
+    expect(bc.itemListElement.map((i) => [i.position, i.name])).toEqual([[1, 'Home'], [2, 'No-Show Cost Calculator']]);
+  });
 });
 
 describe('definedTermSetJsonLd — glossary index', () => {
