@@ -18,10 +18,10 @@ const EASE = [0.22, 1, 0.36, 1];
 
 // Mascot art per step (client/public/home/*), shown at the bottom of each card.
 const FLOW_IMAGES = {
-  book: "/home/book.png",
-  pay: "/home/pay.png",
-  confirm: "/home/confirm.png",
-  remind: "/home/reminder.png",
+  book: "/home/book.webp",
+  pay: "/home/pay.webp",
+  confirm: "/home/confirm.webp",
+  remind: "/home/reminder.webp",
 };
 
 /* "Everything around the appointment" — a horizontal row of four text cards
