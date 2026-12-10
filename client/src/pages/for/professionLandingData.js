@@ -769,7 +769,7 @@ export const PROFESSION_LANDING = {
       },
       {
         q: 'Can I manage bookings for multiple stylists or therapists?',
-        a: 'Yes. Each stylist or therapist can have their own services and availability, so clients book the right person and slots never clash.',
+        a: 'Not in parallel yet. Meeticulous is built for one bookable calendar per account: services on one account share a single calendar, so two stylists or therapists cannot be booked for the same slot, and bookings are not assigned to a team member. You can create as many services as you need — each treatment you offer — each with its own duration, fee and availability. Until team scheduling ships, each stylist or therapist can run their own account and booking link.',
       },
       {
         q: 'Do clients need to install an app to book?',
@@ -1151,7 +1151,7 @@ export const PROFESSION_LANDING = {
       },
       {
         q: 'Can I manage class capacity and multiple trainers?',
-        a: 'Yes. You can set a capacity for each class and give every trainer their own services and availability, so classes never overfill and PT slots never clash.',
+        a: 'Not yet. Each booking is for one person in one slot, so class capacity limits are not available today, and one account has one bookable calendar, so two trainers cannot be booked for the same slot. You can create as many services as you need — personal training, assessments, online sessions — each with its own duration, fee and availability. Until team scheduling ships, each trainer can run their own account and booking link.',
       },
       {
         q: 'Do clients need an app to book?',
@@ -1452,21 +1452,21 @@ export const PROFESSION_LANDING = {
     seo: {
       title: 'Booking Software for Agencies & Studios | Meeticulous',
       description:
-        'Let clients book discovery calls online. Booking software for agencies & studios: calls routed, fees upfront, calendar synced. From ₹4/day.',
+        'Let clients book discovery calls online. Booking software for agencies & studios: discovery calls booked, fees upfront, calendar synced. From ₹4/day.',
       keywords:
         'booking software for agencies, discovery call scheduling, agency client booking, studio booking system India, book agency consultation, team scheduling software, creative studio booking',
       ogTitle: 'Still scheduling discovery calls over email chains? Fix it for ₹4/day.',
       ogDescription:
-        'Clients book a call with the right person on your team, pay upfront, and get reminded — automatically. The booking page every agency and studio should already have.',
+        'Clients book a discovery call, pay upfront if you charge, and get reminded — automatically. The booking page every agency and studio should already have.',
       ogImage: 'https://company-assets.meeticulous.in/images/seo/for-agencies-og-1200x630.jpg',
     },
     hero: {
       eyebrow: 'For Agencies, Studios & Creative Teams',
       headline: 'Appointment booking software',
       headlineAccent: 'for agencies & studios',
-      headlineTail: '— discovery calls booked and routed before the email thread starts.',
+      headlineTail: '— discovery calls booked before the email thread starts.',
       subline:
-        'Your team does the work. Meeticulous handles everything around it — clients pick a slot with the right person, pay if you charge, and get reminded — so your team pitches, not schedules.',
+        'Your team does the work. Meeticulous handles everything around it — clients pick a slot, pay if you charge, and get reminded — so your team pitches, not schedules.',
       ctaText: 'Set Up My Booking Page',
       microcopy: 'Free to start · No card needed · No lock-in · Live in minutes',
       mock: {
@@ -1522,7 +1522,7 @@ export const PROFESSION_LANDING = {
     headings: {
       problems: { eyebrow: 'The daily friction', title: 'Winning great clients is the job.', titleAccent: 'Client scheduling shouldn’t be.' },
       features: { eyebrow: 'What you get', title: 'Appointment booking software that works like your', titleAccent: 'own client-services lead.' },
-      testimonials: { title: 'Built for how agencies really run.', subtitle: 'Studios and teams — discovery calls booked and routed, without the admin.' },
+      testimonials: { title: 'Built for how agencies really run.', subtitle: 'Studios and teams — discovery calls booked without the admin.' },
     },
     madeFor: "India's Agencies & Studios",
   },

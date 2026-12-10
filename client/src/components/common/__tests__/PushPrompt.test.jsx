@@ -15,6 +15,8 @@ const pushMock = vi.hoisted(() => ({
   currentSubscription: vi.fn(() => Promise.resolve(null)),
   enablePush: vi.fn(() => Promise.resolve({ ok: true })),
   disablePush: vi.fn(),
+  getMarketingOptIn: vi.fn(() => Promise.resolve(false)),
+  setMarketingOptIn: vi.fn(() => Promise.resolve(true)),
 }));
 vi.mock('../../../utils/push', () => pushMock);
 
@@ -34,6 +36,7 @@ beforeEach(() => {
   flags = { web_push: true };
   user = { id: 'h1', is_host: true };
   sessionStorage.clear();
+  vi.clearAllMocks();
   pushMock.isIos.mockReturnValue(false);
   pushMock.isStandalone.mockReturnValue(false);
   pushMock.pushSupported.mockReturnValue(true);
@@ -71,6 +74,28 @@ describe('PushPrompt', () => {
     expect(screen.queryByRole('dialog')).toBeNull();
   });
 
+  test('offers checkbox: only with marketing_push, never pre-ticked, saved after alerts turn on', async () => {
+    const a = await renderAt();
+    expect(screen.queryByText(/offers & tips/)).toBeNull();
+    a.unmount();
+
+    flags = { web_push: true, marketing_push: true };
+    await renderAt();
+    const box = screen.getByRole('checkbox', { name: /offers & tips/ });
+    expect(box.checked).toBe(false);
+    fireEvent.click(box);
+    await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Turn on alerts' })); });
+    expect(pushMock.setMarketingOptIn).toHaveBeenCalledWith(true);
+  });
+
+  test('offers left unticked are not saved', async () => {
+    flags = { web_push: true, marketing_push: true };
+    pushMock.setMarketingOptIn.mockClear();
+    await renderAt();
+    await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Turn on alerts' })); });
+    expect(pushMock.setMarketingOptIn).not.toHaveBeenCalled();
+  });
+
   test('Not now hides it for the rest of the session', async () => {
     const { unmount } = await renderAt();
     fireEvent.click(screen.getByRole('button', { name: 'Not now' }));
@@ -97,6 +122,22 @@ describe('PushPrompt', () => {
   ])('hidden when %s', async (_n, setup) => {
     setup();
     await renderAt();
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
+  // Bug 2026-12-10: permission already granted (e.g. via the cold-calling reminder
+  // ask, or a subscribe that failed after Allow) but no push subscription → state
+  // was 'idle' and the nudge came back every session. Granted must never prompt:
+  // re-subscribe silently instead.
+  test.each([
+    ['re-subscribe works', { ok: true }],
+    ['re-subscribe fails', { ok: false, reason: 'error' }],
+  ])('permission granted, no subscription (%s): never shown, subscribes silently', async (_n, result) => {
+    globalThis.Notification = { permission: 'granted' };
+    pushMock.enablePush.mockResolvedValueOnce(result);
+    setPhone(false);
+    await renderAt();
+    expect(pushMock.enablePush).toHaveBeenCalled();
     expect(screen.queryByRole('dialog')).toBeNull();
   });
 
