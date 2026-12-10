@@ -171,6 +171,10 @@ const clipSentences = (text, n) => {
   }
   return out || clip(firstSentence(t), n);
 };
+// Meta description from free text: whole sentences that fit in 155 chars, else the
+// first sentence cut at a word boundary with a trailing "…". Never cuts mid-word.
+export const clipTitle = (text, n = 65) => clip(text, n);
+export const trimMeta = (text, n = 155) => clipSentences(text, n);
 // head (always) + flex (whole sentences, clipped to fit) + fillers (only to reach
 // DESC_MIN) + tail. A filler may be [long, short] alternatives: the first that
 // still fits is used, so one data-true sentence lands the 140–160 window. `flex`
