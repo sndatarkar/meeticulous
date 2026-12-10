@@ -28,6 +28,7 @@ import { KycProvider } from './context/KycContext';
 import { captureReferral, redeemGiftLink, getMe } from './services/api';
 import { captureAttribution } from './utils/attribution';
 import lazyWithRetry from './utils/lazyWithRetry';
+import { RESERVED_FIRST_SEGMENTS } from './config/reservedSegments';
 
 // lazyWithRetry wraps React.lazy: it retries transient chunk-fetch failures and,
 // on a stale-chunk-after-deploy 404, does a one-shot full reload to pull the
@@ -659,8 +660,16 @@ function App() {
   const [serviceChrome, setServiceChrome] = useState(false);
   const chromeValue = useMemo(() => ({ setChromeHidden, setFooterMode, setServiceChrome }), []);
 
+  // Host profile URLs (/:username, /:username/{products|courses|membership}) own a
+  // host-branded header. HostProfile hides the global navbar itself, but only once its
+  // lazy chunk mounts: the Suspense fallback showed the marketing navbar first. Hide it
+  // by URL too so the wrong bar never paints. Reserved first segments are app routes.
+  const profileMatch = /^\/([^/]+)\/?(?:(?:products|courses|membership)\/?)?$/.exec(location.pathname);
+  const isProfilePath = !!profileMatch && !RESERVED_FIRST_SEGMENTS.includes(profileMatch[1].toLowerCase());
+
   const hideNavbar =
     chromeHidden ||
+    isProfilePath ||
     (communityV2 && inCommunityShell(location.pathname)) ||
     location.pathname.startsWith('/dashboard') ||
     // Host Lab prototype ships its own rail + topbar, same as the real console.
