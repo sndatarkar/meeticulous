@@ -132,7 +132,12 @@ const bookingEmailData = ({ serviceTitle, hostName, hostPhone, guestName, schedu
   const dashboard = `${process.env.CLIENT_URL || "https://meeticulous.com"}/dashboard`;
   // Online → Meet link (or dashboard). Offline → the host's map link (or dashboard).
   const link = online ? (actionLink || dashboard) : (mapLink || dashboard);
-  const where = online ? "Online" : (hostLocation || (mapLink ? "In person" : ""));
+  // Online with a Meet link → put the link itself in the "Where" row: the
+  // confirmation templates have no Join button, so this is the only place the
+  // guest/host would see it in our email (mail clients auto-link the URL).
+  const where = online
+    ? (actionLink ? `Google Meet: ${actionLink}` : "Online")
+    : (hostLocation || (mapLink ? "In person" : ""));
   return {
     service_name: serviceTitle || "Service",
     vendor_name: hostName || "Host",
@@ -857,7 +862,9 @@ const createBooking = async (req, res) => {
         const emailData = bookingEmailData({
           serviceTitle: service.title, hostName: host.name, hostPhone: host.phone,
           guestName: guest_name, scheduledAt: scheduled_at, tz: hostTimezone,
-          bookingId: booking.id, online: !!meetingLink,
+          // Online-ness comes from the service, not from whether a link was made:
+          // `!!meetingLink` rendered a link-less online booking as the host's city.
+          bookingId: booking.id, online: isOnline, actionLink: meetingLink,
           mapLink: host.map_link, hostLocation: host.location,
           durationMin: service.duration,
         });

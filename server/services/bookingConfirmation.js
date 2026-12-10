@@ -121,7 +121,7 @@ async function sendBookingConfirmation({ bookingId, invoiceRef = null }) {
   const d = new Date(booking.scheduled_at);
   const when = d.toLocaleString('en-IN', { timeZone: tz });
   const where = isOnline
-    ? (meetingLink ? 'Online (link in your dashboard)' : 'Online')
+    ? (meetingLink ? `Google Meet: ${meetingLink}` : 'Online') // the link itself — the template has no Join button
     : (host.location || 'In person');
   const emailData = {
     service_name: svc.title || 'Service',
