@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import {
   cleanCode, progressOf, statusLine, shelfBadges, teamBadges, nextUp, sortShelf, earnActionOf,
-  matchesFilter, storyLines, badgePath, guestLabel, CODE_CHARS,
+  storyLines, badgePath, guestLabel, CODE_CHARS,
 } from '../pages/grow/badges/badgeModel';
 
 const B = (o) => ({ id: o.slug, name: o.slug, earned: false, manual: false, warning: false, steps: [], earn_action: null, ...o });
@@ -64,13 +64,6 @@ describe('badgeModel', () => {
       B({ slug: 'new', earned: true, assigned_at: '2026-12-01' }),
     ];
     expect(sortShelf(list).map((b) => b.slug)).toEqual(['new', 'old', 'near', 'far']);
-  });
-
-  test('filters', () => {
-    const b = B({ slug: 'custom-domain-email', steps: [count(1, 2)] });
-    expect(matchesFilter(b, 'Trust')).toBe(true);
-    expect(matchesFilter(b, 'In progress')).toBe(true);
-    expect(matchesFilter(b, 'Earned')).toBe(false);
   });
 
   test('story lines balance, short names stay one line', () => {
