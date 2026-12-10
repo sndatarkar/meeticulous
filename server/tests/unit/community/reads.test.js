@@ -296,11 +296,24 @@ describe('GET /me', () => {
 // service / slot-drop post failed with 'column services.image_url does not exist').
 test('service embed selects only real services columns', async () => {
   setup();
-  const REAL = ['id', 'title', 'description', 'duration', 'price', 'thumbnail_url', 'type', 'host_id'];
+  const REAL = ['id', 'title', 'description', 'duration', 'price', 'thumbnail_url', 'type', 'host_id', 'slug'];
   await store.getOwnedService(ME, 'svc-1');
   const sel = callsOn('services').at(-1).ops.find((o) => o[0] === 'select')[1];
   const cols = sel.split(',').map((c) => c.trim().split(':').pop());
   expect(cols.filter((c) => !REAL.includes(c))).toEqual([]);
   expect(sel).toMatch(/image_url:thumbnail_url/);
   expect(sel).toMatch(/service_type:type/);
+});
+
+// Book now / slot tiles open the service's booking page, not the bare profile.
+test('serviceBookingUrl points at the booking page; falls back to the profile without a slug', () => {
+  expect(store.serviceBookingUrl('shubham', { slug: 'seo-consultation' })).toBe('/shubham/booking/seo-consultation');
+  expect(store.serviceBookingUrl('shubham', { slug: null })).toBe('/shubham');
+  expect(store.serviceBookingUrl(null, { slug: 'x' })).toBeNull();
+});
+
+test('service embed also selects the service slug', async () => {
+  setup();
+  await store.getOwnedService(ME, 'svc-1');
+  expect(callsOn('services').at(-1).ops.find((o) => o[0] === 'select')[1]).toMatch(/, slug$/);
 });
