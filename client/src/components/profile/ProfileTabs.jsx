@@ -1,130 +1,275 @@
-// Public host profile tabs — Courses + Membership content (Products reuses the
-// profile's own ProductCard). Rendered by pages/HostProfile.jsx under
-// /:username/courses and /:username/membership, beside the same left profile card.
-// Colours come in as `C` (the profile's neutral chrome) + the host accent via
-// --profile-accent, so these match the services grid exactly.
-import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
-import { Check, Lock, PlayCircle, Crown } from "lucide-react";
-import toast from "react-hot-toast";
-import { joinMembership, createMembershipSubscription, syncMembershipSubscription, verifyMembershipUpgrade } from "../../services/api";
-import loadRazorpay from "../../utils/loadRazorpay";
-import { useAuth } from "../../context/AuthContext";
-import ItemCard from "../community/ItemCard";
-import FaqAccordion from "../FaqAccordion";
-import { coursePath, tierAnchors } from "../../utils/seo";
+// Public host profile tabs — Courses, Membership, bottom SEO/AEO TabAboutSection,
+// CatalogSections, UpdatedNote, and ProfileTabFaq.
+// Rendered by pages/HostProfile.jsx under /:username/products, /:username/courses,
+// /:username/membership, and Community view, beside the same left profile card.
+import { useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import toast from 'react-hot-toast';
+import {
+  joinMembership,
+  createMembershipSubscription,
+  syncMembershipSubscription,
+  verifyMembershipUpgrade,
+} from '../../services/api';
+import loadRazorpay from '../../utils/loadRazorpay';
+import { useAuth } from '../../context/AuthContext';
+import FaqAccordion from '../FaqAccordion';
+import { coursePath, tierAnchors } from '../../utils/seo';
+import { DEFAULT_THEME_COLOR } from '../../utils/themeUtils';
+import { toastError } from '../../utils/toastError';
+import { relTime } from '../../utils/relTime';
+import {
+  ExpandCta,
+  MetricCount,
+  MtArrowRight,
+  MtCheck,
+  MtClock,
+  MtCrown,
+  MtLayers,
+  MtLearner,
+  MtLock,
+  MtPlaySolid,
+  Price,
+  RatingPill,
+  formatInrPrice,
+} from './ProfileIcons';
 
-const ACCENT = 'var(--profile-accent, #960D32)';
-const ACCENT_LIGHT = 'var(--profile-accent-light, #FFE4EA)';
-const ACCENT_TEXT = 'var(--profile-accent-text, #ffffff)';
-
-// "Courses" / "Membership" heading — same two-line shape as the Feed tab.
-export const ProfileTabHeading = ({ eyebrow, title, C }) => (
-  <div className="mb-5">
-    <div className="font-serif italic text-base" style={{ color: '#E0506F' }}>{eyebrow}</div>
-    <h2 className="font-display font-extrabold text-2xl sm:text-3xl tracking-tight" style={{ color: C.text }}>{title}</h2>
-  </div>
-);
+const DEFAULT_COURSE_THUMB = '/brand/thumbs/default-course.svg';
+const DEFAULT_MEMBERSHIP_THUMB = '/brand/thumbs/default-membership.svg';
 
 const rupees = (n) => `₹${Number(n).toLocaleString('en-IN')}`;
 
-// Headed, self-contained sections from utils/profileFaqs catalogSections (real
-// data only; the bot shell renders the same blocks): h2 + text + list + steps.
-export const CatalogSections = ({ sections, C }) => (sections || []).map((s) => (
-  <section key={s.key} className="mt-10" aria-labelledby={`sec-${s.key}`}>
-    <h2 id={`sec-${s.key}`} className="font-display font-bold text-xl mb-3" style={{ color: C.text }}>{s.heading}</h2>
-    {(s.paras || []).map((t, i) => <p key={i} className="text-sm leading-relaxed mb-2" style={{ color: C.secondary }}>{t}</p>)}
-    {s.list?.length > 0 && (
-      <ul className="list-disc pl-5 space-y-1 text-sm leading-relaxed" style={{ color: C.secondary }}>
-        {s.list.map((t, i) => <li key={i}>{t}</li>)}
-      </ul>
+// Retained for backwards compatibility if anything imports ProfileTabHeading.
+export const ProfileTabHeading = ({ eyebrow, title }) => (
+  <div className="mb-5">
+    {eyebrow && (
+      <div className="font-serif italic text-base" style={{ color: 'var(--mt-rose)' }}>
+        {eyebrow}
+      </div>
     )}
-    {s.steps?.length > 0 && (
-      <ol className="list-decimal pl-5 space-y-1 text-sm leading-relaxed" style={{ color: C.secondary }}>
-        {s.steps.map((t, i) => <li key={i}>{t}</li>)}
-      </ol>
+    <h2 className="hp-section-title text-2xl sm:text-3xl">{title}</h2>
+  </div>
+);
+
+// Bottom SEO/AEO About section for catalog/community tabs.
+// Keeps offering cards flush with the top of the left profile card while serving as
+// the tab's single exact-match <h1> (left card host name is demoted to <div> on tabs).
+export const TabAboutSection = ({ heading, body, updated, updatedTs }) => (
+  <section className="hp-section-block" aria-label={heading}>
+    <h1 className="hp-section-title" style={{ marginBottom: 8 }}>
+      {heading}
+    </h1>
+    {body && (
+      <p
+        className="m-0 leading-relaxed"
+        style={{ fontSize: 13.5, color: 'var(--neutral-600)', maxWidth: '64ch' }}
+      >
+        {body}
+      </p>
+    )}
+    {updated && (
+      <p className="m-0 mt-2 text-xs" style={{ color: 'var(--neutral-500)' }}>
+        <time dateTime={updatedTs || undefined}>{updated}</time>
+      </p>
     )}
   </section>
-));
+);
+
+// Headed, self-contained sections from utils/profileFaqs catalogSections (real
+// data only; the bot shell renders the same blocks): h2 + text + list + steps.
+// `C` (colour map) = standalone use outside HostProfile (CoursePage), where
+// profileElevation.css is not loaded: keep the legacy self-styled headings.
+export const CatalogSections = ({ sections, C }) =>
+  (sections || []).map((s) => (
+    <section key={s.key} className={C ? 'mt-10' : 'hp-section-block'} aria-labelledby={`sec-${s.key}`}>
+      <h2
+        id={`sec-${s.key}`}
+        className={C ? 'font-display font-bold text-xl mb-3' : 'hp-section-title mb-3'}
+        style={C ? { color: C.text } : undefined}
+      >
+        {s.heading}
+      </h2>
+      {(s.paras || []).map((t, i) => (
+        <p
+          key={i}
+          className="text-sm leading-relaxed mb-2"
+          style={{ color: C ? C.secondary : 'var(--neutral-600)', maxWidth: C ? undefined : '66ch' }}
+        >
+          {t}
+        </p>
+      ))}
+      {s.list?.length > 0 && (
+        <ul
+          className="list-disc pl-5 space-y-1 text-sm leading-relaxed"
+          style={{ color: C ? C.secondary : 'var(--neutral-600)' }}
+        >
+          {s.list.map((t, i) => (
+            <li key={i}>{t}</li>
+          ))}
+        </ul>
+      )}
+      {s.steps?.length > 0 && (
+        <ol
+          className="list-decimal pl-5 space-y-1 text-sm leading-relaxed"
+          style={{ color: C ? C.secondary : 'var(--neutral-600)' }}
+        >
+          {s.steps.map((t, i) => (
+            <li key={i}>{t}</li>
+          ))}
+        </ol>
+      )}
+    </section>
+  ));
 
 // "Updated 27 Nov 2026" — visible freshness, the same date the JSON-LD carries.
-export const UpdatedNote = ({ ts, label, C }) => (
-  label ? <p className="-mt-3 mb-5 text-xs" style={{ color: C.muted }}><time dateTime={ts}>{label}</time></p> : null
-);
+export const UpdatedNote = ({ ts, label }) =>
+  label ? (
+    <p className="mt-4 mb-0 text-xs" style={{ color: 'var(--neutral-500)' }}>
+      <time dateTime={ts}>{label}</time>
+    </p>
+  ) : null;
 
 // Visible FAQ for a profile tab (and its FAQPage schema — HostProfile emits the
 // FAQ only while this renders it). Copy comes from utils/profileFaqs.js.
-export const ProfileTabFaq = ({ faqs, C }) => (
+export const ProfileTabFaq = ({ faqs, C }) =>
   faqs && faqs.length ? (
-    <div className="mt-10">
-      <h2 className="font-display font-bold text-xl mb-4" style={{ color: C.text }}>Frequently asked questions</h2>
+    <div className="hp-section-block">
+      <h2 className="hp-section-title mb-4">Frequently asked questions</h2>
       <FaqAccordion faqs={faqs} colors={C} />
     </div>
-  ) : null
-);
+  ) : null;
 
-// ─── Course card — cover, title, lesson count, price. Duration is not tracked
-// on lessons, so the card shows only what we have. ─────────────────────────────
-export const CourseCard = ({ course: c, profileSlug, C }) => {
+// ─── Course Card (16:9 thumbnail, play overlay, rating pill, expanding CTA) ───
+export const CourseCard = ({ course: c, profileSlug }) => {
   const url = coursePath(profileSlug, c.slug);
-  const isFree = Number(c.price) === 0;
-  const lessons = Number(c.lesson_count) || 0;
+  const lessons = Number(c.lesson_count ?? (Array.isArray(c.lessons) ? c.lessons.length : 0)) || 0;
+  const lessonText = `${lessons} ${lessons === 1 ? 'lesson' : 'lessons'}`;
+  const durationLabel = c.total_duration || c.duration_label || '';
+  const ratingVal = c.avg_rating ?? c.rating ?? null;
+  const learners = Number(c.purchase_count ?? c.enrolled_count ?? 0) || 0;
+  const desc =
+    c.description ||
+    (Array.isArray(c.lessons) && c.lessons.length > 0
+      ? `Lessons: ${c.lessons.join(', ')}`
+      : '');
+
   return (
-    <article className="flex flex-row sm:flex-col bg-white rounded-2xl overflow-hidden" style={{ border: `1px solid ${C.border}` }}>
-      <Link to={url} className="relative flex-shrink-0 w-28 self-stretch sm:w-full sm:self-auto aspect-[16/9] overflow-hidden" style={{ background: ACCENT_LIGHT }}
-        aria-label={c.title}>
-        {c.thumbnail_url
-          ? <img src={c.thumbnail_url} alt={`${c.title} cover`} loading="lazy" decoding="async" className="w-full h-full object-cover" />
-          : <span className="absolute inset-0 flex items-center justify-center" style={{ color: ACCENT }}><PlayCircle className="w-10 h-10" strokeWidth={1.6} /></span>}
-      </Link>
-      <div className="flex flex-col gap-1.5 p-4 flex-1 min-w-0">
-        <h3 className="m-0 font-display font-bold leading-snug line-clamp-2" style={{ fontSize: 15 }}>
-          <Link to={url} className="hover:opacity-60 transition-opacity" style={{ color: C.text }}>{c.title}</Link>
-        </h3>
-        <div className="flex items-center gap-1.5 text-xs" style={{ color: C.muted }}>
-          <PlayCircle className="w-3.5 h-3.5" strokeWidth={2} />
-          {lessons} {lessons === 1 ? 'lesson' : 'lessons'}
+    <article className="hp-card hp-card-interactive hp-media-card">
+      <Link
+        to={url}
+        className="hp-media-thumb hp-media-thumb-course"
+        aria-label={c.title}
+      >
+        <img
+          src={c.thumbnail_url || DEFAULT_COURSE_THUMB}
+          alt={`${c.title} cover`}
+          loading="lazy"
+          decoding="async"
+          className="hp-media-thumb-img"
+        />
+        <div className="hp-media-pills">
+          <span className="hp-pill hp-media-type-pill">
+            <MtLayers size={13} />
+            <span>Video Course</span>
+          </span>
+          <RatingPill rating={ratingVal} />
         </div>
-        {c.lessons?.length > 0 && (
-          <p className="text-xs leading-relaxed line-clamp-2" style={{ color: C.secondary }}>Lessons: {c.lessons.join(', ')}</p>
+
+        <div className="hp-course-play-overlay" aria-hidden="true">
+          <span className="hp-course-play-btn">
+            <MtPlaySolid />
+          </span>
+        </div>
+
+        {(lessons > 0 || durationLabel) && (
+          <div className="hp-course-thumb-foot">
+            <span className="hp-course-chapter-chip">
+              {[lessons > 0 ? lessonText : '', durationLabel].filter(Boolean).join(' · ')}
+            </span>
+          </div>
         )}
-        {c.description && <p className="hidden sm:block text-sm leading-relaxed line-clamp-2" style={{ color: C.secondary }}>{c.description}</p>}
-        <div className="flex items-center justify-between mt-auto pt-3" style={{ borderTop: `1px solid ${C.border}` }}>
-          <div className="font-display font-extrabold leading-none" style={{ color: C.text, fontSize: 20 }}>{isFree ? 'Free' : rupees(c.price)}</div>
-          <Link to={url} className="text-sm font-semibold flex items-center rounded-full transition-all hover:opacity-90 active:scale-[0.97]"
-            style={{ background: ACCENT, color: ACCENT_TEXT, height: 36, padding: '0 16px' }}>
-            View course
-          </Link>
+        <div className="hp-course-progress-rail" aria-hidden="true">
+          <span className="hp-course-progress-dot" />
+        </div>
+      </Link>
+
+      <div className="hp-media-body">
+        <h3 className="hp-offering-title">
+          <Link to={url}>{c.title}</Link>
+        </h3>
+        {desc && <p className="hp-offering-desc">{desc}</p>}
+
+        <div className="hp-offering-meta">
+          <span>
+            <MtLayers size={15} />
+            <span>{lessonText}</span>
+          </span>
+          {durationLabel && (
+            <span>
+              <MtClock size={15} />
+              <span>{durationLabel}</span>
+            </span>
+          )}
+          <MetricCount icon={<MtLearner />} count={learners} label="enrolled learners" />
+        </div>
+
+        <div className="hp-offering-foot">
+          <div className="hp-price-display">
+            <Price label={formatInrPrice(c.price)} />
+          </div>
+          <div className="hp-cta-group">
+            {c.has_free_preview && (
+              <div className="hp-avail-hint">
+                <span className="hp-avail-hint-label">Preview</span>
+                <span className="hp-avail-hint-time">Lesson 1 free</span>
+              </div>
+            )}
+            <ExpandCta to={url} label="View Course" />
+          </div>
         </div>
       </div>
     </article>
   );
 };
 
-// ─── Membership — the host's program, its tiers and member posts. Join/checkout
-// is the flow that lived on the standalone /:username/membership page. `data` is
-// the GET /memberships/space/:username payload; `onReload` refetches it. ────────
-export const ProfileMembership = ({ username, data, onReload, C }) => {
+// ─── Membership — tiers (16:9 covers, 30px pricing band, circular checks) +
+// member updates. Preserves full join/upgrade Razorpay subscription flow. ──────
+export const ProfileMembership = ({ username, data, onReload }) => {
   const navigate = useNavigate();
   const { user } = useAuth();
   const [joining, setJoining] = useState(null);
-  const { host, program, tiers = [], posts = [], viewer_membership: mine } = data;
+  const { program, tiers = [], posts = [], viewer_membership: mine } = data;
   // #<tier-slug> anchors — the membership JSON-LD addresses each tier by them.
   const anchors = tierAnchors(tiers);
 
+  // Highlight the highest-priced paid tier when multiple tiers exist
+  const featuredTierId = (() => {
+    const paid = tiers.filter((t) => t.type !== 'free' && Number(t.price_inr) > 0);
+    if (!paid.length) return null;
+    return paid.reduce((best, cur) =>
+      Number(cur.price_inr) > Number(best.price_inr) ? cur : best,
+    ).id;
+  })();
+
   const join = async (tier) => {
-    if (!user) { navigate(`/login?next=/${username}/membership`); return; }
+    if (!user) {
+      navigate(`/login?next=/${username}/membership`);
+      return;
+    }
     setJoining(tier.id);
     try {
-      if (tier.type === "free") {
+      if (tier.type === 'free') {
         await joinMembership(tier.id);
         toast.success(`You're in — ${tier.name}`);
-        await onReload(); // unlocks posts in place
+        await onReload();
         return;
       }
       // Paid: Razorpay recurring checkout. Webhook grants entitlement; sync is the on-return fallback.
       const loaded = await loadRazorpay();
-      if (!loaded) { toast.error("Payment gateway failed to load"); return; }
+      if (!loaded) {
+        toast.error('Payment gateway failed to load');
+        return;
+      }
       const { data: sub } = await createMembershipSubscription(tier.id);
 
       // Moving up from a cheaper paid tier: a one-time order for the prorated
@@ -135,8 +280,8 @@ export const ProfileMembership = ({ username, data, onReload, C }) => {
           order_id: sub.razorpay_order_id,
           amount: sub.amount,
           currency: sub.currency,
-          name: "Meeticulous",
-          description: `${sub.from_tier?.name || "Current tier"} → ${tier.name}`,
+          name: 'Meeticulous',
+          description: `${sub.from_tier?.name || 'Current tier'} → ${tier.name}`,
           handler: async (r) => {
             try {
               await verifyMembershipUpgrade({
@@ -146,12 +291,12 @@ export const ProfileMembership = ({ username, data, onReload, C }) => {
               });
               toast.success(`You're on ${tier.name}`);
             } catch (err) {
-              toast.error(err?.response?.data?.message || "Payment taken, but the upgrade did not apply. We're on it.");
+              toastError(err, "Payment taken, but the upgrade did not apply. We're on it.");
             }
             await onReload();
           },
           prefill: { name: user?.name, email: user?.email },
-          theme: { color: "#960D32" },
+          theme: { color: DEFAULT_THEME_COLOR },
         }).open();
         return;
       }
@@ -159,77 +304,150 @@ export const ProfileMembership = ({ username, data, onReload, C }) => {
       new window.Razorpay({
         key: sub.key,
         subscription_id: sub.subscription_id,
-        name: "Meeticulous",
+        name: 'Meeticulous',
         description: `${program.name} — ${tier.name} (auto-renews)`,
         handler: async () => {
-          try { await syncMembershipSubscription(sub.subscription_id); } catch { /* webhook will catch up */ }
+          try {
+            await syncMembershipSubscription(sub.subscription_id);
+          } catch {
+            /* webhook will catch up */
+          }
           toast.success(`Membership active — ${tier.name}`);
           await onReload();
         },
         prefill: { name: user?.name, email: user?.email },
-        theme: { color: "#960D32" },
+        theme: { color: DEFAULT_THEME_COLOR },
       }).open();
     } catch (e) {
-      toast.error(e?.response?.data?.message || "Could not join");
-    } finally { setJoining(null); }
+      toastError(e, 'Could not join membership');
+    } finally {
+      setJoining(null);
+    }
+  };
+
+  const scrollToTiers = () => {
+    const el = document.getElementById('offerings');
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
   return (
     <div>
-      {program.cover_url && (
-        <img src={program.cover_url} alt={`${program.name || 'Membership'} cover`} className="mb-5 w-full rounded-3xl object-cover" style={{ height: 180, background: ACCENT_LIGHT }} />
-      )}
-      <ProfileTabHeading eyebrow="Join the" title={program.name || 'Membership'} C={C} />
-      {program.blurb && <p className="-mt-3 mb-5 text-sm leading-relaxed" style={{ color: C.secondary }}>{program.blurb}</p>}
-
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+      {/* Cards start flush with the top of the left profile card (no top banner) */}
+      <div className="hp-offerings-grid">
         {tiers.map((t, i) => {
           const current = mine?.tier_id === t.id;
-          // What the member holds now decides whether another tier is a move up
-          // (allowed, prorated) or down (cancel first — they keep the paid period).
-          const heldPrice = mine ? Number(tiers.find((x) => x.id === mine.tier_id)?.price_inr) || 0 : 0;
-          const price = Number(t.price_inr) || 0;
+          const heldPrice = mine
+            ? Number(tiers.find((x) => x.id === mine.tier_id)?.price_inr) || 0
+            : 0;
+          const isFree = t.type === 'free' || !(Number(t.price_inr) > 0);
+          const price = isFree ? 0 : Number(t.price_inr) || 0;
           const isUpgrade = !!mine && !current && price > heldPrice;
           const isDowngrade = !!mine && !current && price <= heldPrice;
+          const isFeatured = t.id === featuredTierId;
+          const ratingVal = t.avg_rating ?? t.rating ?? null;
+          const tierMembers = Number(t.member_count) || 0;
+
           return (
-            <article key={t.id} id={anchors[i]} className="flex flex-col bg-white rounded-2xl overflow-hidden" style={{ border: `1px solid ${C.border}`, scrollMarginTop: 90 }}>
-              {t.cover_url
-                ? <img src={t.cover_url} alt={`${t.name} tier cover`} loading="lazy" decoding="async" className="w-full aspect-[16/9] object-cover" />
-                : <div className="w-full flex items-center justify-center" style={{ height: 72, background: ACCENT_LIGHT, color: ACCENT }}><Crown className="w-7 h-7" strokeWidth={1.8} /></div>}
-              <div className="flex flex-col gap-3 p-5 flex-1">
-                <div className="flex items-baseline justify-between gap-3">
-                  <h3 className="font-display font-bold text-lg leading-snug" style={{ color: C.text }}>{t.name}</h3>
-                  <span className="flex-shrink-0 font-display font-extrabold text-lg leading-none" style={{ color: C.text }}>
-                    {t.type === "free" ? "Free" : <>{rupees(t.price_inr)}<span className="font-sans text-xs font-medium" style={{ color: C.muted }}>/month</span></>}
+            <article
+              key={t.id}
+              id={anchors[i]}
+              className={`hp-card hp-media-card hp-membership-card ${isFeatured ? 'is-featured' : ''}`}
+              style={{ scrollMarginTop: 90 }}
+            >
+              <div className="hp-media-thumb hp-media-thumb-membership">
+                <img
+                  src={t.cover_url || program?.cover_url || DEFAULT_MEMBERSHIP_THUMB}
+                  alt={`${t.name} membership cover`}
+                  loading="lazy"
+                  decoding="async"
+                  className="hp-media-thumb-img"
+                />
+                <div className="hp-media-pills">
+                  <span className="hp-pill hp-media-type-pill">
+                    <MtCrown size={13} />
+                    <span>Membership</span>
                   </span>
+                  <RatingPill rating={ratingVal} />
                 </div>
-                {t.description && <p className="text-sm leading-relaxed" style={{ color: C.secondary }}>{t.description}</p>}
+              </div>
+
+              <div className="hp-membership-body">
+                <h3 className="hp-offering-title">{t.name}</h3>
+                {t.description && <p className="hp-offering-desc">{t.description}</p>}
+
+                {/* Dedicated 30px pricing band */}
+                <div className="hp-tier-price-row">
+                  <div className="hp-tier-price-main">
+                    <span className="hp-tier-price-val">
+                      {isFree ? 'Free' : <Price label={rupees(t.price_inr)} />}
+                    </span>
+                    <span className="hp-tier-price-unit">
+                      {isFree ? '/ forever' : '/ month'}
+                    </span>
+                  </div>
+                  <div className="hp-tier-price-meta">
+                    {tierMembers > 0 && (
+                      <span className="hp-avail-hint-label">
+                        {tierMembers.toLocaleString('en-IN')}{' '}
+                        {tierMembers === 1 ? 'member' : 'members'}
+                      </span>
+                    )}
+                    <span className="hp-avail-hint-time">
+                      {isFree ? 'No card needed' : 'Cancel anytime'}
+                    </span>
+                  </div>
+                </div>
+
                 {t.perks?.length > 0 && (
-                  <ul className="space-y-1.5 text-sm" style={{ color: C.secondary }}>
-                    {t.perks.map((p, i) => <li key={i} className="flex gap-2"><Check size={15} className="mt-0.5 shrink-0" style={{ color: ACCENT }} />{p}</li>)}
+                  <ul className="hp-tier-perks">
+                    {t.perks.map((perk, idx) => (
+                      <li key={idx}>
+                        <span className="hp-tier-check" aria-hidden="true">
+                          <MtCheck size={12} />
+                        </span>
+                        <span>{perk}</span>
+                      </li>
+                    ))}
                   </ul>
                 )}
-                <div className="mt-auto pt-3" style={{ borderTop: `1px solid ${C.border}` }}>
+
+                <div className="hp-tier-foot">
                   {current ? (
-                    <span className="flex items-center justify-center gap-1.5 rounded-full text-sm font-semibold" style={{ height: 40, background: ACCENT_LIGHT, color: ACCENT }}>
-                      <Check size={15} /> Current plan
+                    <span className="hp-tier-current">
+                      <MtCheck size={14} />
+                      <span>Current plan</span>
                     </span>
                   ) : isDowngrade ? (
-                    <p className="text-center text-xs" style={{ color: C.muted }}>
-                      Cancel your current tier to move here — it stays active until the period you have paid for ends.
+                    <p
+                      className="m-0 text-center text-xs leading-relaxed"
+                      style={{ color: 'var(--neutral-500)' }}
+                    >
+                      Cancel your current tier to move here — it stays active until the period you
+                      have paid for ends.
                     </p>
                   ) : (
-                    <button type="button" onClick={() => join(t)} disabled={joining === t.id}
-                      className="w-full text-sm font-semibold rounded-full transition-all hover:opacity-90 active:scale-[0.97] disabled:opacity-60"
-                      style={{ background: ACCENT, color: ACCENT_TEXT, height: 40 }}>
+                    <button
+                      type="button"
+                      onClick={() => join(t)}
+                      disabled={joining === t.id}
+                      className={`hp-tier-btn ${isFeatured || !isFree ? 'hp-tier-btn-primary' : 'hp-tier-btn-outline'} disabled:opacity-60`}
+                    >
                       {joining === t.id
-                        ? (isUpgrade ? "Upgrading…" : "Joining…")
-                        : isUpgrade ? `Upgrade · ${rupees(t.price_inr)}/month`
-                        : t.type === "free" ? "Join free" : "Join"}
+                        ? isUpgrade
+                          ? 'Upgrading…'
+                          : 'Joining…'
+                        : isUpgrade
+                          ? `Upgrade · ${rupees(t.price_inr)}/month`
+                          : isFree
+                            ? 'Join Free'
+                            : `Join ${t.name}`}
                     </button>
                   )}
                   {isUpgrade && (
-                    <p className="mt-2 text-center text-xs" style={{ color: C.muted }}>
+                    <p
+                      className="m-0 mt-2 text-center text-xs"
+                      style={{ color: 'var(--neutral-500)' }}
+                    >
                       You pay the difference for the days left on your current tier.
                     </p>
                   )}
@@ -240,12 +458,67 @@ export const ProfileMembership = ({ username, data, onReload, C }) => {
         })}
       </div>
 
+      {/* Member updates */}
       {posts.length > 0 && (
-        <div className="mt-10 space-y-4">
-          <h2 className="font-display font-bold text-xl flex items-center gap-2" style={{ color: C.text }}>
-            <Lock size={16} style={{ color: ACCENT }} /> Recent from {host?.name || host?.username}
-          </h2>
-          {posts.map((p) => <ItemCard key={p.id} item={p} viewerId={user?.id} />)}
+        <div className="hp-section-block">
+          <h2 className="hp-section-title mb-3.5">Recent member updates</h2>
+          <div className="hp-member-updates-list">
+            {posts.map((mp) => {
+              const locked = !!mp.locked;
+              const tierChip =
+                mp.lock?.audience === 'free_subscribers'
+                  ? 'Free subscribers'
+                  : mp.lock?.tier_name || 'Members only';
+              const excerpt = mp.teaser || mp.body || '';
+              const dateLabel = mp.created_at ? relTime(mp.created_at) : '';
+              return (
+                <article
+                  key={mp.id}
+                  className="hp-card hp-card-interactive hp-member-update-card"
+                >
+                  <div className="hp-member-update-top">
+                    <span className={`hp-pill ${locked ? 'hp-pill-lock' : 'hp-pill-public'}`}>
+                      {locked ? (
+                        <>
+                          <MtLock size={13} />
+                          <span>{tierChip}</span>
+                        </>
+                      ) : (
+                        <>
+                          <MtCheck size={12} />
+                          <span>Public preview</span>
+                        </>
+                      )}
+                    </span>
+                    {dateLabel && <span className="hp-member-update-date">{dateLabel}</span>}
+                  </div>
+                  {mp.title && <h4 className="hp-member-update-title">{mp.title}</h4>}
+                  {excerpt && <p className="hp-member-update-excerpt line-clamp-2">{excerpt}</p>}
+                  <div className="hp-member-update-foot">
+                    {locked ? (
+                      <button
+                        type="button"
+                        onClick={scrollToTiers}
+                        className="hp-member-update-cta"
+                      >
+                        <span>
+                          {mp.lock?.tier_name
+                            ? `Unlock with ${mp.lock.tier_name}`
+                            : 'Unlock with membership'}
+                        </span>
+                        <MtArrowRight size={14} />
+                      </button>
+                    ) : mp.url ? (
+                      <Link to={mp.url} className="hp-member-update-cta">
+                        <span>Read update</span>
+                        <MtArrowRight size={14} />
+                      </Link>
+                    ) : null}
+                  </div>
+                </article>
+              );
+            })}
+          </div>
         </div>
       )}
     </div>

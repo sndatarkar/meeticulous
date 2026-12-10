@@ -18,6 +18,29 @@ import { resolveServiceSeo, serviceGraphJsonLd, serviceSummary, SITE_URL } from 
 import { serviceFaqs } from '../utils/serviceFaqs';
 import PetalSpinner from '../components/common/PetalSpinner';
 import { prerendered } from '../services/prerenderData';
+import '../styles/service-detail-upgrade.css';
+import {
+  getInitials,
+  MtClockIcon,
+  MtMeetIcon,
+  MtMapIcon,
+  MtLayersIcon,
+  MtVerifiedIcon,
+  MtCheckIcon,
+  MtArrowRightIcon,
+  SectionNavIcon,
+  RatingPill,
+  CamcalCount,
+} from '../components/service/ServiceDetailLoopParts';
+
+const PROFILE_THEME_VARS = [
+  '--profile-accent',
+  '--profile-accent-text',
+  '--profile-accent-hover',
+  '--profile-accent-light',
+  '--profile-accent-dark',
+  '--profile-accent-ink', // set by applyProfileTheme once PR #600 lands
+];
 
 // Production base for canonical/OG (Vercel env overrides the apex default).
 const SEO_SITE = import.meta.env?.VITE_PUBLIC_SITE_URL || SITE_URL;
@@ -62,7 +85,6 @@ const shortDate = (d) =>
   new Date(d).toLocaleDateString('en-IN', { month: 'short', day: 'numeric' });
 
 // Map the service type enum to a human label for the hero eyebrow.
-const TYPE_LABEL = { '1-on-1': '1:1 Session', group: 'Group Session', paid_dm: 'Priority DM' };
 
 const Stars = ({ avg, count, size = 'sm' }) => {
   const sz = size === 'lg' ? 'w-5 h-5' : 'w-4 h-4';
@@ -225,84 +247,135 @@ const DeliverablesTab = ({ included = [], excluded = [] }) => (
 );
 
 // Rich host card (service "Host" section). Real signals only — no invented
-// response-rate/structured facts. accent = the host's profile theme colour.
-const HostTab = ({ vendor, totalServices = 0, totalBookings = 0, rating = 0, reviewCount = 0, onBook }) => {
-  if (!vendor?.name) return <p className="text-gray-400 text-sm">No host info.</p>;
-  const accent = 'var(--profile-accent, #960D32)';
-  const tint = (pct) => `color-mix(in srgb, ${accent} ${pct}%, white)`;
-  const expertise = [vendor.profession, vendor.tagline]
-    .filter(Boolean).filter((v, i, a) => a.indexOf(v) === i).join(' · ');
+// response-rate/structured facts. Styled in Loop & Slot warm cream tokens.
+const HostTab = ({ vendor, totalServices = 0, totalBookings = 0, rating = 0, onBook }) => {
+  const [bioExpanded, setBioExpanded] = useState(false);
+  const [bioCanExpand, setBioCanExpand] = useState(false);
+  const bioRef = useRef(null);
+
+  useLayoutEffect(() => {
+    const bio = vendor?.bio || '';
+    if (!bio) { setBioCanExpand(false); return; }
+    const measure = () => {
+      const el = bioRef.current;
+      if (!el) return;
+      if (el.scrollHeight > 0 && el.clientHeight > 0) {
+        if (!bioExpanded) setBioCanExpand(el.scrollHeight > el.clientHeight + 1);
+      } else {
+        setBioCanExpand(bio.length > 150);
+      }
+    };
+    measure();
+    window.addEventListener('resize', measure);
+    return () => window.removeEventListener('resize', measure);
+  }, [vendor?.bio, bioExpanded]);
+
+  if (!vendor?.name) return <p className="text-faint text-sm">No host info.</p>;
+
+  // Clean single primary role — avoids duplicated "profession · tagline" clutter.
+  const primaryRole = vendor.profession || vendor.tagline || '';
   // Years hosting from the join date, when the vendor payload carries it.
   const years = vendor.created_at
     ? Math.max(1, Math.floor((Date.now() - new Date(vendor.created_at).getTime()) / (365.25 * 864e5)))
     : null;
-  const stats = [
-    rating > 0        && { value: rating.toFixed(1), sub: `(${reviewCount})`, label: reviewCount === 1 ? 'review' : 'reviews', star: true },
-    totalBookings > 0 && { value: totalBookings, label: 'booked' },
-    totalServices > 0 && { value: totalServices, label: totalServices === 1 ? 'service' : 'services' },
-    years            && { value: years, label: years === 1 ? 'yr hosting' : 'yrs hosting' },
-  ].filter(Boolean);
+  const hasSignals = totalBookings > 0 || totalServices > 0 || Boolean(years);
 
   return (
-    <div className="rounded-2xl border border-gray-200 bg-white p-5 sm:p-6">
-      <div className="flex flex-col sm:flex-row gap-5">
-        {/* Avatar + verified seal */}
-        <div className="relative w-20 h-20 flex-shrink-0">
-          {vendor.profile_image
-            ? <img src={vendor.profile_image} alt={[vendor.name, vendor.profession].filter(Boolean).join(', ')} className="w-20 h-20 rounded-2xl object-cover"/>
-            : <div className="w-20 h-20 rounded-2xl flex items-center justify-center text-3xl font-bold" style={{ background: tint(12), color: accent }}>{vendor.name.charAt(0).toUpperCase()}</div>}
-          {vendor.is_verified && (
-            <span className="absolute -bottom-1.5 -right-1.5 w-7 h-7 rounded-full flex items-center justify-center border-[3px] border-white" style={{ background: accent }} aria-label="Verified host">
-              <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth={3} strokeLinecap="round" strokeLinejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
-            </span>
+    <div className="sd-host-card">
+      <div className="sd-host-top">
+        {/* Left column: circular avatar + verified seal + mobile rating pill directly below avatar */}
+        <div className="sd-host-avatar-col">
+          <div className="sd-host-avatar-wrap">
+            <div className="sd-host-avatar">
+              {vendor.profile_image
+                ? <img src={vendor.profile_image} alt={[vendor.name, vendor.profession].filter(Boolean).join(', ')} />
+                : <span>{getInitials(vendor.name)}</span>}
+            </div>
+            {vendor.is_verified && (
+              <span className="sd-host-verified" aria-label="Verified host" title="Verified host">
+                <MtCheckIcon size={12} />
+              </span>
+            )}
+          </div>
+          {rating > 0 && (
+            <div className="sd-host-rating-mobile">
+              <RatingPill rating={rating} />
+            </div>
           )}
         </div>
 
-        <div className="flex-1 min-w-0">
-          <div className="flex items-center gap-2 flex-wrap">
-            <h3 className="font-display text-xl font-extrabold tracking-tight text-gray-900">{vendor.name}</h3>
-            {vendor.is_verified && (
-              <span className="inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-semibold" style={{ background: tint(10), color: accent }}>Verified host</span>
+        <div className="sd-host-info">
+          <div className="sd-host-name-row">
+            <h3 className="sd-host-name">{vendor.name}</h3>
+            {rating > 0 && (
+              <span className="sd-host-rating-desktop">
+                <RatingPill rating={rating} />
+              </span>
             )}
           </div>
-          {expertise && <p className="text-sm font-medium mt-0.5" style={{ color: accent }}>{expertise}</p>}
+
+          {primaryRole && <p className="sd-host-role">{primaryRole}</p>}
 
           {/* Signal strip — real data only */}
-          {stats.length > 0 && (
-            <div className="flex flex-wrap items-center gap-x-5 gap-y-2 mt-3.5">
-              {stats.map((s, i) => (
-                <div key={i} className="flex items-baseline gap-1.5">
-                  {s.star && <svg className="w-4 h-4 self-center text-amber-400" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>}
-                  <span className="text-lg font-bold text-gray-900 leading-none">{s.value}</span>
-                  {s.sub && <span className="text-xs text-gray-400 leading-none">{s.sub}</span>}
-                  <span className="text-xs text-gray-500 leading-none">{s.label}</span>
-                </div>
-              ))}
+          {hasSignals && (
+            <div className="sd-host-signals">
+              <CamcalCount count={totalBookings} tone="dark" />
+              {totalServices > 0 && (
+                <span className="sd-signal-item">
+                  <MtLayersIcon size={15} tone="dark" />
+                  <span>{totalServices} {totalServices === 1 ? 'service' : 'services'}</span>
+                </span>
+              )}
+              {years && (
+                <span className="sd-signal-item">
+                  <MtClockIcon size={15} tone="dark" />
+                  <span>{years} {years === 1 ? 'yr hosting' : 'yrs hosting'}</span>
+                </span>
+              )}
+            </div>
+          )}
+        </div>
+      </div>
+
+      {(vendor.bio || onBook || vendor.username) && (
+        <div className="sd-host-bottom">
+          {vendor.bio && (
+            <div className="sd-host-bio-col">
+              <p ref={bioRef} className={`sd-host-bio ${bioExpanded ? '' : 'is-clamped'}`}>
+                {vendor.bio}
+              </p>
+              {(bioCanExpand || bioExpanded) && (
+                <button
+                  type="button"
+                  className="sd-bio-toggle"
+                  aria-expanded={bioExpanded}
+                  onClick={() => setBioExpanded((e) => !e)}
+                >
+                  {bioExpanded ? 'Hide' : 'Read more'}
+                </button>
+              )}
             </div>
           )}
 
-          {vendor.bio && <p className="text-sm text-gray-600 mt-4 leading-relaxed line-clamp-4">{vendor.bio}</p>}
-
-          {/* Actions — existing flows only */}
-          <div className="flex flex-wrap items-center gap-2.5 mt-5">
-            {onBook && (
-              <button type="button" onClick={onBook}
-                className="inline-flex items-center justify-center rounded-full px-5 h-11 text-sm font-semibold text-white transition-opacity hover:opacity-90 outline-none focus-visible:ring-2 focus-visible:ring-offset-2"
-                style={{ background: accent, '--tw-ring-color': accent }}>
-                Book a slot
-              </button>
-            )}
-            {vendor.username && (
-              <Link to={`/${vendor.username}`}
-                className="inline-flex items-center gap-1.5 rounded-full px-5 h-11 text-sm font-semibold transition-colors hover:bg-gray-50 outline-none focus-visible:ring-2 focus-visible:ring-offset-2"
-                style={{ color: accent, border: `1.5px solid ${tint(30)}`, '--tw-ring-color': accent }}>
-                Visit profile
-                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
-              </Link>
-            )}
-          </div>
+          {/* Actions — desktop: stacked 172px col beside bio; mobile: side-by-side 2-col row */}
+          {(onBook || vendor.username) && (
+            <div className={`sd-host-actions${vendor.bio ? '' : ' sd-host-actions--no-bio'}`}>
+              {onBook && (
+                <button type="button" onClick={onBook} className="sd-host-btn-primary">
+                  <span>Schedule It</span>
+                  <MtArrowRightIcon size={14} />
+                </button>
+              )}
+              {vendor.username && (
+                <Link to={`/${vendor.username}`} className="sd-host-btn-outline">
+                  <span>Visit profile</span>
+                  <MtArrowRightIcon size={14} />
+                </Link>
+              )}
+            </div>
+          )}
         </div>
-      </div>
+      )}
     </div>
   );
 };
@@ -342,16 +415,15 @@ const ImportantNotes = ({ text }) => (
   </div>
 );
 
-// ─── Available Slots preview — real server slots, next 2 open days × 2 each ────
-// Self-contained: fetches only when mounted (i.e. when the Host section renders).
-// Scans up to 7 days, stops at 2 with openings.
-const AvailableSlotsPreview = ({ hostId, serviceId, onViewAll }) => {
+// ─── Shared next-open-slots fetcher (2 open days × 2 slots each, scanned across 7 days) ──
+const usePreviewSlots = (hostId, serviceId) => {
   const [days, setDays] = useState(null); // null = loading · [] = none found
 
   useEffect(() => {
     let cancelled = false;
+    setDays(null); // back to skeleton: no "no slots" flash / stale slots across services
     (async () => {
-      if (!hostId || !serviceId) { setDays([]); return; }
+      if (!hostId || !serviceId) return; // still loading the service; keep skeleton
       const found = [];
       const today = new Date(); today.setHours(0, 0, 0, 0);
       for (let i = 0; i < 7 && found.length < 2; i++) {
@@ -368,33 +440,39 @@ const AvailableSlotsPreview = ({ hostId, serviceId, onViewAll }) => {
     return () => { cancelled = true; };
   }, [hostId, serviceId]);
 
+  return days;
+};
+
+// ─── Available Slots preview — real server slots, next 2 open days × 2 each ────
+const AvailableSlotsPreview = ({ days, onViewAll }) => {
   return (
-    <div className="mt-6 pt-6 border-t border-gray-100">
-      <div className="flex items-center justify-between mb-4">
-        <h3 className="text-sm font-bold text-gray-900">Available slots</h3>
-        <button onClick={onViewAll} className="text-sm font-medium hover:underline"
-          style={{ color: "var(--profile-accent, var(--mt-maroon))" }}>
+    <div className="sd-slots-tray">
+      <div className="sd-slots-head">
+        <div>
+          <h3 className="sd-slots-title">Available slots</h3>
+          <p className="sd-slots-sub">Open times · instant booking</p>
+        </div>
+        <button type="button" onClick={onViewAll} className="sd-slots-all">
           View all →
         </button>
       </div>
       {days === null ? (
-        <div className="flex gap-2">
-          {[0, 1].map(i => <div key={i} className="h-14 flex-1 rounded-xl bg-gray-100 animate-pulse"/>)}
+        <div className="sd-slots-skeleton-row">
+          {[0, 1].map(i => <div key={i} className="sd-slots-skeleton animate-pulse" />)}
         </div>
       ) : days.length === 0 ? (
-        <p className="text-sm text-gray-400">No open slots in the next few days — tap “View all” for the full calendar.</p>
+        <p className="sd-slots-empty">No open slots in the next few days — tap “View all” for the full calendar.</p>
       ) : (
-        <div className="space-y-3">
+        <div className="sd-slots-days">
           {days.map(({ date, slots }) => (
-            <div key={date.toISOString()} className="flex items-center gap-3">
-              <div className="w-20 flex-shrink-0">
-                <div className="text-sm font-semibold text-gray-900">{dayLabel(date)}</div>
-                <div className="text-xs text-gray-400">{shortDate(date)}</div>
+            <div key={date.toISOString()} className="sd-slot-day-row">
+              <div className="sd-slot-day-label">
+                <strong>{dayLabel(date)}</strong>
+                <span>{shortDate(date)}</span>
               </div>
-              <div className="flex flex-wrap gap-2">
+              <div className="sd-slot-pills">
                 {slots.map(t => (
-                  <button key={t} onClick={onViewAll}
-                    className="rounded-full border border-gray-200 px-3.5 py-1.5 text-sm font-medium text-gray-700 transition-colors hover:border-maroon hover:bg-blush hover:text-maroon">
+                  <button key={t} type="button" onClick={onViewAll} className="sd-slot-pill">
                     {fmt12(t)}
                   </button>
                 ))}
@@ -542,19 +620,20 @@ const ReviewsTab = ({ reviews = [], avgRating, ratingBreakdown = [] }) => {
   );
 };
 
-// ─── Booking Card (sticky sidebar on desktop, block on mobile) ────────────────
-
-// Conversion-focused trust signals shown under the CTA.
-const TRUST_SIGNALS = [
-  { key: 'verified',  label: 'Verified host',
-    path: 'M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z' },
-  { key: 'instant',   label: 'Instant confirmation',
-    path: 'M13 10V3L4 14h7v7l9-11h-7z' },
-];
-
-const BookingCard = ({ service, onBookNow, bookingFee = 0, bookingFeeBreakdown = { platformFee: 0, tax: 0 }, compact = false, motionOK = true }) => {
+// ─── Booking Card (sticky sidebar on desktop) ─────────────────────────────────
+const BookingCard = ({
+  service,
+  vendor,
+  rating = 0,
+  onBookNow,
+  bookingFee = 0,
+  bookingFeeBreakdown = { platformFee: 0, tax: 0 },
+  compact = false,
+  motionOK = true,
+}) => {
   const priceOnRequest = service.price_on_request === true;
   const isFree = service.price === 0;
+  const isOffline = service.meeting_mode === 'offline';
   const [feeTipOpen, setFeeTipOpen] = useState(false);
 
   const imgWrapRef = useRef(null);
@@ -564,16 +643,23 @@ const BookingCard = ({ service, onBookNow, bookingFee = 0, bookingFeeBreakdown =
     if (imgWrapRef.current) setImgH(imgWrapRef.current.scrollHeight);
   }, [service.thumbnail_url]);
 
+  useEffect(() => {
+    if (!feeTipOpen) return undefined;
+    const onKey = (e) => { if (e.key === 'Escape') setFeeTipOpen(false); };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [feeTipOpen]);
+
   const { platformFee = 0, tax = 0 } = bookingFeeBreakdown || {};
   const total = service.price + bookingFee;
 
   return (
-    <div className="bg-white border border-gray-200 rounded-2xl shadow-sm overflow-hidden">
+    <div className="sd-booking-card">
       {/* Thumbnail — collapses on scroll past hero */}
       <div
         ref={imgWrapRef}
         aria-hidden={compact}
-        className="overflow-hidden"
+        className="sd-booking-thumb-collapse"
         style={{
           maxHeight: compact ? 0 : (imgH || 240),
           opacity: compact ? 0 : 1,
@@ -583,103 +669,140 @@ const BookingCard = ({ service, onBookNow, bookingFee = 0, bookingFeeBreakdown =
             : 'none',
         }}
       >
-        <img src={service.thumbnail_url || '/service-og-default.jpg'} alt={service.title}
-             className="w-full aspect-[16/10] object-cover"/>
+        <div className="sd-booking-thumb">
+          <img
+            src={service.thumbnail_url || '/service-og-default.jpg'}
+            alt={service.title}
+            className="sd-booking-thumb-img"
+          />
+          {(service.duration > 0 || rating > 0) && (
+            <div className="sd-booking-thumb-pills">
+              {service.duration > 0 && (
+                <span className="sd-thumb-duration-pill">
+                  <MtClockIcon size={13} />
+                  <span>{fmtDuration(service.duration)}</span>
+                </span>
+              )}
+              {rating > 0 && (
+                <span className="sd-thumb-rating-slot">
+                  <RatingPill rating={rating} />
+                </span>
+              )}
+            </div>
+          )}
+        </div>
       </div>
-      <div className="p-5">
+
+      <div className="sd-booking-body">
         {/* Pricing — service price + platform fee & tax breakdown */}
-        <div className="mb-1">
+        <div>
           {priceOnRequest ? (
-            <div className="text-2xl font-black text-gray-900 leading-none">Price on request</div>
+            <div className="sd-price-value sd-price-value--request">Price on request</div>
           ) : isFree ? (
-            <div className="text-3xl font-black text-gray-900 leading-none">Free</div>
+            <div className="sd-price-value">Free</div>
           ) : (
             <>
-              <div className="flex items-baseline gap-2">
-                <span className="text-3xl font-black text-gray-900 leading-none">₹{service.price}</span>
-              </div>
+              <div className="sd-price-value">₹{Number(service.price).toLocaleString('en-IN')}</div>
               {platformFee > 0 && (
-                <p className="relative mt-1.5 flex items-center gap-1 text-xs text-gray-500">
+                <div className="sd-fee-row">
                   <span>+ ₹{bookingFee} Platform Fee (incl. GST)</span>
-                  <button type="button" onClick={() => setFeeTipOpen(o => !o)} aria-label="View fee breakdown"
-                    className="text-gray-400 hover:text-gray-600 transition-colors">
-                    <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth={1.8} viewBox="0 0 24 24">
-                      <circle cx="12" cy="12" r="9"/><path strokeLinecap="round" d="M12 16v-4M12 8.5h.01"/>
-                    </svg>
+                  <button
+                    type="button"
+                    onClick={() => setFeeTipOpen((o) => !o)}
+                    aria-label="View fee breakdown"
+                    aria-expanded={feeTipOpen}
+                    className="sd-fee-info-btn"
+                  >
+                    i
                   </button>
                   {feeTipOpen && (
                     <>
-                      <button type="button" aria-hidden tabIndex={-1}
-                        className="fixed inset-0 z-10 cursor-default" onClick={() => setFeeTipOpen(false)}/>
-                      <div className="absolute z-20 left-0 top-full mt-2 w-64 rounded-xl border border-gray-200 bg-white text-gray-700 text-xs leading-relaxed p-3.5 shadow-xl">
-                        <span className="absolute -top-1.5 left-6 w-3 h-3 rotate-45 border-l border-t border-gray-200 bg-white"/>
-                        <p className="mb-2 font-semibold text-gray-900">Price breakdown</p>
-                        <div className="space-y-1.5">
-                          <div className="flex items-center justify-between">
-                            <span>Service price</span><span className="font-medium text-gray-900">₹{service.price}</span>
-                          </div>
-                          <div className="flex items-center justify-between">
-                            <span>Platform fee</span><span className="font-medium text-gray-900">₹{platformFee}</span>
-                          </div>
-                          <div className="flex items-center justify-between">
-                            <span>Tax (GST)</span><span className="font-medium text-gray-900">₹{tax}</span>
-                          </div>
-                          <div className="mt-1.5 flex items-center justify-between border-t border-gray-100 pt-1.5">
-                            <span className="font-semibold text-gray-900">Total</span>
-                            <span className="font-bold text-gray-900">₹{total.toFixed(2)}</span>
-                          </div>
+                      <button
+                        type="button"
+                        aria-hidden="true"
+                        tabIndex={-1}
+                        className="fixed inset-0 z-10 cursor-default"
+                        onClick={() => setFeeTipOpen(false)}
+                      />
+                      <div className="sd-fee-popover" role="dialog" aria-label="Price breakdown">
+                        <p className="sd-fee-pop-title">Price breakdown</p>
+                        <div className="sd-fee-line">
+                          <span>Service price</span>
+                          <strong>₹{Number(service.price).toLocaleString('en-IN')}</strong>
+                        </div>
+                        <div className="sd-fee-line">
+                          <span>Platform fee</span>
+                          <strong>₹{platformFee}</strong>
+                        </div>
+                        <div className="sd-fee-line">
+                          <span>Tax (GST)</span>
+                          <strong>₹{tax}</strong>
+                        </div>
+                        <div className="sd-fee-line sd-fee-total">
+                          <span>Total</span>
+                          <strong>₹{total.toFixed(2)}</strong>
                         </div>
                       </div>
                     </>
                   )}
-                </p>
+                </div>
               )}
             </>
           )}
         </div>
 
         {/* Primary CTA */}
-        {/* Brand maroon via Tailwind utilities (unlayered) — the .cta-press class
-            lives in @layer legacy and loses to Tailwind preflight, so relying on
-            it alone rendered a transparent, off-brand button here. */}
-        <button onClick={onBookNow}
-          className="mt-4 w-full rounded-full bg-maroon py-3.5 text-sm font-bold text-white transition-colors hover:bg-maroon-dark">
-          Book a Slot
+        <button type="button" onClick={onBookNow} className="sd-book-cta">
+          <span>Schedule It</span>
+          <MtArrowRightIcon size={15} />
         </button>
 
         {/* Guest policies agreement — directly under the CTA */}
-        <p className="mt-3 text-[11px] text-gray-400 leading-relaxed">
+        <p className="sd-policy-note">
           By proceeding, you agree to our{' '}
-          <Link to="/terms" className="underline hover:text-gray-600 transition-colors">Guest Policies</Link>.
+          <Link to="/terms">Guest Policies</Link>.
         </p>
 
-        {/* Trust indicators */}
-        <ul className="mt-5 pt-5 border-t border-gray-100 space-y-3 leading-5">
-          {TRUST_SIGNALS.map(({ key, label, path }) => (
-            <li key={key} className="flex items-start gap-2.5 text-xs text-gray-600">
-              <svg className="w-4 h-4 flex-shrink-0 text-green-500 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d={path}/>
-              </svg>
-              <span>{label}</span>
+        {/* Trust indicators — crisp single-line bullets */}
+        <ul className="sd-trust-list">
+          {vendor?.is_verified === true && (
+            <li>
+              <span className="sd-trust-ico"><MtVerifiedIcon size={16} /></span>
+              <span>Verified host</span>
             </li>
-          ))}
+          )}
+          <li>
+            <span className="sd-trust-ico"><MtClockIcon size={16} /></span>
+            <span>Instant confirmation</span>
+          </li>
 
-          {/* Social proof — real all-time bookings, not a fabricated count */}
+          {/* Social proof — real all-time bookings, single official icon */}
           {service.total_bookings > 0 && (
-            <li className="flex items-start gap-2.5 text-xs text-gray-600">
-              <svg className="w-4 h-4 flex-shrink-0 text-maroon mt-0.5" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/>
-              </svg>
-              <span><strong className="text-gray-800">{service.total_bookings}</strong> {service.total_bookings === 1 ? 'session' : 'sessions'} booked</span>
+            <li>
+              <span className="sd-trust-ico">
+                <img
+                  src="/brand/ds/01-logo/icon/mt-icon-small-color.svg"
+                  alt=""
+                  aria-hidden="true"
+                  className="sd-trust-camcal"
+                  onError={(e) => { e.currentTarget.style.display = 'none'; }}
+                />
+              </span>
+              <span>
+                {Number(service.total_bookings).toLocaleString('en-IN')}{' '}
+                {service.total_bookings === 1 ? 'booking' : 'bookings'}
+              </span>
             </li>
           )}
 
-          {/* Safety */}
-          <li className="flex items-start gap-2.5 text-xs text-gray-600">
-            <svg className="w-4 h-4 flex-shrink-0 text-green-500 mt-0.5" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
-            </svg>
-            <span>Follow safety measures advised at the venue</span>
+          {/* Meeting mode / venue details — dynamic based on service.meeting_mode */}
+          <li>
+            <span className="sd-trust-ico">
+              {isOffline ? <MtMapIcon size={16} /> : <MtMeetIcon size={16} />}
+            </span>
+            <span>
+              {isOffline ? 'Venue details on booking' : 'Auto Google Meet link'}
+            </span>
           </li>
         </ul>
       </div>
@@ -687,98 +810,185 @@ const BookingCard = ({ service, onBookNow, bookingFee = 0, bookingFeeBreakdown =
   );
 };
 
-// ─── Hostinger affiliate slot — "your own domain" offer, full Hostinger purple ──
-const HOSTINGER_URL = 'https://www.hostinger.com/in?REFERRALCODE=meeticulous';
-const HostingerCard = () => (
-  <a href={HOSTINGER_URL} target="_blank" rel="noreferrer sponsored"
-    className="relative flex items-center gap-3 overflow-hidden rounded-2xl px-3.5 py-2.5 no-underline"
-    style={{ background: '#673DE6' }}>
-    <span className="absolute right-2.5 top-1.5 text-[10px] text-white/70">Ad</span>
-    <span className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-[11px] bg-white text-[20px] font-black" style={{ color: '#673DE6' }}>H</span>
-    <span className="min-w-0 flex-1">
-      <span className="block text-[13px] font-black leading-tight text-white">Buy yourname.com for ₹1</span>
-      <span className="block text-[11px] text-white/80">Domain + hosting on Hostinger →</span>
-    </span>
-  </a>
-);
-
-// ─── Profile Card (creator summary — sits below the booking card) ─────────────
-// Premium, vertical layout distinct from the HostTab. Excludes bio.
-const ProfileCard = ({ vendor, rating, reviewCount, bookings }) => {
-  const [btnHover, setBtnHover] = useState(false);
-  if (!vendor?.name) return null;
-
-  const expertise = [vendor.profession, vendor.tagline]
-    .filter(Boolean)
-    .filter((v, i, a) => a.indexOf(v) === i);
-
-  const accent = 'var(--profile-accent, #960D32)';
+// ─── Mobile Full-Screen 100dvh Booking Card (< lg) ────────────────────────────
+const MobileBookingScreen = ({
+  sectionRef,
+  service,
+  vendor,
+  rating = 0,
+  slotDays = null,
+  bookingFee = 0,
+  bookingFeeBreakdown = { platformFee: 0, tax: 0 },
+  onBookNow,
+}) => {
+  const priceOnRequest = service.price_on_request === true;
+  const isFree = service.price === 0;
+  const isOffline = service.meeting_mode === 'offline';
+  const { platformFee = 0 } = bookingFeeBreakdown || {};
+  const total = service.price + bookingFee;
+  const modeLabel = isOffline ? 'In-person' : 'Google Meet';
+  const subtitle = [vendor?.name ? `with ${vendor.name}` : null, modeLabel].filter(Boolean).join(' · ');
+  const firstOpenDay = Array.isArray(slotDays) && slotDays.length > 0 ? slotDays[0] : null;
 
   return (
-    <div className="bg-white border border-gray-200 rounded-2xl shadow-sm overflow-hidden">
-      <div className="px-5 pb-5 pt-5 text-center">
-        {/* Photo — centered */}
-        <div className="flex justify-center mb-3">
-          <div className="w-20 h-20 rounded-2xl border-[3px] border-white shadow-sm overflow-hidden bg-white">
-            {vendor.profile_image
-              ? <img src={vendor.profile_image} alt={[vendor.name, vendor.profession].filter(Boolean).join(', ')} className="w-full h-full object-cover"/>
-              : <div className="w-full h-full flex items-center justify-center text-2xl font-bold"
-                  style={{ background: `color-mix(in srgb, ${accent} 12%, white)`, color: accent }}>
-                  {vendor.name.charAt(0).toUpperCase()}
-                </div>}
-          </div>
-        </div>
-
-        {/* Name + verified — centered */}
-        <div className="flex items-center justify-center gap-1.5">
-          <h3 className="text-base font-bold text-gray-900">{vendor.name}</h3>
-          {vendor.is_verified && (
-            <svg className="w-4 h-4 flex-shrink-0 text-green-500" fill="currentColor" viewBox="0 0 24 24">
-              <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
-            </svg>
+    <section ref={sectionRef} className="lg:hidden sd-mobile-booking-section" aria-label="Booking summary">
+      <div className="sd-mobile-booking-card">
+        {/* 1. Top 16:9 thumbnail with duration + rating pills */}
+        <div className="sd-mobile-booking-thumb">
+          <img
+            src={service.thumbnail_url || '/service-og-default.jpg'}
+            alt={service.title}
+            className="sd-booking-thumb-img"
+          />
+          {(service.duration > 0 || rating > 0) && (
+            <div className="sd-booking-thumb-pills">
+              {service.duration > 0 && (
+                <span className="sd-thumb-duration-pill">
+                  <MtClockIcon size={13} />
+                  <span>{fmtDuration(service.duration)}</span>
+                </span>
+              )}
+              {rating > 0 && (
+                <span className="sd-thumb-rating-slot">
+                  <RatingPill rating={rating} />
+                </span>
+              )}
+            </div>
           )}
         </div>
 
-        {/* Profession — plain text, no badge */}
-        {expertise.length > 0 && (
-          <p className="text-sm text-gray-500 mt-1">{expertise.join(' · ')}</p>
-        )}
+        {/* 2. Mobile body */}
+        <div className="sd-mobile-booking-body">
+          <div>
+            <h2 className="sd-mobile-booking-title">{service.title}</h2>
+            {subtitle && <p className="sd-mobile-booking-sub">{subtitle}</p>}
+          </div>
 
-        {/* Inline stats: rating · bookings */}
-        {(rating > 0 || bookings > 0) && (
-          <div className="flex items-center justify-center flex-wrap gap-x-4 gap-y-1 mt-3 text-sm">
-            {rating > 0 && (
-              <span className="flex items-center gap-1 text-gray-700">
-                <svg className="w-4 h-4 text-amber-400" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
-                <strong className="font-semibold text-gray-900">{rating.toFixed(1)}</strong>
-                <span className="text-gray-400">({reviewCount})</span>
-              </span>
-            )}
-            {bookings > 0 && (
-              <span className="flex items-center gap-1 text-gray-700">
-                <svg className="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" strokeWidth={1.8} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-                <strong className="font-semibold text-gray-900">{bookings}</strong>
-                <span className="text-gray-400">booked</span>
-              </span>
+          {/* Next open rose-blush slots preview */}
+          {slotDays === null ? (
+            <div className="sd-slots-skeleton-row">
+              {[0, 1].map((i) => <div key={i} className="sd-slots-skeleton animate-pulse" />)}
+            </div>
+          ) : firstOpenDay ? (
+            <div className="sd-mobile-slots-block">
+              <div className="sd-mobile-slots-head">
+                <span>Next open · {dayLabel(firstOpenDay.date)}, {shortDate(firstOpenDay.date)}</span>
+                <button type="button" onClick={onBookNow} className="sd-slots-all">View all →</button>
+              </div>
+              <div className="sd-slot-pills">
+                {firstOpenDay.slots.map((t) => (
+                  <button key={t} type="button" onClick={onBookNow} className="sd-slot-pill">
+                    {fmt12(t)}
+                  </button>
+                ))}
+              </div>
+            </div>
+          ) : null}
+
+          {/* Clean inline price breakdown card */}
+          <div className="sd-mobile-price-box">
+            {priceOnRequest ? (
+              <div className="sd-mobile-price-row">
+                <span>Session fee</span>
+                <strong>Price on request</strong>
+              </div>
+            ) : isFree ? (
+              <div className="sd-mobile-price-row">
+                <span>Session fee</span>
+                <strong>Free</strong>
+              </div>
+            ) : (
+              <>
+                <div className="sd-mobile-price-row">
+                  <span>Service</span>
+                  <strong>₹{Number(service.price).toLocaleString('en-IN')}</strong>
+                </div>
+                {platformFee > 0 && (
+                  <div className="sd-mobile-price-row">
+                    <span>Platform fee &amp; GST</span>
+                    <strong>₹{Number(bookingFee).toFixed(2)}</strong>
+                  </div>
+                )}
+                <div className="sd-mobile-price-row sd-mobile-price-total">
+                  <span>Total</span>
+                  <strong>
+                    {platformFee > 0
+                      ? `₹${total.toFixed(2)}`
+                      : `₹${Number(service.price).toLocaleString('en-IN')}`}
+                  </strong>
+                </div>
+              </>
             )}
           </div>
-        )}
 
-        {/* View full profile — white→brand on hover, no underline */}
-        {vendor.username && (
-          <Link to={`/${vendor.username}`}
-            onMouseEnter={() => setBtnHover(true)} onMouseLeave={() => setBtnHover(false)}
-            className="btn btn--outline mt-5 w-full inline-flex items-center justify-center gap-1.5 py-2.5 text-sm font-semibold no-underline transition-colors"
-            style={{
-              background: btnHover ? accent : '#ffffff',
-              color: btnHover ? '#ffffff' : accent,
-            }}>
-            View full profile
-            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7"/></svg>
-          </Link>
-        )}
+          {/* 4 concise 1-line trust bullets */}
+          <ul className="sd-mobile-trust-list">
+            {vendor?.is_verified === true && (
+              <li>
+                <span className="sd-trust-ico"><MtVerifiedIcon size={15} /></span>
+                <span>Verified host</span>
+              </li>
+            )}
+            <li>
+              <span className="sd-trust-ico"><MtClockIcon size={15} /></span>
+              <span>Instant confirmation</span>
+            </li>
+            {service.total_bookings > 0 && (
+              <li>
+                <span className="sd-trust-ico">
+                  <img
+                    src="/brand/ds/01-logo/icon/mt-icon-small-color.svg"
+                    alt=""
+                    aria-hidden="true"
+                    className="sd-trust-camcal"
+                    onError={(e) => { e.currentTarget.style.display = 'none'; }}
+                  />
+                </span>
+                <span>
+                  {Number(service.total_bookings).toLocaleString('en-IN')}{' '}
+                  {service.total_bookings === 1 ? 'booking' : 'bookings'}
+                </span>
+              </li>
+            )}
+            <li>
+              <span className="sd-trust-ico">
+                {isOffline ? <MtMapIcon size={15} /> : <MtMeetIcon size={15} />}
+              </span>
+              <span>{isOffline ? 'Venue details on booking' : 'Auto Google Meet link'}</span>
+            </li>
+          </ul>
+
+          <p className="sd-mobile-booking-policy">
+            By proceeding, you agree to our <Link to="/terms">Guest Policies</Link>.
+          </p>
+        </div>
+
+        {/* 3. Built-in bottom footer bar inside the 100dvh card */}
+        <div className="sd-mobile-booking-footer">
+          <div className="sd-mobile-footer-price">
+            {priceOnRequest ? (
+              <div className="sd-mobile-footer-amount sd-mobile-footer-amount--request">Price on request</div>
+            ) : isFree ? (
+              <>
+                <div className="sd-mobile-footer-amount">Free</div>
+                <div className="sd-mobile-footer-sub">No extra fees</div>
+              </>
+            ) : (
+              <>
+                <div className="sd-mobile-footer-amount">₹{Number(service.price).toLocaleString('en-IN')}</div>
+                <div className="sd-mobile-footer-sub">
+                  {bookingFee > 0 ? `Total ₹${total.toFixed(2)} incl. fee` : 'Total incl. fee'}
+                </div>
+              </>
+            )}
+          </div>
+          <button type="button" onClick={onBookNow} className="sd-mobile-footer-cta">
+            <span>Schedule It</span>
+            <MtArrowRightIcon size={15} />
+          </button>
+        </div>
       </div>
-    </div>
+    </section>
   );
 };
 
@@ -797,9 +1007,15 @@ export default function ServiceDetail() {
   useMinimalFooter(!loading && (!!error || !data));
   useServiceChrome(loading || (!error && !!data));
   const [activeSection, setActiveSection] = useState('');
+  const sectionNavRef = useRef(null);
+  const sectionLinkRefs = useRef({});
+  const scrollspyPauseUntilRef = useRef(0);
+  const mobileBookingRef = useRef(null);
+  const [mobileBookingInView, setMobileBookingInView] = useState(false);
+  const previewSlotDays = usePreviewSlots(data?.vendor?.id, data?.service?.id);
 
   // Desktop sidebar polish: collapse the booking-card thumbnail once the reader
-  // scrolls past the hero (IntersectionObserver — no scroll handler), and honour
+  // scrolls past the top 5% of the page (passive scroll listener), and honour
   // reduced-motion by skipping the collapse transition.
   const heroEndRef = useRef(null);
   const [heroInView, setHeroInView] = useState(true);
@@ -830,6 +1046,7 @@ export default function ServiceDetail() {
     const els = document.querySelectorAll('[data-section]');
     if (!els.length) return;
     const obs = new IntersectionObserver((entries) => {
+      if (Date.now() < scrollspyPauseUntilRef.current) return;
       entries.forEach(e => { if (e.isIntersecting) setActiveSection(e.target.id); });
     }, { rootMargin: '-72px 0px -62% 0px', threshold: 0 });
     els.forEach(el => obs.observe(el));
@@ -877,6 +1094,37 @@ export default function ServiceDetail() {
     return () => { alive = false; };
   }, [profileSlug, serviceSlug]);
 
+  // Clear host-specific --profile-accent* vars on unmount so a host's custom
+  // accent doesn't leak onto non-profile pages after navigating away.
+  useEffect(() => () => {
+    const root = document.documentElement;
+    PROFILE_THEME_VARS.forEach((prop) => root.style.removeProperty(prop));
+  }, []);
+
+  // Keep the active section pill centered horizontally inside the sticky nav.
+  useEffect(() => {
+    const nav = sectionNavRef.current;
+    const link = activeSection ? sectionLinkRefs.current[activeSection] : null;
+    if (!nav || !link || typeof nav.scrollTo !== 'function') return;
+    const targetLeft = link.offsetLeft - (nav.clientWidth - link.offsetWidth) / 2;
+    nav.scrollTo({ left: Math.max(0, targetLeft), behavior: motionOK ? 'smooth' : 'auto' });
+  }, [activeSection, motionOK]);
+
+  // Hide the floating mobile bottom CTA bar the moment the 100dvh Booking Card enters view.
+  useEffect(() => {
+    const el = mobileBookingRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') return undefined;
+    const obs = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0];
+        if (entry) setMobileBookingInView(entry.isIntersecting);
+      },
+      { threshold: 0.12 },
+    );
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, [data, loading]);
+
   if (loading) return (
     <div className="min-h-screen flex items-center justify-center">
       <div className="text-center text-gray-400">
@@ -923,8 +1171,6 @@ export default function ServiceDetail() {
   const bookings    = service.total_bookings || 0;
   // Bestseller heuristic: proven volume + high rating
   const isBestseller = bookings >= 10 && rating >= 4.5;
-  // Hero eyebrow — "Category · 1:1 Session"
-  const eyebrow = [service.category_label, TYPE_LABEL[service.type]].filter(Boolean).join(' · ');
 
   // Admin-managed SEO → head tags + Service JSON-LD (canonical derived from URL).
   const seo = resolveServiceSeo({ service, vendor, siteUrl: SEO_SITE });
@@ -943,8 +1189,8 @@ export default function ServiceDetail() {
     { id: 'host', label: 'Host', heading: 'Host',
       node: (
         <>
-          <HostTab vendor={vendor} totalServices={totalServices} totalBookings={totalBookings} rating={rating} reviewCount={reviewCount} onBook={handleBookNow} />
-          <AvailableSlotsPreview hostId={vendor?.id} serviceId={service.id} onViewAll={handleBookNow} />
+          <HostTab vendor={vendor} totalServices={totalServices} totalBookings={totalBookings} rating={rating} onBook={handleBookNow} />
+          <AvailableSlotsPreview days={previewSlotDays} onViewAll={handleBookNow} />
           {vendor?.username && moreServices?.length > 0 && <MoreFromHost vendor={vendor} services={moreServices} />}
         </>
       ) },
@@ -956,14 +1202,23 @@ export default function ServiceDetail() {
       node: <ReviewsTab reviews={reviews} avgRating={avgRating} ratingBreakdown={ratingBreakdown} /> },
   ].filter(Boolean);
 
-  // Smooth-scroll to a section, offsetting the sticky section nav.
+  // Smooth-scroll to a section, offsetting the sticky header + sticky section nav.
+  // Briefly pauses scrollspy (~500ms) while the smooth vertical scroll lands.
   const scrollToSection = (id) => {
     const el = document.getElementById(id);
     if (!el) return;
-    const top = el.getBoundingClientRect().top + window.scrollY - 72;
+    scrollspyPauseUntilRef.current = Date.now() + 500;
+    const top = el.getBoundingClientRect().top + window.scrollY - 116;
     window.scrollTo({ top, behavior: motionOK ? 'smooth' : 'auto' });
     setActiveSection(id);
   };
+  const scrollToMobileBooking = () => {
+    const el = mobileBookingRef.current;
+    if (!el) return;
+    const top = el.getBoundingClientRect().top + window.scrollY - 56;
+    window.scrollTo({ top: Math.max(0, top), behavior: motionOK ? 'smooth' : 'auto' });
+  };
+  const currentSection = activeSection || sections[0]?.id || '';
 
   return (
     <div className="min-h-screen bg-canvas relative">
@@ -1007,9 +1262,9 @@ export default function ServiceDetail() {
       </div>
 
       {/* ── HERO + Content — single container so sidebar starts under h1 ── */}
-      <div className="app-container pb-28 lg:pb-8 relative z-10" style={{ paddingTop: 44 }}>
+      <div className="app-container sd-page-container pb-8 relative z-10">
         {/* Breadcrumb */}
-        <nav className="mb-4 text-xs text-white/50 font-medium" aria-label="Breadcrumb">
+        <nav className="sd-breadcrumb text-xs text-white/50 font-medium" aria-label="Breadcrumb">
           <Link to="/" className="hover:text-white transition-colors">home</Link>
           <span className="mx-1">/</span>
           {vendor?.username && (
@@ -1031,11 +1286,6 @@ export default function ServiceDetail() {
                   <svg className="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
                   Bestseller
                 </span>
-              )}
-
-              {/* Eyebrow */}
-              {eyebrow && (
-                <p className="mb-3 text-xs font-semibold uppercase tracking-[0.12em] text-white/60">{eyebrow}</p>
               )}
 
               {/* Title — 110% of content column width */}
@@ -1085,15 +1335,28 @@ export default function ServiceDetail() {
               {/* No overflow-hidden on this wrapper — it confines position:sticky to
                   the card box, which stops the nav from sticking. The sections
                   container below keeps the bottom rounding clipped instead. */}
-              <nav className="sticky top-14 z-20 flex gap-1 overflow-x-auto rounded-t-2xl border-b border-gray-100 bg-white px-2 scrollbar-hide" aria-label="Sections">
-                {sections.map(s => (
-                  <a key={s.id} href={`#${s.id}`}
-                    onClick={(e) => { e.preventDefault(); scrollToSection(s.id); }}
-                    className={`whitespace-nowrap flex-shrink-0 border-b-2 px-4 py-3.5 text-sm font-medium transition-colors ${activeSection === s.id ? 'border-primary text-primary' : 'border-transparent text-gray-500 hover:text-gray-800'}`}>
-                    {s.label}
-                    {s.count > 0 && <span className="ml-1.5 rounded-full bg-blush px-1.5 py-0.5 text-xs text-maroon">{s.count}</span>}
-                  </a>
-                ))}
+              <nav ref={sectionNavRef} className="sd-section-nav" aria-label="Sections">
+                {sections.map(s => {
+                  const isActive = currentSection === s.id;
+                  return (
+                    <a
+                      key={s.id}
+                      ref={(el) => {
+                        if (el) sectionLinkRefs.current[s.id] = el;
+                        else delete sectionLinkRefs.current[s.id];
+                      }}
+                      href={`#${s.id}`}
+                      data-nav-id={s.id}
+                      aria-current={isActive ? 'true' : undefined}
+                      onClick={(e) => { e.preventDefault(); scrollToSection(s.id); }}
+                      className={`sd-section-nav-item${isActive ? ' is-active' : ''}`}
+                    >
+                      <span className="sd-section-nav-ico"><SectionNavIcon id={s.id} /></span>
+                      <span>{s.label}</span>
+                      {s.count > 0 && <span className="sd-section-nav-count">{s.count}</span>}
+                    </a>
+                  );
+                })}
               </nav>
               <div className="divide-y divide-gray-100 overflow-hidden rounded-b-2xl">
                 {sections.map(s => (
@@ -1106,21 +1369,50 @@ export default function ServiceDetail() {
             </div>
           </div>
 
-          {/* ── RIGHT: Sticky sidebar ── */}
+          {/* ── RIGHT: Sticky sidebar (BookingCard only) ── */}
           <div className="hidden lg:block lg:w-[320px] flex-shrink-0">
             <div className="sticky top-20 flex flex-col gap-5">
-              <BookingCard service={service} onBookNow={handleBookNow} bookingFee={bookingFee} bookingFeeBreakdown={bookingFeeBreakdown} compact={!heroInView} motionOK={motionOK}/>
-              <ProfileCard vendor={vendor} rating={rating} reviewCount={reviewCount} bookings={bookings}/>
-              <HostingerCard/>
+              <BookingCard
+                service={service}
+                vendor={vendor}
+                rating={rating}
+                onBookNow={handleBookNow}
+                bookingFee={bookingFee}
+                bookingFeeBreakdown={bookingFeeBreakdown}
+                compact={!heroInView}
+                motionOK={motionOK}
+              />
             </div>
           </div>
         </div>
+
+        {/* ── Mobile (< lg): dedicated full-screen 100dvh Booking Card ── */}
+        <MobileBookingScreen
+          sectionRef={mobileBookingRef}
+          service={service}
+          vendor={vendor}
+          rating={rating}
+          slotDays={previewSlotDays}
+          bookingFee={bookingFee}
+          bookingFeeBreakdown={bookingFeeBreakdown}
+          onBookNow={handleBookNow}
+        />
+
         <PoweredByMeeticulous />
       </div>
 
-      {/* ── Mobile: sticky bottom CTA bar ── */}
-      <div className="lg:hidden fixed bottom-0 inset-x-0 z-40 flex items-center gap-3 bg-white border-t border-gray-200 shadow-[0_-4px_20px_rgba(0,0,0,0.06)] px-4 py-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))]">
-        <div className="relative flex-1 min-w-0">
+      {/* ── Mobile: sticky bottom CTA bar (hides when 100dvh Booking Card enters view) ── */}
+      <div
+        aria-hidden={mobileBookingInView}
+        className={`sd-floating-bar${mobileBookingInView ? ' is-hidden' : ''} lg:hidden fixed bottom-0 inset-x-0 z-40 flex items-center gap-3 bg-white border-t border-gray-200 shadow-[0_-4px_20px_rgba(0,0,0,0.06)] px-4 py-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))]`}
+      >
+        <button
+          type="button"
+          onClick={scrollToMobileBooking}
+          tabIndex={mobileBookingInView ? -1 : undefined}
+          aria-label="Jump to full booking summary and price breakdown"
+          className="sd-floating-price-trigger"
+        >
           {service.price_on_request === true ? (
             <div className="text-base font-black text-gray-900 leading-none">Price on request</div>
           ) : service.price === 0 ? (
@@ -1135,10 +1427,14 @@ export default function ServiceDetail() {
               )}
             </>
           )}
-        </div>
-        <button onClick={handleBookNow}
-          className="flex-shrink-0 inline-flex items-center gap-2 rounded-full bg-maroon px-6 py-3 text-sm font-bold text-white transition-colors hover:bg-maroon-dark">
-          Book a Slot
+        </button>
+        <button
+          type="button"
+          onClick={handleBookNow}
+          tabIndex={mobileBookingInView ? -1 : undefined}
+          className="flex-shrink-0 inline-flex items-center gap-2 rounded-full bg-maroon px-6 py-3 text-sm font-bold text-white transition-colors hover:bg-maroon-dark"
+        >
+          Schedule It
           <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
         </button>
       </div>

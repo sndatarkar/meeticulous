@@ -18,8 +18,8 @@
 //
 // HONESTY (same rules as the CA/Lawyers pages): pricing mirrors the REAL two-plan
 // model from data/plans.js; the brief's "numbers strip" is rendered as a
-// verifiable trust strip (no fabricated counts); testimonials are clearly
-// labelled placeholders to be swapped for real quotes; JSON-LD carries NO
+// verifiable trust strip (no fabricated counts); testimonials are
+// real, consented Meeticulous hosts (data/testimonials.js); JSON-LD carries NO
 // self-serving aggregateRating. No investment-advice claims — this is a
 // scheduling/payment tool for the advisory work consultants already do.
 //
@@ -31,7 +31,7 @@ import { useState, useRef, useLayoutEffect, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
-  ArrowRight, Check, X, Plus, Star,
+  ArrowRight, Check, X, Plus,
   CalendarCheck, LayoutDashboard,
   Wallet, BellRing,
   Users,Landmark,
@@ -55,6 +55,7 @@ import OperatorCredit from '../../components/common/OperatorCredit';
 import PageGuides from '../../components/common/PageGuides';
 import PageByline from '../../components/common/PageByline';
 import ForFaqIntro from '../../components/common/ForFaqIntro';
+import { pickTestimonials } from '../../data/testimonials';
 
 const START = '/become-a-host';      // real host signup funnel
 const LOGIN = '/login?as=host'; // host login (Google-only door)
@@ -119,16 +120,8 @@ const METRICS = [
   { v: 'GST', l: 'Clear on fees', note: 'Meeticulous issues a GST invoice for its own platform fee; you invoice your own service.' },
 ];
 
-// Placeholder testimonials — swap for real consultant quotes when available.
-// Client quote + company identity. About the SOFTWARE's admin benefit only.
-const TESTIMONIALS = [
-  { quote: 'Prospects used to disappear in email threads trying to find a time. Now they book a paid discovery call from my link and it is confirmed — my calendar fills itself.', name: 'Arjun Kapoor', role: 'Founder', company: 'Northstar Advisory' },
-  { quote: 'Automatic WhatsApp reminders cut our no-shows sharply. Fewer wasted advisory hours across the whole team.', name: 'Meera Iyer', role: 'Managing Partner', company: 'Iyer Consulting Group' },
-  { quote: 'Collecting the retainer and session fee upfront over UPI, with a GST invoice every time, cleaned up our billing completely.', name: 'Sanjay Rao', role: 'Principal Consultant', company: 'Rao & Associates' },
-  { quote: 'Clients book strategy sessions without waiting for the office to reply. Setup took one evening.', name: 'Nandini Shah', role: 'Business Coach', company: 'Shah Growth Partners' },
-  { quote: 'One clear calendar for the whole practice means no two clients penciled into the same slot.', name: 'Vikram Nair', role: 'Director', company: 'Peak Strategy Labs' },
-  { quote: 'A professional booking page, 0% commission on Pro, and payments straight to the practice account.', name: 'Ritika Sen', role: 'Independent Consultant', company: 'Sen Advisory' },
-];
+// Real, consented hosts only (data/testimonials.js). Invented quotes removed 2026-12-10.
+const TESTIMONIALS = pickTestimonials(['Performance Marketeer', 'Salesforce Developer'], 6);
 
 // Before / after — the practice's day without vs with Meeticulous.
 const OLD_WAY = [
@@ -426,9 +419,6 @@ function TestimonialSlider() {
           <AnimatePresence mode="wait">
             <motion.blockquote key={i} {...fade} className="-mt-3 text-lg leading-relaxed text-white/90">{t.quote}</motion.blockquote>
           </AnimatePresence>
-          <div className="mt-6 flex items-center gap-0.5">
-            {[0, 1, 2, 3, 4].map((s) => <Star key={s} size={16} style={{ color: 'var(--ca-accent)', fill: 'var(--ca-accent)' }} />)}
-          </div>
           <span className="absolute bottom-6 right-8 text-[11px] font-bold uppercase tracking-[0.18em] text-white/40">Meeticulous</span>
         </div>
       </div>
@@ -732,10 +722,10 @@ export default function BusinessConsultants() {
         <div className="mx-auto max-w-6xl">
           <div className="mx-auto max-w-2xl text-center">
             <Reveal as="h2" className="font-heading text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">
-              Trusted by <span style={{ color: 'var(--ca-primary)' }}>consultants &amp; advisory firms</span> across India.
+              What hosts say about <span style={{ color: 'var(--ca-primary)' }}>Meeticulous.</span>
             </Reveal>
             <Reveal as="p" delay={0.08} className="mt-3 text-base text-neutral-500">
-              Hear how practices book more paid calls and cut the admin with Meeticulous.
+              Hear how hosts book more paid calls and cut the admin with Meeticulous.
             </Reveal>
           </div>
           <TestimonialSlider />
