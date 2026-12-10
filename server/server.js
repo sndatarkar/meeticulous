@@ -651,6 +651,10 @@ const SCHEDULED_JOBS = [
   { name: 'booking-reconcile', min: Number(process.env.BOOKING_RECONCILE_INTERVAL_MIN || 15), run: async () => { const r = await bookingPaymentReconciler.reconcile(); if (r.healed > 0) console.log(`Booking reconciler: confirmed ${r.healed} paid bookings (of ${r.checked} checked)`); } },
   { name: 'confirmation-reconcile', min: Number(process.env.CONFIRMATION_RECONCILE_INTERVAL_MIN || 15), run: async () => { const r = await confirmationReconciler.reconcile(); if (r.healed > 0) console.log(`Confirmation reconciler: re-drove ${r.healed} unconfirmed bookings (of ${r.checked} checked)`); } },
   { name: 'payout-reconcile', min: Number(process.env.PAYOUT_RECONCILE_INTERVAL_MIN || 15), run: async () => { const r = await payoutReconciler.reconcile(); if (r.created || r.finalized) console.log(`Payout reconciler (${r.mode}): created ${r.created || 0}, finalized ${r.finalized || 0}`); } },
+  // Every "calendar connected" host must hold a refresh token Google accepts — flags
+  // dead ones (in-app reconnect nudge + one admin alert) before a guest books them.
+  // Idempotent: a host is only flipped/nudged once. 2026-12-10 incident fix.
+  { name: 'google-token-health', min: 24 * 60, retryOnError: true, run: async () => { const r = await require('./services/googleCalendarHealth').checkHostTokens(); if (r.broken) console.log(`Google token health: ${r.broken}/${r.checked} host(s) disconnected`); } },
   { name: 'payout-holiday-notice', min: 24 * 60, run: async () => { const r = await payoutHolidayNotice.run(); if (r.notified) console.log(`Payout holiday notice: ${r.notified} host(s) for ${r.holiday}`); } },
   { name: 'referral-release', min: 60, run: async () => { const r = await referralService.releaseDue(); if (r.released || r.clawed) console.log(`Referral release: +${r.released} rewarded, ${r.clawed} clawed back`); } },
   { name: 'rate-limit-cleanup', min: 60, retryOnError: true, run: async () => { const n = await cleanupRateLimitHits(); if (n > 0) console.log(`Rate-limit store: pruned ${n} expired rows`); } },

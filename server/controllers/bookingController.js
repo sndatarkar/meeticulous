@@ -2,6 +2,7 @@ const { supabaseAdmin } = require("../config/supabase");
 const { safeError } = require('../utils/httpError');
 const { adminAlert } = require('../utils/adminAlert');
 const { createCalendarEvent, updateCalendarEvent, deleteCalendarEvent } = require("../config/google");
+const { whyNoCalendar, isAuthError, reportMissingMeetLink } = require("../services/googleCalendarHealth");
 const featureFlags = require("../services/featureFlags");
 const sendEmail = require("../utils/sendEmail");
 const NotificationEngine = require("../services/notificationEngine");
@@ -131,7 +132,12 @@ const bookingEmailData = ({ serviceTitle, hostName, hostPhone, guestName, schedu
   const dashboard = `${process.env.CLIENT_URL || "https://meeticulous.com"}/dashboard`;
   // Online → Meet link (or dashboard). Offline → the host's map link (or dashboard).
   const link = online ? (actionLink || dashboard) : (mapLink || dashboard);
-  const where = online ? "Online" : (hostLocation || (mapLink ? "In person" : ""));
+  // Online with a Meet link → put the link itself in the "Where" row: the
+  // confirmation templates have no Join button, so this is the only place the
+  // guest/host would see it in our email (mail clients auto-link the URL).
+  const where = online
+    ? (actionLink ? `Google Meet: ${actionLink}` : "Online")
+    : (hostLocation || (mapLink ? "In person" : ""));
   return {
     service_name: serviceTitle || "Service",
     vendor_name: hostName || "Host",
@@ -585,14 +591,14 @@ const createBooking = async (req, res) => {
     // longer available" bug) and to avoid orphan events from abandoned checkouts.
     let meetingLink = "";
     let googleEventId = null;
+    let noLinkReason = null; // set → reported loudly after the insert (never silent)
     const isOnline = service.meeting_mode !== "offline";
-    if (
+    const wantsCalendar =
       isOnline &&
       pricing.customerTotal === 0 &&
-      host.google_calendar_connected &&
-      host.google_refresh_token &&
-      (await featureFlags.isFeatureEnabled("google_calendar"))
-    ) {
+      (await featureFlags.isFeatureEnabled("google_calendar"));
+    if (wantsCalendar) noLinkReason = whyNoCalendar(host);
+    if (wantsCalendar && !noLinkReason) {
       try {
         const startTime = new Date(scheduled_at);
         const endTime = new Date(
@@ -618,8 +624,10 @@ const createBooking = async (req, res) => {
         );
         meetingLink = event.meetLink || "";
         googleEventId = event.eventId || null;
+        if (!meetingLink) noLinkReason = "no_meet_link_returned";
       } catch (calError) {
         console.error("Google Calendar error:", calError.message);
+        noLinkReason = isAuthError(calError) ? "google_auth_error" : `google_error: ${calError.message}`;
       }
     }
 
@@ -766,6 +774,9 @@ const createBooking = async (req, res) => {
       }
       googleEventId = null;
     }
+    if (!bookingResult.error && noLinkReason) {
+      await reportMissingMeetLink({ bookingId: bookingResult.data?.id, host, reason: noLinkReason });
+    }
 
     // Concurrency backstop: the v2.5 exclusion constraint rejects a racing
     // insert that passed the application-level check microseconds earlier.
@@ -851,7 +862,9 @@ const createBooking = async (req, res) => {
         const emailData = bookingEmailData({
           serviceTitle: service.title, hostName: host.name, hostPhone: host.phone,
           guestName: guest_name, scheduledAt: scheduled_at, tz: hostTimezone,
-          bookingId: booking.id, online: !!meetingLink,
+          // Online-ness comes from the service, not from whether a link was made:
+          // `!!meetingLink` rendered a link-less online booking as the host's city.
+          bookingId: booking.id, online: isOnline, actionLink: meetingLink,
           mapLink: host.map_link, hostLocation: host.location,
           durationMin: service.duration,
         });

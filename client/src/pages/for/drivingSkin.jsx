@@ -266,7 +266,7 @@ export default function DrivingSections({ data, wrap, Counter, icons, routeStart
       {/* ════════ TESTIMONIALS — signboards on posts ════════ */}
       <section className="px-5 py-20 sm:px-8 lg:py-28">
         <div className={`mx-auto ${wrap}`}>
-          <SectionHead title="Fewer calls," accent="more lessons." lead="What driving-school owners say." oneLine />
+          <SectionHead title="Fewer calls," accent="more lessons." lead="What hosts say." oneLine />
           <div className="mt-12 grid gap-8 md:grid-cols-3 md:gap-6">
             {testimonials.map((t, i) => (
               <Reveal key={t.name} delay={i * 0.06} className="flex flex-col items-center">

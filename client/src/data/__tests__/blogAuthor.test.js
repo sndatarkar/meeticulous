@@ -31,4 +31,24 @@ describe('blogAuthor', () => {
     expect(person['@id']).toBe('https://meeticulous.com/blog/y#author');
     expect(person.sameAs).toBeUndefined();
   });
+
+  it('"A & B" → two Persons: founder entity + host co-author linked to her own page', () => {
+    const both = blogAuthor('Shubham Datarkar & Aastha Nikhare');
+    expect(both).toHaveLength(2);
+    expect(both[0]).toBe(AUTHOR);
+    expect(both[1]).toEqual({ id: 'https://meeticulous.com/aastha-nikhare#person', name: 'Aastha Nikhare', url: 'https://meeticulous.com/aastha-nikhare' });
+  });
+
+  it('co-authored BlogPosting author is an array of both Person refs, each with a Person node', () => {
+    const g = articleGraphJsonLd({ url: 'https://meeticulous.com/blog/z', headline: 'Z', author: blogAuthor('Shubham Datarkar & Aastha Nikhare') })['@graph'];
+    const post = g.find((n) => n['@type'] === 'BlogPosting');
+    expect(post.author).toEqual([
+      { '@id': 'https://meeticulous.com/sndatarkar#person' },
+      { '@id': 'https://meeticulous.com/aastha-nikhare#person' },
+    ]);
+    const people = g.filter((n) => n['@type'] === 'Person');
+    expect(people.map((p) => p.name)).toEqual(['Shubham Datarkar', 'Aastha Nikhare']);
+    expect(people[1].url).toBe('https://meeticulous.com/aastha-nikhare');
+    expect(people[1].sameAs).toBeUndefined();
+  });
 });

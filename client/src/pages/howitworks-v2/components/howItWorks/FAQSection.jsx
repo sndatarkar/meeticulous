@@ -16,7 +16,8 @@ const iconMap = [
     Smartphone
 ];
 
-const FAQSection = () => {
+// `byline`: the page's <PageByline inline />, shown under the heading.
+const FAQSection = ({ byline = null }) => {
     // Only one question open at a time; -1 means none open.
     const [openIndex, setOpenIndex] = useState(0);
 
@@ -29,6 +30,7 @@ const FAQSection = () => {
             <div className="container">
                 <div className="section-head">
                     <h2 className="section-title">Everything you need to know</h2>
+                    {byline}
                 </div>
 
                 <div className="faq-list">
