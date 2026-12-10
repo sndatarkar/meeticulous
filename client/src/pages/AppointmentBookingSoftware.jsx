@@ -250,7 +250,7 @@ export default function AppointmentBookingSoftware() {
   return (
     <div className="overflow-x-clip bg-white">
       <Seo
-        title="Appointment Booking Software for Clinics, Salons & Consultants | Meeticulous"
+        title="Appointment Booking Software for Clinics & Salons | Meeticulous"
         description="Appointment booking software for Indian doctors, salons, spas, gyms, tutors and consultants. Online scheduling, upfront UPI payments and WhatsApp reminders in one link. Free to start."
         keywords="appointment booking software, online appointment booking software, free appointment booking software, doctor appointment booking software, salon appointment booking software, best appointment booking software"
         canonical={CANONICAL}

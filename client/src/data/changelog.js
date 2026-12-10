@@ -86,6 +86,7 @@ export const RELEASES = [
     version: '1.3.0',
     date: 'Nov 11, 2026',
     title: 'Meet Tithi, a mobile home screen and warmer emails',
+    seoTitle: 'Meeticulous v1.3.0 — Meet Tithi and a mobile home screen',
     tags: ['New', 'Improved', 'Security'],
     points: [
       'Meet Tithi, your Chief of Staff — in-thread help that answers questions, handles reschedules and cancellations, and loops in a human the moment she can’t.',

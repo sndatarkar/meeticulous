@@ -1,5 +1,5 @@
 import { describe, test, expect } from 'vitest';
-import { resolveServiceSeo, resolveProfileSeo, profileTabSeo, resolveBlogSeo, serviceGraphJsonLd, profileGraphJsonLd, productGraphJsonLd, articleGraphJsonLd, professionGraphJsonLd, comparisonGraphJsonLd, toolAppJsonLd, definedTermSetJsonLd, glossaryTermJsonLd, cityForSeo } from '../seo';
+import { resolveServiceSeo, resolveProfileSeo, profileTabSeo, resolveBlogSeo, serviceGraphJsonLd, profileGraphJsonLd, productGraphJsonLd, articleGraphJsonLd, professionGraphJsonLd, comparisonGraphJsonLd, toolAppJsonLd, definedTermSetJsonLd, glossaryTermJsonLd, cityForSeo, trimMeta, clipTitle } from '../seo';
 
 // Pull a graph member by @type (the graph order is an implementation detail).
 const node = (ld, type) => ld['@graph'].find((n) => n['@type'] === type);
@@ -565,5 +565,23 @@ describe('profileTabSeo (mirrors server resolveProfileTabMeta)', () => {
   });
   test('unknown tab adds nothing', () => {
     expect(profileTabSeo({ tab: 'services', host: { name: 'Jane', username: 'jane' } })).toEqual({});
+  });
+});
+
+describe('trimMeta / clipTitle', () => {
+  const long = 'UPI (Unified Payments Interface) is India\'s instant, bank-to-bank payment system used by apps like PhonePe, Google Pay and Paytm. For a booking business it means guests pay in seconds.';
+  test('trims at a sentence boundary within 155 chars', () => {
+    const out = trimMeta(long);
+    expect(out.length).toBeLessThanOrEqual(155);
+    expect(out.endsWith('Paytm.')).toBe(true);
+  });
+  test('single long sentence cuts at a word with an ellipsis', () => {
+    const out = trimMeta('word '.repeat(60).trim());
+    expect(out.length).toBeLessThanOrEqual(155);
+    expect(out).toMatch(/word…$/);
+  });
+  test('short text unchanged; clipTitle caps at 65', () => {
+    expect(trimMeta('Short one.')).toBe('Short one.');
+    expect(clipTitle('x '.repeat(50)).length).toBeLessThanOrEqual(65);
   });
 });

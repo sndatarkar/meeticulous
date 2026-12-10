@@ -6,7 +6,7 @@ product_area: availability
 
 # Availability and Google Calendar
 
-You control exactly when you can be booked.
+You control exactly when you can be booked. Set weekly hours, buffers and blocked dates, and connect Google Calendar to hide your busy times.
 
 ## Set your working hours
 
