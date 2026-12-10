@@ -10,7 +10,8 @@ import Seo from "../components/common/Seo";
 import PricingCards from "../components/pricing/PricingCards";
 import { HERO_FACES } from "../components/home/images";
 import { TESTIMONIALS } from "../data/testimonials";
-import { SITE_URL } from "../utils/seo";
+import { SITE_URL, marketingEntityJsonLd } from "../utils/seo";
+import PageByline from "../components/common/PageByline";
 import { ogCard } from "../config/ogImages";
 
 // /appointment-booking-software — SEO/AEO/GEO landing targeting the head term
@@ -259,7 +260,7 @@ export default function AppointmentBookingSoftware() {
         ogTitle="Appointment Booking Software that books, bills and reminds for you"
         ogDescription="One link for scheduling, payments and reminders — free to start. Built for professionals in India."
         image={ogCard("home")}
-        jsonLd={JSON_LD}
+        jsonLd={[...JSON_LD, marketingEntityJsonLd("/appointment-booking-software")]}
       />
 
       {/* ── Hero (two-column, tinted, decorative) ────────────── */}
@@ -559,6 +560,8 @@ export default function AppointmentBookingSoftware() {
           </p>
         </div>
       </section>
+
+      <PageByline className="" />
 
       {/* ── FAQ (AEO) ────────────────────────────────────────── */}
       <section className="px-5 py-16 sm:px-8 lg:py-24">
