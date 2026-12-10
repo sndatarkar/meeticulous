@@ -24,7 +24,7 @@ const FACTS = [
   ["Founded", "2026"],
   ["Headquarters", "Nagpur, Maharashtra, India"],
   ["Category", "Appointment scheduling & payments (SaaS)"],
-  ["Model", "Pro is a flat subscription with 0% Meeticulous platform commission on appointments (4% on products, courses and memberships); Starter is free with a 9% commission"],
+  ["Model", "Pro is a flat subscription with 0% Meeticulous platform commission on appointments (4% on products, courses and memberships); Starter is free with a 9% commission on appointments (12% on products, courses and memberships)"],
   ["Payments", "UPI, cards, net banking & wallets via Razorpay"],
 ];
 
