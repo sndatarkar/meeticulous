@@ -575,6 +575,12 @@ describe('profileTabSeo (mirrors server resolveProfileTabMeta)', () => {
 });
 
 describe('trimMeta / clipTitle', () => {
+  it('keeps decimals and abbreviations intact', () => {
+    expect(trimMeta('Costs ₹99.92 per month.')).toBe('Costs ₹99.92 per month.');
+    expect(trimMeta('Apps, e.g. GPay, work. Fine.')).toBe('Apps, e.g. GPay, work. Fine.');
+    const long = `Pro costs ₹99.92 a month. ${'Extra words here. '.repeat(12)}`;
+    expect(trimMeta(long).startsWith('Pro costs ₹99.92 a month.')).toBe(true);
+  });
   const long = 'UPI (Unified Payments Interface) is India\'s instant, bank-to-bank payment system used by apps like PhonePe, Google Pay and Paytm. For a booking business it means guests pay in seconds.';
   test('trims at a sentence boundary within 155 chars', () => {
     const out = trimMeta(long);

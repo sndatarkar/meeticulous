@@ -29,11 +29,11 @@ export default function Agents() {
         description="Pal books, Rupy collects payments, Ankur follows up on WhatsApp and Tara reads your numbers. Watch the four Meeticulous agents claim the page."
         canonical={`${SITE_URL}/agents`}
         jsonLd={[
-          collectionPageJsonLd({
+          { ...collectionPageJsonLd({
             name: 'Meet the Meeticulous Agents',
             description: 'Pal books, Rupy collects payments, Ankur follows up on WhatsApp and Tara reads your numbers.',
             url: '/agents',
-          }),
+          }), '@type': 'WebPage' },
           breadcrumbJsonLd({ items: [{ name: 'Home', path: '/' }, { name: 'Agents', path: '/agents' }] }),
         ]}
       />
