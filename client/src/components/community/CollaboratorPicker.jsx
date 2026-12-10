@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { X } from 'lucide-react';
 import { searchMentions } from '../../services/communityApi';
+import { Avatar } from './AuthorChip';
 
 const MAX = 2;
 
@@ -39,10 +40,13 @@ export default function CollaboratorPicker({ value = [], onChange, selfId = null
       {value.length > 0 && (
         <div className="flex flex-wrap gap-2">
           {value.map((c) => (
-            <span key={c.id} className="mt-tag mt-tag--selected gap-1">
-              {c.name}
-              <button type="button" aria-label={`Remove ${c.name}`} onClick={() => remove(c.id)} className="inline-flex">
-                <X size={14} aria-hidden="true" />
+            // Person chip: face + name, as the post will credit them. The whole remove
+            // button is the right end of the chip (a 14px icon alone was too small to hit).
+            <span key={c.id} className="mt-collab-chip">
+              <Avatar author={{ display_name: c.name, avatar_url: c.avatar_url, role: 'host' }} size="s" />
+              <span className="min-w-0 truncate">{c.name}</span>
+              <button type="button" aria-label={`Remove ${c.name}`} onClick={() => remove(c.id)} className="mt-collab-chip__x">
+                <X size={14} strokeWidth={2.5} aria-hidden="true" />
               </button>
             </span>
           ))}
@@ -54,14 +58,19 @@ export default function CollaboratorPicker({ value = [], onChange, selfId = null
         <>
           <div className="mt-input">
             <input type="search" aria-label="Search members" placeholder="Search for members"
+              enterKeyHint="search" autoCapitalize="none" autoCorrect="off"
               value={q} onChange={(e) => setQ(e.target.value)} />
           </div>
           {results.length > 0 && (
-            <ul className="mt-menu" role="listbox" style={{ position: 'static' }}>
+            <ul className="mt-collab-results" aria-label="Members">
               {results.map((m) => (
                 <li key={m.id}>
-                  <button type="button" className="mt-menu__item w-full text-left" onClick={() => add(m)}>
-                    {m.name}{m.username ? ` @${m.username}` : ''}
+                  <button type="button" className="mt-collab-results__row" onClick={() => add(m)}>
+                    <Avatar author={{ display_name: m.name, avatar_url: m.avatar_url, role: 'host' }} size="s" />
+                    <span className="min-w-0">
+                      <span className="block truncate font-semibold text-ink">{m.name}</span>
+                      {m.username && <span className="block truncate text-[13px] text-muted">@{m.username}</span>}
+                    </span>
                   </button>
                 </li>
               ))}

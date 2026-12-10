@@ -439,7 +439,6 @@
     "colour": 1
   },
   "pages/AppointmentBookingSoftware.jsx": {
-    "offPalette": 2,
     "radius": 9,
     "shadow": 7,
     "lowContrast": 1
@@ -572,7 +571,6 @@
   },
   "pages/InviteLanding.jsx": {
     "colour": 4,
-    "offPalette": 2,
     "radius": 7,
     "shadow": 9
   },
@@ -1162,7 +1160,7 @@
   },
   "pages/for/CharteredAccountants.jsx": {
     "colour": 13,
-    "offPalette": 40,
+    "offPalette": 39,
     "radius": 18,
     "shadow": 9
   },
@@ -1173,7 +1171,7 @@
     "shadow": 8
   },
   "pages/for/Dermatologists.jsx": {
-    "colour": 18,
+    "colour": 16,
     "offPalette": 29,
     "radius": 7,
     "shadow": 4
@@ -1239,14 +1237,12 @@
   },
   "pages/for/ProfessionLanding.jsx": {
     "colour": 1,
-    "offPalette": 2,
     "radius": 9,
     "shadow": 7,
     "lowContrast": 3
   },
   "pages/for/ProfessionLandingV2.jsx": {
     "colour": 5,
-    "offPalette": 2,
     "radius": 11,
     "shadow": 3,
     "lowContrast": 2
@@ -1264,7 +1260,7 @@
     "shadow": 5
   },
   "pages/for/SportsTurf.jsx": {
-    "colour": 80,
+    "colour": 76,
     "radius": 11,
     "shadow": 8,
     "lowContrast": 2

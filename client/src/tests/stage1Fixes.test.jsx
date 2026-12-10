@@ -26,7 +26,7 @@ describe('Stage 1 UI fixes', () => {
     );
     const ldScripts = Array.from(document.querySelectorAll('script[type="application/ld+json"]'));
     const productSchema = ldScripts
-      .map((s) => { try { return JSON.parse(s.textContent || '{}'); } catch { return null; } })
+      .flatMap((s) => { try { return [JSON.parse(s.textContent || '{}')].flat(); } catch { return []; } })
       .find((o) => o && o['@type'] === 'Product');
     expect(productSchema).toBeTruthy();
     const prices = productSchema.offers.map((o) => o.price);

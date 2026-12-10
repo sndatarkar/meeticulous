@@ -18,8 +18,8 @@
 // descriptive aria-label — drop real photography in later without touching layout.
 //
 // HONESTY (medical): scheduling + payment tool, not a medical-records or advice
-// product. No treatment/outcome claims; testimonials are labelled placeholders from
-// clinic STAFF about admin, never patients about treatment; trust facts emphasise
+// product. No treatment/outcome claims; testimonials are
+// real, consented Meeticulous hosts (data/testimonials.js), never patients about treatment; trust facts emphasise
 // payment security + India data residency + DPDP; JSON-LD has NO aggregateRating.
 //
 // A11Y: single <h1>, ordered headings, real <button>/<a>, aria-labels on the
@@ -33,7 +33,7 @@ import IconArt from '../../components/common/IconArt';
 import { Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
-  ArrowRight, Check, X, Plus, Star,
+  ArrowRight, Check, X, Plus,
   CalendarCheck, LayoutDashboard, BellRing, HeartPulse,
   Landmark,
   Stethoscope, Thermometer, ClipboardCheck, Syringe, Video,
@@ -53,6 +53,7 @@ import OperatorCredit from '../../components/common/OperatorCredit';
 import PageGuides from '../../components/common/PageGuides';
 import PageByline from '../../components/common/PageByline';
 import ForFaqIntro from '../../components/common/ForFaqIntro';
+import { pickTestimonials } from '../../data/testimonials';
 
 const START = '/become-a-host';      // real host signup funnel
 const START_PRO = '/become-a-host?plan=premium'; // Go Pro carries plan intent (B9)
@@ -107,12 +108,8 @@ const METRICS = [
   { v: 'GST', l: 'Clear on fees', note: 'Meeticulous issues a GST invoice for its own platform fee; you invoice your own service.' },
 ];
 
-// Placeholder testimonials — clinic STAFF about admin, never patients about treatment.
-const TESTIMONIALS = [
-  { quote: 'Our reception was buried in calls all day. Patients now book consultations on our link and it is confirmed — the desk is calm, and our no-shows have dropped noticeably across the week.', name: 'Dr. Ramesh Gupta', role: 'General Physician', company: 'CityCare Clinic, Jaipur' },
-  { quote: 'Automatic reminders cut our missed appointments sharply. Fewer empty slots for the doctors.', name: 'Sneha Patil', role: 'Clinic Manager', company: 'Wellness Clinic, Nagpur' },
-  { quote: 'Collecting the consultation fee upfront, with a GST invoice each time, cleaned up our billing.', name: 'Dr. Kavita Rao', role: 'General Physician', company: 'FamilyCare, Bengaluru' },
-];
+// Real, consented hosts only (data/testimonials.js). Invented quotes removed 2026-12-10.
+const TESTIMONIALS = pickTestimonials(['Physiotherapist'], 3);
 
 // Old → new transformation rows.
 const TRANSFORM = [
@@ -136,7 +133,7 @@ const FAQ = [
   { q: 'Can patients book consultations online?', a: 'Yes. A patient opens your booking link, chooses a service such as a general consultation or health check-up, picks a convenient time and confirms — no calls or waiting for the desk to reply.' },
   { q: 'Can I offer online (tele-medicine) consultations?', a: 'Yes. Offer online consults with automatic Google Meet links, or mark a service as in-clinic — or both. The patient picks the mode that suits them.' },
   { q: 'Can I collect the consultation fee online?', a: 'Yes. Collect the fee upfront through Razorpay — UPI, cards or netbanking — before the appointment.' },
-  { q: 'Can I manage multiple doctors and services?', a: 'Yes. Create as many services as you need — consultation, health check-up, chronic care, vaccination — each with its own duration, fee and availability, and manage every appointment from one clinic calendar.' },
+  { q: 'Can I manage multiple doctors and services?', a: 'Not in parallel yet. Meeticulous is built for one bookable calendar per account: services on one account share a single calendar, so two doctors cannot be booked for the same slot, and bookings are not assigned to a team member. You can create as many services as you need — consultation, health check-up, chronic care, vaccination — each with its own duration, fee and availability. Until team scheduling ships, each doctor can run their own account and booking link.' },
   { q: 'Is our clinic and patient information kept private?', a: 'Meeticulous stores appointment and contact details for booking only — it is not a medical-records system. Your data is encrypted in transit and at rest, and the platform operates under India’s DPDP Act 2023.' },
   { q: 'Do we need any technical setup?', a: 'No. Setup takes minutes and needs no technical skills. You add your services and clinic hours, and your booking page is ready to share — your patients need nothing more than the link.' },
   { q: 'Is there a free plan?', a: 'Yes. The Starter plan is free forever — an online booking page, unlimited services and bookings, UPI payments, and 24-hour and 1-hour reminders — with a 9% commission per paid appointment. Pro takes appointment commission to 0% and adds WhatsApp automation and growth tools.' },
@@ -446,7 +443,7 @@ export default function GeneralPhysicians() {
         <div className="mx-auto max-w-6xl">
           <div className="mx-auto max-w-2xl text-center">
             <Reveal as="h2" className="font-heading text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">
-              Clinics that swapped the <span style={{ color: 'var(--ca-ink)' }}>ringing phone for a link.</span>
+              Hosts who swapped the <span style={{ color: 'var(--ca-ink)' }}>ringing phone for a link.</span>
             </Reveal>
           </div>
           <div className="mt-12 grid gap-5 lg:grid-cols-[1.3fr_1fr]">
@@ -454,7 +451,6 @@ export default function GeneralPhysicians() {
             <Reveal>
               <figure className="flex h-full flex-col justify-between rounded-[18px] p-8 text-white" style={{ background: 'var(--ca-primary)' }}>
                 <div>
-                  <div className="flex gap-0.5">{[0, 1, 2, 3, 4].map((s) => <Star key={s} size={18} className="fill-white text-white" />)}</div>
                   <blockquote className="mt-5 font-heading text-xl font-semibold leading-snug sm:text-2xl">&ldquo;{TESTIMONIALS[0].quote}&rdquo;</blockquote>
                 </div>
                 <figcaption className="mt-8 flex items-center gap-3 border-t border-white/20 pt-5">

@@ -7,7 +7,8 @@ import AuthMobilePattern from '../components/auth/AuthMobilePattern';
 import Seo from '../components/common/Seo';
 import ContinueWithLinkedIn, { useLinkedinEnabled } from '../components/ContinueWithLinkedIn';
 import { ogCard } from '../config/ogImages';
-import { SITE_URL, faqJsonLd } from '../utils/seo';
+import { SITE_URL, faqJsonLd, marketingEntityJsonLd } from '../utils/seo';
+import PageByline from '../components/common/PageByline';
 import { PREMIUM_PLAN, STARTER_COMMISSION_PCT, PRO_COMMISSION_PCT, PLATFORM_FEE_INR, PLATFORM_FEE_FLOOR_INR } from '../data/plans';
 import { peekHeroSlug } from '../utils/heroSlug';
 import { savePlanIntent } from '../utils/planIntent';
@@ -81,7 +82,7 @@ const BecomeAHost = () => {
         description="Start taking bookings in minutes. Create your Meeticulous host page, publish services, and get paid — sign up free with Google."
         canonical={`${SITE_URL}/become-a-host`}
         image={ogCard('become-a-host', 'png')}
-        jsonLd={faqJsonLd({ faqs: HOST_FAQS })}
+        jsonLd={[faqJsonLd({ faqs: HOST_FAQS }), marketingEntityJsonLd('/become-a-host')]}
       />
       {/* ── LEFT · crimson brand-art panel (lg+ only) ──────────────────────────── */}
       <AuthBrandPanel />
@@ -237,7 +238,9 @@ const HostPitch = () => (
         </p>
       </section>
 
-      <section aria-labelledby="host-faq" className="mt-16">
+      <PageByline inline className="mt-16" />
+
+      <section aria-labelledby="host-faq" className="mt-8">
         <h2 id="host-faq" className="font-display text-2xl font-extrabold tracking-tight text-maroon sm:text-3xl">Questions hosts ask</h2>
         <div className="mt-8 space-y-6">
           {HOST_FAQS.map((f) => (

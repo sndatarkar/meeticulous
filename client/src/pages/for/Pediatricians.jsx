@@ -15,7 +15,8 @@
 // IMAGES: intentional EMPTY ImgSlot placeholders with descriptive aria-label.
 //
 // HONESTY (medical): scheduling + payment tool, not a medical-records or advice
-// product. No treatment/outcome claims; testimonials are labelled placeholders;
+// product. No treatment/outcome claims; testimonials are
+// real, consented Meeticulous hosts (data/testimonials.js);
 // trust facts emphasise payment security + India data residency + DPDP; JSON-LD has
 // NO aggregateRating.
 //
@@ -50,6 +51,7 @@ import OperatorCredit from '../../components/common/OperatorCredit';
 import PageGuides from '../../components/common/PageGuides';
 import PageByline from '../../components/common/PageByline';
 import ForFaqIntro from '../../components/common/ForFaqIntro';
+import { pickTestimonials } from '../../data/testimonials';
 
 const START = '/become-a-host';
 const START_PRO = '/become-a-host?plan=premium'; // Go Pro carries plan intent (B9)
@@ -100,12 +102,8 @@ const METRICS = [
   { v: 'GST', l: 'Clear on fees' },
 ];
 
-const TESTIMONIALS = [
-  { quote: 'Parents used to call the clinic all through the day. Now they book on our link and it is confirmed — reception is calm and our no-shows have dropped.', name: 'Dr. Anil Kumar', role: 'Paediatrician', company: 'Little Steps Clinic, Bengaluru' },
-  { quote: 'The vaccination reminders alone have been worth it — far fewer families forgetting the next shot.', name: 'Deepa Menon', role: 'Clinic Manager', company: 'Sunshine Kids, Kochi' },
-  { quote: 'As a parent, booking my son’s check-up in a minute instead of calling during work was a relief.', name: 'Ravi Sharma', role: 'Parent', company: 'Pune' },
-  { quote: 'Collecting the consultation fee upfront, with a GST invoice each time, cleaned up our billing.', name: 'Dr. Sunita Rao', role: 'Paediatrician', company: 'CarePlus Children’s Clinic, Delhi' },
-];
+// Real, consented hosts only (data/testimonials.js). Invented quotes removed 2026-12-10.
+const TESTIMONIALS = pickTestimonials(['Physiotherapist'], 4);
 
 const OLD_WAY = ['Parents call to book', 'Missed vaccination follow-ups', 'Fees chased at the desk', 'A paper appointment register', 'Double-booked slots'];
 const NEW_WAY = ['A booking link parents use in a minute', 'Automatic vaccination reminders', 'Fees paid upfront over UPI', 'One calm, synced clinic calendar', 'Conflict-free slots, always accurate'];
@@ -420,7 +418,7 @@ export default function Pediatricians() {
         <div className="mx-auto max-w-3xl">
           <div className="text-center">
             <Reveal as="h2" className="font-heading text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">
-              Loved by clinics <span style={{ color: 'var(--ca-ink)' }}>and parents alike.</span>
+              What hosts say <span style={{ color: 'var(--ca-ink)' }}>about Meeticulous.</span>
             </Reveal>
           </div>
           <div className="mt-12 flex flex-col gap-6">

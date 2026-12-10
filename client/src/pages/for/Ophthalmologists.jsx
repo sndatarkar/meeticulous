@@ -26,8 +26,8 @@
 // IMAGES: intentional EMPTY ImgSlot placeholders with descriptive aria-label.
 //
 // HONESTY (medical): scheduling + payment tool, not a medical-records or advice
-// product. No treatment/outcome claims; testimonials are labelled placeholders
-// from clinic STAFF about ADMIN relief (no-shows, front-desk load, billing) —
+// product. No treatment/outcome claims; testimonials are
+// real, consented Meeticulous hosts (data/testimonials.js) —
 // never patients about treatment; trust facts emphasise payment security + India
 // data residency + DPDP; JSON-LD has NO aggregateRating.
 //
@@ -42,7 +42,7 @@ import IconArt from '../../components/common/IconArt';
 import { Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
-  ArrowRight, Check, X, Plus, Star,
+  ArrowRight, Check, X, Plus,
   Eye, Glasses, Focus, Activity, ScanLine, Video,
   CalendarCheck, Wallet, BellRing,
   Lock, Landmark, ShieldCheck, BadgePercent,
@@ -61,6 +61,7 @@ import OperatorCredit from '../../components/common/OperatorCredit';
 import PageGuides from '../../components/common/PageGuides';
 import PageByline from '../../components/common/PageByline';
 import ForFaqIntro from '../../components/common/ForFaqIntro';
+import { pickTestimonials } from '../../data/testimonials';
 
 const START = '/become-a-host';      // real host signup funnel
 const START_PRO = '/become-a-host?plan=premium'; // Go Pro carries plan intent (B9)
@@ -115,12 +116,8 @@ const METRICS = [
   { v: 'GST', l: 'Clear on fees' },
 ];
 
-// Placeholder testimonials — clinic STAFF about admin, never patients about treatment.
-const TESTIMONIALS = [
-  { quote: 'Our reception was overwhelmed with calls for eye exams. Patients now book on our link and it is confirmed — the desk is calm, and our no-shows have dropped noticeably.', name: 'Dr. Vikram Shah', role: 'Ophthalmologist', company: 'Clear Vision Eye Clinic, Ahmedabad' },
-  { quote: 'Automatic reminders cut our missed appointments sharply. Fewer empty slots across the week.', name: 'Priya Menon', role: 'Clinic Manager', company: 'InSight Eye Care, Bengaluru' },
-  { quote: 'Collecting the consultation fee upfront, with a GST invoice each time, cleaned up our billing.', name: 'Dr. Anil Rao', role: 'Eye Surgeon', company: 'Netra Eye Hospital, Hyderabad' },
-];
+// Real, consented hosts only (data/testimonials.js). Invented quotes removed 2026-12-10.
+const TESTIMONIALS = pickTestimonials(['Physiotherapist'], 3);
 
 // Two-card comparison — matched rows.
 const COMPARE = {
@@ -159,7 +156,7 @@ const FAQ = [
   { q: 'Can patients book eye exams online?', a: 'Yes. A patient opens your booking link, chooses a service such as an eye exam or cataract consultation, picks a convenient time and confirms — no calls or waiting for the desk to reply.' },
   { q: 'Can I offer online eye consultations?', a: 'Yes. Offer online consults with automatic Google Meet links for follow-ups, or mark a service as in-clinic — or both. The patient picks the mode that suits them.' },
   { q: 'Can I collect the consultation fee online?', a: 'Yes. Collect the fee upfront through Razorpay — UPI, cards or netbanking — before the appointment.' },
-  { q: 'Can I manage multiple doctors and services?', a: 'Yes. Create as many services as you need — eye exam, refraction, cataract, LASIK, retina care — each with its own duration, fee and availability, and manage every appointment from one clinic calendar.' },
+  { q: 'Can I manage multiple doctors and services?', a: 'Not in parallel yet. Meeticulous is built for one bookable calendar per account: services on one account share a single calendar, so two doctors cannot be booked for the same slot, and bookings are not assigned to a team member. You can create as many services as you need — eye exam, refraction, cataract, LASIK, retina care — each with its own duration, fee and availability. Until team scheduling ships, each doctor can run their own account and booking link.' },
   { q: 'Is our clinic and patient information kept private?', a: 'Meeticulous stores appointment and contact details for booking only — it is not a medical-records system. Your data is encrypted in transit and at rest, and the platform operates under India’s DPDP Act 2023.' },
   { q: 'Do we need any technical setup?', a: 'No. Setup takes minutes and needs no technical skills. You add your services and clinic hours, and your booking page is ready to share — your patients need nothing more than the link.' },
   { q: 'Is there a free plan?', a: 'Yes. The Starter plan is free forever — an online booking page, unlimited services and bookings, UPI payments, and 24-hour and 1-hour reminders — with a 9% commission per paid appointment. Pro takes appointment commission to 0% and adds WhatsApp automation and growth tools.' },
@@ -486,10 +483,10 @@ export default function Ophthalmologists() {
         <div className="mx-auto max-w-5xl">
           <div className="mx-auto max-w-2xl text-center">
             <Reveal as="h2" className="font-heading text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">
-              Eye clinics that swapped the <span style={{ color: 'var(--ca-primary)' }}>phone for a link.</span>
+              Hosts who swapped the <span style={{ color: 'var(--ca-primary)' }}>phone for a link.</span>
             </Reveal>
             <Reveal as="p" delay={0.06} className="mt-3 text-base text-slate-500">
-              Placeholder quotes from clinic staff about the admin relief — no-shows, front desk and billing.
+              Real Meeticulous hosts on the admin relief — no-shows, front desk and billing.
             </Reveal>
           </div>
           <div className="mt-12 overflow-hidden rounded-[18px] border border-black/[0.08] bg-white">
@@ -503,7 +500,6 @@ export default function Ophthalmologists() {
                       <div className="text-[14px] font-bold leading-tight text-[color:var(--ca-ink)]">{t.name}</div>
                       <div className="mt-0.5 text-[12px] leading-snug text-slate-500">{t.role}</div>
                       <div className="text-[12px] leading-snug text-slate-500">{t.company}</div>
-                      <div className="mt-2 flex gap-0.5">{[0, 1, 2, 3, 4].map((s) => <Star key={s} size={12} style={{ color: 'var(--ca-accent)', fill: 'var(--ca-accent)' }} />)}</div>
                     </div>
                   </figcaption>
                   {/* right quote */}
