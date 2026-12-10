@@ -39,6 +39,8 @@ const RULES = [
   { why: 'not built: SMS reminders', re: /\b(SMS (and|\+) (email|WhatsApp)|(email|WhatsApp),? (and|\+) SMS) reminders|automatic SMS/i },
   { why: 'only invoice to a guest is for the ₹10 Platform Fee', re: /GST invoice (generated |is generated )?(automatically|for every (payment|booking|appointment))|(handles|generates) GST invoic|Automatic GST invoices|keep what (they|you) earn/i },
   { why: 'not built: deposits / partial payment', re: /pay a deposit|deposits? (paid|collected) upfront|or a deposit|deposit-based/i },
+  // Search readiness P0 (2026-12-10): one bookable calendar per account; no staff assignment, routing or class capacity.
+  { why: 'not built: multi-staff calendars / team routing (one calendar per account)', re: /(multiple|several) (doctors|stylists|therapists|trainers|surgeons|dentists|team members|staff)[^']*',\s*a:\s*'Yes|routes? each (lead|client|booking) to the right person|whole team shares one booking page|give every trainer their own/i },
 ];
 
 // Plan-qualified claims (SEO audit M-4, PR #562 follow-ups): only Pro is 0% —
