@@ -36,6 +36,7 @@ beforeEach(() => {
   flags = { web_push: true };
   user = { id: 'h1', is_host: true };
   sessionStorage.clear();
+  vi.clearAllMocks();
   pushMock.isIos.mockReturnValue(false);
   pushMock.isStandalone.mockReturnValue(false);
   pushMock.pushSupported.mockReturnValue(true);
@@ -121,6 +122,22 @@ describe('PushPrompt', () => {
   ])('hidden when %s', async (_n, setup) => {
     setup();
     await renderAt();
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
+  // Bug 2026-12-10: permission already granted (e.g. via the cold-calling reminder
+  // ask, or a subscribe that failed after Allow) but no push subscription → state
+  // was 'idle' and the nudge came back every session. Granted must never prompt:
+  // re-subscribe silently instead.
+  test.each([
+    ['re-subscribe works', { ok: true }],
+    ['re-subscribe fails', { ok: false, reason: 'error' }],
+  ])('permission granted, no subscription (%s): never shown, subscribes silently', async (_n, result) => {
+    globalThis.Notification = { permission: 'granted' };
+    pushMock.enablePush.mockResolvedValueOnce(result);
+    setPhone(false);
+    await renderAt();
+    expect(pushMock.enablePush).toHaveBeenCalled();
     expect(screen.queryByRole('dialog')).toBeNull();
   });
 
