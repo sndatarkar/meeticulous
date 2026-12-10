@@ -394,7 +394,7 @@ const MoreFromHost = ({ vendor, services = [] }) => {
       <ul className="mt-3 grid gap-2 sm:grid-cols-2">
         {services.map((s) => (
           <li key={s.slug}>
-            <Link to={`/${vendor.username}/${s.slug}`} className="mt-card mt-card--blush block p-4 no-underline transition-opacity hover:opacity-90">
+            <Link to={`/${vendor.username}/${s.slug}`} className="mt-card mt-card--blush block border border-neutral-200 p-4 no-underline transition-opacity hover:opacity-90">
               <span className="block text-sm font-semibold text-ink">{s.title}</span>
               <span className="mt-1 block text-xs text-muted">{moreLabel(s)}</span>
             </Link>
@@ -1156,9 +1156,13 @@ export default function ServiceDetail() {
   // Host-authored FAQ wins; otherwise a data-derived templated FAQ so the page (and
   // its FAQPage schema) always carries real, extractable Q&A. Same rule server-side
   // (prerenderController + pageContentModel) so bot HTML matches what guests see.
-  const faqs = (Array.isArray(service.faqs) && service.faqs.length)
-    ? service.faqs
-    : serviceFaqs({ service, vendor });
+  // Rows come as {question,answer} OR {q,a} (seeded/demo services use the short keys;
+  // the {q,a} rows rendered as a blank FAQ card). Normalise both and drop blank rows,
+  // exactly like server pageContentModel.serviceFaqs; nothing real left → generated set.
+  const authoredFaqs = (Array.isArray(service.faqs) ? service.faqs : [])
+    .map((f) => ({ question: String(f?.question || f?.q || '').trim(), answer: String(f?.answer || f?.a || '').trim() }))
+    .filter((f) => f.question && f.answer);
+  const faqs = authoredFaqs.length ? authoredFaqs : serviceFaqs({ service, vendor });
   const hasFAQs = faqs.length > 0;
   const hasDeliverables = (service.included_items?.length || 0) + (service.excluded_items?.length || 0) > 0;
 

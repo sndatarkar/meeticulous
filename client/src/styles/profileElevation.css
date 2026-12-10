@@ -1296,6 +1296,12 @@
   cursor: pointer;
 }
 
+/* Tiles are <button>s, so '.host-profile button { border: 0 }' wiped the card hairline.
+   Founder ask: the thinnest border on the Also-from tiles. */
+.host-profile .hp-shelf-tile {
+  border: 1px solid var(--neutral-200, #EBDCD9);
+}
+
 .hp-shelf-stage {
   position: relative;
   flex: 1;
