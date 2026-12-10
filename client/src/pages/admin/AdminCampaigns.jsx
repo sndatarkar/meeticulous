@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import MeetDropdown from '../../components/ui/MeetDropdown';
 import toast from 'react-hot-toast';
+import { errorMessage } from '../../utils/toastError';
 import {
   adminCampaigns, adminCampCreate, adminCampLaunch,
   adminCampSegments, adminCampSegPreview, adminCampSyncContacts,
@@ -8,6 +9,8 @@ import {
 } from '../../services/api';
 import { PageHeader, Card, Btn, Badge } from '../../components/admin/ui';
 import AdminCampaignComposer from './AdminCampaignComposer';
+import AdminPushComposer from './AdminPushComposer';
+import { sessionCan } from '../../components/admin/adminNav';
 import { SkeletonRows } from '../../components/admin/ui/Skeleton';
 
 const LARGE_AUDIENCE = 50; // above this, require typing the exact count to confirm
@@ -16,7 +19,16 @@ const STATUS_TONE = { draft: 'neutral', scheduled: 'info',
   sending: 'warn', sent: 'ok',
   paused: 'info', failed: 'danger',
   // per-recipient states (campaign detail)
-  queued: 'neutral', delivered: 'ok', opened: 'info', clicked: 'ok', bounced: 'danger', skipped: 'neutral' };
+  queued: 'neutral', delivered: 'ok', opened: 'info', clicked: 'ok', bounced: 'danger', skipped: 'neutral',
+  dismissed: 'neutral', opted_out: 'danger' };
+
+// Push detail chips (slice 2 tracking): what the phone reported + why a send was held back.
+const PUSH_CHIPS = [['dismissed', 'Swiped away'], ['opted_out', 'Turned offers off'], ['clicked_a0', 'Tapped button'],
+  ['skip_opted_out', 'Opted out before send'], ['skip_frequency_cap_day', 'Held: had one today'],
+  ['skip_frequency_cap_week', 'Held: 3 this week'], ['skip_no_devices', 'No device'],
+  ['on_android', 'Android'], ['on_ios', 'iPhone'], ['on_desktop', 'Desktop']];
+const LAUNCH_ERRORS = { test_required: 'Send a test of this exact content first.', no_content: 'Add the content first.' };
+const canPush = () => { try { return sessionCan(JSON.parse(localStorage.getItem('bas_admin') || 'null'), 'campaigns.push'); } catch { return false; } };
 const Pill = ({ s }) => <Badge tone={STATUS_TONE[s] || 'neutral'}><span className="capitalize">{s}</span></Badge>;
 
 const BLANK = { name: '', channel: 'email', segment_id: '', template_id: '', whatsapp_template_id: '', subject_override: '', throttle_per_min: 120 };
@@ -31,6 +43,7 @@ const AdminCampaigns = () => {
   const [count, setCount] = useState(null);
 
   const [composing, setComposing] = useState(false);
+  const [pushComposing, setPushComposing] = useState(false);
   // Campaign detail / history
   const [detailTarget, setDetailTarget] = useState(null);
   const [detail, setDetail] = useState(null); // {summary, recipients, truncated}
@@ -84,7 +97,7 @@ const AdminCampaigns = () => {
     if (!launchTarget) return;
     setLaunching(true);
     try { const r = await adminCampLaunch(launchTarget.id); toast.success(r.data.message); closeLaunch(); load(); }
-    catch (e) { toast.error(e?.response?.data?.message || 'Launch failed'); }
+    catch (e) { const m = errorMessage(e, 'Launch failed'); toast.error(LAUNCH_ERRORS[m] || m); }
     finally { setLaunching(false); }
   };
   const needsTyped = launchCount > LARGE_AUDIENCE;
@@ -115,14 +128,19 @@ const AdminCampaigns = () => {
   const isWa = form.channel === 'whatsapp';
 
   if (composing) return <AdminCampaignComposer onClose={() => { setComposing(false); load(); }} />;
+  if (pushComposing) {
+    return <AdminPushComposer onClose={() => { setPushComposing(false); load(); }}
+      onLaunch={(c) => { setPushComposing(false); load(); openLaunch(c); }} />;
+  }
 
   return (
     <div>
-      <PageHeader title="Campaigns" subtitle="Targeted Email & WhatsApp campaigns to consented segments."
+      <PageHeader title="Campaigns" subtitle="Targeted Email, WhatsApp & Push campaigns to consented segments."
         actions={<>
           <Btn variant="outline" size="sm" onClick={() => setWaManage((v) => !v)}>WhatsApp templates</Btn>
           <Btn variant="outline" size="sm" onClick={syncContacts}>Sync contacts</Btn>
           <Btn variant="outline" size="sm" onClick={() => setBuilding(true)}>Template campaign</Btn>
+          {canPush() && <Btn variant="outline" size="sm" onClick={() => setPushComposing(true)}>Create Push</Btn>}
           <Btn size="sm" onClick={() => setComposing(true)}>Create Email</Btn>
         </>} />
 
@@ -232,11 +250,13 @@ const AdminCampaigns = () => {
             {!detail ? <SkeletonRows /> : (
               <>
                 <div className="flex flex-wrap gap-2 px-4 py-3 border-b adm-border">
-                  {[['total', 'Total'], ['queued', 'Queued'], ['sent', 'Sent'], ['delivered', 'Delivered'], ['opened', 'Opened'], ['clicked', 'Clicked'], ['bounced', 'Bounced'], ['failed', 'Failed'], ['skipped', 'Skipped']]
+                  {[['total', 'Total'], ['queued', 'Queued'], ['sent', 'Sent'], ['delivered', 'Delivered'], ['opened', 'Opened'], ['clicked', 'Clicked'], ['bounced', 'Bounced'], ['failed', 'Failed'], ['skipped', 'Skipped'],
+                    ...(detailTarget.channel === 'push' ? PUSH_CHIPS : [])]
                     .filter(([k]) => detail.summary[k])
                     .map(([k, label]) => {
                       // Open/click rate against delivered — the number you actually read.
-                      const d = detail.summary.delivered || 0;
+                      // Push has no delivery receipt (the protocol reports none): rate is per sent.
+                      const d = (detailTarget.channel === 'push' ? detail.summary.sent : detail.summary.delivered) || 0;
                       const pct = (k === 'opened' || k === 'clicked') && d ? ` (${Math.round((detail.summary[k] / d) * 100)}%)` : '';
                       return (
                         <span key={k} className="text-[11px] px-2 py-1 rounded border adm-border adm-t2">
@@ -248,7 +268,7 @@ const AdminCampaigns = () => {
                 <div className="overflow-auto">
                   <table className="w-full text-xs">
                     <thead><tr className="text-left adm-t3 border-b adm-border sticky top-0 adm-card">
-                      <th className="px-4 py-2">Name</th><th className="px-4 py-2">Email</th><th className="px-4 py-2">Status</th><th className="px-4 py-2">Delivery</th>
+                      <th className="px-4 py-2">Name</th><th className="px-4 py-2">{detailTarget.channel === 'push' ? 'Devices' : 'Email'}</th><th className="px-4 py-2">Status</th><th className="px-4 py-2">Delivery</th>
                     </tr></thead>
                     <tbody>
                       {detail.recipients.map((r) => (
@@ -284,7 +304,8 @@ const AdminCampaigns = () => {
             ) : (
               <p className="text-sm adm-t2 my-2">
                 This sends to <span className="font-bold adm-t1">{launchCount}</span> consented recipient{launchCount === 1 ? '' : 's'}
-                {launchTarget.channel !== 'whatsapp' && <> as <span className="font-medium">Shubham &lt;shubham@meeticulous.in&gt;</span></>}.
+                {!['whatsapp', 'push'].includes(launchTarget.channel) && <> as <span className="font-medium">Shubham &lt;shubham@meeticulous.in&gt;</span></>}.
+                {launchTarget.channel === 'push' && <span className="block text-[11px] adm-t3 mt-1">Phones get it between 9am and 9pm IST, max 1 a day and 3 a week per host.</span>}
                 {launchCount === 0 && <span className="block text-amber-600 mt-1">No consented recipients — nothing to send.</span>}
               </p>
             )}

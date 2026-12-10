@@ -6,9 +6,10 @@ import { render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import {
   professionGraphJsonLd, comparisonGraphJsonLd, glossaryTermJsonLd,
-  definedTermSetJsonLd, faqJsonLd, toolAppJsonLd,
+  definedTermSetJsonLd, faqJsonLd, toolAppJsonLd, marketingEntityJsonLd, ORG_SAME_AS,
 } from '../seo';
-import { reviewedOn, formatReviewDate, REVIEWED_DEFAULT } from '../../data/pageReviews';
+import { reviewedOn, formatReviewDate, pageDate, REVIEWED } from '../../data/pageReviews';
+import PAGE_DATES from '../../data/pageDates.json';
 import { getHelpDoc } from '../../content/helpDocs';
 import PageByline from '../../components/common/PageByline';
 
@@ -26,9 +27,9 @@ const expectBylineGraph = (ld) => {
   expect(page).toMatchObject({
     author: { '@id': PERSON_ID },
     reviewedBy: { '@id': PERSON_ID },
-    dateModified: REVIEWED_DEFAULT,
-    lastReviewed: REVIEWED_DEFAULT,
   });
+  expect(page.dateModified).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+  expect(page.lastReviewed).toBe(page.dateModified);
 };
 
 describe('founder byline JSON-LD', () => {
@@ -47,14 +48,28 @@ describe('founder byline JSON-LD', () => {
   it('glossary index inlines the Person', () => {
     const ld = definedTermSetJsonLd({ name: 'g', terms: [] });
     expect(ld.author).toMatchObject({ '@type': 'Person', '@id': PERSON_ID });
-    expect(ld.dateModified).toBe(REVIEWED_DEFAULT);
+    expect(ld.dateModified).toBe(reviewedOn('/glossary'));
   });
 
   it('faqJsonLd adds the byline only when asked (it is shared by unreviewed pages)', () => {
     expect(faqJsonLd({ faqs: [{ q: 'q', a: 'a' }] }).author).toBeUndefined();
     const ld = faqJsonLd({ faqs: [{ q: 'q', a: 'a' }], reviewedUrl: 'https://meeticulous.com/help' });
     expect(ld.author['@id']).toBe(PERSON_ID);
-    expect(ld.dateModified).toBe(REVIEWED_DEFAULT);
+    expect(ld.dateModified).toBe(reviewedOn('/help'));
+  });
+
+  it('static marketing pages: canonical Organization (sameAs) + byline', () => {
+    const ld = marketingEntityJsonLd('/pricing');
+    expectBylineGraph(ld);
+    const [org] = typed(graphOf(ld), 'Organization');
+    expect(org).toMatchObject({ '@id': 'https://meeticulous.com/#organization', sameAs: ORG_SAME_AS });
+    expect(typed(graphOf(ld), 'WebPage')[0]).toMatchObject({ '@id': 'https://meeticulous.com/pricing#webpage', url: 'https://meeticulous.com/pricing' });
+    expect(typed(graphOf(marketingEntityJsonLd('/')), 'WebPage')[0].url).toBe('https://meeticulous.com/');
+  });
+
+  it('static marketing pages: byline:false is the Organization alone; date overrides', () => {
+    expect(graphOf(marketingEntityJsonLd('/explore', { byline: false })).map((n) => n['@type'])).toEqual(['Organization']);
+    expect(typed(graphOf(marketingEntityJsonLd('/changelog', { date: '2026-12-01' })), 'WebPage')[0].dateModified).toBe('2026-12-01');
   });
 
   it('leaves out-of-scope builders alone (tools)', () => {
@@ -64,8 +79,21 @@ describe('founder byline JSON-LD', () => {
 });
 
 describe('review dates', () => {
-  it('normalises full URLs and trailing slashes to the default', () => {
-    expect(reviewedOn('https://meeticulous.com/for/lawyers/')).toBe(REVIEWED_DEFAULT);
+  it('normalises full URLs and trailing slashes', () => {
+    expect(reviewedOn('https://meeticulous.com/for/lawyers/')).toBe(reviewedOn('/for/lawyers'));
+  });
+
+  // Readiness 2026-12-10: dates come from the page's own git history, not one bulk date.
+  it('uses the page source date: exact route, else its App.jsx pattern', () => {
+    expect(reviewedOn('/for/lawyers')).toBe(PAGE_DATES['/for/lawyers']);
+    expect(pageDate('/for/coaches')).toBe(PAGE_DATES['/for/:profession']);
+    expect(pageDate('/glossary/no-show')).toBe(PAGE_DATES['/glossary/:slug']);
+    for (const d of Object.values(PAGE_DATES)) expect(d).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+  });
+
+  it('an explicit re-review later than the code date wins', () => {
+    REVIEWED['/for/lawyers'] = '2099-01-01';
+    try { expect(reviewedOn('/for/lawyers')).toBe('2099-01-01'); } finally { delete REVIEWED['/for/lawyers']; }
   });
 
   it('formats without locale so prerender and hydration agree', () => {
@@ -80,9 +108,10 @@ describe('review dates', () => {
 describe('<PageByline />', () => {
   it('names the founder, links his profile, and shows a machine-readable date', () => {
     render(<MemoryRouter initialEntries={['/for/lawyers']}><PageByline /></MemoryRouter>);
-    expect(screen.getByText(/Reviewed by/).textContent.replace(/\s+/g, ' ')).toBe('Reviewed by Shubham Datarkar, Founder · Updated 9 Dec 2026');
+    const iso = reviewedOn('/for/lawyers');
+    expect(screen.getByText(/Reviewed by/).textContent.replace(/\s+/g, ' ')).toBe(`Reviewed by Shubham Datarkar, Founder · Updated ${formatReviewDate(iso)}`);
     expect(screen.getByRole('link', { name: 'Shubham Datarkar' }).getAttribute('href')).toBe('/sndatarkar');
-    expect(document.querySelector('time').getAttribute('datetime')).toBe(REVIEWED_DEFAULT);
+    expect(document.querySelector('time').getAttribute('datetime')).toBe(iso);
   });
 });
 
@@ -92,7 +121,7 @@ describe('every page emitting the byline schema renders it', () => {
   const pagesDir = join(dirname(fileURLToPath(import.meta.url)), '../../pages');
   const walk = (d) => readdirSync(d, { withFileTypes: true }).flatMap((e) =>
     e.isDirectory() ? walk(join(d, e.name)) : /\.jsx$/.test(e.name) ? [join(d, e.name)] : []);
-  const EMITS = /professionGraphJsonLd\(|comparisonGraphJsonLd\(|glossaryTermJsonLd\(|definedTermSetJsonLd\(|reviewedUrl:/;
+  const EMITS = /marketingEntityJsonLd\((?![^)]*byline: false)|professionGraphJsonLd\(|comparisonGraphJsonLd\(|glossaryTermJsonLd\(|definedTermSetJsonLd\(|reviewedUrl:/;
   const files = walk(pagesDir).filter((f) => EMITS.test(readFileSync(f, 'utf8')));
 
   it('finds the marketing templates', () => {

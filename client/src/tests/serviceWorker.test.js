@@ -100,3 +100,46 @@ describe('sw.js notificationclick', () => {
     expect(sw.self.clients.openWindow).toHaveBeenCalledWith(`${ORIGIN}/dashboard`);
   });
 });
+
+describe('sw.js marketing tracking', () => {
+  const trk = { r: 'rcpt-1', t: 'sig' };
+  const sentBodies = () => fetch.mock.calls.map(([url, init]) => ({ url, ...JSON.parse(init.body) }));
+  beforeEach(() => { vi.stubGlobal('fetch', vi.fn(() => Promise.resolve({ ok: true }))); });
+
+  test('campaign thumbnail replaces the ee icon; trk kept, optout button has no page', async () => {
+    const sw = loadSw();
+    await sw.fire('push', pushEvent({
+      title: 'Offer', url: '/pricing', icon: 'https://meeticulous.com/t.png', trk,
+      actions: [{ action: 'a0', title: 'See plans', url: '/pricing' }, { action: 'optout', title: 'Turn off offers' }],
+    }));
+    const opts = sw.self.registration.showNotification.mock.calls[0][1];
+    expect(opts.icon).toBe('https://meeticulous.com/t.png');
+    expect(opts.data.trk).toEqual(trk);
+    expect(opts.data.actions).toEqual({ a0: '/pricing' });
+    expect(opts.actions.map((a) => a.action)).toEqual(['a0', 'optout']);
+  });
+
+  test('tap reports a click with the button, then opens the page', async () => {
+    const sw = loadSw();
+    await sw.fire('notificationclick', { action: 'a0', notification: { close: vi.fn(), data: { url: '/', actions: { a0: '/pricing' }, trk } } });
+    expect(sentBodies()).toEqual([{ url: `${ORIGIN}/api/push/event`, r: 'rcpt-1', t: 'sig', type: 'click', action: 'a0' }]);
+    expect(sw.self.clients.openWindow).toHaveBeenCalledWith(`${ORIGIN}/pricing`);
+  });
+
+  test('"Turn off offers" reports optout and opens nothing', async () => {
+    const sw = loadSw();
+    await sw.fire('notificationclick', { action: 'optout', notification: { close: vi.fn(), data: { url: '/', actions: {}, trk } } });
+    expect(sentBodies()[0]).toMatchObject({ type: 'optout' });
+    expect(sw.self.clients.openWindow).not.toHaveBeenCalled();
+  });
+
+  test('swipe away reports dismiss; booking alerts (no trk) report nothing', async () => {
+    const sw = loadSw();
+    await sw.fire('notificationclose', { notification: { data: { trk } } });
+    expect(sentBodies()[0]).toMatchObject({ type: 'dismiss' });
+    fetch.mockClear();
+    await sw.fire('notificationclose', { notification: { data: { url: '/' } } });
+    await sw.fire('notificationclick', { action: '', notification: { close: vi.fn(), data: { url: '/dashboard' } } });
+    expect(fetch).not.toHaveBeenCalled();
+  });
+});

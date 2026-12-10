@@ -5,8 +5,10 @@ import { Check, ExternalLink, EyeOff, Globe, ShieldAlert } from 'lucide-react';
 import { getLinkPreview, votePoll } from '../../services/communityApi';
 import { classifyExternal, hostOf, isTrustedHost } from './LinkifiedText';
 import useRequireLogin from './useRequireLogin';
+import useTermsGate from './useTermsGate';
 import '../../styles/community-v2.css';
 import { DEFAULT_THEME_COLOR } from '../../utils/themeUtils';
+import { slotHref } from '../../utils/slotDeepLink';
 
 const fmtPrice = (price) => {
   const n = Number(price || 0);
@@ -42,6 +44,9 @@ const fmtSlotTime = (iso) => {
 // ── 1. Poll Card (interactive in feed & detail; static in composer preview) ──
 export function PollCard({ postId, poll: initialPoll, preview = false }) {
   const requireLogin = useRequireLogin();
+  // A first-time member has not accepted the guidelines yet: the vote must open the terms
+  // dialog and retry, not fail with a generic toast (prod 2026-12-10: votes silently lost).
+  const [guard, termsDialog] = useTermsGate();
   const [poll, setPoll] = useState(initialPoll);
   const [busy, setBusy] = useState(false);
 
@@ -65,11 +70,11 @@ export function PollCard({ postId, poll: initialPoll, preview = false }) {
       options: cur.options.map((o) => (o.id === optId ? { ...o, vote_count: (o.vote_count || 0) + 1 } : o)),
     });
     try {
-      const res = await votePoll(postId, optId);
+      const res = await guard(() => votePoll(postId, optId));
       if (res?.poll) setPoll(res.poll);
-    } catch {
+    } catch (e) {
       setPoll(prev);
-      toast.error("Couldn't record your vote right now.");
+      if (!e?.cancelled) toast.error("Couldn't record your vote right now.");
     } finally {
       setBusy(false);
     }
@@ -121,6 +126,7 @@ export function PollCard({ postId, poll: initialPoll, preview = false }) {
           {cur.closes_at ? ` · ${fmtTimeLeft(cur.closes_at)}` : ''}
         </span>
       </div>
+      {termsDialog}
     </div>
   );
 }
@@ -170,23 +176,25 @@ export function ServiceEmbedCard({ service }) {
           )}
         </div>
 
-        <div className="flex items-center justify-between gap-3 border-t border-line pt-2.5">
-          <div className="flex items-baseline gap-1.5">
-            <span className="font-display text-[17px] font-extrabold text-ink tabular-nums">{fmtPrice(service.price)}</span>
-            {Number(service.price) > 0 && <span className="text-[12px] text-muted">per session</span>}
+        {/* Prices run to 5 digits (₹99,999): nothing in this row may break mid-word; if the
+            card is too narrow, the button wraps below the price as a whole. */}
+        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-t border-line pt-2.5">
+          <div className="flex min-w-0 items-baseline gap-1">
+            <span className="whitespace-nowrap font-display text-[17px] font-extrabold text-ink tabular-nums">{fmtPrice(service.price)}</span>
+            {Number(service.price) > 0 && <span className="whitespace-nowrap text-[12px] text-muted">/ session</span>}
           </div>
           {service.booking_url ? (
             <Link
               to={service.booking_url}
               style={btnStyle}
-              className="inline-flex h-9 items-center justify-center rounded-xl px-4 text-[13px] font-semibold no-underline transition-opacity hover:opacity-90"
+              className="inline-flex h-9 shrink-0 items-center justify-center whitespace-nowrap rounded-xl px-4 text-[13px] font-semibold no-underline transition-opacity hover:opacity-90"
             >
               Book now
             </Link>
           ) : (
             <span
               style={btnStyle}
-              className="inline-flex h-9 items-center justify-center rounded-xl px-4 text-[13px] font-semibold"
+              className="inline-flex h-9 shrink-0 items-center justify-center whitespace-nowrap rounded-xl px-4 text-[13px] font-semibold"
             >
               Book now
             </span>
@@ -260,7 +268,7 @@ export function SlotDropCard({ slotDrop }) {
                 </div>
               );
             }
-            const href = svc?.booking_url ? `${svc.booking_url}&slot=${encodeURIComponent(slot.start)}` : '#';
+            const href = slotHref(svc?.booking_url, slot.start);
             return (
               <Link
                 key={slot.start || i}

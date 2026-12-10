@@ -91,7 +91,7 @@ const STEPS = [
 ];
 
 const CAPS = [
-  { icon: Store, title: 'On the page you already share', body: 'Products sit beside your services on your booking page, and each one gets its own shareable product page.', img: '/features/booking.png' },
+  { icon: Store, title: 'On the page you already share', body: 'Products sit beside your services on your booking page, and each one gets its own shareable product page.' },
   { icon: ShieldCheck, title: 'Files checked on upload', body: 'The extension and the actual file content must match, so a renamed file is rejected before it reaches a buyer.' },
   { icon: Lock, title: 'No public file links', body: 'Uploaded files are never handed out as a permanent URL. Each download opens a link that expires within a minute.' },
   { icon: RefreshCw, title: 'Lost links, restored', body: 'If a buyer misses the 24 hour window, they verify their email with a code and get a fresh link on their own.' },

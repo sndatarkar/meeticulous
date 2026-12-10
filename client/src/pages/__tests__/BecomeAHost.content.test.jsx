@@ -37,9 +37,15 @@ describe('/become-a-host content', () => {
 
   it('FAQPage JSON-LD is exactly the visible FAQ', () => {
     page();
-    const ld = seoProps.mock.calls.at(-1)[0].jsonLd;
-    expect(ld['@type']).toBe('FAQPage');
+    const ld = seoProps.mock.calls.at(-1)[0].jsonLd.find((n) => n['@type'] === 'FAQPage');
     expect(ld.mainEntity.map((q) => q.name)).toEqual(HOST_FAQS.map((f) => f.q));
     HOST_FAQS.forEach((f) => expect(screen.getByText(f.a)).toBeTruthy());
+  });
+
+  it('carries the founder byline in schema and on the page', () => {
+    page();
+    const graph = seoProps.mock.calls.at(-1)[0].jsonLd.flatMap((n) => n['@graph'] || []);
+    expect(graph.map((n) => n['@type'])).toEqual(expect.arrayContaining(['Organization', 'WebPage', 'Person']));
+    expect(screen.getByText(/Reviewed by/)).toBeTruthy();
   });
 });

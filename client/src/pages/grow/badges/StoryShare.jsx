@@ -9,7 +9,8 @@ import { pageUrl } from '../growModel';
 import { fmtDate } from './badgeModel';
 import { drawStory, shareStory } from './storyImage';
 
-export default function StoryShare({ badge, hostName, username }) {
+// `bare`: inside the phone's bottom sheet — no card of its own, stacked.
+export default function StoryShare({ badge, hostName, username, bare = false }) {
   const canvas = useRef(null);
   const [ready, setReady] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -40,7 +41,7 @@ export default function StoryShare({ badge, hostName, username }) {
   };
 
   return (
-    <section aria-labelledby="bdg-story" className={cn(card, 'border border-pink-200 p-5 sm:p-8')}>
+    <section aria-labelledby="bdg-story" className={bare ? 'pt-1' : cn(card, 'border border-pink-200 p-5 sm:p-8')}>
       <div className="grid items-center gap-6 sm:grid-cols-[auto_minmax(0,1fr)] sm:gap-10">
         <div className="bdg-phone mx-auto">
           <canvas ref={canvas} width={1080} height={1920} role="img" aria-label={`Story image: I just earned ${badge.name}`} />
@@ -50,8 +51,12 @@ export default function StoryShare({ badge, hostName, username }) {
           <p className="mx-auto mb-0 mt-2 max-w-[46ch] text-[15px] text-muted sm:mx-0">
             Sized for Instagram, WhatsApp Status and LinkedIn stories. Add your page link as a sticker so people can book you.
           </p>
-          <div className="mt-5 flex flex-wrap justify-center gap-3 sm:justify-start">
-            <button type="button" className="bdg-btn" onClick={share} disabled={!ready || busy}>
+          {/* In the sheet the button sticks to the bottom (thumb zone), full width,
+              so it's reachable on a short phone without scrolling past the preview. */}
+          <div className={bare
+            ? 'sticky bottom-0 -mx-4 mt-5 bg-white px-4 pb-1 pt-3'
+            : 'mt-5 flex flex-wrap justify-center gap-3 sm:justify-start'}>
+            <button type="button" className={cn('bdg-btn', bare && 'w-full')} onClick={share} disabled={!ready || busy}>
               {canShareFiles ? <Share2 className="h-4 w-4" /> : <Download className="h-4 w-4" />}
               {canShareFiles ? 'Share to story' : 'Download image'}
             </button>

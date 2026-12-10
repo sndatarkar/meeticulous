@@ -15,11 +15,16 @@ const { bookingEmailData } = require('../../controllers/bookingController');
 const base = { serviceTitle: 'Turf', hostName: 'Host', guestName: 'G', scheduledAt: '2026-08-01T10:00:00Z', tz: 'Asia/Kolkata', bookingId: 'b1' };
 
 describe('bookingEmailData — offline map link', () => {
-  test('online: location "Online", Join meeting when a link exists', () => {
+  test('online: the Meet link itself is in the location row + Join meeting CTA', () => {
     const d = bookingEmailData({ ...base, online: true, actionLink: 'https://meet.google.com/x' });
-    expect(d.location).toBe('Online');
+    expect(d.location).toBe('Google Meet: https://meet.google.com/x');
     expect(d.action_link).toBe('https://meet.google.com/x');
     expect(d.action_label).toBe('Join meeting');
+  });
+
+  test('online without a link: plain "Online", never the host city', () => {
+    const d = bookingEmailData({ ...base, online: true, actionLink: '', hostLocation: 'Nagpur' });
+    expect(d.location).toBe('Online');
   });
 
   test('offline with map link: city location + Get directions to the map link', () => {

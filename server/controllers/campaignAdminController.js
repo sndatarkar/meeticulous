@@ -12,6 +12,22 @@ const campaignService = require('../services/campaignService');
 const campaignCompiler = require('../services/email/campaignCompiler');
 const communicationEngine = require('../services/email/communicationEngine');
 const { audit } = require('../services/auditService');
+const { hasPermission } = require('../lib/adminPermissions');
+const { sendToUser } = require('../services/push/webPush');
+const pushCampaign = require('../services/push/pushCampaign');
+
+// Marketing push is super-admin only (campaigns.push, founder decision 2026-12-09).
+// The campaign routes are guarded by campaigns.manage; this adds the push check.
+const PUSH_FIELDS = ['push_title', 'push_body', 'push_image', 'push_icon', 'push_link', 'push_actions'];
+const denyPush = (req, res) => {
+  if (hasPermission(req.admin?.permissions, 'campaigns.push')) return false;
+  res.status(403).json({ message: 'Marketing push needs the campaigns.push permission' });
+  return true;
+};
+const isPushCampaign = async (id) => {
+  const { data } = await supabaseAdmin.from('email_campaigns').select('channel').eq('id', id).maybeSingle();
+  return data?.channel === 'push';
+};
 
 // Composer Layout dropdown → email shell. 'vendor' and 'cold' pass through; any
 // other value (incl. undefined) falls back to the branded customer shell.
@@ -144,6 +160,7 @@ const listCampaigns = async (_req, res) => {
 const createCampaign = async (req, res) => {
   try {
     if (!req.body?.name) return res.status(400).json({ message: 'name is required' });
+    if (req.body.channel === 'push' && denyPush(req, res)) return;
     // A composer campaign ships a design_json block model → compile to the
     // chrome-less html_content the send path wraps per recipient.
     const input = { ...req.body, created_by: req.admin?.email || '' };
@@ -191,10 +208,17 @@ const campaignRecipients = async (req, res) => {
   try {
     const { data: recips, error } = await supabaseAdmin
       .from('campaign_recipients')
-      .select('id, contact_id, destination, status, error, sent_at, email_log_id')
+      .select('id, contact_id, destination, status, error, sent_at, email_log_id, channel, clicked_at, clicked_action, dismissed_at, opted_out_at, devices, platforms')
       .eq('campaign_id', req.params.id).order('created_at', { ascending: true }).limit(2000);
-    if (error) return safeError(res, error);
-    const list = recips || [];
+    let list = recips || [];
+    if (error) {
+      // Pre-v3.245 DB: no push tracking columns yet.
+      const q = await supabaseAdmin.from('campaign_recipients')
+        .select('id, contact_id, destination, status, error, sent_at, email_log_id')
+        .eq('campaign_id', req.params.id).order('created_at', { ascending: true }).limit(2000);
+      if (q.error) return safeError(res, q.error);
+      list = q.data || [];
+    }
 
     const contactIds = [...new Set(list.map((r) => r.contact_id).filter(Boolean))];
     const { data: contacts } = contactIds.length
@@ -230,6 +254,19 @@ const campaignRecipients = async (req, res) => {
         if (log.opened_at) bump('opened');
         if (log.clicked_at) bump('clicked');
       }
+      if (r.channel === 'push') {
+        // What the phone reported back (slice 2 tracking). Skips are split by reason
+        // (opted_out / frequency_cap_day / _week / no_devices) to tune the rules later.
+        if (r.clicked_at) bump('clicked');
+        if (r.clicked_at && r.clicked_action) bump(`clicked_${r.clicked_action}`);
+        if (r.dismissed_at) bump('dismissed');
+        if (r.opted_out_at) bump('opted_out');
+        if (r.status === 'skipped' && r.error) bump(`skip_${r.error}`);
+        for (const p of r.platforms || []) bump(`on_${p}`);
+        const push = r.opted_out_at ? 'opted_out' : r.clicked_at ? 'clicked' : r.dismissed_at ? 'dismissed' : null;
+        return { id: r.id, name: nameById[r.contact_id] || '', email: r.devices ? `${r.devices} device${r.devices === 1 ? '' : 's'} · ${(r.platforms || []).join(', ')}` : '',
+          status: r.status, delivery: push, sent_at: r.sent_at, error: r.error };
+      }
       return { id: r.id, name: nameById[r.contact_id] || '', email: r.destination, status: r.status, delivery, sent_at: r.sent_at, error: r.error };
     });
     res.json({ recipients: rows.slice(0, 1000), summary, truncated: rows.length > 1000 });
@@ -238,14 +275,19 @@ const campaignRecipients = async (req, res) => {
 const updateCampaign = async (req, res) => {
   try {
     const allowed = ['name', 'channel', 'segment_id', 'template_id', 'whatsapp_template_id', 'subject_override', 'scheduled_at', 'throttle_per_min', 'status',
-      'audience_type', 'audience_ref', 'design_json', 'subject', 'preview_text', 'sender_key'];
+      'audience_type', 'audience_ref', 'design_json', 'subject', 'preview_text', 'sender_key', ...PUSH_FIELDS];
+    if (req.body?.channel === 'push' || await isPushCampaign(req.params.id)) {
+      if (denyPush(req, res)) return;
+      delete req.body.design_json; // holds the test-send stamp on push: only test-push writes it
+    }
     const updates = { updated_at: new Date().toISOString() };
     for (const k of allowed) if (k in req.body) updates[k] = req.body[k];
     // Recompile the body whenever the design changes.
     if ('design_json' in req.body) updates.html_content = campaignCompiler.compile(req.body.design_json || {}).bodyHtml;
     let { data, error } = await supabaseAdmin.from('email_campaigns').update(updates).eq('id', req.params.id).select().single();
     if (error && /Could not find the|does not exist|column .* does not exist/i.test(error.message || '')) {
-      const { audience_type, audience_ref, design_json, subject, preview_text, sender_key, html_content, ...safe } = updates;
+      const { audience_type, audience_ref, design_json, subject, preview_text, sender_key, html_content,
+        push_title, push_body, push_image, push_icon, push_link, push_actions, ...safe } = updates;
       ({ data, error } = await supabaseAdmin.from('email_campaigns').update(safe).eq('id', req.params.id).select().single());
     }
     if (error || !data) return res.status(404).json({ message: error?.message || 'Campaign not found' });
@@ -254,10 +296,43 @@ const updateCampaign = async (req, res) => {
 };
 const launchCampaign = async (req, res) => {
   try {
+    if (await isPushCampaign(req.params.id) && denyPush(req, res)) return;
     const r = await campaignService.launch(req.params.id);
     if (r.error) return res.status(400).json({ message: r.error });
     audit(req, { action: 'campaign.launch', resource_type: 'campaign', resource_id: req.params.id, after: { recipients: r.recipients } });
     res.json({ message: `Launched — ${r.recipients} recipients queued`, recipients: r.recipients });
+  } catch (e) { safeError(res, e); }
+};
+
+/**
+ * POST /campaigns/:id/test-push { to? } — the mandatory test send. Pushes the exact
+ * campaign content to one account's devices (default: the admin's own email),
+ * ignoring consent, cap and quiet hours, then stamps the content fingerprint so
+ * launch unlocks. No tracking id: a test never counts in the stats.
+ */
+const testPush = async (req, res) => {
+  try {
+    if (denyPush(req, res)) return;
+    const { data: c } = await supabaseAdmin.from('email_campaigns').select('*').eq('id', req.params.id).maybeSingle();
+    if (!c || c.channel !== 'push') return res.status(404).json({ message: 'Push campaign not found' });
+    if (!c.push_title || !c.push_body) return res.status(400).json({ message: 'Add a title and text first' });
+    const email = String(req.body?.to || req.admin?.email || '').trim().toLowerCase();
+    const { data: who } = email
+      ? await supabaseAdmin.from('profiles').select('id').eq('email', email).limit(1).maybeSingle()
+      : { data: null };
+    if (!who) return res.status(404).json({ message: `No Meeticulous account for ${email || 'your email'}` });
+    const r = await sendToUser(who.id, {
+      title: c.push_title, body: c.push_body, link: c.push_link || '/', tag: `mkt-test:${c.id}`,
+      image: c.push_image, icon: c.push_icon, actions: pushCampaign.campaignButtons(c.push_actions),
+    });
+    if (!r.sent) {
+      const why = { no_devices: 'has no device with alerts on', flag_off: 'cannot get push: web_push is OFF', no_vapid: 'cannot get push: VAPID keys missing' };
+      return res.status(400).json({ message: `${email} ${why[r.reason] || 'could not be reached'}` });
+    }
+    const stamp = { push_tested: pushCampaign.contentHash(c), tested_at: new Date().toISOString(), tested_to: email };
+    await supabaseAdmin.from('email_campaigns').update({ design_json: stamp }).eq('id', c.id);
+    audit(req, { action: 'campaign.test_push', resource_type: 'campaign', resource_id: c.id, after: { to: email, devices: r.sent } });
+    res.json({ ok: true, to: email, devices: r.sent });
   } catch (e) { safeError(res, e); }
 };
 
@@ -296,6 +371,6 @@ const updateWaTemplate = async (req, res) => {
 module.exports = {
   listContacts, syncContacts, suppressContact,
   listSegments, previewSegment, createSegment, resolveAudience, testCampaign,
-  listCampaigns, createCampaign, previewCampaign, getCampaign, campaignRecipients, updateCampaign, launchCampaign,
+  listCampaigns, createCampaign, previewCampaign, getCampaign, campaignRecipients, updateCampaign, launchCampaign, testPush,
   listWaTemplates, createWaTemplate, updateWaTemplate,
 };

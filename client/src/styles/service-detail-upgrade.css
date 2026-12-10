@@ -1,0 +1,1126 @@
+/* Targeted Loop & Slot upgrade styles for ServiceDetail.jsx
+ * Scope:
+ *  - Right Sticky Sidebar: BookingCard only (no ProfileCard, no HostingerCard)
+ *  - Left Host Section: Dark Loop & Slot HostTab (with mobile avatar-under rating + 2-col CTAs)
+ *    + AvailableSlotsPreview with soft rose/blush slot pills
+ *  - Sticky Section Nav (sticky on mobile & desktop, crisp compact icons + single-line pills)
+ * Flat Loop & Slot tokens, zero blur, zero vertical hover lift, rose focus rings. */
+
+/* ── Top breathing room under header (desktop & mobile) ── */
+.sd-page-container {
+  padding-top: 36px;
+}
+.sd-breadcrumb {
+  margin-bottom: 18px;
+}
+@media (min-width: 640px) {
+  .sd-page-container {
+    padding-top: 48px;
+  }
+}
+
+/* ── Color-coded Rating Pill (>=4.5 Green · >=3.5 Light Green · >=2.5 Orange · <2.5 Red) ── */
+.sd-pill-rating {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 24px;
+  padding: 0 9px;
+  border-radius: var(--radius-pill, 9999px);
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.sd-pill-rating svg {
+  width: 13px;
+  height: 13px;
+  flex-shrink: 0;
+  transform: translateY(-0.5px);
+}
+.sd-pill-rating--high {
+  --rating-bg: #D9F2E4;
+  background: var(--rating-bg);
+  color: #136B3D;
+  border: 1.5px solid #93D4B1;
+}
+.sd-pill-rating--good {
+  --rating-bg: #ECF7DE;
+  background: var(--rating-bg);
+  color: #3B6B1A;
+  border: 1.5px solid #C2E09E;
+}
+.sd-pill-rating--mid {
+  --rating-bg: #FDEED8;
+  background: var(--rating-bg);
+  color: #9E4B06;
+  border: 1.5px solid #F2C382;
+}
+.sd-pill-rating--low {
+  --rating-bg: #FDE5E3;
+  background: var(--rating-bg);
+  color: #A61F1B;
+  border: 1.5px solid #F0AEA8;
+}
+
+/* ── Official camera+calendar x N baseline-locked lockup ── */
+.sd-camcal-count {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.sd-camcal-count img {
+  height: 12.5px;
+  width: auto;
+  display: block;
+  flex-shrink: 0;
+  transform: translateY(0.35px);
+}
+.sd-camcal-x {
+  display: inline-block;
+  font-family: var(--font-body);
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1;
+  color: var(--mt-ink);
+  transform: translateY(-2px);
+}
+.sd-camcal-num {
+  font-family: var(--font-body);
+  font-size: 12.5px;
+  font-weight: 500;
+  letter-spacing: 0;
+  line-height: 1;
+  color: var(--mt-ink);
+}
+.sd-camcal-count--dark .sd-camcal-x,
+.sd-camcal-count--dark .sd-camcal-num {
+  color: var(--mt-cream);
+}
+
+/* ── STICKY SECTION NAV (sticky on mobile & desktop, crisp icons + single-line pills) ── */
+.sd-section-nav {
+  position: sticky;
+  top: 56px; /* sticks flush under h-14 (56px) site header on mobile & desktop */
+  z-index: 20;
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 6px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  background: var(--mt-white);
+  border-bottom: 1.5px solid var(--neutral-200);
+  border-radius: 22px 22px 0 0;
+  padding: 10px 12px;
+}
+.sd-section-nav::-webkit-scrollbar {
+  display: none;
+}
+
+.sd-section-nav-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  min-height: 34px;
+  padding: 0 12px;
+  border-radius: var(--radius-pill, 9999px);
+  border: 1.5px solid transparent;
+  background: transparent;
+  color: var(--neutral-600);
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  flex-shrink: 0;
+  text-decoration: none;
+  transition: background 140ms var(--ease-out), color 140ms var(--ease-out), border-color 140ms var(--ease-out);
+}
+.sd-section-nav-item:hover {
+  background: var(--mt-cream);
+  color: var(--mt-ink);
+  text-decoration: none;
+}
+.sd-section-nav-item.is-active {
+  background: var(--mt-blush);
+  border-color: #F4B8C4;
+  color: var(--mt-maroon);
+}
+.sd-section-nav-ico {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  color: var(--neutral-500);
+}
+.sd-section-nav-item.is-active .sd-section-nav-ico,
+.sd-section-nav-item:hover .sd-section-nav-ico {
+  color: var(--mt-maroon);
+}
+.sd-section-nav-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: var(--radius-pill, 9999px);
+  background: var(--neutral-100);
+  color: var(--neutral-700);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.sd-section-nav-item.is-active .sd-section-nav-count {
+  background: var(--mt-white);
+  color: var(--mt-maroon);
+}
+
+@media (min-width: 640px) {
+  .sd-section-nav {
+    padding: 10px 16px;
+    gap: 8px;
+  }
+  .sd-section-nav-item {
+    height: 36px;
+    min-height: 36px;
+    padding: 0 13px;
+    font-size: 13px;
+  }
+}
+
+/* ── RIGHT STICKY SIDEBAR: BookingCard ── */
+.sd-booking-card {
+  background: var(--mt-white);
+  border: 2px solid var(--neutral-200);
+  border-radius: var(--radius-card, 24px);
+  overflow: visible;
+}
+
+.sd-booking-thumb-collapse {
+  overflow: hidden;
+  border-radius: 22px 22px 0 0;
+}
+
+.sd-booking-thumb {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  width: 100%;
+  overflow: hidden;
+  background: var(--mt-cream);
+  border-bottom: 1.5px solid var(--neutral-200);
+}
+
+.sd-booking-thumb-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.sd-booking-thumb-pills {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  right: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.sd-thumb-duration-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 24px;
+  padding: 0 10px;
+  border-radius: var(--radius-pill, 9999px);
+  background: var(--mt-white);
+  color: var(--mt-ink);
+  border: 1.5px solid var(--neutral-200);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+}
+.sd-thumb-duration-pill svg {
+  width: 13px;
+  height: 13px;
+  flex-shrink: 0;
+}
+
+.sd-thumb-rating-slot {
+  margin-left: auto;
+  display: inline-flex;
+}
+
+.sd-booking-body {
+  padding: 20px 22px 20px;
+}
+
+.sd-price-value {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 30px;
+  letter-spacing: -0.025em;
+  color: var(--mt-ink);
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.sd-price-value--request {
+  font-size: 24px;
+}
+
+.sd-fee-row {
+  position: relative;
+  margin-top: 7px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--neutral-500);
+}
+
+.sd-fee-info-btn {
+  width: 18px;
+  height: 18px;
+  min-height: 18px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--neutral-200);
+  color: var(--neutral-700);
+  font-size: 10.5px;
+  font-weight: 700;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  cursor: pointer;
+  transition: background 140ms var(--ease-out), color 140ms var(--ease-out);
+}
+.sd-fee-info-btn:hover {
+  background: var(--mt-blush);
+  color: var(--mt-maroon);
+}
+
+.sd-fee-popover {
+  position: absolute;
+  left: 0;
+  top: calc(100% + 8px);
+  width: 252px;
+  background: var(--mt-white);
+  border: 2px solid var(--neutral-200);
+  border-radius: var(--radius-md, 16px);
+  padding: 14px;
+  box-shadow: var(--shadow-md);
+  z-index: 30;
+  font-size: 12px;
+  color: var(--neutral-600);
+}
+
+.sd-fee-pop-title {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 13px;
+  color: var(--mt-ink);
+  margin: 0 0 8px;
+}
+
+.sd-fee-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 3px 0;
+  font-variant-numeric: tabular-nums;
+}
+.sd-fee-line strong {
+  color: var(--mt-ink);
+  font-weight: 600;
+}
+
+.sd-fee-total {
+  margin-top: 6px;
+  padding-top: 8px;
+  border-top: 1.5px solid var(--neutral-200);
+  font-weight: 700;
+  color: var(--mt-ink);
+}
+.sd-fee-total strong {
+  font-weight: 700;
+}
+
+.sd-book-cta {
+  margin-top: 16px;
+  width: 100%;
+  height: 46px;
+  min-height: 46px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: var(--radius-pill, 9999px);
+  background: var(--mt-maroon);
+  color: var(--mt-white);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+  transition: background 140ms var(--ease-out), opacity 140ms var(--ease-out);
+}
+.sd-book-cta:hover {
+  background: var(--mt-maroon-dark);
+}
+.sd-book-cta:active {
+  opacity: 0.9;
+}
+
+.sd-policy-note {
+  margin: 10px 0 0;
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: var(--neutral-500);
+  text-align: center;
+}
+.sd-policy-note a {
+  color: var(--neutral-600);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  transition: color 140ms var(--ease-out);
+}
+.sd-policy-note a:hover {
+  color: var(--mt-maroon);
+}
+
+.sd-trust-list {
+  list-style: none;
+  margin: 18px 0 0;
+  padding: 16px 0 0;
+  border-top: 1.5px solid var(--neutral-200);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1.35;
+  color: var(--neutral-700);
+}
+.sd-trust-list li {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  white-space: nowrap;
+}
+.sd-trust-ico {
+  width: 18px;
+  height: 18px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--mt-maroon);
+  flex-shrink: 0;
+}
+.sd-trust-ico svg {
+  width: 16px;
+  height: 16px;
+}
+.sd-trust-camcal {
+  width: 16px;
+  height: auto;
+  display: block;
+}
+
+/* ── LEFT HOST SECTION: Dark Loop & Slot HostTab ── */
+.sd-host-card {
+  background: var(--mt-ink);
+  border: 2px solid #4A1B2B;
+  border-radius: var(--radius-lg, 20px);
+  padding: 22px 24px;
+  color: var(--mt-cream);
+}
+
+.sd-host-top {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.sd-host-avatar-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.sd-host-avatar-wrap {
+  position: relative;
+  width: 68px;
+  height: 68px;
+  flex-shrink: 0;
+}
+
+.sd-host-avatar {
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  border: 3px solid #5B2235;
+  overflow: hidden;
+  background: #461626;
+  color: var(--mt-cream);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 22px;
+  line-height: 1;
+}
+.sd-host-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.sd-host-verified {
+  position: absolute;
+  right: -2px;
+  bottom: -2px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--mt-pink);
+  color: var(--mt-ink);
+  border: 2.5px solid var(--mt-ink);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.sd-host-verified svg {
+  width: 12px;
+  height: 12px;
+}
+
+/* Mobile-only rating pill directly centered under avatar */
+.sd-host-rating-mobile {
+  display: none;
+}
+.sd-host-rating-desktop {
+  display: inline-flex;
+}
+
+.sd-host-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.sd-host-name-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.sd-host-name {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 20px;
+  line-height: 1.2;
+  letter-spacing: -0.025em;
+  color: var(--mt-cream);
+}
+
+.sd-host-role {
+  margin: 3px 0 0;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.4;
+  color: #C9AFB5;
+}
+
+.sd-host-signals {
+  margin-top: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--mt-cream);
+}
+
+.sd-signal-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  line-height: 1.2;
+  color: var(--mt-cream);
+}
+.sd-signal-item svg {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+}
+
+.sd-host-bottom {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1.5px solid #4A1B2B;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.sd-host-bio-col {
+  flex: 1;
+  min-width: 0;
+}
+
+.sd-host-bio {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: #DFCBD0;
+}
+.sd-host-bio.is-clamped {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.sd-bio-toggle {
+  margin-top: 6px;
+  padding: 0;
+  min-height: 0;
+  border: 0;
+  border-radius: var(--radius-xs, 6px);
+  background: transparent;
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1.4;
+  color: var(--mt-pink);
+  cursor: pointer;
+}
+.sd-bio-toggle:hover {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.sd-host-actions {
+  width: 172px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.sd-host-actions .sd-host-btn-primary,
+.sd-host-actions .sd-host-btn-outline {
+  width: 100%;
+}
+.sd-host-actions--no-bio {
+  width: auto;
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.sd-host-actions--no-bio .sd-host-btn-primary,
+.sd-host-actions--no-bio .sd-host-btn-outline {
+  width: auto;
+}
+
+.sd-host-btn-primary {
+  height: 40px;
+  min-height: 40px;
+  padding: 0 18px;
+  border: 1.5px solid #B5345A;
+  border-radius: var(--radius-pill, 9999px);
+  background: var(--mt-maroon);
+  color: var(--mt-white);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  cursor: pointer;
+  transition: background 140ms var(--ease-out), border-color 140ms var(--ease-out), opacity 140ms var(--ease-out);
+}
+.sd-host-btn-primary:hover {
+  background: var(--maroon-500, #B8224C);
+  border-color: var(--mt-pink);
+}
+.sd-host-btn-primary:active {
+  opacity: 0.9;
+}
+
+.sd-host-btn-outline {
+  height: 40px;
+  min-height: 40px;
+  padding: 0 18px;
+  border-radius: var(--radius-pill, 9999px);
+  background: #3B1220;
+  color: var(--mt-cream);
+  border: 1.5px solid #562032;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: background 140ms var(--ease-out), border-color 140ms var(--ease-out), color 140ms var(--ease-out);
+}
+.sd-host-btn-outline:hover {
+  background: #521B2E;
+  border-color: var(--mt-pink);
+  color: var(--mt-pink);
+  text-decoration: none;
+}
+
+/* Mobile HostTab (< 640px): rating centered directly under avatar + 2-col side-by-side CTAs */
+@media (max-width: 639px) {
+  .sd-host-card {
+    padding: 18px;
+  }
+  .sd-host-top {
+    gap: 14px;
+  }
+  .sd-host-avatar-wrap,
+  .sd-host-avatar {
+    width: 64px;
+    height: 64px;
+    font-size: 20px;
+  }
+  .sd-host-rating-mobile {
+    display: flex;
+    justify-content: center;
+    margin-top: 8px;
+  }
+  .sd-host-rating-desktop {
+    display: none;
+  }
+  .sd-host-name {
+    font-size: 18px;
+  }
+  .sd-host-signals {
+    margin-top: 10px;
+    gap: 8px 12px;
+  }
+  .sd-host-bottom {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 14px;
+  }
+  .sd-host-actions {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .sd-host-btn-primary,
+  .sd-host-btn-outline {
+    width: 100%;
+    padding: 0 12px;
+    font-size: 12.5px;
+  }
+}
+
+/* ── LEFT HOST SECTION: Upgraded AvailableSlotsPreview tray (Soft Rose/Blush pills) ── */
+.sd-slots-tray {
+  margin-top: 18px;
+  padding: 18px 20px;
+  border-radius: var(--radius-lg, 20px);
+  background: var(--mt-cream);
+  border: 1.5px solid var(--neutral-200);
+}
+
+.sd-slots-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.sd-slots-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 15.5px;
+  line-height: 1.25;
+  color: var(--mt-ink);
+}
+
+.sd-slots-sub {
+  margin: 2px 0 0;
+  font-size: 12px;
+  color: var(--neutral-500);
+}
+
+.sd-slots-all {
+  padding: 0;
+  min-height: 0;
+  border: 0;
+  border-radius: var(--radius-xs, 6px);
+  background: transparent;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.4;
+  color: var(--profile-accent, var(--mt-maroon));
+  white-space: nowrap;
+  cursor: pointer;
+}
+.sd-slots-all:hover {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.sd-slots-days {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.sd-slot-day-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding-top: 10px;
+  border-top: 1.5px solid var(--neutral-200);
+}
+.sd-slot-day-row:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.sd-slot-day-label {
+  width: 88px;
+  flex-shrink: 0;
+  line-height: 1.25;
+}
+.sd-slot-day-label strong {
+  display: block;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--mt-ink);
+}
+.sd-slot-day-label span {
+  display: block;
+  font-size: 11.5px;
+  color: var(--neutral-500);
+}
+
+.sd-slot-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* Soft rose/blush open slot pill matching ServiceBooking rose feel (ZERO vertical lift!) */
+.sd-slot-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 36px;
+  min-height: 36px;
+  padding: 0 14px;
+  border-radius: var(--radius-pill, 9999px);
+  background: #FFF0F3;
+  color: var(--mt-maroon);
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1;
+  border: 1.5px solid #F4B8C4;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: border-color 140ms var(--ease-out), background 140ms var(--ease-out), color 140ms var(--ease-out);
+}
+.sd-slot-pill:hover {
+  background: var(--mt-blush);
+  border-color: var(--mt-rose);
+  color: var(--mt-maroon-dark);
+}
+.sd-slot-pill:active {
+  opacity: 0.9;
+}
+
+.sd-slots-empty {
+  margin: 0;
+  font-size: 13px;
+  color: var(--neutral-500);
+}
+
+.sd-slots-skeleton-row {
+  display: flex;
+  gap: 8px;
+}
+.sd-slots-skeleton {
+  height: 48px;
+  flex: 1;
+  border-radius: var(--radius-md, 16px);
+  background: var(--neutral-200);
+  opacity: 0.65;
+}
+
+/* ── MOBILE (< lg) FULL-SCREEN BOOKING CARD (fits 5.5"–6.2" smartphones cleanly) ── */
+.sd-mobile-booking-section {
+  margin-top: 20px;
+}
+
+.sd-mobile-booking-card {
+  display: flex;
+  flex-direction: column;
+  min-height: min(640px, calc(100dvh - 56px));
+  background: var(--mt-white);
+  border: 2px solid var(--neutral-200);
+  border-radius: var(--radius-card, 24px);
+  overflow: hidden;
+}
+
+.sd-mobile-booking-thumb {
+  position: relative;
+  height: 126px;
+  width: 100%;
+  overflow: hidden;
+  background: var(--mt-cream);
+  border-bottom: 1.5px solid var(--neutral-200);
+  flex-shrink: 0;
+}
+
+.sd-mobile-booking-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  padding: 14px 16px 12px;
+}
+
+.sd-mobile-booking-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 18px;
+  line-height: 1.2;
+  letter-spacing: -0.025em;
+  color: var(--mt-ink);
+}
+
+.sd-mobile-booking-sub {
+  margin: 3px 0 0;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--neutral-600);
+}
+
+.sd-mobile-slots-block {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.sd-mobile-slots-block .sd-slot-pill {
+  height: 32px;
+  min-height: 32px;
+  padding: 0 12px;
+  font-size: 12px;
+}
+
+.sd-mobile-slots-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--neutral-600);
+}
+
+.sd-mobile-price-box {
+  background: var(--mt-cream);
+  border: 1.5px solid var(--neutral-200);
+  border-radius: var(--radius-md, 16px);
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12px;
+  color: var(--neutral-600);
+}
+
+.sd-mobile-price-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-variant-numeric: tabular-nums;
+}
+.sd-mobile-price-row strong {
+  color: var(--mt-ink);
+  font-weight: 600;
+}
+
+.sd-mobile-price-total {
+  margin-top: 2px;
+  padding-top: 6px;
+  border-top: 1.5px solid var(--neutral-200);
+  font-weight: 700;
+  color: var(--mt-ink);
+}
+.sd-mobile-price-total strong {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 14.5px;
+}
+
+.sd-mobile-trust-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 10px;
+  row-gap: 8px;
+  font-size: 11.5px;
+  font-weight: 500;
+  line-height: 1.3;
+  color: var(--neutral-700);
+}
+.sd-mobile-trust-list li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.sd-mobile-trust-list li > span:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sd-mobile-booking-policy {
+  margin: auto 0 0;
+  padding-top: 2px;
+  font-size: 11px;
+  color: var(--neutral-500);
+}
+.sd-mobile-booking-policy a {
+  color: var(--neutral-600);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.sd-mobile-booking-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px));
+  border-top: 1.5px solid var(--neutral-200);
+  background: var(--mt-white);
+  flex-shrink: 0;
+}
+
+.sd-mobile-footer-price {
+  min-width: 0;
+}
+
+.sd-mobile-footer-amount {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 20px;
+  line-height: 1;
+  letter-spacing: -0.025em;
+  color: var(--mt-ink);
+  font-variant-numeric: tabular-nums;
+}
+.sd-mobile-footer-amount--request {
+  font-size: 15px;
+}
+
+.sd-mobile-footer-sub {
+  margin-top: 3px;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--neutral-500);
+  font-variant-numeric: tabular-nums;
+}
+
+.sd-mobile-footer-cta {
+  height: 42px;
+  min-height: 42px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: var(--radius-pill, 9999px);
+  background: var(--mt-maroon);
+  color: var(--mt-white);
+  font-size: 13.5px;
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  cursor: pointer;
+  transition: background 140ms var(--ease-out), opacity 140ms var(--ease-out);
+}
+.sd-mobile-footer-cta:hover {
+  background: var(--mt-maroon-dark);
+}
+.sd-mobile-footer-cta:active {
+  opacity: 0.9;
+}
+
+/* Floating mobile sticky bottom bar handoff when 100dvh card enters viewport */
+.sd-floating-bar {
+  transition: transform 200ms var(--ease-out), opacity 180ms var(--ease-out);
+}
+.sd-floating-bar.is-hidden {
+  transform: translateY(110%);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.sd-floating-price-trigger {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-xs, 6px);
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+}
+
+
+/* ── Rose focus ring on every interactive .sd-* element (BRAND_RULES: never browser blue) ── */
+:is(a, button, [role='tab'], [tabindex]):is([class*='sd-'], [class*='sd-'] *):focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}

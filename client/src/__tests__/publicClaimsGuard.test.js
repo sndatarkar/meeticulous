@@ -39,6 +39,8 @@ const RULES = [
   { why: 'not built: SMS reminders', re: /\b(SMS (and|\+) (email|WhatsApp)|(email|WhatsApp),? (and|\+) SMS) reminders|automatic SMS/i },
   { why: 'only invoice to a guest is for the ₹10 Platform Fee', re: /GST invoice (generated |is generated )?(automatically|for every (payment|booking|appointment))|(handles|generates) GST invoic|Automatic GST invoices|keep what (they|you) earn/i },
   { why: 'not built: deposits / partial payment', re: /pay a deposit|deposits? (paid|collected) upfront|or a deposit|deposit-based/i },
+  // Search readiness P0 (2026-12-10): one bookable calendar per account; no staff assignment, routing or class capacity.
+  { why: 'not built: multi-staff calendars / team routing (one calendar per account)', re: /(multiple|several) (doctors|stylists|therapists|trainers|surgeons|dentists|team members|staff)[^']*',\s*a:\s*'Yes|routes? each (lead|client|booking) to the right person|whole team shares one booking page|give every trainer their own/i },
 ];
 
 // Plan-qualified claims (SEO audit M-4, PR #562 follow-ups): only Pro is 0% —
@@ -49,6 +51,8 @@ const RULES = [
 // (Topmate / tm: column) describe their product, not ours.
 const QUALIFIED_RULES = [
   { why: '"0% commission" must say "on Pro"', re: /\b0%\s+(\w+\s+){0,3}commission|\b0%\s+on\s+commission/i, ok: /\bPro\b|PREMIUM_PLAN|premium:|zero-commission-bet|The 0% commission bet/ },
+  // Search readiness P0 (2026-12-10): 4 blog posts said Starter takes 9% on digital products.
+  { why: 'Starter is 9% on appointments only; products, courses & memberships are 12%', re: /\b9%[^"`]{0,200}\b(products?|courses|memberships)\b|\b(products?|courses|memberships)\b[^"`]{0,200}\b9%/i, ok: /12%|PRODUCT_COMMISSION/ },
   { why: 'payouts are not instant: "Paid out after each session"', re: /paid (out )?instantly|instant payouts?|instant payment on purchase/i, ok: /Topmate|\btm:|advertises|lists instant payouts|If we paid out instantly/ },
 ];
 const QUALIFIED_ALSO = ['src/data/blogPosts.js', 'src/pages/compare/TopmateVsMeeticulous.jsx', 'src/pages/hostlab/'];
@@ -84,6 +88,23 @@ describe('public claims guard', () => {
         // testimonial quotes are the customer's own words (founder ruling).
         if (/^\s*(\/\/|\*|\/\*)/.test(line) || /\bquote:/.test(line)) return;
         if (rule.re.test(line)) hits.push(`${f}:${i + 1}`);
+      });
+    }
+    expect(hits).toEqual([]);
+  });
+
+  // Search readiness P0 (2026-12-10): ~170 invented testimonials, a "5/5" with no
+  // reviews behind it and an "Apple, Google…" logo wall were removed. Quotes on
+  // public pages come from data/testimonials.js (real, consented hosts) only.
+  it('no invented testimonials or unsourced ratings', () => {
+    const allowQuotes = ['src/data/testimonials.js', 'src/data/wallOfLove.js', 'src/components/lp/lpData.js', 'src/components/about/aboutContent.js', 'src/pages/hostlab/', 'src/dev/', 'src/data/moments.js' /* festival lines, not endorsements */];
+    const hits = [];
+    for (const f of files.concat(['src/data/testimonials.js'])) {
+      const quotesOk = allowQuotes.some((a) => f.includes(a));
+      fs.readFileSync(path.join(ROOT, f), 'utf8').split('\n').forEach((line, i) => {
+        if (/^\s*(\/\/|\*|\/\*)/.test(line)) return;
+        if (/>\s*5\/5\s*</.test(line) || /Used by people who work with/i.test(line)) hits.push(`${f}:${i + 1}`);
+        if (!quotesOk && /^\s*\{\s*quote:\s*['"]/.test(line)) hits.push(`${f}:${i + 1} (quote: use pickTestimonials)`);
       });
     }
     expect(hits).toEqual([]);

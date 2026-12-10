@@ -17,8 +17,8 @@
 // IMAGES: intentional EMPTY ImgSlot placeholders with descriptive aria-label.
 //
 // HONESTY (medical): scheduling + payment tool, not a medical-records or advice
-// product. No treatment/outcome claims; testimonials are labelled placeholders from
-// clinic STAFF about admin; trust facts emphasise payment security + India data
+// product. No treatment/outcome claims; testimonials are
+// real, consented Meeticulous hosts (data/testimonials.js); trust facts emphasise payment security + India data
 // residency + DPDP; JSON-LD has NO aggregateRating.
 //
 // A11Y: single <h1>, ordered headings, real <button>/<a>, aria-labels on the
@@ -32,7 +32,7 @@ import IconArt from '../../components/common/IconArt';
 import { Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
-  ArrowRight, Check, X, Plus, Star,
+  ArrowRight, Check, X, Plus,
   CalendarCheck, LayoutDashboard, BellRing, Stethoscope,
   Landmark,Droplet, Syringe, Zap, Sparkles, Video,
   BadgePercent, Lock, ShieldCheck, Share2,
@@ -51,6 +51,7 @@ import OperatorCredit from '../../components/common/OperatorCredit';
 import PageGuides from '../../components/common/PageGuides';
 import PageByline from '../../components/common/PageByline';
 import ForFaqIntro from '../../components/common/ForFaqIntro';
+import { pickTestimonials } from '../../data/testimonials';
 
 const START = '/become-a-host';
 const START_PRO = '/become-a-host?plan=premium'; // Go Pro carries plan intent (B9)
@@ -105,13 +106,8 @@ const METRICS = [
   { v: 'GST', l: 'Clear on fees' },
 ];
 
-// Placeholder testimonials — clinic STAFF about admin, never patients about treatment.
-const TESTIMONIALS = [
-  { quote: 'Our front desk used to spend the day on the phone rescheduling. Patients now book skin consults on our link and it is confirmed — the admin load dropped sharply.', name: 'Dr. Ananya Sharma', role: 'Dermatologist', company: 'Clear Skin Clinic, Mumbai' },
-  { quote: 'Automatic WhatsApp reminders cut our no-shows noticeably. Fewer empty consultation slots across the week.', name: 'Rahul Verma', role: 'Clinic Manager', company: 'DermaCare, Delhi' },
-  { quote: 'Collecting the consultation fee upfront, with a GST invoice each time, cleaned up our billing completely.', name: 'Dr. Meera Nair', role: 'Consultant Dermatologist', company: 'SkinWorks, Kochi' },
-  { quote: 'Patients book laser follow-ups without calling the desk. Setup took an afternoon for the whole clinic.', name: 'Priya Reddy', role: 'Practice Coordinator', company: 'Glow Skin, Hyderabad' },
-];
+// Real, consented hosts only (data/testimonials.js). Invented quotes removed 2026-12-10.
+const TESTIMONIALS = pickTestimonials(['Physiotherapist'], 4);
 
 // Before/after toggle content.
 const COMPARE = {
@@ -150,7 +146,7 @@ const FAQ = [
   { q: 'Can patients book consultations online?', a: 'Yes. A patient opens your booking link, chooses a service such as a skin consultation or laser follow-up, picks a convenient time and confirms — no calls or waiting for the desk to reply.' },
   { q: 'Can I offer online (teledermatology) consultations?', a: 'Yes. Offer online consults with automatic Google Meet links, or mark a service as in-clinic — or both. The patient picks the mode that suits them.' },
   { q: 'Can I collect the consultation fee online?', a: 'Yes. Collect the fee upfront through Razorpay — UPI, cards or netbanking — before the appointment.' },
-  { q: 'Can I manage multiple doctors and services?', a: 'Yes. Create as many services as you need — consultation, acne care, laser, cosmetic procedures — each with its own duration, fee and availability, and manage every appointment from one clinic calendar.' },
+  { q: 'Can I manage multiple doctors and services?', a: 'Not in parallel yet. Meeticulous is built for one bookable calendar per account: services on one account share a single calendar, so two doctors cannot be booked for the same slot, and bookings are not assigned to a team member. You can create as many services as you need — consultation, acne care, laser, cosmetic procedures — each with its own duration, fee and availability. Until team scheduling ships, each doctor can run their own account and booking link.' },
   { q: 'Is our clinic and patient information kept private?', a: 'Your data is encrypted in transit and at rest, and the platform operates under India’s DPDP Act 2023. Meeticulous stores appointment and contact details for booking — it is not a medical-records system, and you control what a patient provides when booking.' },
   { q: 'Do we need any technical setup?', a: 'No. Setup takes minutes and needs no technical skills. You add your services and clinic hours, and your booking page is ready to share — your patients need nothing more than the link.' },
   { q: 'Is there a free plan?', a: 'Yes. The Starter plan is free forever — an online booking page, unlimited services and bookings, UPI payments, and 24-hour and 1-hour reminders — with a 9% commission per paid appointment. Pro takes appointment commission to 0% and adds WhatsApp automation and growth tools.' },
@@ -485,14 +481,13 @@ export default function Dermatologists() {
         <div className="mx-auto max-w-6xl">
           <div className="mx-auto max-w-2xl text-center">
             <Reveal as="h2" className="font-heading text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">
-              Skin clinics that swapped the <span style={{ color: 'var(--ca-primary)' }}>phone for a link.</span>
+              Hosts who swapped the <span style={{ color: 'var(--ca-primary)' }}>phone for a link.</span>
             </Reveal>
           </div>
           <div className="mt-12 grid gap-5 sm:grid-cols-2">
             {TESTIMONIALS.map((t, i) => (
               <Reveal key={t.name} delay={(i % 2) * 0.06}>
                 <figure className={`flex h-full flex-col rounded-[16px] border p-6 ${i === 0 ? 'border-transparent text-white' : 'border-black/[0.08] bg-white'}`} style={i === 0 ? { background: 'var(--ca-primary)' } : undefined}>
-                  <div className="flex gap-0.5">{[0, 1, 2, 3, 4].map((s) => <Star key={s} size={15} style={{ color: i === 0 ? '#fff' : 'var(--ca-accent)', fill: i === 0 ? '#fff' : 'var(--ca-accent)' }} />)}</div>
                   <blockquote className={`mt-3 flex-1 text-sm leading-relaxed ${i === 0 ? 'text-white/95' : 'text-slate-700'}`}>&ldquo;{t.quote}&rdquo;</blockquote>
                   <figcaption className={`mt-4 flex items-center gap-3 border-t pt-4 ${i === 0 ? 'border-white/20' : 'border-black/5'}`}>
                     <span className="flex h-9 w-9 items-center justify-center rounded-full text-sm font-bold" style={i === 0 ? { background: 'rgba(255,255,255,0.18)', color: '#fff' } : { background: 'var(--ca-accent)', color: '#fff' }}>{t.name.replace('Dr. ', '').charAt(0)}</span>
