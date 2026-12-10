@@ -50,6 +50,7 @@ const PERMISSIONS = [
   // Engagement
   'notifications.view', 'email.manage', 'whatsapp.manage',
   'campaigns.view', 'campaigns.manage',
+  'campaigns.push', // marketing push: super only (wildcard) — founder decision 2026-12-09
   // Sales CRM (leads pipeline, timeline, sends, sequences)
   'leads.view', 'leads.manage',
   'badges.manage', 'announcements.manage',

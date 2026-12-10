@@ -87,6 +87,12 @@ export async function syncPushSubscription() {
   } catch { /* best-effort */ }
 }
 
+/** "Offers & tips" consent (marketing push). Person-level; booking alerts ignore it. */
+export const getMarketingOptIn = () =>
+  API.get('/push/preferences').then((r) => r.data.marketing === true).catch(() => false);
+export const setMarketingOptIn = (marketing) =>
+  API.patch('/push/preferences', { marketing }).then(() => true).catch(() => false);
+
 /** App icon badge = unread count. No-op where unsupported (Android shows a dot). */
 export function setAppBadge(count) {
   try {
