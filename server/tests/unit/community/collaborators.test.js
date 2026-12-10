@@ -37,7 +37,7 @@ test('loadCollaboratorsByPost maps post_id -> ordered collaborator chips', async
   const map = await store.loadCollaboratorsByPost([POST]);
   const list = map.get(POST);
   expect(list.map((c) => c.id)).toEqual([A, B]); // position order
-  expect(list[0]).toEqual({ id: A, display_name: 'Ava', avatar_url: null, profile_url: '/ava' });
+  expect(list[0]).toEqual({ id: A, display_name: 'Ava', avatar_url: null, profile_url: '/ava', is_verified: false });
 });
 
 test('loadCollaboratorsByPost returns empty map when the table is missing', async () => {
