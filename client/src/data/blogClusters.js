@@ -13,6 +13,8 @@ export const POST_TAGS = {
   'how-to-create-digital-products': ['dp-pillar', 'digital-products', 'dp-2', 'dp-1'],
   'digital-product-ideas-india': ['dp-pillar', 'digital-products', 'dp-3', 'dp-2'],
   'how-to-market-digital-products': ['dp-pillar', 'digital-products', 'dp-4', 'dp-3'],
+  // Beginner guide: rides the get-clients cluster (pillar links up; it's the next step after signup).
+  'get-started-with-meeticulous': ['get-clients'],
   'how-to-get-clients': ['get-clients'],
   'how-to-get-clients-as-a-consultant': ['get-clients', 'gc-7', 'gc-6'],
   'how-to-get-clients-for-digital-marketing': ['get-clients', 'gc-0', 'gc-6'],
