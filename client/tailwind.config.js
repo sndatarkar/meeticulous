@@ -72,9 +72,9 @@ export default {
         // Brand type: Poppins for body, UI and card titles (H3); Bricolage Grotesque
         // for H1 + section H2 (`font-display`, and the global h1/h2 rule in
         // index.css). `heading` stays as an alias so existing classes keep working.
-        sans: ["Poppins", "Poppins Fallback", "system-ui", "sans-serif"],
-        heading: ["Poppins", "Poppins Fallback", "system-ui", "sans-serif"],
-        display: ["Bricolage Grotesque", "Bricolage Grotesque Fallback", "Poppins", "system-ui", "sans-serif"],
+        sans: ["Poppins", "Poppins Fallback", "Poppins Fallback DV", "system-ui", "sans-serif"],
+        heading: ["Poppins", "Poppins Fallback", "Poppins Fallback DV", "system-ui", "sans-serif"],
+        display: ["Bricolage Grotesque", "Bricolage Grotesque Fallback", "Bricolage Grotesque Fallback DV", "Poppins", "system-ui", "sans-serif"],
         // Instrument Serif italic: ONE human phrase per layout, never buttons/nav/body.
         serif: ["Instrument Serif", "Georgia", "serif"],
       },
