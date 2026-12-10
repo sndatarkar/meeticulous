@@ -64,7 +64,7 @@ async function emailDraft(pr, res) {
   try {
     if (res.needsReview) {
       await sendEmail({
-        to: SUPPORT_EMAIL,
+        to: SUPPORT_EMAIL, internal: true,
         subject: `[Tithi] Needs a community note — PR #${pr.number}`,
         html: `<p>PR #${pr.number} (${res.kind}) is announce-worthy but Tithi couldn't write a safe note `
           + '(no <code>Community:</code> line in the PR body, and the model was unavailable or over budget). '
@@ -75,7 +75,7 @@ async function emailDraft(pr, res) {
       return;
     }
     await sendEmail({
-      to: SUPPORT_EMAIL,
+      to: SUPPORT_EMAIL, internal: true,
       subject: `[Tithi] Release-note draft — ${res.headline}`,
       html: `<p>Tithi drafted a release note for PR #${pr.number} (${res.kind}). Review and post if good:</p>`
         + `<h3>${res.headline}</h3><p>${String(res.body).replace(/\n/g, '<br>')}</p>`
@@ -192,7 +192,7 @@ async function runDailyDigest() {
       .map((r) => `<li><a href="/community/${r.kind === 'thread' ? 't' : 'p'}/${esc(r.slug)}">${esc(r.title || r.body || '(post)').slice(0, 80)}</a></li>`)
       .join('') || '<li>Nothing unanswered — nice.</li>';
     await sendEmail({
-      to: SUPPORT_EMAIL,
+      to: SUPPORT_EMAIL, internal: true,
       subject: `[Tithi] Daily community digest — ${metrics.newPosts} new, ${metrics.unanswered} unanswered`,
       html: `<h2>Community — last 24h</h2>`
         + `<p>${metrics.newPosts} new member posts · ${metrics.tithiPosts} Tithi posts · ${metrics.unanswered} still unanswered.</p>`
