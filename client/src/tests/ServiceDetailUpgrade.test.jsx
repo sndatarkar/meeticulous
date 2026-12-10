@@ -184,10 +184,12 @@ describe('ServiceDetail targeted sidebar, host & section nav upgrade', () => {
     // Primary role only (no "profession · tagline" duplication)
     expect(container.querySelector('.sd-host-role')?.textContent).toBe('Chartered Accountant');
 
-    // Side-by-side actions: Book a Slot + Visit profile
+    // Side-by-side actions: Schedule It + Visit profile (zero "Book a Slot" left on page)
     const actions = container.querySelector('.sd-host-actions');
-    expect(actions?.textContent).toContain('Book a Slot');
+    expect(actions?.textContent).toContain('Schedule It');
     expect(actions?.textContent).toContain('Visit profile');
+    expect(screen.queryByText(/Book a slot/i)).toBeNull();
+    expect(screen.getAllByRole('button', { name: /Schedule It/i }).length).toBeGreaterThanOrEqual(4);
 
     // Bio read-more toggle
     const toggleBtn = screen.getByRole('button', { name: 'Read more' });
