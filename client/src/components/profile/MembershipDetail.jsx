@@ -2,6 +2,7 @@
 // what unlocks on day one (real data only; a module with nothing to show is left
 // out), and a sticky plan + checkout card. For a member holding this tier it is
 // their pass: active state, renewal date, manage link (the Member Hub).
+import Odometer from '../membership/Odometer';
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import toast from 'react-hot-toast';
@@ -60,13 +61,13 @@ export default function MembershipDetail({ host, data, tier, tierSlug, services 
     <>
       {/* Always a monthly rate; yearly says how it is billed. */}
       <div className="ph-buy-price">
-        <strong key={view.billing} className="mp-swap">{view.free ? 'Free' : formatInr(view.perMonth)}</strong>
+        <strong><Odometer value={view.free ? 'Free' : formatInr(view.perMonth)} /></strong>
         <span>{view.free ? '/ forever' : '/ month'}</span>
       </div>
       <p className="ph-buy-note">
         {view.free ? 'No card needed' : view.billing === 'yearly' ? `Billed yearly · ${view.label}` : 'Billed monthly'}
       </p>
-      <button type="button" className="ph-join" onClick={checkout}>{view.free ? 'Join for free' : 'Subscribe It'}</button>
+      <button type="button" className="ph-join" onClick={checkout}>Subscribe It</button>
     </>
   );
   const [devKey, setDevKey] = useState(() => (import.meta.env.DEV ? params.get('pass') : null));
@@ -109,7 +110,9 @@ export default function MembershipDetail({ host, data, tier, tierSlug, services 
               description={tier.description || program?.blurb}
               badges={badges}
               buy={buy}
-              buyTop={held ? null : <BillingToggle view={view} onChange={setBilling} small label={`${tier.name} billing`} />}
+              buyTop={held || view.free ? null : view.hasYearly
+                ? <BillingToggle view={view} onChange={setBilling} small label={`${tier.name} billing`} />
+                : <span className="ph-cycle">Monthly</span> /* no yearly price: say so where the switch would sit */}
               crumb={crumb}
               headingId={`tier-${tier.id}-title`}
             />
@@ -218,7 +221,7 @@ export default function MembershipDetail({ host, data, tier, tierSlug, services 
             <b>{view.free ? 'Free' : view.short}</b>{' '}
             <span>· {view.free ? 'no card needed' : 'cancel anytime'}</span>
           </div>
-          <button type="button" className="mp-btn" onClick={checkout}>Join now</button>
+          <button type="button" className="mp-btn" onClick={checkout}>Subscribe It</button>
         </div>
       )}
     </>

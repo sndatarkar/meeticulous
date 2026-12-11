@@ -149,7 +149,7 @@ export default function MembershipJoinSheet({ tier, programName, onConfirm, onCl
               <p className="text-sm text-ink">Signed in as {me.name || me.phone || me.email}</p>
             )}
             <button type="button" disabled={busy} onClick={() => confirm(me)} className="mt-btn mt-btn--block">
-              {busy ? 'Opening…' : free ? 'Join free' : `Pay ${price} and join`}
+              {busy ? 'Opening…' : 'Subscribe It'}
             </button>
             {!free && (
               <p className="text-[12.5px] leading-relaxed text-neutral-600">

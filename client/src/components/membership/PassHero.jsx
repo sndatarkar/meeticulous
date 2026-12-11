@@ -40,6 +40,8 @@ export default function PassHero({ view, description, badges = [], buy, buyTop =
         {view.numberLine && <p className="ph-number">{view.numberLine}</p>}
       </div>
 
+      {/* Brand mark sits in the hero's top-right corner. */}
+      <span className="ph-ee ph-ee--corner" role="img" aria-label="Meeticulous" />
       <div className="ph-side">
         <div className="ph-art" aria-hidden="true">
           {family === 'stamp' ? (
@@ -67,7 +69,6 @@ export default function PassHero({ view, description, badges = [], buy, buyTop =
         </div>
         <div className="ph-buy">
           <div className="ph-buy-top">
-            <span className="ph-ee" role="img" aria-label="Meeticulous" />
             {buyTop || (view.status.tone !== 'preview' && (
               <span className="ph-pill">
                 {['active', 'cancelling'].includes(view.status.tone) && <span className="ph-dot" aria-hidden="true" />}

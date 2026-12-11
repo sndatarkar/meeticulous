@@ -1,5 +1,5 @@
 import { describe, test, expect, vi, beforeEach } from 'vitest';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor, within } from '@testing-library/react';
 import { MemoryRouter, Routes, Route, useLocation } from 'react-router-dom';
 
 const auth = { user: null, loginWithOtp: vi.fn(), setMode: vi.fn() };
@@ -60,7 +60,7 @@ describe('membership quick join', () => {
 
   test('a paid tier CTA goes to that tier\'s checkout, carrying the billing choice', async () => {
     renderAt();
-    fireEvent.click(screen.getByRole('button', { name: 'Join Premium' }));
+    fireEvent.click(within(screen.getByRole('article', { name: 'Premium membership' })).getByRole('button', { name: 'Subscribe It' }));
     await waitFor(() => expect(where.pathname).toBe('/aastha/membership/premium/checkout'));
     expect(where.search).toBe('?billing=monthly');
     expect(screen.queryByText('login page')).toBeNull();
@@ -69,8 +69,8 @@ describe('membership quick join', () => {
   test('a yearly choice in the card travels to checkout', async () => {
     data.tiers[1].price_inr_yearly = 4990;
     renderAt();
-    fireEvent.click(screen.getByRole('button', { name: /Yearly/ }));
-    fireEvent.click(screen.getByRole('button', { name: 'Join Premium' }));
+    fireEvent.click(within(screen.getByRole('article', { name: 'Premium membership' })).getByRole('button', { name: /Yearly/ }));
+    fireEvent.click(within(screen.getByRole('article', { name: 'Premium membership' })).getByRole('button', { name: 'Subscribe It' }));
     await waitFor(() => expect(where.search).toBe('?billing=yearly'));
     delete data.tiers[1].price_inr_yearly;
   });
@@ -83,7 +83,7 @@ describe('membership quick join', () => {
     await waitFor(() => expect(auth.loginWithOtp).toHaveBeenCalledWith('9876543210', '123456'));
     expect(auth.setMode).toHaveBeenCalledWith('traveling');
 
-    fireEvent.click(await screen.findByRole('button', { name: 'Pay ₹499 and join' }));
+    fireEvent.click(await within(screen.getByRole('dialog')).findByRole('button', { name: 'Subscribe It' }));
     await waitFor(() => expect(createMembershipSubscription).toHaveBeenCalledWith('paid1', 'monthly'));
     expect(window.Razorpay).toHaveBeenCalledWith(expect.objectContaining({
       subscription_id: 'sub_1',
@@ -94,7 +94,7 @@ describe('membership quick join', () => {
 
   test('a free tier joins straight after the code, with no second tap', async () => {
     renderAt();
-    fireEvent.click(screen.getByRole('button', { name: /Join Free/i }));
+    fireEvent.click(within(screen.getByRole('article', { name: 'Subscriber membership' })).getByRole('button', { name: 'Subscribe It' }));
     await signInThroughSheet();
     await waitFor(() => expect(joinMembership).toHaveBeenCalledWith('free1'));
     expect(createMembershipSubscription).not.toHaveBeenCalled();
@@ -118,7 +118,7 @@ describe('membership quick join', () => {
   test('a signed-in viewer skips the sheet and joins in one tap', async () => {
     auth.user = { id: 'u1', name: 'Riya' };
     renderAt();
-    fireEvent.click(screen.getByRole('button', { name: /Join Free/i }));
+    fireEvent.click(within(screen.getByRole('article', { name: 'Subscriber membership' })).getByRole('button', { name: 'Subscribe It' }));
     await waitFor(() => expect(joinMembership).toHaveBeenCalledWith('free1'));
     expect(screen.queryByRole('dialog')).toBeNull();
   });

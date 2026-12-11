@@ -10,6 +10,7 @@ import { billingView } from '../../utils/membershipPricing';
 import { ArrowRight } from 'lucide-react';
 import { BillingToggle, PerkList, billingNote } from './MembershipUi';
 import PassArt from '../membership/PassArt';
+import Odometer from '../membership/Odometer';
 import { STAMP_ICONS } from '../../utils/braille';
 
 import { passStyleFor } from '../../utils/passStyles';
@@ -482,7 +483,7 @@ export const ProfileMembership = ({ data, onReload }) => {
                     {full && <span className="mp-tag">Full</span>}
                   </h3>
                   <div className="mp-lip-price">
-                    <strong key={view.billing} className="mp-swap">{view.free ? 'Free' : view.label}</strong>
+                    <strong><Odometer value={view.free ? 'Free' : view.label} /></strong>
                     <span>{view.unit}</span>
                   </div>
                 </div>
@@ -539,11 +540,11 @@ export const ProfileMembership = ({ data, onReload }) => {
                             disabled={joining === t.id}
                             className="mp-btn mp-btn--pass"
                           >
-                            {joining === t.id ? 'Joining…' : 'Join Free'}
+                            {joining === t.id ? 'Subscribing…' : 'Subscribe It'}
                           </button>
                         ) : (
                           <button type="button" onClick={() => navigate(checkoutHref)} className="mp-btn mp-btn--pass">
-                            {isUpgrade ? 'Upgrade' : t.name.length <= 14 ? `Join ${t.name}` : 'Join now'}
+                            Subscribe It
                           </button>
                         )}
                       </div>
@@ -552,6 +553,7 @@ export const ProfileMembership = ({ data, onReload }) => {
                       <p className="mp-note">You pay the difference for the days left on your current tier.</p>
                     )}
                     {full && <p className="mp-note">Every seat is taken. Check back when a member leaves.</p>}
+                    <Link to={detailHref} className="mp-view-details">View details</Link>
                   </div>
                 </div>
 

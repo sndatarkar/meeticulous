@@ -550,3 +550,43 @@ a.mp2-list-row:hover { color: var(--mt-maroon); }
 /* Stamps sit straight on the band colour: no outline ring, no extra art behind them. */
 .mp-lip-stamps .mpass-stamp { box-shadow: none; }
 .mp-card--stamp .mp-lip-art { display: none; }
+
+/* Monthly/Yearly: the chosen side lands with a jelly wobble (squash, settle, inside its own box),
+   leaning in from the side it came from. Off for reduced motion. */
+@media (prefers-reduced-motion: no-preference) {
+  .mp-toggle[data-moved] button[aria-pressed='true'] { animation: mp-jelly 560ms var(--ease-out, ease-out); }
+  .mp-toggle[data-moved] button:first-child[aria-pressed='true'] { transform-origin: 100% 50%; }
+  .mp-toggle[data-moved] button:last-child[aria-pressed='true'] { transform-origin: 0% 50%; }
+}
+/* Every frame stays at or under full size, so the wobble never leaves the switch. */
+@keyframes mp-jelly {
+  0%   { transform: scale(0.8, 0.9); }
+  30%  { transform: scale(1, 0.84); }
+  50%  { transform: scale(0.9, 1); }
+  68%  { transform: scale(1, 0.94); }
+  84%  { transform: scale(0.97, 1); }
+  100% { transform: scale(1, 1); }
+}
+/* Price pill: thin border in its own text colour, so it never melts into band art of
+   the same colour (e.g. Pal's navy pill on the navy edge shape). */
+.mp-card--pass .mp-lip-price { border: 1.5px solid var(--pass-pill-fg); }
+
+/* Price odometer (Monthly ↔ Yearly): digits roll in 380ms. */
+.odo { display: inline-flex; align-items: baseline; }
+.odo-ch { display: inline-block; line-height: 1; }
+.odo-digit { height: 1em; overflow: hidden; vertical-align: bottom; }
+.odo-reel { display: flex; flex-direction: column; transition: transform 380ms var(--ease-out, cubic-bezier(.2,.8,.2,1)); }
+.odo-reel > span { height: 1em; line-height: 1; }
+@media (prefers-reduced-motion: reduce) { .odo-reel { transition: none; } }
+
+/* "View details" sits under the main button: plain text link, no underline. */
+.mp-view-details { display: block; text-align: center; margin-top: calc(-1 * var(--space-2)); font-size: 13.5px; font-weight: 500; color: var(--mt-ink); text-decoration: none; }
+.mp-view-details:hover { color: var(--mt-maroon); }
+.mp-view-details:focus-visible { outline: 3px solid var(--mt-rose); outline-offset: 2px; border-radius: var(--radius-input); }
+/* The price rows style their unit <span> small; odometer spans keep the big price size. */
+.ph-buy-price strong .odo, .ph-buy-price strong .odo span, .mp-card--pass .mp-lip-price strong .odo, .mp-card--pass .mp-lip-price strong .odo span { font: inherit; letter-spacing: inherit; color: inherit; margin: 0; padding: 0; }
+/* The odometer's own spans take the price's size, not the "/ month" unit size. */
+.ph-buy-price .odo span, .mp-lip-price .odo span { font: inherit; letter-spacing: inherit; color: inherit; }
+.odo-digit { position: relative; }
+.odo-size { visibility: hidden; }
+.odo-reel { position: absolute; left: 0; right: 0; top: 0; align-items: center; }

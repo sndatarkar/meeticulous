@@ -1,17 +1,21 @@
 // Shared pieces of the membership pages (listing, tier detail, checkout):
 // the Monthly/Yearly toggle, the digital member pass, the perks list, and the
 // per-tier surface. Styles: styles/membership.css.
+import { useState } from 'react';
 import { Check } from 'lucide-react';
 
 /** In-card Monthly / Yearly switch. Renders nothing for a tier with no yearly price. */
 export function BillingToggle({ view, onChange, onBrand = false, small = false, label = 'Billing' }) {
+  // Set on the first switch, so the jelly plays when the choice moves, not on page load.
+  const [moved, setMoved] = useState(false);
   if (!view?.hasYearly) return null;
+  const pick = (b) => { if (b !== view.billing) setMoved(true); onChange(b); };
   return (
-    <div className={`mp-toggle ${onBrand ? 'mp-toggle--onbrand' : ''} ${small ? 'mp-toggle--sm' : ''}`} role="group" aria-label={label}>
-      <button type="button" aria-pressed={view.billing === 'monthly'} onClick={() => onChange('monthly')}>
+    <div className={`mp-toggle ${onBrand ? 'mp-toggle--onbrand' : ''} ${small ? 'mp-toggle--sm' : ''}`} role="group" aria-label={label} data-moved={moved || undefined}>
+      <button type="button" aria-pressed={view.billing === 'monthly'} onClick={() => pick('monthly')}>
         Monthly
       </button>
-      <button type="button" aria-pressed={view.billing === 'yearly'} onClick={() => onChange('yearly')}>
+      <button type="button" aria-pressed={view.billing === 'yearly'} onClick={() => pick('yearly')}>
         Yearly
       </button>
     </div>

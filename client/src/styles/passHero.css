@@ -162,3 +162,21 @@
 .ph-braille-cell { grid-template-columns: repeat(2, 52px); gap: 14px; }
 .ph-braille-cell .ph-dot { width: 52px; height: 52px; }
 @media (max-width: 899px) { .ph-braille-cell { grid-template-columns: repeat(2, 40px); gap: 10px; } .ph-braille-cell .ph-dot { width: 40px; height: 40px; } }
+
+/* Billing cycle label for tiers with no yearly price (fills the switch's corner). */
+.ph-cycle { display: inline-flex; align-items: center; height: 30px; padding: 0 var(--space-3); border-radius: var(--radius-pill); border: 1.25px solid var(--pass-buy-fg); color: var(--pass-buy-fg); font-size: 11.5px; font-weight: 700; }
+/* Mascot stands behind the price card: legs tuck under its top edge. */
+.ph-mascot-wrap { margin-bottom: -64px; }
+.ph .ph-mascot-wrap .ph-mascot { max-height: 300px; }
+.ph-buy { position: relative; z-index: 2; }
+@media (max-width: 899px) { .ph-mascot-wrap { margin-bottom: -40px; } .ph .ph-mascot-wrap .ph-mascot { max-height: 200px; } }
+
+/* ee moved off the price card to the hero's top-right corner. */
+.ph { position: relative; }
+.ph .ph-ee--corner { position: absolute; top: var(--space-6); right: var(--space-6); z-index: 3; width: 44px; height: 44px; }
+.ph-buy-top { justify-content: flex-end; }
+.ph-buy-top:empty { display: none; }
+/* No logo row any more: the switch sits on the price's line, top-right, so the card is shorter. */
+@media (min-width: 900px) {
+  .ph-buy-top { position: absolute; top: var(--space-6); right: var(--space-6); }
+}

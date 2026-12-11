@@ -330,7 +330,7 @@ describe('HostProfile — tabs', () => {
     renderTab('/jane-vendor/membership');
     await waitFor(() => expect(screen.getByRole('heading', { level: 1, name: /Inner circle/i })).toBeTruthy());
     expect(screen.getByText('Monthly call')).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Join Gold' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Subscribe It' })).toBeTruthy();
     expect(firstStat()).toEqual({ label: 'Tiers', n: '1' });
     expect(screen.getByText('42')).toBeTruthy();
   });
