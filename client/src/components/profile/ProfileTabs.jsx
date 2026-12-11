@@ -375,8 +375,12 @@ export const ProfileMembership = ({ data, onReload }) => {
       // the spacer after the pouch (.mp-stack-hold) is the pause before they do.
       // A card taller than the room above the pouch (phones) would poke out under
       // it once stacked, so the pouch grows deep enough to hold every card.
+      // It is also at least as tall as the tallest card, so it reads as the
+      // holder the passes slide into rather than a strip under them.
       const cardEnd = Math.max(...cards.map((el) => top(el) + el.offsetHeight));
-      if (cardEnd > top(pouch) + pouch.offsetHeight) pouch.style.minHeight = `${cardEnd - top(pouch)}px`;
+      const tallest = Math.max(...cards.map((el) => el.offsetHeight));
+      const need = Math.max(cardEnd - top(pouch), tallest);
+      if (need > pouch.offsetHeight) pouch.style.minHeight = `${need}px`;
       const items = [...cards, pouch];
       const ends = items.map((el) => top(el) + el.offsetHeight);
       const releaseAt = Math.max(...ends);

@@ -327,3 +327,8 @@
 /* Scroll runway: the finished wallet holds still this long before the stack leaves. */
 .mp-stack-hold { height: 80px; }
 @media (prefers-reduced-motion: reduce) { .mp-stack-hold { display: none; } }
+
+/* The pouch is card-height (set in JS); its stitched panel fills it and the
+   label sits at the bottom, like a wallet's printed name. */
+.mp-pouch { display: flex; flex-direction: column; }
+.mp-pouch-stitch { flex: 1; align-items: flex-end; align-content: flex-end; }
