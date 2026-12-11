@@ -213,3 +213,4 @@
 .mpass-host--link:focus-visible { outline: 3px solid var(--mt-rose); outline-offset: 2px; border-radius: var(--radius-input); }
 /* Back pill: same height as the small billing switch, ink with white text. */
 .mpass .mpass-back { height: 32px; padding: 0 var(--space-4); font: 700 12px/1 var(--font-sans); background: var(--mt-ink); color: var(--mt-white); border: 0; }
+.host-profile .mpass .mpass-back { font-family: var(--font-sans); font-size: 11.5px; font-weight: 600; letter-spacing: normal; } /* = .mp-toggle--sm */
