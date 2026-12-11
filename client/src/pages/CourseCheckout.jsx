@@ -54,6 +54,8 @@ export default function CourseCheckout() {
   const [errors, setErrors] = useState({});
   const [otp, setOtp] = useState("");
   const [busy, setBusy] = useState(false);
+  // Fixed at mount: the guest code step signs them in (user flips), but the dots must not.
+  const [guestFlow] = useState(!user);
   const verifying = useRef(false);
 
   useEffect(() => {
@@ -204,7 +206,7 @@ export default function CourseCheckout() {
     else buy(user);
   };
 
-  const steps = guest ? ["Details", "Code", "Paid"] : ["Details", "Paid"];
+  const steps = guestFlow ? ["Details", "Code", "Paid"] : ["Details", "Paid"];
   const at = step === "done" ? steps.length - 1 : steps.indexOf(step === "code" ? "Code" : "Details");
   const google = form.google.trim() || "your Google email";
 

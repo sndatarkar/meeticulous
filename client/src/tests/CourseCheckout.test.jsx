@@ -76,6 +76,25 @@ test('guest sees Details then Code after Continue (sendOtp called with purpose l
   expect(rzp.opts.theme.color).toBe('#123456');
 });
 
+test('step dots stay Details · Code · Paid after the guest signs in', async () => {
+  auth.loginWithOtp = vi.fn().mockImplementation(async () => {
+    const u = { id: 'u1', name: 'Riya', phone: '9876543210' };
+    auth.user = u; // real AuthContext setUser → re-render with a user
+    return u;
+  });
+  renderAt(course());
+  await ready();
+  type('Name', 'Riya');
+  type('WhatsApp number', '9876543210');
+  fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
+  await screen.findByRole('heading', { level: 1, name: "Check it's you" });
+  type('6-digit code', '123456');
+  await screen.findByRole('button', { name: 'Pay ₹999' });
+  const steps = screen.getByRole('list', { name: 'Checkout steps' });
+  expect(steps.textContent).toMatch(/Details.*Code.*Paid/);
+  expect(steps.querySelector('[aria-current="step"]')?.textContent).toMatch(/Code/);
+});
+
 test('signed-in buyer skips the code step and creates the order', async () => {
   auth.user = { id: 'u1', name: 'Riya', phone: '9876543210', email: 'r@x.com' };
   renderAt(course());
