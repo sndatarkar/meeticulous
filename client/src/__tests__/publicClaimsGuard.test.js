@@ -31,7 +31,7 @@ const SKIP = [
 
 const RULES = [
   { why: 'banned: use "0% Meeticulous platform commission"', re: /every rupee (you earn )?(stays|is) (yours|with)|keep every rupee|keep 100%|100%['"]?,\s*l:\s*['"]Kept on Pro/i },
-  { why: 'imprecise: Pro is 0% on appointments, 4% on goods', re: /0% commission on paid plans/i },
+  { why: 'imprecise: Pro is 0% on appointments, 6% on goods', re: /0% commission on paid plans/i },
   { why: 'stale price (Pro is ₹199/mo, ₹1,199/yr incl. GST)', re: /₹\s?399\s?(\/|a |per )\s?(month|mo\b)|₹\s?3,599\b/i },
   { why: 'stale Starter rate (Starter is 9%)', re: /5% commission per paid booking|Half of Topmate/i },
   { why: 'no region claim: DB is eu-west-2, API Singapore', re: /servers in Mumbai|hosted in (India )?\(?Mumbai|Mumbai hosting/i },
@@ -53,6 +53,8 @@ const QUALIFIED_RULES = [
   { why: '"0% commission" must say "on Pro"', re: /\b0%\s+(\w+\s+){0,3}commission|\b0%\s+on\s+commission/i, ok: /\bPro\b|PREMIUM_PLAN|premium:|zero-commission-bet|The 0% commission bet/ },
   // Search readiness P0 (2026-12-10): 4 blog posts said Starter takes 9% on digital products.
   { why: 'Starter is 9% on appointments only; products, courses & memberships are 12%', re: /\b9%[^"`]{0,200}\b(products?|courses|memberships)\b|\b(products?|courses|memberships)\b[^"`]{0,200}\b9%/i, ok: /12%|PRODUCT_COMMISSION/ },
+  // All-in goods commission (founder 2026-12-11): Pro is 6% on products, courses & memberships (was 4%).
+  { why: 'stale Pro goods rate: Pro is 6% (everything included) on products, courses & memberships', re: /(?<![\d.])4%[^"`]{0,120}\b(products?|courses|memberships)\b|\b(products?|courses|memberships)\b[^"`]{0,120}(?<![\d.])4%/i },
   { why: 'payouts are not instant: "Paid out after each session"', re: /paid (out )?instantly|instant payouts?|instant payment on purchase/i, ok: /Topmate|\btm:|advertises|lists instant payouts|If we paid out instantly/ },
 ];
 const QUALIFIED_ALSO = ['src/data/blogPosts.js', 'src/pages/compare/TopmateVsMeeticulous.jsx', 'src/pages/hostlab/'];

@@ -183,7 +183,7 @@ const STEPS = [
 
 export const HOST_FAQS = [
   { q: 'Is it free to become a host?', a: `Yes. The Starter plan costs ₹0 a month. Meeticulous takes a ${STARTER_COMMISSION_PCT}% platform commission on each paid booking, so you pay only when you earn.` },
-  { q: 'What does Pro cost, and what changes?', a: `Pro is ${inr(PREMIUM_PLAN.monthly)} a month or ${inr(PREMIUM_PLAN.yearly)} a year, GST included. You pay ${PRO_COMMISSION_PCT}% platform commission on appointments on Pro, and 4% on products, courses and memberships. WhatsApp reminders go out on every booking.` },
+  { q: 'What does Pro cost, and what changes?', a: `Pro is ${inr(PREMIUM_PLAN.monthly)} a month or ${inr(PREMIUM_PLAN.yearly)} a year, GST included. You pay ${PRO_COMMISSION_PCT}% platform commission on appointments on Pro, and 6% on products, courses and memberships, everything included. WhatsApp reminders go out on every booking.` },
   { q: 'When do I get paid?', a: 'The transfer is created when your guest pays and held until about 24 hours after the session ends. It is then released to your bank through Razorpay.' },
   { q: 'Do guests pay anything extra?', a: `On appointments of ${inr(PLATFORM_FEE_FLOOR_INR)} or more, guests pay a ${inr(PLATFORM_FEE_INR)} Platform Fee, GST included. It is shown before they pay.` },
   { q: 'Do I need a password?', a: 'No. You sign up with your Google account, which also connects your Google Calendar so busy times never get booked.' },
@@ -230,7 +230,7 @@ const HostPitch = () => (
           </div>
           <div className="mt-card mt-card--brand">
             <h3 className="font-display text-lg font-bold">Pro · {inr(PREMIUM_PLAN.monthly)} a month or {inr(PREMIUM_PLAN.yearly)} a year</h3>
-            <p className="text-sm leading-relaxed text-white/80">{PRO_COMMISSION_PCT}% platform commission on appointments on Pro, 4% on products, courses and memberships. GST included in the price.</p>
+            <p className="text-sm leading-relaxed text-white/80">{PRO_COMMISSION_PCT}% platform commission on appointments on Pro, 6% on products, courses and memberships, everything included. GST included in the price.</p>
           </div>
         </div>
         <p className="mt-4 text-sm text-muted">

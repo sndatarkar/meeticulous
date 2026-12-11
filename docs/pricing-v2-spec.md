@@ -4,6 +4,8 @@
 **Date:** 27 Nov 2026 · Repo at PR #464 · migrations run to `v3.228` → **new migration = `v3.229_pricing_v2.sql`**
 **Rule that governs everything:** limits and rates live in `subscription_plans`, read via `planService`. Never hardcode a rate or limit in a controller. (CLAUDE.md, spec v1.1 `database_driven`.)
 
+> **Superseded rate (founder, 11 Dec 2026):** products, courses and memberships are now **all-in** — Starter **12%**, Pro **6%** (was 4%), with the payment gateway fee and TDS/TCS covered by Meeticulous out of that rate, so the host keeps exactly 88% / 94% (₹999 course → ₹879.12 / ₹939.06; ₹499 product → ₹439.12 / ₹469.06). Appointments are unchanged (Starter 9%, Pro 0%; gateway fee and TDS/TCS still apply). The 4% figures below are kept as the 27 Nov record.
+
 ---
 
 ## 0. Context you need
