@@ -278,11 +278,12 @@ function calculateCustomerTotal(servicePrice, platformFee, gst) {
 /**
  * Convenience: compute the full money breakdown for a booking in one call.
  * razorpayFee defaults to 0 (unknown until payment capture).
+ * allIn: true → vendorPayout = servicePrice − commission (platform bears gateway + TDS/TCS).
  *
  * @returns {{ servicePrice, platformFee, gst, commission, commissionGst,
  *             razorpayFee, customerTotal, vendorPayout, platformRevenue }}
  */
-function computeBreakdown({ servicePrice, commissionPercentage, platformFee, gstRate, razorpayFee = 0, tdsRate, tcsRate, chargeFeeOnFree = false }) {
+function computeBreakdown({ servicePrice, commissionPercentage, platformFee, gstRate, razorpayFee = 0, tdsRate, tcsRate, chargeFeeOnFree = false, allIn = false }) {
   // The setting is the gross the guest pays; `fee` is its taxable value, so every
   // existing reader of platformFee / platform_fee_amount keeps meaning "ex-GST".
   const { gross: feeGross, taxable: fee, gst } = splitInclusiveFee(
@@ -293,7 +294,13 @@ function computeBreakdown({ servicePrice, commissionPercentage, platformFee, gst
   // TDS/TCS apply to the host's gross sale only, and only to a paid (non-free) booking.
   const tds = servicePrice > 0 ? calculateTds(servicePrice, { tdsRate }) : 0;
   const tcs = servicePrice > 0 ? calculateTcs(servicePrice, { tcsRate }) : 0;
-  const vendorPayout = calculateVendorPayout(servicePrice, commission, razorpayFee, tds, tcs);
+  // allIn (products / courses / memberships, founder 2026-12-11): the host gets
+  // exactly servicePrice − commission. Meeticulous bears the gateway fee and the
+  // host's TDS/TCS out of its commission; both are still computed, recorded and
+  // deposited as before. Appointments never pass allIn (host-borne, unchanged).
+  const vendorPayout = allIn
+    ? calculateVendorPayout(servicePrice, commission)
+    : calculateVendorPayout(servicePrice, commission, razorpayFee, tds, tcs);
   const customerTotal = calculateCustomerTotal(servicePrice, fee, gst);
   return {
     servicePrice: round2(servicePrice),

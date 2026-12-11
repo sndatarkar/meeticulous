@@ -142,9 +142,9 @@ describe('purchase → held transfer → release after the hold → settled', ()
   test('the full happy path, once each', async () => {
     const pp = await buy();
 
-    // 1. Capture: withholding with the shared engine, vendor_amount net of it.
-    //    1000 − 100 commission − 20 gateway − 20 TDS − 30 TCS (fixture rates)
-    expect(pp).toMatchObject({ tds_amount: 20, tcs_amount: 30, vendor_amount: 830, payment_status: 'paid' });
+    // 1. Capture: withholding with the shared engine, recorded; all-in payout
+    //    1000 − 100 commission (gateway 20, TDS 20, TCS 30 are platform-borne)
+    expect(pp).toMatchObject({ tds_amount: 20, tcs_amount: 30, vendor_amount: 900, payment_status: 'paid' });
     const [pay] = journals('PRODUCT_PAYMENT');
     expect(pay.source_id).toBe(pp.id);
     expect(pay.lines.some((l) => l.account_code === '2300' && l.credit === 20)).toBe(true); // TDS payable
@@ -152,7 +152,7 @@ describe('purchase → held transfer → release after the hold → settled', ()
 
     // 2. Held transfer of exactly vendor_amount to the host's linked account.
     const t = rz.transfers.get(pp.razorpay_transfer_id);
-    expect(t).toMatchObject({ recipient: 'acc_HOST', amount: 83000, on_hold: true,
+    expect(t).toMatchObject({ recipient: 'acc_HOST', amount: 90000, on_hold: true,
       notes: { source: 'product', source_id: pp.id, host_id: HOST } });
     expect(t.on_hold_until).toBe(Math.floor((new Date(pp.created_at).getTime() + 7 * DAY) / 1000));
     expect(pp.transfer_status).toBe('pending');
@@ -170,7 +170,7 @@ describe('purchase → held transfer → release after the hold → settled', ()
     expect(db._rows('product_purchases')[0]).toMatchObject({ transfer_status: 'processed' });
     const [settle] = journals('SETTLEMENT');
     expect(settle.source_id).toBe(pp.id);
-    expect(settle.lines.find((l) => l.debit > 0)).toMatchObject({ account_code: '2000', debit: 830 }); // Vendor Payables relieved
+    expect(settle.lines.find((l) => l.debit > 0)).toMatchObject({ account_code: '2000', debit: 900 }); // Vendor Payables relieved
     expect(inAppNotify).toHaveBeenCalledWith(expect.objectContaining({ userId: HOST, type: 'PAYOUT_UPDATE' }));
 
     // 5. Razorpay's own transfer.processed webhook (redelivery) adds nothing.
@@ -220,7 +220,7 @@ describe('nothing moves when it must not', () => {
   test('route_sale_payouts OFF → no transfer at capture, reconciler leaves products alone', async () => {
     flags(['tds_tcs_v2']);
     const pp = await buy();
-    expect(pp.vendor_amount).toBe(830);           // withholding is independent of the payout flag
+    expect(pp.vendor_amount).toBe(900);           // withholding is independent of the payout flag
     expect(rz.transfers.size).toBe(0);
     advance(8 * DAY);
     await reconcile();
@@ -237,17 +237,17 @@ describe('nothing moves when it must not', () => {
   test('v3.248 columns missing → skipped at capture and in the reconciler, purchase still delivered', async () => {
     db._missing('product_purchases', ['razorpay_transfer_id', 'transfer_status', 'transfer_hold_until', 'transfer_last_attempt_at', 'transfer_attempts']);
     const pp = await buy();
-    expect(pp.vendor_amount).toBe(830);
+    expect(pp.vendor_amount).toBe(900);
     expect(rz.transfers.size).toBe(0);
     await expect(reconcile()).resolves.toMatchObject({ mode: 'live' });
     expect(rz.transfers.size).toBe(0);
   });
 
-  test('v3.249 columns missing → money snapshot kept, still paid net of withholding', async () => {
+  test('v3.249 columns missing → money snapshot kept, still paid price − commission', async () => {
     db._missing('product_purchases', ['tds_amount', 'tcs_amount']);
     const pp = await buy();
     expect(pp.tds_amount).toBeUndefined();
-    expect(pp.vendor_amount).toBe(830);
-    expect(rz.transfers.get(pp.razorpay_transfer_id).amount).toBe(83000);
+    expect(pp.vendor_amount).toBe(900);
+    expect(rz.transfers.get(pp.razorpay_transfer_id).amount).toBe(90000);
   });
 });

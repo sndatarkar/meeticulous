@@ -7,7 +7,7 @@ const rupees = (n) => `₹${Math.round(Number(n) || 0).toLocaleString('en-IN')}`
 // one maroon button. It replaces the full-width coloured banner, which added a third
 // ground colour to every page and took a quarter of the first phone screen.
 // Marigold is a rare highlight (not a banner ground), and green is for status words.
-const Banner = ({ tone, Icon, title, body }) => (
+export const Banner = ({ tone, Icon, title, body }) => (
   <div className="mb-4 flex items-center gap-3 rounded-[20px] bg-white p-3 sm:mb-6 sm:gap-4 sm:p-4">
     <span className="grid h-10 w-10 shrink-0 place-items-center rounded-[12px] bg-blush text-maroon">
       <Icon className="h-5 w-5" strokeWidth={2} />
