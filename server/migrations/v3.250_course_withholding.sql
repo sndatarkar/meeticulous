@@ -22,6 +22,11 @@
 -- Additive, no data changes. Apply by hand on the Meeticulous DB.
 -- NOT APPLIED as of 2026-12-11. Apply BEFORE flipping route_sale_payouts.
 --
+-- CA GATE (founder, 2026-12-11): DO NOT APPLY until the founder-CA has signed off
+-- course withholding. This migration IS the switch: until it is applied, course
+-- capture withholds nothing and books nothing new (exactly today's behaviour), so
+-- the code can ship dark. Applying it turns on TDS/TCS deduction for course sales.
+--
 -- Rollback:
 --   ALTER TABLE course_purchases DROP COLUMN IF EXISTS tds_amount, DROP COLUMN IF EXISTS tcs_amount,
 --     DROP COLUMN IF EXISTS tds_rate, DROP COLUMN IF EXISTS tcs_rate;
