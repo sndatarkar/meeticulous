@@ -191,7 +191,7 @@ describe('the host must not be paid', () => {
     await webhook('refund.processed', { refund: { entity: { id: 'rfnd_1', payment_id: pp.razorpay_payment_id, amount: 100000 } } });
     expect(rz.transfers.get(pp.razorpay_transfer_id).status).toBe('reversed');
     expect(db._rows('product_purchases')[0]).toMatchObject({ payment_status: 'refunded', transfer_status: 'reversed' });
-    expect(adminAlert.mock.calls.at(-1)[0].lines.join(' ')).toMatch(/held Route transfer reversed/);
+    expect(adminAlert.mock.calls.at(-1)[0].lines.join(' ')).toMatch(/Route payout reversed/);
 
     advance(8 * DAY);
     await reconcile();
@@ -203,7 +203,7 @@ describe('the host must not be paid', () => {
     await webhook('payment.dispute.created', { dispute: { entity: { id: 'disp_1', payment_id: pp.razorpay_payment_id, reason_code: 'fraud' } } });
     expect(rz.transfers.get(pp.razorpay_transfer_id).status).toBe('reversed');
     expect(db._rows('product_purchases')[0].transfer_status).toBe('reversed');
-    expect(adminAlert.mock.calls.at(-1)[0].lines.join(' ')).toMatch(/held Route transfer reversed/);
+    expect(adminAlert.mock.calls.at(-1)[0].lines.join(' ')).toMatch(/Route payout reversed/);
   });
 
   test('dispute after the money settled: reversal refused → alert asks for a manual clawback', async () => {
@@ -212,7 +212,7 @@ describe('the host must not be paid', () => {
     await reconcile();
     Object.assign(rz.transfers.get(pp.razorpay_transfer_id), { settlement_status: 'settled' });
     await webhook('payment.dispute.created', { dispute: { entity: { id: 'disp_2', payment_id: pp.razorpay_payment_id } } });
-    expect(adminAlert.mock.calls.at(-1)[0].lines.join(' ')).toMatch(/clawback/i);
+    expect(adminAlert.mock.calls.at(-1)[0].lines.join(' ')).toMatch(/claw it back/);
   });
 });
 

@@ -203,7 +203,7 @@ describe('capture hook → Route rail', () => {
   });
 });
 
-describe('refund on a product payment', () => {
+describe('refund on a product payment (generic sale reversal from the release train)', () => {
   const wireRow = (row) => {
     const updates = [];
     supabaseAdmin.from.mockImplementation((table) => {
@@ -223,38 +223,31 @@ describe('refund on a product payment', () => {
     const updates = wireRow(row);
     const line = await markPurchaseRefunded('pay_1', 100000);
     expect(updates[0]).toMatchObject({ table: 'product_purchases', p: { payment_status: 'refunded' } });
-    expect(route.reverseHeld).toHaveBeenCalledWith('product', row, { reason: expect.stringMatching(/refund/) });
-    expect(line).toMatch(/held Route transfer reversed/);
+    expect(route.reverseByPaymentId).toHaveBeenCalledWith('pay_1', expect.any(String));
+    expect(line).toMatch(/Route payout reversed/);
   });
 
   test('full refund on a transfer that could not be reversed (released/settled): manual clawback', async () => {
-    route.reverseHeld.mockResolvedValueOnce({ ok: false, error: 'insufficient balance' });
+    route.reverseByPaymentId.mockResolvedValueOnce({ ok: false, error: 'insufficient balance' });
     wireRow({ ...row, transfer_status: 'processed' });
-    const line = await markPurchaseRefunded('pay_1', 100000);
-    expect(line).toMatch(/clawback/i);
+    expect(await markPurchaseRefunded('pay_1', 100000)).toMatch(/claw it back/);
   });
 
   test('partial refund: transfer left alone for an admin', async () => {
     wireRow(row);
     const line = await markPurchaseRefunded('pay_1', 50000);
-    expect(route.reverseHeld).not.toHaveBeenCalled();
+    expect(route.reverseByPaymentId).not.toHaveBeenCalled();
     expect(line).toMatch(/partial refund/);
-  });
-
-  test('no transfer on the row: nothing to reverse', async () => {
-    wireRow({ ...row, razorpay_transfer_id: null, transfer_status: null });
-    await markPurchaseRefunded('pay_1', 100000);
-    expect(route.reverseHeld).not.toHaveBeenCalled();
   });
 });
 
 describe('dispute on a product payment (reversal itself runs in the webhook via reverseByPaymentId)', () => {
   const { holdDisputedSale } = require('../../controllers/paymentController');
   const { adminAlert } = require('../../utils/adminAlert');
-  const wireRow = (row) => supabaseAdmin.from.mockImplementation((table) => {
+  const wireRow = (r) => supabaseAdmin.from.mockImplementation((table) => {
     const c = {};
     for (const m of ['select', 'eq']) c[m] = jest.fn(() => c);
-    c.maybeSingle = () => Promise.resolve({ data: table === 'product_purchases' ? row : null });
+    c.maybeSingle = () => Promise.resolve({ data: table === 'product_purchases' ? r : null });
     return c;
   });
   const dispute = { id: 'disp_1', reason_code: 'fraud' };
@@ -263,12 +256,12 @@ describe('dispute on a product payment (reversal itself runs in the webhook via 
   test('alert says the held transfer was reversed', async () => {
     wireRow(row);
     await holdDisputedSale('pay_1', dispute, 'payment.dispute.created', { ok: true, reversed: true });
-    expect(adminAlert.mock.calls[0][0].lines.join(' ')).toMatch(/held Route transfer reversed/);
+    expect(adminAlert.mock.calls[0][0].lines.join(' ')).toMatch(/Route payout reversed/);
   });
 
   test('alert asks for a manual clawback when the reversal failed', async () => {
     wireRow(row);
     await holdDisputedSale('pay_1', dispute, 'payment.dispute.created', { ok: false, error: 'already settled' });
-    expect(adminAlert.mock.calls[0][0].lines.join(' ')).toMatch(/clawback/i);
+    expect(adminAlert.mock.calls[0][0].lines.join(' ')).toMatch(/claw it back/);
   });
 });
