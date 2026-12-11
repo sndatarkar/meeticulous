@@ -54,6 +54,7 @@ const FUTURE = [
   'learn', 'academy', 'courses', 'partners', 'affiliates', 'developers', 'developer',
   'api-docs', 'enterprise', 'teams', 'team', 'org', 'orgs', 'organization', 'organizations',
   'workspace', 'workspaces', 'community', 'communities', 'marketplace', 'store', 'shop', 'market',
+  'leaderboard', 'leaderboards', 'karma', 'lists', // karma leaderboards (pages/leaderboard/) + weekly lists (pages/lists/)
 ];
 
 // Auth / account / commerce / booking nouns.
