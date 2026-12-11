@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import toast from 'react-hot-toast';
-import { sendOtp } from '../../services/api';
+import { sendOtp, updateMe } from '../../services/api';
 import { useAuth } from '../../context/AuthContext';
 import { toastError } from '../../utils/toastError';
 import Dialog from '../community/Dialog';
+import OtpSlots from '../common/OtpSlots';
 
 const rupees = (n) => `₹${Number(n || 0).toLocaleString('en-IN')}`;
 const isPhone = (v) => String(v || '').replace(/\D/g, '').length >= 10;
@@ -17,7 +17,11 @@ const isPhone = (v) => String(v || '').replace(/\D/g, '').length >= 10;
 export default function MembershipJoinSheet({ tier, programName, onConfirm, onClose }) {
   const { user, loginWithOtp, setMode } = useAuth();
   const [step, setStep] = useState(user ? 'confirm' : 'phone');
+  const [name, setName] = useState('');
+  const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
+  // Field errors show under their field, not as toasts.
+  const [errs, setErrs] = useState({});
   const [otp, setOtp] = useState('');
   const [busy, setBusy] = useState(false);
   const [me, setMe] = useState(user || null);
@@ -38,10 +42,12 @@ export default function MembershipJoinSheet({ tier, programName, onConfirm, onCl
   const sendCode = async (e) => {
     e?.preventDefault();
     if (busy) return;
-    if (!isPhone(phone)) {
-      toast.error('Enter your WhatsApp number');
-      return;
-    }
+    const next = {};
+    if (!name.trim()) next.name = 'Enter your name';
+    if (email && !/^\S+@\S+\.\S+$/.test(email)) next.email = 'Check your email';
+    if (!isPhone(phone)) next.phone = 'Enter your WhatsApp number';
+    setErrs(next);
+    if (Object.keys(next).length) return;
     setBusy(true);
     try {
       await sendOtp({ phone, purpose: 'login' });
@@ -60,11 +66,15 @@ export default function MembershipJoinSheet({ tier, programName, onConfirm, onCl
     verifying.current = true;
     setBusy(true);
     loginWithOtp(phone, otp)
-      .then((data) => {
+      .then(async (data) => {
         setMode?.('traveling');
-        setMe(data);
+        // A new guest has no name yet: save the one typed here (best effort).
+        if (name.trim() && !data?.name) { try { await updateMe({ name: name.trim() }); } catch { /* keep going */ } }
+        // Name + email prefill Razorpay; the email is not saved to the account here.
+        const who = { ...data, name: data?.name || name.trim(), email: email.trim() || data?.email };
+        setMe(who);
         // A free tier needs no second tap: they asked to join, and nothing is charged.
-        if (free) return confirm(data);
+        if (free) return confirm(who);
         setStep('confirm');
         return undefined;
       })
@@ -82,7 +92,7 @@ export default function MembershipJoinSheet({ tier, programName, onConfirm, onCl
   // Portalled to <body>: the profile page resets every button and heading inside
   // .host-profile (profileElevation.css), which would strip the kit's button fill.
   return createPortal(
-    <Dialog title={`Join ${tier.name}`} onClose={onClose}>
+    <Dialog title="Your details" onClose={onClose}>
       <div className="flex flex-col gap-4">
         <p className="text-[13px] text-neutral-600 -mt-2">{programName}</p>
 
@@ -92,7 +102,21 @@ export default function MembershipJoinSheet({ tier, programName, onConfirm, onCl
         </div>
 
         {step === 'phone' && (
-          <form onSubmit={sendCode} className="flex flex-col gap-3">
+          <form onSubmit={sendCode} className="mp-line-form flex flex-col gap-3">
+            <label className="mt-field">
+              <span className="mt-label">Name</span>
+              <span className="mt-input">
+                <input type="text" autoComplete="name" value={name} onChange={(e) => { setName(e.target.value); setErrs((x) => ({ ...x, name: null })); }} placeholder="e.g. Riya Sharma" aria-invalid={!!errs.name} aria-label="Name" />
+              </span>
+            </label>
+            {errs.name && <p className="mp-field-err" role="alert">{errs.name}</p>}
+            <label className="mt-field">
+              <span className="mt-label">Email</span>
+              <span className="mt-input">
+                <input type="email" autoComplete="email" value={email} onChange={(e) => { setEmail(e.target.value); setErrs((x) => ({ ...x, email: null })); }} placeholder="you@example.com" aria-invalid={!!errs.email} aria-label="Email" />
+              </span>
+            </label>
+            {errs.email && <p className="mp-field-err" role="alert">{errs.email}</p>}
             <label className="mt-field">
               <span className="mt-label">WhatsApp number</span>
               <span className="mt-input">
@@ -102,39 +126,31 @@ export default function MembershipJoinSheet({ tier, programName, onConfirm, onCl
                   inputMode="tel"
                   autoComplete="tel-national"
                   value={phone}
-                  onChange={(e) => setPhone(e.target.value)}
+                  onChange={(e) => { setPhone(e.target.value); setErrs((x) => ({ ...x, phone: null })); }}
                   placeholder="98xxx xxxxx"
-                  aria-label="WhatsApp number"
+                  aria-invalid={!!errs.phone} aria-label="WhatsApp number"
                 />
               </span>
             </label>
+            {errs.phone && <p className="mp-field-err" role="alert">{errs.phone}</p>}
             <button type="submit" disabled={busy} className="mt-btn mt-btn--block">
               {busy ? 'Sending…' : 'Send me a code'}
             </button>
-            <p className="text-[12.5px] leading-relaxed text-neutral-600">
-              We'll send a 6-digit code on WhatsApp. No password, and no separate sign-up page.
-            </p>
           </form>
         )}
 
         {step === 'code' && (
           <div className="flex flex-col gap-3">
-            <label className="mt-field">
-              <span className="mt-label">Enter the 6-digit code we sent to {phone}</span>
-              <span className="mt-input">
-                <input
-                  type="text"
-                  inputMode="numeric"
-                  autoComplete="one-time-code"
-                  maxLength={6}
-                  value={otp}
-                  onChange={(e) => setOtp(e.target.value.replace(/\D/g, '').slice(0, 6))}
-                  className="tracking-[0.4em] text-lg font-semibold"
-                  aria-label="6-digit code"
-                  autoFocus
-                />
-              </span>
-            </label>
+            <p className="text-sm text-neutral-600">
+              We sent a 6-digit code on WhatsApp to <b className="text-ink">+91 {phone.replace(/\D/g, '').slice(-10)}</b>.
+            </p>
+            <OtpSlots
+              value={otp}
+              onChange={(e) => setOtp(e.target.value.replace(/\D/g, '').slice(0, 6))}
+              aria-label="6-digit code"
+              className="mp-otp-slots"
+              autoFocus
+            />
             {busy && <p className="text-sm text-neutral-600">Checking…</p>}
             <div className="flex justify-between text-[13px] font-semibold">
               <button type="button" className="text-maroon hover:underline" onClick={() => setStep('phone')}>Change number</button>
@@ -149,7 +165,7 @@ export default function MembershipJoinSheet({ tier, programName, onConfirm, onCl
               <p className="text-sm text-ink">Signed in as {me.name || me.phone || me.email}</p>
             )}
             <button type="button" disabled={busy} onClick={() => confirm(me)} className="mt-btn mt-btn--block">
-              {busy ? 'Opening…' : free ? 'Join free' : `Pay ${price} and join`}
+              {busy ? 'Opening…' : 'Subscribe It'}
             </button>
             {!free && (
               <p className="text-[12.5px] leading-relaxed text-neutral-600">
