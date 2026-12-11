@@ -12,8 +12,9 @@ const {
 
 const PERIODS = ['90d', 'month', 'all'];
 const RARITY_ORDER = { legendary: 5, very_rare: 4, rare: 3, uncommon: 2, common: 1 };
-// Staff / house accounts never compete with hosts.
-const STAFF_CATEGORIES = new Set(['creators-of-meeticulous']);
+// House accounts never compete with hosts (founder, 2026-12-11): Tithi (the
+// support agent) and the Team account. Every other host, founders included, is listed.
+const HIDDEN_USERNAMES = new Set(['tithi', 'team']);
 
 const slugify = (s) => String(s || '').toLowerCase().normalize('NFKD')
   .replace(/[^\w\s-]/g, '').trim().replace(/[\s_]+/g, '-').replace(/-+/g, '-');
@@ -129,12 +130,11 @@ async function buildPeriod(period) {
     .select('id, name, username, profile_image, primary_category, location, is_banned, is_indexable, onboarding_completed, leaderboard_opt_out')
     .eq('role', 'host')))
     .filter((h) => !h.is_banned && h.is_indexable !== false && h.onboarding_completed && !h.leaderboard_opt_out
-      && h.username && !STAFF_CATEGORIES.has(h.primary_category));
+      && h.username && !HIDDEN_USERNAMES.has(h.username));
   const ids = hosts.map((h) => h.id);
   if (!ids.length) return [];
 
-  const [staff, awards, completed, reviews, totals, cats] = await Promise.all([
-    rows(supabaseAdmin.from('community_members').select('user_id').in('badge', ['staff', 'official', 'ai'])).catch(() => []),
+  const [awards, completed, reviews, totals, cats] = await Promise.all([
     rows(supabaseAdmin.from('vendor_badges').select('vendor_id, badges!inner(name, slug, image_url, rarity, is_negative, status)')
       .is('revoked_at', null).in('vendor_id', ids)),
     rows((() => { let q = supabaseAdmin.from('bookings').select('host_id, completed_at').eq('status', 'completed').in('host_id', ids); if (since) q = q.gte('completed_at', since); return q; })()),
@@ -143,7 +143,6 @@ async function buildPeriod(period) {
     totalsFor(ids, 'host'),
     rows(supabaseAdmin.from('categories').select('slug, label')).catch(() => []),
   ]);
-  const staffIds = new Set(staff.map((s) => s.user_id));
   const catLabel = new Map(cats.map((c) => [c.slug, c.label]));
   const flagged = new Set();
   const badgesBy = new Map();
@@ -165,7 +164,7 @@ async function buildPeriod(period) {
   const min = LEADERBOARD_MIN_BOOKINGS[period];
 
   return hosts
-    .filter((h) => !staffIds.has(h.id) && !flagged.has(h.id) && (bookingsBy.get(h.id) || 0) >= min)
+    .filter((h) => !flagged.has(h.id) && (bookingsBy.get(h.id) || 0) >= min)
     .map((h) => {
       const t = totals.get(h.id) || { lifetime: 0, season_90d: 0, month: 0 };
       const rt = ratingBy.get(h.id);
