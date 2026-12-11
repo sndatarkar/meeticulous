@@ -346,16 +346,16 @@ describe('orders, free enroll, buyers', () => {
 
   test('materializeCoursePurchase keeps buyer_google_email when only the commission columns are missing', async () => {
     const inserts = [];
-    wireCheckout(null, { inserts, insertErrors: [
-      { message: 'column course_purchases.commission_applied does not exist' },
-    ] });
+    const missing = { message: 'column course_purchases.commission_applied does not exist' };
+    wireCheckout(null, { inserts, insertErrors: [missing, missing, missing] });
     await materializeCoursePurchase({
       course: { id: 'c1', host_id: 'h1' }, orderId: 'o1', paymentId: 'p1',
       notes: { course_price: '500', commission_pct: '5', google_email: 'ann@gmail.com' },
     });
-    expect(inserts).toHaveLength(2);
-    expect('commission_applied' in inserts[1]).toBe(false);
-    expect(inserts[1].buyer_google_email).toBe('ann@gmail.com');
+    // full+google → payout+google → payout → row+google (lands: no commission, email kept)
+    expect(inserts).toHaveLength(4);
+    expect('commission_applied' in inserts[3]).toBe(false);
+    expect(inserts[3].buyer_google_email).toBe('ann@gmail.com');
   });
 
   test('enroll-free grants a paid 0-amount purchase for a free active course', async () => {
