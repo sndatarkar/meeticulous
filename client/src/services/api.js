@@ -647,7 +647,8 @@ export const updateMembershipTier = (id, d)  => API.put(`/memberships/tiers/${id
 export const deleteMembershipTier = (id)     => API.delete(`/memberships/tiers/${id}`);
 export const getMembershipSpace = (username)  => API.get(`/memberships/space/${encodeURIComponent(username)}`);
 export const joinMembership     = (tierId)    => API.post('/memberships/join', { tier_id: tierId });
-export const createMembershipSubscription = (tierId) => API.post('/memberships/subscribe', { tier_id: tierId });
+// cadence: 'monthly' (default) | 'yearly' — yearly only on tiers with a yearly price.
+export const createMembershipSubscription = (tierId, cadence = 'monthly') => API.post('/memberships/subscribe', { tier_id: tierId, cadence });
 export const syncMembershipSubscription   = (subId) => API.post('/memberships/subscription/sync', { subscription_id: subId });
 // Tier upgrade: /subscribe answers { upgrade: true, ... } when the member already
 // holds a cheaper paid tier; this confirms the prorated payment and moves them.
