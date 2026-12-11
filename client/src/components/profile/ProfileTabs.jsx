@@ -2,21 +2,16 @@
 // CatalogSections, UpdatedNote, and ProfileTabFaq.
 // Rendered by pages/HostProfile.jsx under /:username/products, /:username/courses,
 // /:username/membership, and Community view, beside the same left profile card.
-import { useEffect, useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Fragment, useEffect, useState } from 'react';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import toast from 'react-hot-toast';
-import {
-  joinMembership,
-  createMembershipSubscription,
-  syncMembershipSubscription,
-  verifyMembershipUpgrade,
-} from '../../services/api';
-import loadRazorpay from '../../utils/loadRazorpay';
+import { startMembershipJoin } from '../../utils/membershipCheckout';
+import { billingView } from '../../utils/membershipPricing';
+import { BillingToggle, PerkList, billingNote, tierTone } from './MembershipUi';
 import { useAuth } from '../../context/AuthContext';
 import FaqAccordion from '../FaqAccordion';
 import MembershipJoinSheet from './MembershipJoinSheet';
 import { coursePath, tierAnchors } from '../../utils/seo';
-import { DEFAULT_THEME_COLOR } from '../../utils/themeUtils';
 import { toastError } from '../../utils/toastError';
 import { relTime } from '../../utils/relTime';
 import {
@@ -25,7 +20,6 @@ import {
   MtArrowRight,
   MtCheck,
   MtClock,
-  MtCrown,
   MtLayers,
   MtLearner,
   MtLock,
@@ -36,7 +30,6 @@ import {
 } from './ProfileIcons';
 
 const DEFAULT_COURSE_THUMB = '/brand/thumbs/default-course.svg';
-const DEFAULT_MEMBERSHIP_THUMB = '/brand/thumbs/default-membership.svg';
 
 const rupees = (n) => `₹${Number(n).toLocaleString('en-IN')}`;
 
@@ -245,26 +238,27 @@ export const CourseCard = ({ course: c, profileSlug }) => {
   );
 };
 
-// ─── Membership — tiers (16:9 covers, 30px pricing band, circular checks) +
-// member updates. Preserves full join/upgrade Razorpay subscription flow. ──────
+// ─── Membership listing — wide pass cards that stack as you scroll (each card's
+// title + price lip stays visible) and tuck into a cardholder pouch. Each card
+// carries its own Monthly/Yearly toggle. Paid joins go to the checkout page;
+// free joins (and the ?join= deep link from Community) stay in place. ──────────
 export const ProfileMembership = ({ data, onReload }) => {
   const { user } = useAuth();
+  const navigate = useNavigate();
+  const { u: routeUser, profileSlug } = useParams();
+  const username = data?.host?.username || profileSlug || routeUser;
   const [joining, setJoining] = useState(null);
   // Tier whose quick-join sheet is open (guest, or a ?join= deep link from Community).
   const [sheetTier, setSheetTier] = useState(null);
+  const [billingById, setBillingById] = useState({});
   const [searchParams, setSearchParams] = useSearchParams();
   const { program, tiers = [], posts = [], viewer_membership: mine } = data;
-  // #<tier-slug> anchors — the membership JSON-LD addresses each tier by them.
+  // #<tier-slug> anchors — the membership JSON-LD addresses each tier by them,
+  // and /:u/membership/<slug> is the tier's own page.
   const anchors = tierAnchors(tiers);
-
-  // Highlight the highest-priced paid tier when multiple tiers exist
-  const featuredTierId = (() => {
-    const paid = tiers.filter((t) => t.type !== 'free' && Number(t.price_inr) > 0);
-    if (!paid.length) return null;
-    return paid.reduce((best, cur) =>
-      Number(cur.price_inr) > Number(best.price_inr) ? cur : best,
-    ).id;
-  })();
+  const base = `/${username}/membership`;
+  const heldTier = mine ? tiers.find((x) => x.id === mine.tier_id) : null;
+  const heldPrice = heldTier && heldTier.type !== 'free' ? Number(heldTier.price_inr) || 0 : 0;
 
   // `asUser` is the viewer the sheet just signed in: the auth context has not
   // re-rendered with them yet when the sheet hands over.
@@ -276,66 +270,24 @@ export const ProfileMembership = ({ data, onReload }) => {
     }
     setJoining(tier.id);
     try {
-      if (tier.type === 'free') {
-        await joinMembership(tier.id);
-        toast.success(`You're in — ${tier.name}`);
-        await onReload();
-        return;
-      }
-      // Paid: Razorpay recurring checkout. Webhook grants entitlement; sync is the on-return fallback.
-      const loaded = await loadRazorpay();
-      if (!loaded) {
-        toast.error('Payment gateway failed to load');
-        return;
-      }
-      const { data: sub } = await createMembershipSubscription(tier.id);
-
-      // Moving up from a cheaper paid tier: a one-time order for the prorated
-      // difference, not a new mandate. The recurring one starts at the old period end.
-      if (sub.upgrade) {
-        new window.Razorpay({
-          key: sub.key,
-          order_id: sub.razorpay_order_id,
-          amount: sub.amount,
-          currency: sub.currency,
-          name: 'Meeticulous',
-          description: `${sub.from_tier?.name || 'Current tier'} → ${tier.name}`,
-          handler: async (r) => {
-            try {
-              await verifyMembershipUpgrade({
-                razorpay_order_id: r.razorpay_order_id,
-                razorpay_payment_id: r.razorpay_payment_id,
-                razorpay_signature: r.razorpay_signature,
-              });
-              toast.success(`You're on ${tier.name}`);
-            } catch (err) {
-              toastError(err, "Payment taken, but the upgrade did not apply. We're on it.");
-            }
-            await onReload();
-          },
-          prefill: { name: asUser?.name, email: asUser?.email, contact: asUser?.phone },
-          theme: { color: DEFAULT_THEME_COLOR },
-        }).open();
-        return;
-      }
-
-      new window.Razorpay({
-        key: sub.key,
-        subscription_id: sub.subscription_id,
-        name: 'Meeticulous',
-        description: `${program.name} — ${tier.name} (auto-renews)`,
-        handler: async () => {
-          try {
-            await syncMembershipSubscription(sub.subscription_id);
-          } catch {
-            /* webhook will catch up */
-          }
-          toast.success(`Membership active — ${tier.name}`);
+      const r = await startMembershipJoin({
+        tier,
+        billing: 'monthly',
+        programName: program?.name,
+        user: asUser,
+        onPaid: async ({ upgraded }) => {
+          toast.success(upgraded ? `You're on ${tier.name}` : `Membership active — ${tier.name}`);
           await onReload();
         },
-        prefill: { name: asUser?.name, email: asUser?.email, contact: asUser?.phone },
-        theme: { color: DEFAULT_THEME_COLOR },
-      }).open();
+        onUnverified: async (err) => {
+          toastError(err, "Payment taken, but the upgrade did not apply. We're on it.");
+          await onReload();
+        },
+      });
+      if (r.joined) {
+        toast.success(`You're in — ${tier.name}`);
+        await onReload();
+      }
     } catch (e) {
       toastError(e, 'Could not join membership');
     } finally {
@@ -363,133 +315,146 @@ export const ProfileMembership = ({ data, onReload }) => {
     const el = document.getElementById('offerings');
     if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
+  // A stacked card's lip brings that card back into full view.
+  const reduceMotion = typeof window !== 'undefined'
+    && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  const showCard = (i) => {
+    const el = document.getElementById(anchors[i]);
+    if (el) el.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+  };
 
   return (
     <div>
-      {/* Cards start flush with the top of the left profile card (no top banner) */}
-      <div className="hp-offerings-grid">
+      {/* No heading, no pills: the first pass card starts flush with the profile card. */}
+      <div className="mp-stack" style={{ '--n': tiers.length }}>
         {tiers.map((t, i) => {
+          const view = billingView(t, billingById[t.id]);
+          const setBilling = (b) => setBillingById((m) => ({ ...m, [t.id]: b }));
           const current = mine?.tier_id === t.id;
-          const heldPrice = mine
-            ? Number(tiers.find((x) => x.id === mine.tier_id)?.price_inr) || 0
-            : 0;
-          const isFree = t.type === 'free' || !(Number(t.price_inr) > 0);
-          const price = isFree ? 0 : Number(t.price_inr) || 0;
+          const price = view.free ? 0 : Number(t.price_inr) || 0;
           const isUpgrade = !!mine && !current && price > heldPrice;
           const isDowngrade = !!mine && !current && price <= heldPrice;
-          const isFeatured = t.id === featuredTierId;
-          const ratingVal = t.avg_rating ?? t.rating ?? null;
-          const tierMembers = Number(t.member_count) || 0;
+          const tone = tierTone(tiers, t);
+          const onBrand = tone === 'maroon';
+          const detailHref = `${base}/${anchors[i]}${view.billing === 'yearly' ? '?billing=yearly' : ''}`;
+          const checkoutHref = `${base}/${anchors[i]}/checkout?billing=${view.billing}`;
 
           return (
-            <article
-              key={t.id}
-              id={anchors[i]}
-              className={`hp-card hp-media-card hp-membership-card ${isFeatured ? 'is-featured' : ''}`}
-              style={{ scrollMarginTop: 90 }}
-            >
-              <div className="hp-media-thumb hp-media-thumb-membership">
-                <img
-                  src={t.cover_url || program?.cover_url || DEFAULT_MEMBERSHIP_THUMB}
-                  alt={`${t.name} membership cover`}
-                  loading="lazy"
-                  decoding="async"
-                  className="hp-media-thumb-img"
-                />
-                <div className="hp-media-pills">
-                  <span className="hp-pill hp-media-type-pill">
-                    <MtCrown size={13} />
-                    <span>Membership</span>
+            <Fragment key={t.id}>
+              {/* Scroll target for the lip + the JSON-LD #anchor (cards themselves are sticky). */}
+              <div id={anchors[i]} style={{ scrollMarginTop: `calc(var(--mp-top) + ${i} * var(--mp-lip))` }} />
+              <article className={`mp-card mp-card--${tone}`} style={{ '--i': i }} aria-label={`${t.name} membership`}>
+                <div
+                  className="mp-lip"
+                  role="button"
+                  tabIndex={0}
+                  onClick={() => showCard(i)}
+                  onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); showCard(i); } }}
+                  aria-label={`Show ${t.name}`}
+                >
+                  <h3 className="mp-lip-name">
+                    {current && <span className="mp-dot" aria-label="Your plan" />}
+                    <span>{t.name}</span>
+                    {current && <span className="mp-tag">Your plan</span>}
+                  </h3>
+                  <span className="mp-lip-price">
+                    <span key={view.billing} className="mp-swap">
+                      {view.free ? 'Free' : view.billing === 'yearly' ? `${rupees(view.perMonth)} / mo · yearly` : `${rupees(view.amount)} / mo`}
+                    </span>
                   </span>
-                  <RatingPill rating={ratingVal} />
                 </div>
-              </div>
 
-              <div className="hp-membership-body">
-                <h3 className="hp-offering-title">{t.name}</h3>
-                {t.description && <p className="hp-offering-desc">{t.description}</p>}
-
-                {/* Dedicated 30px pricing band */}
-                <div className="hp-tier-price-row">
-                  <div className="hp-tier-price-main">
-                    <span className="hp-tier-price-val">
-                      {isFree ? 'Free' : <Price label={rupees(t.price_inr)} />}
-                    </span>
-                    <span className="hp-tier-price-unit">
-                      {isFree ? '/ forever' : '/ month'}
-                    </span>
-                  </div>
-                  <div className="hp-tier-price-meta">
-                    {tierMembers > 0 && (
-                      <span className="hp-avail-hint-label">
-                        {tierMembers.toLocaleString('en-IN')}{' '}
-                        {tierMembers === 1 ? 'member' : 'members'}
-                      </span>
+                <div className="mp-body">
+                  <div>
+                    {t.description && <p className="mp-desc">{t.description}</p>}
+                    <PerkList perks={t.perks || []} />
+                    {!t.description && !(t.perks || []).length && (
+                      <p className="mp-desc">Member updates from {data.host?.name || 'the host'}, as they post them.</p>
                     )}
-                    <span className="hp-avail-hint-time">
-                      {isFree ? 'No card needed' : 'Cancel anytime'}
-                    </span>
+                  </div>
+
+                  <div className="mp-side">
+                    <BillingToggle view={view} onChange={setBilling} onBrand={onBrand} label={`${t.name} billing`} />
+                    <div>
+                      <div className="mp-price">
+                        <strong key={view.billing} className="mp-swap">{view.free ? 'Free' : view.label}</strong>
+                        <span>{view.unit}</span>
+                      </div>
+                      <p className="mp-note">{billingNote(view)}</p>
+                    </div>
+                    {current ? (
+                      <div className="mp-actions">
+                        <Link to={`${base}/${anchors[i]}`} className={`mp-btn ${onBrand ? 'mp-btn--onbrand' : ''}`}>Open your pass</Link>
+                      </div>
+                    ) : isDowngrade ? (
+                      <>
+                        <p className="mp-note">
+                          Cancel your current tier to move here — it stays active until the period you have paid for ends.
+                        </p>
+                        <div className="mp-actions">
+                          <Link to={detailHref} className={`mp-btn ${onBrand ? 'mp-btn--onbrand-outline' : 'mp-btn--outline'}`}>Details</Link>
+                        </div>
+                      </>
+                    ) : (
+                      <div className="mp-actions">
+                        {view.free ? (
+                          <button
+                            type="button"
+                            onClick={() => join(t)}
+                            disabled={joining === t.id}
+                            className={`mp-btn ${onBrand ? 'mp-btn--onbrand' : ''}`}
+                          >
+                            {joining === t.id ? 'Joining…' : 'Join Free'}
+                          </button>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => navigate(checkoutHref)}
+                            className={`mp-btn ${onBrand ? 'mp-btn--onbrand' : ''}`}
+                          >
+                            {isUpgrade ? 'Upgrade' : `Join ${t.name}`}
+                          </button>
+                        )}
+                        <Link to={detailHref} className={`mp-btn ${onBrand ? 'mp-btn--onbrand-outline' : 'mp-btn--outline'}`}>
+                          Details
+                        </Link>
+                      </div>
+                    )}
+                    {isUpgrade && (
+                      <p className="mp-note">You pay the difference for the days left on your current tier.</p>
+                    )}
                   </div>
                 </div>
-
-                {t.perks?.length > 0 && (
-                  <ul className="hp-tier-perks">
-                    {t.perks.map((perk, idx) => (
-                      <li key={idx}>
-                        <span className="hp-tier-check" aria-hidden="true">
-                          <MtCheck size={12} />
-                        </span>
-                        <span>{perk}</span>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-
-                <div className="hp-tier-foot">
-                  {current ? (
-                    <span className="hp-tier-current">
-                      <MtCheck size={14} />
-                      <span>Current plan</span>
-                    </span>
-                  ) : isDowngrade ? (
-                    <p
-                      className="m-0 text-center text-xs leading-relaxed"
-                      style={{ color: 'var(--neutral-500)' }}
-                    >
-                      Cancel your current tier to move here — it stays active until the period you
-                      have paid for ends.
-                    </p>
-                  ) : (
-                    <button
-                      type="button"
-                      onClick={() => join(t)}
-                      disabled={joining === t.id}
-                      className={`hp-tier-btn ${isFeatured || !isFree ? 'hp-tier-btn-primary' : 'hp-tier-btn-outline'} disabled:opacity-60`}
-                    >
-                      {joining === t.id
-                        ? isUpgrade
-                          ? 'Upgrading…'
-                          : 'Joining…'
-                        : isUpgrade
-                          ? `Upgrade · ${rupees(t.price_inr)}/month`
-                          : isFree
-                            ? 'Join Free'
-                            : `Join ${t.name}`}
-                    </button>
-                  )}
-                  {isUpgrade && (
-                    <p
-                      className="m-0 mt-2 text-center text-xs"
-                      style={{ color: 'var(--neutral-500)' }}
-                    >
-                      You pay the difference for the days left on your current tier.
-                    </p>
-                  )}
-                </div>
-              </div>
-            </article>
+              </article>
+            </Fragment>
           );
         })}
+
+        {/* The cardholder: stacked passes tuck into it as you scroll. */}
+        <div className="mp-pouch">
+          <div className="mp-pouch-stitch">
+            <div className="mp-pouch-id">
+              <img src="/brand/ds/01-logo/app/mt-app-rounded-primary.svg" alt="" width={40} height={40} />
+              <div>
+                <div className="mp-pouch-title">
+                  {heldTier ? `Your pass · ${heldTier.name}` : `${data.host?.name || program?.name || 'Membership'} · member passes`}
+                </div>
+                <div className="mp-pouch-sub">
+                  {heldTier
+                    ? 'Active · manage or cancel from Your memberships'
+                    : 'UPI AutoPay and cards via Razorpay · cancel in one tap'}
+                </div>
+              </div>
+            </div>
+            {heldTier ? (
+              <Link to={`${base}/${anchors[tiers.indexOf(heldTier)]}`} className="mp-btn mp-btn--onbrand">Open your pass</Link>
+            ) : (
+              <button type="button" className="mp-btn mp-btn--onbrand-outline" onClick={scrollToTiers}>
+                See every pass
+              </button>
+            )}
+          </div>
+        </div>
       </div>
 
       {/* Member updates */}

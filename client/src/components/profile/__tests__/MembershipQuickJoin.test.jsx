@@ -36,6 +36,7 @@ const renderAt = (url = '/aastha/membership') => {
       <Routes>
         <Route path="/:u/membership" element={<><ProfileMembership data={data} onReload={onReload} /><Where /></>} />
         <Route path="/login" element={<p>login page</p>} />
+        <Route path="*" element={<Where />} />
       </Routes>
     </MemoryRouter>,
   );
@@ -57,18 +58,33 @@ describe('membership quick join', () => {
     window.Razorpay = vi.fn(function Rzp() { this.open = vi.fn(); });
   });
 
-  test('a guest joining a paid tier gets the sheet, not the /login wall, then pays inline', async () => {
-    const { onReload } = renderAt();
+  test('a paid tier CTA goes to that tier\'s checkout, carrying the billing choice', async () => {
+    renderAt();
     fireEvent.click(screen.getByRole('button', { name: 'Join Premium' }));
+    await waitFor(() => expect(where.pathname).toBe('/aastha/membership/premium/checkout'));
+    expect(where.search).toBe('?billing=monthly');
     expect(screen.queryByText('login page')).toBeNull();
-    expect(screen.getByRole('dialog', { name: 'Join Premium' })).toBeTruthy();
+  });
+
+  test('a yearly choice in the card travels to checkout', async () => {
+    data.tiers[1].price_inr_yearly = 4990;
+    renderAt();
+    fireEvent.click(screen.getByRole('button', { name: /Yearly/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Join Premium' }));
+    await waitFor(() => expect(where.search).toBe('?billing=yearly'));
+    delete data.tiers[1].price_inr_yearly;
+  });
+
+  test('?join=Premium (guest) opens the sheet, signs in, then pays inline monthly', async () => {
+    const { onReload } = renderAt('/aastha/membership?join=Premium');
+    expect(await screen.findByRole('dialog', { name: 'Join Premium' })).toBeTruthy();
 
     await signInThroughSheet();
     await waitFor(() => expect(auth.loginWithOtp).toHaveBeenCalledWith('9876543210', '123456'));
     expect(auth.setMode).toHaveBeenCalledWith('traveling');
 
     fireEvent.click(await screen.findByRole('button', { name: 'Pay ₹499 and join' }));
-    await waitFor(() => expect(createMembershipSubscription).toHaveBeenCalledWith('paid1'));
+    await waitFor(() => expect(createMembershipSubscription).toHaveBeenCalledWith('paid1', 'monthly'));
     expect(window.Razorpay).toHaveBeenCalledWith(expect.objectContaining({
       subscription_id: 'sub_1',
       prefill: expect.objectContaining({ name: 'Riya', contact: '+919876543210' }),
@@ -86,8 +102,8 @@ describe('membership quick join', () => {
 
   test('a wrong code clears the box and does not join', async () => {
     auth.loginWithOtp.mockRejectedValueOnce({ response: { status: 400, data: { message: 'Invalid code' } } });
-    renderAt();
-    fireEvent.click(screen.getByRole('button', { name: 'Join Premium' }));
+    renderAt('/aastha/membership?join=Premium');
+    await screen.findByRole('dialog', { name: 'Join Premium' });
     await signInThroughSheet();
     await waitFor(() => expect(screen.getByLabelText('6-digit code').value).toBe(''));
     expect(createMembershipSubscription).not.toHaveBeenCalled();
