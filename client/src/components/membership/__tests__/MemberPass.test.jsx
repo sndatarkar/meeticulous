@@ -103,6 +103,17 @@ describe('MemberPass byHost (tier page)', () => {
   });
 });
 
+describe('MemberPass hero (buy slot)', () => {
+  test('the purchase block replaces Details in the foot and marks the hero', () => {
+    const { container } = render(
+      <MemberPass view={view('groovy', 'volt')} onDetails={() => {}} buy={<button type="button">Join Inner Circle</button>} />,
+    );
+    expect(container.querySelector('.mpass--hero')).toBeTruthy();
+    expect(within(container.querySelector('.mpass-buy')).getByRole('button', { name: 'Join Inner Circle' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /pass details/ })).toBeNull();
+  });
+});
+
 describe('MemberPass fill (tier page)', () => {
   test('keeps the full face and marks the fill variant', () => {
     const v = passView({ tier: tier({ pass_colourway: 'volt' }), program: { pass_family: 'groovy' }, host, membership: member });

@@ -59,14 +59,14 @@ function Perks({ perks }) {
   );
 }
 
-function Foot({ view, onDetails, withSummary = true }) {
+function Foot({ view, onDetails, withSummary = true, buy = null }) {
   return (
     <div className="mpass-foot">
       <span className="mpass-meta">
         {withSummary && <span className="mpass-perk">{view.summary}</span>}
         <span className="mpass-exp">{view.numberLine ? `${view.numberLine} · ` : ''}{view.expiry}</span>
       </span>
-      {onDetails && (
+      {buy ? <div className="mpass-buy">{buy}</div> : onDetails && (
         <button type="button" className="mpass-details" onClick={onDetails} aria-label={`${view.tierName} pass details`}>
           Details
         </button>
@@ -80,7 +80,9 @@ function Foot({ view, onDetails, withSummary = true }) {
 // `showPerks` lists every benefit on the pass (tier page) instead of the summary line.
 // `byHost`: the host goes into the title ("Friends by Shubham") and the host row
 // (avatar, name, joined line) is dropped — tier page, where space is for benefits.
-export default function MemberPass({ view, onDetails, fill = false, showPrice = true, showPerks = false, byHost = false, className = '' }) {
+// `buy`: the purchase block (billing switch, price, Join) set into the pass's foot —
+// the tier page hero, where the pass carries everything about the membership.
+export default function MemberPass({ view, onDetails, fill = false, showPrice = true, showPerks = false, byHost = false, buy = null, className = '' }) {
   // One line, one size: "Friends by Shubham Datarkar".
   const title = byHost ? `${view.tierName} by ${view.hostName}` : view.tierName;
   const hostRow = byHost && !showPrice ? null : <HostRow view={view} showPrice={showPrice} />;
@@ -128,7 +130,7 @@ export default function MemberPass({ view, onDetails, fill = false, showPrice = 
         {perks && <div className="mpass-perks-wrap">{perks}</div>}
         <div className="mpass-dock">
           {hostRow}
-          <Foot view={view} onDetails={onDetails} withSummary={!perks} />
+          <Foot view={view} onDetails={onDetails} withSummary={!perks} buy={buy} />
         </div>
       </div>
     );
@@ -141,7 +143,7 @@ export default function MemberPass({ view, onDetails, fill = false, showPrice = 
           <p className={`mpass-tier ${byHost ? 'mpass-tier--fit' : ''}`} style={{ '--tsize': tierSize(title, 9.4, 92) }}><span ref={titleRef}>{title}</span></p>
           {perks}
           {hostRow}
-          <Foot view={view} onDetails={onDetails} withSummary={!perks} />
+          <Foot view={view} onDetails={onDetails} withSummary={!perks} buy={buy} />
         </div>
       </>
     );
@@ -154,7 +156,7 @@ export default function MemberPass({ view, onDetails, fill = false, showPrice = 
           <p className={`mpass-tier ${byHost ? 'mpass-tier--fit' : ''}`} style={{ '--tsize': tierSize(title, 9.4, 90) }}><span ref={titleRef}>{title}</span></p>
           {perks}
           {hostRow}
-          <Foot view={view} onDetails={onDetails} withSummary={!perks} />
+          <Foot view={view} onDetails={onDetails} withSummary={!perks} buy={buy} />
         </div>
         {/* Purely decorative: no numbers, labels or counters. */}
         <div className="mpass-strip" aria-hidden="true">
@@ -175,7 +177,7 @@ export default function MemberPass({ view, onDetails, fill = false, showPrice = 
       <article
         ref={ref}
         data-pass={view.styleKey}
-        className={`mpass mpass--${family} mpass--${view.status.tone} ${fill ? 'mpass--fill' : ''}`}
+        className={`mpass mpass--${family} mpass--${view.status.tone} ${fill ? 'mpass--fill' : ''} ${buy ? 'mpass--hero' : ''}`}
         aria-label={`${view.tierName} member pass, ${view.hostName}${family === 'mascot' ? `, with ${MASCOTS[colourway]}` : ''}`}
       >
         <PassArt family={family} colourway={colourway} />

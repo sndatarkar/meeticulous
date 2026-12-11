@@ -428,3 +428,12 @@
 .mp-tile.mp-howpay { padding: var(--space-6); border-top: 2px solid var(--border-1); }
 .mp-tile.mp-howpay ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3) var(--space-6); }
 @media (max-width: 639px) { .mp-tile.mp-howpay ul { grid-template-columns: 1fr; } }
+
+/* Tier page v4: one centred column — hero pass (with the purchase in it),
+   then the day-1 tiles and payments below. No side plan card. */
+.mp-detail--solo { grid-template-columns: minmax(0, 1fr); max-width: 880px; margin: 0 auto; }
+.mp-detail--solo .mp-hero { justify-items: center; text-align: center; }
+.mp-detail--solo .mp-hero .mp-hero-pass .mpass-stage { max-width: 880px; margin: 0 auto; }
+.mp-detail--solo .mp-hero .mpass { text-align: left; }
+.mp-detail--solo .mp-lede { max-width: 640px; margin-left: auto; margin-right: auto; }
+.mp-enter:has(.mp-detail--solo) > .mp-crumb { display: flex; width: fit-content; max-width: 880px; margin-left: max(0px, calc((100% - 880px) / 2)); }

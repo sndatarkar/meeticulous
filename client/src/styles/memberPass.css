@@ -155,3 +155,34 @@
    so the text spans the pass's full text width. */
 .mpass .mpass-tier--fit { white-space: nowrap; overflow: hidden; }
 .mpass .mpass-tier--fit span { display: inline-block; }
+
+/* ── Hero pass (tier page): the pass carries the purchase too. Content is in
+   flow so the card grows past 1.586:1 when a tier has many benefits. ── */
+.mpass-stage:has(.mpass--hero) { container-type: inline-size; } /* so the hero's min height can use the stage width */
+.mpass--hero { aspect-ratio: auto; min-height: calc(100cqw / 1.586); }
+.mpass--hero .mpass-hud { position: relative; inset: auto; min-height: inherit; }
+.mpass--hero.mpass--stamp .mpass-left { min-height: inherit; }
+.mpass--hero .mpass-foot { align-items: flex-end; gap: calc(3 * var(--cq)); }
+.mpass--hero .mpass-meta { align-self: flex-end; }
+.mpass .mpass-buy { flex-shrink: 0; display: flex; flex-direction: column; align-items: flex-end; gap: calc(1.4 * var(--cq)); }
+.mpass .mpass-buy-price { display: flex; align-items: baseline; gap: 4px; color: var(--pass-fg); }
+.mpass .mpass-buy-price strong { font: var(--weight-black) clamp(24px, calc(5 * var(--cq)), 40px)/1 var(--font-display); letter-spacing: -0.03em; }
+.mpass .mpass-buy-price span { font-size: 13px; font-weight: 600; color: var(--pass-sub); }
+.mpass .mpass-buy-note { margin: 0; font-size: 12.5px; font-weight: 500; color: var(--pass-sub); text-align: right; }
+.mpass .mpass-buy .mp-toggle { background: var(--pass-pill-bg); border: 2px solid var(--pass-pill-border, transparent); }
+.mpass .mpass-buy .mp-toggle button { color: var(--pass-pill-fg); }
+.mpass .mpass-buy .mp-toggle button[aria-pressed='true'] { background: var(--pass-det-bg); color: var(--pass-det-fg); }
+.mpass .mpass-join {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 22px;
+  border: 0; border-radius: var(--radius-pill); cursor: pointer; text-decoration: none; white-space: nowrap;
+  background: var(--pass-det-bg); color: var(--pass-det-fg); font: 700 15px/1 var(--font-body);
+  transition: transform 120ms var(--ease-out);
+}
+.mpass .mpass-join:active { transform: scale(0.98); }
+.mpass .mpass-join:focus-visible { outline: 3px solid var(--mt-rose); outline-offset: 2px; }
+@media (max-width: 639px) {
+  .mpass--hero .mpass-foot { flex-direction: column; align-items: stretch; }
+  .mpass .mpass-buy { align-items: stretch; }
+  .mpass .mpass-buy-note { text-align: left; }
+  .mpass--mascot.mpass--hero .mpass-foot, .mpass--mascot.mpass--hero .mpass-perks { padding-right: 0; }
+}
