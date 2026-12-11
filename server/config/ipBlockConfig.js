@@ -9,7 +9,8 @@
  * Two independent trackers + an attack rule:
  *   - general      : N rate-limit violations (429s) in a window  → 24h ban
  *   - admin login  : N failed admin logins per IP in a window    → 30-min lockout
- *   - attack       : a single blockSuspiciousRequests hit        → 24h ban
+ *   - attack       : path traversal / bot threat → 24h ban at once;
+ *                    SQLi/XSS pattern → 24h ban after N hits in a window
  */
 
 const num = (v, fallback) => {
@@ -37,8 +38,11 @@ const config = {
     ttlMs:    num(process.env.IP_BAN_ADMIN_TTL_MS, 30 * 60 * 1000),
   },
 
-  // Attack-pattern hit (SQLi/XSS/path-traversal): immediate ban, no threshold.
+  // Attack-pattern hit. Path traversal / bot threat: immediate ban. SQLi/XSS text
+  // patterns: ban after `max` hits in `windowMs` (a lone hit can be typed prose).
   attack: {
+    max:      num(process.env.IP_BAN_ATTACK_MAX, 3),
+    windowMs: num(process.env.IP_BAN_ATTACK_WINDOW_MS, 10 * 60 * 1000),
     ttlMs:    num(process.env.IP_BAN_ATTACK_TTL_MS, 24 * 60 * 60 * 1000),
   },
 

@@ -466,8 +466,8 @@ const blockSuspiciousRequests = (req, res, next) => {
   // Path traversal only matters where a path is resolved: the URL + query.
   // It is NOT scanned in the JSON body and needs a real traversal shape
   // (`../`, `..\`, `%2e%2e%2f`) — a bare `..` matched ordinary text like
-  // "see you.." / "..." and, since a hit is an instant 24h IP ban, locked the
-  // founder out mid CSV import (2026-10-05).
+  // "see you.." / "..." and, since a traversal hit is an instant 24h IP ban,
+  // locked the founder out mid CSV import (2026-10-05).
   const traversal = /((\.|%2e){2}(\/|\\|%2f|%5c)|\/etc\/passwd|\/proc\/)/i;
   const suspicious = [
     /(union\s+select|drop\s+table|insert\s+into)/i, // SQL injection hints
@@ -479,7 +479,7 @@ const blockSuspiciousRequests = (req, res, next) => {
   const urlStr = req.url + JSON.stringify(req.query);
   const payload = bodyStr + urlStr;
   // Community posts are free prose: "insert into my calendar" or "drop table talk"
-  // is ordinary English and, since a hit is an instant 24h IP ban, must not trip
+  // is ordinary English and, since a hit is a 400 plus a ban strike, must not trip
   // the SQL-keyword hint. Narrow exemption: /api/community writes only, SQL pattern
   // only, and only against the BODY. XSS, path traversal and the URL/query scan
   // (SQL hint included) are unchanged. The API uses parameterised Supabase queries.
@@ -488,10 +488,16 @@ const blockSuspiciousRequests = (req, res, next) => {
   const hit = communityWrite
     ? sqlHint.test(urlStr) || xss.test(payload)
     : suspicious.some(p => p.test(payload));
-  if (traversal.test(urlStr) || hit) {
-    // Unambiguous attack signature (SQLi/XSS/path-traversal) → auto-ban the source
-    // IP immediately (no repeat threshold). Fire-and-forget; never block the 400.
-    ipBlocklist.recordAttack(getClientIp(req), 'pattern').catch(() => {});
+  const isTraversal = traversal.test(urlStr);
+  if (isTraversal || hit) {
+    // Path traversal in the URL is an unambiguous attack signature (no real user
+    // types `../` into a URL) → auto-ban the source IP immediately. A SQLi/XSS hit
+    // can be a real guest's prose in a note/profile field, and one ban on a shared
+    // office/carrier-NAT IP locks out many people, so it only counts a strike: the
+    // IP is banned after config.attack.max hits in the window (ipBlockConfig.js).
+    // Either way the request gets a 400. Fire-and-forget; never block the 400.
+    ipBlocklist.recordAttack(getClientIp(req), isTraversal ? 'traversal' : 'pattern', { immediate: isTraversal })
+      .catch(() => {});
     return res.status(400).json({ message: 'Invalid request.' });
   }
   next();
