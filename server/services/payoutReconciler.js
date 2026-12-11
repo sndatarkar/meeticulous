@@ -29,6 +29,12 @@
  *   'observe' scans + REFRESHES activation + ALERTS, but moves NO money. Default.
  *   'live'    also creates/retries/finalizes transfers.
  *
+ * Sources: steps 1-2 run per payout source (payoutSources.js). Bookings always;
+ * product / course / membership sales ONLY while the route_sale_payouts flag is ON
+ * (read after the booking pass, so bookings never depend on it). A sale table
+ * without its v3.248 columns is skipped with a logged warning. Sales hold until
+ * paid + settlement_clearing_days; a refunded sale is treated like a cancelled booking.
+ *
  * Safety: money movement only in 'live'; per-booking creation is idempotent
  * (routeAutoPayoutService skips a booking that already has a transfer) and gated by
  * isPayoutEligible so we never attempt a doomed transfer to an unactivated account;
@@ -41,7 +47,10 @@ const { supabaseAdmin } = require('../config/supabase');
 const razorpayConfig = require('./razorpayConfig');
 const platformConfig = require('./platformConfig');
 const { isPayoutEligible } = require('./payoutEligibility');
-const { createHeldTransferForBooking, finalizeReleasedTransfer, applyTransferSettlement } = require('./routeAutoPayoutService');
+// Used as `route.x` (not destructured) so the generic functions are read lazily.
+const route = require('./routeAutoPayoutService');
+const { SOURCES, SALE_SOURCES, SALE_FLAG } = require('./payoutSources');
+const { isFeatureEnabled } = require('./featureFlags');
 const { isDemoPayment } = require('../lib/demoPayment');
 const routeAccountService = require('./routeAccountService');
 const { adminAlert } = require('../utils/adminAlert');
@@ -84,11 +93,11 @@ const isMissingColumn = (err) => {
 // (v3.116 not applied yet) so the reconciler still works, just without the cap.
 // transfer_last_attempt_at is NOT stamped here: claimTransfer owns it, and a stamp
 // just before the claim would make a crashed 'creating' claim look fresh forever.
-async function bumpAttempt(bookingId, current) {
+async function bumpAttempt(table, id, current) {
   const { error } = await supabaseAdmin
-    .from('bookings')
+    .from(table)
     .update({ transfer_attempts: (Number(current) || 0) + 1 })
-    .eq('id', bookingId);
+    .eq('id', id);
   if (error && !isMissingColumn(error)) throw error;
 }
 
@@ -148,48 +157,34 @@ async function createMissingAccounts() {
 }
 
 /**
- * @returns {Promise<object>} run summary
+ * Steps 1 (CREATE) and 2 (RELEASE/FINALIZE) for one payout source. Mutates ctx.s /
+ * ctx.reasonCounts. Bookings throw on a failed scan (as before); a sale source logs
+ * and is skipped, so it can never break the booking run.
  */
-async function reconcile() {
-  const { payoutReconcilerMode: mode } = await platformConfig.getConfig();
-  if (mode === 'off') return { skipped: 'off', mode };
-  const live = mode === 'live';
-
-  const s = {
-    mode, refreshed: 0, activated: 0, accountsCreated: 0, created: 0, finalized: 0, released: 0, failedAttempt: 0,
-    blocked: 0, owedBlocked: 0, owedBlockedActionable: 0, owedBlockedSum: 0, candidates: 0, stuck: 0, clawbackNeeded: 0,
-  };
-  const reasonCounts = {};
-
-  // A single Razorpay client for activation refresh + finalize (best-effort).
-  let rz = null;
-  try { rz = await razorpayConfig.getClient(); } catch (e) { securityLog('payout_reconcile_no_client', { reason: e.message }); }
-
-  // ---- 0. Refresh Route activation so eligibility unblocks itself ----
-  const act = await refreshActivations(rz);
-  s.refreshed = act.refreshed; s.activated = act.activated;
-
-  // ---- 0b. Create missing linked accounts (approved KYC, no account yet) ----
-  s.accountsCreated = await createMissingAccounts();
-
-  // ---- 1. Bookings owed money with no transfer yet (never attempted OR failed) ----
+async function reconcileSource(src, { s, reasonCounts, live, rz, eligByHost }) {
+  // ---- 1. Rows owed money with no transfer yet (never attempted OR failed) ----
   const { data: owed, error: owedErr } = await supabaseAdmin
-    .from('bookings')
-    .select('id, host_id, scheduled_at, service_id, razorpay_payment_id, vendor_amount, settlement_status, transfer_status, transfer_attempts, services(duration)')
+    .from(src.table)
+    .select(src.sale ? src.cols : 'id, host_id, scheduled_at, service_id, razorpay_payment_id, vendor_amount, settlement_status, transfer_status, transfer_attempts, services(duration)')
     .eq('payment_status', 'paid')
     .is('razorpay_transfer_id', null)
     .limit(SCAN_LIMIT);
-  if (owedErr) throw new Error(`payoutReconciler: owed query failed: ${owedErr.message}`);
+  if (owedErr) {
+    if (!src.sale) throw new Error(`payoutReconciler: owed query failed: ${owedErr.message}`);
+    // A sale table before v3.248: skip it (and its release pass), keep the run going.
+    securityLog('payout_reconcile_sale_skipped', { source: src.key, reason: owedErr.message, schema: isMissingColumn(owedErr) });
+    return;
+  }
 
-  const eligByHost = new Map();
   for (const b of owed || []) {
     const amt = Number(b.vendor_amount) || 0;
     if (amt < MIN_TRANSFER_RUPEES) continue;                 // below Razorpay's ₹1 reversal floor
     if (SKIP_SETTLE.has(b.settlement_status)) continue;      // cancelled / not eligible
     if ((Number(b.transfer_attempts) || 0) >= MAX_ATTEMPTS) {
       s.blocked++;
-      // Payout failed repeatedly → email the host once to check their bank details.
-      require('./payoutEmails').sendPayoutFailed(b, amt).catch(() => {});
+      // Payout failed repeatedly → email the host once to check their bank details
+      // (booking-only: the dedupe flag lives on bookings).
+      if (!src.sale) require('./payoutEmails').sendPayoutFailed(b, amt).catch(() => {});
       continue;
     }
     if (!b.razorpay_payment_id) continue;                    // can't create a payment-linked transfer without it
@@ -214,21 +209,24 @@ async function reconcile() {
 
     if (!live) continue;                                     // observe: count only, move nothing
     try {
-      await bumpAttempt(b.id, b.transfer_attempts);
-      const r = await createHeldTransferForBooking(b, { paymentId: b.razorpay_payment_id, vendorAmount: amt });
+      await bumpAttempt(src.table, b.id, b.transfer_attempts);
+      const opts = { paymentId: b.razorpay_payment_id, vendorAmount: amt };
+      const r = src.sale
+        ? await route.createHeldTransferForSale(src.key, b, opts)
+        : await route.createHeldTransferForBooking(b, opts);
       if (r.skipped === 'claimed_elsewhere') {
         // Another caller (capture hook / admin run) is creating this transfer right
         // now — not a failed attempt. Give the attempt back so a busy booking can't
         // walk to MAX_ATTEMPTS and email the host a false "payout failed".
-        await supabaseAdmin.from('bookings').update({ transfer_attempts: Number(b.transfer_attempts) || 0 }).eq('id', b.id);
+        await supabaseAdmin.from(src.table).update({ transfer_attempts: Number(b.transfer_attempts) || 0 }).eq('id', b.id);
         continue;
       }
       if (r.ok && r.transferId) s.created++;
       else s.failedAttempt++;                                // service recorded transfer_status='failed'
     } catch (e) {
       s.failedAttempt++;
-      securityLog('payout_reconcile_create_error', { bookingId: b.id, reason: e.message });
-      captureException(e, { job: 'payout-reconcile', phase: 'create', bookingId: b.id });
+      securityLog('payout_reconcile_create_error', { source: src.key, bookingId: b.id, reason: e.message });
+      captureException(e, { job: 'payout-reconcile', phase: 'create', source: src.key, bookingId: b.id });
     }
   }
 
@@ -243,14 +241,17 @@ async function reconcile() {
   // ponytail: re-fetches every matured transfer each run — fine at current volume;
   // add a 'settled' flag / recent-window filter if this list ever grows large.
   const { data: matured, error: mErr } = await supabaseAdmin
-    .from('bookings')
-    .select('id, host_id, vendor_amount, razorpay_transfer_id, transfer_status, transfer_hold_until, settlement_status')
+    .from(src.table)
+    .select(src.sale ? src.cols : 'id, host_id, vendor_amount, razorpay_transfer_id, transfer_status, transfer_hold_until, settlement_status')
     .not('razorpay_transfer_id', 'is', null)
     .in('transfer_status', ['pending', 'processed'])
     .lt('transfer_hold_until', new Date().toISOString())
     .limit(SCAN_LIMIT);
-  if (mErr && !isMissingColumn(mErr)) throw new Error(`payoutReconciler: matured query failed: ${mErr.message}`);
-  s.stuck = (matured || []).filter((b) => b.transfer_status === 'pending').length;
+  if (mErr && !isMissingColumn(mErr)) {
+    if (!src.sale) throw new Error(`payoutReconciler: matured query failed: ${mErr.message}`);
+    securityLog('payout_reconcile_sale_skipped', { source: src.key, reason: mErr.message });
+  }
+  s.stuck += (matured || []).filter((b) => b.transfer_status === 'pending').length;
 
   // The fetch + settlement-status sync runs in OBSERVE too: it reads from Razorpay and
   // writes ONLY the settlement columns (transfer_settlement_status / transfer_settled_at /
@@ -261,15 +262,16 @@ async function reconcile() {
   if (rz && matured && matured.length) {
     for (const b of matured) {
       try {
-        const cancelled = SKIP_SETTLE.has(b.settlement_status);
+        // A refunded sale is the sale's "cancelled booking": never released.
+        const cancelled = SKIP_SETTLE.has(b.settlement_status) || (src.sale && b.payment_status !== 'paid');
         const t = await rz.transfers.fetch(b.razorpay_transfer_id);   // read
         // Catch-up for a missed settlement.processed webhook: record the bank-settlement
         // leg (pending/on_hold/settled) from the fetched transfer. Idempotent, status-only.
-        await applyTransferSettlement(t).catch((e) => securityLog('payout_reconcile_settlement_error', { bookingId: b.id, reason: e.message }));
+        await route.applyTransferSettlement(t).catch((e) => securityLog('payout_reconcile_settlement_error', { source: src.key, bookingId: b.id, reason: e.message }));
         if (!live) continue;   // observe: settlement synced above; move no money, rewrite no status
         if (t?.status === 'failed' || t?.status === 'reversed') {
           if (b.transfer_status !== t.status) {
-            await supabaseAdmin.from('bookings')
+            await supabaseAdmin.from(src.table)
               .update({ transfer_status: t.status, transfer_error: t.error?.description || t.status, updated_at: new Date().toISOString() })
               .eq('id', b.id);
           }
@@ -280,7 +282,7 @@ async function reconcile() {
           // release/finalize; flag for manual clawback (sub-₹1 can't be auto-reversed).
           if (t?.on_hold === false) {
             s.clawbackNeeded++;
-            securityLog('payout_reconcile_clawback_needed', { bookingId: b.id, transferId: b.razorpay_transfer_id });
+            securityLog('payout_reconcile_clawback_needed', { source: src.key, bookingId: b.id, transferId: b.razorpay_transfer_id });
           }
           continue;
         }
@@ -291,14 +293,48 @@ async function reconcile() {
         }
         // Finalize once (idempotent): post SETTLEMENT + mark processed. No-op if already done.
         if (b.transfer_status !== 'processed') {
-          await finalizeReleasedTransfer(b, null);
+          if (src.sale) await route.finalizeReleased(src.key, b, null);
+          else await route.finalizeReleasedTransfer(b, null);
           s.finalized++;
         }
       } catch (e) {
-        securityLog('payout_reconcile_release_error', { bookingId: b.id, reason: e.message });
-        captureException(e, { job: 'payout-reconcile', phase: 'release', bookingId: b.id });
+        securityLog('payout_reconcile_release_error', { source: src.key, bookingId: b.id, reason: e.message });
+        captureException(e, { job: 'payout-reconcile', phase: 'release', source: src.key, bookingId: b.id });
       }
     }
+  }
+}
+
+/**
+ * @returns {Promise<object>} run summary
+ */
+async function reconcile() {
+  const { payoutReconcilerMode: mode } = await platformConfig.getConfig();
+  if (mode === 'off') return { skipped: 'off', mode };
+  const live = mode === 'live';
+
+  const s = {
+    mode, refreshed: 0, activated: 0, accountsCreated: 0, created: 0, finalized: 0, released: 0, failedAttempt: 0,
+    blocked: 0, owedBlocked: 0, owedBlockedActionable: 0, owedBlockedSum: 0, candidates: 0, stuck: 0, clawbackNeeded: 0,
+  };
+  const reasonCounts = {};
+
+  // A single Razorpay client for activation refresh + finalize (best-effort).
+  let rz = null;
+  try { rz = await razorpayConfig.getClient(); } catch (e) { securityLog('payout_reconcile_no_client', { reason: e.message }); }
+
+  // ---- 0. Refresh Route activation so eligibility unblocks itself ----
+  const act = await refreshActivations(rz);
+  s.refreshed = act.refreshed; s.activated = act.activated;
+
+  // ---- 0b. Create missing linked accounts (approved KYC, no account yet) ----
+  s.accountsCreated = await createMissingAccounts();
+
+  const ctx = { s, reasonCounts, live, rz, eligByHost: new Map() };
+  await reconcileSource(SOURCES.booking, ctx);
+  // Sales ride the same rail only behind route_sale_payouts (fail-closed money flag).
+  if (await isFeatureEnabled(SALE_FLAG)) {
+    for (const src of SALE_SOURCES) await reconcileSource(src, ctx);
   }
 
   // ---- 3. Alert ONLY on actionable blocks: an onboarded host stuck at Razorpay
