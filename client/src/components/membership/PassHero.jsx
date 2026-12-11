@@ -10,23 +10,17 @@ const STAMP_ICONS = {
   emerald: [Heart, Sparkle], mustard: [Zap, Star], cobalt: [Star, Sparkle], vip: [Crown, Star],
 };
 
-export default function PassHero({ view, description, badges = [], buy, headingId }) {
+export default function PassHero({ view, description, badges = [], buy, headingId, crumb = null }) {
   const [family, colourway] = view.styleKey.split('-');
   const [Fill, Alt] = STAMP_ICONS[colourway] || STAMP_ICONS.emerald;
 
   return (
     <section data-pass={view.styleKey} className={`ph ph--${family}`} aria-labelledby={headingId}>
       <div className="ph-main">
-        <div className="ph-top">
-          <span className="ph-ee" role="img" aria-label="Meeticulous" />
-          {view.status.tone !== 'preview' && (
-            <span className="ph-pill">
-              {['active', 'cancelling'].includes(view.status.tone) && <span className="ph-dot" aria-hidden="true" />}
-              {view.status.label}
-            </span>
-          )}
-          {badges.map((b) => <span key={b} className="ph-badge">{b}</span>)}
-        </div>
+        {crumb && <div className="ph-crumb">{crumb}</div>}
+        {badges.length > 0 && (
+          <div className="ph-top">{badges.map((b) => <span key={b} className="ph-badge">{b}</span>)}</div>
+        )}
 
         <h1 id={headingId} className="ph-title">{view.tierName}</h1>
         <p className="ph-by">
@@ -64,7 +58,18 @@ export default function PassHero({ view, description, badges = [], buy, headingI
         <div className="ph-stage" aria-hidden="true">
           {family === 'mascot' && <img className="ph-mascot" src={`/about/mascot-${colourway}.png`} alt="" decoding="async" />}
         </div>
-        <div className="ph-buy">{buy}</div>
+        <div className="ph-buy">
+          <div className="ph-buy-top">
+            <span className="ph-ee" role="img" aria-label="Meeticulous" />
+            {view.status.tone !== 'preview' && (
+              <span className="ph-pill">
+                {['active', 'cancelling'].includes(view.status.tone) && <span className="ph-dot" aria-hidden="true" />}
+                {view.status.label}
+              </span>
+            )}
+          </div>
+          {buy}
+        </div>
       </div>
     </section>
   );
