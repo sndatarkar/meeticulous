@@ -13,7 +13,7 @@ import TransientError from '../components/error/TransientError';
  * server-side; this page never sees them.
  */
 const BadgeShowcase = () => {
-  const { username } = useParams();
+  const { profileSlug: username } = useParams(); // route is /:profileSlug/badges (App.jsx)
   const [data, setData] = useState(null);
   const [notFound, setNotFound] = useState(false);
   const [loading, setLoading] = useState(true);
