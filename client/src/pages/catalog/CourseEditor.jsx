@@ -12,7 +12,7 @@ import { FormField, Input, Textarea, ConfirmSheet, SegmentedControl } from '../.
 import { EditorPage, EditorSection, KeptError, KeptSkeleton, IconAction, quietBtn } from './KeptKit';
 
 const emptyLesson = () => ({ title: '', video_url: '', is_preview: false });
-const emptyForm = { title: '', description: '', price: '', thumbnail_url: '', delivery_mode: 'watch', access_url: '', lessons: [emptyLesson()] };
+const emptyForm = { title: '', description: '', price: '', compare_price: '', thumbnail_url: '', delivery_mode: 'watch', access_url: '', lessons: [emptyLesson()] };
 const MODES = [
   { value: 'watch', label: 'Watch on Meeticulous' },
   { value: 'online', label: 'Online access (Google Drive)' },
@@ -22,6 +22,7 @@ const isHttps = (u) => /^https:\/\/\S+$/i.test((u || '').trim());
 const fromRow = (c) => ({
   title: c.title, description: c.description || '',
   price: c.price == null ? '' : String(c.price),
+  compare_price: c.compare_price == null ? '' : String(c.compare_price),
   thumbnail_url: c.thumbnail_url || '',
   delivery_mode: c.delivery_mode === 'online' ? 'online' : 'watch',
   access_url: c.access_url || '',
@@ -82,6 +83,9 @@ export default function CourseEditor() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (online && !isHttps(form.access_url)) { toast.error('Add the https link to your Google Drive folder'); return; }
+    const price = form.price === '' || form.price == null ? 0 : Number(form.price);
+    const compare = form.compare_price === '' || form.compare_price == null ? null : Number(form.compare_price);
+    if (compare != null && !(compare > price)) { toast.error('Original price must be more than your price'); return; }
     const lessons = form.lessons
       .filter((l) => l.title.trim() && (online || l.video_url.trim()))
       .map((l) => ({ title: l.title, video_url: l.video_url, is_preview: !online && !!l.is_preview }));
@@ -90,7 +94,7 @@ export default function CourseEditor() {
     try {
       const payload = {
         title: form.title, description: form.description,
-        price: form.price === '' || form.price == null ? 0 : Number(form.price),
+        price, compare_price: compare,
         thumbnail_url: form.thumbnail_url, lessons,
         delivery_mode: form.delivery_mode,
         access_url: online ? form.access_url.trim() : '',
@@ -134,9 +138,15 @@ export default function CourseEditor() {
         <FormField label="Description" htmlFor="crs-desc" className="mb-0">
           <Textarea id="crs-desc" rows={4} placeholder="What will buyers learn?" value={form.description} onChange={(e) => set('description', e.target.value)} />
         </FormField>
-        <FormField label="Price (₹) — 0 for free" htmlFor="crs-price" className="mb-0">
-          <Input id="crs-price" type="number" inputMode="decimal" min={0} placeholder="0" value={form.price} onChange={(e) => set('price', e.target.value)} />
-        </FormField>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <FormField label="Price (₹) — 0 for free" htmlFor="crs-price" className="mb-0">
+            <Input id="crs-price" type="number" inputMode="decimal" min={0} placeholder="0" value={form.price} onChange={(e) => set('price', e.target.value)} />
+          </FormField>
+          <FormField label="Original price (₹)" htmlFor="crs-compare" className="mb-0"
+            hint="Shown struck through next to your price. Leave empty for no discount.">
+            <Input id="crs-compare" type="number" inputMode="decimal" min={0} placeholder="Optional" value={form.compare_price} onChange={(e) => set('compare_price', e.target.value)} />
+          </FormField>
+        </div>
       </EditorSection>
 
       <EditorSection title="Cover image" sub="16:9. Optional — the card shows a course icon without one.">

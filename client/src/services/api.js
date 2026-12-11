@@ -633,6 +633,8 @@ export const createCourseOrder   = (data)     => API.post('/courses/create-order
 export const verifyCoursePayment = (data)     => API.post('/courses/verify', data);
 export const enrollFreeCourse    = (data)     => API.post('/courses/enroll-free', data);
 export const getCourseBuyers     = (id)       => API.get(`/courses/${id}/buyers`);
+// Promo-code preview: { course_id, code } → { ok, discount, total, code }; 400 { message } when invalid / flag off.
+export const validateCourseCoupon = (data)    => API.post('/courses/coupon/validate', data);
 
 // ── Memberships (host-side program + tiers) ───────────────────
 export const getMyMembership    = ()         => API.get('/memberships/mine');

@@ -80,6 +80,35 @@ describe('CourseEditor delivery', () => {
     });
   });
 
+  it('payload carries compare_price (null when empty) and rejects one not above the price', async () => {
+    createCourse.mockResolvedValue({ data: {} });
+    renderAt('/dashboard/course/add-new');
+    fireEvent.change(await screen.findByLabelText('Title'), { target: { value: 'Reels' } });
+    fireEvent.change(screen.getByLabelText('Lesson 1 title'), { target: { value: 'Intro' } });
+    fireEvent.change(screen.getByLabelText('Lesson 1 video link'), { target: { value: 'https://youtu.be/a' } });
+    fireEvent.change(screen.getByLabelText(/^Price/), { target: { value: '500' } });
+    fireEvent.change(screen.getByLabelText('Original price (₹)'), { target: { value: '400' } });
+    fireEvent.submit(document.getElementById('course-form'));
+    await waitFor(() => expect(toast.error).toHaveBeenCalledWith('Original price must be more than your price'));
+    expect(createCourse).not.toHaveBeenCalled();
+
+    fireEvent.change(screen.getByLabelText('Original price (₹)'), { target: { value: '800' } });
+    fireEvent.submit(document.getElementById('course-form'));
+    await waitFor(() => expect(createCourse).toHaveBeenCalledTimes(1));
+    expect(createCourse.mock.calls[0][0]).toMatchObject({ price: 500, compare_price: 800 });
+  });
+
+  it('compare_price is null when the field is empty', async () => {
+    createCourse.mockResolvedValue({ data: {} });
+    renderAt('/dashboard/course/add-new');
+    fireEvent.change(await screen.findByLabelText('Title'), { target: { value: 'Reels' } });
+    fireEvent.change(screen.getByLabelText('Lesson 1 title'), { target: { value: 'Intro' } });
+    fireEvent.change(screen.getByLabelText('Lesson 1 video link'), { target: { value: 'https://youtu.be/a' } });
+    fireEvent.submit(document.getElementById('course-form'));
+    await waitFor(() => expect(createCourse).toHaveBeenCalled());
+    expect(createCourse.mock.calls[0][0].compare_price).toBeNull();
+  });
+
   it('a failed buyers fetch shows an error with retry, not "No buyers yet."', async () => {
     getMyCourses.mockResolvedValue({ data: [{ id: 'c1', title: 'R', price: 0, delivery_mode: 'online', access_url: 'https://x.y', course_lessons: [] }] });
     getCourseBuyers.mockRejectedValueOnce(new Error('boom')).mockResolvedValueOnce({ data: [] });
