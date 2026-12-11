@@ -36,11 +36,13 @@ describe('MemberPass', () => {
     expect(ee.querySelector('path')).toBeNull();
   });
 
-  test('Stamp Club strip is decoration only: 8 stamps, no text, hidden from screen readers', () => {
+  test('Stamp Club strip is decoration only: initials in Braille (12 stamps), no text, hidden from screen readers', () => {
     const { container } = render(<MemberPass view={view('stamp', 'emerald')} />);
     const strip = container.querySelector('.mpass-strip');
     expect(strip.getAttribute('aria-hidden')).toBe('true');
-    expect(strip.querySelectorAll('.mpass-stamp')).toHaveLength(8);
+    expect(strip.querySelectorAll('.mpass-stamp')).toHaveLength(12);
+    // emerald = AN: A raises dot 1, N raises 1-3-4-5 → 5 filled, 7 alt
+    expect(strip.querySelectorAll('.mpass-stamp:not(.is-alt)')).toHaveLength(5);
     expect(strip.textContent.trim()).toBe('');
   });
 
