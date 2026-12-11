@@ -123,7 +123,7 @@ export default function MembershipCheckout({ host, data, tier, tierSlug, onReloa
         {/* ── Summary ── */}
         <section className="mp-panel flex flex-col gap-5" aria-label="Order summary">
           <MemberPass
-            tilt={false}
+           
             view={passView({
               tier, program, host: { name: host.name, username: host.username, avatar_url: host.profile_image || null },
               // Just paid: show the pass as active; numbers arrive with the next reload.

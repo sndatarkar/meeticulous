@@ -24,7 +24,7 @@ export default function MemberPassDetails({ view, onClose, actions = null }) {
         <p className="mpass-d-kicker">
           {view.numberLine ? `${view.numberLine} · ` : ''}{view.status.label}
         </p>
-        <MemberPass view={view} tilt={false} className="mpass-d-card" />
+        <MemberPass view={view} className="mpass-d-card" />
         <dl className="mpass-d-grid">
           {cells.map(([k, v]) => (
             <div key={k} className="mpass-d-cell"><dt>{k}</dt><dd>{v}</dd></div>

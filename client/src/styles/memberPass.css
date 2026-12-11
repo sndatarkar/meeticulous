@@ -17,8 +17,6 @@
   container-type: inline-size;
   --cq: 1cqw; /* one design unit: 1% of the card width at the 1.586:1 ratio */
   isolation: isolate;
-  transform-style: preserve-3d;
-  transition: transform 180ms var(--ease-out);
   font-family: var(--font-body);
 }
 .mpass::after {
@@ -94,9 +92,6 @@
 .mpass--mascot .mpass-tier { margin-top: calc(3.2 * var(--cq)); padding-right: calc(34 * var(--cq)); }
 .mpass--mascot .mpass-hostrow { margin-top: calc(2.8 * var(--cq)); padding-right: calc(34 * var(--cq)); }
 .mpass--mascot .mpass-foot { padding-right: calc(34 * var(--cq)); }
-@media (hover: hover) and (pointer: fine) {
-  .mpass--mascot:hover .mpass-mascot { transform: translateY(calc(-1.6 * var(--cq))); }
-}
 
 /* Stamp Club: poster left, decorative stamp strip right. */
 .mpass--stamp { display: flex; }
