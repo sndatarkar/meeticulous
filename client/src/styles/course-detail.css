@@ -139,7 +139,6 @@
   .cd-strip-cell:not([data-testid]) { order: 4; grid-column: 1 / -1; }
   .cd-strip-cell strong { font-size: 14px; color: var(--mt-ink); }
 }
-}
 
 /* ── Sections card ── */
 .cd-main { background: var(--bg-surface); border-radius: var(--radius-card); }
