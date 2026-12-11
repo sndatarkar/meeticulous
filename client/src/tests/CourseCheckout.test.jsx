@@ -296,3 +296,17 @@ test('an unrelated 400 at create-order keeps the promo', async () => {
   await waitFor(() => expect(createCourseOrder).toHaveBeenCalled());
   expect(screen.getByText('Promo (SAVE200)')).toBeTruthy();
 });
+
+test('WhatsApp number keeps 10 digits, drops a pasted +91, and a fixed field clears its error', async () => {
+  renderAt(course());
+  await ready();
+  type('Name', 'Riya');
+  const phone = screen.getByLabelText('WhatsApp number');
+  fireEvent.change(phone, { target: { value: '+91 98765 43210 77' } });
+  expect(phone.value).toBe('9876543210');
+  fireEvent.change(phone, { target: { value: '12345' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
+  expect(await screen.findByText('Enter a 10-digit mobile number')).toBeTruthy();
+  fireEvent.change(phone, { target: { value: '9876543210' } });
+  expect(screen.queryByText('Enter a 10-digit mobile number')).toBeNull();
+});
