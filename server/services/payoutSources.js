@@ -14,6 +14,8 @@
  *   paidAt           column the sale's clearing window starts from
  *   ledgerSourceType journal source type for the release (SETTLEMENT) entry. null =
  *                    no entry yet: each sale surface wires its own ledger leg.
+ *                    membership: 'SETTLEMENT' (its MEMBERSHIP_PAYMENT entry credits
+ *                    Vendor Payables at capture; the release relieves it).
  *   cols             reconciler scan columns (sales only; bookings keep their own select)
  */
 'use strict';
@@ -24,7 +26,7 @@ const SOURCES = {
   booking:    { key: 'booking',    table: 'bookings',           sale: false, paidAt: null,         ledgerSourceType: 'SETTLEMENT' },
   product:    { key: 'product',    table: 'product_purchases',  sale: true,  paidAt: 'created_at', ledgerSourceType: null, cols: `${SALE_COLS}, created_at` },
   course:     { key: 'course',     table: 'course_purchases',   sale: true,  paidAt: 'created_at', ledgerSourceType: null, cols: `${SALE_COLS}, created_at` },
-  membership: { key: 'membership', table: 'membership_charges', sale: true,  paidAt: 'paid_at',    ledgerSourceType: null, cols: `${SALE_COLS}, paid_at, settlement_status` },
+  membership: { key: 'membership', table: 'membership_charges', sale: true,  paidAt: 'paid_at',    ledgerSourceType: 'SETTLEMENT', cols: `${SALE_COLS}, paid_at, settlement_status` },
 };
 const SALE_SOURCES = Object.values(SOURCES).filter((s) => s.sale);
 

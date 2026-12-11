@@ -62,6 +62,8 @@ describe('source map', () => {
     });
     expect(SALE_SOURCES.map((s) => s.key)).toEqual(['product', 'course', 'membership']);
     expect(SOURCES.booking.ledgerSourceType).toBe('SETTLEMENT');
+    // memberships post MEMBERSHIP_PAYMENT at capture, so their release relieves Vendor Payables too
+    expect(SOURCES.membership.ledgerSourceType).toBe('SETTLEMENT');
     expect(SALE_FLAG).toBe('route_sale_payouts');
   });
 });

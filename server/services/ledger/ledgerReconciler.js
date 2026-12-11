@@ -1,13 +1,13 @@
 /**
- * ledgerReconciler.js — self-heal cron. Finds paid bookings and subscription
- * payments that have NO journal entry (posting failed at capture time) and
+ * ledgerReconciler.js — self-heal cron. Finds paid bookings, subscription
+ * payments, product purchases and membership charges that have NO journal entry (posting failed at capture time) and
  * reposts them. Safe to run repeatedly: posting is idempotent on
  * (source_type, source_id). Scans a bounded recent window each run.
  */
 'use strict';
 
 const { supabaseAdmin } = require('../../config/supabase');
-const { orderPaymentEntry, subscriptionPaymentEntry, productPaymentEntry } = require('./journalTemplates');
+const { orderPaymentEntry, subscriptionPaymentEntry, productPaymentEntry, membershipPaymentEntry } = require('./journalTemplates');
 const { postSafe } = require('./postingService');
 const { captureException } = require('../../utils/sentry');
 
@@ -158,6 +158,40 @@ async function reconcile() {
   } catch (err) {
     console.error('Reconciler product scan skipped:', err.message);
     captureException(err, { job: 'ledger-reconcile', phase: 'product-scan' });
+  }
+
+  // ── Paid membership charges without a MEMBERSHIP_PAYMENT entry ──
+  // Own try/catch, like products: a DB without membership_charges (v3.225) or
+  // without the MEMBERSHIP_PAYMENT source type (v3.249) must not abort the run.
+  try {
+    const { data: charges, error: mErr } = await supabaseAdmin
+      .from('membership_charges')
+      .select('*')
+      .eq('payment_status', 'paid')
+      .gt('customer_total', 0)
+      .order('paid_at', { ascending: false })
+      .limit(SCAN_LIMIT);
+    if (mErr) throw new Error(`reconciler membership scan failed: ${mErr.message}`);
+
+    const missingCharges = await missingSourceIds('MEMBERSHIP_PAYMENT', (charges || []).map((c) => c.id));
+    for (const c of charges || []) {
+      if (!missingCharges.has(c.id)) continue;
+      try {
+        const id = await postSafe({
+          sourceType: 'MEMBERSHIP_PAYMENT',
+          sourceId: c.id,
+          journalDate: (c.paid_at || '').slice(0, 10) || null,
+          template: membershipPaymentEntry(c),
+        });
+        if (id) reposted += 1;
+      } catch (err) {
+        console.error(`Reconciler skipped membership charge ${c.id}:`, err.message);
+        captureException(err, { job: 'ledger-reconcile', membershipChargeId: c.id });
+      }
+    }
+  } catch (err) {
+    console.error('Reconciler membership scan skipped:', err.message);
+    captureException(err, { job: 'ledger-reconcile', phase: 'membership-scan' });
   }
 
   return { reposted };
