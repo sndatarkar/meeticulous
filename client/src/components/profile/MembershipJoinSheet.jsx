@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import toast from 'react-hot-toast';
 import { sendOtp, updateMe } from '../../services/api';
 import { useAuth } from '../../context/AuthContext';
 import { toastError } from '../../utils/toastError';
@@ -21,6 +20,8 @@ export default function MembershipJoinSheet({ tier, programName, onConfirm, onCl
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
+  // Field errors show under their field, not as toasts.
+  const [errs, setErrs] = useState({});
   const [otp, setOtp] = useState('');
   const [busy, setBusy] = useState(false);
   const [me, setMe] = useState(user || null);
@@ -41,12 +42,12 @@ export default function MembershipJoinSheet({ tier, programName, onConfirm, onCl
   const sendCode = async (e) => {
     e?.preventDefault();
     if (busy) return;
-    if (!name.trim()) { toast.error('Enter your name'); return; }
-    if (email && !/^\S+@\S+\.\S+$/.test(email)) { toast.error('Check your email'); return; }
-    if (!isPhone(phone)) {
-      toast.error('Enter your WhatsApp number');
-      return;
-    }
+    const next = {};
+    if (!name.trim()) next.name = 'Enter your name';
+    if (email && !/^\S+@\S+\.\S+$/.test(email)) next.email = 'Check your email';
+    if (!isPhone(phone)) next.phone = 'Enter your WhatsApp number';
+    setErrs(next);
+    if (Object.keys(next).length) return;
     setBusy(true);
     try {
       await sendOtp({ phone, purpose: 'login' });
@@ -105,15 +106,17 @@ export default function MembershipJoinSheet({ tier, programName, onConfirm, onCl
             <label className="mt-field">
               <span className="mt-label">Name</span>
               <span className="mt-input">
-                <input type="text" autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Riya Sharma" aria-label="Name" />
+                <input type="text" autoComplete="name" value={name} onChange={(e) => { setName(e.target.value); setErrs((x) => ({ ...x, name: null })); }} placeholder="e.g. Riya Sharma" aria-invalid={!!errs.name} aria-label="Name" />
               </span>
             </label>
+            {errs.name && <p className="mp-field-err" role="alert">{errs.name}</p>}
             <label className="mt-field">
               <span className="mt-label">Email</span>
               <span className="mt-input">
-                <input type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" aria-label="Email" />
+                <input type="email" autoComplete="email" value={email} onChange={(e) => { setEmail(e.target.value); setErrs((x) => ({ ...x, email: null })); }} placeholder="you@example.com" aria-invalid={!!errs.email} aria-label="Email" />
               </span>
             </label>
+            {errs.email && <p className="mp-field-err" role="alert">{errs.email}</p>}
             <label className="mt-field">
               <span className="mt-label">WhatsApp number</span>
               <span className="mt-input">
@@ -123,12 +126,13 @@ export default function MembershipJoinSheet({ tier, programName, onConfirm, onCl
                   inputMode="tel"
                   autoComplete="tel-national"
                   value={phone}
-                  onChange={(e) => setPhone(e.target.value)}
+                  onChange={(e) => { setPhone(e.target.value); setErrs((x) => ({ ...x, phone: null })); }}
                   placeholder="98xxx xxxxx"
-                  aria-label="WhatsApp number"
+                  aria-invalid={!!errs.phone} aria-label="WhatsApp number"
                 />
               </span>
             </label>
+            {errs.phone && <p className="mp-field-err" role="alert">{errs.phone}</p>}
             <button type="submit" disabled={busy} className="mt-btn mt-btn--block">
               {busy ? 'Sending…' : 'Send me a code'}
             </button>
