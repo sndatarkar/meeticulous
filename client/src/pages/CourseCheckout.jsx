@@ -1,6 +1,6 @@
 /**
  * CourseCheckout — /:username/courses/:slug/checkout (noindex).
- * Left: order summary (no platform fee on courses). Right: Details → Code → Paid.
+ * Left: order summary + promo code. Right: details form (service-checkout styling, no boxes).
  * A guest proves their WhatsApp number with the /login code (sendOtp purpose 'login'
  * → loginWithOtp, the MembershipJoinSheet pattern), which signs them in so the course
  * lands in Your courses. A signed-in buyer skips the code. Free → enroll-free, paid →
@@ -8,12 +8,13 @@
  */
 import { useEffect, useRef, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, Tag } from "lucide-react";
 import toast from "react-hot-toast";
 import RenamedHostRedirect from "../components/common/RenamedHostRedirect";
 import Seo from "../components/common/Seo";
 import {
   getCoursePublic, getCourseContent, sendOtp, createCourseOrder, verifyCoursePayment, enrollFreeCourse,
+  validateCourseCoupon,
 } from "../services/api";
 import { useAuth } from "../context/AuthContext";
 import { useMinimalFooter } from "../context/ChromeContext";
@@ -26,6 +27,13 @@ const rupees = (n) => `₹${Number(n || 0).toLocaleString("en-IN")}`;
 const digits = (v) => String(v || "").replace(/\D/g, "");
 const isEmail = (v) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(v || "").trim());
 const MODE_LABEL = { watch: "Watch on Meeticulous", online: "Online access" };
+
+// Same borderless, bottom-line fields as the service checkout (ServiceBooking .bk-page .fb-input).
+const CHECKOUT_CSS = `
+  .cc-page .mt-input { border: 0; border-bottom: 1.5px solid var(--color-line); border-radius: 0; background: transparent; box-shadow: none; min-height: 44px; }
+  .cc-page .mt-input:focus-within { border-bottom-color: var(--border-brand); box-shadow: none; }
+  .cc-page .mt-input input { background: transparent; }
+`;
 
 function Field({ label, hint, error, affix, ...input }) {
   return (
@@ -54,8 +62,11 @@ export default function CourseCheckout() {
   const [errors, setErrors] = useState({});
   const [otp, setOtp] = useState("");
   const [busy, setBusy] = useState(false);
-  // Fixed at mount: the guest code step signs them in (user flips), but the dots must not.
-  const [guestFlow] = useState(!user);
+  const [promoOpen, setPromoOpen] = useState(false);
+  const [promoCode, setPromoCode] = useState("");
+  const [promoMsg, setPromoMsg] = useState("");
+  const [promoBusy, setPromoBusy] = useState(false);
+  const [coupon, setCoupon] = useState(null); // { code, discount, total } once the server accepts it
   const verifying = useRef(false);
 
   useEffect(() => {
@@ -115,7 +126,9 @@ export default function CourseCheckout() {
   const hostName = host.name || username;
   const path = coursePath(username, course.slug || slug);
   const online = course.delivery_mode === "online";
-  const total = Number(course.total ?? course.price ?? 0);
+  const basePrice = Number(course.total ?? course.price ?? 0);
+  const compare = Number(course.compare_price) > basePrice ? Number(course.compare_price) : null;
+  const total = coupon ? Number(coupon.total) : basePrice;
   const free = total <= 0;
   const price = free ? "Free" : rupees(total);
   const payLabel = free ? "Get it free" : `Pay ${rupees(total)}`;
@@ -136,12 +149,29 @@ export default function CourseCheckout() {
 
   const owned = () => { setStep("done"); };
 
+  const applyPromo = async () => {
+    const code = promoCode.trim();
+    if (!code || promoBusy) return;
+    setPromoBusy(true);
+    setPromoMsg("");
+    try {
+      const { data } = await validateCourseCoupon({ course_id: course.id, code });
+      setCoupon({ code: data.code || code, discount: Number(data.discount || 0), total: Number(data.total || 0) });
+    } catch (err) {
+      setPromoMsg(err?.response?.data?.message || "Could not apply this code");
+    } finally {
+      setPromoBusy(false);
+    }
+  };
+  const removePromo = () => { setCoupon(null); setPromoCode(""); setPromoMsg(""); };
+
   const buy = async (who) => {
     const body = {
       course_id: course.id,
       google_email: online ? form.google.trim() : undefined,
       buyer_name: form.name.trim() || who?.name,
       buyer_email: form.email.trim() || who?.email || undefined,
+      coupon_code: coupon?.code,
     };
     setBusy(true);
     try {
@@ -180,7 +210,10 @@ export default function CourseCheckout() {
       rzp.open();
     } catch (err) {
       if (err?.response?.data?.already_owned) owned();
-      else toastError(err, "Could not start the checkout");
+      else if (err?.response?.data?.free_with_code) {
+        // The code took the total to 0: no Razorpay, enroll straight away.
+        try { await enrollFreeCourse(body); owned(); } catch (e2) { toastError(e2, "Could not start the checkout"); }
+      } else toastError(err, "Could not start the checkout");
     } finally {
       setBusy(false);
     }
@@ -206,20 +239,19 @@ export default function CourseCheckout() {
     else buy(user);
   };
 
-  const steps = guestFlow ? ["Details", "Code", "Paid"] : ["Details", "Paid"];
-  const at = step === "done" ? steps.length - 1 : steps.indexOf(step === "code" ? "Code" : "Details");
   const google = form.google.trim() || "your Google email";
 
   return (
-    <div className="min-h-screen bg-cream text-ink">
+    <div className="cc-page min-h-screen bg-cream text-ink">
       <Seo
         title={`Checkout · ${course.title}`}
         description={`Get ${course.title} by ${hostName}.`}
         canonical={`${SITE_URL}${path}`}
         robots="noindex"
       />
-      <main className="mx-auto grid max-w-[68rem] items-start gap-6 px-5 py-8 sm:py-12 md:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)]">
-        <aside className="mt-card gap-5">
+      <style>{CHECKOUT_CSS}</style>
+      <main className="mx-auto grid max-w-4xl items-start gap-8 px-5 py-8 sm:py-12 md:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)] md:gap-12">
+        <aside className="flex flex-col gap-5">
           <Link to={path} className="inline-flex items-center gap-1 text-[13px] font-semibold text-maroon hover:underline">
             <ArrowLeft size={16} aria-hidden="true" /> Back to the course
           </Link>
@@ -231,15 +263,55 @@ export default function CourseCheckout() {
             )}
             <div className="min-w-0">
               <p className="text-xs font-semibold text-muted">Course · {MODE_LABEL[online ? "online" : "watch"]}</p>
-              <p className="break-words text-[17px] font-bold text-ink">{course.title}</p>
+              <p className="break-words text-lg font-bold text-ink">{course.title}</p>
               <p className="text-[13px] text-muted">By {hostName}</p>
             </div>
           </div>
-          <dl className="text-sm">
-            <div className="flex justify-between border-b border-neutral-200 py-2.5"><dt>Course</dt><dd>{price}</dd></div>
-            <div className="flex justify-between border-b border-neutral-200 py-2.5"><dt>Platform fee</dt><dd className="font-semibold text-success-fg">None</dd></div>
-            <div className="flex items-baseline justify-between pt-4"><dt className="font-bold">Total</dt><dd className="font-display text-2xl font-extrabold">{price}</dd></div>
+          <dl className="border-t border-neutral-200 text-sm">
+            <div className="flex justify-between gap-3 border-b border-neutral-200 py-2.5">
+              <dt>Course price</dt>
+              <dd className="flex items-baseline gap-2">
+                {compare && <s className="text-muted">{rupees(compare)}</s>}
+                <span>{basePrice <= 0 ? "Free" : rupees(basePrice)}</span>
+              </dd>
+            </div>
+            {coupon && (
+              <div className="flex justify-between gap-3 border-b border-neutral-200 py-2.5">
+                <dt>Promo ({coupon.code})</dt>
+                <dd className="font-semibold text-success-fg">−{rupees(coupon.discount)}</dd>
+              </div>
+            )}
+            <div className="flex items-baseline justify-between pt-4">
+              <dt className="font-bold">Total</dt>
+              <dd className="font-display text-2xl font-extrabold">{price}</dd>
+            </div>
+            <p className="mt-1 text-xs text-muted">Inclusive of all taxes</p>
           </dl>
+          {basePrice > 0 && !isHost && step !== "done" && (
+            coupon ? (
+              <button type="button" onClick={removePromo} className="self-start text-[13px] font-semibold text-maroon hover:underline">Remove promo code</button>
+            ) : !promoOpen ? (
+              <button type="button" onClick={() => setPromoOpen(true)} className="inline-flex items-center gap-1.5 self-start text-[13px] font-semibold text-maroon hover:underline">
+                <Tag size={14} aria-hidden="true" /> Have a promo code?
+              </button>
+            ) : (
+              <div className="flex flex-col gap-1.5">
+                <div className="flex items-end gap-3">
+                  <div className="min-w-0 flex-1">
+                    <Field
+                      label="Promo code" value={promoCode} autoComplete="off" className="uppercase"
+                      onChange={(e) => { setPromoCode(e.target.value); setPromoMsg(""); }}
+                      onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); applyPromo(); } }}
+                      error={promoMsg}
+                    />
+                  </div>
+                  <button type="button" onClick={applyPromo} disabled={promoBusy || !promoCode.trim()} className="mt-btn mt-btn--secondary mb-1">
+                    {promoBusy ? "…" : "Apply"}
+                  </button>
+                </div>
+              </div>
+            )
+          )}
           <p className="text-[12.5px] leading-relaxed text-muted">
             {online
               ? "The Drive folder is shared with your Google email. You can open it from Your courses."
@@ -247,27 +319,18 @@ export default function CourseCheckout() {
           </p>
         </aside>
 
-        <section className="mt-card gap-6">
+        <section className="flex flex-col gap-6 md:border-l md:border-neutral-200 md:pl-12">
           {isHost ? (
             <>
-              <h1 className="font-display text-[30px] font-extrabold tracking-[-0.03em] text-maroon">This is your course.</h1>
+              <h1 className="font-display text-3xl font-extrabold tracking-[-0.03em] text-maroon">This is your course.</h1>
               <p className="text-[15px] leading-relaxed">Buyers check out here. You already have every part.</p>
               <Link to={path} className="mt-btn mt-btn--block">Back to the course</Link>
             </>
           ) : (
             <>
-              <ol className="flex flex-wrap items-center gap-2.5" aria-label="Checkout steps">
-                {steps.map((label, i) => (
-                  <li key={label} className={`flex items-center gap-2 text-[13px] font-semibold ${i <= at ? "text-maroon" : "text-muted"}`} aria-current={i === at ? "step" : undefined}>
-                    <span className={`grid h-7 w-7 place-items-center rounded-full text-xs font-bold ${i <= at ? "bg-maroon text-white" : "bg-neutral-100 text-muted"}`}>{i + 1}</span>
-                    {label}
-                  </li>
-                ))}
-              </ol>
-
               {step === "details" && (
                 <form onSubmit={onContinue} noValidate className="flex flex-col gap-5">
-                  <h1 className="font-display text-[30px] font-extrabold tracking-[-0.03em] text-maroon">Your details</h1>
+                  <h1 className="font-display text-3xl font-extrabold tracking-[-0.03em] text-maroon">Your details</h1>
                   <div className="grid gap-4 sm:grid-cols-2">
                     <Field label="Name" value={form.name} onChange={set("name")} autoComplete="name" placeholder="Riya Sharma" error={errors.name} />
                     {guest ? (
@@ -288,7 +351,7 @@ export default function CourseCheckout() {
 
               {step === "code" && (
                 <div className="flex flex-col gap-5">
-                  <h1 className="font-display text-[30px] font-extrabold tracking-[-0.03em] text-maroon">Check it's you</h1>
+                  <h1 className="font-display text-3xl font-extrabold tracking-[-0.03em] text-maroon">Check it's you</h1>
                   <p className="text-[15px] leading-relaxed">We'll send a 6-digit code to your WhatsApp. It signs you in, so this course lands in Your courses.</p>
                   {me ? (
                     <>
@@ -317,8 +380,8 @@ export default function CourseCheckout() {
               {step === "done" && (
                 <div className="flex flex-col gap-5">
                   {paid && <p className="text-[13px] font-semibold text-success-fg">Paid {rupees(total)} · Razorpay</p>}
-                  <h1 className="font-display text-[44px] font-extrabold leading-[1.05] tracking-[-0.03em] text-maroon">
-                    It's yours. <span className="font-serif text-[47px] font-normal italic tracking-normal text-rose">See you inside.</span>
+                  <h1 className="font-display text-5xl font-extrabold leading-[1.05] tracking-[-0.03em] text-maroon">
+                    It's yours. <span className="font-serif text-5xl font-normal italic tracking-normal text-rose">See you inside.</span>
                   </h1>
                   <p className="text-[15px] leading-relaxed">
                     {online
