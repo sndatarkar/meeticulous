@@ -11,7 +11,7 @@ jest.mock('../../services/catalogSlug', () => ({ resolveCatalogItem: jest.fn(), 
 
 const { supabaseAdmin } = require('../../config/supabase');
 const { resolveCatalogItem } = require('../../services/catalogSlug');
-const { createCourse, getCoursePublic, getCourseContent } = require('../../controllers/courseController');
+const { createCourse, updateCourse, getMyCourses, getCoursePublic, getCourseContent } = require('../../controllers/courseController');
 
 const res = () => {
   const r = {};
@@ -123,5 +123,158 @@ describe('getCourseContent', () => {
     expect(r.json).toHaveBeenCalledWith(expect.objectContaining({
       delivery_mode: 'online', access_url: 'https://drive/x', google_email: 'b@gmail.com',
     }));
+  });
+});
+
+const MISSING = { message: 'column courses.delivery_mode does not exist' };
+
+describe('v3.247 missing-column handling', () => {
+  const coursesTable = (insertImpl) => supabaseAdmin.from.mockImplementation((table) => {
+    if (table === 'courses') return {
+      select: () => ({ eq: () => ({ like: () => ({ data: [] }) }) }),
+      insert: insertImpl,
+    };
+    return { delete: () => ({ eq: () => ({}) }), insert: () => ({}) };
+  });
+
+  test('createCourse: online + missing columns -> 503, no retry', async () => {
+    const insert = jest.fn(() => ({ select: () => ({ single: () => ({ data: null, error: MISSING }) }) }));
+    coursesTable(insert);
+    const r = res();
+    await createCourse(req({ title: 'X', price: 1, delivery_mode: 'online', access_url: 'https://d/x' }), r);
+    expect(r.status).toHaveBeenCalledWith(503);
+    expect(insert).toHaveBeenCalledTimes(1);
+  });
+
+  test('createCourse: watch + missing columns -> silent retry without delivery fields', async () => {
+    const calls = [];
+    coursesTable((p) => { calls.push(p); return { select: () => ({ single: () => (calls.length === 1 ? { data: null, error: MISSING } : { data: { id: 'c1', ...p }, error: null }) }) }; });
+    const r = res();
+    await createCourse(req({ title: 'X', price: 1 }), r);
+    expect(r.status).toHaveBeenCalledWith(201);
+    expect('delivery_mode' in calls[1]).toBe(false);
+  });
+
+  test('updateCourse: online + missing columns -> 503', async () => {
+    const update = jest.fn(() => ({ eq: () => ({ eq: () => ({ select: () => ({ single: () => ({ data: null, error: MISSING }) }) }) }) }));
+    supabaseAdmin.from.mockImplementation(() => ({ update }));
+    const r = res();
+    await updateCourse(req({ delivery_mode: 'online', access_url: 'https://d/x' }, { id: 'c1' }), r);
+    expect(r.status).toHaveBeenCalledWith(503);
+    expect(update).toHaveBeenCalledTimes(1);
+  });
+
+  test('replaceLessons retries without is_preview on a missing column', async () => {
+    const inserts = [];
+    supabaseAdmin.from.mockImplementation((table) => {
+      if (table === 'courses') return {
+        select: () => ({ eq: () => ({ like: () => ({ data: [] }) }) }),
+        insert: (p) => ({ select: () => ({ single: () => ({ data: { id: 'c1', ...p }, error: null }) }) }),
+      };
+      return { delete: () => ({ eq: () => ({}) }), insert: (rows) => { inserts.push(rows); return inserts.length === 1 ? { error: { message: 'Could not find the is_preview column' } } : {}; } };
+    });
+    const r = res();
+    await createCourse(req({ title: 'X', price: 1, lessons: [{ title: 'A', is_preview: true }] }), r);
+    expect(r.status).toHaveBeenCalledWith(201);
+    expect('is_preview' in inserts[1][0]).toBe(false);
+  });
+
+  test('replaceLessons: a real insert error surfaces as 500 (no silent loss)', async () => {
+    supabaseAdmin.from.mockImplementation((table) => {
+      if (table === 'courses') return {
+        select: () => ({ eq: () => ({ like: () => ({ data: [] }) }) }),
+        insert: (p) => ({ select: () => ({ single: () => ({ data: { id: 'c1', ...p }, error: null }) }) }),
+      };
+      return { delete: () => ({ eq: () => ({}) }), insert: () => ({ error: { message: 'boom' } }) };
+    });
+    const r = res();
+    await createCourse(req({ title: 'X', price: 1, lessons: [{ title: 'A' }] }), r);
+    expect(r.status).toHaveBeenCalledWith(500);
+  });
+});
+
+describe('updateCourse partial delivery merge', () => {
+  const wire = (stored, captured) => supabaseAdmin.from.mockImplementation(() => ({
+    select: () => ({ eq: () => ({ eq: () => ({ maybeSingle: () => ({ data: stored }) }) }) }),
+    update: (u) => { captured.u = u; return { eq: () => ({ eq: () => ({ select: () => ({ single: () => ({ data: { id: 'c1', ...u }, error: null }) }) }) }) }; },
+  }));
+
+  test('PUT {access_url} on an online course stays online', async () => {
+    const cap = {};
+    wire({ delivery_mode: 'online', access_url: 'https://old' }, cap);
+    const r = res();
+    await updateCourse(req({ access_url: 'https://new' }, { id: 'c1' }), r);
+    expect(cap.u).toMatchObject({ delivery_mode: 'online', access_url: 'https://new' });
+  });
+
+  test('PUT {delivery_mode:online} uses the stored link', async () => {
+    const cap = {};
+    wire({ delivery_mode: 'watch', access_url: 'https://stored' }, cap);
+    const r = res();
+    await updateCourse(req({ delivery_mode: 'online' }, { id: 'c1' }), r);
+    expect(cap.u).toMatchObject({ delivery_mode: 'online', access_url: 'https://stored' });
+  });
+});
+
+describe('legacy fallbacks and payload hygiene', () => {
+  test('non-http preview video_url is stripped from the public payload', async () => {
+    wireHost();
+    resolveCatalogItem.mockResolvedValue({ error: null, data: { id: 'c1', price: 1, course_lessons: [{ id: 'a', title: 'A', video_url: 'javascript:alert(1)', is_preview: true, sort_order: 0 }] } });
+    const r = res();
+    await getCoursePublic(req({}, { username: 'u', slug: 's' }), r);
+    expect('video_url' in r.json.mock.calls[0][0].course_lessons[0]).toBe(false);
+  });
+
+  test('getCoursePublic fallback fires through the real resolveCatalogItem', async () => {
+    resolveCatalogItem.mockImplementation(jest.requireActual('../../services/catalogSlug').resolveCatalogItem);
+    const cols = [];
+    supabaseAdmin.from.mockImplementation((table) => {
+      if (table === 'profiles') return { select: () => ({ eq: () => ({ single: () => ({ data: { id: 'host-1' } }) }) }) };
+      return { select: (c) => {
+        cols.push(c);
+        const q = { eq: () => q, maybeSingle: () => (c.includes('delivery_mode') ? { data: null, error: MISSING } : { data: { id: 'c1', price: 1, course_lessons: [] }, error: null }) };
+        return q;
+      } };
+    });
+    const r = res();
+    await getCoursePublic(req({}, { username: 'u', slug: 's' }), r);
+    expect(cols).toHaveLength(2);
+    expect(r.json.mock.calls[0][0].delivery_mode).toBe('watch');
+  });
+
+  test('getMyCourses falls back to legacy lesson columns', async () => {
+    const sel = [];
+    supabaseAdmin.from.mockImplementation(() => ({
+      select: (c) => { sel.push(c); return { eq: () => ({ order: () => (c.includes('is_preview') ? { data: null, error: { message: 'column course_lessons.is_preview does not exist' } } : { data: [], error: null }) }) }; },
+    }));
+    const r = res();
+    await getMyCourses(req(), r);
+    expect(sel).toHaveLength(2);
+    expect(r.status).not.toHaveBeenCalled();
+  });
+
+  test('getCourseContent: hasAccess falls back to id-only select on missing buyer_google_email', async () => {
+    const cols = [];
+    supabaseAdmin.from.mockImplementation((table) => {
+      if (table === 'courses') return { select: () => ({ eq: () => ({
+        maybeSingle: () => ({ data: { host_id: 'x' } }),
+        single: () => ({ data: { id: 'c1', course_lessons: [] }, error: null }),
+      }) }) };
+      return { select: (c) => { cols.push(c); const q = { eq: () => q, limit: () => q, maybeSingle: () => (c.includes('buyer_google_email') ? { data: null, error: { message: 'column course_purchases.buyer_google_email does not exist' } } : { data: { id: 'p1' } }) }; return q; } };
+    });
+    const r = res();
+    await getCourseContent(req({}, { id: 'c1' }, { id: 'b' }), r);
+    expect(r.status).not.toHaveBeenCalled();
+    expect(r.json.mock.calls[0][0].google_email).toBeNull();
+  });
+
+  test('getCourseContent: a non-missing-column purchase error is a 500, not a false 403', async () => {
+    supabaseAdmin.from.mockImplementation((table) => {
+      if (table === 'courses') return { select: () => ({ eq: () => ({ maybeSingle: () => ({ data: { host_id: 'x' } }) }) }) };
+      return { select: () => { const q = { eq: () => q, limit: () => q, maybeSingle: () => ({ data: null, error: { message: 'connection reset' } }) }; return q; } };
+    });
+    const r = res();
+    await getCourseContent(req({}, { id: 'c1' }, { id: 'b' }), r);
+    expect(r.status).toHaveBeenCalledWith(500);
   });
 });
