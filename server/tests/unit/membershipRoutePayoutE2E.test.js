@@ -148,6 +148,8 @@ jest.mock('../../config/supabase', () => {
     if (p.lines.some((l) => !((l.debit > 0) !== (l.credit > 0)))) return { data: null, error: { message: 'bad line' } };
     const entry = { id: `je-${++mockDb.seq}`, ...p };
     mockDb.journal.push(entry);
+    // journal_entries is readable too (routeAutoPayoutService checks the capture entry).
+    (mockDb.tables.journal_entries = mockDb.tables.journal_entries || []).push({ id: entry.id, source_type: p.source_type, source_id: p.source_id });
     return { data: entry.id, error: null };
   };
   return { supabaseAdmin: { from, rpc } };
@@ -307,7 +309,7 @@ describe('happy path: charge → ledger → held transfer → release → settle
     mockFlags.route_sale_payouts = false;
     await subscriptionCharge();
     await flush();
-    mockDb.journal = [];
+    mockDb.journal = []; mockDb.tables.journal_entries = [];
     expect(Object.keys(mockRzp.transfers)).toHaveLength(0);
 
     mockFlags.route_sale_payouts = true;
@@ -316,6 +318,25 @@ describe('happy path: charge → ledger → held transfer → release → settle
     await ledgerReconciler.reconcile();
     expect(entries('MEMBERSHIP_PAYMENT')).toHaveLength(1);
   });
+});
+
+test('v3.249 not applied: release defers SETTLEMENT; the ledger reconciler posts both legs once it is', async () => {
+  mockLedgerSourceTypes.delete('MEMBERSHIP_PAYMENT');
+  try {
+    await subscriptionCharge();
+    await flush();
+    expect(entries('MEMBERSHIP_PAYMENT')).toHaveLength(0);          // capture post rejected, logged
+    jest.setSystemTime(T0 + 8 * DAY);
+    await payoutReconciler.reconcile();
+    expect(chargesTable()[0].transfer_status).toBe('processed');      // money released
+    expect(entries('SETTLEMENT')).toHaveLength(0);                    // never debit an uncredited payable
+  } finally {
+    mockLedgerSourceTypes.add('MEMBERSHIP_PAYMENT');
+  }
+  await ledgerReconciler.reconcile();
+  expect(entries('MEMBERSHIP_PAYMENT')).toHaveLength(1);
+  expect(entries('SETTLEMENT')).toHaveLength(1);
+  expect(net('2000', chargesTable()[0].id)).toBe(0);
 });
 
 describe('when the host must NOT be paid', () => {

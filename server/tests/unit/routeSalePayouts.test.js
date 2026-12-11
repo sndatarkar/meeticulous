@@ -62,8 +62,8 @@ describe('source map', () => {
     });
     expect(SALE_SOURCES.map((s) => s.key)).toEqual(['product', 'course', 'membership']);
     expect(SOURCES.booking.ledgerSourceType).toBe('SETTLEMENT');
-    // memberships post MEMBERSHIP_PAYMENT at capture, so their release relieves Vendor Payables too
-    expect(SOURCES.membership.ledgerSourceType).toBe('SETTLEMENT');
+    expect(SOURCES.course).toMatchObject({ ledgerSourceType: 'SETTLEMENT', captureSourceType: 'COURSE_PAYMENT' });
+    expect(SOURCES.membership).toMatchObject({ ledgerSourceType: 'SETTLEMENT', captureSourceType: 'MEMBERSHIP_PAYMENT' });
     expect(SALE_FLAG).toBe('route_sale_payouts');
   });
 });
@@ -163,15 +163,32 @@ describe('createHeldTransferForSale (the surface entry point)', () => {
 });
 
 describe('webhooks resolve the row across sources', () => {
-  test('transfer.processed with notes.source=course finalises the course row, no booking ledger entry', async () => {
+  test('transfer.processed with notes.source=course finalises the course row and posts its SETTLEMENT', async () => {
     st.rows.course_purchases = { id: 'cp-1', host_id: 'h1', vendor_amount: 50, razorpay_transfer_id: 'trf_c', transfer_status: 'pending' };
+    st.rows.journal_entries = { id: 'je-capture' };               // COURSE_PAYMENT credited Vendor Payables
     const res = await svc.handleBookingTransferWebhook({ id: 'trf_c', status: 'processed', notes: { source: 'course', source_id: 'cp-1' } });
     expect(res).toEqual({ handled: true });
     expect(st.reads[0]).toBe('course_purchases');                 // notes point straight at the table
     expect(writesTo('course_purchases').some((p) => p.transfer_status === 'processed')).toBe(true);
     expect(writesTo('bookings')).toHaveLength(0);
-    expect(post).not.toHaveBeenCalled();                          // sale ledger leg is the surface's job
+    expect(post).toHaveBeenCalledWith(expect.objectContaining({ sourceType: 'SETTLEMENT', sourceId: 'cp-1' }));
     expect(payoutEmails.sendPayoutSent).not.toHaveBeenCalled();
+  });
+
+  test('course release never debits Vendor Payables its COURSE_PAYMENT never credited', async () => {
+    const { securityLog } = require('../../utils/logger');
+    st.rows.course_purchases = { id: 'cp-1', host_id: 'h1', vendor_amount: 50, razorpay_transfer_id: 'trf_c', transfer_status: 'pending' };
+    const res = await svc.handleBookingTransferWebhook({ id: 'trf_c', status: 'processed', notes: { source: 'course', source_id: 'cp-1' } });
+    expect(res).toEqual({ handled: true });
+    expect(post).not.toHaveBeenCalled();                          // deferred to the ledger reconciler
+    expect(securityLog).toHaveBeenCalledWith('route_settlement_ledger_deferred', expect.objectContaining({ source: 'course', id: 'cp-1' }));
+    expect(writesTo('course_purchases').some((p) => p.transfer_status === 'processed')).toBe(true);
+  });
+
+  test('a sale source without a ledger leg yet still posts nothing on release', async () => {
+    st.rows.membership_charges = { id: 'mc-1', host_id: 'h1', vendor_amount: 50, razorpay_transfer_id: 'trf_m', transfer_status: 'pending' };
+    await svc.handleBookingTransferWebhook({ id: 'trf_m', status: 'processed', notes: { source: 'membership', source_id: 'mc-1' } });
+    expect(post).not.toHaveBeenCalled();
   });
 
   test('a transfer without notes is found by lookup across tables', async () => {

@@ -7,29 +7,41 @@
 -- Bank) had nothing to relieve. The server now posts MEMBERSHIP_PAYMENT per charge
 -- (membershipCharges.joinPayoutRail, healed by ledgerReconciler).
 --
--- This allows that source type on journal_entries. COURSE_PAYMENT is allowed too,
--- so a course-ledger migration and this one can be applied in either order without
--- one dropping the other's value (each replaces the whole CHECK list).
+-- This allows that source type. The CHECK on journal_entries.source_type is widened
+-- by APPENDING to whatever the live constraint holds (the same DO block as v3.250),
+-- so it applies safely in any order with other PRs that add source types.
 --
 -- Until applied: post_journal_entry rejects MEMBERSHIP_PAYMENT, postSafe logs and
--- alerts, the reconciler retries; no payment or entitlement is affected. Apply
--- BEFORE flipping route_sale_payouts ON (with v3.248), or the release would post a
--- SETTLEMENT debit against a payable that was never credited.
+-- alerts, and a Route release defers its SETTLEMENT (captureSourceType) until
+-- ledgerReconciler can post both legs; no payment or entitlement is affected.
+-- Apply BEFORE flipping route_sale_payouts ON (with v3.248).
 -- Apply by hand on the Meeticulous DB. NOT APPLIED as of 2026-12-11.
 --
--- Rollback (only if no MEMBERSHIP_PAYMENT / COURSE_PAYMENT entries exist yet):
---   ALTER TABLE journal_entries DROP CONSTRAINT IF EXISTS journal_entries_source_type_check;
---   ALTER TABLE journal_entries ADD CONSTRAINT journal_entries_source_type_check
---     CHECK (source_type = ANY (ARRAY['ORDER_PAYMENT','SUBSCRIPTION_PAYMENT','PRODUCT_PAYMENT','SETTLEMENT',
---       'REFUND','ADJUSTMENT','REVERSAL','BANK_TRANSFER','BACKFILL','BACKFILL_SETTLEMENT','RESCHEDULE_FEE']));
+-- Rollback (only if no MEMBERSHIP_PAYMENT entries exist yet): re-create the
+-- constraint from the verify output without 'MEMBERSHIP_PAYMENT'.
 
-ALTER TABLE journal_entries DROP CONSTRAINT IF EXISTS journal_entries_source_type_check;
-ALTER TABLE journal_entries ADD CONSTRAINT journal_entries_source_type_check
-  CHECK (source_type = ANY (ARRAY[
-    'ORDER_PAYMENT', 'SUBSCRIPTION_PAYMENT', 'PRODUCT_PAYMENT', 'COURSE_PAYMENT', 'MEMBERSHIP_PAYMENT',
-    'SETTLEMENT', 'REFUND', 'ADJUSTMENT', 'REVERSAL', 'BANK_TRANSFER', 'BACKFILL',
-    'BACKFILL_SETTLEMENT', 'RESCHEDULE_FEE'
-  ]));
+DO $$
+DECLARE
+  def  text;
+  vals text[];
+BEGIN
+  SELECT pg_get_constraintdef(oid) INTO def
+  FROM pg_constraint
+  WHERE conname = 'journal_entries_source_type_check'
+    AND conrelid = 'public.journal_entries'::regclass;
+  IF def IS NULL THEN
+    RAISE EXCEPTION 'journal_entries_source_type_check not found';
+  END IF;
+  IF position('''MEMBERSHIP_PAYMENT''' IN def) > 0 THEN
+    RETURN;  -- already allowed
+  END IF;
+  SELECT array_agg(m[1]) INTO vals FROM regexp_matches(def, '''([A-Z_]+)''', 'g') AS m;
+  vals := vals || 'MEMBERSHIP_PAYMENT'::text;
+  ALTER TABLE public.journal_entries DROP CONSTRAINT journal_entries_source_type_check;
+  EXECUTE format(
+    'ALTER TABLE public.journal_entries ADD CONSTRAINT journal_entries_source_type_check CHECK (source_type = ANY (%L::text[]))',
+    vals);
+END $$;
 
 -- Verify: the constraint lists MEMBERSHIP_PAYMENT.
 SELECT pg_get_constraintdef(oid) FROM pg_constraint WHERE conname = 'journal_entries_source_type_check';
