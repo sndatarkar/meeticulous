@@ -600,3 +600,6 @@ a.mp2-list-row:hover { color: var(--mt-maroon); }
 .mp-checkout .mt-label { font-size: 12px; font-weight: 500; color: var(--fg-2); }
 .host-profile .mp-checkout .mp-h2 { font-size: 26px; }
 @media (max-width: 767px) { .mp-checkout { grid-template-columns: 1fr; gap: var(--space-7); } }
+/* Checkout v3: 50 / 50. */
+.mp-checkout { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+@media (max-width: 767px) { .mp-checkout { grid-template-columns: 1fr; } }

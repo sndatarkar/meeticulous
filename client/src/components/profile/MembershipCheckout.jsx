@@ -11,8 +11,9 @@ import { sendOtp } from '../../services/api';
 import { useAuth } from '../../context/AuthContext';
 import { toastError } from '../../utils/toastError';
 import { startMembershipJoin } from '../../utils/membershipCheckout';
-import { billingView, nextRenewal, normBilling } from '../../utils/membershipPricing';
+import { billingView, formatInr, nextRenewal, normBilling } from '../../utils/membershipPricing';
 import { BillingToggle } from './MembershipUi';
+import Odometer from '../membership/Odometer';
 import MemberPass from '../membership/MemberPass';
 import { passView } from '../../utils/memberPass';
 
@@ -123,6 +124,16 @@ export default function MembershipCheckout({ host, data, tier, tierSlug, onReloa
                 <ArrowLeft size={14} aria-hidden="true" /> Back
               </Link>
             )}
+            showPrice={false}
+            topRight={step !== 'done' && !held && view.hasYearly
+              ? <BillingToggle view={view} onChange={setBilling} small label="Billing cycle" />
+              : null}
+            foot={(
+              <div className="mpass-foot mpass-foot--price">
+                <strong><Odometer value={view.free ? 'Free' : formatInr(view.perMonth)} /></strong>
+                {!view.free && <span>/ month</span>}
+              </div>
+            )}
             view={passView({
               tier, program, host: { name: host.name, username: host.username, avatar_url: host.profile_image || null },
               // Just paid: show the pass as active; numbers arrive with the next reload.
@@ -130,9 +141,6 @@ export default function MembershipCheckout({ host, data, tier, tierSlug, onReloa
               billing: view.billing,
             })}
           />
-          {step !== 'done' && !held && (
-            <BillingToggle view={view} onChange={setBilling} label="Billing cycle" />
-          )}
           <dl className="mp-rows">
             <div><dt>Plan</dt><dd>{tier.name}</dd></div>
             <div><dt>Billing</dt><dd>{view.free ? 'Free' : view.billing === 'yearly' ? 'Yearly' : 'Monthly'}</dd></div>
