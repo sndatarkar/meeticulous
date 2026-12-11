@@ -62,6 +62,7 @@ const CoursePage = () => {
   const [motionOK, setMotionOK] = useState(true);
   const [mobileCardInView, setMobileCardInView] = useState(false);
   const mobileCardRef = useRef(null);
+  const endCardRef = useRef(null);
   const playerRef = useRef(null);
   useServiceChrome(!!course);
 
@@ -122,12 +123,16 @@ const CoursePage = () => {
     return () => mq.removeEventListener?.("change", update);
   }, []);
 
-  // Hide the mobile bottom bar while the inline card is on screen.
+  // Hide the mobile bottom bar while either the inline card or the end-of-page card is on screen.
   useEffect(() => {
-    const el = mobileCardRef.current;
-    if (!el || typeof IntersectionObserver === "undefined") return undefined;
-    const obs = new IntersectionObserver(([e]) => e && setMobileCardInView(e.isIntersecting), { threshold: 0.12 });
-    obs.observe(el);
+    const els = [mobileCardRef.current, endCardRef.current].filter(Boolean);
+    if (!els.length || typeof IntersectionObserver === "undefined") return undefined;
+    const seen = new Set();
+    const obs = new IntersectionObserver((entries) => {
+      entries.forEach((e) => (e.isIntersecting ? seen.add(e.target) : seen.delete(e.target)));
+      setMobileCardInView(seen.size > 0);
+    }, { threshold: 0.12 });
+    els.forEach((el) => obs.observe(el));
     return () => obs.disconnect();
     // loading too: for a signed-in guest the course lands while loading is still true
     // (content fetch pending), so the card (and this ref) only mount on the next render.
@@ -161,8 +166,8 @@ const CoursePage = () => {
   const showPlayer = () => playerRef.current?.scrollIntoView?.({ behavior: motionOK ? "smooth" : "auto", block: "start" });
   const play = (i) => { setActive(i); showPlayer(); };
 
-  const card = (compact) => (
-    <CourseBuyCard
+  const card = (compact, end = false) => (
+    <CourseBuyCard end={end}
       course={course} online={online} parts={parts} previewLesson={previewLesson}
       onPreview={() => openPreview()} onEnroll={enroll} onWatch={showPlayer}
       content={content} isHost={!!user?.id && user.id === course.host_id} shareUrl={shareUrl} compact={compact} motionOK={motionOK}
@@ -266,6 +271,9 @@ const CoursePage = () => {
             lessons={lessons} owned={owned} active={active} onPlay={play} onPreview={openPreview}
             sections={sections} faqs={faqs} summary={meta.description} moreCourses={more} motionOK={motionOK}
           />
+
+          {/* Mobile (< lg): full buy card at the page end, like the service page's 100svh card. */}
+          <section ref={endCardRef} className="cd-end lg:hidden" aria-label="Enroll">{card(false, true)}</section>
         </div>
       </div>
 

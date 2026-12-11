@@ -45,6 +45,7 @@ const copyLink = (url) => {
 export default function CourseBuyCard({
   course, online, parts, previewLesson, onPreview, onEnroll, onWatch,
   content = null, isHost = false, shareUrl, compact = false, motionOK = true,
+  end = false, // end-of-page mobile variant: title up top, no secondary preview button / policy note
 }) {
   const owned = !!content;
   const free = !(Number(course.price) > 0);
@@ -58,7 +59,7 @@ export default function CourseBuyCard({
   const access = safeUrl(content?.access_url);
 
   return (
-    <div className="sd-booking-card cd-card">
+    <div className={`sd-booking-card cd-card${end ? ' cd-card--end' : ''}`}>
       <div
         ref={imgWrapRef}
         aria-hidden={compact || undefined}
@@ -92,6 +93,7 @@ export default function CourseBuyCard({
       </div>
 
       <div className="sd-booking-body">
+        {end && <h2 className="cd-end-title">{course.title}</h2>}
         {owned ? (
           <>
             <p className="cd-owned"><Check size={18} aria-hidden="true" /> You own this course</p>
@@ -125,13 +127,13 @@ export default function CourseBuyCard({
               <button type="button" onClick={onEnroll} className="mt-btn mt-btn--l mt-btn--block">
                 {free ? 'Get it free' : 'Enroll now'}
               </button>
-              {previewLesson && (
+              {previewLesson && !end && (
                 <button type="button" onClick={onPreview} className="mt-btn mt-btn--secondary mt-btn--l mt-btn--block">
                   Watch the free preview
                 </button>
               )}
             </div>
-            <p className="sd-policy-note">By enrolling, you agree to our <Link to="/terms">Guest Policies</Link>.</p>
+            {!end && <p className="sd-policy-note">By enrolling, you agree to our <Link to="/terms">Guest Policies</Link>.</p>}
           </>
         )}
 
