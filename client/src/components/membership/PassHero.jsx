@@ -3,17 +3,13 @@
 // the family's art fills a panel on the right, with the purchase block (billing
 // switch, price, Join) set into it on a solid chip. Colours: pass tokens only.
 import PassArt from './PassArt';
-import { Check, Crown, Heart, Sparkle, Star, Zap } from 'lucide-react';
+import { brailleCells, STAMP_INITIALS } from '../../utils/braille';
+import { Check } from 'lucide-react';
 import '../../styles/passHero.css';
-
-const STAMP_ICONS = {
-  emerald: [Heart, Sparkle], mustard: [Zap, Star], cobalt: [Star, Sparkle], vip: [Crown, Star],
-};
 
 // `buyTop`: sits on the price card's first row, right of the ee (the billing switch).
 export default function PassHero({ view, description, badges = [], buy, buyTop = null, headingId, crumb = null }) {
   const [family, colourway] = view.styleKey.split('-');
-  const [Fill, Alt] = STAMP_ICONS[colourway] || STAMP_ICONS.emerald;
 
   return (
     <section data-pass={view.styleKey} className={`ph ph--${family}`} aria-labelledby={headingId}>
@@ -45,12 +41,12 @@ export default function PassHero({ view, description, badges = [], buy, buyTop =
       <div className="ph-side">
         <div className="ph-art" aria-hidden="true">
           {family === 'stamp' ? (
-            <div className="ph-stamps">
-              {Array.from({ length: 8 }, (_, i) => {
-                const alt = (i + Math.floor(i / 2)) % 2 === 1;
-                const Icon = alt ? Alt : Fill;
-                return <span key={i} className={`ph-stamp ${alt ? 'is-alt' : ''}`}><Icon fill="currentColor" strokeWidth={0} /></span>;
-              })}
+            <div className="ph-braille" title={STAMP_INITIALS[colourway]}>
+              {brailleCells(STAMP_INITIALS[colourway] || '').map((cell, i) => (
+                <span key={i} className="ph-braille-cell">
+                  {cell.flat().map((on, j) => <span key={j} className={`ph-dot ${on ? 'is-on' : ''}`} />)}
+                </span>
+              ))}
             </div>
           ) : (
             <PassArt family={family} colourway={colourway} hero />
