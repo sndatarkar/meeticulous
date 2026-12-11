@@ -125,3 +125,7 @@
 /* The price card keeps a ring in the card's own ground colour, so art of the same
    colour behind it (e.g. Pal's blue half-circle) still reads as a separate card. */
 .ph-buy { outline: 4px solid var(--pass-bg); outline-offset: 0; }
+
+/* Price card ee badge: a solid circle in the card's text colour, official ee mark
+   (ink or white) on top — always a visible circle, whatever the card colour. */
+.ph-buy .ph-ee { background: var(--pass-buy-fg) var(--pass-buy-ee-img) center / 62% auto no-repeat; }
