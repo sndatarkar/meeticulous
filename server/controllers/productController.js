@@ -59,12 +59,82 @@ const uniqueHostSlug = async (hostId, title) => {
   return `${base}-${n}`;
 };
 
+const isSchemaMissing = (err) =>
+  Boolean(err && /Could not find the|column.*does not exist/i.test(err.message || ''));
+
+const HTTP_RE = /^https?:\/\//i;
+
+const cleanStringList = (arr, maxItems = 24, maxLen = 160) => {
+  if (!Array.isArray(arr)) return [];
+  return arr
+    .map((x) => String(x || '').trim().slice(0, maxLen))
+    .filter(Boolean)
+    .slice(0, maxItems);
+};
+
+const cleanPreviewImages = (arr) => {
+  if (!Array.isArray(arr)) return [];
+  return arr
+    .map((x) => String(x || '').trim())
+    .filter((u) => u && HTTP_RE.test(u))
+    .slice(0, 4);
+};
+
+const cleanFaqs = (arr) => {
+  if (!Array.isArray(arr)) return [];
+  return arr
+    .map((f) => ({
+      question: String(f?.question ?? f?.q ?? '').trim().slice(0, 240),
+      answer: String(f?.answer ?? f?.a ?? '').trim().slice(0, 2000),
+    }))
+    .filter((f) => f.question && f.answer)
+    .slice(0, 15);
+};
+
+const RICH_FIELD_KEYS = [
+  'short_description', 'long_description', 'included_items',
+  'preview_images', 'faqs', 'important_note',
+];
+const V29_ERR_RE = /\b(product_url|file_name|file_size_bytes)\b/i;
+
+const hasAnyRichField = (obj) => RICH_FIELD_KEYS.some((k) => k in obj);
+
+const stripRichFields = (obj) => {
+  const {
+    short_description: _sd, long_description: _ld, included_items: _inc,
+    preview_images: _pi, faqs: _fq, important_note: _in, ...rest
+  } = obj;
+  return rest;
+};
+
+const stripV29Fields = (obj) => {
+  const { product_url: _u, file_name: _n, file_size_bytes: _s, ...rest } = obj;
+  return rest;
+};
+
+// Smart two-tier schema fallback:
+// - If rich v3.256 fields were sent and the error doesn't specifically blame a v2.9 column,
+//   strip rich fields first (preserving v2.9 columns on DBs that already have v2.9).
+// - Otherwise (or if that retry still hits a missing-column error), strip both rich + v2.9 fields.
+const runWithProductFallbacks = async (payload, exec) => {
+  let result = await exec(payload);
+  if (!isSchemaMissing(result.error)) return result;
+  if (hasAnyRichField(payload) && !V29_ERR_RE.test(result.error?.message || '')) {
+    const withoutRich = stripRichFields(payload);
+    result = await exec(withoutRich);
+    if (!isSchemaMissing(result.error)) return result;
+    return exec(stripV29Fields(withoutRich));
+  }
+  return exec(stripV29Fields(stripRichFields(payload)));
+};
+
 // ── POST /api/products ────────────────────────────────────────
 const createProduct = async (req, res) => {
   try {
     const {
       title, description, type, price, file_url, thumbnail_url,
       product_url, file_name, file_size_bytes,
+      short_description, long_description, included_items, preview_images, faqs, important_note,
     } = req.body;
     if (!title || price == null) return res.status(400).json({ message: 'title and price are required' });
 
@@ -74,15 +144,18 @@ const createProduct = async (req, res) => {
       host_id: req.user.id, title, description, type: type || 'pdf', price,
       file_url, thumbnail_url, slug,
       product_url, file_name, file_size_bytes,
+      ...(short_description !== undefined && { short_description: String(short_description || '').trim() || null }),
+      ...(long_description !== undefined && { long_description: String(long_description || '').trim() || null }),
+      ...(included_items !== undefined && { included_items: cleanStringList(included_items) }),
+      ...(preview_images !== undefined && { preview_images: cleanPreviewImages(preview_images) }),
+      ...(faqs !== undefined && { faqs: cleanFaqs(faqs) }),
+      ...(important_note !== undefined && { important_note: String(important_note || '').trim() || null }),
     };
 
-    let result = await supabaseAdmin.from('products').insert(payload).select().single();
-
-    // Fallback: drop v2.9 fields if the migration hasn't been applied yet.
-    if (result.error && /Could not find the|column.*does not exist/i.test(result.error.message)) {
-      const { product_url: _u, file_name: _n, file_size_bytes: _s, ...payloadCore } = payload;
-      result = await supabaseAdmin.from('products').insert(payloadCore).select().single();
-    }
+    const result = await runWithProductFallbacks(
+      payload,
+      (p) => supabaseAdmin.from('products').insert(p).select().single(),
+    );
 
     if (result.error) return safeError(res, result.error);
     res.status(201).json(result.data);
@@ -106,6 +179,7 @@ const updateProduct = async (req, res) => {
     const {
       title, description, type, price, file_url, thumbnail_url, is_active,
       product_url, file_name, file_size_bytes,
+      short_description, long_description, included_items, preview_images, faqs, important_note,
     } = req.body;
     // P1-1: activating a product (is_active false→true) must respect the plan's
     // active-product cap. Only gate on a real transition so editing an
@@ -130,17 +204,17 @@ const updateProduct = async (req, res) => {
     if (product_url !== undefined) updates.product_url = product_url;
     if (file_name !== undefined) updates.file_name = file_name;
     if (file_size_bytes !== undefined) updates.file_size_bytes = file_size_bytes;
+    if (short_description !== undefined) updates.short_description = String(short_description || '').trim() || null;
+    if (long_description !== undefined) updates.long_description = String(long_description || '').trim() || null;
+    if (included_items !== undefined) updates.included_items = cleanStringList(included_items);
+    if (preview_images !== undefined) updates.preview_images = cleanPreviewImages(preview_images);
+    if (faqs !== undefined) updates.faqs = cleanFaqs(faqs);
+    if (important_note !== undefined) updates.important_note = String(important_note || '').trim() || null;
 
     const runUpdate = (u) => supabaseAdmin.from('products')
       .update(u).eq('id', req.params.id).eq('host_id', req.user.id).select().single();
 
-    let result = await runUpdate(updates);
-
-    // Fallback: drop v2.9 fields if the migration hasn't been applied yet.
-    if (result.error && /Could not find the|column.*does not exist/i.test(result.error.message)) {
-      const { product_url: _u, file_name: _n, file_size_bytes: _s, ...updatesCore } = updates;
-      result = await runUpdate(updatesCore);
-    }
+    const result = await runWithProductFallbacks(updates, runUpdate);
 
     if (result.error) return safeError(res, result.error);
     res.json(result.data);
@@ -165,10 +239,19 @@ const getHostProducts = async (req, res) => {
       .from('profiles').select('id').eq('username', req.params.username).single();
     if (!host) return res.status(404).json({ message: 'Host not found' });
 
-    const { data, error } = await supabaseAdmin.from('products')
-      .select('id, title, description, type, price, thumbnail_url, slug, purchase_count, created_at, updated_at')
+    const richCols = 'id, title, description, short_description, type, price, thumbnail_url, slug, purchase_count, file_size_bytes, created_at, updated_at';
+    const coreCols = 'id, title, description, type, price, thumbnail_url, slug, purchase_count, created_at, updated_at';
+
+    let { data, error } = await supabaseAdmin.from('products')
+      .select(richCols)
       .eq('host_id', host.id).eq('is_active', true)
       .order('created_at', { ascending: false });
+    if (isSchemaMissing(error)) {
+      ({ data, error } = await supabaseAdmin.from('products')
+        .select(coreCols)
+        .eq('host_id', host.id).eq('is_active', true)
+        .order('created_at', { ascending: false }));
+    }
     if (error) return safeError(res, error);
     // The host's own order (v3.227); falls back to newest-first.
     res.json(await applyHostOrder('products', host.id, data || []));
@@ -226,7 +309,7 @@ const downloadProduct = async (req, res) => {
 };
 
 // ── POST /api/products/free-download ─────────────────────────
-// For free products — OTP verified, issue download token
+// For free products — OTP verified (or authenticated session, matching ServiceBooking), issue download token
 const freeDownload = async (req, res) => {
   try {
     const { product_id, buyer_name, buyer_phone, otp } = req.body;
@@ -240,25 +323,25 @@ const freeDownload = async (req, res) => {
     if (!billing.ok) return res.status(400).json({ message: billing.error, field: 'buyer_state' });
     const buyerState = billing.billing?.state;
 
-    // Identity check: the caller must prove ownership with a verified OTP
-    // (single-use, same store as guest booking). Keyed phone-first via
-    // identifierOf to match send-otp (the product page sends a WhatsApp-keyed
-    // code); verifying by email alone diverged from the issued key and failed.
-    const otpResult = await otpStore.verify(identifierOf({ email: buyerEmail, phone: buyer_phone }), otp);
-    if (!otpResult.valid) {
-      return res.status(400).json({ message: 'Invalid or expired code' });
-    }
-
     const buyerId = req.user?.id || null;
+
+    // Identity check: signed-in users skip OTP (matching ServiceBooking bookDirectly);
+    // anonymous guests must prove ownership with a verified single-use OTP.
+    if (!buyerId) {
+      const otpResult = await otpStore.verify(identifierOf({ email: buyerEmail, phone: buyer_phone }), otp);
+      if (!otpResult.valid) {
+        return res.status(400).json({ message: 'Invalid or expired code' });
+      }
+    }
 
     const { data: product } = await supabaseAdmin
       .from('products')
-      .select('id, title, price, host_id, file_url, profiles!products_host_id_fkey(username, name)')
+      .select('id, title, price, host_id, file_url, product_url, profiles!products_host_id_fkey(username, name)')
       .eq('id', product_id).single();
 
     if (!product) return res.status(404).json({ message: 'Product not found' });
     if (product.price !== 0) return res.status(400).json({ message: 'This product requires payment' });
-    if (!product.file_url) return res.status(404).json({ message: 'File not available' });
+    if (!product.file_url && !product.product_url) return res.status(404).json({ message: 'File not available' });
 
     // Email the secure link (deferred) — same delivery the paid path uses, so the
     // "a copy has been sent to you" promise on the page holds for free products too.
@@ -272,12 +355,17 @@ const freeDownload = async (req, res) => {
     // spawning a new purchase row on every call (anti-spam / DB-bloat guard).
     const { data: existing } = await supabaseAdmin
       .from('product_purchases')
-      .select('download_token, download_token_expires_at')
+      .select('id, buyer_id, download_token, download_token_expires_at')
       .eq('product_id', product_id).eq('buyer_email', buyerEmail)
       .order('created_at', { ascending: false }).limit(1).maybeSingle();
     if (existing && new Date(existing.download_token_expires_at) > new Date()) {
+      if (buyerId && !existing.buyer_id) {
+        try {
+          await supabaseAdmin.from('product_purchases').update({ buyer_id: buyerId }).eq('id', existing.id);
+        } catch (_) { /* best effort link */ }
+      }
       emailLink(existing.download_token);
-      return res.json({ download_token: existing.download_token, reused: true });
+      return res.json({ download_token: existing.download_token, purchase_id: existing.id, reused: true });
     }
 
     const downloadToken = crypto.randomUUID();
@@ -293,16 +381,79 @@ const freeDownload = async (req, res) => {
     }).select().single();
     if (error) throw error;
 
+    try {
+      if (typeof supabaseAdmin.rpc === 'function') {
+        await supabaseAdmin.rpc('increment_product_purchase_count', { row_id: product.id });
+      }
+    } catch (_) { /* non-fatal counter */ }
+
     emailLink(downloadToken);
-    res.json({ download_token: downloadToken, purchase });
+    res.json({ download_token: downloadToken, purchase_id: purchase?.id || null, purchase });
   } catch (error) { safeError(res, error); }
 };
 
 // Public detail columns + the host's theme_color (purchase page accent) and a
 // server-computed platform_fee so the client never hardcodes the fee.
-const PUBLIC_PRODUCT_COLS =
+const PUBLIC_PRODUCT_COLS_RICH =
+  'id, title, description, short_description, long_description, included_items, preview_images, faqs, important_note, ' +
+  'type, price, thumbnail_url, product_url, file_name, file_size_bytes, slug, purchase_count, created_at, updated_at, ' +
+  'profiles!products_host_id_fkey(id, name, username, profile_image, tagline, bio, location, created_at, theme_color, is_verified, profession, social_links)';
+
+const PUBLIC_PRODUCT_COLS_CORE =
   'id, title, description, type, price, thumbnail_url, slug, purchase_count, created_at, updated_at, ' +
   'profiles!products_host_id_fkey(name, username, profile_image, tagline, theme_color, is_verified, profession, social_links)';
+
+// Fail-soft enrichment for the public product detail page: verified buyer reviews,
+// rating breakdown, total host products, and sibling products ("More from host", no service cross-sell).
+const loadProductPublicExtras = async (hostId, productId) => {
+  const emptyBreakdown = [5, 4, 3, 2, 1].map((star) => ({ star, count: 0 }));
+  let reviews = [];
+  let moreProducts = [];
+  let totalProducts = 0;
+
+  await Promise.all([
+    (async () => {
+      try {
+        const { data, error } = await supabaseAdmin
+          .from('reviews')
+          .select('id, rating, comment, created_at, product_purchase_id, profiles!reviews_reviewer_id_fkey(name, profile_image)')
+          .eq('product_id', productId)
+          .eq('direction', 'guest_to_host')
+          .neq('status', 'hidden')
+          .order('created_at', { ascending: false })
+          .limit(30);
+        if (!error && Array.isArray(data)) reviews = data;
+      } catch (_) { /* pre-v3.256 DB or partial test mock -> empty reviews */ }
+    })(),
+    (async () => {
+      try {
+        const { data, error } = await supabaseAdmin
+          .from('products')
+          .select('id, title, slug, type, price, thumbnail_url, file_size_bytes')
+          .eq('host_id', hostId)
+          .eq('is_active', true)
+          .order('created_at', { ascending: false })
+          .limit(6);
+        if (!error && Array.isArray(data)) {
+          totalProducts = data.length;
+          moreProducts = data.filter((p) => p && p.slug && String(p.id) !== String(productId)).slice(0, 4);
+        }
+      } catch (_) { /* degrade to empty */ }
+    })(),
+  ]);
+
+  const avgRating = reviews.length
+    ? parseFloat((reviews.reduce((sum, r) => sum + (Number(r.rating) || 0), 0) / reviews.length).toFixed(2))
+    : 0;
+  const ratingBreakdown = reviews.length
+    ? [5, 4, 3, 2, 1].map((star) => ({
+      star,
+      count: reviews.filter((r) => Number(r.rating) === star).length,
+    }))
+    : emptyBreakdown;
+
+  return { reviews, avgRating, ratingBreakdown, moreProducts, totalProducts };
+};
 
 // ── GET /api/products/p/:username/:key ───────────────────────
 // Public — resolve a product by host username + slug, then id (old
@@ -316,17 +467,133 @@ const getProductPublic = async (req, res) => {
       .from('profiles').select('id').eq('username', username).single();
     if (!host) return res.status(404).json({ message: 'Product not found' });
 
-    const { data } = await resolveCatalogItem('products', host.id, key, PUBLIC_PRODUCT_COLS);
+    let resolved = await resolveCatalogItem('products', host.id, key, PUBLIC_PRODUCT_COLS_RICH);
+    if (isSchemaMissing(resolved.error)) {
+      resolved = await resolveCatalogItem('products', host.id, key, PUBLIC_PRODUCT_COLS_CORE);
+    }
+    const { data } = resolved;
     if (!data) return res.status(404).json({ message: 'Product not found' });
 
+    const [cfg, extras] = await Promise.all([
+      platformConfig.getConfig(),
+      loadProductPublicExtras(host.id, data.id),
+    ]);
+
     // No platform fee on digital goods (pricing v2 §2.1 Change A): the guest fee is a BOOKING fee, appointments only. The guest pays the listed price; fields stay in the payload at 0 so older clients render unchanged.
-    const cfg = await platformConfig.getConfig();
     res.json({
       ...data,
+      ...extras,
       platform_fee: 0,
       platform_fee_gst: 0,
       gst_rate: cfg.gstRate,
       total: round2(Number(data.price) || 0),
+    });
+  } catch (error) { safeError(res, error); }
+};
+
+// ── GET /api/products/purchased ──────────────────────────────
+// Authenticated buyer's Downloads library (/user/downloads). Strict buyer_id match
+// (mirrors getPurchasedCourses) so unverified profile email edits can never claim
+// another person's purchase. Deduplicates multiple downloads of the same product
+// to the most recent row, and attaches the buyer's own review if present.
+const getPurchasedProducts = async (req, res) => {
+  try {
+    const richSelect =
+      'id, product_id, amount_paid, payment_status, download_token, download_token_expires_at, download_count, razorpay_payment_id, created_at, ' +
+      'products(id, title, slug, type, price, thumbnail_url, product_url, file_name, file_size_bytes, profiles!products_host_id_fkey(id, name, username, profile_image))';
+    const coreSelect =
+      'id, product_id, amount_paid, payment_status, download_token, download_token_expires_at, download_count, created_at, ' +
+      'products(id, title, slug, type, price, thumbnail_url, profiles!products_host_id_fkey(id, name, username, profile_image))';
+
+    let { data, error } = await supabaseAdmin
+      .from('product_purchases')
+      .select(richSelect)
+      .eq('buyer_id', req.user.id)
+      .eq('payment_status', 'paid')
+      .order('created_at', { ascending: false });
+
+    if (isSchemaMissing(error)) {
+      ({ data, error } = await supabaseAdmin
+        .from('product_purchases')
+        .select(coreSelect)
+        .eq('buyer_id', req.user.id)
+        .eq('payment_status', 'paid')
+        .order('created_at', { ascending: false }));
+    }
+    if (error) return safeError(res, error);
+
+    const seen = new Set();
+    const rows = [];
+    for (const r of data || []) {
+      if (!r?.products) continue;
+      if (seen.has(r.product_id)) continue;
+      seen.add(r.product_id);
+      rows.push(r);
+    }
+
+    // Attach buyer's existing review per purchase (fail-soft pre-v3.256).
+    const reviewByPurchase = new Map();
+    if (rows.length > 0) {
+      try {
+        const { data: revs, error: revErr } = await supabaseAdmin
+          .from('reviews')
+          .select('id, product_purchase_id, rating, comment, created_at')
+          .eq('reviewer_id', req.user.id)
+          .in('product_purchase_id', rows.map((r) => r.id));
+        if (!revErr && Array.isArray(revs)) {
+          for (const rv of revs) {
+            if (rv.product_purchase_id) reviewByPurchase.set(rv.product_purchase_id, rv);
+          }
+        }
+      } catch (_) { /* pre-v3.256 */ }
+    }
+
+    res.json(rows.map((r) => ({
+      purchase_id: r.id,
+      purchased_at: r.created_at,
+      amount_paid: Number(r.amount_paid || 0),
+      payment_id: r.razorpay_payment_id || null,
+      download_token: r.download_token,
+      download_token_expires_at: r.download_token_expires_at,
+      download_count: Number(r.download_count || 0),
+      review: reviewByPurchase.get(r.id) || null,
+      ...r.products,
+    })));
+  } catch (error) { safeError(res, error); }
+};
+
+// ── POST /api/products/purchased/:purchaseId/refresh-token ───
+// Authenticated owner 1-click download-token refresh from /user/downloads when the
+// 24h / 3-download grant has lapsed — no email OTP needed because the buyer session
+// owns the purchase row directly.
+const refreshPurchasedProductToken = async (req, res) => {
+  try {
+    const { data: purchase, error } = await supabaseAdmin
+      .from('product_purchases')
+      .select('id, buyer_id, product_id, payment_status')
+      .eq('id', req.params.purchaseId)
+      .maybeSingle();
+
+    if (error || !purchase) return res.status(404).json({ message: 'Purchase not found' });
+    if (purchase.buyer_id !== req.user.id) return res.status(403).json({ message: 'Not authorized' });
+    if (purchase.payment_status !== 'paid') return res.status(400).json({ message: 'Payment not completed' });
+
+    const downloadToken = crypto.randomUUID();
+    const tokenExpires = new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString();
+    const { error: upErr } = await supabaseAdmin
+      .from('product_purchases')
+      .update({
+        download_token: downloadToken,
+        download_token_expires_at: tokenExpires,
+        download_count: 0,
+      })
+      .eq('id', purchase.id);
+    if (upErr) return safeError(res, upErr);
+
+    res.json({
+      download_token: downloadToken,
+      download_token_expires_at: tokenExpires,
+      download_count: 0,
     });
   } catch (error) { safeError(res, error); }
 };
@@ -394,4 +661,5 @@ module.exports = {
   createProduct, getMyProducts, updateProduct, deleteProduct,
   getHostProducts, getProduct, getProductPublic, downloadProduct,
   freeDownload, resendDownloadLink,
+  getPurchasedProducts, refreshPurchasedProductToken,
 };

@@ -503,22 +503,35 @@ const withFaq = (graph, faqs, url) => {
   return { '@context': 'https://schema.org', '@graph': graph };
 };
 
-function buildProductGraph({ product = {}, username, site, faqs = [] } = {}) {
+const formatProductBytes = (bytes) => {
+  const b = Number(bytes);
+  if (!(b > 0)) return '';
+  if (b >= 1024 * 1024) return `${(b / (1024 * 1024)).toFixed(1).replace(/\.0$/, '')} MB`;
+  if (b >= 1024) return `${Math.round(b / 1024)} KB`;
+  return `${b} B`;
+};
+
+function buildProductGraph({ product = {}, username, site, faqs = [], avgRating, reviewCount } = {}) {
   const host = { ...(product.profiles || {}), username: username || (product.profiles || {}).username };
   const hostUrl = `${site}/${host.username}`;
   const url = product.slug ? `${site}${productPath(host.username, product.slug)}` : `${hostUrl}/products`;
+  const sizeLabel = formatProductBytes(product.file_size_bytes);
+  const inc = (Array.isArray(product.included_items) ? product.included_items : [])
+    .map((x) => String(x || '').trim()).filter(Boolean);
   const productNode = {
     '@type': 'Product',
     '@id': `${url}#product`,
     name: product.title || 'Digital product',
     url,
-    description: product.description || undefined,
+    description: product.short_description || product.description || undefined,
     category: capFirst(productType(product.type)),
     ...(product.thumbnail_url ? { image: product.thumbnail_url } : {}),
     // Spec facts the page shows (audit G-5). MIRRORED client seo.js ↔ server prerender.
     additionalProperty: [
       { '@type': 'PropertyValue', name: 'Format', value: capFirst(productType(product.type)) },
       { '@type': 'PropertyValue', name: 'Delivery', value: 'Instant download' },
+      ...(sizeLabel ? [{ '@type': 'PropertyValue', name: 'File size', value: sizeLabel }] : []),
+      ...(inc.length ? [{ '@type': 'PropertyValue', name: 'Includes', value: inc.join(', ') }] : []),
     ],
     offers: {
       '@type': 'Offer',
@@ -528,6 +541,9 @@ function buildProductGraph({ product = {}, username, site, faqs = [] } = {}) {
       url,
       seller: { '@id': `${hostUrl}#person` },
     },
+    ...(Number(reviewCount) > 0 && Number(avgRating) > 0
+      ? { aggregateRating: aggregateRatingNode(Number(avgRating), Number(reviewCount)) }
+      : {}),
   };
   const pageNode = {
     '@type': 'ItemPage', '@id': `${url}#webpage`, url, name: productNode.name, inLanguage: 'en-IN',
@@ -780,11 +796,14 @@ const renderProfileTabMeta = async (req, res) => {
 // ── Catalog items (/:username/products|courses/:slug) ────────────────────────
 
 const CATALOG_COLS = {
+  productsRich: 'id, title, short_description, description, long_description, included_items, faqs, important_note, file_size_bytes, type, price, thumbnail_url, slug, created_at, updated_at',
   products: 'id, title, description, type, price, thumbnail_url, slug, created_at, updated_at',
   courses: 'id, title, description, price, thumbnail_url, slug, created_at, updated_at, course_lessons(id, title, sort_order)',
 };
 // v3.247 added delivery_mode; until it is applied the select errors, so fall back to CATALOG_COLS.
 const COURSE_COLS_V247 = CATALOG_COLS.courses.replace('updated_at,', 'updated_at, delivery_mode,');
+
+const stripHtmlText = (raw) => String(raw || '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
 
 // kind: 'products' | 'courses'. key: slug, old id or legacy slug. Returns
 // { status: 200, buildHtmlArgs, ... } | { status: 404 } | { status: 301, redirectTo }
@@ -804,14 +823,20 @@ async function resolveCatalogMeta(kind, username, key, depth = 0) {
   }
   const { host } = m.payload;
   const site = trimSlash(SITE_URL);
-  const { resolveCatalogItem } = require('../services/catalogSlug');
-  let { data: row, error: rowErr } = await resolveCatalogItem(kind, host.id, key, kind === 'courses' ? COURSE_COLS_V247 : CATALOG_COLS[kind]);
-  if (kind === 'courses' && rowErr && /Could not find the|column .* does not exist/i.test(rowErr.message || '')) {
+  const { resolveCatalogItem, loadProductSeoExtras } = require('../services/catalogSlug');
+  const isMissingCol = (e) => e && (e.code === '42703' || /Could not find the|column .* does not exist/i.test(e.message || ''));
+  const firstCols = kind === 'courses' ? COURSE_COLS_V247 : kind === 'products' ? CATALOG_COLS.productsRich : CATALOG_COLS[kind];
+  let { data: row, error: rowErr } = await resolveCatalogItem(kind, host.id, key, firstCols);
+  if ((kind === 'courses' || kind === 'products') && isMissingCol(rowErr)) {
     ({ data: row } = await resolveCatalogItem(kind, host.id, key, CATALOG_COLS[kind]));
   }
   if (!row || !row.slug) return { status: 404 };
   const path = (kind === 'courses' ? coursePath : productPath)(host.username, row.slug);
   if (row.slug !== key) return { status: 301, redirectTo: `${site}${path}` };
+
+  const extras = (kind === 'products' && typeof loadProductSeoExtras === 'function')
+    ? await loadProductSeoExtras(host.id, row.id)
+    : { reviews: [], avgRating: 0, reviewCount: 0, moreProducts: [] };
 
   const item = kind === 'courses'
     ? {
@@ -825,9 +850,9 @@ async function resolveCatalogMeta(kind, username, key, depth = 0) {
   const faqs = catalogFaqs({ kind: kind === 'courses' ? 'course' : 'product', host, item });
   const jsonLd = kind === 'courses'
     ? buildCourseGraph({ course: withHost, username: host.username, site, faqs })
-    : buildProductGraph({ product: withHost, username: host.username, site, faqs });
+    : buildProductGraph({ product: withHost, username: host.username, site, faqs, avgRating: extras.avgRating, reviewCount: extras.reviewCount });
   return {
-    status: 200, kind, item, faqs, summary: meta.description, payload: m.payload,
+    status: 200, kind, item, faqs, extras, summary: meta.description, payload: m.payload,
     buildHtmlArgs: {
       title: meta.title,
       description: meta.description,
@@ -846,16 +871,37 @@ async function resolveCatalogMeta(kind, username, key, depth = 0) {
 function itemBody(m) {
   const { host = {} } = m.payload || {};
   const site = trimSlash(SITE_URL);
-  const { item } = m;
+  const { item, extras = {} } = m;
   const name = host.name || 'Host';
   const out = [`<h1>${esc(item.title)}</h1>`, `<p>${esc(m.summary)}</p>`];
   const updated = updatedLabel(item.updated_at);
   if (updated) out.push(`<p>${esc(updated)}</p>`);
   out.push(`<p>By <a href="${site}/${esc(host.username)}">${esc(name)}</a>${host.profession ? `, ${esc(host.profession)}` : ''}</p>`);
+  if (m.kind === 'products') {
+    const plainLong = stripHtmlText(item.long_description);
+    if (plainLong && plainLong !== stripHtmlText(item.short_description) && plainLong !== stripHtmlText(item.description)) {
+      out.push(`<section><h2>Overview</h2><p>${esc(plainLong)}</p></section>`);
+    }
+  }
   // What's included / What you'll learn · Who made it · How you get it (same blocks as the SPA).
   out.push(sectionsHtml(catalogSections({ kind: m.kind === 'courses' ? 'course' : 'product', host, item })));
+  if (m.kind === 'products' && item.important_note) {
+    out.push(`<p><strong>Good to know:</strong> ${esc(String(item.important_note).trim())}</p>`);
+  }
   out.push(faqSection(m.faqs));
-  out.push(`<p><a href="${site}/${esc(host.username)}/${m.kind}">More ${m.kind === 'courses' ? 'courses' : 'digital products'} by ${esc(name)}</a></p>`);
+  if (m.kind === 'products' && (extras.reviews || []).length) {
+    out.push(reviewSection(extras.reviews, `Reviews of ${item.title}`));
+  }
+  if (m.kind === 'products' && host.username && (extras.moreProducts || []).length) {
+    const moreItems = extras.moreProducts.filter((p) => p && p.slug && p.title);
+    if (moreItems.length) {
+      out.push(`<section><h2>More digital products from ${esc(name)}</h2><ul>${moreItems.map((p) => {
+        const price = Number(p.price) > 0 ? inr(p.price) : 'Free';
+        return `<li><a href="${site}${esc(productPath(host.username, p.slug))}">${esc(p.title)}</a> — ${esc(price)}</li>`;
+      }).join('')}</ul></section>`);
+    }
+  }
+  out.push(`<p><a href="${site}/${esc(host.username)}/${m.kind}">More ${m.kind === 'courses' ? 'courses' : 'digital products'} by ${esc(name)}</a>${m.kind === 'products' ? ` · <a href="${site}/refund">Refund policy</a>` : ''}</p>`);
   return out.filter(Boolean).join('\n');
 }
 
