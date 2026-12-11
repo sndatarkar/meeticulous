@@ -49,3 +49,43 @@ test('course purchase snapshots commission at the checkout rate (₹999 at 12% �
   expect(inserted).toMatchObject({ amount_paid: 999, platform_fee: 0, commission_percentage: 12,
     commission_applied: 119.88, commission_gst: 18.29, commission_taxable: 101.59 });
 });
+
+// Startup audit F-03: a course sale is owed to the host like a product sale —
+// price minus commission minus the actual Razorpay fee (host-borne, as products).
+test('course purchase snapshots vendor_amount = price − commission − gateway fee', async () => {
+  let inserted;
+  supabaseAdmin.rpc = jest.fn().mockResolvedValue({});
+  supabaseAdmin.from.mockImplementation(() => ({
+    select: () => ({ eq: () => ({ limit: () => ({ maybeSingle: async () => ({ data: null }) }) }) }),
+    insert: (row) => { inserted = row; return { select: () => ({ single: async () => ({ data: { id: 'cp1', ...row } }) }) }; },
+  }));
+  const razorpayConfig = require('../../services/razorpayConfig');
+  razorpayConfig.getClient = async () => ({ payments: { fetch: async () => ({ fee: 2358, tax: 360 }) } }); // ₹23.58 incl ₹3.60 GST
+  await materializeCoursePurchase({
+    course: { id: 'c1', host_id: 'h1' },
+    notes: { course_price: '999', platform_fee: '0', commission_pct: '12', gst_rate: '0.18', buyer_id: 'b1' },
+    orderId: 'order_2', paymentId: 'pay_2',
+  });
+  // 999 − 119.88 − 23.58 = 855.54
+  expect(inserted).toMatchObject({ vendor_amount: 855.54, razorpay_fee_actual: 19.98, razorpay_tax_actual: 3.6 });
+});
+
+test('pre-v3.246 DB: vendor_amount columns missing → base row still inserted (access never blocked)', async () => {
+  const inserts = [];
+  supabaseAdmin.rpc = jest.fn().mockResolvedValue({});
+  supabaseAdmin.from.mockImplementation(() => ({
+    select: () => ({ eq: () => ({ limit: () => ({ maybeSingle: async () => ({ data: null }) }) }) }),
+    insert: (row) => {
+      inserts.push(row);
+      const err = 'vendor_amount' in row ? { message: "Could not find the 'vendor_amount' column" } : null;
+      return { select: () => ({ single: async () => ({ data: err ? null : { id: 'cp1', ...row }, error: err }) }) };
+    },
+  }));
+  const r = await materializeCoursePurchase({
+    course: { id: 'c1', host_id: 'h1' },
+    notes: { course_price: '500', platform_fee: '0', commission_pct: '0', buyer_id: 'b1' },
+    orderId: 'order_3', paymentId: 'pay_3',
+  });
+  expect(r.purchase.id).toBe('cp1');
+  expect(inserts.at(-1)).not.toHaveProperty('vendor_amount');
+});
