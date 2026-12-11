@@ -3,6 +3,7 @@ jest.mock('../../services/ledger/journalTemplates', () => ({
   orderPaymentEntry: jest.fn(() => ({ description: 'o', lines: [] })),
   subscriptionPaymentEntry: jest.fn(() => ({ description: 's', lines: [] })),
   productPaymentEntry: jest.fn(() => ({ description: 'p', lines: [] })),
+  membershipPaymentEntry: jest.fn(() => ({ description: 'm', lines: [] })),
 }));
 jest.mock('../../config/supabase', () => ({ supabaseAdmin: { from: jest.fn() } }));
 
@@ -142,4 +143,27 @@ test('orderSnapshotFromBooking carries the fields the heal used to drop', () => 
   expect(s.tcs_amount).toBe(10);
   expect(s.commission_taxable).toBe(42.37);
   expect(s.service_price).toBe(1000);
+});
+
+test('reposts a paid membership charge with no MEMBERSHIP_PAYMENT entry', async () => {
+  const charge = { id: 'mc1', host_id: 'v1', paid_at: '2026-12-01T10:00:00Z', customer_total: 500, vendor_amount: 459.38 };
+  supabaseAdmin.from.mockImplementation((table) => {
+    if (table === 'membership_charges') return makeChain({ data: [charge], error: null });
+    return makeChain({ data: [], error: null });
+  });
+  postSafe.mockResolvedValue('e');
+  const { membershipPaymentEntry } = require('../../services/ledger/journalTemplates');
+  const result = await reconciler.reconcile();
+  expect(postSafe).toHaveBeenCalledTimes(1);
+  expect(postSafe.mock.calls[0][0]).toMatchObject({ sourceType: 'MEMBERSHIP_PAYMENT', sourceId: 'mc1', journalDate: '2026-12-01' });
+  expect(membershipPaymentEntry).toHaveBeenCalledWith(charge);
+  expect(result.reposted).toBe(1);
+});
+
+test('a membership scan failure (table missing) does not abort the run', async () => {
+  supabaseAdmin.from.mockImplementation((table) => {
+    if (table === 'membership_charges') return makeChain({ data: null, error: { message: 'relation "membership_charges" does not exist' } });
+    return makeChain({ data: [], error: null });
+  });
+  await expect(reconciler.reconcile()).resolves.toEqual({ reposted: 0 });
 });

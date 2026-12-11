@@ -197,6 +197,33 @@ function productPaymentEntry(snapshot) {
   };
 }
 
+/**
+ * MEMBERSHIP_PAYMENT — one paid membership_charges row (a monthly subscription
+ * charge or a one-off upgrade). The row is a full pricingEngine snapshot, exactly
+ * the shape a booking's is, so it books exactly as orderPaymentEntry does: the
+ * host share to Vendor Payables (2000, relieved at the Route release by the
+ * SETTLEMENT entry), commission ex-GST to revenue with its GST payable, TDS/TCS
+ * to their payables, and the host-borne gateway fee netting to 0. A tier price
+ * carries no platform fee, so those legs are absent.
+ */
+function membershipPaymentEntry(charge) {
+  const entry = orderPaymentEntry({
+    booking_id: charge.id, host_id: charge.host_id,
+    platform_fee_amount: charge.platform_fee_amount || 0,
+    platform_fee_gst: charge.platform_fee_gst || 0,
+    commission_applied: charge.commission_applied,
+    commission_gst: charge.commission_gst,
+    commission_taxable: charge.commission_taxable,
+    tds_amount: charge.tds_amount,
+    tcs_amount: charge.tcs_amount,
+    razorpay_fee_actual: charge.razorpay_fee_actual,
+    razorpay_tax_actual: charge.razorpay_tax_actual,
+    vendor_amount: charge.vendor_amount,
+    customer_total: charge.customer_total,
+  });
+  return { ...entry, description: `Membership payment — charge ${charge.id}` };
+}
+
 /** BANK_TRANSFER — Razorpay settlement remitted to the bank (PRD §11.6). */
 function bankTransferEntry({ amount, reference }) {
   return {
@@ -390,6 +417,7 @@ module.exports = {
   orderPaymentEntry,
   subscriptionPaymentEntry,
   productPaymentEntry,
+  membershipPaymentEntry,
   bankTransferEntry,
   payoutEntry,
   referralRewardEntry,

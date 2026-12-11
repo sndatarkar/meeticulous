@@ -1,5 +1,5 @@
 const {
-  orderPaymentEntry, subscriptionPaymentEntry, productPaymentEntry, bankTransferEntry, reversalEntry, refundEntry,
+  orderPaymentEntry, subscriptionPaymentEntry, productPaymentEntry, membershipPaymentEntry, bankTransferEntry, reversalEntry, refundEntry,
 } = require('../../services/ledger/journalTemplates');
 const { ACCOUNTS } = require('../../lib/ledgerAccounts');
 
@@ -196,6 +196,44 @@ describe('productPaymentEntry — pricing v2 commission (spec §2, test 5)', () 
     const { lines } = productPaymentEntry(noVendor);
     expect(sum(lines, 'debit')).toBe(sum(lines, 'credit'));
     expect(lineFor(lines, ACCOUNTS.VENDOR_PAYABLES, 'credit').credit).toBe(427.34);
+  });
+});
+
+describe('membershipPaymentEntry', () => {
+  // A membership_charges row. Amounts are deliberately NON-statutory (rates are
+  // asserted only in pricingEngineWithholding.test.js): ₹500 charged, commission
+  // ₹25 GST-inclusive (taxable 21.19 + GST 3.81), gateway 9 + 1.62, TDS 3, TCS 2.
+  // vendor_amount = 500 − 25 − 10.62 − 3 − 2 = 459.38. No platform fee on a tier.
+  const charge = {
+    id: 'mc1', host_id: 'v1', customer_total: 500, platform_fee_amount: 0, platform_fee_gst: 0,
+    commission_applied: 25, commission_gst: 3.81, commission_taxable: 21.19,
+    tds_amount: 3, tcs_amount: 2, razorpay_fee_actual: 9, razorpay_tax_actual: 1.62,
+    vendor_amount: 459.38,
+  };
+
+  test('balances; host share to Vendor Payables; commission ex-GST; withholding and gateway legs', () => {
+    const { lines, description } = membershipPaymentEntry(charge);
+    expect(sum(lines, 'debit')).toBe(sum(lines, 'credit'));
+    expect(lineFor(lines, ACCOUNTS.RAZORPAY_RECEIVABLE, 'debit').debit).toBe(500);
+    expect(lineFor(lines, ACCOUNTS.VENDOR_PAYABLES, 'credit').credit).toBe(459.38);
+    expect(lineFor(lines, ACCOUNTS.COMMISSION_REVENUE, 'credit').credit).toBe(21.19);
+    expect(lineFor(lines, ACCOUNTS.GST_PAYABLE, 'credit').credit).toBe(3.81);
+    expect(lineFor(lines, ACCOUNTS.TDS_PAYABLE, 'credit').credit).toBe(3);
+    expect(lineFor(lines, ACCOUNTS.TCS_PAYABLE, 'credit').credit).toBe(2);
+    expect(lineFor(lines, ACCOUNTS.RZP_CHARGES_ORDERS, 'debit').debit).toBe(10.62);
+    expect(lineFor(lines, ACCOUNTS.RZP_CHARGES_ORDERS, 'credit').credit).toBe(10.62); // host-borne, nets 0
+    expect(lineFor(lines, ACCOUNTS.PLATFORM_FEE_REVENUE, 'credit')).toBeUndefined();
+    expect(description).toMatch(/Membership payment.*mc1/);
+    expect(lines.every((l) => l.order_item_id === 'mc1' && l.vendor_id === 'v1')).toBe(true);
+  });
+
+  test('a commission-free charge with no withholding still balances', () => {
+    const { lines } = membershipPaymentEntry({
+      ...charge, commission_applied: 0, commission_gst: 0, commission_taxable: 0,
+      tds_amount: 0, tcs_amount: 0, vendor_amount: 489.38,
+    });
+    expect(sum(lines, 'debit')).toBe(sum(lines, 'credit'));
+    expect(lineFor(lines, ACCOUNTS.COMMISSION_REVENUE, 'credit')).toBeUndefined();
   });
 });
 

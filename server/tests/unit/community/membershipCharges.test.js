@@ -57,6 +57,14 @@ jest.mock('../../../services/razorpayConfig', () => ({
 let mockLoadTest = false;
 jest.mock('../../../config/loadTestMode', () => ({ isLoadTestMode: () => mockLoadTest }));
 
+// The ledger leg and the Route payout leg that follow a NEW charge row.
+const mockPostSafe = jest.fn(async () => 'je1');
+jest.mock('../../../services/ledger/postingService', () => ({ postSafe: (...a) => mockPostSafe(...a) }));
+const mockHeldTransfer = jest.fn(async () => ({ ok: true }));
+jest.mock('../../../services/routeAutoPayoutService', () => ({
+  createHeldTransferForSale: (...a) => mockHeldTransfer(...a),
+}));
+
 const charges = require('../../../services/membershipCharges');
 
 const rzpSub = { id: 'sub_1', notes: { kind: 'membership', member_id: 'm1', host_id: 'h1', tier_id: 't1' } };
@@ -66,6 +74,7 @@ const rzpPayment = { id: 'pay_1', amount: 49900, fee: 1178, tax: 212, created_at
 beforeEach(() => {
   inserted.length = 0; mockInsertErr = null; mockWithholdingOn = false; mockPanRow = null;
   mockLoadTest = false;
+  mockPostSafe.mockClear(); mockHeldTransfer.mockClear().mockResolvedValue({ ok: true });
   mockPaymentsFetch.mockReset().mockResolvedValue({ id: 'pay_up1', fee: 0, tax: 0 });
   mockHost = { id: 'h1', plan: 'free', host_entity_type: 'individual_huf', billing_details: {} };
 });
@@ -193,5 +202,59 @@ describe('recordUpgradeCharge', () => {
     expect(r.recorded).toBe(true);
     expect(mockPaymentsFetch).not.toHaveBeenCalled();
     expect(inserted[0].row.razorpay_fee_actual).toBe(0);
+  });
+});
+
+describe('a new charge row joins the ledger and the Route payout rail', () => {
+  const flush = () => new Promise((r) => setImmediate(r));
+
+  test('subscription charge: MEMBERSHIP_PAYMENT posted, held transfer requested', async () => {
+    const r = await charges.recordSubscriptionCharge({ rzpSub, rzpPayment });
+    await flush();
+    expect(r.recorded).toBe(true);
+    expect(mockPostSafe).toHaveBeenCalledTimes(1);
+    const posted = mockPostSafe.mock.calls[0][0];
+    expect(posted.sourceType).toBe('MEMBERSHIP_PAYMENT');
+    expect(posted.sourceId).toBe('charge1');
+    expect(posted.template.lines.find((l) => l.account_code === '2000').credit).toBe(452.29);
+    expect(mockHeldTransfer).toHaveBeenCalledTimes(1);
+    const [source, row, opts] = mockHeldTransfer.mock.calls[0];
+    expect(source).toBe('membership');
+    expect(row).toMatchObject({ id: 'charge1', host_id: 'h1', payment_status: 'paid' });
+    expect(row.paid_at).toBeTruthy();
+    expect(opts).toEqual({ paymentId: 'pay_1', vendorAmount: 452.29 });
+  });
+
+  test('upgrade charge: posted and held against its payment', async () => {
+    await charges.recordUpgradeCharge({
+      notes: { member_id: 'm1', host_id: 'h1', tier_id: 't2' }, orderId: 'order_up1', paymentId: 'pay_up1', amountInr: 1249.5,
+    });
+    await flush();
+    expect(mockPostSafe.mock.calls[0][0].sourceType).toBe('MEMBERSHIP_PAYMENT');
+    expect(mockHeldTransfer.mock.calls[0][0]).toBe('membership');
+    expect(mockHeldTransfer.mock.calls[0][2].paymentId).toBe('pay_up1');
+  });
+
+  test('a redelivered webhook (duplicate row) posts nothing and moves nothing', async () => {
+    mockInsertErr = { code: '23505', message: 'duplicate key' };
+    await charges.recordSubscriptionCharge({ rzpSub, rzpPayment });
+    await flush();
+    expect(mockPostSafe).not.toHaveBeenCalled();
+    expect(mockHeldTransfer).not.toHaveBeenCalled();
+  });
+
+  test('a missing table posts nothing and moves nothing', async () => {
+    mockInsertErr = { message: 'relation "membership_charges" does not exist' };
+    await charges.recordSubscriptionCharge({ rzpSub, rzpPayment });
+    await flush();
+    expect(mockPostSafe).not.toHaveBeenCalled();
+    expect(mockHeldTransfer).not.toHaveBeenCalled();
+  });
+
+  test('a failing payout leg never costs the member the charge record', async () => {
+    mockHeldTransfer.mockRejectedValue(new Error('rzp down'));
+    const r = await charges.recordSubscriptionCharge({ rzpSub, rzpPayment });
+    await flush();
+    expect(r.recorded).toBe(true);
   });
 });

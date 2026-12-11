@@ -8,8 +8,9 @@
  * withholding — so membership revenue was invisible to the payout rail, the
  * settlement balance, and the TDS/TCS and GST reports, all of which read rows.
  *
- * This writes that row. It does NOT move money: payout is the next slice, and it
- * needs this record to exist before it can attach a Route transfer to anything.
+ * This writes that row, then (for a new row only) posts its MEMBERSHIP_PAYMENT
+ * journal entry and asks the Route rail for a held transfer of the host's share —
+ * see joinPayoutRail. The transfer itself is gated (route_sale_payouts flag).
  *
  * Two rules it must not break:
  *   IDEMPOTENT — Razorpay redelivers webhooks and the reconciler replays them.
@@ -125,11 +126,48 @@ async function buildChargeSnapshot({ hostId, grossInr, razorpayFeeInr = 0, razor
   };
 }
 
+/**
+ * A NEW charge row joins the books and the payout rail:
+ *   1. MEMBERSHIP_PAYMENT journal entry (host share → Vendor Payables). postSafe
+ *      never throws; a miss is healed by ledgerReconciler.
+ *   2. a HELD Route transfer of vendor_amount to the host's linked account,
+ *      released at paid_at + settlement_clearing_days. Fire-and-forget and gated
+ *      inside createHeldTransferForSale (route_sale_payouts flag, ₹1 floor, demo
+ *      money, fee-only, linked account); a miss is retried by payoutReconciler.
+ * Runs only for a freshly inserted row, so a redelivered webhook (unique-index
+ * duplicate) can neither post twice nor transfer twice.
+ */
+async function joinPayoutRail(charge) {
+  const { postSafe } = require('./ledger/postingService');
+  const { membershipPaymentEntry } = require('./ledger/journalTemplates');
+  await postSafe({
+    sourceType: 'MEMBERSHIP_PAYMENT',
+    sourceId: charge.id,
+    journalDate: (charge.paid_at || '').slice(0, 10) || null,
+    template: membershipPaymentEntry(charge),
+  });
+  require('./routeAutoPayoutService')
+    .createHeldTransferForSale('membership', charge, {
+      paymentId: charge.razorpay_payment_id, vendorAmount: charge.vendor_amount,
+    })
+    .catch((e) => securityLog('membership_charge_transfer_failed', { id: charge.id, error: e.message }));
+}
+
 /** Insert, treating "already there" as success — the unique index is the guard. */
 async function insertCharge(row, context) {
   const { data, error } = await supabaseAdmin
     .from('membership_charges').insert(row).select('id').single();
-  if (!error) return { recorded: true, id: data?.id || null };
+  if (!error) {
+    const id = data?.id || null;
+    if (id) {
+      try { await joinPayoutRail({ ...row, id }); } catch (e) {
+        // Ledger template threw (non-numeric amount): the row stands; the reconciler
+        // and the admin alert surface it. Never cost the member their access.
+        securityLog('membership_charge_rail_failed', { ...context, id, error: e.message });
+      }
+    }
+    return { recorded: true, id };
+  }
 
   if (isUniqueViolation(error)) return { recorded: false, duplicate: true };
   if (isMissingTable(error)) {
