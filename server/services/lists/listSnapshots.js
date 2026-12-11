@@ -26,14 +26,35 @@ function weekOf(now = new Date()) {
   return sundayIst.toISOString().slice(0, 10);
 }
 
-// Per host: review count + cheapest active priced service (the "from ₹" on the card).
+// "8 months" / "2 years" / "12 days" on Meeticulous, from the profile's created_at.
+function tenure(createdAt, now = new Date()) {
+  const days = Math.max(0, Math.floor((now - new Date(createdAt)) / 86400000));
+  if (days < 60) return `${days} day${days === 1 ? '' : 's'}`;
+  const months = Math.floor(days / 30.44);
+  if (months < 24) return `${months} months`;
+  return `${Math.floor(months / 12)} years`;
+}
+
+const guestKey = (b) => b.guest_id || String(b.guest_phone || '').replace(/\D/g, '').slice(-10) || String(b.guest_email || '').trim().toLowerCase() || null;
+
+// Per host: review count, cheapest active priced service (the "from ₹"), listed
+// services, all-time completed bookings, distinct customers, time on Meeticulous.
 async function hostExtras(ids) {
   if (!ids.length) return new Map();
-  const [{ data: reviews }, { data: services }] = await Promise.all([
+  const [{ data: reviews }, { data: services }, { data: done }, { data: profiles }] = await Promise.all([
     supabaseAdmin.from('reviews').select('host_id, rating, comment, created_at').eq('direction', 'guest_to_host').eq('status', 'visible').in('host_id', ids).order('created_at', { ascending: false }),
     supabaseAdmin.from('services').select('host_id, title, slug, price, duration').eq('is_active', true).in('host_id', ids),
+    supabaseAdmin.from('bookings').select('host_id, guest_id, guest_email, guest_phone').eq('status', 'completed').in('host_id', ids),
+    supabaseAdmin.from('profiles').select('id, created_at').in('id', ids),
   ]);
-  const m = new Map(ids.map((id) => [id, { review_count: 0, service: null, quote: null }]));
+  const m = new Map(ids.map((id) => [id, { review_count: 0, service: null, quote: null, services_count: 0, completed_total: 0, customers: new Set(), tenure: null }]));
+  for (const b of done || []) {
+    const cur = m.get(b.host_id);
+    cur.completed_total += 1;
+    const k = guestKey(b);
+    if (k) cur.customers.add(k);
+  }
+  for (const p of profiles || []) if (m.has(p.id) && p.created_at) m.get(p.id).tenure = tenure(p.created_at);
   for (const r of reviews || []) {
     const cur = m.get(r.host_id);
     cur.review_count += 1;
@@ -43,6 +64,7 @@ async function hostExtras(ids) {
   }
   for (const s of services || []) {
     const cur = m.get(s.host_id);
+    cur.services_count += 1;
     const price = Number(s.price) || 0;
     if (!cur.service || (price > 0 && (cur.service.price === 0 || price < cur.service.price))) {
       cur.service = { title: s.title, slug: s.slug, price, duration: s.duration || null };
@@ -72,7 +94,11 @@ async function build({ now = new Date() } = {}) {
     const extras = await hostExtras(top.map((h) => h.id));
     const hosts = top.map(({ id, ...h }) => {
       const x = extras.get(id) || {};
-      return { ...h, review_count: x.review_count || 0, service: x.service || null, from_price: x.service?.price || null, quote: x.quote || null };
+      return {
+        ...h, review_count: x.review_count || 0, service: x.service || null, from_price: x.service?.price || null, quote: x.quote || null,
+        completed_total: x.completed_total || 0, customers: x.customers ? x.customers.size : 0,
+        services_count: x.services_count || 0, tenure: x.tenure || null,
+      };
     });
     const seo = listSeo({
       professionLabel: board.profession?.label || '', cityName: board.city?.name || '', citySlug: board.city?.slug,
@@ -148,4 +174,4 @@ async function indexableLists() {
   return data || [];
 }
 
-module.exports = { build, getList, indexableLists, weekOf, boardsToBuild };
+module.exports = { build, getList, indexableLists, weekOf, boardsToBuild, tenure };
