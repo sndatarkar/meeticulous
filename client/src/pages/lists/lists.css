@@ -257,7 +257,7 @@
   .ls-steps li span { font-size: 28px; }
   .ls-how { grid-template-columns: 1fr; gap: 32px; }
   .ls-how > div, .ls-how > div:first-child { padding: 0; border-left: 0; }
-  .ls-how > div + div { border-top: 1px solid var(--border-1); padding-top: 32px; }
+  .ls-how > div + div { border-left: 0; border-top: 1px solid var(--border-1); padding-top: 32px; } /* stacked: no column rules */
   .ls-stats { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 0; }
   .ls-stats > div, .ls-stats > div:first-child { padding: 0 0 0 20px; }
   .ls-stats > div:nth-child(odd) { padding-left: 0; border-left: 0; }
