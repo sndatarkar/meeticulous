@@ -263,11 +263,25 @@ async function createHeldTransferForSale(source, row, opts = {}) {
 // row's transfer released. Idempotent on (SETTLEMENT, row.id) + the
 // transfer_status guard, so calling from release AND the webhook settles once.
 // A source with no ledgerSourceType (sales, until their surface wires one) posts
-// no journal entry; the release is still recorded.
+// no journal entry; the release is still recorded. Neither does one whose capture
+// entry is missing (captureBooked) — the ledger reconciler catches that up.
+// True when the row's capture entry (src.captureSourceType) is on the books, so its
+// Vendor Payables credit exists for the SETTLEMENT to relieve. A source without one
+// (bookings: ORDER_PAYMENT is part of capture itself) is always true. A miss or a
+// read error defers the SETTLEMENT: ledgerReconciler posts both legs later.
+async function captureBooked(src, id) {
+  if (!src.captureSourceType) return true;
+  const { data, error } = await supabaseAdmin.from('journal_entries').select('id')
+    .eq('source_type', src.captureSourceType).eq('source_id', id).maybeSingle();
+  if (data && !error) return true;
+  securityLog('route_settlement_ledger_deferred', { source: src.key, id, reason: error?.message || 'no_capture_entry' });
+  return false;
+}
+
 async function finalizeReleased(source, booking, createdBy = null) {
   const src = getSource(source);
   const amount = Number(booking.vendor_amount) || 0;
-  if (amount > 0 && src.ledgerSourceType) {
+  if (amount > 0 && src.ledgerSourceType && await captureBooked(src, booking.id)) {
     await post({
       sourceType: src.ledgerSourceType, sourceId: booking.id,
       journalDate: new Date().toISOString().slice(0, 10), createdBy,
