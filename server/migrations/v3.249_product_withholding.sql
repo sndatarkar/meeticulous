@@ -11,7 +11,7 @@
 -- retries the insert without these two columns (keeping the v3.37 / v3.231 money
 -- snapshot), so vendor_amount is still net and the PRODUCT_PAYMENT journal still
 -- carries the TDS/TCS legs — only the per-row record is missing.
--- Apply by hand on the Meeticulous DB. NOT APPLIED as of 2026-12-11.
+-- APPLIED 2026-12-11 on the Meeticulous DB (spquowzrefozmrzoszkf), founder-approved; verified 2 numeric(12,2) columns.
 --
 -- Rollback:
 --   ALTER TABLE product_purchases DROP COLUMN IF EXISTS tds_amount, DROP COLUMN IF EXISTS tcs_amount;
