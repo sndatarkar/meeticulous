@@ -2,13 +2,14 @@
 // tier page, host previews, admin). Three families from designs/member-pass-cards:
 //   groovy  Groovy Pop    art blobs + a solid dock panel the text sits on
 //   mascot  Mascot Squad  one official plush mascot per colourway
-//   stamp   Stamp Club    poster left + decorative 2×4 stamp strip right
+//   stamp   Stamp Club    poster left + stamp strip right (team initials in Braille)
 // Colours come only from pass tokens (data-pass="<family>-<colourway>");
 // the ee badge is the official ee file. No chips, no contactless, no blur.
 // `view` comes from utils/memberPass.js → passView().
 import { useLayoutEffect, useRef } from 'react';
 import { Check, Crown, Heart, Sparkle, Star, Zap } from 'lucide-react';
 import PassArt from './PassArt';
+import { brailleCells, STAMP_INITIALS } from '../../utils/braille';
 import '../../styles/memberPass.css';
 
 const STAMP_ICONS = {
@@ -160,13 +161,15 @@ export default function MemberPass({ view, onDetails, fill = false, showPrice = 
         </div>
         {/* Purely decorative: no numbers, labels or counters. */}
         <div className="mpass-strip" aria-hidden="true">
-          <div className="mpass-stamps">
-            {Array.from({ length: 8 }, (_, i) => {
-              const alt = (i + Math.floor(i / 2)) % 2 === 1;
-              const Icon = alt ? Alt : Fill;
-              return <span key={i} className={`mpass-stamp ${alt ? 'is-alt' : ''}`}><Icon fill="currentColor" strokeWidth={0} /></span>;
-            })}
-          </div>
+          {/* The team's initials in Braille: raised dot = filled stamp, flat = alt stamp. */}
+          {brailleCells(STAMP_INITIALS[colourway] || '').map((cell, c) => (
+            <div key={c} className="mpass-stamps">
+              {cell.flat().map((on, i) => {
+                const Icon = on ? Fill : Alt;
+                return <span key={i} className={`mpass-stamp ${on ? '' : 'is-alt'}`}><Icon fill="currentColor" strokeWidth={0} /></span>;
+              })}
+            </div>
+          ))}
         </div>
       </>
     );

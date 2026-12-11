@@ -186,3 +186,7 @@
   .mpass .mpass-buy-note { text-align: left; }
   .mpass--mascot.mpass--hero .mpass-foot, .mpass--mascot.mpass--hero .mpass-perks { padding-right: 0; }
 }
+
+/* Braille strip: two 2×3 cells stacked, smaller stamps so six rows fit. */
+.mpass--stamp .mpass-strip { align-content: center; gap: calc(4 * var(--cq)); }
+.mpass--stamp .mpass-stamps { width: calc(15 * var(--cq)); gap: calc(1.4 * var(--cq)); }
