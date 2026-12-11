@@ -23,11 +23,22 @@ const mockInserts = [];
 let mockBookingRow = null;
 let mockProductRow = null;
 const mockProductUpdates = [];
+const mockSaleRows = {};
 jest.mock('../../config/supabase', () => ({
   supabaseAdmin: {
     from: jest.fn((table) => {
       if (table === 'webhook_events') {
         return { insert: jest.fn((row) => { mockInserts.push(row); return Promise.resolve({ error: null }); }) };
+      }
+      if (table === 'course_purchases' || table === 'membership_charges') {
+        const row = mockSaleRows[table] || null;
+        const c = {
+          select: jest.fn(() => c), eq: jest.fn(() => c),
+          maybeSingle: jest.fn().mockResolvedValue({ data: row, error: null }),
+          update: jest.fn((patch) => { mockProductUpdates.push({ table, ...patch }); return c; }),
+          then: (resolve) => resolve({ error: null }),
+        };
+        return c;
       }
       if (table === 'product_purchases') {
         const c = {
@@ -212,4 +223,14 @@ describe('refund.processed for a digital product', () => {
     await handleWebhook(mkReq(refundEvt(49900)), mkRes());
     expect(mockProductUpdates).toEqual([]);
   });
+});
+
+test('full refund of a course sale marks it refunded (falls through product lookup)', async () => {
+  mockProductUpdates.length = 0;
+  mockProductRow = null;
+  mockSaleRows.course_purchases = { id: 'cp1', amount_paid: 999, payment_status: 'paid' };
+  recordBookingRefund.mockResolvedValueOnce({ posted: false, transferReversed: false, reason: 'no_booking_for_payment' });
+  await handleWebhook(mkReq({ event: 'refund.processed', payload: { refund: { entity: { id: 'rfnd_c', payment_id: 'pay_c', amount: 99900 } } } }), mkRes());
+  expect(mockProductUpdates).toEqual([{ table: 'course_purchases', payment_status: 'refunded' }]);
+  delete mockSaleRows.course_purchases;
 });
