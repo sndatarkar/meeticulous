@@ -2,7 +2,7 @@
 // what unlocks on day one (real data only; a module with nothing to show is left
 // out), and a sticky plan + checkout card. For a member holding this tier it is
 // their pass: active state, renewal date, manage link (the Member Hub).
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { ArrowLeft, ArrowUpCircle, CalendarClock, CreditCard, FileText, Image as ImageIcon, Lock, RefreshCw, ShieldCheck, Users, XCircle } from 'lucide-react';
@@ -23,21 +23,6 @@ export default function MembershipDetail({ host, data, tier, tierSlug, services 
   const view = billingView(tier, billing);
   const base = `/${host.username}/membership`;
   const held = mine?.tier_id === tier.id;
-  // Desktop: the pass is as tall as the plan card beside it (and as wide as the
-  // column). Phones/tablets stack them, so the pass keeps its card ratio there.
-  const asideRef = useRef(null);
-  const [passH, setPassH] = useState(null);
-  useLayoutEffect(() => {
-    const aside = asideRef.current;
-    if (!aside || typeof ResizeObserver === 'undefined') return undefined;
-    const wide = window.matchMedia('(min-width: 1024px)');
-    const sync = () => setPassH(wide.matches ? aside.offsetHeight : null);
-    sync();
-    const ro = new ResizeObserver(sync);
-    ro.observe(aside);
-    wide.addEventListener?.('change', sync);
-    return () => { ro.disconnect(); wide.removeEventListener?.('change', sync); };
-  }, []);
   // The tier's pass: the viewer's own (active state, numbers) or a preview.
   const pass = passView({
     tier, program, host: { name: host.name, username: host.username, avatar_url: host.profile_image || null },
@@ -73,9 +58,9 @@ export default function MembershipDetail({ host, data, tier, tierSlug, services 
       <div className="mp-detail">
         <div className="min-w-0">
           <div className="mp-hero">
-            {/* The full pass design, as wide as the column and as tall as the plan card. */}
-            <div className="mp-hero-pass" style={passH ? { height: passH } : undefined}>
-              <MemberPass view={pass} fill={!!passH} showPrice={false} showPerks byHost />
+            {/* The full pass design, wide, at its own card ratio. */}
+            <div className="mp-hero-pass">
+              <MemberPass view={pass} showPrice={false} showPerks byHost />
             </div>
             <div>
               {/* The pass already shows the tier name; the page heading stays for
@@ -149,7 +134,7 @@ export default function MembershipDetail({ host, data, tier, tierSlug, services 
           </div>
         </div>
 
-        <aside className="mp-summary" ref={asideRef} aria-label={`${tier.name} plan`}>
+        <aside className="mp-summary" aria-label={`${tier.name} plan`}>
           <div className="mp-summary-host">
             {host.profile_image
               ? <img src={host.profile_image} alt="" width={40} height={40} />
@@ -198,15 +183,15 @@ export default function MembershipDetail({ host, data, tier, tierSlug, services 
             <h3 className="mp-howpay-h">{view.free ? 'Good to know' : 'Payments & cancelling'}</h3>
             <ul>
               {(view.free ? [
-                [ShieldCheck, 'No card or payment details needed.'],
-                [XCircle, 'Leave any time from Your memberships.'],
-                [ArrowUpCircle, 'Move up to a paid tier whenever you like.'],
+                [ShieldCheck, 'No card needed'],
+                [XCircle, 'Leave anytime'],
+                [ArrowUpCircle, 'Move up to paid anytime'],
               ] : [
-                [CreditCard, 'Paid securely through Razorpay: UPI AutoPay, cards or net banking.'],
-                [RefreshCw, `Renews automatically every ${view.billing === 'yearly' ? 'year' : 'month'}; the next date is always in Your memberships.`],
-                [XCircle, "Cancel in one tap. You're not charged again, and access stays until the paid period ends."],
-                [ArrowUpCircle, 'Move up a tier any time and pay only the difference for the days left.'],
-                [ShieldCheck, 'If a payment fails, your access stays on for a short grace period while you fix it.'],
+                [CreditCard, 'UPI, cards & net banking via Razorpay'],
+                [RefreshCw, `Auto-renews ${view.billing === 'yearly' ? 'yearly' : 'monthly'}`],
+                [XCircle, 'Cancel anytime, no further charges'],
+                [ArrowUpCircle, 'Upgrade: pay only the difference'],
+                [ShieldCheck, 'Grace period if a payment fails'],
               ]).map(([Icon, text]) => (
                 <li key={text}><Icon size={16} aria-hidden="true" /><span>{text}</span></li>
               ))}
