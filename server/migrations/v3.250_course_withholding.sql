@@ -20,12 +20,9 @@
 -- case the Route release defers its SETTLEMENT and ledgerReconciler posts both
 -- once this is applied.
 -- Additive, no data changes. Apply by hand on the Meeticulous DB.
--- NOT APPLIED as of 2026-12-11. Apply BEFORE flipping route_sale_payouts.
---
--- CA GATE (founder, 2026-12-11): DO NOT APPLY until the founder-CA has signed off
--- course withholding. This migration IS the switch: until it is applied, course
--- capture withholds nothing and books nothing new (exactly today's behaviour), so
--- the code can ship dark. Applying it turns on TDS/TCS deduction for course sales.
+-- APPLIED 2026-12-11 on the Meeticulous DB (founder-approved, ahead of the
+-- founder-CA review, which is still owed). This migration is the switch: it turns
+-- TDS/TCS deduction on for course sales.
 --
 -- Rollback:
 --   ALTER TABLE course_purchases DROP COLUMN IF EXISTS tds_amount, DROP COLUMN IF EXISTS tcs_amount,
@@ -58,9 +55,11 @@ BEGIN
   SELECT array_agg(m[1]) INTO vals FROM regexp_matches(def, '''([A-Z_]+)''', 'g') AS m;
   vals := vals || 'COURSE_PAYMENT'::text;
   ALTER TABLE public.journal_entries DROP CONSTRAINT journal_entries_source_type_check;
+  -- ARRAY['A','B'] form (not a '{A,B}' literal) so the next append-if-missing
+  -- block's regexp can read the list back.
   EXECUTE format(
-    'ALTER TABLE public.journal_entries ADD CONSTRAINT journal_entries_source_type_check CHECK (source_type = ANY (%L::text[]))',
-    vals);
+    'ALTER TABLE public.journal_entries ADD CONSTRAINT journal_entries_source_type_check CHECK (source_type = ANY (ARRAY[%s]))',
+    (SELECT string_agg(quote_literal(v), ', ') FROM unnest(vals) AS v));
 END $$;
 
 COMMIT;
