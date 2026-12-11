@@ -4,10 +4,10 @@
  * A guest proves their WhatsApp number with the /login code (sendOtp purpose 'login'
  * → loginWithOtp, the MembershipJoinSheet pattern), which signs them in so the course
  * lands in Your courses. A signed-in buyer skips the code. Free → enroll-free, paid →
- * Razorpay → verify. Already owned (on load, or the order says so) → "It's yours."
+ * Razorpay → verify. Every success (and already owned) → /enrolled with the receipt in router state.
  */
 import { useEffect, useRef, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import { ArrowLeft, Tag } from "lucide-react";
 import toast from "react-hot-toast";
 import RenamedHostRedirect from "../components/common/RenamedHostRedirect";
@@ -53,12 +53,12 @@ function Field({ label, hint, error, affix, ...input }) {
 export default function CourseCheckout() {
   const { username, slug } = useParams();
   const { user, loginWithOtp, setMode } = useAuth();
+  const navigate = useNavigate();
   useMinimalFooter(true);
 
   const [course, setCourse] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [step, setStep] = useState("details"); // details | code | done
-  const [paid, setPaid] = useState(false);
+  const [step, setStep] = useState("details"); // details | code
   const [me, setMe] = useState(user || null);
   const [form, setForm] = useState({ name: user?.name || "", phone: "", email: user?.email || "", google: "" });
   const [errors, setErrors] = useState({});
@@ -89,8 +89,9 @@ export default function CourseCheckout() {
         // A buyer who already owns it never sees the form (the host is handled below).
         if (user?.id && user.id !== data.host_id) {
           try {
-            const { data: c } = await getCourseContent(data.id);
-            if (live) { setForm((f) => ({ ...f, google: c?.google_email || f.google })); setStep("done"); }
+            await getCourseContent(data.id);
+            if (live) navigate(`${coursePath(username, data.slug || slug)}/enrolled`, { replace: true });
+            return; // owned: leave loading on while the route changes
           } catch { /* not owned: checkout as normal */ }
         }
       } catch {
@@ -157,7 +158,8 @@ export default function CourseCheckout() {
     return Object.keys(e).length === 0;
   };
 
-  const owned = () => { setStep("done"); };
+  // receipt = { amount_paid, discount, code, paid_at, receipt_email }; none for "you already own it".
+  const owned = (receipt) => navigate(`${path}/enrolled`, { replace: true, state: receipt });
 
   const applyPromo = async () => {
     const code = promoCode.trim();
@@ -192,11 +194,15 @@ export default function CourseCheckout() {
       buyer_email: form.email.trim() || who?.email || undefined,
       coupon_code: coupon?.code,
     };
+    const receipt = (amount, discount) => ({
+      amount_paid: amount, discount, code: coupon?.code || null,
+      paid_at: new Date().toISOString(), receipt_email: body.buyer_email || null,
+    });
     setBusy(true);
     try {
       if (free) {
         await enrollFreeCourse(body);
-        owned();
+        owned(receipt(0, coupon?.discount || 0));
         return;
       }
       if (!(await loadRazorpay())) {
@@ -215,8 +221,8 @@ export default function CourseCheckout() {
               razorpay_order_id: resp.razorpay_order_id,
               razorpay_signature: resp.razorpay_signature,
             });
-            setPaid(true);
-            owned();
+            // Server numbers (the order), not the client's: amount is in paise.
+            owned(receipt(Number(order.total ?? order.amount / 100), Number(order.discount ?? coupon?.discount ?? 0)));
           } catch {
             toast.error("Payment verification failed. Contact support.");
           }
@@ -231,7 +237,7 @@ export default function CourseCheckout() {
       if (err?.response?.data?.already_owned) owned();
       else if (err?.response?.data?.free_with_code) {
         // The code took the total to 0: no Razorpay, enroll straight away.
-        try { await enrollFreeCourse(body); owned(); } catch (e2) {
+        try { await enrollFreeCourse(body); owned(receipt(0, basePrice)); } catch (e2) {
           if (coupon && isCodeError(e2)) rejectPromo(e2);
           else toastError(e2, "Could not start the checkout");
         }
@@ -261,8 +267,6 @@ export default function CourseCheckout() {
     if (guest) sendCode();
     else buy(user);
   };
-
-  const google = form.google.trim() || "your Google email";
 
   return (
     <div className="cc-page min-h-screen bg-cream text-ink">
@@ -310,7 +314,7 @@ export default function CourseCheckout() {
             </div>
             <p className="mt-1 text-xs text-muted">Inclusive of all taxes</p>
           </dl>
-          {basePrice > 0 && !isHost && step !== "done" && (
+          {basePrice > 0 && !isHost && (
             coupon ? (
               <button type="button" onClick={removePromo} className="self-start text-[13px] font-semibold text-maroon hover:underline">Remove promo code</button>
             ) : !promoOpen ? (
@@ -397,22 +401,6 @@ export default function CourseCheckout() {
                       </div>
                     </>
                   )}
-                </div>
-              )}
-
-              {step === "done" && (
-                <div className="flex flex-col gap-5">
-                  {paid && <p className="text-[13px] font-semibold text-success-fg">Paid {rupees(total)} · Razorpay</p>}
-                  <h1 className="font-display text-5xl font-extrabold leading-[1.05] tracking-[-0.03em] text-maroon">
-                    It's yours. <span className="font-serif text-5xl font-normal italic tracking-normal text-rose">See you inside.</span>
-                  </h1>
-                  <p className="text-[15px] leading-relaxed">
-                    {online
-                      ? `${hostName} shares the folder with ${google}. Open it any time from Your courses.`
-                      : "Every part is unlocked on the course page."}
-                  </p>
-                  <Link to={path} className="mt-btn mt-btn--block">Start the course</Link>
-                  <Link to="/user/courses" className="text-[13px] font-semibold text-maroon hover:underline">Open your library</Link>
                 </div>
               )}
             </>

@@ -342,18 +342,27 @@ const getCourseContent = async (req, res) => {
 };
 
 // ── GET /api/courses/purchased ────────────────────────────────
-// A buyer's "my courses": the courses this user has paid for.
+// A buyer's "my courses": the courses this user has paid for. access_url is safe here:
+// every row is filtered to this buyer's own paid purchase.
 const getPurchasedCourses = async (req, res) => {
   try {
-    const { data, error } = await supabaseAdmin.from('course_purchases')
-      .select('course_id, created_at, courses(id, title, thumbnail_url, slug, profiles!courses_host_id_fkey(name, username))')
+    const load = (purchaseCols, courseCols) => supabaseAdmin.from('course_purchases')
+      .select(`course_id, created_at${purchaseCols}, courses(id, title, thumbnail_url, slug${courseCols}, profiles!courses_host_id_fkey(name, username))`)
       .eq('buyer_id', req.user.id).eq('payment_status', 'paid')
       .order('created_at', { ascending: false });
+    let { data, error } = await load(', buyer_google_email', ', delivery_mode, access_url');
+    if (isMissingCol(error)) ({ data, error } = await load('', '')); // v3.247 not applied
     if (error) {
       if (isMissingTable(error)) return res.json([]);
       return safeError(res, error);
     }
-    res.json((data || []).filter((r) => r.courses).map((r) => ({ ...r.courses, purchased_at: r.created_at })));
+    res.json((data || []).filter((r) => r.courses).map((r) => ({
+      ...r.courses,
+      delivery_mode: r.courses.delivery_mode === 'online' ? 'online' : 'watch',
+      access_url: r.courses.access_url || null,
+      google_email: r.buyer_google_email || null,
+      purchased_at: r.created_at,
+    })));
   } catch (error) { safeError(res, error); }
 };
 
