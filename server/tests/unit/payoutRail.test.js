@@ -175,3 +175,8 @@ describe('failing in the right direction', () => {
     expect(auto.releaseHeldTransfer).not.toHaveBeenCalled();
   });
 });
+
+test('demo/seed bookings (pay_demo…) are never put on the rail', async () => {
+  withBookings([booking({ razorpay_payment_id: 'pay_demo_9' }), booking({ id: 'real', razorpay_payment_id: 'pay_live' })]);
+  expect((await payableBookings(HOST)).map((b) => b.id)).toEqual(['real']);
+});
