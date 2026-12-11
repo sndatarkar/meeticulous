@@ -2,7 +2,7 @@
 -- v3.252 — All-in commission on products, courses and memberships
 --          (founder decision 2026-12-11)
 -- ------------------------------------------------------------
--- NOT APPLIED — apply on ship day, after Pro hosts are notified.
+-- APPLIED 2026-12-12 on the Meeticulous DB (ship day).
 --
 -- Pro (and founding Pro) goes from 4% to 6% on products, courses and
 -- memberships. Starter stays at 12%. Appointments are untouched
