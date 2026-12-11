@@ -5,7 +5,7 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import toast from 'react-hot-toast';
-import { Check, Link2, Share2, Play, ListVideo, FolderOpen, ArrowRight } from 'lucide-react';
+import { Star, Check, Link2, Share2, Play, ListVideo, FolderOpen, ArrowRight } from 'lucide-react';
 
 export const priceLabel = (price) => (Number(price) > 0 ? `₹${Number(price).toLocaleString('en-IN')}` : 'Free');
 // Price, then the host's optional compare price struck through and "₹X off" (rupees, never %).
@@ -130,6 +130,11 @@ export default function CourseBuyCard({
               {online ? <FolderOpen size={13} aria-hidden="true" /> : <ListVideo size={13} aria-hidden="true" />}
               <span>{parts}</span>
             </span>
+            {end && (
+              <span className="sd-thumb-duration-pill" aria-label="Rated 0.0 out of 5, no ratings yet">
+                <Star size={13} aria-hidden="true" /><span>0.0/5</span>
+              </span>
+            )}
           </div>
           {previewLesson && !owned && (
             <button type="button" className="cd-preview" onClick={onPreview} tabIndex={compact ? -1 : undefined}>

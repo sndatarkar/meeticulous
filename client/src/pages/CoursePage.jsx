@@ -174,11 +174,9 @@ const CoursePage = () => {
         <Link to={`/${username}`}>{host.name}</Link>
         {host.is_verified === true && <span role="img" aria-label="Verified host" className="sd-host-verified-ico"><MtVerifiedIcon size={16} /></span>}
       </div>
-      <p className="cd-end-rating"><strong>0.0/5</strong> · No ratings yet</p>
       <div className="cd-end-meta">
         {updated && <span><CalendarDays size={16} aria-hidden="true" /><time dateTime={course.updated_at}>{updated}</time></span>}
-        <span><ListVideo size={16} aria-hidden="true" />{parts}</span>
-        <span><MonitorPlay size={16} aria-hidden="true" />{mode.label}</span>
+        <span><ListVideo size={16} aria-hidden="true" />{parts} · {mode.label}</span>
       </div>
     </>
   );
