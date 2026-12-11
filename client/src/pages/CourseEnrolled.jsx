@@ -134,8 +134,6 @@ export default function CourseEnrolled() {
           <nav aria-label="Next" className="flex flex-wrap gap-x-6 gap-y-2">
             <Link to="/user/courses" className={linkCls}>Go to My courses</Link>
             {paid && <Link to="/user/invoices" className={linkCls}>Invoices</Link>}
-            {/* ponytail: no guest→host chat exists (/user/chat is Meeticulous support), so the host's page it is. */}
-            <Link to={hostPath} className={linkCls}>Contact {hostName}</Link>
           </nav>
         </section>
       </main>
