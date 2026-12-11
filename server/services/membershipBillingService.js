@@ -189,6 +189,19 @@ async function markCancelled(rzpSub) {
     .eq('razorpay_subscription_id', rzpSub.id);
 }
 
+// Rejoin after a lapse (renewal failed, grace over): the old row still holds the
+// (member, host) slot and its Razorpay subscription may still be retrying. Cancel it
+// immediately (same call the upgrade path uses), then close the row, so a new
+// subscription never bills alongside the old one. A cancel failure throws before the
+// row is touched and the caller must not start anything new.
+async function endLapsedMembership(row) {
+  if (row.razorpay_subscription_id) await cancelSubscription(row.razorpay_subscription_id, false);
+  const { error } = await supabaseAdmin.from('community_membership_subscriptions')
+    .update({ status: 'canceled', updated_at: new Date().toISOString() })
+    .eq('id', row.id);
+  if (error) throw error;
+}
+
 // Member cancels: Razorpay cancels at cycle end; access continues until the
 // 'cancelled' webhook fires at period end. Resume = rejoin (cancel+resubscribe model).
 async function cancelForMember({ memberId, hostId }) {
@@ -206,6 +219,6 @@ async function cancelForMember({ memberId, hostId }) {
 }
 
 module.exports = {
-  ensureTierPlan, startPaidSubscription, activateFromSubscription, markHalted, markPending: markHalted, markCancelled, cancelForMember,
+  ensureTierPlan, startPaidSubscription, activateFromSubscription, markHalted, markPending: markHalted, markCancelled, cancelForMember, endLapsedMembership,
   createUpgradeOrder, applyUpgrade,
 };
