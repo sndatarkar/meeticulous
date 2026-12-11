@@ -7,6 +7,8 @@
 //
 // Auth: gated by requireAdmin('analytics.view') in adminRoutes.
 const { supabaseAdmin } = require('../config/supabase');
+const { fetchAll } = require('../lib/fetchAll');
+const { realRows } = require('../lib/demoPayment');
 const { safeError } = require('../utils/httpError');
 const communicationEngine = require('../services/email/communicationEngine');
 const aisensy = require('../services/aisensyService');
@@ -59,14 +61,15 @@ const getKpis = async (req, res) => {
 
     // ── Bookings (one scan drives revenue, conversion + booking counts) ──
     // v1.7 fallback: commission_applied may not exist yet (see getStats).
-    const FULL_COLS = 'id, host_id, payment_status, platform_fee_amount, platform_fee_gst, commission_applied, commission_gst, vendor_amount, customer_total, created_at';
-    const CORE_COLS = 'id, host_id, payment_status, platform_fee_amount, created_at';
-    let bookingsRes = await supabaseAdmin.from('bookings').select(FULL_COLS);
+    // Paged past the 1,000-row cap; seeded demo rows excluded (real activity only).
+    const FULL_COLS = 'id, host_id, payment_status, platform_fee_amount, platform_fee_gst, commission_applied, commission_gst, vendor_amount, customer_total, created_at, guest_email, razorpay_payment_id';
+    const CORE_COLS = 'id, host_id, payment_status, platform_fee_amount, created_at, guest_email, razorpay_payment_id';
+    let bookingsRes = await fetchAll(() => supabaseAdmin.from('bookings').select(FULL_COLS).order('id'));
     if (bookingsRes.error && /Could not find the|column.*does not exist/i.test(bookingsRes.error.message)) {
-      bookingsRes = await supabaseAdmin.from('bookings').select(CORE_COLS);
+      bookingsRes = await fetchAll(() => supabaseAdmin.from('bookings').select(CORE_COLS).order('id'));
     }
     if (bookingsRes.error) return safeError(res, bookingsRes.error);
-    const bookings = bookingsRes.data || [];
+    const bookings = realRows(bookingsRes.data);
     const paid = bookings.filter((b) => b.payment_status === 'paid');
     const paid30 = paid.filter((b) => b.created_at >= since30);
 
@@ -79,10 +82,11 @@ const getKpis = async (req, res) => {
 
     // ── Product purchases (GMV only; degrade to [] on any error) — spec D3/edge table ──
     let products = [];
-    const prodRes = await supabaseAdmin
+    const prodRes = await fetchAll(() => supabaseAdmin
       .from('product_purchases')
-      .select('id, payment_status, amount_paid, platform_fee, created_at');
-    if (!prodRes.error) products = (prodRes.data || []).filter((p) => p.payment_status === 'paid');
+      .select('id, payment_status, amount_paid, platform_fee, created_at, buyer_email, razorpay_payment_id')
+      .order('id'));
+    if (!prodRes.error) products = realRows(prodRes.data).filter((p) => p.payment_status === 'paid');
 
     // ── GMV (spec D4/D8) ──
     const inWindow = (rows, valfn, lo, hi) =>
