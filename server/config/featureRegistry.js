@@ -102,6 +102,10 @@ const REGISTRY = [
   // (founder/CA decision): statutory rates replaced the legacy flat 1%+1%. enabled:false
   // below only governs a FIRST insert, so it does not turn the live flag back off.
   { key: 'tds_tcs_v2', label: 'TDS/TCS v2 Withholding', category: 'Payments', scope: 'vendor', enabled: false, description: 'Config-driven TDS (194-O) + TCS (Sec 52) withholding with PAN / entity / Rs5L-threshold rules. Off = legacy flat 1% TDS + 1% TCS. On = rates from platform_settings (default 0.1% TDS / 0.5% TCS), 5% no-PAN, Rs5L individual exemption.' },
+  // Opt-in MONEY flag (ships OFF; also fail-closed in featureFlags and a SAFETY key).
+  // Gates every Route transfer for product / course / membership sales: the payout
+  // reconciler is live, so without this a deploy would start moving sale money.
+  { key: 'route_sale_payouts', label: 'Route Payouts for Sales', category: 'Payments', scope: 'vendor', enabled: false, description: 'Pay hosts their product, course and membership sales through the same held Razorpay Route transfer as bookings (held until paid + clearing days, then released by the payout reconciler). Off = no transfer is created or released for any sale; sale earnings stay owed. Bookings are unaffected either way. Needs migration v3.248 applied first.' },
   // Opt-in (ships OFF — seeded disabled in v3.204, and enabled:false here so the registry
   // upsert creates it OFF even before the migration runs).
   { key: 'coupons',              label: 'Coupons',              category: 'Payments', scope: 'both',     enabled: false, description: 'Host discount codes applied at checkout. Off = codes are rejected and no discount is applied.' },
@@ -194,6 +198,7 @@ const SAFETY_KEYS = [
   'guest_booking',      // platform-wide booking freeze
   'reschedule_fee',     // money movement
   'pro_cancellation_policy', // money movement — changes refund amounts on cancellation
+  'route_sale_payouts', // money movement — Route transfers for product / course / membership sales
   'host_linkedin_login', // auth — the LinkedIn host door is closed for everyone when OFF
   // Database protection, which is why it is here and not merely a commercial gate:
   // analytics shares a 500 MB cap with the booking tables, so "stop ingesting" has
