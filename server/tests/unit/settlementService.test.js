@@ -1,12 +1,14 @@
 'use strict';
 jest.mock('../../config/supabase', () => ({ supabaseAdmin: { from: jest.fn() } }));
 const { supabaseAdmin } = require('../../config/supabase');
-const { computeSettlementBalance } = require('../../services/settlementService');
+const { computeSettlementBalance, computeAllSettlementBalances } = require('../../services/settlementService');
 
+// Paged like PostgREST: range(from, to) yields that slice of result.data.
 const chain = (result) => {
   const c = {};
-  for (const m of ['select', 'eq']) c[m] = jest.fn(() => c);
-  c.then = (resolve) => resolve(result);
+  for (const m of ['select', 'eq', 'not', 'order']) c[m] = jest.fn(() => c);
+  c.range = jest.fn((from, to) => Promise.resolve(
+    result.error ? result : { ...result, data: (result.data || []).slice(from, to + 1) }));
   return c;
 };
 
@@ -138,7 +140,8 @@ test('scopes the bookings query to the given host_id', async () => {
     const c = {};
     c.select = jest.fn(() => c);
     c.eq = jest.fn((col, val) => { calls.push([col, val]); return c; });
-    c.then = (resolve) => resolve(result);
+    c.order = jest.fn(() => c);
+    c.range = jest.fn(() => Promise.resolve(result));
     return c;
   };
   supabaseAdmin.from.mockImplementation(() => spyChain({ data: [] }));
@@ -223,4 +226,27 @@ test('F-04: refunded payment_status is excluded from withdrawable balance even i
   const b = await computeSettlementBalance('h1', 7, NOW);
   expect(b.available).toBe(0);
   expect(b.lifetimeEarned).toBe(0);
+});
+
+test('pages past the 1,000-row cap: 2,500 matured bookings all count (single host)', async () => {
+  const many = Array.from({ length: 2500 }, () => (
+    { vendor_amount: 10, settlement_status: 'eligible_for_settlement', completed_at: daysAgo(10), payment_status: 'paid' }));
+  mockData(many, []);
+  const b = await computeSettlementBalance('h1', 7, NOW);
+  expect(b.available).toBe(25000);
+});
+
+test('pages past the 1,000-row cap: batch balances include every booking and payout', async () => {
+  const many = Array.from({ length: 2500 }, (_, i) => (
+    { host_id: i % 2 ? 'h2' : 'h1', vendor_amount: 10, settlement_status: 'eligible_for_settlement', completed_at: daysAgo(10), payment_status: 'paid' }));
+  const payouts = Array.from({ length: 1200 }, () => ({ host_id: 'h1', amount: 1, status: 'paid' }));
+  mockData(many, payouts);
+  const all = await computeAllSettlementBalances(7, NOW);
+  expect(all.get('h1').available).toBe(12500 - 1200);
+  expect(all.get('h2').available).toBe(12500);
+});
+
+test('a failed page surfaces as an error, never a partial balance', async () => {
+  supabaseAdmin.from.mockImplementation(() => chain({ data: null, error: { message: 'boom' } }));
+  await expect(computeSettlementBalance('h1', 7, NOW)).rejects.toThrow('bookings query failed: boom');
 });
