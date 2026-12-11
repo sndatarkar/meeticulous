@@ -221,17 +221,24 @@ export function catalogSections({ kind, host = {}, items = [], item = null, serv
     if (!list.length) return [];
     const anyPaid = list.some((t) => t.type !== 'free' && Number(t.price_inr) > 0);
     const anyFree = list.some((t) => t.type === 'free' || !(Number(t.price_inr) > 0));
+    // A tier with a yearly price (v3.247) changes the billing + cancel lines; a
+    // monthly-only program keeps the original copy word for word.
+    const anyYearly = list.some((t) => t.type !== 'free' && Number(t.price_inr_yearly) > 0);
     return [{
       key: 'how',
       heading: 'How membership works',
       steps: [
         'Log in and pick a tier.',
         ...(anyFree ? ['Free tiers open instantly.'] : []),
-        ...(anyPaid ? ['Paid tiers are billed monthly through Razorpay and open as soon as the payment goes through.'] : []),
+        ...(anyPaid ? [anyYearly
+          ? 'Paid tiers are billed monthly, or yearly where offered, through Razorpay and open as soon as the payment goes through.'
+          : 'Paid tiers are billed monthly through Razorpay and open as soon as the payment goes through.'] : []),
         `Member posts from ${name} unlock on this page as soon as you join.`,
         ...(anyPaid ? [
           'Move up a tier any time: you pay only the difference for the days left on your current one.',
-          'Cancel anytime from My memberships; your access stays on until the end of the month you have paid for.',
+          anyYearly
+            ? 'Cancel anytime from My memberships; your access stays on until the end of the month or year you have paid for.'
+            : 'Cancel anytime from My memberships; your access stays on until the end of the month you have paid for.',
         ] : []),
       ],
     }];

@@ -84,8 +84,24 @@ export const TabAboutSection = ({ heading, body, extra, updated, updatedTs }) =>
 // data only; the bot shell renders the same blocks): h2 + text + list + steps.
 // `C` (colour map) = standalone use outside HostProfile (CoursePage), where
 // profileElevation.css is not loaded: keep the legacy self-styled headings.
+// The membership tab's "How membership works" steps read as numbered slot cells
+// (a row of three on desktop, a numbered thread on a phone) instead of a list.
+const HowSteps = ({ s }) => (
+  <section className="hp-section-block mp-how" aria-labelledby={`sec-${s.key}`}>
+    <h2 id={`sec-${s.key}`} className="hp-section-title" style={{ marginBottom: 16 }}>{s.heading}</h2>
+    <ol className="mp-how-steps">
+      {s.steps.map((t, i) => (
+        <li key={i}>
+          <span className="mp-how-n" aria-hidden="true">{i + 1}</span>
+          <p>{t}</p>
+        </li>
+      ))}
+    </ol>
+  </section>
+);
+
 export const CatalogSections = ({ sections, C }) =>
-  (sections || []).map((s) => (
+  (sections || []).map((s) => (!C && s.key === 'how' && s.steps?.length ? <HowSteps key={s.key} s={s} /> : (
     <section key={s.key} className={C ? 'mt-10' : 'hp-section-block'} aria-labelledby={`sec-${s.key}`}>
       <h2
         id={`sec-${s.key}`}
@@ -124,7 +140,7 @@ export const CatalogSections = ({ sections, C }) =>
         </ol>
       )}
     </section>
-  ));
+  )));
 
 // "Updated 27 Nov 2026" — visible freshness, the same date the JSON-LD carries.
 export const UpdatedNote = ({ ts, label }) =>
