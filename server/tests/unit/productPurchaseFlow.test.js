@@ -9,6 +9,9 @@
  *
  * Mock preamble mirrors verifyPaymentLoadStub.test.js so paymentController imports.
  */
+// Seller gate (KYC PAN / GSTIN) is covered by sellerReadiness.test.js; ready here unless a test flips it.
+const mockSeller = { ready: true, missing: [] };
+jest.mock('../../services/payoutEligibility', () => ({ ...jest.requireActual('../../services/payoutEligibility'), sellerReadiness: jest.fn(async () => mockSeller) }));
 jest.mock('../../config/supabase', () => ({ supabaseAdmin: { from: jest.fn(), rpc: jest.fn() } }));
 jest.mock('../../utils/logger', () => ({ securityLog: jest.fn(), auditLog: jest.fn() }));
 jest.mock('../../utils/httpError', () => ({ safeError: (res, e) => res.status(500).json({ message: String((e && e.message) || e) }) }));
@@ -122,6 +125,19 @@ describe('createProductOrder — OTP gate + order notes', () => {
     // No platform fee on digital goods (pricing v2): the order is the listed price.
     expect(ordersCreate.mock.calls[0][0].amount).toBe(19900);
     expect(r.json).toHaveBeenCalledWith(expect.objectContaining({ razorpay_order_id: 'order_1' }));
+  });
+
+  test('host without approved KYC/PAN → 403, guest-safe message, no order', async () => {
+    otpStore.verify.mockResolvedValue({ valid: true });
+    wireProduct();
+    mockSeller.ready = false;
+    const r = res();
+    try {
+      await createProductOrder({ body: { product_id: 'prod_1', buyer_email: 'b@x.com', otp: '123456' } }, r);
+    } finally { mockSeller.ready = true; }
+    expect(r.status).toHaveBeenCalledWith(403);
+    expect(r.json).toHaveBeenCalledWith(expect.objectContaining({ message: "This creator isn't accepting payments yet.", code: 'seller_not_ready' }));
+    expect(ordersCreate).not.toHaveBeenCalled();
   });
 
   test('free products are rejected (paid path only)', async () => {

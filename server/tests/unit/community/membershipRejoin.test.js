@@ -6,6 +6,9 @@
 let mockTier = null;
 let mockCurrent = null;
 let mockInsertErrs = [];
+// Seller gate (KYC PAN / GSTIN) is covered by sellerReadiness.test.js; ready here unless a test flips it.
+const mockSeller = { ready: true, missing: [] };
+jest.mock('../../../services/payoutEligibility', () => ({ ...jest.requireActual('../../../services/payoutEligibility'), sellerReadiness: jest.fn(async () => mockSeller) }));
 jest.mock('../../../config/supabase', () => {
   const builder = (table) => {
     const q = {
@@ -49,6 +52,15 @@ const paidRow = (periodEndDays) => ({
 });
 
 beforeEach(() => { mockTier = premium; mockCurrent = null; mockInsertErrs = []; jest.clearAllMocks(); });
+
+test('POST /subscribe on a host without approved KYC/PAN → 403, nothing started', async () => {
+  mockSeller.ready = false;
+  const r = mkRes();
+  try { await ctl.createPaidSubscription(req({ tier_id: 't_premium' }), r); } finally { mockSeller.ready = true; }
+  expect(r.statusCode).toBe(403);
+  expect(r.body.code).toBe('seller_not_ready');
+  expect(billing.startPaidSubscription).not.toHaveBeenCalled();
+});
 
 describe('POST /subscribe over a lapsed membership', () => {
   test('lapsed past grace → old ended first, then a new subscription starts', async () => {

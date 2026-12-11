@@ -11,6 +11,7 @@ import {
 import ThumbnailCropper from '../../components/common/ThumbnailCropper';
 import { FormField, Input, Select, Textarea, ConfirmSheet, cn } from '../../components/dashboard/ui';
 import { EditorPage, EditorSection, KeptError, KeptSkeleton } from './KeptKit';
+import SellerKycNotice from '../../components/dashboard/SellerKycNotice';
 import useProductGate from './useProductGate';
 
 export const PRODUCT_TYPES = [
@@ -164,6 +165,7 @@ export default function ProductEditor() {
             <Input id="prod-price" type="number" inputMode="decimal" min={0} placeholder="0" value={form.price} onChange={(e) => set('price', e.target.value)} />
           </FormField>
         </div>
+        <SellerKycNotice paid={Number(form.price) > 0} />
       </EditorSection>
 
       <EditorSection title="The file" sub="Upload it here for secure, expiring download links, or paste a link.">

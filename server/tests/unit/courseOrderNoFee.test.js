@@ -3,6 +3,9 @@
  * fee — a ₹999 course costs the buyer exactly ₹999, and the verify path's
  * amount check (price + notes fee + notes GST) still matches the order.
  */
+// Seller gate (KYC PAN / GSTIN) is covered by sellerReadiness.test.js; ready here unless a test flips it.
+const mockSeller = { ready: true, missing: [] };
+jest.mock('../../services/payoutEligibility', () => ({ ...jest.requireActual('../../services/payoutEligibility'), sellerReadiness: jest.fn(async () => mockSeller) }));
 jest.mock('../../config/supabase', () => ({ supabaseAdmin: { from: jest.fn() } }));
 jest.mock('../../services/planService', () => ({ hostRate: jest.fn().mockResolvedValue(7) }));
 // Withholding rates zeroed so these fixtures assert commission / gateway only
@@ -43,6 +46,20 @@ test('₹999 course → order for exactly ₹999, fee and GST recorded as 0', as
   const n = order.notes;
   expect(Math.round((n.course_price + n.platform_fee + n.platform_fee_gst) * 100)).toBe(order.amount);
   expect(r.json).toHaveBeenCalledWith(expect.objectContaining({ total: 999, platform_fee: 0 }));
+});
+
+test('host without approved KYC/PAN → 403, no Razorpay order', async () => {
+  const course = { id: 'c1', title: 'T', price: 999, host_id: 'h1', is_active: true };
+  supabaseAdmin.from.mockImplementation((t) => t === 'courses'
+    ? { select: () => ({ eq: () => ({ single: async () => ({ data: course }) }) }) }
+    : { select: () => ({ eq: () => ({ eq: () => ({ eq: () => ({ limit: () => ({ maybeSingle: async () => ({ data: null }) }) }) }) }) }) });
+  mockOrdersCreate.mockClear();
+  mockSeller.ready = false;
+  const r = { json: jest.fn(), status: jest.fn().mockReturnThis() };
+  try { await createCourseOrder({ body: { course_id: 'c1' }, user: { id: 'buyer-1' } }, r); } finally { mockSeller.ready = true; }
+  expect(r.status).toHaveBeenCalledWith(403);
+  expect(r.json).toHaveBeenCalledWith(expect.objectContaining({ code: 'seller_not_ready' }));
+  expect(mockOrdersCreate).not.toHaveBeenCalled();
 });
 
 test('course purchase snapshots commission at the checkout rate (₹999 at 12% → ₹119.88)', async () => {

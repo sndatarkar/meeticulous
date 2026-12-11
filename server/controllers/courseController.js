@@ -22,6 +22,7 @@ const { withGuestPrices } = require('../services/guestPrice');
 const { auditLog, securityLog } = require('../utils/logger');
 const { resolveCatalogItem } = require('../services/catalogSlug');
 const couponService = require('../services/couponService');
+const payoutEligibility = require('../services/payoutEligibility');
 
 // ponytail: schema-fallback — if the v3.214 tables aren't applied yet, Supabase
 // returns a "relation does not exist" error. Treat that as "no courses" for
@@ -433,6 +434,10 @@ const createCourseOrder = async (req, res) => {
     if (payable <= 0) return res.status(400).json({ message: 'This code makes the course free.', free_with_code: true });
     // Razorpay's minimum order is ₹1; below that it would 500.
     if (payable < 1) return res.status(400).json({ message: 'This code leaves less than ₹1 to pay' });
+    // Money moves: paid goods need the host's approved KYC (PAN) + GSTIN if registered (founder 2026-12-11).
+    if (!(await payoutEligibility.sellerReadiness(course.host_id)).ready) {
+      return res.status(403).json({ message: payoutEligibility.NOT_ACCEPTING_PAYMENTS, code: 'seller_not_ready' });
+    }
     const fee = 0;
     const gstOnFee = 0;
     const totalPaise = Math.round(payable * 100);
