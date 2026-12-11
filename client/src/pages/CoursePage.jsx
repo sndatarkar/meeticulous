@@ -60,7 +60,7 @@ const CoursePage = () => {
   const [preview, setPreview] = useState(null);
   const [heroInView, setHeroInView] = useState(true);
   const [motionOK, setMotionOK] = useState(true);
-  const [mobileCardInView, setMobileCardInView] = useState(false);
+  const [mobileCardInView, setMobileCardInView] = useState(true); // bar starts hidden
   const mobileCardRef = useRef(null);
   const endCardRef = useRef(null);
   const playerRef = useRef(null);
@@ -123,16 +123,16 @@ const CoursePage = () => {
     return () => mq.removeEventListener?.("change", update);
   }, []);
 
-  // Hide the mobile bottom bar while either the inline card or the end-of-page card is on screen.
+  // Mobile bottom bar: hidden while the inline card (with its own Enroll button) is on
+  // screen or still below the fold; slides up once that card is scrolled past and then
+  // stays to the end of the page, end card included.
   useEffect(() => {
-    const els = [mobileCardRef.current, endCardRef.current].filter(Boolean);
-    if (!els.length || typeof IntersectionObserver === "undefined") return undefined;
-    const seen = new Set();
-    const obs = new IntersectionObserver((entries) => {
-      entries.forEach((e) => (e.isIntersecting ? seen.add(e.target) : seen.delete(e.target)));
-      setMobileCardInView(seen.size > 0);
-    }, { threshold: 0.12 });
-    els.forEach((el) => obs.observe(el));
+    const el = mobileCardRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") return undefined;
+    const obs = new IntersectionObserver(([e]) => {
+      setMobileCardInView(e.isIntersecting || e.boundingClientRect.top > 0);
+    }, { threshold: 0 });
+    obs.observe(el);
     return () => obs.disconnect();
     // loading too: for a signed-in guest the course lands while loading is still true
     // (content fetch pending), so the card (and this ref) only mount on the next render.
