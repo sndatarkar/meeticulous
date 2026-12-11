@@ -80,7 +80,7 @@ function Foot({ view, onDetails, withSummary = true, buy = null }) {
 // (avatar, name, joined line) is dropped — tier page, where space is for benefits.
 // `buy`: the purchase block (billing switch, price, Join) set into the pass's foot —
 // the tier page hero, where the pass carries everything about the membership.
-export default function MemberPass({ view, onDetails, fill = false, showPrice = true, showPerks = false, byHost = false, buy = null, className = '' }) {
+export default function MemberPass({ view, onDetails, fill = false, showPrice = true, showPerks = false, byHost = false, buy = null, back = null, className = '' }) {
   // One line, one size: "Friends by Shubham Datarkar".
   const title = byHost ? `${view.tierName} by ${view.hostName}` : view.tierName;
   const hostRow = byHost && !showPrice ? null : <HostRow view={view} showPrice={showPrice} />;
@@ -114,8 +114,8 @@ export default function MemberPass({ view, onDetails, fill = false, showPrice = 
   const ee = <span className="mpass-ee" role="img" aria-label="Meeticulous" />;
   const top = (
     <div className="mpass-top">
-      {ee}
-      <Status status={view.status} />
+      {/* `back` (checkout): a back pill takes the left; the ee moves right. */}
+      {back ? <>{back}{ee}</> : <>{ee}<Status status={view.status} /></>}
     </div>
   );
 

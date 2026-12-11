@@ -590,3 +590,13 @@ a.mp2-list-row:hover { color: var(--mt-maroon); }
 .odo-digit { position: relative; }
 .odo-size { visibility: hidden; }
 .odo-reel { position: absolute; left: 0; right: 0; top: 0; align-items: center; }
+
+/* ── Checkout v2: wider, pass 60 / steps 40, no boxes, underline fields (service checkout) ── */
+.mp-checkout { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: var(--space-9); max-width: none; }
+.mp-checkout .mp-panel { padding: 0; border: 0; border-radius: 0; background: transparent; }
+.mp-checkout .mt-input { border: 0; border-bottom: 1.5px solid var(--border-1); border-radius: 0; background: transparent; box-shadow: none; padding-left: 2px; padding-right: 2px; }
+.mp-checkout .mt-input:focus-within { border-bottom-color: var(--mt-maroon); box-shadow: none; }
+.mp-checkout .mt-input input { background: transparent; }
+.mp-checkout .mt-label { font-size: 12px; font-weight: 500; color: var(--fg-2); }
+.host-profile .mp-checkout .mp-h2 { font-size: 26px; }
+@media (max-width: 767px) { .mp-checkout { grid-template-columns: 1fr; gap: var(--space-7); } }

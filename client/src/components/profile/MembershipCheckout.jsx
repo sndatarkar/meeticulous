@@ -114,16 +114,15 @@ export default function MembershipCheckout({ host, data, tier, tierSlug, onReloa
 
   return (
     <div className="mp-enter">
-      <Link to={passHref} className="mp-crumb">
-        <ArrowLeft size={16} aria-hidden="true" />
-        <span>Back to {tier.name}</span>
-      </Link>
-
       <div className="mp-checkout">
         {/* ── Summary ── */}
         <section className="mp-panel flex flex-col gap-5" aria-label="Order summary">
           <MemberPass
-           
+            back={(
+              <Link to={passHref} className="mpass-back" aria-label={`Back to ${tier.name}`}>
+                <ArrowLeft size={14} aria-hidden="true" /> Back
+              </Link>
+            )}
             view={passView({
               tier, program, host: { name: host.name, username: host.username, avatar_url: host.profile_image || null },
               // Just paid: show the pass as active; numbers arrive with the next reload.

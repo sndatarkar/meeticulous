@@ -5,6 +5,7 @@
 import PassArt from './PassArt';
 import { brailleCells, STAMP_ICONS, STAMP_INITIALS } from '../../utils/braille';
 import { Check } from 'lucide-react';
+import { Link } from 'react-router-dom';
 
 import '../../styles/passHero.css';
 
@@ -22,12 +23,20 @@ export default function PassHero({ view, description, badges = [], buy, buyTop =
         )}
 
         <h1 id={headingId} className="ph-title">{view.tierName}</h1>
-        <p className="ph-by">
-          <span className="ph-av" aria-hidden="true">
-            {view.avatarUrl ? <img src={view.avatarUrl} alt="" width={28} height={28} /> : view.initials}
-          </span>
-          by {view.hostName}
-        </p>
+        {/* Host name (with avatar) goes to the host's main profile page. */}
+        {(() => {
+          const inner = (
+            <>
+              <span className="ph-av" aria-hidden="true">
+                {view.avatarUrl ? <img src={view.avatarUrl} alt="" width={28} height={28} /> : view.initials}
+              </span>
+              by {view.hostName}
+            </>
+          );
+          return view.hostUsername
+            ? <p className="ph-by"><Link to={`/${view.hostUsername}`} className="ph-by-link">{inner}</Link></p>
+            : <p className="ph-by">{inner}</p>;
+        })()}
         {description && <p className="ph-desc">{description}</p>}
 
         {view.perks.length > 0 && (
