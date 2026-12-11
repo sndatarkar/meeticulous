@@ -14,6 +14,7 @@ vi.mock('../services/api', () => ({
   createCourseOrder: vi.fn(),
   verifyCoursePayment: vi.fn(),
   enrollFreeCourse: vi.fn(),
+  validateCourseCoupon: vi.fn(),
 }));
 vi.mock('../utils/loadRazorpay', () => ({ default: vi.fn().mockResolvedValue(true) }));
 const auth = vi.hoisted(() => ({ user: null, loginWithOtp: null, setMode: null }));
@@ -21,6 +22,7 @@ vi.mock('../context/AuthContext', () => ({ useAuth: () => auth }));
 
 import {
   getCoursePublic, getCourseContent, sendOtp, createCourseOrder, verifyCoursePayment, enrollFreeCourse,
+  validateCourseCoupon,
 } from '../services/api';
 import CourseCheckout from '../pages/CourseCheckout';
 
@@ -76,32 +78,12 @@ test('guest sees Details then Code after Continue (sendOtp called with purpose l
   expect(rzp.opts.theme.color).toBe('#123456');
 });
 
-test('step dots stay Details · Code · Paid after the guest signs in', async () => {
-  auth.loginWithOtp = vi.fn().mockImplementation(async () => {
-    const u = { id: 'u1', name: 'Riya', phone: '9876543210' };
-    auth.user = u; // real AuthContext setUser → re-render with a user
-    return u;
-  });
-  renderAt(course());
-  await ready();
-  type('Name', 'Riya');
-  type('WhatsApp number', '9876543210');
-  fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
-  await screen.findByRole('heading', { level: 1, name: "Check it's you" });
-  type('6-digit code', '123456');
-  await screen.findByRole('button', { name: 'Pay ₹999' });
-  const steps = screen.getByRole('list', { name: 'Checkout steps' });
-  expect(steps.textContent).toMatch(/Details.*Code.*Paid/);
-  expect(steps.querySelector('[aria-current="step"]')?.textContent).toMatch(/Code/);
-});
-
 test('signed-in buyer skips the code step and creates the order', async () => {
   auth.user = { id: 'u1', name: 'Riya', phone: '9876543210', email: 'r@x.com' };
   renderAt(course());
   await ready();
   expect(screen.queryByLabelText('WhatsApp number')).toBeNull();
   expect(screen.getByText(/Signed in as/)).toBeTruthy();
-  expect(screen.queryByText('Code')).toBeNull();
   fireEvent.click(screen.getByRole('button', { name: 'Pay ₹999' }));
   await waitFor(() => expect(createCourseOrder).toHaveBeenCalledWith({
     course_id: 'c1', google_email: undefined, buyer_name: 'Riya', buyer_email: 'r@x.com',
@@ -178,4 +160,68 @@ test('checkout is noindex', async () => {
   await ready();
   await waitFor(() => expect(document.head.querySelector('meta[name="robots"]')?.getAttribute('content')).toMatch(/noindex/));
   expect(document.head.querySelector('link[rel="canonical"]')?.getAttribute('href')).toMatch(/\/jane\/courses\/ux-101$/);
+});
+
+test('no step list and no platform fee row; shows the tax line and struck compare price', async () => {
+  renderAt(course({ compare_price: 1499 }));
+  await ready();
+  expect(screen.queryByRole('list', { name: 'Checkout steps' })).toBeNull();
+  expect(screen.queryByText('Platform fee')).toBeNull();
+  expect(screen.getByText('Inclusive of all taxes')).toBeTruthy();
+  expect(screen.getByText('Course price')).toBeTruthy();
+  expect(screen.getByText('₹1,499').tagName).toBe('S');
+});
+
+const signedIn = () => { auth.user = { id: 'u1', name: 'Riya', phone: '9876543210' }; };
+const applyCode = async (code) => {
+  fireEvent.click(screen.getByRole('button', { name: /Have a promo code/ }));
+  type('Promo code', code);
+  fireEvent.click(screen.getByRole('button', { name: 'Apply' }));
+};
+
+test('a valid promo code shows the promo row + new total and is sent on create-order', async () => {
+  signedIn();
+  validateCourseCoupon.mockResolvedValue({ data: { ok: true, discount: 200, total: 799, code: 'SAVE200' } });
+  renderAt(course());
+  await ready();
+  await applyCode('save200');
+  expect(await screen.findByText('Promo (SAVE200)')).toBeTruthy();
+  expect(validateCourseCoupon).toHaveBeenCalledWith({ course_id: 'c1', code: 'save200' });
+  expect(screen.getByText('−₹200')).toBeTruthy();
+  fireEvent.click(screen.getByRole('button', { name: 'Pay ₹799' }));
+  await waitFor(() => expect(createCourseOrder).toHaveBeenCalledWith(expect.objectContaining({ course_id: 'c1', coupon_code: 'SAVE200' })));
+});
+
+test('an invalid promo code shows the server message', async () => {
+  signedIn();
+  validateCourseCoupon.mockRejectedValue({ response: { status: 400, data: { message: 'This code has expired' } } });
+  renderAt(course());
+  await ready();
+  await applyCode('OLD');
+  expect(await screen.findByText('This code has expired')).toBeTruthy();
+  expect(screen.queryByText(/^Promo \(/)).toBeNull();
+});
+
+test('free_with_code falls through to enrollFreeCourse', async () => {
+  signedIn();
+  validateCourseCoupon.mockResolvedValue({ data: { ok: true, discount: 999, total: 0, code: 'FREE' } });
+  renderAt(course());
+  await ready();
+  await applyCode('FREE');
+  fireEvent.click(await screen.findByRole('button', { name: 'Get it free' }));
+  await waitFor(() => expect(enrollFreeCourse).toHaveBeenCalledWith(expect.objectContaining({ course_id: 'c1', coupon_code: 'FREE' })));
+  expect(window.Razorpay).not.toHaveBeenCalled();
+  expect(await screen.findByRole('heading', { level: 1, name: /It's yours\./ })).toBeTruthy();
+});
+
+test('free_with_code 400 from create-order enrolls free', async () => {
+  signedIn();
+  validateCourseCoupon.mockResolvedValue({ data: { ok: true, discount: 100, total: 899, code: 'EDGE' } });
+  createCourseOrder.mockRejectedValue({ response: { status: 400, data: { message: 'Free with code', free_with_code: true } } });
+  renderAt(course());
+  await ready();
+  await applyCode('EDGE');
+  fireEvent.click(await screen.findByRole('button', { name: 'Pay ₹899' }));
+  await waitFor(() => expect(enrollFreeCourse).toHaveBeenCalledWith(expect.objectContaining({ coupon_code: 'EDGE' })));
+  expect(await screen.findByRole('heading', { level: 1, name: /It's yours\./ })).toBeTruthy();
 });
