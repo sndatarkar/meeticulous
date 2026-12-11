@@ -9,11 +9,15 @@ jest.mock('../../../services/community/tithi', () => ({
 jest.mock('../../../services/community/store', () => ({ listFeedRows: jest.fn(), listRecentTopLevelComments: jest.fn() }));
 jest.mock('../../../utils/sendEmail', () => jest.fn());
 jest.mock('../../../services/featureFlags', () => ({ isFeatureEnabled: jest.fn().mockResolvedValue(true) }));
+jest.mock('../../../utils/notificationDedupe', () => ({ alreadyNotified: jest.fn().mockResolvedValue(false) }));
+const mockLogInsert = jest.fn().mockResolvedValue({ error: null });
+jest.mock('../../../config/supabase', () => ({ supabaseAdmin: { from: () => ({ insert: mockLogInsert }) } }));
 
 const tithi = require('../../../services/community/tithi');
 const store = require('../../../services/community/store');
 const sendEmail = require('../../../utils/sendEmail');
 const { isFeatureEnabled } = require('../../../services/featureFlags');
+const { alreadyNotified } = require('../../../utils/notificationDedupe');
 const worker = require('../../../services/community/tithiWorker');
 
 afterEach(() => { jest.clearAllMocks(); delete global.fetch; delete process.env.COMMUNITY_GH_REPO; delete process.env.COMMUNITY_RELEASE_BRANCH; delete process.env.COMMUNITY_REPLY_GATE_ENABLED; });
@@ -58,6 +62,42 @@ describe('runReleaseNotePoll', () => {
     const r = await worker.runReleaseNotePoll();
     expect(r).toMatchObject({ drafted: 1 });
     expect(sendEmail).toHaveBeenCalledTimes(1);
+  });
+
+  test('needs-review alert is emailed once per PR and logged', async () => {
+    process.env.COMMUNITY_GH_REPO = 'owner/repo';
+    global.fetch = jest.fn().mockResolvedValue({
+      ok: true, json: async () => [{ number: 604, title: 'fix: d', body: '', merged_at: new Date().toISOString() }],
+    });
+    tithi.publishReleaseNote.mockResolvedValue({ needsReview: true, kind: 'fix', pr: { number: 604 } });
+    await worker.runReleaseNotePoll();
+    expect(sendEmail).toHaveBeenCalledTimes(1);
+    expect(mockLogInsert).toHaveBeenCalledWith(expect.objectContaining({
+      event_key: 'TITHI_NEEDS_COMMUNITY_NOTE',
+      payload: expect.objectContaining({ dedupe_key: 'TITHI_NEEDS_COMMUNITY_NOTE:pr-604' }),
+    }));
+  });
+
+  test('needs-review alert already sent -> next tick sends nothing', async () => {
+    process.env.COMMUNITY_GH_REPO = 'owner/repo';
+    global.fetch = jest.fn().mockResolvedValue({
+      ok: true, json: async () => [{ number: 604, title: 'fix: d', body: '', merged_at: new Date().toISOString() }],
+    });
+    tithi.publishReleaseNote.mockResolvedValue({ needsReview: true, kind: 'fix', pr: { number: 604 } });
+    alreadyNotified.mockResolvedValue(true);
+    await worker.runReleaseNotePoll();
+    expect(sendEmail).not.toHaveBeenCalled();
+    expect(mockLogInsert).not.toHaveBeenCalled();
+    alreadyNotified.mockResolvedValue(false);
+  });
+
+  test('draft already sent -> PR is skipped without calling the model', async () => {
+    alreadyNotified.mockImplementation(async ({ event }) => event === 'TITHI_RELEASE_NOTE_DRAFT');
+    const r = await worker.handleMergedPr({ number: 7, title: 'feat: c', body: '' }, 'release/2026-12');
+    expect(r).toEqual({ skipped: 'already_drafted' });
+    expect(tithi.publishReleaseNote).not.toHaveBeenCalled();
+    expect(sendEmail).not.toHaveBeenCalled();
+    alreadyNotified.mockResolvedValue(false);
   });
 
   test('GitHub error -> no-op, never throws', async () => {

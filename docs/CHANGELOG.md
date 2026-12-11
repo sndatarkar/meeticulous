@@ -4,6 +4,44 @@ All significant changes are recorded here by sprint. Most recent first.
 
 ---
 
+## [Release 2026-12, 2026-12-10 → 2026-12-11] — public release 2.2.0
+
+### Added
+- Member passes on the public membership pages: pass-faced tier cards, a tier page (`/:username/membership/:tier`) and a 50/50 checkout with the pass beside the form; yearly billing and per-host member numbers wait on migrations v3.254 + v3.255 (code ships first with fallbacks) (member-pass PR).
+- Membership quick-join sheet replaces the /login wall (#625).
+- Course page v2, `/checkout`, `/enrolled`, delivery modes, compare-at price and course promo codes (#646).
+- Karma, badges v2 and public leaderboards — flags `karma` / `leaderboard` ship OFF (#642, #634).
+- Route payout rail for product, course and membership sales — behind `route_sale_payouts` (OFF) (#653, #655, #656, #657).
+- Paid product, course and membership earnings counted in the host payout balance (#628, #630).
+- Marketing push slices 2–3: send path, per-send tracking, admin composer + test gate (#603, #612).
+- Public Report a bug page `/report-a-bug` (#643); 3D Server Room landing for api.meeticulous.com (#644).
+- Booking funnel step events (#649); PageSpeed check for changed pages (#606).
+- Brand loader system (SlotPulse, AgentDuty, SlotPeekaboo, AgentMarch, EeStroke) (#665).
+- App feel: page transitions, drag-to-dismiss sheets, install prompt (#605).
+
+### Changed
+- All-in commission on products, courses and memberships: Pro 4% → 6%, Starter 12%; live content rewritten (#663, #664, #662).
+- Notifications drawer and list grouped by day (#647); on-brand toasts, bottom-right (#645).
+- Service detail sidebar, dark host card, sticky nav and mobile booking screen (#601); all 5 public profile pages polished in Loop & Slot (#600).
+- Open slots are soft rose/blush; marigold is highlight only (#615).
+- Homepage images cut from 9.5 MB to 0.25 MB (#609); font fallbacks stop the swap shift (#617).
+
+### Fixed
+- Memberships: a fully refunded charge cancels the membership (#650); access ends after a failed renewal's grace period (#651); upgrade charges record the real Razorpay fee (#652).
+- Payouts: held Route transfers are not finalised (#659); pay-via-Route passes the payment id and host share (#654); disputed sales are held (#632); demo payments are never owed (#629); settlement reads page past 1,000 rows (#626).
+- KYC: fallback-key rows still read once `KYC_ENCRYPTION_KEY` is set (#627).
+- Security: an IP is banned after repeated SQLi/XSS hits, not one (#638).
+- Booking OTP screen names the real channel; State match ignores case (#640).
+- Public badge page no longer 404s (#637); unknown-username 404 uses the branded page (#636); enrolled page drops Contact host (#661).
+- Admin: KPI reads page past 1,000 rows and skip demo data (#631); placeholder pages hidden from nav (#633).
+- SEO readiness P1/P2 fixes (#611, #614); only real, consented testimonials shown (#604).
+
+### Migrations
+- Applied live: v3.246, v3.247 (karma), v3.248, v3.249, v3.250, v3.251 (membership payment ledger), v3.252, v3.253.
+- Not applied: v3.254 (membership yearly), v3.255 (member pass) — code reads without them.
+
+---
+
 ## [Release 2026-12, ship of 2026-12-08] — main `23d6b7a8` (release PRs #509 + #513)
 
 ### Added

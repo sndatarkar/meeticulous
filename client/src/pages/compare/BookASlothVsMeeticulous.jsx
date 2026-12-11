@@ -65,7 +65,7 @@ const faqs = [
   },
   {
     q: 'Is Meeticulous Pro commission-free?',
-    a: `${PREMIUM_PLAN.name} charges ${proAppointmentRate} Meeticulous platform commission on appointments and ${goodsCommission.premium} on products, courses and memberships. Payment gateway fees are separate and still apply when you take an online payment.`,
+    a: `${PREMIUM_PLAN.name} charges ${proAppointmentRate} Meeticulous platform commission on appointments and ${goodsCommission.premium} on products, courses and memberships, everything included. On appointments, payment gateway fees are separate and still apply when you take an online payment.`,
   },
   {
     q: 'How do WhatsApp reminders work on the free plans?',

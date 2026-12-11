@@ -64,8 +64,8 @@ describe('getRate', () => {
     expect(await planService.getRate('free', 'products')).toBe(12);
     expect(await planService.getRate('free', 'memberships')).toBe(12);
     expect(await planService.getRate('premium', 'appointments')).toBe(0);
-    expect(await planService.getRate('premium', 'courses')).toBe(4);
-    expect(await planService.getRate('premium_founding', 'products')).toBe(4);
+    expect(await planService.getRate('premium', 'courses')).toBe(6);
+    expect(await planService.getRate('premium_founding', 'products')).toBe(6);
   });
   test('legacy free aliases read the free map', async () => {
     expect(await planService.getRate('explorer', 'appointments')).toBe(9);

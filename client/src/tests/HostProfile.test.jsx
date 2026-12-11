@@ -45,10 +45,10 @@ const renderProfile = (username = 'jane-vendor') =>
 // ── Loading + error states ────────────────────────────────────────────────────
 
 describe('HostProfile — loading/error', () => {
-  test('shows brand preloader while loading', () => {
+  test('shows editorial "ee" loader while loading', () => {
     getHostProfile.mockReturnValueOnce(new Promise(() => {})); // never resolves
     renderProfile();
-    expect(document.querySelector('.pl-overlay')).toBeTruthy();
+    expect(document.querySelector('.mt-ee')).toBeTruthy();
   });
 
   test('renders the branded noindex 404 (not thin 200 HTML) on 404', async () => {
@@ -330,7 +330,7 @@ describe('HostProfile — tabs', () => {
     renderTab('/jane-vendor/membership');
     await waitFor(() => expect(screen.getByRole('heading', { level: 1, name: /Inner circle/i })).toBeTruthy());
     expect(screen.getByText('Monthly call')).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Join Gold' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Subscribe It' })).toBeTruthy();
     expect(firstStat()).toEqual({ label: 'Tiers', n: '1' });
     expect(screen.getByText('42')).toBeTruthy();
   });

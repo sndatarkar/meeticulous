@@ -109,8 +109,8 @@ export function catalogFaqs({ kind, host = {}, items = [], item = null, program 
     const lessons = (item.course_lessons || []).map((l) => l && l.title).filter(Boolean);
     const n = Number(item.lesson_count ?? lessons.length) || 0;
     return [
-      { q: `What's included in ${t}?`, a: `${n} video lesson${n === 1 ? '' : 's'}${lessons.length ? `: ${lessons.slice(0, 5).join(', ')}${lessons.length > 5 ? ' and more' : ''}` : ''}.` },
-      { q: 'How do I get access after paying?', a: COURSE_A },
+      { q: `What's included in ${t}?`, a: `${n} ${isOnline(item) ? 'part' : 'video lesson'}${n === 1 ? '' : 's'}${lessons.length ? `: ${lessons.slice(0, 5).join(', ')}${lessons.length > 5 ? ' and more' : ''}` : ''}${isOnline(item) ? ' in a shared Google Drive folder' : ''}.` },
+      { q: 'How do I get access after paying?', a: isOnline(item) ? COURSE_ONLINE_A(name) : COURSE_A },
       { q: `How much does ${t} cost?`, a: Number(item.price) > 0 ? `${t} costs ${inr(item.price)}, paid once for lifetime access. Any platform fee and GST are shown before you pay.` : `${t} is free. Log in to unlock it.` },
     ];
   }
@@ -144,6 +144,16 @@ const DOWNLOAD_STEPS = (paid) => [
   ...(paid ? ['Pay securely with UPI, card or wallet through Razorpay.'] : []),
   'Download straight away: the secure link shows on screen and arrives by email.',
   'Each link works for 24 hours and up to 3 downloads, and you can request a fresh one from the product page.',
+];
+// delivery_mode 'online' (v3.247): access is a shared Google Drive folder, not in-site video.
+const isOnline = (item) => item && item.delivery_mode === 'online';
+const COURSE_ONLINE_A = (name) => `After you pay, ${name} shares the course's Google Drive folder with the Google email you give at checkout. Open it any time from Your courses.`;
+const COURSE_ONLINE_STEPS = (paid, name) => [
+  'Enter your details and the Google email to share the folder with.',
+  'Verify with the one-time code sent to your WhatsApp.',
+  paid ? 'Pay securely with UPI, card or netbanking through Razorpay.' : 'Unlock the course for free.',
+  `${name} shares the Drive folder with that Google email.`,
+  'Open it any time from Your courses.',
 ];
 const COURSE_STEPS = (paid) => [
   'Log in to your Meeticulous account.',
@@ -221,17 +231,24 @@ export function catalogSections({ kind, host = {}, items = [], item = null, serv
     if (!list.length) return [];
     const anyPaid = list.some((t) => t.type !== 'free' && Number(t.price_inr) > 0);
     const anyFree = list.some((t) => t.type === 'free' || !(Number(t.price_inr) > 0));
+    // A tier with a yearly price (v3.254) changes the billing + cancel lines; a
+    // monthly-only program keeps the original copy word for word.
+    const anyYearly = list.some((t) => t.type !== 'free' && Number(t.price_inr_yearly) > 0);
     return [{
       key: 'how',
       heading: 'How membership works',
       steps: [
         'Log in and pick a tier.',
         ...(anyFree ? ['Free tiers open instantly.'] : []),
-        ...(anyPaid ? ['Paid tiers are billed monthly through Razorpay and open as soon as the payment goes through.'] : []),
+        ...(anyPaid ? [anyYearly
+          ? 'Paid tiers are billed monthly, or yearly where offered, through Razorpay and open as soon as the payment goes through.'
+          : 'Paid tiers are billed monthly through Razorpay and open as soon as the payment goes through.'] : []),
         `Member posts from ${name} unlock on this page as soon as you join.`,
         ...(anyPaid ? [
           'Move up a tier any time: you pay only the difference for the days left on your current one.',
-          'Cancel anytime from My memberships; your access stays on until the end of the month you have paid for.',
+          anyYearly
+            ? 'Cancel anytime from My memberships; your access stays on until the end of the month or year you have paid for.'
+            : 'Cancel anytime from My memberships; your access stays on until the end of the month you have paid for.',
         ] : []),
       ],
     }];
@@ -266,7 +283,7 @@ export function catalogSections({ kind, host = {}, items = [], item = null, serv
         steps: lessons,
       }] : []),
       ...(creator ? [creator] : []),
-      { key: 'access', heading: 'How access works', steps: COURSE_STEPS(paid) },
+      { key: 'access', heading: 'How access works', steps: isOnline(item) ? COURSE_ONLINE_STEPS(paid, name) : COURSE_STEPS(paid) },
     ];
   }
   return [];

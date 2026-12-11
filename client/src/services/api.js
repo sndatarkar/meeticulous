@@ -182,6 +182,8 @@ export const subscribeNewsletter = (email, extra) => API.post('/email/subscribe'
 
 // ── Contact form (public) ─────────────────────────────────────
 export const sendContactMessage = (data) => API.post('/contact', data);
+// Public bug report (pages/ReportBug.jsx): FormData with an optional `screenshot` image.
+export const sendBugReport = (fd) => API.post('/contact/bug', fd, { headers: { 'Content-Type': 'multipart/form-data' } });
 export const submitEnterpriseLead = (data) => API.post('/enterprise-lead', { ...data, attribution: getAttribution() });
 
 // ── /become-a-host "Book a Demo" lead form (public, phone-OTP) ────
@@ -631,6 +633,10 @@ export const getCourseContent    = (id)       => API.get(`/courses/${id}/content
 export const getPurchasedCourses = ()         => API.get('/courses/purchased');
 export const createCourseOrder   = (data)     => API.post('/courses/create-order', data);
 export const verifyCoursePayment = (data)     => API.post('/courses/verify', data);
+export const enrollFreeCourse    = (data)     => API.post('/courses/enroll-free', data);
+export const getCourseBuyers     = (id)       => API.get(`/courses/${id}/buyers`);
+// Promo-code preview: { course_id, code } → { ok, discount, total, code }; 400 { message } when invalid / flag off.
+export const validateCourseCoupon = (data)    => API.post('/courses/coupon/validate', data);
 
 // ── Memberships (host-side program + tiers) ───────────────────
 export const getMyMembership    = ()         => API.get('/memberships/mine');
@@ -641,7 +647,8 @@ export const updateMembershipTier = (id, d)  => API.put(`/memberships/tiers/${id
 export const deleteMembershipTier = (id)     => API.delete(`/memberships/tiers/${id}`);
 export const getMembershipSpace = (username)  => API.get(`/memberships/space/${encodeURIComponent(username)}`);
 export const joinMembership     = (tierId)    => API.post('/memberships/join', { tier_id: tierId });
-export const createMembershipSubscription = (tierId) => API.post('/memberships/subscribe', { tier_id: tierId });
+// cadence: 'monthly' (default) | 'yearly' — yearly only on tiers with a yearly price.
+export const createMembershipSubscription = (tierId, cadence = 'monthly') => API.post('/memberships/subscribe', { tier_id: tierId, cadence });
 export const syncMembershipSubscription   = (subId) => API.post('/memberships/subscription/sync', { subscription_id: subId });
 // Tier upgrade: /subscribe answers { upgrade: true, ... } when the member already
 // holds a cheaper paid tier; this confirms the prorated payment and moves them.
@@ -770,6 +777,17 @@ export const adminCampWaUpdate     = (id, data) => API.put(`/admin/campaigns/wa-
 // ── Public: Badge Showcase ───────────────────────────────────
 export const getVendorBadges       = (username)         => API.get(`/vendors/${username}/badges`);
 export const getVendorBadgeDetail  = (username, badgeId) => API.get(`/vendors/${username}/badges/${badgeId}`);
+
+// ── Karma + leaderboard (spec 2026-12-11; flags `karma`, `leaderboard`) ──
+export const getLeaderboard        = (params)            => API.get('/leaderboard', { params });
+export const getMyLeaderboardRank  = (params)            => API.get('/leaderboard/me', { params });
+export const getList               = (slug)              => API.get(`/lists/${encodeURIComponent(slug)}`);
+export const getListsIndex         = ()                  => API.get('/lists');
+export const getMyKarma            = ()                  => API.get('/vendor/karma');
+export const setLeaderboardListing = (listed)            => API.put('/vendor/karma/leaderboard', { listed });
+export const adminGetKarma         = (profileId, subject) => API.get(`/admin/karma/${profileId}`, { params: { subject } });
+export const adminAdjustKarma      = (profileId, data)   => API.post(`/admin/karma/${profileId}/adjust`, data);
+export const adminSetConduct       = (threadId, conduct) => API.patch(`/admin/karma/support-threads/${threadId}/conduct`, { conduct });
 
 export default API;
 

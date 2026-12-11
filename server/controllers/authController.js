@@ -62,7 +62,7 @@ if (process.env.NODE_ENV === 'production' && !process.env.OAUTH_STATE_SECRET) {
 const sendEmail = require("../utils/sendEmail");
 const otpStore = require("../utils/otpStore");
 const guestGrant = require("../utils/bookingGrant");
-const { sendOtpNotification } = require("../utils/notify");
+const { sendOtpNotification, otpChannels } = require("../utils/notify");
 const NotificationEngine = require("../services/notificationEngine");
 const { runInBackground } = require("../utils/background");
 const usernameService = require("../services/usernameService");
@@ -1079,11 +1079,17 @@ const sendOtp = async (req, res) => {
     // Respond immediately; OTP delivery (WhatsApp + email) is slow (~6s) and
     // best-effort. Rate-limit + otpStore.set above already gate correctness, so
     // send in the background to keep the endpoint sub-100ms.
-    res.json({ message: "Verification code sent" });
+    // Tell the client where the code is going (cached config read, no send), so
+    // the booking OTP screen never says "check WhatsApp" while WhatsApp has no
+    // live provider and the code only went to email.
+    const notifyTo = { email: isLogin ? undefined : email, phone };
+    let channels;
+    try { channels = await otpChannels(notifyTo); } catch { channels = undefined; }
+    res.json({ message: "Verification code sent", channels });
 
     // Email rendered from the BOOKING_OTP DB template by the Communication Engine.
     runInBackground("send-otp:notify", () =>
-      sendOtpNotification({ email: isLogin ? undefined : email, phone, name, otp }));
+      sendOtpNotification({ ...notifyTo, name, otp }));
   } catch (error) {
     console.error("send-otp error:", error);
     safeError(res, error);

@@ -1,7 +1,8 @@
 import { Suspense, useState, useMemo, useEffect } from 'react';
 import { Routes, Route, useLocation, useParams, Navigate, Outlet } from 'react-router-dom';
 import ChromeContext from './context/ChromeContext';
-import toast, { Toaster } from 'react-hot-toast';
+import toast from 'react-hot-toast';
+import BrandToaster from './components/common/BrandToaster';
 import Navbar from './components/common/Navbar';
 import Footer from './components/common/Footer';
 import PageGuides, { GUIDES_IN_PAGE } from './components/common/PageGuides';
@@ -14,7 +15,7 @@ import ConsentBanner from './components/common/ConsentBanner';
 import ScrollToTop from './components/common/ScrollToTop';
 import ForHeroFit from './components/common/ForHeroFit';
 import RouteErrorBoundary from './components/common/RouteErrorBoundary';
-import PetalSpinner from './components/common/PetalSpinner';
+import { SlotPeekaboo } from './components/loaders/MeeticulousLoader';
 import { useAuth } from './context/AuthContext';
 import { useFeature, useFeatures } from './context/FeatureContext';
 import { syncPushSubscription } from './utils/push';
@@ -70,6 +71,7 @@ const HelpDocs       = lazy(() => import('./pages/HelpDocs'));
 const HelpDoc        = lazy(() => import('./pages/HelpDoc'));
 const Support        = lazy(() => import('./pages/Support'));
 const Contact        = lazy(() => import('./pages/Contact'));
+const ReportBug      = lazy(() => import('./pages/ReportBug'));
 const Privacy        = lazy(() => import('./pages/Privacy'));
 const Terms          = lazy(() => import('./pages/Terms'));
 const Refund         = lazy(() => import('./pages/Refund'));
@@ -168,6 +170,8 @@ const TierEditor    = lazy(() => import('./pages/catalog/TierEditor'));
 const MyMemberships = lazy(() => import('./pages/MyMemberships'));
 const MyCourses   = lazy(() => import('./pages/MyCourses'));
 const CoursePage  = lazy(() => import('./pages/CoursePage'));
+const CourseCheckout = lazy(() => import('./pages/CourseCheckout'));
+const CourseEnrolled = lazy(() => import('./pages/CourseEnrolled'));
 const HostCoupons = lazy(() => import('./pages/HostCoupons'));
 const Testimonials = lazy(() => import('./pages/Testimonials'));
 const UpgradePlan = lazy(() => import('./pages/UpgradePlan'));
@@ -203,6 +207,10 @@ const ProfileSetupV2 = lazy(() => import('./pages/ProfileSetupV2'));
 const GrowOverview = lazy(() => import('./pages/grow/GrowOverview'));
 const GrowYourPage = lazy(() => import('./pages/grow/YourPage'));
 const GrowBadges = lazy(() => import('./pages/grow/GrowBadges'));
+const GrowKarma = lazy(() => import('./pages/grow/GrowKarma'));
+const Leaderboard = lazy(() => import('./pages/leaderboard/Leaderboard'));
+const ListPage = lazy(() => import('./pages/lists/ListPage'));
+const ListsIndex = lazy(() => import('./pages/lists/ListsIndex'));
 // badges_v2 (ships OFF): trophy shelf + a page per badge.
 const BadgeShelf = lazy(() => import('./pages/grow/badges/BadgeShelf'));
 const BadgePage = lazy(() => import('./pages/grow/badges/BadgePage'));
@@ -397,8 +405,8 @@ const Agents = lazy(() => import('./pages/agents/Agents'));
 
 // ── Fallback shown while a route chunk downloads ──────────────────────────────
 const PageLoader = () => (
-  <div className="min-h-screen flex items-center justify-center bg-white">
-    <PetalSpinner size={48} />
+  <div className="min-h-screen flex items-center justify-center bg-cream">
+    <SlotPeekaboo label="Loading page" />
   </div>
 );
 
@@ -502,6 +510,11 @@ function GrowBadgesRoute() {
   const { flags } = useFeatureFlags();
   if (!flags.dashboard_v2) return <Navigate to="/dashboard/testimonials" replace />;
   return flags.badges_v2 ? <BadgeShelf /> : <GrowBadges />;
+}
+// Grow → Karma. Flag off → back to Badges (fails closed).
+function GrowKarmaRoute() {
+  const { flags } = useFeatureFlags();
+  return flags.dashboard_v2 && flags.karma ? <GrowKarma /> : <Navigate to="/dashboard/grow/badges" replace />;
 }
 // One badge's page. Flag off → back to the list (fails closed).
 function GrowBadgePageRoute() {
@@ -701,7 +714,7 @@ function App() {
   // footer — CTA band + legal bar only, no link columns — so checkout stays focused.
   const isBookingPage = /^\/[^/]+\/booking\/[^/]+\/?$/.test(location.pathname);
 
-  const isProductPage = /^\/[^/]+\/products?\/[^/]+(?:\/checkout)?\/*$/i.test(location.pathname);
+  const isProductPage = /^\/[^/]+\/(?:products?|courses?)\/[^/]+(?:\/(?:checkout|enrolled))?\/*$/i.test(location.pathname);
   // Signed-in users get the footer on public pages too: every app shell
   // (/dashboard, /user, /admin, /vendor-register, community shell…) is already
   // covered by hideNavbar, so a session alone is no reason to drop it.
@@ -722,7 +735,7 @@ function App() {
     <ChromeContext.Provider value={chromeValue}>
       <ScrollToTop />
       <ForHeroFit />
-      <Toaster position="top-right" />
+      <BrandToaster />
       {/* Boundary wraps the whole chrome, not just <Routes>: a throw in Navbar,
           ConsentBanner or AnalyticsBridge is ABOVE the route content and would
           otherwise unmount the entire tree into a blank white screen. resetKey
@@ -818,6 +831,13 @@ function App() {
           <Route path="/glossary/:slug" element={<GlossaryTerm />} />
           <Route path="/press" element={<Press />} />
           <Route path="/stats" element={<Stats />} />
+          {/* Public leaderboards (flag `leaderboard`; the API 404s while off). "all" = every profession. */}
+          <Route path="/leaderboard" element={<Leaderboard />} />
+          <Route path="/leaderboard/:profession" element={<Leaderboard />} />
+          <Route path="/leaderboard/:profession/:city" element={<Leaderboard />} />
+          {/* Weekly static "Best X in Y" lists (snapshot frozen every Sunday; crawlers get server HTML). */}
+          <Route path="/lists" element={<ListsIndex />} />
+          <Route path="/lists/:slug" element={<ListPage />} />
           <Route path="/unsubscribe" element={<Unsubscribe />} />
           {/* Customers never register — accounts are created automatically
               during booking (phone OTP). Old signup URL redirects home. */}
@@ -911,6 +931,7 @@ function App() {
           <Route path="/dashboard/grow/page" element={<DashboardWrapper><GrowPageRoute /></DashboardWrapper>} />
           <Route path="/dashboard/grow/badges" element={<DashboardWrapper><GrowBadgesRoute /></DashboardWrapper>} />
           <Route path="/dashboard/grow/badges/:slug" element={<DashboardWrapper><GrowBadgePageRoute /></DashboardWrapper>} />
+          <Route path="/dashboard/grow/karma" element={<DashboardWrapper><GrowKarmaRoute /></DashboardWrapper>} />
           <Route path="/dashboard/upgrade" element={<DashboardWrapper><UpgradeRoute /></DashboardWrapper>} />
           <Route path="/dashboard/payments/payouts" element={<DashboardWrapper><PayoutsRoute /></DashboardWrapper>} />
           <Route path="/dashboard/referrals" element={<DashboardWrapper><ReferralsRoute /></DashboardWrapper>} />
@@ -1115,6 +1136,7 @@ function App() {
           <Route path="/support" element={<Support />} />
           <Route path="/contact" element={<Contact />} />
           <Route path="/get-in-touch" element={<Contact />} />
+          <Route path="/report-a-bug" element={<ReportBug />} />
           <Route path="/enterprise" element={<Enterprise />} />
           <Route path="/how-it-works" element={<HowItWorks />} />
           {/* Tithi's public profile (Chief of Staff) — linked from her community author chip. */}
@@ -1159,6 +1181,8 @@ function App() {
           <Route path="/:profileSlug/products/:productSlug" element={<ProductPurchase />} />
           <Route path="/:profileSlug/products/:productSlug/checkout" element={<ProductPurchase key="product-checkout" checkoutPage />} />
           <Route path="/:username/courses/:slug" element={<CoursePage />} />
+          <Route path="/:username/courses/:slug/checkout" element={<CourseCheckout />} />
+          <Route path="/:username/courses/:slug/enrolled" element={<CourseEnrolled />} />
           <Route path="/:profileSlug/product/:productSlug" element={<ProductPurchase />} />
           <Route path="/:username/course/:slug" element={<CoursePage />} />
           {/* Profile tabs — each its own URL on the same HostProfile (left card stays).
@@ -1167,6 +1191,9 @@ function App() {
           <Route path="/:profileSlug/products" element={<HostProfile tab="products" />} />
           <Route path="/:profileSlug/courses" element={<HostProfile tab="courses" />} />
           <Route path="/:profileSlug/membership" element={<HostProfile tab="membership" />} />
+          {/* One membership tier (pass + day-1 bento + plan card) and its checkout. */}
+          <Route path="/:profileSlug/membership/:tierSlug" element={<HostProfile tab="membership" membershipPage="detail" />} />
+          <Route path="/:profileSlug/membership/:tierSlug/checkout" element={<HostProfile tab="membership" membershipPage="checkout" />} />
           <Route path="/:profileSlug/booking" element={<BookingRedirect />} />
           {/* Website widget — framed by public/embed.js on a host's own site. */}
           <Route path="/embed/:profileSlug" element={<EmbedList />} />
