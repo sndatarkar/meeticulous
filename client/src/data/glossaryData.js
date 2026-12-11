@@ -293,7 +293,7 @@ export const GLOSSARY = [
     details: [
       'A digital product is something a client can buy and download without booking your time: a diet plan template, a workbook, a recorded workshop, a practice question set or a photo preset pack. You make it once and sell it many times.',
       'For professionals paid by the hour, it adds income that does not depend on your calendar. It can also work as an entry point. A client who buys a ₹299 guide and finds it useful may come back for a paid session, because they already trust your advice.',
-      'Keep products small and practical, priced so a first-time buyer does not have to think twice. On Meeticulous you list digital products on the same page as your services. Buyers pay upfront and get a download link by email without creating an account. Both plans have no limit on digital products. The buyer pays exactly your price, with no booking fee; commission is 12% on Starter and 4% on Pro, and each file can be up to 2 MB.',
+      'Keep products small and practical, priced so a first-time buyer does not have to think twice. On Meeticulous you list digital products on the same page as your services. Buyers pay upfront and get a download link by email without creating an account. Both plans have no limit on digital products. The buyer pays exactly your price, with no booking fee; commission is 12% on Starter and 6% on Pro, everything included (gateway fees and taxes are on us), and each file can be up to 2 MB.',
     ],
     example: 'A Jaipur dietitian sells a ₹199 seven-day vegetarian meal plan PDF from her booking page, and buyers download it straight away while her consultation slots stay free for paying clients.',
     related: ['booking-page', 'advance-payment'],
