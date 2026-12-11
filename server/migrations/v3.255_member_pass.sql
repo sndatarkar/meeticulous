@@ -49,6 +49,7 @@ CREATE TABLE IF NOT EXISTS community_membership_numbers (
   UNIQUE (host_id, member_no)
 );
 ALTER TABLE community_membership_numbers ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON community_membership_numbers FROM anon, authenticated;
 
 -- Member No.: return the existing number, or take the host's next one. A per-host
 -- advisory lock serialises the max+1 so two joins can never get the same number.
