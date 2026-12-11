@@ -30,10 +30,10 @@ describe('Digital products feature page', () => {
     expect(await screen.findByText(/your download is ready/i, {}, { timeout: 3000 })).toBeTruthy();
   });
 
-  it('plan comparison shows what each plan keeps (12% vs 4%)', () => {
+  it('plan comparison shows what each plan keeps (12% vs 6%, all-in)', () => {
     renderPage();
     fireEvent.click(screen.getByRole('button', { name: /more sales/i })); // 11 × ₹499 = ₹5,489
     expect(screen.getByText('₹4,830.32')).toBeTruthy(); // Starter keeps 88%
-    expect(screen.getByText('₹5,269.44')).toBeTruthy(); // Pro keeps 96%
+    expect(screen.getByText('₹5,159.66')).toBeTruthy(); // Pro keeps 94%
   });
 });
