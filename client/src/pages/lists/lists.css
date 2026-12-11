@@ -1,0 +1,134 @@
+/* Weekly "Best <profession> in <city>" list — Loop & Slot, tokens only (styles/brand.css).
+   Grounds: cream page + white cards, one blush answer card, one maroon CTA band (the
+   layout's ONE ee thread lives there). */
+
+.ls-page { background: var(--mt-cream); color: var(--mt-ink); }
+.ls-wrap { max-width: 1040px; margin: 0 auto; padding: 0 var(--space-6); }
+
+/* ── Header ── */
+.ls-crumb { font-size: 13px; color: var(--fg-2); }
+.ls-crumb a { color: var(--fg-2); text-decoration: none; }
+.ls-crumb a:hover { color: var(--mt-maroon); }
+.ls-week { display: inline-flex; align-items: center; gap: var(--space-3); height: 32px; padding: 0 var(--space-5);
+  border-radius: var(--radius-pill); background: var(--mt-white); color: var(--mt-maroon); font: var(--weight-semibold) 13px/1 var(--font-body); }
+.ls-week::before { content: ""; width: 8px; height: 8px; border-radius: 999px; background: var(--mt-pink); } /* booked dot = live data */
+.ls-h1 { font-family: var(--font-display); font-weight: 800; letter-spacing: -0.045em; line-height: 0.98; color: var(--mt-maroon); }
+.ls-serif { font-family: var(--font-script); font-style: italic; font-weight: 400; letter-spacing: 0; color: var(--mt-rose); font-size: 1.08em; }
+.ls-lede { font-size: 17px; line-height: 1.6; color: var(--fg-1); max-width: 62ch; }
+
+/* ── Quick answer (blush): the AEO block, the first thing a reader or model extracts ── */
+.ls-answer { background: var(--mt-blush); border-radius: var(--radius-card); padding: var(--space-7); }
+.ls-answer ol { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-3); }
+.ls-answer li { display: grid; grid-template-columns: 36px minmax(0, 1fr) auto; align-items: center; gap: var(--space-4); }
+.ls-answer__n { width: 36px; height: 36px; border-radius: var(--radius-md); display: grid; place-items: center;
+  background: var(--mt-white); color: var(--mt-maroon); font: 800 16px/1 var(--font-display); }
+.ls-answer li:first-child .ls-answer__n { background: var(--mt-maroon); color: var(--mt-white); }
+.ls-answer a { color: var(--mt-ink); font-weight: var(--weight-semibold); text-decoration: none; }
+.ls-answer a:hover { color: var(--mt-maroon); }
+
+/* ── Ranked cards ── */
+.ls-list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-5); }
+.ls-card { position: relative; display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: var(--space-6);
+  background: var(--mt-white); border-radius: var(--radius-card); padding: var(--space-6);
+  transition: transform var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out); }
+@media (hover: hover) and (pointer: fine) {
+  .ls-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
+}
+/* The rank is a calendar slot: #1 is the booked one (maroon + pink dot). */
+.ls-slot { position: relative; width: 96px; height: 96px; border-radius: var(--radius-lg); display: grid; place-items: center;
+  border: 2px solid var(--border-1); color: var(--mt-maroon); font: 800 40px/1 var(--font-display); letter-spacing: -0.04em; }
+.ls-card--1 .ls-slot { background: var(--mt-maroon); border-color: var(--mt-maroon); color: var(--mt-white); }
+.ls-card--1 .ls-slot::after { content: ""; position: absolute; top: 12px; right: 12px; width: 10px; height: 10px; border-radius: 999px; background: var(--mt-pink); }
+.ls-card--2 .ls-slot, .ls-card--3 .ls-slot { background: var(--mt-blush); border-color: var(--mt-blush); }
+.ls-avatar { width: 56px; height: 56px; flex: none; border-radius: 999px; object-fit: cover; background: var(--mt-blush);
+  display: grid; place-items: center; font: 800 22px/1 var(--font-display); color: var(--mt-maroon); }
+.ls-card--1 .ls-avatar { box-shadow: 0 0 0 3px var(--mt-marigold); } /* the earned trophy: marigold's one job here */
+.ls-name { font-family: var(--font-display); font-weight: 800; font-size: 22px; letter-spacing: -0.03em; color: var(--mt-ink); line-height: 1.15; }
+.ls-name a { color: inherit; text-decoration: none; }
+.ls-name a:hover { color: var(--mt-maroon); }
+.ls-meta { font-size: 14px; color: var(--fg-2); }
+.ls-chip { display: inline-flex; align-items: center; height: 26px; padding: 0 var(--space-4); border-radius: var(--radius-pill);
+  background: var(--mt-blush); color: var(--mt-maroon); font: var(--weight-semibold) 12.5px/1 var(--font-body); white-space: nowrap; }
+.ls-chip--ink { background: var(--bg-sunken); color: var(--fg-1); }
+.ls-facts { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-5); font-size: 14px; color: var(--fg-1); }
+.ls-facts strong { font-weight: var(--weight-semibold); }
+.ls-quote { margin: var(--space-4) 0 0; padding: var(--space-4) var(--space-5); border-radius: var(--radius-md); background: var(--mt-cream); }
+.ls-quote p { margin: 0; font-size: 15px; line-height: 1.55; color: var(--fg-1); }
+.ls-quote footer { margin-top: var(--space-2); font-size: 12.5px; color: var(--fg-2); }
+.ls-service { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-4);
+  border-top: 1px solid var(--border-1); padding-top: var(--space-5); margin-top: var(--space-5); }
+.ls-price { font: 800 20px/1 var(--font-display); color: var(--mt-ink); letter-spacing: -0.02em; }
+
+/* Ranks 4+: same card, quieter. */
+.ls-card--rest { grid-template-columns: 64px minmax(0, 1fr); padding: var(--space-5) var(--space-6); }
+.ls-card--rest .ls-slot { width: 64px; height: 64px; font-size: 26px; border-radius: var(--radius-md); }
+
+/* ── This week in numbers: slot-cell stat tiles ── */
+.ls-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: var(--space-4); margin: 0; }
+.ls-stats > div { background: var(--mt-white); border-radius: var(--radius-lg); padding: var(--space-5) var(--space-6); display: flex; flex-direction: column-reverse; gap: var(--space-2); }
+.ls-stats dt { font-size: 13.5px; color: var(--fg-2); }
+.ls-stats dd { margin: 0; font: 800 30px/1 var(--font-display); letter-spacing: -0.03em; color: var(--mt-ink); }
+
+/* ── Before you book: numbered steps ── */
+.ls-check { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-3); }
+.ls-check li { display: grid; grid-template-columns: 32px minmax(0, 1fr); gap: var(--space-4); align-items: start;
+  background: var(--mt-white); border-radius: var(--radius-lg); padding: var(--space-5) var(--space-6); font-size: 15px; line-height: 1.55; color: var(--fg-1); }
+.ls-check li span { width: 32px; height: 32px; border-radius: var(--radius-pill); display: grid; place-items: center;
+  background: var(--mt-blush); color: var(--mt-maroon); font: 800 14px/1 var(--font-display); }
+
+/* ── How it's made: three slot cells ── */
+.ls-how { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-5); }
+.ls-how > div { background: var(--mt-white); border-radius: var(--radius-lg); padding: var(--space-6); }
+.ls-how h3 { font: 800 18px/1.2 var(--font-display); letter-spacing: -0.02em; color: var(--mt-maroon); margin: var(--space-4) 0 var(--space-2); }
+.ls-how p { margin: 0; font-size: 14.5px; line-height: 1.55; color: var(--fg-1); }
+.ls-how svg { color: var(--mt-rose); }
+
+/* ── FAQ ── */
+.ls-faq { background: var(--mt-white); border-radius: var(--radius-card); overflow: hidden; }
+.ls-faq details + details { border-top: 1px solid var(--border-1); }
+.ls-faq summary { cursor: pointer; list-style: none; display: flex; justify-content: space-between; gap: var(--space-4);
+  padding: var(--space-5) var(--space-6); font-weight: var(--weight-semibold); font-size: 15.5px; color: var(--mt-ink); }
+.ls-faq summary::-webkit-details-marker { display: none; }
+.ls-faq summary:hover { background: var(--pink-50); }
+.ls-faq summary:focus-visible { outline: none; box-shadow: inset var(--focus-ring); }
+.ls-faq summary svg { flex: none; transition: transform var(--dur-fast) var(--ease-out); }
+.ls-faq details[open] summary svg { transform: rotate(180deg); }
+.ls-faq p { margin: 0; padding: 0 var(--space-6) var(--space-6); font-size: 15px; line-height: 1.6; color: var(--fg-1); max-width: 70ch; }
+
+.ls-related { display: flex; flex-wrap: wrap; gap: var(--space-3); }
+.ls-related a { display: inline-flex; align-items: center; height: 36px; padding: 0 var(--space-5); border-radius: var(--radius-pill);
+  background: var(--mt-white); border: 2px solid var(--border-1); color: var(--mt-maroon); font: var(--weight-semibold) 14px/1 var(--font-body);
+  text-decoration: none; transition: border-color var(--dur-fast) var(--ease-out), background var(--dur-fast) var(--ease-out); }
+.ls-related a:hover { border-color: var(--border-brand); background: var(--pink-50); }
+.ls-related a:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+
+/* ── Host invite ── */
+.ls-invite { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-6);
+  background: var(--mt-white); border-radius: var(--radius-card); padding: var(--space-7); }
+
+/* Entrance: once, on load — 8px fade-up, staggered, never blocks interaction. */
+.ls-in { animation: ls-in 260ms var(--ease-out) both; }
+@keyframes ls-in { from { opacity: 0; transform: translateY(8px); } }
+
+@media (max-width: 767px) {
+  .ls-wrap { padding: 0 var(--space-5); }
+  .ls-card { grid-template-columns: 56px minmax(0, 1fr); gap: var(--space-4); padding: var(--space-5); }
+  .ls-slot { width: 56px; height: 56px; font-size: 24px; border-radius: var(--radius-md); }
+  .ls-card--1 .ls-slot::after { top: 7px; right: 7px; width: 8px; height: 8px; }
+  .ls-card--rest { grid-template-columns: 44px minmax(0, 1fr); }
+  .ls-card--rest .ls-slot { width: 44px; height: 44px; font-size: 18px; }
+  .ls-avatar { width: 44px; height: 44px; font-size: 18px; }
+  .ls-name { font-size: 18px; }
+  .ls-how { grid-template-columns: 1fr; }
+  .ls-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ls-stats dd { font-size: 24px; }
+  .ls-invite { padding: var(--space-6); }
+  .ls-answer { padding: var(--space-6); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ls-in { animation: ls-fade 200ms ease both; }
+  .ls-card, .ls-faq summary svg { transition: none; }
+  .ls-card:hover { transform: none; }
+}
+@keyframes ls-fade { from { opacity: 0; } }

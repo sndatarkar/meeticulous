@@ -1,0 +1,135 @@
+'use strict';
+// Bot HTML for /lists/<slug> — the weekly "Best <profession> in <city>" pages.
+// Same pattern as prerenderCommunity: lists are created after deploy (every Sunday), so
+// build-time prerender can't cover them; the edge (client/middleware.js) proxies every
+// crawler, Googlebot included, here. The HTML carries exactly what a person sees
+// (dynamic rendering, not cloaking). 404 while the `leaderboard` flag is off.
+// JSON-LD twin: client/src/pages/lists/ListPage.jsx emits the same three nodes.
+
+const { isFeatureEnabled } = require('../services/featureFlags');
+const { getList } = require('../services/lists/listSnapshots');
+const { SLUG } = require('./listController');
+const { buildHtml, esc, SITE_URL, orgNode } = require('./prerenderController');
+
+const SITE = String(SITE_URL).replace(/\/+$/, '');
+const abs = (p) => `${SITE}${p}`;
+const inr = (n) => `₹${Number(n).toLocaleString('en-IN')}`;
+const weekLabel = (d) => new Date(`${d}T00:00:00+05:30`).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Kolkata' });
+
+/** JSON-LD for a list snapshot — shared shape with the client page. */
+function listJsonLd(list) {
+  const url = abs(`/lists/${list.slug}`);
+  const hosts = list.data?.hosts || [];
+  return {
+    // @graph: the list + its publisher (the canonical Meeticulous Organization, with sameAs).
+    collection: { '@context': 'https://schema.org', '@graph': [{
+      '@type': 'CollectionPage',
+      name: list.h1,
+      publisher: { '@id': `${SITE}/#organization` },
+      author: { '@id': `${SITE}/#organization` },
+      inLanguage: 'en-IN',
+      description: list.description,
+      url,
+      dateModified: list.updated_at,
+      mainEntity: {
+        '@type': 'ItemList',
+        name: list.h1,
+        numberOfItems: hosts.length,
+        itemListOrder: 'https://schema.org/ItemListOrderDescending',
+        itemListElement: hosts.map((h, i) => ({ '@type': 'ListItem', position: i + 1, name: h.name, url: abs(`/${h.username}`) })),
+      },
+    }, orgNode(SITE)] },
+    faq: (list.data?.faqs || []).length ? {
+      '@context': 'https://schema.org',
+      '@type': 'FAQPage',
+      mainEntity: list.data.faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+    } : null,
+    breadcrumb: {
+      '@context': 'https://schema.org',
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Home', item: abs('/') },
+        { '@type': 'ListItem', position: 2, name: 'Leaderboard', item: abs('/leaderboard') },
+        { '@type': 'ListItem', position: 3, name: list.h1, item: url },
+      ],
+    },
+  };
+}
+
+// Before-you-book checklist: generic but genuinely useful, and true for every host here.
+const CHECKLIST = (visit) => [
+  `Read the reviews on the profile — only guests with a completed ${visit} can leave one.`,
+  `Compare the price and length of the ${visit}; both are shown before you pay.`,
+  'Check the cancellation and reschedule policy on the booking page.',
+  'Pick online or in person, and a time that suits you; reminders arrive on WhatsApp and email.',
+];
+
+function statsHtml(s, visit) {
+  if (!s || !s.hosts) return '';
+  const items = [
+    `${s.hosts} ranked professional${s.hosts === 1 ? '' : 's'}`,
+    `${s.bookings} completed ${visit || 'session'}${s.bookings === 1 ? '' : 's'} in the last 90 days`,
+    s.reviews ? `${s.reviews} verified review${s.reviews === 1 ? '' : 's'}${s.avg_rating ? `, average ${s.avg_rating} out of 5` : ''}` : null,
+    s.min_price ? `prices from ${inr(s.min_price)}` : null,
+  ].filter(Boolean);
+  return `<section><h2>This week in numbers</h2><ul>${items.map((i) => `<li>${esc(i)}</li>`).join('')}</ul></section>`;
+}
+
+function hostHtml(h) {
+  const bits = [h.profession?.label, h.city?.name].filter(Boolean).map(esc).join(' · ');
+  const rating = h.rating ? `${h.rating} out of 5 from ${h.review_count} review${h.review_count === 1 ? '' : 's'}` : 'No public reviews yet';
+  const service = h.service
+    ? `<p><a href="${esc(abs(`/${h.username}/${h.service.slug}`))}">${esc(h.service.title)}</a>${h.service.price > 0 ? ` · from ${inr(h.service.price)}` : ' · free'}${h.service.duration ? ` · ${esc(h.service.duration)} min` : ''}</p>`
+    : '';
+  const quote = h.quote ? `<blockquote><p>“${esc(h.quote)}”</p><footer>Verified guest review</footer></blockquote>` : '';
+  return `<li><h3><a href="${esc(abs(`/${h.username}`))}">${esc(h.name)}</a></h3><p>${bits}</p><p>${esc(rating)} · ${esc(h.level?.name || '')} · ${esc(h.karma)} karma</p>${quote}${service}</li>`;
+}
+
+async function resolveList(slug) {
+  if (!(await isFeatureEnabled('leaderboard').catch(() => false)) || !SLUG.test(slug || '')) return { status: 404 };
+  const list = await getList(slug);
+  if (!list) return { status: 404 };
+  const d = list.data || {};
+  const hosts = d.hosts || [];
+  const ld = listJsonLd(list);
+  const canonical = abs(`/lists/${list.slug}`);
+  const body = [
+    `<h1>${esc(list.h1)}</h1>`,
+    `<p>Ranked for the week of ${esc(weekLabel(list.week_of))}. ${esc(list.description)}</p>`,
+    hosts.length ? `<section><h2>${esc(d.h2?.top || '')}</h2><ol>${hosts.map(hostHtml).join('')}</ol></section>` : '<p>No one is ranked here yet.</p>',
+    statsHtml(d.stats, d.visit),
+    `<section><h2>What to check before you book</h2><ul>${CHECKLIST(d.visit || 'session').map((c) => `<li>${esc(c)}</li>`).join('')}</ul></section>`,
+    `<section><h2>${esc(d.h2?.how || 'How this list is made')}</h2><p>Every host is ranked by karma: points earned from what clients actually experience over the last 90 days. Completed ${esc(d.visit || 'session')}s, clients who come back, verified reviews and slots kept raise it; cancelling on clients and poor reviews lower it. Nobody can pay to be on this list. It is recalculated every Sunday.</p></section>`,
+    (d.faqs || []).length ? `<section><h2>${esc(d.h2?.faq || 'Questions')}</h2>${d.faqs.map((f) => `<h3>${esc(f.q)}</h3><p>${esc(f.a)}</p>`).join('')}</section>` : '',
+    (d.related || []).length ? `<section><h2>Related lists</h2><ul>${d.related.map((r) => `<li><a href="${esc(abs(`/lists/${r.slug}`))}">${esc(r.h1)}</a></li>`).join('')}</ul></section>` : '',
+    `<p><a href="${esc(abs('/leaderboard'))}">See the live leaderboard</a> · <a href="${esc(abs('/explore'))}">Browse every professional on Meeticulous</a></p>`,
+  ].filter(Boolean).join('\n');
+  return {
+    status: 200,
+    buildHtmlArgs: {
+      title: list.title,
+      description: list.description,
+      canonical,
+      robots: list.indexable ? 'index,follow' : 'noindex,follow',
+      jsonLd: ld.collection,
+      faqJsonLd: ld.faq,
+      breadcrumbJsonLd: ld.breadcrumb,
+      bodyHtml: body,
+    },
+  };
+}
+
+const renderList = async (req, res) => {
+  try {
+    const m = await resolveList(req.params.slug);
+    if (m.status === 404) { res.set('Cache-Control', 'public, max-age=60'); return res.status(404).send('Not found'); }
+    res.set('Content-Type', 'text/html');
+    res.set('Cache-Control', 'public, max-age=600, s-maxage=3600, stale-while-revalidate=86400');
+    return res.send(buildHtml(m.buildHtmlArgs));
+  } catch (err) {
+    console.error('[prerender] list error:', err.message);
+    return res.status(500).send('Error');
+  }
+};
+
+module.exports = { resolveList, renderList, listJsonLd };

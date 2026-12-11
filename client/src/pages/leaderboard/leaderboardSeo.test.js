@@ -24,10 +24,11 @@ describe('leaderboard naming', () => {
     expect(visitWord('Physiotherapist')).toBe('session');
   });
 
-  it('H1 matches the query; title adds Top N + month and stays short', () => {
+  it('live hub says "Top"; maps to the weekly /lists slug', () => {
     const s = leaderboardSeo(board());
-    expect(s.h1).toBe('Best Physiotherapists in Nagpur');
-    expect(s.title).toMatch(/^Best Physiotherapists in Nagpur: Top 7 for Dec 2026/);
+    expect(s.h1).toBe('Top Physiotherapists in Nagpur');
+    expect(s.title).toBe('Top Physiotherapists in Nagpur: Live Leaderboard');
+    expect(s.listSlug).toBe('best-physiotherapists-in-nagpur');
     expect(s.title.length).toBeLessThanOrEqual(60);
     expect(s.description.length).toBeLessThanOrEqual(160);
     expect(s.h2Top).toBe('Top 3 physiotherapists in Nagpur');
@@ -46,6 +47,7 @@ describe('leaderboard naming', () => {
   });
 
   it('falls back to India / Professionals with no filter', () => {
-    expect(leaderboardSeo(board({ profession: null, city: null })).h1).toBe('Best Professionals in India');
+    expect(leaderboardSeo(board({ profession: null, city: null })).h1).toBe('Top Professionals in India');
+    expect(leaderboardSeo(board({ profession: null, city: null })).listSlug).toBe('best-professionals-in-india');
   });
 });
