@@ -471,8 +471,9 @@ async function handleSettlementWebhook(settlement) {
 /**
  * Apply a Route transfer.* webhook for a held transfer of any source (row found via
  * the transfer's notes, else by razorpay_transfer_id in each table).
- * transfer.processed (released — either via releaseHeld or Razorpay's
- * on_hold_until auto-release) → finalise the payout; failed/reversed → record it.
+ * transfer.processed with the hold lifted (releaseHeld, the reconciler, or Razorpay's
+ * on_hold_until auto-release) → finalise the payout; processed while still on_hold
+ * (execution at capture) → nothing yet; failed/reversed → record it.
  * @returns {Promise<{ handled: boolean, reason?: string }>}
  */
 async function handleTransferWebhook(transfer) {
@@ -489,6 +490,13 @@ async function handleTransferWebhook(transfer) {
     // settlement.processed later flips it to 'settled'. Best-effort, never blocks finalise.
     await applyTransferSettlement({ ...transfer, notes: { ...(transfer.notes || {}), source } }).catch(() => {});
     if (row.transfer_status === 'processed') return { handled: true, reason: 'already' };
+    // Razorpay sends transfer.processed when a HELD transfer executes — at capture,
+    // with the money parked in the linked account until the hold lifts. That is not
+    // a payout: finalising here posted SETTLEMENT and told the host "Payout sent"
+    // days early, and a refund inside the hold then reversed a transfer the books
+    // called paid. Leave the row 'pending'; releaseHeld (completion) or the
+    // reconciler (matured hold) lifts it and finalises.
+    if (transfer.on_hold === true) return { handled: true, reason: 'still_on_hold' };
     await finalizeReleased(source, row, null);
     return { handled: true };
   }
