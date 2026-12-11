@@ -97,9 +97,16 @@ export function catalogFaqs({ kind, host = {}, items = [], item = null, program 
     ];
   }
   if (kind === 'product' && item) {
+    const authored = (item.faqs || [])
+      .filter((f) => f && String(f.question || f.q || '').trim() && String(f.answer || f.a || '').trim())
+      .map((f) => ({ q: String(f.question || f.q).trim(), a: String(f.answer || f.a).trim() }));
+    if (authored.length) return authored;
     const t = item.title || 'This product';
+    const desc = item.short_description || item.description;
+    const inc = (Array.isArray(item.included_items) ? item.included_items : [])
+      .map((x) => String(x || '').trim()).filter(Boolean);
     return [
-      { q: `What's included in ${t}?`, a: `${t} is a ${String(item.type || 'digital product').replace(/_/g, ' ')} by ${name}.${item.description ? ` ${String(item.description).trim()}` : ''}` },
+      { q: `What's included in ${t}?`, a: `${t} is a ${String(item.type || 'digital product').replace(/_/g, ' ')} by ${name}.${desc ? ` ${String(desc).trim()}` : ''}${inc.length ? ` Includes: ${inc.join(', ')}.` : ''}` },
       { q: 'How do I get access after paying?', a: DOWNLOAD_A },
       { q: `How much does ${t} cost?`, a: Number(item.price) > 0 ? `${t} costs ${inr(item.price)}. Any platform fee and GST are shown before you pay.` : `${t} is free. Verify with a one-time code sent to your WhatsApp to download it.` },
     ];
@@ -254,17 +261,35 @@ export function catalogSections({ kind, host = {}, items = [], item = null, serv
     }];
   }
 
+const formatProductBytes = (bytes) => {
+  const b = Number(bytes);
+  if (!(b > 0)) return '';
+  if (b >= 1024 * 1024) return `${(b / (1024 * 1024)).toFixed(1).replace(/\.0$/, '')} MB`;
+  if (b >= 1024) return `${Math.round(b / 1024)} KB`;
+  return `${b} B`;
+};
+
   if (kind === 'product' && item) {
     const t = item.title || 'This product';
     const type = TYPE_WORD[item.type] || TYPE_WORD.other;
     const paid = Number(item.price) > 0;
     const creator = creatorSection(host);
+    const desc = item.short_description || item.description;
+    const sizeLabel = formatProductBytes(item.file_size_bytes);
+    const inc = (Array.isArray(item.included_items) ? item.included_items : [])
+      .map((x) => String(x || '').trim()).filter(Boolean);
     return [
       {
         key: 'included',
         heading: "What's included",
-        paras: [`${t} is ${an(type)} ${type} by ${name}.`, ...(item.description ? [String(item.description).trim()] : [])],
-        list: [`Format: ${type.charAt(0).toUpperCase()}${type.slice(1)}`, `Price: ${paid ? rupee(item.price) : 'Free'}`, 'Delivery: instant download'],
+        paras: [`${t} is ${an(type)} ${type} by ${name}.`, ...(desc ? [String(desc).trim()] : [])],
+        list: [
+          `Format: ${type.charAt(0).toUpperCase()}${type.slice(1)}`,
+          ...(sizeLabel ? [`File size: ${sizeLabel}`] : []),
+          `Price: ${paid ? rupee(item.price) : 'Free'}`,
+          'Delivery: instant download',
+          ...inc,
+        ],
       },
       ...(creator ? [creator] : []),
       { key: 'access', heading: 'How you get it', steps: DOWNLOAD_STEPS(paid) },

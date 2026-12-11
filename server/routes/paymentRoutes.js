@@ -40,8 +40,9 @@ router.post('/subscription/cancel', paymentLimiter, protect, cancelVendorSubscri
 // Reschedule fee (guest must be logged in — the guest who owns the booking)
 router.post('/reschedule-fee/create-order', paymentLimiter, protect, requireFeature('reschedule_fee'), createRescheduleFeeOrder);
 
-// Product purchases
-router.post('/create-product-order', paymentLimiter, requireFeature('product_purchase'), createProductOrder);
+// Product purchases — optionalProtect attaches req.user when signed in so logged-in
+// buyers skip WhatsApp OTP (matching ServiceBooking) and buyer_id rides in order notes.
+router.post('/create-product-order', paymentLimiter, optionalProtect, requireFeature('product_purchase'), createProductOrder);
 // optionalProtect: links the purchase to the logged-in buyer; buyer_id is
 // never taken from the request body.
 router.post('/verify-product', paymentLimiter, optionalProtect, verifyProductPayment);

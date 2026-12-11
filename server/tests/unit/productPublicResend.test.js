@@ -51,7 +51,8 @@ describe('getProductPublic — slug then id', () => {
     });
     const r = res();
     await getProductPublic({ params: { username: 'john', key: '11111111-1111-1111-1111-111111111111' } }, r);
-    expect(pc).toBe(2); // slug miss, then id fallback
+    // slug miss, then id fallback, then the fail-soft "more from this host" lookup
+    expect(pc).toBe(3);
     expect(r.json).toHaveBeenCalledWith(expect.objectContaining({ id: 'prod_1' }));
   });
 
