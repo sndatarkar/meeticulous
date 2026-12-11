@@ -139,7 +139,10 @@ export default function Leaderboard() {
   const top = hosts.slice(0, 3);
   const rest = hosts.slice(3);
   const myRow = mine?.listed ? mine.rank : null;
-  const canonical = `${SITE_URL}${path}`;
+  // Filtered boards are the live view of a weekly /lists page — that page is the one
+  // Google should rank ("Best X in Y"), so point there. Only the hub itself is indexed.
+  const isHub = path === '/leaderboard';
+  const canonical = isHub ? `${SITE_URL}/leaderboard` : `${SITE_URL}/lists/${seo.listSlug}`;
 
   return (
     <div className="min-h-dvh bg-cream text-ink">
@@ -148,7 +151,7 @@ export default function Leaderboard() {
           title={seo.title}
           description={seo.description}
           canonical={canonical}
-          robots={data.indexable && period === '90d' ? 'index,follow' : 'noindex,follow'}
+          robots={isHub && period === '90d' ? 'index,follow' : 'noindex,follow'}
           jsonLd={[
             collectionPageJsonLd({ name: seo.h1, description: seo.description, url: path, items: hosts.slice(0, 20).map((h) => ({ name: h.name, url: `/${h.username}` })) }),
             breadcrumbJsonLd({ items: [{ name: 'Home', path: '/' }, { name: 'Leaderboard', path: '/leaderboard' }, ...(path !== '/leaderboard' ? [{ name: seo.h1, path }] : [])] }),
@@ -169,6 +172,7 @@ export default function Leaderboard() {
           <p className="lb-hero__serif mt-1 text-4xl sm:text-6xl"><em>Earned one guest at a time.</em></p>
           <p className="mt-4 max-w-xl text-[15px] text-white/80">
             Ranked by karma: sessions delivered, guests who come back, honest reviews and slots kept. Nobody can buy their way up.
+            {!isHub && <> <Link to={`/lists/${seo.listSlug}`} className="font-semibold text-pink underline-offset-4 hover:text-white hover:underline">See this week’s list</Link></>}
           </p>
 
           <div className="mt-8 flex flex-wrap items-center gap-3">

@@ -38,8 +38,13 @@ export const pluralize = (label) => {
 const APPOINTMENT = /(doctor|dentist|dermatolog|gyn|pediatric|paediatric|ophthalm|ent specialist|cardiolog|orthop|physician|vet|salon|spa|hair|makeup|nail|tattoo|clinic)/i;
 export const visitWord = (label) => (APPOINTMENT.test(String(label || '')) ? 'appointment' : 'session');
 
-const monthYear = (iso) => new Date(iso || Date.now())
-  .toLocaleDateString('en-IN', { month: 'short', year: 'numeric', timeZone: 'Asia/Kolkata' }); // "Dec 2026"
+const slugify = (s) => String(s || '').toLowerCase().normalize('NFKD')
+  .replace(/[^\w\s-]/g, '').trim().replace(/[\s_]+/g, '-').replace(/-+/g, '-');
+
+// The weekly static list this board maps to: /lists/best-physiotherapists-in-nagpur.
+// TWIN of server/services/lists/listNaming.js listSlug — must produce the same slug.
+export const listSlug = (professionLabel, citySlug) =>
+  `best-${slugify(professionLabel ? pluralize(professionLabel) : 'professionals')}-in-${citySlug || 'india'}`;
 
 /**
  * @param {object} board  GET /api/leaderboard response
@@ -52,19 +57,18 @@ export function leaderboardSeo(board) {
   const city = board?.city?.name ? titleCase(board.city.name) : '';
   const where = city ? `in ${city}` : 'in India';
   const n = Math.min(board?.total || 0, 10);
-  const when = monthYear(board?.updated_at);
   const visit = visitWord(label);
   const topHosts = (board?.hosts || []).slice(0, 3);
   const first = topHosts[0];
 
-  const h1 = `Best ${who} ${where}`;
-  // ≤ 60 chars where possible: drop the brand before dropping the query words.
-  const core = n > 1 ? `${h1}: Top ${n} for ${when}` : `${h1} (${when})`;
+  // The live hub says "Top"; the weekly static /lists page owns "Best" (founder, 2026-12-11).
+  const h1 = `Top ${who} ${where}`;
+  const core = `${h1}: Live Leaderboard`;
   const title = `${core} | Meeticulous`.length <= 60 ? `${core} | Meeticulous` : core;
 
   const description = n > 1
-    ? `Compare the top ${n} ${whoLower} ${where}, ranked by real bookings, repeat clients and verified reviews. See ratings and badges, then book a ${visit} online.`
-    : `Find the best ${whoLower} ${where}, ranked by real bookings, repeat clients and verified reviews. Book a ${visit} online on Meeticulous.`;
+    ? `Compare the top ${n} ${whoLower} ${where}, ranked by real bookings, repeat clients and verified reviews. See ratings and badges, then book ${visit === 'appointment' ? 'an' : 'a'} ${visit} online.`
+    : `Find the best ${whoLower} ${where}, ranked by real bookings, repeat clients and verified reviews. Book ${visit === 'appointment' ? 'an' : 'a'} ${visit} online on Meeticulous.`;
 
   const faqs = [];
   if (first) {
@@ -84,6 +88,7 @@ export function leaderboardSeo(board) {
 
   return {
     who, where, h1, title, description, faqs,
+    listSlug: listSlug(label, board?.city?.slug),
     h2Top: (board?.total || 0) > 1
       ? `Top ${Math.min(3, board.total)} ${whoLower} ${where}`
       : `Top-ranked ${label ? titleCase(label).toLowerCase() : 'professional'} ${where}`,

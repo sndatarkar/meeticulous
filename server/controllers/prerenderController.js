@@ -996,7 +996,7 @@ module.exports = {
   renderProfileTabMeta, resolveProfileTabMeta,
   renderCatalogMeta, resolveCatalogMeta, renderLegacyCatalogRedirect,
   // shared with prerenderCommunity.js
-  buildHtml, esc, SITE_URL,
+  buildHtml, esc, SITE_URL, orgNode,
   // pure graph builders — mirror client seo.js; exercised by the parity test
   buildProfileGraph, buildServiceGraph, buildProductGraph, buildCourseGraph, buildProfileTabGraph, buildMembershipGraph,
 };
