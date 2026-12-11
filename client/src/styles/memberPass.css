@@ -190,3 +190,8 @@
 /* Braille strip: two 2×3 cells stacked, smaller stamps so six rows fit. */
 .mpass--stamp .mpass-strip { align-content: center; gap: calc(4 * var(--cq)); }
 .mpass--stamp .mpass-stamps { width: calc(15 * var(--cq)); gap: calc(1.4 * var(--cq)); }
+
+/* Checkout: back pill in the pass's top-left (ee sits top-right). */
+.mpass-back { display: inline-flex; align-items: center; gap: 4px; height: calc(7 * var(--cq)); padding: 0 calc(3.2 * var(--cq)); border-radius: var(--radius-pill); background: var(--pass-pill-bg); color: var(--pass-pill-fg); border: 1.25px solid var(--pass-pill-fg); font: 700 calc(3.4 * var(--cq))/1 var(--font-sans); text-decoration: none; position: relative; z-index: 3; }
+.mpass-back:hover { opacity: .9; }
+.mpass-back:focus-visible { outline: 3px solid var(--mt-rose); outline-offset: 2px; }
