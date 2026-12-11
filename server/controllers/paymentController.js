@@ -1049,8 +1049,13 @@ const REFUNDABLE_SALES = [
 ];
 // A fully refunded membership charge ends the membership (immediate Razorpay
 // cancel + row canceled), else the member keeps access and is billed next month.
-// Returns the alert sentence. Never throws.
+// An upgrade charge (the one-off tier difference) is NOT the membership: refunding
+// it keeps the member subscribed (founder decision, PR #650). Returns the alert
+// sentence. Never throws.
 const endRefundedMembership = async (charge) => {
+  if (charge.kind === "upgrade") {
+    return "Upgrade refunded: membership kept on the current tier; move them back to the lower tier by hand if needed.";
+  }
   try {
     const r = await require("../services/membershipBillingService").cancelForRefund(charge);
     if (r.canceled) return `Membership ended: subscription ${r.subscriptionId || "(free)"} cancelled now, access stopped.`;
