@@ -23,6 +23,8 @@ import { toastError } from "../utils/toastError";
 import { isValidHex, DEFAULT_THEME_COLOR } from "../utils/themeUtils";
 import { SITE_URL, coursePath } from "../utils/seo";
 
+// Server wording for a refused code ("This code has been fully used", "Promo codes aren't available", coupon reasons).
+const isCodeError = (err) => err?.response?.status === 400 && /code|promo|coupon/i.test(err.response.data?.message || "");
 const rupees = (n) => `₹${Number(n || 0).toLocaleString("en-IN")}`;
 const digits = (v) => String(v || "").replace(/\D/g, "");
 const isEmail = (v) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(v || "").trim());
@@ -71,9 +73,13 @@ export default function CourseCheckout() {
 
   const promoReq = useRef(0); // bumped on remove / course change so a late validate reply is ignored
 
+  // Per course only (not per user): a guest who signs in mid-checkout keeps their code.
   useEffect(() => {
     promoReq.current += 1;
     setCoupon(null); setPromoOpen(false); setPromoCode(""); setPromoMsg(""); setPromoBusy(false);
+  }, [username, slug]);
+
+  useEffect(() => {
     let live = true;
     (async () => {
       try {
@@ -226,10 +232,10 @@ export default function CourseCheckout() {
       else if (err?.response?.data?.free_with_code) {
         // The code took the total to 0: no Razorpay, enroll straight away.
         try { await enrollFreeCourse(body); owned(); } catch (e2) {
-          if (coupon && e2?.response?.status === 400 && !e2.response.data?.already_owned) rejectPromo(e2);
+          if (coupon && isCodeError(e2)) rejectPromo(e2);
           else toastError(e2, "Could not start the checkout");
         }
-      } else if (coupon && err?.response?.status === 400) rejectPromo(err);
+      } else if (coupon && isCodeError(err)) rejectPromo(err);
       else toastError(err, "Could not start the checkout");
     } finally {
       setBusy(false);
