@@ -247,7 +247,7 @@ const CoursePage = () => {
         <div ref={mobileCardRef} className="cd-mobile-card lg:hidden mb-6">{card(false)}</div>
 
         <div className="cd-body">
-          <div className="cd-strip">
+          <div className="cd-strip-wrap"><div className="cd-strip">
             <div className="cd-strip-mode">
               {online ? <FolderOpen size={26} aria-hidden="true" /> : <MonitorPlay size={26} aria-hidden="true" />}
               <span>{mode.strip}</span>
@@ -265,7 +265,7 @@ const CoursePage = () => {
                 <strong>New</strong>
               )}
             </div>
-          </div>
+          </div></div>
 
           {owned && !online && (
             <div ref={playerRef} className="cd-player scroll-mt-32">
