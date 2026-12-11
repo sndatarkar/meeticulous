@@ -8,6 +8,22 @@ import toast from 'react-hot-toast';
 import { Check, Link2, Share2, Play, ListVideo, FolderOpen, ArrowRight } from 'lucide-react';
 
 export const priceLabel = (price) => (Number(price) > 0 ? `₹${Number(price).toLocaleString('en-IN')}` : 'Free');
+// Price, then the host's optional compare price struck through and "₹X off" (rupees, never %).
+export function CoursePrice({ course, className = '' }) {
+  const price = Number(course.price) || 0;
+  const compare = Number(course.compare_price) || 0;
+  return (
+    <div className={`cd-price ${className}`}>
+      <span className="cd-price-now">{priceLabel(price)}</span>
+      {compare > price && price > 0 && (
+        <>
+          <s className="cd-price-was">{priceLabel(compare)}</s>
+          <span className="cd-price-off">{`₹${(compare - price).toLocaleString('en-IN')} off`}</span>
+        </>
+      )}
+    </div>
+  );
+}
 const safeUrl = (u) => (/^https?:\/\//i.test(String(u || '')) ? u : null);
 
 const TRUST = {
@@ -104,8 +120,7 @@ export default function CourseBuyCard({
           </>
         ) : (
           <>
-            <div className="sd-price-value">{priceLabel(course.price)}</div>
-            <p className="cd-fee-note">No platform fee added</p>
+            <CoursePrice course={course} className="sd-price-value" />
             <div className="cd-ctas">
               <button type="button" onClick={onEnroll} className="mt-btn mt-btn--l mt-btn--block">
                 {free ? 'Get it free' : 'Enroll now'}
@@ -148,8 +163,7 @@ export function CourseMobileBar({ course, hidden, onEnroll }) {
       className={`sd-floating-bar${hidden ? ' is-hidden' : ''} lg:hidden fixed bottom-0 inset-x-0 z-40 flex items-center gap-3 border-t border-[color:var(--border-1)] bg-[color:var(--bg-surface)] px-4 py-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))]`}
     >
       <div className="min-w-0 flex-1">
-        <div className="font-display text-xl font-extrabold leading-none text-ink">{priceLabel(course.price)}</div>
-        <p className="mt-1 text-xs text-[color:var(--fg-2)]">No platform fee added</p>
+        <CoursePrice course={course} className="text-xl leading-none text-ink" />
       </div>
       <button type="button" onClick={onEnroll} tabIndex={hidden ? -1 : undefined} className="mt-btn flex-shrink-0">
         {free ? 'Get it free' : 'Enroll now'}

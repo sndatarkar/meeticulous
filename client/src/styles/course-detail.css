@@ -138,7 +138,13 @@
 .cd-chip { width: 32px; height: 32px; border-radius: var(--radius-sm); background: var(--bg-blush); color: var(--fg-brand); display: grid; place-items: center; flex: none; }
 .cd-includes { margin-top: 0; }
 .cd-includes li { align-items: center; }
-.cd-steps { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 8px; font-size: 14px; line-height: 1.55; color: var(--fg-2); }
+.cd-steps { list-style: none; counter-reset: cd-step; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 14px; font-size: 14px; line-height: 1.55; color: var(--fg-2); }
+.cd-steps li { counter-increment: cd-step; display: flex; gap: 12px; align-items: flex-start; }
+.cd-steps li::before {
+  content: counter(cd-step); flex: none; width: 28px; height: 28px; border-radius: var(--radius-round);
+  background: var(--bg-blush); color: var(--fg-brand); display: grid; place-items: center;
+  font-family: var(--font-display); font-weight: 800; font-size: 13px;
+}
 
 .cd-rows { list-style: none; margin: 0; padding: 0; }
 .cd-row { display: flex; align-items: center; gap: 12px; padding: 14px 0; border-bottom: 1px solid var(--border-1); font-size: 14px; }
@@ -155,10 +161,10 @@
 .cd-link-btn:hover { background: var(--action-secondary-hover); }
 .cd-page :is(a, button):focus-visible { outline: none; box-shadow: var(--focus-ring); }
 
-.cd-host { display: flex; gap: var(--space-5); align-items: flex-start; }
-.cd-host .cd-avatar { width: 64px; height: 64px; font-size: 18px; }
-.cd-host-name { margin: 0; font-family: var(--font-display); font-weight: 800; font-size: 18px; color: var(--fg-1); display: flex; align-items: center; gap: 6px; }
-.cd-host-role { margin: 2px 0 var(--space-3); font-size: 13px; color: var(--fg-2); }
+/* Host card = ServiceDetail's .sd-host-card (service-detail-upgrade.css); only the bio
+   is unclamped and the "Visit profile" row sits under it. */
+.cd-host-card .sd-host-actions { width: auto; flex-direction: row; flex-wrap: wrap; }
+.cd-host-card .sd-host-btn-outline { width: auto; }
 .cd-more { margin-top: var(--space-6); }
 .cd-more h3 { margin: 0 0 var(--space-4); font-size: 15px; font-weight: 600; color: var(--fg-1); }
 .cd-more ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
@@ -201,7 +207,10 @@
 @media (hover: hover) and (pointer: fine) { .cd-preview:hover .cd-preview-disc { transform: scale(1.04); } }
 .cd-preview:active .cd-preview-disc { transform: scale(0.97); }
 .cd-preview-label { padding: 2px 10px; border-radius: var(--radius-pill); background: var(--bg-overlay); }
-.cd-fee-note { margin-top: 6px; font-size: 12.5px; color: var(--fg-2); }
+.cd-price { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+.cd-price-now { font-family: var(--font-display); font-weight: 800; }
+.cd-price-was { font-size: 15px; font-weight: 500; color: var(--fg-3); text-decoration: line-through; }
+.cd-price-off { align-self: center; padding: 2px 10px; border-radius: var(--radius-pill); background: var(--bg-blush); color: var(--fg-brand); font-size: 12px; font-weight: 700; }
 .cd-ctas { margin-top: var(--space-5); display: flex; flex-direction: column; gap: 10px; }
 .cd-ctas .mt-btn:active { transform: translateY(1px); }
 .cd-owned { display: flex; align-items: center; gap: 8px; font-weight: 600; color: var(--fg-brand); font-size: 15px; }
@@ -228,7 +237,8 @@
   transition: transform 200ms var(--ease-out), opacity 160ms var(--ease-out);
 }
 .cd-slim.is-on { transform: none; opacity: 1; pointer-events: auto; }
-.cd-slim-in { display: flex; align-items: center; gap: 16px; min-width: 0; width: 100%; }
+/* No width here: .app-container sets it (centred, same as the page body). */
+.cd-slim-in { display: flex; align-items: center; gap: 16px; min-width: 0; }
 .cd-slim-title { font-family: var(--font-display); font-weight: 800; font-size: 18px; letter-spacing: -0.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .cd-slim-pill { flex: none; background: var(--bg-brand-strong); color: var(--fg-on-brand-accent); border-radius: var(--radius-pill); padding: 4px 12px; font-size: 12px; font-weight: 600; }
 .cd-slim-meta { flex: none; font-size: 13px; color: var(--fg-on-brand-2); white-space: nowrap; }

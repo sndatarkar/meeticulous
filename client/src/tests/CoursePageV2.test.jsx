@@ -48,11 +48,10 @@ beforeEach(() => {
 });
 afterEach(() => vi.unstubAllGlobals());
 
-test('shows "Just launched" under 10 learners and "64 learners" at 64', async () => {
+test('shows "New" under 10 learners and "64 learners" at 64', async () => {
   const { unmount } = renderAt(course({ purchase_count: 9 }));
   await ready();
-  expect(screen.getByTestId('cd-learners').textContent).toMatch(/Just launched/);
-  expect(screen.getByTestId('cd-learners').textContent).toMatch(/Be one of the first/);
+  expect(screen.getByTestId('cd-learners').textContent).toBe('New');
   expect(screen.getByTestId('cd-learners').textContent).not.toMatch(/9/);
   unmount();
   renderAt(course({ purchase_count: 64 }));
@@ -60,13 +59,49 @@ test('shows "Just launched" under 10 learners and "64 learners" at 64', async ()
   expect(screen.getByTestId('cd-learners').textContent).toMatch(/64\s+learners/);
 });
 
-test('never renders a rating number, only "No ratings yet"', async () => {
-  renderAt(course({ purchase_count: 64 }));
+test('ratings cell reads "0.0/5" over "No ratings yet", no other rating number', async () => {
+  const { container } = renderAt(course({ purchase_count: 64 }));
   await ready();
   expect(screen.getByText('No ratings yet')).toBeTruthy();
-  expect(screen.getByText('New course', { selector: '.cd-strip *' })).toBeTruthy();
-  expect(document.body.textContent).not.toMatch(/\b[0-5]\.\d\b/);
+  expect(screen.getByText('0.0/5')).toBeTruthy();
+  expect(container.querySelector('.cd-slim-pill').textContent).toBe('New course');
+  expect(document.body.textContent.replace('0.0/5', '')).not.toMatch(/\b[0-5]\.\d\b/);
   expect(document.body.textContent).not.toMatch(/rating(s)? \(/i);
+});
+
+test('price block: no fee note; compare price struck through with a rupee-amount chip', async () => {
+  const { unmount, container } = renderAt(course({ compare_price: 1499 }));
+  await ready();
+  expect(document.body.textContent).not.toMatch(/No platform fee added/);
+  const was = container.querySelector('.cd-card s');
+  expect(was.textContent).toBe('₹1,499');
+  expect(container.querySelector('.cd-card .cd-price-off').textContent).toBe('₹500 off');
+  expect(container.querySelector('.cd-card').textContent).not.toMatch(/%/);
+  unmount();
+  const r = renderAt(course());
+  await ready();
+  expect(r.container.querySelector('s')).toBeNull();
+  expect(r.container.querySelector('.cd-price-off')).toBeNull();
+});
+
+test('nav pills and sections share one order; access steps are an ordered list', async () => {
+  const { container } = renderAt(course());
+  await ready();
+  const pills = [...container.querySelectorAll('.sd-section-nav a')].map((a) => a.getAttribute('href').slice(1));
+  const secs = [...container.querySelectorAll('[data-cd-section]')].map((s) => s.id);
+  expect(pills).toEqual(['content', 'learn', 'access', 'host', 'faq']);
+  expect(secs).toEqual(pills);
+  expect(container.querySelector('#access ol.cd-steps li')).toBeTruthy();
+});
+
+test('host section uses the service-page host card with course facts', async () => {
+  const { container } = renderAt(course());
+  await ready();
+  const card = container.querySelector('#host .sd-host-card');
+  expect(card.textContent).toMatch(/Jane Doe/);
+  expect(card.textContent).toMatch(/2 parts/);
+  expect(card.textContent).toMatch(/Watch on Meeticulous/);
+  expect(card.querySelector('[aria-label="Verified host"]')).toBeTruthy();
 });
 
 test('Enroll now goes to /jane/courses/ux-101/checkout', async () => {
