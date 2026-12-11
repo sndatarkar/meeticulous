@@ -1,7 +1,8 @@
 import { Suspense, useState, useMemo, useEffect } from 'react';
 import { Routes, Route, useLocation, useParams, Navigate, Outlet } from 'react-router-dom';
 import ChromeContext from './context/ChromeContext';
-import toast, { Toaster } from 'react-hot-toast';
+import toast from 'react-hot-toast';
+import BrandToaster from './components/common/BrandToaster';
 import Navbar from './components/common/Navbar';
 import Footer from './components/common/Footer';
 import PageGuides, { GUIDES_IN_PAGE } from './components/common/PageGuides';
@@ -724,7 +725,7 @@ function App() {
     <ChromeContext.Provider value={chromeValue}>
       <ScrollToTop />
       <ForHeroFit />
-      <Toaster position="top-right" />
+      <BrandToaster />
       {/* Boundary wraps the whole chrome, not just <Routes>: a throw in Navbar,
           ConsentBanner or AnalyticsBridge is ABOVE the route content and would
           otherwise unmount the entire tree into a blank white screen. resetKey
