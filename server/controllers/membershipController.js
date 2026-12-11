@@ -27,13 +27,13 @@ const publicTier = (t) => ({
   price_inr_yearly: t.type === 'paid' ? (t.price_inr_yearly || null) : null,
   billing_period: t.billing_period, perks: Array.isArray(t.perks) ? t.perks : [],
   cover_url: t.cover_url || null, description: t.description || null,
-  // Member pass (v3.248): absent columns read as "not set".
+  // Member pass (v3.251): absent columns read as "not set".
   badge: t.badge || null, pass_colourway: t.pass_colourway || null,
   max_members: Number(t.max_members) > 0 ? Number(t.max_members) : null,
   position: t.position || 0,
 });
 
-// The member's per-host number (v3.248), or null before it exists / is applied.
+// The member's per-host number (v3.251), or null before it exists / is applied.
 const memberNumber = async (hostId, memberId) => {
   try {
     const { data } = await supabaseAdmin.from('community_membership_numbers')
@@ -55,7 +55,7 @@ const isUniqueViolation = (err) => err && (err.code === '23505' || /duplicate ke
 // them, so a tier still saves (just without cover/description).
 // v3.247 (yearly price + annual plan id) rides the same retry: a tier still saves
 // monthly-only until the column exists.
-// v3.248 (badge, seat cap, pass colourway) rides the same retry.
+// v3.251 (badge, seat cap, pass colourway) rides the same retry.
 const TIER_V228_COLS = [
   'cover_url', 'description', 'price_inr_yearly', 'razorpay_plan_id_annual',
   'badge', 'max_members', 'pass_colourway',
@@ -86,12 +86,12 @@ const tierIsFull = async (tier) =>
   Number(tier?.max_members) > 0 && seatState({ cap: tier.max_members, taken: await tierSeatsTaken(tier.id) }).full;
 const FULL = { message: 'This tier is full.', full: true };
 
-// Member No. (per host, kept forever) + seat on a capped tier. v3.248 SQL functions;
+// Member No. (per host, kept forever) + seat on a capped tier. v3.251 SQL functions;
 // best-effort, so a missing migration or a blip never blocks the join itself.
 const assignPassNumbers = async ({ hostId, memberId, subId }) => {
-  try { await supabaseAdmin.rpc('assign_membership_no', { p_host: hostId, p_member: memberId }); } catch (_) { /* v3.248 pending */ }
+  try { await supabaseAdmin.rpc('assign_membership_no', { p_host: hostId, p_member: memberId }); } catch (_) { /* v3.251 pending */ }
   if (subId) {
-    try { await supabaseAdmin.rpc('assign_membership_seat', { p_sub: subId }); } catch (_) { /* v3.248 pending */ }
+    try { await supabaseAdmin.rpc('assign_membership_seat', { p_sub: subId }); } catch (_) { /* v3.251 pending */ }
   }
 };
 
@@ -126,7 +126,7 @@ const upsertProgram = async (req, res) => {
       cover_url: cover_url || null,
       updated_at: new Date().toISOString(),
     };
-    // One pass family for the whole program (v3.248); colourways are per tier.
+    // One pass family for the whole program (v3.251); colourways are per tier.
     if (req.body.pass_family !== undefined) {
       const fam = cleanPassFamily(req.body.pass_family);
       if (fam === undefined) return res.status(400).json({ message: 'Unknown pass style.' });
@@ -637,7 +637,7 @@ const getHostMembers = async (req, res) => {
 // Member surface: my memberships across hosts (tier, renewal, status) + cancel target.
 const getMySubscriptions = async (req, res) => {
   try {
-    // '*' throughout so v3.247/v3.248 columns (cadence, seat, cancel flag, pass style)
+    // '*' throughout so v3.247/v3.251 columns (cadence, seat, cancel flag, pass style)
     // appear once applied and never break the read before.
     const { data: subs, error } = await supabaseAdmin
       .from('community_membership_subscriptions')
@@ -660,7 +660,7 @@ const getMySubscriptions = async (req, res) => {
           .from('community_membership_numbers').select('host_id, member_no')
           .eq('member_id', req.user.id).in('host_id', hostIds);
         (nums || []).forEach((n) => { numbers[n.host_id] = n.member_no; });
-      } catch (_) { /* v3.248 pending */ }
+      } catch (_) { /* v3.251 pending */ }
     }
     const subscriptions = (subs || []).map((s) => {
       const h = profiles[s.host_id];

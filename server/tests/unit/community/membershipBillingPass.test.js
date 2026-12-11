@@ -1,5 +1,5 @@
 'use strict';
-// Billing side of the member pass (v3.248): a paid activation gets a member
+// Billing side of the member pass (v3.251): a paid activation gets a member
 // number + seat, an upgrade re-seats on the new tier, and a paid cancel marks
 // the pass "cancels at period end" (access continues until then).
 

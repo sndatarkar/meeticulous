@@ -1,5 +1,5 @@
 'use strict';
-// What the pass UIs read (v3.248): the public space carries pass family,
+// What the pass UIs read (v3.251): the public space carries pass family,
 // colourway, badge and seat state per tier plus the viewer's member no. / Pass ID;
 // /my-subscriptions carries everything the guest wallet pass + Details need.
 
@@ -87,7 +87,7 @@ describe('GET /my-subscriptions', () => {
     });
   });
 
-  test('a row from before v3.247/v3.248 still reads as monthly with no numbers', async () => {
+  test('a row from before v3.247/v3.251 still reads as monthly with no numbers', async () => {
     S.rows.community_membership_subscriptions = [{ id: 's1', host_id: 'h1', status: 'active', tier: friends }];
     const res = mkRes();
     await ctl.getMySubscriptions({ user: { id: 'm1' } }, res);
