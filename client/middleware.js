@@ -29,34 +29,26 @@ const API_ORIGIN = process.env.API_ORIGIN || 'https://meeticulous-api.onrender.c
 
 const SKIP = new Set(RESERVED_FIRST_SEGMENTS);
 
-// Branded profile-404 card. Inlined here because the Vercel edge bundle can't
-// import server/utils/brandPage.js (different runtime) — keep this visually in
-// sync with brandPage.js by hand.
-export function renderProfile404Html(rawSlug) {
-  const slug = String(rawSlug).replace(/[^a-z0-9._-]/g, '');
-  return (
-    `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8">` +
-    `<meta name="viewport" content="width=device-width,initial-scale=1">` +
-    `<title>No host at this address · Meeticulous</title>` +
-    `<meta name="robots" content="noindex">` +
-    `<link rel="preconnect" href="https://fonts.googleapis.com">` +
-    `<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@800&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">` +
-    `<style>` +
-    `:root{--orange:#FE5100;--ink:#141416;--muted:#5b5b62;--bg:#fff;--card:#fff;--line:#ececec}` +
-    `*{box-sizing:border-box}html,body{margin:0;height:100%}` +
-    `body{background:var(--bg);color:var(--ink);font-family:'Poppins',system-ui,sans-serif;display:grid;place-items:center;padding:24px}` +
-    `.card{background:var(--card);border:1px solid var(--line);border-radius:16px;max-width:460px;width:100%;padding:40px 32px;text-align:center;box-shadow:0 10px 40px rgba(20,20,22,.06)}` +
-    `h1{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:24px;line-height:1.2;margin:0 0 12px}` +
-    `p{color:var(--muted);font-size:15px;line-height:1.6;margin:0 0 28px}` +
-    `a.btn{display:inline-block;background:var(--orange);color:#fff;text-decoration:none;font-weight:600;font-size:15px;padding:12px 24px;border-radius:12px}` +
-    // Always white — the white-bg error art would box out on a dark card.
-    `</style></head>` +
-    `<body><main class="card">` +
-    `<h1>No host at this address</h1>` +
-    `<p>We couldn't track anyone down at <strong>/${slug}</strong>. The link may be mistyped, or the profile has moved on.</p>` +
-    `<a class="btn" href="https://meeticulous.com/explore">Explore hosts</a>` +
-    `</main></body></html>`
-  );
+// Profile 404: the SPA shell sent with a real 404 status. The app boots,
+// HostProfile gets the API's 404 and renders the one branded error page
+// (ErrorPage 404 + e-tac-toe), so the edge never keeps a second, hand-drawn
+// copy of that design. The probe path has a dot, so it never re-enters this
+// middleware. null = shell unreachable: the caller fails open to the SPA.
+export async function profile404(origin) {
+  try {
+    const res = await fetch(`${origin}/spa-shell.html`);
+    if (!res.ok) return null;
+    return new Response(await res.text(), {
+      status: 404,
+      headers: {
+        'Content-Type': 'text/html; charset=utf-8',
+        'Cache-Control': 'public, max-age=300',
+        'X-Robots-Tag': 'noindex',
+      },
+    });
+  } catch {
+    return null;
+  }
 }
 
 // Bot User-Agent patterns — social scrapers + major non-JS crawlers.
@@ -244,12 +236,9 @@ async function route(request) {
   if (!r) return; // fail open
   if (r.notFound) {
     // Resolver is explicit: this username never existed. Real 404, noindex —
-    // humans get a link out, crawlers drop the URL instead of indexing the
-    // 200 homepage shell.
-    return new Response(renderProfile404Html(slug), {
-      status: 404,
-      headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'public, max-age=300' },
-    });
+    // humans get the branded error page (via the SPA), crawlers drop the URL
+    // instead of indexing the 200 homepage shell.
+    return profile404(url.origin); // null (shell unreachable) fails open
   }
   if (r.found && r.current && r.current !== slug) {
     url.pathname = `/${r.current}`;
