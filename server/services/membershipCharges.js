@@ -233,4 +233,4 @@ async function recordUpgradeCharge({ notes, orderId, paymentId, amountInr, subsc
   }
 }
 
-module.exports = { recordSubscriptionCharge, recordUpgradeCharge, buildChargeSnapshot };
+module.exports = { recordSubscriptionCharge, recordUpgradeCharge, buildChargeSnapshot, loadHostTaxContext };
