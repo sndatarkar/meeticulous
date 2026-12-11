@@ -57,7 +57,11 @@ export default function PassHero({ view, description, badges = [], buy, buyTop =
           )}
         </div>
         <div className="ph-stage" aria-hidden="true">
-          {family === 'mascot' && <img className="ph-mascot" src={`/about/mascot-${colourway}.png`} alt="" decoding="async" />}
+          {family === 'mascot' && (
+            <span className="ph-mascot-wrap">
+              <img className="ph-mascot" src={`/about/mascot-${colourway}.png`} alt="" decoding="async" />
+            </span>
+          )}
         </div>
         <div className="ph-buy">
           <div className="ph-buy-top">
