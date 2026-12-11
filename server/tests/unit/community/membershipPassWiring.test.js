@@ -1,5 +1,5 @@
 'use strict';
-// Member pass wiring (v3.248): seat cap at join/subscribe/upgrade, member
+// Member pass wiring (v3.251): seat cap at join/subscribe/upgrade, member
 // numbers + seats assigned on join, host tier fields (badge, cap, colourway),
 // program pass family, and "cancels at period end" on a paid cancel.
 

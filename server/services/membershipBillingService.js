@@ -17,7 +17,7 @@ const { normCadence, tierPriceFor, cycleDays } = require('../lib/membershipCaden
 
 const unixToIso = (s) => (s ? new Date(s * 1000).toISOString() : null);
 
-// Member No. (per host, kept forever) + seat on a capped tier — v3.248 SQL
+// Member No. (per host, kept forever) + seat on a capped tier — v3.251 SQL
 // functions, both idempotent. Best-effort: a pass number must never cost a member
 // the access they paid for, so a failure here is logged, not thrown.
 async function assignPass({ hostId, memberId, subId }) {
@@ -238,7 +238,7 @@ async function cancelForMember({ memberId, hostId }) {
   if (sub.razorpay_subscription_id) {
     await cancelSubscription(sub.razorpay_subscription_id, true);
     // Access runs to the period end; the pass shows "Cancels on …" until then.
-    // Best-effort (v3.248 column) — the Razorpay cancel above is what matters.
+    // Best-effort (v3.251 column) — the Razorpay cancel above is what matters.
     const { error } = await supabaseAdmin.from('community_membership_subscriptions')
       .update({ cancel_at_period_end: true, updated_at: new Date().toISOString() }).eq('id', sub.id);
     if (error) console.warn(`cancel_at_period_end not stored: ${error.message}`);
