@@ -6,7 +6,7 @@
 // Colours come only from pass tokens (data-pass="<family>-<colourway>");
 // the ee badge is the official ee file. No chips, no contactless, no blur.
 // `view` comes from utils/memberPass.js → passView().
-import { useRef } from 'react';
+import { useLayoutEffect, useRef } from 'react';
 import { Check, Crown, Heart, Sparkle, Star, Zap } from 'lucide-react';
 import PassArt from './PassArt';
 import '../../styles/memberPass.css';
@@ -86,6 +86,28 @@ export default function MemberPass({ view, onDetails, tilt = true, fill = false,
   const hostRow = byHost && !showPrice ? null : <HostRow view={view} showPrice={showPrice} />;
   const perks = showPerks && view.perks?.length ? <Perks perks={view.perks} /> : null;
   const ref = useRef(null);
+  const titleRef = useRef(null);
+  // byHost title ("Inner Circle by Shubham Datarkar") is one line that always
+  // spans the full text width of the pass: measure it and scale the font to fit.
+  useLayoutEffect(() => {
+    const el = titleRef.current;
+    if (!byHost || !el || typeof ResizeObserver === 'undefined') return undefined;
+    const fit = () => {
+      el.style.fontSize = '';
+      const box = el.parentElement;
+      const cs = box ? getComputedStyle(box) : null;
+      const avail = box ? box.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) : 0;
+      const text = el.scrollWidth;
+      if (!(avail > 0 && text > 0)) return;
+      const cur = parseFloat(getComputedStyle(el).fontSize) || 16;
+      el.style.fontSize = `${Math.max(12, (cur * avail) / text * 0.98)}px`;
+    };
+    fit();
+    const ro = new ResizeObserver(fit);
+    ro.observe(ref.current);
+    document.fonts?.ready?.then(fit);
+    return () => ro.disconnect();
+  }, [byHost, title]);
   const [family, colourway] = view.styleKey.split('-');
 
   // A light tilt that follows the pointer — mouse only, never under reduced motion.
@@ -114,7 +136,7 @@ export default function MemberPass({ view, onDetails, tilt = true, fill = false,
     body = (
       <div className="mpass-hud">
         {top}
-        <p className="mpass-tier" style={{ '--tsize': tierSize(title, 10.6, 110) }}><span>{title}</span></p>
+        <p className={`mpass-tier ${byHost ? 'mpass-tier--fit' : ''}`} style={{ '--tsize': tierSize(title, 10.6, 110) }}><span ref={titleRef}>{title}</span></p>
         {perks && <div className="mpass-perks-wrap">{perks}</div>}
         <div className="mpass-dock">
           {hostRow}
@@ -128,7 +150,7 @@ export default function MemberPass({ view, onDetails, tilt = true, fill = false,
         <img className="mpass-mascot" src={`/about/mascot-${colourway}.png`} alt="" loading="lazy" decoding="async" />
         <div className="mpass-hud">
           {top}
-          <p className="mpass-tier" style={{ '--tsize': tierSize(title, 9.4, 92) }}>{title}</p>
+          <p className={`mpass-tier ${byHost ? 'mpass-tier--fit' : ''}`} style={{ '--tsize': tierSize(title, 9.4, 92) }}><span ref={titleRef}>{title}</span></p>
           {perks}
           {hostRow}
           <Foot view={view} onDetails={onDetails} withSummary={!perks} />
@@ -141,7 +163,7 @@ export default function MemberPass({ view, onDetails, tilt = true, fill = false,
       <>
         <div className="mpass-left">
           {top}
-          <p className="mpass-tier" style={{ '--tsize': tierSize(title, 9.4, 90) }}>{title}</p>
+          <p className={`mpass-tier ${byHost ? 'mpass-tier--fit' : ''}`} style={{ '--tsize': tierSize(title, 9.4, 90) }}><span ref={titleRef}>{title}</span></p>
           {perks}
           {hostRow}
           <Foot view={view} onDetails={onDetails} withSummary={!perks} />
