@@ -17,6 +17,18 @@ const { normCadence, tierPriceFor, cycleDays } = require('../lib/membershipCaden
 
 const unixToIso = (s) => (s ? new Date(s * 1000).toISOString() : null);
 
+// Member No. (per host, kept forever) + seat on a capped tier — v3.248 SQL
+// functions, both idempotent. Best-effort: a pass number must never cost a member
+// the access they paid for, so a failure here is logged, not thrown.
+async function assignPass({ hostId, memberId, subId }) {
+  try {
+    if (hostId && memberId) await supabaseAdmin.rpc('assign_membership_no', { p_host: hostId, p_member: memberId });
+    if (subId) await supabaseAdmin.rpc('assign_membership_seat', { p_sub: subId });
+  } catch (e) {
+    console.warn(`membership pass numbering skipped: ${e?.message}`);
+  }
+}
+
 const PLAN_COL = { monthly: 'razorpay_plan_id_monthly', annual: 'razorpay_plan_id_annual' };
 
 // Ensure a Razorpay Plan for (paid tier, cadence); cache the id on the tier row.
@@ -90,6 +102,7 @@ async function activateFromSubscription({ rzpSub, rzpPayment = null }) {
     const { error } = await withoutCadence((row) => subs().update(row).eq('id', existing.id),
       { status: 'active', tier_id: notes.tier_id, current_period_end: periodEnd, updated_at: nowIso, billing_cadence: cadence });
     if (error) throw error;
+    await assignPass({ hostId: notes.host_id, memberId: notes.member_id, subId: existing.id });
     membershipNotify.renewed({ memberId: notes.member_id }); // existing row re-charged = renewal
   } else {
     const { error } = await withoutCadence((row) => subs().insert(row), {
@@ -109,6 +122,8 @@ async function activateFromSubscription({ rzpSub, rzpPayment = null }) {
         if (upErr) throw upErr;
       } else throw error;
     }
+    const { data: row } = await subs().select('id').eq('razorpay_subscription_id', rzpSub.id).maybeSingle();
+    await assignPass({ hostId: notes.host_id, memberId: notes.member_id, subId: row?.id });
     membershipNotify.newMember({ hostId: notes.host_id }); // first paid activation = new member
   }
   return { activated: true };
@@ -191,6 +206,7 @@ async function applyUpgrade({ notes, current, tier, orderId = null, paymentId = 
     }
   }
 
+  await assignPass({ subId: current.id }); // re-seat on the new tier (if it is capped)
   membershipNotify.newMember({ hostId: notes.host_id, tierName: tier.name });
   return { upgraded: true, subscription_id: newSub.id };
 }
@@ -219,8 +235,14 @@ async function cancelForMember({ memberId, hostId }) {
     .select('id, razorpay_subscription_id')
     .eq('member_id', memberId).eq('host_id', hostId).in('status', ['active', 'past_due']).maybeSingle();
   if (!sub) return { canceled: false, reason: 'no active membership' };
-  if (sub.razorpay_subscription_id) await cancelSubscription(sub.razorpay_subscription_id, true);
-  else { // free membership: no Razorpay object, drop it directly
+  if (sub.razorpay_subscription_id) {
+    await cancelSubscription(sub.razorpay_subscription_id, true);
+    // Access runs to the period end; the pass shows "Cancels on …" until then.
+    // Best-effort (v3.248 column) — the Razorpay cancel above is what matters.
+    const { error } = await supabaseAdmin.from('community_membership_subscriptions')
+      .update({ cancel_at_period_end: true, updated_at: new Date().toISOString() }).eq('id', sub.id);
+    if (error) console.warn(`cancel_at_period_end not stored: ${error.message}`);
+  } else { // free membership: no Razorpay object, drop it directly
     await supabaseAdmin.from('community_membership_subscriptions')
       .update({ status: 'canceled', updated_at: new Date().toISOString() }).eq('id', sub.id);
   }
