@@ -3,6 +3,7 @@ jest.mock('../../services/ledger/journalTemplates', () => ({
   orderPaymentEntry: jest.fn(() => ({ description: 'o', lines: [] })),
   subscriptionPaymentEntry: jest.fn(() => ({ description: 's', lines: [] })),
   productPaymentEntry: jest.fn(() => ({ description: 'p', lines: [] })),
+  membershipPaymentEntry: jest.fn(() => ({ description: 'm', lines: [] })),
   coursePaymentEntry: jest.fn(() => ({ description: 'c', lines: [] })),
   payoutEntry: jest.fn(() => ({ description: 'po', lines: [] })),
 }));
@@ -146,6 +147,29 @@ test('orderSnapshotFromBooking carries the fields the heal used to drop', () => 
   expect(s.service_price).toBe(1000);
 });
 
+test('reposts a paid membership charge with no MEMBERSHIP_PAYMENT entry', async () => {
+  const charge = { id: 'mc1', host_id: 'v1', paid_at: '2026-12-01T10:00:00Z', customer_total: 500, vendor_amount: 459.38 };
+  supabaseAdmin.from.mockImplementation((table) => {
+    if (table === 'membership_charges') return makeChain({ data: [charge], error: null });
+    return makeChain({ data: [], error: null });
+  });
+  postSafe.mockResolvedValue('e');
+  const { membershipPaymentEntry } = require('../../services/ledger/journalTemplates');
+  const result = await reconciler.reconcile();
+  expect(postSafe).toHaveBeenCalledTimes(1);
+  expect(postSafe.mock.calls[0][0]).toMatchObject({ sourceType: 'MEMBERSHIP_PAYMENT', sourceId: 'mc1', journalDate: '2026-12-01' });
+  expect(membershipPaymentEntry).toHaveBeenCalledWith(charge);
+  expect(result.reposted).toBe(1);
+});
+
+test('a membership scan failure (table missing) does not abort the run', async () => {
+  supabaseAdmin.from.mockImplementation((table) => {
+    if (table === 'membership_charges') return makeChain({ data: null, error: { message: 'relation "membership_charges" does not exist' } });
+    return makeChain({ data: [], error: null });
+  });
+  await expect(reconciler.reconcile()).resolves.toEqual({ reposted: 0 });
+});
+
 // Route product payouts: a product heal must carry the withholding, or an entry
 // whose vendor_amount is net of TDS/TCS would not balance.
 test('product heal passes TDS/TCS into productPaymentEntry', async () => {
@@ -222,6 +246,19 @@ describe('course purchases (COURSE_PAYMENT + deferred SETTLEMENT)', () => {
     await reconciler.reconcile();
     expect(postSafe).not.toHaveBeenCalled();
   });
+});
+
+test('a released membership charge whose SETTLEMENT was deferred gets it once the capture is booked', async () => {
+  const charge = { id: 'mc1', host_id: 'v1', paid_at: '2026-12-01T10:00:00Z', customer_total: 500, vendor_amount: 459.38,
+    razorpay_payment_id: 'pay_m', transfer_status: 'processed', razorpay_transfer_id: 'trf_m' };
+  supabaseAdmin.from.mockImplementation((table) => (table === 'membership_charges'
+    ? makeChain({ data: [charge, { ...charge, id: 'mc_demo', razorpay_payment_id: 'pay_demo_1' }], error: null })
+    : makeChain({ data: [], error: null })));
+  postSafe.mockResolvedValue('e');
+  const { payoutEntry } = require('../../services/ledger/journalTemplates');
+  await reconciler.reconcile();
+  expect(postSafe.mock.calls.map((c) => `${c[0].sourceType}/${c[0].sourceId}`)).toEqual(['MEMBERSHIP_PAYMENT/mc1', 'SETTLEMENT/mc1']);
+  expect(payoutEntry).toHaveBeenCalledWith({ host_id: 'v1', amount: 459.38, reference: 'trf_m' });
 });
 
 describe('product purchases: deferred SETTLEMENT (Route product payouts)', () => {

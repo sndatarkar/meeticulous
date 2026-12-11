@@ -1047,6 +1047,25 @@ const REFUNDABLE_SALES = [
   { table: "course_purchases",   label: "Course purchase",   total: (r) => r.amount_paid },
   { table: "membership_charges", label: "Membership charge", total: (r) => r.customer_total },
 ];
+// A fully refunded membership charge ends the membership (immediate Razorpay
+// cancel + row canceled), else the member keeps access and is billed next month.
+// An upgrade charge (the one-off tier difference) is NOT the membership: refunding
+// it keeps the member subscribed (founder decision, PR #650). Returns the alert
+// sentence. Never throws.
+const endRefundedMembership = async (charge) => {
+  if (charge.kind === "upgrade") {
+    return "Upgrade refunded: membership kept on the current tier; move them back to the lower tier by hand if needed.";
+  }
+  try {
+    const r = await require("../services/membershipBillingService").cancelForRefund(charge);
+    if (r.canceled) return `Membership ended: subscription ${r.subscriptionId || "(free)"} cancelled now, access stopped.`;
+    return `Membership not cancelled (${r.reason}).`;
+  } catch (e) {
+    const msg = e?.error?.description || e?.message;
+    securityLog("MEMBERSHIP_REFUND_CANCEL_FAILED", { charge_id: charge.id, subscription_row_id: charge.subscription_row_id, error: msg });
+    return `Membership could NOT be cancelled (${msg}) — cancel the subscription by hand in the Razorpay dashboard; access ends when it does.`;
+  }
+};
 // One line for an admin alert on what happened to a sale's held Route payout
 // (routeAutoPayoutService.reverseByPaymentId result). '' when nothing was moving.
 const routeReverseNote = (r) => {
@@ -1077,7 +1096,8 @@ const markPurchaseRefunded = async (paymentId, refundPaise, reason = 'refund') =
       } catch (e) {
         route = routeReverseNote({ ok: false, error: e.message });
       }
-      return `${src.label} ${pp.id}: marked refunded, removed from the host's payout balance.${route}`;
+      const line = `${src.label} ${pp.id}: marked refunded, removed from the host's payout balance.${route}`;
+      return src.table === "membership_charges" ? `${line} ${await endRefundedMembership(pp)}` : line;
     } catch (e) {
       return `${src.label} refund lookup failed (${e.message}) — check the host's payout balance by hand.`;
     }
@@ -1496,6 +1516,10 @@ const handleWebhook = async (req, res) => {
         } else if (event.event === 'subscription.halted') {
           await svc.markHalted(rzpSub);
           securityLog('WEBHOOK_SUBSCRIPTION_HALTED', { subscription_id: rzpSub.id });
+        } else if (event.event === 'subscription.pending' && svc.markPending) {
+          // Memberships only: a failed renewal starts the access grace window.
+          await svc.markPending(rzpSub);
+          securityLog('WEBHOOK_SUBSCRIPTION_PENDING', { subscription_id: rzpSub.id });
         } else if (event.event === 'subscription.cancelled') {
           await svc.markCancelled(rzpSub);
           auditLog('WEBHOOK_SUBSCRIPTION_CANCELLED', null, { subscription_id: rzpSub.id });
