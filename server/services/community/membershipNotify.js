@@ -3,7 +3,7 @@
 // All fire-and-forget — NotificationEngine.send never throws; we also guard awaits.
 const { supabaseAdmin } = require('../../config/supabase');
 const NotificationEngine = require('../notificationEngine');
-const { tierRank, requiredRank } = require('./entitlement');
+const { tierRank, requiredRank, hasAccessNow } = require('./entitlement');
 
 const NEW_POST_FANOUT_CAP = 200; // ponytail: cap the per-post fan-out; move to a queue if programs grow large.
 
@@ -61,12 +61,12 @@ async function newPost(post) {
 
     const { data: subs } = await supabaseAdmin
       .from('community_membership_subscriptions')
-      .select('member_id, tier:community_membership_tiers(type, price_inr)')
+      .select('member_id, current_period_end, tier:community_membership_tiers(type, price_inr)')
       .eq('host_id', post.author_id).in('status', ['active', 'past_due']).limit(NEW_POST_FANOUT_CAP);
 
     const link = `/community/${post.kind === 'thread' ? 't' : 'p'}/${post.slug}`;
     for (const s of (subs || [])) {
-      if (tierRank(s.tier) < req) continue; // only entitled members
+      if (tierRank(s.tier) < req || !hasAccessNow(s)) continue; // only entitled members
       safe(NotificationEngine.send({
         event: 'MEMBERSHIP_NEW_POST',
         data: {

@@ -69,6 +69,10 @@ jest.mock('../../services/subscriptionService', () => ({
   ACTIVE_STATES: ['active', 'authenticated'],
   activateFromSubscription: jest.fn().mockResolvedValue(), markHalted: jest.fn(), markCancelled: jest.fn(),
 }));
+jest.mock('../../services/membershipBillingService', () => ({
+  activateFromSubscription: jest.fn().mockResolvedValue(), markHalted: jest.fn(), markPending: jest.fn(), markCancelled: jest.fn(),
+  cancelForRefund: jest.fn(),
+}));
 jest.mock('../../services/routeAutoPayoutService', () => ({
   handleBookingTransferWebhook: jest.fn().mockResolvedValue({ handled: true }),
   handleSettlementWebhook: jest.fn().mockResolvedValue({ handled: true }),
@@ -87,6 +91,7 @@ const { sendBookingConfirmation } = require('../../services/bookingConfirmation'
 const { trackServer } = require('../../utils/trackServer');
 const { handleWebhook } = require('../../controllers/paymentController');
 const { adminAlert } = require('../../utils/adminAlert');
+const { cancelForRefund } = require('../../services/membershipBillingService');
 
 const sign = (bodyStr) => crypto.createHmac('sha256', SECRET).update(bodyStr).digest('hex');
 const mkReq = (eventObj, { signature, eventId } = {}) => {
@@ -315,5 +320,89 @@ describe('dispute on a product / course / membership payment', () => {
     await handleWebhook(mkReq(disputeEvt('payment.dispute.won')), mkRes());
     expect(mockProductUpdates).toEqual([]);
     expect(adminAlert).not.toHaveBeenCalled();
+  });
+});
+
+// A FULLY refunded membership charge must end the membership too, else the member
+// keeps access and Razorpay bills them again next month.
+describe('refund.processed for a membership charge', () => {
+  const refundEvt = (amount) => ({ event: 'refund.processed', payload: { refund: { entity: { id: 'rfnd_m', payment_id: 'pay_m', amount } } } });
+  const lines = () => adminAlert.mock.calls.at(-1)[0].lines.join('\n');
+  beforeEach(() => {
+    mockProductUpdates.length = 0; mockProductRow = null;
+    mockSaleRows.membership_charges = { id: 'mc1', kind: 'subscription', customer_total: 299, payment_status: 'paid', subscription_row_id: 'row1' };
+    recordBookingRefund.mockResolvedValueOnce({ posted: false, transferReversed: false, reason: 'no_booking_for_payment' });
+  });
+  afterEach(() => { delete mockSaleRows.membership_charges; });
+
+  test('full refund: charge refunded, membership cancelled, alert says so', async () => {
+    cancelForRefund.mockResolvedValueOnce({ canceled: true, subscriptionId: 'sub_1' });
+    const r = mkRes();
+    await handleWebhook(mkReq(refundEvt(29900)), r);
+    expect(mockProductUpdates).toEqual([{ table: 'membership_charges', payment_status: 'refunded' }]);
+    expect(cancelForRefund).toHaveBeenCalledWith(expect.objectContaining({ id: 'mc1', subscription_row_id: 'row1' }));
+    expect(lines()).toMatch(/Membership ended: subscription sub_1 cancelled/);
+    expect(r.json).toHaveBeenCalledWith({ received: true });
+  });
+
+  test('full refund of an UPGRADE charge: charge refunded, membership kept', async () => {
+    mockSaleRows.membership_charges.kind = 'upgrade';
+    const r = mkRes();
+    await handleWebhook(mkReq(refundEvt(29900)), r);
+    expect(mockProductUpdates).toEqual([{ table: 'membership_charges', payment_status: 'refunded' }]);
+    expect(cancelForRefund).not.toHaveBeenCalled();
+    expect(lines()).toMatch(/Upgrade refunded: membership kept on the current tier; move them back to the lower tier by hand if needed\./);
+    expect(r.json).toHaveBeenCalledWith({ received: true });
+  });
+
+  test('partial refund: membership untouched', async () => {
+    await handleWebhook(mkReq(refundEvt(10000)), mkRes());
+    expect(cancelForRefund).not.toHaveBeenCalled();
+    expect(mockProductUpdates).toEqual([]);
+    expect(lines()).toMatch(/partial refund/i);
+  });
+
+  test('redelivered webhook (already refunded): service no-ops, alert says not cancelled', async () => {
+    mockSaleRows.membership_charges.payment_status = 'refunded';
+    cancelForRefund.mockResolvedValueOnce({ canceled: false, reason: 'already ended' });
+    await handleWebhook(mkReq(refundEvt(29900)), mkRes());
+    expect(mockProductUpdates).toEqual([]);
+    expect(lines()).toMatch(/not cancelled \(already ended\)/);
+  });
+
+  test('Razorpay cancel fails: logged, alert says cancel by hand, webhook still 200', async () => {
+    cancelForRefund.mockRejectedValueOnce(new Error('rzp down'));
+    const r = mkRes();
+    await handleWebhook(mkReq(refundEvt(29900)), r);
+    expect(lines()).toMatch(/could NOT be cancelled \(rzp down\).*by hand/);
+    expect(r.status).not.toHaveBeenCalledWith(500);
+    expect(r.json).toHaveBeenCalledWith({ received: true });
+  });
+
+  test('product / course refunds never call the membership cancel', async () => {
+    delete mockSaleRows.membership_charges;
+    mockProductRow = { id: 'pp1', customer_total: 499, payment_status: 'paid' };
+    await handleWebhook(mkReq(refundEvt(49900)), mkRes());
+    expect(cancelForRefund).not.toHaveBeenCalled();
+  });
+});
+
+// A failed membership renewal (subscription.pending) starts the access grace window and
+// tells the member; host-plan subscriptions ignore pending as before.
+describe('subscription.pending', () => {
+  const membershipBilling = require('../../services/membershipBillingService');
+  const subscriptionService = require('../../services/subscriptionService');
+  const evt = (notes) => ({ event: 'subscription.pending', payload: { subscription: { entity: { id: 'sub_p', notes } } } });
+
+  test('membership -> markPending', async () => {
+    await handleWebhook(mkReq(evt({ kind: 'membership', member_id: 'm1' })), mkRes());
+    expect(membershipBilling.markPending).toHaveBeenCalledWith(expect.objectContaining({ id: 'sub_p' }));
+    expect(subscriptionService.markHalted).not.toHaveBeenCalled();
+  });
+
+  test('host plan -> no state change', async () => {
+    await handleWebhook(mkReq(evt({ vendor_id: 'v1' })), mkRes());
+    expect(subscriptionService.markHalted).not.toHaveBeenCalled();
+    expect(membershipBilling.markPending).not.toHaveBeenCalled();
   });
 });
