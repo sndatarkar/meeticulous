@@ -76,7 +76,7 @@ export default {
         heading: ["Poppins", "Poppins Fallback", "Poppins Fallback DV", "system-ui", "sans-serif"],
         display: ["Bricolage Grotesque", "Bricolage Grotesque Fallback", "Bricolage Grotesque Fallback DV", "Poppins", "system-ui", "sans-serif"],
         // Instrument Serif italic: ONE human phrase per layout, never buttons/nav/body.
-        serif: ["Instrument Serif", "Georgia", "serif"],
+        serif: ["Instrument Serif", "Instrument Serif Fallback", "Instrument Serif Fallback DV", "Georgia", "serif"],
       },
       // Design-system radius scale (design-system/tokens/radius.css): nothing is
       // square-cornered. inputs 16 · slots 20 · cards 24 · dialogs 32 · buttons/tags pill.
