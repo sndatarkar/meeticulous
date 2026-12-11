@@ -1,8 +1,9 @@
 /**
  * settlementService.js — vendor settlement balance (Financial Ledger P2).
  *
- * Single source of truth for a vendor's withdrawable balance. Withdrawable
- * money is gated on service COMPLETION plus a clearing window:
+ * Single source of truth for a vendor's withdrawable balance (bookings, released
+ * cash referral rewards and paid digital product sales). Booking money is gated
+ * on service COMPLETION plus a clearing window:
  *   pending_completion -> clearing (completed, in window) -> available (matured)
  * Cancelled / not_eligible bookings are excluded. The P1 ledger remains the
  * accounting record (Vendor Payables credited at payment); this derives
@@ -27,6 +28,16 @@ async function fetchAll(build) {
     rows.push(...(data || []));
     if (!data || data.length < PAGE) return { data: rows, error: null };
   }
+}
+
+// A paid product is delivered at checkout, so there is no completion step: it
+// matures clearingDays after the sale (the refund / chargeback window), then is
+// withdrawable like a matured booking. Anything not 'paid' is never owed.
+const productAmount = (pr) => Math.max(0, Number(pr.vendor_amount) || 0);
+function productBucket(pr, cutoff) {
+  if (pr.payment_status !== 'paid') return null;
+  const soldMs = pr.created_at ? new Date(pr.created_at).getTime() : NaN;
+  return Number.isFinite(soldMs) && soldMs <= cutoff ? 'matured' : 'clearing';
 }
 
 /**
@@ -89,6 +100,24 @@ async function computeSettlementBalance(hostId, clearingDays, nowMs = Date.now()
     .order('id'));
   if (rErr) console.error('settlementService: referrals read skipped:', rErr.message);
   else for (const r of refRewards || []) matured += Math.max(0, Number(r.reward_value) || 0);
+
+  // Digital product sales (startup audit F-03): owed to the host through this same
+  // manual rail. Fail-soft like referrals: a failed read can only UNDER-state what
+  // is owed (never lets a host withdraw money that isn't theirs).
+  const { data: products, error: prErr } = await fetchAll(() => supabaseAdmin
+    .from('product_purchases')
+    .select('vendor_amount, payment_status, created_at')
+    .eq('host_id', hostId)
+    .eq('payment_status', 'paid')
+    .order('id'));
+  if (prErr) console.error('settlementService: product_purchases read skipped:', prErr.message);
+  else {
+    for (const pr of products || []) {
+      const bucketed = productBucket(pr, cutoff);
+      if (bucketed === 'matured') matured += productAmount(pr);
+      else if (bucketed === 'clearing') clearing += productAmount(pr);
+    }
+  }
 
   const { data: payouts, error: pErr } = await fetchAll(() => supabaseAdmin
     .from('payout_requests')
@@ -157,6 +186,15 @@ async function computeAllSettlementBalances(clearingDays, nowMs = Date.now()) {
     .order('id'));
   if (rErr) console.error('settlementService: referrals read skipped:', rErr.message);
 
+  // Digital product sales, per host (see single-host variant). Fail-soft.
+  const { data: products, error: prErr } = await fetchAll(() => supabaseAdmin
+    .from('product_purchases')
+    .select('host_id, vendor_amount, payment_status, created_at')
+    .eq('payment_status', 'paid')
+    .not('host_id', 'is', null)
+    .order('id'));
+  if (prErr) console.error('settlementService: product_purchases read skipped:', prErr.message);
+
   // matured / clearing / pendingCompletion per host (mirrors single-host logic).
   const acc = new Map(); // host_id -> { matured, clearing, pendingCompletion, claimed, inflight, paidOut, autoPaidOut, autoInTransit }
   const bucket = (id) => {
@@ -193,6 +231,11 @@ async function computeAllSettlementBalances(clearingDays, nowMs = Date.now()) {
 
   for (const r of refRewards || []) {
     bucket(r.referrer_id).matured += Math.max(0, Number(r.reward_value) || 0);
+  }
+
+  for (const pr of prErr ? [] : products || []) {
+    const bucketed = productBucket(pr, cutoff);
+    if (bucketed) bucket(pr.host_id)[bucketed] += productAmount(pr);
   }
 
   const out = new Map();

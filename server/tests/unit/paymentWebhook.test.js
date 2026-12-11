@@ -21,11 +21,22 @@ jest.mock('../../services/razorpayConfig', () => ({
 // Forensic log + booking reads route through supabaseAdmin.from(table).
 const mockInserts = [];
 let mockBookingRow = null;
+let mockProductRow = null;
+const mockProductUpdates = [];
 jest.mock('../../config/supabase', () => ({
   supabaseAdmin: {
     from: jest.fn((table) => {
       if (table === 'webhook_events') {
         return { insert: jest.fn((row) => { mockInserts.push(row); return Promise.resolve({ error: null }); }) };
+      }
+      if (table === 'product_purchases') {
+        const c = {
+          select: jest.fn(() => c), eq: jest.fn(() => c),
+          maybeSingle: jest.fn().mockResolvedValue({ data: mockProductRow, error: null }),
+          update: jest.fn((patch) => { mockProductUpdates.push(patch); return c; }),
+          then: (resolve) => resolve({ error: null }),
+        };
+        return c;
       }
       // bookings read (payment.failed / dispute lookups)
       return {
@@ -64,6 +75,7 @@ const { recordBookingRefund } = require('../../services/bookingCapture');
 const { sendBookingConfirmation } = require('../../services/bookingConfirmation');
 const { trackServer } = require('../../utils/trackServer');
 const { handleWebhook } = require('../../controllers/paymentController');
+const { adminAlert } = require('../../utils/adminAlert');
 
 const sign = (bodyStr) => crypto.createHmac('sha256', SECRET).update(bodyStr).digest('hex');
 const mkReq = (eventObj, { signature, eventId } = {}) => {
@@ -168,4 +180,36 @@ test('missing signature header → 400', async () => {
   const r = mkRes();
   await handleWebhook(mkReq({ event: 'payment.captured', payload: {} }, { signature: '' }), r);
   expect(r.status).toHaveBeenCalledWith(400);
+});
+
+// Startup audit F-03: product earnings now sit in the host's payout balance, so a
+// refunded product sale must drop out of it (refunds are issued manually in the
+// Razorpay dashboard; this webhook is the only signal).
+describe('refund.processed for a digital product', () => {
+  const refundEvt = (amount) => ({ event: 'refund.processed', payload: { refund: { entity: { id: 'rfnd_p', payment_id: 'pay_p', amount } } } });
+  beforeEach(() => {
+    mockProductUpdates.length = 0;
+    recordBookingRefund.mockResolvedValueOnce({ posted: false, transferReversed: false, reason: 'no_booking_for_payment' });
+  });
+
+  test('full refund marks the purchase refunded and still alerts for the ledger', async () => {
+    mockProductRow = { id: 'pp1', customer_total: 499, amount_paid: 499, payment_status: 'paid' };
+    await handleWebhook(mkReq(refundEvt(49900)), mkRes());
+    expect(mockProductUpdates).toEqual([{ payment_status: 'refunded' }]);
+    expect(adminAlert).toHaveBeenCalledWith(expect.objectContaining({ key: 'refund_unposted:rfnd_p' }));
+  });
+
+  test('partial refund leaves the purchase payable and says so in the alert', async () => {
+    mockProductRow = { id: 'pp1', customer_total: 499, amount_paid: 499, payment_status: 'paid' };
+    await handleWebhook(mkReq(refundEvt(10000)), mkRes());
+    expect(mockProductUpdates).toEqual([]);
+    const lines = adminAlert.mock.calls.at(-1)[0].lines.join('\n');
+    expect(lines).toMatch(/partial refund/i);
+  });
+
+  test('no product for the payment: nothing updated', async () => {
+    mockProductRow = null;
+    await handleWebhook(mkReq(refundEvt(49900)), mkRes());
+    expect(mockProductUpdates).toEqual([]);
+  });
 });
