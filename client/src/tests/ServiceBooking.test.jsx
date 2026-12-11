@@ -21,14 +21,22 @@ vi.mock('../services/api', () => ({
   getFeatureFlags:    vi.fn().mockResolvedValue({ data: {} }), // coupons flag off → no coupon field
 }));
 
+let mockUser = null; // guest by default
 vi.mock('../context/AuthContext', () => ({
-  useAuth: () => ({ user: null }), // guest by default
+  useAuth: () => ({ user: mockUser }),
 }));
+
+// Spy on the analytics bus only; EVENTS and everything else stay real.
+vi.mock('../services/analytics', async () => {
+  const actual = await vi.importActual('../services/analytics');
+  return { ...actual, analytics: { ...actual.analytics, track: vi.fn() } };
+});
 
 import {
   getServiceBySlug, sendOtp, verifyOtp, createBooking, getAvailableSlots,
 } from '../services/api';
 import ServiceBooking from '../pages/ServiceBooking';
+import { analytics, EVENTS } from '../services/analytics';
 
 const HOST = {
   id: 'v1', name: 'Jane Vendor', username: 'jane-vendor',
@@ -290,5 +298,144 @@ describe('ServiceBooking — OTP screen names the real delivery channel', () => 
     expect(btn.disabled).toBe(true);
     fireEvent.change(container.querySelector('#bk-state'), { target: { value: 'maharashtra ' } });
     await waitFor(() => expect(btn.disabled).toBe(false), { timeout: 5000 });
+  });
+});
+
+// ── Funnel step events between booking_started and checkout_started ─────────
+describe('ServiceBooking — funnel step analytics', () => {
+  const day = new Date(Date.now() + 3 * 864e5);
+  const ymd = new Date(day.getTime() + 5.5 * 36e5).toISOString().slice(0, 10);
+  const SLOT = `${ymd}T04:30:00.000Z`;
+  const PII = ['Riya', 'riya@example.com', '9876543210', '123456'];
+  const names = () => analytics.track.mock.calls.map((c) => c[0]);
+  const propsOf = (name) => analytics.track.mock.calls.filter((c) => c[0] === name).map((c) => c[1]);
+  const countOf = (name) => names().filter((n) => n === name).length;
+  const noPII = () => {
+    const blob = JSON.stringify(analytics.track.mock.calls);
+    PII.forEach((v) => expect(blob).not.toContain(v));
+  };
+
+  const toDetails = async (slots = ['10:00']) => {
+    getServiceBySlug.mockResolvedValue({ data: { host: HOST, service: SERVICE, availability: { timezone: 'Asia/Kolkata', weekly_schedule: {} } } });
+    getAvailableSlots.mockResolvedValue({ data: { slots } });
+    const utils = render(
+      <MemoryRouter initialEntries={[`/jane-vendor/booking/consultation?slot=${encodeURIComponent(SLOT)}`]}>
+        <Routes><Route path="/:profileSlug/booking/:serviceSlug" element={<ServiceBooking />} /></Routes>
+      </MemoryRouter>,
+    );
+    await waitFor(() => expect(screen.getByText(/tell us who's coming/i)).toBeTruthy(), { timeout: 5000 });
+    fireEvent.change(utils.container.querySelector('#bk-first'), { target: { value: 'Riya' } });
+    fireEvent.change(utils.container.querySelector('#bk-email'), { target: { value: 'riya@example.com' } });
+    fireEvent.change(utils.container.querySelector('#bk-phone'), { target: { value: '9876543210' } });
+    fireEvent.change(utils.container.querySelector('#bk-state'), { target: { value: 'Maharashtra' } });
+    return utils;
+  };
+  const enterOtp = (container) => {
+    const first = container.querySelector('input[autocomplete="one-time-code"]');
+    fireEvent.paste(first.parentElement, { clipboardData: { getData: () => '123456' } });
+  };
+
+  beforeEach(() => {
+    analytics.track.mockClear();
+    sendOtp.mockReset(); verifyOtp.mockReset(); createBooking.mockReset();
+    mockUser = null;
+  });
+  afterAll(() => { mockUser = null; });
+
+  test('guest happy path: slot → otp sent → verified → payment shown, once each, no PII', async () => {
+    sendOtp.mockResolvedValue({ data: { channels: { whatsapp: false, email: true } } });
+    verifyOtp.mockResolvedValue({ data: { verified: true, bookingGrant: 'g' } });
+    createBooking.mockResolvedValue({ data: { id: 'b1', customer_total: 118 } });
+    const { container } = await toDetails();
+    expect(propsOf(EVENTS.BOOKING_SLOT_PICKED)).toEqual([{ service_id: 's1', host_id: 'v1', source: 'community_slot' }]);
+    expect(names().indexOf(EVENTS.BOOKING_SLOT_PICKED)).toBeLessThan(names().indexOf(EVENTS.BOOKING_STARTED));
+
+    fireEvent.click(screen.getByRole('button', { name: /send my code/i }));
+    await waitFor(() => expect(countOf(EVENTS.BOOKING_OTP_SENT)).toBe(1));
+    expect(propsOf(EVENTS.BOOKING_OTP_SENT)[0]).toEqual({ service_id: 's1', host_id: 'v1', channel: 'email' });
+
+    await waitFor(() => screen.getByText(/check your email/i));
+    enterOtp(container);
+    await waitFor(() => expect(countOf(EVENTS.BOOKING_PAYMENT_SHOWN)).toBe(1), { timeout: 5000 });
+    expect(countOf(EVENTS.BOOKING_OTP_VERIFIED)).toBe(1);
+    expect(propsOf(EVENTS.BOOKING_PAYMENT_SHOWN)[0]).toMatchObject({ booking_id: 'b1', value: 118 });
+    expect(countOf(EVENTS.BOOKING_OTP_FAILED)).toBe(0);
+    expect(countOf(EVENTS.BOOKING_CREATE_FAILED)).toBe(0);
+    expect(countOf(EVENTS.CHECKOUT_STARTED)).toBe(0); // only on the Pay click
+    noPII();
+  });
+
+  test('whatsapp channel is reported as such', async () => {
+    sendOtp.mockResolvedValue({ data: { channels: { whatsapp: true, email: true } } });
+    await toDetails();
+    fireEvent.click(screen.getByRole('button', { name: /send my code/i }));
+    await waitFor(() => expect(propsOf(EVENTS.BOOKING_OTP_SENT)[0]?.channel).toBe('whatsapp'));
+  });
+
+  test('wrong code → booking_otp_failed with status only, no create attempt', async () => {
+    sendOtp.mockResolvedValue({ data: {} });
+    verifyOtp.mockRejectedValue({ response: { status: 400, data: { message: 'Invalid code' } } });
+    const { container } = await toDetails();
+    fireEvent.click(screen.getByRole('button', { name: /send my code/i }));
+    await waitFor(() => screen.getByText(/check your email/i));
+    enterOtp(container);
+    await waitFor(() => expect(countOf(EVENTS.BOOKING_OTP_FAILED)).toBe(1));
+    expect(propsOf(EVENTS.BOOKING_OTP_FAILED)[0]).toEqual({ service_id: 's1', host_id: 'v1', status: 400 });
+    expect(countOf(EVENTS.BOOKING_OTP_VERIFIED)).toBe(0);
+    expect(countOf(EVENTS.BOOKING_CREATE_FAILED)).toBe(0);
+    expect(createBooking).not.toHaveBeenCalled();
+    noPII();
+  });
+
+  test('verified but createBooking fails → booking_create_failed with status', async () => {
+    sendOtp.mockResolvedValue({ data: {} });
+    verifyOtp.mockResolvedValue({ data: { verified: true, bookingGrant: 'g' } });
+    createBooking.mockRejectedValue({ response: { status: 409, data: { message: 'Slot taken' } } });
+    const { container } = await toDetails();
+    fireEvent.click(screen.getByRole('button', { name: /send my code/i }));
+    await waitFor(() => screen.getByText(/check your email/i));
+    enterOtp(container);
+    await waitFor(() => expect(countOf(EVENTS.BOOKING_CREATE_FAILED)).toBe(1));
+    expect(propsOf(EVENTS.BOOKING_CREATE_FAILED)[0]).toEqual({ service_id: 's1', host_id: 'v1', status: 409, logged_in: false });
+    expect(countOf(EVENTS.BOOKING_OTP_VERIFIED)).toBe(1);
+    expect(countOf(EVENTS.BOOKING_OTP_FAILED)).toBe(0);
+    expect(countOf(EVENTS.BOOKING_PAYMENT_SHOWN)).toBe(0);
+    noPII();
+  });
+
+  test('logged-in guest skips OTP but still gets slot picked + payment shown', async () => {
+    mockUser = { id: 'u1', email: 'riya@example.com' };
+    createBooking.mockResolvedValue({ data: { id: 'b2', customer_total: 118 } });
+    await toDetails();
+    expect(countOf(EVENTS.BOOKING_SLOT_PICKED)).toBe(1);
+    fireEvent.click(screen.getByRole('button', { name: /confirm booking|continue to payment/i }));
+    await waitFor(() => expect(countOf(EVENTS.BOOKING_PAYMENT_SHOWN)).toBe(1), { timeout: 5000 });
+    expect(sendOtp).not.toHaveBeenCalled();
+    expect(countOf(EVENTS.BOOKING_OTP_SENT)).toBe(0);
+    expect(countOf(EVENTS.BOOKING_OTP_VERIFIED)).toBe(0);
+    noPII();
+  });
+
+  test('logged-in createBooking failure → booking_create_failed logged_in:true', async () => {
+    mockUser = { id: 'u1', email: 'riya@example.com' };
+    createBooking.mockRejectedValue({ response: { status: 500 } });
+    await toDetails();
+    fireEvent.click(screen.getByRole('button', { name: /confirm booking|continue to payment/i }));
+    await waitFor(() => expect(countOf(EVENTS.BOOKING_CREATE_FAILED)).toBe(1));
+    expect(propsOf(EVENTS.BOOKING_CREATE_FAILED)[0]).toEqual({ service_id: 's1', host_id: 'v1', status: 500, logged_in: true });
+  });
+
+  test('manual slot click fires booking_slot_picked once per distinct slot', async () => {
+    await toDetails(['09:30', '10:00']);
+    analytics.track.mockClear();
+    const back = screen.getAllByRole('button').find((b) => b.className.includes('shrink-0'));
+    fireEvent.click(back); // details → time step, same day, 10:00 still selected
+    const btn = await waitFor(() => screen.getByRole('button', { name: /9:30/ }), { timeout: 5000 });
+    fireEvent.click(btn);
+    fireEvent.click(btn); // re-click of the same slot is not a new pick
+    fireEvent.click(screen.getByRole('button', { name: /10:00/ }));
+    expect(propsOf(EVENTS.BOOKING_SLOT_PICKED)).toEqual([
+      { service_id: 's1', host_id: 'v1' }, { service_id: 's1', host_id: 'v1' },
+    ]);
   });
 });
