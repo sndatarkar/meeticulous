@@ -40,6 +40,8 @@ const PROFILE_THEME_VARS = [
   '--profile-accent-light',
   '--profile-accent-dark',
   '--profile-accent-ink', // set by applyProfileTheme once PR #600 lands
+  '--profile-accent-deep',
+  '--profile-accent-deeper',
 ];
 
 // Production base for canonical/OG (Vercel env overrides the apex default).

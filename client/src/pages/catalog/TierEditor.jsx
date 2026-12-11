@@ -29,12 +29,23 @@ export function tierSlots(tiers = []) {
   return { paid: room && paid < MAX_PAID_TIERS, free: room && free < 1 };
 }
 
-const emptyForm = (type) => ({ name: '', type, price_inr: '', description: '', cover_url: '', perks: [''] });
+const emptyForm = (type) => ({ name: '', type, price_inr: '', price_inr_yearly: '', description: '', cover_url: '', perks: [''] });
 const fromTier = (t) => ({
   name: t.name, type: t.type, price_inr: t.price_inr == null ? '' : String(t.price_inr),
+  price_inr_yearly: t.price_inr_yearly == null ? '' : String(t.price_inr_yearly),
   description: t.description || '', cover_url: t.cover_url || '',
   perks: Array.isArray(t.perks) && t.perks.length ? [...t.perks] : [''],
 });
+
+// What the yearly price saves a member, in the words the public card uses.
+function yearlyHint({ price_inr: m, price_inr_yearly: y }) {
+  const mo = Number(m) || 0;
+  const yr = Number(y) || 0;
+  if (!yr || !mo) return 'Adds a Monthly / Yearly switch on the tier. Leave empty to bill monthly only.';
+  const save = mo * 12 - yr;
+  if (save <= 0) return `Must be under ₹${(mo * 12).toLocaleString('en-IN')} (12 × monthly).`;
+  return `Members save ₹${save.toLocaleString('en-IN')} a year (${Math.round((save / (mo * 12)) * 100)}% off).`;
+}
 
 export default function TierEditor() {
   const { id } = useParams();
@@ -82,12 +93,18 @@ export default function TierEditor() {
     const payload = {
       name: form.name.trim(),
       price_inr: form.type === 'paid' ? Number(form.price_inr) : null,
+      // Optional. Empty = monthly only; members then see no Monthly/Yearly toggle.
+      ...(form.type === 'paid' ? { price_inr_yearly: form.price_inr_yearly === '' ? null : Number(form.price_inr_yearly) } : {}),
       perks: form.perks.map((p) => p.trim()).filter(Boolean),
       description: form.description.trim() || null,
       cover_url: form.cover_url || null,
     };
     if (!payload.name) { toast.error('Give the tier a name'); return; }
     if (form.type === 'paid' && !(payload.price_inr > 0)) { toast.error('Set a monthly price for the paid tier'); return; }
+    if (payload.price_inr_yearly != null && !(payload.price_inr_yearly > payload.price_inr && payload.price_inr_yearly < payload.price_inr * 12)) {
+      toast.error(`Yearly price must be between one month and 12 months (under ₹${(payload.price_inr * 12).toLocaleString('en-IN')})`);
+      return;
+    }
     setSaving(true);
     try {
       if (isEdit) await updateMembershipTier(id, payload);
@@ -159,6 +176,16 @@ export default function TierEditor() {
               <p className="mb-1 text-[13.5px] font-semibold text-ink">Price</p>
               <p className="mb-0 text-[14px] text-muted">Free. Anyone signed in can join.</p>
             </div>
+          )}
+          {form.type === 'paid' && (
+            <FormField
+              label="Yearly price (₹ / year, optional)"
+              htmlFor="tier-price-yearly"
+              hint={yearlyHint(form)}
+              className="mb-0 md:col-start-2"
+            >
+              <Input id="tier-price-yearly" type="number" inputMode="numeric" min={1} placeholder="Leave empty for monthly only" value={form.price_inr_yearly} onChange={(e) => set('price_inr_yearly', e.target.value)} />
+            </FormField>
           )}
         </div>
         <SellerKycNotice paid={form.type === 'paid'} />
