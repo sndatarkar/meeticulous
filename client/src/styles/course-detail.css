@@ -304,3 +304,8 @@
   .cd-strip-wrap .cd-strip { margin-bottom: 0; }
   .cd-aside { z-index: 3; } /* the buy card stays above the full-bleed maroon half */
 }
+
+/* Phones: no copy-link / share row on the course cards (founder call). */
+@media (max-width: 1023px) {
+  .cd-card-foot { display: none; }
+}

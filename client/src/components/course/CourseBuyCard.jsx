@@ -159,14 +159,14 @@ export default function CourseBuyCard({
 
       {end && <div className="sd-booking-body cd-end-buy">{buy}</div>}
 
-      <div className="cd-card-foot">
+      {!end && <div className="cd-card-foot">
         <button type="button" className="cd-iconbtn" aria-label="Copy link" onClick={() => copyLink(shareUrl)}>
           <Link2 size={18} aria-hidden="true" />
         </button>
         <button type="button" className="cd-iconbtn" aria-label="Share" onClick={() => shareLink(shareUrl, course.title)}>
           <Share2 size={18} aria-hidden="true" />
         </button>
-      </div>
+      </div>}
     </div>
   );
 }
