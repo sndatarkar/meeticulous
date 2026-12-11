@@ -290,12 +290,34 @@ const materializeCoursePurchase = async ({ course, notes, orderId, paymentId }) 
   };
   // Pricing v2 §2: commission at the rate fixed at checkout (order notes; absent
   // on pre-v2 orders → 0, their terms). GST-inclusive, backed out as on bookings.
-  // ponytail: recorded only — courses have no ledger entry or payout rail yet
-  // (the known record gap); this is what that rail will read.
   const commissionPct = Number(notes.commission_pct) || 0;
   const commission = calculateCommission(price, commissionPct);
+
+  // Actual Razorpay fee + its GST, host-borne exactly as on products. Razorpay's
+  // `fee` (paise) INCLUDES `tax`. Best-effort: a failed fetch records 0 and never
+  // blocks the access grant.
+  let feeTotal = 0, tax = 0;
+  if (paymentId) {
+    try {
+      const rzp = await razorpayConfig.getClient();
+      const payment = await rzp.payments.fetch(paymentId);
+      if (payment && payment.fee != null) feeTotal = Number(payment.fee) / 100;
+      if (payment && payment.tax != null) tax = Number(payment.tax) / 100;
+    } catch (feeErr) {
+      console.error('Course fee fetch failed (recorded 0):', feeErr.message);
+    }
+  }
+  tax = Math.min(tax, feeTotal);
+  const feeExclTax = Math.max(0, round2(feeTotal - tax));
+
+  // ponytail: no ledger entry for courses yet; vendor_amount is what the
+  // settlement balance pays out (startup audit F-03).
   const fullRow = {
     ...row,
+    // v3.246 payout snapshot (schema-fallback safe).
+    vendor_amount: round2(Math.max(0, price - commission - round2(feeExclTax + tax))),
+    razorpay_fee_actual: feeExclTax,
+    razorpay_tax_actual: round2(tax),
     commission_percentage: commissionPct,
     commission_applied: commission,
     commission_gst: calculateCommissionGst(commission, { gstRate: notes.gst_rate != null ? Number(notes.gst_rate) : undefined }),
