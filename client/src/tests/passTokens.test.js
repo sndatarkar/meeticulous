@@ -49,6 +49,7 @@ describe('member pass tokens', () => {
     ['fg', 'bg'], ['sub', 'bg'], ['pill-fg', 'pill-bg'], ['av-fg', 'av-bg'],
     ['det-fg', 'det-bg'], ['strip-fg', 'strip-bg'],
     ['slot-filled-fg', 'slot-filled'], ['slot-open-fg', 'slot-open'],
+    ['buy-fg', 'buy-bg'], ['cta-fg', 'cta-bg'],
   ];
 
   it.each(ALL_KEYS)('%s: every text pair is at least 4.5:1', (key) => {
@@ -71,6 +72,11 @@ describe('member pass tokens', () => {
     const pr = ratio(t['price-fg'], priceBg);
     if (pr < 4.5) fails.push(`price: ${pr.toFixed(2)}`);
     expect(fails).toEqual([]);
+  });
+
+  it.each(ALL_KEYS)('%s: the Subscribe button stands out on the price card (3:1)', (key) => {
+    const t = tokens[key];
+    expect(ratio(t['cta-bg'], t['buy-bg'])).toBeGreaterThanOrEqual(3);
   });
 
   it.each(ALL_KEYS)('%s: the official ee mark is at least 3:1 on its badge', (key) => {

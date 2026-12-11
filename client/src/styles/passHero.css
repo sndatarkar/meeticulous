@@ -106,3 +106,19 @@
 }
 .ph--stamp .ph-art { place-items: start center; padding: var(--space-7) 0 0; }
 @media (min-width: 900px) { .ph--stamp .ph-stage { min-height: 170px; } }
+/* v3: a compact price card — ee + billing switch on one row, less height so
+   the mascot/art above keeps room. */
+.ph-buy { min-height: 0; padding: var(--space-6); gap: var(--space-3); justify-content: flex-start; }
+.ph-buy .ph-ee { width: 40px; height: 40px; }
+.ph-buy-price strong { font-size: 44px; }
+.ph .ph-buy .ph-join { margin-top: var(--space-2); }
+.ph-stage { flex: 1 1 auto; }
+
+/* Price card colours: dedicated buy/cta tokens so Subscribe never matches its card. */
+.ph-buy { background: var(--pass-buy-bg); color: var(--pass-buy-fg); border-color: transparent; }
+.ph-buy-price, .ph-buy-note { color: var(--pass-buy-fg); }
+.ph .ph-buy .mp-toggle { border-color: var(--pass-buy-fg); }
+.ph .ph-buy .mp-toggle button { color: var(--pass-buy-fg); }
+.ph .ph-buy .mp-toggle button[aria-pressed='true'] { background: var(--pass-cta-bg); color: var(--pass-cta-fg); }
+.ph .ph-buy .ph-join { background: var(--pass-cta-bg); color: var(--pass-cta-fg); }
+.ph-buy .ph-pill { background: var(--pass-cta-bg); color: var(--pass-cta-fg); border-color: transparent; }

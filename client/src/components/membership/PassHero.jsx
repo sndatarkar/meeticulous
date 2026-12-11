@@ -10,7 +10,8 @@ const STAMP_ICONS = {
   emerald: [Heart, Sparkle], mustard: [Zap, Star], cobalt: [Star, Sparkle], vip: [Crown, Star],
 };
 
-export default function PassHero({ view, description, badges = [], buy, headingId, crumb = null }) {
+// `buyTop`: sits on the price card's first row, right of the ee (the billing switch).
+export default function PassHero({ view, description, badges = [], buy, buyTop = null, headingId, crumb = null }) {
   const [family, colourway] = view.styleKey.split('-');
   const [Fill, Alt] = STAMP_ICONS[colourway] || STAMP_ICONS.emerald;
 
@@ -61,12 +62,12 @@ export default function PassHero({ view, description, badges = [], buy, headingI
         <div className="ph-buy">
           <div className="ph-buy-top">
             <span className="ph-ee" role="img" aria-label="Meeticulous" />
-            {view.status.tone !== 'preview' && (
+            {buyTop || (view.status.tone !== 'preview' && (
               <span className="ph-pill">
                 {['active', 'cancelling'].includes(view.status.tone) && <span className="ph-dot" aria-hidden="true" />}
                 {view.status.label}
               </span>
-            )}
+            ))}
           </div>
           {buy}
         </div>
