@@ -415,3 +415,10 @@
 .mp-hero .mp-hero-pass { width: 100%; }
 .mp-hero .mp-hero-pass .mpass-stage { max-width: none; }
 @media (max-width: 1023px) { .mp-hero .mp-hero-pass .mpass-stage { max-width: 560px; } }
+
+/* Plan card: payments & cancelling facts. */
+.mp-howpay { padding-top: var(--space-5); border-top: 2px solid var(--border-1); }
+.host-profile .mp-howpay-h { margin: 0 0 var(--space-3); font: var(--weight-black) 15px/1.2 var(--font-display); color: var(--mt-ink); }
+.mp-howpay ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-3); }
+.mp-howpay li { display: flex; gap: var(--space-3); align-items: flex-start; font-size: 13px; line-height: 1.45; color: var(--fg-2); }
+.mp-howpay svg { flex-shrink: 0; margin-top: 1px; color: var(--mt-maroon); }
