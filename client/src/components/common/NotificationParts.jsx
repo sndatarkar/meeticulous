@@ -58,7 +58,7 @@ export const SectionTitle = ({ id, children, action }) => (
 
 export const AttentionList = ({ items, onGo }) => (
   items.length === 0 ? (
-    <p className="mb-0 rounded-[16px] bg-cream p-4 text-[14px] font-medium text-success-fg">
+    <p className="mb-0 rounded-md bg-cream p-4 text-[14px] font-medium text-success-fg">
       All clear. Nothing needs you right now.
     </p>
   ) : (
@@ -67,20 +67,20 @@ export const AttentionList = ({ items, onGo }) => (
         const Icon = KIND_ICON[a.kind] || AlertTriangle;
         const [word, cls] = URGENCY[a.urgency] || URGENCY.this_week;
         return (
-          <li key={a.id} className="flex items-center gap-3 rounded-[16px] bg-cream p-3">
+          <li key={a.id} className="flex items-center gap-3 rounded-md bg-cream p-3">
             <span aria-hidden="true" className="grid h-9 w-9 shrink-0 place-items-center rounded-[12px] bg-blush text-maroon"><Icon className="h-[18px] w-[18px]" strokeWidth={2} /></span>
             <div className="min-w-0 flex-1">
               <p className="mb-0 flex flex-wrap items-center gap-x-2 text-[14px] font-semibold text-ink">
-                {a.title} <span className={cn('rounded-[6px] px-1.5 text-[12px] font-semibold', cls)}>{word}</span>
+                {a.title} <span className={cn('rounded-xs px-1.5 text-[12px] font-semibold', cls)}>{word}</span>
               </p>
               <p className="mb-0 mt-0.5 text-[13px] text-muted">{a.detail}</p>
             </div>
             <button type="button" onClick={() => onGo(a.to)}
-              className="min-h-[36px] shrink-0 rounded-[10px] bg-maroon px-3.5 text-[13px] font-semibold text-white transition-colors hover:bg-maroon-700 active:bg-maroon-800 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-rose">
+              className="min-h-[36px] shrink-0 rounded-sm bg-maroon px-3.5 text-[13px] font-semibold text-white transition-colors hover:bg-maroon-700 active:bg-maroon-800 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-rose">
               {a.cta}
             </button>
             <button type="button" onClick={() => markHandled(a.id)} aria-label={`Mark handled: ${a.title}`} title="Mark handled"
-              className="grid h-9 w-9 shrink-0 place-items-center rounded-[10px] text-muted transition-colors hover:bg-blush hover:text-maroon focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-rose">
+              className="grid h-9 w-9 shrink-0 place-items-center rounded-sm text-muted transition-colors hover:bg-blush hover:text-maroon focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-rose">
               <X className="h-4 w-4" strokeWidth={2.2} aria-hidden="true" />
             </button>
           </li>
@@ -97,7 +97,7 @@ export const UpdateRow = ({ n, onOpen, time = fmtTime }) => {
     <button type="button" onClick={() => onOpen(n)}
       className={cn('flex min-h-[56px] w-full items-start gap-3 rounded-[12px] px-2 py-2.5 text-left transition-colors hover:bg-cream active:bg-blush focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-rose',
         unread && 'bg-pink-50')}>
-      <span aria-hidden="true" className={cn('grid h-8 w-8 shrink-0 place-items-center rounded-[10px] text-maroon', unread ? 'bg-blush' : 'bg-cream')}>
+      <span aria-hidden="true" className={cn('grid h-8 w-8 shrink-0 place-items-center rounded-sm text-maroon', unread ? 'bg-blush' : 'bg-cream')}>
         <Icon className="h-4 w-4" strokeWidth={2} />
       </span>
       <span className="min-w-0 flex-1">
@@ -135,14 +135,14 @@ export const UpdatesSkeleton = () => (
 );
 
 export const UpdatesError = ({ onRetry }) => (
-  <p className="mb-0 rounded-[16px] bg-cream p-4 text-[14px] text-muted">
+  <p className="mb-0 rounded-md bg-cream p-4 text-[14px] text-muted">
     Couldn&apos;t load updates. <button type="button" onClick={onRetry} className="font-semibold text-maroon underline">Try again</button>
   </p>
 );
 
 // Empty: Pal (Bookings/Today mascot, decorative) and the one serif phrase here.
 export const UpdatesEmpty = () => (
-  <div className="flex flex-col items-center gap-2 rounded-[24px] bg-cream px-5 py-7 text-center">
+  <div className="flex flex-col items-center gap-2 rounded-xl bg-cream px-5 py-7 text-center">
     <img src="/about/mascot-pal.png" alt="" width="112" height="112" className="h-28 w-28 object-contain" />
     <p className="mb-0 font-display text-[21px] font-extrabold leading-tight tracking-[-0.03em] text-maroon">
       Nothing waiting. <span className="font-serif text-[23px] font-normal italic tracking-normal text-rose">Enjoy the quiet.</span>

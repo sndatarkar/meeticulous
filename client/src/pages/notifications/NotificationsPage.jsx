@@ -48,20 +48,20 @@ export default function NotificationsPage() {
       <EnablePushCard />
 
       {items.length > 0 && (
-        <section aria-labelledby="n-attention" className="rounded-[24px] bg-white p-4 lg:p-5">
+        <section aria-labelledby="n-attention" className="rounded-xl bg-white p-4 lg:p-5">
           <SectionTitle id="n-attention">Needs your attention</SectionTitle>
           <AttentionList items={items} onGo={navigate} />
         </section>
       )}
 
       {status === 'loading' && notifs.length === 0 ? (
-        <section className="rounded-[24px] bg-white p-4 lg:p-5"><UpdatesSkeleton /></section>
+        <section className="rounded-xl bg-white p-4 lg:p-5"><UpdatesSkeleton /></section>
       ) : status === 'error' && notifs.length === 0 ? (
         <UpdatesError onRetry={loadNotifs} />
       ) : notifs.length === 0 ? (
-        <section className="rounded-[24px] bg-white p-2 lg:p-3"><UpdatesEmpty /></section>
+        <section className="rounded-xl bg-white p-2 lg:p-3"><UpdatesEmpty /></section>
       ) : (
-        <section aria-label="Updates" className="rounded-[24px] bg-white p-2 lg:p-3">
+        <section aria-label="Updates" className="rounded-xl bg-white p-2 lg:p-3">
           <UpdateGroups groups={groups} onOpen={(x) => { markRead(x); if (x.link) navigate(x.link); }} />
         </section>
       )}
