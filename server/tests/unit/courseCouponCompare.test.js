@@ -29,7 +29,7 @@ const featureFlags = require('../../services/featureFlags');
 const couponService = require('../../services/couponService');
 const {
   createCourse, updateCourse, getCoursePublic, createCourseOrder, enrollFreeCourse,
-  verifyCoursePayment, materializeCoursePurchase, validateCourseCoupon,
+  verifyCoursePayment, materializeCoursePurchase, validateCourseCoupon, getHostCoursesPublic,
 } = require('../../controllers/courseController');
 
 const res = () => {
@@ -42,9 +42,17 @@ const user = { id: 'buyer-1', phone: '+919999900000' };
 const COURSE = { id: 'c1', title: 'T', price: 500, host_id: 'h1', is_active: true, delivery_mode: 'watch' };
 const COUPON = { id: 'cp1', code: 'SAVE20' };
 
+// rpc mock: claim_coupon_redemption answers from `claims` (true → claimed id, false → null).
+let claims;
+const rpcCalls = (name) => supabaseAdmin.rpc.mock.calls.filter((c) => c[0] === name);
 beforeEach(() => {
   jest.clearAllMocks();
   featureFlags.isFeatureEnabled.mockResolvedValue(true);
+  claims = [];
+  supabaseAdmin.rpc.mockImplementation(async (name, args) => {
+    if (name === 'claim_coupon_redemption') return { data: (claims.length ? claims.shift() : true) ? args.c_id : null, error: null };
+    return { data: null, error: null };
+  });
 });
 
 // courses.select().eq().single() -> course; purchases lookups -> `owned`; inserts captured.
@@ -153,6 +161,31 @@ describe('compare_price', () => {
   });
 });
 
+describe('getHostCoursesPublic compare_price', () => {
+  const wireList = (rowsFor) => supabaseAdmin.from.mockImplementation((table) => {
+    if (table === 'profiles') return { select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: { id: 'h1' } }) }) }) };
+    if (table === 'courses') return { select: (c) => ({ eq: () => ({ eq: async () => rowsFor(c) }) }) };
+    return { select: () => ({ eq: () => ({ data: [] }) }) }; // catalog order lookup
+  });
+
+  test('compare_price only when > price; missing column falls back', async () => {
+    const cols = [];
+    wireList((c) => { cols.push(c); return { data: [{ id: 'a', price: 500, compare_price: 800, course_lessons: [] }, { id: 'b', price: 500, compare_price: 300, course_lessons: [] }], error: null }; });
+    const r = res();
+    await getHostCoursesPublic({ params: { username: 'u' } }, r);
+    const rows = r.json.mock.calls[0][0];
+    expect(rows.find((x) => x.id === 'a').compare_price).toBe(800);
+    expect(rows.find((x) => x.id === 'b').compare_price).toBeNull();
+
+    const cols2 = [];
+    wireList((c) => { cols2.push(c); return c.includes('compare_price') ? { data: null, error: { message: 'column courses.compare_price does not exist' } } : { data: [{ id: 'a', price: 500, course_lessons: [] }], error: null }; });
+    const r2 = res();
+    await getHostCoursesPublic({ params: { username: 'u' } }, r2);
+    expect(cols2).toHaveLength(2);
+    expect(r2.json.mock.calls[0][0][0].compare_price).toBeNull();
+  });
+});
+
 describe('POST /courses/coupon/validate', () => {
   test('valid code -> { ok, discount, total, code }', async () => {
     wireCheckout(COURSE);
@@ -215,6 +248,16 @@ describe('create-order with a coupon', () => {
     expect(mockOrdersCreate).not.toHaveBeenCalled();
   });
 
+  test('a code leaving under ₹1 -> 400, no Razorpay order', async () => {
+    wireCheckout(COURSE);
+    couponService.validate.mockResolvedValue({ ok: true, coupon: COUPON, discount: 499.5 });
+    const r = res();
+    await createCourseOrder({ body: { course_id: 'c1', coupon_code: 'ALMOST' }, user }, r);
+    expect(r.status).toHaveBeenCalledWith(400);
+    expect(r.json).toHaveBeenCalledWith({ message: 'This code leaves less than ₹1 to pay' });
+    expect(mockOrdersCreate).not.toHaveBeenCalled();
+  });
+
   test('100% code -> 400 { free_with_code: true }, no Razorpay order', async () => {
     wireCheckout(COURSE);
     couponService.validate.mockResolvedValue({ ok: true, coupon: COUPON, discount: 500 });
@@ -234,8 +277,54 @@ describe('enroll-free with a coupon', () => {
     const r = res();
     await enrollFreeCourse({ body: { course_id: 'c1', coupon_code: 'FREE' }, user }, r);
     expect(inserts[0]).toMatchObject({ amount_paid: 0, coupon_id: 'cp1', discount_amount: 500, payment_status: 'paid' });
-    expect(couponService.redeem).toHaveBeenCalledTimes(1);
+    expect(rpcCalls('claim_coupon_redemption')).toEqual([['claim_coupon_redemption', { c_id: 'cp1' }]]);
+    expect(couponService.redeem).not.toHaveBeenCalled();
+    expect(r.json).toHaveBeenCalledWith({ course_id: 'c1' });
+  });
+
+  test('claim returns nothing -> 400 "This code has been fully used", no insert', async () => {
+    const inserts = [];
+    wireCheckout(COURSE, { inserts });
+    couponService.validate.mockResolvedValue({ ok: true, coupon: COUPON, discount: 500 });
+    claims = [false];
+    const r = res();
+    await enrollFreeCourse({ body: { course_id: 'c1', coupon_code: 'FREE' }, user }, r);
+    expect(r.status).toHaveBeenCalledWith(400);
+    expect(r.json).toHaveBeenCalledWith({ message: 'This code has been fully used' });
+    expect(inserts).toHaveLength(0);
+  });
+
+  test('concurrent enroll-free on a 1-use code: exactly one purchase', async () => {
+    const inserts = [];
+    wireCheckout(COURSE, { inserts });
+    couponService.validate.mockResolvedValue({ ok: true, coupon: COUPON, discount: 500 });
+    claims = [true, false, false];
+    const rs = [res(), res(), res()];
+    await Promise.all(rs.map((r, i) => enrollFreeCourse({ body: { course_id: 'c1', coupon_code: 'FREE' }, user: { id: `buyer-${i}` } }, r)));
+    expect(inserts).toHaveLength(1);
+    expect(rs.filter((r) => r.status.mock.calls.some((c) => c[0] === 400))).toHaveLength(2);
+  });
+
+  test('a failed insert gives the claim back', async () => {
+    wireCheckout(COURSE, { insertErrors: [{ message: 'connection reset' }] });
+    couponService.validate.mockResolvedValue({ ok: true, coupon: COUPON, discount: 500 });
+    const r = res();
+    await enrollFreeCourse({ body: { course_id: 'c1', coupon_code: 'FREE' }, user }, r);
+    expect(r.status).toHaveBeenCalledWith(500);
+    expect(rpcCalls('release_coupon_redemption')).toEqual([['release_coupon_redemption', { c_id: 'cp1' }]]);
+  });
+
+  test('claim RPC missing (v3.248 not applied) -> falls back to the legacy counter', async () => {
+    const inserts = [];
+    wireCheckout(COURSE, { inserts });
+    couponService.validate.mockResolvedValue({ ok: true, coupon: COUPON, discount: 500 });
+    supabaseAdmin.rpc.mockImplementation(async (name) => (name === 'claim_coupon_redemption'
+      ? { data: null, error: { message: 'Could not find the function public.claim_coupon_redemption(c_id) in the schema cache' } }
+      : { data: null, error: null }));
+    const r = res();
+    await enrollFreeCourse({ body: { course_id: 'c1', coupon_code: 'FREE' }, user }, r);
     expect(couponService.redeem).toHaveBeenCalledWith('cp1');
+    expect(inserts).toHaveLength(1);
     expect(r.json).toHaveBeenCalledWith({ course_id: 'c1' });
   });
 
@@ -247,7 +336,7 @@ describe('enroll-free with a coupon', () => {
     await enrollFreeCourse({ body: { course_id: 'c1', coupon_code: 'SAVE20' }, user }, r);
     expect(r.status).toHaveBeenCalledWith(400);
     expect(inserts).toHaveLength(0);
-    expect(couponService.redeem).not.toHaveBeenCalled();
+    expect(rpcCalls('claim_coupon_redemption')).toHaveLength(0);
   });
 
   test('coupon columns missing -> purchase still recorded without them', async () => {
@@ -281,8 +370,19 @@ describe('verify + materialize with a coupon', () => {
     await verifyCoursePayment({ body, user, ip: '1' }, r);
     expect(r.status).not.toHaveBeenCalled();
     expect(inserts[0]).toMatchObject({ amount_paid: 400, coupon_id: 'cp1', discount_amount: 100, commission_applied: 40 });
-    expect(couponService.redeem).toHaveBeenCalledTimes(1);
-    expect(couponService.redeem).toHaveBeenCalledWith('cp1');
+    expect(rpcCalls('claim_coupon_redemption')).toEqual([['claim_coupon_redemption', { c_id: 'cp1' }]]);
+  });
+
+  test('materialize grants access even when the claim finds the code used up', async () => {
+    const inserts = [];
+    wireVerify(inserts);
+    claims = [false];
+    const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
+    const out = await materializeCoursePurchase({ course: { id: 'c1', host_id: 'h1' }, notes: NOTES, orderId: 'order_1', paymentId: 'pay_1' });
+    expect(out.reused).toBe(false);
+    expect(inserts).toHaveLength(1);
+    expect(warn).toHaveBeenCalled();
+    warn.mockRestore();
   });
 
   test('rejects an order whose amount does not match the discounted total', async () => {
@@ -293,7 +393,7 @@ describe('verify + materialize with a coupon', () => {
     await verifyCoursePayment({ body, user, ip: '1' }, r);
     expect(r.status).toHaveBeenCalledWith(400);
     expect(inserts).toHaveLength(0);
-    expect(couponService.redeem).not.toHaveBeenCalled();
+    expect(rpcCalls('claim_coupon_redemption')).toHaveLength(0);
   });
 
   test('a reused (already materialized) order does not redeem again', async () => {
@@ -302,7 +402,7 @@ describe('verify + materialize with a coupon', () => {
     const out = await materializeCoursePurchase({ course: { id: 'c1', host_id: 'h1' }, notes: NOTES, orderId: 'order_1', paymentId: 'pay_1' });
     expect(out.reused).toBe(true);
     expect(inserts).toHaveLength(0);
-    expect(couponService.redeem).not.toHaveBeenCalled();
+    expect(rpcCalls('claim_coupon_redemption')).toHaveLength(0);
   });
 
   test('missing coupon columns -> retried without them, purchase kept', async () => {

@@ -50,6 +50,18 @@ const resolveCoupon = async (course, code) => {
   return { coupon: r.coupon, discount: r.discount };
 };
 
+// Atomic redemption (v3.248 claim_coupon_redemption): the limit check and the +1
+// are one UPDATE, so concurrent checkouts can't all use a 1-use code. Returns
+// true when claimed, false when the code is used up / expired / inactive.
+// RPC missing (v3.248 not applied) → the old unconditional counter.
+const MISSING_FN_RE = /Could not find the function|function .* does not exist/i;
+const claimCoupon = async (couponId) => {
+  const { data, error } = await supabaseAdmin.rpc('claim_coupon_redemption', { c_id: couponId });
+  if (error && MISSING_FN_RE.test(error.message || '')) { await couponService.redeem(couponId); return true; }
+  if (error) throw error;
+  return !!data;
+};
+
 // Delivery mode: 'watch' (in-app video) or 'online' (Drive folder shared after
 // payment). Returns { delivery_mode, access_url } or { error }.
 const normalizeDelivery = ({ delivery_mode, access_url }) => {
@@ -272,14 +284,17 @@ const getHostCoursesPublic = async (req, res) => {
     const { data: host } = await supabaseAdmin
       .from('profiles').select('id').eq('username', req.params.username).maybeSingle();
     if (!host) return res.status(404).json({ message: 'Host not found' });
-    const { data, error } = await supabaseAdmin.from('courses')
-      .select('id, title, description, price, thumbnail_url, slug, purchase_count, created_at, updated_at, course_lessons(id, title, sort_order)')
+    const list = (cols) => supabaseAdmin.from('courses')
+      .select(`${cols}id, title, description, price, thumbnail_url, slug, purchase_count, created_at, updated_at, course_lessons(id, title, sort_order)`)
       .eq('host_id', host.id).eq('is_active', true);
+    let { data, error } = await list('compare_price, ');
+    if (isMissingCompare(error)) ({ data, error } = await list('')); // v3.248 not applied yet
     if (error && isMissingTable(error)) return res.json([]);
     if (error) return safeError(res, error);
     // Lesson TITLES are public (the course page lists them); never video_url.
     const rows = (data || []).map(({ course_lessons: l, ...c }) => ({
       ...c,
+      compare_price: sanitizeCompare(c.compare_price, c.price),
       lesson_count: (l || []).length,
       lessons: [...(l || [])].sort((a, b) => (a.sort_order || 0) - (b.sort_order || 0)).map((x) => x.title).filter(Boolean),
     }));
@@ -402,6 +417,8 @@ const createCourseOrder = async (req, res) => {
     const payable = round2(price - discount);
     // A 100% code: no Razorpay order — the client calls enroll-free with the code.
     if (payable <= 0) return res.status(400).json({ message: 'This code makes the course free.', free_with_code: true });
+    // Razorpay's minimum order is ₹1; below that it would 500.
+    if (payable < 1) return res.status(400).json({ message: 'This code leaves less than ₹1 to pay' });
     const fee = 0;
     const gstOnFee = 0;
     const totalPaise = Math.round(payable * 100);
@@ -511,7 +528,15 @@ const materializeCoursePurchase = async ({ course, notes, orderId, paymentId }) 
     throw error;
   }
   await supabaseAdmin.rpc('increment_course_purchase_count', { row_id: course.id });
-  if (notes.coupon_id) couponService.redeem(notes.coupon_id); // first materialize only; best-effort counter
+  if (notes.coupon_id) { // first materialize only
+    // ponytail: the buyer already paid the discounted amount, so access is granted even
+    // when the claim finds the code used up mid-checkout — the code can overshoot its
+    // max_redemptions by the checkouts in flight. Closing it means claiming at
+    // create-order and releasing on abandoned orders.
+    try {
+      if (!(await claimCoupon(notes.coupon_id))) console.warn(`Course coupon ${notes.coupon_id} over its limit on paid order ${orderId}`);
+    } catch (e) { console.warn('Course coupon claim failed:', e.message); }
+  }
   return { reused: false, purchase };
 };
 
@@ -577,6 +602,8 @@ const enrollFreeCourse = async (req, res) => {
       if (r.error) return res.status(400).json({ message: r.error });
       if (round2(price - r.discount) !== 0) return res.status(400).json({ message: 'This course is not free' });
       coupon = r.coupon;
+      // Claim BEFORE the insert: a 100% code is only as good as its remaining uses.
+      if (!(await claimCoupon(coupon.id))) return res.status(400).json({ message: 'This code has been fully used' });
     }
 
     const row = {
@@ -596,9 +623,12 @@ const enrollFreeCourse = async (req, res) => {
       if (!isMissingCol(error)) break;
     }
     if (error?.code === '23505') return res.json({ course_id, already_owned: true }); // lost a double-click race
-    if (error) throw error;
+    if (error) {
+      // ponytail: best-effort give-back; if this also fails the code loses one use.
+      if (coupon) await supabaseAdmin.rpc('release_coupon_redemption', { c_id: coupon.id }).then(() => {}, () => {});
+      throw error;
+    }
     await supabaseAdmin.rpc('increment_course_purchase_count', { row_id: course_id });
-    if (coupon) couponService.redeem(coupon.id);
     auditLog('COURSE_ENROLLED_FREE', req.user.id, { course_id, coupon_id: coupon?.id || null });
     res.json({ course_id });
   } catch (error) { safeError(res, error); }
