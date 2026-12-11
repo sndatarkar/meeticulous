@@ -5,7 +5,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import toast from 'react-hot-toast';
-import { ArrowLeft, CalendarClock, FileText, Image as ImageIcon, Lock, Users } from 'lucide-react';
+import { ArrowLeft, ArrowUpCircle, CalendarClock, CreditCard, FileText, Image as ImageIcon, Lock, RefreshCw, ShieldCheck, Users, XCircle } from 'lucide-react';
 import { billingView, formatInr, normBilling } from '../../utils/membershipPricing';
 import { relTime } from '../../utils/relTime';
 import { BillingToggle, billingNote, dropsForTier } from './MembershipUi';
@@ -192,6 +192,26 @@ export default function MembershipDetail({ host, data, tier, tierSlug, services 
               </p>
             </>
           )}
+          {/* How paying, renewing and leaving work — facts of the Razorpay flow as built
+              (cancel at period end, prorated upgrades, past_due grace). */}
+          <div className="mp-howpay">
+            <h3 className="mp-howpay-h">{view.free ? 'Good to know' : 'Payments & cancelling'}</h3>
+            <ul>
+              {(view.free ? [
+                [ShieldCheck, 'No card or payment details needed.'],
+                [XCircle, 'Leave any time from Your memberships.'],
+                [ArrowUpCircle, 'Move up to a paid tier whenever you like.'],
+              ] : [
+                [CreditCard, 'Paid securely through Razorpay: UPI AutoPay, cards or net banking.'],
+                [RefreshCw, `Renews automatically every ${view.billing === 'yearly' ? 'year' : 'month'}; the next date is always in Your memberships.`],
+                [XCircle, "Cancel in one tap. You're not charged again, and access stays until the paid period ends."],
+                [ArrowUpCircle, 'Move up a tier any time and pay only the difference for the days left.'],
+                [ShieldCheck, 'If a payment fails, your access stays on for a short grace period while you fix it.'],
+              ]).map(([Icon, text]) => (
+                <li key={text}><Icon size={16} aria-hidden="true" /><span>{text}</span></li>
+              ))}
+            </ul>
+          </div>
         </aside>
       </div>
     </div>
