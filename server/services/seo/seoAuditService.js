@@ -25,8 +25,11 @@ async function latestCrawlId() {
 
 // Newest crawl + its score snapshot + open-issue counts by severity.
 async function latestOverview() {
-  const crawls = unwrap(await supabaseAdmin.from('seo_crawls').select('*').order('started_at', { ascending: false }).limit(1));
-  const crawl = (crawls && crawls[0]) || null;
+  // Newest FINISHED crawl, like every list view. A crawl a Render restart killed
+  // mid-run stays 'running' forever with no pages or snapshot, and reading that
+  // one left the dashboard blank (2026-12-12).
+  const crawls = unwrap(await supabaseAdmin.from('seo_crawls').select('*').order('started_at', { ascending: false }).limit(5));
+  const crawl = (crawls || []).find((c) => c.status === 'done') || (crawls && crawls[0]) || null;
   if (!crawl) return { crawl: null, scores: null, counts: {} };
 
   const snaps = unwrap(await supabaseAdmin.from('seo_score_snapshots').select('*').eq('crawl_id', crawl.id).order('taken_at', { ascending: false }).limit(1));
