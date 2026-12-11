@@ -70,14 +70,14 @@ async function loadHostTaxContext(hostId) {
  * @param {string} p.hostId
  * @param {number} p.grossInr          what the member paid (the tier price, or the
  *                                     prorated difference on an upgrade)
- * @param {number} [p.razorpayFeeInr]  actual gateway fee, host-borne. Razorpay's
+ * @param {number} [p.razorpayFeeInr]  actual gateway fee, platform-borne (all-in). Razorpay's
  *                                     `fee` INCLUDES its `tax`, so this is the total.
  * @param {number} [p.razorpayTaxInr]  GST on that fee (the part of it that is tax)
  */
 async function buildChargeSnapshot({ hostId, grossInr, razorpayFeeInr = 0, razorpayTaxInr = 0 }) {
   const cfg = await platformConfig.getConfig();
   // Stored the way bookings/products/courses store it: fee_actual EXCLUDES tax, so
-  // fee_actual + tax_actual is the gateway's whole cut. The payout subtracts the total.
+  // fee_actual + tax_actual is the gateway's whole cut, borne by Meeticulous (all-in).
   const feeTotal = round2(razorpayFeeInr);
   const tax = round2(Math.min(Number(razorpayTaxInr) || 0, feeTotal));
   const { host, hasPan } = await loadHostTaxContext(hostId);
@@ -106,6 +106,7 @@ async function buildChargeSnapshot({ hostId, grossInr, razorpayFeeInr = 0, razor
     razorpayFee: feeTotal,
     tdsRate,
     tcsRate,
+    allIn: true, // founder 2026-12-11: host gets price − commission; gateway + TDS/TCS are ours
   });
 
   return {
