@@ -1,0 +1,155 @@
+// Course page v2 buy card: the desktop sticky card (and, inline, the mobile card) plus
+// the mobile bottom bar. Mirrors ServiceDetail's BookingCard: the cover collapses
+// (`compact`) once the reader scrolls past the hero. Price is the course price as is:
+// courses carry no platform fee.
+import { useLayoutEffect, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
+import toast from 'react-hot-toast';
+import { Check, Link2, Share2, Play, ListVideo, FolderOpen, ArrowRight } from 'lucide-react';
+
+export const priceLabel = (price) => (Number(price) > 0 ? `₹${Number(price).toLocaleString('en-IN')}` : 'Free');
+const safeUrl = (u) => (/^https?:\/\//i.test(String(u || '')) ? u : null);
+
+const TRUST = {
+  watch: ['Watch on phone or laptop, at your pace', 'Yours for as long as it is on Meeticulous', 'Instant access after payment'],
+  online: ['Folder shared to your Google account', 'Open it any time from Your courses', 'Host notes and updates in one place'],
+};
+
+const shareLink = async (url, title) => {
+  if (navigator.share) {
+    try { await navigator.share({ url, title }); } catch { /* dismissed */ }
+    return;
+  }
+  copyLink(url);
+};
+const copyLink = (url) => {
+  navigator.clipboard?.writeText(url).then(() => toast.success('Link copied'), () => toast.error(url));
+};
+
+export default function CourseBuyCard({
+  course, online, parts, previewLesson, onPreview, onEnroll, onWatch,
+  content = null, shareUrl, compact = false, motionOK = true,
+}) {
+  const owned = !!content;
+  const free = !(Number(course.price) > 0);
+  const imgWrapRef = useRef(null);
+  const [imgH, setImgH] = useState(0);
+  // Reserve the cover height before paint so the collapse never jumps (ServiceDetail).
+  useLayoutEffect(() => {
+    if (imgWrapRef.current) setImgH(imgWrapRef.current.scrollHeight);
+  }, [course.thumbnail_url]);
+
+  const access = safeUrl(content?.access_url);
+
+  return (
+    <div className="sd-booking-card cd-card">
+      <div
+        ref={imgWrapRef}
+        aria-hidden={compact || undefined}
+        className="sd-booking-thumb-collapse"
+        style={{
+          maxHeight: compact ? 0 : (imgH || 240),
+          opacity: compact ? 0 : 1,
+          transform: compact ? 'translateY(-10px) scale(0.97)' : 'none',
+          transition: motionOK
+            ? 'max-height 460ms cubic-bezier(0.22,1,0.36,1), opacity 300ms ease, transform 460ms cubic-bezier(0.22,1,0.36,1)'
+            : 'none',
+        }}
+      >
+        <div className="sd-booking-thumb">
+          {course.thumbnail_url
+            ? <img src={course.thumbnail_url} alt={`${course.title} cover`} className="sd-booking-thumb-img" />
+            : <div className="cd-cover-ph" />}
+          <div className="sd-booking-thumb-pills">
+            <span className="sd-thumb-duration-pill">
+              {online ? <FolderOpen size={13} aria-hidden="true" /> : <ListVideo size={13} aria-hidden="true" />}
+              <span>{parts}</span>
+            </span>
+          </div>
+          {previewLesson && !owned && (
+            <button type="button" className="cd-preview" onClick={onPreview} tabIndex={compact ? -1 : undefined}>
+              <span className="cd-preview-disc"><Play size={24} fill="currentColor" aria-hidden="true" /></span>
+              <span className="cd-preview-label">Preview this course</span>
+            </button>
+          )}
+        </div>
+      </div>
+
+      <div className="sd-booking-body">
+        {owned ? (
+          <>
+            <p className="cd-owned"><Check size={18} aria-hidden="true" /> You own this course</p>
+            {online ? (
+              <>
+                {access ? (
+                  <div className="cd-ctas">
+                    <a href={access} target="_blank" rel="noopener noreferrer" className="mt-btn mt-btn--l mt-btn--block">
+                      Open the course folder <ArrowRight size={16} aria-hidden="true" />
+                    </a>
+                  </div>
+                ) : null}
+                <p className="cd-owned-line">
+                  {content.google_email ? `Shared with ${content.google_email}` : 'Buyers get this link after paying'}
+                </p>
+              </>
+            ) : (
+              <div className="cd-ctas">
+                <button type="button" onClick={onWatch} className="mt-btn mt-btn--l mt-btn--block">Start watching</button>
+              </div>
+            )}
+          </>
+        ) : (
+          <>
+            <div className="sd-price-value">{priceLabel(course.price)}</div>
+            <p className="cd-fee-note">No platform fee added</p>
+            <div className="cd-ctas">
+              <button type="button" onClick={onEnroll} className="mt-btn mt-btn--l mt-btn--block">
+                {free ? 'Get it free' : 'Enroll now'}
+              </button>
+              {previewLesson && (
+                <button type="button" onClick={onPreview} className="mt-btn mt-btn--secondary mt-btn--l mt-btn--block">
+                  Watch the free preview
+                </button>
+              )}
+            </div>
+            <p className="sd-policy-note">By enrolling, you agree to our <Link to="/terms">Guest Policies</Link>.</p>
+          </>
+        )}
+
+        <ul className="sd-trust-list">
+          {TRUST[online ? 'online' : 'watch'].map((t) => (
+            <li key={t}><span className="sd-trust-ico"><Check size={16} aria-hidden="true" /></span><span>{t}</span></li>
+          ))}
+        </ul>
+      </div>
+
+      <div className="cd-card-foot">
+        <button type="button" className="cd-iconbtn" aria-label="Copy link" onClick={() => copyLink(shareUrl)}>
+          <Link2 size={18} aria-hidden="true" />
+        </button>
+        <button type="button" className="cd-iconbtn" aria-label="Share" onClick={() => shareLink(shareUrl, course.title)}>
+          <Share2 size={18} aria-hidden="true" />
+        </button>
+      </div>
+    </div>
+  );
+}
+
+// Mobile bottom bar (< lg): price + Enroll, hidden while the inline card is on screen.
+export function CourseMobileBar({ course, hidden, onEnroll }) {
+  const free = !(Number(course.price) > 0);
+  return (
+    <div
+      aria-hidden={hidden || undefined}
+      className={`sd-floating-bar${hidden ? ' is-hidden' : ''} lg:hidden fixed bottom-0 inset-x-0 z-40 flex items-center gap-3 border-t border-[color:var(--border-1)] bg-[color:var(--bg-surface)] px-4 py-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))]`}
+    >
+      <div className="min-w-0 flex-1">
+        <div className="font-display text-xl font-extrabold leading-none text-ink">{priceLabel(course.price)}</div>
+        <p className="mt-1 text-xs text-[color:var(--fg-2)]">No platform fee added</p>
+      </div>
+      <button type="button" onClick={onEnroll} tabIndex={hidden ? -1 : undefined} className="mt-btn flex-shrink-0">
+        {free ? 'Get it free' : 'Enroll now'}
+      </button>
+    </div>
+  );
+}
