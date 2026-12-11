@@ -205,3 +205,9 @@
 .mpass-foot--price .odo span { font: inherit; letter-spacing: inherit; color: inherit; }
 .mpass .mpass-foot--price { justify-content: flex-start; }
 .host-profile .mpass-top .mp-toggle button[aria-pressed='true'] { background: var(--pass-pill-fg); color: var(--pass-pill-bg); }
+
+/* Checkout: no rule across the pass (it cut through the mascot). */
+.mpass .mpass-foot--price { border-top: 0; }
+.mpass-host--link { color: inherit; text-decoration: none; position: relative; z-index: 3; }
+.mpass-host--link:hover .mpass-hostname { text-decoration: underline; text-underline-offset: 3px; }
+.mpass-host--link:focus-visible { outline: 3px solid var(--mt-rose); outline-offset: 2px; border-radius: var(--radius-input); }

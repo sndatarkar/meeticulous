@@ -603,3 +603,5 @@ a.mp2-list-row:hover { color: var(--mt-maroon); }
 /* Checkout v3: 50 / 50. */
 .mp-checkout { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
 @media (max-width: 767px) { .mp-checkout { grid-template-columns: 1fr; } }
+
+.mp-rows .mp-was { margin-right: var(--space-2); color: var(--fg-3); font-weight: 600; text-decoration-thickness: 1.5px; }
