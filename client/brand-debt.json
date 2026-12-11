@@ -492,10 +492,6 @@
     "shadow": 5,
     "rawErrorToast": 1
   },
-  "pages/CoursePage.jsx": {
-    "offPalette": 14,
-    "rawErrorToast": 1
-  },
   "pages/CustomerBookings.jsx": {
     "radius": 5
   },
