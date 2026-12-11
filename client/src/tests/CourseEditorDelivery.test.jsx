@@ -64,15 +64,30 @@ describe('CourseEditor delivery', () => {
     const body = createCourse.mock.calls[0][0];
     expect(body.delivery_mode).toBe('watch');
     expect(body.lessons[0]).toMatchObject({ title: 'Intro', video_url: 'https://youtu.be/a', is_preview: true });
+  });
 
-    createCourse.mockClear();
+  it('online payload carries delivery_mode and access_url', async () => {
+    createCourse.mockResolvedValue({ data: {} });
+    renderAt('/dashboard/course/add-new');
+    fireEvent.change(await screen.findByLabelText('Title'), { target: { value: 'Reels' } });
     fireEvent.click(screen.getByRole('tab', { name: /Online access/ }));
+    fireEvent.change(screen.getByLabelText('Part 1 title'), { target: { value: 'Intro' } });
     fireEvent.change(screen.getByLabelText('Folder link'), { target: { value: 'https://drive.google.com/drive/folders/abc' } });
     fireEvent.submit(document.getElementById('course-form'));
     await waitFor(() => expect(createCourse).toHaveBeenCalled());
     expect(createCourse.mock.calls[0][0]).toMatchObject({
       delivery_mode: 'online', access_url: 'https://drive.google.com/drive/folders/abc',
     });
+  });
+
+  it('a failed buyers fetch shows an error with retry, not "No buyers yet."', async () => {
+    getMyCourses.mockResolvedValue({ data: [{ id: 'c1', title: 'R', price: 0, delivery_mode: 'online', access_url: 'https://x.y', course_lessons: [] }] });
+    getCourseBuyers.mockRejectedValueOnce(new Error('boom')).mockResolvedValueOnce({ data: [] });
+    renderAt('/dashboard/course/edit/c1');
+    expect(await screen.findByText(/couldn't load your buyers/i)).toBeTruthy();
+    expect(screen.queryByText('No buyers yet.')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: /try again|retry/i }));
+    expect(await screen.findByText('No buyers yet.')).toBeTruthy();
   });
 
   it('edit + online lists buyers to share with', async () => {
