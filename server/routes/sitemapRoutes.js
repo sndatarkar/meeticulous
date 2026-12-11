@@ -16,5 +16,6 @@ router.get(/^\/sitemap-services(?:-(\d+))?\.xml$/, ctrl.sitemapServices);
 router.get('/sitemap-professions.xml', ctrl.sitemapProfessions);
 router.get('/sitemap-blog.xml', ctrl.sitemapBlog);
 router.get('/sitemap-community.xml', ctrl.sitemapCommunity);
+router.get('/sitemap-lists.xml', ctrl.sitemapLists);
 
 module.exports = router;

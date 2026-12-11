@@ -26,6 +26,11 @@ router.get('/community/p/:slug', community.renderPost);
 router.use('/community', community.renderNotFound);
 
 // GET /prerender/:username — host profile meta shell
+// /prerender/lists/<slug> — weekly "Best X in Y" lists. MUST stay above /:username.
+router.get('/lists', require('../controllers/prerenderLists').renderIndex);
+router.get('/lists/:slug', require('../controllers/prerenderLists').renderList);
+router.use('/lists', (req, res) => res.status(404).send('Not found'));
+
 router.get('/:username', renderProfileMeta);
 
 // GET /prerender/:username/products|courses|membership — profile tab meta shell.

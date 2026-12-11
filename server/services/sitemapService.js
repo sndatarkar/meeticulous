@@ -469,6 +469,21 @@ const fetchBlogs = async () => {
 // Active spaces + indexable visible items, minus banned authors (a ban doesn't recompute
 // is_indexable, so it is filtered here at query time). [] while the `community` flag is off
 // (a flag read failure counts as off) or before the community tables exist.
+// Weekly lists (/lists/<slug>): only indexable ones (>= 5 ranked hosts), only while the
+// `leaderboard` flag is on. Rebuilt every Sunday by services/weeklyMaintenance.js.
+const fetchLists = async () => {
+  if (!(await isFeatureEnabled('leaderboard').catch(() => false))) return [];
+  try { return await require('./lists/listSnapshots').indexableLists(); } catch (_) { return []; }
+};
+const listEntries = (rows, siteUrl) => {
+  const site = trimSlash(siteUrl);
+  if (!(rows || []).length) return [];
+  return [
+    { loc: `${site}/lists`, changefreq: 'weekly', priority: '0.5' },
+    ...rows.map((r) => ({ loc: `${site}/lists/${r.slug}`, lastmod: toLastmod(r.updated_at), changefreq: 'weekly', priority: '0.6' })),
+  ];
+};
+
 const fetchCommunity = async () => {
   if (!(await isFeatureEnabled('community').catch(() => false))) return [];
   try {
@@ -497,7 +512,7 @@ const fetchCommunity = async () => {
 
 module.exports = {
   // pure
-  trimSlash, hostUrl, serviceUrl, toLastmod, STATIC_ROUTES, staticEntries, hostEntries, hostTabEntries, catalogItemEntries, serviceEntries, professionEntries, blogEntries, communityEntries,
+  trimSlash, hostUrl, serviceUrl, toLastmod, STATIC_ROUTES, staticEntries, hostEntries, hostTabEntries, catalogItemEntries, serviceEntries, professionEntries, blogEntries, communityEntries, listEntries,
   // db
-  fetchHosts, fetchHostTabs, fetchCatalogItems, fetchServices, fetchProfessions, fetchBlogs, fetchCommunity,
+  fetchHosts, fetchHostTabs, fetchCatalogItems, fetchServices, fetchProfessions, fetchBlogs, fetchCommunity, fetchLists,
 };

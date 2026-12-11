@@ -54,6 +54,7 @@ const PERMISSIONS = [
   // Sales CRM (leads pipeline, timeline, sends, sequences)
   'leads.view', 'leads.manage',
   'badges.manage', 'announcements.manage',
+  'karma.view', 'karma.manage',
   // Content
   'cms.manage', 'seo.manage',
   // Support
