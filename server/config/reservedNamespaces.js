@@ -30,6 +30,7 @@ const ROUTES = [
   'solutions', 'compare', // SEO discovery hubs — client /solutions + /compare routes
   'appointment-booking-software', // SEO landing — client /appointment-booking-software route
   'sitemap', 'robots', 'health', 'manifest', 'favicon', 'get-in-touch',
+  'report-a-bug', // public bug report form — client /report-a-bug route
   'agent-tithi', // Tithi's public profile — client /agent-tithi route
   'agents', // full-screen agents territory page — client /agents route
 ];

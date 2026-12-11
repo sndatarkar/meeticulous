@@ -14,7 +14,7 @@ export const RESERVED_FIRST_SEGMENTS = [
   'solutions', 'compare',
   // Legal document set — see components/common/LegalLayout.jsx POLICIES.
   'guest-terms', 'host-agreement', 'host-fees',
-  'contact', 'get-in-touch', 'enterprise', 'earnings-calculator', 'how-it-works',
+  'contact', 'get-in-touch', 'report-a-bug', 'enterprise', 'earnings-calculator', 'how-it-works',
   'tools', // free calculators hub (pages/tools/*): /tools, /tools/no-show-cost-calculator, /tools/gst-calculator
   'glossary', // booking & scheduling glossary (pages/Glossary.jsx + /glossary/:slug)
   'templates', // message & policy templates hub (pages/TemplatesIndex.jsx)

@@ -77,7 +77,13 @@ async function payableBookings(hostId) {
  */
 async function driveBooking(booking, { actorId = null } = {}) {
   if (!booking.razorpay_transfer_id || booking.transfer_status === 'failed') {
-    const created = await createHeldTransferForBooking(booking);
+    // The transfer is made against the booking's own payment for the host's share.
+    // Without these two the call skipped silently ('no_payout_due'), so this admin
+    // lever could only release transfers that already existed.
+    const created = await createHeldTransferForBooking(booking, {
+      paymentId: booking.razorpay_payment_id,
+      vendorAmount: booking.vendor_amount,
+    });
     if (!created.ok) return { bookingId: booking.id, ok: false, reason: created.error || created.skipped };
     booking = { ...booking, razorpay_transfer_id: created.transferId, transfer_status: created.status };
   }

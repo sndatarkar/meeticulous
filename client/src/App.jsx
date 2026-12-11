@@ -1,7 +1,8 @@
 import { Suspense, useState, useMemo, useEffect } from 'react';
 import { Routes, Route, useLocation, useParams, Navigate, Outlet } from 'react-router-dom';
 import ChromeContext from './context/ChromeContext';
-import toast, { Toaster } from 'react-hot-toast';
+import toast from 'react-hot-toast';
+import BrandToaster from './components/common/BrandToaster';
 import Navbar from './components/common/Navbar';
 import Footer from './components/common/Footer';
 import PageGuides, { GUIDES_IN_PAGE } from './components/common/PageGuides';
@@ -70,6 +71,7 @@ const HelpDocs       = lazy(() => import('./pages/HelpDocs'));
 const HelpDoc        = lazy(() => import('./pages/HelpDoc'));
 const Support        = lazy(() => import('./pages/Support'));
 const Contact        = lazy(() => import('./pages/Contact'));
+const ReportBug      = lazy(() => import('./pages/ReportBug'));
 const Privacy        = lazy(() => import('./pages/Privacy'));
 const Terms          = lazy(() => import('./pages/Terms'));
 const Refund         = lazy(() => import('./pages/Refund'));
@@ -731,7 +733,7 @@ function App() {
     <ChromeContext.Provider value={chromeValue}>
       <ScrollToTop />
       <ForHeroFit />
-      <Toaster position="top-right" />
+      <BrandToaster />
       {/* Boundary wraps the whole chrome, not just <Routes>: a throw in Navbar,
           ConsentBanner or AnalyticsBridge is ABOVE the route content and would
           otherwise unmount the entire tree into a blank white screen. resetKey
@@ -1132,6 +1134,7 @@ function App() {
           <Route path="/support" element={<Support />} />
           <Route path="/contact" element={<Contact />} />
           <Route path="/get-in-touch" element={<Contact />} />
+          <Route path="/report-a-bug" element={<ReportBug />} />
           <Route path="/enterprise" element={<Enterprise />} />
           <Route path="/how-it-works" element={<HowItWorks />} />
           {/* Tithi's public profile (Chief of Staff) — linked from her community author chip. */}
