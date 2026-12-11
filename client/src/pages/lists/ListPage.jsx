@@ -67,7 +67,7 @@ function HostCard({ h, visit, i }) {
         </dl>
 
         <div className="ls-chips">
-          <span className="ls-chip">{h.level?.name} · {h.karma.toLocaleString('en-IN')} karma</span>
+          <span className="ls-chip">{h.level?.name}</span>
           {(h.badges || []).map((b) => (
             <span key={b.slug} className="ls-chip ls-chip--ink" title={b.name} aria-label={b.name}>
               <Medallion badge={{ ...b, earned: true }} size={16} sparkles={0} /> {ICON_SAYS_IT.has(b.slug) ? 'Verified' : b.name}
