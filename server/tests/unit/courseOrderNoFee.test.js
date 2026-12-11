@@ -5,7 +5,12 @@
  */
 jest.mock('../../config/supabase', () => ({ supabaseAdmin: { from: jest.fn() } }));
 jest.mock('../../services/planService', () => ({ hostRate: jest.fn().mockResolvedValue(7) }));
-jest.mock('../../services/platformConfig', () => ({ getConfig: jest.fn().mockResolvedValue({ platformFee: 10, gstRate: 0.18 }) }));
+// Withholding rates zeroed so these fixtures assert commission / gateway only
+// (withholding is covered in courseCapturePayout.test.js).
+jest.mock('../../services/platformConfig', () => ({ getConfig: jest.fn().mockResolvedValue({ platformFee: 10, gstRate: 0.18, tdsRate: 0, tdsRateNoPan: 0, tcsRate: 0 }) }));
+jest.mock('../../services/featureFlags', () => ({ isFeatureEnabled: async () => true }));
+jest.mock('../../services/ledger/postingService', () => ({ postSafe: async () => null }));
+jest.mock('../../services/routeAutoPayoutService', () => ({ createHeldTransferForSale: async () => ({}) }));
 const mockOrdersCreate = jest.fn().mockResolvedValue({ id: 'order_1', amount: 99900, currency: 'INR' });
 jest.mock('../../services/razorpayConfig', () => ({
   getClient: async () => ({ orders: { create: mockOrdersCreate } }),
@@ -14,6 +19,12 @@ jest.mock('../../services/razorpayConfig', () => ({
 jest.mock('../../utils/logger', () => ({ auditLog: jest.fn(), securityLog: jest.fn() }));
 
 const { supabaseAdmin } = require('../../config/supabase');
+// Any read (existing-purchase lookup, host tax context) finds nothing.
+const readChain = () => {
+  const c = { maybeSingle: async () => ({ data: null }) };
+  for (const m of ['eq', 'limit', 'not']) c[m] = () => c;
+  return c;
+};
 const { createCourseOrder, materializeCoursePurchase } = require('../../controllers/courseController');
 
 test('₹999 course → order for exactly ₹999, fee and GST recorded as 0', async () => {
@@ -38,7 +49,7 @@ test('course purchase snapshots commission at the checkout rate (₹999 at 12% �
   let inserted;
   supabaseAdmin.rpc = jest.fn().mockResolvedValue({});
   supabaseAdmin.from.mockImplementation(() => ({
-    select: () => ({ eq: () => ({ limit: () => ({ maybeSingle: async () => ({ data: null }) }) }) }),
+    select: () => readChain(),
     insert: (row) => { inserted = row; return { select: () => ({ single: async () => ({ data: { id: 'cp1', ...row } }) }) }; },
   }));
   await materializeCoursePurchase({
@@ -56,7 +67,7 @@ test('course purchase snapshots vendor_amount = price − commission − gateway
   let inserted;
   supabaseAdmin.rpc = jest.fn().mockResolvedValue({});
   supabaseAdmin.from.mockImplementation(() => ({
-    select: () => ({ eq: () => ({ limit: () => ({ maybeSingle: async () => ({ data: null }) }) }) }),
+    select: () => readChain(),
     insert: (row) => { inserted = row; return { select: () => ({ single: async () => ({ data: { id: 'cp1', ...row } }) }) }; },
   }));
   const razorpayConfig = require('../../services/razorpayConfig');
@@ -74,7 +85,7 @@ test('pre-v3.246 DB: vendor_amount columns missing → base row still inserted (
   const inserts = [];
   supabaseAdmin.rpc = jest.fn().mockResolvedValue({});
   supabaseAdmin.from.mockImplementation(() => ({
-    select: () => ({ eq: () => ({ limit: () => ({ maybeSingle: async () => ({ data: null }) }) }) }),
+    select: () => readChain(),
     insert: (row) => {
       inserts.push(row);
       const err = 'vendor_amount' in row ? { message: "Could not find the 'vendor_amount' column" } : null;
