@@ -125,9 +125,9 @@ describe('monthly band helper', () => {
 });
 
 describe('product / course / membership sales', () => {
-  it('Starter keeps 86% and Pro 94% of goods (commission + ~2% gateway)', () => {
+  it('Starter keeps 88% and Pro 94% of goods (all-in: no gateway, no withholding)', () => {
     const [free, pro] = resultsFor(1000, 0, 'annual', 10000);
-    expect(free.goodsAnnual).toBe(10000 * 0.86 * 12);
+    expect(free.goodsAnnual).toBe(10000 * 0.88 * 12);
     expect(pro.goodsAnnual).toBe(10000 * 0.94 * 12);
   });
   it('goods move the winner toward Pro', () => {
