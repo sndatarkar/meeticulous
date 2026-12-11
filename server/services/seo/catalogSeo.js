@@ -225,7 +225,7 @@ const productMeta = ({ product = {}, host = {} } = {}) => {
     title: firstFit([`${t} — ${capFirst(type)} by ${name}`, `${t} — ${name}`, t]),
     description: fitDescription({
       head: [`${capFirst(type)} by ${name}.`],
-      flex: product.description,
+      flex: product.short_description || product.description,
       tail: free ? 'Free, instant download.' : `${inr(product.price)}, instant download.`,
       fillers: [
         free ? 'Verify with a one-time code to get it.' : ['Pay securely with UPI, card or wallet.', 'UPI, card or wallet.'],

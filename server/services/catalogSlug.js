@@ -36,4 +36,42 @@ async function resolveCatalogItem(table, hostId, key, cols) {
   return { data: null, error: null };
 }
 
-module.exports = { resolveCatalogItem, UUID_RE };
+async function loadProductSeoExtras(hostId, productId) {
+  const out = { reviews: [], avgRating: 0, reviewCount: 0, moreProducts: [] };
+  if (!productId) return out;
+  try {
+    const [revRes, moreRes] = await Promise.all([
+      supabaseAdmin
+        .from('reviews')
+        .select('rating, comment, created_at')
+        .eq('product_id', productId)
+        .or('is_hidden.is.null,is_hidden.eq.false')
+        .order('created_at', { ascending: false })
+        .limit(10),
+      hostId
+        ? supabaseAdmin
+            .from('products')
+            .select('title, slug, type, price')
+            .eq('host_id', hostId)
+            .eq('is_active', true)
+            .neq('id', productId)
+            .not('slug', 'is', null)
+            .limit(4)
+        : Promise.resolve({ data: [] }),
+    ]);
+    if (!revRes.error && Array.isArray(revRes.data) && revRes.data.length > 0) {
+      out.reviews = revRes.data;
+      out.reviewCount = revRes.data.length;
+      const sum = revRes.data.reduce((s, r) => s + (Number(r.rating) || 0), 0);
+      out.avgRating = Number((sum / out.reviewCount).toFixed(1));
+    }
+    if (!moreRes.error && Array.isArray(moreRes.data)) {
+      out.moreProducts = moreRes.data;
+    }
+  } catch (_) {
+    // Fail-soft before v3.256 migration
+  }
+  return out;
+}
+
+module.exports = { resolveCatalogItem, loadProductSeoExtras, UUID_RE };
