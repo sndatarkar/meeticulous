@@ -13,34 +13,51 @@ const razorpayConfig = require('./razorpayConfig');
 const { planStillExists, createSubscription, cancelSubscription } = require('./razorpaySubscriptions');
 const membershipNotify = require('./community/membershipNotify');
 const membershipCharges = require('./membershipCharges');
+const { normCadence, tierPriceFor, cycleDays } = require('../lib/membershipCadence');
 
 const unixToIso = (s) => (s ? new Date(s * 1000).toISOString() : null);
 
-// Ensure a monthly Razorpay Plan for a paid tier; cache the id on the tier row.
-async function ensureTierPlan(tier) {
-  if (tier.razorpay_plan_id_monthly) {
-    if ((await planStillExists(tier.razorpay_plan_id_monthly)) !== false) return tier.razorpay_plan_id_monthly;
-    await supabaseAdmin.from('community_membership_tiers').update({ razorpay_plan_id_monthly: null }).eq('id', tier.id);
+const PLAN_COL = { monthly: 'razorpay_plan_id_monthly', annual: 'razorpay_plan_id_annual' };
+
+// Ensure a Razorpay Plan for (paid tier, cadence); cache the id on the tier row.
+// Yearly (v3.247) uses price_inr_yearly and its own plan column.
+async function ensureTierPlan(tier, cadence = 'monthly') {
+  const c = normCadence(cadence) || 'monthly';
+  const col = PLAN_COL[c];
+  if (tier[col]) {
+    if ((await planStillExists(tier[col])) !== false) return tier[col];
+    await supabaseAdmin.from('community_membership_tiers').update({ [col]: null }).eq('id', tier.id);
   }
-  const amount = Math.round(Number(tier.price_inr) * 100); // paise; host price is the member charge
-  if (!(amount > 0)) throw new Error('tier has no price');
+  const amount = Math.round((tierPriceFor(tier, c) || 0) * 100); // paise; host price is the member charge
+  if (!(amount > 0)) throw new Error(`tier has no ${c} price`);
   const razorpay = await razorpayConfig.getClient();
   const plan = await razorpay.plans.create({
-    period: 'monthly', interval: 1,
-    item: { name: `Membership — ${tier.name}`, amount, currency: 'INR' },
-    notes: { kind: 'membership', tier_id: tier.id },
+    period: c === 'annual' ? 'yearly' : 'monthly', interval: 1,
+    item: { name: `Membership — ${tier.name}${c === 'annual' ? ' (yearly)' : ''}`, amount, currency: 'INR' },
+    notes: { kind: 'membership', tier_id: tier.id, cadence: c },
   });
-  await supabaseAdmin.from('community_membership_tiers').update({ razorpay_plan_id_monthly: plan.id }).eq('id', tier.id);
+  await supabaseAdmin.from('community_membership_tiers').update({ [col]: plan.id }).eq('id', tier.id);
   return plan.id;
 }
 
+// ponytail: schema-fallback for v3.247 — until billing_cadence exists, a write is
+// retried without it so the webhook never fails a charge over a missing column.
+const MISSING_COL_RE = /column .* does not exist|Could not find the '.*' column/i;
+const withoutCadence = async (run, row) => {
+  const first = await run(row);
+  if (!first.error || !MISSING_COL_RE.test(first.error.message || '')) return first;
+  const { billing_cadence, ...slim } = row; // eslint-disable-line no-unused-vars
+  return run(slim);
+};
+
 // Create the Razorpay subscription for a member joining a paid tier. notes carry
 // everything the webhook needs to grant entitlement (no pre-inserted DB row).
-async function startPaidSubscription({ tier, memberId, hostId }) {
-  const planId = await ensureTierPlan(tier);
+async function startPaidSubscription({ tier, memberId, hostId, cadence = 'monthly' }) {
+  const c = normCadence(cadence) || 'monthly';
+  const planId = await ensureTierPlan(tier, c);
   const sub = await createSubscription({
-    planId, cadence: 'monthly',
-    notes: { kind: 'membership', tier_id: tier.id, host_id: hostId, member_id: memberId },
+    planId, cadence: c,
+    notes: { kind: 'membership', tier_id: tier.id, host_id: hostId, member_id: memberId, cadence: c },
   });
   return sub;
 }
@@ -52,8 +69,9 @@ async function activateFromSubscription({ rzpSub, rzpPayment = null }) {
   if (notes.kind !== 'membership' || !notes.member_id || !notes.host_id || !notes.tier_id) {
     return { activated: false, reason: 'missing membership notes' };
   }
+  const cadence = normCadence(notes.cadence) || 'monthly';
   const periodEnd = unixToIso(rzpSub.current_end)
-    || new Date(Date.now() + 30 * 24 * 3600 * 1000).toISOString();
+    || new Date(Date.now() + cycleDays(cadence) * 24 * 3600 * 1000).toISOString();
   const nowIso = new Date().toISOString();
 
   const { data: existing, error: selErr } = await supabaseAdmin
@@ -67,24 +85,27 @@ async function activateFromSubscription({ rzpSub, rzpPayment = null }) {
   // is recoverable, where entitlement with no record is money we cannot pay out.
   await membershipCharges.recordSubscriptionCharge({ rzpSub, rzpPayment, subscriptionRow: existing });
 
+  const subs = () => supabaseAdmin.from('community_membership_subscriptions');
   if (existing) {
-    const { error } = await supabaseAdmin.from('community_membership_subscriptions')
-      .update({ status: 'active', tier_id: notes.tier_id, current_period_end: periodEnd, updated_at: nowIso })
-      .eq('id', existing.id);
+    const { error } = await withoutCadence((row) => subs().update(row).eq('id', existing.id),
+      { status: 'active', tier_id: notes.tier_id, current_period_end: periodEnd, updated_at: nowIso, billing_cadence: cadence });
     if (error) throw error;
     membershipNotify.renewed({ memberId: notes.member_id }); // existing row re-charged = renewal
   } else {
-    const { error } = await supabaseAdmin.from('community_membership_subscriptions').insert({
+    const { error } = await withoutCadence((row) => subs().insert(row), {
       member_id: notes.member_id, host_id: notes.host_id, tier_id: notes.tier_id,
       status: 'active', razorpay_subscription_id: rzpSub.id, current_period_end: periodEnd,
+      billing_cadence: cadence,
     });
     // A free-tier row for the same (member,host) blocks the partial unique index. Upgrade it:
     // flip the existing current row onto this paid subscription.
     if (error) {
       if (error.code === '23505') {
-        const { error: upErr } = await supabaseAdmin.from('community_membership_subscriptions')
-          .update({ tier_id: notes.tier_id, status: 'active', razorpay_subscription_id: rzpSub.id, current_period_end: periodEnd, updated_at: nowIso })
-          .eq('member_id', notes.member_id).eq('host_id', notes.host_id).in('status', ['active', 'past_due']);
+        const { error: upErr } = await withoutCadence(
+          (row) => subs().update(row)
+            .eq('member_id', notes.member_id).eq('host_id', notes.host_id).in('status', ['active', 'past_due']),
+          { tier_id: notes.tier_id, status: 'active', razorpay_subscription_id: rzpSub.id, current_period_end: periodEnd, updated_at: nowIso, billing_cadence: cadence },
+        );
         if (upErr) throw upErr;
       } else throw error;
     }
@@ -99,7 +120,7 @@ async function activateFromSubscription({ rzpSub, rzpPayment = null }) {
 // period would have ended — so no day is billed twice.
 
 /** One-time order for the prorated difference. notes carry everything verify needs. */
-async function createUpgradeOrder({ tier, current, memberId, hostId, quote }) {
+async function createUpgradeOrder({ tier, current, memberId, hostId, quote, cadence = 'monthly' }) {
   const razorpay = await razorpayConfig.getClient();
   return razorpay.orders.create({
     amount: Math.round(quote.dueNowInr * 100),
@@ -110,6 +131,7 @@ async function createUpgradeOrder({ tier, current, memberId, hostId, quote }) {
       member_id: memberId, host_id: hostId,
       tier_id: tier.id, from_tier_id: current.tier_id,
       due_now_inr: quote.dueNowInr, credit_inr: quote.creditInr,
+      cadence: normCadence(cadence) || 'monthly',
     },
   });
 }
@@ -133,7 +155,8 @@ async function applyUpgrade({ notes, current, tier, orderId = null, paymentId = 
     notes, orderId, paymentId, amountInr: Number(notes.due_now_inr) || 0, subscriptionRow: current,
   });
 
-  const planId = await ensureTierPlan(tier);
+  const cadence = normCadence(notes.cadence) || 'monthly';
+  const planId = await ensureTierPlan(tier, cadence);
   const periodEndMs = current.current_period_end ? new Date(current.current_period_end).getTime() : 0;
   // Razorpay rejects a start_at that is not comfortably in the future; if the paid
   // period has already run out there is nothing left to defer past, so bill from now.
@@ -142,13 +165,14 @@ async function applyUpgrade({ notes, current, tier, orderId = null, paymentId = 
     : undefined;
 
   const newSub = await createSubscription({
-    planId, cadence: 'monthly', startAt,
-    notes: { kind: 'membership', tier_id: tier.id, host_id: notes.host_id, member_id: notes.member_id },
+    planId, cadence, startAt,
+    notes: { kind: 'membership', tier_id: tier.id, host_id: notes.host_id, member_id: notes.member_id, cadence },
   });
 
   const { error } = await supabaseAdmin.from('community_membership_subscriptions')
     .update({
       tier_id: tier.id, status: 'active', razorpay_subscription_id: newSub.id,
+      ...(current.billing_cadence !== undefined ? { billing_cadence: cadence } : {}),
       updated_at: new Date().toISOString(),
     })
     .eq('id', current.id);

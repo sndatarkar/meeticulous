@@ -123,3 +123,55 @@ describe('setPublished guard', () => {
     expect(res.body.message).toMatch(/at least one tier/);
   });
 });
+
+// v3.247 yearly billing: a paid tier may carry a yearly price; it must beat 12
+// monthly charges. Changing a price drops the cached Razorpay plan for that cadence,
+// or new joiners would keep paying the old amount.
+describe('tier yearly price', () => {
+  test('addTier stores a valid yearly price', async () => {
+    mockScenario.maybeSingle = { id: 'prog1' };
+    mockScenario.rows = [];
+    const res = mkRes();
+    await ctl.addTier({ user: { id: 'h' }, body: { name: 'Inner', type: 'paid', price_inr: 599, price_inr_yearly: 5750 } }, res);
+    expect(res.statusCode).toBe(201);
+    expect(mockCalls.inserted.row).toMatchObject({ price_inr: 599, price_inr_yearly: 5750 });
+  });
+  test('addTier refuses a yearly price at or above 12 months', async () => {
+    mockScenario.maybeSingle = { id: 'prog1' };
+    mockScenario.rows = [];
+    const res = mkRes();
+    await ctl.addTier({ user: { id: 'h' }, body: { name: 'Inner', type: 'paid', price_inr: 599, price_inr_yearly: 7188 } }, res);
+    expect(res.statusCode).toBe(400);
+    expect(mockCalls.inserted).toBeNull();
+  });
+  test('a free tier never stores a yearly price', async () => {
+    mockScenario.maybeSingle = { id: 'prog1' };
+    mockScenario.rows = [];
+    await ctl.addTier({ user: { id: 'h' }, body: { name: 'Free', type: 'free', price_inr_yearly: 999 } }, mkRes());
+    expect(mockCalls.inserted.row.price_inr_yearly).toBeNull();
+  });
+  test('updateTier validates yearly against the stored monthly price', async () => {
+    mockScenario.maybeSingle = { id: 't1', type: 'paid', price_inr: 599, program: { host_id: 'h' } };
+    const res = mkRes();
+    await ctl.updateTier({ user: { id: 'h' }, params: { id: 't1' }, body: { price_inr_yearly: 8000 } }, res);
+    expect(res.statusCode).toBe(400);
+  });
+  test('updateTier clears the yearly price with null', async () => {
+    mockScenario.maybeSingle = { id: 't1', type: 'paid', price_inr: 599, program: { host_id: 'h' } };
+    mockScenario.single = { id: 't1' };
+    await ctl.updateTier({ user: { id: 'h' }, params: { id: 't1' }, body: { price_inr_yearly: null } }, mkRes());
+    expect(mockCalls.writes[0]).toMatchObject({ price_inr_yearly: null, razorpay_plan_id_annual: null });
+  });
+  test('a changed monthly price drops the cached monthly plan', async () => {
+    mockScenario.maybeSingle = { id: 't1', type: 'paid', price_inr: 599, program: { host_id: 'h' } };
+    mockScenario.single = { id: 't1' };
+    await ctl.updateTier({ user: { id: 'h' }, params: { id: 't1' }, body: { price_inr: 699 } }, mkRes());
+    expect(mockCalls.writes[0]).toMatchObject({ price_inr: 699, razorpay_plan_id_monthly: null });
+  });
+  test('an unchanged monthly price keeps the cached plan', async () => {
+    mockScenario.maybeSingle = { id: 't1', type: 'paid', price_inr: 599, program: { host_id: 'h' } };
+    mockScenario.single = { id: 't1' };
+    await ctl.updateTier({ user: { id: 'h' }, params: { id: 't1' }, body: { price_inr: 599, name: 'X' } }, mkRes());
+    expect(mockCalls.writes[0]).not.toHaveProperty('razorpay_plan_id_monthly');
+  });
+});

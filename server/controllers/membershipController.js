@@ -12,6 +12,7 @@ const membershipNotify = require('../services/community/membershipNotify');
 const { verifySignature } = require('../utils/razorpaySignature');
 const { auditLog, securityLog } = require('../utils/logger');
 const { quoteUpgrade, isUpgrade } = require('../lib/membershipProration');
+const { normCadence, tierPriceFor, cycleDays, yearlyPriceError } = require('../lib/membershipCadence');
 
 const MAX_TIERS = 3;
 
@@ -20,6 +21,7 @@ const MAX_PAID_TIERS = 2;
 
 const publicTier = (t) => ({
   id: t.id, name: t.name, type: t.type, price_inr: t.price_inr,
+  price_inr_yearly: t.type === 'paid' ? (t.price_inr_yearly || null) : null,
   billing_period: t.billing_period, perks: Array.isArray(t.perks) ? t.perks : [],
   cover_url: t.cover_url || null, description: t.description || null,
 });
@@ -35,7 +37,9 @@ const isUniqueViolation = (err) => err && (err.code === '23505' || /duplicate ke
 // ponytail: schema-fallback for v3.228 (tier cover_url + description). Until it is
 // applied, PostgREST rejects the unknown columns; the write is retried without
 // them, so a tier still saves (just without cover/description).
-const TIER_V228_COLS = ['cover_url', 'description'];
+// v3.247 (yearly price + annual plan id) rides the same retry: a tier still saves
+// monthly-only until the column exists.
+const TIER_V228_COLS = ['cover_url', 'description', 'price_inr_yearly', 'razorpay_plan_id_annual'];
 const MISSING_COL_RE = /column .* does not exist|Could not find the '.*' column/i;
 const writeTier = async (run, row) => {
   const first = await run(row);
@@ -112,6 +116,9 @@ const addTier = async (req, res) => {
     if (!['free', 'paid'].includes(type)) return res.status(400).json({ message: 'type must be free or paid' });
     const price = type === 'paid' ? Math.round(Number(price_inr)) : null;
     if (type === 'paid' && !(price > 0)) return res.status(400).json({ message: 'paid tier needs a price' });
+    const yearly = type === 'paid' ? req.body.price_inr_yearly : null;
+    const yearlyErr = yearlyPriceError(yearly, price);
+    if (yearlyErr) return res.status(400).json({ message: yearlyErr });
 
     // Caps: <=3 tiers per program, of which <=2 paid (so a 3rd must be the free one).
     // The one-free-tier rule is the uq_membership_free_tier index (handled below).
@@ -125,7 +132,8 @@ const addTier = async (req, res) => {
 
     const { data, error } = await writeTier((row) => supabaseAdmin.from('community_membership_tiers').insert(row).select().single(), {
       program_id: programId, name: String(name).slice(0, 80), type,
-      price_inr: price, perks: sanitizePerks(perks), position: count, status: 'draft',
+      price_inr: price, price_inr_yearly: yearly == null || yearly === '' ? null : Number(yearly),
+      perks: sanitizePerks(perks), position: count, status: 'draft',
       cover_url: cleanUrl(cover_url), description: cleanDescription(description),
     });
     if (error) {
@@ -137,25 +145,36 @@ const addTier = async (req, res) => {
   } catch (error) { safeError(res, error); }
 };
 
-// Guard a tier write to a tier the caller owns; returns the tier's program_id or null.
+// Guard a tier write to a tier the caller owns; returns the tier row or null.
 const ownedTier = async (hostId, tierId) => {
   const { data } = await supabaseAdmin
     .from('community_membership_tiers')
-    .select('id, program:community_membership_programs!inner(host_id)')
+    .select('id, type, price_inr, program:community_membership_programs!inner(host_id)')
     .eq('id', tierId).maybeSingle();
-  return data && data.program?.host_id === hostId ? data.id : null;
+  return data && data.program?.host_id === hostId ? data : null;
 };
 
 // ── PUT /api/memberships/tiers/:id ────────────────────────────
 const updateTier = async (req, res) => {
   try {
-    if (!(await ownedTier(req.user.id, req.params.id))) return res.status(404).json({ message: 'Tier not found.' });
+    const owned = await ownedTier(req.user.id, req.params.id);
+    if (!owned) return res.status(404).json({ message: 'Tier not found.' });
     const { name, price_inr, perks, status, cover_url, description } = req.body;
     const patch = {};
     if (cover_url !== undefined) patch.cover_url = cleanUrl(cover_url);
     if (description !== undefined) patch.description = cleanDescription(description);
     if (name != null) patch.name = String(name).slice(0, 80);
     if (price_inr != null) patch.price_inr = Math.round(Number(price_inr)) || null; // only meaningful for paid
+    // A cached Razorpay plan carries its amount, so a new price needs a new plan —
+    // otherwise new joiners keep paying the old one.
+    if ('price_inr' in patch && patch.price_inr !== owned.price_inr) patch.razorpay_plan_id_monthly = null;
+    if (owned.type === 'paid' && req.body.price_inr_yearly !== undefined) {
+      const y = req.body.price_inr_yearly;
+      const err = yearlyPriceError(y, patch.price_inr ?? owned.price_inr);
+      if (err) return res.status(400).json({ message: err });
+      patch.price_inr_yearly = y == null || y === '' ? null : Number(y);
+      patch.razorpay_plan_id_annual = null;
+    }
     if (perks != null) patch.perks = sanitizePerks(perks);
     if (status && ['draft', 'live'].includes(status)) patch.status = status;
     if (!Object.keys(patch).length) return res.status(400).json({ message: 'nothing to update' });
@@ -295,7 +314,7 @@ const loadJoinablePaidTier = async (req, res, tierId) => {
   if (!tierId) { res.status(400).json({ message: 'tier_id is required' }); return null; }
   const { data: tier, error } = await supabaseAdmin
     .from('community_membership_tiers')
-    .select('id, name, type, status, price_inr, razorpay_plan_id_monthly, program:community_membership_programs!inner(host_id, status)')
+    .select('*, program:community_membership_programs!inner(host_id, status)')
     .eq('id', tierId).maybeSingle();
   if (error) {
     if (isMissingTable(error)) res.status(503).json({ message: 'Memberships are not available yet.' });
@@ -314,7 +333,7 @@ const loadJoinablePaidTier = async (req, res, tierId) => {
 const loadCurrentMembership = async (memberId, hostId) => {
   const { data } = await supabaseAdmin
     .from('community_membership_subscriptions')
-    .select('id, tier_id, status, current_period_end, razorpay_subscription_id, tier:community_membership_tiers(id, name, type, price_inr)')
+    .select('*, tier:community_membership_tiers(*)')
     .eq('member_id', memberId).eq('host_id', hostId).in('status', ['active', 'past_due']).maybeSingle();
   return data || null;
 };
@@ -332,8 +351,12 @@ const loadCurrentMembership = async (memberId, hostId) => {
 //                 period they already paid for instead of losing it mid-cycle.
 const createPaidSubscription = async (req, res) => {
   try {
+    const cadence = normCadence(req.body?.cadence);
+    if (!cadence) return res.status(400).json({ message: 'cadence must be monthly or yearly' });
     const tier = await loadJoinablePaidTier(req, res, req.body?.tier_id);
     if (!tier) return;
+    const price = tierPriceFor(tier, cadence);
+    if (!price) return res.status(400).json({ message: 'Yearly billing is not offered on this tier.' });
     const hostId = tier.program.host_id;
 
     const current = await loadCurrentMembership(req.user.id, hostId);
@@ -341,8 +364,17 @@ const createPaidSubscription = async (req, res) => {
       if (current.tier_id === tier.id) {
         return res.status(409).json({ message: 'You are already on this tier.' });
       }
-      const currentPrice = Number(current.tier?.price_inr) || 0;
-      if (!isUpgrade(currentPrice, tier.price_inr)) {
+      const heldCadence = normCadence(current.billing_cadence) || 'monthly';
+      const currentPrice = tierPriceFor(current.tier, heldCadence) || 0;
+      // ponytail: no cross-cadence upgrade — proration across a 30- and a 365-day cycle
+      // needs its own rules. Members switch by cancelling (kept to period end) and rejoining.
+      if (current.razorpay_subscription_id && currentPrice > 0 && heldCadence !== cadence) {
+        return res.status(400).json({
+          message: `You pay ${heldCadence === 'annual' ? 'yearly' : 'monthly'} today. To switch billing cycle, cancel your current membership first — it stays active until the end of the period you have paid for.`,
+          cadence_switch: true,
+        });
+      }
+      if (!isUpgrade(currentPrice, price)) {
         return res.status(400).json({
           message: 'To move to a lower tier, cancel your current membership first — it stays active until the end of the period you have paid for.',
           downgrade: true,
@@ -351,14 +383,15 @@ const createPaidSubscription = async (req, res) => {
       if (current.razorpay_subscription_id) {
         const quote = quoteUpgrade({
           currentPriceInr: currentPrice,
-          newPriceInr: tier.price_inr,
+          newPriceInr: price,
           periodEndIso: current.current_period_end,
+          cycleDays: cycleDays(cadence),
         });
         const order = await billing.createUpgradeOrder({
-          tier, current, memberId: req.user.id, hostId, quote,
+          tier, current, memberId: req.user.id, hostId, quote, cadence,
         });
         return res.status(201).json({
-          upgrade: true,
+          upgrade: true, cadence, price_inr: price,
           razorpay_order_id: order.id, amount: order.amount, currency: order.currency,
           key: await razorpayConfig.getKeyId(),
           from_tier: { id: current.tier_id, name: current.tier?.name || null, price_inr: currentPrice },
@@ -368,8 +401,8 @@ const createPaidSubscription = async (req, res) => {
       // free → paid falls through: no credit to apply, no old mandate to cancel.
     }
 
-    const sub = await billing.startPaidSubscription({ tier, memberId: req.user.id, hostId });
-    res.status(201).json({ subscription_id: sub.id, key: await razorpayConfig.getKeyId() });
+    const sub = await billing.startPaidSubscription({ tier, memberId: req.user.id, hostId, cadence });
+    res.status(201).json({ subscription_id: sub.id, key: await razorpayConfig.getKeyId(), cadence, price_inr: price });
   } catch (error) { safeError(res, error); }
 };
 
@@ -413,7 +446,7 @@ const verifyUpgrade = async (req, res) => {
 
     const { data: tier } = await supabaseAdmin
       .from('community_membership_tiers')
-      .select('id, name, type, status, price_inr, razorpay_plan_id_monthly')
+      .select('*')
       .eq('id', notes.tier_id).maybeSingle();
     if (!tier || tier.type !== 'paid') return res.status(400).json({ message: 'Tier is no longer available.' });
 
