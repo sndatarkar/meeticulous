@@ -45,7 +45,8 @@ const copyLink = (url) => {
 export default function CourseBuyCard({
   course, online, parts, previewLesson, onPreview, onEnroll, onWatch,
   content = null, isHost = false, shareUrl, compact = false, motionOK = true,
-  end = false, // end-of-page mobile variant: title up top, no secondary preview button / policy note
+  end = false, // end-of-page mobile variant: title + endMeta up top, price + CTA pinned to the bottom, no secondary preview button / policy note
+  endMeta = null, // host / rating / updated / parts block, end variant only
 }) {
   const owned = !!content;
   const free = !(Number(course.price) > 0);
@@ -58,43 +59,9 @@ export default function CourseBuyCard({
 
   const access = safeUrl(content?.access_url);
 
-  return (
-    <div className={`sd-booking-card cd-card${end ? ' cd-card--end' : ''}`}>
-      <div
-        ref={imgWrapRef}
-        aria-hidden={compact || undefined}
-        className="sd-booking-thumb-collapse"
-        style={{
-          maxHeight: compact ? 0 : (imgH || 240),
-          opacity: compact ? 0 : 1,
-          transform: compact ? 'translateY(-10px) scale(0.97)' : 'none',
-          transition: motionOK
-            ? 'max-height 460ms cubic-bezier(0.22,1,0.36,1), opacity 300ms ease, transform 460ms cubic-bezier(0.22,1,0.36,1)'
-            : 'none',
-        }}
-      >
-        <div className="sd-booking-thumb">
-          {course.thumbnail_url
-            ? <img src={course.thumbnail_url} alt={`${course.title} cover`} className="sd-booking-thumb-img" />
-            : <div className="cd-cover-ph" />}
-          <div className="sd-booking-thumb-pills">
-            <span className="sd-thumb-duration-pill">
-              {online ? <FolderOpen size={13} aria-hidden="true" /> : <ListVideo size={13} aria-hidden="true" />}
-              <span>{parts}</span>
-            </span>
-          </div>
-          {previewLesson && !owned && (
-            <button type="button" className="cd-preview" onClick={onPreview} tabIndex={compact ? -1 : undefined}>
-              <span className="cd-preview-disc"><Play size={24} fill="currentColor" aria-hidden="true" /></span>
-              <span className="cd-preview-label">Preview this course</span>
-            </button>
-          )}
-        </div>
-      </div>
-
-      <div className="sd-booking-body">
-        {end && <h2 className="cd-end-title">{course.title}</h2>}
-        {owned ? (
+  const buy = (
+    <>
+      {owned ? (
           <>
             <p className="cd-owned"><Check size={18} aria-hidden="true" /> You own this course</p>
             {online ? (
@@ -136,6 +103,47 @@ export default function CourseBuyCard({
             {!end && <p className="sd-policy-note">By enrolling, you agree to our <Link to="/terms">Guest Policies</Link>.</p>}
           </>
         )}
+    </>
+  );
+
+  return (
+    <div className={`sd-booking-card cd-card${end ? ' cd-card--end' : ''}`}>
+      <div
+        ref={imgWrapRef}
+        aria-hidden={compact || undefined}
+        className="sd-booking-thumb-collapse"
+        style={{
+          maxHeight: compact ? 0 : (imgH || 240),
+          opacity: compact ? 0 : 1,
+          transform: compact ? 'translateY(-10px) scale(0.97)' : 'none',
+          transition: motionOK
+            ? 'max-height 460ms cubic-bezier(0.22,1,0.36,1), opacity 300ms ease, transform 460ms cubic-bezier(0.22,1,0.36,1)'
+            : 'none',
+        }}
+      >
+        <div className="sd-booking-thumb">
+          {course.thumbnail_url
+            ? <img src={course.thumbnail_url} alt={`${course.title} cover`} className="sd-booking-thumb-img" />
+            : <div className="cd-cover-ph" />}
+          <div className="sd-booking-thumb-pills">
+            <span className="sd-thumb-duration-pill">
+              {online ? <FolderOpen size={13} aria-hidden="true" /> : <ListVideo size={13} aria-hidden="true" />}
+              <span>{parts}</span>
+            </span>
+          </div>
+          {previewLesson && !owned && (
+            <button type="button" className="cd-preview" onClick={onPreview} tabIndex={compact ? -1 : undefined}>
+              <span className="cd-preview-disc"><Play size={24} fill="currentColor" aria-hidden="true" /></span>
+              <span className="cd-preview-label">Preview this course</span>
+            </button>
+          )}
+        </div>
+      </div>
+
+      <div className="sd-booking-body">
+        {end && <h2 className="cd-end-title">{course.title}</h2>}
+        {end && endMeta}
+        {!end && buy}
 
         <ul className="sd-trust-list">
           {TRUST[online ? 'online' : 'watch'].map((t) => (
@@ -143,6 +151,8 @@ export default function CourseBuyCard({
           ))}
         </ul>
       </div>
+
+      {end && <div className="sd-booking-body cd-end-buy">{buy}</div>}
 
       <div className="cd-card-foot">
         <button type="button" className="cd-iconbtn" aria-label="Copy link" onClick={() => copyLink(shareUrl)}>

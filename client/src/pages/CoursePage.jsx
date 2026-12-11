@@ -166,8 +166,25 @@ const CoursePage = () => {
   const showPlayer = () => playerRef.current?.scrollIntoView?.({ behavior: motionOK ? "smooth" : "auto", block: "start" });
   const play = (i) => { setActive(i); showPlayer(); };
 
+  // End-of-page mobile card only: who made it, how it is rated, when it was updated, what is in it.
+  const endMeta = (
+    <>
+      <div className="cd-end-host">
+        <Avatar host={host} />
+        <Link to={`/${username}`}>{host.name}</Link>
+        {host.is_verified === true && <span role="img" aria-label="Verified host" className="sd-host-verified-ico"><MtVerifiedIcon size={16} /></span>}
+      </div>
+      <p className="cd-end-rating"><strong>0.0/5</strong> · No ratings yet</p>
+      <div className="cd-end-meta">
+        {updated && <span><CalendarDays size={16} aria-hidden="true" /><time dateTime={course.updated_at}>{updated}</time></span>}
+        <span><ListVideo size={16} aria-hidden="true" />{parts}</span>
+        <span><MonitorPlay size={16} aria-hidden="true" />{mode.label}</span>
+      </div>
+    </>
+  );
+
   const card = (compact, end = false) => (
-    <CourseBuyCard end={end}
+    <CourseBuyCard end={end} endMeta={end ? endMeta : null}
       course={course} online={online} parts={parts} previewLesson={previewLesson}
       onPreview={() => openPreview()} onEnroll={enroll} onWatch={showPlayer}
       content={content} isHost={!!user?.id && user.id === course.host_id} shareUrl={shareUrl} compact={compact} motionOK={motionOK}

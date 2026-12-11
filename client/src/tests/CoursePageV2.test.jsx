@@ -2,7 +2,7 @@
  * Course page v2 (service-detail shell): learner proof, no ratings, Enroll → checkout,
  * preview only for is_preview lessons, delivery-mode strip, no emoji anywhere.
  */
-import { render, screen, waitFor, fireEvent, act } from '@testing-library/react';
+import { render, screen, waitFor, fireEvent, act, within } from '@testing-library/react';
 import { vi } from 'vitest';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
 
@@ -62,10 +62,11 @@ test('shows "New" under 10 learners and "64 learners" at 64', async () => {
 test('ratings cell reads "0.0/5" over "No ratings yet", no other rating number', async () => {
   const { container } = renderAt(course({ purchase_count: 64 }));
   await ready();
-  expect(screen.getByText('No ratings yet')).toBeTruthy();
-  expect(screen.getByText('0.0/5')).toBeTruthy();
+  const strip = container.querySelector('.cd-strip');
+  expect(within(strip).getByText('No ratings yet')).toBeTruthy();
+  expect(within(strip).getByText('0.0/5')).toBeTruthy();
   expect(container.querySelector('.cd-slim-pill').textContent).toBe('New course');
-  expect(document.body.textContent.replace('0.0/5', '')).not.toMatch(/\b[0-5]\.\d\b/);
+  expect(document.body.textContent.replaceAll('0.0/5', '')).not.toMatch(/\b[0-5]\.\d\b/);
   expect(document.body.textContent).not.toMatch(/rating(s)? \(/i);
 });
 
@@ -184,6 +185,14 @@ test('mobile end card: full buy card after the last section, Enroll links to che
   expect(end.textContent).toMatch(/33% off/);
   expect(end.querySelector('[aria-label="Copy link"]')).toBeTruthy();
   expect(end.querySelectorAll('.sd-trust-list li').length).toBe(3);
+  expect(end.textContent).toMatch(/0\.0\/5/);
+  expect(end.textContent).toMatch(/Updated/);
+  expect(end.textContent).toMatch(/\d+ parts?/);
+  expect(end.querySelector('.cd-end-host a').getAttribute('href')).toBe('/jane');
+  // price + Enroll sit together in the bottom group, after the trust list
+  const buyGroup = end.querySelector('.cd-end-buy');
+  expect(buyGroup.textContent).toMatch(/₹999/);
+  expect(end.querySelector('.sd-trust-list').compareDocumentPosition(buyGroup)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
   fireEvent.click(end.querySelector('.cd-ctas button'));
   expect(screen.getByTestId('where').textContent).toBe('/jane/courses/ux-101/checkout');
 });
