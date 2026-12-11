@@ -2,6 +2,8 @@
 import { describe, expect, it } from 'vitest';
 import { SETTINGS_GROUPS, SETTINGS_ROWS, kycWord, rowById } from '../pages/settings/settingsModel';
 import { groupByDay } from '../pages/notifications/NotificationsPage';
+import { iconForType } from '../components/common/NotificationParts';
+import { Bell, CalendarCheck2, CalendarClock, CalendarX2, IndianRupee, ShieldCheck } from 'lucide-react';
 
 describe('settings model', () => {
   it('keeps the old URLs for Account, Plan and Verification', () => {
@@ -50,5 +52,17 @@ describe('notifications grouped by day', () => {
 
   it('puts undated items under "Earlier"', () => {
     expect(groupByDay([{ id: 'x' }])[0].label).toBe('Earlier');
+  });
+});
+
+describe('notification type chip', () => {
+  it('maps in_app_notifications.type to its icon, specific booking kinds first', () => {
+    expect(iconForType('BOOKING_CANCELLED')).toBe(CalendarX2);
+    expect(iconForType('BOOKING_RESCHEDULED')).toBe(CalendarClock);
+    expect(iconForType('BOOKING_NEW')).toBe(CalendarCheck2);
+    expect(iconForType('PAYOUT_SENT')).toBe(IndianRupee);
+    expect(iconForType('KYC_APPROVED')).toBe(ShieldCheck);
+    expect(iconForType('SOMETHING_NEW')).toBe(Bell);
+    expect(iconForType(undefined)).toBe(Bell);
   });
 });
