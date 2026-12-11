@@ -21,6 +21,7 @@ import { SITE_URL, courseMeta, courseGraphJsonLd, coursePath, catalogRobots } fr
 import { catalogFaqs, catalogSections } from "../utils/profileFaqs";
 import "../styles/service-detail-upgrade.css";
 import "../styles/course-detail.css";
+import { toEmbedUrl } from "../utils/embedUrl";
 
 // Only http(s) links are safe to embed / open.
 const safeUrl = (u) => (/^https?:\/\//i.test(String(u || "")) ? u : null);
@@ -248,7 +249,7 @@ const CoursePage = () => {
             <div ref={playerRef} className="cd-player scroll-mt-32">
               <div className="cd-frame">
                 {safeUrl(current?.video_url)
-                  ? <iframe title={current.title} src={safeUrl(current.video_url)} allow="accelerometer; autoplay; encrypted-media; picture-in-picture" allowFullScreen />
+                  ? <iframe title={current.title} src={toEmbedUrl(safeUrl(current.video_url))} allow="accelerometer; autoplay; encrypted-media; picture-in-picture" allowFullScreen />
                   : <span>No video for this part yet</span>}
               </div>
               <div className="cd-player-body">
@@ -273,7 +274,7 @@ const CoursePage = () => {
       {preview && (
         <Dialog title={preview.title} onClose={() => setPreview(null)}>
           <div className="cd-dialog-frame">
-            <iframe title={preview.title} src={safeUrl(preview.video_url)} allow="accelerometer; autoplay; encrypted-media; picture-in-picture" allowFullScreen />
+            <iframe title={preview.title} src={toEmbedUrl(safeUrl(preview.video_url))} allow="accelerometer; autoplay; encrypted-media; picture-in-picture" allowFullScreen />
           </div>
         </Dialog>
       )}

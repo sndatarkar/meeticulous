@@ -417,7 +417,9 @@ const materializeCoursePurchase = async ({ course, notes, orderId, paymentId }) 
   // v3.231 commission) drops that column group — the access grant never waits on them.
   const withGoogle = { ...fullRow, buyer_google_email: notes.google_email || null };
   let purchase; let error;
-  for (const attempt of [withGoogle, fullRow, row]) {
+  // v3.231 missing alone: keep the google email, drop only commission.
+  const googleOnly = { ...row, buyer_google_email: notes.google_email || null };
+  for (const attempt of [withGoogle, googleOnly, fullRow, row]) {
     ({ data: purchase, error } = await supabaseAdmin.from('course_purchases').insert(attempt).select().single());
     if (!isMissingCol(error)) break;
   }
