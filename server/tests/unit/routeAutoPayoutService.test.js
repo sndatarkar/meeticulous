@@ -292,6 +292,25 @@ describe('handleBookingTransferWebhook', () => {
     expect(merged()).toMatchObject({ transfer_status: 'processed' });
   });
 
+  // Razorpay sends transfer.processed when a HELD transfer EXECUTES (money parked in
+  // the linked account, settlement on hold) — at capture, not at release. Treating
+  // that as "paid" posted SETTLEMENT and told the host "Payout sent" days early, and
+  // a refund inside the hold then reversed a transfer the books called paid.
+  test('processed while still on hold → nothing finalised, row stays pending', async () => {
+    state.bookingRow = { id: 'bk-1', host_id: 'host-1', vendor_amount: 9.28, razorpay_transfer_id: 'trf_1', transfer_status: 'pending' };
+    const res = await svc.handleBookingTransferWebhook({ id: 'trf_1', status: 'processed', on_hold: true, on_hold_until: 2000000000 });
+    expect(res).toEqual({ handled: true, reason: 'still_on_hold' });
+    expect(post).not.toHaveBeenCalled();
+    expect(merged().transfer_status).toBeUndefined();
+  });
+
+  test('processed with the hold lifted → finalises', async () => {
+    state.bookingRow = { id: 'bk-1', host_id: 'host-1', vendor_amount: 9.28, razorpay_transfer_id: 'trf_1', transfer_status: 'pending' };
+    const res = await svc.handleBookingTransferWebhook({ id: 'trf_1', status: 'processed', on_hold: false });
+    expect(res).toEqual({ handled: true });
+    expect(post).toHaveBeenCalledWith(expect.objectContaining({ sourceType: 'SETTLEMENT', sourceId: 'bk-1' }));
+  });
+
   test('reversed → records status, no ledger', async () => {
     state.bookingRow = { id: 'bk-1', host_id: 'host-1', vendor_amount: 9.28, razorpay_transfer_id: 'trf_1', transfer_status: 'pending' };
     const res = await svc.handleBookingTransferWebhook({ id: 'trf_1', status: 'reversed', error: { description: 'refunded' } });
