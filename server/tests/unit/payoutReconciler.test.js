@@ -237,3 +237,11 @@ test('live: a stuck transfer that released on a CANCELLED booking is flagged for
   expect(routeAuto.finalizeReleasedTransfer).not.toHaveBeenCalled();
   expect(adminAlert).toHaveBeenCalled();
 });
+
+test('seeded demo bookings (pay_demo…) are never candidates (no transfer, no host emails)', async () => {
+  platformConfig.getConfig.mockResolvedValue({ payoutReconcilerMode: 'live' });
+  setReads({ owed: [owedBooking({ razorpay_payment_id: 'pay_demo_42' })] });
+  const r = await reconcile();
+  expect(r.candidates).toBe(0);
+  expect(isPayoutEligible).not.toHaveBeenCalled();
+});

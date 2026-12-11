@@ -13,6 +13,7 @@
 'use strict';
 
 const { supabaseAdmin } = require('../config/supabase');
+const { isDemoPayment } = require('../lib/demoPayment');
 
 const round2 = (n) => Math.round((Number(n) || 0) * 100) / 100;
 
@@ -35,7 +36,7 @@ async function fetchAll(build) {
 // withdrawable like a matured booking. Anything not 'paid' is never owed.
 const productAmount = (pr) => Math.max(0, Number(pr.vendor_amount) || 0);
 function productBucket(pr, cutoff) {
-  if (pr.payment_status !== 'paid') return null;
+  if (pr.payment_status !== 'paid' || isDemoPayment(pr.razorpay_payment_id)) return null;
   const soldMs = pr.created_at ? new Date(pr.created_at).getTime() : NaN;
   return Number.isFinite(soldMs) && soldMs <= cutoff ? 'matured' : 'clearing';
 }
@@ -53,7 +54,7 @@ async function computeSettlementBalance(hostId, clearingDays, nowMs = Date.now()
 
   const { data: bookings, error: bErr } = await fetchAll(() => supabaseAdmin
     .from('bookings')
-    .select('vendor_amount, settlement_status, completed_at, payment_status, transfer_status')
+    .select('vendor_amount, settlement_status, completed_at, payment_status, transfer_status, razorpay_payment_id')
     .eq('host_id', hostId)
     .order('id'));
   if (bErr) throw new Error(`settlementService: bookings query failed: ${bErr.message}`);
@@ -63,6 +64,7 @@ async function computeSettlementBalance(hostId, clearingDays, nowMs = Date.now()
     // Clamp to ≥0: vendor_amount is a payout share and must never be negative.
     // A negative value (only reachable via a corrupted booking row) would silently
     // suppress a host's real matured balance, so treat it as 0 defensively.
+    if (isDemoPayment(b.razorpay_payment_id)) continue; // seeded demo money is never owed
     const amt = Math.max(0, Number(b.vendor_amount) || 0);
     const ss = b.settlement_status;
     if (ss === 'cancelled' || ss === 'not_eligible' || b.payment_status === 'refunded') continue;
@@ -106,7 +108,7 @@ async function computeSettlementBalance(hostId, clearingDays, nowMs = Date.now()
   // is owed (never lets a host withdraw money that isn't theirs).
   const { data: products, error: prErr } = await fetchAll(() => supabaseAdmin
     .from('product_purchases')
-    .select('vendor_amount, payment_status, created_at')
+    .select('vendor_amount, payment_status, created_at, razorpay_payment_id')
     .eq('host_id', hostId)
     .eq('payment_status', 'paid')
     .order('id'));
@@ -164,7 +166,7 @@ async function computeAllSettlementBalances(clearingDays, nowMs = Date.now()) {
 
   const { data: bookings, error: bErr } = await fetchAll(() => supabaseAdmin
     .from('bookings')
-    .select('host_id, vendor_amount, settlement_status, completed_at, payment_status, transfer_status')
+    .select('host_id, vendor_amount, settlement_status, completed_at, payment_status, transfer_status, razorpay_payment_id')
     .not('host_id', 'is', null)
     .order('id'));
   if (bErr) throw new Error(`settlementService: bookings query failed: ${bErr.message}`);
@@ -189,7 +191,7 @@ async function computeAllSettlementBalances(clearingDays, nowMs = Date.now()) {
   // Digital product sales, per host (see single-host variant). Fail-soft.
   const { data: products, error: prErr } = await fetchAll(() => supabaseAdmin
     .from('product_purchases')
-    .select('host_id, vendor_amount, payment_status, created_at')
+    .select('host_id, vendor_amount, payment_status, created_at, razorpay_payment_id')
     .eq('payment_status', 'paid')
     .not('host_id', 'is', null)
     .order('id'));
@@ -204,6 +206,7 @@ async function computeAllSettlementBalances(clearingDays, nowMs = Date.now()) {
   };
 
   for (const bk of bookings || []) {
+    if (isDemoPayment(bk.razorpay_payment_id)) continue; // seeded demo money is never owed
     const b = bucket(bk.host_id);
     const amt = Math.max(0, Number(bk.vendor_amount) || 0);
     const ss = bk.settlement_status;
