@@ -10,12 +10,17 @@ const planService = require('../services/planService');
 const platformConfig = require('../services/platformConfig');
 const razorpayConfig = require('../services/razorpayConfig');
 const { verifySignature } = require('../utils/razorpaySignature');
-const { round2, calculateCommission, calculateCommissionGst, calculateCommissionTaxable } = require('../lib/pricingEngine');
+const {
+  round2, calculateCommission, calculateCommissionGst, calculateCommissionTaxable, computeBreakdown, resolveWithholding,
+} = require('../lib/pricingEngine');
+const featureFlags = require('../services/featureFlags');
+const { postSafe } = require('../services/ledger/postingService');
+const { coursePaymentEntry } = require('../services/ledger/journalTemplates');
+const { isDemoPayment } = require('../lib/demoPayment');
 const { sortHostOrder, applyHostOrder } = require('../services/catalogOrder');
 const { withGuestPrices } = require('../services/guestPrice');
 const { auditLog, securityLog } = require('../utils/logger');
 const { resolveCatalogItem } = require('../services/catalogSlug');
-const featureFlags = require('../services/featureFlags');
 const couponService = require('../services/couponService');
 
 // ponytail: schema-fallback — if the v3.214 tables aren't applied yet, Supabase
@@ -500,13 +505,13 @@ const materializeCoursePurchase = async ({ course, notes, orderId, paymentId }) 
   }
   tax = Math.min(tax, feeTotal);
   const feeExclTax = Math.max(0, round2(feeTotal - tax));
+  const gateway = round2(feeExclTax + tax);
 
-  // ponytail: no ledger entry for courses yet; vendor_amount is what the
-  // settlement balance pays out (startup audit F-03).
-  const fullRow = {
+  // v3.246 payout snapshot (schema-fallback safe). vendor_amount here is gross of
+  // withholding: it is only stored when the v3.250 withholding columns are missing.
+  const payoutRow = {
     ...row,
-    // v3.246 payout snapshot (schema-fallback safe).
-    vendor_amount: round2(Math.max(0, price - commission - round2(feeExclTax + tax))),
+    vendor_amount: round2(Math.max(0, price - commission - gateway)),
     razorpay_fee_actual: feeExclTax,
     razorpay_tax_actual: round2(tax),
     commission_percentage: commissionPct,
@@ -514,17 +519,41 @@ const materializeCoursePurchase = async ({ course, notes, orderId, paymentId }) 
     commission_gst: calculateCommissionGst(commission, { gstRate: notes.gst_rate != null ? Number(notes.gst_rate) : undefined }),
     commission_taxable: calculateCommissionTaxable(commission, { gstRate: notes.gst_rate != null ? Number(notes.gst_rate) : undefined }),
   };
-  // Newest-schema first; each missing-column error (v3.247 google email, then
-  // v3.231 commission) drops that column group — the access grant never waits on them.
-  const withGoogle = { ...fullRow, buyer_google_email: notes.google_email || null };
+  // CA SIGN-OFF: statutory withholding on a course sale — 194-O TDS and §52 GST TCS
+  // from the SAME engine bookings and memberships use (marketplace model), and
+  // vendor_amount net of both. computeBreakdown is the booking money model.
+  const { tdsRate, tcsRate } = await courseWithholdingRates(course.host_id);
+  const pricing = computeBreakdown({
+    servicePrice: price, commissionPercentage: commissionPct, platformFee: 0,
+    gstRate: notes.gst_rate != null ? Number(notes.gst_rate) : undefined,
+    razorpayFee: gateway, tdsRate, tcsRate,
+  });
+  const fullRow = {
+    ...payoutRow,
+    vendor_amount: pricing.vendorPayout,
+    tds_amount: pricing.tds, tcs_amount: pricing.tcs,
+    tds_rate: tdsRate, tcs_rate: tcsRate,
+  };
+  // Newest-schema first; each missing-column error drops one column group and the
+  // access grant never waits on bookkeeping:
+  //   v3.248 coupon cols → v3.250 withholding → v3.247 google email → v3.231/v3.246 payout
+  //   (each step drops one more group; real schemas only ever miss a newer suffix).
+  const google = { buyer_google_email: notes.google_email || null };
+  const attempts = [
+    ...(notes.coupon_id ? [{ ...fullRow, ...google, coupon_id: notes.coupon_id, discount_amount: discount }] : []),
+    { ...fullRow, ...google },
+    // v3.250 not applied: withhold nothing we could not record. The row and its
+    // ledger entry then carry no TDS/TCS and vendor_amount stays gross of it.
+    { ...payoutRow, ...google },
+    payoutRow, // v3.247 missing
+    { ...row, ...google }, // v3.231 / v3.246 missing
+    row,
+  ];
   let purchase; let error;
-  // v3.231 missing alone: keep the google email, drop only commission.
-  const googleOnly = { ...row, buyer_google_email: notes.google_email || null };
-  // v3.248 coupon columns go first when a code was used; missing → dropped, purchase kept.
-  const attempts = notes.coupon_id
-    ? [{ ...withGoogle, coupon_id: notes.coupon_id, discount_amount: discount }, withGoogle, googleOnly, fullRow, row]
-    : [withGoogle, googleOnly, fullRow, row];
-  for (const attempt of attempts) {
+  for (const [i, attempt] of attempts.entries()) {
+    if (attempt.tds_amount === undefined && i > 0 && attempts[i - 1].tds_amount !== undefined) {
+      securityLog('course_withholding_schema_fallback', { course_id: course.id, order_id: orderId });
+    }
     ({ data: purchase, error } = await supabaseAdmin.from('course_purchases').insert(attempt).select().single());
     if (!isMissingCol(error)) break;
   }
@@ -546,7 +575,57 @@ const materializeCoursePurchase = async ({ course, notes, orderId, paymentId }) 
       if (!(await claimCoupon(notes.coupon_id))) console.warn(`Course coupon ${notes.coupon_id} over its limit on paid order ${orderId}`);
     } catch (e) { console.warn('Course coupon claim failed:', e.message); }
   }
+  await payCourseSale(purchase, paymentId);
   return { reused: false, purchase };
+};
+
+// The host's 194-O TDS / §52 TCS rates for a course sale, resolved exactly as a
+// booking resolves them (bookingController): PAN on the KYC row, GSTIN in
+// billing_details, entity type, tds_tcs_v2 flag, rates from platform_settings.
+// fyGrossToDate stays null like bookings, so the engine fails SAFE (withholds).
+// CA SIGN-OFF: decides the rate applied to a course sale.
+const courseWithholdingRates = async (hostId) => {
+  let host = null, panRow = null, enabled = true, cfg = {};
+  try {
+    [{ data: host }, { data: panRow }, enabled, cfg] = await Promise.all([
+      supabaseAdmin.from('profiles').select('host_entity_type, billing_details').eq('id', hostId).maybeSingle(),
+      supabaseAdmin.from('kyc_submissions').select('user_id').eq('user_id', hostId).not('pan_number', 'is', null).maybeSingle(),
+      featureFlags.isFeatureEnabled('tds_tcs_v2'),
+      platformConfig.getConfig(),
+    ]);
+  } catch (e) {
+    // The buyer has paid: the access grant must not fail on this lookup. Fail SAFE
+    // like membershipCharges — no PAN evidence → withhold at the no-PAN rate.
+    securityLog('course_withholding_lookup_failed', { host_id: hostId, reason: e.message });
+  }
+  return resolveWithholding({
+    enabled,
+    entityType: host?.host_entity_type,
+    hasPan: !!panRow,
+    hasGstin: !!host?.billing_details?.gstin,
+    fyGrossToDate: null,
+    config: cfg || {},
+  });
+};
+
+// A new paid course on the books and the payout rail. COURSE_PAYMENT credits the
+// host's Vendor Payables (postSafe: never throws, the ledger reconciler heals a
+// miss); then a held Route transfer of vendor_amount, fire-and-forget and gated by
+// route_sale_payouts inside the service. A row without vendor_amount (pre-v3.246
+// schema) is not owed, and demo money is never booked or moved.
+const payCourseSale = async (purchase, paymentId) => {
+  if (!purchase?.id || purchase.vendor_amount == null || isDemoPayment(paymentId)) return;
+  await postSafe({
+    sourceType: 'COURSE_PAYMENT',
+    sourceId: purchase.id,
+    journalDate: (purchase.created_at || '').slice(0, 10) || null,
+    template: coursePaymentEntry({ ...purchase, purchase_id: purchase.id }),
+  });
+  Promise.resolve()
+    .then(() => require('../services/routeAutoPayoutService').createHeldTransferForSale('course', purchase, {
+      paymentId, vendorAmount: Number(purchase.vendor_amount),
+    }))
+    .catch((e) => securityLog('course_route_transfer_error', { purchase_id: purchase.id, reason: e.message }));
 };
 
 // ── POST /api/courses/verify ──────────────────────────────────

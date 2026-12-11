@@ -1047,7 +1047,14 @@ const REFUNDABLE_SALES = [
   { table: "course_purchases",   label: "Course purchase",   total: (r) => r.amount_paid },
   { table: "membership_charges", label: "Membership charge", total: (r) => r.customer_total },
 ];
-const markPurchaseRefunded = async (paymentId, refundPaise) => {
+// One line for an admin alert on what happened to a sale's held Route payout
+// (routeAutoPayoutService.reverseByPaymentId result). '' when nothing was moving.
+const routeReverseNote = (r) => {
+  if (!r || (!r.ok && r.skipped)) return '';
+  if (r.ok) return ' Route payout reversed.';
+  return ` Route payout NOT reversed (${r.error || 'unknown error'}) — the host may already be paid: claw it back by hand.`;
+};
+const markPurchaseRefunded = async (paymentId, refundPaise, reason = 'refund') => {
   for (const src of REFUNDABLE_SALES) {
     try {
       const { data: pp } = await supabaseAdmin.from(src.table)
@@ -1062,7 +1069,15 @@ const markPurchaseRefunded = async (paymentId, refundPaise) => {
           .update({ payment_status: 'refunded' }).eq("id", pp.id).eq("payment_status", "paid");
         if (error) return `${src.label} ${pp.id}: could NOT mark refunded (${error.message}) — remove it from the host's payout by hand.`;
       }
-      return `${src.label} ${pp.id}: marked refunded, removed from the host's payout balance.`;
+      // A full refund must not also pay the host through the sale's held Route
+      // transfer (route_sale_payouts). No transfer → no-op.
+      let route = '';
+      try {
+        route = routeReverseNote(await routeAutoPayoutService.reverseByPaymentId(paymentId, reason));
+      } catch (e) {
+        route = routeReverseNote({ ok: false, error: e.message });
+      }
+      return `${src.label} ${pp.id}: marked refunded, removed from the host's payout balance.${route}`;
     } catch (e) {
       return `${src.label} refund lookup failed (${e.message}) — check the host's payout balance by hand.`;
     }
@@ -1075,7 +1090,7 @@ const markPurchaseRefunded = async (paymentId, refundPaise) => {
 // a chargeback: a membership charge has a settlement_status to freeze; products
 // and courses do not, so admins are told to hold the payout by hand. Always
 // alerts. Never throws.
-const holdDisputedSale = async (paymentId, dispute, eventName) => {
+const holdDisputedSale = async (paymentId, dispute, eventName, reversed = null) => {
   for (const src of REFUNDABLE_SALES) {
     try {
       const { data: row } = await supabaseAdmin.from(src.table)
@@ -1097,7 +1112,7 @@ const holdDisputedSale = async (paymentId, dispute, eventName) => {
         lines: [
           `Dispute: ${dispute.id} (${eventName}) for payment ${paymentId}`,
           `Reason: ${dispute.reason_code || 'unknown'}`,
-          `${src.label} ${row.id}: ${action}.`,
+          `${src.label} ${row.id}: ${action}.${routeReverseNote(reversed)}`,
         ],
       });
       return;
@@ -1556,7 +1571,7 @@ const handleWebhook = async (req, res) => {
               payoutAction: r.ok ? 'reversed' : 'none',
             });
           } else {
-            await holdDisputedSale(disputedPaymentId, dispute, event.event);
+            await holdDisputedSale(disputedPaymentId, dispute, event.event, r);
           }
         }
       }
@@ -1595,7 +1610,7 @@ const handleWebhook = async (req, res) => {
           // the host's payout balance, so a FULLY refunded one must leave it. A partial refund is
           // left payable for an admin to adjust (we never guess the split).
           const productNote = r.reason === 'no_booking_for_payment'
-            ? await markPurchaseRefunded(refund.payment_id, refund.amount)
+            ? await markPurchaseRefunded(refund.payment_id, refund.amount, `refund ${refund.id} (${event.event})`)
             : null;
           adminAlert({
             key: `refund_unposted:${refund.id}`,
