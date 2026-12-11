@@ -15,6 +15,8 @@ const makeQuery = (result) => {
   const q = {
     select: jest.fn(() => q),
     eq: jest.fn(() => q),
+    order: jest.fn(() => q),
+    range: jest.fn(() => Promise.resolve(result)), // fetchAll pages bookings/products
     then: (resolve, reject) => Promise.resolve(result).then(resolve, reject),
   };
   return q;
@@ -87,10 +89,12 @@ test('computes GMV from paid bookings (gross) + paid products, with windows', as
     { id: 2, host_id: 'h1', payment_status: 'paid',   customer_total: 236,  platform_fee_amount: 10, platform_fee_gst: 1.8, created_at: old },    // gross 224.2 (prev30)
     { id: 3, host_id: 'h2', payment_status: 'unpaid',  customer_total: 999, platform_fee_amount: 10, platform_fee_gst: 1.8, created_at: nowIso }, // excluded
     { id: 4, host_id: 'h2', payment_status: 'refunded',customer_total: 500, platform_fee_amount: 10, platform_fee_gst: 1.8, created_at: nowIso }, // excluded
+    { id: 5, host_id: 'h1', payment_status: 'paid', customer_total: 5000, platform_fee_amount: 10, platform_fee_gst: 1.8, created_at: nowIso, razorpay_payment_id: 'pay_demo_1' }, // seeded demo: excluded
   ];
   const products = [
     { id: 'p1', payment_status: 'paid', amount_paid: 299, platform_fee: 10, created_at: nowIso },
     { id: 'p2', payment_status: 'unpaid', amount_paid: 999, platform_fee: 0, created_at: nowIso }, // excluded
+    { id: 'p3', payment_status: 'paid', amount_paid: 700, platform_fee: 0, created_at: nowIso, buyer_email: 'x@demo.meeticulous.test' }, // seeded demo: excluded
   ];
   supabaseAdmin.from
     .mockReturnValueOnce(makeQuery({ data: bookings, error: null }))
