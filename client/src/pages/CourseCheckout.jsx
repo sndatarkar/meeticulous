@@ -146,12 +146,23 @@ export default function CourseCheckout() {
   const isHost = !!user?.id && user.id === course.host_id;
   const guest = !user;
   const accent = isValidHex(host.theme_color) ? host.theme_color : DEFAULT_THEME_COLOR;
-  const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }));
+  // Indian mobile: digits only, a pasted +91 / 0 prefix dropped, capped at 10.
+  const cleanPhone = (v) => {
+    let d = digits(v);
+    if (d.length > 10 && d.startsWith("91")) d = d.slice(2);
+    if (d.length > 10 && d.startsWith("0")) d = d.slice(1);
+    return d.slice(0, 10);
+  };
+  const set = (k) => (e) => {
+    const v = k === "phone" ? cleanPhone(e.target.value) : e.target.value;
+    setForm((f) => ({ ...f, [k]: v }));
+    setErrors((er) => (er[k] ? { ...er, [k]: undefined } : er)); // a fixed field drops its error
+  };
 
   const validate = () => {
     const e = {};
     if (!form.name.trim()) e.name = "Enter your name";
-    if (guest && digits(form.phone).length < 10) e.phone = "Enter your WhatsApp number";
+    if (guest && !/^[6-9]\d{9}$/.test(form.phone)) e.phone = form.phone ? "Enter a 10-digit mobile number" : "Enter your WhatsApp number";
     if (form.email.trim() && !isEmail(form.email)) e.email = "Check this email";
     if (online && !isEmail(form.google)) e.google = "Enter the Google email to share the folder with";
     setErrors(e);
@@ -361,7 +372,7 @@ export default function CourseCheckout() {
                   <div className="grid gap-4 sm:grid-cols-2">
                     <Field label="Name" value={form.name} onChange={set("name")} autoComplete="name" placeholder="Riya Sharma" error={errors.name} />
                     {guest ? (
-                      <Field label="WhatsApp number" affix="+91" type="tel" inputMode="tel" autoComplete="tel-national" value={form.phone} onChange={set("phone")} placeholder="98xxx xxxxx" error={errors.phone} />
+                      <Field label="WhatsApp number" affix="+91" type="tel" inputMode="numeric" autoComplete="tel-national" value={form.phone} onChange={set("phone")} placeholder="98xxx xxxxx" error={errors.phone} />
                     ) : (
                       <p className="self-end text-sm text-ink">Signed in as {user.name || user.phone || user.email}</p>
                     )}
