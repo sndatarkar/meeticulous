@@ -3,6 +3,9 @@
  * v3.248: courses.compare_price (struck-through "original price") + promo codes
  * on course checkout. Money path: the discount is always recomputed server-side.
  */
+// Seller gate (KYC PAN / GSTIN) is covered by sellerReadiness.test.js; ready here unless a test flips it.
+const mockSeller = { ready: true, missing: [] };
+jest.mock('../../services/payoutEligibility', () => ({ ...jest.requireActual('../../services/payoutEligibility'), sellerReadiness: jest.fn(async () => mockSeller) }));
 jest.mock('../../config/supabase', () => ({ supabaseAdmin: { from: jest.fn(), rpc: jest.fn() } }));
 jest.mock('../../services/planService', () => ({ hostRate: jest.fn().mockResolvedValue(10) }));
 jest.mock('../../services/platformConfig', () => ({ getConfig: jest.fn().mockResolvedValue({ platformFee: 10, gstRate: 0.18 }) }));

@@ -94,7 +94,7 @@ export const CALC_PLANS = [
   {
     key: 'premium', name: 'Pro',
     charge: { bookingCharge: 10, commissionRate: 0, pgRate: 0.02, absorbsPg: false },
-    goodsRate: 0.04,
+    goodsRate: 0.06,                      // all-in (founder 2026-12-11, v3.252)
     // No monthly band (founder ruling 2026-11-28): 0% on appointments however much
     // the host earns. The `band` hook stays for a plan that ever sets one.
     band: null,
