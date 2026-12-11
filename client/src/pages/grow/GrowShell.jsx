@@ -13,6 +13,7 @@ import toast from 'react-hot-toast';
 import { markLinkShared } from '../../services/api';
 import { Drawer, PageHeading, cn } from '../../components/dashboard/ui/v2';
 import { activeGrowTab, growTabs, pageUrl } from './growModel';
+import useFeatureFlags from '../../hooks/useFeatureFlags';
 
 /* Copy the public booking link. Ticks the setup checklist's "share" step with the
  * same localStorage key + share signal Today and GoLiveChecklist use. */
@@ -78,7 +79,8 @@ const GrowTabs = ({ tabs, active, label = 'Grow' }) => {
 // `title` + `tabs` let Community reuse the same shell as its own section.
 export default function GrowShell({ sub, action, children, title = 'Grow', tabs: ownTabs }) {
   const { pathname } = useLocation();
-  const tabs = ownTabs || growTabs();
+  const { flags } = useFeatureFlags();
+  const tabs = ownTabs || growTabs({ karma: !!flags?.karma });
   const active = activeGrowTab(pathname, tabs);
   return (
     <div className="flex flex-col gap-5 lg:gap-6">
