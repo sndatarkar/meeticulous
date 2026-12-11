@@ -1,12 +1,12 @@
 // Weekly lists (/lists/<slug>): naming, the Saturday-night due rule, and the bot HTML.
 jest.mock('../../config/supabase', () => ({ supabaseAdmin: {} }));
 jest.mock('../../services/featureFlags', () => ({ isFeatureEnabled: jest.fn(async () => true) }));
-jest.mock('../../services/lists/listSnapshots', () => ({ getList: jest.fn(), weekOf: jest.requireActual('../../services/lists/listSnapshots').weekOf }));
+jest.mock('../../services/lists/listSnapshots', () => ({ getList: jest.fn(), indexableLists: jest.fn(async () => [{ slug: 'best-professionals-in-india', h1: 'Best Professionals in India', host_count: 7 }]), weekOf: jest.requireActual('../../services/lists/listSnapshots').weekOf }));
 
 const { listSlug, listSeo, pluralize } = require('../../services/lists/listNaming');
 const { isDue, lastWindowStart } = require('../../services/weeklyMaintenance');
 const { getList, weekOf } = require('../../services/lists/listSnapshots');
-const { resolveList } = require('../../controllers/prerenderLists');
+const { resolveList, resolveIndex } = require('../../controllers/prerenderLists');
 const { isFeatureEnabled } = require('../../services/featureFlags');
 
 describe('list naming', () => {
@@ -96,5 +96,15 @@ describe('bot HTML for /lists/<slug>', () => {
     expect((await resolveList('../etc')).status).toBe(404);
     isFeatureEnabled.mockResolvedValueOnce(false);
     expect((await resolveList(list.slug)).status).toBe(404);
+  });
+
+  test('breadcrumb is Home → Lists → page; /lists index lists published lists', async () => {
+    getList.mockResolvedValue(list);
+    const m = await resolveList(list.slug);
+    expect(m.buildHtmlArgs.breadcrumbJsonLd.itemListElement.map((i) => i.name)).toEqual(['Home', 'Lists', list.h1]);
+    const idx = await resolveIndex();
+    expect(idx.status).toBe(200);
+    expect(idx.buildHtmlArgs.robots).toBe('index,follow');
+    expect(idx.buildHtmlArgs.bodyHtml).toContain('/lists/best-professionals-in-india');
   });
 });

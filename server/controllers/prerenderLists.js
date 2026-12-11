@@ -7,7 +7,7 @@
 // JSON-LD twin: client/src/pages/lists/ListPage.jsx emits the same three nodes.
 
 const { isFeatureEnabled } = require('../services/featureFlags');
-const { getList } = require('../services/lists/listSnapshots');
+const { getList, indexableLists } = require('../services/lists/listSnapshots');
 const { SLUG } = require('./listController');
 const { buildHtml, esc, SITE_URL, orgNode } = require('./prerenderController');
 
@@ -49,7 +49,7 @@ function listJsonLd(list) {
       '@type': 'BreadcrumbList',
       itemListElement: [
         { '@type': 'ListItem', position: 1, name: 'Home', item: abs('/') },
-        { '@type': 'ListItem', position: 2, name: 'Leaderboard', item: abs('/leaderboard') },
+        { '@type': 'ListItem', position: 2, name: 'Lists', item: abs('/lists') },
         { '@type': 'ListItem', position: 3, name: list.h1, item: url },
       ],
     },
@@ -119,6 +119,51 @@ async function resolveList(slug) {
   };
 }
 
+const INDEX_TITLE = 'Best Professionals Lists, Updated Weekly | Meeticulous';
+const INDEX_DESC = 'Weekly lists of the best professionals on Meeticulous by profession and city, ranked by real bookings, repeat clients and verified reviews.';
+
+async function resolveIndex() {
+  if (!(await isFeatureEnabled('leaderboard').catch(() => false))) return { status: 404 };
+  const lists = await indexableLists();
+  const canonical = abs('/lists');
+  return {
+    status: 200,
+    buildHtmlArgs: {
+      title: INDEX_TITLE,
+      description: INDEX_DESC,
+      canonical,
+      robots: lists.length ? 'index,follow' : 'noindex,follow',
+      jsonLd: {
+        '@context': 'https://schema.org', '@type': 'CollectionPage', name: 'Lists', url: canonical, description: INDEX_DESC,
+        mainEntity: { '@type': 'ItemList', itemListElement: lists.map((l, i) => ({ '@type': 'ListItem', position: i + 1, name: l.h1, url: abs(`/lists/${l.slug}`) })) },
+      },
+      breadcrumbJsonLd: { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Home', item: abs('/') },
+        { '@type': 'ListItem', position: 2, name: 'Lists', item: canonical },
+      ] },
+      bodyHtml: [
+        '<h1>Lists</h1>',
+        `<p>${esc(INDEX_DESC)}</p>`,
+        lists.length ? `<ul>${lists.map((l) => `<li><a href="${esc(abs(`/lists/${l.slug}`))}">${esc(l.h1)}</a> (${esc(l.host_count)} ranked)</li>`).join('')}</ul>` : '<p>The first lists publish once enough professionals are ranked.</p>',
+        `<p><a href="${esc(abs('/leaderboard'))}">See the live leaderboard</a></p>`,
+      ].join('\n'),
+    },
+  };
+}
+
+const renderIndex = async (req, res) => {
+  try {
+    const m = await resolveIndex();
+    if (m.status === 404) return res.status(404).send('Not found');
+    res.set('Content-Type', 'text/html');
+    res.set('Cache-Control', 'public, max-age=600, s-maxage=3600, stale-while-revalidate=86400');
+    return res.send(buildHtml(m.buildHtmlArgs));
+  } catch (err) {
+    console.error('[prerender] lists index error:', err.message);
+    return res.status(500).send('Error');
+  }
+};
+
 const renderList = async (req, res) => {
   try {
     const m = await resolveList(req.params.slug);
@@ -132,4 +177,4 @@ const renderList = async (req, res) => {
   }
 };
 
-module.exports = { resolveList, renderList, listJsonLd };
+module.exports = { resolveList, renderList, listJsonLd, resolveIndex, renderIndex, INDEX_TITLE, INDEX_DESC };

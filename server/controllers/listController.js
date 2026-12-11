@@ -5,7 +5,7 @@
  */
 const { safeError } = require('../utils/httpError');
 const { isFeatureEnabled } = require('../services/featureFlags');
-const { getList } = require('../services/lists/listSnapshots');
+const { getList, indexableLists } = require('../services/lists/listSnapshots');
 
 const SLUG = /^best-[a-z0-9-]{1,120}$/;
 
@@ -22,4 +22,13 @@ const getListBySlug = async (req, res) => {
   } catch (err) { safeError(res, err); }
 };
 
-module.exports = { getListBySlug, SLUG };
+// GET /api/lists — the published (indexable) lists, for the /lists index page.
+const getListsIndex = async (req, res) => {
+  try {
+    if (!(await isFeatureEnabled('leaderboard'))) return res.status(404).json({ message: 'Not found' });
+    res.set('Cache-Control', 'public, max-age=600, s-maxage=3600, stale-while-revalidate=86400');
+    res.json({ lists: await indexableLists() });
+  } catch (err) { safeError(res, err); }
+};
+
+module.exports = { getListBySlug, getListsIndex, SLUG };
