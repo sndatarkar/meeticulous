@@ -232,7 +232,7 @@ const CoursePage = () => {
             </div>
             <p className="cd-strip-line">{mode.line}</p>
             <div className="cd-strip-cell">
-              <span className="mt-badge mt-badge--brand">New course</span>
+              <strong>0.0/5</strong>
               <span>No ratings yet</span>
             </div>
             <div className="cd-strip-cell" data-testid="cd-learners">
@@ -240,7 +240,7 @@ const CoursePage = () => {
               {learners >= 10 ? (
                 <><strong>{learners.toLocaleString("en-IN")}</strong> <span>learners</span></>
               ) : (
-                <><strong>Just launched</strong> <span>Be one of the first</span></>
+                <strong>New</strong>
               )}
             </div>
           </div>

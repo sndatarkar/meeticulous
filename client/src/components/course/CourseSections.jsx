@@ -1,12 +1,12 @@
 // Course page v2 sections card: sticky scrollspy nav (ServiceDetail's sd-section-nav)
-// + What you'll learn · This course includes · Course content · How access works ·
-// Host (+ More from host) · FAQ. Copy comes from catalogSections/catalogFaqs so the
+// + Course content · What you'll learn · This course includes · How access works ·
+// Host (+ More from host) · FAQ (pills and sections share one order). Copy comes from catalogSections/catalogFaqs so the
 // page and the bot shell say the same thing.
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Check, Lock, Play } from 'lucide-react';
+import { Check, FolderOpen, ListVideo, Lock, MonitorPlay, Play } from 'lucide-react';
 import FaqAccordion from '../FaqAccordion';
-import { SectionNavIcon, MtVerifiedIcon, getInitials } from '../service/ServiceDetailLoopParts';
+import { SectionNavIcon, MtCheckIcon, getInitials } from '../service/ServiceDetailLoopParts';
 import { coursePath } from '../../utils/seo';
 import { priceLabel } from './CourseBuyCard';
 
@@ -37,9 +37,10 @@ export default function CourseSections({
     ? [`${partsCount} part${partsCount === 1 ? '' : 's'} in a Google Drive folder`, 'Access on phone and laptop', 'Folder shared to your Google account']
     : [`${partsCount} video part${partsCount === 1 ? '' : 's'}`, 'Access on phone and laptop', 'Instant access after payment'];
 
+  // One order for the pills AND the DOM sections below (scrollspy follows the DOM).
   const nav = [
-    learn && { id: 'learn', label: "What you'll learn" },
     { id: 'content', label: 'Course content', count: lessons.length },
+    learn && { id: 'learn', label: "What you'll learn" },
     access && { id: 'access', label: 'How you get it' },
     { id: 'host', label: 'Host' },
     faqs.length > 0 && { id: 'faq', label: 'FAQ', count: faqs.length },
@@ -96,25 +97,6 @@ export default function CourseSections({
       {/* Answer-first summary (AEO/GEO): the data-built meta description. */}
       {summary && <p className="cd-summary">{summary}</p>}
 
-      {learn && (
-        <section id="learn" data-cd-section className="cd-sec" aria-labelledby="h-learn">
-          <h2 id="h-learn" className="cd-h2">{learn.heading}</h2>
-          {paragraphs(course.description).map((p, i) => <p key={i} className="cd-p">{p}</p>)}
-          {learn.steps?.length > 0 && (
-            <ul className="cd-checks">
-              {learn.steps.map((t, i) => <li key={i}><Check size={18} strokeWidth={2.5} aria-hidden="true" />{t}</li>)}
-            </ul>
-          )}
-        </section>
-      )}
-
-      <section className="cd-sec" aria-labelledby="h-includes">
-        <h2 id="h-includes" className="cd-h2">This course includes</h2>
-        <ul className="cd-checks cd-includes">
-          {includes.map((t) => <li key={t}><span className="cd-chip"><Check size={16} aria-hidden="true" /></span>{t}</li>)}
-        </ul>
-      </section>
-
       <section id="content" data-cd-section className="cd-sec" aria-labelledby="h-content">
         <h2 id="h-content" className="cd-h2">Course content <small>{partsCount} part{partsCount === 1 ? '' : 's'}</small></h2>
         <ol className="cd-rows">
@@ -139,6 +121,26 @@ export default function CourseSections({
         </ol>
       </section>
 
+      {learn && (
+        <section id="learn" data-cd-section className="cd-sec" aria-labelledby="h-learn">
+          <h2 id="h-learn" className="cd-h2">{learn.heading}</h2>
+          {paragraphs(course.description).map((p, i) => <p key={i} className="cd-p">{p}</p>)}
+          {learn.steps?.length > 0 && (
+            <ul className="cd-checks">
+              {learn.steps.map((t, i) => <li key={i}><Check size={18} strokeWidth={2.5} aria-hidden="true" />{t}</li>)}
+            </ul>
+          )}
+        </section>
+      )}
+
+      <section className="cd-sec" aria-labelledby="h-includes">
+        <h2 id="h-includes" className="cd-h2">This course includes</h2>
+        <ul className="cd-checks cd-includes">
+          {includes.map((t) => <li key={t}><span className="cd-chip"><Check size={16} aria-hidden="true" /></span>{t}</li>)}
+        </ul>
+      </section>
+
+
       {access && (
         <section id="access" data-cd-section className="cd-sec" aria-labelledby="h-access">
           <h2 id="h-access" className="cd-h2">{access.heading}</h2>
@@ -148,16 +150,41 @@ export default function CourseSections({
 
       <section id="host" data-cd-section className="cd-sec" aria-labelledby="h-host">
         <h2 id="h-host" className="cd-h2">Host</h2>
-        <div className="cd-host">
-          <Avatar host={host} />
-          <div className="min-w-0">
-            <p className="cd-host-name">
-              {host?.name}
-              {host?.is_verified === true && <span role="img" aria-label="Verified host" className="inline-flex text-[color:var(--fg-brand)]"><MtVerifiedIcon size={16} /></span>}
-            </p>
-            {(host?.profession || host?.tagline) && <p className="cd-host-role">{host.profession || host.tagline}</p>}
-            {(host?.bio || (host?.profession && host?.tagline)) && <p className="cd-p">{host.bio || host.tagline}</p>}
-            <Link to={`/${username}`} className="mt-btn mt-btn--secondary mt-btn--s">View profile</Link>
+        <div className="sd-host-card cd-host-card">
+          <div className="sd-host-top">
+            <div className="sd-host-avatar-col">
+              <div className="sd-host-avatar-wrap">
+                <div className="sd-host-avatar">
+                  {host?.profile_image
+                    ? <img src={host.profile_image} alt={[host.name, host.profession].filter(Boolean).join(', ')} />
+                    : <span>{getInitials(host?.name)}</span>}
+                </div>
+                {host?.is_verified === true && (
+                  <span className="sd-host-verified" role="img" aria-label="Verified host" title="Verified host">
+                    <MtCheckIcon size={12} />
+                  </span>
+                )}
+              </div>
+            </div>
+            <div className="sd-host-info">
+              <div className="sd-host-name-row"><h3 className="sd-host-name">{host?.name}</h3></div>
+              {(host?.profession || host?.tagline) && <p className="sd-host-role">{host.profession || host.tagline}</p>}
+              <div className="sd-host-signals">
+                <span className="sd-signal-item"><ListVideo size={15} aria-hidden="true" /><span>{partsCount} part{partsCount === 1 ? '' : 's'}</span></span>
+                <span className="sd-signal-item">
+                  {online ? <FolderOpen size={15} aria-hidden="true" /> : <MonitorPlay size={15} aria-hidden="true" />}
+                  <span>{online ? 'Online access' : 'Watch on Meeticulous'}</span>
+                </span>
+              </div>
+            </div>
+          </div>
+          <div className="sd-host-bottom">
+            {(host?.bio || (host?.profession && host?.tagline)) && (
+              <div className="sd-host-bio-col"><p className="sd-host-bio">{host.bio || host.tagline}</p></div>
+            )}
+            <div className={`sd-host-actions${host?.bio || (host?.profession && host?.tagline) ? '' : ' sd-host-actions--no-bio'}`}>
+              <Link to={`/${username}`} className="sd-host-btn-outline"><span>Visit profile</span></Link>
+            </div>
           </div>
         </div>
         {moreCourses.length > 0 && (
