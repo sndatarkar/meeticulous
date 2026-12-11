@@ -26,6 +26,7 @@
  * refuses to exceed what was approved.
  */
 const { supabaseAdmin } = require('../config/supabase');
+const { isDemoPayment } = require('../lib/demoPayment');
 const {
   createHeldTransferForBooking,
   releaseHeldTransfer,
@@ -57,6 +58,7 @@ async function payableBookings(hostId) {
     // decides whether money leaves, so it should not depend on one .eq() staying
     // in place through a future refactor of the select.
     if (b.payment_status !== 'paid') return false;
+    if (isDemoPayment(b.razorpay_payment_id)) return false; // seeded demo money, never moved
     if (b.settlement_status === 'cancelled' || b.settlement_status === 'not_eligible') return false;
     if (b.transfer_status === 'reversed' && b.settlement_status !== 'eligible_for_settlement') return false;
     if (ALREADY_MOVING.has(b.transfer_status)) return false;

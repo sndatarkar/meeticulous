@@ -182,6 +182,8 @@ export const subscribeNewsletter = (email, extra) => API.post('/email/subscribe'
 
 // ── Contact form (public) ─────────────────────────────────────
 export const sendContactMessage = (data) => API.post('/contact', data);
+// Public bug report (pages/ReportBug.jsx): FormData with an optional `screenshot` image.
+export const sendBugReport = (fd) => API.post('/contact/bug', fd, { headers: { 'Content-Type': 'multipart/form-data' } });
 export const submitEnterpriseLead = (data) => API.post('/enterprise-lead', { ...data, attribution: getAttribution() });
 
 // ── /become-a-host "Book a Demo" lead form (public, phone-OTP) ────

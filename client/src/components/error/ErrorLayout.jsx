@@ -40,7 +40,8 @@ export default function ErrorLayout({ eyebrow, title, message, primaryLabel, onP
             </div>
           )}
           <p className="text-[14px] text-muted">
-            Stuck for real? Write to <a href="mailto:team@meeticulous.com" className="font-semibold text-maroon underline underline-offset-4">team@meeticulous.com</a> and a person will reply.
+            Stuck for real? Write to <a href="mailto:team@meeticulous.com" className="font-semibold text-maroon underline underline-offset-4">team@meeticulous.com</a> and a person will reply, or{' '}
+            <a href={`/report-a-bug?from=${encodeURIComponent(typeof window !== 'undefined' ? window.location.href : '')}`} className="font-semibold text-maroon underline underline-offset-4">report a bug</a>.
           </p>
         </div>
         <div className="ett-col mx-auto lg:mx-0">

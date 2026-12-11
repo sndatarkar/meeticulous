@@ -1,7 +1,8 @@
 'use strict';
 /**
- * blockSuspiciousRequests — a hit auto-bans the client IP for 24h, so a false
- * positive locks a real user out. Regression: 2026-10-05 the founder's IP was
+ * blockSuspiciousRequests — a traversal hit auto-bans the client IP for 24h at
+ * once; a SQLi/XSS hit is a strike (ban after repeated hits), so a false
+ * positive must still never lock a real user out. Regression: 2026-10-05 the founder's IP was
  * banned importing a cold-call CSV whose WhatsApp cell held "..." (bare `..`
  * matched anywhere in the JSON body). Path traversal is now URL/query-only and
  * must have a real traversal shape (`../`, `..\`, `%2e%2e%2f`).
@@ -49,17 +50,23 @@ describe('blockSuspiciousRequests', () => {
     expect(ipBlocklist.recordAttack).not.toHaveBeenCalled();
   });
 
-  test('GET /x?file=../../etc/passwd is blocked and bans', () => {
+  test('GET /x?file=../../etc/passwd is blocked and bans immediately', () => {
     const { res, next } = run({ url: '/x?file=../../etc/passwd', query: { file: '../../etc/passwd' } });
     expect(next).not.toHaveBeenCalled();
     expect(res.status).toHaveBeenCalledWith(400);
-    expect(ipBlocklist.recordAttack).toHaveBeenCalledWith('203.0.113.7', 'pattern');
+    expect(ipBlocklist.recordAttack).toHaveBeenCalledWith('203.0.113.7', 'traversal', { immediate: true });
   });
 
   test('URL-encoded traversal in the path is blocked', () => {
     const { res } = run({ url: '/static/%2e%2e%2f%2e%2e%2fsecret' });
     expect(res.status).toHaveBeenCalledWith(400);
-    expect(ipBlocklist.recordAttack).toHaveBeenCalled();
+    expect(ipBlocklist.recordAttack).toHaveBeenCalledWith('203.0.113.7', 'traversal', { immediate: true });
+  });
+
+  test('SQLi/XSS hit is a strike, not an instant ban (typed text can match)', () => {
+    const { res } = run({ body: { note: 'please insert into my calendar' } });
+    expect(res.status).toHaveBeenCalledWith(400);
+    expect(ipBlocklist.recordAttack).toHaveBeenCalledWith('203.0.113.7', 'pattern', { immediate: false });
   });
 
   test('backslash traversal in the query is blocked', () => {

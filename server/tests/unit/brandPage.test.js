@@ -1,4 +1,5 @@
-const { brandPage, statusPage, wantsBrandedHtml } = require('../../utils/brandPage');
+const { brandPage, apiHomePage, statusPage, wantsBrandedHtml } = require('../../utils/brandPage');
+const { SERVER_ROOM_JS } = require('../../utils/serverRoomScript');
 
 // Fake req: `accepts(['json','html'])` returns the best match for the given
 // Accept header, mirroring Express. Browsers → 'html'; curl `*/*` → 'json'.
@@ -110,5 +111,40 @@ describe('statusPage', () => {
     expect(html).toContain('Partial outage');
     expect(html).toContain('Unreachable');
     expect(html).toContain('dot bad');
+  });
+});
+
+describe('apiHomePage (3D server room)', () => {
+  it('renders the CSP-safe 3D server room with self-hosted script and navigation links', () => {
+    const html = apiHomePage();
+    expect(html).toContain('<!DOCTYPE html>');
+    expect(html).toContain('name="robots" content="noindex"');
+    expect(html).toContain('<canvas id="room"');
+    expect(html).toContain('<script src="/assets/server-room.js" defer></script>');
+    expect(html).not.toContain('cdn.tailwindcss.com');
+    expect(html).not.toContain('gstatic.com');
+    expect(html).toContain('https://meeticulous.com');
+    expect(html).toContain('href="/status"');
+  });
+
+  it('never serves branded HTML for /assets/* routes', () => {
+    expect(wantsBrandedHtml(req('/assets/server-room.js', true))).toBe(false);
+  });
+
+  it('ships valid self-hosted JS referencing the 4 official mascots and live /health + /ready probes', () => {
+    expect(typeof SERVER_ROOM_JS).toBe('string');
+    expect(() => new Function(SERVER_ROOM_JS)).not.toThrow();
+    for (const name of ['Pal', 'Rupy', 'Ankur', 'Tara']) {
+      expect(SERVER_ROOM_JS).toContain(name);
+    }
+    expect(SERVER_ROOM_JS).toContain("fetch('/health'");
+    expect(SERVER_ROOM_JS).toContain("fetch('/ready'");
+  });
+
+  it('does not expose third-party vendor brand names in the public server room', () => {
+    const combined = `${apiHomePage()}\n${SERVER_ROOM_JS}`;
+    for (const vendor of ['Supabase', 'Razorpay', 'Resend', 'Brevo', 'AiSensy', 'Vercel', 'Cloudflare', 'PostHog', 'Sentry', 'Claude', 'Papertrail', 'Render']) {
+      expect(combined).not.toContain(vendor);
+    }
   });
 });
