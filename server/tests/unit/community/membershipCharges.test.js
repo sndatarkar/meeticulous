@@ -49,6 +49,13 @@ jest.mock('../../../services/featureFlags', () => ({
   isFeatureEnabled: async () => mockWithholdingOn,
 }));
 jest.mock('../../../utils/logger', () => ({ securityLog: jest.fn(), auditLog: jest.fn() }));
+// Never the real Razorpay: the upgrade path fetches the payment for its actual fee.
+const mockPaymentsFetch = jest.fn();
+jest.mock('../../../services/razorpayConfig', () => ({
+  getClient: async () => ({ payments: { fetch: (...a) => mockPaymentsFetch(...a) } }),
+}));
+let mockLoadTest = false;
+jest.mock('../../../config/loadTestMode', () => ({ isLoadTestMode: () => mockLoadTest }));
 
 const charges = require('../../../services/membershipCharges');
 
@@ -58,6 +65,8 @@ const rzpPayment = { id: 'pay_1', amount: 49900, fee: 1178, tax: 212, created_at
 
 beforeEach(() => {
   inserted.length = 0; mockInsertErr = null; mockWithholdingOn = false; mockPanRow = null;
+  mockLoadTest = false;
+  mockPaymentsFetch.mockReset().mockResolvedValue({ id: 'pay_up1', fee: 0, tax: 0 });
   mockHost = { id: 'h1', plan: 'free', host_entity_type: 'individual_huf', billing_details: {} };
 });
 
@@ -72,7 +81,9 @@ describe('recordSubscriptionCharge', () => {
     expect(row.customer_total).toBe(499);
     expect(row.platform_fee_amount).toBe(0);      // no fee on top of a tier price
     expect(row.commission_applied).toBe(24.95);   // 5% of 499
-    expect(row.razorpay_fee_actual).toBe(11.78);
+    // Razorpay's fee INCLUDES tax: stored split (9.66 + 2.12), the payout takes the 11.78 total.
+    expect(row.razorpay_fee_actual).toBe(9.66);
+    expect(row.razorpay_tax_actual).toBe(2.12);
     // legacy withholding (flag off): 1% + 1% of 499
     expect(row.tds_amount).toBe(4.99);
     expect(row.tcs_amount).toBe(4.99);
@@ -149,5 +160,38 @@ describe('recordUpgradeCharge', () => {
     const r = await charges.recordUpgradeCharge({ notes, orderId: 'order_up1', amountInr: 0 });
     expect(r.recorded).toBe(false);
     expect(inserted).toHaveLength(0);
+  });
+
+  // ₹1249.50 upgrade, Razorpay took ₹23.58 of which ₹3.60 is GST on the fee.
+  const upgrade = () => charges.recordUpgradeCharge({
+    notes, orderId: 'order_up1', paymentId: 'pay_up1', amountInr: 1249.5,
+  });
+
+  test('records the actual Razorpay fee and takes it out of the host share', async () => {
+    await upgrade();                      // fee 0: the baseline host share
+    const before = inserted.pop().row.vendor_amount;
+    mockPaymentsFetch.mockResolvedValue({ id: 'pay_up1', fee: 2358, tax: 360 });
+    await upgrade();
+    const row = inserted[0].row;
+    expect(mockPaymentsFetch).toHaveBeenCalledWith('pay_up1');
+    expect(row.razorpay_fee_actual).toBe(19.98);
+    expect(row.razorpay_tax_actual).toBe(3.6);
+    expect(row.vendor_amount).toBe(Math.round((before - 23.58) * 100) / 100);
+  });
+
+  test('a failed fee fetch records 0 and still records the charge', async () => {
+    mockPaymentsFetch.mockRejectedValue(new Error('rzp down'));
+    const r = await upgrade();
+    expect(r.recorded).toBe(true);
+    expect(inserted[0].row.razorpay_fee_actual).toBe(0);
+    expect(inserted[0].row.razorpay_tax_actual).toBe(0);
+  });
+
+  test('load-test mode never calls Razorpay', async () => {
+    mockLoadTest = true;
+    const r = await upgrade();
+    expect(r.recorded).toBe(true);
+    expect(mockPaymentsFetch).not.toHaveBeenCalled();
+    expect(inserted[0].row.razorpay_fee_actual).toBe(0);
   });
 });
