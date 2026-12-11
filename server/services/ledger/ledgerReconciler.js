@@ -1,13 +1,16 @@
 /**
  * ledgerReconciler.js — self-heal cron. Finds paid bookings, subscription
- * payments, product purchases and membership charges that have NO journal entry (posting failed at capture time) and
+ * payments, product and course purchases and membership charges that have NO journal entry (posting failed at capture time) and
  * reposts them. Safe to run repeatedly: posting is idempotent on
  * (source_type, source_id). Scans a bounded recent window each run.
  */
 'use strict';
 
 const { supabaseAdmin } = require('../../config/supabase');
-const { orderPaymentEntry, subscriptionPaymentEntry, productPaymentEntry, membershipPaymentEntry } = require('./journalTemplates');
+const {
+  orderPaymentEntry, subscriptionPaymentEntry, productPaymentEntry, coursePaymentEntry, membershipPaymentEntry, payoutEntry,
+} = require('./journalTemplates');
+const { isDemoPayment } = require('../../lib/demoPayment');
 const { postSafe } = require('./postingService');
 const { captureException } = require('../../utils/sentry');
 
@@ -160,41 +163,121 @@ async function reconcile() {
     captureException(err, { job: 'ledger-reconcile', phase: 'product-scan' });
   }
 
-  // ── Paid membership charges without a MEMBERSHIP_PAYMENT entry ──
-  // Own try/catch, like products: a DB without membership_charges (v3.225) or
-  // without the MEMBERSHIP_PAYMENT source type (v3.249) must not abort the run.
+  // ── Paid course purchases without a COURSE_PAYMENT entry, and the Route release
+  // (SETTLEMENT) that routeAutoPayoutService deferred because that entry was
+  // missing when the transfer was released. Own try/catch, like products.
   try {
-    const { data: charges, error: mErr } = await supabaseAdmin
-      .from('membership_charges')
-      .select('*')
-      .eq('payment_status', 'paid')
-      .gt('customer_total', 0)
-      .order('paid_at', { ascending: false })
-      .limit(SCAN_LIMIT);
-    if (mErr) throw new Error(`reconciler membership scan failed: ${mErr.message}`);
+    reposted += await reconcileCourses();
+  } catch (err) {
+    console.error('Reconciler course scan skipped:', err.message);
+    captureException(err, { job: 'ledger-reconcile', phase: 'course-scan' });
+  }
 
-    const missingCharges = await missingSourceIds('MEMBERSHIP_PAYMENT', (charges || []).map((c) => c.id));
-    for (const c of charges || []) {
-      if (!missingCharges.has(c.id)) continue;
-      try {
-        const id = await postSafe({
-          sourceType: 'MEMBERSHIP_PAYMENT',
-          sourceId: c.id,
-          journalDate: (c.paid_at || '').slice(0, 10) || null,
-          template: membershipPaymentEntry(c),
-        });
-        if (id) reposted += 1;
-      } catch (err) {
-        console.error(`Reconciler skipped membership charge ${c.id}:`, err.message);
-        captureException(err, { job: 'ledger-reconcile', membershipChargeId: c.id });
-      }
-    }
+  // ── Paid membership charges without a MEMBERSHIP_PAYMENT entry, and their
+  // deferred Route release (SETTLEMENT). Own try/catch: a DB without the
+  // MEMBERSHIP_PAYMENT source type (v3.249) must not abort the run.
+  try {
+    reposted += await reconcileMemberships();
   } catch (err) {
     console.error('Reconciler membership scan skipped:', err.message);
     captureException(err, { job: 'ledger-reconcile', phase: 'membership-scan' });
   }
 
   return { reposted };
+}
+
+async function reconcileCourses() {
+  let reposted = 0;
+  const { data, error } = await supabaseAdmin
+    .from('course_purchases')
+    .select('*')                       // select *: v3.250 / v3.248 columns when present
+    .eq('payment_status', 'paid')
+    .gt('amount_paid', 0)
+    .order('created_at', { ascending: false })
+    .limit(SCAN_LIMIT);
+  if (error) throw new Error(`reconciler course scan failed: ${error.message}`);
+  // vendor_amount NULL = pre-v3.246 row, never owed; demo money never moved.
+  const rows = (data || []).filter((c) => c.vendor_amount != null && !isDemoPayment(c.razorpay_payment_id));
+
+  const missing = await missingSourceIds('COURSE_PAYMENT', rows.map((c) => c.id));
+  const unbooked = new Set();
+  for (const c of rows) {
+    if (!missing.has(c.id)) continue;
+    try {
+      const id = await postSafe({
+        sourceType: 'COURSE_PAYMENT',
+        sourceId: c.id,
+        journalDate: (c.created_at || '').slice(0, 10) || null,
+        template: coursePaymentEntry({ ...c, purchase_id: c.id }),
+      });
+      if (id) reposted += 1; else unbooked.add(c.id);
+    } catch (err) {
+      unbooked.add(c.id);
+      console.error(`Reconciler skipped course purchase ${c.id}:`, err.message);
+      captureException(err, { job: 'ledger-reconcile', coursePurchaseId: c.id });
+    }
+  }
+
+  return reposted + await postDeferredSettlements(rows, unbooked, 'course');
+}
+
+// Released on Route, so the host's payable left: relieve it (SETTLEMENT) — but only
+// once the row's capture credit is on the books (never debit payables that were not
+// credited). routeAutoPayoutService defers exactly these when the capture entry was
+// missing at release.
+async function postDeferredSettlements(rows, unbooked, label) {
+  let reposted = 0;
+  const released = rows.filter((c) => c.transfer_status === 'processed' && Number(c.vendor_amount) > 0 && !unbooked.has(c.id));
+  const unsettled = await missingSourceIds('SETTLEMENT', released.map((c) => c.id));
+  for (const c of released) {
+    if (!unsettled.has(c.id)) continue;
+    try {
+      const id = await postSafe({
+        sourceType: 'SETTLEMENT',
+        sourceId: c.id,
+        journalDate: (c.transfer_released_at || '').slice(0, 10) || null,
+        template: payoutEntry({ host_id: c.host_id, amount: Number(c.vendor_amount), reference: c.razorpay_transfer_id }),
+      });
+      if (id) reposted += 1;
+    } catch (err) {
+      console.error(`Reconciler skipped ${label} settlement ${c.id}:`, err.message);
+      captureException(err, { job: 'ledger-reconcile', sourceId: c.id, source: label, phase: 'settlement' });
+    }
+  }
+  return reposted;
+}
+
+async function reconcileMemberships() {
+  let reposted = 0;
+  const { data, error } = await supabaseAdmin
+    .from('membership_charges')
+    .select('*')
+    .eq('payment_status', 'paid')
+    .gt('customer_total', 0)
+    .order('paid_at', { ascending: false })
+    .limit(SCAN_LIMIT);
+  if (error) throw new Error(`reconciler membership scan failed: ${error.message}`);
+  const rows = (data || []).filter((c) => !isDemoPayment(c.razorpay_payment_id));
+
+  const missing = await missingSourceIds('MEMBERSHIP_PAYMENT', rows.map((c) => c.id));
+  const unbooked = new Set();
+  for (const c of rows) {
+    if (!missing.has(c.id)) continue;
+    try {
+      const id = await postSafe({
+        sourceType: 'MEMBERSHIP_PAYMENT',
+        sourceId: c.id,
+        journalDate: (c.paid_at || '').slice(0, 10) || null,
+        template: membershipPaymentEntry(c),
+      });
+      if (id) reposted += 1; else unbooked.add(c.id);
+    } catch (err) {
+      unbooked.add(c.id);
+      console.error(`Reconciler skipped membership charge ${c.id}:`, err.message);
+      captureException(err, { job: 'ledger-reconcile', membershipChargeId: c.id });
+    }
+  }
+  return reposted + await postDeferredSettlements(rows, unbooked, 'membership');
 }
 
 module.exports = { reconcile, orderSnapshotFromBooking };

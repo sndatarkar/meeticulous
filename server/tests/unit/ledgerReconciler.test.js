@@ -4,6 +4,8 @@ jest.mock('../../services/ledger/journalTemplates', () => ({
   subscriptionPaymentEntry: jest.fn(() => ({ description: 's', lines: [] })),
   productPaymentEntry: jest.fn(() => ({ description: 'p', lines: [] })),
   membershipPaymentEntry: jest.fn(() => ({ description: 'm', lines: [] })),
+  coursePaymentEntry: jest.fn(() => ({ description: 'c', lines: [] })),
+  payoutEntry: jest.fn(() => ({ description: 'po', lines: [] })),
 }));
 jest.mock('../../config/supabase', () => ({ supabaseAdmin: { from: jest.fn() } }));
 
@@ -166,4 +168,79 @@ test('a membership scan failure (table missing) does not abort the run', async (
     return makeChain({ data: [], error: null });
   });
   await expect(reconciler.reconcile()).resolves.toEqual({ reposted: 0 });
+});
+
+describe('course purchases (COURSE_PAYMENT + deferred SETTLEMENT)', () => {
+  const { coursePaymentEntry, payoutEntry } = require('../../services/ledger/journalTemplates');
+  const course = (o = {}) => ({
+    id: 'cp1', host_id: 'v1', created_at: '2026-12-01T00:00:00Z', razorpay_payment_id: 'pay_1',
+    amount_paid: 1000, vendor_amount: 916.4, commission_applied: 50, commission_gst: 7.63, commission_taxable: 42.37,
+    tds_amount: 3, tcs_amount: 7, razorpay_fee_actual: 20, razorpay_tax_actual: 3.6, ...o,
+  });
+  // journal_entries answers per source_type: posted[type] = [source ids already on the books].
+  const wire = (rows, posted = {}) => {
+    supabaseAdmin.from.mockImplementation((table) => {
+      if (table === 'course_purchases') return makeChain({ data: rows, error: null });
+      if (table !== 'journal_entries') return makeChain({ data: [], error: null });
+      const c = makeChain(null);
+      c.eq = jest.fn((col, val) => { if (col === 'source_type') c.type = val; return c; });
+      c.then = (resolve) => resolve({ data: (posted[c.type] || []).map((id) => ({ source_id: id })), error: null });
+      return c;
+    });
+    postSafe.mockResolvedValue('e');
+  };
+  const posts = () => postSafe.mock.calls.map((c) => `${c[0].sourceType}/${c[0].sourceId}`);
+
+  test('heals a paid course with no COURSE_PAYMENT entry from its stored snapshot', async () => {
+    wire([course()]);
+    const r = await reconciler.reconcile();
+    expect(posts()).toEqual(['COURSE_PAYMENT/cp1']);
+    expect(coursePaymentEntry).toHaveBeenCalledWith(expect.objectContaining({ purchase_id: 'cp1', vendor_amount: 916.4, tds_amount: 3, tcs_amount: 7 }));
+    expect(r.reposted).toBe(1);
+  });
+
+  test('skips posted, demo and not-owed (pre-v3.246, vendor_amount NULL) rows', async () => {
+    wire([course(), course({ id: 'cp2', razorpay_payment_id: 'pay_demo_1' }), course({ id: 'cp3', vendor_amount: null })],
+      { COURSE_PAYMENT: ['cp1'] });
+    await reconciler.reconcile();
+    expect(postSafe).not.toHaveBeenCalled();
+  });
+
+  test('a released transfer whose SETTLEMENT was deferred gets it once the capture is booked', async () => {
+    wire([course({ transfer_status: 'processed', razorpay_transfer_id: 'trf_1' })]);
+    await reconciler.reconcile();
+    expect(posts()).toEqual(['COURSE_PAYMENT/cp1', 'SETTLEMENT/cp1']);
+    expect(payoutEntry).toHaveBeenCalledWith({ host_id: 'v1', amount: 916.4, reference: 'trf_1' });
+  });
+
+  test('no SETTLEMENT while the capture still will not post, nor twice', async () => {
+    wire([course({ transfer_status: 'processed' })]);
+    postSafe.mockResolvedValue(null);                    // capture repost failed again
+    await reconciler.reconcile();
+    expect(posts()).toEqual(['COURSE_PAYMENT/cp1']);
+
+    jest.clearAllMocks();
+    wire([course({ transfer_status: 'processed' })], { COURSE_PAYMENT: ['cp1'], SETTLEMENT: ['cp1'] });
+    await reconciler.reconcile();
+    expect(postSafe).not.toHaveBeenCalled();
+  });
+
+  test('a held (not yet released) transfer gets no SETTLEMENT', async () => {
+    wire([course({ transfer_status: 'pending' })], { COURSE_PAYMENT: ['cp1'] });
+    await reconciler.reconcile();
+    expect(postSafe).not.toHaveBeenCalled();
+  });
+});
+
+test('a released membership charge whose SETTLEMENT was deferred gets it once the capture is booked', async () => {
+  const charge = { id: 'mc1', host_id: 'v1', paid_at: '2026-12-01T10:00:00Z', customer_total: 500, vendor_amount: 459.38,
+    razorpay_payment_id: 'pay_m', transfer_status: 'processed', razorpay_transfer_id: 'trf_m' };
+  supabaseAdmin.from.mockImplementation((table) => (table === 'membership_charges'
+    ? makeChain({ data: [charge, { ...charge, id: 'mc_demo', razorpay_payment_id: 'pay_demo_1' }], error: null })
+    : makeChain({ data: [], error: null })));
+  postSafe.mockResolvedValue('e');
+  const { payoutEntry } = require('../../services/ledger/journalTemplates');
+  await reconciler.reconcile();
+  expect(postSafe.mock.calls.map((c) => `${c[0].sourceType}/${c[0].sourceId}`)).toEqual(['MEMBERSHIP_PAYMENT/mc1', 'SETTLEMENT/mc1']);
+  expect(payoutEntry).toHaveBeenCalledWith({ host_id: 'v1', amount: 459.38, reference: 'trf_m' });
 });

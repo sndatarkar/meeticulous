@@ -1040,25 +1040,21 @@ const createRescheduleFeeOrder = async (req, res) => {
 
 // A refund on a product / course / membership payment: drop a FULLY refunded
 // sale from the host's payout balance (settlementService only counts
-// payment_status 'paid') and reverse its held Route transfer, if it has one.
-// Returns a line for the admin alert, or null when the
+// payment_status 'paid'). Returns a line for the admin alert, or null when the
 // payment is none of these. Never throws — the webhook must still ack and alert.
 const REFUNDABLE_SALES = [
-  { table: "product_purchases",  source: "product",    label: "Product purchase",  total: (r) => r.customer_total ?? r.amount_paid },
-  { table: "course_purchases",   source: "course",     label: "Course purchase",   total: (r) => r.amount_paid },
-  { table: "membership_charges", source: "membership", label: "Membership charge", total: (r) => r.customer_total },
+  { table: "product_purchases",  label: "Product purchase",  total: (r) => r.customer_total ?? r.amount_paid },
+  { table: "course_purchases",   label: "Course purchase",   total: (r) => r.amount_paid },
+  { table: "membership_charges", label: "Membership charge", total: (r) => r.customer_total },
 ];
-// A FULLY refunded sale with a held Route transfer must not also pay the host:
-// reverse it (recordBookingRefund only reverses booking payments). Returns a
-// sentence for the admin alert, or '' when there is no transfer.
-const reverseRefundedSale = async (src, row, refundId) => {
-  if (!row.razorpay_transfer_id) return "";
-  const r = await routeAutoPayoutService.reverseHeld(src.source, row, { reason: `refund ${refundId}` });
-  return r.ok
-    ? " Held payout reversed."
-    : ` Could NOT reverse the held payout (${r.error || r.skipped}) — claw it back from the host by hand.`;
+// One line for an admin alert on what happened to a sale's held Route payout
+// (routeAutoPayoutService.reverseByPaymentId result). '' when nothing was moving.
+const routeReverseNote = (r) => {
+  if (!r || (!r.ok && r.skipped)) return '';
+  if (r.ok) return ' Route payout reversed.';
+  return ` Route payout NOT reversed (${r.error || 'unknown error'}) — the host may already be paid: claw it back by hand.`;
 };
-const markPurchaseRefunded = async (paymentId, refundPaise, refundId = "") => {
+const markPurchaseRefunded = async (paymentId, refundPaise, reason = 'refund') => {
   for (const src of REFUNDABLE_SALES) {
     try {
       const { data: pp } = await supabaseAdmin.from(src.table)
@@ -1068,13 +1064,20 @@ const markPurchaseRefunded = async (paymentId, refundPaise, refundId = "") => {
       if (Number(refundPaise) < totalPaise) {
         return `${src.label} ${pp.id}: partial refund — still counted in the host's payout balance; adjust by hand.`;
       }
-      const reversal = await reverseRefundedSale(src, pp, refundId);
       if (pp.payment_status === 'paid') {
         const { error } = await supabaseAdmin.from(src.table)
           .update({ payment_status: 'refunded' }).eq("id", pp.id).eq("payment_status", "paid");
-        if (error) return `${src.label} ${pp.id}: could NOT mark refunded (${error.message}) — remove it from the host's payout by hand.${reversal}`;
+        if (error) return `${src.label} ${pp.id}: could NOT mark refunded (${error.message}) — remove it from the host's payout by hand.`;
       }
-      return `${src.label} ${pp.id}: marked refunded, removed from the host's payout balance.${reversal}`;
+      // A full refund must not also pay the host through the sale's held Route
+      // transfer (route_sale_payouts). No transfer → no-op.
+      let route = '';
+      try {
+        route = routeReverseNote(await routeAutoPayoutService.reverseByPaymentId(paymentId, reason));
+      } catch (e) {
+        route = routeReverseNote({ ok: false, error: e.message });
+      }
+      return `${src.label} ${pp.id}: marked refunded, removed from the host's payout balance.${route}`;
     } catch (e) {
       return `${src.label} refund lookup failed (${e.message}) — check the host's payout balance by hand.`;
     }
@@ -1087,7 +1090,7 @@ const markPurchaseRefunded = async (paymentId, refundPaise, refundId = "") => {
 // a chargeback: a membership charge has a settlement_status to freeze; products
 // and courses do not, so admins are told to hold the payout by hand. Always
 // alerts. Never throws.
-const holdDisputedSale = async (paymentId, dispute, eventName, reversal = null) => {
+const holdDisputedSale = async (paymentId, dispute, eventName, reversed = null) => {
   for (const src of REFUNDABLE_SALES) {
     try {
       const { data: row } = await supabaseAdmin.from(src.table)
@@ -1103,19 +1106,13 @@ const holdDisputedSale = async (paymentId, dispute, eventName, reversal = null) 
       } else {
         action = "still counted in the host's payout balance — do not pay it out until resolved";
       }
-      // The webhook already tried reverseByPaymentId (every sale table); say how it went.
-      if (row.razorpay_transfer_id) {
-        action += reversal?.ok
-          ? "; held payout reversed"
-          : `; held payout NOT reversed (${reversal?.error || reversal?.skipped || 'unknown'}) — claw it back by hand`;
-      }
       adminAlert({
         key: `sale_dispute:${dispute.id}`,
         subject: `Dispute on a ${src.label.toLowerCase()} (${dispute.id})`,
         lines: [
           `Dispute: ${dispute.id} (${eventName}) for payment ${paymentId}`,
           `Reason: ${dispute.reason_code || 'unknown'}`,
-          `${src.label} ${row.id}: ${action}.`,
+          `${src.label} ${row.id}: ${action}.${routeReverseNote(reversed)}`,
         ],
       });
       return;
@@ -1613,7 +1610,7 @@ const handleWebhook = async (req, res) => {
           // the host's payout balance, so a FULLY refunded one must leave it. A partial refund is
           // left payable for an admin to adjust (we never guess the split).
           const productNote = r.reason === 'no_booking_for_payment'
-            ? await markPurchaseRefunded(refund.payment_id, refund.amount, refund.id)
+            ? await markPurchaseRefunded(refund.payment_id, refund.amount, `refund ${refund.id} (${event.event})`)
             : null;
           adminAlert({
             key: `refund_unposted:${refund.id}`,
