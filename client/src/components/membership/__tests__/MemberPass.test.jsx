@@ -72,6 +72,28 @@ describe('MemberPass', () => {
   });
 });
 
+describe('MemberPass on public pages', () => {
+  test('a preview pass has no status pill', () => {
+    const v = passView({ tier: tier(), program: { pass_family: 'groovy' }, host });
+    const { container } = render(<MemberPass view={v} />);
+    expect(container.querySelector('.mpass-pill')).toBeNull();
+    expect(screen.queryByText('Preview')).toBeNull();
+  });
+  test('showPrice={false} drops the price pill', () => {
+    const { container } = render(<MemberPass view={view('mascot', 'ankur')} showPrice={false} />);
+    expect(container.querySelector('.mpass-price')).toBeNull();
+  });
+});
+
+describe('MemberPass benefits', () => {
+  test('showPerks lists every benefit on the pass and drops the summary line', () => {
+    const { container } = render(<MemberPass view={view('stamp', 'vip')} showPerks />);
+    const items = [...container.querySelectorAll('.mpass-perks li')].map((li) => li.textContent);
+    expect(items).toEqual(['Every teardown', 'Live Q&A', 'Private posts', 'Early videos']);
+    expect(container.querySelector('.mpass-perk')).toBeNull();
+  });
+});
+
 describe('MemberPass fill (tier page)', () => {
   test('keeps the full face and marks the fill variant', () => {
     const v = passView({ tier: tier({ pass_colourway: 'volt' }), program: { pass_family: 'groovy' }, host, membership: member });

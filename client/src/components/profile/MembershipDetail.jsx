@@ -8,7 +8,7 @@ import toast from 'react-hot-toast';
 import { ArrowLeft, CalendarClock, FileText, Image as ImageIcon, Lock, Users } from 'lucide-react';
 import { billingView, formatInr, normBilling } from '../../utils/membershipPricing';
 import { relTime } from '../../utils/relTime';
-import { BillingToggle, PerkList, billingNote, dropsForTier } from './MembershipUi';
+import { BillingToggle, billingNote, dropsForTier } from './MembershipUi';
 import MemberPass from '../membership/MemberPass';
 import { passView } from '../../utils/memberPass';
 
@@ -75,7 +75,7 @@ export default function MembershipDetail({ host, data, tier, tierSlug, services 
           <div className="mp-hero">
             {/* The full pass design, as wide as the column and as tall as the plan card. */}
             <div className="mp-hero-pass" style={passH ? { height: passH } : undefined}>
-              <MemberPass view={pass} fill={!!passH} />
+              <MemberPass view={pass} fill={!!passH} showPrice={false} showPerks />
             </div>
             <div>
               {/* The pass already shows the tier name; the page heading stays for
@@ -169,7 +169,6 @@ export default function MembershipDetail({ host, data, tier, tierSlug, services 
                 {mine.pass_id && <div><dt>Pass ID</dt><dd>{mine.pass_id}</dd></div>}
                 {pass.seat && <div><dt>Seat</dt><dd>{pass.seat.replace('Seat ', '')}</dd></div>}
               </dl>
-              <PerkList perks={tier.perks || []} />
               <Link to="/user/memberships" className="mp-btn mp-btn--block mp-btn--outline">Manage membership</Link>
               <p className="mp-trust">Cancel anytime: access stays until the period you have paid for ends.</p>
             </>
@@ -183,7 +182,6 @@ export default function MembershipDetail({ host, data, tier, tierSlug, services 
                 </div>
                 <p className="mp-note">{billingNote(view)}</p>
               </div>
-              <PerkList perks={tier.perks || []} />
               <button type="button" className="mp-btn mp-btn--block mp-btn--l" onClick={checkout}>
                 {view.free ? `Join ${tier.name} — free` : `Join ${tier.name} — ${view.short}`}
               </button>
