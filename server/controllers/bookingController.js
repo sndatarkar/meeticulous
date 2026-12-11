@@ -2323,21 +2323,39 @@ const expireStalePendingBookings = async () => {
   return { expired };
 };
 
-// POST /api/bookings/coupon/validate { code, service_id } → preview a discount before
-// booking (public; rate-limited to blunt code-guessing). Returns { ok, discount,
-// finalPrice } or { ok:false, reason } — never leaks whether a code exists beyond "invalid".
+// POST /api/bookings/coupon/validate { code, service_id | product_id } → preview a discount
+// before booking/purchasing (public; rate-limited to blunt code-guessing). Returns
+// { ok, discount, finalPrice } or { ok:false, reason } — never leaks whether a code exists beyond "invalid".
 const validateCouponPreview = async (req, res) => {
   try {
     if (!(await featureFlags.isFeatureEnabled('coupons')))
       return res.status(404).json({ message: 'Coupons are not enabled.' });
-    const { code, service_id } = req.body || {};
-    const { data: service } = await supabaseAdmin
-      .from('services').select('host_id, price, price_on_request').eq('id', service_id).maybeSingle();
-    if (!service) return res.status(404).json({ message: 'Service not found.' });
-    const servicePrice = service.price_on_request ? 0 : Number(service.price) || 0;
-    const r = await require('../services/couponService').validate(code, { hostId: service.host_id, servicePrice });
+    const { code, service_id, product_id } = req.body || {};
+
+    let hostId = null;
+    let itemPrice = 0;
+
+    if (product_id) {
+      const { data: product } = await supabaseAdmin
+        .from('products').select('host_id, price, is_active').eq('id', product_id).maybeSingle();
+      if (!product || product.is_active === false) return res.status(404).json({ message: 'Product not found.' });
+      hostId = product.host_id;
+      itemPrice = Number(product.price) || 0;
+    } else {
+      const { data: service } = await supabaseAdmin
+        .from('services').select('host_id, price, price_on_request').eq('id', service_id).maybeSingle();
+      if (!service) return res.status(404).json({ message: 'Service not found.' });
+      hostId = service.host_id;
+      itemPrice = service.price_on_request ? 0 : Number(service.price) || 0;
+    }
+
+    const r = await require('../services/couponService').validate(code, { hostId, servicePrice: itemPrice });
     if (!r.ok) return res.status(200).json({ ok: false, reason: r.reason });
-    return res.status(200).json({ ok: true, discount: r.discount, finalPrice: Math.max(0, servicePrice - r.discount) });
+    const finalPrice = Math.max(0, itemPrice - r.discount);
+    if (product_id && finalPrice < 1) {
+      return res.status(200).json({ ok: false, reason: 'This coupon cannot reduce a paid product below ₹1.' });
+    }
+    return res.status(200).json({ ok: true, discount: r.discount, finalPrice });
   } catch (error) {
     return safeError(res, error);
   }

@@ -102,6 +102,23 @@ const productUrlRule = (field, label) =>
     .isURL({ require_protocol: true, protocols: ['http', 'https'] })
     .withMessage(`Invalid ${label}`);
 
+const HTTP_URL_RE = /^https?:\/\/[^\s/$.?#].[^\s]*$/i;
+
+const productRichFieldsRules = [
+  body('short_description').optional().trim().isLength({ max: 320 }).withMessage('Short summary must be 320 characters or fewer'),
+  body('long_description').optional().trim().isLength({ max: 20000 }).withMessage('Long description is too long (max 20000 characters)'),
+  body('important_note').optional().trim().isLength({ max: 1200 }).withMessage('Important note must be 1200 characters or fewer'),
+  body('included_items').optional().isArray({ max: 24 }).withMessage('Included items must be an array (max 24)'),
+  body('included_items.*').optional().isString().trim().isLength({ min: 1, max: 160 }).withMessage('Each included item must be 1–160 characters'),
+  body('preview_images').optional().isArray({ max: 4 }).withMessage('Preview gallery allows up to 4 images'),
+  body('preview_images.*').optional().custom((val) => {
+    const s = String(val || '').trim();
+    if (!s || !HTTP_URL_RE.test(s)) throw new Error('Invalid preview image URL');
+    return true;
+  }),
+  body('faqs').optional().isArray({ max: 15 }).withMessage('FAQs allow up to 15 questions'),
+];
+
 const createProductRules = [
   body('title').trim().notEmpty().withMessage('Title required').isLength({ min: 3, max: 200 }),
   body('description').optional().trim().isLength({ max: 2000 }),
@@ -110,6 +127,7 @@ const createProductRules = [
   productUrlRule('file_url', 'file URL'),
   productUrlRule('thumbnail_url', 'thumbnail URL'),
   productUrlRule('product_url', 'product URL'),
+  ...productRichFieldsRules,
 ];
 
 const updateProductRules = [
@@ -120,6 +138,7 @@ const updateProductRules = [
   productUrlRule('file_url', 'file URL'),
   productUrlRule('thumbnail_url', 'thumbnail URL'),
   productUrlRule('product_url', 'product URL'),
+  ...productRichFieldsRules,
 ];
 
 // ── Profile validators ────────────────────────────────────────
