@@ -38,28 +38,32 @@ function HostCard({ h, visit, i }) {
   const top = h.rank <= 3;
   const s = h.service;
   return (
-    <li className={`ls-card ls-in ls-card--${top ? h.rank : 'rest'}`} style={stagger(i)}>
+    <li className={`ls-entry ls-in ls-entry--${top ? h.rank : 'rest'}`} style={stagger(i)}>
       <div className="ls-slot" aria-label={`Rank ${h.rank}`}>{h.rank}</div>
+
       <div className="min-w-0">
-        <div className="flex items-center gap-4">
-          <Avatar h={h} />
+        <div className="ls-who">
+          <span className="ls-ava">
+            <Avatar h={h} />
+            <span className="ls-rankbadge" aria-hidden="true">{h.rank}</span>
+          </span>
           <div className="min-w-0">
-            <h3 className="ls-name truncate"><Link to={`/${h.username}`}>{h.name}</Link></h3>
-            <p className="ls-meta mb-0 truncate">{[h.profession?.label, h.city?.name].filter(Boolean).join(' · ') || 'Independent professional'}</p>
+            <h3 className="ls-name"><Link to={`/${h.username}`}>{h.name}</Link></h3>
+            <p className="ls-meta mb-0 mt-1">{[h.profession?.label, h.city?.name].filter(Boolean).join(' · ') || 'Independent professional'}</p>
+            <p className="ls-rating mb-0">{ratingText(h)}</p>
           </div>
         </div>
 
-        <div className="ls-facts mt-4">
-          <span>{ratingText(h)}</span>
-          <span><strong>{h.bookings}</strong> completed booking{h.bookings === 1 ? '' : 's'} in 90 days</span>
-          <span><strong>{h.karma.toLocaleString('en-IN')}</strong> karma</span>
-        </div>
+        <dl className="ls-facts">
+          <div><dt>completed booking{h.bookings === 1 ? '' : 's'} in 90 days</dt><dd>{h.bookings}</dd></div>
+          <div><dt>karma</dt><dd>{h.karma.toLocaleString('en-IN')}</dd></div>
+        </dl>
 
-        <div className="mt-3 flex flex-wrap items-center gap-2">
+        <div className="ls-chips">
           <span className="ls-chip">{h.level?.name}</span>
           {(h.badges || []).map((b) => (
-            <span key={b.slug} className="ls-chip ls-chip--ink gap-1.5" title={b.name}>
-              <Medallion badge={{ ...b, earned: true }} size={18} sparkles={0} /> {b.name}
+            <span key={b.slug} className="ls-chip ls-chip--ink" title={b.name}>
+              <Medallion badge={{ ...b, earned: true }} size={16} sparkles={0} /> {b.name}
             </span>
           ))}
         </div>
@@ -70,26 +74,24 @@ function HostCard({ h, visit, i }) {
             <footer>Verified guest review</footer>
           </blockquote>
         )}
+      </div>
 
-        {top && s && (
-          <div className="ls-service">
-            <div className="min-w-0">
-              <p className="ls-meta mb-1 truncate">{s.title}{s.duration ? ` · ${s.duration} min` : ''}</p>
-              <p className="ls-price mb-0">{s.price > 0 ? <>from {inr(s.price)}</> : 'Free'}</p>
-            </div>
-            <div className="flex flex-wrap gap-2">
+      {s && (
+        <div className="ls-book">
+          <div className="min-w-0">
+            {top
+              ? <p className="ls-book__label">{s.title}{s.duration ? ` · ${s.duration} min` : ''}</p>
+              : <p className="ls-book__label"><Link to={`/${h.username}/${s.slug}`} className="ls-link">{s.title}</Link></p>}
+            <p className="ls-price">{s.price > 0 ? <><small>from</small>{inr(s.price)}</> : 'Free'}</p>
+          </div>
+          {top && (
+            <div className="ls-book__actions">
               <Link to={`/${h.username}`} className="mt-btn mt-btn--secondary mt-btn--s">View profile</Link>
               <Link to={`/${h.username}/${s.slug}`} className="mt-btn mt-btn--s">Book {visit === 'appointment' ? 'an' : 'a'} {visit}</Link>
             </div>
-          </div>
-        )}
-        {!top && s && (
-          <p className="ls-meta mb-0 mt-3">
-            <Link to={`/${h.username}/${s.slug}`} className="font-semibold text-maroon hover:text-maroon-dark">{s.title}</Link>
-            {s.price > 0 ? ` · from ${inr(s.price)}` : ' · free'}
-          </p>
-        )}
-      </div>
+          )}
+        </div>
+      )}
     </li>
   );
 }
@@ -111,11 +113,13 @@ function Stats({ s, visit }) {
     s.min_price ? [inr(s.min_price), `lowest starting price`] : null,
   ].filter(Boolean);
   return (
-    <section className="mt-12" aria-labelledby="ls-num">
-      <h2 id="ls-num" className="mb-4 font-display text-[20px] font-extrabold tracking-tight text-maroon">This week in numbers</h2>
-      <dl className="ls-stats">
-        {tiles.map(([v, l]) => <div key={l}><dt>{l}</dt><dd>{typeof v === 'number' ? v.toLocaleString('en-IN') : v}</dd></div>)}
-      </dl>
+    <section className="ls-band ls-band--white" aria-labelledby="ls-num">
+      <div className="ls-wrap">
+        <h2 id="ls-num" className="ls-h2 ls-h2--s">This week in numbers</h2>
+        <dl className="ls-stats">
+          {tiles.map(([v, l]) => <div key={l}><dt>{l}</dt><dd>{typeof v === 'number' ? v.toLocaleString('en-IN') : v}</dd></div>)}
+        </dl>
+      </div>
     </section>
   );
 }
@@ -144,7 +148,7 @@ export default function ListPage() {
   if (!state.list) {
     return (
       <div className="ls-page min-h-dvh" aria-busy="true">
-        <div className="ls-wrap py-16">
+        <div className="ls-wrap py-20">
           <div className="h-14 w-3/4 animate-pulse rounded-xl bg-white" />
           <div className="mt-8 grid gap-5">{[0, 1, 2].map((i) => <div key={i} className="h-44 animate-pulse rounded-xl bg-white" />)}</div>
         </div>
@@ -180,7 +184,7 @@ export default function ListPage() {
       '@context': 'https://schema.org', '@type': 'BreadcrumbList',
       itemListElement: [
         { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_URL}/` },
-        { '@type': 'ListItem', position: 2, name: 'Leaderboard', item: `${SITE_URL}/leaderboard` },
+        { '@type': 'ListItem', position: 2, name: 'Lists', item: `${SITE_URL}/lists` },
         { '@type': 'ListItem', position: 3, name: list.h1, item: url },
       ],
     },
@@ -191,100 +195,105 @@ export default function ListPage() {
       <Seo title={list.title} description={list.description} canonical={url}
         robots={list.indexable ? 'index,follow' : 'noindex,follow'} jsonLd={jsonLd} />
 
-      <header className="ls-wrap pb-10 pt-10 sm:pt-14">
-        <nav className="ls-crumb" aria-label="Breadcrumb">
-          <Link to="/">Home</Link> <span aria-hidden="true">→</span> <Link to="/leaderboard">Leaderboard</Link> <span aria-hidden="true">→</span> {list.h1}
-        </nav>
-        <p className="ls-week mt-6">Week of {week} · updated every Sunday</p>
-        <h1 className="ls-h1 mt-5 text-[40px] sm:text-[64px]">{list.h1}</h1>
-        <p className="ls-h1 mt-1 text-[34px] sm:text-[52px]"><span className="ls-serif">chosen by the people who booked them.</span></p>
-        {/* Answer-first: the first sentence answers the query on its own. */}
-        <p className="ls-lede mt-6">
-          {first
-            ? <>The best {who === 'professionals' ? 'professional' : who.replace(/s$/, '')} {where} this week is <Link to={`/${first.username}`} className="font-semibold text-maroon hover:text-maroon-dark">{first.name}</Link>{first.rating ? `, rated ${first.rating} out of 5` : ''}. </>
-            : null}
-          These are the {list.host_count > 1 ? `${Math.min(list.host_count, 20)} highest-ranked` : 'highest-ranked'} {who} {where} on Meeticulous, ranked by real bookings, clients who come back and verified reviews over the last 90 days.
-        </p>
+      <header className="ls-hero">
+        <div className="ls-wrap">
+          <nav className="ls-crumb" aria-label="Breadcrumb">
+            <Link to="/">Home</Link> <span aria-hidden="true">→</span> <Link to="/lists">Lists</Link> <span aria-hidden="true">→</span> <span aria-current="page">{list.h1}</span>
+          </nav>
+          <div className="ls-hero__grid">
+            <div className="min-w-0">
+              <p className="ls-week">Week of {week} · updated every Sunday</p>
+              <h1 className="ls-h1">{list.h1}</h1>
+              <p className="ls-serif-line">chosen by the people who booked them.</p>
+              <p className="ls-updated">Last updated {new Date(list.updated_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' })}</p>
+              {/* Answer-first: the first sentence answers the query on its own. */}
+              <p className="ls-lede">
+                {first
+                  ? <>The best {who === 'professionals' ? 'professional' : who.replace(/s$/, '')} {where} this week is <Link to={`/${first.username}`}>{first.name}</Link>{first.rating ? `, rated ${first.rating} out of 5` : ''}. </>
+                  : null}
+                These are the {list.host_count > 1 ? `${Math.min(list.host_count, 20)} highest-ranked` : 'highest-ranked'} {who} {where} on Meeticulous, ranked by real bookings, clients who come back and verified reviews over the last 90 days.
+              </p>
+            </div>
+
+            {hosts.length > 0 && (
+              <section className="ls-answer ls-in" aria-labelledby="ls-quick">
+                <h2 id="ls-quick">{d.h2?.top}</h2>
+                <ol>
+                  {hosts.slice(0, 3).map((h) => (
+                    <li key={h.username}>
+                      <span className="ls-answer__n" aria-hidden="true">{h.rank}</span>
+                      <span className="min-w-0 truncate"><Link to={`/${h.username}`}>{h.name}</Link> <span className="ls-meta">{[h.rating ? `${h.rating}★` : null, h.city?.name].filter(Boolean).map((x) => ` · ${x}`).join('')}</span></span>
+                      <span className="ls-meta whitespace-nowrap">{h.service?.price > 0 ? `from ${inr(h.service.price)}` : ''}</span>
+                    </li>
+                  ))}
+                </ol>
+              </section>
+            )}
+          </div>
+        </div>
       </header>
 
-      <main className="ls-wrap pb-20">
-        {hosts.length > 0 && (
-          <section className="ls-answer ls-in" aria-labelledby="ls-quick">
-            <h2 id="ls-quick" className="mb-4 font-display text-[20px] font-extrabold tracking-tight text-maroon">{d.h2?.top}</h2>
-            <ol>
-              {hosts.slice(0, 3).map((h) => (
-                <li key={h.username}>
-                  <span className="ls-answer__n" aria-hidden="true">{h.rank}</span>
-                  <span className="min-w-0 truncate"><Link to={`/${h.username}`}>{h.name}</Link> <span className="ls-meta">{[h.rating ? `${h.rating}★` : null, h.city?.name].filter(Boolean).map((x) => ` · ${x}`).join('')}</span></span>
-                  <span className="ls-meta whitespace-nowrap">{h.service?.price > 0 ? `from ${inr(h.service.price)}` : ''}</span>
-                </li>
-              ))}
-            </ol>
-          </section>
-        )}
-
+      <main>
         <Stats s={d.stats} visit={d.visit || 'session'} />
 
-        <section className="mt-12" aria-labelledby="ls-all">
-          <h2 id="ls-all" className="mb-6 font-display text-[28px] font-extrabold tracking-tight text-maroon sm:text-[34px]">{d.h2?.all}</h2>
-          {hosts.length
-            ? <ol className="ls-list">{hosts.map((h, i) => <HostCard key={h.username} h={h} visit={d.visit || 'session'} i={i} />)}</ol>
-            : <p className="rounded-xl bg-white p-8 text-center text-ink/70">No one is ranked here yet. The first hosts with 3 completed bookings take the top spots next Sunday.</p>}
-          <p className="ls-meta mt-4">
-            Want today’s positions? <Link to={liveBoard} className="font-semibold text-maroon hover:text-maroon-dark">See the live leaderboard</Link>, or <Link to="/explore" className="font-semibold text-maroon hover:text-maroon-dark">browse every professional</Link>.
-          </p>
-        </section>
-
-        <section className="mt-16" aria-labelledby="ls-check">
-          <h2 id="ls-check" className="mb-6 font-display text-[28px] font-extrabold tracking-tight text-maroon sm:text-[34px]">What to check before you book</h2>
-          <ol className="ls-check">
-            {CHECKLIST(d.visit || 'session').map((c, i) => <li key={c}><span aria-hidden="true">{i + 1}</span>{c}</li>)}
-          </ol>
-        </section>
-
-        <section className="mt-16" aria-labelledby="ls-how">
-          <h2 id="ls-how" className="mb-6 font-display text-[28px] font-extrabold tracking-tight text-maroon sm:text-[34px]">{d.h2?.how || 'How this list is made'}</h2>
-          <div className="ls-how">
-            {HOW.map(({ icon: Icon, t, d: text }) => (
-              <div key={t}><Icon size={24} aria-hidden="true" /><h3>{t}</h3><p>{text}</p></div>
-            ))}
+        <section className="ls-section" aria-labelledby="ls-all">
+          <div className="ls-wrap">
+            <h2 id="ls-all" className="ls-h2">{d.h2?.all}</h2>
+            {hosts.length
+              ? <ol className="ls-list">{hosts.map((h, i) => <HostCard key={h.username} h={h} visit={d.visit || 'session'} i={i} />)}</ol>
+              : <p className="ls-lede">No one is ranked here yet. The first hosts with 3 completed bookings take the top spots next Sunday.</p>}
+            <p className="ls-note mt-6">
+              Want today’s positions? <Link to={liveBoard}>See the live leaderboard</Link>, or <Link to="/explore">browse every professional</Link>.
+            </p>
           </div>
-          <p className="ls-meta mt-4 max-w-[70ch]">Every host is scored on the last 90 days and the list is frozen each Sunday, so it reads the same all week. Plans, payments and revenue never earn karma.</p>
+        </section>
+
+        <section className="ls-section ls-rule" aria-labelledby="ls-check">
+          <div className="ls-wrap">
+            <h2 id="ls-check" className="ls-h2">What to check before you book</h2>
+            <ol className="ls-steps">
+              {CHECKLIST(d.visit || 'session').map((c, i) => <li key={c}><span aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>{c}</li>)}
+            </ol>
+          </div>
+        </section>
+
+        <section className="ls-section ls-rule" aria-labelledby="ls-how">
+          <div className="ls-wrap">
+            <h2 id="ls-how" className="ls-h2">{d.h2?.how || 'How this list is made'}</h2>
+            <div className="ls-how">
+              {HOW.map(({ icon: Icon, t, d: text }) => (
+                <div key={t}><Icon size={28} strokeWidth={2} aria-hidden="true" /><h3>{t}</h3><p>{text}</p></div>
+              ))}
+            </div>
+            <p className="ls-note ls-read mt-10">Every host is scored on the last 90 days and the list is frozen each Sunday, so it reads the same all week. Plans, payments and revenue never earn karma.</p>
+          </div>
         </section>
 
         {(d.faqs || []).length > 0 && (
-          <section className="mt-16" aria-labelledby="ls-faq">
-            <h2 id="ls-faq" className="mb-6 font-display text-[28px] font-extrabold tracking-tight text-maroon sm:text-[34px]">{d.h2?.faq}</h2>
-            <div className="ls-faq">
-              {d.faqs.map((f, i) => (
-                <details key={f.q} open={i === 0}>
-                  <summary>{f.q}<ChevronDown size={20} aria-hidden="true" /></summary>
-                  <p>{f.a}</p>
-                </details>
-              ))}
+          <section className="ls-section ls-rule" aria-labelledby="ls-faq">
+            <div className="ls-wrap ls-faq-grid">
+              <h2 id="ls-faq" className="ls-h2">{d.h2?.faq}</h2>
+              <div className="ls-faq">
+                {d.faqs.map((f, i) => (
+                  <details key={f.q} open={i === 0}>
+                    <summary>{f.q}<ChevronDown size={22} aria-hidden="true" /></summary>
+                    <p>{f.a}</p>
+                  </details>
+                ))}
+              </div>
             </div>
           </section>
         )}
 
         {(d.related || []).length > 0 && (
-          <nav className="mt-12" aria-labelledby="ls-rel">
-            <h2 id="ls-rel" className="mb-4 font-display text-[20px] font-extrabold tracking-tight text-maroon">More lists</h2>
-            <div className="ls-related">{d.related.map((r) => <Link key={r.slug} to={`/lists/${r.slug}`}>{r.h1}</Link>)}</div>
+          <nav className="ls-section ls-rule ls-section--short" aria-labelledby="ls-rel">
+            <div className="ls-wrap">
+              <h2 id="ls-rel" className="ls-h2 ls-h2--s">More lists</h2>
+              <div className="ls-related">{d.related.map((r) => <Link key={r.slug} to={`/lists/${r.slug}`} className="ls-link">{r.h1}</Link>)}</div>
+            </div>
           </nav>
         )}
 
-        {/* Host invite: a quiet card — the site footer already carries the maroon "Get started" band. */}
-        <section className="ls-invite mt-16" aria-labelledby="ls-cta">
-          <div className="min-w-0">
-            <h2 id="ls-cta" className="font-display text-[22px] font-extrabold tracking-tight text-maroon sm:text-[26px]">
-              {d.profession?.label ? `Are you a ${d.profession.label.toLowerCase()}${d.city?.name ? ` in ${d.city.name}` : ''}?` : 'Do you sell your time?'} Get on next week’s list.
-            </h2>
-            <p className="ls-meta mb-0 mt-2">Take bookings and payments in one link. Serve clients well and you climb every Sunday.</p>
-          </div>
-          <Link to="/become-a-host" className="mt-btn shrink-0">Start hosting free</Link>
-        </section>
-
-        <p className="ls-meta mt-6">Last updated {new Date(list.updated_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' })}.</p>
       </main>
     </div>
   );

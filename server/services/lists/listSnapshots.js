@@ -143,7 +143,7 @@ async function getList(slug) {
 
 async function indexableLists() {
   const { data, error } = await supabaseAdmin.from('list_snapshots')
-    .select('slug, updated_at').eq('indexable', true);
+    .select('slug, h1, host_count, updated_at').eq('indexable', true).order('host_count', { ascending: false });
   if (error) throw new Error(error.message);
   return data || [];
 }

@@ -477,7 +477,11 @@ const fetchLists = async () => {
 };
 const listEntries = (rows, siteUrl) => {
   const site = trimSlash(siteUrl);
-  return (rows || []).map((r) => ({ loc: `${site}/lists/${r.slug}`, lastmod: toLastmod(r.updated_at), changefreq: 'weekly', priority: '0.6' }));
+  if (!(rows || []).length) return [];
+  return [
+    { loc: `${site}/lists`, changefreq: 'weekly', priority: '0.5' },
+    ...rows.map((r) => ({ loc: `${site}/lists/${r.slug}`, lastmod: toLastmod(r.updated_at), changefreq: 'weekly', priority: '0.6' })),
+  ];
 };
 
 const fetchCommunity = async () => {

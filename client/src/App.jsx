@@ -206,6 +206,7 @@ const GrowBadges = lazy(() => import('./pages/grow/GrowBadges'));
 const GrowKarma = lazy(() => import('./pages/grow/GrowKarma'));
 const Leaderboard = lazy(() => import('./pages/leaderboard/Leaderboard'));
 const ListPage = lazy(() => import('./pages/lists/ListPage'));
+const ListsIndex = lazy(() => import('./pages/lists/ListsIndex'));
 // badges_v2 (ships OFF): trophy shelf + a page per badge.
 const BadgeShelf = lazy(() => import('./pages/grow/badges/BadgeShelf'));
 const BadgePage = lazy(() => import('./pages/grow/badges/BadgePage'));
@@ -831,6 +832,7 @@ function App() {
           <Route path="/leaderboard/:profession" element={<Leaderboard />} />
           <Route path="/leaderboard/:profession/:city" element={<Leaderboard />} />
           {/* Weekly static "Best X in Y" lists (snapshot frozen every Sunday; crawlers get server HTML). */}
+          <Route path="/lists" element={<ListsIndex />} />
           <Route path="/lists/:slug" element={<ListPage />} />
           <Route path="/unsubscribe" element={<Unsubscribe />} />
           {/* Customers never register — accounts are created automatically
