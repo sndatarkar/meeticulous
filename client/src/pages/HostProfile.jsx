@@ -1165,9 +1165,10 @@ const HostProfile = ({ tab = 'services' } = {}) => {
       { n: communityStats.posts, l: 'Posts' },
       { n: communityStats.likes.toLocaleString('en-IN'), l: 'Likes' },
       {
-        n: communityStats.karma != null ? communityStats.karma : '—',
-        l: 'Karma',
-        tip: 'Community karma · Earned from posts & replies',
+        // Host karma (karma flag, server adds host.karma); community figure only as a fallback.
+        n: host?.karma ? host.karma.karma.toLocaleString('en-IN') : communityStats.karma != null ? communityStats.karma : '—',
+        l: host?.karma ? `Karma · ${host.karma.level.name}` : 'Karma',
+        tip: 'Karma · earned from bookings served, reviews and reliability',
       },
     ],
   }[activeKey] || [

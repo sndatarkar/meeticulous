@@ -320,6 +320,13 @@ const buildHostProfile = async (username) => {
   // The host's own order (Kept Catalog, v3.227), newest-first where unplaced.
   services = await require('../services/catalogOrder').applyHostOrder('services', host.id, services);
 
+  // Karma + level for the profile stat cell (karma flag; best-effort, never drops the profile).
+  try {
+    if (await require('../services/featureFlags').isFeatureEnabled('karma')) {
+      host.karma = await require('../services/karma/karmaService').publicHostKarma(host.id);
+    }
+  } catch (_) { /* no karma yet */ }
+
   // Resolve the primary category's human label for display (best-effort).
   if (host?.primary_category) {
     const { data: cat } = await supabaseAdmin

@@ -109,9 +109,12 @@ const getGuest = async (req, res) => {
     // Support threads — only guests with an account (user_id) have them.
     let support = [];
     if (guest.guest_ids.length) {
-      support = await rowsOrEmpty(supabaseAdmin.from('support_threads')
-        .select('id, status, rating, created_at').eq('participant_type', 'guest').in('user_id', guest.guest_ids)
-        .order('created_at', { ascending: false }));
+      const threads = (cols) => supabaseAdmin.from('support_threads')
+        .select(cols).eq('participant_type', 'guest').in('user_id', guest.guest_ids)
+        .order('created_at', { ascending: false });
+      // `conduct` arrives with v3.247 — fall back to the old columns until it's applied.
+      const withConduct = await threads('id, status, rating, created_at, conduct');
+      support = withConduct.error ? await rowsOrEmpty(threads('id, status, rating, created_at')) : (withConduct.data || []);
     }
 
     // Marketing / CRM contact: matched by phone first, then email. Suppression +
@@ -151,7 +154,12 @@ const getGuest = async (req, res) => {
     }
     events.sort((a, b) => new Date(b.ts) - new Date(a.ts));
 
+    // Admin-only conduct score (spec 2026-12-11 §6). Best-effort: null until v3.247.
+    let karma = null;
+    try { karma = await require('../services/karma/karmaService').getAdminKarma(guest.guest_ids, 'guest'); } catch (_) { /* no ledger yet */ }
+
     res.json({
+      karma,
       guest: { ...guest, refunded },
       red_flags: redFlags(guest, { refunded, suppressed }),
       hosts_booked: hostsBooked,
