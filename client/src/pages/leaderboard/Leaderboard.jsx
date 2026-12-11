@@ -8,6 +8,7 @@ import { useAuth } from '../../context/AuthContext';
 import Medallion from '../grow/badges/Medallion';
 import ErrorPage from '../ErrorPage';
 import TransientError from '../../components/error/TransientError';
+import { leaderboardSeo } from './leaderboardSeo';
 import './leaderboard.css';
 
 /**
@@ -24,12 +25,7 @@ const PERIODS = [
   { key: 'all', label: 'All time' },
 ];
 
-export const FAQS = [
-  { q: 'How is the leaderboard ranked?', a: 'By karma earned in the chosen window: the last 90 days for the season, this calendar month, or all time. Ties go to the higher average rating, then to more completed bookings.' },
-  { q: 'How do hosts earn karma?', a: 'From what guests actually experience: completed bookings, repeat guests, good reviews, keeping their slots, verified profiles and badges. Cancelling on guests, losing disputes and poor reviews cost karma.' },
-  { q: 'Can a host buy a higher rank?', a: 'No. Plans, payments and revenue never earn karma. Only bookings served, reviews and reliability do.' },
-  { q: 'Who appears here?', a: 'Hosts with a public profile and at least 3 completed bookings in the window (10 for all time). Hosts can hide themselves from leaderboards in their settings.' },
-];
+const ELIGIBILITY_FAQ = { q: 'Who appears on this list?', a: 'Professionals with a public Meeticulous profile and at least 3 completed bookings in the last 90 days (10 for all time). Anyone can hide themselves from rankings in their settings.' };
 
 const initial = (name) => (name || '?').trim().charAt(0).toUpperCase();
 
@@ -128,10 +124,8 @@ export default function Leaderboard() {
   }, [isHost, period, profession, city]);
 
   const data = state.data;
-  const title = useMemo(() => {
-    const who = data?.profession?.label ? data.profession.label.replace(/^\w/, (c) => c.toUpperCase()) : 'hosts';
-    return data?.city?.name ? `Top ${who.toLowerCase()} in ${data.city.name}` : `Top ${who.toLowerCase()} on Meeticulous`;
-  }, [data]);
+  const seo = useMemo(() => leaderboardSeo(data), [data]);
+  const faqs = useMemo(() => [...seo.faqs, ELIGIBILITY_FAQ], [seo]);
 
   if (state.status === 'notfound') return <ErrorPage code={404} />;
   if (state.status === 'error') return <TransientError message="The leaderboard didn’t load. Please try again." />;
@@ -151,14 +145,14 @@ export default function Leaderboard() {
     <div className="min-h-dvh bg-cream text-ink">
       {data && (
         <Seo
-          title={`${title} — Leaderboard | Meeticulous`}
-          description={`${title}, ranked by karma: completed bookings, repeat guests, reviews and reliability. Updated hourly.`}
+          title={seo.title}
+          description={seo.description}
           canonical={canonical}
           robots={data.indexable && period === '90d' ? 'index,follow' : 'noindex,follow'}
           jsonLd={[
-            collectionPageJsonLd({ name: title, description: `${title}, ranked by karma.`, url: path, items: hosts.slice(0, 20).map((h) => ({ name: h.name, url: `/${h.username}` })) }),
-            breadcrumbJsonLd({ items: [{ name: 'Home', path: '/' }, { name: 'Leaderboard', path: '/leaderboard' }, ...(path !== '/leaderboard' ? [{ name: title, path }] : [])] }),
-            faqJsonLd({ faqs: FAQS }),
+            collectionPageJsonLd({ name: seo.h1, description: seo.description, url: path, items: hosts.slice(0, 20).map((h) => ({ name: h.name, url: `/${h.username}` })) }),
+            breadcrumbJsonLd({ items: [{ name: 'Home', path: '/' }, { name: 'Leaderboard', path: '/leaderboard' }, ...(path !== '/leaderboard' ? [{ name: seo.h1, path }] : [])] }),
+            faqJsonLd({ faqs }),
           ]}
         />
       )}
@@ -169,9 +163,10 @@ export default function Leaderboard() {
           <nav className="mb-5 text-[13px] text-pink" aria-label="Breadcrumb">
             <Link to="/" className="hover:text-white">Home</Link> <span aria-hidden>→</span> Leaderboard
           </nav>
-          <h1 className="max-w-3xl text-4xl sm:text-6xl">
-            {title}. <em>Earned one guest at a time.</em>
-          </h1>
+          {data && <p className="mb-3 text-[13px] font-semibold text-pink">Top {Math.min(data.total, 10) || ''} · ranked {new Date(data.updated_at).toLocaleDateString('en-IN', { month: 'long', year: 'numeric' })}</p>}
+          {/* H1 = the search query itself ("Best physiotherapists in Nagpur"). */}
+          <h1 className="max-w-3xl text-4xl sm:text-6xl">{seo.h1}</h1>
+          <p className="lb-hero__serif mt-1 text-4xl sm:text-6xl"><em>Earned one guest at a time.</em></p>
           <p className="mt-4 max-w-xl text-[15px] text-white/80">
             Ranked by karma: sessions delivered, guests who come back, honest reviews and slots kept. Nobody can buy their way up.
           </p>
@@ -218,9 +213,11 @@ export default function Leaderboard() {
           </section>
         ) : (
           <>
+            <h2 className="mb-6 font-display text-2xl font-extrabold tracking-tight text-maroon">{seo.h2Top}</h2>
             <Podium top={top} />
             {rest.length > 0 && (
-              <section className="mt-10" aria-label="Rankings">
+              <section className="mt-12" aria-labelledby="lb-all">
+                <h2 id="lb-all" className="mb-4 font-display text-2xl font-extrabold tracking-tight text-maroon">{seo.h2All}</h2>
                 <div className="hidden px-6 pb-2 text-[12.5px] font-medium text-ink/60 md:grid md:grid-cols-[56px_minmax(0,1.6fr)_minmax(0,1fr)_120px_112px_88px] md:gap-4">
                   <span>Rank</span><span>Host</span><span>City</span><span>Level</span><span>Badges</span><span className="text-right">Karma</span>
                 </div>
@@ -252,8 +249,8 @@ export default function Leaderboard() {
         )}
 
         <section className="lb-faq mt-16 rounded-xl bg-white" aria-labelledby="lb-faq-h">
-          <h2 id="lb-faq-h" className="px-6 pb-2 pt-6 font-display text-2xl font-extrabold tracking-tight text-maroon">How karma works</h2>
-          {FAQS.map((f) => (
+          <h2 id="lb-faq-h" className="px-6 pb-2 pt-6 font-display text-2xl font-extrabold tracking-tight text-maroon">{seo.h2How}</h2>
+          {faqs.map((f) => (
             <details key={f.q}>
               <summary>{f.q}<ChevronDown size={20} aria-hidden="true" /></summary>
               <p className="px-6 pb-5 text-[15px] text-ink/80">{f.a}</p>
