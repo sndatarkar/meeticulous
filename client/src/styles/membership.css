@@ -263,3 +263,31 @@
 @media (prefers-reduced-motion: reduce) { .mp-enter { animation: none; } }
 .mp-crumb-short { display: none; }
 @media (max-width: 639px) { .mp-crumb-long { display: none; } .mp-crumb-short { display: inline; } }
+
+/* Compact toggle that sits in the card's top-right lip, beside the price. */
+.mp-lip-end { display: flex; align-items: center; gap: var(--space-4); flex-shrink: 0; }
+.host-profile .mp-toggle--sm { padding: 2px; border-width: 2px; }
+.host-profile .mp-toggle--sm button { height: 26px; padding: 0 var(--space-3); font-size: 11.5px; }
+/* Price + note sit at the right of the card; actions read Details → Join. */
+.mp-side { text-align: right; }
+.mp-side .mp-price { justify-content: flex-end; }
+@media (max-width: 767px) {
+  .mp-side { text-align: left; }
+  .mp-side .mp-price { justify-content: flex-start; }
+  .mp-lip-end { gap: var(--space-3); }
+  .mp-lip-end .mp-lip-price { display: none; }  /* the body shows the price; the lip keeps the toggle */
+}
+
+/* Card actions stay on one row: Details (auto) · Join (fills). */
+.mp-actions { flex-wrap: nowrap; }
+.mp-actions > :first-child { flex: 0 0 auto; }
+.mp-actions > :last-child { flex: 1 1 auto; }
+
+/* Recent member updates: up to a 2×2 grid of square cards. */
+.hp-member-updates-list.mp-updates { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-5); }
+.mp-updates .hp-member-update-card { aspect-ratio: 1 / 1; display: flex; flex-direction: column; min-width: 0; overflow: hidden; }
+.mp-updates .hp-member-update-excerpt { display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; overflow: hidden; }
+.mp-updates .hp-member-update-foot { margin-top: auto; }
+@media (max-width: 479px) {
+  .hp-member-updates-list.mp-updates { grid-template-columns: 1fr; }
+}

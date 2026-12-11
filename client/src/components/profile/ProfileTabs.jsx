@@ -344,24 +344,24 @@ export const ProfileMembership = ({ data, onReload }) => {
               {/* Scroll target for the lip + the JSON-LD #anchor (cards themselves are sticky). */}
               <div id={anchors[i]} style={{ scrollMarginTop: `calc(var(--mp-top) + ${i} * var(--mp-lip))` }} />
               <article className={`mp-card mp-card--${tone}`} style={{ '--i': i }} aria-label={`${t.name} membership`}>
-                <div
-                  className="mp-lip"
-                  role="button"
-                  tabIndex={0}
-                  onClick={() => showCard(i)}
-                  onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); showCard(i); } }}
-                  aria-label={`Show ${t.name}`}
-                >
+                {/* Clicking a stacked lip brings its card back (a mouse shortcut; the
+                    card's own controls stay in the normal tab order). */}
+                <div className="mp-lip" onClick={() => showCard(i)}>
                   <h3 className="mp-lip-name">
                     {current && <span className="mp-dot" aria-label="Your plan" />}
                     <span>{t.name}</span>
                     {current && <span className="mp-tag">Your plan</span>}
                   </h3>
-                  <span className="mp-lip-price">
-                    <span key={view.billing} className="mp-swap">
-                      {view.free ? 'Free' : view.billing === 'yearly' ? `${rupees(view.perMonth)} / mo · yearly` : `${rupees(view.amount)} / mo`}
+                  <div className="mp-lip-end">
+                    <span onClick={(e) => e.stopPropagation()}>
+                      <BillingToggle view={view} onChange={setBilling} onBrand={onBrand} small label={`${t.name} billing`} />
                     </span>
-                  </span>
+                    <span className="mp-lip-price">
+                      <span key={view.billing} className="mp-swap">
+                        {view.free ? 'Free' : view.billing === 'yearly' ? `${rupees(view.perMonth)} / mo · yearly` : `${rupees(view.amount)} / mo`}
+                      </span>
+                    </span>
+                  </div>
                 </div>
 
                 <div className="mp-body">
@@ -374,7 +374,6 @@ export const ProfileMembership = ({ data, onReload }) => {
                   </div>
 
                   <div className="mp-side">
-                    <BillingToggle view={view} onChange={setBilling} onBrand={onBrand} label={`${t.name} billing`} />
                     <div>
                       <div className="mp-price">
                         <strong key={view.billing} className="mp-swap">{view.free ? 'Free' : view.label}</strong>
@@ -397,6 +396,9 @@ export const ProfileMembership = ({ data, onReload }) => {
                       </>
                     ) : (
                       <div className="mp-actions">
+                        <Link to={detailHref} className={`mp-btn ${onBrand ? 'mp-btn--onbrand-outline' : 'mp-btn--outline'}`}>
+                          Details
+                        </Link>
                         {view.free ? (
                           <button
                             type="button"
@@ -412,12 +414,9 @@ export const ProfileMembership = ({ data, onReload }) => {
                             onClick={() => navigate(checkoutHref)}
                             className={`mp-btn ${onBrand ? 'mp-btn--onbrand' : ''}`}
                           >
-                            {isUpgrade ? 'Upgrade' : `Join ${t.name}`}
+                            {isUpgrade ? 'Upgrade' : t.name.length <= 14 ? `Join ${t.name}` : 'Join now'}
                           </button>
                         )}
-                        <Link to={detailHref} className={`mp-btn ${onBrand ? 'mp-btn--onbrand-outline' : 'mp-btn--outline'}`}>
-                          Details
-                        </Link>
                       </div>
                     )}
                     {isUpgrade && (
@@ -461,8 +460,9 @@ export const ProfileMembership = ({ data, onReload }) => {
       {posts.length > 0 && (
         <div className="hp-section-block">
           <h2 className="hp-section-title" style={{ marginBottom: 14 }}>Recent member updates</h2>
-          <div className="hp-member-updates-list">
-            {posts.map((mp) => {
+          {/* At most a 2×2 grid of square cards — the newest four. */}
+          <div className="hp-member-updates-list mp-updates">
+            {posts.slice(0, 4).map((mp) => {
               const locked = !!mp.locked;
               const tierChip =
                 mp.lock?.audience === 'free_subscribers'
@@ -492,7 +492,7 @@ export const ProfileMembership = ({ data, onReload }) => {
                     {dateLabel && <span className="hp-member-update-date">{dateLabel}</span>}
                   </div>
                   {mp.title && <h4 className="hp-member-update-title">{mp.title}</h4>}
-                  {excerpt && <p className="hp-member-update-excerpt line-clamp-2">{excerpt}</p>}
+                  {excerpt && <p className="hp-member-update-excerpt">{excerpt}</p>}
                   <div className="hp-member-update-foot">
                     {locked ? (
                       <button
