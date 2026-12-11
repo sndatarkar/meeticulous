@@ -28,6 +28,7 @@
      --pass-dock-bg / -border     Groovy Pop: solid panel the text sits on
      --pass-strip-seam            Stamp Club: dashed seam beside the strip
      --pass-buy-bg / -fg          price card (tier page hero)
+     --pass-mascot-bg             Mascot Squad: shape right behind the mascot (tier hero)
      --pass-buy-ee-img            ee mark on the price card's badge (badge ground = buy-fg)
      --pass-cta-bg / -fg          its Subscribe button + active billing switch
      --pass-art-1 … -7            illustration fills (family art)
@@ -107,6 +108,7 @@
   --pass-rule:rgba(20,16,22,.16); --pass-edge:rgba(20,16,22,.16);
   --pass-art-1:#FDE047; --pass-art-2:#15803D;
   --pass-mascot:url('/about/mascot-ankur.png');
+  --pass-mascot-bg:#FEF3C7;
 }
 [data-pass="mascot-pal"] {
   --pass-buy-bg:#1E3A8A; --pass-buy-fg:#FFFFFF; --pass-cta-bg:#FFFFFF; --pass-buy-ee-img:var(--pass-ee-ink); --pass-cta-fg:#1E3A8A;
@@ -120,6 +122,7 @@
   --pass-rule:rgba(20,16,22,.18); --pass-edge:rgba(20,16,22,.16);
   --pass-art-1:#1E3A8A; --pass-art-2:#FEF08A;
   --pass-mascot:url('/about/mascot-pal.png');
+  --pass-mascot-bg:#FEF08A;
 }
 [data-pass="mascot-rupy"] {
   --pass-buy-bg:#0A2558; --pass-buy-fg:#FFFFFF; --pass-cta-bg:#FF8A5B; --pass-buy-ee-img:var(--pass-ee-ink); --pass-cta-fg:#141016;
@@ -133,6 +136,7 @@
   --pass-rule:rgba(255,255,255,.22); --pass-edge:rgba(255,255,255,.24);
   --pass-art-1:#0A2558; --pass-art-2:#FDA481;
   --pass-mascot:url('/about/mascot-rupy.png');
+  --pass-mascot-bg:#0A2558;
 }
 [data-pass="mascot-tara"] {
   --pass-buy-bg:#3B0764; --pass-buy-fg:#FDE047; --pass-cta-bg:#FDE047; --pass-buy-ee-img:var(--pass-ee-ink); --pass-cta-fg:#1E1B4B;
@@ -146,6 +150,7 @@
   --pass-rule:rgba(255,255,255,.20); --pass-edge:rgba(253,224,71,.36);
   --pass-art-1:#6D28D9; --pass-art-2:#3B0764; --pass-art-3:#FDE047;
   --pass-mascot:url('/about/mascot-tara.png');
+  --pass-mascot-bg:#6D28D9;
 }
 
 /* ── Family C — Stamp Club (decorative 2×4 stamp strip) ────── */

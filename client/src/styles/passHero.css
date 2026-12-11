@@ -129,3 +129,13 @@
 /* Price card ee badge: a solid circle in the card's text colour, official ee mark
    (ink or white) on top — always a visible circle, whatever the card colour. */
 .ph-buy .ph-ee { background: var(--pass-buy-fg) var(--pass-buy-ee-img) center / 62% auto no-repeat; }
+
+/* Mascot Squad: the mascot stands in front of its own shape (--pass-mascot-bg). */
+.ph-mascot-wrap { position: relative; display: inline-flex; justify-content: center; align-items: flex-end; z-index: 1; }
+.ph-mascot-wrap::before { content: ''; position: absolute; z-index: -1; left: 50%; bottom: 6%; width: 92%; aspect-ratio: 1; transform: translateX(-50%); border-radius: var(--radius-round); background: var(--pass-mascot-bg); }
+.ph-mascot-wrap .ph-mascot { position: relative; max-width: none; }
+/* Pal: a glowing yellow ring that sits behind the ears. */
+[data-pass="mascot-pal"] .ph-mascot-wrap::before { bottom: auto; top: 2%; width: 96%; background: transparent; border: 12px solid var(--pass-mascot-bg); box-shadow: 0 0 32px var(--pass-mascot-bg), inset 0 0 24px var(--pass-mascot-bg); }
+/* Tara: a soft rounded diamond instead of a circle. */
+[data-pass="mascot-tara"] .ph-mascot-wrap::before { border-radius: 32%; transform: translateX(-50%) rotate(12deg); }
+[data-pass="mascot-pal"] .ph-art circle { display: none; } /* the glowing ring replaces the small one */
