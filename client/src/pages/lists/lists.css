@@ -104,6 +104,7 @@
 .ls-facts dt { font-size: 13px; color: var(--fg-2); white-space: nowrap; }
 .ls-facts dd { order: -1; margin: 0; font: 800 26px/1 var(--font-display); letter-spacing: -0.03em; color: var(--mt-ink); }
 .ls-entry--rest .ls-facts dd { font-size: 20px; }
+.ls-bio { margin: 18px 0 0; font-size: 15.5px; line-height: 1.6; color: var(--fg-1); max-width: 62ch; }
 .ls-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 20px; }
 .ls-chip { display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 10px; border-radius: var(--radius-pill);
   background: var(--mt-blush); color: var(--mt-maroon); font: var(--weight-semibold) 12px/1 var(--font-body); white-space: nowrap; }
@@ -121,6 +122,7 @@
 .ls-book__actions { display: grid; gap: 8px; }
 .ls-book__actions .mt-btn { width: 100%; }
 .ls-entry--rest .ls-book { min-height: 56px; }
+.ls-narrow { display: none; }
 .ls-entry--rest .ls-price { font-size: 22px; }
 
 /* ── Booking guide: four numbered steps in two columns, no boxes ───── */
@@ -174,14 +176,6 @@
 .ls-in { animation: ls-in 260ms var(--ease-out) both; }
 @keyframes ls-in { from { opacity: 0; transform: translateY(8px); } }
 
-/* Below wide desktop the five facts don't fit one line: a 3-column grid keeps the
-   dividers between columns only, so rows line up (3 + 2). */
-@media (max-width: 1279px) {
-  .ls-facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 20px; max-width: 560px; }
-  .ls-facts > div { padding: 0 16px; }
-  .ls-facts > div:nth-child(3n + 1) { padding-left: 0; border-left: 0; }
-}
-
 /* ── Tablet ── */
 @media (max-width: 1023px) {
   .ls-wrap { padding: 0 32px; }
@@ -209,21 +203,31 @@
   .ls-hero { padding: 40px 0 64px; }
   .ls-lede { font-size: 17px; margin-top: 28px; }
   .ls-answer { padding: 24px 20px 18px; }
-  .ls-entry, .ls-entry--rest { grid-template-columns: minmax(0, 1fr); gap: 0; padding: 28px 0; }
+  /* Phone: each host is a profile card — header, bio, 2×2 figures, proof, booking. */
+  .ls-list { border-top: 0; display: grid; gap: 16px; }
+  .ls-entry, .ls-entry--rest { grid-template-columns: minmax(0, 1fr); gap: 0; padding: 20px; border-bottom: 0;
+    background: var(--mt-white); border-radius: var(--radius-card); }
   .ls-slot { display: none; }
   .ls-rankbadge { display: grid; }
-  .ls-avatar { width: 56px; height: 56px; font-size: 20px; }
-  .ls-entry--rest .ls-avatar { width: 48px; height: 48px; }
-  .ls-who { gap: 16px; }
-  .ls-name { font-size: 21px; }
-  .ls-entry--rest .ls-name { font-size: 18px; }
-  .ls-facts { margin-top: 20px; }
-  .ls-facts > div { padding: 0 12px; }
-  .ls-facts > div:nth-child(3n + 1) { padding-left: 0; }
-  .ls-facts dd { font-size: 20px; }
+  .ls-avatar, .ls-entry--rest .ls-avatar { width: 56px; height: 56px; font-size: 20px; }
+  .ls-entry--1 .ls-avatar { box-shadow: 0 0 0 3px var(--mt-white), 0 0 0 6px var(--mt-marigold); }
+  .ls-rankbadge { border-color: var(--mt-white); }
+  .ls-who { gap: 14px; }
+  .ls-name, .ls-entry--rest .ls-name { font-size: 20px; }
+  .ls-bio { margin-top: 14px; font-size: 14.5px; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+  .ls-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 16px; }
+  .ls-facts > div, .ls-facts > div:first-child, .ls-facts > div + div { padding: 12px 14px; border: 0; border-radius: var(--radius-md); background: var(--mt-cream); }
+  .ls-facts dd, .ls-entry--rest .ls-facts dd { font-size: 20px; }
   .ls-facts dt { font-size: 12px; white-space: normal; }
-  .ls-book { grid-column: 1; flex-direction: column; align-items: stretch; gap: 14px; margin-top: 20px; }
-  .ls-book__actions { min-width: 0; }
+  .ls-chips { margin-top: 14px; }
+  /* Price left, one "Schedule it" button right; the name already links to the profile. */
+  .ls-book { grid-column: 1; flex-direction: row; align-items: center; justify-content: space-between; gap: 12px;
+    margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--border-1); }
+  .ls-book__actions { min-width: 0; display: flex; }
+  .ls-book__profile, .ls-wide { display: none; }
+  .ls-narrow { display: inline; }
+  .ls-book__actions .mt-btn { flex: none; width: auto; height: 44px; padding: 0 22px; }
+  .ls-price { font-size: 26px; }
   .ls-steps { grid-template-columns: 1fr; }
   .ls-steps li { grid-template-columns: 44px minmax(0, 1fr); font-size: 16px; }
   .ls-steps li span { font-size: 28px; }
