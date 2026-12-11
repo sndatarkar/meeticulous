@@ -95,3 +95,23 @@ describe('failed renewal -> recovery', () => {
     expect(up.patch).toMatchObject({ status: 'active', current_period_end: new Date(1893456000 * 1000).toISOString() });
   });
 });
+
+describe('endLapsedMembership (rejoin after a lapse)', () => {
+  const rzp = require('../../../services/razorpaySubscriptions');
+  const lapsed = { id: 'row_old', razorpay_subscription_id: 'sub_old' };
+
+  test('cancels the old Razorpay subscription immediately, then closes the row', async () => {
+    rzp.cancelSubscription.mockResolvedValueOnce({});
+    await billing.endLapsedMembership(lapsed);
+    expect(rzp.cancelSubscription).toHaveBeenCalledWith('sub_old', false);
+    const up = mockCalls.find((c) => c.op === 'update');
+    expect(up.patch.status).toBe('canceled');
+    expect(up.filter.id).toBe('row_old');
+  });
+
+  test('cancel failure throws and leaves the row untouched', async () => {
+    rzp.cancelSubscription.mockRejectedValueOnce(new Error('rzp down'));
+    await expect(billing.endLapsedMembership(lapsed)).rejects.toThrow('rzp down');
+    expect(mockCalls.some((c) => c.op === 'update')).toBe(false);
+  });
+});

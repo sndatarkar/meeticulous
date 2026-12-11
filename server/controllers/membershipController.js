@@ -279,6 +279,8 @@ const joinFree = async (req, res) => {
     const hostId = tier.program.host_id;
     if (hostId === req.user.id) return res.status(400).json({ message: 'You cannot join your own membership.' });
 
+    if (!(await endIfLapsed(res, await loadCurrentMembership(req.user.id, hostId)))) return;
+
     const { data: sub, error: insErr } = await supabaseAdmin
       .from('community_membership_subscriptions')
       .insert({ member_id: req.user.id, host_id: hostId, tier_id: tier.id, status: 'active' })
@@ -321,6 +323,25 @@ const loadCurrentMembership = async (memberId, hostId) => {
   return data || null;
 };
 
+// A membership whose renewal failed and whose grace is over grants nothing but still
+// holds the (member, host) slot. Before a rejoin, end it (old Razorpay subscription
+// cancelled immediately, row closed). Returns false after answering 502 when that
+// fails, so the caller never starts a second live subscription. Rows still inside
+// grace (or free rows) are left alone and the caller's usual 409 applies.
+const endIfLapsed = async (res, current) => {
+  if (!current || hasAccessNow(current)) return true;
+  try {
+    await billing.endLapsedMembership(current);
+    return true;
+  } catch (e) {
+    securityLog('MEMBERSHIP_REJOIN_OLD_SUB_NOT_CANCELLED', {
+      row_id: current.id, subscription_id: current.razorpay_subscription_id, error: e?.error?.description || e?.message,
+    });
+    res.status(502).json({ message: 'We could not close your previous membership, so nothing new was started. Please try again in a minute or contact support.' });
+    return false;
+  }
+};
+
 // ── POST /api/memberships/subscribe ───────────────────────────
 // Start a paid membership: mint/verify the tier's Razorpay plan + a subscription.
 // The webhook (notes.kind === 'membership') grants entitlement on charge.
@@ -338,7 +359,11 @@ const createPaidSubscription = async (req, res) => {
     if (!tier) return;
     const hostId = tier.program.host_id;
 
-    const current = await loadCurrentMembership(req.user.id, hostId);
+    let current = await loadCurrentMembership(req.user.id, hostId);
+    if (current && !hasAccessNow(current)) { // lapsed: clear it, then join afresh
+      if (!(await endIfLapsed(res, current))) return;
+      current = null;
+    }
     if (current) {
       if (current.tier_id === tier.id) {
         return res.status(409).json({ message: 'You are already on this tier.' });
