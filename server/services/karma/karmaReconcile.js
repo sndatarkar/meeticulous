@@ -137,7 +137,7 @@ async function notify(before, changed) {
   }
 }
 
-async function run() {
+async function run({ dryRun = false } = {}) {
   let live;
   try {
     live = await loadLive();
@@ -147,6 +147,7 @@ async function run() {
   }
   const desired = deriveEvents(await loadSources());
   const { toInsert, toReverse } = diff(desired, live);
+  if (dryRun) return { dryRun: true, wouldInsert: toInsert.length, wouldReverse: toReverse.length, desired: desired.length };
   const inserted = await insertChunks(toInsert);
   const reversed = await reverse(toReverse);
 
