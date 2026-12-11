@@ -147,6 +147,7 @@ async function reconcile() {
             razorpay_fee_actual: p.razorpay_fee_actual, razorpay_tax_actual: p.razorpay_tax_actual,
             commission_applied: p.commission_applied, commission_gst: p.commission_gst,
             commission_taxable: p.commission_taxable,
+            tds_amount: p.tds_amount, tcs_amount: p.tcs_amount, // v3.249 (absent → 0)
           }),
         });
         if (id) reposted += 1;

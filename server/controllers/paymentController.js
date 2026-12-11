@@ -7,7 +7,7 @@ const { securityLog, auditLog } = require("../utils/logger");
 const sendEmail = require("../utils/sendEmail");
 const { adminAlert } = require("../utils/adminAlert");
 const NotificationEngine = require("../services/notificationEngine");
-const { computeBreakdown, calculateVendorPayout, calculatePlatformFee, calculateCommission, calculateCommissionGst, calculateCommissionTaxable, computeSubscriptionBreakdown, resolveBookingServicePrice, round2 } = require("../lib/pricingEngine");
+const { computeBreakdown, calculateVendorPayout, calculatePlatformFee, calculateCommission, calculateCommissionGst, calculateCommissionTaxable, calculateTds, calculateTcs, resolveWithholding, computeSubscriptionBreakdown, resolveBookingServicePrice, round2 } = require("../lib/pricingEngine");
 const planService = require("../services/planService");
 const foundingSpots = require("../services/foundingSpots");
 const platformConfig = require("../services/platformConfig");
@@ -1042,8 +1042,10 @@ const createRescheduleFeeOrder = async (req, res) => {
 // sale from the host's payout balance (settlementService only counts
 // payment_status 'paid'). Returns a line for the admin alert, or null when the
 // payment is none of these. Never throws — the webhook must still ack and alert.
+// `source` (payoutSources key) = this sale rides the Route rail: a full refund
+// also reverses its held transfer.
 const REFUNDABLE_SALES = [
-  { table: "product_purchases",  label: "Product purchase",  total: (r) => r.customer_total ?? r.amount_paid },
+  { table: "product_purchases",  label: "Product purchase",  total: (r) => r.customer_total ?? r.amount_paid, source: "product" },
   { table: "course_purchases",   label: "Course purchase",   total: (r) => r.amount_paid },
   { table: "membership_charges", label: "Membership charge", total: (r) => r.customer_total },
 ];
@@ -1057,12 +1059,22 @@ const markPurchaseRefunded = async (paymentId, refundPaise) => {
       if (Number(refundPaise) < totalPaise) {
         return `${src.label} ${pp.id}: partial refund — still counted in the host's payout balance; adjust by hand.`;
       }
+      // Stop the Route rail paying the host for a refunded sale (as bookings do).
+      // reverseHeld never throws. A transfer already released/settled may be past
+      // reversal: that host holds money the guest got back → manual clawback.
+      let rail = '';
+      if (src.source && pp.razorpay_transfer_id) {
+        const rev = await routeAutoPayoutService.reverseHeld(src.source, pp, { reason: `refund of payment ${paymentId}` });
+        rail = rev.ok
+          ? ' Its held Route transfer reversed — the host will not be paid for it.'
+          : ` Its Route transfer ${pp.razorpay_transfer_id} could NOT be reversed (${rev.error || rev.skipped}) — the host may already hold this money: manual clawback needed.`;
+      }
       if (pp.payment_status === 'paid') {
         const { error } = await supabaseAdmin.from(src.table)
           .update({ payment_status: 'refunded' }).eq("id", pp.id).eq("payment_status", "paid");
-        if (error) return `${src.label} ${pp.id}: could NOT mark refunded (${error.message}) — remove it from the host's payout by hand.`;
+        if (error) return `${src.label} ${pp.id}: could NOT mark refunded (${error.message}) — remove it from the host's payout by hand.${rail}`;
       }
-      return `${src.label} ${pp.id}: marked refunded, removed from the host's payout balance.`;
+      return `${src.label} ${pp.id}: marked refunded, removed from the host's payout balance.${rail}`;
     } catch (e) {
       return `${src.label} refund lookup failed (${e.message}) — check the host's payout balance by hand.`;
     }
@@ -1074,8 +1086,9 @@ const markPurchaseRefunded = async (paymentId, refundPaise) => {
 // the host's payout balance, so stop them being withdrawn while Razorpay holds
 // a chargeback: a membership charge has a settlement_status to freeze; products
 // and courses do not, so admins are told to hold the payout by hand. Always
-// alerts. Never throws.
-const holdDisputedSale = async (paymentId, dispute, eventName) => {
+// alerts. Never throws. `reversal` is the webhook's reverseByPaymentId result, so
+// the alert says whether a Route transfer was pulled back or needs a clawback.
+const holdDisputedSale = async (paymentId, dispute, eventName, reversal = null) => {
   for (const src of REFUNDABLE_SALES) {
     try {
       const { data: row } = await supabaseAdmin.from(src.table)
@@ -1090,6 +1103,11 @@ const holdDisputedSale = async (paymentId, dispute, eventName) => {
           : "frozen (settlement not_eligible) — set it back by hand if the dispute is won";
       } else {
         action = "still counted in the host's payout balance — do not pay it out until resolved";
+      }
+      if (row.razorpay_transfer_id) {
+        action += reversal?.ok
+          ? "; its held Route transfer reversed"
+          : `; its Route transfer ${row.razorpay_transfer_id} could NOT be reversed (${reversal?.error || reversal?.skipped || 'unknown'}) — manual clawback if it was released`;
       }
       adminAlert({
         key: `sale_dispute:${dispute.id}`,
@@ -1106,6 +1124,36 @@ const holdDisputedSale = async (paymentId, dispute, eventName) => {
     }
   }
 };
+
+// TDS (194-O) + TCS (§52) on a product sale, from the SAME engine bookings and
+// memberships use (resolveWithholding behind tds_tcs_v2; the host's PAN / GSTIN /
+// entity via membershipCharges.loadHostTaxContext). Founder ruling: products follow
+// the marketplace pattern — the platform withholds on the host's gross sale.
+// A lookup failure must never block delivery of a captured purchase, so it falls
+// back to the no-PAN TDS rate and no TCS: it fails toward deducting TDS (the
+// operator's liability) and never collects TCS from a host we can't show is
+// GST-registered (CA 2026-11-12). Logged so an admin can correct it.
+async function productWithholding(hostId, price) {
+  let rates;
+  let cfg = {};
+  try {
+    cfg = await platformConfig.getConfig();
+    const { host, hasPan } = await require("../services/membershipCharges").loadHostTaxContext(hostId);
+    rates = resolveWithholding({
+      enabled: await require("../services/featureFlags").isFeatureEnabled("tds_tcs_v2"),
+      entityType: host?.host_entity_type,
+      hasPan,
+      hasGstin: !!(host?.billing_details?.gstin),
+      fyGrossToDate: null, // same as bookings: no FY tally yet, so it fails safe
+      config: cfg,
+    });
+  } catch (e) {
+    securityLog("PRODUCT_WITHHOLDING_FALLBACK", { hostId, error: e.message });
+    rates = resolveWithholding({ enabled: true, hasPan: false, hasGstin: false, config: cfg || {} });
+  }
+  if (!(price > 0)) return { tds: 0, tcs: 0 };
+  return { tds: calculateTds(price, { tdsRate: rates.tdsRate }), tcs: calculateTcs(price, { tcsRate: rates.tcsRate }) };
+}
 
 // Materialize a paid product purchase from a verified Razorpay order. Idempotent
 // on razorpay_order_id so verify-product and the webhook can both run without
@@ -1152,7 +1200,9 @@ const materializeProductPurchase = async ({ product, notes, orderId, paymentId, 
   const commission = calculateCommission(price, commissionPct);
   const commissionGst = calculateCommissionGst(commission, { gstRate: notes.gst_rate });
   const commissionTaxable = calculateCommissionTaxable(commission, { gstRate: notes.gst_rate });
-  const vendorAmount = round2(Math.max(0, price - commission - gatewayTotal));
+  // Withholding is host-borne and comes off the payout, exactly as on bookings.
+  const { tds, tcs } = await productWithholding(product.host_id, price);
+  const vendorAmount = calculateVendorPayout(price, commission, gatewayTotal, tds, tcs);
 
   const baseRow = {
     product_id: product.id, host_id: product.host_id,
@@ -1185,13 +1235,17 @@ const materializeProductPurchase = async ({ product, notes, orderId, paymentId, 
     buyer_state: notes.buyer_state || null,
     buyer_gstin: notes.buyer_gstin || null,
   };
+  // v3.249 withholding snapshot. Its own fallback tier: until v3.249 is applied the
+  // row keeps the v3.37/v3.231 money snapshot (vendor_amount stays net of the
+  // withholding the ledger books) instead of dropping to baseRow.
+  const withheldRow = { ...fullRow, tds_amount: tds, tcs_amount: tcs };
 
   const insertRow = (body) =>
     supabaseAdmin.from("product_purchases").insert(body).select().single();
-  let { data: purchase, error } = await insertRow(fullRow);
-  if (error && /Could not find the|column.*does not exist/i.test(error.message || '')) {
-    ({ data: purchase, error } = await insertRow(baseRow));
-  }
+  const isMissingCol = (e) => e && /Could not find the|column.*does not exist/i.test(e.message || '');
+  let { data: purchase, error } = await insertRow(withheldRow);
+  if (isMissingCol(error)) ({ data: purchase, error } = await insertRow(fullRow));
+  if (isMissingCol(error)) ({ data: purchase, error } = await insertRow(baseRow));
   if (error) {
     // Lost the race with the other writer (verify vs webhook). The unique index
     // on razorpay_order_id (v1.10) guarantees exactly one winner — re-read its
@@ -1223,10 +1277,21 @@ const materializeProductPurchase = async ({ product, notes, orderId, paymentId, 
         customer_total: customerTotal, vendor_amount: vendorAmount,
         razorpay_fee_actual: feeExclTax, razorpay_tax_actual: tax,
         commission_applied: commission, commission_gst: commissionGst, commission_taxable: commissionTaxable,
+        tds_amount: tds, tcs_amount: tcs,
       }),
     });
   } catch (ledgerErr) {
     console.error("Product ledger post error (non-fatal):", ledgerErr.message);
+  }
+
+  // Razorpay Route: hold the host's vendor_amount against this payment until
+  // paid + settlement_clearing_days (the reconciler releases it). Only a NEW
+  // purchase reaches here — a reused one returned above — and the rail itself is
+  // flag-gated (route_sale_payouts), demo- and ₹1-floor-guarded and claim-locked.
+  // Fire-and-forget: it never throws and must never delay delivery.
+  if (paymentId && !isLoadTestMode()) {
+    routeAutoPayoutService.createHeldTransferForSale("product", purchase, { paymentId, vendorAmount })
+      .catch((e) => securityLog("PRODUCT_ROUTE_HOOK_ERROR", { purchaseId: purchase.id, error: e.message }));
   }
 
   // GST invoice for BAS's own platform fee (mirrors bookings — taxable = fee,
@@ -1556,7 +1621,7 @@ const handleWebhook = async (req, res) => {
               payoutAction: r.ok ? 'reversed' : 'none',
             });
           } else {
-            await holdDisputedSale(disputedPaymentId, dispute, event.event);
+            await holdDisputedSale(disputedPaymentId, dispute, event.event, r);
           }
         }
       }
@@ -1807,4 +1872,5 @@ module.exports = {
   createVendorSubscription, syncVendorSubscription, cancelVendorSubscription,
   createProductOrder, verifyProductPayment, createRescheduleFeeOrder, handleWebhook,
   generateBookingInvoice, generateCommissionInvoice,
+  markPurchaseRefunded, holdDisputedSale,
 };
