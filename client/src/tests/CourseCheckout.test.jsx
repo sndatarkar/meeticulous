@@ -225,3 +225,27 @@ test('free_with_code 400 from create-order enrolls free', async () => {
   await waitFor(() => expect(enrollFreeCourse).toHaveBeenCalledWith(expect.objectContaining({ coupon_code: 'EDGE' })));
   expect(await screen.findByRole('heading', { level: 1, name: /It's yours\./ })).toBeTruthy();
 });
+
+test('a code rejected at create-order clears the promo and shows the message', async () => {
+  signedIn();
+  validateCourseCoupon.mockResolvedValue({ data: { ok: true, discount: 200, total: 799, code: 'USED' } });
+  createCourseOrder.mockRejectedValue({ response: { status: 400, data: { message: 'This code has been fully used' } } });
+  renderAt(course());
+  await ready();
+  await applyCode('USED');
+  fireEvent.click(await screen.findByRole('button', { name: 'Pay ₹799' }));
+  expect(await screen.findByRole('button', { name: 'Pay ₹999' })).toBeTruthy();
+  expect(screen.queryByText('Promo (USED)')).toBeNull();
+  expect(screen.getAllByText('This code has been fully used').length).toBeGreaterThan(0);
+});
+
+test('Remove returns to the Have a promo code link', async () => {
+  signedIn();
+  validateCourseCoupon.mockResolvedValue({ data: { ok: true, discount: 200, total: 799, code: 'SAVE200' } });
+  renderAt(course());
+  await ready();
+  await applyCode('SAVE200');
+  fireEvent.click(await screen.findByRole('button', { name: 'Remove promo code' }));
+  expect(screen.getByRole('button', { name: /Have a promo code/ })).toBeTruthy();
+  expect(screen.getByRole('button', { name: 'Pay ₹999' })).toBeTruthy();
+});

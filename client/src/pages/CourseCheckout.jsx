@@ -69,7 +69,11 @@ export default function CourseCheckout() {
   const [coupon, setCoupon] = useState(null); // { code, discount, total } once the server accepts it
   const verifying = useRef(false);
 
+  const promoReq = useRef(0); // bumped on remove / course change so a late validate reply is ignored
+
   useEffect(() => {
+    promoReq.current += 1;
+    setCoupon(null); setPromoOpen(false); setPromoCode(""); setPromoMsg(""); setPromoBusy(false);
     let live = true;
     (async () => {
       try {
@@ -152,18 +156,27 @@ export default function CourseCheckout() {
   const applyPromo = async () => {
     const code = promoCode.trim();
     if (!code || promoBusy) return;
+    const req = ++promoReq.current;
     setPromoBusy(true);
     setPromoMsg("");
     try {
       const { data } = await validateCourseCoupon({ course_id: course.id, code });
-      setCoupon({ code: data.code || code, discount: Number(data.discount || 0), total: Number(data.total || 0) });
+      if (req !== promoReq.current) return;
+      const t = Number(data.total);
+      setCoupon({ code: data.code || code, discount: Number(data.discount || 0), total: Number.isFinite(t) ? t : basePrice });
     } catch (err) {
-      setPromoMsg(err?.response?.data?.message || "Could not apply this code");
+      if (req === promoReq.current) setPromoMsg(err?.response?.data?.message || "Could not apply this code");
     } finally {
-      setPromoBusy(false);
+      if (req === promoReq.current) setPromoBusy(false);
     }
   };
-  const removePromo = () => { setCoupon(null); setPromoCode(""); setPromoMsg(""); };
+  const removePromo = () => { promoReq.current += 1; setCoupon(null); setPromoOpen(false); setPromoCode(""); setPromoMsg(""); setPromoBusy(false); };
+  // The server refused the code at order time: drop the discount so the price shown is one it will honour.
+  const rejectPromo = (err) => {
+    const msg = err?.response?.data?.message || "This code can't be used";
+    setCoupon(null); setPromoOpen(true); setPromoMsg(msg);
+    toast.error(msg);
+  };
 
   const buy = async (who) => {
     const body = {
@@ -212,8 +225,12 @@ export default function CourseCheckout() {
       if (err?.response?.data?.already_owned) owned();
       else if (err?.response?.data?.free_with_code) {
         // The code took the total to 0: no Razorpay, enroll straight away.
-        try { await enrollFreeCourse(body); owned(); } catch (e2) { toastError(e2, "Could not start the checkout"); }
-      } else toastError(err, "Could not start the checkout");
+        try { await enrollFreeCourse(body); owned(); } catch (e2) {
+          if (coupon && e2?.response?.status === 400 && !e2.response.data?.already_owned) rejectPromo(e2);
+          else toastError(e2, "Could not start the checkout");
+        }
+      } else if (coupon && err?.response?.status === 400) rejectPromo(err);
+      else toastError(err, "Could not start the checkout");
     } finally {
       setBusy(false);
     }
