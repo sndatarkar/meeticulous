@@ -75,7 +75,7 @@ export default function MembershipDetail({ host, data, tier, tierSlug, services 
           <div className="mp-hero">
             {/* The full pass design, as wide as the column and as tall as the plan card. */}
             <div className="mp-hero-pass" style={passH ? { height: passH } : undefined}>
-              <MemberPass view={pass} fill={!!passH} showPrice={false} showPerks />
+              <MemberPass view={pass} fill={!!passH} showPrice={false} showPerks byHost />
             </div>
             <div>
               {/* The pass already shows the tier name; the page heading stays for

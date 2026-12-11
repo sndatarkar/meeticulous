@@ -154,3 +154,7 @@
 .mpass--groovy .mpass-perks-wrap { align-self: flex-start; margin-top: calc(2 * var(--cq)); padding: calc(1.6 * var(--cq)) calc(2.6 * var(--cq)); border-radius: calc(2.4 * var(--cq)); background: var(--pass-dock-bg); max-width: 72%; }
 .mpass--groovy .mpass-perks-wrap .mpass-perks { margin-top: 0; }
 .mpass--mascot .mpass-perks { padding-right: calc(34 * var(--cq)); }
+
+/* "by <host>" under the tier name (tier page). */
+.mpass .mpass-by { display: block; margin-top: calc(1 * var(--cq)); font: 600 max(12px, calc(2.8 * var(--cq)))/1.2 var(--font-body); letter-spacing: 0; color: var(--pass-sub); }
+.mpass--groovy .mpass-tier .mpass-by { display: inline-block; background: var(--pass-dock-bg); padding: calc(0.4 * var(--cq)) calc(1.6 * var(--cq)); border-radius: calc(1.6 * var(--cq)); }
