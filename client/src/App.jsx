@@ -40,8 +40,6 @@ const lazy = lazyWithRetry;
 // render them, so they stay out of the public entry bundle. They suspend into
 // the route-level <Suspense> below like every lazy page.
 const DashboardLayout = lazy(() => import('./components/common/DashboardLayout'));
-// DEV only: member pass gallery (/dev/passes). Never routed in a production build.
-const PassGallery = import.meta.env.DEV ? lazy(() => import('./pages/dev/PassGallery')) : null;
 const DashboardLayoutV2 = lazy(() => import('./components/common/DashboardLayoutV2'));
 const OverviewLayout = lazy(() => import('./components/common/OverviewLayout'));
 const AdminLayout = lazy(() => import('./components/common/AdminLayout'));
@@ -948,7 +946,6 @@ function App() {
               DashboardWrapper/HostRoute: it is a design artefact, not a host
               surface, so it needs no session and touches no real account. */}
           <Route path="/host-lab/*" element={<HostLab />} />
-          {PassGallery && <Route path="/dev/passes" element={<PassGallery />} />}
 
           {/* Super Dashboard (main admin entry) */}
           <Route path="/super-dashboard" element={<AdminWrapper><SuperDashboard /></AdminWrapper>} />
