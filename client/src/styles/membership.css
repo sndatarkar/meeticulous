@@ -291,3 +291,10 @@
 @media (max-width: 479px) {
   .hp-member-updates-list.mp-updates { grid-template-columns: 1fr; }
 }
+
+/* v3 layout: big price in the lip (top right); toggle + saving line under it. */
+.mp-lip { height: auto; min-height: var(--mp-lip); padding-top: var(--space-3); padding-bottom: var(--space-3); }
+.mp-lip-price-lg { flex-shrink: 0; }
+.mp-lip-price-lg strong { font-size: 24px; }
+.mp-side-billing { display: flex; flex-direction: column; align-items: flex-end; gap: var(--space-3); }
+@media (max-width: 767px) { .mp-side-billing { align-items: flex-start; } }

@@ -352,15 +352,10 @@ export const ProfileMembership = ({ data, onReload }) => {
                     <span>{t.name}</span>
                     {current && <span className="mp-tag">Your plan</span>}
                   </h3>
-                  <div className="mp-lip-end">
-                    <span onClick={(e) => e.stopPropagation()}>
-                      <BillingToggle view={view} onChange={setBilling} onBrand={onBrand} small label={`${t.name} billing`} />
-                    </span>
-                    <span className="mp-lip-price">
-                      <span key={view.billing} className="mp-swap">
-                        {view.free ? 'Free' : view.billing === 'yearly' ? `${rupees(view.perMonth)} / mo · yearly` : `${rupees(view.amount)} / mo`}
-                      </span>
-                    </span>
+                  {/* The price lives in the lip, so a stacked card still shows it. */}
+                  <div className="mp-price mp-lip-price-lg">
+                    <strong key={view.billing} className="mp-swap">{view.free ? 'Free' : view.label}</strong>
+                    <span>{view.unit}</span>
                   </div>
                 </div>
 
@@ -374,11 +369,8 @@ export const ProfileMembership = ({ data, onReload }) => {
                   </div>
 
                   <div className="mp-side">
-                    <div>
-                      <div className="mp-price">
-                        <strong key={view.billing} className="mp-swap">{view.free ? 'Free' : view.label}</strong>
-                        <span>{view.unit}</span>
-                      </div>
+                    <div className="mp-side-billing">
+                      <BillingToggle view={view} onChange={setBilling} onBrand={onBrand} small label={`${t.name} billing`} />
                       <p className="mp-note">{billingNote(view)}</p>
                     </div>
                     {current ? (
