@@ -1,8 +1,9 @@
 /**
  * settlementService.js — vendor settlement balance (Financial Ledger P2).
  *
- * Single source of truth for a vendor's withdrawable balance. Withdrawable
- * money is gated on service COMPLETION plus a clearing window:
+ * Single source of truth for a vendor's withdrawable balance (bookings, released
+ * cash referral rewards, and paid product / course / membership sales). Booking money is gated
+ * on service COMPLETION plus a clearing window:
  *   pending_completion -> clearing (completed, in window) -> available (matured)
  * Cancelled / not_eligible bookings are excluded. The P1 ledger remains the
  * accounting record (Vendor Payables credited at payment); this derives
@@ -12,8 +13,69 @@
 'use strict';
 
 const { supabaseAdmin } = require('../config/supabase');
+const { isDemoPayment } = require('../lib/demoPayment');
 
 const round2 = (n) => Math.round((Number(n) || 0) * 100) / 100;
+
+// PostgREST caps a plain select at 1,000 rows and truncates silently, which would
+// under-report a host's (or the whole platform's) balance once bookings pass that.
+// Page through every row; `build` must return a fresh, ordered query each call.
+const PAGE = 1000;
+async function fetchAll(build) {
+  const rows = [];
+  for (let from = 0; ; from += PAGE) {
+    const { data, error } = await build().range(from, from + PAGE - 1);
+    if (error) return { data: null, error };
+    rows.push(...(data || []));
+    if (!data || data.length < PAGE) return { data: rows, error: null };
+  }
+}
+
+// Instant-delivery sales (digital products, video courses, membership charges)
+// have no completion step: each matures clearingDays after it was paid (the
+// refund / chargeback window), then is withdrawable like a matured booking.
+// Startup audit F-03. Reads fail soft like referrals: an error can only
+// UNDER-state what is owed (never lets a host withdraw money that isn't theirs).
+// A sale already paid or in flight on the Route rail (route_sale_payouts) is never
+// withdrawable here too — same double-pay guard as bookings. Product / course rows
+// only have transfer_status from v3.248; until then `base` is read instead (no
+// Route transfer can exist on them without those columns).
+const PURCHASE_SOURCES = [
+  { table: 'product_purchases',  at: 'created_at', cols: 'vendor_amount, payment_status, created_at, razorpay_payment_id, transfer_status', base: 'vendor_amount, payment_status, created_at, razorpay_payment_id' },
+  { table: 'course_purchases',   at: 'created_at', cols: 'vendor_amount, payment_status, created_at, razorpay_payment_id, transfer_status', base: 'vendor_amount, payment_status, created_at, razorpay_payment_id' },
+  { table: 'membership_charges', at: 'paid_at',    cols: 'vendor_amount, payment_status, paid_at, razorpay_payment_id, settlement_status, transfer_status' },
+];
+const PURCHASE_MOVING = new Set(['processed', 'pending', 'held', 'creating']); // Route sale rail
+const isMissingColumn = (err) => {
+  const msg = (err?.message || err?.details || '').toLowerCase();
+  return err?.code === '42703' || /column .* does not exist|could not find the .* column/.test(msg);
+};
+const purchaseAmount = (pr) => Math.max(0, Number(pr.vendor_amount) || 0);
+function purchaseBucket(pr, at, cutoff) {
+  if (pr.payment_status !== 'paid' || isDemoPayment(pr.razorpay_payment_id)) return null;
+  if (pr.settlement_status === 'cancelled' || pr.settlement_status === 'not_eligible') return null;
+  if (PURCHASE_MOVING.has(pr.transfer_status)) return null;
+  const paidMs = pr[at] ? new Date(pr[at]).getTime() : NaN;
+  return Number.isFinite(paidMs) && paidMs <= cutoff ? 'matured' : 'clearing';
+}
+// One paged read per source (one host, or every host when hostId is null); a
+// failed source is logged and contributes nothing.
+async function readPurchases(hostId) {
+  const out = [];
+  for (const src of PURCHASE_SOURCES) {
+    const read = (cols) => fetchAll(() => {
+      const q = supabaseAdmin.from(src.table)
+        .select(hostId ? cols : `host_id, ${cols}`)
+        .eq('payment_status', 'paid');
+      return (hostId ? q.eq('host_id', hostId) : q.not('host_id', 'is', null)).order('id');
+    });
+    let { data, error } = await read(src.cols);
+    if (error && src.base && isMissingColumn(error)) ({ data, error } = await read(src.base));
+    if (error) { console.error(`settlementService: ${src.table} read skipped:`, error.message); continue; }
+    for (const row of data || []) out.push({ row, at: src.at });
+  }
+  return out;
+}
 
 /**
  * @param {string} hostId
@@ -26,10 +88,11 @@ const round2 = (n) => Math.round((Number(n) || 0) * 100) / 100;
 async function computeSettlementBalance(hostId, clearingDays, nowMs = Date.now()) {
   const cutoff = nowMs - (Number(clearingDays) || 0) * 86400000;
 
-  const { data: bookings, error: bErr } = await supabaseAdmin
+  const { data: bookings, error: bErr } = await fetchAll(() => supabaseAdmin
     .from('bookings')
-    .select('vendor_amount, settlement_status, completed_at, payment_status, transfer_status')
-    .eq('host_id', hostId);
+    .select('vendor_amount, settlement_status, completed_at, payment_status, transfer_status, razorpay_payment_id')
+    .eq('host_id', hostId)
+    .order('id'));
   if (bErr) throw new Error(`settlementService: bookings query failed: ${bErr.message}`);
 
   let matured = 0, clearing = 0, pendingCompletion = 0, autoPaidOut = 0, autoInTransit = 0;
@@ -37,6 +100,7 @@ async function computeSettlementBalance(hostId, clearingDays, nowMs = Date.now()
     // Clamp to ≥0: vendor_amount is a payout share and must never be negative.
     // A negative value (only reachable via a corrupted booking row) would silently
     // suppress a host's real matured balance, so treat it as 0 defensively.
+    if (isDemoPayment(b.razorpay_payment_id)) continue; // seeded demo money is never owed
     const amt = Math.max(0, Number(b.vendor_amount) || 0);
     const ss = b.settlement_status;
     if (ss === 'cancelled' || ss === 'not_eligible' || b.payment_status === 'refunded') continue;
@@ -65,19 +129,28 @@ async function computeSettlementBalance(hostId, clearingDays, nowMs = Date.now()
   // rail; account_credit (not yet spendable) is excluded.
   // Fail-soft: the referrals table ships in v3.77 and is applied manually on both
   // DBs — until then, referral rewards simply read as 0 (never break payout reads).
-  const { data: refRewards, error: rErr } = await supabaseAdmin
+  const { data: refRewards, error: rErr } = await fetchAll(() => supabaseAdmin
     .from('referrals')
     .select('reward_value')
     .eq('referrer_id', hostId)
     .eq('status', 'rewarded')
-    .eq('reward_type', 'cash_inr');
+    .eq('reward_type', 'cash_inr')
+    .order('id'));
   if (rErr) console.error('settlementService: referrals read skipped:', rErr.message);
   else for (const r of refRewards || []) matured += Math.max(0, Number(r.reward_value) || 0);
 
-  const { data: payouts, error: pErr } = await supabaseAdmin
+  // Product, course and membership sales (see PURCHASE_SOURCES).
+  for (const { row, at } of await readPurchases(hostId)) {
+    const bucketed = purchaseBucket(row, at, cutoff);
+    if (bucketed === 'matured') matured += purchaseAmount(row);
+    else if (bucketed === 'clearing') clearing += purchaseAmount(row);
+  }
+
+  const { data: payouts, error: pErr } = await fetchAll(() => supabaseAdmin
     .from('payout_requests')
     .select('amount, status')
-    .eq('host_id', hostId);
+    .eq('host_id', hostId)
+    .order('id'));
   if (pErr) throw new Error(`settlementService: payout_requests query failed: ${pErr.message}`);
 
   let claimed = 0, inflight = 0, paidOut = 0;
@@ -116,26 +189,32 @@ async function computeSettlementBalance(hostId, clearingDays, nowMs = Date.now()
 async function computeAllSettlementBalances(clearingDays, nowMs = Date.now()) {
   const cutoff = nowMs - (Number(clearingDays) || 0) * 86400000;
 
-  const { data: bookings, error: bErr } = await supabaseAdmin
+  const { data: bookings, error: bErr } = await fetchAll(() => supabaseAdmin
     .from('bookings')
-    .select('host_id, vendor_amount, settlement_status, completed_at, payment_status, transfer_status')
-    .not('host_id', 'is', null);
+    .select('host_id, vendor_amount, settlement_status, completed_at, payment_status, transfer_status, razorpay_payment_id')
+    .not('host_id', 'is', null)
+    .order('id'));
   if (bErr) throw new Error(`settlementService: bookings query failed: ${bErr.message}`);
 
-  const { data: payouts, error: pErr } = await supabaseAdmin
+  const { data: payouts, error: pErr } = await fetchAll(() => supabaseAdmin
     .from('payout_requests')
     .select('host_id, amount, status')
-    .not('host_id', 'is', null);
+    .not('host_id', 'is', null)
+    .order('id'));
   if (pErr) throw new Error(`settlementService: payout_requests query failed: ${pErr.message}`);
 
   // v3.77: released cash referral rewards, per referrer (see single-host variant).
   // Fail-soft (see single-host variant): 0 referral rewards until v3.77 is applied.
-  const { data: refRewards, error: rErr } = await supabaseAdmin
+  const { data: refRewards, error: rErr } = await fetchAll(() => supabaseAdmin
     .from('referrals')
     .select('referrer_id, reward_value')
     .eq('status', 'rewarded')
-    .eq('reward_type', 'cash_inr');
+    .eq('reward_type', 'cash_inr')
+    .order('id'));
   if (rErr) console.error('settlementService: referrals read skipped:', rErr.message);
+
+  // Product, course and membership sales, per host (see PURCHASE_SOURCES).
+  const purchases = await readPurchases(null);
 
   // matured / clearing / pendingCompletion per host (mirrors single-host logic).
   const acc = new Map(); // host_id -> { matured, clearing, pendingCompletion, claimed, inflight, paidOut, autoPaidOut, autoInTransit }
@@ -146,6 +225,7 @@ async function computeAllSettlementBalances(clearingDays, nowMs = Date.now()) {
   };
 
   for (const bk of bookings || []) {
+    if (isDemoPayment(bk.razorpay_payment_id)) continue; // seeded demo money is never owed
     const b = bucket(bk.host_id);
     const amt = Math.max(0, Number(bk.vendor_amount) || 0);
     const ss = bk.settlement_status;
@@ -173,6 +253,11 @@ async function computeAllSettlementBalances(clearingDays, nowMs = Date.now()) {
 
   for (const r of refRewards || []) {
     bucket(r.referrer_id).matured += Math.max(0, Number(r.reward_value) || 0);
+  }
+
+  for (const { row, at } of purchases) {
+    const bucketed = purchaseBucket(row, at, cutoff);
+    if (bucketed) bucket(row.host_id)[bucketed] += purchaseAmount(row);
   }
 
   const out = new Map();

@@ -171,8 +171,10 @@ async function applyUpgrade({ notes, current, tier, orderId = null, paymentId = 
   return { upgraded: true, subscription_id: newSub.id };
 }
 
-// subscription.halted → grace (past_due still counts as entitled in the gate).
-// A reconciler downgrades past_due -> expired after the grace window (follow-up).
+// subscription.pending (a renewal charge failed, Razorpay is retrying) and
+// subscription.halted (retries exhausted) → past_due + tell the member. past_due keeps
+// access only until current_period_end + MEMBERSHIP_GRACE_DAYS (entitlement.hasAccessNow);
+// a successful retry fires subscription.charged, which sets active + a new period end.
 async function markHalted(rzpSub) {
   await supabaseAdmin.from('community_membership_subscriptions')
     .update({ status: 'past_due', updated_at: new Date().toISOString() })
@@ -185,6 +187,19 @@ async function markCancelled(rzpSub) {
   await supabaseAdmin.from('community_membership_subscriptions')
     .update({ status: 'canceled', updated_at: new Date().toISOString() })
     .eq('razorpay_subscription_id', rzpSub.id);
+}
+
+// Rejoin after a lapse (renewal failed, grace over): the old row still holds the
+// (member, host) slot and its Razorpay subscription may still be retrying. Cancel it
+// immediately (same call the upgrade path uses), then close the row, so a new
+// subscription never bills alongside the old one. A cancel failure throws before the
+// row is touched and the caller must not start anything new.
+async function endLapsedMembership(row) {
+  if (row.razorpay_subscription_id) await cancelSubscription(row.razorpay_subscription_id, false);
+  const { error } = await supabaseAdmin.from('community_membership_subscriptions')
+    .update({ status: 'canceled', updated_at: new Date().toISOString() })
+    .eq('id', row.id);
+  if (error) throw error;
 }
 
 // Member cancels: Razorpay cancels at cycle end; access continues until the
@@ -203,7 +218,27 @@ async function cancelForMember({ memberId, hostId }) {
   return { canceled: true };
 }
 
+// A charge was FULLY refunded (refund.processed webhook): end the membership now,
+// not at cycle end, or the member keeps access and Razorpay bills again next month.
+// Same immediate cancel an upgrade uses on the old mandate. Idempotent: only an
+// active / past_due row is touched, so a redelivered webhook is a no-op. If the
+// Razorpay cancel fails the row is left as is: access then ends when an admin
+// cancels by hand and the subscription.cancelled webhook runs markCancelled.
+async function cancelForRefund(charge) {
+  if (!charge?.subscription_row_id) return { canceled: false, reason: 'no membership linked to the charge' };
+  const { data: sub, error } = await supabaseAdmin.from('community_membership_subscriptions')
+    .select('id, razorpay_subscription_id, status').eq('id', charge.subscription_row_id).maybeSingle();
+  if (error) throw error;
+  if (!sub || !['active', 'past_due'].includes(sub.status)) return { canceled: false, reason: 'already ended' };
+  if (sub.razorpay_subscription_id) await cancelSubscription(sub.razorpay_subscription_id, false); // immediate
+  const { error: upErr } = await supabaseAdmin.from('community_membership_subscriptions')
+    .update({ status: 'canceled', updated_at: new Date().toISOString() }).eq('id', sub.id);
+  if (upErr) throw upErr;
+  return { canceled: true, subscriptionId: sub.razorpay_subscription_id || null };
+}
+
 module.exports = {
-  ensureTierPlan, startPaidSubscription, activateFromSubscription, markHalted, markCancelled, cancelForMember,
+  ensureTierPlan, startPaidSubscription, activateFromSubscription, markHalted, markPending: markHalted, markCancelled, cancelForMember,
+  cancelForRefund, endLapsedMembership,
   createUpgradeOrder, applyUpgrade,
 };

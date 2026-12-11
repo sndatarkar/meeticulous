@@ -1,5 +1,5 @@
 const {
-  orderPaymentEntry, subscriptionPaymentEntry, productPaymentEntry, bankTransferEntry, reversalEntry, refundEntry,
+  orderPaymentEntry, subscriptionPaymentEntry, productPaymentEntry, membershipPaymentEntry, bankTransferEntry, reversalEntry, refundEntry,
 } = require('../../services/ledger/journalTemplates');
 const { ACCOUNTS } = require('../../lib/ledgerAccounts');
 
@@ -171,6 +171,37 @@ describe('productPaymentEntry', () => {
   });
 });
 
+describe('productPaymentEntry — TDS / TCS withheld from the host (Route product payouts)', () => {
+  // Non-statutory fixture amounts on purpose (rates are asserted only in
+  // pricingEngineWithholding.test.js): ₹500 product, gateway ₹12.04, TDS ₹3, TCS ₹2.
+  const snapshot = {
+    purchase_id: 'p3', host_id: 'v3', product_price: 500, platform_fee: 0,
+    razorpay_fee_actual: 10.2, razorpay_tax_actual: 1.84,
+    customer_total: 500, vendor_amount: 482.96, // 500 − 12.04 − 3 − 2
+    tds_amount: 3, tcs_amount: 2,
+  };
+
+  test('credits TDS and TCS payable, vendor payable net of both, balanced', () => {
+    const { lines } = productPaymentEntry(snapshot);
+    expect(sum(lines, 'debit')).toBe(sum(lines, 'credit'));
+    expect(lineFor(lines, ACCOUNTS.TDS_PAYABLE, 'credit').credit).toBe(3);
+    expect(lineFor(lines, ACCOUNTS.TCS_PAYABLE, 'credit').credit).toBe(2);
+    expect(lineFor(lines, ACCOUNTS.VENDOR_PAYABLES, 'credit').credit).toBe(482.96);
+  });
+
+  test('a derived vendor_amount is net of the withholding too', () => {
+    const { lines } = productPaymentEntry({ ...snapshot, customer_total: undefined, vendor_amount: undefined });
+    expect(sum(lines, 'debit')).toBe(sum(lines, 'credit'));
+    expect(lineFor(lines, ACCOUNTS.VENDOR_PAYABLES, 'credit').credit).toBe(482.96);
+  });
+
+  test('no withholding → no TDS/TCS legs', () => {
+    const { lines } = productPaymentEntry({ ...snapshot, tds_amount: 0, tcs_amount: 0, vendor_amount: 487.96 });
+    expect(lines.find((l) => l.account_code === ACCOUNTS.TDS_PAYABLE)).toBeUndefined();
+    expect(lines.find((l) => l.account_code === ACCOUNTS.TCS_PAYABLE)).toBeUndefined();
+  });
+});
+
 describe('productPaymentEntry — pricing v2 commission (spec §2, test 5)', () => {
   // ₹499 product, no platform fee, Starter 12% commission GST-INCLUSIVE:
   // ₹59.88 = taxable ₹50.75 + GST ₹9.13. Gateway ₹11.78 vendor-borne (illustrative).
@@ -196,6 +227,44 @@ describe('productPaymentEntry — pricing v2 commission (spec §2, test 5)', () 
     const { lines } = productPaymentEntry(noVendor);
     expect(sum(lines, 'debit')).toBe(sum(lines, 'credit'));
     expect(lineFor(lines, ACCOUNTS.VENDOR_PAYABLES, 'credit').credit).toBe(427.34);
+  });
+});
+
+describe('membershipPaymentEntry', () => {
+  // A membership_charges row. Amounts are deliberately NON-statutory (rates are
+  // asserted only in pricingEngineWithholding.test.js): ₹500 charged, commission
+  // ₹25 GST-inclusive (taxable 21.19 + GST 3.81), gateway 9 + 1.62, TDS 3, TCS 2.
+  // vendor_amount = 500 − 25 − 10.62 − 3 − 2 = 459.38. No platform fee on a tier.
+  const charge = {
+    id: 'mc1', host_id: 'v1', customer_total: 500, platform_fee_amount: 0, platform_fee_gst: 0,
+    commission_applied: 25, commission_gst: 3.81, commission_taxable: 21.19,
+    tds_amount: 3, tcs_amount: 2, razorpay_fee_actual: 9, razorpay_tax_actual: 1.62,
+    vendor_amount: 459.38,
+  };
+
+  test('balances; host share to Vendor Payables; commission ex-GST; withholding and gateway legs', () => {
+    const { lines, description } = membershipPaymentEntry(charge);
+    expect(sum(lines, 'debit')).toBe(sum(lines, 'credit'));
+    expect(lineFor(lines, ACCOUNTS.RAZORPAY_RECEIVABLE, 'debit').debit).toBe(500);
+    expect(lineFor(lines, ACCOUNTS.VENDOR_PAYABLES, 'credit').credit).toBe(459.38);
+    expect(lineFor(lines, ACCOUNTS.COMMISSION_REVENUE, 'credit').credit).toBe(21.19);
+    expect(lineFor(lines, ACCOUNTS.GST_PAYABLE, 'credit').credit).toBe(3.81);
+    expect(lineFor(lines, ACCOUNTS.TDS_PAYABLE, 'credit').credit).toBe(3);
+    expect(lineFor(lines, ACCOUNTS.TCS_PAYABLE, 'credit').credit).toBe(2);
+    expect(lineFor(lines, ACCOUNTS.RZP_CHARGES_ORDERS, 'debit').debit).toBe(10.62);
+    expect(lineFor(lines, ACCOUNTS.RZP_CHARGES_ORDERS, 'credit').credit).toBe(10.62); // host-borne, nets 0
+    expect(lineFor(lines, ACCOUNTS.PLATFORM_FEE_REVENUE, 'credit')).toBeUndefined();
+    expect(description).toMatch(/Membership payment.*mc1/);
+    expect(lines.every((l) => l.order_item_id === 'mc1' && l.vendor_id === 'v1')).toBe(true);
+  });
+
+  test('a commission-free charge with no withholding still balances', () => {
+    const { lines } = membershipPaymentEntry({
+      ...charge, commission_applied: 0, commission_gst: 0, commission_taxable: 0,
+      tds_amount: 0, tcs_amount: 0, vendor_amount: 489.38,
+    });
+    expect(sum(lines, 'debit')).toBe(sum(lines, 'credit'));
+    expect(lineFor(lines, ACCOUNTS.COMMISSION_REVENUE, 'credit')).toBeUndefined();
   });
 });
 
@@ -274,5 +343,46 @@ describe('reversalEntry', () => {
     const { lines } = reversalEntry({ journal_number: 'JNL-2026-000001', lines: original });
     expect(lineFor(lines, ACCOUNTS.BANK, 'credit').credit).toBe(100);
     expect(lineFor(lines, ACCOUNTS.RAZORPAY_RECEIVABLE, 'debit').debit).toBe(100);
+  });
+});
+
+describe('coursePaymentEntry (COURSE_PAYMENT)', () => {
+  const { coursePaymentEntry } = require('../../services/ledger/journalTemplates');
+  // Deliberately non-statutory amounts (rates are asserted only in
+  // pricingEngineWithholding.test.js): ₹1000 course, commission ₹50 GST-inclusive
+  // (taxable 42.37 + GST 7.63), TDS 3, TCS 7, gateway 20 + 3.6 tax → payout 916.4.
+  const snapshot = {
+    purchase_id: 'cp1', host_id: 'v1', amount_paid: 1000,
+    commission_applied: 50, commission_gst: 7.63, commission_taxable: 42.37,
+    tds_amount: 3, tcs_amount: 7,
+    razorpay_fee_actual: 20, razorpay_tax_actual: 3.6,
+    vendor_amount: 916.4,
+  };
+
+  test('balances; vendor payables, commission ex-GST + GST, withholding and gateway legs', () => {
+    const { lines, description } = coursePaymentEntry(snapshot);
+    expect(sum(lines, 'debit')).toBe(sum(lines, 'credit'));
+    expect(description).toMatch(/Course payment — purchase cp1/);
+    expect(lineFor(lines, ACCOUNTS.RAZORPAY_RECEIVABLE, 'debit').debit).toBe(1000);
+    expect(lineFor(lines, ACCOUNTS.VENDOR_PAYABLES, 'credit').credit).toBe(916.4);
+    expect(lineFor(lines, ACCOUNTS.COMMISSION_REVENUE, 'credit').credit).toBe(42.37);
+    expect(lineFor(lines, ACCOUNTS.GST_PAYABLE, 'credit').credit).toBe(7.63);
+    expect(lineFor(lines, ACCOUNTS.TDS_PAYABLE, 'credit').credit).toBe(3);
+    expect(lineFor(lines, ACCOUNTS.TCS_PAYABLE, 'credit').credit).toBe(7);
+    expect(lineFor(lines, ACCOUNTS.RAZORPAY_RECEIVABLE, 'credit').credit).toBe(23.6);
+    expect(lineFor(lines, ACCOUNTS.PLATFORM_FEE_REVENUE, 'credit')).toBeUndefined(); // courses carry no fee
+    expect(lines.every((l) => l.order_item_id === 'cp1' && l.vendor_id === 'v1')).toBe(true);
+  });
+
+  test('no withholding (pre-v3.250 row) still balances', () => {
+    const { lines } = coursePaymentEntry({ ...snapshot, tds_amount: null, tcs_amount: undefined, vendor_amount: 926.4 });
+    expect(sum(lines, 'debit')).toBe(sum(lines, 'credit'));
+    expect(lineFor(lines, ACCOUNTS.TDS_PAYABLE, 'credit')).toBeUndefined();
+  });
+
+  test('missing commission_taxable is backed out of the GST-inclusive commission', () => {
+    const { lines } = coursePaymentEntry({ ...snapshot, commission_taxable: null });
+    expect(sum(lines, 'debit')).toBe(sum(lines, 'credit'));
+    expect(lineFor(lines, ACCOUNTS.COMMISSION_REVENUE, 'credit').credit).toBe(42.37);
   });
 });

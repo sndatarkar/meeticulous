@@ -165,8 +165,11 @@ function productPaymentEntry(snapshot) {
   const platformFeeGst = round2(Number(snapshot.platform_fee_gst || 0));
   const gatewayTotal = round2(Number(snapshot.razorpay_fee_actual || 0) + Number(snapshot.razorpay_tax_actual || 0));
   const customerTotal = round2(snapshot.customer_total != null ? snapshot.customer_total : price + platformFee + platformFeeGst);
+  // Statutory withholding collected from the host (194-O TDS, §52 TCS), as on bookings.
+  const tds = round2(Number(snapshot.tds_amount || 0));
+  const tcs = round2(Number(snapshot.tcs_amount || 0));
   const vendorAmount = round2(snapshot.vendor_amount != null ? snapshot.vendor_amount
-    : price - Number(snapshot.commission_applied || 0) - gatewayTotal);
+    : price - Number(snapshot.commission_applied || 0) - gatewayTotal - tds - tcs);
 
   const lines = [
     line(ACCOUNTS.RAZORPAY_RECEIVABLE, 'debit', customerTotal, tags),
@@ -184,6 +187,8 @@ function productPaymentEntry(snapshot) {
   }
   const totalGst = round2(commissionGst + platformFeeGst);
   if (totalGst > 0) lines.push(line(ACCOUNTS.GST_PAYABLE, 'credit', totalGst, tags));
+  if (tds > 0) lines.push(line(ACCOUNTS.TDS_PAYABLE, 'credit', tds, tags));   // 194-O income-tax
+  if (tcs > 0) lines.push(line(ACCOUNTS.TCS_PAYABLE, 'credit', tcs, tags));   // §52 GST-TCS
   if (gatewayTotal > 0) {
     // Gateway deducts its fee from the remittance (relieve receivable)…
     lines.push(line(ACCOUNTS.RZP_CHARGES_ORDERS, 'debit', gatewayTotal, tags));
@@ -195,6 +200,65 @@ function productPaymentEntry(snapshot) {
     description: `Product payment — purchase ${snapshot.purchase_id}`,
     lines,
   };
+}
+
+/**
+ * MEMBERSHIP_PAYMENT — one paid membership_charges row (a monthly subscription
+ * charge or a one-off upgrade). The row is a full pricingEngine snapshot, exactly
+ * the shape a booking's is, so it books exactly as orderPaymentEntry does: the
+ * host share to Vendor Payables (2000, relieved at the Route release by the
+ * SETTLEMENT entry), commission ex-GST to revenue with its GST payable, TDS/TCS
+ * to their payables, and the host-borne gateway fee netting to 0. A tier price
+ * carries no platform fee, so those legs are absent.
+ */
+function membershipPaymentEntry(charge) {
+  const entry = orderPaymentEntry({
+    booking_id: charge.id, host_id: charge.host_id,
+    platform_fee_amount: charge.platform_fee_amount || 0,
+    platform_fee_gst: charge.platform_fee_gst || 0,
+    commission_applied: charge.commission_applied,
+    commission_gst: charge.commission_gst,
+    commission_taxable: charge.commission_taxable,
+    tds_amount: charge.tds_amount,
+    tcs_amount: charge.tcs_amount,
+    razorpay_fee_actual: charge.razorpay_fee_actual,
+    razorpay_tax_actual: charge.razorpay_tax_actual,
+    vendor_amount: charge.vendor_amount,
+    customer_total: charge.customer_total,
+  });
+  return { ...entry, description: `Membership payment — charge ${charge.id}` };
+}
+
+/**
+ * COURSE_PAYMENT — paid video course (course_purchases row). Same legs as
+ * PRODUCT_PAYMENT plus the statutory withholding a booking carries: the buyer pays
+ * the listed price (no platform fee on courses), Vendor Payables is credited with
+ * vendor_amount (already net of commission, gateway fee, TDS and TCS), commission
+ * books ex-GST with its GST to GST Payable, 194-O TDS / §52 TCS to their payables,
+ * and the gateway fee is host-borne. Built on orderPaymentEntry so the two money
+ * models can never drift apart. This is the credit the Route release (SETTLEMENT)
+ * later debits.
+ */
+function coursePaymentEntry(s) {
+  const commission = round2(Number(s.commission_applied || 0));
+  const commissionGst = commission > 0 ? round2(Number(s.commission_gst || 0)) : 0;
+  const entry = orderPaymentEntry({
+    booking_id: s.purchase_id,
+    host_id: s.host_id,
+    customer_total: s.amount_paid,
+    vendor_amount: s.vendor_amount,
+    platform_fee_amount: 0,
+    platform_fee_gst: 0,
+    commission_applied: commission,
+    commission_gst: commissionGst,
+    // Commission is GST-inclusive: a row without the taxable snapshot backs it out.
+    commission_taxable: s.commission_taxable != null ? s.commission_taxable : round2(commission - commissionGst),
+    tds_amount: s.tds_amount,
+    tcs_amount: s.tcs_amount,
+    razorpay_fee_actual: s.razorpay_fee_actual,
+    razorpay_tax_actual: s.razorpay_tax_actual,
+  });
+  return { ...entry, description: `Course payment — purchase ${s.purchase_id}` };
 }
 
 /** BANK_TRANSFER — Razorpay settlement remitted to the bank (PRD §11.6). */
@@ -390,6 +454,8 @@ module.exports = {
   orderPaymentEntry,
   subscriptionPaymentEntry,
   productPaymentEntry,
+  membershipPaymentEntry,
+  coursePaymentEntry,
   bankTransferEntry,
   payoutEntry,
   referralRewardEntry,

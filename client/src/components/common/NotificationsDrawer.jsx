@@ -1,4 +1,5 @@
-// Notifications drawer (Kept, founder pick 2026-11-25): the bell opens a right-side
+// Notifications drawer (Kept, founder pick 2026-11-25; restyled as option A
+// "grouped by day" 2026-12-11): the bell opens a right-side
 // drawer with "Needs your attention" first — the action queue that used to sit on
 // Today — then the latest updates and a "See all" link to /dashboard/notifications.
 // On phones (2026-11-26) the bell opens that full-screen list instead. Reachable
@@ -12,7 +13,7 @@ import { cn } from '../dashboard/ui/cn';
 import { Drawer } from '../dashboard/ui/v2';
 import { OPEN_NOTIFICATIONS_EVENT } from '../../utils/attentionQueue';
 import {
-  AttentionList, SectionTitle, UpdateRow, UpdatesEmpty, UpdatesError, UpdatesSkeleton,
+  AttentionList, SectionTitle, UpdateGroups, UpdatesEmpty, UpdatesError, UpdatesSkeleton, groupByDay,
 } from './NotificationParts';
 
 export default function NotificationsDrawer() {
@@ -57,10 +58,13 @@ export default function NotificationsDrawer() {
       <Drawer open={open} onClose={() => setOpen(false)} title="Notifications"
         subtitle={items.length ? `${items.length} need${items.length > 1 ? '' : 's'} your attention` : 'All clear'} width="sm:w-[440px]">
         <div className="flex flex-col gap-6">
-          <section aria-labelledby="attention">
-            <SectionTitle id="attention">Needs your attention</SectionTitle>
-            <AttentionList items={items} onGo={go} />
-          </section>
+          {/* Option A: no "all clear" card when nothing waits; the subtitle says it. */}
+          {items.length > 0 && (
+            <section aria-labelledby="attention">
+              <SectionTitle id="attention">Needs your attention</SectionTitle>
+              <AttentionList items={items} onGo={go} />
+            </section>
+          )}
 
           <section aria-labelledby="updates">
             <SectionTitle id="updates" action={unread > 0 && (
@@ -73,11 +77,8 @@ export default function NotificationsDrawer() {
               : status === 'error' && notifs.length === 0 ? <UpdatesError onRetry={loadNotifs} />
                 : notifs.length === 0 ? <UpdatesEmpty />
                   : (
-                    <ul className="-mx-2 mb-0 flex list-none flex-col p-0">
-                      {notifs.slice(0, 8).map((n) => (
-                        <li key={n.id}><UpdateRow n={n} onOpen={(x) => { markRead(x); if (x.link) go(x.link); }} /></li>
-                      ))}
-                    </ul>
+                    <UpdateGroups className="-mx-2" groups={groupByDay(notifs.slice(0, 8))}
+                      onOpen={(x) => { markRead(x); if (x.link) go(x.link); }} />
                   )}
             <Link to="/dashboard/notifications" onClick={() => setOpen(false)}
               className="mt-2 flex min-h-[44px] items-center justify-between rounded-[12px] px-2 text-[14px] font-semibold text-maroon transition-colors hover:bg-pink-50 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-rose">

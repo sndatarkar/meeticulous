@@ -39,7 +39,9 @@ test.each([[false, 'noindex,follow'], [true, null]])('indexable=%s -> robots %s'
     </MemoryRouter>
   );
   await waitFor(() => expect(screen.getByRole('heading', { level: 1 }).textContent).toMatch(/Photographer/));
-  expect(document.head.querySelector('meta[name="robots"]')?.getAttribute('content') ?? null).toBe(robots);
+  // The <Seo> head write lands in an effect after the heading renders, so wait
+  // for it too (asserting right after the heading was flaky in CI).
+  await waitFor(() => expect(document.head.querySelector('meta[name="robots"]')?.getAttribute('content') ?? null).toBe(robots));
 });
 
 test('unknown profession renders the 404 page in place (no redirect)', async () => {
