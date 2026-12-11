@@ -3,12 +3,9 @@
 // the family's art fills a panel on the right, with the purchase block (billing
 // switch, price, Join) set into it on a solid chip. Colours: pass tokens only.
 import PassArt from './PassArt';
-import { brailleCells, STAMP_INITIALS } from '../../utils/braille';
-import { Check, Crown, Heart, Sparkle, Star, Zap } from 'lucide-react';
+import { brailleCells, STAMP_ICONS, STAMP_INITIALS } from '../../utils/braille';
+import { Check } from 'lucide-react';
 
-const STAMP_ICONS = {
-  emerald: [Heart, Sparkle], mustard: [Zap, Star], cobalt: [Star, Sparkle], vip: [Crown, Star],
-};
 import '../../styles/passHero.css';
 
 // `buyTop`: sits on the price card's first row, right of the ee (the billing switch).
