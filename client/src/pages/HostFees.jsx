@@ -45,7 +45,9 @@ const HostFees = () => (
           <strong>The short version.</strong> You set your price. On appointments of ₹300 or more, your Guest pays that
           price plus our ₹10 Platform Fee, GST included. You receive your price, minus our commission, the payment-gateway
           charge, and the tax we are required to deduct at source (TDS and TCS). Your Guest pays the same amount
-          whichever Plan you are on and however they choose to pay.
+          whichever Plan you are on and however they choose to pay. On products, courses and memberships our
+          commission is all-in: it already covers the gateway charge and TDS/TCS, so you keep exactly 88%
+          ({FREE_PLAN.name}) or 94% ({PREMIUM_PLAN.name}) of the price; your statement shows the full breakdown.
         </p>
       </>
     }
@@ -65,14 +67,14 @@ const HostFees = () => (
             <tr>
               <Td><strong>{FREE_PLAN.name}</strong> (free)</Td>
               <Td>₹10 incl. GST, on appointments of ₹300+</Td>
-              <Td><strong>9%</strong> of appointments · <strong>12%</strong> of products, courses &amp; memberships</Td>
-              <Td>actual gateway charge</Td>
+              <Td><strong>9%</strong> of appointments · <strong>12%</strong> of products, courses &amp; memberships (all-in)</Td>
+              <Td>actual gateway charge on appointments · included on products, courses &amp; memberships</Td>
             </tr>
             <tr>
               <Td><strong>{PREMIUM_PLAN.name}</strong></Td>
               <Td>₹10 incl. GST, on appointments of ₹300+</Td>
-              <Td><strong>0%</strong> of appointments, no monthly limit · <strong>4%</strong> of products, courses &amp; memberships</Td>
-              <Td>actual gateway charge</Td>
+              <Td><strong>0%</strong> of appointments, no monthly limit · <strong>6%</strong> of products, courses &amp; memberships (all-in)</Td>
+              <Td>actual gateway charge on appointments · included on products, courses &amp; memberships</Td>
             </tr>
             <tr>
               <Td className="border-b-0"><strong>Enterprise</strong></Td>
@@ -103,9 +105,11 @@ const HostFees = () => (
 
     <Section title="2. Payment processing charge">
       <p>
-        Payments are collected through our payment gateway. The <strong>actual gateway charge on the transaction is
-        borne by you</strong> and is deducted from your payout. The charge varies by the method your Guest uses (UPI,
-        card, net banking, wallet); we pass through what the gateway actually charges, not a marked-up rate.
+        Payments are collected through our payment gateway. On appointments, the <strong>actual gateway charge on the
+        transaction is borne by you</strong> and is deducted from your payout. The charge varies by the method your Guest
+        uses (UPI, card, net banking, wallet); we pass through what the gateway actually charges, not a marked-up rate.
+        On products, courses and memberships, the gateway charge is covered by our all-in commission and is not
+        deducted from your share.
       </p>
     </Section>
 
@@ -125,12 +129,18 @@ const HostFees = () => (
         PAN and TCS against your GSTIN, and both are claimable in your income-tax and GST returns respectively. Add
         your PAN before your first paid booking so the lower rate applies; payouts wait until your KYC is complete.
       </p>
+      <p>
+        On products, courses and memberships, TDS/TCS is covered out of our all-in commission (12% on{' '}
+        {FREE_PLAN.name}, 6% on {PREMIUM_PLAN.name}), so you keep exactly 88% or 94% of the price. Your statement still
+        shows the full breakdown.
+      </p>
     </Section>
 
     <Section title="4. How your payout is computed">
       <div className="rounded-xl border-2 border-gray-200 bg-white p-4 font-mono text-xs leading-relaxed">
         Guest pays&nbsp;&nbsp;=&nbsp;your price + ₹10 Platform Fee (GST included; none under ₹300)<br />
-        You receive&nbsp;=&nbsp;your price &minus; commission &minus; gateway charge &minus; TDS (0.1%) &minus; TCS (0.5%, if GST-registered)
+        You receive&nbsp;=&nbsp;your price &minus; commission &minus; gateway charge &minus; TDS (0.1%) &minus; TCS (0.5%, if GST-registered)<br />
+        Products, courses &amp; memberships: you receive&nbsp;=&nbsp;your price &minus; all-in commission (12% / 6%)
       </div>
       <p>
         Your Guest pays your listed price plus a flat ₹10 Platform Fee. The ₹10 already includes GST — ₹8.47 is our

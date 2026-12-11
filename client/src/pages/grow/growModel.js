@@ -9,15 +9,18 @@
 export const GROW_HOME = '/dashboard/grow';
 export const GROW_PAGE = '/dashboard/grow/page';
 export const GROW_BADGES = '/dashboard/grow/badges';
+export const GROW_KARMA = '/dashboard/grow/karma';
 
 // `match` = every pathname prefix that lights the tab. Community is its own
 // rail section again (founder, 2026-11-26), with its own tabs (GrowCommunity).
-export const growTabs = () => [
+// `karma` (flag) adds the Karma tab after Badges.
+export const growTabs = ({ karma = false } = {}) => [
   { key: 'overview', to: GROW_HOME, label: 'Overview', match: [GROW_HOME], exact: true },
   { key: 'page', to: GROW_PAGE, label: 'Your page', match: [GROW_PAGE] },
   { key: 'reviews', to: '/dashboard/testimonials', label: 'Reviews', match: ['/dashboard/testimonials'] },
   { key: 'refer', to: '/dashboard/referrals', label: 'Refer & earn', match: ['/dashboard/referrals'] },
   { key: 'badges', to: GROW_BADGES, label: 'Badges', match: [GROW_BADGES] },
+  ...(karma ? [{ key: 'karma', to: GROW_KARMA, label: 'Karma', match: [GROW_KARMA] }] : []),
 ];
 
 export const COMMUNITY_TABS = ['activity', 'mentions', 'answer', 'spaces'].map((k) => ({

@@ -90,14 +90,14 @@ describe('recordSubscriptionCharge', () => {
     expect(row.customer_total).toBe(499);
     expect(row.platform_fee_amount).toBe(0);      // no fee on top of a tier price
     expect(row.commission_applied).toBe(24.95);   // 5% of 499
-    // Razorpay's fee INCLUDES tax: stored split (9.66 + 2.12), the payout takes the 11.78 total.
+    // Razorpay's fee INCLUDES tax: stored split (9.66 + 2.12); platform-borne (all-in).
     expect(row.razorpay_fee_actual).toBe(9.66);
     expect(row.razorpay_tax_actual).toBe(2.12);
     // legacy withholding (flag off): 1% + 1% of 499
     expect(row.tds_amount).toBe(4.99);
     expect(row.tcs_amount).toBe(4.99);
-    // 499 - 24.95 - 11.78 - 4.99 - 4.99
-    expect(row.vendor_amount).toBe(452.29);
+    // all-in: 499 - 24.95 (gateway + withholding are platform-borne)
+    expect(row.vendor_amount).toBe(474.05);
   });
 
   test('statutory rates apply when tds_tcs_v2 is on and the host has PAN', async () => {
@@ -176,7 +176,7 @@ describe('recordUpgradeCharge', () => {
     notes, orderId: 'order_up1', paymentId: 'pay_up1', amountInr: 1249.5,
   });
 
-  test('records the actual Razorpay fee and takes it out of the host share', async () => {
+  test('records the actual Razorpay fee; the host share does not move (all-in)', async () => {
     await upgrade();                      // fee 0: the baseline host share
     const before = inserted.pop().row.vendor_amount;
     mockPaymentsFetch.mockResolvedValue({ id: 'pay_up1', fee: 2358, tax: 360 });
@@ -185,7 +185,7 @@ describe('recordUpgradeCharge', () => {
     expect(mockPaymentsFetch).toHaveBeenCalledWith('pay_up1');
     expect(row.razorpay_fee_actual).toBe(19.98);
     expect(row.razorpay_tax_actual).toBe(3.6);
-    expect(row.vendor_amount).toBe(Math.round((before - 23.58) * 100) / 100);
+    expect(row.vendor_amount).toBe(before);
   });
 
   test('a failed fee fetch records 0 and still records the charge', async () => {
@@ -216,13 +216,13 @@ describe('a new charge row joins the ledger and the Route payout rail', () => {
     const posted = mockPostSafe.mock.calls[0][0];
     expect(posted.sourceType).toBe('MEMBERSHIP_PAYMENT');
     expect(posted.sourceId).toBe('charge1');
-    expect(posted.template.lines.find((l) => l.account_code === '2000').credit).toBe(452.29);
+    expect(posted.template.lines.find((l) => l.account_code === '2000').credit).toBe(474.05);
     expect(mockHeldTransfer).toHaveBeenCalledTimes(1);
     const [source, row, opts] = mockHeldTransfer.mock.calls[0];
     expect(source).toBe('membership');
     expect(row).toMatchObject({ id: 'charge1', host_id: 'h1', payment_status: 'paid' });
     expect(row.paid_at).toBeTruthy();
-    expect(opts).toEqual({ paymentId: 'pay_1', vendorAmount: 452.29 });
+    expect(opts).toEqual({ paymentId: 'pay_1', vendorAmount: 474.05 });
   });
 
   test('upgrade charge: posted and held against its payment', async () => {

@@ -2,7 +2,7 @@
 /**
  * Course capture → payout rail (materializeCoursePurchase):
  *   • withholding from the SAME engine bookings / memberships use (tds_tcs_v2),
- *     stored on the row, vendor_amount net of it
+ *     stored on the row; vendor_amount is ALL-IN (price − commission, founder 2026-12-11)
  *   • a COURSE_PAYMENT ledger entry posted idempotently (postSafe)
  *   • a held Route transfer requested fire-and-forget for a NEW purchase
  *   • schema fallback: missing v3.250 columns → no withholding recorded or deducted
@@ -66,11 +66,11 @@ const buy = (o = {}) => materializeCoursePurchase({
 });
 
 describe('withholding (tds_tcs_v2 engine)', () => {
-  test('GST-registered host with PAN: TDS + TCS stored, vendor_amount net of them', async () => {
+  test('GST-registered host with PAN: TDS + TCS stored, host still gets price − commission', async () => {
     await buy();
     const row = st.inserts[0];
-    // 1000 − commission 50 − gateway 23.60 − TDS 3 − TCS 7
-    expect(row).toMatchObject({ tds_amount: 3, tcs_amount: 7, tds_rate: 0.003, tcs_rate: 0.007, vendor_amount: 916.4, commission_applied: 50 });
+    // All-in: 1000 − commission 50. Gateway 23.60, TDS 3, TCS 7 are platform-borne.
+    expect(row).toMatchObject({ tds_amount: 3, tcs_amount: 7, tds_rate: 0.003, tcs_rate: 0.007, vendor_amount: 950, commission_applied: 50 });
     expect(row.razorpay_fee_actual + row.razorpay_tax_actual).toBeCloseTo(23.6);
   });
 
@@ -78,13 +78,13 @@ describe('withholding (tds_tcs_v2 engine)', () => {
     st.host = { id: 'h1', billing_details: {} };
     st.pan = null;
     await buy();
-    expect(st.inserts[0]).toMatchObject({ tds_amount: 20, tcs_amount: 0, vendor_amount: 906.4 });
+    expect(st.inserts[0]).toMatchObject({ tds_amount: 20, tcs_amount: 0, vendor_amount: 950 });
   });
 
   test('flag OFF → the engine\'s legacy path, exactly as bookings', async () => {
     isFeatureEnabled.mockResolvedValue(false);
     await buy();
-    expect(st.inserts[0]).toMatchObject({ tds_amount: 10, tcs_amount: 10, vendor_amount: 906.4 });
+    expect(st.inserts[0]).toMatchObject({ tds_amount: 10, tcs_amount: 10, vendor_amount: 950 });
   });
 
   test('missing v3.250 columns → falls back WITHOUT withholding (nothing deducted that is not recorded)', async () => {
@@ -92,7 +92,7 @@ describe('withholding (tds_tcs_v2 engine)', () => {
     await buy();
     expect(st.inserts).toHaveLength(1);
     expect(st.inserts[0]).not.toHaveProperty('tds_amount');
-    expect(st.inserts[0].vendor_amount).toBe(926.4);
+    expect(st.inserts[0].vendor_amount).toBe(950);
     expect(securityLog).toHaveBeenCalledWith('course_withholding_schema_fallback', expect.any(Object));
     // Ledger follows the stored row: no withholding legs.
     expect(postSafe.mock.calls[0][0].template.lines.some((l) => l.account_code === '2300')).toBe(false);
@@ -116,11 +116,11 @@ describe('capture hooks', () => {
     const p = postSafe.mock.calls[0][0];
     expect(p).toMatchObject({ sourceType: 'COURSE_PAYMENT', sourceId: 'cp-1' });
     const vp = p.template.lines.find((l) => l.account_code === '2000');
-    expect(vp.credit).toBe(916.4);
+    expect(vp.credit).toBe(950);
     await flush();
     expect(route.createHeldTransferForSale).toHaveBeenCalledWith('course',
       expect.objectContaining({ id: 'cp-1', host_id: 'h1', payment_status: 'paid' }),
-      { paymentId: 'pay_1', vendorAmount: 916.4 });
+      { paymentId: 'pay_1', vendorAmount: 950 });
   });
 
   test('a reused (verify-vs-webhook) purchase posts nothing and moves nothing', async () => {

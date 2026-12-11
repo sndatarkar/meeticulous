@@ -21,7 +21,7 @@
 //   delivery ................... productController + paymentController.materializeProductPurchase (24h token, 3 downloads,
 //                                60s signed file URL, emailed via sendProductDownloadEmail, OTP-gated resend-link)
 //   no booking fee ............. createProductOrder (pricing v2: buyer pays exactly the price)
-//   commission ................. subscription_plans.commission_rates.products: Starter 12% / Pro 4% (v3.230),
+//   commission ................. subscription_plans.commission_rates.products: Starter 12% / Pro 6% all-in (founder 2026-12-11),
 //                                fixed at checkout, snapshotted on product_purchases (v3.231)
 //   no product cap ............. limits.digital_products -1 on both plans (v3.230)
 //   refunds .................... Refund.jsx §5: not refundable once a download link has been issued
@@ -59,10 +59,10 @@ const HEAD_ACCENT = '#E9578A';   // Pal pink — heading accents on the light se
 const MIST = '#F6E3C6';          // cream body text on dark
 const LILAC = '#F6E3C6';         // cream light section background
 
-// Mirrors subscription_plans.commission_rates.products (pricing v2, v3.230).
+// Mirrors subscription_plans.commission_rates.products (pricing v2; Pro 6% all-in from 2026-12-11).
 // Change these if the DB changes.
 const STARTER_PRODUCT_PCT = 12;
-const PRO_PRODUCT_PCT = 4;
+const PRO_PRODUCT_PCT = 6;
 const SAMPLE_PRODUCT_PRICE = 499;
 
 // Buyer-side money (pricing v2): products carry no booking fee — the buyer pays
@@ -109,7 +109,7 @@ const FAQ = [
   { q: 'How does the buyer get the file?', a: 'Right after payment, a download link appears on screen and a copy is emailed to them. The link works for 24 hours and up to 3 downloads. If it lapses, the buyer verifies their email with a code and gets a new one.' },
   { q: 'Do buyers need an account?', a: 'No. They enter their name, email and WhatsApp number, confirm a 6-digit code sent on WhatsApp, and pay. No password and no app.' },
   { q: 'What does the buyer pay?', a: 'Exactly your price. Digital products carry no Platform Fee, on either plan.' },
-  { q: 'Do you take a commission on product sales?', a: `Yes: 12% on ${FREE_PLAN.name} and 4% on ${PREMIUM_PLAN.name}, GST included. The actual payment gateway charge is also deducted from the sale.` },
+  { q: 'Do you take a commission on product sales?', a: `Yes: 12% on ${FREE_PLAN.name} and 6% on ${PREMIUM_PLAN.name}, everything included. The gateway fee and taxes are on us, so you keep exactly 88% or 94% of each sale. Your invoice shows the full breakdown.` },
   { q: 'How many products can I sell?', a: `As many as you like, on ${FREE_PLAN.name} and ${PREMIUM_PLAN.name}. There is no product cap on either plan.` },
   { q: 'Is there a GST invoice?', a: 'Digital products carry no buyer Platform Fee. Where GST applies to platform commission or host subscriptions, tax invoices are issued accordingly, and buyers receive a payment receipt from Razorpay.' },
   { q: 'Can a buyer get a refund?', a: 'Digital products are not refundable once a download link has been issued, as set out in our refund policy.' },
@@ -260,7 +260,7 @@ function PlanKeep() {
       </div>
       <p className={`mt-5 font-heading text-3xl font-extrabold tabular-nums ${dark ? 'text-[#F6E3C6]' : 'text-ink'}`}>{inr(keepOnPlan(sales, pct))}</p>
       <p className={`mt-2 text-sm leading-relaxed ${dark ? 'text-[#F6E3C6]/75' : 'text-neutral-600'}`}>
-        You keep {100 - pct}% of {inr(sales)} in sales — {pct}% commission, GST included.
+        You keep {100 - pct}% of {inr(sales)} in sales — {pct}% commission, everything included.
       </p>
     </div>
   );
@@ -285,7 +285,7 @@ function PlanKeep() {
         <Card name={PREMIUM_PLAN.name} note={`₹${PREMIUM_PLAN.monthly} / month or ₹${PREMIUM_PLAN.yearly.toLocaleString('en-IN')} / year`} pct={PRO_PRODUCT_PCT} dark />
       </div>
       <p className="mx-auto mt-8 max-w-2xl text-center text-sm leading-relaxed text-neutral-600">
-        Buyers pay exactly your price on both plans, and both plans sell unlimited products. The payment gateway&rsquo;s charge comes off either way.
+        Buyers pay exactly your price on both plans, and both plans sell unlimited products. Gateway fees and taxes are on us; your invoice shows the full breakdown.
         {' '}<Link to="/pricing" className="font-semibold underline underline-offset-4" style={{ color: VIOLET_INK }}>Compare plans</Link>
       </p>
     </div>

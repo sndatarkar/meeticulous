@@ -4,6 +4,7 @@
  * and engine trigger endpoints. All routes sit behind requireSuperAdmin.
  */
 const { supabaseAdmin } = require('../config/supabase');
+const RARITIES = ['common', 'uncommon', 'rare', 'very_rare', 'legendary'];
 const { safeError } = require('../utils/httpError');
 const { sanitizeLikeTerm } = require('../utils/searchSanitize');
 const badgeEngine = require('../services/badgeEngine');
@@ -88,7 +89,7 @@ const getBadge = async (req, res) => {
 // ── POST /api/admin/badges ───────────────────────────────────────
 const createBadge = async (req, res) => {
   try {
-    const { name, description, image_url, category_id, badge_type, is_negative, is_bas_team, status, rule_logic, rules = [] } = req.body;
+    const { name, description, image_url, category_id, badge_type, is_negative, is_bas_team, status, rule_logic, rarity, rules = [] } = req.body;
     if (!name) return res.status(400).json({ message: 'Badge name is required' });
     if (badge_type === 'automatic') {
       if (!rules.length) return res.status(400).json({ message: 'Automatic badges require at least one rule' });
@@ -109,6 +110,7 @@ const createBadge = async (req, res) => {
         is_bas_team: !!is_bas_team,
         status: ['draft', 'active', 'archived'].includes(status) ? status : 'draft',
         rule_logic: rule_logic === 'OR' ? 'OR' : 'AND',
+        ...(RARITIES.includes(rarity) ? { rarity } : {}),
       })
       .select()
       .single();
@@ -141,7 +143,7 @@ const createBadge = async (req, res) => {
 // ── PUT /api/admin/badges/:id ────────────────────────────────────
 const updateBadge = async (req, res) => {
   try {
-    const { name, description, image_url, category_id, is_negative, is_bas_team, rule_logic, rules } = req.body;
+    const { name, description, image_url, category_id, is_negative, is_bas_team, rule_logic, rarity, rules } = req.body;
     const updates = { updated_at: new Date().toISOString() };
     if (name)                      { updates.name = name.trim(); updates.slug = slugify(name); }
     if (description !== undefined)  updates.description = description;
@@ -150,6 +152,7 @@ const updateBadge = async (req, res) => {
     if (is_negative !== undefined)  updates.is_negative = !!is_negative;
     if (is_bas_team !== undefined)  updates.is_bas_team = !!is_bas_team;
     if (rule_logic)                 updates.rule_logic = rule_logic === 'OR' ? 'OR' : 'AND';
+    if (RARITIES.includes(rarity))  updates.rarity = rarity; // drives the karma badge bonus (H29-H33)
 
     const { data: badge, error } = await supabaseAdmin
       .from('badges').update(updates).eq('id', req.params.id).select().single();
