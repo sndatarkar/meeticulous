@@ -397,3 +397,39 @@ test('batch balances include course and membership earnings per host', async () 
   expect(all.get('h1').available).toBe(800);
   expect(all.get('h2').available).toBe(300);
 });
+
+// Route sale rail (route_sale_payouts): a sale already paid or in flight by its own
+// Route transfer is never withdrawable here too (double-pay guard, as for bookings).
+test('product / course sales on the Route rail are not available', async () => {
+  mockAll({
+    products: [
+      { vendor_amount: 100, payment_status: 'paid', created_at: daysAgo(10), transfer_status: 'pending' },
+      { vendor_amount: 200, payment_status: 'paid', created_at: daysAgo(10), transfer_status: 'creating' },
+      { vendor_amount: 40, payment_status: 'paid', created_at: daysAgo(10), transfer_status: 'failed' },
+    ],
+    courses: [
+      { vendor_amount: 300, payment_status: 'paid', created_at: daysAgo(10), transfer_status: 'processed' },
+      { vendor_amount: 60, payment_status: 'paid', created_at: daysAgo(10), transfer_status: null },
+    ],
+  });
+  const b = await computeSettlementBalance('h1', 7, NOW);
+  expect(b.available).toBe(100); // 40 failed + 60 untouched
+});
+
+test('product sales read falls back to the pre-v3.248 columns', async () => {
+  const selects = [];
+  supabaseAdmin.from.mockImplementation((t) => {
+    if (t !== 'product_purchases') return chain({ data: [] });
+    const c = chain({ data: [{ vendor_amount: 70, payment_status: 'paid', created_at: daysAgo(10) }] });
+    c.select = jest.fn((cols) => {
+      selects.push(cols);
+      return cols.includes('transfer_status')
+        ? chain({ data: null, error: { code: '42703', message: 'column product_purchases.transfer_status does not exist' } })
+        : c;
+    });
+    return c;
+  });
+  const b = await computeSettlementBalance('h1', 7, NOW);
+  expect(b.available).toBe(70);
+  expect(selects).toEqual([expect.stringContaining('transfer_status'), expect.not.stringContaining('transfer_status')]);
+});

@@ -36,12 +36,20 @@ async function fetchAll(build) {
 // refund / chargeback window), then is withdrawable like a matured booking.
 // Startup audit F-03. Reads fail soft like referrals: an error can only
 // UNDER-state what is owed (never lets a host withdraw money that isn't theirs).
+// A sale already paid or in flight on the Route rail (route_sale_payouts) is never
+// withdrawable here too — same double-pay guard as bookings. Product / course rows
+// only have transfer_status from v3.248; until then `base` is read instead (no
+// Route transfer can exist on them without those columns).
 const PURCHASE_SOURCES = [
-  { table: 'product_purchases',  at: 'created_at', cols: 'vendor_amount, payment_status, created_at, razorpay_payment_id' },
-  { table: 'course_purchases',   at: 'created_at', cols: 'vendor_amount, payment_status, created_at, razorpay_payment_id' },
+  { table: 'product_purchases',  at: 'created_at', cols: 'vendor_amount, payment_status, created_at, razorpay_payment_id, transfer_status', base: 'vendor_amount, payment_status, created_at, razorpay_payment_id' },
+  { table: 'course_purchases',   at: 'created_at', cols: 'vendor_amount, payment_status, created_at, razorpay_payment_id, transfer_status', base: 'vendor_amount, payment_status, created_at, razorpay_payment_id' },
   { table: 'membership_charges', at: 'paid_at',    cols: 'vendor_amount, payment_status, paid_at, razorpay_payment_id, settlement_status, transfer_status' },
 ];
-const PURCHASE_MOVING = new Set(['processed', 'pending', 'held', 'creating']); // future Route rail
+const PURCHASE_MOVING = new Set(['processed', 'pending', 'held', 'creating']); // Route sale rail
+const isMissingColumn = (err) => {
+  const msg = (err?.message || err?.details || '').toLowerCase();
+  return err?.code === '42703' || /column .* does not exist|could not find the .* column/.test(msg);
+};
 const purchaseAmount = (pr) => Math.max(0, Number(pr.vendor_amount) || 0);
 function purchaseBucket(pr, at, cutoff) {
   if (pr.payment_status !== 'paid' || isDemoPayment(pr.razorpay_payment_id)) return null;
@@ -55,12 +63,14 @@ function purchaseBucket(pr, at, cutoff) {
 async function readPurchases(hostId) {
   const out = [];
   for (const src of PURCHASE_SOURCES) {
-    const { data, error } = await fetchAll(() => {
+    const read = (cols) => fetchAll(() => {
       const q = supabaseAdmin.from(src.table)
-        .select(hostId ? src.cols : `host_id, ${src.cols}`)
+        .select(hostId ? cols : `host_id, ${cols}`)
         .eq('payment_status', 'paid');
       return (hostId ? q.eq('host_id', hostId) : q.not('host_id', 'is', null)).order('id');
     });
+    let { data, error } = await read(src.cols);
+    if (error && src.base && isMissingColumn(error)) ({ data, error } = await read(src.base));
     if (error) { console.error(`settlementService: ${src.table} read skipped:`, error.message); continue; }
     for (const row of data || []) out.push({ row, at: src.at });
   }
