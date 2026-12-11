@@ -81,7 +81,8 @@ function Foot({ view, onDetails, withSummary = true }) {
 // `byHost`: the host goes into the title ("Friends by Shubham") and the host row
 // (avatar, name, joined line) is dropped — tier page, where space is for benefits.
 export default function MemberPass({ view, onDetails, tilt = true, fill = false, showPrice = true, showPerks = false, byHost = false, className = '' }) {
-  const by = byHost ? <span className="mpass-by">by {view.hostName}</span> : null;
+  // One line, one size: "Friends by Shubham Datarkar".
+  const title = byHost ? `${view.tierName} by ${view.hostName}` : view.tierName;
   const hostRow = byHost && !showPrice ? null : <HostRow view={view} showPrice={showPrice} />;
   const perks = showPerks && view.perks?.length ? <Perks perks={view.perks} /> : null;
   const ref = useRef(null);
@@ -113,7 +114,7 @@ export default function MemberPass({ view, onDetails, tilt = true, fill = false,
     body = (
       <div className="mpass-hud">
         {top}
-        <p className="mpass-tier" style={{ '--tsize': tierSize(view.tierName, 10.6, 110) }}><span>{view.tierName}</span>{by}</p>
+        <p className="mpass-tier" style={{ '--tsize': tierSize(title, 10.6, 110) }}><span>{title}</span></p>
         {perks && <div className="mpass-perks-wrap">{perks}</div>}
         <div className="mpass-dock">
           {hostRow}
@@ -127,7 +128,7 @@ export default function MemberPass({ view, onDetails, tilt = true, fill = false,
         <img className="mpass-mascot" src={`/about/mascot-${colourway}.png`} alt="" loading="lazy" decoding="async" />
         <div className="mpass-hud">
           {top}
-          <p className="mpass-tier" style={{ '--tsize': tierSize(view.tierName, 9.4, 92) }}>{view.tierName}{by}</p>
+          <p className="mpass-tier" style={{ '--tsize': tierSize(title, 9.4, 92) }}>{title}</p>
           {perks}
           {hostRow}
           <Foot view={view} onDetails={onDetails} withSummary={!perks} />
@@ -140,7 +141,7 @@ export default function MemberPass({ view, onDetails, tilt = true, fill = false,
       <>
         <div className="mpass-left">
           {top}
-          <p className="mpass-tier" style={{ '--tsize': tierSize(view.tierName, 9.4, 90) }}>{view.tierName}{by}</p>
+          <p className="mpass-tier" style={{ '--tsize': tierSize(title, 9.4, 90) }}>{title}</p>
           {perks}
           {hostRow}
           <Foot view={view} onDetails={onDetails} withSummary={!perks} />
