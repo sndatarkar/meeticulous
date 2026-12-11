@@ -128,7 +128,9 @@ const CoursePage = () => {
     const obs = new IntersectionObserver(([e]) => e && setMobileCardInView(e.isIntersecting), { threshold: 0.12 });
     obs.observe(el);
     return () => obs.disconnect();
-  }, [course]);
+    // loading too: for a signed-in guest the course lands while loading is still true
+    // (content fetch pending), so the card (and this ref) only mount on the next render.
+  }, [course, loading]);
 
   if (loading) return <div className="py-20 text-center text-ink/50">Loading…</div>;
   if (!course) return <RenamedHostRedirect username={username}><div className="py-20 text-center text-ink/50">Course not found</div></RenamedHostRedirect>;
@@ -162,7 +164,7 @@ const CoursePage = () => {
     <CourseBuyCard
       course={course} online={online} parts={parts} previewLesson={previewLesson}
       onPreview={() => openPreview()} onEnroll={enroll} onWatch={showPlayer}
-      content={content} shareUrl={shareUrl} compact={compact} motionOK={motionOK}
+      content={content} isHost={!!user?.id && user.id === course.host_id} shareUrl={shareUrl} compact={compact} motionOK={motionOK}
     />
   );
   const current = lessons[active];
