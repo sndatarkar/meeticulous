@@ -1070,6 +1070,43 @@ const markPurchaseRefunded = async (paymentId, refundPaise) => {
   return null;
 };
 
+// A dispute on a product / course / membership payment. Those sales count in
+// the host's payout balance, so stop them being withdrawn while Razorpay holds
+// a chargeback: a membership charge has a settlement_status to freeze; products
+// and courses do not, so admins are told to hold the payout by hand. Always
+// alerts. Never throws.
+const holdDisputedSale = async (paymentId, dispute, eventName) => {
+  for (const src of REFUNDABLE_SALES) {
+    try {
+      const { data: row } = await supabaseAdmin.from(src.table)
+        .select("*").eq("razorpay_payment_id", paymentId).maybeSingle();
+      if (!row) continue;
+      let action;
+      if (src.table === "membership_charges") {
+        const { error } = await supabaseAdmin.from(src.table)
+          .update({ settlement_status: "not_eligible" }).eq("id", row.id);
+        action = error
+          ? `could NOT freeze (${error.message}) — do not pay it out`
+          : "frozen (settlement not_eligible) — set it back by hand if the dispute is won";
+      } else {
+        action = "still counted in the host's payout balance — do not pay it out until resolved";
+      }
+      adminAlert({
+        key: `sale_dispute:${dispute.id}`,
+        subject: `Dispute on a ${src.label.toLowerCase()} (${dispute.id})`,
+        lines: [
+          `Dispute: ${dispute.id} (${eventName}) for payment ${paymentId}`,
+          `Reason: ${dispute.reason_code || 'unknown'}`,
+          `${src.label} ${row.id}: ${action}.`,
+        ],
+      });
+      return;
+    } catch (e) {
+      securityLog('WEBHOOK_SALE_DISPUTE_ERROR', { paymentId, table: src.table, error: e.message });
+    }
+  }
+};
+
 // Materialize a paid product purchase from a verified Razorpay order. Idempotent
 // on razorpay_order_id so verify-product and the webhook can both run without
 // double-issuing. `notes` is the order's notes (buyer + price snapshot, set at
@@ -1518,6 +1555,8 @@ const handleWebhook = async (req, res) => {
               reason: `Razorpay dispute ${dispute.id} — ${dispute.reason_code || event.event}`,
               payoutAction: r.ok ? 'reversed' : 'none',
             });
+          } else {
+            await holdDisputedSale(disputedPaymentId, dispute, event.event);
           }
         }
       }
