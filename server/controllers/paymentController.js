@@ -1434,6 +1434,10 @@ const handleWebhook = async (req, res) => {
         } else if (event.event === 'subscription.halted') {
           await svc.markHalted(rzpSub);
           securityLog('WEBHOOK_SUBSCRIPTION_HALTED', { subscription_id: rzpSub.id });
+        } else if (event.event === 'subscription.pending' && svc.markPending) {
+          // Memberships only: a failed renewal starts the access grace window.
+          await svc.markPending(rzpSub);
+          securityLog('WEBHOOK_SUBSCRIPTION_PENDING', { subscription_id: rzpSub.id });
         } else if (event.event === 'subscription.cancelled') {
           await svc.markCancelled(rzpSub);
           auditLog('WEBHOOK_SUBSCRIPTION_CANCELLED', null, { subscription_id: rzpSub.id });

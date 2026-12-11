@@ -171,8 +171,10 @@ async function applyUpgrade({ notes, current, tier, orderId = null, paymentId = 
   return { upgraded: true, subscription_id: newSub.id };
 }
 
-// subscription.halted → grace (past_due still counts as entitled in the gate).
-// A reconciler downgrades past_due -> expired after the grace window (follow-up).
+// subscription.pending (a renewal charge failed, Razorpay is retrying) and
+// subscription.halted (retries exhausted) → past_due + tell the member. past_due keeps
+// access only until current_period_end + MEMBERSHIP_GRACE_DAYS (entitlement.hasAccessNow);
+// a successful retry fires subscription.charged, which sets active + a new period end.
 async function markHalted(rzpSub) {
   await supabaseAdmin.from('community_membership_subscriptions')
     .update({ status: 'past_due', updated_at: new Date().toISOString() })
@@ -204,6 +206,6 @@ async function cancelForMember({ memberId, hostId }) {
 }
 
 module.exports = {
-  ensureTierPlan, startPaidSubscription, activateFromSubscription, markHalted, markCancelled, cancelForMember,
+  ensureTierPlan, startPaidSubscription, activateFromSubscription, markHalted, markPending: markHalted, markCancelled, cancelForMember,
   createUpgradeOrder, applyUpgrade,
 };

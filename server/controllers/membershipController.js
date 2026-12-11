@@ -12,6 +12,7 @@ const membershipNotify = require('../services/community/membershipNotify');
 const { verifySignature } = require('../utils/razorpaySignature');
 const { auditLog, securityLog } = require('../utils/logger');
 const { quoteUpgrade, isUpgrade } = require('../lib/membershipProration');
+const { hasAccessNow } = require('../services/community/entitlement');
 
 const MAX_TIERS = 3;
 
@@ -236,17 +237,18 @@ const getPublicSpace = async (req, res) => {
     if (req.user?.id) {
       const { data: sub } = await supabaseAdmin
         .from('community_membership_subscriptions')
-        .select('tier_id, status')
+        .select('tier_id, status, current_period_end')
         .eq('member_id', req.user.id).eq('host_id', host.id).in('status', ['active', 'past_due']).maybeSingle();
-      viewerMembership = sub || null;
+      viewerMembership = sub && hasAccessNow(sub) ? { tier_id: sub.tier_id, status: sub.status } : null;
     }
 
-    // Actual member count for the profile card (active + past_due = still a member,
-    // the same statuses as viewerMembership). Best-effort: a count error shows 0.
-    const { count: memberCount } = await supabaseAdmin
+    // Actual member count for the profile card (active + past_due inside the renewal
+    // grace = still a member, the same rule as viewerMembership). Best-effort: an error shows 0.
+    const { data: currentSubs } = await supabaseAdmin
       .from('community_membership_subscriptions')
-      .select('id', { count: 'exact', head: true })
+      .select('current_period_end')
       .eq('host_id', host.id).in('status', ['active', 'past_due']);
+    const memberCount = (currentSubs || []).filter((r) => hasAccessNow(r)).length;
 
     res.json({
       host: { username: host.username, name: host.name, avatar_url: host.profile_image || null },
@@ -483,7 +485,7 @@ const getHostMembers = async (req, res) => {
       return safeError(res, error);
     }
     const profiles = await loadProfiles((subs || []).map((s) => s.member_id));
-    const current = (subs || []).filter((s) => ['active', 'past_due'].includes(s.status));
+    const current = (subs || []).filter((s) => ['active', 'past_due'].includes(s.status) && hasAccessNow(s));
     const mrr = current.reduce((sum, s) => sum + (s.tier?.type === 'paid' ? (s.tier.price_inr || 0) : 0), 0);
     const counts = (subs || []).reduce((acc, s) => { acc[s.status] = (acc[s.status] || 0) + 1; return acc; }, {});
     const members = (subs || []).map((s) => ({
