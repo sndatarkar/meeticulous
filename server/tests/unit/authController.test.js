@@ -40,7 +40,10 @@ jest.mock('../../config/supabase', () => {
 });
 
 jest.mock('../../utils/sendEmail',  () => jest.fn().mockResolvedValue(true));
-jest.mock('../../utils/notify',     () => ({ sendOtpNotification: jest.fn().mockResolvedValue({ emailSent: true }) }));
+jest.mock('../../utils/notify',     () => ({
+  sendOtpNotification: jest.fn().mockResolvedValue({ emailSent: true }),
+  otpChannels: jest.fn().mockResolvedValue({ whatsapp: false, email: true }),
+}));
 jest.mock('../../utils/otpStore',   () => ({
   set:      jest.fn().mockResolvedValue({ ok: true }),
   verify:   jest.fn(),
@@ -253,6 +256,18 @@ describe('sendOtp', () => {
     await sendOtp(req({ email: 'guest@x.com', name: 'Guest' }), r);
     expect(otpStore.set).toHaveBeenCalled();
     expect(r.json.mock.calls[0][0].message).toMatch(/sent/i);
+  });
+
+  test('booking OTP response names the delivery channels (WhatsApp not live → email)', async () => {
+    const r = res();
+    supabaseAdmin.from.mockReturnValue({
+      select: jest.fn().mockReturnThis(),
+      eq:     jest.fn().mockReturnThis(),
+      maybeSingle: jest.fn().mockResolvedValue({ data: { id: 'existing' } }),
+      single: jest.fn().mockResolvedValue({ data: { id: 'existing' }, error: null }),
+    });
+    await sendOtp(req({ email: 'guest@x.com', phone: '+919876543210', name: 'Guest' }), r);
+    expect(r.json.mock.calls[0][0].channels).toEqual({ whatsapp: false, email: true });
   });
 
   // ── login-door host pre-check (reject BEFORE sending an OTP) ──────────────────

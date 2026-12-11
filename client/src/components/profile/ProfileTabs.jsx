@@ -2,8 +2,8 @@
 // CatalogSections, UpdatedNote, and ProfileTabFaq.
 // Rendered by pages/HostProfile.jsx under /:username/products, /:username/courses,
 // /:username/membership, and Community view, beside the same left profile card.
-import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import {
   joinMembership,
@@ -14,6 +14,7 @@ import {
 import loadRazorpay from '../../utils/loadRazorpay';
 import { useAuth } from '../../context/AuthContext';
 import FaqAccordion from '../FaqAccordion';
+import MembershipJoinSheet from './MembershipJoinSheet';
 import { coursePath, tierAnchors } from '../../utils/seo';
 import { DEFAULT_THEME_COLOR } from '../../utils/themeUtils';
 import { toastError } from '../../utils/toastError';
@@ -246,10 +247,12 @@ export const CourseCard = ({ course: c, profileSlug }) => {
 
 // ─── Membership — tiers (16:9 covers, 30px pricing band, circular checks) +
 // member updates. Preserves full join/upgrade Razorpay subscription flow. ──────
-export const ProfileMembership = ({ username, data, onReload }) => {
-  const navigate = useNavigate();
+export const ProfileMembership = ({ data, onReload }) => {
   const { user } = useAuth();
   const [joining, setJoining] = useState(null);
+  // Tier whose quick-join sheet is open (guest, or a ?join= deep link from Community).
+  const [sheetTier, setSheetTier] = useState(null);
+  const [searchParams, setSearchParams] = useSearchParams();
   const { program, tiers = [], posts = [], viewer_membership: mine } = data;
   // #<tier-slug> anchors — the membership JSON-LD addresses each tier by them.
   const anchors = tierAnchors(tiers);
@@ -263,9 +266,12 @@ export const ProfileMembership = ({ username, data, onReload }) => {
     ).id;
   })();
 
-  const join = async (tier) => {
-    if (!user) {
-      navigate(`/login?next=/${username}/membership`);
+  // `asUser` is the viewer the sheet just signed in: the auth context has not
+  // re-rendered with them yet when the sheet hands over.
+  const join = async (tier, asUser = user) => {
+    if (!asUser) {
+      // Guests join in place (phone code, then pay) instead of the /login wall.
+      setSheetTier(tier);
       return;
     }
     setJoining(tier.id);
@@ -307,7 +313,7 @@ export const ProfileMembership = ({ username, data, onReload }) => {
             }
             await onReload();
           },
-          prefill: { name: user?.name, email: user?.email },
+          prefill: { name: asUser?.name, email: asUser?.email, contact: asUser?.phone },
           theme: { color: DEFAULT_THEME_COLOR },
         }).open();
         return;
@@ -327,7 +333,7 @@ export const ProfileMembership = ({ username, data, onReload }) => {
           toast.success(`Membership active — ${tier.name}`);
           await onReload();
         },
-        prefill: { name: user?.name, email: user?.email },
+        prefill: { name: asUser?.name, email: asUser?.email, contact: asUser?.phone },
         theme: { color: DEFAULT_THEME_COLOR },
       }).open();
     } catch (e) {
@@ -336,6 +342,22 @@ export const ProfileMembership = ({ username, data, onReload }) => {
       setJoining(null);
     }
   };
+
+  // ?join=<tier name> (or ?join=free) — a locked Community post's Join button lands
+  // here and opens the sheet for that tier, once. Skipped for a tier already held.
+  const joinParam = searchParams.get('join');
+  useEffect(() => {
+    if (!joinParam || !tiers.length) return;
+    const want = joinParam.trim().toLowerCase();
+    const tier = want === 'free'
+      ? tiers.find((t) => t.type === 'free')
+      : tiers.find((t) => String(t.name).trim().toLowerCase() === want);
+    const next = new URLSearchParams(searchParams);
+    next.delete('join');
+    setSearchParams(next, { replace: true });
+    if (tier && mine?.tier_id !== tier.id) setSheetTier(tier);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [joinParam, tiers.length]);
 
   const scrollToTiers = () => {
     const el = document.getElementById('offerings');
@@ -532,6 +554,19 @@ export const ProfileMembership = ({ username, data, onReload }) => {
             })}
           </div>
         </div>
+      )}
+      {sheetTier && (
+        <MembershipJoinSheet
+          tier={sheetTier}
+          programName={program?.name}
+          onClose={() => setSheetTier(null)}
+          onConfirm={async (who) => {
+            setSheetTier(null);
+            await join(sheetTier, who);
+            // A guest who just signed in now sees their own membership state.
+            if (!user) await onReload();
+          }}
+        />
       )}
     </div>
   );
