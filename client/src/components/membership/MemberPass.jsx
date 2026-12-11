@@ -80,7 +80,7 @@ function Foot({ view, onDetails, withSummary = true }) {
 // `showPerks` lists every benefit on the pass (tier page) instead of the summary line.
 // `byHost`: the host goes into the title ("Friends by Shubham") and the host row
 // (avatar, name, joined line) is dropped — tier page, where space is for benefits.
-export default function MemberPass({ view, onDetails, tilt = true, fill = false, showPrice = true, showPerks = false, byHost = false, className = '' }) {
+export default function MemberPass({ view, onDetails, fill = false, showPrice = true, showPerks = false, byHost = false, className = '' }) {
   // One line, one size: "Friends by Shubham Datarkar".
   const title = byHost ? `${view.tierName} by ${view.hostName}` : view.tierName;
   const hostRow = byHost && !showPrice ? null : <HostRow view={view} showPrice={showPrice} />;
@@ -110,18 +110,6 @@ export default function MemberPass({ view, onDetails, tilt = true, fill = false,
   }, [byHost, title]);
   const [family, colourway] = view.styleKey.split('-');
 
-  // A light tilt that follows the pointer — mouse only, never under reduced motion.
-  const canTilt = tilt && typeof window !== 'undefined'
-    && window.matchMedia?.('(hover: hover) and (pointer: fine)').matches
-    && !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-  const onMove = canTilt ? (e) => {
-    const el = ref.current; if (!el) return;
-    const r = el.getBoundingClientRect();
-    const px = (e.clientX - r.left) / r.width;
-    const py = (e.clientY - r.top) / r.height;
-    el.style.transform = `rotateX(${((0.5 - py) * 6).toFixed(2)}deg) rotateY(${((px - 0.5) * 8).toFixed(2)}deg)`;
-  } : undefined;
-  const onLeave = canTilt ? () => { if (ref.current) ref.current.style.transform = ''; } : undefined;
 
   const ee = <span className="mpass-ee" role="img" aria-label="Meeticulous" />;
   const top = (
@@ -189,8 +177,6 @@ export default function MemberPass({ view, onDetails, tilt = true, fill = false,
         data-pass={view.styleKey}
         className={`mpass mpass--${family} mpass--${view.status.tone} ${fill ? 'mpass--fill' : ''}`}
         aria-label={`${view.tierName} member pass, ${view.hostName}${family === 'mascot' ? `, with ${MASCOTS[colourway]}` : ''}`}
-        onPointerMove={onMove}
-        onPointerLeave={onLeave}
       >
         <PassArt family={family} colourway={colourway} />
         {body}
