@@ -15,7 +15,7 @@ import ConsentBanner from './components/common/ConsentBanner';
 import ScrollToTop from './components/common/ScrollToTop';
 import ForHeroFit from './components/common/ForHeroFit';
 import RouteErrorBoundary from './components/common/RouteErrorBoundary';
-import PetalSpinner from './components/common/PetalSpinner';
+import { SlotPeekaboo } from './components/loaders/MeeticulousLoader';
 import { useAuth } from './context/AuthContext';
 import { useFeature, useFeatures } from './context/FeatureContext';
 import { syncPushSubscription } from './utils/push';
@@ -405,8 +405,8 @@ const Agents = lazy(() => import('./pages/agents/Agents'));
 
 // ── Fallback shown while a route chunk downloads ──────────────────────────────
 const PageLoader = () => (
-  <div className="min-h-screen flex items-center justify-center bg-white">
-    <PetalSpinner size={48} />
+  <div className="min-h-screen flex items-center justify-center bg-cream">
+    <SlotPeekaboo label="Loading page" />
   </div>
 );
 

@@ -8,6 +8,7 @@ import { getMe, updateCommunityPrefs } from '../../services/communityApi';
 import { relTime } from '../../utils/relTime';
 import { SITE_URL } from '../../utils/seo';
 import CommunityLayout, { EmptyState, TITLE_SUFFIX } from './CommunityLayout';
+import { AgentDuty } from '../../components/loaders/MeeticulousLoader';
 
 const roleOf = (user) => (user?.is_host ? 'host' : 'guest');
 // Community alerts only (mentions + replies); other in-app notices live in the main bell.
@@ -66,7 +67,7 @@ export default function CommunityAlerts() {
       </label>
 
       {loading ? (
-        <div className="mt-card"><span className="text-sm text-muted">Loading…</span></div>
+        <div className="mt-card flex justify-center py-6"><AgentDuty agent="ankur" message="is checking your alerts…" compact /></div>
       ) : items.length === 0 ? (
         <EmptyState illo="mt-illo-group-light.svg" title="No alerts yet." text="When someone mentions you or replies to you, it shows up here." />
       ) : (
