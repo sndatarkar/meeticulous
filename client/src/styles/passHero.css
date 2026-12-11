@@ -158,3 +158,7 @@
 @media (max-width: 899px) { .ph-braille-cell { grid-template-columns: repeat(2, 30px); gap: 8px; } .ph-dot { width: 30px; height: 30px; } .ph-braille { gap: 24px; } }
 .ph .ph-dot { background: transparent; border: 3px solid var(--pass-strip-seam); }
 .ph .ph-dot.is-on { background: var(--pass-slot-filled); border-color: var(--pass-slot-filled); }
+/* Raised dots are the original stamps (alternating); flat dots stay faint rings. */
+.ph-braille-cell { grid-template-columns: repeat(2, 52px); gap: 14px; }
+.ph-braille-cell .ph-dot { width: 52px; height: 52px; }
+@media (max-width: 899px) { .ph-braille-cell { grid-template-columns: repeat(2, 40px); gap: 10px; } .ph-braille-cell .ph-dot { width: 40px; height: 40px; } }
