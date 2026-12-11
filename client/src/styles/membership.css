@@ -404,3 +404,9 @@
 .mp-serif-inline { font: italic 400 19px/1 var(--font-script); color: var(--mt-ink); }
 @media (max-width: 1023px) { .mp-hero { grid-template-columns: 1fr; } .mp-hero .mpass-stage { max-width: 520px; } }
 @media (max-width: 767px) { .host-profile .mp-title--program { font-size: 28px; } }
+
+/* Detail hero v2 (founder 2026-12-11): the pass alone on top, the context text
+   (members, program, byline, description) moves under it. */
+.mp-hero { grid-template-columns: 1fr; gap: var(--space-5); }
+.mp-hero .mpass-stage { max-width: 640px; }
+.mp-vh { position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }

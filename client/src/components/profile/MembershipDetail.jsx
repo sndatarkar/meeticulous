@@ -71,7 +71,7 @@ export default function MembershipDetail({ host, data, tier, tierSlug, services 
               {/* The pass already shows the tier name big, so the visible heading is the
                   program; the tier name stays in the h1 for screen readers + search. */}
               <h1 className="mp-title mp-title--program">
-                <span className="sr-only">{tier.name} membership · </span>
+                <span className="mp-vh">{tier.name} membership · </span>
                 {program?.name || `Membership by ${host.name}`}
               </h1>
               <p className="mp-byline">A {pass.billingLabel === 'Free' ? 'free' : pass.billingLabel.toLowerCase()} pass by <span className="mp-serif-inline">{host.name}</span></p>
