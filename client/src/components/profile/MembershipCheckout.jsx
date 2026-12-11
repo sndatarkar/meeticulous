@@ -190,10 +190,7 @@ export default function MembershipCheckout({ host, data, tier, tierSlug, onReloa
             </div>
           ) : step === 'phone' ? (
             <form onSubmit={sendCode} className="flex flex-col gap-4">
-              <div>
-                <h2 className="mp-h2" style={{ marginBottom: 4 }}>Your details</h2>
-                <p className="mp-note">We send a 6-digit code to your WhatsApp. No password: this number is your account.</p>
-              </div>
+              <h2 className="mp-h2" style={{ marginBottom: 0 }}>Your details</h2>
               <label className="mt-field">
                 <span className="mt-label">Name</span>
                 <span className="mt-input">
@@ -225,7 +222,7 @@ export default function MembershipCheckout({ host, data, tier, tierSlug, onReloa
             <div className="flex flex-col gap-4">
               <div>
                 <h2 className="mp-h2" style={{ marginBottom: 4 }}>Check WhatsApp</h2>
-                <p className="mp-note">Enter the 6-digit code we sent to {phone}.</p>
+                <p className="mp-note">We sent a 6-digit code on WhatsApp to <b>+91 {phone.replace(/\D/g, '').slice(-10)}</b>.</p>
               </div>
               <label className="mt-field">
                 <span className="mt-label">6-digit code</span>
