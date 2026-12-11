@@ -171,8 +171,10 @@ async function applyUpgrade({ notes, current, tier, orderId = null, paymentId = 
   return { upgraded: true, subscription_id: newSub.id };
 }
 
-// subscription.halted → grace (past_due still counts as entitled in the gate).
-// A reconciler downgrades past_due -> expired after the grace window (follow-up).
+// subscription.pending (a renewal charge failed, Razorpay is retrying) and
+// subscription.halted (retries exhausted) → past_due + tell the member. past_due keeps
+// access only until current_period_end + MEMBERSHIP_GRACE_DAYS (entitlement.hasAccessNow);
+// a successful retry fires subscription.charged, which sets active + a new period end.
 async function markHalted(rzpSub) {
   await supabaseAdmin.from('community_membership_subscriptions')
     .update({ status: 'past_due', updated_at: new Date().toISOString() })
@@ -185,6 +187,19 @@ async function markCancelled(rzpSub) {
   await supabaseAdmin.from('community_membership_subscriptions')
     .update({ status: 'canceled', updated_at: new Date().toISOString() })
     .eq('razorpay_subscription_id', rzpSub.id);
+}
+
+// Rejoin after a lapse (renewal failed, grace over): the old row still holds the
+// (member, host) slot and its Razorpay subscription may still be retrying. Cancel it
+// immediately (same call the upgrade path uses), then close the row, so a new
+// subscription never bills alongside the old one. A cancel failure throws before the
+// row is touched and the caller must not start anything new.
+async function endLapsedMembership(row) {
+  if (row.razorpay_subscription_id) await cancelSubscription(row.razorpay_subscription_id, false);
+  const { error } = await supabaseAdmin.from('community_membership_subscriptions')
+    .update({ status: 'canceled', updated_at: new Date().toISOString() })
+    .eq('id', row.id);
+  if (error) throw error;
 }
 
 // Member cancels: Razorpay cancels at cycle end; access continues until the
@@ -204,6 +219,6 @@ async function cancelForMember({ memberId, hostId }) {
 }
 
 module.exports = {
-  ensureTierPlan, startPaidSubscription, activateFromSubscription, markHalted, markCancelled, cancelForMember,
+  ensureTierPlan, startPaidSubscription, activateFromSubscription, markHalted, markPending: markHalted, markCancelled, cancelForMember, endLapsedMembership,
   createUpgradeOrder, applyUpgrade,
 };
