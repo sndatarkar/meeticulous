@@ -63,6 +63,7 @@ describe('source map', () => {
     expect(SALE_SOURCES.map((s) => s.key)).toEqual(['product', 'course', 'membership']);
     expect(SOURCES.booking.ledgerSourceType).toBe('SETTLEMENT');
     expect(SOURCES.course).toMatchObject({ ledgerSourceType: 'SETTLEMENT', captureSourceType: 'COURSE_PAYMENT' });
+    expect(SOURCES.membership).toMatchObject({ ledgerSourceType: 'SETTLEMENT', captureSourceType: 'MEMBERSHIP_PAYMENT' });
     expect(SALE_FLAG).toBe('route_sale_payouts');
   });
 });

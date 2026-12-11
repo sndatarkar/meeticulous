@@ -257,6 +257,21 @@ test('purchase → ledger → held transfer → release after hold → settled w
   expect((await ledgerReconciler.reconcile()).reposted).toBe(0);
 });
 
+test('transfer.processed at capture (still on hold) is not a payout; a refund in the hold leaves clean books', async () => {
+  const row = await buy();
+  // Razorpay executes the held transfer straight away and says so.
+  Object.assign(mockRzp.transfers[0], { status: 'processed' });
+  await webhook({ event: 'transfer.processed', payload: { transfer: { entity: { ...mockRzp.transfers[0] } } } });
+  expect(row.transfer_status).toBe('pending');
+  expect(entries('SETTLEMENT')).toHaveLength(0);
+  expect(inAppNotify).not.toHaveBeenCalledWith(expect.objectContaining({ title: expect.stringMatching(/^Payout sent/) }));
+
+  // Refund inside the hold: transfer reversed, and no SETTLEMENT ever said it was paid.
+  await webhook({ event: 'refund.processed', payload: { refund: { entity: { id: 'rfnd_h', payment_id: 'pay_c1', amount: 100000 } } } });
+  expect(row).toMatchObject({ payment_status: 'refunded', transfer_status: 'reversed' });
+  expect(entries('SETTLEMENT')).toHaveLength(0);
+});
+
 test('full refund reverses the held transfer; the reconciler never releases it', async () => {
   const row = await buy();
   await webhook({ event: 'refund.processed', payload: { refund: { entity: { id: 'rfnd_1', payment_id: 'pay_c1', amount: 100000 } } } });

@@ -1,5 +1,16 @@
 # Current Work — Meeticulous
-_Last updated: 2026-11-10_
+_Last updated: 2026-12-11_
+
+## Course page v2 + checkout (release/2026-12) — 2026-12-11
+
+> **Status: PR against `release/2026-12`.** Plan: `docs/superpowers/plans/2026-12-11-course-page-v2-checkout.md`.
+
+- `/:username/courses/:slug` rebuilt on the service-detail shell: maroon hero, overlapping trust strip, sticky buy card with a 16:9 cover and free preview (cover collapses on scroll, slim maroon bar on mobile), plus learn / includes / content / host / FAQ sections. Honesty rules: learners shown from 10 up, "No ratings yet", no strike-through price or countdown.
+- Two delivery modes (`courses.delivery_mode`): **watch** (lessons play on Meeticulous; `is_preview` lessons are public) and **online** (the host's Google Drive folder `access_url`, shared by hand with each buyer's Google email from checkout). `video_url` and `access_url` never reach unpaid buyers, except preview lessons' video.
+- `/:username/courses/:slug/checkout` (noindex): Details → WhatsApp code (guests, the existing OTP login) → Paid. Free courses go through `POST /courses/enroll-free`; paid courses through Razorpay create-order → verify. Host editor: delivery-mode switch, folder link, free-preview checkbox, and a "Buyers to share with" list (`GET /courses/:id/buyers`).
+- Lesson links pass through `toEmbedUrl` (YouTube / Vimeo / Drive), and the Vercel CSP `frame-src` allows those hosts.
+- **Migration `v3.247_course_delivery.sql`: APPLIED 2026-12-11** (live DB). Code keeps schema fallbacks.
+- **Open:** WhatsApp codes need an AiSensy provider (`notification_providers` is empty in prod). Coupons and offline batches (mode 3) are deferred. Older items parked: `replaceLessons` deletes before inserting; verify doesn't assert `notes.buyer_id === req.user.id`.
 
 ## Tithi in the community (release/2026-11) — 2026-11-10
 

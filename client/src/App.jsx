@@ -170,6 +170,8 @@ const TierEditor    = lazy(() => import('./pages/catalog/TierEditor'));
 const MyMemberships = lazy(() => import('./pages/MyMemberships'));
 const MyCourses   = lazy(() => import('./pages/MyCourses'));
 const CoursePage  = lazy(() => import('./pages/CoursePage'));
+const CourseCheckout = lazy(() => import('./pages/CourseCheckout'));
+const CourseEnrolled = lazy(() => import('./pages/CourseEnrolled'));
 const HostCoupons = lazy(() => import('./pages/HostCoupons'));
 const Testimonials = lazy(() => import('./pages/Testimonials'));
 const UpgradePlan = lazy(() => import('./pages/UpgradePlan'));
@@ -712,7 +714,7 @@ function App() {
   // footer — CTA band + legal bar only, no link columns — so checkout stays focused.
   const isBookingPage = /^\/[^/]+\/booking\/[^/]+\/?$/.test(location.pathname);
 
-  const isProductPage = /^\/[^/]+\/products?\/[^/]+(?:\/checkout)?\/*$/i.test(location.pathname);
+  const isProductPage = /^\/[^/]+\/(?:products?|courses?)\/[^/]+(?:\/(?:checkout|enrolled))?\/*$/i.test(location.pathname);
   // Signed-in users get the footer on public pages too: every app shell
   // (/dashboard, /user, /admin, /vendor-register, community shell…) is already
   // covered by hideNavbar, so a session alone is no reason to drop it.
@@ -1179,6 +1181,8 @@ function App() {
           <Route path="/:profileSlug/products/:productSlug" element={<ProductPurchase />} />
           <Route path="/:profileSlug/products/:productSlug/checkout" element={<ProductPurchase key="product-checkout" checkoutPage />} />
           <Route path="/:username/courses/:slug" element={<CoursePage />} />
+          <Route path="/:username/courses/:slug/checkout" element={<CourseCheckout />} />
+          <Route path="/:username/courses/:slug/enrolled" element={<CourseEnrolled />} />
           <Route path="/:profileSlug/product/:productSlug" element={<ProductPurchase />} />
           <Route path="/:username/course/:slug" element={<CoursePage />} />
           {/* Profile tabs — each its own URL on the same HostProfile (left card stays).
