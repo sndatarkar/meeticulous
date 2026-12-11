@@ -324,7 +324,7 @@ export const productMeta = ({ product = {}, host = {} } = {}) => {
     title: firstFit([`${t} — ${capFirst(type)} by ${name}`, `${t} — ${name}`, t]),
     description: fitDescription({
       head: [`${capFirst(type)} by ${name}.`],
-      flex: product.description,
+      flex: product.short_description || product.description,
       tail: free ? 'Free, instant download.' : `${inr(product.price)}, instant download.`,
       fillers: [
         free ? 'Verify with a one-time code to get it.' : ['Pay securely with UPI, card or wallet.', 'UPI, card or wallet.'],
@@ -667,25 +667,38 @@ const withFaq = (graph, faqs, url) => {
   return { '@context': 'https://schema.org', '@graph': graph };
 };
 
+const formatProductBytes = (bytes) => {
+  const b = Number(bytes);
+  if (!(b > 0)) return '';
+  if (b >= 1024 * 1024) return `${(b / (1024 * 1024)).toFixed(1).replace(/\.0$/, '')} MB`;
+  if (b >= 1024) return `${Math.round(b / 1024)} KB`;
+  return `${b} B`;
+};
+
 // Product page (/:username/products/:slug). `product` is the public payload with
 // the host nested as `profiles`; `username` comes from the route.
-export const productGraphJsonLd = ({ product = {}, username, siteUrl = SITE_URL, faqs = [] } = {}) => {
+export const productGraphJsonLd = ({ product = {}, username, siteUrl = SITE_URL, faqs = [], avgRating, reviewCount } = {}) => {
   const site = trimSlash(siteUrl);
   const host = { ...(product.profiles || {}), username: username || (product.profiles || {}).username };
   const hostUrl = `${site}/${host.username}`;
   const url = product.slug ? `${site}${productPath(host.username, product.slug)}` : `${hostUrl}/products`;
+  const sizeLabel = formatProductBytes(product.file_size_bytes);
+  const inc = (Array.isArray(product.included_items) ? product.included_items : [])
+    .map((x) => String(x || '').trim()).filter(Boolean);
   const productNode = {
     '@type': 'Product',
     '@id': `${url}#product`,
     name: product.title || 'Digital product',
     url,
-    description: product.description || undefined,
+    description: product.short_description || product.description || undefined,
     category: capFirst(productType(product.type)),
     ...(product.thumbnail_url ? { image: product.thumbnail_url } : {}),
     // Spec facts the page shows (audit G-5). MIRRORED client seo.js ↔ server prerender.
     additionalProperty: [
       { '@type': 'PropertyValue', name: 'Format', value: capFirst(productType(product.type)) },
       { '@type': 'PropertyValue', name: 'Delivery', value: 'Instant download' },
+      ...(sizeLabel ? [{ '@type': 'PropertyValue', name: 'File size', value: sizeLabel }] : []),
+      ...(inc.length ? [{ '@type': 'PropertyValue', name: 'Includes', value: inc.join(', ') }] : []),
     ],
     offers: {
       '@type': 'Offer',
@@ -695,6 +708,9 @@ export const productGraphJsonLd = ({ product = {}, username, siteUrl = SITE_URL,
       url,
       seller: { '@id': `${hostUrl}#person` },
     },
+    ...(Number(reviewCount) > 0 && Number(avgRating) > 0
+      ? { aggregateRating: aggregateRatingNode(Number(avgRating), Number(reviewCount)) }
+      : {}),
   };
   const pageNode = {
     '@type': 'ItemPage', '@id': `${url}#webpage`, url, name: productNode.name, inLanguage: 'en-IN',

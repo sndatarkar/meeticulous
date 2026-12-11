@@ -758,3 +758,8 @@ Items previously listed here as pending are now live:
   reloaded. Mascot short-text creative theme for ≤140-char text-only posts. `communityController.js` drops the
   field and retries on 42703, so code shipped first. Note: shares its number with `v3.235_bookings_cancelled_by.sql`.
   Rollback: `ALTER TABLE community_posts DROP COLUMN IF EXISTS card_theme;`.
+- **v3.256** (`v3.256_product_system.sql`) — **APPLIED 2026-12-12** on the Meeticulous DB (founder-requested) and verified: 6 product columns, coupon_id + discount_amount, reviews product_id + product_purchase_id, both indexes (additive; all readers/writers carry 42703 schema fallbacks):
+  rich product listing & AEO/GEO columns on `products` (`short_description`, `long_description`, `included_items`,
+  `preview_images`, `faqs`, `important_note`), coupon trace on `product_purchases` (`coupon_id`, `discount_amount`),
+  and verified product review columns on `reviews` (`product_id`, `product_purchase_id` + partial unique index
+  `reviews_product_purchase_reviewer_uniq`). Rollback in file header.
