@@ -12,7 +12,7 @@ export function BillingToggle({ view, onChange, onBrand = false, small = false, 
         Monthly
       </button>
       <button type="button" aria-pressed={view.billing === 'yearly'} onClick={() => onChange('yearly')}>
-        Yearly{view.savingsPct > 0 ? ` −${view.savingsPct}%` : ''}
+        Yearly
       </button>
     </div>
   );
