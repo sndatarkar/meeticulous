@@ -139,3 +139,5 @@
 /* Tara: a soft rounded diamond instead of a circle. */
 [data-pass="mascot-tara"] .ph-mascot-wrap::before { border-radius: 32%; transform: translateX(-50%) rotate(12deg); }
 [data-pass="mascot-pal"] .ph-art circle { display: none; } /* the glowing ring replaces the small one */
+/* Only about a quarter of the shape sits behind the mascot; the rest peeks out top-right. */
+.ph .ph-mascot-wrap::before { width: 62%; left: 84%; top: 2%; bottom: auto; }
