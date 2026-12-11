@@ -12,6 +12,7 @@ vi.mock('../services/api', () => ({
   updateCourse: vi.fn(),
   deleteCourse: vi.fn(),
   getCourseBuyers: vi.fn(),
+  getMyKyc: vi.fn(() => Promise.resolve({ data: { selling: { ready: true, missing: [] } } })),
 }));
 vi.mock('../context/FeatureContext', () => ({ useFeature: () => true }));
 vi.mock('../components/common/ThumbnailCropper', () => ({ default: () => null }));

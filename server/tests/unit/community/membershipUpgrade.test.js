@@ -11,6 +11,9 @@ let mockTier = null;        // tier being joined (the /subscribe lookup)
 let mockCurrent = null;     // caller's live membership with this host
 let mockTierById = null;    // tier lookup inside verifyUpgrade
 
+// Seller gate (KYC PAN / GSTIN) is covered by sellerReadiness.test.js; ready here unless a test flips it.
+const mockSeller = { ready: true, missing: [] };
+jest.mock('../../../services/payoutEligibility', () => ({ ...jest.requireActual('../../../services/payoutEligibility'), sellerReadiness: jest.fn(async () => mockSeller) }));
 jest.mock('../../../config/supabase', () => {
   const builder = (table) => {
     const q = {

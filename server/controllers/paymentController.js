@@ -275,6 +275,7 @@ const createOrder = async (req, res) => {
 };
 
 const { isLoadTestMode } = require("../config/loadTestMode");
+const payoutEligibility = require("../services/payoutEligibility");
 // Razorpay signature gate. Bypassed ONLY under LOAD_TEST_MODE (off by default,
 // never trusted in production) so JMeter — which can't run a real client-side
 // checkout to produce a real signature — can exercise the verify path.
@@ -958,6 +959,10 @@ const createProductOrder = async (req, res) => {
 
     if (!product || !product.is_active) return res.status(404).json({ message: "Product not found" });
     if (product.price === 0) return res.status(400).json({ message: "This product is free" });
+    // Paid goods need the host's approved KYC (PAN) + GSTIN if registered (founder 2026-12-11).
+    if (!(await payoutEligibility.sellerReadiness(product.host_id)).ready) {
+      return res.status(403).json({ message: payoutEligibility.NOT_ACCEPTING_PAYMENTS, code: 'seller_not_ready' });
+    }
 
     // No platform fee on digital goods (pricing v2 §2.1 Change A) — the guest
     // pays exactly the listed price. platform_fee / platform_fee_gst still go in
