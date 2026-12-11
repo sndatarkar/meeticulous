@@ -9,7 +9,7 @@ import { ArrowLeft, ArrowUpCircle, CalendarClock, CreditCard, FileText, Image as
 import { billingView, formatInr, normBilling } from '../../utils/membershipPricing';
 import { relTime } from '../../utils/relTime';
 import { BillingToggle, billingNote, dropsForTier } from './MembershipUi';
-import MemberPass from '../membership/MemberPass';
+import PassHero from '../membership/PassHero';
 import { passView } from '../../utils/memberPass';
 
 const fmtDate = (iso) =>
@@ -46,22 +46,27 @@ export default function MembershipDetail({ host, data, tier, tierSlug, services 
 
   const buy = held ? (
     <>
-      {renews && <p className="mpass-buy-note">{mine.cancel_at_period_end ? 'Ends' : 'Renews'} {renews} · {heldBilling}</p>}
-      <Link to="/user/memberships" className="mpass-join">Manage membership</Link>
+      <p className="ph-buy-note"><b>Your plan</b> · {heldBilling}</p>
+      {renews && <p className="ph-buy-note">{mine.cancel_at_period_end ? 'Ends' : 'Renews'} {renews}</p>}
+      {mine.pass_id && <p className="ph-buy-note">Pass ID {mine.pass_id}{pass.seat ? ` · ${pass.seat}` : ''}</p>}
+      <Link to="/user/memberships" className="ph-join">Manage membership</Link>
     </>
   ) : (
     <>
       <BillingToggle view={view} onChange={setBilling} small label={`${tier.name} billing`} />
-      <div className="mpass-buy-price">
+      <div className="ph-buy-price">
         <strong key={view.billing} className="mp-swap">{view.free ? 'Free' : view.label}</strong>
         <span>{view.unit}</span>
       </div>
-      <p className="mpass-buy-note">{billingNote(view)}</p>
-      <button type="button" className="mpass-join" onClick={checkout}>
-        Join {tier.name}
-      </button>
+      <p className="ph-buy-note">{billingNote(view)}</p>
+      <button type="button" className="ph-join" onClick={checkout}>Join {tier.name}</button>
     </>
   );
+  const seats = tier.seats || {};
+  const badges = [
+    ...(tier.badge ? [tier.badge] : []),
+    ...(seats.showLeft ? [`${seats.left} of ${tier.max_members} left`] : []),
+  ];
 
   return (
     <>
@@ -76,20 +81,15 @@ export default function MembershipDetail({ host, data, tier, tierSlug, services 
 
       <div className="mp-detail mp-detail--solo">
         <div className="min-w-0">
+          {/* The hero: the whole membership in one card, in the tier's pass colours. */}
           <div className="mp-hero">
-            {/* The hero: one pass carrying everything — tier, host, benefits,
-                billing switch, price and Join. Centred on the page. */}
-            <div className="mp-hero-pass">
-              <MemberPass view={pass} showPrice={false} showPerks byHost buy={buy} />
-            </div>
-            <div>
-              {/* The pass already shows the tier name; the page heading stays for
-                  screen readers and search, hidden from view (no second "Friends"). */}
-              <h1 className="mp-vh">{tier.name} — {program?.name || 'membership'} by {host.name}</h1>
-              {(tier.description || program?.blurb) && (
-                <p className="mp-lede">{tier.description || program.blurb}</p>
-              )}
-            </div>
+            <PassHero
+              view={pass}
+              description={tier.description || program?.blurb}
+              badges={badges}
+              buy={buy}
+              headingId={`tier-${tier.id}-title`}
+            />
           </div>
 
           <h2 className="mp-h2">{held ? 'Unlocked for you' : 'Everything unlocked on day 1'}</h2>
