@@ -55,7 +55,7 @@
   grid-column: 1;
   position: relative;
   z-index: 1;
-  padding: var(--space-9) 0 calc(80px + var(--space-7));
+  padding: var(--space-9) 0 var(--space-8); /* byline + meta sit just above the trust strip */
   color: var(--fg-on-brand);
   display: flex;
   flex-direction: column;
@@ -79,7 +79,7 @@
   color: var(--fg-on-brand);
 }
 .cd-sub { margin: 0; font-size: 17px; line-height: 1.55; color: var(--fg-on-brand-2); }
-.cd-by { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font-size: 14px; color: var(--fg-on-brand-2); }
+.cd-by { margin-top: var(--space-4); display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font-size: 14px; color: var(--fg-on-brand-2); }
 .cd-by a { color: var(--fg-on-brand); font-weight: 600; text-underline-offset: 2px; }
 .cd-by a:hover { color: var(--mt-pink); }
 .cd-by .sd-host-verified-ico { color: var(--mt-pink); display: inline-flex; }
