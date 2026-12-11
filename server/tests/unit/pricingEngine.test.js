@@ -31,6 +31,7 @@ const {
   computeBreakdown,
   splitInclusiveFee,
   computeSubscriptionBreakdown,
+  round2,
 } = require('../../lib/pricingEngine');
 
 // ─── calculatePlatformFee ─────────────────────────────────────────────────────
@@ -373,5 +374,33 @@ describe('computeBreakdown — fee floor (spec §7 test 4)', () => {
   test('free host, ₹250 appointment → no platform fee, guest pays ₹250', () => {
     const b = computeBreakdown({ servicePrice: 250, commissionPercentage: 9, platformFee: 10, gstRate: 0.18 });
     expect([b.platformFee, b.gst, b.platformFeeGross, b.customerTotal]).toEqual([0, 0, 0, 250]);
+  });
+});
+
+// ─── All-in commission (founder decision 2026-12-11) ─────────────────────────
+// Products, courses and memberships: the host gets EXACTLY price × (1 − rate).
+// Meeticulous bears the gateway fee and the host's TDS/TCS out of its commission;
+// both are still computed and recorded. Withholding rates here are deliberately
+// non-statutory (rates are asserted only in pricingEngineWithholding.test.js).
+describe('computeBreakdown — allIn (products / courses / memberships)', () => {
+  const sale = (commissionPercentage, extra = {}) => computeBreakdown({
+    servicePrice: 1000, commissionPercentage, platformFee: 0, gstRate: 0.18,
+    razorpayFee: 23.6, tdsRate: 0.03, tcsRate: 0.02, allIn: true, ...extra,
+  });
+
+  test('₹1,000 sale → host gets ₹880 at 12% and ₹940 at 6%, whatever the costs', () => {
+    expect(sale(12).vendorPayout).toBe(880);
+    expect(sale(6).vendorPayout).toBe(940);
+    expect(sale(6, { razorpayFee: 0, tdsRate: 0, tcsRate: 0 }).vendorPayout).toBe(940);
+  });
+
+  test('withholding, gateway and commission GST are still computed and recorded', () => {
+    const b = sale(12);
+    expect([b.tds, b.tcs, b.razorpayFee]).toEqual([30, 20, 23.6]);
+    expect([b.commission, b.commissionGst, b.commissionTaxable]).toEqual([120, 18.31, 101.69]);
+  });
+
+  test('without allIn the booking model is unchanged (host bears gateway + withholding)', () => {
+    expect(sale(12, { allIn: false }).vendorPayout).toBe(round2(1000 - 120 - 23.6 - 30 - 20));
   });
 });

@@ -175,3 +175,17 @@ describe('failing in the right direction', () => {
     expect(auto.releaseHeldTransfer).not.toHaveBeenCalled();
   });
 });
+
+test('demo/seed bookings (pay_demo…) are never put on the rail', async () => {
+  withBookings([booking({ razorpay_payment_id: 'pay_demo_9' }), booking({ id: 'real', razorpay_payment_id: 'pay_live' })]);
+  expect((await payableBookings(HOST)).map((b) => b.id)).toEqual(['real']);
+});
+
+test('creating a transfer passes the payment id and the host share (it skipped silently without them)', async () => {
+  withBookings([booking({ id: 'bk1', vendor_amount: 750, razorpay_payment_id: 'pay_live1' })]);
+  await releaseViaRail({ id: 'pr1', host_id: HOST, amount: 750, status: 'approved' }, { actorId: 'admin-1' });
+  expect(auto.createHeldTransferForBooking).toHaveBeenCalledWith(
+    expect.objectContaining({ id: 'bk1' }),
+    { paymentId: 'pay_live1', vendorAmount: 750 },
+  );
+});

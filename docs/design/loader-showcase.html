@@ -1,0 +1,1242 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Meeticulous — 6 New Loader Concepts</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700;800&family=Instrument+Serif:ital@0;1&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    /* Meeticulous Brand Tokens (from brand.css) */
+    --mt-maroon: #960D32;
+    --mt-maroon-dark: #7A0A28;
+    --mt-maroon-900: #3D0516;
+    --mt-rose: #E0506F;
+    --mt-pink: #FF9FB0;
+    --mt-blush: #FFE4EA;
+    --mt-pink-50: #FFF7F9;
+    --mt-cream: #FBF5F3;
+    --mt-ink: #2B0A14;
+    --mt-muted: #6B524F;
+    --mt-marigold: #F6C35A;
+    --mt-white: #FFFFFF;
+    --mt-border: #EBDCD9;
+
+    /* Agent Colours */
+    --pal: #3D8BEB;
+    --rupy: #F08A2C;
+    --ankur: #7CC242;
+    --tara: #A564E0;
+
+    /* Typography */
+    --font-display: 'Bricolage Grotesque', system-ui, -apple-system, sans-serif;
+    --font-body: 'Poppins', system-ui, -apple-system, sans-serif;
+    --font-serif: 'Instrument Serif', Georgia, serif;
+
+    /* Stage surface (switched by toolbar) */
+    --stage-bg: var(--mt-cream);
+    --stage-fg: var(--mt-ink);
+    --stage-muted: var(--mt-muted);
+    --stage-border: var(--mt-border);
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: var(--font-body);
+    background: var(--mt-cream);
+    color: var(--mt-ink);
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ── Page Header & Controls ─────────────────────────────────────────── */
+  .wrap {
+    max-width: 1220px;
+    margin: 0 auto;
+    padding: 36px 24px 80px;
+  }
+  .topbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 20px;
+    margin-bottom: 28px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--mt-border);
+  }
+  .kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--mt-maroon);
+    margin-bottom: 6px;
+  }
+  .kicker-dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--mt-rose);
+  }
+  h1 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: clamp(28px, 4vw, 42px);
+    letter-spacing: -0.03em;
+    line-height: 1.05;
+    color: var(--mt-ink);
+  }
+  h1 em {
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-weight: 400;
+    color: var(--mt-rose);
+    font-size: 1.08em;
+  }
+  .sub {
+    margin: 8px 0 0;
+    font-size: 14px;
+    color: var(--mt-muted);
+    max-width: 620px;
+  }
+
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+  }
+  .seg {
+    display: inline-flex;
+    background: var(--mt-white);
+    border: 1px solid var(--mt-border);
+    border-radius: 999px;
+    padding: 3px;
+    gap: 2px;
+  }
+  .seg button, .pill-btn {
+    border: 0;
+    background: transparent;
+    font-family: var(--font-body);
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--mt-muted);
+    padding: 6px 12px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background .15s, color .15s;
+  }
+  .seg button:hover { color: var(--mt-maroon); }
+  .seg button.active {
+    background: var(--mt-maroon);
+    color: var(--mt-white);
+  }
+  .pill-btn {
+    background: var(--mt-white);
+    border: 1px solid var(--mt-border);
+    color: var(--mt-ink);
+  }
+  .pill-btn.active {
+    background: var(--mt-blush);
+    border-color: var(--mt-rose);
+    color: var(--mt-maroon);
+  }
+
+  /* ── Palette Strip ──────────────────────────────────────────────────── */
+  .swatches {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 24px;
+  }
+  .swatch {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--mt-white);
+    border: 1px solid var(--mt-border);
+    border-radius: 999px;
+    padding: 4px 10px 4px 5px;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--mt-muted);
+  }
+  .swatch i {
+    width: 14px; height: 14px;
+    border-radius: 50%;
+    border: 1px solid rgba(43,10,20,0.12);
+    display: inline-block;
+  }
+
+  /* ── 6-Card Grid ────────────────────────────────────────────────────── */
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 22px;
+  }
+  @media (max-width: 880px) {
+    .grid { grid-template-columns: 1fr; }
+  }
+
+  .card {
+    background: var(--mt-white);
+    border: 1px solid var(--mt-border);
+    border-radius: 24px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 4px 20px rgba(61,5,22,0.04);
+  }
+  .card-head {
+    padding: 18px 20px 14px;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .badge {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--mt-maroon);
+    background: var(--mt-blush);
+    padding: 3px 9px;
+    border-radius: 999px;
+    margin-bottom: 6px;
+  }
+  .card h2 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 20px;
+    letter-spacing: -0.02em;
+    color: var(--mt-ink);
+  }
+  .card-desc {
+    margin: 4px 0 0;
+    font-size: 13px;
+    color: var(--mt-muted);
+  }
+  .preview-btn {
+    flex-shrink: 0;
+    border: 1px solid var(--mt-border);
+    background: var(--mt-cream);
+    color: var(--mt-maroon);
+    font-family: var(--font-body);
+    font-size: 12px;
+    font-weight: 600;
+    padding: 7px 12px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: all .15s;
+  }
+  .preview-btn:hover {
+    background: var(--mt-maroon);
+    border-color: var(--mt-maroon);
+    color: var(--mt-white);
+  }
+
+  .stage {
+    position: relative;
+    min-height: 240px;
+    margin: 0 16px;
+    border-radius: 18px;
+    background: var(--stage-bg);
+    color: var(--stage-fg);
+    border: 1px solid var(--stage-border);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    overflow: hidden;
+    transition: background .25s, color .25s, border-color .25s;
+  }
+
+  body.surface-white {
+    --stage-bg: #FFFFFF;
+    --stage-fg: #2B0A14;
+    --stage-muted: #6B524F;
+    --stage-border: #EBDCD9;
+  }
+  body.surface-dark {
+    --stage-bg: #3D0516;
+    --stage-fg: #FFFFFF;
+    --stage-muted: #FFC9D3;
+    --stage-border: #5C0820;
+  }
+
+  .card-foot {
+    padding: 12px 18px 16px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .mini-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .mini-tab {
+    border: 1px solid var(--mt-border);
+    background: var(--mt-cream);
+    color: var(--mt-muted);
+    font-family: var(--font-body);
+    font-size: 11px;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: all .15s;
+  }
+  .mini-tab.active {
+    background: var(--mt-maroon);
+    border-color: var(--mt-maroon);
+    color: var(--mt-white);
+  }
+  .meta-note {
+    font-size: 11px;
+    color: var(--mt-muted);
+    font-weight: 500;
+  }
+
+  /* ── Shared Pixel Sprite Renderer ───────────────────────────────────── */
+  .px-rig {
+    position: relative;
+    width: 32em;
+    height: 32em;
+    image-rendering: pixelated;
+    user-select: none;
+  }
+  .px-part {
+    position: absolute;
+    pointer-events: none;
+  }
+  .px-part > i {
+    display: block;
+    width: 1em;
+    height: 1em;
+    margin-left: -1em;
+    margin-top: -1em;
+  }
+
+  /* =====================================================================
+     LOADER 1: THE SLOT PULSE (2x2 Calendar Grid)
+     ===================================================================== */
+  .slot-pulse {
+    --sp-size: 56px;
+    --sp-accent: var(--mt-maroon);
+    width: var(--sp-size);
+    height: var(--sp-size);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: calc(var(--sp-size) * 0.12);
+  }
+  .slot-cell {
+    position: relative;
+    border-radius: calc(var(--sp-size) * 0.13);
+    background: var(--mt-blush);
+    animation: slotCycle 1.6s cubic-bezier(.4, 0, .2, 1) infinite;
+  }
+  body.surface-dark .slot-cell { background: rgba(255, 228, 234, 0.16); }
+  .slot-cell::after {
+    content: "";
+    position: absolute;
+    width: 24%;
+    height: 24%;
+    right: 16%;
+    top: 16%;
+    border-radius: 50%;
+    background: var(--mt-pink);
+    opacity: 0;
+    transform: scale(0.3);
+    animation: dotPop 1.6s cubic-bezier(.4, 0, .2, 1) infinite;
+  }
+  .slot-cell:nth-child(1), .slot-cell:nth-child(1)::after { animation-delay: 0s; }
+  .slot-cell:nth-child(2), .slot-cell:nth-child(2)::after { animation-delay: 0.25s; }
+  .slot-cell:nth-child(4), .slot-cell:nth-child(4)::after { animation-delay: 0.50s; }
+  .slot-cell:nth-child(3), .slot-cell:nth-child(3)::after { animation-delay: 0.75s; }
+
+  @keyframes slotCycle {
+    0%, 100% { background: var(--mt-blush); transform: scale(1); }
+    22% { background: var(--mt-marigold); transform: scale(1.06); }
+    48% { background: var(--sp-accent); transform: scale(0.96); }
+    72% { background: var(--mt-rose); transform: scale(1); }
+  }
+  @keyframes dotPop {
+    0%, 32%, 82%, 100% { opacity: 0; transform: scale(0.2); }
+    48%, 68% { opacity: 1; transform: scale(1); }
+  }
+
+  /* =====================================================================
+     LOADER 2: CONTEXTUAL AGENT ON DUTY
+     ===================================================================== */
+  .agent-duty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+    text-align: center;
+  }
+  .agent-duty-stage {
+    position: relative;
+    width: 96px;
+    height: 96px;
+    border-radius: 26px;
+    background: var(--mt-blush);
+    display: grid;
+    place-items: center;
+    box-shadow: inset 0 0 0 1px rgba(150, 13, 50, 0.08);
+  }
+  body.surface-dark .agent-duty-stage {
+    background: rgba(255, 228, 234, 0.12);
+    box-shadow: inset 0 0 0 1px rgba(255, 228, 234, 0.16);
+  }
+  .agent-bob {
+    animation: agentBob 0.75s cubic-bezier(.45, .05, .55, .95) infinite alternate;
+  }
+  @keyframes agentBob {
+    0% { transform: translateY(2px) scaleY(0.97); }
+    100% { transform: translateY(-6px) scaleY(1.02); }
+  }
+  .agent-duty-copy {
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--stage-fg);
+  }
+  .agent-duty-copy em {
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-size: 19px;
+    font-weight: 400;
+    color: var(--mt-rose);
+    margin-right: 2px;
+  }
+  body.surface-dark .agent-duty-copy em { color: var(--mt-pink); }
+  .agent-duty-dots {
+    display: inline-flex;
+    gap: 5px;
+    margin-top: -6px;
+  }
+  .agent-duty-dots span {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: var(--agent-accent, var(--mt-maroon));
+    animation: dotWave 1.1s ease-in-out infinite;
+  }
+  .agent-duty-dots span:nth-child(2) { animation-delay: 0.16s; }
+  .agent-duty-dots span:nth-child(3) { animation-delay: 0.32s; }
+  @keyframes dotWave {
+    0%, 80%, 100% { opacity: 0.25; transform: translateY(0); }
+    40% { opacity: 1; transform: translateY(-4px); }
+  }
+
+  /* =====================================================================
+     LOADER 3: SLOT PEEK-A-BOO
+     ===================================================================== */
+  .peek-wrap {
+    position: relative;
+    width: 112px;
+    height: 112px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+  }
+  .peek-mask {
+    position: absolute;
+    bottom: 40px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 76px;
+    height: 76px;
+    overflow: hidden;
+    pointer-events: none;
+  }
+  .peek-sprite {
+    position: absolute;
+    left: 50%;
+    bottom: -54px;
+    transform: translateX(-50%);
+    transition: bottom 0.36s cubic-bezier(.34, 1.56, .64, 1);
+  }
+  .peek-sprite.up {
+    bottom: -14px;
+  }
+  .peek-card {
+    position: relative;
+    z-index: 2;
+    width: 82px;
+    height: 62px;
+    border-radius: 18px;
+    background: var(--mt-maroon);
+    box-shadow: 0 10px 24px rgba(122, 10, 40, 0.22);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 10px 12px;
+  }
+  .peek-card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .peek-pill {
+    width: 24px; height: 5px; border-radius: 99px;
+    background: rgba(255, 228, 234, 0.35);
+  }
+  .peek-dot {
+    width: 9px; height: 9px; border-radius: 50%;
+    background: var(--mt-pink);
+    transition: background .25s;
+  }
+  .peek-bar {
+    width: 46px; height: 6px; border-radius: 99px;
+    background: rgba(255, 255, 255, 0.85);
+  }
+  .peek-label {
+    margin-top: 12px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--stage-muted);
+    letter-spacing: 0.01em;
+  }
+
+  /* =====================================================================
+     LOADER 4: THE AGENT MARCH (4 distinct front-facing walk cycles on road)
+     ===================================================================== */
+  .march-wrap {
+    width: 100%;
+    max-width: 360px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+  }
+  .march-lane {
+    position: relative;
+    width: 100%;
+    height: 98px;
+    overflow: hidden;
+    border-radius: 20px;
+    background: var(--mt-blush);
+    border: 1px solid rgba(150, 13, 50, 0.12);
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+  }
+  body.surface-dark .march-lane {
+    background: rgba(255, 228, 234, 0.10);
+    border-color: rgba(255, 228, 234, 0.16);
+  }
+  .march-parade {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    gap: 14px;
+    margin-bottom: -6px;
+    padding: 0 12px;
+  }
+  .march-walker {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .march-shadow {
+    position: absolute;
+    bottom: 2px;
+    width: 34px;
+    height: 7px;
+    border-radius: 50%;
+    background: rgba(43, 10, 20, 0.35);
+    z-index: 0;
+  }
+  .march-walker > div { position: relative; z-index: 1; transform-origin: center bottom; }
+  .march-walker--pal > div   { animation: wPal 0.56s cubic-bezier(.45,.05,.55,.95) infinite; }
+  .march-walker--rupy > div  { animation: wRupy 0.68s cubic-bezier(.34,1.4,.64,1) infinite; }
+  .march-walker--ankur > div { animation: wAnkur 0.64s ease-in-out infinite; }
+  .march-walker--tara > div  { animation: wTara 0.82s cubic-bezier(.45,0,.55,1) infinite; }
+
+  .march-walker--pal .march-shadow   { animation: shPal 0.56s ease-in-out infinite; }
+  .march-walker--rupy .march-shadow  { animation: shRupy 0.68s ease-in-out infinite; }
+  .march-walker--ankur .march-shadow { animation: shPal 0.64s ease-in-out infinite; }
+  .march-walker--tara .march-shadow  { animation: shTara 0.82s ease-in-out infinite; }
+
+  .march-walker--pal .sr-fl   { animation: ftUp 0.56s ease-in-out infinite; }
+  .march-walker--pal .sr-fr   { animation: ftUp 0.56s ease-in-out infinite 0.28s; }
+  .march-walker--rupy .sr-fl  { animation: ftUp 0.68s ease-in-out infinite; }
+  .march-walker--rupy .sr-fr  { animation: ftUp 0.68s ease-in-out infinite 0.14s; }
+  .march-walker--ankur .sr-fl { animation: ftUp 0.64s ease-in-out infinite; }
+  .march-walker--ankur .sr-fr { animation: ftUp 0.64s ease-in-out infinite 0.32s; }
+  .march-walker--tara .sr-fl  { animation: ftUp 0.82s ease-in-out infinite; }
+  .march-walker--tara .sr-fr  { animation: ftUp 0.82s ease-in-out infinite 0.41s; }
+
+  @keyframes wPal   { 0%,100%{transform:translateY(0) rotate(-3.5deg)} 25%,75%{transform:translateY(-5px) rotate(0)} 50%{transform:translateY(0) rotate(3.5deg)} }
+  @keyframes wRupy  { 0%,100%{transform:translateY(1px) scaleX(1.07) scaleY(0.92)} 40%{transform:translateY(-10px) scaleX(0.95) scaleY(1.06)} 65%{transform:translateY(-7px) scaleX(0.97) scaleY(1.03)} }
+  @keyframes wAnkur { 0%,100%{transform:translateY(0) rotate(-9deg)} 25%,75%{transform:translateY(-4px) rotate(0)} 50%{transform:translateY(0) rotate(9deg)} }
+  @keyframes wTara  { 0%,100%{transform:translateY(0) rotate(-1.5deg)} 50%{transform:translateY(-6px) rotate(1.5deg)} }
+  @keyframes ftUp   { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-5px)} }
+  @keyframes shPal  { 0%,50%,100%{transform:scaleX(1);opacity:.36} 25%,75%{transform:scaleX(.8);opacity:.22} }
+  @keyframes shRupy { 0%,100%{transform:scaleX(1.1);opacity:.40} 40%{transform:scaleX(.68);opacity:.16} }
+  @keyframes shTara { 0%,100%{transform:scaleX(.96);opacity:.32} 50%{transform:scaleX(.76);opacity:.18} }
+
+  .march-road {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    height: 24px;
+    background: linear-gradient(180deg, #4D1426 0%, #2B0A14 100%);
+    border-top: 2px solid var(--mt-rose);
+    overflow: hidden;
+  }
+  .march-dashes {
+    position: absolute;
+    top: 50%;
+    left: 0;
+    width: 200%;
+    height: 3px;
+    margin-top: -1.5px;
+    background: repeating-linear-gradient(90deg, var(--mt-marigold) 0 18px, transparent 18px 34px);
+    opacity: 0.88;
+    animation: roadScroll 0.85s linear infinite;
+  }
+  @keyframes roadScroll {
+    0%   { transform: translateX(0); }
+    100% { transform: translateX(-34px); }
+  }
+
+  /* =====================================================================
+     LOADER 5: THE 'ee' INK STROKE MONOGRAM
+     ===================================================================== */
+  .ee-wrap {
+    --ee-main: var(--mt-maroon);
+    --ee-stroke: var(--mt-rose);
+    --ee-dot: var(--mt-pink);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+  }
+  body.surface-dark .ee-wrap {
+    --ee-main: #FFFFFF;
+    --ee-stroke: var(--mt-pink);
+    --ee-dot: var(--mt-marigold);
+  }
+  .ee-svg {
+    width: 112px;
+    height: 76px;
+    overflow: visible;
+  }
+  .ee-path-bg {
+    fill: none;
+    stroke: var(--mt-blush);
+    stroke-width: 8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  body.surface-dark .ee-path-bg { stroke: rgba(255, 228, 234, 0.16); }
+  .ee-path-ink {
+    fill: none;
+    stroke: var(--ee-stroke);
+    stroke-width: 8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-dasharray: 290;
+    stroke-dashoffset: 290;
+    animation: eeDraw 2.1s cubic-bezier(.65, 0, .35, 1) infinite;
+  }
+  @keyframes eeDraw {
+    0%   { stroke-dashoffset: 290; stroke: var(--ee-main); }
+    45%  { stroke-dashoffset: 0;   stroke: var(--ee-stroke); }
+    65%  { stroke-dashoffset: 0;   stroke: var(--ee-main); }
+    100% { stroke-dashoffset: -290; stroke: var(--ee-stroke); }
+  }
+  .ee-dot {
+    fill: var(--ee-dot);
+    transform-origin: 96px 14px;
+    animation: eeDotBounce 2.1s cubic-bezier(.4, 0, .2, 1) infinite;
+  }
+  @keyframes eeDotBounce {
+    0%, 35%, 100% { transform: translateY(0) scale(0.75); opacity: 0.45; }
+    52% { transform: translateY(-9px) scale(1.18); opacity: 1; }
+    68% { transform: translateY(0) scale(1); opacity: 1; }
+  }
+  .ee-caption {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 13px;
+    letter-spacing: -0.02em;
+    color: var(--stage-muted);
+  }
+  .ee-caption span { color: var(--ee-stroke); }
+
+  /* =====================================================================
+     LOADER 6: WARM BLUSH SHIMMER + MAROON PROGRESS THREAD
+     ===================================================================== */
+  .thread-stage {
+    position: relative;
+    width: 100%;
+    max-width: 360px;
+    border-radius: 16px;
+    background: var(--mt-white);
+    border: 1px solid var(--mt-border);
+    overflow: hidden;
+    padding: 18px;
+    box-shadow: 0 6px 20px rgba(61,5,22,0.06);
+  }
+  body.surface-dark .thread-stage {
+    background: #4F091E;
+    border-color: #6B112B;
+  }
+  .top-thread {
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3.5px;
+    background: var(--mt-blush);
+    overflow: hidden;
+  }
+  .top-thread::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    width: 55%;
+    background: linear-gradient(90deg, transparent, var(--mt-maroon), var(--mt-rose), var(--mt-marigold), transparent);
+    animation: threadSlide 1.35s cubic-bezier(.4, 0, .2, 1) infinite;
+  }
+  @keyframes threadSlide {
+    0% { transform: translateX(-100%); }
+    100% { transform: translateX(220%); }
+  }
+  .skel-row { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+  .skel {
+    border-radius: 10px;
+    background: linear-gradient(90deg, var(--mt-cream) 0%, var(--mt-blush) 45%, var(--mt-cream) 90%);
+    background-size: 220% 100%;
+    animation: warmShimmer 1.4s ease-in-out infinite;
+  }
+  body.surface-dark .skel {
+    background: linear-gradient(90deg, rgba(255,228,234,0.08) 0%, rgba(255,228,234,0.22) 45%, rgba(255,228,234,0.08) 90%);
+    background-size: 220% 100%;
+  }
+  @keyframes warmShimmer {
+    0% { background-position: 120% 0; }
+    100% { background-position: -120% 0; }
+  }
+  .skel-avatar { width: 42px; height: 42px; border-radius: 50%; flex-shrink: 0; }
+  .skel-lines { flex: 1; display: flex; flex-direction: column; gap: 7px; }
+  .skel-line { height: 11px; width: 75%; }
+  .skel-line.short { height: 9px; width: 46%; }
+  .skel-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .skel-card { height: 74px; border-radius: 14px; }
+
+  .slow-badge {
+    position: absolute;
+    right: 10px;
+    bottom: 10px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--mt-ink);
+    color: var(--mt-white);
+    padding: 5px 11px 5px 7px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 600;
+    box-shadow: 0 8px 20px rgba(43,10,20,0.24);
+    opacity: 0;
+    transform: translateY(10px) scale(0.95);
+    transition: opacity .25s, transform .25s cubic-bezier(.34,1.56,.64,1);
+    pointer-events: none;
+  }
+  .slow-badge.show {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+
+  /* ── Fullscreen Modal Preview ───────────────────────────────────────── */
+  .fs-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 999;
+    background: var(--stage-bg);
+    color: var(--stage-fg);
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+  }
+  .fs-modal.open { display: flex; }
+  .fs-close {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    border: 1px solid var(--stage-border);
+    background: var(--mt-white);
+    color: var(--mt-ink);
+    font-family: var(--font-body);
+    font-size: 13px;
+    font-weight: 600;
+    padding: 8px 16px;
+    border-radius: 999px;
+    cursor: pointer;
+    box-shadow: 0 4px 14px rgba(43,10,20,0.08);
+  }
+  .fs-hint {
+    position: fixed;
+    bottom: 22px;
+    font-size: 12px;
+    color: var(--stage-muted);
+  }
+
+  /* ── Reduced Motion Support ─────────────────────────────────────────── */
+  body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <div>
+        <div class="kicker"><span class="kicker-dot"></span> Meeticulous Design Review</div>
+        <h1>6 New Loaders — <em>Brand &amp; Mascot Edition</em></h1>
+        <p class="sub">Built from the new palette, slot-grid motif, and our 4 pixel agents (Pal, Rupy, Ankur &amp; Tara). Toggle surfaces or click <strong>Full screen</strong> on any card to test it like a real page transition.</p>
+      </div>
+      <div class="toolbar">
+        <div class="seg" role="group" aria-label="Stage background">
+          <button type="button" class="active" data-surface="cream">Cream</button>
+          <button type="button" data-surface="white">White</button>
+          <button type="button" data-surface="dark">Maroon Dark</button>
+        </div>
+        <button type="button" class="pill-btn" id="rmToggle">Reduced motion: Off</button>
+      </div>
+    </header>
+
+    <div class="swatches" aria-label="Brand tokens used">
+      <span class="swatch"><i style="background:#960D32"></i>Maroon #960D32</span>
+      <span class="swatch"><i style="background:#E0506F"></i>Rose #E0506F</span>
+      <span class="swatch"><i style="background:#FF9FB0"></i>Pink #FF9FB0</span>
+      <span class="swatch"><i style="background:#FFE4EA"></i>Blush #FFE4EA</span>
+      <span class="swatch"><i style="background:#FBF5F3"></i>Cream #FBF5F3</span>
+      <span class="swatch"><i style="background:#F6C35A"></i>Marigold #F6C35A</span>
+      <span class="swatch"><i style="background:#3D8BEB"></i>Pal</span>
+      <span class="swatch"><i style="background:#F08A2C"></i>Rupy</span>
+      <span class="swatch"><i style="background:#7CC242"></i>Ankur</span>
+      <span class="swatch"><i style="background:#A564E0"></i>Tara</span>
+    </div>
+
+    <main class="grid">
+      <!-- 1. THE SLOT PULSE -->
+      <article class="card" data-card="1">
+        <div class="card-head">
+          <div>
+            <span class="badge">01 · Pure Brand Geometry</span>
+            <h2>The Slot Pulse</h2>
+            <p class="card-desc">2×2 calendar cells ripple through open (marigold) → booked (maroon + pink dot).</p>
+          </div>
+          <button type="button" class="preview-btn" data-fs="1">Full screen</button>
+        </div>
+        <div class="stage" id="stage-1">
+          <div class="slot-pulse" id="slotPulse">
+            <div class="slot-cell"></div>
+            <div class="slot-cell"></div>
+            <div class="slot-cell"></div>
+            <div class="slot-cell"></div>
+          </div>
+        </div>
+        <div class="card-foot">
+          <div class="mini-tabs" id="slotSizes">
+            <button type="button" class="mini-tab" data-sz="32px">32px</button>
+            <button type="button" class="mini-tab active" data-sz="56px">56px</button>
+            <button type="button" class="mini-tab" data-sz="76px">76px</button>
+          </div>
+          <span class="meta-note">Pure CSS · 0 KB assets · Scales inline &amp; full-page</span>
+        </div>
+      </article>
+
+      <!-- 2. CONTEXTUAL AGENT ON DUTY -->
+      <article class="card" data-card="2">
+        <div class="card-head">
+          <div>
+            <span class="badge">02 · Route-Aware Mascots</span>
+            <h2>Contextual Agent on Duty</h2>
+            <p class="card-desc">Each route shows the agent responsible for that flow, with a calm serif line.</p>
+          </div>
+          <button type="button" class="preview-btn" data-fs="2">Full screen</button>
+        </div>
+        <div class="stage" id="stage-2">
+          <div class="agent-duty" id="agentDuty">
+            <div class="agent-duty-stage"><div class="agent-bob" id="dutySprite"></div></div>
+            <div class="agent-duty-copy" id="dutyCopy"><em>Pal</em> is lining up the slots…</div>
+            <div class="agent-duty-dots" id="dutyDots"><span></span><span></span><span></span></div>
+          </div>
+        </div>
+        <div class="card-foot">
+          <div class="mini-tabs" id="dutyTabs">
+            <button type="button" class="mini-tab active" data-agent="pal">Bookings · Pal</button>
+            <button type="button" class="mini-tab" data-agent="rupy">Payments · Rupy</button>
+            <button type="button" class="mini-tab" data-agent="ankur">Courses / Community · Ankur</button>
+            <button type="button" class="mini-tab" data-agent="tara">Memberships · Tara</button>
+          </div>
+        </div>
+      </article>
+
+      <!-- 3. SLOT PEEK-A-BOO -->
+      <article class="card" data-card="3">
+        <div class="card-head">
+          <div>
+            <span class="badge">03 · Mascot + Slot Hybrid</span>
+            <h2>Slot Peek-a-Boo</h2>
+            <p class="card-desc">Pal, Rupy, Ankur &amp; Tara take turns peeking up behind a maroon slot card.</p>
+          </div>
+          <button type="button" class="preview-btn" data-fs="3">Full screen</button>
+        </div>
+        <div class="stage" id="stage-3">
+          <div class="peek-wrap">
+            <div class="peek-mask">
+              <div class="peek-sprite" id="peekSprite"></div>
+            </div>
+            <div class="peek-card">
+              <div class="peek-card-top">
+                <span class="peek-pill"></span>
+                <span class="peek-dot" id="peekDot"></span>
+              </div>
+              <span class="peek-bar"></span>
+            </div>
+          </div>
+          <div class="peek-label" id="peekLabel">Pal · Rupy · Ankur · Tara</div>
+        </div>
+        <div class="card-foot">
+          <span class="meta-note">Universal · Compact 82px footprint · Zero copy needed</span>
+        </div>
+      </article>
+
+      <!-- 4. THE AGENT MARCH -->
+      <article class="card" data-card="4">
+        <div class="card-head">
+          <div>
+            <span class="badge">04 · Pixel Territory Track</span>
+            <h2>The Agent March</h2>
+            <p class="card-desc">All 4 agents trot across a blush track, claiming colour tiles that resolve to maroon.</p>
+          </div>
+          <button type="button" class="preview-btn" data-fs="4">Full screen</button>
+        </div>
+        <div class="stage" id="stage-4">
+          <div class="march-wrap">
+            <div class="march-lane" id="marchLane">
+              <div class="march-parade" id="marchParade"></div>
+              <div class="march-road"><div class="march-dashes"></div></div>
+            </div>
+            <div class="meta-note" style="color:var(--stage-muted)">Pal stride · Rupy skip · Ankur waddle · Tara strut</div>
+          </div>
+        </div>
+        <div class="card-foot">
+          <span class="meta-note">Direct nod to /agents · Great for full-page loads</span>
+        </div>
+      </article>
+
+      <!-- 5. THE 'ee' INK STROKE -->
+      <article class="card" data-card="5">
+        <div class="card-head">
+          <div>
+            <span class="badge">05 · Editorial Monogram</span>
+            <h2>The &ldquo;ee&rdquo; Ink Stroke</h2>
+            <p class="card-desc">Meeticulous's signature rose &ldquo;ee&rdquo; stroke loops smoothly with a bouncing booked dot.</p>
+          </div>
+          <button type="button" class="preview-btn" data-fs="5">Full screen</button>
+        </div>
+        <div class="stage" id="stage-5">
+          <div class="ee-wrap" id="eeWrap">
+            <svg class="ee-svg" viewBox="0 0 116 74" aria-label="Loading">
+              <path class="ee-path-bg" d="M 12 42 C 26 42, 46 39, 46 27 C 46 16, 35 12, 26 15 C 14 19, 12 36, 17 48 C 22 59, 38 61, 50 51 C 62 41, 88 39, 88 27 C 88 16, 77 12, 68 15 C 56 19, 54 36, 59 48 C 64 59, 81 61, 95 50" />
+              <path class="ee-path-ink" d="M 12 42 C 26 42, 46 39, 46 27 C 46 16, 35 12, 26 15 C 14 19, 12 36, 17 48 C 22 59, 38 61, 50 51 C 62 41, 88 39, 88 27 C 88 16, 77 12, 68 15 C 56 19, 54 36, 59 48 C 64 59, 81 61, 95 50" />
+              <circle class="ee-dot" cx="98" cy="18" r="6" />
+            </svg>
+            <div class="ee-caption">m<span>ee</span>ticulous</div>
+          </div>
+        </div>
+        <div class="card-foot">
+          <div class="mini-tabs" id="eeThemes">
+            <button type="button" class="mini-tab active" data-main="#960D32" data-stroke="#E0506F">Brand</button>
+            <button type="button" class="mini-tab" data-main="#1F7A4D" data-stroke="#34A86B">Host Green</button>
+            <button type="button" class="mini-tab" data-main="#2F5DA8" data-stroke="#5B8DEF">Host Blue</button>
+          </div>
+          <span class="meta-note">Adapts to host accent colour</span>
+        </div>
+      </article>
+
+      <!-- 6. WARM BLUSH SHIMMER + PROGRESS THREAD -->
+      <article class="card" data-card="6">
+        <div class="card-head">
+          <div>
+            <span class="badge">06 · Zero-Spinner Speed</span>
+            <h2>Blush Shimmer + Top Thread</h2>
+            <p class="card-desc">3px maroon→rose→marigold top bar + warm skeletons. Mascot pops in only if &gt;1.2s.</p>
+          </div>
+          <button type="button" class="preview-btn" data-fs="6">Full screen</button>
+        </div>
+        <div class="stage" id="stage-6">
+          <div class="thread-stage">
+            <div class="top-thread"></div>
+            <div class="skel-row">
+              <div class="skel skel-avatar"></div>
+              <div class="skel-lines">
+                <div class="skel skel-line"></div>
+                <div class="skel skel-line short"></div>
+              </div>
+            </div>
+            <div class="skel-cards">
+              <div class="skel skel-card"></div>
+              <div class="skel skel-card"></div>
+            </div>
+            <div class="slow-badge" id="slowBadge">
+              <span id="slowMascot"></span>
+              <span>Still fetching…</span>
+            </div>
+          </div>
+        </div>
+        <div class="card-foot">
+          <div class="mini-tabs">
+            <button type="button" class="mini-tab" id="slowBtn">Simulate &gt;1.2s slow load</button>
+          </div>
+          <span class="meta-note">Best LCP &amp; perceived speed</span>
+        </div>
+      </article>
+    </main>
+  </div>
+
+  <!-- Full-screen preview overlay -->
+  <div class="fs-modal" id="fsModal" role="dialog" aria-modal="true" aria-label="Full screen loader preview">
+    <button type="button" class="fs-close" id="fsClose">Close preview (Esc)</button>
+    <div id="fsSlot"></div>
+    <div class="fs-hint">This is how the loader feels as a full-page route transition.</div>
+  </div>
+
+<script>
+/* ── Glossy 3D Vector Mascots (from api.meeticulous.com Server Room) ── */
+const INK = '#2B0A14';
+const AGENTS = {
+  pal:   { id:'pal',   name:'Pal',   color:'#3B82F6', shade:'#1D4ED8', face:'#F7E7C6', accent:'#FF6B8B', line:'is lining up the slots…' },
+  rupy:  { id:'rupy',  name:'Rupy',  color:'#F97316', shade:'#C2410C', face:'#F7E7C6', accent:'#FED7AA', line:'is getting things ready…' },
+  ankur: { id:'ankur', name:'Ankur', color:'#84CC16', shade:'#4D7C0F', face:'#ECFCCB', accent:'#22C55E', line:'is opening the room…' },
+  tara:  { id:'tara',  name:'Tara',  color:'#9333EA', shade:'#6B21A8', face:'#F7E7C6', accent:'#D8B4FE', line:'is pulling it together…' },
+};
+
+let gradCounter = 0;
+function starPoints(cx = 50, cy = 52, outer = 32, inner = 23) {
+  const pts = [];
+  for (let i = 0; i < 10; i++) {
+    const rad = i % 2 === 0 ? outer : inner;
+    const ang = (i * Math.PI) / 5 - Math.PI / 2;
+    pts.push(`${(cx + Math.cos(ang) * rad).toFixed(1)} ${(cy + Math.sin(ang) * rad).toFixed(1)}`);
+  }
+  return `M ${pts.join(' L ')} Z`;
+}
+const TARA_STAR = starPoints();
+
+function makeSprite(agentId, pxSize = 2.1, { withFloor = true } = {}) {
+  const m = AGENTS[agentId] || AGENTS.pal;
+  const size = Math.round(pxSize * 32);
+  const gid = 'g_' + m.id + '_' + (++gradCounter);
+  let back = '';
+  if (m.id === 'pal') {
+    [-1, 1].forEach(side => {
+      [-0.32, 0, 0.32].forEach(ang => {
+        const cx = 50 + side * 31, cy = 52 + ang * 22;
+        back += `<ellipse cx="${cx}" cy="${cy}" rx="8.5" ry="3.6" fill="${m.accent}" stroke="${INK}" stroke-width="1.2" transform="rotate(${side * ang * 46} ${cx} ${cy})"/>`;
+      });
+    });
+    back += `<ellipse cx="47" cy="21" rx="5.5" ry="8" fill="${m.color}" stroke="${INK}" stroke-width="1.4" transform="rotate(-18 47 21)"/>`;
+  } else if (m.id === 'rupy') {
+    back += `<ellipse cx="80" cy="64" rx="13.5" ry="7" fill="${m.color}" stroke="${INK}" stroke-width="1.6" transform="rotate(-22 80 64)"/>
+      <path d="M 76 59 L 79 70 M 83 56 L 86 67" stroke="#7C2D12" stroke-width="3" stroke-linecap="round"/>`;
+    [-1, 1].forEach(side => {
+      back += `<circle cx="${50 + side * 18}" cy="28" r="9.5" fill="${m.face}" stroke="${INK}" stroke-width="1.6"/>
+        <circle cx="${50 + side * 18}" cy="28.5" r="5.5" fill="${m.color}"/>`;
+    });
+  } else if (m.id === 'ankur') {
+    back += `<path d="M 50 27 L 50 23" stroke="#15803D" stroke-width="2.4" stroke-linecap="round"/>
+      <ellipse cx="42" cy="20" rx="9.5" ry="4.8" fill="#22C55E" stroke="${INK}" stroke-width="1.3" transform="rotate(34 42 20)"/>
+      <ellipse cx="58" cy="20.5" rx="8.5" ry="4.4" fill="#4ADE80" stroke="${INK}" stroke-width="1.3" transform="rotate(-34 58 20.5)"/>`;
+  }
+  const body = m.id === 'tara'
+    ? `<path d="${TARA_STAR}" fill="url(#${gid})" stroke="${m.color}" stroke-width="5" stroke-linejoin="round"/>`
+    : `<rect x="22" y="26" width="56" height="53" rx="25" fill="url(#${gid})" stroke="${INK}" stroke-width="1.8"/>`;
+  const glasses = m.id === 'tara'
+    ? `<g stroke="#18181B" stroke-width="2.4" fill="none"><circle cx="42" cy="50.5" r="7"/><circle cx="58" cy="50.5" r="7"/><line x1="49" y1="50.5" x2="51" y2="50.5"/></g>`
+    : '';
+  const eyes = m.id === 'rupy'
+    ? `<g stroke="#1E1B2E" stroke-width="2.4" stroke-linecap="round" fill="none"><path d="M 38.5 51 A 3.6 3.6 0 0 1 45.5 51"/><path d="M 54.5 51 A 3.6 3.6 0 0 1 61.5 51"/></g>`
+    : `<g fill="#1E1B2E"><ellipse cx="42" cy="50.5" rx="2.6" ry="4.2"/><ellipse cx="58" cy="50.5" rx="2.6" ry="4.2"/><circle cx="41" cy="49" r="1" fill="#fff"/><circle cx="57" cy="49" r="1" fill="#fff"/></g>`;
+  const wrap = document.createElement('div');
+  wrap.style.display = 'inline-flex';
+  wrap.innerHTML = `<svg width="${size}" height="${size}" viewBox="0 0 100 100" fill="none" aria-hidden="true">
+    <defs><radialGradient id="${gid}" cx="38%" cy="30%" r="72%"><stop offset="0%" stop-color="${m.color}"/><stop offset="100%" stop-color="${m.shade}"/></radialGradient></defs>
+    ${withFloor ? '<ellipse cx="50" cy="90" rx="24" ry="6.5" fill="rgba(43,10,20,0.16)"/>' : ''}
+    ${back}
+    <g fill="${m.shade}"><rect class="sr-fl" x="33" y="74" width="12" height="10" rx="5"/><rect class="sr-fr" x="55" y="74" width="12" height="10" rx="5"/></g>
+    ${body}
+    <rect x="31" y="39" width="38" height="27" rx="13" fill="${m.face}"/>
+    <ellipse cx="37" cy="56" rx="3.4" ry="2" fill="#FF9FB0" opacity="0.65"/>
+    <ellipse cx="63" cy="56" rx="3.4" ry="2" fill="#FF9FB0" opacity="0.65"/>
+    ${eyes}
+    <path d="M 46.2 56 A 3.8 3.8 0 0 0 53.8 56 Z" fill="#1E1B2E"/>
+    <path d="M 48 58.6 A 2.1 2.1 0 0 1 52 58.6 Z" fill="#FB7185"/>
+    ${glasses}
+    <ellipse cx="23" cy="57" rx="7.2" ry="4.5" fill="${m.color}" stroke="${INK}" stroke-width="1.2" transform="rotate(-18 23 57)"/>
+    <ellipse cx="77" cy="57" rx="7.2" ry="4.5" fill="${m.color}" stroke="${INK}" stroke-width="1.2" transform="rotate(18 77 57)"/>
+  </svg>`;
+  return wrap;
+}
+
+/* ── 1. Slot Pulse Size Switcher ── */
+document.querySelectorAll('#slotSizes button').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('#slotSizes button').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('slotPulse').style.setProperty('--sp-size', btn.dataset.sz);
+  });
+});
+
+/* ── 2. Contextual Agent on Duty ── */
+function setDutyAgent(id) {
+  const cfg = AGENTS[id];
+  const host = document.getElementById('dutySprite');
+  host.innerHTML = '';
+  host.appendChild(makeSprite(id, 2.2));
+  document.getElementById('dutyCopy').innerHTML = `<em>${cfg.name}</em> ${cfg.line}`;
+  document.getElementById('dutyDots').style.setProperty('--agent-accent', cfg.color);
+}
+setDutyAgent('pal');
+document.querySelectorAll('#dutyTabs button').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('#dutyTabs button').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    setDutyAgent(btn.dataset.agent);
+  });
+});
+
+/* ── 3. Slot Peek-a-Boo ── */
+const peekOrder = ['pal', 'rupy', 'ankur', 'tara'];
+let peekIdx = 0;
+const peekSpriteEl = document.getElementById('peekSprite');
+const peekDotEl = document.getElementById('peekDot');
+const peekLabelEl = document.getElementById('peekLabel');
+
+function cyclePeek() {
+  const id = peekOrder[peekIdx % peekOrder.length];
+  peekSpriteEl.classList.remove('up');
+  setTimeout(() => {
+    peekSpriteEl.innerHTML = '';
+    peekSpriteEl.appendChild(makeSprite(id, 2.0, { withProps: false, withFloor: false }));
+    peekDotEl.style.background = AGENTS[id].color;
+    peekLabelEl.textContent = `${AGENTS[id].name} is on it…`;
+    requestAnimationFrame(() => peekSpriteEl.classList.add('up'));
+  }, 240);
+  peekIdx++;
+}
+cyclePeek();
+setInterval(cyclePeek, 1550);
+
+/* ── 4. The Agent March (4 distinct front-facing walk cycles on scrolling road) ── */
+const marchParade = document.getElementById('marchParade');
+['pal', 'rupy', 'ankur', 'tara'].forEach(id => {
+  const w = document.createElement('div');
+  w.className = `march-walker march-walker--${id}`;
+  w.appendChild(makeSprite(id, 1.75, { withFloor: false }));
+  const sh = document.createElement('span');
+  sh.className = 'march-shadow';
+  w.appendChild(sh);
+  marchParade.appendChild(w);
+});
+
+/* ── 5. 'ee' Ink Stroke Theme Switcher ── */
+document.querySelectorAll('#eeThemes button').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('#eeThemes button').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    const el = document.getElementById('eeWrap');
+    el.style.setProperty('--ee-main', btn.dataset.main);
+    el.style.setProperty('--ee-stroke', btn.dataset.stroke);
+  });
+});
+
+/* ── 6. Blush Shimmer + Slow-Load Corner Mascot ── */
+const slowMascot = document.getElementById('slowMascot');
+slowMascot.appendChild(makeSprite('ankur', 0.72, { withProps: false, withFloor: false }));
+const slowBadge = document.getElementById('slowBadge');
+const slowBtn = document.getElementById('slowBtn');
+let slowTimer = null;
+slowBtn.addEventListener('click', () => {
+  slowBadge.classList.remove('show');
+  slowBtn.textContent = 'Waiting 1.2s…';
+  clearTimeout(slowTimer);
+  slowTimer = setTimeout(() => {
+    slowBadge.classList.add('show');
+    slowBtn.textContent = 'Simulate >1.2s slow load';
+  }, 1200);
+});
+// Auto-show once gently after 2s on initial load so it's discoverable
+setTimeout(() => slowBadge.classList.add('show'), 2200);
+
+/* ── Global Toolbar: Surface + Reduced Motion ── */
+document.querySelectorAll('.seg button').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.seg button').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    document.body.classList.remove('surface-white', 'surface-dark');
+    if (btn.dataset.surface === 'white') document.body.classList.add('surface-white');
+    if (btn.dataset.surface === 'dark') document.body.classList.add('surface-dark');
+  });
+});
+
+const rmBtn = document.getElementById('rmToggle');
+rmBtn.addEventListener('click', () => {
+  const on = document.body.classList.toggle('reduced-motion');
+  rmBtn.classList.toggle('active', on);
+  rmBtn.textContent = `Reduced motion: ${on ? 'On' : 'Off'}`;
+});
+
+/* ── Full-screen Preview Modal ── */
+const fsModal = document.getElementById('fsModal');
+const fsSlot = document.getElementById('fsSlot');
+let movedBack = null;
+
+function openFs(cardNum) {
+  const stage = document.getElementById('stage-' + cardNum);
+  const children = [...stage.children];
+  movedBack = { stage, children };
+  fsSlot.innerHTML = '';
+  children.forEach(ch => fsSlot.appendChild(ch));
+  fsModal.classList.add('open');
+}
+function closeFs() {
+  if (movedBack) {
+    movedBack.children.forEach(ch => movedBack.stage.appendChild(ch));
+    movedBack = null;
+  }
+  fsModal.classList.remove('open');
+}
+document.querySelectorAll('[data-fs]').forEach(btn => {
+  btn.addEventListener('click', () => openFs(btn.dataset.fs));
+});
+document.getElementById('fsClose').addEventListener('click', closeFs);
+window.addEventListener('keydown', e => { if (e.key === 'Escape') closeFs(); });
+</script>
+</body>
+</html>

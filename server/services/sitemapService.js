@@ -86,7 +86,7 @@ const MOMENT_SLUGS = ['diwali-2026'];
 // KEEP IN SYNC with RELEASES[].version/date in client/src/data/changelog.js (ESM
 // data file, mirrored here by hand like above).
 const CHANGELOG_DATES = {
-  '2.1.0': '2026-12-08', '2.0.0': '2026-11-25', '1.7.0': '2026-11-23', '1.6.0': '2026-11-19',
+  '2.2.0': '2026-12-11', '2.1.0': '2026-12-08', '2.0.0': '2026-11-25', '1.7.0': '2026-11-23', '1.6.0': '2026-11-19',
   '1.5.0': '2026-11-17', '1.4.0': '2026-11-14', '1.3.0': '2026-11-11', '1.2.1': '2026-11-09',
   '1.2.0': '2026-11-05', '1.1.0': '2026-11-02', '1.0.0': '2026-11-01',
 };
@@ -469,6 +469,21 @@ const fetchBlogs = async () => {
 // Active spaces + indexable visible items, minus banned authors (a ban doesn't recompute
 // is_indexable, so it is filtered here at query time). [] while the `community` flag is off
 // (a flag read failure counts as off) or before the community tables exist.
+// Weekly lists (/lists/<slug>): only indexable ones (>= 5 ranked hosts), only while the
+// `leaderboard` flag is on. Rebuilt every Sunday by services/weeklyMaintenance.js.
+const fetchLists = async () => {
+  if (!(await isFeatureEnabled('leaderboard').catch(() => false))) return [];
+  try { return await require('./lists/listSnapshots').indexableLists(); } catch (_) { return []; }
+};
+const listEntries = (rows, siteUrl) => {
+  const site = trimSlash(siteUrl);
+  if (!(rows || []).length) return [];
+  return [
+    { loc: `${site}/lists`, changefreq: 'weekly', priority: '0.5' },
+    ...rows.map((r) => ({ loc: `${site}/lists/${r.slug}`, lastmod: toLastmod(r.updated_at), changefreq: 'weekly', priority: '0.6' })),
+  ];
+};
+
 const fetchCommunity = async () => {
   if (!(await isFeatureEnabled('community').catch(() => false))) return [];
   try {
@@ -497,7 +512,7 @@ const fetchCommunity = async () => {
 
 module.exports = {
   // pure
-  trimSlash, hostUrl, serviceUrl, toLastmod, STATIC_ROUTES, staticEntries, hostEntries, hostTabEntries, catalogItemEntries, serviceEntries, professionEntries, blogEntries, communityEntries,
+  trimSlash, hostUrl, serviceUrl, toLastmod, STATIC_ROUTES, staticEntries, hostEntries, hostTabEntries, catalogItemEntries, serviceEntries, professionEntries, blogEntries, communityEntries, listEntries,
   // db
-  fetchHosts, fetchHostTabs, fetchCatalogItems, fetchServices, fetchProfessions, fetchBlogs, fetchCommunity,
+  fetchHosts, fetchHostTabs, fetchCatalogItems, fetchServices, fetchProfessions, fetchBlogs, fetchCommunity, fetchLists,
 };

@@ -184,12 +184,15 @@ app.use('/api/services-directory', require('./routes/servicesDirectoryRoutes'));
 app.use('/api/admin/security', adminLimiter, require('./routes/adminSecurityRoutes')); // IP blocking mgmt (super-only)
 app.use('/api/security', require('./routes/securityRoutes')); // Google RISC (Cross-Account Protection) receiver — SET-signed, own text parser
 app.use('/api/admin/host360', adminLimiter, require('./routes/host360Routes')); // Host 360 command center (per-permission gated)
+app.use('/api/admin/karma', adminLimiter, require('./routes/adminKarmaRoutes')); // host + guest karma (karma.view / karma.manage)
 app.use('/api/admin/guest360', adminLimiter, require('./routes/guest360Routes')); // Guest 360 (read-only; demand-side mirror of Host 360)
 app.use('/api/admin/crm', adminLimiter, require('./routes/adminCrmRoutes')); // Sales CRM command center (leads.* gated)
 app.use('/api/explore',     require('./routes/exploreRoutes'));
 app.use('/api/blogs',       require('./routes/blogRoutes'));
 app.use('/api/community', require('./routes/communityRoutes')); // community feed + threads (flag-gated, writes need terms)
 app.use('/api/vendors',        require('./routes/badgePublicRoutes'));
+app.use('/api/leaderboard',    require('./routes/leaderboardRoutes')); // public leaderboard (flag `leaderboard`)
+app.use('/api/lists',          require('./routes/listRoutes')); // weekly "Best X in Y" lists (flag `leaderboard`)
 app.use('/api/feature-flags',  require('./routes/featureFlagRoutes'));
 app.use('/api/notifications', require('./routes/notificationWebhookRoutes')); // public AiSensy webhook (secret-gated)
 app.use('/api/webhooks',      require('./routes/webhookRoutes')); // public provider webhooks (Resend, Svix-signed)
@@ -276,6 +279,16 @@ app.get('/robots.txt', (req, res) =>
 
 // Browser-facing pages carry the brand; API/JSON clients keep the machine payload.
 const { brandPage, apiHomePage, wantsBrandedHtml } = require('./utils/brandPage');
+const { SERVER_ROOM_JS } = require('./utils/serverRoomScript');
+
+// Self-hosted JS for the api.meeticulous.com 3D server room landing page.
+// Served from 'self' so Helmet CSP scriptSrc stays strict with zero external CDNs.
+app.get('/assets/server-room.js', (req, res) => {
+  res
+    .set('Cache-Control', 'public, max-age=3600')
+    .type('application/javascript; charset=utf-8')
+    .send(SERVER_ROOM_JS);
+});
 
 app.get('/', (req, res) => {
   if (wantsBrandedHtml(req)) {
@@ -646,6 +659,10 @@ const SCHEDULED_JOBS = [
   // still governs the actual send (quiet-hours, 1/48h, suppression).
   { name: 'crm-second-touch', min: Number(process.env.CRM_SECOND_TOUCH_INTERVAL_MIN) || 30, run: crmOnly(async () => { const r = await require('./services/crm/secondTouchService').run({ dryRun: process.env.CRM_SECOND_TOUCH_DRY_RUN !== 'false' }); if (r.enqueued) console.log(`CRM second-touch: ${r.enqueued} ${r.dryRun ? 'would-send (dryrun)' : 'enqueued'}, ${r.skipped} skipped (scanned ${r.scanned})`); }) },
   { name: 'badge-eval', min: parseInt(process.env.BADGE_EVAL_INTERVAL_MIN) || 60, run: async () => { const r = await badgeEngine.evaluate(); if (r.awarded || r.revoked) console.log(`Badge engine: +${r.awarded} awarded, -${r.revoked} revoked`); } },
+  // Saturday-night weekly maintenance (founder 2026-12-11): badges → karma → /lists snapshots →
+  // sitemap. Checked hourly, runs once per week after Sat 23:50 IST (due-based, so a sleeping
+  // free instance catches up on its next request). By hand: node --env-file=.env scripts/weeklyMaintenance.js
+  { name: 'weekly-maintenance', min: 60, run: async () => { const r = await require('./services/weeklyMaintenance').run(); if (r.skipped) return r; console.log('Weekly maintenance:', JSON.stringify(r)); } },
   { name: 'ledger-reconcile', min: Number(process.env.LEDGER_RECONCILE_INTERVAL_MIN || 60), retryOnError: true, run: async () => { const r = await ledgerReconciler.reconcile(); if (r.reposted > 0) console.log(`Ledger reconciler: reposted ${r.reposted} missed entries`); } },
   { name: 'subscription-reconcile', min: Number(process.env.SUBSCRIPTION_RECONCILE_INTERVAL_MIN || 15), run: async () => { const r = await subscriptionReconciler.reconcile(); if (r.healed > 0) console.log(`Subscription reconciler: activated ${r.healed} pending subscriptions`); if (r.released > 0) console.log(`Subscription reconciler: released ${r.released} orphaned pending mandates`); if (r.recorded > 0) console.log(`Subscription reconciler: booked ${r.recorded} missing subscription charges`); } },
   { name: 'booking-reconcile', min: Number(process.env.BOOKING_RECONCILE_INTERVAL_MIN || 15), run: async () => { const r = await bookingPaymentReconciler.reconcile(); if (r.healed > 0) console.log(`Booking reconciler: confirmed ${r.healed} paid bookings (of ${r.checked} checked)`); } },

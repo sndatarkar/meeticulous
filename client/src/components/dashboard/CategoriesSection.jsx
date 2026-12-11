@@ -4,7 +4,7 @@ import toast from 'react-hot-toast';
 import { Check, Lock } from 'lucide-react';
 import { getCategories, hostGetCategories, hostUpdateCategories } from '../../services/api';
 import { getCategoryRules, groupCategories } from '../../utils/categoryUtils';
-import PetalSpinner from '../common/PetalSpinner';
+import { SlotPulse } from '../loaders/MeeticulousLoader';
 
 // Plan-gated category management. Free = locked. Creator = swap 1. Pro = up to 3.
 const CategoriesSection = ({ plan, onSaved }) => {
@@ -68,7 +68,7 @@ const CategoriesSection = ({ plan, onSaved }) => {
     }
   };
 
-  if (loading) return <div className="py-6 text-center"><PetalSpinner size={32} /></div>;
+  if (loading) return <div className="py-6 flex justify-center"><SlotPulse size={28} label="Loading categories" /></div>;
 
   return (
     <div className="space-y-3">

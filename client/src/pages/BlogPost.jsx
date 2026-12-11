@@ -9,7 +9,7 @@ import ErrorPage from './ErrorPage';
 import Seo from '../components/common/Seo';
 import { SITE_URL, resolveBlogSeo, articleGraphJsonLd } from '../utils/seo';
 import RelatedPosts from '../components/blog/RelatedPosts';
-import PetalSpinner from '../components/common/PetalSpinner';
+import { EeStroke } from '../components/loaders/MeeticulousLoader';
 import { prerendered } from '../services/prerenderData';
 import { DEFAULT_THEME_COLOR } from '../utils/themeUtils';
 
@@ -412,7 +412,7 @@ const BlogPost = () => {
   if (status === 'loading' || !post) {
     return (
       <div className="blog-page grid min-h-[60vh] place-items-center" style={{ backgroundColor: BODY_BG }}>
-        <PetalSpinner size={48} />
+        <EeStroke label="Loading article" />
       </div>
     );
   }

@@ -10,7 +10,7 @@ product_area: payouts
 
 When a guest pays for a booking, the money is collected through the platform and your share is set aside for you. You can see your balance and every transaction under **Earnings** in your dashboard.
 
-On **Pro, there's 0% Meeticulous platform commission on appointments**, with no monthly limit, and 4% on products, courses and memberships. On the free Starter plan, 9% applies per appointment and 12% on products, courses and memberships. The exact figures are on the [pricing](/pricing) page. A separate payment-gateway fee (Razorpay's, not ours) also applies, and **statutory taxes (TDS/TCS) may be withheld** where applicable — your Earnings statement shows the full breakdown.
+On **Pro, there's 0% Meeticulous platform commission on appointments**, with no monthly limit, and 6% on products, courses and memberships. On the free Starter plan, 9% applies per appointment and 12% on products, courses and memberships. The exact figures are on the [pricing](/pricing) page. The 12% / 6% on products, courses and memberships is **everything included** — gateway fees and taxes are on us, so you keep exactly 88% (Starter) or 94% (Pro). On appointments, a separate payment-gateway fee (Razorpay's, not ours) also applies, and **statutory taxes (TDS/TCS) may be withheld** where applicable. Your Earnings statement shows the full breakdown either way.
 
 ## Requesting a payout
 

@@ -141,10 +141,39 @@ describe('admin-login auto-lockout', () => {
 });
 
 describe('attack-pattern ban', () => {
-  test('a single suspicious hit bans immediately', async () => {
+  test('a single suspicious hit bans immediately by default (bot_threat, traversal)', async () => {
     const m = loadFresh();
     await m.recordAttack('6.6.6.6', 'sqli');
     expect(m.isBlocked('6.6.6.6')).toBe(true);
+  });
+
+  test('immediate:false bans only after the strike threshold within the window', async () => {
+    const m = loadFresh({ IP_BAN_ATTACK_MAX: '3', IP_BAN_ATTACK_WINDOW_MS: '60000' });
+    await m.recordAttack('6.6.6.7', 'pattern', { immediate: false });
+    await m.recordAttack('6.6.6.7', 'pattern', { immediate: false });
+    expect(m.isBlocked('6.6.6.7')).toBe(false); // 2 < 3
+    await m.recordAttack('6.6.6.7', 'pattern', { immediate: false });
+    expect(m.isBlocked('6.6.6.7')).toBe(true); // 3 → banned
+  });
+
+  test('strikes are per IP: different IPs never share a counter', async () => {
+    const m = loadFresh({ IP_BAN_ATTACK_MAX: '3' });
+    await m.recordAttack('6.6.6.8', 'pattern', { immediate: false });
+    await m.recordAttack('6.6.6.8', 'pattern', { immediate: false });
+    await m.recordAttack('6.6.6.9', 'pattern', { immediate: false });
+    expect(m.isBlocked('6.6.6.8')).toBe(false);
+    expect(m.isBlocked('6.6.6.9')).toBe(false);
+  });
+
+  test('strikes outside the window start a fresh count', async () => {
+    const m = loadFresh({ IP_BAN_ATTACK_MAX: '2', IP_BAN_ATTACK_WINDOW_MS: '1000' });
+    const now = jest.spyOn(Date, 'now');
+    now.mockReturnValue(1_000_000);
+    await m.recordAttack('6.6.7.1', 'pattern', { immediate: false });
+    now.mockReturnValue(1_000_000 + 5000); // window elapsed
+    await m.recordAttack('6.6.7.1', 'pattern', { immediate: false });
+    expect(m.isBlocked('6.6.7.1')).toBe(false);
+    now.mockRestore();
   });
 });
 

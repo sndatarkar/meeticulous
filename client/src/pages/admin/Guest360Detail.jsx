@@ -13,6 +13,7 @@ import {
 import { Card, Btn, Badge } from '../../components/admin/ui';
 import { confirmDialog } from '../../components/admin/ui/ConfirmDialog';
 import { SkeletonRows } from '../../components/admin/ui/Skeleton';
+import AdminKarmaCard from '../../components/admin/AdminKarmaCard';
 
 const inr = (n) => `₹${Number(n || 0).toLocaleString('en-IN')}`;
 const fmtDate = (iso) => (iso ? new Date(iso).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : '—');
@@ -53,6 +54,7 @@ const Guest360Detail = () => {
   const navigate = useNavigate();
   const [data, setData] = useState(null);
   const [err, setErr] = useState('');
+  const [reload, setReload] = useState(0);
 
   useEffect(() => {
     let live = true;
@@ -65,7 +67,7 @@ const Guest360Detail = () => {
       }
     })();
     return () => { live = false; };
-  }, [key]);
+  }, [key, reload]);
 
   // ── Phase 3 write actions ──
   const [notes, setNotes] = useState([]);
@@ -166,6 +168,9 @@ const Guest360Detail = () => {
         <Stat label="No-shows" value={guest.no_show} tone={guest.no_show ? 'text-red-600' : 'adm-t1'} />
         <Stat label="Refunded" value={guest.refunded} tone={guest.refunded ? 'text-amber-600' : 'adm-t1'} />
       </div>
+
+      <AdminKarmaCard karma={data.karma} subject="guest" profileId={guest.guest_ids?.[0]} threads={support}
+        onChange={() => setReload((n) => n + 1)} />
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         {/* Bookings */}

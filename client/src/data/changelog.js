@@ -11,6 +11,19 @@
 //   New → destination board · Improved → KM stone · Fixed → turn sign · Security → shield.
 export const RELEASES = [
   {
+    version: '2.2.0',
+    date: 'Dec 11, 2026',
+    title: 'Member passes, a new course page and faster pages',
+    tags: ['New', 'Improved'],
+    points: [
+      'Member passes — every membership tier now has its own colourful pass, with a full tier page and a one-page checkout that keeps your pass in view.',
+      'Join in one step — subscribe to a membership right from the host’s page, verifying your WhatsApp number in place.',
+      'A new course page — a clearer course page and checkout, delivery options, a compare-at price and course promo codes.',
+      'Notifications grouped by day, smoother on-brand toasts and a public Report a bug page.',
+      'Faster pages — a much lighter homepage and calmer font loading, plus page transitions and swipe-to-close sheets on phones.',
+    ],
+  },
+  {
     version: '2.1.0',
     date: 'Dec 8, 2026',
     title: 'Fresher emails and a calmer checkout',

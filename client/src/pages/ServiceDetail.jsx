@@ -16,7 +16,7 @@ import { isNotFoundError } from '../utils/fetchError';
 import { useMinimalFooter, useServiceChrome } from '../context/ChromeContext';
 import { resolveServiceSeo, serviceGraphJsonLd, serviceSummary, SITE_URL } from '../utils/seo';
 import { serviceFaqs } from '../utils/serviceFaqs';
-import PetalSpinner from '../components/common/PetalSpinner';
+import { SlotPulse } from '../components/loaders/MeeticulousLoader';
 import { prerendered } from '../services/prerenderData';
 import '../styles/service-detail-upgrade.css';
 import {
@@ -40,6 +40,8 @@ const PROFILE_THEME_VARS = [
   '--profile-accent-light',
   '--profile-accent-dark',
   '--profile-accent-ink', // set by applyProfileTheme once PR #600 lands
+  '--profile-accent-deep',
+  '--profile-accent-deeper',
 ];
 
 // Production base for canonical/OG (Vercel env overrides the apex default).
@@ -1126,11 +1128,8 @@ export default function ServiceDetail() {
   }, [data, loading]);
 
   if (loading) return (
-    <div className="min-h-screen flex items-center justify-center">
-      <div className="text-center text-gray-400">
-        <div className="mb-2 flex justify-center"><PetalSpinner size={40} /></div>
-        Loading…
-      </div>
+    <div className="min-h-screen flex items-center justify-center bg-cream">
+      <SlotPulse size={48} label="Loading service" />
     </div>
   );
 

@@ -60,6 +60,9 @@ describe('Admin role guard', () => {
       select: jest.fn().mockReturnThis(),
       eq:     jest.fn().mockReturnThis(),
       neq:    jest.fn().mockReturnThis(),
+      order:  jest.fn().mockReturnThis(),
+      // getStats pages its bookings read (lib/fetchAll → .order().range()).
+      range:  () => Promise.resolve({ count, data: null, error: null, ...extra }),
       then:   makeThen({ count, data: null, error: null, ...extra }),
     });
     // getStats now queries bookings FIRST (with the snapshot columns), then the

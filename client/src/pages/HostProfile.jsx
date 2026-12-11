@@ -15,7 +15,7 @@ import {
 import { getAuthorActivity, like as likePost, unlike as unlikePost } from '../services/communityApi';
 import { DEMO_PERSONAS, DEMO_USERNAME, personaView } from '../data/demoPersonas';
 import { analytics, EVENTS } from '../services/analytics';
-import BrandPreloader from '../components/preloader/BrandPreloader';
+import { EeStroke, AgentDuty } from '../components/loaders/MeeticulousLoader';
 import { useHideChrome } from '../context/ChromeContext';
 import { useAuth } from '../context/AuthContext';
 import Footer from '../components/common/Footer';
@@ -90,6 +90,10 @@ import {
   X,
 } from 'lucide-react';
 import '../styles/profileElevation.css';
+import '../styles/membership.css';
+import MembershipDetail from '../components/profile/MembershipDetail';
+import MembershipCheckout from '../components/profile/MembershipCheckout';
+import { findTierBySlug } from '../utils/membershipPricing';
 
 // Production base for canonical/OG (Vercel env overrides the apex default).
 const SEO_SITE = import.meta.env?.VITE_PUBLIC_SITE_URL || SITE_URL;
@@ -458,8 +462,8 @@ const ProfileFeed = ({ host, onStatsChange }) => {
   if (s.status === 'loading') {
     return (
       <>
-        <div className="py-16 text-center text-sm" style={{ color: 'var(--neutral-500)' }}>
-          Loading community posts…
+        <div className="py-14 flex justify-center">
+          <AgentDuty agent="ankur" message="is opening the feed…" compact />
         </div>
         <TabAboutSection heading={aboutHeading} body={aboutBody} />
       </>
@@ -741,8 +745,10 @@ const OfferingEmpty = ({ type, hostName, profileSlug }) => {
 // ─── Main ─────────────────────────────────────────────────────────────────────
 // `tab` = which profile tab this URL shows: services (/:username, default) ·
 // products · courses · membership (/:username/<tab>, App.jsx).
-const HostProfile = ({ tab = 'services' } = {}) => {
-  const { profileSlug } = useParams();
+// `membershipPage` = 'detail' (/:username/membership/:tierSlug) or 'checkout'
+// (…/:tierSlug/checkout): one tier, full width, same header + footer.
+const HostProfile = ({ tab = 'services', membershipPage = null } = {}) => {
+  const { profileSlug, tierSlug } = useParams();
   const navigate = useNavigate();
   const { user } = useAuth();
   // This page owns a host-branded header + its own footer, so drop the global
@@ -804,7 +810,9 @@ const HostProfile = ({ tab = 'services' } = {}) => {
   const demoBase = useRef(null);
   const [filter, setFilter] = useState('all'); // services tab: all | feed
   const [navOpen, setNavOpen] = useState(false); // mobile profile sheet
-  const [profileCardDark, setProfileCardDark] = useState(true); // default Dark Loop & Slot ink
+  // Default Dark Loop & Slot ink; the membership page starts light so the pass colours lead.
+  const [profileCardDark, setProfileCardDark] = useState(tab !== 'membership');
+  useEffect(() => { setProfileCardDark(tab !== 'membership'); }, [tab]);
   const [reviewData, setReviewData] = useState(
     () => (seed && prerendered(`/reviews/${profileSlug}`)) || { reviews: [], count: 0, avg: 0 },
   );
@@ -1062,6 +1070,9 @@ const HostProfile = ({ tab = 'services' } = {}) => {
     return <TransientError message="This profile didn’t load. Please try again." />;
   if (host && tabsSettled && !tabHasItems && !tabFailed[tab])
     return <Navigate to={`/${profileSlug}`} replace />;
+  const memberTier = membershipPage && membership ? findTierBySlug(membership.tiers, tierSlug) : null;
+  if (membershipPage && host && membership && !memberTier)
+    return <Navigate to={`/${profileSlug}/membership`} replace />;
 
   const toContentTop = () => {
     const el = document.getElementById('offerings');
@@ -1165,9 +1176,10 @@ const HostProfile = ({ tab = 'services' } = {}) => {
       { n: communityStats.posts, l: 'Posts' },
       { n: communityStats.likes.toLocaleString('en-IN'), l: 'Likes' },
       {
-        n: communityStats.karma != null ? communityStats.karma : '—',
-        l: 'Karma',
-        tip: 'Community karma · Earned from posts & replies',
+        // Host karma (karma flag, server adds host.karma); community figure only as a fallback.
+        n: host?.karma ? host.karma.karma.toLocaleString('en-IN') : communityStats.karma != null ? communityStats.karma : '—',
+        l: host?.karma ? `Karma · ${host.karma.level.name}` : 'Karma',
+        tip: 'Karma · earned from bookings served, reviews and reliability',
       },
     ],
   }[activeKey] || [
@@ -1181,16 +1193,20 @@ const HostProfile = ({ tab = 'services' } = {}) => {
 
   return (
     <>
-      {seo && <Seo {...seo} {...(isPreview ? { robots: 'noindex' } : {})} jsonLd={jsonLd} />}
-      <BrandPreloader
-        variant="profile"
-        ready={!loading && !!host && !error}
-        profileName={host?.name}
-        accentColor={tc}
-      />
+      {seo && (
+        <Seo
+          {...seo}
+          {...(isPreview || membershipPage ? { robots: 'noindex' } : {})}
+          jsonLd={membershipPage ? undefined : jsonLd}
+        />
+      )}
 
       {!host ? (
-        <div className="min-h-screen" style={{ background: C.bg }} />
+        // Placeholder while host loads: holds viewport height (avoids CLS) and
+        // shows the host-themed editorial "ee" stroke loader instead of an overlay.
+        <div className="min-h-screen flex items-center justify-center" style={{ background: C.bg }}>
+          <EeStroke color={tc} label={`Loading ${profileSlug || 'profile'}`} />
+        </div>
       ) : (
         <div ref={pageRef} className="host-profile min-h-screen flex flex-col">
           {/* ══ Top Header — Desktop (lg+) & Mobile Native App Header (<lg) ══
@@ -1200,15 +1216,15 @@ const HostProfile = ({ tab = 'services' } = {}) => {
             <div className="hp-header-inner">
               {/* Desktop host identity trigger */}
               <a
-                href="#top"
+                href={`/${host.username}`}
                 onClick={(e) => {
-                  if (!onServices || filter === 'feed') {
-                    e.preventDefault();
-                    goServicesView('all');
-                  }
+                  // Already on the main profile: do nothing (no #top in the URL).
+                  // From another tab or the feed, go back to the main view.
+                  e.preventDefault();
+                  if (!onServices || filter === 'feed') goServicesView('all');
                 }}
                 className="hidden lg:inline-flex hp-header-identity"
-                aria-label={`${host.name} — top of page`}
+                aria-label={`${host.name} — profile`}
               >
                 <span className="hp-avatar-circle" style={{ width: 36, height: 36, fontSize: 14 }}>
                   {host.profile_image ? (
@@ -1299,6 +1315,7 @@ const HostProfile = ({ tab = 'services' } = {}) => {
           </header>
 
           {/* ══ Mobile fixed 60px bottom tab bar (below lg) ══ */}
+          {!membershipPage && (
           <nav className="lg:hidden hp-mobile-bottom-tabs" aria-label="Sections">
             {SECTIONS.map((s) => {
               const Icon = s.icon;
@@ -1316,6 +1333,7 @@ const HostProfile = ({ tab = 'services' } = {}) => {
               );
             })}
           </nav>
+          )}
 
           {/* ══ Mobile Profile Sheet (tapping host chip in mobile header) ══ */}
           {navOpen && (
@@ -1390,6 +1408,26 @@ const HostProfile = ({ tab = 'services' } = {}) => {
                 </div>
               )}
 
+              {membershipPage ? (
+                memberTier && (membershipPage === 'checkout' ? (
+                  <MembershipCheckout
+                    host={{ ...host, username: host.username || profileSlug }}
+                    data={membership}
+                    tier={memberTier}
+                    tierSlug={tierSlug}
+                    onReload={reloadMembership}
+                  />
+                ) : (
+                  <MembershipDetail
+                    key={memberTier.id}
+                    host={{ ...host, username: host.username || profileSlug }}
+                    data={membership}
+                    tier={memberTier}
+                    tierSlug={tierSlug}
+                    services={services}
+                  />
+                ))
+              ) : (
               <div className="hp-profile-grid">
                 {/* ── LEFT: Sticky 320px dark/light Profile Card (desktop) ── */}
                 <ProfileIdentityCard
@@ -1680,6 +1718,7 @@ const HostProfile = ({ tab = 'services' } = {}) => {
                   )}
                 </section>
               </div>
+              )}
             </div>
           </div>
 
