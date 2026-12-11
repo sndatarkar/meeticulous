@@ -45,7 +45,7 @@ async function hostExtras(ids) {
     supabaseAdmin.from('reviews').select('host_id, rating, comment, created_at').eq('direction', 'guest_to_host').eq('status', 'visible').in('host_id', ids).order('created_at', { ascending: false }),
     supabaseAdmin.from('services').select('host_id, title, slug, price, duration').eq('is_active', true).in('host_id', ids),
     supabaseAdmin.from('bookings').select('host_id, guest_id, guest_email, guest_phone').eq('status', 'completed').in('host_id', ids),
-    supabaseAdmin.from('profiles').select('id, created_at').in('id', ids),
+    supabaseAdmin.from('profiles').select('id, created_at, bio, tagline').in('id', ids),
   ]);
   const m = new Map(ids.map((id) => [id, { review_count: 0, service: null, quote: null, services_count: 0, completed_total: 0, customers: new Set(), tenure: null }]));
   for (const b of done || []) {
@@ -54,7 +54,14 @@ async function hostExtras(ids) {
     const k = guestKey(b);
     if (k) cur.customers.add(k);
   }
-  for (const p of profiles || []) if (m.has(p.id) && p.created_at) m.get(p.id).tenure = tenure(p.created_at);
+  for (const p of profiles || []) {
+    if (!m.has(p.id)) continue;
+    const cur = m.get(p.id);
+    if (p.created_at) cur.tenure = tenure(p.created_at);
+    // The host's own words for the card: bio, else tagline; one paragraph, trimmed.
+    const text = String(p.bio || p.tagline || '').replace(/\s+/g, ' ').trim();
+    cur.bio = text ? (text.length > 260 ? `${text.slice(0, 257).trim()}…` : text) : null;
+  }
   for (const r of reviews || []) {
     const cur = m.get(r.host_id);
     cur.review_count += 1;
@@ -97,7 +104,7 @@ async function build({ now = new Date() } = {}) {
       return {
         ...h, review_count: x.review_count || 0, service: x.service || null, from_price: x.service?.price || null, quote: x.quote || null,
         completed_total: x.completed_total || 0, customers: x.customers ? x.customers.size : 0,
-        services_count: x.services_count || 0, tenure: x.tenure || null,
+        services_count: x.services_count || 0, tenure: x.tenure || null, bio: x.bio || null,
       };
     });
     const seo = listSeo({

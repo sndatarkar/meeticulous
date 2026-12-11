@@ -82,7 +82,8 @@ function hostHtml(h) {
     ? `<p>Services start from ${h.service.price > 0 ? inr(h.service.price) : 'free'} · <a href="${esc(abs(`/${h.username}/${h.service.slug}`))}">Book now</a></p>`
     : '';
   const quote = h.quote ? `<blockquote><p>“${esc(h.quote)}”</p><footer>Verified guest review</footer></blockquote>` : '';
-  return `<li><h3><a href="${esc(abs(`/${h.username}`))}">${esc(h.name)}</a></h3><p>${bits}</p><p>${[
+  const bio = h.bio ? `<p>${esc(h.bio)}</p>` : '';
+  return `<li><h3><a href="${esc(abs(`/${h.username}`))}">${esc(h.name)}</a></h3><p>${bits}</p>${bio}<p>${[
     `${h.completed_total ?? h.bookings} completed bookings`,
     h.services_count != null ? `${h.services_count} listed services` : null,
     h.customers != null ? `${h.customers} total customers` : null,

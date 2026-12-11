@@ -54,16 +54,17 @@ function HostCard({ h, visit, i }) {
           </div>
         </div>
 
+        {h.bio && <p className="ls-bio">{h.bio}</p>}
+
         <dl className="ls-facts">
           <div><dt>Completed Bookings</dt><dd>{(h.completed_total ?? h.bookings).toLocaleString('en-IN')}</dd></div>
           {h.services_count != null && <div><dt>Listed Services</dt><dd>{h.services_count}</dd></div>}
           {h.customers != null && <div><dt>Total Customers</dt><dd>{h.customers.toLocaleString('en-IN')}</dd></div>}
           {h.tenure && <div><dt>On Meeticulous</dt><dd>{h.tenure}</dd></div>}
-          <div><dt>Karma</dt><dd>{h.karma.toLocaleString('en-IN')}</dd></div>
         </dl>
 
         <div className="ls-chips">
-          <span className="ls-chip">{h.level?.name}</span>
+          <span className="ls-chip">{h.level?.name} · {h.karma.toLocaleString('en-IN')} karma</span>
           {(h.badges || []).map((b) => (
             <span key={b.slug} className="ls-chip ls-chip--ink" title={b.name}>
               <Medallion badge={{ ...b, earned: true }} size={16} sparkles={0} /> {b.name}
@@ -87,8 +88,11 @@ function HostCard({ h, visit, i }) {
           </div>
           {top && (
             <div className="ls-book__actions">
-              <Link to={`/${h.username}`} className="mt-btn mt-btn--secondary mt-btn--s">View profile</Link>
-              <Link to={`/${h.username}/${s.slug}`} className="mt-btn mt-btn--s">Book {visit === 'appointment' ? 'an' : 'a'} {visit}</Link>
+              <Link to={`/${h.username}`} className="mt-btn mt-btn--secondary mt-btn--s ls-book__profile">View profile</Link>
+              <Link to={`/${h.username}/${s.slug}`} className="mt-btn mt-btn--s">
+                <span className="ls-wide">Book {visit === 'appointment' ? 'an' : 'a'} {visit}</span>
+                <span className="ls-narrow">Schedule it</span>
+              </Link>
             </div>
           )}
         </div>
