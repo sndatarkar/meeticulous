@@ -44,6 +44,25 @@ export default function MembershipDetail({ host, data, tier, tierSlug, services 
   const renews = held && mine?.current_period_end ? fmtDate(mine.current_period_end) : null;
   const heldBilling = mine?.billing_cadence === 'annual' ? 'Yearly' : 'Monthly';
 
+  const buy = held ? (
+    <>
+      {renews && <p className="mpass-buy-note">{mine.cancel_at_period_end ? 'Ends' : 'Renews'} {renews} · {heldBilling}</p>}
+      <Link to="/user/memberships" className="mpass-join">Manage membership</Link>
+    </>
+  ) : (
+    <>
+      <BillingToggle view={view} onChange={setBilling} small label={`${tier.name} billing`} />
+      <div className="mpass-buy-price">
+        <strong key={view.billing} className="mp-swap">{view.free ? 'Free' : view.label}</strong>
+        <span>{view.unit}</span>
+      </div>
+      <p className="mpass-buy-note">{billingNote(view)}</p>
+      <button type="button" className="mpass-join" onClick={checkout}>
+        Join {tier.name}
+      </button>
+    </>
+  );
+
   return (
     <>
     <div className="mp-enter">
@@ -55,12 +74,13 @@ export default function MembershipDetail({ host, data, tier, tierSlug, services 
         <b>{tier.name}</b>
       </Link>
 
-      <div className="mp-detail">
+      <div className="mp-detail mp-detail--solo">
         <div className="min-w-0">
           <div className="mp-hero">
-            {/* The full pass design, wide, at its own card ratio. */}
+            {/* The hero: one pass carrying everything — tier, host, benefits,
+                billing switch, price and Join. Centred on the page. */}
             <div className="mp-hero-pass">
-              <MemberPass view={pass} showPrice={false} showPerks byHost />
+              <MemberPass view={pass} showPrice={false} showPerks byHost buy={buy} />
             </div>
             <div>
               {/* The pass already shows the tier name; the page heading stays for
@@ -154,34 +174,6 @@ export default function MembershipDetail({ host, data, tier, tierSlug, services 
           </div>
         </div>
 
-        <aside className="mp-summary" aria-label={`${tier.name} plan`}>
-          {held ? (
-            <>
-              <dl className="mp-rows">
-                <div><dt>Status</dt><dd>{mine.status === 'past_due' ? 'Payment due' : 'Active'}</dd></div>
-                <div><dt>Billing</dt><dd>{view.free ? 'Free' : heldBilling}</dd></div>
-                {renews && <div><dt>{mine.cancel_at_period_end ? 'Ends' : 'Renews'}</dt><dd>{renews}</dd></div>}
-                {mine.pass_id && <div><dt>Pass ID</dt><dd>{mine.pass_id}</dd></div>}
-                {pass.seat && <div><dt>Seat</dt><dd>{pass.seat.replace('Seat ', '')}</dd></div>}
-              </dl>
-              <Link to="/user/memberships" className="mp-btn mp-btn--block mp-btn--outline">Manage membership</Link>
-            </>
-          ) : (
-            <>
-              <BillingToggle view={view} onChange={setBilling} label={`${tier.name} billing`} />
-              <div>
-                <div className="mp-price">
-                  <strong key={view.billing} className="mp-swap">{view.free ? 'Free' : view.label}</strong>
-                  <span>{view.unit}</span>
-                </div>
-                <p className="mp-note">{billingNote(view)}</p>
-              </div>
-              <button type="button" className="mp-btn mp-btn--block mp-btn--l" onClick={checkout}>
-                {view.free ? `Join ${tier.name} — free` : `Join ${tier.name} — ${view.short}`}
-              </button>
-            </>
-          )}
-        </aside>
       </div>
     </div>
 
