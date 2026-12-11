@@ -23,6 +23,9 @@ const { getMoney, getOverview, getAudience, getDemand } = require('../controller
 // Grow → Badges: the host's own badges + progress (badgeHostController).
 const badgeHost = require('../controllers/badgeHostController');
 router.get('/badges', requireHost, badgeHost.getMyBadges);
+// Grow → Karma (flag `karma`).
+router.get('/karma', requireHost, require('../controllers/karmaController').getMyKarma);
+router.put('/karma/leaderboard', requireHost, require('../controllers/karmaController').setMyListing);
 // Badges v2: verify a business email by 6-character code (never a login).
 // otpStore caps 3 sends/hour per address; this caps one host at 5 a day so the
 // route can't be used to spray codes at strangers' inboxes.

@@ -72,7 +72,8 @@ const SNAP = {
 
 describe('badgeEngine — rule evaluation', () => {
   test('all metric fields (14 PRD + 2 attribute) are supported', () => {
-    expect(METRIC_FIELDS).toHaveLength(25);
+    expect(METRIC_FIELDS).toHaveLength(23);
+    expect(METRIC_FIELDS).not.toContain('login_streak');
     expect(METRIC_FIELDS).toEqual(expect.arrayContaining(['has_google_identity', 'linkedin_verified', 'is_founding_member']));
     METRIC_FIELDS.forEach((f) => expect(SNAP).toHaveProperty(f));
   });

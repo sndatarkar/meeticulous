@@ -275,6 +275,7 @@ const createOrder = async (req, res) => {
 };
 
 const { isLoadTestMode } = require("../config/loadTestMode");
+const payoutEligibility = require("../services/payoutEligibility");
 // Razorpay signature gate. Bypassed ONLY under LOAD_TEST_MODE (off by default,
 // never trusted in production) so JMeter — which can't run a real client-side
 // checkout to produce a real signature — can exercise the verify path.
@@ -958,6 +959,10 @@ const createProductOrder = async (req, res) => {
 
     if (!product || !product.is_active) return res.status(404).json({ message: "Product not found" });
     if (product.price === 0) return res.status(400).json({ message: "This product is free" });
+    // Paid goods need the host's approved KYC (PAN) + GSTIN if registered (founder 2026-12-11).
+    if (!(await payoutEligibility.sellerReadiness(product.host_id)).ready) {
+      return res.status(403).json({ message: payoutEligibility.NOT_ACCEPTING_PAYMENTS, code: 'seller_not_ready' });
+    }
 
     // No platform fee on digital goods (pricing v2 §2.1 Change A) — the guest
     // pays exactly the listed price. platform_fee / platform_fee_gst still go in
@@ -1191,8 +1196,8 @@ const materializeProductPurchase = async ({ product, notes, orderId, paymentId, 
   const platformFee = Number(notes.platform_fee) || 0;
   const gstOnFee = Number(notes.platform_fee_gst) || 0;
 
-  // Actual Razorpay gateway fee+tax — VENDOR-borne for products (mirrors
-  // bookings). Razorpay's `fee` (paise) INCLUDES `tax`. Best-effort: a fetch
+  // Actual Razorpay gateway fee+tax — recorded; platform-borne since the all-in
+  // model (founder 2026-12-11). Razorpay's `fee` (paise) INCLUDES `tax`. Best-effort: a fetch
   // failure records 0 (the reconciler / a manual ADJUSTMENT can correct it) and
   // never blocks delivery of a captured purchase.
   let feeTotal = 0, tax = 0;
@@ -1217,9 +1222,11 @@ const materializeProductPurchase = async ({ product, notes, orderId, paymentId, 
   const commission = calculateCommission(price, commissionPct);
   const commissionGst = calculateCommissionGst(commission, { gstRate: notes.gst_rate });
   const commissionTaxable = calculateCommissionTaxable(commission, { gstRate: notes.gst_rate });
-  // Withholding is host-borne and comes off the payout, exactly as on bookings.
+  // Withholding is computed and recorded exactly as on bookings, but the sale is
+  // ALL-IN (founder 2026-12-11): the host gets price − commission and Meeticulous
+  // bears the gateway fee and the TDS/TCS out of its commission.
   const { tds, tcs } = await productWithholding(product.host_id, price);
-  const vendorAmount = calculateVendorPayout(price, commission, gatewayTotal, tds, tcs);
+  const vendorAmount = calculateVendorPayout(price, commission);
 
   const baseRow = {
     product_id: product.id, host_id: product.host_id,
@@ -1253,8 +1260,7 @@ const materializeProductPurchase = async ({ product, notes, orderId, paymentId, 
     buyer_gstin: notes.buyer_gstin || null,
   };
   // v3.249 withholding snapshot. Its own fallback tier: until v3.249 is applied the
-  // row keeps the v3.37/v3.231 money snapshot (vendor_amount stays net of the
-  // withholding the ledger books) instead of dropping to baseRow.
+  // row keeps the v3.37/v3.231 money snapshot instead of dropping to baseRow.
   const withheldRow = { ...fullRow, tds_amount: tds, tcs_amount: tcs };
 
   const insertRow = (body) =>
