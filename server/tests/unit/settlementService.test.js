@@ -250,3 +250,77 @@ test('a failed page surfaces as an error, never a partial balance', async () => 
   supabaseAdmin.from.mockImplementation(() => chain({ data: null, error: { message: 'boom' } }));
   await expect(computeSettlementBalance('h1', 7, NOW)).rejects.toThrow('bookings query failed: boom');
 });
+
+// ── Digital product earnings (startup audit F-03): paid product sales are owed to
+// the host through the same manual payout rail. Delivered instantly, so they
+// mature clearingDays after the sale (the refund/chargeback window).
+const mockWithProducts = (bookings, payouts, products) => {
+  supabaseAdmin.from.mockImplementation((t) => {
+    if (t === 'bookings') return chain({ data: bookings });
+    if (t === 'payout_requests') return chain({ data: payouts });
+    if (t === 'product_purchases') return chain({ data: products });
+    return chain({ data: [] });
+  });
+};
+
+test('paid product sale older than the clearing window is available', async () => {
+  mockWithProducts([], [], [{ vendor_amount: 400, payment_status: 'paid', created_at: daysAgo(10) }]);
+  const b = await computeSettlementBalance('h1', 7, NOW);
+  expect(b.available).toBe(400);
+  expect(b.lifetimeEarned).toBe(400);
+});
+
+test('recent product sale is clearing, not available', async () => {
+  mockWithProducts([], [], [{ vendor_amount: 250, payment_status: 'paid', created_at: daysAgo(2) }]);
+  const b = await computeSettlementBalance('h1', 7, NOW);
+  expect(b.available).toBe(0);
+  expect(b.clearing).toBe(250);
+});
+
+test('refunded and unpaid product rows are never owed', async () => {
+  mockWithProducts([], [], [
+    { vendor_amount: 999, payment_status: 'refunded', created_at: daysAgo(30) },
+    { vendor_amount: 888, payment_status: 'unpaid', created_at: daysAgo(30) },
+  ]);
+  const b = await computeSettlementBalance('h1', 7, NOW);
+  expect(b.available).toBe(0);
+  expect(b.clearing).toBe(0);
+  expect(b.lifetimeEarned).toBe(0);
+});
+
+test('payouts are netted against booking + product earnings together', async () => {
+  mockWithProducts(
+    [{ vendor_amount: 500, settlement_status: 'eligible_for_settlement', completed_at: daysAgo(10), payment_status: 'paid' }],
+    [{ amount: 600, status: 'paid' }],
+    [{ vendor_amount: 300, payment_status: 'paid', created_at: daysAgo(10) }],
+  );
+  const b = await computeSettlementBalance('h1', 7, NOW);
+  expect(b.available).toBe(200);
+  expect(b.paidOut).toBe(600);
+});
+
+test('batch balances include each host\'s product earnings', async () => {
+  mockWithProducts(
+    [{ host_id: 'h1', vendor_amount: 100, settlement_status: 'eligible_for_settlement', completed_at: daysAgo(10), payment_status: 'paid' }],
+    [],
+    [
+      { host_id: 'h1', vendor_amount: 50, payment_status: 'paid', created_at: daysAgo(10) },
+      { host_id: 'h2', vendor_amount: 70, payment_status: 'paid', created_at: daysAgo(1) },
+      { host_id: 'h2', vendor_amount: 90, payment_status: 'refunded', created_at: daysAgo(10) },
+    ],
+  );
+  const all = await computeAllSettlementBalances(7, NOW);
+  expect(all.get('h1').available).toBe(150);
+  expect(all.get('h2').clearing).toBe(70);
+  expect(all.get('h2').available).toBe(0);
+});
+
+test('a product read failure fails soft: booking balance still returned', async () => {
+  supabaseAdmin.from.mockImplementation((t) => {
+    if (t === 'bookings') return chain({ data: [{ vendor_amount: 500, settlement_status: 'eligible_for_settlement', completed_at: daysAgo(10), payment_status: 'paid' }] });
+    if (t === 'product_purchases') return chain({ data: null, error: { message: 'column does not exist' } });
+    return chain({ data: [] });
+  });
+  const b = await computeSettlementBalance('h1', 7, NOW);
+  expect(b.available).toBe(500);
+});

@@ -1038,6 +1038,31 @@ const createRescheduleFeeOrder = async (req, res) => {
   }
 };
 
+// A refund on a product payment: drop a FULLY refunded sale from the host's
+// payout balance (settlementService only counts payment_status 'paid'). Returns
+// a line for the admin alert, or null when the payment is not a product sale.
+// Never throws — the webhook must still ack and alert.
+const markProductRefunded = async (paymentId, refundPaise) => {
+  try {
+    const { data: pp } = await supabaseAdmin.from("product_purchases")
+      .select("id, customer_total, amount_paid, payment_status")
+      .eq("razorpay_payment_id", paymentId).maybeSingle();
+    if (!pp) return null;
+    const totalPaise = Math.round((Number(pp.customer_total ?? pp.amount_paid) || 0) * 100);
+    if (Number(refundPaise) < totalPaise) {
+      return `Product purchase ${pp.id}: partial refund — still counted in the host's payout balance; adjust by hand.`;
+    }
+    if (pp.payment_status === 'paid') {
+      const { error } = await supabaseAdmin.from("product_purchases")
+        .update({ payment_status: 'refunded' }).eq("id", pp.id).eq("payment_status", "paid");
+      if (error) return `Product purchase ${pp.id}: could NOT mark refunded (${error.message}) — remove it from the host's payout by hand.`;
+    }
+    return `Product purchase ${pp.id}: marked refunded, removed from the host's payout balance.`;
+  } catch (e) {
+    return `Product refund lookup failed (${e.message}) — check the host's payout balance by hand.`;
+  }
+};
+
 // Materialize a paid product purchase from a verified Razorpay order. Idempotent
 // on razorpay_order_id so verify-product and the webhook can both run without
 // double-issuing. `notes` is the order's notes (buyer + price snapshot, set at
@@ -1520,6 +1545,12 @@ const handleWebhook = async (req, res) => {
         // subscription/product refund) → the money still left; a human must book
         // it. Alert rather than silently drop it.
         if (!r.posted) {
+          // Startup audit F-03: product sales count toward the host's payout
+          // balance, so a FULLY refunded one must leave it. A partial refund is
+          // left payable for an admin to adjust (we never guess the split).
+          const productNote = r.reason === 'no_booking_for_payment'
+            ? await markProductRefunded(refund.payment_id, refund.amount)
+            : null;
           adminAlert({
             key: `refund_unposted:${refund.id}`,
             subject: `Refund not auto-recorded (${refund.id})`,
@@ -1528,6 +1559,7 @@ const handleWebhook = async (req, res) => {
               `Amount: ₹${(Number(refund.amount || 0) / 100).toFixed(2)}`,
               `Reason: ${r.reason || 'unknown'}`,
               `Money HAS left the Razorpay balance — record it manually in the ledger.`,
+              ...(productNote ? [productNote] : []),
             ],
           });
         }
