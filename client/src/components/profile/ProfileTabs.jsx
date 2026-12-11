@@ -6,9 +6,9 @@ import { Fragment, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { startMembershipJoin } from '../../utils/membershipCheckout';
-import { billingView } from '../../utils/membershipPricing';
+import { billingView, formatInr } from '../../utils/membershipPricing';
 import { ArrowRight } from 'lucide-react';
-import { BillingToggle, PerkList, billingNote } from './MembershipUi';
+import { BillingToggle, PerkList } from './MembershipUi';
 import PassArt from '../membership/PassArt';
 import Odometer from '../membership/Odometer';
 import { STAMP_ICONS } from '../../utils/braille';
@@ -35,6 +35,15 @@ import {
   RatingPill,
   formatInrPrice,
 } from './ProfileIcons';
+
+// Card note under the switch: only the yearly deal, nothing about cards or AutoPay.
+function cardNote(view) {
+  if (view.free || !view.hasYearly) return null;
+  const save = view.savingsInr > 0 ? ` · save ${formatInr(view.savingsInr)}` : '';
+  return view.billing === 'yearly'
+    ? `Billed yearly ${view.label}${save}`
+    : view.savingsInr > 0 ? `Save ${formatInr(view.savingsInr)} a year on yearly` : null;
+}
 
 // Stamp Club band: a few of the pass's two stamps scattered across the band,
 // cut off by its top and bottom edges at different depths (decorative).
@@ -483,8 +492,9 @@ export const ProfileMembership = ({ data, onReload }) => {
                     {full && <span className="mp-tag">Full</span>}
                   </h3>
                   <div className="mp-lip-price">
-                    <strong><Odometer value={view.free ? 'Free' : view.label} /></strong>
-                    <span>{view.unit}</span>
+                    {/* Always the monthly rate; on yearly that is the yearly price ÷ 12. */}
+                    <strong><Odometer value={view.free ? 'Free' : formatInr(view.perMonth)} /></strong>
+                    <span>{view.free ? view.unit : '/ month'}</span>
                   </div>
                 </div>
 
@@ -509,7 +519,7 @@ export const ProfileMembership = ({ data, onReload }) => {
                   <div className="mp-side">
                     <div className="mp-side-billing">
                       <BillingToggle view={view} onChange={setBilling} label={`${t.name} billing`} />
-                      <p className="mp-note">{billingNote(view)}</p>
+                      {cardNote(view) && <p className="mp-note">{cardNote(view)}</p>}
                     </div>
                     {current ? (
                       <>
