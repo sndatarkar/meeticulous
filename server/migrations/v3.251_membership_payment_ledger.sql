@@ -38,9 +38,11 @@ BEGIN
   SELECT array_agg(m[1]) INTO vals FROM regexp_matches(def, '''([A-Z_]+)''', 'g') AS m;
   vals := vals || 'MEMBERSHIP_PAYMENT'::text;
   ALTER TABLE public.journal_entries DROP CONSTRAINT journal_entries_source_type_check;
+  -- ARRAY['A','B'] form (not a '{A,B}' literal) so the next append-if-missing
+  -- block's regexp can read the list back.
   EXECUTE format(
-    'ALTER TABLE public.journal_entries ADD CONSTRAINT journal_entries_source_type_check CHECK (source_type = ANY (%L::text[]))',
-    vals);
+    'ALTER TABLE public.journal_entries ADD CONSTRAINT journal_entries_source_type_check CHECK (source_type = ANY (ARRAY[%s]))',
+    (SELECT string_agg(quote_literal(v), ', ') FROM unnest(vals) AS v));
 END $$;
 
 -- Verify: the constraint lists MEMBERSHIP_PAYMENT.
