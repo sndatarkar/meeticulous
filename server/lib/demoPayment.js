@@ -7,4 +7,11 @@
  */
 const isDemoPayment = (paymentId) => typeof paymentId === 'string' && paymentId.startsWith('pay_demo');
 
-module.exports = { isDemoPayment };
+// Seeded rows that never got a payment id (unpaid / refunded demo bookings) are
+// recognisable by the seed buyer domain. Used to keep admin KPIs to real activity.
+const DEMO_EMAIL_DOMAIN = '@demo.meeticulous.test';
+const isDemoRow = (r) => !!r && (isDemoPayment(r.razorpay_payment_id)
+  || [r.guest_email, r.buyer_email].some((e) => typeof e === 'string' && e.toLowerCase().endsWith(DEMO_EMAIL_DOMAIN)));
+const realRows = (rows) => (rows || []).filter((r) => !isDemoRow(r));
+
+module.exports = { isDemoPayment, isDemoRow, realRows };

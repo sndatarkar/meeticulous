@@ -355,3 +355,45 @@ test('batch balances skip demo money too', async () => {
   expect(all.get('h1')?.available || 0).toBe(0);
   expect(all.get('h1')?.lifetimeEarned || 0).toBe(0);
 });
+
+// Courses and memberships (startup audit F-03): same rail as products.
+const mockAll = ({ bookings = [], payouts = [], products = [], courses = [], members = [] }) => {
+  supabaseAdmin.from.mockImplementation((t) => chain({ data: ({
+    bookings, payout_requests: payouts, product_purchases: products,
+    course_purchases: courses, membership_charges: members,
+  })[t] || [] }));
+};
+
+test('paid course sales with a vendor_amount are owed; rows without one (pre-v3.246) are not', async () => {
+  mockAll({ courses: [
+    { vendor_amount: 800, payment_status: 'paid', created_at: daysAgo(10), razorpay_payment_id: 'pay_c1' },
+    { vendor_amount: null, payment_status: 'paid', created_at: daysAgo(10), razorpay_payment_id: 'pay_c2' },
+    { vendor_amount: 100, payment_status: 'paid', created_at: daysAgo(1), razorpay_payment_id: 'pay_c3' },
+    { vendor_amount: 900, payment_status: 'paid', created_at: daysAgo(10), razorpay_payment_id: 'pay_demo_c' },
+  ] });
+  const b = await computeSettlementBalance('h1', 7, NOW);
+  expect(b.available).toBe(800);
+  expect(b.clearing).toBe(100);
+});
+
+test('membership charges mature on paid_at; cancelled / moving ones are skipped', async () => {
+  mockAll({ members: [
+    { vendor_amount: 300, payment_status: 'paid', paid_at: daysAgo(10), settlement_status: 'pending_completion', transfer_status: null },
+    { vendor_amount: 50, payment_status: 'paid', paid_at: daysAgo(2), settlement_status: 'pending_completion', transfer_status: null },
+    { vendor_amount: 999, payment_status: 'paid', paid_at: daysAgo(10), settlement_status: 'cancelled', transfer_status: null },
+    { vendor_amount: 777, payment_status: 'paid', paid_at: daysAgo(10), settlement_status: 'pending_completion', transfer_status: 'processed' },
+  ] });
+  const b = await computeSettlementBalance('h1', 7, NOW);
+  expect(b.available).toBe(300);
+  expect(b.clearing).toBe(50);
+});
+
+test('batch balances include course and membership earnings per host', async () => {
+  mockAll({
+    courses: [{ host_id: 'h1', vendor_amount: 800, payment_status: 'paid', created_at: daysAgo(10) }],
+    members: [{ host_id: 'h2', vendor_amount: 300, payment_status: 'paid', paid_at: daysAgo(10), settlement_status: 'pending_completion' }],
+  });
+  const all = await computeAllSettlementBalances(7, NOW);
+  expect(all.get('h1').available).toBe(800);
+  expect(all.get('h2').available).toBe(300);
+});

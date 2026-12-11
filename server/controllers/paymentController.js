@@ -1038,28 +1038,72 @@ const createRescheduleFeeOrder = async (req, res) => {
   }
 };
 
-// A refund on a product payment: drop a FULLY refunded sale from the host's
-// payout balance (settlementService only counts payment_status 'paid'). Returns
-// a line for the admin alert, or null when the payment is not a product sale.
-// Never throws — the webhook must still ack and alert.
-const markProductRefunded = async (paymentId, refundPaise) => {
-  try {
-    const { data: pp } = await supabaseAdmin.from("product_purchases")
-      .select("id, customer_total, amount_paid, payment_status")
-      .eq("razorpay_payment_id", paymentId).maybeSingle();
-    if (!pp) return null;
-    const totalPaise = Math.round((Number(pp.customer_total ?? pp.amount_paid) || 0) * 100);
-    if (Number(refundPaise) < totalPaise) {
-      return `Product purchase ${pp.id}: partial refund — still counted in the host's payout balance; adjust by hand.`;
+// A refund on a product / course / membership payment: drop a FULLY refunded
+// sale from the host's payout balance (settlementService only counts
+// payment_status 'paid'). Returns a line for the admin alert, or null when the
+// payment is none of these. Never throws — the webhook must still ack and alert.
+const REFUNDABLE_SALES = [
+  { table: "product_purchases",  label: "Product purchase",  total: (r) => r.customer_total ?? r.amount_paid },
+  { table: "course_purchases",   label: "Course purchase",   total: (r) => r.amount_paid },
+  { table: "membership_charges", label: "Membership charge", total: (r) => r.customer_total },
+];
+const markPurchaseRefunded = async (paymentId, refundPaise) => {
+  for (const src of REFUNDABLE_SALES) {
+    try {
+      const { data: pp } = await supabaseAdmin.from(src.table)
+        .select("*").eq("razorpay_payment_id", paymentId).maybeSingle();
+      if (!pp) continue;
+      const totalPaise = Math.round((Number(src.total(pp)) || 0) * 100);
+      if (Number(refundPaise) < totalPaise) {
+        return `${src.label} ${pp.id}: partial refund — still counted in the host's payout balance; adjust by hand.`;
+      }
+      if (pp.payment_status === 'paid') {
+        const { error } = await supabaseAdmin.from(src.table)
+          .update({ payment_status: 'refunded' }).eq("id", pp.id).eq("payment_status", "paid");
+        if (error) return `${src.label} ${pp.id}: could NOT mark refunded (${error.message}) — remove it from the host's payout by hand.`;
+      }
+      return `${src.label} ${pp.id}: marked refunded, removed from the host's payout balance.`;
+    } catch (e) {
+      return `${src.label} refund lookup failed (${e.message}) — check the host's payout balance by hand.`;
     }
-    if (pp.payment_status === 'paid') {
-      const { error } = await supabaseAdmin.from("product_purchases")
-        .update({ payment_status: 'refunded' }).eq("id", pp.id).eq("payment_status", "paid");
-      if (error) return `Product purchase ${pp.id}: could NOT mark refunded (${error.message}) — remove it from the host's payout by hand.`;
+  }
+  return null;
+};
+
+// A dispute on a product / course / membership payment. Those sales count in
+// the host's payout balance, so stop them being withdrawn while Razorpay holds
+// a chargeback: a membership charge has a settlement_status to freeze; products
+// and courses do not, so admins are told to hold the payout by hand. Always
+// alerts. Never throws.
+const holdDisputedSale = async (paymentId, dispute, eventName) => {
+  for (const src of REFUNDABLE_SALES) {
+    try {
+      const { data: row } = await supabaseAdmin.from(src.table)
+        .select("*").eq("razorpay_payment_id", paymentId).maybeSingle();
+      if (!row) continue;
+      let action;
+      if (src.table === "membership_charges") {
+        const { error } = await supabaseAdmin.from(src.table)
+          .update({ settlement_status: "not_eligible" }).eq("id", row.id);
+        action = error
+          ? `could NOT freeze (${error.message}) — do not pay it out`
+          : "frozen (settlement not_eligible) — set it back by hand if the dispute is won";
+      } else {
+        action = "still counted in the host's payout balance — do not pay it out until resolved";
+      }
+      adminAlert({
+        key: `sale_dispute:${dispute.id}`,
+        subject: `Dispute on a ${src.label.toLowerCase()} (${dispute.id})`,
+        lines: [
+          `Dispute: ${dispute.id} (${eventName}) for payment ${paymentId}`,
+          `Reason: ${dispute.reason_code || 'unknown'}`,
+          `${src.label} ${row.id}: ${action}.`,
+        ],
+      });
+      return;
+    } catch (e) {
+      securityLog('WEBHOOK_SALE_DISPUTE_ERROR', { paymentId, table: src.table, error: e.message });
     }
-    return `Product purchase ${pp.id}: marked refunded, removed from the host's payout balance.`;
-  } catch (e) {
-    return `Product refund lookup failed (${e.message}) — check the host's payout balance by hand.`;
   }
 };
 
@@ -1511,6 +1555,8 @@ const handleWebhook = async (req, res) => {
               reason: `Razorpay dispute ${dispute.id} — ${dispute.reason_code || event.event}`,
               payoutAction: r.ok ? 'reversed' : 'none',
             });
+          } else {
+            await holdDisputedSale(disputedPaymentId, dispute, event.event);
           }
         }
       }
@@ -1545,11 +1591,11 @@ const handleWebhook = async (req, res) => {
         // subscription/product refund) → the money still left; a human must book
         // it. Alert rather than silently drop it.
         if (!r.posted) {
-          // Startup audit F-03: product sales count toward the host's payout
-          // balance, so a FULLY refunded one must leave it. A partial refund is
+          // Startup audit F-03: product / course / membership sales count toward
+          // the host's payout balance, so a FULLY refunded one must leave it. A partial refund is
           // left payable for an admin to adjust (we never guess the split).
           const productNote = r.reason === 'no_booking_for_payment'
-            ? await markProductRefunded(refund.payment_id, refund.amount)
+            ? await markPurchaseRefunded(refund.payment_id, refund.amount)
             : null;
           adminAlert({
             key: `refund_unposted:${refund.id}`,
