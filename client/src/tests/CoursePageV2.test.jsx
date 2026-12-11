@@ -94,6 +94,20 @@ test('nav pills and sections share one order; access steps are an ordered list',
   expect(container.querySelector('#access ol.cd-steps li')).toBeTruthy();
 });
 
+test('clicking a pill keeps it active and centres it in the pill row', async () => {
+  window.scrollTo = vi.fn();
+  const rowScroll = vi.fn();
+  const { container } = renderAt(course());
+  await ready();
+  const nav = container.querySelector('.sd-section-nav');
+  nav.scrollTo = rowScroll;
+  const pill = container.querySelector('.sd-section-nav a[href="#faq"]');
+  fireEvent.click(pill);
+  expect(pill.getAttribute('aria-current')).toBe('true');
+  expect(window.scrollTo).toHaveBeenCalled();
+  await waitFor(() => expect(rowScroll).toHaveBeenCalledWith(expect.objectContaining({ left: expect.any(Number) })));
+});
+
 test('host section uses the service-page host card with course facts', async () => {
   const { container } = renderAt(course());
   await ready();
