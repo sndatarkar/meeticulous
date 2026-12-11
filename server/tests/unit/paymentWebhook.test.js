@@ -23,11 +23,22 @@ const mockInserts = [];
 let mockBookingRow = null;
 let mockProductRow = null;
 const mockProductUpdates = [];
+const mockSaleRows = {};
 jest.mock('../../config/supabase', () => ({
   supabaseAdmin: {
     from: jest.fn((table) => {
       if (table === 'webhook_events') {
         return { insert: jest.fn((row) => { mockInserts.push(row); return Promise.resolve({ error: null }); }) };
+      }
+      if (table === 'course_purchases' || table === 'membership_charges') {
+        const row = mockSaleRows[table] || null;
+        const c = {
+          select: jest.fn(() => c), eq: jest.fn(() => c),
+          maybeSingle: jest.fn().mockResolvedValue({ data: row, error: null }),
+          update: jest.fn((patch) => { mockProductUpdates.push({ table, ...patch }); return c; }),
+          then: (resolve) => resolve({ error: null }),
+        };
+        return c;
       }
       if (table === 'product_purchases') {
         const c = {
@@ -211,5 +222,47 @@ describe('refund.processed for a digital product', () => {
     mockProductRow = null;
     await handleWebhook(mkReq(refundEvt(49900)), mkRes());
     expect(mockProductUpdates).toEqual([]);
+  });
+});
+
+test('full refund of a course sale marks it refunded (falls through product lookup)', async () => {
+  mockProductUpdates.length = 0;
+  mockProductRow = null;
+  mockSaleRows.course_purchases = { id: 'cp1', amount_paid: 999, payment_status: 'paid' };
+  recordBookingRefund.mockResolvedValueOnce({ posted: false, transferReversed: false, reason: 'no_booking_for_payment' });
+  await handleWebhook(mkReq({ event: 'refund.processed', payload: { refund: { entity: { id: 'rfnd_c', payment_id: 'pay_c', amount: 99900 } } } }), mkRes());
+  expect(mockProductUpdates).toEqual([{ table: 'course_purchases', payment_status: 'refunded' }]);
+  delete mockSaleRows.course_purchases;
+});
+
+// Disputes on non-booking sales: the money they credit to the host's payout
+// balance must not be withdrawable while Razorpay holds a chargeback on it.
+describe('dispute on a product / course / membership payment', () => {
+  const disputeEvt = (ev) => ({ event: ev, payload: { dispute: { entity: { id: 'disp_1', payment_id: 'pay_s', reason_code: 'fraud' } } } });
+  beforeEach(() => { mockProductUpdates.length = 0; mockBookingRow = null; mockProductRow = null; });
+  afterEach(() => { delete mockSaleRows.membership_charges; delete mockSaleRows.course_purchases; });
+
+  test('membership charge is frozen (settlement not_eligible) and admins are alerted', async () => {
+    mockSaleRows.membership_charges = { id: 'mc1', payment_status: 'paid', settlement_status: 'pending_completion' };
+    await handleWebhook(mkReq(disputeEvt('payment.dispute.created')), mkRes());
+    expect(mockProductUpdates).toEqual([{ table: 'membership_charges', settlement_status: 'not_eligible' }]);
+    expect(adminAlert).toHaveBeenCalledWith(expect.objectContaining({ key: 'sale_dispute:disp_1' }));
+  });
+
+  test('course sale (no freeze column) is alerted for manual hold', async () => {
+    mockSaleRows.course_purchases = { id: 'cp1', payment_status: 'paid' };
+    await handleWebhook(mkReq(disputeEvt('payment.dispute.created')), mkRes());
+    expect(mockProductUpdates).toEqual([]);
+    const lines = adminAlert.mock.calls.at(-1)[0].lines.join('\n');
+    expect(lines).toMatch(/Course purchase cp1/);
+    expect(lines).toMatch(/do not pay/i);
+  });
+
+  test('a won dispute changes nothing', async () => {
+    mockSaleRows.membership_charges = { id: 'mc1', payment_status: 'paid' };
+    adminAlert.mockClear();
+    await handleWebhook(mkReq(disputeEvt('payment.dispute.won')), mkRes());
+    expect(mockProductUpdates).toEqual([]);
+    expect(adminAlert).not.toHaveBeenCalled();
   });
 });
