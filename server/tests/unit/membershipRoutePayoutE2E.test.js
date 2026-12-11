@@ -76,7 +76,7 @@ jest.mock('axios', () => {
 const mockDb = { tables: {}, journal: [], missingCols: new Set(), seq: 0 };
 const mockLedgerSourceTypes = new Set(['ORDER_PAYMENT', 'SUBSCRIPTION_PAYMENT', 'PRODUCT_PAYMENT', 'COURSE_PAYMENT',
   'MEMBERSHIP_PAYMENT', 'SETTLEMENT', 'REFUND', 'ADJUSTMENT', 'REVERSAL', 'BANK_TRANSFER', 'BACKFILL',
-  'BACKFILL_SETTLEMENT', 'RESCHEDULE_FEE']); // the CHECK list after v3.249
+  'BACKFILL_SETTLEMENT', 'RESCHEDULE_FEE']); // the CHECK list after v3.251
 jest.mock('../../config/supabase', () => {
   const missing = (cols) => cols.find((c) => mockDb.missingCols.has(c));
   const colErr = (c) => ({ code: '42703', message: `column membership_charges.${c} does not exist` });
@@ -320,7 +320,7 @@ describe('happy path: charge → ledger → held transfer → release → settle
   });
 });
 
-test('v3.249 not applied: release defers SETTLEMENT; the ledger reconciler posts both legs once it is', async () => {
+test('v3.251 not applied: release defers SETTLEMENT; the ledger reconciler posts both legs once it is', async () => {
   mockLedgerSourceTypes.delete('MEMBERSHIP_PAYMENT');
   try {
     await subscriptionCharge();

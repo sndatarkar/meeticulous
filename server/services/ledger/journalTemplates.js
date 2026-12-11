@@ -165,8 +165,11 @@ function productPaymentEntry(snapshot) {
   const platformFeeGst = round2(Number(snapshot.platform_fee_gst || 0));
   const gatewayTotal = round2(Number(snapshot.razorpay_fee_actual || 0) + Number(snapshot.razorpay_tax_actual || 0));
   const customerTotal = round2(snapshot.customer_total != null ? snapshot.customer_total : price + platformFee + platformFeeGst);
+  // Statutory withholding collected from the host (194-O TDS, §52 TCS), as on bookings.
+  const tds = round2(Number(snapshot.tds_amount || 0));
+  const tcs = round2(Number(snapshot.tcs_amount || 0));
   const vendorAmount = round2(snapshot.vendor_amount != null ? snapshot.vendor_amount
-    : price - Number(snapshot.commission_applied || 0) - gatewayTotal);
+    : price - Number(snapshot.commission_applied || 0) - gatewayTotal - tds - tcs);
 
   const lines = [
     line(ACCOUNTS.RAZORPAY_RECEIVABLE, 'debit', customerTotal, tags),
@@ -184,6 +187,8 @@ function productPaymentEntry(snapshot) {
   }
   const totalGst = round2(commissionGst + platformFeeGst);
   if (totalGst > 0) lines.push(line(ACCOUNTS.GST_PAYABLE, 'credit', totalGst, tags));
+  if (tds > 0) lines.push(line(ACCOUNTS.TDS_PAYABLE, 'credit', tds, tags));   // 194-O income-tax
+  if (tcs > 0) lines.push(line(ACCOUNTS.TCS_PAYABLE, 'credit', tcs, tags));   // §52 GST-TCS
   if (gatewayTotal > 0) {
     // Gateway deducts its fee from the remittance (relieve receivable)…
     lines.push(line(ACCOUNTS.RZP_CHARGES_ORDERS, 'debit', gatewayTotal, tags));

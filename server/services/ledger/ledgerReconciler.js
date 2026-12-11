@@ -136,6 +136,7 @@ async function reconcile() {
     if (pErr) throw new Error(`reconciler product scan failed: ${pErr.message}`);
 
     const missingProducts = await missingSourceIds('PRODUCT_PAYMENT', (products || []).map((p) => p.id));
+    const unbookedProducts = new Set();
     for (const p of products || []) {
       if (!missingProducts.has(p.id)) continue;
       try {
@@ -150,14 +151,17 @@ async function reconcile() {
             razorpay_fee_actual: p.razorpay_fee_actual, razorpay_tax_actual: p.razorpay_tax_actual,
             commission_applied: p.commission_applied, commission_gst: p.commission_gst,
             commission_taxable: p.commission_taxable,
+            tds_amount: p.tds_amount, tcs_amount: p.tcs_amount, // v3.249 (absent → 0)
           }),
         });
-        if (id) reposted += 1;
+        if (id) reposted += 1; else unbookedProducts.add(p.id);
       } catch (err) {
+        unbookedProducts.add(p.id);
         console.error(`Reconciler skipped product purchase ${p.id}:`, err.message);
         captureException(err, { job: 'ledger-reconcile', productPurchaseId: p.id });
       }
     }
+    reposted += await settleReleased('product', (products || []).filter((p) => !unbookedProducts.has(p.id)));
   } catch (err) {
     console.error('Reconciler product scan skipped:', err.message);
     captureException(err, { job: 'ledger-reconcile', phase: 'product-scan' });
@@ -175,7 +179,7 @@ async function reconcile() {
 
   // ── Paid membership charges without a MEMBERSHIP_PAYMENT entry, and their
   // deferred Route release (SETTLEMENT). Own try/catch: a DB without the
-  // MEMBERSHIP_PAYMENT source type (v3.249) must not abort the run.
+  // MEMBERSHIP_PAYMENT source type (v3.251) must not abort the run.
   try {
     reposted += await reconcileMemberships();
   } catch (err) {
@@ -218,30 +222,32 @@ async function reconcileCourses() {
     }
   }
 
-  return reposted + await postDeferredSettlements(rows, unbooked, 'course');
+  reposted += await settleReleased('course', rows.filter((c) => !unbooked.has(c.id)));
+  return reposted;
 }
 
-// Released on Route, so the host's payable left: relieve it (SETTLEMENT) — but only
-// once the row's capture credit is on the books (never debit payables that were not
-// credited). routeAutoPayoutService defers exactly these when the capture entry was
-// missing at release.
-async function postDeferredSettlements(rows, unbooked, label) {
+// Released on Route, so the host's payable left: relieve it with the SETTLEMENT that
+// routeAutoPayoutService deferred — but only for rows whose capture credit is on the
+// books (callers pass those only: never debit payables that were not credited).
+// Demo money never moved. Idempotent via missingSourceIds.
+async function settleReleased(label, rows) {
   let reposted = 0;
-  const released = rows.filter((c) => c.transfer_status === 'processed' && Number(c.vendor_amount) > 0 && !unbooked.has(c.id));
-  const unsettled = await missingSourceIds('SETTLEMENT', released.map((c) => c.id));
-  for (const c of released) {
-    if (!unsettled.has(c.id)) continue;
+  const released = rows.filter((r) => r.transfer_status === 'processed' && Number(r.vendor_amount) > 0
+    && !isDemoPayment(r.razorpay_payment_id));
+  const unsettled = await missingSourceIds('SETTLEMENT', released.map((r) => r.id));
+  for (const r of released) {
+    if (!unsettled.has(r.id)) continue;
     try {
       const id = await postSafe({
         sourceType: 'SETTLEMENT',
-        sourceId: c.id,
-        journalDate: (c.transfer_released_at || '').slice(0, 10) || null,
-        template: payoutEntry({ host_id: c.host_id, amount: Number(c.vendor_amount), reference: c.razorpay_transfer_id }),
+        sourceId: r.id,
+        journalDate: (r.transfer_released_at || '').slice(0, 10) || null,
+        template: payoutEntry({ host_id: r.host_id, amount: Number(r.vendor_amount), reference: r.razorpay_transfer_id }),
       });
       if (id) reposted += 1;
     } catch (err) {
-      console.error(`Reconciler skipped ${label} settlement ${c.id}:`, err.message);
-      captureException(err, { job: 'ledger-reconcile', sourceId: c.id, source: label, phase: 'settlement' });
+      console.error(`Reconciler skipped ${label} settlement ${r.id}:`, err.message);
+      captureException(err, { job: 'ledger-reconcile', [`${label}PurchaseId`]: r.id, phase: 'settlement' });
     }
   }
   return reposted;
@@ -277,7 +283,8 @@ async function reconcileMemberships() {
       captureException(err, { job: 'ledger-reconcile', membershipChargeId: c.id });
     }
   }
-  return reposted + await postDeferredSettlements(rows, unbooked, 'membership');
+  reposted += await settleReleased('membership', rows.filter((c) => !unbooked.has(c.id)));
+  return reposted;
 }
 
 module.exports = { reconcile, orderSnapshotFromBooking };

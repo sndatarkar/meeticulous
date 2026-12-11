@@ -7,7 +7,7 @@ const { securityLog, auditLog } = require("../utils/logger");
 const sendEmail = require("../utils/sendEmail");
 const { adminAlert } = require("../utils/adminAlert");
 const NotificationEngine = require("../services/notificationEngine");
-const { computeBreakdown, calculateVendorPayout, calculatePlatformFee, calculateCommission, calculateCommissionGst, calculateCommissionTaxable, computeSubscriptionBreakdown, resolveBookingServicePrice, round2 } = require("../lib/pricingEngine");
+const { computeBreakdown, calculateVendorPayout, calculatePlatformFee, calculateCommission, calculateCommissionGst, calculateCommissionTaxable, calculateTds, calculateTcs, resolveWithholding, computeSubscriptionBreakdown, resolveBookingServicePrice, round2 } = require("../lib/pricingEngine");
 const planService = require("../services/planService");
 const foundingSpots = require("../services/foundingSpots");
 const platformConfig = require("../services/platformConfig");
@@ -1122,6 +1122,36 @@ const holdDisputedSale = async (paymentId, dispute, eventName, reversed = null) 
   }
 };
 
+// TDS (194-O) + TCS (§52) on a product sale, from the SAME engine bookings and
+// memberships use (resolveWithholding behind tds_tcs_v2; the host's PAN / GSTIN /
+// entity via membershipCharges.loadHostTaxContext). Founder ruling: products follow
+// the marketplace pattern — the platform withholds on the host's gross sale.
+// A lookup failure must never block delivery of a captured purchase, so it falls
+// back to the no-PAN TDS rate and no TCS: it fails toward deducting TDS (the
+// operator's liability) and never collects TCS from a host we can't show is
+// GST-registered (CA 2026-11-12). Logged so an admin can correct it.
+async function productWithholding(hostId, price) {
+  let rates;
+  let cfg = {};
+  try {
+    cfg = await platformConfig.getConfig();
+    const { host, hasPan } = await require("../services/membershipCharges").loadHostTaxContext(hostId);
+    rates = resolveWithholding({
+      enabled: await require("../services/featureFlags").isFeatureEnabled("tds_tcs_v2"),
+      entityType: host?.host_entity_type,
+      hasPan,
+      hasGstin: !!(host?.billing_details?.gstin),
+      fyGrossToDate: null, // same as bookings: no FY tally yet, so it fails safe
+      config: cfg,
+    });
+  } catch (e) {
+    securityLog("PRODUCT_WITHHOLDING_FALLBACK", { hostId, error: e.message });
+    rates = resolveWithholding({ enabled: true, hasPan: false, hasGstin: false, config: cfg || {} });
+  }
+  if (!(price > 0)) return { tds: 0, tcs: 0 };
+  return { tds: calculateTds(price, { tdsRate: rates.tdsRate }), tcs: calculateTcs(price, { tcsRate: rates.tcsRate }) };
+}
+
 // Materialize a paid product purchase from a verified Razorpay order. Idempotent
 // on razorpay_order_id so verify-product and the webhook can both run without
 // double-issuing. `notes` is the order's notes (buyer + price snapshot, set at
@@ -1167,7 +1197,9 @@ const materializeProductPurchase = async ({ product, notes, orderId, paymentId, 
   const commission = calculateCommission(price, commissionPct);
   const commissionGst = calculateCommissionGst(commission, { gstRate: notes.gst_rate });
   const commissionTaxable = calculateCommissionTaxable(commission, { gstRate: notes.gst_rate });
-  const vendorAmount = round2(Math.max(0, price - commission - gatewayTotal));
+  // Withholding is host-borne and comes off the payout, exactly as on bookings.
+  const { tds, tcs } = await productWithholding(product.host_id, price);
+  const vendorAmount = calculateVendorPayout(price, commission, gatewayTotal, tds, tcs);
 
   const baseRow = {
     product_id: product.id, host_id: product.host_id,
@@ -1200,13 +1232,17 @@ const materializeProductPurchase = async ({ product, notes, orderId, paymentId, 
     buyer_state: notes.buyer_state || null,
     buyer_gstin: notes.buyer_gstin || null,
   };
+  // v3.249 withholding snapshot. Its own fallback tier: until v3.249 is applied the
+  // row keeps the v3.37/v3.231 money snapshot (vendor_amount stays net of the
+  // withholding the ledger books) instead of dropping to baseRow.
+  const withheldRow = { ...fullRow, tds_amount: tds, tcs_amount: tcs };
 
   const insertRow = (body) =>
     supabaseAdmin.from("product_purchases").insert(body).select().single();
-  let { data: purchase, error } = await insertRow(fullRow);
-  if (error && /Could not find the|column.*does not exist/i.test(error.message || '')) {
-    ({ data: purchase, error } = await insertRow(baseRow));
-  }
+  const isMissingCol = (e) => e && /Could not find the|column.*does not exist/i.test(e.message || '');
+  let { data: purchase, error } = await insertRow(withheldRow);
+  if (isMissingCol(error)) ({ data: purchase, error } = await insertRow(fullRow));
+  if (isMissingCol(error)) ({ data: purchase, error } = await insertRow(baseRow));
   if (error) {
     // Lost the race with the other writer (verify vs webhook). The unique index
     // on razorpay_order_id (v1.10) guarantees exactly one winner — re-read its
@@ -1238,10 +1274,21 @@ const materializeProductPurchase = async ({ product, notes, orderId, paymentId, 
         customer_total: customerTotal, vendor_amount: vendorAmount,
         razorpay_fee_actual: feeExclTax, razorpay_tax_actual: tax,
         commission_applied: commission, commission_gst: commissionGst, commission_taxable: commissionTaxable,
+        tds_amount: tds, tcs_amount: tcs,
       }),
     });
   } catch (ledgerErr) {
     console.error("Product ledger post error (non-fatal):", ledgerErr.message);
+  }
+
+  // Razorpay Route: hold the host's vendor_amount against this payment until
+  // paid + settlement_clearing_days (the reconciler releases it). Only a NEW
+  // purchase reaches here — a reused one returned above — and the rail itself is
+  // flag-gated (route_sale_payouts), demo- and ₹1-floor-guarded and claim-locked.
+  // Fire-and-forget: it never throws and must never delay delivery.
+  if (paymentId && !isLoadTestMode()) {
+    routeAutoPayoutService.createHeldTransferForSale("product", purchase, { paymentId, vendorAmount })
+      .catch((e) => securityLog("PRODUCT_ROUTE_HOOK_ERROR", { purchaseId: purchase.id, error: e.message }));
   }
 
   // GST invoice for BAS's own platform fee (mirrors bookings — taxable = fee,
@@ -1822,4 +1869,5 @@ module.exports = {
   createVendorSubscription, syncVendorSubscription, cancelVendorSubscription,
   createProductOrder, verifyProductPayment, createRescheduleFeeOrder, handleWebhook,
   generateBookingInvoice, generateCommissionInvoice,
+  markPurchaseRefunded, holdDisputedSale,
 };

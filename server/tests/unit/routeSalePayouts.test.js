@@ -216,3 +216,15 @@ describe('webhooks resolve the row across sources', () => {
     expect(payoutEmails.sendEarningReversed).not.toHaveBeenCalled();
   });
 });
+
+describe('product ledger leg (Route product payouts)', () => {
+  test('releasing a product transfer posts the SETTLEMENT entry keyed on the purchase', async () => {
+    st.rows.journal_entries = { id: 'je-pay' };   // PRODUCT_PAYMENT already booked
+    st.rows.product_purchases = { id: 'pp-9', host_id: 'h1', vendor_amount: 75, razorpay_transfer_id: 'trf_p9', transfer_status: 'pending' };
+    const res = await svc.handleBookingTransferWebhook({ id: 'trf_p9', status: 'processed', notes: { source: 'product', source_id: 'pp-9' } });
+    expect(res).toEqual({ handled: true });
+    expect(post).toHaveBeenCalledWith(expect.objectContaining({ sourceType: 'SETTLEMENT', sourceId: 'pp-9' }));
+    expect(writesTo('product_purchases').some((p) => p.transfer_status === 'processed')).toBe(true);
+    expect(payoutEmails.sendPayoutSent).not.toHaveBeenCalled(); // booking-only template; in-app notice covers it
+  });
+});

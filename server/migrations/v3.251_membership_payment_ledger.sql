@@ -1,4 +1,4 @@
--- v3.249_membership_payment_ledger.sql — membership charges join the ledger.
+-- v3.251_membership_payment_ledger.sql — membership charges join the ledger.
 --
 -- membership_charges (v3.225) records every paid membership charge (monthly
 -- subscription charges and one-off upgrade charges) with a full pricingEngine
