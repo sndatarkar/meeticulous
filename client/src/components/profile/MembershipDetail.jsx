@@ -5,7 +5,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import toast from 'react-hot-toast';
-import { ArrowLeft, ArrowUpCircle, CalendarClock, CreditCard, FileText, Image as ImageIcon, Lock, RefreshCw, ShieldCheck, Users, XCircle } from 'lucide-react';
+import { ArrowLeft, ArrowUpCircle, CreditCard, FileText, Image as ImageIcon, Lock, RefreshCw, ShieldCheck, Users, XCircle } from 'lucide-react';
 import { billingView, formatInr, normBilling } from '../../utils/membershipPricing';
 import { relTime } from '../../utils/relTime';
 import { BillingToggle, billingNote, dropsForTier } from './MembershipUi';
@@ -92,86 +92,97 @@ export default function MembershipDetail({ host, data, tier, tierSlug, services 
             />
           </div>
 
-          <h2 className="mp-h2">{held ? 'Unlocked for you' : 'Everything unlocked on day 1'}</h2>
-          <div className="mp-bento">
-            {drops.length > 0 && (
-              <section className="mp-tile mp-tile--wide">
-                <div className="mp-tile-head">
-                  <FileText size={20} aria-hidden="true" />
-                  <h3>{drops.length} member {drops.length === 1 ? 'drop' : 'drops'}</h3>
+          {/* Below the hero: what is inside (drops + community), live sessions, and
+              how paying works — one calm column of white cards, no repeated pass colour. */}
+          <section className="mp2-sec" aria-labelledby="mp2-inside">
+            <div className="mp2-head">
+              <h2 id="mp2-inside" className="mp2-h">{held ? 'Unlocked for you' : 'What you unlock on day 1'}</h2>
+            </div>
+            <div className="mp2-grid">
+              <div className="mp2-card mp2-card--drops">
+                <div className="mp2-card-head">
+                  <span className="mp2-ico" aria-hidden="true"><FileText size={18} /></span>
+                  <div>
+                    <h3 className="mp2-card-h">{drops.length ? `${drops.length} member ${drops.length === 1 ? 'drop' : 'drops'}` : 'Member drops'}</h3>
+                    <p className="mp2-card-sub">{held ? 'Everything posted for members, open now.' : 'The full archive opens the moment you join.'}</p>
+                  </div>
                 </div>
-                <p>{held ? 'Everything posted for members, open now.' : 'The full archive opens the moment you join.'}</p>
-                <div className="mp-drops">
-                  {drops.slice(0, 3).map((d) => {
-                    const Icon = d.media?.length ? ImageIcon : d.locked ? Lock : FileText;
-                    const inner = (
-                      <>
-                        <Icon size={18} aria-hidden="true" />
-                        <span className="min-w-0">
-                          <strong>{d.title || d.teaser || d.body || 'Member update'}</strong>
-                          {d.created_at && <small>{relTime(d.created_at)}</small>}
-                        </span>
-                      </>
-                    );
-                    return !d.locked && d.url ? (
-                      <Link key={d.id} to={d.url} className="mp-drop">{inner}</Link>
-                    ) : (
-                      <div key={d.id} className="mp-drop">{inner}</div>
-                    );
-                  })}
-                </div>
-              </section>
-            )}
-
-            {live.length > 0 && (
-              <section className={`mp-tile ${drops.length ? '' : 'mp-tile--wide'}`}>
-                <div className="mp-tile-head">
-                  <CalendarClock size={20} aria-hidden="true" />
-                  <h3>Live with {host.name.split(' ')[0]}</h3>
-                </div>
-                <p>Book a session when you need it one to one.</p>
-                <div className="mp-slots">
-                  {live.map((s) => (
-                    <Link key={s.id || s.slug} to={`/${host.username}/${s.slug}`} className="mp-slot">
-                      <strong>{s.title}</strong>
-                      <span>{s.duration ? `${s.duration} min` : 'Session'}{Number(s.price) > 0 ? ` · ${formatInr(s.price)}` : ' · Free'}</span>
-                    </Link>
-                  ))}
-                </div>
-              </section>
-            )}
-
-            <section className={`mp-tile ${live.length ? '' : 'mp-tile--wide'}`}>
-              <div className="mp-tile-head">
-                <Users size={20} aria-hidden="true" />
-                <h3>Private member community</h3>
+                {drops.length > 0 ? (
+                  <ul className="mp2-list">
+                    {drops.slice(0, 4).map((d) => {
+                      const Icon = d.media?.length ? ImageIcon : FileText;
+                      const row = (
+                        <>
+                          <Icon size={16} aria-hidden="true" className="mp2-list-ico" />
+                          <span className="mp2-list-t">{d.title || d.teaser || d.body || 'Member update'}</span>
+                          <span className="mp2-list-m">
+                            {d.locked && <Lock size={13} aria-label="Locked" />}
+                            {d.created_at ? relTime(d.created_at) : ''}
+                          </span>
+                        </>
+                      );
+                      return (
+                        <li key={d.id}>
+                          {!d.locked && d.url ? <Link to={d.url} className="mp2-list-row">{row}</Link> : <div className="mp2-list-row">{row}</div>}
+                        </li>
+                      );
+                    })}
+                  </ul>
+                ) : (
+                  <p className="mp2-empty">New drops land here as {host.name.split(' ')[0]} posts them.</p>
+                )}
               </div>
-              <p>
-                Members-only posts and replies from {host.name} in Community
-                {memberCount > 0 ? `, with ${Number(memberCount).toLocaleString('en-IN')} members` : ''}.
-              </p>
-            </section>
-          {/* How paying, renewing and leaving work — facts of the Razorpay flow as built
-                (cancel at period end, prorated upgrades, past_due grace). */}
-            <section className="mp-tile mp-tile--wide mp-howpay">
-              <h3 className="mp-howpay-h">{view.free ? 'Good to know' : 'Payments & cancelling'}</h3>
-              <ul>
-                {(view.free ? [
-                  [ShieldCheck, 'No card needed'],
-                  [XCircle, 'Leave anytime'],
-                  [ArrowUpCircle, 'Move up to paid anytime'],
-                ] : [
-                  [CreditCard, 'UPI, cards & net banking via Razorpay'],
-                  [RefreshCw, `Auto-renews ${view.billing === 'yearly' ? 'yearly' : 'monthly'}`],
-                  [XCircle, 'Cancel anytime, no further charges'],
-                  [ArrowUpCircle, 'Upgrade: pay only the difference'],
-                  [ShieldCheck, 'Grace period if a payment fails'],
-                ]).map(([Icon, text]) => (
-                  <li key={text}><Icon size={16} aria-hidden="true" /><span>{text}</span></li>
+
+              <div className="mp2-card mp2-card--community">
+                <span className="mp2-ico" aria-hidden="true"><Users size={18} /></span>
+                <h3 className="mp2-card-h">Private community</h3>
+                {memberCount > 0 && (
+                  <p className="mp2-stat"><b>{Number(memberCount).toLocaleString('en-IN')}</b> members inside</p>
+                )}
+                <p className="mp2-card-sub">Members-only posts and replies from {host.name}.</p>
+              </div>
+            </div>
+          </section>
+
+          {live.length > 0 && (
+            <section className="mp2-sec" aria-labelledby="mp2-live">
+              <div className="mp2-head">
+                <h2 id="mp2-live" className="mp2-h">Live with {host.name.split(' ')[0]}</h2>
+                <p className="mp2-sub">Book a one-to-one session when you need it.</p>
+              </div>
+              <div className="mp-slots mp2-slots">
+                {live.map((s) => (
+                  <Link key={s.id || s.slug} to={`/${host.username}/${s.slug}`} className="mp-slot">
+                    <strong>{s.title}</strong>
+                    <span>{s.duration ? `${s.duration} min` : 'Session'}{Number(s.price) > 0 ? ` · ${formatInr(s.price)}` : ' · Free'}</span>
+                  </Link>
                 ))}
-              </ul>
+              </div>
             </section>
-          </div>
+          )}
+
+          {/* How paying, renewing and leaving work — facts of the Razorpay flow as built
+              (cancel at period end, prorated upgrades, past_due grace). */}
+          <section className="mp2-sec" aria-labelledby="mp2-pay">
+            <div className="mp2-head">
+              <h2 id="mp2-pay" className="mp2-h">{view.free ? 'Good to know' : 'Payments & cancelling'}</h2>
+            </div>
+            <ul className="mp2-facts">
+              {(view.free ? [
+                [ShieldCheck, 'No card needed'],
+                [XCircle, 'Leave anytime'],
+                [ArrowUpCircle, 'Move up to paid anytime'],
+              ] : [
+                [CreditCard, 'UPI, cards & net banking via Razorpay'],
+                [RefreshCw, `Auto-renews ${view.billing === 'yearly' ? 'yearly' : 'monthly'}`],
+                [XCircle, 'Cancel anytime, no further charges'],
+                [ArrowUpCircle, 'Upgrade: pay only the difference'],
+                [ShieldCheck, 'Grace period if a payment fails'],
+              ]).map(([Icon, text]) => (
+                <li key={text}><span className="mp2-ico" aria-hidden="true"><Icon size={18} /></span><span>{text}</span></li>
+              ))}
+            </ul>
+          </section>
         </div>
 
       </div>

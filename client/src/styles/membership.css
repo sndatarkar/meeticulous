@@ -442,3 +442,36 @@
 .mp-detail--solo .mp-hero { display: block; text-align: left; margin-bottom: var(--space-9); }
 .mp-enter:has(.mp-detail--solo) > .mp-crumb { max-width: 1040px; margin-left: max(0px, calc((100% - 1040px) / 2)); }
 .mp-detail--solo, .mp-detail--solo > * { min-width: 0; }
+
+/* ── Tier page below the hero (v2): white borderless cards on cream, ink type,
+   maroon only for icons/actions. The pass colours stay in the hero. ── */
+.mp2-sec { margin-top: var(--space-9); }
+.mp2-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-4); flex-wrap: wrap; margin-bottom: var(--space-5); }
+.host-profile .mp2-h { margin: 0; font: var(--weight-black) 26px/1.15 var(--font-display); letter-spacing: -0.025em; color: var(--mt-ink); }
+.mp2-sub { margin: 0; font-size: 14px; color: var(--fg-2); }
+.mp2-grid { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: var(--space-5); }
+@media (max-width: 767px) { .mp2-grid { grid-template-columns: minmax(0, 1fr); } }
+.mp2-card { background: var(--mt-white); border-radius: var(--radius-xl); padding: var(--space-6); min-width: 0; }
+.mp2-card-head { display: flex; gap: var(--space-4); align-items: flex-start; margin-bottom: var(--space-4); }
+.mp2-ico { width: 36px; height: 36px; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--radius-round); background: var(--mt-blush); color: var(--mt-maroon); }
+.host-profile .mp2-card-h { margin: 0; font: var(--weight-black) 18px/1.2 var(--font-display); letter-spacing: -0.015em; color: var(--mt-ink); }
+.mp2-card-sub { margin: 4px 0 0; font-size: 13.5px; line-height: 1.5; color: var(--fg-2); }
+.mp2-list { list-style: none; margin: 0; padding: 0; }
+.mp2-list li + li { border-top: 1px solid var(--border-1); }
+.mp2-list-row { display: flex; align-items: center; gap: var(--space-4); padding: 12px 4px; color: var(--mt-ink); text-decoration: none; min-width: 0; }
+a.mp2-list-row:hover { color: var(--mt-maroon); }
+.mp2-list-ico { flex-shrink: 0; color: var(--fg-3); }
+.mp2-list-t { flex: 1; min-width: 0; font-size: 14.5px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mp2-list-m { flex-shrink: 0; display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--fg-3); }
+.mp2-empty { margin: 0; font-size: 14px; color: var(--fg-2); }
+.mp2-card--community { display: flex; flex-direction: column; gap: var(--space-3); }
+.mp2-stat { margin: var(--space-2) 0 0; font-size: 14px; color: var(--fg-2); }
+.mp2-stat b { display: block; font: var(--weight-black) 40px/1 var(--font-display); letter-spacing: -0.03em; color: var(--mt-maroon); margin-bottom: 4px; }
+.mp2-slots { margin-top: 0; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
+.mp2-slots .mp-slot { padding: var(--space-5); }
+.mp2-slots .mp-slot strong { font-size: 14.5px; }
+.mp2-facts { list-style: none; margin: 0; padding: var(--space-6); background: var(--mt-white); border-radius: var(--radius-xl);
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: var(--space-5); }
+.mp2-facts li { display: flex; flex-direction: column; gap: var(--space-3); font-size: 14px; font-weight: 600; line-height: 1.4; color: var(--mt-ink); }
+@media (max-width: 639px) { .mp2-facts { grid-template-columns: minmax(0, 1fr); } .mp2-facts li { flex-direction: row; align-items: center; } }
+.mp2-list-row:focus-visible { outline: 3px solid var(--mt-rose); outline-offset: 2px; border-radius: var(--radius-sm); }
