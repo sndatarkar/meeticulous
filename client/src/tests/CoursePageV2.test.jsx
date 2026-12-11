@@ -2,7 +2,7 @@
  * Course page v2 (service-detail shell): learner proof, no ratings, Enroll → checkout,
  * preview only for is_preview lessons, delivery-mode strip, no emoji anywhere.
  */
-import { render, screen, waitFor, fireEvent } from '@testing-library/react';
+import { render, screen, waitFor, fireEvent, act } from '@testing-library/react';
 import { vi } from 'vitest';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
 
@@ -12,9 +12,10 @@ vi.mock('../services/api', () => ({
   getHostCourses: vi.fn().mockResolvedValue({ data: [] }),
   resolveUsername: vi.fn().mockResolvedValue({ data: { found: true, current: 'jane' } }),
 }));
-vi.mock('../context/AuthContext', () => ({ useAuth: () => ({ user: null }) }));
+const auth = vi.hoisted(() => ({ user: null }));
+vi.mock('../context/AuthContext', () => ({ useAuth: () => ({ user: auth.user }) }));
 
-import { getCoursePublic } from '../services/api';
+import { getCoursePublic, getCourseContent } from '../services/api';
 import CoursePage from '../pages/CoursePage';
 
 const HOST = { name: 'Jane Doe', username: 'jane', profession: 'Designer', is_verified: true, bio: 'I teach UX.' };
@@ -40,7 +41,12 @@ const renderAt = (data) => {
 };
 const ready = () => waitFor(() => expect(screen.getByRole('heading', { level: 1, name: 'UX 101' })).toBeTruthy());
 
-beforeEach(() => vi.clearAllMocks());
+beforeEach(() => {
+  vi.clearAllMocks();
+  auth.user = null;
+  getCourseContent.mockRejectedValue(new Error('not owned'));
+});
+afterEach(() => vi.unstubAllGlobals());
 
 test('shows "Just launched" under 10 learners and "64 learners" at 64', async () => {
   const { unmount } = renderAt(course({ purchase_count: 9 }));
@@ -99,4 +105,50 @@ test('no element text contains an emoji', async () => {
   renderAt(course({ course_lessons: [{ id: 'a', title: 'One', is_preview: true, video_url: 'https://p/a' }] }));
   await ready();
   expect(document.body.textContent).not.toMatch(/\p{Extended_Pictographic}/u);
+});
+
+test('signed-in guest: the bottom bar hides once the inline mobile card is on screen', async () => {
+  auth.user = { id: 'u1' };
+  const observers = [];
+  vi.stubGlobal('IntersectionObserver', class {
+    constructor(cb) { this.cb = cb; this.els = []; observers.push(this); }
+    observe(el) { this.els.push(el); }
+    disconnect() {}
+  });
+  const { container } = renderAt(course());
+  await ready();
+  const card = container.querySelector('.cd-mobile-card');
+  const obs = observers.find((o) => o.els.includes(card));
+  expect(obs).toBeTruthy();
+  act(() => obs.cb([{ isIntersecting: true, target: card }]));
+  expect(container.querySelector('.sd-floating-bar').className).toMatch(/is-hidden/);
+});
+
+describe('online course, owned', () => {
+  const owned = (google_email) => getCourseContent.mockResolvedValue({ data: {
+    id: 'c1', title: 'UX 101', delivery_mode: 'online', access_url: 'https://drive.example/f', google_email,
+    course_lessons: [{ id: 'a', title: 'One' }],
+  } });
+
+  test('the host sees the buyer note, decided by host_id', async () => {
+    auth.user = { id: 'h1' };
+    owned(null);
+    renderAt(course({ delivery_mode: 'online', host_id: 'h1' }));
+    expect((await screen.findAllByText('Buyers get this link after paying')).length).toBeGreaterThan(0);
+  });
+
+  test('a buyer without a stored Google email gets the neutral line', async () => {
+    auth.user = { id: 'u2' };
+    owned(null);
+    renderAt(course({ delivery_mode: 'online', host_id: 'h1' }));
+    expect((await screen.findAllByText('Your host shares the folder with the Google email you gave at checkout.')).length).toBeGreaterThan(0);
+    expect(screen.queryByText('Buyers get this link after paying')).toBeNull();
+  });
+
+  test('a buyer with an email sees it', async () => {
+    auth.user = { id: 'u2' };
+    owned('g@example.com');
+    renderAt(course({ delivery_mode: 'online', host_id: 'h1' }));
+    expect((await screen.findAllByText('Shared with g@example.com')).length).toBeGreaterThan(0);
+  });
 });

@@ -28,7 +28,7 @@ const copyLink = (url) => {
 
 export default function CourseBuyCard({
   course, online, parts, previewLesson, onPreview, onEnroll, onWatch,
-  content = null, shareUrl, compact = false, motionOK = true,
+  content = null, isHost = false, shareUrl, compact = false, motionOK = true,
 }) {
   const owned = !!content;
   const free = !(Number(course.price) > 0);
@@ -89,7 +89,11 @@ export default function CourseBuyCard({
                   </div>
                 ) : null}
                 <p className="cd-owned-line">
-                  {content.google_email ? `Shared with ${content.google_email}` : 'Buyers get this link after paying'}
+                  {isHost
+                    ? 'Buyers get this link after paying'
+                    : content.google_email
+                      ? `Shared with ${content.google_email}`
+                      : 'Your host shares the folder with the Google email you gave at checkout.'}
                 </p>
               </>
             ) : (

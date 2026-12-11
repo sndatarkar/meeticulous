@@ -110,7 +110,7 @@ export default function CourseSections({
 
       <section className="cd-sec" aria-labelledby="h-includes">
         <h2 id="h-includes" className="cd-h2">This course includes</h2>
-        <ul className="cd-checks cd-includes" style={{ marginTop: 0 }}>
+        <ul className="cd-checks cd-includes">
           {includes.map((t) => <li key={t}><span className="cd-chip"><Check size={16} aria-hidden="true" /></span>{t}</li>)}
         </ul>
       </section>
