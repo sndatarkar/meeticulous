@@ -42,8 +42,16 @@ export default function HomeHero() {
       {/* Silhouette: small desktop-only art just above the pink "ee".
           Lives behind the copy and the ribbon (see .home-hero-figure). */}
       <div aria-hidden className="home-hero-figure">
-        {/* lazy: the figure is display:none below 1024px, so phones never fetch it. */}
-        <img src="/home/hero-mascots.webp" alt="" loading="lazy" decoding="async" width="1200" height="800" />
+        {/* On desktop this image is the LCP element, so it loads eagerly at high priority.
+            The <source> only matches at 1024px+ (where the figure shows); phones get the
+            1x1 placeholder instead, so they still never download the art. */}
+        <picture>
+          <source media="(min-width: 1024px)" srcSet="/home/hero-mascots.webp" type="image/webp" />
+          <img
+            src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=="
+            alt="" loading="eager" fetchPriority="high" decoding="async" width="1200" height="800"
+          />
+        </picture>
       </div>
 
       {/* Ribbon: one pink stroke in from the left edge, through the ee, out right. */}
