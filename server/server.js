@@ -276,6 +276,16 @@ app.get('/robots.txt', (req, res) =>
 
 // Browser-facing pages carry the brand; API/JSON clients keep the machine payload.
 const { brandPage, apiHomePage, wantsBrandedHtml } = require('./utils/brandPage');
+const { SERVER_ROOM_JS } = require('./utils/serverRoomScript');
+
+// Self-hosted JS for the api.meeticulous.com 3D server room landing page.
+// Served from 'self' so Helmet CSP scriptSrc stays strict with zero external CDNs.
+app.get('/assets/server-room.js', (req, res) => {
+  res
+    .set('Cache-Control', 'public, max-age=3600')
+    .type('application/javascript; charset=utf-8')
+    .send(SERVER_ROOM_JS);
+});
 
 app.get('/', (req, res) => {
   if (wantsBrandedHtml(req)) {
