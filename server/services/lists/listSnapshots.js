@@ -16,7 +16,7 @@ const { LEADERBOARD_MIN_INDEXABLE } = require('../../config/karmaRules');
 const karma = require('../karma/karmaService');
 const { listSlug, listSeo } = require('./listNaming');
 
-const MAX_HOSTS = 10; // ranks 1–4 as full rows, 5–10 as two rows of three cards (founder, 2026-12-11)
+const MAX_HOSTS = 16; // ranks 1–10 as full rows, 11–16 as two rows of three cards (founder, 2026-12-11)
 
 // The Sunday this week's list belongs to: the day after the most recent Saturday 23:50 IST
 // window (a run at Sat 23:55 is already "week of" the coming Sunday).

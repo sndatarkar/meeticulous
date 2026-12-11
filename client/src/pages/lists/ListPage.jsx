@@ -249,10 +249,10 @@ export default function ListPage() {
             <h2 id="ls-all" className="ls-h2">{d.h2?.all}</h2>
             {hosts.length
               ? <>
-                  {/* Ranks 1–4: full editorial rows. Ranks 5–10: profile cards, three to a row. */}
-                  <ol className="ls-list">{hosts.slice(0, 4).map((h, i) => <HostCard key={h.username} h={h} visit={d.visit || 'session'} i={i} />)}</ol>
-                  {hosts.length > 4 && (
-                    <ol className="ls-cards" start={5}>{hosts.slice(4).map((h, i) => <HostCard key={h.username} h={h} visit={d.visit || 'session'} i={i + 4} />)}</ol>
+                  {/* Ranks 1–10: full editorial rows. Ranks 11–16: profile cards, three to a row. */}
+                  <ol className="ls-list">{hosts.slice(0, 10).map((h, i) => <HostCard key={h.username} h={h} visit={d.visit || 'session'} i={i} />)}</ol>
+                  {hosts.length > 10 && (
+                    <ol className="ls-cards" start={11}>{hosts.slice(10, 16).map((h, i) => <HostCard key={h.username} h={h} visit={d.visit || 'session'} i={i + 10} />)}</ol>
                   )}
                 </>
               : <p className="ls-lede">No one is ranked here yet. The first hosts with 3 completed bookings take the top spots next Sunday.</p>}

@@ -125,7 +125,7 @@
 .ls-narrow { display: none; }
 .ls-entry--rest .ls-price { font-size: 22px; }
 
-/* ── Ranks 5–10: profile cards, three to a row (the phone card, at every width) ── */
+/* ── Ranks 11–16: profile cards, three to a row (the phone card, at every width) ── */
 .ls-cards { list-style: none; margin: 32px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
 .ls-cards .ls-entry { display: flex; flex-direction: column; gap: 0; padding: 22px; border: 0; background: var(--mt-white); border-radius: var(--radius-card); }
 .ls-cards .ls-entry > .min-w-0 { flex: 1; }
