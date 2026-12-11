@@ -4,10 +4,10 @@
 import { Check } from 'lucide-react';
 
 /** In-card Monthly / Yearly switch. Renders nothing for a tier with no yearly price. */
-export function BillingToggle({ view, onChange, onBrand = false, label = 'Billing' }) {
+export function BillingToggle({ view, onChange, onBrand = false, small = false, label = 'Billing' }) {
   if (!view?.hasYearly) return null;
   return (
-    <div className={`mp-toggle ${onBrand ? 'mp-toggle--onbrand' : ''}`} role="group" aria-label={label}>
+    <div className={`mp-toggle ${onBrand ? 'mp-toggle--onbrand' : ''} ${small ? 'mp-toggle--sm' : ''}`} role="group" aria-label={label}>
       <button type="button" aria-pressed={view.billing === 'monthly'} onClick={() => onChange('monthly')}>
         Monthly
       </button>
