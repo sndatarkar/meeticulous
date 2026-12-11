@@ -110,3 +110,26 @@
   font-display: swap;
   src: url('/fonts/instrument-serif-latin-400-italic.woff2') format('woff2');
 }
+/* Metric-matched italic fallbacks for the serif accent. Instrument Serif is much
+   narrower than Georgia / DejaVu Serif, so the swap re-flowed the home hero H1
+   (PageSpeed mobile CLS 0.242 on 2026-12-12, culprit = the serif span). size-adjust =
+   Instrument Serif / fallback average advance on hero copy (fontTools hmtx);
+   ascent/descent = Instrument Serif hhea 990/310 per 1000 em, divided by size-adjust. */
+@font-face {
+  font-family: 'Instrument Serif Fallback';
+  font-style: italic;
+  src: local('Georgia Italic'), local('Georgia-Italic');
+  size-adjust: 78.54%;
+  ascent-override: 126.06%;
+  descent-override: 39.47%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'Instrument Serif Fallback DV';
+  font-style: italic;
+  src: local('DejaVu Serif Italic'), local('DejaVuSerif-Italic');
+  size-adjust: 68.93%;
+  ascent-override: 143.63%;
+  descent-override: 44.97%;
+  line-gap-override: 0%;
+}

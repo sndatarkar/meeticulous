@@ -103,7 +103,7 @@
 :root{
   --font-display:'Bricolage Grotesque','Helvetica Neue',Arial,sans-serif;
   --font-body:'Poppins','Helvetica Neue',Arial,sans-serif;
-  --font-script:'Instrument Serif',Georgia,serif;
+  --font-script:'Instrument Serif','Instrument Serif Fallback','Instrument Serif Fallback DV',Georgia,serif;
 
   --weight-regular:400; --weight-medium:500; --weight-semibold:600; --weight-bold:700; --weight-black:800;
 
