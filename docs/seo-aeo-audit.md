@@ -1,4 +1,729 @@
-# Meeticulous — Technical SEO + AEO Audit
+# Meeticulous — Technical SEO + AEO/GEO Audit
+
+> ## Full live audit — 2026-12-09 (post release/2026-12 → main, merge `d6694469`)
+>
+> **Supersedes the 2026-11-14 delta below.** First audit run with live egress: every claim below is a
+> prod observation (fetched as Googlebot) or a `file:line`. Read-only: nothing was fixed.
+
+### 0. Method
+
+- **Pages:** every URL in the 6 live child sitemaps (`sitemap-pages` 156, `-hosts-1` 32, `-services-1` 21,
+  `-professions` 1, `-blog` 23, `-community` 197). All were scored except community, where 12 of 197 were
+  sampled, plus 3 Q&A threads. On top of that, 25 public `App.jsx` routes that are **not** in the sitemap.
+  **270 URLs total.**
+- **Fetch:** `curl`/`fetch` with the Googlebot UA, redirects not followed. The "unbaked shell" test was
+  a 5,783-byte response titled *"Meeticulous — the calm way to sell your time"*.
+- **Scorer:** the live v2 scorer (`server/scripts/scorePageUrl.mjs` → `scorePage`). Gate = **SEO ≥ 90
+  and GEO ≥ 90**. Batch harness: `scorePageUrl.mjs`'s `scoreUrl()` run over the list. Community was
+  re-scored with `SEO_CRAWLER_UA=Googlebot`, because the default browser UA gets the SPA shell there
+  (`client/middleware.js:150-160` only server-renders community for crawlers).
+- **Host and service pages were scored from live HTML** (`--type static`). See T-1: the `host`/`service`
+  modes under-read GEO by 13–16 points.
+- **DB:** read-only aggregates on `spquowzrefozmrzoszkf` via the Management API. No PII was pulled.
+
+| Platform scale (live DB, 2026-12-09) | |
+|---|---|
+| Hosts (role=host) / verified | 7 / 5. All 5 indexable hosts are team accounts (`sndatarkar`, `aastha-nikhare`, `mohinidaf5-p6zi`, `tithi`, `team`) |
+| Services | 22 (14 of the 21 sitemapped ones are `demo-*` or team demo/setup calls) |
+| Bookings | 68 completed, 12 cancelled |
+| Reviews | 18 (avg 4.56), all 18 tied to a booking. Rating schema on host/service pages matches DB ✅ |
+| Blog posts | 23 published (22 seeded 2026-12-09 with back-dated `published_at`) |
+| Community threads | 177 indexable threads, 167 of them the QA seed. **10 `demo-*` threads also indexable** |
+| GSC rows with impressions (`seo_gsc_urls`) | **0**. Search Console has never been synced into the scorer (see T-2) |
+
+### 1. Scorecard summary — where we lag
+
+**25 of 245 sitemapped URLs pass the 90/90 gate. 126 clear SEO ≥ 90 but only 38 clear GEO ≥ 90.**
+**GEO is the lagging axis almost everywhere.** About 11 points of every page's gap is measurement (T-2),
+not content.
+
+| Page type | URLs | Pass | Avg SEO | Avg GEO | Main thing holding it back |
+|---|---|---|---|---|---|
+| Marketing core (/, /pricing, /about, tools…) | 21 | 0 | 85 | 72 | No byline/date/citations; `/support` "Coming soon"; `/become-a-host` 111 words |
+| /features/* | 10 | 0 | **94** | 84 | No named author + no visible updated date (−7 GEO) |
+| /compare/* | 8 | 0 | **94** | 83 | Same; comparisons with no "as of" date or sources |
+| /for/* | 36 | 0 | 90 | 83 | Same, plus 33/36 have titles > 65 / descriptions 200–306 chars |
+| /glossary/* | 30 | 0 | 92 | 84 | No author, no date (DefinedTerm is fine) |
+| /changelog | 12 | 0 | 86 | **65** | No date in markup, no sections, no entity |
+| Legal | 6 | 0 | 91 | 71 | No schema (acceptable, low priority) |
+| Help centre | 28 | 3 | 91 | 85 | No visible "updated" date on Article pages |
+| Blog (17 live posts) | 23 | 14 | 93* | 92* | **6 of 23 sitemapped posts 301 to /blog** (P0-1) |
+| Host profiles | 5 | 0 | 86 | **92** | Thin (~300 words); broken "is an I Started This" template (P0-4) |
+| Service pages | 21 | 1 | 88 | 89 | Templated, duplicated descriptions; demo services |
+| Products / courses / membership | 28 | 7 | 89 | 88 | Close. Courses pass; product pages short on evidence |
+| Community (sample) | 12 | 0 | 66 | **59** | Thin space pages, release notes still indexed, demo threads |
+| Not in sitemap (App.jsx routes) | 25 | 0 | 65 | 45 | 19 of 25 are unbaked SPA shells |
+
+\* live posts only. The 6 redirecting posts score 79/73 as redirects.
+
+Full per-page table: **§7**.
+
+### 2. Tooling findings — read these before trusting any score
+
+**T-1 · `scorePageUrl.mjs --type host|service` under-scores GEO by 13–16 points (measurement bug).**
+- **Evidence:** the same URL scores very differently in meta-only mode vs a live fetch.
+  `/aastha-nikhare` gets 94/77 in host mode and 87/93 from live HTML. `/sndatarkar/seo-consultation` gets
+  89/72 in service mode and 92/90 live. The meta-only path (`server/services/seo/seoCrawler.js:47-84`,
+  `crawlPrerendered`) reports *"no Organization/Person/Service schema, no sameAs"*. The live HTML carries
+  a full `@graph` with ProfilePage, Person, Service, FAQPage, BreadcrumbList and Org `sameAs`.
+- **Fix:** make the entity signals walk `@graph` in the meta-only path, or have `page-seo-gate` always
+  score host/service pages with `--type static` against prod.
+- **Impact:** H, because the admin SEO dashboard shows every host/service page ~15 GEO points worse than
+  it is. **Effort:** S.
+
+**T-2 · No Search Console data in the scorer, so every page loses ~5 SEO and 5–10 GEO points.**
+- **Evidence:** `seo_gsc_urls` has 0 rows with impressions. On every scored page `search_performance`
+  shows "No Search Console performance data yet" (−5/−6 SEO). `answer_coverage` is capped at 0.6,
+  "judged on structure only" (−6 GEO on content pages, −10 on community). See
+  `server/services/seo/scoring/geoScore.js:46-54`.
+- **Fix:** wire and run the GSC sync. **NEEDS YOU:** grant the service account access to the
+  `sc-domain:meeticulous.com` property.
+- **Impact:** H on measurement; it changes nothing for Google itself. **Effort:** S–M.
+
+### 3. Findings by page type (Gap → Evidence → Fix → Impact / Effort)
+
+#### Site-wide / technical
+
+**S-1 · Six of the 23 new blog posts are unreachable. P0.**
+- **Evidence:** `client/vercel.json:179,239,279,364,379,409` hold legacy 301s → `/blog`. They came from
+  the Nov-4 cleanup of 123 removed posts (commit `0d22608a`). The new posts reused those slugs:
+  `how-to-become-freelance-personal-trainer`, `how-to-start-online-yoga-classes`,
+  `how-to-sell-digital-products-online`, `seo-marketing-for-law-firms`, `digital-marketing-for-architects`
+  and `content-marketing-for-financial-advisors`. Live, they return `301 → /blog` and are still listed in
+  `sitemap-blog.xml`. That is 26% of the new blog content invisible, and a sitemap that lists redirects.
+- **Fix:** delete those 6 redirect entries. Add a CI check that no `vercel.json` redirect `source`
+  matches a published blog slug (the `blogs` table or the seed files).
+- **Impact:** H. **Effort:** S.
+
+**S-2 · GSC read `sitemap-blog.xml` on 1 Dec, when it held 1 post. P0 (founder action).**
+- **Evidence:** GSC screenshot shows "Discovered pages: 1, last read 01/12/2026". The live
+  `sitemap-blog.xml` has 23 `<loc>` (2026-12-09). The 22 posts were inserted 2026-12-09 with back-dated
+  `published_at` (17 Nov – 8 Dec).
+- **Fix:** resubmit `sitemap-blog.xml` in GSC **after S-1 ships**, so Google doesn't re-learn the
+  6 redirects. Request indexing for the top 5 posts.
+- **Impact:** H. **Effort:** S.
+
+**S-3 · `/support` is an indexed "Coming soon" page and is in the sitemap. P0.**
+- **Evidence:** `client/src/pages/Support.jsx:23` renders `<h1>Coming soon</h1>`.
+  `server/services/sitemapService.js:106` lists it, `client/scripts/prerender.mjs:175` bakes it, and
+  live it is 200 + `index,follow`. Scores 60/56.
+- **Fix:** 301 `/support` → `/help` in `vercel.json`, and drop it from STATIC_ROUTES and prerender.
+- **Impact:** M (a soft-404 signal on a trust page). **Effort:** S.
+
+**S-4 · Moments drift: the sitemap lists a moment that no longer exists, and is missing the one that does. P0.**
+- **Evidence:** `server/services/sitemapService.js:82` has `MOMENT_SLUGS = ['fifa-2026-winners-spain']`.
+  But `client/src/data/moments.js:29` has only `diwali-2026` (the FIFA moment was replaced by Diwali in
+  commit `85847ef2`, 13 Nov). Live, `/moments/fifa-2026-winners-spain` returns 200 with the unbaked shell,
+  a soft 404. `/moments/diwali-2026` is baked (151 KB) but not in the sitemap. This is the
+  hand-mirrored-list drift the skill warns about.
+- **Fix:** set `MOMENT_SLUGS` to `['diwali-2026']` and 301 the FIFA URL → `/moments`. Better: one shared
+  JSON both sides import, or a unit test that diffs the two lists (like the `/for` one).
+- **Impact:** M. **Effort:** S.
+
+**S-5 · www → apex is a 307 (temporary) live, not the 308 in `vercel.json`. P1.**
+- **Evidence:** `curl -I https://www.meeticulous.com/` returns `307 → https://meeticulous.com/`.
+  `client/vercel.json:7-17` declares 308. The Vercel **domain-level** redirect fires first.
+- **Fix:** in Vercel → Domains → `www.meeticulous.com`, set the redirect to apex with **308**.
+  **NEEDS YOU:** dashboard setting.
+- **Impact:** M (link equity from www backlinks). **Effort:** S.
+
+**S-6 · AI crawlers get a thinner page than Googlebot on host and service URLs. P2.**
+- **Evidence:** `client/middleware.js:65` lists GPTBot, ClaudeBot and PerplexityBot in `BOT_UA_RE`, and
+  `:214` sends them the server meta-shell. Live, GPTBot/ClaudeBot/PerplexityBot get a 7.2 KB
+  `X-Prerender` shell for `/sndatarkar`. Googlebot, bingbot and OAI-SearchBot get the 146 KB baked page
+  with reviews and about text. The baked pages postdate this middleware rule.
+- **Fix:** for AI bots, serve the baked HTML when the route is prerendered, and fall back to the shell
+  only for hosts not baked yet.
+- **Impact:** M for GEO. **Effort:** S–M.
+
+**S-7 · Unbaked or unsitemapped public routes. P1.**
+- **Evidence:** 19 of the 25 non-sitemap routes return the 5.8 KB shell with the generic title, for example
+  `/agents`, `/agent-tithi`, `/reviews`, `/loyalty`, `/presentation`, `/get-in-touch`, `/features`, `/for`,
+  `/community/team`, `/community/tithi` and `/sndatarkar/badges`. `/how-it-works` is baked
+  (`prerender.mjs:153`) and indexable with 503 words and FAQPage, but is **not in the sitemap and has no
+  H1**. `/inaugurators` (177 words) and `/opening` (49 words) are indexable and thin.
+- **Fix, per route (NEEDS YOU for the keep/kill call):**
+  - `/agents` (the territory page, PR #473) and `/how-it-works`: bake, sitemap, add an H1.
+  - `/features` and `/for` hubs don't exist. Either build hubs, since breadcrumbs and URL-hacking users hit
+    them, or 301 to `/solutions` and `/appointment-booking-software`.
+  - Promo and one-off pages (`/opening`, `/inaugurators`, `/presentation`, `/loyalty`): `noindex`.
+- **Impact:** M. **Effort:** S per route.
+
+**S-8 · `llms.txt` is good, but `llms-full.txt` is a soft 404, and llms.txt lists no blog posts. P2.**
+- **Evidence:** `/llms.txt` is 200 `text/plain`, 9.3 KB, with a solid structure, key facts and community
+  Q&A links. `/llms-full.txt` is 200 `text/html`: the SPA shell. llms.txt links `/blog` only, no posts,
+  help docs or glossary terms.
+- **Fix:** either publish a real `llms-full.txt` (pricing, plans, policies, top help docs as markdown) or
+  let it 404. Add the 17 live posts and the top 10 help docs to llms.txt.
+- **Impact:** M for GEO. **Effort:** S.
+
+**S-9 · robots.txt is correct, but its AI group is incomplete. P2.**
+- **Evidence:** the `GPTBot … Google-Extended` group repeats the private Disallows correctly. Newer agents
+  (`Claude-SearchBot`, `Claude-User`, `Perplexity-User`, `Applebot-Extended`, `meta-externalagent`) fall
+  through to `*`, which has the same rules, so **nothing is blocked**. No Cloudflare 403s were seen for any
+  AI UA on 2026-12-09.
+- **Fix:** add them to the stacked group, for explicitness only.
+- **Impact:** L. **Effort:** S.
+
+**S-10 · `sitemap-pages.xml` has no `<lastmod>` on any of its 156 URLs. P2.**
+- **Evidence:** live, 0 lastmod, while the blog, hosts and services sitemaps do have them.
+- **Fix:** emit `lastmod` from the build date, or per-page `dateModified`, in `sitemapService.js`.
+- **Impact:** L–M. **Effort:** S.
+
+#### Marketing pages
+
+**M-1 · The systemic GEO gap is no named author and no visible updated date on any marketing page. P1, the biggest lever.**
+- **Evidence:** scorer breakdown for `/compare/calendly-alternative` (95/84) and `/for/lawyers` (89/86):
+  - entity_clarity −4 "no named author/provider"
+  - freshness −3 "No visible published or updated date"
+  - answer_coverage −6 (T-2)
+
+  The same two misses repeat across all 10 `/features`, 8 `/compare`, 36 `/for` and 30 `/glossary` pages.
+- **Fix:** one shared byline strip, *"Reviewed by Shubham Datarkar, Founder · Updated 9 Dec 2026"*, on
+  those templates. Add a `Person` node with LinkedIn `sameAs`, plus `author`/`reviewedBy` and
+  `dateModified` on the WebPage node. That is real E-E-A-T, not score-gaming: comparison and pricing
+  claims go stale, and a dated, accountable byline is exactly what AI answers look for. The arithmetic says
+  this alone adds about +7 GEO, which takes most of those 84 pages to ≥ 90 (glossary pages at 80 reach ~87). Compare and features already clear SEO.
+- **Impact:** H. **Effort:** S–M (one component plus `seo.js`).
+
+**M-2 · Compare pages have no "as of" date and no source links for competitor claims. P1.**
+- **Evidence:** the evidence dimension shows "no quotations" (−3). Competitor pricing is asserted with no
+  date or source URL.
+- **Fix:** add a per-row "Pricing checked 9 Dec 2026 · source" link to each competitor's pricing page. AI
+  engines prefer citable, dated comparisons.
+- **Impact:** M–H (these are the money-keyword pages). **Effort:** S.
+
+**M-3 · `/for/*` metadata is too long on 33 of 36 pages. P1.**
+- **Evidence:** titles run up to 81 chars (e.g. `client/src/pages/for/Pediatricians.jsx:223`, *"Appointment Booking Software
+  for Pediatricians & Child-Care Clinics | Meeticulous"*). Descriptions run 200–306 chars against a
+  70–165 target. The scorer gives SEO metadata −6.
+- **Fix:** trim the titles to ≤ 60 and descriptions to ≤ 160 in each `pages/for/*.jsx` / `solutionProfessions.js`.
+- **Impact:** M. **Effort:** S (copy only).
+
+**M-4 · `/become-a-host`, the host-acquisition page, is a sign-in card: 111 words, no schema, 60/55. P1.**
+- **Evidence:** live H1 "Become a host". The body is `AuthBrandPanel` copy plus Google/LinkedIn buttons.
+  `client/src/components/auth/AuthBrandPanel.jsx:6,10` says **"0% commission"** with no plan qualifier.
+  Starter is 9%, and the standing rule is "0% Meeticulous platform commission **on Pro**". "Paid instantly"
+  is also strong for settlement-based payouts.
+- **Fix:**
+  - Qualify the claim to "0% platform commission on Pro" (brand/legal).
+  - Add below-fold content: who it's for, Starter vs Pro, 4–6 FAQs (FAQPage) and proof. Or point the
+    "become a host" intent at `/appointment-booking-software` and keep this page as the form.
+- **Impact:** H (conversion page plus claim accuracy). **Effort:** S for the claim, M for the content.
+
+**M-5 · The homepage is 370 KB of HTML, and its description is 253 chars. P2.**
+- **Evidence:** live, the `/` response is 369,641 bytes. The meta description is 253 chars and the title
+  68. Scores 89/77, with no byline or date (M-1).
+- **Fix:**
+  - Trim the description to ~155 chars.
+  - Check why the baked HTML is that heavy (inlined data or SVGs?) **[VERIFY LIVE: Lighthouse LCP/INP]**.
+  - NEEDS YOU: "Pros & Bros" in the H1 and title is a brand call, but it spends title characters on a
+    non-search term.
+- **Impact:** M. **Effort:** S–M.
+
+**M-6 · `/changelog` pages score GEO 64–68. P2.**
+- **Evidence:** all 12 have no date in markup or a visible date the parser reads, ≤ 3 headings, and no
+  entity.
+- **Fix:** add `datePublished` and a `<time>` per release, and an H2 per change group.
+- **Impact:** L–M. **Effort:** S.
+
+**M-7 · `/solutions` and `/explore` promise supply that doesn't exist. P1, NEEDS YOU.**
+- **Evidence:** `client/src/pages/Solutions.jsx:26` reads "verified professionals across industries —
+  lawyers, doctors, consultants, salons…". The DB has 0 lawyer, doctor or salon hosts, and all 5
+  indexable hosts are team accounts.
+- **Fix:** reword to what's bookable today, or noindex `/solutions` until there is real supply. The
+  `/services/:profession` noindex work in #550 handled the same issue for profession hubs.
+- **Impact:** M (trust, doorway risk). **Effort:** S.
+
+#### Blog
+
+**B-1 · See S-1 and S-2 for the six redirecting posts and the stale GSC read.**
+
+**B-2 · The 17 live posts are strong: 14 pass, average 93/92.** Remaining gaps:
+- `how-to-ask-customers-for-reviews` (93/88), `digital-products` (93/86) and
+  `introducing-free-ai-appointment-booking-app` (90/86, no FAQPage) are short on stats, citations or
+  quotes.
+- The author entity is split. DB `blogs.author` has 22 rows "Shubham N Datarkar" and 1 row "Shubham
+  Datarkar". Pick one and match it to the Person `sameAs`.
+- **Impact:** M. **Effort:** S.
+
+#### Guest-facing pages
+
+**G-1 · The host-profile template produces broken English when the profession field holds a headline. P0.**
+- **Evidence:** live `/sndatarkar` has the title *"Shubham Datarkar — I Started This in Nagpur"*, the
+  description *"Shubham Datarkar is an I Started This in Nagpur"*, an FAQ answer *"is a I Started This"*, and
+  `Person.jobTitle: "I Started This"`. The source is `client/src/utils/seo.js:205-212` (`profileMeta`) plus
+  the server prerender mirror, fed by DB `profiles.profession = 'I Started This'`.
+- **Fix:** prefer the category label (`primary_category` → "Digital Marketer") for the role, and treat
+  `profession` as a role only if it reads as a noun phrase. Same guard in both the client and server
+  builders (bas-seo-schema two-path rule). Also: "4 services from ₹999" ignores the 2 free services; say
+  "from free".
+- **Impact:** H (it's the founder's own public page, and AI engines quote this description verbatim).
+  **Effort:** S.
+
+**G-2 · Host pages score 86 SEO / 92 GEO from live HTML: thin, ~300 words. P1.**
+- **Evidence:** content dimension −8 SEO. `/tithi` and `/mohinidaf5-p6zi` have 19–24 char titles. Host
+  OG image is the generic `/og-image.png`.
+- **Fix:**
+  - Render the host bio and about section and review text in the baked HTML.
+  - Use the per-host OG card.
+  - Prompt hosts in onboarding for a 100+ word bio.
+- **Impact:** M. **Effort:** M.
+
+**G-3 · Service pages sit at 87–92 / 89–90, one passes, and descriptions are templated and duplicated. P1.**
+- **Evidence:** live descriptions such as *"Book a 30-min online Code review with Aastha Nikhare for free. Code
+  review."* and *"…Seo culsantancy. Seo culsantancy."* (the DB title typo shows up in the URL
+  `/mohinidaf5-p6zi/seo-culsantancy`).
+- **Fix:**
+  - Drop the short description from the template when it equals the title.
+  - Add "more from this host" plus profession-hub links (internal_linking).
+  - Fix the typo slug with a 301.
+- **Impact:** M. **Effort:** S.
+
+**G-4 · Demo and persona content is indexed as real supply. P1, NEEDS YOU.**
+- **Evidence:**
+  - 14 of the 21 sitemapped services are `demo-*` or team demo/setup calls.
+  - The 5 indexable hosts are all team accounts.
+  - 10 `demo-*` community threads are indexable.
+  - `/tithi`, the support persona, is indexed with paid "Personal training session ₹100" offers.
+- **Fix:** decide which of these should be public. Options: noindex `demo-*` services and threads (one
+  rule in `computeIndexable` and the service indexability flag), or keep them as showcase pages labelled
+  "Example". Google's quality guidelines treat fabricated or placeholder offers as low-quality or doorway.
+- **Impact:** H (site-quality signal at this small a scale). **Effort:** S once decided.
+
+**G-5 · Products, courses and membership are close to the gate. P2.**
+- **Evidence:** courses pass at 92/91. Product pages sit at 87/86 (evidence −, ~320 words). List pages sit
+  at 87/91 (SEO content).
+- **Fix:** add specs (format, pages, what's inside) and a short "who it's for" block to product pages.
+- **Impact:** L–M. **Effort:** S.
+
+**G-6 · Community pages are thin, release notes are still indexed, and demo threads are indexed. P0 for the backfill.**
+- **Evidence:**
+  - DB: **9 release-note posts are still `is_indexable = true`**, against 298 false. PR #554 changed
+    `computeIndexable` (`server/services/community/indexable.js:12`), but `refreshIndexable`
+    (`server/services/community/store.js:273`) only re-runs on events, and no backfill shipped. Live
+    `/community/p/shipped-pr-556` is `index,follow` and in `sitemap-community.xml`.
+  - `/community/s/general` and `/community/s/updates` are indexable with 21 words. `/community/guidelines`
+    has 77 words.
+  - Sampled Q&A threads score 60/63–72: ~100-word answers, DiscussionForumPosting, no author `sameAs`.
+- **Fix:**
+  - One-off recompute of `refreshIndexable` over the release-note slugs. **NEEDS YOU:** it's a prod DB
+    write.
+  - noindex spaces with fewer than 3 indexable threads.
+  - Grow the seed answers past ~200 words with a sourced line.
+- **Impact:** M–H (Search Console already flagged these as duplicates and soft 404s). **Effort:** S.
+
+#### Host-facing public pages
+
+**H-1 · `/login-as-vendor`, `/signup`, `/login`, `/vendor-register` and `/register` are robots-disallowed SPA shells.**
+This is correct and intended (`client/public/robots.txt`). `/register` isn't in robots.txt; add it for
+consistency (L). The only indexable host-acquisition page is `/become-a-host`, which is weak (M-4).
+
+### 4. Priorities
+
+**P0 — this week**
+1. Delete the 6 conflicting blog redirects (`client/vercel.json`), then resubmit `sitemap-blog.xml` in GSC (S-1, S-2).
+2. Fix the host-profile "is an I Started This" template, client and server builders (G-1).
+3. 301 `/support` → `/help` and drop it from the sitemap (S-3).
+4. Sync `MOMENT_SLUGS` and 301 the FIFA moment (S-4).
+5. Backfill `is_indexable` on the 9 release-note posts (G-6). **NEEDS YOU:** DB write.
+
+**P1 — this month**
+6. Byline and updated-date component with Person `sameAs` on `/features`, `/compare`, `/for`, `/glossary` and `/help` (M-1). Takes most of those 84 pages over GEO 90.
+7. Dated, sourced competitor claims on `/compare/*` (M-2).
+8. Trim `/for/*` titles and descriptions (M-3).
+9. Qualify the "0% commission" claim and build out `/become-a-host` (M-4).
+10. Decide demo/persona indexing (G-4) and the `/solutions` supply claims (M-7). **NEEDS YOU.**
+11. Fix scorer T-1 (`@graph` in meta-only mode) and connect GSC (T-2), so the dashboard tells the truth.
+12. Set www → apex to 308 in Vercel Domains (S-5).
+13. Bake and sitemap `/agents` and `/how-it-works` (add its H1). Noindex or redirect the rest (S-7).
+14. Clean up service descriptions and add internal links (G-3). Thicken host profiles (G-2).
+
+**P2 — backlog**
+15. Serve baked HTML to AI bots on host/service pages (S-6).
+16. Real `llms-full.txt` or a 404; add blog posts and help docs to llms.txt (S-8).
+17. `lastmod` in `sitemap-pages.xml` (S-10). Complete the AI-bot group in robots.txt (S-9).
+18. Changelog dates and headings (M-6). Homepage weight and description (M-5). Blog author name (B-2). Product-page specs (G-5).
+
+### 5. What's already good (don't break it)
+- No unbaked shells among sitemapped marketing, blog or guest pages, except the stale FIFA moment.
+  Prerender works.
+- Every scored page has one H1, a self-referencing canonical and a sane title, except the exceptions noted
+  above.
+- 0 invalid JSON-LD blocks across 270 URLs.
+- Rating schema matches real, booking-linked reviews.
+- robots.txt is well-formed, with an explicit AI-crawler group. All AI UAs get 200.
+- `llms.txt` is rich and current.
+- Branded 404 returns a real 404 + noindex.
+- `/pricing/` canonicalises to `/pricing`.
+- The 17 live blog posts and the courses are at or above the gate.
+
+### 6. Access I don't have — for the founder
+- **GSC:** Pages → "Crawled – currently not indexed" and "Duplicate without user-selected canonical".
+  Check them for `/for/*`, `/community/p/*` and the 6 blog URLs after S-1. Resubmit `sitemap-blog.xml`
+  (S-2).
+- **Lighthouse / CrUX** on `/` (370 KB HTML), `/pricing` and one `/for` page: LCP and INP.
+- **Vercel Domains:** the www redirect code (S-5).
+- **Backlinks** (Ahrefs or GSC Links): no off-site data was checked in this audit.
+
+### 7. Per-page scorecard (live, 2026-12-09; gate SEO ≥ 90 and GEO ≥ 90)
+Host and service rows are scored from live HTML. "scorer meta-mode" shows what `--type host/service`
+reports (T-1).
+
+#### Marketing — core & tools — 0/21 pass
+
+| Page | HTTP | SEO | GEO | Gate | Note |
+|---|---|---|---|---|---|
+| `/become-a-host` | 200 | 60 | 55 | ❌ | 111 words |
+| `/pricing` | 200 | 92 | 81 | ❌ |  |
+| `/` | 200 | 89 | 77 | ❌ |  |
+| `/explore` | 200 | 92 | 75 | ❌ |  |
+| `/enterprise` | 200 | 89 | 80 | ❌ |  |
+| `/about` | 200 | 92 | 80 | ❌ |  |
+| `/solutions` | 200 | 89 | 75 | ❌ |  |
+| `/appointment-booking-software` | 200 | 89 | 81 | ❌ |  |
+| `/support` | 200 | 60 | 56 | ❌ | 147 words |
+| `/contact` | 200 | 84 | 72 | ❌ |  |
+| `/earnings-calculator` | 200 | 89 | 71 | ❌ |  |
+| `/tools` | 200 | 87 | 71 | ❌ |  |
+| `/templates` | 200 | 92 | 71 | ❌ |  |
+| `/tools/no-show-cost-calculator` | 200 | 92 | 84 | ❌ |  |
+| `/glossary` | 200 | 92 | 75 | ❌ |  |
+| `/tools/gst-calculator` | 200 | 89 | 84 | ❌ |  |
+| `/press` | 200 | 87 | 84 | ❌ |  |
+| `/stats` | 200 | 87 | 68 | ❌ |  |
+| `/moments/fifa-2026-winners-spain` | 200 | 59 | 37 | ❌ | unbaked SPA shell (5.8 KB, generic title) |
+| `/wall-of-love` | 200 | 92 | 69 | ❌ |  |
+| `/moments` | 200 | 81 | 60 | ❌ |  |
+
+#### Marketing — /features/* — 0/10 pass
+
+| Page | HTTP | SEO | GEO | Gate | Note |
+|---|---|---|---|---|---|
+| `/features/payments` | 200 | 95 | 84 | ❌ |  |
+| `/features/online-scheduling` | 200 | 92 | 86 | ❌ |  |
+| `/features/google-calendar` | 200 | 92 | 80 | ❌ |  |
+| `/features/notifications` | 200 | 95 | 84 | ❌ |  |
+| `/features/booking-pages` | 200 | 92 | 84 | ❌ |  |
+| `/features/digital-products` | 200 | 95 | 84 | ❌ |  |
+| `/features/reviews` | 200 | 95 | 80 | ❌ |  |
+| `/features/availability` | 200 | 92 | 86 | ❌ |  |
+| `/features/analytics` | 200 | 92 | 84 | ❌ |  |
+| `/features/client-management` | 200 | 95 | 86 | ❌ |  |
+
+#### Marketing — /compare/* — 0/8 pass
+
+| Page | HTTP | SEO | GEO | Gate | Note |
+|---|---|---|---|---|---|
+| `/compare` | 200 | 89 | 75 | ❌ |  |
+| `/compare/topmate-alternative` | 200 | 95 | 86 | ❌ |  |
+| `/compare/bookasloth-vs-meeticulous` | 200 | 95 | 86 | ❌ |  |
+| `/compare/setmore-alternative` | 200 | 95 | 84 | ❌ |  |
+| `/compare/acuity-alternative` | 200 | 95 | 84 | ❌ |  |
+| `/compare/calendly-alternative` | 200 | 95 | 84 | ❌ |  |
+| `/compare/simplybook-alternative` | 200 | 95 | 84 | ❌ |  |
+| `/compare/zoho-bookings-alternative` | 200 | 95 | 84 | ❌ |  |
+
+#### Marketing — /for/* (profession landings) — 0/36 pass
+
+| Page | HTTP | SEO | GEO | Gate | Note |
+|---|---|---|---|---|---|
+| `/for/astrologers` | 200 | 92 | 84 | ❌ |  |
+| `/for/architects` | 200 | 89 | 86 | ❌ |  |
+| `/for/dentists` | 200 | 92 | 86 | ❌ |  |
+| `/for/sports-turf` | 200 | 95 | 86 | ❌ |  |
+| `/for/chartered-accountants` | 200 | 89 | 86 | ❌ |  |
+| `/for/doctors` | 200 | 92 | 86 | ❌ |  |
+| `/for/lawyers` | 200 | 89 | 86 | ❌ |  |
+| `/for/therapists` | 200 | 95 | 83 | ❌ |  |
+| `/for/yoga-instructors` | 200 | 95 | 83 | ❌ |  |
+| `/for/business-consultant` | 200 | 89 | 84 | ❌ |  |
+| `/for/pediatricians` | 200 | 86 | 86 | ❌ |  |
+| `/for/gynecologists` | 200 | 89 | 84 | ❌ |  |
+| `/for/dermatologists` | 200 | 86 | 86 | ❌ |  |
+| `/for/physiotherapists` | 200 | 89 | 84 | ❌ |  |
+| `/for/ent-specialists` | 200 | 89 | 86 | ❌ |  |
+| `/for/ophthalmologists` | 200 | 89 | 86 | ❌ |  |
+| `/for/nutritionists` | 200 | 89 | 84 | ❌ |  |
+| `/for/life-coaches` | 200 | 89 | 84 | ❌ |  |
+| `/for/spa` | 200 | 89 | 84 | ❌ |  |
+| `/for/veterinarians` | 200 | 89 | 84 | ❌ |  |
+| `/for/salon` | 200 | 89 | 84 | ❌ |  |
+| `/for/freelancers` | 200 | 92 | 77 | ❌ |  |
+| `/for/fitness` | 200 | 89 | 83 | ❌ |  |
+| `/for/tutors` | 200 | 89 | 83 | ❌ |  |
+| `/for/photographers` | 200 | 89 | 83 | ❌ |  |
+| `/for/events` | 200 | 89 | 83 | ❌ |  |
+| `/for/agencies` | 200 | 89 | 83 | ❌ |  |
+| `/for/coworking-spaces` | 200 | 92 | 81 | ❌ |  |
+| `/for/driving-schools` | 200 | 92 | 83 | ❌ |  |
+| `/for/conference-halls` | 200 | 92 | 83 | ❌ |  |
+| `/for/photo-studios` | 200 | 92 | 81 | ❌ |  |
+| `/for/coaches` | 200 | 92 | 77 | ❌ |  |
+| `/for/content-creators` | 200 | 92 | 81 | ❌ |  |
+| `/for/musicians` | 200 | 92 | 79 | ❌ |  |
+| `/for/language-teachers` | 200 | 92 | 83 | ❌ |  |
+| `/for/educators` | 200 | 92 | 83 | ❌ |  |
+
+#### Marketing — /glossary/* — 0/30 pass
+
+| Page | HTTP | SEO | GEO | Gate | Note |
+|---|---|---|---|---|---|
+| `/glossary/booking-page` | 200 | 92 | 86 | ❌ |  |
+| `/glossary/booking-link` | 200 | 92 | 82 | ❌ |  |
+| `/glossary/no-show` | 200 | 92 | 84 | ❌ |  |
+| `/glossary/availability` | 200 | 92 | 84 | ❌ |  |
+| `/glossary/advance-payment` | 200 | 92 | 84 | ❌ |  |
+| `/glossary/double-booking` | 200 | 92 | 80 | ❌ |  |
+| `/glossary/buffer-time` | 200 | 92 | 84 | ❌ |  |
+| `/glossary/cancellation-policy` | 200 | 92 | 86 | ❌ |  |
+| `/glossary/lead-time` | 200 | 92 | 86 | ❌ |  |
+| `/glossary/reschedule` | 200 | 92 | 80 | ❌ |  |
+| `/glossary/reminder` | 200 | 92 | 84 | ❌ |  |
+| `/glossary/whatsapp-reminder` | 200 | 92 | 86 | ❌ |  |
+| `/glossary/upi` | 200 | 92 | 84 | ❌ |  |
+| `/glossary/gst-invoice` | 200 | 92 | 84 | ❌ |  |
+| `/glossary/payment-gateway` | 200 | 92 | 84 | ❌ |  |
+| `/glossary/payout` | 200 | 92 | 84 | ❌ |  |
+| `/glossary/commission` | 200 | 92 | 84 | ❌ |  |
+| `/glossary/platform-fee` | 200 | 92 | 84 | ❌ |  |
+| `/glossary/google-calendar-sync` | 200 | 92 | 80 | ❌ |  |
+| `/glossary/round-robin` | 200 | 92 | 80 | ❌ |  |
+| `/glossary/intake-form` | 200 | 92 | 86 | ❌ |  |
+| `/glossary/digital-product` | 200 | 92 | 84 | ❌ |  |
+| `/glossary/meeting-link` | 200 | 92 | 86 | ❌ |  |
+| `/glossary/placeholder-meeting` | 200 | 92 | 82 | ❌ |  |
+| `/glossary/recurring-meeting` | 200 | 92 | 80 | ❌ |  |
+| `/glossary/soft-booking` | 200 | 92 | 86 | ❌ |  |
+| `/glossary/direct-booking` | 200 | 92 | 80 | ❌ |  |
+| `/glossary/preferred-time` | 200 | 92 | 86 | ❌ |  |
+| `/glossary/availability-24-7` | 200 | 92 | 84 | ❌ |  |
+| `/glossary/time-slot` | 200 | 92 | 86 | ❌ |  |
+
+#### Marketing — /careers — 0/4 pass
+
+| Page | HTTP | SEO | GEO | Gate | Note |
+|---|---|---|---|---|---|
+| `/careers` | 200 | 87 | 75 | ❌ |  |
+| `/careers/digital-marketeer` | 200 | 92 | 71 | ❌ |  |
+| `/careers/mern-stack-developer` | 200 | 92 | 75 | ❌ |  |
+| `/careers/sales-associate` | 200 | 92 | 71 | ❌ |  |
+
+#### Marketing — /changelog — 0/12 pass
+
+| Page | HTTP | SEO | GEO | Gate | Note |
+|---|---|---|---|---|---|
+| `/changelog` | 200 | 87 | 68 | ❌ |  |
+| `/changelog/2.1.0` | 200 | 84 | 68 | ❌ |  |
+| `/changelog/2.0.0` | 200 | 87 | 64 | ❌ |  |
+| `/changelog/1.7.0` | 200 | 87 | 64 | ❌ |  |
+| `/changelog/1.6.0` | 200 | 84 | 64 | ❌ |  |
+| `/changelog/1.5.0` | 200 | 87 | 64 | ❌ |  |
+| `/changelog/1.4.0` | 200 | 87 | 64 | ❌ |  |
+| `/changelog/1.3.0` | 200 | 81 | 64 | ❌ |  |
+| `/changelog/1.2.1` | 200 | 87 | 64 | ❌ |  |
+| `/changelog/1.2.0` | 200 | 87 | 64 | ❌ |  |
+| `/changelog/1.0.0` | 200 | 87 | 64 | ❌ |  |
+| `/changelog/1.1.0` | 200 | 87 | 64 | ❌ |  |
+
+#### Legal — 0/6 pass
+
+| Page | HTTP | SEO | GEO | Gate | Note |
+|---|---|---|---|---|---|
+| `/privacy` | 200 | 92 | 73 | ❌ |  |
+| `/terms` | 200 | 92 | 73 | ❌ |  |
+| `/refund` | 200 | 92 | 71 | ❌ |  |
+| `/host-agreement` | 200 | 89 | 67 | ❌ |  |
+| `/guest-terms` | 200 | 89 | 71 | ❌ |  |
+| `/host-fees` | 200 | 92 | 71 | ❌ |  |
+
+#### Help centre — 3/28 pass
+
+| Page | HTTP | SEO | GEO | Gate | Note |
+|---|---|---|---|---|---|
+| `/help` | 200 | 87 | 75 | ❌ |  |
+| `/help/docs` | 200 | 92 | 67 | ❌ |  |
+| `/help/docs/booking-a-service` | 200 | 95 | 84 | ❌ |  |
+| `/help/docs/signing-in-with-your-phone` | 200 | 92 | 86 | ❌ |  |
+| `/help/docs/otp-problems` | 200 | 92 | 90 | ✅ |  |
+| `/help/docs/is-my-booking-confirmed` | 200 | 84 | 84 | ❌ |  |
+| `/help/docs/reschedule-or-cancel` | 200 | 92 | 90 | ✅ |  |
+| `/help/docs/refunds-and-failed-payments` | 200 | 89 | 88 | ❌ |  |
+| `/help/docs/leaving-a-review` | 200 | 92 | 84 | ❌ |  |
+| `/help/docs/buying-digital-products` | 200 | 92 | 86 | ❌ |  |
+| `/help/docs/becoming-a-host` | 200 | 92 | 88 | ❌ |  |
+| `/help/docs/your-profile-and-email-preferences` | 200 | 95 | 84 | ❌ |  |
+| `/help/docs/creating-and-managing-services` | 200 | 95 | 88 | ❌ |  |
+| `/help/docs/availability-and-google-calendar` | 200 | 92 | 84 | ❌ |  |
+| `/help/docs/getting-paid` | 200 | 89 | 88 | ❌ |  |
+| `/help/docs/plans-and-upgrading` | 200 | 95 | 88 | ❌ |  |
+| `/help/docs/why-am-i-not-getting-bookings` | 200 | 87 | 84 | ❌ |  |
+| `/help/docs/your-username-and-booking-link` | 200 | 87 | 86 | ❌ |  |
+| `/help/docs/branding-and-theme-colours` | 200 | 95 | 90 | ✅ |  |
+| `/help/docs/selling-digital-products` | 200 | 95 | 88 | ❌ |  |
+| `/help/docs/reminders-notifications-and-badges` | 200 | 89 | 88 | ❌ |  |
+| `/help/docs/kyc-and-verification` | 200 | 95 | 84 | ❌ |  |
+| `/help/docs/what-is-meeticulous` | 200 | 92 | 84 | ❌ |  |
+| `/help/docs/pricing-and-commission` | 200 | 92 | 88 | ❌ |  |
+| `/help/docs/is-my-payment-and-data-safe` | 200 | 89 | 84 | ❌ |  |
+| `/help/docs/whats-not-supported-yet` | 200 | 92 | 84 | ❌ |  |
+| `/help/docs/troubleshooting-and-errors` | 200 | 95 | 86 | ❌ |  |
+| `/help/docs/contact-support` | 200 | 84 | 84 | ❌ |  |
+
+#### Blog — 14/24 pass
+
+| Page | HTTP | SEO | GEO | Gate | Note |
+|---|---|---|---|---|---|
+| `/blog` | 200 | 92 | 75 | ❌ |  |
+| `/blog/how-to-become-freelance-personal-trainer` | 301 | 79 | 73 | ❌ | 301 → /blog |
+| `/blog/how-to-start-online-yoga-classes` | 301 | 79 | 73 | ❌ | 301 → /blog |
+| `/blog/content-marketing-for-financial-advisors` | 301 | 79 | 73 | ❌ | 301 → /blog |
+| `/blog/digital-marketing-for-architects` | 301 | 79 | 73 | ❌ | 301 → /blog |
+| `/blog/seo-marketing-for-law-firms` | 301 | 79 | 73 | ❌ | 301 → /blog |
+| `/blog/how-to-thank-customers-for-feedback` | 200 | 93 | 92 | ✅ |  |
+| `/blog/how-to-ask-customers-for-reviews` | 200 | 93 | 88 | ❌ |  |
+| `/blog/how-to-get-interior-design-clients` | 200 | 93 | 92 | ✅ |  |
+| `/blog/how-to-ask-clients-for-feedback` | 200 | 93 | 92 | ✅ |  |
+| `/blog/how-to-get-international-clients` | 200 | 93 | 92 | ✅ |  |
+| `/blog/how-to-get-coaching-clients` | 200 | 93 | 92 | ✅ |  |
+| `/blog/how-to-get-clients-for-ca-firm` | 200 | 93 | 92 | ✅ |  |
+| `/blog/how-to-get-clients-for-web-development` | 200 | 93 | 91 | ✅ |  |
+| `/blog/how-to-get-clients-for-digital-marketing` | 200 | 93 | 92 | ✅ |  |
+| `/blog/how-to-get-clients` | 200 | 93 | 92 | ✅ |  |
+| `/blog/how-to-get-clients-as-a-freelancer` | 200 | 93 | 92 | ✅ |  |
+| `/blog/how-to-market-digital-products` | 200 | 93 | 92 | ✅ |  |
+| `/blog/digital-product-ideas-india` | 200 | 93 | 92 | ✅ |  |
+| `/blog/how-to-create-digital-products` | 200 | 93 | 92 | ✅ |  |
+| `/blog/best-platform-to-sell-digital-products-india` | 200 | 93 | 91 | ✅ |  |
+| `/blog/how-to-sell-digital-products-online` | 301 | 79 | 73 | ❌ | 301 → /blog |
+| `/blog/digital-products` | 200 | 93 | 86 | ❌ |  |
+| `/blog/introducing-free-ai-appointment-booking-app` | 200 | 90 | 86 | ❌ |  |
+
+#### Guest — host profiles — 0/5 pass
+
+| Page | HTTP | SEO | GEO | Gate | Note |
+|---|---|---|---|---|---|
+| `/sndatarkar` | 200 | 87 | 93 | ❌ | scorer meta-mode: 94/77 |
+| `/aastha-nikhare` | 200 | 87 | 93 | ❌ | scorer meta-mode: 94/77 |
+| `/mohinidaf5-p6zi` | 200 | 84 | 93 | ❌ | scorer meta-mode: 90/77 |
+| `/tithi` | 200 | 84 | 91 | ❌ | scorer meta-mode: 90/71 |
+| `/team` | 200 | 87 | 91 | ❌ | scorer meta-mode: 94/71 |
+
+#### Guest — service pages — 1/21 pass
+
+| Page | HTTP | SEO | GEO | Gate | Note |
+|---|---|---|---|---|---|
+| `/team/book-a-demo-for-meeticulous` | 200 | 92 | 89 | ❌ | scorer meta-mode: 85/68 |
+| `/mohinidaf5-p6zi/seo-culsantancy` | 200 | 87 | 89 | ❌ | scorer meta-mode: 85/68 |
+| `/sndatarkar/seo-consultation` | 200 | 92 | 90 | ✅ | scorer meta-mode: 89/72 |
+| `/mohinidaf5-p6zi/demo-instagram-audit` | 200 | 87 | 89 | ❌ | scorer meta-mode: 85/72 |
+| `/aastha-nikhare/mock-interview` | 200 | 87 | 89 | ❌ | scorer meta-mode: 85/68 |
+| `/aastha-nikhare/career-guidance-session-30-min` | 200 | 92 | 89 | ❌ | scorer meta-mode: 89/76 |
+| `/aastha-nikhare/demo-system-design-session` | 200 | 87 | 89 | ❌ | scorer meta-mode: 81/65 |
+| `/sndatarkar/demo-funnel-teardown` | 200 | 87 | 89 | ❌ | scorer meta-mode: 81/65 |
+| `/sndatarkar/demo-growth-sprint-workshop` | 200 | 87 | 89 | ❌ | scorer meta-mode: 85/72 |
+| `/aastha-nikhare/demo-resume-portfolio-review` | 200 | 87 | 90 | ❌ | scorer meta-mode: 85/68 |
+| `/mohinidaf5-p6zi/demo-creator-office-hours` | 200 | 87 | 89 | ❌ | scorer meta-mode: 85/68 |
+| `/mohinidaf5-p6zi/demo-content-calendar-build` | 200 | 87 | 89 | ❌ | scorer meta-mode: 85/72 |
+| `/mohinidaf5-p6zi/growth-strategy-call` | 200 | 87 | 90 | ❌ | scorer meta-mode: 89/72 |
+| `/tithi/ask-me-anything` | 200 | 87 | 89 | ❌ | scorer meta-mode: 85/68 |
+| `/sndatarkar/meeticulous-demo` | 200 | 92 | 89 | ❌ | scorer meta-mode: 85/68 |
+| `/tithi/booking-setup-help` | 200 | 87 | 89 | ❌ | scorer meta-mode: 85/68 |
+| `/tithi/creator-strategy-session` | 200 | 87 | 89 | ❌ | scorer meta-mode: 85/68 |
+| `/tithi/community-welcome-call` | 200 | 87 | 89 | ❌ | scorer meta-mode: 85/68 |
+| `/team/onboarding-setup-session` | 200 | 87 | 89 | ❌ | scorer meta-mode: 89/72 |
+| `/aastha-nikhare/code-review` | 200 | 87 | 89 | ❌ | scorer meta-mode: 85/68 |
+| `/tithi/personal-training-session` | 200 | 87 | 89 | ❌ | scorer meta-mode: 85/68 |
+
+#### Guest — /products, /courses, /membership lists + /services hub — 2/9 pass
+
+| Page | HTTP | SEO | GEO | Gate | Note |
+|---|---|---|---|---|---|
+| `/sndatarkar/products` | 200 | 87 | 91 | ❌ |  |
+| `/aastha-nikhare/products` | 200 | 87 | 91 | ❌ |  |
+| `/mohinidaf5-p6zi/products` | 200 | 87 | 91 | ❌ |  |
+| `/sndatarkar/courses` | 200 | 87 | 91 | ❌ |  |
+| `/aastha-nikhare/courses` | 200 | 87 | 91 | ❌ |  |
+| `/aastha-nikhare/membership` | 200 | 92 | 91 | ✅ |  |
+| `/mohinidaf5-p6zi/courses` | 200 | 87 | 91 | ❌ |  |
+| `/mohinidaf5-p6zi/membership` | 200 | 92 | 91 | ✅ |  |
+| `/services` | 200 | 87 | 71 | ❌ |  |
+
+#### Guest — product & course pages — 5/19 pass
+
+| Page | HTTP | SEO | GEO | Gate | Note |
+|---|---|---|---|---|---|
+| `/sndatarkar/products/booking-funnel-playbook` | 200 | 87 | 86 | ❌ |  |
+| `/aastha-nikhare/products/system-design-notes` | 200 | 87 | 86 | ❌ |  |
+| `/aastha-nikhare/products/ui-component-kit` | 200 | 87 | 86 | ❌ |  |
+| `/sndatarkar/products/landing-page-pack` | 200 | 87 | 86 | ❌ |  |
+| `/mohinidaf5-p6zi/products/30-hooks-that-worked` | 200 | 87 | 86 | ❌ |  |
+| `/aastha-nikhare/products/resume-template-ats` | 200 | 87 | 86 | ❌ |  |
+| `/mohinidaf5-p6zi/products/reels-script-templates` | 200 | 87 | 86 | ❌ |  |
+| `/sndatarkar/products/ad-copy-prompt-pack` | 200 | 87 | 86 | ❌ |  |
+| `/aastha-nikhare/products/switching-to-backend` | 200 | 87 | 86 | ❌ |  |
+| `/mohinidaf5-p6zi/products/caption-prompt-pack` | 200 | 87 | 86 | ❌ |  |
+| `/sndatarkar/products/creator-metrics-sheet` | 200 | 87 | 86 | ❌ |  |
+| `/mohinidaf5-p6zi/products/content-calendar-notion` | 200 | 87 | 86 | ❌ |  |
+| `/aastha-nikhare/products/dsa-tracker` | 200 | 87 | 86 | ❌ |  |
+| `/sndatarkar/courses/booked-out-60-days` | 200 | 92 | 91 | ✅ |  |
+| `/aastha-nikhare/courses/system-design-from-scratch` | 200 | 92 | 91 | ✅ |  |
+| `/sndatarkar/courses/seo-for-service-businesses` | 200 | 92 | 91 | ✅ |  |
+| `/mohinidaf5-p6zi/courses/content-that-compounds` | 200 | 92 | 91 | ✅ |  |
+| `/mohinidaf5-p6zi/courses/reels-without-burnout` | 200 | 92 | 87 | ❌ |  |
+| `/aastha-nikhare/courses/crack-backend-interview` | 200 | 92 | 91 | ✅ |  |
+
+#### Guest — community (sample of 12 of 197) — 0/12 pass
+
+| Page | HTTP | SEO | GEO | Gate | Note |
+|---|---|---|---|---|---|
+| `/community/guidelines` | 200 | 60 | 55 | ❌ | 77 words |
+| `/community` | 200 | 84 | 63 | ❌ |  |
+| `/community/s/help` | 200 | 84 | 59 | ❌ |  |
+| `/community/s/host-corner` | 200 | 84 | 59 | ❌ |  |
+| `/community/s/ideas` | 200 | 60 | 59 | ❌ | 49 words |
+| `/community/s/updates` | 200 | 60 | 47 | ❌ | 21 words |
+| `/community/s/general` | 200 | 60 | 47 | ❌ | 21 words |
+| `/community/p/ee-app-icon-for-tab-home-screen-and-push-alerts-pr-544` | 200 | 60 | 66 | ❌ | 82 words |
+| `/community/p/shipped-pr-556` | 200 | 60 | 50 | ❌ | 36 words |
+| `/community/p/big-image-up-to-2-action-buttons-pr-545` | 200 | 60 | 66 | ❌ | 77 words |
+| `/community/p/per-session-turn-on-booking-alerts-prompt-for-host-pr-553` | 200 | 60 | 66 | ❌ | 108 words |
+| `/community/p/low-contrast-text-on-public-pages-to-aa-ratchet-br-pr-548` | 200 | 60 | 66 | ❌ | 77 words |
+
+#### Not in sitemap — App.jsx public routes — 0/25 pass
+
+| Page | HTTP | SEO | GEO | Gate | Note |
+|---|---|---|---|---|---|
+| `/agents` | 200 | 59 | 37 | ❌ | unbaked SPA shell (5.8 KB, generic title) |
+| `/agent-tithi` | 200 | 59 | 37 | ❌ | unbaked SPA shell (5.8 KB, generic title) |
+| `/reviews` | 200 | 59 | 37 | ❌ | unbaked SPA shell (5.8 KB, generic title) |
+| `/how-it-works` | 200 | 88 | 75 | ❌ | no H1 |
+| `/presentation` | 200 | 59 | 37 | ❌ | unbaked SPA shell (5.8 KB, generic title) |
+| `/inaugurators` | 200 | 80 | 56 | ❌ |  |
+| `/opening` | 200 | 60 | 51 | ❌ | 49 words |
+| `/loyalty` | 200 | 59 | 37 | ❌ | unbaked SPA shell (5.8 KB, generic title) |
+| `/get-in-touch` | 200 | 59 | 37 | ❌ | unbaked SPA shell (5.8 KB, generic title) |
+| `/search` | 200 | 59 | 37 | ❌ | unbaked SPA shell (5.8 KB, generic title) |
+| `/login-as-vendor` | 200 | 59 | 37 | ❌ | unbaked SPA shell (5.8 KB, generic title) |
+| `/vendor-register` | 200 | 59 | 37 | ❌ | unbaked SPA shell (5.8 KB, generic title) |
+| `/signup` | 200 | 59 | 37 | ❌ | unbaked SPA shell (5.8 KB, generic title) |
+| `/login` | 200 | 59 | 37 | ❌ | unbaked SPA shell (5.8 KB, generic title) |
+| `/register` | 200 | 59 | 37 | ❌ | unbaked SPA shell (5.8 KB, generic title) |
+| `/features` | 200 | 59 | 37 | ❌ | unbaked SPA shell (5.8 KB, generic title) |
+| `/for` | 200 | 59 | 37 | ❌ | unbaked SPA shell (5.8 KB, generic title) |
+| `/lp/calendly-alternative` | 301 | 89 | 84 | ❌ | 301 → /compare/calendly-alternative |
+| `/blogs` | 301 | 86 | 75 | ❌ | 301 → /blog |
+| `/services/consultants` | 200 | 59 | 37 | ❌ | unbaked SPA shell (5.8 KB, generic title) |
+| `/services/coach` | 200 | 59 | 37 | ❌ | unbaked SPA shell (5.8 KB, generic title) |
+| `/community/team` | 200 | 59 | 37 | ❌ | unbaked SPA shell (5.8 KB, generic title) |
+| `/community/tithi` | 200 | 59 | 37 | ❌ | unbaked SPA shell (5.8 KB, generic title) |
+| `/explore` | 200 | 92 | 75 | ❌ |  |
+| `/sndatarkar/badges` | 200 | 59 | 37 | ❌ | unbaked SPA shell (5.8 KB, generic title) |
+
+---
+
+# Previous audits (kept for history)
+
 
 > ## Weekly re-audit — 2026-11-14 (VANI, ASH-114)
 >

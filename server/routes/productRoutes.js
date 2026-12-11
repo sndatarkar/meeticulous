@@ -4,6 +4,7 @@ const {
   createProduct, getMyProducts, updateProduct, deleteProduct,
   getHostProducts, getProduct, getProductPublic, downloadProduct,
   freeDownload, resendDownloadLink,
+  getPurchasedProducts, refreshPurchasedProductToken,
 } = require('../controllers/productController');
 const { protect, optionalProtect, requireHost } = require('../middleware/authMiddleware');
 const { attachPlan, checkProductLimit } = require('../middleware/planMiddleware');
@@ -15,6 +16,11 @@ const { makeReorderHandler } = require('../services/catalogOrder');
 // Public
 router.get('/host/:username', getHostProducts);
 router.get('/download/:token', downloadTokenLimiter, downloadProduct);
+// Authenticated buyer Downloads library (/user/downloads). Declared before '/:id'
+// so 'purchased' is never captured as a product id.
+router.get('/purchased', protect, getPurchasedProducts);
+router.post('/purchased/:purchaseId/refresh-token', protect, refreshPurchasedProductToken);
+
 // Slug-first public detail (/p/:username/:slug) with id fallback. Declared
 // before '/:id' — distinct path depth, but kept explicit for clarity.
 router.get('/p/:username/:key', getProductPublic);

@@ -1,6 +1,9 @@
 const express = require('express');
 const router = express.Router();
-const { createReview, updateReview, getReceivedReviews, getHostReviews, getBookingReview } = require('../controllers/reviewController');
+const {
+  createReview, updateReview, getReceivedReviews, getHostReviews, getBookingReview,
+  getProductPurchaseReview, updateProductPurchaseReview,
+} = require('../controllers/reviewController');
 const { protect } = require('../middleware/authMiddleware');
 const { requireFeature } = require('../middleware/requireFeature');
 
@@ -8,6 +11,8 @@ router.post('/', protect, requireFeature('review_submission'), createReview);
 router.get('/received', protect, getReceivedReviews);
 router.get('/booking/:id', protect, getBookingReview);
 router.put('/booking/:id', protect, requireFeature('review_submission'), updateReview);
+router.get('/product-purchase/:id', protect, getProductPurchaseReview);
+router.put('/product-purchase/:id', protect, requireFeature('review_submission'), updateProductPurchaseReview);
 router.get('/:username', getHostReviews); // public — keep last (dynamic param)
 
 module.exports = router;

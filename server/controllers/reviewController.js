@@ -12,13 +12,13 @@ const REVIEW_LIST_MAX = 500;
 
 const DIRECTIONS = ["guest_to_host", "host_to_guest"];
 
-// POST /api/reviews — submit a review for a completed booking
+// POST /api/reviews — submit a review for a completed booking OR a paid product purchase
 const createReview = async (req, res) => {
   try {
-    const { booking_id, rating, comment } = req.body;
+    const { booking_id, product_purchase_id, rating, comment } = req.body;
     const direction = req.body.direction || "guest_to_host";
-    if (!booking_id || !rating)
-      return res.status(400).json({ message: "booking_id and rating are required" });
+    if ((!booking_id && !product_purchase_id) || !rating)
+      return res.status(400).json({ message: "booking_id (or product_purchase_id) and rating are required" });
     // Strict integer 1–5. The old `rating < 1 || rating > 5` let a non-numeric
     // value (NaN → both comparisons false) or a fractional one through, which
     // then poisons the reduce()-computed host average.
@@ -26,6 +26,71 @@ const createReview = async (req, res) => {
       return res.status(400).json({ message: "Rating must be an integer between 1 and 5" });
     if (!DIRECTIONS.includes(direction))
       return res.status(400).json({ message: "Invalid review direction" });
+
+    // ── Verified Product Purchase Review (guest -> host only) ─────────────────
+    if (product_purchase_id && !booking_id) {
+      if (direction !== "guest_to_host")
+        return res.status(400).json({ message: "Product reviews are buyer-to-host only" });
+
+      const { data: purchase, error: pErr } = await supabaseAdmin
+        .from("product_purchases")
+        .select("id, buyer_id, host_id, product_id, payment_status")
+        .eq("id", product_purchase_id)
+        .single();
+
+      if (pErr || !purchase) return res.status(404).json({ message: "Purchase not found" });
+      if (purchase.payment_status !== "paid")
+        return res.status(400).json({ message: "You can only review a completed purchase" });
+      if (!purchase.buyer_id || req.user.id !== purchase.buyer_id)
+        return res.status(403).json({ message: "Only the verified buyer can review this product" });
+      if (req.user.id === purchase.host_id)
+        return res.status(400).json({ message: "You cannot review your own product" });
+
+      const { data: existing } = await supabaseAdmin
+        .from("reviews")
+        .select("id")
+        .eq("product_purchase_id", product_purchase_id)
+        .eq("reviewer_id", req.user.id)
+        .maybeSingle();
+      if (existing) return res.status(400).json({ message: "You have already reviewed this purchase" });
+
+      const { data: review, error } = await supabaseAdmin
+        .from("reviews")
+        .insert({
+          product_purchase_id,
+          product_id: purchase.product_id,
+          reviewer_id: req.user.id,
+          host_id: purchase.host_id,
+          subject_id: purchase.host_id,
+          direction: "guest_to_host",
+          rating: Number(rating),
+          comment,
+        })
+        .select()
+        .single();
+
+      if (error) {
+        if (/Could not find the|column.*does not exist/i.test(error.message || "")) {
+          return res.status(409).json({ message: "Product reviews require migration v3.256." });
+        }
+        return safeError(res, error);
+      }
+
+      require("../services/badgeEngine")
+        .evaluate({ vendorIds: [purchase.host_id] })
+        .catch((e) => console.error("Badge evaluation error:", e.message));
+
+      inAppNotify({
+        userId: purchase.host_id,
+        role: "host",
+        type: "REVIEW_RECEIVED",
+        title: "New product review received",
+        body: `${Number(rating)}★`,
+        link: "/dashboard/products",
+      });
+
+      return res.status(201).json(review);
+    }
 
     const { data: booking, error: bErr } = await supabaseAdmin
       .from("bookings")
@@ -222,4 +287,71 @@ const getBookingReview = async (req, res) => {
   }
 };
 
-module.exports = { createReview, updateReview, getReceivedReviews, getHostReviews, getBookingReview };
+// GET /api/reviews/product-purchase/:id — the current user's own review for a product purchase
+const getProductPurchaseReview = async (req, res) => {
+  try {
+    const { data: purchase } = await supabaseAdmin
+      .from("product_purchases")
+      .select("id, buyer_id, host_id")
+      .eq("id", req.params.id)
+      .single();
+    if (!purchase) return res.status(404).json({ message: "Purchase not found" });
+    if (req.user.id !== purchase.buyer_id && req.user.id !== purchase.host_id) {
+      return res.status(403).json({ message: "Not authorized to view this review" });
+    }
+
+    const { data, error } = await supabaseAdmin
+      .from("reviews")
+      .select("*")
+      .eq("product_purchase_id", req.params.id)
+      .eq("reviewer_id", req.user.id)
+      .maybeSingle();
+
+    if (error && /Could not find the|column.*does not exist/i.test(error.message || "")) {
+      return res.json(null);
+    }
+    if (error && error.code !== "PGRST116") return safeError(res, error);
+    res.json(data || null);
+  } catch (error) {
+    safeError(res, error);
+  }
+};
+
+// PUT /api/reviews/product-purchase/:id — buyer updates their review for a product purchase
+const updateProductPurchaseReview = async (req, res) => {
+  try {
+    const { rating, comment } = req.body;
+    if (rating != null && (!Number.isInteger(Number(rating)) || Number(rating) < 1 || Number(rating) > 5))
+      return res.status(400).json({ message: "Rating must be an integer between 1 and 5" });
+
+    const { data: existing, error: exErr } = await supabaseAdmin
+      .from("reviews")
+      .select("id, reviewer_id, host_id")
+      .eq("product_purchase_id", req.params.id)
+      .eq("reviewer_id", req.user.id)
+      .maybeSingle();
+    if (exErr && /Could not find the|column.*does not exist/i.test(exErr.message || "")) {
+      return res.status(409).json({ message: "Product reviews require migration v3.256." });
+    }
+    if (!existing) return res.status(404).json({ message: "No review to edit" });
+
+    const patch = {};
+    if (rating != null) patch.rating = Number(rating);
+    if (comment !== undefined) patch.comment = comment;
+
+    const { data: review, error } = await supabaseAdmin
+      .from("reviews").update(patch).eq("id", existing.id).select().single();
+    if (error) return safeError(res, error);
+
+    require("../services/badgeEngine")
+      .evaluate({ vendorIds: [existing.host_id] })
+      .catch((e) => console.error("Badge evaluation error:", e.message));
+
+    res.json(review);
+  } catch (error) { safeError(res, error); }
+};
+
+module.exports = {
+  createReview, updateReview, getReceivedReviews, getHostReviews, getBookingReview,
+  getProductPurchaseReview, updateProductPurchaseReview,
+};

@@ -945,13 +945,17 @@ const createProductOrder = async (req, res) => {
     if (buyerAddress.length > 255) {
       return res.status(400).json({ message: 'Billing address must be 255 characters or fewer', field: 'buyer_address' });
     }
-    // Verify against the SAME identifier the OTP was issued under. send-otp is
-    // phone-first (normalizePhone(phone) || email), so the product page's
-    // WhatsApp-keyed code must be verified phone-first too — verifying by email
-    // alone broke every purchase where the buyer supplied a phone.
-    const otpResult = await otpStore.verify(identifierOf({ email: buyerEmail, phone: buyer_phone }), otp);
-    if (!otpResult.valid) {
-      return res.status(400).json({ message: otpResult.reason || 'Invalid or expired code' });
+    // A signed-in buyer skips the OTP (same rule as ServiceBooking's bookDirectly):
+    // the session already proves identity and verify-product links the purchase
+    // to req.user.id. Anonymous buyers verify against the SAME identifier the OTP
+    // was issued under. send-otp is phone-first (normalizePhone(phone) || email),
+    // so the product page's WhatsApp-keyed code must be verified phone-first too —
+    // verifying by email alone broke every purchase where the buyer supplied a phone.
+    if (!req.user?.id) {
+      const otpResult = await otpStore.verify(identifierOf({ email: buyerEmail, phone: buyer_phone }), otp);
+      if (!otpResult.valid) {
+        return res.status(400).json({ message: otpResult.reason || 'Invalid or expired code' });
+      }
     }
 
     const { data: product } = await supabaseAdmin
@@ -972,7 +976,31 @@ const createProductOrder = async (req, res) => {
     const cfg = await platformConfig.getConfig();
     const productFee = 0;
     const gstOnFee = 0;
-    const totalPaise = Math.round(product.price * 100);
+    // Coupon (v3.256, `coupons` flag): the host's own code reduces the product
+    // price, exactly like bookings. The discounted price is what Razorpay charges
+    // and what verify/materialize read back from the notes as product_price, so
+    // commission recomputes on it. The list price + coupon ride along in the notes.
+    const listPrice = Number(product.price) || 0;
+    let finalPrice = listPrice;
+    let couponId = null;
+    let discountAmount = 0;
+    const couponCode = String(req.body.coupon_code || '').trim();
+    if (couponCode) {
+      const featureFlags = require('../services/featureFlags');
+      if (!(await featureFlags.isFeatureEnabled('coupons'))) {
+        return res.status(400).json({ message: 'Coupons are not enabled.', field: 'coupon_code' });
+      }
+      const v = await require('../services/couponService').validate(couponCode, { hostId: product.host_id, servicePrice: listPrice });
+      if (!v.ok) return res.status(400).json({ message: v.reason, field: 'coupon_code' });
+      discountAmount = round2(v.discount);
+      finalPrice = round2(listPrice - discountAmount);
+      couponId = v.coupon.id;
+      // Razorpay cannot charge ₹0 — a full-discount code is not valid on a paid product.
+      if (finalPrice < 1) {
+        return res.status(400).json({ message: 'This coupon cannot be used on this product.', field: 'coupon_code' });
+      }
+    }
+    const totalPaise = Math.round(finalPrice * 100);
     // Pricing v2 §2: commission at the host's `products` rate, fixed at checkout
     // and carried in the order notes so a plan change before capture can't move it.
     const commissionPct = await planService.hostRate(product.host_id, 'products');
@@ -996,17 +1024,20 @@ const createProductOrder = async (req, res) => {
       notes: {
         product_id, title: product.title,
         platform_fee: productFee, platform_fee_gst: gstOnFee, gst_rate: cfg.gstRate,
-        product_price: product.price, commission_pct: commissionPct,
+        product_price: finalPrice, commission_pct: commissionPct,
+        ...(couponId && { coupon_id: couponId, discount_amount: discountAmount, list_price: listPrice }),
         buyer_name: buyer_name || '', buyer_email: buyerEmail, buyer_phone: buyer_phone || '',
+        ...(req.user?.id && { buyer_id: req.user.id }),
         buyer_state: buyerState, buyer_state_code: buyerStateCode, buyer_gstin: buyerGstin,
         ...(buyerAddress && { buyer_address: buyerAddress }),
       },
     });
     res.json({ razorpay_order_id: order.id, amount: order.amount, currency: order.currency,
       key: await razorpayConfig.getKeyId(),
-      product_price: product.price, platform_fee: productFee,
+      product_price: finalPrice, list_price: listPrice, discount_amount: discountAmount,
+      platform_fee: productFee,
       platform_fee_gst: gstOnFee, gst_rate: cfg.gstRate,
-      total: round2(product.price + productFee + gstOnFee) });
+      total: round2(finalPrice + productFee + gstOnFee) });
   } catch (error) {
     safeError(res, error);
   }
@@ -1230,7 +1261,7 @@ const materializeProductPurchase = async ({ product, notes, orderId, paymentId, 
 
   const baseRow = {
     product_id: product.id, host_id: product.host_id,
-    buyer_id: buyerId || null,
+    buyer_id: buyerId || notes.buyer_id || null,
     buyer_name: notes.buyer_name || null,
     buyer_email: String(notes.buyer_email || '').toLowerCase().trim() || null,
     buyer_phone: notes.buyer_phone || null,
@@ -1265,8 +1296,15 @@ const materializeProductPurchase = async ({ product, notes, orderId, paymentId, 
 
   const insertRow = (body) =>
     supabaseAdmin.from("product_purchases").insert(body).select().single();
+  // v3.256 coupon trace rides on top of the newest row; each fallback drops one schema
+  // generation (coupon → withholding → v3.231 snapshot → base) so an older DB still inserts.
+  const couponId = notes.coupon_id || null;
+  const couponRow = couponId
+    ? { ...withheldRow, coupon_id: couponId, discount_amount: Number(notes.discount_amount) || 0 }
+    : withheldRow;
   const isMissingCol = (e) => e && /Could not find the|column.*does not exist/i.test(e.message || '');
-  let { data: purchase, error } = await insertRow(withheldRow);
+  let { data: purchase, error } = await insertRow(couponRow);
+  if (isMissingCol(error) && couponRow !== withheldRow) ({ data: purchase, error } = await insertRow(withheldRow));
   if (isMissingCol(error)) ({ data: purchase, error } = await insertRow(fullRow));
   if (isMissingCol(error)) ({ data: purchase, error } = await insertRow(baseRow));
   if (error) {
@@ -1284,6 +1322,8 @@ const materializeProductPurchase = async ({ product, notes, orderId, paymentId, 
 
   // Atomic increment to avoid a race under concurrent purchases (BUG-15).
   await supabaseAdmin.rpc("increment_product_purchase_count", { row_id: product.id });
+  // Coupon redemption counter (advisory; the purchase row is the record).
+  if (couponId) await require("../services/couponService").redeem(couponId);
 
   // Double-entry ledger (PRODUCT_PAYMENT), idempotent on (source_type, id).
   // postSafe never throws — a captured payment must not fail on a ledger miss;
@@ -1389,6 +1429,8 @@ const verifyProductPayment = async (req, res) => {
       buyer_state_code: orderNotes.buyer_state_code || '',
       buyer_gstin: orderNotes.buyer_gstin || '',
       buyer_address: orderNotes.buyer_address || '',
+      coupon_id: orderNotes.coupon_id || null,
+      discount_amount: orderNotes.discount_amount != null ? Number(orderNotes.discount_amount) : 0,
     };
     const expectedPaise = Math.round((Number(notes.product_price) + Number(notes.platform_fee) + Number(notes.platform_fee_gst || 0)) * 100);
     if (String(orderNotes.product_id) !== String(product_id) || Number(rzpOrder?.amount) !== expectedPaise) {
