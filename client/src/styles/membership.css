@@ -424,3 +424,7 @@
 .mp-howpay svg { flex-shrink: 0; margin-top: 1px; color: var(--mt-maroon); }
 /* Hero pass at its own ratio (height match dropped, founder 2026-12-11). */
 .mp-hero .mp-hero-pass .mpass-stage { max-width: 720px; }
+/* Payments & cancelling now sits as a wide tile under the day-1 bento. */
+.mp-tile.mp-howpay { padding: var(--space-6); border-top: 2px solid var(--border-1); }
+.mp-tile.mp-howpay ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3) var(--space-6); }
+@media (max-width: 639px) { .mp-tile.mp-howpay ul { grid-template-columns: 1fr; } }

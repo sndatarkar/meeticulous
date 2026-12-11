@@ -131,20 +131,30 @@ export default function MembershipDetail({ host, data, tier, tierSlug, services 
                 {memberCount > 0 ? `, with ${Number(memberCount).toLocaleString('en-IN')} members` : ''}.
               </p>
             </section>
+          {/* How paying, renewing and leaving work — facts of the Razorpay flow as built
+                (cancel at period end, prorated upgrades, past_due grace). */}
+            <section className="mp-tile mp-tile--wide mp-howpay">
+              <h3 className="mp-howpay-h">{view.free ? 'Good to know' : 'Payments & cancelling'}</h3>
+              <ul>
+                {(view.free ? [
+                  [ShieldCheck, 'No card needed'],
+                  [XCircle, 'Leave anytime'],
+                  [ArrowUpCircle, 'Move up to paid anytime'],
+                ] : [
+                  [CreditCard, 'UPI, cards & net banking via Razorpay'],
+                  [RefreshCw, `Auto-renews ${view.billing === 'yearly' ? 'yearly' : 'monthly'}`],
+                  [XCircle, 'Cancel anytime, no further charges'],
+                  [ArrowUpCircle, 'Upgrade: pay only the difference'],
+                  [ShieldCheck, 'Grace period if a payment fails'],
+                ]).map(([Icon, text]) => (
+                  <li key={text}><Icon size={16} aria-hidden="true" /><span>{text}</span></li>
+                ))}
+              </ul>
+            </section>
           </div>
         </div>
 
         <aside className="mp-summary" aria-label={`${tier.name} plan`}>
-          <div className="mp-summary-host">
-            {host.profile_image
-              ? <img src={host.profile_image} alt="" width={40} height={40} />
-              : <span className="mp-initial">{host.name?.charAt(0)}</span>}
-            <div>
-              <b>{tier.name}</b>
-              <small>by {host.name}</small>
-            </div>
-          </div>
-
           {held ? (
             <>
               <dl className="mp-rows">
@@ -155,7 +165,6 @@ export default function MembershipDetail({ host, data, tier, tierSlug, services 
                 {pass.seat && <div><dt>Seat</dt><dd>{pass.seat.replace('Seat ', '')}</dd></div>}
               </dl>
               <Link to="/user/memberships" className="mp-btn mp-btn--block mp-btn--outline">Manage membership</Link>
-              <p className="mp-trust">Cancel anytime: access stays until the period you have paid for ends.</p>
             </>
           ) : (
             <>
@@ -170,33 +179,8 @@ export default function MembershipDetail({ host, data, tier, tierSlug, services 
               <button type="button" className="mp-btn mp-btn--block mp-btn--l" onClick={checkout}>
                 {view.free ? `Join ${tier.name} — free` : `Join ${tier.name} — ${view.short}`}
               </button>
-              <p className="mp-trust">
-                {view.free
-                  ? 'No card needed · leave anytime'
-                  : 'Instant access · UPI, GPay, PhonePe and cards via Razorpay · cancel in one tap'}
-              </p>
             </>
           )}
-          {/* How paying, renewing and leaving work — facts of the Razorpay flow as built
-              (cancel at period end, prorated upgrades, past_due grace). */}
-          <div className="mp-howpay">
-            <h3 className="mp-howpay-h">{view.free ? 'Good to know' : 'Payments & cancelling'}</h3>
-            <ul>
-              {(view.free ? [
-                [ShieldCheck, 'No card needed'],
-                [XCircle, 'Leave anytime'],
-                [ArrowUpCircle, 'Move up to paid anytime'],
-              ] : [
-                [CreditCard, 'UPI, cards & net banking via Razorpay'],
-                [RefreshCw, `Auto-renews ${view.billing === 'yearly' ? 'yearly' : 'monthly'}`],
-                [XCircle, 'Cancel anytime, no further charges'],
-                [ArrowUpCircle, 'Upgrade: pay only the difference'],
-                [ShieldCheck, 'Grace period if a payment fails'],
-              ]).map(([Icon, text]) => (
-                <li key={text}><Icon size={16} aria-hidden="true" /><span>{text}</span></li>
-              ))}
-            </ul>
-          </div>
         </aside>
       </div>
     </div>
