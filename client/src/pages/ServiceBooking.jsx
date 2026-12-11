@@ -347,6 +347,9 @@ const ServiceBooking = ({ prefill = null, onConfirmed = null, onHostLoaded = nul
 
   const [otp, setOtp] = useState("");
   const [otpSending, setOtpSending] = useState(false);
+  // Where send-otp actually delivered the code. WhatsApp only when the server says
+  // a live provider took it; otherwise email (also the default for older servers).
+  const [otpViaWhatsApp, setOtpViaWhatsApp] = useState(false);
   const verifyingRef = useRef(false); // in-flight guard (auto-submit + button)
   const autoTriedRef = useRef("");     // last code auto-submitted — stops re-fire loop
   const [verifying, setVerifying] = useState(false);
@@ -856,8 +859,10 @@ const ServiceBooking = ({ prefill = null, onConfirmed = null, onHostLoaded = nul
     }
     setOtpSending(true);
     try {
-      await sendOtp({ email, phone: fullPhone, name: `${firstName} ${lastName}`.trim() });
-      toast.success("Verification code sent to your WhatsApp!");
+      const { data } = await sendOtp({ email, phone: fullPhone, name: `${firstName} ${lastName}`.trim() });
+      const viaWhatsApp = !!data?.channels?.whatsapp;
+      setOtpViaWhatsApp(viaWhatsApp);
+      toast.success(viaWhatsApp ? "Verification code sent to your WhatsApp!" : "Verification code sent to your email!");
       setResendIn(30);
       setStep("otp");
     } catch (err) {
@@ -1789,10 +1794,12 @@ const ServiceBooking = ({ prefill = null, onConfirmed = null, onHostLoaded = nul
                       onFocus={() => setStateOpen(true)}
                       onBlur={() => setTimeout(() => setStateOpen(false), 120)}
                       onChange={(e) => {
-                        const name = e.target.value;
-                        const code = INDIAN_STATES.find((s) => s.name === name)?.code || "";
+                        // Case/space-insensitive: a typed "maharashtra" used to leave
+                        // state_code empty and the Continue button silently disabled.
+                        const typed = e.target.value;
+                        const hit = INDIAN_STATES.find((s) => s.name.toLowerCase() === typed.trim().toLowerCase());
                         setStateOpen(true);
-                        setBilling((b) => ({ ...b, state: name, state_code: code }));
+                        setBilling((b) => ({ ...b, state: hit ? hit.name : typed, state_code: hit?.code || "" }));
                       }}
                     />
                     {stateOpen && billing.state.trim().length >= 3 && (() => {
@@ -1901,6 +1908,7 @@ const ServiceBooking = ({ prefill = null, onConfirmed = null, onHostLoaded = nul
                 Back
               </button>
               <div className="max-w-md mx-auto text-center">
+              {otpViaWhatsApp ? (<>
               <div className="w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4"
                 style={{ background: "#25D3661f" }}>
                 <svg className="w-8 h-8" fill="#25D366" viewBox="0 0 24 24">
@@ -1911,6 +1919,19 @@ const ServiceBooking = ({ prefill = null, onConfirmed = null, onHostLoaded = nul
               <p className="text-sm text-gray-500 mb-6">
                 We sent a 6-digit code to <strong>{maskedPhone}</strong> on WhatsApp.
               </p>
+              </>) : (<>
+              <div className="w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4"
+                style={{ background: `${tc}18` }}>
+                <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24" style={{ color: tc }}>
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
+                    d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                </svg>
+              </div>
+              <h2 className="text-xl font-display font-extrabold mb-2" style={{ color: tc }}>Check your email</h2>
+              <p className="text-sm text-muted mb-6">
+                We sent a 6-digit code to <strong>{email}</strong>. Not there in a minute? Check your spam folder.
+              </p>
+              </>)}
               <OtpBoxes value={otp} onChange={setOtp} tc={tc} />
               <button
                 onClick={handleVerifyAndBook}

@@ -230,3 +230,30 @@ describe('NotificationEngine.inferAudience', () => {
     expect(inferAudience('SECURITY_PASSWORD_CHANGED')).toBe('all');
   });
 });
+
+// channelsFor: lets the booking OTP screen say where the code really went.
+describe('NotificationEngine.channelsFor', () => {
+  const OTP_EVENT = { event_key: 'BOOKING_OTP', whatsapp_enabled: true, email_enabled: true, is_active: true };
+  beforeEach(() => {
+    mockTables.notification_events = [OTP_EVENT];
+    NotificationEngine.clearCache();
+  });
+
+  test('no WhatsApp provider (prod today) → email only, even though whatsapp_enabled', async () => {
+    mockTables.notification_providers = [];
+    await expect(NotificationEngine.channelsFor('BOOKING_OTP', { phone: '+919876543210', email: 'g@x.com' }))
+      .resolves.toEqual({ whatsapp: false, email: true });
+  });
+
+  test('active AiSensy provider + phone → WhatsApp too', async () => {
+    mockTables.notification_providers = [AISENSY_PROVIDER];
+    await expect(NotificationEngine.channelsFor('BOOKING_OTP', { phone: '+919876543210', email: 'g@x.com' }))
+      .resolves.toEqual({ whatsapp: true, email: true });
+  });
+
+  test('inactive provider → no WhatsApp', async () => {
+    mockTables.notification_providers = [{ ...AISENSY_PROVIDER, is_active: false }];
+    await expect(NotificationEngine.channelsFor('BOOKING_OTP', { phone: '+919876543210' }))
+      .resolves.toEqual({ whatsapp: false, email: false });
+  });
+});

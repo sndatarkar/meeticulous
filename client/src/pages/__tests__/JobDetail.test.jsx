@@ -1,7 +1,13 @@
-import { describe, it, expect } from 'vitest';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { describe, it, expect, vi } from 'vitest';
+import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { MemoryRouter, Routes, Route } from 'react-router-dom';
 import JobDetail from '../JobDetail';
+
+// ErrorPage (the unknown-slug 404) lazy-imports analytics in a useEffect. Unmocked and
+// un-awaited, that import could land after jsdom teardown (EnvironmentTeardownError).
+const { track } = vi.hoisted(() => ({ track: vi.fn() }));
+vi.mock('../../services/analytics', () => ({ analytics: { track } }));
+vi.mock('../../services/analytics/events', () => ({ EVENTS: { ERROR_PAGE_VIEWED: 'error_page_viewed' } }));
 
 const renderAt = (path) =>
   render(
@@ -38,9 +44,11 @@ describe('JobDetail page', () => {
     expect(screen.queryByText('Application received')).toBeNull();
   });
 
-  it('shows the branded 404 with a careers CTA for an unknown slug', () => {
+  it('shows the branded 404 with a careers CTA for an unknown slug', async () => {
     renderAt('/careers/nope-not-real');
     expect(screen.getByText(/role.*(not|no longer).*(found|open|available)/i)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /back to careers/i })).toBeInTheDocument();
+    // Let the lazy analytics import settle inside the test, not after teardown.
+    await waitFor(() => expect(track).toHaveBeenCalledWith('error_page_viewed', expect.objectContaining({ code: '404' })));
   });
 });
