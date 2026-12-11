@@ -143,3 +143,19 @@ test('orderSnapshotFromBooking carries the fields the heal used to drop', () => 
   expect(s.commission_taxable).toBe(42.37);
   expect(s.service_price).toBe(1000);
 });
+
+// Route product payouts: a product heal must carry the withholding, or an entry
+// whose vendor_amount is net of TDS/TCS would not balance.
+test('product heal passes TDS/TCS into productPaymentEntry', async () => {
+  const { productPaymentEntry } = require('../../services/ledger/journalTemplates');
+  const pp = { id: 'pp1', host_id: 'v1', created_at: '2026-12-11T00:00:00Z', amount_paid: 500, platform_fee: 0,
+    customer_total: 500, vendor_amount: 482.96, razorpay_fee_actual: 10.2, razorpay_tax_actual: 1.84,
+    tds_amount: 3, tcs_amount: 2 };
+  supabaseAdmin.from.mockImplementation((table) => {
+    if (table === 'product_purchases') return makeChain({ data: [pp], error: null });
+    return makeChain({ data: [], error: null });
+  });
+  postSafe.mockResolvedValue('entry-uuid');
+  await reconciler.reconcile();
+  expect(productPaymentEntry).toHaveBeenCalledWith(expect.objectContaining({ tds_amount: 3, tcs_amount: 2 }));
+});

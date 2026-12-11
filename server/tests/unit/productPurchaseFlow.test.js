@@ -34,6 +34,11 @@ jest.mock('../../utils/otpStore', () => ({ verify: jest.fn() }));
 jest.mock('../../utils/productEmail', () => ({ sendProductDownloadEmail: jest.fn() }));
 jest.mock('../../services/ledger/postingService', () => ({ postSafe: jest.fn() }));
 jest.mock('../../services/invoiceService', () => ({ generateInvoice: jest.fn() }));
+// Withholding is covered in productRoutePayouts.test.js; here it is zeroed (rates 0
+// below) so these tests keep asserting the pre-withholding money shape.
+jest.mock('../../services/featureFlags', () => ({ isFeatureEnabled: jest.fn(() => Promise.resolve(true)) }));
+jest.mock('../../services/membershipCharges', () => ({ loadHostTaxContext: jest.fn(() => Promise.resolve({ host: {}, hasPan: true })) }));
+jest.mock('../../services/routeAutoPayoutService', () => ({ createHeldTransferForSale: jest.fn(() => Promise.resolve({})) }));
 jest.mock('../../lib/subscriptionPricing', () => ({
   cadencePrice: jest.fn(), cadenceGross: jest.fn(), cadencePeriodDays: jest.fn(),
   computeSwitch: jest.fn(), normCadence: jest.fn(),
@@ -60,7 +65,7 @@ beforeEach(() => {
   jest.clearAllMocks();
   razorpayConfig.getKeyId.mockResolvedValue('key_x');
   razorpayConfig.getKeySecret.mockResolvedValue('secret');
-  platformConfig.getConfig.mockResolvedValue({ platformFee: 10, gstRate: 0.18 });
+  platformConfig.getConfig.mockResolvedValue({ platformFee: 10, gstRate: 0.18, tdsRate: 0, tdsRateNoPan: 0, tcsRate: 0 });
   supabaseAdmin.rpc.mockResolvedValue({});
 });
 

@@ -171,6 +171,37 @@ describe('productPaymentEntry', () => {
   });
 });
 
+describe('productPaymentEntry — TDS / TCS withheld from the host (Route product payouts)', () => {
+  // Non-statutory fixture amounts on purpose (rates are asserted only in
+  // pricingEngineWithholding.test.js): ₹500 product, gateway ₹12.04, TDS ₹3, TCS ₹2.
+  const snapshot = {
+    purchase_id: 'p3', host_id: 'v3', product_price: 500, platform_fee: 0,
+    razorpay_fee_actual: 10.2, razorpay_tax_actual: 1.84,
+    customer_total: 500, vendor_amount: 482.96, // 500 − 12.04 − 3 − 2
+    tds_amount: 3, tcs_amount: 2,
+  };
+
+  test('credits TDS and TCS payable, vendor payable net of both, balanced', () => {
+    const { lines } = productPaymentEntry(snapshot);
+    expect(sum(lines, 'debit')).toBe(sum(lines, 'credit'));
+    expect(lineFor(lines, ACCOUNTS.TDS_PAYABLE, 'credit').credit).toBe(3);
+    expect(lineFor(lines, ACCOUNTS.TCS_PAYABLE, 'credit').credit).toBe(2);
+    expect(lineFor(lines, ACCOUNTS.VENDOR_PAYABLES, 'credit').credit).toBe(482.96);
+  });
+
+  test('a derived vendor_amount is net of the withholding too', () => {
+    const { lines } = productPaymentEntry({ ...snapshot, customer_total: undefined, vendor_amount: undefined });
+    expect(sum(lines, 'debit')).toBe(sum(lines, 'credit'));
+    expect(lineFor(lines, ACCOUNTS.VENDOR_PAYABLES, 'credit').credit).toBe(482.96);
+  });
+
+  test('no withholding → no TDS/TCS legs', () => {
+    const { lines } = productPaymentEntry({ ...snapshot, tds_amount: 0, tcs_amount: 0, vendor_amount: 487.96 });
+    expect(lines.find((l) => l.account_code === ACCOUNTS.TDS_PAYABLE)).toBeUndefined();
+    expect(lines.find((l) => l.account_code === ACCOUNTS.TCS_PAYABLE)).toBeUndefined();
+  });
+});
+
 describe('productPaymentEntry — pricing v2 commission (spec §2, test 5)', () => {
   // ₹499 product, no platform fee, Starter 12% commission GST-INCLUSIVE:
   // ₹59.88 = taxable ₹50.75 + GST ₹9.13. Gateway ₹11.78 vendor-borne (illustrative).
