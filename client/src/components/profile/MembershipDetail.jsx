@@ -2,7 +2,7 @@
 // what unlocks on day one (real data only; a module with nothing to show is left
 // out), and a sticky plan + checkout card. For a member holding this tier it is
 // their pass: active state, renewal date, manage link (the Member Hub).
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { ArrowLeft, CalendarClock, FileText, Image as ImageIcon, Lock, Users } from 'lucide-react';
@@ -10,7 +10,6 @@ import { billingView, formatInr, normBilling } from '../../utils/membershipPrici
 import { relTime } from '../../utils/relTime';
 import { BillingToggle, PerkList, billingNote, dropsForTier } from './MembershipUi';
 import MemberPass from '../membership/MemberPass';
-import MemberPassDetails from '../membership/MemberPassDetails';
 import { passView } from '../../utils/memberPass';
 
 const fmtDate = (iso) =>
@@ -24,7 +23,21 @@ export default function MembershipDetail({ host, data, tier, tierSlug, services 
   const view = billingView(tier, billing);
   const base = `/${host.username}/membership`;
   const held = mine?.tier_id === tier.id;
-  const [detailsOpen, setDetailsOpen] = useState(false);
+  // Desktop: the pass is as tall as the plan card beside it (and as wide as the
+  // column). Phones/tablets stack them, so the pass keeps its card ratio there.
+  const asideRef = useRef(null);
+  const [passH, setPassH] = useState(null);
+  useLayoutEffect(() => {
+    const aside = asideRef.current;
+    if (!aside || typeof ResizeObserver === 'undefined') return undefined;
+    const wide = window.matchMedia('(min-width: 1024px)');
+    const sync = () => setPassH(wide.matches ? aside.offsetHeight : null);
+    sync();
+    const ro = new ResizeObserver(sync);
+    ro.observe(aside);
+    wide.addEventListener?.('change', sync);
+    return () => { ro.disconnect(); wide.removeEventListener?.('change', sync); };
+  }, []);
   // The tier's pass: the viewer's own (active state, numbers) or a preview.
   const pass = passView({
     tier, program, host: { name: host.name, username: host.username, avatar_url: host.profile_image || null },
@@ -60,21 +73,14 @@ export default function MembershipDetail({ host, data, tier, tierSlug, services 
       <div className="mp-detail">
         <div className="min-w-0">
           <div className="mp-hero">
-            <MemberPass view={pass} onDetails={() => setDetailsOpen(true)} />
+            {/* The full pass design, as wide as the column and as tall as the plan card. */}
+            <div className="mp-hero-pass" style={passH ? { height: passH } : undefined}>
+              <MemberPass view={pass} fill={!!passH} />
+            </div>
             <div>
-              <span className="mp-eyebrow">
-                <span className="mp-dot" aria-hidden="true" />
-                {memberCount > 0
-                  ? `${Number(memberCount).toLocaleString('en-IN')} ${memberCount === 1 ? 'member' : 'members'} inside`
-                  : 'Members only'}
-              </span>
-              {/* The pass already shows the tier name big, so the visible heading is the
-                  program; the tier name stays in the h1 for screen readers + search. */}
-              <h1 className="mp-title mp-title--program">
-                <span className="mp-vh">{tier.name} membership · </span>
-                {program?.name || `Membership by ${host.name}`}
-              </h1>
-              <p className="mp-byline">A {pass.billingLabel === 'Free' ? 'free' : pass.billingLabel.toLowerCase()} pass by <span className="mp-serif-inline">{host.name}</span></p>
+              {/* The pass already shows the tier name; the page heading stays for
+                  screen readers and search, hidden from view (no second "Friends"). */}
+              <h1 className="mp-vh">{tier.name} — {program?.name || 'membership'} by {host.name}</h1>
               {(tier.description || program?.blurb) && (
                 <p className="mp-lede">{tier.description || program.blurb}</p>
               )}
@@ -143,7 +149,7 @@ export default function MembershipDetail({ host, data, tier, tierSlug, services 
           </div>
         </div>
 
-        <aside className="mp-summary" aria-label={`${tier.name} plan`}>
+        <aside className="mp-summary" ref={asideRef} aria-label={`${tier.name} plan`}>
           <div className="mp-summary-host">
             {host.profile_image
               ? <img src={host.profile_image} alt="" width={40} height={40} />
@@ -159,7 +165,9 @@ export default function MembershipDetail({ host, data, tier, tierSlug, services 
               <dl className="mp-rows">
                 <div><dt>Status</dt><dd>{mine.status === 'past_due' ? 'Payment due' : 'Active'}</dd></div>
                 <div><dt>Billing</dt><dd>{view.free ? 'Free' : heldBilling}</dd></div>
-                {renews && <div><dt>Renews</dt><dd>{renews}</dd></div>}
+                {renews && <div><dt>{mine.cancel_at_period_end ? 'Ends' : 'Renews'}</dt><dd>{renews}</dd></div>}
+                {mine.pass_id && <div><dt>Pass ID</dt><dd>{mine.pass_id}</dd></div>}
+                {pass.seat && <div><dt>Seat</dt><dd>{pass.seat.replace('Seat ', '')}</dd></div>}
               </dl>
               <PerkList perks={tier.perks || []} />
               <Link to="/user/memberships" className="mp-btn mp-btn--block mp-btn--outline">Manage membership</Link>
@@ -200,7 +208,6 @@ export default function MembershipDetail({ host, data, tier, tierSlug, services 
           <button type="button" className="mp-btn" onClick={checkout}>Join now</button>
         </div>
       )}
-      {detailsOpen && <MemberPassDetails view={pass} onClose={() => setDetailsOpen(false)} />}
     </>
   );
 }
