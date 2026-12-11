@@ -69,6 +69,9 @@ jest.mock('../../services/subscriptionService', () => ({
   ACTIVE_STATES: ['active', 'authenticated'],
   activateFromSubscription: jest.fn().mockResolvedValue(), markHalted: jest.fn(), markCancelled: jest.fn(),
 }));
+jest.mock('../../services/membershipBillingService', () => ({
+  activateFromSubscription: jest.fn().mockResolvedValue(), markHalted: jest.fn(), markPending: jest.fn(), markCancelled: jest.fn(),
+}));
 jest.mock('../../services/routeAutoPayoutService', () => ({
   handleBookingTransferWebhook: jest.fn().mockResolvedValue({ handled: true }),
   handleSettlementWebhook: jest.fn().mockResolvedValue({ handled: true }),
@@ -355,5 +358,25 @@ describe('membership charge on the Route rail', () => {
     mockSaleRows.membership_charges = { id: 'mc1', payment_status: 'paid', razorpay_transfer_id: 'trf_m' };
     await handleWebhook(mkReq({ event: 'payment.dispute.won', payload: { dispute: { entity: { id: 'disp_m', payment_id: 'pay_m' } } } }), mkRes());
     expect(routeAutoPayoutService.reverseByPaymentId).not.toHaveBeenCalled();
+  });
+});
+
+// A failed membership renewal (subscription.pending) starts the access grace window and
+// tells the member; host-plan subscriptions ignore pending as before.
+describe('subscription.pending', () => {
+  const membershipBilling = require('../../services/membershipBillingService');
+  const subscriptionService = require('../../services/subscriptionService');
+  const evt = (notes) => ({ event: 'subscription.pending', payload: { subscription: { entity: { id: 'sub_p', notes } } } });
+
+  test('membership -> markPending', async () => {
+    await handleWebhook(mkReq(evt({ kind: 'membership', member_id: 'm1' })), mkRes());
+    expect(membershipBilling.markPending).toHaveBeenCalledWith(expect.objectContaining({ id: 'sub_p' }));
+    expect(subscriptionService.markHalted).not.toHaveBeenCalled();
+  });
+
+  test('host plan -> no state change', async () => {
+    await handleWebhook(mkReq(evt({ vendor_id: 'v1' })), mkRes());
+    expect(subscriptionService.markHalted).not.toHaveBeenCalled();
+    expect(membershipBilling.markPending).not.toHaveBeenCalled();
   });
 });
