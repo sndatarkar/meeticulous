@@ -122,3 +122,6 @@
 .ph .ph-buy .mp-toggle button[aria-pressed='true'] { background: var(--pass-cta-bg); color: var(--pass-cta-fg); }
 .ph .ph-buy .ph-join { background: var(--pass-cta-bg); color: var(--pass-cta-fg); }
 .ph-buy .ph-pill { background: var(--pass-cta-bg); color: var(--pass-cta-fg); border-color: transparent; }
+/* The price card keeps a ring in the card's own ground colour, so art of the same
+   colour behind it (e.g. Pal's blue half-circle) still reads as a separate card. */
+.ph-buy { outline: 4px solid var(--pass-bg); outline-offset: 0; }
