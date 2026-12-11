@@ -7,9 +7,27 @@ import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import toast from 'react-hot-toast';
 import { startMembershipJoin } from '../../utils/membershipCheckout';
 import { billingView } from '../../utils/membershipPricing';
-import { ArrowRight, ChevronDown } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { BillingToggle, PerkList, billingNote } from './MembershipUi';
 import PassArt from '../membership/PassArt';
+import { brailleCells, STAMP_ICONS, STAMP_INITIALS } from '../../utils/braille';
+
+// Stamp Club band: the team's initials in Braille, cells side by side (decorative).
+function LipBraille({ colourway }) {
+  const [On, Off] = STAMP_ICONS[colourway] || STAMP_ICONS.emerald;
+  return (
+    <span className="mp-lip-braille" aria-hidden="true">
+      {brailleCells(STAMP_INITIALS[colourway] || '').map((cell, c) => (
+        <span key={c} className="mp-lip-cell">
+          {cell.flat().map((on, i) => {
+            const Icon = on ? On : Off;
+            return <span key={i} className={`mpass-stamp ${on ? '' : 'is-alt'}`}><Icon fill="currentColor" strokeWidth={0} /></span>;
+          })}
+        </span>
+      ))}
+    </span>
+  );
+}
 import { passStyleFor } from '../../utils/passStyles';
 import '../../styles/pass-tokens.css';
 import { useAuth } from '../../context/AuthContext';
@@ -286,8 +304,10 @@ export const ProfileMembership = ({ data, onReload }) => {
   // Tier whose quick-join sheet is open (guest, or a ?join= deep link from Community).
   const [sheetTier, setSheetTier] = useState(null);
   const [billingById, setBillingById] = useState({});
-  const [openId, setOpenId] = useState(null); // tier whose Details drawer is open
   const [searchParams, setSearchParams] = useSearchParams();
+  // DEV only: ?pass=<family>&shift=<n> previews every colourway on this page.
+  const devFamily = import.meta.env.DEV ? searchParams.get('pass') : null;
+  const devShift = Number(searchParams.get('shift')) || 0;
   const { program, tiers = [], posts = [], viewer_membership: mine } = data;
   // #<tier-slug> anchors — the membership JSON-LD addresses each tier by them,
   // and /:u/membership/<slug> is the tier's own page.
@@ -422,24 +442,19 @@ export const ProfileMembership = ({ data, onReload }) => {
           const isUpgrade = !!mine && !current && price > heldPrice;
           const isDowngrade = !!mine && !current && price <= heldPrice;
           // The card face is the tier's pass colourway in the host's one family.
-          const styleKey = passStyleFor(program?.pass_family, t.pass_colourway, i);
+          const styleKey = devFamily
+            ? passStyleFor(devFamily, null, i + devShift)
+            : passStyleFor(program?.pass_family, t.pass_colourway, i);
           const [fam, cw] = styleKey.split('-');
           const seats = t.seats || {};
           const full = !!seats.full && !current;
-          const open = openId === t.id;
-          const drawerId = `tier-drawer-${t.id}`;
           const detailHref = `${base}/${anchors[i]}${view.billing === 'yearly' ? '?billing=yearly' : ''}`;
           const checkoutHref = `${base}/${anchors[i]}/checkout?billing=${view.billing}`;
+          // Details is a plain link to the tier's own page.
           const detailsBtn = (
-            <button
-              type="button"
-              className="mp-btn mp-btn--pass-sec"
-              aria-expanded={open}
-              aria-controls={drawerId}
-              onClick={() => setOpenId(open ? null : t.id)}
-            >
-              Details <ChevronDown size={16} className={`mp-chev ${open ? 'is-open' : ''}`} aria-hidden="true" />
-            </button>
+            <Link to={detailHref} className="mp-details-link" aria-label={`${t.name} details`}>
+              Details <ArrowRight size={14} aria-hidden="true" />
+            </Link>
           );
 
           return (
@@ -457,7 +472,8 @@ export const ProfileMembership = ({ data, onReload }) => {
                     card's own controls stay in the normal tab order). */}
                 <div className="mp-lip" onClick={() => showCard(i)}>
                   <span className="mp-lip-art" aria-hidden="true"><PassArt family={fam} colourway={cw} /></span>
-                  {fam === 'mascot' && <img className="mp-lip-mascot" src={`/about/mascot-${cw}.png`} alt="" loading="lazy" decoding="async" />}
+                  {fam === 'stamp' && <LipBraille colourway={cw} />}
+                  {fam === 'mascot' && <img className="mp-lip-mascot" src={`/about/mascot-${cw}.png`} alt="" decoding="async" />}
                   <h3 className="mp-lip-name">
                     {current && <span className="mp-dot" aria-hidden="true" />}
                     <span>{t.name}</span>
@@ -492,7 +508,7 @@ export const ProfileMembership = ({ data, onReload }) => {
 
                   <div className="mp-side">
                     <div className="mp-side-billing">
-                      <BillingToggle view={view} onChange={setBilling} small label={`${t.name} billing`} />
+                      <BillingToggle view={view} onChange={setBilling} label={`${t.name} billing`} />
                       <p className="mp-note">{billingNote(view)}</p>
                     </div>
                     {current ? (
@@ -543,17 +559,6 @@ export const ProfileMembership = ({ data, onReload }) => {
                   </div>
                 </div>
 
-                {/* Details drawer: the longer story + the way to the tier's own page. */}
-                <div id={drawerId} className="mp-drawer" hidden={!open}>
-                  <p className="mp-drawer-copy">
-                    <b>Included with {t.name}:</b>{' '}
-                    {t.description || program?.blurb || `Member updates from ${data.host?.name || 'the host'}, and your ${t.name} member pass.`}
-                  </p>
-                  <div className="mp-drawer-foot">
-                    <span className="mp-tag">Unlocks your {t.name} member pass</span>
-                    <Link to={detailHref} className="mp-drawer-link">Full page <ArrowRight size={14} aria-hidden="true" /></Link>
-                  </div>
-                </div>
               </article>
             </Fragment>
           );

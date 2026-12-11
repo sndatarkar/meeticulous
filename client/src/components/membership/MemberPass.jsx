@@ -7,14 +7,11 @@
 // the ee badge is the official ee file. No chips, no contactless, no blur.
 // `view` comes from utils/memberPass.js → passView().
 import { useLayoutEffect, useRef } from 'react';
-import { Check, Crown, Heart, Sparkle, Star, Zap } from 'lucide-react';
+import { Check } from 'lucide-react';
 import PassArt from './PassArt';
-import { brailleCells, STAMP_INITIALS } from '../../utils/braille';
+import { brailleCells, STAMP_ICONS, STAMP_INITIALS } from '../../utils/braille';
 import '../../styles/memberPass.css';
 
-const STAMP_ICONS = {
-  emerald: [Heart, Sparkle], mustard: [Zap, Star], cobalt: [Star, Sparkle], vip: [Crown, Star],
-};
 const MASCOTS = { ankur: 'Ankur', pal: 'Pal', rupy: 'Rupy', tara: 'Tara' };
 
 // Size the tier name to its length, like the design (long names step down).
