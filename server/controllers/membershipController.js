@@ -149,7 +149,7 @@ const addTier = async (req, res) => {
 const ownedTier = async (hostId, tierId) => {
   const { data } = await supabaseAdmin
     .from('community_membership_tiers')
-    .select('id, type, price_inr, program:community_membership_programs!inner(host_id)')
+    .select('*, program:community_membership_programs!inner(host_id)')
     .eq('id', tierId).maybeSingle();
   return data && data.program?.host_id === hostId ? data : null;
 };
@@ -173,7 +173,7 @@ const updateTier = async (req, res) => {
       const err = yearlyPriceError(y, patch.price_inr ?? owned.price_inr);
       if (err) return res.status(400).json({ message: err });
       patch.price_inr_yearly = y == null || y === '' ? null : Number(y);
-      patch.razorpay_plan_id_annual = null;
+      if (patch.price_inr_yearly !== (owned.price_inr_yearly ?? null)) patch.razorpay_plan_id_annual = null;
     }
     if (perks != null) patch.perks = sanitizePerks(perks);
     if (status && ['draft', 'live'].includes(status)) patch.status = status;
@@ -255,9 +255,14 @@ const getPublicSpace = async (req, res) => {
     if (req.user?.id) {
       const { data: sub } = await supabaseAdmin
         .from('community_membership_subscriptions')
-        .select('tier_id, status')
+        .select('*')
         .eq('member_id', req.user.id).eq('host_id', host.id).in('status', ['active', 'past_due']).maybeSingle();
-      viewerMembership = sub || null;
+      // '*' so billing_cadence (v3.247) shows up once applied, without a select error before.
+      viewerMembership = sub ? {
+        tier_id: sub.tier_id, status: sub.status, started_at: sub.started_at || null,
+        current_period_end: sub.current_period_end || null, billing_cadence: sub.billing_cadence || 'monthly',
+        paid: !!sub.razorpay_subscription_id,
+      } : null;
     }
 
     // Actual member count for the profile card (active + past_due = still a member,

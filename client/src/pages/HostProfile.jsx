@@ -90,6 +90,10 @@ import {
   X,
 } from 'lucide-react';
 import '../styles/profileElevation.css';
+import '../styles/membership.css';
+import MembershipDetail from '../components/profile/MembershipDetail';
+import MembershipCheckout from '../components/profile/MembershipCheckout';
+import { findTierBySlug } from '../utils/membershipPricing';
 
 // Production base for canonical/OG (Vercel env overrides the apex default).
 const SEO_SITE = import.meta.env?.VITE_PUBLIC_SITE_URL || SITE_URL;
@@ -741,8 +745,10 @@ const OfferingEmpty = ({ type, hostName, profileSlug }) => {
 // ─── Main ─────────────────────────────────────────────────────────────────────
 // `tab` = which profile tab this URL shows: services (/:username, default) ·
 // products · courses · membership (/:username/<tab>, App.jsx).
-const HostProfile = ({ tab = 'services' } = {}) => {
-  const { profileSlug } = useParams();
+// `membershipPage` = 'detail' (/:username/membership/:tierSlug) or 'checkout'
+// (…/:tierSlug/checkout): one tier, full width, same header + footer.
+const HostProfile = ({ tab = 'services', membershipPage = null } = {}) => {
+  const { profileSlug, tierSlug } = useParams();
   const navigate = useNavigate();
   const { user } = useAuth();
   // This page owns a host-branded header + its own footer, so drop the global
@@ -1062,6 +1068,9 @@ const HostProfile = ({ tab = 'services' } = {}) => {
     return <TransientError message="This profile didn’t load. Please try again." />;
   if (host && tabsSettled && !tabHasItems && !tabFailed[tab])
     return <Navigate to={`/${profileSlug}`} replace />;
+  const memberTier = membershipPage && membership ? findTierBySlug(membership.tiers, tierSlug) : null;
+  if (membershipPage && host && membership && !memberTier)
+    return <Navigate to={`/${profileSlug}/membership`} replace />;
 
   const toContentTop = () => {
     const el = document.getElementById('offerings');
@@ -1181,7 +1190,13 @@ const HostProfile = ({ tab = 'services' } = {}) => {
 
   return (
     <>
-      {seo && <Seo {...seo} {...(isPreview ? { robots: 'noindex' } : {})} jsonLd={jsonLd} />}
+      {seo && (
+        <Seo
+          {...seo}
+          {...(isPreview || membershipPage ? { robots: 'noindex' } : {})}
+          jsonLd={membershipPage ? undefined : jsonLd}
+        />
+      )}
       <BrandPreloader
         variant="profile"
         ready={!loading && !!host && !error}
@@ -1299,6 +1314,7 @@ const HostProfile = ({ tab = 'services' } = {}) => {
           </header>
 
           {/* ══ Mobile fixed 60px bottom tab bar (below lg) ══ */}
+          {!membershipPage && (
           <nav className="lg:hidden hp-mobile-bottom-tabs" aria-label="Sections">
             {SECTIONS.map((s) => {
               const Icon = s.icon;
@@ -1316,6 +1332,7 @@ const HostProfile = ({ tab = 'services' } = {}) => {
               );
             })}
           </nav>
+          )}
 
           {/* ══ Mobile Profile Sheet (tapping host chip in mobile header) ══ */}
           {navOpen && (
@@ -1390,6 +1407,26 @@ const HostProfile = ({ tab = 'services' } = {}) => {
                 </div>
               )}
 
+              {membershipPage ? (
+                memberTier && (membershipPage === 'checkout' ? (
+                  <MembershipCheckout
+                    host={{ ...host, username: host.username || profileSlug }}
+                    data={membership}
+                    tier={memberTier}
+                    tierSlug={tierSlug}
+                    onReload={reloadMembership}
+                  />
+                ) : (
+                  <MembershipDetail
+                    key={memberTier.id}
+                    host={{ ...host, username: host.username || profileSlug }}
+                    data={membership}
+                    tier={memberTier}
+                    tierSlug={tierSlug}
+                    services={services}
+                  />
+                ))
+              ) : (
               <div className="hp-profile-grid">
                 {/* ── LEFT: Sticky 320px dark/light Profile Card (desktop) ── */}
                 <ProfileIdentityCard
@@ -1680,6 +1717,7 @@ const HostProfile = ({ tab = 'services' } = {}) => {
                   )}
                 </section>
               </div>
+              )}
             </div>
           </div>
 

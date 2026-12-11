@@ -1167,6 +1167,9 @@ function App() {
           <Route path="/:profileSlug/products" element={<HostProfile tab="products" />} />
           <Route path="/:profileSlug/courses" element={<HostProfile tab="courses" />} />
           <Route path="/:profileSlug/membership" element={<HostProfile tab="membership" />} />
+          {/* One membership tier (pass + day-1 bento + plan card) and its checkout. */}
+          <Route path="/:profileSlug/membership/:tierSlug" element={<HostProfile tab="membership" membershipPage="detail" />} />
+          <Route path="/:profileSlug/membership/:tierSlug/checkout" element={<HostProfile tab="membership" membershipPage="checkout" />} />
           <Route path="/:profileSlug/booking" element={<BookingRedirect />} />
           {/* Website widget — framed by public/embed.js on a host's own site. */}
           <Route path="/embed/:profileSlug" element={<EmbedList />} />
