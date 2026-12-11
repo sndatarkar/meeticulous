@@ -290,6 +290,9 @@ const getHost = async (req, res) => {
 
     const { events: recent_timeline } = await buildTimeline(host, { limit: 5 });
 
+    let karma = null;
+    try { karma = await require('../services/karma/karmaService').getAdminKarma([host.id], 'host'); } catch (_) { /* no ledger yet */ }
+
     res.json({
       host,
       counts,
@@ -302,6 +305,7 @@ const getHost = async (req, res) => {
       open_tickets: openTickets || 0,
       red_flags: flags,
       account_manager,
+      karma,
     });
   } catch (error) {
     safeError(res, error);

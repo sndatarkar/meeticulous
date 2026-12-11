@@ -203,6 +203,8 @@ const ProfileSetupV2 = lazy(() => import('./pages/ProfileSetupV2'));
 const GrowOverview = lazy(() => import('./pages/grow/GrowOverview'));
 const GrowYourPage = lazy(() => import('./pages/grow/YourPage'));
 const GrowBadges = lazy(() => import('./pages/grow/GrowBadges'));
+const GrowKarma = lazy(() => import('./pages/grow/GrowKarma'));
+const Leaderboard = lazy(() => import('./pages/leaderboard/Leaderboard'));
 // badges_v2 (ships OFF): trophy shelf + a page per badge.
 const BadgeShelf = lazy(() => import('./pages/grow/badges/BadgeShelf'));
 const BadgePage = lazy(() => import('./pages/grow/badges/BadgePage'));
@@ -502,6 +504,11 @@ function GrowBadgesRoute() {
   const { flags } = useFeatureFlags();
   if (!flags.dashboard_v2) return <Navigate to="/dashboard/testimonials" replace />;
   return flags.badges_v2 ? <BadgeShelf /> : <GrowBadges />;
+}
+// Grow → Karma. Flag off → back to Badges (fails closed).
+function GrowKarmaRoute() {
+  const { flags } = useFeatureFlags();
+  return flags.dashboard_v2 && flags.karma ? <GrowKarma /> : <Navigate to="/dashboard/grow/badges" replace />;
 }
 // One badge's page. Flag off → back to the list (fails closed).
 function GrowBadgePageRoute() {
@@ -818,6 +825,10 @@ function App() {
           <Route path="/glossary/:slug" element={<GlossaryTerm />} />
           <Route path="/press" element={<Press />} />
           <Route path="/stats" element={<Stats />} />
+          {/* Public leaderboards (flag `leaderboard`; the API 404s while off). "all" = every profession. */}
+          <Route path="/leaderboard" element={<Leaderboard />} />
+          <Route path="/leaderboard/:profession" element={<Leaderboard />} />
+          <Route path="/leaderboard/:profession/:city" element={<Leaderboard />} />
           <Route path="/unsubscribe" element={<Unsubscribe />} />
           {/* Customers never register — accounts are created automatically
               during booking (phone OTP). Old signup URL redirects home. */}
@@ -911,6 +922,7 @@ function App() {
           <Route path="/dashboard/grow/page" element={<DashboardWrapper><GrowPageRoute /></DashboardWrapper>} />
           <Route path="/dashboard/grow/badges" element={<DashboardWrapper><GrowBadgesRoute /></DashboardWrapper>} />
           <Route path="/dashboard/grow/badges/:slug" element={<DashboardWrapper><GrowBadgePageRoute /></DashboardWrapper>} />
+          <Route path="/dashboard/grow/karma" element={<DashboardWrapper><GrowKarmaRoute /></DashboardWrapper>} />
           <Route path="/dashboard/upgrade" element={<DashboardWrapper><UpgradeRoute /></DashboardWrapper>} />
           <Route path="/dashboard/payments/payouts" element={<DashboardWrapper><PayoutsRoute /></DashboardWrapper>} />
           <Route path="/dashboard/referrals" element={<DashboardWrapper><ReferralsRoute /></DashboardWrapper>} />
