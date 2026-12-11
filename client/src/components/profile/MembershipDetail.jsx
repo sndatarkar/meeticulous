@@ -8,7 +8,10 @@ import toast from 'react-hot-toast';
 import { ArrowLeft, CalendarClock, FileText, Image as ImageIcon, Lock, Users } from 'lucide-react';
 import { billingView, formatInr, normBilling } from '../../utils/membershipPricing';
 import { relTime } from '../../utils/relTime';
-import { BillingToggle, MemberPass, PerkList, billingNote, dropsForTier } from './MembershipUi';
+import { BillingToggle, PerkList, billingNote, dropsForTier } from './MembershipUi';
+import MemberPass from '../membership/MemberPass';
+import MemberPassDetails from '../membership/MemberPassDetails';
+import { passView } from '../../utils/memberPass';
 
 const fmtDate = (iso) =>
   iso ? new Date(iso).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : null;
@@ -21,7 +24,12 @@ export default function MembershipDetail({ host, data, tier, tierSlug, services 
   const view = billingView(tier, billing);
   const base = `/${host.username}/membership`;
   const held = mine?.tier_id === tier.id;
-  const hostLite = { name: host.name, avatar_url: host.profile_image || null };
+  const [detailsOpen, setDetailsOpen] = useState(false);
+  // The tier's pass: the viewer's own (active state, numbers) or a preview.
+  const pass = passView({
+    tier, program, host: { name: host.name, username: host.username, avatar_url: host.profile_image || null },
+    membership: held ? mine : null, billing,
+  });
   const drops = dropsForTier(posts, tiers, tier);
   const live = services.filter((s) => s.slug).slice(0, 4);
   const checkout = () => navigate(`${base}/${tierSlug}/checkout?billing=${view.billing}`);
@@ -52,13 +60,7 @@ export default function MembershipDetail({ host, data, tier, tierSlug, services 
       <div className="mp-detail">
         <div className="min-w-0">
           <div className="mp-hero">
-            <MemberPass
-              tierName={tier.name}
-              host={hostLite}
-              active={held}
-              footLeft={held ? (mine.started_at ? `Member since ${fmtDate(mine.started_at)}` : 'Member') : 'Instant access'}
-              footRight={held ? (renews ? `Renews ${renews}` : heldBilling) : view.free ? 'Free' : `${view.short}`}
-            />
+            <MemberPass view={pass} onDetails={() => setDetailsOpen(true)} />
             <div>
               <span className="mp-eyebrow">
                 <span className="mp-dot" aria-hidden="true" />
@@ -66,10 +68,13 @@ export default function MembershipDetail({ host, data, tier, tierSlug, services 
                   ? `${Number(memberCount).toLocaleString('en-IN')} ${memberCount === 1 ? 'member' : 'members'} inside`
                   : 'Members only'}
               </span>
-              <h1 className="mp-title">
-                {tier.name}
-                {program?.name && <span className="mp-serif">{program.name}</span>}
+              {/* The pass already shows the tier name big, so the visible heading is the
+                  program; the tier name stays in the h1 for screen readers + search. */}
+              <h1 className="mp-title mp-title--program">
+                <span className="sr-only">{tier.name} membership · </span>
+                {program?.name || `Membership by ${host.name}`}
               </h1>
+              <p className="mp-byline">A {pass.billingLabel === 'Free' ? 'free' : pass.billingLabel.toLowerCase()} pass by <span className="mp-serif-inline">{host.name}</span></p>
               {(tier.description || program?.blurb) && (
                 <p className="mp-lede">{tier.description || program.blurb}</p>
               )}
@@ -195,6 +200,7 @@ export default function MembershipDetail({ host, data, tier, tierSlug, services 
           <button type="button" className="mp-btn" onClick={checkout}>Join now</button>
         </div>
       )}
+      {detailsOpen && <MemberPassDetails view={pass} onClose={() => setDetailsOpen(false)} />}
     </>
   );
 }
