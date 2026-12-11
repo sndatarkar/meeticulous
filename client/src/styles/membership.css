@@ -475,3 +475,7 @@ a.mp2-list-row:hover { color: var(--mt-maroon); }
 .mp2-facts li { display: flex; flex-direction: column; gap: var(--space-3); font-size: 14px; font-weight: 600; line-height: 1.4; color: var(--mt-ink); }
 @media (max-width: 639px) { .mp2-facts { grid-template-columns: minmax(0, 1fr); } .mp2-facts li { flex-direction: row; align-items: center; } }
 .mp2-list-row:focus-visible { outline: 3px solid var(--mt-rose); outline-offset: 2px; border-radius: var(--radius-sm); }
+/* Hero spans the profile container (edge to edge with the nav's avatar and user
+   icon); the sections below keep the narrower 1040px reading column. */
+.mp-detail--solo { max-width: none; }
+.mp-detail--solo .mp2-sec { max-width: 1040px; margin-left: auto; margin-right: auto; }
