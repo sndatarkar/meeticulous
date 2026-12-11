@@ -30,7 +30,7 @@ const SOURCES = {
   booking:    { key: 'booking',    table: 'bookings',           sale: false, paidAt: null,         ledgerSourceType: 'SETTLEMENT' },
   product:    { key: 'product',    table: 'product_purchases',  sale: true,  paidAt: 'created_at', ledgerSourceType: 'SETTLEMENT', captureSourceType: 'PRODUCT_PAYMENT', cols: `${SALE_COLS}, created_at` },
   course:     { key: 'course',     table: 'course_purchases',   sale: true,  paidAt: 'created_at', ledgerSourceType: 'SETTLEMENT', captureSourceType: 'COURSE_PAYMENT', cols: `${SALE_COLS}, created_at` },
-  membership: { key: 'membership', table: 'membership_charges', sale: true,  paidAt: 'paid_at',    ledgerSourceType: null, cols: `${SALE_COLS}, paid_at, settlement_status` },
+  membership: { key: 'membership', table: 'membership_charges', sale: true,  paidAt: 'paid_at',    ledgerSourceType: 'SETTLEMENT', captureSourceType: 'MEMBERSHIP_PAYMENT', cols: `${SALE_COLS}, paid_at, settlement_status` },
 };
 const SALE_SOURCES = Object.values(SOURCES).filter((s) => s.sale);
 
