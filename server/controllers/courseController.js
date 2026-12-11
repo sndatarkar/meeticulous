@@ -22,6 +22,21 @@ const { resolveCatalogItem } = require('../services/catalogSlug');
 const MISSING_TABLE_RE = /relation .* does not exist|Could not find the table|schema cache/i;
 const isMissingTable = (err) => err && MISSING_TABLE_RE.test(err.message || '');
 
+// v3.247 columns (delivery_mode, access_url, is_preview, buyer_google_email) may
+// not be applied yet — callers retry on the legacy shape when this matches.
+const MISSING_COL_RE = /Could not find the|column .* does not exist/i;
+const isMissingCol = (err) => err && MISSING_COL_RE.test(err.message || '');
+
+// Delivery mode: 'watch' (in-app video) or 'online' (Drive folder shared after
+// payment). Returns { delivery_mode, access_url } or { error }.
+const normalizeDelivery = ({ delivery_mode, access_url }) => {
+  const mode = delivery_mode === 'online' ? 'online' : 'watch';
+  const url = access_url == null ? '' : String(access_url).trim().slice(0, 2000);
+  if (url && !/^https:\/\//i.test(url)) return { error: 'Access link must start with https://' };
+  if (mode === 'online' && !url) return { error: 'Add the folder link buyers get after paying.' };
+  return { delivery_mode: mode, access_url: url || null };
+};
+
 const slugify = (title) =>
   String(title || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '') || 'course';
 
@@ -38,19 +53,25 @@ const uniqueHostSlug = async (hostId, title) => {
 
 // Replace a course's lessons with the given array (ordered). Lean editor model:
 // the client always sends the full lesson list, we delete+reinsert. Skips rows
-// without a title+video_url. No-op on an undefined lessons payload.
+// without a title (a title-only lesson is kept: online courses list topics with
+// no video). No-op on an undefined lessons payload.
 const replaceLessons = async (courseId, lessons) => {
   if (!Array.isArray(lessons)) return;
   await supabaseAdmin.from('course_lessons').delete().eq('course_id', courseId);
   const rows = lessons
-    .filter((l) => l && l.title && l.video_url)
+    .filter((l) => l && l.title)
     .map((l, i) => ({
       course_id: courseId,
       title: String(l.title).slice(0, 300),
-      video_url: String(l.video_url).slice(0, 2000),
+      video_url: String(l.video_url || '').slice(0, 2000),
+      is_preview: !!l.is_preview,
       sort_order: i,
     }));
-  if (rows.length) await supabaseAdmin.from('course_lessons').insert(rows);
+  if (!rows.length) return;
+  const { error } = await supabaseAdmin.from('course_lessons').insert(rows);
+  if (isMissingCol(error)) {
+    await supabaseAdmin.from('course_lessons').insert(rows.map(({ is_preview, ...r }) => r)); // eslint-disable-line no-unused-vars
+  }
 };
 
 // ── POST /api/courses ─────────────────────────────────────────
@@ -60,12 +81,19 @@ const createCourse = async (req, res) => {
     // `courses` commission rate instead of being Pro-gated.
     const { title, description, price, thumbnail_url, is_active, lessons } = req.body;
     if (!title || price == null) return res.status(400).json({ message: 'title and price are required' });
+    const delivery = normalizeDelivery(req.body);
+    if (delivery.error) return res.status(400).json({ message: delivery.error });
 
     const slug = await uniqueHostSlug(req.user.id, title);
-    const { data: course, error } = await supabaseAdmin.from('courses').insert({
+    const base = {
       host_id: req.user.id, title, description, price: Number(price) || 0,
       thumbnail_url, slug, is_active: !!is_active,
-    }).select().single();
+    };
+    let { data: course, error } = await supabaseAdmin.from('courses')
+      .insert({ ...base, ...delivery }).select().single();
+    if (isMissingCol(error)) { // v3.247 not applied yet
+      ({ data: course, error } = await supabaseAdmin.from('courses').insert(base).select().single());
+    }
     if (error) {
       if (isMissingTable(error)) return res.status(503).json({ message: 'Courses are not available yet.' });
       return safeError(res, error);
@@ -78,9 +106,12 @@ const createCourse = async (req, res) => {
 // ── GET /api/courses/mine/all ─────────────────────────────────
 const getMyCourses = async (req, res) => {
   try {
-    const { data, error } = await supabaseAdmin.from('courses')
-      .select('*, course_lessons(id, title, video_url, sort_order)')
+    const mine = (lessonCols) => supabaseAdmin.from('courses')
+      .select(`*, course_lessons(${lessonCols})`)
       .eq('host_id', req.user.id).order('created_at', { ascending: false });
+    // '*' already carries delivery_mode / access_url once v3.247 is applied.
+    let { data, error } = await mine('id, title, video_url, is_preview, sort_order');
+    if (isMissingCol(error)) ({ data, error } = await mine('id, title, video_url, sort_order'));
     if (error) {
       if (isMissingTable(error)) return res.json([]);
       return safeError(res, error);
@@ -100,9 +131,16 @@ const updateCourse = async (req, res) => {
     if (price !== undefined) updates.price = Number(price) || 0;
     if (thumbnail_url !== undefined) updates.thumbnail_url = thumbnail_url;
     if (is_active !== undefined) updates.is_active = !!is_active;
+    let delivery = null;
+    if (req.body.delivery_mode !== undefined || req.body.access_url !== undefined) {
+      delivery = normalizeDelivery(req.body);
+      if (delivery.error) return res.status(400).json({ message: delivery.error });
+    }
 
-    const { data: course, error } = await supabaseAdmin.from('courses')
-      .update(updates).eq('id', req.params.id).eq('host_id', req.user.id).select().single();
+    const doUpdate = (u) => supabaseAdmin.from('courses')
+      .update(u).eq('id', req.params.id).eq('host_id', req.user.id).select().single();
+    let { data: course, error } = await doUpdate(delivery ? { ...updates, ...delivery } : updates);
+    if (delivery && isMissingCol(error)) ({ data: course, error } = await doUpdate(updates)); // v3.247 not applied yet
     if (error || !course) return res.status(404).json({ message: 'Course not found' });
     await replaceLessons(course.id, lessons);
     res.json(course);
@@ -119,13 +157,19 @@ const deleteCourse = async (req, res) => {
   } catch (error) { safeError(res, error); }
 };
 
-const PUBLIC_COLS =
+// LEGACY_PUBLIC_COLS = pre-v3.247 shape, used when the new columns are missing.
+const LEGACY_PUBLIC_COLS =
   'id, title, description, price, thumbnail_url, slug, purchase_count, host_id, created_at, updated_at, ' +
   'profiles!courses_host_id_fkey(name, username, profile_image, tagline, theme_color, is_verified, profession, social_links), ' +
   'course_lessons(id, title, sort_order)';
+const PUBLIC_COLS =
+  'id, title, description, price, thumbnail_url, slug, purchase_count, host_id, created_at, updated_at, delivery_mode, ' +
+  'profiles!courses_host_id_fkey(name, username, profile_image, tagline, theme_color, is_verified, profession, social_links, bio), ' +
+  'course_lessons(id, title, video_url, is_preview, sort_order)';
 
 // ── GET /api/courses/p/:username/:slug ────────────────────────
-// Public course page. Lesson TITLES only — never video_url (that's the paywall).
+// Public course page. Lesson TITLES only — video_url ships ONLY for free-preview
+// lessons (is_preview); never access_url (that's the paywall).
 const getCoursePublic = async (req, res) => {
   try {
     const { username, slug } = req.params;
@@ -134,7 +178,8 @@ const getCoursePublic = async (req, res) => {
     if (!host) return res.status(404).json({ message: 'Course not found' });
 
     // slug → id → legacy slug (v3.229); the payload's slug is the canonical one.
-    const { data, error } = await resolveCatalogItem('courses', host.id, slug, PUBLIC_COLS);
+    let { data, error } = await resolveCatalogItem('courses', host.id, slug, PUBLIC_COLS);
+    if (isMissingCol(error)) ({ data, error } = await resolveCatalogItem('courses', host.id, slug, LEGACY_PUBLIC_COLS));
     if (error && isMissingTable(error)) return res.status(404).json({ message: 'Course not found' });
     if (error) return safeError(res, error);
     if (!data) return res.status(404).json({ message: 'Course not found' });
@@ -142,12 +187,17 @@ const getCoursePublic = async (req, res) => {
     // No platform fee on digital goods (pricing v2 §2.1 Change A): the guest fee is a BOOKING fee, appointments only. The guest pays the listed price; fields stay in the payload at 0 so older clients render unchanged.
     const cfg = await platformConfig.getConfig();
     const price = Number(data.price) || 0;
-    // Sort lesson titles; strip any accidental video_url leak (select omits it).
+    // Explicit lesson mapping (never spread a row): video_url only on http(s) previews.
+    delete data.access_url; // defence in depth: the select omits it, but it must never reach the public payload
     const lessons = (data.course_lessons || [])
       .sort((a, b) => (a.sort_order || 0) - (b.sort_order || 0))
-      .map((l) => ({ id: l.id, title: l.title }));
+      .map((l) => {
+        const out = { id: l.id, title: l.title, is_preview: !!l.is_preview };
+        if (l.is_preview && /^https?:\/\//i.test(l.video_url || '')) out.video_url = l.video_url;
+        return out;
+      });
     res.json({
-      ...data, course_lessons: lessons, lesson_count: lessons.length,
+      ...data, delivery_mode: data.delivery_mode === 'online' ? 'online' : 'watch', course_lessons: lessons, lesson_count: lessons.length,
       platform_fee: 0, platform_fee_gst: 0, gst_rate: cfg.gstRate,
       total: round2(price),
     });
@@ -184,12 +234,14 @@ const hasAccess = async (userId, courseId) => {
   const { data: course } = await supabaseAdmin
     .from('courses').select('host_id').eq('id', courseId).maybeSingle();
   if (!course) return { ok: false, notFound: true };
-  if (course.host_id === userId) return { ok: true, isHost: true };
-  const { data: purchase } = await supabaseAdmin
-    .from('course_purchases').select('id')
+  if (course.host_id === userId) return { ok: true, isHost: true, googleEmail: null };
+  const findPurchase = (cols) => supabaseAdmin
+    .from('course_purchases').select(cols)
     .eq('course_id', courseId).eq('buyer_id', userId).eq('payment_status', 'paid')
     .limit(1).maybeSingle();
-  return { ok: !!purchase };
+  let { data: purchase, error } = await findPurchase('id, buyer_google_email');
+  if (isMissingCol(error)) ({ data: purchase } = await findPurchase('id'));
+  return { ok: !!purchase, googleEmail: purchase?.buyer_google_email || null };
 };
 
 // ── GET /api/courses/:id/content ──────────────────────────────
@@ -201,12 +253,17 @@ const getCourseContent = async (req, res) => {
     if (access.notFound) return res.status(404).json({ message: 'Course not found' });
     if (!access.ok) return res.status(403).json({ message: 'Purchase this course to watch it.', purchase_required: true });
 
-    const { data: course, error } = await supabaseAdmin.from('courses')
-      .select('id, title, description, thumbnail_url, course_lessons(id, title, video_url, sort_order)')
-      .eq('id', req.params.id).single();
+    const load = (cols) => supabaseAdmin.from('courses').select(cols).eq('id', req.params.id).single();
+    let { data: course, error } = await load('id, title, description, thumbnail_url, delivery_mode, access_url, course_lessons(id, title, video_url, sort_order)');
+    if (isMissingCol(error)) ({ data: course, error } = await load('id, title, description, thumbnail_url, course_lessons(id, title, video_url, sort_order)'));
     if (error) return safeError(res, error);
     course.course_lessons = (course.course_lessons || []).sort((a, b) => (a.sort_order || 0) - (b.sort_order || 0));
-    res.json(course);
+    res.json({
+      ...course,
+      delivery_mode: course.delivery_mode === 'online' ? 'online' : 'watch',
+      access_url: course.access_url || null,
+      google_email: access.googleEmail || null,
+    });
   } catch (error) { safeError(res, error); }
 };
 
