@@ -299,18 +299,27 @@
 .mp-side-billing { display: flex; flex-direction: column; align-items: flex-end; gap: var(--space-3); }
 @media (max-width: 767px) { .mp-side-billing { align-items: flex-start; } }
 
-/* ── "How membership works": numbered slot cells ───────────────────────── */
-.mp-how-steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; counter-reset: none; }
-.mp-how-steps li { display: flex; flex-direction: column; gap: var(--space-4); min-width: 0;
-  padding: var(--space-5); border-radius: var(--radius-lg); background: var(--mt-white); border: 2px solid var(--border-1); }
-.mp-how-steps p { margin: 0; font-size: 13.5px; line-height: 1.5; color: var(--mt-ink); }
-.mp-how-n { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; flex-shrink: 0;
-  border-radius: var(--radius-round); background: var(--mt-maroon); color: var(--mt-white); font: var(--weight-black) 13px/1 var(--font-display); }
+/* ── "How membership works": maroon band of numbered step cells ─────────── */
+.mp-how { margin-top: var(--space-9); padding: var(--space-8); border-radius: var(--radius-2xl); background: var(--mt-maroon); color: var(--mt-white); }
+.mp-how-head { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--space-5); flex-wrap: wrap; margin-bottom: var(--space-7); }
+.host-profile .mp-how-title { margin: 0; font: var(--weight-black) 30px/1.05 var(--font-display); letter-spacing: -0.035em; color: var(--mt-white); }
+.mp-how-sub { margin: 0; font-size: 15px; font-weight: 500; color: var(--mt-blush); }
+.mp-how-sub em { font: italic 400 19px/1 var(--font-script); color: var(--mt-pink); }
+.mp-how-steps { position: relative; list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.mp-how-steps li { display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; padding: var(--space-6); border-radius: var(--radius-lg); background: var(--mt-maroon-dark); }
+.mp-how-n { align-self: flex-start; display: inline-flex; align-items: center; height: 26px; padding: 0 var(--space-4); border-radius: var(--radius-pill);
+  background: var(--mt-pink); color: var(--mt-ink); font: var(--weight-black) 12.5px/1 var(--font-display); letter-spacing: .02em; }
+.host-profile .mp-how-step-title { margin: var(--space-2) 0 0; font: var(--weight-black) 18px/1.15 var(--font-display); letter-spacing: -0.02em; color: var(--mt-white); }
+.mp-how-steps p { margin: 0; font-size: 13.5px; line-height: 1.55; color: var(--mt-blush); }
 @media (max-width: 1023px) { .mp-how-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-/* Phone: one card, steps joined by a thread down the number column. */
+/* Phone: a vertical thread joins the numbers; cells lose their fill. */
 @media (max-width: 639px) {
-  .mp-how-steps { grid-template-columns: 1fr; gap: 0; padding: var(--space-3) var(--space-5); border-radius: var(--radius-xl); background: var(--mt-white); border: 2px solid var(--border-1); }
-  .mp-how-steps li { position: relative; flex-direction: row; align-items: flex-start; gap: var(--space-4); padding: var(--space-4) 0; border: 0; border-radius: 0; background: none; }
-  .mp-how-steps li + li { border-top: 2px solid var(--border-1); }
-  .mp-how-steps p { padding-top: 4px; }
+  .mp-how { padding: var(--space-7) var(--space-6); border-radius: var(--radius-xl); }
+  .host-profile .mp-how-title { font-size: 26px; }
+  .mp-how-head { margin-bottom: var(--space-5); }
+  .mp-how-steps { grid-template-columns: 1fr; gap: 0; }
+  .mp-how-steps::before { content: ''; position: absolute; left: 21px; top: 20px; bottom: 20px; width: 2px; background: var(--border-on-brand); }
+  .mp-how-steps li { position: relative; display: grid; grid-template-columns: 44px 1fr; column-gap: var(--space-4); row-gap: var(--space-1); padding: var(--space-4) 0; background: none; border-radius: 0; }
+  .mp-how-n { grid-row: span 2; align-self: start; justify-content: center; width: 44px; padding: 0; position: relative; z-index: 1; }
+  .host-profile .mp-how-step-title { margin: 3px 0 0; font-size: 16px; }
 }
