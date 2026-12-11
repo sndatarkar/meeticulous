@@ -7,6 +7,7 @@ import {
   resubscribeEmail,
 } from "../services/api";
 import Seo from "../components/common/Seo";
+import { EeStroke } from "../components/loaders/MeeticulousLoader";
 
 /**
  * /unsubscribe?u=<signed-token>
@@ -67,7 +68,7 @@ const Unsubscribe = () => {
       <Seo title="Unsubscribe — Meeticulous" robots="noindex,nofollow" />
       <div className="page-card w-full max-w-md p-5 sm:p-8 text-center">
         {state === "loading" && (
-          <p className="text-sm text-gray-500 py-8">Loading…</p>
+          <div className="py-8 flex justify-center"><EeStroke label="Loading preferences" /></div>
         )}
 
         {state === "invalid" && (
