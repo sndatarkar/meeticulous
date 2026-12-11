@@ -1,6 +1,6 @@
 # Karma, Badges v2 and Public Leaderboards — Design
 
-**Status:** proposed, awaiting founder review
+**Status:** AGREED by founder 2026-12-11 (point values in Appendix A are canonical; §4 and §6 explain them)
 **Date:** 2026-12-11
 **Supersedes:** the "Karma, points economy, awards, leaderboards" non-goal in
 `docs/superpowers/specs/2026-11-03-community-design.md:58` (overturned by the founder 2026-12-11).
@@ -351,3 +351,79 @@ Launch order: backfill on prod with `karma` OFF → founder reviews the distribu
 ## 14. Open for tuning after backfill
 
 Point values, caps, level thresholds, leaderboard eligibility minimums, guest band cut-offs. All live in `karmaRules.js` and can change without a migration; existing events keep their awarded points (no retroactive recalculation unless we explicitly re-run the backfill).
+
+## Appendix A — Agreed karma table (founder, 2026-12-11)
+
+Canonical values. `server/config/karmaRules.js` uses these IDs as rule keys; change a value here and there together.
+
+### Host (public)
+
+| ID | Action | Karma | Limit |
+|---|---|---|---|
+| H1 | Paid booking completed | +10 | 20/day |
+| H2 | Free booking completed | +4 | 10/day |
+| H3 | Repeat guest (2nd+ booking with host) | +5 | once per guest per 7 days |
+| H4 | New guest's first-ever booking | +2 | |
+| H5 | Active month (≥1 completed booking) | +10 | once/month |
+| H6 | Booking streak, 4 consecutive weeks | +20 | every 4 weeks |
+| H7 | 5★ review | +15 | |
+| H8 | 4★ review | +8 | |
+| H9 | 3★ review | 0 | |
+| H10 | 2★ review | −5 | |
+| H11 | 1★ review | −10 | |
+| H12 | 5★ with text ≥ 50 chars | +5 bonus | |
+| H13 | Featured testimonial | +20 | |
+| H14 | Host replies to review within 7 days | +2 | 5/day |
+| H15 | Host cancels > 24 h before | −20 | |
+| H16 | Host cancels ≤ 24 h before | −30 | replaces H15 |
+| H17 | Host-initiated reschedule | −5 | guest-initiated = 0 |
+| H18 | Dispute resolved against host | −50 | |
+| H19 | Refund caused by host | −15 | |
+| H20 | Needs Improvement badge awarded | −50 | +50 back when cleared |
+| H21 | Review hidden as fake/solicited | −30 | |
+| H22 | Profile complete | +20 | once |
+| H23 | First service published | +10 | once |
+| H24 | KYC verified | +50 | once |
+| H25 | Google verified | +15 | once |
+| H26 | LinkedIn verified | +15 | once |
+| H27 | Business email verified | +15 | once |
+| H28 | Calendar connected | +10 | reversed if it disconnects |
+| H29 | Badge — Common | +10 | |
+| H30 | Badge — Uncommon | +25 | |
+| H31 | Badge — Rare | +50 | |
+| H32 | Badge — Very rare | +100 | |
+| H33 | Badge — Legendary | +250 | |
+| H34 | Community post | +3 | 3/day |
+| H35 | Community comment | +1 | 10/day |
+| H36 | Like received | +1 | 20/day |
+| H37 | Answer marked helpful | +10 | |
+| H38 | Post featured by staff | +25 | |
+| H39 | Content removed by moderation | −20 | |
+| H40 | Referred host qualifies | +30 | |
+| H41 | Referred guest completes first booking | +5 | |
+| H42 | Admin adjustment | ± | reason required |
+
+Levels: Newcomer 0 · Rising 100 · Established 500 · Trusted 1,500 · Expert 4,000 · Master 10,000 · Legend 25,000.
+
+### Guest (admin-only, starts at 100)
+
+| ID | Action | Karma | Note |
+|---|---|---|---|
+| G1 | Attended booking | +5 | |
+| G2 | Review written | +3 | |
+| G3 | Review text ≥ 50 chars | +2 bonus | |
+| G4 | Repeat booking, same host | +2 | |
+| G5 | Referral who books | +10 | |
+| G6 | No-show | −25 | reversed if guest wins dispute |
+| G7 | Cancels ≤ 24 h before | −5 | earlier = 0 |
+| G8 | 3rd+ reschedule, same booking | −3 each | |
+| G9 | Dispute/chargeback against guest | −50 | |
+| G10 | Review hidden as abusive | −30 | |
+| G11 | Support conduct: abusive | −30 | admin tag |
+| G12 | Support conduct: frivolous / nuisance | −15 | admin tag |
+| G13 | Support conduct: fraud attempt | −75 | admin tag |
+| G14 | Reopens resolved support chat, 3rd+ | −5 each | |
+| G15 | Host report confirmed by admin | −10 | unconfirmed = 0 |
+| G16 | Admin adjustment | ± | reason required |
+
+A complaint or support chat on its own is always 0. Bands: Good ≥ 80 · Watch 40–79 · Risk < 40.
