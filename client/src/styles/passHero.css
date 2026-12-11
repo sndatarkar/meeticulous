@@ -122,3 +122,8 @@
 .ph .ph-buy .mp-toggle button[aria-pressed='true'] { background: var(--pass-cta-bg); color: var(--pass-cta-fg); }
 .ph .ph-buy .ph-join { background: var(--pass-cta-bg); color: var(--pass-cta-fg); }
 .ph-buy .ph-pill { background: var(--pass-cta-bg); color: var(--pass-cta-fg); border-color: transparent; }
+/* Art lives only in the stage above the price card (never under it, so a
+   shape can't bleed into a same-coloured card); it runs to the side's edges. */
+.ph-stage { margin: calc(-1 * var(--space-6)) calc(-1 * var(--space-6)) var(--space-5); padding: var(--space-6) var(--space-6) 0; overflow: hidden; }
+.ph-mascot { position: relative; z-index: 1; }
+@media (max-width: 899px) { .ph-stage { margin: calc(-1 * var(--space-5)) calc(-1 * var(--space-5)) var(--space-4); } }

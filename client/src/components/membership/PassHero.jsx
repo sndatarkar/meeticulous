@@ -43,20 +43,20 @@ export default function PassHero({ view, description, badges = [], buy, buyTop =
       </div>
 
       <div className="ph-side">
-        <div className="ph-art" aria-hidden="true">
-          {family === 'stamp' ? (
-            <div className="ph-stamps">
-              {Array.from({ length: 8 }, (_, i) => {
-                const alt = (i + Math.floor(i / 2)) % 2 === 1;
-                const Icon = alt ? Alt : Fill;
-                return <span key={i} className={`ph-stamp ${alt ? 'is-alt' : ''}`}><Icon fill="currentColor" strokeWidth={0} /></span>;
-              })}
-            </div>
-          ) : (
-            <PassArt family={family} colourway={colourway} />
-          )}
-        </div>
         <div className="ph-stage" aria-hidden="true">
+          <div className="ph-art">
+            {family === 'stamp' ? (
+              <div className="ph-stamps">
+                {Array.from({ length: 8 }, (_, i) => {
+                  const alt = (i + Math.floor(i / 2)) % 2 === 1;
+                  const Icon = alt ? Alt : Fill;
+                  return <span key={i} className={`ph-stamp ${alt ? 'is-alt' : ''}`}><Icon fill="currentColor" strokeWidth={0} /></span>;
+                })}
+              </div>
+            ) : (
+              <PassArt family={family} colourway={colourway} />
+            )}
+            </div>
           {family === 'mascot' && <img className="ph-mascot" src={`/about/mascot-${colourway}.png`} alt="" decoding="async" />}
         </div>
         <div className="ph-buy">
