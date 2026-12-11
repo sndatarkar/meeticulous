@@ -16,7 +16,7 @@ import useOnboardingGuard from './useOnboardingGuard';
 import OnboardingStepper from './OnboardingStepper';
 import LivePreviewCard from './LivePreviewCard';
 import { PERSONAS } from './personas';
-import PetalSpinner from '../../components/common/PetalSpinner';
+import { AgentMarch, SlotPulse } from '../../components/loaders/MeeticulousLoader';
 import { takeHeroSlug } from '../../utils/heroSlug';
 
 // Persona chip dot — one hue per persona. Static class strings so Tailwind's
@@ -256,7 +256,7 @@ const PageStep = () => {
     return (
       <div className="min-h-screen bg-canvas">
         <OnboardingStepper current={1} />
-        <div className="flex min-h-[calc(100vh-64px)] items-center justify-center"><PetalSpinner size={48} /></div>
+        <div className="flex min-h-[calc(100vh-64px)] items-center justify-center"><AgentMarch label="Setting up your page…" /></div>
       </div>
     );
   }
@@ -463,7 +463,7 @@ const PageStep = () => {
                     className="w-full rounded-[16px] border border-black/10 bg-white px-3 py-2.5 text-sm outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20"
                   />
                   <div className="mt-3 flex flex-wrap gap-2">
-                    {!categories && <PetalSpinner size={28} />}
+                    {!categories && <SlotPulse size={28} label="Loading categories" />}
                     {matches.map((c) => (
                       <button key={c.slug} type="button" onClick={() => pick({ slug: c.slug, label: c.label })} className={chipCls(picked?.slug === c.slug)}>
                         {c.label}

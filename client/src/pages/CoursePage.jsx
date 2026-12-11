@@ -22,6 +22,7 @@ import { catalogFaqs, catalogSections } from "../utils/profileFaqs";
 import "../styles/service-detail-upgrade.css";
 import "../styles/course-detail.css";
 import { toEmbedUrl } from "../utils/embedUrl";
+import { SlotPulse } from "../components/loaders/MeeticulousLoader";
 
 // Only http(s) links are safe to embed / open.
 const safeUrl = (u) => (/^https?:\/\//i.test(String(u || "")) ? u : null);
@@ -145,7 +146,7 @@ const CoursePage = () => {
     // (content fetch pending), so the card (and this ref) only mount on the next render.
   }, [course, loading]);
 
-  if (loading) return <div className="py-20 text-center text-ink/50">Loading…</div>;
+  if (loading) return <div className="min-h-[60vh] flex items-center justify-center"><SlotPulse size={48} label="Loading course" /></div>;
   if (!course) return <RenamedHostRedirect username={username}><div className="py-20 text-center text-ink/50">Course not found</div></RenamedHostRedirect>;
 
   // An id or legacy slug in the URL → the canonical slug URL.

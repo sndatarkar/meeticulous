@@ -10,7 +10,7 @@ import useOnboardingGuard from './useOnboardingGuard';
 import ProgressBar from './ProgressBar';
 import loadRazorpay from '../../utils/loadRazorpay';
 import { INDIAN_STATES } from '../../lib/indianStates';
-import PetalSpinner from '../../components/common/PetalSpinner';
+import { AgentMarch, SlotPulse } from '../../components/loaders/MeeticulousLoader';
 import FoundingNote from '../../components/pricing/FoundingNote';
 import { needsCalendar } from './needsCalendar';
 import { DEFAULT_THEME_COLOR } from '../../utils/themeUtils';
@@ -194,7 +194,7 @@ const PlansStep = () => {
       <>
         <ProgressBar current={4} total={4} />
         <div className="app-container flex min-h-[calc(100vh-72px)] items-center justify-center">
-          <PetalSpinner size={48} />
+          <AgentMarch label="Loading plans…" />
         </div>
       </>
     );
@@ -224,7 +224,7 @@ const PlansStep = () => {
           </div>
 
           {loading ? (
-            <p className="text-center text-sm text-gray-400 py-10">Loading plans…</p>
+            <div className="py-10 flex justify-center"><SlotPulse size={36} label="Loading plans" /></div>
           ) : plans.length === 0 ? (
             /* Plans failed to load or came back empty — never strand the host on
                the last step. Free activation doesn't need the plans list, so

@@ -19,7 +19,7 @@ import useOnboardingGuard from './useOnboardingGuard';
 import OnboardingStepper from './OnboardingStepper';
 import LivePreviewCard from './LivePreviewCard';
 import { DEFAULT_SUGGESTIONS, personaForSlug } from './personas';
-import PetalSpinner from '../../components/common/PetalSpinner';
+import { AgentMarch } from '../../components/loaders/MeeticulousLoader';
 import MeetDropdown from '../../components/ui/MeetDropdown';
 
 // First-service durations — the common set; host refines everything else in the
@@ -201,7 +201,7 @@ const ServiceStep = () => {
     return (
       <div className="min-h-screen bg-canvas">
         <OnboardingStepper current={2} />
-        <div className="flex min-h-[calc(100vh-64px)] items-center justify-center"><PetalSpinner size={48} /></div>
+        <div className="flex min-h-[calc(100vh-64px)] items-center justify-center"><AgentMarch label="Preparing your first service…" /></div>
       </div>
     );
   }
