@@ -155,3 +155,8 @@
 .mpass--groovy .mpass-perks-wrap .mpass-perks { margin-top: 0; }
 .mpass--mascot .mpass-perks { padding-right: calc(34 * var(--cq)); }
 
+
+/* Fit-to-width title (tier page): one line; the span's font size is set in JS
+   so the text spans the pass's full text width. */
+.mpass .mpass-tier--fit { white-space: nowrap; overflow: hidden; }
+.mpass .mpass-tier--fit span { display: inline-block; }
