@@ -184,7 +184,7 @@ Yes. Payments for Digital Products contribute to your earnings, viewable from yo
 
 ## Is there any platform commission on Digital Product sales?
 
-Yes. Meeticulous takes **12%** on Starter and **4%** on Pro. There's no Platform Fee for buyers on products. The payment gateway fee and TDS/TCS also apply. Your earnings dashboard shows the breakdown.
+Yes. Meeticulous takes **12%** on Starter and **6%** on Pro, **everything included** — gateway fees and taxes are on us, so you keep exactly 88% or 94% of each sale (₹880 or ₹940 on a ₹1,000 product). There's no Platform Fee for buyers on products. Your earnings dashboard and invoice show the full breakdown.
 
 ## Can I request a payout for my Digital Product earnings?
 
