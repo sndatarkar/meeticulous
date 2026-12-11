@@ -68,8 +68,8 @@ export default function CourseCheckout() {
         // A buyer who already owns it never sees the form (the host is handled below).
         if (user?.id && user.id !== data.host_id) {
           try {
-            await getCourseContent(data.id);
-            if (live) setStep("done");
+            const { data: c } = await getCourseContent(data.id);
+            if (live) { setForm((f) => ({ ...f, google: c?.google_email || f.google })); setStep("done"); }
           } catch { /* not owned: checkout as normal */ }
         }
       } catch {
