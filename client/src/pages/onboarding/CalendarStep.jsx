@@ -8,7 +8,7 @@ import { analytics } from '../../services/analytics';
 import { EVENTS } from '../../services/analytics/events';
 import useOnboardingGuard from './useOnboardingGuard';
 import OnboardingStepper from './OnboardingStepper';
-import PetalSpinner from '../../components/common/PetalSpinner';
+import { AgentMarch } from '../../components/loaders/MeeticulousLoader';
 import { needsCalendar } from './needsCalendar';
 
 const REASONS = [
@@ -95,7 +95,7 @@ const CalendarStep = () => {
     return (
       <div className="min-h-screen bg-canvas">
         <OnboardingStepper current={2} />
-        <div className="flex min-h-[calc(100vh-64px)] items-center justify-center"><PetalSpinner size={48} /></div>
+        <div className="flex min-h-[calc(100vh-64px)] items-center justify-center"><AgentMarch label="Syncing your calendar…" /></div>
       </div>
     );
   }

@@ -7,6 +7,7 @@ import { SITE_URL, faqJsonLd } from '../../utils/seo';
 import ServiceCategoryCard from '../../components/services/ServiceCategoryCard';
 import { getProfessionServices } from '../../services/api';
 import { professionSeo, cardBlurb, withArticle } from './professionSeoContent';
+import { EeStroke } from '../../components/loaders/MeeticulousLoader';
 
 // Slug → Title Case label ("career-coach" → "Career Coach"). Fallback for the meta
 // title before/without the API response, so a real title is always present.
@@ -82,7 +83,7 @@ export default function ProfessionServices() {
   );
 
   if (data?.notFound) return <ErrorPage code={404} />;
-  if (loading) return <div className="app-container py-16">{seo}Loading…</div>;
+  if (loading) return <div className="app-container py-20 flex justify-center">{seo}<EeStroke label="Loading services" /></div>;
   if (!prof) return <div className="app-container py-16">{seo}Could not load this page. Please retry.</div>;
 
   const { intro, faqs, forLanding } = professionSeo(prof, services);
