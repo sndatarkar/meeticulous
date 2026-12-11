@@ -69,10 +69,13 @@ const replaceLessons = async (courseId, lessons) => {
     }));
   if (!rows.length) return;
   const { error } = await supabaseAdmin.from('course_lessons').insert(rows);
-  if (isMissingCol(error)) {
-    await supabaseAdmin.from('course_lessons').insert(rows.map(({ is_preview, ...r }) => r)); // eslint-disable-line no-unused-vars
-  }
+  if (!error) return;
+  if (!isMissingCol(error)) throw error; // never lose lessons silently
+  const retry = await supabaseAdmin.from('course_lessons').insert(rows.map(({ is_preview, ...r }) => r)); // eslint-disable-line no-unused-vars
+  if (retry.error) throw retry.error;
 };
+
+const ONLINE_UNAVAILABLE = { message: 'Online access is not available yet.' };
 
 // ── POST /api/courses ─────────────────────────────────────────
 const createCourse = async (req, res) => {
@@ -92,6 +95,8 @@ const createCourse = async (req, res) => {
     let { data: course, error } = await supabaseAdmin.from('courses')
       .insert({ ...base, ...delivery }).select().single();
     if (isMissingCol(error)) { // v3.247 not applied yet
+      // An online course cannot be stored without its columns — refuse rather than save it as 'watch'.
+      if (delivery.delivery_mode === 'online') return res.status(503).json(ONLINE_UNAVAILABLE);
       ({ data: course, error } = await supabaseAdmin.from('courses').insert(base).select().single());
     }
     if (error) {
@@ -133,14 +138,25 @@ const updateCourse = async (req, res) => {
     if (is_active !== undefined) updates.is_active = !!is_active;
     let delivery = null;
     if (req.body.delivery_mode !== undefined || req.body.access_url !== undefined) {
-      delivery = normalizeDelivery(req.body);
+      // A partial PUT keeps the stored half: merge it in before validating.
+      let { delivery_mode, access_url } = req.body;
+      if (delivery_mode === undefined || access_url === undefined) {
+        const { data: stored } = await supabaseAdmin.from('courses')
+          .select('delivery_mode, access_url').eq('id', req.params.id).eq('host_id', req.user.id).maybeSingle();
+        if (delivery_mode === undefined) delivery_mode = stored?.delivery_mode;
+        if (access_url === undefined) access_url = stored?.access_url;
+      }
+      delivery = normalizeDelivery({ delivery_mode, access_url });
       if (delivery.error) return res.status(400).json({ message: delivery.error });
     }
 
     const doUpdate = (u) => supabaseAdmin.from('courses')
       .update(u).eq('id', req.params.id).eq('host_id', req.user.id).select().single();
     let { data: course, error } = await doUpdate(delivery ? { ...updates, ...delivery } : updates);
-    if (delivery && isMissingCol(error)) ({ data: course, error } = await doUpdate(updates)); // v3.247 not applied yet
+    if (delivery && isMissingCol(error)) { // v3.247 not applied yet
+      if (delivery.delivery_mode === 'online') return res.status(503).json(ONLINE_UNAVAILABLE);
+      ({ data: course, error } = await doUpdate(updates));
+    }
     if (error || !course) return res.status(404).json({ message: 'Course not found' });
     await replaceLessons(course.id, lessons);
     res.json(course);
@@ -240,7 +256,8 @@ const hasAccess = async (userId, courseId) => {
     .eq('course_id', courseId).eq('buyer_id', userId).eq('payment_status', 'paid')
     .limit(1).maybeSingle();
   let { data: purchase, error } = await findPurchase('id, buyer_google_email');
-  if (isMissingCol(error)) ({ data: purchase } = await findPurchase('id'));
+  if (isMissingCol(error)) ({ data: purchase, error } = await findPurchase('id'));
+  if (error) throw error; // a DB error must not read as "not purchased" (false 403)
   return { ok: !!purchase, googleEmail: purchase?.buyer_google_email || null };
 };
 
