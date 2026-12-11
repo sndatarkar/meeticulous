@@ -23,8 +23,10 @@ const { supabaseAdmin } = require('../config/supabase');
 
 const METRIC_FIELDS = [
   'completed_bookings', 'revenue', 'avg_rating', 'review_count',
-  'five_star_reviews', 'one_star_reviews', 'avg_response_time_minutes',
-  'active_days', 'login_streak', 'repeat_customers', 'customer_count',
+  // login_streak + avg_response_time_minutes removed 2026-12-11: the view hard-codes
+  // both to 0, so a rule on them could never pass (no live rule used them).
+  'five_star_reviews', 'one_star_reviews',
+  'active_days', 'repeat_customers', 'customer_count',
   'cancellation_count', 'inactive_days', 'account_age_days',
   // Attribute metrics (0/1) — account facts, not activity counts. Power the
   // Google/LinkedIn verification badges (rule: field = 1). See v3.173.

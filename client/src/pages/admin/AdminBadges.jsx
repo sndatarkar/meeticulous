@@ -18,7 +18,7 @@ const STATUS_TONE = {
 const EMPTY_FORM = {
   name: '', description: '', image_url: '', category_id: '',
   badge_type: 'automatic', is_negative: false, is_bas_team: false,
-  status: 'draft', rule_logic: 'AND',
+  status: 'draft', rule_logic: 'AND', rarity: 'common',
   rules: [{ field: 'completed_bookings', operator: '>=', value: '', group_id: 0 }],
 };
 
@@ -85,7 +85,7 @@ const AdminBadges = () => {
         name: r.data.name, description: r.data.description || '', image_url: r.data.image_url || '',
         category_id: r.data.category_id || '', badge_type: r.data.badge_type,
         is_negative: r.data.is_negative, is_bas_team: r.data.is_bas_team,
-        status: r.data.status, rule_logic: r.data.rule_logic,
+        status: r.data.status, rule_logic: r.data.rule_logic, rarity: r.data.rarity || 'common',
         rules: r.data.rules.length ? r.data.rules : EMPTY_FORM.rules,
       });
       setStep(1); setPreview(null); setShowForm(true);
@@ -338,7 +338,12 @@ const AdminBadges = () => {
                     onChange={(v) => setForm((f) => ({ ...f, category_id: v }))}
                     options={meta.categories.map((c) => ({ value: c.id, label: c.name }))} /></div>
                 <div className="flex gap-5 pt-1">
-                  <label className="flex items-center gap-2 text-sm adm-t2"><input type="checkbox" checked={form.is_bas_team} onChange={(e) => setForm((f) => ({ ...f, is_bas_team: e.target.checked }))} /> BAS Team badge</label>
+                  <label className="flex items-center gap-2 text-sm adm-t2"><input type="checkbox" checked={form.is_bas_team} onChange={(e) => setForm((f) => ({ ...f, is_bas_team: e.target.checked }))} /> Team badge</label>
+                  <label className="flex items-center gap-2 text-sm adm-t2">Rarity
+                    <select value={form.rarity} onChange={(e) => setForm((f) => ({ ...f, rarity: e.target.value }))} className="rounded-md border adm-border bg-transparent px-2 py-1 text-sm adm-t1">
+                      {[['common', 'Common (+10 karma)'], ['uncommon', 'Uncommon (+25)'], ['rare', 'Rare (+50)'], ['very_rare', 'Very rare (+100)'], ['legendary', 'Legendary (+250)']].map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+                    </select>
+                  </label>
                   <label className="flex items-center gap-2 text-sm adm-t2"><input type="checkbox" checked={form.is_negative} onChange={(e) => setForm((f) => ({ ...f, is_negative: e.target.checked }))} /> Negative (admin-only)</label>
                 </div>
               </div>
