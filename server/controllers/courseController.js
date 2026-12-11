@@ -367,8 +367,11 @@ const createCourseOrder = async (req, res) => {
         course_id, kind: 'course', buyer_id: req.user.id,
         course_price: price, platform_fee: fee, platform_fee_gst: gstOnFee, gst_rate: cfg.gstRate,
         commission_pct: commissionPct,
-        google_email: buyer.buyer_google_email, buyer_name: buyer.buyer_name,
-        buyer_email: buyer.buyer_email, buyer_phone: buyer.buyer_phone,
+        // Empty values omitted (Razorpay notes: max 15 keys).
+        ...Object.fromEntries(Object.entries({
+          google_email: buyer.buyer_google_email, buyer_name: buyer.buyer_name,
+          buyer_email: buyer.buyer_email, buyer_phone: buyer.buyer_phone,
+        }).filter(([, v]) => v)),
       },
     });
     res.json({
@@ -491,6 +494,7 @@ const enrollFreeCourse = async (req, res) => {
     let { error } = await supabaseAdmin.from('course_purchases')
       .insert({ ...row, buyer_google_email: buyer.buyer_google_email || null });
     if (isMissingCol(error)) ({ error } = await supabaseAdmin.from('course_purchases').insert(row));
+    if (error?.code === '23505') return res.json({ course_id, already_owned: true }); // lost a double-click race
     if (error) throw error;
     await supabaseAdmin.rpc('increment_course_purchase_count', { row_id: course_id });
     auditLog('COURSE_ENROLLED_FREE', req.user.id, { course_id });
