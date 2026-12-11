@@ -48,7 +48,9 @@ function HostCard({ h, visit, i }) {
           </span>
           <div className="min-w-0">
             <h3 className="ls-name"><Link to={`/${h.username}`}>{h.name}</Link></h3>
-            <p className="ls-meta mb-0 mt-1">{[h.profession?.label || 'Independent professional', h.city?.name, ratingLabel(h)].filter(Boolean).join(' · ')}</p>
+            <p className="ls-meta mb-0 mt-1">
+              {[h.profession?.label || 'Independent professional', h.city?.name].filter(Boolean).join(' · ')} · <span className="whitespace-nowrap">{ratingLabel(h)}</span>
+            </p>
           </div>
         </div>
 
