@@ -1047,6 +1047,20 @@ const REFUNDABLE_SALES = [
   { table: "course_purchases",   label: "Course purchase",   total: (r) => r.amount_paid },
   { table: "membership_charges", label: "Membership charge", total: (r) => r.customer_total },
 ];
+// A fully refunded membership charge ends the membership (immediate Razorpay
+// cancel + row canceled), else the member keeps access and is billed next month.
+// Returns the alert sentence. Never throws.
+const endRefundedMembership = async (charge) => {
+  try {
+    const r = await require("../services/membershipBillingService").cancelForRefund(charge);
+    if (r.canceled) return `Membership ended: subscription ${r.subscriptionId || "(free)"} cancelled now, access stopped.`;
+    return `Membership not cancelled (${r.reason}).`;
+  } catch (e) {
+    const msg = e?.error?.description || e?.message;
+    securityLog("MEMBERSHIP_REFUND_CANCEL_FAILED", { charge_id: charge.id, subscription_row_id: charge.subscription_row_id, error: msg });
+    return `Membership could NOT be cancelled (${msg}) — cancel the subscription by hand in the Razorpay dashboard; access ends when it does.`;
+  }
+};
 const markPurchaseRefunded = async (paymentId, refundPaise) => {
   for (const src of REFUNDABLE_SALES) {
     try {
@@ -1062,7 +1076,8 @@ const markPurchaseRefunded = async (paymentId, refundPaise) => {
           .update({ payment_status: 'refunded' }).eq("id", pp.id).eq("payment_status", "paid");
         if (error) return `${src.label} ${pp.id}: could NOT mark refunded (${error.message}) — remove it from the host's payout by hand.`;
       }
-      return `${src.label} ${pp.id}: marked refunded, removed from the host's payout balance.`;
+      const line = `${src.label} ${pp.id}: marked refunded, removed from the host's payout balance.`;
+      return src.table === "membership_charges" ? `${line} ${await endRefundedMembership(pp)}` : line;
     } catch (e) {
       return `${src.label} refund lookup failed (${e.message}) — check the host's payout balance by hand.`;
     }
