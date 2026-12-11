@@ -1,5 +1,5 @@
 -- ============================================================
--- v3.247 — Yearly membership billing
+-- v3.254 — Yearly membership billing
 -- ------------------------------------------------------------
 -- A paid tier keeps its monthly price (price_inr) and MAY add a yearly price.
 -- Yearly is offered only on tiers that carry one. Each cadence mints its own

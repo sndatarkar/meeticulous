@@ -1,5 +1,5 @@
 'use strict';
-// Yearly billing on the Razorpay rail (v3.247): a yearly plan per tier at the yearly
+// Yearly billing on the Razorpay rail (v3.254): a yearly plan per tier at the yearly
 // price, the cadence carried in notes so the webhook stores it, and a schema
 // fallback so activation never fails before the column exists.
 

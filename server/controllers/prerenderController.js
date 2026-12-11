@@ -783,6 +783,8 @@ const CATALOG_COLS = {
   products: 'id, title, description, type, price, thumbnail_url, slug, created_at, updated_at',
   courses: 'id, title, description, price, thumbnail_url, slug, created_at, updated_at, course_lessons(id, title, sort_order)',
 };
+// v3.247 added delivery_mode; until it is applied the select errors, so fall back to CATALOG_COLS.
+const COURSE_COLS_V247 = CATALOG_COLS.courses.replace('updated_at,', 'updated_at, delivery_mode,');
 
 // kind: 'products' | 'courses'. key: slug, old id or legacy slug. Returns
 // { status: 200, buildHtmlArgs, ... } | { status: 404 } | { status: 301, redirectTo }
@@ -803,7 +805,10 @@ async function resolveCatalogMeta(kind, username, key, depth = 0) {
   const { host } = m.payload;
   const site = trimSlash(SITE_URL);
   const { resolveCatalogItem } = require('../services/catalogSlug');
-  const { data: row } = await resolveCatalogItem(kind, host.id, key, CATALOG_COLS[kind]);
+  let { data: row, error: rowErr } = await resolveCatalogItem(kind, host.id, key, kind === 'courses' ? COURSE_COLS_V247 : CATALOG_COLS[kind]);
+  if (kind === 'courses' && rowErr && /Could not find the|column .* does not exist/i.test(rowErr.message || '')) {
+    ({ data: row } = await resolveCatalogItem(kind, host.id, key, CATALOG_COLS[kind]));
+  }
   if (!row || !row.slug) return { status: 404 };
   const path = (kind === 'courses' ? coursePath : productPath)(host.username, row.slug);
   if (row.slug !== key) return { status: 301, redirectTo: `${site}${path}` };
@@ -996,7 +1001,7 @@ module.exports = {
   renderProfileTabMeta, resolveProfileTabMeta,
   renderCatalogMeta, resolveCatalogMeta, renderLegacyCatalogRedirect,
   // shared with prerenderCommunity.js
-  buildHtml, esc, SITE_URL,
+  buildHtml, esc, SITE_URL, orgNode,
   // pure graph builders — mirror client seo.js; exercised by the parity test
   buildProfileGraph, buildServiceGraph, buildProductGraph, buildCourseGraph, buildProfileTabGraph, buildMembershipGraph,
 };

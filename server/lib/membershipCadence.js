@@ -1,6 +1,6 @@
 'use strict';
 /**
- * membershipCadence.js — monthly vs yearly membership billing (v3.247).
+ * membershipCadence.js — monthly vs yearly membership billing (v3.254).
  *
  * A paid tier always has a monthly price (price_inr). A host MAY add a yearly
  * price (price_inr_yearly); only then is yearly offered. Cadence names follow

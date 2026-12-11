@@ -3,6 +3,7 @@ import { useParams, Link } from "react-router-dom";
 import { getGuestBookings, getBookingReview, createReview, updateReview } from "../services/api";
 import useFeatureFlags from "../hooks/useFeatureFlags";
 import Seo from "../components/common/Seo";
+import { EeStroke } from "../components/loaders/MeeticulousLoader";
 import toast from "react-hot-toast";
 
 // Dedicated "leave a review" page reached from the booking-completed email
@@ -96,7 +97,7 @@ export default function ReviewPage() {
   };
 
   if (loading) {
-    return <Shell><p className="py-8 text-center text-gray-500">Loading…</p></Shell>;
+    return <Shell><div className="py-10 flex justify-center"><EeStroke label="Loading review" /></div></Shell>;
   }
 
   if (error) {

@@ -54,3 +54,72 @@ exports.submitContact = async (req, res) => {
     return res.status(500).json({ message: 'Could not send your message. Please try again later.' });
   }
 };
+
+// ── Public "Report a bug" form → email to support (POST /api/contact/bug) ──
+// Multipart: optional `screenshot` image (≤2 MB, enforced by multer at the
+// route). Email is optional so anyone, signed in or not, can report.
+
+// Sniff magic bytes: the browser-supplied mimetype is attacker-controlled.
+const IMAGE_SIGS = [
+  ['png', (b) => b[0] === 0x89 && b.toString('latin1', 1, 4) === 'PNG'],
+  ['jpg', (b) => b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff],
+  ['gif', (b) => b.toString('latin1', 0, 4) === 'GIF8'],
+  ['webp', (b) => b.toString('latin1', 0, 4) === 'RIFF' && b.toString('latin1', 8, 12) === 'WEBP'],
+];
+const sniffImage = (buf) =>
+  (Buffer.isBuffer(buf) && buf.length >= 12 && IMAGE_SIGS.find(([, ok]) => ok(buf))?.[0]) || null;
+exports.sniffImage = sniffImage;
+
+exports.submitBugReport = async (req, res) => {
+  // Honeypot: real users never see or fill `website`. Pretend success to bots.
+  if (req.body?.website) return res.json({ message: 'Thanks — your report is in.' });
+
+  const description = (req.body?.description || '').trim();
+  const pageUrl = (req.body?.page_url || '').trim();
+  const email = (req.body?.email || '').trim();
+
+  if (!description) {
+    return res.status(400).json({ message: 'Please tell us what went wrong.' });
+  }
+  if (description.length > 5000 || pageUrl.length > 500 || email.length > 254) {
+    return res.status(400).json({ message: 'One or more fields are too long.' });
+  }
+  if (email && !EMAIL_RE.test(email)) {
+    return res.status(400).json({ message: 'Please enter a valid email address.' });
+  }
+
+  const attachments = [];
+  if (req.file) {
+    const ext = sniffImage(req.file.buffer);
+    if (!ext) {
+      return res.status(400).json({ message: 'Screenshot must be a PNG, JPG, GIF or WebP image.' });
+    }
+    attachments.push({ filename: `screenshot.${ext}`, content: req.file.buffer.toString('base64') });
+  }
+
+  const userAgent = String(req.get('user-agent') || '').slice(0, 300);
+  const summary = description.replace(/\s+/g, ' ').slice(0, 60);
+  const html = `
+    <h2>New bug report</h2>
+    <p><strong>Page:</strong> ${esc(pageUrl) || '—'}</p>
+    <p><strong>Reporter email:</strong> ${esc(email) || '— (anonymous)'}</p>
+    <p><strong>Browser:</strong> ${esc(userAgent) || '—'}</p>
+    <p><strong>Screenshot:</strong> ${attachments.length ? 'attached' : 'none'}</p>
+    <p><strong>What happened:</strong></p>
+    <p style="white-space:pre-wrap">${esc(description)}</p>
+  `;
+
+  try {
+    await sendEmail({
+      to: SUPPORT_EMAIL, internal: true,
+      subject: `[Bug] ${summary}`,
+      html,
+      ...(attachments.length ? { attachments } : {}),
+      ...(email ? { replyTo: email } : {}),
+    });
+    return res.json({ message: 'Thanks — your report is in. We read every one.' });
+  } catch (err) {
+    console.error('[bug-report] send failed:', err.message);
+    return res.status(500).json({ message: 'Could not send your report. Please try again later.' });
+  }
+};

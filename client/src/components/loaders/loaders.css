@@ -1,0 +1,510 @@
+/* ───────────────────────────────────────────────────────────────────────────
+   Meeticulous Loader System — 5 brand-native loaders (GPU-friendly CSS).
+   Tokens come from styles/brand.css with safe hex fallbacks.
+   ─────────────────────────────────────────────────────────────────────────── */
+
+/* ── ServerRoomMascot micro-animations ─────────────────────────────────── */
+.mt-sr-mascot {
+  display: block;
+  flex-shrink: 0;
+  overflow: visible;
+}
+.mt-sr-eyes {
+  transform-origin: 50px 50.5px;
+  animation: mtMascotBlink 3.6s ease-in-out infinite;
+}
+.mt-sr-leaves {
+  transform-origin: 50px 26px;
+  animation: mtLeafSway 1.9s ease-in-out infinite alternate;
+}
+.mt-sr-tail {
+  transform-origin: 70px 66px;
+  animation: mtTailWag 1.1s ease-in-out infinite alternate;
+}
+.mt-sr-mascot.is-walking .mt-sr-foot-l {
+  animation: mtStepL 0.38s ease-in-out infinite alternate;
+}
+.mt-sr-mascot.is-walking .mt-sr-foot-r {
+  animation: mtStepR 0.38s ease-in-out infinite alternate;
+}
+
+@keyframes mtMascotBlink {
+  0%, 92%, 100% { transform: scaleY(1); }
+  96% { transform: scaleY(0.1); }
+}
+@keyframes mtLeafSway {
+  0% { transform: rotate(-5deg); }
+  100% { transform: rotate(6deg); }
+}
+@keyframes mtTailWag {
+  0% { transform: rotate(-8deg); }
+  100% { transform: rotate(10deg); }
+}
+@keyframes mtStepL {
+  0% { transform: translateY(0); }
+  100% { transform: translateY(-3px); }
+}
+@keyframes mtStepR {
+  0% { transform: translateY(-3px); }
+  100% { transform: translateY(0); }
+}
+
+/* ── 01 · The Slot Pulse (2x2 calendar cells) ──────────────────────────── */
+.mt-slot-pulse {
+  --sp-size: 48px;
+  --sp-accent: var(--mt-maroon, #960D32);
+  width: var(--sp-size);
+  height: var(--sp-size);
+  display: inline-grid;
+  grid-template-columns: 1fr 1fr;
+  gap: calc(var(--sp-size) * 0.12);
+}
+.mt-slot-cell {
+  position: relative;
+  border-radius: calc(var(--sp-size) * 0.14);
+  background: var(--mt-blush, #FFE4EA);
+  animation: mtSlotCycle 1.6s cubic-bezier(.4, 0, .2, 1) infinite;
+}
+.mt-slot-cell::after {
+  content: "";
+  position: absolute;
+  width: 24%;
+  height: 24%;
+  right: 16%;
+  top: 16%;
+  border-radius: 50%;
+  background: var(--mt-pink, #FF9FB0);
+  opacity: 0;
+  transform: scale(0.3);
+  animation: mtSlotDot 1.6s cubic-bezier(.4, 0, .2, 1) infinite;
+}
+.mt-slot-cell:nth-child(1), .mt-slot-cell:nth-child(1)::after { animation-delay: 0s; }
+.mt-slot-cell:nth-child(2), .mt-slot-cell:nth-child(2)::after { animation-delay: 0.25s; }
+.mt-slot-cell:nth-child(4), .mt-slot-cell:nth-child(4)::after { animation-delay: 0.50s; }
+.mt-slot-cell:nth-child(3), .mt-slot-cell:nth-child(3)::after { animation-delay: 0.75s; }
+
+@keyframes mtSlotCycle {
+  0%, 100% { background: var(--mt-blush, #FFE4EA); transform: scale(1); }
+  22% { background: var(--mt-marigold, #F6C35A); transform: scale(1.06); }
+  48% { background: var(--sp-accent); transform: scale(0.96); }
+  72% { background: var(--mt-rose, #E0506F); transform: scale(1); }
+}
+@keyframes mtSlotDot {
+  0%, 32%, 82%, 100% { opacity: 0; transform: scale(0.2); }
+  48%, 68% { opacity: 1; transform: scale(1); }
+}
+
+/* ── 02 · Contextual Agent on Duty ─────────────────────────────────────── */
+.mt-agent-duty {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  text-align: center;
+}
+.mt-agent-duty--compact {
+  flex-direction: row;
+  gap: 12px;
+  text-align: left;
+}
+.mt-agent-duty__badge {
+  width: 84px;
+  height: 84px;
+  border-radius: 24px;
+  background: var(--mt-blush, #FFE4EA);
+  display: grid;
+  place-items: center;
+  box-shadow: inset 0 0 0 1px rgba(150, 13, 50, 0.08);
+}
+.mt-agent-duty--compact .mt-agent-duty__badge {
+  width: 52px;
+  height: 52px;
+  border-radius: 16px;
+}
+.mt-agent-duty__bob {
+  animation: mtAgentBob 0.78s cubic-bezier(.45, .05, .55, .95) infinite alternate;
+}
+@keyframes mtAgentBob {
+  0% { transform: translateY(2px) scaleY(0.97); }
+  100% { transform: translateY(-5px) scaleY(1.02); }
+}
+.mt-agent-duty__copy {
+  font-family: var(--font-body, 'Poppins', system-ui, sans-serif);
+  font-size: 14.5px;
+  font-weight: 500;
+  color: var(--mt-ink, #2B0A14);
+  margin: 0;
+}
+.mt-agent-duty__copy em {
+  font-family: var(--font-script, 'Instrument Serif', Georgia, serif);
+  font-style: italic;
+  font-size: 19px;
+  font-weight: 400;
+  color: var(--mt-rose, #E0506F);
+  margin-right: 3px;
+}
+.mt-agent-duty__sub {
+  margin: 2px 0 0;
+  font-size: 12.5px;
+  color: var(--fg-2, #6B524F);
+}
+.mt-agent-duty__dots {
+  display: inline-flex;
+  gap: 5px;
+}
+.mt-agent-duty__dots span {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--agent-accent, var(--mt-maroon, #960D32));
+  animation: mtDotWave 1.1s ease-in-out infinite;
+}
+.mt-agent-duty__dots span:nth-child(2) { animation-delay: 0.16s; }
+.mt-agent-duty__dots span:nth-child(3) { animation-delay: 0.32s; }
+@keyframes mtDotWave {
+  0%, 80%, 100% { opacity: 0.25; transform: translateY(0); }
+  40% { opacity: 1; transform: translateY(-4px); }
+}
+
+/* ── 03 · Slot Peek-a-Boo ──────────────────────────────────────────────── */
+.mt-peek {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+}
+.mt-peek__stage {
+  position: relative;
+  width: 108px;
+  height: 104px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+.mt-peek__mask {
+  position: absolute;
+  bottom: 36px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 78px;
+  height: 78px;
+  overflow: hidden;
+  pointer-events: none;
+}
+.mt-peek__sprite {
+  position: absolute;
+  left: 50%;
+  bottom: -62px;
+  transform: translateX(-50%);
+  transition: bottom 0.34s cubic-bezier(.34, 1.56, .64, 1);
+}
+.mt-peek__sprite.is-up {
+  bottom: -14px;
+}
+.mt-peek__card {
+  position: relative;
+  z-index: 2;
+  width: 82px;
+  height: 60px;
+  border-radius: 18px;
+  background: var(--mt-maroon, #960D32);
+  box-shadow: 0 10px 24px rgba(122, 10, 40, 0.20);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 10px 12px;
+}
+.mt-peek__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.mt-peek__pill {
+  width: 24px;
+  height: 5px;
+  border-radius: 99px;
+  background: rgba(255, 228, 234, 0.35);
+}
+.mt-peek__dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--mt-pink, #FF9FB0);
+  transition: background 0.25s ease;
+}
+.mt-peek__bar {
+  width: 46px;
+  height: 6px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.88);
+}
+
+/* ── 04 · The Agent March (4 distinct front-facing walk cycles on a scrolling road) ── */
+.mt-march {
+  width: 100%;
+  max-width: 340px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+.mt-march__lane {
+  position: relative;
+  width: 100%;
+  height: 92px;
+  overflow: hidden;
+  border-radius: 20px;
+  background: var(--mt-blush, #FFE4EA);
+  border: 1px solid rgba(150, 13, 50, 0.12);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+.mt-march__parade {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 12px;
+  margin-bottom: -5px;
+  padding: 0 12px;
+}
+.mt-march__walker {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transform-origin: center bottom;
+}
+.mt-march__shadow {
+  position: absolute;
+  bottom: 2px;
+  width: 34px;
+  height: 7px;
+  border-radius: 50%;
+  background: rgba(43, 10, 20, 0.34);
+  z-index: 0;
+}
+.mt-march__walker > svg {
+  position: relative;
+  z-index: 1;
+}
+
+/* Pal: brisk confident stride */
+.mt-march__walker--pal > svg {
+  animation: mtWalkPal 0.56s cubic-bezier(.45, .05, .55, .95) infinite;
+  transform-origin: center bottom;
+}
+.mt-march__walker--pal .mt-march__shadow {
+  animation: mtShadowPal 0.56s ease-in-out infinite;
+}
+.mt-march__walker--pal .mt-sr-foot-l { animation: mtFootStride 0.56s ease-in-out infinite; }
+.mt-march__walker--pal .mt-sr-foot-r { animation: mtFootStride 0.56s ease-in-out infinite 0.28s; }
+.mt-march__walker--pal .mt-sr-arm-l  { animation: mtArmSwing 0.56s ease-in-out infinite; transform-origin: 28px 57px; }
+.mt-march__walker--pal .mt-sr-arm-r  { animation: mtArmSwing 0.56s ease-in-out infinite 0.28s; transform-origin: 72px 57px; }
+
+/* Rupy: joyful squash-and-stretch bouncy skip */
+.mt-march__walker--rupy > svg {
+  animation: mtWalkRupy 0.68s cubic-bezier(.34, 1.4, .64, 1) infinite;
+  transform-origin: center bottom;
+}
+.mt-march__walker--rupy .mt-march__shadow {
+  animation: mtShadowRupy 0.68s ease-in-out infinite;
+}
+.mt-march__walker--rupy .mt-sr-foot-l { animation: mtFootSkip 0.68s ease-in-out infinite; }
+.mt-march__walker--rupy .mt-sr-foot-r { animation: mtFootSkip 0.68s ease-in-out infinite 0.14s; }
+
+/* Ankur: playful side-to-side waddle */
+.mt-march__walker--ankur > svg {
+  animation: mtWalkAnkur 0.64s ease-in-out infinite;
+  transform-origin: center bottom;
+}
+.mt-march__walker--ankur .mt-march__shadow {
+  animation: mtShadowPal 0.64s ease-in-out infinite;
+}
+.mt-march__walker--ankur .mt-sr-foot-l { animation: mtFootWaddle 0.64s ease-in-out infinite; }
+.mt-march__walker--ankur .mt-sr-foot-r { animation: mtFootWaddle 0.64s ease-in-out infinite 0.32s; }
+
+/* Tara: smooth, composed tiptoe strut */
+.mt-march__walker--tara > svg {
+  animation: mtWalkTara 0.82s cubic-bezier(.45, 0, .55, 1) infinite;
+  transform-origin: center bottom;
+}
+.mt-march__walker--tara .mt-march__shadow {
+  animation: mtShadowTara 0.82s ease-in-out infinite;
+}
+.mt-march__walker--tara .mt-sr-foot-l { animation: mtFootStride 0.82s ease-in-out infinite; }
+.mt-march__walker--tara .mt-sr-foot-r { animation: mtFootStride 0.82s ease-in-out infinite 0.41s; }
+
+@keyframes mtWalkPal {
+  0%, 100% { transform: translateY(0) rotate(-3.5deg); }
+  25%      { transform: translateY(-5px) rotate(0deg); }
+  50%      { transform: translateY(0) rotate(3.5deg); }
+  75%      { transform: translateY(-5px) rotate(0deg); }
+}
+@keyframes mtWalkRupy {
+  0%, 100% { transform: translateY(1px) scaleX(1.07) scaleY(0.92); }
+  40%      { transform: translateY(-10px) scaleX(0.95) scaleY(1.06); }
+  65%      { transform: translateY(-7px) scaleX(0.97) scaleY(1.03); }
+}
+@keyframes mtWalkAnkur {
+  0%, 100% { transform: translateY(0) rotate(-9deg); }
+  25%      { transform: translateY(-4px) rotate(0deg); }
+  50%      { transform: translateY(0) rotate(9deg); }
+  75%      { transform: translateY(-4px) rotate(0deg); }
+}
+@keyframes mtWalkTara {
+  0%, 100% { transform: translateY(0) rotate(-1.5deg); }
+  50%      { transform: translateY(-6px) rotate(1.5deg); }
+}
+
+@keyframes mtFootStride {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-5px); }
+}
+@keyframes mtFootSkip {
+  0%, 100% { transform: translateY(0); }
+  45%      { transform: translateY(-4px); }
+}
+@keyframes mtFootWaddle {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-4px); }
+}
+@keyframes mtArmSwing {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-3.5px); }
+}
+@keyframes mtShadowPal {
+  0%, 50%, 100% { transform: scaleX(1); opacity: 0.36; }
+  25%, 75%      { transform: scaleX(0.8); opacity: 0.22; }
+}
+@keyframes mtShadowRupy {
+  0%, 100% { transform: scaleX(1.1); opacity: 0.40; }
+  40%      { transform: scaleX(0.68); opacity: 0.16; }
+}
+@keyframes mtShadowTara {
+  0%, 100% { transform: scaleX(0.96); opacity: 0.32; }
+  50%      { transform: scaleX(0.76); opacity: 0.18; }
+}
+
+/* Scrolling brand road beneath their feet */
+.mt-march__road {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 22px;
+  background: linear-gradient(180deg, #4D1426 0%, #2B0A14 100%);
+  border-top: 2px solid var(--mt-rose, #E0506F);
+  overflow: hidden;
+}
+.mt-march__dashes {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 200%;
+  height: 3px;
+  margin-top: -1.5px;
+  background: repeating-linear-gradient(
+    90deg,
+    var(--mt-marigold, #F6C35A) 0 18px,
+    transparent 18px 34px
+  );
+  opacity: 0.85;
+  animation: mtRoadScroll 0.85s linear infinite;
+}
+@keyframes mtRoadScroll {
+  0%   { transform: translateX(0); }
+  100% { transform: translateX(-34px); }
+}
+.mt-march__label {
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--fg-2, #6B524F);
+  margin: 0;
+}
+
+/* ── 05 · The "ee" Ink Stroke Monogram ─────────────────────────────────── */
+.mt-ee {
+  --ee-main: var(--mt-maroon, #960D32);
+  --ee-stroke: var(--mt-rose, #E0506F);
+  --ee-dot: var(--mt-pink, #FF9FB0);
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+.mt-ee__svg {
+  width: 104px;
+  height: 70px;
+  overflow: visible;
+}
+.mt-ee__bg {
+  fill: none;
+  stroke: var(--mt-blush, #FFE4EA);
+  stroke-width: 8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.mt-ee__ink {
+  fill: none;
+  stroke: var(--ee-stroke);
+  stroke-width: 8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 290;
+  stroke-dashoffset: 290;
+  animation: mtEeDraw 2.1s cubic-bezier(.65, 0, .35, 1) infinite;
+}
+@keyframes mtEeDraw {
+  0%   { stroke-dashoffset: 290; stroke: var(--ee-main); }
+  45%  { stroke-dashoffset: 0;   stroke: var(--ee-stroke); }
+  65%  { stroke-dashoffset: 0;   stroke: var(--ee-main); }
+  100% { stroke-dashoffset: -290; stroke: var(--ee-stroke); }
+}
+.mt-ee__dot {
+  fill: var(--ee-dot);
+  transform-origin: 98px 18px;
+  animation: mtEeDot 2.1s cubic-bezier(.4, 0, .2, 1) infinite;
+}
+@keyframes mtEeDot {
+  0%, 35%, 100% { transform: translateY(0) scale(0.75); opacity: 0.45; }
+  52% { transform: translateY(-9px) scale(1.18); opacity: 1; }
+  68% { transform: translateY(0) scale(1); opacity: 1; }
+}
+.mt-ee__caption {
+  font-family: var(--font-display, 'Bricolage Grotesque', system-ui, sans-serif);
+  font-weight: 800;
+  font-size: 13px;
+  letter-spacing: -0.02em;
+  color: var(--fg-2, #6B524F);
+}
+.mt-ee__caption span {
+  color: var(--ee-stroke);
+}
+
+/* ── Reduced Motion ────────────────────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  .mt-sr-eyes,
+  .mt-sr-leaves,
+  .mt-sr-tail,
+  .mt-sr-foot-l,
+  .mt-sr-foot-r,
+  .mt-slot-cell,
+  .mt-slot-cell::after,
+  .mt-agent-duty__bob,
+  .mt-agent-duty__dots span,
+  .mt-march__walker > svg,
+  .mt-march__shadow,
+  .mt-march__dashes,
+  .mt-ee__ink,
+  .mt-ee__dot {
+    animation: none !important;
+  }
+  .mt-ee__ink {
+    stroke-dashoffset: 0;
+  }
+  .mt-slot-cell:nth-child(1) { background: var(--mt-marigold, #F6C35A); }
+  .mt-slot-cell:nth-child(2) { background: var(--sp-accent); }
+  .mt-slot-cell:nth-child(3) { background: var(--mt-rose, #E0506F); }
+  .mt-slot-cell:nth-child(4) { background: var(--mt-blush, #FFE4EA); }
+}

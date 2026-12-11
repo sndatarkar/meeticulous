@@ -16,6 +16,8 @@ const { normCadence, tierPriceFor, cycleDays, yearlyPriceError } = require('../l
 const {
   seatState, capError, cleanBadge, cleanPassFamily, cleanColourway, passId, formatMemberNo,
 } = require('../lib/membershipPass');
+const { hasAccessNow } = require('../services/community/entitlement');
+const payoutEligibility = require('../services/payoutEligibility');
 
 const MAX_TIERS = 3;
 
@@ -27,13 +29,13 @@ const publicTier = (t) => ({
   price_inr_yearly: t.type === 'paid' ? (t.price_inr_yearly || null) : null,
   billing_period: t.billing_period, perks: Array.isArray(t.perks) ? t.perks : [],
   cover_url: t.cover_url || null, description: t.description || null,
-  // Member pass (v3.251): absent columns read as "not set".
+  // Member pass (v3.255): absent columns read as "not set".
   badge: t.badge || null, pass_colourway: t.pass_colourway || null,
   max_members: Number(t.max_members) > 0 ? Number(t.max_members) : null,
   position: t.position || 0,
 });
 
-// The member's per-host number (v3.251), or null before it exists / is applied.
+// The member's per-host number (v3.255), or null before it exists / is applied.
 const memberNumber = async (hostId, memberId) => {
   try {
     const { data } = await supabaseAdmin.from('community_membership_numbers')
@@ -53,9 +55,9 @@ const isUniqueViolation = (err) => err && (err.code === '23505' || /duplicate ke
 // ponytail: schema-fallback for v3.228 (tier cover_url + description). Until it is
 // applied, PostgREST rejects the unknown columns; the write is retried without
 // them, so a tier still saves (just without cover/description).
-// v3.247 (yearly price + annual plan id) rides the same retry: a tier still saves
+// v3.254 (yearly price + annual plan id) rides the same retry: a tier still saves
 // monthly-only until the column exists.
-// v3.251 (badge, seat cap, pass colourway) rides the same retry.
+// v3.255 (badge, seat cap, pass colourway) rides the same retry.
 const TIER_V228_COLS = [
   'cover_url', 'description', 'price_inr_yearly', 'razorpay_plan_id_annual',
   'badge', 'max_members', 'pass_colourway',
@@ -86,12 +88,12 @@ const tierIsFull = async (tier) =>
   Number(tier?.max_members) > 0 && seatState({ cap: tier.max_members, taken: await tierSeatsTaken(tier.id) }).full;
 const FULL = { message: 'This tier is full.', full: true };
 
-// Member No. (per host, kept forever) + seat on a capped tier. v3.251 SQL functions;
+// Member No. (per host, kept forever) + seat on a capped tier. v3.255 SQL functions;
 // best-effort, so a missing migration or a blip never blocks the join itself.
 const assignPassNumbers = async ({ hostId, memberId, subId }) => {
-  try { await supabaseAdmin.rpc('assign_membership_no', { p_host: hostId, p_member: memberId }); } catch (_) { /* v3.251 pending */ }
+  try { await supabaseAdmin.rpc('assign_membership_no', { p_host: hostId, p_member: memberId }); } catch (_) { /* v3.255 pending */ }
   if (subId) {
-    try { await supabaseAdmin.rpc('assign_membership_seat', { p_sub: subId }); } catch (_) { /* v3.251 pending */ }
+    try { await supabaseAdmin.rpc('assign_membership_seat', { p_sub: subId }); } catch (_) { /* v3.255 pending */ }
   }
 };
 
@@ -126,7 +128,7 @@ const upsertProgram = async (req, res) => {
       cover_url: cover_url || null,
       updated_at: new Date().toISOString(),
     };
-    // One pass family for the whole program (v3.251); colourways are per tier.
+    // One pass family for the whole program (v3.255); colourways are per tier.
     if (req.body.pass_family !== undefined) {
       const fam = cleanPassFamily(req.body.pass_family);
       if (fam === undefined) return res.status(400).json({ message: 'Unknown pass style.' });
@@ -340,8 +342,9 @@ const getPublicSpace = async (req, res) => {
         .from('community_membership_subscriptions')
         .select('*')
         .eq('member_id', req.user.id).eq('host_id', host.id).in('status', ['active', 'past_due']).maybeSingle();
-      // '*' so billing_cadence (v3.247) shows up once applied, without a select error before.
-      if (sub) {
+      // '*' so billing_cadence (v3.254) shows up once applied, without a select error before.
+      // A lapsed row (past its paid period) is not a membership any more.
+      if (sub && hasAccessNow(sub)) {
         const no = await memberNumber(host.id, req.user.id);
         const tierName = (program.tiers || []).find((t) => t.id === sub.tier_id)?.name;
         viewerMembership = {
@@ -356,12 +359,13 @@ const getPublicSpace = async (req, res) => {
       }
     }
 
-    // Actual member count for the profile card (active + past_due = still a member,
-    // the same statuses as viewerMembership). Best-effort: a count error shows 0.
-    const { count: memberCount } = await supabaseAdmin
+    // Actual member count for the profile card (active + past_due inside the renewal
+    // grace = still a member, the same rule as viewerMembership). Best-effort: an error shows 0.
+    const { data: currentSubs } = await supabaseAdmin
       .from('community_membership_subscriptions')
-      .select('id', { count: 'exact', head: true })
+      .select('current_period_end')
       .eq('host_id', host.id).in('status', ['active', 'past_due']);
+    const memberCount = (currentSubs || []).filter((r) => hasAccessNow(r)).length;
 
     res.json({
       host: { username: host.username, name: host.name, avatar_url: host.profile_image || null },
@@ -397,6 +401,8 @@ const joinFree = async (req, res) => {
     if (hostId === req.user.id) return res.status(400).json({ message: 'You cannot join your own membership.' });
     if (await tierIsFull(tier)) return res.status(409).json(FULL);
 
+    if (!(await endIfLapsed(res, await loadCurrentMembership(req.user.id, hostId)))) return;
+
     const { data: sub, error: insErr } = await supabaseAdmin
       .from('community_membership_subscriptions')
       .insert({ member_id: req.user.id, host_id: hostId, tier_id: tier.id, status: 'active' })
@@ -427,6 +433,11 @@ const loadJoinablePaidTier = async (req, res, tierId) => {
     res.status(400).json({ message: 'This tier is not open to join.' }); return null;
   }
   if (tier.program.host_id === req.user.id) { res.status(400).json({ message: 'You cannot join your own membership.' }); return null; }
+  // New paid joins + upgrades need the host's approved KYC (PAN) + GSTIN if registered
+  // (founder 2026-12-11). Renewals of existing subscriptions never pass through here.
+  if (!(await payoutEligibility.sellerReadiness(tier.program.host_id)).ready) {
+    res.status(403).json({ message: payoutEligibility.NOT_ACCEPTING_PAYMENTS, code: 'seller_not_ready' }); return null;
+  }
   return tier;
 };
 
@@ -438,6 +449,25 @@ const loadCurrentMembership = async (memberId, hostId) => {
     .select('*, tier:community_membership_tiers(*)')
     .eq('member_id', memberId).eq('host_id', hostId).in('status', ['active', 'past_due']).maybeSingle();
   return data || null;
+};
+
+// A membership whose renewal failed and whose grace is over grants nothing but still
+// holds the (member, host) slot. Before a rejoin, end it (old Razorpay subscription
+// cancelled immediately, row closed). Returns false after answering 502 when that
+// fails, so the caller never starts a second live subscription. Rows still inside
+// grace (or free rows) are left alone and the caller's usual 409 applies.
+const endIfLapsed = async (res, current) => {
+  if (!current || hasAccessNow(current)) return true;
+  try {
+    await billing.endLapsedMembership(current);
+    return true;
+  } catch (e) {
+    securityLog('MEMBERSHIP_REJOIN_OLD_SUB_NOT_CANCELLED', {
+      row_id: current.id, subscription_id: current.razorpay_subscription_id, error: e?.error?.description || e?.message,
+    });
+    res.status(502).json({ message: 'We could not close your previous membership, so nothing new was started. Please try again in a minute or contact support.' });
+    return false;
+  }
 };
 
 // ── POST /api/memberships/subscribe ───────────────────────────
@@ -461,7 +491,11 @@ const createPaidSubscription = async (req, res) => {
     if (!price) return res.status(400).json({ message: 'Yearly billing is not offered on this tier.' });
     const hostId = tier.program.host_id;
 
-    const current = await loadCurrentMembership(req.user.id, hostId);
+    let current = await loadCurrentMembership(req.user.id, hostId);
+    if (current && !hasAccessNow(current)) { // lapsed: clear it, then join afresh
+      if (!(await endIfLapsed(res, current))) return;
+      current = null;
+    }
     // Seat cap: checked before any Razorpay call. Soft — whoever has already paid
     // (webhook, upgrade verify) is let in even if the last seats went meanwhile.
     if (!(current && current.tier_id === tier.id) && await tierIsFull(tier)) return res.status(409).json(FULL);
@@ -621,7 +655,7 @@ const getHostMembers = async (req, res) => {
       return safeError(res, error);
     }
     const profiles = await loadProfiles((subs || []).map((s) => s.member_id));
-    const current = (subs || []).filter((s) => ['active', 'past_due'].includes(s.status));
+    const current = (subs || []).filter((s) => ['active', 'past_due'].includes(s.status) && hasAccessNow(s));
     const mrr = current.reduce((sum, s) => sum + (s.tier?.type === 'paid' ? (s.tier.price_inr || 0) : 0), 0);
     const counts = (subs || []).reduce((acc, s) => { acc[s.status] = (acc[s.status] || 0) + 1; return acc; }, {});
     const members = (subs || []).map((s) => ({
@@ -637,7 +671,7 @@ const getHostMembers = async (req, res) => {
 // Member surface: my memberships across hosts (tier, renewal, status) + cancel target.
 const getMySubscriptions = async (req, res) => {
   try {
-    // '*' throughout so v3.247/v3.251 columns (cadence, seat, cancel flag, pass style)
+    // '*' throughout so v3.254/v3.255 columns (cadence, seat, cancel flag, pass style)
     // appear once applied and never break the read before.
     const { data: subs, error } = await supabaseAdmin
       .from('community_membership_subscriptions')
@@ -660,7 +694,7 @@ const getMySubscriptions = async (req, res) => {
           .from('community_membership_numbers').select('host_id, member_no')
           .eq('member_id', req.user.id).in('host_id', hostIds);
         (nums || []).forEach((n) => { numbers[n.host_id] = n.member_no; });
-      } catch (_) { /* v3.251 pending */ }
+      } catch (_) { /* v3.255 pending */ }
     }
     const subscriptions = (subs || []).map((s) => {
       const h = profiles[s.host_id];

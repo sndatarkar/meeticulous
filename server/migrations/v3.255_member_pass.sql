@@ -1,5 +1,5 @@
 -- ============================================================
--- v3.251 — Member Pass (founder decisions 2026-12-11)
+-- v3.255 — Member Pass (founder decisions 2026-12-11)
 -- ------------------------------------------------------------
 --  * Program: pass_family — ONE pass family per host (groovy | mascot | stamp).
 --  * Tier:    pass_colourway (a colourway in that family), badge (host label,

@@ -62,7 +62,7 @@ export const PREMIUM_PLAN = {
   intro: "Everything in Starter, plus:",
   features: [
     "0% commission on appointments — no monthly limit", // Pro card only
-    "4% on products, courses & memberships",
+    "6% on products, courses & memberships, everything included",
     "WhatsApp reminders on every booking",
     "Guests reschedule themselves + reschedule alerts",
     "Client CRM: every client, full history & export",
@@ -180,7 +180,9 @@ export const PLAN_MATRIX = [
       { label: "Monthly price", free: "₹0", premium: "₹199" },
       { label: "Yearly price", free: "₹0", premium: "₹1,199" },
       { label: "Commission on appointments", free: "9%", premium: "0%, no monthly limit" },
-      { label: "Commission on products, courses & memberships", free: "12%", premium: "4%" },
+      { label: "Commission on products, courses & memberships", free: "12%", premium: "6%" },
+      // All-in (founder 2026-12-11): goods commission covers the gateway fee and TDS/TCS.
+      { label: "Gateway fee & TDS/TCS on products, courses & memberships", free: "Included, on us", premium: "Included, on us" },
       { label: "Platform Fee your guest pays", free: BOOKING_FEE, premium: BOOKING_FEE },
     ],
   },

@@ -15,6 +15,7 @@ import { useFeature } from '../../context/FeatureContext';
 import ThumbnailCropper from '../../components/common/ThumbnailCropper';
 import { FormField, Input, Textarea, ConfirmSheet, cn } from '../../components/dashboard/ui';
 import { EditorPage, EditorSection, KeptError, KeptSkeleton, IconAction, quietBtn } from './KeptKit';
+import SellerKycNotice from '../../components/dashboard/SellerKycNotice';
 
 export const MAX_TIERS = 3;
 export const MAX_PAID_TIERS = 2;
@@ -187,6 +188,7 @@ export default function TierEditor() {
             </FormField>
           )}
         </div>
+        <SellerKycNotice paid={form.type === 'paid'} />
         <FormField label="Description" htmlFor="tier-desc" hint="Who this tier is for, in a sentence or two." className="mb-0">
           <Textarea id="tier-desc" rows={3} maxLength={600} value={form.description} onChange={(e) => set('description', e.target.value)} />
         </FormField>

@@ -29,7 +29,7 @@ import {
 import { downloadReceipt } from "../utils/receipt";
 import { fireCelebration } from "../utils/celebration";
 import loadRazorpay from "../utils/loadRazorpay";
-import PetalSpinner from "../components/common/PetalSpinner";
+import { SlotPulse, AgentDuty } from "../components/loaders/MeeticulousLoader";
 import CancellationPolicyNote from "../components/booking/CancellationPolicyNote";
 import { INDIAN_STATES } from "../lib/indianStates";
 import { toastError } from '../utils/toastError';
@@ -158,7 +158,7 @@ const FinalizingScreen = ({ tc, textOnTheme, isPaid, task, onDone }) => {
   return (
     <div className="bg-white border-2 border-[color:var(--color-line)] rounded-2xl p-4 sm:p-6">
       <div className="max-w-md mx-auto text-center py-2">
-        <div className="mb-4 flex justify-center"><PetalSpinner size={40} color={tc} /></div>
+        <div className="mb-4 flex justify-center"><AgentDuty agent="pal" message="is confirming your slot…" compact /></div>
         <h2 className="text-xl font-bold mb-1">Wrapping things up…</h2>
         <p className="text-sm text-gray-500 mb-6">Hang tight — almost there.</p>
         <ul className="text-left max-w-xs mx-auto space-y-3">
@@ -347,6 +347,9 @@ const ServiceBooking = ({ prefill = null, onConfirmed = null, onHostLoaded = nul
 
   const [otp, setOtp] = useState("");
   const [otpSending, setOtpSending] = useState(false);
+  // Where send-otp actually delivered the code. WhatsApp only when the server says
+  // a live provider took it; otherwise email (also the default for older servers).
+  const [otpViaWhatsApp, setOtpViaWhatsApp] = useState(false);
   const verifyingRef = useRef(false); // in-flight guard (auto-submit + button)
   const autoTriedRef = useRef("");     // last code auto-submitted — stops re-fire loop
   const [verifying, setVerifying] = useState(false);
@@ -383,6 +386,17 @@ const ServiceBooking = ({ prefill = null, onConfirmed = null, onHostLoaded = nul
     setStep("confirmed");
     if (finalizeMsg) toast.success(finalizeMsg);
   };
+
+  // Funnel: the payment step rendered. checkout_started only fires on the Pay
+  // click, so the gap between the two is "saw the price, didn't pay".
+  useEffect(() => {
+    if (step !== "payment") return;
+    analytics.track(EVENTS.BOOKING_PAYMENT_SHOWN, {
+      booking_id: confirmation?.id, service_id: service?.id, host_id: host?.id,
+      value: Number(confirmation?.customer_total) || 0, currency: "INR",
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [step]);
 
   // Brand confetti once the booking lands (reduced-motion safe inside).
   useEffect(() => {
@@ -617,6 +631,7 @@ const ServiceBooking = ({ prefill = null, onConfirmed = null, onHostLoaded = nul
     const slots = serverSlots ?? getTimeSlots();
     if (slots.includes(pending.time)) {
       setSelectedTime(pending.time);
+      analytics.track(EVENTS.BOOKING_SLOT_PICKED, { service_id: service?.id, host_id: host?.id, source: "community_slot" });
       analytics.track(EVENTS.BOOKING_STARTED, {
         service_id: service?.id, host_id: host?.id, price: Number(service?.price) || 0, source: "community_slot",
       });
@@ -836,6 +851,9 @@ const ServiceBooking = ({ prefill = null, onConfirmed = null, onHostLoaded = nul
         triggerFinalize("Booking confirmed!");
       }
     } catch (err) {
+      analytics.track(EVENTS.BOOKING_CREATE_FAILED, {
+        service_id: service.id, host_id: host.id, status: err.response?.status || "network", logged_in: true,
+      });
       toastError(err, "Booking failed");
     } finally {
       setVerifying(false);
@@ -856,8 +874,13 @@ const ServiceBooking = ({ prefill = null, onConfirmed = null, onHostLoaded = nul
     }
     setOtpSending(true);
     try {
-      await sendOtp({ email, phone: fullPhone, name: `${firstName} ${lastName}`.trim() });
-      toast.success("Verification code sent to your WhatsApp!");
+      const { data } = await sendOtp({ email, phone: fullPhone, name: `${firstName} ${lastName}`.trim() });
+      const viaWhatsApp = !!data?.channels?.whatsapp;
+      setOtpViaWhatsApp(viaWhatsApp);
+      analytics.track(EVENTS.BOOKING_OTP_SENT, {
+        service_id: service.id, host_id: host.id, channel: viaWhatsApp ? "whatsapp" : "email",
+      });
+      toast.success(viaWhatsApp ? "Verification code sent to your WhatsApp!" : "Verification code sent to your email!");
       setResendIn(30);
       setStep("otp");
     } catch (err) {
@@ -875,12 +898,17 @@ const ServiceBooking = ({ prefill = null, onConfirmed = null, onHostLoaded = nul
     }
     verifyingRef.current = true;
     setVerifying(true);
+    const ids = { service_id: service.id, host_id: host.id };
+    let otpOk = false; // which funnel step a throw belongs to
     try {
       const { data: otpResult } = await verifyOtp({ email, phone: fullPhone, otp });
       if (!otpResult.verified) {
+        analytics.track(EVENTS.BOOKING_OTP_FAILED, { ...ids, status: 200 });
         toast.error("Verification failed");
         return;
       }
+      otpOk = true;
+      analytics.track(EVENTS.BOOKING_OTP_VERIFIED, ids);
 
       // BUG-13 fix: convert the host-timezone wall-clock time to UTC
       const scheduledAt = wallClockToUTC(
@@ -913,6 +941,11 @@ const ServiceBooking = ({ prefill = null, onConfirmed = null, onHostLoaded = nul
         triggerFinalize("Booking confirmed!");
       }
     } catch (err) {
+      const status = err.response?.status || "network";
+      analytics.track(
+        otpOk ? EVENTS.BOOKING_CREATE_FAILED : EVENTS.BOOKING_OTP_FAILED,
+        otpOk ? { ...ids, status, logged_in: false } : { ...ids, status },
+      );
       toastError(err, "Booking failed");
     } finally {
       verifyingRef.current = false;
@@ -1070,17 +1103,7 @@ const ServiceBooking = ({ prefill = null, onConfirmed = null, onHostLoaded = nul
   if (loading)
     return (
       <div className="min-h-screen flex flex-col items-center justify-center px-6 bg-cream">
-        <style>{`@keyframes bkspin{to{transform:rotate(360deg)}}`}</style>
-        {/* Petal spinner — 8 rounded squares in one colour, stepped shades,
-            rotating as a wheel. Overlap at the centre deepens the shade. */}
-        <svg width="72" height="72" viewBox="0 0 100 100" role="img" aria-label="Loading"
-          style={{ animation: 'bkspin 1.1s linear infinite' }}>
-          {Array.from({ length: 8 }).map((_, i) => (
-            <rect key={i} x="37" y="9" width="26" height="26" rx="9"
-              fill={tc} opacity={0.12 + i * 0.11}
-              transform={`rotate(${i * 45} 50 50)`} />
-          ))}
-        </svg>
+        <SlotPulse size={56} color={tc} label="Setting up your booking" />
         <p className="mt-5 font-bold text-lg" style={{ fontFamily: "'Poppins', sans-serif", color: '#111' }}>Setting up your booking</p>
         <p className="mt-1 text-sm text-gray-400">Just a moment while we load the calendar…</p>
       </div>
@@ -1541,7 +1564,12 @@ const ServiceBooking = ({ prefill = null, onConfirmed = null, onHostLoaded = nul
                                   return (
                                     <button
                                       key={t}
-                                      onClick={() => setSelectedTime(t)}
+                                      onClick={() => {
+                                        if (t !== selectedTime) {
+                                          analytics.track(EVENTS.BOOKING_SLOT_PICKED, { service_id: service.id, host_id: host.id });
+                                        }
+                                        setSelectedTime(t);
+                                      }}
                                       className="py-2 text-[13px] font-semibold rounded-xl border-2 transition-all"
                                       style={on
                                         ? { background: "var(--mt-blush, #FFE4EA)", color: tc, fontWeight: 700, borderColor: "transparent", boxShadow: "inset 0 0 0 2px var(--mt-rose, #E0506F)" }
@@ -1789,10 +1817,12 @@ const ServiceBooking = ({ prefill = null, onConfirmed = null, onHostLoaded = nul
                       onFocus={() => setStateOpen(true)}
                       onBlur={() => setTimeout(() => setStateOpen(false), 120)}
                       onChange={(e) => {
-                        const name = e.target.value;
-                        const code = INDIAN_STATES.find((s) => s.name === name)?.code || "";
+                        // Case/space-insensitive: a typed "maharashtra" used to leave
+                        // state_code empty and the Continue button silently disabled.
+                        const typed = e.target.value;
+                        const hit = INDIAN_STATES.find((s) => s.name.toLowerCase() === typed.trim().toLowerCase());
                         setStateOpen(true);
-                        setBilling((b) => ({ ...b, state: name, state_code: code }));
+                        setBilling((b) => ({ ...b, state: hit ? hit.name : typed, state_code: hit?.code || "" }));
                       }}
                     />
                     {stateOpen && billing.state.trim().length >= 3 && (() => {
@@ -1901,6 +1931,7 @@ const ServiceBooking = ({ prefill = null, onConfirmed = null, onHostLoaded = nul
                 Back
               </button>
               <div className="max-w-md mx-auto text-center">
+              {otpViaWhatsApp ? (<>
               <div className="w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4"
                 style={{ background: "#25D3661f" }}>
                 <svg className="w-8 h-8" fill="#25D366" viewBox="0 0 24 24">
@@ -1911,6 +1942,19 @@ const ServiceBooking = ({ prefill = null, onConfirmed = null, onHostLoaded = nul
               <p className="text-sm text-gray-500 mb-6">
                 We sent a 6-digit code to <strong>{maskedPhone}</strong> on WhatsApp.
               </p>
+              </>) : (<>
+              <div className="w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4"
+                style={{ background: `${tc}18` }}>
+                <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24" style={{ color: tc }}>
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
+                    d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                </svg>
+              </div>
+              <h2 className="text-xl font-display font-extrabold mb-2" style={{ color: tc }}>Check your email</h2>
+              <p className="text-sm text-muted mb-6">
+                We sent a 6-digit code to <strong>{email}</strong>. Not there in a minute? Check your spam folder.
+              </p>
+              </>)}
               <OtpBoxes value={otp} onChange={setOtp} tc={tc} />
               <button
                 onClick={handleVerifyAndBook}

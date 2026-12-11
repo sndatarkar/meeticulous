@@ -15,6 +15,8 @@ const tithi = require('./tithi');
 const store = require('./store');
 const sendEmail = require('../../utils/sendEmail');
 const { isFeatureEnabled } = require('../featureFlags');
+const { alreadyNotified } = require('../../utils/notificationDedupe');
+const { supabaseAdmin } = require('../../config/supabase');
 
 const FLAG = 'community_tithi';
 const SUPPORT_EMAIL = process.env.SUPPORT_EMAIL || 'team@meeticulous.com';
@@ -55,13 +57,36 @@ async function fetchMergedPrs(branch) {
   }
 }
 
+// Once-per-PR team emails. The poll re-scans every PR merged in the last 24h on each
+// 5-minute tick, and only the POST path dedups (by slug). Without this, every
+// needs-review / draft PR was re-emailed on every tick for as long as the instance
+// stayed awake (792 alerts for 77 PRs, Dec 8-11). Logged in notification_logs like
+// the other nudges; alreadyNotified fails closed, so a broken check can't storm.
+const NOTICE_EVENTS = { needsReview: 'TITHI_NEEDS_COMMUNITY_NOTE', draft: 'TITHI_RELEASE_NOTE_DRAFT' };
+const noticeKey = (event, pr) => `${event}:pr-${pr.number}`;
+
+function wasEmailed(event, pr) {
+  return alreadyNotified({ event, destination: SUPPORT_EMAIL, dedupeKey: noticeKey(event, pr) });
+}
+
+async function logEmailed(event, pr) {
+  try {
+    await supabaseAdmin.from('notification_logs').insert({
+      event_key: event, channel: 'email', destination: SUPPORT_EMAIL, status: 'sent',
+      payload: { dedupe_key: noticeKey(event, pr), pr_number: pr.number },
+    });
+  } catch (_) { /* best-effort: worst case is one repeat on the next tick */ }
+}
+
 // Email the team about a PR Tithi did NOT auto-post. Two shapes:
 //   draft       — approve-first mode: a finished note to review and post manually.
 //   needsReview — announce-worthy PR with no safe copy (no Community brief + model down/
 //                 over budget). We refuse to post a raw dev title, so the team adds a
 //                 `Community:` line to the PR body, or writes the note by hand.
 async function emailDraft(pr, res) {
+  const event = res.needsReview ? NOTICE_EVENTS.needsReview : NOTICE_EVENTS.draft;
   try {
+    if (await wasEmailed(event, pr)) return;
     if (res.needsReview) {
       await sendEmail({
         to: SUPPORT_EMAIL, internal: true,
@@ -72,6 +97,7 @@ async function emailDraft(pr, res) {
           + `<p><b>${String(pr.title || '').replace(/[<>&]/g, '')}</b></p>`
           + '<p style="color:#888">Add a <code>Community:</code> line to the PR body and re-run, or post a note by hand.</p>',
       });
+      await logEmailed(event, pr);
       return;
     }
     await sendEmail({
@@ -81,6 +107,7 @@ async function emailDraft(pr, res) {
         + `<h3>${res.headline}</h3><p>${String(res.body).replace(/\n/g, '<br>')}</p>`
         + '<p style="color:#888">Auto-posting is off (COMMUNITY_TITHI_AUTOPOST). Set it to true once you trust the notes.</p>',
     });
+    await logEmailed(event, pr);
   } catch (_) { /* best-effort */ }
 }
 
@@ -88,6 +115,10 @@ async function emailDraft(pr, res) {
 // The single entry point for BOTH the poll and the instant GitHub webhook, so the
 // AUTOPOST gate + draft email behave identically no matter what triggered it.
 async function handleMergedPr(pr, release) {
+  // Approve-first: a draft already went out for this PR, so don't spend model budget
+  // re-writing it every tick. (A needs-review PR still re-runs, so adding a
+  // `Community:` line later produces a draft.)
+  if (!AUTOPOST && (await wasEmailed(NOTICE_EVENTS.draft, pr))) return { skipped: 'already_drafted' };
   const res = await tithi.publishReleaseNote({ pr, release, approveFirst: !AUTOPOST });
   if (res.draft || res.needsReview) await emailDraft(pr, res);
   return res;

@@ -113,7 +113,9 @@ describe("pricing v2", () => {
 
   it("commission rows match the rate maps", () => {
     expect(row("Commission on appointments")).toMatchObject({ free: "9%", premium: "0%, no monthly limit" });
-    expect(row("Commission on products, courses & memberships")).toMatchObject({ free: "12%", premium: "4%" });
+    expect(row("Commission on products, courses & memberships")).toMatchObject({ free: "12%", premium: "6%" });
+    // All-in (2026-12-11): the goods rate covers gateway + TDS/TCS on both plans.
+    expect(row("Gateway fee & TDS/TCS on products, courses & memberships")).toMatchObject({ free: "Included, on us", premium: "Included, on us" });
   });
 
   it("the Platform Fee row says it is GST-inclusive, floored at ₹300, appointments only", () => {
