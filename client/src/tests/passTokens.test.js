@@ -60,7 +60,14 @@ describe('member pass tokens', () => {
       if (r < 4.5) fails.push(`${fg} on ${bg}: ${r.toFixed(2)}`);
     }
     // The price sits on its own chip, or straight on the card when the chip is transparent.
-    const priceBg = t['price-bg'] === 'transparent' ? t.bg : t['price-bg'];
+    // Groovy Pop sets its host, price and footer text on a solid dock panel.
+    if (t['dock-bg']) {
+      for (const fg of ['fg', 'sub']) {
+        const r = ratio(t[fg], t['dock-bg']);
+        if (r < 4.5) fails.push(`${fg} on dock-bg: ${r.toFixed(2)}`);
+      }
+    }
+    const priceBg = t['price-bg'] === 'transparent' ? (t['dock-bg'] || t.bg) : t['price-bg'];
     const pr = ratio(t['price-fg'], priceBg);
     if (pr < 4.5) fails.push(`price: ${pr.toFixed(2)}`);
     expect(fails).toEqual([]);
