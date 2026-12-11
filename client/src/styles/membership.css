@@ -323,3 +323,7 @@
   .mp-how-n { grid-row: span 2; align-self: start; justify-content: center; width: 44px; padding: 0; position: relative; z-index: 1; }
   .host-profile .mp-how-step-title { margin: 3px 0 0; font-size: 16px; }
 }
+
+/* Scroll runway: the finished wallet holds still this long before the stack leaves. */
+.mp-stack-hold { height: 80px; }
+@media (prefers-reduced-motion: reduce) { .mp-stack-hold { display: none; } }

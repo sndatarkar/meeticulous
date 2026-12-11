@@ -2,7 +2,7 @@
 // CatalogSections, UpdatedNote, and ProfileTabFaq.
 // Rendered by pages/HostProfile.jsx under /:username/products, /:username/courses,
 // /:username/membership, and Community view, beside the same left profile card.
-import { Fragment, useEffect, useState } from 'react';
+import { Fragment, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { startMembershipJoin } from '../../utils/membershipCheckout';
@@ -349,6 +349,53 @@ export const ProfileMembership = ({ data, onReload }) => {
   // A stacked card's lip brings that card back into full view.
   const reduceMotion = typeof window !== 'undefined'
     && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  // Sticky cards let go when the stack's bottom edge passes their own bottom edge,
+  // so by default the pouch (lowest) left first and slid off the cards. Each card
+  // gets a bottom margin that lines its release up with the pouch's (the next item
+  // takes it back with a negative top margin, so the flow does not change): the
+  // pouch covers the stacked cards, holds a moment, then the whole wallet scrolls
+  // up as one. Re-measured on resize; skipped when stacking is off (reduced motion).
+  const stackRef = useRef(null);
+  useLayoutEffect(() => {
+    const stack = stackRef.current;
+    if (!stack || typeof ResizeObserver === 'undefined') return undefined;
+    const GAP = 16;  // the visual gap between cards in normal flow
+    const align = () => {
+      const cards = [...stack.querySelectorAll(':scope > .mp-card')];
+      const pouch = stack.querySelector(':scope > .mp-pouch');
+      if (!pouch) return;
+      [...cards, pouch].forEach((el) => { el.style.marginBottom = ''; });
+      pouch.style.minHeight = '';
+      [...stack.children].forEach((el) => { el.style.marginTop = ''; });
+      if (getComputedStyle(pouch).position !== 'sticky') return;
+      const top = (el) => parseFloat(getComputedStyle(el).top) || 0;
+      // Each item lets go when the stack's end passes its own bottom edge (stuck
+      // top + height + margin). Line every edge up on the lowest one (on a phone a
+      // tall card can sit lower than the pouch), so all release on the same scroll;
+      // the spacer after the pouch (.mp-stack-hold) is the pause before they do.
+      // A card taller than the room above the pouch (phones) would poke out under
+      // it once stacked, so the pouch grows deep enough to hold every card.
+      const cardEnd = Math.max(...cards.map((el) => top(el) + el.offsetHeight));
+      if (cardEnd > top(pouch) + pouch.offsetHeight) pouch.style.minHeight = `${cardEnd - top(pouch)}px`;
+      const items = [...cards, pouch];
+      const ends = items.map((el) => top(el) + el.offsetHeight);
+      const releaseAt = Math.max(...ends);
+      items.forEach((el, k) => {
+        const extra = releaseAt - ends[k];
+        // The margin itself must equal `extra` (it sets the release point); the
+        // next item's negative top margin gives back all but the visual gap.
+        el.style.marginBottom = `${extra}px`;
+        const next = el.nextElementSibling;
+        if (next) next.style.marginTop = `${(el === pouch ? 0 : GAP) - extra}px`;
+      });
+    };
+    align();
+    const ro = new ResizeObserver(align);
+    [...stack.children].forEach((el) => ro.observe(el));
+    window.addEventListener('resize', align);
+    return () => { ro.disconnect(); window.removeEventListener('resize', align); };
+  }, [tiers.length]);
+
   const showCard = (i) => {
     const el = document.getElementById(anchors[i]);
     if (el) el.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
@@ -357,7 +404,7 @@ export const ProfileMembership = ({ data, onReload }) => {
   return (
     <div>
       {/* No heading, no pills: the first pass card starts flush with the profile card. */}
-      <div className="mp-stack" style={{ '--n': tiers.length }}>
+      <div className="mp-stack" ref={stackRef} style={{ '--n': tiers.length }}>
         {tiers.map((t, i) => {
           const view = billingView(t, billingById[t.id]);
           const setBilling = (b) => setBillingById((m) => ({ ...m, [t.id]: b }));
@@ -477,6 +524,7 @@ export const ProfileMembership = ({ data, onReload }) => {
             )}
           </div>
         </div>
+        <div className="mp-stack-hold" aria-hidden="true" />
       </div>
 
       {/* Member updates */}
