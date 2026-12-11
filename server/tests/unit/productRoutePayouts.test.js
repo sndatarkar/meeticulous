@@ -48,8 +48,8 @@ jest.mock('../../services/routeAutoPayoutService', () => ({
 
 /**
  * Route payouts for digital product sales — the product surface:
- *   1. capture withholds TDS/TCS with the booking/membership engine, stores it,
- *      and vendor_amount is net of it (ledger carries the legs);
+ *   1. capture computes TDS/TCS with the booking/membership engine and stores it;
+ *      the sale is ALL-IN, so vendor_amount = price − commission (platform bears it);
  *   2. a NEW purchase hands its held transfer to the Route rail (never a reused one);
  *   3. a full refund reverses the held transfer; a partial one leaves it for an admin.
  *
@@ -113,13 +113,13 @@ beforeEach(() => {
 });
 
 describe('product capture withholding (same engine as bookings / memberships)', () => {
-  test('host with PAN, no GSTIN: TDS at the configured rate, no TCS; vendor_amount net', async () => {
+  test('host with PAN, no GSTIN: TDS at the configured rate, no TCS; host gets price − commission', async () => {
     wire();
     await verifyProductPayment({ body }, res());
     const row = lastInsert();
     expect(row.tds_amount).toBe(20);            // 1000 × 0.02 (fixture rate)
     expect(row.tcs_amount).toBe(0);             // not GST-registered
-    expect(row.vendor_amount).toBe(960);        // 1000 − 20 gateway − 20 TDS
+    expect(row.vendor_amount).toBe(1000);       // all-in: no commission here; gateway + TDS platform-borne
     expect(loadHostTaxContext).toHaveBeenCalledWith('h1');
   });
 
@@ -127,14 +127,14 @@ describe('product capture withholding (same engine as bookings / memberships)', 
     loadHostTaxContext.mockResolvedValue({ host: { host_entity_type: 'company', billing_details: { gstin: '27AAAAA0000A1Z5' } }, hasPan: true });
     wire();
     await verifyProductPayment({ body }, res());
-    expect(lastInsert()).toMatchObject({ tds_amount: 20, tcs_amount: 30, vendor_amount: 930 });
+    expect(lastInsert()).toMatchObject({ tds_amount: 20, tcs_amount: 30, vendor_amount: 1000 });
   });
 
   test('no PAN: the no-PAN TDS rate', async () => {
     loadHostTaxContext.mockResolvedValue({ host: { billing_details: {} }, hasPan: false });
     wire();
     await verifyProductPayment({ body }, res());
-    expect(lastInsert()).toMatchObject({ tds_amount: 100, vendor_amount: 880 });
+    expect(lastInsert()).toMatchObject({ tds_amount: 100, vendor_amount: 1000 });
   });
 
   test('tds_tcs_v2 OFF: the engine\'s legacy rates, exactly as bookings', async () => {
@@ -144,7 +144,7 @@ describe('product capture withholding (same engine as bookings / memberships)', 
     const legacy = resolveWithholding({ enabled: false });
     const row = lastInsert();
     expect(row.tds_amount).toBe(Math.round(1000 * legacy.tdsRate * 100) / 100);
-    expect(row.vendor_amount).toBe(Math.round((1000 - 20 - row.tds_amount - row.tcs_amount) * 100) / 100);
+    expect(row.vendor_amount).toBe(1000);
   });
 
   test('ledger entry carries the TDS/TCS legs and balances', async () => {
@@ -162,7 +162,7 @@ describe('product capture withholding (same engine as bookings / memberships)', 
     await verifyProductPayment({ body }, res());
     const row = lastInsert();
     expect(row.tds_amount).toBeUndefined();
-    expect(row.vendor_amount).toBe(960);        // still net of the withholding the ledger books
+    expect(row.vendor_amount).toBe(1000);       // all-in either way
     expect(row.commission_percentage).toBe(0);  // v3.231 snapshot not dropped
   });
 
@@ -177,13 +177,13 @@ describe('product capture withholding (same engine as bookings / memberships)', 
 });
 
 describe('capture hook → Route rail', () => {
-  test('a NEW purchase hands its row + net vendor_amount to createHeldTransferForSale', async () => {
+  test('a NEW purchase hands its row + vendor_amount to createHeldTransferForSale', async () => {
     wire();
     await verifyProductPayment({ body }, res());
     await flush();
     expect(route.createHeldTransferForSale).toHaveBeenCalledWith(
       'product', expect.objectContaining({ id: 'pp1', host_id: 'h1', payment_status: 'paid' }),
-      { paymentId: 'pay_1', vendorAmount: 960 });
+      { paymentId: 'pay_1', vendorAmount: 1000 });
   });
 
   test('a reused purchase (verify vs webhook race) never creates a second transfer', async () => {

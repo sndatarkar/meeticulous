@@ -212,17 +212,17 @@ const balance = (account) => Math.round(mockDb.journal.flatMap((e) => e.lines)
 
 test('purchase → ledger → held transfer → release after hold → settled webhook → SETTLEMENT', async () => {
   const row = await buy();
-  // Withholding from the engine; vendor_amount net of commission, gateway, TDS, TCS.
-  expect(row).toMatchObject({ amount_paid: 1000, commission_applied: 50, tds_amount: 3, tcs_amount: 7, vendor_amount: 916.4 });
+  // Withholding from the engine, recorded; all-in vendor_amount = price − commission.
+  expect(row).toMatchObject({ amount_paid: 1000, commission_applied: 50, tds_amount: 3, tcs_amount: 7, vendor_amount: 950 });
 
   // Capture: COURSE_PAYMENT credits the host's payable and the govt withholding.
   expect(entries('COURSE_PAYMENT')).toHaveLength(1);
-  expect(balance(ACCOUNTS.VENDOR_PAYABLES)).toBe(916.4);
+  expect(balance(ACCOUNTS.VENDOR_PAYABLES)).toBe(950);
   expect(balance(ACCOUNTS.TDS_PAYABLE)).toBe(3);
   expect(balance(ACCOUNTS.TCS_PAYABLE)).toBe(7);
 
   // Held transfer of exactly vendor_amount to the host's linked account.
-  expect(mockRzp.calls[0]).toMatchObject({ op: 'transfer', pid: 'pay_c1', account: 'acc_h1', amount: 91640, on_hold: true,
+  expect(mockRzp.calls[0]).toMatchObject({ op: 'transfer', pid: 'pay_c1', account: 'acc_h1', amount: 95000, on_hold: true,
     notes: { source: 'course', source_id: row.id, host_id: 'h1' } });
   const sevenDays = Date.parse(row.created_at) / 1000 + 7 * 86400;
   expect(Math.abs(mockRzp.calls[0].on_hold_until - sevenDays)).toBeLessThan(5);
@@ -240,7 +240,7 @@ test('purchase → ledger → held transfer → release after hold → settled w
   expect(row.transfer_status).toBe('processed');
   expect(entries('SETTLEMENT')).toHaveLength(1);
   expect(balance(ACCOUNTS.VENDOR_PAYABLES)).toBe(0);              // owed → paid, nothing left over
-  expect(inAppNotify).toHaveBeenCalledWith(expect.objectContaining({ userId: 'h1', type: 'PAYOUT_UPDATE', title: 'Payout sent: ₹916.40' }));
+  expect(inAppNotify).toHaveBeenCalledWith(expect.objectContaining({ userId: 'h1', type: 'PAYOUT_UPDATE', title: 'Payout sent: ₹950.00' }));
 
   // transfer.processed redelivered: idempotent, still one SETTLEMENT.
   await webhook({ event: 'transfer.processed', payload: { transfer: { entity: { ...mockRzp.transfers[0] } } } });
@@ -251,7 +251,7 @@ test('purchase → ledger → held transfer → release after hold → settled w
   await webhook({ event: 'settlement.processed', payload: { settlement: { entity: { id: 'setl_1' } } } });
   expect(row).toMatchObject({ transfer_settlement_status: 'settled', recipient_settlement_id: 'setl_1' });
   expect(row.transfer_settled_at).toBeTruthy();
-  expect(inAppNotify).toHaveBeenCalledWith(expect.objectContaining({ title: 'Settled to your bank: ₹916.40' }));
+  expect(inAppNotify).toHaveBeenCalledWith(expect.objectContaining({ title: 'Settled to your bank: ₹950.00' }));
 
   // The ledger reconciler finds nothing to heal.
   expect((await ledgerReconciler.reconcile()).reposted).toBe(0);
@@ -333,7 +333,7 @@ test('v3.250 not applied: no withholding taken or booked, and release never debi
   mockDb.missing.course_purchases = ['tds_amount', 'tcs_amount', 'tds_rate', 'tcs_rate'];
   mockDb.sourceTypes.delete('COURSE_PAYMENT');                       // CHECK not widened yet
   const row = await buy();
-  expect(row.vendor_amount).toBe(926.4);                             // gross of withholding, as before
+  expect(row.vendor_amount).toBe(950);                               // all-in: price − commission
   expect(row.tds_amount).toBeUndefined();
   expect(entries('COURSE_PAYMENT')).toHaveLength(0);                 // post failed soft
 
