@@ -11,6 +11,7 @@ const chain = (result) => {
   const c = {};
   for (const m of ['select', 'eq', 'order']) c[m] = jest.fn(() => c);
   c.then = (resolve) => resolve(result);
+  c.range = () => Promise.resolve(result); // settlementService pages its reads
   // kyc_submissions is read via .maybeSingle(); a single row (non-array data) resolves
   // as-is, anything else resolves to no row.
   c.maybeSingle = () => Promise.resolve(result.data && !Array.isArray(result.data) ? result : { data: null });

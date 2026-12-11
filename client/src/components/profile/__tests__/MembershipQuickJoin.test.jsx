@@ -1,0 +1,109 @@
+import { describe, test, expect, vi, beforeEach } from 'vitest';
+import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { MemoryRouter, Routes, Route, useLocation } from 'react-router-dom';
+
+const auth = { user: null, loginWithOtp: vi.fn(), setMode: vi.fn() };
+vi.mock('../../../context/AuthContext', () => ({ useAuth: () => auth }));
+vi.mock('../../../services/api', () => ({
+  sendOtp: vi.fn().mockResolvedValue({ data: {} }),
+  joinMembership: vi.fn().mockResolvedValue({ data: {} }),
+  createMembershipSubscription: vi.fn().mockResolvedValue({ data: { key: 'k', subscription_id: 'sub_1' } }),
+  syncMembershipSubscription: vi.fn(),
+  verifyMembershipUpgrade: vi.fn(),
+}));
+vi.mock('../../../utils/loadRazorpay', () => ({ default: vi.fn().mockResolvedValue(true) }));
+vi.mock('react-hot-toast', () => ({ default: { success: vi.fn(), error: vi.fn() } }));
+
+import { ProfileMembership } from '../ProfileTabs';
+import { sendOtp, joinMembership, createMembershipSubscription } from '../../../services/api';
+
+const data = {
+  program: { name: 'The Engineering Desk' },
+  tiers: [
+    { id: 'free1', name: 'Subscriber', type: 'free', price_inr: null, perks: [] },
+    { id: 'paid1', name: 'Premium', type: 'paid', price_inr: 499, perks: [] },
+  ],
+  posts: [],
+  viewer_membership: null,
+};
+
+let where;
+const Where = () => { where = useLocation(); return null; };
+const renderAt = (url = '/aastha/membership') => {
+  const onReload = vi.fn().mockResolvedValue();
+  render(
+    <MemoryRouter initialEntries={[url]}>
+      <Routes>
+        <Route path="/:u/membership" element={<><ProfileMembership data={data} onReload={onReload} /><Where /></>} />
+        <Route path="/login" element={<p>login page</p>} />
+      </Routes>
+    </MemoryRouter>,
+  );
+  return { onReload };
+};
+
+const signInThroughSheet = async () => {
+  fireEvent.change(screen.getByLabelText('WhatsApp number'), { target: { value: '9876543210' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Send me a code' }));
+  await waitFor(() => expect(sendOtp).toHaveBeenCalledWith({ phone: '9876543210', purpose: 'login' }));
+  fireEvent.change(await screen.findByLabelText('6-digit code'), { target: { value: '123456' } });
+};
+
+describe('membership quick join', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    auth.user = null;
+    auth.loginWithOtp.mockResolvedValue({ id: 'u1', name: 'Riya', phone: '+919876543210' });
+    window.Razorpay = vi.fn(function Rzp() { this.open = vi.fn(); });
+  });
+
+  test('a guest joining a paid tier gets the sheet, not the /login wall, then pays inline', async () => {
+    const { onReload } = renderAt();
+    fireEvent.click(screen.getByRole('button', { name: 'Join Premium' }));
+    expect(screen.queryByText('login page')).toBeNull();
+    expect(screen.getByRole('dialog', { name: 'Join Premium' })).toBeTruthy();
+
+    await signInThroughSheet();
+    await waitFor(() => expect(auth.loginWithOtp).toHaveBeenCalledWith('9876543210', '123456'));
+    expect(auth.setMode).toHaveBeenCalledWith('traveling');
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Pay ₹499 and join' }));
+    await waitFor(() => expect(createMembershipSubscription).toHaveBeenCalledWith('paid1'));
+    expect(window.Razorpay).toHaveBeenCalledWith(expect.objectContaining({
+      subscription_id: 'sub_1',
+      prefill: expect.objectContaining({ name: 'Riya', contact: '+919876543210' }),
+    }));
+    await waitFor(() => expect(onReload).toHaveBeenCalled());
+  });
+
+  test('a free tier joins straight after the code, with no second tap', async () => {
+    renderAt();
+    fireEvent.click(screen.getByRole('button', { name: /Join Free/i }));
+    await signInThroughSheet();
+    await waitFor(() => expect(joinMembership).toHaveBeenCalledWith('free1'));
+    expect(createMembershipSubscription).not.toHaveBeenCalled();
+  });
+
+  test('a wrong code clears the box and does not join', async () => {
+    auth.loginWithOtp.mockRejectedValueOnce({ response: { status: 400, data: { message: 'Invalid code' } } });
+    renderAt();
+    fireEvent.click(screen.getByRole('button', { name: 'Join Premium' }));
+    await signInThroughSheet();
+    await waitFor(() => expect(screen.getByLabelText('6-digit code').value).toBe(''));
+    expect(createMembershipSubscription).not.toHaveBeenCalled();
+  });
+
+  test('?join=Premium from a locked Community post opens that tier once, then drops the param', async () => {
+    renderAt('/aastha/membership?join=Premium');
+    expect(await screen.findByRole('dialog', { name: 'Join Premium' })).toBeTruthy();
+    await waitFor(() => expect(where.search).toBe(''));
+  });
+
+  test('a signed-in viewer skips the sheet and joins in one tap', async () => {
+    auth.user = { id: 'u1', name: 'Riya' };
+    renderAt();
+    fireEvent.click(screen.getByRole('button', { name: /Join Free/i }));
+    await waitFor(() => expect(joinMembership).toHaveBeenCalledWith('free1'));
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+});

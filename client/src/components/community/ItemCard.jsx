@@ -299,8 +299,12 @@ export default function ItemCard({ item, detail = false, onReply, actions, onHid
       : (item.lock?.tier_name ? `${item.lock.tier_name} members` : 'Members only');
     const cta = item.lock?.audience === 'free_subscribers' ? 'Subscribe free to read'
       : (item.lock?.tier_name ? `Join ${item.lock.tier_name} to unlock` : 'Join to unlock');
-    // Open the host's membership space (profile_url is "/<username>").
-    const joinTo = item.author?.profile_url ? `${item.author.profile_url}/membership` : '#';
+    // Open the host's membership space (profile_url is "/<username>") with ?join= so the
+    // quick-join sheet opens for the tier this post needs (ProfileMembership).
+    const joinKey = item.lock?.audience === 'free_subscribers' ? 'free' : item.lock?.tier_name;
+    const joinTo = item.author?.profile_url
+      ? `${item.author.profile_url}/membership${joinKey ? `?join=${encodeURIComponent(joinKey)}` : ''}`
+      : '#';
     return (
       <article data-testid="item-card" aria-label="Members-only post" className="mt-card mt-card--feed">
         <AuthorChip author={item.author} badge={<IdentityBadge author={item.author} />} />

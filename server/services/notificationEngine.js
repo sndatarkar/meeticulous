@@ -61,6 +61,20 @@ const loadConfig = async () => {
 
 const clearCache = () => { _cache = { at: 0, events: null, providers: null }; };
 
+// Which channels send() would use for this event + contact. Mirrors the channel
+// checks in send() below; lets a foreground flow (booking OTP) tell the user
+// where the code actually went before the background send runs.
+const channelsFor = async (event, { phone, email } = {}) => {
+  let cfg;
+  try { cfg = await loadConfig(); } catch { cfg = { events: new Map(), providers: new Map() }; }
+  const evt = cfg.events.get(event);
+  const provider = cfg.providers.get('aisensy');
+  return {
+    whatsapp: !!(evt && evt.whatsapp_enabled && evt.is_active && provider && provider.is_active && phone),
+    email: !!((evt ? evt.email_enabled && evt.is_active : true) && email),
+  };
+};
+
 // Events the WhatsApp opt-out (STOP) does NOT suppress: user-requested, foreground
 // authentication codes. Blocking these would strand an opted-out guest who is
 // actively trying to book/verify right now, and they aren't business-initiated.
@@ -263,4 +277,4 @@ const send = async ({ event, data = {} }) => {
   return results;
 };
 
-module.exports = { send, loadConfig, clearCache, logResult, inferAudience };
+module.exports = { send, loadConfig, clearCache, logResult, inferAudience, channelsFor };
