@@ -79,6 +79,13 @@ describe('member pass tokens', () => {
     expect(ratio(t['cta-bg'], t['buy-bg'])).toBeGreaterThanOrEqual(3);
   });
 
+  it.each(ALL_KEYS)('%s: the price card ee badge (buy-fg ground) shows its mark at 3:1', (key) => {
+    const t = tokens[key];
+    expect(EE[t['buy-ee-img']]).toBeTruthy();
+    expect(ratio(EE[t['buy-ee-img']], t['buy-fg'])).toBeGreaterThanOrEqual(3);
+    expect(ratio(t['buy-fg'], t['buy-bg'])).toBeGreaterThanOrEqual(3); // the badge itself stands out on the card
+  });
+
   it.each(ALL_KEYS)('%s: the official ee mark is at least 3:1 on its badge', (key) => {
     const t = tokens[key];
     expect(EE[t['ee-img']]).toBeTruthy();

@@ -27,6 +27,7 @@
      --pass-dock-bg / -border     Groovy Pop: solid panel the text sits on
      --pass-strip-seam            Stamp Club: dashed seam beside the strip
      --pass-buy-bg / -fg          price card (tier page hero)
+     --pass-buy-ee-img            ee mark on the price card's badge (badge ground = buy-fg)
      --pass-cta-bg / -fg          its Subscribe button + active billing switch
      --pass-art-1 … -7            illustration fills (family art)
      --pass-strip-* / -slot-*     Stamp Club strip + stamp cells
@@ -40,7 +41,7 @@
 
 /* ── Family A — Groovy Pop ─────────────────────────────────── */
 [data-pass="groovy-bubblegum"] {
-  --pass-buy-bg:#FFFFFF; --pass-buy-fg:#121216; --pass-cta-bg:#FF3E9D; --pass-cta-fg:#121216;
+  --pass-buy-bg:#FFFFFF; --pass-buy-fg:#121216; --pass-cta-bg:#FF3E9D; --pass-buy-ee-img:var(--pass-ee-white); --pass-cta-fg:#121216;
   --pass-dock-bg:#121216; --pass-dock-border:rgba(255,255,255,.20); --pass-pill-border:rgba(255,255,255,.34);
   --pass-bg:#121216; --pass-fg:#FFFFFF; --pass-sub:#F3E8EE;
   --pass-ee-bg:#FFFFFF; --pass-ee-img:var(--pass-ee-ink);
@@ -53,7 +54,7 @@
   --pass-art-5:#0A4F7D; --pass-art-6:#121216; --pass-art-7:#FF8A00;
 }
 [data-pass="groovy-volt"] {
-  --pass-buy-bg:#0C144C; --pass-buy-fg:#FFFFFF; --pass-cta-bg:#B8FF1A; --pass-cta-fg:#0F172A;
+  --pass-buy-bg:#0C144C; --pass-buy-fg:#FFFFFF; --pass-cta-bg:#B8FF1A; --pass-buy-ee-img:var(--pass-ee-ink); --pass-cta-fg:#0F172A;
   --pass-dock-bg:#0C144C; --pass-dock-border:rgba(184,255,26,.28); --pass-pill-border:rgba(184,255,26,.48);
   --pass-bg:#1424A6; --pass-fg:#FFFFFF; --pass-sub:#EFF6FF;
   --pass-ee-bg:#B8FF1A; --pass-ee-img:var(--pass-ee-ink);
@@ -66,7 +67,7 @@
   --pass-art-5:#0E4F63; --pass-art-6:#0F1B6E; --pass-art-7:#B8FF1A;
 }
 [data-pass="groovy-heat"] {
-  --pass-buy-bg:#2B0A14; --pass-buy-fg:#FFFFFF; --pass-cta-bg:#FF9FB0; --pass-cta-fg:#2B0A14;
+  --pass-buy-bg:#2B0A14; --pass-buy-fg:#FFFFFF; --pass-cta-bg:#FF9FB0; --pass-buy-ee-img:var(--pass-ee-ink); --pass-cta-fg:#2B0A14;
   --pass-dock-bg:#2B0A14; --pass-dock-border:rgba(255,159,176,.28); --pass-pill-border:rgba(255,159,176,.48);
   --pass-bg:#4A051A; --pass-fg:#FFFFFF; --pass-sub:#FFF1F4;
   --pass-ee-bg:#FF9FB0; --pass-ee-img:var(--pass-ee-ink);
@@ -79,7 +80,7 @@
   --pass-art-5:#7A0A28; --pass-art-6:#340413; --pass-art-7:#E0506F;
 }
 [data-pass="groovy-ultraviolet"] {
-  --pass-buy-bg:#131126; --pass-buy-fg:#FFFFFF; --pass-cta-bg:#A3E635; --pass-cta-fg:#0D0F18;
+  --pass-buy-bg:#131126; --pass-buy-fg:#FFFFFF; --pass-cta-bg:#A3E635; --pass-buy-ee-img:var(--pass-ee-ink); --pass-cta-fg:#0D0F18;
   --pass-dock-bg:#131126; --pass-dock-border:rgba(192,132,252,.32); --pass-pill-border:rgba(192,132,252,.55);
   --pass-bg:#0D0F18; --pass-fg:#FFFFFF; --pass-sub:#F3E8FF;
   --pass-ee-bg:#A3E635; --pass-ee-img:var(--pass-ee-ink);
@@ -94,7 +95,7 @@
 
 /* ── Family B — Mascot Squad (one official mascot per colourway) ── */
 [data-pass="mascot-ankur"] {
-  --pass-buy-bg:#14532D; --pass-buy-fg:#FEF08A; --pass-cta-bg:#FEF08A; --pass-cta-fg:#14532D;
+  --pass-buy-bg:#14532D; --pass-buy-fg:#FEF08A; --pass-cta-bg:#FEF08A; --pass-buy-ee-img:var(--pass-ee-ink); --pass-cta-fg:#14532D;
   --pass-pill-border:transparent;
   --pass-bg:#FFD426; --pass-fg:#141016; --pass-sub:#3B1D05;
   --pass-ee-bg:#14532D; --pass-ee-img:var(--pass-ee-white);
@@ -107,7 +108,7 @@
   --pass-mascot:url('/about/mascot-ankur.png');
 }
 [data-pass="mascot-pal"] {
-  --pass-buy-bg:#1E3A8A; --pass-buy-fg:#FFFFFF; --pass-cta-bg:#FFFFFF; --pass-cta-fg:#1E3A8A;
+  --pass-buy-bg:#1E3A8A; --pass-buy-fg:#FFFFFF; --pass-cta-bg:#FFFFFF; --pass-buy-ee-img:var(--pass-ee-ink); --pass-cta-fg:#1E3A8A;
   --pass-pill-border:transparent;
   --pass-bg:#FF7661; --pass-fg:#141016; --pass-sub:#2B0A14;
   --pass-ee-bg:#1E3A8A; --pass-ee-img:var(--pass-ee-white);
@@ -120,7 +121,7 @@
   --pass-mascot:url('/about/mascot-pal.png');
 }
 [data-pass="mascot-rupy"] {
-  --pass-buy-bg:#0A2558; --pass-buy-fg:#FFFFFF; --pass-cta-bg:#FF8A5B; --pass-cta-fg:#141016;
+  --pass-buy-bg:#0A2558; --pass-buy-fg:#FFFFFF; --pass-cta-bg:#FF8A5B; --pass-buy-ee-img:var(--pass-ee-ink); --pass-cta-fg:#141016;
   --pass-pill-border:rgba(255,255,255,.32);
   --pass-bg:#0057D9; --pass-fg:#FFFFFF; --pass-sub:#EFF6FF;
   --pass-ee-bg:#FFFFFF; --pass-ee-img:var(--pass-ee-ink);
@@ -133,7 +134,7 @@
   --pass-mascot:url('/about/mascot-rupy.png');
 }
 [data-pass="mascot-tara"] {
-  --pass-buy-bg:#3B0764; --pass-buy-fg:#FDE047; --pass-cta-bg:#FDE047; --pass-cta-fg:#1E1B4B;
+  --pass-buy-bg:#3B0764; --pass-buy-fg:#FDE047; --pass-cta-bg:#FDE047; --pass-buy-ee-img:var(--pass-ee-ink); --pass-cta-fg:#1E1B4B;
   --pass-pill-border:rgba(253,224,71,.48);
   --pass-bg:#4C1D95; --pass-fg:#FFFFFF; --pass-sub:#F3E8FF;
   --pass-ee-bg:#FDE047; --pass-ee-img:var(--pass-ee-ink);
@@ -148,7 +149,7 @@
 
 /* ── Family C — Stamp Club (decorative 2×4 stamp strip) ────── */
 [data-pass="stamp-emerald"] {
-  --pass-buy-bg:#116A33; --pass-buy-fg:#FFFFFF; --pass-cta-bg:#FACC15; --pass-cta-fg:#141016;
+  --pass-buy-bg:#116A33; --pass-buy-fg:#FFFFFF; --pass-cta-bg:#FACC15; --pass-buy-ee-img:var(--pass-ee-ink); --pass-cta-fg:#141016;
   --pass-pill-border:transparent; --pass-strip-seam:rgba(255,253,240,.38);
   --pass-bg:#FFFDF0; --pass-fg:#14532D; --pass-sub:#365314;
   --pass-ee-bg:#116A33; --pass-ee-img:var(--pass-ee-white);
@@ -163,7 +164,7 @@
   --pass-slot-open:#86EFAC; --pass-slot-open-fg:#141016;
 }
 [data-pass="stamp-mustard"] {
-  --pass-buy-bg:#18181B; --pass-buy-fg:#FFFFFF; --pass-cta-bg:#FACC15; --pass-cta-fg:#141016;
+  --pass-buy-bg:#18181B; --pass-buy-fg:#FFFFFF; --pass-cta-bg:#FACC15; --pass-buy-ee-img:var(--pass-ee-ink); --pass-cta-fg:#141016;
   --pass-pill-border:transparent; --pass-strip-seam:rgba(24,24,27,.30);
   --pass-bg:#18181B; --pass-fg:#FFFFFF; --pass-sub:#E4E4E7;
   --pass-ee-bg:#FACC15; --pass-ee-img:var(--pass-ee-ink);
@@ -178,7 +179,7 @@
   --pass-slot-open:#FFFFFF; --pass-slot-open-fg:#141016;
 }
 [data-pass="stamp-cobalt"] {
-  --pass-buy-bg:#1E3A8A; --pass-buy-fg:#FFFFFF; --pass-cta-bg:#FDE047; --pass-cta-fg:#141016;
+  --pass-buy-bg:#1E3A8A; --pass-buy-fg:#FFFFFF; --pass-cta-bg:#FDE047; --pass-buy-ee-img:var(--pass-ee-ink); --pass-cta-fg:#141016;
   --pass-pill-border:transparent; --pass-strip-seam:rgba(20,16,22,.28);
   --pass-bg:#1E3A8A; --pass-fg:#FFFFFF; --pass-sub:#DBEAFE;
   --pass-ee-bg:#FFFFFF; --pass-ee-img:var(--pass-ee-ink);
@@ -193,7 +194,7 @@
   --pass-slot-open:#FEF08A; --pass-slot-open-fg:#141016;
 }
 [data-pass="stamp-vip"] {
-  --pass-buy-bg:#2B0A14; --pass-buy-fg:#FFFFFF; --pass-cta-bg:#FF9FB0; --pass-cta-fg:#2B0A14;
+  --pass-buy-bg:#2B0A14; --pass-buy-fg:#FFFFFF; --pass-cta-bg:#FF9FB0; --pass-buy-ee-img:var(--pass-ee-ink); --pass-cta-fg:#2B0A14;
   --pass-pill-border:rgba(255,159,176,.50); --pass-strip-seam:rgba(255,159,176,.38);
   --pass-bg:#2B0A14; --pass-fg:#FFFFFF; --pass-sub:#FFF1F4;
   --pass-ee-bg:#FF9FB0; --pass-ee-img:var(--pass-ee-ink);

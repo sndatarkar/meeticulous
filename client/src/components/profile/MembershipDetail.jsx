@@ -10,6 +10,11 @@ import { billingView, formatInr, normBilling } from '../../utils/membershipPrici
 import { relTime } from '../../utils/relTime';
 import { BillingToggle, dropsForTier } from './MembershipUi';
 import PassHero from '../membership/PassHero';
+import { PASS_FAMILIES, passKey } from '../../utils/passStyles';
+
+// DEV only: ?pass=<family-colourway> previews one style; ?cycle=1 rotates through
+// all 12 every 10s. Never active in a production build.
+const DEV_KEYS = PASS_FAMILIES.flatMap((f) => f.colourways.map((c) => passKey(f.id, c)));
 import { passView } from '../../utils/memberPass';
 
 const fmtDate = (iso) =>
@@ -64,6 +69,15 @@ export default function MembershipDetail({ host, data, tier, tierSlug, services 
       <button type="button" className="ph-join" onClick={checkout}>{view.free ? 'Join for free' : 'Subscribe It'}</button>
     </>
   );
+  const [devKey, setDevKey] = useState(() => (import.meta.env.DEV ? params.get('pass') : null));
+  const devCycle = import.meta.env.DEV && !!params.get('cycle');
+  useEffect(() => {
+    if (!devCycle) return undefined;
+    setDevKey((k) => k || DEV_KEYS[0]);
+    const id = setInterval(() => setDevKey((k) => DEV_KEYS[(DEV_KEYS.indexOf(k) + 1) % DEV_KEYS.length]), 10000);
+    return () => clearInterval(id);
+  }, [devCycle]);
+  const heroView = devKey && DEV_KEYS.includes(devKey) ? { ...pass, styleKey: devKey } : pass;
   const seats = tier.seats || {};
   // Only facts on the hero (seats left); the host's marketing badge stays on the listing.
   const badges = seats.showLeft ? [`${seats.left} of ${tier.max_members} left`] : [];
@@ -85,8 +99,13 @@ export default function MembershipDetail({ host, data, tier, tierSlug, services 
         <div className="min-w-0">
           {/* The hero: the whole membership in one card, in the tier's pass colours. */}
           <div className="mp-hero">
+            {devKey && (
+              <p style={{ position: 'fixed', left: 16, bottom: 16, zIndex: 60, margin: 0, padding: '6px 12px', borderRadius: 'var(--radius-pill)', background: 'var(--mt-ink)', color: 'var(--mt-white)', fontSize: 13, fontWeight: 700 }}>
+                {DEV_KEYS.indexOf(devKey) + 1}/12 · {devKey}
+              </p>
+            )}
             <PassHero
-              view={pass}
+              view={heroView}
               description={tier.description || program?.blurb}
               badges={badges}
               buy={buy}
