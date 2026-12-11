@@ -1217,15 +1217,15 @@ const HostProfile = ({ tab = 'services', membershipPage = null } = {}) => {
             <div className="hp-header-inner">
               {/* Desktop host identity trigger */}
               <a
-                href="#top"
+                href={`/${host.username}`}
                 onClick={(e) => {
-                  if (!onServices || filter === 'feed') {
-                    e.preventDefault();
-                    goServicesView('all');
-                  }
+                  // Already on the main profile: do nothing (no #top in the URL).
+                  // From another tab or the feed, go back to the main view.
+                  e.preventDefault();
+                  if (!onServices || filter === 'feed') goServicesView('all');
                 }}
                 className="hidden lg:inline-flex hp-header-identity"
-                aria-label={`${host.name} — top of page`}
+                aria-label={`${host.name} — profile`}
               >
                 <span className="hp-avatar-circle" style={{ width: 36, height: 36, fontSize: 14 }}>
                   {host.profile_image ? (

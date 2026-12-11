@@ -15,6 +15,7 @@ import { billingView, formatInr, nextRenewal, normBilling } from '../../utils/me
 import { BillingToggle } from './MembershipUi';
 import Odometer from '../membership/Odometer';
 import MemberPass from '../membership/MemberPass';
+import OtpSlots from '../common/OtpSlots';
 import { passView } from '../../utils/memberPass';
 
 const isPhone = (v) => String(v || '').replace(/\D/g, '').length >= 10;
@@ -224,16 +225,13 @@ export default function MembershipCheckout({ host, data, tier, tierSlug, onReloa
                 <h2 className="mp-h2" style={{ marginBottom: 4 }}>Check WhatsApp</h2>
                 <p className="mp-note">We sent a 6-digit code on WhatsApp to <b>+91 {phone.replace(/\D/g, '').slice(-10)}</b>.</p>
               </div>
-              <label className="mt-field">
-                <span className="mt-label">6-digit code</span>
-                <span className="mt-input">
-                  <input
-                    type="text" inputMode="numeric" autoComplete="one-time-code" maxLength={6}
-                    value={otp} onChange={(e) => setOtp(e.target.value.replace(/\D/g, '').slice(0, 6))}
-                    className="mp-otp" aria-label="6-digit code" autoFocus
-                  />
-                </span>
-              </label>
+              <OtpSlots
+                value={otp}
+                onChange={(e) => setOtp(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                aria-label="6-digit code"
+                className="mp-otp-slots"
+                autoFocus
+              />
               {busy && <p className="mp-note">Checking…</p>}
               <div className="flex justify-between">
                 <button type="button" className="mp-linkbtn" onClick={() => setStep('phone')}>Change number</button>

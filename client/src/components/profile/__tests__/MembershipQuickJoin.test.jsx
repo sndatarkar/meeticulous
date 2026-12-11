@@ -44,6 +44,7 @@ const renderAt = (url = '/aastha/membership') => {
 };
 
 const signInThroughSheet = async () => {
+  fireEvent.change(screen.getByLabelText('Name'), { target: { value: 'Riya' } });
   fireEvent.change(screen.getByLabelText('WhatsApp number'), { target: { value: '9876543210' } });
   fireEvent.click(screen.getByRole('button', { name: 'Send me a code' }));
   await waitFor(() => expect(sendOtp).toHaveBeenCalledWith({ phone: '9876543210', purpose: 'login' }));
@@ -77,7 +78,7 @@ describe('membership quick join', () => {
 
   test('?join=Premium (guest) opens the sheet, signs in, then pays inline monthly', async () => {
     const { onReload } = renderAt('/aastha/membership?join=Premium');
-    expect(await screen.findByRole('dialog', { name: 'Join Premium' })).toBeTruthy();
+    expect(await screen.findByRole('dialog', { name: 'Your details' })).toBeTruthy();
 
     await signInThroughSheet();
     await waitFor(() => expect(auth.loginWithOtp).toHaveBeenCalledWith('9876543210', '123456'));
@@ -103,7 +104,7 @@ describe('membership quick join', () => {
   test('a wrong code clears the box and does not join', async () => {
     auth.loginWithOtp.mockRejectedValueOnce({ response: { status: 400, data: { message: 'Invalid code' } } });
     renderAt('/aastha/membership?join=Premium');
-    await screen.findByRole('dialog', { name: 'Join Premium' });
+    await screen.findByRole('dialog', { name: 'Your details' });
     await signInThroughSheet();
     await waitFor(() => expect(screen.getByLabelText('6-digit code').value).toBe(''));
     expect(createMembershipSubscription).not.toHaveBeenCalled();
@@ -111,7 +112,7 @@ describe('membership quick join', () => {
 
   test('?join=Premium from a locked Community post opens that tier once, then drops the param', async () => {
     renderAt('/aastha/membership?join=Premium');
-    expect(await screen.findByRole('dialog', { name: 'Join Premium' })).toBeTruthy();
+    expect(await screen.findByRole('dialog', { name: 'Your details' })).toBeTruthy();
     await waitFor(() => expect(where.search).toBe(''));
   });
 

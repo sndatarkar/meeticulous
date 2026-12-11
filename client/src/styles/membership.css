@@ -610,3 +610,12 @@ a.mp2-list-row:hover { color: var(--mt-maroon); }
 .mp-checkout .mt-field { gap: 6px; }
 .mp-checkout .mt-input { min-height: 44px; height: 44px; }
 .mp-checkout .mt-input input { min-height: 0; height: 100%; padding-top: 0; padding-bottom: 0; }
+
+/* Join sheet fields: same underline look as checkout and the service booking. */
+.mp-line-form .mt-input { border: 0; border-bottom: 1.5px solid var(--border-1); border-radius: 0; background: transparent; box-shadow: none; padding-left: 2px; padding-right: 2px; min-height: 44px; }
+.mp-line-form .mt-input:focus-within { border-bottom-color: var(--mt-maroon); box-shadow: none; }
+.mp-line-form .mt-input input { background: transparent; }
+.mp-line-form .mt-label { font-size: 12px; font-weight: 500; color: var(--fg-2); }
+
+/* The OTP slots' real input sits invisibly over the boxes: no page input border on it. */
+.mp-otp-slots > input { border: 0; box-shadow: none; background: transparent; min-height: 0; padding: 0; }
