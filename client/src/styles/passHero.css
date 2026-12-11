@@ -146,5 +146,6 @@
 [data-pass="mascot-pal"] .ph-mascot-wrap::before { border-radius: 63% 37% 54% 46% / 45% 62% 38% 55%; transform: translateX(-50%) rotate(18deg); } /* glowing wobbly loop */
 [data-pass="mascot-rupy"] .ph-mascot-wrap::before { border-radius: 42% 58% 70% 30% / 45% 30% 70% 55%; transform: translateX(-50%) rotate(-14deg); } /* blob */
 /* No circles left on these three: drop the round side art, Rupy gets a burst. */
-[data-pass="mascot-ankur"] .ph-art circle, [data-pass="mascot-pal"] .ph-art, [data-pass="mascot-rupy"] .ph-art { display: none; }
 [data-pass="mascot-rupy"] .ph-mascot-wrap::before { border-radius: 0; clip-path: polygon(50% 0%, 61% 22%, 85% 15%, 78% 39%, 100% 50%, 78% 61%, 85% 85%, 61% 78%, 50% 100%, 39% 78%, 15% 85%, 22% 61%, 0% 50%, 22% 39%, 15% 15%, 39% 22%); }
+/* Ankur and Rupy: the big hero art shape is the backdrop; no extra shape behind them. */
+[data-pass="mascot-ankur"] .ph-mascot-wrap::before, [data-pass="mascot-rupy"] .ph-mascot-wrap::before { display: none; }

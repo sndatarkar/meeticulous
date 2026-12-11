@@ -48,6 +48,24 @@ const MASCOT_ART = {
   ),
 };
 
+// Tier-page hero: one big shape anchored to the right edge, running down to the
+// price card and a little behind the mascot (Tara's layout, which already does this).
+const MASCOT_HERO_ART = {
+  ankur: (
+    <>
+      <path d="M222 -10 C262 40 196 104 238 156 C276 198 226 236 216 280 L440 280 L440 -10 Z" style={{ fill: 'var(--pass-mascot-bg)' }} />
+      <path d={`M322 34 ${STAR}`} style={f(2)} />
+    </>
+  ),
+  pal: <path d="M206 280 C206 204 254 192 248 132 C242 84 300 30 440 36 L440 280 Z" style={f(1)} />,
+  rupy: (
+    <>
+      <path d="M240 34 L440 -10 L440 280 L262 280 Z" style={f(1)} />
+      <path d="M262 122 L440 96 L440 124 L266 146 Z" style={f(2)} />
+    </>
+  ),
+};
+
 const STAMP_ART = {
   emerald: <circle cx="220" cy="240" r="92" style={f(1)} />,
   mustard: <circle cx="242" cy="246" r="84" style={f(1)} />,
@@ -55,9 +73,9 @@ const STAMP_ART = {
   vip: <circle cx="240" cy="240" r="94" style={f(1)} />,
 };
 
-export default function PassArt({ family, colourway }) {
+export default function PassArt({ family, colourway, hero = false }) {
   const art = family === 'groovy' ? <Groovy />
-    : family === 'mascot' ? MASCOT_ART[colourway]
+    : family === 'mascot' ? ((hero && MASCOT_HERO_ART[colourway]) || MASCOT_ART[colourway])
       : STAMP_ART[colourway];
   return (
     <svg className="mpass-art" viewBox="0 0 428 270" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">

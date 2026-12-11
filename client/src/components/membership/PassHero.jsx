@@ -53,7 +53,7 @@ export default function PassHero({ view, description, badges = [], buy, buyTop =
               })}
             </div>
           ) : (
-            <PassArt family={family} colourway={colourway} />
+            <PassArt family={family} colourway={colourway} hero />
           )}
         </div>
         <div className="ph-stage" aria-hidden="true">
