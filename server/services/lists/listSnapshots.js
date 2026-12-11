@@ -16,7 +16,7 @@ const { LEADERBOARD_MIN_INDEXABLE } = require('../../config/karmaRules');
 const karma = require('../karma/karmaService');
 const { listSlug, listSeo } = require('./listNaming');
 
-const MAX_HOSTS = 20;
+const MAX_HOSTS = 10; // ranks 1–4 as full rows, 5–10 as two rows of three cards (founder, 2026-12-11)
 
 // The Sunday this week's list belongs to: the day after the most recent Saturday 23:50 IST
 // window (a run at Sat 23:55 is already "week of" the coming Sunday).
@@ -122,7 +122,7 @@ async function build({ now = new Date() } = {}) {
       h1: seo.h1,
       description: seo.description,
       data: {
-        profession: board.profession, city: board.city, hosts, faqs: seo.faqs, visit: seo.visit,
+        profession: board.profession, city: board.city, hosts, faqs: seo.faqs, visit: seo.visit, phrase: seo.phrase,
         h2: { top: seo.h2Top, all: seo.h2All, how: seo.h2How, faq: seo.h2Faq },
         // Real aggregates for the "this week in numbers" block (evidence, not adjectives).
         stats: (() => {

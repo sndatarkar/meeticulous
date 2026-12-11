@@ -75,6 +75,9 @@ function statsHtml(s, visit) {
   return `<section><h2>This week in numbers</h2><ul>${items.map((i) => `<li>${esc(i)}</li>`).join('')}</ul></section>`;
 }
 
+// Same sentence as the page (ListPage.jsx), with the list's key phrase in it.
+const methodText = (d) => `Every host in the ${d.phrase || 'this'} list is scored on the last 90 days and the list is frozen each Sunday, so it reads the same all week. Completed ${d.visit || 'session'}s, clients who come back, verified reviews and slots kept raise a host's karma; cancelling on clients and poor reviews lower it. Plans, payments and revenue never earn karma.`;
+
 function hostHtml(h) {
   const rating = h.rating ? `${h.rating}/5 Ratings (${h.review_count})` : '0/5 Ratings';
   const bits = [h.profession?.label, h.city?.name, rating].filter(Boolean).map(esc).join(' · ');
@@ -106,7 +109,7 @@ async function resolveList(slug) {
     hosts.length ? `<section><h2>${esc(d.h2?.top || '')}</h2><ol>${hosts.map(hostHtml).join('')}</ol></section>` : '<p>No one is ranked here yet.</p>',
     statsHtml(d.stats, d.visit),
     `<section><h2>What to check before you book</h2><ul>${CHECKLIST(d.visit || 'session').map((c) => `<li>${esc(c)}</li>`).join('')}</ul></section>`,
-    `<section><h2>${esc(d.h2?.how || 'How this list is made')}</h2><p>Every host is ranked by karma: points earned from what clients actually experience over the last 90 days. Completed ${esc(d.visit || 'session')}s, clients who come back, verified reviews and slots kept raise it; cancelling on clients and poor reviews lower it. Nobody can pay to be on this list. It is recalculated every Sunday.</p></section>`,
+    `<section><h2>${esc(d.h2?.how || 'How this list is made')}</h2><p>${esc(methodText(d))}</p></section>`,
     (d.faqs || []).length ? `<section><h2>${esc(d.h2?.faq || 'Questions')}</h2>${d.faqs.map((f) => `<h3>${esc(f.q)}</h3><p>${esc(f.a)}</p>`).join('')}</section>` : '',
     (d.related || []).length ? `<section><h2>Related lists</h2><ul>${d.related.map((r) => `<li><a href="${esc(abs(`/lists/${r.slug}`))}">${esc(r.h1)}</a></li>`).join('')}</ul></section>` : '',
     `<p><a href="${esc(abs('/leaderboard'))}">See the live leaderboard</a> · <a href="${esc(abs('/explore'))}">Browse every professional on Meeticulous</a></p>`,

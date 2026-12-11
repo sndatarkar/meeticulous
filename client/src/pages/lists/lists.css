@@ -125,6 +125,29 @@
 .ls-narrow { display: none; }
 .ls-entry--rest .ls-price { font-size: 22px; }
 
+/* ── Ranks 5–10: profile cards, three to a row (the phone card, at every width) ── */
+.ls-cards { list-style: none; margin: 32px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+.ls-cards .ls-entry { display: flex; flex-direction: column; gap: 0; padding: 22px; border: 0; background: var(--mt-white); border-radius: var(--radius-card); }
+.ls-cards .ls-entry > .min-w-0 { flex: 1; }
+.ls-cards .ls-slot { display: none; }
+.ls-cards .ls-rankbadge { display: grid; border-color: var(--mt-white); }
+.ls-cards .ls-avatar { width: 56px; height: 56px; font-size: 20px; }
+.ls-cards .ls-who { gap: 14px; }
+.ls-cards .ls-name { font-size: 19px; }
+.ls-cards .ls-bio { margin-top: 14px; font-size: 14.5px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.ls-cards .ls-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 16px; }
+.ls-cards .ls-facts > div { padding: 12px 14px; border: 0; border-radius: var(--radius-md); background: var(--mt-cream); }
+.ls-cards .ls-facts dd { font-size: 20px; }
+.ls-cards .ls-facts dt { font-size: 12px; white-space: normal; }
+.ls-cards .ls-chips { margin-top: 14px; }
+.ls-cards .ls-book { flex-direction: row; align-items: center; justify-content: space-between; gap: 12px; margin-top: 18px; padding: 16px 0 0;
+  border-left: 0; border-top: 1px solid var(--border-1); min-height: 0; }
+.ls-cards .ls-price { font-size: 24px; }
+.ls-cards .ls-book__profile, .ls-cards .ls-wide { display: none; }
+.ls-cards .ls-narrow { display: inline; }
+.ls-cards .ls-book__actions { display: flex; }
+.ls-cards .ls-book__actions .mt-btn { width: auto; height: 42px; padding: 0 20px; }
+
 /* ── Booking guide: four numbered steps in two columns, no boxes ───── */
 .ls-steps { list-style: none; margin: 48px 0 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 64px; }
 .ls-steps li { display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 20px; padding: 28px 0; border-top: 1px solid var(--border-1);
@@ -178,6 +201,7 @@
 
 /* ── Tablet ── */
 @media (max-width: 1023px) {
+  .ls-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .ls-wrap { padding: 0 32px; }
   .ls-hero__title { margin-top: 40px; }
   .ls-hero__grid { grid-template-columns: 1fr; gap: 40px; margin-top: 0; }
@@ -205,6 +229,7 @@
   .ls-answer { padding: 24px 20px 18px; }
   /* Phone: each host is a profile card — header, bio, 2×2 figures, proof, booking. */
   .ls-list { border-top: 0; display: grid; gap: 16px; }
+  .ls-cards { grid-template-columns: 1fr; gap: 16px; margin-top: 16px; }
   .ls-entry, .ls-entry--rest { grid-template-columns: minmax(0, 1fr); gap: 0; padding: 20px; border-bottom: 0;
     background: var(--mt-white); border-radius: var(--radius-card); }
   .ls-slot { display: none; }
