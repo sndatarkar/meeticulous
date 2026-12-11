@@ -15,7 +15,6 @@ import '../../styles/passHero.css';
 export default function PassHero({ view, description, badges = [], buy, buyTop = null, headingId, crumb = null }) {
   const [family, colourway] = view.styleKey.split('-');
   const [Fill, Alt] = STAMP_ICONS[colourway] || STAMP_ICONS.emerald;
-  let raised = 0; // raised dots alternate between the two original stamps
 
   return (
     <section data-pass={view.styleKey} className={`ph ph--${family}`} aria-labelledby={headingId}>
@@ -51,10 +50,9 @@ export default function PassHero({ view, description, badges = [], buy, buyTop =
               {brailleCells(STAMP_INITIALS[colourway] || '').map((cell, i) => (
                 <span key={i} className="ph-braille-cell">
                   {cell.flat().map((on, j) => {
-                    if (!on) return <span key={j} className="ph-dot" />;
-                    const alt = raised++ % 2 === 1;
-                    const Icon = alt ? Alt : Fill;
-                    return <span key={j} className={`ph-stamp ${alt ? 'is-alt' : ''}`}><Icon fill="currentColor" strokeWidth={0} /></span>;
+                    // raised dot = the filled stamp, flat dot = the other stamp
+                    const Icon = on ? Fill : Alt;
+                    return <span key={j} className={`ph-stamp ${on ? '' : 'is-alt'}`}><Icon fill="currentColor" strokeWidth={0} /></span>;
                   })}
                 </span>
               ))}
