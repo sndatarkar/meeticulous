@@ -46,14 +46,22 @@ export default function CourseSections({
     faqs.length > 0 && { id: 'faq', label: 'FAQ', count: faqs.length },
   ].filter(Boolean);
 
-  // Scrollspy, as ServiceDetail: the section crossing the upper band of the viewport wins.
+  // Height of the sticky stack (site header [+ slim bar] + pill row), read from the CSS
+  // scroll-margin-top on the sections so click-scroll and the spy share one number.
+  const stickyOffset = () => {
+    const el = document.querySelector('[data-cd-section]');
+    return (el && parseFloat(getComputedStyle(el).scrollMarginTop)) || 0;
+  };
+
+  // Scrollspy: the section whose top reaches the band just under the sticky bars wins.
   useEffect(() => {
     if (typeof IntersectionObserver === 'undefined') return undefined;
     const els = document.querySelectorAll('[data-cd-section]');
+    const top = Math.round(stickyOffset());
     const obs = new IntersectionObserver((entries) => {
       if (Date.now() < pauseUntil.current) return;
       entries.forEach((e) => { if (e.isIntersecting) setCurrent(e.target.id); });
-    }, { rootMargin: '-128px 0px -62% 0px', threshold: 0 });
+    }, { rootMargin: `-${top}px 0px -60% 0px`, threshold: 0 });
     els.forEach((el) => obs.observe(el));
     return () => obs.disconnect();
   }, [nav.length]);
@@ -70,7 +78,7 @@ export default function CourseSections({
     const el = document.getElementById(id);
     if (!el) return;
     pauseUntil.current = Date.now() + 500;
-    window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 128, behavior: motionOK ? 'smooth' : 'auto' });
+    window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - stickyOffset(), behavior: motionOK ? 'smooth' : 'auto' });
     setCurrent(id);
   };
   const activeId = current || nav[0]?.id;

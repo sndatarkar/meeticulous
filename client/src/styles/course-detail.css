@@ -121,7 +121,8 @@
 /* ── Sections card ── */
 .cd-main { background: var(--bg-surface); border-radius: var(--radius-card); }
 .cd-summary { margin: 0; padding: var(--space-6) var(--space-7) 0; font-size: 14px; line-height: 1.6; color: var(--fg-2); }
-.cd-sec { padding: var(--space-7); border-top: 1px solid var(--border-1); scroll-margin-top: 128px; }
+.cd-page { --cd-stick: 120px; } /* mobile: 56 header + ~58 pill row + 6 air */
+.cd-sec { padding: var(--space-7); border-top: 1px solid var(--border-1); scroll-margin-top: var(--cd-stick); }
 .cd-sec:first-of-type { border-top: 0; }
 .cd-h2 {
   margin: 0 0 var(--space-5);
@@ -243,6 +244,7 @@
 .cd-slim-pill { flex: none; background: var(--bg-brand-strong); color: var(--fg-on-brand-accent); border-radius: var(--radius-pill); padding: 4px 12px; font-size: 12px; font-weight: 600; }
 .cd-slim-meta { flex: none; font-size: 13px; color: var(--fg-on-brand-2); white-space: nowrap; }
 @media (min-width: 1024px) {
+  .cd-page { --cd-stick: 176px; } /* 56 header + 56 slim bar + ~58 pill row + 6 air */
   .cd-slim { display: flex; }
   /* The slim bar sits under the header, so the section nav + card stick under both. */
   .cd-page.is-scrolled .sd-section-nav { top: 112px; }
