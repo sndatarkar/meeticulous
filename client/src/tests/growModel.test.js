@@ -8,6 +8,7 @@ const step = (key, done, title = key) => ({ key, done, title });
 describe('growTabs', () => {
   it('is the five Grow tabs; Community is its own section', () => {
     expect(growTabs().map((t) => t.key)).toEqual(['overview', 'page', 'reviews', 'refer', 'badges']);
+    expect(growTabs({ karma: true }).map((t) => t.key).at(-1)).toBe('karma');
   });
   it('keeps the old routes as the Reviews and Refer & earn tabs', () => {
     const tabs = growTabs();

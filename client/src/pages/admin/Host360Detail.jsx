@@ -6,6 +6,7 @@
 // actions are gated with sessionCan(). New api helpers (adminHost360*) are added
 // separately in services/api.js.
 import { useState, useEffect, useCallback } from 'react';
+import AdminKarmaCard from '../../components/admin/AdminKarmaCard';
 import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
 import {
   adminHost360Get, adminHost360Usage, adminHost360Billing, adminHost360Timeline,
@@ -750,6 +751,8 @@ const Host360Detail = () => {
           </div>
         )}
       </Card>
+
+      {host.karma && <div className="mb-5"><AdminKarmaCard karma={host.karma} subject="host" profileId={hostId} onChange={loadOverview} /></div>}
 
       {/* Quick actions */}
       <div className="mb-5 flex flex-wrap gap-2">

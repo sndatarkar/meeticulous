@@ -172,6 +172,18 @@ async function route(request) {
     }
   }
 
+  // ── Weekly lists (/lists/<slug>): crawlers get server HTML, Googlebot included ──
+  // Same reasoning as community: the lists are rebuilt every Sunday after deploy, so
+  // build-time prerender can't cover them; the server HTML is the same content a person
+  // sees. Prerender failure falls through to the SPA.
+  if (segments[0] === 'lists' && segments.length <= 2) {
+    const ua = request.headers.get('user-agent') || '';
+    if (BOT_UA_RE.test(ua) || SEARCH_BOT_RE.test(ua) || AI_BOT_RE.test(ua)) {
+      const prerenderResponse = await fetchPrerender(url.pathname, { passStatus: true });
+      if (prerenderResponse) return prerenderResponse;
+    }
+  }
+
   const first = (segments[0] || '').toLowerCase();
   const hostPath = segments.length >= 1 && !SKIP.has(first);
   const ua = request.headers.get('user-agent') || '';
