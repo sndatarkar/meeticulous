@@ -33,6 +33,9 @@ function Avatar({ h }) {
 // Rating sits on the category · location line: "4.9/5 Ratings (12)", or "0/5 Ratings" (founder, 2026-12-11).
 const ratingLabel = (h) => (h.rating ? `${h.rating}/5 Ratings (${h.review_count})` : '0/5 Ratings');
 
+// The Google / LinkedIn marks already name the provider, so their chips just say "Verified".
+const ICON_SAYS_IT = new Set(['google-verified', 'linkedin-verified']);
+
 function HostCard({ h, visit, i }) {
   const top = h.rank <= 3;
   const s = h.service;
@@ -66,8 +69,8 @@ function HostCard({ h, visit, i }) {
         <div className="ls-chips">
           <span className="ls-chip">{h.level?.name} · {h.karma.toLocaleString('en-IN')} karma</span>
           {(h.badges || []).map((b) => (
-            <span key={b.slug} className="ls-chip ls-chip--ink" title={b.name}>
-              <Medallion badge={{ ...b, earned: true }} size={16} sparkles={0} /> {b.name}
+            <span key={b.slug} className="ls-chip ls-chip--ink" title={b.name} aria-label={b.name}>
+              <Medallion badge={{ ...b, earned: true }} size={16} sparkles={0} /> {ICON_SAYS_IT.has(b.slug) ? 'Verified' : b.name}
             </span>
           ))}
         </div>
