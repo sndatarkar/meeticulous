@@ -61,6 +61,8 @@ describe('getStats', () => {
       select: jest.fn().mockReturnThis(),
       eq:     jest.fn().mockReturnThis(),
       neq:    jest.fn().mockReturnThis(),
+      order:  jest.fn().mockReturnThis(),
+      range:  () => Promise.resolve({ count, data: null, error: null, ...extra }), // fetchAll
       then:   makeThen({ count, data: null, error: null, ...extra }),
     });
     supabaseAdmin.from
