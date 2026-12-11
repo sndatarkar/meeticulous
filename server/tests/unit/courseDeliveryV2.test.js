@@ -353,6 +353,21 @@ describe('orders, free enroll, buyers', () => {
     expect(r.json).toHaveBeenCalledWith({ course_id: 'c1' });
   });
 
+  test('enroll-free unique-violation (race) returns already_owned without incrementing', async () => {
+    wireCheckout({ ...COURSE, price: 0, delivery_mode: 'watch' }, { insertErrors: [{ code: '23505', message: 'duplicate key' }] });
+    const r = res();
+    await enrollFreeCourse({ body: { course_id: 'c1' }, user }, r);
+    expect(r.json).toHaveBeenCalledWith({ course_id: 'c1', already_owned: true });
+    expect(supabaseAdmin.rpc).not.toHaveBeenCalled();
+  });
+
+  test('create-order omits empty buyer note keys', async () => {
+    wireCheckout({ ...COURSE, delivery_mode: 'watch' });
+    await createCourseOrder({ body: { course_id: 'c1' }, user: { id: 'buyer-1' } }, res());
+    const notes = mockOrdersCreate.mock.calls[0][0].notes;
+    for (const k of ['google_email', 'buyer_name', 'buyer_email', 'buyer_phone']) expect(k in notes).toBe(false);
+  });
+
   test('enroll-free on a priced course is 400', async () => {
     wireCheckout(COURSE);
     const r = res();
