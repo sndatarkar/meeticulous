@@ -201,7 +201,7 @@
     "shadow": 4
   },
   "components/common/NotificationParts.jsx": {
-    "radius": 8
+    "radius": 3
   },
   "components/common/NotificationsDrawer.jsx": {
     "radius": 5
@@ -1459,7 +1459,7 @@
     "radius": 4
   },
   "pages/notifications/NotificationsPage.jsx": {
-    "radius": 5
+    "radius": 2
   },
   "pages/onboarding/GoogleStart.jsx": {
     "colour": 4,
