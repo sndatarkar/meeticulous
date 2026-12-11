@@ -1,13 +1,16 @@
 /**
- * ledgerReconciler.js — self-heal cron. Finds paid bookings and subscription
- * payments that have NO journal entry (posting failed at capture time) and
+ * ledgerReconciler.js — self-heal cron. Finds paid bookings, subscription
+ * payments, product and course purchases that have NO journal entry (posting failed at capture time) and
  * reposts them. Safe to run repeatedly: posting is idempotent on
  * (source_type, source_id). Scans a bounded recent window each run.
  */
 'use strict';
 
 const { supabaseAdmin } = require('../../config/supabase');
-const { orderPaymentEntry, subscriptionPaymentEntry, productPaymentEntry } = require('./journalTemplates');
+const {
+  orderPaymentEntry, subscriptionPaymentEntry, productPaymentEntry, coursePaymentEntry, payoutEntry,
+} = require('./journalTemplates');
+const { isDemoPayment } = require('../../lib/demoPayment');
 const { postSafe } = require('./postingService');
 const { captureException } = require('../../utils/sentry');
 
@@ -133,6 +136,7 @@ async function reconcile() {
     if (pErr) throw new Error(`reconciler product scan failed: ${pErr.message}`);
 
     const missingProducts = await missingSourceIds('PRODUCT_PAYMENT', (products || []).map((p) => p.id));
+    const unbookedProducts = new Set();
     for (const p of products || []) {
       if (!missingProducts.has(p.id)) continue;
       try {
@@ -150,18 +154,93 @@ async function reconcile() {
             tds_amount: p.tds_amount, tcs_amount: p.tcs_amount, // v3.249 (absent → 0)
           }),
         });
-        if (id) reposted += 1;
+        if (id) reposted += 1; else unbookedProducts.add(p.id);
       } catch (err) {
+        unbookedProducts.add(p.id);
         console.error(`Reconciler skipped product purchase ${p.id}:`, err.message);
         captureException(err, { job: 'ledger-reconcile', productPurchaseId: p.id });
       }
     }
+    reposted += await settleReleased('product', (products || []).filter((p) => !unbookedProducts.has(p.id)));
   } catch (err) {
     console.error('Reconciler product scan skipped:', err.message);
     captureException(err, { job: 'ledger-reconcile', phase: 'product-scan' });
   }
 
+  // ── Paid course purchases without a COURSE_PAYMENT entry, and the Route release
+  // (SETTLEMENT) that routeAutoPayoutService deferred because that entry was
+  // missing when the transfer was released. Own try/catch, like products.
+  try {
+    reposted += await reconcileCourses();
+  } catch (err) {
+    console.error('Reconciler course scan skipped:', err.message);
+    captureException(err, { job: 'ledger-reconcile', phase: 'course-scan' });
+  }
+
   return { reposted };
+}
+
+async function reconcileCourses() {
+  let reposted = 0;
+  const { data, error } = await supabaseAdmin
+    .from('course_purchases')
+    .select('*')                       // select *: v3.250 / v3.248 columns when present
+    .eq('payment_status', 'paid')
+    .gt('amount_paid', 0)
+    .order('created_at', { ascending: false })
+    .limit(SCAN_LIMIT);
+  if (error) throw new Error(`reconciler course scan failed: ${error.message}`);
+  // vendor_amount NULL = pre-v3.246 row, never owed; demo money never moved.
+  const rows = (data || []).filter((c) => c.vendor_amount != null && !isDemoPayment(c.razorpay_payment_id));
+
+  const missing = await missingSourceIds('COURSE_PAYMENT', rows.map((c) => c.id));
+  const unbooked = new Set();
+  for (const c of rows) {
+    if (!missing.has(c.id)) continue;
+    try {
+      const id = await postSafe({
+        sourceType: 'COURSE_PAYMENT',
+        sourceId: c.id,
+        journalDate: (c.created_at || '').slice(0, 10) || null,
+        template: coursePaymentEntry({ ...c, purchase_id: c.id }),
+      });
+      if (id) reposted += 1; else unbooked.add(c.id);
+    } catch (err) {
+      unbooked.add(c.id);
+      console.error(`Reconciler skipped course purchase ${c.id}:`, err.message);
+      captureException(err, { job: 'ledger-reconcile', coursePurchaseId: c.id });
+    }
+  }
+
+  reposted += await settleReleased('course', rows.filter((c) => !unbooked.has(c.id)));
+  return reposted;
+}
+
+// Released on Route, so the host's payable left: relieve it with the SETTLEMENT that
+// routeAutoPayoutService deferred — but only for rows whose capture credit is on the
+// books (callers pass those only: never debit payables that were not credited).
+// Demo money never moved. Idempotent via missingSourceIds.
+async function settleReleased(label, rows) {
+  let reposted = 0;
+  const released = rows.filter((r) => r.transfer_status === 'processed' && Number(r.vendor_amount) > 0
+    && !isDemoPayment(r.razorpay_payment_id));
+  const unsettled = await missingSourceIds('SETTLEMENT', released.map((r) => r.id));
+  for (const r of released) {
+    if (!unsettled.has(r.id)) continue;
+    try {
+      const id = await postSafe({
+        sourceType: 'SETTLEMENT',
+        sourceId: r.id,
+        journalDate: (r.transfer_released_at || '').slice(0, 10) || null,
+        template: payoutEntry({ host_id: r.host_id, amount: Number(r.vendor_amount), reference: r.razorpay_transfer_id }),
+      });
+      if (id) reposted += 1;
+    } catch (err) {
+      console.error(`Reconciler skipped ${label} settlement ${r.id}:`, err.message);
+      captureException(err, { job: 'ledger-reconcile', [`${label}PurchaseId`]: r.id, phase: 'settlement' });
+    }
+  }
+  return reposted;
 }
 
 module.exports = { reconcile, orderSnapshotFromBooking };
