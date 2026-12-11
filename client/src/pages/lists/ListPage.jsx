@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { CalendarCheck, ChevronDown, Repeat, ShieldCheck, Star } from 'lucide-react';
+import { CalendarCheck, ChevronDown, Repeat, ShieldCheck } from 'lucide-react';
 import Seo from '../../components/common/Seo';
 import { SITE_URL, organizationJsonLd } from '../../utils/seo';
 import { getList } from '../../services/api';
@@ -30,9 +30,8 @@ function Avatar({ h }) {
     : <span className="ls-avatar" aria-hidden="true">{initial(h.name)}</span>;
 }
 
-const ratingText = (h) => (h.rating
-  ? <><Star size={15} className="-mt-0.5 inline text-marigold" fill="currentColor" aria-hidden="true" /> <strong>{h.rating}</strong> ({h.review_count} review{h.review_count === 1 ? '' : 's'})</>
-  : 'No public reviews yet');
+// Rating sits on the category · location line: "4.9/5 Ratings (12)", or "0/5 Ratings" (founder, 2026-12-11).
+const ratingLabel = (h) => (h.rating ? `${h.rating}/5 Ratings (${h.review_count})` : '0/5 Ratings');
 
 function HostCard({ h, visit, i }) {
   const top = h.rank <= 3;
@@ -49,14 +48,16 @@ function HostCard({ h, visit, i }) {
           </span>
           <div className="min-w-0">
             <h3 className="ls-name"><Link to={`/${h.username}`}>{h.name}</Link></h3>
-            <p className="ls-meta mb-0 mt-1">{[h.profession?.label, h.city?.name].filter(Boolean).join(' · ') || 'Independent professional'}</p>
-            <p className="ls-rating mb-0">{ratingText(h)}</p>
+            <p className="ls-meta mb-0 mt-1">{[h.profession?.label || 'Independent professional', h.city?.name, ratingLabel(h)].filter(Boolean).join(' · ')}</p>
           </div>
         </div>
 
         <dl className="ls-facts">
-          <div><dt>completed booking{h.bookings === 1 ? '' : 's'} in 90 days</dt><dd>{h.bookings}</dd></div>
-          <div><dt>karma</dt><dd>{h.karma.toLocaleString('en-IN')}</dd></div>
+          <div><dt>Completed Bookings</dt><dd>{(h.completed_total ?? h.bookings).toLocaleString('en-IN')}</dd></div>
+          {h.services_count != null && <div><dt>Listed Services</dt><dd>{h.services_count}</dd></div>}
+          {h.customers != null && <div><dt>Total Customers</dt><dd>{h.customers.toLocaleString('en-IN')}</dd></div>}
+          {h.tenure && <div><dt>On Meeticulous</dt><dd>{h.tenure}</dd></div>}
+          <div><dt>Karma</dt><dd>{h.karma.toLocaleString('en-IN')}</dd></div>
         </dl>
 
         <div className="ls-chips">
@@ -79,10 +80,8 @@ function HostCard({ h, visit, i }) {
       {s && (
         <div className="ls-book">
           <div className="min-w-0">
-            {top
-              ? <p className="ls-book__label">{s.title}{s.duration ? ` · ${s.duration} min` : ''}</p>
-              : <p className="ls-book__label"><Link to={`/${h.username}/${s.slug}`} className="ls-link">{s.title}</Link></p>}
-            <p className="ls-price">{s.price > 0 ? <><small>from</small>{inr(s.price)}</> : 'Free'}</p>
+            <p className="ls-book__label">Services start from</p>
+            <p className="ls-price">{s.price > 0 ? inr(s.price) : 'Free'}</p>
           </div>
           {top && (
             <div className="ls-book__actions">
@@ -200,12 +199,15 @@ export default function ListPage() {
           <nav className="ls-crumb" aria-label="Breadcrumb">
             <Link to="/">Home</Link> <span aria-hidden="true">→</span> <Link to="/lists">Lists</Link> <span aria-hidden="true">→</span> <span aria-current="page">{list.h1}</span>
           </nav>
+          {/* Title runs the full width; the lede and the quick answer share the row under it. */}
+          <div className="ls-hero__title">
+            <p className="ls-week">Week of {week} · updated every Sunday</p>
+            <h1 className="ls-h1">{list.h1}</h1>
+            <p className="ls-serif-line">chosen by the people who booked them.</p>
+            <p className="ls-updated">Last updated {new Date(list.updated_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' })}</p>
+          </div>
           <div className="ls-hero__grid">
             <div className="min-w-0">
-              <p className="ls-week">Week of {week} · updated every Sunday</p>
-              <h1 className="ls-h1">{list.h1}</h1>
-              <p className="ls-serif-line">chosen by the people who booked them.</p>
-              <p className="ls-updated">Last updated {new Date(list.updated_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' })}</p>
               {/* Answer-first: the first sentence answers the query on its own. */}
               <p className="ls-lede">
                 {first
@@ -222,7 +224,7 @@ export default function ListPage() {
                   {hosts.slice(0, 3).map((h) => (
                     <li key={h.username}>
                       <span className="ls-answer__n" aria-hidden="true">{h.rank}</span>
-                      <span className="min-w-0 truncate"><Link to={`/${h.username}`}>{h.name}</Link> <span className="ls-meta">{[h.rating ? `${h.rating}★` : null, h.city?.name].filter(Boolean).map((x) => ` · ${x}`).join('')}</span></span>
+                      <span className="min-w-0 truncate"><Link to={`/${h.username}`}>{h.name}</Link> <span className="ls-meta">{h.city?.name ? ` · ${h.city.name}` : ''}</span></span>
                       <span className="ls-meta whitespace-nowrap">{h.service?.price > 0 ? `from ${inr(h.service.price)}` : ''}</span>
                     </li>
                   ))}

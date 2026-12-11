@@ -1,11 +1,11 @@
 // Weekly lists (/lists/<slug>): naming, the Saturday-night due rule, and the bot HTML.
 jest.mock('../../config/supabase', () => ({ supabaseAdmin: {} }));
 jest.mock('../../services/featureFlags', () => ({ isFeatureEnabled: jest.fn(async () => true) }));
-jest.mock('../../services/lists/listSnapshots', () => ({ getList: jest.fn(), indexableLists: jest.fn(async () => [{ slug: 'best-professionals-in-india', h1: 'Best Professionals in India', host_count: 7 }]), weekOf: jest.requireActual('../../services/lists/listSnapshots').weekOf }));
+jest.mock('../../services/lists/listSnapshots', () => ({ tenure: jest.requireActual('../../services/lists/listSnapshots').tenure, getList: jest.fn(), indexableLists: jest.fn(async () => [{ slug: 'best-professionals-in-india', h1: 'Best Professionals in India', host_count: 7 }]), weekOf: jest.requireActual('../../services/lists/listSnapshots').weekOf }));
 
 const { listSlug, listSeo, pluralize } = require('../../services/lists/listNaming');
 const { isDue, lastWindowStart } = require('../../services/weeklyMaintenance');
-const { getList, weekOf } = require('../../services/lists/listSnapshots');
+const { getList, weekOf, tenure } = require('../../services/lists/listSnapshots');
 const { resolveList, resolveIndex } = require('../../controllers/prerenderLists');
 const { isFeatureEnabled } = require('../../services/featureFlags');
 
@@ -68,7 +68,7 @@ describe('bot HTML for /lists/<slug>', () => {
     description: 'The top 5 physiotherapists in Nagpur this week.',
     data: {
       visit: 'session', h2: { top: 'Top 3 physiotherapists in Nagpur this week', how: 'How this list is made', faq: 'Questions' },
-      hosts: [{ name: 'Asha <b>', username: 'asha', karma: 300, level: { name: 'Rising' }, rating: 4.9, review_count: 3, service: { title: 'Back pain', slug: 'back-pain', price: 800, duration: 45 } }],
+      hosts: [{ name: 'Asha <b>', username: 'asha', karma: 300, level: { name: 'Rising' }, rating: null, review_count: 0, service: { title: 'Back pain', slug: 'back-pain', price: 800, duration: 45 } }],
       faqs: [{ q: 'Who is the best physiotherapist in Nagpur?', a: 'Asha is ranked #1.' }],
       related: [{ slug: 'best-professionals-in-nagpur', h1: 'Best Professionals in Nagpur' }],
     },
@@ -83,7 +83,8 @@ describe('bot HTML for /lists/<slug>', () => {
     expect(a.canonical).toMatch(/\/lists\/best-physiotherapists-in-nagpur$/);
     expect(a.bodyHtml).toContain('<h1>Best Physiotherapists in Nagpur</h1>');
     expect(a.bodyHtml).toContain('Asha &lt;b&gt;');
-    expect(a.bodyHtml).toContain('from ₹800');
+    expect(a.bodyHtml).toContain('Services start from ₹800');
+    expect(a.bodyHtml).toContain('0/5 Ratings');
     expect(a.jsonLd['@graph'][1]).toMatchObject({ '@type': 'Organization', sameAs: expect.any(Array) });
     expect(a.jsonLd['@graph'][0].mainEntity.itemListElement[0]).toMatchObject({ position: 1, url: expect.stringMatching(/\/asha$/) });
     expect(a.faqJsonLd['@type']).toBe('FAQPage');
@@ -106,5 +107,12 @@ describe('bot HTML for /lists/<slug>', () => {
     expect(idx.status).toBe(200);
     expect(idx.buildHtmlArgs.robots).toBe('index,follow');
     expect(idx.buildHtmlArgs.bodyHtml).toContain('/lists/best-professionals-in-india');
+  });
+
+  test('time on Meeticulous reads in days, months, then years', () => {
+    const now = new Date('2026-12-11T00:00:00Z');
+    expect(tenure('2026-12-01T00:00:00Z', now)).toBe('10 days');
+    expect(tenure('2026-04-01T00:00:00Z', now)).toBe('8 months');
+    expect(tenure('2023-12-01T00:00:00Z', now)).toBe('3 years');
   });
 });

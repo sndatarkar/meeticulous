@@ -76,13 +76,19 @@ function statsHtml(s, visit) {
 }
 
 function hostHtml(h) {
-  const bits = [h.profession?.label, h.city?.name].filter(Boolean).map(esc).join(' · ');
-  const rating = h.rating ? `${h.rating} out of 5 from ${h.review_count} review${h.review_count === 1 ? '' : 's'}` : 'No public reviews yet';
+  const rating = h.rating ? `${h.rating}/5 Ratings (${h.review_count})` : '0/5 Ratings';
+  const bits = [h.profession?.label, h.city?.name, rating].filter(Boolean).map(esc).join(' · ');
   const service = h.service
-    ? `<p><a href="${esc(abs(`/${h.username}/${h.service.slug}`))}">${esc(h.service.title)}</a>${h.service.price > 0 ? ` · from ${inr(h.service.price)}` : ' · free'}${h.service.duration ? ` · ${esc(h.service.duration)} min` : ''}</p>`
+    ? `<p>Services start from ${h.service.price > 0 ? inr(h.service.price) : 'free'} · <a href="${esc(abs(`/${h.username}/${h.service.slug}`))}">Book now</a></p>`
     : '';
   const quote = h.quote ? `<blockquote><p>“${esc(h.quote)}”</p><footer>Verified guest review</footer></blockquote>` : '';
-  return `<li><h3><a href="${esc(abs(`/${h.username}`))}">${esc(h.name)}</a></h3><p>${bits}</p><p>${esc(rating)} · ${esc(h.level?.name || '')} · ${esc(h.karma)} karma</p>${quote}${service}</li>`;
+  return `<li><h3><a href="${esc(abs(`/${h.username}`))}">${esc(h.name)}</a></h3><p>${bits}</p><p>${[
+    `${h.completed_total ?? h.bookings} completed bookings`,
+    h.services_count != null ? `${h.services_count} listed services` : null,
+    h.customers != null ? `${h.customers} total customers` : null,
+    h.tenure ? `${h.tenure} on Meeticulous` : null,
+    `${h.karma} karma`, h.level?.name,
+  ].filter(Boolean).map(esc).join(' · ')}</p>${quote}${service}</li>`;
 }
 
 async function resolveList(slug) {
