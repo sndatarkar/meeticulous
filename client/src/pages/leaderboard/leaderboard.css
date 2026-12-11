@@ -6,7 +6,8 @@
 .lb-hero nav a:hover { color: var(--mt-white); }
 .lb-hero__thread { position: absolute; right: -120px; top: 50%; width: 560px; transform: translateY(-50%); opacity: .35; pointer-events: none; }
 .lb-hero h1 { color: var(--mt-white); font-family: var(--font-display); font-weight: 800; letter-spacing: -0.04em; line-height: 1.02; }
-.lb-hero h1 em { font-family: var(--font-script); font-style: italic; font-weight: 400; letter-spacing: 0; font-size: 1.08em; color: var(--mt-pink); }
+.lb-hero__serif { line-height: 1.02; }
+.lb-hero h1 em, .lb-hero__serif em { font-family: var(--font-script); font-style: italic; font-weight: 400; letter-spacing: 0; font-size: 1.08em; color: var(--mt-pink); }
 
 .lb-tabs { display: inline-flex; gap: var(--space-2); padding: var(--space-2); border-radius: var(--radius-pill); background: var(--mt-maroon-dark); }
 .lb-tab { all: unset; cursor: pointer; height: 36px; padding: 0 var(--space-6); display: inline-flex; align-items: center; border-radius: var(--radius-pill);
