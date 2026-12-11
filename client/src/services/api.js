@@ -771,6 +771,15 @@ export const adminCampWaUpdate     = (id, data) => API.put(`/admin/campaigns/wa-
 export const getVendorBadges       = (username)         => API.get(`/vendors/${username}/badges`);
 export const getVendorBadgeDetail  = (username, badgeId) => API.get(`/vendors/${username}/badges/${badgeId}`);
 
+// ── Karma + leaderboard (spec 2026-12-11; flags `karma`, `leaderboard`) ──
+export const getLeaderboard        = (params)            => API.get('/leaderboard', { params });
+export const getMyLeaderboardRank  = (params)            => API.get('/leaderboard/me', { params });
+export const getMyKarma            = ()                  => API.get('/vendor/karma');
+export const setLeaderboardListing = (listed)            => API.put('/vendor/karma/leaderboard', { listed });
+export const adminGetKarma         = (profileId, subject) => API.get(`/admin/karma/${profileId}`, { params: { subject } });
+export const adminAdjustKarma      = (profileId, data)   => API.post(`/admin/karma/${profileId}/adjust`, data);
+export const adminSetConduct       = (threadId, conduct) => API.patch(`/admin/karma/support-threads/${threadId}/conduct`, { conduct });
+
 export default API;
 
 // ── Service Module v2 ─────────────────────────────────────────
