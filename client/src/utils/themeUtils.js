@@ -213,6 +213,8 @@ export const shadeHex = (hex, amount) => {
  *   --profile-accent-hover  slightly darker (hover states)
  *   --profile-accent-light  pale tint (backgrounds, pills)
  *   --profile-accent-dark   strong shade (headings on light)
+ *   --profile-accent-deep   dark-mode ground in the host's hue (white text on it)
+ *   --profile-accent-deeper one step darker, for cells sitting on the deep ground
  * Call this on the page wrapper (or document.documentElement) so all themed
  * elements consume vars instead of hardcoded colors.
  */
@@ -226,6 +228,8 @@ export const applyProfileTheme = (element, color) => {
   element.style.setProperty('--profile-accent-light', light);
   element.style.setProperty('--profile-accent-dark', shadeHex(color, -0.3));
   element.style.setProperty('--profile-accent-ink', inkOnLight);
+  element.style.setProperty('--profile-accent-deep', shadeHex(color, -0.55));
+  element.style.setProperty('--profile-accent-deeper', shadeHex(color, -0.68));
 };
 
 /**
