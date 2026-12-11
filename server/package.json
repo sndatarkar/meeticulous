@@ -41,7 +41,7 @@
     "jsonwebtoken": "^9.0.3",
     "multer": "^1.4.5-lts.1",
     "node-html-parser": "^6.1.13",
-    "nodemailer": "^10.6.2",
+    "nodemailer": "^10.6.4",
     "pg": "^8.23.1",
     "posthog-node": "^5.74.0",
     "qrcode": "^1.5.4",
