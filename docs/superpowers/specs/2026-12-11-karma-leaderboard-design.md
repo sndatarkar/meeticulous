@@ -281,6 +281,7 @@ New RBAC permissions `karma.view`, `karma.manage`.
 - Public, published host profile with ≥1 active service
 - ≥ 3 completed bookings in the selected window (all-time: ≥ 10)
 - No active negative badge, not suspended, KYC started (not necessarily verified)
+- Not a house account: `@tithi` and `@team` are hidden (founder, 2026-12-11); every other host, founders included, is listed
 - Hosts can **opt out** in settings (privacy), default in
 
 ### 9.2 Ranking
