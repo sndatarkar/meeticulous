@@ -26,10 +26,10 @@ const Td = ({ children, className = '' }) => (
 const Refund = () => (
   <LegalLayout
     title="Refund & Cancellation Policy"
-    updated="2 November 2026"
+    updated="11 December 2026"
     effective={MARKETPLACE_EFFECTIVE}
     current="/refund"
-    description="Meeticulous refund and cancellation policy — cancellation windows, what is refundable, host cancellations, timelines, and how to claim."
+    description="Meeticulous refund and cancellation policy — cancellation windows, what is refundable, video courses, paid memberships, host cancellations, timelines, and how to claim."
     intro={
       <>
         <p>
@@ -139,7 +139,36 @@ const Refund = () => (
       </p>
     </Section>
 
-    <Section title="6. How to claim a refund">
+    {/* Sections 6-7 describe what the code does today (Dec 2026), not an aspiration:
+        courseController hasAccess() only lets a buyer watch while course_purchases.payment_status
+        is 'paid', and paymentController markPurchaseRefunded() flips a FULLY refunded sale to
+        'refunded' — so a full course refund ends access; a partial one does not. Memberships:
+        membershipBillingService cancelForMember() cancels at cycle end; quoteUpgrade() prorates
+        upgrades. Neither product has a self-serve refund. Refund windows are a founder/legal call. */}
+    <Section title="6. Video courses">
+      <ul className="list-disc pl-5 space-y-1.5">
+        <li><strong>One payment, ongoing access.</strong> You pay the listed course price once. There is no separate booking or Platform Fee on a course. Access is granted in your account as soon as the payment is confirmed.</li>
+        <li><strong>No self-serve refund.</strong> A course cannot be cancelled or refunded from the Platform. Any request is reviewed case by case by our team, who may consult the host. Because the full course is available to you immediately, a request made only because you changed your mind may be declined.</li>
+        <li><strong>You get a full refund</strong> in the cases listed in Section 3 &mdash; for example if you were charged twice, or a technical failure on our side stops you watching a course you paid for.</li>
+        <li><strong>A full refund ends access.</strong> Once a course payment is refunded in full, the course is removed from your account.</li>
+        <li>If a course you bought stops being available, email <Mail /> and we will review it under Section 3.</li>
+      </ul>
+    </Section>
+
+    <Section title="7. Paid memberships">
+      <ul className="list-disc pl-5 space-y-1.5">
+        <li><strong>Monthly renewal.</strong> A paid membership is billed monthly through Razorpay and renews automatically each month until you cancel. There is no Platform Fee on top of the tier price.</li>
+        <li><strong>Cancel any time.</strong> You can cancel from <Link to="/user/memberships" className="text-primary hover:underline">your memberships</Link>. Cancelling stops the next renewal. Your membership stays active until the end of the month you have already paid for, and then ends.</li>
+        <li><strong>No automatic refund for the current month.</strong> Cancelling does not refund the period already paid for. Any refund request is reviewed case by case by our team, who may consult the host.</li>
+        <li><strong>Moving up a tier</strong> takes effect straight away. You pay only the difference for the days left in your current month (the unused part of your current tier is credited), and the new tier&rsquo;s full price is charged from your next renewal date. You are never charged twice for the same days.</li>
+        <li><strong>Moving down a tier:</strong> cancel your current membership first. It stays active until the end of the paid month, and you can then join the lower tier.</li>
+        <li><strong>If a renewal payment fails,</strong> we will let you know. Your membership may stay active for a short time while payment is retried, and may end if it cannot be collected.</li>
+        <li><strong>Free tiers</strong> involve no payment, so there is nothing to refund. You can leave a free tier at any time.</li>
+        <li><strong>You get a full refund</strong> of a membership charge in the cases listed in Section 3 &mdash; for example if you were charged twice or charged after your cancellation took effect.</li>
+      </ul>
+    </Section>
+
+    <Section title="8. How to claim a refund">
       <ol className="list-decimal pl-5 space-y-1.5">
         <li>Cancel through the Platform where the option is available, then email <Mail /> so we can process any refund due under Section 1.</li>
         <li>For anything in Section 3, email <Mail /> within <strong>7 days</strong> of the scheduled time.</li>
@@ -153,7 +182,7 @@ const Refund = () => (
       </p>
     </Section>
 
-    <Section title="7. How refunds are paid">
+    <Section title="9. How refunds are paid">
       <ul className="list-disc pl-5 space-y-1.5">
         <li>Approved refunds go back to your <strong>original payment method</strong> through Razorpay. We cannot refund to a different account, card, or person.</li>
         <li>We initiate approved refunds within <strong>5&ndash;7 working days</strong> of approval.</li>
@@ -166,7 +195,7 @@ const Refund = () => (
       </ul>
     </Section>
 
-    <Section title="8. Our arrangement with hosts">
+    <Section title="10. Our arrangement with hosts">
       <p>
         The host is the seller of the service; Meeticulous is the marketplace that facilitates your booking, payment,
         and refund. Where we facilitate a refund to you for something the host caused, we recover that amount from the
@@ -175,7 +204,7 @@ const Refund = () => (
       </p>
     </Section>
 
-    <Section title="9. Chargebacks">
+    <Section title="11. Chargebacks">
       <p>
         If you have a concern about a payment, please contact us first at <Mail />. We can usually resolve it faster
         than a bank dispute.
@@ -187,7 +216,7 @@ const Refund = () => (
       </p>
     </Section>
 
-    <Section title="10. Fraud and misuse">
+    <Section title="12. Fraud and misuse">
       <p>
         We may decline a refund, and may restrict or close an account, where we have reasonable grounds to believe a
         claim is fraudulent, where cancellations are used repeatedly to hold time without intending to attend, or where
@@ -195,7 +224,7 @@ const Refund = () => (
       </p>
     </Section>
 
-    <Section title="11. Changes to this Policy">
+    <Section title="13. Changes to this Policy">
       <p>
         We may update this Policy. <strong>The version in force at the time of your purchase governs that
         purchase</strong> &mdash; a later change never applies retrospectively to a booking you have already made. We
@@ -203,7 +232,7 @@ const Refund = () => (
       </p>
     </Section>
 
-    <Section title="12. Your rights and how to escalate">
+    <Section title="14. Your rights and how to escalate">
       <p>
         Nothing in this Policy limits any right you have under the <strong>Consumer Protection Act, 2019</strong> or
         any other law that cannot be excluded by agreement.
