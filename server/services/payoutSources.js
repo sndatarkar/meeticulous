@@ -14,6 +14,12 @@
  *   paidAt           column the sale's clearing window starts from
  *   ledgerSourceType journal source type for the release (SETTLEMENT) entry. null =
  *                    no entry yet: each sale surface wires its own ledger leg.
+ *   captureSourceType journal source type of the capture entry that CREDITED Vendor
+ *                    Payables for the row. When set, the release posts its SETTLEMENT
+ *                    only once that entry exists (a release must never debit payables
+ *                    that were never credited); otherwise ledgerReconciler posts it later.
+ *                    Products and courses reuse SETTLEMENT: idempotent on (SETTLEMENT, row
+ *                    id) and row ids are UUIDs distinct from booking ids.
  *   cols             reconciler scan columns (sales only; bookings keep their own select)
  */
 'use strict';
@@ -22,8 +28,8 @@ const SALE_COLS = 'id, host_id, razorpay_payment_id, vendor_amount, payment_stat
 
 const SOURCES = {
   booking:    { key: 'booking',    table: 'bookings',           sale: false, paidAt: null,         ledgerSourceType: 'SETTLEMENT' },
-  product:    { key: 'product',    table: 'product_purchases',  sale: true,  paidAt: 'created_at', ledgerSourceType: null, cols: `${SALE_COLS}, created_at` },
-  course:     { key: 'course',     table: 'course_purchases',   sale: true,  paidAt: 'created_at', ledgerSourceType: null, cols: `${SALE_COLS}, created_at` },
+  product:    { key: 'product',    table: 'product_purchases',  sale: true,  paidAt: 'created_at', ledgerSourceType: 'SETTLEMENT', captureSourceType: 'PRODUCT_PAYMENT', cols: `${SALE_COLS}, created_at` },
+  course:     { key: 'course',     table: 'course_purchases',   sale: true,  paidAt: 'created_at', ledgerSourceType: 'SETTLEMENT', captureSourceType: 'COURSE_PAYMENT', cols: `${SALE_COLS}, created_at` },
   membership: { key: 'membership', table: 'membership_charges', sale: true,  paidAt: 'paid_at',    ledgerSourceType: null, cols: `${SALE_COLS}, paid_at, settlement_status` },
 };
 const SALE_SOURCES = Object.values(SOURCES).filter((s) => s.sale);

@@ -7,7 +7,7 @@ const { supabaseAdmin } = require('../../config/supabase');
 const { computeIndexable } = require('./indexable');
 const { bustSitemapCache } = require('../../utils/sitemapCache');
 const { serializeItem, serializeComment } = require('./serialize');
-const { tierRank, requiredRank, postToTeaser } = require('./entitlement');
+const { tierRank, requiredRank, postToTeaser, hasAccessNow } = require('./entitlement');
 
 const MISSING = /relation .* does not exist|Could not find the table/i;
 const PROFILE_COLS = 'id, is_host, is_verified, created_at, username, name, first_name, profile_image, cover_image, profession, location, theme_color, is_banned';
@@ -662,9 +662,10 @@ async function gateItems(items, viewerId) {
     const rankByHost = {};
     if (viewerId && hostIds.length) {
       const subs = (await run(db('community_membership_subscriptions')
-        .select('host_id, tier:community_membership_tiers(type, price_inr)')
+        .select('host_id, current_period_end, tier:community_membership_tiers(type, price_inr)')
         .eq('member_id', viewerId).in('host_id', hostIds).in('status', ['active', 'past_due']))) || [];
       for (const s of subs) {
+        if (!hasAccessNow(s)) continue; // renewal failed and grace is over
         const r = tierRank(s.tier);
         if (r > (rankByHost[s.host_id] || 0)) rankByHost[s.host_id] = r;
       }

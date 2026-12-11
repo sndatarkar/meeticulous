@@ -1,0 +1,148 @@
+'use strict';
+/**
+ * Course capture → payout rail (materializeCoursePurchase):
+ *   • withholding from the SAME engine bookings / memberships use (tds_tcs_v2),
+ *     stored on the row, vendor_amount net of it
+ *   • a COURSE_PAYMENT ledger entry posted idempotently (postSafe)
+ *   • a held Route transfer requested fire-and-forget for a NEW purchase
+ *   • schema fallback: missing v3.250 columns → no withholding recorded or deducted
+ *
+ * Amounts are deliberately non-statutory (rates are asserted only in
+ * pricingEngineWithholding.test.js): the engine is fed config rates 0.003 / 0.007.
+ */
+jest.mock('../../config/supabase', () => ({ supabaseAdmin: { from: jest.fn(), rpc: jest.fn() } }));
+jest.mock('../../services/planService', () => ({}));
+jest.mock('../../services/platformConfig', () => ({ getConfig: jest.fn() }));
+jest.mock('../../services/razorpayConfig', () => ({ getClient: jest.fn() }));
+jest.mock('../../services/featureFlags', () => ({ isFeatureEnabled: jest.fn() }));
+jest.mock('../../services/ledger/postingService', () => ({ postSafe: jest.fn() }));
+jest.mock('../../services/routeAutoPayoutService', () => ({ createHeldTransferForSale: jest.fn() }));
+jest.mock('../../utils/logger', () => ({ auditLog: jest.fn(), securityLog: jest.fn() }));
+
+const { supabaseAdmin } = require('../../config/supabase');
+const platformConfig = require('../../services/platformConfig');
+const razorpayConfig = require('../../services/razorpayConfig');
+const { isFeatureEnabled } = require('../../services/featureFlags');
+const { postSafe } = require('../../services/ledger/postingService');
+const route = require('../../services/routeAutoPayoutService');
+const { securityLog } = require('../../utils/logger');
+const { materializeCoursePurchase } = require('../../controllers/courseController');
+
+const NEW_COLS = ['tds_amount', 'tcs_amount', 'tds_rate', 'tcs_rate'];
+let st;
+beforeEach(() => {
+  jest.clearAllMocks();
+  st = { existing: null, inserts: [], missingCols: [], host: { id: 'h1', host_entity_type: 'company', billing_details: { gstin: '27ABCDE1234F1Z5' } }, pan: { user_id: 'h1' } };
+  platformConfig.getConfig.mockResolvedValue({ gstRate: 0.18, tdsRate: 0.003, tdsRateNoPan: 0.02, tcsRate: 0.007 });
+  isFeatureEnabled.mockImplementation((k) => Promise.resolve(k === 'tds_tcs_v2'));
+  razorpayConfig.getClient.mockResolvedValue({ payments: { fetch: () => Promise.resolve({ fee: 2360, tax: 360 }) } });
+  postSafe.mockResolvedValue('je-1');
+  route.createHeldTransferForSale.mockResolvedValue({ ok: true });
+  supabaseAdmin.rpc.mockResolvedValue({ data: null, error: null });
+  supabaseAdmin.from.mockImplementation((table) => {
+    const c = {};
+    for (const m of ['select', 'eq', 'not', 'limit']) c[m] = () => c;
+    c.maybeSingle = () => Promise.resolve({
+      data: table === 'course_purchases' ? st.existing : table === 'profiles' ? st.host : table === 'kyc_submissions' ? st.pan : null,
+      error: null,
+    });
+    c.insert = (row) => {
+      const bad = Object.keys(row).find((k) => st.missingCols.includes(k));
+      return { select: () => ({ single: () => {
+        if (bad) return Promise.resolve({ data: null, error: { code: 'PGRST204', message: `Could not find the '${bad}' column of 'course_purchases'` } });
+        st.inserts.push(row);
+        return Promise.resolve({ data: { id: 'cp-1', created_at: '2026-12-11T00:00:00Z', ...row }, error: null });
+      } }) };
+    };
+    return c;
+  });
+});
+
+const flush = () => new Promise((r) => setImmediate(r));
+const buy = (o = {}) => materializeCoursePurchase({
+  course: { id: 'c1', host_id: 'h1' },
+  notes: { course_price: 1000, platform_fee: 0, commission_pct: 5, gst_rate: 0.18, buyer_id: 'b1' },
+  orderId: 'order_1', paymentId: 'pay_1', ...o,
+});
+
+describe('withholding (tds_tcs_v2 engine)', () => {
+  test('GST-registered host with PAN: TDS + TCS stored, vendor_amount net of them', async () => {
+    await buy();
+    const row = st.inserts[0];
+    // 1000 − commission 50 − gateway 23.60 − TDS 3 − TCS 7
+    expect(row).toMatchObject({ tds_amount: 3, tcs_amount: 7, tds_rate: 0.003, tcs_rate: 0.007, vendor_amount: 916.4, commission_applied: 50 });
+    expect(row.razorpay_fee_actual + row.razorpay_tax_actual).toBeCloseTo(23.6);
+  });
+
+  test('no GSTIN → no TCS; no PAN → the no-PAN TDS rate', async () => {
+    st.host = { id: 'h1', billing_details: {} };
+    st.pan = null;
+    await buy();
+    expect(st.inserts[0]).toMatchObject({ tds_amount: 20, tcs_amount: 0, vendor_amount: 906.4 });
+  });
+
+  test('flag OFF → the engine\'s legacy path, exactly as bookings', async () => {
+    isFeatureEnabled.mockResolvedValue(false);
+    await buy();
+    expect(st.inserts[0]).toMatchObject({ tds_amount: 10, tcs_amount: 10, vendor_amount: 906.4 });
+  });
+
+  test('missing v3.250 columns → falls back WITHOUT withholding (nothing deducted that is not recorded)', async () => {
+    st.missingCols = NEW_COLS;
+    await buy();
+    expect(st.inserts).toHaveLength(1);
+    expect(st.inserts[0]).not.toHaveProperty('tds_amount');
+    expect(st.inserts[0].vendor_amount).toBe(926.4);
+    expect(securityLog).toHaveBeenCalledWith('course_withholding_schema_fallback', expect.any(Object));
+    // Ledger follows the stored row: no withholding legs.
+    expect(postSafe.mock.calls[0][0].template.lines.some((l) => l.account_code === '2300')).toBe(false);
+  });
+
+  test('missing v3.246 columns too → base row, no ledger, no transfer', async () => {
+    st.missingCols = [...NEW_COLS, 'vendor_amount'];
+    await buy();
+    expect(st.inserts[0]).not.toHaveProperty('vendor_amount');
+    await flush();
+    expect(postSafe).not.toHaveBeenCalled();
+    expect(route.createHeldTransferForSale).not.toHaveBeenCalled();
+  });
+});
+
+describe('capture hooks', () => {
+  test('a new purchase posts COURSE_PAYMENT and requests a held transfer of vendor_amount', async () => {
+    const r = await buy();
+    expect(r.reused).toBe(false);
+    expect(postSafe).toHaveBeenCalledTimes(1);
+    const p = postSafe.mock.calls[0][0];
+    expect(p).toMatchObject({ sourceType: 'COURSE_PAYMENT', sourceId: 'cp-1' });
+    const vp = p.template.lines.find((l) => l.account_code === '2000');
+    expect(vp.credit).toBe(916.4);
+    await flush();
+    expect(route.createHeldTransferForSale).toHaveBeenCalledWith('course',
+      expect.objectContaining({ id: 'cp-1', host_id: 'h1', payment_status: 'paid' }),
+      { paymentId: 'pay_1', vendorAmount: 916.4 });
+  });
+
+  test('a reused (verify-vs-webhook) purchase posts nothing and moves nothing', async () => {
+    st.existing = { id: 'cp-1' };
+    const r = await buy();
+    expect(r.reused).toBe(true);
+    await flush();
+    expect(postSafe).not.toHaveBeenCalled();
+    expect(route.createHeldTransferForSale).not.toHaveBeenCalled();
+  });
+
+  test('a transfer failure never breaks the access grant', async () => {
+    route.createHeldTransferForSale.mockRejectedValue(new Error('boom'));
+    const r = await buy();
+    await flush();
+    expect(r.purchase.id).toBe('cp-1');
+  });
+
+  test('demo money is never booked or moved', async () => {
+    await buy({ paymentId: 'pay_demo_1' });
+    await flush();
+    expect(postSafe).not.toHaveBeenCalled();
+    expect(route.createHeldTransferForSale).not.toHaveBeenCalled();
+  });
+});
