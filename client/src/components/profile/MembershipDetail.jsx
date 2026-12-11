@@ -53,7 +53,6 @@ export default function MembershipDetail({ host, data, tier, tierSlug, services 
     </>
   ) : (
     <>
-      <BillingToggle view={view} onChange={setBilling} small label={`${tier.name} billing`} />
       {/* Always a monthly rate; yearly says how it is billed. */}
       <div className="ph-buy-price">
         <strong key={view.billing} className="mp-swap">{view.free ? 'Free' : formatInr(view.perMonth)}</strong>
@@ -62,7 +61,7 @@ export default function MembershipDetail({ host, data, tier, tierSlug, services 
       <p className="ph-buy-note">
         {view.free ? 'No card needed' : view.billing === 'yearly' ? `Billed yearly · ${view.label}` : 'Billed monthly'}
       </p>
-      <button type="button" className="ph-join" onClick={checkout}>{view.free ? 'Join for free' : 'Subscribe'}</button>
+      <button type="button" className="ph-join" onClick={checkout}>{view.free ? 'Join for free' : 'Subscribe It'}</button>
     </>
   );
   const seats = tier.seats || {};
@@ -91,6 +90,7 @@ export default function MembershipDetail({ host, data, tier, tierSlug, services 
               description={tier.description || program?.blurb}
               badges={badges}
               buy={buy}
+              buyTop={held ? null : <BillingToggle view={view} onChange={setBilling} small label={`${tier.name} billing`} />}
               crumb={crumb}
               headingId={`tier-${tier.id}-title`}
             />
