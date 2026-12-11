@@ -201,33 +201,74 @@ function statusPage({ db = true, uptimeSec = 0 } = {}) {
 }
 
 // ── API home page (served at `/` to browsers) ──────────────────────────────
-// The API host's front door (api.meeticulous.com). Honest: there is no public
-// API / key / docs yet, so this is a branded "engine room" landing, not a dev
-// portal. Terminal output + the shared crimson matrix-rain backdrop.
+// The API host's front door (api.meeticulous.com): interactive 3D isometric
+// Server Room with official Meeticulous mascots (Pal, Rupy, Ankur, Tara)
+// patrolling the live stack and reporting at the central brand computer.
+// Self-hosted JS (/assets/server-room.js) + inline CSS = 100% Helmet CSP safe.
 function apiHomePage() {
-  const screen =
-    wordmark() +
-    prompt('whoami') +
-    `<div class="out">→ <b>Meeticulous API</b> · the booking engine behind meeticulous.com</div>` +
-    prompt('status') +
-    `<div class="out">→ <span class="ok-t">● online</span>   region: singapore   0% commission booking</div>` +
-    `<div class="ln"><span class="pr">meeticulous@api <span class="path">~</span> %</span> <span class="cursor"></span></div>` +
-    `<h1>You found the <span class="accent">engine room.</span></h1>` +
-    `<p>This is the API host that powers bookings, payments and accounts. Nothing to see here — the app lives next door.</p>` +
-    `<div class="cta">` +
-      `<a class="btn primary" href="${SITE}">Open app ${ARROW}</a>` +
-      `<a class="btn ghost" href="/status">System status</a>` +
-      `<a class="btn ghost" href="${SUPPORT}">Support</a>` +
-    `</div>`;
-  return shell({ title: 'Meeticulous API', screen });
+  const favicon = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23960D32'/%3E%3Cpath d='M18 5 8 18h7l-1 9 10-13h-7l1-9z' fill='none' stroke='%23fff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E";
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0b0f1e">
+<title>Meeticulous API · Server Room</title>
+<link rel="icon" type="image/svg+xml" href="${favicon}">
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#0b0f1e;color:#f8fafc;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;-webkit-font-smoothing:antialiased;user-select:none}
+  canvas{display:block;width:100vw;height:100vh;touch-action:none}
+  #alertWrap{position:fixed;bottom:20px;left:20px;z-index:10;width:336px;max-width:calc(100vw - 40px);transition:opacity .2s ease}
+  #alertCard{position:relative;display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:16px;background:#16161b;border:1px solid rgba(255,255,255,.11);box-shadow:0 18px 42px -12px rgba(0,0,0,.85)}
+  #alertAvatar{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex:0 0 auto;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08)}
+  .alert-info{min-width:0;flex:1;padding-right:20px}
+  #alertTitle{font-size:13.5px;font-weight:600;color:#fff;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #alertDesc{font-size:12px;color:#a1a1aa;line-height:1.35;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .alert-links{display:flex;align-items:center;gap:10px;margin-top:6px;font-size:11px}
+  .alert-links a{color:#FF9FB0;text-decoration:none;font-weight:500}
+  .alert-links a:hover{color:#F6C35A;text-decoration:underline}
+  .alert-links span{color:#52525b}
+  #alertClose{position:absolute;top:12px;right:12px;background:transparent;border:0;color:#a1a1aa;cursor:pointer;padding:2px;line-height:0;transition:color .15s}
+  #alertClose:hover{color:#fff}
+  @keyframes toastIn{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+  .toast-enter{animation:toastIn 200ms cubic-bezier(.22,1,.36,1) forwards}
+  @media (prefers-reduced-motion:reduce){.toast-enter{animation:none}}
+</style>
+</head>
+<body>
+  <canvas id="room" aria-label="Meeticulous API 3D Server Room"></canvas>
+  <aside id="alertWrap" aria-live="polite">
+    <div id="alertCard">
+      <div id="alertAvatar" aria-hidden="true"></div>
+      <div class="alert-info">
+        <div id="alertTitle">Pal checked Database</div>
+        <div id="alertDesc">Primary DB ready · Auth &amp; bookings healthy</div>
+        <div class="alert-links">
+          <a href="${SITE}">Open app</a>
+          <span aria-hidden="true">·</span>
+          <a href="/status">System status</a>
+          <span aria-hidden="true">·</span>
+          <a href="${SUPPORT}">Support</a>
+        </div>
+      </div>
+      <button id="alertClose" type="button" aria-label="Dismiss alert">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+  </aside>
+  <script src="/assets/server-room.js" defer></script>
+</body>
+</html>`;
 }
 
 // Serve branded HTML only to browsers on non-API, non-ops paths. API clients,
-// /api/*, and machine endpoints (health/ready/metrics/robots) keep JSON/plain.
+// /api/*, /assets/*, and machine endpoints (health/ready/metrics/robots) keep JSON/plain.
 // req.accepts prefers 'json' for `Accept: */*` (curl/fetch), 'html' for browsers.
 function wantsBrandedHtml(req) {
   const p = (req && (req.path || req.url)) || '';
-  if (p.startsWith('/api')) return false;
+  if (p.startsWith('/api') || p.startsWith('/assets')) return false;
   if (['/health', '/ready', '/metrics', '/robots.txt'].includes(p)) return false;
   return typeof req.accepts === 'function' && req.accepts(['json', 'html']) === 'html';
 }

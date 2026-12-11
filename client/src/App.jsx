@@ -1,7 +1,8 @@
 import { Suspense, useState, useMemo, useEffect } from 'react';
 import { Routes, Route, useLocation, useParams, Navigate, Outlet } from 'react-router-dom';
 import ChromeContext from './context/ChromeContext';
-import toast, { Toaster } from 'react-hot-toast';
+import toast from 'react-hot-toast';
+import BrandToaster from './components/common/BrandToaster';
 import Navbar from './components/common/Navbar';
 import Footer from './components/common/Footer';
 import PageGuides, { GUIDES_IN_PAGE } from './components/common/PageGuides';
@@ -70,6 +71,7 @@ const HelpDocs       = lazy(() => import('./pages/HelpDocs'));
 const HelpDoc        = lazy(() => import('./pages/HelpDoc'));
 const Support        = lazy(() => import('./pages/Support'));
 const Contact        = lazy(() => import('./pages/Contact'));
+const ReportBug      = lazy(() => import('./pages/ReportBug'));
 const Privacy        = lazy(() => import('./pages/Privacy'));
 const Terms          = lazy(() => import('./pages/Terms'));
 const Refund         = lazy(() => import('./pages/Refund'));
@@ -168,6 +170,8 @@ const TierEditor    = lazy(() => import('./pages/catalog/TierEditor'));
 const MyMemberships = lazy(() => import('./pages/MyMemberships'));
 const MyCourses   = lazy(() => import('./pages/MyCourses'));
 const CoursePage  = lazy(() => import('./pages/CoursePage'));
+const CourseCheckout = lazy(() => import('./pages/CourseCheckout'));
+const CourseEnrolled = lazy(() => import('./pages/CourseEnrolled'));
 const HostCoupons = lazy(() => import('./pages/HostCoupons'));
 const Testimonials = lazy(() => import('./pages/Testimonials'));
 const UpgradePlan = lazy(() => import('./pages/UpgradePlan'));
@@ -701,7 +705,7 @@ function App() {
   // footer — CTA band + legal bar only, no link columns — so checkout stays focused.
   const isBookingPage = /^\/[^/]+\/booking\/[^/]+\/?$/.test(location.pathname);
 
-  const isProductPage = /^\/[^/]+\/products?\/[^/]+(?:\/checkout)?\/*$/i.test(location.pathname);
+  const isProductPage = /^\/[^/]+\/(?:products?|courses?)\/[^/]+(?:\/(?:checkout|enrolled))?\/*$/i.test(location.pathname);
   // Signed-in users get the footer on public pages too: every app shell
   // (/dashboard, /user, /admin, /vendor-register, community shell…) is already
   // covered by hideNavbar, so a session alone is no reason to drop it.
@@ -722,7 +726,7 @@ function App() {
     <ChromeContext.Provider value={chromeValue}>
       <ScrollToTop />
       <ForHeroFit />
-      <Toaster position="top-right" />
+      <BrandToaster />
       {/* Boundary wraps the whole chrome, not just <Routes>: a throw in Navbar,
           ConsentBanner or AnalyticsBridge is ABOVE the route content and would
           otherwise unmount the entire tree into a blank white screen. resetKey
@@ -1115,6 +1119,7 @@ function App() {
           <Route path="/support" element={<Support />} />
           <Route path="/contact" element={<Contact />} />
           <Route path="/get-in-touch" element={<Contact />} />
+          <Route path="/report-a-bug" element={<ReportBug />} />
           <Route path="/enterprise" element={<Enterprise />} />
           <Route path="/how-it-works" element={<HowItWorks />} />
           {/* Tithi's public profile (Chief of Staff) — linked from her community author chip. */}
@@ -1159,6 +1164,8 @@ function App() {
           <Route path="/:profileSlug/products/:productSlug" element={<ProductPurchase />} />
           <Route path="/:profileSlug/products/:productSlug/checkout" element={<ProductPurchase key="product-checkout" checkoutPage />} />
           <Route path="/:username/courses/:slug" element={<CoursePage />} />
+          <Route path="/:username/courses/:slug/checkout" element={<CourseCheckout />} />
+          <Route path="/:username/courses/:slug/enrolled" element={<CourseEnrolled />} />
           <Route path="/:profileSlug/product/:productSlug" element={<ProductPurchase />} />
           <Route path="/:username/course/:slug" element={<CoursePage />} />
           {/* Profile tabs — each its own URL on the same HostProfile (left card stays).

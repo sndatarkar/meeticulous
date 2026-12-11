@@ -16,6 +16,24 @@
 const FREE_RANK = 1;
 const PAID_BASE = 1000;
 
+// After a failed renewal a paid membership keeps access for this long past
+// current_period_end while Razorpay retries the charge; a successful retry
+// (subscription.charged) moves current_period_end forward and access never lapses.
+// Past it, access ends — decided at read time, so no sweep job is needed and a
+// late successful retry restores access by itself.
+const MEMBERSHIP_GRACE_DAYS = 3;
+const GRACE_MS = MEMBERSHIP_GRACE_DAYS * 24 * 3600 * 1000;
+
+/**
+ * Does a current (active|past_due) subscription row still grant access right now?
+ * Free rows carry no current_period_end and never lapse. A paid row lapses
+ * GRACE past its period end. Unparseable dates fail closed.
+ */
+function hasAccessNow(row, now = Date.now()) {
+  if (!row?.current_period_end) return true;
+  return Date.parse(row.current_period_end) + GRACE_MS > now;
+}
+
 /** Rank a tier row ({ type, price_inr }). Unknown/null -> public floor. */
 function tierRank(tier) {
   if (!tier) return 0;
@@ -57,12 +75,12 @@ async function maxTierRank(supabaseAdmin, { hostId, viewerId }) {
   if (!viewerId || !hostId) return 0;
   const { data, error } = await supabaseAdmin
     .from('community_membership_subscriptions')
-    .select('tier:community_membership_tiers(type,price_inr)')
+    .select('current_period_end, tier:community_membership_tiers(type,price_inr)')
     .eq('member_id', viewerId)
     .eq('host_id', hostId)
     .in('status', ['active', 'past_due']);
   if (error || !data?.length) return 0; // fail closed: no proof of entitlement -> public rank
-  return Math.max(0, ...data.map((r) => tierRank(r.tier)));
+  return Math.max(0, ...data.filter((r) => hasAccessNow(r)).map((r) => tierRank(r.tier)));
 }
 
 /**
@@ -87,4 +105,4 @@ function postToTeaser(item, { requiredTier = null, teaserLine = null } = {}) {
   };
 }
 
-module.exports = { tierRank, requiredRank, isUnlocked, maxTierRank, postToTeaser, FREE_RANK, PAID_BASE };
+module.exports = { hasAccessNow, MEMBERSHIP_GRACE_DAYS, tierRank, requiredRank, isUnlocked, maxTierRank, postToTeaser, FREE_RANK, PAID_BASE };

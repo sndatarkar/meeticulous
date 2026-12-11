@@ -1,4 +1,6 @@
 const { supabaseAdmin } = require('../config/supabase');
+const { fetchAll } = require('../lib/fetchAll');
+const { realRows } = require('../lib/demoPayment');
 const { safeError } = require('../utils/httpError');
 const { audit } = require('../services/auditService');
 const { sanitizeLikeTerm, isUuid } = require('../utils/searchSanitize');
@@ -39,15 +41,18 @@ const getStats = async (req, res) => {
     // summed b.platform_fee_amount from a query that only selected services(price),
     // so platform revenue always read ₹0. Platform revenue = platform fee + commission
     // collected on paid bookings (GST is a pass-through liability, not revenue).
-    let bookingsRes = await supabaseAdmin
+    // Every row (paged past the 1,000-row cap), seeded demo rows excluded.
+    let bookingsRes = await fetchAll(() => supabaseAdmin
       .from('bookings')
-      .select('id, payment_status, status, platform_fee_amount, commission_applied, commission_gst, vendor_amount, guest_id, guest_email, guest_phone', { count: 'exact' });
+      .select('id, payment_status, status, platform_fee_amount, commission_applied, commission_gst, vendor_amount, guest_id, guest_email, guest_phone, razorpay_payment_id')
+      .order('id'));
 
     if (bookingsRes.error && /Could not find the|column.*does not exist/i.test(bookingsRes.error.message)) {
       // Pre-v1.7 DB without commission_applied — fall back to the fee column only.
-      bookingsRes = await supabaseAdmin
+      bookingsRes = await fetchAll(() => supabaseAdmin
         .from('bookings')
-        .select('id, payment_status, status, platform_fee_amount, vendor_amount, guest_id, guest_email, guest_phone', { count: 'exact' });
+        .select('id, payment_status, status, platform_fee_amount, vendor_amount, guest_id, guest_email, guest_phone, razorpay_payment_id')
+        .order('id'));
     }
 
     const [usersRes, vendorsRes, servicesRes] = await Promise.all([
@@ -56,7 +61,7 @@ const getStats = async (req, res) => {
       supabaseAdmin.from('services').select('id', { count: 'exact', head: true }),
     ]);
 
-    const allBookings = bookingsRes.data || [];
+    const allBookings = realRows(bookingsRes.data);
     const paid = allBookings.filter(b => b.payment_status === 'paid');
     const revenue = paid.reduce((s, b) => s + platformNetFromBooking(b), 0);
     // GMV = full amount guests paid (host cut + platform fee + commission). Drives
@@ -108,7 +113,7 @@ const getStats = async (req, res) => {
     res.json({
       users: usersRes.count || 0,
       vendors: vendorsRes.count || 0,
-      bookings: bookingsRes.count || 0,
+      bookings: allBookings.length,
       services: servicesRes.count || 0,
       revenue,
       gmv,
@@ -740,18 +745,18 @@ const getProviderPlanAnalytics = async (req, res) => {
 
     // ── Earning from their bookings: platform net take, grouped by host plan ──
     const filterPaid = (q) => (since ? q.gte('paid_at', since) : q);
-    let bookingsRes = await filterPaid(supabaseAdmin
+    let bookingsRes = await fetchAll(() => filterPaid(supabaseAdmin
       .from('bookings')
-      .select('host_id, payment_status, commission_applied, commission_gst, platform_fee_amount')
-      .eq('payment_status', 'paid'));
+      .select('host_id, payment_status, commission_applied, commission_gst, platform_fee_amount, guest_email, razorpay_payment_id')
+      .eq('payment_status', 'paid')).order('id'));
     if (bookingsRes.error && /Could not find the|column.*does not exist/i.test(bookingsRes.error.message)) {
-      bookingsRes = await filterPaid(supabaseAdmin
+      bookingsRes = await fetchAll(() => filterPaid(supabaseAdmin
         .from('bookings')
-        .select('host_id, payment_status, platform_fee_amount')
-        .eq('payment_status', 'paid'));
+        .select('host_id, payment_status, platform_fee_amount, guest_email, razorpay_payment_id')
+        .eq('payment_status', 'paid')).order('id'));
     }
     const bookingEarnings = Object.fromEntries([planService.FREE_PLAN, ...paidSlugs].map((s) => [s, 0]));
-    (bookingsRes.data || []).forEach((b) => {
+    realRows(bookingsRes.data).forEach((b) => {
       const slug = hostPlan[b.host_id] || planService.FREE_PLAN;
       if (bookingEarnings[slug] == null) bookingEarnings[slug] = 0;
       bookingEarnings[slug] += platformNetFromBooking(b);
@@ -773,19 +778,21 @@ const getProviderPlanAnalytics = async (req, res) => {
 // ══════════════════════════════════════
 const getRevenueTrend = async (req, res) => {
   try {
-    let bkRes = await supabaseAdmin
+    let bkRes = await fetchAll(() => supabaseAdmin
       .from('bookings')
-      .select('paid_at, platform_fee_amount, commission_applied, platform_fee_gst, commission_gst')
+      .select('paid_at, platform_fee_amount, commission_applied, platform_fee_gst, commission_gst, guest_email, razorpay_payment_id')
       .eq('payment_status', 'paid')
-      .not('paid_at', 'is', null);
+      .not('paid_at', 'is', null)
+      .order('id'));
     if (bkRes.error && /Could not find the|column.*does not exist/i.test(bkRes.error.message)) {
-      bkRes = await supabaseAdmin
+      bkRes = await fetchAll(() => supabaseAdmin
         .from('bookings')
-        .select('paid_at, platform_fee_amount')
+        .select('paid_at, platform_fee_amount, guest_email, razorpay_payment_id')
         .eq('payment_status', 'paid')
-        .not('paid_at', 'is', null);
+        .not('paid_at', 'is', null)
+        .order('id'));
     }
-    const bookings = bkRes.data || [];
+    const bookings = realRows(bkRes.data);
 
     const { data: subs } = await supabaseAdmin
       .from('subscription_payments')
@@ -883,17 +890,17 @@ const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
 const getRevenueBreakdown = async (req, res) => {
   try {
     // Booking money + tax snapshot columns. Fall back if GST columns predate v2.8.
-    let bookingsRes = await supabaseAdmin.from('bookings').select(
-      'host_id, guest_id, guest_email, guest_phone, payment_status, status, ' +
+    let bookingsRes = await fetchAll(() => supabaseAdmin.from('bookings').select(
+      'host_id, guest_id, guest_email, guest_phone, payment_status, status, razorpay_payment_id, ' +
       'platform_fee_amount, commission_applied, platform_fee_gst, commission_gst, paid_at, created_at'
-    );
+    ).order('id'));
     if (bookingsRes.error && /Could not find the|column.*does not exist/i.test(bookingsRes.error.message)) {
-      bookingsRes = await supabaseAdmin.from('bookings').select(
-        'host_id, guest_id, guest_email, guest_phone, payment_status, status, ' +
+      bookingsRes = await fetchAll(() => supabaseAdmin.from('bookings').select(
+        'host_id, guest_id, guest_email, guest_phone, payment_status, status, razorpay_payment_id, ' +
         'platform_fee_amount, commission_applied, paid_at, created_at'
-      );
+      ).order('id'));
     }
-    const bookings = bookingsRes.data || [];
+    const bookings = realRows(bookingsRes.data);
 
     const { data: subs } = await supabaseAdmin
       .from('subscription_payments')
@@ -996,13 +1003,13 @@ const getProviderOverview = async (req, res) => {
     const { data: hosts } = await supabaseAdmin
       .from('profiles').select('id, plan, is_verified, is_banned, created_at').eq('role', 'host');
 
-    let bkRes = await supabaseAdmin.from('bookings').select(
-      'host_id, status, payment_status, scheduled_at, created_at, paid_at, vendor_amount, platform_fee_amount, commission_applied, commission_gst');
+    let bkRes = await fetchAll(() => supabaseAdmin.from('bookings').select(
+      'host_id, status, payment_status, scheduled_at, created_at, paid_at, vendor_amount, platform_fee_amount, commission_applied, commission_gst, guest_email, razorpay_payment_id').order('id'));
     if (bkRes.error && /Could not find the|column.*does not exist/i.test(bkRes.error.message)) {
-      bkRes = await supabaseAdmin.from('bookings').select(
-        'host_id, status, payment_status, scheduled_at, created_at, paid_at, vendor_amount, platform_fee_amount');
+      bkRes = await fetchAll(() => supabaseAdmin.from('bookings').select(
+        'host_id, status, payment_status, scheduled_at, created_at, paid_at, vendor_amount, platform_fee_amount, guest_email, razorpay_payment_id').order('id'));
     }
-    const bookings = bkRes.data || [];
+    const bookings = realRows(bkRes.data);
 
     const { data: subs } = await supabaseAdmin
       .from('subscription_payments')

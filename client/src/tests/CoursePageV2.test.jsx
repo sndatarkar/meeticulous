@@ -1,0 +1,238 @@
+/**
+ * Course page v2 (service-detail shell): learner proof, no ratings, Enroll → checkout,
+ * preview only for is_preview lessons, delivery-mode strip, no emoji anywhere.
+ */
+import { render, screen, waitFor, fireEvent, act, within } from '@testing-library/react';
+import { vi } from 'vitest';
+import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
+
+vi.mock('../services/api', () => ({
+  getCoursePublic: vi.fn(),
+  getCourseContent: vi.fn().mockRejectedValue(new Error('not owned')),
+  getHostCourses: vi.fn().mockResolvedValue({ data: [] }),
+  resolveUsername: vi.fn().mockResolvedValue({ data: { found: true, current: 'jane' } }),
+}));
+const auth = vi.hoisted(() => ({ user: null }));
+vi.mock('../context/AuthContext', () => ({ useAuth: () => ({ user: auth.user }) }));
+
+import { getCoursePublic, getCourseContent } from '../services/api';
+import CoursePage from '../pages/CoursePage';
+
+const HOST = { name: 'Jane Doe', username: 'jane', profession: 'Designer', is_verified: true, bio: 'I teach UX.' };
+const course = (over = {}) => ({
+  id: 'c1', slug: 'ux-101', title: 'UX 101', price: 999, total: 999, lesson_count: 2, purchase_count: 0,
+  description: 'Learn UX basics.\n\nSecond paragraph.', delivery_mode: 'watch',
+  updated_at: '2026-12-01T09:00:00Z', created_at: '2026-11-01T09:00:00Z',
+  course_lessons: [{ id: 'a', title: 'One', is_preview: false }, { id: 'b', title: 'Two', is_preview: false }],
+  profiles: HOST, ...over,
+});
+
+const Where = () => { const l = useLocation(); return <div data-testid="where">{l.pathname}</div>; };
+const renderAt = (data) => {
+  getCoursePublic.mockResolvedValue({ data });
+  return render(
+    <MemoryRouter initialEntries={['/jane/courses/ux-101']}>
+      <Routes>
+        <Route path="/:username/courses/:slug" element={<><CoursePage /><Where /></>} />
+        <Route path="/:username/courses/:slug/checkout" element={<Where />} />
+      </Routes>
+    </MemoryRouter>,
+  );
+};
+const ready = () => waitFor(() => expect(screen.getByRole('heading', { level: 1, name: 'UX 101' })).toBeTruthy());
+
+beforeEach(() => {
+  vi.clearAllMocks();
+  auth.user = null;
+  getCourseContent.mockRejectedValue(new Error('not owned'));
+});
+afterEach(() => vi.unstubAllGlobals());
+
+test('shows "New" under 10 learners and "64 learners" at 64', async () => {
+  const { unmount } = renderAt(course({ purchase_count: 9 }));
+  await ready();
+  expect(screen.getByTestId('cd-learners').textContent).toBe('New');
+  expect(screen.getByTestId('cd-learners').textContent).not.toMatch(/9/);
+  unmount();
+  renderAt(course({ purchase_count: 64 }));
+  await ready();
+  expect(screen.getByTestId('cd-learners').textContent).toMatch(/64\s+learners/);
+});
+
+test('ratings cell reads "0.0/5" over "No ratings yet", no other rating number', async () => {
+  const { container } = renderAt(course({ purchase_count: 64 }));
+  await ready();
+  const strip = container.querySelector('.cd-strip');
+  expect(within(strip).getByText('No ratings yet')).toBeTruthy();
+  expect(within(strip).getByText('0.0/5')).toBeTruthy();
+  expect(container.querySelector('.cd-slim-pill').textContent).toBe('New course');
+  expect(document.body.textContent.replaceAll('0.0/5', '')).not.toMatch(/\b[0-5]\.\d\b/);
+  expect(document.body.textContent).not.toMatch(/rating(s)? \(/i);
+});
+
+test('price block: no fee note; compare price struck through with a floored percent chip', async () => {
+  const { unmount, container } = renderAt(course({ compare_price: 1499 }));
+  await ready();
+  expect(document.body.textContent).not.toMatch(/No platform fee added/);
+  const was = container.querySelector('.cd-card s');
+  expect(was.textContent).toBe('₹1,499');
+  // (1499 - 999) / 1499 = 33.36% → floored, never overstated
+  expect(container.querySelector('.cd-card .cd-price-off').textContent).toBe('33% off');
+  unmount();
+  const r = renderAt(course());
+  await ready();
+  expect(r.container.querySelector('s')).toBeNull();
+  expect(r.container.querySelector('.cd-price-off')).toBeNull();
+});
+
+test('nav pills and sections share one order; access steps are an ordered list', async () => {
+  const { container } = renderAt(course());
+  await ready();
+  const pills = [...container.querySelectorAll('.sd-section-nav a')].map((a) => a.getAttribute('href').slice(1));
+  const secs = [...container.querySelectorAll('[data-cd-section]')].map((s) => s.id);
+  expect(pills).toEqual(['content', 'learn', 'access', 'host', 'faq']);
+  expect(secs).toEqual(pills);
+  expect(container.querySelector('#access ol.cd-steps li')).toBeTruthy();
+});
+
+test('clicking a pill keeps it active and centres it in the pill row', async () => {
+  window.scrollTo = vi.fn();
+  const rowScroll = vi.fn();
+  const { container } = renderAt(course());
+  await ready();
+  const nav = container.querySelector('.sd-section-nav');
+  nav.scrollTo = rowScroll;
+  const pill = container.querySelector('.sd-section-nav a[href="#faq"]');
+  fireEvent.click(pill);
+  expect(pill.getAttribute('aria-current')).toBe('true');
+  expect(window.scrollTo).toHaveBeenCalled();
+  await waitFor(() => expect(rowScroll).toHaveBeenCalledWith(expect.objectContaining({ left: expect.any(Number) })));
+});
+
+test('host section uses the service-page host card with course facts', async () => {
+  const { container } = renderAt(course());
+  await ready();
+  const card = container.querySelector('#host .sd-host-card');
+  expect(card.textContent).toMatch(/Jane Doe/);
+  expect(card.textContent).toMatch(/2 parts/);
+  expect(card.textContent).toMatch(/Watch on Meeticulous/);
+  expect(card.querySelector('[aria-label="Verified host"]')).toBeTruthy();
+});
+
+test('Enroll now goes to /jane/courses/ux-101/checkout', async () => {
+  renderAt(course());
+  await ready();
+  fireEvent.click(screen.getAllByRole('button', { name: 'Enroll now' })[0]);
+  await waitFor(() => expect(screen.getByTestId('where').textContent).toBe('/jane/courses/ux-101/checkout'));
+});
+
+test('preview button only when a lesson is_preview', async () => {
+  const { unmount } = renderAt(course());
+  await ready();
+  expect(screen.queryByRole('button', { name: /preview/i })).toBeNull();
+  expect(screen.getAllByRole('img', { name: 'Unlocks after enrolling' })).toHaveLength(2);
+  unmount();
+  renderAt(course({ course_lessons: [{ id: 'a', title: 'One', is_preview: true, video_url: 'https://player.example/a' }, { id: 'b', title: 'Two', is_preview: false }] }));
+  await ready();
+  expect(screen.getAllByRole('button', { name: /Preview this course/ }).length).toBeGreaterThan(0);
+  expect(screen.getAllByRole('button', { name: 'Watch the free preview' }).length).toBeGreaterThan(0);
+  fireEvent.click(screen.getByRole('button', { name: 'Preview: One' }));
+  const frame = await screen.findByTitle('One');
+  expect(frame.getAttribute('src')).toBe('https://player.example/a');
+  expect(screen.getAllByRole('img', { name: 'Unlocks after enrolling' })).toHaveLength(1);
+});
+
+test('online mode shows "Drive access" strip', async () => {
+  renderAt(course({ delivery_mode: 'online' }));
+  await ready();
+  expect(screen.getByText('Drive access')).toBeTruthy();
+  expect(screen.getByText(/Shared with the Google email you give at checkout/)).toBeTruthy();
+  expect(screen.getAllByText('Folder shared to your Google account').length).toBeGreaterThan(0);
+  expect(screen.queryByText('Watch here')).toBeNull();
+});
+
+test('no element text contains an emoji', async () => {
+  renderAt(course({ course_lessons: [{ id: 'a', title: 'One', is_preview: true, video_url: 'https://p/a' }] }));
+  await ready();
+  expect(document.body.textContent).not.toMatch(/\p{Extended_Pictographic}/u);
+});
+
+test('signed-in guest: the bottom bar hides once the inline mobile card is on screen', async () => {
+  auth.user = { id: 'u1' };
+  const observers = [];
+  vi.stubGlobal('IntersectionObserver', class {
+    constructor(cb) { this.cb = cb; this.els = []; observers.push(this); }
+    observe(el) { this.els.push(el); }
+    disconnect() {}
+  });
+  const { container } = renderAt(course());
+  await ready();
+  const card = container.querySelector('.cd-mobile-card');
+  const obs = observers.find((o) => o.els.includes(card));
+  expect(obs).toBeTruthy();
+  act(() => obs.cb([{ isIntersecting: true, target: card }]));
+  expect(container.querySelector('.sd-floating-bar').className).toMatch(/is-hidden/);
+});
+
+test('mobile end card: full buy card after the last section, Enroll links to checkout', async () => {
+  const { container } = renderAt(course({ compare_price: 1499 }));
+  await ready();
+  const end = container.querySelector('.cd-end');
+  expect(end).toBeTruthy();
+  expect(end.className).toMatch(/lg:hidden/);
+  expect(end.compareDocumentPosition(container.querySelector('.cd-main'))).toBe(Node.DOCUMENT_POSITION_PRECEDING);
+  expect(end.textContent).toMatch(/₹999/);
+  expect(end.textContent).toMatch(/33% off/);
+  expect(end.querySelector('[aria-label="Copy link"]')).toBeNull(); // no share row on phones
+  expect(end.querySelectorAll('.sd-trust-list li').length).toBe(3);
+  expect(end.textContent).toMatch(/0\.0\/5/);
+  expect(end.textContent).toMatch(/Updated/);
+  expect(end.textContent).toMatch(/\d+ parts?/);
+  expect(end.querySelector('.cd-end-host a').getAttribute('href')).toBe('/jane');
+  // price + Enroll sit together in the bottom group, after the trust list
+  const buyGroup = end.querySelector('.cd-end-buy');
+  expect(buyGroup.textContent).toMatch(/₹999/);
+  expect(end.querySelector('.sd-trust-list').compareDocumentPosition(buyGroup)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+  fireEvent.click(end.querySelector('.cd-ctas button'));
+  expect(screen.getByTestId('where').textContent).toBe('/jane/courses/ux-101/checkout');
+});
+
+test('trust strip content is unchanged: mode, line, rating, learners', async () => {
+  const { container } = renderAt(course());
+  await ready();
+  const strip = container.querySelector('.cd-strip');
+  expect(strip.textContent).toMatch(/Watch here/);
+  expect(strip.textContent).toMatch(/Every part plays on this page/);
+  expect(strip.textContent).toMatch(/0\.0\/5/);
+  expect(strip.textContent).toMatch(/No ratings yet/);
+  expect(strip.textContent).toMatch(/New/);
+});
+
+describe('online course, owned', () => {
+  const owned = (google_email) => getCourseContent.mockResolvedValue({ data: {
+    id: 'c1', title: 'UX 101', delivery_mode: 'online', access_url: 'https://drive.example/f', google_email,
+    course_lessons: [{ id: 'a', title: 'One' }],
+  } });
+
+  test('the host sees the buyer note, decided by host_id', async () => {
+    auth.user = { id: 'h1' };
+    owned(null);
+    renderAt(course({ delivery_mode: 'online', host_id: 'h1' }));
+    expect((await screen.findAllByText('Buyers get this link after paying')).length).toBeGreaterThan(0);
+  });
+
+  test('a buyer without a stored Google email gets the neutral line', async () => {
+    auth.user = { id: 'u2' };
+    owned(null);
+    renderAt(course({ delivery_mode: 'online', host_id: 'h1' }));
+    expect((await screen.findAllByText('Your host shares the folder with the Google email you gave at checkout.')).length).toBeGreaterThan(0);
+    expect(screen.queryByText('Buyers get this link after paying')).toBeNull();
+  });
+
+  test('a buyer with an email sees it', async () => {
+    auth.user = { id: 'u2' };
+    owned('g@example.com');
+    renderAt(course({ delivery_mode: 'online', host_id: 'h1' }));
+    expect((await screen.findAllByText('Shared with g@example.com')).length).toBeGreaterThan(0);
+  });
+});

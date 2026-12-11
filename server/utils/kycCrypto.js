@@ -35,7 +35,17 @@ if (!process.env.KYC_ENCRYPTION_KEY && process.env.NODE_ENV !== 'test') {
 
 // 32 bytes for AES-256, deterministically derived so the same secret always
 // yields the same key (required to decrypt previously-stored rows).
-const KEY = crypto.scryptSync(KEY_SOURCE, 'kyc-pii-v1', 32);
+const deriveKey = (source) => crypto.scryptSync(source, 'kyc-pii-v1', 32);
+const KEY = deriveKey(KEY_SOURCE);
+
+// Rows written before KYC_ENCRYPTION_KEY was set were encrypted under the
+// SUPER_ADMIN_JWT_SECRET fallback. Keep that key for READS only, so setting a
+// dedicated KYC_ENCRYPTION_KEY never orphans existing PAN/Aadhaar/bank rows.
+// New writes always use KEY. Drop this once every legacy row is re-encrypted.
+const LEGACY_KEY = process.env.KYC_ENCRYPTION_KEY && process.env.SUPER_ADMIN_JWT_SECRET
+  && process.env.KYC_ENCRYPTION_KEY !== process.env.SUPER_ADMIN_JWT_SECRET
+  ? deriveKey(process.env.SUPER_ADMIN_JWT_SECRET)
+  : null;
 
 function encrypt(plain) {
   if (plain == null || plain === '') return null;
@@ -46,16 +56,21 @@ function encrypt(plain) {
   return `${iv.toString('base64')}:${tag.toString('base64')}:${enc.toString('base64')}`;
 }
 
-function decrypt(blob) {
-  if (!blob) return null;
+function decryptWith(key, blob) {
   try {
     const [iv, tag, data] = blob.split(':');
-    const decipher = crypto.createDecipheriv('aes-256-gcm', KEY, Buffer.from(iv, 'base64'));
+    const decipher = crypto.createDecipheriv('aes-256-gcm', key, Buffer.from(iv, 'base64'));
     decipher.setAuthTag(Buffer.from(tag, 'base64'));
     return Buffer.concat([decipher.update(Buffer.from(data, 'base64')), decipher.final()]).toString('utf8');
   } catch (_) {
-    return null; // corrupt/tampered/blank
+    return null; // corrupt/tampered/blank, or encrypted under another key
   }
+}
+
+function decrypt(blob) {
+  if (!blob) return null;
+  const v = decryptWith(KEY, blob);
+  return v != null || !LEGACY_KEY ? v : decryptWith(LEGACY_KEY, blob);
 }
 
 // ── Masking (for display) ────────────────────────────────────────────────────

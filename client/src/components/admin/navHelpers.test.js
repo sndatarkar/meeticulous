@@ -64,7 +64,7 @@ describe('resolveChain', () => {
     expect(area('/admin/sales/leads')).toBe('sales');         // Sales is its own area
     expect(area('/admin/campaigns')).toBe('marketing');       // Marketing is its own area
     expect(area('/admin/marketing/sequences')).toBe('marketing');
-    expect(area('/admin/content/blogs')).toBe('content');     // Create → Content
+    expect(area('/admin/content/testimonials')).toBe('content'); // Create → Content (blog stub hidden from nav)
     expect(area('/admin/platform/appearance')).toBe('system');
     expect(area('/admin/seo/services')).toBe('seo');
   });
