@@ -12,7 +12,9 @@ import { useAuth } from '../../context/AuthContext';
 import { toastError } from '../../utils/toastError';
 import { startMembershipJoin } from '../../utils/membershipCheckout';
 import { billingView, nextRenewal, normBilling } from '../../utils/membershipPricing';
-import { BillingToggle, MemberPass } from './MembershipUi';
+import { BillingToggle } from './MembershipUi';
+import MemberPass from '../membership/MemberPass';
+import { passView } from '../../utils/memberPass';
 
 const isPhone = (v) => String(v || '').replace(/\D/g, '').length >= 10;
 const fmtDate = (d) => d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
@@ -120,7 +122,15 @@ export default function MembershipCheckout({ host, data, tier, tierSlug, onReloa
       <div className="mp-checkout">
         {/* ── Summary ── */}
         <section className="mp-panel flex flex-col gap-5" aria-label="Order summary">
-          <MemberPass mini tierName={tier.name} host={{ name: host.name, avatar_url: host.profile_image }} active={step === 'done'} />
+          <MemberPass
+            tilt={false}
+            view={passView({
+              tier, program, host: { name: host.name, username: host.username, avatar_url: host.profile_image || null },
+              // Just paid: show the pass as active; numbers arrive with the next reload.
+              membership: step === 'done' ? { status: 'active', billing_cadence: view.billing === 'yearly' ? 'annual' : 'monthly' } : null,
+              billing: view.billing,
+            })}
+          />
           {step !== 'done' && !held && (
             <BillingToggle view={view} onChange={setBilling} label="Billing cycle" />
           )}

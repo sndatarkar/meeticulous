@@ -7,7 +7,11 @@ import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import toast from 'react-hot-toast';
 import { startMembershipJoin } from '../../utils/membershipCheckout';
 import { billingView } from '../../utils/membershipPricing';
-import { BillingToggle, PerkList, billingNote, tierTone } from './MembershipUi';
+import { ArrowRight, ChevronDown } from 'lucide-react';
+import { BillingToggle, PerkList, billingNote } from './MembershipUi';
+import PassArt from '../membership/PassArt';
+import { passStyleFor } from '../../utils/passStyles';
+import '../../styles/pass-tokens.css';
 import { useAuth } from '../../context/AuthContext';
 import FaqAccordion from '../FaqAccordion';
 import MembershipJoinSheet from './MembershipJoinSheet';
@@ -282,6 +286,7 @@ export const ProfileMembership = ({ data, onReload }) => {
   // Tier whose quick-join sheet is open (guest, or a ?join= deep link from Community).
   const [sheetTier, setSheetTier] = useState(null);
   const [billingById, setBillingById] = useState({});
+  const [openId, setOpenId] = useState(null); // tier whose Details drawer is open
   const [searchParams, setSearchParams] = useSearchParams();
   const { program, tiers = [], posts = [], viewer_membership: mine } = data;
   // #<tier-slug> anchors — the membership JSON-LD addresses each tier by them,
@@ -416,26 +421,52 @@ export const ProfileMembership = ({ data, onReload }) => {
           const price = view.free ? 0 : Number(t.price_inr) || 0;
           const isUpgrade = !!mine && !current && price > heldPrice;
           const isDowngrade = !!mine && !current && price <= heldPrice;
-          const tone = tierTone(tiers, t);
-          const onBrand = tone === 'maroon';
+          // The card face is the tier's pass colourway in the host's one family.
+          const styleKey = passStyleFor(program?.pass_family, t.pass_colourway, i);
+          const [fam, cw] = styleKey.split('-');
+          const seats = t.seats || {};
+          const full = !!seats.full && !current;
+          const open = openId === t.id;
+          const drawerId = `tier-drawer-${t.id}`;
           const detailHref = `${base}/${anchors[i]}${view.billing === 'yearly' ? '?billing=yearly' : ''}`;
           const checkoutHref = `${base}/${anchors[i]}/checkout?billing=${view.billing}`;
+          const detailsBtn = (
+            <button
+              type="button"
+              className="mp-btn mp-btn--pass-sec"
+              aria-expanded={open}
+              aria-controls={drawerId}
+              onClick={() => setOpenId(open ? null : t.id)}
+            >
+              Details <ChevronDown size={16} className={`mp-chev ${open ? 'is-open' : ''}`} aria-hidden="true" />
+            </button>
+          );
 
           return (
             <Fragment key={t.id}>
               {/* Scroll target for the lip + the JSON-LD #anchor (cards themselves are sticky). */}
               <div id={anchors[i]} style={{ scrollMarginTop: `calc(var(--mp-top) + ${i} * var(--mp-lip))` }} />
-              <article className={`mp-card mp-card--${tone}`} style={{ '--i': i }} aria-label={`${t.name} membership`}>
-                {/* Clicking a stacked lip brings its card back (a mouse shortcut; the
+              <article
+                className={`mp-card mp-card--pass mp-card--${fam}`}
+                data-pass={styleKey}
+                style={{ '--i': i }}
+                aria-label={`${t.name} membership`}
+              >
+                {/* The pass banner is the lip: it stays visible when the next card stacks
+                    over this one. Clicking it brings the card back (mouse shortcut; the
                     card's own controls stay in the normal tab order). */}
                 <div className="mp-lip" onClick={() => showCard(i)}>
+                  <span className="mp-lip-art" aria-hidden="true"><PassArt family={fam} colourway={cw} /></span>
+                  {fam === 'mascot' && <img className="mp-lip-mascot" src={`/about/mascot-${cw}.png`} alt="" loading="lazy" decoding="async" />}
                   <h3 className="mp-lip-name">
-                    {current && <span className="mp-dot" aria-label="Your plan" />}
+                    {current && <span className="mp-dot" aria-hidden="true" />}
                     <span>{t.name}</span>
                     {current && <span className="mp-tag">Your plan</span>}
+                    {!current && t.badge && <span className="mp-tag">{t.badge}</span>}
+                    {!current && seats.showLeft && <span className="mp-tag">{seats.left} of {t.max_members} left</span>}
+                    {full && <span className="mp-tag">Full</span>}
                   </h3>
-                  {/* The price lives in the lip, so a stacked card still shows it. */}
-                  <div className="mp-price mp-lip-price-lg">
+                  <div className="mp-lip-price">
                     <strong key={view.billing} className="mp-swap">{view.free ? 'Free' : view.label}</strong>
                     <span>{view.unit}</span>
                   </div>
@@ -443,6 +474,15 @@ export const ProfileMembership = ({ data, onReload }) => {
 
                 <div className="mp-body">
                   <div>
+                    {/* Phones: the lip only has room for name + price, so tags move here. */}
+                    {(current || t.badge || seats.showLeft || full) && (
+                      <div className="mp-tags-sm">
+                        {current && <span className="mp-tag">Your plan</span>}
+                        {!current && t.badge && <span className="mp-tag">{t.badge}</span>}
+                        {!current && seats.showLeft && <span className="mp-tag">{seats.left} of {t.max_members} left</span>}
+                        {full && <span className="mp-tag">Full</span>}
+                      </div>
+                    )}
                     {t.description && <p className="mp-desc">{t.description}</p>}
                     <PerkList perks={t.perks || []} />
                     {!t.description && !(t.perks || []).length && (
@@ -452,50 +492,66 @@ export const ProfileMembership = ({ data, onReload }) => {
 
                   <div className="mp-side">
                     <div className="mp-side-billing">
-                      <BillingToggle view={view} onChange={setBilling} onBrand={onBrand} small label={`${t.name} billing`} />
+                      <BillingToggle view={view} onChange={setBilling} small label={`${t.name} billing`} />
                       <p className="mp-note">{billingNote(view)}</p>
                     </div>
                     {current ? (
-                      <div className="mp-actions">
-                        <Link to={`${base}/${anchors[i]}`} className={`mp-btn ${onBrand ? 'mp-btn--onbrand' : ''}`}>Open your pass</Link>
-                      </div>
+                      <>
+                        {mine.status === 'past_due' && (
+                          <p className="mp-note"><b>Payment due.</b> Update it from Your memberships to keep access.</p>
+                        )}
+                        {mine.cancel_at_period_end && mine.current_period_end && (
+                          <p className="mp-note">Cancels on {new Date(mine.current_period_end).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}.</p>
+                        )}
+                        <div className="mp-actions">
+                          {detailsBtn}
+                          <Link to={`${base}/${anchors[i]}`} className="mp-btn mp-btn--pass">Open your pass</Link>
+                        </div>
+                      </>
                     ) : isDowngrade ? (
                       <>
                         <p className="mp-note">
                           Cancel your current tier to move here — it stays active until the period you have paid for ends.
                         </p>
-                        <div className="mp-actions">
-                          <Link to={detailHref} className={`mp-btn ${onBrand ? 'mp-btn--onbrand-outline' : 'mp-btn--outline'}`}>Details</Link>
-                        </div>
+                        <div className="mp-actions">{detailsBtn}</div>
                       </>
                     ) : (
                       <div className="mp-actions">
-                        <Link to={detailHref} className={`mp-btn ${onBrand ? 'mp-btn--onbrand-outline' : 'mp-btn--outline'}`}>
-                          Details
-                        </Link>
-                        {view.free ? (
+                        {detailsBtn}
+                        {full ? (
+                          <button type="button" disabled className="mp-btn mp-btn--pass">Full</button>
+                        ) : view.free ? (
                           <button
                             type="button"
                             onClick={() => join(t)}
                             disabled={joining === t.id}
-                            className={`mp-btn ${onBrand ? 'mp-btn--onbrand' : ''}`}
+                            className="mp-btn mp-btn--pass"
                           >
                             {joining === t.id ? 'Joining…' : 'Join Free'}
                           </button>
                         ) : (
-                          <button
-                            type="button"
-                            onClick={() => navigate(checkoutHref)}
-                            className={`mp-btn ${onBrand ? 'mp-btn--onbrand' : ''}`}
-                          >
+                          <button type="button" onClick={() => navigate(checkoutHref)} className="mp-btn mp-btn--pass">
                             {isUpgrade ? 'Upgrade' : t.name.length <= 14 ? `Join ${t.name}` : 'Join now'}
                           </button>
                         )}
                       </div>
                     )}
-                    {isUpgrade && (
+                    {isUpgrade && !full && (
                       <p className="mp-note">You pay the difference for the days left on your current tier.</p>
                     )}
+                    {full && <p className="mp-note">Every seat is taken. Check back when a member leaves.</p>}
+                  </div>
+                </div>
+
+                {/* Details drawer: the longer story + the way to the tier's own page. */}
+                <div id={drawerId} className="mp-drawer" hidden={!open}>
+                  <p className="mp-drawer-copy">
+                    <b>Included with {t.name}:</b>{' '}
+                    {t.description || program?.blurb || `Member updates from ${data.host?.name || 'the host'}, and your ${t.name} member pass.`}
+                  </p>
+                  <div className="mp-drawer-foot">
+                    <span className="mp-tag">Unlocks your {t.name} member pass</span>
+                    <Link to={detailHref} className="mp-drawer-link">Full page <ArrowRight size={14} aria-hidden="true" /></Link>
                   </div>
                 </div>
               </article>

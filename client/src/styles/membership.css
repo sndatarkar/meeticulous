@@ -333,3 +333,74 @@
    label sits at the bottom, like a wallet's printed name. */
 .mp-pouch { display: flex; flex-direction: column; }
 .mp-pouch-stitch { flex: 1; align-items: flex-end; align-content: flex-end; }
+
+/* ── Pass-faced tier cards (Member Pass rollout, 2026-12-11) ─────────────────
+   The card takes the tier's pass colourway (data-pass, pass tokens only): the
+   lip is the pass banner (art on the right, title on solid ground), the body is
+   the flat purchase panel. Groovy Pop's body sits on its dark dock colour.
+   Every text pair here is a pair held at AA by passTokens.test.js. */
+.mp-card--pass { --pb: var(--pass-bg); background: var(--pb); color: var(--pass-fg); border-color: var(--pass-bg); }
+.mp-card--groovy { --pb: var(--pass-dock-bg); }
+.mp-card--pass .mp-lip { position: relative; overflow: hidden; background: var(--pass-bg); border-bottom: 0; }
+.mp-card--pass .mp-lip-art { position: absolute; inset: 0 0 0 auto; width: 58%; pointer-events: none; }
+.mp-card--pass .mp-lip-art svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.mp-card--pass .mp-lip-mascot { position: absolute; right: 18%; bottom: -30%; height: 150%; width: auto; pointer-events: none; }
+.host-profile .mp-card--pass .mp-lip-name { position: relative; z-index: 1; color: var(--pass-fg); }
+.mp-card--pass .mp-lip-name > span:first-of-type:not(.mp-dot):not(.mp-tag) { background: var(--pass-bg); padding: 2px 8px 2px 0; }
+.mp-card--pass .mp-dot { background: var(--pass-dot); }
+.mp-card--pass .mp-tag { background: var(--pass-av-bg); color: var(--pass-av-fg); }
+.mp-card--pass .mp-lip-price {
+  position: relative; z-index: 1; flex-shrink: 0; display: inline-flex; align-items: baseline; gap: 4px;
+  padding: 4px 12px; border-radius: var(--radius-pill); background: var(--pass-pill-bg); color: var(--pass-pill-fg);
+  border: 1.25px solid var(--pass-pill-border, transparent);
+}
+.mp-card--pass .mp-lip-price strong { font: var(--weight-black) 20px/1 var(--font-display); letter-spacing: -0.02em; }
+.mp-card--pass .mp-lip-price span { font-size: 12px; font-weight: 600; }
+
+.mp-card--pass .mp-body { background: var(--pb); }
+.mp-card--pass .mp-desc, .mp-card--pass .mp-note { color: var(--pass-sub); }
+.mp-card--pass .mp-perks li { color: var(--pass-fg); }
+.mp-card--pass .mp-check { color: var(--pass-fg); }
+.mp-card--pass .mp-side { border-left-color: var(--pass-rule); }
+.host-profile .mp-card--pass .mp-toggle { background: var(--pass-pill-bg); border-color: var(--pass-pill-border, transparent); }
+.host-profile .mp-card--pass .mp-toggle button { color: var(--pass-pill-fg); }
+.host-profile .mp-card--pass .mp-toggle button[aria-pressed='true'] { background: var(--pass-det-bg); color: var(--pass-det-fg); }
+.host-profile .mp-btn--pass { background: var(--pass-det-bg); color: var(--pass-det-fg); border-color: var(--pass-det-bg); }
+.host-profile .mp-btn--pass-sec { background: transparent; color: var(--pass-fg); border-color: var(--pass-fg); }
+@media (hover: hover) and (pointer: fine) {
+  .host-profile .mp-btn--pass:hover { background: var(--pass-det-bg); filter: brightness(1.06); }
+  .host-profile .mp-btn--pass-sec:hover { background: var(--pass-rule); }
+}
+.mp-chev { transition: transform var(--dur-fast) var(--ease-out); }
+.mp-chev.is-open { transform: rotate(180deg); }
+
+/* Stamp Club: a ticket-stub seam beside the purchase column. */
+.mp-card--stamp .mp-side { border-left: 2px dashed var(--pass-strip-seam); }
+
+/* Details drawer */
+.mp-card--pass .mp-drawer { padding: 0 var(--space-7) var(--space-6); background: var(--pb); }
+.mp-card--pass .mp-drawer[hidden] { display: none; }
+.mp-drawer-copy { margin: 0; padding-top: var(--space-5); border-top: 1px solid var(--pass-rule); font-size: 14px; line-height: 1.55; color: var(--pass-fg); }
+.mp-drawer-foot { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); flex-wrap: wrap; margin-top: var(--space-4); }
+.mp-drawer-link { display: inline-flex; align-items: center; gap: 4px; font-size: 13.5px; font-weight: 700; color: var(--pass-fg); text-decoration: underline; }
+.mp-drawer-link:focus-visible { outline: 3px solid var(--mt-rose); outline-offset: 2px; }
+@media (max-width: 767px) { .mp-card--pass .mp-drawer { padding: 0 var(--space-6) var(--space-5); } }
+@media (prefers-reduced-motion: reduce) { .mp-chev { transition: none; } }
+.mp-tags-sm { display: none; }
+@media (max-width: 639px) {
+  /* The lip is a fixed-height strip for the stacking: one line of name + price. */
+  .mp-card--pass .mp-lip-name .mp-tag, .mp-card--pass .mp-lip-mascot { display: none; }
+  .mp-card--pass .mp-lip-name > span:not(.mp-dot) { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .mp-card--pass .mp-lip-price strong { font-size: 17px; }
+  .mp-tags-sm { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-bottom: var(--space-4); }
+}
+
+/* Detail hero: the pass is the hero (wider), the side column carries context, not
+   a second copy of the tier name. */
+.mp-hero { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); align-items: center; }
+.mp-hero .mpass-stage { max-width: 560px; }
+.host-profile .mp-title--program { font-size: 34px; margin-top: var(--space-4); }
+.mp-byline { margin: var(--space-2) 0 0; font-size: 15px; color: var(--fg-2); }
+.mp-serif-inline { font: italic 400 19px/1 var(--font-script); color: var(--mt-ink); }
+@media (max-width: 1023px) { .mp-hero { grid-template-columns: 1fr; } .mp-hero .mpass-stage { max-width: 520px; } }
+@media (max-width: 767px) { .host-profile .mp-title--program { font-size: 28px; } }

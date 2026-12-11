@@ -42,51 +42,6 @@ export function PerkList({ perks = [], className = '' }) {
   );
 }
 
-/**
- * The tactile maroon pass. `active` = the viewer holds it (pink live dot);
- * otherwise it previews what they get.
- */
-export function MemberPass({ tierName, host, active = false, footLeft, footRight, mini = false }) {
-  return (
-    <div className={`mp-pass ${mini ? 'mp-pass--mini' : ''}`}>
-      <div className="mp-pass-top">
-        <span>Meeticulous member pass</span>
-        <span className="mp-pass-state">
-          {active && <span className="mp-dot" aria-hidden="true" />}
-          {active ? 'Active' : 'Preview'}
-        </span>
-      </div>
-      <div>
-        <div className="mp-pass-name">{tierName}</div>
-        {host && (
-          <div className="mp-pass-host">
-            {host.avatar_url && <img src={host.avatar_url} alt="" width={24} height={24} />}
-            <span>{host.name}</span>
-          </div>
-        )}
-      </div>
-      {!mini && (footLeft || footRight) && (
-        <div className="mp-pass-foot">
-          <span>{footLeft}</span>
-          <span>{footRight}</span>
-        </div>
-      )}
-    </div>
-  );
-}
-
-/**
- * Surface per tier (flat fills only): free = white, the one paid tier (or the
- * cheaper of two) = maroon, the dearer of two paid tiers = blush.
- */
-export function tierTone(tiers, tier) {
-  if (tier.type === 'free' || !(Number(tier.price_inr) > 0)) return 'white';
-  const paid = tiers.filter((t) => t.type !== 'free' && Number(t.price_inr) > 0)
-    .sort((a, b) => Number(a.price_inr) - Number(b.price_inr));
-  if (paid.length > 1 && paid[paid.length - 1].id === tier.id) return 'blush';
-  return 'maroon';
-}
-
 /** Which posts a tier unlocks: anything gated at or below its price. */
 export function dropsForTier(posts = [], tiers = [], tier) {
   const priceOf = (id) => Number(tiers.find((t) => t.id === id)?.price_inr) || 0;
