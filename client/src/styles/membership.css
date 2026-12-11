@@ -410,3 +410,8 @@
 .mp-hero { grid-template-columns: 1fr; gap: var(--space-5); }
 .mp-hero .mpass-stage { max-width: 640px; }
 .mp-vh { position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+/* Detail hero v3: wide compact pass, height synced to the plan card in JS. */
+.mp-hero .mp-hero-pass { width: 100%; }
+.mp-hero .mp-hero-pass .mpass-stage { max-width: none; }
+@media (max-width: 1023px) { .mp-hero .mp-hero-pass .mpass-stage { max-width: 560px; } }

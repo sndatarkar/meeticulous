@@ -17,7 +17,7 @@ const STAMP_ICONS = {
 const MASCOTS = { ankur: 'Ankur', pal: 'Pal', rupy: 'Rupy', tara: 'Tara' };
 
 // Size the tier name to its length, like the design (long names step down).
-const tierSize = (name, max, k) => `${Math.min(max, k / Math.max(5, String(name || '').length)).toFixed(2)}cqw`;
+const tierSize = (name, max, k) => `calc(${Math.min(max, k / Math.max(5, String(name || '').length)).toFixed(2)} * var(--cq))`;
 
 function Status({ status }) {
   return (
@@ -61,7 +61,8 @@ function Foot({ view, onDetails }) {
   );
 }
 
-export default function MemberPass({ view, onDetails, tilt = true, className = '' }) {
+// `fill` lets the pass take its parent's height instead of the card ratio.
+export default function MemberPass({ view, onDetails, tilt = true, fill = false, className = '' }) {
   const ref = useRef(null);
   const [family, colourway] = view.styleKey.split('-');
 
@@ -135,11 +136,11 @@ export default function MemberPass({ view, onDetails, tilt = true, className = '
   }
 
   return (
-    <div className={`mpass-stage ${className}`}>
+    <div className={`mpass-stage ${fill ? 'mpass-stage--fill' : ''} ${className}`}>
       <article
         ref={ref}
         data-pass={view.styleKey}
-        className={`mpass mpass--${family} mpass--${view.status.tone}`}
+        className={`mpass mpass--${family} mpass--${view.status.tone} ${fill ? 'mpass--fill' : ''}`}
         aria-label={`${view.tierName} member pass, ${view.hostName}${family === 'mascot' ? `, with ${MASCOTS[colourway]}` : ''}`}
         onPointerMove={onMove}
         onPointerLeave={onLeave}

@@ -72,6 +72,15 @@ describe('MemberPass', () => {
   });
 });
 
+describe('MemberPass fill (tier page)', () => {
+  test('keeps the full face and marks the fill variant', () => {
+    const v = passView({ tier: tier({ pass_colourway: 'volt' }), program: { pass_family: 'groovy' }, host, membership: member });
+    const { container } = render(<MemberPass view={v} fill />);
+    expect(container.querySelector('.mpass').className).toMatch(/mpass--fill/);
+    expect(within(container.querySelector('.mpass')).getByText('Shubham Datarkar')).toBeTruthy();
+  });
+});
+
 describe('MemberPassDetails', () => {
   test('shows host, plan, validity, Pass ID and every perk; closes on Esc', () => {
     const onClose = vi.fn();
