@@ -387,6 +387,17 @@ const ServiceBooking = ({ prefill = null, onConfirmed = null, onHostLoaded = nul
     if (finalizeMsg) toast.success(finalizeMsg);
   };
 
+  // Funnel: the payment step rendered. checkout_started only fires on the Pay
+  // click, so the gap between the two is "saw the price, didn't pay".
+  useEffect(() => {
+    if (step !== "payment") return;
+    analytics.track(EVENTS.BOOKING_PAYMENT_SHOWN, {
+      booking_id: confirmation?.id, service_id: service?.id, host_id: host?.id,
+      value: Number(confirmation?.customer_total) || 0, currency: "INR",
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [step]);
+
   // Brand confetti once the booking lands (reduced-motion safe inside).
   useEffect(() => {
     if (step === "confirmed") fireCelebration();
@@ -620,6 +631,7 @@ const ServiceBooking = ({ prefill = null, onConfirmed = null, onHostLoaded = nul
     const slots = serverSlots ?? getTimeSlots();
     if (slots.includes(pending.time)) {
       setSelectedTime(pending.time);
+      analytics.track(EVENTS.BOOKING_SLOT_PICKED, { service_id: service?.id, host_id: host?.id, source: "community_slot" });
       analytics.track(EVENTS.BOOKING_STARTED, {
         service_id: service?.id, host_id: host?.id, price: Number(service?.price) || 0, source: "community_slot",
       });
@@ -839,6 +851,9 @@ const ServiceBooking = ({ prefill = null, onConfirmed = null, onHostLoaded = nul
         triggerFinalize("Booking confirmed!");
       }
     } catch (err) {
+      analytics.track(EVENTS.BOOKING_CREATE_FAILED, {
+        service_id: service.id, host_id: host.id, status: err.response?.status || "network", logged_in: true,
+      });
       toastError(err, "Booking failed");
     } finally {
       setVerifying(false);
@@ -862,6 +877,9 @@ const ServiceBooking = ({ prefill = null, onConfirmed = null, onHostLoaded = nul
       const { data } = await sendOtp({ email, phone: fullPhone, name: `${firstName} ${lastName}`.trim() });
       const viaWhatsApp = !!data?.channels?.whatsapp;
       setOtpViaWhatsApp(viaWhatsApp);
+      analytics.track(EVENTS.BOOKING_OTP_SENT, {
+        service_id: service.id, host_id: host.id, channel: viaWhatsApp ? "whatsapp" : "email",
+      });
       toast.success(viaWhatsApp ? "Verification code sent to your WhatsApp!" : "Verification code sent to your email!");
       setResendIn(30);
       setStep("otp");
@@ -880,12 +898,17 @@ const ServiceBooking = ({ prefill = null, onConfirmed = null, onHostLoaded = nul
     }
     verifyingRef.current = true;
     setVerifying(true);
+    const ids = { service_id: service.id, host_id: host.id };
+    let otpOk = false; // which funnel step a throw belongs to
     try {
       const { data: otpResult } = await verifyOtp({ email, phone: fullPhone, otp });
       if (!otpResult.verified) {
+        analytics.track(EVENTS.BOOKING_OTP_FAILED, { ...ids, status: 200 });
         toast.error("Verification failed");
         return;
       }
+      otpOk = true;
+      analytics.track(EVENTS.BOOKING_OTP_VERIFIED, ids);
 
       // BUG-13 fix: convert the host-timezone wall-clock time to UTC
       const scheduledAt = wallClockToUTC(
@@ -918,6 +941,11 @@ const ServiceBooking = ({ prefill = null, onConfirmed = null, onHostLoaded = nul
         triggerFinalize("Booking confirmed!");
       }
     } catch (err) {
+      const status = err.response?.status || "network";
+      analytics.track(
+        otpOk ? EVENTS.BOOKING_CREATE_FAILED : EVENTS.BOOKING_OTP_FAILED,
+        otpOk ? { ...ids, status, logged_in: false } : { ...ids, status },
+      );
       toastError(err, "Booking failed");
     } finally {
       verifyingRef.current = false;
@@ -1546,7 +1574,12 @@ const ServiceBooking = ({ prefill = null, onConfirmed = null, onHostLoaded = nul
                                   return (
                                     <button
                                       key={t}
-                                      onClick={() => setSelectedTime(t)}
+                                      onClick={() => {
+                                        if (t !== selectedTime) {
+                                          analytics.track(EVENTS.BOOKING_SLOT_PICKED, { service_id: service.id, host_id: host.id });
+                                        }
+                                        setSelectedTime(t);
+                                      }}
                                       className="py-2 text-[13px] font-semibold rounded-xl border-2 transition-all"
                                       style={on
                                         ? { background: "var(--mt-blush, #FFE4EA)", color: tc, fontWeight: 700, borderColor: "transparent", boxShadow: "inset 0 0 0 2px var(--mt-rose, #E0506F)" }
