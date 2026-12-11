@@ -3,7 +3,7 @@ import { useParams, Link } from 'react-router-dom';
 import { getVendorBadges, getVendorBadgeDetail } from '../services/api';
 import Seo from '../components/common/Seo';
 import { SITE_URL } from '../utils/seo';
-import PetalSpinner from '../components/common/PetalSpinner';
+import { EeStroke, SlotPulse } from '../components/loaders/MeeticulousLoader';
 import ErrorPage from './ErrorPage';
 import TransientError from '../components/error/TransientError';
 
@@ -70,7 +70,7 @@ const BadgeShowcase = () => {
 
   if (loading) return (
     <div className="min-h-screen flex items-center justify-center bg-canvas">
-      <PetalSpinner size={48} />
+      <EeStroke label="Loading badges" />
     </div>
   );
 
@@ -138,7 +138,7 @@ const BadgeShowcase = () => {
             <h2 className="text-xl font-extrabold text-gray-900">{modal.name}</h2>
             {modal.is_bas_team && <p className="text-[10px] font-bold text-maroon uppercase tracking-widest mt-1">BAS Team Endorsement</p>}
             {modalLoading ? (
-              <p className="text-xs text-gray-400 mt-3">Loading…</p>
+              <div className="mt-3"><SlotPulse size={28} label="Loading badge" /></div>
             ) : (
               <>
                 {modal.rank && <p className="text-sm font-bold text-gray-700 mt-2">Unlock rank #{modal.rank}</p>}

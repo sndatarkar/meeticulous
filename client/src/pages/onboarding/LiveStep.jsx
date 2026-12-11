@@ -8,7 +8,7 @@ import { fireCelebration } from '../../utils/celebration';
 import useOnboardingGuard from './useOnboardingGuard';
 import OnboardingStepper from './OnboardingStepper';
 import WhatsAppVerify from '../../components/whatsapp/WhatsAppVerify';
-import PetalSpinner from '../../components/common/PetalSpinner';
+import { AgentMarch } from '../../components/loaders/MeeticulousLoader';
 
 const card = 'rounded-[16px] border border-black/5 bg-white shadow-[0_8px_30px_rgba(26,26,26,0.04)]';
 
@@ -121,7 +121,7 @@ const LiveStep = () => {
     return (
       <div className="min-h-screen bg-canvas">
         <OnboardingStepper current={3} />
-        <div className="flex min-h-[calc(100vh-64px)] items-center justify-center"><PetalSpinner size={48} /></div>
+        <div className="flex min-h-[calc(100vh-64px)] items-center justify-center"><AgentMarch label="Bringing your page live…" /></div>
       </div>
     );
   }

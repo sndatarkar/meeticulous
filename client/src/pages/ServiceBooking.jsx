@@ -29,7 +29,7 @@ import {
 import { downloadReceipt } from "../utils/receipt";
 import { fireCelebration } from "../utils/celebration";
 import loadRazorpay from "../utils/loadRazorpay";
-import PetalSpinner from "../components/common/PetalSpinner";
+import { SlotPulse, AgentDuty } from "../components/loaders/MeeticulousLoader";
 import CancellationPolicyNote from "../components/booking/CancellationPolicyNote";
 import { INDIAN_STATES } from "../lib/indianStates";
 import { toastError } from '../utils/toastError';
@@ -158,7 +158,7 @@ const FinalizingScreen = ({ tc, textOnTheme, isPaid, task, onDone }) => {
   return (
     <div className="bg-white border-2 border-[color:var(--color-line)] rounded-2xl p-4 sm:p-6">
       <div className="max-w-md mx-auto text-center py-2">
-        <div className="mb-4 flex justify-center"><PetalSpinner size={40} color={tc} /></div>
+        <div className="mb-4 flex justify-center"><AgentDuty agent="pal" message="is confirming your slot…" compact /></div>
         <h2 className="text-xl font-bold mb-1">Wrapping things up…</h2>
         <p className="text-sm text-gray-500 mb-6">Hang tight — almost there.</p>
         <ul className="text-left max-w-xs mx-auto space-y-3">
@@ -1103,17 +1103,7 @@ const ServiceBooking = ({ prefill = null, onConfirmed = null, onHostLoaded = nul
   if (loading)
     return (
       <div className="min-h-screen flex flex-col items-center justify-center px-6 bg-cream">
-        <style>{`@keyframes bkspin{to{transform:rotate(360deg)}}`}</style>
-        {/* Petal spinner — 8 rounded squares in one colour, stepped shades,
-            rotating as a wheel. Overlap at the centre deepens the shade. */}
-        <svg width="72" height="72" viewBox="0 0 100 100" role="img" aria-label="Loading"
-          style={{ animation: 'bkspin 1.1s linear infinite' }}>
-          {Array.from({ length: 8 }).map((_, i) => (
-            <rect key={i} x="37" y="9" width="26" height="26" rx="9"
-              fill={tc} opacity={0.12 + i * 0.11}
-              transform={`rotate(${i * 45} 50 50)`} />
-          ))}
-        </svg>
+        <SlotPulse size={56} color={tc} label="Setting up your booking" />
         <p className="mt-5 font-bold text-lg" style={{ fontFamily: "'Poppins', sans-serif", color: '#111' }}>Setting up your booking</p>
         <p className="mt-1 text-sm text-gray-400">Just a moment while we load the calendar…</p>
       </div>

@@ -4,6 +4,7 @@ import toast from "react-hot-toast";
 import { useAuth } from "../context/AuthContext";
 import { getMyPlatformReview, saveMyPlatformReview } from "../services/api";
 import Seo from "../components/common/Seo";
+import { EeStroke } from "../components/loaders/MeeticulousLoader";
 
 // /submit-review — a signed-in host or guest reviews Meeticulous itself (v3.185).
 // Shareable link for marketing social proof. Sign-in is required so every review
@@ -92,7 +93,7 @@ export default function SubmitReview() {
   };
 
   if (authLoading || loading) {
-    return <Shell><p className="py-8 text-center text-sm text-ink/60">Loading…</p></Shell>;
+    return <Shell><div className="py-10 flex justify-center"><EeStroke label="Loading" /></div></Shell>;
   }
 
   if (!user) {

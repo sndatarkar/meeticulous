@@ -24,6 +24,7 @@ import ProductHeroArtwork from "../components/booking/ProductHeroArtwork";
 import { SITE_URL, productGraphJsonLd, productMeta, productPath as productPathFor, catalogRobots } from "../utils/seo";
 import { catalogFaqs, updatedLabel } from "../utils/profileFaqs";
 import RenamedHostRedirect from "../components/common/RenamedHostRedirect";
+import { SlotPulse } from "../components/loaders/MeeticulousLoader";
 import toast from "react-hot-toast";
 
 const TYPE_LABELS = {
@@ -371,7 +372,11 @@ const ProductPurchase = ({ checkoutPage = false }) => {
   };
 
   if (loading)
-    return <div className="text-center py-20 text-muted">Loading...</div>;
+    return (
+      <div className="min-h-[60vh] flex items-center justify-center">
+        <SlotPulse size={48} label="Loading product" />
+      </div>
+    );
   if (!product)
     return (
       <RenamedHostRedirect username={username}>
