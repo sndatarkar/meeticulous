@@ -8,6 +8,7 @@
 // `view` comes from utils/memberPass.js → passView().
 import { useLayoutEffect, useRef } from 'react';
 import { Check } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import PassArt from './PassArt';
 import { brailleCells, STAMP_ICONS, STAMP_INITIALS } from '../../utils/braille';
 import '../../styles/memberPass.css';
@@ -29,7 +30,20 @@ function Status({ status }) {
   );
 }
 
-function HostRow({ view, showPrice = true }) {
+function HostRow({ view, showPrice = true, hostHref = null }) {
+  // Checkout: just the photo and "by <host>", linking to the host's memberships.
+  if (hostHref) {
+    return (
+      <div className="mpass-hostrow">
+        <Link to={hostHref} className="mpass-host mpass-host--link">
+          <span className="mpass-av" aria-hidden="true">
+            {view.avatarUrl ? <img src={view.avatarUrl} alt="" width={28} height={28} /> : view.initials}
+          </span>
+          <span className="mpass-hostname">by {view.hostName}</span>
+        </Link>
+      </div>
+    );
+  }
   return (
     <div className="mpass-hostrow">
       <div className="mpass-host">
@@ -81,10 +95,10 @@ function Foot({ view, onDetails, withSummary = true, buy = null }) {
 // `topRight` replaces the ee when `back` is set; `foot` replaces the whole foot (checkout).
 // `buy`: the purchase block (billing switch, price, Join) set into the pass's foot —
 // the tier page hero, where the pass carries everything about the membership.
-export default function MemberPass({ view, onDetails, fill = false, showPrice = true, showPerks = false, byHost = false, buy = null, back = null, topRight = null, foot = null, className = '' }) {
+export default function MemberPass({ view, onDetails, fill = false, showPrice = true, showPerks = false, byHost = false, buy = null, back = null, topRight = null, foot = null, hostHref = null, className = '' }) {
   // One line, one size: "Friends by Shubham Datarkar".
   const title = byHost ? `${view.tierName} by ${view.hostName}` : view.tierName;
-  const hostRow = byHost && !showPrice ? null : <HostRow view={view} showPrice={showPrice} />;
+  const hostRow = byHost && !showPrice ? null : <HostRow view={view} showPrice={showPrice} hostHref={hostHref} />;
   const perks = showPerks && view.perks?.length ? <Perks perks={view.perks} /> : null;
   const ref = useRef(null);
   const titleRef = useRef(null);

@@ -7,7 +7,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { ArrowLeft, Check, ShieldCheck } from 'lucide-react';
-import { sendOtp } from '../../services/api';
+import { sendOtp, updateMe } from '../../services/api';
 import { useAuth } from '../../context/AuthContext';
 import { toastError } from '../../utils/toastError';
 import { startMembershipJoin } from '../../utils/membershipCheckout';
@@ -26,6 +26,8 @@ export default function MembershipCheckout({ host, data, tier, tierSlug, onReloa
   const [billing, setBillingState] = useState(normBilling(params.get('billing')));
   const [me, setMe] = useState(user || null);
   const [step, setStep] = useState(user ? 'pay' : 'phone'); // phone | code | pay | done
+  const [name, setName] = useState('');
+  const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
   const [otp, setOtp] = useState('');
   const [busy, setBusy] = useState(false);
@@ -58,6 +60,8 @@ export default function MembershipCheckout({ host, data, tier, tierSlug, onReloa
   const sendCode = async (e) => {
     e?.preventDefault();
     if (busy) return;
+    if (!name.trim()) { toast.error('Enter your name'); return; }
+    if (email && !/^\S+@\S+\.\S+$/.test(email)) { toast.error('Check your email'); return; }
     if (!isPhone(phone)) { toast.error('Enter your WhatsApp number'); return; }
     setBusy(true);
     try {
@@ -77,7 +81,14 @@ export default function MembershipCheckout({ host, data, tier, tierSlug, onReloa
     verifying.current = true;
     setBusy(true);
     loginWithOtp(phone, otp)
-      .then((who) => { setMode?.('traveling'); setMe(who); setStep('pay'); })
+      .then(async (who) => {
+        setMode?.('traveling');
+        // A new guest has no name yet: save the one typed here (best effort).
+        if (name.trim() && !who?.name) { try { await updateMe({ name: name.trim() }); } catch { /* keep going */ } }
+        // Name + email prefill Razorpay; the email is not saved to the account here.
+        setMe({ ...who, name: who?.name || name.trim(), email: email.trim() || who?.email });
+        setStep('pay');
+      })
       .catch((err) => { toastError(err, 'That code did not work'); setOtp(''); })
       .finally(() => { verifying.current = false; setBusy(false); });
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -106,11 +117,6 @@ export default function MembershipCheckout({ host, data, tier, tierSlug, onReloa
     }
   };
 
-  const STEPS = [
-    { key: 'verify', label: 'Verify', done: step === 'pay' || step === 'done', current: step === 'phone' || step === 'code' },
-    { key: 'pay', label: 'Pay', done: step === 'done', current: step === 'pay' },
-    { key: 'done', label: 'Done', done: false, current: step === 'done' },
-  ];
   const renewsOn = fmtDate(nextRenewal(view.billing));
 
   return (
@@ -125,13 +131,14 @@ export default function MembershipCheckout({ host, data, tier, tierSlug, onReloa
               </Link>
             )}
             showPrice={false}
+            hostHref={base}
             topRight={step !== 'done' && !held && view.hasYearly
               ? <BillingToggle view={view} onChange={setBilling} small label="Billing cycle" />
               : null}
             foot={(
               <div className="mpass-foot mpass-foot--price">
-                <strong><Odometer value={view.free ? 'Free' : formatInr(view.perMonth)} /></strong>
-                {!view.free && <span>/ month</span>}
+                <strong><Odometer value={view.free ? 'Free' : view.label} /></strong>
+                {!view.free && <span>{view.unit}</span>}
               </div>
             )}
             view={passView({
@@ -145,12 +152,15 @@ export default function MembershipCheckout({ host, data, tier, tierSlug, onReloa
             <div><dt>Plan</dt><dd>{tier.name}</dd></div>
             <div><dt>Billing</dt><dd>{view.free ? 'Free' : view.billing === 'yearly' ? 'Yearly' : 'Monthly'}</dd></div>
             {!view.free && !isUpgrade && <div><dt>Next renewal</dt><dd>{renewsOn}</dd></div>}
-            {view.billing === 'yearly' && view.savingsInr > 0 && (
-              <div><dt>You save</dt><dd>₹{view.savingsInr.toLocaleString('en-IN')} a year</dd></div>
-            )}
             <div className="mp-total">
               <dt>Due today</dt>
-              <dd>{view.free ? 'Free' : isUpgrade ? 'The difference' : view.label}</dd>
+              <dd>
+                {/* Yearly: twelve monthly payments, struck through, then the yearly price. */}
+                {!view.free && !isUpgrade && view.billing === 'yearly' && view.savingsInr > 0 && (
+                  <s className="mp-was">{formatInr(view.amount + view.savingsInr)}</s>
+                )}
+                {view.free ? 'Free' : isUpgrade ? 'The difference' : view.label}
+              </dd>
             </div>
           </dl>
           {!view.free && (
@@ -164,17 +174,6 @@ export default function MembershipCheckout({ host, data, tier, tierSlug, onReloa
 
         {/* ── Steps ── */}
         <section className="mp-panel" aria-label="Checkout">
-          {!held && !isDowngrade && (
-            <ol className="mp-steps">
-              {STEPS.map((s, i) => (
-                <li key={s.key} className={s.done ? 'is-done' : ''} aria-current={s.current ? 'step' : undefined}>
-                  {s.done && <Check size={13} strokeWidth={2.6} aria-hidden="true" />}
-                  {s.label}
-                  {i < STEPS.length - 1 && <span className="sr-only">, then</span>}
-                </li>
-              ))}
-            </ol>
-          )}
 
           {held ? (
             <div className="mp-done">
@@ -192,9 +191,21 @@ export default function MembershipCheckout({ host, data, tier, tierSlug, onReloa
           ) : step === 'phone' ? (
             <form onSubmit={sendCode} className="flex flex-col gap-4">
               <div>
-                <h2 className="mp-h2" style={{ marginBottom: 4 }}>Your WhatsApp number</h2>
-                <p className="mp-note">We send a 6-digit code. No password and no sign-up page: this number is your account.</p>
+                <h2 className="mp-h2" style={{ marginBottom: 4 }}>Your details</h2>
+                <p className="mp-note">We send a 6-digit code to your WhatsApp. No password: this number is your account.</p>
               </div>
+              <label className="mt-field">
+                <span className="mt-label">Name</span>
+                <span className="mt-input">
+                  <input type="text" autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Riya Sharma" aria-label="Name" />
+                </span>
+              </label>
+              <label className="mt-field">
+                <span className="mt-label">Email</span>
+                <span className="mt-input">
+                  <input type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" aria-label="Email" />
+                </span>
+              </label>
               <label className="mt-field">
                 <span className="mt-label">WhatsApp number</span>
                 <span className="mt-input">
