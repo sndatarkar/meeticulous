@@ -248,7 +248,13 @@ export default function ListPage() {
           <div className="ls-wrap">
             <h2 id="ls-all" className="ls-h2">{d.h2?.all}</h2>
             {hosts.length
-              ? <ol className="ls-list">{hosts.map((h, i) => <HostCard key={h.username} h={h} visit={d.visit || 'session'} i={i} />)}</ol>
+              ? <>
+                  {/* Ranks 1–4: full editorial rows. Ranks 5–10: profile cards, three to a row. */}
+                  <ol className="ls-list">{hosts.slice(0, 4).map((h, i) => <HostCard key={h.username} h={h} visit={d.visit || 'session'} i={i} />)}</ol>
+                  {hosts.length > 4 && (
+                    <ol className="ls-cards" start={5}>{hosts.slice(4).map((h, i) => <HostCard key={h.username} h={h} visit={d.visit || 'session'} i={i + 4} />)}</ol>
+                  )}
+                </>
               : <p className="ls-lede">No one is ranked here yet. The first hosts with 3 completed bookings take the top spots next Sunday.</p>}
             <p className="ls-note mt-6">
               Want today’s positions? <Link to={liveBoard}>See the live leaderboard</Link>, or <Link to="/explore">browse every professional</Link>.
@@ -273,7 +279,7 @@ export default function ListPage() {
                 <div key={t}><Icon size={28} strokeWidth={2} aria-hidden="true" /><h3>{t}</h3><p>{text}</p></div>
               ))}
             </div>
-            <p className="ls-note ls-read mt-10">Every host is scored on the last 90 days and the list is frozen each Sunday, so it reads the same all week. Plans, payments and revenue never earn karma.</p>
+            <p className="ls-note ls-read mt-10">Every host in the {d.phrase || `top ${who} ${where}`} list is scored on the last 90 days and the list is frozen each Sunday, so it reads the same all week. Plans, payments and revenue never earn karma.</p>
           </div>
         </section>
 

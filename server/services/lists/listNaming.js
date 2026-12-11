@@ -99,7 +99,9 @@ function listSeo({ professionLabel = '', cityName = '', citySlug = '', hosts = [
     who, one, where, h1, title, description, faqs, visit,
     h2Top: total > 1 ? `Top ${Math.min(3, total)} ${whoLower} ${where} this week` : `Top-ranked ${one} ${where} this week`,
     h2All: `All ranked ${whoLower} ${where}`,
-    h2How: `How this list is made`,
+    // Key phrase in the H2 too (founder, 2026-12-11): "How the top digital marketers in Nagpur list is made".
+    phrase: `top ${whoLower} ${where}`,
+    h2How: `How the top ${whoLower} ${where} list is made`,
     h2Faq: `Questions about ${whoLower} ${where}`,
   };
 }

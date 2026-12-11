@@ -26,6 +26,8 @@ describe('list naming', () => {
     expect(s.h1).toBe('Best Physiotherapists in Nagpur');
     expect(s.title).toBe('Best Physiotherapists in Nagpur: Top 7 This Week');
     expect(s.title.length).toBeLessThanOrEqual(60);
+    expect(s.h2How).toBe('How the top physiotherapists in Nagpur list is made');
+    expect(s.phrase).toBe('top physiotherapists in Nagpur');
     expect(s.description.length).toBeLessThanOrEqual(170);
     expect(s.faqs[0].a).toMatch(/^Asha is ranked #1 in Nagpur .*rated 4\.9 out of 5 by 12 guests/);
     expect(s.faqs[1].q).toBe('How much does a physiotherapist session cost in Nagpur?');
