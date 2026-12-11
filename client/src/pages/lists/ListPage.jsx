@@ -86,15 +86,13 @@ function HostCard({ h, visit, i }) {
             <p className="ls-book__label">Services start from</p>
             <p className="ls-price">{s.price > 0 ? inr(s.price) : 'Free'}</p>
           </div>
-          {top && (
-            <div className="ls-book__actions">
-              <Link to={`/${h.username}`} className="mt-btn mt-btn--secondary mt-btn--s ls-book__profile">View profile</Link>
-              <Link to={`/${h.username}/${s.slug}`} className="mt-btn mt-btn--s">
-                <span className="ls-wide">Book {visit === 'appointment' ? 'an' : 'a'} {visit}</span>
-                <span className="ls-narrow">Schedule it</span>
-              </Link>
-            </div>
-          )}
+          <div className="ls-book__actions">
+            <Link to={`/${h.username}`} className="mt-btn mt-btn--secondary mt-btn--s ls-book__profile">View profile</Link>
+            <Link to={`/${h.username}/${s.slug}`} className="mt-btn mt-btn--s">
+              <span className="ls-wide">Book {visit === 'appointment' ? 'an' : 'a'} {visit}</span>
+              <span className="ls-narrow">Schedule it</span>
+            </Link>
+          </div>
         </div>
       )}
     </li>
