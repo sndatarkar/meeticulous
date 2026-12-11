@@ -50,6 +50,7 @@ export default function CourseEditor() {
   const [saving, setSaving] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [buyers, setBuyers] = useState(null);
+  const [buyersError, setBuyersError] = useState(false);
 
   const load = () => {
     setStatus('loading');
@@ -64,10 +65,11 @@ export default function CourseEditor() {
 
   const online = form.delivery_mode === 'online';
   const showBuyers = isEdit && status === 'ready' && online;
-  useEffect(() => {
-    if (!showBuyers) return;
-    getCourseBuyers(id).then(({ data }) => setBuyers(data || [])).catch(() => setBuyers([]));
-  }, [showBuyers, id]);
+  const loadBuyers = () => {
+    setBuyersError(false); setBuyers(null);
+    getCourseBuyers(id).then(({ data }) => setBuyers(data || [])).catch(() => setBuyersError(true));
+  };
+  useEffect(() => { if (showBuyers) loadBuyers(); }, [showBuyers, id]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Free plan / kill-switch: the list page shows the upgrade teaser instead.
   if (!canCreate) return <Navigate to="/dashboard/courses" replace />;
@@ -182,6 +184,7 @@ export default function CourseEditor() {
 
       {showBuyers && (
         <EditorSection title="Buyers to share with" sub="Share the Drive folder with each Google email below.">
+          {buyersError && <KeptError what="buyers" onRetry={loadBuyers} />}
           {buyers && buyers.length === 0 && <p className="text-sm text-muted">No buyers yet.</p>}
           <ul className="flex flex-col gap-2">
             {(buyers || []).map((b, i) => (
