@@ -276,7 +276,7 @@ describe('refund.processed for a membership charge', () => {
   const lines = () => adminAlert.mock.calls.at(-1)[0].lines.join('\n');
   beforeEach(() => {
     mockProductUpdates.length = 0; mockProductRow = null;
-    mockSaleRows.membership_charges = { id: 'mc1', customer_total: 299, payment_status: 'paid', subscription_row_id: 'row1' };
+    mockSaleRows.membership_charges = { id: 'mc1', kind: 'subscription', customer_total: 299, payment_status: 'paid', subscription_row_id: 'row1' };
     recordBookingRefund.mockResolvedValueOnce({ posted: false, transferReversed: false, reason: 'no_booking_for_payment' });
   });
   afterEach(() => { delete mockSaleRows.membership_charges; });
@@ -288,6 +288,16 @@ describe('refund.processed for a membership charge', () => {
     expect(mockProductUpdates).toEqual([{ table: 'membership_charges', payment_status: 'refunded' }]);
     expect(cancelForRefund).toHaveBeenCalledWith(expect.objectContaining({ id: 'mc1', subscription_row_id: 'row1' }));
     expect(lines()).toMatch(/Membership ended: subscription sub_1 cancelled/);
+    expect(r.json).toHaveBeenCalledWith({ received: true });
+  });
+
+  test('full refund of an UPGRADE charge: charge refunded, membership kept', async () => {
+    mockSaleRows.membership_charges.kind = 'upgrade';
+    const r = mkRes();
+    await handleWebhook(mkReq(refundEvt(29900)), r);
+    expect(mockProductUpdates).toEqual([{ table: 'membership_charges', payment_status: 'refunded' }]);
+    expect(cancelForRefund).not.toHaveBeenCalled();
+    expect(lines()).toMatch(/Upgrade refunded: membership kept on the current tier; move them back to the lower tier by hand if needed\./);
     expect(r.json).toHaveBeenCalledWith({ received: true });
   });
 
