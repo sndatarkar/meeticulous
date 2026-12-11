@@ -237,6 +237,57 @@ test('full refund of a course sale marks it refunded (falls through product look
   delete mockSaleRows.course_purchases;
 });
 
+// Route rail: a refunded / disputed course must not also pay the host through
+// its held transfer. reverseByPaymentId resolves the row across all sale tables.
+describe('course sale on the Route rail', () => {
+  const route = require('../../services/routeAutoPayoutService');
+  const refundEvt = (amount) => ({ event: 'refund.processed', payload: { refund: { entity: { id: 'rfnd_c', payment_id: 'pay_c', amount } } } });
+  const alertText = () => adminAlert.mock.calls.at(-1)[0].lines.join('\n');
+  beforeEach(() => {
+    mockProductUpdates.length = 0; mockProductRow = null; mockBookingRow = null;
+    mockSaleRows.course_purchases = { id: 'cp1', amount_paid: 999, payment_status: 'paid' };
+    recordBookingRefund.mockResolvedValueOnce({ posted: false, transferReversed: false, reason: 'no_booking_for_payment' });
+  });
+  afterEach(() => { delete mockSaleRows.course_purchases; });
+
+  test('full refund reverses the held transfer and says so', async () => {
+    await handleWebhook(mkReq(refundEvt(99900)), mkRes());
+    expect(route.reverseByPaymentId).toHaveBeenCalledWith('pay_c', expect.stringContaining('rfnd_c'));
+    expect(alertText()).toMatch(/Route payout reversed/);
+  });
+
+  test('partial refund leaves the transfer alone', async () => {
+    await handleWebhook(mkReq(refundEvt(10000)), mkRes());
+    expect(route.reverseByPaymentId).not.toHaveBeenCalled();
+  });
+
+  test('a transfer that cannot be reversed (already settled) asks for a manual clawback', async () => {
+    route.reverseByPaymentId.mockResolvedValueOnce({ ok: false, error: 'transfer already settled' });
+    await handleWebhook(mkReq(refundEvt(99900)), mkRes());
+    expect(alertText()).toMatch(/NOT reversed \(transfer already settled\).*claw it back by hand/);
+  });
+
+  test('no held transfer → nothing about Route in the alert', async () => {
+    route.reverseByPaymentId.mockResolvedValueOnce({ ok: false, skipped: 'no_held_transfer' });
+    await handleWebhook(mkReq(refundEvt(99900)), mkRes());
+    expect(alertText()).not.toMatch(/Route payout/);
+  });
+
+  test('a non-won dispute reports the reversal in the sale alert', async () => {
+    recordBookingRefund.mockReset();
+    await handleWebhook(mkReq({ event: 'payment.dispute.created', payload: { dispute: { entity: { id: 'disp_9', payment_id: 'pay_c' } } } }), mkRes());
+    expect(route.reverseByPaymentId).toHaveBeenCalledWith('pay_c', expect.stringContaining('disp_9'));
+    expect(alertText()).toMatch(/Course purchase cp1/);
+    expect(alertText()).toMatch(/Route payout reversed/);
+  });
+
+  test('a dispute on an already-settled transfer asks for a manual clawback', async () => {
+    route.reverseByPaymentId.mockResolvedValueOnce({ ok: false, error: 'insufficient balance' });
+    await handleWebhook(mkReq({ event: 'payment.dispute.created', payload: { dispute: { entity: { id: 'disp_9', payment_id: 'pay_c' } } } }), mkRes());
+    expect(alertText()).toMatch(/claw it back by hand/);
+  });
+});
+
 // Disputes on non-booking sales: the money they credit to the host's payout
 // balance must not be withdrawable while Razorpay holds a chargeback on it.
 describe('dispute on a product / course / membership payment', () => {
