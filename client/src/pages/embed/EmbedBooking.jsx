@@ -13,7 +13,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import ServiceBooking from "../ServiceBooking";
-import PetalSpinner from "../../components/common/PetalSpinner";
+import { SlotPulse } from "../../components/loaders/MeeticulousLoader";
 import PoweredByMeeticulous from "../../components/common/PoweredByMeeticulous";
 import { getHostProfile } from "../../services/api";
 import { DEFAULT_THEME_COLOR, isValidHex } from "../../utils/themeUtils";
@@ -136,7 +136,7 @@ function EmbedServiceList({ onHostLoaded }) {
     return () => { alive = false; };
   }, [profileSlug, navigate, onHostLoaded]);
 
-  if (state.loading) return <div className="grid place-items-center py-20"><PetalSpinner /></div>;
+  if (state.loading) return <div className="grid place-items-center py-20"><SlotPulse size={44} label="Loading booking page" /></div>;
   if (!state.host) return <p className="py-16 text-center text-sm text-muted">This booking page isn't available.</p>;
 
   const { host, services } = state;

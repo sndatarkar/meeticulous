@@ -20,7 +20,7 @@ import Stone from './Stone';
 import RibbonCut from './RibbonCut';
 import ConfettiStorm from './ConfettiStorm';
 import { getOpeningStatus, startVerify, confirmVerify } from '../../services/opening';
-import PetalSpinner from '../common/PetalSpinner';
+import { AgentMarch } from '../loaders/MeeticulousLoader';
 import '../../styles/opening.css';
 
 const REDUCED = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
@@ -122,7 +122,7 @@ export default function OpeningCeremony({ status: statusProp, embedded = false, 
     </button>
   ) : null;
 
-  if (!status) return <div className="op-stage">{CloseBtn}<PetalSpinner size={40} /></div>;
+  if (!status) return <div className="op-stage">{CloseBtn}<AgentMarch label="Getting the stage ready…" /></div>;
 
   const isLight = phase === 'reward';
   const stageCls = `op-stage${isLight ? ' op-stage--light' : ''}`;

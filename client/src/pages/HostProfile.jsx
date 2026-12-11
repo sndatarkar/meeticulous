@@ -15,7 +15,7 @@ import {
 import { getAuthorActivity, like as likePost, unlike as unlikePost } from '../services/communityApi';
 import { DEMO_PERSONAS, DEMO_USERNAME, personaView } from '../data/demoPersonas';
 import { analytics, EVENTS } from '../services/analytics';
-import BrandPreloader from '../components/preloader/BrandPreloader';
+import { EeStroke, AgentDuty } from '../components/loaders/MeeticulousLoader';
 import { useHideChrome } from '../context/ChromeContext';
 import { useAuth } from '../context/AuthContext';
 import Footer from '../components/common/Footer';
@@ -458,8 +458,8 @@ const ProfileFeed = ({ host, onStatsChange }) => {
   if (s.status === 'loading') {
     return (
       <>
-        <div className="py-16 text-center text-sm" style={{ color: 'var(--neutral-500)' }}>
-          Loading community posts…
+        <div className="py-14 flex justify-center">
+          <AgentDuty agent="ankur" message="is opening the feed…" compact />
         </div>
         <TabAboutSection heading={aboutHeading} body={aboutBody} />
       </>
@@ -1183,15 +1183,13 @@ const HostProfile = ({ tab = 'services' } = {}) => {
   return (
     <>
       {seo && <Seo {...seo} {...(isPreview ? { robots: 'noindex' } : {})} jsonLd={jsonLd} />}
-      <BrandPreloader
-        variant="profile"
-        ready={!loading && !!host && !error}
-        profileName={host?.name}
-        accentColor={tc}
-      />
 
       {!host ? (
-        <div className="min-h-screen" style={{ background: C.bg }} />
+        // Placeholder while host loads: holds viewport height (avoids CLS) and
+        // shows the host-themed editorial "ee" stroke loader instead of an overlay.
+        <div className="min-h-screen flex items-center justify-center" style={{ background: C.bg }}>
+          <EeStroke color={tc} label={`Loading ${profileSlug || 'profile'}`} />
+        </div>
       ) : (
         <div ref={pageRef} className="host-profile min-h-screen flex flex-col">
           {/* ══ Top Header — Desktop (lg+) & Mobile Native App Header (<lg) ══
