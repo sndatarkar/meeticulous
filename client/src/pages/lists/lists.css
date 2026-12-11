@@ -140,13 +140,12 @@
 .ls-cards .ls-facts dd { font-size: 20px; }
 .ls-cards .ls-facts dt { font-size: 12px; white-space: normal; }
 .ls-cards .ls-chips { margin-top: 14px; }
-.ls-cards .ls-book { flex-direction: row; align-items: center; justify-content: space-between; gap: 12px; margin-top: 18px; padding: 16px 0 0;
+/* Same actions as every row (View profile + book); in a card they sit under the price. */
+.ls-cards .ls-book { flex-direction: column; align-items: stretch; gap: 12px; margin-top: 18px; padding: 16px 0 0;
   border-left: 0; border-top: 1px solid var(--border-1); min-height: 0; }
 .ls-cards .ls-price { font-size: 24px; }
-.ls-cards .ls-book__profile, .ls-cards .ls-wide { display: none; }
-.ls-cards .ls-narrow { display: inline; }
-.ls-cards .ls-book__actions { display: flex; }
-.ls-cards .ls-book__actions .mt-btn { width: auto; height: 42px; padding: 0 20px; }
+.ls-cards .ls-book__actions { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; }
+.ls-cards .ls-book__actions .mt-btn { width: 100%; padding: 0 12px; }
 
 /* ── Booking guide: four numbered steps in two columns, no boxes ───── */
 .ls-steps { list-style: none; margin: 48px 0 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 64px; }
