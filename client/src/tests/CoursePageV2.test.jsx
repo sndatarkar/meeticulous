@@ -183,7 +183,7 @@ test('mobile end card: full buy card after the last section, Enroll links to che
   expect(end.compareDocumentPosition(container.querySelector('.cd-main'))).toBe(Node.DOCUMENT_POSITION_PRECEDING);
   expect(end.textContent).toMatch(/₹999/);
   expect(end.textContent).toMatch(/33% off/);
-  expect(end.querySelector('[aria-label="Copy link"]')).toBeTruthy();
+  expect(end.querySelector('[aria-label="Copy link"]')).toBeNull(); // no share row on phones
   expect(end.querySelectorAll('.sd-trust-list li').length).toBe(3);
   expect(end.textContent).toMatch(/0\.0\/5/);
   expect(end.textContent).toMatch(/Updated/);
