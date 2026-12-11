@@ -42,6 +42,7 @@ const razorpayConfig = require('./razorpayConfig');
 const platformConfig = require('./platformConfig');
 const { isPayoutEligible } = require('./payoutEligibility');
 const { createHeldTransferForBooking, finalizeReleasedTransfer, applyTransferSettlement } = require('./routeAutoPayoutService');
+const { isDemoPayment } = require('../lib/demoPayment');
 const routeAccountService = require('./routeAccountService');
 const { adminAlert } = require('../utils/adminAlert');
 const { securityLog } = require('../utils/logger');
@@ -192,6 +193,7 @@ async function reconcile() {
       continue;
     }
     if (!b.razorpay_payment_id) continue;                    // can't create a payment-linked transfer without it
+    if (isDemoPayment(b.razorpay_payment_id)) continue;      // seeded demo money: never owed, never moved
     s.candidates++;
 
     let elig = eligByHost.get(b.host_id);
