@@ -15,6 +15,20 @@ const { supabaseAdmin } = require('../config/supabase');
 
 const round2 = (n) => Math.round((Number(n) || 0) * 100) / 100;
 
+// PostgREST caps a plain select at 1,000 rows and truncates silently, which would
+// under-report a host's (or the whole platform's) balance once bookings pass that.
+// Page through every row; `build` must return a fresh, ordered query each call.
+const PAGE = 1000;
+async function fetchAll(build) {
+  const rows = [];
+  for (let from = 0; ; from += PAGE) {
+    const { data, error } = await build().range(from, from + PAGE - 1);
+    if (error) return { data: null, error };
+    rows.push(...(data || []));
+    if (!data || data.length < PAGE) return { data: rows, error: null };
+  }
+}
+
 /**
  * @param {string} hostId
  * @param {number} clearingDays  days after completion before money matures
@@ -26,10 +40,11 @@ const round2 = (n) => Math.round((Number(n) || 0) * 100) / 100;
 async function computeSettlementBalance(hostId, clearingDays, nowMs = Date.now()) {
   const cutoff = nowMs - (Number(clearingDays) || 0) * 86400000;
 
-  const { data: bookings, error: bErr } = await supabaseAdmin
+  const { data: bookings, error: bErr } = await fetchAll(() => supabaseAdmin
     .from('bookings')
     .select('vendor_amount, settlement_status, completed_at, payment_status, transfer_status')
-    .eq('host_id', hostId);
+    .eq('host_id', hostId)
+    .order('id'));
   if (bErr) throw new Error(`settlementService: bookings query failed: ${bErr.message}`);
 
   let matured = 0, clearing = 0, pendingCompletion = 0, autoPaidOut = 0, autoInTransit = 0;
@@ -65,19 +80,21 @@ async function computeSettlementBalance(hostId, clearingDays, nowMs = Date.now()
   // rail; account_credit (not yet spendable) is excluded.
   // Fail-soft: the referrals table ships in v3.77 and is applied manually on both
   // DBs — until then, referral rewards simply read as 0 (never break payout reads).
-  const { data: refRewards, error: rErr } = await supabaseAdmin
+  const { data: refRewards, error: rErr } = await fetchAll(() => supabaseAdmin
     .from('referrals')
     .select('reward_value')
     .eq('referrer_id', hostId)
     .eq('status', 'rewarded')
-    .eq('reward_type', 'cash_inr');
+    .eq('reward_type', 'cash_inr')
+    .order('id'));
   if (rErr) console.error('settlementService: referrals read skipped:', rErr.message);
   else for (const r of refRewards || []) matured += Math.max(0, Number(r.reward_value) || 0);
 
-  const { data: payouts, error: pErr } = await supabaseAdmin
+  const { data: payouts, error: pErr } = await fetchAll(() => supabaseAdmin
     .from('payout_requests')
     .select('amount, status')
-    .eq('host_id', hostId);
+    .eq('host_id', hostId)
+    .order('id'));
   if (pErr) throw new Error(`settlementService: payout_requests query failed: ${pErr.message}`);
 
   let claimed = 0, inflight = 0, paidOut = 0;
@@ -116,25 +133,28 @@ async function computeSettlementBalance(hostId, clearingDays, nowMs = Date.now()
 async function computeAllSettlementBalances(clearingDays, nowMs = Date.now()) {
   const cutoff = nowMs - (Number(clearingDays) || 0) * 86400000;
 
-  const { data: bookings, error: bErr } = await supabaseAdmin
+  const { data: bookings, error: bErr } = await fetchAll(() => supabaseAdmin
     .from('bookings')
     .select('host_id, vendor_amount, settlement_status, completed_at, payment_status, transfer_status')
-    .not('host_id', 'is', null);
+    .not('host_id', 'is', null)
+    .order('id'));
   if (bErr) throw new Error(`settlementService: bookings query failed: ${bErr.message}`);
 
-  const { data: payouts, error: pErr } = await supabaseAdmin
+  const { data: payouts, error: pErr } = await fetchAll(() => supabaseAdmin
     .from('payout_requests')
     .select('host_id, amount, status')
-    .not('host_id', 'is', null);
+    .not('host_id', 'is', null)
+    .order('id'));
   if (pErr) throw new Error(`settlementService: payout_requests query failed: ${pErr.message}`);
 
   // v3.77: released cash referral rewards, per referrer (see single-host variant).
   // Fail-soft (see single-host variant): 0 referral rewards until v3.77 is applied.
-  const { data: refRewards, error: rErr } = await supabaseAdmin
+  const { data: refRewards, error: rErr } = await fetchAll(() => supabaseAdmin
     .from('referrals')
     .select('referrer_id, reward_value')
     .eq('status', 'rewarded')
-    .eq('reward_type', 'cash_inr');
+    .eq('reward_type', 'cash_inr')
+    .order('id'));
   if (rErr) console.error('settlementService: referrals read skipped:', rErr.message);
 
   // matured / clearing / pendingCompletion per host (mirrors single-host logic).
