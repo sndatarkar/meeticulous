@@ -303,19 +303,50 @@ const getPurchasedCourses = async (req, res) => {
 // ── POST /api/courses/create-order ────────────────────────────
 // Razorpay one-time order. buyer identity = session (protect). Price snapshot
 // snapshot baked into order notes; verify trusts the order, not the body.
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+// Course row for checkout; delivery_mode missing (v3.247 not applied) = 'watch'.
+const loadCheckoutCourse = async (id) => {
+  const load = (cols) => supabaseAdmin.from('courses').select(cols).eq('id', id).single();
+  let { data, error } = await load('id, title, price, host_id, is_active, delivery_mode');
+  if (isMissingCol(error)) ({ data } = await load('id, title, price, host_id, is_active'));
+  return data ? { ...data, delivery_mode: data.delivery_mode || 'watch' } : null;
+};
+
+// Buyer details from the body + session. Online courses need the Google email the
+// host shares the folder with. Returns { error } (400 message) or { buyer }.
+const readBuyer = (body, user, course) => {
+  const google = String(body.google_email || '').trim().toLowerCase().slice(0, 200);
+  if (course.delivery_mode === 'online' && !EMAIL_RE.test(google)) {
+    return { error: 'Enter the Google email we should share the course folder with.' };
+  }
+  const email = String(body.buyer_email || '').trim().toLowerCase().slice(0, 200);
+  return { buyer: {
+    buyer_name: String(body.buyer_name || '').trim().slice(0, 100),
+    buyer_email: EMAIL_RE.test(email) ? email : '',
+    buyer_phone: user.phone ? String(user.phone) : '',
+    buyer_google_email: EMAIL_RE.test(google) ? google : '',
+  } };
+};
+
+const alreadyOwns = async (courseId, userId) => {
+  const { data } = await supabaseAdmin.from('course_purchases')
+    .select('id').eq('course_id', courseId).eq('buyer_id', userId).eq('payment_status', 'paid').limit(1).maybeSingle();
+  return !!data;
+};
+
 const createCourseOrder = async (req, res) => {
   try {
     const { course_id } = req.body;
-    const { data: course } = await supabaseAdmin
-      .from('courses').select('id, title, price, host_id, is_active').eq('id', course_id).single();
+    const course = await loadCheckoutCourse(course_id);
     if (!course || !course.is_active) return res.status(404).json({ message: 'Course not found' });
     if (Number(course.price) === 0) return res.status(400).json({ message: 'This course is free' });
     if (course.host_id === req.user.id) return res.status(400).json({ message: 'You already own this course' });
+    const { error: buyerErr, buyer } = readBuyer(req.body, req.user, course);
+    if (buyerErr) return res.status(400).json({ message: buyerErr });
 
     // Already bought? Don't let them pay twice.
-    const { data: existing } = await supabaseAdmin.from('course_purchases')
-      .select('id').eq('course_id', course_id).eq('buyer_id', req.user.id).eq('payment_status', 'paid').limit(1).maybeSingle();
-    if (existing) return res.status(400).json({ message: 'You already own this course', already_owned: true });
+    if (await alreadyOwns(course_id, req.user.id)) return res.status(400).json({ message: 'You already own this course', already_owned: true });
 
     // No platform fee on courses (pricing v2 §2.1 Change A) — the buyer pays
     // exactly the listed price. fee/GST stay in notes + response as 0 so the
@@ -336,6 +367,8 @@ const createCourseOrder = async (req, res) => {
         course_id, kind: 'course', buyer_id: req.user.id,
         course_price: price, platform_fee: fee, platform_fee_gst: gstOnFee, gst_rate: cfg.gstRate,
         commission_pct: commissionPct,
+        google_email: buyer.buyer_google_email, buyer_name: buyer.buyer_name,
+        buyer_email: buyer.buyer_email, buyer_phone: buyer.buyer_phone,
       },
     });
     res.json({
@@ -361,6 +394,8 @@ const materializeCoursePurchase = async ({ course, notes, orderId, paymentId }) 
     amount_paid: price, platform_fee: Number(notes.platform_fee) || 0,
     payment_status: 'paid',
     razorpay_order_id: orderId, razorpay_payment_id: paymentId,
+    buyer_name: notes.buyer_name || null, buyer_email: notes.buyer_email || null,
+    buyer_phone: notes.buyer_phone || null,
   };
   // Pricing v2 §2: commission at the rate fixed at checkout (order notes; absent
   // on pre-v2 orders → 0, their terms). GST-inclusive, backed out as on bookings.
@@ -375,10 +410,13 @@ const materializeCoursePurchase = async ({ course, notes, orderId, paymentId }) 
     commission_gst: calculateCommissionGst(commission, { gstRate: notes.gst_rate != null ? Number(notes.gst_rate) : undefined }),
     commission_taxable: calculateCommissionTaxable(commission, { gstRate: notes.gst_rate != null ? Number(notes.gst_rate) : undefined }),
   };
-  let { data: purchase, error } = await supabaseAdmin.from('course_purchases').insert(fullRow).select().single();
-  if (error && /Could not find the|column.*does not exist/i.test(error.message || '')) {
-    // v3.231 not applied yet — the access grant must never wait on bookkeeping.
-    ({ data: purchase, error } = await supabaseAdmin.from('course_purchases').insert(row).select().single());
+  // Newest-schema first; each missing-column error (v3.247 google email, then
+  // v3.231 commission) drops that column group — the access grant never waits on them.
+  const withGoogle = { ...fullRow, buyer_google_email: notes.google_email || null };
+  let purchase; let error;
+  for (const attempt of [withGoogle, fullRow, row]) {
+    ({ data: purchase, error } = await supabaseAdmin.from('course_purchases').insert(attempt).select().single());
+    if (!isMissingCol(error)) break;
   }
   if (error) {
     if (error.code === '23505') { // lost the verify-vs-webhook race; the unique index picked a winner
@@ -431,7 +469,54 @@ const verifyCoursePayment = async (req, res) => {
   } catch (error) { safeError(res, error); }
 };
 
+// ── POST /api/courses/enroll-free ─────────────────────────────
+// Free course: no Razorpay order, just a 0-amount paid purchase row.
+const enrollFreeCourse = async (req, res) => {
+  try {
+    const { course_id } = req.body;
+    const course = await loadCheckoutCourse(course_id);
+    if (!course || !course.is_active) return res.status(404).json({ message: 'Course not found' });
+    if (Number(course.price) !== 0) return res.status(400).json({ message: 'This course is not free' });
+    if (course.host_id === req.user.id) return res.status(400).json({ message: 'You already own this course' });
+    const { error: buyerErr, buyer } = readBuyer(req.body, req.user, course);
+    if (buyerErr) return res.status(400).json({ message: buyerErr });
+    if (await alreadyOwns(course_id, req.user.id)) return res.json({ course_id, already_owned: true });
+
+    const row = {
+      course_id, host_id: course.host_id, buyer_id: req.user.id,
+      buyer_name: buyer.buyer_name || null, buyer_email: buyer.buyer_email || null,
+      buyer_phone: buyer.buyer_phone || null,
+      amount_paid: 0, platform_fee: 0, payment_status: 'paid',
+    };
+    let { error } = await supabaseAdmin.from('course_purchases')
+      .insert({ ...row, buyer_google_email: buyer.buyer_google_email || null });
+    if (isMissingCol(error)) ({ error } = await supabaseAdmin.from('course_purchases').insert(row));
+    if (error) throw error;
+    await supabaseAdmin.rpc('increment_course_purchase_count', { row_id: course_id });
+    auditLog('COURSE_ENROLLED_FREE', req.user.id, { course_id });
+    res.json({ course_id });
+  } catch (error) { safeError(res, error); }
+};
+
+// ── GET /api/courses/:id/buyers ───────────────────────────────
+// Host-only: who bought (and which Google email to share the folder with).
+const getCourseBuyers = async (req, res) => {
+  try {
+    const { data: course } = await supabaseAdmin.from('courses')
+      .select('id').eq('id', req.params.id).eq('host_id', req.user.id).maybeSingle();
+    if (!course) return res.status(404).json({ message: 'Course not found' });
+    const load = (cols) => supabaseAdmin.from('course_purchases').select(cols)
+      .eq('course_id', course.id).eq('payment_status', 'paid').order('created_at', { ascending: false });
+    const base = 'buyer_name, buyer_email, buyer_phone, created_at';
+    let { data, error } = await load(`${base}, buyer_google_email`);
+    if (isMissingCol(error)) ({ data, error } = await load(base));
+    if (error) throw error;
+    res.json(data || []);
+  } catch (error) { safeError(res, error); }
+};
+
 module.exports = {
+  enrollFreeCourse, getCourseBuyers,
   createCourse, getMyCourses, updateCourse, deleteCourse,
   getCoursePublic, getHostCoursesPublic, getCourseContent, getPurchasedCourses,
   createCourseOrder, verifyCoursePayment, materializeCoursePurchase,

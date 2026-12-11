@@ -3,15 +3,19 @@
  * v3.247: delivery_mode (watch|online), access_url, free-preview lessons.
  */
 jest.mock('../../config/supabase', () => ({ supabaseAdmin: { from: jest.fn(), rpc: jest.fn() } }));
-jest.mock('../../services/planService', () => ({}));
+jest.mock('../../services/planService', () => ({ hostRate: jest.fn().mockResolvedValue(5) }));
 jest.mock('../../services/platformConfig', () => ({ getConfig: jest.fn().mockResolvedValue({ platformFee: 10, gstRate: 0.18 }) }));
-jest.mock('../../services/razorpayConfig', () => ({}));
+const mockOrdersCreate = jest.fn().mockResolvedValue({ id: 'order_1', amount: 50000, currency: 'INR' });
+jest.mock('../../services/razorpayConfig', () => ({
+  getClient: async () => ({ orders: { create: mockOrdersCreate } }),
+  getKeyId: async () => 'rzp_test',
+}));
 jest.mock('../../utils/logger', () => ({ auditLog: jest.fn(), securityLog: jest.fn() }));
 jest.mock('../../services/catalogSlug', () => ({ resolveCatalogItem: jest.fn(), UUID_RE: /./ }));
 
 const { supabaseAdmin } = require('../../config/supabase');
 const { resolveCatalogItem } = require('../../services/catalogSlug');
-const { createCourse, updateCourse, getMyCourses, getCoursePublic, getCourseContent } = require('../../controllers/courseController');
+const { createCourse, updateCourse, getMyCourses, getCoursePublic, getCourseContent, createCourseOrder, materializeCoursePurchase, enrollFreeCourse, getCourseBuyers } = require('../../controllers/courseController');
 
 const res = () => {
   const r = {};
@@ -276,5 +280,107 @@ describe('legacy fallbacks and payload hygiene', () => {
     const r = res();
     await getCourseContent(req({}, { id: 'c1' }, { id: 'b' }), r);
     expect(r.status).toHaveBeenCalledWith(500);
+  });
+});
+
+describe('orders, free enroll, buyers', () => {
+  const COURSE = { id: 'c1', title: 'T', price: 500, host_id: 'h1', is_active: true, delivery_mode: 'online' };
+  // courses.select().eq().single() -> course; purchases lookups -> `owned`.
+  const wireCheckout = (course, { owned = null, inserts = [], insertErrors = [] } = {}) =>
+    supabaseAdmin.from.mockImplementation((table) => {
+      if (table === 'courses') return { select: () => ({ eq: () => ({ single: async () => ({ data: course }) }) }) };
+      return {
+        select: () => { const q = { eq: () => q, limit: () => q, maybeSingle: async () => ({ data: owned }) }; return q; },
+        insert: (row) => { inserts.push(row); const err = insertErrors.shift() || null;
+          return { select: () => ({ single: async () => ({ data: err ? null : { id: 'p1' }, error: err }) }), error: err, then: (f) => f({ error: err }) }; },
+      };
+    });
+  const user = { id: 'buyer-1', phone: '+919999900000' };
+
+  test('create-order for an online course without a valid google_email is 400', async () => {
+    wireCheckout(COURSE);
+    const r = res();
+    await createCourseOrder({ body: { course_id: 'c1', google_email: 'nope' }, user }, r);
+    expect(r.status).toHaveBeenCalledWith(400);
+    expect(r.json.mock.calls[0][0].message).toMatch(/Google email/);
+    expect(mockOrdersCreate).not.toHaveBeenCalled();
+  });
+
+  test('create-order puts google_email, buyer_name, buyer_email, buyer_phone in order notes', async () => {
+    wireCheckout(COURSE);
+    const r = res();
+    await createCourseOrder({ body: { course_id: 'c1', google_email: ' Me@Gmail.com ', buyer_name: 'A'.repeat(150), buyer_email: 'B@X.com' }, user }, r);
+    expect(mockOrdersCreate.mock.calls[0][0].notes).toMatchObject({
+      google_email: 'me@gmail.com', buyer_name: 'A'.repeat(100), buyer_email: 'b@x.com', buyer_phone: '+919999900000',
+    });
+  });
+
+  test('materializeCoursePurchase writes buyer details + buyer_google_email from notes', async () => {
+    const inserts = [];
+    wireCheckout(null, { inserts });
+    await materializeCoursePurchase({
+      course: { id: 'c1', host_id: 'h1' }, orderId: 'o1', paymentId: 'p1',
+      notes: { course_price: '500', buyer_id: 'b1', buyer_name: 'Ann', buyer_email: 'a@x.com', buyer_phone: '+91', google_email: 'ann@gmail.com' },
+    });
+    expect(inserts[0]).toMatchObject({ buyer_name: 'Ann', buyer_email: 'a@x.com', buyer_phone: '+91', buyer_google_email: 'ann@gmail.com', payment_status: 'paid' });
+  });
+
+  test('materializeCoursePurchase retries without buyer_google_email, then without commission columns', async () => {
+    const inserts = [];
+    wireCheckout(null, { inserts, insertErrors: [
+      { message: 'column course_purchases.buyer_google_email does not exist' },
+      { message: 'column course_purchases.commission_applied does not exist' },
+    ] });
+    const out = await materializeCoursePurchase({
+      course: { id: 'c1', host_id: 'h1' }, orderId: 'o1', paymentId: 'p1',
+      notes: { course_price: '500', commission_pct: '5', google_email: 'ann@gmail.com' },
+    });
+    expect(inserts).toHaveLength(3);
+    expect('buyer_google_email' in inserts[1]).toBe(false);
+    expect('commission_applied' in inserts[1]).toBe(true);
+    expect('commission_applied' in inserts[2]).toBe(false);
+    expect(inserts[2].payment_status).toBe('paid');
+    expect(out.reused).toBe(false);
+  });
+
+  test('enroll-free grants a paid 0-amount purchase for a free active course', async () => {
+    const inserts = [];
+    wireCheckout({ ...COURSE, price: 0, delivery_mode: 'watch' }, { inserts });
+    const r = res();
+    await enrollFreeCourse({ body: { course_id: 'c1', buyer_name: 'Ann' }, user }, r);
+    expect(inserts[0]).toMatchObject({ course_id: 'c1', host_id: 'h1', buyer_id: 'buyer-1', buyer_name: 'Ann', buyer_phone: '+919999900000', amount_paid: 0, platform_fee: 0, payment_status: 'paid' });
+    expect(supabaseAdmin.rpc).toHaveBeenCalledWith('increment_course_purchase_count', { row_id: 'c1' });
+    expect(r.json).toHaveBeenCalledWith({ course_id: 'c1' });
+  });
+
+  test('enroll-free on a priced course is 400', async () => {
+    wireCheckout(COURSE);
+    const r = res();
+    await enrollFreeCourse({ body: { course_id: 'c1', google_email: 'a@gmail.com' }, user }, r);
+    expect(r.status).toHaveBeenCalledWith(400);
+  });
+
+  test('enroll-free twice returns already_owned without a second insert', async () => {
+    const inserts = [];
+    wireCheckout({ ...COURSE, price: 0, delivery_mode: 'watch' }, { inserts, owned: { id: 'p0' } });
+    const r = res();
+    await enrollFreeCourse({ body: { course_id: 'c1' }, user }, r);
+    expect(r.json).toHaveBeenCalledWith({ course_id: 'c1', already_owned: true });
+    expect(inserts).toHaveLength(0);
+  });
+
+  test('enroll-free online course needs google_email', async () => {
+    wireCheckout({ ...COURSE, price: 0 });
+    const r = res();
+    await enrollFreeCourse({ body: { course_id: 'c1' }, user }, r);
+    expect(r.status).toHaveBeenCalledWith(400);
+    expect(r.json.mock.calls[0][0].message).toMatch(/Google email/);
+  });
+
+  test('getCourseBuyers 404s for a course the host does not own', async () => {
+    supabaseAdmin.from.mockImplementation(() => ({ select: () => { const q = { eq: () => q, maybeSingle: async () => ({ data: null }) }; return q; } }));
+    const r = res();
+    await getCourseBuyers(req({}, { id: 'c1' }, { id: 'someone-else' }), r);
+    expect(r.status).toHaveBeenCalledWith(404);
   });
 });

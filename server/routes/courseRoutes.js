@@ -3,7 +3,7 @@ const router = express.Router();
 const {
   createCourse, getMyCourses, updateCourse, deleteCourse,
   getCoursePublic, getHostCoursesPublic, getCourseContent, getPurchasedCourses,
-  createCourseOrder, verifyCoursePayment,
+  createCourseOrder, verifyCoursePayment, enrollFreeCourse, getCourseBuyers,
 } = require('../controllers/courseController');
 const { protect, requireHost } = require('../middleware/authMiddleware');
 const { requireFeature } = require('../middleware/requireFeature');
@@ -18,6 +18,7 @@ router.get('/host/:username', getHostCoursesPublic);
 router.get('/purchased', protect, getPurchasedCourses);
 router.get('/:id/content', protect, getCourseContent);
 router.post('/create-order', protect, requireFeature('course_purchase'), createCourseOrder);
+router.post('/enroll-free', protect, requireFeature('course_purchase'), enrollFreeCourse);
 router.post('/verify', protect, requireFeature('course_purchase'), verifyCoursePayment);
 
 // Host CRUD. Creation is Pro-gated server-side (see courseController).
@@ -25,6 +26,7 @@ router.get('/mine/all', protect, requireHost, getMyCourses);
 // Kept Catalog order (v3.227), declared before PUT /:id.
 router.put('/reorder', protect, requireHost, makeReorderHandler('courses'));
 router.post('/', protect, requireHost, createCourse);
+router.get('/:id/buyers', protect, requireHost, getCourseBuyers);
 router.put('/:id', protect, requireHost, updateCourse);
 router.delete('/:id', protect, requireHost, deleteCourse);
 
