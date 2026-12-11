@@ -2,7 +2,7 @@
  * settlementService.js — vendor settlement balance (Financial Ledger P2).
  *
  * Single source of truth for a vendor's withdrawable balance (bookings, released
- * cash referral rewards and paid digital product sales). Booking money is gated
+ * cash referral rewards, and paid product / course / membership sales). Booking money is gated
  * on service COMPLETION plus a clearing window:
  *   pending_completion -> clearing (completed, in window) -> available (matured)
  * Cancelled / not_eligible bookings are excluded. The P1 ledger remains the
@@ -31,14 +31,40 @@ async function fetchAll(build) {
   }
 }
 
-// A paid product is delivered at checkout, so there is no completion step: it
-// matures clearingDays after the sale (the refund / chargeback window), then is
-// withdrawable like a matured booking. Anything not 'paid' is never owed.
-const productAmount = (pr) => Math.max(0, Number(pr.vendor_amount) || 0);
-function productBucket(pr, cutoff) {
+// Instant-delivery sales (digital products, video courses, membership charges)
+// have no completion step: each matures clearingDays after it was paid (the
+// refund / chargeback window), then is withdrawable like a matured booking.
+// Startup audit F-03. Reads fail soft like referrals: an error can only
+// UNDER-state what is owed (never lets a host withdraw money that isn't theirs).
+const PURCHASE_SOURCES = [
+  { table: 'product_purchases',  at: 'created_at', cols: 'vendor_amount, payment_status, created_at, razorpay_payment_id' },
+  { table: 'course_purchases',   at: 'created_at', cols: 'vendor_amount, payment_status, created_at, razorpay_payment_id' },
+  { table: 'membership_charges', at: 'paid_at',    cols: 'vendor_amount, payment_status, paid_at, razorpay_payment_id, settlement_status, transfer_status' },
+];
+const PURCHASE_MOVING = new Set(['processed', 'pending', 'held', 'creating']); // future Route rail
+const purchaseAmount = (pr) => Math.max(0, Number(pr.vendor_amount) || 0);
+function purchaseBucket(pr, at, cutoff) {
   if (pr.payment_status !== 'paid' || isDemoPayment(pr.razorpay_payment_id)) return null;
-  const soldMs = pr.created_at ? new Date(pr.created_at).getTime() : NaN;
-  return Number.isFinite(soldMs) && soldMs <= cutoff ? 'matured' : 'clearing';
+  if (pr.settlement_status === 'cancelled' || pr.settlement_status === 'not_eligible') return null;
+  if (PURCHASE_MOVING.has(pr.transfer_status)) return null;
+  const paidMs = pr[at] ? new Date(pr[at]).getTime() : NaN;
+  return Number.isFinite(paidMs) && paidMs <= cutoff ? 'matured' : 'clearing';
+}
+// One paged read per source (one host, or every host when hostId is null); a
+// failed source is logged and contributes nothing.
+async function readPurchases(hostId) {
+  const out = [];
+  for (const src of PURCHASE_SOURCES) {
+    const { data, error } = await fetchAll(() => {
+      const q = supabaseAdmin.from(src.table)
+        .select(hostId ? src.cols : `host_id, ${src.cols}`)
+        .eq('payment_status', 'paid');
+      return (hostId ? q.eq('host_id', hostId) : q.not('host_id', 'is', null)).order('id');
+    });
+    if (error) { console.error(`settlementService: ${src.table} read skipped:`, error.message); continue; }
+    for (const row of data || []) out.push({ row, at: src.at });
+  }
+  return out;
 }
 
 /**
@@ -103,22 +129,11 @@ async function computeSettlementBalance(hostId, clearingDays, nowMs = Date.now()
   if (rErr) console.error('settlementService: referrals read skipped:', rErr.message);
   else for (const r of refRewards || []) matured += Math.max(0, Number(r.reward_value) || 0);
 
-  // Digital product sales (startup audit F-03): owed to the host through this same
-  // manual rail. Fail-soft like referrals: a failed read can only UNDER-state what
-  // is owed (never lets a host withdraw money that isn't theirs).
-  const { data: products, error: prErr } = await fetchAll(() => supabaseAdmin
-    .from('product_purchases')
-    .select('vendor_amount, payment_status, created_at, razorpay_payment_id')
-    .eq('host_id', hostId)
-    .eq('payment_status', 'paid')
-    .order('id'));
-  if (prErr) console.error('settlementService: product_purchases read skipped:', prErr.message);
-  else {
-    for (const pr of products || []) {
-      const bucketed = productBucket(pr, cutoff);
-      if (bucketed === 'matured') matured += productAmount(pr);
-      else if (bucketed === 'clearing') clearing += productAmount(pr);
-    }
+  // Product, course and membership sales (see PURCHASE_SOURCES).
+  for (const { row, at } of await readPurchases(hostId)) {
+    const bucketed = purchaseBucket(row, at, cutoff);
+    if (bucketed === 'matured') matured += purchaseAmount(row);
+    else if (bucketed === 'clearing') clearing += purchaseAmount(row);
   }
 
   const { data: payouts, error: pErr } = await fetchAll(() => supabaseAdmin
@@ -188,14 +203,8 @@ async function computeAllSettlementBalances(clearingDays, nowMs = Date.now()) {
     .order('id'));
   if (rErr) console.error('settlementService: referrals read skipped:', rErr.message);
 
-  // Digital product sales, per host (see single-host variant). Fail-soft.
-  const { data: products, error: prErr } = await fetchAll(() => supabaseAdmin
-    .from('product_purchases')
-    .select('host_id, vendor_amount, payment_status, created_at, razorpay_payment_id')
-    .eq('payment_status', 'paid')
-    .not('host_id', 'is', null)
-    .order('id'));
-  if (prErr) console.error('settlementService: product_purchases read skipped:', prErr.message);
+  // Product, course and membership sales, per host (see PURCHASE_SOURCES).
+  const purchases = await readPurchases(null);
 
   // matured / clearing / pendingCompletion per host (mirrors single-host logic).
   const acc = new Map(); // host_id -> { matured, clearing, pendingCompletion, claimed, inflight, paidOut, autoPaidOut, autoInTransit }
@@ -236,9 +245,9 @@ async function computeAllSettlementBalances(clearingDays, nowMs = Date.now()) {
     bucket(r.referrer_id).matured += Math.max(0, Number(r.reward_value) || 0);
   }
 
-  for (const pr of prErr ? [] : products || []) {
-    const bucketed = productBucket(pr, cutoff);
-    if (bucketed) bucket(pr.host_id)[bucketed] += productAmount(pr);
+  for (const { row, at } of purchases) {
+    const bucketed = purchaseBucket(row, at, cutoff);
+    if (bucketed) bucket(row.host_id)[bucketed] += purchaseAmount(row);
   }
 
   const out = new Map();
