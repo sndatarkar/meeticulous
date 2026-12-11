@@ -30,6 +30,8 @@ const { computeBreakdown, resolveWithholding } = require('../lib/pricingEngine')
 const platformConfig = require('./platformConfig');
 const planService = require('./planService');
 const featureFlags = require('./featureFlags');
+const razorpayConfig = require('./razorpayConfig');
+const { isLoadTestMode } = require('../config/loadTestMode');
 const { securityLog } = require('../utils/logger');
 
 const round2 = (n) => Math.round((Number(n) + Number.EPSILON) * 100) / 100;
@@ -67,11 +69,16 @@ async function loadHostTaxContext(hostId) {
  * @param {string} p.hostId
  * @param {number} p.grossInr          what the member paid (the tier price, or the
  *                                     prorated difference on an upgrade)
- * @param {number} [p.razorpayFeeInr]  actual gateway fee, host-borne
- * @param {number} [p.razorpayTaxInr]  GST on that fee
+ * @param {number} [p.razorpayFeeInr]  actual gateway fee, host-borne. Razorpay's
+ *                                     `fee` INCLUDES its `tax`, so this is the total.
+ * @param {number} [p.razorpayTaxInr]  GST on that fee (the part of it that is tax)
  */
 async function buildChargeSnapshot({ hostId, grossInr, razorpayFeeInr = 0, razorpayTaxInr = 0 }) {
   const cfg = await platformConfig.getConfig();
+  // Stored the way bookings/products/courses store it: fee_actual EXCLUDES tax, so
+  // fee_actual + tax_actual is the gateway's whole cut. The payout subtracts the total.
+  const feeTotal = round2(razorpayFeeInr);
+  const tax = round2(Math.min(Number(razorpayTaxInr) || 0, feeTotal));
   const { host, hasPan } = await loadHostTaxContext(hostId);
 
   // Commission % follows the host's own plan, exactly as a booking does. An expired
@@ -95,7 +102,7 @@ async function buildChargeSnapshot({ hostId, grossInr, razorpayFeeInr = 0, razor
     commissionPercentage: commissionPct,
     platformFee: 0,          // a tier price carries no fee on top
     gstRate: cfg.gstRate,
-    razorpayFee: round2(razorpayFeeInr),
+    razorpayFee: feeTotal,
     tdsRate,
     tcsRate,
   });
@@ -108,8 +115,8 @@ async function buildChargeSnapshot({ hostId, grossInr, razorpayFeeInr = 0, razor
     commission_gst: pricing.commissionGst,
     commission_taxable: pricing.commissionTaxable,
     commission_percentage: commissionPct,
-    razorpay_fee_actual: round2(razorpayFeeInr),
-    razorpay_tax_actual: round2(razorpayTaxInr),
+    razorpay_fee_actual: round2(Math.max(0, feeTotal - tax)),
+    razorpay_tax_actual: tax,
     tds_amount: pricing.tds,
     tcs_amount: pricing.tcs,
     gst_rate: cfg.gstRate,
@@ -184,11 +191,31 @@ async function recordUpgradeCharge({ notes, orderId, paymentId, amountInr, subsc
     const grossInr = round2(amountInr);
     if (!(grossInr > 0)) return { recorded: false, reason: 'zero amount' };
 
-    // The gateway fee for a one-time order is not in hand at verify time (it lands
-    // on the payment entity shortly after capture). Record the charge now so the
-    // money is on the books; the payout slice reads the actual fee before it
-    // transfers, the same way bookings finalise theirs at capture.
-    const snapshot = await buildChargeSnapshot({ hostId: notes.host_id, grossInr });
+    // The actual gateway fee, host-borne like every other charge. Razorpay's `fee`
+    // (paise) INCLUDES `tax`. Best-effort, same as products/courses: if the fetch
+    // fails we record 0 and log it — an upgrade the member has paid for must never
+    // wait on bookkeeping. A 0 here overstates vendor_amount by the fee, so the log
+    // line is the cue to correct the row before it is paid out.
+    let feePaise = 0, taxPaise = 0;
+    if (paymentId && !isLoadTestMode()) {
+      try {
+        const rzp = await razorpayConfig.getClient();
+        const payment = await rzp.payments.fetch(paymentId);
+        feePaise = Number(payment?.fee) || 0;
+        taxPaise = Number(payment?.tax) || 0;
+      } catch (feeErr) {
+        securityLog('membership_upgrade_fee_fetch_failed', {
+          order_id: orderId, payment_id: paymentId, error: feeErr.message,
+        });
+      }
+    }
+
+    const snapshot = await buildChargeSnapshot({
+      hostId: notes.host_id,
+      grossInr,
+      razorpayFeeInr: paiseToRupees(feePaise),
+      razorpayTaxInr: paiseToRupees(taxPaise),
+    });
 
     return await insertCharge({
       member_id: notes.member_id, host_id: notes.host_id, tier_id: notes.tier_id || null,
