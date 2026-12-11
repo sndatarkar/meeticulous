@@ -1,13 +1,14 @@
 import { useState, useEffect, useCallback } from "react";
 import { Link } from "react-router-dom";
-import { Video } from "lucide-react";
+import { ExternalLink, Video } from "lucide-react";
 import { getPurchasedCourses } from "../services/api";
 import { coursePath } from "../utils/seo";
 import { useRegisterRefresh } from "../components/dashboard/ui/refreshContext";
 import { KeptError } from "./catalog/KeptKit";
-import { GuestEmpty, LibraryHead, btnPrimary, ring } from "./guest/GuestKit";
+import { GuestEmpty, LibraryHead, btnPrimary, btnSoft, ring } from "./guest/GuestKit";
 
-// /user/courses — Library › Courses (Kept). Video courses the guest bought.
+// /user/courses — Library › Courses (Kept). Courses the guest bought: the card opens the
+// course page; an online course adds its Drive folder (or the Google email it is shared to).
 const MyCourses = () => {
   const [courses, setCourses] = useState(null);
   const [error, setError] = useState(false);
@@ -44,6 +45,17 @@ const MyCourses = () => {
                     <p className="mb-0 mt-1 truncate text-[13px] text-muted">by {c.profiles?.name || "Host"}</p>
                   </div>
                 </Link>
+                {c.delivery_mode === "online" && (c.access_url || c.google_email) && (
+                  <div className="px-5 pb-5">
+                    {c.access_url ? (
+                      <a href={c.access_url} target="_blank" rel="noopener noreferrer" className={btnSoft}>
+                        <ExternalLink className="h-4 w-4" aria-hidden="true" /> Open folder
+                      </a>
+                    ) : (
+                      <p className="mb-0 truncate text-sm text-muted">Shared to {c.google_email}</p>
+                    )}
+                  </div>
+                )}
               </li>
             ))}
           </ul>

@@ -76,6 +76,21 @@ describe('resolveCatalogMeta — slug canonical, everything else 301s', () => {
   });
 });
 
+describe('course delivery_mode (v3.247)', () => {
+  test('online course: FAQ mentions the Drive folder; missing column falls back to legacy cols', async () => {
+    resolveCatalogItem
+      .mockResolvedValueOnce({ data: null, error: { message: 'column courses.delivery_mode does not exist' } })
+      .mockResolvedValueOnce({ data: { ...COURSE, delivery_mode: 'online' } });
+    const m = await resolveCatalogMeta('courses', 'jane', 'ux-101');
+    expect(resolveCatalogItem.mock.calls[0][3]).toMatch(/delivery_mode/);
+    expect(resolveCatalogItem.mock.calls[1][3]).not.toMatch(/delivery_mode/);
+    expect(m.status).toBe(200);
+    resolveCatalogItem.mockResolvedValueOnce({ data: { ...COURSE, delivery_mode: 'online' } });
+    const o = await resolveCatalogMeta('courses', 'jane', 'ux-101');
+    expect(o.faqs[1].a).toMatch(/Google Drive folder/);
+  });
+});
+
 describe('handlers', () => {
   test('renderCatalogMeta: one h1, summary, visible FAQ, JSON-LD in head', async () => {
     resolveCatalogItem.mockResolvedValueOnce({ data: PRODUCT });

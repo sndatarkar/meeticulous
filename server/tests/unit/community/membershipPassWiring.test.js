@@ -1,5 +1,5 @@
 'use strict';
-// Member pass wiring (v3.251): seat cap at join/subscribe/upgrade, member
+// Member pass wiring (v3.255): seat cap at join/subscribe/upgrade, member
 // numbers + seats assigned on join, host tier fields (badge, cap, colourway),
 // program pass family, and "cancels at period end" on a paid cancel.
 
@@ -7,6 +7,9 @@ const mockState = {};
 const mockWrites = [];
 const mockRpc = jest.fn(async () => ({ data: 1, error: null }));
 
+// The seller-readiness gate (KYC) is covered elsewhere; these hosts are ready.
+const mockSeller = { ready: true, missing: [] };
+jest.mock('../../../services/payoutEligibility', () => ({ ...jest.requireActual('../../../services/payoutEligibility'), sellerReadiness: jest.fn(async () => mockSeller) }));
 jest.mock('../../../config/supabase', () => {
   const builder = (table) => {
     const q = { _t: table, _f: {}, _head: false };

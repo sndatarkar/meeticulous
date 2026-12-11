@@ -201,7 +201,7 @@
     "shadow": 4
   },
   "components/common/NotificationParts.jsx": {
-    "radius": 8
+    "radius": 3
   },
   "components/common/NotificationsDrawer.jsx": {
     "radius": 5
@@ -343,6 +343,9 @@
     "radius": 5,
     "shadow": 1
   },
+  "components/loaders/ServerRoomMascot.jsx": {
+    "colour": 31
+  },
   "components/lp/LpAccordion.jsx": {
     "radius": 2,
     "shadow": 1
@@ -448,7 +451,7 @@
     "shadow": 1
   },
   "pages/BadgeShowcase.jsx": {
-    "offPalette": 19,
+    "offPalette": 18,
     "font": 1,
     "radius": 1
   },
@@ -490,10 +493,6 @@
   "pages/Contact.jsx": {
     "radius": 6,
     "shadow": 5,
-    "rawErrorToast": 1
-  },
-  "pages/CoursePage.jsx": {
-    "offPalette": 14,
     "rawErrorToast": 1
   },
   "pages/CustomerBookings.jsx": {
@@ -626,7 +625,7 @@
     "rawErrorToast": 1
   },
   "pages/ReviewPage.jsx": {
-    "offPalette": 10,
+    "offPalette": 9,
     "rawErrorToast": 1
   },
   "pages/Search.jsx": {
@@ -641,7 +640,7 @@
   },
   "pages/ServiceDetail.jsx": {
     "colour": 9,
-    "offPalette": 46,
+    "offPalette": 45,
     "shadow": 1
   },
   "pages/Stats.jsx": {
@@ -671,7 +670,7 @@
     "shadow": 1
   },
   "pages/Unsubscribe.jsx": {
-    "offPalette": 9,
+    "offPalette": 8,
     "rawErrorToast": 2
   },
   "pages/UpgradePlan.jsx": {
@@ -1459,7 +1458,7 @@
     "radius": 4
   },
   "pages/notifications/NotificationsPage.jsx": {
-    "radius": 5
+    "radius": 2
   },
   "pages/onboarding/GoogleStart.jsx": {
     "colour": 4,
@@ -1485,7 +1484,7 @@
     "rawErrorToast": 4
   },
   "pages/onboarding/PlansStep.jsx": {
-    "offPalette": 27,
+    "offPalette": 26,
     "rawErrorToast": 2
   },
   "pages/onboarding/ProgressBar.jsx": {

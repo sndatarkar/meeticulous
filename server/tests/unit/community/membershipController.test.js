@@ -124,7 +124,7 @@ describe('setPublished guard', () => {
   });
 });
 
-// v3.247 yearly billing: a paid tier may carry a yearly price; it must beat 12
+// v3.254 yearly billing: a paid tier may carry a yearly price; it must beat 12
 // monthly charges. Changing a price drops the cached Razorpay plan for that cadence,
 // or new joiners would keep paying the old amount.
 describe('tier yearly price', () => {

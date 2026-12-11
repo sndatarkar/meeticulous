@@ -17,7 +17,7 @@ const { normCadence, tierPriceFor, cycleDays } = require('../lib/membershipCaden
 
 const unixToIso = (s) => (s ? new Date(s * 1000).toISOString() : null);
 
-// Member No. (per host, kept forever) + seat on a capped tier — v3.251 SQL
+// Member No. (per host, kept forever) + seat on a capped tier — v3.255 SQL
 // functions, both idempotent. Best-effort: a pass number must never cost a member
 // the access they paid for, so a failure here is logged, not thrown.
 async function assignPass({ hostId, memberId, subId }) {
@@ -32,7 +32,7 @@ async function assignPass({ hostId, memberId, subId }) {
 const PLAN_COL = { monthly: 'razorpay_plan_id_monthly', annual: 'razorpay_plan_id_annual' };
 
 // Ensure a Razorpay Plan for (paid tier, cadence); cache the id on the tier row.
-// Yearly (v3.247) uses price_inr_yearly and its own plan column.
+// Yearly (v3.254) uses price_inr_yearly and its own plan column.
 async function ensureTierPlan(tier, cadence = 'monthly') {
   const c = normCadence(cadence) || 'monthly';
   const col = PLAN_COL[c];
@@ -52,7 +52,7 @@ async function ensureTierPlan(tier, cadence = 'monthly') {
   return plan.id;
 }
 
-// ponytail: schema-fallback for v3.247 — until billing_cadence exists, a write is
+// ponytail: schema-fallback for v3.254 — until billing_cadence exists, a write is
 // retried without it so the webhook never fails a charge over a missing column.
 const MISSING_COL_RE = /column .* does not exist|Could not find the '.*' column/i;
 const withoutCadence = async (run, row) => {
@@ -211,8 +211,10 @@ async function applyUpgrade({ notes, current, tier, orderId = null, paymentId = 
   return { upgraded: true, subscription_id: newSub.id };
 }
 
-// subscription.halted → grace (past_due still counts as entitled in the gate).
-// A reconciler downgrades past_due -> expired after the grace window (follow-up).
+// subscription.pending (a renewal charge failed, Razorpay is retrying) and
+// subscription.halted (retries exhausted) → past_due + tell the member. past_due keeps
+// access only until current_period_end + MEMBERSHIP_GRACE_DAYS (entitlement.hasAccessNow);
+// a successful retry fires subscription.charged, which sets active + a new period end.
 async function markHalted(rzpSub) {
   await supabaseAdmin.from('community_membership_subscriptions')
     .update({ status: 'past_due', updated_at: new Date().toISOString() })
@@ -227,6 +229,19 @@ async function markCancelled(rzpSub) {
     .eq('razorpay_subscription_id', rzpSub.id);
 }
 
+// Rejoin after a lapse (renewal failed, grace over): the old row still holds the
+// (member, host) slot and its Razorpay subscription may still be retrying. Cancel it
+// immediately (same call the upgrade path uses), then close the row, so a new
+// subscription never bills alongside the old one. A cancel failure throws before the
+// row is touched and the caller must not start anything new.
+async function endLapsedMembership(row) {
+  if (row.razorpay_subscription_id) await cancelSubscription(row.razorpay_subscription_id, false);
+  const { error } = await supabaseAdmin.from('community_membership_subscriptions')
+    .update({ status: 'canceled', updated_at: new Date().toISOString() })
+    .eq('id', row.id);
+  if (error) throw error;
+}
+
 // Member cancels: Razorpay cancels at cycle end; access continues until the
 // 'cancelled' webhook fires at period end. Resume = rejoin (cancel+resubscribe model).
 async function cancelForMember({ memberId, hostId }) {
@@ -238,7 +253,7 @@ async function cancelForMember({ memberId, hostId }) {
   if (sub.razorpay_subscription_id) {
     await cancelSubscription(sub.razorpay_subscription_id, true);
     // Access runs to the period end; the pass shows "Cancels on …" until then.
-    // Best-effort (v3.251 column) — the Razorpay cancel above is what matters.
+    // Best-effort (v3.255 column) — the Razorpay cancel above is what matters.
     const { error } = await supabaseAdmin.from('community_membership_subscriptions')
       .update({ cancel_at_period_end: true, updated_at: new Date().toISOString() }).eq('id', sub.id);
     if (error) console.warn(`cancel_at_period_end not stored: ${error.message}`);
@@ -249,7 +264,27 @@ async function cancelForMember({ memberId, hostId }) {
   return { canceled: true };
 }
 
+// A charge was FULLY refunded (refund.processed webhook): end the membership now,
+// not at cycle end, or the member keeps access and Razorpay bills again next month.
+// Same immediate cancel an upgrade uses on the old mandate. Idempotent: only an
+// active / past_due row is touched, so a redelivered webhook is a no-op. If the
+// Razorpay cancel fails the row is left as is: access then ends when an admin
+// cancels by hand and the subscription.cancelled webhook runs markCancelled.
+async function cancelForRefund(charge) {
+  if (!charge?.subscription_row_id) return { canceled: false, reason: 'no membership linked to the charge' };
+  const { data: sub, error } = await supabaseAdmin.from('community_membership_subscriptions')
+    .select('id, razorpay_subscription_id, status').eq('id', charge.subscription_row_id).maybeSingle();
+  if (error) throw error;
+  if (!sub || !['active', 'past_due'].includes(sub.status)) return { canceled: false, reason: 'already ended' };
+  if (sub.razorpay_subscription_id) await cancelSubscription(sub.razorpay_subscription_id, false); // immediate
+  const { error: upErr } = await supabaseAdmin.from('community_membership_subscriptions')
+    .update({ status: 'canceled', updated_at: new Date().toISOString() }).eq('id', sub.id);
+  if (upErr) throw upErr;
+  return { canceled: true, subscriptionId: sub.razorpay_subscription_id || null };
+}
+
 module.exports = {
-  ensureTierPlan, startPaidSubscription, activateFromSubscription, markHalted, markCancelled, cancelForMember,
+  ensureTierPlan, startPaidSubscription, activateFromSubscription, markHalted, markPending: markHalted, markCancelled, cancelForMember,
+  cancelForRefund, endLapsedMembership,
   createUpgradeOrder, applyUpgrade,
 };

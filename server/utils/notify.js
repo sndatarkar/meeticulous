@@ -49,4 +49,8 @@ const sendWhatsAppVerifyOtp = async ({ phone, otp, name = 'Friend' }) => {
   return !!result.whatsapp.success;
 };
 
-module.exports = { sendOtpNotification, sendWhatsAppOtp, sendWhatsAppVerifyOtp };
+// Channels a BOOKING_OTP would go out on — same inputs as sendOtpNotification.
+const otpChannels = ({ email, phone }) =>
+  NotificationEngine.channelsFor('BOOKING_OTP', { email, phone });
+
+module.exports = { sendOtpNotification, sendWhatsAppOtp, sendWhatsAppVerifyOtp, otpChannels };

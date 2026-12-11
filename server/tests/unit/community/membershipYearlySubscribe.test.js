@@ -1,11 +1,14 @@
 'use strict';
-// /subscribe with a billing cadence (v3.247). Monthly stays the default; yearly is
+// /subscribe with a billing cadence (v3.254). Monthly stays the default; yearly is
 // only offered on a tier with a yearly price; a paid member cannot hop cadence via
 // the upgrade path (that would prorate across two different cycle lengths).
 
 let mockTier = null;
 let mockCurrent = null;
 
+// The seller-readiness gate (KYC) is covered elsewhere; these hosts are ready.
+const mockSeller = { ready: true, missing: [] };
+jest.mock('../../../services/payoutEligibility', () => ({ ...jest.requireActual('../../../services/payoutEligibility'), sellerReadiness: jest.fn(async () => mockSeller) }));
 jest.mock('../../../config/supabase', () => {
   const builder = (table) => {
     const q = {

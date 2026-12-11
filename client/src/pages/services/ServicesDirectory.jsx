@@ -6,6 +6,7 @@ import { ogCard } from '../../config/ogImages';
 import { SITE_URL, collectionPageJsonLd, breadcrumbJsonLd } from '../../utils/seo';
 import { getServicesDirectory } from '../../services/api';
 import { iconFor } from '../../config/professionIcons';
+import { EeStroke } from '../../components/loaders/MeeticulousLoader';
 
 export default function ServicesDirectory() {
   const [groups, setGroups] = useState(null);
@@ -39,7 +40,7 @@ export default function ServicesDirectory() {
         What do you want to get done?
       </h1>
       {groups === null ? (
-        <div className="py-16 text-neutral-500">Loading…</div>
+        <div className="py-16 flex justify-center"><EeStroke label="Loading services" /></div>
       ) : (
         groups.map((g) => (
           <section key={g.group_label} className="mt-10">

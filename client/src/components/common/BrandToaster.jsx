@@ -1,0 +1,51 @@
+import { Toaster, ToastBar } from 'react-hot-toast';
+
+// The site's one toast host, dressed as the kit's Toast (design-system/components/feedback):
+// ink ground, white text, slot radius, overlay shadow. react-hot-toast puts its own look and
+// keyframes inline on every toast, so the brand values have to go through `style` to win.
+const SURFACE = {
+  background: 'var(--bg-inverse)',
+  color: 'var(--mt-white)',
+  borderRadius: 'var(--radius-lg)',
+  boxShadow: 'var(--shadow-lg)',
+  padding: 'var(--space-4) var(--space-5)',
+  maxWidth: 'min(400px, calc(100vw - var(--space-8)))',
+  fontFamily: 'var(--font-body)',
+  fontSize: 'var(--text-body-s)',
+  fontWeight: 'var(--weight-medium)',
+  lineHeight: 'var(--lh-body-s)',
+};
+
+const MOTION_IN = 'var(--dur-base) var(--ease-out)';
+const MOTION_OUT = 'var(--dur-fast) var(--ease-out)';
+
+// Icon chips: a light tone disc with the strong tone glyph reads clearly on ink.
+const TOAST_OPTIONS = {
+  className: 'mt-hot-toast',
+  error: { iconTheme: { primary: 'var(--red-100)', secondary: 'var(--red-700)' } },
+  success: { iconTheme: { primary: 'var(--green-100)', secondary: 'var(--green-700)' } },
+  loading: { iconTheme: { primary: 'var(--mt-pink)', secondary: 'var(--neutral-600)' } },
+};
+
+export default function BrandToaster() {
+  return (
+    <Toaster position="bottom-right" gutter={10} toastOptions={TOAST_OPTIONS}>
+      {(t) => (
+        <ToastBar
+          toast={t}
+          style={{
+            ...SURFACE,
+            // Motion is CSS transitions (index.css, .mt-hot-toast), not the library's keyframes,
+            // so a toast dismissed mid-entry reverses from where it is instead of restarting.
+            animation: 'none',
+            // Exit quicker than entry: the system is answering, not asking.
+            transition: `opacity ${t.visible ? MOTION_IN : MOTION_OUT}, transform ${t.visible ? MOTION_IN : MOTION_OUT}`,
+            // Visible: leave opacity/transform to the stylesheet so @starting-style can run.
+            opacity: t.visible ? undefined : 0,
+            transform: t.visible ? undefined : 'translateY(6px) scale(.97)',
+          }}
+        />
+      )}
+    </Toaster>
+  );
+}

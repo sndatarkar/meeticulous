@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { useAuth } from '../context/AuthContext';
 import Seo from '../components/common/Seo';
-import PetalSpinner from '../components/common/PetalSpinner';
+import { SlotPeekaboo } from '../components/loaders/MeeticulousLoader';
 import { isInternalPath } from '../utils/safePath';
 
 // /auth/google/done — landing page for the vendor Google OAuth callback.
@@ -61,7 +61,7 @@ const GoogleAuthDone = () => {
     <div className="h-[calc(100dvh-57px)] overflow-hidden flex items-center justify-center bg-cream">
       <Seo title="Signing you in — Meeticulous" robots="noindex,nofollow" />
       <div className="text-center">
-        <div className="mb-4 flex justify-center"><PetalSpinner size={48} /></div>
+        <div className="mb-3 flex justify-center"><SlotPeekaboo label="Setting up your account" /></div>
         <p className="text-sm text-muted">Setting up your account…</p>
       </div>
     </div>

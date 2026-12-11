@@ -23,7 +23,8 @@
  *  4000  Platform Fee Revenue   CREDIT  BAS revenue          Booking fee (ex-GST) — BAS earns
  *  4100  Commission Revenue     CREDIT  BAS revenue          Commission (ex-GST) — BAS earns
  *  4200  Subscription Revenue   CREDIT  BAS revenue          Host plan fee (ex-GST) — BAS earns
- *  5000  Razorpay Charges Ord.  DEBIT   Razorpay cost        Booking gateway MDR — HOST-borne (nets to 0 here)
+ *  5000  Razorpay Charges Ord.  DEBIT   Razorpay cost        Booking gateway MDR — HOST-borne (nets to 0 here);
+ *                                                             BAS-borne real expense on all-in sales (isAllIn)
  *  5100  Razorpay Charges Subs  DEBIT   Razorpay cost        Subscription gateway MDR — BAS-borne (real expense)
  *  5200  Settlement Charges     DEBIT   Razorpay cost        Payout/settlement fees — BAS-borne
  *  5300  Refund Losses          DEBIT   BAS cost             Refund money BAS eats (e.g. non-recoverable MDR)
@@ -57,6 +58,21 @@ const line = (account_code, side, amount, tags = {}) => {
   };
 };
 
+/**
+ * All-in sale (founder 2026-12-11): products, courses and memberships pay the host
+ * exactly price − commission; Meeticulous bears the gateway fee and the host's
+ * TDS/TCS out of its commission. Detected from the row itself, so the reconciler's
+ * re-posts book it the same way: a pre-all-in row netted those costs out of
+ * vendor_amount and so never matches — unless there were no costs to net, and then
+ * both models book identical lines.
+ */
+const isAllIn = (price, s) => s.vendor_amount != null && Number(price) > 0
+  && Math.abs(round2(Number(price) - Number(s.commission_applied || 0)) - round2(Number(s.vendor_amount))) < 0.005;
+
+// Platform-borne withholding on an all-in sale: a debit against commission revenue
+// (the cost comes out of our commission), balancing the TDS/TCS payable credits.
+const borneWithholdingLine = (tds, tcs, tags) => line(ACCOUNTS.COMMISSION_REVENUE, 'debit', round2(tds + tcs), tags);
+
 /** ORDER_PAYMENT — from the booking's immutable snapshot (v2.8 columns). */
 function orderPaymentEntry(snapshot) {
   const tags = { vendor_id: snapshot.host_id, order_item_id: snapshot.booking_id };
@@ -66,7 +82,8 @@ function orderPaymentEntry(snapshot) {
   // The host bears the gateway fee only when they were actually paid something
   // (it was netted out of vendor_amount). On a ₹0 fee-only booking the host is
   // owed nothing, so BAS — which kept the booking fee — bears the MDR instead.
-  const hostBorneFee = Number(snapshot.vendor_amount) > 0;
+  // An all-in sale's fee is platform-borne whatever the payout.
+  const hostBorneFee = Number(snapshot.vendor_amount) > 0 && !snapshot.all_in;
 
   const lines = [
     // BAS asset — cash Razorpay collected from the guest (gross of gateway MDR).
@@ -100,6 +117,7 @@ function orderPaymentEntry(snapshot) {
   const tcs = round2(Number(snapshot.tcs_amount || 0));
   if (tds > 0) lines.push(line(ACCOUNTS.TDS_PAYABLE, 'credit', tds, tags));   // 194-O income-tax
   if (tcs > 0) lines.push(line(ACCOUNTS.TCS_PAYABLE, 'credit', tcs, tags));   // §52 GST-TCS
+  if (snapshot.all_in && tds + tcs > 0) lines.push(borneWithholdingLine(tds, tcs, tags));
   if (gatewayTotal > 0 && hostBorneFee) {
     // Razorpay cost, HOST-borne: MDR is deducted from the remittance, so relieve
     // the receivable and expense it, then credit the expense back — the 5000
@@ -154,7 +172,8 @@ function subscriptionPaymentEntry(payment) {
  * rate — GST-INCLUSIVE, so it books exactly as on orderPaymentEntry: revenue at
  * the taxable value, its GST to GST payable, vendor_amount already net of it.
  * Rows without commission (pre-v2) post exactly as before. Gateway fee is VENDOR-borne (mirrors orderPaymentEntry): the
- * expense nets to 0 and is already subtracted from vendor_amount.
+ * expense nets to 0 and is already subtracted from vendor_amount — except on an
+ * all-in sale (isAllIn), where gateway + TDS/TCS are BAS-borne.
  * customer_total / vendor_amount fall back to derivation from price + fee when
  * the snapshot omits them (pre-v3.37 rows healed by the reconciler).
  */
@@ -165,8 +184,12 @@ function productPaymentEntry(snapshot) {
   const platformFeeGst = round2(Number(snapshot.platform_fee_gst || 0));
   const gatewayTotal = round2(Number(snapshot.razorpay_fee_actual || 0) + Number(snapshot.razorpay_tax_actual || 0));
   const customerTotal = round2(snapshot.customer_total != null ? snapshot.customer_total : price + platformFee + platformFeeGst);
+  // Statutory withholding collected from the host (194-O TDS, §52 TCS), as on bookings.
+  const tds = round2(Number(snapshot.tds_amount || 0));
+  const tcs = round2(Number(snapshot.tcs_amount || 0));
   const vendorAmount = round2(snapshot.vendor_amount != null ? snapshot.vendor_amount
-    : price - Number(snapshot.commission_applied || 0) - gatewayTotal);
+    : price - Number(snapshot.commission_applied || 0) - gatewayTotal - tds - tcs);
+  const allIn = isAllIn(price, snapshot);
 
   const lines = [
     line(ACCOUNTS.RAZORPAY_RECEIVABLE, 'debit', customerTotal, tags),
@@ -184,17 +207,84 @@ function productPaymentEntry(snapshot) {
   }
   const totalGst = round2(commissionGst + platformFeeGst);
   if (totalGst > 0) lines.push(line(ACCOUNTS.GST_PAYABLE, 'credit', totalGst, tags));
+  if (tds > 0) lines.push(line(ACCOUNTS.TDS_PAYABLE, 'credit', tds, tags));   // 194-O income-tax
+  if (tcs > 0) lines.push(line(ACCOUNTS.TCS_PAYABLE, 'credit', tcs, tags));   // §52 GST-TCS
+  if (allIn && tds + tcs > 0) lines.push(borneWithholdingLine(tds, tcs, tags));
   if (gatewayTotal > 0) {
     // Gateway deducts its fee from the remittance (relieve receivable)…
     lines.push(line(ACCOUNTS.RZP_CHARGES_ORDERS, 'debit', gatewayTotal, tags));
     lines.push(line(ACCOUNTS.RAZORPAY_RECEIVABLE, 'credit', gatewayTotal, tags));
-    // …and the vendor bears it (already netted out of vendor_amount).
-    lines.push(line(ACCOUNTS.RZP_CHARGES_ORDERS, 'credit', gatewayTotal, tags));
+    // …and the vendor bears it (already netted out of vendor_amount) — unless the
+    // sale is all-in, where it stays a real platform expense.
+    if (!allIn) lines.push(line(ACCOUNTS.RZP_CHARGES_ORDERS, 'credit', gatewayTotal, tags));
   }
   return {
     description: `Product payment — purchase ${snapshot.purchase_id}`,
     lines,
   };
+}
+
+/**
+ * MEMBERSHIP_PAYMENT — one paid membership_charges row (a monthly subscription
+ * charge or a one-off upgrade). The row is a full pricingEngine snapshot, exactly
+ * the shape a booking's is, so it books exactly as orderPaymentEntry does: the
+ * host share to Vendor Payables (2000, relieved at the Route release by the
+ * SETTLEMENT entry), commission ex-GST to revenue with its GST payable, TDS/TCS
+ * to their payables, and the host-borne gateway fee netting to 0 (BAS-borne on an
+ * all-in charge, see isAllIn). A tier price carries no platform fee, so those legs are absent.
+ */
+function membershipPaymentEntry(charge) {
+  const entry = orderPaymentEntry({
+    booking_id: charge.id, host_id: charge.host_id,
+    platform_fee_amount: charge.platform_fee_amount || 0,
+    platform_fee_gst: charge.platform_fee_gst || 0,
+    commission_applied: charge.commission_applied,
+    commission_gst: charge.commission_gst,
+    commission_taxable: charge.commission_taxable,
+    tds_amount: charge.tds_amount,
+    tcs_amount: charge.tcs_amount,
+    razorpay_fee_actual: charge.razorpay_fee_actual,
+    razorpay_tax_actual: charge.razorpay_tax_actual,
+    vendor_amount: charge.vendor_amount,
+    customer_total: charge.customer_total,
+    all_in: isAllIn(round2(Number(charge.customer_total || 0)
+      - Number(charge.platform_fee_amount || 0) - Number(charge.platform_fee_gst || 0)), charge),
+  });
+  return { ...entry, description: `Membership payment — charge ${charge.id}` };
+}
+
+/**
+ * COURSE_PAYMENT — paid video course (course_purchases row). Same legs as
+ * PRODUCT_PAYMENT plus the statutory withholding a booking carries: the buyer pays
+ * the listed price (no platform fee on courses), Vendor Payables is credited with
+ * vendor_amount (already net of commission, gateway fee, TDS and TCS), commission
+ * books ex-GST with its GST to GST Payable, 194-O TDS / §52 TCS to their payables,
+ * and the gateway fee is host-borne (BAS-borne, with TDS/TCS, on an all-in sale —
+ * see isAllIn). Built on orderPaymentEntry so the two money
+ * models can never drift apart. This is the credit the Route release (SETTLEMENT)
+ * later debits.
+ */
+function coursePaymentEntry(s) {
+  const commission = round2(Number(s.commission_applied || 0));
+  const commissionGst = commission > 0 ? round2(Number(s.commission_gst || 0)) : 0;
+  const entry = orderPaymentEntry({
+    booking_id: s.purchase_id,
+    host_id: s.host_id,
+    customer_total: s.amount_paid,
+    vendor_amount: s.vendor_amount,
+    platform_fee_amount: 0,
+    platform_fee_gst: 0,
+    commission_applied: commission,
+    commission_gst: commissionGst,
+    // Commission is GST-inclusive: a row without the taxable snapshot backs it out.
+    commission_taxable: s.commission_taxable != null ? s.commission_taxable : round2(commission - commissionGst),
+    tds_amount: s.tds_amount,
+    tcs_amount: s.tcs_amount,
+    razorpay_fee_actual: s.razorpay_fee_actual,
+    razorpay_tax_actual: s.razorpay_tax_actual,
+    all_in: isAllIn(s.amount_paid, s),
+  });
+  return { ...entry, description: `Course payment — purchase ${s.purchase_id}` };
 }
 
 /** BANK_TRANSFER — Razorpay settlement remitted to the bank (PRD §11.6). */
@@ -390,6 +480,8 @@ module.exports = {
   orderPaymentEntry,
   subscriptionPaymentEntry,
   productPaymentEntry,
+  membershipPaymentEntry,
+  coursePaymentEntry,
   bankTransferEntry,
   payoutEntry,
   referralRewardEntry,

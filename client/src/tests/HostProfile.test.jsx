@@ -45,10 +45,10 @@ const renderProfile = (username = 'jane-vendor') =>
 // ── Loading + error states ────────────────────────────────────────────────────
 
 describe('HostProfile — loading/error', () => {
-  test('shows brand preloader while loading', () => {
+  test('shows editorial "ee" loader while loading', () => {
     getHostProfile.mockReturnValueOnce(new Promise(() => {})); // never resolves
     renderProfile();
-    expect(document.querySelector('.pl-overlay')).toBeTruthy();
+    expect(document.querySelector('.mt-ee')).toBeTruthy();
   });
 
   test('renders the branded noindex 404 (not thin 200 HTML) on 404', async () => {

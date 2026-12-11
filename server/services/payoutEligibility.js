@@ -24,6 +24,7 @@
 'use strict';
 
 const { supabaseAdmin } = require('../config/supabase');
+const { isValidGstin } = require('./stateService');
 
 // Razorpay's Route product activation states (v3.97). Only 'activated' can receive.
 const ACTIVATED = 'activated';
@@ -71,4 +72,31 @@ async function isPayoutEligible(hostId) {
   return { eligible: reasons.length === 0, accountId, activation, reasons };
 }
 
-module.exports = { isPayoutEligible, getPayoutAccount, ACTIVATED };
+/**
+ * Can this host SELL paid products, courses or memberships? (founder 2026-12-11)
+ * Needs an approved KYC (same 'approved' as payouts) carrying a PAN, plus a valid
+ * GSTIN when the host is a registered business (host_entity_type company_firm_llp)
+ * or has declared one in billing_details. Withholding is decided from these same
+ * fields at capture, and under the all-in model the platform bears it — so a no-PAN
+ * sale (5% TDS) would be a loss. Appointments and free items are not gated.
+ * Fails closed: a failed read is "not ready".
+ * @returns {Promise<{ready:boolean, missing:Array<'pan'|'gstin'>}>}
+ */
+async function sellerReadiness(hostId) {
+  const [kycRes, profileRes] = await Promise.all([
+    supabaseAdmin.from('kyc_submissions').select('status, pan_number').eq('user_id', hostId).maybeSingle(),
+    supabaseAdmin.from('profiles').select('host_entity_type, billing_details').eq('id', hostId).maybeSingle(),
+  ]);
+  if (kycRes.error || profileRes.error) return { ready: false, missing: [] };
+  const kyc = kycRes.data; const host = profileRes.data;
+  const missing = [];
+  if (kyc?.status !== 'approved' || !kyc?.pan_number) missing.push('pan');
+  const gstin = host?.billing_details?.gstin;
+  if ((host?.host_entity_type === 'company_firm_llp' || gstin) && !isValidGstin(gstin)) missing.push('gstin');
+  return { ready: missing.length === 0, missing };
+}
+
+// Guest-safe refusal for a checkout on a host who cannot sell yet.
+const NOT_ACCEPTING_PAYMENTS = "This creator isn't accepting payments yet.";
+
+module.exports = { isPayoutEligible, getPayoutAccount, sellerReadiness, NOT_ACCEPTING_PAYMENTS, ACTIVATED };
