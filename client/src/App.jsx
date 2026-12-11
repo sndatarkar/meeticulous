@@ -70,6 +70,7 @@ const HelpDocs       = lazy(() => import('./pages/HelpDocs'));
 const HelpDoc        = lazy(() => import('./pages/HelpDoc'));
 const Support        = lazy(() => import('./pages/Support'));
 const Contact        = lazy(() => import('./pages/Contact'));
+const ReportBug      = lazy(() => import('./pages/ReportBug'));
 const Privacy        = lazy(() => import('./pages/Privacy'));
 const Terms          = lazy(() => import('./pages/Terms'));
 const Refund         = lazy(() => import('./pages/Refund'));
@@ -1116,6 +1117,7 @@ function App() {
           <Route path="/support" element={<Support />} />
           <Route path="/contact" element={<Contact />} />
           <Route path="/get-in-touch" element={<Contact />} />
+          <Route path="/report-a-bug" element={<ReportBug />} />
           <Route path="/enterprise" element={<Enterprise />} />
           <Route path="/how-it-works" element={<HowItWorks />} />
           {/* Tithi's public profile (Chief of Staff) — linked from her community author chip. */}
