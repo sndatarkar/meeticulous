@@ -2107,6 +2107,64 @@
           "a": "GST basics costs ₹1,999, paid once for lifetime access. Any platform fee and GST are shown before you pay."
         }
       ]
+    },
+    {
+      "input": {
+        "kind": "course",
+        "host": {
+          "name": "Priya Sharma",
+          "username": "priya-ca",
+          "profession": "Chartered Accountant",
+          "social_links": {
+            "linkedin": "https://www.linkedin.com/in/priya",
+            "email": "p@x.com"
+          }
+        },
+        "item": {
+          "id": "course-9",
+          "slug": "gst-basics",
+          "title": "GST basics",
+          "description": "Learn GST returns step by step.",
+          "price": 1999,
+          "created_at": "2026-10-02T09:00:00.000Z",
+          "updated_at": "2026-11-21T09:00:00.000Z",
+          "lesson_count": 2,
+          "course_lessons": [
+            {
+              "id": "l1",
+              "title": "What is GST"
+            },
+            {
+              "id": "l2",
+              "title": "Filing GSTR-1"
+            }
+          ],
+          "profiles": {
+            "name": "Priya Sharma",
+            "username": "priya-ca",
+            "profession": "Chartered Accountant",
+            "social_links": {
+              "linkedin": "https://www.linkedin.com/in/priya",
+              "email": "p@x.com"
+            }
+          },
+          "delivery_mode": "online"
+        }
+      },
+      "expected": [
+        {
+          "q": "What's included in GST basics?",
+          "a": "2 parts: What is GST, Filing GSTR-1 in a shared Google Drive folder."
+        },
+        {
+          "q": "How do I get access after paying?",
+          "a": "After you pay, Priya Sharma shares the course's Google Drive folder with the Google email you give at checkout. Open it any time from Your courses."
+        },
+        {
+          "q": "How much does GST basics cost?",
+          "a": "GST basics costs ₹1,999, paid once for lifetime access. Any platform fee and GST are shown before you pay."
+        }
+      ]
     }
   ],
   "sectionCases": [
@@ -2554,6 +2612,88 @@
             "Buy the course once, paying securely through Razorpay.",
             "Every lesson unlocks on the course page straight away.",
             "The course stays in your account under My courses, so you can watch it anytime."
+          ]
+        }
+      ]
+    },
+    {
+      "input": {
+        "kind": "course",
+        "host": {
+          "name": "Priya Sharma",
+          "username": "priya-ca",
+          "profession": "Chartered Accountant",
+          "social_links": {
+            "linkedin": "https://www.linkedin.com/in/priya",
+            "email": "p@x.com"
+          },
+          "location": "Nagpur",
+          "tagline": "Tax help without the jargon.",
+          "booking_count": 42,
+          "product_count": 2,
+          "course_count": 1,
+          "created_at": "2025-03-04T00:00:00.000Z"
+        },
+        "item": {
+          "id": "course-9",
+          "slug": "gst-basics",
+          "title": "GST basics",
+          "description": "Learn GST returns step by step.",
+          "price": 1999,
+          "created_at": "2026-10-02T09:00:00.000Z",
+          "updated_at": "2026-11-21T09:00:00.000Z",
+          "lesson_count": 2,
+          "course_lessons": [
+            {
+              "id": "l1",
+              "title": "What is GST"
+            },
+            {
+              "id": "l2",
+              "title": "Filing GSTR-1"
+            }
+          ],
+          "profiles": {
+            "name": "Priya Sharma",
+            "username": "priya-ca",
+            "profession": "Chartered Accountant",
+            "social_links": {
+              "linkedin": "https://www.linkedin.com/in/priya",
+              "email": "p@x.com"
+            }
+          },
+          "delivery_mode": "online"
+        }
+      },
+      "expected": [
+        {
+          "key": "learn",
+          "heading": "What you'll learn",
+          "paras": [
+            "Learn GST returns step by step."
+          ],
+          "steps": [
+            "What is GST",
+            "Filing GSTR-1"
+          ]
+        },
+        {
+          "key": "creator",
+          "heading": "Who made it",
+          "paras": [
+            "Priya Sharma is a Chartered Accountant based in Nagpur, selling on Meeticulous.",
+            "Tax help without the jargon."
+          ]
+        },
+        {
+          "key": "access",
+          "heading": "How access works",
+          "steps": [
+            "Enter your details and the Google email to share the folder with.",
+            "Verify with the one-time code sent to your WhatsApp.",
+            "Pay securely with UPI, card or netbanking through Razorpay.",
+            "Priya Sharma shares the Drive folder with that Google email.",
+            "Open it any time from Your courses."
           ]
         }
       ]

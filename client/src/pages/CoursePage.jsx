@@ -1,26 +1,45 @@
-import { useState, useEffect } from "react";
+/**
+ * CoursePage — public course page at /:username/courses/:slug (v2, on the ServiceDetail
+ * shell): maroon hero · trust strip · scrollspy sections · sticky buy card that loses its
+ * cover once the hero scrolls away · slim title bar (lg+) · mobile inline card + bottom
+ * bar. "Enroll now" goes to the checkout page (/checkout); paying happens there.
+ */
+import { useState, useEffect, useRef } from "react";
 import { useParams, useSearchParams, useLocation, Link, useNavigate, Navigate } from "react-router-dom";
+import { CalendarDays, FolderOpen, ListVideo, MonitorPlay, Users } from "lucide-react";
 import RenamedHostRedirect from "../components/common/RenamedHostRedirect";
-import {
-  getCoursePublic, getCourseContent, createCourseOrder, verifyCoursePayment,
-} from "../services/api";
+import { getCoursePublic, getCourseContent, getHostCourses } from "../services/api";
 import { useAuth } from "../context/AuthContext";
-import { isValidHex } from "../utils/themeUtils";
-import loadRazorpay from "../utils/loadRazorpay";
+import { useServiceChrome } from "../context/ChromeContext";
 import toast from "react-hot-toast";
-import { Play, Lock, CheckCircle } from "lucide-react";
-import { DEFAULT_THEME_COLOR } from '../utils/themeUtils';
 import Seo from "../components/common/Seo";
-import FaqAccordion from "../components/FaqAccordion";
+import Dialog from "../components/community/Dialog";
+import CourseBuyCard, { CourseMobileBar } from "../components/course/CourseBuyCard";
+import CourseSections, { Avatar } from "../components/course/CourseSections";
+import { MtVerifiedIcon } from "../components/service/ServiceDetailLoopParts";
 import { SITE_URL, courseMeta, courseGraphJsonLd, coursePath, catalogRobots } from "../utils/seo";
-import { catalogFaqs, catalogSections, updatedLabel } from "../utils/profileFaqs";
-import { CatalogSections } from "../components/profile/ProfileTabs";
-
-// FaqAccordion chrome in brand tokens (ink text, cream card, neutral border).
-const FAQ_COLORS = { text: "var(--fg-1)", secondary: "var(--fg-2)", card: "var(--bg-page)", border: "var(--border-1)", muted: "var(--fg-3)" };
+import { catalogFaqs, catalogSections } from "../utils/profileFaqs";
+import "../styles/service-detail-upgrade.css";
+import "../styles/course-detail.css";
+import { toEmbedUrl } from "../utils/embedUrl";
 
 // Only http(s) links are safe to embed / open.
 const safeUrl = (u) => (/^https?:\/\//i.test(String(u || "")) ? u : null);
+const MODE = {
+  watch: { label: "Watch on Meeticulous", strip: "Watch here", line: "Every part plays on this page once you enroll. No new app, no extra login." },
+  online: { label: "Online access", strip: "Drive access", line: "Shared with the Google email you give at checkout, so the folder opens only for you." },
+};
+// "Updated Dec 2026" (UTC, so build box and browser agree).
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const updatedMonth = (ts) => {
+  const d = new Date(ts || "");
+  return !ts || Number.isNaN(d.getTime()) ? "" : `Updated ${MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}`;
+};
+// Hero subtitle: the description's first paragraph, at most 220 characters.
+const subtitle = (desc) => {
+  const p = String(desc || "").split(/\n\s*\n/)[0].trim();
+  return p.length > 220 ? `${p.slice(0, 219).trimEnd()}…` : p;
+};
 
 const CoursePage = () => {
   // slug may be an old id / legacy slug — the payload's slug is canonical and the
@@ -36,185 +55,259 @@ const CoursePage = () => {
   const [course, setCourse] = useState(null);
   const [loading, setLoading] = useState(true);
   const [content, setContent] = useState(null); // paywalled lessons, if access granted
+  const [more, setMore] = useState([]);
   const [active, setActive] = useState(0);
-  const [paying, setPaying] = useState(false);
+  const [preview, setPreview] = useState(null);
+  const [heroInView, setHeroInView] = useState(true);
+  const [motionOK, setMotionOK] = useState(true);
+  const [mobileCardInView, setMobileCardInView] = useState(true); // bar starts hidden
+  const mobileCardRef = useRef(null);
+  const endCardRef = useRef(null);
+  const playerRef = useRef(null);
+  useServiceChrome(!!course);
 
-  const load = async () => {
-    try {
-      const { data } = await getCoursePublic(username, slug);
-      setCourse(data);
-      if (user?.id) {
-        try {
-          const { data: c } = await getCourseContent(data.id);
-          setContent(c);
-        } catch { /* not purchased — show the buy card */ }
-      }
-    } catch {
-      toast.error("Course not found");
-    } finally {
-      setLoading(false);
-    }
-  };
-  useEffect(() => { load(); /* eslint-disable-next-line */ }, [username, slug, user?.id]);
-
-  const accent = isValidHex(course?.profiles?.theme_color) ? course.profiles.theme_color : DEFAULT_THEME_COLOR;
-  const fee = Number(course?.platform_fee ?? 0);
-  const gst = Number(course?.platform_fee_gst ?? 0);
-  const total = course ? (course.total != null ? Number(course.total) : Number(course.price) + fee + gst) : 0;
-
-  const handleBuy = async () => {
-    if (!user?.id) {
-      toast("Please log in to buy this course");
-      navigate(`/login?next=${encodeURIComponent(coursePath(username, course.slug || slug))}`);
-      return;
-    }
-    const loaded = await loadRazorpay();
-    if (!loaded) { toast.error("Payment gateway failed to load"); return; }
-    setPaying(true);
-    try {
-      const { data: order } = await createCourseOrder({ course_id: course.id });
-      const options = {
-        key: order.key, amount: order.amount, currency: order.currency,
-        name: "Meeticulous", description: course.title, order_id: order.razorpay_order_id,
-        handler: async (resp) => {
+  useEffect(() => {
+    let alive = true;
+    (async () => {
+      try {
+        const { data } = await getCoursePublic(username, slug);
+        if (!alive) return;
+        setCourse(data);
+        if (user?.id) {
           try {
-            await verifyCoursePayment({
-              course_id: course.id,
-              razorpay_payment_id: resp.razorpay_payment_id,
-              razorpay_order_id: resp.razorpay_order_id,
-              razorpay_signature: resp.razorpay_signature,
-            });
-            toast.success("You now own this course!");
-            setLoading(true);
-            load();
-          } catch { toast.error("Payment verification failed. Contact support."); }
-        },
-        prefill: { name: user?.name, email: user?.email },
-        theme: { color: accent },
-        modal: { ondismiss: () => { setPaying(false); toast("Payment cancelled.", { icon: "🫤" }); } },
-      };
-      const rzp = new window.Razorpay(options);
-      rzp.on("payment.failed", (r) => { setPaying(false); toast.error(r?.error?.description || "Payment failed."); });
-      rzp.open();
-    } catch (err) {
-      toast.error(err.response?.data?.message || "Failed to start payment");
-    } finally {
-      setPaying(false);
-    }
-  };
+            const { data: c } = await getCourseContent(data.id);
+            if (alive) setContent(c);
+          } catch { /* not purchased — show the buy card */ }
+        }
+      } catch {
+        toast.error("Course not found");
+      } finally {
+        if (alive) setLoading(false);
+      }
+    })();
+    return () => { alive = false; };
+  }, [username, slug, user?.id]);
 
-  if (loading) return <div className="py-20 text-center text-gray-400">Loading…</div>;
-  if (!course) return <RenamedHostRedirect username={username}><div className="py-20 text-center text-gray-400">Course not found</div></RenamedHostRedirect>;
+  // More from host: other active courses, max 4. Optional; a failure just hides it.
+  useEffect(() => {
+    if (!course?.id) return undefined;
+    let alive = true;
+    (async () => {
+      try {
+        const { data } = await getHostCourses(username);
+        if (alive) setMore((Array.isArray(data) ? data : []).filter((c) => c.id !== course.id).slice(0, 4));
+      } catch { /* section stays hidden */ }
+    })();
+    return () => { alive = false; };
+  }, [course?.id, username]);
+
+  // Collapse the card cover + show the slim bar once the reader leaves the top 5%
+  // of the page (same signal as ServiceDetail's BookingCard).
+  useEffect(() => {
+    if (!course) return undefined;
+    const onScroll = () => {
+      const pct = window.scrollY / (document.documentElement.scrollHeight - window.innerHeight);
+      setHeroInView(!(pct >= 0.05));
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, [course]);
+
+  useEffect(() => {
+    if (!window.matchMedia) return undefined;
+    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const update = () => setMotionOK(!mq.matches);
+    update();
+    mq.addEventListener?.("change", update);
+    return () => mq.removeEventListener?.("change", update);
+  }, []);
+
+  // Mobile bottom bar: hidden while the inline card is on screen or still below the
+  // fold, slides up once it is scrolled past, and hides again while the end-of-page
+  // card's price + CTA is on screen (no two Enroll buttons at once).
+  useEffect(() => {
+    const top = mobileCardRef.current;
+    const endBuy = endCardRef.current?.querySelector(".cd-end-buy") || endCardRef.current;
+    if (!top || typeof IntersectionObserver === "undefined") return undefined;
+    const state = { top: true, end: false };
+    const obs = new IntersectionObserver((entries) => {
+      entries.forEach((e) => {
+        if (e.target === top) state.top = e.isIntersecting || e.boundingClientRect.top > 0;
+        else state.end = e.isIntersecting;
+      });
+      setMobileCardInView(state.top || state.end);
+    }, { threshold: 0 });
+    obs.observe(top);
+    if (endBuy) obs.observe(endBuy);
+    return () => obs.disconnect();
+    // loading too: for a signed-in guest the course lands while loading is still true
+    // (content fetch pending), so the card (and this ref) only mount on the next render.
+  }, [course, loading]);
+
+  if (loading) return <div className="py-20 text-center text-ink/50">Loading…</div>;
+  if (!course) return <RenamedHostRedirect username={username}><div className="py-20 text-center text-ink/50">Course not found</div></RenamedHostRedirect>;
 
   // An id or legacy slug in the URL → the canonical slug URL.
   if (course.slug && (course.slug !== slug || legacyPath)) return <Navigate to={coursePath(username, course.slug)} replace />;
 
-  const host = course.profiles;
-  const lessons = content ? content.course_lessons : course.course_lessons || [];
+  const host = course.profiles || {};
+  const path = coursePath(username, course.slug || slug);
+  const online = (content?.delivery_mode || course.delivery_mode) === "online";
+  const mode = MODE[online ? "online" : "watch"];
   const owned = !!content;
-  const meta = courseMeta({ course, host: host || {} });
-  const faqs = catalogFaqs({ kind: "course", host: host || {}, item: course });
-  const sections = catalogSections({ kind: "course", host: host || {}, item: course });
-  const updated = updatedLabel(course.updated_at);
+  const lessons = (owned ? content.course_lessons : course.course_lessons) || [];
+  const partsCount = Number(course.lesson_count ?? lessons.length) || 0;
+  const parts = `${partsCount} part${partsCount === 1 ? "" : "s"}`;
+  const previewLesson = (course.course_lessons || []).find((l) => l.is_preview && safeUrl(l.video_url)) || null;
+  const meta = courseMeta({ course, host });
+  const faqs = catalogFaqs({ kind: "course", host, item: course });
+  const sections = catalogSections({ kind: "course", host, item: course });
+  const updated = updatedMonth(course.updated_at);
+  const learners = Number(course.purchase_count) || 0;
+  const sub = subtitle(course.description);
+  const shareUrl = `${typeof window !== "undefined" ? window.location.origin : SITE_URL}${path}`;
+
+  const enroll = () => navigate(`${path}/checkout`);
+  const openPreview = (l = previewLesson) => l && setPreview(l);
+  const showPlayer = () => playerRef.current?.scrollIntoView?.({ behavior: motionOK ? "smooth" : "auto", block: "start" });
+  const play = (i) => { setActive(i); showPlayer(); };
+
+  // End-of-page mobile card only: who made it, how it is rated, when it was updated, what is in it.
+  const endMeta = (
+    <>
+      <div className="cd-end-host">
+        <Avatar host={host} />
+        <Link to={`/${username}`}>{host.name}</Link>
+        {host.is_verified === true && <span role="img" aria-label="Verified host" className="sd-host-verified-ico"><MtVerifiedIcon size={16} /></span>}
+      </div>
+      <div className="cd-end-meta">
+        {updated && <span><CalendarDays size={16} aria-hidden="true" /><time dateTime={course.updated_at}>{updated}</time></span>}
+        <span><ListVideo size={16} aria-hidden="true" />{parts} · {mode.label}</span>
+      </div>
+    </>
+  );
+
+  const card = (compact, end = false) => (
+    <CourseBuyCard end={end} endMeta={end ? endMeta : null}
+      course={course} online={online} parts={parts} previewLesson={previewLesson}
+      onPreview={() => openPreview()} onEnroll={enroll} onWatch={showPlayer}
+      content={content} isHost={!!user?.id && user.id === course.host_id} shareUrl={shareUrl} compact={compact} motionOK={motionOK}
+    />
+  );
+  const current = lessons[active];
 
   return (
-    <div className="min-h-screen bg-canvas">
+    <div className={`cd-page min-h-screen bg-canvas${heroInView ? "" : " is-scrolled"}`}>
       <Seo
         title={meta.title}
         description={meta.description}
-        canonical={`${SITE_URL}${coursePath(username, course.slug || slug)}`}
-        image={course.thumbnail_url || host?.profile_image || `${SITE_URL}/og-image.png`}
-        robots={catalogRobots(host || {}, searchParams.get("preview") === "1")}
+        canonical={`${SITE_URL}${path}`}
+        image={course.thumbnail_url || host.profile_image || `${SITE_URL}/og-image.png`}
+        robots={catalogRobots(host, searchParams.get("preview") === "1")}
         jsonLd={[courseGraphJsonLd({ course, username, siteUrl: SITE_URL, faqs })]}
       />
-      <div className="app-container max-w-4xl py-8">
-        <Link to={`/${username}`} className="mb-6 inline-flex items-center gap-1 text-sm text-gray-400 hover:text-gray-600">← Back to {host?.name}'s profile</Link>
-        {/* Answer-first summary (AEO/GEO) — the data-built meta description. */}
-        <p className="-mt-2 mb-1 text-sm leading-relaxed text-ink/70">{meta.description}</p>
-        {updated && <p className="mb-5 text-xs text-ink/50"><time dateTime={course.updated_at}>{updated}</time></p>}
 
-        <div className="grid gap-6 md:grid-cols-[1fr_320px]">
-          {/* Main: player (owned) or cover + description */}
-          <div>
-            {owned ? (
-              <div className="fb-card overflow-hidden">
-                {safeUrl(lessons[active]?.video_url) ? (
-                  <div className="aspect-video w-full bg-black">
-                    <iframe title={lessons[active]?.title} src={safeUrl(lessons[active]?.video_url)} className="h-full w-full" allow="accelerometer; autoplay; encrypted-media; picture-in-picture" allowFullScreen />
-                  </div>
-                ) : (
-                  <div className="grid aspect-video place-items-center bg-gray-100 text-gray-400">No video</div>
-                )}
-                <div className="p-4">
-                  <h1 className="text-lg font-bold">{lessons[active]?.title}</h1>
-                  {safeUrl(lessons[active]?.video_url) && (
-                    <a href={safeUrl(lessons[active]?.video_url)} target="_blank" rel="noopener noreferrer" className="mt-1 inline-block text-xs underline" style={{ color: accent }}>Open in new tab</a>
-                  )}
-                </div>
-              </div>
-            ) : (
-              <div className="fb-card overflow-hidden">
-                {course.thumbnail_url && <div className="aspect-video w-full"><img src={course.thumbnail_url} alt={`${course.title} cover`} className="h-full w-full object-cover" /></div>}
-                <div className="p-5">
-                  <h1 className="text-xl font-bold">{course.title}</h1>
-                  <p className="mt-1 text-sm text-gray-500">by {host?.name} · {course.lesson_count} lesson{course.lesson_count !== 1 ? "s" : ""} · {course.purchase_count} sold</p>
-                  {course.description && <p className="mt-3 whitespace-pre-line text-sm leading-relaxed text-gray-600">{course.description}</p>}
-                </div>
-              </div>
-            )}
-          </div>
-
-          {/* Sidebar: lesson list + buy/own */}
-          <div className="space-y-4">
-            {!owned && (
-              <div className="fb-card p-5">
-                <p className="text-2xl font-bold" style={{ color: accent }}>{course.price === 0 ? "Free" : `₹${course.price}`}</p>
-                {course.price > 0 && fee > 0 && <p className="text-xs text-gray-400">+ ₹{fee} platform fee + GST = ₹{total}</p>}
-                <button onClick={handleBuy} disabled={paying} className="btn mt-4 w-full py-3 text-sm font-semibold text-white transition-opacity hover:opacity-90 disabled:opacity-50" style={{ background: accent }}>
-                  {paying ? "Opening payment…" : course.price === 0 ? "Get this course" : `Buy for ₹${total}`}
-                </button>
-                <p className="mt-2 text-center text-xs text-gray-400">Buy once · watch anytime · <Link to="/refund" className="underline">Refund policy</Link></p>
-              </div>
-            )}
-            {owned && (
-              <div className="fb-card flex items-center gap-2 p-4 text-sm font-medium text-green-700">
-                <CheckCircle className="h-5 w-5" /> You own this course
-              </div>
-            )}
-
-            <div className="fb-card overflow-hidden">
-              <p className="border-b px-4 py-3 text-sm font-semibold">Lessons</p>
-              <ul>
-                {lessons.map((l, i) => (
-                  <li key={l.id || i}>
-                    <button
-                      disabled={!owned}
-                      onClick={() => owned && setActive(i)}
-                      className={`flex w-full items-center gap-3 px-4 py-3 text-left text-sm ${owned ? "hover:bg-gray-50" : "cursor-default"} ${owned && active === i ? "bg-gray-50 font-medium" : ""}`}
-                    >
-                      {owned ? <Play className="h-4 w-4 flex-shrink-0" style={{ color: accent }} /> : <Lock className="h-4 w-4 flex-shrink-0 text-gray-300" />}
-                      <span className="truncate">{l.title}</span>
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </div>
+      {/* Slim title bar under the site header once the hero has gone (lg+, CSS-gated). */}
+      <div className={`cd-slim${heroInView ? "" : " is-on"}`} aria-hidden={heroInView || undefined}>
+        <div className="app-container cd-slim-in">
+          <span className="cd-slim-title">{course.title}</span>
+          <span className="cd-slim-pill">New course</span>
+          <span className="cd-slim-meta">by {host.name} · {parts} · {mode.label}</span>
         </div>
-
-        {/* What you'll learn · Who made it · How access works (real data, same as the bot shell). */}
-        <div className="fb-card mt-6 p-5 sm:p-6 [&>section:first-child]:mt-0">
-          <CatalogSections sections={sections} C={FAQ_COLORS} />
-        </div>
-
-        {/* Visible FAQ — the same Q&A the FAQPage JSON-LD carries. */}
-        {faqs.length > 0 && (
-          <section className="fb-card mt-6 p-5 sm:p-6">
-            <h2 className="mb-4 text-lg font-bold">Frequently asked questions</h2>
-            <FaqAccordion faqs={faqs} colors={FAQ_COLORS} />
-          </section>
-        )}
       </div>
+
+      <div className="app-container cd-grid">
+        <div className="cd-band" aria-hidden="true">
+          <img src="/brand/ds/02-ee/mt-ee-pink.svg" alt="" />
+        </div>
+
+        <header className="cd-hero">
+          <nav aria-label="Breadcrumb" className="cd-crumbs">
+            <Link to={`/${username}`}>{host.name || username}</Link>
+            <span aria-hidden="true">/</span>
+            <Link to={`/${username}/courses`}>Courses</Link>
+            <span aria-hidden="true">/</span>
+            <span aria-current="page">{course.title}</span>
+          </nav>
+          <h1 className="cd-title">{course.title}</h1>
+          {sub && <p className="cd-sub">{sub}</p>}
+          <div className="cd-by">
+            <span>Created by</span>
+            <Avatar host={host} />
+            <Link to={`/${username}`}>{host.name}</Link>
+            {host.is_verified === true && <span role="img" aria-label="Verified host" className="sd-host-verified-ico"><MtVerifiedIcon size={16} /></span>}
+          </div>
+          <div className="cd-meta">
+            {updated && <span><CalendarDays size={16} aria-hidden="true" /><time dateTime={course.updated_at}>{updated}</time></span>}
+            <span><ListVideo size={16} aria-hidden="true" />{parts}</span>
+            <span><MonitorPlay size={16} aria-hidden="true" />{mode.label}</span>
+          </div>
+        </header>
+
+        <aside className="cd-aside hidden lg:block" aria-label="Enroll">
+          <div className="cd-sticky">{card(!heroInView)}</div>
+        </aside>
+
+        <div ref={mobileCardRef} className="cd-mobile-card lg:hidden mb-6">{card(false)}</div>
+
+        <div className="cd-body">
+          <div className="cd-strip-wrap"><div className="cd-strip">
+            <div className="cd-strip-mode">
+              {online ? <FolderOpen size={26} aria-hidden="true" /> : <MonitorPlay size={26} aria-hidden="true" />}
+              <span>{mode.strip}</span>
+            </div>
+            <p className="cd-strip-line">{mode.line}</p>
+            <div className="cd-strip-cell">
+              <strong>0.0/5</strong>
+              <span>No ratings yet</span>
+            </div>
+            <div className="cd-strip-cell" data-testid="cd-learners">
+              <Users size={20} aria-hidden="true" className="text-ink" />
+              {learners >= 10 ? (
+                <><strong>{learners.toLocaleString("en-IN")}</strong> <span>learners</span></>
+              ) : (
+                <strong>New</strong>
+              )}
+            </div>
+          </div></div>
+
+          {owned && !online && (
+            <div ref={playerRef} className="cd-player scroll-mt-32">
+              <div className="cd-frame">
+                {safeUrl(current?.video_url)
+                  ? <iframe title={current.title} src={toEmbedUrl(safeUrl(current.video_url))} allow="accelerometer; autoplay; encrypted-media; picture-in-picture" allowFullScreen />
+                  : <span>No video for this part yet</span>}
+              </div>
+              <div className="cd-player-body">
+                <h2>{current?.title}</h2>
+                {safeUrl(current?.video_url) && (
+                  <a href={safeUrl(current.video_url)} target="_blank" rel="noopener noreferrer">Open in new tab</a>
+                )}
+              </div>
+            </div>
+          )}
+
+          <CourseSections
+            course={course} host={host} username={username} online={online} partsCount={partsCount}
+            lessons={lessons} owned={owned} active={active} onPlay={play} onPreview={openPreview}
+            sections={sections} faqs={faqs} summary={meta.description} moreCourses={more} motionOK={motionOK}
+          />
+
+          {/* Mobile (< lg): full buy card at the page end, like the service page's 100svh card. */}
+          <section ref={endCardRef} className="cd-end lg:hidden" aria-label="Enroll">{card(false, true)}</section>
+        </div>
+      </div>
+
+      {!owned && <CourseMobileBar course={course} hidden={mobileCardInView} onEnroll={enroll} />}
+
+      {preview && (
+        <Dialog title={preview.title} onClose={() => setPreview(null)}>
+          <div className="cd-dialog-frame">
+            <iframe title={preview.title} src={toEmbedUrl(safeUrl(preview.video_url))} allow="accelerometer; autoplay; encrypted-media; picture-in-picture" allowFullScreen />
+          </div>
+        </Dialog>
+      )}
     </div>
   );
 };
