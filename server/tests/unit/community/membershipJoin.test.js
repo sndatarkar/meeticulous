@@ -7,7 +7,7 @@ let mockInsert = { data: { id: 'sub1' }, error: null }; // result of the insert 
 
 jest.mock('../../../config/supabase', () => {
   const q = {
-    select: () => q, eq: () => q,
+    select: () => q, eq: () => q, in: () => q,
     maybeSingle: async () => ({ data: mockTier, error: null }),
     insert: () => q,
     single: async () => mockInsert,
