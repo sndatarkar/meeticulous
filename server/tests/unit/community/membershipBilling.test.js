@@ -29,6 +29,10 @@ jest.mock('../../../config/supabase', () => {
 jest.mock('../../../services/razorpaySubscriptions', () => ({
   planStillExists: jest.fn(), createSubscription: jest.fn(), cancelSubscription: jest.fn(),
 }));
+// Never send real notifications from tests.
+jest.mock('../../../services/community/membershipNotify', () => ({
+  newMember: jest.fn(), paymentFailed: jest.fn(), renewed: jest.fn(), newPost: jest.fn(),
+}));
 jest.mock('../../../services/razorpayConfig', () => ({ getClient: jest.fn() }));
 
 const billing = require('../../../services/membershipBillingService');
@@ -72,5 +76,22 @@ describe('activateFromSubscription', () => {
     expect(r.activated).toBe(true);
     const upd = mockCalls.find((c) => c.op === 'update');
     expect(upd.patch).toMatchObject({ status: 'active', razorpay_subscription_id: 'sub_1', tier_id: 't1' });
+  });
+});
+
+describe('failed renewal -> recovery', () => {
+  test('markPending sets past_due on that subscription (grace starts)', async () => {
+    await billing.markPending(sub());
+    const up = mockCalls.find((c) => c.op === 'update');
+    expect(up.patch.status).toBe('past_due');
+    expect(up.filter.razorpay_subscription_id).toBe('sub_1');
+    expect(require('../../../services/community/membershipNotify').paymentFailed).toHaveBeenCalledWith({ memberId: 'm1' });
+  });
+
+  test('a later successful charge restores active and moves the period end forward', async () => {
+    mockExisting = { id: 'row1' };
+    await billing.activateFromSubscription({ rzpSub: sub({ current_end: 1893456000 }) });
+    const up = mockCalls.find((c) => c.op === 'update');
+    expect(up.patch).toMatchObject({ status: 'active', current_period_end: new Date(1893456000 * 1000).toISOString() });
   });
 });
