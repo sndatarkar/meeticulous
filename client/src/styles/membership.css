@@ -619,3 +619,7 @@ a.mp2-list-row:hover { color: var(--mt-maroon); }
 
 /* The OTP slots' real input sits invisibly over the boxes: no page input border on it. */
 .mp-otp-slots > input { border: 0; box-shadow: none; background: transparent; min-height: 0; padding: 0; }
+
+/* Field errors sit right under their field. */
+.mp-field-err { margin: -6px 0 0; font-size: 12.5px; font-weight: 600; color: var(--danger); }
+.mp-line-form .mt-input:has(input[aria-invalid='true']), .mp-checkout .mt-input:has(input[aria-invalid='true']) { border-bottom-color: var(--danger); }
