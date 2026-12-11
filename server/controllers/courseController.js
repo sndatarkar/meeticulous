@@ -15,6 +15,8 @@ const { sortHostOrder, applyHostOrder } = require('../services/catalogOrder');
 const { withGuestPrices } = require('../services/guestPrice');
 const { auditLog, securityLog } = require('../utils/logger');
 const { resolveCatalogItem } = require('../services/catalogSlug');
+const featureFlags = require('../services/featureFlags');
+const couponService = require('../services/couponService');
 
 // ponytail: schema-fallback — if the v3.214 tables aren't applied yet, Supabase
 // returns a "relation does not exist" error. Treat that as "no courses" for
@@ -26,6 +28,27 @@ const isMissingTable = (err) => err && MISSING_TABLE_RE.test(err.message || '');
 // not be applied yet — callers retry on the legacy shape when this matches.
 const MISSING_COL_RE = /Could not find the|column .* does not exist/i;
 const isMissingCol = (err) => err && MISSING_COL_RE.test(err.message || '');
+// v3.248 compare_price missing: drop just that column, keep the rest of the shape.
+const isMissingCompare = (err) => isMissingCol(err) && /compare_price/.test(err.message || '');
+
+// "Original price" shown struck through: kept only when it is a number above the price.
+const sanitizeCompare = (compare, price) => {
+  if (compare == null || compare === '') return null;
+  const n = Number(compare);
+  return Number.isFinite(n) && n > (Number(price) || 0) ? round2(n) : null;
+};
+
+// Promo code for a course checkout (flag `coupons`, as on bookings). The discount is
+// always recomputed here from the DB price — never taken from the client.
+// Returns {} (no code), { error } (400 message) or { coupon, discount }.
+const COUPONS_OFF = "Promo codes aren't available";
+const resolveCoupon = async (course, code) => {
+  if (!String(code || '').trim()) return {};
+  if (!(await featureFlags.isFeatureEnabled('coupons'))) return { error: COUPONS_OFF };
+  const r = await couponService.validate(code, { hostId: course.host_id, servicePrice: Number(course.price) || 0 });
+  if (!r.ok) return { error: r.reason };
+  return { coupon: r.coupon, discount: r.discount };
+};
 
 // Delivery mode: 'watch' (in-app video) or 'online' (Drive folder shared after
 // payment). Returns { delivery_mode, access_url } or { error }.
@@ -92,8 +115,10 @@ const createCourse = async (req, res) => {
       host_id: req.user.id, title, description, price: Number(price) || 0,
       thumbnail_url, slug, is_active: !!is_active,
     };
-    let { data: course, error } = await supabaseAdmin.from('courses')
-      .insert({ ...base, ...delivery }).select().single();
+    const insert = (row) => supabaseAdmin.from('courses').insert(row).select().single();
+    const compare = sanitizeCompare(req.body.compare_price, base.price);
+    let { data: course, error } = await insert({ ...base, ...delivery, ...(compare != null && { compare_price: compare }) });
+    if (compare != null && isMissingCompare(error)) ({ data: course, error } = await insert({ ...base, ...delivery })); // v3.248 not applied yet
     if (isMissingCol(error)) { // v3.247 not applied yet
       // An online course cannot be stored without its columns — refuse rather than save it as 'watch'.
       if (delivery.delivery_mode === 'online') return res.status(503).json(ONLINE_UNAVAILABLE);
@@ -150,9 +175,23 @@ const updateCourse = async (req, res) => {
       if (delivery.error) return res.status(400).json({ message: delivery.error });
     }
 
+    // compare_price: null unless above the price (the stored price on a partial PUT).
+    let compare;
+    if (req.body.compare_price !== undefined) {
+      let p = updates.price;
+      if (p === undefined) {
+        const { data: stored } = await supabaseAdmin.from('courses')
+          .select('price').eq('id', req.params.id).eq('host_id', req.user.id).maybeSingle();
+        p = stored?.price;
+      }
+      compare = { compare_price: sanitizeCompare(req.body.compare_price, p) };
+    }
+
     const doUpdate = (u) => supabaseAdmin.from('courses')
       .update(u).eq('id', req.params.id).eq('host_id', req.user.id).select().single();
-    let { data: course, error } = await doUpdate(delivery ? { ...updates, ...delivery } : updates);
+    const withDelivery = delivery ? { ...updates, ...delivery } : updates;
+    let { data: course, error } = await doUpdate(compare ? { ...withDelivery, ...compare } : withDelivery);
+    if (compare && isMissingCompare(error)) ({ data: course, error } = await doUpdate(withDelivery)); // v3.248 not applied yet
     if (delivery && isMissingCol(error)) { // v3.247 not applied yet
       if (delivery.delivery_mode === 'online') return res.status(503).json(ONLINE_UNAVAILABLE);
       ({ data: course, error } = await doUpdate(updates));
@@ -178,10 +217,11 @@ const LEGACY_PUBLIC_COLS =
   'id, title, description, price, thumbnail_url, slug, purchase_count, host_id, created_at, updated_at, ' +
   'profiles!courses_host_id_fkey(name, username, profile_image, tagline, theme_color, is_verified, profession, social_links), ' +
   'course_lessons(id, title, sort_order)';
-const PUBLIC_COLS =
+const V247_PUBLIC_COLS =
   'id, title, description, price, thumbnail_url, slug, purchase_count, host_id, created_at, updated_at, delivery_mode, ' +
   'profiles!courses_host_id_fkey(name, username, profile_image, tagline, theme_color, is_verified, profession, social_links, bio), ' +
   'course_lessons(id, title, video_url, is_preview, sort_order)';
+const PUBLIC_COLS = `compare_price, ${V247_PUBLIC_COLS}`;
 
 // ── GET /api/courses/p/:username/:slug ────────────────────────
 // Public course page. Lesson TITLES only — video_url ships ONLY for free-preview
@@ -195,6 +235,7 @@ const getCoursePublic = async (req, res) => {
 
     // slug → id → legacy slug (v3.229); the payload's slug is the canonical one.
     let { data, error } = await resolveCatalogItem('courses', host.id, slug, PUBLIC_COLS);
+    if (isMissingCompare(error)) ({ data, error } = await resolveCatalogItem('courses', host.id, slug, V247_PUBLIC_COLS));
     if (isMissingCol(error)) ({ data, error } = await resolveCatalogItem('courses', host.id, slug, LEGACY_PUBLIC_COLS));
     if (error && isMissingTable(error)) return res.status(404).json({ message: 'Course not found' });
     if (error) return safeError(res, error);
@@ -214,6 +255,7 @@ const getCoursePublic = async (req, res) => {
       });
     res.json({
       ...data, delivery_mode: data.delivery_mode === 'online' ? 'online' : 'watch', course_lessons: lessons, lesson_count: lessons.length,
+      compare_price: sanitizeCompare(data.compare_price, price),
       platform_fee: 0, platform_fee_gst: 0, gst_rate: cfg.gstRate,
       total: round2(price),
     });
@@ -348,14 +390,21 @@ const createCourseOrder = async (req, res) => {
     // Already bought? Don't let them pay twice.
     if (await alreadyOwns(course_id, req.user.id)) return res.status(400).json({ message: 'You already own this course', already_owned: true });
 
+    // Promo code: discount recomputed from the DB price; any client amount is ignored.
+    const { error: couponErr, coupon, discount = 0 } = await resolveCoupon(course, req.body.coupon_code);
+    if (couponErr) return res.status(400).json({ message: couponErr });
+
     // No platform fee on courses (pricing v2 §2.1 Change A) — the buyer pays
-    // exactly the listed price. fee/GST stay in notes + response as 0 so the
-    // verify path and materializeCoursePurchase read an unchanged shape.
+    // exactly the listed price (less any promo). fee/GST stay in notes + response
+    // as 0 so the verify path and materializeCoursePurchase read an unchanged shape.
     const cfg = await platformConfig.getConfig();
     const price = Number(course.price);
+    const payable = round2(price - discount);
+    // A 100% code: no Razorpay order — the client calls enroll-free with the code.
+    if (payable <= 0) return res.status(400).json({ message: 'This code makes the course free.', free_with_code: true });
     const fee = 0;
     const gstOnFee = 0;
-    const totalPaise = Math.round(price * 100);
+    const totalPaise = Math.round(payable * 100);
     // Pricing v2 §2: commission at the host's `courses` rate, fixed at checkout.
     const commissionPct = await planService.hostRate(course.host_id, 'courses');
 
@@ -367,18 +416,19 @@ const createCourseOrder = async (req, res) => {
         course_id, kind: 'course', buyer_id: req.user.id,
         course_price: price, platform_fee: fee, platform_fee_gst: gstOnFee, gst_rate: cfg.gstRate,
         commission_pct: commissionPct,
-        // Empty values omitted (Razorpay notes: max 15 keys).
+        // Empty values omitted (Razorpay notes: max 15 keys; 14 with all set).
         ...Object.fromEntries(Object.entries({
           google_email: buyer.buyer_google_email, buyer_name: buyer.buyer_name,
           buyer_email: buyer.buyer_email, buyer_phone: buyer.buyer_phone,
         }).filter(([, v]) => v)),
+        ...(coupon && { coupon_id: coupon.id, discount_amount: discount }),
       },
     });
     res.json({
       razorpay_order_id: order.id, amount: order.amount, currency: order.currency,
       key: await razorpayConfig.getKeyId(),
       course_price: price, platform_fee: fee, platform_fee_gst: gstOnFee, gst_rate: cfg.gstRate,
-      total: round2(price + fee + gstOnFee),
+      discount, total: round2(payable + fee + gstOnFee),
     });
   } catch (error) { safeError(res, error); }
 };
@@ -390,7 +440,10 @@ const materializeCoursePurchase = async ({ course, notes, orderId, paymentId }) 
     .select('id').eq('razorpay_order_id', orderId).limit(1).maybeSingle();
   if (existing) return { reused: true, purchase: existing };
 
-  const price = Number(notes.course_price) || 0;
+  // Amount actually paid = list price less the promo (v3.248). Commission is on
+  // this, as on bookings: the host eats their own promo.
+  const discount = Number(notes.discount_amount) || 0;
+  const price = round2((Number(notes.course_price) || 0) - discount);
   const row = {
     course_id: course.id, host_id: course.host_id,
     buyer_id: notes.buyer_id || null,
@@ -419,7 +472,11 @@ const materializeCoursePurchase = async ({ course, notes, orderId, paymentId }) 
   let purchase; let error;
   // v3.231 missing alone: keep the google email, drop only commission.
   const googleOnly = { ...row, buyer_google_email: notes.google_email || null };
-  for (const attempt of [withGoogle, googleOnly, fullRow, row]) {
+  // v3.248 coupon columns go first when a code was used; missing → dropped, purchase kept.
+  const attempts = notes.coupon_id
+    ? [{ ...withGoogle, coupon_id: notes.coupon_id, discount_amount: discount }, withGoogle, googleOnly, fullRow, row]
+    : [withGoogle, googleOnly, fullRow, row];
+  for (const attempt of attempts) {
     ({ data: purchase, error } = await supabaseAdmin.from('course_purchases').insert(attempt).select().single());
     if (!isMissingCol(error)) break;
   }
@@ -432,6 +489,7 @@ const materializeCoursePurchase = async ({ course, notes, orderId, paymentId }) 
     throw error;
   }
   await supabaseAdmin.rpc('increment_course_purchase_count', { row_id: course.id });
+  if (notes.coupon_id) couponService.redeem(notes.coupon_id); // first materialize only; best-effort counter
   return { reused: false, purchase };
 };
 
@@ -458,8 +516,10 @@ const verifyCoursePayment = async (req, res) => {
     } catch (_) { return res.status(400).json({ message: 'Order not found.' }); }
 
     const notes = rzpOrder?.notes || {};
+    // Discounted amount from notes (v3.248), still checked against the Razorpay order amount.
+    const paid = round2(Number(notes.course_price) - (Number(notes.discount_amount) || 0));
     const expectedPaise = Math.round(
-      (Number(notes.course_price) + Number(notes.platform_fee) + Number(notes.platform_fee_gst || 0)) * 100,
+      (paid + Number(notes.platform_fee) + Number(notes.platform_fee_gst || 0)) * 100,
     );
     if (String(notes.course_id) !== String(course_id) || Number(rzpOrder?.amount) !== expectedPaise) {
       securityLog('COURSE_PAYMENT_MISMATCH', { course_id, order_id: razorpay_order_id, ip: req.ip });
@@ -469,7 +529,7 @@ const verifyCoursePayment = async (req, res) => {
     const issued = await materializeCoursePurchase({
       course, notes, orderId: razorpay_order_id, paymentId: razorpay_payment_id,
     });
-    if (!issued.reused) auditLog('COURSE_PURCHASED', notes.buyer_id || null, { course_id, amount: Number(notes.course_price) || 0 });
+    if (!issued.reused) auditLog('COURSE_PURCHASED', notes.buyer_id || null, { course_id, amount: paid, coupon_id: notes.coupon_id || null });
     res.json({ message: 'Payment verified', course_id });
   } catch (error) { safeError(res, error); }
 };
@@ -481,11 +541,21 @@ const enrollFreeCourse = async (req, res) => {
     const { course_id } = req.body;
     const course = await loadCheckoutCourse(course_id);
     if (!course || !course.is_active) return res.status(404).json({ message: 'Course not found' });
-    if (Number(course.price) !== 0) return res.status(400).json({ message: 'This course is not free' });
+    const price = Number(course.price) || 0;
+    // A priced course is enrollable here only with a code that brings it to exactly 0.
+    if (price !== 0 && !req.body.coupon_code) return res.status(400).json({ message: 'This course is not free' });
     if (course.host_id === req.user.id) return res.status(400).json({ message: 'You already own this course' });
     const { error: buyerErr, buyer } = readBuyer(req.body, req.user, course);
     if (buyerErr) return res.status(400).json({ message: buyerErr });
     if (await alreadyOwns(course_id, req.user.id)) return res.json({ course_id, already_owned: true });
+
+    let coupon = null;
+    if (price !== 0) {
+      const r = await resolveCoupon(course, req.body.coupon_code);
+      if (r.error) return res.status(400).json({ message: r.error });
+      if (round2(price - r.discount) !== 0) return res.status(400).json({ message: 'This course is not free' });
+      coupon = r.coupon;
+    }
 
     const row = {
       course_id, host_id: course.host_id, buyer_id: req.user.id,
@@ -493,14 +563,37 @@ const enrollFreeCourse = async (req, res) => {
       buyer_phone: buyer.buyer_phone || null,
       amount_paid: 0, platform_fee: 0, payment_status: 'paid',
     };
-    let { error } = await supabaseAdmin.from('course_purchases')
-      .insert({ ...row, buyer_google_email: buyer.buyer_google_email || null });
-    if (isMissingCol(error)) ({ error } = await supabaseAdmin.from('course_purchases').insert(row));
+    const withGoogle = { ...row, buyer_google_email: buyer.buyer_google_email || null };
+    // Newest schema first; each missing-column error drops a group (v3.248 coupon, then v3.247 google email).
+    const attempts = coupon
+      ? [{ ...withGoogle, coupon_id: coupon.id, discount_amount: price }, withGoogle, row]
+      : [withGoogle, row];
+    let error;
+    for (const attempt of attempts) {
+      ({ error } = await supabaseAdmin.from('course_purchases').insert(attempt));
+      if (!isMissingCol(error)) break;
+    }
     if (error?.code === '23505') return res.json({ course_id, already_owned: true }); // lost a double-click race
     if (error) throw error;
     await supabaseAdmin.rpc('increment_course_purchase_count', { row_id: course_id });
-    auditLog('COURSE_ENROLLED_FREE', req.user.id, { course_id });
+    if (coupon) couponService.redeem(coupon.id);
+    auditLog('COURSE_ENROLLED_FREE', req.user.id, { course_id, coupon_id: coupon?.id || null });
     res.json({ course_id });
+  } catch (error) { safeError(res, error); }
+};
+
+// ── POST /api/courses/coupon/validate ─────────────────────────
+// Public, throttled preview of a promo code: { course_id, code } →
+// { ok, discount, total, code } or 400 { message }. create-order recomputes it.
+const validateCourseCoupon = async (req, res) => {
+  try {
+    const { course_id, code } = req.body || {};
+    if (!(await featureFlags.isFeatureEnabled('coupons'))) return res.status(400).json({ message: COUPONS_OFF });
+    const course = await loadCheckoutCourse(course_id);
+    if (!course || !course.is_active) return res.status(404).json({ message: 'Course not found' });
+    const r = await resolveCoupon(course, code);
+    if (r.error || !r.coupon) return res.status(400).json({ message: r.error || 'Enter a coupon code.' });
+    res.json({ ok: true, discount: r.discount, total: round2(Number(course.price) - r.discount), code: r.coupon.code });
   } catch (error) { safeError(res, error); }
 };
 
@@ -522,7 +615,7 @@ const getCourseBuyers = async (req, res) => {
 };
 
 module.exports = {
-  enrollFreeCourse, getCourseBuyers,
+  enrollFreeCourse, getCourseBuyers, validateCourseCoupon,
   createCourse, getMyCourses, updateCourse, deleteCourse,
   getCoursePublic, getHostCoursesPublic, getCourseContent, getPurchasedCourses,
   createCourseOrder, verifyCoursePayment, materializeCoursePurchase,

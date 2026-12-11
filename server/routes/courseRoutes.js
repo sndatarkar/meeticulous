@@ -3,9 +3,10 @@ const router = express.Router();
 const {
   createCourse, getMyCourses, updateCourse, deleteCourse,
   getCoursePublic, getHostCoursesPublic, getCourseContent, getPurchasedCourses,
-  createCourseOrder, verifyCoursePayment, enrollFreeCourse, getCourseBuyers,
+  createCourseOrder, verifyCoursePayment, enrollFreeCourse, getCourseBuyers, validateCourseCoupon,
 } = require('../controllers/courseController');
 const { protect, requireHost } = require('../middleware/authMiddleware');
+const { slotsLimiter } = require('../middleware/security');
 const { requireFeature } = require('../middleware/requireFeature');
 const { makeReorderHandler } = require('../services/catalogOrder');
 
@@ -13,6 +14,8 @@ const { makeReorderHandler } = require('../services/catalogOrder');
 router.get('/p/:username/:slug', getCoursePublic);
 // Public list for the profile's Courses tab (lesson count only).
 router.get('/host/:username', getHostCoursesPublic);
+// Promo-code preview (public, throttled like the booking one to blunt code-guessing).
+router.post('/coupon/validate', slotsLimiter, validateCourseCoupon);
 
 // Buyer (logged in): purchase + watch.
 router.get('/purchased', protect, getPurchasedCourses);
