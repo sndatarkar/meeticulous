@@ -249,3 +249,35 @@ test('Remove returns to the Have a promo code link', async () => {
   expect(screen.getByRole('button', { name: /Have a promo code/ })).toBeTruthy();
   expect(screen.getByRole('button', { name: 'Pay ₹999' })).toBeTruthy();
 });
+
+test('a guest keeps the promo after signing in with the code', async () => {
+  validateCourseCoupon.mockResolvedValue({ data: { ok: true, discount: 200, total: 799, code: 'SAVE200' } });
+  auth.loginWithOtp = vi.fn().mockImplementation(async () => {
+    const u = { id: 'u1', name: 'Riya', phone: '9876543210' };
+    auth.user = u; // real AuthContext setUser -> re-render with a user
+    return u;
+  });
+  renderAt(course());
+  await ready();
+  await applyCode('SAVE200');
+  await screen.findByText('Promo (SAVE200)');
+  type('Name', 'Riya');
+  type('WhatsApp number', '9876543210');
+  fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
+  await screen.findByRole('heading', { level: 1, name: "Check it's you" });
+  type('6-digit code', '123456');
+  expect(await screen.findByRole('button', { name: 'Pay ₹799' })).toBeTruthy();
+  expect(screen.getByText('Promo (SAVE200)')).toBeTruthy();
+});
+
+test('an unrelated 400 at create-order keeps the promo', async () => {
+  signedIn();
+  validateCourseCoupon.mockResolvedValue({ data: { ok: true, discount: 200, total: 799, code: 'SAVE200' } });
+  createCourseOrder.mockRejectedValue({ response: { status: 400, data: { message: 'Enter a valid email' } } });
+  renderAt(course());
+  await ready();
+  await applyCode('SAVE200');
+  fireEvent.click(await screen.findByRole('button', { name: 'Pay ₹799' }));
+  await waitFor(() => expect(createCourseOrder).toHaveBeenCalled());
+  expect(screen.getByText('Promo (SAVE200)')).toBeTruthy();
+});
