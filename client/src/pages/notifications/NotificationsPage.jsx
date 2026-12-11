@@ -6,32 +6,14 @@ import { useNavigate } from 'react-router-dom';
 import { ChevronLeft } from 'lucide-react';
 import useHostNotifications from '../../hooks/useHostNotifications';
 import { useRegisterRefresh } from '../../components/dashboard/ui/refreshContext';
-import { fmtTime } from '../../components/dashboard/ui/v2';
 import {
-  AttentionList, SectionTitle, UpdateRow, UpdatesEmpty, UpdatesError, UpdatesSkeleton,
+  AttentionList, SectionTitle, UpdateGroups, UpdatesEmpty, UpdatesError, UpdatesSkeleton, groupByDay,
 } from '../../components/common/NotificationParts';
 import EnablePushCard from '../../components/common/EnablePushCard';
 
-const dayKey = (iso) => { const d = new Date(iso); d.setHours(0, 0, 0, 0); return d.getTime(); };
-const dayLabel = (key) => {
-  const today = dayKey(Date.now());
-  if (key === today) return 'Today';
-  if (key === today - 86_400_000) return 'Yesterday';
-  const d = new Date(key);
-  const sameYear = d.getFullYear() === new Date().getFullYear();
-  return d.toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', ...(sameYear ? {} : { year: 'numeric' }) });
-};
-
-export const groupByDay = (list) => {
-  const groups = [];
-  for (const n of list) {
-    const key = n.created_at ? dayKey(n.created_at) : 0;
-    let g = groups.find((x) => x.key === key);
-    if (!g) groups.push((g = { key, label: key ? dayLabel(key) : 'Earlier', items: [] }));
-    g.items.push(n);
-  }
-  return groups;
-};
+// groupByDay moved to NotificationParts (the drawer groups by day too); re-exported
+// here so existing imports keep working.
+export { groupByDay };
 
 export default function NotificationsPage() {
   const navigate = useNavigate();
@@ -66,31 +48,22 @@ export default function NotificationsPage() {
       <EnablePushCard />
 
       {items.length > 0 && (
-        <section aria-labelledby="n-attention" className="rounded-[24px] bg-white p-4 lg:p-5">
+        <section aria-labelledby="n-attention" className="rounded-xl bg-white p-4 lg:p-5">
           <SectionTitle id="n-attention">Needs your attention</SectionTitle>
           <AttentionList items={items} onGo={navigate} />
         </section>
       )}
 
       {status === 'loading' && notifs.length === 0 ? (
-        <section className="rounded-[24px] bg-white p-4 lg:p-5"><UpdatesSkeleton /></section>
+        <section className="rounded-xl bg-white p-4 lg:p-5"><UpdatesSkeleton /></section>
       ) : status === 'error' && notifs.length === 0 ? (
         <UpdatesError onRetry={loadNotifs} />
       ) : notifs.length === 0 ? (
-        <UpdatesEmpty />
+        <section className="rounded-xl bg-white p-2 lg:p-3"><UpdatesEmpty /></section>
       ) : (
-        groups.map((g) => (
-          <section key={g.key} aria-labelledby={`day-${g.key}`}>
-            <h2 id={`day-${g.key}`} className="mb-2 px-1 text-[13px] font-semibold text-muted lg:text-[14px]">{g.label}</h2>
-            <ul className="mb-0 flex list-none flex-col rounded-[24px] bg-white p-2 lg:p-3">
-              {g.items.map((n) => (
-                <li key={n.id}>
-                  <UpdateRow n={n} time={fmtTime} onOpen={(x) => { markRead(x); if (x.link) navigate(x.link); }} />
-                </li>
-              ))}
-            </ul>
-          </section>
-        ))
+        <section aria-label="Updates" className="rounded-xl bg-white p-2 lg:p-3">
+          <UpdateGroups groups={groups} onOpen={(x) => { markRead(x); if (x.link) navigate(x.link); }} />
+        </section>
       )}
     </div>
   );
