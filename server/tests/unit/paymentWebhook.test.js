@@ -91,6 +91,7 @@ const { sendBookingConfirmation } = require('../../services/bookingConfirmation'
 const { trackServer } = require('../../utils/trackServer');
 const { handleWebhook } = require('../../controllers/paymentController');
 const { adminAlert } = require('../../utils/adminAlert');
+const routeAutoPayoutService = require('../../services/routeAutoPayoutService');
 const { cancelForRefund } = require('../../services/membershipBillingService');
 
 const sign = (bodyStr) => crypto.createHmac('sha256', SECRET).update(bodyStr).digest('hex');
@@ -320,6 +321,45 @@ describe('dispute on a product / course / membership payment', () => {
     await handleWebhook(mkReq(disputeEvt('payment.dispute.won')), mkRes());
     expect(mockProductUpdates).toEqual([]);
     expect(adminAlert).not.toHaveBeenCalled();
+  });
+});
+
+// Route payouts for membership charges: a refund or a lost dispute must also pull
+// back the host's HELD transfer, or the host is paid for money that went back.
+describe('membership charge on the Route rail', () => {
+  const refundEvt = (amount) => ({ event: 'refund.processed', payload: { refund: { entity: { id: 'rfnd_m', payment_id: 'pay_m', amount } } } });
+  beforeEach(() => {
+    mockProductUpdates.length = 0; mockProductRow = null; mockBookingRow = null;
+    recordBookingRefund.mockResolvedValueOnce({ posted: false, transferReversed: false, reason: 'no_booking_for_payment' });
+  });
+  afterEach(() => { delete mockSaleRows.membership_charges; });
+
+  test('full refund marks the charge refunded AND reverses its held transfer', async () => {
+    mockSaleRows.membership_charges = { id: 'mc1', customer_total: 499, payment_status: 'paid', razorpay_transfer_id: 'trf_m', transfer_status: 'pending' };
+    await handleWebhook(mkReq(refundEvt(49900)), mkRes());
+    expect(mockProductUpdates).toEqual([{ table: 'membership_charges', payment_status: 'refunded' }]);
+    expect(routeAutoPayoutService.reverseByPaymentId).toHaveBeenCalledWith('pay_m', expect.stringContaining('rfnd_m'));
+    expect(adminAlert.mock.calls.at(-1)[0].lines.join('\n')).toMatch(/Route payout reversed/);
+  });
+
+  test('partial refund leaves the transfer alone (admin adjusts)', async () => {
+    mockSaleRows.membership_charges = { id: 'mc1', customer_total: 499, payment_status: 'paid', razorpay_transfer_id: 'trf_m' };
+    await handleWebhook(mkReq(refundEvt(10000)), mkRes());
+    expect(routeAutoPayoutService.reverseByPaymentId).not.toHaveBeenCalled();
+  });
+
+  test('a lost dispute reverses the held transfer and freezes the charge', async () => {
+    mockSaleRows.membership_charges = { id: 'mc1', payment_status: 'paid', razorpay_transfer_id: 'trf_m' };
+    await handleWebhook(mkReq({ event: 'payment.dispute.lost', payload: { dispute: { entity: { id: 'disp_m', payment_id: 'pay_m' } } } }), mkRes());
+    expect(routeAutoPayoutService.reverseByPaymentId).toHaveBeenCalledWith('pay_m', expect.stringContaining('disp_m'));
+    expect(mockProductUpdates).toEqual([{ table: 'membership_charges', settlement_status: 'not_eligible' }]);
+    expect(adminAlert.mock.calls.at(-1)[0].lines.join('\n')).toMatch(/Route payout reversed/);
+  });
+
+  test('a won dispute reverses nothing', async () => {
+    mockSaleRows.membership_charges = { id: 'mc1', payment_status: 'paid', razorpay_transfer_id: 'trf_m' };
+    await handleWebhook(mkReq({ event: 'payment.dispute.won', payload: { dispute: { entity: { id: 'disp_m', payment_id: 'pay_m' } } } }), mkRes());
+    expect(routeAutoPayoutService.reverseByPaymentId).not.toHaveBeenCalled();
   });
 });
 
