@@ -324,3 +324,34 @@ test('a product read failure fails soft: booking balance still returned', async 
   const b = await computeSettlementBalance('h1', 7, NOW);
   expect(b.available).toBe(500);
 });
+
+// Demo/seed money (razorpay_payment_id 'pay_demo…') sits on real host accounts to
+// populate dashboards. It never moved through Razorpay, so it is never owed.
+test('demo bookings and demo product sales are never owed', async () => {
+  mockWithProducts(
+    [
+      { vendor_amount: 500, settlement_status: 'eligible_for_settlement', completed_at: daysAgo(10), payment_status: 'paid', razorpay_payment_id: 'pay_demo_1' },
+      { vendor_amount: 200, settlement_status: 'eligible_for_settlement', completed_at: daysAgo(10), payment_status: 'paid', razorpay_payment_id: 'pay_real1' },
+      { vendor_amount: 100, settlement_status: 'eligible_for_settlement', completed_at: daysAgo(10), payment_status: 'paid', razorpay_payment_id: null },
+    ],
+    [],
+    [
+      { vendor_amount: 300, payment_status: 'paid', created_at: daysAgo(10), razorpay_payment_id: 'pay_demoXYZ' },
+      { vendor_amount: 40, payment_status: 'paid', created_at: daysAgo(10), razorpay_payment_id: 'pay_real2' },
+    ],
+  );
+  const b = await computeSettlementBalance('h1', 7, NOW);
+  expect(b.available).toBe(340);
+  expect(b.lifetimeEarned).toBe(340);
+});
+
+test('batch balances skip demo money too', async () => {
+  mockWithProducts(
+    [{ host_id: 'h1', vendor_amount: 500, settlement_status: 'eligible_for_settlement', completed_at: daysAgo(10), payment_status: 'paid', razorpay_payment_id: 'pay_demo_1' }],
+    [],
+    [{ host_id: 'h1', vendor_amount: 300, payment_status: 'paid', created_at: daysAgo(10), razorpay_payment_id: 'pay_demo_2' }],
+  );
+  const all = await computeAllSettlementBalances(7, NOW);
+  expect(all.get('h1')?.available || 0).toBe(0);
+  expect(all.get('h1')?.lifetimeEarned || 0).toBe(0);
+});
