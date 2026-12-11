@@ -117,7 +117,7 @@ export default function ReportBug() {
                 <span className="mt-label">Screenshot <span className="font-normal text-muted">(optional, up to 2 MB)</span></span>
                 <input ref={fileRef} id="bug-shot" type="file" accept={SHOT_TYPES.join(',')} onChange={pickShot} className="sr-only" />
                 {shot ? (
-                  <div className="flex items-center justify-between gap-3 rounded-[var(--radius-input)] bg-blush px-4 py-3 text-sm text-ink">
+                  <div className="flex items-center justify-between gap-3 rounded-md bg-blush px-4 py-3 text-sm text-ink">
                     <span className="min-w-0 truncate">{shot.name}</span>
                     <button type="button" onClick={() => setShot(null)} className="mt-btn mt-btn--ghost mt-btn--s" aria-label="Remove screenshot">
                       <X size={16} aria-hidden="true" />
