@@ -35,7 +35,16 @@ export const EVENTS = Object.freeze({
   // ── Booking funnel (client emits intent; server confirms paid) ──
   BOOKING_STARTED:    'booking_started',     // guest opened the booking flow
   BOOKING_SLOT_PICKED:'booking_slot_picked', // guest selected a time slot
-  CHECKOUT_STARTED:   'checkout_started',    // guest reached the pay step
+  CHECKOUT_STARTED:   'checkout_started',    // guest clicked Pay (Razorpay opening)
+  // Steps between booking_started and checkout_started. Props never carry
+  // name/email/phone/OTP — only ids, channel and an HTTP status.
+  // (booking_created stays server-owned: bookingController emits it for every
+  //  booking, logged-in or OTP, so the client does not fire a second copy.)
+  BOOKING_OTP_SENT:     'booking_otp_sent',     // "Send my code" succeeded; { channel: whatsapp|email }
+  BOOKING_OTP_VERIFIED: 'booking_otp_verified', // code accepted
+  BOOKING_OTP_FAILED:   'booking_otp_failed',   // code rejected / verify errored; { status }
+  BOOKING_CREATE_FAILED:'booking_create_failed', // createBooking errored; { status, logged_in }
+  BOOKING_PAYMENT_SHOWN:'booking_payment_shown', // payment step rendered (before Pay click)
 
   // ── Host / account ──
   SIGNUP_STARTED:     'signup_started',      // vendor opened onboarding
