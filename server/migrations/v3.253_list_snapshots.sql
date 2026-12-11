@@ -1,4 +1,4 @@
--- v3.252 — Weekly "Best <profession> in <city>" list snapshots (/lists/<slug>).
+-- v3.253 — Weekly "Best <profession> in <city>" list snapshots (/lists/<slug>).
 -- Written ONLY by services/lists/listSnapshots.js during the Saturday-night weekly
 -- maintenance; read by GET /api/lists/:slug, the /prerender/lists bot HTML and the
 -- sitemap. Frozen weekly on purpose: the page a crawler sees is stable all week.
