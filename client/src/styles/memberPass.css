@@ -1,0 +1,137 @@
+/* Member pass card (components/membership/MemberPass.jsx).
+   Colours: pass tokens only (pass-tokens.css, data-pass="<family>-<colourway>").
+   Flat: no gradients, no blur, no text/drop shadows. Sizes scale with the card
+   (container units), so one pass reads the same in a wallet grid or a dialog.
+   Every text rule is scoped under .mpass and sets its own colour, so page CSS
+   like `.host-profile p` or `.family p` cannot leak in and break contrast. */
+@import './pass-tokens.css';
+
+.mpass-stage { perspective: 1100px; }
+.mpass {
+  position: relative;
+  aspect-ratio: 1.586 / 1;
+  border-radius: var(--radius-xl);
+  overflow: hidden;
+  background: var(--pass-bg);
+  color: var(--pass-fg);
+  container-type: inline-size;
+  isolation: isolate;
+  transform-style: preserve-3d;
+  transition: transform 180ms var(--ease-out);
+  font-family: var(--font-body);
+}
+.mpass::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 8;
+  box-shadow: inset 0 0 0 1.25px var(--pass-edge);
+}
+.mpass-art { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; }
+.mpass-hud { position: absolute; inset: 0; z-index: 4; display: flex; flex-direction: column; padding: 5cqw 5.6cqw; }
+
+.mpass .mpass-top { display: flex; justify-content: space-between; align-items: center; gap: 2cqw; }
+.mpass .mpass-ee {
+  width: 8.2cqw; height: 8.2cqw; min-width: 28px; min-height: 28px; flex-shrink: 0;
+  border-radius: var(--radius-round);
+  background: var(--pass-ee-bg) var(--pass-ee-img) center / 62% auto no-repeat;
+}
+.mpass .mpass-pill {
+  display: inline-flex; align-items: center; gap: 1.4cqw;
+  background: var(--pass-pill-bg); color: var(--pass-pill-fg);
+  border: 1.25px solid var(--pass-pill-border, transparent);
+  font: 700 max(10px, 2cqw)/1 var(--font-body); letter-spacing: .08em; text-transform: uppercase;
+  padding: 1.3cqw 2.5cqw; border-radius: var(--radius-pill); white-space: nowrap;
+}
+.mpass .mpass-dot { width: 1.65cqw; height: 1.65cqw; min-width: 6px; min-height: 6px; border-radius: var(--radius-round); background: var(--pass-dot); }
+
+.mpass .mpass-tier {
+  margin: 0; color: var(--pass-fg);
+  font: var(--weight-black) var(--tsize, 10cqw)/.94 var(--font-display); letter-spacing: -0.035em;
+  overflow-wrap: anywhere;
+}
+.mpass .mpass-hostrow { display: flex; justify-content: space-between; align-items: center; gap: 2.4cqw; }
+.mpass .mpass-host { display: inline-flex; align-items: center; gap: 2cqw; min-width: 0; }
+.mpass .mpass-av {
+  width: 6.6cqw; height: 6.6cqw; min-width: 24px; min-height: 24px; flex-shrink: 0; overflow: hidden;
+  display: inline-flex; align-items: center; justify-content: center; border-radius: var(--radius-round);
+  background: var(--pass-av-bg); color: var(--pass-av-fg); font: 700 max(10px, 2.35cqw)/1 var(--font-display);
+}
+.mpass .mpass-av img { width: 100%; height: 100%; object-fit: cover; }
+.mpass .mpass-hostmeta { display: flex; flex-direction: column; gap: .4cqw; min-width: 0; }
+.mpass .mpass-hostname { font: 700 max(11px, 2.85cqw)/1.12 var(--font-body); color: var(--pass-fg); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mpass .mpass-fact { font: 500 max(10px, 2.1cqw)/1.15 var(--font-body); color: var(--pass-sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mpass .mpass-price {
+  flex-shrink: 0; white-space: nowrap; border-radius: var(--radius-pill);
+  font: 800 max(12px, 3.2cqw)/1 var(--font-display); letter-spacing: -0.02em;
+  background: var(--pass-price-bg); color: var(--pass-price-fg);
+}
+.mpass[data-pass^="mascot"] .mpass-price { padding: 1.1cqw 2.4cqw; }
+
+.mpass .mpass-foot { display: flex; justify-content: space-between; align-items: center; gap: 2cqw; padding-top: 2.2cqw; margin-top: auto; border-top: 1px solid var(--pass-rule); }
+.mpass .mpass-meta { display: flex; flex-direction: column; gap: .5cqw; min-width: 0; }
+.mpass .mpass-perk { font: 600 max(10px, 2.15cqw)/1.15 var(--font-body); color: var(--pass-fg); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mpass .mpass-exp { font: 600 max(10px, 1.95cqw)/1.1 var(--font-body); color: var(--pass-sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
+.mpass .mpass-details {
+  flex-shrink: 0; cursor: pointer; white-space: nowrap;
+  font: 700 max(11px, 2.05cqw)/1 var(--font-body);
+  background: var(--pass-det-bg); color: var(--pass-det-fg); border: 0;
+  padding: 1.6cqw 3cqw; min-height: 28px; border-radius: var(--radius-pill);
+  transition: transform 140ms var(--ease-out);
+}
+.mpass .mpass-details:active { transform: scale(0.97); }
+.mpass .mpass-details:focus-visible { outline: 3px solid var(--mt-rose); outline-offset: 2px; }
+
+/* Groovy Pop: the tier sits on a solid dock-coloured tab, the rest on the dock. */
+.mpass--groovy .mpass-tier { margin-top: 2.2cqw; }
+.mpass--groovy .mpass-tier span { background: var(--pass-dock-bg); padding: .4cqw 1.6cqw; border-radius: 1.6cqw; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.mpass--groovy .mpass-dock {
+  margin-top: auto; display: flex; flex-direction: column; gap: 2.4cqw;
+  background: var(--pass-dock-bg); border: 1px solid var(--pass-dock-border); border-radius: 4cqw; padding: 3.2cqw 3.8cqw;
+}
+.mpass--groovy .mpass-foot { margin-top: 0; }
+
+/* Mascot Squad: text keeps clear of the mascot on the right. */
+.mpass--mascot .mpass-mascot { position: absolute; right: 1cqw; bottom: -2.2cqw; width: 39cqw; height: auto; z-index: 3; pointer-events: none; transition: transform 260ms var(--ease-out); }
+.mpass--mascot .mpass-tier { margin-top: 3.2cqw; padding-right: 34cqw; }
+.mpass--mascot .mpass-hostrow { margin-top: 2.8cqw; padding-right: 34cqw; }
+.mpass--mascot .mpass-foot { padding-right: 34cqw; }
+@media (hover: hover) and (pointer: fine) {
+  .mpass--mascot:hover .mpass-mascot { transform: translateY(-1.6cqw); }
+}
+
+/* Stamp Club: poster left, decorative stamp strip right. */
+.mpass--stamp { display: flex; }
+.mpass--stamp .mpass-left { position: relative; z-index: 4; flex: 1 1 68%; min-width: 0; display: flex; flex-direction: column; padding: 4.8cqw 4.2cqw 4.8cqw 5.4cqw; }
+.mpass--stamp .mpass-tier { margin-top: 3.4cqw; }
+.mpass--stamp .mpass-hostrow { margin-top: 2.8cqw; }
+.mpass--stamp .mpass-strip {
+  position: relative; z-index: 4; flex: 0 0 30%; display: grid; place-items: center; padding: 4.2cqw 2.4cqw;
+  background: var(--pass-strip-bg); color: var(--pass-strip-fg); border-left: 1.5px dashed var(--pass-strip-seam);
+}
+.mpass--stamp .mpass-stamps { display: grid; grid-template-columns: repeat(2, 1fr); gap: 2cqw; width: 20cqw; }
+.mpass--stamp .mpass-stamp {
+  aspect-ratio: 1 / 1; border-radius: var(--radius-round); display: grid; place-items: center;
+  background: var(--pass-slot-filled); color: var(--pass-slot-filled-fg);
+}
+.mpass--stamp .mpass-stamp.is-alt { background: var(--pass-slot-open); color: var(--pass-slot-open-fg); }
+.mpass--stamp .mpass-stamp svg { width: 54%; height: 54%; }
+
+/* Ended passes read as past: the face greys back, text stays AA. */
+.mpass--ended .mpass-art, .mpass--ended .mpass-mascot, .mpass--ended .mpass-strip { opacity: .45; }
+
+@media (prefers-reduced-motion: reduce) {
+  .mpass, .mpass-mascot, .mpass .mpass-details { transition: none; }
+}
+
+/* ── Details sheet ── */
+.mpass-d { display: flex; flex-direction: column; gap: var(--space-5); }
+.mpass-d-kicker { margin: calc(-1 * var(--space-3)) 0 0; font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--mt-maroon); }
+.mpass-d-card { max-width: 420px; }
+.mpass-d-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 0; }
+@media (max-width: 479px) { .mpass-d-grid { grid-template-columns: 1fr; } }
+.mpass-d-cell { padding: var(--space-4); border-radius: var(--radius-md); background: var(--mt-cream); min-width: 0; }
+.mpass-d-cell dt { font-size: 12px; font-weight: 600; color: var(--fg-2); }
+.mpass-d-cell dd { margin: 2px 0 0; font-size: 14px; font-weight: 700; color: var(--mt-ink); overflow-wrap: anywhere; }
+.mpass-d-link { color: var(--mt-maroon); }
+.mpass-d-h { margin: 0; font: var(--weight-black) 16px/1.2 var(--font-display); color: var(--mt-ink); }
+.mpass-d-perks { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-3); }
+.mpass-d-perks li { display: flex; gap: var(--space-3); align-items: flex-start; font-size: 14px; color: var(--mt-ink); }
+.mpass-d-perks svg { color: var(--mt-maroon); flex-shrink: 0; margin-top: 2px; }
