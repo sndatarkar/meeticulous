@@ -437,3 +437,8 @@
 .mp-detail--solo .mp-hero .mpass { text-align: left; }
 .mp-detail--solo .mp-lede { max-width: 640px; margin-left: auto; margin-right: auto; }
 .mp-enter:has(.mp-detail--solo) > .mp-crumb { display: flex; width: fit-content; max-width: 880px; margin-left: max(0px, calc((100% - 880px) / 2)); }
+/* Tier page v5: PassHero spans the centred column. */
+.mp-detail--solo { max-width: 1040px; }
+.mp-detail--solo .mp-hero { display: block; text-align: left; margin-bottom: var(--space-9); }
+.mp-enter:has(.mp-detail--solo) > .mp-crumb { max-width: 1040px; margin-left: max(0px, calc((100% - 1040px) / 2)); }
+.mp-detail--solo, .mp-detail--solo > * { min-width: 0; }
