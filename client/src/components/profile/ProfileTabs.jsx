@@ -10,24 +10,8 @@ import { billingView } from '../../utils/membershipPricing';
 import { ArrowRight } from 'lucide-react';
 import { BillingToggle, PerkList, billingNote } from './MembershipUi';
 import PassArt from '../membership/PassArt';
-import { brailleCells, STAMP_ICONS, STAMP_INITIALS } from '../../utils/braille';
+import { STAMP_ICONS } from '../../utils/braille';
 
-// Stamp Club band: the team's initials in Braille, cells side by side (decorative).
-function LipBraille({ colourway }) {
-  const [On, Off] = STAMP_ICONS[colourway] || STAMP_ICONS.emerald;
-  return (
-    <span className="mp-lip-braille" aria-hidden="true">
-      {brailleCells(STAMP_INITIALS[colourway] || '').map((cell, c) => (
-        <span key={c} className="mp-lip-cell">
-          {cell.flat().map((on, i) => {
-            const Icon = on ? On : Off;
-            return <span key={i} className={`mpass-stamp ${on ? '' : 'is-alt'}`}><Icon fill="currentColor" strokeWidth={0} /></span>;
-          })}
-        </span>
-      ))}
-    </span>
-  );
-}
 import { passStyleFor } from '../../utils/passStyles';
 import '../../styles/pass-tokens.css';
 import { useAuth } from '../../context/AuthContext';
@@ -50,6 +34,26 @@ import {
   RatingPill,
   formatInrPrice,
 } from './ProfileIcons';
+
+// Stamp Club band: a few of the pass's two stamps scattered across the band,
+// cut off by its top and bottom edges at different depths (decorative).
+// [left %, top %, size px, which stamp]
+const STAMP_SCATTER = [[40, -38, 40, 1], [47, 46, 34, 0], [55, -14, 30, 1], [62, 60, 42, 0], [70, -44, 38, 0], [76, 36, 30, 1]];
+function LipStamps({ colourway }) {
+  const [A, B] = STAMP_ICONS[colourway] || STAMP_ICONS.emerald;
+  return (
+    <span className="mp-lip-stamps" aria-hidden="true">
+      {STAMP_SCATTER.map(([left, top, size, on], i) => {
+        const Icon = on ? A : B;
+        return (
+          <span key={i} className={`mpass-stamp ${on ? '' : 'is-alt'}`} style={{ left: `${left}%`, top: `${top}%`, width: size, height: size }}>
+            <Icon fill="currentColor" strokeWidth={0} />
+          </span>
+        );
+      })}
+    </span>
+  );
+}
 
 const DEFAULT_COURSE_THUMB = '/brand/thumbs/default-course.svg';
 
@@ -450,12 +454,6 @@ export const ProfileMembership = ({ data, onReload }) => {
           const full = !!seats.full && !current;
           const detailHref = `${base}/${anchors[i]}${view.billing === 'yearly' ? '?billing=yearly' : ''}`;
           const checkoutHref = `${base}/${anchors[i]}/checkout?billing=${view.billing}`;
-          // Details is a plain link to the tier's own page.
-          const detailsBtn = (
-            <Link to={detailHref} className="mp-details-link" aria-label={`${t.name} details`}>
-              Details <ArrowRight size={14} aria-hidden="true" />
-            </Link>
-          );
 
           return (
             <Fragment key={t.id}>
@@ -471,12 +469,13 @@ export const ProfileMembership = ({ data, onReload }) => {
                     over this one. Clicking it brings the card back (mouse shortcut; the
                     card's own controls stay in the normal tab order). */}
                 <div className="mp-lip" onClick={() => showCard(i)}>
-                  <span className="mp-lip-art" aria-hidden="true"><PassArt family={fam} colourway={cw} /></span>
-                  {fam === 'stamp' && <LipBraille colourway={cw} />}
+                  <span className="mp-lip-art" aria-hidden="true"><PassArt family={fam} colourway={cw} hero={fam === 'mascot'} /></span>
+                  {fam === 'stamp' && <LipStamps colourway={cw} />}
                   {fam === 'mascot' && <img className="mp-lip-mascot" src={`/about/mascot-${cw}.png`} alt="" decoding="async" />}
                   <h3 className="mp-lip-name">
                     {current && <span className="mp-dot" aria-hidden="true" />}
-                    <span>{t.name}</span>
+                    {/* The title is the way to the tier's own page. */}
+                    <Link to={detailHref} className="mp-lip-link" onClick={(e) => e.stopPropagation()}>{t.name}</Link>
                     {current && <span className="mp-tag">Your plan</span>}
                     {!current && t.badge && <span className="mp-tag">{t.badge}</span>}
                     {!current && seats.showLeft && <span className="mp-tag">{seats.left} of {t.max_members} left</span>}
@@ -520,7 +519,6 @@ export const ProfileMembership = ({ data, onReload }) => {
                           <p className="mp-note">Cancels on {new Date(mine.current_period_end).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}.</p>
                         )}
                         <div className="mp-actions">
-                          {detailsBtn}
                           <Link to={`${base}/${anchors[i]}`} className="mp-btn mp-btn--pass">Open your pass</Link>
                         </div>
                       </>
@@ -529,11 +527,9 @@ export const ProfileMembership = ({ data, onReload }) => {
                         <p className="mp-note">
                           Cancel your current tier to move here — it stays active until the period you have paid for ends.
                         </p>
-                        <div className="mp-actions">{detailsBtn}</div>
                       </>
                     ) : (
                       <div className="mp-actions">
-                        {detailsBtn}
                         {full ? (
                           <button type="button" disabled className="mp-btn mp-btn--pass">Full</button>
                         ) : view.free ? (
@@ -567,6 +563,18 @@ export const ProfileMembership = ({ data, onReload }) => {
         {/* The cardholder: stacked passes tuck into it as you scroll. */}
         <div className="mp-pouch">
           <div className="mp-pouch-stitch">
+            {/* Brand shapes + illustrations fill the pouch face (decorative). */}
+            <div className="mp-pouch-art" aria-hidden="true">
+              <span className="mp-pouch-shape mp-pouch-shape--slot" />
+              <span className="mp-pouch-shape mp-pouch-shape--dot" />
+              <span className="mp-pouch-shape mp-pouch-shape--pill" />
+              <img className="mp-pouch-ee" src="/brand/ds/02-ee/mt-ee-thread-pink.svg" alt="" />
+              <div className="mp-pouch-illos">
+                <img src="/brand/ds/04-illustrations/mt-illo-payment-dark.svg" alt="" loading="lazy" />
+                <img src="/brand/ds/04-illustrations/mt-illo-group-dark.svg" alt="" loading="lazy" />
+                <img src="/brand/ds/04-illustrations/mt-illo-live-dark.svg" alt="" loading="lazy" />
+              </div>
+            </div>
             <div className="mp-pouch-id">
               <img src="/brand/ds/01-logo/app/mt-app-rounded-primary.svg" alt="" width={40} height={40} />
               <div>

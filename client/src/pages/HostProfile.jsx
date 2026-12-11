@@ -810,7 +810,9 @@ const HostProfile = ({ tab = 'services', membershipPage = null } = {}) => {
   const demoBase = useRef(null);
   const [filter, setFilter] = useState('all'); // services tab: all | feed
   const [navOpen, setNavOpen] = useState(false); // mobile profile sheet
-  const [profileCardDark, setProfileCardDark] = useState(true); // default Dark Loop & Slot ink
+  // Default Dark Loop & Slot ink; the membership page starts light so the pass colours lead.
+  const [profileCardDark, setProfileCardDark] = useState(tab !== 'membership');
+  useEffect(() => { setProfileCardDark(tab !== 'membership'); }, [tab]);
   const [reviewData, setReviewData] = useState(
     () => (seed && prerendered(`/reviews/${profileSlug}`)) || { reviews: [], count: 0, avg: 0 },
   );
