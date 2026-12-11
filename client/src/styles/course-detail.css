@@ -8,6 +8,12 @@
 /* Room for the fixed mobile bottom bar. */
 @media (max-width: 1023px) { .cd-page { padding-bottom: 88px; } }
 
+/* ── Mobile end-of-page buy card: full screen, like the service page's end card ── */
+.cd-end { margin-top: var(--space-6); }
+.cd-end .cd-card { min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; }
+.cd-end .sd-booking-body { flex: 1; }
+.cd-end-title { margin: 0 0 var(--space-3); font-family: var(--font-display); font-weight: 800; font-size: 18px; line-height: 1.2; letter-spacing: -0.025em; color: var(--mt-ink); }
+
 /* ── Grid: hero + body on the left, sticky buy card spanning both on the right ── */
 .cd-grid {
   display: grid;
@@ -112,10 +118,27 @@
   border-left: 1px solid var(--border-1);
 }
 .cd-strip-cell strong { font-family: var(--font-display); font-weight: 800; font-size: 22px; color: var(--fg-1); line-height: 1.1; }
+/* Mobile: same grid as the service page's .sd-mobile-trust-list: two columns, 10/8 gaps,
+   11.5px icon + text cells. Mode + learners share row 1, the line and the rating follow. */
 @media (max-width: 639px) {
-  .cd-strip-mode { flex-basis: 100%; flex-direction: row; padding: 12px; }
-  .cd-strip-cell:first-of-type { border-left: 0; }
-  .cd-strip-cell { border-top: 1px solid var(--border-1); }
+  .cd-strip {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 10px; row-gap: 8px; padding: 14px 16px;
+    font-size: 11.5px; font-weight: 500; line-height: 1.3; color: var(--neutral-700);
+  }
+  .cd-strip-mode, .cd-strip-cell {
+    flex: none; background: transparent; color: inherit; border: 0; padding: 0;
+    flex-direction: row; justify-content: flex-start; align-items: center; gap: 6px;
+    text-align: left; font-size: inherit; font-weight: inherit; min-width: 0;
+  }
+  .cd-strip-mode { order: 1; font-weight: 600; }
+  .cd-strip-mode svg { color: var(--mt-maroon); width: 18px; height: 18px; flex: none; }
+  .cd-strip-cell[data-testid] { order: 2; }
+  .cd-strip-cell[data-testid] svg { width: 18px; height: 18px; flex: none; }
+  .cd-strip-line { order: 3; grid-column: 1 / -1; flex: none; padding: 8px 0 0; border-top: 1.5px solid var(--neutral-200); font-size: inherit; line-height: 1.4; }
+  .cd-strip-cell:not([data-testid]) { order: 4; grid-column: 1 / -1; }
+  .cd-strip-cell strong { font-size: 14px; color: var(--mt-ink); }
+}
 }
 
 /* ── Sections card ── */

@@ -173,6 +173,32 @@ test('signed-in guest: the bottom bar hides once the inline mobile card is on sc
   expect(container.querySelector('.sd-floating-bar').className).toMatch(/is-hidden/);
 });
 
+test('mobile end card: full buy card after the last section, Enroll links to checkout', async () => {
+  const { container } = renderAt(course({ compare_price: 1499 }));
+  await ready();
+  const end = container.querySelector('.cd-end');
+  expect(end).toBeTruthy();
+  expect(end.className).toMatch(/lg:hidden/);
+  expect(end.compareDocumentPosition(container.querySelector('.cd-main'))).toBe(Node.DOCUMENT_POSITION_PRECEDING);
+  expect(end.textContent).toMatch(/₹999/);
+  expect(end.textContent).toMatch(/₹500 off/);
+  expect(end.querySelector('[aria-label="Copy link"]')).toBeTruthy();
+  expect(end.querySelectorAll('.sd-trust-list li').length).toBe(3);
+  fireEvent.click(end.querySelector('.cd-ctas button'));
+  expect(screen.getByTestId('where').textContent).toBe('/jane/courses/ux-101/checkout');
+});
+
+test('trust strip content is unchanged: mode, line, rating, learners', async () => {
+  const { container } = renderAt(course());
+  await ready();
+  const strip = container.querySelector('.cd-strip');
+  expect(strip.textContent).toMatch(/Watch here/);
+  expect(strip.textContent).toMatch(/Every part plays on this page/);
+  expect(strip.textContent).toMatch(/0\.0\/5/);
+  expect(strip.textContent).toMatch(/No ratings yet/);
+  expect(strip.textContent).toMatch(/New/);
+});
+
 describe('online course, owned', () => {
   const owned = (google_email) => getCourseContent.mockResolvedValue({ data: {
     id: 'c1', title: 'UX 101', delivery_mode: 'online', access_url: 'https://drive.example/f', google_email,
