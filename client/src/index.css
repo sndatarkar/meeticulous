@@ -871,3 +871,26 @@ button[role='switch'] {
 @media (prefers-reduced-motion: reduce) {
   .onb-pop, .onb-rise, .onb-pulse-a, .onb-pulse-b, .onb-shimmer { animation: none }
 }
+
+/* Toasts (components/common/BrandToaster.jsx). Entry starts from here; exit and the
+   timing live inline on the toast. Only transform + opacity move. */
+@starting-style {
+  .mt-hot-toast { opacity: 0; transform: translateY(6px) scale(.97); }
+}
+/* react-hot-toast slides the stack with an inline `transition: all` on a slightly
+   overshooting curve; keep it to transform on the brand ease so toasts settle, not bounce.
+   !important is the only way past the library's inline style. It already drops that
+   transition under reduced motion, so this is scoped to no-preference. */
+@media (prefers-reduced-motion: no-preference) {
+  [data-rht-toaster] > div {
+    transition: transform var(--dur-base) var(--ease-out) !important;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mt-hot-toast { transform: none !important; }
+}
+/* Bottom-right, clear of the phone tab bar (KeptTabBar shows below lg) and the home
+   indicator. The library sets the inset inline, hence !important. */
+@media (max-width: 1023.98px) {
+  [data-rht-toaster] { bottom: calc(env(safe-area-inset-bottom, 0px) + 76px) !important; }
+}
