@@ -102,7 +102,7 @@ test('paid state → receipt block, email note and dashboard links', async () =>
   expect(screen.getByText('A receipt is on its way to r@x.com')).toBeTruthy();
   expect(href('Go to My courses')).toBe('/user/courses');
   expect(href('Invoices')).toBe('/user/invoices');
-  expect(href('Contact Jane Doe')).toBe('/jane');
+  expect(screen.queryByText(/Contact Jane Doe/)).toBeNull(); // no host contact link for now
 });
 
 test('free state → Free, no Invoices, no receipt note without an email', async () => {
