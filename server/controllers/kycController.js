@@ -71,13 +71,18 @@ const getMyKyc = async (req, res) => {
       pending_earnings = Math.round(((bal.available || 0) + (bal.clearing || 0) + (bal.pendingCompletion || 0)) * 100) / 100;
     } catch (_) { /* non-fatal */ }
 
+    // Can the host sell paid products / courses / memberships? (PAN on approved KYC,
+    // GSTIN if registered — the checkout gate). Drives the editor notices.
+    const selling = await require('../services/payoutEligibility').sellerReadiness(req.user.id);
+
     // No submission row yet → not_started, but still carry the earnings signal.
-    if (!data) return res.json({ status: 'not_started', pending_earnings, payouts_ready });
+    if (!data) return res.json({ status: 'not_started', pending_earnings, payouts_ready, selling });
 
     res.json({
       status: data.status,
       pending_earnings,
       payouts_ready,
+      selling,
       full_name: data.full_name,
       email: data.email,
       phone: maskPhone(data.phone),

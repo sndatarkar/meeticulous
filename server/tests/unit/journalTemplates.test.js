@@ -386,3 +386,45 @@ describe('coursePaymentEntry (COURSE_PAYMENT)', () => {
     expect(lineFor(lines, ACCOUNTS.COMMISSION_REVENUE, 'credit').credit).toBe(42.37);
   });
 });
+
+// ─── All-in commission (founder 2026-12-11) ─────────────────────────────────
+// vendor_amount = price − commission exactly; Meeticulous bears the gateway fee
+// (a real 5000 expense, no credit-back) and the host's TDS/TCS (a debit against
+// commission revenue). Non-statutory amounts: ₹1000 sale, commission ₹120
+// (taxable 101.69 + GST 18.31), TDS 3, TCS 7, gateway 20 + 3.6 tax.
+describe('all-in sales — platform bears gateway + withholding, host gets price − commission', () => {
+  const { coursePaymentEntry } = require('../../services/ledger/journalTemplates');
+  const money = {
+    commission_applied: 120, commission_gst: 18.31, commission_taxable: 101.69,
+    tds_amount: 3, tcs_amount: 7, razorpay_fee_actual: 20, razorpay_tax_actual: 3.6,
+    vendor_amount: 880,
+  };
+  const expectAllIn = (lines) => {
+    expect(sum(lines, 'debit')).toBe(sum(lines, 'credit'));
+    expect(lineFor(lines, ACCOUNTS.VENDOR_PAYABLES, 'credit').credit).toBe(880);
+    expect(lineFor(lines, ACCOUNTS.COMMISSION_REVENUE, 'credit').credit).toBe(101.69);
+    expect(lineFor(lines, ACCOUNTS.COMMISSION_REVENUE, 'debit').debit).toBe(10); // TDS + TCS borne
+    expect(lineFor(lines, ACCOUNTS.GST_PAYABLE, 'credit').credit).toBe(18.31);
+    expect(lineFor(lines, ACCOUNTS.TDS_PAYABLE, 'credit').credit).toBe(3);
+    expect(lineFor(lines, ACCOUNTS.TCS_PAYABLE, 'credit').credit).toBe(7);
+    expect(lineFor(lines, ACCOUNTS.RZP_CHARGES_ORDERS, 'debit').debit).toBe(23.6);
+    expect(lineFor(lines, ACCOUNTS.RZP_CHARGES_ORDERS, 'credit')).toBeUndefined(); // real platform cost
+    expect(lineFor(lines, ACCOUNTS.RAZORPAY_RECEIVABLE, 'credit').credit).toBe(23.6);
+  };
+
+  test('course', () => {
+    expectAllIn(coursePaymentEntry({ purchase_id: 'c1', host_id: 'v1', amount_paid: 1000, ...money }).lines);
+  });
+  test('membership', () => {
+    expectAllIn(membershipPaymentEntry({ id: 'm1', host_id: 'v1', customer_total: 1000, ...money }).lines);
+  });
+  test('product', () => {
+    expectAllIn(productPaymentEntry({ purchase_id: 'p1', host_id: 'v1', product_price: 1000, platform_fee: 0, customer_total: 1000, ...money }).lines);
+  });
+  test('no costs → identical to the legacy entry (no contra line)', () => {
+    const { lines } = coursePaymentEntry({ purchase_id: 'c2', host_id: 'v1', amount_paid: 1000, ...money,
+      tds_amount: 0, tcs_amount: 0, razorpay_fee_actual: 0, razorpay_tax_actual: 0 });
+    expect(sum(lines, 'debit')).toBe(sum(lines, 'credit'));
+    expect(lineFor(lines, ACCOUNTS.COMMISSION_REVENUE, 'debit')).toBeUndefined();
+  });
+});

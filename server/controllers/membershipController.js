@@ -13,6 +13,7 @@ const { verifySignature } = require('../utils/razorpaySignature');
 const { auditLog, securityLog } = require('../utils/logger');
 const { quoteUpgrade, isUpgrade } = require('../lib/membershipProration');
 const { hasAccessNow } = require('../services/community/entitlement');
+const payoutEligibility = require('../services/payoutEligibility');
 
 const MAX_TIERS = 3;
 
@@ -310,6 +311,11 @@ const loadJoinablePaidTier = async (req, res, tierId) => {
     res.status(400).json({ message: 'This tier is not open to join.' }); return null;
   }
   if (tier.program.host_id === req.user.id) { res.status(400).json({ message: 'You cannot join your own membership.' }); return null; }
+  // New paid joins + upgrades need the host's approved KYC (PAN) + GSTIN if registered
+  // (founder 2026-12-11). Renewals of existing subscriptions never pass through here.
+  if (!(await payoutEligibility.sellerReadiness(tier.program.host_id)).ready) {
+    res.status(403).json({ message: payoutEligibility.NOT_ACCEPTING_PAYMENTS, code: 'seller_not_ready' }); return null;
+  }
   return tier;
 };
 

@@ -204,6 +204,14 @@ test('getMyKyc returns not_started (with earnings signal) when the host has no s
     expect.objectContaining({ status: 'not_started', payouts_ready: false }));
 });
 
+test('getMyKyc tells a host without KYC that paid goods need their PAN', async () => {
+  supabaseAdmin.from.mockReturnValue(tableChain(null));
+  const res = mockRes();
+  await ctrl.getMyKyc({ user: { id: USER } }, res);
+  expect(res.json).toHaveBeenCalledWith(
+    expect.objectContaining({ selling: { ready: false, missing: ['pan'] } }));
+});
+
 // ── uploadKycFile: magic-byte sniffing ──────────────────────────
 test('uploadKycFile keys the object under the caller id and trusts magic bytes, not mimetype', async () => {
   const store = storageChain();

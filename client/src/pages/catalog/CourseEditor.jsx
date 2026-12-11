@@ -10,6 +10,7 @@ import { useFeature } from '../../context/FeatureContext';
 import ThumbnailCropper from '../../components/common/ThumbnailCropper';
 import { FormField, Input, Textarea, ConfirmSheet, SegmentedControl } from '../../components/dashboard/ui';
 import { EditorPage, EditorSection, KeptError, KeptSkeleton, IconAction, quietBtn } from './KeptKit';
+import SellerKycNotice from '../../components/dashboard/SellerKycNotice';
 
 const emptyLesson = () => ({ title: '', video_url: '', is_preview: false });
 const emptyForm = { title: '', description: '', price: '', compare_price: '', thumbnail_url: '', delivery_mode: 'watch', access_url: '', lessons: [emptyLesson()] };
@@ -147,6 +148,7 @@ export default function CourseEditor() {
             <Input id="crs-compare" type="number" inputMode="decimal" min={0} placeholder="Optional" value={form.compare_price} onChange={(e) => set('compare_price', e.target.value)} />
           </FormField>
         </div>
+        <SellerKycNotice paid={Number(form.price) > 0} />
       </EditorSection>
 
       <EditorSection title="Cover image" sub="16:9. Optional — the card shows a course icon without one.">
