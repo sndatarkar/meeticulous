@@ -24,10 +24,6 @@ export const ANNUAL_FEE = {
 export const annualBookings = (sessionsPerMonth) =>
   Math.max(0, Math.floor(Number(sessionsPerMonth) || 0)) * 12;
 
-// Gateway charge on product / course / membership sales — illustrative, the same
-// ~2% the appointment examples use (host-borne, deducted from the sale).
-export const GOODS_GATEWAY_RATE = 0.02;
-
 // Within one month, how many of `n` bookings at `price` start below a monthly band
 // (MTD-before < band → base rate; the rest take the above-band rate). Bookings are
 // never split across the band — the whole booking takes one rate (spec §2).
@@ -49,7 +45,7 @@ function appointmentMonth(plan, earning, perMonth) {
 
 /**
  * Per-plan yearly results. `goodsMonthly` = product / course / membership sales a
- * month (₹), kept after the plan's goods commission and the gateway charge.
+ * month (₹), kept after the plan's all-in goods commission (nothing else comes off).
  */
 export function resultsFor(earning, sessionsPerMonth, cycle = 'annual', goodsMonthly = 0) {
   const yearly = annualBookings(sessionsPerMonth);
@@ -64,7 +60,9 @@ export function resultsFor(earning, sessionsPerMonth, cycle = 'annual', goodsMon
     // this is always the full year.
     const earnableBookings = cap == null ? yearly : Math.min(yearly, cap);
     const uncollectedBookings = yearly - earnableBookings;
-    const goodsAnnual = round2(goods * (1 - plan.goodsRate - GOODS_GATEWAY_RATE) * 12);
+    // All-in (founder 2026-12-11): the host keeps exactly sales × (1 − rate);
+    // gateway fee and TDS/TCS on goods are borne by Meeticulous.
+    const goodsAnnual = round2(goods * (1 - plan.goodsRate) * 12);
     const grossAnnual = round2(monthGross * 12 + goodsAnnual);
     const fee = cycle === 'annual' ? ANNUAL_FEE[plan.key] : plan.monthly * 12;
     const netAnnual = round2(grossAnnual - fee);
