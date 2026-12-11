@@ -69,14 +69,14 @@ test('ratings cell reads "0.0/5" over "No ratings yet", no other rating number',
   expect(document.body.textContent).not.toMatch(/rating(s)? \(/i);
 });
 
-test('price block: no fee note; compare price struck through with a rupee-amount chip', async () => {
+test('price block: no fee note; compare price struck through with a floored percent chip', async () => {
   const { unmount, container } = renderAt(course({ compare_price: 1499 }));
   await ready();
   expect(document.body.textContent).not.toMatch(/No platform fee added/);
   const was = container.querySelector('.cd-card s');
   expect(was.textContent).toBe('₹1,499');
-  expect(container.querySelector('.cd-card .cd-price-off').textContent).toBe('₹500 off');
-  expect(container.querySelector('.cd-card').textContent).not.toMatch(/%/);
+  // (1499 - 999) / 1499 = 33.36% → floored, never overstated
+  expect(container.querySelector('.cd-card .cd-price-off').textContent).toBe('33% off');
   unmount();
   const r = renderAt(course());
   await ready();
@@ -181,7 +181,7 @@ test('mobile end card: full buy card after the last section, Enroll links to che
   expect(end.className).toMatch(/lg:hidden/);
   expect(end.compareDocumentPosition(container.querySelector('.cd-main'))).toBe(Node.DOCUMENT_POSITION_PRECEDING);
   expect(end.textContent).toMatch(/₹999/);
-  expect(end.textContent).toMatch(/₹500 off/);
+  expect(end.textContent).toMatch(/33% off/);
   expect(end.querySelector('[aria-label="Copy link"]')).toBeTruthy();
   expect(end.querySelectorAll('.sd-trust-list li').length).toBe(3);
   fireEvent.click(end.querySelector('.cd-ctas button'));

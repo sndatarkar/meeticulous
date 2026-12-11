@@ -18,7 +18,7 @@ export function CoursePrice({ course, className = '' }) {
       {compare > price && price > 0 && (
         <>
           <s className="cd-price-was">{priceLabel(compare)}</s>
-          <span className="cd-price-off">{`₹${(compare - price).toLocaleString('en-IN')} off`}</span>
+          <span className="cd-price-off">{`${Math.floor(((compare - price) / compare) * 100)}% off`}</span>
         </>
       )}
     </div>
