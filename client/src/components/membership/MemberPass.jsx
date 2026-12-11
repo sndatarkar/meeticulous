@@ -78,7 +78,11 @@ function Foot({ view, onDetails, withSummary = true }) {
 // `fill` lets the pass take its parent's height instead of the card ratio.
 // `showPrice={false}` when the price sits right beside the pass (tier page plan card).
 // `showPerks` lists every benefit on the pass (tier page) instead of the summary line.
-export default function MemberPass({ view, onDetails, tilt = true, fill = false, showPrice = true, showPerks = false, className = '' }) {
+// `byHost`: the host goes into the title ("Friends by Shubham") and the host row
+// (avatar, name, joined line) is dropped — tier page, where space is for benefits.
+export default function MemberPass({ view, onDetails, tilt = true, fill = false, showPrice = true, showPerks = false, byHost = false, className = '' }) {
+  const by = byHost ? <span className="mpass-by">by {view.hostName}</span> : null;
+  const hostRow = byHost && !showPrice ? null : <HostRow view={view} showPrice={showPrice} />;
   const perks = showPerks && view.perks?.length ? <Perks perks={view.perks} /> : null;
   const ref = useRef(null);
   const [family, colourway] = view.styleKey.split('-');
@@ -109,10 +113,10 @@ export default function MemberPass({ view, onDetails, tilt = true, fill = false,
     body = (
       <div className="mpass-hud">
         {top}
-        <p className="mpass-tier" style={{ '--tsize': tierSize(view.tierName, 10.6, 110) }}><span>{view.tierName}</span></p>
+        <p className="mpass-tier" style={{ '--tsize': tierSize(view.tierName, 10.6, 110) }}><span>{view.tierName}</span>{by}</p>
         {perks && <div className="mpass-perks-wrap">{perks}</div>}
         <div className="mpass-dock">
-          <HostRow view={view} showPrice={showPrice} />
+          {hostRow}
           <Foot view={view} onDetails={onDetails} withSummary={!perks} />
         </div>
       </div>
@@ -123,9 +127,9 @@ export default function MemberPass({ view, onDetails, tilt = true, fill = false,
         <img className="mpass-mascot" src={`/about/mascot-${colourway}.png`} alt="" loading="lazy" decoding="async" />
         <div className="mpass-hud">
           {top}
-          <p className="mpass-tier" style={{ '--tsize': tierSize(view.tierName, 9.4, 92) }}>{view.tierName}</p>
+          <p className="mpass-tier" style={{ '--tsize': tierSize(view.tierName, 9.4, 92) }}>{view.tierName}{by}</p>
           {perks}
-          <HostRow view={view} showPrice={showPrice} />
+          {hostRow}
           <Foot view={view} onDetails={onDetails} withSummary={!perks} />
         </div>
       </>
@@ -136,9 +140,9 @@ export default function MemberPass({ view, onDetails, tilt = true, fill = false,
       <>
         <div className="mpass-left">
           {top}
-          <p className="mpass-tier" style={{ '--tsize': tierSize(view.tierName, 9.4, 90) }}>{view.tierName}</p>
+          <p className="mpass-tier" style={{ '--tsize': tierSize(view.tierName, 9.4, 90) }}>{view.tierName}{by}</p>
           {perks}
-          <HostRow view={view} showPrice={showPrice} />
+          {hostRow}
           <Foot view={view} onDetails={onDetails} withSummary={!perks} />
         </div>
         {/* Purely decorative: no numbers, labels or counters. */}

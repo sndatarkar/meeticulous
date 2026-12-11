@@ -94,6 +94,15 @@ describe('MemberPass benefits', () => {
   });
 });
 
+describe('MemberPass byHost (tier page)', () => {
+  test('host moves into the title; the host row and joined line go', () => {
+    const { container } = render(<MemberPass view={passView({ tier: tier(), program: { pass_family: 'mascot' }, host })} byHost showPrice={false} />);
+    expect(container.querySelector('.mpass-tier').textContent).toBe('Inner Circleby Shubham Datarkar');
+    expect(container.querySelector('.mpass-hostrow')).toBeNull();
+    expect(screen.queryByText('Instant access on join')).toBeNull();
+  });
+});
+
 describe('MemberPass fill (tier page)', () => {
   test('keeps the full face and marks the fill variant', () => {
     const v = passView({ tier: tier({ pass_colourway: 'volt' }), program: { pass_family: 'groovy' }, host, membership: member });
