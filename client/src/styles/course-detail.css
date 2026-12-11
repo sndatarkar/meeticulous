@@ -10,14 +10,11 @@
 
 /* ── Mobile end-of-page buy card: full screen, like the service page's end card ── */
 .cd-end { margin-top: var(--space-6); }
-.cd-end .cd-card { min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; }
-.cd-end .sd-booking-body:not(.cd-end-buy) { flex: 1; }
-.cd-end-buy { flex: none; margin-top: auto; } /* price + CTA pinned to the card bottom */
+.cd-end .cd-card { display: flex; flex-direction: column; } /* natural height; price + CTA close the card */
+.cd-end-buy { flex: none; } /* price + CTA last in the card */
 .cd-end-host { display: flex; align-items: center; gap: 10px; margin-bottom: var(--space-3); font-size: 14px; color: var(--fg-2); }
 .cd-end-host a { color: var(--fg-1); font-weight: 600; text-underline-offset: 2px; }
 .cd-end-host .sd-host-verified-ico { color: var(--fg-brand); display: inline-flex; }
-.cd-end-rating { margin: 0 0 var(--space-3); font-size: 14px; color: var(--fg-2); }
-.cd-end-rating strong { color: var(--fg-1); }
 .cd-end-meta { display: flex; flex-direction: column; gap: 8px; margin-bottom: var(--space-4); font-size: 14px; color: var(--fg-2); }
 .cd-end-meta span { display: inline-flex; align-items: center; gap: 8px; }
 .cd-end-title { margin: 0 0 var(--space-3); font-family: var(--font-display); font-weight: 800; font-size: 18px; line-height: 1.2; letter-spacing: -0.025em; color: var(--mt-ink); }
