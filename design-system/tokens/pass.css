@@ -1,0 +1,180 @@
+/* ============================================================
+   Member Pass colourways — PASS-ONLY tokens (founder-approved 2026-12-11)
+   ------------------------------------------------------------
+   The one place outside the community topic pills where hues beyond
+   Loop & Slot (blue, violet, lime, coral, sun) are allowed, and ONLY on
+   member pass surfaces: the owned pass, the public tier card face and the
+   guest wallet folders. Never use these on any other component.
+
+   3 families × 4 colourways. A host picks ONE family; each tier picks a
+   colourway inside it. Apply with  data-pass="<family>-<colourway>".
+
+   Every text pair below is held at WCAG AA (≥ 4.5:1) by
+   client/src/tests/passTokens.test.js — change a value, run the test.
+   The ee badge uses an OFFICIAL ee file (never redrawn, never recoloured):
+   --pass-ee-img points at mt-ee-ink.svg or mt-ee-white.svg.
+
+   Roles
+     --pass-bg / -fg / -sub       card ground, title text, secondary text
+     --pass-ee-bg / -ee-img       circular ee badge ground + official mark
+     --pass-pill-bg / -fg         status pill ("Active")
+     --pass-dot                   live dot inside the pill
+     --pass-av-bg / -fg           host initials avatar
+     --pass-price-bg / -fg        price chip (bg = transparent → text on card)
+     --pass-det-bg / -fg          Details button
+     --pass-rule / -edge          hairlines and the 2px card edge
+     --pass-art-1 … -7            illustration fills (family art)
+     --pass-strip-* / -slot-*     Stamp Club strip + stamp cells
+   Mirrored by hand in client/src/styles/pass-tokens.css.
+   ============================================================ */
+
+:root {
+  --pass-ee-ink: url('/brand/ds/02-ee/mt-ee-ink.svg');
+  --pass-ee-white: url('/brand/ds/02-ee/mt-ee-white.svg');
+}
+
+/* ── Family A — Groovy Pop ─────────────────────────────────── */
+[data-pass="groovy-bubblegum"] {
+  --pass-bg:#121216; --pass-fg:#FFFFFF; --pass-sub:#F3E8EE;
+  --pass-ee-bg:#FFFFFF; --pass-ee-img:var(--pass-ee-ink);
+  --pass-pill-bg:#121216; --pass-pill-fg:#FFFFFF; --pass-dot:#FF4D9E;
+  --pass-av-bg:#FF8A00; --pass-av-fg:#121216;
+  --pass-price-bg:transparent; --pass-price-fg:#FFFFFF;
+  --pass-det-bg:#FFFFFF; --pass-det-fg:#121216;
+  --pass-rule:rgba(255,255,255,.16); --pass-edge:rgba(255,255,255,.22);
+  --pass-art-1:#FF3E9D; --pass-art-2:#FF8A00; --pass-art-3:#FF3B1D; --pass-art-4:#1698E8;
+  --pass-art-5:#0A4F7D; --pass-art-6:#121216; --pass-art-7:#FF8A00;
+}
+[data-pass="groovy-volt"] {
+  --pass-bg:#1424A6; --pass-fg:#FFFFFF; --pass-sub:#EFF6FF;
+  --pass-ee-bg:#B8FF1A; --pass-ee-img:var(--pass-ee-ink);
+  --pass-pill-bg:#0C144C; --pass-pill-fg:#FFFFFF; --pass-dot:#B8FF1A;
+  --pass-av-bg:#B8FF1A; --pass-av-fg:#0F172A;
+  --pass-price-bg:transparent; --pass-price-fg:#B8FF1A;
+  --pass-det-bg:#B8FF1A; --pass-det-fg:#0F172A;
+  --pass-rule:rgba(255,255,255,.18); --pass-edge:rgba(184,255,26,.34);
+  --pass-art-1:#2563EB; --pass-art-2:#B8FF1A; --pass-art-3:#FACC15; --pass-art-4:#06B6D4;
+  --pass-art-5:#0E4F63; --pass-art-6:#0F1B6E; --pass-art-7:#B8FF1A;
+}
+[data-pass="groovy-heat"] {
+  --pass-bg:#4A051A; --pass-fg:#FFFFFF; --pass-sub:#FFF1F4;
+  --pass-ee-bg:#FF9FB0; --pass-ee-img:var(--pass-ee-ink);
+  --pass-pill-bg:#2B0A14; --pass-pill-fg:#FFFFFF; --pass-dot:#F6C35A;
+  --pass-av-bg:#F6C35A; --pass-av-fg:#2B0A14;
+  --pass-price-bg:transparent; --pass-price-fg:#FF9FB0;
+  --pass-det-bg:#FF9FB0; --pass-det-fg:#2B0A14;
+  --pass-rule:rgba(255,228,234,.20); --pass-edge:rgba(255,159,176,.30);
+  --pass-art-1:#960D32; --pass-art-2:#FF5C8A; --pass-art-3:#F6C35A; --pass-art-4:#FF9FB0;
+  --pass-art-5:#7A0A28; --pass-art-6:#340413; --pass-art-7:#E0506F;
+}
+[data-pass="groovy-ultraviolet"] {
+  --pass-bg:#0D0F18; --pass-fg:#FFFFFF; --pass-sub:#F3E8FF;
+  --pass-ee-bg:#A3E635; --pass-ee-img:var(--pass-ee-ink);
+  --pass-pill-bg:#0D0F18; --pass-pill-fg:#FFFFFF; --pass-dot:#A3E635;
+  --pass-av-bg:#A3E635; --pass-av-fg:#0D0F18;
+  --pass-price-bg:transparent; --pass-price-fg:#A3E635;
+  --pass-det-bg:#A3E635; --pass-det-fg:#0D0F18;
+  --pass-rule:rgba(255,255,255,.16); --pass-edge:rgba(192,132,252,.35);
+  --pass-art-1:#7C3AED; --pass-art-2:#A3E635; --pass-art-3:#EC4899; --pass-art-4:#38BDF8;
+  --pass-art-5:#0C4A6E; --pass-art-6:#131126; --pass-art-7:#F472B6;
+}
+
+/* ── Family B — Mascot Squad (one official mascot per colourway) ── */
+[data-pass="mascot-ankur"] {
+  --pass-bg:#FFD426; --pass-fg:#141016; --pass-sub:#3B1D05;
+  --pass-ee-bg:#14532D; --pass-ee-img:var(--pass-ee-white);
+  --pass-pill-bg:#14532D; --pass-pill-fg:#FEF08A; --pass-dot:#A3E635;
+  --pass-av-bg:#14532D; --pass-av-fg:#FEF08A;
+  --pass-price-bg:#141016; --pass-price-fg:#FFD426;
+  --pass-det-bg:#141016; --pass-det-fg:#FFD426;
+  --pass-rule:rgba(20,16,22,.16); --pass-edge:rgba(20,16,22,.16);
+  --pass-art-1:#FDE047; --pass-art-2:#15803D;
+  --pass-mascot:url('/about/mascot-ankur.png');
+}
+[data-pass="mascot-pal"] {
+  --pass-bg:#FF7661; --pass-fg:#141016; --pass-sub:#2B0A14;
+  --pass-ee-bg:#1E3A8A; --pass-ee-img:var(--pass-ee-white);
+  --pass-pill-bg:#1E3A8A; --pass-pill-fg:#FFFFFF; --pass-dot:#FDE047;
+  --pass-av-bg:#1E3A8A; --pass-av-fg:#FFFFFF;
+  --pass-price-bg:#141016; --pass-price-fg:#FFFFFF;
+  --pass-det-bg:#1E3A8A; --pass-det-fg:#FFFFFF;
+  --pass-rule:rgba(20,16,22,.18); --pass-edge:rgba(20,16,22,.16);
+  --pass-art-1:#1E3A8A; --pass-art-2:#FEF08A;
+  --pass-mascot:url('/about/mascot-pal.png');
+}
+[data-pass="mascot-rupy"] {
+  --pass-bg:#0057D9; --pass-fg:#FFFFFF; --pass-sub:#EFF6FF;
+  --pass-ee-bg:#FFFFFF; --pass-ee-img:var(--pass-ee-ink);
+  --pass-pill-bg:#0A2558; --pass-pill-fg:#FFFFFF; --pass-dot:#FB923C;
+  --pass-av-bg:#FF8A5B; --pass-av-fg:#141016;
+  --pass-price-bg:#FF8A5B; --pass-price-fg:#141016;
+  --pass-det-bg:#FFFFFF; --pass-det-fg:#0A2558;
+  --pass-rule:rgba(255,255,255,.22); --pass-edge:rgba(255,255,255,.24);
+  --pass-art-1:#0A2558; --pass-art-2:#FDA481;
+  --pass-mascot:url('/about/mascot-rupy.png');
+}
+[data-pass="mascot-tara"] {
+  --pass-bg:#4C1D95; --pass-fg:#FFFFFF; --pass-sub:#F3E8FF;
+  --pass-ee-bg:#FDE047; --pass-ee-img:var(--pass-ee-ink);
+  --pass-pill-bg:#3B0764; --pass-pill-fg:#FDE047; --pass-dot:#FDE047;
+  --pass-av-bg:#FDE047; --pass-av-fg:#1E1B4B;
+  --pass-price-bg:#FDE047; --pass-price-fg:#1E1B4B;
+  --pass-det-bg:#FFFFFF; --pass-det-fg:#3B0764;
+  --pass-rule:rgba(255,255,255,.20); --pass-edge:rgba(253,224,71,.36);
+  --pass-art-1:#6D28D9; --pass-art-2:#3B0764; --pass-art-3:#FDE047;
+  --pass-mascot:url('/about/mascot-tara.png');
+}
+
+/* ── Family C — Stamp Club (decorative 2×4 stamp strip) ────── */
+[data-pass="stamp-emerald"] {
+  --pass-bg:#FFFDF0; --pass-fg:#14532D; --pass-sub:#365314;
+  --pass-ee-bg:#116A33; --pass-ee-img:var(--pass-ee-white);
+  --pass-pill-bg:#116A33; --pass-pill-fg:#FFFFFF; --pass-dot:#FACC15;
+  --pass-av-bg:#116A33; --pass-av-fg:#FFFFFF;
+  --pass-price-bg:transparent; --pass-price-fg:#14532D;
+  --pass-det-bg:#116A33; --pass-det-fg:#FFFFFF;
+  --pass-rule:rgba(20,83,45,.16); --pass-edge:rgba(20,83,45,.18);
+  --pass-art-1:#DCFCE7;
+  --pass-strip-bg:#116A33; --pass-strip-fg:#FFFDF0;
+  --pass-slot-filled:#FACC15; --pass-slot-filled-fg:#141016;
+  --pass-slot-open:#86EFAC; --pass-slot-open-fg:#141016;
+}
+[data-pass="stamp-mustard"] {
+  --pass-bg:#18181B; --pass-fg:#FFFFFF; --pass-sub:#E4E4E7;
+  --pass-ee-bg:#FACC15; --pass-ee-img:var(--pass-ee-ink);
+  --pass-pill-bg:#84CC16; --pass-pill-fg:#141016; --pass-dot:#141016;
+  --pass-av-bg:#FACC15; --pass-av-fg:#141016;
+  --pass-price-bg:transparent; --pass-price-fg:#FACC15;
+  --pass-det-bg:#FFFFFF; --pass-det-fg:#141016;
+  --pass-rule:rgba(255,255,255,.16); --pass-edge:rgba(250,204,21,.28);
+  --pass-art-1:#27272A;
+  --pass-strip-bg:#FACC15; --pass-strip-fg:#141016;
+  --pass-slot-filled:#18181B; --pass-slot-filled-fg:#FACC15;
+  --pass-slot-open:#FFFFFF; --pass-slot-open-fg:#141016;
+}
+[data-pass="stamp-cobalt"] {
+  --pass-bg:#1E3A8A; --pass-fg:#FFFFFF; --pass-sub:#DBEAFE;
+  --pass-ee-bg:#FFFFFF; --pass-ee-img:var(--pass-ee-ink);
+  --pass-pill-bg:#FDE047; --pass-pill-fg:#141016; --pass-dot:#1E3A8A;
+  --pass-av-bg:#FDE047; --pass-av-fg:#141016;
+  --pass-price-bg:transparent; --pass-price-fg:#FDE047;
+  --pass-det-bg:#FFFFFF; --pass-det-fg:#1E3A8A;
+  --pass-rule:rgba(255,255,255,.18); --pass-edge:rgba(255,255,255,.22);
+  --pass-art-1:#1D4ED8;
+  --pass-strip-bg:#FF7661; --pass-strip-fg:#141016;
+  --pass-slot-filled:#1E3A8A; --pass-slot-filled-fg:#FFFFFF;
+  --pass-slot-open:#FEF08A; --pass-slot-open-fg:#141016;
+}
+[data-pass="stamp-vip"] {
+  --pass-bg:#2B0A14; --pass-fg:#FFFFFF; --pass-sub:#FFF1F4;
+  --pass-ee-bg:#FF9FB0; --pass-ee-img:var(--pass-ee-ink);
+  --pass-pill-bg:#960D32; --pass-pill-fg:#FFFFFF; --pass-dot:#FF9FB0;
+  --pass-av-bg:#FF9FB0; --pass-av-fg:#2B0A14;
+  --pass-price-bg:transparent; --pass-price-fg:#FF9FB0;
+  --pass-det-bg:#FF9FB0; --pass-det-fg:#2B0A14;
+  --pass-rule:rgba(255,159,176,.22); --pass-edge:rgba(255,159,176,.32);
+  --pass-art-1:#5C0820;
+  --pass-strip-bg:#960D32; --pass-strip-fg:#FFFFFF;
+  --pass-slot-filled:#FF9FB0; --pass-slot-filled-fg:#2B0A14;
+  --pass-slot-open:#F6C35A; --pass-slot-open-fg:#2B0A14;
+}

@@ -19,6 +19,11 @@ Direction: **Loop & Slot**. A rounded calendar slot is the layout module, the ee
 - No gradients, glassmorphism, blur, 3D blobs, neon or purple/blue. **One exception:** the four
   official plush mascots (see *Product UI — Kept* below) are 3D and multicoloured by design.
 - Proportion: cream 45 · maroon 20 · blush 15 · ink 10 · pink 5 · rose 3 · marigold 2.
+- **Member passes are the second exception** (founder call 2026-12-11): the 12 pass colourways in
+  `tokens/pass.css` (3 families × 4) may use blue, violet, lime, coral and sun hues, ONLY on member pass
+  surfaces (owned pass, public tier card face, guest wallet folders) via `data-pass="<family>-<colourway>"`.
+  Every text pair is held at AA by `client/src/tests/passTokens.test.js`; the ee badge uses the official
+  ink/white ee files. Never use pass tokens anywhere else.
 - **Community topic pills are the one multicoloured surface** (`.mt-topic--1..8`): a topic
   hashes its name to a fixed tone so the same topic is always the same colour. The tones are
   existing tokens only — maroon-600, maroon-800, rose-500, pink-400, marigold-400, green-600,
