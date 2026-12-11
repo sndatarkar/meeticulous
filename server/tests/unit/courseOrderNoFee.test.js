@@ -62,8 +62,9 @@ test('course purchase snapshots commission at the checkout rate (₹999 at 12% �
 });
 
 // Startup audit F-03: a course sale is owed to the host like a product sale —
-// price minus commission minus the actual Razorpay fee (host-borne, as products).
-test('course purchase snapshots vendor_amount = price − commission − gateway fee', async () => {
+// price minus commission. All-in (founder 2026-12-11): the actual Razorpay fee is
+// still recorded but platform-borne.
+test('course purchase snapshots vendor_amount = price − commission; gateway recorded', async () => {
   let inserted;
   supabaseAdmin.rpc = jest.fn().mockResolvedValue({});
   supabaseAdmin.from.mockImplementation(() => ({
@@ -77,8 +78,8 @@ test('course purchase snapshots vendor_amount = price − commission − gateway
     notes: { course_price: '999', platform_fee: '0', commission_pct: '12', gst_rate: '0.18', buyer_id: 'b1' },
     orderId: 'order_2', paymentId: 'pay_2',
   });
-  // 999 − 119.88 − 23.58 = 855.54
-  expect(inserted).toMatchObject({ vendor_amount: 855.54, razorpay_fee_actual: 19.98, razorpay_tax_actual: 3.6 });
+  // 999 − 119.88 = 879.12
+  expect(inserted).toMatchObject({ vendor_amount: 879.12, razorpay_fee_actual: 19.98, razorpay_tax_actual: 3.6 });
 });
 
 test('pre-v3.246 DB: vendor_amount columns missing → base row still inserted (access never blocked)', async () => {

@@ -240,7 +240,7 @@ describe('verifyProductPayment — trusts order notes', () => {
     expect(r.status).toHaveBeenCalledWith(400);
   });
 
-  test('snapshots vendor-borne gateway fee and posts PRODUCT_PAYMENT to the ledger', async () => {
+  test('snapshots the (platform-borne) gateway fee and posts PRODUCT_PAYMENT to the ledger', async () => {
     // Razorpay returns fee 1204 paise (incl 184 tax) = ₹12.04 gateway.
     const getInserted = wire({ fee: 1204, tax: 184 });
     const r = res();
@@ -250,14 +250,14 @@ describe('verifyProductPayment — trusts order notes', () => {
     expect(inserted.razorpay_fee_actual).toBe(10.2);   // fee excl tax
     expect(inserted.razorpay_tax_actual).toBe(1.84);
     expect(inserted.customer_total).toBe(209);          // price 199 + fee 10
-    expect(inserted.vendor_amount).toBe(186.96);        // 199 − 12.04 (vendor bears gateway)
+    expect(inserted.vendor_amount).toBe(199);           // all-in: gateway is platform-borne
     expect(postSafe).toHaveBeenCalledWith(expect.objectContaining({
       sourceType: 'PRODUCT_PAYMENT', sourceId: 'pp1',
     }));
   });
   // Pricing v2 §2 / acceptance test 5: no fee, commission at the rate fixed at
   // checkout (order notes). ₹499 at Starter's 12% → ₹59.88 (₹50.75 + ₹9.13 GST);
-  // the host nets ₹439.12 before the gateway charge they already bear.
+  // all-in, the host nets exactly ₹439.12 (gateway is platform-borne).
   test('pricing v2: commission from the order notes, snapshotted, ledger balanced', async () => {
     const notes = { product_id: 'prod_1', product_price: 499, platform_fee: 0, platform_fee_gst: 0,
       commission_pct: 12, buyer_email: 'buyer@x.com', buyer_name: 'Bee', buyer_phone: '+91' };
@@ -271,7 +271,7 @@ describe('verifyProductPayment — trusts order notes', () => {
     expect(inserted.commission_applied).toBe(59.88);
     expect(inserted.commission_gst).toBe(9.13);
     expect(inserted.commission_taxable).toBe(50.75);
-    expect(inserted.vendor_amount).toBe(427.34);         // 499 − 59.88 − 11.78 gateway
+    expect(inserted.vendor_amount).toBe(439.12);         // 499 − 59.88
     const { template } = postSafe.mock.calls[0][0];
     const total = (side) => Math.round(template.lines.reduce((t, l) => t + l[side], 0) * 100);
     expect(total('debit')).toBe(total('credit'));
@@ -281,6 +281,6 @@ describe('verifyProductPayment — trusts order notes', () => {
     const getInserted = wire({ fee: 1204, tax: 184 });   // goodNotes: no commission_pct
     await verifyProductPayment({ body: reqBody }, res());
     expect(getInserted().commission_applied).toBe(0);
-    expect(getInserted().vendor_amount).toBe(186.96);
+    expect(getInserted().vendor_amount).toBe(199);
   });
 });

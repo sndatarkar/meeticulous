@@ -489,7 +489,8 @@ const materializeCoursePurchase = async ({ course, notes, orderId, paymentId }) 
   const commissionPct = Number(notes.commission_pct) || 0;
   const commission = calculateCommission(price, commissionPct);
 
-  // Actual Razorpay fee + its GST, host-borne exactly as on products. Razorpay's
+  // Actual Razorpay fee + its GST, recorded as on products (platform-borne since the
+  // all-in model, founder 2026-12-11 — it no longer comes off the host). Razorpay's
   // `fee` (paise) INCLUDES `tax`. Best-effort: a failed fetch records 0 and never
   // blocks the access grant.
   let feeTotal = 0, tax = 0;
@@ -507,11 +508,11 @@ const materializeCoursePurchase = async ({ course, notes, orderId, paymentId }) 
   const feeExclTax = Math.max(0, round2(feeTotal - tax));
   const gateway = round2(feeExclTax + tax);
 
-  // v3.246 payout snapshot (schema-fallback safe). vendor_amount here is gross of
-  // withholding: it is only stored when the v3.250 withholding columns are missing.
+  // v3.246 payout snapshot (schema-fallback safe). All-in (founder 2026-12-11):
+  // the host gets exactly price − commission; gateway and withholding are ours.
   const payoutRow = {
     ...row,
-    vendor_amount: round2(Math.max(0, price - commission - gateway)),
+    vendor_amount: round2(Math.max(0, price - commission)),
     razorpay_fee_actual: feeExclTax,
     razorpay_tax_actual: round2(tax),
     commission_percentage: commissionPct,
@@ -520,13 +521,13 @@ const materializeCoursePurchase = async ({ course, notes, orderId, paymentId }) 
     commission_taxable: calculateCommissionTaxable(commission, { gstRate: notes.gst_rate != null ? Number(notes.gst_rate) : undefined }),
   };
   // CA SIGN-OFF: statutory withholding on a course sale — 194-O TDS and §52 GST TCS
-  // from the SAME engine bookings and memberships use (marketplace model), and
-  // vendor_amount net of both. computeBreakdown is the booking money model.
+  // from the SAME engine bookings and memberships use (marketplace model). All-in:
+  // recorded and deposited as before, but borne by Meeticulous, not the host.
   const { tdsRate, tcsRate } = await courseWithholdingRates(course.host_id);
   const pricing = computeBreakdown({
     servicePrice: price, commissionPercentage: commissionPct, platformFee: 0,
     gstRate: notes.gst_rate != null ? Number(notes.gst_rate) : undefined,
-    razorpayFee: gateway, tdsRate, tcsRate,
+    razorpayFee: gateway, tdsRate, tcsRate, allIn: true,
   });
   const fullRow = {
     ...payoutRow,
@@ -543,7 +544,7 @@ const materializeCoursePurchase = async ({ course, notes, orderId, paymentId }) 
     ...(notes.coupon_id ? [{ ...fullRow, ...google, coupon_id: notes.coupon_id, discount_amount: discount }] : []),
     { ...fullRow, ...google },
     // v3.250 not applied: withhold nothing we could not record. The row and its
-    // ledger entry then carry no TDS/TCS and vendor_amount stays gross of it.
+    // ledger entry then carry no TDS/TCS (vendor_amount is price − commission either way).
     { ...payoutRow, ...google },
     payoutRow, // v3.247 missing
     { ...row, ...google }, // v3.231 / v3.246 missing
