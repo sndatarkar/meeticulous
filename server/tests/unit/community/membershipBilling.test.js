@@ -79,6 +79,43 @@ describe('activateFromSubscription', () => {
   });
 });
 
+// A fully refunded charge ends the membership now (refund.processed webhook).
+describe('cancelForRefund', () => {
+  const { cancelSubscription } = require('../../../services/razorpaySubscriptions');
+  const charge = { id: 'mc1', subscription_row_id: 'row1' };
+  beforeEach(() => cancelSubscription.mockReset());
+
+  test('active paid row: cancels at Razorpay immediately and marks the row canceled', async () => {
+    mockExisting = { id: 'row1', razorpay_subscription_id: 'sub_1', status: 'active' };
+    const r = await billing.cancelForRefund(charge);
+    expect(r).toEqual({ canceled: true, subscriptionId: 'sub_1' });
+    expect(cancelSubscription).toHaveBeenCalledWith('sub_1', false);
+    const upd = mockCalls.find((c) => c.op === 'update');
+    expect(upd).toMatchObject({ table: 'community_membership_subscriptions', patch: { status: 'canceled' }, filter: { id: 'row1' } });
+  });
+
+  test('redelivered webhook: row already canceled → no second cancel, no write', async () => {
+    mockExisting = { id: 'row1', razorpay_subscription_id: 'sub_1', status: 'canceled' };
+    const r = await billing.cancelForRefund(charge);
+    expect(r.canceled).toBe(false);
+    expect(cancelSubscription).not.toHaveBeenCalled();
+    expect(mockCalls.some((c) => c.op === 'update')).toBe(false);
+  });
+
+  test('Razorpay cancel fails: throws and leaves the row untouched', async () => {
+    mockExisting = { id: 'row1', razorpay_subscription_id: 'sub_1', status: 'past_due' };
+    cancelSubscription.mockRejectedValueOnce(new Error('rzp down'));
+    await expect(billing.cancelForRefund(charge)).rejects.toThrow('rzp down');
+    expect(mockCalls.some((c) => c.op === 'update')).toBe(false);
+  });
+
+  test('charge with no linked row: nothing to cancel', async () => {
+    const r = await billing.cancelForRefund({ id: 'mc2', subscription_row_id: null });
+    expect(r.canceled).toBe(false);
+    expect(cancelSubscription).not.toHaveBeenCalled();
+  });
+});
+
 describe('failed renewal -> recovery', () => {
   test('markPending sets past_due on that subscription (grace starts)', async () => {
     await billing.markPending(sub());
