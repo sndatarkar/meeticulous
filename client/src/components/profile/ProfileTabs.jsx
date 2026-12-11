@@ -84,15 +84,30 @@ export const TabAboutSection = ({ heading, body, extra, updated, updatedTs }) =>
 // data only; the bot shell renders the same blocks): h2 + text + list + steps.
 // `C` (colour map) = standalone use outside HostProfile (CoursePage), where
 // profileElevation.css is not loaded: keep the legacy self-styled headings.
-// The membership tab's "How membership works" steps read as numbered slot cells
-// (a row of three on desktop, a numbered thread on a phone) instead of a list.
+// The membership tab's "How membership works": a maroon band of numbered step
+// cells, each with a short title. The sentences stay exactly as the SEO model
+// writes them (crawlers get the same text); titles are matched from their wording.
+const STEP_TITLES = [
+  [/^log in/i, 'Pick a tier'],
+  [/^free tiers/i, 'Free opens instantly'],
+  [/^paid tiers/i, 'Pay with Razorpay'],
+  [/^member posts/i, 'Posts unlock'],
+  [/^move up/i, 'Upgrade anytime'],
+  [/^cancel/i, 'Cancel in one tap'],
+];
+const stepTitle = (t, i) => (STEP_TITLES.find(([re]) => re.test(t)) || [null, `Step ${i + 1}`])[1];
+
 const HowSteps = ({ s }) => (
-  <section className="hp-section-block mp-how" aria-labelledby={`sec-${s.key}`}>
-    <h2 id={`sec-${s.key}`} className="hp-section-title" style={{ marginBottom: 16 }}>{s.heading}</h2>
+  <section className="mp-how" aria-labelledby={`sec-${s.key}`}>
+    <div className="mp-how-head">
+      <h2 id={`sec-${s.key}`} className="mp-how-title">{s.heading}</h2>
+      <p className="mp-how-sub">Join in a minute. <em>Leave in one tap.</em></p>
+    </div>
     <ol className="mp-how-steps">
       {s.steps.map((t, i) => (
         <li key={i}>
-          <span className="mp-how-n" aria-hidden="true">{i + 1}</span>
+          <span className="mp-how-n" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+          <h3 className="mp-how-step-title">{stepTitle(t, i)}</h3>
           <p>{t}</p>
         </li>
       ))}
