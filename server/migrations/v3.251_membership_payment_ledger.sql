@@ -15,7 +15,7 @@
 -- alerts, and a Route release defers its SETTLEMENT (captureSourceType) until
 -- ledgerReconciler can post both legs; no payment or entitlement is affected.
 -- Apply BEFORE flipping route_sale_payouts ON (with v3.248).
--- Apply by hand on the Meeticulous DB. NOT APPLIED as of 2026-12-11.
+-- Apply by hand on the Meeticulous DB. APPLIED 2026-12-12.
 --
 -- Rollback (only if no MEMBERSHIP_PAYMENT entries exist yet): re-create the
 -- constraint from the verify output without 'MEMBERSHIP_PAYMENT'.
