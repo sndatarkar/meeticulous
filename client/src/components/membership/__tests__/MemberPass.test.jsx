@@ -97,7 +97,7 @@ describe('MemberPass benefits', () => {
 describe('MemberPass byHost (tier page)', () => {
   test('host moves into the title; the host row and joined line go', () => {
     const { container } = render(<MemberPass view={passView({ tier: tier(), program: { pass_family: 'mascot' }, host })} byHost showPrice={false} />);
-    expect(container.querySelector('.mpass-tier').textContent).toBe('Inner Circleby Shubham Datarkar');
+    expect(container.querySelector('.mpass-tier').textContent).toBe('Inner Circle by Shubham Datarkar');
     expect(container.querySelector('.mpass-hostrow')).toBeNull();
     expect(screen.queryByText('Instant access on join')).toBeNull();
   });
