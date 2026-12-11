@@ -15,7 +15,7 @@ jest.mock('../../services/catalogSlug', () => ({ resolveCatalogItem: jest.fn(), 
 
 const { supabaseAdmin } = require('../../config/supabase');
 const { resolveCatalogItem } = require('../../services/catalogSlug');
-const { createCourse, updateCourse, getMyCourses, getCoursePublic, getCourseContent, createCourseOrder, materializeCoursePurchase, enrollFreeCourse, getCourseBuyers } = require('../../controllers/courseController');
+const { createCourse, updateCourse, getMyCourses, getCoursePublic, getCourseContent, getPurchasedCourses, createCourseOrder, materializeCoursePurchase, enrollFreeCourse, getCourseBuyers } = require('../../controllers/courseController');
 
 const res = () => {
   const r = {};
@@ -412,5 +412,34 @@ describe('orders, free enroll, buyers', () => {
     const r = res();
     await getCourseBuyers(req({}, { id: 'c1' }, { id: 'someone-else' }), r);
     expect(r.status).toHaveBeenCalledWith(404);
+  });
+});
+
+describe('getPurchasedCourses', () => {
+  const wirePurchases = (results, eqs) => supabaseAdmin.from.mockImplementation(() => ({
+    select: (cols) => {
+      const q = { cols, eq: (k, v) => { eqs.push([k, v]); return q; }, order: async () => results.shift() };
+      return q;
+    },
+  }));
+
+  test('returns delivery mode, folder link and google email, scoped to the buyer', async () => {
+    const eqs = [];
+    wirePurchases([{ data: [{ created_at: 't', buyer_google_email: 'b@gmail.com', courses: { id: 'c1', title: 'C', delivery_mode: 'online', access_url: 'https://drive/x' } }], error: null }], eqs);
+    const r = res();
+    await getPurchasedCourses(req({}, {}, { id: 'buyer-1' }), r);
+    expect(eqs).toEqual(expect.arrayContaining([['buyer_id', 'buyer-1'], ['payment_status', 'paid']]));
+    expect(r.json.mock.calls[0][0][0]).toMatchObject({ id: 'c1', delivery_mode: 'online', access_url: 'https://drive/x', google_email: 'b@gmail.com', purchased_at: 't' });
+  });
+
+  test('falls back to legacy columns when v3.247 is missing', async () => {
+    wirePurchases([
+      { data: null, error: { message: 'column courses_1.delivery_mode does not exist' } },
+      { data: [{ created_at: 't', courses: { id: 'c1', title: 'C' } }], error: null },
+    ], []);
+    const r = res();
+    await getPurchasedCourses(req({}, {}, { id: 'buyer-1' }), r);
+    expect(r.status).not.toHaveBeenCalled();
+    expect(r.json.mock.calls[0][0][0]).toMatchObject({ id: 'c1', delivery_mode: 'watch', access_url: null, google_email: null });
   });
 });

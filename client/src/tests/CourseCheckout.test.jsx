@@ -1,11 +1,11 @@
 /**
  * Course checkout (/:username/courses/:slug/checkout): guest WhatsApp code, signed-in
- * skip, online Google email gate, free enroll, already-owned → "It's yours.", noindex,
+ * skip, online Google email gate, every success → /enrolled with the receipt state, noindex,
  * host's own course.
  */
 import { render, screen, waitFor, fireEvent } from '@testing-library/react';
 import { vi } from 'vitest';
-import { MemoryRouter, Route, Routes } from 'react-router-dom';
+import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
 
 vi.mock('../services/api', () => ({
   getCoursePublic: vi.fn(),
@@ -31,12 +31,25 @@ const course = (over = {}) => ({
   profiles: { name: 'Jane Doe', username: 'jane', theme_color: '#123456' }, course_lessons: [], ...over,
 });
 
+// Stand-in for CourseEnrolled: exposes the router state checkout handed over.
+let landed;
+function Enrolled() {
+  landed = useLocation();
+  return <h1>enrolled page</h1>;
+}
+const enrolled = async () => {
+  await screen.findByRole('heading', { level: 1, name: 'enrolled page' });
+  expect(landed.pathname).toBe('/jane/courses/ux-101/enrolled');
+  return landed.state;
+};
+
 const renderAt = (data) => {
   getCoursePublic.mockResolvedValue({ data });
   return render(
     <MemoryRouter initialEntries={['/jane/courses/ux-101/checkout']}>
       <Routes>
         <Route path="/:username/courses/:slug/checkout" element={<CourseCheckout />} />
+        <Route path="/:username/courses/:slug/enrolled" element={<Enrolled />} />
       </Routes>
     </MemoryRouter>,
   );
@@ -47,6 +60,7 @@ let rzp;
 
 beforeEach(() => {
   vi.clearAllMocks();
+  landed = null;
   auth.user = null;
   auth.loginWithOtp = vi.fn().mockResolvedValue({ id: 'u1', name: 'Riya', phone: '9876543210' });
   auth.setMode = vi.fn();
@@ -94,8 +108,9 @@ test('signed-in buyer skips the code step and creates the order', async () => {
   expect(verifyCoursePayment).toHaveBeenCalledWith({
     course_id: 'c1', razorpay_payment_id: 'p1', razorpay_order_id: 'o1', razorpay_signature: 's',
   });
-  expect(await screen.findByRole('heading', { level: 1, name: /It's yours\./ })).toBeTruthy();
-  expect(screen.getByText('Paid ₹999 · Razorpay')).toBeTruthy();
+  expect(await enrolled()).toEqual({
+    amount_paid: 999, discount: 0, code: null, paid_at: expect.any(String), receipt_email: 'r@x.com',
+  });
 });
 
 test('online course blocks Continue until a valid Google email', async () => {
@@ -123,26 +138,26 @@ test('free course calls enrollFreeCourse, not createCourseOrder', async () => {
   }));
   expect(createCourseOrder).not.toHaveBeenCalled();
   expect(window.Razorpay).not.toHaveBeenCalled();
-  expect(await screen.findByRole('heading', { level: 1, name: /It's yours\./ })).toBeTruthy();
-  expect(screen.queryByText(/Razorpay/)).toBeNull();
+  expect(await enrolled()).toEqual({
+    amount_paid: 0, discount: 0, code: null, paid_at: expect.any(String), receipt_email: null,
+  });
 });
 
-test('already_owned order error shows the It\'s yours screen', async () => {
+test('already_owned order error goes to /enrolled with no receipt', async () => {
   auth.user = { id: 'u1', name: 'Riya', phone: '9876543210' };
   createCourseOrder.mockRejectedValue({ response: { status: 400, data: { message: 'You already own this course', already_owned: true } } });
   renderAt(course());
   await ready();
   fireEvent.click(screen.getByRole('button', { name: 'Pay ₹999' }));
-  expect(await screen.findByRole('heading', { level: 1, name: /It's yours\./ })).toBeTruthy();
+  expect(await enrolled()).toBeNull();
   expect(window.Razorpay).not.toHaveBeenCalled();
-  expect(screen.getByRole('link', { name: 'Open your library' }).getAttribute('href')).toBe('/user/courses');
 });
 
-test('signed-in buyer who already owns the course lands on It\'s yours', async () => {
+test('signed-in buyer who already owns the course is sent to /enrolled on load', async () => {
   auth.user = { id: 'u1', name: 'Riya' };
   getCourseContent.mockResolvedValue({ data: { course_lessons: [] } });
   renderAt(course());
-  expect(await screen.findByRole('heading', { level: 1, name: /It's yours\./ })).toBeTruthy();
+  expect(await enrolled()).toBeNull();
   expect(screen.queryByRole('button', { name: /Pay/ })).toBeNull();
 });
 
@@ -211,7 +226,7 @@ test('free_with_code falls through to enrollFreeCourse', async () => {
   fireEvent.click(await screen.findByRole('button', { name: 'Get it free' }));
   await waitFor(() => expect(enrollFreeCourse).toHaveBeenCalledWith(expect.objectContaining({ course_id: 'c1', coupon_code: 'FREE' })));
   expect(window.Razorpay).not.toHaveBeenCalled();
-  expect(await screen.findByRole('heading', { level: 1, name: /It's yours\./ })).toBeTruthy();
+  expect(await enrolled()).toMatchObject({ amount_paid: 0, discount: 999, code: 'FREE' });
 });
 
 test('free_with_code 400 from create-order enrolls free', async () => {
@@ -223,7 +238,7 @@ test('free_with_code 400 from create-order enrolls free', async () => {
   await applyCode('EDGE');
   fireEvent.click(await screen.findByRole('button', { name: 'Pay ₹899' }));
   await waitFor(() => expect(enrollFreeCourse).toHaveBeenCalledWith(expect.objectContaining({ coupon_code: 'EDGE' })));
-  expect(await screen.findByRole('heading', { level: 1, name: /It's yours\./ })).toBeTruthy();
+  expect(await enrolled()).toMatchObject({ amount_paid: 0, discount: 999, code: 'EDGE' });
 });
 
 test('a code rejected at create-order clears the promo and shows the message', async () => {
