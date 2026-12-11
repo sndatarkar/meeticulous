@@ -218,7 +218,27 @@ async function cancelForMember({ memberId, hostId }) {
   return { canceled: true };
 }
 
+// A charge was FULLY refunded (refund.processed webhook): end the membership now,
+// not at cycle end, or the member keeps access and Razorpay bills again next month.
+// Same immediate cancel an upgrade uses on the old mandate. Idempotent: only an
+// active / past_due row is touched, so a redelivered webhook is a no-op. If the
+// Razorpay cancel fails the row is left as is: access then ends when an admin
+// cancels by hand and the subscription.cancelled webhook runs markCancelled.
+async function cancelForRefund(charge) {
+  if (!charge?.subscription_row_id) return { canceled: false, reason: 'no membership linked to the charge' };
+  const { data: sub, error } = await supabaseAdmin.from('community_membership_subscriptions')
+    .select('id, razorpay_subscription_id, status').eq('id', charge.subscription_row_id).maybeSingle();
+  if (error) throw error;
+  if (!sub || !['active', 'past_due'].includes(sub.status)) return { canceled: false, reason: 'already ended' };
+  if (sub.razorpay_subscription_id) await cancelSubscription(sub.razorpay_subscription_id, false); // immediate
+  const { error: upErr } = await supabaseAdmin.from('community_membership_subscriptions')
+    .update({ status: 'canceled', updated_at: new Date().toISOString() }).eq('id', sub.id);
+  if (upErr) throw upErr;
+  return { canceled: true, subscriptionId: sub.razorpay_subscription_id || null };
+}
+
 module.exports = {
-  ensureTierPlan, startPaidSubscription, activateFromSubscription, markHalted, markPending: markHalted, markCancelled, cancelForMember, endLapsedMembership,
+  ensureTierPlan, startPaidSubscription, activateFromSubscription, markHalted, markPending: markHalted, markCancelled, cancelForMember,
+  cancelForRefund, endLapsedMembership,
   createUpgradeOrder, applyUpgrade,
 };
