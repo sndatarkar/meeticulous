@@ -543,7 +543,10 @@ a.mp2-list-row:hover { color: var(--mt-maroon); }
   .mp-pouch-illos img { width: 86px; }
   .mp-pouch-shape--dot { display: none; }
 }
-.mp-lip-stamps .mpass-stamp:not(.is-alt) { background: var(--pass-strip-bg); color: var(--pass-strip-fg); } /* filled slot can equal the band colour */
+/* A stamp whose fill matches the band colour swaps: its icon colour becomes the fill
+   and the fill becomes the icon (Mustard and Cobalt filled stamps = their band colour). */
+[data-pass="stamp-mustard"] .mp-lip-stamps .mpass-stamp:not(.is-alt),
+[data-pass="stamp-cobalt"] .mp-lip-stamps .mpass-stamp:not(.is-alt) { background: var(--pass-slot-filled-fg); color: var(--pass-slot-filled); }
 /* Stamps sit straight on the band colour: no outline ring, no extra art behind them. */
 .mp-lip-stamps .mpass-stamp { box-shadow: none; }
 .mp-card--stamp .mp-lip-art { display: none; }
