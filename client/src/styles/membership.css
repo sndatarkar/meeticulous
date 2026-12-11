@@ -605,3 +605,8 @@ a.mp2-list-row:hover { color: var(--mt-maroon); }
 @media (max-width: 767px) { .mp-checkout { grid-template-columns: 1fr; } }
 
 .mp-rows .mp-was { margin-right: var(--space-2); color: var(--fg-3); font-weight: 600; text-decoration-thickness: 1.5px; }
+/* Checkout form fits the pass's height beside it: tighter rows, slimmer fields. */
+.mp-checkout .mp-panel form { gap: var(--space-4); }
+.mp-checkout .mt-field { gap: 6px; }
+.mp-checkout .mt-input { min-height: 44px; height: 44px; }
+.mp-checkout .mt-input input { min-height: 0; height: 100%; padding-top: 0; padding-bottom: 0; }
