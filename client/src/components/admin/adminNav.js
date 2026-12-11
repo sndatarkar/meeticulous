@@ -142,7 +142,9 @@ export const NAV = [
     // Explore Page merchandising is deferred (v2.9_explore.sql not applied in prod);
     // route stays in App.jsx, hidden from nav until the Explore foundation ships.
     // { label:'Explore Page',    icon:'search',    to:'/admin/explore', perm:'settings.manage' },
-    { label:'Addons',             icon:'package',   to:'/admin/addons', perm:'plans.manage' },
+    // Placeholder pages (no feature behind them yet) are hidden from nav; their
+    // routes stay in App.jsx. Startup audit 2026-12-11: Addons, Transactions,
+    // Blog posts, Newsletter, Pages, Menu/Footer builder, FAQ, Tickets.
   ]},
   { key:'people', label:'People', icon:'userCheck', color:'#059669', children:[
     { key:'hosts', label:'Hosts', icon:'userCheck', children:[
@@ -163,7 +165,6 @@ export const NAV = [
   { key:'money', label:'Money', icon:'rupee', color:'#1DA1F2', children:[
     { key:'payments', label:'Payments', icon:'wallet', children:[
       { label:'Finance Dashboard',to:'/admin/finance', exact:true, perm:'finance.view' },
-      { label:'Transactions',     to:'/admin/finance/transactions', perm:'finance.view' },
       { label:'Payouts',          to:'/admin/finance/payouts', perm:'payouts.view', badge:'pending_payouts' },
       { label:'Refunds',          to:'/admin/finance/refunds', perm:'finance.refund' },
       { label:'Ledger',           to:'/admin/finance/ledger', perm:'finance.view' },
@@ -228,23 +229,12 @@ export const NAV = [
     { label:'Search Console',     icon:'search',    to:'/admin/seo/search-console', perm:'seo.manage' },
   ]},
   { key:'content', label:'Content', icon:'pencil', color:'#0d9488', children:[
-    { key:'c-blog', label:'Blog', icon:'news', children:[
-      { label:'Posts',            to:'/admin/content/blogs', perm:'cms.manage' },
-      { label:'Newsletter',       to:'/admin/content/newsletter', perm:'cms.manage' },
-    ]},
-    { key:'c-site', label:'Site', icon:'layout2', children:[
-      { label:'Pages',            to:'/admin/content/pages', perm:'cms.manage' },
-      { label:'Menu Builder',     to:'/admin/platform/menu', perm:'cms.manage' },
-      { label:'Footer Builder',   to:'/admin/platform/footer', perm:'cms.manage' },
-    ]},
     { key:'c-community', label:'Community', icon:'star', children:[
-      { label:'FAQ',              to:'/admin/content/faq', perm:'cms.manage' },
       { label:'Testimonials',     to:'/admin/content/testimonials', perm:'cms.manage' },
     ]},
   ]},
   { key:'support', label:'Support', icon:'chat', color:'#db2777', children:[
     { label:'Inbox',              icon:'msgSq',     to:'/admin/support/chat', perm:'support.view' },
-    { label:'Tickets',            icon:'chat',      to:'/admin/support/tickets', perm:'support.view' },
     { label:'Disputes',           icon:'alert',     to:'/admin/support/disputes', perm:'disputes.view' },
     { label:'Reviews',            icon:'msgSq',     to:'/admin/support/reviews', perm:'reviews.moderate', badge:'pending_reviews' },
     { label:'Community',          icon:'msgSq',     to:'/admin/community', perm:'community.view', badge:'open_community_reports' },
@@ -268,9 +258,7 @@ export const NAV = [
 
 export const QUICK_ACTIONS = [
   { label:'Add Host',        icon:'userCheck', to:'/admin/providers/pending' },
-  { label:'Create Blog',     icon:'news',      to:'/admin/content/blogs' },
-  { label:'Create Page',     icon:'file',      to:'/admin/content/pages' },
-  { label:'Send Newsletter', icon:'mail',      to:'/admin/content/newsletter' },
+  { label:'Send Campaign',   icon:'mail',      to:'/admin/campaigns' },
   { label:'View Bookings',   icon:'calCheck',  to:'/admin/bookings' },
 ];
 
