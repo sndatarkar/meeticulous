@@ -10,7 +10,8 @@
 
 /* ── Mobile end-of-page buy card: full screen, like the service page's end card ── */
 .cd-end { margin-top: var(--space-6); }
-.cd-end .cd-card { display: flex; flex-direction: column; border: 0; box-shadow: none; } /* borderless; natural height */
+.cd-end .cd-card { display: flex; flex-direction: column; border: 0; box-shadow: none; background: transparent; } /* no box: blends into the page */
+.cd-end .cd-card-foot { background: transparent; border: 0; }
 .cd-end-buy { flex: none; } /* price + CTA last in the card */
 .cd-end-host { display: flex; align-items: center; gap: 10px; margin-bottom: var(--space-3); font-size: 14px; color: var(--fg-2); }
 .cd-end-host a { color: var(--fg-1); font-weight: 600; text-underline-offset: 2px; }

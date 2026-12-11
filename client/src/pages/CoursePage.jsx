@@ -123,16 +123,23 @@ const CoursePage = () => {
     return () => mq.removeEventListener?.("change", update);
   }, []);
 
-  // Mobile bottom bar: hidden while the inline card (with its own Enroll button) is on
-  // screen or still below the fold; slides up once that card is scrolled past and then
-  // stays to the end of the page, end card included.
+  // Mobile bottom bar: hidden while the inline card is on screen or still below the
+  // fold, slides up once it is scrolled past, and hides again while the end-of-page
+  // card's price + CTA is on screen (no two Enroll buttons at once).
   useEffect(() => {
-    const el = mobileCardRef.current;
-    if (!el || typeof IntersectionObserver === "undefined") return undefined;
-    const obs = new IntersectionObserver(([e]) => {
-      setMobileCardInView(e.isIntersecting || e.boundingClientRect.top > 0);
+    const top = mobileCardRef.current;
+    const endBuy = endCardRef.current?.querySelector(".cd-end-buy") || endCardRef.current;
+    if (!top || typeof IntersectionObserver === "undefined") return undefined;
+    const state = { top: true, end: false };
+    const obs = new IntersectionObserver((entries) => {
+      entries.forEach((e) => {
+        if (e.target === top) state.top = e.isIntersecting || e.boundingClientRect.top > 0;
+        else state.end = e.isIntersecting;
+      });
+      setMobileCardInView(state.top || state.end);
     }, { threshold: 0 });
-    obs.observe(el);
+    obs.observe(top);
+    if (endBuy) obs.observe(endBuy);
     return () => obs.disconnect();
     // loading too: for a signed-in guest the course lands while loading is still true
     // (content fetch pending), so the card (and this ref) only mount on the next render.
