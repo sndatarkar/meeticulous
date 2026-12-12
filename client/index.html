@@ -59,6 +59,9 @@
          body (Poppins 400) — so the hero gets them fastest. -->
     <link rel="preload" as="font" type="font/woff2" crossorigin href="/fonts/bricolage-grotesque-latin-var.woff2" />
     <link rel="preload" as="font" type="font/woff2" crossorigin href="/fonts/poppins-latin-400.woff2" />
+    <!-- The hero H1's script phrase. font-display: optional in fonts.css relies on
+         this preload so the face is normally ready before first paint. -->
+    <link rel="preload" as="font" type="font/woff2" crossorigin href="/fonts/instrument-serif-latin-400-italic.woff2" />
     <!-- No hero-image preload: the homepage hero is text-only at every breakpoint
          (the H1 is the LCP element), so preloading a photo would waste bandwidth. -->
     <!-- Razorpay Checkout is loaded on demand at checkout (src/utils/loadRazorpay.js),
