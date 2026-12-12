@@ -182,7 +182,7 @@ const NavbarLogo = ({ appearance }) => {
   // (design-system/BRAND_RULES.md → Logo). Bundled, same-origin, never recoloured.
   if (!failed[WORDMARK]) {
     return (
-      <img src={WORDMARK} alt="Meeticulous" height={25} decoding="async"
+      <img src={WORDMARK} alt="Meeticulous" width={157} height={25} decoding="async"
            onError={() => markFailed(WORDMARK)} className="h-[24.5px] w-auto block" />
     );
   }

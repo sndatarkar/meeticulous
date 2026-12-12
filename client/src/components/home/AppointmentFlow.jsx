@@ -17,6 +17,8 @@ import {
 const EASE = [0.22, 1, 0.36, 1];
 
 // Mascot art per step (client/public/home/*), shown at the bottom of each card.
+// Intrinsic size of each file, set as width/height so the box is reserved before load.
+const FLOW_DIMS = { book: [360, 342], pay: [360, 309], confirm: [360, 326], remind: [360, 306] };
 const FLOW_IMAGES = {
   book: "/home/book.webp",
   pay: "/home/pay.webp",
@@ -214,6 +216,8 @@ export default function AppointmentFlow() {
                   // ~150px slot: 180w at 1x, 280w for 1.75x phones, the 360w original for 2x+.
                   srcSet={`${image.replace(/\.webp$/, "-180.webp")} 180w, ${image.replace(/\.webp$/, "-280.webp")} 280w, ${image} 360w`}
                   sizes="(min-width: 1280px) 152px, (min-width: 1024px) 124px, 160px"
+                  width={FLOW_DIMS[s.key]?.[0]}
+                  height={FLOW_DIMS[s.key]?.[1]}
                   alt=""
                   aria-hidden="true"
                   loading="lazy"
