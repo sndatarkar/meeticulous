@@ -560,7 +560,7 @@ const ProfileFeed = ({ host, onStatsChange }) => {
                           <span className="hp-community-author-name">
                             {p.profile_url ? <Link to={p.profile_url}>{nm}</Link> : nm}
                             {p.is_verified && (
-                              <span className="hp-verified-icon" aria-label="Verified">
+                              <span className="hp-verified-icon" role="img" aria-label="Verified">
                                 <MtVerified size={13} />
                               </span>
                             )}
@@ -1241,7 +1241,7 @@ const HostProfile = ({ tab = 'services', membershipPage = null } = {}) => {
                 </span>
                 <span className="hp-header-name">{host.name}</span>
                 {host.is_verified && (
-                  <span className="hp-verified-icon" aria-label="Verified">
+                  <span className="hp-verified-icon" role="img" aria-label="Verified">
                     <MtVerified size={16} />
                   </span>
                 )}
@@ -1273,7 +1273,7 @@ const HostProfile = ({ tab = 'services', membershipPage = null } = {}) => {
                   {host.name}
                 </span>
                 {host.is_verified && (
-                  <span className="hp-verified-icon" aria-label="Verified">
+                  <span className="hp-verified-icon" role="img" aria-label="Verified">
                     <MtVerified size={15} />
                   </span>
                 )}
