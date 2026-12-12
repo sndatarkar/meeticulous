@@ -212,7 +212,7 @@ export default function Footer({ variant = 'full', showSignupCta = true }) {
           /* Booking / profile pages: brand + a compact legal bar only */
           <div className="flex flex-col gap-6 sm:flex-row sm:items-start sm:justify-between">
             <button type="button" onClick={scrollTop} className="text-left">
-              <img src={`${DS}/01-logo/wordmark/mt-wordmark-inverse.svg`} alt="Meeticulous" className="h-6 w-auto" />
+              <img src={`${DS}/01-logo/wordmark/mt-wordmark-inverse.svg`} alt="Meeticulous" width={150} height={24} className="h-6 w-auto" />
             </button>
             <nav aria-label="Legal" className="flex flex-wrap gap-x-5 gap-y-2 sm:max-w-xl sm:justify-end">
               {LEGAL.map((l) => (
@@ -227,7 +227,7 @@ export default function Footer({ variant = 'full', showSignupCta = true }) {
             <div className="grid sm:grid-cols-2 sm:gap-8 lg:grid-cols-[1.2fr_repeat(4,1fr)] lg:gap-8">
               <div className="pb-4 sm:pb-0">
                 <button type="button" onClick={scrollTop}>
-                  <img src={`${DS}/01-logo/wordmark/mt-wordmark-inverse.svg`} alt="Meeticulous" className="h-7 w-auto" />
+                  <img src={`${DS}/01-logo/wordmark/mt-wordmark-inverse.svg`} alt="Meeticulous" width={176} height={28} className="h-7 w-auto" />
                 </button>
                 <div className="mt-4">
                   <Socials />
