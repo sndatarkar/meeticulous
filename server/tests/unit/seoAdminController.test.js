@@ -33,6 +33,16 @@ test('getOverview returns the latest crawl + scores', async () => {
   expect(r.json.mock.calls[0][0].crawl.id).toBe('c1');
 });
 
+test('getOverview skips a crawl stuck in running for the newest done one', async () => {
+  supabaseAdmin.from.mockImplementation((t) => {
+    if (t === 'seo_crawls') return makeQuery({ data: [{ id: 'dead', status: 'running' }, { id: 'c1', status: 'done' }], error: null });
+    return makeQuery({ data: [], error: null });
+  });
+  const r = res();
+  await ctrl.getOverview({ query: {} }, r);
+  expect(r.json.mock.calls[0][0].crawl.id).toBe('c1');
+});
+
 test('postCrawl kicks off a crawl and returns the id', async () => {
   const r = res();
   await ctrl.postCrawl({ admin: { id: 'admin1' }, body: {} }, r);
