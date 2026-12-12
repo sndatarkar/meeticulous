@@ -330,7 +330,7 @@ export default function ProfileIdentityCard({
         <NameTag className="hp-identity-name">
           <span>{host.name}</span>
           {host.is_verified && (
-            <span className="hp-verified-icon" title="Verified host" aria-label="Verified">
+            <span className="hp-verified-icon" role="img" title="Verified host" aria-label="Verified">
               <MtVerified size={17} />
             </span>
           )}

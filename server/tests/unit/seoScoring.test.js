@@ -100,6 +100,18 @@ describe('GEO score', () => {
     expect(r.signals.quotes).toBeGreaterThan(0);
     expect(r.signals.externalCitations).toBeGreaterThanOrEqual(2);
   });
+
+  it('profile pages get profile advice (socials + reviews), not blog advice', () => {
+    const evidence = require('../../services/seo/scoring/geoScore').DIMS.find((d) => d.key === 'evidence');
+    const bare = evidence.fn({ type: 'host', stats: 5, externalCitations: 0, quotes: 0, reviewCount: 0 });
+    expect(bare.fix).toMatch(/social or website links/);
+    expect(bare.fix).toMatch(/3\+ guest reviews/);
+    expect(bare.fix).not.toMatch(/reputable sources/);
+    const full = evidence.fn({ type: 'host', stats: 5, externalCitations: 2, quotes: 3, reviewCount: 3 });
+    expect(full.fix).toBeNull();
+    expect(full.score).toBe(1);
+    expect(evidence.fn({ type: 'blog', stats: 0, externalCitations: 0, quotes: 0 }).fix).toMatch(/reputable sources/);
+  });
 });
 
 describe('content model integration', () => {

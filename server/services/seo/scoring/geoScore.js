@@ -69,6 +69,16 @@ const DIMS = [
       if (s.quotes >= 1) sc += 0.15; else miss.push('no quotations');
       if (s.reviewCount >= 3) sc += 0.15; // first-party proof (service/profile)
       sc = Math.min(1, sc);
+      // Profile/service pages get their evidence from the host's own data, not from
+      // writing: citations = the host's social links (sameAs), quotations = visible
+      // guest reviews. Blog-style advice ("cite reputable sources") misleads there.
+      if (s.type === 'host' || s.type === 'service') {
+        const todo = [];
+        if (s.externalCitations < 2) todo.push('add 2+ social or website links in profile settings (Instagram, LinkedIn, YouTube, website)');
+        if (s.quotes < 1 || s.reviewCount < 3) todo.push('collect 3+ guest reviews');
+        const reason = todo.length ? `Thin supporting evidence: ${miss.join(', ') || 'few reviews'}.` : 'Backed by reviews, social links and concrete figures.';
+        return { score: sc, reason, fix: todo.length ? `${todo.join('; ')}.`.replace(/^./, (c) => c.toUpperCase()) : null };
+      }
       return { score: sc, reason: miss.length ? `Thin supporting evidence: ${miss.join(', ')}.` : 'Backed by statistics, citations and/or quotations.', fix: miss.length ? 'Add concrete statistics, quotations and citations to reputable sources.' : null };
     },
   },
