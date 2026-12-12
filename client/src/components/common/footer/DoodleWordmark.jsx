@@ -79,7 +79,10 @@ function Critter({ crew, talking, onTalk, children }) {
     >
       <span className="dw-critter-body">
         {crew.src ? (
-          <img src={crew.src} alt="" loading="lazy" decoding="async" />
+          <img
+            src={crew.src} alt="" loading="lazy" decoding="async" sizes="(min-width: 1024px) 110px, 52px"
+            srcSet={`${crew.src.replace(/\.webp$/, "-60.webp")} 60w, ${crew.src.replace(/\.webp$/, "-110.webp")} 110w, ${crew.src} 180w`}
+          />
         ) : (
           children
         )}

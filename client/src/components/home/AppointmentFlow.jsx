@@ -211,6 +211,9 @@ export default function AppointmentFlow() {
               <div className={`relative z-10 mt-auto justify-end px-5 pb-5 ${on ? "flex" : "hidden lg:flex"}`}>
                 <img
                   src={image}
+                  // ~150px slot: 180w at 1x, 280w for 1.75x phones, the 360w original for 2x+.
+                  srcSet={`${image.replace(/\.webp$/, "-180.webp")} 180w, ${image.replace(/\.webp$/, "-280.webp")} 280w, ${image} 360w`}
+                  sizes="(min-width: 1280px) 152px, (min-width: 1024px) 124px, 160px"
                   alt=""
                   aria-hidden="true"
                   loading="lazy"

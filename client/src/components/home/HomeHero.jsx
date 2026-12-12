@@ -46,7 +46,10 @@ export default function HomeHero() {
             The <source> only matches at 1024px+ (where the figure shows); phones get the
             1x1 placeholder instead, so they still never download the art. */}
         <picture>
-          <source media="(min-width: 1024px)" srcSet="/home/hero-mascots.webp" type="image/webp" />
+          <source
+            media="(min-width: 1024px)" type="image/webp" sizes="min(50vw, 600px)"
+            srcSet="/home/hero-mascots-600.webp 600w, /home/hero-mascots.webp 1200w"
+          />
           <img
             src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=="
             alt="" loading="eager" fetchPriority="high" decoding="async" width="1200" height="800"
