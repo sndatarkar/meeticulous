@@ -26,6 +26,7 @@ const CREW = {
   0: {
     key: "m1",
     src: "/home/footer1.webp",
+    dims: [180, 147],
     line: "Booked solid. Literally.",
     style: { left: "-0.02em", bottom: "0.72em", width: "0.95em" },
   },
@@ -33,6 +34,7 @@ const CREW = {
   2: {
     key: "m2",
     src: "/home/footer2.webp",
+    dims: [180, 133],
     line: "Paid before class? Love it.",
     style: { left: "-0.1em", bottom: "0.6em", width: "0.74em" },
   },
@@ -40,6 +42,7 @@ const CREW = {
   6: {
     key: "m3",
     src: "/home/footer3.webp",
+    dims: [180, 182],
     line: "Reminder sent. Beep boop.",
     style: { left: "-0.1em", bottom: "0.58em", width: "0.74em" },
   },
@@ -47,6 +50,7 @@ const CREW = {
   9: {
     key: "m4",
     src: "/home/footer4.webp",
+    dims: [180, 168],
     line: "Wake me for the next booking.",
     style: { left: "-0.1em", bottom: "0.58em", width: "0.74em" },
   },
@@ -81,6 +85,7 @@ function Critter({ crew, talking, onTalk, children }) {
         {crew.src ? (
           <img
             src={crew.src} alt="" loading="lazy" decoding="async" sizes="(min-width: 1024px) 110px, 52px"
+            width={crew.dims?.[0]} height={crew.dims?.[1]}
             srcSet={`${crew.src.replace(/\.webp$/, "-60.webp")} 60w, ${crew.src.replace(/\.webp$/, "-110.webp")} 110w, ${crew.src} 180w`}
           />
         ) : (
