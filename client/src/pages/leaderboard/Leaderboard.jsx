@@ -1,11 +1,12 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { ArrowRight, ChevronDown, Star, X } from 'lucide-react';
+import { ArrowRight, ChevronDown, Star, Tag, X } from 'lucide-react';
 import Seo from '../../components/common/Seo';
 import { SITE_URL, collectionPageJsonLd, breadcrumbJsonLd, faqJsonLd } from '../../utils/seo';
 import { getLeaderboard, getMyLeaderboardRank } from '../../services/api';
 import { useAuth } from '../../context/AuthContext';
 import Medallion from '../grow/badges/Medallion';
+import { MtVerified, formatInrPrice } from '../../components/profile/ProfileIcons';
 import ErrorPage from '../ErrorPage';
 import TransientError from '../../components/error/TransientError';
 import { leaderboardSeo } from './leaderboardSeo';
@@ -50,6 +51,11 @@ function Badges({ badges, size = 28 }) {
     </span>
   );
 }
+
+// Same tick and rule as the public profile header (host.is_verified → MtVerified).
+const VerifiedTick = ({ size = 16, className = '' }) => (
+  <span className={`lb-verified ${className}`} role="img" aria-label="Verified"><MtVerified size={size} /></span>
+);
 
 const meta = (h) => [h.profession?.label, h.city?.name].filter(Boolean).join(' · ');
 
@@ -157,7 +163,11 @@ function HostSheet({ host: h, period, opener, onClose }) {
   const onTouchMove = (e) => { if (startY.current != null) setDragY(Math.max(0, e.touches[0].clientY - startY.current)); };
   const onTouchEnd = () => { if (dragY > 80) onClose(); else setDragY(0); startY.current = null; };
 
+  // "From ₹1,499" / free → "Free sessions available" / no priced service (null) → hidden.
+  const price = h.from_price == null ? null
+    : Number(h.from_price) > 0 ? `From ${formatInrPrice(h.from_price)}` : 'Free sessions available';
   const facts = [
+    price ? { key: 'price', node: <><Tag size={16} aria-hidden="true" /> {price}</> } : null,
     h.rating ? { key: 'rating', node: <><Star size={16} aria-hidden="true" /> {Number(h.rating).toFixed(1)} guest rating</> } : null,
     h.bookings ? { key: 'bookings', node: <>{h.bookings.toLocaleString('en-IN')} completed {h.bookings === 1 ? 'booking' : 'bookings'} {PERIOD_WORDS[period] || ''}</> } : null,
   ].filter(Boolean);
@@ -182,7 +192,10 @@ function HostSheet({ host: h, period, opener, onClose }) {
         </button>
         <div className="lb-sheet__head">
           <Avatar host={h} className="lb-sheet__avatar" />
-          <h2 id={titleId} className="lb-sheet__name">{h.name}</h2>
+          <h2 id={titleId} className="lb-sheet__name">
+            {h.name}
+            {h.verified && <VerifiedTick size={20} className="lb-verified--inline" />}
+          </h2>
           {meta(h) && <p className="lb-sheet__meta">{meta(h)}</p>}
         </div>
         <dl className="lb-sheet__stats">
