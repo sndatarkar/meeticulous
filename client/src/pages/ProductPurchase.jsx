@@ -1,5 +1,5 @@
 import { useState, useEffect, useLayoutEffect, useRef } from "react";
-import { ArrowLeft, ArrowRight, ChevronDown, Download, FileText, Package, ShieldCheck, ShoppingBag, Tag, UserRound } from "lucide-react";
+import { ArrowLeft, ArrowRight, ChevronDown, Download, FileText, MessageCircle, Package, ShieldCheck, ShoppingBag, Tag, UserRound } from "lucide-react";
 import { useParams, useSearchParams, useLocation, Link, Navigate } from "react-router-dom";
 import {
   getProductPublic,
@@ -409,7 +409,7 @@ const ProductPurchase = ({ checkoutPage = false }) => {
   const isFree = Number(product.price) === 0;
   const formattedTotal = formatPrice(total);
   const productPrice = isFree ? "Free" : formatPrice(Number(product.price));
-  const deliveryLabel = isFree ? "Download after verification" : "Download after payment";
+  const deliveryLabel = isFree ? "Instant download after a quick WhatsApp check" : "Download after payment";
   const accessNote = isFree
     ? "Verify your WhatsApp number to download for free. No payment is required."
     : "Verify your WhatsApp number and complete payment to get the download link.";
@@ -540,7 +540,8 @@ const ProductPurchase = ({ checkoutPage = false }) => {
               </Link>
               {Number(product.purchase_count) > 0 && (
                 <span className="inline-flex items-center gap-2 border-l border-white/30 pl-4">
-                  <ShoppingBag size={17} aria-hidden="true" /> {product.purchase_count} sold
+                  {isFree ? <Download size={17} aria-hidden="true" /> : <ShoppingBag size={17} aria-hidden="true" />}{" "}
+                  {Number(product.purchase_count).toLocaleString("en-IN")} {isFree ? (Number(product.purchase_count) === 1 ? "download" : "downloads") : "sold"}
                 </span>
               )}
             </div>
@@ -845,20 +846,13 @@ const ProductPurchase = ({ checkoutPage = false }) => {
                   className="w-14 h-14 rounded-full flex items-center justify-center mx-auto mb-4"
                   style={{ background: "var(--profile-accent-light)" }}
                 >
-                  <svg
+                  <MessageCircle
                     className="w-7 h-7"
                     style={{ color: "var(--product-accent-ink)" }}
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth={2}
-                      d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"
-                    />
-                  </svg>
+                    strokeWidth={2}
+                    aria-hidden="true"
+                    data-testid="otp-whatsapp-icon"
+                  />
                 </div>
                 <h2 className="font-bold mb-1">Check WhatsApp</h2>
                 <p className="text-sm text-muted mb-5">

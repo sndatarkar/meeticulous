@@ -867,6 +867,17 @@
 .sd-slot-pill:active {
   opacity: 0.9;
 }
+/* Selected time chip: filled maroon (aria-pressed="true"). */
+.sd-slot-pill.is-selected,
+.sd-slot-pill.is-selected:hover {
+  background: var(--mt-maroon);
+  border-color: var(--mt-maroon);
+  color: var(--fg-on-brand);
+}
+.sd-slot-pill:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
 
 .sd-slots-empty {
   margin: 0;
@@ -894,7 +905,8 @@
 .sd-mobile-booking-card {
   display: flex;
   flex-direction: column;
-  min-height: min(640px, calc(100dvh - 56px));
+  /* Sized to its content (no fixed 100dvh): a short card has no empty white gap.
+     The footer is the column's last child, so it still sits at the bottom. */
   background: var(--mt-white);
   border: 2px solid var(--neutral-200);
   border-radius: var(--radius-card, 24px);
@@ -934,6 +946,18 @@
   font-size: 12px;
   font-weight: 500;
   color: var(--neutral-600);
+}
+
+.sd-mobile-booking-desc {
+  margin: 6px 0 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--neutral-700);
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+  overflow-wrap: anywhere;
 }
 
 .sd-mobile-slots-block {
@@ -1000,11 +1024,11 @@
   list-style: none;
   margin: 0;
   padding: 0;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  column-gap: 10px;
-  row-gap: 8px;
-  font-size: 11.5px;
+  /* One item per row; each icon is the bullet. */
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 12.5px;
   font-weight: 500;
   line-height: 1.3;
   color: var(--neutral-700);
@@ -1022,7 +1046,7 @@
 }
 
 .sd-mobile-booking-policy {
-  margin: auto 0 0;
+  margin: 0;
   padding-top: 2px;
   font-size: 11px;
   color: var(--neutral-500);
