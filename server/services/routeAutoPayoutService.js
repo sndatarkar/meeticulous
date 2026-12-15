@@ -29,6 +29,7 @@
 const razorpayConfig = require('./razorpayConfig');
 const { supabaseAdmin } = require('../config/supabase');
 const { post } = require('./ledger/postingService');
+const { formatInr } = require('../utils/bookingEmailExtras');
 const { payoutEntry } = require('./ledger/journalTemplates');
 const { securityLog } = require('../utils/logger');
 const { isDemoPayment } = require('../lib/demoPayment');
@@ -297,7 +298,7 @@ async function finalizeReleased(source, booking, createdBy = null) {
   if (amount > 0 && booking.host_id) {
     require('../utils/inAppNotify').inAppNotify({
       userId: booking.host_id, role: 'host', type: 'PAYOUT_UPDATE',
-      title: `Payout sent: ₹${amount.toFixed(2)}`,
+      title: `Payout sent: ${formatInr(amount, { decimals: 2 })}`,
       body: 'Your earnings are on the way to your bank account.',
       link: '/dashboard/payments/payouts',
     });
@@ -400,7 +401,7 @@ function notifySettled(booking) {
   const amt = Number(booking.vendor_amount) || 0;
   require('../utils/inAppNotify').inAppNotify({
     userId: booking.host_id, role: 'host', type: 'PAYOUT_UPDATE',
-    title: amt > 0 ? `Settled to your bank: ₹${amt.toFixed(2)}` : 'Payout settled to your bank',
+    title: amt > 0 ? `Settled to your bank: ${formatInr(amt, { decimals: 2 })}` : 'Payout settled to your bank',
     body: 'Your earnings have reached your bank account.',
     link: '/dashboard/payments/payouts',
   });
