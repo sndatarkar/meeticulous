@@ -151,11 +151,26 @@ describe('ServiceBooking — compact service card', () => {
     const toggle = await screen.findByRole('button', { name: 'Consultation' });
     expect(toggle.getAttribute('aria-expanded')).toBe('false');
     // Title stays a heading; the description is clamped by CSS, not cut in JS (SEO).
-    expect(screen.getByRole('heading', { name: 'Consultation' })).toBeTruthy();
+    // The service title is the page's one h1, in both states.
+    expect(screen.getByRole('heading', { level: 1, name: 'Consultation' })).toBeTruthy();
+    expect(document.querySelectorAll('h1')).toHaveLength(1);
     expect(screen.getByText(DESC)).toBeTruthy();
     expect(screen.getByText('Free')).toBeTruthy();
     expect(screen.queryByRole('link', { name: /read more/i })).toBeNull();
     expect(screen.getByRole('link', { name: 'Back' }).getAttribute('href')).toBe('/jane-vendor');
+  });
+
+  test('prices use Indian comma grouping in the compact row and the full card', async () => {
+    getServiceBySlug.mockResolvedValue({
+      data: { host: HOST, service: { ...SERVICE, price: 1499, description: DESC }, availability: AVAILABILITY, feeOnly: false },
+    });
+    renderBooking();
+    const toggle = await screen.findByRole('button', { name: 'Consultation' });
+    expect(screen.getByText('₹1,499')).toBeTruthy();
+    fireEvent.click(toggle);
+    await screen.findByRole('button', { name: /show less/i });
+    expect(screen.getByText('₹1,499')).toBeTruthy();
+    expect(screen.queryByText(/₹1499/)).toBeNull();
   });
 
   test('tapping the row opens the full card, and Show less folds it back', async () => {
@@ -163,6 +178,8 @@ describe('ServiceBooking — compact service card', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Consultation' }));
     const less = await screen.findByRole('button', { name: /show less/i });
     expect(less.getAttribute('aria-expanded')).toBe('true');
+    expect(screen.getByRole('heading', { level: 1, name: 'Consultation' })).toBeTruthy();
+    expect(document.querySelectorAll('h1')).toHaveLength(1);
     expect(screen.getByRole('link', { name: /read more/i }).getAttribute('href')).toBe('/jane-vendor/consultation');
     expect(screen.getByRole('link', { name: 'Back' }).getAttribute('href')).toBe('/jane-vendor');
     fireEvent.click(less);
