@@ -18,6 +18,7 @@ import { normalizePlan } from '../../utils/themeUtils';
 import CancellationPolicyField from '../../components/services/CancellationPolicyField';
 import { fieldError } from '../../utils/apiError';
 import useFeatureFlags from '../../hooks/useFeatureFlags';
+import { formatInr } from '../../utils/membershipPricing';
 
 // Card shells. Kept (dashboard_v2): a borderless white 24px card on cream; the
 // legacy look keeps the bordered Card. Module-level so a re-render never swaps
@@ -68,14 +69,14 @@ export const PriceBenchmark = ({ category, onPick }) => {
   return (
     <div className="mt-2">
       <p className="mb-1.5 text-xs text-neutral-500">
-        Similar hosts charge <span className="font-semibold text-ink">₹{data.low}–₹{data.high}</span>{' '}
+        Similar hosts charge <span className="font-semibold text-ink">{formatInr(data.low)}–{formatInr(data.high)}</span>{' '}
         ({data.sample_size} listing{data.sample_size === 1 ? '' : 's'}). Tap to use:
       </p>
       <div className="flex flex-wrap gap-1.5">
         {[['Low', data.low], ['Median', data.median], ['High', data.high]].map(([label, val]) => (
           <button key={label} type="button" onClick={() => onPick(val)}
             className="rounded-lg border border-neutral-200 bg-white px-2.5 py-1 text-xs font-semibold text-neutral-700 transition hover:border-primary hover:text-primary-cta">
-            {label} ₹{val}
+            {label} {formatInr(val)}
           </button>
         ))}
       </div>

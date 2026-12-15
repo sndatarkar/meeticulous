@@ -1,5 +1,5 @@
 import { useState, useEffect, useLayoutEffect, useRef } from "react";
-import { ArrowLeft, ArrowRight, ChevronDown, Download, FileText, Package, ShieldCheck, ShoppingBag, Tag, UserRound } from "lucide-react";
+import { ArrowLeft, ArrowRight, ChevronDown, Download, FileText, MessageCircle, Package, ShieldCheck, ShoppingBag, Tag, UserRound } from "lucide-react";
 import { useParams, useSearchParams, useLocation, Link, Navigate } from "react-router-dom";
 import {
   getProductPublic,
@@ -26,6 +26,7 @@ import { catalogFaqs, updatedLabel } from "../utils/profileFaqs";
 import RenamedHostRedirect from "../components/common/RenamedHostRedirect";
 import { SlotPulse } from "../components/loaders/MeeticulousLoader";
 import toast from "react-hot-toast";
+import StickyBuyBar, { useAnyInView } from "../components/common/StickyBuyBar";
 
 const TYPE_LABELS = {
   pdf: "PDF",
@@ -62,6 +63,9 @@ const PRODUCT_SECTIONS = [
 
 // Only treat http(s) URLs as navigable. Anything else (javascript:, data:, …)
 // is rejected so a malicious stored URL can't be opened as a link.
+// The buy CTA's look, shared by the purchase card and the mobile bottom bar (host accent).
+const BUY_CTA_CLASS = "inline-flex min-h-11 items-center justify-center rounded-full bg-[var(--profile-accent)] px-5 text-sm font-medium text-[color:var(--profile-accent-text)] hover:brightness-95 hover:text-[color:var(--profile-accent-text)] hover:no-underline";
+
 const safeUrl = (url) =>
   /^https?:\/\//i.test(String(url || "")) ? url : null;
 
@@ -162,6 +166,10 @@ const ProductPurchase = ({ checkoutPage = false }) => {
     const readableAccent = getContrastRatio(hostAccent, tint) >= 4.5 ? hostAccent : shadeHex(hostAccent, -0.6);
     page.style.setProperty("--product-accent-ink", readableAccent);
   }, [product, hostAccent]);
+
+  // Mobile bottom bar: hidden while the purchase card's own Buy / Get it CTA is on screen.
+  const buyCtaRef = useRef(null);
+  const buyCtaInView = useAnyInView(() => [buyCtaRef.current], [product, loading, step, checkoutPage]);
 
   // Platform fee comes from the server (never hardcoded here, so it can't drift
   // from what's actually charged).
@@ -401,7 +409,7 @@ const ProductPurchase = ({ checkoutPage = false }) => {
   const isFree = Number(product.price) === 0;
   const formattedTotal = formatPrice(total);
   const productPrice = isFree ? "Free" : formatPrice(Number(product.price));
-  const deliveryLabel = isFree ? "Download after verification" : "Download after payment";
+  const deliveryLabel = isFree ? "Instant download after a quick WhatsApp check" : "Download after payment";
   const accessNote = isFree
     ? "Verify your WhatsApp number to download for free. No payment is required."
     : "Verify your WhatsApp number and complete payment to get the download link.";
@@ -532,7 +540,8 @@ const ProductPurchase = ({ checkoutPage = false }) => {
               </Link>
               {Number(product.purchase_count) > 0 && (
                 <span className="inline-flex items-center gap-2 border-l border-white/30 pl-4">
-                  <ShoppingBag size={17} aria-hidden="true" /> {product.purchase_count} sold
+                  {isFree ? <Download size={17} aria-hidden="true" /> : <ShoppingBag size={17} aria-hidden="true" />}{" "}
+                  {Number(product.purchase_count).toLocaleString("en-IN")} {isFree ? (Number(product.purchase_count) === 1 ? "download" : "downloads") : "sold"}
                 </span>
               )}
             </div>
@@ -568,8 +577,9 @@ const ProductPurchase = ({ checkoutPage = false }) => {
                 )}
                 {step === "details" && (
                   <Link
+                    ref={buyCtaRef}
                     to={`${productPath}/checkout`}
-                    className="mt-4 inline-flex min-h-11 w-full items-center justify-center rounded-full bg-[var(--profile-accent)] px-5 text-sm font-medium text-[color:var(--profile-accent-text)] hover:brightness-95 hover:text-[color:var(--profile-accent-text)] hover:no-underline"
+                    className={`mt-4 w-full ${BUY_CTA_CLASS}`}
                   >
                     {isFree ? "Get it for free" : "Buy now"}
                   </Link>
@@ -836,20 +846,13 @@ const ProductPurchase = ({ checkoutPage = false }) => {
                   className="w-14 h-14 rounded-full flex items-center justify-center mx-auto mb-4"
                   style={{ background: "var(--profile-accent-light)" }}
                 >
-                  <svg
+                  <MessageCircle
                     className="w-7 h-7"
                     style={{ color: "var(--product-accent-ink)" }}
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth={2}
-                      d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"
-                    />
-                  </svg>
+                    strokeWidth={2}
+                    aria-hidden="true"
+                    data-testid="otp-whatsapp-icon"
+                  />
                 </div>
                 <h2 className="font-bold mb-1">Check WhatsApp</h2>
                 <p className="text-sm text-muted mb-5">
@@ -925,7 +928,7 @@ const ProductPurchase = ({ checkoutPage = false }) => {
                 <div className="bg-neutral-50 rounded-xl p-4 text-sm text-left mb-5">
                   <div className="flex justify-between mb-1">
                     <span className="text-muted">Product</span>
-                    <span>₹{product.price}</span>
+                    <span>{formatPrice(Number(product.price))}</span>
                   </div>
                   {fee > 0 && (
                     <div className="flex justify-between mb-1">
@@ -1141,6 +1144,16 @@ const ProductPurchase = ({ checkoutPage = false }) => {
 
         {!checkoutPage && <PoweredByMeeticulous />}
       </div>
+
+      {/* Mobile (< lg): price + the same CTA as the purchase card, while that card's
+          CTA is off screen. Only in the details step, like the card's own button. */}
+      {!checkoutPage && step === "details" && (
+        <StickyBuyBar figure={productPrice} note="Instant download" hidden={buyCtaInView}>
+          <Link to={`${productPath}/checkout`} tabIndex={buyCtaInView ? -1 : undefined} className={BUY_CTA_CLASS}>
+            {isFree ? "Get it for free" : "Buy now"}
+          </Link>
+        </StickyBuyBar>
+      )}
     </div>
   );
 };

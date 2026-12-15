@@ -17,9 +17,10 @@ import { SlotPulse } from "../../components/loaders/MeeticulousLoader";
 import PoweredByMeeticulous from "../../components/common/PoweredByMeeticulous";
 import { getHostProfile } from "../../services/api";
 import { DEFAULT_THEME_COLOR, isValidHex } from "../../utils/themeUtils";
+import { formatInrPrice } from "../../components/profile/ProfileIcons";
 
 // Same label the profile service cards use (HostProfile cardPriceLabel).
-const priceLabel = (s) => (s.price_on_request ? "On request" : Number(s.price) === 0 ? "Free" : `₹${s.price}`);
+const priceLabel = (s) => (s.price_on_request ? "On request" : Number(s.price) === 0 ? "Free" : formatInrPrice(s.price));
 
 const inFrame = () => window.parent !== window;
 // Messages to the host page carry no guest PII (see ServiceBooking onConfirmed),

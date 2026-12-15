@@ -588,3 +588,30 @@ a.mt-identity__name:hover{color:var(--fg-brand);text-decoration:underline}
 @media (prefers-reduced-motion:reduce){
   .mt-fx *,.mt-fx>svg{animation:none!important}
 }
+
+/* ── Sticky buy bar (2026-12) ─────────────────────────────────────────────
+   Price + the page's one primary action, pinned to the bottom of a buy page
+   (digital product, course) below 1024px, where the desktop
+   sticky buy card is not shown. React: client/src/components/common/StickyBuyBar.jsx.
+   - The page hides it (.is-hidden) while its own in-page CTA is on screen, so two
+     identical buttons are never visible at once.
+   - While it is mounted the app root (#root) reserves its height at the bottom,
+     so the bar never covers the last content or the footer.
+   - 70px tall (12 + 44 control + 12 + 2 rule) + the safe-area inset: it stays under
+     the 74px line a bottom-right floating dock (AnkurDock) rests on.
+   - z 40: above page content, below the site header's mobile drawer (z 50) and
+     dialogs (--z-modal). */
+.mt-buybar{display:none}
+@media (max-width:1023px){
+  .mt-buybar{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;align-items:center;justify-content:space-between;gap:var(--space-4);min-height:70px;box-sizing:border-box;padding:var(--space-3) var(--space-5) calc(var(--space-3) + env(safe-area-inset-bottom,0px));background:var(--bg-surface);border-top:2px solid var(--border-1);transition:transform var(--dur-base) var(--ease-out),opacity var(--dur-fast) var(--ease-out)}
+  .mt-buybar.is-hidden{transform:translateY(110%);opacity:0;pointer-events:none}
+  /* Reserve the bar's room on the app's content root: html/body are viewport-tall in
+     the client, so padding there would sit inside the first screen and do nothing. */
+  #root:has(.mt-buybar){padding-bottom:calc(70px + env(safe-area-inset-bottom,0px))}
+}
+/* Price on line 1, the qualifier stacked under it as its own muted line (no separator), so a long qualifier never wraps mid-row. */
+.mt-buybar__price{margin:0;min-width:0;display:flex;flex-direction:column;align-items:flex-start;row-gap:var(--space-1);line-height:1.25;color:var(--fg-1)}
+.mt-buybar__figure{font:var(--weight-black) 18px/1.1 var(--font-display);letter-spacing:-.01em;white-space:nowrap}
+.mt-buybar__note{font-size:var(--text-caption);color:var(--fg-3)}
+.mt-buybar>:last-child{flex-shrink:0}
+@media (prefers-reduced-motion:reduce){.mt-buybar{transition:none}}

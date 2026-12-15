@@ -42,7 +42,8 @@ jest.mock('../../config/supabase', () => ({ supabaseAdmin: { from: (...a) => moc
 // ── load the module under test AFTER mocks ────────────────────────────────────
 // We import the whole controller so we can test escHtml indirectly. Because
 // escHtml is not exported we also re-derive it here to cover the pure-unit path.
-const { confirmReschedule } = require('../../controllers/bookingController');
+const { confirmReschedule, showRescheduleConfirm } = require('../../controllers/bookingController');
+const NotificationEngine = require('../../services/notificationEngine');
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Suite 1: escHtml — unit-test the helper in isolation
@@ -212,4 +213,64 @@ describe('confirmReschedule handler', () => {
 
     expect(res.status).toHaveBeenCalledWith(400);
   });
+});
+
+// Suite 3: opening the emailed link must change nothing. Mail scanners open every link,
+// so only the button on the page (a POST) may confirm.
+describe('showRescheduleConfirm (the emailed link)', () => {
+  const open = async (booking, query = { token: 'valid-token' }) => {
+    const updates = [];
+    mockFrom.mockImplementation(() => {
+      const chain = {
+        select: jest.fn(() => chain), eq: jest.fn(() => chain),
+        update: jest.fn((v) => { updates.push(v); return chain; }),
+        single: jest.fn().mockResolvedValue({ data: booking, error: booking ? null : new Error('none') }),
+        maybeSingle: jest.fn().mockResolvedValue({ data: null, error: null }),
+        then: (resolve) => resolve({ data: null, error: null }),
+      };
+      return chain;
+    });
+    const res = makeRes();
+    await showRescheduleConfirm({ params: { id: 'b1' }, query }, res);
+    return { res, updates, body: res._getBody() };
+  };
+
+  test('shows the new time and a button, and confirms nothing', async () => {
+    const { body, updates } = await open(makeBooking('Career chat'));
+    expect(updates).toEqual([]);
+    expect(NotificationEngine.send).not.toHaveBeenCalled();
+    expect(body).toContain('Career chat');
+    expect(body).toMatch(/1 June?,? 2099/);
+    expect(body).toMatch(/<form method="post" action="\?token=valid-token">/);
+    expect(body).not.toMatch(/<script/i);
+  });
+
+  test('escapes the service title and the token', async () => {
+    const { body } = await open(makeBooking(XSS_TITLE), { token: '"><script>x' });
+    expect(body).not.toContain('<script>');
+  });
+
+  test.each([
+    ['unknown or already used link', null, 404],
+    ['expired link', { ...makeBooking('A'), reschedule_ack_token_expires_at: '2020-01-01T00:00:00Z' }, 410],
+    ['booking cancelled since', { ...makeBooking('A'), status: 'cancelled' }, 410],
+  ])('%s: no button', async (_n, booking, status) => {
+    const { res, body } = await open(booking);
+    expect(res.status).toHaveBeenCalledWith(status);
+    expect(body).not.toContain('<form');
+  });
+});
+
+test('the button confirms and tells the host', async () => {
+  wireSupabase(makeBooking('Career chat'));
+  const res = makeRes();
+  await confirmReschedule({ params: { id: 'b1' }, query: { token: 'valid-token' } }, res);
+  expect(NotificationEngine.send).toHaveBeenCalledWith(expect.objectContaining({ event: 'BOOKING_RESCHEDULED_VENDOR' }));
+  expect(res._getBody()).toContain('confirmed');
+});
+
+test('GET only shows the page; POST confirms', () => {
+  const src = require('fs').readFileSync(require.resolve('../../routes/bookingRoutes'), 'utf8');
+  expect(src).toMatch(/router\.get\('\/:id\/confirm-reschedule'.*showRescheduleConfirm\)/);
+  expect(src).toMatch(/router\.post\('\/:id\/confirm-reschedule'.*confirmReschedule\)/);
 });
