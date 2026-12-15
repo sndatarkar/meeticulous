@@ -10,8 +10,8 @@ const host = vi.hoisted(() => (i, name) => ({
 }));
 vi.mock('../../services/api', () => ({
   getLeaderboard: vi.fn().mockResolvedValue({ data: {
-    period: '90d', profession: null, city: null, total: 4,
-    hosts: [host(1, 'Asha'), host(2, 'Ravi'), host(3, 'Meera'), { ...host(4, 'Kabir'), badges: [] }],
+    period: '90d', profession: null, city: null, total: 5,
+    hosts: [host(1, 'Asha'), host(2, 'Ravi'), host(3, 'Meera'), { ...host(4, 'Kabir'), badges: [] }, host(5, 'Nisha')],
     filters: { professions: [], cities: [] }, updated_at: '2026-12-11T06:00:00Z',
   } }),
   getMyLeaderboardRank: vi.fn(),
@@ -48,15 +48,32 @@ describe('Leaderboard page', () => {
     expect(document.activeElement).toBe(opener);
   });
 
-  it('profession is clamped on the card (title carries the full text) but shown in full in the sheet', async () => {
+  it('podium cards show only photo, name, level and rank; the sheet still has profession, karma and badges', async () => {
     const { container } = render(<MemoryRouter><Leaderboard /></MemoryRouter>);
     await screen.findByRole('link', { name: 'Asha' });
-    const prof = container.querySelector('.lb-pod--1 .lb-pod__prof');
-    expect(prof.textContent).toBe('Search engine optimisation consultant');
-    expect(prof.getAttribute('title')).toBe('Search engine optimisation consultant');
+    const card = container.querySelector('.lb-pod--1');
+    expect(card.querySelector('.lb-pod__avatar')).toBeTruthy();
+    expect(card.querySelector('.lb-chip').textContent).toBe('Rising');
+    expect(card.querySelector('.lb-pod__step').textContent).toBe('1');
+    expect(card.textContent).not.toMatch(/Search engine|karma|999/);
+    expect(card.querySelector('[aria-label="Badges"], .bdg-med')).toBeNull();
     fireEvent.click(screen.getByRole('link', { name: 'Asha' }));
     const dialog = await screen.findByRole('dialog');
     expect(within(dialog).getByText(/Search engine optimisation consultant/)).toBeTruthy();
+    expect(within(dialog).getByText('999')).toBeTruthy(); // karma
+    expect(within(dialog).getByText('Google connected')).toBeTruthy();
+  });
+
+  it('list rows (#4 and below) are unchanged: profession (clamped, with title), level, badges and karma', async () => {
+    const { container } = render(<MemoryRouter><Leaderboard /></MemoryRouter>);
+    await screen.findByRole('link', { name: 'Kabir' });
+    const row = container.querySelector('.lb-row');
+    const prof = row.querySelector('.lb-clamp2[title]');
+    expect(prof.textContent).toBe('Search engine optimisation consultant');
+    expect(prof.getAttribute('title')).toBe('Search engine optimisation consultant');
+    expect(row.querySelector('.lb-chip').textContent).toBe('Rising');
+    expect(row.textContent).toMatch(/996/);
+    expect(container.querySelectorAll('.lb-row')[1].querySelector('[aria-label="Google connected"]')).toBeTruthy();
   });
 
   it('a host with no badges gets a sheet without a Badges section; the backdrop closes it', async () => {
