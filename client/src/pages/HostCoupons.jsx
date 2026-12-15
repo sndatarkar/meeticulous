@@ -22,12 +22,19 @@ const emptyForm = {
 };
 
 // A coupon's live state at a glance — matches couponService.validate's checks.
+// Expired comes first: an ended code can't be switched back on, so "paused" misleads.
+const isEnded = (c) => !!c.expires_at && new Date(c.expires_at).getTime() < Date.now();
 const couponState = (c) => {
+  if (isEnded(c)) return { label: "Expired", tone: "danger" };
   if (!c.active) return { label: "Inactive", tone: "neutral" };
-  if (c.expires_at && new Date(c.expires_at).getTime() < Date.now()) return { label: "Expired", tone: "danger" };
   if (c.max_redemptions != null && c.times_redeemed >= c.max_redemptions) return { label: "Used up", tone: "danger" };
   return { label: "Active", tone: "success" };
 };
+
+// Discount dates are Indian calendar days, whatever timezone the browser is in.
+const todayIST = () => new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
+// "Expires on 20 Dec" runs to the end of 20 Dec. Midnight UTC would end it at 5:30am that day.
+const endOfDayIST = (day) => new Date(`${day}T23:59:59+05:30`).toISOString();
 
 const describe = (c) =>
   c.discount_type === "percent" ? `${c.discount_value}% off` : `₹${c.discount_value} off`;
@@ -67,13 +74,14 @@ export default function HostCoupons() {
 
   const submit = async (e) => {
     e.preventDefault();
+    if (form.expires_at && form.expires_at < todayIST()) { toast.error("The end date can't be in the past"); return; }
     const payload = {
       code: form.code.trim(),
       discount_type: form.discount_type,
       discount_value: Number(form.discount_value),
       ...(form.min_amount !== "" ? { min_amount: Number(form.min_amount) } : {}),
       ...(form.max_redemptions !== "" ? { max_redemptions: Number(form.max_redemptions) } : {}),
-      ...(form.expires_at ? { expires_at: new Date(form.expires_at).toISOString() } : {}),
+      ...(form.expires_at ? { expires_at: endOfDayIST(form.expires_at) } : {}),
     };
     setSaving(true);
     try {
@@ -161,8 +169,8 @@ export default function HostCoupons() {
               <FormField label="Max redemptions" htmlFor="c-max" hint="Optional — blank = unlimited">
                 <Input id="c-max" type="number" min="1" value={form.max_redemptions} onChange={set("max_redemptions")} placeholder="∞" />
               </FormField>
-              <FormField label="Expires on" htmlFor="c-exp" hint="Optional">
-                <Input id="c-exp" type="date" value={form.expires_at} onChange={set("expires_at")} />
+              <FormField label="Expires on" htmlFor="c-exp" hint="Optional. The code works until the end of this day.">
+                <Input id="c-exp" type="date" min={todayIST()} value={form.expires_at} onChange={set("expires_at")} />
               </FormField>
             </div>
   );
@@ -173,7 +181,7 @@ export default function HostCoupons() {
       const used = Number(c.times_redeemed) || 0;
       const cap = c.max_redemptions != null ? ` of ${c.max_redemptions}` : "";
       const ends = c.expires_at
-        ? `${new Date(c.expires_at).getTime() < Date.now() ? "Ended" : "Ends"} ${new Date(c.expires_at).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}`
+        ? `${isEnded(c) ? "Ended" : "Ends"} ${new Date(c.expires_at).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}`
         : "No end date";
       return `${used}${cap} used · ${ends}`;
     };
@@ -198,11 +206,11 @@ export default function HostCoupons() {
                 <KeptRow key={c.id}
                   thumb={<RowThumb glyph="%" />}
                   title={c.code}
-                  detail={`${st.label === "Active" || st.label === "Inactive" ? "" : `${st.label} · `}${usage(c)}`}
+                  detail={`${st.label === "Used up" ? `${st.label} · ` : ""}${usage(c)}`}
                   price={describe(c)} note={c.min_amount > 0 ? `on bookings over ₹${Math.round(c.min_amount)}` : null}
                   trailing={(
                     <>
-                      <RowSwitch checked={!!c.active} onChange={() => toggle(c)} word={c.active ? "Active" : "Paused"}
+                      <RowSwitch checked={!!c.active && !isEnded(c)} busy={isEnded(c)} onChange={() => toggle(c)} word={isEnded(c) ? "Expired" : c.active ? "Active" : "Paused"}
                         label={`${c.active ? "Pause" : "Turn on"} ${c.code}`} />
                       <IconAction danger label={`Delete ${c.code}`} onClick={() => setConfirmDel(c)} />
                     </>
@@ -293,7 +301,7 @@ export default function HostCoupons() {
                     {c.expires_at && ` · expires ${new Date(c.expires_at).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}`}
                   </div>
                 </div>
-                <button
+                {!isEnded(c) && <button
                   type="button"
                   onClick={() => toggle(c)}
                   className={cn(
@@ -302,7 +310,7 @@ export default function HostCoupons() {
                   )}
                 >
                   {c.active ? "Deactivate" : "Activate"}
-                </button>
+                </button>}
                 <button
                   type="button"
                   onClick={() => setConfirmDel(c)}
