@@ -56,7 +56,7 @@ async function reportMissingMeetLink({ bookingId, host, reason }) {
         `Host: ${host?.name || ''} (${host?.email || host?.id || 'unknown'})`,
         `Reason: ${reason}`,
         TOKEN_REASONS.has(reason)
-          ? 'The host must reconnect Google Calendar (Dashboard → Profile). Send the guest a meeting link manually.'
+          ? 'The host must reconnect Google Calendar (Dashboard → Availability). Send the guest a meeting link manually.'
           : 'Google call failed — check Render logs; send the guest a meeting link manually.',
       ],
       key: `meet_missing:${bookingId || host?.id}`,

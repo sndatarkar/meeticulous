@@ -357,6 +357,7 @@ const ServiceBooking = ({ prefill = null, onConfirmed = null, onHostLoaded = nul
   const [confirmation, setConfirmation] = useState(null);
   const [paymentLoading, setPaymentLoading] = useState(false);
   const utm = useUtm(); // first-touch ad attribution → carried into the paid conversion event
+  const [slotsDate, setSlotsDate] = useState(null); // the selectedDate the loaded slots belong to
   const [slotsLoading, setSlotsLoading] = useState(false); // skeleton while slots fetch
   const [finalizing, setFinalizing] = useState(false);     // labour-illusion screen
   const [finalizeMsg, setFinalizeMsg] = useState("");
@@ -492,6 +493,7 @@ const ServiceBooking = ({ prefill = null, onConfirmed = null, onHostLoaded = nul
     setServerSlots(null);
     setCalendarUnverified(false);
     setSlotsLoading(true);
+    setSlotsDate(null);
     let cancelled = false;
     const tasks = [];
     if (service?.id) {
@@ -510,7 +512,11 @@ const ServiceBooking = ({ prefill = null, onConfirmed = null, onHostLoaded = nul
         .then(({ data }) => { if (!cancelled) setBookedSlots(data || []); })
         .catch(() => { if (!cancelled) setBookedSlots([]); }),
     );
-    Promise.allSettled(tasks).then(() => { if (!cancelled) setSlotsLoading(false); });
+    Promise.allSettled(tasks).then(() => {
+      if (cancelled) return;
+      setSlotsLoading(false);
+      setSlotsDate(d);
+    });
     return () => { cancelled = true; };
   }, [selectedDate, host, service]);
 
@@ -639,14 +645,14 @@ const ServiceBooking = ({ prefill = null, onConfirmed = null, onHostLoaded = nul
   // still re-checks availability and price when the booking is made.
   const [searchParams] = useSearchParams();
   const slotParam = searchParams.get("slot");
-  const deepSlotRef = useRef(null); // { time, sawLoading } while a deep link is pending
+  const deepSlotRef = useRef(null); // { time, done } while a deep link is pending
   useEffect(() => {
     if (!slotParam || !host || !availability || deepSlotRef.current) return;
     const p = slotPartsInTz(slotParam, availability.timezone || "Asia/Kolkata");
     if (!p) return;
     const target = new Date(p.year, p.month, p.day);
     if (target < today) return; // a past slot: ignore, normal flow
-    deepSlotRef.current = { time: p.time, sawLoading: false };
+    deepSlotRef.current = { time: p.time };
     autoPickedRef.current = true;  // don't let the first-open-day auto-pick override it
     autoModeRef.current = false;   // nor the skip-empty-days walk
     setCalMonth(p.month);
@@ -656,10 +662,9 @@ const ServiceBooking = ({ prefill = null, onConfirmed = null, onHostLoaded = nul
   useEffect(() => {
     const pending = deepSlotRef.current;
     if (!pending || pending.done || !selectedDate) return;
-    // Wait for THIS day's slot fetch to start and finish (the first render after the
-    // date is set still shows the previous loading state).
-    if (slotsLoading) { pending.sawLoading = true; return; }
-    if (!pending.sawLoading) return;
+    // Wait until THIS day's slots have loaded. Don't wait to see slotsLoading turn true
+    // first: React can batch its start and finish into one render, and we'd wait forever.
+    if (slotsLoading || slotsDate !== selectedDate) return;
     pending.done = true;
     const slots = serverSlots ?? getTimeSlots();
     if (slots.includes(pending.time)) {
@@ -672,7 +677,7 @@ const ServiceBooking = ({ prefill = null, onConfirmed = null, onHostLoaded = nul
     } else {
       toast("That slot isn't open any more — here are the other times that day.");
     }
-  }, [slotsLoading, serverSlots, selectedDate]);
+  }, [slotsLoading, slotsDate, serverSlots, selectedDate]);
 
   // Auto-pick the first schedule-selectable day (today onward) once the service
   // loads, so the guest lands on open times without clicking. Current real month

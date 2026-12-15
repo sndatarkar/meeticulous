@@ -6,6 +6,7 @@ import { useLayoutEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { Star, Check, Link2, Share2, Play, ListVideo, FolderOpen, ArrowRight } from 'lucide-react';
+import StickyBuyBar from '../common/StickyBuyBar';
 
 export const priceLabel = (price) => (Number(price) > 0 ? `₹${Number(price).toLocaleString('en-IN')}` : 'Free');
 // Price, then the host's optional compare price struck through and "₹X off" (rupees, never %).
@@ -187,20 +188,30 @@ export default function CourseBuyCard({
   );
 }
 
-// Mobile bottom bar (< lg): price + Enroll, hidden while the inline card is on screen.
-export function CourseMobileBar({ course, hidden, onEnroll }) {
+// Mobile bottom bar (< lg): the shared StickyBuyBar. Mirrors the card's own CTA —
+// price + Enroll for a visitor; Start watching / Open the course folder once owned —
+// and is hidden by the page while that CTA is on screen.
+export function CourseMobileBar({ course, hidden, onEnroll, content = null, online = false, onWatch }) {
   const free = !(Number(course.price) > 0);
+  const tab = hidden ? -1 : undefined;
+  if (content) {
+    const access = safeUrl(content.access_url);
+    if (online && !access) return null; // the card has no button either, only a note
+    return (
+      <StickyBuyBar figure="You own this" hidden={hidden} label="Your course">
+        {online ? (
+          <a href={access} target="_blank" rel="noopener noreferrer" tabIndex={tab} className="mt-btn">Open the course folder</a>
+        ) : (
+          <button type="button" onClick={onWatch} tabIndex={tab} className="mt-btn">Start watching</button>
+        )}
+      </StickyBuyBar>
+    );
+  }
   return (
-    <div
-      aria-hidden={hidden || undefined}
-      className={`sd-floating-bar${hidden ? ' is-hidden' : ''} lg:hidden fixed bottom-0 inset-x-0 z-40 flex items-center gap-3 border-t border-[color:var(--border-1)] bg-[color:var(--bg-surface)] px-4 py-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))]`}
-    >
-      <div className="min-w-0 flex-1">
-        <CoursePrice course={course} className="text-xl leading-none text-ink" />
-      </div>
-      <button type="button" onClick={onEnroll} tabIndex={hidden ? -1 : undefined} className="mt-btn flex-shrink-0">
+    <StickyBuyBar figure={priceLabel(course.price)} note="Pay once, rewatch any time" hidden={hidden}>
+      <button type="button" onClick={onEnroll} tabIndex={tab} className="mt-btn">
         {free ? 'Get it free' : 'Enroll now'}
       </button>
-    </div>
+    </StickyBuyBar>
   );
 }

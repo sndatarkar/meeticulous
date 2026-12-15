@@ -58,7 +58,7 @@ Apply on the Meeticulous DB (`spquowzrefozmrzoszkf`).
 
 | Flag | Where | Flip after |
 |------|-------|-----------|
-| `COMMUNITY_REPLY_GATE_ENABLED=true` | Render env (`meeticulous-api`) | the dry-run `server/scripts/tithiReplyDryRun.js` looks right |
+| `COMMUNITY_REPLY_GATE_ENABLED` | Render env (`meeticulous-api`) | ON by default since the Dec 2026 fix (unset = on); set `false` only to go back to legacy reply-to-all |
 | `bot_tool_loop` | feature_flags (admin) | Step 1 eval passes + a manual spot-check |
 | `tithi_proactive` | feature_flags (admin) | you've decided it won't double up with the email/WhatsApp `activation_nudges` (they cover KYC/service/payout too — keep one channel per blocker, or stagger) |
 | `bot_institutional_memory` | feature_flags (admin) | `bot_tool_loop` is live **and** the community has a few answered questions worth reusing |

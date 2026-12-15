@@ -254,10 +254,12 @@ describe('publishReleaseNote gating', () => {
   });
 });
 
-describe('replyToPost (first responder)', () => {
+describe('replyToPost (first responder, legacy: gate explicitly off)', () => {
   const POST = { id: 'post-1', author_id: 'member-1', body: 'how do payouts work?', slug: 'p-slug', status: 'visible' };
 
+  afterEach(() => { delete process.env.COMMUNITY_REPLY_GATE_ENABLED; });
   beforeEach(() => {
+    process.env.COMMUNITY_REPLY_GATE_ENABLED = 'false';
     store.countCommentsByAuthorOnPost.mockResolvedValue(0);
     store.getProfile.mockResolvedValue({ id: 'member-1', is_host: true, name: 'Asha' });
     store.insertComment.mockResolvedValue({ id: 'comment-1' });
@@ -351,6 +353,37 @@ describe('replyToPost — relevance gate (COMMUNITY_REPLY_GATE_ENABLED)', () => 
     const [row] = store.insertComment.mock.calls[0];
     expect(row.body).toMatch(/pulling in the team/i);
     expect(row.body).toContain('@team');
+    expect(escalationService.recordAndNotify).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('replyToPost — gate is ON by default (the CHAT-000000 flood)', () => {
+  // A plain community intro, the kind that was landing in the human support queue.
+  const INTRO = { id: 'p-intro', author_id: 'member-5', body: 'Hello everyone! Every day is a new opportunity to learn something new.', slug: 'hello-abc', status: 'visible', comment_count: 0 };
+
+  beforeEach(() => {
+    delete process.env.COMMUNITY_REPLY_GATE_ENABLED; // unset, as on Render today
+    store.countCommentsByAuthorOnPost.mockResolvedValue(0);
+    store.getProfile.mockResolvedValue({ id: 'member-5', is_host: true });
+    store.insertComment.mockResolvedValue({ id: 'c-x' });
+    botService.askBot.mockResolvedValue({ answer: '', escalate: true, escalateReason: 'no_match' });
+  });
+  afterEach(() => { delete process.env.COMMUNITY_REPLY_GATE_ENABLED; });
+
+  test('flag unset -> gate runs; a non-question post stays silent and is NOT handed to support', async () => {
+    replyGate.decide.mockResolvedValue({ act: false, route: 'not_for_us', reason: 'not_for_us' });
+    expect(await tithi.replyToPost({ post: INTRO })).toEqual({ skipped: 'gate', reason: 'not_for_us' });
+    expect(replyGate.decide).toHaveBeenCalledWith({ body: INTRO.body });
+    expect(botService.askBot).not.toHaveBeenCalled();
+    expect(store.insertComment).not.toHaveBeenCalled();
+    expect(escalationService.recordAndNotify).not.toHaveBeenCalled();
+  });
+
+  test('flag explicitly "false" -> legacy path (the documented off switch still works)', async () => {
+    process.env.COMMUNITY_REPLY_GATE_ENABLED = 'false';
+    const res = await tithi.replyToPost({ post: INTRO });
+    expect(replyGate.decide).not.toHaveBeenCalled();
+    expect(res).toMatchObject({ replied: true, escalated: true });
     expect(escalationService.recordAndNotify).toHaveBeenCalledTimes(1);
   });
 });
