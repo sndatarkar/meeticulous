@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { getFoundingSpots } from '../services/api';
 
 // "X of 100 founding spots left" — one fetch per page load, shared by every
-// caller. Resolves to null on error or once the offer is closed, so callers just
+// caller. undefined while loading, then null on error or once the offer is closed, so callers just
 // render nothing (never a wrong number).
 let _promise = null;
 const load = () => {
@@ -16,7 +16,7 @@ const load = () => {
 };
 
 export default function useFoundingSpots() {
-  const [status, setStatus] = useState(null);
+  const [status, setStatus] = useState();
   useEffect(() => {
     let live = true;
     load().then((s) => { if (live) setStatus(s); });
