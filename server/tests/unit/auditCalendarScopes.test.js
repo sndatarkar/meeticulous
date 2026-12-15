@@ -69,3 +69,11 @@ test('--apply flips a token_error host, guarded by connected=true', async () => 
   expect(u.update.mock.calls[0][0]).toMatchObject({ google_calendar_connected: false, calendar_skipped: false });
   expect(u.eq).toHaveBeenCalledWith('google_calendar_connected', true);
 });
+
+test('--apply is refused on a local server (its key makes healthy hosts look broken)', async () => {
+  const prev = process.env.NODE_ENV;
+  process.env.NODE_ENV = 'development';
+  try {
+    await expect(require('../../scripts/auditCalendarScopes').main(['node', 's', '--apply'])).rejects.toThrow(/refused/);
+  } finally { process.env.NODE_ENV = prev; }
+});
