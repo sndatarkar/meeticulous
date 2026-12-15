@@ -8,6 +8,7 @@ const {
   oauth2Client,
   hasCalendarScopes,
 } = require("../config/google");
+const { googleWritesAllowed } = require("../config/googleWriteGuard");
 const { google } = require("googleapis");
 const jwt = require("jsonwebtoken");
 const crypto = require("crypto");
@@ -591,6 +592,20 @@ const attachGoogleToProfile = async (profileId, tokens, googleUser, { calendarOk
     if (!alreadyConnected) await seedAvailabilityTimezone(profileId, () => null, seedTz);
     return;
   }
+  // Local server on the live DB: its encryption key differs from production's, so
+  // a token saved here is unreadable there. Sign-in carries on; the calendar
+  // connection (tokens + connected flag) is left exactly as it was.
+  if (!googleWritesAllowed()) {
+    console.warn("Google Calendar connection NOT saved: local server. Connect on the live site, or set ALLOW_LOCAL_GOOGLE_WRITES=true to test.");
+    if (identity) {
+      const { error } = await supabaseAdmin
+        .from("profiles").update({ google_id: googleUser.id || null }).eq("id", profileId);
+      if (error) console.error("google_id write (non-fatal):", error.message);
+    }
+    await seedAvailabilityTimezone(
+      profileId, () => getCalendarTimezone(tokens.access_token, tokens.refresh_token), seedTz);
+    return { hasRefresh: false, blocked: true };
+  }
   // Tokens are encrypted at rest (AES-256-GCM). Reads decrypt at point of use
   // in availabilityService + bookingController.
   const encAccess = encryptToken(tokens.access_token);
@@ -867,7 +882,7 @@ const googleCallback = async (req, res) => {
         // (account had granted before, so Google skipped consent). Bounce through
         // the consent screen ONCE (fc) to get one — otherwise the host looks
         // connected but no booking ever gets a calendar event or Meet link.
-        if (calendarOk && attached && !attached.hasRefresh && !statePayload?.fc) {
+        if (calendarOk && attached && !attached.hasRefresh && !attached.blocked && !statePayload?.fc) {
           const { iat, exp, ...rest } = statePayload || {}; // eslint-disable-line no-unused-vars
           const retryState = jwt.sign(
             { ...rest, fc: 1, ...(newFlag !== "0" ? { nf: newFlag } : {}) },
@@ -931,7 +946,9 @@ const googleCallback = async (req, res) => {
     if (!calendarOk) trackServer(targetId, "calendar_scope_denied", { source: ret && ret !== "/dashboard" ? "onboarding" : "dashboard" }, { req });
     // This flow forces consent, so a missing refresh token is rare — but never
     // tell the host "connected" when no booking could actually use the calendar.
-    const outcome = !calendarOk ? "denied" : (attached && !attached.hasRefresh ? "error&reason=no_refresh_token" : "connected");
+    const outcome = !calendarOk ? "denied"
+      : attached?.blocked ? "error&reason=local_server"
+      : (attached && !attached.hasRefresh ? "error&reason=no_refresh_token" : "connected");
     res.redirect(`${clientUrl}${ret || "/dashboard"}?google=${outcome}`);
   } catch (error) {
     console.error("google callback error:", error.message);
