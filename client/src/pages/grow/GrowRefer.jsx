@@ -74,7 +74,7 @@ export default function GrowRefer() {
         </div>
       </div>
 
-      <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-start lg:gap-6">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-start lg:gap-6">
         <section aria-labelledby="rf-link" className={cn(card, 'pb-5 sm:pb-6')}>
           <CardHead id="rf-link" title="Your invite link" />
           <div className="px-5 sm:px-6">

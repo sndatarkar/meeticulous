@@ -304,6 +304,18 @@ describe('HostProfile — tabs', () => {
     expect(screen.queryByRole('tab', { name: 'Membership' })).toBeNull();
   });
 
+  test('section tabs stay hidden until every section has answered, then show together', async () => {
+    let answer;
+    getHostProducts.mockResolvedValue({ data: [{ id: 'p1', title: 'Meal plan PDF', price: 299, type: 'pdf' }] });
+    getHostCourses.mockReturnValue(new Promise((r) => { answer = r; }));
+    renderTab('/jane-vendor');
+    const products = await screen.findByRole('tab', { name: 'Products' });
+    expect(products.className).toContain('invisible');
+    answer({ data: [{ id: 'c1', title: 'Breathwork 101', slug: 'breath', price: 0, lesson_count: 3 }] });
+    await screen.findByRole('tab', { name: 'Courses' });
+    await waitFor(() => screen.getAllByRole('tab').forEach((t) => expect(t.className).not.toContain('invisible')));
+  });
+
   test('products tab lists products and counts them in the card', async () => {
     getHostProducts.mockResolvedValue({ data: [{ id: 'p1', title: 'Meal plan PDF', price: 299, type: 'pdf' }] });
     renderTab('/jane-vendor/products');
@@ -439,7 +451,8 @@ describe('HostProfile — elevation features', () => {
     expect(document.querySelector('.hp-mobile-intro')).toBeNull();
     const profileBtn = screen.getByRole('link', { name: /^sign in$/i });
     expect(profileBtn.getAttribute('href')).toBe('/login');
-    const dockBtn = screen.getByRole('button', { name: /start your own page on meeticulous/i });
+    // By label, not role: jsdom puts the footer at top 0, where the dock rightly steps aside.
+    const dockBtn = screen.getByLabelText(/start your own page on meeticulous/i);
     fireEvent.click(dockBtn);
     expect(screen.getByRole('dialog', { name: /start your own meeticulous page/i })).toBeTruthy();
     unmount();
@@ -448,7 +461,7 @@ describe('HostProfile — elevation features', () => {
     getHostProfile.mockResolvedValue({ data: { host: { ...HOST, show_branding: false }, services: SERVICES, availability: null } });
     renderProfile();
     await waitFor(() => screen.getAllByText('Jane Vendor'));
-    expect(screen.queryByRole('button', { name: /start your own page on meeticulous/i })).toBeNull();
+    expect(screen.queryByLabelText(/start your own page on meeticulous/i)).toBeNull();
   });
 
   test('renders Also from [FirstName] shelf only for offerings host has, and keeps one H1 per tab', async () => {
