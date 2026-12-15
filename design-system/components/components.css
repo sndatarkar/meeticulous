@@ -401,7 +401,8 @@ a.mt-identity__name:hover{color:var(--fg-brand);text-decoration:underline}
      the client, so padding there would sit inside the first screen and do nothing. */
   #root:has(.mt-buybar){padding-bottom:calc(70px + env(safe-area-inset-bottom,0px))}
 }
-.mt-buybar__price{margin:0;min-width:0;display:flex;align-items:baseline;flex-wrap:wrap;column-gap:var(--space-2);line-height:1.25;color:var(--fg-1)}
+/* Price on line 1, the qualifier stacked under it as its own muted line (no separator), so a long qualifier never wraps mid-row. */
+.mt-buybar__price{margin:0;min-width:0;display:flex;flex-direction:column;align-items:flex-start;row-gap:var(--space-1);line-height:1.25;color:var(--fg-1)}
 .mt-buybar__figure{font:var(--weight-black) 18px/1.1 var(--font-display);letter-spacing:-.01em;white-space:nowrap}
 .mt-buybar__note{font-size:var(--text-caption);color:var(--fg-3)}
 .mt-buybar>:last-child{flex-shrink:0}
