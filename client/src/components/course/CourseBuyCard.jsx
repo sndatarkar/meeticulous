@@ -6,6 +6,7 @@ import { useLayoutEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { Star, Check, Link2, Share2, Play, ListVideo, FolderOpen, ArrowRight } from 'lucide-react';
+import StickyBuyBar from '../common/StickyBuyBar';
 
 export const priceLabel = (price) => (Number(price) > 0 ? `₹${Number(price).toLocaleString('en-IN')}` : 'Free');
 // Price, then the host's optional compare price struck through and "₹X off" (rupees, never %).
@@ -24,10 +25,19 @@ export function CoursePrice({ course, className = '' }) {
     </div>
   );
 }
+// A course shows a star score only once enough learners have rated it: one or two
+// ratings swing the average too far to be useful. No ratings feed exists for courses
+// yet, so today this is always null and nothing numeric renders ("0.0/5" read as a bad score).
+export const MIN_COURSE_RATINGS = 3;
+export const courseRating = (course = {}) => {
+  const avg = Number(course.avg_rating);
+  const count = Number(course.rating_count ?? course.review_count);
+  return avg > 0 && count >= MIN_COURSE_RATINGS ? { avg, count } : null;
+};
 const safeUrl = (u) => (/^https?:\/\//i.test(String(u || '')) ? u : null);
 
 const TRUST = {
-  watch: ['Watch on phone or laptop, at your pace', 'Yours for as long as it is on Meeticulous', 'Instant access after payment'],
+  watch: ['Watch on phone or laptop, at your pace', 'Pay once, rewatch any time', 'Instant access after payment'],
   online: ['Folder shared to your Google account', 'Open it any time from Your courses', 'Host notes and updates in one place'],
 };
 
@@ -43,7 +53,7 @@ const copyLink = (url) => {
 };
 
 export default function CourseBuyCard({
-  course, online, parts, previewLesson, onPreview, onEnroll, onWatch,
+  course, online, parts, rating = null, previewLesson, onPreview, onEnroll, onWatch,
   content = null, isHost = false, shareUrl, compact = false, motionOK = true,
   end = false, // end-of-page mobile variant: title + endMeta up top, price + CTA pinned to the bottom, no secondary preview button / policy note
   endMeta = null, // host / rating / updated / parts block, end variant only
@@ -124,15 +134,22 @@ export default function CourseBuyCard({
         <div className="sd-booking-thumb">
           {course.thumbnail_url
             ? <img src={course.thumbnail_url} alt={`${course.title} cover`} className="sd-booking-thumb-img" />
-            : <div className="cd-cover-ph" />}
+            : (
+              // No cover uploaded: the brand loop pattern + camera-calendar mark + the
+              // course title, so the card never reads as an empty maroon block.
+              <div className="cd-cover-ph" data-testid="cd-cover-fallback">
+                <img src="/brand/ds/04-illustrations/mt-camcal-white.svg" alt="" aria-hidden="true" className="cd-cover-ph-mark" />
+                <span className={`cd-cover-ph-title${previewLesson && !owned ? ' is-under-preview' : ''}`} aria-hidden="true">{course.title}</span>
+              </div>
+            )}
           <div className="sd-booking-thumb-pills">
             <span className="sd-thumb-duration-pill">
               {online ? <FolderOpen size={13} aria-hidden="true" /> : <ListVideo size={13} aria-hidden="true" />}
               <span>{parts}</span>
             </span>
-            {end && (
-              <span className="sd-thumb-duration-pill" aria-label="Rated 0.0 out of 5, no ratings yet">
-                <Star size={13} aria-hidden="true" /><span>0.0/5</span>
+            {end && rating && (
+              <span className="sd-thumb-duration-pill" aria-label={`Rated ${rating.avg.toFixed(1)} out of 5 from ${rating.count} ratings`}>
+                <Star size={13} aria-hidden="true" /><span>{rating.avg.toFixed(1)}/5</span>
               </span>
             )}
           </div>
@@ -171,20 +188,30 @@ export default function CourseBuyCard({
   );
 }
 
-// Mobile bottom bar (< lg): price + Enroll, hidden while the inline card is on screen.
-export function CourseMobileBar({ course, hidden, onEnroll }) {
+// Mobile bottom bar (< lg): the shared StickyBuyBar. Mirrors the card's own CTA —
+// price + Enroll for a visitor; Start watching / Open the course folder once owned —
+// and is hidden by the page while that CTA is on screen.
+export function CourseMobileBar({ course, hidden, onEnroll, content = null, online = false, onWatch }) {
   const free = !(Number(course.price) > 0);
+  const tab = hidden ? -1 : undefined;
+  if (content) {
+    const access = safeUrl(content.access_url);
+    if (online && !access) return null; // the card has no button either, only a note
+    return (
+      <StickyBuyBar figure="You own this" hidden={hidden} label="Your course">
+        {online ? (
+          <a href={access} target="_blank" rel="noopener noreferrer" tabIndex={tab} className="mt-btn">Open the course folder</a>
+        ) : (
+          <button type="button" onClick={onWatch} tabIndex={tab} className="mt-btn">Start watching</button>
+        )}
+      </StickyBuyBar>
+    );
+  }
   return (
-    <div
-      aria-hidden={hidden || undefined}
-      className={`sd-floating-bar${hidden ? ' is-hidden' : ''} lg:hidden fixed bottom-0 inset-x-0 z-40 flex items-center gap-3 border-t border-[color:var(--border-1)] bg-[color:var(--bg-surface)] px-4 py-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))]`}
-    >
-      <div className="min-w-0 flex-1">
-        <CoursePrice course={course} className="text-xl leading-none text-ink" />
-      </div>
-      <button type="button" onClick={onEnroll} tabIndex={hidden ? -1 : undefined} className="mt-btn flex-shrink-0">
+    <StickyBuyBar figure={priceLabel(course.price)} note="Pay once, rewatch any time" hidden={hidden}>
+      <button type="button" onClick={onEnroll} tabIndex={tab} className="mt-btn">
         {free ? 'Get it free' : 'Enroll now'}
       </button>
-    </div>
+    </StickyBuyBar>
   );
 }

@@ -43,9 +43,13 @@ function sameAsFrom(row = {}) {
 function profileFaqs(host = {}, services = []) {
   const name = clean(host.name) || 'this host';
   const priced = (services || []).map((s) => Number(s && s.price)).filter((p) => p > 0);
+  // Every listed service is free (none "price on request"): never tell the guest to pay.
+  const allFree = !!(services && services.length) && services.every((s) => !(s && s.price_on_request) && !(Number(s && s.price) > 0));
   const faqs = [{
     q: `How do I book ${name}?`,
-    a: `Pick a service on ${name}'s page, choose a time that suits you and pay securely online. Your booking is confirmed instantly and you get reminders before the session.`,
+    a: allFree
+      ? `Pick a service on ${name}'s page and choose a time that suits you. It is free to book, your booking is confirmed instantly and you get reminders before the session.`
+      : `Pick a service on ${name}'s page, choose a time that suits you and pay securely online. Your booking is confirmed instantly and you get reminders before the session.`,
   }];
   if (services && services.length) {
     faqs.push(priced.length ? {
@@ -63,10 +67,12 @@ function profileFaqs(host = {}, services = []) {
       a: `${name} is ${an(role)} ${clean(role)}${host.location ? ` based in ${clean(host.location)}` : ''} taking bookings on Meeticulous.`,
     });
   }
-  faqs.push({
-    q: 'Is payment secure?',
-    a: 'Yes — payments are processed securely online and you receive booking confirmation and reminders automatically.',
-  });
+  if (!allFree) {
+    faqs.push({
+      q: 'Is payment secure?',
+      a: 'Yes — payments are processed securely online and you receive booking confirmation and reminders automatically.',
+    });
+  }
   return faqs;
 }
 
@@ -81,12 +87,14 @@ function serviceFaqs(service = {}, vendor = {}) {
 
   const name = clean(service.title) || 'this service';
   const provider = clean(vendor.name);
+  const price = Number(service.price);
+  // A free service never asks the guest to pay. MIRRORS client serviceFaqs.
+  const free = !service.price_on_request && service.price != null && service.price !== '' && price === 0;
   const faqs = [{
     q: `How do I book ${name}?`,
-    a: `Choose a time that suits you on this page and pay securely online.${provider ? ` Your session with ${provider} is confirmed instantly,` : ` Your booking is confirmed instantly,`} with reminders before it starts.`,
+    a: `${free ? 'Choose a time that suits you on this page. It is free to book.' : 'Choose a time that suits you on this page and pay securely online.'}${provider ? ` Your session with ${provider} is confirmed instantly,` : ` Your booking is confirmed instantly,`} with reminders before it starts.`,
   }];
 
-  const price = Number(service.price);
   if (price > 0) {
     faqs.push({ q: `How much does ${name} cost?`, a: `${name} costs ₹${price.toLocaleString('en-IN')}, paid securely online when you book.` });
   } else if (service.price === 0) {
@@ -99,10 +107,12 @@ function serviceFaqs(service = {}, vendor = {}) {
   if (inc.length) {
     faqs.push({ q: `What's included in ${name}?`, a: `${name} includes: ${inc.join(', ')}.` });
   }
-  faqs.push({
-    q: `Is payment secure?`,
-    a: `Yes — payments are processed securely online and you receive booking confirmation and reminders automatically.`,
-  });
+  if (!free) {
+    faqs.push({
+      q: `Is payment secure?`,
+      a: `Yes — payments are processed securely online and you receive booking confirmation and reminders automatically.`,
+    });
+  }
   return faqs;
 }
 

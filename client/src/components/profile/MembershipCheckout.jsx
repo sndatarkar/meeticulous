@@ -252,7 +252,7 @@ export default function MembershipCheckout({ host, data, tier, tierSlug, onReloa
                 {me && <p className="mp-note">Signed in as {me.name || me.phone || me.email}</p>}
               </div>
               <button type="button" disabled={busy} onClick={pay} className="mp-btn mp-btn--block mp-btn--l">
-                {busy ? 'Opening…' : 'Subscribe It'}
+                {busy ? 'Opening…' : view.free ? 'Join free' : 'Subscribe'}
               </button>
               {!view.free && (
                 <p className="mp-trust flex items-center justify-center gap-2">

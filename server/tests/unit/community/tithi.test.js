@@ -88,6 +88,26 @@ describe('[[SKIP]] — model declines a not-live change instead of posting the h
   });
 });
 
+describe('writeReleaseNote logs why it wrote nothing', () => {
+  test('no API key -> null plus a no_api_key log line', async () => {
+    const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
+    const note = await tithi.writeReleaseNote(PR, 'feature', 'December', null);
+    expect(note).toBeNull();
+    expect(warn).toHaveBeenCalledWith('[tithi] release note not written', expect.objectContaining({ pr: 412, reason: 'no_api_key' }));
+    warn.mockRestore();
+  });
+
+  test('empty model reply -> null plus an empty_reply log line', async () => {
+    mockAiConfigured = true;
+    mockAiResponse = '';
+    const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
+    const note = await tithi.writeReleaseNote(PR, 'feature', 'December', null);
+    expect(note).toBeNull();
+    expect(warn).toHaveBeenCalledWith('[tithi] release note not written', expect.objectContaining({ reason: 'empty_reply' }));
+    warn.mockRestore();
+  });
+});
+
 describe('pure helpers', () => {
   test('kindFromPrefix maps conventional prefixes', () => {
     expect(tithi.kindFromPrefix('feat: x')).toBe('feature');

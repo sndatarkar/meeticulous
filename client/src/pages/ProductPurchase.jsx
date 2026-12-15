@@ -1,5 +1,5 @@
 import { useState, useEffect, useLayoutEffect, useRef } from "react";
-import { ArrowLeft, ArrowRight, ChevronDown, Download, FileText, Package, ShieldCheck, ShoppingBag, Tag, UserRound } from "lucide-react";
+import { ArrowLeft, ArrowRight, ChevronDown, Download, FileText, MessageCircle, Package, ShieldCheck, ShoppingBag, Tag, UserRound } from "lucide-react";
 import { useParams, useSearchParams, useLocation, Link, Navigate } from "react-router-dom";
 import {
   getProductPublic,
@@ -26,6 +26,7 @@ import { catalogFaqs, updatedLabel } from "../utils/profileFaqs";
 import RenamedHostRedirect from "../components/common/RenamedHostRedirect";
 import { SlotPulse } from "../components/loaders/MeeticulousLoader";
 import toast from "react-hot-toast";
+import StickyBuyBar, { useAnyInView } from "../components/common/StickyBuyBar";
 
 const TYPE_LABELS = {
   pdf: "PDF",
@@ -62,6 +63,9 @@ const PRODUCT_SECTIONS = [
 
 // Only treat http(s) URLs as navigable. Anything else (javascript:, data:, …)
 // is rejected so a malicious stored URL can't be opened as a link.
+// The buy CTA's look, shared by the purchase card and the mobile bottom bar (host accent).
+const BUY_CTA_CLASS = "inline-flex min-h-11 items-center justify-center rounded-full bg-[var(--profile-accent)] px-5 text-sm font-medium text-[color:var(--profile-accent-text)] hover:brightness-95 hover:text-[color:var(--profile-accent-text)] hover:no-underline";
+
 const safeUrl = (url) =>
   /^https?:\/\//i.test(String(url || "")) ? url : null;
 
@@ -117,6 +121,9 @@ const ProductPurchase = ({ checkoutPage = false }) => {
   const [gstin, setGstin] = useState("");
   const [buyerAddress, setBuyerAddress] = useState({});
   const [otp, setOtp] = useState("");
+  // Verify-step error, shown inline under the code box (a toast here landed on
+  // top of the Verify button on phones).
+  const [otpError, setOtpError] = useState("");
   const [order, setOrder] = useState(null); // Razorpay order, created at the OTP step (paid)
   const utm = useUtm(); // first-touch ad attribution → carried into the paid conversion event
   const [otpSending, setOtpSending] = useState(false);
@@ -160,6 +167,10 @@ const ProductPurchase = ({ checkoutPage = false }) => {
     page.style.setProperty("--product-accent-ink", readableAccent);
   }, [product, hostAccent]);
 
+  // Mobile bottom bar: hidden while the purchase card's own Buy / Get it CTA is on screen.
+  const buyCtaRef = useRef(null);
+  const buyCtaInView = useAnyInView(() => [buyCtaRef.current], [product, loading, step, checkoutPage]);
+
   // Platform fee comes from the server (never hardcoded here, so it can't drift
   // from what's actually charged).
   const fee = Number(product?.platform_fee ?? 0);
@@ -185,6 +196,7 @@ const ProductPurchase = ({ checkoutPage = false }) => {
       // phone-first verify and broke the flow for anyone who entered a phone.)
       await sendOtp({ phone, name });
       toast.success("Verification code sent to your WhatsApp!");
+      setOtpError("");
       setStep("otp");
     } catch (err) {
       toast.error(err.response?.data?.message || "Failed to send code");
@@ -195,9 +207,10 @@ const ProductPurchase = ({ checkoutPage = false }) => {
 
   const handleVerify = async () => {
     if (otp.length !== 6) {
-      toast.error("Enter the 6-digit code");
+      setOtpError("Enter the 6-digit code");
       return;
     }
+    setOtpError("");
     setVerifying(true);
     try {
       if (Number(product.price) === 0) {
@@ -234,7 +247,7 @@ const ProductPurchase = ({ checkoutPage = false }) => {
         setStep("payment");
       }
     } catch (err) {
-      toast.error(err.response?.data?.message || "Verification failed");
+      setOtpError(err.response?.data?.message || "Verification failed");
     } finally {
       setVerifying(false);
     }
@@ -396,7 +409,7 @@ const ProductPurchase = ({ checkoutPage = false }) => {
   const isFree = Number(product.price) === 0;
   const formattedTotal = formatPrice(total);
   const productPrice = isFree ? "Free" : formatPrice(Number(product.price));
-  const deliveryLabel = isFree ? "Download after verification" : "Download after payment";
+  const deliveryLabel = isFree ? "Instant download after a quick WhatsApp check" : "Download after payment";
   const accessNote = isFree
     ? "Verify your WhatsApp number to download for free. No payment is required."
     : "Verify your WhatsApp number and complete payment to get the download link.";
@@ -426,6 +439,8 @@ const ProductPurchase = ({ checkoutPage = false }) => {
           transition: border-color 0.18s ease;
         }
         .pp-page .fb-input::placeholder { color: var(--text-muted); }
+        /* Section titles are ink (--fg-heading); maroon stays for brand + actions. */
+        .pp-page h2 { color: var(--fg-heading); }
         .pp-page .fb-input:focus {
           border-color: transparent;
           border-bottom-color: var(--product-accent-ink);
@@ -446,12 +461,12 @@ const ProductPurchase = ({ checkoutPage = false }) => {
         </div>
       )}
       <div className="app-container pb-12 pt-6 sm:pb-20 sm:pt-9">
-        {!checkoutPage && <nav aria-label="Breadcrumb" className="mb-5 flex flex-wrap items-center gap-x-2 text-sm text-white/[0.65]">
-          <Link to="/" className="text-white/[0.65] hover:text-white hover:underline">Home</Link>
+        {!checkoutPage && <nav aria-label="Breadcrumb" className="mb-5 flex flex-wrap items-center gap-x-2 text-sm text-blush">
+          <Link to="/" className="text-blush hover:text-white hover:underline">Home</Link>
           <span aria-hidden="true">/</span>
-          <Link to={`/${username}`} className="text-white/[0.65] hover:text-white hover:underline">{hostName}</Link>
+          <Link to={`/${username}`} className="text-blush hover:text-white hover:underline">{hostName}</Link>
           <span aria-hidden="true">/</span>
-          <span aria-current="page" className="break-words font-semibold">{product.title}</span>
+          <span aria-current="page" className="break-words font-semibold text-white">{product.title}</span>
         </nav>}
 
         <div className={checkoutPage ? "mx-auto grid max-w-[68rem] items-stretch gap-4 md:grid-cols-[minmax(14rem,0.9fr)_minmax(0,2.1fr)]" : "grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_19rem] xl:grid-cols-[minmax(0,1fr)_21rem] lg:grid-rows-[auto_1fr]"}>
@@ -508,13 +523,13 @@ const ProductPurchase = ({ checkoutPage = false }) => {
               </div>
             </aside>
           )}
-          {!checkoutPage && <header id="product-hero" className="min-w-0 pb-4 text-white/80 lg:col-start-1 lg:row-start-1">
+          {!checkoutPage && <header id="product-hero" className="min-w-0 pb-4 text-blush lg:col-start-1 lg:row-start-1">
             <p className="text-sm font-bold">{productType}</p>
             <h1 className="mt-2 break-words font-heading text-4xl font-extrabold leading-tight tracking-tight !text-white sm:text-5xl">
               {product.title}
             </h1>
             {overview && (
-              <p className="mt-3 max-w-xl break-words text-lg leading-relaxed text-white/[0.85]">
+              <p className="mt-3 max-w-xl break-words text-lg leading-relaxed text-blush">
                 {overview.split(/(?<=[.!?])\s|\n/)[0]}
               </p>
             )}
@@ -525,7 +540,8 @@ const ProductPurchase = ({ checkoutPage = false }) => {
               </Link>
               {Number(product.purchase_count) > 0 && (
                 <span className="inline-flex items-center gap-2 border-l border-white/30 pl-4">
-                  <ShoppingBag size={17} aria-hidden="true" /> {product.purchase_count} sold
+                  {isFree ? <Download size={17} aria-hidden="true" /> : <ShoppingBag size={17} aria-hidden="true" />}{" "}
+                  {Number(product.purchase_count).toLocaleString("en-IN")} {isFree ? (Number(product.purchase_count) === 1 ? "download" : "downloads") : "sold"}
                 </span>
               )}
             </div>
@@ -561,8 +577,9 @@ const ProductPurchase = ({ checkoutPage = false }) => {
                 )}
                 {step === "details" && (
                   <Link
+                    ref={buyCtaRef}
                     to={`${productPath}/checkout`}
-                    className="mt-4 inline-flex min-h-11 w-full items-center justify-center rounded-full bg-[var(--profile-accent)] px-5 text-sm font-medium text-[color:var(--profile-accent-text)] hover:brightness-95 hover:text-[color:var(--profile-accent-text)] hover:no-underline"
+                    className={`mt-4 w-full ${BUY_CTA_CLASS}`}
                   >
                     {isFree ? "Get it for free" : "Buy now"}
                   </Link>
@@ -829,37 +846,38 @@ const ProductPurchase = ({ checkoutPage = false }) => {
                   className="w-14 h-14 rounded-full flex items-center justify-center mx-auto mb-4"
                   style={{ background: "var(--profile-accent-light)" }}
                 >
-                  <svg
+                  <MessageCircle
                     className="w-7 h-7"
                     style={{ color: "var(--product-accent-ink)" }}
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth={2}
-                      d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"
-                    />
-                  </svg>
+                    strokeWidth={2}
+                    aria-hidden="true"
+                    data-testid="otp-whatsapp-icon"
+                  />
                 </div>
                 <h2 className="font-bold mb-1">Check WhatsApp</h2>
                 <p className="text-sm text-muted mb-5">
                   Code sent to <strong>{phone}</strong>
                 </p>
-                <input
-                  type="text"
-                  maxLength={6}
-                  placeholder="000000"
-                  aria-label="WhatsApp verification code"
-                  inputMode="numeric"
-                  autoComplete="one-time-code"
-                  autoFocus
-                  className="w-full border-2 rounded-xl px-4 py-4 text-center text-3xl tracking-[0.5em] font-mono border-neutral-200 focus:border-[color:var(--product-accent-ink)] focus:outline-none mb-4"
-                  value={otp}
-                  onChange={(e) => setOtp(e.target.value.replace(/\D/g, ""))}
-                />
+                <div className={`mt-field mb-4${otpError ? " mt-field--error" : ""}`}>
+                  <input
+                    type="text"
+                    maxLength={6}
+                    placeholder="000000"
+                    aria-label="WhatsApp verification code"
+                    aria-invalid={otpError ? true : undefined}
+                    aria-describedby={otpError ? "product-otp-error" : undefined}
+                    inputMode="numeric"
+                    autoComplete="one-time-code"
+                    autoFocus
+                    className={`w-full border-2 rounded-xl px-4 py-4 text-center text-3xl tracking-[0.5em] font-mono focus:outline-none ${otpError ? "border-[color:var(--danger)]" : "border-neutral-200 focus:border-[color:var(--product-accent-ink)]"}`}
+                    value={otp}
+                    onChange={(e) => { setOtp(e.target.value.replace(/\D/g, "")); if (otpError) setOtpError(""); }}
+                  />
+                  {/* Always mounted so screen readers announce the message when it appears. */}
+                  <p id="product-otp-error" role="alert" aria-live="assertive" className="mt-hint empty:hidden">
+                    {otpError}
+                  </p>
+                </div>
                 <button
                   onClick={handleVerify}
                   disabled={verifying || otp.length !== 6}
@@ -910,7 +928,7 @@ const ProductPurchase = ({ checkoutPage = false }) => {
                 <div className="bg-neutral-50 rounded-xl p-4 text-sm text-left mb-5">
                   <div className="flex justify-between mb-1">
                     <span className="text-muted">Product</span>
-                    <span>₹{product.price}</span>
+                    <span>{formatPrice(Number(product.price))}</span>
                   </div>
                   {fee > 0 && (
                     <div className="flex justify-between mb-1">
@@ -1126,6 +1144,16 @@ const ProductPurchase = ({ checkoutPage = false }) => {
 
         {!checkoutPage && <PoweredByMeeticulous />}
       </div>
+
+      {/* Mobile (< lg): price + the same CTA as the purchase card, while that card's
+          CTA is off screen. Only in the details step, like the card's own button. */}
+      {!checkoutPage && step === "details" && (
+        <StickyBuyBar figure={productPrice} note="Instant download" hidden={buyCtaInView}>
+          <Link to={`${productPath}/checkout`} tabIndex={buyCtaInView ? -1 : undefined} className={BUY_CTA_CLASS}>
+            {isFree ? "Get it for free" : "Buy now"}
+          </Link>
+        </StickyBuyBar>
+      )}
     </div>
   );
 };

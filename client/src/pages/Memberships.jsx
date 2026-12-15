@@ -19,6 +19,7 @@ import {
   KeptError, KeptSkeleton, KeptCard, PinnedAction, pinnedBtn, primaryBtn, quietBtn,
 } from "./catalog/KeptKit";
 import { MAX_TIERS, tierSlots } from "./catalog/TierEditor";
+import { formatInr } from "../utils/membershipPricing";
 
 // Tiers are added and edited on their own routes (catalog/TierEditor).
 const ADD_TIER = "/dashboard/memberships/tier/add-new";
@@ -204,7 +205,7 @@ export default function Memberships() {
                   </span>
                 )}
               </div>
-              {cardError && <p role="alert" className="mb-0 mt-3 text-[13.5px] font-semibold text-rose-700">{cardError}</p>}
+              {cardError && <p role="alert" className="mb-0 mt-3 text-[13.5px] font-semibold text-error-fg">{cardError}</p>}
               {program && !isLive && liveTiers === 0 && (
                 <p className="mb-0 mt-3 text-[13.5px] text-muted">Turn on at least one tier, then go live.</p>
               )}
@@ -331,7 +332,7 @@ export default function Memberships() {
               <div>
                 <div className="flex items-center gap-2">
                   <span className="font-medium">{t.name}</span>
-                  <Badge>{t.type === "free" ? "Free" : `₹${t.price_inr}/mo`}</Badge>
+                  <Badge>{t.type === "free" ? "Free" : `${formatInr(t.price_inr)}/mo`}</Badge>
                   <StatusBadge status={t.status} />
                 </div>
                 {Array.isArray(t.perks) && t.perks.length > 0 && (
@@ -354,7 +355,7 @@ export default function Memberships() {
             <h3 className="font-display text-lg">Members</h3>
             <div className="text-right text-sm">
               <div className="font-semibold text-maroon">{members.member_count || 0} active</div>
-              {members.mrr > 0 && <div className="text-ink/60">₹{members.mrr}/mo</div>}
+              {members.mrr > 0 && <div className="text-ink/60">{formatInr(members.mrr)}/mo</div>}
             </div>
           </div>
           {(!members.members || members.members.length === 0) ? (

@@ -112,6 +112,7 @@ export function normalise(row, kind) {
       // a different and wrong claim.
       price: null,
       active: !!row.active,
+      ended: couponEnded(row),
       meta: couponSummary(row),
       image: null,
       guestTotal: null,
@@ -187,12 +188,14 @@ function detailOf(row, kind) {
   return null;
 }
 
+const couponEnded = (c) => !!c.expires_at && new Date(c.expires_at).getTime() < Date.now();
+
 /** A discount's second line: how often it was used and when it ends. */
 function couponDetail(c) {
   const used = num(c.times_redeemed);
   const cap = c.max_redemptions ? ` of ${num(c.max_redemptions).toLocaleString('en-IN')}` : '';
   const ends = c.expires_at
-    ? (new Date(c.expires_at).getTime() < Date.now()
+    ? (couponEnded(c)
       ? 'Ended'
       : `Ends ${new Date(c.expires_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}`)
     : 'No end date';

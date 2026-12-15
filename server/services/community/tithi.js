@@ -199,16 +199,23 @@ function briefNote(brief) {
 // un-crafted copy under Tithi's name (the live #213/#217 garbage).
 async function writeReleaseNote(pr, kind, month, brief = null) {
   const floor = brief ? briefNote(brief) : null;
-  if (!anthropicClient.isConfigured()) return floor;
+  // Every no-copy exit logs one line, so an alert mail can be traced to its cause in
+  // the Render log (key, budget, API error, empty reply) instead of failing silently.
+  const fail = (reason, extra = {}) => {
+    console.warn('[tithi] release note not written', { pr: pr && pr.number, reason, ...extra });
+    return floor;
+  };
+  if (!anthropicClient.isConfigured()) return fail('no_api_key');
   const budget = await botBudget.tryConsume();
-  if (!budget.allowed) return floor;
+  if (!budget.allowed) return fail('bot_budget', { budget: budget.reason || null });
   try {
     const client = anthropicClient.getClient();
     const resp = await client.messages.create({
       model: anthropicClient.MODELS.listing, // Sonnet — members read this closely
-      // Sonnet-5 reasons ~450 "thinking" tokens before visible text; a tight cap gets
-      // consumed by thinking and returns empty -> floor/needsReview. 1024 leaves room.
-      max_tokens: 1024,
+      // Sonnet 5 thinks before it writes, and a long PR body makes it think longer; at
+      // 1024 the thinking could use the whole cap and return no text -> needsReview.
+      // 2048 leaves room for both (the note itself is 2-4 sentences).
+      max_tokens: 2048,
       system: `${VOICE} ${RELEASE_NOTE_RULES}`,
       messages: [{
         role: 'user',
@@ -221,7 +228,7 @@ async function writeReleaseNote(pr, kind, month, brief = null) {
       }],
     });
     const text = (resp.content || []).filter((b) => b.type === 'text').map((b) => b.text).join('').trim();
-    if (!text) return floor;
+    if (!text) return fail('empty_reply', { stop_reason: resp.stop_reason || null });
     // Model judged the change isn't live/user-facing (flagged-off, dark, groundwork,
     // partial milestone) -> nothing to announce. Skip rather than publish the hedge.
     // An explicit author Community brief overrides: they opted in, so use their copy.
@@ -231,8 +238,8 @@ async function writeReleaseNote(pr, kind, month, brief = null) {
       || (floor && floor.headline) || cleanTitle(pr.title).slice(0, 60);
     const body = (rest.join('\n').trim() || text).trim();
     return { headline, body };
-  } catch (_) {
-    return floor;
+  } catch (e) {
+    return fail('api_error', { status: e && e.status, type: e && e.error && e.error.error && e.error.error.type, message: String((e && e.message) || e).slice(0, 200) });
   }
 }
 
