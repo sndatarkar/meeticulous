@@ -757,7 +757,9 @@ const Navbar = ({ compact = false }) => {
                   </Link>
                 )}
                 {/* Notifications bell */}
-                <div ref={notifRef} className="relative">
+                {/* Phone: not `relative`, so the panel anchors to the full-width nav, not the
+                    bell (which sits mid-bar and pushed the panel off the left edge). */}
+                <div ref={notifRef} className="sm:relative">
                   <button
                     onClick={() => { setNotifOpen(o => !o); setDropdownOpen(false); setMenuOpen(false); }}
                     className="relative p-2.5 rounded-full text-gray-500 hover:text-primary hover:bg-primary/5 transition-colors duration-150 outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"
@@ -772,7 +774,7 @@ const Navbar = ({ compact = false }) => {
                   {/* Notifications panel */}
                   {notifOpen && (
                     <div
-                      className="absolute right-0 top-full mt-1.5 w-[calc(100vw-1.5rem)] max-w-[20rem] sm:w-80 bg-white rounded-xl border border-gray-200 shadow-[0_8px_32px_rgba(0,0,0,0.12)] z-50 overflow-hidden"
+                      className="absolute inset-x-3 top-full mt-1.5 sm:left-auto sm:right-0 sm:w-80 bg-white rounded-xl border border-gray-200 shadow-[0_8px_32px_rgba(0,0,0,0.12)] z-50 overflow-hidden"
                       role="dialog"
                       aria-label="Notifications"
                     >
