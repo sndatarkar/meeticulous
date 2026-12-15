@@ -228,6 +228,9 @@ button.mt-slot:focus-visible{box-shadow:var(--focus-ring)}
 .mt-more{position:relative;display:inline-flex}
 .mt-more .mt-menu{right:0;top:calc(100% + var(--space-2));z-index:var(--z-dropdown)}
 .mt-more .mt-menu--up{top:auto;bottom:calc(100% + var(--space-2))}
+.mt-menu__item--danger{color:var(--danger)}
+.mt-menu__item--danger:hover{background:var(--danger-bg)}
+.mt-menu--touch .mt-menu__item{min-height:var(--control-m);align-items:center}
 .mt-fab{position:fixed;left:var(--space-5);bottom:var(--space-5);z-index:var(--z-sticky);box-shadow:var(--shadow-md)}
 @media (max-width:480px){.mt-reasons{grid-template-columns:1fr}}
 
