@@ -11,7 +11,7 @@ const host = vi.hoisted(() => (i, name) => ({
 vi.mock('../../services/api', () => ({
   getLeaderboard: vi.fn().mockResolvedValue({ data: {
     period: '90d', profession: null, city: null, total: 5,
-    hosts: [host(1, 'Asha'), host(2, 'Ravi'), host(3, 'Meera'), { ...host(4, 'Kabir'), badges: [] }, host(5, 'Nisha')],
+    hosts: [{ ...host(1, 'Asha'), verified: true, from_price: 1499 }, { ...host(2, 'Ravi'), from_price: 0 }, host(3, 'Meera'), { ...host(4, 'Kabir'), badges: [], from_price: null }, host(5, 'Nisha')],
     filters: { professions: [], cities: [] }, updated_at: '2026-12-11T06:00:00Z',
   } }),
   getMyLeaderboardRank: vi.fn(),
@@ -37,7 +37,7 @@ describe('Leaderboard page', () => {
     fireEvent.click(opener);
     const dialog = await screen.findByRole('dialog');
     expect(dialog.getAttribute('aria-modal')).toBe('true');
-    expect(within(dialog).getByRole('heading', { name: 'Asha' })).toBeTruthy();
+    expect(within(dialog).getByRole('heading', { name: /^Asha/ })).toBeTruthy();
     expect(within(dialog).getByText('#1')).toBeTruthy();
     expect(within(dialog).getByText('Google connected')).toBeTruthy();
     expect(within(dialog).getByText('Verified identity')).toBeTruthy();
@@ -83,5 +83,33 @@ describe('Leaderboard page', () => {
     expect(within(dialog).queryByText('Badges')).toBeNull();
     fireEvent.mouseDown(container.ownerDocument.querySelector('.lb-sheet-backdrop'));
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+  });
+
+  it('sheet: verified tick + "From ₹1,499"; a free host says "Free sessions available"; no price or tick when absent', async () => {
+    render(<MemoryRouter><Leaderboard /></MemoryRouter>);
+    fireEvent.click(await screen.findByRole('link', { name: 'Asha' }));
+    let dialog = await screen.findByRole('dialog');
+    expect(within(within(dialog).getByRole('heading', { level: 2 })).getByRole('img', { name: 'Verified' })).toBeTruthy();
+    expect(within(dialog).getByText('From ₹1,499')).toBeTruthy();
+    fireEvent.keyDown(dialog, { key: 'Escape' });
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+
+    fireEvent.click(screen.getByRole('link', { name: 'Ravi' }));
+    dialog = await screen.findByRole('dialog');
+    expect(within(dialog).getByText('Free sessions available')).toBeTruthy();
+    expect(within(dialog).queryByRole('img', { name: 'Verified' })).toBeNull();
+    fireEvent.keyDown(dialog, { key: 'Escape' });
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+
+    fireEvent.click(screen.getByRole('link', { name: 'Kabir' }));
+    dialog = await screen.findByRole('dialog');
+    expect(within(dialog).queryByText(/^From ₹|Free sessions available/)).toBeNull();
+    expect(within(dialog).queryByRole('img', { name: 'Verified' })).toBeNull();
+  });
+
+  it('podium cards carry no tick (it would wrap onto its own line under long names); the sheet does', async () => {
+    const { container } = render(<MemoryRouter><Leaderboard /></MemoryRouter>);
+    await screen.findByRole('link', { name: 'Asha' });
+    expect(container.querySelector('.lb-podium [aria-label="Verified"]')).toBeNull();
   });
 });

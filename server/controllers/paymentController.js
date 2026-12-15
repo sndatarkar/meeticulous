@@ -1773,8 +1773,38 @@ const handleWebhook = async (req, res) => {
       // A reschedule-fee payment ALSO carries booking_id (notes.kind='reschedule_fee');
       // it must NEVER finalise the original booking. The payment.failed branch already
       // guards on kind — the captured branch did not, so a small reschedule-fee capture
-      // flipped an unpaid booking to paid. Bail on any kinded payment here.
-      if (notes.kind) {
+      // flipped an unpaid booking to paid. Bail on any kinded payment here, except
+      // courses, which have their own capture below.
+      //
+      // Courses are identified by the Razorpay ORDER: payment notes may be empty
+      // (inheritance from the order is undocumented) and can be set from the browser.
+      let order = null;
+      if (payment.order_id && (notes.kind === 'course' || Object.keys(notes).length === 0)) {
+        const razorpay = await razorpayConfig.getClient();
+        order = await razorpay.orders.fetch(payment.order_id); // throws → 500 → Razorpay retries
+      }
+      if (notes.kind === 'course' || order?.notes?.kind === 'course') {
+        // Course-purchase safety net: verify-course may have died after capture.
+        // Idempotent on razorpay_order_id — a no-op if verify already issued it.
+        const { captureCourseOrder } = require("./courseController");
+        const issued = await captureCourseOrder({ order, payment });
+        if (issued.problem) {
+          securityLog('WEBHOOK_COURSE_BINDING_MISMATCH', { payment_id: payment.id, order_id: payment.order_id, reason: issued.problem });
+          adminAlert({
+            key: `course_capture_blocked:${payment.id}`,
+            subject: 'Course payment captured but access NOT granted',
+            lines: [
+              `Payment: ${payment.id}`,
+              `Order: ${payment.order_id || '—'}`,
+              `Amount: ₹${(Number(payment.amount) || 0) / 100}`,
+              `Reason: ${issued.problem}`,
+              'Check it in the Razorpay dashboard, then refund the buyer or grant the course by hand.',
+            ],
+          });
+        } else if (!issued.reused) {
+          auditLog('WEBHOOK_COURSE_PAID', null, { course_id: order.notes.course_id, payment_id: payment.id });
+        }
+      } else if (notes.kind) {
         securityLog('WEBHOOK_CAPTURED_SKIPPED_KIND', { kind: notes.kind, booking_id: notes.booking_id || null, payment_id: payment.id });
       } else if (notes.booking_id) {
         // Bind the payment to the booking before finalising. The signature proves
@@ -1831,18 +1861,6 @@ const handleWebhook = async (req, res) => {
             email: paid.guest_email,
             eventId: payment.id,              // same id browser pixel used → de-dupe
           });
-        }
-      } else if (notes.kind === 'course' && notes.course_id) {
-        // Course-purchase safety net: verify-course may have died after capture.
-        // Idempotent on razorpay_order_id — a no-op if verify already issued it.
-        const { data: course } = await supabaseAdmin
-          .from("courses").select("id, host_id, title").eq("id", notes.course_id).single();
-        if (course) {
-          const { materializeCoursePurchase } = require("./courseController");
-          const issued = await materializeCoursePurchase({
-            course, notes, orderId: payment.order_id, paymentId: payment.id,
-          });
-          if (!issued.reused) auditLog('WEBHOOK_COURSE_PAID', null, { course_id: notes.course_id, payment_id: payment.id });
         }
       } else if (notes.product_id) {
         // Product-purchase safety net: verify-product may have died after Razorpay
