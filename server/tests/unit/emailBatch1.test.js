@@ -49,9 +49,9 @@ const booking = (over = {}) => bookingEmailData({
 const send = (key, data) => renderEmail(tpl(key), { data, user: { name: 'Naman Acharya', email: 'n@example.com' }, settings });
 
 describe('batch 1 templates', () => {
-  test('exactly these 13 use the transactional design', () => {
-    const moved = TEMPLATES.filter((t) => readDesign(t.html_content));
-    expect(moved.map((t) => t.event_key).sort()).toEqual([...BATCH_1].sort());
+  test('all 13 use the transactional design', () => {
+    const moved = TEMPLATES.filter((t) => BATCH_1.includes(t.event_key) && readDesign(t.html_content));
+    expect(moved).toHaveLength(13);
     expect(new Set(moved.map((t) => readDesign(t.html_content).opts.family))).toEqual(new Set(['transactional']));
   });
 

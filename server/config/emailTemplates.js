@@ -50,6 +50,11 @@ const bookingCard = ({ role, name, status = 'confirmed' }) => D.EmailBookingCard
   dateLabel: '{{booking_date}}', timeLabel: '{{booking_time}}', timezone: '{{booking_tz}}{{#duration}} ({{duration}}){{/duration}}',
   location: '{{venue}}', meetingUrl: '{{meeting_url}}', bookingRef: '{{booking_ref}}',
 });
+const hero = (headline, subtext) => D.EmailHero({ variant: 'transactional', headline, subtext });
+const GST_INVOICE = { label: 'View GST invoice', key: 'invoice_url' }; // no invoice_url → no button
+const planReceipt = (statusLabel) => D.EmailPaymentSummary({
+  amount: '{{amount_charged}}', status: 'paid', statusLabel, rows: [['Plan', '{{plan_name}}'], ['Next renewal', '{{expiry_date}}']],
+});
 const timeChange = `{{#previous_time}}${D.EmailRescheduleDiff({ previousTime: '{{previous_time}}', newTime: '{{booking_date}} at {{booking_time}} {{booking_tz}}' })}{{/previous_time}}`;
 
 const TEMPLATES = [
@@ -321,60 +326,60 @@ const TEMPLATES = [
     cta_label: 'Publish my page', cta_url: '{{dashboard_url}}',
   }; })(),
 
-  (() => { const t = themeForCategory('Account Update'); return {
+  {
     event_key: 'PROFILE_VERIFIED', sender_key: 'account', audience: 'all', category: 'Profile',
     name: 'Verification Approved', subject: "You're verified on Meeticulous",
     preview_text: 'Your verification was approved.',
-    email_category: 'Account Update',
-    email_reason: 'You are receiving this email because your account verification status was updated.',
+    email_category: 'Onboarding',
+    email_reason: 'You received this email because your account verification status was updated.',
     html_content:
-      h("You're verified, {{first_name}}!") +
-      lead('A verified badge now appears on your public profile.') +
-      C.banner(t, { title: 'Verified', sub: 'Status: {{verification_status}}' }),
-    cta_label: 'View profile', cta_url: '{{profile_url}}',
-  }; })(),
+      design({ family: 'transactional', status: 'confirmed', label: 'Verified' }) +
+      hero('You are verified, {{first_name}}.', 'A verified badge now appears on your public page, so guests know it is really you.') +
+      D.EmailDetails([['Verification', '{{verification_status}}']]),
+    cta_label: 'View my page', cta_url: '{{profile_url}}',
+  },
 
-  (() => { const t = themeForCategory('Account Update'); return {
+  {
     event_key: 'PROFILE_REJECTED', sender_key: 'account', audience: 'all', category: 'Profile',
     name: 'Verification Rejected', subject: 'Update needed on your verification',
     preview_text: 'Your verification needs another look.',
-    email_category: 'Account Update',
-    email_reason: 'You are receiving this email because action is required on your account verification.',
+    email_category: 'Action Needed',
+    email_reason: 'You received this email because your account verification needs your attention.',
     html_content:
-      h('Your verification needs attention') +
-      lead("We couldn't approve your verification this time. Review the requirements and resubmit.") +
-      C.banner(t, { title: 'Needs attention', sub: 'Status: {{verification_status}}' }) +
-      note('Questions? Email {{support_email}}.'),
-    cta_label: 'Review & resubmit', cta_url: '{{dashboard_url}}',
-  }; })(),
+      design({ family: 'transactional', status: 'pending' }) +
+      hero('Your verification needs another look', 'We could not approve your verification this time. Check the requirements and send it again.') +
+      D.EmailDetails([['Verification', '{{verification_status}}']]) +
+      D.EmailNotice({ title: 'Need a hand?', body: 'Write to {{support_email}} and we will help you through it.' }),
+    cta_label: 'Review and resubmit', cta_url: '{{dashboard_url}}',
+  },
 
-  (() => { const t = themeForCategory('Account Update'); return {
+  {
     event_key: 'KYC_APPROVED', sender_key: 'account', audience: 'vendor', category: 'Profile',
-    name: 'KYC Approved', subject: 'Your KYC is verified — payouts unlocked',
-    preview_text: 'Your identity verification was approved.',
-    email_category: 'Account Update',
-    email_reason: 'You are receiving this email because your KYC verification status was updated.',
+    name: 'KYC Approved', subject: 'Your KYC is approved and payouts are unlocked',
+    preview_text: 'Your identity check was approved. Payouts are unlocked.',
+    email_category: 'Onboarding',
+    email_reason: 'You received this email because your KYC verification status was updated.',
     html_content:
-      C.heroImage('kyc-approved', 'Verified — payouts unlocked') +
-      h("You're verified, {{first_name}}!") +
-      lead('Your identity verification was approved. You can now request payouts from your dashboard.') +
-      C.banner(t, { title: 'Verified', sub: 'Payouts are now unlocked' }),
-    cta_label: 'Go to payouts', cta_url: '{{dashboard_url}}',
-  }; })(),
+      design({ family: 'transactional', status: 'confirmed', label: 'KYC approved' }) +
+      hero('You are verified, {{first_name}}.', 'Your identity check was approved, and payouts are now unlocked. You can follow every payout from your dashboard.') +
+      D.EmailDetails([['KYC', 'Approved'], ['Payouts', 'Unlocked']]),
+    cta_label: 'Go to payouts', cta_url: '{{dashboard_url}}/payments/payouts',
+  },
 
-  (() => { const t = themeForCategory('Account Update'); return {
+  {
     event_key: 'KYC_REJECTED', sender_key: 'account', audience: 'vendor', category: 'Profile',
     name: 'KYC Rejected', subject: 'Action needed on your KYC verification',
-    preview_text: 'Your KYC needs another look.',
-    email_category: 'Account Update',
-    email_reason: 'You are receiving this email because action is required on your KYC verification.',
+    preview_text: 'See what to fix, then send it again.',
+    email_category: 'Action Needed',
+    email_reason: 'You received this email because your KYC verification needs your attention.',
     html_content:
-      h('Your KYC needs attention') +
-      lead("We couldn't approve your KYC this time. Review the reason below and resubmit.") +
-      C.banner(t, { title: 'Needs attention', sub: '{{review_note}}' }) +
-      note('Questions? Email {{support_email}}.'),
-    cta_label: 'Review & resubmit', cta_url: '{{dashboard_url}}',
-  }; })(),
+      design({ family: 'transactional', status: 'pending' }) +
+      hero('Your KYC needs another look', 'We could not approve your KYC this time. Here is what to fix before you send it again.') +
+      D.EmailNotice({ tone: 'warning', title: 'What to fix', body: '{{review_note}}' }) +
+      '<!--cta-->' +
+      D.EmailParagraph('Questions? Write to {{support_email}}.', { muted: true, size: 13 }),
+    cta_label: 'Review and resubmit', cta_url: '{{dashboard_url}}/kyc',
+  },
 
   // ── Badge ────────────────────────────────────────────────────────────────────
 
@@ -469,131 +474,127 @@ const TEMPLATES = [
 
   // ── Subscription ─────────────────────────────────────────────────────────────
 
-  (() => { const t = themeForCategory('Payment Receipt'); return {
+  {
     event_key: 'SUBSCRIPTION_PURCHASED', sender_key: 'payments', audience: 'all', category: 'Subscription',
-    name: 'Premium Activated', subject: "You're officially on {{plan_name}}",
-    preview_text: "{{plan_name}} is live — your booking link's ready to get you paid.",
+    name: 'Premium Activated', subject: 'Your Meeticulous plan is now {{plan_name}}',
+    preview_text: '{{plan_name}} is active on your account. Billing details are inside.',
     email_category: 'Payment Receipt',
-    email_reason: 'You are receiving this email because you made a purchase on Meeticulous.',
+    email_reason: 'You received this email because you bought a plan on Meeticulous.',
     html_content:
-      C.heroImage('premium-active', 'Premium unlocked') +
-      h("You're officially on {{plan_name}}, {{first_name}}") +
-      lead("Some people spend weeks 'thinking about it.' You just did the thing. Your {{plan_name}} plan is live, and everything you need to get booked and get paid is switched on.") +
-      C.banner(t, { title: "Here's what just went live for you", sub: 'Your booking link is ready to share · payments land straight in your account · every guest gets automatic reminders and confirmations' }) +
-      lead("Next move: get your page in front of people. One link in your bio beats a hundred “DM me to book” replies — and it works while you sleep.") +
-      C.infoCard(t, [['Plan', '{{plan_name}}'], ['Amount paid', '{{amount_charged}}'], ['Renews', '{{expiry_date}}']]) +
-      note('GST tax invoice: <a href="{{invoice_url}}" style="' + linkStyle + '">view or download the PDF</a> — also filed under Transactions in your dashboard.'),
+      design({ family: 'transactional', status: 'paid', label: 'Plan active', second: GST_INVOICE }) +
+      hero('You are now on {{plan_name}}, {{first_name}}.', 'Your plan is active right away. Keep this email for your billing records.') +
+      planReceipt('Active') +
+      '<!--cta-->' +
+      D.EmailNotice({ title: 'A good next step', body: 'Put your booking link in your bio. It takes bookings while you are busy, and every guest gets confirmations and reminders automatically.' }),
     cta_label: 'Set up your page', cta_url: '{{dashboard_url}}',
-  }; })(),
+  },
 
-  (() => { const t = themeForCategory('Renewal'); return {
+  {
     event_key: 'SUBSCRIPTION_EXPIRING', audience: 'all', category: 'Subscription', sender_key: 'payments',
-    name: 'Premium Expiring', subject: 'Your {{plan_name}} plan renews in {{days_left}} days',
-    preview_text: "Keep your 0% commission — don't slip back to 9%.",
-    email_category: 'Renewal',
-    email_reason: 'You are receiving this email because your Meeticulous subscription is due to renew soon.',
+    name: 'Premium Expiring', subject: 'Your {{plan_name}} plan renews on {{expiry_date}}',
+    preview_text: 'Stay on {{plan_name}} to keep 0% commission on appointments.',
+    email_category: 'Action Needed',
+    email_reason: 'You received this email because your Meeticulous subscription is due to renew soon.',
     html_content:
-      C.heroImage('premium-expiring', 'Your plan renews soon') +
-      C.heroBand(t, { kick: 'Renews in {{days_left}} days', h2: 'Keep your 0%.', sub: "Don't slip back to 9% commission, {{first_name}}." }) +
-      lead('Your <strong>{{plan_name}}</strong> plan renews on <strong>{{expiry_date}}</strong>. Stay on it and every booking stays commission-free.') +
-      lead('If it lapses, you drop to Starter — 9% per booking comes back.'),
+      design({ family: 'transactional', status: 'pending', label: 'Renews soon' }) +
+      hero('Your {{plan_name}} plan renews on {{expiry_date}}', 'Hi {{first_name}}, stay on {{plan_name}} and you keep 0% commission on appointments.') +
+      D.EmailDetails([['Plan', '{{plan_name}}'], ['Renews on', '{{expiry_date}}']]) +
+      '<!--cta-->' +
+      D.EmailNotice({ tone: 'warning', title: 'What if it lapses?', body: 'You move to Starter, and its commission on appointments comes back. Your services, bookings and clients stay exactly as they are.' }),
     cta_label: 'Renew {{plan_name}}', cta_url: '{{renew_url}}',
-  }; })(),
+  },
 
-  (() => { const t = themeForCategory('Payment Receipt'); return {
+  {
     event_key: 'SUBSCRIPTION_RENEWED', sender_key: 'payments', audience: 'all', category: 'Subscription',
     name: 'Premium Renewed', subject: 'Your {{plan_name}} plan is renewed',
-    preview_text: 'Your subscription was renewed successfully.',
+    preview_text: 'Paid {{amount_charged}}. Next renewal on {{expiry_date}}.',
     email_category: 'Payment Receipt',
-    email_reason: 'You are receiving this email because your Meeticulous subscription was renewed.',
+    email_reason: 'You received this email because your Meeticulous subscription was renewed.',
     html_content:
-      C.heroImage('premium-active', 'Plan renewed') +
-      h("You're renewed, {{first_name}}") +
-      lead('Your {{plan_name}} plan has been renewed.') +
-      C.infoCard(t, [['Plan', '{{plan_name}}'], ['Amount paid', '{{amount_charged}}'], ['Renews', '{{expiry_date}}']]) +
-      lead('Your GST tax invoice is ready — <a href="{{invoice_url}}" style="' + linkStyle + '">view or download the PDF</a>. It is also under Transactions in your dashboard.'),
-    cta_label: 'View dashboard', cta_url: '{{dashboard_url}}',
-  }; })(),
+      design({ family: 'transactional', status: 'paid', label: 'Renewed', second: GST_INVOICE }) +
+      hero('Your {{plan_name}} plan is renewed, {{first_name}}.', 'Nothing changes for you or your guests. Keep this email for your billing records.') +
+      planReceipt('Paid'),
+    cta_label: 'Open dashboard', cta_url: '{{dashboard_url}}',
+  },
 
-  (() => { const t = themeForCategory('Renewal'); return {
+  {
     event_key: 'SUBSCRIPTION_HALTED', audience: 'vendor', category: 'Subscription', sender_key: 'payments',
-    name: 'Subscription Payment Failed', subject: "Your renewal didn't go through",
-    preview_text: 'Update your payment to keep your plan and 0% commission.',
-    email_category: 'Renewal',
-    email_reason: 'You are receiving this email because an automatic renewal charge for your Meeticulous subscription could not be completed.',
+    name: 'Subscription Payment Failed', subject: 'Action needed: your {{plan_name}} renewal did not go through',
+    preview_text: 'Update your payment method to keep {{plan_name}}.',
+    email_category: 'Action Needed',
+    email_reason: 'You received this email because a renewal charge for your Meeticulous subscription could not be completed.',
     html_content:
-      h("Your renewal didn't go through, {{first_name}}") +
-      lead("We tried to charge your {{plan_name}} renewal a few times and it didn't go through. Your plan is paused — update your payment method to keep it (and your 0% commission).") +
-      note('If you meant to cancel, no action is needed — your plan simply ends at the current period.'),
-    cta_label: 'Update payment', cta_url: '{{dashboard_url}}',
-  }; })(),
+      design({ family: 'transactional', status: 'failed', label: 'Action required' }) +
+      hero('Your renewal did not go through', 'Hi {{first_name}}, we tried to charge your {{plan_name}} renewal a few times and it did not go through. Update your payment method to keep it, along with 0% commission on appointments.') +
+      '<!--cta-->' +
+      D.EmailNotice({ tone: 'warning', title: 'Meant to cancel?', body: 'Then there is nothing to do. Your plan ends with the period you already paid for, and your services, bookings and clients stay exactly as they are.' }),
+    cta_label: 'Update payment method', cta_url: '{{dashboard_url}}/upgrade',
+  },
 
   // ── Gifted Pro (v3.190, planGiftService) ─────────────────────────────────────
   // The gift itself comes from the founder (he gifted it); the lifecycle notices
   // that follow come from Tithi. Plain sender keys, never crm_* — these are
   // transactional and must send even while crm_admin_sends is off.
 
-  (() => { const t = themeForCategory('Community Update'); return {
+  {
     event_key: 'PLAN_GIFT_RECEIVED', audience: 'vendor', category: 'Subscription', sender_key: 'shubham',
     name: 'Gifted Pro Received', subject: '{{gift_headline}}',
     preview_text: 'Pro for {{tenure}}, on us. No card needed.',
-    email_category: 'Community Update',
-    email_reason: 'You are receiving this email because the Meeticulous team gifted your account a complimentary Pro plan.',
+    email_category: 'Offer',
+    email_reason: 'You received this email because the Meeticulous team gifted your account a complimentary Pro plan.',
     html_content:
-      h('{{gift_headline}}, {{first_name}}') +
-      lead('You now have <strong>Pro</strong> for <strong>{{tenure}}</strong>, on me. No card, no catch. It runs until <strong>{{end_date}}</strong>.') +
-      lead('{{gift_note}}') +
-      lead('Every Pro feature is switched on: 0% commission on bookings, every reminder flow, the full CRM and unlimited AI help.') +
-      note('When the gift ends you go back to Starter. Your services, bookings and clients stay exactly as they are.') +
+      design({ family: 'lifecycle', style: 'wordmark', tag: 'Gifted Pro', icon: 'gift' }) +
+      D.EmailHero({ headline: '{{gift_headline}}, {{first_name}}', subtext: 'You now have Pro for {{tenure}}, on me. No card, no catch. It runs until {{end_date}}.' }) +
+      D.EmailIllustration({ preset: 'tara-starry', alt: 'Tara, a Meeticulous mascot, cheering', eyebrow: 'Switched on for you', caption: '0% commission on appointments, every reminder flow, the full CRM and unlimited AI help.' }) +
+      `{{#gift_note}}${D.EmailNotice({ title: 'A note from Shubham', body: '{{gift_note}}' })}{{/gift_note}}` +
+      D.EmailParagraph('When the gift ends you go back to Starter. Your services, bookings and clients stay exactly as they are.') +
       '<!--cta-->' +
       C.signOff('Shubham', 'Founder, Meeticulous'),
     cta_label: 'Open your dashboard', cta_url: '{{dashboard_url}}',
-  }; })(),
+  },
 
-  (() => { const t = themeForCategory('Renewal'); return {
+  {
     event_key: 'PLAN_GIFT_ENDING', audience: 'vendor', category: 'Subscription', sender_key: 'tithi',
     name: 'Gifted Pro Ending', subject: 'Your gifted Pro ends {{ends_in}}',
     preview_text: 'Go Pro to keep everything you have now.',
-    email_category: 'Renewal',
-    email_reason: 'You are receiving this email because your complimentary Pro plan from Meeticulous ends soon.',
+    email_category: 'Offer',
+    email_reason: 'You received this email because your complimentary Pro plan from Meeticulous ends soon.',
     html_content:
-      C.heroBand(t, { kick: 'Ends {{ends_in}}', h2: 'Keep Pro going.', sub: 'Your gift ends on {{end_date}}, {{first_name}}.' }) +
-      lead('Your gifted <strong>Pro</strong> ends on <strong>{{end_date}}</strong>. After that you go back to Starter, and the Pro features switch off.') +
-      lead('Go Pro before then and nothing changes for you or your clients.') +
+      design({ family: 'lifecycle', style: 'wordmark', tag: 'Gift ending', icon: 'clock' }) +
+      D.EmailHero({ headline: 'Your gifted Pro ends {{ends_in}}, {{first_name}}.', subtext: 'It runs until {{end_date}}. Go Pro before then and nothing changes for you or your clients.' }) +
+      D.EmailIllustration({ preset: 'tara-starry', alt: 'Tara, a Meeticulous mascot, cheering', eyebrow: 'If you do nothing', caption: 'You go back to Starter and the Pro features switch off. There is no charge, and your services, bookings and clients stay.' }) +
       '<!--cta-->' +
       C.signOff('Tithi', 'Meeticulous'),
     cta_label: 'Keep Pro', cta_url: '{{upgrade_url}}',
-  }; })(),
+  },
 
-  (() => { const t = themeForCategory('Renewal'); return {
+  {
     event_key: 'PLAN_GIFT_ENDED', audience: 'vendor', category: 'Subscription', sender_key: 'tithi',
-    name: 'Gifted Pro Expired', subject: 'Your gifted Pro has expired',
-    preview_text: 'Go Pro to keep using the benefits.',
-    email_category: 'Renewal',
-    email_reason: 'You are receiving this email because your complimentary Pro plan from Meeticulous has ended.',
+    name: 'Gifted Pro Expired', subject: 'Your gifted Pro has ended',
+    preview_text: 'You are on Starter now. Everything you built is still here.',
+    email_category: 'Offer',
+    email_reason: 'You received this email because your complimentary Pro plan from Meeticulous has ended.',
     html_content:
-      h('Your gifted Pro has expired, {{first_name}}') +
-      lead('To keep using the Pro benefits, go Pro. It takes a minute.') +
-      note("You're on Starter now. Your services, bookings and clients are all still here.") +
+      design({ family: 'lifecycle', style: 'wordmark', tag: 'Gift ended', icon: 'gift' }) +
+      D.EmailHero({ headline: 'Your gifted Pro has ended, {{first_name}}.', subtext: 'You are on Starter now. To keep using the Pro benefits, go Pro. It takes a minute.' }) +
+      D.EmailIllustration({ preset: 'tara-starry', alt: 'Tara, a Meeticulous mascot, cheering', eyebrow: 'Still here', caption: 'Your services, bookings and clients are exactly where you left them.' }) +
       '<!--cta-->' +
       C.signOff('Tithi', 'Meeticulous'),
     cta_label: 'Go Pro', cta_url: '{{upgrade_url}}',
-  }; })(),
+  },
 
-  (() => { const t = themeForCategory('Payment Receipt'); return {
+  {
     event_key: 'REFERRAL_REWARD_RELEASED', sender_key: 'payments', audience: 'vendor', category: 'Payments',
-    name: 'Referral Reward Released', subject: 'You earned a referral reward',
-    preview_text: 'Your referral reward is now in your withdrawable balance.',
-    email_category: 'Payment Receipt',
-    email_reason: 'You are receiving this email because a referral reward was credited to your Meeticulous account.',
+    name: 'Referral Reward Released', subject: 'You earned a {{reward_amount}} referral reward',
+    preview_text: 'It is now in your withdrawable balance.',
+    email_category: 'Payout',
+    email_reason: 'You received this email because a referral reward was credited to your Meeticulous account.',
     html_content:
-      C.heroImage('referral-reward', 'Referral reward') +
-      h('Nice — you earned {{reward_amount}}, {{first_name}}') +
-      lead('Someone you referred stuck around, so your referral reward has been released to your withdrawable balance.') +
-      C.infoCard(t, [['Reward', '{{reward_amount}}'], ['Status', 'Added to withdrawable balance']]) +
-      lead('Refer more hosts and keep earning.'),
-    cta_label: 'View referrals', cta_url: '{{dashboard_url}}',
-  }; })(),
+      design({ family: 'transactional', status: 'paid', label: 'Reward' }) +
+      hero('You earned {{reward_amount}}, {{first_name}}.', 'A host you referred stayed with us, so your reward is now in your withdrawable balance.') +
+      D.EmailPaymentSummary({ amount: '{{reward_amount}}', status: 'paid', statusLabel: 'Released', rows: [['For', 'Referring a host'], ['Added to', 'Withdrawable balance']] }),
+    cta_label: 'View referrals', cta_url: '{{dashboard_url}}/referrals',
+  },
 
   // ── Celebrations ─────────────────────────────────────────────────────────────
 
@@ -689,95 +690,124 @@ const TEMPLATES = [
   }; })(),
 
   // ── Payout / settlement lifecycle (host-facing) ──────────────────────────
-  (() => { const t = themeForCategory('Payment Receipt'); return {
+  {
     event_key: 'PAYOUT_SENT', audience: 'all', category: 'Payments', sender_key: 'payments',
     name: 'Payout — On The Way', subject: '{{payout_amount}} is on its way to your bank',
-    preview_text: 'Your earnings have been released and are settling to your account.',
-    email_category: 'Payment Receipt',
-    email_reason: 'You are receiving this email because you received a payout on Meeticulous.',
+    preview_text: 'Your earnings are settling to your bank account.',
+    email_category: 'Payout',
+    email_reason: 'You received this email because a payout was sent to you on Meeticulous.',
     html_content:
-      C.heroImage('payout-sent', 'Payout on its way') +
-      h('{{payout_amount}} is on its way, {{first_name}}') +
-      lead('Nice work. Your earnings from a completed booking have been released and are settling to your bank account now. Depending on your bank it usually lands within 1–2 working days (a little longer over holidays).') +
-      C.amountRow(t, 'Paid to you', '{{payout_amount}}') +
-      lead('You can see every payout and its status in your dashboard.') +
-      note('{{commission_line}}'),
+      design({ family: 'transactional', status: 'paid', label: 'Payout sent' }) +
+      hero('{{payout_amount}} is on its way, {{first_name}}.', 'Your earnings from a completed booking have been released and are settling to your bank account.') +
+      D.EmailPaymentSummary({ amount: '{{payout_amount}}', status: 'paid', statusLabel: 'On its way', rows: [['To', 'Your bank account'], ['Usually lands in', '1 to 2 working days']] }) +
+      `{{#commission_line}}${D.EmailNotice({ title: 'Commission on this booking', body: '{{commission_line}}' })}{{/commission_line}}` +
+      '<!--cta-->' +
+      D.EmailParagraph('It can take a little longer around bank holidays.', { muted: true, size: 13 }),
     cta_label: 'View payouts', cta_url: '{{dashboard_url}}',
-  }; })(),
+  },
 
-  (() => { const t = themeForCategory('Account Update'); return {
+  {
     event_key: 'PAYOUT_VERIFICATION_NEEDED', audience: 'all', category: 'Payments', sender_key: 'payments',
     name: 'Payout — Verification Needed', subject: 'One more step to unlock your payouts',
-    preview_text: 'Your payment partner needs a little more to verify your account.',
-    email_category: 'Account Update',
-    email_reason: 'You are receiving this email because your payout account needs verification on Meeticulous.',
+    preview_text: 'Our payments partner needs a little more to verify your account.',
+    email_category: 'Action Needed',
+    email_reason: 'You received this email because your payout account needs verification on Meeticulous.',
     html_content:
-      h('Almost there, {{first_name}}') +
-      lead('You have money waiting, but our payments partner needs a little more information to finish verifying your payout account before we can release it. It only takes a few minutes.') +
-      lead('Open your dashboard to see exactly what is needed and complete it.'),
+      design({ family: 'transactional', status: 'pending' }) +
+      hero('Almost there, {{first_name}}.', 'You have money waiting. Our payments partner needs a little more information to finish verifying your payout account before we can release it.') +
+      D.EmailNotice({ tone: 'warning', title: 'What to do', body: 'Open your dashboard to see exactly what is needed and complete it. It only takes a few minutes.' }),
     cta_label: 'Complete verification', cta_url: '{{dashboard_url}}',
-  }; })(),
+  },
 
-  (() => { const t = themeForCategory('Account Update'); return {
+  {
     event_key: 'PAYOUT_FAILED', audience: 'all', category: 'Payments', sender_key: 'payments',
-    name: 'Payout — Could Not Complete', subject: "We couldn't send your payout — quick fix inside",
-    preview_text: "Your payout didn't go through. A quick check of your bank details fixes it.",
-    email_category: 'Account Update',
-    email_reason: 'You are receiving this email because a payout to you could not be completed on Meeticulous.',
+    name: 'Payout — Could Not Complete', subject: 'Action needed: we could not send your payout',
+    preview_text: 'Your money is safe. Check your bank details and we will try again.',
+    email_category: 'Action Needed',
+    email_reason: 'You received this email because a payout to you could not be completed on Meeticulous.',
     html_content:
-      h("Your payout didn't go through, {{first_name}}") +
-      lead("We tried to send {{payout_amount}} to your bank but it didn't complete — usually a bank or account detail needs updating. Your money is safe and waiting; confirm your payout details and we'll retry automatically.") +
-      C.amountRow(t, 'Waiting to be paid', '{{payout_amount}}') +
-      lead('Update your details and the next payout run picks it up.'),
+      design({ family: 'transactional', status: 'failed', label: 'Action required' }) +
+      hero('Your payout did not go through, {{first_name}}.', 'We tried to send {{payout_amount}} to your bank and it did not complete. Usually a bank or account detail needs updating.') +
+      D.EmailPaymentSummary({ amount: '{{payout_amount}}', status: 'pending', statusLabel: 'Waiting to be paid', rows: [['Your money', 'Safe with us'], ['Next step', 'Check your payout details']] }) +
+      '<!--cta-->' +
+      D.EmailNotice({ title: 'What happens next', body: 'Once your details are updated, the next payout run picks it up automatically.' }),
     cta_label: 'Check payout details', cta_url: '{{dashboard_url}}',
-  }; })(),
+  },
 
-  (() => { const t = themeForCategory('Payment Receipt'); return {
+  {
     event_key: 'EARNING_REVERSED', audience: 'all', category: 'Payments', sender_key: 'payments',
-    name: 'Earning Reversed', subject: 'A booking was refunded — earning reversed',
-    preview_text: 'A booking you earned on was refunded, so that payout was reversed.',
-    email_category: 'Payment Receipt',
-    email_reason: 'You are receiving this email because a booking you earned on was refunded on Meeticulous.',
-    // Receipt frame, warm first line (PR-8 empathy reframe). A reversal reads
-    // as a punishment if we just state it — explain the WHY plainly first.
+    name: 'Earning Reversed', subject: 'A booking was refunded, so its earning was reversed',
+    preview_text: '{{payout_amount}} was reversed. Your other earnings are unaffected.',
+    email_category: 'Payout',
+    email_reason: 'You received this email because a booking you earned on was refunded on Meeticulous.',
     html_content:
-      h('Heads up on a reversal, {{first_name}}') +
-      lead("A booking you earned on was cancelled or refunded, so the {{payout_amount}} for it has been pulled back. Not your mistake — refunds mean the money has to return to the guest, and whatever you were due from it goes with it.") +
-      C.amountRow(t, 'Reversed', '{{payout_amount}}') +
-      lead("Everything else you've earned is unaffected. If this reversal looks wrong to you, reply to this email and we'll check it ourselves."),
+      design({ family: 'transactional', status: 'cancelled', label: 'Reversed' }) +
+      hero('An earning was reversed, {{first_name}}.', 'A booking you earned on was cancelled or refunded. The money goes back to the guest, so your {{payout_amount}} for it was reversed too. You did nothing wrong.') +
+      D.EmailPaymentSummary({ amount: '{{payout_amount}}', status: 'cancelled', statusLabel: 'Reversed', rows: [['Reason', 'Booking cancelled or refunded'], ['Your other earnings', 'Not affected']] }) +
+      '<!--cta-->' +
+      D.EmailNotice({ title: 'Does this look wrong?', body: 'Reply to this email and we will check it ourselves.' }),
     cta_label: 'View transactions', cta_url: '{{dashboard_url}}',
-  }; })(),
+  },
 
-  (() => { const t = themeForCategory('Payment Receipt'); return {
+  {
     event_key: 'PAYOUT_DELAY_HOLIDAY', audience: 'all', category: 'Payments', sender_key: 'payments',
-    name: 'Payout — Bank Holiday Delay', subject: 'Heads up — {{holiday}} may add a day to your payout',
-    preview_text: 'Banks are closed for the holiday, so your payout lands a working day later.',
-    email_category: 'Payment Receipt',
-    email_reason: 'You are receiving this email because you have a payout settling around a bank holiday on Meeticulous.',
+    name: 'Payout — Bank Holiday Delay', subject: 'Your payout may take an extra day: {{holiday}}',
+    preview_text: 'Banks are closed, so expect it by {{expected_date}}.',
+    email_category: 'Payout',
+    email_reason: 'You received this email because you have a payout settling around a bank holiday.',
     html_content:
-      h('Your payout may take an extra day, {{first_name}}') +
-      lead("Banks are closed for {{holiday}} on {{holiday_date}}, so payouts don't settle that day. Your recent payout of {{payout_amount}} should reach your account by {{expected_date}} instead — nothing's wrong, it's just the bank holiday.") +
-      C.amountRow(t, 'On the way', '{{payout_amount}}') +
-      lead('We follow the bank settlement schedule, so this catches up automatically.'),
+      design({ family: 'transactional', status: 'reminder', label: 'Delayed' }) +
+      hero('Your payout may take an extra day, {{first_name}}.', 'Banks are closed for {{holiday}} on {{holiday_date}}, so payouts do not settle that day. Nothing is wrong with yours.') +
+      D.EmailPaymentSummary({ amount: '{{payout_amount}}', status: 'reminder', statusLabel: 'On its way', rows: [['Bank holiday', '{{holiday_date}}'], ['Expected by', '{{expected_date}}']] }),
     cta_label: 'View payouts', cta_url: '{{dashboard_url}}',
-  }; })(),
+  },
 
   // ── Engagement ───────────────────────────────────────────────────────────────
 
-  (() => { const t = themeForCategory('Product Feedback'); return {
+  {
     event_key: 'FEEDBACK_STATUS_CHANGED', sender_key: 'account', audience: 'vendor', category: 'Engagement',
     name: 'Feedback Status Update', subject: 'Update on your feedback: {{feedback_subject}}',
     preview_text: 'Your feedback is now {{status_label}}.',
     email_category: 'Product Feedback',
-    email_reason: 'You are receiving this email because you submitted feedback on Meeticulous.',
+    email_reason: 'You received this email because you sent us feedback on Meeticulous.',
     html_content:
-      h('Your feedback is now {{status_label}}') +
-      lead('Thanks for helping us improve Meeticulous. Here is where your feedback stands:') +
-      C.banner(t, { title: '{{status_label}}', sub: '{{feedback_subject}}' }) +
-      lead('{{admin_response}}') +
-      note('Have more to share? Open Feedback in your dashboard any time.'),
-    cta_label: 'Open my feedback', cta_url: '{{dashboard_url}}',
-  }; })(),
+      design({ family: 'transactional', status: 'confirmed', label: 'Updated' }) +
+      hero('Your feedback has an update', 'Thank you for helping us improve Meeticulous. Here is where it stands.') +
+      D.EmailDetails([['Feedback', '{{feedback_subject}}'], ['Status', '{{status_label}}']]) +
+      `{{#admin_response}}${D.EmailNotice({ title: 'Our reply', body: '{{admin_response}}' })}{{/admin_response}}`,
+    cta_label: 'Open my feedback', cta_url: '{{dashboard_url}}/feedback',
+  },
+
+  // ── Support ─────────────────────────────────────────────────────────────────
+  // Added in the database by v3.237; templateSync adopts those rows (see ADOPT there).
+
+  {
+    event_key: 'SUPPORT_REPLY', sender_key: 'tithi', audience: 'all', category: 'Support',
+    name: 'Support — Agent Replied', subject: '{{agent_name}} replied to {{reference}}',
+    preview_text: 'Your support conversation has a new reply.',
+    email_category: 'Product Feedback',
+    email_reason: 'You received this email because you asked Meeticulous support for help.',
+    html_content:
+      design({ family: 'transactional', status: 'confirmed', label: 'New reply' }) +
+      hero('You have a reply, {{first_name}}.', '{{agent_name}} answered your support request {{reference}}.') +
+      D.EmailNotice({ title: '{{agent_name}}', body: '{{preview}}' }) +
+      D.EmailParagraph('Open the conversation to read the full reply and write back.', { muted: true, size: 13 }),
+    cta_label: 'Open conversation', cta_url: '{{chat_url}}',
+  },
+
+  {
+    event_key: 'SUPPORT_RESOLVED', sender_key: 'tithi', audience: 'all', category: 'Support',
+    name: 'Support — Request Resolved', subject: 'Your request {{reference}} is resolved',
+    preview_text: 'Still stuck? Reply and it reopens.',
+    email_category: 'Product Feedback',
+    email_reason: 'You received this email because you asked Meeticulous support for help.',
+    html_content:
+      design({ family: 'transactional', status: 'confirmed', label: 'Resolved' }) +
+      hero('All sorted, {{first_name}}.', 'We marked your support request {{reference}} as resolved.') +
+      '<!--cta-->' +
+      D.EmailNotice({ title: 'Still stuck?', body: 'Reply in the conversation and it reopens. No need to start over.' }),
+    cta_label: 'View conversation', cta_url: '{{chat_url}}',
+  },
 
   (() => { const t = themeForCategory('Invitation'); return {
     event_key: 'GUEST_TO_HOST_INVITE', audience: 'all', category: 'Marketing', sender_key: 'shubham',
