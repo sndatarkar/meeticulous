@@ -20,7 +20,8 @@ const { buildGlobals, resolveTemplate, resolveString } = require('./placeholderR
 //   invoice_block — the "GST tax invoice is ready — <a>…</a>" line; the caller
 //   supplies the full <p> only for bookings that actually have an invoice, and ''
 //   for free bookings (so the line vanishes instead of leaving a dead link).
-const RAW_HTML_KEYS = new Set(['invoice_block']);
+//   reply_html — a support reply, escaped and given <br>s by directEmails.renderDirect.
+const RAW_HTML_KEYS = new Set(['invoice_block', 'reply_html']);
 const { renderLayout } = require('./emailLayout');
 const { getProvider, MARKETING_PROVIDER } = require('./providers');
 const { makeToken } = require('./unsubscribeToken');
@@ -49,6 +50,9 @@ const MARKETING_EVENTS = new Set([
   // Community reply/mention mail honours the unsubscribe list (spec §14); the bell is
   // separate and stays. COMMUNITY_CONTENT_REMOVED is a moderation notice: always sends.
   'COMMUNITY_REPLY', 'COMMUNITY_MENTION',
+  // These always carried an unsubscribe link, but the opt-out never stopped them (until 2026-12-15).
+  'COMMUNITY_WELCOME', 'COMMUNITY_ONBOARD_HOW', 'COMMUNITY_ONBOARD_HOT', 'COMMUNITY_ONBOARD_FIRSTPOST',
+  'COMMUNITY_ONBOARD_WINDDOWN', 'COMMUNITY_ANSWER_ACCEPTED',
   // Lifecycle tier (founder decision 2026-12-08): celebration, greeting and re-engagement
   // mail honours the opt-out list and carries the unsubscribe link. Mail that carries
   // account or money facts (plan gifts, welcomes, KYC earnings, low-rating alerts) stays

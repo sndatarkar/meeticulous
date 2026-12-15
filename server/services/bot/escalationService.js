@@ -16,6 +16,7 @@ const botBudget = require('../../lib/botBudget');
 const otpStore = require('../../utils/otpStore');
 const notify = require('../../utils/notify');
 const sendEmail = require('../../utils/sendEmail');
+const { renderDirect } = require('../email/directEmails');
 const { getRecentMessages, redactPii } = require('../botService');
 
 const SUPPORT_EMAIL = process.env.SUPPORT_EMAIL || 'team@meeticulous.com';
@@ -84,12 +85,7 @@ async function sendContactOtp({ channel, contact, name }) {
       const sent = await notify.sendWhatsAppVerifyOtp({ phone: contact, otp, name });
       if (!sent) return { ok: false, reason: 'delivery_failed' };
     } else {
-      await sendEmail({
-        to: contact,
-        subject: 'Your Meeticulous verification code',
-        html: `<p>Your verification code is <strong style="font-size:18px">${esc(otp)}</strong>.</p>
-               <p>It expires in 10 minutes. Enter it in the chat to reach our support team.</p>`,
-      });
+      await sendEmail({ to: contact, ...await renderDirect('SUPPORT_CHAT_CODE', { otp }) });
     }
     return { ok: true };
   } catch (e) {

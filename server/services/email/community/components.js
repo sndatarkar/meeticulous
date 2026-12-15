@@ -437,6 +437,51 @@ function CommunityDigestGrid({ items = [], top = 16 } = {}) {
   return `<div style="margin:${top}px -6px 0;">${table(rowsHtml)}</div>`;
 }
 
+// ── 8b. Live-data cards ─────────────────────────────────────────────────────
+// Used by the real templates: only what the senders know. No like counts, role seals or
+// times, which the previews above fill with sample values.
+
+/** What someone wrote, under their name. `context` (the thread title) drops out when empty. */
+function CommunityQuote({ name, initials, body, context = '', contextKey = '', top = 20 } = {}) {
+  const ctx = `<div style="margin-bottom:12px;font-family:${F};font-size:13px;font-weight:600;line-height:1.4;color:${C.textSecondary};">On: <span style="color:${C.textPrimary};">${esc(context)}</span></div>`;
+  return block(
+    table(`<tr><td style="background:${C.background};border:1px solid ${C.border};border-radius:${R.slot};padding:18px 20px;">
+      ${context ? (contextKey ? `{{#${contextKey}}}${ctx}{{/${contextKey}}}` : ctx) : ''}
+      ${table(`<tr>
+        <td width="44" valign="middle">${CommunityAvatar(initials, { size: 36, tone: 'maroon' })}</td>
+        <td valign="middle" style="font-family:${F};font-size:14px;font-weight:700;line-height:1.3;color:${C.textPrimary};">${esc(name)}</td>
+      </tr>`)}
+      <p style="margin:12px 0 0;font-family:${F};font-size:14px;font-weight:400;line-height:1.65;color:${C.textPrimary};word-break:break-word;">${esc(body)}</p>
+    </td></tr>`),
+    top
+  );
+}
+
+/** A question and the accepted answer, with the green accepted frame of the live page. */
+function CommunityAnswer({ question, answer, top = 20 } = {}) {
+  return block(
+    table(`<tr><td style="background:${C.surface};border:3px solid ${C.success};border-radius:${R.slot};padding:18px 20px;">
+      <span style="display:inline-block;padding:4px 11px;border-radius:${R.pill};background:${C.successBg};font-family:${F};font-size:12px;font-weight:700;color:${C.success};">${miniIcon('check', C.success, 13)}Accepted answer</span>
+      <div style="margin-top:12px;font-family:${F};font-size:13px;font-weight:600;line-height:1.5;color:${C.textSecondary};">On: <span style="color:${C.textPrimary};">${esc(question)}</span></div>
+      <p style="margin:10px 0 0;font-family:${F};font-size:14px;font-weight:400;line-height:1.65;color:${C.textPrimary};word-break:break-word;">${esc(answer)}</p>
+    </td></tr>`),
+    top
+  );
+}
+
+/** One real thread: title, author, likes and replies. */
+function CommunityThread({ title, author, likes, replies, url, top = 12 } = {}) {
+  const stat = (icon, value, label) => `<span style="display:inline-block;margin-right:14px;font-family:${F};font-size:12px;font-weight:600;color:${C.textSecondary};">${miniIcon(icon, C.textSecondary, 14)}${label} ${esc(value)}</span>`;
+  return block(
+    table(`<tr><td style="background:${C.surface};border:1px solid ${C.border};border-radius:${R.slot};padding:18px 20px;">
+      <a href="${safeUrl(url)}" style="font-family:${F};font-size:16px;font-weight:700;line-height:1.35;color:${C.primary};text-decoration:none;word-break:break-word;">${esc(title)}</a>
+      <div style="margin:6px 0 12px;font-family:${F};font-size:13px;font-weight:400;line-height:1.4;color:${C.textSecondary};">by ${esc(author)}</div>
+      ${stat('heart', likes, 'Likes')}${stat('comment', replies, 'Replies')}
+    </td></tr>`),
+    top
+  );
+}
+
 // ── 9. CommunityAction ──────────────────────────────────────────────────────
 function CommunityAction({ label, url, secondaryLabel = '', secondaryUrl = '', top = 22 } = {}) {
   if (!label || !url) return '';
@@ -564,6 +609,9 @@ module.exports = {
   CommunityTopicPills,
   MemberPassCard,
   CommunityDigestGrid,
+  CommunityQuote,
+  CommunityAnswer,
+  CommunityThread,
   CommunityAction,
   CommunityFooter,
   renderCommunityLayout,
