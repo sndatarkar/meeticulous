@@ -1,6 +1,7 @@
 // Razorpay payment controller — bookings + product purchases + plan subscriptions
 const { safeError } = require('../utils/httpError');
 const { hostOf } = require("../utils/hostOf");
+const { formatInr } = require('../utils/bookingEmailExtras');
 const crypto = require("crypto");
 const { supabaseAdmin } = require("../config/supabase");
 const { securityLog, auditLog } = require("../utils/logger");
@@ -1736,7 +1737,7 @@ const handleWebhook = async (req, res) => {
             subject: `Refund not auto-recorded (${refund.id})`,
             lines: [
               `Refund: ${refund.id} for payment ${refund.payment_id}`,
-              `Amount: ₹${(Number(refund.amount || 0) / 100).toFixed(2)}`,
+              `Amount: ${formatInr(Number(refund.amount || 0) / 100, { decimals: 2 })}`,
               `Reason: ${r.reason || 'unknown'}`,
               `Money HAS left the Razorpay balance — record it manually in the ledger.`,
               ...(productNote ? [productNote] : []),

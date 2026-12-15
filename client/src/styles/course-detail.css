@@ -53,7 +53,7 @@
   bottom: -40px;
   width: 320px;
   max-width: 55%;
-  opacity: 0.2;
+  opacity: 0.12; /* ≤0.12 keeps blush/white hero text ≥4.5:1 where the ee crosses it */
   pointer-events: none;
 }
 .cd-hero {
@@ -70,10 +70,11 @@
 }
 .cd-body, .cd-aside, .cd-mobile-card { position: relative; z-index: 2; min-width: 0; }
 
-.cd-crumbs { display: flex; flex-wrap: wrap; gap: 8px; font-size: 13px; font-weight: 600; color: var(--fg-on-brand-accent); }
+/* Blush, not pink: pink on maroon is 4.52:1 and drops to 3.4:1 over the ee. */
+.cd-crumbs { display: flex; flex-wrap: wrap; gap: 8px; font-size: 13px; font-weight: 600; color: var(--fg-on-brand-2); }
 .cd-crumbs a { color: inherit; text-decoration: none; }
 .cd-crumbs a:hover { color: var(--fg-on-brand); }
-.cd-crumbs [aria-current] { color: var(--fg-on-brand-2); }
+.cd-crumbs [aria-current] { color: var(--fg-on-brand); }
 
 .cd-title {
   margin: 0;
@@ -124,6 +125,7 @@
   border-left: 1px solid var(--border-1);
 }
 .cd-strip-cell strong { font-family: var(--font-display); font-weight: 800; font-size: 22px; color: var(--fg-1); line-height: 1.1; }
+.cd-strip-first { font-weight: 600; color: var(--fg-1); }
 /* Mobile: same grid as the service page's .sd-mobile-trust-list: two columns, 10/8 gaps,
    11.5px icon + text cells. Mode + learners share row 1, the line and the rating follow. */
 @media (max-width: 639px) {
@@ -155,7 +157,7 @@
 .cd-h2 {
   margin: 0 0 var(--space-5);
   font-family: var(--font-display); font-weight: 800; font-size: 24px;
-  letter-spacing: -0.03em; color: var(--fg-brand);
+  letter-spacing: -0.03em; color: var(--fg-heading);
   display: flex; align-items: baseline; gap: 12px;
 }
 .cd-h2 small { font-family: var(--font-body); font-weight: 500; font-size: 14px; letter-spacing: 0; color: var(--fg-2); }
@@ -220,7 +222,21 @@
 .cd-card .sd-booking-thumb { aspect-ratio: 16 / 9; background: var(--bg-brand); }
 .cd-card .sd-trust-list li { white-space: normal; align-items: flex-start; }
 .cd-card .sd-trust-ico { margin-top: 1px; }
-.cd-cover-ph { position: absolute; inset: 0; background: var(--bg-brand-strong); }
+/* No cover: official loop pattern (tone-on-tone) + white camera-calendar mark + title. */
+.cd-cover-ph {
+  position: absolute; inset: 0;
+  display: flex; flex-direction: column; justify-content: flex-end; gap: var(--space-2);
+  padding: var(--space-5);
+  background: var(--bg-brand-strong) url("/brand/ds/03-patterns/mt-pattern-loop-on-maroondark.svg") repeat center / 62px auto;
+}
+.cd-cover-ph-mark { position: absolute; top: 12px; right: 12px; width: 32px; height: 32px; }
+.cd-cover-ph-title {
+  font-family: var(--font-display); font-weight: 800; font-size: 20px; line-height: 1.15; letter-spacing: -0.03em;
+  color: var(--fg-on-brand);
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere;
+}
+/* A preview button sits in the middle: keep the title to one line under it. */
+.cd-cover-ph-title.is-under-preview { -webkit-line-clamp: 1; font-size: 16px; }
 .cd-preview {
   position: absolute; inset: 0; z-index: 3;
   border: 0; padding: 0; min-height: 0; cursor: pointer;

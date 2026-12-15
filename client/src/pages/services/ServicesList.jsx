@@ -4,18 +4,12 @@ import { Plus } from 'lucide-react';
 import { svcGetAll, svcDelete, svcToggle, svcDuplicate } from '../../services/api';
 import { useAuth } from '../../context/AuthContext';
 import toast from 'react-hot-toast';
+import { formatInrPrice } from '../../components/profile/ProfileIcons';
 import {
   PageHeader, Card, Button, buttonClasses, SearchInput, SegmentedControl, Fab,
   StatusBadge, Modal, SkeletonCard, ErrorState, cn,
 } from '../../components/dashboard/ui';
-
-const TYPE_LABEL = { online: 'Online', offline: 'Offline', one_on_one: '1:1', group: 'Group', paid_dm: 'Paid DM' };
-
-const fmtDuration = (min) => {
-  if (min < 60) return `${min} min`;
-  const h = Math.floor(min / 60), m = min % 60;
-  return m ? `${h}h ${m}m` : `${h}h`;
-};
+import { ServiceCard, TYPE_LABEL, fmtDuration } from './ServiceCard';
 
 const Status = ({ active }) => (
   <StatusBadge status={active ? 'active' : 'disabled'} label={active ? 'Active' : 'Disabled'} />
@@ -203,7 +197,7 @@ export default function ServicesList() {
                   <td className="hidden px-4 py-3 text-xs text-muted sm:table-cell">
                     {TYPE_LABEL[s.meeting_mode] || TYPE_LABEL[s.service_type] || s.meeting_mode || '—'}
                   </td>
-                  <td className="px-4 py-3 font-semibold text-primary">{s.price === 0 ? 'Free' : `₹${s.price}`}</td>
+                  <td className="px-4 py-3 font-semibold text-primary">{s.price === 0 ? 'Free' : formatInrPrice(s.price)}</td>
                   <td className="hidden px-4 py-3 text-xs text-muted md:table-cell">{fmtDuration(s.duration)}</td>
                   <td className="hidden px-4 py-3 text-xs text-muted lg:table-cell">{s.total_bookings || 0}</td>
                   <td className="px-4 py-3"><Status active={s.is_active} /></td>
@@ -246,63 +240,21 @@ export default function ServicesList() {
         </div>
       </Card>
 
-      {/* Mobile card list — actions are always visible (no horizontal scroll needed) */}
+      {/* Mobile card list — tap the card to edit; on/off is a switch; the rest lives in ⋯ */}
       <div className="space-y-3 sm:hidden">
         {filtered.length === 0 ? (
           <Card padded={false}><EmptyServices filter={filter} search={search} /></Card>
-        ) : filtered.map(s => {
-          const typeLabel = TYPE_LABEL[s.meeting_mode] || TYPE_LABEL[s.service_type] || s.meeting_mode || '—';
-          return (
-            <Card key={s.id} className={cn(!s.is_active && 'opacity-70')}>
-              <button
-                type="button"
-                onClick={() => navigate(`/dashboard/service/edit/${s.id}`)}
-                className="flex w-full items-start gap-3 text-left"
-              >
-                {s.thumbnail_url
-                  ? <img src={s.thumbnail_url} alt="" className="h-12 w-12 flex-shrink-0 rounded-lg object-cover" />
-                  : <div className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-lg bg-blush text-sm font-bold text-ink/30">{(s.title || '?').charAt(0).toUpperCase()}</div>}
-                <div className="min-w-0 flex-1">
-                  <div className="flex items-start justify-between gap-2">
-                    <p className="truncate font-semibold text-ink">{s.title}</p>
-                    <Status active={s.is_active} />
-                  </div>
-                  {(s.short_description || s.description) && (
-                    <p className="mt-0.5 truncate text-xs text-ink/40">{s.short_description || s.description}</p>
-                  )}
-                  <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-muted">
-                    <span className="font-semibold text-primary">{s.price === 0 ? 'Free' : `₹${s.price}`}</span>
-                    <span>{typeLabel}</span>
-                    <span>{fmtDuration(s.duration)}</span>
-                    <span>{s.total_bookings || 0} bookings</span>
-                  </div>
-                </div>
-              </button>
-
-              {/* Secondary actions (tap the card to edit). Delete sits apart. */}
-              <div className="mt-3 grid grid-cols-2 gap-2 border-t border-maroon/5 pt-3">
-                {s.slug && s.is_active && (
-                  <a href={`/${user?.username}/booking/${s.slug}`} target="_blank" rel="noreferrer"
-                    className="col-span-2 inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg border border-maroon/10 px-3 text-sm font-medium text-muted hover:bg-blush/40 active:bg-blush">
-                    <Icon d={PATHS.view} /> View public page
-                  </a>
-                )}
-                <button onClick={() => handleDuplicate(s)}
-                  className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg border border-maroon/10 px-3 text-sm font-medium text-ink hover:bg-blush/40 active:bg-blush">
-                  <Icon d={PATHS.dup} /> Duplicate
-                </button>
-                <button onClick={() => handleToggle(s)}
-                  className={cn('inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg border px-3 text-sm font-medium', s.is_active ? 'border-rose/30 text-rose-700 hover:bg-rose/10 active:bg-rose/20' : 'border-c-emerald/30 text-c-emerald hover:bg-c-emerald/10 active:bg-c-emerald/20')}>
-                  <Icon d={s.is_active ? PATHS.disable : PATHS.enable} /> {s.is_active ? 'Disable' : 'Enable'}
-                </button>
-                <button onClick={() => setConfirmDelete(s)}
-                  className="col-span-2 inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg border border-rose/30 px-3 text-sm font-medium text-rose-700 hover:bg-rose/10 active:bg-rose/20">
-                  <Icon d={PATHS.del} /> Delete
-                </button>
-              </div>
-            </Card>
-          );
-        })}
+        ) : filtered.map(s => (
+          <ServiceCard
+            key={s.id}
+            service={s}
+            publicHref={s.slug && s.is_active ? `/${user?.username}/booking/${s.slug}` : null}
+            onEdit={() => navigate(`/dashboard/service/edit/${s.id}`)}
+            onToggle={() => handleToggle(s)}
+            onDuplicate={() => handleDuplicate(s)}
+            onDelete={() => setConfirmDelete(s)}
+          />
+        ))}
         <p className="px-1 pt-1 text-xs text-ink/40">Disabled services remain in historical booking records.</p>
       </div>
 
