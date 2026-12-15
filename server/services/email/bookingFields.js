@@ -35,7 +35,7 @@ const bookingFields = ({ scheduledAt, tz = 'Asia/Kolkata', durationMin, hostName
     // `location` keeps carrying the raw Meet link for today's templates; the new ones show
     // the venue in words and put the link behind a "Join" button.
     // Callers that pass no venue at all (cancel, complete, reschedule) get ''.
-    venue: online ? 'Google Meet' : (hostLocation || (online === false ? 'In person' : '')),
+    venue: online ? (meetLink ? 'Google Meet' : 'Online') : (hostLocation || (online === false ? 'In person' : '')),
     meeting_url: online ? (meetLink || '') : '',
   };
 };

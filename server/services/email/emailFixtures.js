@@ -39,6 +39,8 @@ const data = {
   hot1_title: 'How I filled my Saturdays', hot1_author: 'Mohini', hot1_likes: '24', hot1_replies: '8',
   hot2_title: 'Pricing a 3-session pack', hot2_author: 'Kabir', hot2_likes: '17', hot2_replies: '5',
   hot3_title: 'No-show policy that works', hot3_author: 'Aastha', hot3_likes: '12', hot3_replies: '4',
+  day_of_week: 'Mon', day_number: '16', month_label: 'Feb', duration: '45 min', venue: 'Google Meet', meeting_url: `${W}/join/sample`,
+  previous_time: 'Sat, 14 Feb 2026 at 4:00 PM IST', ack_url: `${W}/confirm/sample`,
   unsubscribe_token: 'sample-token',
 };
 
