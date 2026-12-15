@@ -36,11 +36,34 @@ function Avatar({ host, className }) {
     : <span className={className} aria-hidden="true">{initial(host.name)}</span>;
 }
 
+// One badge: a real button (not inside a link) named after the badge, so a screen
+// reader says "Google connected" and a tap shows the name in a small label above it.
+// The card's profile link is a stretched link underneath, so nothing nests in an <a>.
+function BadgeTip({ badge, size }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <span className="lb-badge-wrap">
+      <button
+        type="button"
+        className="lb-badge"
+        aria-label={badge.name}
+        aria-expanded={open}
+        onClick={() => setOpen((o) => !o)}
+        onBlur={() => setOpen(false)}
+        onKeyDown={(e) => { if (e.key === 'Escape') setOpen(false); }}
+      >
+        <Medallion badge={{ ...badge, earned: true }} size={size} sparkles={0} />
+      </button>
+      <span className={`lb-badge-tip${open ? ' is-open' : ''}`} role="tooltip">{badge.name}</span>
+    </span>
+  );
+}
+
 function Badges({ badges, size = 28 }) {
   if (!badges?.length) return null;
   return (
-    <span className="flex items-center gap-1" aria-label={`Badges: ${badges.map((b) => b.name).join(', ')}`}>
-      {badges.map((b) => <Medallion key={b.slug} badge={{ ...b, earned: true }} size={size} sparkles={0} />)}
+    <span className="lb-badges flex items-center gap-1" role="group" aria-label="Badges">
+      {badges.map((b) => <BadgeTip key={b.slug} badge={b} size={size} />)}
     </span>
   );
 }
@@ -57,10 +80,12 @@ function Podium({ top }) {
         if (!h) return <li key={`empty-${i}`} aria-hidden="true" style={{ order: VISUAL[i + 1] }} />;
         return (
           <li key={h.username} className={`lb-pod lb-pod--${h.rank}`} style={{ order: VISUAL[h.rank] }}>
-            <Link to={`/${h.username}`} className="lb-pod__card">
+            <div className="lb-pod__card">
               <Avatar host={h} className="lb-pod__avatar" />
-              <p className="mt-3 truncate font-display text-[15px] font-extrabold tracking-tight text-maroon sm:text-lg">{h.name}</p>
-              <p className="truncate text-[12px] text-ink/70 sm:text-[13px]">{meta(h) || ' '}</p>
+              <p className="lb-clamp2 mt-3 font-display text-[15px] font-extrabold tracking-tight text-maroon sm:text-lg">
+                <Link to={`/${h.username}`} className="lb-stretch">{h.name}</Link>
+              </p>
+              <p className="lb-clamp2 text-[12px] text-ink/70 sm:text-[13px]">{meta(h) || ' '}</p>
               <p className="mt-2 font-display text-xl font-extrabold tracking-tight text-ink sm:text-2xl">
                 {h.karma.toLocaleString('en-IN')} <span className="font-sans text-[13px] font-medium text-ink/60">karma</span>
               </p>
@@ -68,7 +93,7 @@ function Podium({ top }) {
                 <span className="lb-chip">{h.level.name}</span>
                 <Badges badges={h.badges.slice(0, 2)} size={24} />
               </div>
-            </Link>
+            </div>
             <div className="lb-pod__step" aria-label={`Rank ${h.rank}`}>{h.rank}</div>
           </li>
         );
@@ -79,20 +104,20 @@ function Podium({ top }) {
 
 function Row({ h, me }) {
   return (
-    <Link to={`/${h.username}`} className={`lb-row${me ? ' lb-row--me' : ''}`}>
+    <div className={`lb-row${me ? ' lb-row--me' : ''}`}>
       <span className="lb-row__rank">{h.rank}</span>
       <span className="flex min-w-0 items-center gap-3">
         <Avatar host={h} className="lb-row__avatar" />
         <span className="min-w-0">
-          <span className="block truncate font-semibold text-ink">{h.name}{me ? ' (you)' : ''}</span>
-          <span className="block truncate text-[13px] text-ink/60">{h.profession?.label || 'Host'}</span>
+          <Link to={`/${h.username}`} className="lb-stretch lb-clamp2 font-semibold text-ink">{h.name}{me ? ' (you)' : ''}</Link>
+          <span className="lb-clamp2 text-[13px] text-ink/60">{h.profession?.label || 'Host'}</span>
         </span>
       </span>
       <span className="lb-row__extra truncate text-[14px] text-ink/70">{h.city?.name || 'Not listed'}</span>
       <span className="lb-row__extra"><span className="lb-chip">{h.level.name}</span></span>
       <span className="lb-row__extra"><Badges badges={h.badges} /></span>
       <span className="text-right font-display text-lg font-extrabold tracking-tight text-maroon">{h.karma.toLocaleString('en-IN')}</span>
-    </Link>
+    </div>
   );
 }
 
@@ -166,7 +191,7 @@ export default function Leaderboard() {
           <nav className="mb-5 text-[13px] text-pink" aria-label="Breadcrumb">
             <Link to="/" className="hover:text-white">Home</Link> <span aria-hidden>→</span> Leaderboard
           </nav>
-          {data && <p className="mb-3 text-[13px] font-semibold text-pink">Top {Math.min(data.total, 10) || ''} · ranked {new Date(data.updated_at).toLocaleDateString('en-IN', { month: 'long', year: 'numeric' })}</p>}
+          {data && <p className="mb-3 text-[13px] font-semibold text-pink">{seo.featured ? `${data.total} ranked so far ·` : `Top ${Math.min(data.total, 10)} · ranked`} {new Date(data.updated_at).toLocaleDateString('en-IN', { month: 'long', year: 'numeric' })}</p>}
           {/* H1 = the search query itself ("Best physiotherapists in Nagpur"). */}
           <h1 className="max-w-3xl text-4xl sm:text-6xl">{seo.h1}</h1>
           <p className="lb-hero__serif mt-1 text-4xl sm:text-6xl"><em>Earned one guest at a time.</em></p>
