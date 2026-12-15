@@ -41,6 +41,7 @@ const data = {
   hot3_title: 'No-show policy that works', hot3_author: 'Aastha', hot3_likes: '12', hot3_replies: '4',
   day_of_week: 'Mon', day_number: '16', month_label: 'Feb', duration: '45 min', venue: 'Google Meet', meeting_url: `${W}/join/sample`,
   previous_time: 'Sat, 14 Feb 2026 at 4:00 PM IST', ack_url: `${W}/confirm/sample`,
+  upcoming_count: '3',
   agent_name: 'Tithi', reference: 'MT-1042', chat_url: `${W}/dashboard/chat?thread=sample`,
   preview: 'Hi Naman, your bank account is verified now. The payout will go out with the next run.',
   unsubscribe_token: 'sample-token',

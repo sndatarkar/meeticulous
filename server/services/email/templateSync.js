@@ -32,6 +32,7 @@ const EMAIL_ONLY_EVENTS = [
   ['PROFILE_COMPLETION_REMINDER', 'Profile Completion Reminder'],
   ['PROFILE_VERIFIED', 'Verification Approved'],
   ['PROFILE_REJECTED', 'Verification Rejected'],
+  ['WEEKLY_HOST_RECAP', 'Weekly Host Summary'],
   ['KYC_APPROVED', 'KYC Approved'],
   ['KYC_REJECTED', 'KYC Rejected'],
   ['BADGE_UNLOCKED', 'Badge Unlocked'],

@@ -56,7 +56,8 @@ function renderDocument({
     .mt-stack{display:block!important;width:100%!important;padding-right:0!important;padding-bottom:12px!important;text-align:left!important;}
   }
   @media only screen and (max-width:360px){
-    .mt-pill{padding:5px 8px!important;font-size:11px!important;}
+    .mt-pill{padding:5px 8px!important;font-size:11px!important;letter-spacing:0!important;text-transform:none!important;}
+    .mt-logo{width:118px!important;height:19px!important;}
   }
 </style>
 </head>

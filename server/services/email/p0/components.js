@@ -179,9 +179,9 @@ function EmailHeader({
   return `<tr><td bgcolor="${C.primary}" class="mt-px" style="background:${C.primary};padding:28px 36px;">
   ${table(`<tr>
     <td valign="middle" align="left">
-      <img src="${esc(assets.ds('mt-wordmark-inverse'))}" width="144" height="23" alt="Meeticulous" style="display:block;border:0;width:144px;height:23px;">
+      <img src="${esc(assets.ds('mt-wordmark-inverse'))}" width="144" height="23" alt="Meeticulous" class="mt-logo" style="display:block;border:0;width:144px;height:23px;">
     </td>
-    ${contextTag ? `<td valign="middle" align="right"><span style="display:inline-block;padding:5px 12px;border-radius:${R.pill};background:${C.primaryDark};font-family:${F};font-size:11px;font-weight:600;letter-spacing:0.05em;text-transform:uppercase;color:${C.textOnBrand};white-space:nowrap;">${tagIcon}${esc(contextTag)}</span></td>` : ''}
+    ${contextTag ? `<td valign="middle" align="right"><span class="mt-pill" style="display:inline-block;padding:5px 12px;border-radius:${R.pill};background:${C.primaryDark};font-family:${F};font-size:11px;font-weight:600;letter-spacing:0.05em;text-transform:uppercase;color:${C.textOnBrand};white-space:nowrap;">${tagIcon}${esc(contextTag)}</span></td>` : ''}
   </tr>`)}
 </td></tr>`;
 }
