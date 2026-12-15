@@ -17,7 +17,7 @@ const SAMPLE = {
   user_name: 'Asha Verma', first_name: 'Asha', last_name: 'Verma', email: 'asha@example.com',
   otp: '123456', service_name: 'SEO Consultation', vendor_name: 'Meeticulous Studio',
   vendor_phone: '+91 90000 00000', booking_id: 'BK-10293', booking_date: 'Mon, 21 Oct 2026',
-  booking_time: '10:00 AM', location: 'Online', badge_name: 'Top Pick by BAS Team',
+  booking_time: '10:00 AM', location: 'Online', badge_name: 'Top Pick by Meeticulous Team',
   badge_description: 'Editorial endorsement of exceptional vendor quality.',
   milestone_name: '10 Bookings', milestone_value: '10', plan_name: 'Pro',
   expiry_date: '10 June 2027', completion_percentage: '80', verification_status: 'Approved',

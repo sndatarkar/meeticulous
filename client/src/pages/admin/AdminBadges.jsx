@@ -216,7 +216,7 @@ const AdminBadges = () => {
                     <td className="px-4 py-2.5"><Badge tone={STATUS_TONE[b.status]}><span className="capitalize">{b.status}</span></Badge></td>
                     <td className="px-4 py-2.5 text-xs font-semibold adm-t1">{b.earned_count}</td>
                     <td className="px-4 py-2.5 text-[10px] space-x-1">
-                      {b.is_bas_team && <span className="px-1.5 py-0.5 rounded bg-orange-50 text-orange-600 font-bold">BAS</span>}
+                      {b.is_bas_team && <span className="px-1.5 py-0.5 rounded bg-orange-50 text-orange-600 font-bold">MTCLS</span>}
                       {b.is_negative && <span className="px-1.5 py-0.5 rounded bg-red-50 text-red-600 font-bold">NEG</span>}
                     </td>
                     <td className="px-4 py-2.5 text-xs whitespace-nowrap">

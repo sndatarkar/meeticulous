@@ -220,7 +220,9 @@ const BADGES = [
     steps: [{ label: 'completed bookings', met: true, current: 62, target: 25, kind: 'count' }, { label: 'No bookings you cancelled in the last 90 days', met: false, current: 3, target: 0, kind: 'zero' }] },
   { id: 'b-mail', slug: 'custom-domain-email', name: 'Business Email Verified', description: 'Signs in with an email on their own business domain.', image_url: 'https://spquowzrefozmrzoszkf.supabase.co/storage/v1/object/public/images/badges/email-verified.png', earned: false, manual: false, warning: false,
     steps: [{ label: 'Sign in with an email on your own business domain', met: false, kind: 'flag' }] },
-  { id: 'b-top', slug: 'top-pick-by-bas-team', name: 'Top Pick by Meeticulous Team', description: '', image_url: '', earned: false, manual: true, warning: false, steps: [] },
+  { id: 'b-li', slug: 'linkedin-verified', name: 'LinkedIn Verified', description: 'This host has verified ownership of their LinkedIn account.', image_url: 'https://spquowzrefozmrzoszkf.supabase.co/storage/v1/object/public/images/badges/linkedin-verified-v2.png', earned: false, manual: false, warning: false,
+    earn_action: 'linkedin', steps: [{ label: 'Verify your LinkedIn', met: false, kind: 'flag' }] },
+  { id: 'b-top', slug: 'top-pick-by-meeticulous-team', name: 'Top Pick by Meeticulous Team', description: '', image_url: '', earned: false, manual: true, warning: false, steps: [] },
 ];
 
 export const buildFixtures = ({ pro = false } = {}) => ({
@@ -229,7 +231,7 @@ export const buildFixtures = ({ pro = false } = {}) => ({
     dashboard_v2: true, dashboard_sections_v2: true, console_v2: true, payouts: true, earnings: true,
     transactions: true, services: true, coupons: true, digital_products: true, community: true,
     community_v2: true, community_memberships: true, availability_editor: true, google_calendar: true,
-    course_purchase: true,
+    course_purchase: true, badges_v2: true,
   },
   '/notifications': { notifications: [
     { id: 'n1', type: 'booking_new', title: 'New booking', body: 'Aarav Shah booked Funnel Teardown', link: '/dashboard/bookings', created_at: at(0, 9, 12), read_at: null, data: {} },
