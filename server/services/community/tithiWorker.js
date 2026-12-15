@@ -12,6 +12,7 @@
 // activation-nudge "seeded but inert until the founder wires it" pattern.
 
 const tithi = require('./tithi');
+const { replyGateEnabled } = require('./replyGateFlag');
 const store = require('./store');
 const sendEmail = require('../../utils/sendEmail');
 const { isFeatureEnabled } = require('../featureFlags');
@@ -157,7 +158,7 @@ async function runReplySweep() {
   const minTs = Date.now() - SWEEP_MAX_AGE_MS;
   // Gate on: bound the cost of a tick and don't let one member soak every reply.
   // Gate off: legacy behaviour — no cap, one pass over the window.
-  const gateOn = process.env.COMMUNITY_REPLY_GATE_ENABLED === 'true';
+  const gateOn = replyGateEnabled(); // ON unless COMMUNITY_REPLY_GATE_ENABLED=false
   const maxReplies = gateOn ? (Number(process.env.COMMUNITY_REPLY_MAX_PER_SWEEP) || 5) : Infinity;
   const repliedAuthors = new Set(); // at most one reply per author per sweep (gate on)
   let replied = 0; let skipped = 0;
