@@ -4,10 +4,10 @@ import { useRef } from 'react';
 import StickyBuyBar, { useAnyInView } from '../StickyBuyBar';
 
 test('renders figure, note and the page-supplied action', () => {
-  render(<StickyBuyBar figure="₹1,999" note="lifetime access"><button type="button">Enroll now</button></StickyBuyBar>);
+  render(<StickyBuyBar figure="₹1,999" note="Pay once, rewatch any time"><button type="button">Enroll now</button></StickyBuyBar>);
   const bar = screen.getByRole('region', { name: 'Price and checkout' });
   expect(bar.className).toBe('mt-buybar');
-  expect(bar.textContent).toMatch(/₹1,999· lifetime access/);
+  expect(bar.textContent).toMatch(/₹1,999· Pay once, rewatch any time/);
   expect(screen.getByRole('button', { name: 'Enroll now' })).toBeTruthy();
 });
 

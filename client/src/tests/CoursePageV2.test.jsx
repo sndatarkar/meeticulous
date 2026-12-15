@@ -188,7 +188,7 @@ test('bottom bar shows price + Enroll on first screen when the inline CTA is bel
   act(() => obs.cb(obs.els.map((target) => ({ isIntersecting: false, target }))));
   const bar = container.querySelector('.mt-buybar');
   expect(bar.className).not.toMatch(/is-hidden/);
-  expect(bar.textContent).toMatch(/lifetime access/);
+  expect(bar.textContent).toMatch(/Pay once, rewatch any time/);
   fireEvent.click(within(bar).getByRole('button', { name: 'Enroll now' }));
   await waitFor(() => expect(screen.getByTestId('where').textContent).toBe('/jane/courses/ux-101/checkout'));
 });

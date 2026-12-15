@@ -192,7 +192,7 @@ export function CourseMobileBar({ course, hidden, onEnroll, content = null, onli
     );
   }
   return (
-    <StickyBuyBar figure={priceLabel(course.price)} note="lifetime access" hidden={hidden}>
+    <StickyBuyBar figure={priceLabel(course.price)} note="Pay once, rewatch any time" hidden={hidden}>
       <button type="button" onClick={onEnroll} tabIndex={tab} className="mt-btn">
         {free ? 'Get it free' : 'Enroll now'}
       </button>
