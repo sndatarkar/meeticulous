@@ -33,6 +33,11 @@ access" warning) after the #321 scope narrowing. Two causes, both now fixed:
 Hosts who never sign in again keep the stale grant; a blanket revoke script over
 `profile_private` would be needed to clear those.
 
+> **Changed 2026-12-15:** the revoke in point 2 was removed. Google revokes the
+> app's whole grant for the account, so the new token died with the old one and
+> reconnected hosts got no calendar events or Meet links. The current database
+> was created after the scopes were narrowed, so it should hold no wide grants.
+
 ### The 2026-07-16 rejection, verbatim
 
 > * Your demo video link is inaccessible.
