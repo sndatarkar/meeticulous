@@ -6,7 +6,8 @@
  * No marker → emailLayout's current shell, unchanged. The marker travels with the copy in
  * the DB row, so no schema change is needed and a template reverts by reverting its copy.
  *
- * family: 'transactional' status (STATUS_STYLES key), label
+ * family: 'transactional' status (STATUS_STYLES key), label,
+ *                         second { label, key }: outlined button, url = data[key]
  *         'lifecycle'     style ('ee' | 'wordmark'), tag, icon
  *         'community'     word, pill, icon, tone, moderation
  * meeticulous-email-system/MIGRATION_PLAN.md says which template uses which.
@@ -45,7 +46,11 @@ const unescape = (s) => String(s || '')
 
 function renderDesignShell({ opts, body }, { subject, previewText, ctaLabel, ctaUrl, reason, settings, data, marketing, assetBase }) {
   const website = settings.website_url || 'https://meeticulous.com';
-  const cta = EmailAction({ label: unescape(ctaLabel), url: unescape(ctaUrl), top: 28 });
+  const second = opts.second || {};
+  const cta = EmailAction({
+    label: unescape(ctaLabel), url: unescape(ctaUrl), top: 28,
+    secondaryLabel: second.label, secondaryUrl: data[second.key] || (second.key === 'dashboard_url' ? `${website}/dashboard` : ''),
+  });
   const common = {
     subject: subject || settings.from_name || 'Meeticulous',
     preheader: previewText,

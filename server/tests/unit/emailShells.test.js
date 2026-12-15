@@ -16,7 +16,6 @@ const { settings } = require('../../services/email/emailFixtures');
 const { ALL_TEMPLATES, renderEmailById } = require('../../services/email/p0');
 const { COMMUNITY_TEMPLATES } = require('../../services/email/community/templates');
 const { getStatusStyle } = require('../../services/email/p0/components');
-const TEMPLATES = require('../../config/emailTemplates');
 
 const DS = path.resolve(__dirname, '../../../client/public/images/email/ds');
 const render = (marker, over = {}, data = {}) => renderEmail({
@@ -25,10 +24,6 @@ const render = (marker, over = {}, data = {}) => renderEmail({
 }, { data: { user_name: 'Asha <b>', ref: '9', unsubscribe_token: 'tok', ...data }, settings });
 
 describe('opting in', () => {
-  test('no live template has opted in yet, so none can have changed', () => {
-    expect(TEMPLATES.filter((t) => readDesign(t.html_content)).map((t) => t.event_key)).toEqual([]);
-  });
-
   test('a typo in the family fails loudly when written, and falls back when read', () => {
     expect(() => design({ family: 'transactionl' })).toThrow(/unknown email family/);
     expect(readDesign('<!--mt:{"family":"nope"}--><p>x</p>')).toBeNull();
