@@ -11,7 +11,9 @@ import { SITE_URL, resolveBlogSeo, articleGraphJsonLd } from '../utils/seo';
 import RelatedPosts from '../components/blog/RelatedPosts';
 import LinkPreview from '../components/blog/LinkPreview';
 import { AuthorCard, BlogAd, BlogToc } from '../components/blog/BlogRail';
-import { BlogComments, BlogReactions, useBlogComments } from '../components/blog/BlogEngagement';
+import BlogComments from '../components/blog/BlogComments';
+import ScrollTable from '../components/blog/ScrollTable';
+import { BlogReactions, useBlogComments } from '../components/blog/BlogEngagement';
 import { headingsOf } from '../components/blog/blogHeadings';
 import { ICON_LINKEDIN, ICON_X, linkedinShare, xShare } from '../components/blog/shareIcons';
 import { EeStroke } from '../components/loaders/MeeticulousLoader';
@@ -149,7 +151,7 @@ const DataTable = ({ table }) => {
           <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Filter rows" aria-label="Filter table rows" />
         </label>
       )}
-      <div className="overflow-x-auto rounded-lg border border-neutral-200 bg-white">
+      <ScrollTable label={table.head.join(', ')}>
         <table className="w-full text-sm">
           <thead>
             <tr className="bg-blush">
@@ -158,7 +160,7 @@ const DataTable = ({ table }) => {
           </thead>
           <tbody>
             {rows.map((row, ri) => (
-              <tr key={ri} className="border-t border-neutral-100">
+              <tr key={ri}>
                 {row.map((cell, ci) => (
                   <td key={ci} className={`px-4 py-3 leading-relaxed ${ci === 0 ? 'font-medium text-maroon' : 'text-ink'}`}>{cell}</td>
                 ))}
@@ -167,7 +169,7 @@ const DataTable = ({ table }) => {
             {rows.length === 0 && <tr><td colSpan={table.head.length} className="px-4 py-5 text-muted">No rows match “{q}”.</td></tr>}
           </tbody>
         </table>
-      </div>
+      </ScrollTable>
     </div>
   );
 };

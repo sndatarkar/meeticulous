@@ -1,7 +1,10 @@
 -- v3.257 — Blog post comments, reactions and the written "Key takeaways" summary.
 --
--- Comments are anonymous (name only, no email or IP stored), so every one starts
--- 'pending' and is public only after an admin approves it. A reaction is one row per
+-- A comment is posted by a signed-in account (user_id) or by a visitor who proved an
+-- email address with a one-time code. It is public at once, unless it contains a link:
+-- those wait as 'pending'. Neither the visitor's email nor an IP is stored here; an
+-- address is kept only if the person ticked the updates box (it then goes to the
+-- existing `contacts` subscriber list). A reaction is one row per
 -- post per browser (random visitor id kept in localStorage).
 --
 -- Additive + idempotent. Code degrades without it: the page hides comments and
@@ -20,7 +23,9 @@ CREATE TABLE IF NOT EXISTS blog_comments (
   blog_slug    text NOT NULL REFERENCES blogs(slug) ON UPDATE CASCADE ON DELETE CASCADE,
   name         text NOT NULL CHECK (char_length(name) BETWEEN 1 AND 80),
   role         text CHECK (char_length(role) <= 80),
-  handle       text CHECK (char_length(handle) <= 60),   -- a Meeticulous username, unverified
+  handle       text CHECK (char_length(handle) <= 60),   -- username of a signed-in host, never typed in
+  user_id      uuid REFERENCES profiles(id) ON DELETE SET NULL,
+  author_kind  text NOT NULL DEFAULT 'visitor' CHECK (author_kind IN ('visitor', 'guest', 'host')),
   body         text NOT NULL CHECK (char_length(body) BETWEEN 1 AND 2000),
   status       text NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'approved', 'rejected')),
   reviewed_by  uuid,

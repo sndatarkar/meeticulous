@@ -4,11 +4,11 @@ import { adminGetBlogComments, adminModerateBlogComment } from '../../services/a
 import { toastError } from '../../utils/toastError';
 import { PageHeader, Btn, Skeleton, Table } from '../../components/admin/ui';
 
-// Blog comments (v3.257). A comment is public only after it is approved here; a
-// rejected one can be approved later. Articles themselves are seeded from the repo.
+// Blog comments (v3.257). Comments go live on their own; ones with a link wait here for
+// approval. Reject takes a live comment down, and a rejected one can be approved later. Articles themselves are seeded from the repo.
 const TABS = [
   { key: 'pending', label: 'Pending' },
-  { key: 'approved', label: 'Approved' },
+  { key: 'approved', label: 'Live' },
   { key: 'rejected', label: 'Rejected' },
 ];
 const fmt = (d) => new Date(d).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
@@ -45,6 +45,7 @@ const AdminBlogs = () => {
     { key: 'name', label: 'From', render: (c) => (
       <div className="min-w-[120px]">
         <p className="font-medium">{c.name}</p>
+        <p className="text-[12px] capitalize adm-t3">{c.author_kind}</p>
         {c.role && <p className="text-[12px] adm-t3">{c.role}</p>}
         {c.handle && <a href={`/${c.handle}`} target="_blank" rel="noopener noreferrer" className="text-[12px] text-maroon">@{c.handle}</a>}
       </div>
@@ -73,12 +74,12 @@ const AdminBlogs = () => {
 
   return (
     <div className="max-w-[1200px]">
-      <PageHeader title="Blog comments" subtitle="Comments show on the blog only after you approve them" actions={tabs} />
+      <PageHeader title="Blog comments" subtitle="Comments go live by themselves. Ones with links wait here for you" actions={tabs} />
       {loading ? (
         <div className="space-y-2">{[1, 2, 3].map((i) => <Skeleton key={i} className="h-16" />)}</div>
       ) : (
         <Table columns={columns} rows={data.comments} rowKey={(c) => c.id}
-          empty={<p className="p-8 text-center text-sm adm-t3">No {status} comments.</p>} />
+          empty={<p className="p-8 text-center text-sm adm-t3">No {status === 'approved' ? 'live' : status} comments.</p>} />
       )}
       {(page > 1 || data.has_more) && (
         <div className="mt-4 flex justify-end gap-2">

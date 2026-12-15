@@ -35,6 +35,32 @@
 .bp-toc__mark{position:absolute;left:-.5px;top:7px;width:3px;height:16px;border-radius:999px;background:var(--mt-maroon);transition:transform 300ms var(--ease-out)}
 .bp-prose [id]{scroll-margin-top:88px}
 
+/* Tables: readable columns first, then sideways scroll with our own slider (ScrollTable). */
+.bp-table{position:relative;overflow:hidden;border:1px solid var(--border-1);border-radius:var(--radius-lg);background:var(--mt-white)}
+.bp-table__box{overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none}
+.bp-table__box::-webkit-scrollbar{display:none}
+.bp-table__box:focus-visible{outline:3px solid var(--mt-rose);outline-offset:-3px;border-radius:var(--radius-lg)}
+/* Separate borders: collapsed ones vanish behind the sticky first column. */
+.bp-table table{border-collapse:separate;border-spacing:0}
+.bp-table td{border-top:1px solid var(--neutral-100)}
+.bp-table :is(th,td){min-width:112px;vertical-align:top}
+.bp-table :is(th,td):first-child{position:sticky;left:0;z-index:1;background:var(--mt-white)}
+.bp-table th:first-child{background:var(--mt-blush)}
+.bp-table.is-moved :is(th,td):first-child{box-shadow:1px 0 0 var(--border-2)}
+.bp-table::after{content:"";position:absolute;inset:0 0 0 auto;width:28px;background:linear-gradient(to right,rgba(43,10,20,0),rgba(43,10,20,.1));opacity:0;pointer-events:none;transition:opacity 160ms ease}
+.bp-table.has-more::after{opacity:1}
+@media (max-width:639px){
+  .bp-table :is(th,td){min-width:136px}
+  .bp-table :is(th,td):first-child{min-width:112px;max-width:40vw}
+}
+/* 24px tall so a thumb can grab it; the visible track is 6px. */
+input.bp-slider{-webkit-appearance:none;appearance:none;display:block;width:100%;height:24px;min-height:0;margin:4px 0 0;padding:0;border:0;box-shadow:none;background:transparent;cursor:pointer;touch-action:pan-y}
+.bp-slider::-webkit-slider-runnable-track{height:6px;border-radius:999px;background:var(--mt-blush)}
+.bp-slider::-moz-range-track{height:6px;border-radius:999px;background:var(--mt-blush)}
+.bp-slider::-webkit-slider-thumb{-webkit-appearance:none;width:72px;height:6px;border-radius:999px;background:var(--mt-maroon)}
+.bp-slider::-moz-range-thumb{width:72px;height:6px;border:0;border-radius:999px;background:var(--mt-maroon)}
+input.bp-slider:focus-visible{border:0;outline:none;border-radius:999px;box-shadow:var(--focus-ring)}
+
 .bp-quote{position:relative}
 .bp-quote::before{content:"\201C";position:absolute;top:-14px;left:14px;font:italic 110px/1 var(--font-script);color:var(--mt-maroon);opacity:.14;pointer-events:none}
 

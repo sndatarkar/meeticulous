@@ -1,9 +1,8 @@
-// Reactions + comments under a blog post. Both stay hidden until the API says they are
-// open (v3.257 applied). Comments are public only after an admin approves them.
+// Reactions, and loading the comments (shown by BlogComments). Both stay hidden until
+// the API says they are open (v3.257 applied).
 import { useEffect, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
 import { CircleQuestionMark, Flame, Frown, Heart, Lightbulb, Meh } from 'lucide-react';
-import { getBlogComments, postBlogComment, setBlogReaction } from '../../services/api';
+import { getBlogComments, setBlogReaction } from '../../services/api';
 import { toastError } from '../../utils/toastError';
 
 // Loads once the reader is near the end, so a bounce (and the prerender) costs no request.
@@ -81,76 +80,6 @@ export const BlogReactions = ({ slug }) => {
           </button>
         ))}
       </div>
-    </section>
-  );
-};
-
-const EMPTY = { name: '', role: '', handle: '', body: '', website: '' };
-const fmtDate = (d) => new Date(d).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
-
-const Field = ({ label, optional, textarea, ...input }) => {
-  const Control = textarea ? 'textarea' : 'input';
-  return (
-    <label className="mt-field">
-      <span className="mt-label">{label}{optional && <span className="text-muted"> (optional)</span>}</span>
-      <span className={`mt-input ${textarea ? 'mt-input--textarea' : ''}`}><Control aria-label={label} {...input} /></span>
-    </label>
-  );
-};
-
-export const BlogComments = ({ slug, comments }) => {
-  const [form, setForm] = useState(EMPTY);
-  const [busy, setBusy] = useState(false);
-  const [sent, setSent] = useState('');
-  const bind = (k) => ({ name: k, value: form[k], onChange: (e) => setForm((f) => ({ ...f, [k]: e.target.value })) });
-
-  const submit = async (e) => {
-    e.preventDefault();
-    setBusy(true);
-    try {
-      const { data } = await postBlogComment(slug, form);
-      setSent(data.message);
-      setForm(EMPTY);
-    } catch (err) { toastError(err, 'Could not post your comment'); }
-    finally { setBusy(false); }
-  };
-
-  return (
-    <section aria-label="Comments" className="mt-9">
-      <form onSubmit={submit} className="grid gap-4 rounded-xl border border-neutral-200 bg-white p-5 sm:p-6">
-        <h2 className="font-display text-xl font-extrabold tracking-tight text-maroon">Leave a comment</h2>
-        <div className="grid gap-4 sm:grid-cols-2">
-          <Field label="Name" required maxLength={80} autoComplete="name" {...bind('name')} />
-          <Field label="Role or profession" optional maxLength={80} {...bind('role')} />
-        </div>
-        <Field label="Meeticulous handle" optional maxLength={60} placeholder="asha-rao" autoCapitalize="none" spellCheck="false" {...bind('handle')} />
-        <Field label="Comment" textarea required maxLength={2000} {...bind('body')} />
-        {/* Bots fill every field; people never see this one. */}
-        <div className="hidden"><input tabIndex={-1} autoComplete="off" aria-label="Leave empty" {...bind('website')} /></div>
-        <div className="flex flex-wrap items-center gap-4">
-          <button type="submit" disabled={busy} className="mt-btn">{busy ? 'Posting…' : 'Post comment'}</button>
-          <p role="status" className="text-[13px] text-muted">{sent || 'We check every comment before it appears.'}</p>
-        </div>
-      </form>
-      {comments.length > 0 && (
-        <ul className="mt-6 space-y-3.5">
-          {comments.map((c) => (
-            <li key={c.id} className="rounded-lg border border-neutral-200 bg-white px-5 py-4">
-              <div className="mb-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] text-muted">
-                <strong className="font-semibold text-ink">{c.name}</strong>
-                {c.role && <span>· {c.role}</span>}
-                {c.handle && (
-                  <Link to={`/${c.handle}`} rel="ugc" className="inline-flex items-center rounded-full bg-blush px-2 py-0.5 text-xs font-semibold text-maroon">
-                    {`meeticulous.com/${c.handle}`}
-                  </Link>
-                )}
-                <time dateTime={c.created_at} className="ml-auto">{fmtDate(c.created_at)}</time>
-              </div>
-              <p className="whitespace-pre-line break-words text-[15px] leading-relaxed text-ink">{c.body}</p>
-            </li>
-          ))}
-        </ul>
-      )}
     </section>
   );
 };
