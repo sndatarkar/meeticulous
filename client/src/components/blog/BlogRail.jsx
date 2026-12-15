@@ -1,7 +1,7 @@
 // The pieces around a blog post: contents list, author card, sign-up ad.
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Check, Globe } from 'lucide-react';
+import { ArrowRight, Check, Globe } from 'lucide-react';
 import { FOUNDER } from '../../data/pageReviews';
 import { TESTIMONIALS } from '../../data/testimonials';
 import { cleanSlug, saveHeroSlug } from '../../utils/heroSlug';
@@ -87,6 +87,20 @@ export const AuthorCard = () => (
       </p>
     </div>
   </section>
+);
+
+// The ad on phones and tablets: inside the article, and the whole card is one link.
+export const BlogInlineAd = () => (
+  <Link to="/become-a-host" className="bp-inad">
+    <span className="bp-inad__text">
+      <span className="font-display text-[26px] font-extrabold leading-[1.08] tracking-tight text-white sm:text-[32px]">
+        Stop chasing DMs. <em className="whitespace-nowrap font-serif text-[1.08em] font-normal italic text-pink">Get booked.</em>
+      </span>
+      <span className="mt-2 text-[15px] leading-snug text-blush">One link for your bookings, payments and reminders. Free to start.</span>
+      <span className="bp-inad__cta">Get your booking link <ArrowRight size={18} aria-hidden="true" /></span>
+    </span>
+    <img src="/about/mascot-pal.png" alt="" width="400" height="400" loading="lazy" className="bp-inad__pal" />
+  </Link>
 );
 
 // A real host's words (data/testimonials.js), not a host count or a result we can't show.
