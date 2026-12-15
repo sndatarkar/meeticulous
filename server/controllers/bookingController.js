@@ -127,6 +127,7 @@ const splitWhen = (scheduledAt, tz = "Asia/Kolkata") => {
     booking_year: d.toLocaleDateString("en-IN", { timeZone: tz, year: "numeric" }),
   };
 };
+const { bookingFields } = require("../services/email/bookingFields");
 // Placeholder map shared by customer + vendor booking emails.
 const bookingEmailData = ({ serviceTitle, hostName, hostPhone, guestName, scheduledAt, tz, bookingId, online, actionLink, mapLink, hostLocation, durationMin }) => {
   const dashboard = `${process.env.CLIENT_URL || "https://meeticulous.com"}/dashboard`;
@@ -174,6 +175,7 @@ const bookingEmailData = ({ serviceTitle, hostName, hostPhone, guestName, schedu
     // invoice_url" alert on every free booking.
     invoice_block: "",
     ...splitWhen(scheduledAt, tz),
+    ...bookingFields({ scheduledAt, tz, durationMin, hostName, guestName, online, meetLink: actionLink, hostLocation }),
   };
 };
 
