@@ -34,9 +34,10 @@ describe('offerFor', () => {
     const o = offerFor(src);
     expect(o.lead).toBe(lead);
     expect(o.headline).toBeTruthy();
-    expect(o.benefits[0].key).toBe(lead);
-    expect(new Set(o.benefits.map((b) => b.key)).size).toBe(4);
-    expect(o.benefits.some((b) => b.key === 'commission')).toBe(true);
+    const keys = o.benefits.map((b) => b.key);
+    expect(keys).toHaveLength(3);
+    expect(keys).not.toContain(lead); // the headline already says it
+    expect(lead === 'commission' || keys[0] === 'commission').toBe(true);
   });
 });
 
@@ -45,5 +46,5 @@ it('only sells real differences', () => {
   expect(labels).toContain('Social links');
   expect(labels).not.toContain('24-hour and 1-hour reminders');
   expect(labels.some((l) => /price/i.test(l))).toBe(false);
-  expect(Object.values(BENEFITS).some((b) => /1-hour/i.test(b.title + b.body))).toBe(false);
+  expect(Object.values(BENEFITS).some((b) => /1-hour/i.test(b))).toBe(false);
 });
