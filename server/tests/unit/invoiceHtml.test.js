@@ -34,16 +34,60 @@ describe('buildTaxInvoiceHTML', () => {
     expect(h).not.toContain('<script>x</script>');
     expect(h).toContain('&lt;script&gt;');
   });
-  test('new design: brand header, product band, embedded signature, config-driven legal entity', () => {
+  test('Loop & Slot design: brand fonts and embedded marks, nothing fetched but the fonts', () => {
     const h = buildTaxInvoiceHTML(base);
     expect(h).toContain('TAX INVOICE');
-    expect(h).toContain('Baloo');                 // display font loaded
-    expect(h).toContain('data:image/png;base64'); // brand marks + signature embedded, not external
-    expect(h).toContain('Authorised Signatory');
-    expect(h).toContain('Supplied by');
-    expect(h).toContain('Billed From');
-    // Legal entity is the one from config/snapshot — NOT a hard-coded brand name.
-    expect(h).toContain('Timewheel Internet Private Limited');
+    expect(h).toContain('Bricolage Grotesque');
+    expect(h).not.toContain('Baloo');
+    expect(h).not.toMatch(/Rajmudra/i);           // the old company marks are gone
+    const srcs = [...h.matchAll(/<img[^>]*\ssrc="([^"]*)"/g)].map((m) => m[1]);
+    expect(srcs.length).toBeGreaterThanOrEqual(5);
+    expect(srcs.every((u) => /^data:image\/(png|svg\+xml);base64,[A-Za-z0-9+/]{100}/.test(u))).toBe(true);
+  });
+  test('every seller field comes from the invoice snapshot', () => {
+    const seller = {
+      legalName: 'Snapshot Seller LLP', gstin: '27AAAAA0000A1Z5', pan: 'AAAAA0000A', llpin: 'ABC-1234',
+      stateCode: '27', address: '1 Snapshot Road, Pune', email: 'bill@snap.test', phone: '+91 90000 00000',
+      website: 'snap.test', bankName: 'Snap Bank', bankAccount: '123456', bankIfsc: 'SNAP0001', bankBranch: 'Pune Camp',
+    };
+    const h = buildTaxInvoiceHTML({ ...base, seller_snapshot: seller });
+    for (const v of Object.values(seller)) expect(h).toContain(v);
+    expect(h).not.toContain('Timewheel');
+    expect(h).not.toContain('to be provided');
+  });
+  test('carries the statutory particulars', () => {
+    const h = buildTaxInvoiceHTML(base);
+    for (const t of ['Original for Recipient', 'Maharashtra (27)', 'FY 2026-27', 'Reverse Charge', '998314', 'pay_1',
+      'Billed To', 'Supplied by', 'Rupees One Thousand Seven Hundred Sixty Eight and Eighty Two Paise Only',
+      'Authorised Signatory', 'Certified that the particulars given above are true and correct', 'CGST Act, 2017']) {
+      expect(h).toContain(t);
+    }
+  });
+  test('shows the signature image and never claims a digital signature', () => {
+    for (const source_type of ['subscription', 'commission', 'reschedule', 'booking', 'product']) {
+      const h = buildTaxInvoiceHTML({ ...base, source_type });
+      expect(h).toContain('alt="Authorised Signatory"');
+      expect(h).not.toMatch(/digitally signed/i);
+    }
+  });
+  test.each([
+    ['subscription', 'Meeticulous — subscription plan', 'Charge ref', 'PAID'],
+    ['commission', 'Meeticulous — platform commission', 'Booking ref', 'DEDUCTED'],
+    ['reschedule', 'Booking reschedule fee', 'Reschedule ref', 'PAID'],
+    ['booking', 'Booking convenience / platform fee', 'Booking ref', 'PAID'],
+    ['product', 'Digital product platform fee', 'Order ref', 'PAID'],
+  ])('%s invoice names its own supply, reference and status', (source_type, desc, ref, status) => {
+    const h = buildTaxInvoiceHTML({ ...base, source_type, source_id: 'abcdef12-3456' });
+    expect(h).toContain(desc);
+    expect(h).toContain(ref);
+    expect(h).toContain('abcdef12');
+    expect(h).toContain(`>${status}<`);
+  });
+  test('a buyer without a GSTIN is marked unregistered and B2C', () => {
+    const h = buildTaxInvoiceHTML({ ...base, buyer_gstin: null });
+    expect(h).toContain('Unregistered (B2C)');
+    expect(h).toContain('B2C ·');
+    expect(buildTaxInvoiceHTML(base)).toContain('B2B ·');
   });
   test('bank details render a placeholder until configured', () => {
     const h = buildTaxInvoiceHTML(base);

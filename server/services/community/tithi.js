@@ -27,6 +27,7 @@ const botService = require('../botService');
 const escalationService = require('../bot/escalationService');
 const notify = require('./notify');
 const replyGate = require('./replyGate');
+const { replyGateEnabled } = require('./replyGateFlag');
 const text = require('./text');
 
 const FLAG = 'community_tithi';
@@ -421,11 +422,12 @@ async function replyToPost({ post } = {}) {
     // One reply per post (first responder). Dedup before spending a model call.
     if (await store.countCommentsByAuthorOnPost(post.id, tithi)) return { skipped: 'already_replied' };
 
-    // Relevance gate (COMMUNITY_REPLY_GATE_ENABLED). OFF = legacy behaviour (first-respond
-    // to every eligible post). ON = cheapest-first: stay silent when a human already
-    // answered or the post isn't a question for us, and route the genuine ones.
+    // Relevance gate (COMMUNITY_REPLY_GATE_ENABLED, ON unless set to false). ON =
+    // cheapest-first: stay silent when a human already answered or the post isn't a
+    // question for us, and route the genuine ones. OFF = legacy (first-respond to every
+    // eligible post, which hands greetings and intros to human support).
     let route = 'support';
-    if (process.env.COMMUNITY_REPLY_GATE_ENABLED === 'true') {
+    if (replyGateEnabled()) {
       // A member already replied → don't talk over them.
       if ((post.comment_count || 0) >= 1) return { skipped: 'human_answered' };
       const decision = await replyGate.decide({ body: post.body });
@@ -499,7 +501,7 @@ async function replyToComment({ comment } = {}) {
 
     // Relevance gate (Phase 2 is gate-on only; the sweep never reaches here with it off).
     let route = 'support';
-    if (process.env.COMMUNITY_REPLY_GATE_ENABLED === 'true') {
+    if (replyGateEnabled()) {
       if (await store.countReplies(comment.id)) return { skipped: 'human_answered' }; // someone already answered
       const decision = await replyGate.decide({ body: comment.body });
       if (!decision.act) return { skipped: 'gate', reason: decision.reason };
