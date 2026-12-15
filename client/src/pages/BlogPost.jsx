@@ -1,49 +1,32 @@
-import { useEffect, useState } from 'react';
+import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import toast from 'react-hot-toast';
-import { useAuth } from '../context/AuthContext';
-import { blogAuthor } from '../data/blogPosts';
+import { Link2, Search } from 'lucide-react';
+import { AUTHOR, blogAuthor } from '../data/blogPosts';
 import { getBlogBySlug } from '../services/api';
 import { isNotFoundError } from '../utils/fetchError';
 import ErrorPage from './ErrorPage';
 import Seo from '../components/common/Seo';
 import { SITE_URL, resolveBlogSeo, articleGraphJsonLd } from '../utils/seo';
 import RelatedPosts from '../components/blog/RelatedPosts';
+import LinkPreview from '../components/blog/LinkPreview';
+import { AuthorCard, BlogAd, BlogInlineAd, BlogToc } from '../components/blog/BlogRail';
+import BlogComments from '../components/blog/BlogComments';
+import ScrollTable from '../components/blog/ScrollTable';
+import { BlogReactions, useBlogComments } from '../components/blog/BlogEngagement';
+import { headingsOf } from '../components/blog/blogHeadings';
+import { ICON_LINKEDIN, ICON_X, linkedinShare, xShare } from '../components/blog/shareIcons';
 import { EeStroke } from '../components/loaders/MeeticulousLoader';
 import { prerendered } from '../services/prerenderData';
 import { DEFAULT_THEME_COLOR } from '../utils/themeUtils';
+import '../components/blog/blogPost.css';
 
-// /blog/:slug — immersive post page. A split hero (left = maroon brand field +
-// text, right = image, hidden on mobile) over a light cream reading body,
-// finished with a share row and a maroon bottom CTA band.
-// Loop & Slot brand: cream ground, ink body, maroon headings/accent. The post
-// category is a text label only — it no longer drives colour (BRAND_RULES bans
-// the old per-category blues/greens/yellows). All values map to brand tokens
-// in client/src/styles/brand.css.
+// /blog/:slug — the post page (approved design, 2026-12-14). A centred maroon hero
+// with the image straddling its lower edge, then three columns on desktop: contents
+// list, article, sign-up ad. Smaller screens get BlogInlineAd inside the article instead.
 
-const BODY_BG = '#FBF5F3';  // --mt-cream, page ground
-const BODY_TX = '#2B0A14';  // --mt-ink, body text
-const BODY_DIM = '#6B524F'; // --neutral-600, secondary text
-const HEAD_TX = DEFAULT_THEME_COLOR;  // --mt-maroon, headings on cream
-const ACCENT = DEFAULT_THEME_COLOR;   // --mt-maroon, links/markers/rules (rose is ≥24px only)
-const RULE = '#EBDCD9';     // --neutral-200, hairline borders
-const SUNK = '#FFE4EA';     // --mt-blush, subtle fills (table head, info/faq cards)
-const ROW = '#F5ECEA';      // --neutral-100, table row divider
+const ACCENT = DEFAULT_THEME_COLOR; // --mt-maroon, links and markers
 
-// Fixed brand theme for the hero / bottom band — maroon field, white text.
-const THEME = { band: DEFAULT_THEME_COLOR, accent: ACCENT, light: false };
-
-// Band (hero / bottom) text colours on the maroon field.
-const bandText = () => ({
-  title: '#FFFFFF',
-  soft: '#FFE4EA',            // --mt-blush
-  faint: 'rgba(255,255,255,0.72)',
-  rule: 'rgba(255,255,255,0.22)',
-});
-
-// Right-hand hero visual: the post image in a rounded slot, inset on the maroon
-// band (Loop & Slot — nothing full-bleed or square-cornered). No image → a blush
-// slot with the camera+calendar illustration, not the old dark fallback panel.
 // Which of the six official illustrations fits the post (slug → name). Lives here,
 // not in the DB, because the page renders from the API and `blogs` has no column
 // for it. Unlisted posts keep `availability`. Never draw new ones (BRAND_RULES).
@@ -73,20 +56,29 @@ const HERO_ILLO = {
 };
 export const heroIllo = (slug) => `/brand/ds/04-illustrations/mt-illo-${HERO_ILLO[slug] || 'availability'}-light.svg`;
 
-const HeroVisual = ({ post, t }) => (
-  <div className="relative z-10 hidden items-stretch p-6 lg:flex xl:p-8" style={{ backgroundColor: t.band }}>
-    <div className="relative w-full overflow-hidden rounded-3xl" style={{ backgroundColor: post.image ? undefined : SUNK }}>
-      {post.image ? (
-        <img src={post.image} alt={post.title} className="absolute inset-0 h-full w-full object-cover" />
-      ) : (
-        <div className="flex h-full min-h-[18rem] w-full items-center justify-center p-10">
-          <img src={heroIllo(post.slug)} alt="" aria-hidden="true"
-            className="h-auto w-full max-w-sm" />
-        </div>
-      )}
+// The image shows whole, never cropped. No image → the post's illustration on blush.
+const HeroImage = ({ post }) => {
+  const [peek, setPeek] = useState(true);
+  useEffect(() => {
+    const onScroll = () => setPeek(window.scrollY <= 18);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+  return (
+    <div className="bp-hero px-5 sm:px-6">
+      <div className={`bp-hero__card ${peek ? 'is-peek' : ''}`}>
+        {post.image
+          ? <div><img src={post.image} alt={post.title} fetchPriority="high" className="h-auto w-full" /></div>
+          : (
+            <div className="grid place-items-center bg-blush px-8 py-10 sm:py-12">
+              <img src={heroIllo(post.slug)} alt="" width="320" height="320" className="h-auto w-full max-w-[200px] sm:max-w-[280px]" />
+            </div>
+          )}
+      </div>
     </div>
-  </div>
-);
+  );
+};
 
 // Inline rich-text: turn [label](href) into links. Internal hrefs ('/x') use
 // the SPA router (no full reload); external ('http…') open in a new, safe tab.
@@ -121,15 +113,79 @@ export const rich = (text, accent) => {
 };
 
 // ── Body block renderer ─────────────────────────────────────────────
-const Block = ({ block, accent }) => {
+const copyText = (text, done) => navigator.clipboard?.writeText(text).then(
+  () => toast.success(done),
+  () => toast.error('Couldn’t copy'),
+);
+
+const ShareIcon = ({ href, label, d }) => (
+  <a href={href} target="_blank" rel="noopener noreferrer" aria-label={label}
+    className="bp-tip grid h-9 w-9 place-items-center rounded-full border border-neutral-200 bg-white text-maroon transition-colors hover:border-maroon hover:bg-blush">
+    <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="currentColor" aria-hidden="true"><path d={d} /></svg>
+  </a>
+);
+
+const Quote = ({ block, url }) => (
+  <figure className="bp-quote my-9 rounded-xl border border-neutral-200 bg-white px-6 py-6 sm:px-9">
+    <blockquote className="relative text-lg font-semibold leading-snug text-ink sm:text-xl">{block.quote}</blockquote>
+    <figcaption className="mt-4 flex flex-wrap items-center justify-between gap-3 text-[13px] text-muted">
+      <span>{block.cite}</span>
+      <span className="flex items-center gap-2">
+        <button type="button" onClick={() => copyText(block.quote, 'Quote copied')} className="mt-btn mt-btn--ghost mt-btn--s">Copy quote</button>
+        <ShareIcon href={linkedinShare(url)} label="Share on LinkedIn" d={ICON_LINKEDIN} />
+        <ShareIcon href={xShare(url, block.quote)} label="Share on X" d={ICON_X} />
+      </span>
+    </figcaption>
+  </figure>
+);
+
+const DataTable = ({ table }) => {
+  const [q, setQ] = useState('');
+  const needle = q.trim().toLowerCase();
+  const rows = needle ? table.rows.filter((r) => r.join(' ').toLowerCase().includes(needle)) : table.rows;
+  return (
+    <div className="mt-8">
+      {table.rows.length >= 4 && (
+        <label className="mt-input mb-3 ml-auto max-w-[260px]">
+          <Search size={16} className="text-muted" aria-hidden="true" />
+          <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Filter rows" aria-label="Filter table rows" />
+        </label>
+      )}
+      <ScrollTable label={table.head.join(', ')}>
+        <table className="w-full text-sm">
+          <thead>
+            <tr className="bg-blush">
+              {table.head.map((h, i) => <th key={i} scope="col" className="px-4 py-3 text-left text-[13px] font-semibold text-maroon">{h}</th>)}
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((row, ri) => (
+              <tr key={ri}>
+                {row.map((cell, ci) => (
+                  <td key={ci} className={`px-4 py-3 leading-relaxed ${ci === 0 ? 'font-medium text-maroon' : 'text-ink'}`}>{cell}</td>
+                ))}
+              </tr>
+            ))}
+            {rows.length === 0 && <tr><td colSpan={table.head.length} className="px-4 py-5 text-muted">No rows match “{q}”.</td></tr>}
+          </tbody>
+        </table>
+      </ScrollTable>
+    </div>
+  );
+};
+
+const H2 = 'mt-14 font-display text-2xl font-extrabold tracking-tight text-maroon sm:text-3xl';
+const TEXT = 'text-base leading-[1.75] text-ink sm:text-[17px]';
+
+const Block = ({ block, accent, id, url }) => {
   if (block.h2) {
-    return <h2 className="mt-14 font-heading text-2xl font-extrabold tracking-tight sm:text-3xl" style={{ color: HEAD_TX }}>{block.h2}</h2>;
+    return <h2 id={id} className={H2}>{block.h2}</h2>;
   }
   if (block.ul) {
     return (
       <ul className="mt-6 space-y-3.5">
         {block.ul.map((item, i) => (
-          <li key={i} className="flex gap-3 text-base leading-[1.75] sm:text-[17px]" style={{ color: BODY_TX }}>
+          <li key={i} className={`flex gap-3 ${TEXT}`}>
             <span className="mt-3 h-1.5 w-1.5 shrink-0 rounded-full" style={{ backgroundColor: accent }} />
             <span>{rich(item, accent)}</span>
           </li>
@@ -141,7 +197,7 @@ const Block = ({ block, accent }) => {
     return (
       <ol className="mt-6 space-y-3.5">
         {block.ol.map((item, i) => (
-          <li key={i} className="flex gap-3 text-base leading-[1.75] sm:text-[17px]" style={{ color: BODY_TX }}>
+          <li key={i} className={`flex gap-3 ${TEXT}`}>
             <span className="shrink-0 font-semibold tabular-nums" style={{ color: accent }}>{i + 1}.</span>
             <span>{rich(item, accent)}</span>
           </li>
@@ -153,7 +209,7 @@ const Block = ({ block, accent }) => {
     return (
       <ol className="mt-7 space-y-5">
         {block.steps.map((item, i) => (
-          <li key={i} className="flex gap-4 text-base leading-[1.75] sm:text-[17px]" style={{ color: BODY_TX }}>
+          <li key={i} className={`flex gap-4 ${TEXT}`}>
             <span className="shrink-0 font-mono text-xs font-bold leading-[28px] tabular-nums tracking-wider sm:leading-[29.75px]" style={{ color: accent }}>
               {String(i + 1).padStart(2, '0')}
             </span>
@@ -163,52 +219,13 @@ const Block = ({ block, accent }) => {
       </ol>
     );
   }
-  if (block.quote) {
-    return (
-      <blockquote className="mt-10 border-l-2 pl-5" style={{ borderColor: accent }}>
-        <p className="text-lg font-semibold leading-snug sm:text-xl" style={{ color: HEAD_TX }}>{block.quote}</p>
-        {block.cite && <cite className="mt-1.5 block text-xs not-italic" style={{ color: accent }}>{block.cite}</cite>}
-      </blockquote>
-    );
-  }
-  if (block.table) {
-    return (
-      <div className="mt-8 overflow-x-auto rounded-xl border" style={{ borderColor: RULE }}>
-        <table className="w-full text-sm">
-          <thead>
-            <tr style={{ backgroundColor: SUNK }}>
-              {block.table.head.map((h, i) => (
-                <th key={i} className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide" style={{ color: accent }}>
-                  {h}
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {block.table.rows.map((row, ri) => (
-              <tr key={ri} style={{ borderTop: `1px solid ${ROW}` }}>
-                {row.map((cell, ci) => (
-                  <td key={ci} className="px-4 py-3 leading-relaxed" style={{ color: ci === 0 ? HEAD_TX : BODY_TX }}>
-                    {cell}
-                  </td>
-                ))}
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-    );
-  }
+  if (block.quote) return <Quote block={block} url={url} />;
+  if (block.table) return <DataTable table={block.table} />;
   if (block.info) {
     return (
-      <div className="mt-8 rounded-xl border p-4 sm:p-5" style={{ borderColor: RULE, backgroundColor: SUNK }}>
-        <div className="flex items-center gap-2">
-          <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke={accent} strokeWidth="2" aria-hidden="true">
-            <circle cx="12" cy="12" r="9" /><path d="M12 11v5M12 7.5h.01" strokeLinecap="round" />
-          </svg>
-          <span className="text-xs font-semibold uppercase tracking-wide" style={{ color: HEAD_TX }}>{block.info.title}</span>
-        </div>
-        <p className="mt-2 text-sm leading-relaxed" style={{ color: BODY_DIM }}>{rich(block.info.text, accent)}</p>
+      <div className="mt-8 rounded-lg bg-blush px-5 py-4 sm:px-6 sm:py-5">
+        <p className="text-sm font-semibold text-maroon">{block.info.title}</p>
+        <p className="mt-1.5 text-[15px] leading-relaxed text-ink">{rich(block.info.text, accent)}</p>
       </div>
     );
   }
@@ -217,14 +234,12 @@ const Block = ({ block, accent }) => {
   // answer text in the DOM for crawlers even while collapsed.
   if (block.faq) {
     return (
-      <div className="mt-10">
-        <h2 className="font-heading text-2xl font-extrabold tracking-tight sm:text-3xl" style={{ color: HEAD_TX }}>
-          {block.faqTitle || 'Common questions'}
-        </h2>
+      <div>
+        {id && <h2 id={id} className={`${H2} mb-5`}>{block.faqTitle || 'Common questions'}</h2>}
         {block.faq.map((item, i) => (
-          <details key={i} className="mt-3 rounded-xl border p-4" style={{ borderColor: RULE, backgroundColor: SUNK }}>
-            <summary className="cursor-pointer text-[15px] font-semibold" style={{ color: HEAD_TX }}>{item.q}</summary>
-            <p className="mt-2 text-sm leading-relaxed" style={{ color: BODY_DIM }}>{rich(item.a, accent)}</p>
+          <details key={i} className="mt-3 rounded-lg border border-neutral-200 bg-white px-5 py-4">
+            <summary className="cursor-pointer rounded-xs text-[15px] font-semibold text-maroon">{item.q}</summary>
+            <p className="mt-2 text-[15px] leading-relaxed text-muted">{rich(item.a, accent)}</p>
           </details>
         ))}
       </div>
@@ -236,14 +251,14 @@ const Block = ({ block, accent }) => {
     return (
       <figure className="mt-10">
         <img src={block.img.src} alt={block.img.alt || ''} loading="lazy"
-          className="w-full rounded-2xl" style={{ border: `1px solid ${RULE}` }} />
+          className="w-full rounded-2xl border border-neutral-200" />
         {block.img.caption && (
-          <figcaption className="mt-3 text-sm italic" style={{ color: BODY_DIM }}>{block.img.caption}</figcaption>
+          <figcaption className="mt-3 text-sm text-muted">{block.img.caption}</figcaption>
         )}
       </figure>
     );
   }
-  return <p className="mt-6 text-base leading-[1.75] sm:text-[17px]" style={{ color: BODY_TX }}>{rich(block.p, accent)}</p>;
+  return <p className={`mt-6 first:mt-0 ${TEXT}`}>{rich(block.p, accent)}</p>;
 };
 
 // Flatten every faq block in a post body into the {q,a} pairs faqJsonLd wants.
@@ -258,37 +273,18 @@ export const faqsFrom = (body) =>
 // `url` is the canonical (SITE_URL + path), never window.location: at prerender
 // time the page runs on localhost:4173, which got baked into every share link.
 export const ShareRow = ({ title, url }) => {
-  const enc = encodeURIComponent(url);
-  const encT = encodeURIComponent(title);
   const links = [
-    { label: 'Share on Facebook', href: `https://www.facebook.com/sharer/sharer.php?u=${enc}`,
-      d: 'M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z' },
-    { label: 'Share on X', href: `https://twitter.com/intent/tweet?url=${enc}&text=${encT}`,
-      d: 'M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z' },
-    { label: 'Share on Telegram', href: `https://t.me/share/url?url=${enc}&text=${encT}`,
+    { label: 'Share on LinkedIn', href: linkedinShare(url), d: ICON_LINKEDIN },
+    { label: 'Share on X', href: xShare(url, title), d: ICON_X },
+    { label: 'Share on Telegram', href: `https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(title)}`,
       d: 'M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z' },
   ];
-  const copy = () => {
-    navigator.clipboard?.writeText(url).then(
-      () => toast.success('Link copied'),
-      () => toast.error('Couldn’t copy'),
-    );
-  };
   return (
-    <div className="flex items-center gap-3">
-      {links.map((l) => (
-        <a key={l.label} href={l.href} target="_blank" rel="noopener noreferrer" aria-label={l.label}
-          className="grid h-9 w-9 place-items-center rounded-full transition-colors hover:opacity-80"
-          style={{ backgroundColor: SUNK, color: ACCENT }}>
-          <svg viewBox="0 0 24 24" className="h-4 w-4" fill="currentColor" aria-hidden="true"><path d={l.d} /></svg>
-        </a>
-      ))}
-      <button type="button" onClick={copy} aria-label="Copy link"
-        className="grid h-9 w-9 place-items-center rounded-full transition-colors hover:opacity-80"
-        style={{ backgroundColor: SUNK, color: ACCENT }}>
-        <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-          <path d="M13.19 8.69a4.5 4.5 0 0 1 1.24 7.24l-4.5 4.5a4.5 4.5 0 0 1-6.36-6.36l1.76-1.76m13.34-.62 1.76-1.76a4.5 4.5 0 0 0-6.36-6.36l-4.5 4.5a4.5 4.5 0 0 0 1.24 7.24" />
-        </svg>
+    <div className="flex items-center gap-2">
+      {links.map((l) => <ShareIcon key={l.label} {...l} />)}
+      <button type="button" onClick={() => copyText(url, 'Link copied')} aria-label="Copy link"
+        className="bp-tip grid h-9 w-9 place-items-center rounded-full border border-neutral-200 bg-white text-maroon transition-colors hover:border-maroon hover:bg-blush">
+        <Link2 size={16} aria-hidden="true" />
       </button>
     </div>
   );
@@ -307,46 +303,71 @@ const AuthorLink = ({ author, className, style }) => (Array.isArray(author) ? (
   </a>
 ) : <span style={style}>{author?.name || 'Meeticulous'}</span>);
 
-// ── Sticky promo rail (cal.com-style) ───────────────────────────────
-// Sits beside the article on lg+ and stays in view while reading (position:
-// sticky, offset clears the top-0 navbar). Hidden on mobile — the bottom CTA
-// band already covers small screens. "Create free account" reuses the vendor
-// Google OAuth flow (same as /become-a-host); "Book a demo" opens the shared
-// demo booking page. Primary button takes the post's page (band) colour; text
-// flips dark/light off the theme so it stays readable on any category.
-const SidebarCta = ({ theme }) => {
-  const { startVendorGoogleAuth } = useAuth();
-  const [loading, setLoading] = useState(false);
-  const signup = async () => {
-    setLoading(true);
-    try {
-      await startVendorGoogleAuth('signup');
-    } catch (err) {
-      toast.error(err.response?.data?.message || 'Could not start Google sign-up');
-      setLoading(false);
-    }
+const isByFounder = (author) => [].concat(author).some((a) => a?.id === AUTHOR.id);
+
+// Key takeaways: shown only when someone wrote them (`summary` on the post).
+const CLOSED_PX = 30;
+const Summary = ({ points }) => {
+  const [open, setOpen] = useState(false);
+  const [height, setHeight] = useState(CLOSED_PX);
+  const listRef = useRef(null);
+  const toggle = () => {
+    setHeight(open ? CLOSED_PX : listRef.current.scrollHeight);
+    setOpen(!open);
   };
+  // Open, the box follows its content, so a resize can't clip it.
+  useEffect(() => {
+    if (!open) return undefined;
+    const onResize = () => setHeight(listRef.current.scrollHeight);
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, [open]);
   return (
-    <div className="sticky top-24 rounded-3xl p-6" style={{ backgroundColor: SUNK }}>
-      <h3 className="font-heading text-lg font-bold leading-snug" style={{ color: HEAD_TX }}>
-        Get appointments booked &amp; paid — start free today
-      </h3>
-      <p className="mt-2 text-sm leading-relaxed" style={{ color: BODY_DIM }}>
-        Publish your services, share one link and get paid, with 0% platform commission on Pro.
-      </p>
-      <button type="button" onClick={signup} disabled={loading}
-        className="btn mt-5 flex w-full items-center justify-center rounded-full py-3 text-sm font-semibold transition-opacity hover:opacity-90 disabled:opacity-50"
-        style={{ backgroundColor: theme.band, color: "var(--mt-white)" }}>
-        {loading ? 'Opening Google…' : 'Create free account'}
-      </button>
-      <Link to="/team/book-a-demo-for-meeticulous"
-        className="btn mt-2.5 flex w-full items-center justify-center rounded-full border-2 py-3 text-sm font-semibold transition-colors hover:no-underline"
-        style={{ borderColor: ACCENT, color: ACCENT }}>
-        Book a demo
-      </Link>
-    </div>
+    <section aria-label="Key takeaways" className={`bp-sum mb-9 rounded-xl border border-neutral-200 bg-white px-5 py-5 sm:px-6 ${open ? 'is-open' : ''}`}>
+      <h2 className="mb-2.5 inline-flex items-center gap-2 rounded-full bg-blush px-3 py-1 font-sans text-xs font-semibold text-maroon">
+        <span className="h-1.5 w-1.5 rounded-full bg-pink" aria-hidden="true" />Key takeaways
+      </h2>
+      <div id="key-takeaways" className="bp-sum__body" style={{ height }}>
+        <ul ref={listRef} className="list-disc space-y-2 pl-5 text-[15px] leading-relaxed text-ink">
+          {points.map((p) => <li key={p}>{rich(p, ACCENT)}</li>)}
+        </ul>
+      </div>
+      <div className="mt-2.5 text-right">
+        <button type="button" onClick={toggle} aria-expanded={open} aria-controls="key-takeaways"
+          className="rounded-full bg-blush px-4 py-1.5 text-[13px] font-semibold text-maroon transition-colors hover:bg-pink-300">
+          {open ? 'Show less' : 'Read more'}
+        </button>
+      </div>
+    </section>
   );
 };
+
+const ReadingProgress = () => {
+  const ref = useRef(null);
+  useEffect(() => {
+    const onScroll = () => {
+      const h = document.documentElement;
+      const room = h.scrollHeight - h.clientHeight;
+      if (ref.current) ref.current.style.transform = `scaleX(${room > 0 ? Math.min(1, h.scrollTop / room) : 0})`;
+    };
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+  return <div ref={ref} className="bp-progress" aria-hidden="true" />;
+};
+
+// Tone-on-tone calendar slots in the hero corners (the design asks for no ee thread here).
+const HeroSlots = () => (
+  <svg className="bp-slots hidden lg:block" viewBox="0 0 1440 460" fill="none" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <rect x="44" y="48" width="108" height="54" rx="20" fill="var(--mt-maroon-dark)" opacity=".65" />
+    <circle cx="132" cy="75" r="5" fill="var(--mt-pink)" opacity=".7" />
+    <rect x="44" y="114" width="108" height="54" rx="20" stroke="var(--mt-blush)" strokeOpacity=".14" strokeWidth="2" />
+    <rect x="1288" y="274" width="108" height="54" rx="20" fill="var(--mt-maroon-dark)" opacity=".65" />
+    <rect x="1288" y="340" width="108" height="54" rx="20" fill="var(--mt-pink)" opacity=".12" />
+    <rect x="1168" y="306" width="108" height="54" rx="20" stroke="var(--mt-blush)" strokeOpacity=".12" strokeWidth="2" />
+  </svg>
+);
 
 const BlogPost = () => {
   const { slug } = useParams();
@@ -383,6 +404,9 @@ const BlogPost = () => {
     return () => { alive = false; };
   }, [slug]);
 
+  const headings = useMemo(() => headingsOf(post?.body), [post?.body]);
+  const engagement = useBlogComments(slug, status === 'ready' && !!post);
+
   // Branded 404 (noindex/nofollow via ErrorLayout), NOT a redirect to /blog: a
   // dead post URL redirecting to the index is Google's soft-404 pattern AND made
   // every prerendered post bake the index's canonical (dropping all posts from
@@ -395,30 +419,31 @@ const BlogPost = () => {
   // reader gets a retry.
   if (status === 'error') {
     return (
-      <div className="blog-page grid min-h-[60vh] place-items-center px-6 text-center" style={{ backgroundColor: BODY_BG }}>
+      <div className="blog-page grid min-h-[60vh] place-items-center bg-cream px-6 text-center">
         <Seo canonical={`${SITE_URL}/blog/${slug}`} />
         <div>
-          <p className="text-base" style={{ color: BODY_TX }}>This article didn’t load. Please try again.</p>
+          <p className="text-base text-ink">This article didn’t load. Please try again.</p>
           <button type="button" onClick={() => window.location.reload()}
-            className="btn mt-5 inline-flex rounded-full px-5 py-2.5 text-sm font-semibold"
-            style={{ backgroundColor: ACCENT, color: "var(--mt-white)" }}>
+            className="mt-btn mt-5">
             Reload
           </button>
-          <p className="mt-4 text-sm"><Link to="/blog" style={{ color: BODY_DIM }}>Back to all posts</Link></p>
+          <p className="mt-4 text-sm"><Link to="/blog" className="text-muted">Back to all posts</Link></p>
         </div>
       </div>
     );
   }
   if (status === 'loading' || !post) {
     return (
-      <div className="blog-page grid min-h-[60vh] place-items-center" style={{ backgroundColor: BODY_BG }}>
+      <div className="blog-page grid min-h-[60vh] place-items-center bg-cream">
         <EeStroke label="Loading article" />
       </div>
     );
   }
 
-  const t = THEME;
-  const tt = bandText();
+  const author = blogAuthor(post.author);
+  const authorAfter = isByFounder(author) ? post.body.findIndex((b) => b?.p) : -1;
+  const adBefore = headings[3]?.index; // the in-article ad sits right before the 4th heading
+  const idAt = new Map(headings.map((h) => [h.index, h.id]));
   const canonical = `${SITE_URL}/blog/${post.slug}`;
   // Share card only. Deliberately NOT `post.image` first: `image` is the on-page
   // hero and setting it suppresses the icon thumbnail, so the two must stay
@@ -439,7 +464,8 @@ const BlogPost = () => {
   ];
 
   return (
-    <div className="blog-page" style={{ backgroundColor: BODY_BG }}>
+    <div className="blog-page bg-cream">
+      <ReadingProgress />
       <Seo
         title={blogSeo.title}
         description={blogSeo.description}
@@ -447,7 +473,7 @@ const BlogPost = () => {
         image={ogImage}
         siteName="Meeticulous"
         locale="en_IN"
-        themeColor={t.band}
+        themeColor={ACCENT}
         ogType="article"
         articlePublishedTime={post.published_at}
         articleModifiedTime={post.updated_at}
@@ -462,7 +488,7 @@ const BlogPost = () => {
           imageHeight: cardDims.height,
           datePublished: post.published_at,
           dateModified: post.updated_at,
-          author: blogAuthor(post.author),
+          author,
           breadcrumb: crumbs,
           // FAQPage only when the post actually shows the Q&A on the page —
           // structured data for content a reader can't see earns a manual action.
@@ -470,111 +496,68 @@ const BlogPost = () => {
         })}
       />
       <article>
-      {/* ── Split hero: left colour + text, right image (hidden on mobile) ── */}
-      <header className="relative grid items-stretch overflow-hidden lg:grid-cols-2" style={{ backgroundColor: t.band }}>
-        {/* ee thread — one per layout, bleeding off an edge, behind content (BRAND_RULES). */}
-        <img src="/brand/ds/02-ee/mt-ee-thread-white.svg" alt="" aria-hidden="true"
-          className="blog-hero-thread pointer-events-none absolute bottom-8 -left-12 z-0 w-[40rem] max-w-[80%] opacity-25" />
-        <div className="app-container relative z-10 py-14 sm:py-20">
-          <div className="mx-auto max-w-xl lg:mx-0 lg:ml-auto lg:pr-10">
-            {/* Visible breadcrumb — same trail as the BreadcrumbList JSON-LD (crumbs). */}
-            <nav aria-label="Breadcrumb">
-              <ol className="flex flex-wrap items-center gap-1.5 text-sm font-medium" style={{ color: tt.faint }}>
-                <li><Link to="/" className="transition-opacity hover:opacity-80" style={{ color: tt.faint }}>Home</Link></li>
-                <li aria-hidden="true">/</li>
-                <li><Link to="/blog" className="transition-opacity hover:opacity-80" style={{ color: tt.faint }}>Blog</Link></li>
-                <li aria-hidden="true">/</li>
-                <li aria-current="page" className="max-w-[18rem] truncate" style={{ color: tt.title }}>{post.title}</li>
-              </ol>
-            </nav>
-
-            {/* Category pill with the pink live-dot (post is published = live). */}
-            <span className="mt-8 inline-flex items-center gap-2 rounded-full px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.18em]"
-              style={{ backgroundColor: 'rgba(255,255,255,0.12)', color: "var(--mt-white)" }}>
-              <span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: "var(--mt-pink)" }} />
-              {post.category}
-            </span>
-            <h1 className="mt-4 font-heading text-3xl font-extrabold leading-[1.08] tracking-tight sm:text-5xl" style={{ color: tt.title }}>
-              {post.title}
-            </h1>
-            {/* The one serif phrase per layout — Instrument Serif italic, the human half. */}
-            <p className="mt-5 font-serif text-xl italic leading-snug sm:text-[26px]" style={{ color: tt.soft }}>
-              {post.excerpt}
-            </p>
-
-            {/* Meta row */}
-            <div className="mt-10 border-t pt-5" style={{ borderColor: tt.rule }}>
-              <dl className="grid grid-cols-3 gap-x-3 gap-y-4">
-                <div>
-                  <dt className="text-[11px] font-semibold uppercase tracking-wide" style={{ color: tt.faint }}>Published</dt>
-                  <dd className="mt-1 text-[13px] font-semibold sm:text-sm" style={{ color: tt.title }}>
-                    <time dateTime={post.published_at || undefined}>{post.date}</time>
-                  </dd>
-                </div>
-                <div>
-                  <dt className="text-[11px] font-semibold uppercase tracking-wide" style={{ color: tt.faint }}>Author</dt>
-                  <dd className="mt-1 text-[13px] font-semibold sm:text-sm">
-                    <AuthorLink author={blogAuthor(post.author)} className="underline decoration-from-font underline-offset-2 hover:opacity-80" style={{ color: tt.title }} />
-                  </dd>
-                </div>
-                <div>
-                  <dt className="text-[11px] font-semibold uppercase tracking-wide" style={{ color: tt.faint }}>Read</dt>
-                  <dd className="mt-1 text-[13px] font-semibold sm:text-sm" style={{ color: tt.title }}>{post.readMins} min</dd>
-                </div>
-              </dl>
-            </div>
-          </div>
-        </div>
-
-        <HeroVisual post={post} t={t} />
-      </header>
-
-      {/* ── Reading body + sticky promo rail (cal.com-style, lg+ only) ── */}
-      <div className="app-container py-14 sm:py-20">
-        <div className="mx-auto grid max-w-6xl gap-10 lg:grid-cols-[minmax(0,1fr)_18rem] xl:gap-14">
-          {/* w-full: auto margins make a grid item shrink-to-fit, so a wide table would
-              stretch the whole article past the phone screen instead of scrolling. */}
-          <div className="mx-auto w-full min-w-0 max-w-2xl lg:mx-0">
-            {post.body.map((block, i) => <Block key={i} block={block} accent={t.accent} />)}
-
-            {/* Byline + share */}
-            <div className="mt-14 flex flex-wrap items-center justify-between gap-4 border-t pt-6"
-              style={{ borderColor: RULE }}>
-              <p className="text-sm" style={{ color: BODY_DIM }}>
-                by <AuthorLink author={blogAuthor(post.author)} className="font-semibold underline decoration-from-font underline-offset-2 transition-opacity hover:opacity-80" style={{ color: ACCENT }} />
+        <header>
+          <div className="bp-band">
+            <HeroSlots />
+            <div className="relative mx-auto max-w-7xl px-5 sm:px-8">
+              {/* Same trail as the BreadcrumbList JSON-LD (crumbs). */}
+              <nav aria-label="Breadcrumb">
+                <ol className="mb-4 flex items-center justify-center gap-2 text-[13px] text-blush">
+                  <li><Link to="/" className="text-blush hover:text-white">Home</Link></li>
+                  <li aria-hidden="true">/</li>
+                  <li><Link to="/blog" className="text-blush hover:text-white">Blog</Link></li>
+                  <li aria-hidden="true">/</li>
+                  <li aria-current="page" className="max-w-[12rem] truncate text-white sm:max-w-[24rem]">{post.title}</li>
+                </ol>
+              </nav>
+              <h1 className="mx-auto mb-4 font-display font-extrabold text-white">{post.title}</h1>
+              <p className="mx-auto mb-6 max-w-[96ch] text-[15px] leading-relaxed text-blush sm:text-[17px]">{post.excerpt}</p>
+              <p className="text-sm text-blush">
+                By <AuthorLink author={author} className="font-semibold text-white hover:underline" />
+                {' · '}<time dateTime={post.published_at || undefined}>{post.date}</time>
+                {post.readMins ? ` · ${post.readMins} min read` : ''}
               </p>
-              <ShareRow title={post.title} url={canonical} />
+            </div>
+          </div>
+          <HeroImage key={post.slug} post={post} />
+        </header>
+
+        <div className="mx-auto max-w-7xl px-5 pb-16 pt-9 sm:px-8 sm:pb-20">
+          {post.summary?.length > 0 && <Summary key={post.slug} points={post.summary} />}
+          <div className="bp-grid">
+            {headings.length > 1 ? <BlogToc headings={headings} /> : <div className="bp-toc" />}
+
+            <div className="min-w-0">
+              <LinkPreview className="bp-prose">
+                {post.body.map((block, i) => (
+                  <Fragment key={i}>
+                    {i === adBefore && <BlogInlineAd />}
+                    <Block block={block} accent={ACCENT} id={idAt.get(i)} url={canonical} />
+                    {i === authorAfter && <AuthorCard />}
+                  </Fragment>
+                ))}
+                {adBefore === undefined && <BlogInlineAd />}
+              </LinkPreview>
+
+              <div className="mt-12 flex flex-wrap items-center justify-between gap-4 border-y border-neutral-200 py-5">
+                <p className="flex flex-wrap items-center gap-2.5 text-sm text-muted">
+                  <span>by <AuthorLink author={author} className="font-semibold text-maroon hover:underline" /></span>
+                  <span className="rounded-full bg-neutral-100 px-2.5 py-1 text-xs font-semibold">{post.category}</span>
+                </p>
+                <ShareRow title={post.title} url={canonical} />
+              </div>
+
+              <div ref={engagement.ref} />
+              {engagement.open && <BlogReactions key={post.slug} slug={post.slug} />}
+              {/* Cluster-aware internal links (static, prerendered) */}
+              <RelatedPosts slug={post.slug} />
+              {engagement.open && <BlogComments key={`c-${post.slug}`} slug={post.slug} comments={engagement.comments} />}
             </div>
 
-            {/* Related reading — cluster-aware internal links (static, prerendered) */}
-            <RelatedPosts slug={post.slug} />
+            <BlogAd />
           </div>
-
-          <aside className="hidden lg:block">
-            <SidebarCta theme={t} />
-          </aside>
         </div>
-      </div>
       </article>
-
-      {/* ── Bottom CTA band (same category colour) — outside <article>: promo, not post content ── */}
-      <section style={{ backgroundColor: t.band }}>
-        <div className="app-container py-16 sm:py-20">
-          <div className="mx-auto max-w-2xl text-center">
-            <h2 className="font-heading text-2xl font-extrabold tracking-tight sm:text-3xl" style={{ color: tt.title }}>
-              Want this for your own bookings?
-            </h2>
-            <p className="mx-auto mt-3 max-w-md text-sm sm:text-base" style={{ color: tt.soft }}>
-              Set up your page, sync your calendar, and start getting paid, with 0% platform commission on Pro.
-            </p>
-            <Link to="/become-a-host"
-              className="btn mt-6 inline-flex items-center px-6 py-3 text-sm font-semibold transition-transform hover:no-underline"
-              style={{ backgroundColor: "var(--mt-pink)", color: "var(--mt-maroon-dark)" }}>
-              Become a host
-            </Link>
-          </div>
-        </div>
-      </section>
     </div>
   );
 };
