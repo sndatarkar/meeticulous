@@ -815,6 +815,11 @@ export const getPriceBenchmark      = (category)               => API.get('/serv
 // ── Blog (public) ─────────────────────────────────────────────
 export const getBlogs       = ()     => API.get('/blogs');
 export const getBlogBySlug  = (slug) => API.get(`/blogs/${slug}`);
+export const getBlogComments  = (slug)       => API.get(`/blogs/${slug}/comments`);
+export const postBlogComment  = (slug, data) => API.post(`/blogs/${slug}/comments`, data);
+export const setBlogReaction  = (slug, data) => API.post(`/blogs/${slug}/reaction`, data);
+export const adminGetBlogComments     = (params)     => API.get('/admin/blog-comments', { params });
+export const adminModerateBlogComment = (id, status) => API.patch(`/admin/blog-comments/${id}`, { status });
 
 // ── Explore (public) ──────────────────────────────────────────
 // Ranked SERVICE listing. `config` carries an AbortController signal so a newer
