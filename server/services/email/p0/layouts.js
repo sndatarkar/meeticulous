@@ -51,6 +51,7 @@ function renderDocument({
     .mt-body-cell{padding:24px 20px 28px!important;}
     .mt-btn-wrap{width:100%!important;display:table!important;}
     .mt-btn{display:block!important;text-align:center!important;}
+    .mt-btn-second{margin:12px 0 0!important;}
     .mt-h1{font-size:23px!important;line-height:1.22!important;}
     .mt-stack{display:block!important;width:100%!important;padding-right:0!important;padding-bottom:12px!important;text-align:left!important;}
   }
