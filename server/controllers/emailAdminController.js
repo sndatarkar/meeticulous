@@ -21,6 +21,9 @@ const SAMPLE = {
   badge_description: 'Editorial endorsement of exceptional vendor quality.',
   milestone_name: '10 Bookings', milestone_value: '10', plan_name: 'Pro',
   expiry_date: '10 June 2027', completion_percentage: '80', verification_status: 'Approved',
+  booking_tz: 'IST', booking_ref: '1A2B3C4D', day_of_week: 'Mon', day_number: '21', month_label: 'Oct', duration: '45 min', venue: 'Online',
+  action_label: 'View booking', action_link: 'https://meeticulous.com/dashboard', manage_url: 'https://meeticulous.com/manage-booking/sample',
+  calendar_url: 'https://calendar.google.com/calendar/render?action=TEMPLATE', invoice_block: '',
   ip_address: '49.36.x.x', device_name: 'Chrome on Windows', login_time: 'Today, 9:14 AM',
 };
 

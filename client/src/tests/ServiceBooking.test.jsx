@@ -294,6 +294,19 @@ describe('ServiceBooking — ?slot deep link', () => {
     expect(getAvailableSlots).toHaveBeenCalledWith('v1', 's1', ymd);
   });
 
+  // On a busy machine React pauses after 5ms of work. If the times land in that pause,
+  // "loading started" and "loading finished" collapse into one render and the page never
+  // renders as loading. The busy-wait makes that happen every time.
+  test('an open slot still skips ahead when its times arrive before loading shows', async () => {
+    getAvailableSlots.mockImplementation(() => {
+      const until = performance.now() + 20;
+      while (performance.now() < until);
+      return Promise.resolve({ data: { slots: ['10:00'] } });
+    });
+    renderAt(SLOT);
+    await waitFor(() => expect(screen.getByText(/tell us who's coming/i)).toBeTruthy(), { timeout: 5000 });
+  });
+
   test('a taken slot stays on the time step for that day', async () => {
     getAvailableSlots.mockResolvedValue({ data: { slots: ['11:00'] } });
     renderAt(SLOT);
