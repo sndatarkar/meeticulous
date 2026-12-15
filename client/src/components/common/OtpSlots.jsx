@@ -34,7 +34,9 @@ export default function OtpSlots({
       className={`relative ${className}`}
       onClick={() => inputRef.current?.focus()}
     >
-      {/* Real input: transparent, full-area, source of truth for every caller + test. */}
+      {/* Real input: transparent, full-area, source of truth for every caller + test.
+          The `!` classes beat the app-wide text-field border and focus ring: the six slots are
+          the only frame, never a border around the group (BRAND_RULES). */}
       <input
         ref={inputRef}
         id={id}
@@ -50,7 +52,7 @@ export default function OtpSlots({
         onChange={onChange}
         onFocus={() => setFocused(true)}
         onBlur={() => setFocused(false)}
-        className="absolute inset-0 w-full h-full bg-transparent text-transparent caret-transparent outline-none z-10 disabled:cursor-not-allowed"
+        className="absolute inset-0 w-full h-full !border-0 !bg-transparent !shadow-none !outline-none text-transparent caret-transparent z-10 disabled:cursor-not-allowed"
       />
       {/* Display boxes (presentation only). */}
       <div className="flex justify-center gap-2 sm:gap-3" aria-hidden="true">
@@ -62,7 +64,7 @@ export default function OtpSlots({
               key={i}
               className={[
                 'flex items-center justify-center',
-                'w-11 h-14 sm:w-12 sm:h-16 rounded-lg border-2 transition-colors duration-150',
+                'flex-1 min-w-0 max-w-11 h-14 sm:max-w-12 sm:h-16 rounded-lg border-2 transition-colors duration-150',
                 'font-display text-2xl text-ink tabular-nums',
                 disabled ? 'bg-blush/40 border-blush' : 'bg-cream',
                 isActive
