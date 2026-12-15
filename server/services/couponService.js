@@ -7,6 +7,7 @@
  * is the redemption record (coupon_id + discount_amount); times_redeemed is a counter.
  */
 const { supabaseAdmin } = require('../config/supabase');
+const { formatInr } = require('../utils/bookingEmailExtras');
 
 const round2 = (n) => Math.round((Number(n) || 0) * 100) / 100;
 
@@ -42,7 +43,7 @@ async function validate(code, { hostId, servicePrice }) {
   if (coupon.max_redemptions != null && coupon.times_redeemed >= coupon.max_redemptions)
     return { ok: false, reason: 'This coupon has reached its limit.' };
   if (Number(servicePrice) < Number(coupon.min_amount || 0))
-    return { ok: false, reason: `Applies to bookings of ₹${Math.round(coupon.min_amount)} or more.` };
+    return { ok: false, reason: `Applies to bookings of ${formatInr(Math.round(coupon.min_amount))} or more.` };
 
   const discount = computeDiscount(coupon, servicePrice);
   if (discount <= 0) return { ok: false, reason: 'This coupon gives no discount here.' };

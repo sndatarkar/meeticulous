@@ -1,6 +1,6 @@
 export default function ProductHeroArtwork() {
   return (
-    <svg viewBox="0 0 580 400" fill="none" aria-hidden="true" className="absolute -right-12 top-0 h-full w-[70%] opacity-30 [mask-image:linear-gradient(to_right,transparent,black_38%)] sm:w-[58%] lg:w-[43%]" preserveAspectRatio="xMaxYMid slice">
+    <svg viewBox="0 0 580 400" fill="none" aria-hidden="true" className="absolute -right-12 top-0 h-full w-[70%] opacity-[0.15] [mask-image:linear-gradient(to_right,transparent,black_38%)] sm:w-[58%] lg:w-[43%]" preserveAspectRatio="xMaxYMid slice">
       <g className="stroke-blush" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
         <path d="M-20 73C42 137 116 59 70 35C32 15 24 99 86 109C154 120 189 19 245 45C280 62 261 116 229 108C196 99 233 47 280 63C338 82 360 124 409 102C461 79 438 14 406 33C372 54 443 125 499 94C531 77 548 43 599 56"/>
         <path d="M-10 175C38 117 111 147 99 197C90 233 38 209 50 170C66 117 155 129 178 178C194 212 148 241 137 208C123 166 178 133 224 145C281 158 257 230 306 225C353 219 388 138 439 151C477 161 483 207 456 217C427 228 400 190 434 168C476 140 524 194 594 153"/>

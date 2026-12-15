@@ -21,6 +21,13 @@ vi.mock('../services/api', () => ({
   getFeatureFlags:    vi.fn().mockResolvedValue({ data: {} }), // coupons flag off → no coupon field
 }));
 
+// The global setup mock's default export isn't callable, but the ?slot deep link
+// calls toast("…") directly when the picked slot is gone. Make it a callable spy.
+vi.mock('react-hot-toast', () => {
+  const toast = Object.assign(vi.fn(), { success: vi.fn(), error: vi.fn(), loading: vi.fn(), dismiss: vi.fn() });
+  return { default: toast, toast, Toaster: () => null };
+});
+
 let mockUser = null; // guest by default
 vi.mock('../context/AuthContext', () => ({
   useAuth: () => ({ user: mockUser }),
@@ -126,6 +133,57 @@ describe('ServiceBooking — summary strip', () => {
       const link = screen.getByRole('link', { name: 'Back' });
       expect(link.getAttribute('href')).toBe('/jane-vendor');
     });
+  });
+});
+
+// ── Compact service card (default below lg: calendar in view on arrival) ─────
+
+describe('ServiceBooking — compact service card', () => {
+  const DESC = 'A focused call to audit your site and leave with a clear plan you can act on this week.';
+  beforeEach(() => {
+    getServiceBySlug.mockResolvedValue({
+      data: { host: HOST, service: { ...SERVICE, description: DESC }, availability: AVAILABILITY, feeOnly: false },
+    });
+  });
+
+  test('starts compact: one toggle row, full title + description kept in the DOM, no cover', async () => {
+    renderBooking();
+    const toggle = await screen.findByRole('button', { name: 'Consultation' });
+    expect(toggle.getAttribute('aria-expanded')).toBe('false');
+    // Title stays a heading; the description is clamped by CSS, not cut in JS (SEO).
+    // The service title is the page's one h1, in both states.
+    expect(screen.getByRole('heading', { level: 1, name: 'Consultation' })).toBeTruthy();
+    expect(document.querySelectorAll('h1')).toHaveLength(1);
+    expect(screen.getByText(DESC)).toBeTruthy();
+    expect(screen.getByText('Free')).toBeTruthy();
+    expect(screen.queryByRole('link', { name: /read more/i })).toBeNull();
+    expect(screen.getByRole('link', { name: 'Back' }).getAttribute('href')).toBe('/jane-vendor');
+  });
+
+  test('prices use Indian comma grouping in the compact row and the full card', async () => {
+    getServiceBySlug.mockResolvedValue({
+      data: { host: HOST, service: { ...SERVICE, price: 1499, description: DESC }, availability: AVAILABILITY, feeOnly: false },
+    });
+    renderBooking();
+    const toggle = await screen.findByRole('button', { name: 'Consultation' });
+    expect(screen.getByText('₹1,499')).toBeTruthy();
+    fireEvent.click(toggle);
+    await screen.findByRole('button', { name: /show less/i });
+    expect(screen.getByText('₹1,499')).toBeTruthy();
+    expect(screen.queryByText(/₹1499/)).toBeNull();
+  });
+
+  test('tapping the row opens the full card, and Show less folds it back', async () => {
+    renderBooking();
+    fireEvent.click(await screen.findByRole('button', { name: 'Consultation' }));
+    const less = await screen.findByRole('button', { name: /show less/i });
+    expect(less.getAttribute('aria-expanded')).toBe('true');
+    expect(screen.getByRole('heading', { level: 1, name: 'Consultation' })).toBeTruthy();
+    expect(document.querySelectorAll('h1')).toHaveLength(1);
+    expect(screen.getByRole('link', { name: /read more/i }).getAttribute('href')).toBe('/jane-vendor/consultation');
+    expect(screen.getByRole('link', { name: 'Back' }).getAttribute('href')).toBe('/jane-vendor');
+    fireEvent.click(less);
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Consultation' }).getAttribute('aria-expanded')).toBe('false'));
   });
 });
 
