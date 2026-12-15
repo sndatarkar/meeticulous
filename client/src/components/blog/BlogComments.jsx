@@ -111,10 +111,10 @@ export default function BlogComments({ slug, comments }) {
             {/* Bots fill every field; people never see this one. */}
             <div className="hidden"><input tabIndex={-1} autoComplete="off" aria-label="Leave empty" {...bind('website')} /></div>
             <div className="flex flex-wrap items-center justify-between gap-4">
-              <label className="flex min-h-[44px] basis-full cursor-pointer sm:flex-1 sm:basis-0 items-center gap-2.5 text-sm text-ink">
-                <input type="checkbox" checked={form.subscribe} onChange={(e) => set('subscribe', e.target.checked)}
-                  className="h-[18px] w-[18px] shrink-0 cursor-pointer accent-[var(--mt-maroon)]" />
-                Get updates about blogs and comments
+              <label className="mt-check min-h-[44px] basis-full !items-center sm:flex-1 sm:basis-0">
+                <input type="checkbox" checked={form.subscribe} onChange={(e) => set('subscribe', e.target.checked)} />
+                <span className="mt-check__box" />
+                <span>Get updates about blogs and comments</span>
               </label>
               <button type="submit" disabled={busy} className="mt-btn w-full sm:w-auto">{busy ? 'Please wait…' : 'Post comment'}</button>
             </div>
