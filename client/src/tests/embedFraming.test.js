@@ -30,6 +30,14 @@ describe('vercel.json framing headers', () => {
     expect(csp[0]).toMatch(/frame-ancestors 'self'/);
   });
 
+  // Grow > Your page shows the host's real page in an iframe (/<username>?preview=1).
+  // frame-ancestors says who may frame us; frame-src says what we may frame, so
+  // without 'self' there the browser blocks our own live preview.
+  it('the dashboard may frame our own pages (live preview)', () => {
+    const [csp] = get('/dashboard/grow/page', 'Content-Security-Policy');
+    expect(csp).toMatch(/frame-src 'self' /);
+  });
+
   it('the embed CSP is the site CSP with only frame-ancestors changed', () => {
     const [site] = get('/pricing', 'Content-Security-Policy');
     const [embed] = get('/embed/tithi', 'Content-Security-Policy');
