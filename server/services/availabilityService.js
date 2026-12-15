@@ -18,6 +18,7 @@
 
 const { supabaseAdmin } = require("../config/supabase");
 const { getFreeBusy } = require("../config/google");
+const { googleWritesAllowed } = require("../config/googleWriteGuard");
 const { decrypt: decryptToken } = require("../utils/cryptoTokens");
 const { inAppNotify } = require("../utils/inAppNotify");
 const { isFullDayOff, partDayOff } = require("../utils/timeOff");
@@ -28,6 +29,10 @@ const { isFullDayOff, partDayOff } = require("../utils/timeOff");
 // the first flip matches a row) and nudge the host in-app to reconnect. Best-effort,
 // fire-and-forget, never throws; subsequent polls short-circuit once the flag is off.
 const flagGoogleDisconnected = async (host) => {
+  if (!googleWritesAllowed()) {
+    console.warn(`google: host ${host.id} calendar unusable on this local server; live connection left as is`);
+    return;
+  }
   try {
     const { data } = await supabaseAdmin
       .from("profiles")

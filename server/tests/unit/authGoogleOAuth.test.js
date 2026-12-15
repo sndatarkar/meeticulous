@@ -598,3 +598,53 @@ describe('googleCallback — refresh token is never lost', () => {
     expect(r.redirect.mock.calls[0][0]).toContain('new=1');
   });
 });
+
+// A local server encrypts with its own GOOGLE_TOKEN_KEY; saving that token to the
+// live DB left Tithi's calendar unreadable in production (2026-12-15).
+describe('googleCallback — local server never saves Google tokens', () => {
+  const prevEnv = process.env.NODE_ENV;
+  beforeEach(() => {
+    process.env.NODE_ENV = 'development';
+    delete process.env.ALLOW_LOCAL_GOOGLE_WRITES;
+    jest.spyOn(console, 'warn').mockImplementation(() => {});
+  });
+  afterEach(() => {
+    process.env.NODE_ENV = prevEnv;
+    delete process.env.ALLOW_LOCAL_GOOGLE_WRITES;
+    console.warn.mockRestore();
+  });
+
+  test('vendor login still signs in, with no token or connected-flag write', async () => {
+    supa.__state.existing = { id: 'p-1', role: 'host', is_host: true, email: 'new@vendor.com', google_calendar_connected: true };
+    const r = res();
+    await googleCallback({ query: { code: 'abc', state: signState({ flow: 'vendor_auth', intent: 'login' }) } }, r);
+    expect(profileSecrets.setGoogleTokens).not.toHaveBeenCalled();
+    expect(profileUpdates().some((u) => 'google_calendar_connected' in u)).toBe(false);
+    expect(profileUpdates()).toContainEqual(expect.objectContaining({ google_id: 'g-1' }));
+    expect(r.redirect.mock.calls[0][0]).toContain('/auth/google/done#access_token=sess-at');
+  });
+
+  test('no refresh token returned → logs in, no forced-consent loop', async () => {
+    getTokensFromCode.mockResolvedValue({ access_token: 'at', scope: FULL_SCOPE });
+    supa.__state.existing = { id: 'p-1', role: 'host', is_host: true, email: 'new@vendor.com', google_calendar_connected: false };
+    const r = res();
+    await googleCallback({ query: { code: 'abc', state: signState({ flow: 'vendor_auth', intent: 'login' }) } }, r);
+    expect(r.redirect.mock.calls[0][0]).toContain('/auth/google/done#access_token=sess-at');
+  });
+
+  test('calendar connect reports an error, never "connected"', async () => {
+    const r = res();
+    await googleCallback({ query: { code: 'abc', state: signState({ flow: 'calendar_connect', uid: 'p-1' }) } }, r);
+    expect(profileSecrets.setGoogleTokens).not.toHaveBeenCalled();
+    expect(profileUpdates()).toEqual([]);
+    expect(r.redirect).toHaveBeenCalledWith('https://app.test/dashboard?google=error&reason=local_server');
+  });
+
+  test('ALLOW_LOCAL_GOOGLE_WRITES=true saves as production does', async () => {
+    process.env.ALLOW_LOCAL_GOOGLE_WRITES = 'true';
+    const r = res();
+    await googleCallback({ query: { code: 'abc', state: signState({ flow: 'calendar_connect', uid: 'p-1' }) } }, r);
+    expect(profileSecrets.setGoogleTokens).toHaveBeenCalled();
+    expect(r.redirect).toHaveBeenCalledWith('https://app.test/dashboard?google=connected');
+  });
+});

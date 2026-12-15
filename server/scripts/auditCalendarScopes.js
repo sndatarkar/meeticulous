@@ -13,6 +13,7 @@ require("dotenv").config();
 const { google } = require("googleapis");
 const { supabaseAdmin } = require("../config/supabase");
 const { hasCalendarScopes } = require("../config/google");
+const { googleWritesAllowed } = require("../config/googleWriteGuard");
 const { getGoogleTokens } = require("../utils/profileSecrets");
 const { decrypt: decryptToken } = require("../utils/cryptoTokens");
 
@@ -57,6 +58,10 @@ const FLIPPABLE = new Set(["missing_scopes", "token_error"]);
 
 const main = async (argv = process.argv) => {
   const apply = argv.includes("--apply");
+  // With a local GOOGLE_TOKEN_KEY every healthy host looks broken and would be flipped.
+  if (apply && !googleWritesAllowed()) {
+    throw new Error("--apply refused: not production. Set ALLOW_LOCAL_GOOGLE_WRITES=true only if GOOGLE_TOKEN_KEY matches production's.");
+  }
   // Secrets are never selected here — auditHost reads them from profile_private.
   const { data: hosts, error } = await supabaseAdmin
     .from("profiles")
