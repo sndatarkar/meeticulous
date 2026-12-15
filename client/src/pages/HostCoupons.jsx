@@ -15,6 +15,7 @@ import {
   KeptPage, KeptHeader, KeptList, KeptRow, RowThumb, RowSwitch, IconAction, KeptEditor, KeptEmpty,
   KeptError, KeptSkeleton, PinnedAction, pinnedBtn, primaryBtn,
 } from "./catalog/KeptKit";
+import { formatInr } from "../utils/membershipPricing";
 
 const emptyForm = {
   code: "", discount_type: "percent", discount_value: "",
@@ -37,7 +38,7 @@ const todayIST = () => new Date().toLocaleDateString("en-CA", { timeZone: "Asia/
 const endOfDayIST = (day) => new Date(`${day}T23:59:59+05:30`).toISOString();
 
 const describe = (c) =>
-  c.discount_type === "percent" ? `${c.discount_value}% off` : `₹${c.discount_value} off`;
+  c.discount_type === "percent" ? `${c.discount_value}% off` : `${formatInr(c.discount_value)} off`;
 
 export default function HostCoupons() {
   const [coupons, setCoupons] = useState(null); // null = loading
@@ -207,7 +208,7 @@ export default function HostCoupons() {
                   thumb={<RowThumb glyph="%" />}
                   title={c.code}
                   detail={`${st.label === "Used up" ? `${st.label} · ` : ""}${usage(c)}`}
-                  price={describe(c)} note={c.min_amount > 0 ? `on bookings over ₹${Math.round(c.min_amount)}` : null}
+                  price={describe(c)} note={c.min_amount > 0 ? `on bookings over ${formatInr(Math.round(c.min_amount))}` : null}
                   trailing={(
                     <>
                       <RowSwitch checked={!!c.active && !isEnded(c)} busy={isEnded(c)} onChange={() => toggle(c)} word={isEnded(c) ? "Expired" : c.active ? "Active" : "Paused"}
@@ -295,7 +296,7 @@ export default function HostCoupons() {
                   </div>
                   <div className="mt-0.5 text-xs text-gray-500">
                     {describe(c)}
-                    {c.min_amount > 0 && ` · min ₹${Math.round(c.min_amount)}`}
+                    {c.min_amount > 0 && ` · min ${formatInr(Math.round(c.min_amount))}`}
                     {c.max_redemptions != null && ` · ${c.times_redeemed || 0}/${c.max_redemptions} used`}
                     {c.max_redemptions == null && (c.times_redeemed > 0) && ` · ${c.times_redeemed} used`}
                     {c.expires_at && ` · expires ${new Date(c.expires_at).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}`}

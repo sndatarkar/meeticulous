@@ -41,6 +41,8 @@
 /* Names and professions wrap in full: never cut off with an ellipsis. */
 .lb-wrap { display: block; overflow-wrap: anywhere; }
 .lb-badge { display: inline-flex; }
+.lb-verified { display: inline-flex; color: var(--mt-maroon); vertical-align: -0.12em; }
+.lb-verified--inline { margin-left: var(--space-2); }
 
 /* Podium card: room to breathe. Photo, then name and profession on their own lines. */
 .lb-pod__card { display: flex; flex-direction: column; align-items: center; gap: var(--space-4); padding: var(--space-8) var(--space-5) var(--space-7); }
