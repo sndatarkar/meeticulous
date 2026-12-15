@@ -4,6 +4,7 @@ import { Plus } from 'lucide-react';
 import { svcGetAll, svcDelete, svcToggle, svcDuplicate } from '../../services/api';
 import { useAuth } from '../../context/AuthContext';
 import toast from 'react-hot-toast';
+import { formatInrPrice } from '../../components/profile/ProfileIcons';
 import {
   PageHeader, Card, Button, buttonClasses, SearchInput, SegmentedControl, Fab,
   StatusBadge, Modal, SkeletonCard, ErrorState, cn,
@@ -203,7 +204,7 @@ export default function ServicesList() {
                   <td className="hidden px-4 py-3 text-xs text-muted sm:table-cell">
                     {TYPE_LABEL[s.meeting_mode] || TYPE_LABEL[s.service_type] || s.meeting_mode || '—'}
                   </td>
-                  <td className="px-4 py-3 font-semibold text-primary">{s.price === 0 ? 'Free' : `₹${s.price}`}</td>
+                  <td className="px-4 py-3 font-semibold text-primary">{s.price === 0 ? 'Free' : formatInrPrice(s.price)}</td>
                   <td className="hidden px-4 py-3 text-xs text-muted md:table-cell">{fmtDuration(s.duration)}</td>
                   <td className="hidden px-4 py-3 text-xs text-muted lg:table-cell">{s.total_bookings || 0}</td>
                   <td className="px-4 py-3"><Status active={s.is_active} /></td>
@@ -271,7 +272,7 @@ export default function ServicesList() {
                     <p className="mt-0.5 truncate text-xs text-ink/40">{s.short_description || s.description}</p>
                   )}
                   <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-muted">
-                    <span className="font-semibold text-primary">{s.price === 0 ? 'Free' : `₹${s.price}`}</span>
+                    <span className="font-semibold text-primary">{s.price === 0 ? 'Free' : formatInrPrice(s.price)}</span>
                     <span>{typeLabel}</span>
                     <span>{fmtDuration(s.duration)}</span>
                     <span>{s.total_bookings || 0} bookings</span>
