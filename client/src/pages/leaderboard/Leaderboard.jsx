@@ -90,19 +90,14 @@ function Podium({ top, onOpen }) {
         if (!h) return <li key={`empty-${i}`} aria-hidden="true" style={{ order: VISUAL[i + 1] }} />;
         return (
           <li key={h.username} className={`lb-pod lb-pod--${h.rank}`} style={{ order: VISUAL[h.rank] }}>
+            {/* Podium = who and how far: photo, name, level, rank. Profession, karma and
+                badges live in the profile sheet a tap opens; list rows still show them. */}
             <div className="lb-pod__card">
               <Avatar host={h} className="lb-pod__avatar" />
               <p className="lb-pod__name font-display font-extrabold tracking-tight text-maroon">
                 <HostLink h={h} onOpen={onOpen}>{h.name}</HostLink>
               </p>
-              {h.profession?.label && <p className="lb-pod__prof text-ink/70" title={h.profession.label}>{h.profession.label}</p>}
-              <p className="lb-pod__karma font-display font-extrabold tracking-tight text-ink">
-                {h.karma.toLocaleString('en-IN')} <span className="font-sans text-[12px] font-medium text-ink/60">karma</span>
-              </p>
-              <div className="lb-pod__tags">
-                <span className="lb-chip">{h.level.name}</span>
-                <Badges badges={h.badges.slice(0, 2)} size={24} />
-              </div>
+              <span className="lb-chip">{h.level.name}</span>
             </div>
             <div className="lb-pod__step" aria-label={`Rank ${h.rank}`}>{h.rank}</div>
           </li>
