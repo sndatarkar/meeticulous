@@ -12,4 +12,8 @@
   --control-s:36px; --control-m:44px; --control-l:52px;
   /* Small fixed sizes (community, 2026-11) */
   --badge-s:20px; --avatar-s:32px; --avatar-m:40px;
+  /* Floating chrome on phones (2026-12): the room a fixed bottom tab bar takes, and the
+     floating button that sits above it. Reserve this space instead of a magic number. */
+  --tabbar-h:64px; --fab-size:56px; --floating-gap:16px;
+  --floating-safe-bottom:calc(var(--tabbar-h) + env(safe-area-inset-bottom, 0px));
 }

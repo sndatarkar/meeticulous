@@ -24,10 +24,19 @@ export function CoursePrice({ course, className = '' }) {
     </div>
   );
 }
+// A course shows a star score only once enough learners have rated it: one or two
+// ratings swing the average too far to be useful. No ratings feed exists for courses
+// yet, so today this is always null and nothing numeric renders ("0.0/5" read as a bad score).
+export const MIN_COURSE_RATINGS = 3;
+export const courseRating = (course = {}) => {
+  const avg = Number(course.avg_rating);
+  const count = Number(course.rating_count ?? course.review_count);
+  return avg > 0 && count >= MIN_COURSE_RATINGS ? { avg, count } : null;
+};
 const safeUrl = (u) => (/^https?:\/\//i.test(String(u || '')) ? u : null);
 
 const TRUST = {
-  watch: ['Watch on phone or laptop, at your pace', 'Yours for as long as it is on Meeticulous', 'Instant access after payment'],
+  watch: ['Watch on phone or laptop, at your pace', 'Pay once, rewatch any time', 'Instant access after payment'],
   online: ['Folder shared to your Google account', 'Open it any time from Your courses', 'Host notes and updates in one place'],
 };
 
@@ -43,7 +52,7 @@ const copyLink = (url) => {
 };
 
 export default function CourseBuyCard({
-  course, online, parts, previewLesson, onPreview, onEnroll, onWatch,
+  course, online, parts, rating = null, previewLesson, onPreview, onEnroll, onWatch,
   content = null, isHost = false, shareUrl, compact = false, motionOK = true,
   end = false, // end-of-page mobile variant: title + endMeta up top, price + CTA pinned to the bottom, no secondary preview button / policy note
   endMeta = null, // host / rating / updated / parts block, end variant only
@@ -124,15 +133,22 @@ export default function CourseBuyCard({
         <div className="sd-booking-thumb">
           {course.thumbnail_url
             ? <img src={course.thumbnail_url} alt={`${course.title} cover`} className="sd-booking-thumb-img" />
-            : <div className="cd-cover-ph" />}
+            : (
+              // No cover uploaded: the brand loop pattern + camera-calendar mark + the
+              // course title, so the card never reads as an empty maroon block.
+              <div className="cd-cover-ph" data-testid="cd-cover-fallback">
+                <img src="/brand/ds/04-illustrations/mt-camcal-white.svg" alt="" aria-hidden="true" className="cd-cover-ph-mark" />
+                <span className={`cd-cover-ph-title${previewLesson && !owned ? ' is-under-preview' : ''}`} aria-hidden="true">{course.title}</span>
+              </div>
+            )}
           <div className="sd-booking-thumb-pills">
             <span className="sd-thumb-duration-pill">
               {online ? <FolderOpen size={13} aria-hidden="true" /> : <ListVideo size={13} aria-hidden="true" />}
               <span>{parts}</span>
             </span>
-            {end && (
-              <span className="sd-thumb-duration-pill" aria-label="Rated 0.0 out of 5, no ratings yet">
-                <Star size={13} aria-hidden="true" /><span>0.0/5</span>
+            {end && rating && (
+              <span className="sd-thumb-duration-pill" aria-label={`Rated ${rating.avg.toFixed(1)} out of 5 from ${rating.count} ratings`}>
+                <Star size={13} aria-hidden="true" /><span>{rating.avg.toFixed(1)}/5</span>
               </span>
             )}
           </div>

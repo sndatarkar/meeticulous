@@ -9,6 +9,7 @@
 const crypto = require('crypto');
 const { safeError } = require('../utils/httpError');
 const { supabaseAdmin } = require('../config/supabase');
+const { formatInr } = require('../utils/bookingEmailExtras');
 const { audit } = require('../services/auditService');
 const { adjustmentEntry, reversalEntry, bankTransferEntry } = require('../services/ledger/journalTemplates');
 const { post } = require('../services/ledger/postingService');
@@ -165,7 +166,7 @@ const validateLines = (lines) => {
     if (!l.account_code) return 'Each line needs an account_code';
     d += debit; c += credit;
   }
-  if (round2(d) !== round2(c)) return `Lines do not balance (debits ₹${round2(d)} vs credits ₹${round2(c)})`;
+  if (round2(d) !== round2(c)) return `Lines do not balance (debits ${formatInr(round2(d))} vs credits ${formatInr(round2(c))})`;
   return null;
 };
 
@@ -318,7 +319,7 @@ const executeRefund = async (req, res) => {
         return res.status(409).json({ message: 'Host already paid out for this booking. Recover the payout from the host before refunding.' });
       }
       if (r.reason === 'already_refunded') {
-        return res.status(409).json({ message: `This payment was already refunded${r.amount ? ` (₹${r.amount})` : ''}. Use the Razorpay dashboard for any further refund.` });
+        return res.status(409).json({ message: `This payment was already refunded${r.amount ? ` (${formatInr(r.amount)})` : ''}. Use the Razorpay dashboard for any further refund.` });
       }
       if (r.reason === 'not_eligible') return res.status(400).json({ message: 'Not eligible: inside the no-refund window (under 6 hours to start), or a free booking.' });
       return res.status(500).json({ message: 'Refund failed. Check the Razorpay dashboard before retrying.' });
