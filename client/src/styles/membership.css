@@ -181,12 +181,12 @@
 @media (max-width: 767px) { .mp-hero { grid-template-columns: 1fr; gap: var(--space-5); margin-bottom: var(--space-6); } }
 .mp-eyebrow { display: inline-flex; align-items: center; gap: var(--space-3); height: 28px; padding: 0 var(--space-4);
   border-radius: var(--radius-pill); background: var(--mt-blush); color: var(--mt-maroon); font-size: 12px; font-weight: 700; }
-.host-profile .mp-title { margin: var(--space-4) 0 var(--space-2); font: var(--weight-black) 40px/1.02 var(--font-display); letter-spacing: -0.035em; color: var(--mt-maroon); }
+.host-profile .mp-title { margin: var(--space-4) 0 var(--space-2); font: var(--weight-black) 40px/1.02 var(--font-display); letter-spacing: -0.035em; color: var(--fg-heading); }
 @media (max-width: 767px) { .host-profile .mp-title { font-size: 32px; } }
 .mp-serif { display: block; font: italic 400 24px/1.2 var(--font-script); color: var(--mt-ink); }
 .mp-lede { margin: var(--space-4) 0 0; font-size: 15px; line-height: 1.6; color: var(--fg-2); }
 
-.host-profile .mp-h2 { margin: 0 0 var(--space-5); font: var(--weight-black) 22px/1.15 var(--font-display); letter-spacing: -0.02em; color: var(--mt-maroon); }
+.host-profile .mp-h2 { margin: 0 0 var(--space-5); font: var(--weight-black) 22px/1.15 var(--font-display); letter-spacing: -0.02em; color: var(--fg-heading); }
 .mp-bento { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-5); }
 @media (max-width: 767px) { .mp-bento { grid-template-columns: 1fr; } }
 .mp-tile { padding: var(--space-6); border-radius: var(--radius-xl); background: var(--mt-white); border: 2px solid var(--border-1); min-width: 0; }
@@ -221,7 +221,7 @@
 .mp-initial { display: inline-flex; align-items: center; justify-content: center; background: var(--mt-blush); color: var(--mt-maroon); font-weight: 800; }
 .mp-summary-host b { display: block; font-size: 14px; }
 .mp-summary-host small { display: block; font-size: 12.5px; color: var(--fg-3); }
-.mp-summary .mp-price strong { font-size: 40px; color: var(--mt-maroon); }
+.mp-summary .mp-price strong { font-size: 40px; color: var(--fg-heading); }
 .mp-summary .mp-perks { grid-template-columns: 1fr; padding-top: var(--space-5); border-top: 2px solid var(--border-1); }
 .mp-trust { margin: 0; text-align: center; font-size: 12px; line-height: 1.5; color: var(--fg-3); }
 .mp-rows { display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-5) 0 0; border-top: 2px solid var(--border-1); margin: 0; }
@@ -229,7 +229,7 @@
 .mp-rows dt { color: var(--fg-2); }
 .mp-rows dd { margin: 0; font-weight: 600; text-align: right; }
 .mp-rows .mp-total { padding-top: var(--space-3); border-top: 2px solid var(--border-1); font-size: 15px; }
-.mp-rows .mp-total dd { color: var(--mt-maroon); font-weight: 800; }
+.mp-rows .mp-total dd { color: var(--fg-heading); font-weight: 800; }
 
 /* Mobile pinned checkout bar (detail page, below lg) */
 .mp-bar { display: none; }
@@ -542,6 +542,18 @@ a.mp2-list-row:hover { color: var(--mt-maroon); }
   .mp-pouch-illos { gap: var(--space-3); top: 64px; }
   .mp-pouch-illos img { width: 86px; }
   .mp-pouch-shape--dot { display: none; }
+}
+
+/* Phones: no wallet stacking. A card's open body is taller than the room left above
+   a stuck pouch, so the sticky pouch slid over the last tier and cut its perks off
+   behind the thumb notch. Cards and pouch sit in normal flow (the reduced-motion
+   layout); the JS alignment skips itself once the pouch is not sticky. With no JS
+   min-height the face is short, so reserve the art band (ee at 16px, illustrations
+   at 64px, 86px wide = 58px tall) above the label instead of letting them overlap. */
+@media (max-width: 767px) {
+  .mp-card, .mp-pouch { position: relative; top: auto; }
+  .mp-stack-hold { display: none; }
+  .mp-pouch-stitch { min-height: 0; padding-top: calc(64px + 58px + var(--space-5)); }
 }
 /* A stamp whose fill matches the band colour swaps: its icon colour becomes the fill
    and the fill becomes the icon (Mustard and Cobalt filled stamps = their band colour). */

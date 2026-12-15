@@ -360,7 +360,7 @@ export default function CourseCheckout() {
         <section className="flex flex-col gap-6 md:border-l md:border-neutral-200 md:pl-12">
           {isHost ? (
             <>
-              <h1 className="font-display text-3xl font-extrabold tracking-[-0.03em] text-maroon">This is your course.</h1>
+              <h1 className="font-display text-3xl font-extrabold tracking-[-0.03em] text-ink">This is your course.</h1>
               <p className="text-[15px] leading-relaxed">Buyers check out here. You already have every part.</p>
               <Link to={path} className="mt-btn mt-btn--block">Back to the course</Link>
             </>
@@ -368,7 +368,7 @@ export default function CourseCheckout() {
             <>
               {step === "details" && (
                 <form onSubmit={onContinue} noValidate className="flex flex-col gap-5">
-                  <h1 className="font-display text-3xl font-extrabold tracking-[-0.03em] text-maroon">Your details</h1>
+                  <h1 className="font-display text-3xl font-extrabold tracking-[-0.03em] text-ink">Your details</h1>
                   <div className="grid gap-4 sm:grid-cols-2">
                     <Field label="Name" value={form.name} onChange={set("name")} autoComplete="name" placeholder="Riya Sharma" error={errors.name} />
                     {guest ? (
@@ -389,7 +389,7 @@ export default function CourseCheckout() {
 
               {step === "code" && (
                 <div className="flex flex-col gap-5">
-                  <h1 className="font-display text-3xl font-extrabold tracking-[-0.03em] text-maroon">Check it's you</h1>
+                  <h1 className="font-display text-3xl font-extrabold tracking-[-0.03em] text-ink">Check it's you</h1>
                   <p className="text-[15px] leading-relaxed">We'll send a 6-digit code to your WhatsApp. It signs you in, so this course lands in Your courses.</p>
                   {me ? (
                     <>

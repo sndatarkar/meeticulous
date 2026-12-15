@@ -8,6 +8,8 @@
  *
  * No calendar infrastructure: calendarUrl is just a Google Calendar "render"
  * deep link built from fields we already have — nothing is created server-side.
+ *
+ * Also home to formatInr, the shared rupee formatter for server message text.
  */
 
 const { icsStamp } = require('./icsInvite');
@@ -47,4 +49,19 @@ function calendarUrl(b = {}) {
   return `https://calendar.google.com/calendar/render?${q.toString()}`;
 }
 
-module.exports = { tzLabel, calendarUrl };
+/**
+ * Rupee amount for message text (emails, in-app notifications, admin alerts,
+ * error messages), with Indian grouping: 1499 → "₹1,499", 100000 → "₹1,00,000".
+ * Display only: never feed the result back into maths, payloads or the DB.
+ * Paise show as they would have raw (12.5 → "₹12.5"); pass { decimals: 2 } where
+ * the text always showed two places (toFixed(2)) → "₹1,234.50".
+ */
+function formatInr(n, { decimals } = {}) {
+  const v = Number(n) || 0;
+  const opts = decimals === 2
+    ? { minimumFractionDigits: 2, maximumFractionDigits: 2 }
+    : { maximumFractionDigits: 2 };
+  return `₹${v.toLocaleString('en-IN', opts)}`;
+}
+
+module.exports = { tzLabel, calendarUrl, formatInr };
