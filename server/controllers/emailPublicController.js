@@ -61,9 +61,78 @@ async function resubscribe(req, res) {
 }
 
 /**
- * POST /api/email/subscribe { email } → opt an address into the newsletter
- * (single opt-in). Reuses the campaign `contacts` table so subscribers are
- * immediately reachable by existing email campaigns. No auth; rate-limited by
+ * Opt an address into the newsletter (the one subscriber path: footer form and blog
+ * comments). Reuses the campaign `contacts` table so subscribers are
+ * immediately reachable by existing email campaigns. Throws if it could not be saved.
+ */
+async function subscribeEmail(email, { source = 'newsletter', attribution } = {}) {
+  // Don't clobber an existing contact's source / contact_type / attributes —
+  // only (re)assert the marketing opt-in and tag them as a newsletter subscriber.
+  const { data: existing } = await supabaseAdmin
+    .from('contacts').select('id, attributes').eq('email', email).maybeSingle();
+
+  // First-time newsletter join? Gates the one-shot welcome email so repeat
+  // submitters are never re-welcomed.
+  let firstTime;
+
+  if (existing) {
+    firstTime = !(existing.attributes && existing.attributes.newsletter === true);
+    const attributes = { ...(existing.attributes || {}), newsletter: true };
+    await supabaseAdmin
+      .from('contacts')
+      .update({ email_opt_in: true, email_suppressed: false, attributes, updated_at: new Date().toISOString() })
+      .eq('id', existing.id);
+  } else {
+    const { error: insErr } = await supabaseAdmin.from('contacts').insert({
+      email,
+      contact_type: 'guest',
+      email_opt_in: true,
+      email_suppressed: false,
+      source,
+      attributes: { newsletter: true },
+    });
+    // Lost an insert race (unique email) → re-assert opt-in, treat as not-first.
+    if (insErr && insErr.code === '23505') {
+      firstTime = false;
+      await supabaseAdmin
+        .from('contacts')
+        .update({ email_opt_in: true, email_suppressed: false, updated_at: new Date().toISOString() })
+        .eq('email', email);
+    } else if (insErr) {
+      throw insErr;
+    } else {
+      firstTime = true;
+    }
+  }
+
+  // Explicit opt-in overrides any prior marketing opt-out for this address.
+  await supabaseAdmin.from('email_unsubscribes').delete().eq('email', email);
+
+  // Also land the subscriber in the CRM as a lead so sales can work them.
+  // Best-effort: upsertLead dedups by email (never a duplicate) and the
+  // subscription must succeed even if the CRM write hiccups.
+  try {
+    await leadService.upsertLead({ email }, { source: 'newsletter', createdBy: 'newsletter', attribution });
+  } catch (_) { /* subscription already saved; lead capture is non-critical */ }
+
+  // Identified intent signal — feeds the lead score once matched.
+  require('../services/crm/intentEvents')
+    .record({ event: 'newsletter_signup', email, source: 'newsletter' }).catch(() => {});
+
+  // Welcome email — only on the first join, best-effort: a template/queue hiccup
+  // must never fail the subscription itself. NEWSLETTER_WELCOME is transactional
+  // (a direct response to their action), so it always delivers the single welcome.
+  if (firstTime) {
+    try {
+      await communicationEngine.send({
+        event: 'NEWSLETTER_WELCOME', to: email, audience: 'all', user: { email },
+      });
+    } catch (_) { /* subscription already saved; welcome is non-critical */ }
+  }
+}
+
+/**
+ * POST /api/email/subscribe { email } (single opt-in). No auth; rate-limited by
  * stacked email+IP limiters on the route.
  */
 async function subscribe(req, res) {
@@ -72,74 +141,11 @@ async function subscribe(req, res) {
     return res.status(400).json({ message: 'Please enter a valid email address.' });
   }
   try {
-    // Don't clobber an existing contact's source / contact_type / attributes —
-    // only (re)assert the marketing opt-in and tag them as a newsletter subscriber.
-    const { data: existing } = await supabaseAdmin
-      .from('contacts').select('id, attributes').eq('email', email).maybeSingle();
-
-    // First-time newsletter join? Gates the one-shot welcome email so repeat
-    // submitters are never re-welcomed.
-    let firstTime;
-
-    if (existing) {
-      firstTime = !(existing.attributes && existing.attributes.newsletter === true);
-      const attributes = { ...(existing.attributes || {}), newsletter: true };
-      await supabaseAdmin
-        .from('contacts')
-        .update({ email_opt_in: true, email_suppressed: false, attributes, updated_at: new Date().toISOString() })
-        .eq('id', existing.id);
-    } else {
-      const { error: insErr } = await supabaseAdmin.from('contacts').insert({
-        email,
-        contact_type: 'guest',
-        email_opt_in: true,
-        email_suppressed: false,
-        source: 'newsletter',
-        attributes: { newsletter: true },
-      });
-      // Lost an insert race (unique email) → re-assert opt-in, treat as not-first.
-      if (insErr && insErr.code === '23505') {
-        firstTime = false;
-        await supabaseAdmin
-          .from('contacts')
-          .update({ email_opt_in: true, email_suppressed: false, updated_at: new Date().toISOString() })
-          .eq('email', email);
-      } else if (insErr) {
-        throw insErr;
-      } else {
-        firstTime = true;
-      }
-    }
-
-    // Explicit opt-in overrides any prior marketing opt-out for this address.
-    await supabaseAdmin.from('email_unsubscribes').delete().eq('email', email);
-
-    // Also land the subscriber in the CRM as a lead so sales can work them.
-    // Best-effort: upsertLead dedups by email (never a duplicate) and the
-    // subscription must succeed even if the CRM write hiccups.
-    try {
-      await leadService.upsertLead({ email }, { source: 'newsletter', createdBy: 'newsletter', attribution: req.body?.attribution });
-    } catch (_) { /* subscription already saved; lead capture is non-critical */ }
-
-    // Identified intent signal — feeds the lead score once matched.
-    require('../services/crm/intentEvents')
-      .record({ event: 'newsletter_signup', email, source: 'newsletter' }).catch(() => {});
-
-    // Welcome email — only on the first join, best-effort: a template/queue hiccup
-    // must never fail the subscription itself. NEWSLETTER_WELCOME is transactional
-    // (a direct response to their action), so it always delivers the single welcome.
-    if (firstTime) {
-      try {
-        await communicationEngine.send({
-          event: 'NEWSLETTER_WELCOME', to: email, audience: 'all', user: { email },
-        });
-      } catch (_) { /* subscription already saved; welcome is non-critical */ }
-    }
-
+    await subscribeEmail(email, { attribution: req.body?.attribution });
     return res.json({ ok: true, email });
   } catch (_) {
     return res.status(500).json({ message: 'Could not subscribe right now. Please try again.' });
   }
 }
 
-module.exports = { getUnsubscribeStatus, unsubscribe, resubscribe, subscribe };
+module.exports = { getUnsubscribeStatus, unsubscribe, resubscribe, subscribe, subscribeEmail };

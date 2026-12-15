@@ -1,0 +1,99 @@
+/* Blog post page (pages/BlogPost.jsx). Only what utilities can't express: the hero that
+   straddles the maroon seam, the curtain summary, the contents marker, tooltips. */
+.bp-progress{position:fixed;inset:0 0 auto;height:4px;z-index:60;background:var(--mt-rose);transform:scaleX(0);transform-origin:left;pointer-events:none}
+
+.bp-band{position:relative;overflow:hidden;background:var(--mt-maroon);padding:40px 0 148px;text-align:center}
+.bp-band h1{font-size:clamp(2.1rem,4.6vw,3.85rem);line-height:1.06;letter-spacing:-.035em;text-wrap:balance}
+.bp-slots{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+
+.bp-hero{position:relative;z-index:1;max-width:896px;margin:-112px auto 0}
+.bp-hero__card{padding:8px;border-radius:32px;background:var(--mt-white);box-shadow:var(--shadow-lg);transition:opacity 480ms var(--ease-out),transform 480ms var(--ease-out)}
+.bp-hero__card>div{overflow:hidden;border-radius:24px}
+.bp-hero__card img{display:block;transition:transform 480ms var(--ease-out)}
+/* At the very top the image only peeks over the seam; the first scroll brings it in. */
+.bp-hero__card.is-peek{opacity:.34;transform:translateY(20px) scale(.98);-webkit-mask-image:linear-gradient(#000,rgba(0,0,0,.45) 55%,rgba(0,0,0,.08));mask-image:linear-gradient(#000,rgba(0,0,0,.45) 55%,rgba(0,0,0,.08))}
+@media (hover:hover) and (pointer:fine){
+  .bp-hero__card:not(.is-peek):hover{transform:translateY(-10px) scale(1.012)}
+  .bp-hero__card:not(.is-peek):hover img{transform:scale(1.04)}
+}
+
+.bp-sum__body{position:relative;overflow:hidden;transition:height 440ms var(--ease-out)}
+.bp-sum__body::after{content:"";position:absolute;inset:auto 0 0;height:26px;background:linear-gradient(rgba(255,255,255,0),var(--mt-white));pointer-events:none;transition:opacity 360ms var(--ease-out)}
+.bp-sum.is-open .bp-sum__body::after{opacity:0}
+
+.bp-grid{display:grid;gap:36px;align-items:start}
+.bp-toc,.bp-rail{display:none}
+@media (min-width:1120px){
+  .bp-grid{grid-template-columns:200px minmax(0,1fr) 310px}
+  .bp-toc,.bp-rail{position:sticky;top:80px}
+  .bp-rail{display:block}
+  .bp-inad.bp-inad{display:none}
+  .bp-toc{display:block;max-height:calc(100vh - 104px);overflow-y:auto;overscroll-behavior:contain}
+}
+.bp-toc ol{margin:0;padding:0;list-style:none;box-shadow:inset 2px 0 var(--border-1)}
+.bp-toc a{display:block;padding:6px 8px 6px 14px;font-size:13px;line-height:18px;color:var(--fg-2);border-radius:var(--radius-input);transition:color 140ms ease}
+.bp-toc a:hover,.bp-toc a[aria-current]{color:var(--fg-brand)}
+.bp-toc a[aria-current]{font-weight:600}
+.bp-toc__mark{position:absolute;left:-.5px;top:7px;width:3px;height:16px;border-radius:999px;background:var(--mt-maroon);transition:transform 300ms var(--ease-out)}
+.bp-prose [id]{scroll-margin-top:88px}
+
+/* Tables: readable columns first, then sideways scroll with our own slider (ScrollTable). */
+.bp-table{position:relative;overflow:hidden;border:1px solid var(--border-1);border-radius:var(--radius-lg);background:var(--mt-white)}
+.bp-table__box{overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none}
+.bp-table__box::-webkit-scrollbar{display:none}
+.bp-table__box:focus-visible{outline:3px solid var(--mt-rose);outline-offset:-3px;border-radius:var(--radius-lg)}
+/* Separate borders: collapsed ones vanish behind the sticky first column. */
+.bp-table table{border-collapse:separate;border-spacing:0}
+.bp-table td{border-top:1px solid var(--neutral-100)}
+.bp-table :is(th,td){min-width:112px;vertical-align:top}
+.bp-table :is(th,td):first-child{position:sticky;left:0;z-index:1;background:var(--mt-white)}
+.bp-table th:first-child{background:var(--mt-blush)}
+.bp-table.is-moved :is(th,td):first-child{box-shadow:1px 0 0 var(--border-2)}
+.bp-table::after{content:"";position:absolute;inset:0 0 0 auto;width:28px;background:linear-gradient(to right,rgba(43,10,20,0),rgba(43,10,20,.1));opacity:0;pointer-events:none;transition:opacity 160ms ease}
+.bp-table.has-more::after{opacity:1}
+@media (max-width:639px){
+  .bp-table :is(th,td){min-width:136px}
+  .bp-table :is(th,td):first-child{min-width:112px;max-width:40vw}
+}
+/* 24px tall so a thumb can grab it; the visible track is 6px. */
+input.bp-slider{-webkit-appearance:none;appearance:none;display:block;width:100%;height:24px;min-height:0;margin:4px 0 0;padding:0;border:0;box-shadow:none;background:transparent;cursor:pointer;touch-action:pan-y}
+.bp-slider::-webkit-slider-runnable-track{height:6px;border-radius:999px;background:var(--mt-blush)}
+.bp-slider::-moz-range-track{height:6px;border-radius:999px;background:var(--mt-blush)}
+.bp-slider::-webkit-slider-thumb{-webkit-appearance:none;width:72px;height:6px;border-radius:999px;background:var(--mt-maroon)}
+.bp-slider::-moz-range-thumb{width:72px;height:6px;border:0;border-radius:999px;background:var(--mt-maroon)}
+input.bp-slider:focus-visible{border:0;outline:none;border-radius:999px;box-shadow:var(--focus-ring)}
+
+/* In-article ad: below the three-column width it replaces the sidebar ad. */
+.bp-inad{position:relative;display:flex;overflow:hidden;margin:48px 0 0;padding:24px 20px;border-radius:var(--radius-xl);background:var(--mt-maroon);transition:transform 160ms var(--ease-out)}
+.bp-inad:active{transform:scale(.98)}
+.bp-inad__text{position:relative;z-index:1;display:flex;flex-direction:column;align-items:flex-start;max-width:420px}
+.bp-inad__cta{display:inline-flex;align-items:center;gap:8px;min-height:48px;margin-top:20px;padding:0 20px;border-radius:999px;background:var(--mt-pink);color:var(--mt-maroon-dark);font-size:15px;font-weight:600;transition:background 160ms ease}
+.bp-inad__pal{position:absolute;right:-6px;bottom:-10px;width:104px;height:auto}
+@media (hover:hover){.bp-inad:hover .bp-inad__cta{background:var(--pink-300)}}
+/* Too narrow for the button and Pal side by side. */
+@media (max-width:359px){.bp-inad__pal{display:none}}
+@media (min-width:640px){.bp-inad{padding:32px}.bp-inad__pal{right:24px;width:184px}}
+
+.bp-quote{position:relative}
+.bp-quote::before{content:"\201C";position:absolute;top:-14px;left:14px;font:italic 110px/1 var(--font-script);color:var(--mt-maroon);opacity:.14;pointer-events:none}
+
+.bp-tip{position:relative}
+.bp-tip::after{content:attr(aria-label);position:absolute;bottom:calc(100% + 8px);left:50%;transform:translate(-50%,4px);padding:5px 10px;border-radius:var(--radius-input);background:var(--mt-ink);color:var(--mt-white);font:600 11px/1.3 var(--font-body);white-space:nowrap;opacity:0;pointer-events:none;transition:opacity 150ms ease,transform 150ms var(--ease-out)}
+.bp-tip:focus-visible::after{opacity:1;transform:translate(-50%,0)}
+@media (hover:hover){.bp-tip:hover::after{opacity:1;transform:translate(-50%,0)}}
+
+.bp-handle{display:flex;align-items:center;height:44px;padding:0 12px;border:2px solid rgba(255,255,255,.3);border-radius:var(--radius-input);background:rgba(255,255,255,.1);color:var(--mt-blush);font-size:13px}
+.bp-handle:focus-within{border-color:var(--mt-pink)}
+/* 16px: anything smaller makes iOS zoom the page on focus. */
+.bp-handle input{all:unset;flex:1;min-width:0;color:var(--mt-white);font-size:16px;font-weight:600}
+.bp-handle input::placeholder{color:var(--mt-blush);opacity:.75}
+
+.bp-link{position:fixed;z-index:60;display:flex;align-items:center;gap:10px;max-width:calc(100vw - 24px);padding:8px 12px;border-radius:var(--radius-input);background:var(--mt-ink);color:var(--mt-white);font-size:12px;box-shadow:var(--shadow-lg);transform:translate(-50%,calc(-100% - 8px));transform-origin:bottom;animation:bp-link-in 150ms var(--ease-out)}
+@keyframes bp-link-in{from{opacity:0;transform:translate(-50%,calc(-100% - 4px)) scale(.97)}}
+
+.blog-page :is(a,button,summary):focus-visible{outline:none;box-shadow:var(--focus-ring)}
+@media (prefers-reduced-motion:reduce){
+  .bp-hero__card,.bp-hero__card.is-peek,.bp-hero__card:hover,.bp-hero__card:hover img{opacity:1;transform:none!important;-webkit-mask-image:none;mask-image:none}
+  .bp-inad:active{transform:none}
+  .bp-hero__card,.bp-hero__card img,.bp-sum__body,.bp-toc__mark,.bp-link{transition:none;animation:none}
+}

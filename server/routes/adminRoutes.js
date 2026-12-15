@@ -159,6 +159,9 @@ router.get('/platform-reviews',       requireAdmin('cms.manage'), platformReview
 router.patch('/platform-reviews/:id', requireAdmin('cms.manage'), platformReviews.adminModerate);
 
 // ── Community moderation ───────────────────────────────────────
+const blogComments = require('../controllers/blogCommentController');
+router.get('/blog-comments',       requireAdmin('community.view'),     blogComments.adminList);
+router.patch('/blog-comments/:id', requireAdmin('community.moderate'), blogComments.adminModerate);
 const communityAdmin = require('../controllers/communityAdminController');
 router.get('/community/reports',                       requireAdmin('community.view'),     communityAdmin.listReports);
 router.post('/community/reports/:id/resolve',          requireAdmin('community.moderate'), communityAdmin.resolveReport);
