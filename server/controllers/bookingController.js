@@ -63,22 +63,6 @@ const redactForRequest = async (booking, req, now = Date.now()) => {
   return redactBookingContact(booking, { role, plan }, now);
 };
 
-const emailHtml = (body) => `
-  <div style="max-width:520px;margin:0 auto;padding:26px;border-radius:24px;background:#ffffff;font-family:'Plus Jakarta Sans','Poppins',sans-serif;color:#111827;box-shadow:0 24px 60px rgba(15,23,42,0.08);">
-    ${body}
-    <div style="margin-top:24px;padding:18px;border-radius:18px;background:#f8fafc;color:#6b7280;font-size:14px;">Meeticulous — booking made easy.</div>
-  </div>`;
-
-const row = (label, value) =>
-  `<p style="margin:0 0 12px;font-size:15px;color:#374151;"><strong>${label}:</strong> ${value}</p>`;
-
-const escHtml = (s) => String(s == null ? '' : s)
-  .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-  .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
-
-const button = (href, label) =>
-  `<a href="${href}" style="display:inline-block;margin-top:12px;padding:12px 18px;border-radius:12px;background:#4f46e5;color:#ffffff;text-decoration:none;font-weight:700;font-size:14px;">${label}</a>`;
-
 // WhatsApp template params for the approved AiSensy booking templates:
 //   customer: [customerName, serviceTitle, vendorName, dateTime]
 //   vendor:   [vendorName, customerName, serviceTitle, dateTime]
@@ -128,6 +112,7 @@ const splitWhen = (scheduledAt, tz = "Asia/Kolkata") => {
   };
 };
 const { bookingFields } = require("../services/email/bookingFields");
+const { reschedulePage } = require("../utils/reschedulePage");
 // Placeholder map shared by customer + vendor booking emails.
 const bookingEmailData = ({ serviceTitle, hostName, hostPhone, guestName, scheduledAt, tz, bookingId, online, actionLink, mapLink, hostLocation, durationMin }) => {
   const dashboard = `${process.env.CLIENT_URL || "https://meeticulous.com"}/dashboard`;
@@ -1928,32 +1913,75 @@ const rescheduleBooking = async (req, res) => {
 };
 
 // Task 6: reminder processor — called every 5 min from server.js
-// GET /api/bookings/:id/confirm-reschedule?token=
+// The guest's "Confirm new time" link, in two steps. Opening it (GET) only shows the new
+// time: mail scanners open every link in an email, so a GET must never confirm. The
+// button on that page POSTs to the same address, and that confirms.
+const loadRescheduleAck = async (req, res) => {
+  const { token } = req.query;
+  const refuse = (status, body) => {
+    res.status(status).send(reschedulePage({
+      heading: "This link no longer works", body,
+      link: { url: process.env.CLIENT_URL || "https://meeticulous.com", label: "Go to Meeticulous" },
+    }));
+    return null;
+  };
+  if (!token) return refuse(400, "The link is incomplete. Please open it again from your email.");
+
+  const { data: booking, error } = await supabaseAdmin
+    .from("bookings")
+    .select("*, services(*), profiles!bookings_host_id_fkey(*)")
+    .eq("id", req.params.id)
+    .eq("reschedule_ack_token", token)
+    .single();
+  if (error || !booking)
+    return refuse(404, "It may have been used already, or the time may have changed again. Check your latest email from us.");
+  if (booking.status === "cancelled")
+    return refuse(410, "This booking has been cancelled, so there is nothing to confirm.");
+  // P3-1: reject an expired ack token (column absent on a legacy DB → skip).
+  if (
+    booking.reschedule_ack_token_expires_at &&
+    new Date(booking.reschedule_ack_token_expires_at) < new Date()
+  )
+    return refuse(410, "This link has expired. Please ask your host to send the new time again.");
+  return booking;
+};
+
+const rescheduleAckRows = (booking, tz) => {
+  const when = splitWhen(booking.scheduled_at, tz);
+  return [
+    ["Service", booking.services?.title || "Service"],
+    ["Host", hostOf(booking).name || "Host"],
+    ["New time", `${when.booking_date} at ${when.booking_time} ${tzLabel(booking.scheduled_at, tz)}`.trim()],
+  ];
+};
+
+// GET /api/bookings/:id/confirm-reschedule?token=  (shows the page, changes nothing)
+const showRescheduleConfirm = async (req, res) => {
+  try {
+    const booking = await loadRescheduleAck(req, res);
+    if (!booking) return;
+    const tz = await resolveHostTz(booking.host_id);
+    res.send(reschedulePage({
+      heading: "Does the new time work for you?",
+      body: "Your host moved this booking. Tap the button to let them know you will be there.",
+      rows: rescheduleAckRows(booking, tz),
+      confirmAction: `?token=${encodeURIComponent(req.query.token)}`,
+      link: {
+        url: `${process.env.CLIENT_URL || "https://meeticulous.com"}/manage-booking/${manageBookingToken.sign(booking.id)}`,
+        label: "View or cancel booking",
+      },
+    }));
+  } catch (error) {
+    console.error("showRescheduleConfirm:", error.message);
+    res.status(500).send("Something went wrong. Please contact support.");
+  }
+};
+
+// POST /api/bookings/:id/confirm-reschedule?token=
 const confirmReschedule = async (req, res) => {
   try {
-    const { token } = req.query;
-    if (!token) return res.status(400).send("Missing confirmation token.");
-
-    const { data: booking, error } = await supabaseAdmin
-      .from("bookings")
-      .select("*, services(*), profiles!bookings_host_id_fkey(*)")
-      .eq("id", req.params.id)
-      .eq("reschedule_ack_token", token)
-      .single();
-
-    if (error || !booking)
-      return res
-        .status(404)
-        .send("This confirmation link is invalid or expired.");
-
-    // P3-1: reject an expired ack token (column absent on a legacy DB → skip).
-    if (
-      booking.reschedule_ack_token_expires_at &&
-      new Date(booking.reschedule_ack_token_expires_at) < new Date()
-    )
-      return res
-        .status(410)
-        .send("This confirmation link has expired. Please ask the host to resend the new time.");
+    const booking = await loadRescheduleAck(req, res);
+    if (!booking) return;
 
     const { error: updateError } = await supabaseAdmin
       .from("bookings")
@@ -2000,14 +2028,11 @@ const confirmReschedule = async (req, res) => {
       );
     }
 
-    res.send(
-      emailHtml(`
-      <p style="margin:0 0 12px;font-size:13px;font-weight:700;color:#16a34a;text-transform:uppercase;letter-spacing:.12em;">Confirmed</p>
-      <h1 style="margin:0 0 20px;font-size:26px;font-weight:800;">Thanks, the new time is acknowledged</h1>
-      ${row("Service", escHtml(s?.title || "Service"))}
-      ${row("When", escHtml(when))}
-    `),
-    );
+    res.send(reschedulePage({
+      heading: "Your new time is confirmed",
+      body: "Thank you. Your booking details are below.",
+      rows: rescheduleAckRows(booking, tz),
+    }));
   } catch (error) {
     console.error('acknowledgeReschedule:', error.message);
     res.status(500).send("Something went wrong. Please contact support.");
@@ -2395,6 +2420,7 @@ module.exports = {
   isValidBookingTransition,
   rescheduleBooking,
   confirmReschedule,
+  showRescheduleConfirm,
   processReminders,
   fireDueReminders,
   bookingEmailData, // exported for unit testing (offline map-link surfacing)
