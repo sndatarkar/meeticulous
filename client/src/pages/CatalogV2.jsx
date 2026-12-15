@@ -107,7 +107,7 @@ const priceFacts = (item) => {
 
 // What the switch means: a discount is on or paused; anything else is on the
 // host's page or hidden from it.
-const stateWord = (it, on = it.active) => (it.kind === 'coupon' ? (on ? 'Active' : 'Paused') : (on ? 'On your page' : 'Hidden'));
+const stateWord = (it, on = it.active) => (it.kind === 'coupon' ? (it.ended ? 'Expired' : on ? 'Active' : 'Paused') : (on ? 'On your page' : 'Hidden'));
 const switchLabel = (it) => (it.kind === 'coupon' ? `${it.active ? 'Pause' : 'Turn on'} ${it.title}` : `${it.active ? 'Hide' : 'Show'} ${it.title} on your page`);
 
 /* ── Toggle wiring: one call per type, all existing endpoints. ─────────── */
@@ -176,7 +176,7 @@ const Row = ({ item, onOpen, onToggle, busy, canDrag, lifting, setLifting }) => 
           </span>
         ) : (
           <span className="grid h-11 w-12 shrink-0 place-items-center">
-            <Toggle checked={item.active} disabled={busy} onChange={() => onToggle(item)} label={switchLabel(item)} />
+            <Toggle checked={item.active && !item.ended} disabled={busy || item.ended} onChange={() => onToggle(item)} label={switchLabel(item)} />
           </span>
         )}
       </div>
@@ -207,7 +207,7 @@ const Card = ({ item, onOpen, onToggle, onDuplicate, busy }) => {
           </span>
         ) : (
           <label className="flex min-h-11 items-center gap-2.5 px-2 text-[13.5px] font-semibold text-muted">
-            <Toggle checked={item.active} disabled={busy} onChange={() => onToggle(item)} label={switchLabel(item)} />
+            <Toggle checked={item.active && !item.ended} disabled={busy || item.ended} onChange={() => onToggle(item)} label={switchLabel(item)} />
             <span aria-hidden="true">{stateWord(item)}</span>
           </label>
         )}
@@ -471,6 +471,8 @@ const CatalogV2 = () => {
     .map((i) => ({ i, n: Number(sources?.find((s) => s.kind === 'service')?.rows.find((r) => r.id === i.id)?.total_bookings) || 0 }))
     .sort((a, b) => b.n - a.n)[0], [items, sources]);
 
+  // The pinned button adds what the open tab lists ("All" adds a service).
+  const addKind = kind === 'all' ? 'service' : kind;
   const pageUrl = user?.username ? `/${user.username}` : null;
   const sub = loading ? 'Loading what you sell…'
     : allFailed ? 'Not loaded right now'
@@ -583,7 +585,7 @@ const CatalogV2 = () => {
                   </p>
                   {query
                     ? <button type="button" onClick={() => setQ('')} className={cn(control, 'inline-flex h-11 items-center gap-1.5 bg-cream px-4 text-[14px] font-semibold text-maroon hover:bg-blush')}><X className="h-4 w-4" strokeWidth={2.4} /> Clear search</button>
-                    : <button type="button" onClick={() => add(kind)} className={cn(control, 'inline-flex h-11 items-center gap-1.5 bg-maroon px-4 text-[14px] font-semibold text-white hover:bg-maroon-dark')}><Plus className="h-4 w-4" strokeWidth={2.4} /> Add {TYPE_LABEL[kind]?.toLowerCase()}</button>}
+                    : <button type="button" onClick={() => add(kind)} className={cn(control, 'hidden h-11 items-center gap-1.5 bg-maroon px-4 text-[14px] font-semibold text-white hover:bg-maroon-dark sm:inline-flex')}><Plus className="h-4 w-4" strokeWidth={2.4} /> Add {TYPE_LABEL[kind]?.toLowerCase()}</button>}
                 </div>
               ) : (
                 groups.map(([k, list]) => (
@@ -598,14 +600,14 @@ const CatalogV2 = () => {
         </>
       )}
 
-      {/* Phone thumb zone: "Add a service" pinned above the tab bar, clear of its
+      {/* Phone thumb zone: "Add a service" (or the open tab's type) pinned above the tab bar, clear of its
           raised centre button. Portalled: the page sits inside transformed wrappers
           (pull-to-refresh, page transition) that would otherwise pin it to them. */}
       {!loading && !allFailed && !none && createPortal(
         <div className="fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom,0px)+76px)] z-30 flex gap-2 bg-cream/90 px-4 pb-9 pt-2 backdrop-blur-md sm:hidden">
-          <button type="button" onClick={() => add('service')}
+          <button type="button" onClick={() => add(addKind)}
             className={cn(control, 'flex h-12 flex-1 items-center justify-center gap-2 bg-maroon text-[15px] font-semibold text-white active:bg-maroon-dark')}>
-            <Plus className="h-4 w-4" strokeWidth={2.4} /> Add a service
+            <Plus className="h-4 w-4" strokeWidth={2.4} /> Add a {TYPE_LABEL[addKind].toLowerCase()}
           </button>
           {types.length > 1 && (
             <button type="button" onClick={() => setSheet(true)} aria-label="Add something else"
