@@ -667,6 +667,18 @@ button[role='switch'] {
   min-height: 0;
 }
 
+/* The bare `input` rules above are for text fields. Without this a plain checkbox
+   or radio stretches to the full row and shoves its label to the far side.
+   :where keeps it at element specificity, so any class (h-4, sr-only) still wins. */
+input:where([type='checkbox'], [type='radio']) {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  min-height: 0;
+  padding: 0;
+  accent-color: var(--mt-maroon);
+}
+
 @media (prefers-reduced-motion: reduce) {
 
   *,
