@@ -1,0 +1,825 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light only">
+<title>Meeticulous — Mascot Poses, Pill Icons & Tabular Meet Link Preview</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{color-scheme:light only}
+  *{box-sizing:border-box}
+  body{margin:0;background:#FBF5F3;color:#2B0A14;font-family:'Poppins',sans-serif;line-height:1.55}
+  header{background:#FFFFFF;border-bottom:1px solid #EBDCD9;padding:22px 28px}
+  .wrap{max-width:1180px;margin:0 auto}
+  .brand{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .brand img{height:22px;width:auto}
+  .tag{display:inline-block;padding:4px 12px;border-radius:999px;font-size:11px;font-weight:600;background:#FFE4EA;color:#960D32}
+  main{padding:28px}
+  h2{margin:32px 0 6px;font-size:20px;font-weight:700;color:#960D32}
+  h2:first-child{margin-top:0}
+  p.sub{margin:0 0 18px;font-size:13px;color:#6B524F}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:16px}
+  .card{background:#FFFFFF;border:1px solid #EBDCD9;border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:10px}
+  .stage{background:#FFE4EA;border-radius:16px;padding:14px;display:flex;align-items:center;justify-content:center;min-height:126px}
+  .title{font-size:14px;font-weight:700;color:#2B0A14}
+  .mood{font-size:12px;color:#6B524F}
+  .chips{display:flex;flex-wrap:wrap;gap:6px}
+  .chip{font-size:11px;font-weight:600;background:#FBF5F3;border:1px solid #EBDCD9;color:#960D32;padding:3px 9px;border-radius:999px}
+  .pill-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+  .pill-card{background:#FFFFFF;border:1px solid #EBDCD9;border-radius:16px;padding:14px 16px}
+  .pill-preview{display:inline-flex;align-items:center;gap:6px;padding:6px 13px;border-radius:999px;font-size:12px;font-weight:600}
+  .pill-preview img{width:14px;height:14px;display:block}
+  .compare-box{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:18px}
+  .booking-demo{background:#FFFFFF;border:1px solid #EBDCD9;border-radius:20px;padding:20px}
+  .demo-table{width:100%;border-collapse:collapse;margin-top:10px}
+  .demo-table td{padding:10px 0;border-top:1px solid #EBDCD9;font-size:13px}
+  .demo-table tr:first-child td{border-top:0}
+  .k{color:#6B524F}
+  .v{text-align:right;font-weight:600;color:#2B0A14}
+  .v a{color:#960D32;text-decoration:underline;font-weight:700}
+  table.map{width:100%;border-collapse:collapse;background:#FFFFFF;border:1px solid #EBDCD9;border-radius:16px;overflow:hidden;font-size:12.5px}
+  table.map th,table.map td{text-align:left;padding:10px 14px;border-bottom:1px solid #EBDCD9}
+  table.map th{background:#F5ECEA;font-weight:700;color:#2B0A14}
+  code{background:#FBF5F3;padding:2px 6px;border-radius:6px;font-size:11.5px;color:#960D32}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="brand">
+      <img src="data:image/png;base64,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" alt="Meeticulous">
+      <span class="tag">Pre-Wiring Review Board</span>
+      <span style="font-size:12px;color:#6B524F">api.meeticulous.com Mascot Poses &middot; Top-Right Pill Icons &middot; Tabular Meet Link</span>
+    </div>
+  </div>
+</header>
+<main class="wrap">
+  <h2>1. Server Room Mascot Poses &amp; Combos (8 Presets)</h2>
+  <p class="sub">Drawn directly from <code>ServerRoomMascot.jsx</code> (api.meeticulous.com style). For final email delivery, each approved pose can be rasterized at @2x PNG so Gmail &amp; Outlook render them identically.</p>
+  <div class="grid">
+    <div class="card">
+        <div class="stage"><svg width="130" height="110" viewBox="0 0 130 110" xmlns="http://www.w3.org/2000/svg">
+      <g transform="translate(15 6) scale(1)">
+    <defs><radialGradient id="g-ankur-aw" cx="38%" cy="30%" r="72%"><stop offset="0%" stop-color="#84CC16"/><stop offset="100%" stop-color="#4D7C0F"/></radialGradient></defs>
+    <ellipse cx="50" cy="90" rx="24" ry="6.5" fill="rgba(43,10,20,0.14)"/>
+    
+      <path d="M 50 27 L 50 23" stroke="#15803D" stroke-width="2.4" stroke-linecap="round"/>
+      <ellipse cx="42" cy="20" rx="9.5" ry="4.8" fill="#22C55E" stroke="#2B0A14" stroke-width="1.3" transform="rotate(34 42 20)"/>
+      <ellipse cx="58" cy="20.5" rx="8.5" ry="4.4" fill="#4ADE80" stroke="#2B0A14" stroke-width="1.3" transform="rotate(-34 58 20.5)"/>
+    <g fill="#4D7C0F"><rect x="33" y="74" width="12" height="10" rx="5"/><rect x="55" y="74" width="12" height="10" rx="5"/></g>
+    <rect x="22" y="26" width="56" height="53" rx="25" fill="url(#g-ankur-aw)" stroke="#2B0A14" stroke-width="1.8"/>
+    <rect x="31" y="39" width="38" height="27" rx="13" fill="#ECFCCB"/>
+    <ellipse cx="37" cy="56" rx="3.4" ry="2" fill="#FF9FB0" opacity="0.65"/>
+    <ellipse cx="63" cy="56" rx="3.4" ry="2" fill="#FF9FB0" opacity="0.65"/>
+    <g fill="#1E1B2E">
+      <ellipse cx="42" cy="50.5" rx="2.6" ry="4.2"/><circle cx="41" cy="49" r="1" fill="#FFFFFF"/>
+      <ellipse cx="58" cy="50.5" rx="2.6" ry="4.2"/><circle cx="57" cy="49" r="1" fill="#FFFFFF"/>
+    </g>
+    <path d="M 46.2 56 A 3.8 3.8 0 0 0 53.8 56 Z" fill="#1E1B2E"/><path d="M 48 58.6 A 2.1 2.1 0 0 1 52 58.6 Z" fill="#FB7185"/>
+    
+    
+      <ellipse cx="23" cy="57" rx="7.2" ry="4.5" fill="#84CC16" stroke="#2B0A14" stroke-width="1.2" transform="rotate(-18 23 57)"/>
+      <ellipse cx="81" cy="43" rx="7.5" ry="4.5" fill="#84CC16" stroke="#2B0A14" stroke-width="1.2" transform="rotate(-48 81 43)"/>
+  </g>
+      <path d="M104 28 Q110 22 106 16" stroke="#960D32" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+      <path d="M111 32 Q117 26 113 20" stroke="#E0506F" stroke-width="2" stroke-linecap="round" fill="none"/>
+    </svg></div>
+        <div class="title">Ankur — Waving & Welcoming</div>
+        <div class="mood">Friendly first-day energy</div>
+        <div class="chips"><span class="chip">P0-01 Welcome</span><span class="chip">P0-05 Host Onboarding</span></div>
+      </div><div class="card">
+        <div class="stage"><svg width="168" height="110" viewBox="0 0 168 110" xmlns="http://www.w3.org/2000/svg">
+      <g fill="#F6C35A">
+  <path d="M18 22 L20 16 L22 22 L28 24 L22 26 L20 32 L18 26 L12 24 Z"/>
+  <circle cx="146" cy="24" r="3.5" fill="#FF9FB0"/>
+  <path d="M132 16 L133.5 11 L135 16 L140 17.5 L135 19 L133.5 24 L132 19 L127 17.5 Z"/>
+</g>
+      <g transform="translate(4 12) scale(0.92)">
+    <defs><radialGradient id="g-ankur-apc1" cx="38%" cy="30%" r="72%"><stop offset="0%" stop-color="#84CC16"/><stop offset="100%" stop-color="#4D7C0F"/></radialGradient></defs>
+    <ellipse cx="50" cy="90" rx="24" ry="6.5" fill="rgba(43,10,20,0.14)"/>
+    
+      <path d="M 50 27 L 50 23" stroke="#15803D" stroke-width="2.4" stroke-linecap="round"/>
+      <ellipse cx="42" cy="20" rx="9.5" ry="4.8" fill="#22C55E" stroke="#2B0A14" stroke-width="1.3" transform="rotate(34 42 20)"/>
+      <ellipse cx="58" cy="20.5" rx="8.5" ry="4.4" fill="#4ADE80" stroke="#2B0A14" stroke-width="1.3" transform="rotate(-34 58 20.5)"/>
+    <g fill="#4D7C0F"><rect x="33" y="74" width="12" height="10" rx="5"/><rect x="55" y="74" width="12" height="10" rx="5"/></g>
+    <rect x="22" y="26" width="56" height="53" rx="25" fill="url(#g-ankur-apc1)" stroke="#2B0A14" stroke-width="1.8"/>
+    <rect x="31" y="39" width="38" height="27" rx="13" fill="#ECFCCB"/>
+    <ellipse cx="37" cy="56" rx="3.4" ry="2" fill="#FF9FB0" opacity="0.65"/>
+    <ellipse cx="63" cy="56" rx="3.4" ry="2" fill="#FF9FB0" opacity="0.65"/>
+    <g stroke="#1E1B2E" stroke-width="2.4" stroke-linecap="round" fill="none">
+      <path d="M 38.5 51 A 3.6 3.6 0 0 1 45.5 51"/>
+      <path d="M 54.5 51 A 3.6 3.6 0 0 1 61.5 51"/>
+    </g>
+    <path d="M 46.2 56 A 3.8 3.8 0 0 0 53.8 56 Z" fill="#1E1B2E"/><path d="M 48 58.6 A 2.1 2.1 0 0 1 52 58.6 Z" fill="#FB7185"/>
+    
+    
+      <ellipse cx="19" cy="43" rx="7.5" ry="4.5" fill="#84CC16" stroke="#2B0A14" stroke-width="1.2" transform="rotate(46 19 43)"/>
+      <ellipse cx="81" cy="43" rx="7.5" ry="4.5" fill="#84CC16" stroke="#2B0A14" stroke-width="1.2" transform="rotate(-46 81 43)"/>
+  </g>
+      <g transform="translate(74 12) scale(0.92)">
+    <defs><radialGradient id="g-pal-apc2" cx="38%" cy="30%" r="72%"><stop offset="0%" stop-color="#3B82F6"/><stop offset="100%" stop-color="#1D4ED8"/></radialGradient></defs>
+    <ellipse cx="50" cy="90" rx="24" ry="6.5" fill="rgba(43,10,20,0.14)"/>
+    <ellipse cx="19" cy="44.96" rx="8.5" ry="3.6" fill="#FF6B8B" stroke="#2B0A14" stroke-width="1.2" transform="rotate(14.72 19 44.96)"/><ellipse cx="19" cy="52" rx="8.5" ry="3.6" fill="#FF6B8B" stroke="#2B0A14" stroke-width="1.2" transform="rotate(0 19 52)"/><ellipse cx="19" cy="59.04" rx="8.5" ry="3.6" fill="#FF6B8B" stroke="#2B0A14" stroke-width="1.2" transform="rotate(-14.72 19 59.04)"/><ellipse cx="81" cy="44.96" rx="8.5" ry="3.6" fill="#FF6B8B" stroke="#2B0A14" stroke-width="1.2" transform="rotate(-14.72 81 44.96)"/><ellipse cx="81" cy="52" rx="8.5" ry="3.6" fill="#FF6B8B" stroke="#2B0A14" stroke-width="1.2" transform="rotate(0 81 52)"/><ellipse cx="81" cy="59.04" rx="8.5" ry="3.6" fill="#FF6B8B" stroke="#2B0A14" stroke-width="1.2" transform="rotate(14.72 81 59.04)"/><ellipse cx="47" cy="21" rx="5.5" ry="8" fill="#3B82F6" stroke="#2B0A14" stroke-width="1.4" transform="rotate(-18 47 21)"/>
+    <g fill="#1D4ED8"><rect x="33" y="74" width="12" height="10" rx="5"/><rect x="55" y="74" width="12" height="10" rx="5"/></g>
+    <rect x="22" y="26" width="56" height="53" rx="25" fill="url(#g-pal-apc2)" stroke="#2B0A14" stroke-width="1.8"/>
+    <rect x="31" y="39" width="38" height="27" rx="13" fill="#F7E7C6"/>
+    <ellipse cx="37" cy="56" rx="3.4" ry="2" fill="#FF9FB0" opacity="0.65"/>
+    <ellipse cx="63" cy="56" rx="3.4" ry="2" fill="#FF9FB0" opacity="0.65"/>
+    <g stroke="#1E1B2E" stroke-width="2.4" stroke-linecap="round" fill="none">
+      <path d="M 38.5 51 A 3.6 3.6 0 0 1 45.5 51"/>
+      <path d="M 54.5 51 A 3.6 3.6 0 0 1 61.5 51"/>
+    </g>
+    <path d="M 46.2 56 A 3.8 3.8 0 0 0 53.8 56 Z" fill="#1E1B2E"/><path d="M 48 58.6 A 2.1 2.1 0 0 1 52 58.6 Z" fill="#FB7185"/>
+    
+    
+      <ellipse cx="19" cy="43" rx="7.5" ry="4.5" fill="#3B82F6" stroke="#2B0A14" stroke-width="1.2" transform="rotate(46 19 43)"/>
+      <ellipse cx="81" cy="43" rx="7.5" ry="4.5" fill="#3B82F6" stroke="#2B0A14" stroke-width="1.2" transform="rotate(-46 81 43)"/>
+  </g>
+    </svg></div>
+        <div class="title">Ankur + Pal — Cheering Duo</div>
+        <div class="mood">Milestone celebration (live page / first booking)</div>
+        <div class="chips"><span class="chip">P0-06 Booking Page Ready</span><span class="chip">P1-01 First Appointment Milestone</span></div>
+      </div><div class="card">
+        <div class="stage"><svg width="130" height="110" viewBox="0 0 130 110" xmlns="http://www.w3.org/2000/svg">
+      <g transform="translate(15 8) scale(1)">
+    <defs><radialGradient id="g-pal-pc" cx="38%" cy="30%" r="72%"><stop offset="0%" stop-color="#3B82F6"/><stop offset="100%" stop-color="#1D4ED8"/></radialGradient></defs>
+    <ellipse cx="50" cy="90" rx="24" ry="6.5" fill="rgba(43,10,20,0.14)"/>
+    <ellipse cx="19" cy="44.96" rx="8.5" ry="3.6" fill="#FF6B8B" stroke="#2B0A14" stroke-width="1.2" transform="rotate(14.72 19 44.96)"/><ellipse cx="19" cy="52" rx="8.5" ry="3.6" fill="#FF6B8B" stroke="#2B0A14" stroke-width="1.2" transform="rotate(0 19 52)"/><ellipse cx="19" cy="59.04" rx="8.5" ry="3.6" fill="#FF6B8B" stroke="#2B0A14" stroke-width="1.2" transform="rotate(-14.72 19 59.04)"/><ellipse cx="81" cy="44.96" rx="8.5" ry="3.6" fill="#FF6B8B" stroke="#2B0A14" stroke-width="1.2" transform="rotate(-14.72 81 44.96)"/><ellipse cx="81" cy="52" rx="8.5" ry="3.6" fill="#FF6B8B" stroke="#2B0A14" stroke-width="1.2" transform="rotate(0 81 52)"/><ellipse cx="81" cy="59.04" rx="8.5" ry="3.6" fill="#FF6B8B" stroke="#2B0A14" stroke-width="1.2" transform="rotate(14.72 81 59.04)"/><ellipse cx="47" cy="21" rx="5.5" ry="8" fill="#3B82F6" stroke="#2B0A14" stroke-width="1.4" transform="rotate(-18 47 21)"/>
+    <g fill="#1D4ED8"><rect x="33" y="74" width="12" height="10" rx="5"/><rect x="55" y="74" width="12" height="10" rx="5"/></g>
+    <rect x="22" y="26" width="56" height="53" rx="25" fill="url(#g-pal-pc)" stroke="#2B0A14" stroke-width="1.8"/>
+    <rect x="31" y="39" width="38" height="27" rx="13" fill="#F7E7C6"/>
+    <ellipse cx="37" cy="56" rx="3.4" ry="2" fill="#FF9FB0" opacity="0.65"/>
+    <ellipse cx="63" cy="56" rx="3.4" ry="2" fill="#FF9FB0" opacity="0.65"/>
+    <g fill="#1E1B2E">
+      <ellipse cx="42" cy="50" rx="2.8" ry="4.5"/><circle cx="41" cy="48.5" r="1.1" fill="#FFFFFF"/>
+      <ellipse cx="58" cy="50" rx="2.8" ry="4.5"/><circle cx="57" cy="48.5" r="1.1" fill="#FFFFFF"/>
+    </g><path d="M 54 42 Q 58 40 62 42" stroke="#1E1B2E" stroke-width="1.8" stroke-linecap="round" fill="none"/>
+    <circle cx="50" cy="58" r="2.2" fill="#1E1B2E"/>
+    
+    
+      <ellipse cx="28" cy="65" rx="7" ry="4.4" fill="#3B82F6" stroke="#2B0A14" stroke-width="1.2" transform="rotate(12 28 65)"/>
+      <ellipse cx="72" cy="65" rx="7" ry="4.4" fill="#3B82F6" stroke="#2B0A14" stroke-width="1.2" transform="rotate(-12 72 65)"/>
+  </g>
+      <text x="98" y="34" font-family="Poppins,sans-serif" font-weight="800" font-size="20" fill="#960D32">?</text>
+    </svg></div>
+        <div class="title">Pal — Curious & Gentle Nudge</div>
+        <div class="mood">Observant, zero-guilt check-in</div>
+        <div class="chips"><span class="chip">P0-07 Incomplete Setup</span><span class="chip">P1-05 Quiet Booking Page</span><span class="chip">P2-18 It Has Been a While</span></div>
+      </div><div class="card">
+        <div class="stage"><svg width="130" height="110" viewBox="0 0 130 110" xmlns="http://www.w3.org/2000/svg">
+      <g transform="translate(15 6) scale(1)">
+    <defs><radialGradient id="g-pal-ph" cx="38%" cy="30%" r="72%"><stop offset="0%" stop-color="#3B82F6"/><stop offset="100%" stop-color="#1D4ED8"/></radialGradient></defs>
+    <ellipse cx="50" cy="90" rx="24" ry="6.5" fill="rgba(43,10,20,0.14)"/>
+    <ellipse cx="19" cy="44.96" rx="8.5" ry="3.6" fill="#FF6B8B" stroke="#2B0A14" stroke-width="1.2" transform="rotate(14.72 19 44.96)"/><ellipse cx="19" cy="52" rx="8.5" ry="3.6" fill="#FF6B8B" stroke="#2B0A14" stroke-width="1.2" transform="rotate(0 19 52)"/><ellipse cx="19" cy="59.04" rx="8.5" ry="3.6" fill="#FF6B8B" stroke="#2B0A14" stroke-width="1.2" transform="rotate(-14.72 19 59.04)"/><ellipse cx="81" cy="44.96" rx="8.5" ry="3.6" fill="#FF6B8B" stroke="#2B0A14" stroke-width="1.2" transform="rotate(-14.72 81 44.96)"/><ellipse cx="81" cy="52" rx="8.5" ry="3.6" fill="#FF6B8B" stroke="#2B0A14" stroke-width="1.2" transform="rotate(0 81 52)"/><ellipse cx="81" cy="59.04" rx="8.5" ry="3.6" fill="#FF6B8B" stroke="#2B0A14" stroke-width="1.2" transform="rotate(14.72 81 59.04)"/><ellipse cx="47" cy="21" rx="5.5" ry="8" fill="#3B82F6" stroke="#2B0A14" stroke-width="1.4" transform="rotate(-18 47 21)"/>
+    <g fill="#1D4ED8"><rect x="33" y="74" width="12" height="10" rx="5"/><rect x="55" y="74" width="12" height="10" rx="5"/></g>
+    <rect x="22" y="26" width="56" height="53" rx="25" fill="url(#g-pal-ph)" stroke="#2B0A14" stroke-width="1.8"/>
+    <rect x="31" y="39" width="38" height="27" rx="13" fill="#F7E7C6"/>
+    <ellipse cx="37" cy="56" rx="3.4" ry="2" fill="#FF9FB0" opacity="0.65"/>
+    <ellipse cx="63" cy="56" rx="3.4" ry="2" fill="#FF9FB0" opacity="0.65"/>
+    <g fill="#1E1B2E">
+      <ellipse cx="42" cy="50.5" rx="2.6" ry="4.2"/><circle cx="41" cy="49" r="1" fill="#FFFFFF"/>
+    </g><path d="M 54.5 51 A 3.6 3.6 0 0 1 61.5 51" stroke="#1E1B2E" stroke-width="2.4" stroke-linecap="round" fill="none"/>
+    <path d="M 46.2 56 A 3.8 3.8 0 0 0 53.8 56 Z" fill="#1E1B2E"/><path d="M 48 58.6 A 2.1 2.1 0 0 1 52 58.6 Z" fill="#FB7185"/>
+    
+    
+      <ellipse cx="23" cy="57" rx="7.2" ry="4.5" fill="#3B82F6" stroke="#2B0A14" stroke-width="1.2" transform="rotate(-18 23 57)"/>
+      <ellipse cx="81" cy="43" rx="7.5" ry="4.5" fill="#3B82F6" stroke="#2B0A14" stroke-width="1.2" transform="rotate(-48 81 43)"/>
+  </g>
+    </svg></div>
+        <div class="title">Pal — Happy & Ready to Book</div>
+        <div class="mood">Smooth repeat scheduling & guest follow-up</div>
+        <div class="chips"><span class="chip">P1-02 Next Appointment Easier</span><span class="chip">P1-03 Booking Page Features</span><span class="chip">P1-08 Thanks</span><span class="chip">P1-09 Rebook</span><span class="chip">P1-10 Feedback</span><span class="chip">P1-12 Schedule Workflow</span><span class="chip">P1-13 Smooth Booking</span></div>
+      </div><div class="card">
+        <div class="stage"><svg width="168" height="110" viewBox="0 0 168 110" xmlns="http://www.w3.org/2000/svg">
+      <g transform="translate(4 10) scale(0.92)">
+    <defs><radialGradient id="g-pal-pat1" cx="38%" cy="30%" r="72%"><stop offset="0%" stop-color="#3B82F6"/><stop offset="100%" stop-color="#1D4ED8"/></radialGradient></defs>
+    <ellipse cx="50" cy="90" rx="24" ry="6.5" fill="rgba(43,10,20,0.14)"/>
+    <ellipse cx="19" cy="44.96" rx="8.5" ry="3.6" fill="#FF6B8B" stroke="#2B0A14" stroke-width="1.2" transform="rotate(14.72 19 44.96)"/><ellipse cx="19" cy="52" rx="8.5" ry="3.6" fill="#FF6B8B" stroke="#2B0A14" stroke-width="1.2" transform="rotate(0 19 52)"/><ellipse cx="19" cy="59.04" rx="8.5" ry="3.6" fill="#FF6B8B" stroke="#2B0A14" stroke-width="1.2" transform="rotate(-14.72 19 59.04)"/><ellipse cx="81" cy="44.96" rx="8.5" ry="3.6" fill="#FF6B8B" stroke="#2B0A14" stroke-width="1.2" transform="rotate(-14.72 81 44.96)"/><ellipse cx="81" cy="52" rx="8.5" ry="3.6" fill="#FF6B8B" stroke="#2B0A14" stroke-width="1.2" transform="rotate(0 81 52)"/><ellipse cx="81" cy="59.04" rx="8.5" ry="3.6" fill="#FF6B8B" stroke="#2B0A14" stroke-width="1.2" transform="rotate(14.72 81 59.04)"/><ellipse cx="47" cy="21" rx="5.5" ry="8" fill="#3B82F6" stroke="#2B0A14" stroke-width="1.4" transform="rotate(-18 47 21)"/>
+    <g fill="#1D4ED8"><rect x="33" y="74" width="12" height="10" rx="5"/><rect x="55" y="74" width="12" height="10" rx="5"/></g>
+    <rect x="22" y="26" width="56" height="53" rx="25" fill="url(#g-pal-pat1)" stroke="#2B0A14" stroke-width="1.8"/>
+    <rect x="31" y="39" width="38" height="27" rx="13" fill="#F7E7C6"/>
+    <ellipse cx="37" cy="56" rx="3.4" ry="2" fill="#FF9FB0" opacity="0.65"/>
+    <ellipse cx="63" cy="56" rx="3.4" ry="2" fill="#FF9FB0" opacity="0.65"/>
+    <g fill="#1E1B2E">
+      <ellipse cx="42" cy="50.5" rx="2.6" ry="4.2"/><circle cx="41" cy="49" r="1" fill="#FFFFFF"/>
+      <ellipse cx="58" cy="50.5" rx="2.6" ry="4.2"/><circle cx="57" cy="49" r="1" fill="#FFFFFF"/>
+    </g>
+    <path d="M 46.2 56 A 3.8 3.8 0 0 0 53.8 56 Z" fill="#1E1B2E"/><path d="M 48 58.6 A 2.1 2.1 0 0 1 52 58.6 Z" fill="#FB7185"/>
+    
+    
+      <ellipse cx="23" cy="57" rx="7.2" ry="4.5" fill="#3B82F6" stroke="#2B0A14" stroke-width="1.2" transform="rotate(-18 23 57)"/>
+      <ellipse cx="81" cy="43" rx="7.5" ry="4.5" fill="#3B82F6" stroke="#2B0A14" stroke-width="1.2" transform="rotate(-48 81 43)"/>
+  </g>
+      <g transform="translate(74 10) scale(0.92)">
+    <defs><radialGradient id="g-ankur-pat2" cx="38%" cy="30%" r="72%"><stop offset="0%" stop-color="#84CC16"/><stop offset="100%" stop-color="#4D7C0F"/></radialGradient></defs>
+    <ellipse cx="50" cy="90" rx="24" ry="6.5" fill="rgba(43,10,20,0.14)"/>
+    
+      <path d="M 50 27 L 50 23" stroke="#15803D" stroke-width="2.4" stroke-linecap="round"/>
+      <ellipse cx="42" cy="20" rx="9.5" ry="4.8" fill="#22C55E" stroke="#2B0A14" stroke-width="1.3" transform="rotate(34 42 20)"/>
+      <ellipse cx="58" cy="20.5" rx="8.5" ry="4.4" fill="#4ADE80" stroke="#2B0A14" stroke-width="1.3" transform="rotate(-34 58 20.5)"/>
+    <g fill="#4D7C0F"><rect x="33" y="74" width="12" height="10" rx="5"/><rect x="55" y="74" width="12" height="10" rx="5"/></g>
+    <rect x="22" y="26" width="56" height="53" rx="25" fill="url(#g-ankur-pat2)" stroke="#2B0A14" stroke-width="1.8"/>
+    <rect x="31" y="39" width="38" height="27" rx="13" fill="#ECFCCB"/>
+    <ellipse cx="37" cy="56" rx="3.4" ry="2" fill="#FF9FB0" opacity="0.65"/>
+    <ellipse cx="63" cy="56" rx="3.4" ry="2" fill="#FF9FB0" opacity="0.65"/>
+    <g fill="#1E1B2E">
+      <ellipse cx="42" cy="50.5" rx="2.6" ry="4.2"/><circle cx="41" cy="49" r="1" fill="#FFFFFF"/>
+      <ellipse cx="58" cy="50.5" rx="2.6" ry="4.2"/><circle cx="57" cy="49" r="1" fill="#FFFFFF"/>
+    </g>
+    <path d="M 46.2 56 A 3.8 3.8 0 0 0 53.8 56 Z" fill="#1E1B2E"/><path d="M 48 58.6 A 2.1 2.1 0 0 1 52 58.6 Z" fill="#FB7185"/>
+    
+    
+    <ellipse cx="23" cy="57" rx="7.2" ry="4.5" fill="#84CC16" stroke="#2B0A14" stroke-width="1.2" transform="rotate(-18 23 57)"/>
+    <ellipse cx="77" cy="57" rx="7.2" ry="4.5" fill="#84CC16" stroke="#2B0A14" stroke-width="1.2" transform="rotate(18 77 57)"/>
+  </g>
+    </svg></div>
+        <div class="title">Pal + Ankur — Team Duo</div>
+        <div class="mood">Shared calendar & team collaboration</div>
+        <div class="chips"><span class="chip">P1-06 Bring Your Team</span><span class="chip">P1-07 Team Ready to Collaborate</span></div>
+      </div><div class="card">
+        <div class="stage"><svg width="130" height="110" viewBox="0 0 130 110" xmlns="http://www.w3.org/2000/svg">
+      <g transform="translate(12 6) scale(1)">
+    <defs><radialGradient id="g-rupy-rp" cx="38%" cy="30%" r="72%"><stop offset="0%" stop-color="#F97316"/><stop offset="100%" stop-color="#C2410C"/></radialGradient></defs>
+    <ellipse cx="50" cy="90" rx="24" ry="6.5" fill="rgba(43,10,20,0.14)"/>
+    
+      <ellipse cx="80" cy="64" rx="13.5" ry="7" fill="#F97316" stroke="#2B0A14" stroke-width="1.6" transform="rotate(-22 80 64)"/>
+      <path d="M 76 59 L 79 70 M 83 56 L 86 67" stroke="#7C2D12" stroke-width="3" stroke-linecap="round"/>
+      <circle cx="32" cy="28" r="9.5" fill="#F7E7C6" stroke="#2B0A14" stroke-width="1.6"/><circle cx="32" cy="28.5" r="5.5" fill="#F97316"/>
+      <circle cx="68" cy="28" r="9.5" fill="#F7E7C6" stroke="#2B0A14" stroke-width="1.6"/><circle cx="68" cy="28.5" r="5.5" fill="#F97316"/>
+    <g fill="#C2410C"><rect x="33" y="74" width="12" height="10" rx="5"/><rect x="55" y="74" width="12" height="10" rx="5"/></g>
+    <rect x="22" y="26" width="56" height="53" rx="25" fill="url(#g-rupy-rp)" stroke="#2B0A14" stroke-width="1.8"/>
+    <rect x="31" y="39" width="38" height="27" rx="13" fill="#F7E7C6"/>
+    <ellipse cx="37" cy="56" rx="3.4" ry="2" fill="#FF9FB0" opacity="0.65"/>
+    <ellipse cx="63" cy="56" rx="3.4" ry="2" fill="#FF9FB0" opacity="0.65"/>
+    <g fill="#1E1B2E">
+      <ellipse cx="42" cy="50.5" rx="2.6" ry="4.2"/><circle cx="41" cy="49" r="1" fill="#FFFFFF"/>
+      <ellipse cx="58" cy="50.5" rx="2.6" ry="4.2"/><circle cx="57" cy="49" r="1" fill="#FFFFFF"/>
+    </g>
+    <path d="M 45 56 Q 50 61 55 56" stroke="#1E1B2E" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+    
+    
+      <ellipse cx="23" cy="57" rx="7.2" ry="4.5" fill="#F97316" stroke="#2B0A14" stroke-width="1.2" transform="rotate(-18 23 57)"/>
+      <ellipse cx="81" cy="43" rx="7.5" ry="4.5" fill="#F97316" stroke="#2B0A14" stroke-width="1.2" transform="rotate(-48 81 43)"/>
+  </g>
+      <circle cx="106" cy="30" r="9" fill="#F6C35A" stroke="#5A3A00" stroke-width="1.5"/>
+      <text x="102" y="34" font-family="Poppins,sans-serif" font-weight="800" font-size="11" fill="#5A3A00">&#8377;</text>
+    </svg></div>
+        <div class="title">Rupy — Proud & Practical</div>
+        <div class="mood">Digital products, UPI payouts & honest switching</div>
+        <div class="chips"><span class="chip">P2-01..P2-04 Products Remembering</span><span class="chip">P2-09..P2-12 Competitor Switcher</span><span class="chip">P2-14 Plan Limit</span></div>
+      </div><div class="card">
+        <div class="stage"><svg width="130" height="110" viewBox="0 0 130 110" xmlns="http://www.w3.org/2000/svg">
+      <g transform="translate(15 8) scale(1)">
+    <defs><radialGradient id="g-tara-ts" cx="38%" cy="30%" r="72%"><stop offset="0%" stop-color="#9333EA"/><stop offset="100%" stop-color="#6B21A8"/></radialGradient></defs>
+    <ellipse cx="50" cy="90" rx="24" ry="6.5" fill="rgba(43,10,20,0.14)"/>
+    
+    <g fill="#6B21A8"><rect x="33" y="74" width="12" height="10" rx="5"/><rect x="55" y="74" width="12" height="10" rx="5"/></g>
+    <path d="M 50.0 20.0 L 63.5 33.4 L 80.4 42.1 L 71.9 59.1 L 68.8 77.9 L 50.0 75.0 L 31.2 77.9 L 28.1 59.1 L 19.6 42.1 L 36.5 33.4 Z" fill="url(#g-tara-ts)" stroke="#9333EA" stroke-width="5" stroke-linejoin="round"/>
+    <rect x="31" y="39" width="38" height="27" rx="13" fill="#F7E7C6"/>
+    <ellipse cx="37" cy="56" rx="3.4" ry="2" fill="#FF9FB0" opacity="0.65"/>
+    <ellipse cx="63" cy="56" rx="3.4" ry="2" fill="#FF9FB0" opacity="0.65"/>
+    <g stroke="#1E1B2E" stroke-width="2.4" stroke-linecap="round" fill="none">
+      <path d="M 38.5 51 A 3.6 3.6 0 0 1 45.5 51"/>
+      <path d="M 54.5 51 A 3.6 3.6 0 0 1 61.5 51"/>
+    </g>
+    <path d="M 46.2 56 A 3.8 3.8 0 0 0 53.8 56 Z" fill="#1E1B2E"/><path d="M 48 58.6 A 2.1 2.1 0 0 1 52 58.6 Z" fill="#FB7185"/>
+    <g stroke="#18181B" stroke-width="2.4" fill="none"><circle cx="42" cy="50.5" r="7"/><circle cx="58" cy="50.5" r="7"/><line x1="49" y1="50.5" x2="51" y2="50.5"/></g>
+    
+      <ellipse cx="19" cy="43" rx="7.5" ry="4.5" fill="#9333EA" stroke="#2B0A14" stroke-width="1.2" transform="rotate(46 19 43)"/>
+      <ellipse cx="81" cy="43" rx="7.5" ry="4.5" fill="#9333EA" stroke="#2B0A14" stroke-width="1.2" transform="rotate(-46 81 43)"/>
+  </g>
+      <path d="M104 20 L106 14 L108 20 L114 22 L108 24 L106 30 L104 24 L98 22 Z" fill="#F6C35A"/>
+    </svg></div>
+        <div class="title">Tara — Starry & Sharp</div>
+        <div class="mood">Courses, feature spotlights, Pro insights & milestones</div>
+        <div class="chips"><span class="chip">P1-04 Weekly Summary</span><span class="chip">P1-11 Feature Spotlight</span><span class="chip">P1-14 Progress</span><span class="chip">P2-05..P2-08 Courses</span><span class="chip">P2-13 Discover Pro</span><span class="chip">P2-15 Trial Ending</span><span class="chip">P2-19 Accomplished</span></div>
+      </div><div class="card">
+        <div class="stage"><svg width="240" height="92" viewBox="0 0 240 92" xmlns="http://www.w3.org/2000/svg">
+      <g transform="translate(0 12) scale(0.72)">
+    <defs><radialGradient id="g-ankur-sq1" cx="38%" cy="30%" r="72%"><stop offset="0%" stop-color="#84CC16"/><stop offset="100%" stop-color="#4D7C0F"/></radialGradient></defs>
+    <ellipse cx="50" cy="90" rx="24" ry="6.5" fill="rgba(43,10,20,0.14)"/>
+    
+      <path d="M 50 27 L 50 23" stroke="#15803D" stroke-width="2.4" stroke-linecap="round"/>
+      <ellipse cx="42" cy="20" rx="9.5" ry="4.8" fill="#22C55E" stroke="#2B0A14" stroke-width="1.3" transform="rotate(34 42 20)"/>
+      <ellipse cx="58" cy="20.5" rx="8.5" ry="4.4" fill="#4ADE80" stroke="#2B0A14" stroke-width="1.3" transform="rotate(-34 58 20.5)"/>
+    <g fill="#4D7C0F"><rect x="33" y="74" width="12" height="10" rx="5"/><rect x="55" y="74" width="12" height="10" rx="5"/></g>
+    <rect x="22" y="26" width="56" height="53" rx="25" fill="url(#g-ankur-sq1)" stroke="#2B0A14" stroke-width="1.8"/>
+    <rect x="31" y="39" width="38" height="27" rx="13" fill="#ECFCCB"/>
+    <ellipse cx="37" cy="56" rx="3.4" ry="2" fill="#FF9FB0" opacity="0.65"/>
+    <ellipse cx="63" cy="56" rx="3.4" ry="2" fill="#FF9FB0" opacity="0.65"/>
+    <g fill="#1E1B2E">
+      <ellipse cx="42" cy="50.5" rx="2.6" ry="4.2"/><circle cx="41" cy="49" r="1" fill="#FFFFFF"/>
+      <ellipse cx="58" cy="50.5" rx="2.6" ry="4.2"/><circle cx="57" cy="49" r="1" fill="#FFFFFF"/>
+    </g>
+    <path d="M 46.2 56 A 3.8 3.8 0 0 0 53.8 56 Z" fill="#1E1B2E"/><path d="M 48 58.6 A 2.1 2.1 0 0 1 52 58.6 Z" fill="#FB7185"/>
+    
+    
+      <ellipse cx="23" cy="57" rx="7.2" ry="4.5" fill="#84CC16" stroke="#2B0A14" stroke-width="1.2" transform="rotate(-18 23 57)"/>
+      <ellipse cx="81" cy="43" rx="7.5" ry="4.5" fill="#84CC16" stroke="#2B0A14" stroke-width="1.2" transform="rotate(-48 81 43)"/>
+  </g>
+      <g transform="translate(56 8) scale(0.74)">
+    <defs><radialGradient id="g-pal-sq2" cx="38%" cy="30%" r="72%"><stop offset="0%" stop-color="#3B82F6"/><stop offset="100%" stop-color="#1D4ED8"/></radialGradient></defs>
+    <ellipse cx="50" cy="90" rx="24" ry="6.5" fill="rgba(43,10,20,0.14)"/>
+    <ellipse cx="19" cy="44.96" rx="8.5" ry="3.6" fill="#FF6B8B" stroke="#2B0A14" stroke-width="1.2" transform="rotate(14.72 19 44.96)"/><ellipse cx="19" cy="52" rx="8.5" ry="3.6" fill="#FF6B8B" stroke="#2B0A14" stroke-width="1.2" transform="rotate(0 19 52)"/><ellipse cx="19" cy="59.04" rx="8.5" ry="3.6" fill="#FF6B8B" stroke="#2B0A14" stroke-width="1.2" transform="rotate(-14.72 19 59.04)"/><ellipse cx="81" cy="44.96" rx="8.5" ry="3.6" fill="#FF6B8B" stroke="#2B0A14" stroke-width="1.2" transform="rotate(-14.72 81 44.96)"/><ellipse cx="81" cy="52" rx="8.5" ry="3.6" fill="#FF6B8B" stroke="#2B0A14" stroke-width="1.2" transform="rotate(0 81 52)"/><ellipse cx="81" cy="59.04" rx="8.5" ry="3.6" fill="#FF6B8B" stroke="#2B0A14" stroke-width="1.2" transform="rotate(14.72 81 59.04)"/><ellipse cx="47" cy="21" rx="5.5" ry="8" fill="#3B82F6" stroke="#2B0A14" stroke-width="1.4" transform="rotate(-18 47 21)"/>
+    <g fill="#1D4ED8"><rect x="33" y="74" width="12" height="10" rx="5"/><rect x="55" y="74" width="12" height="10" rx="5"/></g>
+    <rect x="22" y="26" width="56" height="53" rx="25" fill="url(#g-pal-sq2)" stroke="#2B0A14" stroke-width="1.8"/>
+    <rect x="31" y="39" width="38" height="27" rx="13" fill="#F7E7C6"/>
+    <ellipse cx="37" cy="56" rx="3.4" ry="2" fill="#FF9FB0" opacity="0.65"/>
+    <ellipse cx="63" cy="56" rx="3.4" ry="2" fill="#FF9FB0" opacity="0.65"/>
+    <g stroke="#1E1B2E" stroke-width="2.4" stroke-linecap="round" fill="none">
+      <path d="M 38.5 51 A 3.6 3.6 0 0 1 45.5 51"/>
+      <path d="M 54.5 51 A 3.6 3.6 0 0 1 61.5 51"/>
+    </g>
+    <path d="M 46.2 56 A 3.8 3.8 0 0 0 53.8 56 Z" fill="#1E1B2E"/><path d="M 48 58.6 A 2.1 2.1 0 0 1 52 58.6 Z" fill="#FB7185"/>
+    
+    
+      <ellipse cx="19" cy="43" rx="7.5" ry="4.5" fill="#3B82F6" stroke="#2B0A14" stroke-width="1.2" transform="rotate(46 19 43)"/>
+      <ellipse cx="81" cy="43" rx="7.5" ry="4.5" fill="#3B82F6" stroke="#2B0A14" stroke-width="1.2" transform="rotate(-46 81 43)"/>
+  </g>
+      <g transform="translate(112 12) scale(0.72)">
+    <defs><radialGradient id="g-rupy-sq3" cx="38%" cy="30%" r="72%"><stop offset="0%" stop-color="#F97316"/><stop offset="100%" stop-color="#C2410C"/></radialGradient></defs>
+    <ellipse cx="50" cy="90" rx="24" ry="6.5" fill="rgba(43,10,20,0.14)"/>
+    
+      <ellipse cx="80" cy="64" rx="13.5" ry="7" fill="#F97316" stroke="#2B0A14" stroke-width="1.6" transform="rotate(-22 80 64)"/>
+      <path d="M 76 59 L 79 70 M 83 56 L 86 67" stroke="#7C2D12" stroke-width="3" stroke-linecap="round"/>
+      <circle cx="32" cy="28" r="9.5" fill="#F7E7C6" stroke="#2B0A14" stroke-width="1.6"/><circle cx="32" cy="28.5" r="5.5" fill="#F97316"/>
+      <circle cx="68" cy="28" r="9.5" fill="#F7E7C6" stroke="#2B0A14" stroke-width="1.6"/><circle cx="68" cy="28.5" r="5.5" fill="#F97316"/>
+    <g fill="#C2410C"><rect x="33" y="74" width="12" height="10" rx="5"/><rect x="55" y="74" width="12" height="10" rx="5"/></g>
+    <rect x="22" y="26" width="56" height="53" rx="25" fill="url(#g-rupy-sq3)" stroke="#2B0A14" stroke-width="1.8"/>
+    <rect x="31" y="39" width="38" height="27" rx="13" fill="#F7E7C6"/>
+    <ellipse cx="37" cy="56" rx="3.4" ry="2" fill="#FF9FB0" opacity="0.65"/>
+    <ellipse cx="63" cy="56" rx="3.4" ry="2" fill="#FF9FB0" opacity="0.65"/>
+    <g fill="#1E1B2E">
+      <ellipse cx="42" cy="50.5" rx="2.6" ry="4.2"/><circle cx="41" cy="49" r="1" fill="#FFFFFF"/>
+      <ellipse cx="58" cy="50.5" rx="2.6" ry="4.2"/><circle cx="57" cy="49" r="1" fill="#FFFFFF"/>
+    </g>
+    <path d="M 45 56 Q 50 61 55 56" stroke="#1E1B2E" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+    
+    
+    <ellipse cx="23" cy="57" rx="7.2" ry="4.5" fill="#F97316" stroke="#2B0A14" stroke-width="1.2" transform="rotate(-18 23 57)"/>
+    <ellipse cx="77" cy="57" rx="7.2" ry="4.5" fill="#F97316" stroke="#2B0A14" stroke-width="1.2" transform="rotate(18 77 57)"/>
+  </g>
+      <g transform="translate(168 10) scale(0.73)">
+    <defs><radialGradient id="g-tara-sq4" cx="38%" cy="30%" r="72%"><stop offset="0%" stop-color="#9333EA"/><stop offset="100%" stop-color="#6B21A8"/></radialGradient></defs>
+    <ellipse cx="50" cy="90" rx="24" ry="6.5" fill="rgba(43,10,20,0.14)"/>
+    
+    <g fill="#6B21A8"><rect x="33" y="74" width="12" height="10" rx="5"/><rect x="55" y="74" width="12" height="10" rx="5"/></g>
+    <path d="M 50.0 20.0 L 63.5 33.4 L 80.4 42.1 L 71.9 59.1 L 68.8 77.9 L 50.0 75.0 L 31.2 77.9 L 28.1 59.1 L 19.6 42.1 L 36.5 33.4 Z" fill="url(#g-tara-sq4)" stroke="#9333EA" stroke-width="5" stroke-linejoin="round"/>
+    <rect x="31" y="39" width="38" height="27" rx="13" fill="#F7E7C6"/>
+    <ellipse cx="37" cy="56" rx="3.4" ry="2" fill="#FF9FB0" opacity="0.65"/>
+    <ellipse cx="63" cy="56" rx="3.4" ry="2" fill="#FF9FB0" opacity="0.65"/>
+    <g fill="#1E1B2E">
+      <ellipse cx="42" cy="50.5" rx="2.6" ry="4.2"/><circle cx="41" cy="49" r="1" fill="#FFFFFF"/>
+      <ellipse cx="58" cy="50.5" rx="2.6" ry="4.2"/><circle cx="57" cy="49" r="1" fill="#FFFFFF"/>
+    </g>
+    <path d="M 46.2 56 A 3.8 3.8 0 0 0 53.8 56 Z" fill="#1E1B2E"/><path d="M 48 58.6 A 2.1 2.1 0 0 1 52 58.6 Z" fill="#FB7185"/>
+    <g stroke="#18181B" stroke-width="2.4" fill="none"><circle cx="42" cy="50.5" r="7"/><circle cx="58" cy="50.5" r="7"/><line x1="49" y1="50.5" x2="51" y2="50.5"/></g>
+    
+      <ellipse cx="23" cy="57" rx="7.2" ry="4.5" fill="#9333EA" stroke="#2B0A14" stroke-width="1.2" transform="rotate(-18 23 57)"/>
+      <ellipse cx="81" cy="43" rx="7.5" ry="4.5" fill="#9333EA" stroke="#2B0A14" stroke-width="1.2" transform="rotate(-48 81 43)"/>
+  </g>
+    </svg></div>
+        <div class="title">Full Squad — All 4 Mascots</div>
+        <div class="mood">Ecosystem updates, expansion & warm welcome-back</div>
+        <div class="chips"><span class="chip">P2-20 What Is New</span><span class="chip">P2-21 Make More of Meeticulous</span><span class="chip">P2-22 Welcome Back</span></div>
+      </div>
+  </div>
+
+  <h2>2. Top-Right Pill Icons (White on Maroon · Dark on Light Tints)</h2>
+  <p class="sub">Uses official Meeticulous Lucide PNGs already hosted in <code>client/public/images/email/ds/</code> — 100% Gmail/Outlook safe and WCAG 2.2 AA compliant.</p>
+  <div class="pill-grid">
+    <div class="pill-card">
+        <div style="font-size:11px;font-weight:600;color:#6B524F;margin-bottom:8px;">System B · Transactional</div>
+        <span class="pill-preview" style="background:#E3F4EA;color:#1F7A4D;">
+          <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAADJElEQVR4nNxaTXYTMQyWXV5X7ZrHjiNAL8Cw43GLbvk5Q5oz8OgWuAQsO7lA4QhlBXuy6nuNsTJ1xqORHdlRmqTfoslM5ueTZEmf7Vo4cFg4cDwBZXw6edEcGTPpjkwTzjsH0wUs2o/zXy0owoASeuI96RTQmPfz6wtQwBEo4PPJ2YU15osn/1xyvTHQvD1+Zr7f/mlhQ1RFAL2NnxZsY4x7JfE6B4xE+F47vIoMQE97703WX+naO+emgRDet3yZ4N7S4SUyQE4c4M4tXqc82eWJvQIBpIasNUCLfIC2EdkkTpN3rf9z45z55j9nPg88eXcuGcM/bv/evDl+OjNgfuN9/TOgoddKkj0bgcvTM0fPSbxci5TD3v27TvK0uYfRc9skj8Dhgu8AAZeApAHUEzget0k+AN9BjcjlIGtAqPMxtDqnBJ2jlnm2AscJwWohbFDxcdxw9g17q0Z9dZrFx9SpASI12smF3SLFYRQBrpRRbzwExoRNw1WjQX2tqcOliOcLsV7irxt3bFrKBxHgyHN1uRbooI4UqlcTTXzG4Mopgt5j44fTizUbV4mmCuCNME1cUpNVSLNxpchLcovrCXEUVlWIvgAnGCBAPKaREG14afJy3Y+54t/RcL8lIyD1fj8PNg0SjYeiBnmeS2+M+qrEvRGr7/R3zQk9IhmBlPagwPDSc0hck7xQjaYTJQcMr0QraXo+ft/KgLEnh+UqBySWM2IT8sghV2AGHfby9OUVXSIp6QW8DNmMPNeNY2Vgh2TH4xkfUB4JHI5u2YS0ydNID6oQetp7cUq9eC9lWxBAa5xz8pmLpuUJDBN6F6BqNDUU2TK6C/lcy4E1gMqIfZjQpKDeibUg1WZsBDjtIa1EGuA6b6qUZ+V0fFxSTjcB17hyTbJ4aVFbjMWQNC6KbA4gWeoNPPaGTYJXMMGxYpRsUCDRuM73RWKs+dfprINfXn/8GxwxpIbQLdVt7mBWb/INx3DZakMP14b8waOtb/KlULNkolXNVPaJcQsIt4K4baIxljuY5x/mP7+CAtSWDAP4LdVO3eaWEmuhbsBD4+D/W+U/AAAA//9779vhAAAABklEQVQDADKOJqViibmNAAAAAElFTkSuQmCC" alt="">
+          Confirmed
+        </span>
+        <div style="font-size:11.5px;color:#6B524F;margin-top:8px;">Used in: <strong>P0-08, P0-09</strong></div>
+      </div><div class="pill-card">
+        <div style="font-size:11px;font-weight:600;color:#6B524F;margin-bottom:8px;">System B · Transactional</div>
+        <span class="pill-preview" style="background:#E3F4EA;color:#1F7A4D;">
+          <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAABYUlEQVR4nOyYMVLDMBBFv4NnaAgcAg4A5iwUlC5JkY5T0KUwJSUFZ8FwADgEhIaZMGJX2NJGY+qVPPuKjGcTT/5Pdi3pL1A4CxSOGdDGDGhjBrSpp4rdsrmFw3VV4dwBFRShL3fO4ZUuHlfb/m7i/cjm5PK0/nFPVL1Ajji87A6qq/XH8/tY2muhrMUzpM1rFAQDvm1yFj9CGr3WgTgD1PNJtz/stp83a7x9Q5ENzg7r5fE9XbahyFoBPw/hH+CBlTfmIJ5hDaxF1qTWYCB92uQgfiTVIrXaQqbNPFdihh5VDgVgLaTNfGeAdn6qu9CU/2bSWkgbM6CNGdDGDGhjBrSZj4HKHzUjnAYgE1ItUms81HN8J+AoIwcTIlYJSK1xN0rZI73KYKulG9sODbLjT+twKeiOmj77dI7y0dVXH37VvSHm4JQ/gFwZwl1Zmjy0FBuvl4gtZNqYAW3MgDbFG/gFAAD///pHDwMAAAAGSURBVAMAqqJnme0nzYEAAAAASUVORK5CYII=" alt="">
+          Payment received
+        </span>
+        <div style="font-size:11.5px;color:#6B524F;margin-top:8px;">Used in: <strong>P0-13, P2-16</strong></div>
+      </div><div class="pill-card">
+        <div style="font-size:11px;font-weight:600;color:#6B524F;margin-bottom:8px;">System B · Transactional</div>
+        <span class="pill-preview" style="background:#FDF0D2;color:#5A3A00;">
+          <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAAEOElEQVR4nNyaTWgTQRTH32xKhDateLJa8GIv4ldpeil6qKBQ9SAUQZAqIoVqbL3p0aYe7c3W1EIPYosgSMCDWtBDD0ovTWir0ku9CNJ6EtukYGx2nJdsNrOzs9lNdtNk/cG2m5nZff+XnY83b6OAz1HA5zSABzzff6Jpc1s5q0CgG4CeZEXt7GhlR0hrkmLHBjvWAMiyCtmFlkb1w/WfK2lwCQEXTDR3XApAoJ8CvQwVQIC8ykJ2dmhr6TVUSEUOxFrCV9m/e0BpB3gBIUvs71hkM/ECyqQsBx7vCR9uCNIJdtoL1WFuJ0OG7v5JfHN6gWMHYk2d/WzIz5Roskopfc9mhYUdqnwNBuH74K/Eb6yY2hfem8nAoQaiHlUBugkh51jxEcs7qXAtkk7OglcOxELhB0DoqMUNnrHJbPr21uInKIPJ5q5TTOkABbghbUDJSCSVeGh3H1sHYs2djwD7u5l4ViXR4XTiM7hgvCl8PKDQKDvtk1SPRbaS90tdX9IBq2+eUrh1J5WcAg95EuocJASemipsnoSlAxZ9/gcB5YqT7jIe6ugJEDKC51lKR4dTS/N212C3oqC+ZKdthooSY0K6EuNsIxVPlV6nfT0vnvTgUXDEDrw32kBbYFQ5k9MkQeqANlUayH3zqcUv4BgULzsvDdpAW+BAE2JyQFukDPM89vlyZxk3oC20KRT3atoMyJ6AOOPEvR6wTtBsxoVi02xocABjGzE8wKkSaoTJNtOW08hhcAADM/4zLlJu53k3oO38QllE1Kg7gCGxOapUpqHmGDWgRtSq1xZOMJ4XrlzdzYFrhaZhlS/jtSrFE9yMFMHADOoEUQuvlRsDuZ0U1wgWoE4waylq5QdxO98EQ2KoEyRadK28A618C4znoU6QaNG18g6E+BaFzYhXsLCcsogzChUg0aJrrWJahc6LJSxcHnHjiAzegRRfgdtAcAGG0FZ15Toi0aJr5R3Y4FvgHhZcgPE/200RFpTZOoJ7h1L3kmjRtfIOrPEtcAMOHsCCsqidI3b7BYkWXSvnAFnmW2D2ADzEiSNWmLUUtSrFRlnDYqGlPjzH6AgOdDpfarzItPBa9T0xBkip7QbDQGY7o9O1joe0ffJHvizUuBMq5FX1J4AFmKs0Xq4OQM0xakCNfFLYsA5gopX/jEknzNtAjUDbYuJL1GhwIJclzidadbSkU00w2WbaxEy2bCUeEz73YdIJdhnNppitE7XJE1tscXkHQmZiNwe0bOAy5tjsdV5sK42FMMUtlmHGbDLUdQyqDNrQsnO2mhCpA7n8PEvnCcVtlKhz+axydch988wGSFKLVu8MAlY3e/N3feVi8CBlfecMV9zCnsXNC8EDG28z6wnwkFyfJzSet8GByd10ctzquv87vV7A1y84Cvj6FVMBX7/k4/Hta1YR377oFvHtTw3qAd//WuUfAAAA//+FRHMXAAAABklEQVQDAAUkEZ76lugzAAAAAElFTkSuQmCC" alt="">
+          Upcoming
+        </span>
+        <div style="font-size:11.5px;color:#6B524F;margin-top:8px;">Used in: <strong>P0-10</strong></div>
+      </div><div class="pill-card">
+        <div style="font-size:11px;font-weight:600;color:#6B524F;margin-bottom:8px;">System B · Transactional</div>
+        <span class="pill-preview" style="background:#FFE4EA;color:#960D32;">
+          <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAAB00lEQVR4nOyZTXKCMBSAX7AzbvQurSfAo3SpnZ4BPUOnuuxRmhPY3kU3LiQlEEbIDyEESKj5ZhwC5Jk83k/gJYKJE8HEeYKOHJar1+xwZKeb7fn0ZSBuLV9iYwE6+Jz9jmCOrXxOZwuwgWXtseRzJh8DqOnmx+I5niGUsK4xjAwhsKfHt8tpp+qjVOCwfPl2MWk5BG/PP2vZHakCfk2+RK6EEAOfi9XOv8lTUExdmr+qzULUD1NI8fvlF1evZ3mcVM+zPI7AgDby9GEiBEl5zuIRV/sIClQFKE0BNDT0wc0gSpr62KTRq6LdmzxvdZlr2yiwYQNfWXts+RzB72x9u29085n8ShwUcI12HeB90DeCC7nm/8eAb+sAT3Ah1wQFhodgebvApqwyCjdC9jN0b/P3vVeAfRNg1f3HrY0OhWnN1EcLGNVMfYwBo5ppWAdcE7JQVyrZZq7px7+N5mWYMju5tIB28gpq2SnEgAVlZc6UWiVPUpmr7w3cSLoWa5TDYVoZ1FoggigGjxGyUPH6ercALbdnTyUBawim/923NQULFAOIHw72oMqGYX9IXajYixpCiVYY7TsoY4AqQbeXyq1OewoXatHRaN/Aac2nDya/kP0BAAD//4L05IQAAAAGSURBVAMAHbisWyFXMB0AAAAASUVORK5CYII=" alt="">
+          Rescheduled
+        </span>
+        <div style="font-size:11.5px;color:#6B524F;margin-top:8px;">Used in: <strong>P0-11</strong></div>
+      </div><div class="pill-card">
+        <div style="font-size:11px;font-weight:600;color:#6B524F;margin-bottom:8px;">System B · Transactional</div>
+        <span class="pill-preview" style="background:#FFE4EA;color:#960D32;">
+          <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAACrElEQVR4nOxZS1IbMRCVxqms4AC5RcIFMt7mFFmTcAbgDBSsOQUsGS4AHIEd7PGKKizcFmJkjbrVGrUGXMXbjK356L2W1Gp1N2rL0agtxzdVASc7P1u4zrQ+hKsx+vrf4uZIVYBWwjjd2TvSWh3G7hmjjqWFiAkAq1uL65Z6TlqEiABLvrnKeUdKSJEAO13Mb8zqL2Y5b1TTYlMKUCokSwBY2hLCSb/R6vafbud+C7U21m+shMB1qZbdweKuU0wkBXDntk8Es2hKRPCljuO9SAFnu3tGMQHEudbLE6LU/tMNylOXdWK6F2OOc4Y8vw+7lrA+UAFnu7+uhtPGdPaDZj1fxxIP4dbWmlB0fQ3XlAMhYHP6UMNYA9z+tz4W+hLw0fgS8NGoch6g0O/s1h2XuuJJBYQb18w6xk4VYDIBueEDF5MIwMhDsKYKUSzAn9Ox6BEnL3OgKfZCfait1wcXIOzu1SYPEJ9CbyLef4f3pc/ExQLAFa5GofXbpsxKFE8h8OPuOEihBnkAIcDG/g4uWRUDEKNE5JIf9rXJxYdYKIGJqGV5B1RA6KPdiYlCLwIsBsfN5XwM+bAvar9gL2J71EujprVjQEcAMgybLby0igRCLzbk0gMVYKPEzcXjb1K1MOzDkKkachG77IMDdxqVILR+Kl4iBQyV67bmKMS+nVpTSTcausYw3pFCLG7ibJCsXE8sySXp37Ggj5OLYm1k4VoASI0ERh72EM77M85Dl8+P93++/9Crjlq/Hf5D+8XzQ6dGAEZ29dG/YTuM7v/F7TnjE3n1Aan6l2QdLTvfmSonUQRStQYqC41hdMI2nr3u4eoF8DtdIMGzzykI1MjKMg1jrO5DJGU+RsinqFKGSAuxda/cQh6FKkULtz/4sZNEGjGGSasuNbD12elXAAAA///D0f07AAAABklEQVQDABTillsY3QqIAAAAAElFTkSuQmCC" alt="">
+          Verification required
+        </span>
+        <div style="font-size:11.5px;color:#6B524F;margin-top:8px;">Used in: <strong>P0-02, P0-03</strong></div>
+      </div><div class="pill-card">
+        <div style="font-size:11px;font-weight:600;color:#6B524F;margin-bottom:8px;">System B · Transactional</div>
+        <span class="pill-preview" style="background:#FFE4EA;color:#960D32;">
+          <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAACrElEQVR4nOxZS1IbMRCVxqms4AC5RcIFMt7mFFmTcAbgDBSsOQUsGS4AHIEd7PGKKizcFmJkjbrVGrUGXMXbjK356L2W1Gp1N2rL0agtxzdVASc7P1u4zrQ+hKsx+vrf4uZIVYBWwjjd2TvSWh3G7hmjjqWFiAkAq1uL65Z6TlqEiABLvrnKeUdKSJEAO13Mb8zqL2Y5b1TTYlMKUCokSwBY2hLCSb/R6vafbud+C7U21m+shMB1qZbdweKuU0wkBXDntk8Es2hKRPCljuO9SAFnu3tGMQHEudbLE6LU/tMNylOXdWK6F2OOc4Y8vw+7lrA+UAFnu7+uhtPGdPaDZj1fxxIP4dbWmlB0fQ3XlAMhYHP6UMNYA9z+tz4W+hLw0fgS8NGoch6g0O/s1h2XuuJJBYQb18w6xk4VYDIBueEDF5MIwMhDsKYKUSzAn9Ox6BEnL3OgKfZCfait1wcXIOzu1SYPEJ9CbyLef4f3pc/ExQLAFa5GofXbpsxKFE8h8OPuOEihBnkAIcDG/g4uWRUDEKNE5JIf9rXJxYdYKIGJqGV5B1RA6KPdiYlCLwIsBsfN5XwM+bAvar9gL2J71EujprVjQEcAMgybLby0igRCLzbk0gMVYKPEzcXjb1K1MOzDkKkachG77IMDdxqVILR+Kl4iBQyV67bmKMS+nVpTSTcausYw3pFCLG7ibJCsXE8sySXp37Ggj5OLYm1k4VoASI0ERh72EM77M85Dl8+P93++/9Crjlq/Hf5D+8XzQ6dGAEZ29dG/YTuM7v/F7TnjE3n1Aan6l2QdLTvfmSonUQRStQYqC41hdMI2nr3u4eoF8DtdIMGzzykI1MjKMg1jrO5DJGU+RsinqFKGSAuxda/cQh6FKkULtz/4sZNEGjGGSasuNbD12elXAAAA///D0f07AAAABklEQVQDABTillsY3QqIAAAAAElFTkSuQmCC" alt="">
+          Security notice
+        </span>
+        <div style="font-size:11.5px;color:#6B524F;margin-top:8px;">Used in: <strong>P0-04</strong></div>
+      </div><div class="pill-card">
+        <div style="font-size:11px;font-weight:600;color:#6B524F;margin-bottom:8px;">System B · Transactional</div>
+        <span class="pill-preview" style="background:#FDE8E6;color:#B42318;">
+          <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAAFD0lEQVR4nNxaPWwcRRR+s2e7SO4MVKQAqjQRihPOERCBqPgJBQIhGn6EgmNhcobS1KnjEnwmKA4R4qdBJyIKgqBCIAOKz44j5CYVoggV4LukcHI7ee/2597Mzs+ebyNl80nrm5t58+Z7t29n3nvrAEqOAEqOMSgAnz84tXf7RvBsAJWjAPIQdu3Hax9e1Viki9c1vK4CiMsh9FYn94Q/vf3P5nUYEQJGwMe1wy9XoPKWBPka7AICxDc96H3xfmfjAuwSuzKgOTn9Bn4sgJSHoQgIsYF/Fxvba1/BkBjKgI/2Th+sBPI0No/BncHFXig+/OD62pW8E3Ib0KzW30XpMw6RLSnlj7grrN6SwZ8TE/DX3L9r/9PAmQem79vZgUfGRPhoCHBUCPEcdh+wapIw1+i2P4WiDFiq1peEgIZFwXnczM6e7Fz6FYbAcu3IUwDhrAQ4bhqXEprz3fa8T4/XgOVafRMXOWgYauHtPjXM7TYhdstT2HwVsuSunOy0p1zznQbYfnn8dd7DX8flTkMD15rDtT4xrOW8E9aDjHze6jYCdqBg2HQSh/7zZ5tn6oxv6ya4MdPotD+DAtCs1d/Bj3MuGXTXKZO7Gu9AvFX6cC5eeCTkIe/ilDEgPqSUfZ58Hj9mDPNHMsJBfiZek+NYzE2BKRZa0L63kgcWFwTDgmQEJO60VKsfR798CcOLxzFUeIj6sP03tv/A3ey7+U77vI98ogtlngd1dyJuymmtPAMU2wQQfMv7dN+zLyxWJIQvJKRtiIwJfsDWCXCQJ5iexRDCV3jspLgQBWYKJTyk9AcnXsDgTvKEj3ykk2T85Am0dnRQ2jmmBlBInI0qg7NggN2IXcOxo6kciCNxTUeTBsXz2swtV3gQLShWLMOLohLUUSagi9rUZxYVK67tOOawxfs417GBJf1kJBWiwAw8iH2ed90EMf5MY/v33xQS/11ax4/15uQTLZA3f8b2ONfhXQe5YAB4QOUKF6L2QOwQn0RRpUtptNtoPm8gz9EfQxllCuogXeBAlsuAK3+I93MRConBAdoqta5FF/kEscyiRxd4uKRcuQH7uATF8+AA7fMKiUrwNeSELqvr0mHgknLlBlS5RJKMWElo7oN+vgE5ocv6tl8Dl5Rr6csq3IAuH6A00DWRTlT+ffn+I7kTfF1W16XDwCXlyg24xiUohwUHKLZRSPTC1yEndFldlw4Dl5QrN+Aql6AEHFwkMDDTuhZwn38SPIhlFjy6wMMl5coMEJe5BFUPwAGKKjO3Hg8plxH9seggG0xBHUmEakOWy4BrMBDqKYdFXPpwIooqFYwjwVWMWE+jnz8GUbQrqE19NAbsFLboyK6jceFc0ziAAqTujbGupvxpWzyUN5PKCWswR+UXDDd+4X3VPbeqSV01vQPUQbVKdXo4a1JaMHmCI7NTORBHXhRWzgEqtPLvVHSipIL3uRMa93YY6SQZYxSbMYLW1gtfOkfFgH6mExVaU8RFJw95coG12fnO+sO4IMm0uDFxu0VjJEOykCPH5mv3gdz0SnamrNJPnKX8kvdRgh3XbZw57LDwJPUTmUKXEG/qFWxhUfw95KtAj1wbGuJ5uohrvah3GmMhKnGDH4UUtvKmpzZORgP6iTyWuMGOwqpyBK8RyMVWRLZGo1Sfp8KqUR/6JxQMm07i4HpXcG+X1xOU+gVHglK/YkpQ6pd8HKV9zaqjtC+6dZT2Xw3uBpS+rHIbAAD//13G1s4AAAAGSURBVAMA8FCcW331HhMAAAAASUVORK5CYII=" alt="">
+          Cancelled / Failed
+        </span>
+        <div style="font-size:11.5px;color:#6B524F;margin-top:8px;">Used in: <strong>P0-12, P0-14, P0-15, P2-17</strong></div>
+      </div><div class="pill-card">
+        <div style="font-size:11px;font-weight:600;color:#6B524F;margin-bottom:8px;">System A · Lifecycle</div>
+        <span class="pill-preview" style="background:#7A0A28;color:#FFFFFF;">
+          <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAADhElEQVR4nNxaPWgUQRR+d9gZsA0IaUwjURLL4BUnJBArIVoZAykCprDV0mwsvdYigkXAYBUDVgYieEUkpRc0XBObgJBWiPX5jfdumf1udm/3Zjd3lw8+hp198+Z7t/O3b68sI46yjDiuSA5otVpXUcyBs+A0OAmOg2Nqcg6egSfgEXgIfimVSn/FEyXxAIQ/QPEEfCT9YQfcRiCfpE/0FQCEP0bxHJyRfNAAawjkg2REpgAg/AaKN+CCFIM98BkC+ZW2QeoAIN4MlfcJJk1wX9rj+xg8hZA/2vYaiglwStrzZB68meBrGW23JQVSBQABL1FsxNzeAt+hw2+SAfB5F8UquBJjsg6fr6QHegaAjl5Le7wzdsEAnfwQD8D/beMHXHTcNvPiRVL7Ug/ncb/8Ghy/lRyBvp6i2HTcSnwS5QSHZsyz+N9gJY14tK+CX5XVXvbqs6J92NhQLe52MZ2b1eaEqo3jBXT0U1LACEdR1cs62t1L2e6WtFej63Rr0rU6xQXwWbqXykqWiQofrUhHQMqmnQl+QNV7cHGfbcuOxmaTYvFrWVcZH2hfa1S9oNqitlwBo+8S3WF34fChZITPE7B8fJTo6tSAmzu2TZkamLMNHw8CGRwCup5RjSF4CPFs3/Jd532gfW9RdURj+Fj1SHxOxpV+x34eQ0j9uCb0WOcobj+BOTJqXuTEjYNqaFJ1qNUOYJaM9mV4wFpCrXYA02R0KMMD1hJqtV8pJ8noWIYHrCXUagcwTkanMjxgLaFWewiN2Radl5G80GojkD7g0BJqLTKtUnfUrfsE4oIdQGQP0NdAH2wk3MsUiENLqNUO4IyMJsQDeOx13bzSBFKVZLCWUKsdAJ//pyQHIIYgTSCSDNYSarUDOCIj3ti8kDKQOLCWUKsdAG8W81IAKJC6sldQrCXUWthhLi+kPsxpxQ4ZrsrgwRp27KQw7wOcDVvRvM1AoH2vUHVEYyQAzRI3qEEgg0NA1w3OZLt24hpdL2rS6UKhfXK2jrUVl1bxQZa0SmGJrX6RNbHlPMyp4TJVG4d7+usUAvXtEr9civlmEHsa1fw8b/HG8UERc0J9Hki3+PWkbwWJx2nNCtcctzZN0imPJdb40ASWKzNd6/WN4PJ/4LA6HN1PTB0M40e+TK+UxrGuxUvSvWP7wPhaMr6ziP+vSTwwsh+6GSP7V4NhwMj/W+UfAAAA//+kWYEyAAAABklEQVQDACbJicIybrbdAAAAAElFTkSuQmCC" alt="">
+          Setup reminder
+        </span>
+        <div style="font-size:11.5px;color:#6B524F;margin-top:8px;">Used in: <strong>P0-07, P1-05, P2-18</strong></div>
+      </div><div class="pill-card">
+        <div style="font-size:11px;font-weight:600;color:#6B524F;margin-bottom:8px;">System A · Lifecycle</div>
+        <span class="pill-preview" style="background:#7A0A28;color:#FFFFFF;">
+          <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAABe0lEQVR4nOyZbc7CIAyAi3kT32NtR/Gnp9CdTI6lv2ZZwAwGQkGhMzwJjk066PrBBgfYOQfYOdkKzPN8wnLX5QRESuUNAjJRHePhqE8fQoh/gnixvKFEgdm6EQIESuUNu4+Bt1rjQxrwcNGnA9RnUj9onGuoQVABHPwN2gzah0QlRt8fXgWYDd7gVWITAzj4K/AbvGLQLm2REsTKD0fh4DYSRFLkdd9rLhs590JqequRRvUTv60ubdyoRIEqE1lsPCXzwFl1rMsZ6JTKL2RboBbftAALugKt+Ys1cH2QG92FWvP7McBtHnDpLtSarkAFZKC+EA1iBkyB+gL7t9EYPQY+DXXNlJ0LUT9VOQbxMVD30mOgNV2BXFbZxsLTzsXKTs2ykJNtqLyyU3ehAszKHBVrJc/nQu7ewIjmklAJqgunWGAAxqQsaX8KiWWKWZNqgdpbTMG9rlXf5S6kO5HQhkeg7iUYA1qJCTxfQZnIxHuR9g1Yf22lsPuJ7AkAAP//EGaJMQAAAAZJREFUAwD7lP17e9rdoAAAAABJRU5ErkJggg==" alt="">
+          Weekly recap
+        </span>
+        <div style="font-size:11.5px;color:#6B524F;margin-top:8px;">Used in: <strong>P1-04, P1-12</strong></div>
+      </div><div class="pill-card">
+        <div style="font-size:11px;font-weight:600;color:#6B524F;margin-bottom:8px;">System A · Lifecycle</div>
+        <span class="pill-preview" style="background:#7A0A28;color:#FFFFFF;">
+          <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAAC1UlEQVR4nOxYvW7bMBA+C3mMdOyeduhq+gE6NUCQLY+QJYO7WFpaIF76CN2CAsmUBwi9dmgfoGP8HFXu4ItCnUnzTrahGNEHHChSn453FH+OV8CBo4ADx+BA3+jsQF3XFyh3KI/1Cx657ULxvUN5QClJoCNGYAR29gWLHyjHGeoS5XI0Gt0l9JRYzIImj7JAfgkGmP4AdvoNi1vIGw/MueVvYhiLukOZWf+G2gE2ZAp2TBNOLBJ8kxMqB3jaxIyfo3xkPQU/zyO8KetoQFMFhaZwFeGTEw4UUK0BWpzQnjb/UM6w/78J/gcsfqG8D5qXyH+X4DssHkSzR/4EMsj+Ad5R5JxPGk/gd2ei+Ti1OyHfYyGNdZq/oJlCn0V9vsn4wCjizDO6Qr6H1U4UYgYZaBz4JOo3oMdNRpdEBUZk1wCdTqKpwNGqQQH8lPT/b3W4Wrjq/nL8NxFKLEX9BPQ4yehqIbJoPWSgceC3qJ+DHucZXRJO1BcZvsqBe1G/4n1+I5hzldEV8h0odh2J13yQVZrATruIL0WdDPuDHV+TsbTbsNDzNb2DtvExHU1IHTFeDXU4vUUwR/iOo/lV6CshPWVUo08w3Qc6OrFmPOtKnSVq4wmmc4ANOYXMdsggzmnMeIaP1CfWC435RvYMDswotqHw4HmBk9G0Vd6jIT8VOkpYXWwqjoXM6OzAa8GQVukbB+/AUY7ApyTJGNZjFS08cFyT22WCkELFP1IocrA9HAvpzRnlBJ8GLpkviu5CmVNyV4geWBxaOC2/iCgg0r6NJ8wS+R9TvmjtDySOeA9bHDbBOooNzCSmd8NAtvgjxUeTroYrjUrmfzT5oiKjvNqV8QSew+r8jyZftOkcMEWFWiTyP87IbwY6dEBmi+VHu4TM/4yN/AbNGrDmY7aFtb8Uf4iF+sbgQN8IHfCJ533BJ55N/DAarRLP+4K1vyh/uBP3jcGBvvEEAAD//7mRZIsAAAAGSURBVAMAZcBx+kB5qaoAAAAASUVORK5CYII=" alt="">
+          Team active
+        </span>
+        <div style="font-size:11.5px;color:#6B524F;margin-top:8px;">Used in: <strong>P1-06, P1-07</strong></div>
+      </div><div class="pill-card">
+        <div style="font-size:11px;font-weight:600;color:#6B524F;margin-bottom:8px;">System A · Lifecycle</div>
+        <span class="pill-preview" style="background:#7A0A28;color:#FFFFFF;">
+          <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAACQklEQVR4nOyZgY6DIAxAq7n/Wvdl0y9b92We7HBhtYWiCJrcS5YTD0tbC9LSw8Xp4eL8G9CaHyjENE3oLx/BbQyuaf69luuu6wgK0MFOZsWH+c8NvpW1QPPvNRsywA42G+AVf0AZxq2GZBvgQ+UJx5BtSJYBBq+TU+IjPIhzbzj6ZkxGlhFmA2YFnqDHebbnEs4wyzMZEBls3DsJI7LdSnVPPZ80IDLAvdRS6MPLjYHsX0kHdQnBA6yVN3lmC0qYRh2VMmBaPTADByIYEXVYHxE0CLcP8TxjZG1UdHmjelPw/u4Ja0UJXTGU+oiAL2opH4xFlr5aCHHrR6gPH1P8ZoghxMPn6ImrIYTxKox64aGB3SJoB7E28g6WhOYF7eBhdOMdpISGdyI4MZdPKVeTk38JW03ghdSC0uU+UJuUPskQCpL1UyIZQHASBOcR72OZxAjtQNZeLemSAcm190xYClsI7VglU7zD6g34vcZXxxYTWdkRE7+nzQHTTvBgTDviYrXRkuTkI5oByNrVNnRKNqbmI6Z8AOqmk1mFBCkfQEHAAAfjxvX7ME40G5RCCHMElCBSME6+eWkVqrri+JjfpLyjZ8KQd5CELK97+uMZq9toBCGzq+bKQwi5oHBAkOuXru2UeQT9SSitL31Tpznby+vCCkDBwDW45xaMP29ACQOEOmxeprd+iWkZGGxhocl4FTvkkz4gwoCOUXrN7AgpNIj3fc+TrvQxa+QIiUBR+gyEIbSsIAgnVzqkacWhBJcvbP0CAAD//12hGCkAAAAGSURBVAMAAoEe0dkJD88AAAAASUVORK5CYII=" alt="">
+          Feedback
+        </span>
+        <div style="font-size:11.5px;color:#6B524F;margin-top:8px;">Used in: <strong>P1-08, P1-10</strong></div>
+      </div><div class="pill-card">
+        <div style="font-size:11px;font-weight:600;color:#6B524F;margin-bottom:8px;">System A · Lifecycle</div>
+        <span class="pill-preview" style="background:#7A0A28;color:#FFFFFF;">
+          <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAABMklEQVR4nOyYsQ3CMBBFzxES7MEChF1SUDJEpmCAlJQp2CVhAfaABnMXbMuxnIaCO0f3pFPAMdL/4VuOr4LCqaBw1AA3aoAbNcBN1oC1tsUasN6WH9JAWtqcVpMI3+PlhlWDTEasxhjz8AOpgQHkiveMaODov4QIub9IuniijuMUr4FTMvGKtTPMkAanBXJaQ4RoscA8UiT+BQJAbVu8POMh1DY9/NiAjX/k3IthSZ9uZNwUb2CzdCPNnFQ0Qtysdw1I3wc8GiFu1AA3aoAbNcCNGuBmVQZm7xruIC2CjJagNTZwTyZ1Ekw4DV0yHLTGb6M9zBtbZyqhB7Pef1hPa9HRwLeBKpWpuRsPZA8trvdI7bvD0pw/QhmmzPf45C/pTVGnrl/QjYwbNcCNGuCmeAMfAAAA//8MkAbcAAAABklEQVQDALxo6XR/1v1UAAAAAElFTkSuQmCC" alt="">
+          Products / Pricing
+        </span>
+        <div style="font-size:11.5px;color:#6B524F;margin-top:8px;">Used in: <strong>P2-02, P2-04, P2-12, P2-14</strong></div>
+      </div><div class="pill-card">
+        <div style="font-size:11px;font-weight:600;color:#6B524F;margin-bottom:8px;">System A · Lifecycle</div>
+        <span class="pill-preview" style="background:#7A0A28;color:#FFFFFF;">
+          <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAAB1klEQVR4nOyZS26DMBCGhyg3qrI3+94JOFOzx/uqV6rraUwKfs0MSTG0/iSEAvbv+f0M9gkOzgkOTjVQGrEBY4yy12h+6N2lhBqTzqSF9x6ENNyELsDOXiqTbGiapoe8zkhosHQmWAZczXTAQ7sAtKehgK6AOa2vEYNrwIAQW3jzoIa2Ei2ViBwDiX6JNdy4IAe41bqfbyQ0MA8G2M505ijOuCJbINJno/0z0c1al9d/ztUgW4FjYNH0ftfw0j48QCXlfb8HAqEBZW8j5AokApIa4KwD2iugTyV0s8YAaXLvYtoaCDgtoCCsVVE3uBeWb70emGNloZkQe3FiryBY7H4JrIwr3Mx8+C+D4Fzw71A+cB80cvFNxMYA1vzegkcwpi72cIFtgU/YpwHE2BZYVPo5kmgRPDWNJUsSTodMnUCjftCU5vAGYmMA+9y9r635Kx3jSTqBRqwFrrBfgtj+3kLmElzs9QaRJisAxoCxXFh/JYLcK+fzrfLVabQ01UBpqoHSVAOlqQZK8y8M6PkPyUnMFpxBjgLGlp8UVzHKezxQ+dZuLW7Fuq1FH+a2+bNhndBIDvm2NMEKHhF9Ns62v7kHfhK0uwcHhDn2uoXIpi5kpTm8gS8AAAD//6h72T4AAAAGSURBVAMA27L/cqzCkuoAAAAASUVORK5CYII=" alt="">
+          Courses / Milestone
+        </span>
+        <div style="font-size:11.5px;color:#6B524F;margin-top:8px;">Used in: <strong>P2-06, P2-07, P2-15, P2-20, P2-22</strong></div>
+      </div>
+  </div>
+
+  <h2>3. Tabular Meet Link Pattern inside EmailBookingCard</h2>
+  <p class="sub">Replaces exposed raw URLs with a clean, scannable 2-column row matching Date, Time, and Reference.</p>
+  <div class="compare-box">
+    <div class="booking-demo">
+      <div style="font-size:11px;font-weight:700;text-transform:uppercase;color:#6B524F;">Before (raw URL exposed)</div>
+      <table class="demo-table">
+        <tr><td class="k">Date</td><td class="v">Thu, 18 Dec 2026</td></tr>
+        <tr><td class="k">Time</td><td class="v">11:00 AM IST (45 min)</td></tr>
+        <tr><td class="k">Location</td><td class="v">Google Meet</td></tr>
+        <tr><td colspan="2" style="padding-top:10px;"><a href="#demo" style="color:#960D32;font-weight:600;text-decoration:none;font-size:12.5px;">Join link: https://meet.google.com/mtc-demo-482 &rarr;</a></td></tr>
+      </table>
+    </div>
+    <div class="booking-demo" style="border-color:#960D32;border-width:2px;">
+      <div style="font-size:11px;font-weight:700;text-transform:uppercase;color:#960D32;">After (Proposed Tabular Pattern)</div>
+      <table class="demo-table">
+        <tr><td class="k">Date</td><td class="v">Thu, 18 Dec 2026</td></tr>
+        <tr><td class="k">Time</td><td class="v">11:00 AM IST (45 min)</td></tr>
+        <tr><td class="k">Google Meet</td><td class="v"><a href="https://meet.google.com/mtc-demo-482">Join It</a></td></tr>
+        <tr><td class="k">Reference</td><td class="v">#MT-8492A</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <h2>4. Complete 51-Email Assignment Map (P0 · P1 · P2)</h2>
+  <p class="sub">System B transactional emails stay clean without mascots; System A lifecycle emails receive the matching Server Room mascot pose/combo.</p>
+  <table class="map">
+    <thead><tr><th>ID</th><th>Email Name</th><th>System</th><th>Mascot Pose / Combo</th><th>Top-Right Pill + Icon</th></tr></thead>
+    <tbody>
+      <tr>
+          <td><strong>P0-01</strong></td>
+          <td>Welcome to Meeticulous</td>
+          <td>System A</td>
+          <td><code>ankur-wave</code></td>
+          <td>Getting started (ee header)</td>
+        </tr><tr>
+          <td><strong>P0-02</strong></td>
+          <td>Verify your email</td>
+          <td>System B</td>
+          <td><code>None (Transactional)</code></td>
+          <td>Verification required + shield-check</td>
+        </tr><tr>
+          <td><strong>P0-03</strong></td>
+          <td>Login OTP / Verification code</td>
+          <td>System B</td>
+          <td><code>None (Transactional)</code></td>
+          <td>Verification required + shield-check</td>
+        </tr><tr>
+          <td><strong>P0-04</strong></td>
+          <td>Password reset</td>
+          <td>System B</td>
+          <td><code>None (Transactional)</code></td>
+          <td>Security notice + shield-check</td>
+        </tr><tr>
+          <td><strong>P0-05</strong></td>
+          <td>Host onboarding</td>
+          <td>System A</td>
+          <td><code>ankur-wave</code></td>
+          <td>Host onboarding (ee header)</td>
+        </tr><tr>
+          <td><strong>P0-06</strong></td>
+          <td>Booking page ready</td>
+          <td>System A</td>
+          <td><code>ankur-pal-celebrate</code></td>
+          <td>You are live (ee header)</td>
+        </tr><tr>
+          <td><strong>P0-07</strong></td>
+          <td>Incomplete setup reminder</td>
+          <td>System A</td>
+          <td><code>pal-curious</code></td>
+          <td>Setup reminder + clock-white</td>
+        </tr><tr>
+          <td><strong>P0-08</strong></td>
+          <td>First booking notification</td>
+          <td>System B</td>
+          <td><code>None (Transactional)</code></td>
+          <td>First booking + badge-check</td>
+        </tr><tr>
+          <td><strong>P0-09</strong></td>
+          <td>Appointment booking confirmation</td>
+          <td>System B</td>
+          <td><code>None (Transactional)</code></td>
+          <td>Confirmed + badge-check</td>
+        </tr><tr>
+          <td><strong>P0-10</strong></td>
+          <td>Appointment reminder</td>
+          <td>System B</td>
+          <td><code>None (Transactional)</code></td>
+          <td>Upcoming + clock</td>
+        </tr><tr>
+          <td><strong>P0-11</strong></td>
+          <td>Appointment rescheduled</td>
+          <td>System B</td>
+          <td><code>None (Transactional)</code></td>
+          <td>Rescheduled + calendar-plus</td>
+        </tr><tr>
+          <td><strong>P0-12</strong></td>
+          <td>Appointment cancelled</td>
+          <td>System B</td>
+          <td><code>None (Transactional)</code></td>
+          <td>Cancelled + life-buoy</td>
+        </tr><tr>
+          <td><strong>P0-13</strong></td>
+          <td>Payment confirmation</td>
+          <td>System B</td>
+          <td><code>None (Transactional)</code></td>
+          <td>Payment received + credit-card</td>
+        </tr><tr>
+          <td><strong>P0-14</strong></td>
+          <td>Payment failed / Action required</td>
+          <td>System B</td>
+          <td><code>None (Transactional)</code></td>
+          <td>Action required + credit-card</td>
+        </tr><tr>
+          <td><strong>P0-15</strong></td>
+          <td>Critical appointment or delivery failure</td>
+          <td>System B</td>
+          <td><code>None (Transactional)</code></td>
+          <td>Action needed + life-buoy</td>
+        </tr><tr>
+          <td><strong>P1-01</strong></td>
+          <td>Your first appointment milestone</td>
+          <td>System A</td>
+          <td><code>ankur-pal-celebrate</code></td>
+          <td>Milestone (ee header)</td>
+        </tr><tr>
+          <td><strong>P1-02</strong></td>
+          <td>Your next appointment is easier</td>
+          <td>System A</td>
+          <td><code>pal-happy</code></td>
+          <td>Host tips + calendar-plus-white</td>
+        </tr><tr>
+          <td><strong>P1-03</strong></td>
+          <td>Get more from your booking page</td>
+          <td>System A</td>
+          <td><code>pal-happy</code></td>
+          <td>Booking page (ee header)</td>
+        </tr><tr>
+          <td><strong>P1-04</strong></td>
+          <td>Your weekly appointment summary</td>
+          <td>System A</td>
+          <td><code>tara-starry</code></td>
+          <td>Weekly recap + calendar-plus-white</td>
+        </tr><tr>
+          <td><strong>P1-05</strong></td>
+          <td>Your booking page needs a little attention</td>
+          <td>System A</td>
+          <td><code>pal-curious</code></td>
+          <td>Check-in + clock-white</td>
+        </tr><tr>
+          <td><strong>P1-06</strong></td>
+          <td>Bring your team into Meeticulous</td>
+          <td>System A</td>
+          <td><code>pal-ankur-team</code></td>
+          <td>Team (ee header)</td>
+        </tr><tr>
+          <td><strong>P1-07</strong></td>
+          <td>Your team is ready to collaborate</td>
+          <td>System A</td>
+          <td><code>pal-ankur-team</code></td>
+          <td>Team active + users-white</td>
+        </tr><tr>
+          <td><strong>P1-08</strong></td>
+          <td>Thanks for meeting with us</td>
+          <td>System A</td>
+          <td><code>pal-happy</code></td>
+          <td>Thank you + message-circle-white</td>
+        </tr><tr>
+          <td><strong>P1-09</strong></td>
+          <td>Ready to book another appointment?</td>
+          <td>System A</td>
+          <td><code>pal-happy</code></td>
+          <td>Follow-up (ee header)</td>
+        </tr><tr>
+          <td><strong>P1-10</strong></td>
+          <td>Your appointment feedback matters</td>
+          <td>System A</td>
+          <td><code>pal-happy</code></td>
+          <td>Feedback + message-circle-white</td>
+        </tr><tr>
+          <td><strong>P1-11</strong></td>
+          <td>One feature you might have missed</td>
+          <td>System A</td>
+          <td><code>tara-starry</code></td>
+          <td>Feature spotlight (ee header)</td>
+        </tr><tr>
+          <td><strong>P1-12</strong></td>
+          <td>A smarter way to manage your schedule</td>
+          <td>System A</td>
+          <td><code>pal-happy</code></td>
+          <td>Workflow + calendar-plus-white</td>
+        </tr><tr>
+          <td><strong>P1-13</strong></td>
+          <td>Make your booking experience smoother</td>
+          <td>System A</td>
+          <td><code>pal-happy</code></td>
+          <td>Page craft (ee header)</td>
+        </tr><tr>
+          <td><strong>P1-14</strong></td>
+          <td>Your Meeticulous progress</td>
+          <td>System A</td>
+          <td><code>tara-starry</code></td>
+          <td>Progress (ee header)</td>
+        </tr><tr>
+          <td><strong>P2-01</strong></td>
+          <td>Introducing Products Remembering</td>
+          <td>System A</td>
+          <td><code>rupy-proud</code></td>
+          <td>Products (ee header)</td>
+        </tr><tr>
+          <td><strong>P2-02</strong></td>
+          <td>A smarter way to remember</td>
+          <td>System A</td>
+          <td><code>rupy-proud</code></td>
+          <td>Products + credit-card-white</td>
+        </tr><tr>
+          <td><strong>P2-03</strong></td>
+          <td>Your Products Remembering journey</td>
+          <td>System A</td>
+          <td><code>rupy-proud</code></td>
+          <td>Products (ee header)</td>
+        </tr><tr>
+          <td><strong>P2-04</strong></td>
+          <td>Time to put it to work</td>
+          <td>System A</td>
+          <td><code>rupy-proud</code></td>
+          <td>Products + share-2-white</td>
+        </tr><tr>
+          <td><strong>P2-05</strong></td>
+          <td>Learn something new with Meeticulous</td>
+          <td>System A</td>
+          <td><code>tara-starry</code></td>
+          <td>Courses (ee header)</td>
+        </tr><tr>
+          <td><strong>P2-06</strong></td>
+          <td>Your learning journey starts here</td>
+          <td>System A</td>
+          <td><code>tara-starry</code></td>
+          <td>Courses + gift-white</td>
+        </tr><tr>
+          <td><strong>P2-07</strong></td>
+          <td>Continue where you left off</td>
+          <td>System A</td>
+          <td><code>tara-starry</code></td>
+          <td>In progress + clock-white</td>
+        </tr><tr>
+          <td><strong>P2-08</strong></td>
+          <td>Course completion and next steps</td>
+          <td>System A</td>
+          <td><code>tara-starry</code></td>
+          <td>Completed (ee header)</td>
+        </tr><tr>
+          <td><strong>P2-09</strong></td>
+          <td>Ready for a different booking experience?</td>
+          <td>System A</td>
+          <td><code>rupy-proud</code></td>
+          <td>Compare (ee header)</td>
+        </tr><tr>
+          <td><strong>P2-10</strong></td>
+          <td>Your scheduling workflow deserves better</td>
+          <td>System A</td>
+          <td><code>rupy-proud</code></td>
+          <td>Workflow + credit-card-white</td>
+        </tr><tr>
+          <td><strong>P2-11</strong></td>
+          <td>See what switching to Meeticulous looks like</td>
+          <td>System A</td>
+          <td><code>rupy-proud</code></td>
+          <td>Migration (ee header)</td>
+        </tr><tr>
+          <td><strong>P2-12</strong></td>
+          <td>Make your next scheduling decision easier</td>
+          <td>System A</td>
+          <td><code>rupy-proud</code></td>
+          <td>Pricing + credit-card-white</td>
+        </tr><tr>
+          <td><strong>P2-13</strong></td>
+          <td>Discover more with Meeticulous</td>
+          <td>System A</td>
+          <td><code>tara-starry</code></td>
+          <td>Meeticulous Pro (ee header)</td>
+        </tr><tr>
+          <td><strong>P2-14</strong></td>
+          <td>You are approaching your plan limit</td>
+          <td>System A</td>
+          <td><code>rupy-proud</code></td>
+          <td>Usage + clock-white</td>
+        </tr><tr>
+          <td><strong>P2-15</strong></td>
+          <td>Your trial is ending</td>
+          <td>System A</td>
+          <td><code>tara-starry</code></td>
+          <td>Trial ending + clock-white</td>
+        </tr><tr>
+          <td><strong>P2-16</strong></td>
+          <td>Your plan has been updated</td>
+          <td>System B</td>
+          <td><code>None (Transactional)</code></td>
+          <td>Plan updated + badge-check</td>
+        </tr><tr>
+          <td><strong>P2-17</strong></td>
+          <td>Your subscription needs attention</td>
+          <td>System B</td>
+          <td><code>None (Transactional)</code></td>
+          <td>Action required + credit-card</td>
+        </tr><tr>
+          <td><strong>P2-18</strong></td>
+          <td>It has been a while</td>
+          <td>System A</td>
+          <td><code>pal-curious</code></td>
+          <td>Check-in + clock-white</td>
+        </tr><tr>
+          <td><strong>P2-19</strong></td>
+          <td>Here is what you have accomplished</td>
+          <td>System A</td>
+          <td><code>tara-starry</code></td>
+          <td>Recap (ee header)</td>
+        </tr><tr>
+          <td><strong>P2-20</strong></td>
+          <td>What is new at Meeticulous</td>
+          <td>System A</td>
+          <td><code>squad-wave</code></td>
+          <td>Changelog + gift-white</td>
+        </tr><tr>
+          <td><strong>P2-21</strong></td>
+          <td>Make more of your Meeticulous experience</td>
+          <td>System A</td>
+          <td><code>squad-wave</code></td>
+          <td>Grow (ee header)</td>
+        </tr><tr>
+          <td><strong>P2-22</strong></td>
+          <td>We would love to have you back</td>
+          <td>System A</td>
+          <td><code>squad-wave</code></td>
+          <td>Welcome back + gift-white</td>
+        </tr>
+    </tbody>
+  </table>
+</main>
+</body>
+</html>
