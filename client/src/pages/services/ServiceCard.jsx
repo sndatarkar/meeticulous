@@ -49,15 +49,15 @@ export function ServiceCard({ service: s, publicHref, onEdit, onToggle, onDuplic
         aria-label={`Edit ${s.title}`}
         aria-describedby={detailsId}
         className={cn(
-          'block w-full rounded-[12px] p-1 text-left transition-colors hover:bg-blush/40 active:bg-blush',
+          'block w-full rounded-md p-1 text-left transition-colors hover:bg-blush/40 active:bg-blush',
           'focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-rose',
           !s.is_active && 'opacity-70',
         )}
       >
         <span className="flex items-start gap-3 pr-11">
           {s.thumbnail_url
-            ? <img src={s.thumbnail_url} alt="" className="h-14 w-14 flex-shrink-0 rounded-[12px] object-cover" />
-            : <span aria-hidden="true" className="flex h-14 w-14 flex-shrink-0 items-center justify-center rounded-[12px] bg-blush text-base font-bold text-maroon/40">{(s.title || '?').charAt(0).toUpperCase()}</span>}
+            ? <img src={s.thumbnail_url} alt="" className="h-14 w-14 flex-shrink-0 rounded-lg object-cover" />
+            : <span aria-hidden="true" className="flex h-14 w-14 flex-shrink-0 items-center justify-center rounded-lg bg-blush text-base font-bold text-maroon/40">{(s.title || '?').charAt(0).toUpperCase()}</span>}
           <span className="block min-w-0 flex-1">
             <span className="line-clamp-2 break-words text-[15px] font-semibold leading-snug text-ink">
               {s.title}
