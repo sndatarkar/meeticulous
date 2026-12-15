@@ -5,6 +5,7 @@ import useFeatureFlags from '../../hooks/useFeatureFlags';
 import loadRazorpay from '../../utils/loadRazorpay';
 import toast from 'react-hot-toast';
 import { toastError } from '../../utils/toastError';
+import { formatInr } from '../../utils/membershipPricing';
 
 const fmtTime = (iso) => new Date(iso).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
 
@@ -80,7 +81,7 @@ export default function RescheduleModal({ open, booking, onClose, onDone }) {
     <Modal open={open} title="Reschedule booking" onClose={onClose}>
       <p className="text-sm text-gray-500 mb-3">
         Currently: {new Date(booking.scheduled_at).toLocaleString('en-IN')}
-        {feeDue > 0 && <> · <span className="text-maroon font-medium">₹{feeDue} fee applies</span></>}
+        {feeDue > 0 && <> · <span className="text-maroon font-medium">{formatInr(feeDue)} fee applies</span></>}
         {count === 0 && vendorFee > 0 && <> · <span className="text-green-600">first reschedule free</span></>}
       </p>
       <label className="block text-sm font-medium mb-1" htmlFor="resched-date">New date</label>
@@ -101,7 +102,7 @@ export default function RescheduleModal({ open, booking, onClose, onDone }) {
       )}
       <button type="button" onClick={confirm} disabled={!picked || busy}
         className="w-full bg-maroon text-white py-2.5 rounded-lg text-sm font-medium disabled:opacity-50">
-        {busy ? 'Working…' : feeDue > 0 ? `Pay ₹${feeDue} & Confirm` : 'Confirm reschedule'}
+        {busy ? 'Working…' : feeDue > 0 ? `Pay ${formatInr(feeDue)} & Confirm` : 'Confirm reschedule'}
       </button>
     </Modal>
   );

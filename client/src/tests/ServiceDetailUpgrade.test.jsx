@@ -150,7 +150,7 @@ describe('ServiceDetail targeted sidebar, host & section nav upgrade', () => {
     fireEvent.click(feeBtn);
     const feeDialog = screen.getByRole('dialog', { name: 'Price breakdown' });
     expect(feeDialog).toBeTruthy();
-    expect(feeDialog.textContent).toContain('₹2556.82');
+    expect(feeDialog.textContent).toContain('₹2,556.82');
     fireEvent.keyDown(window, { key: 'Escape' });
     expect(screen.queryByRole('dialog', { name: 'Price breakdown' })).toBeNull();
   });
@@ -311,8 +311,8 @@ describe('ServiceDetail targeted sidebar, host & section nav upgrade', () => {
     expect(mobileCard.textContent).toContain('Startup Tax & GST Health Check');
     expect(mobileCard.textContent).toContain('with Priya Sharma, FCA · Google Meet');
     expect(mobileCard.textContent).toContain('Platform fee & GST');
-    expect(mobileCard.textContent).toContain('₹2556.82');
-    expect(mobileCard.textContent).toContain('Total ₹2556.82 incl. fee');
+    expect(mobileCard.textContent).toContain('₹2,556.82');
+    expect(mobileCard.textContent).toContain('Total ₹2,556.82 incl. fee');
 
     // Floating bar is initially visible; clicking its price side smooth-scrolls to the mobile booking card
     const floatingBar = container.querySelector('.sd-floating-bar');
