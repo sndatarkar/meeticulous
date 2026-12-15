@@ -61,7 +61,7 @@ describe('membership quick join', () => {
 
   test('a paid tier CTA goes to that tier\'s checkout, carrying the billing choice', async () => {
     renderAt();
-    fireEvent.click(within(screen.getByRole('article', { name: 'Premium membership' })).getByRole('button', { name: 'Subscribe It' }));
+    fireEvent.click(within(screen.getByRole('article', { name: 'Premium membership' })).getByRole('button', { name: 'Subscribe' }));
     await waitFor(() => expect(where.pathname).toBe('/aastha/membership/premium/checkout'));
     expect(where.search).toBe('?billing=monthly');
     expect(screen.queryByText('login page')).toBeNull();
@@ -71,7 +71,7 @@ describe('membership quick join', () => {
     data.tiers[1].price_inr_yearly = 4990;
     renderAt();
     fireEvent.click(within(screen.getByRole('article', { name: 'Premium membership' })).getByRole('button', { name: /Yearly/ }));
-    fireEvent.click(within(screen.getByRole('article', { name: 'Premium membership' })).getByRole('button', { name: 'Subscribe It' }));
+    fireEvent.click(within(screen.getByRole('article', { name: 'Premium membership' })).getByRole('button', { name: 'Subscribe' }));
     await waitFor(() => expect(where.search).toBe('?billing=yearly'));
     delete data.tiers[1].price_inr_yearly;
   });
@@ -84,7 +84,7 @@ describe('membership quick join', () => {
     await waitFor(() => expect(auth.loginWithOtp).toHaveBeenCalledWith('9876543210', '123456'));
     expect(auth.setMode).toHaveBeenCalledWith('traveling');
 
-    fireEvent.click(await within(screen.getByRole('dialog')).findByRole('button', { name: 'Subscribe It' }));
+    fireEvent.click(await within(screen.getByRole('dialog')).findByRole('button', { name: 'Subscribe' }));
     await waitFor(() => expect(createMembershipSubscription).toHaveBeenCalledWith('paid1', 'monthly'));
     expect(window.Razorpay).toHaveBeenCalledWith(expect.objectContaining({
       subscription_id: 'sub_1',
@@ -95,7 +95,7 @@ describe('membership quick join', () => {
 
   test('a free tier joins straight after the code, with no second tap', async () => {
     renderAt();
-    fireEvent.click(within(screen.getByRole('article', { name: 'Subscriber membership' })).getByRole('button', { name: 'Subscribe It' }));
+    fireEvent.click(within(screen.getByRole('article', { name: 'Subscriber membership' })).getByRole('button', { name: 'Join free' }));
     await signInThroughSheet();
     await waitFor(() => expect(joinMembership).toHaveBeenCalledWith('free1'));
     expect(createMembershipSubscription).not.toHaveBeenCalled();
@@ -119,7 +119,7 @@ describe('membership quick join', () => {
   test('a signed-in viewer skips the sheet and joins in one tap', async () => {
     auth.user = { id: 'u1', name: 'Riya' };
     renderAt();
-    fireEvent.click(within(screen.getByRole('article', { name: 'Subscriber membership' })).getByRole('button', { name: 'Subscribe It' }));
+    fireEvent.click(within(screen.getByRole('article', { name: 'Subscriber membership' })).getByRole('button', { name: 'Join free' }));
     await waitFor(() => expect(joinMembership).toHaveBeenCalledWith('free1'));
     expect(screen.queryByRole('dialog')).toBeNull();
   });
