@@ -48,8 +48,11 @@ export const listSlug = (professionLabel, citySlug) =>
 
 /**
  * @param {object} board  GET /api/leaderboard response
- * @returns {{ h1, title, description, h2Top, h2All, h2How, who, where, faqs }}
+ * @returns {{ h1, title, description, h2Top, h2All, h2How, who, where, faqs, featured }}
  */
+// Ranked hosts needed before the board is called a "Top" list.
+export const FULL_BOARD = 10;
+
 export function leaderboardSeo(board) {
   const label = board?.profession?.label || '';
   const who = label ? pluralize(label) : 'Professionals';
@@ -62,8 +65,12 @@ export function leaderboardSeo(board) {
   const first = topHosts[0];
 
   // The live hub says "Top"; the weekly static /lists page owns "Best" (founder, 2026-12-11).
-  const h1 = `Top ${who} ${where}`;
-  const core = `${h1}: Live Leaderboard`;
+  // Under a full top ten, "Top 4 professionals" oversells a thin board: the heading
+  // says "Featured" instead. The <title> keeps the searched-for "Top" phrase.
+  const featured = !!board && (board.total || 0) < FULL_BOARD;
+  const top = `Top ${who} ${where}`;
+  const h1 = featured ? `Featured ${whoLower} ${where}` : top;
+  const core = `${top}: Live Leaderboard`;
   const title = `${core} | Meeticulous`.length <= 60 ? `${core} | Meeticulous` : core;
 
   const description = n > 1
@@ -87,7 +94,7 @@ export function leaderboardSeo(board) {
   );
 
   return {
-    who, where, h1, title, description, faqs,
+    who, where, h1, title, description, faqs, featured,
     listSlug: listSlug(label, board?.city?.slug),
     h2Top: (board?.total || 0) > 1
       ? `Top ${Math.min(3, board.total)} ${whoLower} ${where}`
