@@ -46,12 +46,12 @@ function rupeesToWords(amount) {
 
 // Bank row: a real value, or a muted "to be provided" placeholder until the
 // founder supplies it (bank details are env/config-driven on the seller).
-const bankRow = (k, v) => `<div class="k">${esc(k)}</div>` +
-  (v ? `<div class="v">${esc(v)}</div>` : `<div class="v tbd">to be provided</div>`);
+const bankRow = (k, v) => `<div><span>${esc(k)}</span> ` +
+  (v ? `<strong>${esc(v)}</strong></div>` : `<em>to be provided</em></div>`);
 
 function buildTaxInvoiceHTML(inv = {}) {
   // Legal invoicing entity — ALWAYS from seller config (env-overridable). The
-  // brand chrome (Rajmudra header, Meeticulous band) is presentation; every
+  // brand chrome (Meeticulous wordmark, Rupy) is presentation; every
   // legal field below (name, GSTIN, PAN, address, signatory, legalese, bank)
   // binds to this `s` so the registered entity stamped on the invoice stays
   // correct and flips only with the GST registration (SELLER_* env).
@@ -60,10 +60,13 @@ function buildTaxInvoiceHTML(inv = {}) {
   const isSub = type === 'subscription';
   const isCom = type === 'commission';
   const isRsf = type === 'reschedule';
+  const isPrd = type === 'product';
   const itemDesc = isSub ? 'Meeticulous — subscription plan'
     : isCom ? 'Meeticulous — platform commission'
     : isRsf ? 'Booking reschedule fee'
+    : isPrd ? 'Digital product platform fee'
     : 'Booking convenience / platform fee';
+  const category = isSub ? 'Subscription' : isCom ? 'Commission' : isRsf ? 'Reschedule fee' : 'Platform fee';
 
   // Intra (CGST+SGST) vs inter (IGST) — mutually exclusive by construction.
   const intra = Number(inv.igst) === 0 && (Number(inv.cgst) > 0 || Number(inv.sgst) > 0);
@@ -75,10 +78,10 @@ function buildTaxInvoiceHTML(inv = {}) {
     : taxable > 0 ? Math.round((totalGst / taxable) * 10000) / 100 : 0;
   const halfPct = Math.round((ratePct / 2) * 100) / 100;
   const fmtPct = (p) => `${Number.isInteger(p) ? p : Number(p.toFixed(2))}%`;
+  const taxRow = (label, amount) => `<tr><td>${label}</td><td class="num">${inr(amount)}</td></tr>`;
   const taxRows = intra
-    ? `<div class="row"><span>CGST @ ${fmtPct(halfPct)}</span><span class="v">${inr(inv.cgst)}</span></div>
-       <div class="row"><span>SGST @ ${fmtPct(halfPct)}</span><span class="v">${inr(inv.sgst)}</span></div>`
-    : `<div class="row"><span>IGST @ ${fmtPct(ratePct)}</span><span class="v">${inr(inv.igst)}</span></div>`;
+    ? taxRow(`CGST @ ${fmtPct(halfPct)}`, inv.cgst) + taxRow(`SGST @ ${fmtPct(halfPct)}`, inv.sgst)
+    : taxRow(`IGST @ ${fmtPct(ratePct)}`, inv.igst);
 
   const posState = stateService.normalizeState(inv.place_of_supply);
   const posLabel = posState ? `${posState.name} (${posState.code})` : (inv.place_of_supply || '—');
@@ -89,237 +92,208 @@ function buildTaxInvoiceHTML(inv = {}) {
 
   // source_id for a reschedule invoice is the reschedule_payments row, not the
   // booking — labelling it "Booking ref" would point auditors at the wrong id.
-  const refLabel = isSub ? 'Charge ref' : isRsf ? 'Reschedule ref' : 'Booking ref';
+  const refLabel = isSub ? 'Charge ref' : isRsf ? 'Reschedule ref' : isPrd ? 'Order ref' : 'Booking ref';
   const refId = inv.source_id ? String(inv.source_id).slice(0, 8) : '—';
   const sacLabel = SAC_LABEL[inv.sac_code] || 'Information technology services';
 
   const note = isSub
-    ? 'GST is charged on top of the plan price. Computer-generated invoice, digitally signed.'
+    ? 'GST is charged on top of the plan price. Computer-generated invoice.'
     : isCom
       ? 'Commission is GST-inclusive: the amount already contains the GST shown. The host claims the GST as input credit.'
       : isRsf
         ? 'The reschedule fee is GST-inclusive: the amount charged already contains the GST shown. Covers rescheduling your booking on Meeticulous.'
+        : isPrd
+        ? "Covers Meeticulous's platform fee only. The digital product is supplied by the host, who invoices separately if GST-registered."
         : "Covers Meeticulous's platform fee only. The booked service is supplied by the host, who invoices separately if GST-registered.";
 
-  const buyerTaxLine = inv.buyer_gstin
-    ? `<div class="gst">GSTIN <b>${esc(inv.buyer_gstin)}</b></div>`
-    : `<div class="b2c">Unregistered (B2C)</div>`;
-
   // Secondary legal-identity id: LLPIN for an LLP, else CIN. Labelled accordingly.
-  const regId = s.llpin ? `LLPIN ${esc(s.llpin)}` : s.cin ? `CIN ${esc(s.cin)}` : '';
+  const regId = s.llpin ? ['LLPIN', s.llpin] : s.cin ? ['CIN', s.cin] : null;
+
+  const kv = (k, v) => (v ? `<tr><td>${esc(k)}</td><td>${esc(v)}</td></tr>` : '');
+  const cell = (k, v) => `<div><span>${esc(k)}</span><strong>${esc(v)}</strong></div>`;
+  const sellerState = [s.stateName, s.stateCode && `(${s.stateCode})`].filter(Boolean).join(' ');
 
   return `<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tax Invoice ${esc(inv.invoice_number)}</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
+ /* Token values from design-system/tokens: the file is self-contained, so they are inlined. */
  :root{
-   --saffron:#F4621E;--saffron-deep:#D94E12;--saffron-tint:#FDEFE6;
-   --marigold:#FBB017;--rani:#EC1E79;--teal:#148A80;--navy:#2A2C6E;
-   --cream:#FBF4E6;--ink:#20242E;--mut:#6C7280;--faint:#A2A8B2;
-   --line:#ECEEF1;--line2:#E0DED6;
-   --maroon:#960D32;--maroon-deep:#7A0A28;--maroon-tint:#FBEAF0;
+   --maroon:#960D32;--maroon-dark:#7A0A28;--blush:#FFE4EA;--cream:#FBF5F3;--ink:#2B0A14;--dim:#6B524F;
+   --rule:#EBDCD9;--row:#F5ECEA;--display:'Bricolage Grotesque',system-ui,sans-serif;
  }
- *{box-sizing:border-box} html,body{margin:0;padding:0;background:#e9ebee}
- body{font-family:'Poppins',system-ui,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
- .inr{white-space:nowrap}
- .tbd{color:var(--faint)!important;font-style:italic;font-weight:500!important}
- .sheet{width:210mm;min-height:297mm;margin:10px auto;background:#fff;display:flex;flex-direction:column;position:relative;overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,.12)}
- .top{position:relative;background:linear-gradient(120deg,#F4621E 0%,#F4621E 55%,#E24E12 100%);color:#fff;padding:26px 20mm 30px;overflow:hidden}
- .top .stripes{position:absolute;inset:0;opacity:.10;background:repeating-linear-gradient(135deg,#fff 0 2px,transparent 2px 16px)}
- .top .row{position:relative;display:flex;justify-content:space-between;align-items:flex-start}
- .brand{display:flex;align-items:center;gap:13px}
- .brand .seal{width:48px;height:48px;display:block}
- .brand .word{height:30px;width:auto;display:block}
- .doc{text-align:right}
- .doc .t{font-family:'Baloo 2',sans-serif;font-weight:800;font-size:26px;letter-spacing:1px;line-height:1}
- .doc .orig{font-size:9px;letter-spacing:1.5px;text-transform:uppercase;opacity:.9;margin-top:6px}
- .frieze{height:12px;width:100%;display:block}
- .body{flex:1 0 auto;padding:22px 20mm 0;position:relative}
- .watermark{position:absolute;right:-120px;top:150px;width:420px;height:420px;opacity:.04;pointer-events:none}
- .parties{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-bottom:16px;position:relative}
- .lbl{font-size:8.5px;letter-spacing:1.6px;text-transform:uppercase;color:var(--saffron-deep);font-weight:700;margin-bottom:8px}
- .party .nm{font-weight:700;font-size:13px;color:var(--navy);line-height:1.3}
- .party .ln{font-size:10px;color:var(--mut);line-height:1.6}
- .party .gst{margin-top:6px;font-size:10px}.party .gst b{color:var(--navy)}
- .party .b2c{margin-top:6px;font-size:10px;color:var(--mut)}
- .idtable{display:grid;grid-template-columns:auto 1fr;gap:5px 14px;font-size:10px}
- .idtable .k{color:var(--mut)}.idtable .v{font-weight:600;color:var(--ink)}.idtable .v.no{color:var(--saffron-deep)}
- .gstpill{display:inline-flex;align-items:center;gap:8px;margin:4px 0 18px;background:var(--saffron-tint);border:1px solid #F3C9B2;border-radius:999px;padding:7px 16px;font-size:10px;font-weight:600;color:var(--saffron-deep);letter-spacing:.3px}
- .gstpill .dot{width:5px;height:5px;border-radius:50%;background:var(--saffron)}
- .product{display:flex;align-items:center;gap:15px;margin:0 0 20px;background:var(--maroon-tint);border:1px solid #F0CBD8;border-left:4px solid var(--maroon);border-radius:14px;padding:13px 18px}
- .product .pico{width:44px;height:44px;border-radius:11px;flex:none;display:block}
- .product .pword{height:21px;width:auto;display:block;margin-bottom:5px}
- .product .psub{font-size:9px;color:var(--maroon-deep);opacity:.9;line-height:1.4}
- .product .pby{margin-left:auto;text-align:right;font-size:9px;color:var(--mut);line-height:1.5}
- .product .pby b{color:var(--maroon-deep);font-size:10px}
- .amount{display:flex;align-items:center;gap:11px;margin:0 0 16px}
- .amount .big{font-family:'Baloo 2',sans-serif;font-weight:800;font-size:19px;color:var(--ink)}
- .pill{font-size:8.5px;font-weight:700;color:#0a7c46;background:#e9f8ef;border:1px solid #b7e8cd;padding:4px 11px;border-radius:999px}
- .amount .paymeta{margin-left:auto;font-size:9px;color:var(--mut);text-align:right}
- table.items{width:100%;border-collapse:collapse;font-size:10.5px}
- table.items thead th{background:var(--cream);color:var(--navy);font-weight:700;font-size:8.5px;letter-spacing:.8px;text-transform:uppercase;text-align:right;padding:11px 12px}
- table.items thead th.l{text-align:left;border-top-left-radius:9px;border-bottom-left-radius:9px}
- table.items thead th.r{border-top-right-radius:9px;border-bottom-right-radius:9px}
- table.items tbody td{padding:15px 12px;text-align:right;border-bottom:1px solid var(--line);vertical-align:top}
- table.items tbody td.l{text-align:left}
- table.items .num{color:var(--saffron-deep);font-weight:700}
- table.items .desc .d{font-weight:600;color:var(--ink)}
- table.items .desc .s{color:var(--mut);font-size:9px;margin-top:3px}
- .lower{display:flex;justify-content:space-between;gap:30px;margin-top:20px}
- .words{flex:1;align-self:flex-start;background:var(--cream);border-left:4px solid var(--saffron);border-radius:0 10px 10px 0;padding:12px 16px;font-size:10px;color:var(--ink);max-width:95mm}
- .words b{color:var(--saffron-deep)}
- .totals{width:78mm;font-size:10.5px}
- .totals .row{display:flex;justify-content:space-between;padding:6px 2px;color:var(--mut)}.totals .row .v{color:var(--ink);font-weight:500}
- .totals .grand{margin-top:8px;background:var(--saffron-tint);border:1px solid #F3C9B2;border-radius:12px;padding:12px 16px;display:flex;justify-content:space-between;align-items:center}
- .totals .grand .gl{font-family:'Baloo 2',sans-serif;font-weight:700;font-size:13px;color:var(--saffron-deep)}
- .totals .grand .gv{font-family:'Baloo 2',sans-serif;font-weight:800;font-size:18px;color:var(--saffron-deep)}
- .tax-summary{margin-top:24px;display:grid;grid-template-columns:1.1fr 1fr;gap:26px;align-items:start}
- table.tsum{width:100%;border-collapse:collapse;font-size:9px}
- table.tsum th{text-align:right;font-weight:700;color:var(--faint);font-size:7.5px;text-transform:uppercase;padding:0 0 7px;border-bottom:1px solid var(--line2)}
- table.tsum th.l{text-align:left}
- table.tsum td{text-align:right;padding:9px 0 0;border-bottom:1px solid var(--line)}
- table.tsum td.l{text-align:left} table.tsum tr:last-child td{border-bottom:none;font-weight:700;color:var(--ink)}
- .sac-note{font-size:9px;color:var(--mut);line-height:1.6}.sac-note b{color:var(--ink)}.sac-note .cg{display:block;margin-top:9px}
- .foot{flex-shrink:0;margin-top:22px}
- .footgrid{padding:0 20mm 14px;display:grid;grid-template-columns:1fr auto;gap:30px;align-items:end}
- .bank .lbl{margin-bottom:7px}
- .bank .bk{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:9.5px}
- .bank .bk .k{color:var(--mut)}.bank .bk .v{font-weight:600;color:var(--navy)}
- .sign{text-align:right;min-width:62mm}
- .sign .cert{font-size:8.5px;color:var(--mut);max-width:60mm;margin:0 0 4px auto;line-height:1.5}
- .sign .sigimg{height:68px;width:auto;display:block;margin:0 8px -10px auto;position:relative;z-index:2}
- .sign .line{border-top:1.5px solid var(--navy);width:56mm;margin-left:auto;padding-top:7px}
- .sign .line .s1{font-family:'Baloo 2',sans-serif;font-weight:700;font-size:11px;color:var(--navy)}
- .sign .line .s2{font-size:8.5px;color:var(--mut);margin-top:1px}
- .legal{text-align:center;font-size:8px;color:var(--faint);padding:0 20mm 10px;line-height:1.5}.legal b{color:var(--mut)}
- @page{size:A4;margin:0} @media print{html,body{background:#fff}.sheet{box-shadow:none;margin:0}}
+ *{box-sizing:border-box}
+ html{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ body{margin:0;padding:20px 0;background:#E9DFDC;color:var(--ink);font:400 10.5px/1.45 'Poppins',system-ui,sans-serif;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+ h1,h2{font-family:var(--display);font-weight:800;margin:0}
+ strong{font-weight:600}
+ table{width:100%;border-collapse:collapse}
+ /* Grows past one page rather than clipping: a cut-off legal field is worse than a second sheet. */
+ .sheet{width:210mm;min-height:297mm;margin:0 auto;background:#fff;display:flex;flex-direction:column;overflow-wrap:anywhere}
+ .over{display:block;font-size:9px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--dim)}
+ .num{text-align:right;white-space:nowrap}
+ .card{border:1px solid var(--rule);border-radius:14px;overflow:hidden}
+ .head{border-top:6px solid var(--maroon);border-bottom:1px solid var(--rule);background:var(--blush);padding:18px 28px 16px;display:flex;justify-content:space-between;gap:20px;color:var(--dim)}
+ .head strong{color:var(--ink)}
+ .logo{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+ .logo img{height:24px;display:block}
+ .orig{display:inline-flex;align-items:center;gap:6px;background:#fff;border:1px solid var(--rule);border-radius:999px;padding:3px 10px;font-size:9.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--maroon)}
+ .orig i{width:6px;height:6px;border-radius:50%;background:var(--maroon)}
+ .doc{text-align:right;flex:none}
+ .doc h1{font-size:20px;letter-spacing:-.03em;color:var(--maroon);line-height:1.1;margin-bottom:4px}
+ .main{flex:1;padding:16px 28px;display:flex;flex-direction:column;gap:14px}
+ .parties{display:grid;grid-template-columns:1fr 1.12fr}
+ .parties>div{padding:13px 16px}
+ .parties>div+div{border-left:1px solid var(--rule);background:var(--cream)}
+ .parties .over{color:var(--maroon);font-size:9.5px;margin-bottom:5px}
+ .parties h2{font-size:13.5px;margin-bottom:5px}
+ .kv td{padding:2px 0;vertical-align:top;font-weight:600}
+ .kv td:first-child{width:112px;padding-right:8px;color:var(--dim);font-weight:500}
+ .strip{display:grid;grid-template-columns:1fr 1.5fr .8fr .9fr 1fr;gap:10px;background:var(--cream);border-radius:12px;padding:9px 14px}
+ .strip span{display:block;font-size:9px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--dim)}
+ .items th{background:var(--blush);color:var(--maroon);font-family:var(--display);font-weight:700;font-size:10px;text-align:left;padding:9px 12px;border-bottom:1px solid var(--rule)}
+ .items td{padding:11px 12px;vertical-align:top}
+ .items .num{text-align:right}
+ .items small{display:block;font-size:9.5px;color:var(--dim)}
+ .items tfoot td{background:var(--cream);border-top:1px solid var(--rule);font-weight:700;padding:8px 12px}
+ .sum{display:grid;grid-template-columns:1.15fr .85fr;gap:16px}
+ .left{display:flex;flex-direction:column;gap:10px}
+ .box{padding:10px 14px}
+ .pay{background:var(--cream);display:flex;align-items:center;gap:10px}
+ .pay .chip{width:36px;height:30px;border-radius:9px;background:var(--blush);display:grid;place-items:center;flex:none}
+ .pay .chip img{width:22px}
+ .pay small{display:block;font-size:9.8px;color:var(--dim)}
+ .pill{margin-left:auto;background:#E7F7EE;color:#0F6A3B;font-size:9.5px;font-weight:700;letter-spacing:.08em;padding:3px 10px;border-radius:999px}
+ .words strong{font-family:var(--display);font-weight:700;font-size:11.5px}
+ .bank{display:grid;grid-template-columns:1fr 1fr;gap:2px 14px;margin-top:3px}
+ .bank span,.bank em{color:var(--dim)}
+ .tax{display:flex;flex-direction:column;justify-content:space-between}
+ .tax td{padding:6px 14px;border-bottom:1px solid var(--row)}
+ .tax .num{font-weight:600}
+ .tax .sub td{background:var(--cream);font-weight:700}
+ .grand{background:var(--maroon);color:#fff;padding:11px 14px;display:flex;align-items:baseline;justify-content:space-between;font-family:var(--display);font-weight:700;font-size:12px}
+ .grand strong{font-weight:800;font-size:17px;letter-spacing:-.02em}
+ .sign{display:grid;grid-template-columns:1.35fr .65fr;gap:16px;align-items:center;padding:11px 14px;font-size:9.6px;color:var(--dim)}
+ .sign p{margin:0 0 5px}.sign p:last-child{margin:0}
+ .sign strong{color:var(--ink)}
+ .sig{border-left:1px solid var(--rule);padding-left:14px;text-align:right}
+ .sig img{height:54px;display:block;margin:0 0 4px auto}
+ .sig strong{display:block;font-size:10.5px}
+ .foot{background:var(--maroon-dark);color:var(--blush);padding:13px 28px;display:flex;align-items:center;justify-content:space-between;gap:20px;font-size:9.4px;break-inside:avoid}
+ .foot strong{color:#fff}
+ .foot div+div{display:flex;align-items:center;gap:10px;flex:none}
+ .foot .rupy{width:32px}.foot .wm{height:18px}
+ @page{size:A4 portrait;margin:0}
+ @media print{body{background:#fff;padding:0}}
 </style></head>
-<body><div class="sheet">
- <div class="top">
-   <div class="stripes"></div>
-   <div class="row">
-     <div class="brand">
-       <img class="seal" src="${A.RAJMUDRA_SEAL}" alt="Rajmudra">
-       <img class="word" src="${A.RAJMUDRA_WORD}" alt="Rajmudra">
-     </div>
-     <div class="doc"><div class="t">TAX INVOICE</div><div class="orig">Original for Recipient</div></div>
+<body><main class="sheet">
+ <header class="head">
+   <div>
+     <div class="logo"><img src="${A.WORDMARK}" alt="Meeticulous"><span class="orig"><i></i>Original for Recipient</span></div>
+     Operated by <strong>${esc(s.legalName)}</strong>
    </div>
- </div>
- <svg class="frieze" viewBox="0 0 120 12" preserveAspectRatio="none" aria-hidden="true">
-   <defs><pattern id="fz" width="12" height="12" patternUnits="userSpaceOnUse">
-     <rect width="12" height="12" fill="#FBB017"/>
-     <path d="M0 12 q3 -7 6 0 q3 -7 6 0 Z" fill="#EC1E79"/>
-     <circle cx="6" cy="3.5" r="1.7" fill="#148A80"/>
-     <circle cx="0" cy="3.5" r="1.3" fill="#F4621E"/><circle cx="12" cy="3.5" r="1.3" fill="#F4621E"/>
-   </pattern></defs>
-   <rect width="120" height="12" fill="url(#fz)"/>
- </svg>
-
- <div class="body">
-   <svg class="watermark" viewBox="0 0 100 100" aria-hidden="true">
-     <g transform="translate(50,50)" fill="#F4621E"><circle r="9"/>
-       <g id="wp"><path d="M0 -40 q7 11 0 22 q-7 -11 0 -22 Z"/></g>
-       <use href="#wp" transform="rotate(30)"/><use href="#wp" transform="rotate(60)"/><use href="#wp" transform="rotate(90)"/>
-       <use href="#wp" transform="rotate(120)"/><use href="#wp" transform="rotate(150)"/><use href="#wp" transform="rotate(180)"/>
-       <use href="#wp" transform="rotate(210)"/><use href="#wp" transform="rotate(240)"/><use href="#wp" transform="rotate(270)"/>
-       <use href="#wp" transform="rotate(300)"/><use href="#wp" transform="rotate(330)"/>
-     </g>
-   </svg>
-
-   <div class="parties">
-     <div class="party">
-       <div class="lbl">Billed From</div>
-       <div class="nm">${esc(s.legalName)}</div>
-       <div class="ln">${esc(s.address)}</div>
-       <div class="ln" style="margin-top:6px">${esc(s.email)}${s.phone ? ' · ' + esc(s.phone) : ''}</div>
-       <div class="ln">PAN ${esc(s.pan)}${regId ? ' · ' + regId : ''}</div>
-     </div>
-     <div class="party">
-       <div class="lbl">Invoice Details</div>
-       <div class="idtable">
-         <div class="k">Invoice No.</div><div class="v no">${esc(inv.invoice_number)}</div>
-         <div class="k">Date of Issue</div><div class="v">${esc(fmtDate(inv.issued_at))}</div>
-         <div class="k">${esc(fiscalYearLabel(inv.issued_at))}</div><div class="v">Place: ${esc(posLabel)}</div>
-         <div class="k">Reverse Charge</div><div class="v">No</div>
-         <div class="k">Payment Ref</div><div class="v">${esc(inv.payment_id || '—')}</div>
-       </div>
-       <div class="lbl" style="margin-top:16px">Billed To</div>
-       <div class="nm">${esc(inv.buyer_name)}</div>
-       ${inv.buyer_address ? `<div class="ln">${esc(inv.buyer_address)}</div>` : ''}
-       ${buyerTaxLine}
-     </div>
+   <div class="doc">
+     <h1>TAX INVOICE</h1>
+     <div>Invoice No: <strong>${esc(inv.invoice_number)}</strong></div>
+     <div>Date of Issue: <strong>${esc(fmtDate(inv.issued_at))}</strong></div>
+     <div>${esc(refLabel)}: <strong>${esc(refId)}</strong></div>
    </div>
+ </header>
 
-   <div class="gstpill"><span class="dot"></span>Seller GSTIN ${esc(s.gstin)} · State Code ${esc(s.stateCode)}${inv.buyer_gstin ? ' &nbsp;|&nbsp; Buyer GSTIN ' + esc(inv.buyer_gstin) : ''}</div>
-
-   <div class="product">
-     <img class="pico" src="${A.MEETI_ICON}" alt="Meeticulous">
+ <div class="main">
+   <section class="card parties">
      <div>
-       <img class="pword" src="${A.MEETI_WORD}" alt="Meeticulous">
-       <div class="psub">Booking, hosting &amp; payments platform — the product supplied on this invoice</div>
+       <span class="over">Billed To (Recipient)</span>
+       <h2>${esc(inv.buyer_name)}</h2>
+       <table class="kv">
+         ${kv('Customer GSTIN', inv.buyer_gstin || 'Unregistered (B2C)')}
+         ${kv('Address', inv.buyer_address)}
+         ${kv('Place of Supply', posLabel)}
+       </table>
      </div>
-     <div class="pby">Supplied by<br><b>${esc(s.legalName)}</b></div>
-   </div>
-
-   <div class="amount">
-     <span class="big inr">${inr(inv.total)}</span><span class="pill">${statusPill}</span>
-     <span class="paymeta">${statusMeta}</span>
-   </div>
-
-   <table class="items">
-     <thead><tr><th class="l">#</th><th class="l">Description of Supply</th><th>HSN/SAC</th><th>Qty</th><th>Rate</th><th class="r">Amount</th></tr></thead>
-     <tbody><tr>
-       <td class="l num">1</td>
-       <td class="l desc"><div class="d">${esc(itemDesc)}</div><div class="s">${esc(refLabel)} ${esc(refId)}</div></td>
-       <td>${esc(inv.sac_code)}</td><td>1</td><td class="inr">${inr(inv.taxable_value)}</td><td class="inr">${inr(inv.taxable_value)}</td>
-     </tr></tbody>
-   </table>
-
-   <div class="lower">
-     <div class="words">
-       <b>Total in words:</b> ${esc(rupeesToWords(inv.total))}
-       <div style="margin-top:8px;color:var(--mut);font-size:9px">HSN/SAC ${esc(inv.sac_code)} — ${esc(sacLabel)}.</div>
+     <div>
+       <span class="over">Billed From / Supplied by</span>
+       <h2>${esc(s.legalName)}</h2>
+       <table class="kv">
+         ${kv('Supplier GSTIN', s.gstin)}
+         ${kv('PAN', s.pan)}
+         ${regId ? kv(regId[0], regId[1]) : ''}
+         ${kv('Address', s.address)}
+         ${kv('State & Code', sellerState)}
+         ${kv('Contact', [s.email, s.phone].filter(Boolean).join(' · '))}
+       </table>
      </div>
-     <div class="totals">
-       <div class="row"><span>Taxable Value</span><span class="v inr">${inr(inv.taxable_value)}</span></div>
-       ${taxRows}
-       <div class="grand"><span class="gl">Grand Total</span><span class="gv inr">${inr(inv.total)}</span></div>
-     </div>
-   </div>
+   </section>
 
-   <div class="tax-summary">
-     <table class="tsum">
-       <thead><tr><th class="l">Taxable</th><th>CGST</th><th>SGST</th><th>IGST</th><th>Total tax</th></tr></thead>
-       <tbody><tr><td class="l inr">${inr(inv.taxable_value)}</td><td class="inr">${inr(inv.cgst)}</td><td class="inr">${inr(inv.sgst)}</td><td class="inr">${inr(inv.igst)}</td><td class="inr">${inr(totalGst)}</td></tr></tbody>
+   <section class="card strip">
+     ${cell('Document', 'INV (Tax Invoice)')}
+     ${cell('Category', `${inv.buyer_gstin ? 'B2B' : 'B2C'} · ${category}`)}
+     ${cell('SAC / HSN', inv.sac_code)}
+     ${cell('Fiscal Year', fiscalYearLabel(inv.issued_at))}
+     ${cell('Reverse Charge', 'No')}
+   </section>
+
+   <section class="card">
+     <table class="items">
+       <thead><tr><th>Sr</th><th>Description of Supply</th><th>SAC</th><th class="num">Qty</th><th class="num">Unit Price</th><th class="num">Taxable Value</th></tr></thead>
+       <tbody><tr>
+         <td>1.</td>
+         <td><strong>${esc(itemDesc)}</strong><small>SAC ${esc(inv.sac_code)} — ${esc(sacLabel)}</small></td>
+         <td>${esc(inv.sac_code)}</td><td class="num">1</td><td class="num">${inr(inv.taxable_value)}</td><td class="num"><strong>${inr(inv.taxable_value)}</strong></td>
+       </tr></tbody>
+       <tfoot><tr><td colspan="5" class="num">Net Taxable Subtotal</td><td class="num">${inr(inv.taxable_value)}</td></tr></tfoot>
      </table>
-     <div class="sac-note"><b>SAC ${esc(inv.sac_code)}</b> — ${esc(sacLabel)}. <span class="cg">${esc(note)}</span></div>
-   </div>
- </div>
+   </section>
 
- <div class="foot">
-   <div class="footgrid">
-     <div class="bank">
-       <div class="lbl">Bank Details</div>
-       <div class="bk">
-         ${bankRow('Bank', s.bankName)}
-         ${bankRow('A/C No.', s.bankAccount)}
-         ${bankRow('IFSC', s.bankIfsc)}
-         ${bankRow('Branch', s.bankBranch)}
+   <section class="sum">
+     <div class="left">
+       <div class="card box pay">
+         <span class="chip"><img src="${A.PAYMENT}" alt=""></span>
+         <div><strong>Payment ref ${esc(inv.payment_id || '—')}</strong><small>${statusMeta}</small></div>
+         <span class="pill">${statusPill}</span>
+       </div>
+       <div class="card box words"><span class="over">Invoice Total in Words</span><strong>${esc(rupeesToWords(inv.total))}</strong></div>
+       <div class="card box"><span class="over">Bank Details</span>
+         <div class="bank">
+           ${bankRow('Bank', s.bankName)}
+           ${bankRow('A/C No.', s.bankAccount)}
+           ${bankRow('IFSC', s.bankIfsc)}
+           ${bankRow('Branch', s.bankBranch)}
+         </div>
        </div>
      </div>
-     <div class="sign">
-       <div class="cert">Certified that the particulars given above are true and correct.</div>
-       <img class="sigimg" src="${A.SIGNATURE}" alt="Authorised Signatory">
-       <div class="line"><div class="s1">Authorised Signatory</div><div class="s2">For ${esc(s.legalName)}</div></div>
+     <div class="card tax">
+       <table>
+         ${taxRow('Taxable Value', inv.taxable_value)}
+         ${taxRows}
+         <tr class="sub"><td>Total GST</td><td class="num">${inr(totalGst)}</td></tr>
+       </table>
+       <div class="grand"><span>Invoice Total (INR)</span><strong>${inr(inv.total)}</strong></div>
      </div>
-   </div>
-   <div class="legal"><b>${esc(s.legalName)}</b> is solely responsible for this supply and for issuing this invoice. Issued under the provisions of the CGST Act, 2017. &nbsp;·&nbsp; ${esc(s.website || 'rajmudramedia.com')}</div>
-   <svg class="frieze" viewBox="0 0 120 12" preserveAspectRatio="none" aria-hidden="true"><rect width="120" height="12" fill="url(#fz)"/></svg>
+   </section>
+
+   <section class="card sign">
+     <div>
+       <p>${esc(note)}</p>
+       <p><strong>${esc(s.legalName)}</strong> is solely responsible for this supply and for issuing this invoice. Issued under the provisions of the CGST Act, 2017.</p>
+       <p>Certified that the particulars given above are true and correct.</p>
+     </div>
+     <div class="sig"><img src="${A.SIGNATURE}" alt="Authorised Signatory"><strong>Authorised Signatory</strong>For ${esc(s.legalName)}</div>
+   </section>
  </div>
-</div>
+
+ <footer class="foot">
+   <div>
+     <strong>Details of Platform / ECO under GST — ${esc(s.legalName)} (operating Meeticulous)</strong><br>
+     ${esc(s.address)}<br>
+     GSTIN: <strong>${esc(s.gstin)}</strong> · PAN: <strong>${esc(s.pan)}</strong> · ${esc(s.website || 'meeticulous.com')}
+   </div>
+   <div><img class="rupy" src="${A.RUPY}" alt="Rupy"><img class="wm" src="${A.WORDMARK_INVERSE}" alt="Meeticulous"></div>
+ </footer>
+</main>
 <script>window.onload=function(){setTimeout(function(){window.print&&window.print()},350)}</script>
 </body></html>`;
 }
