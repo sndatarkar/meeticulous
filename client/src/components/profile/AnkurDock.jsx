@@ -15,6 +15,8 @@ const WORDMARK_IMG = '/brand/ds/01-logo/wordmark/mt-wordmark-full-color.svg';
  * - Click: opens clean macOS claim-your-page modal (zero extra chips/utility links).
  * - Dynamically clamps above the footer so it never overlaps the footer CTA, and
  *   steps aside once the footer leaves no room (it used to land on the header).
+ * - Hides while a field elsewhere on the page has focus (`.mt-hide-while-typing`),
+ *   so it never sits on an input the guest is filling in.
  */
 export default function AnkurDock({ firstName, username, showBranding = true, isPreview = false }) {
   const navigate = useNavigate();
@@ -80,7 +82,7 @@ export default function AnkurDock({ firstName, username, showBranding = true, is
   return (
     <div
       ref={dockRef}
-      className="hp-mac-dock"
+      className="hp-mac-dock mt-hide-while-typing"
       style={bottomPx != null ? { bottom: `${bottomPx}px`, visibility: noRoom ? 'hidden' : undefined } : undefined}
     >
       {open && (
