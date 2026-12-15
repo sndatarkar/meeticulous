@@ -18,6 +18,9 @@ const MODES = [
   { value: 'watch', label: 'Watch on Meeticulous' },
   { value: 'online', label: 'Online access (Google Drive)' },
 ];
+// The filled field is cream, and so is a lesson's card: white + a hairline here, or
+// the fields read as plain text. `!` because cn() joins classes, it doesn't merge them.
+const onCream = '!bg-white ring-1 ring-neutral-300';
 const isHttps = (u) => /^https:\/\/\S+$/i.test((u || '').trim());
 
 const fromRow = (c) => ({
@@ -176,13 +179,17 @@ export default function CourseEditor() {
                 )}
               </div>
               <div className="grid grid-cols-1 gap-2 md:grid-cols-2">
-                <Input aria-label={`${online ? 'Part' : 'Lesson'} ${i + 1} title`} placeholder={online ? 'Part title' : 'Lesson title'} value={l.title} onChange={(e) => setLesson(i, 'title', e.target.value)} />
+                <FormField label={online ? 'Part title' : 'Lesson title'} htmlFor={`crs-l${i}-title`} className="mb-0">
+                  <Input id={`crs-l${i}-title`} aria-label={`${online ? 'Part' : 'Lesson'} ${i + 1} title`} className={onCream} placeholder="e.g. Introduction" value={l.title} onChange={(e) => setLesson(i, 'title', e.target.value)} />
+                </FormField>
                 {!online && (
-                  <Input aria-label={`Lesson ${i + 1} video link`} type="url" placeholder="Video link" value={l.video_url} onChange={(e) => setLesson(i, 'video_url', e.target.value)} />
+                  <FormField label="Video link" htmlFor={`crs-l${i}-video`} className="mb-0">
+                    <Input id={`crs-l${i}-video`} aria-label={`Lesson ${i + 1} video link`} className={onCream} type="url" placeholder="https://youtube.com/watch?v=..." value={l.video_url} onChange={(e) => setLesson(i, 'video_url', e.target.value)} />
+                  </FormField>
                 )}
               </div>
               {!online && (
-                <label className="mt-2 flex items-center gap-2 text-sm text-ink">
+                <label className="mt-2 flex min-h-11 w-fit items-center gap-2 text-sm text-ink">
                   <input type="checkbox" checked={!!l.is_preview} onChange={(e) => setLesson(i, 'is_preview', e.target.checked)} />
                   Free preview
                 </label>

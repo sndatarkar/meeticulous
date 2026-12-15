@@ -64,6 +64,33 @@ describe('HostCoupons', () => {
     expect(payload).not.toHaveProperty('expires_at');
   });
 
+  it('ends a code at the end of the chosen day in India, and refuses a past day', async () => {
+    api.getHostCoupons.mockResolvedValue({ data: [] });
+    renderPage();
+    fireEvent.click(await screen.findByRole('button', { name: /new coupon/i }));
+    fireEvent.change(screen.getByLabelText(/^Code/i), { target: { value: 'WELCOME10' } });
+    fireEvent.change(screen.getByLabelText(/percent off/i), { target: { value: '10' } });
+    const form = screen.getByLabelText(/^Code/i).closest('form');
+
+    fireEvent.change(screen.getByLabelText(/expires on/i), { target: { value: '2020-01-01' } });
+    fireEvent.submit(form);
+    expect(api.createHostCoupon).not.toHaveBeenCalled();
+
+    fireEvent.change(screen.getByLabelText(/expires on/i), { target: { value: '2099-12-20' } });
+    fireEvent.submit(form);
+    await waitFor(() => expect(api.createHostCoupon).toHaveBeenCalled());
+    expect(api.createHostCoupon.mock.calls[0][0].expires_at).toBe('2099-12-20T18:29:59.000Z');
+  });
+
+  it('shows a paused code past its end date as Expired, with no way to turn it on', async () => {
+    api.getHostCoupons.mockResolvedValueOnce({
+      data: [{ id: 'c1', code: 'OLD10', discount_type: 'percent', discount_value: 10, active: false, times_redeemed: 0, max_redemptions: null, min_amount: 0, expires_at: '2020-01-01T00:00:00Z' }],
+    });
+    renderPage();
+    expect(await screen.findByText('Expired')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /^activate/i })).toBeNull();
+  });
+
   it('deactivates an active coupon', async () => {
     api.getHostCoupons.mockResolvedValueOnce({
       data: [{ id: 'c1', code: 'SAVE20', discount_type: 'percent', discount_value: 20, active: true, times_redeemed: 0, max_redemptions: null, min_amount: 0, expires_at: null }],
