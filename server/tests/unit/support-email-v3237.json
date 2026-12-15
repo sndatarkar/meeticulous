@@ -1,0 +1,30 @@
+[
+  {
+    "event_key": "SUPPORT_REPLY",
+    "audience": "all",
+    "name": "Support — Agent Replied",
+    "category": "Support",
+    "subject": "{{agent_name}} replied to {{reference}}",
+    "preview_text": "Your support conversation has a new reply.",
+    "html_content": "<h1 class=\"mt-h mt-h1\" style=\"margin:0;font-family:'Bricolage Grotesque','Arial Black','Helvetica Neue',Arial,sans-serif;font-weight:800;font-size:32px;line-height:1.1;letter-spacing:-0.03em;color:#960D32;\">You have a reply, {{first_name}}</h1><p class=\"mt-fg1\" style=\"margin:16px 0 0;font:400 16px/1.6 'Poppins','Helvetica Neue',Arial,sans-serif;color:#2B0A14;\">{{agent_name}} answered your support request {{reference}}:</p><p class=\"mt-fg2\" style=\"margin:14px 0 0;padding:12px 16px;border-left:3px solid #960D32;border-radius:8px;background:#FBEFF1;font:400 15px/1.6 'Poppins','Helvetica Neue',Arial,sans-serif;color:#2B0A14;\">{{preview}}</p><p class=\"mt-fg1\" style=\"margin:16px 0 0;font:400 16px/1.6 'Poppins','Helvetica Neue',Arial,sans-serif;color:#2B0A14;\">Open Help to read the full reply and continue the conversation.</p>",
+    "cta_label": "Open Help",
+    "cta_url": "{{chat_url}}",
+    "email_category": "Product Feedback",
+    "email_reason": "You are receiving this email because you asked Meeticulous support for help.",
+    "sender_key": "tithi"
+  },
+  {
+    "event_key": "SUPPORT_RESOLVED",
+    "audience": "all",
+    "name": "Support — Request Resolved",
+    "category": "Support",
+    "subject": "Your request {{reference}} is resolved",
+    "preview_text": "Still stuck? Reply and it reopens.",
+    "html_content": "<h1 class=\"mt-h mt-h1\" style=\"margin:0;font-family:'Bricolage Grotesque','Arial Black','Helvetica Neue',Arial,sans-serif;font-weight:800;font-size:32px;line-height:1.1;letter-spacing:-0.03em;color:#960D32;\">All sorted, {{first_name}}</h1><p class=\"mt-fg1\" style=\"margin:16px 0 0;font:400 16px/1.6 'Poppins','Helvetica Neue',Arial,sans-serif;color:#2B0A14;\">We marked your support request {{reference}} as resolved.</p><p class=\"mt-fg1\" style=\"margin:16px 0 0;font:400 16px/1.6 'Poppins','Helvetica Neue',Arial,sans-serif;color:#2B0A14;\">Still stuck? Just reply in the conversation and it reopens. No need to start over.</p>",
+    "cta_label": "View conversation",
+    "cta_url": "{{chat_url}}",
+    "email_category": "Product Feedback",
+    "email_reason": "You are receiving this email because you asked Meeticulous support for help.",
+    "sender_key": "tithi"
+  }
+]

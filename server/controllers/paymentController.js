@@ -633,6 +633,8 @@ const verifySubscription = async (req, res) => {
           emailUser: { name: profile.name, email: profile.email },
           emailData: {
             plan_name: planRecord?.name || plan,
+            amount_charged: `₹${(Number(breakdown?.totalCharged) || 0).toLocaleString('en-IN')}`,
+            invoice_url: '',
             expiry_date: new Date(expiresAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' }),
           },
           recipientUserId: req.user.id,

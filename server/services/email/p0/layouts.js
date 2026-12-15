@@ -55,6 +55,9 @@ function renderDocument({
     .mt-h1{font-size:23px!important;line-height:1.22!important;}
     .mt-stack{display:block!important;width:100%!important;padding-right:0!important;padding-bottom:12px!important;text-align:left!important;}
   }
+  @media only screen and (max-width:360px){
+    .mt-pill{padding:5px 8px!important;font-size:11px!important;}
+  }
 </style>
 </head>
 <body class="mt-page" style="margin:0;padding:0;background:${C.background};font-family:${F};">

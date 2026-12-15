@@ -28,10 +28,10 @@ const data = {
   resume_url: `${W}/book/sample`, become_host_url: `${W}/login-as-vendor`, community_url: `${W}/community`,
   invoice_url: `${W}/invoice/sample.pdf`, invoice_block: '', slug: 'aastha',
   amount_charged: '₹1,199', earned_amount: '₹2,400', payout_amount: '₹2,184', reward_amount: '₹199',
-  commission_total: '₹216', commission_line: 'On Starter you paid ₹216 in commission last month.',
+  commission_total: '₹216', commission_line: '₹216 of this booking went to commission. On Pro it is 0% Meeticulous commission on appointments.',
   gift_headline: 'Aastha gifted you 3 months of Pro', gift_note: 'Thank you for helping out last month.',
-  spots_left: '12', spots_line: '12 founding spots left', days_left: '3', ends_in: '3 days',
-  expected_date: '19 Feb 2026', holiday: 'Diwali', holiday_date: '20 Oct 2026', month_name: 'February',
+  spots_left: '12', spots_line: '12 founding spots left', days_left: '3', ends_in: 'in 3 days',
+  expected_date: '21 Oct 2026', holiday: 'Diwali', holiday_date: '20 Oct 2026', month_name: 'February',
   tenure: '1 year', bookings_count: '14', completed_count: '9', reminded_count: '5',
   actor_name: 'Riya', target_label: 'post', excerpt: 'Loved this breakdown of first-session pricing.',
   question_excerpt: 'How do you price a first session?', answer_excerpt: 'Start at your hourly rate and adjust.',
@@ -41,6 +41,8 @@ const data = {
   hot3_title: 'No-show policy that works', hot3_author: 'Aastha', hot3_likes: '12', hot3_replies: '4',
   day_of_week: 'Mon', day_number: '16', month_label: 'Feb', duration: '45 min', venue: 'Google Meet', meeting_url: `${W}/join/sample`,
   previous_time: 'Sat, 14 Feb 2026 at 4:00 PM IST', ack_url: `${W}/confirm/sample`,
+  agent_name: 'Tithi', reference: 'MT-1042', chat_url: `${W}/dashboard/chat?thread=sample`,
+  preview: 'Hi Naman, your bank account is verified now. The payout will go out with the next run.',
   unsubscribe_token: 'sample-token',
 };
 
