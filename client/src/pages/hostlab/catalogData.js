@@ -6,6 +6,7 @@
 // catalogTypes.js. Both the list and the editor read this, so a row and the
 // page it opens can never disagree about what a thing is.
 import mock from './mockData';
+import { formatInr } from '../../utils/membershipPricing';
 
 const price = (v) => (Number(v) || 0);
 
@@ -50,7 +51,7 @@ export const summarise = (item) => {
     case 'membership':
       return `₹${price(item.price).toLocaleString('en-IN')} a month`;
     case 'coupon':
-      return `${item.discount_type === 'percent' ? `${item.discount_value}% off` : `₹${item.discount_value} off`}${item.expires_at ? ` · expires ${new Date(item.expires_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}` : ' · no expiry'}`;
+      return `${item.discount_type === 'percent' ? `${item.discount_value}% off` : `${formatInr(item.discount_value)} off`}${item.expires_at ? ` · expires ${new Date(item.expires_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}` : ' · no expiry'}`;
     default:
       return '';
   }

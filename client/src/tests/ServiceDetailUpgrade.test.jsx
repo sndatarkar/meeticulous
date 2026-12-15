@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, fireEvent, waitFor, act } from '@testing-library/react';
-import { MemoryRouter, Route, Routes } from 'react-router-dom';
+import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
 import ServiceDetail from '../pages/ServiceDetail';
 
 vi.mock('../services/api', () => ({
@@ -150,7 +150,7 @@ describe('ServiceDetail targeted sidebar, host & section nav upgrade', () => {
     fireEvent.click(feeBtn);
     const feeDialog = screen.getByRole('dialog', { name: 'Price breakdown' });
     expect(feeDialog).toBeTruthy();
-    expect(feeDialog.textContent).toContain('₹2556.82');
+    expect(feeDialog.textContent).toContain('₹2,556.82');
     fireEvent.keyDown(window, { key: 'Escape' });
     expect(screen.queryByRole('dialog', { name: 'Price breakdown' })).toBeNull();
   });
@@ -193,12 +193,12 @@ describe('ServiceDetail targeted sidebar, host & section nav upgrade', () => {
     // Primary role only (no "profession · tagline" duplication)
     expect(container.querySelector('.sd-host-role')?.textContent).toBe('Chartered Accountant');
 
-    // Side-by-side actions: Schedule It + Visit profile (zero "Book a Slot" left on page)
+    // Side-by-side actions: Book now + Visit profile (zero "Book a Slot" left on page)
     const actions = container.querySelector('.sd-host-actions');
-    expect(actions?.textContent).toContain('Schedule It');
+    expect(actions?.textContent).toContain('Book now');
     expect(actions?.textContent).toContain('Visit profile');
     expect(screen.queryByText(/Book a slot/i)).toBeNull();
-    expect(screen.getAllByRole('button', { name: /Schedule It/i }).length).toBeGreaterThanOrEqual(4);
+    expect(screen.getAllByRole('button', { name: /^Book now/i }).length).toBeGreaterThanOrEqual(4);
 
     // Bio read-more toggle
     const toggleBtn = screen.getByRole('button', { name: 'Read more' });
@@ -233,9 +233,71 @@ describe('ServiceDetail targeted sidebar, host & section nav upgrade', () => {
       const slotBtns = container.querySelectorAll('.sd-slot-pill');
       expect(slotBtns.length).toBeGreaterThan(0);
     });
-    const firstSlot = container.querySelector('.sd-slot-pill');
+    // The section tray's pills still jump to booking (the mobile card's pills select instead).
+    const firstSlot = container.querySelector('.sd-slots-tray .sd-slot-pill');
     fireEvent.click(firstSlot);
     await waitFor(() => expect(screen.getByTestId('booking-page')).toBeTruthy());
+  });
+
+  it('mobile card: a tapped time chip is selected (aria-pressed) and the CTA books that time via ?slot=', async () => {
+    getAvailableSlots.mockResolvedValue({ data: { slots: ['09:00', '09:30'], timezone: 'Asia/Kolkata' } });
+    svcGetPublicByProfile.mockResolvedValue({ data: makePayload() });
+    let search = '';
+    const Where = () => { search = useLocation().search; return <div data-testid="booking-page">Booking Flow</div>; };
+    const { container } = render(
+      <MemoryRouter initialEntries={['/priyasharma/startup-tax-health-check']}>
+        <Routes>
+          <Route path="/:profileSlug/:serviceSlug" element={<ServiceDetail />} />
+          <Route path="/:profileSlug/booking/:serviceSlug" element={<Where />} />
+        </Routes>
+      </MemoryRouter>,
+    );
+    await waitFor(() => expect(container.querySelector('.sd-mobile-booking-card .sd-slot-pill')).toBeTruthy());
+    const card = container.querySelector('.sd-mobile-booking-card');
+    const cta = card.querySelector('.sd-mobile-footer-cta');
+    expect(cta.textContent).toBe('Book now');
+    const chip = card.querySelector('.sd-slot-pill');
+    expect(chip.getAttribute('aria-pressed')).toBe('false');
+    fireEvent.click(chip);
+    expect(chip.getAttribute('aria-pressed')).toBe('true');
+    expect(chip.className).toMatch(/is-selected/);
+    expect(screen.queryByTestId('booking-page')).toBeNull(); // selecting is not navigating
+    expect(cta.textContent).toBe('Book 9:00 AM');
+    fireEvent.click(cta);
+    await waitFor(() => expect(screen.getByTestId('booking-page')).toBeTruthy());
+    // 09:00 IST on the chip's day = 03:30 UTC
+    expect(decodeURIComponent(search)).toMatch(/^\?slot=\d{4}-\d{2}-\d{2}T03:30:00\.000Z$/);
+  });
+
+  it('mobile card: short description under the host line (hidden when empty) and a one-per-row trust list', async () => {
+    svcGetPublicByProfile.mockResolvedValue({ data: makePayload() });
+    const r = renderPage();
+    await waitFor(() => expect(r.container.querySelector('.sd-mobile-booking-card')).toBeTruthy());
+    const card = r.container.querySelector('.sd-mobile-booking-card');
+    expect(card.querySelector('[data-testid="sd-mobile-booking-desc"]').textContent).toBe('Actionable tax audit.');
+    const list = card.querySelector('ul.sd-mobile-trust-list');
+    expect([...list.children].every((li) => li.tagName === 'LI')).toBe(true);
+    expect(list.textContent).toMatch(/Verified host/);
+    expect(list.textContent).toMatch(/142 bookings/);
+    r.unmount();
+    const bare = makePayload();
+    bare.service = { ...bare.service, short_description: '', description: '' };
+    svcGetPublicByProfile.mockResolvedValue({ data: bare });
+    const b = renderPage();
+    await waitFor(() => expect(b.container.querySelector('.sd-mobile-booking-card')).toBeTruthy());
+    expect(b.container.querySelector('[data-testid="sd-mobile-booking-desc"]')).toBeNull();
+  });
+
+  it('free service: no "Session fee" row, the footer alone says Free', async () => {
+    const free = makePayload({ bookingFee: 0, bookingFeeBreakdown: { platformFee: 0, tax: 0 } });
+    free.service = { ...free.service, price: 0 };
+    svcGetPublicByProfile.mockResolvedValue({ data: free });
+    const { container } = renderPage();
+    await waitFor(() => expect(container.querySelector('.sd-mobile-booking-card')).toBeTruthy());
+    const card = container.querySelector('.sd-mobile-booking-card');
+    expect(card.textContent).not.toMatch(/Session fee/);
+    expect(card.querySelector('.sd-mobile-price-box')).toBeNull();
+    expect(card.querySelector('.sd-mobile-footer-amount').textContent).toBe('Free');
   });
 
   it('renders mobile 100dvh booking screen, hides floating CTA when in view, and smooth-scrolls from floating bar price side', async () => {
@@ -249,8 +311,8 @@ describe('ServiceDetail targeted sidebar, host & section nav upgrade', () => {
     expect(mobileCard.textContent).toContain('Startup Tax & GST Health Check');
     expect(mobileCard.textContent).toContain('with Priya Sharma, FCA · Google Meet');
     expect(mobileCard.textContent).toContain('Platform fee & GST');
-    expect(mobileCard.textContent).toContain('₹2556.82');
-    expect(mobileCard.textContent).toContain('Total ₹2556.82 incl. fee');
+    expect(mobileCard.textContent).toContain('₹2,556.82');
+    expect(mobileCard.textContent).toContain('Total ₹2,556.82 incl. fee');
 
     // Floating bar is initially visible; clicking its price side smooth-scrolls to the mobile booking card
     const floatingBar = container.querySelector('.sd-floating-bar');

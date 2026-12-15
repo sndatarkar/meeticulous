@@ -25,8 +25,9 @@ describe('leaderboard naming', () => {
   });
 
   it('live hub says "Top"; maps to the weekly /lists slug', () => {
-    const s = leaderboardSeo(board());
+    const s = leaderboardSeo(board({ total: 12 }));
     expect(s.h1).toBe('Top Physiotherapists in Nagpur');
+    expect(s.featured).toBe(false);
     expect(s.title).toBe('Top Physiotherapists in Nagpur: Live Leaderboard');
     expect(s.listSlug).toBe('best-physiotherapists-in-nagpur');
     expect(s.title.length).toBeLessThanOrEqual(60);
@@ -47,7 +48,15 @@ describe('leaderboard naming', () => {
   });
 
   it('falls back to India / Professionals with no filter', () => {
-    expect(leaderboardSeo(board({ profession: null, city: null })).h1).toBe('Top Professionals in India');
+    expect(leaderboardSeo(board({ profession: null, city: null, total: 10 })).h1).toBe('Top Professionals in India');
     expect(leaderboardSeo(board({ profession: null, city: null })).listSlug).toBe('best-professionals-in-india');
+  });
+
+  it('under ten ranked hosts the heading says "Featured", the title keeps "Top"', () => {
+    const s = leaderboardSeo(board({ profession: null, city: null, total: 4 }));
+    expect(s.featured).toBe(true);
+    expect(s.h1).toBe('Featured professionals in India');
+    expect(s.title).toBe('Top Professionals in India: Live Leaderboard | Meeticulous');
+    expect(leaderboardSeo(null).featured).toBe(false); // loading: no claim either way
   });
 });
