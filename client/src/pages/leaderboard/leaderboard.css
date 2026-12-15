@@ -45,13 +45,10 @@
 .lb-verified--inline { margin-left: var(--space-2); }
 
 /* Podium card: room to breathe. Photo, then name and profession on their own lines. */
-.lb-pod__card { display: flex; flex-direction: column; align-items: center; gap: var(--space-3); }
-.lb-pod__name { margin: var(--space-2) 0 0; font-size: 18px; line-height: 1.15; overflow-wrap: anywhere; hyphens: auto; }
-.lb-pod__prof { margin: 0; font-size: 13px; line-height: 1.35; overflow-wrap: anywhere; hyphens: auto; }
-/* Professions clamp to 2 lines (full text in the DOM + title, and in full in the sheet). Names never clamp. */
-.lb-pod__prof, .lb-clamp2 { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
-.lb-pod__karma { margin: var(--space-2) 0 0; font-size: var(--text-h4); line-height: 1; }
-.lb-pod__tags { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--space-3); }
+.lb-pod__card { display: flex; flex-direction: column; align-items: center; gap: var(--space-4); padding: var(--space-8) var(--space-5) var(--space-7); }
+.lb-pod__name { margin: var(--space-2) 0 0; font-size: var(--text-body-l); line-height: 1.2; overflow-wrap: anywhere; hyphens: auto; }
+/* List-row professions clamp to 2 lines (full text in the DOM + title, and in full in the sheet). */
+.lb-clamp2 { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
 .lb-pod__avatar { cursor: pointer; }
 
 /* ── Profile sheet: the kit dialog, docked to the bottom on phones ── */
@@ -96,9 +93,9 @@
 @media (max-width: 639px) and (prefers-reduced-motion: no-preference) {
   .lb-sheet { animation: lb-rise 280ms cubic-bezier(0.22, 1, 0.36, 1); }
 }
-.lb-pod__avatar { width: 88px; height: 88px; border-radius: 999px; object-fit: cover; margin: 0 auto; background: var(--mt-blush);
+.lb-pod__avatar { width: 104px; height: 104px; border-radius: 999px; object-fit: cover; margin: 0 auto; background: var(--mt-blush);
   display: grid; place-items: center; font: 800 28px/1 var(--font-display); color: var(--mt-maroon); }
-.lb-pod--1 .lb-pod__avatar { width: 112px; height: 112px; box-shadow: 0 0 0 4px var(--mt-marigold); }
+.lb-pod--1 .lb-pod__avatar { width: 128px; height: 128px; box-shadow: 0 0 0 4px var(--mt-marigold); }
 .lb-pod__step { width: 100%; margin-top: var(--space-4); border-radius: var(--radius-lg); display: grid; place-items: center; position: relative;
   font: 800 40px/1 var(--font-display); letter-spacing: -0.04em; background: var(--mt-blush); color: var(--mt-maroon); }
 .lb-pod--1 .lb-pod__step { height: 128px; background: var(--mt-maroon); color: var(--mt-white); }
@@ -148,13 +145,10 @@
   .lb-tabs { display: flex; width: 100%; }
   .lb-tab { flex: 1; justify-content: center; padding: 0 var(--space-3); white-space: nowrap; }
   .lb-podium { gap: var(--space-3); }
-  .lb-pod__card { padding: var(--space-6) var(--space-3) var(--space-5); gap: var(--space-2); }
-  .lb-pod__avatar { width: 68px; height: 68px; font-size: 26px; }
-  .lb-pod--1 .lb-pod__avatar { width: 84px; height: 84px; font-size: 32px; }
-  .lb-pod__name { font-size: 15px; }
-  .lb-pod__prof { font-size: 12px; }
-  .lb-pod__karma { font-size: 18px; }
-  .lb-pod__tags { gap: var(--space-2); }
+  .lb-pod__card { padding: var(--space-7) var(--space-3) var(--space-6); gap: var(--space-4); }
+  .lb-pod__avatar { width: 76px; height: 76px; font-size: 28px; }
+  .lb-pod--1 .lb-pod__avatar { width: 92px; height: 92px; font-size: 34px; }
+  .lb-pod__name { font-size: var(--text-body); }
   .lb-pod__step { font-size: 32px; }
   .lb-pod--1 .lb-pod__step { height: 96px; }
   .lb-pod--2 .lb-pod__step { height: 76px; }
