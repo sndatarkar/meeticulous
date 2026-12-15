@@ -3,6 +3,7 @@ import { Clock, Copy, ExternalLink, MapPin, MessageCircle, Trash2, User, Users, 
 import { Card, cn } from '../../components/dashboard/ui';
 import { Toggle } from '../../components/dashboard/ui/v2';
 import MoreMenu from '../../components/community/MoreMenu';
+import { formatInrPrice } from '../../components/profile/ProfileIcons';
 
 export const TYPE_LABEL = { online: 'Online', offline: 'Offline', one_on_one: '1:1', group: 'Group', paid_dm: 'Paid DM' };
 const TYPE_ICON = { online: Video, offline: MapPin, one_on_one: User, group: Users, paid_dm: MessageCircle };
@@ -68,7 +69,7 @@ export function ServiceCard({ service: s, publicHref, onEdit, onToggle, onDuplic
           </span>
         </span>
         <span id={detailsId} className="mt-2 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-[13px] text-muted">
-          <span className="font-semibold text-maroon">{s.price === 0 ? 'Free' : `₹${s.price}`}</span>
+          <span className="font-semibold text-maroon">{s.price === 0 ? 'Free' : formatInrPrice(s.price)}</span>
           <Dot />
           <Meta icon={TypeIcon}>{typeLabel}</Meta>
           <Dot />

@@ -13,6 +13,7 @@ import {
   KeptError, KeptSkeleton, PinnedAction, pinnedBtn, primaryBtn,
 } from "./catalog/KeptKit";
 import toast from "react-hot-toast";
+import { formatInrPrice } from "../components/profile/ProfileIcons";
 import {
   PageHeader, Card, Button, Badge, StatusBadge, EmptyState, ErrorState, ConfirmSheet, Fab,
 } from "../components/dashboard/ui";
@@ -216,7 +217,7 @@ const Products = () => {
                       {p.description && <p className="mt-0.5 line-clamp-1 text-sm text-ink/40">{p.description}</p>}
                       <p className="mt-1 text-xs text-ink/40">{p.purchase_count} purchase{p.purchase_count !== 1 ? "s" : ""}</p>
                     </div>
-                    <p className="flex-shrink-0 font-semibold text-primary">{p.price === 0 ? "Free" : `₹${p.price}`}</p>
+                    <p className="flex-shrink-0 font-semibold text-primary">{p.price === 0 ? "Free" : formatInrPrice(p.price)}</p>
                   </div>
                   <div className="mt-3 grid grid-cols-3 gap-2 border-t pt-3 sm:flex sm:justify-start">
                     <Button size="sm" variant="outline" className="min-h-11 sm:min-h-0" onClick={() => openEdit(p)}>Edit</Button>
