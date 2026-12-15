@@ -4,10 +4,13 @@
  * prod-encrypted tokens and flagged healthy hosts).
  */
 const mockUpdate = jest.fn();
+let mockFlagged = [];
+const mockInAppNotify = jest.fn();
+jest.mock('../../utils/inAppNotify', () => ({ inAppNotify: (n) => mockInAppNotify(n) }));
 jest.mock('../../config/supabase', () => ({
   supabaseAdmin: {
     from: jest.fn(() => {
-      const chain = { update: (v) => { mockUpdate(v); return chain; }, eq: () => chain, select: () => Promise.resolve({ data: [], error: null }) };
+      const chain = { update: (v) => { mockUpdate(v); return chain; }, eq: () => chain, select: () => Promise.resolve({ data: mockFlagged, error: null }) };
       return chain;
     }),
   },
@@ -41,4 +44,13 @@ test('ALLOW_LOCAL_GOOGLE_WRITES=true opts a local server in', async () => {
   process.env.ALLOW_LOCAL_GOOGLE_WRITES = 'true';
   await flagGoogleDisconnected({ id: 'h1' });
   expect(mockUpdate).toHaveBeenCalledWith({ google_calendar_connected: false });
+});
+
+test('the reconnect nudge opens Availability, where the connect button is', async () => {
+  process.env.NODE_ENV = 'production';
+  mockFlagged = [{ id: 'h1' }];
+  await flagGoogleDisconnected({ id: 'h1' });
+  expect(mockInAppNotify).toHaveBeenCalledWith(expect.objectContaining({
+    link: '/dashboard/availability', body: expect.stringContaining('Availability'),
+  }));
 });
