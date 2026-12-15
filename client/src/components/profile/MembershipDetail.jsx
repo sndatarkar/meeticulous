@@ -67,7 +67,7 @@ export default function MembershipDetail({ host, data, tier, tierSlug, services 
       <p className="ph-buy-note">
         {view.free ? 'No card needed' : view.billing === 'yearly' ? `Billed yearly · ${view.label}` : 'Billed monthly'}
       </p>
-      <button type="button" className="ph-join" onClick={checkout}>Subscribe It</button>
+      <button type="button" className="ph-join" onClick={checkout}>{view.free ? 'Join free' : 'Subscribe'}</button>
     </>
   );
   const [devKey, setDevKey] = useState(() => (import.meta.env.DEV ? params.get('pass') : null));
@@ -221,7 +221,7 @@ export default function MembershipDetail({ host, data, tier, tierSlug, services 
             <b>{view.free ? 'Free' : view.short}</b>{' '}
             <span>· {view.free ? 'no card needed' : 'cancel anytime'}</span>
           </div>
-          <button type="button" className="mp-btn" onClick={checkout}>Subscribe It</button>
+          <button type="button" className="mp-btn" onClick={checkout}>{view.free ? 'Join free' : 'Subscribe'}</button>
         </div>
       )}
     </>

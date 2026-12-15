@@ -24,6 +24,11 @@ const createCoupon = async (req, res) => {
     if (!(val > 0)) return res.status(400).json({ message: 'discount_value must be greater than 0.' });
     if (b.discount_type === 'percent' && val > 100) return res.status(400).json({ message: 'A percent discount cannot exceed 100.' });
 
+    // A code that has already ended could never be used.
+    const endsAt = b.expires_at ? new Date(b.expires_at).getTime() : null;
+    if (Number.isNaN(endsAt)) return res.status(400).json({ message: 'End date is not valid.' });
+    if (endsAt !== null && endsAt <= Date.now()) return res.status(400).json({ message: "The end date can't be in the past." });
+
     const row = {
       host_id: req.user.id,
       code,
