@@ -9,6 +9,7 @@
  *
  * Pure: no I/O, so the money rules are unit-tested on their own.
  */
+const { formatInr } = require('../utils/bookingEmailExtras');
 
 /** 'monthly' | 'annual', or null for an unknown cadence. Missing = monthly. */
 function normCadence(c) {
@@ -40,7 +41,7 @@ function yearlyPriceError(yearly, monthly) {
   const y = Number(yearly);
   if (!Number.isInteger(y) || y <= 0) return 'Yearly price must be a positive whole amount.';
   const m = Number(monthly) || 0;
-  if (m > 0 && y >= m * 12) return `Yearly price must be less than 12 × the monthly price (₹${m * 12}).`;
+  if (m > 0 && y >= m * 12) return `Yearly price must be less than 12 × the monthly price (${formatInr(m * 12)}).`;
   if (m > 0 && y <= m) return 'Yearly price must be more than one month.';
   return null;
 }
