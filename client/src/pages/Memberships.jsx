@@ -204,7 +204,7 @@ export default function Memberships() {
                   </span>
                 )}
               </div>
-              {cardError && <p role="alert" className="mb-0 mt-3 text-[13.5px] font-semibold text-rose-700">{cardError}</p>}
+              {cardError && <p role="alert" className="mb-0 mt-3 text-[13.5px] font-semibold text-error-fg">{cardError}</p>}
               {program && !isLive && liveTiers === 0 && (
                 <p className="mb-0 mt-3 text-[13.5px] text-muted">Turn on at least one tier, then go live.</p>
               )}

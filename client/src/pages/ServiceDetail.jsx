@@ -1261,22 +1261,22 @@ export default function ServiceDetail() {
 
         {/* ── ee thread — one per layout, bleeding off the bottom-right, behind content ── */}
         <img src="/brand/ds/02-ee/mt-ee-pink.svg" alt="" aria-hidden
-          className="absolute bottom-0 right-0 w-[320px] max-w-[55%] translate-x-6 translate-y-6 opacity-20"/>
+          className="absolute bottom-0 right-0 w-[320px] max-w-[55%] translate-x-6 translate-y-6 opacity-[0.12]"/>
       </div>
 
       {/* ── HERO + Content — single container so sidebar starts under h1 ── */}
       <div className="app-container sd-page-container pb-8 relative z-10">
         {/* Breadcrumb */}
-        <nav className="sd-breadcrumb text-xs text-white/50 font-medium" aria-label="Breadcrumb">
-          <Link to="/" className="hover:text-white transition-colors">home</Link>
+        <nav className="sd-breadcrumb text-xs text-blush font-medium" aria-label="Breadcrumb">
+          <Link to="/" className="text-blush hover:text-white transition-colors">home</Link>
           <span className="mx-1">/</span>
           {vendor?.username && (
             <>
-              <Link to={`/${vendor.username}`} className="hover:text-white transition-colors">{vendor.username}</Link>
+              <Link to={`/${vendor.username}`} className="text-blush hover:text-white transition-colors">{vendor.username}</Link>
               <span className="mx-1">/</span>
             </>
           )}
-          <span className="text-white/70 max-w-[120px] sm:max-w-[200px] truncate inline-block align-bottom">{service.slug || 'service'}</span>
+          <span className="text-white max-w-[120px] sm:max-w-[200px] truncate inline-block align-bottom">{service.slug || 'service'}</span>
         </nav>
 
         <div className="flex flex-col lg:flex-row gap-8">
@@ -1299,7 +1299,7 @@ export default function ServiceDetail() {
               {/* Short description — 90% width */}
               {/* Skipped when it only repeats the title (G-3). */}
               {serviceSummary({ title: service.title, short_description: service.short_description }) && (
-                <p className="text-base sm:text-lg text-white/80 mb-6 leading-relaxed" style={{ maxWidth: '90%' }}>{service.short_description}</p>
+                <p className="text-base sm:text-lg text-blush mb-6 leading-relaxed" style={{ maxWidth: '90%' }}>{service.short_description}</p>
               )}
 
               {/* Meta — clock | meet/in-person | hosted by — single horizontal line + Important Notes pill */}
