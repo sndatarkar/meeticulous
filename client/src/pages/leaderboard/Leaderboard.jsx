@@ -89,7 +89,7 @@ function Podium({ top, onOpen }) {
               <p className="lb-pod__name font-display font-extrabold tracking-tight text-maroon">
                 <HostLink h={h} onOpen={onOpen}>{h.name}</HostLink>
               </p>
-              {h.profession?.label && <p className="lb-pod__prof text-ink/70">{h.profession.label}</p>}
+              {h.profession?.label && <p className="lb-pod__prof text-ink/70" title={h.profession.label}>{h.profession.label}</p>}
               <p className="lb-pod__karma font-display font-extrabold tracking-tight text-ink">
                 {h.karma.toLocaleString('en-IN')} <span className="font-sans text-[12px] font-medium text-ink/60">karma</span>
               </p>
@@ -114,7 +114,7 @@ function Row({ h, me, onOpen }) {
         <Avatar host={h} className="lb-row__avatar" />
         <span className="min-w-0">
           <HostLink h={h} onOpen={onOpen} className="lb-wrap font-semibold text-ink">{h.name}{me ? ' (you)' : ''}</HostLink>
-          <span className="lb-wrap text-[13px] text-ink/60">{h.profession?.label || 'Host'}</span>
+          <span className="lb-clamp2 text-[13px] text-ink/60" title={h.profession?.label || undefined}>{h.profession?.label || 'Host'}</span>
         </span>
       </span>
       <span className="lb-row__extra truncate text-[14px] text-ink/70">{h.city?.name || 'Not listed'}</span>
