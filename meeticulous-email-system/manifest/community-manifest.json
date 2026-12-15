@@ -1,0 +1,633 @@
+{
+  "generatedAt": "2026-12-15T15:48:36.103Z",
+  "count": 18,
+  "emails": [
+    {
+      "id": "CM-01",
+      "name": "New reply to your post",
+      "eventKey": "COMMUNITY_REPLY",
+      "system": "community",
+      "inspiration": "Live CommentList.jsx nested reply + LinkedIn/Instagram instant notification",
+      "recipientType": "member",
+      "backendSupport": "supported",
+      "backendNotes": "Emitted via server/services/community/notify.js (onComment -> COMMUNITY_REPLY, coalesced 1/hr per thread).",
+      "subject": "Sakshi Deshmukh replied to your post",
+      "alternatives": [
+        "Sakshi Deshmukh jumped in on \"How do you price a 3-session pack without discounting too much?\"",
+        "New reply in Host Corner from Sakshi Deshmukh"
+      ],
+      "preheader": "\"I keep single sessions at ₹1,500 and price the 3-pack at ₹4,000. Guests love the clean round number and rarely ask for extra discounts.\"",
+      "timing": {
+        "triggerEvent": "New comment posted on member's thread or reply",
+        "sendingDelay": "Immediate (coalesced max 1/hr per thread)",
+        "suppressionConditions": "Suppress if email_replies === false, actor === recipient, or unsubscribed",
+        "duplicatePrevention": "dedupeKey: community_reply:<user_id>:<item_id>:<YYYYMMDDHH>"
+      },
+      "placeholders": [
+        "first_name",
+        "actor_name",
+        "actor_initials",
+        "actor_handle",
+        "target_label",
+        "space_name",
+        "thread_title",
+        "excerpt",
+        "community_url",
+        "unsubscribe_url"
+      ],
+      "fileName": "CM-01-new-reply-to-your-post.html",
+      "standalonePath": "standalone/community/CM-01-new-reply-to-your-post.html",
+      "byteSize": 16417,
+      "textLength": 307
+    },
+    {
+      "id": "CM-02",
+      "name": "Someone mentioned you",
+      "eventKey": "COMMUNITY_MENTION",
+      "system": "community",
+      "inspiration": "Live @mention highlight inside CommentList.jsx reply thread",
+      "recipientType": "member",
+      "backendSupport": "supported",
+      "backendNotes": "Emitted via server/services/community/notify.js (onMentions -> COMMUNITY_MENTION).",
+      "subject": "Shubham Datarkar mentioned @aastha in Host Corner",
+      "alternatives": [
+        "Shubham Datarkar pulled you into a thread",
+        "You were tagged in \"Best 24-hour cancellation wording that feels warm, not strict?\""
+      ],
+      "preheader": "\"Tagging @aastha here — your cancellation note on your booking page is the clearest one I have seen on Meeticulous.\"",
+      "timing": {
+        "triggerEvent": "Member @username mentioned in a post or comment",
+        "sendingDelay": "Immediate (deduped against COMMUNITY_REPLY on same comment)",
+        "suppressionConditions": "Suppress if email_replies === false or self-mention",
+        "duplicatePrevention": "dedupeKey: community_mention:<user_id>:<item_id>:<comment_id>"
+      },
+      "placeholders": [
+        "first_name",
+        "handle",
+        "actor_name",
+        "actor_initials",
+        "actor_handle",
+        "space_name",
+        "thread_title",
+        "excerpt",
+        "community_url",
+        "unsubscribe_url"
+      ],
+      "fileName": "CM-02-someone-mentioned-you.html",
+      "standalonePath": "standalone/community/CM-02-someone-mentioned-you.html",
+      "byteSize": 15894,
+      "textLength": 238
+    },
+    {
+      "id": "CM-03",
+      "name": "Your answer was marked accepted",
+      "eventKey": "COMMUNITY_ANSWER_ACCEPTED",
+      "system": "community",
+      "inspiration": "Exact .mt-comment--accepted 3px green card from CommunityItem.jsx",
+      "recipientType": "member",
+      "backendSupport": "supported",
+      "backendNotes": "Template COMMUNITY_ANSWER_ACCEPTED exists in server/config/emailTemplates.js.",
+      "subject": "Mohini Verma pinned your answer to the top",
+      "alternatives": [
+        "Accepted answer in Help & Q&A",
+        "Your advice just helped Mohini Verma"
+      ],
+      "preheader": "Your reply on \"Should I connect Google Calendar before publishing my first service?\" is now the accepted answer.",
+      "timing": {
+        "triggerEvent": "Thread author marks member's reply as accepted answer",
+        "sendingDelay": "Immediate",
+        "suppressionConditions": "Suppress if self-accepted or opted out",
+        "duplicatePrevention": "dedupeKey: community_accepted:<comment_id>"
+      },
+      "placeholders": [
+        "first_name",
+        "asker_name",
+        "space_name",
+        "thread_title",
+        "excerpt",
+        "community_url",
+        "unsubscribe_url"
+      ],
+      "fileName": "CM-03-your-answer-was-marked-accepted.html",
+      "standalonePath": "standalone/community/CM-03-your-answer-was-marked-accepted.html",
+      "byteSize": 13771,
+      "textLength": 183
+    },
+    {
+      "id": "CM-04",
+      "name": "Welcome to Meeticulous Community",
+      "eventKey": "COMMUNITY_WELCOME",
+      "system": "community",
+      "inspiration": "Real CommunityFeed.jsx hero + official .mt-topic--1..8 pills + Pinned post card",
+      "recipientType": "member",
+      "backendSupport": "supported",
+      "backendNotes": "Emitted inline via server/services/community/onboardingSequence.js (COMMUNITY_WELCOME).",
+      "subject": "You are in the Circle, Aastha. Say hi.",
+      "alternatives": [
+        "Ask, share, learn. Find your people.",
+        "Pull up a chair in Meeticulous Community"
+      ],
+      "preheader": "Hosts and guests talking about sessions, pricing, and the craft.",
+      "timing": {
+        "triggerEvent": "First community terms acceptance (acceptTerms)",
+        "sendingDelay": "Immediate (Day 0)",
+        "suppressionConditions": "Gated by community_email_onboarding flag",
+        "duplicatePrevention": "dedupeKey: COMMUNITY_WELCOME:<user_id>"
+      },
+      "placeholders": [
+        "first_name",
+        "community_url",
+        "unsubscribe_url"
+      ],
+      "fileName": "CM-04-welcome-to-meeticulous-community.html",
+      "standalonePath": "standalone/community/CM-04-welcome-to-meeticulous-community.html",
+      "byteSize": 29794,
+      "textLength": 94
+    },
+    {
+      "id": "CM-05",
+      "name": "How Meeticulous Community works",
+      "eventKey": "COMMUNITY_ONBOARD_HOW",
+      "system": "community",
+      "inspiration": "Real Community Spaces (Updates, Help, Ideas, Host Corner) + 3-step guide",
+      "recipientType": "member",
+      "backendSupport": "supported",
+      "backendNotes": "Emitted via server/services/community/onboardingSequence.js (Day 2 -> COMMUNITY_ONBOARD_HOW).",
+      "subject": "Ask, teardown, or lurk — all welcome here",
+      "alternatives": [
+        "Quick map of Meeticulous Community spaces",
+        "Where hosts trade real pricing & booking notes"
+      ],
+      "preheader": "Four spaces, zero noise. Pick the room that fits your week.",
+      "timing": {
+        "triggerEvent": "Day 2 after joining community (48h–72h)",
+        "sendingDelay": "48 hours after COMMUNITY_WELCOME",
+        "suppressionConditions": "Suppress if email_replies === false or unsubscribed",
+        "duplicatePrevention": "dedupeKey: COMMUNITY_ONBOARD_HOW:<user_id>"
+      },
+      "placeholders": [
+        "first_name",
+        "community_url",
+        "new_post_url",
+        "unsubscribe_url"
+      ],
+      "fileName": "CM-05-how-meeticulous-community-works.html",
+      "standalonePath": "standalone/community/CM-05-how-meeticulous-community-works.html",
+      "byteSize": 26583,
+      "textLength": 132
+    },
+    {
+      "id": "CM-06",
+      "name": "Hot threads this week",
+      "eventKey": "COMMUNITY_ONBOARD_HOT",
+      "system": "community",
+      "inspiration": "Pinterest punchy subject + real ItemCard.jsx feed cards with .mt-actionrow",
+      "recipientType": "member",
+      "backendSupport": "supported",
+      "backendNotes": "Emitted via server/services/community/onboardingSequence.js (Day 5 -> COMMUNITY_ONBOARD_HOT).",
+      "subject": "Pure gold from the Circle this week",
+      "alternatives": [
+        "Three threads hosts actually bookmarked this week",
+        "Saturday slots, 3-pack pricing & no-show notes"
+      ],
+      "preheader": "Worth two minutes of your chai break.",
+      "timing": {
+        "triggerEvent": "Day 5 onboarding sweep OR weekly digest",
+        "sendingDelay": "Day 5 (120h–144h)",
+        "suppressionConditions": "Suppress if < 2 active threads or unsubscribed",
+        "duplicatePrevention": "dedupeKey: COMMUNITY_ONBOARD_HOT:<user_id>"
+      },
+      "placeholders": [
+        "first_name",
+        "community_url",
+        "unsubscribe_url"
+      ],
+      "fileName": "CM-06-hot-threads-this-week.html",
+      "standalonePath": "standalone/community/CM-06-hot-threads-this-week.html",
+      "byteSize": 22593,
+      "textLength": 168
+    },
+    {
+      "id": "CM-07",
+      "name": "Ready for your first post?",
+      "eventKey": "COMMUNITY_ONBOARD_FIRSTPOST",
+      "system": "community",
+      "inspiration": "CommunityFeed.jsx EmptyState (\"It's quiet in here. Say hello first.\") + Server Room Duo",
+      "recipientType": "member",
+      "backendSupport": "supported",
+      "backendNotes": "Emitted via server/services/community/onboardingSequence.js (Day 9, ONLY if post_count + comment_count === 0).",
+      "subject": "Your first post can be two sentences, Aastha",
+      "alternatives": [
+        "Two easy openers if you feel like saying hi",
+        "Got one pricing or booking question for the room?"
+      ],
+      "preheader": "Share a win, ask a question, or tell people what you teach.",
+      "timing": {
+        "triggerEvent": "Day 9 after joining with 0 posts and 0 comments",
+        "sendingDelay": "Day 9 (216h–240h)",
+        "suppressionConditions": "CRITICAL: Suppressed automatically if post_count + comment_count > 0",
+        "duplicatePrevention": "dedupeKey: COMMUNITY_ONBOARD_FIRSTPOST:<user_id>"
+      },
+      "placeholders": [
+        "first_name",
+        "new_post_url",
+        "unsubscribe_url"
+      ],
+      "fileName": "CM-07-ready-for-your-first-post.html",
+      "standalonePath": "standalone/community/CM-07-ready-for-your-first-post.html",
+      "byteSize": 17811,
+      "textLength": 93
+    },
+    {
+      "id": "CM-08",
+      "name": "Prefer fewer Community emails?",
+      "eventKey": "COMMUNITY_ONBOARD_WINDDOWN",
+      "system": "community",
+      "inspiration": "Respectful Day 14 silence note — zero guilt, one-click control",
+      "recipientType": "member",
+      "backendSupport": "supported",
+      "backendNotes": "Emitted via server/services/community/onboardingSequence.js (Day 14, ONLY if 0 activity).",
+      "subject": "We will keep your inbox quiet from here, Aastha",
+      "alternatives": [
+        "The Room is here whenever you want a second opinion",
+        "Last onboarding note from Meeticulous Community"
+      ],
+      "preheader": "No more nudges. Pop in anytime or adjust alert settings in one tap.",
+      "timing": {
+        "triggerEvent": "Day 14 with 0 posts and 0 comments",
+        "sendingDelay": "Day 14 (336h–360h)",
+        "suppressionConditions": "CRITICAL: Suppressed if member engaged; ends onboarding sequence",
+        "duplicatePrevention": "dedupeKey: COMMUNITY_ONBOARD_WINDDOWN:<user_id>"
+      },
+      "placeholders": [
+        "first_name",
+        "community_url",
+        "alerts_url",
+        "unsubscribe_url"
+      ],
+      "fileName": "CM-08-prefer-fewer-community-emails.html",
+      "standalonePath": "standalone/community/CM-08-prefer-fewer-community-emails.html",
+      "byteSize": 10880,
+      "textLength": 95
+    },
+    {
+      "id": "CM-09",
+      "name": "New members-only post",
+      "eventKey": "MEMBERSHIP_NEW_POST",
+      "system": "community",
+      "inspiration": "ItemCard.jsx Members-Only card + LinkedIn Creator Edition drop",
+      "recipientType": "member",
+      "backendSupport": "partial",
+      "backendNotes": "Emitted in server/services/community/membershipNotify.js (MEMBERSHIP_NEW_POST); email template ready to seed.",
+      "subject": "Aastha Rao just dropped a new Inner Circle post",
+      "alternatives": [
+        "New for Inner Circle: My Q1 career transition worksheet + 4 salary negotiation scripts",
+        "Aastha Rao via Meeticulous: My Q1 career transition worksheet + 4 salary negotiation scripts"
+      ],
+      "preheader": "Every January, clients ask how to frame a role switch without taking a lateral pay cut. Here is the exact 2-page script pack I use in 1:1 sessions.",
+      "timing": {
+        "triggerEvent": "Host publishes a members-only post for an entitled tier",
+        "sendingDelay": "Immediate (fan-out capped per post)",
+        "suppressionConditions": "Send ONLY to entitled active tier members; honor unsubscribe",
+        "duplicatePrevention": "dedupeKey: membership_new_post:<post_id>:<member_id>"
+      },
+      "placeholders": [
+        "first_name",
+        "host_name",
+        "host_initials",
+        "host_handle",
+        "tier_name",
+        "post_title",
+        "excerpt",
+        "post_url",
+        "unsubscribe_url"
+      ],
+      "fileName": "CM-09-new-members-only-post.html",
+      "standalonePath": "standalone/community/CM-09-new-members-only-post.html",
+      "byteSize": 16787,
+      "textLength": 312
+    },
+    {
+      "id": "CM-10",
+      "name": "New member joined your tier",
+      "eventKey": "MEMBERSHIP_NEW_MEMBER",
+      "system": "community",
+      "inspiration": "Exact Stamp Club VIP Member Pass from designs/member-pass-cards/index.html",
+      "recipientType": "host",
+      "backendSupport": "partial",
+      "backendNotes": "Emitted in server/services/community/membershipNotify.js (MEMBERSHIP_NEW_MEMBER).",
+      "subject": "Naman Acharya just picked up your Inner Circle pass",
+      "alternatives": [
+        "New Inner Circle member (#18)",
+        "Your Circle just grew by one, Shubham"
+      ],
+      "preheader": "Naman Acharya joined Inner Circle (₹599/mo). Say hello inside.",
+      "timing": {
+        "triggerEvent": "Guest subscribes to a host's free or paid membership tier",
+        "sendingDelay": "Immediate",
+        "suppressionConditions": "Suppress if payment failed or refunded",
+        "duplicatePrevention": "dedupeKey: membership_new_member:<subscription_id>"
+      },
+      "placeholders": [
+        "first_name",
+        "host_name",
+        "host_initials",
+        "member_name",
+        "tier_name",
+        "price_label",
+        "total_members",
+        "memberships_url",
+        "unsubscribe_url"
+      ],
+      "fileName": "CM-10-new-member-joined-your-tier.html",
+      "standalonePath": "standalone/community/CM-10-new-member-joined-your-tier.html",
+      "byteSize": 16044,
+      "textLength": 146
+    },
+    {
+      "id": "CM-11",
+      "name": "Membership pass renewed",
+      "eventKey": "MEMBERSHIP_RENEWED",
+      "system": "community",
+      "inspiration": "Guest Wallet Stamp Club Pass from designs/member-pass-cards/guest-wallet.html",
+      "recipientType": "member",
+      "backendSupport": "partial",
+      "backendNotes": "Emitted in server/services/community/membershipNotify.js (MEMBERSHIP_RENEWED & MEMBERSHIP_PAYMENT_FAILED).",
+      "subject": "Your Inner Circle pass with Sakshi Deshmukh is stamped for another month",
+      "alternatives": [
+        "Membership renewed: Inner Circle (₹599/mo)",
+        "Your Sakshi Deshmukh pass renewed cleanly"
+      ],
+      "preheader": "₹599/mo charged cleanly. Next renewal on 12 JAN 2027.",
+      "timing": {
+        "triggerEvent": "Monthly membership renewal succeeds via Razorpay",
+        "sendingDelay": "Immediate on Razorpay webhook",
+        "suppressionConditions": "Mandatory billing confirmation — never suppressed by marketing opt-out",
+        "duplicatePrevention": "dedupeKey: membership_billing:<subscription_id>:<cycle>"
+      },
+      "placeholders": [
+        "first_name",
+        "host_name",
+        "host_initials",
+        "tier_name",
+        "price_label",
+        "next_date",
+        "manage_url"
+      ],
+      "fileName": "CM-11-membership-pass-renewed.html",
+      "standalonePath": "standalone/community/CM-11-membership-pass-renewed.html",
+      "byteSize": 15365,
+      "textLength": 139
+    },
+    {
+      "id": "CM-12",
+      "name": "Community moderation notice",
+      "eventKey": "COMMUNITY_CONTENT_REMOVED",
+      "system": "community",
+      "inspiration": "Calm, human guidelines notice matching CommunityGuidelines.jsx",
+      "recipientType": "member",
+      "backendSupport": "supported",
+      "backendNotes": "Emitted via server/services/community/notify.js (COMMUNITY_CONTENT_REMOVED — mandatory notice).",
+      "subject": "A quick note about your comment in Host Corner",
+      "alternatives": [
+        "Your comment was removed under Community Guidelines",
+        "Update on your recent Community comment"
+      ],
+      "preheader": "We removed a recent comment that did not fit our guidelines. Details inside.",
+      "timing": {
+        "triggerEvent": "Moderator removes a post or comment",
+        "sendingDelay": "Immediate",
+        "suppressionConditions": "Mandatory moderation notice — bypasses marketing opt-out",
+        "duplicatePrevention": "dedupeKey: community_removed:<content_id>"
+      },
+      "placeholders": [
+        "first_name",
+        "target_label",
+        "space_name",
+        "reason_summary",
+        "guidelines_url"
+      ],
+      "fileName": "CM-12-community-moderation-notice.html",
+      "standalonePath": "standalone/community/CM-12-community-moderation-notice.html",
+      "byteSize": 11215,
+      "textLength": 175
+    },
+    {
+      "id": "CM-13",
+      "name": "Your weekly post reach",
+      "eventKey": "COMMUNITY_WEEKLY_REACH",
+      "system": "community",
+      "inspiration": "LinkedIn \"Shubham, your posts got 27 impressions last week\" + Mini Landing Page",
+      "recipientType": "host",
+      "backendSupport": "future_integration",
+      "backendNotes": "Future integration: weekly cron aggregating community post views, likes, and bookmarks for active contributors.",
+      "subject": "Aastha, your Community posts reached 184 hosts last week",
+      "alternatives": [
+        "People actually saved your post this week",
+        "Your week in the Circle: 184 views, 11 bookmarks"
+      ],
+      "preheader": "\"How I price a 3-session pack without awkward discount requests\" led the feed with 19 likes and 11 saves.",
+      "timing": {
+        "triggerEvent": "Weekly contributor recap (Monday 09:00 IST) when views > 0",
+        "sendingDelay": "Weekly",
+        "suppressionConditions": "CRITICAL: Suppress if views === 0 (never send empty reach stats) or unsubscribed",
+        "duplicatePrevention": "dedupeKey: community_reach:<user_id>:<iso_week>"
+      },
+      "placeholders": [
+        "first_name",
+        "views_count",
+        "likes_count",
+        "saves_count",
+        "top_post_title",
+        "top_post_body",
+        "top_post_url",
+        "new_post_url",
+        "unsubscribe_url"
+      ],
+      "fileName": "CM-13-your-weekly-post-reach.html",
+      "standalonePath": "standalone/community/CM-13-your-weekly-post-reach.html",
+      "byteSize": 23315,
+      "textLength": 138
+    },
+    {
+      "id": "CM-14",
+      "name": "People are noticing your page",
+      "eventKey": "HOST_PAGE_VIEWS_SPIKE",
+      "system": "community",
+      "inspiration": "LinkedIn \"People are noticing your page\" + booking conversion nudge",
+      "recipientType": "host",
+      "backendSupport": "future_integration",
+      "backendNotes": "Future integration: trigger when a host's public booking page visits jump >= 25% week-over-week.",
+      "subject": "People are noticing meeticulous.com/aastha",
+      "alternatives": [
+        "34 people checked out your page this week",
+        "Your booking page is getting attention, Aastha"
+      ],
+      "preheader": "34 visits this week (+62% vs last week). Make sure your open slots are ready.",
+      "timing": {
+        "triggerEvent": "Host public page views cross threshold or jump week-over-week",
+        "sendingDelay": "Weekly check (Wednesday 10:00 IST)",
+        "suppressionConditions": "Suppress if page_views < 10 or host unsubscribed",
+        "duplicatePrevention": "dedupeKey: page_noticing:<vendor_id>:<iso_week>"
+      },
+      "placeholders": [
+        "first_name",
+        "slug",
+        "page_views",
+        "growth_pct",
+        "service_clicks",
+        "open_slots",
+        "profile_url",
+        "availability_url",
+        "unsubscribe_url"
+      ],
+      "fileName": "CM-14-people-are-noticing-your-page.html",
+      "standalonePath": "standalone/community/CM-14-people-are-noticing-your-page.html",
+      "byteSize": 21438,
+      "textLength": 151
+    },
+    {
+      "id": "CM-15",
+      "name": "People are bookmarking your post",
+      "eventKey": "COMMUNITY_POST_SAVED_MILESTONE",
+      "system": "community",
+      "inspiration": "Instagram \"[Name] and 11 others saved your post\" social-proof card",
+      "recipientType": "member",
+      "backendSupport": "future_integration",
+      "backendNotes": "Future integration: fires when a member's post crosses 10 likes or 5 bookmarks.",
+      "subject": "Sakshi Deshmukh and 11 others bookmarked your post",
+      "alternatives": [
+        "Your post in Host Corner is getting saved",
+        "Hosts are bookmarking \"My 3-line WhatsApp reminder script that cut no-shows to zero\""
+      ],
+      "preheader": "24 likes and 12 bookmarks so far — jump back into the thread.",
+      "timing": {
+        "triggerEvent": "Member's post hits 5 bookmarks or 10 likes",
+        "sendingDelay": "Coalesced (max 1 milestone email per post)",
+        "suppressionConditions": "Suppress if post deleted or member opted out",
+        "duplicatePrevention": "dedupeKey: community_saved_milestone:<item_id>"
+      },
+      "placeholders": [
+        "first_name",
+        "actor_name",
+        "others_count",
+        "space_name",
+        "thread_title",
+        "excerpt",
+        "likes_count",
+        "saves_count",
+        "replies_count",
+        "community_url",
+        "unsubscribe_url"
+      ],
+      "fileName": "CM-15-people-are-bookmarking-your-post.html",
+      "standalonePath": "standalone/community/CM-15-people-are-bookmarking-your-post.html",
+      "byteSize": 16718,
+      "textLength": 184
+    },
+    {
+      "id": "CM-16",
+      "name": "You were added as a co-author",
+      "eventKey": "COMMUNITY_COLLABORATOR_TAGGED",
+      "system": "community",
+      "inspiration": "LinkedIn invitation + AuthorChip.jsx collaborators (\"Shubham with Aastha\")",
+      "recipientType": "member",
+      "backendSupport": "future_integration",
+      "backendNotes": "Collaborators render in AuthorChip.jsx; email notification on collaborator tag is a future backend hook.",
+      "subject": "Shubham Datarkar added you as a co-author on a post",
+      "alternatives": [
+        "You are co-authored on \"2026 Playbook: How Indian coaches structure paid intro calls\"",
+        "Shubham Datarkar tagged you as a collaborator in Host Corner"
+      ],
+      "preheader": "Your name and booking link now appear alongside Shubham Datarkar on this thread.",
+      "timing": {
+        "triggerEvent": "Host adds another member as collaborator on a Community post",
+        "sendingDelay": "Immediate",
+        "suppressionConditions": "Suppress if self-tagged or unsubscribed",
+        "duplicatePrevention": "dedupeKey: community_collab:<item_id>:<user_id>"
+      },
+      "placeholders": [
+        "first_name",
+        "actor_name",
+        "actor_initials",
+        "actor_handle",
+        "space_name",
+        "thread_title",
+        "excerpt",
+        "community_url",
+        "unsubscribe_url"
+      ],
+      "fileName": "CM-16-you-were-added-as-a-co-author.html",
+      "standalonePath": "standalone/community/CM-16-you-were-added-as-a-co-author.html",
+      "byteSize": 16759,
+      "textLength": 182
+    },
+    {
+      "id": "CM-17",
+      "name": "New unread message",
+      "eventKey": "DIRECT_MESSAGE_RECEIVED",
+      "system": "community",
+      "inspiration": "LinkedIn \"Rahul just messaged you\" direct message alert",
+      "recipientType": "both",
+      "backendSupport": "future_integration",
+      "backendNotes": "Host/guest chat exists in dashboard; unread-message email digest trigger is a future integration.",
+      "subject": "Naman Acharya just messaged you on Meeticulous",
+      "alternatives": [
+        "You have 1 unread message from Naman Acharya",
+        "New message about Career Direction Consultation"
+      ],
+      "preheader": "\"Hi Aastha! Should I share my updated portfolio PDF before Thursday's session or walk through it live on Google Meet?\"",
+      "timing": {
+        "triggerEvent": "New chat message unread for > 5 minutes",
+        "sendingDelay": "5-minute debounce (suppress if read in app first)",
+        "suppressionConditions": "CRITICAL: Suppress if recipient already read the message in-app",
+        "duplicatePrevention": "dedupeKey: dm_unread:<thread_id>:<YYYYMMDDHH>"
+      },
+      "placeholders": [
+        "first_name",
+        "sender_name",
+        "sender_initials",
+        "sender_handle",
+        "context_label",
+        "message_excerpt",
+        "chat_url",
+        "unsubscribe_url"
+      ],
+      "fileName": "CM-17-new-unread-message.html",
+      "standalonePath": "standalone/community/CM-17-new-unread-message.html",
+      "byteSize": 15617,
+      "textLength": 236
+    },
+    {
+      "id": "CM-18",
+      "name": "While you were away (picked for you)",
+      "eventKey": "COMMUNITY_PERSONALIZED_PICKS",
+      "system": "community",
+      "inspiration": "Pinterest \"This found you\" / \"Pure gold\" mini landing page digest",
+      "recipientType": "member",
+      "backendSupport": "future_integration",
+      "backendNotes": "Future integration: personalized topic-matched digest for members inactive in Community for 10+ days.",
+      "subject": "This found you, Aastha",
+      "alternatives": [
+        "A quiet yes — 3 threads picked for your topics",
+        "While you were busy hosting: 3 threads worth opening"
+      ],
+      "preheader": "Fresh posts in #pricing, #no-shows, and #growth while you were away.",
+      "timing": {
+        "triggerEvent": "Member has not visited Community for 10 days AND new posts exist in their topics",
+        "sendingDelay": "Day 10 of inactivity",
+        "suppressionConditions": "Suppress if member visited within 10 days, has 0 matching posts, or unsubscribed",
+        "duplicatePrevention": "dedupeKey: community_picks:<user_id>:<iso_week>"
+      },
+      "placeholders": [
+        "first_name",
+        "community_url",
+        "unsubscribe_url"
+      ],
+      "fileName": "CM-18-while-you-were-away-picked-for-you.html",
+      "standalonePath": "standalone/community/CM-18-while-you-were-away-picked-for-you.html",
+      "byteSize": 28856,
+      "textLength": 106
+    }
+  ]
+}
