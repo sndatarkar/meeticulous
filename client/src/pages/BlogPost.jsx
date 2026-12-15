@@ -532,7 +532,9 @@ const BlogPost = () => {
       {/* ── Reading body + sticky promo rail (cal.com-style, lg+ only) ── */}
       <div className="app-container py-14 sm:py-20">
         <div className="mx-auto grid max-w-6xl gap-10 lg:grid-cols-[minmax(0,1fr)_18rem] xl:gap-14">
-          <div className="mx-auto min-w-0 max-w-2xl lg:mx-0">
+          {/* w-full: auto margins make a grid item shrink-to-fit, so a wide table would
+              stretch the whole article past the phone screen instead of scrolling. */}
+          <div className="mx-auto w-full min-w-0 max-w-2xl lg:mx-0">
             {post.body.map((block, i) => <Block key={i} block={block} accent={t.accent} />)}
 
             {/* Byline + share */}
