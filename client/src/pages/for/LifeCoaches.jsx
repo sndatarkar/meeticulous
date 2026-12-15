@@ -106,7 +106,7 @@ const METRICS = [
 ];
 
 // Real, consented hosts only (data/testimonials.js). Invented quotes removed 2026-12-10.
-const TESTIMONIALS = pickTestimonials(['Performance Marketeer', 'Salesforce Developer'], 4);
+const TESTIMONIALS = pickTestimonials(['Performance Marketer', 'Salesforce Developer'], 4);
 
 // Before / after — a coach's day without vs with Meeticulous.
 const OLD_WAY = [

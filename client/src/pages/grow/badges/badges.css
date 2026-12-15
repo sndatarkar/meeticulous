@@ -74,7 +74,9 @@
 @keyframes bdg-sheen { 0% { background-position: -200vw 0; } 65%, 100% { background-position: 100vw 0; } }
 
 /* ── Medallion ───────────────────────────────────────────────────── */
-.bdg-med { position: relative; flex: none; display: grid; place-items: center; }
+/* The 0-min tracks pin the icon to the box: an auto row grows to a tall icon (the
+   2-year cake) and pushed it over the name below. */
+.bdg-med { position: relative; flex: none; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); place-items: center; }
 .bdg-med__img { position: relative; z-index: 1; width: 100%; height: 100%; object-fit: contain; }
 .bdg-med--locked .bdg-med__img { filter: grayscale(1); opacity: .42; }
 .bdg-med:not(.bdg-med--locked) .bdg-med__img { animation: bdg-glow 3.6s infinite ease-in-out; }

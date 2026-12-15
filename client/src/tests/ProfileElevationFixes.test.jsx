@@ -39,6 +39,12 @@ describe('AnkurDock footer clamp', () => {
     window.dispatchEvent(new Event('scroll'));
     const dock = container.querySelector('.hp-mac-dock');
     await vi.waitFor(() => expect(dock.style.bottom).toBe(`${(window.innerWidth < 1024 ? 74 : 20) + 50}px`));
+    expect(dock.style.visibility).toBe('');
+
+    // A footer that fills the screen leaves no room: hide, never sit on the header.
+    container.querySelector('[data-t="site"]').getBoundingClientRect = rect(60);
+    window.dispatchEvent(new Event('scroll'));
+    await vi.waitFor(() => expect(dock.style.visibility).toBe('hidden'));
   });
 
 });
