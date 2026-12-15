@@ -155,7 +155,7 @@ function EmailHeader({
       ${swapImg(assets.ds('mt-wordmark-full-color'), assets.ds('mt-wordmark-inverse'), 132, 21, 'Meeticulous')}
     </td>
     <td valign="middle" align="right">
-      <span style="display:inline-block;padding:6px 13px;border-radius:${R.pill};background:${st.bg};font-family:${F};font-size:12px;font-weight:600;line-height:1.2;color:${st.fg};white-space:nowrap;">${pillIcon}${esc(pillText)}</span>
+      <span class="mt-pill" style="display:inline-block;padding:6px 13px;border-radius:${R.pill};background:${st.bg};font-family:${F};font-size:12px;font-weight:600;line-height:1.2;color:${st.fg};white-space:nowrap;">${pillIcon}${esc(pillText)}</span>
     </td>
   </tr>`)}
 </td></tr>`;
