@@ -42,6 +42,13 @@ describe('createCoupon', () => {
     expect(r.status).toHaveBeenCalledWith(400);
   });
 
+  it.each(['2020-01-01T00:00:00Z', 'not-a-date'])('400 on an end date of %s', async (expires_at) => {
+    const r = res();
+    await ctrl.createCoupon(req({ code: 'SAVE', discount_type: 'flat', discount_value: 50, expires_at }), r);
+    expect(r.status).toHaveBeenCalledWith(400);
+    expect(supabaseAdmin.from).not.toHaveBeenCalled();
+  });
+
   it('201 on a valid coupon', async () => {
     insertOk({ data: { id: 'c1', code: 'SAVE20' }, error: null });
     const r = res();
