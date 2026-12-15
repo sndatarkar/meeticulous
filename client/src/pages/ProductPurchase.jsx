@@ -26,6 +26,7 @@ import { catalogFaqs, updatedLabel } from "../utils/profileFaqs";
 import RenamedHostRedirect from "../components/common/RenamedHostRedirect";
 import { SlotPulse } from "../components/loaders/MeeticulousLoader";
 import toast from "react-hot-toast";
+import StickyBuyBar, { useAnyInView } from "../components/common/StickyBuyBar";
 
 const TYPE_LABELS = {
   pdf: "PDF",
@@ -62,6 +63,9 @@ const PRODUCT_SECTIONS = [
 
 // Only treat http(s) URLs as navigable. Anything else (javascript:, data:, …)
 // is rejected so a malicious stored URL can't be opened as a link.
+// The buy CTA's look, shared by the purchase card and the mobile bottom bar (host accent).
+const BUY_CTA_CLASS = "inline-flex min-h-11 items-center justify-center rounded-full bg-[var(--profile-accent)] px-5 text-sm font-medium text-[color:var(--profile-accent-text)] hover:brightness-95 hover:text-[color:var(--profile-accent-text)] hover:no-underline";
+
 const safeUrl = (url) =>
   /^https?:\/\//i.test(String(url || "")) ? url : null;
 
@@ -162,6 +166,10 @@ const ProductPurchase = ({ checkoutPage = false }) => {
     const readableAccent = getContrastRatio(hostAccent, tint) >= 4.5 ? hostAccent : shadeHex(hostAccent, -0.6);
     page.style.setProperty("--product-accent-ink", readableAccent);
   }, [product, hostAccent]);
+
+  // Mobile bottom bar: hidden while the purchase card's own Buy / Get it CTA is on screen.
+  const buyCtaRef = useRef(null);
+  const buyCtaInView = useAnyInView(() => [buyCtaRef.current], [product, loading, step, checkoutPage]);
 
   // Platform fee comes from the server (never hardcoded here, so it can't drift
   // from what's actually charged).
@@ -569,8 +577,9 @@ const ProductPurchase = ({ checkoutPage = false }) => {
                 )}
                 {step === "details" && (
                   <Link
+                    ref={buyCtaRef}
                     to={`${productPath}/checkout`}
-                    className="mt-4 inline-flex min-h-11 w-full items-center justify-center rounded-full bg-[var(--profile-accent)] px-5 text-sm font-medium text-[color:var(--profile-accent-text)] hover:brightness-95 hover:text-[color:var(--profile-accent-text)] hover:no-underline"
+                    className={`mt-4 w-full ${BUY_CTA_CLASS}`}
                   >
                     {isFree ? "Get it for free" : "Buy now"}
                   </Link>
@@ -1135,6 +1144,16 @@ const ProductPurchase = ({ checkoutPage = false }) => {
 
         {!checkoutPage && <PoweredByMeeticulous />}
       </div>
+
+      {/* Mobile (< lg): price + the same CTA as the purchase card, while that card's
+          CTA is off screen. Only in the details step, like the card's own button. */}
+      {!checkoutPage && step === "details" && (
+        <StickyBuyBar figure={productPrice} note="Instant download" hidden={buyCtaInView}>
+          <Link to={`${productPath}/checkout`} tabIndex={buyCtaInView ? -1 : undefined} className={BUY_CTA_CLASS}>
+            {isFree ? "Get it for free" : "Buy now"}
+          </Link>
+        </StickyBuyBar>
+      )}
     </div>
   );
 };
