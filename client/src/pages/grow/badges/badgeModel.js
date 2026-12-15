@@ -24,12 +24,12 @@ export const groupOf = (b) => GROUP[b.slug] || (b.manual ? 'Team picks' : 'Miles
 
 /**
  * The Earn button for each earn_action key. `inline` = runs on the badge page
- * (business email code); `share` = copy link + WhatsApp on the page; `to` = a
- * screen that already does the job.
+ * (business email code); `share` = copy link + WhatsApp on the page; `connect` = leaves
+ * for LinkedIn's approval page and comes back here; `to` = a screen that already does the job.
  */
 export const EARN_ACTIONS = {
   business_email: { label: 'Verify your business email', short: 'Verify', time: 'About 1 minute', inline: true },
-  linkedin: { label: 'Verify LinkedIn', short: 'Verify', time: 'About 2 minutes', to: '/dashboard/settings/account' },
+  linkedin: { label: 'Connect LinkedIn', short: 'Connect', time: 'About 1 minute', connect: true },
   platform_review: { label: 'Write a review of Meeticulous', short: 'Review', time: 'About 3 minutes', to: '/submit-review' },
   go_pro: { label: 'Go Pro', short: 'Go Pro', to: '/dashboard/upgrade' },
   share_page: { label: 'Share your booking page', short: 'Share', share: true },
