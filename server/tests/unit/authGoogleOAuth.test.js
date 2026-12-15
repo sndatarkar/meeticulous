@@ -338,7 +338,7 @@ describe('googleCallback — granted calendar scopes', () => {
       key: 'new_host:p-1',
       lines: expect.arrayContaining(['Signed up via: Google (new account)']),
     }));
-    // Denied: no tokens stored, no legacy revoke read, no Google timezone call.
+    // Denied: no tokens stored, no stored-token read, no Google timezone call.
     expect(profileSecrets.setGoogleTokens).not.toHaveBeenCalled();
     expect(profileSecrets.getGoogleTokens).not.toHaveBeenCalled();
     expect(getCalendarTimezone).not.toHaveBeenCalled();
@@ -569,6 +569,18 @@ describe('googleCallback — refresh token is never lost', () => {
     expect(profileUpdates()).toContainEqual(expect.objectContaining({ google_calendar_connected: true }));
     expect(getAuthUrl).not.toHaveBeenCalled();
     expect(r.redirect.mock.calls[0][0]).toContain('new=0');
+  });
+
+  // 2026-12-15: cancelling the old token made Google revoke the whole grant, so the
+  // token saved a moment later was already dead while the host showed "connected".
+  test('reconnect with a working old token → saves the new one and never asks Google to revoke', async () => {
+    profileSecrets.getGoogleTokens.mockResolvedValue({ google_access_token: 'enc:old-at', google_refresh_token: 'enc:old-rt' });
+    const fetchSpy = jest.spyOn(global, 'fetch').mockResolvedValue({ ok: true, status: 200, json: async () => ({}) });
+    const r = res();
+    await googleCallback({ query: { code: 'abc', state: signState({ flow: 'calendar_connect', uid: 'p-1' }) } }, r);
+    expect(fetchSpy.mock.calls.filter(([url]) => String(url).includes('revoke'))).toEqual([]);
+    expect(tokenWrites()).toContainEqual({ google_access_token: 'enc:at', google_refresh_token: 'enc:rt' });
+    expect(r.redirect).toHaveBeenCalledWith('https://app.test/dashboard?google=connected');
   });
 
   test('second (forced) pass still without refresh token → no loop, logged in but NOT flagged connected', async () => {
