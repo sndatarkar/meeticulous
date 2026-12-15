@@ -4,6 +4,7 @@ import { X } from 'lucide-react';
 import { MtArrowRight } from './ProfileIcons';
 
 const ANKUR_IMG = '/about/mascot-ankur.png';
+const TOP_ROOM = 120; // header (~64px) + the 42px pill + a gap
 const WORDMARK_IMG = '/brand/ds/01-logo/wordmark/mt-wordmark-full-color.svg';
 
 /**
@@ -12,9 +13,8 @@ const WORDMARK_IMG = '/brand/ds/01-logo/wordmark/mt-wordmark-full-color.svg';
  * - Resting: compact 42px circular Ankur icon.
  * - Desktop hover: smoothly widens horizontally into a pill ("Want a page like this?").
  * - Click: opens clean macOS claim-your-page modal (zero extra chips/utility links).
- * - Steps aside (fades out) once the site footer reaches it: the footer carries
- *   its own "Get started" CTA, and riding up above a footer that starts mid-screen
- *   (short pages such as checkout) parked the dock over form fields and the header.
+ * - Dynamically clamps above the footer so it never overlaps the footer CTA, and
+ *   steps aside once the footer leaves no room (it used to land on the header).
  * - Hides while a field elsewhere on the page has focus (`.mt-hide-while-typing`),
  *   so it never sits on an input the guest is filling in.
  */
@@ -22,7 +22,7 @@ export default function AnkurDock({ firstName, username, showBranding = true, is
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
   const [handle, setHandle] = useState('');
-  const [tucked, setTucked] = useState(false);
+  const [bottomPx, setBottomPx] = useState(null);
   const dockRef = useRef(null);
 
   const visible = showBranding !== false && !isPreview;
@@ -34,15 +34,15 @@ export default function AnkurDock({ firstName, username, showBranding = true, is
       // also render <footer> elements, so querySelector (first match) is wrong.
       const footers = document.querySelectorAll('.host-profile footer');
       const footer = footers[footers.length - 1];
-      const dock = dockRef.current;
-      if (!footer || !dock) {
-        setTucked(false);
+      const isMobile = window.innerWidth < 1024;
+      const baseBottom = isMobile ? 74 : 20;
+      if (!footer) {
+        setBottomPx(baseBottom);
         return;
       }
-      // Tuck once the footer's top edge comes within a gap of the dock's resting
-      // bottom edge (its position is fixed in CSS, so this does not feed back).
-      const GAP = 16;
-      setTucked(footer.getBoundingClientRect().top < dock.getBoundingClientRect().bottom + GAP);
+      const footerTop = footer.getBoundingClientRect().top;
+      const overlap = Math.max(0, window.innerHeight - footerTop);
+      setBottomPx(baseBottom + overlap);
     };
 
     const raf = requestAnimationFrame(syncDockAboveFooter);
@@ -77,10 +77,13 @@ export default function AnkurDock({ firstName, username, showBranding = true, is
     navigate(`/become-a-host${query ? `?${query}` : ''}`);
   };
 
+  const noRoom = !open && bottomPx != null && bottomPx > window.innerHeight - TOP_ROOM;
+
   return (
     <div
       ref={dockRef}
-      className={`hp-mac-dock mt-hide-while-typing${tucked && !open ? ' is-tucked' : ''}`}
+      className="hp-mac-dock mt-hide-while-typing"
+      style={bottomPx != null ? { bottom: `${bottomPx}px`, visibility: noRoom ? 'hidden' : undefined } : undefined}
     >
       {open && (
         <section
