@@ -21,7 +21,7 @@ const Field = ({ label, optional, textarea, ...input }) => {
 };
 
 const Comment = ({ c }) => (
-  <li className="rounded-lg border border-neutral-200 bg-white px-5 py-4">
+  <li className="rounded-lg border border-neutral-200 bg-white px-5 py-4 [overflow-wrap:anywhere]">
     <div className="mb-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] text-muted">
       <strong className="font-semibold text-ink">{c.name}</strong>
       {c.role && <span>· {c.role}</span>}
@@ -70,13 +70,13 @@ export default function BlogComments({ slug, comments }) {
 
   return (
     <section aria-label="Comments" className="mt-9">
-      <form onSubmit={onSubmit} className="grid gap-4 rounded-xl border border-neutral-200 bg-white p-4 sm:p-6">
+      <form onSubmit={onSubmit} className="grid grid-cols-1 gap-4 rounded-xl border border-neutral-200 bg-white p-4 sm:p-6">
         {step === 'code' ? (
           <>
             <div>
               <h2 className="font-display text-xl font-extrabold tracking-tight text-maroon">Check your email</h2>
               <p className="mt-1 text-sm text-muted">
-                We sent a 6-digit code to <strong className="break-words text-ink">{form.email}</strong>. Enter it to publish your comment.
+                We sent a 6-digit code to <strong className="text-ink [overflow-wrap:anywhere]">{form.email}</strong>. Enter it to publish your comment.
               </p>
             </div>
             <OtpSlots value={otp} autoFocus disabled={busy} aria-label="6-digit code"
