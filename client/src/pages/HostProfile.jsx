@@ -1208,7 +1208,10 @@ const HostProfile = ({ tab = 'services', membershipPage = null } = {}) => {
           <EeStroke color={tc} label={`Loading ${profileSlug || 'profile'}`} />
         </div>
       ) : (
-        <div ref={pageRef} className="host-profile min-h-screen flex flex-col">
+        // Phones: the fixed section tab bar (below lg) covers the page's last
+        // ~64px, so reserve that room plus the home-indicator inset; otherwise the
+        // footer's copyright line sits behind the bar. No bar on membership pages.
+        <div ref={pageRef} className={`host-profile min-h-screen flex flex-col${membershipPage ? '' : ' pb-[var(--floating-safe-bottom)] lg:pb-0'}`}>
           {/* ══ Top Header — Desktop (lg+) & Mobile Native App Header (<lg) ══
               "Start Your Page — Free" CTA intentionally removed from header;
               acquisition lives in the bottom-right Ankur dock + brand Footer. */}
