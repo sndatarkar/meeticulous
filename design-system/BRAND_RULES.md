@@ -72,6 +72,8 @@ Direction: **Loop & Slot**. A rounded calendar slot is the layout module, the ee
 - Focus: 3px rose ring (`--focus-ring`) on everything except checkboxes and radios. Never browser blue.
 - **Checkboxes and radios never get a ring, frame or box around them**, in any state (founder call
   2026-12-15). Keyboard focus underlines the label instead. Use `.mt-check`.
+- **One-time-code boxes: the six slots are the only frame.** Never a border, ring or fill around the
+  group (founder call 2026-12-15). The active slot shows focus. Use `OtpSlots`.
 - Motion: 140–220ms `--ease-out`, fades plus 4–8px moves. The thread may draw in once on hero load. No bounces. Respect reduced motion.
 
 ## Voice

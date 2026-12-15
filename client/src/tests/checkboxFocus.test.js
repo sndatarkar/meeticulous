@@ -19,3 +19,9 @@ describe('checkbox and radio focus', () => {
     expect(rules.join('\n')).not.toMatch(/box-shadow|outline/);
   });
 });
+
+// Same day, same rule for one-time codes: the six slots are the only frame.
+it('the hidden input behind the code slots draws no border or ring of its own', () => {
+  const input = read('client/src/components/common/OtpSlots.jsx').match(/<input[\s\S]*?\/>/)[0];
+  for (const c of ['!border-0', '!bg-transparent', '!shadow-none', '!outline-none']) expect(input).toContain(c);
+});
