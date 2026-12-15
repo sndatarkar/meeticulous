@@ -232,6 +232,8 @@ button.mt-slot:focus-visible{box-shadow:var(--focus-ring)}
 .mt-menu__item--danger:hover{background:var(--danger-bg)}
 .mt-menu--touch .mt-menu__item{min-height:var(--control-m);align-items:center}
 .mt-fab{position:fixed;left:var(--space-5);bottom:var(--space-5);z-index:var(--z-sticky);box-shadow:var(--shadow-md)}
+/* In-flow room at the end of a page that shows a floating action button, so its last row scrolls clear of it */
+.mt-fab-spacer{height:calc(var(--fab-size) + var(--floating-gap))}
 @media (max-width:480px){.mt-reasons{grid-template-columns:1fr}}
 
 /* Community feed (2026-11 restyle) — one accent, hairline structure, three type sizes.
