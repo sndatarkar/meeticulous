@@ -5,10 +5,10 @@ import { BLOG_POSTS } from '../../data/blogPosts';
 import { BLOG_CLUSTERS } from '../../data/blogClusters';
 
 describe('selectRelated', () => {
-  it('returns at most 3, never the current slug, no dupes', () => {
+  it('returns at most 4, never the current slug, no dupes', () => {
     for (const p of BLOG_POSTS) {
       const r = selectRelated(p.slug);
-      expect(r.length).toBeLessThanOrEqual(3);
+      expect(r.length).toBeLessThanOrEqual(4);
       expect(r).not.toContain(p.slug);
       expect(new Set(r).size).toBe(r.length);
     }

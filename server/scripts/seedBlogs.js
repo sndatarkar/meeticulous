@@ -51,6 +51,7 @@ async function main() {
     };
     // og_image only when the seed has one, so a full seed never wipes a card set elsewhere.
     if (p.ogImage) row.og_image = p.ogImage;
+    if (p.summary) row.summary = p.summary; // needs v3.257
     const { error } = await supabaseAdmin.from('blogs').upsert(row, { onConflict: 'slug' });
     if (error) { console.error('FAIL', p.slug, '-', error.message); process.exitCode = 1; }
     else { ok += 1; console.log('ok  ', p.slug); }
