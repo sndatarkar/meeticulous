@@ -1139,7 +1139,7 @@ const ProductPurchase = ({ checkoutPage = false }) => {
       {/* Mobile (< lg): price + the same CTA as the purchase card, while that card's
           CTA is off screen. Only in the details step, like the card's own button. */}
       {!checkoutPage && step === "details" && (
-        <StickyBuyBar figure={productPrice} note="instant download" hidden={buyCtaInView}>
+        <StickyBuyBar figure={productPrice} note="Instant download" hidden={buyCtaInView}>
           <Link to={`${productPath}/checkout`} tabIndex={buyCtaInView ? -1 : undefined} className={BUY_CTA_CLASS}>
             {isFree ? "Get it for free" : "Buy now"}
           </Link>

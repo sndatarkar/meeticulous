@@ -20,7 +20,7 @@ export default function StickyBuyBar({ figure, note = null, hidden = false, labe
     >
       <p className="mt-buybar__price">
         <b className="mt-buybar__figure">{figure}</b>
-        {note && <span className="mt-buybar__note">· {note}</span>}
+        {note && <span className="mt-buybar__note">{note}</span>}
       </p>
       {children}
     </div>
