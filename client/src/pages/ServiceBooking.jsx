@@ -1392,12 +1392,12 @@ const ServiceBooking = ({ prefill = null, onConfirmed = null, onHostLoaded = nul
                      card is one row and the whole month sits in view. The full title and
                      description stay in the DOM (CSS clamps them to one line) so the page
                      reads the same to search engines and screen readers. */
-                  <div key="compact" className="bk-card-swap flex items-center gap-1 py-2 pl-1 pr-3.5">
+                  <div key="compact" className="bk-card-swap flex items-center gap-1 py-2 pl-1 pr-2">
                     <Link to={`/${profileSlug}`} aria-label="Back"
                       className="grid h-11 w-11 shrink-0 place-items-center rounded-full text-ink transition-colors hover:bg-blush">
                       <ChevronLeft className="h-5 w-5" strokeWidth={2.2} aria-hidden="true" />
                     </Link>
-                    <div className="relative flex min-w-0 flex-1 items-center gap-3">
+                    <div className="relative flex min-w-0 flex-1 items-center gap-3 py-0.5 pr-2">
                       <div className="h-9 w-9 shrink-0 overflow-hidden rounded-full grid place-items-center"
                         style={{ background: `${tc}18`, color: tc }}>
                         {host.profile_image
