@@ -77,7 +77,7 @@ export default function PushPrompt() {
       Also send me offers &amp; tips (max 1 a day)
     </label>
   );
-  const errorLine = error && <p className="mb-0 mt-2 text-[14px] text-maroon">That didn’t work. Try again in a moment.</p>;
+  const errorLine = error && <p className="mb-0 mt-2 text-[14px] text-error-fg">That didn’t work. Try again in a moment.</p>;
 
   // Desktop: small non-modal corner card with a toggle.
   if (!isPhone() && !ios) {
