@@ -10,7 +10,7 @@ import Seo from '../components/common/Seo';
 import { SITE_URL, resolveBlogSeo, articleGraphJsonLd } from '../utils/seo';
 import RelatedPosts from '../components/blog/RelatedPosts';
 import LinkPreview from '../components/blog/LinkPreview';
-import { AuthorCard, BlogAd, BlogToc } from '../components/blog/BlogRail';
+import { AuthorCard, BlogAd, BlogInlineAd, BlogToc } from '../components/blog/BlogRail';
 import BlogComments from '../components/blog/BlogComments';
 import ScrollTable from '../components/blog/ScrollTable';
 import { BlogReactions, useBlogComments } from '../components/blog/BlogEngagement';
@@ -23,7 +23,7 @@ import '../components/blog/blogPost.css';
 
 // /blog/:slug — the post page (approved design, 2026-12-14). A centred maroon hero
 // with the image straddling its lower edge, then three columns on desktop: contents
-// list, article, sign-up ad. On smaller screens the ad follows the article.
+// list, article, sign-up ad. Smaller screens get BlogInlineAd inside the article instead.
 
 const ACCENT = DEFAULT_THEME_COLOR; // --mt-maroon, links and markers
 
@@ -442,6 +442,7 @@ const BlogPost = () => {
 
   const author = blogAuthor(post.author);
   const authorAfter = isByFounder(author) ? post.body.findIndex((b) => b?.p) : -1;
+  const adBefore = headings[3]?.index; // the in-article ad sits right before the 4th heading
   const idAt = new Map(headings.map((h) => [h.index, h.id]));
   const canonical = `${SITE_URL}/blog/${post.slug}`;
   // Share card only. Deliberately NOT `post.image` first: `image` is the on-page
@@ -530,10 +531,12 @@ const BlogPost = () => {
               <LinkPreview className="bp-prose">
                 {post.body.map((block, i) => (
                   <Fragment key={i}>
+                    {i === adBefore && <BlogInlineAd />}
                     <Block block={block} accent={ACCENT} id={idAt.get(i)} url={canonical} />
                     {i === authorAfter && <AuthorCard />}
                   </Fragment>
                 ))}
+                {adBefore === undefined && <BlogInlineAd />}
               </LinkPreview>
 
               <div className="mt-12 flex flex-wrap items-center justify-between gap-4 border-y border-neutral-200 py-5">

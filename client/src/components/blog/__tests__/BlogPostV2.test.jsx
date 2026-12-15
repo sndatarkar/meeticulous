@@ -135,11 +135,29 @@ describe('link preview', () => {
 describe('sidebar ad', () => {
   it('carries the typed handle to sign-up', async () => {
     await open();
-    fireEvent.change(screen.getByLabelText(/your booking link/i), { target: { value: 'Asha Rao!' } });
+    fireEvent.change(screen.getByRole('textbox', { name: /your booking link/i }), { target: { value: 'Asha Rao!' } });
     expect(screen.getByText('meeticulous.com/asharao')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: /claim your free link/i }));
     expect(peekHeroSlug()).toBe('asharao');
     expect(screen.getByTestId('where').textContent).toBe('/become-a-host');
+  });
+});
+
+describe('in-article ad (phones and tablets)', () => {
+  const ad = () => screen.getByRole('link', { name: /get your booking link/i });
+  const H = (n) => Array.from({ length: n }, (_, i) => [{ h2: `Heading ${i + 1}` }, { p: `Text ${i + 1}.` }]).flat();
+
+  it('is one tappable link, right before the 4th heading', async () => {
+    await open({ body: [{ p: 'Intro.' }, ...H(6)] });
+    expect(ad()).toHaveAttribute('href', '/become-a-host');
+    expect(ad().querySelector('input,button,a')).toBeNull();
+    expect(ad().nextElementSibling).toBe(screen.getByRole('heading', { name: 'Heading 4' }));
+  });
+
+  it('closes the article when there are fewer than four headings', async () => {
+    await open({ body: [{ p: 'Intro.' }, ...H(2)] });
+    expect(ad().previousElementSibling.textContent).toBe('Text 2.');
+    expect(ad().nextElementSibling).toBeNull();
   });
 });
 
