@@ -48,10 +48,10 @@ beforeEach(() => {
 });
 afterEach(() => vi.unstubAllGlobals());
 
-test('shows "New" under 10 learners and "64 learners" at 64', async () => {
+test('shows "Be one of the first learners" under 10 learners and "64 learners" at 64', async () => {
   const { unmount } = renderAt(course({ purchase_count: 9 }));
   await ready();
-  expect(screen.getByTestId('cd-learners').textContent).toBe('New');
+  expect(screen.getByTestId('cd-learners').textContent).toBe('Be one of the first learners');
   expect(screen.getByTestId('cd-learners').textContent).not.toMatch(/9/);
   unmount();
   renderAt(course({ purchase_count: 64 }));
@@ -59,15 +59,39 @@ test('shows "New" under 10 learners and "64 learners" at 64', async () => {
   expect(screen.getByTestId('cd-learners').textContent).toMatch(/64\s+learners/);
 });
 
-test('ratings cell reads "0.0/5" over "No ratings yet", no other rating number', async () => {
-  const { container } = renderAt(course({ purchase_count: 64 }));
+test('no rating number until 3+ ratings: never "0.0/5" or "No ratings yet"', async () => {
+  const { container, unmount } = renderAt(course({ purchase_count: 64 }));
   await ready();
-  const strip = container.querySelector('.cd-strip');
-  expect(within(strip).getByText('No ratings yet')).toBeTruthy();
-  expect(within(strip).getByText('0.0/5')).toBeTruthy();
   expect(container.querySelector('.cd-slim-pill').textContent).toBe('New course');
-  expect(document.body.textContent.replaceAll('0.0/5', '')).not.toMatch(/\b[0-5]\.\d\b/);
+  expect(document.body.textContent).not.toMatch(/0\.0\/5|No ratings yet/);
+  expect(document.body.textContent).not.toMatch(/\b[0-5]\.\d\b/);
   expect(document.body.textContent).not.toMatch(/rating(s)? \(/i);
+  unmount();
+  // Two ratings: still too few to show a score.
+  const two = renderAt(course({ avg_rating: 4.5, rating_count: 2 }));
+  await ready();
+  expect(two.container.querySelector('.cd-strip').textContent).not.toMatch(/4\.5/);
+  two.unmount();
+  const many = renderAt(course({ avg_rating: 4.6, rating_count: 12 }));
+  await ready();
+  expect(many.container.querySelector('.cd-strip').textContent).toMatch(/4\.6\/5/);
+  expect(many.container.querySelector('.cd-strip').textContent).toMatch(/12 ratings/);
+});
+
+test('no cover: a designed fallback (pattern + mark + title), never an empty block', async () => {
+  const { container } = renderAt(course({ thumbnail_url: null }));
+  await ready();
+  const ph = container.querySelector('.cd-card [data-testid="cd-cover-fallback"]');
+  expect(ph).toBeTruthy();
+  expect(ph.textContent).toBe('UX 101');
+  expect(ph.querySelector('img').getAttribute('src')).toBe('/brand/ds/04-illustrations/mt-camcal-white.svg');
+});
+
+test('access promise is positive and does not say "as long as it is on Meeticulous"', async () => {
+  renderAt(course());
+  await ready();
+  expect(document.body.textContent).not.toMatch(/as long as it is on Meeticulous/);
+  expect(screen.getAllByText('Pay once, rewatch any time').length).toBeGreaterThan(0);
 });
 
 test('price block: no fee note; compare price struck through with a floored percent chip', async () => {
@@ -157,7 +181,7 @@ test('no element text contains an emoji', async () => {
   expect(document.body.textContent).not.toMatch(/\p{Extended_Pictographic}/u);
 });
 
-test('signed-in guest: the bottom bar hides once the inline mobile card is on screen', async () => {
+test('signed-in guest: the bottom bar hides once the inline card CTA is on screen', async () => {
   auth.user = { id: 'u1' };
   const observers = [];
   vi.stubGlobal('IntersectionObserver', class {
@@ -167,11 +191,30 @@ test('signed-in guest: the bottom bar hides once the inline mobile card is on sc
   });
   const { container } = renderAt(course());
   await ready();
-  const card = container.querySelector('.cd-mobile-card');
-  const obs = observers.find((o) => o.els.includes(card));
+  const cta = container.querySelector('.cd-mobile-card .cd-ctas');
+  const obs = observers.find((o) => o.els.includes(cta));
   expect(obs).toBeTruthy();
-  act(() => obs.cb([{ isIntersecting: true, target: card }]));
-  expect(container.querySelector('.sd-floating-bar').className).toMatch(/is-hidden/);
+  act(() => obs.cb([{ isIntersecting: true, target: cta }]));
+  expect(container.querySelector('.mt-buybar').className).toMatch(/is-hidden/);
+});
+
+test('bottom bar shows price + Enroll on first screen when the inline CTA is below the fold', async () => {
+  const observers = [];
+  vi.stubGlobal('IntersectionObserver', class {
+    constructor(cb) { this.cb = cb; this.els = []; observers.push(this); }
+    observe(el) { this.els.push(el); }
+    disconnect() {}
+  });
+  const { container } = renderAt(course());
+  await ready();
+  const obs = observers.find((o) => o.els.some((el) => el.closest?.('.cd-mobile-card')));
+  expect(obs).toBeTruthy();
+  act(() => obs.cb(obs.els.map((target) => ({ isIntersecting: false, target }))));
+  const bar = container.querySelector('.mt-buybar');
+  expect(bar.className).not.toMatch(/is-hidden/);
+  expect(bar.textContent).toMatch(/Pay once, rewatch any time/);
+  fireEvent.click(within(bar).getByRole('button', { name: 'Enroll now' }));
+  await waitFor(() => expect(screen.getByTestId('where').textContent).toBe('/jane/courses/ux-101/checkout'));
 });
 
 test('mobile end card: full buy card after the last section, Enroll links to checkout', async () => {
@@ -185,7 +228,7 @@ test('mobile end card: full buy card after the last section, Enroll links to che
   expect(end.textContent).toMatch(/33% off/);
   expect(end.querySelector('[aria-label="Copy link"]')).toBeNull(); // no share row on phones
   expect(end.querySelectorAll('.sd-trust-list li').length).toBe(3);
-  expect(end.textContent).toMatch(/0\.0\/5/);
+  expect(end.textContent).not.toMatch(/0\.0\/5/); // no score until 3+ ratings
   expect(end.textContent).toMatch(/Updated/);
   expect(end.textContent).toMatch(/\d+ parts?/);
   expect(end.querySelector('.cd-end-host a').getAttribute('href')).toBe('/jane');
@@ -197,15 +240,14 @@ test('mobile end card: full buy card after the last section, Enroll links to che
   expect(screen.getByTestId('where').textContent).toBe('/jane/courses/ux-101/checkout');
 });
 
-test('trust strip content is unchanged: mode, line, rating, learners', async () => {
+test('trust strip content: mode, line, learners (no empty rating cell)', async () => {
   const { container } = renderAt(course());
   await ready();
   const strip = container.querySelector('.cd-strip');
   expect(strip.textContent).toMatch(/Watch here/);
   expect(strip.textContent).toMatch(/Every part plays on this page/);
-  expect(strip.textContent).toMatch(/0\.0\/5/);
-  expect(strip.textContent).toMatch(/No ratings yet/);
-  expect(strip.textContent).toMatch(/New/);
+  expect(strip.textContent).not.toMatch(/No ratings yet|0\.0\/5/);
+  expect(strip.textContent).toMatch(/Be one of the first learners/);
 });
 
 describe('online course, owned', () => {

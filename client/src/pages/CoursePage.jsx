@@ -14,7 +14,8 @@ import { useServiceChrome } from "../context/ChromeContext";
 import toast from "react-hot-toast";
 import Seo from "../components/common/Seo";
 import Dialog from "../components/community/Dialog";
-import CourseBuyCard, { CourseMobileBar } from "../components/course/CourseBuyCard";
+import CourseBuyCard, { CourseMobileBar, courseRating } from "../components/course/CourseBuyCard";
+import { useAnyInView } from "../components/common/StickyBuyBar";
 import CourseSections, { Avatar } from "../components/course/CourseSections";
 import { MtVerifiedIcon } from "../components/service/ServiceDetailLoopParts";
 import { SITE_URL, courseMeta, courseGraphJsonLd, coursePath, catalogRobots } from "../utils/seo";
@@ -61,7 +62,6 @@ const CoursePage = () => {
   const [preview, setPreview] = useState(null);
   const [heroInView, setHeroInView] = useState(true);
   const [motionOK, setMotionOK] = useState(true);
-  const [mobileCardInView, setMobileCardInView] = useState(true); // bar starts hidden
   const mobileCardRef = useRef(null);
   const endCardRef = useRef(null);
   const playerRef = useRef(null);
@@ -124,27 +124,16 @@ const CoursePage = () => {
     return () => mq.removeEventListener?.("change", update);
   }, []);
 
-  // Mobile bottom bar: hidden while the inline card is on screen or still below the
-  // fold, slides up once it is scrolled past, and hides again while the end-of-page
-  // card's price + CTA is on screen (no two Enroll buttons at once).
-  useEffect(() => {
-    const top = mobileCardRef.current;
-    const endBuy = endCardRef.current?.querySelector(".cd-end-buy") || endCardRef.current;
-    if (!top || typeof IntersectionObserver === "undefined") return undefined;
-    const state = { top: true, end: false };
-    const obs = new IntersectionObserver((entries) => {
-      entries.forEach((e) => {
-        if (e.target === top) state.top = e.isIntersecting || e.boundingClientRect.top > 0;
-        else state.end = e.isIntersecting;
-      });
-      setMobileCardInView(state.top || state.end);
-    }, { threshold: 0 });
-    obs.observe(top);
-    if (endBuy) obs.observe(endBuy);
-    return () => obs.disconnect();
-    // loading too: for a signed-in guest the course lands while loading is still true
-    // (content fetch pending), so the card (and this ref) only mount on the next render.
-  }, [course, loading]);
+  // Mobile bottom bar: shown whenever neither in-page buy block (the inline card's
+  // price + CTA near the top, the end-of-page card's) is on screen — including on
+  // first paint when the inline card's cover pushes its CTA below the fold — and
+  // hidden while one is, so two identical Enroll buttons never show at once.
+  // loading too: for a signed-in guest the course lands while loading is still true
+  // (content fetch pending), so the cards (and these refs) only mount on the next render.
+  const buyInView = useAnyInView(() => [
+    mobileCardRef.current?.querySelector(".cd-ctas"),
+    endCardRef.current?.querySelector(".cd-end-buy .cd-ctas"),
+  ], [course, loading, content]);
 
   if (loading) return <div className="min-h-[60vh] flex items-center justify-center"><SlotPulse size={48} label="Loading course" /></div>;
   if (!course) return <RenamedHostRedirect username={username}><div className="py-20 text-center text-ink/50">Course not found</div></RenamedHostRedirect>;
@@ -166,6 +155,7 @@ const CoursePage = () => {
   const sections = catalogSections({ kind: "course", host, item: course });
   const updated = updatedMonth(course.updated_at);
   const learners = Number(course.purchase_count) || 0;
+  const rating = courseRating(course);
   const sub = subtitle(course.description);
   const shareUrl = `${typeof window !== "undefined" ? window.location.origin : SITE_URL}${path}`;
 
@@ -191,7 +181,7 @@ const CoursePage = () => {
 
   const card = (compact, end = false) => (
     <CourseBuyCard end={end} endMeta={end ? endMeta : null}
-      course={course} online={online} parts={parts} previewLesson={previewLesson}
+      course={course} online={online} parts={parts} rating={rating} previewLesson={previewLesson}
       onPreview={() => openPreview()} onEnroll={enroll} onWatch={showPlayer}
       content={content} isHost={!!user?.id && user.id === course.host_id} shareUrl={shareUrl} compact={compact} motionOK={motionOK}
     />
@@ -259,16 +249,18 @@ const CoursePage = () => {
               <span>{mode.strip}</span>
             </div>
             <p className="cd-strip-line">{mode.line}</p>
-            <div className="cd-strip-cell">
-              <strong>0.0/5</strong>
-              <span>No ratings yet</span>
-            </div>
+            {rating && (
+              <div className="cd-strip-cell">
+                <strong>{rating.avg.toFixed(1)}/5</strong>
+                <span>{rating.count.toLocaleString("en-IN")} ratings</span>
+              </div>
+            )}
             <div className="cd-strip-cell" data-testid="cd-learners">
               <Users size={20} aria-hidden="true" className="text-ink" />
               {learners >= 10 ? (
                 <><strong>{learners.toLocaleString("en-IN")}</strong> <span>learners</span></>
               ) : (
-                <strong>New</strong>
+                <span className="cd-strip-first">Be one of the first learners</span>
               )}
             </div>
           </div></div>
@@ -300,7 +292,7 @@ const CoursePage = () => {
         </div>
       </div>
 
-      {!owned && <CourseMobileBar course={course} hidden={mobileCardInView} onEnroll={enroll} />}
+      <CourseMobileBar course={course} hidden={buyInView} onEnroll={enroll} content={content} online={online} onWatch={showPlayer} />
 
       {preview && (
         <Dialog title={preview.title} onClose={() => setPreview(null)}>

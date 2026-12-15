@@ -37,7 +37,7 @@
     /* ── Semantic status (fg = text/icon/solid, bg = subtle) ─ */
     --success-fg: #15803D;  --success-bg: #DCFCE7;
     --warning-fg: #B45309;  --warning-bg: #FEF3C7;
-    --error-fg:   #DC2626;  --error-bg:   #FEE2E2;
+    --error-fg:   var(--danger);  --error-bg:   var(--danger-bg); /* → design-system --danger (red-600) */
     --info-fg:    #0369A1;  --info-bg:    #E0F2FE;
 
     /* ── Accent palette (categorization + charts ONLY) ──────────────

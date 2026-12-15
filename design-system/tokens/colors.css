@@ -24,7 +24,7 @@
   --rose-400:#E87A92; --rose-500:#E0506F; --rose-600:#C43A59; --rose-700:#A12A47;
   /* ── Warm neutral ramp (cream → ink) ─────────────── */
   --neutral-0:#FFFFFF; --neutral-50:#FBF5F3; --neutral-100:#F5ECEA; --neutral-200:#EBDCD9;
-  --neutral-300:#D9C4C0; --neutral-400:#B39A96; --neutral-500:#8C716D; --neutral-600:#6B524F;
+  --neutral-300:#D9C4C0; --neutral-400:#B39A96; --neutral-500:#7D635F; --neutral-600:#6B524F;
   --neutral-700:#4D3634; --neutral-800:#34201F; --neutral-900:#2B0A14;
   /* ── Marigold ramp ──────────────────────────────── */
   --marigold-100:#FDF0D2; --marigold-300:#F9D684; --marigold-400:#F6C35A; --marigold-600:#C68A12; --marigold-800:#5A3A00;
@@ -40,7 +40,11 @@
   --mt-cat-offer-bg:#FFF0C8;   --mt-cat-offer-fg:#CA8A04;
   /* ── Feedback ───────────────────────────────────── */
   --green-100:#E3F4EA; --green-600:#1F7A4D; --green-700:#17603C;
-  --red-100:#FDE8E6;   --red-600:#B42318;   --red-700:#912018;
+  /* Red = errors + destructive actions ONLY (never brand). A warm vermilion, pulled
+     away from maroon so an error never reads as a brand heading: ΔE76 38 vs
+     --mt-maroon (was 27). 500+ clear 4.5:1 on white; 600 clears 4.5:1 on red-100. */
+  --red-50:#FEF3F1; --red-100:#FDE8E6; --red-200:#F9CFC9; --red-300:#F2A79C; --red-400:#E86A4F;
+  --red-500:#CC3B14; --red-600:#C4320A; --red-700:#A1290A; --red-800:#7E2009; --red-900:#5C1806;
   --blue-100:#E6EEFA;  --blue-600:#2F5DA8;
 
   /* ── Semantic: surfaces ─────────────────────────── */
@@ -54,6 +58,7 @@
   --bg-overlay:rgba(43,10,20,.48);
   /* ── Semantic: text ─────────────────────────────── */
   --fg-1:var(--mt-ink);
+  --fg-heading:var(--mt-ink);          /* in-product section + page titles (maroon is for brand + actions) */
   --fg-2:var(--neutral-600);
   --fg-3:var(--neutral-500);
   --fg-brand:var(--mt-maroon);
@@ -80,7 +85,8 @@
   /* ── Semantic: feedback ─────────────────────────── */
   --success:var(--green-600); --success-bg:var(--green-100);
   --warning:var(--marigold-600); --warning-bg:var(--marigold-100);
-  --danger:var(--red-600); --danger-bg:var(--red-100);
+  --danger:var(--red-600); --danger-bg:var(--red-100);   /* errors, inline field errors, destructive buttons + badges */
+  --danger-hover:var(--red-700); --danger-strong:var(--red-700); /* hover/press · text on --danger-bg */
   --info:var(--blue-600); --info-bg:var(--blue-100);
   /* ── Interaction ────────────────────────────────── */
   --action-primary:var(--mt-maroon);

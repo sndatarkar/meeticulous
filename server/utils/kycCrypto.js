@@ -83,11 +83,15 @@ function maskPhone(phone)  { return phone ? `XXXXXX${last(String(phone), 4)}` : 
 
 // ── Validation ───────────────────────────────────────────────────────────────
 const RE = {
-  pan: /^[A-Z]{5}[0-9]{4}[A-Z]$/,
+  // 4th letter = holder type (P person, C company, F firm, H HUF, ...). D is never issued.
+  pan: /^[A-Z]{3}[ABCEFGHJKLPT][A-Z][0-9]{4}[A-Z]$/,
   aadhaar: /^[0-9]{12}$/,
   ifsc: /^[A-Z]{4}0[A-Z0-9]{6}$/,
   email: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
-  phone: /^[0-9]{10,15}$/,
+  phone: /^[6-9][0-9]{9}$/, // Indian mobile; run normalizeIndianMobile first
 };
 
-module.exports = { encrypt, decrypt, maskPan, maskAadhaar, maskAccount, maskPhone, RE };
+// +91 98765 43210 / 09876543210 → 9876543210. Anything else comes back as bare digits.
+const normalizeIndianMobile = (v) => String(v || '').replace(/\D/g, '').replace(/^(?:91|0)(?=\d{10}$)/, '');
+
+module.exports = { encrypt, decrypt, maskPan, maskAadhaar, maskAccount, maskPhone, RE, normalizeIndianMobile };

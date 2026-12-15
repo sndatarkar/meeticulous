@@ -141,6 +141,7 @@ describe('runReplySweep', () => {
   });
 
   test('gate off: comments are never swept (legacy, posts only)', async () => {
+    process.env.COMMUNITY_REPLY_GATE_ENABLED = 'false';
     store.listFeedRows.mockResolvedValue([{ id: 'p1', author_id: 'a1', created_at: new Date().toISOString() }]);
     store.listRecentTopLevelComments.mockResolvedValue([{ id: 'cm1', author_id: 'a2', created_at: new Date().toISOString() }]);
     tithi.replyToPost.mockResolvedValue({ replied: true });

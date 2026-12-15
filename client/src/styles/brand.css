@@ -31,7 +31,7 @@
   --rose-400:#E87A92; --rose-500:#E0506F; --rose-600:#C43A59; --rose-700:#A12A47;
   /* ── Warm neutral ramp (cream → ink) ─────────────── */
   --neutral-0:#FFFFFF; --neutral-50:#FBF5F3; --neutral-100:#F5ECEA; --neutral-200:#EBDCD9;
-  --neutral-300:#D9C4C0; --neutral-400:#B39A96; --neutral-500:#8C716D; --neutral-600:#6B524F;
+  --neutral-300:#D9C4C0; --neutral-400:#B39A96; --neutral-500:#7D635F; --neutral-600:#6B524F;
   --neutral-700:#4D3634; --neutral-800:#34201F; --neutral-900:#2B0A14;
   /* ── Marigold ramp ──────────────────────────────── */
   --marigold-100:#FDF0D2; --marigold-300:#F9D684; --marigold-400:#F6C35A; --marigold-600:#C68A12; --marigold-800:#5A3A00;
@@ -47,7 +47,11 @@
   --mt-cat-offer-bg:#FFF0C8;   --mt-cat-offer-fg:#CA8A04;
   /* ── Feedback ───────────────────────────────────── */
   --green-100:#E3F4EA; --green-600:#1F7A4D; --green-700:#17603C;
-  --red-100:#FDE8E6;   --red-600:#B42318;   --red-700:#912018;
+  /* Red = errors + destructive actions ONLY (never brand). A warm vermilion, pulled
+     away from maroon so an error never reads as a brand heading: ΔE76 38 vs
+     --mt-maroon (was 27). 500+ clear 4.5:1 on white; 600 clears 4.5:1 on red-100. */
+  --red-50:#FEF3F1; --red-100:#FDE8E6; --red-200:#F9CFC9; --red-300:#F2A79C; --red-400:#E86A4F;
+  --red-500:#CC3B14; --red-600:#C4320A; --red-700:#A1290A; --red-800:#7E2009; --red-900:#5C1806;
   --blue-100:#E6EEFA;  --blue-600:#2F5DA8;
 
   /* ── Semantic: surfaces ─────────────────────────── */
@@ -61,6 +65,7 @@
   --bg-overlay:rgba(43,10,20,.48);
   /* ── Semantic: text ─────────────────────────────── */
   --fg-1:var(--mt-ink);
+  --fg-heading:var(--mt-ink);          /* in-product section + page titles (maroon is for brand + actions) */
   --fg-2:var(--neutral-600);
   --fg-3:var(--neutral-500);
   --fg-brand:var(--mt-maroon);
@@ -87,7 +92,8 @@
   /* ── Semantic: feedback ─────────────────────────── */
   --success:var(--green-600); --success-bg:var(--green-100);
   --warning:var(--marigold-600); --warning-bg:var(--marigold-100);
-  --danger:var(--red-600); --danger-bg:var(--red-100);
+  --danger:var(--red-600); --danger-bg:var(--red-100);   /* errors, inline field errors, destructive buttons + badges */
+  --danger-hover:var(--red-700); --danger-strong:var(--red-700); /* hover/press · text on --danger-bg */
   --info:var(--blue-600); --info-bg:var(--blue-100);
   /* ── Interaction ────────────────────────────────── */
   --action-primary:var(--mt-maroon);
@@ -143,6 +149,10 @@
   --control-s:36px; --control-m:44px; --control-l:52px;
   /* Small fixed sizes (community, 2026-11) */
   --badge-s:20px; --avatar-s:32px; --avatar-m:40px;
+  /* Floating chrome on phones (2026-12): the room a fixed bottom tab bar takes, and the
+     floating button that sits above it. Reserve this space instead of a magic number. */
+  --tabbar-h:64px; --fab-size:56px; --floating-gap:16px;
+  --floating-safe-bottom:calc(var(--tabbar-h) + env(safe-area-inset-bottom, 0px));
 }
 
 /* ── tokens/radius.css ── */
@@ -208,7 +218,7 @@
 .mt-btn--onbrand:hover{--_bg:var(--action-on-brand-hover)}
 .mt-btn--onbrand:active{--_bg:var(--pink-200)}
 .mt-btn--danger{--_bg:var(--danger)}
-.mt-btn--danger:hover{--_bg:var(--red-700)}
+.mt-btn--danger:hover{--_bg:var(--danger-hover)}
 .mt-iconbtn{padding:0;width:var(--control-m)}
 .mt-iconbtn.mt-btn--s{width:var(--control-s)}.mt-iconbtn.mt-btn--l{width:var(--control-l)}
 
@@ -319,7 +329,7 @@ select{accent-color:var(--mt-maroon)}
 .mt-badge--brand{background:var(--pink-200);color:var(--mt-maroon-dark)}.mt-badge--brand .mt-badge__dot{background:var(--mt-rose)}
 .mt-badge--success{background:var(--success-bg);color:var(--green-700)}
 .mt-badge--warning{background:var(--warning-bg);color:var(--marigold-800)}
-.mt-badge--danger{background:var(--danger-bg);color:var(--red-700)}
+.mt-badge--danger{background:var(--danger-bg);color:var(--danger-strong)}
 .mt-badge--info{background:var(--info-bg);color:var(--info)}
 .mt-badge--s{height:var(--badge-s);padding:0 var(--space-3);font-size:var(--text-micro)}
 .mt-badge--official{background:var(--bg-brand);color:var(--fg-on-brand)}
@@ -418,7 +428,12 @@ button.mt-slot:focus-visible{box-shadow:var(--focus-ring)}
 .mt-more{position:relative;display:inline-flex}
 .mt-more .mt-menu{right:0;top:calc(100% + var(--space-2));z-index:var(--z-dropdown)}
 .mt-more .mt-menu--up{top:auto;bottom:calc(100% + var(--space-2))}
+.mt-menu__item--danger{color:var(--danger)}
+.mt-menu__item--danger:hover{background:var(--danger-bg)}
+.mt-menu--touch .mt-menu__item{min-height:var(--control-m);align-items:center}
 .mt-fab{position:fixed;left:var(--space-5);bottom:var(--space-5);z-index:var(--z-sticky);box-shadow:var(--shadow-md)}
+/* In-flow room at the end of a page that shows a floating action button, so its last row scrolls clear of it */
+.mt-fab-spacer{height:calc(var(--fab-size) + var(--floating-gap))}
 @media (max-width:480px){.mt-reasons{grid-template-columns:1fr}}
 
 
@@ -571,3 +586,30 @@ a.mt-identity__name:hover{color:var(--fg-brand);text-decoration:underline}
 @media (prefers-reduced-motion:reduce){
   .mt-fx *,.mt-fx>svg{animation:none!important}
 }
+
+/* ── Sticky buy bar (2026-12) ─────────────────────────────────────────────
+   Price + the page's one primary action, pinned to the bottom of a buy page
+   (digital product, course) below 1024px, where the desktop
+   sticky buy card is not shown. React: client/src/components/common/StickyBuyBar.jsx.
+   - The page hides it (.is-hidden) while its own in-page CTA is on screen, so two
+     identical buttons are never visible at once.
+   - While it is mounted the app root (#root) reserves its height at the bottom,
+     so the bar never covers the last content or the footer.
+   - 70px tall (12 + 44 control + 12 + 2 rule) + the safe-area inset: it stays under
+     the 74px line a bottom-right floating dock (AnkurDock) rests on.
+   - z 40: above page content, below the site header's mobile drawer (z 50) and
+     dialogs (--z-modal). */
+.mt-buybar{display:none}
+@media (max-width:1023px){
+  .mt-buybar{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;align-items:center;justify-content:space-between;gap:var(--space-4);min-height:70px;box-sizing:border-box;padding:var(--space-3) var(--space-5) calc(var(--space-3) + env(safe-area-inset-bottom,0px));background:var(--bg-surface);border-top:2px solid var(--border-1);transition:transform var(--dur-base) var(--ease-out),opacity var(--dur-fast) var(--ease-out)}
+  .mt-buybar.is-hidden{transform:translateY(110%);opacity:0;pointer-events:none}
+  /* Reserve the bar's room on the app's content root: html/body are viewport-tall in
+     the client, so padding there would sit inside the first screen and do nothing. */
+  #root:has(.mt-buybar){padding-bottom:calc(70px + env(safe-area-inset-bottom,0px))}
+}
+/* Price on line 1, the qualifier stacked under it as its own muted line (no separator), so a long qualifier never wraps mid-row. */
+.mt-buybar__price{margin:0;min-width:0;display:flex;flex-direction:column;align-items:flex-start;row-gap:var(--space-1);line-height:1.25;color:var(--fg-1)}
+.mt-buybar__figure{font:var(--weight-black) 18px/1.1 var(--font-display);letter-spacing:-.01em;white-space:nowrap}
+.mt-buybar__note{font-size:var(--text-caption);color:var(--fg-3)}
+.mt-buybar>:last-child{flex-shrink:0}
+@media (prefers-reduced-motion:reduce){.mt-buybar{transition:none}}

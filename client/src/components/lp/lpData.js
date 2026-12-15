@@ -32,7 +32,7 @@ export const PROFILES = [
   { name: "Sangharata Somkuvar", tagline: "DevOps Engineer",        img: `${CDN}/sangharata-somkuvar.webp`, accent: "c-violet"  },
   { name: "Dr. Yukta Bawankar",  tagline: "Physiotherapist",        img: `${CDN}/yukta-bawankar.webp`,      accent: "c-pink"    },
   { name: "Happy Singh",         tagline: "Creative Lead",          img: `${CDN}/happy-singh.webp`,         accent: "c-cyan"    },
-  { name: "Arjun Ravikumar",     tagline: "Performance Marketeer",  img: `${CDN}/arjun-ravikumar.webp`,     accent: "c-blue"    },
+  { name: "Arjun Ravikumar",     tagline: "Performance Marketer",  img: `${CDN}/arjun-ravikumar.webp`,     accent: "c-blue"    },
   { name: "Tushar Malvi",        tagline: "Management Trainee, ECL", img: `${CDN}/tushar-malvi.webp`,       accent: "c-emerald" },
 ];
 
@@ -87,7 +87,7 @@ export const TESTIMONIALS = [
   { quote: "Set up my weekend mentoring in one evening and kind of forgot about it. Slots fill, money's already in.", name: "Sangharata Somkuvar", role: "DevOps Engineer", avatar: `${CDN}/sangharata-somkuvar.webp` },
   { quote: "My patients forget appointments easily. The reminder texts have honestly been a lifesaver.", name: "Dr. Yukta Bawankar", role: "Physiotherapist", avatar: `${CDN}/yukta-bawankar.webp` },
   { quote: "Stuck the link in my Insta bio. Looks way better than sending a GPay QR after the call.", name: "Happy Singh", role: "Creative Lead", avatar: `${CDN}/happy-singh.webp` },
-  { quote: "Honestly I picked it because 0% commission. I charge for audits and Meeticulous doesn't take a cut.", name: "Arjun Ravikumar", role: "Performance Marketeer", avatar: `${CDN}/arjun-ravikumar.webp` },
+  { quote: "Honestly I picked it because 0% commission. I charge for audits and Meeticulous doesn't take a cut.", name: "Arjun Ravikumar", role: "Performance Marketer", avatar: `${CDN}/arjun-ravikumar.webp` },
   { quote: "I run mentoring calls on the side — slots fill, payment's sorted, zero admin after work hours.", name: "Tushar Malvi", role: "Management Trainee, ECL", avatar: `${CDN}/tushar-malvi.webp` },
 ];
 
