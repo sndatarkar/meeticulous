@@ -108,6 +108,34 @@ async function adjust({ profileId, subject, points, reason, adminId }) {
 }
 
 // ── Leaderboard ──────────────────────────────────────────────────
+// "From ₹…" per host: the cheapest ACTIVE service, exactly the services the public
+// profile lists (hostController: is_active = true). "Price on request" services have
+// no real price and are skipped; a free service makes it 0; no priced service → null.
+// Same rupee unit as services.price everywhere else in the API.
+function fromPriceBy(services = []) {
+  const out = new Map();
+  for (const s of services) {
+    if (!s || !s.host_id || s.price_on_request === true) continue;
+    const p = Number(s.price);
+    if (!Number.isFinite(p) || p < 0) continue;
+    const cur = out.get(s.host_id);
+    if (cur === undefined || p < cur) out.set(s.host_id, p);
+  }
+  return out;
+}
+
+// One query for the whole ranked set (never one per host). Falls back without
+// price_on_request on a stale schema cache, like hostController's service read.
+async function activeServicePrices(ids) {
+  const q = (cols) => supabaseAdmin.from('services').select(cols).eq('is_active', true).in('host_id', ids);
+  try {
+    return await rows(q('host_id, price, price_on_request'));
+  } catch (e) {
+    if (!/price_on_request|does not exist|Could not find/i.test(e.message)) throw e;
+    return rows(q('host_id, price'));
+  }
+}
+
 // ponytail: whole eligible set per period cached 5 min in memory, filtered per
 // request. Fine to a few thousand hosts; move to a materialized view refreshed by
 // karma-reconcile when it isn't.
@@ -127,14 +155,14 @@ function windowStart(period) {
 async function buildPeriod(period) {
   const since = windowStart(period);
   const hosts = (await rows(supabaseAdmin.from('profiles')
-    .select('id, name, username, profile_image, primary_category, location, is_banned, is_indexable, onboarding_completed, leaderboard_opt_out')
+    .select('id, name, username, profile_image, is_verified, primary_category, location, is_banned, is_indexable, onboarding_completed, leaderboard_opt_out')
     .eq('role', 'host')))
     .filter((h) => !h.is_banned && h.is_indexable !== false && h.onboarding_completed && !h.leaderboard_opt_out
       && h.username && !HIDDEN_USERNAMES.has(h.username));
   const ids = hosts.map((h) => h.id);
   if (!ids.length) return [];
 
-  const [awards, completed, reviews, totals, cats] = await Promise.all([
+  const [awards, completed, reviews, totals, cats, prices] = await Promise.all([
     rows(supabaseAdmin.from('vendor_badges').select('vendor_id, badges!inner(name, slug, image_url, rarity, is_negative, status)')
       .is('revoked_at', null).in('vendor_id', ids)),
     rows((() => { let q = supabaseAdmin.from('bookings').select('host_id, completed_at').eq('status', 'completed').in('host_id', ids); if (since) q = q.gte('completed_at', since); return q; })()),
@@ -142,7 +170,10 @@ async function buildPeriod(period) {
       .in('host_id', ids).gte('created_at', new Date(Date.now() - 90 * 24 * 60 * 60 * 1000).toISOString())),
     totalsFor(ids, 'host'),
     rows(supabaseAdmin.from('categories').select('slug, label')).catch(() => []),
+    // Best-effort: a services read error just leaves from_price null.
+    activeServicePrices(ids).catch(() => []),
   ]);
+  const fromPrice = fromPriceBy(prices);
   const catLabel = new Map(cats.map((c) => [c.slug, c.label]));
   const flagged = new Set();
   const badgesBy = new Map();
@@ -174,6 +205,9 @@ async function buildPeriod(period) {
         name: h.name,
         username: h.username,
         profile_image: h.profile_image || null,
+        // Same rule as the public profile's tick (HostProfile: host.is_verified, set in Admin → Users).
+        verified: h.is_verified === true,
+        from_price: fromPrice.has(h.id) ? fromPrice.get(h.id) : null,
         profession: h.primary_category ? { slug: h.primary_category, label: catLabel.get(h.primary_category) || h.primary_category.replace(/-/g, ' ') } : null,
         city: String(h.location || '').trim() ? { slug: slugify(h.location), name: String(h.location).trim() } : null,
         karma: t[scoreKey],
@@ -230,5 +264,5 @@ async function setListed(hostId, listed) {
 
 module.exports = {
   setListed,
-  getHostKarma, publicHostKarma, getAdminKarma, adjust, getLeaderboard, invalidate, slugify, PERIODS,
+  getHostKarma, publicHostKarma, getAdminKarma, adjust, getLeaderboard, invalidate, slugify, PERIODS, fromPriceBy,
 };
