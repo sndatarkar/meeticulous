@@ -30,6 +30,7 @@ const manageBookingToken = require('../utils/manageBookingToken');
 const { hostOf } = require('../utils/hostOf');
 const { inAppNotify } = require('../utils/inAppNotify');
 const { htmlEscape } = require('./email/placeholderResolver');
+const { bookingFields } = require('./email/bookingFields');
 
 // Pre-built "GST tax invoice is ready" line for the customer confirmation's
 // raw-HTML {{invoice_block}} token. Only the paid path has an invoice, so only it
@@ -145,6 +146,10 @@ async function sendBookingConfirmation({ bookingId, invoiceRef = null }) {
     booking_day: d.toLocaleDateString('en-IN', { timeZone: tz, day: '2-digit' }),
     booking_month: d.toLocaleDateString('en-IN', { timeZone: tz, month: 'short' }).toUpperCase(),
     booking_year: d.toLocaleDateString('en-IN', { timeZone: tz, year: 'numeric' }),
+    ...bookingFields({
+      scheduledAt: booking.scheduled_at, tz, durationMin: svc.duration, hostName: host.name, guestName: booking.guest_name,
+      online: isOnline, meetLink: meetingLink, hostLocation: host.location,
+    }),
     // Paid booking → always show the invoice line: a real invoice PDF link when we
     // have an invoiceRef, else the My Bookings fallback (reconciler path). The free
     // path sends invoice_block:'' so a no-invoice booking shows no invoice line.

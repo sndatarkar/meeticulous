@@ -1,6 +1,6 @@
 # Email migration plan
 
-Status: **waiting for the founder's approval.** No live email changes until then.
+Status: **approved by the founder on 2026-12-15.** Foundation built; batches 1 to 4 to follow, each with previews first.
 Written 2026-12-15 from the code on `release/2026-12`, the live template list, and 90 days of send counts.
 
 ## In short

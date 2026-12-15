@@ -33,7 +33,7 @@ function scallopedSeal(role = 'host', size = 15) {
       : role === 'host'
       ? C.rose
       : C.textSecondary;
-  return `<svg aria-hidden="true" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" style="display:inline-block;vertical-align:middle;margin-left:4px;"><path fill="${fill}" d="M21 12c0 1.268-.63 2.39-1.593 3.068a3.745 3.745 0 0 1-1.043 3.296 3.745 3.745 0 0 1-3.296 1.043A3.745 3.745 0 0 1 12 21c-1.268 0-2.39-.63-3.068-1.593a3.746 3.746 0 0 1-3.296-1.043 3.745 3.745 0 0 1-1.043-3.296A3.745 3.745 0 0 1 3 12c0-1.268.63-3.068 1.593-3.068a3.745 3.745 0 0 1 1.043-3.296 3.746 3.746 0 0 1 3.296-1.043A3.746 3.746 0 0 1 12 3c1.268 0 2.39.63 3.068 1.593a3.746 3.746 0 0 1 3.296 1.043 3.746 3.746 0 0 1 1.043 3.296A3.745 3.745 0 0 1 21 12Z"/><path d="M8.5 12.5l2.25 2.25L15.5 10" stroke="${C.surface}" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  return `<svg aria-hidden="true" data-em="seal-${fill.slice(1).toLowerCase()}" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" style="display:inline-block;vertical-align:middle;margin-left:4px;"><path fill="${fill}" d="M21 12c0 1.268-.63 2.39-1.593 3.068a3.745 3.745 0 0 1-1.043 3.296 3.745 3.745 0 0 1-3.296 1.043A3.745 3.745 0 0 1 12 21c-1.268 0-2.39-.63-3.068-1.593a3.746 3.746 0 0 1-3.296-1.043 3.745 3.745 0 0 1-1.043-3.296A3.745 3.745 0 0 1 3 12c0-1.268.63-3.068 1.593-3.068a3.745 3.745 0 0 1 1.043-3.296 3.746 3.746 0 0 1 3.296-1.043A3.746 3.746 0 0 1 12 3c1.268 0 2.39.63 3.068 1.593a3.746 3.746 0 0 1 3.296 1.043 3.746 3.746 0 0 1 1.043 3.296A3.745 3.745 0 0 1 21 12Z"/><path d="M8.5 12.5l2.25 2.25L15.5 10" stroke="${C.surface}" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 }
 
 // ── Inline Lucide micro-icons for real feed chrome ──────────────────────────
@@ -51,7 +51,7 @@ const MINI_ICONS = {
 
 function miniIcon(name, color = C.textSecondary, size = 14) {
   const path = MINI_ICONS[name] || MINI_ICONS.comment;
-  return `<svg aria-hidden="true" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-2px;margin-right:4px;">${path}</svg>`;
+  return `<svg aria-hidden="true" data-em="mini-${MINI_ICONS[name] ? name : 'comment'}-${color.slice(1).toLowerCase()}" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-2px;margin-right:4px;">${path}</svg>`;
 }
 
 // ── 1. CommunityHeader (matches CommunityLayout.jsx wordmark + Circle/Gang pill) ─
