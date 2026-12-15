@@ -177,7 +177,7 @@ export default function ProductEditor() {
             accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.zip,.epub,.mp3,.png,.jpg"
             className={fileInputCls} disabled={fileUploading} onChange={(e) => handleFilePick(e.target.files?.[0])} />
           {fileUploading && <p className="mt-1 animate-pulse text-[13px] text-maroon">Uploading…</p>}
-          {fileError && <p className="mt-1 text-[13px] text-rose-700">{fileError}</p>}
+          {fileError && <p className="mt-1 text-[13px] text-error-fg">{fileError}</p>}
           {!fileUploading && form.file_name && (
             <p className="mt-1 text-[13px] text-muted">
               {form.file_name}{form.file_size_bytes ? ` · ${formatBytes(form.file_size_bytes)}` : ''}

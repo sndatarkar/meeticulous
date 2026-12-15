@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef, useMemo } from "react";
 import { useParams, Link, useSearchParams } from "react-router-dom";
-import { BadgeCheck } from "lucide-react";
+import { BadgeCheck, ChevronDown, ChevronLeft } from "lucide-react";
 import {
   getServiceBySlug,
   sendOtp,
@@ -34,6 +34,7 @@ import CancellationPolicyNote from "../components/booking/CancellationPolicyNote
 import { INDIAN_STATES } from "../lib/indianStates";
 import { toastError } from '../utils/toastError';
 import { slotPartsInTz } from '../utils/slotDeepLink';
+import { formatInrPrice } from '../components/profile/ProfileIcons';
 
 const MONTHS = [
   "January",
@@ -583,9 +584,41 @@ const ServiceBooking = ({ prefill = null, onConfirmed = null, onHostLoaded = nul
     mq.addEventListener("change", fn);
     return () => mq.removeEventListener("change", fn);
   }, []);
-  // Mobile: skip the service card and land on the calendar when the time step opens.
+  // Below lg the service card sits above the calendar, so it starts as ONE compact
+  // row (back · host · title/description · price) and the whole month is visible
+  // straight away. Tapping the row opens the full card exactly as before. lg+ keeps
+  // the full card in its sticky side column (the calendar is beside it anyway).
+  // Every entry is compact (Schedule It, shared link, search): no entry detection.
+  const [isWide, setIsWide] = useState(
+    () => typeof window !== "undefined" && window.matchMedia("(min-width: 1024px)").matches
+  );
   useEffect(() => {
-    if (isDesktop || step !== "time" || !service) return;
+    const mq = window.matchMedia("(min-width: 1024px)");
+    const fn = (e) => setIsWide(e.matches);
+    mq.addEventListener("change", fn);
+    return () => mq.removeEventListener("change", fn);
+  }, []);
+  const [cardOpen, setCardOpen] = useState(false);
+  const cardOpenRef = useRef(false);
+  cardOpenRef.current = cardOpen;
+  const compactCard = !isWide && !cardOpen;
+  // After a tap swaps compact <-> full, hand focus to the matching toggle so
+  // keyboard and screen-reader users don't lose their place.
+  const cardToggleRef = useRef(null);
+  const cardToggledRef = useRef(false);
+  useEffect(() => {
+    if (!cardToggledRef.current) return;
+    cardToggledRef.current = false;
+    cardToggleRef.current?.focus({ preventScroll: true });
+  }, [cardOpen]);
+  const toggleCard = () => {
+    cardToggledRef.current = true;
+    setCardOpen((o) => !o);
+  };
+  // Mobile: skip the service card and land on the calendar when the time step opens.
+  // Not needed while the card is compact: the calendar is already in view.
+  useEffect(() => {
+    if (isDesktop || step !== "time" || !service || !cardOpenRef.current) return;
     requestAnimationFrame(() => {
       if (typeof calendarRef.current?.scrollIntoView === "function")
         calendarRef.current.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -1177,6 +1210,14 @@ const ServiceBooking = ({ prefill = null, onConfirmed = null, onHostLoaded = nul
           transition: border-color 0.18s ease;
         }
         .bk-page .fb-input::placeholder { color: #c4cad4; }
+        /* Compact service card <-> full card swap: a short fade + 6px rise. */
+        @keyframes bk-card-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+        .bk-page .bk-card-swap { animation: bk-card-in var(--dur-base) var(--ease-out) both; }
+        @media (prefers-reduced-motion: reduce) { .bk-page .bk-card-swap { animation: none; } }
+        /* The compact toggle's hit area covers the whole row (::after); draw the
+           focus ring there, not around the title text only. */
+        .bk-page .bk-card-toggle:focus-visible { outline: none; }
+        .bk-page .bk-card-toggle:focus-visible::after { box-shadow: var(--focus-ring); }
         .bk-page .fb-input:focus {
           border-color: transparent;
           border-bottom-color: ${tc};
@@ -1241,7 +1282,7 @@ const ServiceBooking = ({ prefill = null, onConfirmed = null, onHostLoaded = nul
               <div className="text-right flex-shrink-0">
                 {!priceOnRequest && <div className="text-[10px] text-gray-400 leading-none mb-0.5">Total</div>}
                 <div className="font-extrabold text-base leading-none" style={{ color: tc }}>
-                  {priceOnRequest ? "On request" : isPaid ? `₹${Math.round((service.price + fees.bookingFee) * 100) / 100}` : "Free"}
+                  {priceOnRequest ? "On request" : isPaid ? formatInrPrice(Math.round((service.price + fees.bookingFee) * 100) / 100) : "Free"}
                 </div>
               </div>
             </div>
@@ -1346,7 +1387,49 @@ const ServiceBooking = ({ prefill = null, onConfirmed = null, onHostLoaded = nul
             <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,330px)_minmax(0,1fr)] gap-5 items-start">
               {/* LEFT: service + host info card (Calendly-style). The calendar
                   moves to the right column so it no longer spans the full width. */}
-              <aside className="overflow-hidden bg-white border-2 border-[color:var(--color-line)] rounded-2xl lg:sticky lg:top-5">
+              <aside id="bk-service-card" className="overflow-hidden bg-white border-2 border-[color:var(--color-line)] rounded-2xl lg:sticky lg:top-5">
+                {compactCard ? (
+                  /* Compact row (default below lg): the guest came to pick a time, so the
+                     card is one row and the whole month sits in view. The full title and
+                     description stay in the DOM (CSS clamps them to one line) so the page
+                     reads the same to search engines and screen readers. */
+                  <div key="compact" className="bk-card-swap flex items-center gap-1 py-2 pl-1 pr-2">
+                    <Link to={`/${profileSlug}`} aria-label="Back"
+                      className="grid h-11 w-11 shrink-0 place-items-center rounded-full text-ink transition-colors hover:bg-blush">
+                      <ChevronLeft className="h-5 w-5" strokeWidth={2.2} aria-hidden="true" />
+                    </Link>
+                    <div className="relative flex min-w-0 flex-1 items-center gap-3 py-0.5 pr-2">
+                      <div className="h-9 w-9 shrink-0 overflow-hidden rounded-full grid place-items-center"
+                        style={{ background: `${tc}18`, color: tc }}>
+                        {host.profile_image
+                          ? <img src={host.profile_image} alt="" className="h-full w-full object-cover" />
+                          : <span className="text-xs font-bold" aria-hidden="true">{host.name?.charAt(0)?.toUpperCase()}</span>}
+                      </div>
+                      {/* The photo stands in for "By <host>" here; say it for screen readers. */}
+                      <span className="sr-only">By {host.name}</span>
+                      <div className="min-w-0 flex-1">
+                        <h1 className="m-0 font-display text-base font-extrabold leading-tight" style={{ color: tc }}>
+                          <button type="button" ref={cardToggleRef} onClick={toggleCard}
+                            aria-expanded="false" aria-controls="bk-service-card"
+                            className="bk-card-toggle block w-full truncate text-left after:absolute after:inset-0 after:rounded-xl after:content-['']">
+                            {service.title}
+                          </button>
+                        </h1>
+                        <p className="m-0 mt-0.5 flex min-w-0 items-center gap-1 text-[13px] leading-snug text-muted">
+                          <span className="truncate">
+                            {service.description
+                              || `${service.duration} min · ${service.meeting_mode === "offline" ? "In-person" : "Online"}`}
+                          </span>
+                          <ChevronDown className="h-3.5 w-3.5 shrink-0" strokeWidth={2.2} aria-hidden="true" />
+                        </p>
+                      </div>
+                      <div className="shrink-0 text-right font-display text-[17px] font-extrabold leading-none tabular-nums" style={{ color: tc }}>
+                        {priceOnRequest ? "On request" : isPaid ? formatInrPrice(Math.round((service.price + fees.bookingFee) * 100) / 100) : "Free"}
+                      </div>
+                    </div>
+                  </div>
+                ) : (
+                  <div key="full" className={isWide ? undefined : "bk-card-swap"}>
                 {/* Thumbnail — the service photo, or a host-themed banner when there isn't one. */}
                 <div className="relative aspect-[16/10] w-full overflow-hidden"
                   style={service.thumbnail_url ? undefined : { background: `linear-gradient(135deg, ${tc}, ${tc}B3)` }}>
@@ -1378,7 +1461,7 @@ const ServiceBooking = ({ prefill = null, onConfirmed = null, onHostLoaded = nul
                 </div>
 
                 <div className="p-5">
-                  <h2 className="font-display text-xl font-extrabold leading-tight" style={{ color: tc }}>{service.title}</h2>
+                  <h1 className="font-display text-xl font-extrabold leading-tight" style={{ color: tc }}>{service.title}</h1>
                   <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-gray-600">
                     <span className="inline-flex items-center gap-1.5 font-medium">
                       <svg className="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
@@ -1436,15 +1519,28 @@ const ServiceBooking = ({ prefill = null, onConfirmed = null, onHostLoaded = nul
 
                   <div className="mt-4">
                     <div className="text-2xl font-extrabold" style={{ color: tc }}>
-                      {priceOnRequest ? "On request" : isPaid ? `₹${Math.round((service.price + fees.bookingFee) * 100) / 100}` : "Free"}
+                      {priceOnRequest ? "On request" : isPaid ? formatInrPrice(Math.round((service.price + fees.bookingFee) * 100) / 100) : "Free"}
                     </div>
                     {isPaid && fees.bookingFee > 0 && (
                       <div className="mt-0.5 text-xs text-gray-400">
-                        ₹{service.price} service + ₹{Math.round(fees.bookingFee * 100) / 100} Platform Fee <span className="text-gray-300">(incl. GST)</span>
+                        ₹{Number(service.price).toLocaleString("en-IN")} service + ₹{(Math.round(fees.bookingFee * 100) / 100).toLocaleString("en-IN")} Platform Fee <span className="text-gray-300">(incl. GST)</span>
                       </div>
                     )}
                   </div>
+                  {/* Below lg the full card was opened from the compact row: let the
+                      guest fold it back so the calendar returns to view. */}
+                  {!isWide && (
+                    <button type="button" ref={cardToggleRef} onClick={toggleCard}
+                      aria-expanded="true" aria-controls="bk-service-card"
+                      className="mt-3 -mb-1 inline-flex min-h-11 items-center gap-1.5 rounded-full text-sm font-semibold hover:underline"
+                      style={{ color: tc }}>
+                      Show less
+                      <ChevronDown className="h-4 w-4 rotate-180" strokeWidth={2.2} aria-hidden="true" />
+                    </button>
+                  )}
                 </div>
+                  </div>
+                )}
               </aside>
 
               {/* RIGHT: calendar + slots */}
@@ -1700,7 +1796,7 @@ const ServiceBooking = ({ prefill = null, onConfirmed = null, onHostLoaded = nul
                           </span>
                           <span className="flex-1 flex items-center justify-between gap-2">
                             <span className="text-sm text-gray-600 flex items-center gap-1.5">
-                              Platform Fee (₹{fees.platformFee} + GST)
+                              Platform Fee (₹{Number(fees.platformFee).toLocaleString("en-IN")} + GST)
                               <span className="relative group inline-flex">
                                 <span className="inline-flex items-center justify-center w-4 h-4 rounded-full text-white text-[10px] font-bold leading-none cursor-help"
                                   style={{ background: "#9CA3AF" }}>i</span>
@@ -1713,7 +1809,7 @@ const ServiceBooking = ({ prefill = null, onConfirmed = null, onHostLoaded = nul
                                 </span>
                               </span>
                             </span>
-                            <span className="font-semibold text-sm text-gray-900">₹{fees.bookingFee}</span>
+                            <span className="font-semibold text-sm text-gray-900">₹{Number(fees.bookingFee).toLocaleString("en-IN")}</span>
                           </span>
                         </div>
                       )}
@@ -1729,7 +1825,7 @@ const ServiceBooking = ({ prefill = null, onConfirmed = null, onHostLoaded = nul
                                 <button type="button" onClick={clearCoupon}
                                   className="text-xs text-gray-400 hover:text-gray-700 underline shrink-0">Remove</button>
                               </span>
-                              <span className="font-semibold text-sm text-[#16834c]">−₹{Math.round(couponDiscount * 100) / 100}</span>
+                              <span className="font-semibold text-sm text-[#16834c]">−₹{(Math.round(couponDiscount * 100) / 100).toLocaleString("en-IN")}</span>
                             </div>
                           ) : (
                             <div>
@@ -1763,7 +1859,7 @@ const ServiceBooking = ({ prefill = null, onConfirmed = null, onHostLoaded = nul
                         {!priceOnRequest && <div className="text-[11px] text-gray-500">Inclusive of all taxes</div>}
                       </div>
                       <span className="font-bold text-[20px]" style={{ color: tc }}>
-                        {priceOnRequest ? "Price on request" : isPaid ? `₹${Math.round((service.price - couponDiscount + fees.bookingFee) * 100) / 100}` : "Free"}
+                        {priceOnRequest ? "Price on request" : isPaid ? formatInrPrice(Math.round((service.price - couponDiscount + fees.bookingFee) * 100) / 100) : "Free"}
                       </span>
                     </div>
                   </div>
@@ -2032,24 +2128,24 @@ const ServiceBooking = ({ prefill = null, onConfirmed = null, onHostLoaded = nul
                 </div>
                 <div className="flex justify-between">
                   <span className="text-gray-500">Service price</span>
-                  <span>₹{service.price}</span>
+                  <span>₹{Number(service.price).toLocaleString("en-IN")}</span>
                 </div>
                 {confirmation?.platform_fee_amount > 0 && (
                   <div className="flex justify-between">
                     <span className="text-gray-500">Platform fee</span>
-                    <span>₹{confirmation.platform_fee_amount}</span>
+                    <span>₹{Number(confirmation.platform_fee_amount).toLocaleString("en-IN")}</span>
                   </div>
                 )}
                 {confirmation?.platform_fee_gst > 0 && (
                   <div className="flex justify-between">
                     <span className="text-gray-500">GST (18% on platform fee)</span>
-                    <span>₹{confirmation.platform_fee_gst}</span>
+                    <span>₹{Number(confirmation.platform_fee_gst).toLocaleString("en-IN")}</span>
                   </div>
                 )}
                 <div className="flex justify-between pt-2 border-t font-semibold text-base">
                   <span>Total you pay</span>
                   {/* Must equal the amount Razorpay charges (service + fee + GST) */}
-                  <span style={{ color: tc }}>₹{checkoutTotal}</span>
+                  <span style={{ color: tc }}>₹{Number(checkoutTotal).toLocaleString("en-IN")}</span>
                 </div>
               </div>
               <button
@@ -2060,7 +2156,7 @@ const ServiceBooking = ({ prefill = null, onConfirmed = null, onHostLoaded = nul
               >
                 {paymentLoading
                   ? "Opening payment..."
-                  : `Pay ₹${checkoutTotal} with Razorpay`}
+                  : `Pay ₹${Number(checkoutTotal).toLocaleString("en-IN")} with Razorpay`}
               </button>
               <p className="text-xs text-gray-400 mt-3 flex items-center justify-center gap-1.5">
                 <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24">
@@ -2143,7 +2239,7 @@ const ServiceBooking = ({ prefill = null, onConfirmed = null, onHostLoaded = nul
                   {isPaidBooking && (
                     <div className="mt-5 inline-flex items-center gap-2 rounded-full px-3.5 py-2 text-xs font-semibold" style={{ background: `color-mix(in srgb, ${textOnTheme} 14%, transparent)` }}>
                       <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" /></svg>
-                      Paid ₹{confirmation.customer_total} · Razorpay
+                      Paid ₹{Number(confirmation.customer_total).toLocaleString("en-IN")} · Razorpay
                     </div>
                   )}
                   <div className="mt-3 flex items-center gap-2 text-[11px]" style={{ opacity: 0.72 }}>

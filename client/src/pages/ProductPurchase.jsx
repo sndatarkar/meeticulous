@@ -117,6 +117,9 @@ const ProductPurchase = ({ checkoutPage = false }) => {
   const [gstin, setGstin] = useState("");
   const [buyerAddress, setBuyerAddress] = useState({});
   const [otp, setOtp] = useState("");
+  // Verify-step error, shown inline under the code box (a toast here landed on
+  // top of the Verify button on phones).
+  const [otpError, setOtpError] = useState("");
   const [order, setOrder] = useState(null); // Razorpay order, created at the OTP step (paid)
   const utm = useUtm(); // first-touch ad attribution → carried into the paid conversion event
   const [otpSending, setOtpSending] = useState(false);
@@ -185,6 +188,7 @@ const ProductPurchase = ({ checkoutPage = false }) => {
       // phone-first verify and broke the flow for anyone who entered a phone.)
       await sendOtp({ phone, name });
       toast.success("Verification code sent to your WhatsApp!");
+      setOtpError("");
       setStep("otp");
     } catch (err) {
       toast.error(err.response?.data?.message || "Failed to send code");
@@ -195,9 +199,10 @@ const ProductPurchase = ({ checkoutPage = false }) => {
 
   const handleVerify = async () => {
     if (otp.length !== 6) {
-      toast.error("Enter the 6-digit code");
+      setOtpError("Enter the 6-digit code");
       return;
     }
+    setOtpError("");
     setVerifying(true);
     try {
       if (Number(product.price) === 0) {
@@ -234,7 +239,7 @@ const ProductPurchase = ({ checkoutPage = false }) => {
         setStep("payment");
       }
     } catch (err) {
-      toast.error(err.response?.data?.message || "Verification failed");
+      setOtpError(err.response?.data?.message || "Verification failed");
     } finally {
       setVerifying(false);
     }
@@ -426,6 +431,8 @@ const ProductPurchase = ({ checkoutPage = false }) => {
           transition: border-color 0.18s ease;
         }
         .pp-page .fb-input::placeholder { color: var(--text-muted); }
+        /* Section titles are ink (--fg-heading); maroon stays for brand + actions. */
+        .pp-page h2 { color: var(--fg-heading); }
         .pp-page .fb-input:focus {
           border-color: transparent;
           border-bottom-color: var(--product-accent-ink);
@@ -446,12 +453,12 @@ const ProductPurchase = ({ checkoutPage = false }) => {
         </div>
       )}
       <div className="app-container pb-12 pt-6 sm:pb-20 sm:pt-9">
-        {!checkoutPage && <nav aria-label="Breadcrumb" className="mb-5 flex flex-wrap items-center gap-x-2 text-sm text-white/[0.65]">
-          <Link to="/" className="text-white/[0.65] hover:text-white hover:underline">Home</Link>
+        {!checkoutPage && <nav aria-label="Breadcrumb" className="mb-5 flex flex-wrap items-center gap-x-2 text-sm text-blush">
+          <Link to="/" className="text-blush hover:text-white hover:underline">Home</Link>
           <span aria-hidden="true">/</span>
-          <Link to={`/${username}`} className="text-white/[0.65] hover:text-white hover:underline">{hostName}</Link>
+          <Link to={`/${username}`} className="text-blush hover:text-white hover:underline">{hostName}</Link>
           <span aria-hidden="true">/</span>
-          <span aria-current="page" className="break-words font-semibold">{product.title}</span>
+          <span aria-current="page" className="break-words font-semibold text-white">{product.title}</span>
         </nav>}
 
         <div className={checkoutPage ? "mx-auto grid max-w-[68rem] items-stretch gap-4 md:grid-cols-[minmax(14rem,0.9fr)_minmax(0,2.1fr)]" : "grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_19rem] xl:grid-cols-[minmax(0,1fr)_21rem] lg:grid-rows-[auto_1fr]"}>
@@ -508,13 +515,13 @@ const ProductPurchase = ({ checkoutPage = false }) => {
               </div>
             </aside>
           )}
-          {!checkoutPage && <header id="product-hero" className="min-w-0 pb-4 text-white/80 lg:col-start-1 lg:row-start-1">
+          {!checkoutPage && <header id="product-hero" className="min-w-0 pb-4 text-blush lg:col-start-1 lg:row-start-1">
             <p className="text-sm font-bold">{productType}</p>
             <h1 className="mt-2 break-words font-heading text-4xl font-extrabold leading-tight tracking-tight !text-white sm:text-5xl">
               {product.title}
             </h1>
             {overview && (
-              <p className="mt-3 max-w-xl break-words text-lg leading-relaxed text-white/[0.85]">
+              <p className="mt-3 max-w-xl break-words text-lg leading-relaxed text-blush">
                 {overview.split(/(?<=[.!?])\s|\n/)[0]}
               </p>
             )}
@@ -842,18 +849,26 @@ const ProductPurchase = ({ checkoutPage = false }) => {
                 <p className="text-sm text-muted mb-5">
                   Code sent to <strong>{phone}</strong>
                 </p>
-                <input
-                  type="text"
-                  maxLength={6}
-                  placeholder="000000"
-                  aria-label="WhatsApp verification code"
-                  inputMode="numeric"
-                  autoComplete="one-time-code"
-                  autoFocus
-                  className="w-full border-2 rounded-xl px-4 py-4 text-center text-3xl tracking-[0.5em] font-mono border-neutral-200 focus:border-[color:var(--product-accent-ink)] focus:outline-none mb-4"
-                  value={otp}
-                  onChange={(e) => setOtp(e.target.value.replace(/\D/g, ""))}
-                />
+                <div className={`mt-field mb-4${otpError ? " mt-field--error" : ""}`}>
+                  <input
+                    type="text"
+                    maxLength={6}
+                    placeholder="000000"
+                    aria-label="WhatsApp verification code"
+                    aria-invalid={otpError ? true : undefined}
+                    aria-describedby={otpError ? "product-otp-error" : undefined}
+                    inputMode="numeric"
+                    autoComplete="one-time-code"
+                    autoFocus
+                    className={`w-full border-2 rounded-xl px-4 py-4 text-center text-3xl tracking-[0.5em] font-mono focus:outline-none ${otpError ? "border-[color:var(--danger)]" : "border-neutral-200 focus:border-[color:var(--product-accent-ink)]"}`}
+                    value={otp}
+                    onChange={(e) => { setOtp(e.target.value.replace(/\D/g, "")); if (otpError) setOtpError(""); }}
+                  />
+                  {/* Always mounted so screen readers announce the message when it appears. */}
+                  <p id="product-otp-error" role="alert" aria-live="assertive" className="mt-hint empty:hidden">
+                    {otpError}
+                  </p>
+                </div>
                 <button
                   onClick={handleVerify}
                   disabled={verifying || otp.length !== 6}
