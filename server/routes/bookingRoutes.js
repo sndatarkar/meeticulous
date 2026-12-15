@@ -2,7 +2,7 @@ const express = require('express');
 const router = express.Router();
 const {
   createBooking, getHostBookings, getGuestBookings,
-  cancelBooking, completeBooking, guestConfirmComplete, guestReportProblem, markNoShow, rescheduleBooking, confirmReschedule,
+  cancelBooking, completeBooking, guestConfirmComplete, guestReportProblem, markNoShow, rescheduleBooking, confirmReschedule, showRescheduleConfirm,
   getServiceById, getBookedSlots, getAvailableSlots, validateCouponPreview,
 } = require('../controllers/bookingController');
 const { protect, optionalProtect } = require('../middleware/authMiddleware');
@@ -24,6 +24,7 @@ router.put('/:id/guest-complete', protect, guestConfirmComplete); // guest confi
 router.put('/:id/report-problem', protect, guestReportProblem);   // guest reports → reverses held payout
 router.put('/:id/no-show', protect, markNoShow);   // P1-6: host records a no-show
 router.put('/:id/reschedule', protect, requireFeature('reschedule'), rescheduleBooking); // Task 5
-router.get('/:id/confirm-reschedule', requireFeature('reschedule'), confirmReschedule);
+router.get('/:id/confirm-reschedule', requireFeature('reschedule'), showRescheduleConfirm); // emailed link: shows the page only
+router.post('/:id/confirm-reschedule', requireFeature('reschedule'), confirmReschedule);   // its button: confirms
 
 module.exports = router;

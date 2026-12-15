@@ -35,7 +35,11 @@ const toSummary = (r) => ({
   published_at: r.published_at || null,
   updated_at: r.updated_at || null,
 });
-const toFull = (r) => ({ ...toSummary(r), body: Array.isArray(r.body) ? r.body : [] });
+const toFull = (r) => ({
+  ...toSummary(r),
+  body: Array.isArray(r.body) ? r.body : [],
+  summary: Array.isArray(r.summary) ? r.summary : [], // written "Key takeaways" (v3.257)
+});
 
 // GET /api/blogs — published posts, newest first (summaries, no body).
 async function listBlogs(req, res) {
@@ -66,15 +70,18 @@ async function listBlogs(req, res) {
 async function getBlogBySlug(req, res) {
   try {
     const slug = String(req.params.slug || '').trim();
-    const payload = await responseCache.getOrSet(`blogs:post:v2:${slug}`, BLOG_CACHE_MS, async () => {
-      const { data, error } = await supabaseAdmin
+    const payload = await responseCache.getOrSet(`blogs:post:v3:${slug}`, BLOG_CACHE_MS, async () => {
+      const read = (cols) => supabaseAdmin
         .from('blogs')
-        .select('slug,title,excerpt,body,category,author,image,og_image,icons,read_mins,published_at,updated_at')
+        .select(cols)
         .eq('slug', slug)
         .eq('status', 'published')
         // Same future-date gate as the list (a direct URL must not leak a scheduled post early).
         .lte('published_at', new Date().toISOString())
         .maybeSingle();
+      const cols = 'slug,title,excerpt,body,category,author,image,og_image,icons,read_mins,published_at,updated_at';
+      let { data, error } = await read(`${cols},summary`);
+      if (error?.code === '42703') ({ data, error } = await read(cols)); // v3.257 not applied yet
       if (error) throw error;
       return { post: data ? toFull(data) : null };
     });
