@@ -763,3 +763,7 @@ Items previously listed here as pending are now live:
   `preview_images`, `faqs`, `important_note`), coupon trace on `product_purchases` (`coupon_id`, `discount_amount`),
   and verified product review columns on `reviews` (`product_id`, `product_purchase_id` + partial unique index
   `reviews_product_purchase_reviewer_uniq`). Rollback in file header.
+- **v3.257** (`v3.257_blog_comments.sql`) — **PENDING** (written 2026-12-15). `blog_comments` (live at once; ones
+  with a link wait for an admin), `blog_reactions` (one per post per browser), view `blog_reaction_totals`, and `blogs.summary` (jsonb,
+  written "Key takeaways"). Service role only. Until it is applied the blog page hides comments and reactions and
+  posts load without a summary. Rollback in file header.
