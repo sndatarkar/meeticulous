@@ -543,6 +543,18 @@ a.mp2-list-row:hover { color: var(--mt-maroon); }
   .mp-pouch-illos img { width: 86px; }
   .mp-pouch-shape--dot { display: none; }
 }
+
+/* Phones: no wallet stacking. A card's open body is taller than the room left above
+   a stuck pouch, so the sticky pouch slid over the last tier and cut its perks off
+   behind the thumb notch. Cards and pouch sit in normal flow (the reduced-motion
+   layout); the JS alignment skips itself once the pouch is not sticky. With no JS
+   min-height the face is short, so reserve the art band (ee at 16px, illustrations
+   at 64px, 86px wide = 58px tall) above the label instead of letting them overlap. */
+@media (max-width: 767px) {
+  .mp-card, .mp-pouch { position: relative; top: auto; }
+  .mp-stack-hold { display: none; }
+  .mp-pouch-stitch { min-height: 0; padding-top: calc(64px + 58px + var(--space-5)); }
+}
 /* A stamp whose fill matches the band colour swaps: its icon colour becomes the fill
    and the fill becomes the icon (Mustard and Cobalt filled stamps = their band colour). */
 [data-pass="stamp-mustard"] .mp-lip-stamps .mpass-stamp:not(.is-alt),

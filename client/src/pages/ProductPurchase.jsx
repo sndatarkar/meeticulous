@@ -117,6 +117,9 @@ const ProductPurchase = ({ checkoutPage = false }) => {
   const [gstin, setGstin] = useState("");
   const [buyerAddress, setBuyerAddress] = useState({});
   const [otp, setOtp] = useState("");
+  // Verify-step error, shown inline under the code box (a toast here landed on
+  // top of the Verify button on phones).
+  const [otpError, setOtpError] = useState("");
   const [order, setOrder] = useState(null); // Razorpay order, created at the OTP step (paid)
   const utm = useUtm(); // first-touch ad attribution → carried into the paid conversion event
   const [otpSending, setOtpSending] = useState(false);
@@ -185,6 +188,7 @@ const ProductPurchase = ({ checkoutPage = false }) => {
       // phone-first verify and broke the flow for anyone who entered a phone.)
       await sendOtp({ phone, name });
       toast.success("Verification code sent to your WhatsApp!");
+      setOtpError("");
       setStep("otp");
     } catch (err) {
       toast.error(err.response?.data?.message || "Failed to send code");
@@ -195,9 +199,10 @@ const ProductPurchase = ({ checkoutPage = false }) => {
 
   const handleVerify = async () => {
     if (otp.length !== 6) {
-      toast.error("Enter the 6-digit code");
+      setOtpError("Enter the 6-digit code");
       return;
     }
+    setOtpError("");
     setVerifying(true);
     try {
       if (Number(product.price) === 0) {
@@ -234,7 +239,7 @@ const ProductPurchase = ({ checkoutPage = false }) => {
         setStep("payment");
       }
     } catch (err) {
-      toast.error(err.response?.data?.message || "Verification failed");
+      setOtpError(err.response?.data?.message || "Verification failed");
     } finally {
       setVerifying(false);
     }
@@ -850,18 +855,26 @@ const ProductPurchase = ({ checkoutPage = false }) => {
                 <p className="text-sm text-muted mb-5">
                   Code sent to <strong>{phone}</strong>
                 </p>
-                <input
-                  type="text"
-                  maxLength={6}
-                  placeholder="000000"
-                  aria-label="WhatsApp verification code"
-                  inputMode="numeric"
-                  autoComplete="one-time-code"
-                  autoFocus
-                  className="w-full border-2 rounded-xl px-4 py-4 text-center text-3xl tracking-[0.5em] font-mono border-neutral-200 focus:border-[color:var(--product-accent-ink)] focus:outline-none mb-4"
-                  value={otp}
-                  onChange={(e) => setOtp(e.target.value.replace(/\D/g, ""))}
-                />
+                <div className={`mt-field mb-4${otpError ? " mt-field--error" : ""}`}>
+                  <input
+                    type="text"
+                    maxLength={6}
+                    placeholder="000000"
+                    aria-label="WhatsApp verification code"
+                    aria-invalid={otpError ? true : undefined}
+                    aria-describedby={otpError ? "product-otp-error" : undefined}
+                    inputMode="numeric"
+                    autoComplete="one-time-code"
+                    autoFocus
+                    className={`w-full border-2 rounded-xl px-4 py-4 text-center text-3xl tracking-[0.5em] font-mono focus:outline-none ${otpError ? "border-[color:var(--danger)]" : "border-neutral-200 focus:border-[color:var(--product-accent-ink)]"}`}
+                    value={otp}
+                    onChange={(e) => { setOtp(e.target.value.replace(/\D/g, "")); if (otpError) setOtpError(""); }}
+                  />
+                  {/* Always mounted so screen readers announce the message when it appears. */}
+                  <p id="product-otp-error" role="alert" aria-live="assertive" className="mt-hint empty:hidden">
+                    {otpError}
+                  </p>
+                </div>
                 <button
                   onClick={handleVerify}
                   disabled={verifying || otp.length !== 6}
