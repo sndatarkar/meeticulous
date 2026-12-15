@@ -8,6 +8,7 @@
 const { supabaseAdmin } = require('../config/supabase');
 const { safeError } = require('../utils/httpError');
 const platformConfig = require('../services/platformConfig');
+const { formatInr } = require('../utils/bookingEmailExtras');
 const { computeSettlementBalance } = require('../services/settlementService');
 const { sanitizeLikeTerm } = require('../utils/searchSanitize');
 const { canActivateMore } = require('../middleware/planMiddleware');
@@ -141,7 +142,7 @@ const requestPayout = async (req, res) => {
 
     if (parseFloat(amount) > available) {
       return res.status(400).json({
-        message: `Cannot exceed available balance of ₹${Math.round(available)}`,
+        message: `Cannot exceed available balance of ${formatInr(Math.round(available))}`,
       });
     }
 

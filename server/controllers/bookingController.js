@@ -14,7 +14,7 @@ const { appointmentGmvMtd } = require("../lib/appointmentGmv");
 const crypto = require("crypto");
 const { computeBreakdown, resolveWithholding } = require("../lib/pricingEngine");
 const { resolveCancellationPolicy } = require("../lib/cancellationPolicy");
-const { tzLabel, calendarUrl } = require("../utils/bookingEmailExtras");
+const { tzLabel, calendarUrl, formatInr } = require("../utils/bookingEmailExtras");
 const planService = require("../services/planService");
 const proTaste = require("../services/proTaste");
 const { redactBookingContact } = require("../lib/contactVisibility");
@@ -1143,7 +1143,7 @@ const cancelBookingRecord = async (booking, { cancelledBy, actorUserId = null } 
           inAppNotify({
             userId: booking.guest_id, role: "guest", type: "REFUND_ISSUED",
             title: "Refund issued",
-            body: `₹${r.amount} refunded for ${booking.services?.title || "your booking"}`,
+            body: `${formatInr(r.amount)} refunded for ${booking.services?.title || "your booking"}`,
             link: "/user/my-bookings", data: { bookingId: booking.id },
           });
         }
@@ -1159,7 +1159,7 @@ const cancelBookingRecord = async (booking, { cancelledBy, actorUserId = null } 
         lines: [
           `Service: ${booking.services?.title || "—"}`,
           `Guest: ${booking.guest_name || booking.guest_email || booking.guest_id || "—"}`,
-          `Amount charged: ₹${booking.customer_total ?? "—"}`,
+          `Amount charged: ${booking.customer_total != null ? formatInr(booking.customer_total) : "—"}`,
           `Cancelled by: ${cancelledBy || "unknown"} · attempted mode: ${refundMode}`,
           `Payment id: ${booking.razorpay_payment_id || booking.payment_id || "—"}`,
           r.blocked === "payout_settled"

@@ -11,13 +11,14 @@
  * likes or other engagement numbers. Do NOT add invented people, invented
  * metrics, or count these as reviews in structured data (aggregateRating).
  * Verified reviews (rating + consent) come from /submit-review instead.
+ * Names, titles and photos match data/testimonials.js (the homepage carousel).
  */
 export const WALL_STORIES = [
-  { avatar: 'PK', tint: 'orange', name: 'Pranav Kadoo', role: 'Architect', text: 'Clients book site-visit slots straight off my link and pay upfront. No more chasing dates over WhatsApp.' },
-  { avatar: 'AR', tint: 'blue', name: 'Arjun Ravi', role: 'Performance marketer', text: "Picked it because 0% commission — I charge for audits and Meeticulous doesn't take a cut of my work." },
+  { avatar: 'PK', photo: '/images/testimonials/pranav-kadoo.webp', tint: 'orange', name: 'Ar. Pranav Kadoo', role: 'Architect', text: 'Clients book site-visit slots straight off my link and pay upfront. No more chasing dates over WhatsApp.' },
+  { avatar: 'AR', photo: '/images/testimonials/arjun-ravikumar.webp', tint: 'blue', name: 'Arjun Ravikumar', role: 'Performance Marketer', text: "Picked it because 0% commission — I charge for audits and Meeticulous doesn't take a cut of my work." },
   { avatar: 'AM', tint: 'pink', name: 'Ankit Madke', role: 'Host on Meeticulous', text: "Set up my booking page in one evening. Slots fill on their own and payment's sorted before the call." },
   { avatar: 'VD', tint: 'green', name: 'Vinay Daware', role: 'Host on Meeticulous', text: 'Reminders go out automatically now. My no-shows have dropped and I barely touch the admin side.' },
-  { avatar: 'YB', tint: 'pink', name: 'Yukta Bawankar', role: 'Physiotherapist', text: 'My patients forget appointments easily. The automatic reminder texts have honestly been a lifesaver.' },
+  { avatar: 'YB', photo: '/images/testimonials/yukta-bawankar.webp', tint: 'pink', name: 'Dr. Yukta Bawankar', role: 'Physiotherapist', text: 'My patients forget appointments easily. The automatic reminder texts have honestly been a lifesaver.' },
   { avatar: 'EC', tint: 'orange', name: 'Eureka CoWorking', role: 'Coworking space', text: "People book cabins and desks themselves now. Half my day used to go in 'is a seat free at 4?' calls." },
   { avatar: 'RD', tint: 'blue', name: 'Ragini Dhurve', role: 'Host on Meeticulous', text: 'Simple to set up and my clients find it easy to book. Payments come in without any follow-up from me.' },
   { avatar: 'AU', tint: 'green', name: 'Anshul Urkude', role: 'Host on Meeticulous', text: 'Clean, fast, and does exactly what I need — booking and payment in one place, nothing extra to manage.' },

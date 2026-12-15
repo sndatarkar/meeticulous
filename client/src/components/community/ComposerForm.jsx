@@ -15,6 +15,7 @@ import ItemCard, { SpaceIcon } from './ItemCard';
 import { Avatar } from './AuthorChip';
 import CollaboratorPicker from './CollaboratorPicker';
 import { CREATIVE_MAX_CHARS, CREATIVE_THEMES } from './PostEmbeds';
+import { formatInr } from '../../utils/membershipPricing';
 
 const LIMITS = { TITLE: 150, THREAD: 10000, POST: 1000 }; // mirrors server/services/community/text.js
 const MAX_PHOTOS = 10;
@@ -462,7 +463,7 @@ export default function ComposerForm({ variant = 'modal', onClose, onCreated, de
               { value: 'public', label: 'Everyone' },
               ...(hasLiveFree ? [{ value: 'free_subscribers', label: 'Free subscribers' }] : []),
               ...liveTiers.filter((t) => t.type === 'paid').map((t) => ({
-                value: t.id, label: `${t.name} members (₹${t.price_inr}/mo)`,
+                value: t.id, label: `${t.name} members (${formatInr(t.price_inr)}/mo)`,
               })),
             ]}
           />
@@ -1121,7 +1122,7 @@ export default function ComposerForm({ variant = 'modal', onClose, onCreated, de
                           { value: 'public', label: 'Everyone' },
                           ...(hasLiveFree ? [{ value: 'free_subscribers', label: 'Free subscribers' }] : []),
                           ...liveTiers.filter((t) => t.type === 'paid').map((t) => ({
-                            value: t.id, label: `${t.name} (₹${t.price_inr}/mo)`,
+                            value: t.id, label: `${t.name} (${formatInr(t.price_inr)}/mo)`,
                           })),
                         ]}
                       />

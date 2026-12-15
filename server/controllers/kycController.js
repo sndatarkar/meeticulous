@@ -9,7 +9,15 @@
  */
 const { supabaseAdmin } = require('../config/supabase');
 const { safeError } = require('../utils/httpError');
-const { encrypt, maskPan, maskAadhaar, maskAccount, maskPhone, RE } = require('../utils/kycCrypto');
+const { encrypt, maskPan, maskAadhaar, maskAccount, maskPhone, RE, normalizeIndianMobile } = require('../utils/kycCrypto');
+const dns = require('dns').promises;
+
+// A typo like gmail.comcnsns has a valid shape but no such domain exists. Only that
+// definite answer refuses: a DNS outage on our side must not block a real host.
+const emailDomainMissing = async (email) => {
+  try { await dns.resolveMx(email.split('@').pop()); return false; }
+  catch (e) { return e.code === 'ENOTFOUND'; }
+};
 // Selfie must be an image; PAN/Aadhaar docs may be image or PDF (allowPdf).
 const { sniff } = require('../utils/fileSniff');
 
@@ -120,14 +128,15 @@ const submitKyc = async (req, res) => {
 
     const fullName = String(b.full_name || '').trim();
     const email = String(b.email || '').trim();
-    const phone = String(b.phone || '').replace(/\D/g, '');
+    const phone = normalizeIndianMobile(b.phone);
     const pan = String(b.pan_number || '').trim().toUpperCase();
     const aadhaar = String(b.aadhaar_number || '').replace(/\D/g, '');
 
     if (!fullName) errors.push('Full name is required.');
     if (!RE.email.test(email)) errors.push('Valid email is required.');
+    else if (await emailDomainMissing(email)) errors.push(`${email.split('@').pop()} can't receive email. Check the spelling.`);
     if (!RE.phone.test(phone)) errors.push('Valid phone number is required.');
-    if (!RE.pan.test(pan)) errors.push('PAN must match ABCDE1234F.');
+    if (!RE.pan.test(pan)) errors.push('PAN must match ABCPE1234F.');
     // Aadhaar is OPTIONAL — Razorpay Route verifies PAN + bank, not Aadhaar.
     // Validate the format only if one is supplied.
     if (aadhaar && !RE.aadhaar.test(aadhaar)) errors.push('Aadhaar must be 12 digits.');

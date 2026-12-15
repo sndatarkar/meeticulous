@@ -6,7 +6,7 @@ const TONES = {
   neutral: 'bg-ink/5 text-ink/60',
   success: 'bg-c-emerald/10 text-c-emerald',
   warning: 'bg-marigold-100 text-marigold-800',
-  danger: 'bg-rose/10 text-rose-700',
+  danger: 'bg-error-bg text-red-700',
   info: 'bg-maroon-100 text-maroon-700',
   primary: 'bg-primary/10 text-primary',
 };

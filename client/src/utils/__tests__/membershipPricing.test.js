@@ -1,5 +1,5 @@
 import { describe, test, expect } from 'vitest';
-import { billingView, nextRenewal, findTierBySlug, normBilling } from '../membershipPricing';
+import { billingView, nextRenewal, findTierBySlug, normBilling, formatInr } from '../membershipPricing';
 
 const inner = { id: 't1', name: 'Inner Circle', type: 'paid', price_inr: 599, price_inr_yearly: 5750 };
 const backer = { id: 't2', name: 'Backer', type: 'paid', price_inr: 199, price_inr_yearly: null };
@@ -53,4 +53,20 @@ describe('findTierBySlug', () => {
   test('duplicate names get -2, like the page anchors', () => expect(findTierBySlug(tiers, 'inner-circle-2')?.id).toBe('t3'));
   test('a tier id also resolves', () => expect(findTierBySlug(tiers, 't0')?.id).toBe('t0'));
   test('unknown slug is null', () => expect(findTierBySlug(tiers, 'nope')).toBeNull());
+});
+
+// formatInr now labels host-dashboard and admin amounts too (fees, earnings,
+// coupon values), so pin what those spots rely on: Indian grouping, paise kept
+// as they were, and 0 / missing reading "₹0" rather than "Free".
+describe('formatInr', () => {
+  test('groups rupees the Indian way', () => {
+    expect(formatInr(1499)).toBe('₹1,499');
+    expect(formatInr(100000)).toBe('₹1,00,000');
+  });
+  test('keeps paise and never says Free', () => {
+    expect(formatInr(978.8)).toBe('₹978.8');
+    expect(formatInr(1010.25)).toBe('₹1,010.25');
+    expect(formatInr(0)).toBe('₹0');
+    expect(formatInr(null)).toBe('₹0');
+  });
 });

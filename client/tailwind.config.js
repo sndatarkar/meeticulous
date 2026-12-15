@@ -25,8 +25,12 @@ export default {
         maroon: { DEFAULT: "#960D32", dark: "#7A0A28", 50: "#FDF2F4", 100: "#FBE3E8", 200: "#F5C2CD", 300: "#EB93A6", 400: "#D65A79", 500: "#B8224C", 600: "#960D32", 700: "#7A0A28", 800: "#5C0820", 900: "#3D0516" },
         rose: { DEFAULT: "#E0506F", 400: "#E87A92", 500: "#E0506F", 600: "#C43A59", 700: "#A12A47" },
         pink: { DEFAULT: "#FF9FB0", 50: "#FFF7F9", 100: "#FFF1F4", 200: "#FFE4EA", 300: "#FFC9D3", 400: "#FF9FB0" },
+        // Errors + destructive actions only — mirrors --red-* (design-system/tokens/colors.css).
+        // Overrides Tailwind's default red so every text-red-500/600 clears 4.5:1 on white
+        // (the stock #EF4444 measured 3.76:1) and stays visibly apart from maroon.
+        red: { 50: "#FEF3F1", 100: "#FDE8E6", 200: "#F9CFC9", 300: "#F2A79C", 400: "#E86A4F", 500: "#CC3B14", 600: "#C4320A", 700: "#A1290A", 800: "#7E2009", 900: "#5C1806" },
         // Warm neutral ramp (cream → ink) replaces Tailwind's cold greys site-wide.
-        neutral: { 0: "#FFFFFF", 50: "#FBF5F3", 100: "#F5ECEA", 200: "#EBDCD9", 300: "#D9C4C0", 400: "#B39A96", 500: "#8C716D", 600: "#6B524F", 700: "#4D3634", 800: "#34201F", 900: "#2B0A14" },
+        neutral: { 0: "#FFFFFF", 50: "#FBF5F3", 100: "#F5ECEA", 200: "#EBDCD9", 300: "#D9C4C0", 400: "#B39A96", 500: "#7D635F", 600: "#6B524F", 700: "#4D3634", 800: "#34201F", 900: "#2B0A14" },
         blush: "#FFE4EA",
         cream: "#FBF5F3",
         marigold: { DEFAULT: "#F6C35A", 100: "#FDF0D2", 300: "#F9D684", 600: "#C68A12", 800: "#5A3A00" },
@@ -41,7 +45,7 @@ export default {
           "offer-bg": "#FFF0C8", "offer-fg": "#CA8A04",
         },
         muted: "#6B524F", // --neutral-600 (--fg-2)
-        faint: "#8C716D", // --neutral-500 (--fg-3) — the lighter meta step
+        faint: "#7D635F", // --neutral-500 (--fg-3) — the lighter meta step (≥4.5:1 on white + cream)
         ink: "#2B0A14", // --mt-ink
         sand: "#FFE4EA", // --mt-blush
         canvas: "#FBF5F3", // --mt-cream (page ground)
@@ -63,7 +67,7 @@ export default {
         "success-bg": "#E3F4EA",
         "warning-fg": "#C68A12",
         "warning-bg": "#FDF0D2",
-        "error-fg": "#B42318",
+        "error-fg": "#C4320A", // --danger (--red-600)
         "error-bg": "#FDE8E6",
         "info-fg": "#2F5DA8",
         "info-bg": "#E6EEFA",
