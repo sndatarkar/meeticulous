@@ -179,6 +179,12 @@ const bookingEmailData = ({ serviceTitle, hostName, hostPhone, guestName, schedu
   };
 };
 
+// Venue fields of bookingEmailData for a saved booking (same mode-of-truth as reminders).
+const venueOf = (b, host) => {
+  const online = (b.services?.meeting_mode || (b.meeting_link ? "online" : "offline")) === "online";
+  return { online, actionLink: online ? (b.meeting_link || "") : "", mapLink: host.map_link || "", hostLocation: host.location };
+};
+
 const BOOKING_SERVICE_SELECT =
   "scheduled_at, services(duration, grace_period_minutes)";
 const BOOKING_SERVICE_SELECT_FALLBACK = "scheduled_at, services(duration)";
@@ -1075,6 +1081,7 @@ const cancelBookingRecord = async (booking, { cancelledBy, actorUserId = null } 
     const emailData = bookingEmailData({
       serviceTitle: booking.services?.title, hostName: host.name, hostPhone: host.phone,
       guestName: booking.guest_name, scheduledAt: booking.scheduled_at, tz, bookingId: booking.id,
+      durationMin: booking.services?.duration,
     });
     await NotificationEngine.send({
       event: "BOOKING_CANCELLED_CUSTOMER",
@@ -1257,6 +1264,7 @@ const markBookingCompleted = async (booking, { notify = true } = {}) => {
       const emailData = bookingEmailData({
         serviceTitle: booking.services?.title, hostName: host.name, hostPhone: host.phone,
         guestName: booking.guest_name, scheduledAt: booking.scheduled_at, tz, bookingId: booking.id,
+        durationMin: booking.services?.duration,
       });
       // The review CTA ({{review_url}}) opens the dedicated review page for THIS
       // booking. Keep profile_url too (still referenced elsewhere / as fallback).
@@ -1843,7 +1851,10 @@ const rescheduleBooking = async (req, res) => {
       const rescheduleData = bookingEmailData({
         serviceTitle: s?.title, hostName: host.name, hostPhone: host.phone,
         guestName: booking.guest_name, scheduledAt: scheduled_at, tz: hostTimezone, bookingId: booking.id,
+        durationMin: s?.duration, ...venueOf(booking, host),
       });
+      const old = splitWhen(booking.scheduled_at, hostTimezone);
+      rescheduleData.previous_time = `${old.booking_date} at ${old.booking_time} ${tzLabel(booking.scheduled_at, hostTimezone)}`.trim();
       // WhatsApp + email both ride the engine. Guests are phone-identity (many have
       // NO email), so gate on either channel — not email alone — or phone-only guests
       // get no reschedule notice. templateParams match the 4-var AiSensy "Booking
@@ -1975,6 +1986,7 @@ const confirmReschedule = async (req, res) => {
             emailData: bookingEmailData({
               serviceTitle: s?.title, hostName: host.name, hostPhone: host.phone,
               guestName: booking.guest_name, scheduledAt: booking.scheduled_at, tz, bookingId: booking.id,
+              durationMin: s?.duration, ...venueOf(booking, host),
             }),
             emailUser: { name: host.name, email: host.email, username: host.username },
             recipientUserId: booking.host_id, bookingId: booking.id,
@@ -2041,7 +2053,7 @@ const sendBookingReminder = async (b, host, tz) => {
     serviceTitle: s?.title, hostName: host.name, hostPhone: host.phone,
     guestName: b.guest_name, scheduledAt: b.scheduled_at, tz, bookingId: b.id,
     online: isOnline, actionLink: isOnline && b.meeting_link ? b.meeting_link : "",
-    mapLink: directions, hostLocation: host.location,
+    mapLink: directions, hostLocation: host.location, durationMin: s?.duration,
   });
   // Gate WhatsApp behind the plan/grace window; null phone → email-only send.
   const waOk = await whatsappRemindersAllowed(host, b.host_id);

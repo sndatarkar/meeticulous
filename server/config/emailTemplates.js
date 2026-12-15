@@ -39,179 +39,197 @@ const pillLink = (url, label) => `<div style="margin:16px 0 0;">${C.pill(label, 
 const linkStyle = `color:${T.fgBrand};font-weight:600;text-decoration:none`;
 const mutedLink = `color:${T.fg2};`;
 
+// ── New design families (2026-12) ─────────────────────────────────────────────
+const D = require('../services/email/p0/components');
+const { design } = require('../services/email/emailShells');
+const ADD_TO_CALENDAR = { label: 'Add to Google Calendar', key: 'calendar_url' };
+// The booking card on live placeholders: join link, place and length appear only when known.
+const bookingCard = ({ role, name, status = 'confirmed' }) => D.EmailBookingCard({
+  live: true, status, counterpartRole: role, counterpartName: name, serviceName: '{{service_name}}',
+  dayOfWeek: '{{day_of_week}}', dayNumber: '{{day_number}}', monthLabel: '{{month_label}}',
+  dateLabel: '{{booking_date}}', timeLabel: '{{booking_time}}', timezone: '{{booking_tz}}{{#duration}} ({{duration}}){{/duration}}',
+  location: '{{venue}}', meetingUrl: '{{meeting_url}}', bookingRef: '{{booking_ref}}',
+});
+const timeChange = `{{#previous_time}}${D.EmailRescheduleDiff({ previousTime: '{{previous_time}}', newTime: '{{booking_date}} at {{booking_time}} {{booking_tz}}' })}{{/previous_time}}`;
+
 const TEMPLATES = [
 
   // ── Authentication ──────────────────────────────────────────────────────────
+  // Batch 1 of the 2026-12 redesign: transactional family (services/email/emailShells.js),
+  // composed from the approved design components. {{#key}}…{{/key}} drops out when the
+  // booking has no such detail; {{^key}}…{{/key}} is the fallback.
 
-  (() => { const t = themeForCategory('Security Check'); return {
+  {
     event_key: 'BOOKING_OTP', sender_key: 'verify', audience: 'all', category: 'Authentication',
-    name: 'OTP Verification', subject: 'Your verification code is {{otp}}',
-    preview_text: 'Use {{otp}} to verify — expires in 10 minutes.',
+    name: 'OTP Verification', subject: 'Your Meeticulous verification code: {{otp}}',
+    preview_text: 'Use {{otp}} to verify. It expires in 10 minutes.',
     email_category: 'Security Check',
-    email_reason: 'You are receiving this email because a sign-in verification was requested for your account.',
+    email_reason: 'You received this email because a verification code was requested for this address.',
     html_content:
-      h('Your verification code') +
-      lead('Enter this code to verify your identity. It expires in <strong>10 minutes</strong>.') +
-      C.otpBox(t, '{{otp}}') +
-      note("If you didn't request this, you can safely ignore this email."),
+      design({ family: 'transactional', status: 'verification', label: 'Verification' }) +
+      D.EmailHero({ variant: 'transactional', headline: 'Your verification code', subtext: 'Enter this code to continue on Meeticulous. Do not share it with anyone.' }) +
+      D.EmailOTP({ code: '{{otp}}', label: 'One-time verification code' }) +
+      D.EmailNotice({ title: 'Keep this code to yourself', body: 'Meeticulous will never ask you for this code over a call, WhatsApp or email. If you did not request it, you can ignore this message.' }),
     cta_label: '', cta_url: '',
-  }; })(),
+  },
 
-  (() => { const t = themeForCategory('Security Check'); return {
+  {
     event_key: 'AUTH_EMAIL_VERIFICATION', sender_key: 'verify', audience: 'all', category: 'Authentication',
-    name: 'Email Verification', subject: 'Verify your email address',
-    preview_text: 'Confirm your email to finish setting up your account.',
+    name: 'Email Verification', subject: 'Verify your Meeticulous email address',
+    preview_text: 'Confirm your email address so we know where to send your bookings and receipts.',
     email_category: 'Security Check',
-    email_reason: 'You are receiving this email because a verification request was made for your account.',
+    email_reason: 'You received this email because email verification was requested for your Meeticulous account.',
     html_content:
-      h('Confirm your email, {{first_name}}') +
-      lead('Tap the button below to verify your email address and activate your Meeticulous account.') +
-      note('This link expires in 24 hours.'),
+      design({ family: 'transactional', status: 'verification', label: 'Verification' }) +
+      D.EmailHero({ variant: 'transactional', headline: 'Confirm your email, {{first_name}}', subtext: 'Tap the button below to verify your email address. We will send your booking confirmations, reminders and receipts here.' }) +
+      '<!--cta-->' +
+      D.EmailParagraph('This link expires in 24 hours.', { muted: true, size: 13 }) +
+      D.EmailNotice({ title: 'Did not sign up for Meeticulous?', body: 'You can safely ignore this email.' }),
     cta_label: 'Verify email', cta_url: '{{dashboard_url}}',
-  }; })(),
+  },
 
-  (() => { const t = themeForCategory('Security Check'); return {
+  {
     event_key: 'PASSWORD_RESET', sender_key: 'verify', audience: 'all', category: 'Authentication',
     name: 'Password Reset', subject: 'Your Meeticulous password reset code',
-    preview_text: 'Use {{otp}} to reset your password — expires in 10 minutes.',
+    preview_text: 'Use {{otp}} to reset your password. It expires in 10 minutes.',
     email_category: 'Security Check',
-    email_reason: 'You are receiving this email because a password reset was requested for your account.',
+    email_reason: 'You received this email because a password reset was requested for your account.',
     html_content:
-      h('Reset your password') +
-      lead('Use this code to reset your password. It expires in <strong>10 minutes</strong>.') +
-      C.otpBox(t, '{{otp}}') +
-      note("If you didn't request this, your password stays unchanged — no action needed."),
+      design({ family: 'transactional', status: 'security' }) +
+      D.EmailHero({ variant: 'transactional', headline: 'Reset your password', subtext: 'We received a request to reset your Meeticulous password. Enter this code to set a new one.' }) +
+      D.EmailOTP({ code: '{{otp}}', label: 'Password reset code' }) +
+      D.EmailNotice({ title: 'Did not ask for a password reset?', body: 'Your password has not changed, and you can ignore this email. Reply to us if you think someone is trying to get into your account.' }),
     cta_label: '', cta_url: '',
-  }; })(),
+  },
 
   // ── Security ────────────────────────────────────────────────────────────────
 
-  (() => { const t = themeForCategory('Security Alert'); return {
+  {
     event_key: 'SECURITY_PASSWORD_CHANGED', sender_key: 'verify', audience: 'all', category: 'Security',
-    name: 'Password Changed', subject: 'Your password was changed',
-    preview_text: 'Your Meeticulous password was just updated.',
+    name: 'Password Changed', subject: 'Your Meeticulous password was changed',
+    preview_text: 'If this was you, there is nothing to do.',
     email_category: 'Security Alert',
-    email_reason: 'You are receiving this email because your account password was recently changed.',
+    email_reason: 'You received this email because your account password was changed.',
     html_content:
-      h('Your password was changed') +
-      lead('This is a confirmation that the password for your account was just changed.') +
-      C.banner(t, { title: 'Password updated', sub: '{{email}}' }) +
-      note("If this wasn't you, reset your password immediately and contact {{support_email}}."),
+      design({ family: 'transactional', status: 'security' }) +
+      D.EmailHero({ variant: 'transactional', headline: 'Your password was changed', subtext: 'The password for your Meeticulous account was just changed. If this was you, there is nothing to do.' }) +
+      D.EmailDetails([['Account', '{{email}}']]) +
+      D.EmailNotice({ tone: 'error', title: 'Was this not you?', body: 'Reset your password right away, then write to {{support_email}}.' }),
     cta_label: 'Secure my account', cta_url: '{{dashboard_url}}',
-  }; })(),
+  },
 
-  (() => { const t = themeForCategory('Security Alert'); return {
+  {
     event_key: 'SECURITY_LOGIN_ALERT', sender_key: 'verify', audience: 'all', category: 'Security',
-    name: 'Login Alert', subject: 'New sign-in to your account',
-    preview_text: 'A new sign-in was detected on your account.',
+    name: 'Login Alert', subject: 'New sign-in to your Meeticulous account',
+    preview_text: 'Check that this sign-in was you.',
     email_category: 'Security Alert',
-    email_reason: 'You are receiving this email because a new sign-in was detected on your account.',
+    email_reason: 'You received this email because there was a new sign-in to your account.',
     html_content:
-      h('New sign-in detected') +
-      lead('We noticed a new sign-in to your Meeticulous account.') +
-      C.infoCard(t, [['Time', '{{login_time}}'], ['IP address', '{{ip_address}}'], ['Device', '{{device_name}}']]) +
-      note("If this was you, no action is needed. Otherwise reset your password and contact {{support_email}}."),
+      design({ family: 'transactional', status: 'security' }) +
+      D.EmailHero({ variant: 'transactional', headline: 'New sign-in to your account', subtext: 'Someone just signed in to your Meeticulous account. If this was you, there is nothing to do.' }) +
+      D.EmailDetails([['Time', '{{login_time}}'], ['Device', '{{device_name}}'], ['IP address', '{{ip_address}}']]) +
+      D.EmailNotice({ tone: 'error', title: 'Was this not you?', body: 'Reset your password right away, then write to {{support_email}}.' }),
     cta_label: '', cta_url: '',
-  }; })(),
+  },
 
   // ── Booking — Confirmed ─────────────────────────────────────────────────────
 
-  (() => { const t = themeForCategory('Booking Confirmed'); return {
+  {
     event_key: 'BOOKING_CONFIRMED_CUSTOMER', sender_key: 'bookings', audience: 'all', category: 'Booking',
-    name: 'Booking Confirmed — Customer', subject: 'Your booking with {{vendor_name}} is confirmed',
-    preview_text: 'Your appointment with {{vendor_name}} is confirmed.',
+    name: 'Booking Confirmed — Customer', subject: 'You are booked for {{booking_date}}: {{service_name}}',
+    preview_text: '{{service_name}} with {{vendor_name}} at {{booking_time}} {{booking_tz}}.',
     email_category: 'Booking Confirmed',
-    email_reason: 'You are receiving this email because you made a booking on Meeticulous.',
+    email_reason: 'You received this confirmation because you booked an appointment on Meeticulous.',
     html_content:
-      ref('Booking #{{booking_ref}}') + h("You're all set, {{first_name}}") +
-      lead('{{vendor_name}} is expecting you for {{service_name}}. Add it to your calendar so the time doesn\'t slip, and please join a couple of minutes early.') +
-      C.bookingCard({ title: '{{service_name}}', sub: 'with {{vendor_name}}', rows: [['Date', '{{booking_date}}'], ['Time', '{{booking_time}} {{booking_tz}}'], ['Where', '{{location}}']] }) +
-      // Secondary action; add-to-calendar deep link threaded by both send sites.
-      pillLink('{{calendar_url}}', 'Add to Google Calendar') +
-      note('<strong>Plans change?</strong> Reschedule or cancel from the button below. Cancel at least 24 hours ahead for a full refund; within 24 hours a partial refund applies, and within 6 hours the slot is non-refundable.') +
+      design({ family: 'transactional', status: 'confirmed', second: ADD_TO_CALENDAR }) +
+      D.EmailHero({ variant: 'transactional', headline: 'You are all set, {{first_name}}.', subtext: '{{vendor_name}} is expecting you for {{service_name}}. Add it to your calendar now so the time does not slip, and join a couple of minutes early.' }) +
+      bookingCard({ role: 'Host', name: '{{vendor_name}}' }) +
       // Invoice line is caller-built (raw-HTML {{invoice_block}} token): the full
       // "GST tax invoice is ready — <a>…</a>" <p> for a paid booking, '' for a
       // free one. A free booking has no invoice, so the old hard-coded line left a
       // dead link AND fired an admin "unresolved placeholder: invoice_url" alert on
       // every free booking. Paid path builds the <p>; free path passes ''.
-      '{{invoice_block}}',
+      '{{invoice_block}}' +
+      '<!--cta-->' +
+      D.EmailNotice({ title: 'Plans change?', body: 'Reschedule or cancel from the button above, no login needed. Cancel at least 24 hours ahead for a full refund; within 24 hours a partial refund applies, and within 6 hours the slot is non-refundable.' }),
     // CTA → the public manage/cancel page (works without a login, unlike the
     // dashboard) so anonymous OTP guests can self-serve (#516).
     cta_label: 'View or manage booking', cta_url: '{{manage_url}}',
-  }; })(),
+  },
 
-  (() => { const t = themeForCategory('New Booking'); return {
+  {
     event_key: 'BOOKING_CONFIRMED_VENDOR', sender_key: 'bookings', audience: 'all', category: 'Booking',
-    name: 'Booking Confirmed — Vendor', subject: 'New booking: {{service_name}}',
-    preview_text: 'You have a new booking from {{user_name}}.',
+    name: 'Booking Confirmed — Vendor', subject: 'New booking: {{service_name}} with {{user_name}}',
+    preview_text: '{{user_name}} booked {{service_name}} for {{booking_date}} at {{booking_time}} {{booking_tz}}.',
     email_category: 'New Booking',
-    email_reason: 'You are receiving this email because you received a new booking on Meeticulous.',
+    email_reason: 'You received this email because a guest booked an appointment on your Meeticulous page.',
     html_content:
-      h('A new client booked you') +
-      lead("You've received a new booking. Add it to your calendar and review your schedule below.") +
-      C.bookingCard({ title: '{{service_name}}', sub: 'with {{user_name}}', rows: [['Date', '{{booking_date}}'], ['Time', '{{booking_time}} {{booking_tz}}'], ['Where', '{{location}}']] }) +
-      pillLink('{{calendar_url}}', 'Add to Google Calendar'),
+      design({ family: 'transactional', status: 'confirmed', label: 'New booking', second: ADD_TO_CALENDAR }) +
+      D.EmailHero({ variant: 'transactional', headline: 'You have a new booking, {{first_name}}.', subtext: '{{user_name}} just booked {{service_name}}. It is confirmed and on your schedule.' }) +
+      bookingCard({ role: 'Guest', name: '{{user_name}}' }) +
+      '<!--cta-->' +
+      D.EmailNotice({ title: 'Need a different time?', body: 'You can reschedule this booking from your dashboard.' }),
     cta_label: 'Open dashboard', cta_url: '{{dashboard_url}}',
-  }; })(),
+  },
 
   // ── Booking — Reminder ──────────────────────────────────────────────────────
 
-  (() => { const t = themeForCategory('Reminder'); return {
+  {
     event_key: 'BOOKING_REMINDER_CUSTOMER', sender_key: 'bookings', audience: 'all', category: 'Booking',
-    name: 'Booking Reminder — Customer', subject: 'Reminder: {{service_name}} is coming up',
-    preview_text: 'Your session with {{vendor_name}} is almost here.',
+    name: 'Booking Reminder — Customer', subject: 'Reminder: {{service_name}} on {{booking_date}} at {{booking_time}}',
+    preview_text: 'Your session with {{vendor_name}} is coming up.',
     email_category: 'Reminder',
-    email_reason: 'You are receiving this email as a reminder about your upcoming appointment.',
+    email_reason: 'You received this reminder because you have an upcoming appointment on Meeticulous.',
     html_content:
-      h('See you soon, {{first_name}}') +
-      C.countdown(t, { lead: 'Your appointment is coming up at', big: '{{booking_time}}' }) +
-      C.infoCard(t, [['Service', '{{service_name}}'], ['Host', '{{vendor_name}}'], ['When', '{{booking_date}}']]),
+      design({ family: 'transactional', status: 'reminder', second: { label: 'Manage booking', key: 'manage_url' } }) +
+      D.EmailHero({ variant: 'transactional', headline: 'See you soon, {{first_name}}.', subtext: 'Your session with {{vendor_name}} is coming up. Be there a couple of minutes early.' }) +
+      bookingCard({ role: 'Host', name: '{{vendor_name}}' }),
     cta_label: '{{action_label}}', cta_url: '{{action_link}}',
-  }; })(),
+  },
 
-  (() => { const t = themeForCategory('Reminder'); return {
+  {
     event_key: 'BOOKING_REMINDER_VENDOR', sender_key: 'bookings', audience: 'all', category: 'Booking',
-    name: 'Booking Reminder — Vendor', subject: 'Reminder: session with {{user_name}}',
-    preview_text: 'You have a session coming up with {{user_name}}.',
+    name: 'Booking Reminder — Vendor', subject: 'Reminder: {{user_name}} on {{booking_date}} at {{booking_time}}',
+    preview_text: 'Your {{service_name}} session is coming up.',
     email_category: 'Reminder',
-    email_reason: 'You are receiving this email as a reminder about an upcoming session.',
+    email_reason: 'You received this reminder because you have an upcoming session on Meeticulous.',
     html_content:
-      h('You have a session soon') +
-      C.countdown(t, { lead: 'Your session is coming up at', big: '{{booking_time}}' }) +
-      C.infoCard(t, [['Client', '{{user_name}}'], ['Service', '{{service_name}}'], ['When', '{{booking_date}}']]),
+      design({ family: 'transactional', status: 'reminder', second: { label: 'Open dashboard', key: 'dashboard_url' } }) +
+      D.EmailHero({ variant: 'transactional', headline: 'You have a session soon, {{first_name}}.', subtext: 'Your {{service_name}} session with {{user_name}} is coming up.' }) +
+      bookingCard({ role: 'Guest', name: '{{user_name}}' }),
     cta_label: '{{action_label}}', cta_url: '{{action_link}}',
-  }; })(),
+  },
 
   // ── Booking — Cancelled ─────────────────────────────────────────────────────
 
-  (() => { const t = themeForCategory('Booking Cancelled'); return {
+  {
     event_key: 'BOOKING_CANCELLED_CUSTOMER', sender_key: 'bookings', audience: 'all', category: 'Booking',
-    name: 'Booking Cancelled — Customer', subject: 'Your booking was cancelled',
-    preview_text: 'Your booking with {{vendor_name}} was cancelled.',
+    name: 'Booking Cancelled — Customer', subject: 'Cancelled: {{service_name}} on {{booking_date}}',
+    preview_text: 'Your booking with {{vendor_name}} was cancelled. Refund details are inside.',
     email_category: 'Booking Cancelled',
-    email_reason: 'You are receiving this email because a booking on your account was cancelled.',
+    email_reason: 'You received this notice because an appointment on your Meeticulous account was cancelled.',
     // Receipt frame, warm first line (PR-8 empathy reframe). The cancellation
     // itself is a known loss for the guest — acknowledge it, then show the record.
     html_content:
-      h('Your booking was cancelled') +
-      lead("Sorry you won't be meeting {{vendor_name}} this time. If you paid for this booking, the refund is on its way — most reach you within 5–7 working days.") +
-      C.banner(t, { title: '{{service_name}}', sub: '{{booking_date}} at {{booking_time}} · with {{vendor_name}}' }) +
-      lead("If anything feels off about this, just reply to this email — we'll take a look."),
+      design({ family: 'transactional', status: 'cancelled' }) +
+      D.EmailHero({ variant: 'transactional', headline: 'Your booking was cancelled', subtext: 'Sorry you will not be meeting {{vendor_name}} this time. You do not need to show up for this slot.' }) +
+      bookingCard({ role: 'Host', name: '{{vendor_name}}', status: 'cancelled' }) +
+      D.EmailNotice({ title: 'Refund and next steps', body: 'If a refund is due on this booking, it is on its way. Most reach you within 5 to 7 working days. If anything looks wrong, reply to this email and we will take a look.' }),
     cta_label: 'Find another slot', cta_url: '{{dashboard_url}}',
-  }; })(),
+  },
 
-  (() => { const t = themeForCategory('Booking Cancelled'); return {
+  {
     event_key: 'BOOKING_CANCELLED_VENDOR', sender_key: 'bookings', audience: 'all', category: 'Booking',
-    name: 'Booking Cancelled — Vendor', subject: 'A booking was cancelled',
-    preview_text: 'A booking with {{user_name}} was cancelled.',
+    name: 'Booking Cancelled — Vendor', subject: 'Cancelled: {{user_name}} on {{booking_date}} at {{booking_time}}',
+    preview_text: '{{service_name}} with {{user_name}} is no longer on your schedule.',
     email_category: 'Booking Cancelled',
-    email_reason: 'You are receiving this email because a booking was cancelled.',
+    email_reason: 'You received this notice because a booking on your Meeticulous page was cancelled.',
     html_content:
-      h('A booking was cancelled') +
-      lead('This booking has been cancelled:') +
-      C.banner(t, { title: '{{service_name}}', sub: '{{booking_date}} at {{booking_time}} · {{user_name}}' }),
+      design({ family: 'transactional', status: 'cancelled' }) +
+      D.EmailHero({ variant: 'transactional', headline: 'A booking was cancelled', subtext: 'Hi {{first_name}}, the booking below with {{user_name}} is no longer active. You do not need to join this session.' }) +
+      bookingCard({ role: 'Guest', name: '{{user_name}}', status: 'cancelled' }),
     cta_label: 'Open dashboard', cta_url: '{{dashboard_url}}',
-  }; })(),
+  },
 
   // ── Booking — Completed ─────────────────────────────────────────────────────
 
@@ -258,32 +276,35 @@ const TEMPLATES = [
 
   // ── Booking — Rescheduled ───────────────────────────────────────────────────
 
-  (() => { const t = themeForCategory('Rescheduled'); return {
+  {
     event_key: 'BOOKING_RESCHEDULED_CUSTOMER', sender_key: 'bookings', audience: 'all', category: 'Booking',
-    name: 'Booking Rescheduled — Customer', subject: 'Please confirm your rescheduled booking',
-    preview_text: 'Your appointment time changed — please confirm.',
+    name: 'Booking Rescheduled — Customer', subject: 'Rescheduled: {{service_name}} is now {{booking_date}} at {{booking_time}}',
+    preview_text: '{{#ack_url}}Please confirm the new time.{{/ack_url}}{{^ack_url}}Your updated details are inside.{{/ack_url}}',
     email_category: 'Rescheduled',
-    email_reason: 'You are receiving this email because your booking was rescheduled.',
+    email_reason: 'You received this update because your appointment on Meeticulous was rescheduled.',
+    // ack_url is set only when the HOST moved the booking: the guest then confirms it.
     html_content:
-      h('Please confirm the new time') +
-      lead('Your appointment with {{vendor_name}} has been rescheduled:') +
-      C.infoCard(t, [['Service', '{{service_name}}'], ['New time', '{{booking_date}} at {{booking_time}}']]) +
-      lead('Please confirm the new time works for you.'),
-    cta_label: 'Confirm new time', cta_url: '{{dashboard_url}}',
-  }; })(),
+      design({ family: 'transactional', status: 'rescheduled', second: ADD_TO_CALENDAR }) +
+      D.EmailHero({ variant: 'transactional', headline: 'Your appointment time has changed.', subtext: 'Hi {{first_name}}, your session with {{vendor_name}} has a new time.{{#ack_url}} Please confirm that it works for you.{{/ack_url}}' }) +
+      timeChange +
+      bookingCard({ role: 'Host', name: '{{vendor_name}}', status: 'rescheduled' }),
+    cta_label: '{{#ack_url}}Confirm new time{{/ack_url}}{{^ack_url}}View updated booking{{/ack_url}}',
+    cta_url: '{{#ack_url}}{{ack_url}}{{/ack_url}}{{^ack_url}}{{manage_url}}{{/ack_url}}',
+  },
 
-  (() => { const t = themeForCategory('Rescheduled'); return {
+  {
     event_key: 'BOOKING_RESCHEDULED_VENDOR', sender_key: 'bookings', audience: 'all', category: 'Booking',
-    name: 'Booking Rescheduled — Vendor', subject: 'A booking was rescheduled',
-    preview_text: 'A booking with {{user_name}} was rescheduled.',
+    name: 'Booking Rescheduled — Vendor', subject: 'Rescheduled: {{user_name}} is now {{booking_date}} at {{booking_time}}',
+    preview_text: '{{service_name}} with {{user_name}} has a new time.',
     email_category: 'Rescheduled',
-    email_reason: 'You are receiving this email because a booking was rescheduled.',
+    email_reason: 'You received this update because a booking on your Meeticulous page was rescheduled.',
     html_content:
-      h('A booking was rescheduled') +
-      lead('This booking has a new time:') +
-      C.infoCard(t, [['Client', '{{user_name}}'], ['Service', '{{service_name}}'], ['New time', '{{booking_date}} at {{booking_time}}']]),
+      design({ family: 'transactional', status: 'rescheduled', second: ADD_TO_CALENDAR }) +
+      D.EmailHero({ variant: 'transactional', headline: 'A booking has a new time.', subtext: 'Hi {{first_name}}, your session with {{user_name}} is now at the time below.' }) +
+      timeChange +
+      bookingCard({ role: 'Guest', name: '{{user_name}}', status: 'rescheduled' }),
     cta_label: 'Open dashboard', cta_url: '{{dashboard_url}}',
-  }; })(),
+  },
 
   // ── Profile ─────────────────────────────────────────────────────────────────
 

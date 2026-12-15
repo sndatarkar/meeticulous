@@ -44,10 +44,10 @@ describe('email bodies — full render', () => {
     expect(html).toContain(color.bgBlush);
   });
 
-  test('Booking confirmed shows the booking ref, booking card and the centred wordmark', () => {
+  test('Booking confirmed shows the booking ref, booking card and one wordmark', () => {
     const bc = TEMPLATES.find((x) => x.event_key === 'BOOKING_CONFIRMED_CUSTOMER');
     const html = render(bc, 'all');
-    expect(html).toContain('Booking #1A2B3C4D');                       // ref above the title
+    expect(html).toContain('#1A2B3C4D');                               // reference row in the card
     expect(html).toContain('Career Direction Consultation');
     expect(html).toContain('Mon, 16 Feb 2026');
     expect(html).toContain('10:15 AM IST');                            // time carries the timezone

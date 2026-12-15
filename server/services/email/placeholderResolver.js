@@ -12,6 +12,24 @@
 const PLACEHOLDER_RE = /\{\{\s*([a-z0-9_]+)\s*\}\}/gi;
 
 /**
+ * Optional parts of a template: {{#key}}…{{/key}} stays when key has a value,
+ * {{^key}}…{{/key}} stays when it hasn't. Runs on the template before any value goes in,
+ * so a value can never open or close a section.
+ */
+const SECTION_RE = /\{\{([#^])([a-z0-9_]+)\}\}([\s\S]*?)\{\{\/\2\}\}/gi;
+const applySections = (input, context) => {
+  let out = String(input);
+  for (let prev = ''; prev !== out;) { // repeat for nested sections
+    prev = out;
+    out = out.replace(SECTION_RE, (_m, kind, key, inner) => {
+      const v = context[key.toLowerCase()];
+      return (v != null && v !== '') === (kind === '#') ? inner : '';
+    });
+  }
+  return out;
+};
+
+/**
  * Escape a string for safe insertion into HTML.
  * Applied to every substituted VALUE in html_content and cta_url,
  * but NOT to subjects (which are plain-text mail headers).
@@ -60,7 +78,7 @@ function buildGlobals(settings = {}, user = {}) {
 function resolveString(input, context = {}, escapeFn = null, rawKeys = null) {
   const missing = [];
   if (input == null) return { text: '', missing };
-  const text = String(input).replace(PLACEHOLDER_RE, (_m, key) => {
+  const text = applySections(input, context).replace(PLACEHOLDER_RE, (_m, key) => {
     const k = key.toLowerCase();
     let val;
     if (context[k] != null && context[k] !== '') val = String(context[k]);

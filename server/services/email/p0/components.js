@@ -32,6 +32,8 @@ const esc = (value) =>
 const safeUrl = (url) => {
   const s = String(url == null ? '' : url).trim();
   if (!s) return '#';
+  // A lone {{placeholder}}: our own template text, filled in (and escaped) at send time.
+  if (/^\{\{[a-z0-9_]+\}\}$/i.test(s)) return s;
   if (/^(https?:|mailto:|\/|#)/i.test(s)) return esc(s);
   return '#';
 };
@@ -278,7 +280,7 @@ function EmailAction({
 
   const secondaryHtml =
     secondaryLabel && secondaryUrl
-      ? `&nbsp;&nbsp;<table role="presentation" cellpadding="0" cellspacing="0" border="0" class="mt-btn-wrap" style="display:inline-table;border-collapse:separate;margin-top:8px;"><tr><td align="center" class="mt-card" style="border-radius:${R.pill};background:${C.surface};border:2px solid ${C.primary};">
+      ? `<table role="presentation" cellpadding="0" cellspacing="0" border="0" class="mt-btn-wrap mt-btn-second" style="display:inline-table;border-collapse:separate;margin:8px 0 0 8px;"><tr><td align="center" class="mt-card" style="border-radius:${R.pill};background:${C.surface};border:2px solid ${C.primary};">
   <a href="${safeUrl(secondaryUrl)}" class="mt-btn mt-link" style="display:inline-block;padding:12px 22px;font-family:${F};font-size:14px;font-weight:600;line-height:20px;color:${C.textBrand};text-decoration:none;border-radius:${R.pill};">${esc(secondaryLabel)}</a>
 </td></tr></table>`
       : '';
@@ -326,6 +328,7 @@ function EmailBookingCard({
   location = '',
   meetingUrl = '',
   bookingRef = '',
+  live = false, // values are {{placeholders}}: rows for unknown details drop out at send time
   status = 'confirmed', // 'confirmed' | 'reminder' | 'rescheduled' | 'cancelled' | 'pending'
   top = 20,
 } = {}) {
@@ -350,6 +353,13 @@ function EmailBookingCard({
   const showBookedDot = !isCancelled && !isPending;
 
   const hasActiveMeetLink = Boolean(meetingUrl && !isCancelled);
+  const joinLink = `<a href="${safeUrl(meetingUrl)}" class="mt-link" style="font-family:${F};font-size:13px;font-weight:700;color:${C.textBrand};text-decoration:underline;">Join It</a>`;
+  const venueRows = live
+    ? [
+        hasActiveMeetLink ? { label: 'Google Meet', value: joinLink, rawHtml: true, open: '{{#meeting_url}}', close: '{{/meeting_url}}' } : null,
+        isCancelled ? null : { label: 'Location', value: esc(location), open: '{{^meeting_url}}{{#venue}}', close: '{{/venue}}{{/meeting_url}}' },
+      ]
+    : [hasActiveMeetLink ? { label: location || 'Google Meet', value: joinLink, rawHtml: true } : location ? { label: 'Location', value: esc(location) } : null];
   const rows = [
     counterpartName ? { label: counterpartRole, value: esc(counterpartName) } : null,
     dateLabel ? { label: 'Date', value: esc(dateLabel) } : null,
@@ -359,24 +369,16 @@ function EmailBookingCard({
           value: esc(`${timeLabel}${timezone ? ` ${timezone}` : ''}${duration ? ` (${duration})` : ''}`),
         }
       : null,
-    hasActiveMeetLink
-      ? {
-          label: location || 'Google Meet',
-          value: `<a href="${safeUrl(meetingUrl)}" class="mt-link" style="font-family:${F};font-size:13px;font-weight:700;color:${C.textBrand};text-decoration:underline;">Join It</a>`,
-          rawHtml: true,
-        }
-      : location
-      ? { label: 'Location', value: esc(location) }
-      : null,
+    ...venueRows,
     bookingRef ? { label: 'Reference', value: esc(`#${bookingRef}`) } : null,
   ].filter(Boolean);
 
   const detailRowsHtml = rows
     .map(
-      (row, idx) => `<tr>
+      (row, idx) => `${row.open || ''}<tr>
         <td class="mt-fg2 mt-line" valign="top" style="padding:9px 12px 9px 0;${idx ? `border-top:1px solid ${C.border};` : ''}font-family:${F};font-size:13px;font-weight:400;line-height:1.45;color:${C.textSecondary};width:110px;">${esc(row.label)}</td>
         <td class="mt-fg1 mt-line" valign="top" align="right" style="padding:9px 0;${idx ? `border-top:1px solid ${C.border};` : ''}font-family:${F};font-size:13px;font-weight:600;line-height:1.45;color:${C.textPrimary};${isCancelled && !row.rawHtml ? 'text-decoration:line-through;' : ''}">${row.value}</td>
-      </tr>`
+      </tr>${row.close || ''}`
     )
     .join('');
 
@@ -454,7 +456,7 @@ function EmailFeatureSteps({ title = '', steps = [], top = 24 } = {}) {
 function EmailOTP({ code, expiresIn = '10 minutes', label = 'Your one-time verification code', top = 20 } = {}) {
   if (!code) return '';
   return block(
-    table(`<tr><td align="center" class="mt-soft mt-line" style="background:${C.blush};border:2px solid ${C.primary};border-radius:${R.slot};padding:24px 20px;text-align:center;">
+    table(`<tr><td align="center" class="mt-soft mt-line" style="background:${C.blush};border-radius:${R.slot};padding:24px 20px;text-align:center;">
       <div class="mt-fg2" style="font-family:${F};font-size:12px;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;color:${C.textSecondary};margin-bottom:8px;">${esc(label)}</div>
       <div class="mt-h" style="font-family:${F};font-size:36px;font-weight:800;line-height:1.15;letter-spacing:0.28em;color:${C.textBrand};padding-left:0.28em;">${esc(code)}</div>
       <div style="margin-top:12px;">
@@ -488,7 +490,7 @@ function EmailRescheduleDiff({ previousTime, newTime, top = 20 } = {}) {
           <div style="width:14px;height:14px;border-radius:${R.pill};background:${C.primary};box-sizing:border-box;padding-top:4px;"><div style="width:6px;height:6px;margin:0 auto;border-radius:${R.pill};background:${C.bookedDot};font-size:0;line-height:0;">&nbsp;</div></div>
         </td>
         <td valign="top" style="padding:0 0 0 10px;">
-          <div style="font-family:${F};font-size:11px;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;color:${C.textBrand};">New confirmed time</div>
+          <div style="font-family:${F};font-size:11px;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;color:${C.textBrand};">New time</div>
           <div class="mt-fg1" style="margin-top:2px;font-family:${F};font-size:15px;font-weight:700;line-height:1.45;color:${C.textPrimary};">${esc(newTime)}</div>
         </td>
       </tr>`)}
@@ -599,6 +601,18 @@ function EmailMetricRow({ items = [], top = 20 } = {}) {
   return `<div style="margin:${top}px -5px 0;">${table(`<tr>${cells}</tr>`)}</div>`;
 }
 
+// ── 12c. EmailDetails ───────────────────────────────────────────────────────
+/** Label / value rows on the card ground, for mail that has facts but no booking. */
+function EmailDetails(rows = [], { top = 20 } = {}) {
+  const html = rows
+    .map(([k, v], i) => `<tr>
+        <td class="mt-fg2 mt-line" valign="top" style="padding:9px 12px 9px 0;${i ? `border-top:1px solid ${C.border};` : ''}font-family:${F};font-size:13px;font-weight:400;line-height:1.45;color:${C.textSecondary};width:110px;">${esc(k)}</td>
+        <td class="mt-fg1 mt-line" valign="top" align="right" style="padding:9px 0;${i ? `border-top:1px solid ${C.border};` : ''}font-family:${F};font-size:13px;font-weight:600;line-height:1.45;color:${C.textPrimary};word-break:break-word;">${esc(v)}</td>
+      </tr>`)
+    .join('');
+  return block(table(`<tr><td class="mt-soft mt-line" style="background:${C.background};border:1px solid ${C.border};border-radius:${R.slot};padding:12px 20px;">${table(html)}</td></tr>`), top);
+}
+
 // ── 13. EmailHelp ───────────────────────────────────────────────────────────
 function EmailHelp({
   text = 'Questions or stuck somewhere? Just hit reply — a real person reads every email.',
@@ -687,6 +701,7 @@ module.exports = {
   EmailParagraph,
   EmailFallbackLink,
   EmailMetricRow,
+  EmailDetails,
   EmailHelp,
   EmailFooter,
 };
