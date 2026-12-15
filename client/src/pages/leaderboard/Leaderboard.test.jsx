@@ -48,6 +48,17 @@ describe('Leaderboard page', () => {
     expect(document.activeElement).toBe(opener);
   });
 
+  it('profession is clamped on the card (title carries the full text) but shown in full in the sheet', async () => {
+    const { container } = render(<MemoryRouter><Leaderboard /></MemoryRouter>);
+    await screen.findByRole('link', { name: 'Asha' });
+    const prof = container.querySelector('.lb-pod--1 .lb-pod__prof');
+    expect(prof.textContent).toBe('Search engine optimisation consultant');
+    expect(prof.getAttribute('title')).toBe('Search engine optimisation consultant');
+    fireEvent.click(screen.getByRole('link', { name: 'Asha' }));
+    const dialog = await screen.findByRole('dialog');
+    expect(within(dialog).getByText(/Search engine optimisation consultant/)).toBeTruthy();
+  });
+
   it('a host with no badges gets a sheet without a Badges section; the backdrop closes it', async () => {
     const { container } = render(<MemoryRouter><Leaderboard /></MemoryRouter>);
     fireEvent.click(await screen.findByRole('link', { name: 'Kabir' }));
