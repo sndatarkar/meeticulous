@@ -1,6 +1,6 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { ChevronDown } from 'lucide-react';
+import { ArrowRight, ChevronDown, Star, X } from 'lucide-react';
 import Seo from '../../components/common/Seo';
 import { SITE_URL, collectionPageJsonLd, breadcrumbJsonLd, faqJsonLd } from '../../utils/seo';
 import { getLeaderboard, getMyLeaderboardRank } from '../../services/api';
@@ -36,18 +36,45 @@ function Avatar({ host, className }) {
     : <span className={className} aria-hidden="true">{initial(host.name)}</span>;
 }
 
+// Badges on a card are icons only, each named for screen readers. Their text labels
+// live in the profile sheet, so nothing depends on a hover tooltip any more.
 function Badges({ badges, size = 28 }) {
   if (!badges?.length) return null;
   return (
-    <span className="flex items-center gap-1" aria-label={`Badges: ${badges.map((b) => b.name).join(', ')}`}>
-      {badges.map((b) => <Medallion key={b.slug} badge={{ ...b, earned: true }} size={size} sparkles={0} />)}
+    <span className="lb-badges flex items-center gap-1" role="list" aria-label="Badges">
+      {badges.map((b) => (
+        <span key={b.slug} role="listitem" aria-label={b.name} title={b.name} className="lb-badge">
+          <Medallion badge={{ ...b, earned: true }} size={size} sparkles={0} />
+        </span>
+      ))}
     </span>
   );
 }
 
 const meta = (h) => [h.profession?.label, h.city?.name].filter(Boolean).join(' · ');
 
-function Podium({ top }) {
+// The host's name is a real link to their page (crawlable, and modifier/middle-click
+// still opens it), stretched over the whole card or row. A plain tap opens the profile
+// sheet instead, so a guest can compare hosts without leaving the board.
+function HostLink({ h, onOpen, className = '', children }) {
+  return (
+    <Link
+      to={`/${h.username}`}
+      className={`lb-stretch ${className}`}
+      aria-haspopup="dialog"
+      data-no-transition // the site-wide view-transition hook would otherwise take the tap first
+      onClick={(e) => {
+        if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+        e.preventDefault();
+        onOpen(h, e.currentTarget);
+      }}
+    >
+      {children}
+    </Link>
+  );
+}
+
+function Podium({ top, onOpen }) {
   // DOM (reading) order 1 · 2 · 3; CSS order shows 2 · 1 · 3.
   const VISUAL = { 1: 1, 2: 0, 3: 2 };
   return (
@@ -57,18 +84,15 @@ function Podium({ top }) {
         if (!h) return <li key={`empty-${i}`} aria-hidden="true" style={{ order: VISUAL[i + 1] }} />;
         return (
           <li key={h.username} className={`lb-pod lb-pod--${h.rank}`} style={{ order: VISUAL[h.rank] }}>
-            <Link to={`/${h.username}`} className="lb-pod__card">
+            {/* Podium = who and how far: photo, name, level, rank. Profession, karma and
+                badges live in the profile sheet a tap opens; list rows still show them. */}
+            <div className="lb-pod__card">
               <Avatar host={h} className="lb-pod__avatar" />
-              <p className="mt-3 truncate font-display text-[15px] font-extrabold tracking-tight text-maroon sm:text-lg">{h.name}</p>
-              <p className="truncate text-[12px] text-ink/70 sm:text-[13px]">{meta(h) || ' '}</p>
-              <p className="mt-2 font-display text-xl font-extrabold tracking-tight text-ink sm:text-2xl">
-                {h.karma.toLocaleString('en-IN')} <span className="font-sans text-[13px] font-medium text-ink/60">karma</span>
+              <p className="lb-pod__name font-display font-extrabold tracking-tight text-maroon">
+                <HostLink h={h} onOpen={onOpen}>{h.name}</HostLink>
               </p>
-              <div className="mt-2 flex flex-wrap items-center justify-center gap-2">
-                <span className="lb-chip">{h.level.name}</span>
-                <Badges badges={h.badges.slice(0, 2)} size={24} />
-              </div>
-            </Link>
+              <span className="lb-chip">{h.level.name}</span>
+            </div>
             <div className="lb-pod__step" aria-label={`Rank ${h.rank}`}>{h.rank}</div>
           </li>
         );
@@ -77,22 +101,113 @@ function Podium({ top }) {
   );
 }
 
-function Row({ h, me }) {
+function Row({ h, me, onOpen }) {
   return (
-    <Link to={`/${h.username}`} className={`lb-row${me ? ' lb-row--me' : ''}`}>
+    <div className={`lb-row${me ? ' lb-row--me' : ''}`}>
       <span className="lb-row__rank">{h.rank}</span>
       <span className="flex min-w-0 items-center gap-3">
         <Avatar host={h} className="lb-row__avatar" />
         <span className="min-w-0">
-          <span className="block truncate font-semibold text-ink">{h.name}{me ? ' (you)' : ''}</span>
-          <span className="block truncate text-[13px] text-ink/60">{h.profession?.label || 'Host'}</span>
+          <HostLink h={h} onOpen={onOpen} className="lb-wrap font-semibold text-ink">{h.name}{me ? ' (you)' : ''}</HostLink>
+          <span className="lb-clamp2 text-[13px] text-ink/60" title={h.profession?.label || undefined}>{h.profession?.label || 'Host'}</span>
         </span>
       </span>
       <span className="lb-row__extra truncate text-[14px] text-ink/70">{h.city?.name || 'Not listed'}</span>
       <span className="lb-row__extra"><span className="lb-chip">{h.level.name}</span></span>
       <span className="lb-row__extra"><Badges badges={h.badges} /></span>
       <span className="text-right font-display text-lg font-extrabold tracking-tight text-maroon">{h.karma.toLocaleString('en-IN')}</span>
-    </Link>
+    </div>
+  );
+}
+
+const FOCUSABLE = 'a[href],button:not([disabled])';
+const PERIOD_WORDS = { '90d': 'this season', month: 'this month', all: 'all time' };
+
+// Profile preview for one ranked host: a bottom sheet on phones, a centred dialog on
+// wider screens (kit .mt-dialog; the leaderboard CSS docks it). Only fields the
+// leaderboard API already returns: no bio, verified tick or prices (not in the payload).
+// Closes on X, Escape, a backdrop tap or a swipe down; focus is trapped inside and goes
+// back to the card that opened it.
+function HostSheet({ host: h, period, opener, onClose }) {
+  const titleId = useId();
+  const ref = useRef(null);
+  const startY = useRef(null);
+  const [dragY, setDragY] = useState(0);
+
+  useEffect(() => {
+    ref.current?.querySelector('.lb-sheet__close')?.focus();
+    const { overflow } = document.body.style;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = overflow;
+      if (opener?.isConnected) opener.focus?.();
+    };
+  }, [opener]);
+
+  const onKeyDown = (e) => {
+    if (e.key === 'Escape') { e.stopPropagation(); onClose(); return; }
+    if (e.key !== 'Tab') return;
+    const f = [...ref.current.querySelectorAll(FOCUSABLE)];
+    const first = f[0];
+    const last = f[f.length - 1];
+    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+  };
+  const onTouchStart = (e) => { startY.current = e.touches[0].clientY; };
+  const onTouchMove = (e) => { if (startY.current != null) setDragY(Math.max(0, e.touches[0].clientY - startY.current)); };
+  const onTouchEnd = () => { if (dragY > 80) onClose(); else setDragY(0); startY.current = null; };
+
+  const facts = [
+    h.rating ? { key: 'rating', node: <><Star size={16} aria-hidden="true" /> {Number(h.rating).toFixed(1)} guest rating</> } : null,
+    h.bookings ? { key: 'bookings', node: <>{h.bookings.toLocaleString('en-IN')} completed {h.bookings === 1 ? 'booking' : 'bookings'} {PERIOD_WORDS[period] || ''}</> } : null,
+  ].filter(Boolean);
+
+  return (
+    <div className="mt-dialog-backdrop lb-sheet-backdrop" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
+      <div
+        ref={ref}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+        className="mt-dialog lb-sheet"
+        onKeyDown={onKeyDown}
+        onTouchStart={onTouchStart}
+        onTouchMove={onTouchMove}
+        onTouchEnd={onTouchEnd}
+        style={dragY ? { transform: `translateY(${dragY}px)`, transition: 'none' } : undefined}
+      >
+        <div className="lb-sheet__handle" aria-hidden="true" />
+        <button type="button" onClick={onClose} aria-label="Close" className="lb-sheet__close mt-btn mt-btn--ghost mt-iconbtn mt-btn--s">
+          <X size={20} aria-hidden="true" />
+        </button>
+        <div className="lb-sheet__head">
+          <Avatar host={h} className="lb-sheet__avatar" />
+          <h2 id={titleId} className="lb-sheet__name">{h.name}</h2>
+          {meta(h) && <p className="lb-sheet__meta">{meta(h)}</p>}
+        </div>
+        <dl className="lb-sheet__stats">
+          <div><dt>Rank</dt><dd>#{h.rank}</dd></div>
+          <div><dt>Karma</dt><dd>{h.karma.toLocaleString('en-IN')}</dd></div>
+          <div><dt>Level</dt><dd><span className="lb-chip">{h.level.name}</span></dd></div>
+        </dl>
+        {facts.length > 0 && (
+          <ul className="lb-sheet__facts">{facts.map((f) => <li key={f.key}>{f.node}</li>)}</ul>
+        )}
+        {h.badges?.length > 0 && (
+          <section className="lb-sheet__badges" aria-label="Badges">
+            <h3 className="lb-sheet__sub">Badges</h3>
+            <ul>
+              {h.badges.map((b) => (
+                <li key={b.slug}><Medallion badge={{ ...b, earned: true }} size={32} sparkles={0} /><span>{b.name}</span></li>
+              ))}
+            </ul>
+          </section>
+        )}
+        <Link to={`/${h.username}`} className="mt-btn mt-btn--l mt-btn--block lb-sheet__cta">
+          View profile <ArrowRight size={18} aria-hidden="true" />
+        </Link>
+      </div>
+    </div>
   );
 }
 
@@ -107,6 +222,8 @@ export default function Leaderboard() {
 
   const [state, setState] = useState({ status: 'loading', data: null });
   const [mine, setMine] = useState(null);
+  const [preview, setPreview] = useState(null); // { host, opener } for the profile sheet
+  const openPreview = (host, opener) => setPreview({ host, opener });
 
   useEffect(() => {
     let alive = true;
@@ -166,7 +283,7 @@ export default function Leaderboard() {
           <nav className="mb-5 text-[13px] text-pink" aria-label="Breadcrumb">
             <Link to="/" className="hover:text-white">Home</Link> <span aria-hidden>→</span> Leaderboard
           </nav>
-          {data && <p className="mb-3 text-[13px] font-semibold text-pink">Top {Math.min(data.total, 10) || ''} · ranked {new Date(data.updated_at).toLocaleDateString('en-IN', { month: 'long', year: 'numeric' })}</p>}
+          {data && <p className="mb-3 text-[13px] font-semibold text-pink">{seo.featured ? `${data.total} ranked so far ·` : `Top ${Math.min(data.total, 10)} · ranked`} {new Date(data.updated_at).toLocaleDateString('en-IN', { month: 'long', year: 'numeric' })}</p>}
           {/* H1 = the search query itself ("Best physiotherapists in Nagpur"). */}
           <h1 className="max-w-3xl text-4xl sm:text-6xl">{seo.h1}</h1>
           <p className="lb-hero__serif mt-1 text-4xl sm:text-6xl"><em>Earned one guest at a time.</em></p>
@@ -218,7 +335,7 @@ export default function Leaderboard() {
         ) : (
           <>
             <h2 className="mb-6 font-display text-2xl font-extrabold tracking-tight text-maroon">{seo.h2Top}</h2>
-            <Podium top={top} />
+            <Podium top={top} onOpen={openPreview} />
             {rest.length > 0 && (
               <section className="mt-12" aria-labelledby="lb-all">
                 <h2 id="lb-all" className="mb-4 font-display text-2xl font-extrabold tracking-tight text-maroon">{seo.h2All}</h2>
@@ -226,7 +343,7 @@ export default function Leaderboard() {
                   <span>Rank</span><span>Host</span><span>City</span><span>Level</span><span>Badges</span><span className="text-right">Karma</span>
                 </div>
                 <div className="lb-list">
-                  {rest.map((h) => <Row key={h.username} h={h} me={myRow === h.rank} />)}
+                  {rest.map((h) => <Row key={h.username} h={h} me={myRow === h.rank} onOpen={openPreview} />)}
                 </div>
               </section>
             )}
@@ -261,6 +378,9 @@ export default function Leaderboard() {
             </details>
           ))}
         </section>
+        {preview && (
+          <HostSheet host={preview.host} opener={preview.opener} period={data?.period} onClose={() => setPreview(null)} />
+        )}
       </main>
     </div>
   );

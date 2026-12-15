@@ -21,7 +21,7 @@ describe('PriceBenchmark', () => {
     fireEvent.click(screen.getByRole('button', { name: /See what similar hosts charge/i }));
     await waitFor(() => expect(getPriceBenchmark).toHaveBeenCalledWith('portrait'));
 
-    const median = await screen.findByRole('button', { name: /Median ₹1200/i });
+    const median = await screen.findByRole('button', { name: /Median ₹1,200/i });
     fireEvent.click(median);
     expect(onPick).toHaveBeenCalledWith(1200);
   });

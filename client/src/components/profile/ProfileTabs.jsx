@@ -550,11 +550,11 @@ export const ProfileMembership = ({ data, onReload }) => {
                             disabled={joining === t.id}
                             className="mp-btn mp-btn--pass"
                           >
-                            {joining === t.id ? 'Subscribing…' : 'Subscribe It'}
+                            {joining === t.id ? 'Joining…' : 'Join free'}
                           </button>
                         ) : (
                           <button type="button" onClick={() => navigate(checkoutHref)} className="mp-btn mp-btn--pass">
-                            Subscribe It
+                            Subscribe
                           </button>
                         )}
                       </div>

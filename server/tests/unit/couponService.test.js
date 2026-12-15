@@ -60,7 +60,7 @@ describe('couponService.validate', () => {
     coupon({ ...base, min_amount: 2000 });
     const r = await svc.validate('SAVE20', { hostId: 'h1', servicePrice: 1000 });
     expect(r.ok).toBe(false);
-    expect(r.reason).toMatch(/₹2000 or more/i);
+    expect(r.reason).toMatch(/₹2,000 or more/i);
   });
 
   it('rejects a free (₹0) service', async () => {

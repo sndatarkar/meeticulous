@@ -12,6 +12,7 @@ import SeoDrawer from "../../components/admin/SeoDrawer";
 import { PageHeader, Badge } from "../../components/admin/ui";
 import { confirmDialog } from '../../components/admin/ui/ConfirmDialog';
 import { SkeletonRows } from '../../components/admin/ui/Skeleton';
+import { formatInrPrice } from "../../components/profile/ProfileIcons";
 
 // ── Inline SVG icons (1.75 stroke, no emoji) ──────────────────────
 const Ic = ({ d, size = 16, className = "", strokeWidth = 1.75 }) => (
@@ -235,7 +236,7 @@ const AdminServices = () => {
 
                     {/* Price */}
                     <td data-label="Price" className="px-4 py-3 font-medium adm-t1 whitespace-nowrap">
-                      {s.price === 0 ? "Free" : `₹${s.price}`}
+                      {s.price === 0 ? "Free" : formatInrPrice(s.price)}
                     </td>
 
                     {/* Status */}
