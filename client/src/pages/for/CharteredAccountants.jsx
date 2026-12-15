@@ -140,7 +140,7 @@ const BALANCE = {
 };
 
 // Real, consented hosts only (data/testimonials.js). Invented quotes removed 2026-12-10.
-const TESTIMONIALS = pickTestimonials(['Performance Marketeer', 'Salesforce Developer'], 6);
+const TESTIMONIALS = pickTestimonials(['Performance Marketer', 'Salesforce Developer'], 6);
 
 // COMPARISON — a reconciliation table (manual way vs Meeticulous), copy mined from old page.
 const RECONCILE = [
