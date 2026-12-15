@@ -5,6 +5,8 @@ import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
 const api = vi.hoisted(() => ({
   getBlogBySlug: vi.fn(), getBlogComments: vi.fn(), postBlogComment: vi.fn(), setBlogReaction: vi.fn(),
 }));
+const auth = vi.hoisted(() => ({ value: {} }));
+vi.mock('../../../context/AuthContext', () => ({ useAuth: () => auth.value }));
 vi.mock('../../../services/api', async (orig) => ({ ...(await orig()), ...api }));
 
 import BlogPost from '../../../pages/BlogPost';
@@ -38,6 +40,7 @@ const open = async (post = {}) => {
 const RealIO = window.IntersectionObserver;
 beforeEach(() => {
   localStorage.clear(); sessionStorage.clear();
+  auth.value = { user: null, mode: 'traveling' };
   Object.values(api).forEach((f) => f.mockReset());
   api.getBlogComments.mockResolvedValue({ data: { open: true, comments: [] } });
   api.setBlogReaction.mockResolvedValue({ data: {} });
@@ -164,16 +167,70 @@ describe('reactions and comments', () => {
     expect(api.setBlogReaction).toHaveBeenLastCalledWith('how-to-get-clients', expect.objectContaining({ reaction: null }));
   });
 
-  it('sends a comment, explains the wait, and lists approved ones with their handle', async () => {
-    api.getBlogComments.mockResolvedValue({ data: { open: true, comments: [{ id: '1', name: 'Ravi', role: 'Coach', handle: 'ravi', body: 'Nice <b>post</b>', created_at: '2026-12-14T00:00:00Z' }] } });
-    api.postBlogComment.mockResolvedValue({ data: { message: 'Thanks! Your comment will appear once we have checked it.' } });
+  const write = (label, value) => fireEvent.change(screen.getByLabelText(label), { target: { value } });
+  const LIVE = { id: '9', name: 'Asha', role: null, handle: null, author_kind: 'visitor', body: 'Very useful', created_at: '2026-12-15T00:00:00Z' };
+
+  it('a visitor gets a code by email, then the comment shows at once', async () => {
+    api.getBlogComments.mockResolvedValue({ data: { open: true, comments: [{ ...LIVE, id: '1', name: 'Ravi', handle: 'ravi', body: 'Nice <b>post</b>' }] } });
+    api.postBlogComment.mockResolvedValueOnce({ data: { otp_sent: true } })
+      .mockResolvedValueOnce({ data: { held: false, message: 'Your comment is live.', comment: LIVE } });
     await open();
     expect(await screen.findByText('Nice <b>post</b>')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'meeticulous.com/ravi' })).toHaveAttribute('href', '/ravi');
-    fireEvent.change(screen.getByLabelText('Name'), { target: { value: 'Asha' } });
-    fireEvent.change(screen.getByLabelText('Comment'), { target: { value: 'Very useful' } });
+
+    expect(screen.getByRole('checkbox', { name: /get updates/i }).checked).toBe(false); // consent is never pre-ticked
+    write('Name', 'Asha'); write('Email', 'asha@mail.test'); write('Comment', 'Very useful');
+    fireEvent.click(screen.getByRole('checkbox', { name: /get updates/i }));
     fireEvent.click(screen.getByRole('button', { name: 'Post comment' }));
-    expect(await screen.findByText(/once we have checked it/)).toBeInTheDocument();
-    expect(api.postBlogComment).toHaveBeenCalledWith('how-to-get-clients', expect.objectContaining({ name: 'Asha', body: 'Very useful', website: '' }));
+    const code = await screen.findByLabelText('6-digit code');
+    expect(screen.getByText('asha@mail.test')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Publish comment' }).disabled).toBe(true);
+    fireEvent.change(code, { target: { value: '12 34-56' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Publish comment' }));
+    expect(await screen.findByText('Very useful')).toBeInTheDocument();
+    expect(api.postBlogComment).toHaveBeenLastCalledWith('how-to-get-clients',
+      expect.objectContaining({ name: 'Asha', email: 'asha@mail.test', body: 'Very useful', subscribe: true, otp: '123456', website: '' }));
+    expect(screen.getByLabelText('Comment').value).toBe('');
+  });
+
+  it('a wrong code keeps the comment so the reader can try again', async () => {
+    api.postBlogComment.mockResolvedValueOnce({ data: { otp_sent: true } }).mockRejectedValueOnce({ response: { status: 400, data: { message: 'Incorrect code' } } });
+    await open();
+    await screen.findByText('Leave a comment');
+    write('Name', 'Asha'); write('Email', 'asha@mail.test'); write('Comment', 'Very useful');
+    fireEvent.click(screen.getByRole('button', { name: 'Post comment' }));
+    fireEvent.change(await screen.findByLabelText('6-digit code'), { target: { value: '111111' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Publish comment' }));
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Publish comment' }).disabled).toBe(false));
+    fireEvent.click(screen.getByRole('button', { name: 'Edit' }));
+    expect(screen.getByLabelText('Comment').value).toBe('Very useful');
+  });
+
+  it('signed in: no email or code, and it posts as the space you are in', async () => {
+    auth.value = { user: { id: 'h1', name: 'Asha Rao', is_host: true }, mode: 'hosting' };
+    api.postBlogComment.mockResolvedValue({ data: { held: false, message: 'Your comment is live.', comment: { ...LIVE, name: 'Asha Rao' } } });
+    await open();
+    expect((await screen.findByText(/Commenting as/)).textContent).toBe('Commenting as Asha Rao · Host');
+    expect(screen.queryByLabelText('Email')).toBeNull();
+    write('Comment', 'Very useful');
+    fireEvent.click(screen.getByRole('button', { name: 'Post comment' }));
+    expect(await screen.findByText('Very useful')).toBeInTheDocument();
+    expect(api.postBlogComment).toHaveBeenCalledWith('how-to-get-clients', expect.objectContaining({ as: 'host' }));
+  });
+});
+
+describe('wide tables', () => {
+  it('get a slider only when they do not fit, and it moves the table', async () => {
+    const { unmount } = await open();
+    expect(screen.queryByRole('slider', { name: /scroll table/i })).toBeNull();
+    unmount();
+    const wide = vi.spyOn(HTMLElement.prototype, 'scrollWidth', 'get').mockReturnValue(700);
+    const view = vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(300);
+    await open();
+    const slider = screen.getByRole('slider', { name: /scroll table/i });
+    expect(slider.max).toBe('400');
+    fireEvent.change(slider, { target: { value: '250' } });
+    expect(screen.getByRole('region', { name: 'City, Fee' }).scrollLeft).toBe(250);
+    wide.mockRestore(); view.mockRestore();
   });
 });

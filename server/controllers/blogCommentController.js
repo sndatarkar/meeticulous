@@ -1,17 +1,24 @@
 /**
  * blogCommentController.js — blog comments + reactions (v3.257).
  *
- * Anyone can comment without an account, so a comment is stored 'pending' and is
- * public only once an admin approves it. No email or IP is stored. Until v3.257 is
- * applied, reads say { open: false } (the page hides the section) and writes answer 503.
+ * Who can comment: a signed-in account (as its host or guest self), or a visitor who
+ * enters a one-time code sent to their email. The code proves the address only: it
+ * never creates an account or a session. A comment is public at once; one that contains
+ * a link waits for an admin. Until v3.257 is applied, reads say { open: false } (the
+ * page hides the section) and writes answer 503.
  */
 const { supabaseAdmin } = require('../config/supabase');
 const responseCache = require('../services/responseCache');
 const { setPublicCache } = require('../utils/httpCache');
 const { adminAlert } = require('../utils/adminAlert');
 const { audit } = require('../services/auditService');
+const otpStore = require('../utils/otpStore');
+const communicationEngine = require('../services/email/communicationEngine');
+const { isPlaceholderEmail } = require('../services/email/placeholderEmail');
+const { subscribeEmail } = require('./emailPublicController');
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 const STATUSES = ['pending', 'approved', 'rejected'];
 const REACTIONS = ['heart', 'fire', 'idea', 'okay', 'question', 'sad'];
 const PAGE = 50;
@@ -45,30 +52,64 @@ const listComments = handle('comments', async (req, res) => {
   const slug = String(req.params.slug || '').trim();
   const payload = await responseCache.getOrSet(cacheKey(slug), 60 * 1000, async () => {
     const { data, error } = await supabaseAdmin.from('blog_comments')
-      .select('id,name,role,handle,body,created_at')
+      .select('id,name,role,handle,author_kind,body,created_at')
       .eq('blog_slug', slug).eq('status', 'approved')
       .order('created_at', { ascending: false }).limit(200);
     if (isMissingTable(error)) return { open: false, comments: [] };
     if (error) throw error;
     return {
       open: true,
-      comments: data.map((c) => ({ id: c.id, name: c.name, role: c.role || null, handle: c.handle || null, body: c.body, created_at: c.created_at })),
+      comments: data.map(publicComment),
     };
   });
   setPublicCache(res, 60);
   res.json(payload);
 });
 
-// POST /api/blogs/:slug/comments
+// Comments with a link wait for an admin: it is the one thing spammers need.
+const LINK_RE = /https?:|www\.|\b[\w-]+\.(com|net|org|in|io|co|me|ly|xyz|shop|site|online|info|biz)\b/i;
+const OTP_TYPE = 'blog_comment'; // codes are per purpose: a login or booking code never works here
+const publicComment = (c) => ({
+  id: c.id, name: c.name, role: c.role || null, handle: c.handle || null, author_kind: c.author_kind, body: c.body, created_at: c.created_at,
+});
+
+const sendCode = async (res, email) => {
+  const code = otpStore.generate();
+  const stored = await otpStore.set(email, code, OTP_TYPE); // 3 sends an hour per address
+  if (!stored.ok) return res.status(429).json({ message: stored.reason });
+  const sent = await communicationEngine.send({
+    event: 'BOOKING_OTP', to: email, audience: 'all', immediate: true, data: { otp: code },
+  }).catch((e) => ({ ok: false, reason: e.message }));
+  if (!sent?.ok) {
+    console.error('[blog.comment] code not sent:', sent?.reason || sent?.error);
+    return res.status(502).json({ message: "We couldn't send the code. Please try again in a minute." });
+  }
+  return res.status(202).json({ otp_sent: true });
+};
+
+// POST /api/blogs/:slug/comments { body, subscribe, as } signed in, or
+// { name, email, role, body, subscribe, otp } as a visitor. Without `otp` the visitor is
+// sent a code (202) and nothing is stored.
 const createComment = handle('comment', async (req, res) => {
   const b = req.body || {};
-  const thanks = () => res.status(201).json({ message: 'Thanks! Your comment will appear once we have checked it.' });
-  if (text(b.website)) return thanks(); // hidden field: only bots fill it
+  if (text(b.website)) return res.status(202).json({ otp_sent: true }); // hidden field: only bots fill it
 
-  const name = text(b.name);
+  let name = text(b.name);
   const role = text(b.role);
   const body = text(b.body);
-  const username = text(b.handle).replace(/^@/, '').toLowerCase();
+  let email = text(b.email).toLowerCase();
+  let who = { author_kind: 'visitor', user_id: null, handle: null };
+
+  if (req.user) {
+    const { data: me, error } = await supabaseAdmin.from('profiles').select('name,username,is_host').eq('id', req.user.id).maybeSingle();
+    if (error) throw error;
+    const asHost = !!me?.is_host && b.as === 'host';
+    name = text(me?.name) || name; // a phone sign-up may have no name yet
+    email = text(req.user.email).toLowerCase();
+    who = { author_kind: asHost ? 'host' : 'guest', user_id: req.user.id, handle: asHost ? me.username || null : null };
+  } else if (!EMAIL_RE.test(email) || email.length > 254 || isPlaceholderEmail(email)) {
+    return res.status(400).json({ message: 'Please enter a valid email address.' });
+  }
   if (!name || name.length > 80) return res.status(400).json({ message: 'Please add your name (up to 80 characters).' });
   if (role.length > 80) return res.status(400).json({ message: 'Please keep your role under 80 characters.' });
   if (!body || body.length > 2000) return res.status(400).json({ message: 'Please write a comment of up to 2,000 characters.' });
@@ -76,23 +117,38 @@ const createComment = handle('comment', async (req, res) => {
   const post = await livePost(req.params.slug);
   if (!post) return res.status(404).json({ message: 'Post not found' });
 
-  if (username) {
-    const { data: profile, error } = await supabaseAdmin.from('profiles').select('username').eq('username', username).maybeSingle();
-    if (error) throw error;
-    if (!profile) return res.status(400).json({ message: 'We could not find that Meeticulous handle. Check it, or leave it empty.' });
+  if (!req.user) {
+    const otp = text(b.otp);
+    if (!otp) {
+      // Don't email a code for a comment that could not be saved (v3.257 not applied).
+      const { error: closed } = await supabaseAdmin.from('blog_comments').select('id').limit(1);
+      if (closed) throw closed;
+      return sendCode(res, email);
+    }
+    const check = await otpStore.verify(email, otp, OTP_TYPE);
+    if (!check.valid) return res.status(400).json({ message: check.reason });
   }
 
-  const { error } = await supabaseAdmin.from('blog_comments').insert({
-    blog_slug: post.slug, name, role: role || null, handle: username || null, body, status: 'pending',
-  });
+  const held = LINK_RE.test(`${name} ${role} ${body}`);
+  const { data: saved, error } = await supabaseAdmin.from('blog_comments').insert({
+    blog_slug: post.slug, name, role: role || null, body, status: held ? 'pending' : 'approved', ...who,
+  }).select('id,name,role,handle,author_kind,body,created_at').single();
   if (error) throw error;
+  if (!held) await responseCache.bust(cacheKey(post.slug));
+
+  // Only with the box ticked, and only to an address the person has shown is theirs.
+  if (b.subscribe === true && email && !isPlaceholderEmail(email)) {
+    subscribeEmail(email, { source: 'blog_comment' }).catch((e) => console.error('[blog.comment] subscribe failed:', e.message));
+  }
   adminAlert({
-    key: 'blog_comment_pending',
-    subject: 'New blog comment to review',
+    key: held ? 'blog_comment_pending' : 'blog_comment_live',
+    subject: held ? 'A blog comment with a link needs your approval' : 'New blog comment',
     lines: [`Post: ${post.title}`, `From: ${name}`, body.slice(0, 300)],
     link: `${CLIENT_URL}/admin/content/blogs`,
   });
-  thanks();
+  return res.status(201).json(held
+    ? { held: true, message: 'Thanks! Comments with links appear once we have checked them.' }
+    : { held: false, message: 'Your comment is live.', comment: publicComment(saved) });
 });
 
 // POST /api/blogs/:slug/reaction { reaction | null, visitor_id } — null clears it.
@@ -116,7 +172,7 @@ const adminList = handle('adminComments', async (req, res) => {
   const status = STATUSES.includes(req.query.status) ? req.query.status : 'pending';
   const from = (Math.max(parseInt(req.query.page, 10) || 1, 1) - 1) * PAGE;
   const [comments, reactions] = await Promise.all([
-    supabaseAdmin.from('blog_comments').select('id,blog_slug,name,role,handle,body,status,reviewed_at,created_at')
+    supabaseAdmin.from('blog_comments').select('id,blog_slug,name,role,handle,author_kind,body,status,reviewed_at,created_at')
       .eq('status', status).order('created_at', { ascending: false }).range(from, from + PAGE), // one extra = there is a next page
     supabaseAdmin.from('blog_reaction_totals').select('blog_slug,reaction,total').order('total', { ascending: false }).limit(50),
   ]);
