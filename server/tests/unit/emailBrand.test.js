@@ -58,11 +58,11 @@ describe('email brand guard: every template renders on-brand', () => {
   }));
 
   test.each(rendered.map((r) => [`${r.t.event_key}:${r.t.audience}`, r]))('%s', (_name, { t, subject, html }) => {
-    const footer = html.slice(html.lastIndexOf('mt-wordmark-inverse'));
+    const footer = html.slice(Math.max(html.lastIndexOf('mt-wordmark-inverse'), html.lastIndexOf('mt-wordmark-full-color')));
     const problems = [];
     const check = (ok, msg) => { if (!ok) problems.push(msg); };
 
-    check(html.includes('/images/email/ds/mt-wordmark-inverse.png'), 'wordmark is not the hosted Loop & Slot asset');
+    check(/\/images\/email\/ds\/mt-wordmark-(inverse|full-color)\.png/.test(html), 'wordmark is not the hosted Loop & Slot asset');
     check(/Rajmudra Media LLP, .*\b\d{6}, India/.test(footer), 'footer lacks the legal entity + 6-digit PIN address');
     check(/>Unsubscribe</.test(footer) === isMarketing(t.event_key), `footer unsubscribe must appear exactly when marketing (${isMarketing(t.event_key)})`);
     check(/display:none;max-height:0[^>]*>[^&<\s]/.test(html), 'missing inbox preheader');

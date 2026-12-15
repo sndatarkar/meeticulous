@@ -32,8 +32,8 @@ const esc = (value) =>
 const safeUrl = (url) => {
   const s = String(url == null ? '' : url).trim();
   if (!s) return '#';
-  // A lone {{placeholder}}: our own template text, filled in (and escaped) at send time.
-  if (/^\{\{[a-z0-9_]+\}\}$/i.test(s)) return s;
+  // {{placeholder}} or {{placeholder}}/path: our own template text, filled in (and escaped) at send time.
+  if (/^\{\{[a-z0-9_]+\}\}(\/[\w\-./]*)?$/i.test(s)) return s;
   if (/^(https?:|mailto:|\/|#)/i.test(s)) return esc(s);
   return '#';
 };

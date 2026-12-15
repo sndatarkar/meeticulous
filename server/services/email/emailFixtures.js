@@ -44,6 +44,8 @@ const data = {
   upcoming_count: '3',
   agent_name: 'Tithi', reference: 'MT-1042', chat_url: `${W}/dashboard/chat?thread=sample`,
   preview: 'Hi Naman, your bank account is verified now. The payout will go out with the next run.',
+  actor_initials: 'RI', thread_title: 'How do you price a first session?', alerts_url: `${W}/community/alerts`,
+  hot1_url: `${W}/community/t/sample-1`, hot2_url: `${W}/community/t/sample-2`, hot3_url: `${W}/community/t/sample-3`,
   unsubscribe_token: 'sample-token',
 };
 
