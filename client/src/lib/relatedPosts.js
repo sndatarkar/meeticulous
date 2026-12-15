@@ -5,7 +5,7 @@
 import { BLOG_POSTS } from '../data/blogPosts';
 import { POST_TAGS, BLOG_CLUSTERS } from '../data/blogClusters';
 
-const RELATED_COUNT = 3;
+const RELATED_COUNT = 4;
 const BY_SLUG = new Map(BLOG_POSTS.map((p) => [p.slug, p]));
 
 const tagsOf = (slug) => POST_TAGS[slug] || [];

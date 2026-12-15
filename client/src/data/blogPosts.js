@@ -14,6 +14,8 @@
 //               branded fallback panel is shown. Hidden on mobile either way.
 //   excerpt   — 1-2 line summary for the index card + post hero subtitle (also
 //               the meta description, so keep it tight, ideally under 160 chars).
+//   summary   — optional array of 3-4 short "Key takeaways" shown above the post
+//               (needs v3.257). Leave it out and the card does not show.
 //   body      — array of blocks. Supported renderers (see BlogPost.jsx):
 //                 { p }                        paragraph
 //                 { h2 }                       section heading

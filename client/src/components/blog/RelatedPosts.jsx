@@ -1,16 +1,10 @@
 // client/src/components/blog/RelatedPosts.jsx
-// Cluster-aware "Related reading" block shown at the foot of every post.
-// Static (no fetch) → prerendered into the post HTML → the internal links are
-// crawlable. Card style matches the former "Keep reading" block it replaces.
+// Cluster-aware "Read next" list shown at the foot of every post.
+// Static (no fetch) → prerendered into the post HTML → the internal links are crawlable.
 import { Link } from 'react-router-dom';
 import { BLOG_POSTS } from '../../data/blogPosts';
 import { selectRelated } from '../../lib/relatedPosts';
-import { DEFAULT_THEME_COLOR } from '../../utils/themeUtils';
 
-// Loop & Slot brand: maroon heads/overlines, ink titles, white cards on cream.
-const HEAD_TX = DEFAULT_THEME_COLOR;  // --mt-maroon
-const TITLE_TX = '#2B0A14'; // --mt-ink
-const RULE = '#EBDCD9';     // --neutral-200
 const BY_SLUG = new Map(BLOG_POSTS.map((p) => [p.slug, p]));
 
 export default function RelatedPosts({ slug }) {
@@ -23,18 +17,18 @@ export default function RelatedPosts({ slug }) {
   if (posts.length === 0) return null;
 
   return (
-    <div className="mt-14">
-      <h2 className="font-heading text-xl font-extrabold tracking-tight" style={{ color: HEAD_TX }}>Related reading</h2>
-      <div className="mt-4 grid gap-4 sm:grid-cols-3">
+    <nav aria-label="Read next" className="border-b border-neutral-200 py-7">
+      <h2 className="mt-overline font-sans text-muted">Read next</h2>
+      <ul className="mt-4 space-y-3.5">
         {posts.map((p) => (
-          <Link key={p.slug} to={`/blog/${p.slug}`}
-            className="group rounded-xl border p-4 transition-colors hover:border-maroon hover:no-underline"
-            style={{ borderColor: RULE, backgroundColor: "var(--mt-white)" }}>
-            <span className="text-[11px] font-semibold uppercase tracking-wide" style={{ color: HEAD_TX }}>{p.category}</span>
-            <h3 className="mt-1 font-heading text-base font-bold tracking-tight" style={{ color: TITLE_TX }}>{p.title}</h3>
-          </Link>
+          <li key={p.slug}>
+            <Link to={`/blog/${p.slug}`} className="text-[17px] leading-snug">
+              <strong className="font-display font-bold text-ink transition-colors hover:text-maroon">{p.title}</strong>
+              <span className="whitespace-nowrap text-[15px] text-muted"> / {p.date}</span>
+            </Link>
+          </li>
         ))}
-      </div>
-    </div>
+      </ul>
+    </nav>
   );
 }
