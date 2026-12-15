@@ -34,9 +34,9 @@
 | `white-on-primary` | Buttons & Headers | `#FFFFFF` | `#960D32` | 8.75:1 | >= 4.5:1 | PASS |
 | `blush-on-primary` | Booking Card | `#FFE4EA` | `#960D32` | 7.31:1 | >= 4.5:1 | PASS |
 | `pink-on-primary-dark` | Headers | `#FF9FB0` | `#7A0A28` | 5.7:1 | >= 4.5:1 | PASS |
-| `open-fg-on-marigold` | Yellow / Marigold | `#5A3A00` | `#F6C35A` | 6.31:1 | >= 4.5:1 | PASS |
-| `open-fg-on-warning-bg` | Yellow / Warning | `#5A3A00` | `#FDF0D2` | 9.1:1 | >= 4.5:1 | PASS |
-| `warning-fg-on-warning-bg` | Yellow / Warning | `#5A3A00` | `#FDF0D2` | 9.1:1 | >= 4.5:1 | PASS |
+| `open-fg-on-marigold` | Yellow / Marigold | `#960D32` | `#FFF1F4` | 7.97:1 | >= 4.5:1 | PASS |
+| `open-fg-on-warning-bg` | Yellow / Warning | `#960D32` | `#FDF0D2` | 7.74:1 | >= 4.5:1 | PASS |
+| `warning-fg-on-warning-bg` | Yellow / Warning | `#960D32` | `#FDF0D2` | 7.74:1 | >= 4.5:1 | PASS |
 | `success-on-success-bg` | Status | `#1F7A4D` | `#E3F4EA` | 4.66:1 | >= 4.5:1 | PASS |
 | `error-on-error-bg` | Status | `#B42318` | `#FDE8E6` | 5.59:1 | >= 4.5:1 | PASS |
 | `dark-fg1-on-card` | Dark Mode | `#FBF5F3` | `#3D0516` | 15.8:1 | >= 4.5:1 | PASS |

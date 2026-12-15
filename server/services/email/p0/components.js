@@ -52,7 +52,6 @@ const STATUS_STYLES = {
     bg: C.successBg,
     fg: C.success,
     dot: C.success,
-    bar: C.success,
     icon: 'badge-check',
     defaultLabel: 'Confirmed',
   },
@@ -60,7 +59,6 @@ const STATUS_STYLES = {
     bg: C.successBg,
     fg: C.success,
     dot: C.success,
-    bar: C.success,
     icon: 'credit-card',
     defaultLabel: 'Payment received',
   },
@@ -68,7 +66,6 @@ const STATUS_STYLES = {
     bg: C.warningBg,
     fg: C.warningText,
     dot: C.warningText,
-    bar: C.warning,
     icon: 'clock',
     defaultLabel: 'Action required',
   },
@@ -76,7 +73,6 @@ const STATUS_STYLES = {
     bg: C.warningBg,
     fg: C.warningText,
     dot: C.warningText,
-    bar: C.warning,
     icon: 'clock',
     defaultLabel: 'Upcoming',
   },
@@ -84,7 +80,6 @@ const STATUS_STYLES = {
     bg: C.blush,
     fg: C.primary,
     dot: C.pink,
-    bar: C.primary,
     icon: 'calendar-plus',
     defaultLabel: 'Rescheduled',
   },
@@ -92,7 +87,6 @@ const STATUS_STYLES = {
     bg: C.errorBg,
     fg: C.error,
     dot: C.error,
-    bar: C.error,
     icon: 'alert-circle',
     defaultLabel: 'Cancelled',
   },
@@ -100,7 +94,6 @@ const STATUS_STYLES = {
     bg: C.errorBg,
     fg: C.error,
     dot: C.error,
-    bar: C.error,
     icon: 'credit-card',
     defaultLabel: 'Payment failed',
   },
@@ -108,7 +101,6 @@ const STATUS_STYLES = {
     bg: C.blush,
     fg: C.primary,
     dot: C.rose,
-    bar: C.primary,
     icon: 'shield-check',
     defaultLabel: 'Verification required',
   },
@@ -116,7 +108,6 @@ const STATUS_STYLES = {
     bg: C.blush,
     fg: C.primary,
     dot: C.rose,
-    bar: C.primary,
     icon: 'shield-check',
     defaultLabel: 'Security notice',
   },
@@ -124,7 +115,6 @@ const STATUS_STYLES = {
     bg: C.errorBg,
     fg: C.error,
     dot: C.error,
-    bar: C.error,
     icon: 'alert-circle',
     defaultLabel: 'Delivery issue',
   },
@@ -139,8 +129,8 @@ function getStatusStyle(status = 'confirmed') {
  * Brand header supporting both visual systems:
  * - variant 'lifecycle': Rich maroon brand band with official inverse wordmark
  *   (or signature ee thread bleed).
- * - variant 'transactional': Crisp white product-interface header with 4px top
- *   functional status accent bar, full-color wordmark left, and status pill right.
+ * - variant 'transactional': Crisp white product-interface header, full-color wordmark
+ *   left and status pill right. No coloured line on top (founder, 2026-12-15).
  */
 function EmailHeader({
   variant = 'lifecycle',
@@ -157,8 +147,7 @@ function EmailHeader({
     const st = getStatusStyle(status);
     const pillText = statusLabel || st.defaultLabel;
     const pillIcon = renderPillIcon(st.icon, st.fg, 13);
-    return `<tr><td bgcolor="${st.bar}" style="background:${st.bar};height:4px;line-height:4px;font-size:0;">&nbsp;</td></tr>
-<tr><td class="mt-px mt-card mt-line" style="background:${C.surface};padding:22px 36px;border-bottom:1px solid ${C.border};">
+    return `<tr><td class="mt-px mt-card mt-line" style="background:${C.surface};padding:22px 36px;border-bottom:1px solid ${C.border};">
   ${table(`<tr>
     <td valign="middle" align="left">
       ${swapImg(assets.ds('mt-wordmark-full-color'), assets.ds('mt-wordmark-inverse'), 132, 21, 'Meeticulous')}
