@@ -47,4 +47,13 @@ describe('AnkurDock footer clamp', () => {
     await vi.waitFor(() => expect(dock.style.visibility).toBe('hidden'));
   });
 
+
+  it('steps aside while the guest types elsewhere on the page', () => {
+    const { container } = render(
+      <MemoryRouter>
+        <AnkurDock firstName="A" username="a" />
+      </MemoryRouter>,
+    );
+    expect(container.querySelector('.hp-mac-dock').className).toContain('mt-hide-while-typing');
+  });
 });

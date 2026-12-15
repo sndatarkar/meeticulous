@@ -15,6 +15,7 @@
 
 const { isValidGstin } = require('../stateService');
 const { seller } = require('../../config/sellerIdentity');
+const { formatInr } = require('../../utils/bookingEmailExtras');
 
 const SEVERITY = { HIGH: 'high', MEDIUM: 'medium', LOW: 'low' };
 
@@ -43,7 +44,7 @@ function detectRowIssues(row, sellerStateCode = seller.stateCode) {
   }
   const diff = Math.abs(total - (taxable + cgst + sgst + igst));
   if (diff > 0.05) {
-    add('TAX_MISMATCH', SEVERITY.HIGH, `Total ₹${total} ≠ taxable+GST ₹${(taxable + cgst + sgst + igst).toFixed(2)}`, Math.round(diff * 100) / 100);
+    add('TAX_MISMATCH', SEVERITY.HIGH, `Total ${formatInr(total)} ≠ taxable+GST ${formatInr(taxable + cgst + sgst + igst, { decimals: 2 })}`, Math.round(diff * 100) / 100);
   }
   if (igst > 0 && (cgst > 0 || sgst > 0)) {
     add('HEAD_INCONSISTENCY', SEVERITY.HIGH, 'IGST present alongside CGST/SGST');
@@ -92,7 +93,7 @@ async function buildIssues({ from, to } = {}) {
     for (const b of refunded || []) {
       issues.push({
         type: 'REFUND_NO_CREDIT_NOTE', severity: SEVERITY.MEDIUM,
-        message: `Refund of ₹${num(b.refunded_amount)} has no GST credit note (treatment pending CA §7)`,
+        message: `Refund of ${formatInr(num(b.refunded_amount))} has no GST credit note (treatment pending CA §7)`,
         amount: num(b.refunded_amount), sourceType: 'booking', sourceId: b.id,
       });
     }

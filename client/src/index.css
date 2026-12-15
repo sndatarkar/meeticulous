@@ -490,11 +490,14 @@ select:focus {
   box-shadow: none;
 }
 
-/* Phones: a fixed bottom tab bar steps aside while someone types. With the keyboard
-   up it otherwise sits on top of it and eats ~150px of a ~500px writing area.
-   Pure CSS — no keyboard detection is reliable across browsers, but focus is. */
+/* Phones: fixed bottom chrome (tab bars, the profile's Ankur dock) steps aside while
+   someone types. With the keyboard up it otherwise sits on top of it and eats ~150px
+   of a ~500px writing area, or covers the very field being filled in.
+   Pure CSS — no keyboard detection is reliable across browsers, but focus is.
+   A field INSIDE a .mt-hide-while-typing element (the dock's own handle box) does
+   not count, or the element would vanish under the guest's finger. */
 @media (pointer: coarse) {
-  html:has(textarea:focus, input:focus:not([type="checkbox"], [type="radio"], [type="range"], [type="button"], [type="submit"]), [contenteditable="true"]:focus) .mt-hide-while-typing {
+  html:has(textarea:focus:not(.mt-hide-while-typing *), input:focus:not([type="checkbox"], [type="radio"], [type="range"], [type="button"], [type="submit"], .mt-hide-while-typing *), [contenteditable="true"]:focus:not(.mt-hide-while-typing *)) .mt-hide-while-typing {
     display: none;
   }
 }
