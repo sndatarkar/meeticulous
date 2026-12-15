@@ -27,7 +27,7 @@ const reconciler = require('../../services/bookingPaymentReconciler');
 // method returns the same chain; awaiting it (.then) yields `result`.
 const makeChain = (result) => {
   const chain = {};
-  for (const m of ['select', 'update', 'eq', 'neq', 'lt', 'gt', 'is', 'not', 'in', 'order', 'limit']) {
+  for (const m of ['select', 'update', 'eq', 'neq', 'lt', 'gt', 'is', 'not', 'in', 'order', 'limit', 'single']) {
     chain[m] = jest.fn(() => chain);
   }
   chain.then = (resolve) => resolve(result);
@@ -43,9 +43,10 @@ const stuckBooking = {
 beforeEach(() => jest.clearAllMocks());
 
 test('confirms a stuck booking whose order Razorpay reports as captured', async () => {
-  // First .from('bookings') = the scan; second = the update. Sequence the two.
+  // First .from('bookings') = the scan; then the finaliser's read, then the update.
   supabaseAdmin.from
     .mockReturnValueOnce(makeChain({ data: [stuckBooking], error: null }))   // scan
+    .mockReturnValueOnce(makeChain({ data: stuckBooking, error: null }))  // finaliser reads the snapshot
     .mockReturnValueOnce(makeChain({ data: [{ ...stuckBooking }], error: null })); // update→paid
 
   razorpayConfig.getClient.mockResolvedValue({
@@ -64,6 +65,7 @@ test('confirms a stuck booking whose order Razorpay reports as captured', async 
 test('mints the GST + commission invoices on the healed path and passes the invoiceRef to confirmation', async () => {
   supabaseAdmin.from
     .mockReturnValueOnce(makeChain({ data: [stuckBooking], error: null }))            // scan
+    .mockReturnValueOnce(makeChain({ data: stuckBooking, error: null }))  // finaliser reads the snapshot
     .mockReturnValueOnce(makeChain({ data: [{ ...stuckBooking }], error: null }));    // update→paid
 
   razorpayConfig.getClient.mockResolvedValue({
@@ -98,6 +100,7 @@ test('leaves a booking untouched when the order has no captured payment', async 
 test('does not double-count when a late webhook already won the transition', async () => {
   supabaseAdmin.from
     .mockReturnValueOnce(makeChain({ data: [stuckBooking], error: null }))  // scan
+    .mockReturnValueOnce(makeChain({ data: stuckBooking, error: null }))  // finaliser reads the snapshot
     .mockReturnValueOnce(makeChain({ data: [], error: null }));             // update matched 0 rows
 
   razorpayConfig.getClient.mockResolvedValue({
@@ -123,6 +126,7 @@ test('a Razorpay error on one booking does not abort the run', async () => {
   const b2 = { ...stuckBooking, id: 'b2', razorpay_order_id: 'order_2' };
   supabaseAdmin.from
     .mockReturnValueOnce(makeChain({ data: [stuckBooking, b2], error: null })) // scan: two
+    .mockReturnValueOnce(makeChain({ data: b2, error: null }))  // finaliser reads the snapshot
     .mockReturnValueOnce(makeChain({ data: [{ ...b2 }], error: null }));        // update for b2
 
   razorpayConfig.getClient.mockResolvedValue({
