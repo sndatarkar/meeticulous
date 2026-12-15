@@ -46,6 +46,7 @@
 const { supabaseAdmin } = require('../config/supabase');
 const razorpayConfig = require('./razorpayConfig');
 const platformConfig = require('./platformConfig');
+const { formatInr } = require('../utils/bookingEmailExtras');
 const { isPayoutEligible } = require('./payoutEligibility');
 // Used as `route.x` (not destructured) so the generic functions are read lazily.
 const route = require('./routeAutoPayoutService');
@@ -350,7 +351,7 @@ async function reconcile() {
         `Onboarded hosts stuck at Razorpay activation: ${s.owedBlockedActionable}`,
         `Retry-capped bookings: ${s.blocked}`,
         `Clawbacks needed (paid on a cancelled booking): ${s.clawbackNeeded}`,
-        `(Also owed but not yet onboarded — host action, not ops: ₹${s.owedBlockedSum.toFixed(2)} / ${s.owedBlocked} bookings.)`,
+        `(Also owed but not yet onboarded — host action, not ops: ${formatInr(s.owedBlockedSum, { decimals: 2 })} / ${s.owedBlocked} bookings.)`,
         `Reasons: ${reasonStr}`,
         `Fix: resolve Razorpay Route activation for the affected linked accounts — clears automatically once 'activated'.`,
       ],
