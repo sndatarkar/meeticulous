@@ -928,7 +928,7 @@ const ProductPurchase = ({ checkoutPage = false }) => {
                 <div className="bg-neutral-50 rounded-xl p-4 text-sm text-left mb-5">
                   <div className="flex justify-between mb-1">
                     <span className="text-muted">Product</span>
-                    <span>₹{product.price}</span>
+                    <span>{formatPrice(Number(product.price))}</span>
                   </div>
                   {fee > 0 && (
                     <div className="flex justify-between mb-1">
