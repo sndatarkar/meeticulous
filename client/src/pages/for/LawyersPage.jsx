@@ -119,7 +119,7 @@ const METRICS = [
 ];
 
 // Real, consented hosts only (data/testimonials.js). Invented quotes removed 2026-12-10.
-const TESTIMONIALS = pickTestimonials(['Performance Marketeer', 'Salesforce Developer'], 6);
+const TESTIMONIALS = pickTestimonials(['Performance Marketer', 'Salesforce Developer'], 6);
 
 // Redlined comparison — the practice's day marked-up (old) vs the clean copy (new).
 const OLD_WAY = [
