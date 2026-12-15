@@ -26,11 +26,14 @@ export default function KeptSheet({ open, onClose, title, sub, children, footer,
   useEffect(() => {
     if (!open) return undefined;
     const onKey = (e) => { if (e.key === 'Escape') onClose(); };
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
+    // Lock the root, not <body>: both are height:100%, so overflow:hidden on body turns it
+    // into its own scroller, the document collapses to one screen and the page jumps to the top.
+    const root = document.documentElement;
+    const prev = root.style.overflow;
+    root.style.overflow = 'hidden';
     document.addEventListener('keydown', onKey);
     const t = setTimeout(() => ref.current?.focus(), 60);
-    return () => { clearTimeout(t); document.body.style.overflow = prev; document.removeEventListener('keydown', onKey); };
+    return () => { clearTimeout(t); root.style.overflow = prev; document.removeEventListener('keydown', onKey); };
   }, [open, onClose]);
 
   const motionProps = phone

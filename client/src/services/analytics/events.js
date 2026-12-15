@@ -58,6 +58,7 @@ export const EVENTS = Object.freeze({
   // ── Pro upgrade funnel (props: { trigger, cadence?, founding? }) ──
   //   trigger = where the host came from (?src= on /dashboard/upgrade, e.g. taste_ending)
   UPGRADE_PROMPT_VIEWED: 'upgrade_prompt_viewed', // free host opened the upgrade page
+  UPGRADE_CTA_CLICKED: 'upgrade_cta_clicked', // tapped Get Pro, billing step opened; { placement: card | pinned }
   UPGRADE_STARTED:    'upgrade_started',      // opened Razorpay checkout for Pro
   UPGRADE_COMPLETED:  'upgrade_completed',    // mandate set up + plan synced
 
