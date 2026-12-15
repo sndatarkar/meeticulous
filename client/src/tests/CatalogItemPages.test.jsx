@@ -78,6 +78,21 @@ describe('product page', () => {
   });
 });
 
+describe('product page counts', () => {
+  test('a free product says "4 downloads" and a friendly delivery line; a paid one still says "sold"', async () => {
+    getProductPublic.mockResolvedValue({ data: { ...PRODUCT, price: 0, total: 0, purchase_count: 4 } });
+    const { unmount } = renderAt('/jane/products/brand-kit');
+    await waitFor(() => expect(screen.getByText(/4 downloads/)).toBeTruthy());
+    expect(screen.queryByText(/4 sold/)).toBeNull();
+    expect(screen.getAllByText(/Instant download after a quick WhatsApp check/).length).toBeGreaterThan(0);
+    expect(document.body.textContent).not.toMatch(/Download after verification/);
+    unmount();
+    getProductPublic.mockResolvedValue({ data: PRODUCT });
+    renderAt('/jane/products/brand-kit');
+    await waitFor(() => expect(screen.getByText(/3 sold/)).toBeTruthy());
+  });
+});
+
 describe('course page', () => {
   test('a legacy slug in the URL is replaced by the current slug URL', async () => {
     getCoursePublic.mockResolvedValue({ data: COURSE });
