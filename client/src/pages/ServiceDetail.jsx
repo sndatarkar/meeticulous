@@ -742,7 +742,7 @@ const BookingCard = ({
                         </div>
                         <div className="sd-fee-line sd-fee-total">
                           <span>Total</span>
-                          <strong>₹{total.toFixed(2)}</strong>
+                          <strong>₹{total.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</strong>
                         </div>
                       </div>
                     </>
@@ -915,7 +915,7 @@ const MobileBookingScreen = ({
                   <span>Total</span>
                   <strong>
                     {platformFee > 0
-                      ? `₹${total.toFixed(2)}`
+                      ? `₹${total.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
                       : `₹${Number(service.price).toLocaleString('en-IN')}`}
                   </strong>
                 </div>
@@ -979,7 +979,7 @@ const MobileBookingScreen = ({
               <>
                 <div className="sd-mobile-footer-amount">₹{Number(service.price).toLocaleString('en-IN')}</div>
                 <div className="sd-mobile-footer-sub">
-                  {bookingFee > 0 ? `Total ₹${total.toFixed(2)} incl. fee` : 'Total incl. fee'}
+                  {bookingFee > 0 ? `Total ₹${total.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} incl. fee` : 'Total incl. fee'}
                 </div>
               </>
             )}
@@ -1423,7 +1423,7 @@ export default function ServiceDetail() {
           ) : (
             <>
               <div className="flex items-baseline gap-1.5">
-                <span className="text-xl font-black text-gray-900 leading-none">₹{service.price}</span>
+                <span className="text-xl font-black text-gray-900 leading-none">₹{Number(service.price).toLocaleString('en-IN')}</span>
               </div>
               {bookingFee > 0 && (
                 <p className="text-[11px] text-gray-500 mt-0.5">+ ₹{bookingFee} Platform Fee (incl. GST)</p>

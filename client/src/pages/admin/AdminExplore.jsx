@@ -20,6 +20,7 @@ import {
 import { confirmDialog } from '../../components/admin/ui/ConfirmDialog';
 import { SkeletonRows } from '../../components/admin/ui/Skeleton';
 import { toastError } from '../../utils/toastError';
+import { formatInr } from '../../utils/membershipPricing';
 
 // ── Shared empty-state ────────────────────────────────────────
 const Empty = ({ label }) => (
@@ -105,7 +106,7 @@ function FeaturedTab() {
               <div key={s.id} className="flex items-center justify-between p-3 border-2 adm-border rounded-lg adm-chip">
                 <div>
                   <p className="font-bold text-sm adm-t1">Slot {s.slot_position} — {s.profiles?.name || s.vendor_id}</p>
-                  <p className="text-xs adm-t3">{new Date(s.starts_at).toLocaleDateString()} → {new Date(s.ends_at).toLocaleDateString()} · ₹{s.price_paid}</p>
+                  <p className="text-xs adm-t3">{new Date(s.starts_at).toLocaleDateString()} → {new Date(s.ends_at).toLocaleDateString()} · {formatInr(s.price_paid)}</p>
                 </div>
                 <Btn variant="danger" size="sm" onClick={() => remove(s.id)} icon={IC.trash} />
               </div>
@@ -167,7 +168,7 @@ function KeywordsTab() {
               <div key={k.id} className="flex items-center justify-between p-3 border-2 adm-border rounded-lg">
                 <div>
                   <p className="font-bold text-sm adm-t1">"{k.keyword}" → {k.profiles?.name || k.vendor_id}</p>
-                  <p className="text-xs adm-t3">₹{k.bid_amount}/period · until {new Date(k.ends_at).toLocaleDateString()}</p>
+                  <p className="text-xs adm-t3">{formatInr(k.bid_amount)}/period · until {new Date(k.ends_at).toLocaleDateString()}</p>
                 </div>
                 <Btn variant="danger" size="sm" onClick={() => revoke(k.id)} icon={IC.trash} />
               </div>
@@ -300,7 +301,7 @@ function BoostsTab() {
               <div key={b.id} className="flex items-center justify-between p-3 border-2 adm-border rounded-lg">
                 <div>
                   <p className="font-bold text-sm adm-t1">{b.profiles?.name || b.vendor_id} · {b.boost_type === 'premium' ? '2.5×' : '1.5×'}</p>
-                  <p className="text-xs adm-t3">until {new Date(b.ends_at).toLocaleDateString()} · ₹{b.price_paid}</p>
+                  <p className="text-xs adm-t3">until {new Date(b.ends_at).toLocaleDateString()} · {formatInr(b.price_paid)}</p>
                 </div>
                 <Btn variant="danger" size="sm" onClick={() => revoke(b.id)} icon={IC.trash} />
               </div>
@@ -362,7 +363,7 @@ function VerifiedTab() {
                   <div>
                     <p className="font-bold text-sm adm-t1">{v.profiles?.name || v.vendor_id}</p>
                     <p className="text-xs adm-t3">
-                      {v.expires_at ? `Expires ${new Date(v.expires_at).toLocaleDateString()}` : 'Never expires'} · ₹{v.price_paid}
+                      {v.expires_at ? `Expires ${new Date(v.expires_at).toLocaleDateString()}` : 'Never expires'} · {formatInr(v.price_paid)}
                     </p>
                   </div>
                 </div>

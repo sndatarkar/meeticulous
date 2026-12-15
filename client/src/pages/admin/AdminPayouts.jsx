@@ -112,7 +112,7 @@ const AdminPayouts = () => {
             <span className="mx-1">·</span><span className="text-amber-600 font-medium">In Clearing</span> and
             <span className="text-blue-600 font-medium"> Pending Completion</span> mature over the settlement window (time-based).
             A host can request a payout once <span className="text-emerald-600 font-medium">Available</span> reaches the
-            {' '}₹{clearing.threshold} minimum.
+            {' '}{inr(clearing.threshold)} minimum.
           </p>
           {clearing.hosts.length === 0 ? (
             <div className="adm-card rounded-2xl py-16 text-center text-[13px] adm-t3">No host funds in clearing right now.</div>
@@ -141,7 +141,7 @@ const AdminPayouts = () => {
                       <td className="px-4 py-3">
                         {h.eligible
                           ? <Badge tone="ok">Eligible</Badge>
-                          : <Badge tone="warn">Below ₹{clearing.threshold}</Badge>}
+                          : <Badge tone="warn">Below {inr(clearing.threshold)}</Badge>}
                       </td>
                     </tr>
                   ))}

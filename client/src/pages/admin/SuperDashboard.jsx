@@ -701,7 +701,7 @@ const BookingsTab = ({ stats }) => {
                     <p className="text-[11px] adm-t3">{b.guest_name || b.guest_email} · {dt.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}</p>
                   </div>
                   <div className="text-right flex-shrink-0">
-                    <p className="text-sm font-semibold adm-t1">₹{b.services?.price || 0}</p>
+                    <p className="text-sm font-semibold adm-t1">{inr(b.services?.price || 0)}</p>
                     <span className={`text-[10px] px-1.5 py-0.5 rounded font-medium capitalize
                       ${b.status === 'confirmed' ? 'text-green-700 bg-green-50' : b.status === 'cancelled' ? 'text-red-600 bg-red-50' : 'text-marigold-800 bg-marigold-100'}`}>
                       {b.status}
