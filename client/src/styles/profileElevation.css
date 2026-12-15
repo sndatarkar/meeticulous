@@ -218,6 +218,14 @@
   padding-bottom: env(safe-area-inset-bottom, 0px);
 }
 
+/* The bar is fixed, so the footer must leave room for it or its last lines can
+   never scroll clear (60px tabs + 2px border + 16px gap). */
+@media (max-width: 1023px) {
+  .host-profile:has(> .hp-mobile-bottom-tabs) > footer {
+    padding-bottom: calc(78px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
 .hp-mobile-bottom-tab {
   position: relative;
   flex: 1;
@@ -1973,25 +1981,14 @@
   flex-direction: column;
   align-items: flex-end;
   gap: 10px;
+  will-change: bottom;
 }
 
 @media (max-width: 1023px) {
   .hp-mac-dock {
     right: 12px;
-    /* Above the section tab bar and the home-indicator inset (was a flat 74px,
-       which sat on the bar on notched phones). */
-    bottom: calc(var(--floating-safe-bottom) + var(--space-3));
+    bottom: 74px;
   }
-}
-
-/* Footer in reach: the dock steps aside instead of covering it or riding up the page. */
-.hp-mac-dock {
-  transition: opacity var(--dur-base) var(--ease-out), visibility var(--dur-base) var(--ease-out);
-}
-.hp-mac-dock.is-tucked {
-  opacity: 0;
-  visibility: hidden;
-  pointer-events: none;
 }
 
 .hp-mac-pill {

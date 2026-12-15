@@ -510,7 +510,9 @@ export const InsightBand = ({ eyebrow, title, sub, actions, aside, mascot, compa
           style={{ left: 'calc(75cqw - var(--m) / 2)', top: 'calc(50cqh - var(--m) / 2)' }} />
       )}
     </span>
-    <div className={cn('grid gap-5', aside && 'lg:grid-cols-[1.25fr_1fr] lg:items-center', mascot && (compact ? 'pr-[96px] sm:pr-[150px]' : 'pr-[96px] sm:pr-[190px]'))}>
+    {/* The mascot's centre sits at 75% of the band, so the text's right gap is a share of
+        the width too: 25% + half the mascot (64px) + a 12px gap, less the band's own padding. */}
+    <div className={cn('grid gap-5', aside && 'lg:grid-cols-[1.25fr_1fr] lg:items-center', mascot && 'pr-[96px] sm:pr-[calc(25%_+_58px)]')}>
       <div className="min-w-0">
         {eyebrow && <p className="mb-0 text-[12px] font-semibold uppercase tracking-[0.08em] text-pink">{eyebrow}</p>}
         <h2 className="mb-0 mt-2 max-w-[22ch] font-display text-[24px] font-extrabold leading-[1.08] tracking-[-0.03em] text-white sm:text-[32px]">{title}</h2>

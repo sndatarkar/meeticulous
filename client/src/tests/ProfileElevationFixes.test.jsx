@@ -22,8 +22,8 @@ describe('CatalogSections', () => {
   });
 });
 
-describe('AnkurDock footer tuck', () => {
-  it('tucks against the LAST footer (site Footer), not a testimonial <footer>', async () => {
+describe('AnkurDock footer clamp', () => {
+  it('clamps against the LAST footer (site Footer), not a testimonial <footer>', async () => {
     const rect = (top) => () => ({ top, bottom: top + 10, left: 0, right: 0, width: 0, height: 10 });
     const { container } = render(
       <MemoryRouter>
@@ -34,21 +34,19 @@ describe('AnkurDock footer tuck', () => {
         </div>
       </MemoryRouter>,
     );
-    const dock = container.querySelector('.hp-mac-dock');
-    const site = container.querySelector('[data-t="site"]');
-    // Dock rests 74px above the viewport bottom; the testimonial footer sits high
-    // on the page and must not tuck it.
-    dock.getBoundingClientRect = rect(window.innerHeight - 84);
     container.querySelector('[data-t="testimonial"]').getBoundingClientRect = rect(100);
-    site.getBoundingClientRect = rect(window.innerHeight + 400);
+    container.querySelector('[data-t="site"]').getBoundingClientRect = rect(window.innerHeight - 50);
     window.dispatchEvent(new Event('scroll'));
-    await vi.waitFor(() => expect(dock.className).not.toContain('is-tucked'));
-    // The site footer scrolls up to the dock: it steps aside.
-    site.getBoundingClientRect = rect(window.innerHeight - 60);
+    const dock = container.querySelector('.hp-mac-dock');
+    await vi.waitFor(() => expect(dock.style.bottom).toBe(`${(window.innerWidth < 1024 ? 74 : 20) + 50}px`));
+    expect(dock.style.visibility).toBe('');
+
+    // A footer that fills the screen leaves no room: hide, never sit on the header.
+    container.querySelector('[data-t="site"]').getBoundingClientRect = rect(60);
     window.dispatchEvent(new Event('scroll'));
-    await vi.waitFor(() => expect(dock.className).toContain('is-tucked'));
-    expect(dock.style.bottom).toBe('');
+    await vi.waitFor(() => expect(dock.style.visibility).toBe('hidden'));
   });
+
 
   it('steps aside while the guest types elsewhere on the page', () => {
     const { container } = render(

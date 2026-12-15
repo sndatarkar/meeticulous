@@ -827,6 +827,10 @@ const HostProfile = ({ tab = 'services', membershipPage = null } = {}) => {
     () => (seed && prerendered(`/memberships/space/${profileSlug}`)) || null,
   );
   const [tabsSettled, setTabsSettled] = useState(false);
+  // Products, courses and membership load separately. Show the section tabs once all
+  // three have answered, so they arrive together instead of popping in one by one.
+  // The bars keep their height meanwhile; a prerendered page already has its data.
+  const tabsHidden = !tabsSettled && !seed ? 'invisible' : '';
   const [tabFailed, setTabFailed] = useState({});
   const [testimonials, setTestimonials] = useState(
     () => (seed && prerendered(`/host/${profileSlug}/testimonials`)) || [],
@@ -1208,10 +1212,7 @@ const HostProfile = ({ tab = 'services', membershipPage = null } = {}) => {
           <EeStroke color={tc} label={`Loading ${profileSlug || 'profile'}`} />
         </div>
       ) : (
-        // Phones: the fixed section tab bar (below lg) covers the page's last
-        // ~64px, so reserve that room plus the home-indicator inset; otherwise the
-        // footer's copyright line sits behind the bar. No bar on membership pages.
-        <div ref={pageRef} className={`host-profile min-h-screen flex flex-col${membershipPage ? '' : ' pb-[var(--floating-safe-bottom)] lg:pb-0'}`}>
+        <div ref={pageRef} className="host-profile min-h-screen flex flex-col">
           {/* ══ Top Header — Desktop (lg+) & Mobile Native App Header (<lg) ══
               "Start Your Page — Free" CTA intentionally removed from header;
               acquisition lives in the bottom-right Ankur dock + brand Footer. */}
@@ -1296,7 +1297,7 @@ const HostProfile = ({ tab = 'services', membershipPage = null } = {}) => {
                     role="tab"
                     aria-selected={s.active}
                     onClick={s.onClick}
-                    className={`hp-header-tab ${s.active ? 'is-active' : ''}`}
+                    className={`hp-header-tab ${s.active ? 'is-active' : ''} ${tabsHidden}`}
                   >
                     {s.label}
                   </button>
@@ -1328,7 +1329,7 @@ const HostProfile = ({ tab = 'services', membershipPage = null } = {}) => {
                   type="button"
                   onClick={s.onClick}
                   aria-current={s.active ? 'true' : undefined}
-                  className={`hp-mobile-bottom-tab ${s.active ? 'is-active' : ''}`}
+                  className={`hp-mobile-bottom-tab ${s.active ? 'is-active' : ''} ${tabsHidden}`}
                 >
                   <Icon className="w-[21px] h-[21px]" strokeWidth={s.active ? 2.3 : 1.9} />
                   <span>{s.label}</span>
