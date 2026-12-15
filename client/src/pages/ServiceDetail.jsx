@@ -18,6 +18,7 @@ import { resolveServiceSeo, serviceGraphJsonLd, serviceSummary, SITE_URL } from 
 import { serviceFaqs } from '../utils/serviceFaqs';
 import { SlotPulse } from '../components/loaders/MeeticulousLoader';
 import { prerendered } from '../services/prerenderData';
+import { wallClockToIso } from '../utils/slotDeepLink';
 import '../styles/service-detail-upgrade.css';
 import {
   getInitials,
@@ -364,7 +365,7 @@ const HostTab = ({ vendor, totalServices = 0, totalBookings = 0, rating = 0, onB
             <div className={`sd-host-actions${vendor.bio ? '' : ' sd-host-actions--no-bio'}`}>
               {onBook && (
                 <button type="button" onClick={onBook} className="sd-host-btn-primary">
-                  <span>Schedule It</span>
+                  <span>Book now</span>
                   <MtArrowRightIcon size={14} />
                 </button>
               )}
@@ -434,7 +435,7 @@ const usePreviewSlots = (hostId, serviceId) => {
         try {
           const { data } = await getAvailableSlots(hostId, serviceId, dateStr);
           const slots = Array.isArray(data?.slots) ? data.slots : [];
-          if (slots.length) found.push({ date: d, slots: slots.slice(0, 2) });
+          if (slots.length) found.push({ date: d, dateStr, timezone: data?.timezone, slots: slots.slice(0, 2) });
         } catch { /* skip this day, keep scanning */ }
       }
       if (!cancelled) setDays(found);
@@ -742,7 +743,7 @@ const BookingCard = ({
                         </div>
                         <div className="sd-fee-line sd-fee-total">
                           <span>Total</span>
-                          <strong>₹{total.toFixed(2)}</strong>
+                          <strong>₹{total.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</strong>
                         </div>
                       </div>
                     </>
@@ -755,7 +756,7 @@ const BookingCard = ({
 
         {/* Primary CTA */}
         <button type="button" onClick={onBookNow} className="sd-book-cta">
-          <span>Schedule It</span>
+          <span>Book now</span>
           <MtArrowRightIcon size={15} />
         </button>
 
@@ -831,6 +832,11 @@ const MobileBookingScreen = ({
   const modeLabel = isOffline ? 'In-person' : 'Google Meet';
   const subtitle = [vendor?.name ? `with ${vendor.name}` : null, modeLabel].filter(Boolean).join(' · ');
   const firstOpenDay = Array.isArray(slotDays) && slotDays.length > 0 ? slotDays[0] : null;
+  const summary = serviceSummary(service).replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+  // A tapped time chip is selected (filled maroon), not a jump: the CTA then books it.
+  const [picked, setPicked] = useState(null);
+  const pickedIso = picked && firstOpenDay?.dateStr ? wallClockToIso(firstOpenDay.dateStr, picked, firstOpenDay.timezone) : null;
+  const bookPicked = () => (pickedIso ? onBookNow(pickedIso) : onBookNow());
 
   return (
     <section ref={sectionRef} className="lg:hidden sd-mobile-booking-section" aria-label="Booking summary">
@@ -864,6 +870,8 @@ const MobileBookingScreen = ({
           <div>
             <h2 className="sd-mobile-booking-title">{service.title}</h2>
             {subtitle && <p className="sd-mobile-booking-sub">{subtitle}</p>}
+            {/* Short description, clamped to 3 lines in CSS (full text stays in the DOM). */}
+            {summary && <p className="sd-mobile-booking-desc" data-testid="sd-mobile-booking-desc">{summary}</p>}
           </div>
 
           {/* Next open rose-blush slots preview */}
@@ -879,7 +887,13 @@ const MobileBookingScreen = ({
               </div>
               <div className="sd-slot-pills">
                 {firstOpenDay.slots.map((t) => (
-                  <button key={t} type="button" onClick={onBookNow} className="sd-slot-pill">
+                  <button
+                    key={t}
+                    type="button"
+                    onClick={() => setPicked((cur) => (cur === t ? null : t))}
+                    aria-pressed={picked === t}
+                    className={`sd-slot-pill${picked === t ? ' is-selected' : ''}`}
+                  >
                     {fmt12(t)}
                   </button>
                 ))}
@@ -887,17 +901,13 @@ const MobileBookingScreen = ({
             </div>
           ) : null}
 
-          {/* Clean inline price breakdown card */}
-          <div className="sd-mobile-price-box">
+          {/* Clean inline price breakdown card. A free service has nothing to break
+              down: the footer already says "Free", so the box is dropped. */}
+          {!isFree && <div className="sd-mobile-price-box">
             {priceOnRequest ? (
               <div className="sd-mobile-price-row">
                 <span>Session fee</span>
                 <strong>Price on request</strong>
-              </div>
-            ) : isFree ? (
-              <div className="sd-mobile-price-row">
-                <span>Session fee</span>
-                <strong>Free</strong>
               </div>
             ) : (
               <>
@@ -915,13 +925,13 @@ const MobileBookingScreen = ({
                   <span>Total</span>
                   <strong>
                     {platformFee > 0
-                      ? `₹${total.toFixed(2)}`
+                      ? `₹${total.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
                       : `₹${Number(service.price).toLocaleString('en-IN')}`}
                   </strong>
                 </div>
               </>
             )}
-          </div>
+          </div>}
 
           {/* 4 concise 1-line trust bullets */}
           <ul className="sd-mobile-trust-list">
@@ -979,13 +989,13 @@ const MobileBookingScreen = ({
               <>
                 <div className="sd-mobile-footer-amount">₹{Number(service.price).toLocaleString('en-IN')}</div>
                 <div className="sd-mobile-footer-sub">
-                  {bookingFee > 0 ? `Total ₹${total.toFixed(2)} incl. fee` : 'Total incl. fee'}
+                  {bookingFee > 0 ? `Total ₹${total.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} incl. fee` : 'Total incl. fee'}
                 </div>
               </>
             )}
           </div>
-          <button type="button" onClick={onBookNow} className="sd-mobile-footer-cta">
-            <span>Schedule It</span>
+          <button type="button" onClick={bookPicked} className="sd-mobile-footer-cta">
+            <span>{picked ? `Book ${fmt12(picked)}` : 'Book now'}</span>
             <MtArrowRightIcon size={15} />
           </button>
         </div>
@@ -1144,11 +1154,13 @@ export default function ServiceDetail() {
 
   const { service, vendor, totalServices, totalBookings, reviews, avgRating, ratingBreakdown, bookingFee, bookingFeeBreakdown, moreServices } = data;
 
-  const handleBookNow = () => {
-    // Navigate to /:profileSlug/booking/:serviceSlug
+  const handleBookNow = (slotIso) => {
+    // Navigate to /:profileSlug/booking/:serviceSlug — with ?slot=<UTC ISO> when the
+    // guest already picked a time chip (ServiceBooking pre-selects it, then re-checks).
     const pSlug = vendor?.username || profileSlug;
     if (pSlug && service?.slug) {
-      navigate(`/${pSlug}/booking/${service.slug}`);
+      const q = typeof slotIso === 'string' ? `?slot=${encodeURIComponent(slotIso)}` : '';
+      navigate(`/${pSlug}/booking/${service.slug}${q}`);
     }
   };
 
@@ -1261,22 +1273,22 @@ export default function ServiceDetail() {
 
         {/* ── ee thread — one per layout, bleeding off the bottom-right, behind content ── */}
         <img src="/brand/ds/02-ee/mt-ee-pink.svg" alt="" aria-hidden
-          className="absolute bottom-0 right-0 w-[320px] max-w-[55%] translate-x-6 translate-y-6 opacity-20"/>
+          className="absolute bottom-0 right-0 w-[320px] max-w-[55%] translate-x-6 translate-y-6 opacity-[0.12]"/>
       </div>
 
       {/* ── HERO + Content — single container so sidebar starts under h1 ── */}
       <div className="app-container sd-page-container pb-8 relative z-10">
         {/* Breadcrumb */}
-        <nav className="sd-breadcrumb text-xs text-white/50 font-medium" aria-label="Breadcrumb">
-          <Link to="/" className="hover:text-white transition-colors">home</Link>
+        <nav className="sd-breadcrumb text-xs text-blush font-medium" aria-label="Breadcrumb">
+          <Link to="/" className="text-blush hover:text-white transition-colors">home</Link>
           <span className="mx-1">/</span>
           {vendor?.username && (
             <>
-              <Link to={`/${vendor.username}`} className="hover:text-white transition-colors">{vendor.username}</Link>
+              <Link to={`/${vendor.username}`} className="text-blush hover:text-white transition-colors">{vendor.username}</Link>
               <span className="mx-1">/</span>
             </>
           )}
-          <span className="text-white/70 max-w-[120px] sm:max-w-[200px] truncate inline-block align-bottom">{service.slug || 'service'}</span>
+          <span className="text-white max-w-[120px] sm:max-w-[200px] truncate inline-block align-bottom">{service.slug || 'service'}</span>
         </nav>
 
         <div className="flex flex-col lg:flex-row gap-8">
@@ -1299,7 +1311,7 @@ export default function ServiceDetail() {
               {/* Short description — 90% width */}
               {/* Skipped when it only repeats the title (G-3). */}
               {serviceSummary({ title: service.title, short_description: service.short_description }) && (
-                <p className="text-base sm:text-lg text-white/80 mb-6 leading-relaxed" style={{ maxWidth: '90%' }}>{service.short_description}</p>
+                <p className="text-base sm:text-lg text-blush mb-6 leading-relaxed" style={{ maxWidth: '90%' }}>{service.short_description}</p>
               )}
 
               {/* Meta — clock | meet/in-person | hosted by — single horizontal line + Important Notes pill */}
@@ -1423,7 +1435,7 @@ export default function ServiceDetail() {
           ) : (
             <>
               <div className="flex items-baseline gap-1.5">
-                <span className="text-xl font-black text-gray-900 leading-none">₹{service.price}</span>
+                <span className="text-xl font-black text-gray-900 leading-none">₹{Number(service.price).toLocaleString('en-IN')}</span>
               </div>
               {bookingFee > 0 && (
                 <p className="text-[11px] text-gray-500 mt-0.5">+ ₹{bookingFee} Platform Fee (incl. GST)</p>
@@ -1437,7 +1449,7 @@ export default function ServiceDetail() {
           tabIndex={mobileBookingInView ? -1 : undefined}
           className="flex-shrink-0 inline-flex items-center gap-2 rounded-full bg-maroon px-6 py-3 text-sm font-bold text-white transition-colors hover:bg-maroon-dark"
         >
-          Schedule It
+          Book now
           <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
         </button>
       </div>

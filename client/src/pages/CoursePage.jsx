@@ -14,7 +14,7 @@ import { useServiceChrome } from "../context/ChromeContext";
 import toast from "react-hot-toast";
 import Seo from "../components/common/Seo";
 import Dialog from "../components/community/Dialog";
-import CourseBuyCard, { CourseMobileBar } from "../components/course/CourseBuyCard";
+import CourseBuyCard, { CourseMobileBar, courseRating } from "../components/course/CourseBuyCard";
 import CourseSections, { Avatar } from "../components/course/CourseSections";
 import { MtVerifiedIcon } from "../components/service/ServiceDetailLoopParts";
 import { SITE_URL, courseMeta, courseGraphJsonLd, coursePath, catalogRobots } from "../utils/seo";
@@ -166,6 +166,7 @@ const CoursePage = () => {
   const sections = catalogSections({ kind: "course", host, item: course });
   const updated = updatedMonth(course.updated_at);
   const learners = Number(course.purchase_count) || 0;
+  const rating = courseRating(course);
   const sub = subtitle(course.description);
   const shareUrl = `${typeof window !== "undefined" ? window.location.origin : SITE_URL}${path}`;
 
@@ -191,7 +192,7 @@ const CoursePage = () => {
 
   const card = (compact, end = false) => (
     <CourseBuyCard end={end} endMeta={end ? endMeta : null}
-      course={course} online={online} parts={parts} previewLesson={previewLesson}
+      course={course} online={online} parts={parts} rating={rating} previewLesson={previewLesson}
       onPreview={() => openPreview()} onEnroll={enroll} onWatch={showPlayer}
       content={content} isHost={!!user?.id && user.id === course.host_id} shareUrl={shareUrl} compact={compact} motionOK={motionOK}
     />
@@ -259,16 +260,18 @@ const CoursePage = () => {
               <span>{mode.strip}</span>
             </div>
             <p className="cd-strip-line">{mode.line}</p>
-            <div className="cd-strip-cell">
-              <strong>0.0/5</strong>
-              <span>No ratings yet</span>
-            </div>
+            {rating && (
+              <div className="cd-strip-cell">
+                <strong>{rating.avg.toFixed(1)}/5</strong>
+                <span>{rating.count.toLocaleString("en-IN")} ratings</span>
+              </div>
+            )}
             <div className="cd-strip-cell" data-testid="cd-learners">
               <Users size={20} aria-hidden="true" className="text-ink" />
               {learners >= 10 ? (
                 <><strong>{learners.toLocaleString("en-IN")}</strong> <span>learners</span></>
               ) : (
-                <strong>New</strong>
+                <span className="cd-strip-first">Be one of the first learners</span>
               )}
             </div>
           </div></div>
