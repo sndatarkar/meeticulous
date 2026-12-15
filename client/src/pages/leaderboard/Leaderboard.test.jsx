@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 
 const host = vi.hoisted(() => (i, name) => ({
@@ -11,7 +11,7 @@ const host = vi.hoisted(() => (i, name) => ({
 vi.mock('../../services/api', () => ({
   getLeaderboard: vi.fn().mockResolvedValue({ data: {
     period: '90d', profession: null, city: null, total: 4,
-    hosts: [host(1, 'Asha'), host(2, 'Ravi'), host(3, 'Meera'), host(4, 'Kabir')],
+    hosts: [host(1, 'Asha'), host(2, 'Ravi'), host(3, 'Meera'), { ...host(4, 'Kabir'), badges: [] }],
     filters: { professions: [], cities: [] }, updated_at: '2026-12-11T06:00:00Z',
   } }),
   getMyLeaderboardRank: vi.fn(),
@@ -22,17 +22,38 @@ vi.mock('../../components/common/Seo', () => ({ default: () => null }));
 import Leaderboard from './Leaderboard';
 
 describe('Leaderboard page', () => {
-  it('thin board: "Featured" heading; badges are named buttons that show their name on tap; no button inside a link', async () => {
+  it('thin board: "Featured" heading; card badges are named icons, never buttons inside a link', async () => {
     const { container } = render(<MemoryRouter><Leaderboard /></MemoryRouter>);
     expect(await screen.findByRole('heading', { level: 1, name: 'Featured professionals in India' })).toBeTruthy();
-    const badge = screen.getAllByRole('button', { name: 'Google connected' })[0];
-    expect(badge.getAttribute('aria-expanded')).toBe('false');
-    fireEvent.click(badge);
-    expect(badge.getAttribute('aria-expanded')).toBe('true');
-    expect(badge.nextElementSibling.className).toMatch(/is-open/);
-    expect(badge.nextElementSibling.textContent).toBe('Google connected');
+    expect(screen.getAllByRole('listitem', { name: 'Google connected' }).length).toBeGreaterThan(0);
     expect(container.querySelector('a button, a [role="button"]')).toBeNull();
-    // Every host still links to their profile.
     expect(screen.getByRole('link', { name: 'Kabir' }).getAttribute('href')).toBe('/h4');
+  });
+
+  it('tapping a podium card opens the profile sheet: full name, badge labels, View profile; Escape closes and restores focus', async () => {
+    render(<MemoryRouter><Leaderboard /></MemoryRouter>);
+    const opener = await screen.findByRole('link', { name: 'Asha' });
+    opener.focus();
+    fireEvent.click(opener);
+    const dialog = await screen.findByRole('dialog');
+    expect(dialog.getAttribute('aria-modal')).toBe('true');
+    expect(within(dialog).getByRole('heading', { name: 'Asha' })).toBeTruthy();
+    expect(within(dialog).getByText('#1')).toBeTruthy();
+    expect(within(dialog).getByText('Google connected')).toBeTruthy();
+    expect(within(dialog).getByText('Verified identity')).toBeTruthy();
+    expect(within(dialog).getByRole('link', { name: /View profile/ }).getAttribute('href')).toBe('/h1');
+    expect(document.activeElement).toBe(within(dialog).getByRole('button', { name: 'Close' }));
+    fireEvent.keyDown(dialog, { key: 'Escape' });
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    expect(document.activeElement).toBe(opener);
+  });
+
+  it('a host with no badges gets a sheet without a Badges section; the backdrop closes it', async () => {
+    const { container } = render(<MemoryRouter><Leaderboard /></MemoryRouter>);
+    fireEvent.click(await screen.findByRole('link', { name: 'Kabir' }));
+    const dialog = await screen.findByRole('dialog');
+    expect(within(dialog).queryByText('Badges')).toBeNull();
+    fireEvent.mouseDown(container.ownerDocument.querySelector('.lb-sheet-backdrop'));
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
   });
 });
