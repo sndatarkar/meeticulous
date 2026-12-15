@@ -634,6 +634,34 @@ const payCourseSale = async (purchase, paymentId) => {
     .catch((e) => securityLog('course_route_transfer_error', { purchase_id: purchase.id, reason: e.message }));
 };
 
+// What a course order must total, from the notes we wrote at order creation:
+// discounted price (v3.248) plus any platform fee. Shared by verify and webhook.
+const courseOrderTotals = (notes) => {
+  const paid = round2(Number(notes.course_price) - (Number(notes.discount_amount) || 0));
+  return {
+    paid,
+    expectedPaise: Math.round((paid + Number(notes.platform_fee) + Number(notes.platform_fee_gst || 0)) * 100),
+  };
+};
+
+// Webhook half of verifyCoursePayment, for a buyer whose browser died after paying.
+// `order` is fetched from Razorpay, so its notes are ours; payment.notes can be set
+// from the browser and are never read here. Returns { problem } when the capture must
+// not grant access and a retry cannot help; throws when a retry can.
+const captureCourseOrder = async ({ order, payment }) => {
+  const notes = order?.notes || {};
+  if (notes.kind !== 'course' || !notes.course_id) return { problem: 'The Razorpay order is not for a course' };
+  const { expectedPaise } = courseOrderTotals(notes);
+  if (Number(order.amount) !== expectedPaise || Number(payment.amount) !== expectedPaise) {
+    return { problem: `Amount mismatch: expected ${expectedPaise} paise, order ${order.amount}, payment ${payment.amount}` };
+  }
+  const { data: course, error } = await supabaseAdmin
+    .from('courses').select('id, host_id, title').eq('id', notes.course_id).maybeSingle();
+  if (error) throw new Error(`Course lookup failed: ${error.message}`);
+  if (!course) return { problem: `Course ${notes.course_id} no longer exists` };
+  return materializeCoursePurchase({ course, notes, orderId: order.id, paymentId: payment.id });
+};
+
 // ── POST /api/courses/verify ──────────────────────────────────
 const verifyCoursePayment = async (req, res) => {
   try {
@@ -657,11 +685,7 @@ const verifyCoursePayment = async (req, res) => {
     } catch (_) { return res.status(400).json({ message: 'Order not found.' }); }
 
     const notes = rzpOrder?.notes || {};
-    // Discounted amount from notes (v3.248), still checked against the Razorpay order amount.
-    const paid = round2(Number(notes.course_price) - (Number(notes.discount_amount) || 0));
-    const expectedPaise = Math.round(
-      (paid + Number(notes.platform_fee) + Number(notes.platform_fee_gst || 0)) * 100,
-    );
+    const { paid, expectedPaise } = courseOrderTotals(notes);
     if (String(notes.course_id) !== String(course_id) || Number(rzpOrder?.amount) !== expectedPaise) {
       securityLog('COURSE_PAYMENT_MISMATCH', { course_id, order_id: razorpay_order_id, ip: req.ip });
       return res.status(400).json({ message: 'Payment does not match this course.' });
@@ -764,5 +788,5 @@ module.exports = {
   enrollFreeCourse, getCourseBuyers, validateCourseCoupon,
   createCourse, getMyCourses, updateCourse, deleteCourse,
   getCoursePublic, getHostCoursesPublic, getCourseContent, getPurchasedCourses,
-  createCourseOrder, verifyCoursePayment, materializeCoursePurchase,
+  createCourseOrder, verifyCoursePayment, materializeCoursePurchase, captureCourseOrder,
 };
