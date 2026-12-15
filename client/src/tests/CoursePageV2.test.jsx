@@ -181,7 +181,7 @@ test('no element text contains an emoji', async () => {
   expect(document.body.textContent).not.toMatch(/\p{Extended_Pictographic}/u);
 });
 
-test('signed-in guest: the bottom bar hides once the inline mobile card is on screen', async () => {
+test('signed-in guest: the bottom bar hides once the inline card CTA is on screen', async () => {
   auth.user = { id: 'u1' };
   const observers = [];
   vi.stubGlobal('IntersectionObserver', class {
@@ -191,11 +191,30 @@ test('signed-in guest: the bottom bar hides once the inline mobile card is on sc
   });
   const { container } = renderAt(course());
   await ready();
-  const card = container.querySelector('.cd-mobile-card');
-  const obs = observers.find((o) => o.els.includes(card));
+  const cta = container.querySelector('.cd-mobile-card .cd-ctas');
+  const obs = observers.find((o) => o.els.includes(cta));
   expect(obs).toBeTruthy();
-  act(() => obs.cb([{ isIntersecting: true, target: card }]));
-  expect(container.querySelector('.sd-floating-bar').className).toMatch(/is-hidden/);
+  act(() => obs.cb([{ isIntersecting: true, target: cta }]));
+  expect(container.querySelector('.mt-buybar').className).toMatch(/is-hidden/);
+});
+
+test('bottom bar shows price + Enroll on first screen when the inline CTA is below the fold', async () => {
+  const observers = [];
+  vi.stubGlobal('IntersectionObserver', class {
+    constructor(cb) { this.cb = cb; this.els = []; observers.push(this); }
+    observe(el) { this.els.push(el); }
+    disconnect() {}
+  });
+  const { container } = renderAt(course());
+  await ready();
+  const obs = observers.find((o) => o.els.some((el) => el.closest?.('.cd-mobile-card')));
+  expect(obs).toBeTruthy();
+  act(() => obs.cb(obs.els.map((target) => ({ isIntersecting: false, target }))));
+  const bar = container.querySelector('.mt-buybar');
+  expect(bar.className).not.toMatch(/is-hidden/);
+  expect(bar.textContent).toMatch(/Pay once, rewatch any time/);
+  fireEvent.click(within(bar).getByRole('button', { name: 'Enroll now' }));
+  await waitFor(() => expect(screen.getByTestId('where').textContent).toBe('/jane/courses/ux-101/checkout'));
 });
 
 test('mobile end card: full buy card after the last section, Enroll links to checkout', async () => {
