@@ -560,13 +560,16 @@ async function markHalted(rzpSub) {
   const host = hosts && hosts[0];
   if (host) {
     const firstName = (host.name || '').split(' ')[0] || 'there';
+    // The plan's display name ("Pro"), not its slug ("premium").
+    let planName = host.plan || 'your plan';
+    try { planName = (await planService.getPlan(host.plan))?.name || planName; } catch (_) { /* keep the slug */ }
     await NotificationEngine.send({
       event: 'SUBSCRIPTION_HALTED',
       data: {
         email: host.email, name: host.name,
         recipientUserId: host.id,
         emailUser: { name: host.name, email: host.email },
-        emailData: { first_name: firstName, plan_name: host.plan || 'your plan' },
+        emailData: { first_name: firstName, plan_name: planName },
         inApp: {
           title: 'Renewal payment failed',
           body: 'Your plan is paused — update your payment method to keep it.',

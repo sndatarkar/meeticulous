@@ -57,6 +57,8 @@ const MARKETING_EVENTS = new Set([
   'GUEST_REVIEW_NUDGE', 'HOST_FIRST_REVIEW', 'HOST_FIRST_FIVE_STAR', 'HOST_PERFECT_MONTH',
   'HOST_BOOKING_STREAK', 'HOST_FIRST_REPEAT', 'GUEST_EXPLORER_5_HOSTS', 'GUEST_COMEBACK',
   'GUEST_REVIEW_LANDED',
+  // The weekly host summary: hosts can opt out (founder, 2026-12-15).
+  'WEEKLY_HOST_RECAP',
 ]);
 
 const isMarketing = (event) => MARKETING_EVENTS.has(event)
