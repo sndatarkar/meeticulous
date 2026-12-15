@@ -7,8 +7,8 @@
  *      branded footer with signature ee thread bleed and conditional unsubscribe.
  *
  *   2. System B — Transactional (renderTransactionalLayout)
- *      Crisp product-interface card (16px radius, 1px hairline border), 4px top
- *      functional accent bar, white header with wordmark left + status pill right,
+ *      Crisp product-interface card (16px radius, 1px hairline border), no
+ *      coloured line on top, white header with wordmark left + status pill right,
  *      tight scannable spacing, and quiet minimal transactional footer.
  */
 'use strict';

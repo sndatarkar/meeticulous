@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-12T11:39:54.645Z",
+  "generatedAt": "2026-12-15T15:48:24.172Z",
   "brand": "Meeticulous",
   "typography": "Poppins ONLY",
   "wcagContrast": {
@@ -91,7 +91,7 @@
       "fileName": "P0-02-verify-your-email.html",
       "standalonePath": "standalone/p0/P0-02-verify-your-email.html",
       "zipPath": "emails/p0/P0-02-verify-your-email.html",
-      "byteSize": 16123
+      "byteSize": 16013
     },
     {
       "id": "P0-03",
@@ -130,7 +130,7 @@
       "fileName": "P0-03-login-otp-verification-code.html",
       "standalonePath": "standalone/p0/P0-03-login-otp-verification-code.html",
       "zipPath": "emails/p0/P0-03-login-otp-verification-code.html",
-      "byteSize": 15408
+      "byteSize": 15298
     },
     {
       "id": "P0-04",
@@ -170,7 +170,7 @@
       "fileName": "P0-04-password-reset.html",
       "standalonePath": "standalone/p0/P0-04-password-reset.html",
       "zipPath": "emails/p0/P0-04-password-reset.html",
-      "byteSize": 17078
+      "byteSize": 16968
     },
     {
       "id": "P0-05",
@@ -343,7 +343,7 @@
       "fileName": "P0-08-first-booking-notification.html",
       "standalonePath": "standalone/p0/P0-08-first-booking-notification.html",
       "zipPath": "emails/p0/P0-08-first-booking-notification.html",
-      "byteSize": 20643
+      "byteSize": 20533
     },
     {
       "id": "P0-09",
@@ -394,7 +394,7 @@
       "fileName": "P0-09-appointment-booking-confirmation.html",
       "standalonePath": "standalone/p0/P0-09-appointment-booking-confirmation.html",
       "zipPath": "emails/p0/P0-09-appointment-booking-confirmation.html",
-      "byteSize": 20614
+      "byteSize": 20504
     },
     {
       "id": "P0-10",
@@ -445,7 +445,7 @@
       "fileName": "P0-10-appointment-reminder.html",
       "standalonePath": "standalone/p0/P0-10-appointment-reminder.html",
       "zipPath": "emails/p0/P0-10-appointment-reminder.html",
-      "byteSize": 20324
+      "byteSize": 20214
     },
     {
       "id": "P0-11",
@@ -500,7 +500,7 @@
       "fileName": "P0-11-appointment-rescheduled.html",
       "standalonePath": "standalone/p0/P0-11-appointment-rescheduled.html",
       "zipPath": "emails/p0/P0-11-appointment-rescheduled.html",
-      "byteSize": 22033
+      "byteSize": 21923
     },
     {
       "id": "P0-12",
@@ -551,7 +551,7 @@
       "fileName": "P0-12-appointment-cancelled.html",
       "standalonePath": "standalone/p0/P0-12-appointment-cancelled.html",
       "zipPath": "emails/p0/P0-12-appointment-cancelled.html",
-      "byteSize": 19223
+      "byteSize": 19113
     },
     {
       "id": "P0-13",
@@ -598,7 +598,7 @@
       "fileName": "P0-13-payment-confirmation.html",
       "standalonePath": "standalone/p0/P0-13-payment-confirmation.html",
       "zipPath": "emails/p0/P0-13-payment-confirmation.html",
-      "byteSize": 19339
+      "byteSize": 19229
     },
     {
       "id": "P0-14",
@@ -645,7 +645,7 @@
       "fileName": "P0-14-payment-failed-action-required.html",
       "standalonePath": "standalone/p0/P0-14-payment-failed-action-required.html",
       "zipPath": "emails/p0/P0-14-payment-failed-action-required.html",
-      "byteSize": 18792
+      "byteSize": 18682
     },
     {
       "id": "P0-15",
@@ -695,7 +695,7 @@
       "fileName": "P0-15-critical-appointment-or-delivery-failure.html",
       "standalonePath": "standalone/p0/P0-15-critical-appointment-or-delivery-failure.html",
       "zipPath": "emails/p0/P0-15-critical-appointment-or-delivery-failure.html",
-      "byteSize": 20240
+      "byteSize": 20130
     },
     {
       "id": "P1-01",
@@ -1920,7 +1920,7 @@
       "fileName": "P2-16-your-plan-has-been-updated.html",
       "standalonePath": "standalone/p2/P2-16-your-plan-has-been-updated.html",
       "zipPath": "emails/p2/P2-16-your-plan-has-been-updated.html",
-      "byteSize": 17700
+      "byteSize": 17590
     },
     {
       "id": "P2-17",
@@ -1963,7 +1963,7 @@
       "fileName": "P2-17-your-subscription-needs-attention.html",
       "standalonePath": "standalone/p2/P2-17-your-subscription-needs-attention.html",
       "zipPath": "emails/p2/P2-17-your-subscription-needs-attention.html",
-      "byteSize": 18098
+      "byteSize": 17988
     },
     {
       "id": "P2-18",

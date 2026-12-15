@@ -93,7 +93,7 @@ function renderComponentShowcase({ assetBase } = {}) {
     },
     {
       name: 'EmailHeader (System B — Transactional)',
-      responsibility: 'Crisp white product-interface header with 4px functional status bar and pill.',
+      responsibility: 'Crisp white product-interface header with a status pill. No coloured line on top.',
       html: wrapComponentPreview(
         components.EmailHeader({ variant: 'transactional', status: 'confirmed', statusLabel: 'Confirmed', assetBase }),
         { isTableRow: true }

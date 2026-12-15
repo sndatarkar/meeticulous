@@ -9,7 +9,6 @@
 
 const fs = require('fs');
 const path = require('path');
-const { execFileSync } = require('child_process');
 
 const {
   P0_TEMPLATES,
@@ -26,7 +25,6 @@ const ROOT = path.resolve(__dirname, '../../..');
 const P0_DIR = path.resolve(__dirname, '../../services/email/p0');
 const CLIENT_PUBLIC = path.join(ROOT, 'client/public');
 const SYS_DIR = path.join(ROOT, 'meeticulous-email-system');
-const ZIP_PATH = path.join(ROOT, 'artifacts/meeticulous-complete-email-library.zip');
 const HEX_RE = /(?<=[:'"=\s`])#(?:[0-9a-f]{6}|[0-9a-f]{3})\b/gi;
 const EMOJI_RE = /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B50}\u{2B55}]/u;
 
@@ -122,7 +120,9 @@ describe('Complete Email System — per-template rendering & quality guard (51 e
       } else {
         expect(html).not.toContain('mt-ee-thread-rose-bleed.png');
         expect(html).not.toMatch(/>Unsubscribe</);
-        expect(html).toContain('height:4px;line-height:4px');
+        // Founder, 2026-12-15: no coloured line on top; the status label carries the status.
+        expect(html).not.toContain('height:4px;line-height:4px');
+        expect(html.indexOf('mt-wordmark-full-color')).toBeLessThan(html.indexOf('border-radius:999px'));
       }
     }
   );
@@ -183,7 +183,8 @@ describe('Complete Email System — per-template rendering & quality guard (51 e
   });
 });
 
-describe('Standalone HTML Export, Catalogue & Downloadable ZIP Verification', () => {
+// The ZIP is a build product, not committed, and its check needed Windows PowerShell.
+describe('Standalone HTML export and catalogue', () => {
   test('manifest, catalogue, reports, and all 51 self-contained HTML files exist in repo', () => {
     const manifestPath = path.join(SYS_DIR, 'manifest/email-manifest.json');
     expect(fs.existsSync(manifestPath)).toBe(true);
@@ -209,41 +210,5 @@ describe('Standalone HTML Export, Catalogue & Downloadable ZIP Verification', ()
       expect(html).not.toMatch(/src="\/images\/|src="\.\.\//);
       expect(html).not.toMatch(/<script\b/i);
     }
-  });
-
-  test('artifacts/meeticulous-complete-email-library.zip exists, opens cleanly, and holds all 51 emails', () => {
-    expect(fs.existsSync(ZIP_PATH)).toBe(true);
-    const stat = fs.statSync(ZIP_PATH);
-    expect(stat.size).toBeGreaterThan(50 * 1024);
-
-    // Programmatically open ZIP via .NET System.IO.Compression.ZipFile and list entries
-    const output = execFileSync(
-      'powershell.exe',
-      [
-        '-NoProfile',
-        '-Command',
-        `Add-Type -AssemblyName System.IO.Compression.FileSystem; ` +
-          `$z = [System.IO.Compression.ZipFile]::OpenRead('${ZIP_PATH}'); ` +
-          `$z.Entries | ForEach-Object { $_.FullName }; $z.Dispose()`,
-      ],
-      { encoding: 'utf8' }
-    );
-    const entries = output
-      .split(/\r?\n/)
-      .map((s) => s.trim().replace(/\\/g, '/'))
-      .filter(Boolean);
-
-    const p0Html = entries.filter((e) => /\/emails\/p0\/.*\.html$/i.test(e));
-    const p1Html = entries.filter((e) => /\/emails\/p1\/.*\.html$/i.test(e));
-    const p2Html = entries.filter((e) => /\/emails\/p2\/.*\.html$/i.test(e));
-
-    expect(p0Html).toHaveLength(15);
-    expect(p1Html).toHaveLength(14);
-    expect(p2Html).toHaveLength(22);
-    expect(entries.some((e) => /\/index\.html$/i.test(e))).toBe(true);
-    expect(entries.some((e) => /\/README\.md$/i.test(e))).toBe(true);
-    expect(entries.some((e) => /\/email-manifest\.json$/i.test(e))).toBe(true);
-    expect(entries.some((e) => /\/reports\/accessibility-audit\.md$/i.test(e))).toBe(true);
-    expect(entries.some((e) => /node_modules|\.env/i.test(e))).toBe(false);
   });
 });
