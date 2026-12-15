@@ -30,13 +30,6 @@ const h       = (t) => `<h1 class="mt-h mt-h1" style="margin:0;font-family:${F.d
 const note    = (t) => `<p class="mt-fg2" style="margin:20px 0 0;font:400 13px/1.6 ${F.body};color:${T.fg2};">${t}</p>`;
 // Fee disclosure under every Pro price claim (canonical-pricing brief, 2026-12-08).
 const UPGRADE_DISCLOSURE = "Payment gateway charges and TDS/TCS apply on both plans and show separately on every payout. Your guests' ₹10 Platform Fee (GST included, appointments of ₹300 or more) is the same on both plans.";
-const ref     = (t) => `<p class="mt-fg2" style="margin:0 0 10px;font:600 13px/1.4 ${F.body};color:${T.fg2};">${t}</p>`;
-// Numbered setup step (host welcome checklist): the open-slot tile, then title + line.
-const step    = (n, title, sub) => `<tr><td width="44" valign="top" style="padding:0 0 12px;"><div style="width:36px;height:36px;border-radius:${R.radiusMd};background:${T.bgBlush};text-align:center;font:600 15px/36px ${F.body};color:${T.fgBrand};">${n}</div></td><td valign="top" style="padding:4px 0 12px 12px;"><div class="mt-fg1" style="font:600 15px/1.4 ${F.body};color:${T.fg1};">${title}</div><div class="mt-fg2" style="font:400 14px/1.5 ${F.body};color:${T.fg2};">${sub}</div></td></tr>`;
-const steps   = (...rows) => `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:20px 0 0;">${rows.join('')}</table>`;
-// Secondary action (e.g. add-to-calendar) beside the one maroon CTA the layout owns.
-const pillLink = (url, label) => `<div style="margin:16px 0 0;">${C.pill(label, url, 'secondary')}</div>`;
-const linkStyle = `color:${T.fgBrand};font-weight:600;text-decoration:none`;
 const mutedLink = `color:${T.fg2};`;
 
 // ── New design families (2026-12) ─────────────────────────────────────────────
@@ -49,6 +42,21 @@ const bookingCard = ({ role, name, status = 'confirmed' }) => D.EmailBookingCard
   dayOfWeek: '{{day_of_week}}', dayNumber: '{{day_number}}', monthLabel: '{{month_label}}',
   dateLabel: '{{booking_date}}', timeLabel: '{{booking_time}}', timezone: '{{booking_tz}}{{#duration}} ({{duration}}){{/duration}}',
   location: '{{venue}}', meetingUrl: '{{meeting_url}}', bookingRef: '{{booking_ref}}',
+});
+const hero = (headline, subtext) => D.EmailHero({ variant: 'transactional', headline, subtext });
+// Lifecycle family. With a tag: wordmark header + tag. Without: the signature ee header.
+const CTA = '<!--cta-->';
+const life = (tag = '', icon = '') => design(tag ? { family: 'lifecycle', style: 'wordmark', tag, icon } : { family: 'lifecycle' });
+const top = (headline, subtext) => D.EmailHero({ headline, subtext });
+const mascot = (preset, alt, eyebrow, caption) => D.EmailIllustration({ preset, alt, eyebrow, caption });
+const para = (text) => D.EmailParagraph(text);
+const small = (text) => D.EmailParagraph(text, { muted: true, size: 13 });
+const weekRow = (earned) => D.EmailMetricRow({ items: [
+  earned, { label: 'Booked', value: '{{bookings_count}}', sub: 'This week' }, { label: 'Coming up', value: '{{upcoming_count}}', sub: 'Next 7 days' },
+] });
+const GST_INVOICE = { label: 'View GST invoice', key: 'invoice_url' }; // no invoice_url → no button
+const planReceipt = (statusLabel) => D.EmailPaymentSummary({
+  amount: '{{amount_charged}}', status: 'paid', statusLabel, rows: [['Plan', '{{plan_name}}'], ['Next renewal', '{{expiry_date}}']],
 });
 const timeChange = `{{#previous_time}}${D.EmailRescheduleDiff({ previousTime: '{{previous_time}}', newTime: '{{booking_date}} at {{booking_time}} {{booking_tz}}' })}{{/previous_time}}`;
 
@@ -233,46 +241,44 @@ const TEMPLATES = [
 
   // ── Booking — Completed ─────────────────────────────────────────────────────
 
-  (() => { const t = themeForCategory('Session Complete'); return {
+  {
     event_key: 'BOOKING_COMPLETED_CUSTOMER', sender_key: 'bookings', audience: 'all', category: 'Booking',
-    name: 'Booking Completed — Customer', subject: 'Thanks for booking with {{vendor_name}}',
+    name: 'Booking Completed — Customer', subject: 'Thank you for booking with {{vendor_name}}',
     preview_text: 'How was your session with {{vendor_name}}?',
     email_category: 'Session Complete',
-    email_reason: 'You are receiving this email because your session was marked as complete.',
+    email_reason: 'You received this email because your session was marked as complete.',
     html_content:
-      h('Thanks, {{first_name}}!') +
-      lead('We hope your session with {{vendor_name}} went well.') +
-      C.infoCard(t, [['Service', '{{service_name}}'], ['When', '{{booking_date}} at {{booking_time}}']]) +
-      lead("We'd love your feedback — share a quick review of your session with {{vendor_name}}."),
+      life('Thank you', 'message-circle') + top('Hope your session went well, {{first_name}}.', 'Thank you for booking with {{vendor_name}}. A quick review helps them, and helps the next guest decide.') +
+      D.EmailDetails([['Service', '{{service_name}}'], ['Host', '{{vendor_name}}'], ['When', '{{booking_date}} at {{booking_time}}']]) +
+      CTA + small('Did something feel off? Reply to this email and we will take a look.'),
     cta_label: 'Leave a review', cta_url: '{{review_url}}',
-  }; })(),
+  },
 
-  (() => { const t = themeForCategory('Session Complete'); return {
+  {
     event_key: 'BOOKING_COMPLETED_VENDOR', sender_key: 'bookings', audience: 'all', category: 'Booking',
     name: 'Booking Completed — Vendor', subject: 'Session with {{user_name}} marked complete',
     preview_text: 'Your session with {{user_name}} is complete.',
     email_category: 'Session Complete',
-    email_reason: 'You are receiving this email because a session was marked complete on your account.',
+    email_reason: 'You received this email because a session was marked complete on your account.',
     html_content:
-      h('Session completed') +
-      lead('Your session has been marked complete:') +
-      C.infoCard(t, [['Client', '{{user_name}}'], ['Service', '{{service_name}}'], ['When', '{{booking_date}} at {{booking_time}}']]),
-    cta_label: 'View earnings', cta_url: '{{dashboard_url}}',
-  }; })(),
+      life('Session complete', 'calendar-plus') + top('That is another session done.', 'Your session with {{user_name}} has been marked complete.') +
+      D.EmailDetails([['Guest', '{{user_name}}'], ['Service', '{{service_name}}'], ['When', '{{booking_date}} at {{booking_time}}']]) +
+      mascot('pal-happy', 'Pal, a Meeticulous mascot, smiling', 'Good time to share', 'Keep your booking link handy for when they want the next one.'),
+    cta_label: 'View earnings', cta_url: '{{dashboard_url}}/payments/transactions',
+  },
 
-  (() => { const t = themeForCategory('Session Complete'); return {
+  {
     event_key: 'REBOOK_NUDGE_CUSTOMER', audience: 'all', category: 'Marketing', sender_key: 'news',
     name: 'Rebook Nudge — Customer', subject: 'Ready for another session with {{vendor_name}}?',
-    preview_text: 'Book {{vendor_name}} again in a tap.',
+    preview_text: 'Pick a new time with {{vendor_name}} in a tap.',
     email_category: 'Session Complete',
-    email_reason: 'You are receiving this because you recently booked a session on Meeticulous.',
+    email_reason: 'You received this because you recently booked a session on Meeticulous.',
     html_content:
-      h('Hi {{first_name}},') +
-      lead('Hope your session with {{vendor_name}} went well. Ready for another?') +
-      C.infoCard(t, [['Last service', '{{service_name}}']]) +
-      lead('Booking your next session takes just a tap.'),
+      life() + top('Ready for another session, {{first_name}}?', 'Hope your session with {{vendor_name}} went well. When you want the next one, their open times are a tap away.') +
+      D.EmailDetails([['Last session', '{{service_name}}'], ['Host', '{{vendor_name}}']]) +
+      mascot('pal-happy', 'Pal, a Meeticulous mascot, smiling', 'Same simple booking', 'Pick a time, confirm, and we take care of the reminders.'),
     cta_label: 'Book again', cta_url: '{{profile_url}}',
-  }; })(),
+  },
 
   // ── Booking — Rescheduled ───────────────────────────────────────────────────
 
@@ -308,567 +314,629 @@ const TEMPLATES = [
 
   // ── Profile ─────────────────────────────────────────────────────────────────
 
-  (() => { const t = themeForCategory('Onboarding'); return {
+  {
     event_key: 'PROFILE_COMPLETION_REMINDER', audience: 'all', category: 'Profile', sender_key: 'tithi',
     name: 'Profile Completion Reminder', subject: 'Your page is one step from live',
-    preview_text: 'Your page is claimed — finish it and start taking bookings.',
+    preview_text: 'Your page is claimed. Finish it and start taking bookings.',
     email_category: 'Onboarding',
-    email_reason: 'You are receiving this email because your Meeticulous profile is incomplete.',
+    email_reason: 'You received this email because your Meeticulous profile is incomplete.',
     html_content:
-      h('One step from live, {{first_name}}') +
-      lead("You claimed <strong>meeticulous.com/{{slug}}</strong> but haven't published yet. It's saved and waiting — the last step takes two minutes.") +
-      C.banner(t, { title: 'Finish & publish', sub: 'Then your link works and people can book you.' }),
+      life('Setup reminder', 'clock') + top('You are one step from live, {{first_name}}.', "You claimed meeticulous.com/{{slug}} but haven't published it yet. It's saved and waiting, and the last step takes two minutes.") +
+      mascot('pal-curious', 'Pal, a Meeticulous mascot, peeking in', 'One step left', 'Finish and publish. Then your link works and people can book you.') +
+      CTA + small('Stuck on something? Reply to this email and we will help you set it up.'),
     cta_label: 'Publish my page', cta_url: '{{dashboard_url}}',
-  }; })(),
+  },
 
-  (() => { const t = themeForCategory('Account Update'); return {
+  {
     event_key: 'PROFILE_VERIFIED', sender_key: 'account', audience: 'all', category: 'Profile',
     name: 'Verification Approved', subject: "You're verified on Meeticulous",
     preview_text: 'Your verification was approved.',
-    email_category: 'Account Update',
-    email_reason: 'You are receiving this email because your account verification status was updated.',
+    email_category: 'Onboarding',
+    email_reason: 'You received this email because your account verification status was updated.',
     html_content:
-      h("You're verified, {{first_name}}!") +
-      lead('A verified badge now appears on your public profile.') +
-      C.banner(t, { title: 'Verified', sub: 'Status: {{verification_status}}' }),
-    cta_label: 'View profile', cta_url: '{{profile_url}}',
-  }; })(),
+      design({ family: 'transactional', status: 'confirmed', label: 'Verified' }) +
+      hero('You are verified, {{first_name}}.', 'A verified badge now appears on your public page, so guests know it is really you.') +
+      D.EmailDetails([['Verification', '{{verification_status}}']]),
+    cta_label: 'View my page', cta_url: '{{profile_url}}',
+  },
 
-  (() => { const t = themeForCategory('Account Update'); return {
+  {
     event_key: 'PROFILE_REJECTED', sender_key: 'account', audience: 'all', category: 'Profile',
     name: 'Verification Rejected', subject: 'Update needed on your verification',
     preview_text: 'Your verification needs another look.',
-    email_category: 'Account Update',
-    email_reason: 'You are receiving this email because action is required on your account verification.',
+    email_category: 'Action Needed',
+    email_reason: 'You received this email because your account verification needs your attention.',
     html_content:
-      h('Your verification needs attention') +
-      lead("We couldn't approve your verification this time. Review the requirements and resubmit.") +
-      C.banner(t, { title: 'Needs attention', sub: 'Status: {{verification_status}}' }) +
-      note('Questions? Email {{support_email}}.'),
-    cta_label: 'Review & resubmit', cta_url: '{{dashboard_url}}',
-  }; })(),
+      design({ family: 'transactional', status: 'pending' }) +
+      hero('Your verification needs another look', 'We could not approve your verification this time. Check the requirements and send it again.') +
+      D.EmailDetails([['Verification', '{{verification_status}}']]) +
+      D.EmailNotice({ title: 'Need a hand?', body: 'Write to {{support_email}} and we will help you through it.' }),
+    cta_label: 'Review and resubmit', cta_url: '{{dashboard_url}}',
+  },
 
-  (() => { const t = themeForCategory('Account Update'); return {
+  {
     event_key: 'KYC_APPROVED', sender_key: 'account', audience: 'vendor', category: 'Profile',
-    name: 'KYC Approved', subject: 'Your KYC is verified — payouts unlocked',
-    preview_text: 'Your identity verification was approved.',
-    email_category: 'Account Update',
-    email_reason: 'You are receiving this email because your KYC verification status was updated.',
+    name: 'KYC Approved', subject: 'Your KYC is approved and payouts are unlocked',
+    preview_text: 'Your identity check was approved. Payouts are unlocked.',
+    email_category: 'Onboarding',
+    email_reason: 'You received this email because your KYC verification status was updated.',
     html_content:
-      C.heroImage('kyc-approved', 'Verified — payouts unlocked') +
-      h("You're verified, {{first_name}}!") +
-      lead('Your identity verification was approved. You can now request payouts from your dashboard.') +
-      C.banner(t, { title: 'Verified', sub: 'Payouts are now unlocked' }),
-    cta_label: 'Go to payouts', cta_url: '{{dashboard_url}}',
-  }; })(),
+      design({ family: 'transactional', status: 'confirmed', label: 'KYC approved' }) +
+      hero('You are verified, {{first_name}}.', 'Your identity check was approved, and payouts are now unlocked. You can follow every payout from your dashboard.') +
+      D.EmailDetails([['KYC', 'Approved'], ['Payouts', 'Unlocked']]),
+    cta_label: 'Go to payouts', cta_url: '{{dashboard_url}}/payments/payouts',
+  },
 
-  (() => { const t = themeForCategory('Account Update'); return {
+  {
     event_key: 'KYC_REJECTED', sender_key: 'account', audience: 'vendor', category: 'Profile',
     name: 'KYC Rejected', subject: 'Action needed on your KYC verification',
-    preview_text: 'Your KYC needs another look.',
-    email_category: 'Account Update',
-    email_reason: 'You are receiving this email because action is required on your KYC verification.',
+    preview_text: 'See what to fix, then send it again.',
+    email_category: 'Action Needed',
+    email_reason: 'You received this email because your KYC verification needs your attention.',
     html_content:
-      h('Your KYC needs attention') +
-      lead("We couldn't approve your KYC this time. Review the reason below and resubmit.") +
-      C.banner(t, { title: 'Needs attention', sub: '{{review_note}}' }) +
-      note('Questions? Email {{support_email}}.'),
-    cta_label: 'Review & resubmit', cta_url: '{{dashboard_url}}',
-  }; })(),
+      design({ family: 'transactional', status: 'pending' }) +
+      hero('Your KYC needs another look', 'We could not approve your KYC this time. Here is what to fix before you send it again.') +
+      D.EmailNotice({ tone: 'warning', title: 'What to fix', body: '{{review_note}}' }) +
+      '<!--cta-->' +
+      D.EmailParagraph('Questions? Write to {{support_email}}.', { muted: true, size: 13 }),
+    cta_label: 'Review and resubmit', cta_url: '{{dashboard_url}}/kyc',
+  },
 
   // ── Badge ────────────────────────────────────────────────────────────────────
 
-  (() => { const t = themeForCategory('Achievement Unlocked'); return {
+  {
     event_key: 'BADGE_UNLOCKED', audience: 'all', category: 'Badge', sender_key: 'news',
     name: 'Badge Unlocked', subject: 'You earned the {{badge_name}} badge',
     preview_text: 'A new badge just landed on your profile.',
     email_category: 'Achievement Unlocked',
-    email_reason: 'You are receiving this email because you earned a new achievement on Meeticulous.',
+    email_reason: 'You received this email because you earned a new achievement on Meeticulous.',
     html_content:
-      C.heroImage('badge-unlocked', 'A new badge') +
-      h('You earned the {{badge_name}} badge, {{first_name}}!') +
-      lead('{{badge_description}}'),
+      life('New badge', 'gift') + top('You earned the {{badge_name}} badge, {{first_name}}!', '{{badge_description}}') +
+      mascot('ankur-pal-celebrate', 'Ankur and Pal, Meeticulous mascots, cheering', 'Nicely done', 'It just landed on your profile.'),
     cta_label: 'See my badges', cta_url: '{{profile_url}}/badges',
-  }; })(),
+  },
 
   // Needs Improvement went public on the host's page (badgeNotify). Transactional:
   // a host must never learn this from a guest. Clears on its own (badge rules
   // only look at the last 10 reviews and 90 days of cancellations).
-  (() => { const t = themeForCategory('Account Update'); return {
+  {
     event_key: 'BADGE_NEEDS_IMPROVEMENT', sender_key: 'account', audience: 'vendor', category: 'Badge',
     name: 'Needs Improvement Badge', subject: 'A Needs Improvement badge is on your Meeticulous page',
     preview_text: 'It clears on its own as your reviews and cancellations improve.',
     email_category: 'Account Update',
-    email_reason: 'You are receiving this email because a badge on your public Meeticulous page changed.',
+    email_reason: 'You received this email because a badge on your public Meeticulous page changed.',
     html_content:
-      h('A Needs Improvement badge is on your page, {{first_name}}') +
-      lead('Your recent guest reviews or cancellations crossed our line, so guests now see a Needs Improvement badge on your page.') +
-      C.banner(t, { title: 'It is not permanent', sub: 'It only looks at your last 10 reviews and the last 90 days of cancellations, so it clears on its own as things improve.' }) +
-      note('Your dashboard shows exactly what triggered it and what clears it.'),
+      life('Your page', 'users') + top('A Needs Improvement badge is on your page, {{first_name}}', 'Your recent guest reviews or cancellations crossed our line, so guests now see a Needs Improvement badge on your page.') +
+      D.EmailNotice({ title: 'It is not permanent', body: 'It only looks at your last 10 reviews and the last 90 days of cancellations, so it clears on its own as things improve.' }) +
+      CTA + mascot('pal-curious', 'Pal, a Meeticulous mascot, peeking in', 'Where to start', 'Your dashboard shows exactly what triggered it and what clears it.'),
     cta_label: 'See what to fix', cta_url: '{{dashboard_url}}/grow/badges',
-  }; })(),
+  },
 
   // ── Milestones ───────────────────────────────────────────────────────────────
 
-  (() => { const t = themeForCategory('Achievement Unlocked'); return {
-    event_key: 'MILESTONE_FIRST_BOOKING', audience: 'all', category: 'Badge', sender_key: 'shubham',
-    name: 'Milestone — First Booking', subject: 'Your first booking on Meeticulous!',
-    preview_text: 'A note from Shubham — and the Pro reminders are on us for 60 days.',
-    email_category: 'Achievement Unlocked',
-    email_reason: 'You are receiving this email because you reached a booking milestone on Meeticulous.',
+  {
     // Consolidated with PRO_TASTE_STARTED: one email on first booking, not two.
     // PRO_TASTE_STARTED now sends the in-app bell only — the Pro Taste gift is
     // announced here, in Shubham's voice. ENDING and ENDED keep their own emails.
+    event_key: 'MILESTONE_FIRST_BOOKING', audience: 'all', category: 'Badge', sender_key: 'shubham',
+    name: 'Milestone — First Booking', subject: 'Your first booking on Meeticulous!',
+    preview_text: 'A note from Shubham, and Pro reminders are on us for 60 days.',
+    email_category: 'Achievement Unlocked',
+    email_reason: 'You received this email because you reached a booking milestone on Meeticulous.',
     html_content:
-      C.heroImage('milestone-1', 'First booking') +
-      h('Your first booking is in, {{first_name}}') +
-      lead("This is the start of something. Someone found you on Meeticulous, and they chose you. That matters.") +
-      lead('From today, for the next <strong>60 days</strong>, your guests get WhatsApp reminders and you both get reschedule alerts — that is Pro, on us. After that they switch to email unless you go Pro.') +
-      lead("Nothing to do right now. Go run the booking. Hit reply any time — I read these."),
-    cta_label: 'See my bookings', cta_url: '{{dashboard_url}}',
-  }; })(),
+      life() + top('Your first booking is in, {{first_name}}', 'This is the start of something. Someone found you on Meeticulous, and they chose you. That matters.') +
+      mascot('ankur-pal-celebrate', 'Ankur and Pal, Meeticulous mascots, cheering', 'On us for 60 days', 'From today your guests get WhatsApp reminders and you both get reschedule alerts. That is Pro, on us.') +
+      para('After that they switch to email unless you go Pro.') + CTA +
+      para('Nothing to do right now. Go run the booking. Hit reply any time, I read these.') + C.signOff('Shubham', 'Founder, Meeticulous'),
+    cta_label: 'See my bookings', cta_url: '{{dashboard_url}}/bookings',
+  },
 
-  (() => { const t = themeForCategory('Achievement Unlocked'); return {
+  {
     event_key: 'MILESTONE_10_BOOKINGS', audience: 'all', category: 'Badge', sender_key: 'news',
     name: 'Milestone — 10 Bookings', subject: '10 bookings and counting!',
     preview_text: "You've reached {{milestone_value}} bookings.",
     email_category: 'Achievement Unlocked',
-    email_reason: 'You are receiving this email because you reached a booking milestone on Meeticulous.',
+    email_reason: 'You received this email because you reached a booking milestone on Meeticulous.',
     html_content:
-      C.heroImage('milestone-10', '10 bookings') +
-      h('10 bookings, {{first_name}}!') +
-      lead('Momentum is building.'),
+      life() + top('10 bookings, {{first_name}}!', 'Momentum is building.') +
+      D.EmailMetricRow({ items: [{ label: 'Bookings on Meeticulous', value: '{{milestone_value}}' }] }) +
+      para('Keep your link handy wherever new clients find you.'),
     cta_label: 'View dashboard', cta_url: '{{dashboard_url}}',
-  }; })(),
+  },
 
-  (() => { const t = themeForCategory('Achievement Unlocked'); return {
+  {
     event_key: 'MILESTONE_50_BOOKINGS', audience: 'all', category: 'Badge', sender_key: 'news',
-    name: 'Milestone — 50 Bookings', subject: "50 bookings — you're on a roll",
+    name: 'Milestone — 50 Bookings', subject: '50 bookings. You are on a roll',
     preview_text: "You've reached {{milestone_value}} bookings.",
     email_category: 'Achievement Unlocked',
-    email_reason: 'You are receiving this email because you reached a booking milestone on Meeticulous.',
+    email_reason: 'You received this email because you reached a booking milestone on Meeticulous.',
     html_content:
-      C.heroImage('milestone-50', '50 bookings') +
-      h('50 bookings!') +
-      lead('Your clients clearly love working with you.'),
+      life() + top('50 bookings, {{first_name}}!', 'Your clients clearly love working with you.') +
+      D.EmailMetricRow({ items: [{ label: 'Bookings on Meeticulous', value: '{{milestone_value}}' }] }) +
+      mascot('ankur-pal-celebrate', 'Ankur and Pal, Meeticulous mascots, cheering', 'On a roll', 'Halfway to a hundred.'),
     cta_label: 'View dashboard', cta_url: '{{dashboard_url}}',
-  }; })(),
+  },
 
-  (() => { const t = themeForCategory('Achievement Unlocked'); return {
+  {
     event_key: 'MILESTONE_100_BOOKINGS', audience: 'all', category: 'Badge', sender_key: 'news',
-    name: 'Milestone — 100 Bookings', subject: '100 bookings — incredible!',
+    name: 'Milestone — 100 Bookings', subject: '100 bookings, {{first_name}}!',
     preview_text: "You've reached {{milestone_value}} bookings.",
     email_category: 'Achievement Unlocked',
-    email_reason: 'You are receiving this email because you reached a booking milestone on Meeticulous.',
+    email_reason: 'You received this email because you reached a booking milestone on Meeticulous.',
     html_content:
-      C.heroImage('milestone-100', '100 bookings') +
-      h('100 bookings, {{first_name}}!') +
-      lead("That's a serious achievement."),
+      life() + top('100 bookings, {{first_name}}!', "That's a serious achievement.") +
+      D.EmailMetricRow({ items: [{ label: 'Bookings on Meeticulous', value: '{{milestone_value}}' }] }) +
+      mascot('squad-wave', 'The four Meeticulous mascots waving', 'From all of us', 'Thank you for building your practice here.'),
     cta_label: 'View dashboard', cta_url: '{{dashboard_url}}',
-  }; })(),
+  },
 
   // ── Subscription ─────────────────────────────────────────────────────────────
 
-  (() => { const t = themeForCategory('Payment Receipt'); return {
+  {
     event_key: 'SUBSCRIPTION_PURCHASED', sender_key: 'payments', audience: 'all', category: 'Subscription',
-    name: 'Premium Activated', subject: "You're officially on {{plan_name}}",
-    preview_text: "{{plan_name}} is live — your booking link's ready to get you paid.",
+    name: 'Premium Activated', subject: 'Your Meeticulous plan is now {{plan_name}}',
+    preview_text: '{{plan_name}} is active on your account. Billing details are inside.',
     email_category: 'Payment Receipt',
-    email_reason: 'You are receiving this email because you made a purchase on Meeticulous.',
+    email_reason: 'You received this email because you bought a plan on Meeticulous.',
     html_content:
-      C.heroImage('premium-active', 'Premium unlocked') +
-      h("You're officially on {{plan_name}}, {{first_name}}") +
-      lead("Some people spend weeks 'thinking about it.' You just did the thing. Your {{plan_name}} plan is live, and everything you need to get booked and get paid is switched on.") +
-      C.banner(t, { title: "Here's what just went live for you", sub: 'Your booking link is ready to share · payments land straight in your account · every guest gets automatic reminders and confirmations' }) +
-      lead("Next move: get your page in front of people. One link in your bio beats a hundred “DM me to book” replies — and it works while you sleep.") +
-      C.infoCard(t, [['Plan', '{{plan_name}}'], ['Amount paid', '{{amount_charged}}'], ['Renews', '{{expiry_date}}']]) +
-      note('GST tax invoice: <a href="{{invoice_url}}" style="' + linkStyle + '">view or download the PDF</a> — also filed under Transactions in your dashboard.'),
+      design({ family: 'transactional', status: 'paid', label: 'Plan active', second: GST_INVOICE }) +
+      hero('You are now on {{plan_name}}, {{first_name}}.', 'Your plan is active right away. Keep this email for your billing records.') +
+      planReceipt('Active') +
+      '<!--cta-->' +
+      D.EmailNotice({ title: 'A good next step', body: 'Put your booking link in your bio. It takes bookings while you are busy, and every guest gets confirmations and reminders automatically.' }),
     cta_label: 'Set up your page', cta_url: '{{dashboard_url}}',
-  }; })(),
+  },
 
-  (() => { const t = themeForCategory('Renewal'); return {
+  {
     event_key: 'SUBSCRIPTION_EXPIRING', audience: 'all', category: 'Subscription', sender_key: 'payments',
-    name: 'Premium Expiring', subject: 'Your {{plan_name}} plan renews in {{days_left}} days',
-    preview_text: "Keep your 0% commission — don't slip back to 9%.",
-    email_category: 'Renewal',
-    email_reason: 'You are receiving this email because your Meeticulous subscription is due to renew soon.',
+    name: 'Premium Expiring', subject: 'Your {{plan_name}} plan renews on {{expiry_date}}',
+    preview_text: 'Stay on {{plan_name}} to keep 0% commission on appointments.',
+    email_category: 'Action Needed',
+    email_reason: 'You received this email because your Meeticulous subscription is due to renew soon.',
     html_content:
-      C.heroImage('premium-expiring', 'Your plan renews soon') +
-      C.heroBand(t, { kick: 'Renews in {{days_left}} days', h2: 'Keep your 0%.', sub: "Don't slip back to 9% commission, {{first_name}}." }) +
-      lead('Your <strong>{{plan_name}}</strong> plan renews on <strong>{{expiry_date}}</strong>. Stay on it and every booking stays commission-free.') +
-      lead('If it lapses, you drop to Starter — 9% per booking comes back.'),
+      design({ family: 'transactional', status: 'pending', label: 'Renews soon' }) +
+      hero('Your {{plan_name}} plan renews on {{expiry_date}}', 'Hi {{first_name}}, stay on {{plan_name}} and you keep 0% commission on appointments.') +
+      D.EmailDetails([['Plan', '{{plan_name}}'], ['Renews on', '{{expiry_date}}']]) +
+      '<!--cta-->' +
+      D.EmailNotice({ tone: 'warning', title: 'What if it lapses?', body: 'You move to Starter, and its commission on appointments comes back. Your services, bookings and clients stay exactly as they are.' }),
     cta_label: 'Renew {{plan_name}}', cta_url: '{{renew_url}}',
-  }; })(),
+  },
 
-  (() => { const t = themeForCategory('Payment Receipt'); return {
+  {
     event_key: 'SUBSCRIPTION_RENEWED', sender_key: 'payments', audience: 'all', category: 'Subscription',
     name: 'Premium Renewed', subject: 'Your {{plan_name}} plan is renewed',
-    preview_text: 'Your subscription was renewed successfully.',
+    preview_text: 'Paid {{amount_charged}}. Next renewal on {{expiry_date}}.',
     email_category: 'Payment Receipt',
-    email_reason: 'You are receiving this email because your Meeticulous subscription was renewed.',
+    email_reason: 'You received this email because your Meeticulous subscription was renewed.',
     html_content:
-      C.heroImage('premium-active', 'Plan renewed') +
-      h("You're renewed, {{first_name}}") +
-      lead('Your {{plan_name}} plan has been renewed.') +
-      C.infoCard(t, [['Plan', '{{plan_name}}'], ['Amount paid', '{{amount_charged}}'], ['Renews', '{{expiry_date}}']]) +
-      lead('Your GST tax invoice is ready — <a href="{{invoice_url}}" style="' + linkStyle + '">view or download the PDF</a>. It is also under Transactions in your dashboard.'),
-    cta_label: 'View dashboard', cta_url: '{{dashboard_url}}',
-  }; })(),
+      design({ family: 'transactional', status: 'paid', label: 'Renewed', second: GST_INVOICE }) +
+      hero('Your {{plan_name}} plan is renewed, {{first_name}}.', 'Nothing changes for you or your guests. Keep this email for your billing records.') +
+      planReceipt('Paid'),
+    cta_label: 'Open dashboard', cta_url: '{{dashboard_url}}',
+  },
 
-  (() => { const t = themeForCategory('Renewal'); return {
+  {
     event_key: 'SUBSCRIPTION_HALTED', audience: 'vendor', category: 'Subscription', sender_key: 'payments',
-    name: 'Subscription Payment Failed', subject: "Your renewal didn't go through",
-    preview_text: 'Update your payment to keep your plan and 0% commission.',
-    email_category: 'Renewal',
-    email_reason: 'You are receiving this email because an automatic renewal charge for your Meeticulous subscription could not be completed.',
+    name: 'Subscription Payment Failed', subject: 'Action needed: your {{plan_name}} renewal did not go through',
+    preview_text: 'Update your payment method to keep {{plan_name}}.',
+    email_category: 'Action Needed',
+    email_reason: 'You received this email because a renewal charge for your Meeticulous subscription could not be completed.',
     html_content:
-      h("Your renewal didn't go through, {{first_name}}") +
-      lead("We tried to charge your {{plan_name}} renewal a few times and it didn't go through. Your plan is paused — update your payment method to keep it (and your 0% commission).") +
-      note('If you meant to cancel, no action is needed — your plan simply ends at the current period.'),
-    cta_label: 'Update payment', cta_url: '{{dashboard_url}}',
-  }; })(),
+      design({ family: 'transactional', status: 'failed', label: 'Action required' }) +
+      hero('Your renewal did not go through', 'Hi {{first_name}}, we tried to charge your {{plan_name}} renewal a few times and it did not go through. Update your payment method to keep it, along with 0% commission on appointments.') +
+      '<!--cta-->' +
+      D.EmailNotice({ tone: 'warning', title: 'Meant to cancel?', body: 'Then there is nothing to do. Your plan ends with the period you already paid for, and your services, bookings and clients stay exactly as they are.' }),
+    cta_label: 'Update payment method', cta_url: '{{dashboard_url}}/upgrade',
+  },
 
   // ── Gifted Pro (v3.190, planGiftService) ─────────────────────────────────────
   // The gift itself comes from the founder (he gifted it); the lifecycle notices
   // that follow come from Tithi. Plain sender keys, never crm_* — these are
   // transactional and must send even while crm_admin_sends is off.
 
-  (() => { const t = themeForCategory('Community Update'); return {
+  {
     event_key: 'PLAN_GIFT_RECEIVED', audience: 'vendor', category: 'Subscription', sender_key: 'shubham',
     name: 'Gifted Pro Received', subject: '{{gift_headline}}',
     preview_text: 'Pro for {{tenure}}, on us. No card needed.',
-    email_category: 'Community Update',
-    email_reason: 'You are receiving this email because the Meeticulous team gifted your account a complimentary Pro plan.',
+    email_category: 'Offer',
+    email_reason: 'You received this email because the Meeticulous team gifted your account a complimentary Pro plan.',
     html_content:
-      h('{{gift_headline}}, {{first_name}}') +
-      lead('You now have <strong>Pro</strong> for <strong>{{tenure}}</strong>, on me. No card, no catch. It runs until <strong>{{end_date}}</strong>.') +
-      lead('{{gift_note}}') +
-      lead('Every Pro feature is switched on: 0% commission on bookings, every reminder flow, the full CRM and unlimited AI help.') +
-      note('When the gift ends you go back to Starter. Your services, bookings and clients stay exactly as they are.') +
+      design({ family: 'lifecycle', style: 'wordmark', tag: 'Gifted Pro', icon: 'gift' }) +
+      D.EmailHero({ headline: '{{gift_headline}}, {{first_name}}', subtext: 'You now have Pro for {{tenure}}, on me. No card, no catch. It runs until {{end_date}}.' }) +
+      D.EmailIllustration({ preset: 'tara-starry', alt: 'Tara, a Meeticulous mascot, cheering', eyebrow: 'Switched on for you', caption: '0% commission on appointments, every reminder flow, the full CRM and unlimited AI help.' }) +
+      `{{#gift_note}}${D.EmailNotice({ title: 'A note from Shubham', body: '{{gift_note}}' })}{{/gift_note}}` +
+      D.EmailParagraph('When the gift ends you go back to Starter. Your services, bookings and clients stay exactly as they are.') +
       '<!--cta-->' +
       C.signOff('Shubham', 'Founder, Meeticulous'),
     cta_label: 'Open your dashboard', cta_url: '{{dashboard_url}}',
-  }; })(),
+  },
 
-  (() => { const t = themeForCategory('Renewal'); return {
+  {
     event_key: 'PLAN_GIFT_ENDING', audience: 'vendor', category: 'Subscription', sender_key: 'tithi',
     name: 'Gifted Pro Ending', subject: 'Your gifted Pro ends {{ends_in}}',
     preview_text: 'Go Pro to keep everything you have now.',
-    email_category: 'Renewal',
-    email_reason: 'You are receiving this email because your complimentary Pro plan from Meeticulous ends soon.',
+    email_category: 'Offer',
+    email_reason: 'You received this email because your complimentary Pro plan from Meeticulous ends soon.',
     html_content:
-      C.heroBand(t, { kick: 'Ends {{ends_in}}', h2: 'Keep Pro going.', sub: 'Your gift ends on {{end_date}}, {{first_name}}.' }) +
-      lead('Your gifted <strong>Pro</strong> ends on <strong>{{end_date}}</strong>. After that you go back to Starter, and the Pro features switch off.') +
-      lead('Go Pro before then and nothing changes for you or your clients.') +
+      design({ family: 'lifecycle', style: 'wordmark', tag: 'Gift ending', icon: 'clock' }) +
+      D.EmailHero({ headline: 'Your gifted Pro ends {{ends_in}}, {{first_name}}.', subtext: 'It runs until {{end_date}}. Go Pro before then and nothing changes for you or your clients.' }) +
+      D.EmailIllustration({ preset: 'tara-starry', alt: 'Tara, a Meeticulous mascot, cheering', eyebrow: 'If you do nothing', caption: 'You go back to Starter and the Pro features switch off. There is no charge, and your services, bookings and clients stay.' }) +
       '<!--cta-->' +
       C.signOff('Tithi', 'Meeticulous'),
     cta_label: 'Keep Pro', cta_url: '{{upgrade_url}}',
-  }; })(),
+  },
 
-  (() => { const t = themeForCategory('Renewal'); return {
+  {
     event_key: 'PLAN_GIFT_ENDED', audience: 'vendor', category: 'Subscription', sender_key: 'tithi',
-    name: 'Gifted Pro Expired', subject: 'Your gifted Pro has expired',
-    preview_text: 'Go Pro to keep using the benefits.',
-    email_category: 'Renewal',
-    email_reason: 'You are receiving this email because your complimentary Pro plan from Meeticulous has ended.',
+    name: 'Gifted Pro Expired', subject: 'Your gifted Pro has ended',
+    preview_text: 'You are on Starter now. Everything you built is still here.',
+    email_category: 'Offer',
+    email_reason: 'You received this email because your complimentary Pro plan from Meeticulous has ended.',
     html_content:
-      h('Your gifted Pro has expired, {{first_name}}') +
-      lead('To keep using the Pro benefits, go Pro. It takes a minute.') +
-      note("You're on Starter now. Your services, bookings and clients are all still here.") +
+      design({ family: 'lifecycle', style: 'wordmark', tag: 'Gift ended', icon: 'gift' }) +
+      D.EmailHero({ headline: 'Your gifted Pro has ended, {{first_name}}.', subtext: 'You are on Starter now. To keep using the Pro benefits, go Pro. It takes a minute.' }) +
+      D.EmailIllustration({ preset: 'tara-starry', alt: 'Tara, a Meeticulous mascot, cheering', eyebrow: 'Still here', caption: 'Your services, bookings and clients are exactly where you left them.' }) +
       '<!--cta-->' +
       C.signOff('Tithi', 'Meeticulous'),
     cta_label: 'Go Pro', cta_url: '{{upgrade_url}}',
-  }; })(),
+  },
 
-  (() => { const t = themeForCategory('Payment Receipt'); return {
-    event_key: 'REFERRAL_REWARD_RELEASED', sender_key: 'payments', audience: 'vendor', category: 'Payments',
-    name: 'Referral Reward Released', subject: 'You earned a referral reward',
-    preview_text: 'Your referral reward is now in your withdrawable balance.',
-    email_category: 'Payment Receipt',
-    email_reason: 'You are receiving this email because a referral reward was credited to your Meeticulous account.',
+  // Sent by services/weeklyHostRecap.js. earned_amount is '' in a week with no earnings.
+  {
+    event_key: 'WEEKLY_HOST_RECAP', audience: 'vendor', category: 'Engagement', sender_key: 'account',
+    name: 'Weekly Host Summary', subject: 'Your week on Meeticulous{{#earned_amount}}: {{earned_amount}} earned{{/earned_amount}}',
+    preview_text: '{{bookings_count}} booked this week, {{upcoming_count}} coming up.',
+    email_category: 'Your week',
+    email_reason: 'You received this weekly summary because your Meeticulous page has bookings.',
     html_content:
-      C.heroImage('referral-reward', 'Referral reward') +
-      h('Nice — you earned {{reward_amount}}, {{first_name}}') +
-      lead('Someone you referred stuck around, so your referral reward has been released to your withdrawable balance.') +
-      C.infoCard(t, [['Reward', '{{reward_amount}}'], ['Status', 'Added to withdrawable balance']]) +
-      lead('Refer more hosts and keep earning.'),
-    cta_label: 'View referrals', cta_url: '{{dashboard_url}}',
-  }; })(),
+      life('Weekly summary', 'calendar-plus') + top('Your week, {{first_name}}.', 'Here is what happened on your page this week, and what is coming up next.') +
+      `{{#earned_amount}}${weekRow({ label: 'Earned', value: '{{earned_amount}}', sub: 'This week' })}{{/earned_amount}}{{^earned_amount}}${weekRow()}{{/earned_amount}}` +
+      CTA + small('Need to block off a few hours? Update your availability any time from your dashboard.'),
+    cta_label: 'Open your dashboard', cta_url: '{{dashboard_url}}',
+  },
+
+  {
+    event_key: 'REFERRAL_REWARD_RELEASED', sender_key: 'payments', audience: 'vendor', category: 'Payments',
+    name: 'Referral Reward Released', subject: 'You earned a {{reward_amount}} referral reward',
+    preview_text: 'It is now in your withdrawable balance.',
+    email_category: 'Payout',
+    email_reason: 'You received this email because a referral reward was credited to your Meeticulous account.',
+    html_content:
+      design({ family: 'transactional', status: 'paid', label: 'Reward' }) +
+      hero('You earned {{reward_amount}}, {{first_name}}.', 'A host you referred stayed with us, so your reward is now in your withdrawable balance.') +
+      D.EmailPaymentSummary({ amount: '{{reward_amount}}', status: 'paid', statusLabel: 'Released', rows: [['For', 'Referring a host'], ['Added to', 'Withdrawable balance']] }),
+    cta_label: 'View referrals', cta_url: '{{dashboard_url}}/referrals',
+  },
 
   // ── Celebrations ─────────────────────────────────────────────────────────────
 
-  (() => { const t = themeForCategory('Community Update'); return {
+  {
     event_key: 'BIRTHDAY', audience: 'all', category: 'Celebrations', sender_key: 'shubham',
     name: 'Birthday', subject: 'Happy birthday, {{first_name}}!',
     preview_text: 'A little birthday note from Meeticulous.',
     email_category: 'Community Update',
-    email_reason: 'You are receiving this email because you are a valued member of the Meeticulous community.',
+    email_reason: 'You received this email because you are a valued member of the Meeticulous community.',
     html_content:
-      C.heroImage('birthday', 'Birthday cake') +
-      h('Happy birthday, {{first_name}}!') +
-      lead('Everyone at Meeticulous wishes you a wonderful day. Thanks for being part of our community.'),
+      life() + top('Happy birthday, {{first_name}}!', 'Everyone at Meeticulous wishes you a wonderful day. Thanks for being part of our community.') +
+      mascot('squad-wave', 'The four Meeticulous mascots waving', 'From all of us', 'Have a good one.'),
     cta_label: '', cta_url: '',
-  }; })(),
+  },
 
-  (() => { const t = themeForCategory('Community Update'); return {
+  {
+    // ponytail: always the 1-year banner — nothing sends this event yet, so no
+    // years value exists. anniversary-2/-3.png are shipped; pick by years once a sender passes it.
     event_key: 'ACCOUNT_ANNIVERSARY', audience: 'all', category: 'Celebrations', sender_key: 'shubham',
-    name: 'Account Anniversary', subject: "It's your Meeticulous anniversary!",
+    name: 'Account Anniversary', subject: 'It is your Meeticulous anniversary, {{first_name}}',
     preview_text: 'Celebrating another year with you.',
     email_category: 'Community Update',
-    email_reason: 'You are receiving this email because you are a valued member of the Meeticulous community.',
+    email_reason: 'You received this email because you are a valued member of the Meeticulous community.',
     html_content:
-      // ponytail: always the 1-year banner — nothing sends this event yet, so no
-      // years value exists. anniversary-2/-3.png are shipped; pick by years once a sender passes it.
-      C.heroImage('anniversary-1', 'Another year together') +
-      h('Happy anniversary, {{first_name}}!') +
-      lead("It's been another year with Meeticulous. Thank you for trusting us with your bookings."),
+      life() + top('Happy anniversary, {{first_name}}!', "It's been another year with Meeticulous. Thank you for trusting us with your bookings.") +
+      CTA + small('Is there something you want us to build next? Reply and tell us.'),
     cta_label: 'View dashboard', cta_url: '{{dashboard_url}}',
-  }; })(),
+  },
 
   // ── Vendor welcome ────────────────────────────────────────────────────────────
 
-  (() => { const t = themeForCategory('Welcome'); return {
+  {
     event_key: 'VENDOR_WELCOME', audience: 'all', category: 'Profile', sender_key: 'tithi',
     name: 'Vendor Welcome', subject: 'Welcome to Meeticulous, {{first_name}}',
-    preview_text: "Let's get your booking page ready.",
+    preview_text: 'Add one service, set your hours and share your link. About five minutes.',
     email_category: 'Welcome',
-    email_reason: 'You are receiving this email because you recently created a Meeticulous host account.',
+    email_reason: 'You received this email because you recently created a Meeticulous host account.',
     html_content:
-      C.heroImage('host-welcome', 'Welcome to Meeticulous') +
-      h('Welcome to Meeticulous, {{first_name}}') +
-      lead('Your account is ready. Three quick steps and clients can book and pay you — about 5 minutes in total.') +
-      steps(
-        step(1, 'Add your first service', 'Name, duration and price · 2 min'),
-        step(2, 'Set your availability', 'The hours clients can book · 1 min'),
-        step(3, 'Share your link', '{{profile_url}} · WhatsApp, Instagram bio'),
-      ) +
-      '<!--cta-->' +
-      C.signOff('Tithi', 'Meeticulous'),
+      life() + top('Welcome aboard, {{first_name}}.', 'Your account is ready. Three quick steps and clients can book and pay you, in about 5 minutes.') +
+      mascot('ankur-wave', 'Ankur, a Meeticulous mascot, waving hello', 'What you get', 'Guests pick an open slot, pay by UPI or card, and get their calendar invite automatically.') +
+      D.EmailFeatureSteps({ title: 'Three quick steps to go live', steps: [
+        { state: 'current', title: 'Add your first service', description: 'Name, duration and price. 2 minutes.' },
+        { title: 'Set your availability', description: 'The hours clients can book. 1 minute.' },
+        { title: 'Share your link', description: '{{profile_url}} in your WhatsApp and Instagram bio.' },
+      ] }) +
+      CTA + C.signOff('Tithi', 'Meeticulous'),
     cta_label: 'Set up my page', cta_url: '{{dashboard_url}}',
-  }; })(),
+  },
 
   // ── Guest welcome (founder voice, from Shubham) ───────────────────────────────
   // Fired once when a brand-new guest account is created (OTP or email/password).
   // Plain, personal note in the Resend-founder-email spirit, wrapped in our shell.
 
-  (() => { const t = themeForCategory('Welcome'); return {
+  {
     event_key: 'GUEST_WELCOME', audience: 'all', category: 'Profile', sender_key: 'shubham',
     name: 'Guest Welcome', subject: 'Welcome to Meeticulous, {{first_name}}',
-    preview_text: 'A quick hello from the founder — and three ways to get started.',
+    preview_text: 'A quick hello from the founder, and three ways to get started.',
     email_category: 'Welcome',
-    email_reason: 'You are receiving this email because you recently created a Meeticulous account.',
+    email_reason: 'You received this email because you recently created a Meeticulous account.',
     html_content:
-      C.heroImage('guest-welcome', 'Welcome to Meeticulous') +
-      h('Welcome to Meeticulous, {{first_name}}') +
-      lead("I'm Shubham, founder of Meeticulous. I started it because booking time with the people you actually want to meet should feel effortless — no back-and-forth, no friction.") +
-      lead('Three ways to get started:') +
-      `<ol class="mt-fg1" style="margin:16px 0 0;padding-left:20px;font:400 16px/1.7 ${F.body};color:${T.fg1};">` +
-        `<li><a href="{{website_url}}/explore" style="color:{{brand_color}};font-weight:600;text-decoration:none;">Explore creators</a> and find someone worth your time</li>` +
-        `<li>Book your first session in a couple of taps</li>` +
-        `<li>Manage everything from your bookings dashboard</li>` +
-      `</ol>` +
-      lead('<strong>P.S.</strong> What brought you here? Just hit reply and let me know — I read every email.') +
-      C.signOff('Shubham', 'Founder, Meeticulous'),
+      life() + top('Welcome in, {{first_name}}. Meeting plans? Sorted.', "I'm Shubham, founder of Meeticulous. I started it because booking time with the people you actually want to meet should feel effortless. No back-and-forth, no friction.") +
+      mascot('ankur-wave', 'Ankur, a Meeticulous mascot, waving hello', 'Less back-and-forth. More booked.', 'Pick a time, confirm in seconds, and let us handle the reminders.') +
+      D.EmailFeatureSteps({ title: 'Three ways to get started', steps: [
+        { state: 'current', title: 'Explore creators', description: 'Find someone worth your time.' },
+        { title: 'Book your first session', description: 'It takes a couple of taps.' },
+        { title: 'Manage it all in one place', description: 'Every booking is in your bookings dashboard.' },
+      ] }) +
+      CTA + para('P.S. What brought you here? Just hit reply and let me know. I read every email.') + C.signOff('Shubham', 'Founder, Meeticulous'),
     cta_label: 'Explore creators', cta_url: '{{website_url}}/explore',
-  }; })(),
+  },
 
   // ── First earning → payouts (reframed: lead with the win, KYC as how-to-claim) ─
 
-  (() => { const t = themeForCategory('Payment Receipt'); return {
+  {
     event_key: 'KYC_EARN_NUDGE', audience: 'all', category: 'Payments', sender_key: 'tithi',
     name: 'First Earning — Set Up Payouts', subject: "You've earned {{earned_amount}}",
-    preview_text: "It's yours — here's how to get it into your account.",
+    preview_text: 'It is yours. Here is how to get it into your account.',
     email_category: 'Payment Receipt',
-    email_reason: 'You are receiving this email because you have earnings waiting on Meeticulous.',
+    email_reason: 'You received this email because you have earnings waiting on Meeticulous.',
     html_content:
-      h("You've earned {{earned_amount}}, {{first_name}}") +
-      lead('Real money, from a real booking. One quick step to receive it — add your PAN and bank details so we can pay you out. About 2 minutes, one time only.') +
-      C.amountRow(t, 'Ready to withdraw', '{{earned_amount}}') +
-      lead('After this, your earnings reach your bank account automatically after each booking settles.'),
+      life('Payouts', 'credit-card') + top("You've earned {{earned_amount}}, {{first_name}}", 'Real money, from a real booking. One quick step to receive it: add your PAN and bank details so we can pay you out.') +
+      D.EmailPaymentSummary({ amount: '{{earned_amount}}', status: 'pending', statusLabel: 'Waiting for you', rows: [['You need', 'PAN and bank details'], ['Takes', 'About 2 minutes, one time only']] }) +
+      CTA + mascot('rupy-proud', 'Rupy, a Meeticulous mascot, looking proud', 'After this', 'Your earnings reach your bank account automatically after each booking settles.'),
     cta_label: 'Set up payouts', cta_url: '{{kyc_url}}',
-  }; })(),
+  },
 
   // ── Payout / settlement lifecycle (host-facing) ──────────────────────────
-  (() => { const t = themeForCategory('Payment Receipt'); return {
+  {
     event_key: 'PAYOUT_SENT', audience: 'all', category: 'Payments', sender_key: 'payments',
     name: 'Payout — On The Way', subject: '{{payout_amount}} is on its way to your bank',
-    preview_text: 'Your earnings have been released and are settling to your account.',
-    email_category: 'Payment Receipt',
-    email_reason: 'You are receiving this email because you received a payout on Meeticulous.',
+    preview_text: 'Your earnings are settling to your bank account.',
+    email_category: 'Payout',
+    email_reason: 'You received this email because a payout was sent to you on Meeticulous.',
     html_content:
-      C.heroImage('payout-sent', 'Payout on its way') +
-      h('{{payout_amount}} is on its way, {{first_name}}') +
-      lead('Nice work. Your earnings from a completed booking have been released and are settling to your bank account now. Depending on your bank it usually lands within 1–2 working days (a little longer over holidays).') +
-      C.amountRow(t, 'Paid to you', '{{payout_amount}}') +
-      lead('You can see every payout and its status in your dashboard.') +
-      note('{{commission_line}}'),
+      design({ family: 'transactional', status: 'paid', label: 'Payout sent' }) +
+      hero('{{payout_amount}} is on its way, {{first_name}}.', 'Your earnings from a completed booking have been released and are settling to your bank account.') +
+      D.EmailPaymentSummary({ amount: '{{payout_amount}}', status: 'paid', statusLabel: 'On its way', rows: [['To', 'Your bank account'], ['Usually lands in', '1 to 2 working days']] }) +
+      `{{#commission_line}}${D.EmailNotice({ title: 'Commission on this booking', body: '{{commission_line}}' })}{{/commission_line}}` +
+      '<!--cta-->' +
+      D.EmailParagraph('It can take a little longer around bank holidays.', { muted: true, size: 13 }),
     cta_label: 'View payouts', cta_url: '{{dashboard_url}}',
-  }; })(),
+  },
 
-  (() => { const t = themeForCategory('Account Update'); return {
+  {
     event_key: 'PAYOUT_VERIFICATION_NEEDED', audience: 'all', category: 'Payments', sender_key: 'payments',
     name: 'Payout — Verification Needed', subject: 'One more step to unlock your payouts',
-    preview_text: 'Your payment partner needs a little more to verify your account.',
-    email_category: 'Account Update',
-    email_reason: 'You are receiving this email because your payout account needs verification on Meeticulous.',
+    preview_text: 'Our payments partner needs a little more to verify your account.',
+    email_category: 'Action Needed',
+    email_reason: 'You received this email because your payout account needs verification on Meeticulous.',
     html_content:
-      h('Almost there, {{first_name}}') +
-      lead('You have money waiting, but our payments partner needs a little more information to finish verifying your payout account before we can release it. It only takes a few minutes.') +
-      lead('Open your dashboard to see exactly what is needed and complete it.'),
+      design({ family: 'transactional', status: 'pending' }) +
+      hero('Almost there, {{first_name}}.', 'You have money waiting. Our payments partner needs a little more information to finish verifying your payout account before we can release it.') +
+      D.EmailNotice({ tone: 'warning', title: 'What to do', body: 'Open your dashboard to see exactly what is needed and complete it. It only takes a few minutes.' }),
     cta_label: 'Complete verification', cta_url: '{{dashboard_url}}',
-  }; })(),
+  },
 
-  (() => { const t = themeForCategory('Account Update'); return {
+  {
     event_key: 'PAYOUT_FAILED', audience: 'all', category: 'Payments', sender_key: 'payments',
-    name: 'Payout — Could Not Complete', subject: "We couldn't send your payout — quick fix inside",
-    preview_text: "Your payout didn't go through. A quick check of your bank details fixes it.",
-    email_category: 'Account Update',
-    email_reason: 'You are receiving this email because a payout to you could not be completed on Meeticulous.',
+    name: 'Payout — Could Not Complete', subject: 'Action needed: we could not send your payout',
+    preview_text: 'Your money is safe. Check your bank details and we will try again.',
+    email_category: 'Action Needed',
+    email_reason: 'You received this email because a payout to you could not be completed on Meeticulous.',
     html_content:
-      h("Your payout didn't go through, {{first_name}}") +
-      lead("We tried to send {{payout_amount}} to your bank but it didn't complete — usually a bank or account detail needs updating. Your money is safe and waiting; confirm your payout details and we'll retry automatically.") +
-      C.amountRow(t, 'Waiting to be paid', '{{payout_amount}}') +
-      lead('Update your details and the next payout run picks it up.'),
+      design({ family: 'transactional', status: 'failed', label: 'Action required' }) +
+      hero('Your payout did not go through, {{first_name}}.', 'We tried to send {{payout_amount}} to your bank and it did not complete. Usually a bank or account detail needs updating.') +
+      D.EmailPaymentSummary({ amount: '{{payout_amount}}', status: 'pending', statusLabel: 'Waiting to be paid', rows: [['Your money', 'Safe with us'], ['Next step', 'Check your payout details']] }) +
+      '<!--cta-->' +
+      D.EmailNotice({ title: 'What happens next', body: 'Once your details are updated, the next payout run picks it up automatically.' }),
     cta_label: 'Check payout details', cta_url: '{{dashboard_url}}',
-  }; })(),
+  },
 
-  (() => { const t = themeForCategory('Payment Receipt'); return {
+  {
     event_key: 'EARNING_REVERSED', audience: 'all', category: 'Payments', sender_key: 'payments',
-    name: 'Earning Reversed', subject: 'A booking was refunded — earning reversed',
-    preview_text: 'A booking you earned on was refunded, so that payout was reversed.',
-    email_category: 'Payment Receipt',
-    email_reason: 'You are receiving this email because a booking you earned on was refunded on Meeticulous.',
-    // Receipt frame, warm first line (PR-8 empathy reframe). A reversal reads
-    // as a punishment if we just state it — explain the WHY plainly first.
+    name: 'Earning Reversed', subject: 'A booking was refunded, so its earning was reversed',
+    preview_text: '{{payout_amount}} was reversed. Your other earnings are unaffected.',
+    email_category: 'Payout',
+    email_reason: 'You received this email because a booking you earned on was refunded on Meeticulous.',
     html_content:
-      h('Heads up on a reversal, {{first_name}}') +
-      lead("A booking you earned on was cancelled or refunded, so the {{payout_amount}} for it has been pulled back. Not your mistake — refunds mean the money has to return to the guest, and whatever you were due from it goes with it.") +
-      C.amountRow(t, 'Reversed', '{{payout_amount}}') +
-      lead("Everything else you've earned is unaffected. If this reversal looks wrong to you, reply to this email and we'll check it ourselves."),
+      design({ family: 'transactional', status: 'cancelled', label: 'Reversed' }) +
+      hero('An earning was reversed, {{first_name}}.', 'A booking you earned on was cancelled or refunded. The money goes back to the guest, so your {{payout_amount}} for it was reversed too. You did nothing wrong.') +
+      D.EmailPaymentSummary({ amount: '{{payout_amount}}', status: 'cancelled', statusLabel: 'Reversed', rows: [['Reason', 'Booking cancelled or refunded'], ['Your other earnings', 'Not affected']] }) +
+      '<!--cta-->' +
+      D.EmailNotice({ title: 'Does this look wrong?', body: 'Reply to this email and we will check it ourselves.' }),
     cta_label: 'View transactions', cta_url: '{{dashboard_url}}',
-  }; })(),
+  },
 
-  (() => { const t = themeForCategory('Payment Receipt'); return {
+  {
     event_key: 'PAYOUT_DELAY_HOLIDAY', audience: 'all', category: 'Payments', sender_key: 'payments',
-    name: 'Payout — Bank Holiday Delay', subject: 'Heads up — {{holiday}} may add a day to your payout',
-    preview_text: 'Banks are closed for the holiday, so your payout lands a working day later.',
-    email_category: 'Payment Receipt',
-    email_reason: 'You are receiving this email because you have a payout settling around a bank holiday on Meeticulous.',
+    name: 'Payout — Bank Holiday Delay', subject: 'Your payout may take an extra day: {{holiday}}',
+    preview_text: 'Banks are closed, so expect it by {{expected_date}}.',
+    email_category: 'Payout',
+    email_reason: 'You received this email because you have a payout settling around a bank holiday.',
     html_content:
-      h('Your payout may take an extra day, {{first_name}}') +
-      lead("Banks are closed for {{holiday}} on {{holiday_date}}, so payouts don't settle that day. Your recent payout of {{payout_amount}} should reach your account by {{expected_date}} instead — nothing's wrong, it's just the bank holiday.") +
-      C.amountRow(t, 'On the way', '{{payout_amount}}') +
-      lead('We follow the bank settlement schedule, so this catches up automatically.'),
+      design({ family: 'transactional', status: 'reminder', label: 'Delayed' }) +
+      hero('Your payout may take an extra day, {{first_name}}.', 'Banks are closed for {{holiday}} on {{holiday_date}}, so payouts do not settle that day. Nothing is wrong with yours.') +
+      D.EmailPaymentSummary({ amount: '{{payout_amount}}', status: 'reminder', statusLabel: 'On its way', rows: [['Bank holiday', '{{holiday_date}}'], ['Expected by', '{{expected_date}}']] }),
     cta_label: 'View payouts', cta_url: '{{dashboard_url}}',
-  }; })(),
+  },
 
   // ── Engagement ───────────────────────────────────────────────────────────────
 
-  (() => { const t = themeForCategory('Product Feedback'); return {
+  {
     event_key: 'FEEDBACK_STATUS_CHANGED', sender_key: 'account', audience: 'vendor', category: 'Engagement',
     name: 'Feedback Status Update', subject: 'Update on your feedback: {{feedback_subject}}',
     preview_text: 'Your feedback is now {{status_label}}.',
     email_category: 'Product Feedback',
-    email_reason: 'You are receiving this email because you submitted feedback on Meeticulous.',
+    email_reason: 'You received this email because you sent us feedback on Meeticulous.',
     html_content:
-      h('Your feedback is now {{status_label}}') +
-      lead('Thanks for helping us improve Meeticulous. Here is where your feedback stands:') +
-      C.banner(t, { title: '{{status_label}}', sub: '{{feedback_subject}}' }) +
-      lead('{{admin_response}}') +
-      note('Have more to share? Open Feedback in your dashboard any time.'),
-    cta_label: 'Open my feedback', cta_url: '{{dashboard_url}}',
-  }; })(),
+      design({ family: 'transactional', status: 'confirmed', label: 'Updated' }) +
+      hero('Your feedback has an update', 'Thank you for helping us improve Meeticulous. Here is where it stands.') +
+      D.EmailDetails([['Feedback', '{{feedback_subject}}'], ['Status', '{{status_label}}']]) +
+      `{{#admin_response}}${D.EmailNotice({ title: 'Our reply', body: '{{admin_response}}' })}{{/admin_response}}`,
+    cta_label: 'Open my feedback', cta_url: '{{dashboard_url}}/feedback',
+  },
 
-  (() => { const t = themeForCategory('Invitation'); return {
-    event_key: 'GUEST_TO_HOST_INVITE', audience: 'all', category: 'Marketing', sender_key: 'shubham',
-    name: 'Guest → Host Invite', subject: "You've booked {{completed_count}} times — ever thought about the other side?",
-    preview_text: 'A quick note from Shubham — your account is already set up to host.',
-    email_category: 'Invitation',
-    email_reason: 'You are receiving this email because you are a Meeticulous guest.',
+  // ── Support ─────────────────────────────────────────────────────────────────
+  // Added in the database by v3.237; templateSync adopts those rows (see ADOPT there).
+
+  {
+    event_key: 'SUPPORT_REPLY', sender_key: 'tithi', audience: 'all', category: 'Support',
+    name: 'Support — Agent Replied', subject: '{{agent_name}} replied to {{reference}}',
+    preview_text: 'Your support conversation has a new reply.',
+    email_category: 'Product Feedback',
+    email_reason: 'You received this email because you asked Meeticulous support for help.',
+    html_content:
+      design({ family: 'transactional', status: 'confirmed', label: 'New reply' }) +
+      hero('You have a reply, {{first_name}}.', '{{agent_name}} answered your support request {{reference}}.') +
+      D.EmailNotice({ title: '{{agent_name}}', body: '{{preview}}' }) +
+      D.EmailParagraph('Open the conversation to read the full reply and write back.', { muted: true, size: 13 }),
+    cta_label: 'Open conversation', cta_url: '{{chat_url}}',
+  },
+
+  {
+    event_key: 'SUPPORT_RESOLVED', sender_key: 'tithi', audience: 'all', category: 'Support',
+    name: 'Support — Request Resolved', subject: 'Your request {{reference}} is resolved',
+    preview_text: 'Still stuck? Reply and it reopens.',
+    email_category: 'Product Feedback',
+    email_reason: 'You received this email because you asked Meeticulous support for help.',
+    html_content:
+      design({ family: 'transactional', status: 'confirmed', label: 'Resolved' }) +
+      hero('All sorted, {{first_name}}.', 'We marked your support request {{reference}} as resolved.') +
+      '<!--cta-->' +
+      D.EmailNotice({ title: 'Still stuck?', body: 'Reply in the conversation and it reopens. No need to start over.' }),
+    cta_label: 'View conversation', cta_url: '{{chat_url}}',
+  },
+
+  {
     // Founder frame: one voice, one ask, no grids. Shubham is the sender; the body
     // reads like a short personal note. The CTA is a convenience, not the point.
+    event_key: 'GUEST_TO_HOST_INVITE', audience: 'all', category: 'Marketing', sender_key: 'shubham',
+    name: 'Guest → Host Invite', subject: 'You have booked {{completed_count}} times. Ever thought about the other side?',
+    preview_text: 'A quick note from Shubham. Your account is already set up to host.',
+    email_category: 'Invitation',
+    email_reason: 'You received this email because you are a Meeticulous guest.',
     html_content:
-      h('{{first_name}}, a quick note from me') +
-      lead("You've booked {{completed_count}} times on Meeticulous. I noticed, and figured I'd write.") +
-      lead('The hosts you paid use the same platform to <strong>get paid</strong> — one link they share, bookings that just show up. Your account is already set up for it. No new signup, no card, nothing to fill in.') +
-      lead("If you've been thinking of the other side, this is your opening. If not, ignore me — hit reply, tell me why. Either way, good to have you here."),
+      life('Invitation', 'users') + top('{{first_name}}, a quick note from me', "You've booked {{completed_count}} times on Meeticulous. I noticed, and figured I'd write.") +
+      para('The hosts you paid use the same platform to get paid: one link they share, and bookings that just show up.') +
+      mascot('ankur-wave', 'Ankur, a Meeticulous mascot, waving hello', 'You are already set up', 'No new signup, no card, nothing to fill in.') +
+      CTA + para("If you've been thinking of the other side, this is your opening. If not, ignore me, or hit reply and tell me why. Either way, good to have you here.") + C.signOff('Shubham', 'Founder, Meeticulous'),
     cta_label: 'Start hosting free', cta_url: '{{become_host_url}}',
-  }; })(),
+  },
 
   // ── Booking — Abandoned recovery ──────────────────────────────────────────────
 
-  (() => { const t = themeForCategory('Held Slot'); return {
+  {
     event_key: 'BOOKING_ABANDONED_CUSTOMER', audience: 'all', category: 'Booking', sender_key: 'tithi',
     name: 'Abandoned Booking — Recover', subject: 'Your slot with {{vendor_name}} is still held',
-    preview_text: '{{service_name}} — finish in one tap.',
+    preview_text: '{{service_name}}. Finish in one tap.',
     email_category: 'Held Slot',
-    email_reason: 'You are receiving this email because you started a booking on Meeticulous.',
+    email_reason: 'You received this email because you started a booking on Meeticulous.',
     html_content:
-      h('Finish your booking, {{first_name}}') +
-      lead("You were almost done booking <strong>{{service_name}}</strong> with {{vendor_name}}. We're holding your slot — but not for long, it'll open back up to others soon.") +
-      C.bookingCard({ title: '{{service_name}}', sub: 'with {{vendor_name}}', rows: [['Date', '{{booking_date}}'], ['Time', '{{booking_time}}']] }) +
-      C.countdown(t, { lead: 'Held for you', big: 'A few more minutes' }),
+      life('Slot held', 'clock') + top('Finish your booking, {{first_name}}', 'You were almost done booking {{service_name}} with {{vendor_name}}. We are holding your slot for a few more minutes, then it opens up to others.') +
+      D.EmailDetails([['Service', '{{service_name}}'], ['Host', '{{vendor_name}}'], ['Date', '{{booking_date}}'], ['Time', '{{booking_time}}']]) +
+      CTA + mascot('pal-curious', 'Pal, a Meeticulous mascot, peeking in', 'Not booked yet', 'Your slot is confirmed only once you finish.'),
     cta_label: 'Complete your booking', cta_url: '{{resume_url}}',
-  }; })(),
+  },
 
   // ── Host activation nudges (sent by services/activationNudges.js) ──────────────
   // First seeded by migration v3.164; owned here since the 2026-11 redesign so a
   // reseed keeps them in step with the other templates. {{link}} is per-nudge.
 
-  ...[
-    ['HOST_ADD_SERVICE_NUDGE', 'Host — Add First Service', 'Onboarding', 'Your Meeticulous page is empty, {{first_name}}',
-      "Add one service with a price and you're live.", 'Getting Started', 'You are receiving this because you signed up as a host on Meeticulous.',
-      'Add your first service, {{first_name}}',
-      'Your account is ready — but there is nothing on your page to book yet. Add one service with a price and you are live. Takes about two minutes.',
-      'Add my service'],
-    ['HOST_SHARE_LINK_NUDGE', 'Host — Share Booking Link', 'Onboarding', 'Your page is live — now share it, {{first_name}}',
-      'A page nobody sees gets no bookings.', 'Getting Started', 'You are receiving this because you have a live booking page on Meeticulous.',
-      'Your booking page is live, {{first_name}}',
-      'The only thing between you and your first booking is people seeing your link. Share it with 5 people today — WhatsApp, your Instagram bio, anywhere your clients already are.',
-      'Copy my link'],
-    ['HOST_FIRST_BOOKING_NUDGE', 'Host — Get First Booking', 'Onboarding', "Still no bookings? Here's the fastest fix",
-      'The first booking usually comes from your own circle.', 'Getting Started', 'You are receiving this because you have a live booking page on Meeticulous.',
-      'No bookings yet is normal, {{first_name}}',
-      'The first one is the hardest. Fastest path: send your link to 3 people who have paid you before, or share it once in a group you are in. First bookings almost always come from your own circle, not strangers.',
-      'Share my link'],
-    ['HOST_PAYOUT_WAITING_NUDGE', 'Host — Payout Waiting (KYC)', 'Payments', 'You have a payout waiting, {{first_name}}',
-      "Finish KYC and we'll send it to your bank.", 'Payment Receipt', 'You are receiving this because you have earnings waiting on Meeticulous.',
-      'Your money is waiting, {{first_name}}',
-      'You have earned on Meeticulous. To send it to your bank we need a quick KYC (PAN + bank details) — a regulatory requirement, about three minutes.',
-      'Finish KYC'],
-  ].map(([event_key, name, category, subject, preview_text, email_category, email_reason, title, body, cta_label]) => ({
-    event_key, name, category, subject, preview_text, email_category, email_reason,
-    audience: 'vendor', sender_key: 'tithi',
-    html_content: h(title) + lead(body) + '<!--cta-->' + C.signOff('Tithi', 'Meeticulous'),
-    cta_label, cta_url: '{{link}}',
-  })),
+  {
+    event_key: 'HOST_ADD_SERVICE_NUDGE', audience: 'vendor', category: 'Onboarding', sender_key: 'tithi',
+    name: 'Host — Add First Service', subject: 'Your Meeticulous page is empty, {{first_name}}',
+    preview_text: 'Add one service with a price and you\'re live.',
+    email_category: 'Getting Started',
+    email_reason: 'You received this because you signed up as a host on Meeticulous.',
+    html_content:
+      life('Getting started', 'calendar-plus') + top('Add your first service, {{first_name}}', 'Your account is ready, but there is nothing on your page to book yet. Add one service with a price and you are live.') +
+      mascot('ankur-wave', 'Ankur, a Meeticulous mascot, waving hello', 'About two minutes', 'A name, a length and a price is enough. You can change it later.') + CTA + C.signOff('Tithi', 'Meeticulous'),
+    cta_label: 'Add my service', cta_url: '{{link}}',
+  },
+
+  {
+    event_key: 'HOST_SHARE_LINK_NUDGE', audience: 'vendor', category: 'Onboarding', sender_key: 'tithi',
+    name: 'Host — Share Booking Link', subject: 'Your page is live. Now share it, {{first_name}}',
+    preview_text: 'A page nobody sees gets no bookings.',
+    email_category: 'Getting Started',
+    email_reason: 'You received this because you have a live booking page on Meeticulous.',
+    html_content:
+      life('Page live', 'users') + top('Your booking page is live, {{first_name}}', 'The only thing between you and your first booking is people seeing your link.') +
+      mascot('pal-happy', 'Pal, a Meeticulous mascot, smiling', 'Five people today', 'Share it on WhatsApp, in your Instagram bio, anywhere your clients already are.') + CTA + C.signOff('Tithi', 'Meeticulous'),
+    cta_label: 'Copy my link', cta_url: '{{link}}',
+  },
+
+  {
+    event_key: 'HOST_FIRST_BOOKING_NUDGE', audience: 'vendor', category: 'Onboarding', sender_key: 'tithi',
+    name: 'Host — Get First Booking', subject: 'No bookings yet? Here is the fastest fix',
+    preview_text: 'The first booking usually comes from your own circle.',
+    email_category: 'Getting Started',
+    email_reason: 'You received this because you have a live booking page on Meeticulous.',
+    html_content:
+      life('Getting started', 'users') + top('No bookings yet is normal, {{first_name}}', 'The first one is the hardest. The fastest path: send your link to 3 people who have paid you before, or share it once in a group you are in.') +
+      mascot('pal-happy', 'Pal, a Meeticulous mascot, smiling', 'Start close to home', 'First bookings almost always come from your own circle, not strangers.') + CTA + C.signOff('Tithi', 'Meeticulous'),
+    cta_label: 'Share my link', cta_url: '{{link}}',
+  },
+
+  {
+    event_key: 'HOST_PAYOUT_WAITING_NUDGE', audience: 'vendor', category: 'Payments', sender_key: 'tithi',
+    name: 'Host — Payout Waiting (KYC)', subject: 'You have a payout waiting, {{first_name}}',
+    preview_text: 'Finish KYC and we will send it to your bank.',
+    email_category: 'Payment Receipt',
+    email_reason: 'You received this because you have earnings waiting on Meeticulous.',
+    html_content:
+      life('Payouts', 'credit-card') + top('Your money is waiting, {{first_name}}', 'You have earned on Meeticulous. To send it to your bank we need a quick KYC: your PAN and bank details. It is a regulatory requirement.') +
+      mascot('rupy-proud', 'Rupy, a Meeticulous mascot, looking proud', 'About three minutes', 'Keep your PAN and bank details ready.') + CTA + C.signOff('Tithi', 'Meeticulous'),
+    cta_label: 'Finish KYC', cta_url: '{{link}}',
+  },
 
   // ── 60-day Pro taste (sent by services/proTasteNudges.js) ───────────────────────
   // Free hosts get WhatsApp reminders + reschedule alerts for 60 days from their
   // first booking. {{link}} is the dashboard / upgrade URL for each stage.
 
-  ...[
-    ['PRO_TASTE_STARTED', 'Pro Taste — Started', 'Upgrade', 'Your first booking is in, {{first_name}}',
-      'WhatsApp reminders are on for 60 days.', 'Your plan', 'You are receiving this because you are a Meeticulous host on the free plan.',
-      'Your first booking is in, {{first_name}}',
-      'For the next 60 days your guests get <strong>WhatsApp reminders</strong>, and you both get <strong>reschedule alerts</strong> — that is Pro, on us. After {{taste_ends_on}} they switch to email unless you go Pro.',
-      'See my bookings'],
-    ['PRO_TASTE_ENDING', 'Pro Taste — Ending Soon', 'Upgrade', '{{days_left}} days left of WhatsApp reminders',
-      'They switch to email on {{taste_ends_on}}.', 'Your plan', 'You are receiving this because you are a Meeticulous host on the free plan.',
-      '{{days_left}} days left of WhatsApp reminders',
-      'Since your first booking, Meeticulous has sent WhatsApp reminders for <strong>{{reminded_count}}</strong> of your bookings. On {{taste_ends_on}} they switch to email. Keep them on with Pro — founding price ₹899/yr incl. GST, locked for life. {{spots_line}}',
-      'Keep WhatsApp reminders'],
-    ['PRO_TASTE_ENDED', 'Pro Taste — Ended', 'Upgrade', 'WhatsApp reminders are now off',
-      'Your guests now get email reminders only.', 'Your plan', 'You are receiving this because you are a Meeticulous host on the free plan.',
-      'WhatsApp reminders are now off',
-      'Your guests now get email reminders only, and reschedule alerts are off for you. Everything else stays the same — your page, bookings and payments keep working. Turn WhatsApp back on any time with Pro.',
-      'Turn WhatsApp back on'],
-  ].map(([event_key, name, category, subject, preview_text, email_category, email_reason, title, body, cta_label]) => ({
-    event_key, name, category, subject, preview_text, email_category, email_reason,
-    audience: 'vendor', sender_key: 'tithi',
-    html_content: h(title) + lead(body) + '<!--cta-->' + C.signOff('Tithi', 'Meeticulous team · just reply with any question'),
-    cta_label, cta_url: '{{link}}',
-  })),
+  {
+    event_key: 'PRO_TASTE_STARTED', audience: 'vendor', category: 'Upgrade', sender_key: 'tithi',
+    name: 'Pro Taste — Started', subject: 'Your first booking is in, {{first_name}}',
+    preview_text: 'WhatsApp reminders are on for 60 days.',
+    email_category: 'Your plan',
+    email_reason: 'You received this because you are a Meeticulous host on the free plan.',
+    html_content:
+      life('Your plan', 'gift') + top('Your first booking is in, {{first_name}}', 'For the next 60 days your guests get WhatsApp reminders, and you both get reschedule alerts. That is Pro, on us.') +
+      mascot('tara-starry', 'Tara, a Meeticulous mascot, cheering', 'After {{taste_ends_on}}', 'They switch to email unless you go Pro.') + CTA + C.signOff('Tithi', 'Meeticulous team. Just reply with any question.'),
+    cta_label: 'See my bookings', cta_url: '{{link}}',
+  },
+
+  {
+    event_key: 'PRO_TASTE_ENDING', audience: 'vendor', category: 'Upgrade', sender_key: 'tithi',
+    name: 'Pro Taste — Ending Soon', subject: '{{days_left}} days left of WhatsApp reminders',
+    preview_text: 'They switch to email on {{taste_ends_on}}.',
+    email_category: 'Your plan',
+    email_reason: 'You received this because you are a Meeticulous host on the free plan.',
+    html_content:
+      life('Your plan', 'clock') + top('{{days_left}} days left of WhatsApp reminders', 'Since your first booking, Meeticulous has sent WhatsApp reminders for {{reminded_count}} of your bookings. On {{taste_ends_on}} they switch to email.') +
+      D.EmailNotice({ title: 'Keep them on with Pro', body: 'Founding price ₹899 a year incl. GST, locked for life. {{spots_line}}' }) +
+      CTA + C.signOff('Tithi', 'Meeticulous team. Just reply with any question.'),
+    cta_label: 'Keep WhatsApp reminders', cta_url: '{{link}}',
+  },
+
+  {
+    event_key: 'PRO_TASTE_ENDED', audience: 'vendor', category: 'Upgrade', sender_key: 'tithi',
+    name: 'Pro Taste — Ended', subject: 'WhatsApp reminders are now off',
+    preview_text: 'Your guests now get email reminders only.',
+    email_category: 'Your plan',
+    email_reason: 'You received this because you are a Meeticulous host on the free plan.',
+    html_content:
+      life('Your plan', 'clock') + top('WhatsApp reminders are now off', 'Your guests now get email reminders only, and reschedule alerts are off for you.') +
+      mascot('tara-starry', 'Tara, a Meeticulous mascot, cheering', 'Everything else stays', 'Your page, bookings and payments keep working. Turn WhatsApp back on any time with Pro.') +
+      CTA + C.signOff('Tithi', 'Meeticulous team. Just reply with any question.'),
+    cta_label: 'Turn WhatsApp back on', cta_url: '{{link}}',
+  },
 
   // ── Marketing ─────────────────────────────────────────────────────────────────
 
@@ -881,85 +949,83 @@ const TEMPLATES = [
   // 2 and 4 are behind the `pro_upgrade_followups` flag (ships OFF). Every price
   // claim carries UPGRADE_DISCLOSURE: never "no fees" / "keep every rupee".
 
-  (() => { const t = themeForCategory('Upgrade'); return {
+  {
     event_key: 'UPGRADE_COMMISSION_NUDGE', audience: 'all', category: 'Marketing', sender_key: 'news',
     name: 'Upgrade — 0% Commission', subject: 'What 9% cost you in the last 30 days',
     preview_text: 'One number from your bookings, and what it would be on Pro.',
     email_category: 'Upgrade',
-    email_reason: 'You are receiving this because you are a Meeticulous host on the free plan.',
+    email_reason: 'You received this because you are a Meeticulous host on the free plan.',
     html_content:
-      C.heroBand(t, { kick: 'Commission in the last 30 days', big: '{{commission_total}}', sub: 'Your bookings, your math, {{first_name}}.' }) +
-      lead('On Starter, Meeticulous takes a <strong>9%</strong> platform commission on each appointment. Across your last {{bookings_count}} paid bookings that came to <strong>{{commission_total}}</strong>.') +
-      lead('Pro charges 0% Meeticulous platform commission on appointments, with no monthly limit. Yearly, it costs ₹1,199, about ₹99 a month.') +
-      C.infoCard(t, [['Starter', '9% per appointment'], ['Pro', '0% on appointments'], ['Pro yearly', '₹1,199 incl. GST'], ['Pro pays for itself at', '₹1,111 a month in bookings']]) +
-      lead('If your bookings already pass that line, Starter is the more expensive plan.') +
-      note(UPGRADE_DISCLOSURE),
+      life('Your numbers', 'credit-card') + top('You paid {{commission_total}} in commission in the last 30 days', 'Your bookings, your math, {{first_name}}. On Starter, Meeticulous takes a 9% platform commission on each appointment.') +
+      D.EmailMetricRow({ items: [{ label: 'Commission', value: '{{commission_total}}', sub: 'Last 30 days' }, { label: 'Paid bookings', value: '{{bookings_count}}', sub: 'Last 30 days' }] }) +
+      para('Pro charges 0% Meeticulous platform commission on appointments, with no monthly limit. Yearly, it costs ₹1,199, about ₹99 a month.') +
+      D.EmailDetails([['Starter', '9% per appointment'], ['Pro', '0% on appointments'], ['Pro yearly', '₹1,199 incl. GST'], ['Pro pays for itself at', '₹1,111 a month in bookings']]) +
+      CTA + mascot('tara-starry', 'Tara, a Meeticulous mascot, cheering', 'The simple test', 'If your bookings already pass that line, Starter is the more expensive plan.') + small(UPGRADE_DISCLOSURE),
     cta_label: 'See my numbers on Pro', cta_url: '{{upgrade_url}}',
-  }; })(),
+  },
 
-  (() => { const t = themeForCategory('Upgrade'); return {
+  {
     event_key: 'PRO_UPGRADE_CLIENTS', audience: 'vendor', category: 'Marketing', sender_key: 'news',
     name: 'Upgrade — Your Regulars', subject: 'Your regulars, remembered',
     preview_text: 'Every client, WhatsApp reminders on every booking, and a nudge on day 21.',
     email_category: 'Upgrade',
-    email_reason: 'You are receiving this because you are a Meeticulous host on the free plan.',
+    email_reason: 'You received this because you are a Meeticulous host on the free plan.',
     html_content:
-      C.heroBand(t, { kick: 'Pro', h2: 'Fewer no-shows. More regulars.', sub: 'Three things change the day you switch, {{first_name}}.' }) +
-      lead('<strong>Every client, full history.</strong> Starter shows your 50 most recent clients with phone numbers masked. Pro keeps everyone, with notes, history and export.') +
-      lead('<strong>WhatsApp reminders on every booking.</strong> Starter sends them for your first 60 days, then email. Pro keeps WhatsApp on for good, so fewer people forget.') +
-      lead('<strong>A day-21 rebook nudge.</strong> On top of the day-3 follow-up, Pro reminds a guest to book again three weeks later. Guests can also reschedule themselves, and you get a WhatsApp alert.') +
-      lead('Plus 0% Meeticulous platform commission on appointments, unlimited AI service writing and Creator Intelligence for your forecast and win-backs.') +
-      note(UPGRADE_DISCLOSURE),
+      life('Meeticulous Pro', 'users') + top('Fewer no-shows. More regulars.', 'Three things change the day you switch, {{first_name}}.') +
+      D.EmailFeatureSteps({ steps: [
+        { title: 'Every client, full history', description: 'Starter shows your 50 most recent clients with phone numbers masked. Pro keeps everyone, with notes, history and export.' },
+        { title: 'WhatsApp reminders on every booking', description: 'Starter sends them for your first 60 days, then email. Pro keeps WhatsApp on for good, so fewer people forget.' },
+        { title: 'A day-21 rebook nudge', description: 'On top of the day-3 follow-up, Pro reminds a guest to book again three weeks later. Guests can also reschedule themselves, and you get a WhatsApp alert.' },
+      ] }) +
+      mascot('tara-starry', 'Tara, a Meeticulous mascot, cheering', 'Also in Pro', '0% Meeticulous platform commission on appointments, unlimited AI service writing, and Creator Intelligence for your forecast and win-backs.') +
+      CTA + small(UPGRADE_DISCLOSURE),
     cta_label: 'Upgrade to Pro', cta_url: '{{upgrade_url}}',
-  }; })(),
+  },
 
-  (() => { const t = themeForCategory('Upgrade'); return {
+  {
     event_key: 'FOUNDING_SPOTS_LOW', audience: 'vendor', category: 'Marketing', sender_key: 'news',
     name: 'Upgrade — Founding Spots Low', subject: '₹899 a year, locked for as long as you stay',
     preview_text: 'Founding pricing for the first 100 Pro hosts. {{spots_left}} spots left.',
     email_category: 'Upgrade',
-    email_reason: 'You are receiving this because you are a Meeticulous host on the free plan.',
+    email_reason: 'You received this because you are a Meeticulous host on the free plan.',
     html_content:
-      C.heroBand(t, { kick: 'Founding spots left', big: '{{spots_left}}', sub: 'of 100, {{first_name}}.' }) +
-      lead('The first 100 hosts who go Pro yearly pay <strong>₹899</strong> instead of ₹1,199, and keep that price for life.') +
-      C.infoCard(t, [['Founding yearly', '₹899 incl. GST, locked'], ['Standard yearly', '₹1,199 incl. GST'], ['Monthly', '₹199 either way'], ['Includes', 'Everything in Pro']]) +
-      lead("You've paid <strong>{{commission_total}}</strong> in commission so far. When the 100 are taken, yearly goes back to ₹1,199. Nothing else about Pro changes.") +
-      note(UPGRADE_DISCLOSURE),
+      life('Founding price', 'gift') + top('{{spots_left}} of 100 founding spots left, {{first_name}}', 'The first 100 hosts who go Pro yearly pay ₹899 instead of ₹1,199, and keep that price for life.') +
+      D.EmailDetails([['Founding yearly', '₹899 incl. GST, locked'], ['Standard yearly', '₹1,199 incl. GST'], ['Monthly', '₹199 either way'], ['Includes', 'Everything in Pro']]) +
+      CTA + mascot('tara-starry', 'Tara, a Meeticulous mascot, cheering', 'Your numbers', "You've paid {{commission_total}} in commission so far.") +
+      para('When the 100 are taken, yearly goes back to ₹1,199. Nothing else about Pro changes.') + small(UPGRADE_DISCLOSURE),
     cta_label: 'Claim a founding spot', cta_url: '{{upgrade_url}}',
-  }; })(),
+  },
 
   {
     event_key: 'PRO_UPGRADE_FOUNDER', audience: 'vendor', category: 'Marketing', sender_key: 'news',
     name: 'Upgrade — Founder Note', subject: 'A quick note from Shubham',
     preview_text: 'Why Pro exists, and what I would do in your place.',
     email_category: 'Upgrade',
-    email_reason: 'You are receiving this because you are a Meeticulous host on the free plan.',
+    email_reason: 'You received this because you are a Meeticulous host on the free plan.',
     html_content:
-      lead('Hi {{first_name}},') +
-      lead('I built Meeticulous so people who sell their time can stop chasing bookings. Starter is free and stays free. You can run your whole practice on it.') +
-      lead("Pro is for the point where you're booked often enough that 9% starts to add up. For most hosts that's about two paid appointments a month. Past that, Pro costs less than the commission, and you get the client tools on top.") +
-      lead("If you're not there yet, ignore this, honestly. If you are, the founding price is still open while spots last.") +
-      lead('Either way, hit reply and tell me what would make Meeticulous more useful to you. I read every one.') +
-      '<!--cta-->' + C.signOff('Shubham', 'Founder, Meeticulous'),
+      life('A note', 'message-circle') + D.EmailHero({ headline: 'Hi {{first_name}},' }) +
+      para('I built Meeticulous so people who sell their time can stop chasing bookings. Starter is free and stays free. You can run your whole practice on it.') +
+      para("Pro is for the point where you're booked often enough that 9% starts to add up. For most hosts that's about two paid appointments a month. Past that, Pro costs less than the commission, and you get the client tools on top.") +
+      para("If you're not there yet, ignore this, honestly. If you are, the founding price is still open while spots last.") +
+      para('Either way, hit reply and tell me what would make Meeticulous more useful to you. I read every one.') +
+      CTA + C.signOff('Shubham', 'Founder, Meeticulous'),
     cta_label: 'Compare Starter and Pro', cta_url: '{{upgrade_url}}',
   },
 
   // ── Newsletter ────────────────────────────────────────────────────────────────
 
-  (() => { const t = themeForCategory('Newsletter'); return {
+  {
     event_key: 'NEWSLETTER_WELCOME', audience: 'all', category: 'Newsletter', sender_key: 'news',
     name: 'Newsletter Welcome', subject: 'Welcome to the Collective',
-    preview_text: 'Practical tips, templates and honest lessons — straight to your inbox.',
+    preview_text: 'Practical tips, templates and honest lessons, straight to your inbox.',
     email_category: 'Newsletter',
-    email_reason: 'You are receiving this email because you subscribed to the Meeticulous newsletter.',
+    email_reason: 'You received this email because you subscribed to the Meeticulous newsletter.',
     html_content:
-      C.heroImage('newsletter-welcome', 'Welcome to the newsletter') +
-      h("You're in.") +
-      lead('Thanks for subscribing. Every week we send tips, templates and honest lessons on getting booked and paid.') +
-      lead('No noise, no spam — just the good stuff.') +
-      note('Not for you? You can unsubscribe any time using the link below.'),
+      life('Newsletter', 'message-circle') + top("You're in.", 'Thanks for subscribing. Every week we send tips, templates and honest lessons on getting booked and paid.') +
+      mascot('squad-wave', 'The four Meeticulous mascots waving', 'Welcome to the Collective', 'No noise, no spam. Just the good stuff.') +
+      CTA + small('Not for you? You can unsubscribe any time using the link below.'),
     cta_label: 'Explore Meeticulous', cta_url: '{{website_url}}',
-  }; })(),
+  },
 
   // ── Community (reply / mention / removal) ────────────────────────────────────
 
@@ -1308,25 +1374,24 @@ const TEMPLATES = [
     name: 'Host — 30 days quiet', subject: 'Everything ok, {{first_name}}?',
     preview_text: "It's been a quiet month on your page.",
     email_category: 'Community Update',
-    email_reason: 'You are receiving this because you are a Meeticulous host and your page has had no bookings for 30 days.',
+    email_reason: 'You received this because you are a Meeticulous host and your page has had no bookings for 30 days.',
     html_content:
-      h('Everything ok, {{first_name}}?') +
-      lead("It's been a quiet month on your Meeticulous page — no new bookings in the last 30 days.") +
-      lead("Sometimes life gets in the way, sometimes a page needs a refresh. Either way, we'd love to help if there's anything we can do — just reply to this email."),
+      life('Check-in', 'clock') + top('Everything ok, {{first_name}}?', "It's been a quiet month on your Meeticulous page, with no new bookings in the last 30 days.") +
+      mascot('pal-curious', 'Pal, a Meeticulous mascot, peeking in', 'A quick check', 'Are your open hours up to date? Guests can only book the slots you open.') +
+      CTA + para("Sometimes life gets in the way, sometimes a page needs a refresh. Either way, we'd love to help if there's anything we can do. Just reply to this email.") + C.signOff('Tithi', 'Meeticulous'),
     cta_label: 'Open my dashboard', cta_url: '{{dashboard_url}}',
   },
 
   {
     event_key: 'HOST_DORMANT_60D', audience: 'vendor', category: 'Engagement', sender_key: 'shubham',
     name: 'Host — 60 days quiet', subject: 'A note from Shubham',
-    preview_text: "I noticed your page has been quiet — just checking in.",
+    preview_text: 'I noticed your page has been quiet. Just checking in.',
     email_category: 'Community Update',
-    email_reason: 'You are receiving this because you are a Meeticulous host and your page has had no bookings for 60 days.',
+    email_reason: 'You received this because you are a Meeticulous host and your page has had no bookings for 60 days.',
     html_content:
-      h('{{first_name}}, a quick note') +
-      lead("It's been two months since your last booking on Meeticulous, so I figured I'd write.") +
-      lead("I don't know what changed — the work, the audience, the platform. I'd like to. If you have five minutes, hit reply and tell me what's going on. I read every one of these.") +
-      lead("No pitch. Just curious."),
+      life('Check-in', 'clock') + top('{{first_name}}, a quick note', "It's been two months since your last booking on Meeticulous, so I figured I'd write.") +
+      para("I don't know what changed: the work, the audience, the platform. I'd like to. If you have five minutes, hit reply and tell me what's going on. I read every one of these.") +
+      para('No pitch. Just curious.') + CTA + C.signOff('Shubham', 'Founder, Meeticulous'),
     cta_label: 'Open my dashboard', cta_url: '{{dashboard_url}}',
   },
 
@@ -1335,12 +1400,11 @@ const TEMPLATES = [
     name: 'Host — 90 days quiet (final)', subject: 'Last note from me',
     preview_text: "Your page is still here whenever you are.",
     email_category: 'Community Update',
-    email_reason: 'You are receiving this because you are a Meeticulous host and your page has had no bookings for 90 days.',
+    email_reason: 'You received this because you are a Meeticulous host and your page has had no bookings for 90 days.',
     html_content:
-      h('Last one, {{first_name}}') +
-      lead("Three months. I'll stop writing after this.") +
-      lead("Your page is still here — same link, same services, same rate. Come back whenever you're ready, or tell me to delete it. No wrong answer.") +
-      lead("Thanks for trying Meeticulous. Reply any time."),
+      life('Last note', 'message-circle') + top('Last one, {{first_name}}', "Three months. I'll stop writing after this.") +
+      para("Your page is still here: same link, same services, same rate. Come back whenever you're ready, or tell me to delete it. No wrong answer.") +
+      para('Thanks for trying Meeticulous. Reply any time.') + CTA + C.signOff('Shubham', 'Founder, Meeticulous'),
     cta_label: 'Open my dashboard', cta_url: '{{dashboard_url}}',
   },
 
@@ -1353,16 +1417,15 @@ const TEMPLATES = [
     name: 'Host — start KYC', subject: 'Finish your Meeticulous setup, {{first_name}}',
     preview_text: 'Three short steps and your booking page goes live.',
     email_category: 'Onboarding',
-    email_reason: 'You are receiving this because you signed up as a Meeticulous host and have not completed setup.',
+    email_reason: 'You received this because you signed up as a Meeticulous host and have not completed setup.',
     html_content:
-      h('Three short steps, {{first_name}}') +
-      lead("Your Meeticulous page is almost ready. Finish these and it goes live.") +
-      steps(
-        step(1, 'Verify KYC', 'Quick ID check so we can send you payouts.'),
-        step(2, 'Add your first service', 'Name it, price it — a line is enough.'),
-        step(3, 'Share your link', 'Send it to one person who already books with you.'),
-      ) +
-      note('Takes under five minutes. Any trouble, just reply to this email.'),
+      life('Setup reminder', 'clock') + top('Three short steps, {{first_name}}', 'Your Meeticulous page is almost ready. Finish these and it goes live.') +
+      D.EmailFeatureSteps({ steps: [
+        { state: 'current', title: 'Verify KYC', description: 'A quick ID check so we can send you payouts.' },
+        { title: 'Add your first service', description: 'Name it, price it. A line is enough.' },
+        { title: 'Share your link', description: 'Send it to one person who already books with you.' },
+      ] }) +
+      CTA + mascot('rupy-proud', 'Rupy, a Meeticulous mascot, looking proud', 'Under five minutes', 'Any trouble, just reply to this email.'),
     cta_label: 'Finish setup', cta_url: '{{link}}',
   },
 
@@ -1372,13 +1435,12 @@ const TEMPLATES = [
   {
     event_key: 'GUEST_REVIEW_NUDGE', audience: 'all', category: 'Engagement', sender_key: 'tithi',
     name: 'Guest — review nudge', subject: 'How was your session with {{vendor_name}}?',
-    preview_text: 'A few words go a long way for small creators.',
+    preview_text: 'A few words go a long way for an independent host.',
     email_category: 'Community Update',
-    email_reason: 'You are receiving this because you had a session on Meeticulous and have not left a review yet.',
+    email_reason: 'You received this because you had a session on Meeticulous and have not left a review yet.',
     html_content:
-      h('How was it, {{first_name}}?') +
-      lead('You had a session with <strong>{{vendor_name}}</strong> two days ago. If it went well, two lines from you means a lot to a small creator.') +
-      lead('If something was off, reply to this email instead — we read every one and we help sort it out.'),
+      life('Feedback', 'message-circle') + top('How was it, {{first_name}}?', 'You had a session with {{vendor_name}} two days ago. If it went well, two lines from you mean a lot to an independent host.') +
+      CTA + D.EmailNotice({ title: 'Was something off?', body: 'Reply to this email instead. We read every one, and we help sort it out.' }),
     cta_label: 'Leave a review', cta_url: '{{review_url}}',
   },
 
@@ -1390,12 +1452,10 @@ const TEMPLATES = [
     name: 'Host — first review', subject: 'Someone said something nice about you',
     preview_text: 'Your first review is live, {{first_name}}.',
     email_category: 'Community Update',
-    email_reason: 'You are receiving this because someone left a review for you on Meeticulous.',
+    email_reason: 'You received this because someone left a review for you on Meeticulous.',
     html_content:
-      C.heroImage('moment-first-review', 'A quote bubble') +
-      h('{{first_name}}, your first review is in') +
-      lead('{{reviewer_first_name}} just left a review on your page. You can read it on your dashboard.') +
-      lead("First ones mean the most. The stranger just told a future stranger you were worth it."),
+      life('First review', 'message-circle') + top('{{first_name}}, your first review is in', '{{reviewer_first_name}} just left a review on your page. You can read it on your dashboard.') +
+      mascot('ankur-pal-celebrate', 'Ankur and Pal, Meeticulous mascots, cheering', 'First ones mean the most', 'The stranger just told a future stranger you were worth it.') + CTA + C.signOff('Shubham', 'Founder, Meeticulous'),
     cta_label: 'Read it', cta_url: '{{dashboard_url}}',
   },
 
@@ -1404,26 +1464,23 @@ const TEMPLATES = [
     name: 'Host — first 5-star', subject: 'Your first five stars, {{first_name}}',
     preview_text: 'Your first 5-star review just landed.',
     email_category: 'Community Update',
-    email_reason: 'You are receiving this because you received a 5-star review on Meeticulous.',
+    email_reason: 'You received this because you received a 5-star review on Meeticulous.',
     html_content:
-      C.heroImage('moment-first-five-star', 'Five dots in a row') +
-      h('Five stars, {{first_name}}') +
-      lead("{{reviewer_first_name}} rated your session five stars. That's not a number — that's someone saying they'd send a friend to you.") +
-      lead("Mubarak. Take the win."),
+      life('Five stars', 'gift') + top('Five stars, {{first_name}}', "{{reviewer_first_name}} rated your session five stars. That's not a number. That's someone saying they'd send a friend to you.") +
+      mascot('tara-starry', 'Tara, a Meeticulous mascot, cheering', 'Mubarak', 'Take the win.') + CTA + C.signOff('Shubham', 'Founder, Meeticulous'),
     cta_label: 'Read the review', cta_url: '{{dashboard_url}}',
   },
 
   {
     event_key: 'HOST_PERFECT_MONTH', audience: 'vendor', category: 'Celebrations', sender_key: 'shubham',
     name: 'Host — perfect month', subject: 'A perfect month, {{first_name}}',
-    preview_text: '100% show-up in {{month_name}} — that is rare.',
+    preview_text: 'Every guest showed up in {{month_name}}. That is rare.',
     email_category: 'Community Update',
-    email_reason: 'You are receiving this because every booking on your page in the last month was completed.',
+    email_reason: 'You received this because every booking on your page in the last month was completed.',
     html_content:
-      C.heroImage('moment-perfect-month', 'A calendar page, all filled') +
-      h("A clean month, {{first_name}}") +
-      lead("{{completed_count}} bookings in {{month_name}}. Zero no-shows. Zero cancellations.") +
-      lead("This is harder than it looks. It means your reminders landed, your guests showed up, and whatever your session is — it was worth the trip."),
+      life('Perfect month', 'calendar-plus') + top('A clean month, {{first_name}}', '{{completed_count}} bookings in {{month_name}}. Zero no-shows. Zero cancellations.') +
+      D.EmailMetricRow({ items: [{ label: 'Completed', value: '{{completed_count}}' }, { label: 'No-shows', value: '0' }, { label: 'Cancellations', value: '0' }] }) +
+      mascot('squad-wave', 'The four Meeticulous mascots waving', 'Harder than it looks', 'Your reminders landed, your guests showed up, and your session was worth the trip.') + C.signOff('Shubham', 'Founder, Meeticulous'),
     cta_label: '', cta_url: '',
   },
 
@@ -1432,12 +1489,10 @@ const TEMPLATES = [
     name: 'Host — 3-week streak', subject: 'Three weeks in a row, {{first_name}}',
     preview_text: 'At least one booking every week for three weeks.',
     email_category: 'Community Update',
-    email_reason: 'You are receiving this because your page took bookings three weeks in a row.',
+    email_reason: 'You received this because your page took bookings three weeks in a row.',
     html_content:
-      C.heroImage('moment-booking-streak', 'Three beats in a row') +
-      h('Three weeks, {{first_name}}') +
-      lead("At least one booking every week for the last three weeks on your Meeticulous page. That's a rhythm.") +
-      lead("Keep it going. Reply if you want help pushing it to four."),
+      life('On a roll', 'calendar-plus') + top('Three weeks, {{first_name}}', "At least one booking every week for the last three weeks on your Meeticulous page. That's a rhythm.") +
+      mascot('ankur-pal-celebrate', 'Ankur and Pal, Meeticulous mascots, cheering', 'Keep it going', 'Reply if you want help pushing it to four.') + C.signOff('Shubham', 'Founder, Meeticulous'),
     cta_label: '', cta_url: '',
   },
 
@@ -1446,13 +1501,11 @@ const TEMPLATES = [
     name: 'Host — first repeat guest', subject: 'They came back, {{first_name}}',
     preview_text: '{{guest_first_name}} booked you again.',
     email_category: 'Community Update',
-    email_reason: 'You are receiving this because a past guest booked you again on Meeticulous.',
+    email_reason: 'You received this because a past guest booked you again on Meeticulous.',
     html_content:
-      C.heroImage('moment-first-repeat', 'Two overlapping loops') +
-      h('{{guest_first_name}} came back') +
-      lead("{{guest_first_name}} just booked a second session with you. First repeat is the real signal — whatever you did the first time worked.") +
-      lead("Welcome them back."),
-    cta_label: 'Open the booking', cta_url: '{{dashboard_url}}',
+      life('Repeat guest', 'users') + top('{{guest_first_name}} came back', '{{guest_first_name}} just booked a second session with you, {{first_name}}. The first repeat is the real signal: whatever you did the first time worked.') +
+      mascot('pal-ankur-team', 'Pal and Ankur, Meeticulous mascots, side by side', 'Your first regular', 'Welcome them back.') + CTA + C.signOff('Shubham', 'Founder, Meeticulous'),
+    cta_label: 'Open the booking', cta_url: '{{dashboard_url}}/bookings',
   },
 
   {
@@ -1460,26 +1513,22 @@ const TEMPLATES = [
     name: 'Guest — explorer (5 hosts)', subject: 'Five hosts in, {{first_name}}',
     preview_text: "You've booked five different hosts on Meeticulous.",
     email_category: 'Community Update',
-    email_reason: 'You are receiving this because you have booked five different hosts on Meeticulous.',
+    email_reason: 'You received this because you have booked five different hosts on Meeticulous.',
     html_content:
-      C.heroImage('moment-explorer', 'A compass of arcs') +
-      h('Five hosts, {{first_name}}') +
-      lead("You've booked five different hosts on Meeticulous. Most guests don't — most settle into one.") +
-      lead("Thanks for exploring. If any of them is worth a friend knowing about, your words travel further than our ads do."),
+      life('Explorer', 'users') + top('Five hosts, {{first_name}}', "You've booked five different hosts on Meeticulous. Most guests don't. Most settle into one.") +
+      mascot('ankur-wave', 'Ankur, a Meeticulous mascot, waving hello', 'Thanks for exploring', 'If any of them is worth a friend knowing about, your words travel further than our ads do.') + C.signOff('Shubham', 'Founder, Meeticulous'),
     cta_label: '', cta_url: '',
   },
 
   {
     event_key: 'GUEST_COMEBACK', audience: 'all', category: 'Celebrations', sender_key: 'shubham',
     name: 'Guest — comeback', subject: 'Good to see you again, {{first_name}}',
-    preview_text: "Welcome back — it's been a while.",
+    preview_text: 'Welcome back. It has been a while.',
     email_category: 'Community Update',
-    email_reason: 'You are receiving this because you returned to Meeticulous after a long break.',
+    email_reason: 'You received this because you returned to Meeticulous after a long break.',
     html_content:
-      C.heroImage('moment-comeback', 'A soft returning arc') +
-      h('Good to see you, {{first_name}}') +
-      lead("It's been a while since your last booking on Meeticulous — and you just made another one. Noticed, and figured I'd write.") +
-      lead("Nothing to do. Just wanted to say welcome back."),
+      life('Welcome back', 'message-circle') + top('Good to see you, {{first_name}}', "It's been a while since your last booking on Meeticulous, and you just made another one. Noticed, and figured I'd write.") +
+      mascot('pal-happy', 'Pal, a Meeticulous mascot, smiling', 'Nothing to do', 'Just wanted to say welcome back.') + C.signOff('Shubham', 'Founder, Meeticulous'),
     cta_label: '', cta_url: '',
   },
 
@@ -1488,12 +1537,10 @@ const TEMPLATES = [
     name: 'Guest — review landed', subject: 'Your words reached them',
     preview_text: 'Your review of {{vendor_name}} is live.',
     email_category: 'Community Update',
-    email_reason: "You are receiving this because your review is now live on the host's page.",
+    email_reason: "You received this because your review is now live on the host's page.",
     html_content:
-      C.heroImage('moment-review-landed', 'A paper-plane shape') +
-      h('{{first_name}}, your words are live') +
-      lead('Your review of <strong>{{vendor_name}}</strong> is now on their page. A future guest will read it and decide to try them.') +
-      lead("That's the whole flywheel. Thank you."),
+      life('Review live', 'message-circle') + top('{{first_name}}, your words are live', 'Your review of {{vendor_name}} is now on their page. A future guest will read it and decide to try them.') +
+      mascot('pal-happy', 'Pal, a Meeticulous mascot, smiling', 'Thank you', "That's the whole flywheel.") + CTA + C.signOff('Shubham', 'Founder, Meeticulous'),
     cta_label: "See the host's page", cta_url: '{{host_url}}',
   },
 
@@ -1503,14 +1550,13 @@ const TEMPLATES = [
   {
     event_key: 'HOST_LOW_RATINGS_RUN', audience: 'vendor', category: 'Engagement', sender_key: 'shubham',
     name: 'Host — 3 low ratings', subject: 'Hey {{first_name}}, a private note',
-    preview_text: 'Short, private. Just a check-in.',
+    preview_text: 'Short and private. Just a check-in.',
     email_category: 'Community Update',
-    email_reason: 'You are receiving this because of a change in review pattern on your Meeticulous page. This email is private to you.',
+    email_reason: 'You received this because of a change in review pattern on your Meeticulous page. This email is private to you.',
     html_content:
-      h('{{first_name}}, a private note') +
-      lead("Your last three reviews on Meeticulous came in at three stars or below. Could mean nothing. Could mean something to fix.") +
-      lead("Not a nudge, not a performance email. If you want to look at it together — pricing, slot length, scheduling, whatever's in the way — hit reply and I'll set up a short call. On me.") +
-      lead("Everything stays between us."),
+      life('Private note', 'message-circle') + top('{{first_name}}, a private note', 'Your last three reviews on Meeticulous came in at three stars or below. Could mean nothing. Could mean something to fix.') +
+      para("Not a nudge, not a performance email. If you want to look at it together (pricing, slot length, scheduling, whatever's in the way), hit reply and I'll set up a short call. On me.") +
+      mascot('pal-curious', 'Pal, a Meeticulous mascot, peeking in', 'Just between us', 'Everything stays private.') + C.signOff('Shubham', 'Founder, Meeticulous'),
     cta_label: '', cta_url: '',
   },
 
@@ -1519,12 +1565,11 @@ const TEMPLATES = [
     name: 'Host — paused by user', subject: "We'll keep it safe, {{first_name}}",
     preview_text: 'Your page is paused. Come back anytime.',
     email_category: 'Community Update',
-    email_reason: 'You are receiving this because you paused your hosting page on Meeticulous.',
+    email_reason: 'You received this because you paused your hosting page on Meeticulous.',
     html_content:
-      h("We'll hold your spot, {{first_name}}") +
-      lead("You paused your Meeticulous page. That's fine — things happen.") +
-      lead("Nothing is deleted. Your link, services, reviews, history — all here when you're back. Flip hosting back on from your dashboard whenever that is: tomorrow, next month, next year.") +
-      lead("Take care."),
+      life('Page paused', 'clock') + top("We'll hold your spot, {{first_name}}", "You paused your Meeticulous page. That's fine, things happen.") +
+      para("Nothing is deleted. Your link, services, reviews and history are all here when you're back. Flip hosting back on from your dashboard whenever that is: tomorrow, next month, next year.") +
+      para('Take care.') + C.signOff('Shubham', 'Founder, Meeticulous'),
     cta_label: '', cta_url: '',
   },
 
