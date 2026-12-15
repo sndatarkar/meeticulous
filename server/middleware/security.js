@@ -211,6 +211,21 @@ const clickLimiter = rateLimit({
   skip: skipWhenOpen,
 });
 
+// Blog comments and reactions — public, no account. Comments also wait for approval,
+// so this only keeps one address from filling the review queue.
+const perHourByIp = (name, max, message) => rateLimit({
+  store: makeRateLimitStore(name),
+  windowMs: 60 * 60 * 1000,
+  max,
+  standardHeaders: true,
+  legacyHeaders: false,
+  keyGenerator: ipKeyGenerator,
+  message: { message },
+  skip: skipWhenOpen,
+});
+const blogCommentLimiter = perHourByIp('blog_comment', 5, 'You have posted a few comments already. Please try again in an hour.');
+const blogReactionLimiter = perHourByIp('blog_reaction', 60, 'Too many reactions. Please try again later.');
+
 // Booking creation — public + fires email/WhatsApp notifications; cap per IP.
 const bookingLimiter = rateLimit({
   store: makeRateLimitStore('booking'),
@@ -522,6 +537,8 @@ module.exports = {
   slotsLimiter,
   searchLimiter,
   clickLimiter,
+  blogCommentLimiter,
+  blogReactionLimiter,
   uploadLimiter,
   freeDownloadLimiter,
   freeDownloadIpLimiter,
