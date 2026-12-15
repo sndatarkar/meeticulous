@@ -26,7 +26,7 @@ export const breakEven = (charge, cadence) =>
 // Every line maps to a PLAN_MATRIX row where Starter and Pro differ. Never add a
 // benefit Starter already has (the 1-hour reminder was listed here once; it is free).
 export const BENEFITS = {
-  commission: '0% commission on appointments',
+  commission: '0% commission on appointments', // listed under Pro only
   whatsapp: 'WhatsApp reminders on every booking',
   reschedule: 'Guests reschedule themselves',
   clients: 'Your full client book, with history',
@@ -40,7 +40,7 @@ export const BENEFITS = {
 const DEFAULT_ORDER = ['commission', 'whatsapp', 'reschedule', 'clients'];
 
 const HEADLINES = {
-  commission: '0% Meeticulous commission on appointments',
+  commission: 'Go Pro and pay 0% commission on appointments',
   clients: 'See every client, with their full history',
   social: 'Add all 15 social links to your page',
   theme: 'Choose from 18 colours for your page',
