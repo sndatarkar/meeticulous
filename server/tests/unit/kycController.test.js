@@ -20,6 +20,9 @@ jest.mock('../../services/kycOnboarding', () => ({
   onKycApproved: jest.fn(),
 }));
 
+const mockMx = jest.fn();
+jest.mock('dns', () => ({ ...jest.requireActual('dns'), promises: { resolveMx: (...a) => mockMx(...a) } }));
+
 const { supabaseAdmin } = require('../../config/supabase');
 const { encrypt, decrypt } = require('../../utils/kycCrypto');
 const ctrl = require('../../controllers/kycController');
@@ -52,7 +55,7 @@ const validBody = () => ({
   full_name: 'Asha Rao',
   email: 'asha@example.com',
   phone: '9876543210',
-  pan_number: 'ABCDE1234F',
+  pan_number: 'ABCPE1234F',
   aadhaar_number: '123412341234',
   holder_name: 'Asha Rao',
   bank_name: 'HDFC',
@@ -70,7 +73,7 @@ const validBody = () => ({
   aadhaar_doc_url: `${USER}/aadhaar_1.pdf`,
 });
 
-beforeEach(() => jest.clearAllMocks());
+beforeEach(() => { jest.clearAllMocks(); mockMx.mockResolvedValue([{ exchange: 'mx.example.com', priority: 10 }]); });
 
 // ── submitKyc: encryption at rest ───────────────────────────────
 test('submitKyc encrypts PAN/Aadhaar/account and stores no plaintext', async () => {
@@ -83,12 +86,12 @@ test('submitKyc encrypts PAN/Aadhaar/account and stores no plaintext', async () 
   expect(res.status).toHaveBeenCalledWith(201);
   const [payload] = chain.upsert.mock.calls[0];
   // Round-trips back to the original value...
-  expect(decrypt(payload.pan_number)).toBe('ABCDE1234F');
+  expect(decrypt(payload.pan_number)).toBe('ABCPE1234F');
   expect(decrypt(payload.aadhaar_number)).toBe('123412341234');
   expect(decrypt(payload.account_number)).toBe('123456789012');
   // ...but the stored blob is not the plaintext.
   const stored = JSON.stringify(payload);
-  expect(stored).not.toContain('ABCDE1234F');
+  expect(stored).not.toContain('ABCPE1234F');
   expect(stored).not.toContain('123412341234');
   expect(stored).not.toContain('123456789012');
   expect(payload.status).toBe('pending');
@@ -119,11 +122,13 @@ test('autopilot: submitKyc auto-approves + kicks off onboarding, returns approve
 
 // ── submitKyc: validation ───────────────────────────────────────
 test.each([
-  ['pan_number', 'ABC123', 'PAN must match ABCDE1234F.'],
+  ['pan_number', 'ABC123', 'PAN must match ABCPE1234F.'],
+  ['pan_number', 'ABCDE1234F', 'PAN must match ABCPE1234F.'], // D is not a holder type
   ['aadhaar_number', '1234', 'Aadhaar must be 12 digits.'],
   ['ifsc', 'BAD', 'IFSC must match ABCD0123456.'],
   ['email', 'not-an-email', 'Valid email is required.'],
   ['phone', '123', 'Valid phone number is required.'],
+  ['phone', '762067764754648', 'Valid phone number is required.'],
   ['account_type', 'crypto', 'Account type must be savings or current.'],
 ])('submitKyc rejects a bad %s with 400', async (field, value, message) => {
   const chain = tableChain(null);
@@ -135,6 +140,21 @@ test.each([
   expect(res.status).toHaveBeenCalledWith(400);
   expect(res.json.mock.calls[0][0].errors).toContain(message);
   expect(chain.upsert).not.toHaveBeenCalled();
+});
+
+test('submitKyc stores a +91 number as 10 digits', async () => {
+  const chain = tableChain(null);
+  supabaseAdmin.from.mockReturnValue(chain);
+  await ctrl.submitKyc({ user: { id: USER }, body: { ...validBody(), phone: '+91 98765 43210' } }, mockRes());
+  expect(chain.upsert.mock.calls[0][0].phone).toBe('9876543210');
+});
+
+test.each([['ENOTFOUND', 400], ['ESERVFAIL', 201]])('submitKyc on an email domain lookup of %s returns %i', async (code, status) => {
+  mockMx.mockRejectedValue(Object.assign(new Error(code), { code }));
+  supabaseAdmin.from.mockReturnValue(tableChain(null));
+  const res = mockRes();
+  await ctrl.submitKyc({ user: { id: USER }, body: { ...validBody(), email: 'a@gmail.comcnsns' } }, res);
+  expect(res.status).toHaveBeenCalledWith(status);
 });
 
 test('submitKyc refuses document keys belonging to another user', async () => {
