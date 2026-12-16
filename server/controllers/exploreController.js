@@ -7,8 +7,10 @@
 const { supabaseAdmin } = require('../config/supabase');
 const responseCache = require('../services/responseCache');
 const { setPublicCache } = require('../utils/httpCache');
-const { search, suggest, facetsOf, norm, cityOf } = require('../lib/exploreSearch');
-const { OPEN_TYPES } = require('../lib/exploreTypes');
+const { search, searchHosts, suggest, suggestGood, facetsOf, norm, cityOf } = require('../lib/exploreSearch');
+const { OPEN_TYPES, TYPE_FILTERS, PRODUCT_KINDS } = require('../lib/exploreTypes');
+const { chooseType } = require('../lib/exploreChoose');
+const { loadCourses, loadProducts } = require('../services/exploreGoods');
 const { controlRows, loadHidden } = require('../services/searchControls');
 
 // Read-through cache TTL for the public catalog (matches host/service pages).
@@ -22,7 +24,7 @@ const CATALOG_CAP = 2000;
 // memory per request. Replaces the per-query `explore:v3:` keys, so pagination,
 // filters and every query share a single DB read per 120s. Bump the version
 // whenever toEntry's shape changes, so stored entries are never misread.
-const CATALOG_KEY = 'explore:v6:services';
+const CACHE_PREFIX = 'explore:v7:';
 
 const MODES = ['online', 'offline'];
 const PRICES = ['free', 'under-1000', '1000-plus'];
@@ -124,7 +126,8 @@ function toEntry(row, profLabel, svcLabel, pins) {
   };
 }
 
-const bustCatalog = () => responseCache.bust(CATALOG_KEY);
+// Every list: hiding a host takes their courses and products out too.
+const bustCatalog = () => responseCache.bust(CACHE_PREFIX);
 
 // One DB read (+ four tiny lookups) builds the whole searchable catalog.
 async function buildCatalog() {
@@ -154,6 +157,36 @@ async function buildCatalog() {
     .map((row) => toEntry(row, profLabel, svcLabel, pins));
 }
 
+// One cached list per type. Hosts are read from the services list.
+const LISTS = { services: buildCatalog, courses: loadCourses, products: loadProducts };
+const listOf = (type) => (type === 'hosts' ? 'services' : type);
+const openLists = () => [...new Set(OPEN_TYPES.map(listOf))];
+
+// { services: entry[], courses: entry[], … } for the open types. A list that fails to
+// load is left out: its tab has no count, and the other pages still work.
+async function loadLists() {
+  const names = openLists();
+  const done = await Promise.allSettled(names.map((name) => responseCache.getOrSet(CACHE_PREFIX + name, EXPLORE_CACHE_MS, LISTS[name])));
+  const lists = {};
+  const errors = {};
+  done.forEach((r, i) => {
+    if (r.status === 'fulfilled') { lists[names[i]] = r.value; return; }
+    errors[names[i]] = r.reason;
+    console.error(`[explore.list.${names[i]}]`, r.reason?.message || r.reason);
+  });
+  return { lists, errors };
+}
+
+// The lists already in the cache, without touching the database.
+async function peekLists() {
+  const lists = {};
+  for (const name of openLists()) {
+    const list = await responseCache.peek(CACHE_PREFIX + name);
+    if (list) lists[name] = list;
+  }
+  return lists;
+}
+
 // Reads every control off the query string. `error` is set when a fixed-choice
 // value is wrong; free text (q, city) is only capped.
 const parseControls = (req) => {
@@ -168,17 +201,21 @@ const parseControls = (req) => {
   const city  = String(req.query.city  || '').trim().slice(0, 60);
   const mode  = String(req.query.mode  || '').trim();
   const price = String(req.query.price || '').trim();
+  const kind  = String(req.query.kind  || '').trim();
   const type  = String(req.query.type  || '').trim() || 'services';
+  const prefer = String(req.query.prefer || '').trim(); // with type=auto: the page the guest is on
 
   let error = null;
   // `service` REQUIRES `category`: service slugs are only unique per profession
   // (v3.60 pair model), so a slug-only filter could leak across professions.
   if (service && !category) error = 'service filter requires a category (profession)';
   else if (type !== 'auto' && !OPEN_TYPES.includes(type)) error = 'Unknown type';
+  else if (prefer && !OPEN_TYPES.includes(prefer)) error = 'Unknown prefer';
+  else if (kind && !Object.hasOwn(PRODUCT_KINDS, kind)) error = 'Unknown kind';
   else if (mode && !MODES.includes(mode)) error = 'mode must be online or offline';
   else if (price && !PRICES.includes(price)) error = `price must be one of: ${PRICES.join(', ')}`;
 
-  return { error, category, service, q, city, mode, price, page, limit };
+  return { error, type, prefer, category, service, q, city, mode, price, kind, page, limit };
 };
 
 const paginate = (ranked, page, limit) => {
@@ -190,27 +227,46 @@ const paginate = (ranked, page, limit) => {
 
 // One response shape for the live and the rate-limited path, so both always
 // honour the same filters.
-function buildResponse(catalog, { category, service, q, city, mode, price, page, limit }) {
-  const { cards, parsed, applied, match } = search(catalog, { category, service, q, city, mode, price });
+function buildResponse(lists, controls) {
+  const { category, service, q, price, kind, page, limit } = controls;
+  const found = {};
+  const counts = {};
+  for (const name of OPEN_TYPES) {
+    const list = lists[listOf(name)];
+    if (!list) continue;
+    // Each page searches with the filters it has, so a tab's count is what the tab shows.
+    const options = { q, ...Object.fromEntries(TYPE_FILTERS[name].map((key) => [key, controls[key]])) };
+    const result = name === 'hosts' ? searchHosts(list, options) : search(list, options);
+    found[name] = { ...result, total: result.cards.length };
+    // Real matches only: "here is everything else" is not a match.
+    counts[name] = result.match === 'exact' || result.match === 'partial' ? result.cards.length : 0;
+  }
+  const type = controls.type !== 'auto' ? controls.type : chooseType({
+    q, found, prefer: controls.prefer, open: OPEN_TYPES,
+    hostNames: (lists.services || []).filter((e) => e.hostIndexable).map((e) => norm(e.card.hostName)),
+  });
+  if (!found[type]) return null; // the one list this answer needs is missing
+  const { cards, parsed, applied, match } = found[type];
   const { total, totalPages, start, items } = paginate(cards, page, limit);
   return {
     start,
     body: {
-      // Only Services is open, so `auto` always resolves to it for now.
-      type: 'services',
-      services: items,
+      type, // the page chosen, when asked with type=auto
+      items,
+      ...(type === 'services' ? { services: items } : {}), // the original name, for existing callers
       // `match` tells the client when results are a fallback (partial / relaxed).
-      meta: { page, limit, total, totalPages, hasMore: page < totalPages, match },
+      meta: { page, limit, total, totalPages, hasMore: page < totalPages, match, counts },
       // `parsed`: what was understood from the typed words. `applied`: the city and
       // mode actually asked for, typed or chosen, even when results had to relax them.
-      filters: { category, service, q, price, parsed, applied },
-      facets: facetsOf(catalog),
+      filters: { category, service, q, price, kind, parsed, applied },
+      facets: facetsOf(lists[listOf(type)].filter((e) => type !== 'hosts' || e.hostIndexable)),
     },
   };
 }
 
 // ── GET /api/explore ──────────────────────────────────────────
-// Lists SERVICES ranked by precomputed quality score × search relevance.
+// Lists one type (default: services). Services rank by precomputed quality score ×
+// search relevance; `type=auto` opens the page that fits the search best.
 // `log=0` marks automatic requests (recommendation rows), which must not be
 // counted as guest searches.
 async function listServices(req, res) {
@@ -221,21 +277,29 @@ async function listServices(req, res) {
     // Read-through cache (120s, Redis L1, fail-open) of the whole catalog. The
     // query is parsed deterministically ("Mock Interview offline Nagpur" →
     // topic/city/mode) and matched in memory — see lib/exploreSearch.js.
-    const catalog = await responseCache.getOrSet(CATALOG_KEY, EXPLORE_CACHE_MS, buildCatalog);
-    const { body, start } = buildResponse(catalog, controls);
+    const { lists, errors } = await loadLists();
+    const answer = buildResponse(lists, controls);
+    if (!answer) throw errors[listOf(controls.type)] || errors.services || new Error('list missing');
+    const { body, start } = answer;
 
     if (req.query.log !== '0') {
-      const { category, service, price } = controls;
+      const { category, service, price, kind } = controls;
       const { parsed, applied } = body.filters;
       logSearchEvent(req, {
         q: controls.q,
-        filters: { type: body.type, category, service, price, ...parsed, applied, match: body.meta.match },
+        filters: {
+          type: body.type, auto: controls.type === 'auto', category, service, price, kind, ...parsed, applied, match: body.meta.match,
+        },
         page: controls.page,
-        results: body.services.map((c, i) => ({ service_id: c.id, rank: start + i + 1, score: c.score })),
+        // Only services are named service_id; explore_clicks and the admin console join on it.
+        results: body.items.map((c, i) => (body.type === 'services'
+          ? { service_id: c.id, rank: start + i + 1, score: c.score }
+          : { item_id: c.id, rank: start + i + 1 })),
       });
     }
 
-    setPublicCache(res, 120);
+    // An answer with a list missing is not worth keeping for two minutes.
+    if (!Object.keys(errors).length) setPublicCache(res, 120);
     return res.json(body);
   } catch (err) {
     console.error('[explore.listServices]', err);
@@ -250,22 +314,23 @@ async function serveStaleOrEmpty(req, res) {
   try {
     const controls = parseControls(req);
     if (controls.error) return res.status(400).json({ message: controls.error });
-    const catalog = await responseCache.peek(CATALOG_KEY);
-    if (catalog) {
-      const { body } = buildResponse(catalog, controls);
+    const answer = buildResponse(await peekLists(), controls);
+    if (answer) {
+      const { body } = answer;
       setPublicCache(res, 120);
       return res.json({ ...body, meta: { ...body.meta, stale: true } });
     }
     const { category, service, q, price, page, limit } = controls;
     return res.status(200).json({
-      type: 'services',
+      type: controls.type === 'auto' ? 'services' : controls.type,
+      items: [],
       services: [],
       meta: { page, limit, total: 0, totalPages: 0, hasMore: false, rateLimited: true },
       filters: { category, service, q, price },
       facets: facetsOf([]),
     });
   } catch {
-    return res.status(200).json({ services: [], meta: { rateLimited: true }, filters: {} });
+    return res.status(200).json({ items: [], services: [], meta: { rateLimited: true }, filters: {} });
   }
 }
 
@@ -276,9 +341,13 @@ async function getSuggestions(req, res) {
   const q = String(req.query.q || '').trim().slice(0, 80);
   if (q.length < 2) return res.json({ suggestions: [] });
   try {
-    const catalog = await responseCache.getOrSet(CATALOG_KEY, EXPLORE_CACHE_MS, buildCatalog);
-    const suggestions = suggest(catalog, q);
-    setPublicCache(res, 120);
+    const { lists, errors } = await loadLists();
+    const suggestions = [
+      ...suggest(lists.services, q),
+      ...suggestGood(lists.courses, q, 'courses'),
+      ...suggestGood(lists.products, q, 'products'),
+    ];
+    if (!Object.keys(errors).length) setPublicCache(res, 120);
     return res.json({ suggestions });
   } catch (err) {
     console.error('[explore.getSuggestions]', err);
