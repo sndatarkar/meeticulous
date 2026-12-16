@@ -836,7 +836,6 @@ export const logExploreClick = (payload) => {
   } catch { /* analytics best-effort */ }
 };
 export const getExploreFeatured   = ()        => API.get('/explore/featured');
-export const getExploreCategories = ()        => API.get('/explore/categories');
 export const getExploreCollections= ()        => API.get('/explore/collections');
 export const getExploreSponsored  = (keyword) => API.get('/explore/sponsored', { params: { keyword } });
 

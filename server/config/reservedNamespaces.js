@@ -54,6 +54,7 @@ const FUTURE = [
   'learn', 'academy', 'courses', 'partners', 'affiliates', 'developers', 'developer',
   'api-docs', 'enterprise', 'teams', 'team', 'org', 'orgs', 'organization', 'organizations',
   'workspace', 'workspaces', 'community', 'communities', 'marketplace', 'store', 'shop', 'market',
+  'course', 'membership', 'memberships', // Explore hub short links; add to the client list only when each redirect ships
   'leaderboard', 'leaderboards', 'karma', 'lists', // karma leaderboards (pages/leaderboard/) + weekly lists (pages/lists/)
 ];
 
