@@ -249,7 +249,7 @@ describe('GET /api/explore — type, filters, facets, log', () => {
     ({ ...row().profiles, location, primary_category, ...more });
   afterEach(() => supabaseAdmin.from.mockReset());
 
-  test.each(['type=courses', 'type=x', 'mode=hybrid', 'price=cheap'])('%s → 400, no DB query', async (qs) => {
+  test.each(['type=memberships', 'type=x', 'mode=hybrid', 'price=cheap'])('%s → 400, no DB query', async (qs) => {
     const res = await request(app).get(`/api/explore?${qs}`);
     expect(res.status).toBe(400);
     expect(supabaseAdmin.from).not.toHaveBeenCalled();

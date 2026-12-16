@@ -134,6 +134,6 @@ describe('docked search on phones', () => {
     const sheet = screen.getByRole('dialog', { name: 'Search' });
     fireEvent.click(within(sheet).getByRole('button', { name: 'Clear all' }));
     expect(within(sheet).getByRole('combobox', { name: 'Search' }).value).toBe('');
-    expect(onFilter).toHaveBeenCalledWith({ q: '', category: '', service: '', city: '', mode: '', price: '' });
+    expect(onFilter).toHaveBeenCalledWith({ q: '', category: '', service: '', city: '', mode: '', price: '', kind: '' });
   });
 });
