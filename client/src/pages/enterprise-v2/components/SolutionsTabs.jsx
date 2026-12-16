@@ -64,28 +64,29 @@ const tabContent = {
   scheduling: {
     title: 'Scheduling',
     description:
-      'Manage calendars, resources, recurring appointments, and team availability from one place.',
+      'Set your working hours, buffers, and time off from one place.',
     features: [
-      'Multiple calendars for departments, locations, and resources',
-      'Round-robin assignment and staff load balancing',
-      'Equipment and room booking',
-      'Recurring schedules with exception handling',
+      'Weekly working hours and time zones',
       'Buffer rules between appointments',
-      'Holiday management and shift planning',
+      'Holidays and time off',
+      { text: 'Multiple calendars for departments, locations, and resources', planned: true },
+      { text: 'Round-robin assignment and staff load balancing', planned: true },
+      { text: 'Equipment and room booking', planned: true },
+      { text: 'Recurring appointments and shift planning', planned: true },
     ],
   },
 
   teams: {
     title: 'Teams',
     description:
-      'Organize unlimited staff with roles, approval flows, attendance, and branch-level controls.',
+      'Team features are planned. Today, each account runs one calendar.',
     features: [
-      'Unlimited staff across all locations',
-      'Custom permissions for every role',
-      'Manager and department approval chains',
-      'Attendance tracking and reports',
-      'Role delegation and team hierarchy',
-      'Branch-level staff controls',
+      { text: 'Unlimited staff across all locations', planned: true },
+      { text: 'Custom permissions for every role', planned: true },
+      { text: 'Manager and department approval chains', planned: true },
+      { text: 'Attendance tracking and reports', planned: true },
+      { text: 'Role delegation and team hierarchy', planned: true },
+      { text: 'Branch-level staff controls', planned: true },
     ],
   },
 
@@ -93,13 +94,15 @@ const tabContent = {
   payments: {
     title: 'Payments',
     description:
-      'Manage online and offline payments, invoicing, deposits, and subscriptions.',
+      'Collect payment online when a customer books, and bill memberships on repeat.',
     features: [
       'Razorpay integration',
-      'GST-compliant invoicing',
-      'Offline payment recording',
-      'Subscriptions and recurring billing',
-      'Advance, deposit, and split payments',
+      'Full payment at booking',
+      'Memberships with recurring billing',
+      'GST invoice for the Meeticulous platform fee',
+      { text: 'GST invoices for your own services', planned: true },
+      { text: 'Offline payment recording', planned: true },
+      { text: 'Deposits and split payments', planned: true },
       { text: 'Stripe and Cashfree support', planned: true },
     ],
   },
@@ -122,14 +125,15 @@ const tabContent = {
   security: {
     title: 'Security',
     description:
-      'Protect your organization with enterprise access controls, encryption, and auditability.',
+      'How we protect sensitive data today, and the access controls we plan to add.',
     features: [
-      'Single Sign-On',
-      'Complete audit logs',
-      'Role-based access permissions',
-      'Encrypted data storage',
-      'Automated backups',
-      'Data export and compliance controls',
+      'Encrypted ID, bank, and calendar access details',
+      'Client list export as CSV',
+      { text: 'Single Sign-On', planned: true },
+      { text: 'Audit logs', planned: true },
+      { text: 'Role-based access permissions', planned: true },
+      { text: 'Automated backups', planned: true },
+      { text: 'Full data export and compliance controls', planned: true },
     ],
   },
   
@@ -138,11 +142,12 @@ const tabContent = {
     description:
       'Deliver a consistent booking experience across every customer touchpoint.',
     features: [
-      'White-label booking pages',
-      'Custom domain and brand styling',
-      'Multi-language booking experience',
-      'Email notifications',
-      'Invoices, receipts, and customer portal',
+      'Your theme colour, cover image, and page link',
+      'Email confirmations and reminders',
+      'Customer portal for bookings',
+      { text: 'White-label booking pages', planned: true },
+      { text: 'Custom domain', planned: true },
+      { text: 'Multi-language booking experience', planned: true },
       { text: 'WhatsApp and SMS reminders', planned: true },
     ],
   },
@@ -175,7 +180,7 @@ const ActiveIcon = activeItem.icon
         >
 
           <h2 className="solutionsTabs__title">
-            Everything your organization needs.
+            What works today, and what’s planned.
           </h2>
         </motion.div>
 
