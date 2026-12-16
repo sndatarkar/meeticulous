@@ -5,7 +5,7 @@
  *
  * Supports the PostgREST builder surface the payout rail uses: select / insert /
  * update / upsert / delete, eq / neq / is / not(col,'is',null) / in / lt / lte / gt / or("a.op.v,…"),
- * order / limit, then / maybeSingle / single, and two RPCs:
+ * order (sorts; nulls last) / limit, then / maybeSingle / single, and two RPCs:
  *   post_journal_entry  idempotent on (source_type, source_id), rejects an
  *                       unbalanced entry (as the DB function does);
  *   anything else       → { data: null, error: null }.
@@ -41,7 +41,7 @@ function makeFakeSupabase() {
   };
 
   function builder(table) {
-    const q = { op: 'select', filters: [], cols: [], limit: null, patch: null, rows: null };
+    const q = { op: 'select', filters: [], cols: [], limit: null, patch: null, rows: null, order: [] };
     const filter = (col, fn) => { q.cols.push(col); q.filters.push(fn); return api; };
 
     function run() {
@@ -76,6 +76,17 @@ function makeFakeSupabase() {
         hits.forEach((r) => Object.assign(r, q.patch));
       }
       if (q.op === 'delete') tables[table] = all.filter((r) => !hits.includes(r));
+      if (q.order.length) {
+        hits = [...hits].sort((a, b) => {
+          for (const { col, asc } of q.order) {
+            if (a[col] === b[col]) continue;
+            if (a[col] == null) return 1; // nulls last, as Postgres does for ascending
+            if (b[col] == null) return -1;
+            return (a[col] < b[col] ? -1 : 1) * (asc ? 1 : -1);
+          }
+          return 0;
+        });
+      }
       if (q.limit != null) hits = hits.slice(0, q.limit);
       return { data: hits.map((r) => ({ ...r })), error: null };
     }
@@ -108,7 +119,7 @@ function makeFakeSupabase() {
         q.filters.push((r) => parts.some((p) => cmp(p.op, r[p.c], p.v)));
         return api;
       },
-      order: () => api,
+      order(col, o = {}) { q.cols.push(col); q.order.push({ col, asc: o.ascending !== false }); return api; },
       range: () => api,
       limit(n) { q.limit = n; return api; },
       maybeSingle: async () => { const r = run(); return r.error ? r : { data: r.data[0] || null, error: null }; },

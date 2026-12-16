@@ -34,7 +34,7 @@ describe('parseWebhookUrl', () => {
   });
 
   test('rejects a URL that is over the limit once percent-encoded', () => {
-    const raw = `https://a.com/${'é'.repeat(900)}`; // under 2000 typed, over after encoding
+    const raw = `https://a.com/${'Ã©'.repeat(900)}`; // under 2000 typed, over after encoding
     expect(raw.length).toBeLessThan(2000);
     expect(parseWebhookUrl(raw).ok).toBe(false);
   });
