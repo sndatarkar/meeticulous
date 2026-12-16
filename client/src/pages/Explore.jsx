@@ -18,7 +18,7 @@ import { ogCard } from '../config/ogImages';
 import { SITE_URL, breadcrumbJsonLd, collectionPageJsonLd, organizationJsonLd } from '../utils/seo';
 import { OPEN_TYPES } from '../config/exploreTypes';
 import { holdAnswer } from '../utils/exploreAnswer';
-import { EXPLORE_PARAMS, chooseHref, exploreHref, readFilters, tabHref } from '../utils/exploreUrl';
+import { EXPLORE_PARAMS, chooseHref, exploreHref, hasSearch, readFilters, tabHref } from '../utils/exploreUrl';
 import { getExploreServices } from '../services/api';
 
 const PICKS = 8;
@@ -72,8 +72,14 @@ function TypeRow({ type, title, mobile }) {
   );
 }
 
-function Hero({ params, filters = NO_FILTERS }) {
+function Hero({ params, filters = NO_FILTERS, facets = null }) {
   const navigate = useNavigate();
+  // From the docked bar. Words still get the page that fits; filters alone open Services.
+  const filter = patch => {
+    const next = { ...filters, ...patch };
+    if (!hasSearch(next, 'services')) return;
+    navigate(next.q ? chooseHref(next, params) : exploreHref('services', next, params));
+  };
   return (
     <section className="grid content-center px-[var(--space-5)] py-[var(--space-9)] text-center sm:min-h-[min(40rem,calc(100svh-9rem))] sm:px-[var(--space-8)]">
       <Wordmark />
@@ -81,7 +87,8 @@ function Hero({ params, filters = NO_FILTERS }) {
         Book 1:1 services, take a course or download a template
       </h1>
       <div className="mx-auto w-full min-w-0 max-w-3xl">
-        <ExploreSearch type={null} filters={filters} facets={null} onSearch={q => navigate(chooseHref(q, params))} />
+        <ExploreSearch type={null} filters={filters} facets={facets}
+          onSearch={q => navigate(chooseHref({ ...filters, q }, params))} onFilter={filter} />
         <div className="mt-[var(--space-6)]"><ExploreTabs type={null} filters={NO_FILTERS} extra={params} /></div>
       </div>
     </section>
@@ -125,6 +132,7 @@ function ExploreStart({ params }) {
   const { user } = useAuth();
   const mobile = useExploreMobileLayout();
   const [services, setServices] = useState(null);
+  const [facets, setFacets] = useState(null);
   const [failed, setFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
   const [lastSearch, setLastSearch] = useState(() => readLastSearch(user?.id));
@@ -137,7 +145,7 @@ function ExploreStart({ params }) {
       .then(({ data }) => {
         if (controller.signal.aborted) return;
         if (data.meta?.rateLimited) setFailed(true);
-        else setServices(data.services || []);
+        else { setServices(data.services || []); setFacets(data.facets || null); }
       })
       .catch(() => { if (!controller.signal.aborted) setFailed(true); });
     return () => controller.abort();
@@ -162,7 +170,7 @@ function ExploreStart({ params }) {
         ]}
       />
 
-      <Hero params={params} />
+      <Hero params={params} facets={facets} />
 
       <div className="mx-auto w-[calc(100%-var(--space-7))] max-w-7xl space-y-[var(--space-9)] pb-[var(--space-11)] sm:w-[calc(100%-var(--space-9))]">
         {!empty && (

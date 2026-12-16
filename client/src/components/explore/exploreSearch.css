@@ -1,5 +1,4 @@
-/* Panel and phone sheet of the Explore search. Opacity + a short move, per BRAND_RULES (Interaction). */
-.explore-search-panel { animation: explore-search-in var(--dur-base) var(--ease-out); }
+/* Phone sheet of the Explore search. Opacity + a short move, per BRAND_RULES (Interaction). */
 .explore-search-sheet { animation: explore-search-in var(--dur-base) var(--ease-out); }
 
 @keyframes explore-search-in {
@@ -7,6 +6,5 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .explore-search-panel,
   .explore-search-sheet { animation: none; }
 }

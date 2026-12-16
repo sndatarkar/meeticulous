@@ -2,15 +2,16 @@
  * ExploreSearch.jsx — the search bar of the Explore hub.
  *
  * Start page (type = null): one box. Results pages: the same box plus the filters
- * of that type. It lives in the page, and once scrolled away a compact version sits
- * in the top bar (slots in Navbar.jsx): a panel on desktop, a full-screen sheet on phones.
+ * of that type. Once scrolled away it sits in the top bar (slots in Navbar.jsx), split
+ * into the words and the main filters; on phones a button there opens a full-screen
+ * sheet. The start page docks with the filters of Services.
  *
  * Props:
  *   type     — null, or a key of TYPES (config/exploreTypes.js)
  *   filters  — readFilters() result: the address is the source of truth
  *   facets   — { professions: [{ slug, label }], cities: [string], kinds: [{ value, label }] } from the API
  *   onSearch(q)      — the guest searched ('' clears the words; never sent on the start page)
- *   onFilter(patch)  — a filter changed, applied at once (results pages only)
+ *   onFilter(patch)  — a filter changed, applied at once
  */
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
@@ -69,6 +70,7 @@ function SearchForm({ type, fields, search, layout = 'bar', inputRef }) {
   const formRef = useRef(null);
   const solo = !type;
   const sheet = layout === 'sheet';
+  const nav = layout === 'nav';
   const words = draft.trim();
   const showList = listOpen && words.length >= 2;
   const rows = showList ? [{ type: 'search', title: `Search “${words}”` }, ...items] : [];
@@ -104,12 +106,12 @@ function SearchForm({ type, fields, search, layout = 'bar', inputRef }) {
   const fieldState = 'transition-colors duration-150 hover:bg-[var(--bg-page)] focus-within:bg-[var(--bg-sunken)]';
 
   const queryField = (
-    <div className={`relative flex min-w-0 items-center gap-[var(--space-2)] text-left ${solo && !sheet
+    <div className={`relative flex min-w-0 items-center gap-[var(--space-2)] text-left ${nav ? 'flex-[1.6] pl-[var(--space-5)]' : solo && !sheet
       ? 'flex-1 px-[var(--space-5)] py-[var(--space-3)] sm:px-[var(--space-6)]'
       : `${fieldBox} ${fieldState} ${sheet ? '' : 'lg:flex-[2.2]'}`}`}>
       <div className="min-w-0 flex-1">
-        <label htmlFor={`${id}-q`} className={solo ? 'sr-only' : 'block text-xs font-semibold text-[var(--fg-1)]'}>
-          {solo ? START_LABEL : 'Search'}
+        <label htmlFor={`${id}-q`} className={solo || nav ? 'sr-only' : 'block text-xs font-semibold text-[var(--fg-1)]'}>
+          {solo && !nav ? START_LABEL : 'Search'}
         </label>
         <input id={`${id}-q`} ref={inputRef} type="text" role="combobox" autoComplete="off" enterKeyHint="search"
           aria-expanded={showList} aria-controls={`${id}-list`} aria-autocomplete="list"
@@ -119,8 +121,8 @@ function SearchForm({ type, fields, search, layout = 'bar', inputRef }) {
           onChange={event => { setDraft(event.target.value); setActive(-1); setListOpen(true); suggest(event.target.value); }}
           onKeyDown={onKeyDown}
           onBlur={() => { setListOpen(false); setActive(-1); }}
-          placeholder={solo ? 'Try “mock interview” or “resume template”' : TYPES[type].placeholder}
-          className={`block w-full ${bareInput} text-ellipsis leading-normal !text-[var(--fg-1)] placeholder:text-[var(--fg-2)] ${solo ? 'text-base sm:text-lg' : 'text-base'}`} />
+          placeholder={nav ? 'Search' : solo ? 'Try “mock interview” or “resume template”' : TYPES[type].placeholder}
+          className={`block w-full ${bareInput} text-ellipsis leading-normal !text-[var(--fg-1)] placeholder:text-[var(--fg-2)] ${nav ? '!text-[length:var(--text-body-s)]' : solo ? 'text-base sm:text-lg' : 'text-base'}`} />
       </div>
       {draft && (
         <button type="button" aria-label="Clear search words"
@@ -132,18 +134,18 @@ function SearchForm({ type, fields, search, layout = 'bar', inputRef }) {
     </div>
   );
 
+  const pick = (field, value) => {
+    closeList();
+    onFilter(field.key === 'category' ? { category: value, service: '' } : { [field.key]: value });
+  };
+
   // Two columns on phones: an odd last filter takes the whole row.
   const wide = index => (!sheet && fields.length % 2 && index === fields.length - 1 ? 'max-lg:col-span-2' : '');
   const selects = fields.map((field, index) => (
     <div key={field.key} className={`relative min-w-0 ${wide(index)} text-left ${fieldBox} ${fieldState} lg:flex-1 ${sheet ? '' : 'lg:before:absolute lg:before:left-0 lg:before:top-1/2 lg:before:h-[var(--space-8)] lg:before:w-px lg:before:-translate-y-1/2 lg:before:bg-[var(--border-2)]'}`}>
       <label htmlFor={`${id}-${field.key}`} className="block text-xs font-semibold text-[var(--fg-1)]">{field.label}</label>
       <select id={`${id}-${field.key}`} value={field.value}
-        onChange={event => {
-          closeList();
-          onFilter(field.key === 'category'
-            ? { category: event.target.value, service: '' }
-            : { [field.key]: event.target.value });
-        }}
+        onChange={event => pick(field, event.target.value)}
         className={`block w-full cursor-pointer appearance-none ${bareInput} !bg-none !pr-[var(--space-6)] text-ellipsis text-base leading-normal ${field.value ? '!text-[var(--fg-1)]' : '!text-[var(--fg-2)]'}`}>
         <option value="">{field.any}</option>
         {field.options.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}
@@ -155,8 +157,8 @@ function SearchForm({ type, fields, search, layout = 'bar', inputRef }) {
   const submitButton = (
     <button type="submit" aria-label={sheet ? undefined : 'Search'}
       className={`flex shrink-0 items-center justify-center gap-[var(--space-2)] rounded-full bg-[var(--action-primary)] font-semibold text-[var(--fg-on-brand)] transition-[background-color,transform] duration-150 hover:bg-[var(--action-primary-hover)] active:scale-[0.97] motion-reduce:active:scale-100 ${sheet
-        ? 'h-[var(--control-l)] px-[var(--space-7)]' : 'size-[var(--space-10)]'}`}>
-      <Search size={18} aria-hidden="true" />
+        ? 'h-[var(--control-l)] px-[var(--space-7)]' : nav ? 'size-[var(--control-s)]' : 'size-[var(--space-10)]'}`}>
+      <Search size={nav ? 16 : 18} aria-hidden="true" />
       {sheet && 'Search'}
     </button>
   );
@@ -192,6 +194,33 @@ function SearchForm({ type, fields, search, layout = 'bar', inputRef }) {
   );
 
   const onSubmit = event => { event.preventDefault(); run(); };
+
+  if (nav) {
+    return (
+      <div ref={formRef} className="relative">
+        <form role="search" onSubmit={onSubmit}
+          className="flex h-[var(--control-l)] items-center rounded-full border border-[var(--border-2)] bg-[var(--bg-surface)] pr-[var(--space-2)] [box-shadow:var(--shadow-sm)] focus-within:border-[var(--focus-ring-color)]">
+          {queryField}
+          {fields.map(field => (
+            <div key={field.key} className="relative h-full min-w-0 flex-1 border-l border-[var(--border-2)] transition-colors duration-150 focus-within:bg-[var(--bg-sunken)] hover:bg-[var(--bg-page)]">
+              <label htmlFor={`${id}-${field.key}`} className="sr-only">{field.label}</label>
+              <select id={`${id}-${field.key}`} value={field.value} onChange={event => pick(field, event.target.value)}
+                className={`block h-full w-full cursor-pointer appearance-none ${bareInput} !bg-none !pl-[var(--space-4)] !pr-[var(--space-7)] text-ellipsis !text-[length:var(--text-body-s)] ${field.value ? 'font-semibold !text-[var(--fg-1)]' : '!text-[var(--fg-2)]'}`}>
+                <option value="">{field.label}</option>
+                {field.options.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}
+              </select>
+              <ChevronDown size={14} aria-hidden="true" className="pointer-events-none absolute right-[var(--space-3)] top-1/2 -translate-y-1/2 text-[var(--fg-2)]" />
+            </div>
+          ))}
+          <span className="pl-[var(--space-2)]">{submitButton}</span>
+        </form>
+        {message && (
+          <p id={`${id}-message`} role="alert" className="absolute left-0 top-full m-0 mt-[var(--space-2)] rounded-md bg-[var(--bg-surface)] px-[var(--space-4)] py-[var(--space-2)] text-sm text-[var(--danger)] [box-shadow:var(--shadow-md)]">{message}</p>
+        )}
+        {list}
+      </div>
+    );
+  }
 
   if (sheet) {
     return (
@@ -277,10 +306,9 @@ export default function ExploreSearch({ type, filters, facets, onSearch, onFilte
   const mobile = useExploreMobileLayout();
   const anchorRef = useRef(null);
   const inlineRef = useRef(null);
-  const compactRef = useRef(null);
-  const compactRect = useRef(null);
-  const panelRef = useRef(null);
-  const panelInputRef = useRef(null);
+  const barRef = useRef(null); // the split bar, or on phones the button that opens the sheet
+  const barRect = useRef(null);
+  const sheetInputRef = useRef(null);
   const docked = useDocked(anchorRef, mobile);
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState(filters.q);
@@ -289,31 +317,17 @@ export default function ExploreSearch({ type, filters, facets, onSearch, onFilte
 
   // Follow the address: Back, "Clear search" and a typed city moving to its filter.
   useEffect(() => { setDraft(filters.q); setMessage(''); }, [filters]);
-  // Scrolling back to the page's own bar closes the desktop panel. The phone sheet
-  // covers the page, so it stays until the guest closes it.
-  useEffect(() => { if (!docked && !mobile) setOpen(false); }, [docked, mobile]);
-
   useLayoutEffect(() => {
     if (docked) {
-      slideFrom(compactRef.current, inlineRef.current?.getBoundingClientRect());
-      compactRect.current = compactRef.current?.getBoundingClientRect();
-    } else if (compactRect.current) {
-      slideFrom(inlineRef.current, compactRect.current);
-      compactRect.current = null;
+      slideFrom(barRef.current, inlineRef.current?.getBoundingClientRect());
+      barRect.current = barRef.current?.getBoundingClientRect();
+    } else if (barRect.current) {
+      slideFrom(inlineRef.current, barRect.current);
+      barRect.current = null;
     }
   }, [docked]);
 
-  const close = () => { setOpen(false); clear(); compactRef.current?.focus(); };
-  useEffect(() => { if (open && !mobile) panelInputRef.current?.focus(); }, [open, mobile]);
-  useEffect(() => {
-    if (!open || mobile) return undefined;
-    const away = event => {
-      if (!panelRef.current?.contains(event.target) && !compactRef.current?.contains(event.target)) setOpen(false);
-    };
-    document.addEventListener('pointerdown', away);
-    return () => document.removeEventListener('pointerdown', away);
-  }, [open, mobile]);
-
+  const close = () => { setOpen(false); clear(); barRef.current?.focus(); };
   const submit = () => {
     const q = draft.trim();
     if (q.length === 1) { setMessage('Enter at least 2 characters to search.'); return; }
@@ -335,28 +349,14 @@ export default function ExploreSearch({ type, filters, facets, onSearch, onFilte
     setDraft: value => { setDraft(value); setMessage(''); },
     openSuggestion: url => { setOpen(false); navigate(url); },
   };
-  const fields = filterFields(type, filters, facets);
+  const fields = filterFields(type || 'services', filters, facets);
+  // Where is the one left out for room in the bar, but a filter that is on is never hidden.
+  const barFields = fields.length > 3 ? fields.filter(field => field.key !== 'mode' || field.value) : fields;
 
-  const slot = docked || open
+  const slot = docked || (open && mobile)
     ? document.getElementById(mobile ? 'explore-navbar-filter-trigger' : 'explore-navbar-filter')
     : null;
-  const summary = type
-    ? [filters.q || 'Search', ...fields.slice(0, mobile ? 0 : 2).map(field => field.summary || field.label)]
-    : [START_LABEL];
-
-  const compact = slot && (
-    <button ref={compactRef} type="button" aria-expanded={open}
-      aria-label={`Edit search: ${summary.join(', ')}`}
-      onClick={() => setOpen(current => !current)}
-      className="mx-auto flex h-[var(--control-m)] w-full max-w-md items-center rounded-full border border-[var(--border-2)] bg-[var(--bg-surface)] pl-[var(--space-3)] pr-[var(--space-1)] text-[length:var(--text-body-s)] font-medium text-[var(--fg-1)] transition-colors duration-150 [box-shadow:var(--shadow-sm)] hover:border-[var(--focus-ring-color)]">
-      {summary.map((part, index) => (
-        <span key={`${part}-${index}`} className={`min-w-0 flex-1 truncate px-[var(--space-3)] ${index ? 'border-l border-[var(--border-2)]' : ''}`}>{part}</span>
-      ))}
-      <span className="grid size-[var(--control-s)] shrink-0 place-items-center rounded-full bg-[var(--action-primary)] text-[var(--fg-on-brand)]">
-        <Search size={16} aria-hidden="true" />
-      </span>
-    </button>
-  );
+  const summary = filters.q || (type ? 'Search' : START_LABEL);
 
   return (
     <div ref={anchorRef}>
@@ -365,25 +365,21 @@ export default function ExploreSearch({ type, filters, facets, onSearch, onFilte
         <SearchForm type={type} fields={fields} search={search} />
       </div>
 
-      {slot && createPortal(
-        <>
-          {compact}
-          {open && !mobile && (
-            <div ref={panelRef} onKeyDown={event => { if (event.key === 'Escape') close(); }}
-              className="explore-search-panel absolute left-1/2 top-full mt-[var(--space-4)] w-[min(64rem,calc(100vw-2rem))] -translate-x-1/2">
-              <SearchForm type={type} fields={fields} search={search} inputRef={panelInputRef} />
-            </div>
-          )}
-        </>,
-        slot,
-      )}
-
-      {/* Rendered in the page, not the body: #root isolates, so a body overlay would dim the top bar too. */}
-      {open && !mobile && <div aria-hidden="true" className="fixed inset-0 z-40 bg-[var(--bg-overlay)]" />}
+      {slot && createPortal(mobile ? (
+        <button ref={barRef} type="button" aria-expanded={open} aria-label={`Edit search: ${summary}`} onClick={() => setOpen(true)}
+          className="mx-auto flex h-[var(--control-m)] w-full max-w-md items-center rounded-full border border-[var(--border-2)] bg-[var(--bg-surface)] pl-[var(--space-3)] pr-[var(--space-1)] text-[length:var(--text-body-s)] font-medium text-[var(--fg-1)] [box-shadow:var(--shadow-sm)]">
+          <span className="min-w-0 flex-1 truncate px-[var(--space-3)]">{summary}</span>
+          <span className="grid size-[var(--control-s)] shrink-0 place-items-center rounded-full bg-[var(--action-primary)] text-[var(--fg-on-brand)]">
+            <Search size={16} aria-hidden="true" />
+          </span>
+        </button>
+      ) : (
+        <div ref={barRef}><SearchForm type={type} fields={barFields} search={search} layout="nav" /></div>
+      ), slot)}
 
       {open && mobile && (
-        <SearchSheet onClose={close} inputRef={panelInputRef}>
-          <SearchForm type={type} fields={fields} search={search} layout="sheet" inputRef={panelInputRef} />
+        <SearchSheet onClose={close} inputRef={sheetInputRef}>
+          <SearchForm type={type} fields={fields} search={search} layout="sheet" inputRef={sheetInputRef} />
         </SearchSheet>
       )}
     </div>
