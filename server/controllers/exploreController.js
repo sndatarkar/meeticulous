@@ -428,5 +428,5 @@ module.exports = {
   listServices, serveStaleOrEmpty, getSuggestions, logClick,
   getFeatured, getCategories, getCollections, getSponsored,
   // For the admin search console: the same catalogue guests search, read fresh.
-  buildCatalog, bustCatalog, controlRows, loadHidden,
+  buildCatalog, loadLists, bustCatalog, controlRows, loadHidden,
 };

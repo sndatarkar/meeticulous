@@ -71,6 +71,33 @@ describe('<ExploreResults>', () => {
     expect(listCalls()).toHaveLength(1);
   });
 
+  it('a filter read from the words goes when new words are searched; one the guest chose stays', async () => {
+    getExploreServices.mockImplementation(({ q }) => Promise.resolve({ data: { ...reply([card('a')]).data, type: 'services',
+      filters: q === 'free advocate' ? { parsed: { text: '', location: '', mode: '', rest: '' }, applied: { city: '', mode: '', price: 'free', category: 'advocate', service: '', kind: '' } } : {} } }));
+    open('/explore/services?city=Pune&q=free+advocate');
+    await waitFor(() => expect(where()).toBe('/explore/services?category=advocate&city=Pune&price=free'));
+    fireEvent.change(screen.getByLabelText('Price'), { target: { value: 'under-1000' } }); // now the guest's own
+    await waitFor(() => expect(where()).toContain('price=under-1000'));
+    const box = screen.getByRole('combobox', { name: 'Search' });
+    fireEvent.change(box, { target: { value: 'yoga' } });
+    fireEvent.submit(box.closest('form'));
+    await waitFor(() => expect(where()).toBe('/explore/services?q=yoga&city=Pune&price=under-1000'));
+  });
+
+  it('that is remembered across tabs too', async () => {
+    const answer = { ...reply([card('a')]).data, filters: { parsed: { text: 'will', location: '', mode: '', rest: 'will' }, applied: { price: 'free' } } };
+    getExploreServices.mockImplementation(({ type }) => Promise.resolve({ data: { ...answer, type: type === 'auto' ? 'courses' : type, items: [card('a')] } }));
+    open('/explore/services?q=free+will');
+    await waitFor(() => expect(where()).toBe('/explore/services?q=will&price=free'));
+    fireEvent.click(screen.getByRole('link', { name: /^Courses/ }));
+    await waitFor(() => expect(where()).toBe('/explore/courses?q=will&price=free'));
+    const box = screen.getByRole('combobox', { name: 'Search' });
+    getExploreServices.mockReturnValue(new Promise(() => {}));
+    fireEvent.change(box, { target: { value: 'yoga' } });
+    fireEvent.submit(box.closest('form'));
+    expect(where()).toBe('/explore/courses?q=yoga');
+  });
+
   it('with only a profession, the heading names it', async () => {
     getExploreServices.mockResolvedValue(reply([card('a')]));
     open('/explore/services?category=advocate');
