@@ -7,6 +7,7 @@
  */
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
+import { X } from 'lucide-react';
 import ExploreSearch from '../components/explore/ExploreSearch';
 import ServiceGrid, { LoadError } from '../components/explore/ServiceGrid';
 import Pagination from '../components/guest/Pagination';
@@ -48,7 +49,15 @@ export default function ExploreResults() {
   const [more, setMore] = useState([]);
   const settledKey = useRef(null);
 
-  const go = (patch, options) => navigate(exploreHref(TYPE, { ...filters, page: 1, ...patch }, params), options);
+  const go = (patch, { replace = false } = {}) => {
+    const next = { ...filters, page: 1, ...patch };
+    // New words are a new search: don't keep it inside the one service a directory link chose.
+    if (next.q !== filters.q) next.service = '';
+    const href = exploreHref(TYPE, next, params);
+    if (href === exploreHref(TYPE, filters, params)) { window.scrollTo(0, 0); return; } // no duplicate step for Back
+    // A filter refines what is on screen, so the docked bar and the place in the list stay.
+    navigate(href, { replace, state: replace ? { keepScroll: true } : undefined });
+  };
 
   useEffect(() => {
     // Only the address was tidied (see below): the results on screen already answer it.
@@ -61,6 +70,12 @@ export default function ExploreResults() {
         if (controller.signal.aborted) return;
         // Too many requests from this network answers 200 with nothing in it: that is not "no matches".
         if (data.meta?.rateLimited) { setResult(null); setStatus('error'); return; }
+        // A page past the end (an old or edited link): show the last real one.
+        const { total, totalPages } = data.meta || {};
+        if (total > 0 && totalPages && page > totalPages) {
+          navigate(exploreHref(TYPE, { ...filters, page: totalPages }, params), { replace: true });
+          return;
+        }
         setResult(data);
         setStatus('ready');
         // "yoga in Nagpur" → search "yoga", City "Nagpur". Replaced, not pushed, so Back still
@@ -71,7 +86,7 @@ export default function ExploreResults() {
           const tidyKey = JSON.stringify(tidy);
           if (tidyKey !== key) {
             settledKey.current = tidyKey;
-            navigate(exploreHref(TYPE, tidy, params), { replace: true });
+            navigate(exploreHref(TYPE, tidy, params), { replace: true, state: { keepScroll: true } });
           }
         }
       })
@@ -116,6 +131,8 @@ export default function ExploreResults() {
   const extra = more.filter(service => !shown.has(service.id)).slice(0, MORE_SIZE);
 
   const heading = filters.q ? `Services for “${filters.q}”` : searching ? 'Matching services' : 'All services';
+  // Only directory links (/services/<profession>) set this one, so it has no box of its own.
+  const serviceName = filters.service.replace(/-/g, ' ');
   const { parsed, applied } = result?.filters || {};
   const asked = { city: applied?.city || parsed?.location || filters.city, mode: applied?.mode || parsed?.mode || filters.mode };
   const note = ready && services.length ? fallbackNote(meta.match, filters.q, asked) : '';
@@ -161,6 +178,14 @@ export default function ExploreResults() {
             </button>
           )}
         </div>
+
+        {filters.service && (
+          <button type="button" aria-label={`Remove filter: ${serviceName}`} onClick={() => go({ service: '' }, { replace: true })}
+            className="mb-[var(--space-6)] inline-flex min-h-[var(--control-m)] items-center gap-[var(--space-3)] rounded-full border border-[var(--border-2)] px-[var(--space-5)] text-[length:var(--text-body-s)] font-medium text-[var(--fg-1)] hover:bg-[var(--bg-page)]">
+            {serviceName}
+            <X size={16} aria-hidden="true" />
+          </button>
+        )}
 
         {note && (
           <p role="status" className="m-0 mb-[var(--space-6)] rounded-md bg-[var(--bg-blush)] px-[var(--space-5)] py-[var(--space-4)] text-sm text-[var(--fg-1)]">{note}</p>

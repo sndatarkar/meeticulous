@@ -23,7 +23,7 @@ const listCalls = () => getExploreServices.mock.calls.filter(([params]) => param
 const Where = () => {
   const location = useLocation();
   const navigate = useNavigate();
-  return <><span data-testid="where">{location.pathname + location.search}</span><button onClick={() => navigate(-1)}>Back</button></>;
+  return <><span data-testid="where">{location.pathname + location.search}</span><span data-testid="state">{JSON.stringify(location.state)}</span><button onClick={() => navigate(-1)}>Back</button></>;
 };
 const open = path => render(
   <MemoryRouter initialEntries={['/explore', path]} initialIndex={1}>
@@ -75,6 +75,66 @@ describe('<ExploreResults>', () => {
     fireEvent.change(screen.getByLabelText('Price'), { target: { value: 'free' } });
     expect(where()).toBe('/explore/services?q=yoga&price=free');
     await waitFor(() => expect(listCalls().at(-1)[0]).toMatchObject({ price: 'free' }));
+  });
+
+  it('searching the same words again adds nothing to Back', async () => {
+    open('/explore/services?q=yoga');
+    await screen.findByText('Service a');
+    fireEvent.change(screen.getByLabelText('City'), { target: { value: 'Pune' } });
+    fireEvent.submit(screen.getByRole('combobox', { name: 'Search' }).closest('form'));
+    expect(where()).toBe('/explore/services?q=yoga&city=Pune');
+    fireEvent.click(screen.getByText('Back'));
+    expect(screen.getByText('Start page')).toBeTruthy();
+  });
+
+  it('a filter also searches the words still in the box', async () => {
+    open('/explore/services');
+    await screen.findByText('Service a');
+    fireEvent.change(screen.getByRole('combobox', { name: 'Search' }), { target: { value: 'yoga' } });
+    fireEvent.change(screen.getByLabelText('City'), { target: { value: 'Nagpur' } });
+    expect(where()).toBe('/explore/services?q=yoga&city=Nagpur');
+    expect(screen.queryByRole('listbox')).toBeNull();
+  });
+
+  it('clearing also drops words that were never searched', async () => {
+    open('/explore/services?city=Pune');
+    await screen.findByText('Service a');
+    fireEvent.change(screen.getByRole('combobox', { name: 'Search' }), { target: { value: 'yoga' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Clear search and filters' }));
+    expect(screen.getByRole('combobox', { name: 'Search' }).value).toBe('');
+  });
+
+  it('a filter keeps the scroll position, so the docked panel stays open', async () => {
+    open('/explore/services');
+    await screen.findByText('Service a');
+    fireEvent.change(screen.getByLabelText('City'), { target: { value: 'Pune' } });
+    expect(screen.getByTestId('state').textContent).toBe('{"keepScroll":true}');
+  });
+
+  it('a page past the end shows the last page instead of "no matches"', async () => {
+    getExploreServices.mockImplementation(({ page }) => Promise.resolve(reply(page > 2 ? [] : [card('last')], { meta: { total: 22, totalPages: 2, page } })));
+    open('/explore/services?q=yoga&page=999');
+    expect(await screen.findByText('Service last')).toBeTruthy();
+    expect(where()).toBe('/explore/services?q=yoga&page=2');
+    expect(screen.queryByText('No services match yet')).toBeNull();
+  });
+
+  it('shows the service filter of a directory link, and a new search drops it', async () => {
+    open('/explore/services?category=photographer&service=wedding-photography');
+    await screen.findByText('Service a');
+    fireEvent.click(screen.getByRole('button', { name: 'Remove filter: wedding photography' }));
+    expect(where()).toBe('/explore/services?category=photographer');
+    fireEvent.click(screen.getByText('Back'));
+    expect(screen.getByText('Start page')).toBeTruthy();
+  });
+
+  it('a new search inside a directory link is not limited to that one service', async () => {
+    open('/explore/services?category=photographer&service=wedding-photography');
+    await screen.findByText('Service a');
+    const box = screen.getByRole('combobox', { name: 'Search' });
+    fireEvent.change(box, { target: { value: 'portrait' } });
+    fireEvent.submit(box.closest('form'));
+    expect(where()).toBe('/explore/services?q=portrait&category=photographer');
   });
 
   it('"Clear search and filters" empties both', async () => {

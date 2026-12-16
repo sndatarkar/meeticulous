@@ -93,6 +93,13 @@ describe('<ExploreSearch>', () => {
     expect(box().value).toBe('yoga');
   });
 
+  it('leaving the box closes suggestions', async () => {
+    setup();
+    type('yoga'); await wait(250);
+    fireEvent.blur(box());
+    expect(screen.queryByRole('listbox')).toBeNull();
+  });
+
   it('an older reply never replaces a newer one', async () => {
     let first;
     getExploreSuggestions

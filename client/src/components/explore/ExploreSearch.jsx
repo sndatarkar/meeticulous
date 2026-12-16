@@ -10,7 +10,7 @@
  *   filters  — readFilters() result: the address is the source of truth
  *   facets   — { professions: [{ slug, label }], cities: [string] } from the API
  *   onSearch(q)      — the guest searched ('' clears the words; never sent on the start page)
- *   onFilter(patch)  — a filter changed, applied at once
+ *   onFilter(patch)  — a filter changed, applied at once (results pages only)
  */
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
@@ -114,6 +114,7 @@ function SearchForm({ type, fields, search, layout = 'bar', inputRef }) {
           value={draft}
           onChange={event => { setDraft(event.target.value); setActive(-1); setListOpen(true); suggest(event.target.value); }}
           onKeyDown={onKeyDown}
+          onBlur={() => { setListOpen(false); setActive(-1); }}
           placeholder={solo ? 'Try “mock interview” or “SEO in Nagpur”' : 'Service or person'}
           className={`block w-full ${bareInput} text-ellipsis leading-normal !text-[var(--fg-1)] placeholder:text-[var(--fg-2)] ${solo ? 'text-base sm:text-lg' : 'text-base'}`} />
       </div>
@@ -131,9 +132,12 @@ function SearchForm({ type, fields, search, layout = 'bar', inputRef }) {
     <div key={field.key} className={`relative min-w-0 text-left ${fieldBox} ${fieldState} lg:flex-1 ${sheet ? '' : 'lg:before:absolute lg:before:left-0 lg:before:top-1/2 lg:before:h-[var(--space-8)] lg:before:w-px lg:before:-translate-y-1/2 lg:before:bg-[var(--border-2)]'}`}>
       <label htmlFor={`${id}-${field.key}`} className="block text-xs font-semibold text-[var(--fg-1)]">{field.label}</label>
       <select id={`${id}-${field.key}`} value={field.value}
-        onChange={event => onFilter(field.key === 'category'
-          ? { category: event.target.value, service: '' }
-          : { [field.key]: event.target.value })}
+        onChange={event => {
+          closeList();
+          onFilter(field.key === 'category'
+            ? { category: event.target.value, service: '' }
+            : { [field.key]: event.target.value });
+        }}
         className={`block w-full cursor-pointer appearance-none ${bareInput} !bg-none !pr-[var(--space-6)] text-ellipsis text-base leading-normal ${field.value ? '!text-[var(--fg-1)]' : '!text-[var(--fg-2)]'}`}>
         <option value="">{field.any}</option>
         {field.options.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}
@@ -278,7 +282,7 @@ export default function ExploreSearch({ type, filters, facets, onSearch, onFilte
   const { items, suggest, clear } = useSuggestions();
 
   // Follow the address: Back, "Clear search" and a typed city moving to its filter.
-  useEffect(() => { setDraft(filters.q); setMessage(''); }, [filters.q]);
+  useEffect(() => { setDraft(filters.q); setMessage(''); }, [filters]);
   // Scrolling back to the page's own bar closes the desktop panel. The phone sheet
   // covers the page, so it stays until the guest closes it.
   useEffect(() => { if (!docked && !mobile) setOpen(false); }, [docked, mobile]);
@@ -313,8 +317,15 @@ export default function ExploreSearch({ type, filters, facets, onSearch, onFilte
     onSearch(q);
   };
 
+  // Words typed but not searched yet count too: the box must not promise what the list ignores.
+  const applyFilter = patch => {
+    const words = draft.trim();
+    const pending = words !== filters.q && words.length !== 1 && !('q' in patch);
+    onFilter?.(pending ? { ...patch, q: words } : patch);
+  };
+
   const search = {
-    draft, submit, message, onFilter, items, suggest, clear,
+    draft, submit, message, onFilter: applyFilter, items, suggest, clear,
     setDraft: value => { setDraft(value); setMessage(''); },
     openSuggestion: url => { setOpen(false); navigate(url); },
   };
