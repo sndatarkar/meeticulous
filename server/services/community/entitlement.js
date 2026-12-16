@@ -75,10 +75,12 @@ async function maxTierRank(supabaseAdmin, { hostId, viewerId }) {
   if (!viewerId || !hostId) return 0;
   const { data, error } = await supabaseAdmin
     .from('community_membership_subscriptions')
-    .select('current_period_end, tier:community_membership_tiers(type,price_inr)')
+    // Two FKs point at tiers (tier_id, seat_tier_id since v3.255): the embed must name one.
+    .select('current_period_end, tier:community_membership_tiers!community_membership_subscriptions_tier_id_fkey(type,price_inr)')
     .eq('member_id', viewerId)
     .eq('host_id', hostId)
     .in('status', ['active', 'past_due']);
+  if (error) console.error('[membership] entitlement read failed:', error.message);
   if (error || !data?.length) return 0; // fail closed: no proof of entitlement -> public rank
   return Math.max(0, ...data.filter((r) => hasAccessNow(r)).map((r) => tierRank(r.tier)));
 }
