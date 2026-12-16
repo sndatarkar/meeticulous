@@ -63,7 +63,7 @@ describe('<Explore> start page', () => {
     await vi.waitFor(() => expect(where()).toBe('/explore/services?q=yoga+in+Nagpur&utm_source=ig'));
     fireEvent.click(screen.getByText('Back'));
     expect(where()).toBe('/explore?utm_source=ig');
-    expect(await screen.findByRole('heading', { name: 'Popular picks' })).toBeTruthy();
+    expect(await screen.findByRole('heading', { name: 'Top services' })).toBeTruthy();
   });
 
   it.each([

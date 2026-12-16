@@ -339,7 +339,8 @@ function explain(catalog, options = {}, now = Date.now()) {
 
 function search(catalog, options = {}, now = Date.now()) {
   const { rows, ...found } = explain(catalog, options, now);
-  return { cards: rows.map((r) => r.card), ...found };
+  // A pinned card says so: guests see a "Team pick" label.
+  return { cards: rows.map((r) => (r.pinned ? { ...r.card, teamPick: true } : r.card)), ...found };
 }
 
 // Hosts come from the services list: a host ranks by their best matching service.

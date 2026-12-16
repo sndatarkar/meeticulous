@@ -23,7 +23,7 @@ app.use('/api/explore', exploreRoutes);
 
 // Awaitable chain stub: every fluent method returns `this`; awaiting resolves
 // `resolved`. `eq` records (col, val) pairs for assertion.
-const awaitable = (resolved, methods = ['select', 'eq', 'not', 'or', 'limit', 'order', 'range', 'gt']) => {
+const awaitable = (resolved, methods = ['select', 'eq', 'not', 'or', 'limit', 'order', 'range', 'gt', 'is', 'maybeSingle']) => {
   const obj = {};
   obj.eq = jest.fn().mockReturnValue(obj);
   methods.filter(m => m !== 'eq').forEach((m) => { obj[m] = jest.fn().mockReturnValue(obj); });
@@ -215,7 +215,7 @@ describe('GET /api/explore — hidden and pinned listings', () => {
   });
 
   test('a pin lifts a listing for its search only', async () => {
-    mockDb({ search_pins: { data: [{ query: 'wedding', service_id: 'c', position: 1, starts_at: '2020-01-01T00:00:00Z', ends_at: FUTURE }], error: null } });
+    mockDb({ badges: { data: { id: 'b' }, error: null }, search_pins: { data: [{ query: 'wedding', service_id: 'c', position: 1, starts_at: '2020-01-01T00:00:00Z', ends_at: FUTURE }], error: null } });
     expect(await found('?q=wedding')).toEqual(['c', 'a', 'b']);
     expect((await found())[0]).toBe('a');
   });

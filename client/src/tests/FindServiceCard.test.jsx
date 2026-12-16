@@ -79,3 +79,11 @@ test('"1:1 …" category slugs get their colon back', () => {
   renderCard({ category: '11-mentorship' });
   expect(screen.getByText('1:1 mentorship')).toBeInTheDocument();
 });
+
+test('a team pick says so, and other cards do not', () => {
+  const { unmount } = renderCard({ teamPick: true });
+  expect(screen.getByText('Team pick')).toBeInTheDocument();
+  unmount();
+  renderCard();
+  expect(screen.queryByText('Team pick')).toBeNull();
+});
