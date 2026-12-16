@@ -704,6 +704,7 @@ const Navbar = ({ compact = false }) => {
                   <path id="explore-nav-ee-path" pathLength="1" transform="translate(-4.8 0) skewX(5)"
                     d="M14 63 C30 62 55 56 62 44 C68 30 55 18 42 22 C25 27 18 50 22 68 C26 86 50 92 72 78 C90 66 110 58 122 46 C130 34 118 18 104 22 C88 27 80 50 84 68 C88 86 112 92 138 74" />
                 </defs>
+                <use href="#explore-nav-ee-path" className="explore-nav-ee__base" />
                 <use href="#explore-nav-ee-path" className="explore-nav-ee__trace" />
               </svg>
             ) : <NavbarLogo appearance={appearance} />}
