@@ -471,7 +471,6 @@ export const updateService    = (id, data)       => API.put(`/host/services/${id
 export const deleteService    = (id)             => API.delete(`/host/services/${id}`);
 export const setAvailability  = (data)           => API.put('/host/availability', data);
 export const getAvailability  = ()               => API.get('/host/availability');
-export const searchVendors    = (q)              => API.get('/host/search', { params: { q } });
 // Profile views (v3.205): public beacon on profile load + the host's own count.
 export const recordProfileView = (username)      => API.post(`/host/${encodeURIComponent(username)}/view`).catch(() => {});
 export const getMyProfileViews = ()              => API.get('/host/profile-views');
