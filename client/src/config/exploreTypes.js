@@ -14,7 +14,7 @@ export const TYPES = {
     description: 'Browse 1:1 sessions with mentors, consultants and coaches. Filter by profession, city and price, then book in minutes.',
   },
   hosts: {
-    label: 'Hosts', one: 'host', many: 'hosts',
+    label: 'Hosts', one: 'host', many: 'hosts', action: 'Visit Profile',
     placeholder: 'Name or profession',
     filters: ['category', 'city', 'mode'],
     title: 'Find Mentors, Consultants and Coaches — Meeticulous',
