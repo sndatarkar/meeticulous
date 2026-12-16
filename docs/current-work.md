@@ -10,6 +10,17 @@ _Last updated: 2026-12-16_
 - The never-launched `/admin/explore` page and its routes are deleted; their tables never existed on the live database.
 - **Next:** new 75/25 ranker behind a flag (step 2), impressions and linked clicks (step 3), weights editor (step 4).
 
+## Explore hub, stage 2 (release/2026-12) — 2026-12-16
+
+> **Status: PR against `release/2026-12`.** Plan: `docs/superpowers/plans/2026-12-16-explore-hub-stage-2.md`. Built on the search console branch (PR #733), which merges first.
+
+- `/explore/hosts`, `/explore/courses` and `/explore/products`, each with its own filters and cards, and tabs with the number of matches.
+- A search opens the page that fits (`type=auto`, `lib/exploreChoose.js`): a type word, then the page the guest is on, then a host's name, then the strongest match. The answer is handed to that page, so one search is one request.
+- Short links `/hosts`, `/courses`, `/products` and their singulars: 302 for now, like `/find` and `/search`. Make them 301 after 2 to 4 weeks.
+- Paid courses and products are listed only while their host can sell (`readySellers`, the same rule as checkout). Hiding a host in the search console hides everything they sell.
+- **Before the release ships (founder):** unpublish the ₹1 test course, product and membership tier, and "Payment Test (team only)".
+- **Next (stage 3):** Memberships, once it has 6 items from 3 hosts.
+
 ## Explore hub, stage 1 (release/2026-12) — 2026-12-16
 
 > **Status: PR against `release/2026-12`.** Spec: `docs/superpowers/specs/2026-12-16-explore-hub-design.md`. Needs the server half (PR #728) merged first.

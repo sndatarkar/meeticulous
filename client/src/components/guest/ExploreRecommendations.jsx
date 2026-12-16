@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { getExploreServices, getGuestBookings } from '../../services/api';
 import ServiceCard from './FindServiceCard';
+import HostCard from '../explore/HostCard';
 
 const ROW_SIZE = 8;
 const CARDS_PER_VIEW = 4;
@@ -28,7 +29,7 @@ export function useExploreMobileLayout() {
   return mobile;
 }
 
-export function ExploreCardCarousel({ title, items, offset, mobile, featured = false }) {
+export function ExploreCardCarousel({ title, items, type = 'services', offset, mobile, featured = false }) {
   const railRef = useRef(null);
   const slideFrame = useRef(null);
   const [batch, setBatch] = useState(0);
@@ -106,7 +107,7 @@ export function ExploreCardCarousel({ title, items, offset, mobile, featured = f
               <div key={item.id || item.url} aria-hidden={hidden || undefined}
                 inert={hidden ? '' : undefined}
                 className="grid w-full min-w-0 shrink-0 snap-start sm:w-[calc((100%-3*var(--space-5))/4)]">
-                <ServiceCard service={item} rank={offset + index + 1} />
+                {type === 'hosts' ? <HostCard host={item} /> : <ServiceCard type={type} service={item} rank={offset + index + 1} />}
               </div>
             );
           })}

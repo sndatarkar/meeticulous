@@ -2,6 +2,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent, waitFor, within } from '@testing-library/react';
 import { MemoryRouter, Routes, Route, useLocation, useNavigate } from 'react-router-dom';
 import ExploreResults from '../ExploreResults';
+import { OPEN_TYPES, TYPES } from '../../config/exploreTypes';
 import { getExploreServices } from '../../services/api';
 
 vi.mock('../../services/api', () => ({
@@ -30,7 +31,7 @@ const open = path => render(
     <Where />
     <Routes>
       <Route path="/explore" element={<p>Start page</p>} />
-      <Route path="/explore/services" element={<ExploreResults />} />
+      {OPEN_TYPES.map(type => <Route key={type} path={`/explore/${type}`} element={<ExploreResults type={type} />} />)}
     </Routes>
   </MemoryRouter>,
 );
@@ -230,5 +231,173 @@ describe('<ExploreResults>', () => {
     open('/explore/services?q=yoga+in+Pune');
     expect(await screen.findByText('Service a')).toBeTruthy();
     expect(where()).toBe('/explore/services?q=yoga+in+Pune');
+  });
+});
+
+// An API that answers for the type asked; `auto` picks `chosen`.
+const typed = ({ chosen, counts = { services: 2, hosts: 1, courses: 1, products: 2 }, meta, filters } = {}) => params => {
+  const type = params.type === 'auto' ? chosen || params.prefer : params.type;
+  const items = [{ ...card(`${type}-1`, `${type} result`), profession: 'Advocate', serviceCount: 1 }];
+  return Promise.resolve({ data: { type, items, filters: filters || {}, facets: { professions: [], cities: ['Nagpur'], kinds: [] },
+    meta: { total: 1, totalPages: 1, page: 1, match: 'exact', counts, ...meta } } });
+};
+const tab = name => screen.getByRole('link', { name: new RegExp(`^${name}`) });
+const searchFor = words => {
+  const box = screen.getByRole('combobox', { name: 'Search' });
+  fireEvent.change(box, { target: { value: words } });
+  fireEvent.submit(box.closest('form'));
+};
+
+describe('<ExploreResults> across pages', () => {
+  it('switching tabs never shows the previous page’s cards, nor "nothing here"', async () => {
+    getExploreServices.mockImplementation(typed());
+    open('/explore/services?q=seo');
+    await screen.findByText('services result');
+    let answer;
+    getExploreServices.mockImplementation(() => new Promise(resolve => { answer = resolve; }));
+    fireEvent.click(tab('Courses'));
+    expect(where()).toBe('/explore/courses?q=seo');
+    expect(screen.queryByText('services result')).toBeNull();
+    expect(screen.queryByText(/No courses match/)).toBeNull();
+    expect(robots()).toBe('noindex, follow');
+    answer(await typed()({ type: 'courses' }));
+    expect(await screen.findByText('courses result')).toBeTruthy();
+    expect(screen.getByRole('heading', { level: 1, name: 'Courses for “seo”' })).toBeTruthy();
+  });
+
+  it('a late answer for the previous tab is ignored', async () => {
+    const waiting = {};
+    getExploreServices.mockImplementation(params => new Promise(resolve => { waiting[params.type] = resolve; }));
+    open('/explore/services');
+    fireEvent.click(tab('Products'));
+    waiting.products(await typed()({ type: 'products' }));
+    await screen.findByText('products result');
+    waiting.services(await typed()({ type: 'services' }));
+    await new Promise(resolve => { setTimeout(resolve, 20); });
+    expect(screen.queryByText('services result')).toBeNull();
+  });
+
+  it('an API that answers with another type is a failure to retry, not endless loading', async () => {
+    getExploreServices.mockResolvedValue(reply([card('a')])); // an older API: services, and no type
+    open('/explore/courses');
+    expect(await screen.findByText('We couldn’t load the courses')).toBeTruthy();
+    expect(screen.queryByText('Service a')).toBeNull();
+  });
+
+  it('a chosen profession keeps its name while the next tab loads', async () => {
+    getExploreServices.mockResolvedValue(reply([card('a')]));
+    open('/explore/services?category=advocate');
+    await screen.findByText('Service a');
+    getExploreServices.mockReturnValue(new Promise(() => {}));
+    fireEvent.click(tab('Courses'));
+    expect(screen.getByLabelText('Profession').selectedOptions[0].textContent).toBe('Advocate');
+  });
+
+  it('City returns after visiting Courses, where it does nothing', async () => {
+    getExploreServices.mockImplementation(typed());
+    open('/explore/services?city=Nagpur');
+    await screen.findByText('services result');
+    fireEvent.click(tab('Courses'));
+    await screen.findByText('courses result');
+    expect(screen.queryByLabelText('City')).toBeNull();
+    expect(screen.getByRole('heading', { level: 1, name: 'All courses' })).toBeTruthy();
+    expect(screen.getByText('1 course found')).toBeTruthy();
+    expect(screen.queryByText('Clear search and filters')).toBeNull();
+    fireEvent.click(tab('Services'));
+    await screen.findByText('services result');
+    expect(screen.getByLabelText('City').value).toBe('Nagpur');
+  });
+
+  it('no matches: offers the pages that have some', async () => {
+    getExploreServices.mockResolvedValue({ data: { type: 'courses', items: [], filters: {},
+      meta: { total: 0, totalPages: 0, match: 'none', counts: { services: 0, hosts: 0, courses: 0, products: 2 } } } });
+    open('/explore/courses?q=resume');
+    expect(await screen.findByText('No courses match yet')).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'See 2 products' })).toHaveAttribute('href', '/explore/products?q=resume');
+    expect(screen.queryByRole('link', { name: /See \d+ services/ })).toBeNull();
+  });
+
+  it('a fallback keeps its note and drops the "found" line', async () => {
+    getExploreServices.mockImplementation(typed({ meta: { match: 'relaxed_location' }, filters: { applied: { city: 'Delhi', mode: '' } } }));
+    open('/explore/hosts?city=Delhi');
+    expect(await screen.findByText('No hosts in Delhi yet. Showing hosts you can book online from anywhere.')).toBeTruthy();
+    expect(screen.queryByText(/found/)).toBeNull();
+  });
+
+  it.each(OPEN_TYPES)('%s has its own title, canonical and breadcrumb', async type => {
+    getExploreServices.mockImplementation(typed());
+    open(`/explore/${type}`);
+    await screen.findByText(type === 'hosts' ? 'Asha' : `${type} result`);
+    const { title, canonical, jsonLd, robots: index } = seo.mock.calls.at(-1)[0];
+    expect(title).toBe(TYPES[type].title);
+    expect(canonical).toMatch(new RegExp(`/explore/${type}$`));
+    expect(JSON.stringify(jsonLd)).toContain(TYPES[type].label);
+    expect(index).toBeUndefined();
+  });
+
+  it('an address with a city stays out of Google even on Courses', async () => {
+    getExploreServices.mockImplementation(typed());
+    open('/explore/courses?city=Nagpur');
+    await screen.findByText('courses result');
+    expect(robots()).toBe('noindex, follow');
+  });
+
+  it('"More courses to explore" asks for courses', async () => {
+    getExploreServices.mockImplementation(params => (params.log === 0
+      ? Promise.resolve({ data: { type: params.type, items: [card('m', 'More one')], meta: {} } }) : typed()(params)));
+    open('/explore/courses?q=seo');
+    expect(await screen.findByRole('heading', { name: 'More courses to explore' })).toBeTruthy();
+    expect(getExploreServices).toHaveBeenCalledWith(expect.objectContaining({ type: 'courses', log: 0 }), expect.anything());
+  });
+});
+
+describe('a new search from a results page', () => {
+  it('stays when this page has matches', async () => {
+    getExploreServices.mockImplementation(typed());
+    open('/explore/courses');
+    await screen.findByText('courses result');
+    searchFor('seo');
+    await waitFor(() => expect(listCalls().at(-1)[0]).toMatchObject({ type: 'auto', prefer: 'courses', q: 'seo' }));
+    expect(where()).toBe('/explore/courses?q=seo');
+  });
+
+  it('opens the page that fits with one request, and Back returns here', async () => {
+    getExploreServices.mockImplementation(typed({ chosen: 'products' }));
+    open('/explore/courses?utm_source=ig');
+    await waitFor(() => expect(listCalls()).toHaveLength(1));
+    searchFor('resume template');
+    await waitFor(() => expect(where()).toBe('/explore/products?q=resume+template&utm_source=ig'));
+    expect(await screen.findByText('products result')).toBeTruthy();
+    expect(listCalls()).toHaveLength(2);
+    fireEvent.click(screen.getByText('Back'));
+    expect(where()).toBe('/explore/courses?utm_source=ig');
+  });
+
+  it('choosing a filter with unsearched words in the box never moves the guest', async () => {
+    getExploreServices.mockImplementation(typed({ chosen: 'products' }));
+    open('/explore/services');
+    await screen.findByText('services result');
+    fireEvent.change(screen.getByRole('combobox', { name: 'Search' }), { target: { value: 'resume template' } });
+    fireEvent.change(screen.getByLabelText('Price'), { target: { value: 'free' } });
+    await waitFor(() => expect(listCalls().at(-1)[0]).toMatchObject({ type: 'services', q: 'resume template', price: 'free' }));
+    expect(where()).toBe('/explore/services?q=resume+template&price=free');
+  });
+
+  it('a shared link is never moved', async () => {
+    getExploreServices.mockImplementation(typed({ chosen: 'products' }));
+    open('/explore/courses?q=resume+template');
+    expect(await screen.findByText('courses result')).toBeTruthy();
+    expect(listCalls()[0][0]).toMatchObject({ type: 'courses' });
+    expect(listCalls()[0][0].prefer).toBeUndefined();
+  });
+
+  it('a typed city becomes the City filter on the page that opens, without another request', async () => {
+    getExploreServices.mockImplementation(typed({ chosen: 'hosts', filters: {
+      parsed: { text: 'asha', location: 'Nagpur', mode: '', rest: 'asha' }, applied: { city: 'Nagpur', mode: '' } } }));
+    open('/explore/courses');
+    await waitFor(() => expect(listCalls()).toHaveLength(1));
+    searchFor('asha in Nagpur');
+    await waitFor(() => expect(where()).toBe('/explore/hosts?q=asha&city=Nagpur'));
+    expect(listCalls()).toHaveLength(2);
   });
 });

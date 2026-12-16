@@ -1,5 +1,5 @@
 // exploreSearch: deterministic query parse + in-memory match/rank + fallbacks.
-const { search, parseQuery, diversify, facetsOf, suggest, explain, pinKey, norm, cityOf } = require('../../lib/exploreSearch');
+const { search, parseQuery, diversify, facetsOf, suggest, typeWordOf, searchHosts, suggestGood, explain, pinKey, norm, cityOf } = require('../../lib/exploreSearch');
 
 // Minimal catalog entry, shaped like exploreController.toEntry().
 const entry = (id, o = {}) => ({
@@ -260,4 +260,126 @@ describe('explain', () => {
     expect(top.final).toBeCloseTo(top.mult * top.eff);
     expect(top.pinned).toBe(false);
   });
+});
+
+// ── Courses and products (stage 2) ────────────────────────────
+// Goods belong to no place: mode is null and there is no city.
+const good = (id, o = {}) => ({ ...entry(id, o), mode: null, loc: '', city: '', kind: o.kind, created: o.created || 0 });
+const COURSES = [good('react', { title: 'React from scratch' }), good('seo', { title: 'SEO for clinics' })];
+const PRODUCTS = [
+  good('resume', { title: 'Resume kit', labels: 'Template', kind: 'template', eff: 1 }),
+  good('gbp', { title: 'Google Business Guide', labels: 'PDF', kind: 'pdf', eff: 1 }),
+];
+
+describe('type words', () => {
+  test.each([
+    ['react course', 'courses'], ['yoga classes', 'courses'], ['resume template', 'products'], ['PDF', 'products'],
+    ['e-book on seo', 'products'], ['find a host', 'hosts'], ['membership', 'memberships'],
+    ['classic yoga', ''], ['', ''],
+  ])('%s → "%s"', (q, type) => expect(typeWordOf(q)).toBe(type));
+
+  test('never block a match', () => {
+    expect(search(COURSES, { q: 'react course' })).toMatchObject({ match: 'exact', cards: [{ id: 'react' }] });
+    expect(ids(search(CATALOG, { q: 'resume course' }))).toEqual(['resume']);
+    expect(search(CATALOG, { q: 'resume course' }).match).toBe('exact');
+  });
+  test('alone, they list the page they name; anywhere else they must match like any word', () => {
+    expect(ids(search(COURSES, { q: 'courses', named: true }))).toHaveLength(2);
+    expect(search(CATALOG, { q: 'courses' })).toMatchObject({ match: 'none', cards: [] });
+    expect(search(PRODUCTS, { q: 'courses' }).match).toBe('none');
+  });
+  test('a product type stays a filter when another filter removes every item of it', () => {
+    const priced = PRODUCTS.map((e) => ({ ...e, card: { ...e.card, price: e.kind === 'pdf' ? 0 : 99 } }));
+    expect(search(priced, { q: 'template', price: 'free', named: true })).toMatchObject({ match: 'none', cards: [] });
+    expect(search(priced, { q: 'template', kind: 'pdf', named: true }).match).toBe('none');
+  });
+  test('"e-book" and "ebook" are one word in listings too', () => {
+    const list = [good('a', { title: 'SEO e-Book', kind: 'pdf' }), good('b', { title: 'Other', labels: 'eBook', kind: 'ebook' })];
+    expect(search(list, { q: 'seo ebook' })).toMatchObject({ match: 'exact', cards: [{ id: 'a' }] });
+  });
+  test('a word that is a product type filters products; "guide" is not a type', () => {
+    expect(ids(search(PRODUCTS, { q: 'template' }))).toEqual(['resume']);
+    expect(ids(search(PRODUCTS, { q: 'e-book', named: true }))).toEqual(['resume', 'gbp']); // none in the list → not a filter
+    expect(ids(search(PRODUCTS, { q: 'guide', named: true }))).toEqual(['gbp', 'resume']); // a hit still ranks first
+  });
+  test('are not a partial match on their own', () => {
+    expect(search(PRODUCTS, { q: 'yoga guide' }).match).toBe('none');
+  });
+});
+
+describe('goods', () => {
+  test('a city or mode is recognised but excludes nothing', () => {
+    expect(search(COURSES, { q: 'react online in Nagpur' }))
+      .toMatchObject({ match: 'exact', cards: [{ id: 'react' }], applied: { city: 'Nagpur', mode: 'online' } });
+  });
+  test('no fallback by place: there is no "everything else in Nagpur" for a course', () => {
+    expect(search(COURSES, { q: 'guitar in Nagpur' })).toMatchObject({ match: 'none', cards: [] });
+    expect(search(COURSES, { q: 'guitar', city: 'Nagpur' }).match).toBe('none');
+  });
+  test('kind is strict', () => {
+    expect(ids(search(PRODUCTS, { kind: 'pdf' }))).toEqual(['gbp']);
+    expect(search(PRODUCTS, { kind: 'pdf', q: 'resume' }).cards).toEqual([]);
+  });
+  test('equal matches: newest first', () => {
+    expect(ids(search([good('old', { created: 1 }), good('new', { created: 2 })], {}))).toEqual(['new', 'old']);
+  });
+  test('facets list the kinds in use, in their usual order', () => {
+    expect(facetsOf(PRODUCTS).kinds).toEqual([{ value: 'pdf', label: 'PDF' }, { value: 'template', label: 'Template' }]);
+  });
+});
+
+test('strength: the best average match, missing words counted as 0', () => {
+  expect(search(COURSES, { q: 'react' }).strength).toBe(3);
+  expect(search(COURSES, { q: 'react native' }).strength).toBe(1.5);
+  expect(search(COURSES, { q: 'react course' }).strength).toBe(3);
+  expect(search(COURSES, { q: 'zzz' }).strength).toBe(0);
+  expect(search(COURSES, { q: 'courses', named: true }).strength).toBe(0);
+  expect(search(CATALOG, { q: 'zzz in Nagpur' }).strength).toBe(0); // a fallback, not a match
+});
+
+describe('searchHosts', () => {
+  const svc = (id, user, o = {}) => ({ ...entry(id, { user, ...o }), hostIndexable: o.indexable ?? true, profLabel: 'Coach' });
+  const LIST = [
+    svc('a1', 'asha', { title: 'Yoga basics', price: 800, eff: 10, loc: 'Nagpur, MH' }),
+    svc('a2', 'asha', { title: 'Diet chat', price: 499, eff: 90, loc: 'Nagpur, MH' }),
+    svc('b1', 'bala', { title: 'Yoga at home', price: 20, currency: 'USD', eff: 50 }),
+    svc('c1', 'chitra', { title: 'Yoga', price: 0, eff: 99, indexable: false }),
+    svc('d1', 'dev', { title: 'Free call', price: 0, eff: 1 }),
+  ];
+  const users = (r) => r.cards.map((c) => c.hostUsername);
+
+  test('one card per host, in the order of their best matching service', () => {
+    expect(users(searchHosts(LIST, { q: 'yoga' }))).toEqual(['bala', 'asha']);
+    expect(users(searchHosts(LIST, {}))).toEqual(['asha', 'bala', 'dev']);
+  });
+  test('a host who opted out of being found is left out', () => {
+    expect(users(searchHosts(LIST, {}))).not.toContain('chitra');
+    expect(searchHosts([LIST[3]], {}).match).toBe('none');
+  });
+  test('count and lowest rupee price cover all their services, not only the matches', () => {
+    const [bala, asha] = searchHosts(LIST, { q: 'yoga' }).cards;
+    expect(asha).toMatchObject({ id: 'asha', profession: 'Coach', city: 'Nagpur', serviceCount: 2, fromPrice: 499, url: '/asha' });
+    expect(bala).toMatchObject({ city: '', serviceCount: 1, fromPrice: null });
+    expect(searchHosts(LIST, {}).cards[2].fromPrice).toBe(0);
+  });
+  test('a pinned service does not move its host', () => {
+    const pins = [{ query: '', position: 1, starts: '2020-01-01', ends: '2999-01-01' }];
+    expect(users(searchHosts([...LIST.slice(0, 4), { ...LIST[4], pins }], {}))).toEqual(['asha', 'bala', 'dev']);
+  });
+});
+
+describe('suggestGood', () => {
+  const list = [{ ...COURSES[0], card: { ...COURSES[0].card, title: 'React from scratch', hostName: 'Asha', url: '/asha/courses/react' } }];
+  test('the best real match', () => {
+    expect(suggestGood(list, 'react', 'courses')).toEqual([{ type: 'course', title: 'React from scratch', subtitle: 'Course by Asha', url: '/asha/courses/react' }]);
+    expect(suggestGood(list, 'zzz', 'courses')).toEqual([]);
+  });
+  test('its own type word is enough; a city or another type word is not', () => {
+    expect(suggestGood(list, 'courses', 'courses')).toHaveLength(1);
+    expect(suggestGood(list, 'Nagpur', 'courses')).toEqual([]);
+    expect(suggestGood(list, 'pdf', 'courses')).toEqual([]);
+  });
+});
+test('a bare type word suggests no service', () => {
+  expect(suggest([{ ...CATALOG[0], hostIndexable: true, card: { ...CATALOG[0].card, url: '/x/y', hostUsername: 'x' } }], 'course')).toEqual([]);
 });
