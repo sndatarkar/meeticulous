@@ -13,6 +13,7 @@ import GuestRoute from './components/common/GuestRoute';
 import AnalyticsBridge from './components/common/AnalyticsBridge';
 import ConsentBanner from './components/common/ConsentBanner';
 import ScrollToTop from './components/common/ScrollToTop';
+import ToExplore from './components/explore/ToExplore';
 import ForHeroFit from './components/common/ForHeroFit';
 import RouteErrorBoundary from './components/common/RouteErrorBoundary';
 import { SlotPeekaboo } from './components/loaders/MeeticulousLoader';
@@ -118,7 +119,6 @@ const ChangelogRelease = lazy(() => import('./pages/ChangelogRelease'));
 const Pricing        = lazy(() => import('./pages/Pricing'));
 const AppointmentBookingSoftware = lazy(() => import('./pages/AppointmentBookingSoftware'));
 const Blog           = lazy(() => import('./pages/Blog'));
-const Search         = lazy(() => import('./pages/Search'));
 const WallOfLove     = lazy(() => import('./pages/WallOfLove'));
 const SubmitReview   = lazy(() => import('./pages/SubmitReview'));
 const Opening        = lazy(() => import('./pages/Opening'));
@@ -311,7 +311,7 @@ const AdminCampaigns     = lazy(() => import('./pages/admin/AdminCampaigns'));
 const AdminBadges        = lazy(() => import('./pages/admin/AdminBadges'));
 const BadgeShowcase      = lazy(() => import('./pages/BadgeShowcase'));
 const Explore         = lazy(() => import('./pages/Explore'));
-const Find            = lazy(() => import('./pages/Find'));
+const ExploreResults  = lazy(() => import('./pages/ExploreResults'));
 const ServicesDirectory  = lazy(() => import('./pages/services/ServicesDirectory'));
 const ProfessionServices = lazy(() => import('./pages/services/ProfessionServices'));
 const ProfessionLanding  = lazy(() => import('./pages/for/ProfessionLanding'));
@@ -787,7 +787,6 @@ function App() {
           <Route path="/changelog/:version" element={<ChangelogRelease />} />
           <Route path="/pricing" element={<Pricing />} />
           <Route path="/appointment-booking-software" element={<AppointmentBookingSoftware />} />
-          <Route path="/search" element={<Search />} />
           <Route path="/wall-of-love" element={<WallOfLove />} />
           {/* Review Meeticulous itself — page handles its own sign-in (host Google / guest OTP). */}
           <Route path="/submit-review" element={<SubmitReview />} />
@@ -1087,9 +1086,11 @@ function App() {
           <Route path="/admin/settings" element={<AdminWrapper><AdminSettings /></AdminWrapper>} />
           <Route path="/admin/settings/payment" element={<AdminWrapper><AdminPaymentSettings /></AdminWrapper>} />
 
-          {/* Explore page */}
+          {/* Explore hub: start page, then one results page per type (config/exploreTypes.js). */}
           <Route path="/explore" element={<Explore />} />
-          <Route path="/find" element={<Find />} />
+          <Route path="/explore/services" element={<ExploreResults />} />
+          <Route path="/find" element={<ToExplore />} />
+          <Route path="/search" element={<ToExplore />} />
 
           {/* Services directory — public SEO (profession-scoped listing pages) */}
           <Route path="/services" element={<ServicesDirectory />} />

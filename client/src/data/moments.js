@@ -1,7 +1,7 @@
 // client/src/data/moments.js
 // Moments — Google-Doodle-style archive content. Single source of truth for
-// pages/Moments.jsx (index), pages/MomentPage.jsx (detail), and the featured
-// moment on pages/Search.jsx. Curated, dev-authored; publish = edit + deploy.
+// pages/Moments.jsx (index, with the featured moment on top) and
+// pages/MomentPage.jsx (detail). Curated, dev-authored; publish = edit + deploy.
 //
 // Each moment:
 //   slug     — URL segment (/moments/:slug). Unique, URL-safe [a-z0-9-].

@@ -1,5 +1,14 @@
 # Current Work — Meeticulous
-_Last updated: 2026-12-11_
+_Last updated: 2026-12-16_
+
+## Explore hub, stage 1 (release/2026-12) — 2026-12-16
+
+> **Status: PR against `release/2026-12`.** Spec: `docs/superpowers/specs/2026-12-16-explore-hub-design.md`. Needs the server half (PR #728) merged first.
+
+- `/explore` is a start page with one search box and suggestions; `/explore/services` holds results with Profession, City, Where and Price filters. The search bar docks into the top bar on scroll (a full-screen sheet on phones).
+- All search state is in the address. A typed city or "online / in person" moves into its filter after the first answer, without a second request.
+- `/find` and `/search` are retired: 302 to `/explore` (`client/vercel.json`) plus in-app redirects. Make them 301 after 2 to 4 weeks.
+- **Next (stage 2):** Hosts, Products and Courses pages with tabs, then Memberships once it has 6 items from 3 hosts. Founder clean-up list is in spec §8.
 
 ## Course page v2 + checkout (release/2026-12) — 2026-12-11
 

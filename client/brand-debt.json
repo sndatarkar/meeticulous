@@ -520,10 +520,6 @@
   "pages/EarningsCalculator.jsx": {
     "radius": 1
   },
-  "pages/Explore.jsx": {
-    "offPalette": 2,
-    "radius": 2
-  },
   "pages/Feedback.jsx": {
     "rawErrorToast": 1
   },
@@ -634,9 +630,6 @@
   "pages/ReviewPage.jsx": {
     "offPalette": 9,
     "rawErrorToast": 1
-  },
-  "pages/Search.jsx": {
-    "shadow": 1
   },
   "pages/ServiceBooking.jsx": {
     "colour": 32,

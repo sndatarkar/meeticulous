@@ -96,6 +96,7 @@ const CHANGELOG_VERSIONS = Object.keys(CHANGELOG_DATES);
 const STATIC_ROUTES = [
   { path: '/',                         changefreq: 'daily',   priority: '1.0' },
   { path: '/explore',                  changefreq: 'daily',   priority: '0.9' },
+  { path: '/explore/services',         changefreq: 'daily',   priority: '0.9' },
   { path: '/become-a-host',               changefreq: 'weekly',  priority: '0.8' },
   { path: '/pricing',                  changefreq: 'monthly', priority: '0.7' },
   { path: '/appointment-booking-software', changefreq: 'monthly', priority: '0.8' },
