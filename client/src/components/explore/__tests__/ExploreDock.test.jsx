@@ -22,13 +22,15 @@ const setup = (props = {}) => render(
     <main><ExploreSearch type="services" filters={FILTERS} facets={FACETS} onSearch={onSearch} onFilter={onFilter} {...props} /></main>
   </MemoryRouter>,
 );
-const scrollTo = value => act(() => { top = value; window.dispatchEvent(new Event('scroll')); });
+// The bar's place in the page is 300px down; `value` is how far that is from the top now.
+const scrollTo = value => act(() => { top = value; window.scrollY = 300 - value; window.dispatchEvent(new Event('scroll')); });
 const nav = () => within(screen.getByRole('navigation', { name: 'Main navigation' }));
 const compact = () => nav().queryByRole('button', { name: /^Edit search/ });
 
 beforeEach(() => {
   vi.clearAllMocks();
   top = 300;
+  window.scrollY = 0;
   vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function rect() {
     if (this.hasAttribute('data-navbar-main-row')) return { top: 0, bottom: 64, left: 0, width: 1200, height: 64 };
     return { top, bottom: top + 80, left: 0, width: 900, height: 80 };
@@ -37,21 +39,39 @@ beforeEach(() => {
 afterEach(() => { vi.restoreAllMocks(); vi.unstubAllGlobals(); });
 
 const bar = () => document.querySelector('.xs-bar');
-const docked = () => bar().hasAttribute('data-docked');
+const progress = () => document.querySelector('.xs-dock').style.getPropertyValue('--p');
 const box = () => screen.getByRole('combobox', { name: /^Search$|looking for/ });
 
 describe('the bar, in the page and in the top bar', () => {
-  it('is one bar that docks when its place reaches the top, and comes back', () => {
+  it('follows the scroll: in the page, part of the way, in the top bar, and back', () => {
     setup();
     const same = bar();
-    expect(docked()).toBe(false);
-    scrollTo(-200);
-    expect(docked()).toBe(true);
-    expect(bar()).toBe(same);
-    expect(bar().parentElement.style.height).not.toBe(''); // its place stays free, so the page does not jump
+    expect(progress()).toBe('0.0000');
+    scrollTo(60); // halfway through the last 120px
+    expect(progress()).toBe('0.5000');
+    scrollTo(0);
+    expect(progress()).toBe('1.0000');
+    expect(bar()).toBe(same); // never a second bar taking over
     scrollTo(300);
-    expect(docked()).toBe(false);
-    expect(bar().parentElement.style.height).toBe('');
+    expect(progress()).toBe('0.0000');
+  });
+
+  it('the top bar follows along, and is left clean when the page goes', () => {
+    const { unmount } = setup();
+    const top = screen.getByRole('navigation', { name: 'Main navigation' });
+    scrollTo(-200);
+    expect(top.style.getPropertyValue('--p')).toBe('1.0000');
+    unmount();
+    expect(top.style.getPropertyValue('--p')).toBe('');
+  });
+
+  it('with reduced motion it is either here or there', () => {
+    vi.stubGlobal('matchMedia', query => ({ matches: query.includes('reduced-motion'), addEventListener() {}, removeEventListener() {} }));
+    setup();
+    scrollTo(10);
+    expect(progress()).toBe('0.0000');
+    scrollTo(0);
+    expect(progress()).toBe('1.0000');
   });
 
   it('keeps the words being typed, and the focus, on the way', () => {
@@ -67,7 +87,7 @@ describe('the bar, in the page and in the top bar', () => {
     setup();
     scrollTo(-200);
     expect(valueOf('City')).toBe('Nagpur');
-    expect(filter('Profession').querySelector('.xs-name').textContent).toBe('Profession'); // named until it has a value
+    expect(filter('Profession').querySelector('.xs-label').textContent).toBe('Profession');
     pick('Price', 'Free');
     expect(onFilter).toHaveBeenCalledWith({ price: 'free' });
   });
@@ -85,6 +105,8 @@ describe('the bar, in the page and in the top bar', () => {
 
   it('the start page: words only, joined by the Services filters in the top bar', () => {
     setup({ type: null, filters: { ...FILTERS, q: '', city: '' } });
+    expect(screen.getAllByRole('combobox')).toHaveLength(1);
+    scrollTo(100); // still folding out
     expect(screen.getAllByRole('combobox')).toHaveLength(1);
     scrollTo(-200);
     expect(screen.getAllByRole('combobox')).toHaveLength(5);
@@ -112,7 +134,7 @@ describe('the filter menu', () => {
     expect(screen.getAllByRole('option').map(option => option.textContent)).toEqual(['Any price', 'Free', 'Under ₹1,000', '₹1,000 and up']);
   });
 
-  it('closes on a second click, outside, on choosing, and when the bar docks', () => {
+  it('closes on a second click, outside, on choosing, and when the bar moves', () => {
     setup();
     for (const leave of [() => fireEvent.click(filter('City')), () => fireEvent.pointerDown(document.body), () => pick('City', 'Any city'), () => scrollTo(-200)]) {
       if (!openFilter().length) fireEvent.click(filter('City'));
