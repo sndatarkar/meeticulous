@@ -13,6 +13,7 @@
 
 const tithi = require('./tithi');
 const { replyGateEnabled } = require('./replyGateFlag');
+const { aiExtrasEnabled } = require('../../lib/aiExtras');
 const store = require('./store');
 const sendEmail = require('../../utils/sendEmail');
 const { isFeatureEnabled } = require('../featureFlags');
@@ -148,6 +149,7 @@ async function runReleaseNotePoll() {
 
 /** First-respond to recent member posts Tithi hasn't answered yet. */
 async function runReplySweep() {
+  if (!aiExtrasEnabled()) return { replied: 0, skipped: 0 }; // unprompted replies are an AI extra
   let rows;
   try {
     rows = await store.listFeedRows({ cur: null, limit: SWEEP_LIMIT });

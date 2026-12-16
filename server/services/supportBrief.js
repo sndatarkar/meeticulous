@@ -11,6 +11,7 @@
 
 const anthropicClient = require('./ai/anthropicClient');
 const botBudget = require('../lib/botBudget');
+const { aiExtrasEnabled } = require('../lib/aiExtras');
 const chat = require('./supportChatService');
 const context = require('./supportContextService');
 
@@ -52,7 +53,7 @@ function accountFacts(ctx) {
 
 async function generateBrief(thread) {
   try {
-    if (!thread || !anthropicClient.isConfigured()) return null;
+    if (!thread || !aiExtrasEnabled() || !anthropicClient.isConfigured()) return null;
     // Lazy: botService pulls the whole bot stack (and config/supabase) on load.
     const { redactPii } = require('./botService');
     const msgs = (await chat.listMessages(thread.id, { includeNotes: true }))

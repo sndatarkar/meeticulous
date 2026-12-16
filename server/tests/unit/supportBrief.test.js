@@ -1,6 +1,7 @@
 // AI brief on assign/reopen (audit M11): a 4-line brief for the agent from the
 // redacted transcript + non-PII account facts. Model, budget, chat, context mocked.
 
+process.env.AI_EXTRAS_ENABLED = 'true'; // these features are off by default (lib/aiExtras.js)
 jest.mock('../../services/ai/anthropicClient', () => ({
   MODELS: { generate: 'haiku-test' }, isConfigured: jest.fn(() => true), getClient: jest.fn(),
 }));
