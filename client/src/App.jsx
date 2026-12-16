@@ -350,7 +350,11 @@ const AdminPlans  = lazy(() => import('./pages/admin/AdminPlans'));
 const AdminAddons = lazy(() => import('./pages/admin/AdminAddons'));
 const AdminCategories = lazy(() => import('./pages/admin/AdminCategories'));
 const AdminServiceCategories = lazy(() => import('./pages/admin/AdminServiceCategories'));
-const AdminExplore    = lazy(() => import('./pages/admin/AdminExplore'));
+const SearchListings  = lazy(() => import('./pages/admin/search/SearchListings'));
+const SearchListingDetail = lazy(() => import('./pages/admin/search/SearchListingDetail'));
+const SearchTry       = lazy(() => import('./pages/admin/search/SearchTry'));
+const SearchPins      = lazy(() => import('./pages/admin/search/SearchControls').then((m) => ({ default: m.SearchPins })));
+const SearchHidden    = lazy(() => import('./pages/admin/search/SearchControls').then((m) => ({ default: m.SearchHidden })));
 
 // Admin — System (M1: RBAC foundation)
 const AdminStaff = lazy(() => import('./pages/admin/AdminStaff'));
@@ -969,7 +973,12 @@ function App() {
           <Route path="/admin/referrals" element={<AdminWrapper><AdminReferrals /></AdminWrapper>} />
           <Route path="/admin/invite-links" element={<AdminWrapper><AdminInviteLinks /></AdminWrapper>} />
           <Route path="/admin/professions" element={<AdminWrapper><AdminCategories /></AdminWrapper>} />
-          <Route path="/admin/explore"     element={<AdminWrapper><AdminExplore /></AdminWrapper>} />
+          <Route path="/admin/search" element={<Navigate to="/admin/search/listings" replace />} />
+          <Route path="/admin/search/listings" element={<AdminWrapper><SearchListings /></AdminWrapper>} />
+          <Route path="/admin/search/listings/service/:id" element={<AdminWrapper><SearchListingDetail /></AdminWrapper>} />
+          <Route path="/admin/search/try" element={<AdminWrapper><SearchTry /></AdminWrapper>} />
+          <Route path="/admin/search/pins" element={<AdminWrapper><SearchPins /></AdminWrapper>} />
+          <Route path="/admin/search/hidden" element={<AdminWrapper><SearchHidden /></AdminWrapper>} />
 
           {/* People */}
           <Route path="/admin/host360" element={<AdminWrapper><Host360List /></AdminWrapper>} />
