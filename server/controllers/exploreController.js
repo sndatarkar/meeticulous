@@ -7,7 +7,8 @@
 const { supabase, supabaseAdmin } = require('../config/supabase');
 const responseCache = require('../services/responseCache');
 const { setPublicCache } = require('../utils/httpCache');
-const { search, norm, cityOf } = require('../lib/exploreSearch');
+const { search, facetsOf, norm, cityOf } = require('../lib/exploreSearch');
+const { OPEN_TYPES } = require('../lib/exploreTypes');
 
 // Read-through cache TTL for the public catalog (matches host/service pages).
 const EXPLORE_CACHE_MS = 120 * 1000;
@@ -18,8 +19,12 @@ const DEFAULT_LIMIT = 12;
 const CATALOG_CAP = 2000;
 // ONE cache line serves every search: the full visible catalog, searched in
 // memory per request. Replaces the per-query `explore:v3:` keys, so pagination,
-// filters and every query share a single DB read per 120s.
-const CATALOG_KEY = 'explore:v4:catalog';
+// filters and every query share a single DB read per 120s. Bump the version
+// whenever toEntry's shape changes, so stored entries are never misread.
+const CATALOG_KEY = 'explore:v5:services';
+
+const MODES = ['online', 'offline'];
+const PRICES = ['free', 'under-1000', '1000-plus'];
 
 // ── helpers ───────────────────────────────────────────────────
 const now = () => new Date().toISOString();
@@ -82,7 +87,7 @@ function baseQuery() {
   return supabaseAdmin
     .from('services')
     .select(`id, slug, title, description, short_description, meeting_mode, price, currency, category, thumbnail_url, rating, total_reviews,
-             profiles!inner(name, username, profile_image, is_verified, is_banned, location, primary_category, created_at, role),
+             profiles!inner(name, username, profile_image, is_verified, is_banned, location, primary_category, created_at, role, is_indexable),
              service_scores(effective_score, score_components)`)
     .eq('is_active', true)
     .eq('profiles.role', 'host')
@@ -105,7 +110,10 @@ function toEntry(row, profLabel, svcLabel) {
     card,
     eff: Number(scoreOf(row)?.effective_score) || 0,
     prof,
+    profLabel: profLabel.get(prof) || '',
     svc,
+    // Host opted out of being found as a person; their services stay searchable.
+    hostIndexable: host.is_indexable !== false,
     mode: card.meetingMode,
     title: norm(row.title),
     labels: norm([svcLabel.get(`${prof}|${svc}`) || svcLabel.get(svc), profLabel.get(prof), svc, prof].join(' ')),
@@ -134,6 +142,8 @@ async function buildCatalog() {
   return (svcRes.data || []).map((row) => toEntry(row, profLabel, svcLabel));
 }
 
+// Reads every control off the query string. `error` is set when a fixed-choice
+// value is wrong; free text (q, city) is only capped.
 const parseControls = (req) => {
   const category = String(req.query.category || '').trim();
   const service  = String(req.query.service  || '').trim();
@@ -143,7 +153,20 @@ const parseControls = (req) => {
   const q = rawQ.length >= 2 ? rawQ : '';
   const page  = Math.max(1, Math.min(8, parseInt(req.query.page, 10) || 1));
   const limit = Math.min(DEFAULT_LIMIT, Math.max(1, parseInt(req.query.limit, 10) || DEFAULT_LIMIT));
-  return { category, service, q, page, limit };
+  const city  = String(req.query.city  || '').trim().slice(0, 60);
+  const mode  = String(req.query.mode  || '').trim();
+  const price = String(req.query.price || '').trim();
+  const type  = String(req.query.type  || '').trim() || 'services';
+
+  let error = null;
+  // `service` REQUIRES `category`: service slugs are only unique per profession
+  // (v3.60 pair model), so a slug-only filter could leak across professions.
+  if (service && !category) error = 'service filter requires a category (profession)';
+  else if (type !== 'auto' && !OPEN_TYPES.includes(type)) error = 'Unknown type';
+  else if (mode && !MODES.includes(mode)) error = 'mode must be online or offline';
+  else if (price && !PRICES.includes(price)) error = `price must be one of: ${PRICES.join(', ')}`;
+
+  return { error, category, service, q, city, mode, price, page, limit };
 };
 
 const paginate = (ranked, page, limit) => {
@@ -153,37 +176,55 @@ const paginate = (ranked, page, limit) => {
   return { total, totalPages, start, items: ranked.slice(start, start + limit) };
 };
 
+// One response shape for the live and the rate-limited path, so both always
+// honour the same filters.
+function buildResponse(catalog, { category, service, q, city, mode, price, page, limit }) {
+  const { cards, parsed, applied, match } = search(catalog, { category, service, q, city, mode, price });
+  const { total, totalPages, start, items } = paginate(cards, page, limit);
+  return {
+    start,
+    body: {
+      // Only Services is open, so `auto` always resolves to it for now.
+      type: 'services',
+      services: items,
+      // `match` tells the client when results are a fallback (partial / relaxed).
+      meta: { page, limit, total, totalPages, hasMore: page < totalPages, match },
+      // `parsed`: what was understood from the typed words. `applied`: the city and
+      // mode actually asked for, typed or chosen, even when results had to relax them.
+      filters: { category, service, q, price, parsed, applied },
+      facets: facetsOf(catalog),
+    },
+  };
+}
+
 // ── GET /api/explore ──────────────────────────────────────────
 // Lists SERVICES ranked by precomputed quality score × search relevance.
-// `service` REQUIRES `category`: service slugs are only unique per profession
-// (v3.60 pair model), so a slug-only filter could leak across professions.
+// `log=0` marks automatic requests (recommendation rows), which must not be
+// counted as guest searches.
 async function listServices(req, res) {
   try {
-    const { category, service, q, page, limit } = parseControls(req);
-    if (service && !category) {
-      return res.status(400).json({ message: 'service filter requires a category (profession)' });
-    }
+    const controls = parseControls(req);
+    if (controls.error) return res.status(400).json({ message: controls.error });
 
     // Read-through cache (120s, Redis L1, fail-open) of the whole catalog. The
     // query is parsed deterministically ("Mock Interview offline Nagpur" →
     // topic/city/mode) and matched in memory — see lib/exploreSearch.js.
     const catalog = await responseCache.getOrSet(CATALOG_KEY, EXPLORE_CACHE_MS, buildCatalog);
-    const { cards, parsed, match } = search(catalog, { category, service, q });
-    const { total, totalPages, start, items } = paginate(cards, page, limit);
+    const { body, start } = buildResponse(catalog, controls);
 
-    logSearchEvent(req, {
-      q, filters: { category, service, ...parsed, match }, page,
-      results: items.map((c, i) => ({ service_id: c.id, rank: start + i + 1, score: c.score })),
-    });
+    if (req.query.log !== '0') {
+      const { category, service, price } = controls;
+      const { parsed, applied } = body.filters;
+      logSearchEvent(req, {
+        q: controls.q,
+        filters: { type: body.type, category, service, price, ...parsed, applied, match: body.meta.match },
+        page: controls.page,
+        results: body.services.map((c, i) => ({ service_id: c.id, rank: start + i + 1, score: c.score })),
+      });
+    }
 
     setPublicCache(res, 120);
-    return res.json({
-      services: items,
-      // `match` tells the client when results are a fallback (partial / relaxed).
-      meta: { page, limit, total, totalPages, hasMore: page < totalPages, match },
-      // `parsed` lets the client show what it understood ("offline · Nagpur").
-      filters: { category, service, q, parsed },
-    });
+    return res.json(body);
   } catch (err) {
     console.error('[explore.listServices]', err);
     return res.status(500).json({ message: 'Failed to load services' });
@@ -195,22 +236,21 @@ async function listServices(req, res) {
 // seen before), else a soft-empty 200 — never a hard 429 into a shared-IP user's face.
 async function serveStaleOrEmpty(req, res) {
   try {
-    const { category, service, q, page, limit } = parseControls(req);
+    const controls = parseControls(req);
+    if (controls.error) return res.status(400).json({ message: controls.error });
     const catalog = await responseCache.peek(CATALOG_KEY);
     if (catalog) {
-      const { cards, parsed, match } = search(catalog, { category, service, q });
-      const { total, totalPages, items } = paginate(cards, page, limit);
+      const { body } = buildResponse(catalog, controls);
       setPublicCache(res, 120);
-      return res.json({
-        services: items,
-        meta: { page, limit, total, totalPages, hasMore: page < totalPages, match, stale: true },
-        filters: { category, service, q, parsed },
-      });
+      return res.json({ ...body, meta: { ...body.meta, stale: true } });
     }
+    const { category, service, q, price, page, limit } = controls;
     return res.status(200).json({
+      type: 'services',
       services: [],
       meta: { page, limit, total: 0, totalPages: 0, hasMore: false, rateLimited: true },
-      filters: { category, service, q },
+      filters: { category, service, q, price },
+      facets: facetsOf([]),
     });
   } catch {
     return res.status(200).json({ services: [], meta: { rateLimited: true }, filters: {} });
