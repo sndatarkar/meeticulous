@@ -10,6 +10,7 @@ const { clearHostServiceCategories } = require('../lib/serviceCategory');
 const { bustPublicReadCaches } = require('../services/publicCacheBust');
 const { purgeUserStorage } = require('../utils/purgeUserStorage');
 const { isValidBookingTransition } = require('./bookingController');
+const { runInBackground } = require('../utils/background');
 const { platformNetFromBooking } = require('../lib/pricingEngine');
 
 // Admin-managed SEO fields (v3.19) — shared whitelist for service + profile SEO.
@@ -355,9 +356,10 @@ const updateBooking = async (req, res) => {
     // editor didn't, so an admin could force cancelled→completed (re-recognising
     // revenue for a cancelled session) or completed→confirmed (un-closing a settled
     // row). Read the current status and reject an illegal move.
+    let prevStatus, prevPayment;
     if (status) {
       const { data: current } = await supabaseAdmin
-        .from('bookings').select('status').eq('id', req.params.id).single();
+        .from('bookings').select('status, payment_status').eq('id', req.params.id).single();
       if (!current) return res.status(404).json({ message: 'Booking not found' });
       if (!isValidBookingTransition(current.status, status)) {
         return res.status(409).json({
@@ -366,6 +368,8 @@ const updateBooking = async (req, res) => {
         });
       }
       updates.status = status;
+      prevStatus = current.status;
+      prevPayment = current.payment_status;
     }
     if (payment_status) {
       // SECURITY: 'paid' may ONLY be set by the verified Razorpay payment flow.
@@ -390,6 +394,11 @@ const updateBooking = async (req, res) => {
     await audit(req, { action: 'booking.update', resource_type: 'booking', resource_id: req.params.id,
       after: { status: updates.status, payment_status: updates.payment_status } });
     res.json(data);
+    // Host webhook: a real move into cancelled, and only a booking that took money (before this edit, which can change it).
+    if (status === 'cancelled' && prevStatus !== 'cancelled' && (prevPayment === 'paid' || prevPayment === 'refunded')) {
+      runInBackground('adminUpdateBooking:host-webhook', () =>
+        require('../services/hostWebhooks').enqueueBookingEvent('booking.cancelled', req.params.id, { cancelledBy: 'admin' }));
+    }
   } catch (error) {
     safeError(res, error);
   }
