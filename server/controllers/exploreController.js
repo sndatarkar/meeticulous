@@ -7,7 +7,7 @@
 const { supabaseAdmin } = require('../config/supabase');
 const responseCache = require('../services/responseCache');
 const { setPublicCache } = require('../utils/httpCache');
-const { suggest, suggestGood, facetsOf, norm, cityOf } = require('../lib/exploreSearch');
+const { suggest, suggestGood, facetsOf, professionName, norm, cityOf } = require('../lib/exploreSearch');
 const { OPEN_TYPES, PRODUCT_KINDS } = require('../lib/exploreTypes');
 const { resolve, listOf } = require('../lib/exploreResolve');
 const { loadCourses, loadProducts } = require('../services/exploreGoods');
@@ -106,7 +106,7 @@ function toEntry(row, profLabel, svcLabel, pins) {
   const host = row.profiles || {};
   const prof = host.primary_category || '';
   const svc  = row.category || '';
-  const card = toCard(row);
+  const card = { ...toCard(row), profession: professionName(prof, profLabel) };
   return {
     card,
     eff: Number(scoreOf(row)?.effective_score) || 0,

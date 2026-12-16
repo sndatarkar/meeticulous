@@ -117,6 +117,8 @@ const cityForms = (c) => [c, ...Object.keys(CITY_ALIASES).filter((a) => CITY_ALI
 const titleCase = (s) => s.replace(/\b[a-z]/g, (ch) => ch.toUpperCase());
 // The one display name for a city, so facets and `applied.city` always agree.
 const cityLabel = (c) => titleCase(canonCity(c));
+// What guests read for a profession slug, also when its label is missing.
+const professionName = (slug, labels) => (slug ? labels.get(slug) || titleCase(norm(slug)) : '');
 
 // Host location is free text ("Nagpur, Maharashtra"); the city is the first part.
 function cityOf(location) {
@@ -399,4 +401,4 @@ function suggestGood(catalog, q, type) {
   return [{ type: name.toLowerCase(), title: card.title, subtitle: `${name} by ${card.hostName || card.hostUsername}`, url: card.url }];
 }
 
-module.exports = { search, searchHosts, explain, pinKey, suggest, suggestGood, parseQuery, diversify, facetsOf, typeWordOf, trimStopwords, wordsOf, norm, cityOf, MAX_RESULTS };
+module.exports = { search, searchHosts, explain, pinKey, suggest, suggestGood, parseQuery, diversify, facetsOf, typeWordOf, trimStopwords, wordsOf, professionName, norm, cityOf, MAX_RESULTS };
