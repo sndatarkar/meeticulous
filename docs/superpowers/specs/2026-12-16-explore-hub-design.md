@@ -371,6 +371,9 @@ how often guests switch tabs straight after a search. Often means the page choic
 | Stage order, and the opening mark of 6 items from 3 hosts | Proposed |
 | Paid goods hidden until the host can sell | Proposed |
 | Two per host in the first 8 when browsing | Proposed |
+| On scroll the top bar shows the words and main filters directly, instead of a summary that opens a panel (replaces 5.4 on desktop) | Founder, 2026-12-16 |
+| Typed price, profession and product type become filters, like city already does | Founder, 2026-12-16 |
+| A price search never opens Hosts, which has no price filter | Follows from the above |
 | Hosts opens in stage 2 with all 8 hosts | Founder, 2026-12-16 |
 | Tab counts show real matches only; a fallback counts 0 | Stage 2 plan |
 | A tie goes to Services only when it is one of the tied pages, else to the first tied tab | Stage 2 plan |
