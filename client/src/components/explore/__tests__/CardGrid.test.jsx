@@ -53,5 +53,7 @@ describe('<CardGrid>', () => {
   it('the load error names what is missing', () => {
     render(<LoadError type="courses" onRetry={() => {}} />);
     expect(screen.getByText('We couldn’t load the courses')).toBeTruthy();
+    // The build looks for this mark, so a failed load is never saved as the page.
+    expect(screen.getByRole('alert').hasAttribute('data-load-error')).toBe(true);
   });
 });

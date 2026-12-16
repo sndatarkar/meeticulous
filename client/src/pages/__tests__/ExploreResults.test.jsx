@@ -277,6 +277,22 @@ describe('<ExploreResults> across pages', () => {
     expect(screen.queryByText('services result')).toBeNull();
   });
 
+  it('an API that answers with another type is a failure to retry, not endless loading', async () => {
+    getExploreServices.mockResolvedValue(reply([card('a')])); // an older API: services, and no type
+    open('/explore/courses');
+    expect(await screen.findByText('We couldn’t load the courses')).toBeTruthy();
+    expect(screen.queryByText('Service a')).toBeNull();
+  });
+
+  it('a chosen profession keeps its name while the next tab loads', async () => {
+    getExploreServices.mockResolvedValue(reply([card('a')]));
+    open('/explore/services?category=advocate');
+    await screen.findByText('Service a');
+    getExploreServices.mockReturnValue(new Promise(() => {}));
+    fireEvent.click(tab('Courses'));
+    expect(screen.getByLabelText('Profession').selectedOptions[0].textContent).toBe('Advocate');
+  });
+
   it('City returns after visiting Courses, where it does nothing', async () => {
     getExploreServices.mockImplementation(typed());
     open('/explore/services?city=Nagpur');

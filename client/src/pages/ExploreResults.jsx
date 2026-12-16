@@ -82,6 +82,8 @@ export default function ExploreResults({ type }) {
         navigate(href, { replace: true });
         return;
       }
+      // An API older than this page ignores `type` and sends services: that is not our answer.
+      if ((data.type || 'services') !== type) { setAnswer(null); setStatus('error'); return; }
       // A page past the end (an old or edited link): show the last real one.
       const { total, totalPages } = data.meta || {};
       if (total > 0 && totalPages && filters.page > totalPages) {
@@ -189,7 +191,7 @@ export default function ExploreResults({ type }) {
 
       <div className="mx-auto w-[calc(100%-var(--space-7))] max-w-7xl pb-[var(--space-11)] pt-[var(--space-6)] sm:w-[calc(100%-var(--space-9))]">
         <div className="mx-auto max-w-5xl">
-          <ExploreSearch type={type} filters={filters} facets={result?.facets || NO_FACETS}
+          <ExploreSearch type={type} filters={filters} facets={answer?.facets || NO_FACETS}
             onSearch={q => go({ q })}
             onFilter={patch => go(patch, { replace: true })} />
         </div>
