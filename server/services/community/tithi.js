@@ -21,6 +21,7 @@
 
 const anthropicClient = require('../ai/anthropicClient');
 const botBudget = require('../../lib/botBudget');
+const { aiExtrasEnabled } = require('../../lib/aiExtras');
 const { isFeatureEnabled } = require('../featureFlags');
 const store = require('./store');
 const botService = require('../botService');
@@ -618,7 +619,9 @@ async function replyToMention({ item, comment = null } = {}) {
 
     // Cheap Haiku triage first: an out-of-scope ask goes straight to the team, no Sonnet
     // spend. Triage unavailable (no key / budget) -> null -> askBot decides on its own.
-    const cls = await replyGate.classify(question);
+    // AI extras off -> no model at all: hand the mention straight to the team.
+    const aiOff = !aiExtrasEnabled();
+    const cls = aiOff ? null : await replyGate.classify(question);
     const outOfScope = !!cls && cls.route === 'out_of_scope';
     const route = cls && ['comparison', 'feature'].includes(cls.route) ? cls.route : 'support';
 
@@ -626,7 +629,8 @@ async function replyToMention({ item, comment = null } = {}) {
     const audience = author ? (author.is_host ? 'host' : 'guest') : null;
     const res = outOfScope
       ? { escalate: true, escalateReason: 'out_of_scope' }
-      : await botService.askBot({ question, audience, channel: 'community' });
+      : aiOff ? { escalate: true, escalateReason: 'community' }
+        : await botService.askBot({ question, audience, channel: 'community' });
 
     let body;
     if (res.escalate) body = outOfScope ? OUT_OF_SCOPE_HANDOFF : COMMUNITY_HANDOFF;
