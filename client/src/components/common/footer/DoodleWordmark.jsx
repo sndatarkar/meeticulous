@@ -41,7 +41,7 @@ const CREW = {
     name: "Sleepy orange cat",
     src: "/home/footer2.webp",
     dims: [180, 133],
-    line: "Paid before class? Love it.",
+    line: "Wake me for the next booking.",
     style: { left: "-0.1em", bottom: "0.6em", width: "0.74em" },
   },
   // first "u"
@@ -59,7 +59,7 @@ const CREW = {
     name: "Purple star with a laptop",
     src: "/home/footer4.webp",
     dims: [180, 168],
-    line: "Wake me for the next booking.",
+    line: "Paid before class? Love it.",
     style: { left: "-0.1em", bottom: "0.58em", width: "0.74em" },
   },
 };

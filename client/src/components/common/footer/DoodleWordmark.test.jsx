@@ -87,7 +87,7 @@ describe('<DoodleWordmark> mascots', () => {
     const cat = screen.getByRole('button', { name: NAMES[1] });
     fireEvent.click(cat);
     expect(cat.hasAttribute('data-react')).toBe(true);
-    expect(screen.getByRole('status').textContent).toBe('Paid before class? Love it.');
+    expect(screen.getByRole('status').textContent).toBe('Wake me for the next booking.');
     expect(started).toEqual([]);
   });
 });
