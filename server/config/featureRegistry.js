@@ -107,7 +107,7 @@ const REGISTRY = [
   // reconciler is live, so without this a deploy would start moving sale money.
   { key: 'route_sale_payouts', label: 'Route Payouts for Sales', category: 'Payments', scope: 'vendor', enabled: false, description: 'Pay hosts their product, course and membership sales through the same held Razorpay Route transfer as bookings (held until paid + clearing days, then released by the payout reconciler). Off = no transfer is created or released for any sale; sale earnings stay owed. Bookings are unaffected either way. Needs migration v3.248 applied first.' },
   // Opt-in (ships OFF; fail-closed in featureFlags.js). Pro hosts' signed booking webhooks.
-  { key: 'host_webhooks', label: 'Host Booking Webhooks', category: 'Integrations', scope: 'vendor', enabled: false, description: 'Pro hosts receive signed booking events (confirmed, rescheduled, cancelled) at URLs they choose. Off = no webhook is sent and the settings page is hidden. Needs migration v3.260 applied first.' },
+  { key: 'host_webhooks', label: 'Host Booking Webhooks', category: 'Integrations', scope: 'vendor', enabled: false, description: 'Pro hosts receive signed booking events (confirmed, rescheduled, cancelled) at URLs they choose. Off = no webhook is sent and the settings page is hidden. Needs migration v3.263 applied first.' },
   // Opt-in (ships OFF — seeded disabled in v3.204, and enabled:false here so the registry
   // upsert creates it OFF even before the migration runs).
   { key: 'coupons',              label: 'Coupons',              category: 'Payments', scope: 'both',     enabled: false, description: 'Host discount codes applied at checkout. Off = codes are rejected and no discount is applied.' },

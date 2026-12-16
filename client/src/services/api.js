@@ -471,7 +471,6 @@ export const updateService    = (id, data)       => API.put(`/host/services/${id
 export const deleteService    = (id)             => API.delete(`/host/services/${id}`);
 export const setAvailability  = (data)           => API.put('/host/availability', data);
 export const getAvailability  = ()               => API.get('/host/availability');
-export const searchVendors    = (q)              => API.get('/host/search', { params: { q } });
 // Profile views (v3.205): public beacon on profile load + the host's own count.
 export const recordProfileView = (username)      => API.post(`/host/${encodeURIComponent(username)}/view`).catch(() => {});
 export const getMyProfileViews = ()              => API.get('/host/profile-views');
@@ -835,33 +834,17 @@ export const logExploreClick = (payload) => {
     if (navigator.sendBeacon) navigator.sendBeacon(`${base}/explore/click`, body);
   } catch { /* analytics best-effort */ }
 };
-export const getExploreFeatured   = ()        => API.get('/explore/featured');
-export const getExploreCollections= ()        => API.get('/explore/collections');
-export const getExploreSponsored  = (keyword) => API.get('/explore/sponsored', { params: { keyword } });
 
-// ── Explore (admin) ───────────────────────────────────────────
-export const adminGetExploreFeatured        = ()         => API.get('/admin/explore/featured');
-export const adminCreateExploreFeatured     = (data)     => API.post('/admin/explore/featured', data);
-export const adminUpdateExploreFeatured     = (id, data) => API.put(`/admin/explore/featured/${id}`, data);
-export const adminDeleteExploreFeatured     = (id)       => API.delete(`/admin/explore/featured/${id}`);
-
-export const adminGetExploreCollections     = ()         => API.get('/admin/explore/collections');
-export const adminCreateExploreCollection   = (data)     => API.post('/admin/explore/collections', data);
-export const adminUpdateExploreCollection   = (id, data) => API.put(`/admin/explore/collections/${id}`, data);
-export const adminAddToExploreCollection    = (id, data) => API.post(`/admin/explore/collections/${id}/vendors`, data);
-export const adminRemoveFromExploreCollection = (id, vendorId) => API.delete(`/admin/explore/collections/${id}/vendors/${vendorId}`);
-
-export const adminGetExploreBoosts          = ()         => API.get('/admin/explore/boosts');
-export const adminCreateExploreBoost        = (data)     => API.post('/admin/explore/boosts', data);
-export const adminRevokeExploreBoost        = (id)       => API.delete(`/admin/explore/boosts/${id}`);
-
-export const adminGetExploreVerified        = ()         => API.get('/admin/explore/verified');
-export const adminGrantExploreVerified      = (data)     => API.post('/admin/explore/verified', data);
-export const adminRevokeExploreVerified     = (id)       => API.delete(`/admin/explore/verified/${id}`);
-
-export const adminGetExploreKeywords        = ()         => API.get('/admin/explore/keywords');
-export const adminCreateExploreKeyword      = (data)     => API.post('/admin/explore/keywords', data);
-export const adminRevokeExploreKeyword      = (id)       => API.delete(`/admin/explore/keywords/${id}`);
+// ── Search console (admin) ────────────────────────────────────
+export const adminGetSearchListings = ()       => API.get('/admin/search/listings');
+export const adminGetSearchListing  = (id)     => API.get(`/admin/search/listings/${id}`);
+export const adminTrySearch         = (params) => API.get('/admin/search/try', { params });
+export const adminGetSearchHidden   = ()       => API.get('/admin/search/hidden');
+export const adminHideFromSearch    = (data)   => API.post('/admin/search/hidden', data);
+export const adminUnhideFromSearch  = (id)     => API.delete(`/admin/search/hidden/${id}`);
+export const adminGetSearchPins     = ()       => API.get('/admin/search/pins');
+export const adminCreateSearchPin   = (data)   => API.post('/admin/search/pins', data);
+export const adminDeleteSearchPin   = (id)     => API.delete(`/admin/search/pins/${id}`);
 
 // ── Feature flags ─────────────────────────────────────────────
 export const getFeatureFlags    = ()             => API.get('/feature-flags');

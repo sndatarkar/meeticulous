@@ -719,10 +719,6 @@
     "offPalette": 3,
     "rawErrorToast": 2
   },
-  "pages/admin/AdminExplore.jsx": {
-    "colour": 1,
-    "offPalette": 3
-  },
   "pages/admin/AdminFAQ.jsx": {
     "offPalette": 2
   },
