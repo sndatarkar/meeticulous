@@ -442,12 +442,14 @@ const loadJoinablePaidTier = async (req, res, tierId) => {
 };
 
 // The caller's live membership with one host, with the price of the tier they hold
-// (which is what an upgrade is measured against). null when they have none.
+// (which is what an upgrade is measured against). null when they have none. Throws when
+// the read fails: "unknown" must never pass for "not a member", or they get billed twice.
 const loadCurrentMembership = async (memberId, hostId) => {
-  const { data } = await supabaseAdmin
+  const { data, error } = await supabaseAdmin
     .from('community_membership_subscriptions')
-    .select('*, tier:community_membership_tiers(*)')
+    .select('*, tier:community_membership_tiers!community_membership_subscriptions_tier_id_fkey(*)')
     .eq('member_id', memberId).eq('host_id', hostId).in('status', ['active', 'past_due']).maybeSingle();
+  if (error) throw error;
   return data || null;
 };
 
@@ -648,7 +650,7 @@ const getHostMembers = async (req, res) => {
     if (!programId) return res.json({ members: [], mrr: 0, counts: {} });
     const { data: subs, error } = await supabaseAdmin
       .from('community_membership_subscriptions')
-      .select('id, member_id, status, current_period_end, started_at, tier:community_membership_tiers(name, type, price_inr)')
+      .select('id, member_id, status, current_period_end, started_at, tier:community_membership_tiers!community_membership_subscriptions_tier_id_fkey(name, type, price_inr)')
       .eq('host_id', req.user.id).order('started_at', { ascending: false });
     if (error) {
       if (isMissingTable(error)) return res.json({ members: [], mrr: 0, counts: {} });
@@ -675,7 +677,7 @@ const getMySubscriptions = async (req, res) => {
     // appear once applied and never break the read before.
     const { data: subs, error } = await supabaseAdmin
       .from('community_membership_subscriptions')
-      .select('*, tier:community_membership_tiers(*)')
+      .select('*, tier:community_membership_tiers!community_membership_subscriptions_tier_id_fkey(*)')
       .eq('member_id', req.user.id).order('started_at', { ascending: false });
     if (error) {
       if (isMissingTable(error)) return res.json({ subscriptions: [] });
