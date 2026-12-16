@@ -1,0 +1,236 @@
+{
+  "total": 25,
+  "page1Count": 13,
+  "page2Count": 12,
+  "posts": [
+    {
+      "page": 1,
+      "num": 1,
+      "featured": true,
+      "slug": "how-to-get-clients-as-a-consultant",
+      "category": "Growth",
+      "title": "How to Get Clients as a Consultant in India: 12 Ways",
+      "excerpt": "12 ways to find B2B leads, win your first client, run paid discovery calls and turn interest into paid bookings.",
+      "archetype": "Optical Arcs + Abstract Loop",
+      "svgFile": "svg/how-to-get-clients-as-a-consultant.svg"
+    },
+    {
+      "page": 1,
+      "num": 2,
+      "slug": "get-started-with-meeticulous",
+      "category": "Guide",
+      "title": "Get Started with Meeticulous: A Beginner's Setup Guide",
+      "archetype": "Flat 2D Horizon + Onboarding Curve",
+      "svgFile": "svg/get-started-with-meeticulous.svg"
+    },
+    {
+      "page": 1,
+      "num": 3,
+      "slug": "how-to-start-online-yoga-classes",
+      "category": "Guide",
+      "title": "How to Start Yoga Classes Online in India: Batches & UPI",
+      "archetype": "Risograph Breath & Batch Rings",
+      "svgFile": "svg/how-to-start-online-yoga-classes.svg"
+    },
+    {
+      "page": 1,
+      "num": 4,
+      "slug": "how-to-become-freelance-personal-trainer",
+      "category": "Growth",
+      "title": "How to Become a Freelance Personal Trainer",
+      "archetype": "Flat 2D Momentum Bars + Pulse Loop",
+      "svgFile": "svg/how-to-become-freelance-personal-trainer.svg"
+    },
+    {
+      "page": 1,
+      "num": 5,
+      "slug": "content-marketing-for-financial-advisors",
+      "category": "Growth",
+      "title": "Content Marketing for Financial Advisors: A 2026 Guide",
+      "archetype": "Stripe-Press Compounding Arches",
+      "svgFile": "svg/content-marketing-for-financial-advisors.svg"
+    },
+    {
+      "page": 1,
+      "num": 6,
+      "slug": "digital-marketing-for-architects",
+      "category": "Growth",
+      "title": "Digital Marketing for Architects: A Portfolio-First Playbook",
+      "archetype": "Flat 2D Architectural Elevation",
+      "svgFile": "svg/digital-marketing-for-architects.svg"
+    },
+    {
+      "page": 1,
+      "num": 7,
+      "slug": "seo-marketing-for-law-firms",
+      "category": "Guide",
+      "title": "SEO Marketing for Law Firms: 2026 Growth Playbook",
+      "archetype": "Bauhaus Scales & Authority Lens",
+      "svgFile": "svg/seo-marketing-for-law-firms.svg"
+    },
+    {
+      "page": 1,
+      "num": 8,
+      "slug": "how-to-ask-clients-for-feedback",
+      "category": "Growth",
+      "title": "How to Get Feedback From Clients: Templates + Timing",
+      "archetype": "Two-Voice Echo Semicircles",
+      "svgFile": "svg/how-to-ask-clients-for-feedback.svg"
+    },
+    {
+      "page": 1,
+      "num": 9,
+      "slug": "how-to-thank-customers-for-feedback",
+      "category": "Guide",
+      "title": "How to Thank Customers for Feedback: 24 Templates",
+      "archetype": "Literary Numeral + Gratitude Print",
+      "svgFile": "svg/how-to-thank-customers-for-feedback.svg"
+    },
+    {
+      "page": 1,
+      "num": 10,
+      "slug": "how-to-ask-customers-for-reviews",
+      "category": "Growth",
+      "title": "How to Ask Customers for Reviews (Without Sounding Needy)",
+      "archetype": "Five-Star Orbital Ribbon",
+      "svgFile": "svg/how-to-ask-customers-for-reviews.svg"
+    },
+    {
+      "page": 1,
+      "num": 11,
+      "slug": "how-to-get-interior-design-clients",
+      "category": "Growth",
+      "title": "How to Get Interior Design Clients in India",
+      "archetype": "Flat 2D Spatial Color-Block",
+      "svgFile": "svg/how-to-get-interior-design-clients.svg"
+    },
+    {
+      "page": 1,
+      "num": 12,
+      "slug": "how-to-get-international-clients",
+      "category": "Growth",
+      "title": "How to Get International Clients from India (and Get Paid)",
+      "archetype": "Meridian Globe & Cross-Border Orbit",
+      "svgFile": "svg/how-to-get-international-clients.svg"
+    },
+    {
+      "page": 1,
+      "num": 13,
+      "slug": "how-to-get-coaching-clients",
+      "category": "Growth",
+      "title": "How to Get Coaching Clients in India (Coaches, Consultants)",
+      "archetype": "Twin Orbs & Breakthrough Ribbon",
+      "svgFile": "svg/how-to-get-coaching-clients.svg"
+    },
+    {
+      "page": 2,
+      "num": 1,
+      "featured": true,
+      "slug": "how-to-get-clients-for-ca-firm",
+      "category": "Growth",
+      "title": "How to Get Clients for a CA Firm (Within ICAI Rules)",
+      "excerpt": "How to get clients for a CA firm in India without breaking ICAI's rules on advertising and solicitation.",
+      "archetype": "Precision Optical Vault & Ledger",
+      "svgFile": "svg/how-to-get-clients-for-ca-firm.svg"
+    },
+    {
+      "page": 2,
+      "num": 2,
+      "slug": "how-to-get-clients-for-web-development",
+      "category": "Growth",
+      "title": "How to Get Clients for Web Development in India",
+      "archetype": "Flat 2D Modular Layout Blocks",
+      "svgFile": "svg/how-to-get-clients-for-web-development.svg"
+    },
+    {
+      "page": 2,
+      "num": 3,
+      "slug": "how-to-get-clients-as-a-freelancer",
+      "category": "Growth",
+      "title": "How to Get Clients for Freelancing in India (2026)",
+      "archetype": "Solo Sun & Orbital Pipeline",
+      "svgFile": "svg/how-to-get-clients-as-a-freelancer.svg"
+    },
+    {
+      "page": 2,
+      "num": 4,
+      "slug": "how-to-get-clients-for-digital-marketing",
+      "category": "Growth",
+      "title": "How to Get Clients for Digital Marketing (Agency Guide)",
+      "archetype": "Flat 2D Signal Prism",
+      "svgFile": "svg/how-to-get-clients-for-digital-marketing.svg"
+    },
+    {
+      "page": 2,
+      "num": 5,
+      "slug": "how-to-get-clients",
+      "category": "Growth",
+      "title": "How to Get Clients: 7 Channels Ranked for Solo Pros in India",
+      "archetype": "Flat 2D 7-Channel Ladder",
+      "svgFile": "svg/how-to-get-clients.svg"
+    },
+    {
+      "page": 2,
+      "num": 6,
+      "slug": "how-to-market-digital-products",
+      "category": "Growth",
+      "title": "Digital Product Marketing for Small Audiences in India",
+      "archetype": "Risograph Concentric Ripples",
+      "svgFile": "svg/how-to-market-digital-products.svg"
+    },
+    {
+      "page": 2,
+      "num": 7,
+      "slug": "digital-product-ideas-india",
+      "category": "Growth",
+      "title": "Digital Product Ideas for Indian Coaches and Tutors",
+      "archetype": "Bauhaus 4-Format Mosaic",
+      "svgFile": "svg/digital-product-ideas-india.svg"
+    },
+    {
+      "page": 2,
+      "num": 8,
+      "slug": "how-to-create-digital-products",
+      "category": "Guide",
+      "title": "How to Create Digital Products: A 5-Step Guide",
+      "archetype": "5-Node Continuous Ribbon",
+      "svgFile": "svg/how-to-create-digital-products.svg"
+    },
+    {
+      "page": 2,
+      "num": 9,
+      "slug": "best-platform-to-sell-digital-products-india",
+      "category": "Comparison",
+      "title": "Digital Product Selling Website: 5 Platforms Compared",
+      "archetype": "Bauhaus 5-Pillar Comparison",
+      "svgFile": "svg/best-platform-to-sell-digital-products-india.svg"
+    },
+    {
+      "page": 2,
+      "num": 10,
+      "slug": "how-to-sell-digital-products-online",
+      "category": "Guide",
+      "title": "How to Sell Digital Products Online in India (2026)",
+      "archetype": "Risograph Checkout Arch",
+      "svgFile": "svg/how-to-sell-digital-products-online.svg"
+    },
+    {
+      "page": 2,
+      "num": 11,
+      "slug": "digital-products",
+      "category": "Guide",
+      "title": "Digital Products: Meaning, Types and Examples (India)",
+      "archetype": "Editorial Taxonomy Plate",
+      "svgFile": "svg/digital-products.svg"
+    },
+    {
+      "page": 2,
+      "num": 12,
+      "slug": "introducing-free-ai-appointment-booking-app",
+      "category": "Announcement",
+      "title": "Introducing Free AI Powered Appointment Booking App",
+      "archetype": "Celebratory Orbital Monograph",
+      "svgFile": "svg/introducing-free-ai-appointment-booking-app.svg"
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 124 114" width="248" height="228" role="img" aria-label="Rupy — 100-Bookings Trophy">
+  <defs>
+    <radialGradient id="g-26-rupy-100-meets-trophy" cx="38%" cy="30%" r="72%">
+      <stop offset="0%" stop-color="#F97316"/>
+      <stop offset="100%" stop-color="#C2410C"/>
+    </radialGradient>
+  </defs>
+  <g transform="translate(12 8)">
+    <ellipse cx="81" cy="64" rx="13.5" ry="7" fill="#F97316" stroke="#2B0A14" stroke-width="1.6" transform="rotate(-22 81 64)"/><path d="M 77 59 L 80 70 M 84 56 L 87 67" stroke="#7C2D12" stroke-width="3" stroke-linecap="round"/><circle cx="32" cy="27" r="9.5" fill="#F7E7C6" stroke="#2B0A14" stroke-width="1.6"/><circle cx="32" cy="27.5" r="5.5" fill="#F97316"/><circle cx="68" cy="27" r="9.5" fill="#F7E7C6" stroke="#2B0A14" stroke-width="1.6"/><circle cx="68" cy="27.5" r="5.5" fill="#F97316"/>
+    <g fill="#C2410C"><rect x="33" y="74" width="12" height="10" rx="5"/><rect x="55" y="74" width="12" height="10" rx="5"/></g>
+    <rect x="22" y="26" width="56" height="53" rx="25" fill="url(#g-26-rupy-100-meets-trophy)" stroke="#2B0A14" stroke-width="1.9"/>
+    <rect x="31" y="39" width="38" height="27" rx="13" fill="#F7E7C6"/>
+    <ellipse cx="37" cy="56" rx="3.4" ry="2" fill="#FF9FB0" opacity="0.68"/><ellipse cx="63" cy="56" rx="3.4" ry="2" fill="#FF9FB0" opacity="0.68"/>
+    <g stroke="#1E1B2E" stroke-width="2.6" stroke-linecap="round" fill="none"><path d="M 38 51 A 3.8 3.8 0 0 1 45.6 51"/><path d="M 54.4 51 A 3.8 3.8 0 0 1 62 51"/></g>
+    <path d="M 45.5 55.8 A 4.5 4.5 0 0 0 54.5 55.8 Z" fill="#1E1B2E"/><path d="M 47.6 58.8 A 2.4 2.4 0 0 1 52.4 58.8 Z" fill="#FB7185"/>
+    
+    <ellipse cx="30" cy="66" rx="7" ry="4.3" fill="#F97316" stroke="#2B0A14" stroke-width="1.3" transform="rotate(18 30 66)"/><ellipse cx="70" cy="66" rx="7" ry="4.3" fill="#F97316" stroke="#2B0A14" stroke-width="1.3" transform="rotate(-18 70 66)"/>
+    <g transform="translate(50 74)"><path d="M -8 -11 H 8 V -3 C 8 2 4 5 0 5 C -4 5 -8 2 -8 -3 Z" fill="#FBBF14" stroke="#2B0A14" stroke-width="1.5"/><rect x="-2" y="5" width="4" height="5" fill="#D97706" stroke="#2B0A14" stroke-width="1.2"/><rect x="-6" y="10" width="12" height="4" rx="1.5" fill="#960D32" stroke="#2B0A14" stroke-width="1.2"/></g>
+  </g>
+</svg>

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 238" width="1200" height="752" role="img" aria-label="Digital Products: Meaning, Types and Examples (India)" style="display:block;width:100%;height:100%;">
+  <rect width="380" height="238" fill="#FAF5EE"/>
+  
+      <rect x="20" y="20" width="340" height="198" fill="none" stroke="#2B0A14" stroke-opacity="0.15" stroke-width="1"/>
+      <!-- 3 pure geometric taxonomy specimens -->
+      <circle cx="102" cy="124" r="34" fill="#960D32"/>
+      <rect x="158" y="90" width="64" height="68" rx="8" fill="#F6C35A"/>
+      <polygon points="282,88 318,158 246,158" fill="#1D2B7B"/>
+      <line x1="48" y1="178" x2="332" y2="178" stroke="#2B0A14" stroke-opacity="0.25" stroke-width="1"/>
+      <text x="190" y="46" text-anchor="middle" font-family="ui-monospace,monospace" font-size="9" fill="#960D32" letter-spacing="2.5">TAXONOMY · TYPES &amp; EXAMPLES</text>
+    
+</svg>
