@@ -78,6 +78,7 @@ jest.mock('../../services/routeAutoPayoutService', () => ({
   handleSettlementWebhook: jest.fn().mockResolvedValue({ handled: true }),
   reverseByPaymentId: jest.fn().mockResolvedValue({ ok: true }),
 }));
+jest.mock('../../services/abandonedRecovery', () => ({ sendPaymentFailed: jest.fn() }));
 jest.mock('../../services/disputeService', () => ({ recordDispute: jest.fn().mockResolvedValue() }));
 jest.mock('../../utils/adminAlert', () => ({ adminAlert: jest.fn() }));
 jest.mock('../../utils/trackServer', () => ({ trackServer: jest.fn() }));
@@ -191,6 +192,7 @@ test('payment.failed for a booking writes NO booking status change', async () =>
   // is never finalised for a failed payment.
   expect(finalizeBookingCapture).not.toHaveBeenCalled();
   expect(r.json).toHaveBeenCalledWith({ received: true });
+  expect(require('../../services/abandonedRecovery').sendPaymentFailed).toHaveBeenCalledWith({ bookingId: 'bk1', payment: expect.objectContaining({ id: 'pay_1' }) });
 });
 
 test('missing signature header → 400', async () => {
