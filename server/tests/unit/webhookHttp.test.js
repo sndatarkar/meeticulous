@@ -28,6 +28,17 @@ describe('parseWebhookUrl', () => {
     expect(parseWebhookUrl(' https://hook.make.com/abc ')).toEqual({ ok: true, url: 'https://hook.make.com/abc' });
   });
 
+  test('accepts the default port written out and a public IP literal', () => {
+    expect(parseWebhookUrl('https://a.com:443/x')).toEqual({ ok: true, url: 'https://a.com/x' });
+    expect(parseWebhookUrl('https://8.8.8.8/x')).toEqual({ ok: true, url: 'https://8.8.8.8/x' });
+  });
+
+  test('rejects a URL that is over the limit once percent-encoded', () => {
+    const raw = `https://a.com/${'é'.repeat(900)}`; // under 2000 typed, over after encoding
+    expect(raw.length).toBeLessThan(2000);
+    expect(parseWebhookUrl(raw).ok).toBe(false);
+  });
+
   test('says what to fix for http', () => {
     expect(parseWebhookUrl('http://a.com')).toEqual({ ok: false, message: 'Use a link that starts with https://' });
   });
@@ -93,9 +104,25 @@ describe('postJson (safeRequest mocked)', () => {
     expect((await postJson('https://a.com/h', '{}', {}, { timeoutMs: 20 })).error).toBe('timeout');
   });
 
-  test('never rejects on a malformed URL', async () => {
-    safeRequest.mockRejectedValue(new TypeError('Invalid URL'));
-    expect(await postJson('not a url', '{}', {})).toEqual({ ok: false, statusCode: null, error: 'network' });
+  test('a URL that breaks the rules is refused without a request', async () => {
+    for (const u of ['not a url', 'http://a.com/h', 'https://10.0.0.1/h', 'https://a.com:8443/h']) {
+      expect(await postJson(u, '{}', {})).toEqual({ ok: false, statusCode: null, error: 'blocked_address' });
+    }
+    expect(safeRequest).not.toHaveBeenCalled();
+  });
+
+  test('the default timeout is 10 seconds', async () => {
+    jest.useFakeTimers();
+    try {
+      safeRequest.mockReturnValue(new Promise(() => {}));
+      let out;
+      const p = postJson('https://a.com/h', '{}', {}).then((r) => { out = r; });
+      await jest.advanceTimersByTimeAsync(9999);
+      expect(out).toBeUndefined();
+      await jest.advanceTimersByTimeAsync(1);
+      await p;
+      expect(out.error).toBe('timeout');
+    } finally { jest.useRealTimers(); }
   });
 
   test('never rejects when safeRequest throws synchronously', async () => {
