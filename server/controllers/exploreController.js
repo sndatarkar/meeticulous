@@ -89,8 +89,7 @@ function baseQuery() {
   return supabaseAdmin
     .from('services')
     .select(`id, host_id, slug, title, description, short_description, meeting_mode, price, currency, category, thumbnail_url, rating, total_reviews,
-             profiles!inner(name, username, profile_image, is_verified, is_banned, location, primary_category, created_at, role, is_indexable,
-                            cover_image, google_id, linkedin_verified_at),
+             profiles!inner(name, username, profile_image, is_verified, is_banned, location, primary_category, created_at, role, is_indexable, cover_image),
              service_scores(effective_score, score_components)`)
     .eq('is_active', true)
     .eq('profiles.role', 'host')
@@ -115,11 +114,9 @@ function toEntry(row, profLabel, svcLabel, pins, memberships) {
     prof,
     profLabel: profLabel.get(prof) || '',
     svc,
-    // For host cards. Whether an account is linked, never which one.
+    // For host cards.
     hostFacts: {
       cover: host.cover_image || null,
-      google: Boolean(host.google_id),
-      linkedin: Boolean(host.linkedin_verified_at),
       membershipCount: memberships ? memberships.get(row.host_id) || 0 : null,
     },
     // Host opted out of being found as a person; their services stay searchable.

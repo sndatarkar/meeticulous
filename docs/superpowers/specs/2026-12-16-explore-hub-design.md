@@ -374,7 +374,7 @@ how often guests switch tabs straight after a search. Often means the page choic
 | On scroll the search bar itself moves into the top bar with its filters, and all filters share one animated menu; phones get chips in a sheet (replaces native selects and 5.4) | Founder, 2026-12-16 |
 | On card hover the arrow opens into the action. Under the name: the host's profession only | Founder, 2026-12-16 |
 | Button words are fixed per card type, free or paid: Schedule It, Get It, Subscribe It (stage 3), Learn It, Visit <name>’s Page. The rule is in `design-system/BRAND_RULES.md` | Founder, 2026-12-17 |
-| Host card: cover, photo, standard verified tick by the name, linked accounts, and four counts (services, courses, products, memberships), zeros included. No price, bookings or next slot | Founder, 2026-12-17 |
+| Host card: cover, photo, standard verified tick by the name, and four counts (services, courses, products, memberships), zeros included. No price, bookings, next slot or linked-account badges | Founder, 2026-12-17 |
 | The page switcher is one continuous ee thread; the current page's loop keeps its colour | Founder, 2026-12-17 |
 | Typed price, profession and product type become filters, like city already does | Founder, 2026-12-16 |
 | A price search never opens Hosts, which has no price filter | Follows from the above |

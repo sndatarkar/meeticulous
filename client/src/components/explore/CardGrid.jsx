@@ -3,8 +3,8 @@ import HostCard from './HostCard';
 import { TYPES } from '../../config/exploreTypes';
 
 const base = 'grid grid-cols-1 gap-x-[var(--space-5)] gap-y-[var(--space-6)] sm:grid-cols-2';
-// Host cards carry more, so fewer share a row.
-const columns = type => `${base} ${type === 'hosts' ? 'lg:grid-cols-3' : 'lg:grid-cols-4'}`;
+// Four a row. Host cards need about 280px each, so small laptops get three.
+const columns = type => `${base} ${type === 'hosts' ? 'lg:grid-cols-3 xl:grid-cols-4' : 'lg:grid-cols-4'}`;
 
 // Cards of one type, or their placeholders while the first answer is on its way.
 // `dim` keeps the previous results readable while the next ones load.

@@ -26,7 +26,7 @@ const LOAD = 12;
 const NO_FILTERS = readFilters(new URLSearchParams());
 const ROW = 4;
 const ROWS = [
-  { type: 'hosts', title: 'Hosts to meet', count: 3 },
+  { type: 'hosts', title: 'Hosts to meet' },
   { type: 'courses', title: 'Courses to start with' },
   { type: 'products', title: 'Ready to download' },
 ].filter(row => OPEN_TYPES.includes(row.type));
@@ -52,15 +52,15 @@ function RowHeading({ id, title, type }) {
 }
 
 // A taste of another page. Nothing to show, or no answer: no row.
-function TypeRow({ type, title, count = ROW, mobile }) {
+function TypeRow({ type, title, mobile }) {
   const [items, setItems] = useState([]);
   useEffect(() => {
     const controller = new AbortController();
-    getExploreServices({ type, limit: count, log: 0 }, { signal: controller.signal })
+    getExploreServices({ type, limit: ROW, log: 0 }, { signal: controller.signal })
       .then(({ data }) => { if (!controller.signal.aborted) setItems(data.items || []); })
       .catch(() => {});
     return () => controller.abort();
-  }, [type, count]);
+  }, [type]);
   if (!items.length) return null;
   return (
     <section aria-labelledby={`explore-${type}`}>
