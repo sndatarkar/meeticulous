@@ -170,6 +170,7 @@ app.use('/api/products',    require('./routes/productRoutes'));
 app.use('/api/courses',     require('./routes/courseRoutes'));
 app.use('/api/memberships', require('./routes/membershipRoutes'));
 app.use('/api/crm',         require('./routes/crmRoutes'));
+app.use('/api/host-webhooks', require('./routes/hostWebhookRoutes')); // a host's own booking webhooks (not /api/webhooks)
 app.use('/api/upload',      require('./routes/uploadRoutes'));
 app.use('/api/vendor',      require('./routes/vendorRoutes'));
 app.use('/api/referrals',   require('./routes/referralRoutes'));
