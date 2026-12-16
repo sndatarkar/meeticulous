@@ -46,32 +46,32 @@ describe('the bar, in the page and in the top bar', () => {
   it('follows the scroll: in the page, part of the way, in the top bar, and back', () => {
     setup();
     const same = bar();
-    expect(progress()).toBe('0.0000');
+    expect(progress()).toBe('0.000');
     scrollTo(60); // halfway through the last 120px
-    expect(progress()).toBe('0.5000');
+    expect(progress()).toBe('0.500');
     scrollTo(0);
-    expect(progress()).toBe('1.0000');
+    expect(progress()).toBe('1.000');
     expect(bar()).toBe(same); // never a second bar taking over
     scrollTo(300);
-    expect(progress()).toBe('0.0000');
+    expect(progress()).toBe('0.000');
   });
 
   it('the top bar follows along, and is left clean when the page goes', () => {
     const { unmount } = setup();
     const top = screen.getByRole('navigation', { name: 'Main navigation' });
     scrollTo(-200);
-    expect(top.style.getPropertyValue('--p')).toBe('1.0000');
+    expect(top.style.getPropertyValue('--edge')).toBe('1.00');
     unmount();
-    expect(top.style.getPropertyValue('--p')).toBe('');
+    expect(top.style.getPropertyValue('--edge')).toBe('');
   });
 
   it('with reduced motion it is either here or there', () => {
     vi.stubGlobal('matchMedia', query => ({ matches: query.includes('reduced-motion'), addEventListener() {}, removeEventListener() {} }));
     setup();
     scrollTo(10);
-    expect(progress()).toBe('0.0000');
+    expect(progress()).toBe('0.000');
     scrollTo(0);
-    expect(progress()).toBe('1.0000');
+    expect(progress()).toBe('1.000');
   });
 
   it('keeps the words being typed, and the focus, on the way', () => {
