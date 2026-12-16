@@ -107,6 +107,13 @@ describe('<ExploreResults>', () => {
     expect(screen.queryByRole('alert')).toBeNull();
   });
 
+  it('treats a rate-limited empty answer as "try again", not as no matches', async () => {
+    getExploreServices.mockResolvedValueOnce({ data: { services: [], meta: { total: 0, totalPages: 0, rateLimited: true }, filters: {} } });
+    open('/explore/services?q=coding');
+    fireEvent.click(await screen.findByRole('button', { name: 'Try again' }));
+    expect(await screen.findByText('Service a')).toBeTruthy();
+  });
+
   it('says so when nothing matches', async () => {
     getExploreServices.mockResolvedValue(reply([]));
     open('/explore/services?q=coding');
