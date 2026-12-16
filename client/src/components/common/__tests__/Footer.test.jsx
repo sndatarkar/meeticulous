@@ -89,8 +89,12 @@ describe('<Footer>', () => {
     const { container } = renderFooter();
     expect(screen.getByRole('button', { name: 'Meeticulous' }).querySelector('img').getAttribute('src'))
       .toBe('/brand/ds/01-logo/wordmark/mt-wordmark-inverse.svg');
-    // Decorative chalk "Meeticulous" signature, hidden from assistive tech.
-    expect(container.querySelector('.dw-word').closest('[aria-hidden="true"]')).toBeTruthy();
+    // Chalk "Meeticulous" signature: letters are hidden from assistive tech, the
+    // four mascots on them are real buttons.
+    const glyphs = [...container.querySelectorAll('.dw-word .dw-glyph')];
+    expect(glyphs.map((g) => g.textContent).join('')).toBe('Meeticulous');
+    glyphs.forEach((g) => expect(g.getAttribute('aria-hidden')).toBe('true'));
+    expect(container.querySelectorAll('.dw-word button[aria-label]')).toHaveLength(4);
   });
 
   test('minimal variant keeps brand + legal bar but drops columns, socials, newsletter', () => {

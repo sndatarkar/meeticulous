@@ -1,0 +1,24 @@
+/* ── Slim maroon bar under the site header once the hero has scrolled away (lg+) ── */
+.cd-slim {
+  position: fixed; top: 56px; left: 0; right: 0; z-index: 30;
+  height: 56px; background: var(--bg-brand); color: var(--fg-on-brand);
+  box-shadow: var(--shadow-md);
+  display: none; align-items: center;
+  transform: translateY(-100%); opacity: 0; pointer-events: none;
+  transition: transform 200ms var(--ease-out), opacity 160ms var(--ease-out);
+}
+.cd-slim.is-on { transform: none; opacity: 1; pointer-events: auto; }
+/* No width here: .app-container sets it (centred, same as the page body). */
+.cd-slim-in { display: flex; align-items: center; gap: 16px; min-width: 0; }
+.cd-slim-title { font-family: var(--font-display); font-weight: 800; font-size: 18px; letter-spacing: -0.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cd-slim-pill { flex: none; background: var(--bg-brand-strong); color: var(--fg-on-brand-accent); border-radius: var(--radius-pill); padding: 4px 12px; font-size: 12px; font-weight: 600; }
+.cd-slim-meta { flex: 0 1 auto; max-width: 55%; overflow: hidden; text-overflow: ellipsis; font-size: 13px; color: var(--fg-on-brand-2); white-space: nowrap; }
+@media (min-width: 1024px) {
+  .cd-slim { display: flex; }
+  .pp-page.is-scrolled .sd-section-nav { top: 112px; }
+  .pp-page.is-scrolled .product-sidebar { top: 128px; }
+  .pp-page article > div > section[id^="product-"] { scroll-margin-top: 176px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cd-slim { transition: none; }
+}
