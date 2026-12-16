@@ -362,6 +362,12 @@ describe('searchHosts', () => {
     expect(bala).toMatchObject({ city: '', serviceCount: 1, fromPrice: null });
     expect(searchHosts(LIST, {}).cards[2].fromPrice).toBe(0);
   });
+  test('rating over all their reviews, and the facts of their card', () => {
+    const rated = (id, avgRating, reviewCount) => { const e = svc(id, 'asha', { title: id }); return { ...e, card: { ...e.card, avgRating, reviewCount }, hostFacts: { cover: 'c.jpg', google: true, linkedin: false, bookings: 7 } }; };
+    expect(searchHosts([rated('a', 5, 1), rated('b', 4, 3), rated('c', null, 0)], {}).cards[0])
+      .toMatchObject({ avgRating: 4.3, reviewCount: 4, cover: 'c.jpg', google: true, linkedin: false, bookings: 7 });
+    expect(searchHosts([rated('c', null, 0)], {}).cards[0]).toMatchObject({ avgRating: null, reviewCount: 0 });
+  });
   test('a pinned service does not move its host', () => {
     const pins = [{ query: '', position: 1, starts: '2020-01-01', ends: '2999-01-01' }];
     expect(users(searchHosts([...LIST.slice(0, 4), { ...LIST[4], pins }], {}))).toEqual(['asha', 'bala', 'dev']);

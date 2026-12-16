@@ -66,6 +66,14 @@ test('a failed pin keeps the dialog and what was typed', async () => {
   expect(screen.getByLabelText(/For which search/).value).toBe('resume');
 });
 
+test('our own listings can be hidden but not pinned', async () => {
+  api.adminGetSearchListings.mockResolvedValue({ data: { listings: [listing('t', 'Our demo', { team: true })] } });
+  show(<SearchListings />);
+  expect(await screen.findByRole('button', { name: 'Hide Our demo' })).toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: 'Pin Our demo' })).toBeNull();
+  expect(screen.getByText(/our team/)).toBeInTheDocument();
+});
+
 test('view-only admins see no hide or pin buttons', async () => {
   signIn(['search.view']);
   show(<SearchListings />);

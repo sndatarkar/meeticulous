@@ -207,11 +207,9 @@ export default function ExploreResults({ type }) {
       />
 
       <div className="mx-auto w-[calc(100%-var(--space-7))] max-w-7xl pb-[var(--space-11)] pt-[var(--space-6)] sm:w-[calc(100%-var(--space-9))]">
-        <div className="mx-auto max-w-5xl">
-          <ExploreSearch type={type} filters={filters} facets={answer?.facets || NO_FACETS}
-            onSearch={q => go({ q })}
-            onFilter={patch => go(patch, { replace: true })} />
-        </div>
+        <ExploreSearch type={type} filters={filters} facets={answer?.facets || NO_FACETS}
+          onSearch={q => go({ q })}
+          onFilter={patch => go(patch, { replace: true })} />
         <div className="mt-[var(--space-6)]">
           <ExploreTabs type={type} filters={filters} counts={counts} extra={params} state={remember(fromWords)} />
         </div>
@@ -260,7 +258,7 @@ export default function ExploreResults({ type }) {
               )}
             </div>
           ) : (
-            <CardGrid type={type} items={items} loading={!result} dim={status === 'loading'} count={PAGE_SIZE}
+            <CardGrid key={items.map(item => item.id).join()} type={type} items={items} loading={!result} dim={status === 'loading'} count={PAGE_SIZE}
               rankOffset={(filters.page - 1) * PAGE_SIZE} />
           )}
 

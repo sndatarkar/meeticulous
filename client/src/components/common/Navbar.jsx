@@ -680,14 +680,15 @@ const Navbar = ({ compact = false }) => {
       Skip to content
     </a>
     <nav
-      className={`bg-white/95 backdrop-blur-sm border-b border-gray-200/80 xl:[&:has(#explore-navbar-filter:not(:empty))_.navbar-center-links]:invisible ${onExplore ? 'pb-0.5 pt-px md:border-transparent md:bg-[var(--bg-surface)] motion-safe:transition-shadow' : 'shadow-[0_1px_8px_rgba(0,0,0,0.05)]'} ${onExplore && exploreScrolled ? '[box-shadow:var(--shadow-md)] max-xl:[&:has(#explore-navbar-filter:not(:empty))]:shadow-none' : ''}`}
+      className={`bg-white/95 backdrop-blur-sm border-b border-gray-200/80 ${onExplore ? 'explore-nav pb-0.5 pt-px sm:border-transparent sm:bg-[var(--bg-surface)]' : 'shadow-[0_1px_8px_rgba(0,0,0,0.05)]'}`}
+      data-scrolled={(onExplore && exploreScrolled) || undefined}
       aria-label="Main navigation"
     >
       <div className={`mx-auto max-w-7xl ${onExplore ? 'px-8 sm:px-12 md:max-w-none' : 'px-5 sm:px-8'}`}>
         {/* ── Desktop bar — matches the hero container (max-w-7xl) so the logo
             lines up with the hero heading's left edge. ───────────────────────── */}
         <div
-          className={`flex items-stretch ${onExplore && exploreScrolled ? 'h-16' : 'h-14'} ${onExplore ? 'pt-2 motion-safe:transition-[height] motion-safe:duration-200' : ''}`}
+          className={`flex items-stretch ${onExplore ? 'h-16 pt-2' : 'h-14'}`} // Explore: one height, so scrolling never nudges the page
           data-navbar-main-row
         >
 
@@ -982,11 +983,6 @@ const Navbar = ({ compact = false }) => {
             </button>}
           </div>
         </div>
-
-        {onExplore && (
-          <div id="explore-navbar-filter"
-            className="absolute inset-x-0 top-full border-b border-[var(--border-1)] bg-[var(--bg-surface)] px-[var(--space-4)] py-[var(--space-4)] empty:hidden sm:px-[var(--space-3)] md:px-[var(--space-5)] [box-shadow:var(--shadow-md)] xl:shadow-none xl:left-1/2 xl:right-auto xl:top-[calc(50%+0.5px)] xl:w-full xl:max-w-3xl xl:-translate-x-1/2 xl:-translate-y-1/2 xl:border-0 xl:bg-transparent xl:p-0" />
-        )}
 
         {/* ── Mobile drawer + backdrop ───────────────────────────────────────── */}
         {/* Portaled to <body>: the nav's backdrop-blur makes it a containing block

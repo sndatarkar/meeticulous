@@ -78,3 +78,14 @@ a:is(:hover, :focus-visible) .explore-nav-ee__trace {
   .explore-wordmark-ee { display: none; }
   a:is(:hover, :focus-visible) .explore-nav-ee > use { animation: none; }
 }
+
+/* The top bar's edge on Explore. From tablets up it appears with the search bar's arrival
+   (--edge, set by components/explore/useBarProgress.js): until then the bar slides over one
+   plain surface, so it joins the top bar instead of crossing a line. */
+.explore-nav::after {
+  content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  box-shadow: var(--shadow-md); opacity: 0; transition: opacity var(--dur-base) var(--ease-out);
+}
+.explore-nav[data-scrolled]::after { opacity: 1; }
+@media (min-width: 640px) { .explore-nav::after, .explore-nav[data-scrolled]::after { opacity: 0; transition: none; } }
+@media (min-width: 1280px) { .explore-nav::after, .explore-nav[data-scrolled]::after { opacity: var(--edge, 0); } }

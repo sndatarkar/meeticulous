@@ -75,7 +75,21 @@ test('price uses Indian comma grouping', () => {
   expect(screen.getByText('1,49,999').parentElement.textContent).toBe('₹1,49,999');
 });
 
-test('"1:1 …" category slugs get their colon back', () => {
+test('under the name: the host’s profession, never the service category', () => {
+  renderCard({ category: '11-mentorship', profession: 'Career Coach' });
+  expect(screen.getByText('Career Coach')).toBeInTheDocument();
+  expect(screen.queryByText(/mentorship/)).toBeNull();
+});
+
+test('no profession yet: nothing stands in for it', () => {
   renderCard({ category: '11-mentorship' });
-  expect(screen.getByText('1:1 mentorship')).toBeInTheDocument();
+  expect(screen.queryByText(/mentorship/)).toBeNull();
+});
+
+test('a team pick says so, and other cards do not', () => {
+  const { unmount } = renderCard({ teamPick: true });
+  expect(screen.getByText('Team pick')).toBeInTheDocument();
+  unmount();
+  renderCard();
+  expect(screen.queryByText('Team pick')).toBeNull();
 });

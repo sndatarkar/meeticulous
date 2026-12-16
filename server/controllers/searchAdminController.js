@@ -22,6 +22,7 @@ const { trustItems, MAX_TRUST } = require('../lib/exploreTrust');
 const { OPEN_TYPES } = require('../lib/exploreTypes');
 const { breakdown } = require('../lib/scoreBreakdown');
 const { buildCatalog, loadLists, bustCatalog, liveRanker, controlRows } = require('./exploreController');
+const { loadTeamHosts } = require('../services/searchControls');
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const DAY = 864e5;
@@ -47,7 +48,7 @@ function blockedReason(row) {
   return null;
 }
 
-function toListing(row, { hidden, pins, places }) {
+function toListing(row, { hidden, pins, places, team }) {
   const score = (Array.isArray(row.service_scores) ? row.service_scores[0] : row.service_scores) || null;
   const own = hidden.get(`service:${row.id}`);
   const viaHost = hidden.get(`host:${row.host_id}`);
@@ -62,17 +63,19 @@ function toListing(row, { hidden, pins, places }) {
     state: own || viaHost ? 'hidden' : blocked ? 'blocked' : 'live',
     blocked,
     hidden: own || viaHost || null, // { id, item_type, reason, … } — host rows hide all their listings
+    team: team ? team.has(row.host_id) : null, // our own listing: cannot be a team pick. null = could not tell
     pins: pins.filter((p) => p.service_id === row.id),
   };
 }
 
 async function loadControls() {
-  const [hiddenRes, pinRes] = await Promise.all([
+  const [hiddenRes, pinRes, team] = await Promise.all([
     supabaseAdmin.from('search_hidden').select('*').order('created_at', { ascending: false }),
     supabaseAdmin.from('search_pins').select('*').gt('ends_at', new Date().toISOString()).order('ends_at'),
+    loadTeamHosts().catch(() => null),
   ]);
   const hidden = controlRows(hiddenRes);
-  return { hiddenRows: hidden, hidden: new Map(hidden.map((r) => [`${r.item_type}:${r.item_id}`, r])), pins: controlRows(pinRes) };
+  return { hiddenRows: hidden, hidden: new Map(hidden.map((r) => [`${r.item_type}:${r.item_id}`, r])), pins: controlRows(pinRes), team };
 }
 
 const browsePlaces = (catalog, ranker) => new Map(explain(catalog, { ranker }).rows.map((r, i) => [r.card.id, i + 1]));
@@ -239,8 +242,16 @@ const createPin = async (req, res) => {
     if (typed && !query) return bad(res, 'Pin a topic, such as "resume". A city or a filler word alone cannot be pinned.');
 
     // A pin on a listing guests cannot find would silently do nothing.
-    if (!(await buildCatalog()).some((e) => e.card.id === service_id)) {
+    const [catalog, owner, team] = await Promise.all([
+      buildCatalog(),
+      supabaseAdmin.from('services').select('host_id').eq('id', service_id).maybeSingle().then(must),
+      loadTeamHosts(), // throws when it cannot tell: no pick is better than one of our own
+    ]);
+    if (!catalog.some((e) => e.card.id === service_id)) {
       return res.status(409).json({ message: 'Guests cannot find this listing in search, so it cannot be pinned' });
+    }
+    if (!owner || team.has(owner.host_id)) {
+      return res.status(409).json({ message: 'This listing belongs to our own team, so it cannot be a team pick' });
     }
 
     const now = Date.now();
