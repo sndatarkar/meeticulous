@@ -311,6 +311,7 @@ const AdminCampaigns     = lazy(() => import('./pages/admin/AdminCampaigns'));
 const AdminBadges        = lazy(() => import('./pages/admin/AdminBadges'));
 const BadgeShowcase      = lazy(() => import('./pages/BadgeShowcase'));
 const Explore         = lazy(() => import('./pages/Explore'));
+const Find            = lazy(() => import('./pages/Find'));
 const ServicesDirectory  = lazy(() => import('./pages/services/ServicesDirectory'));
 const ProfessionServices = lazy(() => import('./pages/services/ProfessionServices'));
 const ProfessionLanding  = lazy(() => import('./pages/for/ProfessionLanding'));
@@ -1088,6 +1089,7 @@ function App() {
 
           {/* Explore page */}
           <Route path="/explore" element={<Explore />} />
+          <Route path="/find" element={<Find />} />
 
           {/* Services directory — public SEO (profession-scoped listing pages) */}
           <Route path="/services" element={<ServicesDirectory />} />

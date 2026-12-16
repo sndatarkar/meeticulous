@@ -1,3 +1,4 @@
+import DetailSummary from "../components/common/DetailSummary";
 /**
  * CoursePage — public course page at /:username/courses/:slug (v2, on the ServiceDetail
  * shell): maroon hero · trust strip · scrollspy sections · sticky buy card that loses its
@@ -6,9 +7,11 @@
  */
 import { useState, useEffect, useRef } from "react";
 import { useParams, useSearchParams, useLocation, Link, useNavigate, Navigate } from "react-router-dom";
-import { CalendarDays, FolderOpen, ListVideo, MonitorPlay, Users } from "lucide-react";
+import { CalendarDays, Clock, FolderOpen, ListVideo, MonitorPlay, Users } from "lucide-react";
 import RenamedHostRedirect from "../components/common/RenamedHostRedirect";
 import { getCoursePublic, getCourseContent, getHostCourses } from "../services/api";
+import { courseDuration } from "../utils/courseDuration";
+import { sampleCourse } from "./catalog/sampleCourse";
 import { useAuth } from "../context/AuthContext";
 import { useServiceChrome } from "../context/ChromeContext";
 import toast from "react-hot-toast";
@@ -47,8 +50,9 @@ const CoursePage = () => {
   // slug may be an old id / legacy slug — the payload's slug is canonical and the
   // page replaces the URL with it (below).
   const { username, slug } = useParams();
+  const sample = import.meta.env.DEV && username === 'studio-demo' && slug === sampleCourse.slug;
   const [searchParams] = useSearchParams();
-  const { pathname } = useLocation();
+  const { pathname, state } = useLocation();
   // The old singular /:u/course/:slug path renders this page too (App.jsx).
   const legacyPath = !pathname.includes('/courses/');
   const navigate = useNavigate();
@@ -62,19 +66,24 @@ const CoursePage = () => {
   const [preview, setPreview] = useState(null);
   const [heroInView, setHeroInView] = useState(true);
   const [motionOK, setMotionOK] = useState(true);
-  const mobileCardRef = useRef(null);
   const endCardRef = useRef(null);
   const playerRef = useRef(null);
   useServiceChrome(!!course);
 
   useEffect(() => {
+    if (!loading && content && state?.startWatching) {
+      playerRef.current?.scrollIntoView?.({ block: "start" });
+    }
+  }, [loading, content, state?.startWatching]);
+
+  useEffect(() => {
     let alive = true;
     (async () => {
       try {
-        const { data } = await getCoursePublic(username, slug);
+        const { data } = sample ? { data: sampleCourse } : await getCoursePublic(username, slug);
         if (!alive) return;
         setCourse(data);
-        if (user?.id) {
+        if (!sample && user?.id) {
           try {
             const { data: c } = await getCourseContent(data.id);
             if (alive) setContent(c);
@@ -87,11 +96,11 @@ const CoursePage = () => {
       }
     })();
     return () => { alive = false; };
-  }, [username, slug, user?.id]);
+  }, [username, slug, user?.id, sample]);
 
   // More from host: other active courses, max 4. Optional; a failure just hides it.
   useEffect(() => {
-    if (!course?.id) return undefined;
+    if (sample || !course?.id) return undefined;
     let alive = true;
     (async () => {
       try {
@@ -100,7 +109,7 @@ const CoursePage = () => {
       } catch { /* section stays hidden */ }
     })();
     return () => { alive = false; };
-  }, [course?.id, username]);
+  }, [course?.id, username, sample]);
 
   // Collapse the card cover + show the slim bar once the reader leaves the top 5%
   // of the page (same signal as ServiceDetail's BookingCard).
@@ -124,14 +133,11 @@ const CoursePage = () => {
     return () => mq.removeEventListener?.("change", update);
   }, []);
 
-  // Mobile bottom bar: shown whenever neither in-page buy block (the inline card's
-  // price + CTA near the top, the end-of-page card's) is on screen — including on
-  // first paint when the inline card's cover pushes its CTA below the fold — and
-  // hidden while one is, so two identical Enroll buttons never show at once.
+  // Mobile bottom bar: hidden while the end card's price + CTA is on screen, so two
+  // identical Enroll buttons never show at once.
   // loading too: for a signed-in guest the course lands while loading is still true
-  // (content fetch pending), so the cards (and these refs) only mount on the next render.
+  // (content fetch pending), so the card (and this ref) only mount on the next render.
   const buyInView = useAnyInView(() => [
-    mobileCardRef.current?.querySelector(".cd-ctas"),
     endCardRef.current?.querySelector(".cd-end-buy .cd-ctas"),
   ], [course, loading, content]);
 
@@ -157,9 +163,12 @@ const CoursePage = () => {
   const learners = Number(course.purchase_count) || 0;
   const rating = courseRating(course);
   const sub = subtitle(course.description);
+  const minutes = course.public_details?.lesson_minutes;
+  const duration = minutes?.length === partsCount && partsCount && minutes.every(n => n > 0)
+    ? minutes.reduce((sum, n) => sum + n, 0) : null;
   const shareUrl = `${typeof window !== "undefined" ? window.location.origin : SITE_URL}${path}`;
 
-  const enroll = () => navigate(`${path}/checkout`);
+  const enroll = () => sample ? toast('Local sample only. Try a free preview.') : navigate(`${path}/checkout`);
   const openPreview = (l = previewLesson) => l && setPreview(l);
   const showPlayer = () => playerRef.current?.scrollIntoView?.({ behavior: motionOK ? "smooth" : "auto", block: "start" });
   const play = (i) => { setActive(i); showPlayer(); };
@@ -199,14 +208,9 @@ const CoursePage = () => {
         jsonLd={[courseGraphJsonLd({ course, username, siteUrl: SITE_URL, faqs })]}
       />
 
-      {/* Slim title bar under the site header once the hero has gone (lg+, CSS-gated). */}
-      <div className={`cd-slim${heroInView ? "" : " is-on"}`} aria-hidden={heroInView || undefined}>
-        <div className="app-container cd-slim-in">
-          <span className="cd-slim-title">{course.title}</span>
-          <span className="cd-slim-pill">New course</span>
-          <span className="cd-slim-meta">by {host.name} · {parts} · {mode.label}</span>
-        </div>
-      </div>
+      <DetailSummary visible={!heroInView} title={course.title} badge={Number(course.price) > 0 ? "Paid course" : "Free course"}>
+        by {host.name} · {parts} · {mode.label}
+      </DetailSummary>
 
       <div className="app-container cd-grid">
         <div className="cd-band" aria-hidden="true">
@@ -240,15 +244,24 @@ const CoursePage = () => {
           <div className="cd-sticky">{card(!heroInView)}</div>
         </aside>
 
-        <div ref={mobileCardRef} className="cd-mobile-card lg:hidden mb-6">{card(false)}</div>
-
         <div className="cd-body">
-          <div className="cd-strip-wrap"><div className="cd-strip">
+          <div className="cd-strip-wrap hidden lg:block"><div className="cd-strip">
             <div className="cd-strip-mode">
               {online ? <FolderOpen size={26} aria-hidden="true" /> : <MonitorPlay size={26} aria-hidden="true" />}
               <span>{mode.strip}</span>
             </div>
             <p className="cd-strip-line">{mode.line}</p>
+            {duration && (
+              <div className="cd-strip-cell">
+                <Clock size={20} aria-hidden="true" />
+                <span className="sr-only">Duration</span>
+                <strong>{courseDuration(duration)}</strong>
+              </div>
+            )}
+            <div className="cd-strip-cell">
+              <ListVideo size={20} aria-hidden="true" />
+              <strong>{parts}</strong>
+            </div>
             {rating && (
               <div className="cd-strip-cell">
                 <strong>{rating.avg.toFixed(1)}/5</strong>

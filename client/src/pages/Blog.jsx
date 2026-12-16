@@ -216,21 +216,6 @@ const Blog = () => {
           </>
         )}
 
-        {/* Footer CTA */}
-        <div className="mt-12 rounded-2xl border border-black/5 bg-canvas px-6 py-10 text-center sm:mt-16">
-          <h3 className="font-heading text-xl font-bold tracking-tight text-ink sm:text-2xl">
-            Want this for your own bookings?
-          </h3>
-          <p className="mx-auto mt-2 max-w-md text-sm text-gray-500">
-            Set up your page, sync your calendar and start getting paid — with 0% platform commission on Pro.
-          </p>
-          <Link
-            to="/become-a-host"
-            className="btn mt-5 inline-flex items-center px-5 py-2.5 text-sm font-semibold text-white bg-primary hover:bg-ink transition-colors duration-150 shadow-sm hover:no-underline"
-          >
-            Become a host
-          </Link>
-        </div>
       </div>
     </div>
   );
