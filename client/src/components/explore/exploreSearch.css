@@ -172,7 +172,10 @@
 .pager-loop:focus-visible path { color: var(--fg-brand); }
 
 /* ── Host card ── */
-/* The thread is drawn again, once, when the card is hovered or focused. */
-.xs-thread { stroke: var(--mt-rose); stroke-dasharray: 1 1.1; }
-.group:is(:hover, :focus-visible) .xs-thread { animation: xs-thread var(--dur-thread) var(--ease-out); }
+/* The thread is drawn again, once, when the card is hovered or focused. Light rose and
+   300ms are the founder's call, 2026-12-17. */
+.xs-thread { stroke: var(--mt-pink); stroke-dasharray: 1 1.1; }
+@media (prefers-reduced-motion: no-preference) {
+  .group:is(:hover, :focus-visible) .xs-thread { animation: xs-thread 300ms var(--ease-out); }
+}
 @keyframes xs-thread { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
