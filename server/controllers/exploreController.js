@@ -4,7 +4,7 @@
  * Each handler returns shaped mock data now; replace SELECT * with
  * real Supabase queries once the v2.9 migration is applied.
  */
-const { supabase, supabaseAdmin } = require('../config/supabase');
+const { supabaseAdmin } = require('../config/supabase');
 const responseCache = require('../services/responseCache');
 const { setPublicCache } = require('../utils/httpCache');
 const { search, suggest, facetsOf, norm, cityOf } = require('../lib/exploreSearch');
@@ -21,14 +21,12 @@ const CATALOG_CAP = 2000;
 // memory per request. Replaces the per-query `explore:v3:` keys, so pagination,
 // filters and every query share a single DB read per 120s. Bump the version
 // whenever toEntry's shape changes, so stored entries are never misread.
-const CATALOG_KEY = 'explore:v5:services';
+const CATALOG_KEY = 'explore:v6:services';
 
 const MODES = ['online', 'offline'];
 const PRICES = ['free', 'under-1000', '1000-plus'];
 
 // ── helpers ───────────────────────────────────────────────────
-const now = () => new Date().toISOString();
-
 const scoreOf = (row) =>
   (Array.isArray(row.service_scores) ? row.service_scores[0] : row.service_scores) || null;
 
@@ -86,7 +84,7 @@ function logSearchEvent(req, { q, filters, page, results }) {
 function baseQuery() {
   return supabaseAdmin
     .from('services')
-    .select(`id, slug, title, description, short_description, meeting_mode, price, currency, category, thumbnail_url, rating, total_reviews,
+    .select(`id, host_id, slug, title, description, short_description, meeting_mode, price, currency, category, thumbnail_url, rating, total_reviews,
              profiles!inner(name, username, profile_image, is_verified, is_banned, location, primary_category, created_at, role, is_indexable),
              service_scores(effective_score, score_components)`)
     .eq('is_active', true)
@@ -101,7 +99,7 @@ function baseQuery() {
 // (service_categories.name) so guests can search "Chartered Accountant" or
 // "1:1 Session" rather than slugs. Reads precomputed service_scores.effective_score
 // (quality × penalties, baked at compute time); request time never scores.
-function toEntry(row, profLabel, svcLabel) {
+function toEntry(row, profLabel, svcLabel, pins) {
   const host = row.profiles || {};
   const prof = host.primary_category || '';
   const svc  = row.category || '';
@@ -121,17 +119,43 @@ function toEntry(row, profLabel, svcLabel) {
     desc: norm(`${row.short_description || ''} ${row.description || ''}`).slice(0, 2000),
     loc: norm(host.location),
     city: cityOf(host.location),
+    pins: pins.get(row.id) || [], // checked against the clock on every search
   };
 }
 
-// One DB read (+ two tiny label lookups) builds the whole searchable catalog.
+// What admins hid or pinned (v3.260). Before that migration the tables do not exist,
+// and nothing is hidden or pinned. Any other error is thrown: a listing someone hid
+// must not come back because a lookup failed.
+const MISSING_TABLE = new Set(['42P01', 'PGRST205']);
+const controlRows = ({ data, error }) => {
+  if (error && !MISSING_TABLE.has(error.code)) throw error;
+  return data || [];
+};
+
+// Everything kept out of search, as "type:id" keys. Every catalogue (services now,
+// courses and products later) must drop its own items AND those of a hidden host.
+const loadHidden = async () => new Set(
+  controlRows(await supabaseAdmin.from('search_hidden').select('item_type, item_id'))
+    .map((r) => `${r.item_type}:${r.item_id}`));
+
+const bustCatalog = () => responseCache.bust(CATALOG_KEY);
+
+// One DB read (+ four tiny lookups) builds the whole searchable catalog.
 async function buildCatalog() {
-  const [svcRes, profRes, catRes] = await Promise.all([
+  const [svcRes, profRes, catRes, hidden, pinRes] = await Promise.all([
     baseQuery().limit(CATALOG_CAP),
     supabaseAdmin.from('categories').select('slug, label'),
     supabaseAdmin.from('service_categories').select('primary_category, slug, name'),
+    loadHidden(),
+    supabaseAdmin.from('search_pins').select('query, service_id, position, starts_at, ends_at')
+      .gt('ends_at', new Date().toISOString()),
   ]);
   if (svcRes.error) throw svcRes.error; // thrown → not cached; outer catch returns 500
+  const pins = new Map();
+  for (const r of controlRows(pinRes)) {
+    const pin = { query: r.query, position: r.position, starts: r.starts_at, ends: r.ends_at };
+    pins.set(r.service_id, [...(pins.get(r.service_id) || []), pin]);
+  }
   // Labels are search sugar only: a failed lookup degrades to slug words, never a 500.
   const profLabel = new Map((profRes.data || []).map((r) => [r.slug, r.label]));
   const svcLabel = new Map();
@@ -139,7 +163,9 @@ async function buildCatalog() {
     svcLabel.set(`${r.primary_category}|${r.slug}`, r.name);
     if (!svcLabel.has(r.slug)) svcLabel.set(r.slug, r.name); // slug-only fallback
   }
-  return (svcRes.data || []).map((row) => toEntry(row, profLabel, svcLabel));
+  return (svcRes.data || [])
+    .filter((row) => !hidden.has(`service:${row.id}`) && !hidden.has(`host:${row.host_id}`))
+    .map((row) => toEntry(row, profLabel, svcLabel, pins));
 }
 
 // Reads every control off the query string. `error` is set when a fixed-choice
@@ -354,260 +380,9 @@ async function getSponsored(req, res) {
   }
 }
 
-// ── ADMIN: GET /api/admin/explore/featured ────────────────────
-async function adminListFeatured(req, res) {
-  try {
-    const { data, error } = await supabase
-      .from('explore_featured_slots')
-      .select('*, profiles(name, username, profile_image)')
-      .order('slot_position');
-    if (error) throw error;
-    return res.json({ slots: data || [] });
-  } catch (err) {
-    console.error('[explore.adminListFeatured]', err);
-    return res.status(500).json({ message: 'Failed to load featured slots' });
-  }
-}
-
-async function adminCreateFeatured(req, res) {
-  try {
-    const { vendor_id, slot_position, starts_at, ends_at, price_paid, payment_ref, notes } = req.body;
-    const { data, error } = await supabase
-      .from('explore_featured_slots')
-      .insert({ vendor_id, slot_position, starts_at, ends_at, price_paid, payment_ref, notes, is_active: true })
-      .select()
-      .single();
-    if (error) throw error;
-    return res.status(201).json({ slot: data });
-  } catch (err) {
-    console.error('[explore.adminCreateFeatured]', err);
-    return res.status(500).json({ message: 'Failed to create featured slot' });
-  }
-}
-
-async function adminUpdateFeatured(req, res) {
-  try {
-    const { id } = req.params;
-    const { data, error } = await supabase
-      .from('explore_featured_slots')
-      .update({ ...req.body, updated_at: now() })
-      .eq('id', id)
-      .select()
-      .single();
-    if (error) throw error;
-    return res.json({ slot: data });
-  } catch (err) {
-    return res.status(500).json({ message: 'Failed to update featured slot' });
-  }
-}
-
-async function adminDeleteFeatured(req, res) {
-  try {
-    const { id } = req.params;
-    await supabase.from('explore_featured_slots').update({ is_active: false }).eq('id', id);
-    return res.json({ success: true });
-  } catch (err) {
-    return res.status(500).json({ message: 'Failed to remove featured slot' });
-  }
-}
-
-// ── ADMIN: Collections ────────────────────────────────────────
-async function adminListCollections(req, res) {
-  try {
-    const { data, error } = await supabase
-      .from('explore_collections')
-      .select('*, explore_collection_vendors(vendor_id, sort_order, profiles(name, username, profile_image))')
-      .order('sort_order');
-    if (error) throw error;
-    return res.json({ collections: data || [] });
-  } catch (err) {
-    return res.status(500).json({ message: 'Failed to load collections' });
-  }
-}
-
-async function adminCreateCollection(req, res) {
-  try {
-    const { title, subtitle, slug, icon_emoji, sort_order, is_paid } = req.body;
-    const { data, error } = await supabase
-      .from('explore_collections')
-      .insert({ title, subtitle, slug, icon_emoji, sort_order, is_paid, is_active: true })
-      .select().single();
-    if (error) throw error;
-    return res.status(201).json({ collection: data });
-  } catch (err) {
-    return res.status(500).json({ message: 'Failed to create collection' });
-  }
-}
-
-async function adminUpdateCollection(req, res) {
-  try {
-    const { id } = req.params;
-    const { data, error } = await supabase
-      .from('explore_collections')
-      .update({ ...req.body, updated_at: now() })
-      .eq('id', id).select().single();
-    if (error) throw error;
-    return res.json({ collection: data });
-  } catch (err) {
-    return res.status(500).json({ message: 'Failed to update collection' });
-  }
-}
-
-async function adminAddToCollection(req, res) {
-  try {
-    const { id } = req.params;
-    const { vendor_id, sort_order } = req.body;
-    const { data, error } = await supabase
-      .from('explore_collection_vendors')
-      .upsert({ collection_id: id, vendor_id, sort_order })
-      .select().single();
-    if (error) throw error;
-    return res.status(201).json({ entry: data });
-  } catch (err) {
-    return res.status(500).json({ message: 'Failed to add host to collection' });
-  }
-}
-
-async function adminRemoveFromCollection(req, res) {
-  try {
-    const { id, vendorId } = req.params;
-    await supabase.from('explore_collection_vendors')
-      .delete().eq('collection_id', id).eq('vendor_id', vendorId);
-    return res.json({ success: true });
-  } catch (err) {
-    return res.status(500).json({ message: 'Failed to remove host from collection' });
-  }
-}
-
-// ── ADMIN: Boosts ─────────────────────────────────────────────
-async function adminListBoosts(req, res) {
-  try {
-    const { data, error } = await supabase
-      .from('explore_boosts')
-      .select('*, profiles(name, username, profile_image)')
-      .eq('is_active', true)
-      .order('ends_at');
-    if (error) throw error;
-    return res.json({ boosts: data || [] });
-  } catch (err) {
-    return res.status(500).json({ message: 'Failed to load boosts' });
-  }
-}
-
-async function adminCreateBoost(req, res) {
-  try {
-    const { vendor_id, boost_type, starts_at, ends_at, price_paid, payment_ref } = req.body;
-    const multiplier = boost_type === 'premium' ? 2.5 : 1.5;
-    const { data, error } = await supabase
-      .from('explore_boosts')
-      .insert({ vendor_id, boost_type, multiplier, starts_at, ends_at, price_paid, payment_ref, is_active: true })
-      .select().single();
-    if (error) throw error;
-    return res.status(201).json({ boost: data });
-  } catch (err) {
-    return res.status(500).json({ message: 'Failed to create boost' });
-  }
-}
-
-async function adminRevokeBoost(req, res) {
-  try {
-    const { id } = req.params;
-    await supabase.from('explore_boosts').update({ is_active: false }).eq('id', id);
-    return res.json({ success: true });
-  } catch (err) {
-    return res.status(500).json({ message: 'Failed to revoke boost' });
-  }
-}
-
-// ── ADMIN: Verified Badges ────────────────────────────────────
-async function adminListVerified(req, res) {
-  try {
-    const { data, error } = await supabase
-      .from('explore_verified_badges')
-      .select('*, profiles(name, username, profile_image)')
-      .order('created_at', { ascending: false });
-    if (error) throw error;
-    return res.json({ verified: data || [] });
-  } catch (err) {
-    return res.status(500).json({ message: 'Failed to load verified badges' });
-  }
-}
-
-async function adminGrantVerified(req, res) {
-  try {
-    const { vendor_id, expires_at, price_paid, payment_ref } = req.body;
-    const { data, error } = await supabase
-      .from('explore_verified_badges')
-      .upsert({ vendor_id, verified_at: now(), expires_at, price_paid, payment_ref, is_active: true })
-      .select().single();
-    if (error) throw error;
-    return res.status(201).json({ badge: data });
-  } catch (err) {
-    return res.status(500).json({ message: 'Failed to grant verified badge' });
-  }
-}
-
-async function adminRevokeVerified(req, res) {
-  try {
-    const { id } = req.params;
-    await supabase.from('explore_verified_badges').update({ is_active: false }).eq('id', id);
-    return res.json({ success: true });
-  } catch (err) {
-    return res.status(500).json({ message: 'Failed to revoke badge' });
-  }
-}
-
-// ── ADMIN: Sponsored Keywords ─────────────────────────────────
-async function adminListKeywords(req, res) {
-  try {
-    const { data, error } = await supabase
-      .from('explore_sponsored_keywords')
-      .select('*, profiles(name, username, profile_image)')
-      .order('bid_amount', { ascending: false });
-    if (error) throw error;
-    return res.json({ keywords: data || [] });
-  } catch (err) {
-    return res.status(500).json({ message: 'Failed to load keywords' });
-  }
-}
-
-async function adminCreateKeyword(req, res) {
-  try {
-    const { vendor_id, keyword, bid_amount, starts_at, ends_at, payment_ref } = req.body;
-    const { data, error } = await supabase
-      .from('explore_sponsored_keywords')
-      .insert({ vendor_id, keyword, bid_amount, starts_at, ends_at, payment_ref, is_active: true })
-      .select().single();
-    if (error) throw error;
-    return res.status(201).json({ keyword: data });
-  } catch (err) {
-    return res.status(500).json({ message: 'Failed to create keyword' });
-  }
-}
-
-async function adminRevokeKeyword(req, res) {
-  try {
-    const { id } = req.params;
-    await supabase.from('explore_sponsored_keywords').update({ is_active: false }).eq('id', id);
-    return res.json({ success: true });
-  } catch (err) {
-    return res.status(500).json({ message: 'Failed to revoke keyword' });
-  }
-}
-
 module.exports = {
-  // Public
   listServices, serveStaleOrEmpty, getSuggestions, logClick,
   getFeatured, getCategories, getCollections, getSponsored,
-  // Admin — featured
-  adminListFeatured, adminCreateFeatured, adminUpdateFeatured, adminDeleteFeatured,
-  // Admin — collections
-  adminListCollections, adminCreateCollection, adminUpdateCollection,
-  adminAddToCollection, adminRemoveFromCollection,
-  // Admin — boosts
-  adminListBoosts, adminCreateBoost, adminRevokeBoost,
-  // Admin — verified
-  adminListVerified, adminGrantVerified, adminRevokeVerified,
-  // Admin — keywords
-  adminListKeywords, adminCreateKeyword, adminRevokeKeyword,
+  // For the admin search console: the same catalogue guests search, read fresh.
+  buildCatalog, bustCatalog, controlRows, loadHidden,
 };

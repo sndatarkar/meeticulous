@@ -23,7 +23,7 @@ app.use('/api/explore', exploreRoutes);
 
 // Awaitable chain stub: every fluent method returns `this`; awaiting resolves
 // `resolved`. `eq` records (col, val) pairs for assertion.
-const awaitable = (resolved, methods = ['select', 'eq', 'not', 'or', 'limit', 'order', 'range']) => {
+const awaitable = (resolved, methods = ['select', 'eq', 'not', 'or', 'limit', 'order', 'range', 'gt']) => {
   const obj = {};
   obj.eq = jest.fn().mockReturnValue(obj);
   methods.filter(m => m !== 'eq').forEach((m) => { obj[m] = jest.fn().mockReturnValue(obj); });
@@ -190,6 +190,47 @@ describe('GET /api/explore', () => {
     expect(res.status).toBe(200);
     expect(res.body.services[0].description).toBe('Long one.');
     expect(res.body.services[0].meetingMode).toBe('online');
+  });
+});
+
+describe('GET /api/explore — hidden and pinned listings', () => {
+  const FUTURE = '2999-01-01T00:00:00Z';
+  const rows = [
+    row({ id: 'a', host_id: 'h1', slug: 'a', service_scores: [{ effective_score: 50 }] }),
+    row({ id: 'b', host_id: 'h1', slug: 'b', service_scores: [{ effective_score: 40 }] }),
+    row({ id: 'c', host_id: 'h2', slug: 'c', service_scores: [{ effective_score: 30 }] }),
+  ];
+  const mockDb = (tables) => supabaseAdmin.from.mockImplementation((t) =>
+    awaitable(tables[t] || { data: t === 'services' ? rows : [], error: null }));
+  const found = async (path = '') => (await request(app).get(`/api/explore${path}`)).body.services.map((s) => s.id);
+  afterEach(() => supabaseAdmin.from.mockReset());
+
+  test('a hidden listing is gone; a hidden host takes all their listings with them', async () => {
+    mockDb({ search_hidden: { data: [{ item_type: 'service', item_id: 'a' }], error: null } });
+    expect(await found()).toEqual(['b', 'c']);
+    require('../../services/responseCache').clear();
+    mockDb({ search_hidden: { data: [{ item_type: 'host', item_id: 'h1' }], error: null } });
+    expect(await found()).toEqual(['c']);
+    expect((await request(app).get('/api/explore/suggest?q=wedding')).body.suggestions.map((s) => s.url)).toEqual(['/asha', '/asha/c']);
+  });
+
+  test('a pin lifts a listing for its search only', async () => {
+    mockDb({ search_pins: { data: [{ query: 'wedding', service_id: 'c', position: 1, starts_at: '2020-01-01T00:00:00Z', ends_at: FUTURE }], error: null } });
+    expect(await found('?q=wedding')).toEqual(['c', 'a', 'b']);
+    expect((await found())[0]).toBe('a');
+  });
+
+  test('before the migration: missing tables mean nothing is hidden or pinned', async () => {
+    const missing = { data: null, error: { code: 'PGRST205', message: 'no table' } };
+    mockDb({ search_hidden: missing, search_pins: missing });
+    expect(await found()).toHaveLength(3);
+  });
+
+  test('any other lookup failure is an error, never a hidden listing coming back', async () => {
+    const quiet = jest.spyOn(console, 'error').mockImplementation(() => {});
+    mockDb({ search_hidden: { data: null, error: { code: '57014', message: 'timeout' } } });
+    expect((await request(app).get('/api/explore')).status).toBe(500);
+    quiet.mockRestore();
   });
 });
 
