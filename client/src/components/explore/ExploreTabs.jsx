@@ -16,7 +16,7 @@ export default function ExploreTabs({ type, filters, counts = {}, extra }) {
 
   return (
     <nav aria-label="Explore pages">
-      <ul ref={listRef} className={`relative m-0 flex list-none gap-[var(--space-3)] overflow-x-auto p-[var(--space-1)] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${type ? '' : 'sm:justify-center'}`}>
+      <ul ref={listRef} className={`relative -mx-[var(--space-2)] my-0 flex list-none gap-[var(--space-3)] overflow-x-auto p-[var(--space-2)] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${type ? '' : 'sm:justify-center'}`}>
         {OPEN_TYPES.map(name => {
           const { label } = TYPES[name];
           const count = counts[name];
