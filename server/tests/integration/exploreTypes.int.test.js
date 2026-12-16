@@ -63,13 +63,13 @@ test('each type answers with its own items; only services keeps the old name', a
   }
 });
 
-test('a host card: linked accounts as yes or no, and how many of each thing they offer', async () => {
-  Object.assign(servicesAnswer.data[0].profiles, { google_id: 'g-SECRET', linkedin_verified_at: null, cover_image: 'cover.jpg' });
+test('a host card: the cover, and how many of each thing they offer', async () => {
+  servicesAnswer.data[0].profiles.cover_image = 'cover.jpg';
   programs.data = [{ host_id: 'h1', tiers: [{ status: 'live' }, { status: 'live' }, { status: 'draft' }] }];
   const { body } = await get('type=hosts&q=asha');
-  expect(body.items[0]).toMatchObject({ hostUsername: 'asha', google: true, linkedin: false, cover: 'cover.jpg',
+  expect(body.items[0]).toMatchObject({ hostUsername: 'asha', cover: 'cover.jpg',
     serviceCount: 1, courseCount: 2, productCount: 2, membershipCount: 2 });
-  expect(JSON.stringify(body)).not.toMatch(/SECRET|hostFacts/);
+  expect(JSON.stringify(body)).not.toMatch(/hostFacts/);
 });
 
 test('memberships: none while the feature is off, unknown when they cannot be read', async () => {

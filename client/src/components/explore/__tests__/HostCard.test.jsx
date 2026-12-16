@@ -4,7 +4,7 @@ import { expect, test } from 'vitest';
 import HostCard from '../HostCard';
 
 const show = (over = {}) => render(<MemoryRouter><HostCard host={{
-  hostName: 'Asha Rao', hostUsername: 'asha', profession: 'Yoga Teacher', city: 'Pune', url: '/asha', google: true, linkedin: false,
+  hostName: 'Asha Rao', hostUsername: 'asha', profession: 'Yoga Teacher', city: 'Pune', url: '/asha',
   serviceCount: 2, courseCount: 0, productCount: 1, membershipCount: 0, avgRating: null, reviewCount: 0, ...over,
 }} /></MemoryRouter>);
 
@@ -19,10 +19,8 @@ test('who they are, all four counts, and the way to their page', () => {
   expect(link.textContent).toContain('Visit Asha Rao’s Page');
 });
 
-test('a rating only once there are reviews, and only linked accounts', () => {
+test('a rating only once there are reviews', () => {
   const { unmount } = show();
-  expect(screen.getByAltText('Google account linked')).toBeInTheDocument();
-  expect(screen.queryByAltText('LinkedIn account linked')).toBeNull();
   expect(screen.queryByText(/review/)).toBeNull();
   unmount();
   show({ avgRating: 4, reviewCount: 1 });

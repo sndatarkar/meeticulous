@@ -362,9 +362,9 @@ describe('searchHosts', () => {
     expect(bala).toMatchObject({ city: '', serviceCount: 1 });
   });
   test('rating over all their reviews, and the facts of their card', () => {
-    const rated = (id, avgRating, reviewCount) => { const e = svc(id, 'asha', { title: id }); return { ...e, card: { ...e.card, avgRating, reviewCount }, hostFacts: { cover: 'c.jpg', google: true, linkedin: false, membershipCount: 2 } }; };
+    const rated = (id, avgRating, reviewCount) => { const e = svc(id, 'asha', { title: id }); return { ...e, card: { ...e.card, avgRating, reviewCount }, hostFacts: { cover: 'c.jpg', membershipCount: 2 } }; };
     expect(searchHosts([rated('a', 5, 1), rated('b', 4, 3), rated('c', null, 0)], {}).cards[0])
-      .toMatchObject({ avgRating: 4.3, reviewCount: 4, cover: 'c.jpg', google: true, linkedin: false, membershipCount: 2 });
+      .toMatchObject({ avgRating: 4.3, reviewCount: 4, cover: 'c.jpg', membershipCount: 2 });
     expect(searchHosts([rated('c', null, 0)], {}).cards[0]).toMatchObject({ avgRating: null, reviewCount: 0 });
   });
   test('counts what else they offer; a list that did not load is not a zero', () => {
