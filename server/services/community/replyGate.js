@@ -74,14 +74,25 @@ async function classify(body) {
   }
 }
 
+// Bodies already judged "not for us". The sweep re-offers an unanswered post every 3 min
+// for 12h, and staying silent leaves no reply to dedup on, so without this each one costs
+// a Haiku call per sweep. ponytail: in-memory; a restart costs one extra call per post.
+const silenced = new Set();
+const SILENCED_MAX = 1000;
+
 // decide({ body }) → { act, route, reason }. act=false means Tithi stays silent.
 async function decide({ body } = {}) {
   if (!looksLikeQuestion(body)) return { act: false, route: 'not_for_us', reason: 'not_a_question' };
+  if (silenced.has(body)) return { act: false, route: 'not_for_us', reason: 'not_for_us' };
   const cls = await classify(body);
   if (!cls) return { act: false, route: 'not_for_us', reason: 'classify_unavailable' };
   // out_of_scope is a mention-only route (tithi.replyToMention hands it to the team); the
   // unprompted first-responder stays silent on it, exactly as it did on not_for_us.
-  if (!cls.answerable || cls.route === 'not_for_us' || cls.route === 'out_of_scope') return { act: false, route: 'not_for_us', reason: 'not_for_us' };
+  if (!cls.answerable || cls.route === 'not_for_us' || cls.route === 'out_of_scope') {
+    if (silenced.size >= SILENCED_MAX) silenced.clear();
+    silenced.add(body);
+    return { act: false, route: 'not_for_us', reason: 'not_for_us' };
+  }
   return { act: true, route: cls.route, reason: cls.route };
 }
 
@@ -104,4 +115,7 @@ function appendCta(answer, route) {
   return `${base}\n\n${cta}`;
 }
 
-module.exports = { looksLikeQuestion, classify, decide, appendCta };
+module.exports = {
+  looksLikeQuestion, classify, decide, appendCta,
+  _resetSilenced: () => silenced.clear(), // test-only
+};
