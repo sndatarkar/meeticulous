@@ -8,6 +8,7 @@ import {
   Puzzle,
   ShieldCheck,
   Check,
+  Clock,
 } from 'lucide-react'
 import { DEFAULT_THEME_COLOR } from '../../../utils/themeUtils';
 
@@ -57,32 +58,35 @@ softColor: '#FDE7F8',
   },
 ]
 
+// A feature is a string, or { text, planned: true } when it has no working
+// backend yet. Drop the flag only in the PR that ships it.
 const tabContent = {
   scheduling: {
     title: 'Scheduling',
     description:
-      'Manage calendars, resources, recurring appointments, and team availability from one place.',
+      'Set your working hours, buffers, and time off from one place.',
     features: [
-      'Multiple calendars for departments, locations, and resources',
-      'Round-robin assignment and staff load balancing',
-      'Equipment and room booking',
-      'Recurring schedules with exception handling',
+      'Weekly working hours and time zones',
       'Buffer rules between appointments',
-      'Holiday management and shift planning',
+      'Holidays and time off',
+      { text: 'Multiple calendars for departments, locations, and resources', planned: true },
+      { text: 'Round-robin assignment and staff load balancing', planned: true },
+      { text: 'Equipment and room booking', planned: true },
+      { text: 'Recurring appointments and shift planning', planned: true },
     ],
   },
 
   teams: {
     title: 'Teams',
     description:
-      'Organize unlimited staff with roles, approval flows, attendance, and branch-level controls.',
+      'Team features are planned. Today, each account runs one calendar.',
     features: [
-      'Unlimited staff across all locations',
-      'Custom permissions for every role',
-      'Manager and department approval chains',
-      'Attendance tracking and reports',
-      'Role delegation and team hierarchy',
-      'Branch-level staff controls',
+      { text: 'Unlimited staff across all locations', planned: true },
+      { text: 'Custom permissions for every role', planned: true },
+      { text: 'Manager and department approval chains', planned: true },
+      { text: 'Attendance tracking and reports', planned: true },
+      { text: 'Role delegation and team hierarchy', planned: true },
+      { text: 'Branch-level staff controls', planned: true },
     ],
   },
 
@@ -90,14 +94,16 @@ const tabContent = {
   payments: {
     title: 'Payments',
     description:
-      'Manage online and offline payments, invoicing, deposits, and subscriptions.',
+      'Collect payment online when a customer books, and bill memberships on repeat.',
     features: [
       'Razorpay integration',
-      'Stripe and Cashfree support',
-      'GST-compliant invoicing',
-      'Offline payment recording',
-      'Subscriptions and recurring billing',
-      'Advance, deposit, and split payments',
+      'Full payment at booking',
+      'Memberships with recurring billing',
+      'GST invoice for the Meeticulous platform fee',
+      { text: 'GST invoices for your own services', planned: true },
+      { text: 'Offline payment recording', planned: true },
+      { text: 'Deposits and split payments', planned: true },
+      { text: 'Stripe and Cashfree support', planned: true },
     ],
   },
 
@@ -107,25 +113,27 @@ const tabContent = {
       'Connect Meeticulous with the tools your organization already uses.',
     features: [
       'Google Calendar synchronization',
-      'Microsoft Outlook integration',
-      'Zoom and Google Meet links',
-      'WhatsApp Business API',
-      'REST API and webhook access',
-      'ERP and CRM connectors',
+      'Google Meet links',
+      { text: 'Microsoft Outlook integration', planned: true },
+      { text: 'Zoom links', planned: true },
+      { text: 'WhatsApp Business API', planned: true },
+      { text: 'REST API and webhook access', planned: true },
+      { text: 'ERP and CRM connectors', planned: true },
     ],
   },
 
   security: {
     title: 'Security',
     description:
-      'Protect your organization with enterprise access controls, encryption, and auditability.',
+      'How we protect sensitive data today, and the access controls we plan to add.',
     features: [
-      'Single Sign-On',
-      'Complete audit logs',
-      'Role-based access permissions',
-      'Encrypted data storage',
-      'Automated backups',
-      'Data export and compliance controls',
+      'Encrypted ID, bank, and calendar access details',
+      'Client list export as CSV',
+      { text: 'Single Sign-On', planned: true },
+      { text: 'Audit logs', planned: true },
+      { text: 'Role-based access permissions', planned: true },
+      { text: 'Automated backups', planned: true },
+      { text: 'Full data export and compliance controls', planned: true },
     ],
   },
   
@@ -134,12 +142,13 @@ const tabContent = {
     description:
       'Deliver a consistent booking experience across every customer touchpoint.',
     features: [
-      'White-label booking pages',
-      'Custom domain and brand styling',
-      'Multi-language booking experience',
-      'Email and WhatsApp notifications',
-      'SMS appointment reminders',
-      'Invoices, receipts, and customer portal',
+      'Your theme colour, cover image, and page link',
+      'Email confirmations and reminders',
+      'Customer portal for bookings',
+      { text: 'White-label booking pages', planned: true },
+      { text: 'Custom domain', planned: true },
+      { text: 'Multi-language booking experience', planned: true },
+      { text: 'WhatsApp and SMS reminders', planned: true },
     ],
   },
 }
@@ -171,7 +180,7 @@ const ActiveIcon = activeItem.icon
         >
 
           <h2 className="solutionsTabs__title">
-            Everything your organization needs.
+            What works today, and what’s planned.
           </h2>
         </motion.div>
 
@@ -234,21 +243,32 @@ const ActiveIcon = activeItem.icon
             </div>
 
             <div className="solutionsTabs__features">
-              {content.features.map((feature, index) => (
+              {content.features.map((feature, index) => {
+                const { text, planned } = feature.text ? feature : { text: feature }
+                const Icon = planned ? Clock : Check
+
+                return (
                 <motion.div
-                  key={feature}
+                  key={text}
                   className="solutionsFeature"
                   initial={{ opacity: 0, y: 8 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: index * 0.04 }}
                 >
                   <span className="solutionsFeature__check">
-                    <Check size={14} strokeWidth={2.4} />
+                    <Icon size={14} strokeWidth={2.4} />
                   </span>
 
-                  <span>{feature}</span>
+                  <span>{text}</span>
+
+                  {planned && (
+                    <span className="mt-badge mt-badge--s mt-badge--brand">
+                      Planned
+                    </span>
+                  )}
                 </motion.div>
-              ))}
+                )
+              })}
             </div>
           </motion.div>
         </AnimatePresence>

@@ -28,8 +28,9 @@ export default function ServiceCard({ service, rank, preview = false }) {
   const [failedCover, setFailedCover] = useState(null);
   const to        = url || (hostUsername && slug ? `/${hostUsername}/${slug}` : '#');
   const isFree    = !(price > 0);
-  const priceText = isFree ? 'Free' : String(Number(price));
-  const categoryText = categoryLabel || category?.replace(/[-_]/g, ' ');
+  const priceText = isFree ? 'Free' : Number(price).toLocaleString('en-IN');
+  // Slugs drop the colon of "1:1 …" ("11-mentorship").
+  const categoryText = categoryLabel || category?.replace(/^11[-_]/, '1:1 ').replace(/[-_]/g, ' ');
 
   const Card = preview ? 'article' : Link;
   const linkProps = preview ? {} : { to, onClick: () => logExploreClick({ serviceId: id, rank }) };

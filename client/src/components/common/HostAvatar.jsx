@@ -74,11 +74,23 @@ export function HostAvatar({
       height={size}
       loading={eager ? 'eager' : 'lazy'}
       decoding="async"
+      referrerPolicy="no-referrer"
       onError={() => setBroken(true)}
       className={`flex-shrink-0 object-cover ${className}`}
       style={{ ...dim, ...style }}
     />
   );
+}
+
+/**
+ * A bare host photo for places that style their own frame: renders `fallback` when
+ * there is no photo or it fails to load. Google profile photos answer 403 to some
+ * referrers, so none is sent (HostAvatar does the same).
+ */
+export function HostPhoto({ src, alt = '', className, fallback = null }) {
+  const [failed, setFailed] = useState(null);
+  if (!src || failed === src) return fallback;
+  return <img src={src} alt={alt} referrerPolicy="no-referrer" onError={() => setFailed(src)} className={className} />;
 }
 
 /**

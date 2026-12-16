@@ -161,6 +161,7 @@ const PRERENDER_ROUTES = [
   '/tools/gst-calculator',
   '/templates',
   '/explore',
+  '/explore/services',
   '/opening',
   '/inaugurators',
   '/press',
