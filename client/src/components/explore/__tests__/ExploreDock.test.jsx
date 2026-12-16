@@ -36,57 +36,65 @@ beforeEach(() => {
 });
 afterEach(() => { vi.restoreAllMocks(); vi.unstubAllGlobals(); });
 
+const bar = () => nav().queryByRole('search');
+
 describe('docked search', () => {
-  it('shows the compact bar only once the search bar reaches the top bar', () => {
+  it('shows the bar only once the page’s own bar reaches the top', () => {
     setup();
-    expect(compact()).toBeNull();
+    expect(bar()).toBeNull();
     scrollTo(-200);
-    expect(compact()).toBeTruthy();
+    expect(bar()).toBeTruthy();
     scrollTo(300);
-    expect(compact()).toBeNull();
+    expect(bar()).toBeNull();
   });
 
-  it('summarises the search', () => {
-    const { unmount } = setup();
+  it('splits into the words and the main filters, ready to use', () => {
+    setup();
     scrollTo(-200);
-    expect(compact().textContent).toBe('yogaProfessionNagpur');
-    unmount();
+    expect(nav().getByRole('combobox', { name: 'Search' }).value).toBe('yoga');
+    expect(nav().getByLabelText('City').value).toBe('Nagpur');
+    expect(nav().getByLabelText('Profession').selectedOptions[0].textContent).toBe('Profession'); // names itself until chosen
+    expect(nav().queryByLabelText('Where')).toBeNull(); // left out for room...
+    fireEvent.change(nav().getByLabelText('Price'), { target: { value: 'free' } });
+    expect(onFilter).toHaveBeenCalledWith({ price: 'free' });
+  });
+
+  it('never hides a filter that is on', () => {
+    setup({ filters: { ...FILTERS, mode: 'online' } });
+    scrollTo(-200);
+    expect(nav().getByLabelText('Where').value).toBe('online'); // ...unless it is set
+  });
+
+  it('a page with three filters shows all three', () => {
+    setup({ type: 'products', filters: { ...FILTERS, city: '' } });
+    scrollTo(-200);
+    expect(nav().getAllByRole('combobox')).toHaveLength(4);
+  });
+
+  it('searches from the bar, and one letter says why not', () => {
+    setup();
+    scrollTo(-200);
+    const box = nav().getByRole('combobox', { name: 'Search' });
+    fireEvent.change(box, { target: { value: 'l' } });
+    fireEvent.submit(bar());
+    expect(nav().getByRole('alert').textContent).toMatch(/at least 2/);
+    fireEvent.change(box, { target: { value: 'legal' } });
+    fireEvent.submit(bar());
+    expect(onSearch).toHaveBeenCalledWith('legal');
+  });
+
+  it('the start page gets the same bar, with the Services filters', () => {
     setup({ type: null, filters: { ...FILTERS, q: '', city: '' } });
+    expect(screen.queryByLabelText('City')).toBeNull(); // one simple box at the top
     scrollTo(-200);
-    expect(compact().textContent).toBe('What are you looking for?');
-  });
-
-  it('opens all filters from the compact bar and focuses the box', () => {
-    setup();
-    scrollTo(-200);
-    fireEvent.click(compact());
-    expect(compact()).toHaveAttribute('aria-expanded', 'true');
-    expect(nav().getByLabelText('Price')).toBeTruthy();
-    expect(document.activeElement).toBe(nav().getByRole('combobox', { name: 'Search' }));
-  });
-
-  it('Escape closes it and returns focus; an outside click and scrolling to the top close it', () => {
-    setup();
-    scrollTo(-200);
-    fireEvent.click(compact());
-    fireEvent.keyDown(nav().getByRole('combobox', { name: 'Search' }), { key: 'Escape' });
-    expect(nav().queryByLabelText('Price')).toBeNull();
-    expect(document.activeElement).toBe(compact());
-
-    fireEvent.click(compact());
-    fireEvent.pointerDown(document.body);
-    expect(nav().queryByLabelText('Price')).toBeNull();
-
-    fireEvent.click(compact());
-    scrollTo(300);
-    expect(compact()).toBeNull();
-    expect(nav().queryByLabelText('Price')).toBeNull();
+    fireEvent.change(nav().getByLabelText('City'), { target: { value: 'Nagpur' } });
+    expect(onFilter).toHaveBeenCalledWith({ city: 'Nagpur' });
   });
 
   it('hides the original bar from assistive tech while docked, so there is one search', () => {
     setup();
     scrollTo(-200);
-    expect(screen.queryAllByRole('combobox', { name: 'Search' })).toHaveLength(0);
+    expect(screen.queryAllByRole('combobox', { name: 'Search' })).toHaveLength(1);
   });
 });
 
@@ -118,13 +126,21 @@ describe('docked search on phones', () => {
     expect(screen.queryByRole('dialog')).toBeNull();
   });
 
-  it('"Clear all" works on the start page, which has no filters', () => {
+  it('the start page’s sheet offers the Services filters too', () => {
+    setup({ type: null, filters: { ...FILTERS, q: '', city: '' } });
+    scrollTo(-200);
+    expect(compact().textContent).toBe('What are you looking for?');
+    fireEvent.click(compact());
+    for (const name of ['Profession', 'City', 'Where', 'Price']) expect(within(screen.getByRole('dialog', { name: 'Search' })).getByLabelText(name)).toBeTruthy();
+  });
+
+  it('"Clear all" works on the start page, even with nothing to clear', () => {
     setup({ type: null, onFilter: undefined });
     scrollTo(-200);
     fireEvent.click(compact());
     const sheet = screen.getByRole('dialog', { name: 'Search' });
     expect(() => fireEvent.click(within(sheet).getByRole('button', { name: 'Clear all' }))).not.toThrow();
-    expect(within(sheet).getByRole('combobox').value).toBe('');
+    expect(within(sheet).getByRole('combobox', { name: /looking for|Search/ }).value).toBe('');
   });
 
   it('"Clear all" empties the box and every filter', () => {

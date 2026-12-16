@@ -60,6 +60,23 @@ describe('<ExploreResults>', () => {
     expect(screen.getByText('Start page')).toBeTruthy();
   });
 
+  it('price, profession and type read from the words move into their filters, without a second request', async () => {
+    getExploreServices.mockResolvedValue({ data: { type: 'products', items: [card('a')], meta: { total: 1, totalPages: 1, match: 'exact', counts: {} },
+      facets: { professions: [{ slug: 'advocate', label: 'Advocate' }], cities: [], kinds: [{ value: 'pdf', label: 'PDF' }] },
+      filters: { parsed: { text: 'will', location: '', mode: '', rest: 'will' }, applied: { city: '', mode: '', price: 'free', category: 'advocate', service: '', kind: 'pdf' } } } });
+    open('/explore/products?q=free+advocate+will+pdf');
+    await waitFor(() => expect(where()).toBe('/explore/products?q=will&category=advocate&price=free&kind=pdf'));
+    expect(screen.getByLabelText('Price').value).toBe('free');
+    expect(screen.getByLabelText('Type').value).toBe('pdf');
+    expect(listCalls()).toHaveLength(1);
+  });
+
+  it('with only a profession, the heading names it', async () => {
+    getExploreServices.mockResolvedValue(reply([card('a')]));
+    open('/explore/services?category=advocate');
+    expect(await screen.findByRole('heading', { level: 1, name: 'Advocate services' })).toBeTruthy();
+  });
+
   it('a new search keeps the filters and returns to page 1', async () => {
     open('/explore/services?q=yoga&city=Pune&page=2');
     await screen.findByText('Service a');

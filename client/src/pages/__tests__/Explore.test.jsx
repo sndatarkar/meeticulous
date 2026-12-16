@@ -126,6 +126,25 @@ describe('<Explore> start page', () => {
     expect(ee.querySelectorAll('use')).toHaveLength(3); // resting colour, glow, trace
   });
 
+  it('a filter chosen in the docked bar opens Services; with words, the page that fits is chosen', async () => {
+    getExploreServices.mockResolvedValue({ data: { ...reply(cards(8)).data, facets: { professions: [], cities: ['Pune'] } } });
+    const slot = document.body.appendChild(Object.assign(document.createElement('div'), { id: 'explore-navbar-filter' }));
+    const row = document.body.appendChild(document.createElement('div'));
+    row.setAttribute('data-navbar-main-row', '');
+    try {
+      const first = open('/explore?utm_source=ig');
+      await screen.findByText('Pick 0');
+      fireEvent.change(await within(slot).findByLabelText('City'), { target: { value: 'Pune' } });
+      expect(where()).toBe('/explore/services?city=Pune&utm_source=ig');
+      first.unmount();
+      getExploreServices.mockReturnValue(new Promise(() => {}));
+      open('/explore');
+      fireEvent.change(within(slot).getByRole('combobox', { name: 'Search' }), { target: { value: 'seo' } });
+      fireEvent.change(within(slot).getByLabelText('Price'), { target: { value: 'free' } });
+      expect(where()).toBe('/explore?q=seo&price=free');
+    } finally { slot.remove(); row.remove(); }
+  });
+
   it('links to all services and to hosting', async () => {
     open('/explore');
     await screen.findByText('Pick 0');
