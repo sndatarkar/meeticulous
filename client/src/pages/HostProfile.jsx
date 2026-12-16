@@ -242,7 +242,7 @@ const ProductCard = ({ product: p, profileSlug }) => {
         <h3 className="hp-offering-title">
           <Link to={detailUrl}>{p.title}</Link>
         </h3>
-        {p.description && <p className="hp-offering-desc">{p.description}</p>}
+        {(p.short_description || p.description) && <p className="hp-offering-desc">{p.short_description || p.description}</p>}
 
         <div className="hp-offering-meta">
           <span>

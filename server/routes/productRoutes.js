@@ -11,6 +11,7 @@ const { attachPlan, checkProductLimit } = require('../middleware/planMiddleware'
 const { requireFeature } = require('../middleware/requireFeature');
 const { freeDownloadLimiter, freeDownloadIpLimiter, downloadTokenLimiter } = require('../middleware/security');
 const { validate, createProductRules, updateProductRules } = require('../middleware/validate');
+const validateProductDetails = require('../middleware/productDetails');
 const { makeReorderHandler } = require('../services/catalogOrder');
 
 // Public
@@ -41,7 +42,7 @@ router.get('/mine/all', protect, getMyProducts);
 // Kept Catalog order (v3.227). PUT /reorder never collides with PUT /:id's handler
 // order-wise: declared first, so 'reorder' is not read as a product id.
 router.put('/reorder', protect, requireHost, makeReorderHandler('products'));
-router.put('/:id', protect, requireHost, requireFeature('digital_products'), ...updateProductRules, validate, updateProduct);
+router.put('/:id', protect, requireHost, requireFeature('digital_products'), ...updateProductRules, validate, validateProductDetails, updateProduct);
 router.delete('/:id', protect, requireHost, deleteProduct);
 
 module.exports = router;

@@ -682,7 +682,7 @@
       },
       {
         "q": "How do I pay?",
-        "a": "Pay securely online with UPI, card or wallet; prices start at ₹50. Free products only need a one-time code sent to your WhatsApp."
+        "a": "Pay securely online with UPI, card or wallet; prices start at ₹50. Free products only need a one-time code sent to your email."
       }
     ]
   },
@@ -1078,7 +1078,7 @@
             "name": "How do I pay?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Pay securely online with UPI, card or wallet; prices start at ₹50. Free products only need a one-time code sent to your WhatsApp."
+              "text": "Pay securely online with UPI, card or wallet; prices start at ₹50. Free products only need a one-time code sent to your email."
             }
           }
         ]
@@ -1857,7 +1857,7 @@
         },
         {
           "q": "How do I pay?",
-          "a": "Pay securely online with UPI, card or wallet; prices start at ₹50. Free products only need a one-time code sent to your WhatsApp."
+          "a": "Pay securely online with UPI, card or wallet; prices start at ₹50. Free products only need a one-time code sent to your email."
         }
       ]
     },
@@ -2287,8 +2287,8 @@
           "key": "access",
           "heading": "How buying works",
           "steps": [
-            "Enter your name, email and WhatsApp number.",
-            "Verify with the one-time code sent to your WhatsApp.",
+            "Enter your name, email and state.",
+            "Verify with the one-time code sent to your email.",
             "Pay securely with UPI, card or wallet through Razorpay.",
             "Download straight away: the secure link shows on screen and arrives by email.",
             "Each link works for 24 hours and up to 3 downloads, and you can request a fresh one from the product page."
@@ -2331,7 +2331,7 @@
           "key": "access",
           "heading": "How access works",
           "steps": [
-            "Log in to your Meeticulous account.",
+            "Sign in or verify your email at checkout.",
             "Buy the course once, paying securely through Razorpay.",
             "Every lesson unlocks on the course page straight away.",
             "The course stays in your account under My courses, so you can watch it anytime."
@@ -2490,8 +2490,8 @@
           "key": "access",
           "heading": "How you get it",
           "steps": [
-            "Enter your name, email and WhatsApp number.",
-            "Verify with the one-time code sent to your WhatsApp.",
+            "Enter your name, email and state.",
+            "Verify with the one-time code sent to your email.",
             "Pay securely with UPI, card or wallet through Razorpay.",
             "Download straight away: the secure link shows on screen and arrives by email.",
             "Each link works for 24 hours and up to 3 downloads, and you can request a fresh one from the product page."
@@ -2528,8 +2528,8 @@
           "key": "access",
           "heading": "How you get it",
           "steps": [
-            "Enter your name, email and WhatsApp number.",
-            "Verify with the one-time code sent to your WhatsApp.",
+            "Enter your name, email and state.",
+            "Verify with the one-time code sent to your email.",
             "Download straight away: the secure link shows on screen and arrives by email.",
             "Each link works for 24 hours and up to 3 downloads, and you can request a fresh one from the product page."
           ]
@@ -2608,7 +2608,7 @@
           "key": "access",
           "heading": "How access works",
           "steps": [
-            "Log in to your Meeticulous account.",
+            "Sign in or verify your email at checkout.",
             "Buy the course once, paying securely through Razorpay.",
             "Every lesson unlocks on the course page straight away.",
             "The course stays in your account under My courses, so you can watch it anytime."
@@ -2690,7 +2690,7 @@
           "heading": "How access works",
           "steps": [
             "Enter your details and the Google email to share the folder with.",
-            "Verify with the one-time code sent to your WhatsApp.",
+            "If you are signed out, verify your email with the code we send.",
             "Pay securely with UPI, card or netbanking through Razorpay.",
             "Priya Sharma shares the Drive folder with that Google email.",
             "Open it any time from Your courses."
