@@ -3,7 +3,7 @@
 // flow), how to earn it, the host's real profile card showing just this badge,
 // and — once earned — the story image to share.
 import { useEffect, useRef, useState } from 'react';
-import { Link, Navigate, useParams } from 'react-router-dom';
+import { Link, Navigate, useLocation, useParams } from 'react-router-dom';
 import { ArrowLeft, Check, Copy, Share2 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { useAuth } from '../../../context/AuthContext';
@@ -66,6 +66,21 @@ const Steps = ({ b }) => (
   </ol>
 );
 
+// LinkedIn's own approval page (the one host signup uses), then back to this badge.
+const ConnectLinkedin = ({ label }) => {
+  const { connectLinkedin } = useAuth();
+  const { pathname } = useLocation();
+  const [busy, setBusy] = useState(false);
+  const click = async () => {
+    setBusy(true);
+    try { await connectLinkedin(pathname); }
+    catch { toast.error("Couldn't open LinkedIn. Try again."); }
+    // Reset on success too: Back from LinkedIn can restore this page as it was left.
+    finally { setBusy(false); }
+  };
+  return <button type="button" className="bdg-btn" onClick={click} disabled={busy}>{busy ? 'Opening LinkedIn…' : label}</button>;
+};
+
 const Actions = ({ b, onStart, username }) => {
   const a = earnActionOf(b);
   const copy = useCopyPageLink(username);
@@ -73,6 +88,7 @@ const Actions = ({ b, onStart, username }) => {
     return <p className="mb-0 text-[14px] text-muted">{b.manual ? 'The team picks who gets this one.' : "This one earns itself. We'll tell you the day it lands."}</p>;
   }
   if (a.inline) return <button type="button" className="bdg-btn" onClick={onStart}>{a.label}</button>;
+  if (a.connect) return <ConnectLinkedin label={a.label} />;
   if (a.share) {
     const wa = waShare(pageUrl(username));
     return (

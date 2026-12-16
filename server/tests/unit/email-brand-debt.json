@@ -20,7 +20,6 @@
     "services/crm/followUpService.js",
     "services/supportActions.js",
     "services/supportInsightsDigest.js",
-    "services/weeklyHostRecap.js",
     "utils/adminAlert.js",
     "utils/productEmail.js"
   ]

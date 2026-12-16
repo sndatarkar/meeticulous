@@ -231,6 +231,7 @@ export const NAV = [
   { key:'content', label:'Content', icon:'pencil', color:'#0d9488', children:[
     { key:'c-community', label:'Community', icon:'star', children:[
       { label:'Testimonials',     to:'/admin/content/testimonials', perm:'cms.manage' },
+      { label:'Blog Comments',    to:'/admin/content/blogs', perm:'community.view' },
     ]},
   ]},
   { key:'support', label:'Support', icon:'chat', color:'#db2777', children:[

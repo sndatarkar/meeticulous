@@ -198,7 +198,7 @@ const ServiceCard = ({ service: s, profileSlug }) => {
               <span className="hp-avail-hint-time">{availHint}</span>
             </div>
           )}
-          {bookUrl && <ExpandCta to={bookUrl} label="Schedule It" />}
+          {bookUrl && <ExpandCta to={bookUrl} label="Book now" />}
         </div>
       </div>
     </article>
@@ -827,6 +827,10 @@ const HostProfile = ({ tab = 'services', membershipPage = null } = {}) => {
     () => (seed && prerendered(`/memberships/space/${profileSlug}`)) || null,
   );
   const [tabsSettled, setTabsSettled] = useState(false);
+  // Products, courses and membership load separately. Show the section tabs once all
+  // three have answered, so they arrive together instead of popping in one by one.
+  // The bars keep their height meanwhile; a prerendered page already has its data.
+  const tabsHidden = !tabsSettled && !seed ? 'invisible' : '';
   const [tabFailed, setTabFailed] = useState({});
   const [testimonials, setTestimonials] = useState(
     () => (seed && prerendered(`/host/${profileSlug}/testimonials`)) || [],
@@ -1293,7 +1297,7 @@ const HostProfile = ({ tab = 'services', membershipPage = null } = {}) => {
                     role="tab"
                     aria-selected={s.active}
                     onClick={s.onClick}
-                    className={`hp-header-tab ${s.active ? 'is-active' : ''}`}
+                    className={`hp-header-tab ${s.active ? 'is-active' : ''} ${tabsHidden}`}
                   >
                     {s.label}
                   </button>
@@ -1325,7 +1329,7 @@ const HostProfile = ({ tab = 'services', membershipPage = null } = {}) => {
                   type="button"
                   onClick={s.onClick}
                   aria-current={s.active ? 'true' : undefined}
-                  className={`hp-mobile-bottom-tab ${s.active ? 'is-active' : ''}`}
+                  className={`hp-mobile-bottom-tab ${s.active ? 'is-active' : ''} ${tabsHidden}`}
                 >
                   <Icon className="w-[21px] h-[21px]" strokeWidth={s.active ? 2.3 : 1.9} />
                   <span>{s.label}</span>

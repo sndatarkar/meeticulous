@@ -159,10 +159,10 @@ describe('HostProfile — services listing', () => {
     });
   });
 
-  test('Schedule It links use /:profileSlug/booking/:serviceSlug pattern', async () => {
+  test('Book now links use /:profileSlug/booking/:serviceSlug pattern', async () => {
     renderProfile();
     await waitFor(() => {
-      const bookLinks = screen.getAllByRole('link', { name: /schedule it/i });
+      const bookLinks = screen.getAllByRole('link', { name: /book now/i });
       bookLinks.forEach((link) => {
         expect(link.getAttribute('href')).toMatch(/\/jane-vendor\/booking\//);
         expect(link.getAttribute('href')).not.toMatch(/\/book$/); // old pattern gone
@@ -228,11 +228,11 @@ describe('HostProfile — theme color applied', () => {
     });
   });
 
-  test('Schedule It buttons use CSS var for theme color', async () => {
+  test('Book now buttons use CSS var for theme color', async () => {
     getHostProfile.mockResolvedValue({ data: { host: HOST, services: SERVICES, availability: null } });
     renderProfile();
-    await waitFor(() => screen.getAllByRole('link', { name: /schedule it/i }));
-    const bookBtns = screen.getAllByRole('link', { name: /schedule it/i });
+    await waitFor(() => screen.getAllByRole('link', { name: /book now/i }));
+    const bookBtns = screen.getAllByRole('link', { name: /book now/i });
     bookBtns.forEach((btn) => {
       expect(btn.style.background).toContain('--profile-accent');
     });
@@ -304,6 +304,18 @@ describe('HostProfile — tabs', () => {
     expect(screen.queryByRole('tab', { name: 'Membership' })).toBeNull();
   });
 
+  test('section tabs stay hidden until every section has answered, then show together', async () => {
+    let answer;
+    getHostProducts.mockResolvedValue({ data: [{ id: 'p1', title: 'Meal plan PDF', price: 299, type: 'pdf' }] });
+    getHostCourses.mockReturnValue(new Promise((r) => { answer = r; }));
+    renderTab('/jane-vendor');
+    const products = await screen.findByRole('tab', { name: 'Products' });
+    expect(products.className).toContain('invisible');
+    answer({ data: [{ id: 'c1', title: 'Breathwork 101', slug: 'breath', price: 0, lesson_count: 3 }] });
+    await screen.findByRole('tab', { name: 'Courses' });
+    await waitFor(() => screen.getAllByRole('tab').forEach((t) => expect(t.className).not.toContain('invisible')));
+  });
+
   test('products tab lists products and counts them in the card', async () => {
     getHostProducts.mockResolvedValue({ data: [{ id: 'p1', title: 'Meal plan PDF', price: 299, type: 'pdf' }] });
     renderTab('/jane-vendor/products');
@@ -330,7 +342,7 @@ describe('HostProfile — tabs', () => {
     renderTab('/jane-vendor/membership');
     await waitFor(() => expect(screen.getByRole('heading', { level: 1, name: /Inner circle/i })).toBeTruthy());
     expect(screen.getByText('Monthly call')).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Subscribe It' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Subscribe' })).toBeTruthy();
     expect(firstStat()).toEqual({ label: 'Tiers', n: '1' });
     expect(screen.getByText('42')).toBeTruthy();
   });
@@ -439,7 +451,8 @@ describe('HostProfile — elevation features', () => {
     expect(document.querySelector('.hp-mobile-intro')).toBeNull();
     const profileBtn = screen.getByRole('link', { name: /^sign in$/i });
     expect(profileBtn.getAttribute('href')).toBe('/login');
-    const dockBtn = screen.getByRole('button', { name: /start your own page on meeticulous/i });
+    // By label, not role: jsdom puts the footer at top 0, where the dock rightly steps aside.
+    const dockBtn = screen.getByLabelText(/start your own page on meeticulous/i);
     fireEvent.click(dockBtn);
     expect(screen.getByRole('dialog', { name: /start your own meeticulous page/i })).toBeTruthy();
     unmount();
@@ -448,7 +461,7 @@ describe('HostProfile — elevation features', () => {
     getHostProfile.mockResolvedValue({ data: { host: { ...HOST, show_branding: false }, services: SERVICES, availability: null } });
     renderProfile();
     await waitFor(() => screen.getAllByText('Jane Vendor'));
-    expect(screen.queryByRole('button', { name: /start your own page on meeticulous/i })).toBeNull();
+    expect(screen.queryByLabelText(/start your own page on meeticulous/i)).toBeNull();
   });
 
   test('renders Also from [FirstName] shelf only for offerings host has, and keeps one H1 per tab', async () => {

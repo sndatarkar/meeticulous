@@ -32,6 +32,8 @@ test('reportMissingMeetLink: token reason → host flagged + admin alerted', asy
   await reportMissingMeetLink({ bookingId: 'b1', host, reason: 'no_refresh_token' });
   expect(flagGoogleDisconnected).toHaveBeenCalledWith(host);
   expect(adminAlert).toHaveBeenCalledWith(expect.objectContaining({ key: 'meet_missing:b1' }));
+  // The connect button is on Availability; Profile opens Account, which has none.
+  expect(adminAlert.mock.calls[0][0].lines.join(' ')).toContain('Dashboard → Availability');
 });
 
 test('reportMissingMeetLink: transient Google error → alert only, host stays connected', async () => {

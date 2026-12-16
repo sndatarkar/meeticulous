@@ -4,7 +4,7 @@
  * tests that need REAL reads-after-writes across services (not per-call stubs).
  *
  * Supports the PostgREST builder surface the payout rail uses: select / insert /
- * update / upsert, eq / neq / is / not(col,'is',null) / in / lt / gt / or("a.op.v,…"),
+ * update / upsert / delete, eq / neq / is / not(col,'is',null) / in / lt / lte / gt / or("a.op.v,…"),
  * order / limit, then / maybeSingle / single, and two RPCs:
  *   post_journal_entry  idempotent on (source_type, source_id), rejects an
  *                       unbalanced entry (as the DB function does);
@@ -34,6 +34,7 @@ function makeFakeSupabase() {
       case 'is': return b === null || b === 'null' ? a == null : a === b;
       case 'lt': return a != null && a < b;
       case 'gt': return a != null && a > b;
+      case 'lte': return a != null && a <= b;
       default: throw new Error(`fakeSupabase: op ${op}`);
     }
   };
@@ -52,7 +53,8 @@ function makeFakeSupabase() {
           const bad2 = findMissing(table, Object.keys(r));
           if (bad2) return { data: null, error: missingErr(table, bad2) };
           if (q.op === 'upsert' && q.onConflict) {
-            const hit = all.find((x) => x[q.onConflict] === r[q.onConflict]);
+            const keys = q.onConflict.split(',');
+            const hit = all.find((x) => keys.every((k) => x[k] === r[k]));
             if (hit) { Object.assign(hit, r); out.push(hit); continue; }
           }
           for (const u of UNIQUE[table] || []) {
@@ -71,6 +73,7 @@ function makeFakeSupabase() {
         if (bad3) return { data: null, error: missingErr(table, bad3) };
         hits.forEach((r) => Object.assign(r, q.patch));
       }
+      if (q.op === 'delete') tables[table] = all.filter((r) => !hits.includes(r));
       if (q.limit != null) hits = hits.slice(0, q.limit);
       return { data: hits.map((r) => ({ ...r })), error: null };
     }
@@ -84,11 +87,13 @@ function makeFakeSupabase() {
       },
       insert(r) { q.op = 'insert'; q.rows = Array.isArray(r) ? r : [r]; return api; },
       upsert(r, o = {}) { q.op = 'upsert'; q.rows = Array.isArray(r) ? r : [r]; q.onConflict = o.onConflict; return api; },
+      delete() { q.op = 'delete'; return api; },
       update(p) { q.op = 'update'; q.patch = p; return api; },
       eq: (c, v) => filter(c, (r) => cmp('eq', r[c], v)),
       neq: (c, v) => filter(c, (r) => cmp('neq', r[c], v)),
       is: (c, v) => filter(c, (r) => cmp('is', r[c], v)),
       lt: (c, v) => filter(c, (r) => cmp('lt', r[c], v)),
+      lte: (c, v) => filter(c, (r) => cmp('lte', r[c], v)),
       gt: (c, v) => filter(c, (r) => cmp('gt', r[c], v)),
       in: (c, arr) => filter(c, (r) => arr.map(String).includes(String(r[c]))),
       not: (c, op, v) => filter(c, (r) => !cmp(op, r[c], v)),

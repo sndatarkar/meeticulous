@@ -7,6 +7,7 @@ import { ConfirmSheet } from "../components/dashboard/ui";
 import { StatusPill } from "../components/dashboard/ui/v2";
 import { KeptError } from "./catalog/KeptKit";
 import { GuestEmpty, LibraryHead, btnPrimary, btnQuiet } from "./guest/GuestKit";
+import { formatInr } from "../utils/membershipPricing";
 
 // /user/memberships — Library › Memberships (Kept). Cancel copy and behaviour as before.
 const fmtDate = (iso) => (iso ? new Date(iso).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }) : null);
@@ -50,7 +51,7 @@ export default function MyMemberships() {
                         ? <Link to={`/${s.host.username}/membership`} className="block truncate text-[15px] font-semibold text-ink hover:text-maroon hover:no-underline">{s.host?.name || "Host"}</Link>
                         : <span className="block truncate text-[15px] font-semibold text-ink">{s.host?.name || "Host"}</span>}
                       <p className="mb-0 mt-0.5 truncate text-[13px] text-muted">
-                        {s.tier ? `${s.tier.name} · ${s.tier.type === "paid" ? `₹${s.tier.price_inr}/mo` : "Free"}` : "Membership"}
+                        {s.tier ? `${s.tier.name} · ${s.tier.type === "paid" ? `${formatInr(s.tier.price_inr)}/mo` : "Free"}` : "Membership"}
                         {live && s.current_period_end ? ` · ${s.paid ? "Renews" : "Since"} ${fmtDate(s.current_period_end || s.started_at)}` : ""}
                       </p>
                     </div>

@@ -218,6 +218,14 @@
   padding-bottom: env(safe-area-inset-bottom, 0px);
 }
 
+/* The bar is fixed, so the footer must leave room for it or its last lines can
+   never scroll clear (60px tabs + 2px border + 16px gap). */
+@media (max-width: 1023px) {
+  .host-profile:has(> .hp-mobile-bottom-tabs) > footer {
+    padding-bottom: calc(78px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
 .hp-mobile-bottom-tab {
   position: relative;
   flex: 1;

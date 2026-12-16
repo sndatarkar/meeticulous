@@ -1,11 +1,12 @@
 import { useState, useEffect, useCallback, useMemo } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { Wallet, MessageCircle, BellRing, Users, Sparkles, Building2, ArrowRight } from "lucide-react";
+import { Wallet, MessageCircle, BellRing, Users, Sparkles, Building2, ArrowRight, ChevronDown } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { getPublicPlans, createSubscription, syncSubscription, cancelSubscription } from "../services/api";
 import toast from "react-hot-toast";
 import BackButton from "../components/common/BackButton";
-import { PageHeader, Card, Button, buttonClasses, cn, Modal, Sheet, ConfirmSheet, Input, Select, FormField } from "../components/dashboard/ui";
+import { PageHeader, Card, Button, buttonClasses, cn, Sheet, ConfirmSheet, Input, FormField, FieldStyle } from "../components/dashboard/ui";
+import KeptSheet from "../components/dashboard/ui/KeptSheet";
 import { PageHeading as PageHeadingV2, SubNav } from "../components/dashboard/ui/v2";
 import { SETTINGS_NAV } from "./dashboardNav";
 import { planLabel, normalizePlan, GIFTED_PRO_LABEL } from "../utils/themeUtils";
@@ -13,6 +14,9 @@ import loadRazorpay from "../utils/loadRazorpay";
 import { INDIAN_STATES } from "../lib/indianStates";
 import { analytics, EVENTS } from "../services/analytics";
 import FoundingNote from "../components/pricing/FoundingNote";
+import useFoundingSpots from "../hooks/useFoundingSpots";
+import UpgradeOffer from "./upgrade/UpgradeOffer";
+import { chargeFor } from "./upgrade/offerModel";
 import GiftedProCard from "../components/dashboard/GiftedProCard";
 import PlanComparison from "../components/pricing/PlanComparison";
 import { DEFAULT_THEME_COLOR } from '../utils/themeUtils';
@@ -28,7 +32,7 @@ const inr = (n) => `₹${Number(n || 0).toLocaleString("en-IN")}`;
 const UPGRADE_REASONS = [
   { Icon: Wallet,        title: "0% platform commission on Pro", body: "Drop to 0% Meeticulous platform commission on paid appointments." },
   { Icon: MessageCircle, title: "WhatsApp reminders, always", body: "Every guest gets a WhatsApp reminder — not just for your first 60 days." },
-  { Icon: BellRing,      title: "1-hour + reschedule alerts", body: "A last-minute nudge before each session, and an alert whenever a booking moves." },
+  { Icon: BellRing,      title: "Guests reschedule themselves", body: "They pick a new time, and you get an alert when a booking moves." },
   { Icon: Users,         title: "Your full client list", body: "Every client with notes and history, plus automatic rebook follow-ups." },
 ];
 
@@ -56,7 +60,9 @@ const Check = () => (
   </svg>
 );
 
-const UpgradePlan = ({ embedded = false } = {}) => {
+// `offer`: the Starter view (UpgradePlanV2) — the Pro offer replaces the plan cards;
+// checkout, the billing step and the toasts below are shared.
+const UpgradePlan = ({ embedded = false, offer = false } = {}) => {
   const { user, updateUser } = useAuth();
   // Which prompt sent the host here (?src=taste_ending, commission, …) — the
   // conversion funnel's trigger key (docs/host-lifecycle-nurture.md).
@@ -68,6 +74,7 @@ const UpgradePlan = ({ embedded = false } = {}) => {
   const [plans, setPlans] = useState([]);
   const [loading, setLoading] = useState(true);
   const [cadence, setCadence] = useState("annual"); // 'monthly' | 'annual'
+  const founding = useFoundingSpots();               // undefined = loading, null = closed
   const [paying, setPaying] = useState(null);        // plan slug
   const [cancelling, setCancelling] = useState(false);
   const [confirmCancel, setConfirmCancel] = useState(false);
@@ -165,7 +172,7 @@ const UpgradePlan = ({ embedded = false } = {}) => {
             toast.success("Mandate set up. Activation may take a moment — refresh shortly.");
           }
         },
-        prefill: { name: user?.name, email: user?.email },
+        prefill: { name: user?.name, email: user?.email, ...(user?.phone && { contact: user.phone }) },
         theme: { color: DEFAULT_THEME_COLOR },
       };
       new window.Razorpay(options).open();
@@ -175,6 +182,13 @@ const UpgradePlan = ({ embedded = false } = {}) => {
       setPaying(null);
     }
   }, [cadence, user, updateUser, billing, trigger]);
+
+  const closeBilling = useCallback(() => setPendingPlan(null), []);
+  const offerPlan = plans.find((p) => p.slug === recommendedSlug) || null;
+  const startOffer = (placement) => {
+    analytics.track(EVENTS.UPGRADE_CTA_CLICKED, { trigger, cadence, placement });
+    setPendingPlan(offerPlan);
+  };
 
   const doCancel = async () => {
     setConfirmCancel(false);
@@ -200,6 +214,11 @@ const UpgradePlan = ({ embedded = false } = {}) => {
 
   return (
     <div className={embedded ? '' : 'mx-auto max-w-6xl'}>
+      {offer ? (
+        <UpgradeOffer plan={offerPlan} loading={loading || founding === undefined} founding={founding}
+          cadence={cadence} onCadence={setCadence} src={trigger} busy={!!paying} onUpgrade={startOffer} />
+      ) : (
+      <>
       {!embedded && <BackButton />}
       {/* Kept (embedded in Settings): the shell gives the title; the plan facts
           sit in one calm card. Same values as the legacy header below. */}
@@ -211,7 +230,7 @@ const UpgradePlan = ({ embedded = false } = {}) => {
           </p>
           <p className="mb-0 mt-1 text-[13px] text-muted lg:text-[14px]">
             {gift && expiry && daysLeft > 0 ? `Free until ${expiry.toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" })}.`
-              : !gift && expiry && daysLeft > 0 ? `Renews in ${daysLeft} day${daysLeft === 1 ? "" : "s"}${user?.billing_cadence ? `, billed ${user.billing_cadence === "annual" ? "yearly" : "monthly"}` : ""}.`
+              : !gift && onPaidPlan && expiry && daysLeft > 0 ? `Renews in ${daysLeft} day${daysLeft === 1 ? "" : "s"}${user?.billing_cadence ? `, billed ${user.billing_cadence === "annual" ? "yearly" : "monthly"}` : ""}.`
               : expiry && daysLeft <= 0 ? <span className="font-semibold text-error-fg">Expired. Pick a plan below to keep your Pro tools.</span>
               : onPaidPlan ? "Active." : "Free forever. Upgrade any time."}
           </p>
@@ -240,7 +259,7 @@ const UpgradePlan = ({ embedded = false } = {}) => {
           <>
             You're on the <span className="font-semibold text-neutral-700">{gift ? GIFTED_PRO_LABEL : planLabel(currentPlan, currentPlan)}</span> plan
             {gift && expiry && daysLeft > 0 && ` · free until ${expiry.toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" })}`}
-            {!gift && expiry && daysLeft > 0 && ` · renews in ${daysLeft} day${daysLeft === 1 ? "" : "s"}`}
+            {!gift && onPaidPlan && expiry && daysLeft > 0 && ` · renews in ${daysLeft} day${daysLeft === 1 ? "" : "s"}`}
             {expiry && daysLeft <= 0 && <span className="text-red-500"> · expired</span>}
             {user?.billing_cadence && ` · ${user.billing_cadence}`}
           </>
@@ -279,7 +298,7 @@ const UpgradePlan = ({ embedded = false } = {}) => {
             <h2 className="text-base font-display font-extrabold text-maroon sm:text-lg">Why hosts upgrade</h2>
           </div>
           <p className="mt-1 text-sm text-neutral-600">
-            You're on the free plan. Here's what a paid plan unlocks — most hosts earn it back in their first few bookings.
+            You're on the free plan. Here's what a paid plan unlocks.
           </p>
           <div className={cn("mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2", !embedded && "lg:grid-cols-4")}>
             {UPGRADE_REASONS.map(({ Icon, title, body }) => (
@@ -438,59 +457,83 @@ const UpgradePlan = ({ embedded = false } = {}) => {
         Plans auto-renew {cadence}. Cancel anytime — you keep access until the period ends. GST charged on top. · Powered by Razorpay.
       </Card>
       )}
+      </>
+      )}
 
-      <Modal
+      <KeptSheet
         open={!!pendingPlan}
-        onClose={() => setPendingPlan(null)}
+        onClose={closeBilling}
         title="Billing details"
+        sub="For your GST invoice."
         footer={
-          <>
-            <Button variant="secondary" onClick={() => setPendingPlan(null)}>Cancel</Button>
-            <Button
-              disabled={!billing.state_code}
-              onClick={() => {
-                if (!billing.state_code) { toast.error("Please select your billing state."); return; }
-                const plan = pendingPlan;
-                setPendingPlan(null);
-                handleUpgrade(plan);
-              }}
-            >
-              Continue to payment
-            </Button>
-          </>
-        }
-      >
-        <p className="mb-4 text-sm text-neutral-500">Used for your GST invoice. GSTIN and PAN are optional.</p>
-        <FormField label="Business / legal name" required>
-          <Input value={billing.name} onChange={(e) => setBilling((b) => ({ ...b, name: e.target.value }))} />
-        </FormField>
-        <FormField label="Billing address" required>
-          <Input value={billing.address} onChange={(e) => setBilling((b) => ({ ...b, address: e.target.value }))} />
-        </FormField>
-        <FormField label="Billing state" required hint="Determines your GST place of supply">
-          <Select
-            value={billing.state_code}
-            onChange={(e) => {
-              const code = e.target.value;
-              const name = INDIAN_STATES.find((s) => s.code === code)?.name || "";
-              setBilling((b) => ({ ...b, state_code: code, state: name }));
+          <Button
+            full
+            size="lg"
+            disabled={!billing.state_code}
+            onClick={() => {
+              const plan = pendingPlan;
+              setPendingPlan(null);
+              handleUpgrade(plan);
             }}
           >
-            <option value="">Select your state…</option>
-            {INDIAN_STATES.map((s) => (
-              <option key={s.code} value={s.code}>{s.name}</option>
-            ))}
-          </Select>
-        </FormField>
-        <div className="grid grid-cols-2 gap-3">
-          <FormField label="GSTIN" hint="Optional">
-            <Input value={billing.gstin} onChange={(e) => setBilling((b) => ({ ...b, gstin: e.target.value.toUpperCase() }))} />
+            {offer && pendingPlan ? `Pay ${inr(chargeFor(pendingPlan, cadence, !!founding))}` : "Continue to payment"}
+          </Button>
+        }
+      >
+        <FieldStyle.Provider value="filled">
+          {offer && pendingPlan && (
+            <p className="mb-4 flex items-baseline justify-between gap-3 rounded-md bg-cream px-4 py-3 text-[14px] text-ink">
+              <span>Pro, billed {cadence === "annual" ? "yearly" : "monthly"}</span>
+              <span className="font-semibold">{inr(chargeFor(pendingPlan, cadence, !!founding))} incl. GST</span>
+            </p>
+          )}
+          <FormField label="Name on invoice" htmlFor="bill-name">
+            <Input id="bill-name" autoComplete="name" value={billing.name} onChange={(e) => setBilling((b) => ({ ...b, name: e.target.value }))} />
           </FormField>
-          <FormField label="PAN" hint="Optional">
-            <Input value={billing.pan} onChange={(e) => setBilling((b) => ({ ...b, pan: e.target.value.toUpperCase() }))} />
+          <FormField label="State" htmlFor="bill-state" required hint="Decides which GST applies.">
+            {/* Native on purpose: 36 states in a bottom sheet. The branded list opened clipped
+                under the Pay button; phones get their own picker, desktop gets type-to-find. */}
+            <span className="relative block">
+              <select
+                id="bill-state"
+                autoComplete="address-level1"
+                value={billing.state_code}
+                onChange={(e) => {
+                  const code = e.target.value;
+                  const name = INDIAN_STATES.find((s) => s.code === code)?.name || "";
+                  setBilling((b) => ({ ...b, state_code: code, state: name }));
+                }}
+                className="block h-11 w-full cursor-pointer appearance-none rounded-sm border-0 bg-cream py-0 pl-3.5 pr-10 text-[14.5px] text-ink focus:bg-white focus:outline-none focus:ring-[3px] focus:ring-rose"
+              >
+                <option value="">Select your state…</option>
+                {INDIAN_STATES.map((s) => (
+                  <option key={s.code} value={s.code}>{s.name}</option>
+                ))}
+              </select>
+              <ChevronDown className="pointer-events-none absolute right-3 top-3 h-5 w-5 text-muted" strokeWidth={2} aria-hidden="true" />
+            </span>
           </FormField>
-        </div>
-      </Modal>
+          {/* Optional on purpose: checkout only needs the state. Open when already filled. */}
+          <details open={!!(user?.billing_details?.address || user?.billing_details?.gstin || user?.billing_details?.pan)}>
+            <summary className="flex min-h-[44px] cursor-pointer items-center rounded-sm text-[14px] font-semibold text-maroon focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-rose">
+              Add address, GSTIN or PAN (optional)
+            </summary>
+            <div className="pt-2">
+              <FormField label="Billing address" htmlFor="bill-address">
+                <Input id="bill-address" autoComplete="street-address" value={billing.address} onChange={(e) => setBilling((b) => ({ ...b, address: e.target.value }))} />
+              </FormField>
+              <div className="grid grid-cols-2 gap-3">
+                <FormField label="GSTIN" htmlFor="bill-gstin">
+                  <Input id="bill-gstin" autoCapitalize="characters" value={billing.gstin} onChange={(e) => setBilling((b) => ({ ...b, gstin: e.target.value.toUpperCase() }))} />
+                </FormField>
+                <FormField label="PAN" htmlFor="bill-pan">
+                  <Input id="bill-pan" autoCapitalize="characters" value={billing.pan} onChange={(e) => setBilling((b) => ({ ...b, pan: e.target.value.toUpperCase() }))} />
+                </FormField>
+              </div>
+            </div>
+          </details>
+        </FieldStyle.Provider>
+      </KeptSheet>
 
       {/* Subscription details drawer — consolidates status, renewal price, billing
           period switch and upgrade path (the retention + upsell surface). All data
@@ -565,7 +608,7 @@ const UpgradePlan = ({ embedded = false } = {}) => {
       <ConfirmSheet
         open={!!confirmKeep}
         title="Start paid Pro now?"
-        message={confirmKeep ? `Your gifted Pro ends today and you'll be charged ${inr(Math.round(priceFor(confirmKeep, cadence) * (1 + GST_RATE)))} (${cadence}, incl. GST) now. Pro carries on with no gap.` : ""}
+        message={confirmKeep ? `Your gifted Pro ends today and you'll be charged ${inr(chargeFor(confirmKeep, cadence, !!founding))} (${cadence}, incl. GST) now. Pro carries on with no gap.` : ""}
         confirmLabel="Continue"
         cancelLabel="Keep my gift for now"
         onConfirm={() => { const plan = confirmKeep; setConfirmKeep(null); setPendingPlan(plan); }}

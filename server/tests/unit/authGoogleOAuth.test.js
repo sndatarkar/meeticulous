@@ -338,7 +338,7 @@ describe('googleCallback — granted calendar scopes', () => {
       key: 'new_host:p-1',
       lines: expect.arrayContaining(['Signed up via: Google (new account)']),
     }));
-    // Denied: no tokens stored, no legacy revoke read, no Google timezone call.
+    // Denied: no tokens stored, no stored-token read, no Google timezone call.
     expect(profileSecrets.setGoogleTokens).not.toHaveBeenCalled();
     expect(profileSecrets.getGoogleTokens).not.toHaveBeenCalled();
     expect(getCalendarTimezone).not.toHaveBeenCalled();
@@ -571,6 +571,18 @@ describe('googleCallback — refresh token is never lost', () => {
     expect(r.redirect.mock.calls[0][0]).toContain('new=0');
   });
 
+  // 2026-12-15: cancelling the old token made Google revoke the whole grant, so the
+  // token saved a moment later was already dead while the host showed "connected".
+  test('reconnect with a working old token → saves the new one and never asks Google to revoke', async () => {
+    profileSecrets.getGoogleTokens.mockResolvedValue({ google_access_token: 'enc:old-at', google_refresh_token: 'enc:old-rt' });
+    const fetchSpy = jest.spyOn(global, 'fetch').mockResolvedValue({ ok: true, status: 200, json: async () => ({}) });
+    const r = res();
+    await googleCallback({ query: { code: 'abc', state: signState({ flow: 'calendar_connect', uid: 'p-1' }) } }, r);
+    expect(fetchSpy.mock.calls.filter(([url]) => String(url).includes('revoke'))).toEqual([]);
+    expect(tokenWrites()).toContainEqual({ google_access_token: 'enc:at', google_refresh_token: 'enc:rt' });
+    expect(r.redirect).toHaveBeenCalledWith('https://app.test/dashboard?google=connected');
+  });
+
   test('second (forced) pass still without refresh token → no loop, logged in but NOT flagged connected', async () => {
     getTokensFromCode.mockResolvedValue(NO_RT);
     supa.__state.existing = { id: 'p-1', role: 'host', is_host: true, email: 'new@vendor.com', google_calendar_connected: false };
@@ -596,5 +608,55 @@ describe('googleCallback — refresh token is never lost', () => {
     await googleCallback({ query: { code: 'abc', state: signState({ flow: 'vendor_auth', intent: 'signup', fc: 1, nf: '1' }) } }, r);
     expect(profileUpdates()).toContainEqual(expect.objectContaining({ google_calendar_connected: true }));
     expect(r.redirect.mock.calls[0][0]).toContain('new=1');
+  });
+});
+
+// A local server encrypts with its own GOOGLE_TOKEN_KEY; saving that token to the
+// live DB left Tithi's calendar unreadable in production (2026-12-15).
+describe('googleCallback — local server never saves Google tokens', () => {
+  const prevEnv = process.env.NODE_ENV;
+  beforeEach(() => {
+    process.env.NODE_ENV = 'development';
+    delete process.env.ALLOW_LOCAL_GOOGLE_WRITES;
+    jest.spyOn(console, 'warn').mockImplementation(() => {});
+  });
+  afterEach(() => {
+    process.env.NODE_ENV = prevEnv;
+    delete process.env.ALLOW_LOCAL_GOOGLE_WRITES;
+    console.warn.mockRestore();
+  });
+
+  test('vendor login still signs in, with no token or connected-flag write', async () => {
+    supa.__state.existing = { id: 'p-1', role: 'host', is_host: true, email: 'new@vendor.com', google_calendar_connected: true };
+    const r = res();
+    await googleCallback({ query: { code: 'abc', state: signState({ flow: 'vendor_auth', intent: 'login' }) } }, r);
+    expect(profileSecrets.setGoogleTokens).not.toHaveBeenCalled();
+    expect(profileUpdates().some((u) => 'google_calendar_connected' in u)).toBe(false);
+    expect(profileUpdates()).toContainEqual(expect.objectContaining({ google_id: 'g-1' }));
+    expect(r.redirect.mock.calls[0][0]).toContain('/auth/google/done#access_token=sess-at');
+  });
+
+  test('no refresh token returned → logs in, no forced-consent loop', async () => {
+    getTokensFromCode.mockResolvedValue({ access_token: 'at', scope: FULL_SCOPE });
+    supa.__state.existing = { id: 'p-1', role: 'host', is_host: true, email: 'new@vendor.com', google_calendar_connected: false };
+    const r = res();
+    await googleCallback({ query: { code: 'abc', state: signState({ flow: 'vendor_auth', intent: 'login' }) } }, r);
+    expect(r.redirect.mock.calls[0][0]).toContain('/auth/google/done#access_token=sess-at');
+  });
+
+  test('calendar connect reports an error, never "connected"', async () => {
+    const r = res();
+    await googleCallback({ query: { code: 'abc', state: signState({ flow: 'calendar_connect', uid: 'p-1' }) } }, r);
+    expect(profileSecrets.setGoogleTokens).not.toHaveBeenCalled();
+    expect(profileUpdates()).toEqual([]);
+    expect(r.redirect).toHaveBeenCalledWith('https://app.test/dashboard?google=error&reason=local_server');
+  });
+
+  test('ALLOW_LOCAL_GOOGLE_WRITES=true saves as production does', async () => {
+    process.env.ALLOW_LOCAL_GOOGLE_WRITES = 'true';
+    const r = res();
+    await googleCallback({ query: { code: 'abc', state: signState({ flow: 'calendar_connect', uid: 'p-1' }) } }, r);
+    expect(profileSecrets.setGoogleTokens).toHaveBeenCalled();
+    expect(r.redirect).toHaveBeenCalledWith('https://app.test/dashboard?google=connected');
   });
 });

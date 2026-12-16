@@ -14,13 +14,17 @@ const CATEGORIES = ['Authentication', 'Security', 'Booking', 'Profile', 'Badge',
 
 // Sample placeholder values for previews + test sends.
 const SAMPLE = {
+  ...require('../services/email/emailFixtures').data,
   user_name: 'Asha Verma', first_name: 'Asha', last_name: 'Verma', email: 'asha@example.com',
   otp: '123456', service_name: 'SEO Consultation', vendor_name: 'Meeticulous Studio',
   vendor_phone: '+91 90000 00000', booking_id: 'BK-10293', booking_date: 'Mon, 21 Oct 2026',
-  booking_time: '10:00 AM', location: 'Online', badge_name: 'Top Pick by BAS Team',
+  booking_time: '10:00 AM', location: 'Online', badge_name: 'Top Pick by Meeticulous Team',
   badge_description: 'Editorial endorsement of exceptional vendor quality.',
   milestone_name: '10 Bookings', milestone_value: '10', plan_name: 'Pro',
   expiry_date: '10 June 2027', completion_percentage: '80', verification_status: 'Approved',
+  booking_tz: 'IST', booking_ref: '1A2B3C4D', day_of_week: 'Mon', day_number: '21', month_label: 'Oct', duration: '45 min', venue: 'Online',
+  action_label: 'View booking', action_link: 'https://meeticulous.com/dashboard', manage_url: 'https://meeticulous.com/manage-booking/sample',
+  calendar_url: 'https://calendar.google.com/calendar/render?action=TEMPLATE', invoice_block: '',
   ip_address: '49.36.x.x', device_name: 'Chrome on Windows', login_time: 'Today, 9:14 AM',
 };
 

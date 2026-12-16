@@ -763,3 +763,14 @@ Items previously listed here as pending are now live:
   `preview_images`, `faqs`, `important_note`), coupon trace on `product_purchases` (`coupon_id`, `discount_amount`),
   and verified product review columns on `reviews` (`product_id`, `product_purchase_id` + partial unique index
   `reviews_product_purchase_reviewer_uniq`). Rollback in file header.
+- **v3.258** (`v3.258_badges_drop_bas_name.sql`) — **APPLIED 2026-12-16** on the Meeticulous DB (founder-requested) and verified: 22 badges and 27 held badges unchanged, no BAS names left. Data only: badge category "BAS Team" → "Meeticulous Team"
+  and three badge slugs lose "bas" (`top-pick-by-meeticulous-team`, `verified-sessions-by-meeticulous-team`,
+  `meeticulous-certified`). No code depends on it, so it can run before or after the deploy. Rollback in file header.
+- **v3.257** (`v3.257_blog_comments.sql`) — **APPLIED 2026-12-15** on the Meeticulous DB (founder-requested) and verified: both tables with RLS on and no policy, view `security_invoker`, 0 anon/authenticated grants, 25 blogs intact. `blog_comments` (live at once; ones
+  with a link wait for an admin), `blog_reactions` (one per post per browser), view `blog_reaction_totals`, and `blogs.summary` (jsonb,
+  written "Key takeaways"). Service role only. Without it the blog page hides comments and reactions and
+  posts load without a summary. Rollback in file header.
+
+- **v3.258** (`v3.258_new_email_events.sql`) — **APPLIED 2026-12-16** on the Meeticulous DB (founder-requested) and verified: the five rows went from email off to on, no other row changed. Turns email on for `MEMBERSHIP_NEW_POST`, `MEMBERSHIP_NEW_MEMBER`,
+  `MEMBERSHIP_RENEWED`, `MEMBERSHIP_PAYMENT_FAILED` and `COMMUNITY_COLLABORATOR_ADDED` (bell only before). They start sending
+  once the code with their templates reaches `main`. Rollback in file header.

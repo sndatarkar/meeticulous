@@ -2,10 +2,10 @@
 // Weekly host recap — retention loop. Pure summary logic + the off-by-default gate.
 
 jest.mock('../../config/supabase', () => ({ supabaseAdmin: { from: jest.fn() } }));
-jest.mock('../../utils/sendEmail', () => jest.fn().mockResolvedValue(undefined));
+jest.mock('../../services/notificationEngine', () => ({ send: jest.fn().mockResolvedValue({ email: { success: true } }) }));
 jest.mock('../../utils/inAppNotify', () => ({ inAppNotify: jest.fn() }));
 
-const sendEmail = require('../../utils/sendEmail');
+const { send } = require('../../services/notificationEngine');
 const { summarize, worthSending, sendWeeklyRecaps } = require('../../services/weeklyHostRecap');
 
 describe('summarize', () => {
@@ -91,6 +91,33 @@ describe('sendWeeklyRecaps gate', () => {
     delete process.env.WEEKLY_RECAP_ENABLED;
     const r = await sendWeeklyRecaps();
     expect(r).toEqual({ skipped: 'disabled' });
-    expect(sendEmail).not.toHaveBeenCalled();
+    expect(send).not.toHaveBeenCalled();
+  });
+
+  test.each([
+    ['a paid week', [{ vendor_amount: 2400 }], '₹2,400'],
+    ['a week with bookings but no earnings', [{ vendor_amount: 0 }], ''],
+  ])('%s goes through the engine with its numbers', async (_n, rows, earned) => {
+    const { supabaseAdmin } = require('../../config/supabase');
+    send.mockClear();
+    supabaseAdmin.from.mockReset();
+    supabaseAdmin.from.mockImplementation((table) => {
+      const o = {};
+      let counting = false;
+      ['eq', 'gte', 'lte', 'upsert'].forEach((m) => { o[m] = jest.fn(() => o); });
+      o.select = jest.fn((_c, opts) => { counting = !!opts; return o; });
+      o.then = (r) => r(table === 'profiles'
+        ? { data: [{ id: 'h1', name: 'Aastha Rao', email: 'a@example.com', username: 'aastha' }] }
+        : counting ? { count: 3, error: null } : { data: rows, error: null });
+      return o;
+    });
+    expect(await sendWeeklyRecaps({ force: true })).toEqual({ sent: 1, skipped: 0 });
+    expect(send).toHaveBeenCalledWith({
+      event: 'WEEKLY_HOST_RECAP',
+      data: expect.objectContaining({
+        email: 'a@example.com', recipientUserId: 'h1',
+        emailData: { first_name: 'Aastha', earned_amount: earned, bookings_count: '1', upcoming_count: '3' },
+      }),
+    });
   });
 });

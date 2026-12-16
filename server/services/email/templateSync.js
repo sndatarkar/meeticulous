@@ -32,6 +32,7 @@ const EMAIL_ONLY_EVENTS = [
   ['PROFILE_COMPLETION_REMINDER', 'Profile Completion Reminder'],
   ['PROFILE_VERIFIED', 'Verification Approved'],
   ['PROFILE_REJECTED', 'Verification Rejected'],
+  ['WEEKLY_HOST_RECAP', 'Weekly Host Summary'],
   ['KYC_APPROVED', 'KYC Approved'],
   ['KYC_REJECTED', 'KYC Rejected'],
   ['BADGE_UNLOCKED', 'Badge Unlocked'],
@@ -97,6 +98,16 @@ const EMAIL_ONLY_EVENTS = [
   ['GUEST_REVIEW_LANDED', 'Guest — review landed'],
   ['HOST_LOW_RATINGS_RUN', 'Host — 3 low ratings'],
   ['ACCOUNT_PAUSED_BY_USER', 'Host — paused by user'],
+  ['BOOKING_PAYMENT_FAILED_CUSTOMER', 'Payment Failed — Customer'],
+  ['HOST_PAGE_READY', 'Host — Booking Page Ready'],
+  ['COURSE_ENROLLED', 'Course Enrolled — Buyer'],
+  // Registered with email OFF by v3.220 / v3.226, before they had a template. This list is
+  // insert-only, so v3.258 is what switches these five on.
+  ['MEMBERSHIP_NEW_POST', 'New members-only post'],
+  ['MEMBERSHIP_NEW_MEMBER', 'New member joined'],
+  ['MEMBERSHIP_RENEWED', 'Membership renewed'],
+  ['MEMBERSHIP_PAYMENT_FAILED', 'Membership payment failed'],
+  ['COMMUNITY_COLLABORATOR_ADDED', 'Added as a co-author'],
 ];
 
 // The fields this sync owns. Order is part of the hash — changing it re-hashes
@@ -122,6 +133,13 @@ const toRow = (t) => ({
 const templateHash = (r) => crypto.createHash('sha256')
   .update(JSON.stringify(FIELDS.map((f) => r[f] ?? '')))
   .digest('hex');
+
+// Rows a migration inserted before their copy moved into code. They carry no seed_hash, so
+// they look edited; a row still matching one of these hashes is the untouched original.
+const ADOPT = new Set([
+  'dfe63e9cf22132d0f1a3d34ee07e337fb3a88f73e765de6860d28f4a88d9188d', // SUPPORT_REPLY (v3.237)
+  'dde99adcf070eef067880fe970fe98f23b82350b6abc21049cbcd747a13e46f1', // SUPPORT_RESOLVED (v3.237)
+]);
 
 const isMissingColumn = (e) => /seed_hash|does not exist|Could not find the/i.test(e?.message || '');
 
@@ -167,7 +185,7 @@ async function syncTemplates({ templates = require('../../config/emailTemplates'
         out.unchanged++;
         continue;
       }
-      if (!force && existing.seed_hash !== rowHash) {
+      if (!force && existing.seed_hash !== rowHash && !ADOPT.has(rowHash)) {
         out.kept.push(label);
         continue;
       }

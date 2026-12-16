@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="light only" />
+  <title>Meeticulous Social Media Graphics Design Guide</title>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700;800&family=Instrument+Serif:ital@0;1&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root { color-scheme: light only; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #FBF5F3; color: #2B0A14; font-family: 'Poppins', sans-serif; line-height: 1.6; }
+    header { background: linear-gradient(135deg, #2B0A14 0%, #4A051A 55%, #960D32 100%); color: #fff; padding: 44px 28px; border-bottom: 3px solid #FF9FB0; }
+    .wrap { max-width: 1120px; margin: 0 auto; }
+    h1 { margin: 10px 0 8px; font-family: 'Bricolage Grotesque', sans-serif; font-size: clamp(30px, 4vw, 48px); font-weight: 800; line-height: 1.04; }
+    h1 em { font-family: 'Instrument Serif', serif; font-style: italic; font-weight: 400; color: #F6C35A; }
+    .sub { margin: 0; max-width: 720px; font-size: 14px; color: #FFE4EA; }
+    main { max-width: 1120px; margin: 32px auto 80px; padding: 0 28px; display: flex; flex-direction: column; gap: 28px; }
+    section { background: #fff; border: 1.5px solid #EBDCD9; border-radius: 20px; padding: 28px; box-shadow: 0 6px 24px rgba(43,10,20,0.04); }
+    .kicker { font-size: 11px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: #960D32; }
+    h2 { margin: 6px 0 14px; font-family: 'Bricolage Grotesque', sans-serif; font-size: 24px; font-weight: 800; }
+    .two-col { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 18px; }
+    .box { background: #FBF5F3; border: 1px solid #EBDCD9; border-radius: 14px; padding: 16px; }
+    .sw-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 8px; margin-top: 10px; }
+    .sw { border: 1px solid #EBDCD9; background: #fff; border-radius: 10px; padding: 8px; display: flex; flex-direction: column; gap: 4px; cursor: pointer; text-align: left; }
+    .sw:hover { border-color: #960D32; }
+    .sw-c { width: 100%; height: 34px; border-radius: 7px; border: 1px solid rgba(43,10,20,0.1); }
+    .sw-n { font-size: 11px; font-weight: 700; text-transform: capitalize; color: #2B0A14; }
+    .sw-h { font-size: 10px; color: #6B524F; font-family: ui-monospace, monospace; }
+    .type-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; padding: 14px 0; border-bottom: 1px solid #F1E4E1; align-items: center; }
+    .type-row:last-child { border-bottom: none; }
+    @media (max-width: 700px) { .type-row { grid-template-columns: 1fr; } }
+    .loop-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
+    .loop-card { border: 1.5px solid #EBDCD9; border-radius: 16px; overflow: hidden; background: #fff; display: flex; flex-direction: column; }
+    .loop-vis { position: relative; height: 132px; overflow: hidden; }
+    .loop-body { padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+    .loop-title { font-weight: 800; font-size: 14px; }
+    .loop-rule { margin: 0; font-size: 12px; color: #6B524F; }
+    .dl-link { margin-top: auto; align-self: flex-start; text-decoration: none; font-size: 11.5px; font-weight: 700; color: #960D32; background: #FFE4EA; padding: 5px 12px; border-radius: 999px; }
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid #EBDCD9; }
+    th { background: #FBF5F3; font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: #6B524F; }
+    .do-dont { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    @media (max-width: 640px) { .do-dont { grid-template-columns: 1fr; } }
+    .do { background: #F0FDF4; border: 1px solid #BBF7D0; border-radius: 14px; padding: 14px 16px; font-size: 12.5px; }
+    .dont { background: #FEF2F2; border: 1px solid #FECACA; border-radius: 14px; padding: 14px 16px; font-size: 12.5px; }
+    .toast { position: fixed; bottom: 20px; right: 20px; background: #2B0A14; color: #fff; padding: 9px 16px; border-radius: 10px; font-size: 12px; font-weight: 700; opacity: 0; transition: opacity .15s; pointer-events: none; }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <div style="font-size:11px;font-weight:800;letter-spacing:0.12em;color:#FF9FB0;text-transform:uppercase;">MEETICULOUS BRAND HANDBOOK · SOCIAL MEDIA GRAPHICS</div>
+      <h1>Social Media <em>Design Guide</em></h1>
+      <p class="sub">Everything a graphic designer needs to produce consistent, unmistakable Meeticulous posts across Meta, Stories, LinkedIn, and X — exact fonts, 50/50 color rules, 6 downloadable loop SVGs, safe zones, mascot rules, and copywriting voice.</p>
+    </div>
+  </header>
+
+  <main>
+    <section>
+      <div class="kicker">01 · Canvas &amp; Safe Zones</div>
+      <h2>Dimensions &amp; Layout Grid</h2>
+      <table>
+        <thead><tr><th>Format</th><th>Resolution</th><th>Ratio</th><th>Outer Margin</th><th>Footer Safe Band</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Meta Feed Primary (IG &amp; FB)</strong></td><td><code>1080 × 1350 px</code></td><td>4:5</td><td>72 px (24 px @ 1×)</td><td>Bottom 126 px (42 px @ 1×)</td></tr>
+          <tr><td><strong>Meta Square / Carousel</strong></td><td><code>1080 × 1080 px</code></td><td>1:1</td><td>72 px</td><td>Bottom 110 px</td></tr>
+          <tr><td><strong>Stories &amp; Reels Cover</strong></td><td><code>1080 × 1920 px</code></td><td>9:16</td><td>72 px sides</td><td>Top &amp; Bottom 250 px clear of UI</td></tr>
+          <tr><td><strong>LinkedIn &amp; X (Phase 2)</strong></td><td><code>1200 × 675 px</code> / <code>1200 × 1200 px</code></td><td>16:9 / 1:1</td><td>64 px</td><td>Bottom 96 px</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section>
+      <div class="kicker">02 · Typography Trio</div>
+      <h2>Fonts, Weights &amp; Hierarchy (Strictly 3 Typefaces)</h2>
+      <div class="type-row">
+        <div>
+          <div style="font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:40px;line-height:0.96;letter-spacing:-0.03em;">Less ping-pong.<br>More booked.</div>
+        </div>
+        <div>
+          <strong>Bricolage Grotesque — ExtraBold (800)</strong><br>
+          <span style="font-size:12.5px;color:#6B524F;">Tracking <code>-0.03em</code> · Line-height <code>0.94–1.05</code> · Size <code>96–144 px</code> @ 1080×1350. Used for hero statements, big stats, and poster titles.</span>
+        </div>
+      </div>
+      <div class="type-row">
+        <div>
+          <div style="font-family:'Instrument Serif',serif;font-style:italic;font-size:46px;line-height:1;color:#960D32;">More booked.</div>
+        </div>
+        <div>
+          <strong>Instrument Serif — Regular Italic (400i)</strong><br>
+          <span style="font-size:12.5px;color:#6B524F;">Tracking <code>-0.01em</code> · Size <code>1.08×</code> Display. Use for 1–2 punchline words inside a Display headline. Never ALL CAPS, never body paragraphs.</span>
+        </div>
+      </div>
+      <div class="type-row">
+        <div>
+          <div style="font-size:11px;font-weight:800;letter-spacing:0.12em;color:#960D32;text-transform:uppercase;">01 · BOOKING CRAFT</div>
+          <div style="margin-top:6px;font-size:14px;color:#2B0A14;">One calm link for slots, UPI payments, and automatic reminders.</div>
+        </div>
+        <div>
+          <strong>Poppins — 500 / 600 / 700 / 800</strong><br>
+          <span style="font-size:12.5px;color:#6B524F;">Body <code>36–42 px</code> (LH 1.5), Eyebrows <code>30 px</code> 800 ALL CAPS with <code>+0.12em</code> tracking, pills, chat UI, and footer strip.</span>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="kicker">03 · 50/50 Color Architecture</div>
+      <h2>Core Brand (50%) vs. Rajmudra Pop (50%) — Click Any Swatch to Copy</h2>
+      <div class="two-col">
+        <div class="box">
+          <strong style="font-size:13px;color:#960D32;">Core Meeticulous Brand Palette (50% of Feed)</strong>
+          <div class="sw-grid"><button type="button" class="sw" data-hex="#960D32">
+          <span class="sw-c" style="background:#960D32;"></span>
+          <span class="sw-n">maroon</span>
+          <span class="sw-h">#960D32</span>
+        </button><button type="button" class="sw" data-hex="#7A0A28">
+          <span class="sw-c" style="background:#7A0A28;"></span>
+          <span class="sw-n">maroonDark</span>
+          <span class="sw-h">#7A0A28</span>
+        </button><button type="button" class="sw" data-hex="#4A051A">
+          <span class="sw-c" style="background:#4A051A;"></span>
+          <span class="sw-n">maroonDeep</span>
+          <span class="sw-h">#4A051A</span>
+        </button><button type="button" class="sw" data-hex="#E0506F">
+          <span class="sw-c" style="background:#E0506F;"></span>
+          <span class="sw-n">rose</span>
+          <span class="sw-h">#E0506F</span>
+        </button><button type="button" class="sw" data-hex="#FF9FB0">
+          <span class="sw-c" style="background:#FF9FB0;"></span>
+          <span class="sw-n">pink</span>
+          <span class="sw-h">#FF9FB0</span>
+        </button><button type="button" class="sw" data-hex="#FFE4EA">
+          <span class="sw-c" style="background:#FFE4EA;"></span>
+          <span class="sw-n">blush</span>
+          <span class="sw-h">#FFE4EA</span>
+        </button><button type="button" class="sw" data-hex="#FBF5F3">
+          <span class="sw-c" style="background:#FBF5F3;"></span>
+          <span class="sw-n">cream</span>
+          <span class="sw-h">#FBF5F3</span>
+        </button><button type="button" class="sw" data-hex="#2B0A14">
+          <span class="sw-c" style="background:#2B0A14;"></span>
+          <span class="sw-n">ink</span>
+          <span class="sw-h">#2B0A14</span>
+        </button><button type="button" class="sw" data-hex="#F6C35A">
+          <span class="sw-c" style="background:#F6C35A;"></span>
+          <span class="sw-n">marigold</span>
+          <span class="sw-h">#F6C35A</span>
+        </button><button type="button" class="sw" data-hex="#5A3A00">
+          <span class="sw-c" style="background:#5A3A00;"></span>
+          <span class="sw-n">marigoldInk</span>
+          <span class="sw-h">#5A3A00</span>
+        </button><button type="button" class="sw" data-hex="#FFFFFF">
+          <span class="sw-c" style="background:#FFFFFF;"></span>
+          <span class="sw-n">white</span>
+          <span class="sw-h">#FFFFFF</span>
+        </button><button type="button" class="sw" data-hex="#EBDCD9">
+          <span class="sw-c" style="background:#EBDCD9;"></span>
+          <span class="sw-n">border</span>
+          <span class="sw-h">#EBDCD9</span>
+        </button><button type="button" class="sw" data-hex="#6B524F">
+          <span class="sw-c" style="background:#6B524F;"></span>
+          <span class="sw-n">muted</span>
+          <span class="sw-h">#6B524F</span>
+        </button></div>
+        </div>
+        <div class="box">
+          <strong style="font-size:13px;color:#CC4400;">Expanded Rajmudra Pop + Moodboard (50% of Feed)</strong>
+          <div class="sw-grid"><button type="button" class="sw" data-hex="#FF5500">
+          <span class="sw-c" style="background:#FF5500;"></span>
+          <span class="sw-n">tangerine</span>
+          <span class="sw-h">#FF5500</span>
+        </button><button type="button" class="sw" data-hex="#E61E76">
+          <span class="sw-c" style="background:#E61E76;"></span>
+          <span class="sw-n">magenta</span>
+          <span class="sw-h">#E61E76</span>
+        </button><button type="button" class="sw" data-hex="#1D2B7B">
+          <span class="sw-c" style="background:#1D2B7B;"></span>
+          <span class="sw-n">indigo</span>
+          <span class="sw-h">#1D2B7B</span>
+        </button><button type="button" class="sw" data-hex="#FBBF14">
+          <span class="sw-c" style="background:#FBBF14;"></span>
+          <span class="sw-n">haldi</span>
+          <span class="sw-h">#FBBF14</span>
+        </button><button type="button" class="sw" data-hex="#00897B">
+          <span class="sw-c" style="background:#00897B;"></span>
+          <span class="sw-n">teal</span>
+          <span class="sw-h">#00897B</span>
+        </button><button type="button" class="sw" data-hex="#F4EFE6">
+          <span class="sw-c" style="background:#F4EFE6;"></span>
+          <span class="sw-n">paper</span>
+          <span class="sw-h">#F4EFE6</span>
+        </button><button type="button" class="sw" data-hex="#161618">
+          <span class="sw-c" style="background:#161618;"></span>
+          <span class="sw-n">obsidian</span>
+          <span class="sw-h">#161618</span>
+        </button><button type="button" class="sw" data-hex="#4ADE80">
+          <span class="sw-c" style="background:#4ADE80;"></span>
+          <span class="sw-n">mint</span>
+          <span class="sw-h">#4ADE80</span>
+        </button><button type="button" class="sw" data-hex="#2563EB">
+          <span class="sw-c" style="background:#2563EB;"></span>
+          <span class="sw-n">cobalt</span>
+          <span class="sw-h">#2563EB</span>
+        </button><button type="button" class="sw" data-hex="#B8FF1A">
+          <span class="sw-c" style="background:#B8FF1A;"></span>
+          <span class="sw-n">lime</span>
+          <span class="sw-h">#B8FF1A</span>
+        </button><button type="button" class="sw" data-hex="#0F3D2E">
+          <span class="sw-c" style="background:#0F3D2E;"></span>
+          <span class="sw-n">forest</span>
+          <span class="sw-h">#0F3D2E</span>
+        </button><button type="button" class="sw" data-hex="#C4B5FD">
+          <span class="sw-c" style="background:#C4B5FD;"></span>
+          <span class="sw-n">lavender</span>
+          <span class="sw-h">#C4B5FD</span>
+        </button><button type="button" class="sw" data-hex="#FF6B57">
+          <span class="sw-c" style="background:#FF6B57;"></span>
+          <span class="sw-n">coral</span>
+          <span class="sw-h">#FF6B57</span>
+        </button></div>
+        </div>
+      </div>
+      <div class="do-dont" style="margin-top:16px;">
+        <div class="do"><strong>✓ Contrast DOs</strong><br>• Always pair Yellow/Haldi/Marigold/Lime/Pink with dark ink (<code>#2B0A14</code> or <code>#161618</code>).<br>• Use Brand Ink (<code>#2B0A14</code>) instead of harsh pure black on cream.<br>• Keep 4.5:1 min contrast on body text, 3:1 on display/icons.</div>
+        <div class="dont"><strong>✕ Contrast DON'Ts</strong><br>• Never put white text on Haldi Yellow, Marigold, Lime, or Loop Pink.<br>• Never invent random pastel gradients outside these two palettes.<br>• Never recolor the 4 official mascots.</div>
+      </div>
+    </section>
+
+    <section>
+      <div class="kicker">04 · Vector Shapes &amp; Motifs</div>
+      <h2>The 6 Official Loop Motifs (Downloadable SVGs)</h2>
+      <div class="loop-grid"><div class="loop-card">
+      <div class="loop-vis" style="background:#960D32;">
+        <svg aria-hidden="true" viewBox="0 -16 360 146" preserveAspectRatio="xMidYMid meet" overflow="visible" fill="none" style="position:absolute;pointer-events:none;opacity:0.96;inset:0;width:100%;height:100%;">
+        <path transform="skewX(5)" d="M -40 86 C 40 86, 102 96, 136 86 C 160 70, 187 59, 204 43 C 214 27, 198 5, 179 11 C 158 17, 147 48, 152 73 C 158 97, 190 105, 220 86 C 258 66, 315 86, 400 86" stroke="#FF9FB0" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      </div>
+      <div class="loop-body">
+        <div class="loop-title">Oversized Logo "e" (Edge-to-Edge)</div>
+        <p class="loop-rule">Extracted from the official Meeticulous logo (skewX 5°, stroke-width 20, round caps). Must touch BOTH left and right edges, NEVER crop the top crown, and ALWAYS sit in negative space — never behind display text.</p>
+        <a class="dl-link" href="data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%20-16%20360%20146%22%20width%3D%221080%22%20height%3D%22438%22%20fill%3D%22none%22%3E%0A%20%20%3Cpath%20transform%3D%22skewX(5)%22%20d%3D%22M%20-40%2086%20C%2040%2086%2C%20102%2096%2C%20136%2086%20C%20160%2070%2C%20187%2059%2C%20204%2043%20C%20214%2027%2C%20198%205%2C%20179%2011%20C%20158%2017%2C%20147%2048%2C%20152%2073%20C%20158%2097%2C%20190%20105%2C%20220%2086%20C%20258%2066%2C%20315%2086%2C%20400%2086%22%20stroke%3D%22%23FF9FB0%22%20stroke-width%3D%2220%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%0A%3C%2Fsvg%3E" download="01-oversized-logo-e.svg">Download SVG &darr;</a>
+      </div>
+    </div><div class="loop-card">
+      <div class="loop-vis" style="background:#4A051A;">
+        <svg aria-hidden="true" viewBox="0 0 420 180" fill="none" style="position:absolute;pointer-events:none;opacity:0.96;inset:0;width:100%;height:100%;">
+        <path d="M-24 116 C 46 22, 142 22, 210 90 C 278 158, 374 158, 444 64" stroke="#E0506F" stroke-width="24" stroke-linecap="round"/>
+        <path d="M-24 116 C 46 22, 142 22, 210 90 C 278 158, 374 158, 444 64" stroke="#F6C35A" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="0.5 14"/>
+      </svg>
+      </div>
+      <div class="loop-body">
+        <div class="loop-title">Timeloop (Dotted Time Ribbon)</div>
+        <p class="loop-rule">Our signature time-travel ribbon. Uses a 24px sweeping track accented with fine circular time-dots (stroke-dasharray 0.5 14, round caps). Ideal for journey, reminder, and before/after narratives.</p>
+        <a class="dl-link" href="data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20420%20180%22%20width%3D%221080%22%20height%3D%22463%22%20fill%3D%22none%22%3E%0A%20%20%3Cpath%20d%3D%22M-24%20116%20C%2046%2022%2C%20142%2022%2C%20210%2090%20C%20278%20158%2C%20374%20158%2C%20444%2064%22%20stroke%3D%22%23E0506F%22%20stroke-width%3D%2224%22%20stroke-linecap%3D%22round%22%2F%3E%0A%20%20%3Cpath%20d%3D%22M-24%20116%20C%2046%2022%2C%20142%2022%2C%20210%2090%20C%20278%20158%2C%20374%20158%2C%20444%2064%22%20stroke%3D%22%23F6C35A%22%20stroke-width%3D%224.5%22%20stroke-linecap%3D%22round%22%20stroke-dasharray%3D%220.5%2014%22%2F%3E%0A%3C%2Fsvg%3E" download="02-timeloop.svg">Download SVG &darr;</a>
+      </div>
+    </div><div class="loop-card">
+      <div class="loop-vis" style="background:#161618;">
+        <svg aria-hidden="true" viewBox="0 0 400 140" fill="none" style="position:absolute;pointer-events:none;opacity:0.96;inset:0;width:100%;height:100%;">
+        <path d="M-10 85 C 45 85, 65 25, 110 25 C 155 25, 130 110, 185 110 C 240 110, 235 35, 290 35 C 335 35, 345 88, 415 88" stroke="#B8FF1A" stroke-width="4.5" stroke-linecap="round"/>
+        <circle cx="110" cy="25" r="7" fill="#FF5500"/>
+        <circle cx="290" cy="35" r="7" fill="#FF5500"/>
+      </svg>
+      </div>
+      <div class="loop-body">
+        <div class="loop-title">Continuous Monoline Thread</div>
+        <p class="loop-rule">4.5px delicate thread with pinned 7px node dots. Best on dark obsidian, indigo, or editorial cream canvases to connect steps or annotate UI screenshots.</p>
+        <a class="dl-link" href="data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20400%20140%22%20width%3D%221080%22%20height%3D%22378%22%20fill%3D%22none%22%3E%0A%20%20%3Cpath%20d%3D%22M-10%2085%20C%2045%2085%2C%2065%2025%2C%20110%2025%20C%20155%2025%2C%20130%20110%2C%20185%20110%20C%20240%20110%2C%20235%2035%2C%20290%2035%20C%20335%2035%2C%20345%2088%2C%20415%2088%22%20stroke%3D%22%23B8FF1A%22%20stroke-width%3D%224.5%22%20stroke-linecap%3D%22round%22%2F%3E%0A%20%20%3Ccircle%20cx%3D%22110%22%20cy%3D%2225%22%20r%3D%227%22%20fill%3D%22%23FF5500%22%2F%3E%0A%20%20%3Ccircle%20cx%3D%22290%22%20cy%3D%2235%22%20r%3D%227%22%20fill%3D%22%23FF5500%22%2F%3E%0A%3C%2Fsvg%3E" download="03-continuous-monoline.svg">Download SVG &darr;</a>
+      </div>
+    </div><div class="loop-card">
+      <div class="loop-vis" style="background:#00897B;">
+        <svg aria-hidden="true" viewBox="0 0 420 160" fill="none" style="position:absolute;pointer-events:none;opacity:0.96;inset:0;width:100%;height:100%;">
+        <path d="M-20 40 Q 95 -10, 210 40 T 440 40" stroke="#FBBF14" stroke-width="18" stroke-linecap="round"/>
+        <path d="M-20 82 Q 95 32, 210 82 T 440 82" stroke="#FFFFFF" stroke-width="18" stroke-linecap="round"/>
+        <path d="M-20 124 Q 95 74, 210 124 T 440 124" stroke="#FBBF14" stroke-width="10" stroke-linecap="round" opacity="0.55"/>
+      </svg>
+      </div>
+      <div class="loop-body">
+        <div class="loop-title">Stacked Waves</div>
+        <p class="loop-rule">Triple parallel wave bands (18px, 18px, 10px at 55% opacity). Use for high-energy launches, pop-culture remixes, and festive campaigns.</p>
+        <a class="dl-link" href="data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20420%20160%22%20width%3D%221080%22%20height%3D%22411%22%20fill%3D%22none%22%3E%0A%20%20%3Cpath%20d%3D%22M-20%2040%20Q%2095%20-10%2C%20210%2040%20T%20440%2040%22%20stroke%3D%22%23FBBF14%22%20stroke-width%3D%2218%22%20stroke-linecap%3D%22round%22%2F%3E%0A%20%20%3Cpath%20d%3D%22M-20%2082%20Q%2095%2032%2C%20210%2082%20T%20440%2082%22%20stroke%3D%22%23FFFFFF%22%20stroke-width%3D%2218%22%20stroke-linecap%3D%22round%22%2F%3E%0A%20%20%3Cpath%20d%3D%22M-20%20124%20Q%2095%2074%2C%20210%20124%20T%20440%20124%22%20stroke%3D%22%23FBBF14%22%20stroke-width%3D%2210%22%20stroke-linecap%3D%22round%22%20opacity%3D%220.55%22%2F%3E%0A%3C%2Fsvg%3E" download="04-stacked-waves.svg">Download SVG &darr;</a>
+      </div>
+    </div><div class="loop-card">
+      <div class="loop-vis" style="background:#960D32;">
+        <svg aria-hidden="true" viewBox="0 0 320 320" fill="none" style="position:absolute;pointer-events:none;opacity:0.96;inset:0;width:100%;height:100%;">
+        <path d="M70 250 C 10 180, 70 60, 160 60 C 250 60, 310 180, 250 250 C 190 310, 110 210, 160 155 C 210 100, 290 190, 230 260" stroke="#FF9FB0" stroke-width="24" stroke-linecap="round"/>
+      </svg>
+      </div>
+      <div class="loop-body">
+        <div class="loop-title">Sculptural Knot</div>
+        <p class="loop-rule">24px interlocking sculptural loop. Great for surreal product compositions, packaging motifs, and brand philosophy posters.</p>
+        <a class="dl-link" href="data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20320%20320%22%20width%3D%22960%22%20height%3D%22960%22%20fill%3D%22none%22%3E%0A%20%20%3Cpath%20d%3D%22M70%20250%20C%2010%20180%2C%2070%2060%2C%20160%2060%20C%20250%2060%2C%20310%20180%2C%20250%20250%20C%20190%20310%2C%20110%20210%2C%20160%20155%20C%20210%20100%2C%20290%20190%2C%20230%20260%22%20stroke%3D%22%23FF9FB0%22%20stroke-width%3D%2224%22%20stroke-linecap%3D%22round%22%2F%3E%0A%3C%2Fsvg%3E" download="05-sculptural-knot.svg">Download SVG &darr;</a>
+      </div>
+    </div><div class="loop-card">
+      <div class="loop-vis" style="background:#FBF5F3;">
+        <svg aria-hidden="true" viewBox="0 0 360 120" fill="none" style="position:absolute;pointer-events:none;opacity:0.96;inset:0;width:100%;height:100%;">
+        <rect x="12" y="16" width="68" height="68" rx="16" stroke="#960D32" stroke-width="2.5"/>
+        <rect x="96" y="16" width="68" height="68" rx="16" fill="#F6C35A"/>
+        <rect x="180" y="16" width="68" height="68" rx="16" fill="#960D32"/>
+        <circle cx="214" cy="50" r="8" fill="#F6C35A"/>
+        <rect x="264" y="16" width="68" height="68" rx="16" stroke="#960D32" stroke-width="2.5"/>
+      </svg>
+      </div>
+      <div class="loop-body">
+        <div class="loop-title">Slot-Loop Grid</div>
+        <p class="loop-rule">Four 68×68 rounded-16 calendar slot tiles (empty, marigold pending, maroon booked + active dot, empty). Instantly communicates scheduling without cliché calendar clip-art.</p>
+        <a class="dl-link" href="data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20360%20120%22%20width%3D%221080%22%20height%3D%22360%22%20fill%3D%22none%22%3E%0A%20%20%3Crect%20x%3D%2212%22%20y%3D%2216%22%20width%3D%2268%22%20height%3D%2268%22%20rx%3D%2216%22%20stroke%3D%22%23960D32%22%20stroke-width%3D%222.5%22%2F%3E%0A%20%20%3Crect%20x%3D%2296%22%20y%3D%2216%22%20width%3D%2268%22%20height%3D%2268%22%20rx%3D%2216%22%20fill%3D%22%23F6C35A%22%2F%3E%0A%20%20%3Crect%20x%3D%22180%22%20y%3D%2216%22%20width%3D%2268%22%20height%3D%2268%22%20rx%3D%2216%22%20fill%3D%22%23960D32%22%2F%3E%0A%20%20%3Ccircle%20cx%3D%22214%22%20cy%3D%2250%22%20r%3D%228%22%20fill%3D%22%23F6C35A%22%2F%3E%0A%20%20%3Crect%20x%3D%22264%22%20y%3D%2216%22%20width%3D%2268%22%20height%3D%2268%22%20rx%3D%2216%22%20stroke%3D%22%23960D32%22%20stroke-width%3D%222.5%22%2F%3E%0A%3C%2Fsvg%3E" download="06-slot-loop-grid.svg">Download SVG &darr;</a>
+      </div>
+    </div></div>
+    </section>
+
+    <section>
+      <div class="kicker">05 · Footer &amp; Icon</div>
+      <h2>Footer Strip &amp; the Looped ee Icon</h2>
+      <p style="font-size:13px;margin-top:0;">Every feed post ends with this strip. The icon is the official looped ee at <code>78 × 78 px</code> (26 px @ 1×), placed 60 px from the left and 48 px from the bottom, with an 18 px gap before the name.</p>
+      <div class="two-col">
+        <div class="box"><strong>Maroon tile: every background except maroon</strong>
+          <div style="display:flex;flex-direction:column;gap:8px;margin:12px 0;"><div style="background:#FFFFFF;color:#2B0A14;border-radius:14px;padding:18px 20px;display:flex;align-items:center;justify-content:space-between;font-size:13px;font-weight:700;letter-spacing:0.02em;"><span style="display:inline-flex;align-items:center;gap:8px;"><img src="./icon/mt-app-rounded-primary.svg" alt="Looped ee icon" width="32" height="32" style="display:block;">Meeticulous</span><span style="opacity:0.78;">meeticulous.com</span></div><div style="background:#FBBF14;color:#2B0A14;border-radius:14px;padding:18px 20px;display:flex;align-items:center;justify-content:space-between;font-size:13px;font-weight:700;letter-spacing:0.02em;"><span style="display:inline-flex;align-items:center;gap:8px;"><img src="./icon/mt-app-rounded-primary.svg" alt="Looped ee icon" width="32" height="32" style="display:block;">Meeticulous</span><span style="opacity:0.78;">meeticulous.com</span></div><div style="background:#161618;color:#FFFFFF;border-radius:14px;padding:18px 20px;display:flex;align-items:center;justify-content:space-between;font-size:13px;font-weight:700;letter-spacing:0.02em;"><span style="display:inline-flex;align-items:center;gap:8px;"><img src="./icon/mt-app-rounded-primary.svg" alt="Looped ee icon" width="32" height="32" style="display:block;">Meeticulous</span><span style="opacity:0.78;">meeticulous.com</span></div></div>
+          <a class="dl-link" href="./icon/mt-app-rounded-primary.svg" download>Download SVG &darr;</a></div>
+        <div class="box"><strong>Blush tile: maroon backgrounds only</strong>
+          <div style="display:flex;flex-direction:column;gap:8px;margin:12px 0;"><div style="background:#960D32;color:#FFFFFF;border-radius:14px;padding:18px 20px;display:flex;align-items:center;justify-content:space-between;font-size:13px;font-weight:700;letter-spacing:0.02em;"><span style="display:inline-flex;align-items:center;gap:8px;"><img src="./icon/mt-app-rounded-blush.svg" alt="Looped ee icon" width="32" height="32" style="display:block;">Meeticulous</span><span style="opacity:0.78;">meeticulous.com</span></div><div style="background:#4A051A;color:#FFFFFF;border-radius:14px;padding:18px 20px;display:flex;align-items:center;justify-content:space-between;font-size:13px;font-weight:700;letter-spacing:0.02em;"><span style="display:inline-flex;align-items:center;gap:8px;"><img src="./icon/mt-app-rounded-blush.svg" alt="Looped ee icon" width="32" height="32" style="display:block;">Meeticulous</span><span style="opacity:0.78;">meeticulous.com</span></div><div style="background:#2B0A14;color:#FFFFFF;border-radius:14px;padding:18px 20px;display:flex;align-items:center;justify-content:space-between;font-size:13px;font-weight:700;letter-spacing:0.02em;"><span style="display:inline-flex;align-items:center;gap:8px;"><img src="./icon/mt-app-rounded-blush.svg" alt="Looped ee icon" width="32" height="32" style="display:block;">Meeticulous</span><span style="opacity:0.78;">meeticulous.com</span></div></div>
+          <a class="dl-link" href="./icon/mt-app-rounded-blush.svg" download>Download SVG &darr;</a></div>
+      </div>
+      <div class="dont" style="margin-top:14px;"><strong>✕ Never</strong><br>• Never type "ee" in a font. The two letters are one looped stroke.<br>• Never use the camera + calendar icon in the social footer.<br>• Never recolor, stretch, rotate, redraw or crop the icon, or put it in a circle.<br>• Never let a card frame touch it. Keep 18 px clear.</div>
+    </section>
+
+    <section>
+      <div class="kicker">06 · Mascots &amp; Voice</div>
+      <h2>Mascot Usage &amp; Copywriting Rules</h2>
+      <p style="font-size:13px;margin-top:0;">We ship <strong>34 official vector expressions</strong> across <strong>Ankur</strong> (Onboarding/Growth), <strong>Pal</strong> (Calendar/Time), <strong>Rupy</strong> (UPI/Revenue), and <strong>Tara</strong> (Insights/Courses). <a href="./mascots-sheet.html" style="color:#960D32;font-weight:700;">Open the 34-Expression Mascot Sheet &rarr;</a></p>
+      <div class="do-dont">
+        <div class="do"><strong>✓ Voice &amp; Composition DOs</strong><br>• PostHog deadpan wit + subtle Desi sensibility.<br>• Max 7 words in a hero headline.<br>• Place Oversized Logo <code>e</code> in negative space, touching both edges, unclipped.<br>• Always include the footer strip: looped ee icon + <code>Meeticulous</code> + right tag.</div>
+        <div class="dont"><strong>✕ Voice &amp; Composition DON'Ts</strong><br>• No forced Hinglish, corporate jargon, or "rockstar/ninja" clichés.<br>• Never place loops behind display text.<br>• Never stack more than 3 visual focal points on one 4:5 card.</div>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast"></div>
+  <script>
+    const t = document.getElementById('toast');
+    document.querySelectorAll('.sw').forEach(el => {
+      el.onclick = () => {
+        const hex = el.dataset.hex;
+        if (navigator.clipboard) navigator.clipboard.writeText(hex);
+        t.textContent = 'Copied ' + hex;
+        t.classList.add('show');
+        clearTimeout(t._id);
+        t._id = setTimeout(() => t.classList.remove('show'), 1400);
+      };
+    });
+  </script>
+</body>
+</html>

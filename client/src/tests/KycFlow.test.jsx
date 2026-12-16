@@ -36,12 +36,24 @@ const renderFlow = () =>
     </MemoryRouter>,
   );
 
+describe('KYC personal step', () => {
+  it('shows the problem under the field and stays put', async () => {
+    renderFlow();
+    await waitFor(() => expect(screen.getByLabelText(/Full name/i).value).toBe('Asha Rao'));
+    fireEvent.change(screen.getByLabelText(/Phone/i), { target: { value: '762067764754648' } });
+    fireEvent.change(screen.getByLabelText(/PAN number/i), { target: { value: 'ABCPE1234F' } });
+    fireEvent.click(screen.getByRole('button', { name: /Continue/i }));
+    expect(await screen.findByText('Enter a 10-digit Indian mobile number')).toBeTruthy();
+    expect(screen.getByText('Personal details')).toBeTruthy();
+  });
+});
+
 describe('KYC flow step persistence', () => {
   it('keeps personal details and advances to Bank instead of resetting to step one', async () => {
     renderFlow();
 
     await waitFor(() => expect(screen.getByLabelText(/Full name/i).value).toBe('Asha Rao'));
-    fireEvent.change(screen.getByLabelText(/PAN number/i), { target: { value: 'ABCDE1234F' } });
+    fireEvent.change(screen.getByLabelText(/PAN number/i), { target: { value: 'ABCPE1234F' } });
 
     fireEvent.click(screen.getByRole('button', { name: /Continue/i }));
 

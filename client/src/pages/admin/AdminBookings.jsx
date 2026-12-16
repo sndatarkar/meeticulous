@@ -735,7 +735,7 @@ const BookingDetailModal = ({ b, status, onClose, onEdit, onCancel, onDelete, on
     delete:         { icon: IC.trash,   title: 'Delete booking permanently?', body: 'This removes the booking and cannot be undone.', btn: 'Delete Forever' },
     cancel:         { icon: IC.ban,     title: 'Cancel this booking?',        body: 'The booking will be marked cancelled. The customer and host are not auto-notified.', btn: 'Cancel Booking' },
     refund:         { icon: IC.refresh, title: 'Issue a policy refund?',      body: 'Refunds the guest the eligible amount for the cancellation window (≥24h: full service price · 6–24h: 50% · under 6h: nothing). Platform fee & GST are non-refundable. The exact amount is computed on confirm.', btn: 'Issue Refund' },
-    'force-refund': { icon: IC.wallet,  title: 'Force a full refund?',        body: `Refunds the entire amount the guest paid${b.customer_total ? ` (₹${b.customer_total})` : ''}. Use only when we or the host are at fault.`, btn: 'Force Refund' },
+    'force-refund': { icon: IC.wallet,  title: 'Force a full refund?',        body: `Refunds the entire amount the guest paid${b.customer_total ? ` (${inr(b.customer_total)})` : ''}. Use only when we or the host are at fault.`, btn: 'Force Refund' },
   };
   const cm = confirm ? CONFIRM_META[confirm] : null;
   const isRefund = confirm === 'refund' || confirm === 'force-refund';
@@ -1210,7 +1210,7 @@ const AdminBookings = () => {
   const handleRefund = async (id, mode) => {
     try {
       const { data } = await adminExecuteRefund({ booking_id: id, mode });
-      toast.success(`Refunded ₹${data.amount}${data.transfer_reversed ? ' · payout reversed' : ''}`);
+      toast.success(`Refunded ${inr(data.amount)}${data.transfer_reversed ? ' · payout reversed' : ''}`);
       if (data.payment_status) {
         setRaw(rs => rs.map(r => (r.id === id ? { ...r, payment_status: data.payment_status } : r)));
         setDetail(d => (d && d.id === id ? { ...d, payment_status: data.payment_status } : d));

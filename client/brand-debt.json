@@ -115,9 +115,6 @@
   "components/blog/BlogHeroThumbnail.jsx": {
     "colour": 6
   },
-  "components/blog/RelatedPosts.jsx": {
-    "colour": 2
-  },
   "components/booking/CancellationPolicyNote.jsx": {
     "offPalette": 7
   },
@@ -464,10 +461,6 @@
   "pages/Blog.jsx": {
     "offPalette": 8
   },
-  "pages/BlogPost.jsx": {
-    "colour": 11,
-    "rawErrorToast": 1
-  },
   "pages/Bookings.jsx": {
     "shadow": 1
   },
@@ -611,7 +604,7 @@
     "offPalette": 3
   },
   "pages/ProductPurchase.jsx": {
-    "rawErrorToast": 6
+    "rawErrorToast": 5
   },
   "pages/ProfileSetup.jsx": {
     "colour": 8,
@@ -693,9 +686,6 @@
   "pages/admin/AdminBlockedIps.jsx": {
     "offPalette": 3,
     "rawErrorToast": 4
-  },
-  "pages/admin/AdminBlogs.jsx": {
-    "offPalette": 2
   },
   "pages/admin/AdminBookings.jsx": {
     "colour": 4

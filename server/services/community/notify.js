@@ -22,6 +22,7 @@ const rows = async (q) => { const { data, error } = await q; if (error) throw ne
 
 // Same display rule as serializeAuthor: guest -> first name or "Member"; host -> name. Never phone/email.
 const displayName = (p) => (!p ? 'Someone' : p.is_host ? (p.name?.trim() || p.username || 'A host') : (p.first_name?.trim() || 'Member'));
+const initials = (name) => name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => [...w][0]).join('').toUpperCase();
 const firstName = (p) => (p.is_host ? (p.name || '').trim().split(/\s+/)[0] : p.first_name?.trim()) || 'there';
 
 // Eligible recipients among `ids`: has a profile, not banned, not an AI account. -> Map id -> {profile, member}
@@ -103,7 +104,7 @@ async function onComment({ item, comment, actorId } = {}) {
         userId, profile, link, dedupeKey: `community_reply:${userId}:${item.id}:${hk}`,
         title: `${actor} replied to your ${mine ? 'comment' : 'post'}`, body: snippet(comment.body),
         emailOk: wantsEmail(member),
-        emailData: { actor_name: actor, excerpt: snippet(comment.body), target_label: mine ? 'comment' : 'post' },
+        emailData: { actor_name: actor, actor_initials: initials(actor), excerpt: snippet(comment.body), target_label: mine ? 'comment' : 'post', thread_title: snippet(item.title) },
       };
     });
     await deliver(jobs, 'COMMUNITY_REPLY');
@@ -126,7 +127,7 @@ async function onMentions({ item, comment, usernames, actorId } = {}) {
       // Per recipient per hour (not per comment): caps mention-email amplification.
       userId, profile, link, dedupeKey: `community_mention:${userId}:${hourKey()}`,
       title: `${actor} mentioned you`, body: snippet(text), emailOk: wantsEmail(member),
-      emailData: { actor_name: actor, excerpt: snippet(text) },
+      emailData: { actor_name: actor, actor_initials: initials(actor), excerpt: snippet(text), thread_title: snippet(item.title) },
     }));
     await deliver(jobs, 'COMMUNITY_MENTION');
   } catch (e) { console.error('[community-notify]', e.message); }
@@ -177,4 +178,19 @@ async function onAnswerAccepted({ item, comment, actorId } = {}) {
   } catch (e) { console.error('[community-notify]', e.message); }
 }
 
-module.exports = { onComment, onMentions, onRemoved, onAnswerAccepted };
+// Someone put these people's names on a post. No launch filter: they were picked by name, and
+// the bell has always gone out.
+async function onCollaboratorsAdded({ item, collaboratorIds, actorId } = {}) {
+  try {
+    if (!item || !collaboratorIds?.length) return;
+    const { byId, profiles } = await loadRecipients(collaboratorIds, [actorId]);
+    const actor = displayName(profiles.get(actorId));
+    await deliver([...byId].map(([userId, { profile, member }]) => ({
+      userId, profile, link: itemPath(item), dedupeKey: `collab:${item.id}:${userId}`,
+      title: `${actor} added you as a collaborator`, body: null, emailOk: wantsEmail(member),
+      emailData: { actor_name: actor, actor_initials: initials(actor), excerpt: snippet(item.body || item.title, 220), thread_title: snippet(item.title) },
+    })), 'COMMUNITY_COLLABORATOR_ADDED');
+  } catch (e) { console.error('[community-notify]', e.message); }
+}
+
+module.exports = { onComment, onMentions, onRemoved, onAnswerAccepted, onCollaboratorsAdded, displayName, initials, firstName, snippet };

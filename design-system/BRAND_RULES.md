@@ -5,7 +5,7 @@ Direction: **Loop & Slot**. A rounded calendar slot is the layout module, the ee
 ## Colour: use tokens only
 | Token | Hex | Use |
 |---|---|---|
-| `--mt-maroon` | #960D32 | Brand field, primary buttons, headings |
+| `--mt-maroon` | #960D32 | Brand field, primary buttons, links/actions, marketing display headlines |
 | `--mt-maroon-dark` | #7A0A28 | Hover/press, footers, cards on maroon |
 | `--mt-rose` | #E0506F | ee stroke, display accent (≥24px only) |
 | `--mt-pink` | #FF9FB0 | Booked dot, accent on maroon, onBrand buttons |
@@ -13,6 +13,28 @@ Direction: **Loop & Slot**. A rounded calendar slot is the layout module, the ee
 | `--mt-cream` | #FBF5F3 | Page background |
 | `--mt-ink` | #2B0A14 | Body text |
 | `--mt-marigold` | #F6C35A | **Highlight / attention** only: a rare emphasis (new, deadline, warning, an earned trophy) and one community topic tone (see below). Never decoration, never an open slot |
+
+
+### Colour roles (2026-12-15): one job per colour
+| Role | Token | Never used for |
+|---|---|---|
+| Brand + primary action | `--mt-maroon` / `--action-primary` / `--fg-brand` | errors, destructive actions, every heading |
+| Headings + body (product UI) | `--fg-heading` / `--fg-1` (ink) | — |
+| Secondary + meta text | `--fg-2` (7.1:1) · `--fg-3` (≥5:1 on white and cream) | anything under 4.5:1 |
+| Error + destructive | `--danger` (red-600 #C4320A, vermilion), `--danger-bg`, `--danger-hover` / `--danger-strong` (red-700) | brand, decoration, topic pills |
+| Text on a maroon hero | `--fg-on-brand` (white) · `--fg-on-brand-2` (blush, 7.3:1) | pink (4.5:1 bare, 3.4:1 over the ee), white at partial opacity |
+
+- **Crimson is for brand and primary actions, not for errors or every heading.** In product pages (service,
+  product, course, membership, checkout) section and page titles are ink (`--fg-heading`); prices are ink.
+  Maroon stays on the brand hero bands, buttons, links, active states and marketing display headlines.
+- **Red means error or destroy, and nothing else.** Inline errors, error toasts, destructive buttons and
+  danger badges use `--danger*` (Tailwind `error-fg` / `error-bg` / `red-*`, which are repointed to the
+  same ramp). `--danger` is a vermilion pulled away from maroon (ΔE76 38, was 27 with #B42318) so an error
+  can never be mistaken for a brand heading.
+- **Decoration behind hero text** (the ee, slot pattern, swirl artwork) stays at ≤0.12–0.15 opacity so the
+  text over it keeps ≥4.5:1. Hero sub-text is blush or white, never white at partial opacity.
+- Creator theme colours (`--profile-accent*`, a host's `theme_color`), pass colourways and the logo are
+  outside these roles and are not changed by them.
 
 - At most two grounds per page section: cream + maroon, or cream + blush.
 - Body text is ink or maroon. Rose is never used for body text.
@@ -32,7 +54,7 @@ Direction: **Loop & Slot**. A rounded calendar slot is the layout module, the ee
   topic never reads as an error. Everywhere else the two-grounds rule above still holds.
 
 ## Type
-- Display/headings: **Bricolage Grotesque 800**, tracking −3% to −4.5%, maroon.
+- Display/headings: **Bricolage Grotesque 800**, tracking −3% to −4.5%. Marketing display headlines are maroon; product-page section and page titles are ink (`--fg-heading`, see *Colour roles*).
 - Body/UI: **Poppins** 400/500/600.
 - Accent: **Instrument Serif italic**, at most one phrase per layout, at ×1.08 size. Only the human half of a headline. Never in buttons, nav or body.
 - Sentence case everywhere. No ALL CAPS except overlines.
@@ -69,7 +91,11 @@ Direction: **Loop & Slot**. A rounded calendar slot is the layout module, the ee
 ## Interaction
 - Hover: primary 600→700, outline/ghost get a pink-100 tint, cards lift 2px.
 - Press: one step darker plus translateY(1px).
-- Focus: 3px rose ring (`--focus-ring`) on everything. Never browser blue.
+- Focus: 3px rose ring (`--focus-ring`) on everything except checkboxes and radios. Never browser blue.
+- **Checkboxes and radios never get a ring, frame or box around them**, in any state (founder call
+  2026-12-15). Keyboard focus underlines the label instead. Use `.mt-check`.
+- **One-time-code boxes: the six slots are the only frame.** Never a border, ring or fill around the
+  group (founder call 2026-12-15). The active slot shows focus. Use `OtpSlots`.
 - Motion: 140–220ms `--ease-out`, fades plus 4–8px moves. The thread may draw in once on hero load. No bounces. Respect reduced motion.
 
 ## Voice
@@ -138,8 +164,9 @@ imagery). Pitch and guidelines: claude.ai/artifact/VKsrB9rmuxv2BN5rd3gGBH.
 - [ ] At most one thread, at most one serif phrase
 - [ ] Open slots in soft rose/blush (`--status-open*`); marigold only as a rare highlight / attention
 - [ ] All corners rounded per the radius scale
-- [ ] Contrast ≥4.5:1 for body text
-- [ ] Focus ring visible on every interactive element
+- [ ] Contrast ≥4.5:1 for body text (≥3:1 for large text), including text over hero decoration
+- [ ] Maroon only for brand + actions; errors/destructive use `--danger*`; product section titles ink
+- [ ] Focus ring visible on every interactive element (checkboxes and radios: underlined label, no ring)
 - [ ] Official logo files used, untouched
 - [ ] Visit is called what the customer calls it (appointment / session / booking)
 - [ ] Dashboard: no text under 12px (charts 11px), no bordered cards, one band, one mascot per

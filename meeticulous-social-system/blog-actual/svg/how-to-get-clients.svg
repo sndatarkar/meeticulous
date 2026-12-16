@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 238" width="1200" height="752" role="img" aria-label="How to Get Clients: 7 Channels Ranked for Solo Pros in India" style="display:block;width:100%;height:100%;">
+  <rect width="380" height="238" fill="#0F3529"/>
+  
+      <g stroke="#FFFFFF" stroke-opacity="0.08" stroke-width="1">
+        <line x1="0" y1="70" x2="380" y2="70"/><line x1="0" y1="135" x2="380" y2="135"/><line x1="0" y1="202" x2="380" y2="202"/>
+      </g>
+      <!-- 7 crisp flat 2D ranked bars (no 3D!) -->
+      <rect x="42" y="166" width="32" height="36" rx="5" fill="#1D5C48"/>
+      <rect x="86" y="148" width="32" height="54" rx="5" fill="#226B54"/>
+      <rect x="130" y="128" width="32" height="74" rx="5" fill="#287B60"/>
+      <rect x="174" y="108" width="32" height="94" rx="5" fill="#2F8F6E"/>
+      <rect x="218" y="88" width="32" height="114" rx="5" fill="#3AA882"/>
+      <rect x="262" y="66" width="32" height="136" rx="5" fill="#4ADE80"/>
+      <rect x="306" y="42" width="34" height="160" rx="5" fill="#F6C35A"/>
+      <path d="M 42 154 C 136 146, 224 94, 323 36" fill="none" stroke="#FFE4EA" stroke-width="4" stroke-linecap="round"/>
+      <text x="30" y="34" font-family="ui-monospace,monospace" font-size="9" fill="#A7F3D0" opacity="0.8" letter-spacing="2">7 CHANNELS RANKED</text>
+    
+</svg>
