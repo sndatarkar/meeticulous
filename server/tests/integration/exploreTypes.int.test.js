@@ -76,6 +76,12 @@ test('a page that only has a fallback counts 0', async () => {
   expect(body.meta.counts.courses).toBe(1); // a city means nothing to a course
 });
 
+test('words that only name a page count nothing on the others', async () => {
+  const { body } = await get('type=auto&q=courses');
+  expect(body.type).toBe('courses');
+  expect(body.meta.counts).toEqual({ services: 0, hosts: 0, courses: 2, products: 0 });
+});
+
 test('filters a page does not have are ignored', async () => {
   const { body } = await get('type=courses&mode=offline&city=Nagpur&kind=pdf');
   expect(body.items).toHaveLength(2);
@@ -91,6 +97,8 @@ test.each([
   ['q=react+course', 'courses'], ['q=resume+template', 'products'], ['q=resume', 'services'], ['q=react', 'courses'],
   ['q=asha', 'hosts'], ['q=zzz', 'services'], ['q=resume&prefer=courses', 'courses'], ['q=gst&prefer=courses', 'products'],
   ['q=resume+template&prefer=courses', 'products'],
+  ['q=gst+in+Delhi', 'services'], ['q=gst+in+person', 'services'], ['q=gst&city=Delhi&prefer=services', 'services'],
+  ['q=react+online', 'courses'], ['q=gst&city=Delhi&prefer=courses', 'products'],
 ])('auto: %s → %s', async (qs, type) => {
   expect((await get(`type=auto&${qs}`)).body.type).toBe(type);
 });
@@ -136,6 +144,16 @@ test('rate-limited: answers from the saved lists, with counts; nothing saved →
   await get('log=0');
   const { body } = await request(limited).get('/?type=auto&q=react+course');
   expect(body).toMatchObject({ type: 'courses', meta: { stale: true, counts: { courses: 1 } } });
+});
+
+test('rate-limited with a list missing is not kept by the CDN', async () => {
+  const quiet = jest.spyOn(console, 'error').mockImplementation(() => {});
+  loadCourses.mockRejectedValue(new Error('down'));
+  await get('log=0');
+  const res = await request(limited).get('/?q=resume');
+  expect(res.body.items).toHaveLength(1);
+  expect(res.headers['cache-control'] || '').not.toMatch(/public/);
+  quiet.mockRestore();
 });
 
 test('suggestions: 1 host, 2 services, 1 course, 1 product at most', async () => {

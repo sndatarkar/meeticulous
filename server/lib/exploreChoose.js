@@ -3,13 +3,17 @@
 //   1. a type word ("react course"), if that page has an exact match
 //   2. the page the guest is on, if it has a match
 //   3. a host's name
-//   4. the page with the strongest word match; quality scores play no part
+//   4. the page with the strongest word match; quality scores play no part. Asking for a
+//      city or "in person" means a person, so courses and products do not compete:
+//      "lawyer in Delhi" is better answered by lawyers online than by a lawyer's PDF
 //   5. Services
 const { norm, typeWordOf, parseQuery } = require('./exploreSearch');
 
+const PEOPLE = ['services', 'hosts'];
+
 // found[type] = { match, strength, total }, or nothing when its list failed to load.
-// hostNames are normalised. `open` is in tab order, which also settles ties.
-function chooseType({ q, found, hostNames = [], prefer = '', open }) {
+// `place`: the search asks for a city or in person. hostNames are normalised. `open` is in tab order, which also settles ties.
+function chooseType({ q, found, hostNames = [], prefer = '', place = false, open }) {
   const has = (type) => open.includes(type) && found[type]?.total > 0 && ['exact', 'partial'].includes(found[type].match);
 
   const named = typeWordOf(q);
@@ -25,8 +29,9 @@ function chooseType({ q, found, hostNames = [], prefer = '', open }) {
 
   let best = 'services';
   let top = 0;
-  for (const type of open) if (has(type) && found[type].strength > top) { best = type; top = found[type].strength; }
+  const running = place ? open.filter((type) => PEOPLE.includes(type)) : open;
+  for (const type of running) if (has(type) && found[type].strength > top) { best = type; top = found[type].strength; }
   return best;
 }
 
-module.exports = { chooseType };
+module.exports = { chooseType, PEOPLE };

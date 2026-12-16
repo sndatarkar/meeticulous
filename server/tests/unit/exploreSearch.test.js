@@ -283,13 +283,24 @@ describe('type words', () => {
     expect(ids(search(CATALOG, { q: 'resume course' }))).toEqual(['resume']);
     expect(search(CATALOG, { q: 'resume course' }).match).toBe('exact');
   });
-  test('alone, they list the page', () => {
-    expect(ids(search(COURSES, { q: 'courses' }))).toHaveLength(2);
+  test('alone, they list the page they name; anywhere else they must match like any word', () => {
+    expect(ids(search(COURSES, { q: 'courses', named: true }))).toHaveLength(2);
+    expect(search(CATALOG, { q: 'courses' })).toMatchObject({ match: 'none', cards: [] });
+    expect(search(PRODUCTS, { q: 'courses' }).match).toBe('none');
+  });
+  test('a product type stays a filter when another filter removes every item of it', () => {
+    const priced = PRODUCTS.map((e) => ({ ...e, card: { ...e.card, price: e.kind === 'pdf' ? 0 : 99 } }));
+    expect(search(priced, { q: 'template', price: 'free', named: true })).toMatchObject({ match: 'none', cards: [] });
+    expect(search(priced, { q: 'template', kind: 'pdf', named: true }).match).toBe('none');
+  });
+  test('"e-book" and "ebook" are one word in listings too', () => {
+    const list = [good('a', { title: 'SEO e-Book', kind: 'pdf' }), good('b', { title: 'Other', labels: 'eBook', kind: 'ebook' })];
+    expect(search(list, { q: 'seo ebook' })).toMatchObject({ match: 'exact', cards: [{ id: 'a' }] });
   });
   test('a word that is a product type filters products; "guide" is not a type', () => {
     expect(ids(search(PRODUCTS, { q: 'template' }))).toEqual(['resume']);
-    expect(ids(search(PRODUCTS, { q: 'e-book' }))).toEqual(['resume', 'gbp']); // none in the list → not a filter
-    expect(ids(search(PRODUCTS, { q: 'guide' }))).toEqual(['gbp', 'resume']); // a hit still ranks first
+    expect(ids(search(PRODUCTS, { q: 'e-book', named: true }))).toEqual(['resume', 'gbp']); // none in the list → not a filter
+    expect(ids(search(PRODUCTS, { q: 'guide', named: true }))).toEqual(['gbp', 'resume']); // a hit still ranks first
   });
   test('are not a partial match on their own', () => {
     expect(search(PRODUCTS, { q: 'yoga guide' }).match).toBe('none');
@@ -300,6 +311,10 @@ describe('goods', () => {
   test('a city or mode is recognised but excludes nothing', () => {
     expect(search(COURSES, { q: 'react online in Nagpur' }))
       .toMatchObject({ match: 'exact', cards: [{ id: 'react' }], applied: { city: 'Nagpur', mode: 'online' } });
+  });
+  test('no fallback by place: there is no "everything else in Nagpur" for a course', () => {
+    expect(search(COURSES, { q: 'guitar in Nagpur' })).toMatchObject({ match: 'none', cards: [] });
+    expect(search(COURSES, { q: 'guitar', city: 'Nagpur' }).match).toBe('none');
   });
   test('kind is strict', () => {
     expect(ids(search(PRODUCTS, { kind: 'pdf' }))).toEqual(['gbp']);
@@ -318,7 +333,7 @@ test('strength: the best average match, missing words counted as 0', () => {
   expect(search(COURSES, { q: 'react native' }).strength).toBe(1.5);
   expect(search(COURSES, { q: 'react course' }).strength).toBe(3);
   expect(search(COURSES, { q: 'zzz' }).strength).toBe(0);
-  expect(search(COURSES, { q: 'courses' }).strength).toBe(0);
+  expect(search(COURSES, { q: 'courses', named: true }).strength).toBe(0);
   expect(search(CATALOG, { q: 'zzz in Nagpur' }).strength).toBe(0); // a fallback, not a match
 });
 
