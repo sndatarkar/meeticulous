@@ -64,3 +64,10 @@ describe('reserved-slug bypass resistance (PUT /api/host/username)', () => {
     expect(res.json).toHaveBeenCalledWith({ success: true, username: 'jane-doe' });
   });
 });
+
+// Short links of the Explore hub (docs/superpowers/specs/2026-12-16-explore-hub-design.md §4).
+test.each([
+  'course', 'courses', 'product', 'products', 'membership', 'memberships', 'host', 'hosts',
+])('"%s" is kept for an Explore short link', (slug) => {
+  expect(require('../../config/reservedNamespaces').RESERVED_SET.has(slug)).toBe(true);
+});
