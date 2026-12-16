@@ -257,7 +257,7 @@ export default function ExploreResults({ type }) {
               )}
             </div>
           ) : (
-            <CardGrid type={type} items={items} loading={!result} dim={status === 'loading'} count={PAGE_SIZE}
+            <CardGrid key={items.map(item => item.id).join()} type={type} items={items} loading={!result} dim={status === 'loading'} count={PAGE_SIZE}
               rankOffset={(filters.page - 1) * PAGE_SIZE} />
           )}
 
