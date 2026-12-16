@@ -390,7 +390,7 @@ const DashboardLayoutV2 = ({ children, config = null }) => {
         </div>
 
         <KeptTabBar config={config?.tabBar} />
-        <InstallPrompt />
+        {!pathname.startsWith('/dashboard/product/') && <InstallPrompt />}
       </div>
     </RefreshProvider>
   );
