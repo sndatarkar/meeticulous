@@ -2,6 +2,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, fireEvent, act, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import ExploreSearch from '../ExploreSearch';
+import { filter, pick, valueOf } from './filters';
 
 vi.mock('../../../services/api', () => ({ getExploreSuggestions: vi.fn().mockResolvedValue({ data: { suggestions: [] } }) }));
 
@@ -16,19 +17,20 @@ const setup = (props = {}) => render(
     <header>
       <nav aria-label="Main navigation">
         <div data-navbar-main-row=""><div id="explore-navbar-filter-trigger" /></div>
-        <div id="explore-navbar-filter" />
       </nav>
     </header>
     <main><ExploreSearch type="services" filters={FILTERS} facets={FACETS} onSearch={onSearch} onFilter={onFilter} {...props} /></main>
   </MemoryRouter>,
 );
-const scrollTo = value => act(() => { top = value; window.dispatchEvent(new Event('scroll')); });
+// The bar's place in the page is 300px down; `value` is how far that is from the top now.
+const scrollTo = value => act(() => { top = value; window.scrollY = 300 - value; window.dispatchEvent(new Event('scroll')); });
 const nav = () => within(screen.getByRole('navigation', { name: 'Main navigation' }));
 const compact = () => nav().queryByRole('button', { name: /^Edit search/ });
 
 beforeEach(() => {
   vi.clearAllMocks();
   top = 300;
+  window.scrollY = 0;
   vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function rect() {
     if (this.hasAttribute('data-navbar-main-row')) return { top: 0, bottom: 64, left: 0, width: 1200, height: 64 };
     return { top, bottom: top + 80, left: 0, width: 900, height: 80 };
@@ -36,65 +38,143 @@ beforeEach(() => {
 });
 afterEach(() => { vi.restoreAllMocks(); vi.unstubAllGlobals(); });
 
-const bar = () => nav().queryByRole('search');
+const bar = () => document.querySelector('.xs-bar');
+const progress = () => document.querySelector('.xs-dock').style.getPropertyValue('--p');
+const box = () => screen.getByRole('combobox', { name: /^Search$|looking for/ });
 
-describe('docked search', () => {
-  it('shows the bar only once the page’s own bar reaches the top', () => {
+describe('the bar, in the page and in the top bar', () => {
+  it('follows the scroll: in the page, part of the way, in the top bar, and back', () => {
     setup();
-    expect(bar()).toBeNull();
-    scrollTo(-200);
-    expect(bar()).toBeTruthy();
+    const same = bar();
+    expect(progress()).toBe('0.000');
+    scrollTo(60); // halfway through the last 120px
+    expect(progress()).toBe('0.500');
+    scrollTo(0);
+    expect(progress()).toBe('1.000');
+    expect(bar()).toBe(same); // never a second bar taking over
     scrollTo(300);
-    expect(bar()).toBeNull();
+    expect(progress()).toBe('0.000');
   });
 
-  it('splits into the words and the main filters, ready to use', () => {
+  it('the top bar follows along, and is left clean when the page goes', () => {
+    const { unmount } = setup();
+    const top = screen.getByRole('navigation', { name: 'Main navigation' });
+    scrollTo(-200);
+    expect(top.style.getPropertyValue('--edge')).toBe('1.00');
+    unmount();
+    expect(top.style.getPropertyValue('--edge')).toBe('');
+  });
+
+  it('with reduced motion it is either here or there', () => {
+    vi.stubGlobal('matchMedia', query => ({ matches: query.includes('reduced-motion'), addEventListener() {}, removeEventListener() {} }));
+    setup();
+    scrollTo(10);
+    expect(progress()).toBe('0.000');
+    scrollTo(0);
+    expect(progress()).toBe('1.000');
+  });
+
+  it('keeps the words being typed, and the focus, on the way', () => {
+    setup();
+    box().focus();
+    fireEvent.change(box(), { target: { value: 'legal ad' } });
+    scrollTo(-200);
+    expect(box().value).toBe('legal ad');
+    expect(document.activeElement).toBe(box());
+  });
+
+  it('every filter works from the top bar', () => {
     setup();
     scrollTo(-200);
-    expect(nav().getByRole('combobox', { name: 'Search' }).value).toBe('yoga');
-    expect(nav().getByLabelText('City').value).toBe('Nagpur');
-    expect(nav().getByLabelText('Profession').selectedOptions[0].textContent).toBe('Profession'); // names itself until chosen
-    expect(nav().queryByLabelText('Where')).toBeNull(); // left out for room...
-    fireEvent.change(nav().getByLabelText('Price'), { target: { value: 'free' } });
+    expect(valueOf('City')).toBe('Nagpur');
+    expect(filter('Profession').querySelector('.xs-label').textContent).toBe('Profession');
+    pick('Price', 'Free');
     expect(onFilter).toHaveBeenCalledWith({ price: 'free' });
   });
 
-  it('never hides a filter that is on', () => {
-    setup({ filters: { ...FILTERS, mode: 'online' } });
-    scrollTo(-200);
-    expect(nav().getByLabelText('Where').value).toBe('online'); // ...unless it is set
-  });
-
-  it('a page with three filters shows all three', () => {
-    setup({ type: 'products', filters: { ...FILTERS, city: '' } });
-    scrollTo(-200);
-    expect(nav().getAllByRole('combobox')).toHaveLength(4);
-  });
-
-  it('searches from the bar, and one letter says why not', () => {
+  it('searches from the top bar, and one letter says why not', () => {
     setup();
     scrollTo(-200);
-    const box = nav().getByRole('combobox', { name: 'Search' });
-    fireEvent.change(box, { target: { value: 'l' } });
-    fireEvent.submit(bar());
-    expect(nav().getByRole('alert').textContent).toMatch(/at least 2/);
-    fireEvent.change(box, { target: { value: 'legal' } });
-    fireEvent.submit(bar());
+    fireEvent.change(box(), { target: { value: 'l' } });
+    fireEvent.submit(box().closest('form'));
+    expect(screen.getByRole('alert').textContent).toMatch(/at least 2/);
+    fireEvent.change(box(), { target: { value: 'legal' } });
+    fireEvent.submit(box().closest('form'));
     expect(onSearch).toHaveBeenCalledWith('legal');
   });
 
-  it('the start page gets the same bar, with the Services filters', () => {
+  it('the start page: words only, joined by the Services filters in the top bar', () => {
     setup({ type: null, filters: { ...FILTERS, q: '', city: '' } });
-    expect(screen.queryByLabelText('City')).toBeNull(); // one simple box at the top
+    expect(screen.getAllByRole('combobox')).toHaveLength(1);
+    scrollTo(100); // still folding out
+    expect(screen.getAllByRole('combobox')).toHaveLength(1);
     scrollTo(-200);
-    fireEvent.change(nav().getByLabelText('City'), { target: { value: 'Nagpur' } });
+    expect(screen.getAllByRole('combobox')).toHaveLength(5);
+    pick('City', 'Nagpur');
     expect(onFilter).toHaveBeenCalledWith({ city: 'Nagpur' });
   });
+});
 
-  it('hides the original bar from assistive tech while docked, so there is one search', () => {
+describe('the filter menu', () => {
+  const menu = () => document.querySelector('.xs-menu');
+  const openFilter = () => screen.getAllByRole('combobox').filter(item => item.getAttribute('aria-expanded') === 'true').map(item => item.getAttribute('aria-label'));
+  const key = (name, value) => fireEvent.keyDown(filter(name), { key: value });
+  const pointed = name => document.getElementById(filter(name).getAttribute('aria-activedescendant'))?.textContent;
+
+  it('is one menu: going to another filter moves it there', () => {
     setup();
-    scrollTo(-200);
-    expect(screen.queryAllByRole('combobox', { name: 'Search' })).toHaveLength(1);
+    fireEvent.click(filter('City'));
+    const same = menu();
+    expect(openFilter()).toEqual(['City']);
+    expect(same.hasAttribute('data-gliding')).toBe(false); // the first time it opens in place
+    fireEvent.click(filter('Price'));
+    expect(openFilter()).toEqual(['Price']);
+    expect(menu()).toBe(same);
+    expect(same.hasAttribute('data-gliding')).toBe(true);
+    expect(screen.getAllByRole('option').map(option => option.textContent)).toEqual(['Any price', 'Free', 'Under ₹1,000', '₹1,000 and up']);
+  });
+
+  it('closes on a second click, outside, on choosing, and when the bar moves', () => {
+    setup();
+    for (const leave of [() => fireEvent.click(filter('City')), () => fireEvent.pointerDown(document.body), () => pick('City', 'Any city'), () => scrollTo(-200)]) {
+      if (!openFilter().length) fireEvent.click(filter('City'));
+      if (leave.toString().includes('pick')) fireEvent.click(filter('City')); // pick opens it itself
+      leave();
+      expect(openFilter()).toEqual([]);
+      expect(screen.queryByRole('option')).toBeNull();
+    }
+    expect(onFilter).toHaveBeenCalledWith({ city: '' });
+  });
+
+  it('works from the keyboard, without motion', () => {
+    setup();
+    key('Price', 'ArrowDown');
+    expect(openFilter()).toEqual(['Price']);
+    expect(menu().hasAttribute('data-instant')).toBe(true);
+    expect(pointed('Price')).toBe('Any price');
+    key('Price', 'ArrowDown');
+    expect(pointed('Price')).toBe('Free');
+    key('Price', 'End');
+    expect(pointed('Price')).toBe('₹1,000 and up');
+    key('Price', 'Home'); key('Price', 'ArrowUp');
+    expect(pointed('Price')).toBe('Any price');
+    key('Price', 'u');
+    expect(pointed('Price')).toBe('Under ₹1,000');
+    expect(onFilter).not.toHaveBeenCalled(); // moving is not choosing
+    key('Price', 'Enter');
+    expect(onFilter).toHaveBeenCalledWith({ price: 'under-1000' });
+    expect(openFilter()).toEqual([]);
+    key('City', 'n');
+    expect(pointed('City')).toBe('Nagpur');
+    key('City', 'Escape');
+    expect(openFilter()).toEqual([]);
+    expect(onFilter).toHaveBeenCalledTimes(1);
+  });
+
+  it('marks the chosen option', () => {
+    setup();
+    fireEvent.click(filter('City'));
+    expect(screen.getByRole('option', { selected: true }).textContent).toBe('Nagpur');
   });
 });
 
@@ -108,11 +188,28 @@ describe('docked search on phones', () => {
     scrollTo(-200);
     fireEvent.click(compact());
     const sheet = screen.getByRole('dialog', { name: 'Search' });
-    for (const name of ['Profession', 'City', 'Where', 'Price']) expect(within(sheet).getByLabelText(name)).toBeTruthy();
-    expect(document.body.style.overflow).toBe('hidden');
+    for (const name of ['Profession', 'City', 'Where', 'Price']) expect(within(sheet).getByRole('group', { name })).toBeTruthy();
+    expect(document.documentElement.style.overflow).toBe('hidden');
     fireEvent.click(within(sheet).getByRole('button', { name: 'Close search' }));
     expect(screen.queryByRole('dialog')).toBeNull();
-    expect(document.body.style.overflow).toBe('');
+    expect(document.documentElement.style.overflow).toBe('');
+  });
+
+  it('in the page, a button says how many filters are on and opens the sheet', () => {
+    setup();
+    fireEvent.click(screen.getByRole('button', { name: 'Filters, 1 on' }));
+    expect(screen.getByRole('dialog', { name: 'Search' })).toBeTruthy();
+  });
+
+  it('a long list shows a few first, and always the chosen one', () => {
+    const professions = Array.from({ length: 20 }, (_, i) => ({ slug: `p${i}`, label: `Job ${i}` }));
+    setup({ facets: { ...FACETS, professions }, filters: { ...FILTERS, category: 'p15' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Filters, 2 on' }));
+    const group = within(screen.getByRole('group', { name: 'Profession' }));
+    expect(group.getAllByRole('radio')).toHaveLength(9);
+    expect(group.getByRole('radio', { name: 'Job 15' }).checked).toBe(true);
+    fireEvent.click(group.getByRole('button', { name: 'Show all 20' }));
+    expect(group.getAllByRole('radio')).toHaveLength(21);
   });
 
   it('searching from the sheet closes it', () => {
@@ -131,7 +228,7 @@ describe('docked search on phones', () => {
     scrollTo(-200);
     expect(compact().textContent).toBe('What are you looking for?');
     fireEvent.click(compact());
-    for (const name of ['Profession', 'City', 'Where', 'Price']) expect(within(screen.getByRole('dialog', { name: 'Search' })).getByLabelText(name)).toBeTruthy();
+    for (const name of ['Profession', 'City', 'Where', 'Price']) expect(within(screen.getByRole('dialog', { name: 'Search' })).getByRole('group', { name })).toBeTruthy();
   });
 
   it('on the start page the sheet gathers filters, and Search uses them all', () => {
@@ -139,16 +236,16 @@ describe('docked search on phones', () => {
     scrollTo(-200);
     fireEvent.click(compact());
     const sheet = () => within(screen.getByRole('dialog', { name: 'Search' }));
-    fireEvent.change(sheet().getByLabelText('City'), { target: { value: 'Nagpur' } });
-    fireEvent.change(sheet().getByLabelText('Price'), { target: { value: 'free' } });
+    fireEvent.click(sheet().getByRole('radio', { name: 'Nagpur' }));
+    fireEvent.click(sheet().getByRole('radio', { name: 'Free' }));
     expect(onFilter).not.toHaveBeenCalled();
-    expect(sheet().getByLabelText('City').value).toBe('Nagpur');
+    expect(sheet().getByRole('radio', { name: 'Nagpur' }).checked).toBe(true);
     fireEvent.change(sheet().getByRole('combobox', { name: /looking for/ }), { target: { value: 'seo' } });
     fireEvent.click(sheet().getByRole('button', { name: 'Search' }));
     expect(onFilter).toHaveBeenCalledWith({ city: 'Nagpur', price: 'free', q: 'seo' });
     expect(screen.queryByRole('dialog')).toBeNull();
     fireEvent.click(compact());
-    expect(sheet().getByLabelText('City').value).toBe(''); // used up
+    expect(sheet().getByRole('radio', { name: 'Any city' }).checked).toBe(true); // used up
   });
 
   it('"Clear all" works on the start page, even with nothing to clear', () => {

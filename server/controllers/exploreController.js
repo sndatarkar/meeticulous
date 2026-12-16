@@ -7,15 +7,17 @@
 const { supabaseAdmin } = require('../config/supabase');
 const responseCache = require('../services/responseCache');
 const { setPublicCache } = require('../utils/httpCache');
-const { suggest, suggestGood, facetsOf, norm, cityOf } = require('../lib/exploreSearch');
+const { suggest, suggestGood, facetsOf, professionName, norm, cityOf } = require('../lib/exploreSearch');
 const { OPEN_TYPES, PRODUCT_KINDS } = require('../lib/exploreTypes');
 const { resolve, listOf } = require('../lib/exploreResolve');
 const { loadCourses, loadProducts } = require('../services/exploreGoods');
-const { controlRows, loadHidden } = require('../services/searchControls');
 const { loadTrustInputs } = require('../services/exploreTrustInputs');
 const { trustOf } = require('../lib/exploreTrust');
 const { everythingIn } = require('../lib/exploreRank');
 const { isFeatureEnabled } = require('../services/featureFlags');
+const { nextFor } = require('../services/nextAvailable');
+const { realRows } = require('../lib/demoPayment');
+const { controlRows, loadHidden, loadTeamHosts } = require('../services/searchControls');
 
 // Read-through cache TTL for the public catalog (matches host/service pages).
 const EXPLORE_CACHE_MS = 120 * 1000;
@@ -28,7 +30,7 @@ const CATALOG_CAP = 2000;
 // memory per request. Replaces the per-query `explore:v3:` keys, so pagination,
 // filters and every query share a single DB read per 120s. Bump the version
 // whenever toEntry's shape changes, so stored entries are never misread.
-const CACHE_PREFIX = 'explore:v8:';
+const CACHE_PREFIX = 'explore:v10:';
 
 const MODES = ['online', 'offline'];
 const PRICES = ['free', 'under-1000', '1000-plus'];
@@ -93,7 +95,7 @@ function baseQuery() {
     .from('services')
     .select(`id, host_id, slug, title, description, short_description, long_description, created_at, meeting_mode, price, currency, category, thumbnail_url, rating, total_reviews,
              profiles!inner(name, username, profile_image, is_verified, is_banned, location, primary_category, created_at, role, is_indexable,
-               bio, social_links, linkedin_verified_at, business_email_verified_at),
+                            cover_image, google_id, linkedin_verified_at, bio, social_links, business_email_verified_at),
              service_scores(effective_score, score_components)`)
     .eq('is_active', true)
     .eq('profiles.role', 'host')
@@ -107,17 +109,25 @@ function baseQuery() {
 // (service_categories.name) so guests can search "Chartered Accountant" or
 // "1:1 Session" rather than slugs. Reads precomputed service_scores.effective_score
 // (quality × penalties, baked at compute time); request time never scores.
-function toEntry(row, profLabel, svcLabel, pins, facts) {
+function toEntry(row, profLabel, svcLabel, pins, bookings, facts) {
   const host = row.profiles || {};
   const prof = host.primary_category || '';
   const svc  = row.category || '';
-  const card = toCard(row);
+  const card = { ...toCard(row), profession: professionName(prof, profLabel) };
   return {
     card,
     eff: Number(scoreOf(row)?.effective_score) || 0,
     prof,
     profLabel: profLabel.get(prof) || '',
     svc,
+    hostId: row.host_id,
+    // For host cards. Whether an account is linked, never which one.
+    hostFacts: {
+      cover: host.cover_image || null,
+      google: Boolean(host.google_id),
+      linkedin: Boolean(host.linkedin_verified_at),
+      bookings: bookings.get(row.host_id) || 0,
+    },
     // Host opted out of being found as a person; their services stay searchable.
     hostIndexable: host.is_indexable !== false,
     mode: card.meetingMode,
@@ -158,8 +168,12 @@ async function buildCatalog() {
     loadTrustInputs(),
   ]);
   if (svcRes.error) throw svcRes.error; // thrown → not cached; outer catch returns 500
+  // No pin for our own listings, even one made before the host got the team badge. If we
+  // cannot tell whose they are, no pin applies. Only asked when there is a pin.
+  const pinRows = controlRows(pinRes);
+  const team = pinRows.length ? await loadTeamHosts().catch((err) => { console.error('[explore.team]', err?.message || err); return null; }) : new Set();
   const pins = new Map();
-  for (const r of controlRows(pinRes)) {
+  for (const r of team ? pinRows : []) {
     const pin = { query: r.query, position: r.position, starts: r.starts_at, ends: r.ends_at };
     pins.set(r.service_id, [...(pins.get(r.service_id) || []), pin]);
   }
@@ -170,9 +184,23 @@ async function buildCatalog() {
     svcLabel.set(`${r.primary_category}|${r.slug}`, r.name);
     if (!svcLabel.has(r.slug)) svcLabel.set(r.slug, r.name); // slug-only fallback
   }
-  return (svcRes.data || [])
-    .filter((row) => !hidden.has(`service:${row.id}`) && !hidden.has(`host:${row.host_id}`))
-    .map((row) => toEntry(row, profLabel, svcLabel, pins, facts));
+  const rows = (svcRes.data || []).filter((row) => !hidden.has(`service:${row.id}`) && !hidden.has(`host:${row.host_id}`));
+  const bookings = await completedBookings([...new Set(rows.map((row) => row.host_id).filter(Boolean))]).catch(() => new Map());
+  return rows.map((row) => toEntry(row, profLabel, svcLabel, team?.has(row.host_id) ? new Map() : pins, bookings, facts));
+}
+
+// Completed bookings per host, for the host cards. Seeded demo rows never count. A failed
+// read is no number, not a wrong one.
+// ponytail: reads the rows and counts here; move to a SQL count past ~5,000 bookings.
+async function completedBookings(hostIds) {
+  const counts = new Map();
+  if (!hostIds.length) return counts;
+  const { data, error } = await supabaseAdmin.from('bookings')
+    .select('host_id, razorpay_payment_id, guest_email')
+    .in('host_id', hostIds).eq('status', 'completed').limit(5000);
+  if (error) { console.error('[explore.bookings]', error.message); return counts; }
+  for (const row of realRows(data)) counts.set(row.host_id, (counts.get(row.host_id) || 0) + 1);
+  return counts;
 }
 
 // One cached list per type. Hosts are read from the services list.
@@ -366,6 +394,25 @@ async function getSuggestions(req, res) {
   }
 }
 
+// ── GET /api/explore/next?hosts=asha,bala ─────────────────────
+// The first day each host can be booked, for the host cards on screen (12 at most). Asked
+// after the cards are up, because it may have to look at their calendars. Only hosts that
+// Explore lists; anyone else, or any failure, is simply missing from the answer.
+async function getNextAvailable(req, res) {
+  const asked = [...new Set(String(req.query.hosts || '').split(',').map((u) => u.trim()).filter(Boolean))].slice(0, DEFAULT_LIMIT);
+  if (!asked.length) return res.json({ next: {} });
+  try {
+    const { lists } = await loadLists();
+    const ids = new Map((lists.services || []).filter((e) => e.hostIndexable).map((e) => [e.card.hostUsername, e.hostId]));
+    const found = await Promise.all(asked.filter((u) => ids.get(u)).map(async (u) => [u, await nextFor(ids.get(u))]));
+    setPublicCache(res, 120);
+    return res.json({ next: Object.fromEntries(found.filter(([, day]) => day.date)) });
+  } catch (err) {
+    console.error('[explore.getNextAvailable]', err);
+    return res.json({ next: {} });
+  }
+}
+
 // ── POST /api/explore/click ───────────────────────────────────
 // navigator.sendBeacon target when a card is clicked. Fire-and-forget insert.
 async function logClick(req, res) {
@@ -447,7 +494,7 @@ async function getSponsored(req, res) {
 }
 
 module.exports = {
-  listServices, serveStaleOrEmpty, getSuggestions, logClick,
+  listServices, serveStaleOrEmpty, getSuggestions, getNextAvailable, logClick,
   getFeatured, getCategories, getCollections, getSponsored,
   // For the admin search console: the same catalogue guests search, read fresh.
   buildCatalog, loadLists, bustCatalog, liveRanker, controlRows, loadHidden,

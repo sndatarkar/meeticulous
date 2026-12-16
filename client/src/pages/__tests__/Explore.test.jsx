@@ -7,6 +7,7 @@ import { ExploreCardCarousel } from '../../components/guest/ExploreRecommendatio
 import { getExploreServices, getGuestBookings } from '../../services/api';
 import { useAuth } from '../../context/AuthContext';
 import { takeAnswer } from '../../utils/exploreAnswer';
+import { pick } from '../../components/explore/__tests__/filters';
 
 vi.mock('../../services/api', () => ({
   getExploreServices: vi.fn(), getGuestBookings: vi.fn(), logExploreClick: vi.fn(),
@@ -63,7 +64,7 @@ describe('<Explore> start page', () => {
     await vi.waitFor(() => expect(where()).toBe('/explore/services?q=yoga+in+Nagpur&utm_source=ig'));
     fireEvent.click(screen.getByText('Back'));
     expect(where()).toBe('/explore?utm_source=ig');
-    expect(await screen.findByRole('heading', { name: 'Popular picks' })).toBeTruthy();
+    expect(await screen.findByRole('heading', { name: 'Top services' })).toBeTruthy();
   });
 
   it.each([
@@ -128,21 +129,20 @@ describe('<Explore> start page', () => {
 
   it('a filter chosen in the docked bar opens Services; with words, the page that fits is chosen', async () => {
     getExploreServices.mockResolvedValue({ data: { ...reply(cards(8)).data, facets: { professions: [], cities: ['Pune'] } } });
-    const slot = document.body.appendChild(Object.assign(document.createElement('div'), { id: 'explore-navbar-filter' }));
-    const row = document.body.appendChild(document.createElement('div'));
-    row.setAttribute('data-navbar-main-row', '');
+    const row = document.body.appendChild(document.createElement('nav'));
+    row.innerHTML = '<div data-navbar-main-row></div>'; // jsdom places everything at 0, so the bar is docked at once
     try {
       const first = open('/explore?utm_source=ig');
       await screen.findByText('Pick 0');
-      fireEvent.change(await within(slot).findByLabelText('City'), { target: { value: 'Pune' } });
+      pick('City', 'Pune');
       expect(where()).toBe('/explore/services?city=Pune&utm_source=ig');
       first.unmount();
       getExploreServices.mockReturnValue(new Promise(() => {}));
       open('/explore');
-      fireEvent.change(within(slot).getByRole('combobox', { name: 'Search' }), { target: { value: 'seo' } });
-      fireEvent.change(within(slot).getByLabelText('Price'), { target: { value: 'free' } });
+      fireEvent.change(screen.getByRole('combobox', { name: /looking for/ }), { target: { value: 'seo' } });
+      pick('Price', 'Free');
       expect(where()).toBe('/explore?q=seo&price=free');
-    } finally { slot.remove(); row.remove(); }
+    } finally { row.remove(); }
   });
 
   it('links to all services and to hosting', async () => {

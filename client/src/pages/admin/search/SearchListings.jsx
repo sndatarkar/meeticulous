@@ -45,14 +45,14 @@ export default function SearchListings() {
     { key: 'title', label: 'Listing', render: (l) => (
       <div className="min-w-[180px]">
         <Link to={`/admin/search/listings/service/${l.id}`} className="font-semibold adm-t1 hover:underline">{l.title}</Link>
-        <p className="text-[12px] adm-t3">{l.host.name || l.host.username}</p>
+        <p className="text-[12px] adm-t3">{l.host.name || l.host.username}{l.team ? ' · our team' : ''}</p>
       </div>
     ) },
     { key: 'score', label: 'Score', className: 'w-20 tabular-nums', render: (l) => (l.score == null ? '–' : l.score.toFixed(1)) },
     { key: 'state', label: 'State', render: (l) => <StateBadge listing={l} /> },
     ...(manage ? [{ key: 'actions', label: <span className="sr-only">Actions</span>, className: 'text-right whitespace-nowrap', render: (l) => l.state === 'live' && (
       <span className="inline-flex gap-1">
-        <Btn size="sm" variant="ghost" icon="bookmark" aria-label={`Pin ${l.title}`} onClick={() => setDialog({ kind: 'pin', listing: l })}>Pin</Btn>
+        {!l.team && <Btn size="sm" variant="ghost" icon="bookmark" aria-label={`Pin ${l.title}`} onClick={() => setDialog({ kind: 'pin', listing: l })}>Pin</Btn>}
         <Btn size="sm" variant="ghost" icon="ban" aria-label={`Hide ${l.title}`} onClick={() => setDialog({ kind: 'hide', listing: l })}>Hide</Btn>
       </span>
     ) }] : []),

@@ -118,6 +118,8 @@ const cityForms = (c) => [c, ...Object.keys(CITY_ALIASES).filter((a) => CITY_ALI
 const titleCase = (s) => s.replace(/\b[a-z]/g, (ch) => ch.toUpperCase());
 // The one display name for a city, so facets and `applied.city` always agree.
 const cityLabel = (c) => titleCase(canonCity(c));
+// What guests read for a profession slug, also when its label is missing.
+const professionName = (slug, labels) => (slug ? labels.get(slug) || titleCase(norm(slug)) : '');
 
 // Host location is free text ("Nagpur, Maharashtra"); the city is the first part.
 function cityOf(location) {
@@ -354,7 +356,15 @@ const isWhole = (row) => row.whole !== false;
 
 function search(catalog, options = {}, now = Date.now()) {
   const { rows, ...found } = explain(catalog, options, now);
-  return { cards: rows.map((r) => r.card), whole: rows.filter(isWhole).map((r) => r.card.id), ...found };
+  // A pinned card says so: guests see a "Team pick" label.
+  return { cards: rows.map((r) => (r.pinned ? { ...r.card, teamPick: true } : r.card)), whole: rows.filter(isWhole).map((r) => r.card.id), ...found };
+}
+
+// A host's rating is that of all their reviews, so a service with one review weighs one.
+function ratingOf(entries) {
+  const reviews = entries.reduce((n, e) => n + (e.card.reviewCount || 0), 0);
+  const sum = entries.reduce((n, e) => n + (e.card.avgRating || 0) * (e.card.reviewCount || 0), 0);
+  return { reviewCount: reviews, avgRating: reviews ? Math.round((sum / reviews) * 10) / 10 : null };
 }
 
 // Hosts come from the services list: a host ranks by their best matching service.
@@ -375,6 +385,8 @@ function searchHosts(catalog, options = {}) {
       city: entry.city ? cityLabel(entry.city) : '',
       serviceCount: own.length,
       fromPrice: rupees.length ? Math.min(...rupees) : null,
+      ...ratingOf(own),
+      ...entry.hostFacts,
       url: `/${hostUsername}`,
     });
   }
@@ -415,4 +427,4 @@ function suggestGood(catalog, q, type, { ranker, everything } = {}) {
   return [{ type: name.toLowerCase(), title: card.title, subtitle: `${name} by ${card.hostName || card.hostUsername}`, url: card.url }];
 }
 
-module.exports = { search, searchHosts, explain, pinKey, suggest, suggestGood, parseQuery, diversify, facetsOf, typeWordOf, trimStopwords, wordsOf, norm, cityOf, MAX_RESULTS };
+module.exports = { search, searchHosts, explain, pinKey, suggest, suggestGood, parseQuery, diversify, facetsOf, typeWordOf, trimStopwords, wordsOf, professionName, norm, cityOf, MAX_RESULTS };

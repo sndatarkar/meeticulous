@@ -6,6 +6,8 @@
  *     { id, slug, title, description, price, currency, coverImage, hostName,
  *       hostUsername, hostAvatar, avgRating, reviewCount,
  *       url }
+ *     teamPick: our team placed it here by hand, so the card says so (a legal promise
+ *     on the ranking page; never remove the label).
  *     Courses add lessonCount and comparePrice; products add kindLabel.
  *   type    — 'services' (default) | 'courses' | 'products'
  *   rank    — 1-based position in the current result set (for click analytics).
@@ -15,29 +17,30 @@
  */
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Star, BadgeCheck, ArrowRight } from 'lucide-react';
+import { Star, BadgeCheck } from 'lucide-react';
 import { logExploreClick } from '../../services/api';
 import { HostAvatar } from '../common/HostAvatar';
 import { TYPES } from '../../config/exploreTypes';
+import CardAction from './CardAction';
 
 export default function ServiceCard({ service, type = 'services', rank, preview = false }) {
   const {
     id, slug, title = '', description = '', price, currency = 'INR', coverImage,
     hostName = 'Host', hostUsername = '#', hostAvatar,
     avgRating, reviewCount = 0,
-    url, categoryLabel, category, lessonCount, comparePrice, kindLabel,
+    url, profession, lessonCount, comparePrice, kindLabel, teamPick,
   } = service || {};
 
   const [failedCover, setFailedCover] = useState(null);
   const to        = url || (hostUsername && slug ? `/${hostUsername}/${slug}` : '#');
   const isFree    = !(price > 0);
   const priceText = isFree ? 'Free' : Number(price).toLocaleString('en-IN');
-  // Slugs drop the colon of "1:1 …" ("11-mentorship").
-  const categoryText = {
-    services: categoryLabel || category?.replace(/^11[-_]/, '1:1 ').replace(/[-_]/g, ' '),
+  // What it is, on the cover. The line under the name belongs to the host.
+  const detail = {
     courses: lessonCount > 0 ? `${lessonCount} lesson${lessonCount === 1 ? '' : 's'}` : '',
     products: kindLabel,
   }[type];
+  const { action, free } = TYPES[type];
 
   const Card = preview ? 'article' : Link;
   const linkProps = preview ? {} : { to, onClick: type === 'services' ? () => logExploreClick({ serviceId: id, rank }) : undefined };
@@ -70,6 +73,9 @@ export default function ServiceCard({ service, type = 'services', rank, preview 
               </>
             )}
           </span>
+          {detail && (
+            <span className="rounded-full bg-[var(--bg-surface)] px-[var(--space-4)] py-[var(--space-2)] text-[length:var(--text-body-s)] font-medium [box-shadow:var(--shadow-sm)]">{detail}</span>
+          )}
           {reviewCount > 0 && (
             <span className="inline-flex items-center gap-[var(--space-2)] rounded-full bg-[var(--bg-surface)] px-[var(--space-4)] py-[var(--space-2)] text-[length:var(--text-body-s)] font-semibold [box-shadow:var(--shadow-sm)]">
               <Star size={13} className="fill-current text-[var(--fg-1)]" aria-hidden="true" />
@@ -78,7 +84,11 @@ export default function ServiceCard({ service, type = 'services', rank, preview 
             </span>
           )}
         </div>
-
+        {teamPick && (
+          <span className="absolute bottom-[var(--space-4)] left-[var(--space-4)] rounded-full bg-[var(--bg-surface)] px-[var(--space-4)] py-[var(--space-2)] text-[length:var(--text-body-s)] font-semibold text-[var(--fg-brand)] [box-shadow:var(--shadow-sm)]">
+            Team pick
+          </span>
+        )}
       </div>
 
       <div className="flex flex-1 flex-col gap-[var(--space-4)] pt-[var(--space-7)]">
@@ -90,27 +100,19 @@ export default function ServiceCard({ service, type = 'services', rank, preview 
             className="m-0 line-clamp-1 min-h-[calc(var(--text-body-s)*var(--lh-h4))] text-[length:var(--text-body-s)] leading-[var(--lh-h4)] text-[var(--fg-2)]">{description}</p>
         </div>
 
-        <div className="mt-auto flex items-center justify-between gap-[var(--space-3)] pt-[var(--space-4)] [&:has([data-schedule-action]:hover)_[data-host-details]]:opacity-0 group-focus-visible:[&_[data-host-details]]:opacity-0">
+        <div className="mt-auto flex items-center justify-between gap-[var(--space-3)] pt-[var(--space-4)]">
           <div className="flex min-w-0 flex-1 items-center gap-[var(--space-3)]">
             <HostAvatar src={hostAvatar} name={hostName} size={36} decorative />
-            <div data-host-details className="min-w-0 flex-1">
+            <div className="min-w-0 flex-1">
               <span className="flex min-w-0 items-center gap-[var(--space-2)] text-[length:var(--text-body-s)] font-semibold leading-[var(--lh-h4)]">
                 <span className="min-w-0 truncate">{hostName}</span>
                 <BadgeCheck size={14} className="shrink-0 text-[var(--fg-brand)]" role="img"
                   aria-label={preview ? 'Sample verification badge' : 'Verified host'} />
               </span>
-              {categoryText && <span className="block truncate text-[length:var(--text-overline)] uppercase leading-[var(--lh-caption)] tracking-[var(--ls-overline)] text-[var(--fg-2)]">{categoryText}</span>}
+              {profession && <span className="block truncate text-[length:var(--text-caption)] leading-[var(--lh-caption)] text-[var(--fg-2)]">{profession}</span>}
             </div>
           </div>
-          <span data-schedule-action aria-disabled={preview || undefined}
-            className="group/book inline-flex h-[var(--space-9)] shrink-0 items-center rounded-full bg-[var(--action-primary)] px-[var(--space-4)] text-[length:var(--text-body-s)] font-semibold text-[var(--fg-on-brand)] transition-colors hover:bg-[var(--action-primary-hover)]">
-            <span className="grid grid-cols-[0fr] transition-[grid-template-columns] duration-[var(--dur-slow)] ease-[var(--ease-out)] group-hover/book:grid-cols-[1fr] group-focus-visible:grid-cols-[1fr]">
-              <span className="min-w-0 overflow-hidden whitespace-nowrap">
-                <span className="pr-[var(--space-3)]">{TYPES[type].action}</span>
-              </span>
-            </span>
-            <ArrowRight size={16} aria-hidden="true" className="shrink-0" />
-          </span>
+          <CardAction disabled={preview}>{isFree && free ? free : action}</CardAction>
         </div>
       </div>
     </Card>

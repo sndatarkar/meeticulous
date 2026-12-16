@@ -8,8 +8,8 @@ const { supabaseAdmin } = require('../config/supabase');
 const { readySellers } = require('./payoutEligibility');
 const { loadHidden } = require('./searchControls');
 const { loadTrustInputs } = require('./exploreTrustInputs');
-const { norm } = require('../lib/exploreSearch');
 const { trustOf } = require('../lib/exploreTrust');
+const { norm, professionName } = require('../lib/exploreSearch');
 const { PRODUCT_KINDS } = require('../lib/exploreTypes');
 
 const CAP = 2000; // same ceiling as the services list
@@ -46,6 +46,7 @@ function toEntry(table, row, profLabel, facts) {
     hostUsername: host.username,
     hostAvatar: host.profile_image || null,
     category: prof,
+    profession: professionName(prof, profLabel),
     url: `/${host.username}/${table}/${row.slug}`,
   };
   if (table === 'courses') {

@@ -15,16 +15,15 @@ const setup = path => render(<MemoryRouter initialEntries={[path]}><Navbar /></M
 beforeEach(() => { auth.user = null; });
 
 describe('top bar on Explore', () => {
-  it.each(['/explore', '/explore/', '/explore/services'])('%s has the docked-search slots and no search icon', path => {
+  it.each(['/explore', '/explore/', '/explore/services'])('%s has the docked-search slot and no search icon', path => {
     const { container } = setup(path);
-    expect(container.querySelector('#explore-navbar-filter')).toBeTruthy();
     expect(container.querySelector('#explore-navbar-filter-trigger')).toBeTruthy();
     expect(screen.queryByRole('link', { name: 'Search creators' })).toBeNull();
   });
 
   it.each(['/explorers', '/pricing'])('%s keeps the normal bar, whose search icon opens Explore', path => {
     const { container } = setup(path);
-    expect(container.querySelector('#explore-navbar-filter')).toBeNull();
+    expect(container.querySelector('#explore-navbar-filter-trigger')).toBeNull();
     expect(screen.getByRole('link', { name: 'Search creators' }).getAttribute('href')).toBe('/explore');
   });
 

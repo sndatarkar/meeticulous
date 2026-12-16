@@ -33,7 +33,7 @@ export default function SearchListingDetail() {
             {listing.url && <a href={listing.url} target="_blank" rel="noreferrer" className="text-sm adm-t2 underline px-2">Open page</a>}
             {canManageSearch() && listing.state === 'live' && (
               <>
-                <Btn size="sm" variant="outline" icon="bookmark" onClick={() => setDialog('pin')}>Pin</Btn>
+                {!listing.team && <Btn size="sm" variant="outline" icon="bookmark" onClick={() => setDialog('pin')}>Pin</Btn>}
                 <Btn size="sm" variant="danger" icon="ban" onClick={() => setDialog('hide')}>Hide</Btn>
               </>
             )}
@@ -45,6 +45,7 @@ export default function SearchListingDetail() {
         <StatCard compact label="Place when browsing" value={listing.place ?? 'Not shown'} />
         <StatCard compact label="State" value={<StateBadge listing={listing} />} />
       </div>
+      {listing.team && <p className="text-[13px] adm-t2 mb-6">This listing belongs to our own team, so it cannot be a team pick.</p>}
       {listing.hidden && <p className="text-[13px] adm-t2 mb-6">Hidden because: {listing.hidden.reason}</p>}
       {listing.pins.length > 0 && <p className="text-[13px] adm-t2 mb-6">{listing.pins.map((p) => `${pinLabel(p)}, until ${fmtDate(p.ends_at)}`).join('. ')}</p>}
 
