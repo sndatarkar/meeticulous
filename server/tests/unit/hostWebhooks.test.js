@@ -97,6 +97,8 @@ describe('buildPayload and sign', () => {
     ['9876543210', '+919876543210'], ['+919876543210', '+919876543210'], ['919876543210', '+919876543210'],
     ['09876543210', '+919876543210'], ['+91 98765 43210', '+919876543210'], [' 98765-43210 ', '+919876543210'],
     ['+1 415 555 0100', '+1 415 555 0100'], ['  ', null], [null, null],
+    ['+65 9123 4567', '+65 9123 4567'], ['+64 21 123 456', '+64 21 123 456'], ['006591234567', '006591234567'],
+    ['0091 98765 43210', '+919876543210'],
   ])('guest phone %p is sent as %p', (stored, sent) => {
     const p = hw.buildPayload({ id: 'd', type: 'booking.confirmed', createdAt: 'T', timezone: 'Asia/Kolkata', booking: { ...bookingRow, guest_phone: stored } });
     expect(p.data.guest.phone).toBe(sent);

@@ -42,7 +42,10 @@ async function webhookLimit(hostId) {
 function guestPhone(stored) {
   const raw = String(stored || '').trim();
   if (!raw) return null;
-  const n = normalizeIndianMobile(raw);
+  // An international prefix (+ or 00) with a country code other than 91 is a foreign number: leave it.
+  const intl = /^(?:\+|00)/.test(raw) ? raw.replace(/^(?:\+|00)/, '').replace(/\D/g, '') : null;
+  if (intl && !intl.startsWith('91')) return raw;
+  const n = normalizeIndianMobile(intl || raw);
   return /^[6-9]\d{9}$/.test(n) ? `+91${n}` : raw;
 }
 
