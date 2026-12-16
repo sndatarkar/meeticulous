@@ -1,6 +1,6 @@
 # Search console: control, measure and weight search from super admin
 
-**Status:** PLAN, waiting for the founder's approval. Nothing here is built.
+**Status:** APPROVED by the founder, 2026-12-16. Step 1 is built on `feat/search-console`. Steps 2 to 4 are not started.
 **Date:** 2026-12-16
 **Builds on:** [Explore hub spec](2026-12-16-explore-hub-design.md) (PR #727) and the research report
 [Search ranking for Meeticulous](https://claude.ai/artifact/S4473pPncqEGbX4CjGkkyg)

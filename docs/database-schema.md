@@ -771,6 +771,9 @@ Items previously listed here as pending are now live:
   written "Key takeaways"). Service role only. Without it the blog page hides comments and reactions and
   posts load without a summary. Rollback in file header.
 
+- **v3.260** (`v3.260_search_controls.sql`) — **APPLIED 2026-12-16** on the Meeticulous DB (founder-requested) and verified: both tables empty, RLS on, no anon/authenticated access, pin clashes refused. Adds `search_hidden` (a service, or a host and all their listings, kept
+  out of search, with a reason) and `search_pins` (a service held at place 1 to 3 for one search or for browsing, always with an end date;
+  two EXCLUDE constraints stop clashes). Service role only. Undo: drop both tables.
 - **v3.259** (`v3.259_service_score_visible_reviews.sql`) — **APPLIED 2026-12-16** on the Meeticulous DB (founder-requested) and verified: 37 services rescored, 0 still count a hidden review, grants unchanged. Replaces `compute_service_score` so the Explore
   quality score counts only `visible`, `guest_to_host` reviews, then recomputes every score. Before it, 15 hidden demo reviews and 4
   host-written reviews raised 8 of the 22 searchable services. No code depends on it. Undo: re-run the v3.72 function and recompute.
