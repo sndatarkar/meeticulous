@@ -69,8 +69,8 @@ Never tracked: `/admin*`, auth + OTP, payment verification, request/response bod
 
 1. **Host activation**: `user_registered` → `catalog_item_created` → `availability_saved`
    → `profile_link_shared` → `host_first_booking`.
-2. **Pro conversion**: `upgrade_prompt_viewed` → `upgrade_started` → `subscription_purchased`
-   (break down by `trigger`).
+2. **Pro conversion**: `upgrade_prompt_viewed` → `upgrade_cta_clicked` → `upgrade_started` → `subscription_purchased`
+   (break down by `trigger` and device; `placement` on the click says card or pinned bar).
 3. **Guest booking**: `service_viewed` → `booking_started` → `booking_slot_picked`
    → `checkout_started` → `booking_paid`.
 4. **Friction**: `app_action_failed` by `route` × `status`, weekly.

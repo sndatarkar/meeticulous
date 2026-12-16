@@ -25,4 +25,19 @@ describe('BadgeShowcase', () => {
     expect(await screen.findByText('Shubham')).toBeTruthy();
     expect(getVendorBadges).toHaveBeenCalledWith('sndatarkar');
   });
+
+  it('labels team badges Meeticulous Team, never the old BAS name', async () => {
+    getVendorBadges.mockResolvedValue({
+      data: { vendor: { name: 'Shubham', username: 'sndatarkar' }, total: 1, badges: [{ id: 'b1', name: 'Rising Star', image_url: '', is_bas_team: true }] },
+    });
+    render(
+      <MemoryRouter initialEntries={['/sndatarkar/badges']}>
+        <Routes>
+          <Route path="/:profileSlug/badges" element={<BadgeShowcase />} />
+        </Routes>
+      </MemoryRouter>
+    );
+    expect(await screen.findByText('Meeticulous Team')).toBeTruthy();
+    expect(screen.queryByText(/\bBAS\b/)).toBeNull();
+  });
 });

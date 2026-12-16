@@ -28,10 +28,10 @@ const Cell = ({ value }) => {
 export default function PlanComparison({ columns = PLAN_COLUMNS, matrix = PLAN_MATRIX }) {
   return (
     <div className="overflow-x-auto">
-      <table className="w-full min-w-[520px] border-collapse text-left">
+      <table className="w-full table-fixed border-collapse sm:min-w-[520px] sm:table-auto text-left">
         <thead>
           <tr className="border-b border-maroon/15">
-            <th className="py-2.5 pl-3 pr-4 text-sm font-semibold text-ink/50">Compare plans</th>
+            <th className="w-[44%] py-2.5 pl-3 pr-2 text-sm font-semibold text-ink/50 sm:w-auto sm:pr-4">Compare plans</th>
             {columns.map((c) => (
               <th key={c.key} className="px-3 py-2.5 text-center text-sm font-bold text-ink">
                 {c.name}
@@ -52,9 +52,9 @@ export default function PlanComparison({ columns = PLAN_COLUMNS, matrix = PLAN_M
               </tr>
               {section.rows.map((row) => (
                 <tr key={`${section.group}-${row.label}`} className="border-b border-maroon/10">
-                  <td className="py-2.5 pl-3 pr-4 text-sm text-ink/70">{row.label}</td>
+                  <td className="py-2.5 pl-3 pr-2 text-sm text-ink/70 sm:pr-4">{row.label}</td>
                   {columns.map((c) => (
-                    <td key={c.key} className="px-3 py-2.5 text-center"><Cell value={row[c.key]} /></td>
+                    <td key={c.key} className="px-1.5 py-2.5 text-center sm:px-3"><Cell value={row[c.key]} /></td>
                   ))}
                 </tr>
               ))}
