@@ -225,6 +225,22 @@ describe('private/reserved IPs are never banned (shared-edge-IP lockout guard)',
     expect(m.isPrivateOrReservedIp('203.0.113.1')).toBe(false);
     expect(m.isPrivateOrReservedIp('10.1.2.3')).toBe(true);
   });
+
+  test.each([
+    '0.0.0.0', '100.64.0.1', '127.8.8.8', '169.254.169.254', '172.31.255.255', '192.0.0.1', '198.19.0.1', '224.0.0.1', '255.255.255.255',
+    '::', '::1', '0:0:0:0:0:0:0:1', '::127.0.0.1', '::ffff:7f00:1', '::FFFF:169.254.169.254', '0:0:0:0:0:ffff:0a00:0001',
+    'fc00::1', 'fdff::1', 'fe80::1%eth0', 'febf::1', 'fec0::1', 'ff02::1',
+    '64:ff9b::a9fe:a9fe', '64:ff9b:1::1', '2002:7f00:1::', '2002:c0a8:101::1',
+  ])('%s is private or reserved', (ip) => {
+    expect(loadFresh().isPrivateOrReservedIp(ip)).toBe(true);
+  });
+
+  test.each([
+    '8.8.8.8', '100.63.255.255', '100.128.0.1', '172.15.0.1', '172.32.0.1', '192.0.1.1', '198.20.0.1', '223.255.255.255',
+    '2606:4700::1111', '::ffff:8.8.8.8', '::ffff:808:808', '64:ff9b::808:808', '2002:808:808::1', '', null, 'unknown', 'example.com',
+  ])('%s is not', (ip) => {
+    expect(loadFresh().isPrivateOrReservedIp(ip)).toBe(false);
+  });
 });
 
 describe('refresh()', () => {
