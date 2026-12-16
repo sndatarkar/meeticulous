@@ -39,7 +39,6 @@
   "/embed/:profileSlug/:serviceSlug": "2026-12-15",
   "/enterprise": "2026-12-09",
   "/explore": "2026-12-16",
-  "/explore/services": "2026-12-16",
   "/features/analytics": "2026-12-09",
   "/features/availability": "2026-12-09",
   "/features/booking-pages": "2026-12-09",
