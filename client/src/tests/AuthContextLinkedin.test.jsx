@@ -14,6 +14,7 @@ const h = vi.hoisted(() => {
     authListeners: [],
     signOut: vi.fn(async () => { calls.push('signOut'); return { error: null }; }),
     signInWithOAuth: vi.fn(async () => { calls.push('oauth'); return { data: {}, error: null }; }),
+    linkIdentity: vi.fn(async () => { calls.push('link'); return { data: {}, error: null }; }),
   };
 });
 
@@ -32,6 +33,7 @@ vi.mock('../services/supabaseClient', () => ({
       getSession: vi.fn(async () => ({ data: { session: h.session.current } })),
       signOut: h.signOut,
       signInWithOAuth: h.signInWithOAuth,
+      linkIdentity: h.linkIdentity,
     },
   }),
 }));
@@ -39,11 +41,12 @@ vi.mock('../services/supabaseClient', () => ({
 import { AuthProvider, useAuth } from '../context/AuthContext';
 
 function Probe() {
-  const { startLinkedinHostAuth } = useAuth();
+  const { startLinkedinHostAuth, connectLinkedin } = useAuth();
   return (
     <div>
       <button onClick={() => startLinkedinHostAuth('signup')}>signup</button>
       <button onClick={() => startLinkedinHostAuth('login')}>login</button>
+      <button onClick={() => connectLinkedin('/dashboard/grow/badges/linkedin-verified').catch(() => {})}>connect</button>
     </div>
   );
 }
@@ -95,6 +98,24 @@ test('existing Supabase-only session is logged out before redirecting', async ()
   h.session.current = { access_token: 'sb' };
   await click('login');
   expect(h.calls).toEqual(['signOut', 'oauth']);
+});
+
+test('connect: links LinkedIn to the signed-in host without logging them out', async () => {
+  localStorage.setItem('user', JSON.stringify({ id: 'g1', token: 'tok', refresh_token: 'ref' }));
+  await click('connect');
+  expect(h.calls).toEqual(['link']);
+  expect(h.linkIdentity).toHaveBeenCalledWith({
+    provider: 'linkedin_oidc',
+    options: { redirectTo: `${window.location.origin}/auth/linkedin/done` },
+  });
+  expect(JSON.parse(sessionStorage.getItem('li_host_auth'))).toEqual({ link: true, back: '/dashboard/grow/badges/linkedin-verified' });
+  expect(JSON.parse(localStorage.getItem('user'))).toMatchObject({ id: 'g1', token: 'tok' });
+});
+
+test('connect: a start failure clears the stash', async () => {
+  h.linkIdentity.mockResolvedValueOnce({ data: null, error: new Error('nope') });
+  await click('connect');
+  expect(sessionStorage.getItem('li_host_auth')).toBeNull();
 });
 
 // No stored user at boot (the /auth/linkedin/done or /auth/google/done tab): once a

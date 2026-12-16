@@ -113,7 +113,7 @@ const BadgeShowcase = () => {
                   ? <img src={b.image_url} alt={`${b.name} badge`} className="w-14 h-14 mx-auto mb-3 object-contain" />
                   : <div className="w-14 h-14 mx-auto mb-3 rounded-full bg-gradient-to-br from-orange-100 to-amber-100 flex items-center justify-center text-xl font-extrabold text-maroon">{b.name[0]}</div>}
                 <p className="text-xs sm:text-sm font-bold text-gray-800 text-center leading-tight">{b.name}</p>
-                {b.is_bas_team && <p className="text-[9px] text-center font-bold text-maroon mt-1 uppercase tracking-wider">BAS Team</p>}
+                {b.is_bas_team && <p className="text-[9px] text-center font-bold text-maroon mt-1 uppercase tracking-wider">Meeticulous Team</p>}
               </button>
             ))}
           </div>
@@ -136,7 +136,7 @@ const BadgeShowcase = () => {
               ? <img src={modal.image_url} alt={`${modal.name} badge`} className="w-24 h-24 object-contain mb-4" />
               : <div className="w-24 h-24 rounded-full bg-gradient-to-br from-orange-100 to-amber-100 flex items-center justify-center text-4xl font-extrabold text-maroon mb-4">{modal.name[0]}</div>}
             <h2 className="text-xl font-extrabold text-gray-900">{modal.name}</h2>
-            {modal.is_bas_team && <p className="text-[10px] font-bold text-maroon uppercase tracking-widest mt-1">BAS Team Endorsement</p>}
+            {modal.is_bas_team && <p className="text-[10px] font-bold text-maroon uppercase tracking-widest mt-1">Meeticulous Team Endorsement</p>}
             {modalLoading ? (
               <div className="mt-3"><SlotPulse size={28} label="Loading badge" /></div>
             ) : (
