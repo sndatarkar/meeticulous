@@ -14,6 +14,7 @@
 
 const { supabaseAdmin } = require('../config/supabase');
 const sendEmail = require('../utils/sendEmail');
+const { renderDirect } = require('./email/directEmails');
 const { buildIcs } = require('../utils/icsInvite');
 const { sendBookingConfirmation } = require('./bookingConfirmation');
 const manageBookingToken = require('../utils/manageBookingToken');
@@ -91,11 +92,10 @@ async function runAction(action, identity) {
     if (!info.email) return { ok: false, message: `I found ${info.label}, but there's no email on it to send the secure link to. Want me to bring in a teammate?` };
     await sendEmail({
       to: info.email,
-      subject: `Manage your booking — ${info.booking.service_title}`,
-      html: `<p>Hi ${info.booking.guest_name || 'there'},</p>
-             <p>Here's your secure link to manage <b>${info.label}</b> — you can cancel in one tap, and you'll see the exact refund before you confirm:</p>
-             <p><a href="${info.link}" style="color:#960D32;font-weight:600">Manage / cancel your booking →</a></p>
-             <p style="color:#888;font-size:12px">Cancelling now would get you ${info.tierText}. Meeticulous</p>`,
+      ...await renderDirect('BOOKING_MANAGE_LINK', {
+        guest_name: info.booking.guest_name || 'there', service_name: info.booking.service_title,
+        booking_label: info.label, link: info.link, refund_text: info.tierText,
+      }),
     });
     return { ok: true, message: `Done — I've emailed your secure cancel link to ${info.email}. Open it to cancel in one tap; you'll see the exact refund first (cancelling now would get you ${info.tierText}).` };
   }
@@ -121,10 +121,7 @@ async function runAction(action, identity) {
     const url = `${base}/api/invoices/${inv.id}?token=${encodeURIComponent(inv.access_token)}`;
     await sendEmail({
       to: b.guest_email,
-      subject: `Your invoice ${inv.invoice_number || ''} — Meeticulous`.trim(),
-      html: `<p>Hi ${b.guest_name || 'there'},</p><p>Here's your invoice for <b>${label}</b>:</p>
-             <p><a href="${url}" style="color:#960D32;font-weight:600">View / download your invoice →</a></p>
-             <p style="color:#888;font-size:12px">Meeticulous</p>`,
+      ...await renderDirect('BOOKING_INVOICE', { guest_name: b.guest_name || 'there', booking_label: label, invoice_number: inv.invoice_number || '', link: url }),
     });
     return { ok: true, message: `Sent — your invoice for ${label} is on its way to ${b.guest_email}.` };
   }
@@ -138,8 +135,7 @@ async function runAction(action, identity) {
     if (!ics) return { ok: false, message: `I found ${label}, but its time isn't set yet, so I can't build a calendar invite. A teammate can help — want a human?` };
     await sendEmail({
       to: b.guest_email,
-      subject: `Calendar invite — ${b.service_title}`,
-      html: `<p>Hi ${b.guest_name || 'there'},</p><p>Add <b>${label}</b> to your calendar — the invite is attached (open it in Apple/Google/Outlook Calendar).</p><p style="color:#888;font-size:12px">Meeticulous</p>`,
+      ...await renderDirect('BOOKING_CALENDAR', { guest_name: b.guest_name || 'there', service_name: b.service_title, booking_label: label }),
       attachments: [{ filename: 'booking.ics', content: Buffer.from(ics, 'utf8').toString('base64') }],
     });
     return { ok: true, message: `Sent — a calendar invite for ${label} is in your inbox (${b.guest_email}). Open the attachment to add it.` };

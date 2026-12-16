@@ -18,23 +18,20 @@
  * email_reason:   legal copy rendered at the bottom of the footer.
  */
 
-const { themeForCategory } = require('../services/email/emailThemes');
 const C = require('../services/email/emailComponents');
 const { color: T, font: F, radius: R } = require('../services/email/emailTokens.generated');
 
 // Prose helpers on the Loop & Slot tokens (2026-12). Spacing runs top-down: every block
 // owns its top margin, so helpers and components stack without double gaps. The header
 // sign is the only status label, so bodies carry no eyebrow repeating it.
-const lead    = (t) => `<p class="mt-fg1" style="margin:16px 0 0;font:400 16px/1.6 ${F.body};color:${T.fg1};">${t}</p>`;
-const h       = (t) => `<h1 class="mt-h mt-h1" style="margin:0;font-family:${F.display};font-weight:800;font-size:32px;line-height:1.1;letter-spacing:-0.03em;color:${T.fgBrand};">${t}</h1>`;
-const note    = (t) => `<p class="mt-fg2" style="margin:20px 0 0;font:400 13px/1.6 ${F.body};color:${T.fg2};">${t}</p>`;
 // Fee disclosure under every Pro price claim (canonical-pricing brief, 2026-12-08).
 const UPGRADE_DISCLOSURE = "Payment gateway charges and TDS/TCS apply on both plans and show separately on every payout. Your guests' ₹10 Platform Fee (GST included, appointments of ₹300 or more) is the same on both plans.";
-const mutedLink = `color:${T.fg2};`;
 
 // ── New design families (2026-12) ─────────────────────────────────────────────
 const D = require('../services/email/p0/components');
 const { design } = require('../services/email/emailShells');
+const G = require('../services/email/community/components');
+const { renderMascotSvg } = require('../services/email/p0/mascots');
 const ADD_TO_CALENDAR = { label: 'Add to Google Calendar', key: 'calendar_url' };
 // The booking card on live placeholders: join link, place and length appear only when known.
 const bookingCard = ({ role, name, status = 'confirmed' }) => D.EmailBookingCard({
@@ -54,6 +51,9 @@ const small = (text) => D.EmailParagraph(text, { muted: true, size: 13 });
 const weekRow = (earned) => D.EmailMetricRow({ items: [
   earned, { label: 'Booked', value: '{{bookings_count}}', sub: 'This week' }, { label: 'Coming up', value: '{{upcoming_count}}', sub: 'Next 7 days' },
 ] });
+const FOUNDER = C.signOff('Shubham', 'Founder, Meeticulous');
+// Community family: wordmark + room tag on the left, pill on the right.
+const community = (opts) => design({ family: 'community', ...opts });
 const GST_INVOICE = { label: 'View GST invoice', key: 'invoice_url' }; // no invoice_url → no button
 const planReceipt = (statusLabel) => D.EmailPaymentSummary({
   amount: '{{amount_charged}}', status: 'paid', statusLabel, rows: [['Plan', '{{plan_name}}'], ['Next renewal', '{{expiry_date}}']],
@@ -1029,58 +1029,51 @@ const TEMPLATES = [
 
   // ── Community (reply / mention / removal) ────────────────────────────────────
 
-  (() => { const t = themeForCategory('Community Update'); return {
+  {
     event_key: 'COMMUNITY_REPLY', audience: 'all', category: 'Community', sender_key: 'community',
     name: 'Community Reply', subject: '{{actor_name}} replied to your {{target_label}}',
     preview_text: '{{actor_name}} replied in the Meeticulous community.',
     email_category: 'Community Update',
-    email_reason: 'You are receiving this email because someone replied to you in the Meeticulous community. To stop these emails, use the unsubscribe link in this email.',
+    email_reason: 'You received this because someone replied to you in the Meeticulous community.',
     html_content:
-      h('{{actor_name}} replied to your {{target_label}}') +
-      lead('Hi {{first_name}}, here is what they said:') +
-      C.infoCard(t, [['Reply', '{{excerpt}}']]) +
-      lead('Join the conversation whenever you are ready.'),
+      community({ word: 'Circle', pill: 'New reply', icon: 'message-circle' }) + hero('{{actor_name}} replied to your {{target_label}}', 'Hi {{first_name}}, here is what they said.') +
+      G.CommunityQuote({ name: '{{actor_name}}', initials: '{{actor_initials}}', body: '{{excerpt}}', context: '{{thread_title}}', contextKey: 'thread_title' }),
     cta_label: 'View the reply', cta_url: '{{community_url}}',
-  }; })(),
+  },
 
-  (() => { const t = themeForCategory('Community Update'); return {
+  {
     event_key: 'COMMUNITY_MENTION', audience: 'all', category: 'Community', sender_key: 'community',
     name: 'Community Mention', subject: '{{actor_name}} mentioned you',
     preview_text: '{{actor_name}} mentioned you in the Meeticulous community.',
     email_category: 'Community Update',
-    email_reason: 'You are receiving this email because someone mentioned you in the Meeticulous community. To stop these emails, use the unsubscribe link in this email.',
+    email_reason: 'You received this because someone mentioned you in the Meeticulous community.',
     html_content:
-      h('{{actor_name}} mentioned you') +
-      lead('Hi {{first_name}}, you were mentioned in the community:') +
-      C.infoCard(t, [['Message', '{{excerpt}}']]),
+      community({ word: 'Gang', pill: 'Mention', icon: 'message-circle' }) + hero('{{actor_name}} mentioned you', 'Hi {{first_name}}, you came up in the community.') +
+      G.CommunityQuote({ name: '{{actor_name}}', initials: '{{actor_initials}}', body: '{{excerpt}}', context: '{{thread_title}}', contextKey: 'thread_title' }),
     cta_label: 'See the mention', cta_url: '{{community_url}}',
-  }; })(),
+  },
 
-  (() => { const t = themeForCategory('Community Update'); return {
+  {
     event_key: 'COMMUNITY_ANSWER_ACCEPTED', audience: 'all', category: 'Community', sender_key: 'community',
-    name: 'Community Answer Accepted', subject: 'Your answer was accepted — {{asker_name}}\'s question',
-    preview_text: '{{asker_name}} picked your answer in the Meeticulous community.',
+    name: 'Community Answer Accepted', subject: '{{asker_name}} picked your answer',
+    preview_text: 'Your answer was accepted in the Meeticulous community.',
     email_category: 'Community Update',
-    email_reason: 'You are receiving this email because the author of a question in the Meeticulous community accepted your answer. To stop these emails, use the unsubscribe link in this email.',
+    email_reason: 'You received this because your answer was accepted in the Meeticulous community.',
     html_content:
-      h('{{asker_name}} picked your answer') +
-      lead('Hi {{first_name}}, your answer was accepted on this question:') +
-      C.infoCard(t, [['Question', '{{question_excerpt}}'], ['Your answer', '{{answer_excerpt}}']]) +
-      lead('That is the whole point of this space — a real person got unstuck because you knew the thing. Thank you.') +
-      note('Prefer not to get these emails? <a href="{{website_url}}/unsubscribe?u={{unsubscribe_token}}" style="' + mutedLink + '">Unsubscribe</a>.'),
+      community({ word: 'Room', pill: 'Accepted', icon: 'badge-check', tone: 'success' }) + hero('{{asker_name}} picked your answer', 'Hi {{first_name}}, a real person got unstuck because you knew the thing. Thank you.') +
+      G.CommunityAnswer({ question: '{{question_excerpt}}', answer: '{{answer_excerpt}}' }),
     cta_label: 'Open the thread', cta_url: '{{community_url}}',
-  }; })(),
+  },
 
   {
     event_key: 'COMMUNITY_CONTENT_REMOVED', audience: 'all', category: 'Community', sender_key: 'community',
     name: 'Community Content Removed', subject: 'Your community {{target_label}} was removed',
     preview_text: 'A moderator removed your community {{target_label}}.',
     email_category: 'Community Update',
-    email_reason: 'You are receiving this email because a moderator removed your content from the Meeticulous community.',
+    email_reason: 'You received this email because a moderator removed your content from the Meeticulous community.',
     html_content:
-      h('Your {{target_label}} was removed') +
-      lead('Hi {{first_name}}, a moderator removed your {{target_label}} because it did not follow our community guidelines.') +
-      lead('If you think this was a mistake, reply to this email and we will take another look.'),
+      community({ word: 'Circle', pill: 'Guidelines', icon: 'shield-check', tone: 'warning', moderation: true }) + hero('We removed your {{target_label}}', 'Hi {{first_name}}, a moderator removed your {{target_label}} because it did not follow our community guidelines.') +
+      D.EmailNotice({ title: 'Think this was a mistake?', body: 'Reply to this email and we will take another look.' }),
     cta_label: 'Read the guidelines', cta_url: '{{community_url}}',
   },
 
@@ -1088,97 +1081,91 @@ const TEMPLATES = [
   // Placeholder copy — final copy to be edited in the admin editor (templateSync
   // keeps admin edits per v3.187). All share sender_key 'community' (v3.201).
 
-  (() => { const t = themeForCategory('Community Update'); return {
+  {
     event_key: 'COMMUNITY_WELCOME', audience: 'all', category: 'Community', sender_key: 'community',
     name: 'Community — Welcome', subject: 'You are in, {{first_name}}. Here is where to start.',
     preview_text: 'Three places to go first. Everything else can wait.',
     email_category: 'Community Update',
-    email_reason: 'You are receiving this email because you joined the Meeticulous community. To stop these emails, use the unsubscribe link in this email.',
+    email_reason: 'You received this because you joined the Meeticulous community.',
     html_content:
-      h('You are in.') +
-      lead('Hi {{first_name}} — welcome to the Meeticulous community. It is a small space where hosts and guests figure things out together. Here is the shortest useful tour.') +
-      C.infoCard(t, [
-        ['Help & Questions', 'Ask anything about hosting, bookings, payments. People here answer fast.'],
-        ['Host Corner', 'Pricing, growth, what actually works — hosts only.'],
-        ['General', 'Say hi in one line. Lowest-stakes first post you can make.'],
-      ]) +
-      lead('The first post is the hardest one. After that, this gets easy — promise.') +
-      note('Prefer not to get these emails? <a href="{{website_url}}/unsubscribe?u={{unsubscribe_token}}" style="' + mutedLink + '">Unsubscribe</a>.'),
+      community({ word: 'Circle', pill: 'Welcome', icon: 'users' }) +
+      G.CommunityHeroBand({ eyebrow: 'Welcome to the Circle', headline: 'Ask, share, learn.', accentLine: 'You are in, {{first_name}}.', subtext: 'A small space where hosts and guests figure things out together. Here is the shortest useful tour.', mascotSvg: renderMascotSvg('ankur-pal-celebrate', 'Ankur and Pal, Meeticulous mascots, cheering') }) +
+      D.EmailFeatureSteps({ title: 'Three places to go first', steps: [
+        { state: 'current', title: 'Help & Questions', description: 'Ask anything about hosting, bookings or payments.' },
+        { title: 'Host Corner', description: 'Pricing, growth and what actually works. Hosts only.' },
+        { title: 'General', description: 'Say hi in one line. The lowest-stakes first post you can make.' },
+      ] }) +
+      CTA + small('The first post is the hardest one. After that, this gets easy.'),
     cta_label: 'Open the community', cta_url: '{{community_url}}',
-  }; })(),
+  },
 
-  (() => { const t = themeForCategory('Community Update'); return {
+  {
     event_key: 'COMMUNITY_ONBOARD_HOW', audience: 'all', category: 'Community', sender_key: 'community',
     name: 'Community — How it works', subject: 'Three ways people use the community',
-    preview_text: 'Post, ask, or start a thread — a small tour.',
+    preview_text: 'Post, ask, or start a thread. A small tour.',
     email_category: 'Community Update',
-    email_reason: 'You are receiving this email because you joined the Meeticulous community. To stop these emails, use the unsubscribe link in this email.',
+    email_reason: 'You received this because you joined the Meeticulous community.',
     html_content:
-      h('Three rhythms. Pick one.') +
-      lead('Hi {{first_name}} — a quick tour so you do not have to figure it out from scratch.') +
-      C.infoCard(t, [
-        ['Post', 'Share one thing you figured out this week. A paragraph is enough.'],
-        ['Ask', 'Stuck on something? Ask. Replies usually land within hours.'],
-        ['Thread', 'Start an ongoing conversation that lives in a space.'],
-      ]) +
-      lead('You do not have to pick one and stick with it. Use whichever fits what you want to say today.') +
-      note('Prefer not to get these emails? <a href="{{website_url}}/unsubscribe?u={{unsubscribe_token}}" style="' + mutedLink + '">Unsubscribe</a>.'),
+      community({ word: 'Table', pill: 'Quick tour', icon: 'users' }) +
+      G.CommunityHeroBand({ eyebrow: 'How it works', headline: 'Three rhythms.', accentLine: 'Pick one, {{first_name}}.', subtext: 'A quick tour, so you do not have to figure it out from scratch.', mascotSvg: renderMascotSvg('pal-ankur-team', 'Pal and Ankur, Meeticulous mascots, side by side') }) +
+      D.EmailFeatureSteps({ steps: [
+        { title: 'Post', description: 'Share one thing you figured out this week. A paragraph is enough.' },
+        { title: 'Ask', description: 'Stuck on something? Ask it in two lines.' },
+        { title: 'Thread', description: 'Start an ongoing conversation that lives in a space.' },
+      ] }) +
+      G.CommunityDigestGrid({ items: [
+        { tag: 'Help & Questions', title: 'Stuck on a step?', meta: 'Ask how things work.', url: '{{website_url}}/community/s/help', ctaLabel: 'Open' },
+        { tag: 'Host Corner', title: 'Hosts talk shop', meta: 'Pricing, growth and what is working.', url: '{{website_url}}/community/s/host-corner', ctaLabel: 'Open' },
+        { tag: 'Ideas & Feedback', title: 'Shape what we build', meta: 'Tell us what to build next.', url: '{{website_url}}/community/s/ideas', ctaLabel: 'Open' },
+        { tag: 'Meeticulous Updates', title: 'What is new', meta: 'Product news from the team.', url: '{{website_url}}/community/s/updates', ctaLabel: 'Open' },
+      ] }) +
+      CTA + small('You do not have to pick one and stick with it. Use whichever fits what you want to say today.'),
     cta_label: 'Browse the spaces', cta_url: '{{community_url}}',
-  }; })(),
+  },
 
-  (() => { const t = themeForCategory('Community Update'); return {
+  {
     event_key: 'COMMUNITY_ONBOARD_HOT', audience: 'all', category: 'Community', sender_key: 'community',
     name: 'Community — Hot this week', subject: 'Three threads worth your time this week',
     preview_text: 'What is catching attention in the community right now.',
     email_category: 'Community Update',
-    email_reason: 'You are receiving this email because you joined the Meeticulous community. To stop these emails, use the unsubscribe link in this email.',
+    email_reason: 'You received this because you joined the Meeticulous community.',
     html_content:
-      h('What is catching attention') +
-      lead('Hi {{first_name}} — three threads with real replies this week. Pick one, jump in if it is useful.') +
-      C.infoCard(t, [
-        ['{{hot1_title}}', 'by {{hot1_author}} · {{hot1_likes}} likes · {{hot1_replies}} replies'],
-        ['{{hot2_title}}', 'by {{hot2_author}} · {{hot2_likes}} likes · {{hot2_replies}} replies'],
-        ['{{hot3_title}}', 'by {{hot3_author}} · {{hot3_likes}} likes · {{hot3_replies}} replies'],
-      ]) +
-      lead('The quiet way to get known in the community is to leave one good reply a week. That is it.') +
-      note('Prefer not to get these emails? <a href="{{website_url}}/unsubscribe?u={{unsubscribe_token}}" style="' + mutedLink + '">Unsubscribe</a>.'),
+      community({ word: 'Circle', pill: 'This week', icon: 'message-circle' }) + hero('What is catching attention', 'Hi {{first_name}}, here are three threads with real replies. Pick one, and jump in if it is useful.') +
+      [1, 2, 3].map((n) => G.CommunityThread({ title: `{{hot${n}_title}}`, author: `{{hot${n}_author}}`, likes: `{{hot${n}_likes}}`, replies: `{{hot${n}_replies}}`, url: `{{hot${n}_url}}`, top: n === 1 ? 20 : 12 })).join('') +
+      CTA + small('The quiet way to get known in the community is to leave one good reply a week. That is it.'),
     cta_label: 'See all this week', cta_url: '{{community_url}}',
-  }; })(),
+  },
 
-  (() => { const t = themeForCategory('Community Update'); return {
+  {
     event_key: 'COMMUNITY_ONBOARD_FIRSTPOST', audience: 'all', category: 'Community', sender_key: 'community',
     name: 'Community — First-post nudge', subject: 'Your first post, {{first_name}}',
     preview_text: 'Three low-stakes ways to start. Pick the easiest.',
     email_category: 'Community Update',
-    email_reason: 'You are receiving this email because you joined the Meeticulous community and have not posted yet. To stop these emails, use the unsubscribe link in this email.',
+    email_reason: 'You received this because you joined the Meeticulous community and have not posted yet.',
     html_content:
-      h('Your turn') +
-      lead('Hi {{first_name}} — you have been reading for a week. The next good thread in here is one you start. No judgement, promise.') +
-      C.infoCard(t, [
-        ['Introduce yourself', 'One line in General. "Hi, I am {{first_name}}. I run sessions on X." That is the whole post.'],
-        ['Ask the thing you Googled', 'If you Googled it last week, three other people here Googled it too.'],
-        ['Share a small win', '"I tried X this week and Y happened." That counts as a post.'],
-      ]) +
-      lead('Most first posts get a reply within the hour. That is the whole point of this place.') +
-      note('Stuck on what to write? Hit reply to this email — we will help you draft it.') +
-      note('Prefer not to get these emails? <a href="{{website_url}}/unsubscribe?u={{unsubscribe_token}}" style="' + mutedLink + '">Unsubscribe</a>.'),
-    cta_label: 'Open the community', cta_url: '{{community_url}}',
-  }; })(),
+      community({ second: { label: 'Open the community', key: 'community_url' }, word: 'Crew', pill: 'Say hi', icon: 'message-circle' }) + top('Your turn, {{first_name}}.', 'The next good thread in here is one you start. No judgement, promise.') +
+      mascot('pal-ankur-team', 'Pal and Ankur, Meeticulous mascots, side by side', 'Two lines is enough', 'Pick the easiest of these three and post it as it is.') +
+      D.EmailFeatureSteps({ steps: [
+        { title: 'Introduce yourself', description: 'One line in General. "Hi, I am {{first_name}}. I run sessions on X." That is the whole post.' },
+        { title: 'Ask the thing you Googled', description: 'If you Googled it last week, someone else here probably did too.' },
+        { title: 'Share a small win', description: '"I tried X this week and Y happened." That counts as a post.' },
+      ] }) +
+      CTA + small('Stuck on what to write? Reply to this email and we will help you draft it.'),
+    cta_label: 'Write your first post', cta_url: '{{website_url}}/community/new',
+  },
 
-  (() => { return {
+  {
     event_key: 'COMMUNITY_ONBOARD_WINDDOWN', audience: 'all', category: 'Community', sender_key: 'community',
     name: 'Community — Sequence wind-down', subject: 'Last note from onboarding, {{first_name}}',
     preview_text: 'We will stop writing. Come back whenever.',
     email_category: 'Community Update',
-    email_reason: 'You are receiving this email because you joined the Meeticulous community two weeks ago. This is the last message in the onboarding sequence.',
+    email_reason: 'You received this because you joined the Meeticulous community two weeks ago. This is the last message in the onboarding sequence.',
     html_content:
-      h('One last note') +
-      lead('Hi {{first_name}} — this is the last onboarding mail from us. You are still a member; we just do not want to keep landing in your inbox if the sequence is not useful to you.') +
-      lead('You will still hear from us when someone replies to you or mentions you. Nothing else from this sequence.') +
-      lead('The community is here whenever you want it. No pressure either way.') +
-      note('Rather not get any community emails at all? <a href="{{website_url}}/unsubscribe?u={{unsubscribe_token}}" style="' + mutedLink + '">Unsubscribe</a>.'),
+      community({ second: { label: 'Alert settings', key: 'alerts_url' }, word: 'Room', pill: 'Quiet mode', icon: 'clock' }) + top('One last note, {{first_name}}.', 'This is the last onboarding email from us. You are still a member; we just do not want to keep landing in your inbox if it is not useful to you.') +
+      D.EmailNotice({ title: 'What you will still get', body: 'An email when someone replies to you or mentions you. Nothing else from this sequence.' }) +
+      para('The community is here whenever you want it. No pressure either way.'),
     cta_label: 'Open the community', cta_url: '{{community_url}}',
-  }; })(),
+  },
 
   // ── Humanity track — festival + calendar greetings ────────────────────────────
   // All Founder frame, Shubham sender. Zero or soft CTA — the greeting IS the
@@ -1190,13 +1177,12 @@ const TEMPLATES = [
     name: 'Greeting — Diwali', subject: 'Diwali mubarak, {{first_name}}',
     preview_text: 'A quick note from Shubham, nothing to do.',
     email_category: 'Community Update',
-    email_reason: 'You are receiving this because you are on Meeticulous. Reply any time.',
+    email_reason: 'You received this because you are on Meeticulous. Reply any time.',
     html_content:
-      C.heroImage('greeting-diwali', 'A lit diya') +
-      h('{{first_name}}, Diwali mubarak') +
-      lead("A short note. Thank you for being on Meeticulous this year.") +
-      lead("The work you do — a session, a class, a conversation — lights something up for the people who find you. Today a lot of us light diyas; whatever you light, light one more.") +
-      lead("Phir milte hain."),
+      life() + top('{{first_name}}, Diwali mubarak', 'A short note. Thank you for being on Meeticulous this year.') +
+      mascot('squad-wave', 'The four Meeticulous mascots waving', 'From all of us', 'Light one more today.') +
+      para('The work you do (a session, a class, a conversation) lights something up for the people who find you. Today a lot of us light diyas; whatever you light, light one more.') +
+      para('Phir milte hain.') + FOUNDER,
     cta_label: '', cta_url: '',
   },
 
@@ -1205,12 +1191,10 @@ const TEMPLATES = [
     name: 'Greeting — Holi', subject: 'Happy Holi, {{first_name}}',
     preview_text: 'From all of us, a happy Holi.',
     email_category: 'Community Update',
-    email_reason: 'You are receiving this because you are on Meeticulous. Reply any time.',
+    email_reason: 'You received this because you are on Meeticulous. Reply any time.',
     html_content:
-      C.heroImage('greeting-holi', 'Colour-powder loops') +
-      h('Happy Holi, {{first_name}}') +
-      lead("Colour makes everything better for a day. Whatever yours looks like, hope it's a good one.") +
-      lead("Back to bookings tomorrow. Enjoy today."),
+      life() + top('Happy Holi, {{first_name}}', "Colour makes everything better for a day. Whatever yours looks like, hope it's a good one.") +
+      mascot('squad-wave', 'The four Meeticulous mascots waving', 'From all of us', 'Back to bookings tomorrow. Enjoy today.') + FOUNDER,
     cta_label: '', cta_url: '',
   },
 
@@ -1219,11 +1203,10 @@ const TEMPLATES = [
     name: 'Greeting — Eid', subject: 'Eid mubarak, {{first_name}}',
     preview_text: 'A short greeting from Shubham.',
     email_category: 'Community Update',
-    email_reason: 'You are receiving this because you are on Meeticulous. Reply any time.',
+    email_reason: 'You received this because you are on Meeticulous. Reply any time.',
     html_content:
-      C.heroImage('greeting-eid', 'Crescent moon and star') +
-      h('Eid mubarak, {{first_name}}') +
-      lead("A quiet note, no CTA. Thanks for being here. Celebrate well, rest well."),
+      life() + top('Eid mubarak, {{first_name}}', 'A quiet note, nothing to do. Thanks for being here.') +
+      mascot('squad-wave', 'The four Meeticulous mascots waving', 'From all of us', 'Celebrate well, rest well.') + FOUNDER,
     cta_label: '', cta_url: '',
   },
 
@@ -1232,12 +1215,10 @@ const TEMPLATES = [
     name: 'Greeting — Christmas', subject: 'Merry Christmas, {{first_name}}',
     preview_text: 'A short note before the new year.',
     email_category: 'Community Update',
-    email_reason: 'You are receiving this because you are on Meeticulous. Reply any time.',
+    email_reason: 'You received this because you are on Meeticulous. Reply any time.',
     html_content:
-      C.heroImage('greeting-christmas', 'A small wreath') +
-      h('Merry Christmas, {{first_name}}') +
-      lead("Hope today is warm, slow and spent with people you want to spend it with.") +
-      lead("We'll be around if you need us. Merry Christmas."),
+      life() + top('Merry Christmas, {{first_name}}', 'Hope today is warm, slow and spent with people you want to spend it with.') +
+      mascot('squad-wave', 'The four Meeticulous mascots waving', 'Merry Christmas', "We'll be around if you need us.") + FOUNDER,
     cta_label: '', cta_url: '',
   },
 
@@ -1246,12 +1227,11 @@ const TEMPLATES = [
     name: 'Greeting — New Year', subject: 'A new year, {{first_name}}',
     preview_text: 'A quick note before you start.',
     email_category: 'Community Update',
-    email_reason: 'You are receiving this because you are on Meeticulous. Reply any time.',
+    email_reason: 'You received this because you are on Meeticulous. Reply any time.',
     html_content:
-      C.heroImage('greeting-newyear', 'Three rising arcs') +
-      h('Happy new year, {{first_name}}') +
-      lead("Short one. Thanks for sharing a year with Meeticulous. Last year worked because of what you shipped on your page — your sessions, your classes, your consults. Here's to another one like that.") +
-      lead("Aage dekhte hain."),
+      life() + top('Happy new year, {{first_name}}', 'Short one. Thanks for sharing a year with Meeticulous.') +
+      para("Last year worked because of what you shipped on your page: your sessions, your classes, your consults. Here's to another one like that.") +
+      mascot('squad-wave', 'The four Meeticulous mascots waving', 'From all of us', 'Aage dekhte hain.') + FOUNDER,
     cta_label: '', cta_url: '',
   },
 
@@ -1260,11 +1240,10 @@ const TEMPLATES = [
     name: 'Greeting — Pongal / Sankranti', subject: 'Happy Pongal, {{first_name}}',
     preview_text: 'Harvest season, new year, same wish from us.',
     email_category: 'Community Update',
-    email_reason: 'You are receiving this because you are on Meeticulous. Reply any time.',
+    email_reason: 'You received this because you are on Meeticulous. Reply any time.',
     html_content:
-      C.heroImage('greeting-pongal-sankranti', 'Harvest pot and wheat') +
-      h('Happy Pongal, {{first_name}}') +
-      lead("Harvest season looks different everywhere. Pongal, Sankranti, Bihu, Lohri — same beat. Hope yours is full of the people who make it matter."),
+      life() + top('Happy Pongal, {{first_name}}', 'Harvest season looks different everywhere. Pongal, Sankranti, Bihu, Lohri: same beat.') +
+      mascot('squad-wave', 'The four Meeticulous mascots waving', 'From all of us', 'Hope yours is full of the people who make it matter.') + FOUNDER,
     cta_label: '', cta_url: '',
   },
 
@@ -1273,11 +1252,10 @@ const TEMPLATES = [
     name: 'Greeting — Onam', subject: 'Happy Onam, {{first_name}}',
     preview_text: 'A short greeting for Thiru Onam.',
     email_category: 'Community Update',
-    email_reason: 'You are receiving this because you are on Meeticulous. Reply any time.',
+    email_reason: 'You received this because you are on Meeticulous. Reply any time.',
     html_content:
-      C.heroImage('greeting-onam', 'A simplified pookalam') +
-      h('Happy Onam, {{first_name}}') +
-      lead("Hope the sadya is good, the pookalam is better, and the week is spent with people you love."),
+      life() + top('Happy Onam, {{first_name}}', 'Hope the sadya is good, the pookalam is better, and the week is spent with people you love.') +
+      mascot('squad-wave', 'The four Meeticulous mascots waving', 'From all of us', 'Happy Onam.') + FOUNDER,
     cta_label: '', cta_url: '',
   },
 
@@ -1286,12 +1264,10 @@ const TEMPLATES = [
     name: 'Greeting — Independence Day', subject: 'On this day, a quick note',
     preview_text: 'A short note on 15 August.',
     email_category: 'Community Update',
-    email_reason: 'You are receiving this because you are on Meeticulous. Reply any time.',
+    email_reason: 'You received this because you are on Meeticulous. Reply any time.',
     html_content:
-      C.heroImage('greeting-independence-day', 'Three horizontal slots') +
-      h('{{first_name}}, a short note') +
-      lead("Today we get to do our own work, in our own voice, for people we chose. That's worth saying out loud once a year.") +
-      lead("Thanks for building on Meeticulous. Jai Hind."),
+      life() + top('{{first_name}}, a short note', "Today we get to do our own work, in our own voice, for people we chose. That's worth saying out loud once a year.") +
+      mascot('squad-wave', 'The four Meeticulous mascots waving', 'Jai Hind', 'Thanks for building on Meeticulous.') + FOUNDER,
     cta_label: '', cta_url: '',
   },
 
@@ -1300,11 +1276,10 @@ const TEMPLATES = [
     name: 'Greeting — Republic Day', subject: 'On this day, a quick note',
     preview_text: 'A short note on 26 January.',
     email_category: 'Community Update',
-    email_reason: 'You are receiving this because you are on Meeticulous. Reply any time.',
+    email_reason: 'You received this because you are on Meeticulous. Reply any time.',
     html_content:
-      C.heroImage('greeting-republic-day', 'Three slots on an arc') +
-      h('Republic Day, {{first_name}}') +
-      lead("Rules exist so people can do their own thing without asking. Keep doing yours."),
+      life() + top('Republic Day, {{first_name}}', 'Rules exist so people can do their own thing without asking.') +
+      mascot('squad-wave', 'The four Meeticulous mascots waving', 'From all of us', 'Keep doing yours.') + FOUNDER,
     cta_label: '', cta_url: '',
   },
 
@@ -1313,12 +1288,11 @@ const TEMPLATES = [
     name: "Greeting — Teachers' Day", subject: 'Thank you, {{first_name}}',
     preview_text: "A quick note on Teachers' Day.",
     email_category: 'Community Update',
-    email_reason: 'You are receiving this because you teach or coach on Meeticulous. Reply any time.',
+    email_reason: 'You received this because you teach or coach on Meeticulous. Reply any time.',
     html_content:
-      C.heroImage('greeting-teachers-day', 'An open book and a halo') +
-      h('Thank you, {{first_name}}') +
-      lead("Today is a thank-you, from this side of the platform to yours. Someone learned something they didn't know yesterday because of a session with you.") +
-      lead("That is the whole product. Guru Dakshina is reading your replies — hit me back with one thing a student recently told you."),
+      life() + top('Thank you, {{first_name}}', "Today is a thank-you, from this side of the platform to yours. Someone learned something they didn't know yesterday because of a session with you.") +
+      mascot('squad-wave', 'The four Meeticulous mascots waving', "Teachers' Day", 'That is the whole product.') +
+      para('Guru Dakshina is reading your replies. Hit me back with one thing a student recently told you.') + FOUNDER,
     cta_label: '', cta_url: '',
   },
 
@@ -1327,13 +1301,11 @@ const TEMPLATES = [
     name: 'Greeting — Mental Health Day', subject: 'A note on the work you do',
     preview_text: 'A quiet note from Shubham.',
     email_category: 'Community Update',
-    email_reason: 'You are receiving this because you do therapy / counselling work on Meeticulous. Reply any time.',
+    email_reason: 'You received this because you do therapy / counselling work on Meeticulous. Reply any time.',
     html_content:
-      C.heroImage('greeting-mental-health-day', 'A quiet potted plant') +
-      h('{{first_name}}, a note') +
-      lead("World Mental Health Day. I know the work you do is often invisible and almost always underpaid for what it actually does.") +
-      lead("We built the booking side of Meeticulous so the quiet parts — scheduling, reminders, payouts — stop pulling at your attention. If any of it is still in your way, reply and tell me.") +
-      lead("Take care of yourself today, too."),
+      life() + top('{{first_name}}, a note', 'World Mental Health Day. I know the work you do is often invisible and almost always underpaid for what it actually does.') +
+      para('We built the booking side of Meeticulous so the quiet parts (scheduling, reminders, payouts) stop pulling at your attention. If any of it is still in your way, reply and tell me.') +
+      para('Take care of yourself today, too.') + FOUNDER,
     cta_label: '', cta_url: '',
   },
 
@@ -1342,12 +1314,10 @@ const TEMPLATES = [
     name: 'Greeting — Yoga Day', subject: 'Happy International Yoga Day',
     preview_text: 'A short note for 21 June.',
     email_category: 'Community Update',
-    email_reason: 'You are receiving this because you teach yoga on Meeticulous. Reply any time.',
+    email_reason: 'You received this because you teach yoga on Meeticulous. Reply any time.',
     html_content:
-      C.heroImage('greeting-yoga-day', 'Abstract seated figure') +
-      h('Happy Yoga Day, {{first_name}}') +
-      lead("A short note. Your sessions on Meeticulous have reached people on the other side of the country this year — that is a strange and good thing.") +
-      lead("Enjoy the day. Teach one extra class today if you can."),
+      life() + top('Happy Yoga Day, {{first_name}}', 'A short note to say thank you for teaching on Meeticulous this year.') +
+      mascot('squad-wave', 'The four Meeticulous mascots waving', 'Enjoy the day', 'Teach one extra class today if you can.') + FOUNDER,
     cta_label: '', cta_url: '',
   },
 
@@ -1356,12 +1326,10 @@ const TEMPLATES = [
     name: "Greeting — Women's Day", subject: 'A note, {{first_name}}',
     preview_text: 'A short note on 8 March.',
     email_category: 'Community Update',
-    email_reason: 'You are receiving this because you are on Meeticulous. Reply any time.',
+    email_reason: 'You received this because you are on Meeticulous. Reply any time.',
     html_content:
-      C.heroImage('greeting-womens-day', 'Three overlapping loops') +
-      h('{{first_name}}, a short one') +
-      lead("A lot of what Meeticulous runs on — the services, the voices, the hosts people come back for — is built by women. Today's a good day to say that plainly.") +
-      lead("Thanks for being on this side of the internet."),
+      life() + top('{{first_name}}, a short one', "A lot of what Meeticulous runs on (the services, the voices, the hosts people come back for) is built by women. Today's a good day to say that plainly.") +
+      mascot('squad-wave', 'The four Meeticulous mascots waving', 'From all of us', 'Thanks for being on this side of the internet.') + FOUNDER,
     cta_label: '', cta_url: '',
   },
 
