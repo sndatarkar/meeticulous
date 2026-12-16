@@ -13,7 +13,7 @@ import { uploadImage } from '../../services/api';
 import toast from 'react-hot-toast';
 import { Button } from '../dashboard/ui';
 
-const ThumbnailCropper = ({ value, onChange, folder = 'services', label, outW = 1200, outH = 675 }) => {
+const ThumbnailCropper = ({ value, onChange, folder = 'services', label, outW = 1200, outH = 675, maxPreviewHeight = 220 }) => {
   const canvasRef = useRef(null);
   const fileRef   = useRef(null);
   const [imgEl, setImgEl]       = useState(null);
@@ -23,6 +23,7 @@ const ThumbnailCropper = ({ value, onChange, folder = 'services', label, outW = 
   const [dragStart, setDragStart] = useState({ x: 0, y: 0 });
   const [uploading, setUploading] = useState(false);
   const [preview, setPreview]   = useState(value || '');
+  const [dropActive, setDropActive] = useState(false);
 
   const CANVAS_W = 480;
   const CANVAS_H = 270; // 16:9
@@ -45,10 +46,15 @@ const ThumbnailCropper = ({ value, onChange, folder = 'services', label, outW = 
     const url = URL.createObjectURL(file);
     const img = new Image();
     img.onload = () => {
+      URL.revokeObjectURL(url);
       const fit = Math.max(CANVAS_W / img.naturalWidth, CANVAS_H / img.naturalHeight);
       setScale(fit);
       setOffset({ x: (CANVAS_W - img.naturalWidth * fit) / 2, y: (CANVAS_H - img.naturalHeight * fit) / 2 });
       setImgEl(img);
+    };
+    img.onerror = () => {
+      URL.revokeObjectURL(url);
+      toast.error('Unable to read this image. Try another file.');
     };
     img.src = url;
   };
@@ -106,9 +112,23 @@ const ThumbnailCropper = ({ value, onChange, folder = 'services', label, outW = 
       {/* Preview if no new file selected */}
       {!imgEl && (
         <div
-          className="group relative flex cursor-pointer items-center justify-center overflow-hidden rounded-xl border-2 border-dashed border-gray-300 bg-gray-50"
-          style={{ width: '100%', aspectRatio: '16/9', maxHeight: 220 }}
+          className={`group relative flex cursor-pointer items-center justify-center overflow-hidden rounded-xl border-2 border-dashed [&>*]:pointer-events-none ${dropActive ? 'border-primary bg-primary/10' : 'border-gray-300 bg-gray-50'}`}
+          style={{ width: '100%', aspectRatio: '16/9', maxHeight: maxPreviewHeight }}
           onClick={() => fileRef.current?.click()}
+          onDragOver={e => {
+            e.preventDefault();
+            e.dataTransfer.dropEffect = 'copy';
+            setDropActive(true);
+          }}
+          onDragLeave={() => setDropActive(false)}
+          onDrop={e => {
+            e.preventDefault();
+            e.stopPropagation();
+            setDropActive(false);
+            const files = e.dataTransfer.files;
+            if (files.length !== 1) return toast.error('Drop one image file at a time.');
+            loadFile(files[0]);
+          }}
         >
           {preview
             ? <img src={preview} alt="" className="h-full w-full object-cover"/>
@@ -116,13 +136,13 @@ const ThumbnailCropper = ({ value, onChange, folder = 'services', label, outW = 
                 <svg className="mx-auto mb-2 h-10 w-10" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
                 </svg>
-                <p className="text-sm font-medium">Click to upload thumbnail</p>
+                <p className="text-sm font-medium">{dropActive ? 'Drop image here' : 'Click or drag and drop a thumbnail'}</p>
                 <p className="mt-1 text-xs">JPG, PNG, WEBP · Max 2MB · 16:9 recommended</p>
               </div>
           }
           {preview && (
-            <div className="absolute inset-0 flex items-center justify-center bg-black/40 opacity-0 transition-opacity group-hover:opacity-100">
-              <span className="text-sm font-medium text-white">Change thumbnail</span>
+            <div className={`absolute inset-0 flex items-center justify-center bg-black/40 transition-opacity ${dropActive ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'}`}>
+              <span className="text-sm font-medium text-white">{dropActive ? 'Drop image here' : 'Change thumbnail'}</span>
             </div>
           )}
         </div>
