@@ -1,5 +1,5 @@
 // exploreSearch: deterministic query parse + in-memory match/rank + fallbacks.
-const { search, parseQuery, diversify, facetsOf, suggest, typeWordOf, explain, pinKey, norm, cityOf } = require('../../lib/exploreSearch');
+const { search, parseQuery, diversify, facetsOf, suggest, typeWordOf, searchHosts, suggestGood, explain, pinKey, norm, cityOf } = require('../../lib/exploreSearch');
 
 // Minimal catalog entry, shaped like exploreController.toEntry().
 const entry = (id, o = {}) => ({
@@ -320,4 +320,51 @@ test('strength: the best average match, missing words counted as 0', () => {
   expect(search(COURSES, { q: 'zzz' }).strength).toBe(0);
   expect(search(COURSES, { q: 'courses' }).strength).toBe(0);
   expect(search(CATALOG, { q: 'zzz in Nagpur' }).strength).toBe(0); // a fallback, not a match
+});
+
+describe('searchHosts', () => {
+  const svc = (id, user, o = {}) => ({ ...entry(id, { user, ...o }), hostIndexable: o.indexable ?? true, profLabel: 'Coach' });
+  const LIST = [
+    svc('a1', 'asha', { title: 'Yoga basics', price: 800, eff: 10, loc: 'Nagpur, MH' }),
+    svc('a2', 'asha', { title: 'Diet chat', price: 499, eff: 90, loc: 'Nagpur, MH' }),
+    svc('b1', 'bala', { title: 'Yoga at home', price: 20, currency: 'USD', eff: 50 }),
+    svc('c1', 'chitra', { title: 'Yoga', price: 0, eff: 99, indexable: false }),
+    svc('d1', 'dev', { title: 'Free call', price: 0, eff: 1 }),
+  ];
+  const users = (r) => r.cards.map((c) => c.hostUsername);
+
+  test('one card per host, in the order of their best matching service', () => {
+    expect(users(searchHosts(LIST, { q: 'yoga' }))).toEqual(['bala', 'asha']);
+    expect(users(searchHosts(LIST, {}))).toEqual(['asha', 'bala', 'dev']);
+  });
+  test('a host who opted out of being found is left out', () => {
+    expect(users(searchHosts(LIST, {}))).not.toContain('chitra');
+    expect(searchHosts([LIST[3]], {}).match).toBe('none');
+  });
+  test('count and lowest rupee price cover all their services, not only the matches', () => {
+    const [bala, asha] = searchHosts(LIST, { q: 'yoga' }).cards;
+    expect(asha).toMatchObject({ id: 'asha', profession: 'Coach', city: 'Nagpur', serviceCount: 2, fromPrice: 499, url: '/asha' });
+    expect(bala).toMatchObject({ city: '', serviceCount: 1, fromPrice: null });
+    expect(searchHosts(LIST, {}).cards[2].fromPrice).toBe(0);
+  });
+  test('a pinned service does not move its host', () => {
+    const pins = [{ query: '', position: 1, starts: '2020-01-01', ends: '2999-01-01' }];
+    expect(users(searchHosts([...LIST.slice(0, 4), { ...LIST[4], pins }], {}))).toEqual(['asha', 'bala', 'dev']);
+  });
+});
+
+describe('suggestGood', () => {
+  const list = [{ ...COURSES[0], card: { ...COURSES[0].card, title: 'React from scratch', hostName: 'Asha', url: '/asha/courses/react' } }];
+  test('the best real match', () => {
+    expect(suggestGood(list, 'react', 'courses')).toEqual([{ type: 'course', title: 'React from scratch', subtitle: 'Course by Asha', url: '/asha/courses/react' }]);
+    expect(suggestGood(list, 'zzz', 'courses')).toEqual([]);
+  });
+  test('its own type word is enough; a city or another type word is not', () => {
+    expect(suggestGood(list, 'courses', 'courses')).toHaveLength(1);
+    expect(suggestGood(list, 'Nagpur', 'courses')).toEqual([]);
+    expect(suggestGood(list, 'pdf', 'courses')).toEqual([]);
+  });
+});
+test('a bare type word suggests no service', () => {
+  expect(suggest([{ ...CATALOG[0], hostIndexable: true, card: { ...CATALOG[0].card, url: '/x/y', hostUsername: 'x' } }], 'course')).toEqual([]);
 });
