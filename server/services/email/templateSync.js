@@ -100,6 +100,7 @@ const EMAIL_ONLY_EVENTS = [
   ['ACCOUNT_PAUSED_BY_USER', 'Host — paused by user'],
   ['BOOKING_PAYMENT_FAILED_CUSTOMER', 'Payment Failed — Customer'],
   ['HOST_PAGE_READY', 'Host — Booking Page Ready'],
+  ['HOST_WEBHOOK_PAUSED', 'Webhook paused'],
   ['COURSE_ENROLLED', 'Course Enrolled — Buyer'],
   // Registered with email OFF by v3.220 / v3.226, before they had a template. This list is
   // insert-only, so v3.258 is what switches these five on.
