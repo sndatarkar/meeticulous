@@ -1,5 +1,5 @@
 // exploreSearch: deterministic query parse + in-memory match/rank + fallbacks.
-const { search, parseQuery, diversify, facetsOf, norm, cityOf } = require('../../lib/exploreSearch');
+const { search, parseQuery, diversify, facetsOf, suggest, norm, cityOf } = require('../../lib/exploreSearch');
 
 // Minimal catalog entry, shaped like exploreController.toEntry().
 const entry = (id, o = {}) => ({
@@ -172,4 +172,35 @@ test('facets: only professions and cities with listings, sorted, canonical', () 
     { slug: 'advocate', label: 'Advocate' }, { slug: 'photographer', label: 'Photographer' },
     { slug: 'yoga-teacher', label: 'Yoga Teacher' },
   ]);
+});
+
+describe('suggest', () => {
+  const listing = (id, title, { hostName, user, indexable = true, loc = 'Nagpur', eff = 50 }) => {
+    const e = entry(id, { title, host: `${hostName} ${user}`, loc, user, eff });
+    return {
+      ...e, profLabel: 'Yoga teacher', hostIndexable: indexable,
+      card: { ...e.card, title, hostName, url: `/${user}/${id}` },
+    };
+  };
+  const asha = { hostName: 'Asha Rao', user: 'asha' };
+  const ravi = { hostName: 'Ravi', user: 'ravi', eff: 10 };
+  const cat = [listing('morning', 'Morning yoga', asha), listing('evening', 'Evening yoga', asha), listing('power', 'Power yoga', ravi)];
+
+  test('one host and two services at most, host first', () => {
+    const out = suggest(cat, 'yoga');
+    expect(out.map((x) => x.type)).toEqual(['host', 'service', 'service']);
+    expect(out[0]).toEqual({ type: 'host', title: 'Asha Rao', subtitle: 'Yoga teacher, Nagpur', url: '/asha' });
+    expect(out[1]).toEqual({ type: 'service', title: 'Morning yoga', subtitle: 'Service by Asha Rao', url: '/asha/morning' });
+  });
+  test('a host hidden from search engines is not suggested as a host', () => {
+    const hidden = [listing('morning', 'Morning yoga', { ...asha, indexable: false })];
+    expect(suggest(hidden, 'yoga').map((x) => x.type)).toEqual(['service']);
+  });
+  test('a host with no city shows only the profession', () => {
+    expect(suggest([listing('m', 'Yoga', { ...asha, loc: '' })], 'yoga')[0].subtitle).toBe('Yoga teacher');
+  });
+  test('fallback results are not suggestions', () => {
+    expect(suggest(cat, 'zzz')).toEqual([]);
+    expect(suggest(cat, 'zzz in Nagpur')).toEqual([]);
+  });
 });
