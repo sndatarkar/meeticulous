@@ -132,8 +132,10 @@ function SearchForm({ type, fields, search, layout = 'bar', inputRef }) {
     </div>
   );
 
-  const selects = fields.map(field => (
-    <div key={field.key} className={`relative min-w-0 text-left ${fieldBox} ${fieldState} lg:flex-1 ${sheet ? '' : 'lg:before:absolute lg:before:left-0 lg:before:top-1/2 lg:before:h-[var(--space-8)] lg:before:w-px lg:before:-translate-y-1/2 lg:before:bg-[var(--border-2)]'}`}>
+  // Two columns on phones: an odd last filter takes the whole row.
+  const wide = index => (!sheet && fields.length % 2 && index === fields.length - 1 ? 'max-lg:col-span-2' : '');
+  const selects = fields.map((field, index) => (
+    <div key={field.key} className={`relative min-w-0 ${wide(index)} text-left ${fieldBox} ${fieldState} lg:flex-1 ${sheet ? '' : 'lg:before:absolute lg:before:left-0 lg:before:top-1/2 lg:before:h-[var(--space-8)] lg:before:w-px lg:before:-translate-y-1/2 lg:before:bg-[var(--border-2)]'}`}>
       <label htmlFor={`${id}-${field.key}`} className="block text-xs font-semibold text-[var(--fg-1)]">{field.label}</label>
       <select id={`${id}-${field.key}`} value={field.value}
         onChange={event => {

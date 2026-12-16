@@ -51,7 +51,7 @@ function RowHeading({ id, title, type }) {
 }
 
 // A taste of another page. Nothing to show, or no answer: no row.
-function TypeRow({ type, title }) {
+function TypeRow({ type, title, mobile }) {
   const [items, setItems] = useState([]);
   useEffect(() => {
     const controller = new AbortController();
@@ -64,7 +64,9 @@ function TypeRow({ type, title }) {
   return (
     <section aria-labelledby={`explore-${type}`}>
       <RowHeading id={`explore-${type}`} title={title} type={type} />
-      <CardGrid type={type} items={items} />
+      {mobile
+        ? <ExploreCardCarousel title={`${title}, swipe to browse`} type={type} items={items} offset={0} mobile featured />
+        : <CardGrid type={type} items={items} />}
     </section>
   );
 }
@@ -173,7 +175,7 @@ function ExploreStart({ params }) {
           </section>
         )}
 
-        {ROWS.map(row => <TypeRow key={row.type} {...row} />)}
+        {ROWS.map(row => <TypeRow key={row.type} {...row} mobile={mobile} />)}
 
         {picks.length >= PICKS && (
           <ExploreRecommendations userId={user?.id} mobile={mobile} lastSearch={lastSearch}

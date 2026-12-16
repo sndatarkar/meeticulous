@@ -186,6 +186,17 @@ describe('the other pages, from the start page', () => {
     expect(getExploreServices).toHaveBeenCalledWith({ type: 'courses', limit: 4, log: 0 }, expect.anything());
   });
 
+  it('on a phone each row swipes, like the picks', async () => {
+    vi.stubGlobal('matchMedia', () => ({ matches: true, addEventListener() {}, removeEventListener() {} }));
+    getExploreServices.mockImplementation(byType);
+    open('/explore');
+    for (const name of ['Hosts to meet', 'Courses to start with', 'Ready to download']) {
+      expect(await screen.findByRole('region', { name: `${name}, swipe to browse` })).toBeTruthy();
+    }
+    expect(screen.getByText('1 service')).toBeTruthy(); // still a host card
+    vi.unstubAllGlobals();
+  });
+
   it('a row that fails or is empty is left out; the rest stay', async () => {
     getExploreServices.mockImplementation(params => (params.type === 'courses' ? Promise.reject(new Error('down'))
       : params.type === 'products' ? Promise.resolve({ data: { items: [], meta: {} } }) : byType(params)));
