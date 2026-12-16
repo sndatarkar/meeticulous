@@ -44,7 +44,11 @@ function ExploreStart({ params }) {
     const controller = new AbortController();
     setFailed(false);
     getExploreServices({ page: 1, limit: LOAD, log: 0 }, { signal: controller.signal })
-      .then(({ data }) => { if (!controller.signal.aborted) setServices(data.services || []); })
+      .then(({ data }) => {
+        if (controller.signal.aborted) return;
+        if (data.meta?.rateLimited) setFailed(true);
+        else setServices(data.services || []);
+      })
       .catch(() => { if (!controller.signal.aborted) setFailed(true); });
     return () => controller.abort();
   }, [attempt]);

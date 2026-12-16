@@ -59,6 +59,8 @@ export default function ExploreResults() {
     getExploreServices({ q, category, service, city, mode, price, page, limit: PAGE_SIZE }, { signal: controller.signal })
       .then(({ data }) => {
         if (controller.signal.aborted) return;
+        // Too many requests from this network answers 200 with nothing in it: that is not "no matches".
+        if (data.meta?.rateLimited) { setResult(null); setStatus('error'); return; }
         setResult(data);
         setStatus('ready');
         // "yoga in Nagpur" → search "yoga", City "Nagpur". Replaced, not pushed, so Back still

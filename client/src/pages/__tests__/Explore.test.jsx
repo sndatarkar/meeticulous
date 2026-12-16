@@ -97,6 +97,13 @@ describe('<Explore> start page', () => {
     expect(screen.getByRole('combobox', { name: 'What are you looking for?' })).toBeTruthy();
   });
 
+  it('offers the same retry when the API is rate-limited, and stays indexable', async () => {
+    getExploreServices.mockResolvedValueOnce({ data: { services: [], meta: { rateLimited: true } } });
+    open('/explore');
+    expect(await screen.findByRole('button', { name: 'Try again' })).toBeTruthy();
+    expect(seo.mock.calls.at(-1)[0].robots).toBeUndefined();
+  });
+
   it('links to all services and to hosting', async () => {
     open('/explore');
     await screen.findByText('Pick 0');
