@@ -5,6 +5,7 @@
 
 let mockTier = null;
 let mockCurrent = null;
+let mockCurrentErr = null;
 let mockInsertErrs = [];
 // Seller gate (KYC PAN / GSTIN) is covered by sellerReadiness.test.js; ready here unless a test flips it.
 const mockSeller = { ready: true, missing: [] };
@@ -17,7 +18,7 @@ jest.mock('../../../config/supabase', () => {
       insert: () => { q._ins = true; return q; },
       single: async () => ({ data: { id: 'row_new' }, error: mockInsertErrs.shift() || null }),
       maybeSingle: async () => {
-        if (q._t === 'community_membership_subscriptions') return { data: mockCurrent, error: null };
+        if (q._t === 'community_membership_subscriptions') return { data: mockCurrentErr ? null : mockCurrent, error: mockCurrentErr };
         if (q._t === 'community_membership_tiers') return { data: mockTier, error: null };
         return { data: null, error: null };
       },
@@ -51,7 +52,7 @@ const paidRow = (periodEndDays) => ({
   razorpay_subscription_id: 'sub_old', tier: { id: 't_premium', type: 'paid', price_inr: 499 },
 });
 
-beforeEach(() => { mockTier = premium; mockCurrent = null; mockInsertErrs = []; jest.clearAllMocks(); });
+beforeEach(() => { mockTier = premium; mockCurrent = null; mockCurrentErr = null; mockInsertErrs = []; jest.clearAllMocks(); });
 
 test('POST /subscribe on a host without approved KYC/PAN → 403, nothing started', async () => {
   mockSeller.ready = false;
@@ -59,6 +60,15 @@ test('POST /subscribe on a host without approved KYC/PAN → 403, nothing starte
   try { await ctl.createPaidSubscription(req({ tier_id: 't_premium' }), r); } finally { mockSeller.ready = true; }
   expect(r.statusCode).toBe(403);
   expect(r.body.code).toBe('seller_not_ready');
+  expect(billing.startPaidSubscription).not.toHaveBeenCalled();
+});
+
+// A failed read used to look like "not a member", so a paying member could start a second mandate.
+test('POST /subscribe when the current membership cannot be read → error, nothing started', async () => {
+  mockCurrentErr = { code: 'PGRST201', message: 'Could not embed because more than one relationship was found' };
+  const r = mkRes();
+  await ctl.createPaidSubscription(req({ tier_id: 't_premium' }), r);
+  expect(r.statusCode).toBeGreaterThanOrEqual(500);
   expect(billing.startPaidSubscription).not.toHaveBeenCalled();
 });
 
