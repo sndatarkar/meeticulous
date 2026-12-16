@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 238" width="1200" height="752" role="img" aria-label="How to Become a Freelance Personal Trainer" style="display:block;width:100%;height:100%;">
+  <rect width="380" height="238" fill="#0F3529"/>
+  
+      <g stroke="#FFFFFF" stroke-opacity="0.08" stroke-width="1">
+        <line x1="0" y1="62" x2="380" y2="62"/><line x1="0" y1="114" x2="380" y2="114"/>
+        <line x1="0" y1="166" x2="380" y2="166"/><line x1="0" y1="208" x2="380" y2="208"/>
+      </g>
+      <!-- Pure FLAT 2D ascending strength bars (no 3D extrusion!) -->
+      <rect x="52" y="154" width="48" height="54" rx="6" fill="#1D5C48"/>
+      <rect x="116" y="122" width="48" height="86" rx="6" fill="#28785E"/>
+      <rect x="180" y="88" width="48" height="120" rx="6" fill="#3AA17D"/>
+      <rect x="244" y="50" width="56" height="158" rx="6" fill="#F6C35A"/>
+      <!-- Free-flowing kinetic pulse arc -->
+      <path d="M 24 176 C 100 176, 128 84, 198 112 C 254 134, 286 36, 362 42" fill="none" stroke="#4ADE80" stroke-width="5" stroke-linecap="round"/>
+      <circle cx="272" cy="50" r="7" fill="#0F3529"/>
+      <text x="30" y="34" font-family="ui-monospace,monospace" font-size="9" fill="#A7F3D0" opacity="0.75" letter-spacing="2">PROGRESSION · 2D</text>
+    
+</svg>

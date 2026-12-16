@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 238" width="1200" height="752" role="img" aria-label="How to Get Clients for Freelancing in India (2026)" style="display:block;width:100%;height:100%;">
+  <rect width="380" height="238" fill="#F7F1EB"/>
+  
+      <defs>
+        <pattern id="p-free" width="8" height="8" patternUnits="userSpaceOnUse">
+          <circle cx="2" cy="2" r="1.1" fill="#960D32" fill-opacity="0.16"/>
+        </pattern>
+      </defs>
+      <rect x="20" y="20" width="340" height="198" fill="url(#p-free)"/>
+      <!-- Elliptical free-flowing freelance orbit -->
+      <ellipse cx="190" cy="119" rx="126" ry="58" fill="none" stroke="#960D32" stroke-width="3.5" transform="rotate(-14 190 119)"/>
+      <circle cx="190" cy="119" r="36" fill="#F6C35A"/>
+      <circle cx="190" cy="119" r="12" fill="#2B0A14"/>
+      <!-- 4 client-channel satellites -->
+      <circle cx="76" cy="146" r="12" fill="#960D32"/>
+      <circle cx="304" cy="92" r="14" fill="#1D2B7B"/>
+      <circle cx="152" cy="68" r="9" fill="#E0506F"/>
+      <circle cx="238" cy="168" r="10" fill="#0F3529"/>
+      <text x="30" y="38" font-family="ui-monospace,monospace" font-size="9" fill="#2B0A14" opacity="0.58" letter-spacing="2">SOLO PIPELINE · 2026</text>
+    
+</svg>
