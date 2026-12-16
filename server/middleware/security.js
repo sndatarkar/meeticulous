@@ -196,6 +196,19 @@ const searchLimiter = rateLimit({
   skip: skipWhenOpen,
 });
 
+// Suggestions while typing. Separate from searchLimiter so that typing never uses
+// up a guest's searches. Over the limit: an empty list, never an error.
+const suggestLimiter = rateLimit({
+  store: makeRateLimitStore('suggest'),
+  windowMs: 60 * 1000,
+  max: 60,
+  standardHeaders: true,
+  legacyHeaders: false,
+  keyGenerator: ipKeyGenerator,
+  handler: (_req, res) => res.status(200).json({ suggestions: [] }),
+  skip: skipWhenOpen,
+});
+
 // Explore click log — public navigator.sendBeacon write into explore_clicks. The
 // global apiLimiter (100/min) is bypassable by IP rotation and still let a single
 // IP push ~144k inserts/day (audit F-04). Cap per IP well above real browsing (a
@@ -541,6 +554,7 @@ module.exports = {
   slugLimiter,
   slotsLimiter,
   searchLimiter,
+  suggestLimiter,
   clickLimiter,
   blogCodeLimiter,
   blogCommentLimiter,
