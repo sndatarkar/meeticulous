@@ -95,13 +95,14 @@ describe('gates', () => {
   test('a plan without webhooks: 403 upgrade_required on POST, PATCH and test; GET and DELETE still work', async () => {
     planService._limits.pro = { webhooks: 0 };
     const body = { url: url(9), events: ['booking.confirmed'] };
-    for (const r of [api('post', '').send(body), api('patch', `/${W1}`).send({ status: 'active' }), api('post', `/${W1}/test`)]) {
+    for (const r of [api('post', '').send(body), api('patch', `/${W1}`).send({ status: 'active' }), api('post', `/${W1}/secret`), api('post', `/${W1}/test`)]) {
       const res = await r;
       expect(res.status).toBe(403);
       expect(res.body).toMatchObject({ upgrade_required: true, current_plan: 'pro', limit: 0 });
       expect(res.body.message).toBeTruthy();
     }
     expect(postJson).not.toHaveBeenCalled();
+    expect(decrypt(hooks()[0].secret_enc)).toBe('whsec_a'); // the secret was not rotated
     const list = await api('get', '');
     expect(list.status).toBe(200);
     expect(list.body.limit).toBe(0);
@@ -189,6 +190,15 @@ describe('POST /', () => {
   test('another host\'s webhooks do not count against me', async () => {
     planService._limits.pro = { webhooks: 2 };
     expect((await api('post', '').send({ url: url(4), events: ['booking.confirmed'] })).status).toBe(201);
+  });
+
+  test('a limit that drops to 0 inside the create lock is a refusal, not unlimited', async () => {
+    let reads = 0; // 1st read: the plan gate; later reads: inside the lock
+    Object.defineProperty(planService._limits, 'pro', { configurable: true, get: () => ({ webhooks: ++reads <= 2 ? 3 : 0 }) });
+    const res = await api('post', '').send({ url: url(6), events: ['booking.confirmed'] });
+    expect(res.status).toBe(403);
+    expect(hooks().filter((r) => r.host_id === A)).toHaveLength(1);
+    delete planService._limits.pro;
   });
 
   test('unlimited (-1) never stops at a count', async () => {
@@ -311,6 +321,18 @@ describe('POST /:id/test', () => {
     expect(hooks()[0].failing_since).toBe('2026-12-01T00:00:00.000Z');
     postJson.mockResolvedValue({ ok: false, statusCode: null, error: 'blocked_address' });
     expect((await api('post', `/${W1}/test`)).body).toEqual({ ok: false, status_code: null, error: 'blocked_address' });
+  });
+
+  test('the cap also applies while an open-access window is on', async () => {
+    const C = '44444444-4444-4444-8444-444444444444';
+    const WC = 'dddddddd-dddd-4ddd-8ddd-dddddddddddd';
+    db._rows('profiles').push({ id: C, plan: 'pro' });
+    hooks().push({ id: WC, host_id: C, url: url(3), secret_enc: encrypt('whsec_c'), events: ['booking.confirmed'], status: 'active' });
+    process.env.OPEN_ACCESS_UNTIL = String(Date.now() + 60 * 60 * 1000);
+    try {
+      for (let i = 0; i < 10; i++) expect((await api('post', `/${WC}/test`, C)).status).toBe(200);
+      expect((await api('post', `/${WC}/test`, C)).status).toBe(429);
+    } finally { delete process.env.OPEN_ACCESS_UNTIL; }
   });
 
   test('an unreadable secret sends nothing', async () => {

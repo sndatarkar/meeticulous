@@ -25,13 +25,16 @@ const h = (fn) => async (req, res) => {
 };
 
 /** 403 for a plan with no webhooks, shaped like planMiddleware's blockResponse. Returns true when it answered. */
-async function blockedByPlan(req, res) {
-  const limit = await hw.webhookLimit(req.user.id);
-  if (limit !== 0) return false;
+const planBlock = (req, res, limit) => {
   res.status(403).json({
     message: 'Webhooks are not included in your plan. Upgrade to use them.',
     upgrade_required: true, current_plan: req.vendorPlan, limit,
   });
+};
+async function blockedByPlan(req, res) {
+  const limit = await hw.webhookLimit(req.user.id);
+  if (limit !== 0) return false;
+  planBlock(req, res, limit);
   return true;
 }
 
@@ -92,14 +95,17 @@ exports.create = h(async (req, res) => {
     const limit = await hw.webhookLimit(hostId);
     const { data: mine, error: countErr } = await supabaseAdmin.from('host_webhooks').select('id').eq('host_id', hostId);
     if (countErr) throw countErr;
-    if (limit > 0 && (mine || []).length >= limit) return { full: limit };
+    if (limit !== -1 && (mine || []).length >= limit) return { full: true, limit }; // limit 0 (dropped meanwhile) refuses too
     const { data, error } = await supabaseAdmin.from('host_webhooks')
       .insert({ host_id: hostId, url: fields.url, events: fields.events, status: 'active', secret_enc: encrypt(secret) }).select(PUBLIC_COLS).single();
     if (error) throw error;
     return { webhook: data };
   });
   // At the limit on a plan that has webhooks: upgrading would not help, so no upgrade_required.
-  if (result.full) return res.status(403).json({ message: `You can have up to ${result.full} webhooks on your plan.`, limit: result.full });
+  if (result.full) {
+    if (result.limit === 0) return planBlock(req, res, 0);
+    return res.status(403).json({ message: `You can have up to ${result.limit} webhooks on your plan.`, limit: result.limit });
+  }
   res.status(201).json({ webhook: pub(result.webhook), secret });
 });
 
@@ -135,6 +141,7 @@ exports.remove = h(async (req, res) => {
 });
 
 exports.rotateSecret = h(async (req, res) => {
+  if (await blockedByPlan(req, res)) return;
   const current = await findOwn(req, 'id');
   if (!current) return notFound(res);
   const secret = hw.newSecret();
