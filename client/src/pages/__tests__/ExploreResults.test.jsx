@@ -372,7 +372,7 @@ describe('<ExploreResults> across pages', () => {
   it.each(OPEN_TYPES)('%s has its own title, canonical and breadcrumb', async type => {
     getExploreServices.mockImplementation(typed());
     open(`/explore/${type}`);
-    await screen.findByText(type === 'hosts' ? 'Asha' : `${type} result`);
+    await screen.findByRole('heading', { name: type === 'hosts' ? 'Asha' : `${type} result` });
     const { title, canonical, jsonLd, robots: index } = seo.mock.calls.at(-1)[0];
     expect(title).toBe(TYPES[type].title);
     expect(canonical).toMatch(new RegExp(`/explore/${type}$`));
