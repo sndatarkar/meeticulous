@@ -11,6 +11,8 @@ jest.mock('../../../config/supabase', () => ({
   },
 }));
 jest.mock('../../../services/notificationEngine', () => ({ send: jest.fn(async () => ({})) }));
+const mockHot = jest.fn();
+jest.mock('../../../services/community/hotThreads', () => ({ hotThreadData: (...a) => mockHot(...a) }));
 jest.mock('../../../services/featureFlags', () => ({ isFeatureEnabled: jest.fn(async () => true) }));
 
 const engine = require('../../../services/notificationEngine');
@@ -70,5 +72,29 @@ describe('runSweep', () => {
       'COMMUNITY_ONBOARD_FIRSTPOST',
       'COMMUNITY_ONBOARD_WINDDOWN',
     ]);
+  });
+});
+
+describe('the weekly threads email', () => {
+  const sentHot = () => engine.send.mock.calls.map((c) => c[0]).filter((c) => c.event === 'COMMUNITY_ONBOARD_HOT');
+  beforeEach(() => {
+    mockTables.community_members = [{ user_id: 'A', email_replies: true, post_count: 0, comment_count: 0 }];
+    mockTables.profiles = prof('A');
+  });
+
+  test('carries the real threads', async () => {
+    mockHot.mockResolvedValue({ hot1_title: 'Real thread' });
+    await runSweep();
+    expect(sentHot()[0].data.emailData).toMatchObject({ hot1_title: 'Real thread', first_name: 'A' });
+  });
+
+  test.each([
+    ['too few threads', () => mockHot.mockResolvedValue(null)],
+    ['a failed lookup', () => { mockHot.mockRejectedValue(new Error('db')); jest.spyOn(console, 'error').mockImplementationOnce(() => {}); }],
+  ])('%s → that email is skipped, the others still go', async (_n, arrange) => {
+    arrange();
+    await runSweep();
+    expect(sentHot()).toEqual([]);
+    expect(engine.send).toHaveBeenCalledWith(expect.objectContaining({ event: 'COMMUNITY_ONBOARD_HOW' }));
   });
 });

@@ -20,15 +20,14 @@
  */
 
 const { supabaseAdmin } = require('../config/supabase');
-const sendEmail = require('../utils/sendEmail');
+const NotificationEngine = require('./notificationEngine');
 const { inAppNotify } = require('../utils/inAppNotify');
-const { heroImage } = require('./email/emailComponents');
-const { color: TK, radius: RK } = require('./email/emailTokens.generated');
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const WEEK_MS = 7 * DAY_MS;
 const MARKER_KEY = 'weekly_recap_last_sent_at';
 const RECAP_TYPE = 'WEEKLY_RECAP';
+const EVENT = 'WEEKLY_HOST_RECAP'; // template in config/emailTemplates.js; honours the unsubscribe list
 
 const inr = (n) => `₹${Number(n || 0).toLocaleString('en-IN')}`;
 const paidAmount = (b) => Number(b?.vendor_amount ?? b?.amount ?? 0);
@@ -93,27 +92,6 @@ async function computeHostWeek(hostId) {
   return summarize(recent || [], upcoming || 0);
 }
 
-function recapEmailHtml(host, s, base) {
-  const name = (host.name || '').split(' ')[0] || 'there';
-  const line = (label, value) =>
-    `<tr><td style="padding:6px 0;color:${TK.fg2}">${label}</td>` +
-    `<td style="padding:6px 0;text-align:right;font-weight:700;color:${TK.fg1}">${value}</td></tr>`;
-  return (
-    heroImage('weekly-recap', 'Your week on Meeticulous') +
-    `<p>Hi ${name},</p>` +
-    `<p>Here's your week on Meeticulous:</p>` +
-    `<table style="width:100%;max-width:360px;border-collapse:collapse;font-size:15px">` +
-    line('Earned this week', inr(s.earnings)) +
-    line('Bookings taken', s.bookings) +
-    line('Coming up (next 7 days)', s.upcoming) +
-    `</table>` +
-    `<p style="margin-top:16px"><a href="${base}/dashboard" style="display:inline-block;` +
-    `padding:10px 18px;background:${TK.bgBrand};color:${TK.fgOnBrand};text-decoration:none;border-radius:${RK.radiusPill};` +
-    `font-weight:600">Open your dashboard</a></p>` +
-    `<p style="color:${TK.fg3};font-size:12px">You get this because you have activity on Meeticulous.</p>`
-  );
-}
-
 /**
  * Send the weekly recap to every active host with activity. Idempotent within a
  * week via the platform marker. Pass { force:true } to bypass the enable flag and
@@ -133,7 +111,6 @@ async function sendWeeklyRecaps({ force = false } = {}) {
     .eq('is_host', true)
     .eq('onboarding_completed', true);
 
-  const base = process.env.CLIENT_URL || 'https://meeticulous.com';
   let sent = 0;
   let skipped = 0;
   for (const host of hosts || []) {
@@ -141,10 +118,18 @@ async function sendWeeklyRecaps({ force = false } = {}) {
       if (!host.email) { skipped++; continue; }
       const s = await computeHostWeek(host.id);
       if (!worthSending(s)) { skipped++; continue; } // never nag a dead host
-      await sendEmail({
-        to: host.email,
-        subject: `Your week on Meeticulous — ${inr(s.earnings)} earned`,
-        html: recapEmailHtml(host, s, base),
+      await NotificationEngine.send({
+        event: EVENT,
+        data: {
+          email: host.email, name: host.name, audience: 'vendor',
+          emailUser: { name: host.name, email: host.email, username: host.username },
+          emailData: {
+            first_name: (host.name || '').split(' ')[0] || 'there',
+            earned_amount: s.earnings > 0 ? inr(s.earnings) : '',
+            bookings_count: String(s.bookings), upcoming_count: String(s.upcoming),
+          },
+          recipientUserId: host.id,
+        },
       });
       inAppNotify({
         userId: host.id, role: 'host', type: RECAP_TYPE,

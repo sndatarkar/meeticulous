@@ -291,7 +291,9 @@ select{accent-color:var(--mt-maroon)}
 .mt-check:hover .mt-check__box{border-color:var(--border-brand)}
 .mt-check input:checked+.mt-check__box{background:var(--action-primary);border-color:var(--action-primary)}
 .mt-check input:checked+.mt-check__box::after{opacity:1}
-.mt-check input:focus-visible+.mt-check__box{box-shadow:var(--focus-ring)}
+/* Never a ring or box around a checkbox or radio (founder, 2026-12-15). Keyboard focus underlines the label. */
+.mt-check input:focus-visible+.mt-check__box{border-color:var(--border-brand)}
+.mt-check:has(input:focus-visible){text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
 .mt-check--radio .mt-check__box{border-radius:50%}
 .mt-check--radio .mt-check__box::after{width:10px;height:10px;border:0;border-radius:50%;background:var(--mt-pink);transform:none}
 .mt-check--disabled{opacity:.45;pointer-events:none}
