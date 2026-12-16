@@ -1,26 +1,37 @@
 /**
  * Explore.jsx — start page of the Explore hub. Route: /explore
  *
- * One search box, then things to browse. Any address that already carries a search
- * or filter (old links, /search?q=, the homepage search action) goes to the results.
+ * One search box, then things to browse. An address that already carries a search
+ * (a search from here, old links, the homepage search action) goes to the page that
+ * fits it best, which the API chooses; one with only filters goes to Services.
  */
 import { useEffect, useState } from 'react';
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import ExploreSearch from '../components/explore/ExploreSearch';
-import ServiceGrid, { LoadError } from '../components/explore/ServiceGrid';
+import CardGrid, { LoadError } from '../components/explore/CardGrid';
+import ExploreTabs from '../components/explore/ExploreTabs';
 import ExploreRecommendations, { ExploreCardCarousel, useExploreMobileLayout } from '../components/guest/ExploreRecommendations';
 import Seo from '../components/common/Seo';
 import { useAuth } from '../context/AuthContext';
 import { ogCard } from '../config/ogImages';
 import { SITE_URL, breadcrumbJsonLd, collectionPageJsonLd, organizationJsonLd } from '../utils/seo';
-import { EXPLORE_PARAMS, exploreHref, readFilters } from '../utils/exploreUrl';
+import { OPEN_TYPES } from '../config/exploreTypes';
+import { holdAnswer } from '../utils/exploreAnswer';
+import { EXPLORE_PARAMS, chooseHref, exploreHref, readFilters, tabHref } from '../utils/exploreUrl';
 import { getExploreServices } from '../services/api';
 
 const PICKS = 8;
 const LOAD = 12;
 const NO_FILTERS = readFilters(new URLSearchParams());
-const TITLE = 'Explore Meeticulous: Find Someone to Book';
-const DESCRIPTION = 'Search Meeticulous for mentors, consultants and coaches. Start with what you need, then pick a person and a time.';
+const ROW = 4;
+const ROWS = [
+  { type: 'hosts', title: 'Hosts to meet' },
+  { type: 'courses', title: 'Courses to start with' },
+  { type: 'products', title: 'Ready to download' },
+].filter(row => OPEN_TYPES.includes(row.type));
+const TITLE = 'Explore Meeticulous: People, Courses and Downloads';
+const DESCRIPTION = 'Search Meeticulous for someone to book, a course to take or a template to download. Start with what you need.';
+const LINK = 'inline-flex min-h-[var(--control-m)] items-center text-[length:var(--text-body-s)] font-semibold text-[var(--fg-brand)] underline-offset-4 hover:underline';
 
 function readLastSearch(userId) {
   try {
@@ -30,8 +41,85 @@ function readLastSearch(userId) {
   }
 }
 
-function ExploreStart({ params }) {
+function RowHeading({ id, title, type }) {
+  return (
+    <div className="mb-[var(--space-5)] flex flex-wrap items-center justify-between gap-x-[var(--space-6)]">
+      <h2 id={id} className="m-0 font-heading text-[length:var(--text-h3)] text-[var(--fg-brand)]">{title}</h2>
+      <Link to={`/explore/${type}`} className={LINK}>{`See all ${type}`}</Link>
+    </div>
+  );
+}
+
+// A taste of another page. Nothing to show, or no answer: no row.
+function TypeRow({ type, title }) {
+  const [items, setItems] = useState([]);
+  useEffect(() => {
+    const controller = new AbortController();
+    getExploreServices({ type, limit: ROW, log: 0 }, { signal: controller.signal })
+      .then(({ data }) => { if (!controller.signal.aborted) setItems(data.items || []); })
+      .catch(() => {});
+    return () => controller.abort();
+  }, [type]);
+  if (!items.length) return null;
+  return (
+    <section aria-labelledby={`explore-${type}`}>
+      <RowHeading id={`explore-${type}`} title={title} type={type} />
+      <CardGrid type={type} items={items} />
+    </section>
+  );
+}
+
+function Hero({ params, filters = NO_FILTERS }) {
   const navigate = useNavigate();
+  return (
+    <section className="grid content-center px-[var(--space-5)] py-[var(--space-9)] text-center sm:min-h-[min(40rem,calc(100svh-9rem))] sm:px-[var(--space-8)]">
+      <img src="/brand/ds/01-logo/wordmark/mt-wordmark-full-color.svg" alt="Meeticulous" width={5104} height={814}
+        fetchpriority="high" className="mx-auto block h-auto w-full max-w-3xl" />
+      <h1 className="mx-auto mb-[var(--space-8)] mt-[var(--space-5)] max-w-3xl font-sans text-[length:clamp(1.0625rem,2.4vw,1.6rem)] font-normal leading-snug tracking-normal !text-[var(--fg-2)] [text-wrap:balance]">
+        Book 1:1 services, take a course or download a template
+      </h1>
+      <div className="mx-auto w-full min-w-0 max-w-3xl">
+        <ExploreSearch type={null} filters={filters} facets={null} onSearch={q => navigate(chooseHref(q, params))} />
+        <div className="mt-[var(--space-6)]"><ExploreTabs type={null} filters={NO_FILTERS} extra={params} /></div>
+      </div>
+    </section>
+  );
+}
+
+// The moment between a search and its page.
+function ExploreChoosing({ params }) {
+  const navigate = useNavigate();
+  const filters = readFilters(params);
+  const key = params.toString();
+  useEffect(() => {
+    const controller = new AbortController();
+    const { page, ...search } = filters; // eslint-disable-line no-unused-vars
+    getExploreServices({ type: 'auto', ...search, page: 1, limit: LOAD }, { signal: controller.signal })
+      .then(({ data }) => {
+        if (controller.signal.aborted) return;
+        if (data.meta?.rateLimited || !OPEN_TYPES.includes(data.type)) throw new Error('not chosen');
+        const href = tabHref(data.type, filters, params);
+        holdAnswer(href, data);
+        navigate(href, { replace: true });
+      })
+      // Services has its own "try again", and the words are kept.
+      .catch(() => { if (!controller.signal.aborted) navigate(exploreHref('services', filters, params), { replace: true }); });
+    return () => controller.abort();
+    // `key` stands for params and filters.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key]);
+  return (
+    <div className="min-h-screen bg-[var(--bg-surface)]">
+      <Seo title={TITLE} description={DESCRIPTION} image={ogCard('explore')} canonical={`${SITE_URL}/explore`} robots="noindex, follow" />
+      <Hero params={params} filters={filters} />
+      <div className="mx-auto w-[calc(100%-var(--space-7))] max-w-7xl pb-[var(--space-11)] sm:w-[calc(100%-var(--space-9))]">
+        <CardGrid type="services" items={[]} loading count={ROW} />
+      </div>
+    </div>
+  );
+}
+
+function ExploreStart({ params }) {
   const { user } = useAuth();
   const mobile = useExploreMobileLayout();
   const [services, setServices] = useState(null);
@@ -72,33 +160,20 @@ function ExploreStart({ params }) {
         ]}
       />
 
-      <section className="grid content-center px-[var(--space-5)] py-[var(--space-9)] text-center sm:min-h-[min(40rem,calc(100svh-9rem))] sm:px-[var(--space-8)]">
-        <img src="/brand/ds/01-logo/wordmark/mt-wordmark-full-color.svg" alt="Meeticulous" width={5104} height={814}
-          fetchpriority="high" className="mx-auto block h-auto w-full max-w-3xl" />
-        <h1 className="mx-auto mb-[var(--space-8)] mt-[var(--space-5)] max-w-3xl font-sans text-[length:clamp(1.0625rem,2.4vw,1.6rem)] font-normal leading-snug tracking-normal !text-[var(--fg-2)] [text-wrap:balance]">
-          Book 1:1 services with mentors, consultants, coaches &amp; more
-        </h1>
-        <div className="mx-auto w-full max-w-3xl">
-          <ExploreSearch type={null} filters={NO_FILTERS} facets={null}
-            onSearch={q => navigate(exploreHref('services', { q }, params))} />
-        </div>
-      </section>
+      <Hero params={params} />
 
       <div className="mx-auto w-[calc(100%-var(--space-7))] max-w-7xl space-y-[var(--space-9)] pb-[var(--space-11)] sm:w-[calc(100%-var(--space-9))]">
         {!empty && (
           <section aria-labelledby="explore-picks">
-            <div className="mb-[var(--space-5)] flex flex-wrap items-center justify-between gap-x-[var(--space-6)]">
-              <h2 id="explore-picks" className="m-0 font-heading text-[length:var(--text-h3)] text-[var(--fg-brand)]">Popular picks</h2>
-              <Link to="/explore/services" className="inline-flex min-h-[var(--control-m)] items-center text-[length:var(--text-body-s)] font-semibold text-[var(--fg-brand)] underline-offset-4 hover:underline">
-                See all services
-              </Link>
-            </div>
-            {failed ? <LoadError onRetry={() => setAttempt(current => current + 1)} />
+            <RowHeading id="explore-picks" title="Popular picks" type="services" />
+            {failed ? <LoadError type="services" onRetry={() => setAttempt(current => current + 1)} />
               : mobile && services
                 ? <ExploreCardCarousel title="Popular picks, swipe to browse" items={picks} offset={0} mobile featured />
-                : <ServiceGrid services={picks} loading={!services} count={mobile ? 1 : PICKS} />}
+                : <CardGrid type="services" items={picks} loading={!services} count={mobile ? 1 : PICKS} />}
           </section>
         )}
+
+        {ROWS.map(row => <TypeRow key={row.type} {...row} />)}
 
         {picks.length >= PICKS && (
           <ExploreRecommendations userId={user?.id} mobile={mobile} lastSearch={lastSearch}
@@ -119,8 +194,9 @@ function ExploreStart({ params }) {
 
 export default function Explore() {
   const [params] = useSearchParams();
-  if (EXPLORE_PARAMS.some(name => params.has(name))) {
-    return <Navigate replace to={exploreHref('services', readFilters(params), params)} />;
-  }
-  return <ExploreStart params={params} />;
+  if (!EXPLORE_PARAMS.some(name => params.has(name))) return <ExploreStart params={params} />;
+  const filters = readFilters(params);
+  // Words alone, or with filters any page understands. A directory link already names its service.
+  if (filters.q && !filters.service) return <ExploreChoosing params={params} />;
+  return <Navigate replace to={exploreHref('services', filters, params)} />;
 }
