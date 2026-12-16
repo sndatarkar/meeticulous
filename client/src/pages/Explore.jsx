@@ -13,7 +13,7 @@ import ServiceCard from '../components/guest/ServiceCard';
 import Pagination from '../components/guest/Pagination';
 import Seo from '../components/common/Seo';
 import { ogCard } from '../config/ogImages';
-import { SITE_URL, collectionPageJsonLd, breadcrumbJsonLd, marketingEntityJsonLd } from '../utils/seo';
+import { SITE_URL, collectionPageJsonLd, breadcrumbJsonLd, organizationJsonLd } from '../utils/seo';
 import { getExploreServices, getExploreCategories } from '../services/api';
 
 // Launch flag: flip true to show the placeholder instead of the live page.
@@ -166,7 +166,7 @@ function ExploreFull() {
           }),
           breadcrumbJsonLd({ items: [{ name: 'Home', path: '/' }, { name: 'Explore', path: '/explore' }] }),
           // Live directory: brand entity only, no reviewed-by byline.
-          marketingEntityJsonLd('/explore', { byline: false }),
+          organizationJsonLd(),
         ]}
       />
 
@@ -358,7 +358,7 @@ function ExploreComingSoon() {
           }),
           breadcrumbJsonLd({ items: [{ name: 'Home', path: '/' }, { name: 'Explore', path: '/explore' }] }),
           // Live directory: brand entity only, no reviewed-by byline.
-          marketingEntityJsonLd('/explore', { byline: false }),
+          organizationJsonLd(),
         ]}
       />
       <div className="w-full max-w-lg text-center">

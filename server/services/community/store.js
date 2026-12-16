@@ -662,7 +662,7 @@ async function gateItems(items, viewerId) {
     const rankByHost = {};
     if (viewerId && hostIds.length) {
       const subs = (await run(db('community_membership_subscriptions')
-        .select('host_id, current_period_end, tier:community_membership_tiers(type, price_inr)')
+        .select('host_id, current_period_end, tier:community_membership_tiers!community_membership_subscriptions_tier_id_fkey(type, price_inr)')
         .eq('member_id', viewerId).in('host_id', hostIds).in('status', ['active', 'past_due']))) || [];
       for (const s of subs) {
         if (!hasAccessNow(s)) continue; // renewal failed and grace is over

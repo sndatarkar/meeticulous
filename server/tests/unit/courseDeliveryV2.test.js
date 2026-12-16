@@ -313,9 +313,9 @@ describe('orders, free enroll, buyers', () => {
   test('create-order puts google_email, buyer_name, buyer_email, buyer_phone in order notes', async () => {
     wireCheckout(COURSE);
     const r = res();
-    await createCourseOrder({ body: { course_id: 'c1', google_email: ' Me@Gmail.com ', buyer_name: 'A'.repeat(150), buyer_email: 'B@X.com' }, user }, r);
+    await createCourseOrder({ body: { course_id: 'c1', google_email: ' Me@Gmail.com ', buyer_name: 'A'.repeat(150), buyer_email: 'B@X.com', buyer_gstin: '27abcde1234f1z5' }, user }, r);
     expect(mockOrdersCreate.mock.calls[0][0].notes).toMatchObject({
-      google_email: 'me@gmail.com', buyer_name: 'A'.repeat(100), buyer_email: 'b@x.com', buyer_phone: '+919999900000',
+      buyer_gstin: '27ABCDE1234F1Z5', google_email: 'me@gmail.com', buyer_name: 'A'.repeat(100), buyer_email: 'b@x.com', buyer_phone: '+919999900000',
     });
   });
 
@@ -366,8 +366,8 @@ describe('orders, free enroll, buyers', () => {
     const inserts = [];
     wireCheckout({ ...COURSE, price: 0, delivery_mode: 'watch' }, { inserts });
     const r = res();
-    await enrollFreeCourse({ body: { course_id: 'c1', buyer_name: 'Ann' }, user }, r);
-    expect(inserts[0]).toMatchObject({ course_id: 'c1', host_id: 'h1', buyer_id: 'buyer-1', buyer_name: 'Ann', buyer_phone: '+919999900000', amount_paid: 0, platform_fee: 0, payment_status: 'paid' });
+    await enrollFreeCourse({ body: { course_id: 'c1', buyer_name: 'Ann', buyer_phone: '9876543210', buyer_state: 'Maharashtra' }, user }, r);
+    expect(inserts[0]).toMatchObject({ course_id: 'c1', host_id: 'h1', buyer_id: 'buyer-1', buyer_name: 'Ann', buyer_phone: '+919876543210', buyer_state: 'Maharashtra', amount_paid: 0, platform_fee: 0, payment_status: 'paid' });
     expect(supabaseAdmin.rpc).toHaveBeenCalledWith('increment_course_purchase_count', { row_id: 'c1' });
     expect(r.json).toHaveBeenCalledWith({ course_id: 'c1' });
   });
