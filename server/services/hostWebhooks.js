@@ -16,6 +16,7 @@ const crypto = require('crypto');
 const { supabaseAdmin } = require('../config/supabase');
 const { postJson } = require('../lib/webhookHttp');
 const { decrypt } = require('../utils/cryptoTokens');
+const { normalizeIndianMobile } = require('../utils/kycCrypto');
 const planService = require('./planService');
 const { isFeatureEnabled } = require('./featureFlags');
 
@@ -29,11 +30,20 @@ const minutesFromNow = (m) => new Date(Date.now() + m * 60000).toISOString();
 
 /** Webhooks this host's plan allows. subscription_plans.limits.webhooks: absent/0 none, -1 unlimited. */
 async function webhookLimit(hostId) {
-  const { data: profile } = await supabaseAdmin
+  const { data: profile, error } = await supabaseAdmin
     .from('profiles').select('plan, plan_expires_at').eq('id', hostId).maybeSingle();
+  if (error) throw error; // a failed read must not look like the free plan
   const plan = await planService.getPlan(planService.resolveVendorPlan(profile || {}));
   const v = plan?.limits?.webhooks;
   return typeof v === 'number' ? v : 0;
+}
+
+/** Indian mobiles come in four stored forms; send +91XXXXXXXXXX. Anything else is sent as stored. */
+function guestPhone(stored) {
+  const raw = String(stored || '').trim();
+  if (!raw) return null;
+  const n = normalizeIndianMobile(raw);
+  return /^[6-9]\d{9}$/.test(n) ? `+91${n}` : raw;
 }
 
 /** The exact JSON shape in the spec. Money internals and guest notes never go in. */
@@ -55,8 +65,8 @@ function buildPayload({ id, type, createdAt, booking, timezone, previousStart, c
       start,
       end,
       timezone,
-      previous_start: type === 'booking.rescheduled' ? (previousStart || null) : null,
-      guest: { name: booking.guest_name || null, email: booking.guest_email || null, phone: booking.guest_phone || null },
+      previous_start: type === 'booking.rescheduled' && previousStart ? new Date(previousStart).toISOString() : null,
+      guest: { name: booking.guest_name || null, email: booking.guest_email || null, phone: guestPhone(booking.guest_phone) },
       amount_paid: Number(booking.customer_total) || 0, // what the guest paid, platform fee included
       currency: 'INR',
       meeting_link: booking.meeting_link || null,
@@ -89,12 +99,14 @@ async function enqueueBookingEvent(type, bookingId, opts = {}) {
     if (!EVENTS.includes(type)) return { queued: 0 };
     if (!(await isFeatureEnabled('host_webhooks'))) return { queued: 0 };
 
-    const { data: booking } = await supabaseAdmin
+    const { data: booking, error: bookingErr } = await supabaseAdmin
       .from('bookings').select('*, services(*)').eq('id', bookingId).maybeSingle();
+    if (bookingErr) throw bookingErr;
     if (!booking) return { queued: 0 };
 
-    const { data: hooks } = await supabaseAdmin
+    const { data: hooks, error: hooksErr } = await supabaseAdmin
       .from('host_webhooks').select('id, events, status').eq('host_id', booking.host_id).order('created_at', { ascending: true });
+    if (hooksErr) throw hooksErr;
     const active = (hooks || []).filter((h) => h.status === 'active');
     if (!active.length) return { queued: 0 };
 
@@ -138,55 +150,67 @@ async function enqueueBookingEvent(type, bookingId, opts = {}) {
 /** One send of one stored delivery. Never rejects. */
 async function attemptDelivery(deliveryId) {
   try {
-    const { data: row } = await supabaseAdmin
+    const { data: row, error: rowErr } = await supabaseAdmin
       .from('host_webhook_deliveries').select('*').eq('id', deliveryId).maybeSingle();
+    if (rowErr) throw rowErr;
     if (!row || row.status !== 'pending') return 'skipped';
+    // Six attempts is the ceiling even if a result update was lost after the sixth.
+    if (row.attempts >= MAX_ATTEMPTS) {
+      const { error } = await supabaseAdmin.from('host_webhook_deliveries').update({ status: 'failed' }).eq('id', row.id).eq('status', 'pending');
+      if (error) console.error('[hostWebhooks] update failed:', error.code || 'error');
+      return 'failed';
+    }
     // A first send (attempts 0) goes now; a retry waits for its time. This also turns away
     // a sender that read the row just after another one claimed it.
     if (row.attempts > 0 && new Date(row.next_attempt_at) > new Date()) return 'skipped';
 
-    const { data: hook } = await supabaseAdmin
-      .from('host_webhooks').select('id, url, secret_enc, status, failing_since').eq('id', row.webhook_id).maybeSingle();
+    const { data: hook, error: hookErr } = await supabaseAdmin
+      .from('host_webhooks').select('id, url, secret_enc, status').eq('id', row.webhook_id).maybeSingle();
+    if (hookErr) throw hookErr;
     if (!hook || hook.status !== 'active') return 'skipped';
 
-    const { data: claimed } = await supabaseAdmin
+    const { data: claimed, error: claimErr } = await supabaseAdmin
       .from('host_webhook_deliveries')
       .update({ attempts: row.attempts + 1, next_attempt_at: new Date(Date.now() + LEASE_MS).toISOString() })
       .eq('id', row.id).eq('status', 'pending').eq('attempts', row.attempts)
       .select('id');
+    if (claimErr) throw claimErr;
     if (!claimed || !claimed.length) return 'skipped';
 
     const attempt = row.attempts + 1;
     const body = JSON.stringify(row.payload);
     const timestamp = Math.floor(Date.now() / 1000);
-    const res = await postJson(hook.url, body, {
-      'Meeticulous-Event': row.event,
-      'Meeticulous-Delivery': row.payload.id,
-      'Meeticulous-Signature': sign(decrypt(hook.secret_enc), timestamp, body),
-    });
+    // decrypt() returns '' on failure and HMAC accepts an empty key: never sign with it.
+    const secret = decrypt(hook.secret_enc);
+    const res = secret
+      ? await postJson(hook.url, body, {
+        'Meeticulous-Event': row.event,
+        'Meeticulous-Delivery': row.payload.id,
+        'Meeticulous-Signature': sign(secret, timestamp, body),
+      })
+      : { ok: false, statusCode: null, error: 'secret_unavailable' };
+    const logErr = ({ error }) => { if (error) console.error('[hostWebhooks] update failed:', error.code || 'error'); };
     const nowIso = new Date().toISOString();
 
     if (res.ok) {
-      await supabaseAdmin.from('host_webhook_deliveries').update({
+      logErr(await supabaseAdmin.from('host_webhook_deliveries').update({
         status: 'delivered', delivered_at: nowIso, last_status_code: res.statusCode, last_error: null,
-      }).eq('id', row.id);
-      if (hook.failing_since) {
-        await supabaseAdmin.from('host_webhooks').update({ failing_since: null, updated_at: nowIso }).eq('id', hook.id);
-      }
+      }).eq('id', row.id));
+      // The database decides: only a row that is still failing is touched.
+      logErr(await supabaseAdmin.from('host_webhooks').update({ failing_since: null, updated_at: nowIso })
+        .eq('id', hook.id).not('failing_since', 'is', null));
       return 'delivered';
     }
 
     const final = attempt >= MAX_ATTEMPTS;
-    await supabaseAdmin.from('host_webhook_deliveries').update({
+    logErr(await supabaseAdmin.from('host_webhook_deliveries').update({
       status: final ? 'failed' : 'pending',
       ...(final ? {} : { next_attempt_at: minutesFromNow(RETRY_MINUTES[attempt - 1]) }),
       last_status_code: res.statusCode ?? null,
       last_error: res.error || 'network', // the code only: never the URL, secret or payload
-    }).eq('id', row.id);
-    if (!hook.failing_since) {
-      await supabaseAdmin.from('host_webhooks').update({ failing_since: nowIso, updated_at: nowIso })
-        .eq('id', hook.id).is('failing_since', null);
-    }
+    }).eq('id', row.id));
+    logErr(await supabaseAdmin.from('host_webhooks').update({ failing_since: nowIso, updated_at: nowIso })
+      .eq('id', hook.id).is('failing_since', null));
     return final ? 'failed' : 'retry';
   } catch (e) {
     console.error('[hostWebhooks] attempt failed:', e.code || 'error');
@@ -196,9 +220,10 @@ async function attemptDelivery(deliveryId) {
 
 /** The 5-minute job: send every pending delivery whose time has come. */
 async function processDue(limit = 50) {
-  const { data: due } = await supabaseAdmin
+  const { data: due, error } = await supabaseAdmin
     .from('host_webhook_deliveries').select('id').eq('status', 'pending')
     .lte('next_attempt_at', new Date().toISOString()).order('next_attempt_at', { ascending: true }).limit(limit);
+  if (error) throw error; // the cron wrapper logs it; a broken job must not look healthy
   const out = await Promise.all((due || []).map((d) => attemptDelivery(d.id)));
   return {
     sent: out.filter((r) => r === 'delivered').length,
