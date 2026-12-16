@@ -8,7 +8,7 @@
  */
 jest.mock('../../config/supabase', () => ({ supabaseAdmin: { from: jest.fn() } }));
 const { supabaseAdmin } = require('../../config/supabase');
-const { sellerReadiness } = require('../../services/payoutEligibility');
+const { sellerReadiness, readySellers } = require('../../services/payoutEligibility');
 
 let kyc; let profile; let fail;
 const chain = (table) => {
@@ -54,4 +54,41 @@ test('both missing are both reported', async () => {
 test('a failed read fails closed', async () => {
   fail = true;
   expect((await sellerReadiness('h1')).ready).toBe(false);
+});
+
+// The Explore lists ask the same question for many hosts at once.
+describe('readySellers', () => {
+  const GST = '27AAPFU0939F1ZV';
+  const CASES = [
+    ['approved with PAN', { status: 'approved', pan_number: 'enc' }, { host_entity_type: 'individual_huf', billing_details: {} }],
+    ['no KYC', null, { host_entity_type: 'individual_huf', billing_details: {} }],
+    ['pending KYC', { status: 'pending', pan_number: 'enc' }, { host_entity_type: 'individual_huf', billing_details: {} }],
+    ['approved without PAN', { status: 'approved', pan_number: null }, { host_entity_type: null, billing_details: null }],
+    ['business without GSTIN', { status: 'approved', pan_number: 'enc' }, { host_entity_type: 'company_firm_llp', billing_details: {} }],
+    ['business with GSTIN', { status: 'approved', pan_number: 'enc' }, { host_entity_type: 'company_firm_llp', billing_details: { gstin: GST } }],
+    ['malformed GSTIN', { status: 'approved', pan_number: 'enc' }, { host_entity_type: 'individual_huf', billing_details: { gstin: 'X' } }],
+  ];
+  const bulk = (table) => {
+    const c = { select: () => c, in: async () => (fail ? { data: null, error: { message: 'db down' } } : {
+      error: null,
+      data: table === 'kyc_submissions' ? (kyc ? [{ user_id: 'h1', ...kyc }] : []) : [{ id: 'h1', ...profile }],
+    }) };
+    return c;
+  };
+  test.each(CASES)('agrees with sellerReadiness: %s', async (_name, k, p) => {
+    kyc = k; profile = p;
+    const single = await sellerReadiness('h1');
+    supabaseAdmin.from.mockImplementation(bulk);
+    expect((await readySellers(['h1', 'h1'])).has('h1')).toBe(single.ready);
+  });
+  test('a failed read makes nobody ready', async () => {
+    fail = true;
+    supabaseAdmin.from.mockImplementation(bulk);
+    expect((await readySellers(['h1'])).size).toBe(0);
+  });
+  test('no hosts → no query', async () => {
+    supabaseAdmin.from.mockClear();
+    expect((await readySellers([])).size).toBe(0);
+    expect(supabaseAdmin.from).not.toHaveBeenCalled();
+  });
 });
