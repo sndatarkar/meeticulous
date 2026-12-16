@@ -33,7 +33,7 @@ vi.mock('../context/FeatureContext', () => ({ useFeature: vi.fn(() => true) }));
 
 import { useAuth } from '../context/AuthContext';
 import { useFeature } from '../context/FeatureContext';
-import { uploadProductFile, getPublicPlans, createProduct } from '../services/api';
+import { uploadProductFile, getPublicPlans, createProduct, getMyProducts, updateProduct } from '../services/api';
 import toast from 'react-hot-toast';
 import Products from '../pages/Products';
 import ProductEditor from '../pages/catalog/ProductEditor';
@@ -77,6 +77,82 @@ const openForm = async () => {
   return u;
 };
 
+test('hosts can save product page content and custom FAQs', async () => {
+  await renderProducts();
+  await openForm();
+  const fill = (id, value) => fireEvent.change(document.getElementById(id), { target: { value } });
+  expect(document.getElementById('prod-desc')).toBeNull();
+  fill('prod-url', 'https://example.com/brand-kit');
+  fill('prod-title', 'Brand kit');
+  const submit = () => fireEvent.submit(document.getElementById('product-form'));
+  submit();
+  expect(createProduct).not.toHaveBeenCalled();
+  fill('prod-price', '0');
+  submit();
+  expect(createProduct).not.toHaveBeenCalled();
+  fill('prod-summary', 'A quick start');
+  submit();
+  expect(createProduct).not.toHaveBeenCalled();
+  fill('prod-file-url', 'https://example.com/kit.pdf');
+  const editor = screen.getByRole('textbox', { name: 'Overview' });
+  editor.innerHTML = '<p>&nbsp;<br></p>';
+  fireEvent.input(editor);
+  submit();
+  expect(toast.error).toHaveBeenLastCalledWith('Enter a product overview.');
+  expect(createProduct).not.toHaveBeenCalled();
+  editor.innerHTML = '<b>Full overview</b>';
+  fireEvent.input(editor);
+  submit();
+  expect(toast.error).toHaveBeenLastCalledWith('Add at least one included item.');
+  expect(createProduct).not.toHaveBeenCalled();
+  for (const [item, key] of [['Fonts', 'Enter'], ['Templates', ',']]) {
+    fill('prod-included', item);
+    fireEvent.keyDown(document.getElementById('prod-included'), { key });
+  }
+  submit();
+  expect(toast.error).toHaveBeenLastCalledWith('Add at least one FAQ.');
+  fill('prod-note', 'Requires Figma');
+  fireEvent.click(screen.getByRole('button', { name: 'Add FAQ' }));
+  fireEvent.change(screen.getByLabelText('Question 1'), { target: { value: 'Is it editable?' } });
+  fireEvent.change(screen.getByLabelText('Answer 1'), { target: { value: 'Yes' } });
+  fireEvent.submit(document.getElementById('product-form'));
+  await waitFor(() => expect(createProduct).toHaveBeenCalledWith(expect.objectContaining({
+    product_url: 'https://example.com/brand-kit',
+    description: 'A quick start', short_description: 'A quick start', long_description: '<b>Full overview</b>',
+    included_items: ['Fonts', 'Templates'], important_note: 'Requires Figma',
+    faqs: [{ question: 'Is it editable?', answer: 'Yes' }],
+  })));
+});
+
+test('legacy descriptions stay editable and unrelated saves preserve existing URLs and copy', async () => {
+  useAuth.mockReturnValue({ user: { plan: 'creator' }, updateUser: vi.fn() });
+  getMyProducts.mockResolvedValueOnce({ data: [{ id: '123', title: 'Guide', type: 'pdf', price: 0,
+    description: 'Original overview', file_url: 'https://example.com/guide.pdf', product_url: 'https://example.com/guide' }] });
+  render(<MemoryRouter initialEntries={['/dashboard/product/edit/123']}>
+    <Routes>
+      <Route path="/dashboard/product/edit/:id" element={<ProductEditor />} />
+      <Route path="/dashboard/products" element={<div />} />
+    </Routes>
+  </MemoryRouter>);
+  const overview = await screen.findByRole('textbox', { name: 'Overview' });
+  await waitFor(() => expect(overview.textContent).toBe('Original overview'));
+  expect(document.getElementById('prod-summary').value).toBe('Original overview');
+  fireEvent.submit(overview.closest('form'));
+  expect(updateProduct).not.toHaveBeenCalled();
+  const included = document.getElementById('prod-included');
+  fireEvent.change(included, { target: { value: 'Guide' } });
+  fireEvent.keyDown(included, { key: 'Enter' });
+  fireEvent.click(screen.getByRole('button', { name: 'Add FAQ' }));
+  fireEvent.change(screen.getByLabelText('Question 1'), { target: { value: 'Is it editable?' } });
+  fireEvent.change(screen.getByLabelText('Answer 1'), { target: { value: 'Yes' } });
+  fireEvent.submit(overview.closest('form'));
+  await waitFor(() => expect(updateProduct).toHaveBeenCalled());
+  const payload = updateProduct.mock.calls[0][1];
+  expect(payload.long_description).toBe('Original overview');
+  expect(payload.product_url).toBe('https://example.com/guide');
+  expect(payload).not.toHaveProperty('description');
+});
+
 describe('Products — file upload guard', () => {
   test('blocks an oversized (>2MB) file before calling uploadProductFile', async () => {
     await renderProducts('creator');
@@ -117,6 +193,18 @@ describe('Products — validation error surfacing', () => {
 
     const titleInput = screen.getByPlaceholderText(/UI Component Kit/i);
     fireEvent.change(titleInput, { target: { value: 'My Guide' } });
+    for (const [id, value] of [['prod-price', '199'], ['prod-summary', 'My guide'], ['prod-file-url', 'https://example.com/file.pdf']]) {
+      fireEvent.change(document.getElementById(id), { target: { value } });
+    }
+    const editor = document.getElementById('prod-overview');
+    editor.textContent = 'Full guide';
+    fireEvent.input(editor);
+    const included = document.getElementById('prod-included');
+    fireEvent.change(included, { target: { value: 'Guide' } });
+    fireEvent.keyDown(included, { key: 'Enter' });
+    fireEvent.click(screen.getByRole('button', { name: 'Add FAQ' }));
+    fireEvent.change(screen.getByLabelText('Question 1'), { target: { value: 'Is it editable?' } });
+    fireEvent.change(screen.getByLabelText('Answer 1'), { target: { value: 'Yes' } });
     fireEvent.submit(titleInput.closest('form'));
 
     await waitFor(() => expect(toast.error).toHaveBeenCalled());
@@ -124,20 +212,13 @@ describe('Products — validation error surfacing', () => {
   });
 });
 
-describe('Products — thumbnail by URL', () => {
-  test('renders a live preview img when an image URL is pasted', async () => {
-    await renderProducts('creator');
-    const u = await openForm();
-
-    const urlInput = screen.getByPlaceholderText(/https:\/\/\.\.\.|paste an image url/i);
-    await u.type(urlInput, 'https://cdn.example/cover.png');
-
-    await waitFor(() => {
-      const preview = document.querySelector('img[alt="Cover preview"]');
-      expect(preview).toBeTruthy();
-      expect(preview.getAttribute('src')).toBe('https://cdn.example/cover.png');
-    });
-  });
+test('product thumbnails use the upload control without an image URL option', async () => {
+  await renderProducts('creator');
+  await openForm();
+  expect(screen.getByText('Click or drag and drop a thumbnail')).toBeTruthy();
+  expect(screen.getByRole('button', { name: 'Choose file' })).toBeTruthy();
+  expect(screen.queryByText(/paste image url/i)).toBeNull();
+  expect(screen.queryByLabelText(/thumbnail url/i)).toBeNull();
 });
 
 // ── Plan-tier upgrade gate ────────────────────────────────────────────────────
@@ -223,4 +304,47 @@ describe('Products — kill-switch gate (feature off)', () => {
     expect(await screen.findByText(/temporarily unavailable/i)).toBeTruthy();
     expect(screen.queryByText(/upgrade to pro/i)).toBeNull();
   });
+});
+
+test('product table shows listing details and opens an unsaved duplicate', async () => {
+  const product = { id: '123', title: 'Design kit', short_description: 'Editable kit', type: 'pdf', price: 399,
+    purchase_count: 6, created_at: '2026-11-04T09:00:00Z', is_active: true, slug: 'design-kit' };
+  getMyProducts.mockResolvedValueOnce({ data: [product] }).mockResolvedValueOnce({ data: [product] });
+  await renderProducts();
+  await screen.findByRole('table', { name: 'Your products' });
+  expect(screen.getByText('Editable kit')).toBeTruthy();
+  expect(screen.getByText('₹399')).toBeTruthy();
+  expect(screen.getByText('04 Nov 2026')).toBeTruthy();
+  expect(screen.getByRole('button', { name: 'Disable' })).toBeTruthy();
+  fireEvent.click(screen.getByRole('button', { name: 'Duplicate' }));
+  await screen.findByDisplayValue('Copy of Design kit');
+  expect(createProduct).not.toHaveBeenCalled();
+  expect(updateProduct).not.toHaveBeenCalled();
+});
+
+test('Enable guides incomplete listings to a single save and enable action', async () => {
+  const product = { id: 'old', title: 'Old kit', type: 'pdf', price: 0, is_active: false,
+    description: 'Kit overview', included_items: ['Guide'], file_url: 'https://example.com/kit.pdf' };
+  useAuth.mockReturnValue({ user: { plan: 'creator' } });
+  getMyProducts.mockResolvedValueOnce({ data: [product] }).mockResolvedValueOnce({ data: [product] });
+  updateProduct.mockRejectedValueOnce({ response: { status: 422, data: { errors: [
+    { field: 'short_description' }, { field: 'long_description' }, { field: 'faqs' },
+  ] } } });
+  render(<MemoryRouter initialEntries={['/dashboard/products']}>
+    <Routes>
+      <Route path="/dashboard/products" element={<Products />} />
+      <Route path="/dashboard/product/edit/:id" element={<ProductEditor />} />
+    </Routes>
+  </MemoryRouter>);
+  fireEvent.click(await screen.findByRole('button', { name: 'Enable' }));
+  await screen.findByText(/Short Summary, Overview, FAQs/);
+  expect(screen.getAllByText('Save and enable').length).toBeGreaterThan(0);
+  fireEvent.click(screen.getByRole('button', { name: 'Add FAQ' }));
+  fireEvent.change(screen.getByLabelText('Question 1'), { target: { value: 'Format?' } });
+  fireEvent.change(screen.getByLabelText('Answer 1'), { target: { value: 'PDF' } });
+  fireEvent.submit(document.getElementById('product-form'));
+  await waitFor(() => expect(updateProduct).toHaveBeenLastCalledWith('old', expect.objectContaining({
+    is_active: true, short_description: 'Kit overview', long_description: 'Kit overview',
+    faqs: [{ question: 'Format?', answer: 'PDF' }],
+  })));
 });

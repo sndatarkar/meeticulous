@@ -8,7 +8,7 @@
  */
 import { useEffect, useState } from "react";
 import { Link, Navigate, useLocation, useParams } from "react-router-dom";
-import { ExternalLink, Play } from "lucide-react";
+import { Check, ExternalLink, Play, ListVideo } from "lucide-react";
 import Seo from "../components/common/Seo";
 import { getCoursePublic, getCourseContent } from "../services/api";
 import { useAuth } from "../context/AuthContext";
@@ -28,6 +28,7 @@ export default function CourseEnrolled() {
   const { user, loading: authLoading } = useAuth();
   useMinimalFooter(true);
 
+  const [failedCover, setFailedCover] = useState(null);
   const [view, setView] = useState({ status: "loading" }); // loading | owned | out
 
   useEffect(() => {
@@ -61,56 +62,65 @@ export default function CourseEnrolled() {
   const paidOn = receipt?.paid_at ? fmtDate(receipt.paid_at) : null;
 
   return (
-    <div className="min-h-screen bg-cream text-ink">
+    <div className="bg-cream px-4 py-6 text-ink sm:py-10">
       <Seo
         title={`You're enrolled · ${course.title}`}
         description={`${course.title} by ${hostName}.`}
         canonical={`${SITE_URL}${path}`}
         robots="noindex"
       />
-      <main className="mx-auto flex max-w-2xl flex-col gap-8 px-5 py-10 sm:py-16">
-        <h1 className="font-display text-4xl font-extrabold leading-tight tracking-tight text-maroon sm:text-5xl">
-          You're enrolled. <span className="font-serif font-normal italic tracking-normal text-rose">See you inside.</span>
-        </h1>
+      <main className="mx-auto flex max-w-[32rem] flex-col gap-5 rounded-3xl border border-maroon-100 bg-white p-5 shadow-sm sm:p-7">
+        <header className="text-center">
+          <div className="mx-auto mb-3 grid h-12 w-12 place-items-center rounded-full bg-success-bg text-success-fg">
+            <Check size={25} strokeWidth={2.5} aria-hidden="true" />
+          </div>
+          <h1 className="font-heading text-2xl font-bold tracking-tight text-maroon sm:text-3xl">
+            You're enrolled.
+          </h1>
+          <p className="mt-1 text-sm text-muted">
+            {online ? "Your course is saved in My courses." : "Your course is ready to watch."}
+          </p>
+        </header>
 
-        <div className="flex items-center gap-4">
-          {course.thumbnail_url ? (
-            <img src={course.thumbnail_url} alt="" width={80} height={80} className="h-20 w-20 flex-none rounded-lg object-cover" />
-          ) : (
-            <span aria-hidden="true" className="h-20 w-20 flex-none rounded-lg bg-maroon" />
-          )}
+        <div className="flex items-center gap-3 border-t border-maroon-100 pt-5">
+          <div className="grid aspect-video w-24 shrink-0 place-items-center overflow-hidden rounded-xl bg-blush text-maroon sm:w-32">
+            {course.thumbnail_url && failedCover !== course.thumbnail_url ? (
+              <img src={course.thumbnail_url} alt="" onError={() => setFailedCover(course.thumbnail_url)}
+                className="h-full w-full object-cover" />
+            ) : <ListVideo size={24} aria-hidden="true" />}
+          </div>
           <div className="min-w-0">
-            <p className="text-xs font-semibold text-muted">Course · {online ? "Online access" : "Watch on Meeticulous"}</p>
-            <p className="break-words text-lg font-bold text-ink">{course.title}</p>
-            <p className="text-sm text-muted">By <Link to={hostPath} className="font-semibold text-maroon hover:underline">{hostName}</Link></p>
+            <p className="text-xs text-muted">{online ? "Online access" : "Watch on Meeticulous"}</p>
+            <h2 className="my-0.5 break-words text-base font-bold leading-snug text-ink sm:text-lg">{course.title}</h2>
+            <p className="break-words text-sm text-muted">By <Link to={hostPath} className={linkCls}>{hostName}</Link></p>
           </div>
         </div>
 
         {receipt && (
           <section aria-label="Receipt" className="flex flex-col gap-2">
-            <dl className="border-t border-neutral-200 text-sm">
+            <dl className="rounded-xl bg-blush/40 px-4 text-sm tabular-nums">
               {discount > 0 && (
-                <div className="flex justify-between gap-3 border-b border-neutral-200 py-2.5">
+                <div className="flex justify-between gap-3 border-b border-maroon-100 py-2.5">
                   <dt>Promo{receipt.code ? ` (${receipt.code})` : ""}</dt>
                   <dd className="font-semibold text-success-fg">−{rupees(discount)}</dd>
                 </div>
               )}
               {paidOn && (
-                <div className="flex justify-between gap-3 border-b border-neutral-200 py-2.5">
-                  <dt>Date</dt>
+                <div className="flex justify-between gap-3 border-b border-maroon-100 py-2.5">
+                  <dt>Enrollment date</dt>
                   <dd>{paidOn}</dd>
                 </div>
               )}
-              <div className="flex items-baseline justify-between pt-4">
+              <div className="flex items-baseline justify-between py-2.5">
                 <dt className="font-bold">{paid ? "Paid" : "Total"}</dt>
-                <dd className="font-display text-2xl font-extrabold">{paid ? rupees(receipt.amount_paid) : "Free"}</dd>
+                <dd className="text-base font-bold text-maroon">{paid ? rupees(receipt.amount_paid) : "Free"}</dd>
               </div>
             </dl>
-            {receipt.receipt_email && <p className="text-xs text-muted">A receipt is on its way to {receipt.receipt_email}</p>}
+            {paid && receipt.receipt_email && <p className="break-words text-xs text-muted">Billing email: {receipt.receipt_email}</p>}
           </section>
         )}
 
-        <section className="flex flex-col gap-4 border-t-2 border-ink pt-6">
+        <section className="flex flex-col gap-3">
           {online ? (
             <>
               {access.google_email && (
@@ -127,11 +137,11 @@ export default function CourseEnrolled() {
               )}
             </>
           ) : (
-            <Link to={path} className="mt-btn mt-btn--block">
+            <Link to={path} state={{ startWatching: true }} className="mt-btn mt-btn--block">
               <Play size={16} aria-hidden="true" /> Start watching
             </Link>
           )}
-          <nav aria-label="Next" className="flex flex-wrap gap-x-6 gap-y-2">
+          <nav aria-label="Next" className="flex flex-wrap justify-center gap-x-6 gap-y-2">
             <Link to="/user/courses" className={linkCls}>Go to My courses</Link>
             {paid && <Link to="/user/invoices" className={linkCls}>Invoices</Link>}
           </nav>

@@ -99,14 +99,14 @@ test('paid state → receipt block, email note and dashboard links', async () =>
   expect(screen.getByText('₹799')).toBeTruthy();
   expect(screen.getByText('Promo (SAVE200)')).toBeTruthy();
   expect(screen.getByText('−₹200')).toBeTruthy();
-  expect(screen.getByText('A receipt is on its way to r@x.com')).toBeTruthy();
+  expect(screen.getByText('Billing email: r@x.com')).toBeTruthy();
   expect(href('Go to My courses')).toBe('/user/courses');
   expect(href('Invoices')).toBe('/user/invoices');
   expect(screen.queryByText(/Contact Jane Doe/)).toBeNull(); // no host contact link for now
 });
 
-test('free state → Free, no Invoices, no receipt note without an email', async () => {
-  renderAt({ amount_paid: 0, discount: 0, code: null, paid_at: '2026-12-11T10:00:00Z', receipt_email: null });
+test('free state → Free, no Invoices, no receipt promise even with an email', async () => {
+  renderAt({ amount_paid: 0, discount: 0, code: null, paid_at: '2026-12-11T10:00:00Z', receipt_email: 'buyer@example.com' });
   await ready();
   expect(screen.getByText('Free')).toBeTruthy();
   expect(screen.queryByRole('link', { name: 'Invoices' })).toBeNull();
