@@ -49,6 +49,11 @@ describe('a whole search', () => {
   test('profession and city', () => {
     expect(run('software engineer in Nagpur')).toMatchObject({ type: 'services', category: 'software-engineer', match: 'exact', ids: ['seo-free', 'code'] });
   });
+  test('a price never opens Hosts, which cannot filter by it', () => {
+    expect(run('react above 1000').type).toBe('courses');
+    const lists = { ...LISTS, courses: [], products: [] };
+    expect(resolve(lists, { type: 'auto', q: 'code above 1000', price: '', city: '', mode: '', category: '', service: '', kind: '' }, OPEN).type).toBe('services');
+  });
   test('product type and price', () => {
     expect(run('free resume pdf')).toMatchObject({ type: 'products', ids: ['notes'], q: 'resume', kind: 'pdf', price: 'free' });
   });
