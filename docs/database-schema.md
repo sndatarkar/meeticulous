@@ -771,10 +771,15 @@ Items previously listed here as pending are now live:
   written "Key takeaways"). Service role only. Without it the blog page hides comments and reactions and
   posts load without a summary. Rollback in file header.
 
+- **v3.261** (`v3.261_score_new_listings.sql`) — **APPLIED 2026-12-16** on the Meeticulous DB (founder-requested) and verified: create, edit and hours each rescore (tested in a rolled-back transaction), existing scores unchanged. Two triggers give a service its Explore score when it is created or
+  edited, and when its host changes weekly hours. Before, that waited for the Friday pass or a first booking. No code depends on it. Undo in file header.
+- **v3.260** (`v3.260_search_controls.sql`) — **APPLIED 2026-12-16** on the Meeticulous DB (founder-requested) and verified: both tables empty, RLS on, no anon/authenticated access, pin clashes refused. Adds `search_hidden` (a service, or a host and all their listings, kept
+  out of search, with a reason) and `search_pins` (a service held at place 1 to 3 for one search or for browsing, always with an end date;
+  two EXCLUDE constraints stop clashes). Service role only. Undo: drop both tables.
 - **v3.259** (`v3.259_service_score_visible_reviews.sql`) — **APPLIED 2026-12-16** on the Meeticulous DB (founder-requested) and verified: 37 services rescored, 0 still count a hidden review, grants unchanged. Replaces `compute_service_score` so the Explore
   quality score counts only `visible`, `guest_to_host` reviews, then recomputes every score. Before it, 15 hidden demo reviews and 4
   host-written reviews raised 8 of the 22 searchable services. No code depends on it. Undo: re-run the v3.72 function and recompute.
-- **v3.260** (`v3.260_host_webhooks.sql`) — **PENDING (not applied)**. Host booking webhooks: tables `host_webhooks` + `host_webhook_deliveries` (RLS on, service role only), `limits.webhooks = 3` on the Pro plan slugs, and the `HOST_WEBHOOK_PAUSED` notification event. Flag `host_webhooks` ships OFF. Apply on both DBs only with the founder's yes.
+- **v3.263** (`v3.263_host_webhooks.sql`) — **PENDING (not applied)**. Host booking webhooks: tables `host_webhooks` + `host_webhook_deliveries` (RLS on, service role only), `limits.webhooks = 3` on the Pro plan slugs, and the `HOST_WEBHOOK_PAUSED` notification event. Flag `host_webhooks` ships OFF. Apply on both DBs only with the founder's yes.
 - **v3.258** (`v3.258_new_email_events.sql`) — **APPLIED 2026-12-16** on the Meeticulous DB (founder-requested) and verified: the five rows went from email off to on, no other row changed. Turns email on for `MEMBERSHIP_NEW_POST`, `MEMBERSHIP_NEW_MEMBER`,
   `MEMBERSHIP_RENEWED`, `MEMBERSHIP_PAYMENT_FAILED` and `COMMUNITY_COLLABORATOR_ADDED` (bell only before). They start sending
   once the code with their templates reaches `main`. Rollback in file header.

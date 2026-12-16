@@ -38,7 +38,7 @@
 ### Task 1: Tables, plan limit and switch
 
 **Files:**
-- Create: `server/migrations/v3.260_host_webhooks.sql` (use the next free number on the release branch at the time)
+- Create: `server/migrations/v3.263_host_webhooks.sql` (use the next free number on the release branch at the time)
 - Modify: `server/config/featureRegistry.js`, `server/services/featureFlags.js` (`FAIL_CLOSED_KEYS`), `client/src/pages/admin/AdminPlans.jsx` (`LIMIT_KEYS`), `docs/database-schema.md`
 - Test: `server/tests/unit/hostWebhooksFlag.test.js`
 

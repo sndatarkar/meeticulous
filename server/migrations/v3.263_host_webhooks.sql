@@ -1,4 +1,4 @@
--- v3.260 — Host booking webhooks (Pro): tables, plan limit and the paused-webhook notice.
+-- v3.263 — Host booking webhooks (Pro): tables, plan limit and the paused-webhook notice.
 --
 -- A host registers up to `subscription_plans.limits.webhooks` HTTPS URLs. Each booking
 -- event (confirmed, rescheduled, cancelled) becomes one host_webhook_deliveries row per

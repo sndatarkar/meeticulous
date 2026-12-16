@@ -162,6 +162,9 @@ const PRERENDER_ROUTES = [
   '/templates',
   '/explore',
   '/explore/services',
+  '/explore/hosts',
+  '/explore/courses',
+  '/explore/products',
   '/opening',
   '/inaugurators',
   '/press',
@@ -659,8 +662,9 @@ async function prerender() {
       // serial pass (a transient build-fetch blip usually clears on the idle
       // retry); a persistent one is handled after the loop — the poisoned file is
       // never written either way, so the route serves its live fallback, not a 500.
-      if (/class="[^"]*\bbas-error\b/.test(html)) {
-        const e = new Error('rendered the branded ErrorPage (build-time data fetch failed) — not baking a 500');
+      // The Explore pages show their own "couldn't load" box (CardGrid LoadError): same rule.
+      if (/class="[^"]*\bbas-error\b|\bdata-load-error\b/.test(html)) {
+        const e = new Error('rendered an error state (build-time data fetch failed) — not baking a 500');
         e.errorBake = true;
         throw e;
       }

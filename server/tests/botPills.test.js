@@ -1,4 +1,5 @@
 // Mock the Anthropic client + budget so llmPills never hits the network.
+process.env.AI_EXTRAS_ENABLED = 'true'; // these features are off by default (lib/aiExtras.js)
 jest.mock('../services/ai/anthropicClient', () => ({
   MODELS: { generate: 'claude-haiku-4-5' },
   isConfigured: jest.fn(() => false),

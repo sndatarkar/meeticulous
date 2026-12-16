@@ -15,6 +15,7 @@
 const { isFeatureEnabled } = require('../featureFlags');
 const anthropicClient = require('../ai/anthropicClient');
 const botBudget = require('../../lib/botBudget');
+const { aiExtrasEnabled } = require('../../lib/aiExtras');
 const sendEmail = require('../../utils/sendEmail');
 
 const FLAG = 'bot_gap_digest';
@@ -55,7 +56,7 @@ function clusterGaps(rows = []) {
 
 // Best-effort Haiku draft of a help-doc stub for one theme. Null on no key / over budget / error.
 async function draftStub(theme) {
-  if (!theme || !anthropicClient.isConfigured()) return null;
+  if (!theme || !aiExtrasEnabled() || !anthropicClient.isConfigured()) return null;
   const budget = await botBudget.tryConsume();
   if (!budget.allowed) return null;
   try {
@@ -99,8 +100,11 @@ async function runGapDigest(now = new Date()) {
   // Close gaps the docs now answer BEFORE clustering, so the digest only reports real holes.
   let autoResolved = 0;
   try {
-    const r = await require('./gapResolver').resolveCoveredGaps();
-    autoResolved = (r.resolved || []).length;
+    // Up to 60 model calls. Off here only: the manual script and KB reseed still run it.
+    if (aiExtrasEnabled()) {
+      const r = await require('./gapResolver').resolveCoveredGaps();
+      autoResolved = (r.resolved || []).length;
+    }
   } catch (e) { console.error('[gaps] auto-resolve failed:', e.message); }
   let rows;
   try {

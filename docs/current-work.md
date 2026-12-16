@@ -6,9 +6,29 @@ _Last updated: 2026-12-16_
 > **Status: PR against `release/2026-12`, shipped OFF.** Spec: `docs/superpowers/specs/2026-12-16-host-webhooks-design.md`.
 
 - Pro hosts (limit from `limits.webhooks`, 3) get signed `booking.confirmed` / `rescheduled` / `cancelled` events at their own HTTPS URL; six tries over about 24 hours, paused after 3 days without success, deliveries deleted after 30 days. Settings → Integrations → Webhooks.
-- **Flag `host_webhooks` is OFF** and fails closed. **Migration v3.260 is PENDING** (needs the founder's yes; apply on both DBs).
+- **Flag `host_webhooks` is OFF** and fails closed. **Migration v3.263 is PENDING** (needs the founder's yes; apply on both DBs).
 - **Privacy wording approved by the founder on 2026-12-16:** one new sentence (plus "That tool may store your details outside India.") at the end of the "Between hosts and guests" item in `Privacy.jsx` section 4. The page's "Last updated" date (10 December 2026) was not changed.
 - Help article is a draft at `docs/drafts-help/webhooks.md` (kept out of `docs/help/` so it is not listed, in the sitemap, or in the support bot until launch).
+
+## Search console, step 1 (release/2026-12) — 2026-12-16
+
+> **Status: PR against `release/2026-12`.** Plan: `docs/superpowers/specs/2026-12-16-search-console-design.md`. Migration v3.260 applied live 2026-12-16.
+
+- `/admin/search`: every service with its score and place, why it has that score, try any search, hide a listing or a host, pin to place 1 to 3. Permissions `search.view` and `search.manage` (super admin and operations; staff get them at their next login).
+- The console ranks with the same code as guests (`exploreSearch.explain`), so it cannot disagree with Explore.
+- The never-launched `/admin/explore` page and its routes are deleted; their tables never existed on the live database.
+- **Next:** new 75/25 ranker behind a flag (step 2), impressions and linked clicks (step 3), weights editor (step 4).
+
+## Explore hub, stage 2 (release/2026-12) — 2026-12-16
+
+> **Status: PR against `release/2026-12`.** Plan: `docs/superpowers/plans/2026-12-16-explore-hub-stage-2.md`. Built on the search console branch (PR #733), which merges first.
+
+- `/explore/hosts`, `/explore/courses` and `/explore/products`, each with its own filters and cards, and tabs with the number of matches.
+- A search opens the page that fits (`type=auto`, `lib/exploreChoose.js`): a type word, then the page the guest is on, then a host's name, then the strongest match. The answer is handed to that page, so one search is one request.
+- Short links `/hosts`, `/courses`, `/products` and their singulars: 302 for now, like `/find` and `/search`. Make them 301 after 2 to 4 weeks.
+- Paid courses and products are listed only while their host can sell (`readySellers`, the same rule as checkout). Hiding a host in the search console hides everything they sell.
+- **Before the release ships (founder):** unpublish the ₹1 test course, product and membership tier, and "Payment Test (team only)".
+- **Next (stage 3):** Memberships, once it has 6 items from 3 hosts.
 
 ## Explore hub, stage 1 (release/2026-12) — 2026-12-16
 

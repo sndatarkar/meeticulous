@@ -1,6 +1,7 @@
 'use strict';
 
 // Mocks — keep it simple. anthropicClient unconfigured so no real Haiku calls.
+process.env.AI_EXTRAS_ENABLED = 'true'; // these features are off by default (lib/aiExtras.js)
 jest.mock('../services/ai/anthropicClient', () => ({
   MODELS: { generate: 'claude-haiku-4-5-20251001' },
   isConfigured: () => false,
