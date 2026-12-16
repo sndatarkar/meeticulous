@@ -345,6 +345,13 @@ function search(catalog, options = {}, now = Date.now()) {
   return { cards: rows.map((r) => (r.pinned ? { ...r.card, teamPick: true } : r.card)), ...found };
 }
 
+// A host's rating is that of all their reviews, so a service with one review weighs one.
+function ratingOf(entries) {
+  const reviews = entries.reduce((n, e) => n + (e.card.reviewCount || 0), 0);
+  const sum = entries.reduce((n, e) => n + (e.card.avgRating || 0) * (e.card.reviewCount || 0), 0);
+  return { reviewCount: reviews, avgRating: reviews ? Math.round((sum / reviews) * 10) / 10 : null };
+}
+
 // Hosts come from the services list: a host ranks by their best matching service.
 // Pins belong to services, so they do not move hosts.
 function searchHosts(catalog, options = {}) {
@@ -362,6 +369,8 @@ function searchHosts(catalog, options = {}) {
       city: entry.city ? cityLabel(entry.city) : '',
       serviceCount: own.length,
       fromPrice: rupees.length ? Math.min(...rupees) : null,
+      ...ratingOf(own),
+      ...entry.hostFacts,
       url: `/${hostUsername}`,
     });
   }
