@@ -10,6 +10,7 @@
 // never empty the page.
 const { search, searchHosts, pinKey, facetsOf, trimStopwords, typeWordOf, norm, wordsOf } = require('./exploreSearch');
 const { chooseType, PEOPLE } = require('./exploreChoose');
+const { everythingIn } = require('./exploreRank');
 const { TYPE_FILTERS } = require('./exploreTypes');
 
 const UNIT = '(?:(?:rs|inr|rupees) ?)?';
@@ -68,11 +69,12 @@ const asGood = (a, b) => Boolean(b?.total) && quality(b) >= quality(a);
 function searchAll(lists, controls, open) {
   const found = {};
   const named = typeWordOf(controls.q);
+  const everything = everythingIn(lists);
   for (const name of open) {
     const list = lists[listOf(name)];
     if (!list) continue;
     // Each page searches with the filters it has, so a tab's count is what the tab shows.
-    const options = { q: controls.q, named: name === named, ...Object.fromEntries(TYPE_FILTERS[name].map((key) => [key, controls[key]])) };
+    const options = { q: controls.q, named: name === named, ranker: controls.ranker, everything, ...Object.fromEntries(TYPE_FILTERS[name].map((key) => [key, controls[key]])) };
     const result = name === 'hosts' ? searchHosts(list, options) : search(list, options);
     found[name] = { ...result, total: result.cards.length };
   }

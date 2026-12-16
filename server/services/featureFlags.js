@@ -34,7 +34,8 @@ async function loadFlags() {
 // crmOnly). It ships OFF and must stay off if its row is missing or the read fails.
 // `route_sale_payouts` moves host money (Route transfers for sales): a missing row or
 // read error must never start transfers.
-const FAIL_CLOSED_KEYS = new Set(['unified_login', 'crm_admin_sends', 'crm_automation','crm_second_touch', 'crm_list_engagement', 'community', 'community_writes', 'community_tithi', 'community_ads', 'community_v2', 'community_memberships', 'host_linkedin_login', 'bot_tool_loop', 'tithi_proactive', 'bot_institutional_memory', 'bot_person_memory', 'bot_gap_digest', 'web_push', 'marketing_push', 'route_sale_payouts']);
+// `explore_ranker_v2` swaps the order of Explore results: it must never turn itself on.
+const FAIL_CLOSED_KEYS = new Set(['unified_login', 'crm_admin_sends', 'crm_automation','crm_second_touch', 'crm_list_engagement', 'community', 'community_writes', 'community_tithi', 'community_ads', 'community_v2', 'community_memberships', 'host_linkedin_login', 'bot_tool_loop', 'tithi_proactive', 'bot_institutional_memory', 'bot_person_memory', 'bot_gap_digest', 'web_push', 'marketing_push', 'route_sale_payouts', 'explore_ranker_v2']);
 
 // Fail-open (default): unknown / errored feature flags default to enabled so a
 // missing migration never bricks a normal feature. Security keys override this
