@@ -19,7 +19,7 @@ const USE_ROWS = [
 const Privacy = () => (
   <LegalLayout
     title="Privacy Policy"
-    updated="10 December 2026"
+    updated="17 December 2026"
     current="/privacy"
     description="How Meeticulous collects, uses, and protects your data under India's DPDP Act 2023 and GDPR. Read our full privacy policy."
     intro={
