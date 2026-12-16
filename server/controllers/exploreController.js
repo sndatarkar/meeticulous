@@ -9,6 +9,7 @@ const responseCache = require('../services/responseCache');
 const { setPublicCache } = require('../utils/httpCache');
 const { search, suggest, facetsOf, norm, cityOf } = require('../lib/exploreSearch');
 const { OPEN_TYPES } = require('../lib/exploreTypes');
+const { controlRows, loadHidden } = require('../services/searchControls');
 
 // Read-through cache TTL for the public catalog (matches host/service pages).
 const EXPLORE_CACHE_MS = 120 * 1000;
@@ -123,29 +124,19 @@ function toEntry(row, profLabel, svcLabel, pins) {
   };
 }
 
-// What admins hid or pinned (v3.260). Before that migration the tables do not exist,
-// and nothing is hidden or pinned. Any other error is thrown: a listing someone hid
-// must not come back because a lookup failed.
-const MISSING_TABLE = new Set(['42P01', 'PGRST205']);
-const controlRows = ({ data, error }) => {
-  if (error && !MISSING_TABLE.has(error.code)) throw error;
-  return data || [];
-};
-
 const bustCatalog = () => responseCache.bust(CATALOG_KEY);
 
 // One DB read (+ four tiny lookups) builds the whole searchable catalog.
 async function buildCatalog() {
-  const [svcRes, profRes, catRes, hiddenRes, pinRes] = await Promise.all([
+  const [svcRes, profRes, catRes, hidden, pinRes] = await Promise.all([
     baseQuery().limit(CATALOG_CAP),
     supabaseAdmin.from('categories').select('slug, label'),
     supabaseAdmin.from('service_categories').select('primary_category, slug, name'),
-    supabaseAdmin.from('search_hidden').select('item_type, item_id'),
+    loadHidden(),
     supabaseAdmin.from('search_pins').select('query, service_id, position, starts_at, ends_at')
       .gt('ends_at', new Date().toISOString()),
   ]);
   if (svcRes.error) throw svcRes.error; // thrown → not cached; outer catch returns 500
-  const hidden = new Set(controlRows(hiddenRes).map((r) => `${r.item_type}:${r.item_id}`));
   const pins = new Map();
   for (const r of controlRows(pinRes)) {
     const pin = { query: r.query, position: r.position, starts: r.starts_at, ends: r.ends_at };
