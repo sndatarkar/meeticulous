@@ -34,6 +34,38 @@ const renderAt = (path) => render(
 
 beforeEach(() => { vi.clearAllMocks(); });
 
+function completeRequiredFields() {
+  const fill = (id, value) => fireEvent.change(document.getElementById(id), { target: { value } });
+  fill('crs-price', '0');
+  fill('crs-desc', 'Make a short film');
+  fill('crs-language', 'English');
+  fill('crs-duration-0', '15');
+  const overview = screen.getByRole('textbox', { name: 'Overview' });
+  overview.innerHTML = '<p>Film a scene.</p>';
+  fireEvent.input(overview);
+  for (const id of ['crs-outcomes', 'crs-included_items']) {
+    fill(id, 'Lighting exercise');
+    fireEvent.blur(document.getElementById(id));
+  }
+  fireEvent.click(screen.getByRole('button', { name: /Add FAQ/ }));
+  fireEvent.change(screen.getByLabelText('Question 1'), { target: { value: 'When?' } });
+  fireEvent.change(screen.getByLabelText('Answer 1'), { target: { value: 'Anytime' } });
+}
+
+it('requires an explicit price and rejects a missing duration', () => {
+  renderAt('/dashboard/course/add-new');
+  const submit = () => fireEvent.submit(document.getElementById('course-form'));
+  submit();
+  expect(toast.error).toHaveBeenCalledWith('Enter a price or use 0 for a free course.');
+  completeRequiredFields();
+  for (const [id, value] of [['crs-title', 'Film'], ['crs-lesson-0', 'Start'], ['crs-video-0', 'https://youtu.be/a'], ['crs-duration-0', '']]) {
+    fireEvent.change(document.getElementById(id), { target: { value } });
+  }
+  submit();
+  expect(toast.error).toHaveBeenCalledWith(expect.stringContaining('duration'));
+  expect(createCourse).not.toHaveBeenCalled();
+});
+
 describe('CourseEditor delivery', () => {
   it('online mode hides lesson video inputs and requires the folder link', async () => {
     renderAt('/dashboard/course/add-new');
@@ -56,6 +88,7 @@ describe('CourseEditor delivery', () => {
   it('payload carries delivery_mode, access_url and is_preview', async () => {
     createCourse.mockResolvedValue({ data: {} });
     renderAt('/dashboard/course/add-new');
+    completeRequiredFields();
     fireEvent.change(await screen.findByLabelText('Title'), { target: { value: 'Reels' } });
     fireEvent.change(screen.getByLabelText('Lesson 1 title'), { target: { value: 'Intro' } });
     fireEvent.change(screen.getByLabelText('Lesson 1 video link'), { target: { value: 'https://youtu.be/a' } });
@@ -70,6 +103,7 @@ describe('CourseEditor delivery', () => {
   it('online payload carries delivery_mode and access_url', async () => {
     createCourse.mockResolvedValue({ data: {} });
     renderAt('/dashboard/course/add-new');
+    completeRequiredFields();
     fireEvent.change(await screen.findByLabelText('Title'), { target: { value: 'Reels' } });
     fireEvent.click(screen.getByRole('tab', { name: /Online access/ }));
     fireEvent.change(screen.getByLabelText('Part 1 title'), { target: { value: 'Intro' } });
@@ -84,6 +118,7 @@ describe('CourseEditor delivery', () => {
   it('payload carries compare_price (null when empty) and rejects one not above the price', async () => {
     createCourse.mockResolvedValue({ data: {} });
     renderAt('/dashboard/course/add-new');
+    completeRequiredFields();
     fireEvent.change(await screen.findByLabelText('Title'), { target: { value: 'Reels' } });
     fireEvent.change(screen.getByLabelText('Lesson 1 title'), { target: { value: 'Intro' } });
     fireEvent.change(screen.getByLabelText('Lesson 1 video link'), { target: { value: 'https://youtu.be/a' } });
@@ -102,6 +137,7 @@ describe('CourseEditor delivery', () => {
   it('compare_price is null when the field is empty', async () => {
     createCourse.mockResolvedValue({ data: {} });
     renderAt('/dashboard/course/add-new');
+    completeRequiredFields();
     fireEvent.change(await screen.findByLabelText('Title'), { target: { value: 'Reels' } });
     fireEvent.change(screen.getByLabelText('Lesson 1 title'), { target: { value: 'Intro' } });
     fireEvent.change(screen.getByLabelText('Lesson 1 video link'), { target: { value: 'https://youtu.be/a' } });
@@ -138,4 +174,47 @@ describe('CourseEditor delivery', () => {
     renderAt('/dashboard/course/edit/c1');
     expect(await screen.findByText('No buyers yet.')).toBeTruthy();
   });
+});
+
+it('keeps the saved preview and blocks edits that would drop a partial lesson', async () => {
+  getMyCourses.mockResolvedValueOnce({ data: [{
+    id: 'c1', title: 'Studio basics', price: 499, delivery_mode: 'watch',
+    course_lessons: [{ title: 'Intro', video_url: 'https://youtu.be/a', is_preview: true }],
+  }] });
+  updateCourse.mockResolvedValueOnce({ data: {} });
+  renderAt('/dashboard/course/edit/c1');
+  expect((await screen.findByLabelText('Free preview')).checked).toBe(true);
+  fireEvent.click(screen.getByRole('button', { name: 'Add lesson' }));
+  fireEvent.change(screen.getByLabelText('Lesson 2 title'), { target: { value: 'Lighting' } });
+  fireEvent.submit(document.getElementById('course-form'));
+  expect(updateCourse).not.toHaveBeenCalled();
+  expect(toast.error).toHaveBeenCalledWith('Complete lesson 2 before saving.');
+  completeRequiredFields();
+  fireEvent.change(document.getElementById('crs-duration-1'), { target: { value: '10' } });
+  fireEvent.change(screen.getByLabelText('Lesson 2 video link'), { target: { value: 'https://youtu.be/b' } });
+  fireEvent.submit(document.getElementById('course-form'));
+  await waitFor(() => expect(updateCourse).toHaveBeenCalledWith('c1', expect.objectContaining({
+    lessons: [
+      { title: 'Intro', video_url: 'https://youtu.be/a', is_preview: true },
+      { title: 'Lighting', video_url: 'https://youtu.be/b', is_preview: false },
+    ],
+  })));
+});
+
+it('loads and saves public details with the edited lesson duration', async () => {
+  getMyCourses.mockResolvedValueOnce({ data: [{
+    id: 'c1', title: 'Studio basics', price: 0, delivery_mode: 'watch',
+    description: 'Film basics',
+    public_details: { overview: 'Studio lighting', outcomes: ['Set up a light'], language: 'Hindi', lesson_minutes: [10], included_items: ['Notes'], faqs: [{ question: 'When?', answer: 'Anytime' }] },
+    course_lessons: [{ title: 'Intro', video_url: 'https://youtu.be/a' }],
+  }] });
+  updateCourse.mockResolvedValueOnce({ data: {} });
+  renderAt('/dashboard/course/edit/c1');
+  await screen.findByDisplayValue('Hindi');
+  fireEvent.change(screen.getByLabelText('Duration in minutes for lesson 1'), { target: { value: '25' } });
+  expect(screen.getByText('Total duration: 25 min')).toBeTruthy();
+  fireEvent.submit(document.getElementById('course-form'));
+  expect(updateCourse).toHaveBeenCalledWith('c1', expect.objectContaining({
+    public_details: expect.objectContaining({ language: 'Hindi', lesson_minutes: [25], included_items: ['Notes'], faqs: [{ question: 'When?', answer: 'Anytime' }] }),
+  }));
 });

@@ -774,3 +774,9 @@ Items previously listed here as pending are now live:
 - **v3.258** (`v3.258_new_email_events.sql`) — **APPLIED 2026-12-16** on the Meeticulous DB (founder-requested) and verified: the five rows went from email off to on, no other row changed. Turns email on for `MEMBERSHIP_NEW_POST`, `MEMBERSHIP_NEW_MEMBER`,
   `MEMBERSHIP_RENEWED`, `MEMBERSHIP_PAYMENT_FAILED` and `COMMUNITY_COLLABORATOR_ADDED` (bell only before). They start sending
   once the code with their templates reaches `main`. Rollback in file header.
+- **Course page details + buyer billing** (`course_public_details.sql`, `course_purchase_buyer_state.sql`,
+  `course_purchase_buyer_gstin.sql`, `course_purchase_buyer_address.sql`) — **NOT CONFIRMED APPLIED (2026-12-16)**. Additive
+  nullable columns: `courses.public_details` (jsonb) and `course_purchases.buyer_state` / `buyer_gstin` / `buyer_address` (text).
+  Apply `course_public_details.sql` before the code reaches `main`: the course editor always sends these details, so without
+  the column every course create or edit returns 503 (public course pages still load). Without the billing columns purchases
+  still complete, but the state, GSTIN and address are not stored.
