@@ -12,6 +12,8 @@
 // rows on prod, 2026-10). Fine to ~2k rows; past that move matching into
 // Postgres (FTS tsvector + pg_trgm for typos) and keep this parser in front.
 
+const { PRODUCT_KINDS } = require('./exploreTypes');
+
 const MAX_RESULTS = 96; // hard cap → at most 8 pages of 12
 
 // Lowercase, collapse anything non-alphanumeric to single spaces. Slugs
@@ -71,6 +73,22 @@ const SYNONYMS = {
   office: ['coworking', 'desk'],
 };
 
+// Words that name a page rather than a topic: "react course", "resume template".
+// They choose the page (lib/exploreChoose.js) and may lift a listing, but a listing
+// is never left out for missing one. The exception is a word that is also a product
+// type ("pdf"): on a list that has that type, it filters like any other word.
+const TYPE_WORDS = {
+  course: 'courses', courses: 'courses', class: 'courses', classes: 'courses',
+  template: 'products', templates: 'products', pdf: 'products', pdfs: 'products',
+  ebook: 'products', ebooks: 'products', guide: 'products', guides: 'products',
+  host: 'hosts', hosts: 'hosts', membership: 'memberships', memberships: 'memberships',
+};
+const isTypeWord = (w) => Object.hasOwn(TYPE_WORDS, w);
+const singular = (w) => (w.startsWith('class') ? 'class' : w.replace(/s$/, ''));
+// "e-book" is one word.
+const queryWords = (q) => ` ${norm(q)} `.replace(/ e (books?) /g, ' e$1 ').trim();
+const typeWordOf = (q) => TYPE_WORDS[wordsOf(queryWords(q)).find(isTypeWord)] || '';
+
 // Phrase → meeting_mode. Longest phrases first so "in person" wins before "in"
 // is dropped as a stopword. 'hybrid' is stripped but not filtered on: no
 // service is stored hybrid, so filtering would match nothing.
@@ -122,7 +140,7 @@ function trimStopwords(s) {
 
 // "Mock Interview offline Nagpur" → { tokens:['mock','interview'], location:'nagpur', mode:'offline', rest:'mock interview' }
 function parseQuery(q, catalogCities = []) {
-  let s = norm(q);
+  let s = queryWords(q);
   let mode = '';
   for (const [phrase, m] of MODE_PHRASES) {
     if (hasPhrase(s, phrase)) { mode = mode || m; s = dropPhrase(s, phrase); }
@@ -154,26 +172,32 @@ function altHit(s, ws, alt) {
 // all-label/host 1.3, all-description 1.0 (see mult below).
 const FIELDS = [[3, 'title'], [2, 'labels'], [2, 'host'], [1, 'desc']];
 
+// groups: [{ alts, optional }]. Optional words add to a listing's score when they hit.
 function rank(entries, groups, requireAll) {
+  const required = groups.filter((g) => !g.optional).length;
   const out = [];
   for (const e of entries) {
     const fields = FIELDS.map(([w, k]) => [w, e[k] || '', wordsOf(e[k] || ''), k]);
     let matched = 0;
     let weight = 0;
+    let needed = 0; // the same two, counting required words only
+    let neededWeight = 0;
     const hits = []; // which field each word matched, for the admin console
     for (const g of groups) {
-      const hit = fields.find(([, s, ws]) => g.some((alt) => altHit(s, ws, alt)));
-      if (hit) { matched++; weight += hit[0]; hits.push({ word: g[0], field: hit[3] }); }
+      const hit = fields.find(([, s, ws]) => g.alts.some((alt) => altHit(s, ws, alt)));
+      if (!hit) continue;
+      matched++; weight += hit[0]; hits.push({ word: g.alts[0], field: hit[3] });
+      if (!g.optional) { needed++; neededWeight += hit[0]; }
     }
-    if (groups.length && (requireAll ? matched < groups.length : matched === 0)) continue;
+    if (required && (requireAll ? needed < required : needed === 0)) continue;
     const mult = matched ? 1 + 0.3 * (weight / matched - 1) : 1;
-    out.push({ entry: e, card: e.card, matched, mult, hits, eff: e.eff || 0, final: mult * (e.eff || 0) });
+    out.push({ entry: e, card: e.card, matched, mult, hits, eff: e.eff || 0, final: mult * (e.eff || 0), strength: required ? neededWeight / required : 0 });
   }
   // Relevance breaks ties BEFORE quality, so unscored services (eff 0) still
   // order by how well they match instead of arbitrarily.
   return out.sort((a, b) =>
     b.matched - a.matched || b.final - a.final || b.mult - a.mult || b.eff - a.eff ||
-    (b.card.reviewCount || 0) - (a.card.reviewCount || 0));
+    (b.card.reviewCount || 0) - (a.card.reviewCount || 0) || (b.entry.created || 0) - (a.entry.created || 0));
 }
 
 // Bands are in rupees. A listing in another currency can still be free, but is
@@ -204,6 +228,7 @@ function diversify(cards, { first = 8, perHost = 2 } = {}) {
 function facetsOf(catalog) {
   const profs = new Map();
   const cities = new Set();
+  const kinds = new Set((catalog || []).map((e) => e.kind));
   for (const e of catalog || []) {
     if (e.prof) profs.set(e.prof, e.profLabel || titleCase(norm(e.prof)));
     if (e.city) cities.add(cityLabel(e.city));
@@ -211,6 +236,7 @@ function facetsOf(catalog) {
   return {
     professions: [...profs].map(([slug, label]) => ({ slug, label })).sort((a, b) => a.label.localeCompare(b.label)),
     cities: [...cities].sort(),
+    kinds: Object.entries(PRODUCT_KINDS).filter(([value]) => kinds.has(value)).map(([value, label]) => ({ value, label })),
   };
 }
 
@@ -222,25 +248,32 @@ const locMatches = (loc, city) => cityForms(city).some((c) => hasPhrase(loc || '
 //   relaxed_topic    drop the topic, keep location/mode ("other services in Nagpur")
 //   relaxed_location nothing in that city → online services, which work anywhere
 //
-// category, service and price are strict: no step ever drops them. City and mode
+// Courses and products belong to no place (mode null): city and mode are still read
+// from the words, but never leave one out.
+//
+// category, service, kind and price are strict: no step ever drops them. City and mode
 // can come from the typed words or from their filters; typed words win.
-function match(catalog, { category = '', service = '', q = '', city = '', mode = '', price = '' } = {}) {
+function match(catalog, { category = '', service = '', q = '', city = '', mode = '', price = '', kind = '' } = {}) {
   const pool = (catalog || []).filter((e) =>
-    (!category || e.prof === category) && (!service || e.svc === service) && priceMatches(e.card, price));
+    (!category || e.prof === category) && (!service || e.svc === service) && (!kind || e.kind === kind) && priceMatches(e.card, price));
   const p = parseQuery(q, (catalog || []).map((e) => e.city));
-  const groups = p.tokens.map((t) => [t, ...(SYNONYMS[t] || [])]);
+  const kinds = new Set(pool.map((e) => e.kind));
+  const groups = p.tokens.map((t) => (isTypeWord(t)
+    ? { alts: [t, singular(t)], optional: !kinds.has(singular(t)) }
+    : { alts: [t, ...(SYNONYMS[t] || [])], optional: false }));
+  const topic = groups.some((g) => !g.optional);
   const modeFilter = [p.mode, mode].find((m) => m === 'online' || m === 'offline') || '';
   const location = p.location || canonCity(norm(String(city).split(',')[0]));
-  const filtered = pool.filter((e) =>
-    (!location || locMatches(e.loc, location)) && (!modeFilter || e.mode === modeFilter));
+  const filtered = pool.filter((e) => e.mode === null ||
+    ((!location || locMatches(e.loc, location)) && (!modeFilter || e.mode === modeFilter)));
 
   let how = 'exact';
   let ranked = rank(filtered, groups, true);
-  if (!ranked.length && groups.length) {
+  if (!ranked.length && topic) {
     how = 'partial';
     ranked = rank(filtered, groups, false);
   }
-  if (!ranked.length && groups.length && (location || modeFilter)) {
+  if (!ranked.length && topic && (location || modeFilter)) {
     how = 'relaxed_topic';
     ranked = rank(filtered, [], true);
   }
@@ -248,7 +281,7 @@ function match(catalog, { category = '', service = '', q = '', city = '', mode =
     how = 'relaxed_location';
     const online = pool.filter((e) => e.mode === 'online');
     ranked = rank(online, groups, true);
-    if (!ranked.length && groups.length) ranked = rank(online, groups, false);
+    if (!ranked.length && topic) ranked = rank(online, groups, false);
   }
   if (!ranked.length) how = 'none';
 
@@ -258,6 +291,8 @@ function match(catalog, { category = '', service = '', q = '', city = '', mode =
     parsed: { text: p.text, location: p.location ? titleCase(p.location) : '', mode: p.mode, rest: p.rest },
     applied: { city: location ? cityLabel(location) : '', mode: modeFilter },
     match: how,
+    // 0 to 3: how well the best listing answers the words. A fallback answers none.
+    strength: how === 'exact' || how === 'partial' ? Math.max(0, ...ranked.map((r) => r.strength)) : 0,
   };
 }
 
@@ -326,4 +361,4 @@ function suggest(catalog, q) {
   return out;
 }
 
-module.exports = { search, explain, pinKey, suggest, parseQuery, diversify, facetsOf, norm, cityOf, MAX_RESULTS };
+module.exports = { search, explain, pinKey, suggest, parseQuery, diversify, facetsOf, typeWordOf, norm, cityOf, MAX_RESULTS };
