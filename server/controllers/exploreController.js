@@ -7,7 +7,7 @@
 const { supabase, supabaseAdmin } = require('../config/supabase');
 const responseCache = require('../services/responseCache');
 const { setPublicCache } = require('../utils/httpCache');
-const { search, facetsOf, norm, cityOf } = require('../lib/exploreSearch');
+const { search, suggest, facetsOf, norm, cityOf } = require('../lib/exploreSearch');
 const { OPEN_TYPES } = require('../lib/exploreTypes');
 
 // Read-through cache TTL for the public catalog (matches host/service pages).
@@ -254,6 +254,23 @@ async function serveStaleOrEmpty(req, res) {
     });
   } catch {
     return res.status(200).json({ services: [], meta: { rateLimited: true }, filters: {} });
+  }
+}
+
+// ── GET /api/explore/suggest?q= ───────────────────────────────
+// Suggestions while typing, from the same cached catalog. Never logged as a search.
+// Any failure is an empty list: the guest can still press Enter.
+async function getSuggestions(req, res) {
+  const q = String(req.query.q || '').trim().slice(0, 80);
+  if (q.length < 2) return res.json({ suggestions: [] });
+  try {
+    const catalog = await responseCache.getOrSet(CATALOG_KEY, EXPLORE_CACHE_MS, buildCatalog);
+    const suggestions = suggest(catalog, q);
+    setPublicCache(res, 120);
+    return res.json({ suggestions });
+  } catch (err) {
+    console.error('[explore.getSuggestions]', err);
+    return res.json({ suggestions: [] });
   }
 }
 
@@ -580,7 +597,7 @@ async function adminRevokeKeyword(req, res) {
 
 module.exports = {
   // Public
-  listServices, serveStaleOrEmpty, logClick,
+  listServices, serveStaleOrEmpty, getSuggestions, logClick,
   getFeatured, getCategories, getCollections, getSponsored,
   // Admin — featured
   adminListFeatured, adminCreateFeatured, adminUpdateFeatured, adminDeleteFeatured,

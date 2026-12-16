@@ -166,7 +166,7 @@ function rank(entries, groups, requireAll) {
     }
     if (groups.length && (requireAll ? matched < groups.length : matched === 0)) continue;
     const mult = matched ? 1 + 0.3 * (weight / matched - 1) : 1;
-    out.push({ card: e.card, matched, mult, eff: e.eff || 0, final: mult * (e.eff || 0) });
+    out.push({ entry: e, card: e.card, matched, mult, eff: e.eff || 0, final: mult * (e.eff || 0) });
   }
   // Relevance breaks ties BEFORE quality, so unscored services (eff 0) still
   // order by how well they match instead of arbitrarily.
@@ -266,4 +266,27 @@ function search(catalog, options = {}) {
   return { cards: (browsing ? diversify(cards) : cards).slice(0, MAX_RESULTS), ...found };
 }
 
-module.exports = { search, parseQuery, diversify, facetsOf, norm, cityOf, MAX_RESULTS };
+// Suggestions while typing: the best matching host, then up to two services. Only
+// real matches count; a fallback ("other services in Nagpur") is not a suggestion.
+function suggest(catalog, q) {
+  const { ranked, match: how } = match(catalog, { q });
+  if (how !== 'exact' && how !== 'partial') return [];
+  const out = [];
+  const host = ranked.map((x) => x.entry).find((e) => e.hostIndexable && e.card.hostUsername);
+  if (host) {
+    out.push({
+      type: 'host',
+      title: host.card.hostName || host.card.hostUsername,
+      subtitle: [host.profLabel, host.city && cityLabel(host.city)].filter(Boolean).join(', '),
+      url: `/${host.card.hostUsername}`,
+    });
+  }
+  for (const { card } of ranked.filter((x) => x.card.url).slice(0, 2)) {
+    out.push({
+      type: 'service', title: card.title, subtitle: `Service by ${card.hostName || card.hostUsername}`, url: card.url,
+    });
+  }
+  return out;
+}
+
+module.exports = { search, suggest, parseQuery, diversify, facetsOf, norm, cityOf, MAX_RESULTS };
