@@ -51,7 +51,6 @@ import {
 } from '../../data/plans';
 import ToolLogo from './toolLogos';
 import razorpayLogo from '../enterprise-v2/assets/logo/razorpay.png';
-import outlookLogo from '../enterprise-v2/assets/logo/outlook.svg';
 import OperatorCredit from '../../components/common/OperatorCredit';
 import PageGuides from '../../components/common/PageGuides';
 import PageByline from '../../components/common/PageByline';
@@ -111,7 +110,6 @@ const STEPS = [
 const TOOLS = [
   { name: 'Google Calendar', icon: 'google-calendar', sub: 'Busy times blocked, bookings added to your calendar' },
   { name: 'Google Meet', logo: '/images/logos/google-meet.svg', sub: 'Auto-add a video link to every booking' },
-  { name: 'Outlook', logo: outlookLogo, sub: 'Sync bookings to your Outlook calendar' },
   { name: 'Razorpay', logo: razorpayLogo, sub: 'Payments and refunds' },
   { name: 'PhonePe', logo: '/images/logos/phonepe.svg', sub: 'Accept instant UPI payments' },
   { name: 'Gmail', logo: '/images/logos/gmail.svg', sub: 'Reminder emails, sent automatically' },
