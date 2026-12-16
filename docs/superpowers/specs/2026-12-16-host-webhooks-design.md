@@ -86,9 +86,12 @@ before the feature is switched on. The founder reviews the wording.
 - Retries after 5 min, 15 min, 1 h, 4 h, then about 18 h 40 min: six attempts over 24 hours.
 - A background job runs every 5 minutes, matching the existing queue workers, so retries can
   land up to 5 minutes late.
-- If a URL has had no success for 3 days since it started failing, it is paused, its waiting
-  events are marked failed, and the host gets one email and one in-app notice. The host resumes it
-  from Settings. Events that happen while paused are not stored **(call)**.
+- If a URL has had no success for 3 days since it started failing, it is paused the next time an
+  event fails its sixth and last attempt, never on an earlier one. Its waiting events are marked
+  failed, and the host gets one email and one in-app notice. The host resumes it from Settings.
+  Events that happen while paused are not stored **(call)**.
+- A successful "Send test" to the saved URL also counts as a success: it resets the 3 days. It does
+  not resume a paused webhook. A failed test changes nothing.
 - Delivery records hold guest details, so they are deleted after 30 days **(call)**.
 
 Known limit: if the server restarts in the moment between saving a booking change and storing
