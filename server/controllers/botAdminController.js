@@ -339,12 +339,8 @@ const replyEscalation = async (req, res) => {
     if (channel === 'email') {
       if (!esc.email) return res.status(400).json({ message: 'No verified email on this escalation — use WhatsApp or a note.' });
       const sendEmail = require('../utils/sendEmail');
-      const escHtml = (s = '') => String(s).replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
-      await sendEmail({
-        to: esc.email,
-        subject: `Re: your Meeticulous support request (${esc.reference})`,
-        html: `<p>${escHtml(body).replace(/\n/g, '<br/>')}</p><hr/><p style="color:#888;font-size:12px">Reference ${escHtml(esc.reference)} · Meeticulous support</p>`,
-      });
+      const { renderDirect } = require('../services/email/directEmails');
+      await sendEmail({ to: esc.email, ...await renderDirect('SUPPORT_CHAT_REPLY', { reference: esc.reference, reply_text: body }) });
       delivered = true;
     }
 
