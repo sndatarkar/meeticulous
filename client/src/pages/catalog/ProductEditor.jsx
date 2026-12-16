@@ -1,3 +1,5 @@
+import { RichEditor, TagInput, FAQBuilder } from '../../components/dashboard/ListingFields';
+import { overviewHtml, overviewText } from '../../utils/productOverview';
 // Add / edit a digital product on its own route, like services:
 //   /dashboard/product/add-new     /dashboard/product/edit/:id
 // Replaces the side-drawer editor on the Products page (and the add-new hook that
@@ -9,7 +11,7 @@ import {
   getMyProducts, createProduct, updateProduct, deleteProduct, uploadProductFile,
 } from '../../services/api';
 import ThumbnailCropper from '../../components/common/ThumbnailCropper';
-import { FormField, Input, Select, Textarea, ConfirmSheet, cn } from '../../components/dashboard/ui';
+import { FormField, Input, Select, Textarea, ConfirmSheet } from '../../components/dashboard/ui';
 import { EditorPage, EditorSection, KeptError, KeptSkeleton } from './KeptKit';
 import SellerKycNotice from '../../components/dashboard/SellerKycNotice';
 import useProductGate from './useProductGate';
@@ -35,19 +37,23 @@ const formatBytes = (n) => {
 
 // Native file input keeps its testid + accept attrs; styled to match the kit.
 const fileInputCls =
-  'block w-full rounded-[16px] bg-cream text-sm text-ink ' +
+  'block w-full min-w-0 max-w-full rounded-[16px] bg-cream text-sm text-ink ' +
   'file:mr-3 file:border-0 file:bg-blush file:px-3 file:py-2.5 file:text-sm file:font-semibold file:text-maroon ' +
   'focus:outline-none focus-visible:ring-[3px] focus-visible:ring-rose disabled:opacity-60';
 
 const emptyForm = {
-  title: '', description: '', type: 'pdf', price: '', file_url: '', thumbnail_url: '',
-  product_url: '', file_name: '', file_size_bytes: null,
+  title: '', type: 'pdf', price: '', file_url: '', product_url: '', thumbnail_url: '',
+  file_name: '', file_size_bytes: null,
+  short_description: '', long_description: '', included_items: [], important_note: '', faqs: [],
 };
 
 const fromRow = (p) => ({
-  title: p.title, description: p.description || '', type: p.type,
+  title: p.title, type: p.type,
+  short_description: p.short_description || (p.description?.length <= 320 ? p.description : ''), long_description: p.long_description || (p.description !== p.short_description ? p.description : '') || '',
+  included_items: p.included_items || [], important_note: p.important_note || '',
+  faqs: (p.faqs || []).map(f => ({ question: f.question ?? f.q ?? '', answer: f.answer ?? f.a ?? '' })),
   price: p.price == null ? '' : String(p.price),
-  file_url: p.file_url || '', thumbnail_url: p.thumbnail_url || '', product_url: p.product_url || '',
+  file_url: p.file_url || '', product_url: p.product_url || '', thumbnail_url: p.thumbnail_url || '',
   file_name: p.file_name || '', file_size_bytes: p.file_size_bytes ?? null,
 });
 
@@ -56,27 +62,33 @@ export default function ProductEditor() {
   const isEdit = !!id;
   const navigate = useNavigate();
   const { state } = useLocation();
+  const sourceId = id || state?.duplicateId;
+  const enabling = isEdit && !!state?.enableFields?.length;
   const backTo = state?.from || '/dashboard/products';
   const { canCreate, plansLoaded } = useProductGate();
 
   const [form, setForm] = useState(emptyForm);
-  const [status, setStatus] = useState(isEdit ? 'loading' : 'ready'); // loading | ready | missing | error
+  const [status, setStatus] = useState(sourceId ? 'loading' : 'ready'); // loading | ready | missing | error
+  const [original, setOriginal] = useState(null);
   const [saving, setSaving] = useState(false);
   const [fileUploading, setFileUploading] = useState(false);
   const [fileError, setFileError] = useState('');
-  const [thumbMode, setThumbMode] = useState('url'); // url | upload
   const [confirmDelete, setConfirmDelete] = useState(false);
 
   const load = () => {
     setStatus('loading');
     getMyProducts()
       .then(({ data }) => {
-        const hit = (data || []).find((p) => String(p.id) === String(id));
-        if (hit) { setForm(fromRow(hit)); setStatus('ready'); } else setStatus('missing');
+        const hit = (data || []).find((p) => String(p.id) === String(sourceId));
+        if (!hit) return setStatus('missing');
+        const fields = fromRow(hit);
+        if (isEdit) setOriginal(fields);
+        setForm(isEdit ? fields : { ...fields, title: ('Copy of ' + fields.title).slice(0, 200) });
+        setStatus('ready');
       })
       .catch(() => setStatus('error'));
   };
-  useEffect(() => { if (isEdit) load(); }, [id]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (sourceId) load(); }, [sourceId, isEdit]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // A plan without products sees the upsell on the list, not an empty form.
   if (!isEdit && plansLoaded && !canCreate) return <Navigate to="/dashboard/products" replace />;
@@ -106,11 +118,38 @@ export default function ProductEditor() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (fileUploading) return toast.error('Wait for the upload to finish.');
+    if (form.title.trim().length < 3) return toast.error('Enter a title with at least 3 characters.');
+    if (!form.type) return toast.error('Choose a product type.');
+    if (form.price === '' || form.price == null) return toast.error('Enter a price or use 0 for a free product.');
+    if (!form.short_description.trim()) return toast.error('Enter a short summary.');
+    if (!/^https?:\/\//i.test(form.file_url.trim())) return toast.error('Upload a file or enter a valid HTTP or HTTPS file URL.');
+    const included_items = form.included_items.map(item => item.trim()).filter(Boolean);
+    if (!overviewText(form.long_description).trim()) {
+      document.getElementById('prod-overview')?.focus();
+      return toast.error('Enter a product overview.');
+    }
+    if (!included_items.length) {
+      document.getElementById('prod-included')?.focus();
+      return toast.error('Add at least one included item.');
+    }
+    if (form.long_description.length > 20000) return toast.error('Keep the formatted overview within 20,000 characters.');
+    if (included_items.length > 24 || included_items.some(item => item.length > 160)) {
+      return toast.error('Use up to 24 included items, each 160 characters or fewer.');
+    }
+    if (!form.faqs.length) return toast.error('Add at least one FAQ.');
+    if (form.faqs.some(f => !f.question.trim() || !f.answer.trim())) {
+      return toast.error('Complete each question and answer or remove the unfinished FAQ.');
+    }
     setSaving(true);
     try {
-      // price is held as a string so the field can go empty; blank means free → 0.
-      const payload = { ...form, price: form.price === '' || form.price == null ? 0 : Number(form.price) };
-      if (isEdit) { await updateProduct(id, payload); toast.success('Product updated!'); }
+      const payload = { ...form, title: form.title.trim(), short_description: form.short_description.trim(), file_url: form.file_url.trim(), included_items, price: Number(form.price) };
+      // Legacy listings still read description. Leave it untouched on unrelated edits.
+      if (!original || original.short_description !== form.short_description || original.long_description !== form.long_description) {
+        payload.description = (form.short_description.trim() || overviewText(form.long_description).trim()).slice(0, 2000);
+      }
+      if (enabling) payload.is_active = true;
+      if (isEdit) { await updateProduct(id, payload); toast.success(enabling ? 'Product enabled!' : 'Product updated!'); }
       else { await createProduct(payload); toast.success('Product created!'); }
       navigate(backTo);
     } catch (err) {
@@ -135,9 +174,14 @@ export default function ProductEditor() {
   const page = (body) => (
     <EditorPage back={backTo} backLabel={backTo === '/dashboard/catalog' ? 'Catalog' : 'Products'}
       title={isEdit ? (form.title.trim() || 'Edit product') : 'New product'}
-      sub={isEdit ? 'Changes show on your page as soon as you save.' : 'Guests can buy it as soon as you save.'}
-      formId="product-form" saving={saving || fileUploading} saveLabel={isEdit ? 'Save changes' : 'Create product'}
+      sub={enabling ? 'Review the required details before publishing.' : isEdit ? 'Changes show on your page as soon as you save.' : 'Guests can buy it as soon as you save.'}
+      formId="product-form" saving={saving || fileUploading} saveLabel={enabling ? 'Save and enable' : isEdit ? 'Save changes' : 'Create product'}
       onCancel={() => navigate(backTo)} onDelete={isEdit && status === 'ready' ? () => setConfirmDelete(true) : undefined}>
+      {enabling && status === 'ready' && (
+        <p role="status" className="mb-4 rounded-xl bg-blush px-4 py-3 text-sm text-maroon">
+          To enable this product, complete or review these fields: {state.enableFields.join(', ')}.
+        </p>
+      )}
       {body}
     </EditorPage>
   );
@@ -147,81 +191,89 @@ export default function ProductEditor() {
   if (status === 'missing') return page(<KeptError what="product (it may have been deleted)" onRetry={() => navigate('/dashboard/products')} />);
 
   return page(<>
-    <form id="product-form" onSubmit={handleSubmit} className="flex flex-col gap-6">
-      <EditorSection title="Details">
-        <FormField label="Title" htmlFor="prod-title" className="mb-0">
-          <Input id="prod-title" type="text" required placeholder="e.g. UI Component Kit" value={form.title} onChange={(e) => set('title', e.target.value)} />
-        </FormField>
-        <FormField label="Description" htmlFor="prod-desc" className="mb-0">
-          <Textarea id="prod-desc" rows={4} placeholder="What's included?" value={form.description} onChange={(e) => set('description', e.target.value)} />
-        </FormField>
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-          <FormField label="Type" htmlFor="prod-type" className="mb-0">
-            <Select id="prod-type" value={form.type} onChange={(e) => set('type', e.target.value)}>
-              {PRODUCT_TYPES.map((t) => <option key={t.value} value={t.value}>{t.label}</option>)}
-            </Select>
-          </FormField>
-          <FormField label="Price (₹) — 0 for free" htmlFor="prod-price" className="mb-0">
-            <Input id="prod-price" type="number" inputMode="decimal" min={0} placeholder="0" value={form.price} onChange={(e) => set('price', e.target.value)} />
-          </FormField>
+    <form id="product-form" onSubmit={handleSubmit} className="flex min-w-0 flex-col gap-4 lg:gap-6">
+      <EditorSection title="Basic information">
+        <div className="grid min-w-0 gap-4 lg:grid-cols-2 lg:gap-6">
+          <div className="min-w-0 space-y-3">
+            <FormField label="Title" required htmlFor="prod-title" className="mb-0">
+              <Input id="prod-title" type="text" required minLength={3} maxLength={200} placeholder="e.g. UI Component Kit" value={form.title} onChange={(e) => set('title', e.target.value)} />
+            </FormField>
+            <div className="grid grid-cols-2 gap-3">
+              <FormField label="Type" required htmlFor="prod-type" className="mb-0">
+                <Select id="prod-type" value={form.type} onChange={(e) => set('type', e.target.value)}>
+                  {PRODUCT_TYPES.map((t) => <option key={t.value} value={t.value}>{t.label}</option>)}
+                </Select>
+              </FormField>
+              <FormField label="Price (₹)" required htmlFor="prod-price" className="mb-0">
+                <Input id="prod-price" required type="number" inputMode="decimal" min={0} max={100000} step="0.01" placeholder="0 for free" value={form.price} onChange={(e) => set('price', e.target.value)} />
+              </FormField>
+            </div>
+            <SellerKycNotice paid={Number(form.price) > 0} />
+            <FormField label="Short summary" required htmlFor="prod-summary" hint="Shown in the catalog, product header and checkout. Up to 320 characters.">
+              <Textarea id="prod-summary" required rows={2} maxLength={320} value={form.short_description} onChange={e => set('short_description', e.target.value)} />
+            </FormField>
+          </div>
+          <div className="min-w-0 space-y-3">
+            <ThumbnailCropper
+              value={form.thumbnail_url}
+              onChange={url => set('thumbnail_url', url)}
+              folder="products"
+              label={<p className="mb-1 text-sm font-semibold text-ink">Thumbnail <span className="text-xs font-normal text-neutral-400">(optional — we'll use a Meeticulous card if you skip)</span></p>}
+            />
+          </div>
         </div>
-        <SellerKycNotice paid={Number(form.price) > 0} />
       </EditorSection>
 
-      <EditorSection title="The file" sub="Upload it here for secure, expiring download links, or paste a link.">
-        <FormField
-          label={<>Upload file <span className="font-normal text-faint">(PDF, DOC, PPT, XLS, ZIP, EPUB, MP3, PNG, JPG — max 2 MB)</span></>}
-          className="mb-0"
-        >
-          <input type="file" data-testid="product-file-input"
-            accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.zip,.epub,.mp3,.png,.jpg"
-            className={fileInputCls} disabled={fileUploading} onChange={(e) => handleFilePick(e.target.files?.[0])} />
-          {fileUploading && <p className="mt-1 animate-pulse text-[13px] text-maroon">Uploading…</p>}
-          {fileError && <p className="mt-1 text-[13px] text-error-fg">{fileError}</p>}
-          {!fileUploading && form.file_name && (
-            <p className="mt-1 text-[13px] text-muted">
-              {form.file_name}{form.file_size_bytes ? ` · ${formatBytes(form.file_size_bytes)}` : ''}
+      <div className="grid min-w-0 gap-4 lg:grid-cols-2 lg:gap-6 [&>section]:min-w-0">
+        <div className="flex min-w-0 flex-col gap-4 lg:gap-6">
+          <EditorSection title={<>Overview <span className="text-red-500">*</span></>} sub="Shown in the Overview tab on your product page.">
+            <RichEditor required id="prod-overview" subject="product" value={overviewHtml(form.long_description)} onChange={v => set('long_description', v)} />
+            <p className={form.long_description.length > 20000 ? 'text-right text-xs text-red-500' : 'text-right text-xs text-muted'}>
+              {form.long_description.length.toLocaleString()} / 20,000
             </p>
-          )}
-        </FormField>
-        <FormField
-          label={<>File URL <span className="font-normal text-faint">(Google Drive, Notion, Gumroad, Dropbox, etc.)</span></>}
-          htmlFor="prod-file-url" hint="Paste any shareable link — or upload a file above." className="mb-0"
-        >
-          <Input id="prod-file-url" type="url" placeholder="https://drive.google.com/..." value={form.file_url} onChange={(e) => set('file_url', e.target.value)} />
-        </FormField>
-        <p className="mb-0 rounded-[16px] bg-cream p-3 text-[13px] leading-relaxed text-muted">
-          <strong className="text-ink">Heads up:</strong> an external file URL is public — anyone with the link can open it, and it never expires. The secure 24-hour, single-link, max-3-downloads protection only applies to files you upload here. For paid products, prefer uploading.
-        </p>
-        <FormField
-          label={<>Product URL <span className="font-normal text-faint">(optional)</span></>}
-          htmlFor="prod-url" hint="A landing page or external store link for this product." className="mb-0"
-        >
-          <Input id="prod-url" type="url" placeholder="https://your-store.com/product" value={form.product_url} onChange={(e) => set('product_url', e.target.value)} />
-        </FormField>
-      </EditorSection>
-
-      <EditorSection title="Cover image" sub="16:9. Optional — the card shows the product type without one.">
-        <div className="flex gap-2">
-          {[['url', 'Paste URL'], ['upload', 'Upload']].map(([k, l]) => (
-            <button key={k} type="button" onClick={() => setThumbMode(k)} aria-pressed={thumbMode === k}
-              className={cn('h-10 rounded-[10px] px-3.5 text-[13.5px] font-semibold focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-rose',
-                thumbMode === k ? 'bg-maroon text-white' : 'bg-cream text-muted hover:bg-blush hover:text-maroon')}>
-              {l}
-            </button>
-          ))}
+          </EditorSection>
+          <EditorSection title={<>FAQs <span className="text-red-500">*</span></>} sub="Add at least one question and answer. Up to 15 FAQs.">
+            <FAQBuilder value={form.faqs} onChange={v => set('faqs', v)} maxItems={15} questionLimit={240} answerLimit={2000} />
+          </EditorSection>
         </div>
-        {thumbMode === 'url' ? (
-          <>
-            <Input type="url" aria-label="Cover image URL" placeholder="Paste an image URL — https://..." value={form.thumbnail_url} onChange={(e) => set('thumbnail_url', e.target.value)} />
-            {form.thumbnail_url && (
-              <img src={form.thumbnail_url} alt="Cover preview" className="aspect-[16/9] w-full max-w-md rounded-[20px] object-cover" onError={(e) => { e.target.style.display = 'none'; }} />
-            )}
-          </>
-        ) : (
-          <ThumbnailCropper value={form.thumbnail_url} onChange={(url) => set('thumbnail_url', url)} folder="products" />
-        )}
-      </EditorSection>
+        <div className="flex min-w-0 flex-col gap-4 lg:gap-6">
+          <EditorSection title={<>What's Included <span className="text-red-500">*</span></>} sub="Add 1–24 items. Press Enter or comma after each item.">
+            <TagInput required id="prod-included" value={form.included_items} onChange={v => set('included_items', v)} placeholder="Type and press Enter…" />
+          </EditorSection>
+          <EditorSection title="Important Notes" sub="Optional · Shown under How you get it.">
+            <Textarea id="prod-note" aria-label="Important notes" rows={4} maxLength={1200} value={form.important_note} onChange={e => set('important_note', e.target.value)} placeholder="e.g. You need a Figma account to use the templates." />
+          </EditorSection>
+          <EditorSection title={<>File delivery <span className="text-red-500">*</span></>} sub="Upload a file or paste a shareable file URL. Only one is required.">
+            <FormField
+              label={<>Upload file <span className="font-normal text-faint">(PDF, DOC, PPT, XLS, ZIP, EPUB, MP3, PNG, JPG — max 2 MB)</span></>}
+              className="mb-0"
+            >
+              <input type="file" data-testid="product-file-input"
+                accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.zip,.epub,.mp3,.png,.jpg"
+                className={fileInputCls} disabled={fileUploading} onChange={(e) => handleFilePick(e.target.files?.[0])} />
+              {fileUploading && <p className="mt-1 animate-pulse text-[13px] text-maroon">Uploading…</p>}
+              {fileError && <p className="mt-1 text-[13px] text-error-fg">{fileError}</p>}
+              {!fileUploading && form.file_name && (
+                <p className="mt-1 text-[13px] text-muted">
+                  {form.file_name}{form.file_size_bytes ? ` · ${formatBytes(form.file_size_bytes)}` : ''}
+                </p>
+              )}
+            </FormField>
+            <FormField
+              label="File URL"
+              htmlFor="prod-file-url" className="mb-0"
+            >
+              <Input id="prod-file-url" required type="url" placeholder="https://drive.google.com/..." value={form.file_url} onChange={(e) => set('file_url', e.target.value)} />
+            </FormField>
+            <p className="mb-0 rounded-[16px] bg-cream p-3 text-[13px] leading-relaxed text-muted">
+              External links can be shared and may never expire. Upload a file to limit access to 3 downloads within 24 hours.
+            </p>
+            <FormField label="Product URL (optional)" htmlFor="prod-url" hint="Link to a product page or external store. Use File URL above for the download.">
+              <Input id="prod-url" type="url" pattern="https?://.+" title="Enter an HTTP or HTTPS link" placeholder="https://example.com/product" value={form.product_url} onChange={e => set('product_url', e.target.value)} />
+            </FormField>
+          </EditorSection>
+        </div>
+      </div>
     </form>
     <ConfirmSheet open={confirmDelete} title="Delete product?"
       message={`"${form.title}" will be permanently deleted. This cannot be undone.`}

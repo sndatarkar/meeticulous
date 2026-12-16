@@ -47,7 +47,31 @@
   z-index: 2;
   cursor: pointer;
   touch-action: manipulation;
+  /* <button> reset: em sizes and the old <span> box must stay exactly as they were */
+  display: block;
+  min-width: 0;
+  min-height: 0; /* the phone-wide `button { min-height: 44px }` pushed the art up off its letter */
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  letter-spacing: inherit;
+  color: inherit;
 }
+/* Finger-sized hit area: grows to 44px when the art is smaller, adds no layout */
+.dw-critter::before {
+  content: "";
+  position: absolute;
+  inset: min(0px, calc((100% - 44px) / 2));
+}
+/* Touch: the next letter's box would cover the right edge of that area. Letters only
+   react to hover, so on touch screens let taps pass through them. */
+@media (hover: none) {
+  .dw-letter { pointer-events: none; }
+  .dw-critter { pointer-events: auto; }
+}
+.dw-critter:focus-visible { outline: 2px solid var(--mt-white); outline-offset: 4px; border-radius: var(--radius-input); }
 .dw-critter--ribbit { z-index: -1; }
 .dw-hit { position: absolute; z-index: 3; height: 0.26em; cursor: pointer; }
 .dw-critter-body { display: block; transform-origin: 50% 100%; }
@@ -63,7 +87,53 @@
 .dw-critter--puff .dw-critter-body { animation: dw-bob 3.2s ease-in-out infinite; }
 .dw-critter--ribbit .dw-critter-body { animation: dw-peek 6s ease-in-out infinite; }
 .dw-critter--tick .dw-critter-body { animation: dw-bounce 3.4s ease-in-out infinite; }
-.dw-critter.is-talking .dw-critter-body { animation: dw-hop 0.55s cubic-bezier(0.3, 1.6, 0.5, 1); }
+
+/* ── Click reactions ──
+   data-react is re-set on every click (DoodleWordmark.jsx). The bob is listed again
+   with a delay equal to the reaction, so idle resumes by itself and nothing has to
+   clean up. Body, parts and extras of one mascot always share one duration. */
+.dw-critter--m1[data-react] .dw-critter-body { animation: dw-squish 0.5s ease-out, dw-bob 3.4s ease-in-out 0.5s infinite; }
+.dw-critter--m2[data-react] .dw-critter-body { animation: dw-wake 0.6s ease-out, dw-bob 3.4s ease-in-out 0.6s infinite; }
+.dw-critter--m3[data-react] .dw-critter-body { animation: dw-spring 0.64s ease-out, dw-bob 3.4s ease-in-out 0.64s infinite; }
+.dw-critter--m4[data-react] .dw-critter-body { animation: dw-tilt 0.6s ease-in-out, dw-bob 3.4s ease-in-out 0.6s infinite; }
+
+/* Moving ear / leaves: a clipped copy sits BEHIND the art, and the art gets a notch
+   cut where the copy shows through. Both exist only while the keyframes run. */
+.dw-critter-body { position: relative; }
+.dw-art { position: relative; }
+.dw-part { position: absolute; inset: 0; visibility: hidden; }
+.dw-part--ear { clip-path: polygon(27.5% 10%, 53% 10%, 53% 44%, 27.5% 44%); transform-origin: 40% 40%; }
+.dw-part--leaf-l { clip-path: polygon(0 0, 50.5% 0, 50.5% 33%, 0 33%); transform-origin: 50% 30%; }
+.dw-part--leaf-r { clip-path: polygon(49.5% 0, 100% 0, 100% 33%, 49.5% 33%); transform-origin: 50% 30%; }
+[data-react] .dw-part--ear { animation: dw-ear 0.6s ease-in-out; }
+[data-react] .dw-part--leaf-l { --lean: -1; animation: dw-leaf 0.64s ease-in-out; }
+[data-react] .dw-part--leaf-r { --lean: 1; animation: dw-leaf 0.64s ease-in-out; }
+.dw-critter--m2[data-react] .dw-art { animation: dw-cut-ear 0.6s; }
+.dw-critter--m3[data-react] .dw-art { animation: dw-cut-leaves 0.64s; }
+
+.dw-critter-body .dw-eyes { position: absolute; inset: 0; opacity: 0; }
+.dw-eye-lid { fill: var(--mt-cream); }
+.dw-eye-ball { fill: var(--mt-ink); }
+.dw-eye-shine { fill: var(--mt-white); }
+.dw-eye { transform-box: fill-box; transform-origin: center; }
+[data-react] .dw-eyes { animation: dw-eyes-open 0.6s linear; }
+[data-react] .dw-eye { animation: dw-eye-blink 0.6s ease-in-out; }
+
+.dw-sparkle { position: absolute; width: 0.15em; height: 0.15em; opacity: 0; pointer-events: none; }
+.dw-sparkle svg { display: block; width: 100%; height: 100%; }
+.dw-sparkle--1 { left: -4%; top: 4%; }
+.dw-sparkle--2 { left: 72%; top: -10%; width: 0.11em; height: 0.11em; }
+.dw-sparkle--3 { left: 94%; top: 24%; width: 0.09em; height: 0.09em; }
+[data-react] .dw-sparkle { animation: dw-sparkle 0.45s ease-out both; }
+[data-react] .dw-sparkle--2 { animation-delay: 0.07s; }
+[data-react] .dw-sparkle--3 { animation-delay: 0.14s; }
+
+/* Hover: a small lift, mouse only. `scale` / `translate` are their own properties, so
+   they add to the bob and the reactions instead of replacing them. */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .dw-critter-body { transition: scale var(--dur-base) var(--ease-out), translate var(--dur-base) var(--ease-out); }
+  .dw-critter:hover .dw-critter-body { scale: 1.05; translate: 0 -2%; }
+}
 
 .dw .dw-blink { transform-box: fill-box; transform-origin: center; animation: dw-blink 4.6s infinite; }
 .dw-critter--mira .dw-blink { animation-delay: 1.3s; }
@@ -175,11 +245,70 @@
   28%, 70% { transform: translateY(0); }
   84% { transform: translateY(58%); }
 }
-@keyframes dw-hop {
-  0% { transform: none; }
-  35% { transform: translateY(-28%) rotate(-6deg); }
-  65% { transform: translateY(0) scaleY(0.9); }
-  100% { transform: none; }
+/* Blue: squish, pop up, one tiny bounce. The second pop in the sound lands at ~85ms,
+   as the squish releases. */
+@keyframes dw-squish {
+  0%, 100% { transform: none; }
+  16% { transform: scale(1.1, 0.84); }
+  42% { transform: translateY(-11%) scale(0.95, 1.08); }
+  64% { transform: scale(1.04, 0.95); }
+  82% { transform: translateY(-3%); }
+}
+/* Cat: stirs, lifts its head, settles back to sleep */
+@keyframes dw-wake {
+  0%, 100% { transform: none; }
+  22% { transform: scale(0.98, 1.07) rotate(-1.5deg); }
+  60% { transform: scale(0.99, 1.04) rotate(1deg); }
+  82% { transform: scale(1.01, 0.98); }
+}
+@keyframes dw-ear {
+  0%, 100% { visibility: visible; transform: none; }
+  18% { transform: rotate(-9deg); }
+  34% { transform: rotate(6deg); }
+  50% { transform: rotate(-6deg); }
+  66% { transform: rotate(2deg); }
+}
+@keyframes dw-cut-ear {
+  0%, 100% { clip-path: polygon(0 0, 27.5% 0, 27.5% 38.5%, 33% 37.2%, 39% 37%, 45% 38.5%, 49% 40.5%, 53% 43%, 53% 0, 100% 0, 100% 100%, 0 100%); }
+}
+@keyframes dw-eyes-open {
+  0%, 12%, 88%, 100% { opacity: 0; }
+  18%, 82% { opacity: 1; }
+}
+@keyframes dw-eye-blink {
+  0%, 18% { transform: scaleY(0.3); }
+  30%, 46%, 64%, 76% { transform: none; }
+  55% { transform: scaleY(0.12); }
+  88%, 100% { transform: scaleY(0.12); }
+}
+/* Green: crouch, spring up, squash landing; the leaves lag a beat behind the body */
+@keyframes dw-spring {
+  0%, 100% { transform: none; }
+  12% { transform: scale(1.06, 0.9); }
+  38% { transform: translateY(-18%) scale(0.96, 1.06); }
+  62% { transform: scale(1.08, 0.88); }
+  80% { transform: translateY(-4%) scale(0.99, 1.02); }
+}
+@keyframes dw-leaf {
+  0%, 100% { visibility: visible; transform: none; }
+  20% { transform: rotate(calc(var(--lean) * -5deg)); }
+  46% { transform: rotate(calc(var(--lean) * 9deg)); }
+  70% { transform: rotate(calc(var(--lean) * -7deg)); }
+  86% { transform: rotate(calc(var(--lean) * 3deg)); }
+}
+@keyframes dw-cut-leaves {
+  0%, 100% { clip-path: polygon(0 34%, 22% 34%, 26% 32.5%, 32% 30.5%, 40% 29.2%, 50% 28.8%, 60% 29.2%, 67% 30.5%, 73% 32.5%, 77% 34%, 100% 34%, 100% 100%, 0 100%); }
+}
+/* Purple: gentle tilt + scale-up */
+@keyframes dw-tilt {
+  0%, 100% { transform: none; }
+  35% { transform: rotate(-5deg) scale(1.08); }
+  68% { transform: rotate(3deg) scale(1.05); }
+}
+@keyframes dw-sparkle {
+  0% { opacity: 0; transform: scale(0.5) rotate(-20deg); }
+  40% { opacity: 1; transform: scale(1.1); }
+  100% { opacity: 0; transform: translateY(-40%) scale(0.8) rotate(20deg); }
 }
 @keyframes dw-blink { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(0.1); } }
 @keyframes dw-sway-sm { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg); } }
