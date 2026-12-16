@@ -3,7 +3,11 @@
 jest.mock('../../config/supabase', () => ({ supabaseAdmin: require('../integration/fakeSupabase').makeFakeSupabase() }));
 jest.mock('../../lib/webhookHttp', () => ({ postJson: jest.fn() }));
 jest.mock('../../services/featureFlags', () => ({ isFeatureEnabled: jest.fn() }));
-jest.mock('../../services/planService', () => ({ resolveVendorPlan: jest.fn(), getPlan: jest.fn() }));
+// getLimit mirrors the real one (number or 0) on top of the mocked getPlan.
+jest.mock('../../services/planService', () => {
+  const getPlan = jest.fn();
+  return { resolveVendorPlan: jest.fn(), getPlan, getLimit: async (slug, key) => { const v = (await getPlan(slug)).limits?.[key]; return typeof v === 'number' ? v : 0; } };
+});
 
 const crypto = require('crypto');
 process.env.GOOGLE_TOKEN_KEY = crypto.randomBytes(32).toString('base64'); // a throwaway key for encrypt/decrypt
@@ -147,7 +151,7 @@ describe('enqueueBookingEvent', () => {
   test('limit -1 is unlimited, a limit of 1 keeps the oldest webhook only', async () => {
     const extra = (id, at) => ({ id, host_id: HOST, url: `https://h.example.com/${id}`, secret_enc: encrypt('s'), events: ['booking.confirmed'], status: 'active', created_at: at });
     db._rows('host_webhooks')[0].created_at = '2026-01-01T00:00:00Z';
-    db._rows('host_webhooks').push(extra('wh-2', '2026-02-01T00:00:00Z'), extra('wh-3', '2026-03-01T00:00:00Z'));
+    db._rows('host_webhooks').unshift(extra('wh-3', '2026-03-01T00:00:00Z'), extra('wh-2', '2026-02-01T00:00:00Z')); // newest first
     planService.getPlan.mockResolvedValue({ limits: { webhooks: 1 } });
     expect(await hw.enqueueBookingEvent('booking.confirmed', BOOKING)).toEqual({ queued: 1 });
     expect(deliveries().map((d) => d.webhook_id)).toEqual(['wh-1']);
@@ -266,6 +270,7 @@ describe('attemptDelivery', () => {
     db._rows('host_webhook_deliveries').push({ id: 'd', webhook_id: 'wh-1', host_id: HOST, event: 'booking.confirmed', event_key: 'k', status: 'pending', attempts: 0, next_attempt_at: NOW.toISOString(), payload: {} });
     expect(await hw.attemptDelivery('d')).toBe('skipped');
     expect(postJson).not.toHaveBeenCalled();
+    expect(deliveries()[0].status).toBe('failed'); // not left pending to fill the next batch
   });
 
   test('the error column holds the code only', async () => {
@@ -326,7 +331,7 @@ describe('round 1 fixes', () => {
     expect(errSpy.mock.calls.flat().join(' ')).toContain('XX001');
   });
 
-  test.each([['profiles'], ['bookings'], ['host_webhooks']])('3. a %s read error drops the event and is logged', async (table) => {
+  test.each([['profiles'], ['bookings'], ['host_webhooks'], ['availability']])('3. a %s read error drops the event and is logged', async (table) => {
     errorFrom(table);
     expect(await hw.enqueueBookingEvent('booking.confirmed', BOOKING)).toEqual({ queued: 0 });
     expect(postJson).not.toHaveBeenCalled();
@@ -371,6 +376,42 @@ describe('round 1 fixes', () => {
     const a = hw.attemptDelivery('d1'); const b = hw.attemptDelivery('d2');
     await b; release(); await a;
     expect(db._rows('host_webhooks')[0].failing_since).toBeTruthy();
+  });
+});
+
+describe('delivery bookkeeping', () => {
+  const pending = (over = {}) => db._rows('host_webhook_deliveries').push({
+    id: 'd1', webhook_id: 'wh-1', host_id: HOST, event: 'booking.confirmed', event_key: 'k', status: 'pending', attempts: 0,
+    next_attempt_at: NOW.toISOString(),
+    payload: hw.buildPayload({ id: 'd1', type: 'booking.confirmed', createdAt: 'T', booking: bookingRow, timezone: 'Asia/Kolkata' }), ...over,
+  });
+  const phone = (guest_phone) => hw.buildPayload({ id: 'd', type: 'booking.confirmed', createdAt: 'T', timezone: 'Asia/Kolkata', booking: { ...bookingRow, guest_phone } }).data.guest.phone;
+
+  test('1. a failure that lands after the row was failed does not put it back to pending', async () => {
+    pending();
+    postJson.mockImplementation(async () => { deliveries()[0].status = 'failed'; return { ok: false, statusCode: 500, error: 'http_error' }; });
+    await hw.attemptDelivery('d1');
+    expect(deliveries()[0].status).toBe('failed');
+  });
+
+  test('1. a success that lands after the row was failed is still recorded as delivered', async () => {
+    pending();
+    postJson.mockImplementation(async () => { deliveries()[0].status = 'failed'; return { ok: true, statusCode: 200, error: null }; });
+    await hw.attemptDelivery('d1');
+    expect(deliveries()[0].status).toBe('delivered');
+  });
+
+  test('2. a row at six attempts whose sixth is still in flight is left alone', async () => {
+    pending({ attempts: 6, next_attempt_at: new Date(NOW.getTime() + 120000).toISOString() });
+    expect(await hw.attemptDelivery('d1')).toBe('skipped');
+    expect(deliveries()[0].status).toBe('pending');
+  });
+
+  test('4. +91 / 0091 need exactly ten digits after the prefix, else the stored value is sent', () => {
+    expect(phone('+91 98765432')).toBe('+91 98765432');
+    expect(phone('0091 98765432')).toBe('0091 98765432');
+    expect(phone('+91 98765432100')).toBe('+91 98765432100');
+    expect(phone('+91 98765 43210')).toBe('+919876543210');
   });
 });
 

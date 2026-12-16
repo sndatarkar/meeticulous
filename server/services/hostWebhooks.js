@@ -33,9 +33,7 @@ async function webhookLimit(hostId) {
   const { data: profile, error } = await supabaseAdmin
     .from('profiles').select('plan, plan_expires_at').eq('id', hostId).maybeSingle();
   if (error) throw error; // a failed read must not look like the free plan
-  const plan = await planService.getPlan(planService.resolveVendorPlan(profile || {}));
-  const v = plan?.limits?.webhooks;
-  return typeof v === 'number' ? v : 0;
+  return planService.getLimit(planService.resolveVendorPlan(profile || {}), 'webhooks'); // absent = 0, -1 = unlimited
 }
 
 /** Indian mobiles come in four stored forms; send +91XXXXXXXXXX. Anything else is sent as stored. */
@@ -45,6 +43,7 @@ function guestPhone(stored) {
   // An international prefix (+ or 00) with a country code other than 91 is a foreign number: leave it.
   const intl = /^(?:\+|00)/.test(raw) ? raw.replace(/^(?:\+|00)/, '').replace(/\D/g, '') : null;
   if (intl && !intl.startsWith('91')) return raw;
+  if (intl && intl.length !== 12) return raw; // +91 / 0091 must be followed by exactly 10 digits
   const n = normalizeIndianMobile(intl || raw);
   return /^[6-9]\d{9}$/.test(n) ? `+91${n}` : raw;
 }
@@ -86,10 +85,9 @@ function sign(secret, timestamp, body) {
 const newSecret = () => `whsec_${crypto.randomBytes(32).toString('base64url')}`;
 
 async function hostTimezone(hostId) {
-  try {
-    const { data } = await supabaseAdmin.from('availability').select('timezone').eq('host_id', hostId).maybeSingle();
-    return data?.timezone || DEFAULT_TZ;
-  } catch (_) { return DEFAULT_TZ; }
+  const { data, error } = await supabaseAdmin.from('availability').select('timezone').eq('host_id', hostId).maybeSingle();
+  if (error) throw error;
+  return data?.timezone || DEFAULT_TZ;
 }
 
 /**
@@ -157,20 +155,27 @@ async function attemptDelivery(deliveryId) {
       .from('host_webhook_deliveries').select('*').eq('id', deliveryId).maybeSingle();
     if (rowErr) throw rowErr;
     if (!row || row.status !== 'pending') return 'skipped';
+    // A first send (attempts 0) goes now; a retry waits for its time. This also turns away
+    // a sender that read the row just after another one claimed it.
+    if (row.attempts > 0 && new Date(row.next_attempt_at) > new Date()) return 'skipped';
+
     // Six attempts is the ceiling even if a result update was lost after the sixth.
     if (row.attempts >= MAX_ATTEMPTS) {
       const { error } = await supabaseAdmin.from('host_webhook_deliveries').update({ status: 'failed' }).eq('id', row.id).eq('status', 'pending');
       if (error) console.error('[hostWebhooks] update failed:', error.code || 'error');
       return 'failed';
     }
-    // A first send (attempts 0) goes now; a retry waits for its time. This also turns away
-    // a sender that read the row just after another one claimed it.
-    if (row.attempts > 0 && new Date(row.next_attempt_at) > new Date()) return 'skipped';
-
     const { data: hook, error: hookErr } = await supabaseAdmin
       .from('host_webhooks').select('id, url, secret_enc, status').eq('id', row.webhook_id).maybeSingle();
     if (hookErr) throw hookErr;
-    if (!hook || hook.status !== 'active') return 'skipped';
+    if (!hook) return 'skipped';
+    if (hook.status !== 'active') {
+      // Paused (an event queued just as it was paused): fail the row so it stops filling the batch.
+      const { error } = await supabaseAdmin.from('host_webhook_deliveries')
+        .update({ status: 'failed', last_error: 'webhook_paused' }).eq('id', row.id).eq('status', 'pending');
+      if (error) console.error('[hostWebhooks] update failed:', error.code || 'error');
+      return 'skipped';
+    }
 
     const { data: claimed, error: claimErr } = await supabaseAdmin
       .from('host_webhook_deliveries')
@@ -211,7 +216,7 @@ async function attemptDelivery(deliveryId) {
       ...(final ? {} : { next_attempt_at: minutesFromNow(RETRY_MINUTES[attempt - 1]) }),
       last_status_code: res.statusCode ?? null,
       last_error: res.error || 'network', // the code only: never the URL, secret or payload
-    }).eq('id', row.id));
+    }).eq('id', row.id).eq('status', 'pending').eq('attempts', attempt)); // an in-flight failure must not undo a pause
     logErr(await supabaseAdmin.from('host_webhooks').update({ failing_since: nowIso, updated_at: nowIso })
       .eq('id', hook.id).is('failing_since', null));
     return final ? 'failed' : 'retry';
