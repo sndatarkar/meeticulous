@@ -16,7 +16,6 @@ const { bustSitemapCache } = require('../utils/sitemapCache');
 const { adminAlert } = require('../utils/adminAlert');
 const { isFeatureEnabled } = require('../services/featureFlags');
 const membershipNotify = require('../services/community/membershipNotify');
-const { inAppNotify } = require('../utils/inAppNotify');
 
 const PHASE1_FORMATS = ['text', 'question', 'announcement', 'poll', 'service', 'slot_drop'];
 const POLL_DURATIONS_H = new Set([24, 72, 168]);
@@ -286,19 +285,7 @@ const createItem = handle(async (req, res) => {
       await store.updatePost(item.id, { status: 'deleted', deleted_at: now() }).catch(() => null);
       throw e;
     }
-    const link = `/community/${kind === 'thread' ? 't' : 'p'}/${item.slug}`;
-    const actorName = profile?.name || profile?.first_name || 'Someone';
-    for (const c of collaborators) {
-      inAppNotify({
-        userId: c.id,
-        role: c.is_host ? 'host' : 'guest',
-        type: 'COMMUNITY_COLLABORATOR_ADDED',
-        title: `${actorName} added you as a collaborator`,
-        link,
-        data: { post_id: item.id },
-        dedupeKey: `collab:${item.id}:${c.id}`,
-      });
-    }
+    notify.onCollaboratorsAdded({ item, collaboratorIds: collaborators.map((c) => c.id), actorId: uid });
   }
 
   let savedPoll = null;

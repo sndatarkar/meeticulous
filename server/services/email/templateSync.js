@@ -98,6 +98,16 @@ const EMAIL_ONLY_EVENTS = [
   ['GUEST_REVIEW_LANDED', 'Guest — review landed'],
   ['HOST_LOW_RATINGS_RUN', 'Host — 3 low ratings'],
   ['ACCOUNT_PAUSED_BY_USER', 'Host — paused by user'],
+  ['BOOKING_PAYMENT_FAILED_CUSTOMER', 'Payment Failed — Customer'],
+  ['HOST_PAGE_READY', 'Host — Booking Page Ready'],
+  ['COURSE_ENROLLED', 'Course Enrolled — Buyer'],
+  // Registered with email OFF by v3.220 / v3.226, before they had a template. This list is
+  // insert-only, so v3.258 is what switches these five on.
+  ['MEMBERSHIP_NEW_POST', 'New members-only post'],
+  ['MEMBERSHIP_NEW_MEMBER', 'New member joined'],
+  ['MEMBERSHIP_RENEWED', 'Membership renewed'],
+  ['MEMBERSHIP_PAYMENT_FAILED', 'Membership payment failed'],
+  ['COMMUNITY_COLLABORATOR_ADDED', 'Added as a co-author'],
 ];
 
 // The fields this sync owns. Order is part of the hash — changing it re-hashes

@@ -63,6 +63,8 @@ const MARKETING_EVENTS = new Set([
   'GUEST_REVIEW_LANDED',
   // The weekly host summary: hosts can opt out (founder, 2026-12-15).
   'WEEKLY_HOST_RECAP',
+  // Community updates (2026-12-16). Renewal and failed-payment mail is billing: always sends.
+  'MEMBERSHIP_NEW_POST', 'MEMBERSHIP_NEW_MEMBER', 'COMMUNITY_COLLABORATOR_ADDED',
 ]);
 
 const isMarketing = (event) => MARKETING_EVENTS.has(event)

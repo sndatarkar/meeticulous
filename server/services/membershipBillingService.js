@@ -87,7 +87,7 @@ async function activateFromSubscription({ rzpSub, rzpPayment = null }) {
   const nowIso = new Date().toISOString();
 
   const { data: existing, error: selErr } = await supabaseAdmin
-    .from('community_membership_subscriptions').select('id')
+    .from('community_membership_subscriptions').select('id, current_period_end, started_at')
     .eq('razorpay_subscription_id', rzpSub.id).maybeSingle();
   if (selErr) throw selErr; // let Razorpay retry rather than half-process
 
@@ -103,7 +103,15 @@ async function activateFromSubscription({ rzpSub, rzpPayment = null }) {
       { status: 'active', tier_id: notes.tier_id, current_period_end: periodEnd, updated_at: nowIso, billing_cadence: cadence });
     if (error) throw error;
     await assignPass({ hostId: notes.host_id, memberId: notes.member_id, subId: existing.id });
-    membershipNotify.renewed({ memberId: notes.member_id }); // existing row re-charged = renewal
+    // Razorpay sends both 'activated' and 'charged' for the FIRST payment, so an existing row
+    // alone is not a renewal: the paid period must have moved on.
+    if (Date.parse(periodEnd) - Date.parse(existing.current_period_end) > 24 * 3600 * 1000) {
+      membershipNotify.renewed({
+        memberId: notes.member_id, hostId: notes.host_id, tierId: notes.tier_id, cadence, periodEnd,
+        startedAt: existing.started_at, amountInr: Number(rzpPayment?.amount) / 100 || null,
+        renewalKey: `${rzpSub.id}:${periodEnd.slice(0, 10)}`,
+      });
+    }
   } else {
     const { error } = await withoutCadence((row) => subs().insert(row), {
       member_id: notes.member_id, host_id: notes.host_id, tier_id: notes.tier_id,
@@ -124,7 +132,9 @@ async function activateFromSubscription({ rzpSub, rzpPayment = null }) {
     }
     const { data: row } = await subs().select('id').eq('razorpay_subscription_id', rzpSub.id).maybeSingle();
     await assignPass({ hostId: notes.host_id, memberId: notes.member_id, subId: row?.id });
-    membershipNotify.newMember({ hostId: notes.host_id }); // first paid activation = new member
+    membershipNotify.newMember({ // first paid activation = new member
+      hostId: notes.host_id, memberId: notes.member_id, tierId: notes.tier_id, cadence, joinKey: rzpSub.id,
+    });
   }
   return { activated: true };
 }
@@ -207,7 +217,7 @@ async function applyUpgrade({ notes, current, tier, orderId = null, paymentId = 
   }
 
   await assignPass({ subId: current.id }); // re-seat on the new tier (if it is capped)
-  membershipNotify.newMember({ hostId: notes.host_id, tierName: tier.name });
+  membershipNotify.newMember({ hostId: notes.host_id, memberId: notes.member_id, tierId: tier.id, tierName: tier.name, cadence, joinKey: newSub.id });
   return { upgraded: true, subscription_id: newSub.id };
 }
 
@@ -219,7 +229,7 @@ async function markHalted(rzpSub) {
   await supabaseAdmin.from('community_membership_subscriptions')
     .update({ status: 'past_due', updated_at: new Date().toISOString() })
     .eq('razorpay_subscription_id', rzpSub.id);
-  membershipNotify.paymentFailed({ memberId: rzpSub?.notes?.member_id });
+  membershipNotify.paymentFailed({ memberId: rzpSub?.notes?.member_id, rzpSub });
 }
 
 // subscription.cancelled (fires at cycle end for an at-cycle-end cancel) → expire access.

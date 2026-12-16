@@ -1926,6 +1926,8 @@ const handleWebhook = async (req, res) => {
         if (failedRow) {
           phCapture(resolveGuestId({ guestId: failedRow.guest_id, guestEmail: failedRow.guest_email }),
             "payment_failed", { kind: "booking", booking_id: notes.booking_id, reason: payment.error_description || null });
+          runInBackground("booking:payment-failed-email", () =>
+            require("../services/abandonedRecovery").sendPaymentFailed({ bookingId: notes.booking_id, payment }));
         }
       } else if (notes.product_id) {
         // Products materialize a row only on success, so there is nothing to
