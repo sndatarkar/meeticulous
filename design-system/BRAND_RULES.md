@@ -100,6 +100,7 @@ Direction: **Loop & Slot**. A rounded calendar slot is the layout module, the ee
 - **One-time-code boxes: the six slots are the only frame.** Never a border, ring or fill around the
   group (founder call 2026-12-15). The active slot shows focus. Use `OtpSlots`.
 - Motion: 140–220ms `--ease-out`, fades plus 4–8px moves. The thread may draw in once on hero load. No bounces. Respect reduced motion.
+  One element moving between two places (the Explore search bar into the top bar) may take `--dur-slow`, transform only.
 
 ## Voice
 - Warm, calm, confident. Speak to "you". Short sentences.

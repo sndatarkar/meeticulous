@@ -12,7 +12,8 @@ _Last updated: 2026-12-16_
 
 ## Explore: split bar and filters from words (release/2026-12) — 2026-12-16
 
-- On scroll the top bar splits into the words, Profession, City and Price (Courses: Profession, Price; Products: Profession, Type, Price). Where shows there only while it is set. The start page gets the same bar with the Services filters. Phones keep the full-screen sheet.
+- One search bar that travels: on scroll it moves and shrinks into the top bar, with the words and every filter (`SearchBar.jsx`, `useDockedBar.js`). On the start page the Services filters join it there. Below 1280px it sits in a row under the logo.
+- All filters share one menu that glides from one to the next (`FilterMenu.jsx`), replacing native selects. Phones: a filters button with a count, and a full-screen sheet with chips (`SearchSheet.jsx`).
 - Typed words become filters (`server/lib/exploreResolve.js`, fixed rules): "free", "under 1000", "above 1000", exact profession names, and product types on Products. A filter that would make the results worse is not applied, and a search an admin has pinned keeps its words.
 - Not built: a Date filter. It needs every host's calendar, and the old one never filtered anything.
 
