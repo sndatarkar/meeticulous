@@ -338,11 +338,35 @@ function search(catalog, options = {}, now = Date.now()) {
   return { cards: rows.map((r) => r.card), ...found };
 }
 
+// Hosts come from the services list: a host ranks by their best matching service.
+// Pins belong to services, so they do not move hosts.
+function searchHosts(catalog, options = {}) {
+  const listed = (catalog || []).filter((e) => e.hostIndexable && e.card.hostUsername);
+  const { ranked, eligible, ...found } = match(listed, options); // eslint-disable-line no-unused-vars
+  const cards = new Map();
+  for (const { entry } of ranked) {
+    const { hostUsername, hostName, hostAvatar } = entry.card;
+    if (cards.has(hostUsername)) continue;
+    const own = listed.filter((e) => e.card.hostUsername === hostUsername);
+    const rupees = own.filter((e) => e.card.currency === 'INR' && e.card.price != null).map((e) => e.card.price);
+    cards.set(hostUsername, {
+      id: hostUsername, hostName, hostUsername, hostAvatar,
+      profession: entry.profLabel || '',
+      city: entry.city ? cityLabel(entry.city) : '',
+      serviceCount: own.length,
+      fromPrice: rupees.length ? Math.min(...rupees) : null,
+      url: `/${hostUsername}`,
+    });
+  }
+  return { cards: [...cards.values()].slice(0, MAX_RESULTS), ...found };
+}
+
 // Suggestions while typing: the best matching host, then up to two services. Only
-// real matches count; a fallback ("other services in Nagpur") is not a suggestion.
+// real matches count; a fallback ("other services in Nagpur") is not a suggestion,
+// and neither is everything we have for a word that only names a page ("course").
 function suggest(catalog, q) {
-  const { ranked, match: how } = match(catalog, { q });
-  if (how !== 'exact' && how !== 'partial') return [];
+  const { ranked, match: how, strength } = match(catalog, { q });
+  if ((how !== 'exact' && how !== 'partial') || (!strength && typeWordOf(q))) return [];
   const out = [];
   const host = ranked.map((x) => x.entry).find((e) => e.hostIndexable && e.card.hostUsername);
   if (host) {
@@ -361,4 +385,13 @@ function suggest(catalog, q) {
   return out;
 }
 
-module.exports = { search, explain, pinKey, suggest, parseQuery, diversify, facetsOf, typeWordOf, norm, cityOf, MAX_RESULTS };
+// The best matching course or product, or none.
+function suggestGood(catalog, q, type) {
+  const { ranked, strength } = match(catalog, { q });
+  if (!ranked.length || (!strength && typeWordOf(q) !== type)) return [];
+  const { card } = ranked[0];
+  const name = type === 'courses' ? 'Course' : 'Product';
+  return [{ type: name.toLowerCase(), title: card.title, subtitle: `${name} by ${card.hostName || card.hostUsername}`, url: card.url }];
+}
+
+module.exports = { search, searchHosts, explain, pinKey, suggest, suggestGood, parseQuery, diversify, facetsOf, typeWordOf, norm, cityOf, MAX_RESULTS };
