@@ -46,6 +46,12 @@ const data = {
   preview: 'Hi Naman, your bank account is verified now. The payout will go out with the next run.',
   actor_initials: 'RI', thread_title: 'How do you price a first session?', alerts_url: `${W}/community/alerts`,
   hot1_url: `${W}/community/t/sample-1`, hot2_url: `${W}/community/t/sample-2`, hot3_url: `${W}/community/t/sample-3`,
+  amount_due: '₹1,499', reason: 'The UPI request timed out before it was approved.',
+  page_url: `${W}/aastha`, page_label: 'meeticulous.com/aastha',
+  course_title: 'Practical Product Strategy', course_url: `${W}/aastha/courses/practical-product-strategy/enrolled`, amount_label: '₹999', shared_folder: '',
+  host_name: 'Aastha Rao', host_initials: 'AR', tier_name: 'Inner Circle', member_name: 'Naman', member_line: 'You now have 18 members.',
+  price_label: '₹599/month', member_since: 'Member since Sep 2026', renews_on: '12 Jan 2027', period_word: 'month',
+  access_until: '15 Jan 2027', will_retry: '1', action_url: `${W}/user/memberships`,
   unsubscribe_token: 'sample-token',
 };
 

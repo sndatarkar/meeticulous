@@ -122,7 +122,7 @@ describe('failed renewal -> recovery', () => {
     const up = mockCalls.find((c) => c.op === 'update');
     expect(up.patch.status).toBe('past_due');
     expect(up.filter.razorpay_subscription_id).toBe('sub_1');
-    expect(require('../../../services/community/membershipNotify').paymentFailed).toHaveBeenCalledWith({ memberId: 'm1' });
+    expect(require('../../../services/community/membershipNotify').paymentFailed).toHaveBeenCalledWith(expect.objectContaining({ memberId: 'm1' }));
   });
 
   test('a later successful charge restores active and moves the period end forward', async () => {

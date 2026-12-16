@@ -23,6 +23,8 @@ const { auditLog, securityLog } = require('../utils/logger');
 const { resolveCatalogItem } = require('../services/catalogSlug');
 const couponService = require('../services/couponService');
 const payoutEligibility = require('../services/payoutEligibility');
+const { runInBackground } = require('../utils/background');
+const { sendCourseEnrolled } = require('../services/courseEmails');
 
 // ponytail: schema-fallback — if the v3.214 tables aren't applied yet, Supabase
 // returns a "relation does not exist" error. Treat that as "no courses" for
@@ -582,6 +584,10 @@ const materializeCoursePurchase = async ({ course, notes, orderId, paymentId }) 
     } catch (e) { console.warn('Course coupon claim failed:', e.message); }
   }
   await payCourseSale(purchase, paymentId);
+  runInBackground('course:enrolled-email', () => sendCourseEnrolled({
+    courseId: course.id, email: notes.buyer_email, name: notes.buyer_name, buyerId: notes.buyer_id,
+    amountInr: courseOrderTotals(notes).expectedPaise / 100, // what the buyer was charged
+  }));
   return { reused: false, purchase };
 };
 
@@ -747,6 +753,9 @@ const enrollFreeCourse = async (req, res) => {
       throw error;
     }
     await supabaseAdmin.rpc('increment_course_purchase_count', { row_id: course_id });
+    runInBackground('course:enrolled-email', () => sendCourseEnrolled({
+      courseId: course_id, email: row.buyer_email, name: row.buyer_name, buyerId: req.user.id,
+    }));
     auditLog('COURSE_ENROLLED_FREE', req.user.id, { course_id, coupon_id: coupon?.id || null });
     res.json({ course_id });
   } catch (error) { safeError(res, error); }

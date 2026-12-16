@@ -342,7 +342,7 @@ const markComplete = async (vendorId) => {
   // primary_category lands the host in a broken state (createService later fails
   // category validation). markComplete is the sole writer of onboarding_completed.
   const { data: prof } = await supabaseAdmin
-    .from("profiles").select("primary_category").eq("id", vendorId).maybeSingle();
+    .from("profiles").select("primary_category, onboarding_completed").eq("id", vendorId).maybeSingle();
   if (!prof?.primary_category) throw new Error("Add your category before finishing onboarding.");
   const { data, error } = await supabaseAdmin
     .from("profiles")
@@ -366,7 +366,32 @@ const markComplete = async (vendorId) => {
     body: "Your profile is discoverable and ready for bookings. Share your page to get your first one.",
     link: "/dashboard", dedupeKey: `onboarding_complete:${vendorId}`,
   });
+  if (!prof.onboarding_completed) {
+    require("../utils/background").runInBackground("onboarding:page-ready-email", () => sendPageReady(data));
+  }
   return data;
+};
+
+// "You are live", with the host's own link. First completion only.
+const sendPageReady = async (host) => {
+  const { claimOnce } = require("../utils/notificationDedupe");
+  if (!host?.email || !host.username || !claimOnce(`page_ready:${host.id}`)) return;
+  const { data: services } = await supabaseAdmin
+    .from("services").select("title").eq("host_id", host.id).eq("is_active", true)
+    .order("created_at", { ascending: true }).limit(1);
+  const base = process.env.CLIENT_URL || "https://meeticulous.com";
+  await require("../services/notificationEngine").send({
+    event: "HOST_PAGE_READY",
+    data: {
+      email: host.email, name: host.name, recipientUserId: host.id,
+      dedupeKey: `page_ready:${host.id}`,
+      emailData: {
+        page_url: `${base}/${host.username}`, page_label: `meeticulous.com/${host.username}`,
+        service_name: services?.[0]?.title || "",
+        dashboard_url: `${base}/dashboard`,
+      },
+    },
+  });
 };
 
 // ─── Get Onboarding Status ──────────────────────────────────────────────
