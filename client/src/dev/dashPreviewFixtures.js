@@ -140,18 +140,25 @@ const HOST_WEBHOOKS = (pro) => ({
     sent(7, 4400, 'cancelled', 'Ishita Menon', 'delivered', 2),
   ] : [],
 });
-/** Answers for webhook writes, shaped like the API's. undefined = not a webhook path. Nothing is kept. */
-export const previewWebhookWrite = (method, path, body = {}) => {
+/**
+ * Answers for webhook writes, shaped like the API's. undefined = not a webhook path. The change is kept in
+ * `fixtures` until a page reload, because the card reads its list again after a delete.
+ */
+export const previewWebhookWrite = (fixtures, method, path, body = {}) => {
   const [, root, id, action] = path.split('/');
   if (root !== 'host-webhooks') return undefined;
   const secret = 'whsec_preview_only_4f8a1c9e7b2d6035';
   if (action === 'secret') return { secret };
   // The paused one answers with an error, so both test results can be seen.
   if (action === 'test') return id === 'wh-2' ? { ok: false, status_code: 404, error: 'http_error' } : { ok: true, status_code: 200, error: null };
-  if (method === 'DELETE') return '';
+  const now = fixtures['/host-webhooks'];
+  const keep = (webhooks) => { fixtures['/host-webhooks'] = { ...now, webhooks, deliveries: webhooks.length ? now.deliveries : [] }; };
+  if (method === 'DELETE') { keep(now.webhooks.filter((w) => w.id !== id)); return ''; }
   if (body.url !== undefined && !/^https:\/\//.test(body.url)) return { __previewError: 400, message: 'Use a link that starts with https://' };
-  const base = WEBHOOKS.find((w) => w.id === id) || { id: id || `wh-${Date.now()}`, status: 'active' };
-  return { webhook: { ...base, ...body }, ...(id ? {} : { secret }) };
+  const base = now.webhooks.find((w) => w.id === id) || { id: id || `wh-${Date.now()}`, status: 'active' };
+  const webhook = { ...base, ...body };
+  keep(id ? now.webhooks.map((w) => (w.id === id ? webhook : w)) : [...now.webhooks, webhook]);
+  return { webhook, ...(id ? {} : { secret }) };
 };
 
 // ?dash_state=empty — a brand-new host: no bookings, nothing paid.

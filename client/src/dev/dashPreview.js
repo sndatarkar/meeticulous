@@ -78,7 +78,7 @@ export function installDashPreview(api) {
     } else {
       // Never reaches a server.
       const body = typeof config.data === 'string' ? JSON.parse(config.data) : undefined;
-      data = previewWebhookWrite(method, path, body) ?? { success: true, preview: true };
+      data = previewWebhookWrite(fixtures, method, path, body) ?? { success: true, preview: true };
     }
     // A fixture that is an Error simulates a failed read (error-state screenshots).
     if (data instanceof Error) throw Object.assign(data, { config, response: { status: 500, data: {} } });
