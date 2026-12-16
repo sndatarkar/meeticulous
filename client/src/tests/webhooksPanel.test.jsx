@@ -77,6 +77,13 @@ describe('Webhooks card: who sees it', () => {
     expect(api.getHostWebhooks).not.toHaveBeenCalled();
   });
 
+  it('does not list Zapier as coming later, whatever the flag says', () => {
+    flagState.flags = {};
+    show();
+    expect(screen.queryByText('Zapier')).toBeNull(); // the card's own subtitle (flag on) is a longer sentence
+    expect(screen.getByText('Zoom')).toBeTruthy();
+  });
+
   it('offers an upgrade, and no URL field, when the plan has none', async () => {
     api.getHostWebhooks.mockResolvedValue(reply({ limit: 0 }));
     show();

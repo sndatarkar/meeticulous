@@ -15,7 +15,7 @@ import SettingsShell from './SettingsShell';
 import WebhooksPanel from './WebhooksPanel';
 
 // Names only: these have no backend. Shown so a host knows we heard them.
-const SOON = ['Zoom', 'Outlook Calendar', 'Apple Calendar', 'Zapier', 'Meta Pixel', 'Zoho CRM'];
+const SOON = ['Zoom', 'Outlook Calendar', 'Apple Calendar', 'Meta Pixel', 'Zoho CRM'];
 
 export default function IntegrationsPane() {
   const { user } = useAuth();
