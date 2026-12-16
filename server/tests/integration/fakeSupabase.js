@@ -10,13 +10,14 @@
  *                       unbalanced entry (as the DB function does);
  *   anything else       → { data: null, error: null }.
  * `_missing(table, cols)` makes those columns absent (PostgREST 42703 error), to
- * exercise the code's schema fallbacks. Unique: product_purchases.razorpay_order_id.
+ * exercise the code's schema fallbacks. Unique: product_purchases.razorpay_order_id; host_webhook_deliveries (webhook_id, event_key).
  * ponytail: linear scans, no joins (a select's embedded relations are ignored).
  */
 
 const crypto = require('crypto');
 
-const UNIQUE = { product_purchases: ['razorpay_order_id'] };
+// An entry is a column, or an array of columns for a composite key.
+const UNIQUE = { product_purchases: ['razorpay_order_id'], host_webhook_deliveries: [['webhook_id', 'event_key']] };
 
 function makeFakeSupabase() {
   let tables = {};
@@ -58,8 +59,9 @@ function makeFakeSupabase() {
             if (hit) { Object.assign(hit, r); out.push(hit); continue; }
           }
           for (const u of UNIQUE[table] || []) {
-            if (r[u] != null && all.some((x) => x[u] === r[u])) {
-              return { data: null, error: { code: '23505', message: `duplicate key value violates unique constraint (${u})` } };
+            const ks = [].concat(u);
+            if (ks.every((k) => r[k] != null) && all.some((x) => ks.every((k) => x[k] === r[k]))) {
+              return { data: null, error: { code: '23505', message: `duplicate key value violates unique constraint (${ks.join(',')})` } };
             }
           }
           const row = { id: crypto.randomUUID(), created_at: new Date().toISOString(), ...r };
