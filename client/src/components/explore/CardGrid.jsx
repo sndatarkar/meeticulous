@@ -22,7 +22,7 @@ export default function CardGrid({ type, items, loading = false, dim = false, co
     );
   }
   return (
-    <div className={`${grid} transition-opacity duration-150 ${dim ? 'opacity-60' : ''}`}>
+    <div className={`${grid} xs-results transition-opacity duration-150 ${dim ? 'opacity-60' : ''}`}>
       {items.map((item, index) => (type === 'hosts'
         ? <HostCard key={item.id} host={item} />
         : <ServiceCard key={item.id || index} type={type} service={item} rank={rankOffset + index + 1} />

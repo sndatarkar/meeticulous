@@ -3,6 +3,7 @@ import { render, screen, fireEvent, act, within } from '@testing-library/react';
 import { MemoryRouter, useLocation } from 'react-router-dom';
 import ExploreSearch from '../ExploreSearch';
 import { getExploreSuggestions } from '../../../services/api';
+import { filter, optionsOf, pick, valueOf } from './filters';
 
 vi.mock('../../../services/api', () => ({ getExploreSuggestions: vi.fn() }));
 
@@ -35,17 +36,17 @@ describe('<ExploreSearch>', () => {
   it('shows one box on the start page and adds the four filters on results', () => {
     const { unmount } = setup();
     expect(box()).toBeTruthy();
-    expect(screen.queryByLabelText('City')).toBeNull();
+    expect(screen.queryByRole('combobox', { name: 'City' })).toBeNull();
     unmount();
     setup({ type: 'services' });
-    for (const name of ['Profession', 'City', 'Where', 'Price']) expect(screen.getByLabelText(name)).toBeTruthy();
+    for (const name of ['Profession', 'City', 'Where', 'Price']) expect(filter(name)).toBeTruthy();
   });
 
   it('each page offers only its own filters', () => {
-    const labels = () => screen.getAllByRole('combobox').slice(1).map(select => select.labels[0].textContent);
+    const labels = () => screen.getAllByRole('combobox').slice(1).map(item => item.getAttribute('aria-label'));
     const { unmount } = setup({ type: 'products', facets: { ...FACETS, kinds: [{ value: 'pdf', label: 'PDF' }] } });
     expect(labels()).toEqual(['Profession', 'Type', 'Price']);
-    expect(within(screen.getByLabelText('Type')).getAllByRole('option').map(o => o.textContent)).toEqual(['Any type', 'PDF']);
+    expect(optionsOf('Type')).toEqual(['Any type', 'PDF']);
     unmount();
     const courses = setup({ type: 'courses' });
     expect(labels()).toEqual(['Profession', 'Price']);
@@ -56,7 +57,7 @@ describe('<ExploreSearch>', () => {
 
   it('names a product type that has no listings right now', () => {
     setup({ type: 'products', facets: FACETS, filters: { ...EMPTY, kind: 'prompt_pack' } });
-    expect(screen.getByLabelText('Type').selectedOptions[0].textContent).toBe('Prompt Pack');
+    expect(valueOf('Type')).toBe('Prompt Pack');
   });
 
   it('asks for suggestions 250ms after typing stops, from 2 characters', async () => {
@@ -161,9 +162,9 @@ describe('<ExploreSearch>', () => {
 
   it('choosing a filter reports it at once', () => {
     setup({ type: 'services' });
-    fireEvent.change(screen.getByLabelText('City'), { target: { value: 'Pune' } });
+    pick('City', 'Pune');
     expect(onFilter).toHaveBeenLastCalledWith({ city: 'Pune' });
-    fireEvent.change(screen.getByLabelText('Profession'), { target: { value: 'advocate' } });
+    pick('Profession', 'Advocate');
     expect(onFilter).toHaveBeenLastCalledWith({ category: 'advocate', service: '' });
   });
 
@@ -173,8 +174,8 @@ describe('<ExploreSearch>', () => {
     expect(within(city).getByRole('option', { name: 'Delhi' }).selected).toBe(true);
     unmount();
     setup({ type: 'services', filters: { ...EMPTY, city: 'nagpur' } });
-    expect(screen.getByLabelText('City').selectedOptions[0].textContent).toBe('Nagpur');
-    expect(within(screen.getByLabelText('City')).getAllByRole('option')).toHaveLength(3);
+    expect(valueOf('City')).toBe('Nagpur');
+    expect(optionsOf('City')).toHaveLength(3);
   });
 
   it('one character shows a message instead of searching', () => {
