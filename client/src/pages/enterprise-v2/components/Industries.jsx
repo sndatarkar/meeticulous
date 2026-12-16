@@ -79,7 +79,7 @@ const industries = [
     title: 'Hospitality',
     desc: 'Bookings across properties with branded guest communication.',
     feature:
-      'White-label pages, custom domains, and WhatsApp automation keep guests informed.',
+      'White-label pages, custom domains, and automatic email updates keep guests informed.',
     color: '#36D8FF',
     softColor: '#ECFEFF',
     shadowColor: 'rgba(8, 145, 178, 0.18)',

@@ -11,47 +11,20 @@ import cashfreeLogo from '../assets/logo/cashfree.ico'
 import restApiLogo from '../assets/logo/rest-api.svg'
 import webhookLogo from '../assets/logo/webhook.svg'
 
-const integrations = [
-  {
-    name: 'Google Calendar',
-    logo: calendarLogo,
-  },
-  {
-    name: 'Google Meet',
-    logo: meetLogo,
-  },
-  {
-    name: 'Zoom',
-    logo: zoomLogo,
-  },
-  {
-    name: 'Microsoft Outlook',
-    logo: outlookLogo,
-  },
-  {
-    name: 'WhatsApp Business API',
-    logo: whatsappLogo,
-  },
-  {
-    name: 'Stripe',
-    logo: stripeLogo,
-  },
-  {
-    name: 'Razorpay',
-    logo: razorpayLogo,
-  },
-  {
-    name: 'Cashfree',
-    logo: cashfreeLogo,
-  },
-  {
-    name: 'REST API',
-    logo: restApiLogo,
-  },
-  {
-    name: 'Webhooks',
-    logo: webhookLogo,
-  },
+// `planned` = no working backend yet. Drop the flag only in the PR that ships it.
+// WhatsApp: the sending code exists, but no provider is live and a customer
+// cannot connect their own sender.
+export const integrations = [
+  { name: 'Google Calendar', logo: calendarLogo },
+  { name: 'Google Meet', logo: meetLogo },
+  { name: 'Razorpay', logo: razorpayLogo },
+  { name: 'WhatsApp Business API', logo: whatsappLogo, planned: true },
+  { name: 'Zoom', logo: zoomLogo, planned: true },
+  { name: 'Microsoft Outlook', logo: outlookLogo, planned: true },
+  { name: 'Stripe', logo: stripeLogo, planned: true },
+  { name: 'Cashfree', logo: cashfreeLogo, planned: true },
+  { name: 'REST API', logo: restApiLogo, planned: true },
+  { name: 'Webhooks', logo: webhookLogo, planned: true },
 ]
 
 export function Integrations() {
@@ -66,7 +39,7 @@ export function Integrations() {
           viewport={{ once: true }}
         >
           <h2 className="integrationsSection__title">
-            Works with everything you use.
+            Works with the tools you use.
           </h2>
         </motion.div>
 
@@ -96,6 +69,12 @@ export function Integrations() {
                 <h3 className="integrationCard__title">
                   {integration.name}
                 </h3>
+
+                {integration.planned && (
+                  <span className="mt-badge mt-badge--s mt-badge--brand">
+                    Planned
+                  </span>
+                )}
               </motion.article>
             )
           })}
