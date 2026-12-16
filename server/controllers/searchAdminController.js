@@ -16,6 +16,7 @@ const { supabaseAdmin } = require('../config/supabase');
 const { safeError } = require('../utils/httpError');
 const { audit } = require('../services/auditService');
 const { explain, pinKey } = require('../lib/exploreSearch');
+const { resolve } = require('../lib/exploreResolve');
 const { breakdown } = require('../lib/scoreBreakdown');
 const { buildCatalog, bustCatalog, controlRows } = require('./exploreController');
 
@@ -123,9 +124,12 @@ const trySearch = async (req, res) => {
     const text = (v, max) => String(v || '').trim().slice(0, max);
     const q = text(req.query.q, 80);
     const options = { q, city: text(req.query.city, 60), mode: text(req.query.mode, 10), price: text(req.query.price, 12) };
-    const { rows, parsed, applied, match } = explain(await buildCatalog(), options);
+    // Words like "free" become filters here exactly as they do for a guest.
+    const catalog = await buildCatalog();
+    const { controls: { category, service, price, q: words } } = resolve({ services: catalog }, { ...options, type: 'services' }, ['services']);
+    const { rows, parsed, applied, match } = explain(catalog, { ...options, q: words, category, service, price });
     res.json({
-      match, parsed, applied, total: rows.length,
+      match, parsed, applied: { ...applied, price: price || '', category: category || '' }, total: rows.length,
       results: rows.slice(0, 24).map((r, i) => ({
         place: i + 1,
         id: r.card.id, title: r.card.title, hostName: r.card.hostName, url: r.card.url,
