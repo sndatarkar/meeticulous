@@ -118,6 +118,15 @@ describe('docked search on phones', () => {
     expect(screen.queryByRole('dialog')).toBeNull();
   });
 
+  it('"Clear all" works on the start page, which has no filters', () => {
+    setup({ type: null, onFilter: undefined });
+    scrollTo(-200);
+    fireEvent.click(compact());
+    const sheet = screen.getByRole('dialog', { name: 'Search' });
+    expect(() => fireEvent.click(within(sheet).getByRole('button', { name: 'Clear all' }))).not.toThrow();
+    expect(within(sheet).getByRole('combobox').value).toBe('');
+  });
+
   it('"Clear all" empties the box and every filter', () => {
     setup();
     scrollTo(-200);
