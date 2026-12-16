@@ -117,40 +117,36 @@ Also insert the `HOST_WEBHOOK_PAUSED` row into `notification_events` with email 
 ### Task 2: Safe outbound POST
 
 **Files:**
-- Create: `server/lib/publicHttp.js`
-- Test: `server/tests/unit/publicHttp.test.js`
+- Create: `server/lib/webhookHttp.js`
+- Test: `server/tests/unit/webhookHttp.test.js`
 
-A parallel branch, `fix/link-preview-ssrf`, may already have added an address check under `server/lib/`. Look first. If it has merged, import its check and write only what is missing here.
+`server/lib/safeFetch.js` (PR 731, already on this branch) does the address check inside the socket's DNS lookup and never follows redirects. Build on its `safeRequest`; do not write another address check and do not change that file.
 
 **Interfaces:**
+- Consumes: `safeRequest(url, { method, headers, body, signal }): Promise<IncomingMessage>` from `lib/safeFetch` (rejects with `code: 'ESSRF'` for a blocked address; has no default timeout; the caller must read or destroy the response). `isPrivateOrReservedIp(ip): boolean` from `lib/ipBlocklist`.
 - Produces:
-  - `isPublicAddress(ip: string): boolean`
   - `parseWebhookUrl(raw: string): { ok: true, url: string } | { ok: false, message: string }`
-  - `postJson(url: string, body: string, headers: object, opts?: { timeoutMs?: number, lookup?: Function, request?: Function }): Promise<{ ok: boolean, statusCode: number|null, error: 'timeout'|'blocked_address'|'redirect'|'http_error'|'network'|null }>`. Never rejects.
+  - `postJson(url: string, body: string, headers: object, opts?: { timeoutMs?: number }): Promise<{ ok: boolean, statusCode: number|null, error: 'timeout'|'blocked_address'|'redirect'|'http_error'|'network'|null }>`. Default `timeoutMs` is 10000. Never rejects.
 
 - [ ] **Step 1: Write the failing tests**
 
 ```js
-test.each(['127.0.0.1', '10.0.0.5', '172.16.0.1', '192.168.1.1', '169.254.169.254', '100.64.0.1',
-  '0.0.0.0', '224.0.0.1', '::1', '::', 'fc00::1', 'fe80::1', '::ffff:127.0.0.1', '::ffff:7f00:1',
-  '64:ff9b::7f00:1', 'not-an-ip', ''])('%s is not public', (ip) => expect(isPublicAddress(ip)).toBe(false));
-test.each(['8.8.8.8', '2606:4700:4700::1111'])('%s is public', (ip) => expect(isPublicAddress(ip)).toBe(true));
-
 test.each(['http://a.com/x', 'https://a.com:8443/x', 'https://u:p@a.com/x', 'https://127.0.0.1/x',
-  'https://[::1]/x', 'https://localhost/x', 'ftp://a.com', 'nope'])('rejects %s', (u) => expect(parseWebhookUrl(u).ok).toBe(false));
-test('accepts a normal hook URL', () => expect(parseWebhookUrl(' https://hook.make.com/abc ').url).toBe('https://hook.make.com/abc'));
+  'https://[::1]/x', 'https://localhost/x', 'https://db.internal/x', 'ftp://a.com', 'nope', '', null,
+  `https://a.com/${'x'.repeat(2000)}`])('rejects %s', (u) => expect(parseWebhookUrl(u).ok).toBe(false));
+test('accepts a normal hook URL', () => expect(parseWebhookUrl(' https://hook.make.com/abc ')).toEqual({ ok: true, url: 'https://hook.make.com/abc' }));
 
 test('refuses a hostname that resolves to a private address', async () => {
-  const lookup = (h, o, cb) => cb(null, [{ address: '10.0.0.5', family: 4 }]);
-  expect(await postJson('https://evil.example/x', '{}', {}, { lookup })).toEqual({ ok: false, statusCode: null, error: 'blocked_address' });
+  jest.spyOn(dns, 'lookup').mockImplementation((h, o, cb) => cb(null, [{ address: '10.0.0.5', family: 4 }]));
+  expect(await postJson('https://evil.example/x', '{}', {})).toEqual({ ok: false, statusCode: null, error: 'blocked_address' });
 });
 ```
 
-With a fake `request`, also assert: 204 gives `ok: true`; 302 gives `error: 'redirect'` and only one request; 500 gives `error: 'http_error', statusCode: 500`; no reply within `timeoutMs` gives `error: 'timeout'`; a response that trickles past `timeoutMs` also gives `'timeout'`.
+With `safeRequest` mocked, also assert: 204 gives `{ ok: true, statusCode: 204, error: null }`; 302 gives `error: 'redirect'` with one request made; 500 gives `error: 'http_error', statusCode: 500`; a rejected connection gives `'network'`; no reply within `timeoutMs` gives `'timeout'`; the response is destroyed in every case; the request is a POST with `Content-Type: application/json` and a byte-accurate `Content-Length` for a body containing "é".
 
-- [ ] **Step 2: Run** `npx jest tests/unit/publicHttp.test.js`. Expected: FAIL.
+- [ ] **Step 2: Run** `npx jest tests/unit/webhookHttp.test.js`. Expected: FAIL.
 
-- [ ] **Step 3: Implement.** Use `net.BlockList` for the ranges and fail closed on anything `net.isIP` rejects. Use `https.request` with a custom `lookup` that resolves, rejects if **any** returned address is not public, and passes on the checked address, so the checked address is the one connected to. IP-literal hosts skip `lookup`, so check them before connecting. The timeout covers the whole exchange; discard the response body. Do not change `isPrivateOrReservedIp` in `ipBlocklist.js`: it decides IP bans.
+- [ ] **Step 3: Implement.** Success is decided from the status line; destroy the response without reading the body, so a slow body cannot hold the job.
 
 - [ ] **Step 4: Run** the test. Expected: PASS. **Commit** `feat(webhooks): outbound POST that refuses private addresses`
 
