@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Real "last changed" dates for the public marketing routes (readiness 2026-12-10, P1).
 //
-// For every plain `<Route path="…" element={<Page />} />` in src/App.jsx: the newest
+// For every plain `<Route path="…" element={<Page />} />` (text props allowed) in src/App.jsx: the newest
 // git commit date of the page's file plus the content files it imports directly
 // (its own pages/<section>/ folder, or a data/ or content/ folder). Feeds the sitemap <lastmod>
 // (server/services/sitemapService.js) and the visible "Updated" byline
@@ -51,7 +51,7 @@ const dateCache = {};
 const gitDate = (f) => (dateCache[f] ??= execFileSync('git', ['log', '-1', '--format=%cs', '--', f], { cwd: CLIENT }).toString().trim());
 
 const dates = {};
-for (const m of app.matchAll(/<Route\s+path="([^"*]+)"\s+element=\{<(\w+)\s*\/>\}/g)) {
+for (const m of app.matchAll(/<Route\s+path="([^"*]+)"\s+element=\{<(\w+)(?:\s+\w+="[^"]*")*\s*\/>\}/g)) {
   const [, route, comp] = m;
   const file = modOf[comp] && resolveFile(SRC, modOf[comp]);
   // Skip '/:username…': host pages date from the DB, and as a pattern it would
