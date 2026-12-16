@@ -36,7 +36,7 @@ const mockDb = (booking) => supabaseAdmin.from.mockImplementation((table) => {
 });
 
 const baseBooking = (over = {}) => ({
-  id: 'b1', host_id: 'h1', guest_id: null,
+  id: 'b1', host_id: 'h1', guest_id: null, payment_status: 'paid', status: 'confirmed',
   guest_name: 'Guest', guest_email: 'g@example.com', guest_phone: '+910000000000',
   scheduled_at: '2026-08-20T07:50:00Z', meeting_link: '', notes: '',
   services: { title: 'Demo', duration: 30, meeting_mode: 'online' },
@@ -142,6 +142,17 @@ describe('host webhook event', () => {
     await sendBookingConfirmation({ bookingId: 'b1' });
     await flush();
     expect(enqueueBookingEvent).toHaveBeenCalledWith('booking.confirmed', 'b1');
+  });
+
+  test.each([
+    ['an unpaid hold', { payment_status: 'unpaid' }],
+    ['a cancelled booking', { status: 'cancelled' }],
+  ])('does not fire for %s (e.g. resend_confirmation)', async (_n, over) => {
+    mockDb(baseBooking(over));
+    await sendBookingConfirmation({ bookingId: 'b1' });
+    await flush();
+    expect(enqueueBookingEvent).not.toHaveBeenCalled();
+    expect(NotificationEngine.send).toHaveBeenCalled(); // emails unchanged
   });
 
   test('does not fire again for an already-confirmed booking', async () => {

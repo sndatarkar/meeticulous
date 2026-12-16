@@ -1915,8 +1915,11 @@ const rescheduleBooking = async (req, res) => {
     const hookOpts = { previousStart: booking.scheduled_at, changeKey: updated.updated_at };
     res.json(await redactForRequest(updated, req));
 
-    runInBackground("rescheduleBooking:host-webhook", () =>
-      require("../services/hostWebhooks").enqueueBookingEvent("booking.rescheduled", booking.id, hookOpts));
+    // Unpaid holds are invisible to the host, same rule as cancel.
+    if (booking.payment_status === "paid" || booking.payment_status === "refunded") {
+      runInBackground("rescheduleBooking:host-webhook", () =>
+        require("../services/hostWebhooks").enqueueBookingEvent("booking.rescheduled", booking.id, hookOpts));
+    }
 
     // The reschedule reset the reminder flags (so the cron re-fires for the new
     // time). If that new time is itself last-minute, the cron's band would miss
