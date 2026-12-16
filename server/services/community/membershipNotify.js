@@ -131,7 +131,7 @@ async function newPost(post) {
 
     const { data: subs } = await supabaseAdmin
       .from('community_membership_subscriptions')
-      .select('member_id, current_period_end, tier:community_membership_tiers(type, price_inr)')
+      .select('member_id, current_period_end, tier:community_membership_tiers!community_membership_subscriptions_tier_id_fkey(type, price_inr)')
       .eq('host_id', post.author_id).in('status', ['active', 'past_due']).limit(NEW_POST_FANOUT_CAP);
 
     const host = await loadPerson(post.author_id).catch(() => null);
