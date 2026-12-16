@@ -31,6 +31,7 @@ const { hostOf } = require('../utils/hostOf');
 const { inAppNotify } = require('../utils/inAppNotify');
 const { htmlEscape } = require('./email/placeholderResolver');
 const { bookingFields } = require('./email/bookingFields');
+const { runInBackground } = require('../utils/background');
 
 // Pre-built "GST tax invoice is ready" line for the customer confirmation's
 // raw-HTML {{invoice_block}} token. Only the paid path has an invoice, so only it
@@ -117,6 +118,10 @@ async function sendBookingConfirmation({ bookingId, invoiceRef = null }) {
     // Never again silent: log + admin alert + host reconnect nudge.
     if (noLinkReason) await reportMissingMeetLink({ bookingId, host, reason: noLinkReason });
   }
+
+  // Host webhook: the meeting link is saved (or the calendar step failed/was skipped).
+  runInBackground('bookingConfirmation:host-webhook', () =>
+    require('./hostWebhooks').enqueueBookingEvent('booking.confirmed', bookingId));
 
   // 2) BOOKING_CONFIRMED to guest + host (email + WhatsApp).
   const d = new Date(booking.scheduled_at);

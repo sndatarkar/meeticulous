@@ -840,6 +840,13 @@ const createBooking = async (req, res) => {
       timeZone: hostTimezone,
     });
 
+    // Host webhook: a free booking is confirmed right now (paid ones fire from
+    // sendBookingConfirmation). Outside the confirmation_emails flag on purpose.
+    if (pricing.customerTotal === 0) {
+      runInBackground("createBooking:host-webhook", () =>
+        require("../services/hostWebhooks").enqueueBookingEvent("booking.confirmed", booking.id));
+    }
+
     // Only send confirmation emails when the booking is instant-confirmed (nothing
     // to pay). Anything with an amount payable — a paid service OR a ₹0 service that
     // still owes the booking fee in fee-only mode — sends emails in verifyPayment.
@@ -1162,6 +1169,12 @@ const cancelBookingRecord = async (booking, { cancelledBy, actorUserId = null } 
         ],
       });
     });
+  }
+
+  // Host webhook: only bookings that took money (an unpaid hold is invisible to the host).
+  if (booking.payment_status === "paid" || booking.payment_status === "refunded") {
+    runInBackground("cancel:host-webhook", () =>
+      require("../services/hostWebhooks").enqueueBookingEvent("booking.cancelled", booking.id, { cancelledBy }));
   }
 
   phCapture(actorUserId || booking.guest_id || booking.host_id, "booking_cancelled", {
@@ -1899,7 +1912,11 @@ const rescheduleBooking = async (req, res) => {
       console.error("Reschedule email error:", emailError.message);
     }
 
+    const hookOpts = { previousStart: booking.scheduled_at, changeKey: updated.updated_at };
     res.json(await redactForRequest(updated, req));
+
+    runInBackground("rescheduleBooking:host-webhook", () =>
+      require("../services/hostWebhooks").enqueueBookingEvent("booking.rescheduled", booking.id, hookOpts));
 
     // The reschedule reset the reminder flags (so the cron re-fires for the new
     // time). If that new time is itself last-minute, the cron's band would miss

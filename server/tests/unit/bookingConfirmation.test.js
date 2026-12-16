@@ -10,6 +10,7 @@ jest.mock('../../config/google', () => ({ createCalendarEvent: jest.fn(() => Pro
 jest.mock('../../utils/profileSecrets', () => ({ attachGoogleTokens: jest.fn() }));
 jest.mock('../../utils/cryptoTokens', () => ({ decrypt: (x) => x }));
 jest.mock('../../utils/manageBookingToken', () => ({ sign: () => 'tok' }));
+jest.mock('../../services/hostWebhooks', () => ({ enqueueBookingEvent: jest.fn(() => Promise.resolve()) }));
 jest.mock('../../controllers/bookingController', () => ({ fireDueReminders: jest.fn(() => Promise.resolve()) }));
 jest.mock('../../services/googleCalendarHealth', () => ({
   ...jest.requireActual('../../services/googleCalendarHealth'),
@@ -21,6 +22,7 @@ const { supabaseAdmin } = require('../../config/supabase');
 const NotificationEngine = require('../../services/notificationEngine');
 const { createCalendarEvent } = require('../../config/google');
 const { fireDueReminders } = require('../../controllers/bookingController');
+const { enqueueBookingEvent } = require('../../services/hostWebhooks');
 const { sendBookingConfirmation } = require('../../services/bookingConfirmation');
 
 const mockDb = (booking) => supabaseAdmin.from.mockImplementation((table) => {
@@ -105,4 +107,47 @@ test('WhatsApp templateParams match the AiSensy 4-variable Booking Confirmed tem
   // Order must match the AiSensy templates.
   expect(customerCall.data.templateParams.slice(0, 3)).toEqual(['Guest', 'Demo', 'Host']); // {{1}} guest, {{2}} service, {{3}} host
   expect(vendorCall.data.templateParams.slice(0, 3)).toEqual(['Host', 'Guest', 'Demo']);   // {{1}} host, {{2}} guest, {{3}} service
+});
+
+// Host webhooks: one booking.confirmed per confirmation, whatever the calendar did.
+describe('host webhook event', () => {
+  const flush = () => new Promise((r) => setImmediate(r));
+  // Earlier tests leave their background webhook call queued; let it land, then clear.
+  beforeEach(async () => { await flush(); jest.clearAllMocks(); });
+
+  test('fires once after the calendar step saved the meeting link', async () => {
+    mockDb(baseBooking());
+    const { attachGoogleTokens } = require('../../utils/profileSecrets');
+    attachGoogleTokens.mockImplementationOnce(async (h) => { h.google_refresh_token = 'r'; h.google_access_token = 'a'; });
+    await sendBookingConfirmation({ bookingId: 'b1' });
+    await flush();
+    expect(createCalendarEvent).toHaveBeenCalledTimes(1);
+    expect(enqueueBookingEvent).toHaveBeenCalledTimes(1);
+    expect(enqueueBookingEvent).toHaveBeenCalledWith('booking.confirmed', 'b1');
+  });
+
+  test('fires when the calendar step failed', async () => {
+    mockDb(baseBooking());
+    const { attachGoogleTokens } = require('../../utils/profileSecrets');
+    attachGoogleTokens.mockImplementationOnce(async (h) => { h.google_refresh_token = 'r'; h.google_access_token = 'a'; });
+    createCalendarEvent.mockRejectedValueOnce(new Error('google down'));
+    jest.spyOn(console, 'error').mockImplementationOnce(() => {});
+    await sendBookingConfirmation({ bookingId: 'b1' });
+    await flush();
+    expect(enqueueBookingEvent).toHaveBeenCalledWith('booking.confirmed', 'b1');
+  });
+
+  test('fires for an offline service (calendar skipped)', async () => {
+    mockDb(baseBooking({ services: { title: 'Meet', duration: 30, meeting_mode: 'offline' } }));
+    await sendBookingConfirmation({ bookingId: 'b1' });
+    await flush();
+    expect(enqueueBookingEvent).toHaveBeenCalledWith('booking.confirmed', 'b1');
+  });
+
+  test('does not fire again for an already-confirmed booking', async () => {
+    mockDb(baseBooking({ confirmation_sent_at: '2026-12-16T00:00:00Z' }));
+    await sendBookingConfirmation({ bookingId: 'b1' });
+    await flush();
+    expect(enqueueBookingEvent).not.toHaveBeenCalled();
+  });
 });
