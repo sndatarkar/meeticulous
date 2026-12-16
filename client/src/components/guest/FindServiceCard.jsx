@@ -6,6 +6,8 @@
  *     { id, slug, title, description, price, currency, coverImage, hostName,
  *       hostUsername, hostAvatar, avgRating, reviewCount,
  *       url }
+ *     teamPick: our team placed it here by hand, so the card says so (a legal promise
+ *     on the ranking page; never remove the label).
  *     Courses add lessonCount and comparePrice; products add kindLabel.
  *   type    — 'services' (default) | 'courses' | 'products'
  *   rank    — 1-based position in the current result set (for click analytics).
@@ -25,7 +27,7 @@ export default function ServiceCard({ service, type = 'services', rank, preview 
     id, slug, title = '', description = '', price, currency = 'INR', coverImage,
     hostName = 'Host', hostUsername = '#', hostAvatar,
     avgRating, reviewCount = 0,
-    url, categoryLabel, category, lessonCount, comparePrice, kindLabel,
+    url, categoryLabel, category, lessonCount, comparePrice, kindLabel, teamPick,
   } = service || {};
 
   const [failedCover, setFailedCover] = useState(null);
@@ -78,7 +80,11 @@ export default function ServiceCard({ service, type = 'services', rank, preview 
             </span>
           )}
         </div>
-
+        {teamPick && (
+          <span className="absolute bottom-[var(--space-4)] left-[var(--space-4)] rounded-full bg-[var(--bg-surface)] px-[var(--space-4)] py-[var(--space-2)] text-[length:var(--text-body-s)] font-semibold text-[var(--fg-brand)] [box-shadow:var(--shadow-sm)]">
+            Team pick
+          </span>
+        )}
       </div>
 
       <div className="flex flex-1 flex-col gap-[var(--space-4)] pt-[var(--space-7)]">
