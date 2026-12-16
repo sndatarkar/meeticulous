@@ -185,7 +185,7 @@ async function notifyPaused(w, pausedAt) {
 }
 
 /**
- * After a failure is recorded: pause the webhook once failing_since, as stored, is 3 days old.
+ * After a delivery's last try fails: pause the webhook once failing_since, as stored, is 3 days old.
  * The conditional active -> paused update decides who notifies; matching failing_since too
  * means a success that cleared it a moment ago wins. Never rejects.
  */
@@ -230,7 +230,10 @@ async function sendSigned(hook, event, payload) {
   });
 }
 
-/** The "Send a test" button: a booking.test event with obvious sample data, signed like a real one. Not stored. */
+/**
+ * The "Send a test" button: a booking.test event with obvious sample data, signed like a real one. Not stored.
+ * A good test proves the address works, so it clears the failing clock. It never resumes a paused webhook.
+ */
 async function sendTest(hook) {
   const id = crypto.randomUUID();
   const start = new Date(Date.now() + 24 * 60 * 60 * 1000);
@@ -244,6 +247,11 @@ async function sendTest(hook) {
     },
   });
   const res = await sendSigned(hook, 'booking.test', payload);
+  if (res.ok) {
+    const { error } = await supabaseAdmin.from('host_webhooks').update({ failing_since: null, updated_at: new Date().toISOString() })
+      .eq('id', hook.id).eq('host_id', hook.host_id).eq('url', hook.url).not('failing_since', 'is', null); // not if the address changed mid-send
+    if (error) console.error('[hostWebhooks] update failed:', error.code || 'error');
+  }
   return { ok: res.ok, status_code: res.statusCode ?? null, error: res.error || null };
 }
 
@@ -333,15 +341,21 @@ async function attemptDelivery(deliveryId) {
     }
     logErr(await supabaseAdmin.from('host_webhooks').update({ failing_since: nowIso, updated_at: nowIso })
       .eq('id', hook.id).eq('url', hook.url).is('failing_since', null)); // not if the host saved a new address mid-send
+    if (!final) return 'retry';
+    // Only a booking that has used all its tries may pause: with few bookings failing_since can be
+    // days old, and one short outage must not pause a webhook the host has since fixed.
     await pauseIfStale(hook.id);
-    return final ? 'failed' : 'retry';
+    return 'failed';
   } catch (e) {
     console.error('[hostWebhooks] attempt failed:', e.code || 'error');
     return 'skipped';
   }
 }
 
-/** The 5-minute job: send every pending delivery whose time has come. */
+/**
+ * The 5-minute job: send the pending deliveries whose time has come.
+ * The 50-row batch is shared by all hosts; if volume grows, the fix is a cap per webhook.
+ */
 async function processDue(limit = 50) {
   if (!(await isFeatureEnabled('host_webhooks'))) return { sent: 0, failed: 0 }; // flag off: no delivery query at all
   const { data: due, error } = await supabaseAdmin
@@ -355,12 +369,18 @@ async function processDue(limit = 50) {
   };
 }
 
-/** Daily clean-up: delivery rows hold guest details, so they go after 30 days. Runs with the flag off too. */
+/**
+ * Daily clean-up: delivery rows hold guest details, so they go after 30 days. Runs with the flag off too.
+ * Until v3.263 is applied there is no table and nothing to clean: jobRunner records { skipped } as a skip.
+ */
 async function pruneDeliveries() {
   const { data, error } = await supabaseAdmin.from('host_webhook_deliveries')
     .delete().lt('created_at', new Date(Date.now() - KEEP_DELIVERIES_MS).toISOString()).select('id');
+  if (error && ['PGRST205', '42P01'].includes(error.code)) return { skipped: 'no_table' };
   if (error) throw error;
-  return (data || []).length;
+  const n = (data || []).length;
+  if (n) console.log(`Host webhooks prune: ${n} deleted`);
+  return n;
 }
 
 module.exports = { EVENTS, webhookLimit, pruneDeliveries, buildPayload, sign, enqueueBookingEvent, attemptDelivery, processDue, newSecret, sendTest };

@@ -640,7 +640,7 @@ const SCHEDULED_JOBS = [
   // housekeeping: it is what stops analytics growing until a booking write fails.
   { name: 'intel-prune', min: 24 * 60, retryOnError: true, run: () => require('./services/intelPrune').runIntelPrune() },
   // Delivery rows hold guest details, so this runs with the host_webhooks flag off too. Idempotent.
-  { name: 'host-webhooks-prune', min: 24 * 60, retryOnError: true, run: async () => { const n = await require('./services/hostWebhooks').pruneDeliveries(); if (n) console.log(`Host webhooks prune: ${n} deleted`); } },
+  { name: 'host-webhooks-prune', min: 24 * 60, retryOnError: true, run: () => require('./services/hostWebhooks').pruneDeliveries() },
   { name: 'subscription-expiry', min: 6 * 60, run: () => require('./services/subscriptionExpiry').processSubscriptionExpiry() },
   // Gifted Pro: T-7/T-1 "ends soon" + close/downgrade/"expired" (access itself ends via resolveVendorPlan).
   { name: 'plan-gift-expiry', min: 60, run: () => require('./services/planGiftService').processGiftExpiry() },

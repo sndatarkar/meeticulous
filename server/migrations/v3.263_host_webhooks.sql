@@ -14,6 +14,9 @@
 --   UPDATE subscription_plans SET limits = limits - 'webhooks';
 --   DROP TABLE IF EXISTS host_webhook_deliveries;
 --   DROP TABLE IF EXISTS host_webhooks;
+--   NOTIFY pgrst, 'reload schema';
+
+BEGIN;
 
 CREATE TABLE IF NOT EXISTS host_webhooks (
   id            uuid PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -49,7 +52,8 @@ CREATE INDEX IF NOT EXISTS host_webhook_deliveries_host ON host_webhook_deliveri
 
 ALTER TABLE host_webhooks ENABLE ROW LEVEL SECURITY;
 ALTER TABLE host_webhook_deliveries ENABLE ROW LEVEL SECURITY;
-REVOKE ALL ON host_webhooks, host_webhook_deliveries FROM anon, authenticated;
+REVOKE ALL ON host_webhooks, host_webhook_deliveries FROM PUBLIC, anon, authenticated;
+GRANT ALL ON host_webhooks, host_webhook_deliveries TO service_role;
 
 -- Plan limit: read from subscription_plans.limits.webhooks, never hardcoded in app code.
 UPDATE subscription_plans SET limits = COALESCE(limits, '{}'::jsonb) || '{"webhooks":3}'::jsonb
@@ -64,3 +68,7 @@ ON CONFLICT (event_key) DO UPDATE
   SET email_enabled  = EXCLUDED.email_enabled,
       in_app_enabled = EXCLUDED.in_app_enabled,
       is_active      = EXCLUDED.is_active;
+
+NOTIFY pgrst, 'reload schema';
+
+COMMIT;

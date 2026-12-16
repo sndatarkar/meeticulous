@@ -221,22 +221,28 @@ const adminCall = async (body) => {
   const errSpy = jest.spyOn(console, 'error').mockImplementation(() => {}); const r = res(); await updateBooking({ params: { id: 'b1' }, body, user: { id: 'a1' } }, r); await flushAll(); errSpy.mockRestore(); return r; };
 
 test('admin moving a paid booking into cancelled sends booking.cancelled by admin', async () => {
-  wireAdmin({ status: 'confirmed' }, { id: 'b1', status: 'cancelled', payment_status: 'paid' });
+  wireAdmin({ status: 'confirmed', payment_status: 'paid' }, { id: 'b1', status: 'cancelled', payment_status: 'paid' });
   await adminCall({ status: 'cancelled' });
   expect(enqueueBookingEvent).toHaveBeenCalledWith('booking.cancelled', 'b1', { cancelledBy: 'admin' });
 });
 
+test('admin cancelling a paid booking and setting its payment to unpaid in the same edit still sends booking.cancelled', async () => {
+  wireAdmin({ status: 'confirmed', payment_status: 'paid' }, { id: 'b1', status: 'cancelled', payment_status: 'unpaid' });
+  await adminCall({ status: 'cancelled', payment_status: 'unpaid' });
+  expect(enqueueBookingEvent).toHaveBeenCalledWith('booking.cancelled', 'b1', { cancelledBy: 'admin' });
+});
+
 test('admin: unpaid, already-cancelled, other status and failed update send nothing', async () => {
-  wireAdmin({ status: 'confirmed' }, { id: 'b1', status: 'cancelled', payment_status: 'unpaid' });
+  wireAdmin({ status: 'confirmed', payment_status: 'unpaid' }, { id: 'b1', status: 'cancelled', payment_status: 'unpaid' });
   await adminCall({ status: 'cancelled' });
-  wireAdmin({ status: 'cancelled' }, { id: 'b1', status: 'cancelled', payment_status: 'paid' });
+  wireAdmin({ status: 'cancelled', payment_status: 'paid' }, { id: 'b1', status: 'cancelled', payment_status: 'paid' });
   await adminCall({ status: 'cancelled' });
-  wireAdmin({ status: 'confirmed' }, { id: 'b1', status: 'completed', payment_status: 'paid' });
+  wireAdmin({ status: 'confirmed', payment_status: 'paid' }, { id: 'b1', status: 'completed', payment_status: 'paid' });
   await adminCall({ status: 'completed' });
   mockFrom.mockImplementation(() => {
     let wrote = false;
     const chain = { select: () => chain, eq: () => chain, update: () => { wrote = true; return chain; },
-      single: () => Promise.resolve(wrote ? { data: null, error: { message: 'x' } } : { data: { status: 'confirmed' } }) };
+      single: () => Promise.resolve(wrote ? { data: null, error: { message: 'x' } } : { data: { status: 'confirmed', payment_status: 'paid' } }) };
     return chain;
   });
   await adminCall({ status: 'cancelled' });
