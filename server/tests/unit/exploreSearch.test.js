@@ -1,9 +1,11 @@
 // exploreSearch: deterministic query parse + in-memory match/rank + fallbacks.
-const { search, parseQuery, norm, cityOf } = require('../../lib/exploreSearch');
+const { search, parseQuery, diversify, facetsOf, suggest, norm, cityOf } = require('../../lib/exploreSearch');
 
 // Minimal catalog entry, shaped like exploreController.toEntry().
 const entry = (id, o = {}) => ({
-  card: { id, reviewCount: o.reviews || 0 },
+  card: {
+    id, reviewCount: o.reviews || 0, price: o.price, currency: o.currency || 'INR', hostUsername: o.user,
+  },
   eff: o.eff ?? 50,
   prof: o.prof || '',
   svc: o.svc || '',
@@ -28,7 +30,7 @@ const ids = (r) => r.cards.map((c) => c.id);
 describe('parseQuery', () => {
   test('peels mode + city off the topic words', () => {
     expect(parseQuery('Mock Interview Offline Nagpur')).toEqual({
-      tokens: ['mock', 'interview'], text: 'mock interview', location: 'nagpur', mode: 'offline',
+      tokens: ['mock', 'interview'], text: 'mock interview', location: 'nagpur', mode: 'offline', rest: 'mock interview',
     });
   });
   test('multi-word mode phrase, aliases, stopwords', () => {
@@ -38,6 +40,12 @@ describe('parseQuery', () => {
   test('pure location / mode queries leave no topic', () => {
     expect(parseQuery('online')).toMatchObject({ tokens: [], mode: 'online' });
     expect(parseQuery('Chandrapur')).toMatchObject({ tokens: [], location: 'chandrapur' });
+  });
+  test('rest keeps the topic words once city and mode are taken out', () => {
+    expect(parseQuery('yoga in Nagpur').rest).toBe('yoga');
+    expect(parseQuery('how to speak in public, online').rest).toBe('how to speak in public'); // inner stopwords stay
+    expect(parseQuery(' 1:1 Session ').rest).toBe('1:1 Session'); // nothing removed → as typed
+    expect(parseQuery('Nagpur').rest).toBe('');
   });
   test('cities from host data are recognised too', () => {
     expect(parseQuery('yoga wadi', ['wadi']).location).toBe('wadi');
@@ -70,7 +78,7 @@ describe('search', () => {
   test('location + mode filters, exact', () => {
     const r = search(CATALOG, { q: 'mock interview offline nagpur' });
     expect(ids(r)).toEqual(['mock']);
-    expect(r.parsed).toEqual({ text: 'mock interview', location: 'Nagpur', mode: 'offline' });
+    expect(r.parsed).toEqual({ text: 'mock interview', location: 'Nagpur', mode: 'offline', rest: 'mock interview' });
   });
   test('partial: not every word hits → closest matches, flagged', () => {
     const r = search(CATALOG, { q: 'resume for software engineers' });
@@ -98,5 +106,101 @@ describe('search', () => {
   });
   test('empty query lists everything by quality score', () => {
     expect(ids(search(CATALOG, {}))[0]).toBe('code');
+  });
+});
+
+describe('filters', () => {
+  test('city and mode work without typed words', () => {
+    expect(ids(search(CATALOG, { city: 'nagpur' })).sort()).toEqual(['advocate', 'mock']);
+    expect(ids(search(CATALOG, { mode: 'offline', q: 'mock' }))).toEqual(['mock']);
+  });
+  test('applied holds the canonical city and the mode asked for', () => {
+    expect(search(CATALOG, { city: 'Bengaluru', mode: 'online' }).applied).toEqual({ city: 'Bangalore', mode: 'online' });
+    expect(search(CATALOG, { q: 'resume hybrid' }).applied).toEqual({ city: '', mode: '' });
+  });
+  test('a typed city or mode wins over its filter', () => {
+    const r = search(CATALOG, { q: 'resume online in Pune', city: 'nagpur', mode: 'offline' });
+    expect(r.applied).toEqual({ city: 'Pune', mode: 'online' });
+    expect(ids(r)).toEqual(['resume']);
+  });
+  test('a city filter with no hosts falls back to online services', () => {
+    const r = search(CATALOG, { city: 'Delhi' });
+    expect(r.match).toBe('relaxed_location');
+    expect(r.applied.city).toBe('Delhi');
+    expect(ids(r)).not.toContain('mock'); // offline in Nagpur
+  });
+  test('price bands: under-1000 includes free; other currencies match only "any" and "free"', () => {
+    const c = [entry('f', { price: 0 }), entry('low', { price: 999 }), entry('high', { price: 1000 }),
+      entry('usd', { price: 20, currency: 'USD' }), entry('usdFree', { price: 0, currency: 'USD' }),
+      entry('unset', { price: null })];
+    expect(ids(search(c, { price: 'free' })).sort()).toEqual(['f', 'usdFree']);
+    expect(ids(search(c, { price: 'under-1000' })).sort()).toEqual(['f', 'low']);
+    expect(ids(search(c, { price: '1000-plus' }))).toEqual(['high']);
+    expect(ids(search(c, {}))).toHaveLength(6);
+  });
+  test('price stays strict: no fallback ever shows a price the guest ruled out', () => {
+    const c = [entry('paid', { title: 'Yoga', price: 500, loc: 'Pune' })];
+    expect(search(c, { q: 'yoga in Delhi', price: 'free' })).toMatchObject({ cards: [], match: 'none' });
+  });
+});
+
+describe('two per host while browsing', () => {
+  const c = [...'aaaaabbbccddee'].map((user, i) => entry(`${user}${i}`, { user, eff: 100 - i }));
+  test('at most two per host in the first eight, nothing lost', () => {
+    const r = search(c, {}).cards;
+    for (const u of 'abcde') expect(r.slice(0, 8).filter((x) => x.hostUsername === u).length).toBeLessThanOrEqual(2);
+    expect(new Set(r.map((x) => x.id)).size).toBe(14);
+  });
+  test('off as soon as the guest searches or filters', () => {
+    expect(ids(search(c, { mode: 'online' })).slice(0, 3)).toEqual(['a0', 'a1', 'a2']);
+  });
+  test('one host only: order is unchanged', () => {
+    const cards = [1, 2, 3, 4].map((id) => ({ id, hostUsername: 'a' }));
+    expect(diversify(cards)).toEqual(cards);
+  });
+});
+
+test('facets: only professions and cities with listings, sorted, canonical', () => {
+  const f = facetsOf([
+    { prof: 'photographer', profLabel: 'Photographer', city: 'pune' },
+    { prof: 'advocate', profLabel: 'Advocate', city: 'bengaluru' },
+    { prof: 'advocate', profLabel: 'Advocate', city: 'bangalore' },
+    { prof: 'yoga-teacher', profLabel: '', city: '' }, // label lookup failed → slug words
+  ]);
+  expect(f.cities).toEqual(['Bangalore', 'Pune']);
+  expect(f.professions).toEqual([
+    { slug: 'advocate', label: 'Advocate' }, { slug: 'photographer', label: 'Photographer' },
+    { slug: 'yoga-teacher', label: 'Yoga Teacher' },
+  ]);
+});
+
+describe('suggest', () => {
+  const listing = (id, title, { hostName, user, indexable = true, loc = 'Nagpur', eff = 50 }) => {
+    const e = entry(id, { title, host: `${hostName} ${user}`, loc, user, eff });
+    return {
+      ...e, profLabel: 'Yoga teacher', hostIndexable: indexable,
+      card: { ...e.card, title, hostName, url: `/${user}/${id}` },
+    };
+  };
+  const asha = { hostName: 'Asha Rao', user: 'asha' };
+  const ravi = { hostName: 'Ravi', user: 'ravi', eff: 10 };
+  const cat = [listing('morning', 'Morning yoga', asha), listing('evening', 'Evening yoga', asha), listing('power', 'Power yoga', ravi)];
+
+  test('one host and two services at most, host first', () => {
+    const out = suggest(cat, 'yoga');
+    expect(out.map((x) => x.type)).toEqual(['host', 'service', 'service']);
+    expect(out[0]).toEqual({ type: 'host', title: 'Asha Rao', subtitle: 'Yoga teacher, Nagpur', url: '/asha' });
+    expect(out[1]).toEqual({ type: 'service', title: 'Morning yoga', subtitle: 'Service by Asha Rao', url: '/asha/morning' });
+  });
+  test('a host hidden from search engines is not suggested as a host', () => {
+    const hidden = [listing('morning', 'Morning yoga', { ...asha, indexable: false })];
+    expect(suggest(hidden, 'yoga').map((x) => x.type)).toEqual(['service']);
+  });
+  test('a host with no city shows only the profession', () => {
+    expect(suggest([listing('m', 'Yoga', { ...asha, loc: '' })], 'yoga')[0].subtitle).toBe('Yoga teacher');
+  });
+  test('fallback results are not suggestions', () => {
+    expect(suggest(cat, 'zzz')).toEqual([]);
+    expect(suggest(cat, 'zzz in Nagpur')).toEqual([]);
   });
 });
