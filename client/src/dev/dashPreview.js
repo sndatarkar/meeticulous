@@ -14,7 +14,7 @@
 // Use: VITE_DASH_PREVIEW=1 (and optionally VITE_DASH_PREVIEW_PLAN=pro) in
 // client/.env, run the dev server, open /dashboard. Unknown endpoints answer []
 // and log "[dash-preview] no fixture" so it is obvious what to add.
-import { buildEmptyFixtures, buildFixtures } from './dashPreviewFixtures';
+import { buildEmptyFixtures, buildFixtures, previewWebhookWrite } from './dashPreviewFixtures';
 
 // Never under the test runner: Vitest loads client/.env too, so a developer with
 // the preview switched on would otherwise run every test against fixtures.
@@ -76,14 +76,16 @@ export function installDashPreview(api) {
         data = [];
       }
     } else {
-      data = { success: true, preview: true }; // never reaches a server
+      // Never reaches a server.
+      const body = typeof config.data === 'string' ? JSON.parse(config.data) : undefined;
+      data = previewWebhookWrite(fixtures, method, path, body) ?? { success: true, preview: true };
     }
     // A fixture that is an Error simulates a failed read (error-state screenshots).
     if (data instanceof Error) throw Object.assign(data, { config, response: { status: 500, data: {} } });
     // A fixture can stand for a failing endpoint, so error states can be seen.
     if (data && data.__previewError) {
       return Promise.reject(Object.assign(new Error(`[dash-preview] ${data.__previewError}`), {
-        config, response: { status: data.__previewError, data: { message: 'Preview error' }, headers: {}, config },
+        config, response: { status: data.__previewError, data: { message: data.message || 'Preview error' }, headers: {}, config },
       }));
     }
     return { data, status: 200, statusText: 'OK', headers: {}, config, request: {} };
