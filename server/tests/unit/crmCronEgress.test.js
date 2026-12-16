@@ -18,7 +18,7 @@ function mockBuilder(table) {
   const q = { table, op: 'select', args: [] };
   calls.push(q);
   const b = {
-    select() { return b; }, order() { return b; }, is() { return b; }, eq(...a) { q.args.push(a); return b; },
+    select() { return b; }, order() { return b; }, or() { return b; }, is() { return b; }, eq(...a) { q.args.push(a); return b; },
     range(from) { q.from = from; return b; },
     update(patch) { q.op = 'update'; q.patch = patch; return b; },
     then(res, rej) {

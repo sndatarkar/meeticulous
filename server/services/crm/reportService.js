@@ -6,8 +6,8 @@
  * and revenue?" — plus the honest conversion funnel and lead→customer timing.
  *
  * All aggregation is pure (unit-tested) over a bounded lead snapshot; the query
- * wrapper is thin. Reads `select('*')` so utm_* columns are used when v3.120 has
- * been applied and simply absent otherwise — no schema coupling.
+ * wrapper is thin. It reads only the aggregated columns (a full row is ~10x larger,
+ * and the report scans every lead); utm_* are dropped if v3.120 is not applied.
  *
  * A "paying customer" is a lead at `paid` status (revenue-backed) — never
  * `activated` (a free active host). Kept identical to leadService/dashboard.
@@ -115,13 +115,23 @@ function buildReport(rows = []) {
 
 // ── query wrapper (thin) ─────────────────────────────────────────────────────
 
+const REPORT_COLS = 'status, source, revenue_paise, created_at, converted_at';
+const UTM_COLS = 'utm_source, utm_campaign';
+const isMissingUtm = (error) => /utm_/.test(error?.message || '');
+
 async function fetchLeads() {
+  try { return await fetchLeadCols(`${REPORT_COLS}, ${UTM_COLS}`); }
+  catch (e) { if (!isMissingUtm(e)) throw e; }
+  return fetchLeadCols(REPORT_COLS);
+}
+
+async function fetchLeadCols(cols) {
   const rows = [];
   for (let from = 0; from < MAX_ROWS; from += PAGE) {
     const { data, error } = await supabaseAdmin
       // Cold list leads were never worked — they'd dilute conversion_rate and
       // by_source totals, so keep them out of the report snapshot.
-      .from('leads').select('*').neq('status', 'list').range(from, from + PAGE - 1);
+      .from('leads').select(cols).neq('status', 'list').order('id').range(from, from + PAGE - 1);
     if (error) throw error;
     if (!data?.length) break;
     rows.push(...data);
