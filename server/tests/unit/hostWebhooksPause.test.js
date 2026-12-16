@@ -16,6 +16,7 @@ const NotificationEngine = require('../../services/notificationEngine');
 const { inAppNotify } = require('../../utils/inAppNotify');
 const { encrypt } = require('../../utils/cryptoTokens');
 const hw = require('../../services/hostWebhooks');
+const { runIfDue } = require('../../utils/jobRunner'); // the real runner, over the in-memory tables
 
 const NOW = new Date('2026-12-16T10:00:00.000Z');
 const HOST = 'host-1';
@@ -25,7 +26,8 @@ const ago = (ms) => new Date(NOW.getTime() - ms).toISOString();
 const hook = () => db._rows('host_webhooks')[0];
 const rows = () => db._rows('host_webhook_deliveries');
 
-function seed({ failingSince = null, pendingRows = 1 } = {}) {
+// attempts 5 by default: the next failure is the delivery's last, the only one that may pause.
+function seed({ failingSince = null, pendingRows = 1, attempts = 5 } = {}) {
   db._reset({
     profiles: [{ id: HOST, name: 'Asha Rao', email: 'asha@example.com', username: 'asha' }],
     host_webhooks: [{
@@ -34,7 +36,7 @@ function seed({ failingSince = null, pendingRows = 1 } = {}) {
     }],
     host_webhook_deliveries: Array.from({ length: pendingRows }, (_, i) => ({
       id: `d${i + 1}`, webhook_id: 'wh-1', host_id: HOST, event: 'booking.confirmed', event_key: `k${i + 1}`, status: 'pending',
-      attempts: 0, next_attempt_at: NOW.toISOString(), payload: { id: `evt_d${i + 1}` }, created_at: NOW.toISOString(),
+      attempts, next_attempt_at: NOW.toISOString(), payload: { id: `evt_d${i + 1}` }, created_at: NOW.toISOString(),
     })),
   });
 }
@@ -52,7 +54,7 @@ describe('pausing after 3 days without success', () => {
   test('at 3 days and 1 minute: paused, pending rows failed, one email and one bell', async () => {
     seed({ failingSince: ago(3 * DAY + MIN), pendingRows: 2 });
     rows().push({ id: 'old', webhook_id: 'wh-1', host_id: HOST, event: 'booking.confirmed', event_key: 'old', status: 'delivered', attempts: 1, created_at: NOW.toISOString() });
-    expect(await hw.attemptDelivery('d1')).toBe('retry');
+    expect(await hw.attemptDelivery('d1')).toBe('failed');
     expect(hook()).toMatchObject({ status: 'paused', updated_at: NOW.toISOString() });
     expect(rows().filter((r) => r.id !== 'old').map((r) => r.status)).toEqual(['failed', 'failed']);
     expect(rows().find((r) => r.id === 'old').status).toBe('delivered');
@@ -78,7 +80,7 @@ describe('pausing after 3 days without success', () => {
     await hw.attemptDelivery('d1');
     jest.setSystemTime(new Date(NOW.getTime() + DAY));
     Object.assign(hook(), { status: 'active', failing_since: ago(4 * DAY) }); // resumed, failing again
-    rows()[0].status = 'pending'; rows()[0].next_attempt_at = new Date(Date.now()).toISOString();
+    Object.assign(rows()[0], { status: 'pending', attempts: 5, next_attempt_at: new Date(Date.now()).toISOString() });
     await hw.attemptDelivery('d1');
     const keys = inAppNotify.mock.calls.map(([a]) => a.dedupeKey);
     expect(keys).toHaveLength(2);
@@ -97,13 +99,13 @@ describe('pausing after 3 days without success', () => {
     seed({ failingSince: ago(2 * DAY + 23 * 60 * MIN) });
     await hw.attemptDelivery('d1');
     expect(hook().status).toBe('active');
-    expect(rows()[0].status).toBe('pending');
+    expect(rows()[0]).toMatchObject({ status: 'failed', attempts: 6 }); // that booking is given up on, the webhook is not
     expect(NotificationEngine.send).not.toHaveBeenCalled();
     expect(inAppNotify).not.toHaveBeenCalled();
   });
 
   test('the first failure starts the clock and does not pause', async () => {
-    seed();
+    seed({ attempts: 0 });
     await hw.attemptDelivery('d1');
     expect(hook()).toMatchObject({ status: 'active', failing_since: NOW.toISOString() });
   });
@@ -120,7 +122,7 @@ describe('pausing after 3 days without success', () => {
     jest.spyOn(console, 'error').mockImplementation(() => {});
     NotificationEngine.send.mockRejectedValue(new Error('smtp down'));
     inAppNotify.mockImplementation(() => { throw new Error('bell down'); });
-    await expect(hw.attemptDelivery('d1')).resolves.toBe('retry');
+    await expect(hw.attemptDelivery('d1')).resolves.toBe('failed');
     expect(hook().status).toBe('paused');
   });
 
@@ -130,6 +132,35 @@ describe('pausing after 3 days without success', () => {
     await hw.attemptDelivery('d1');
     expect(NotificationEngine.send).not.toHaveBeenCalled();
     expect(inAppNotify).toHaveBeenCalledTimes(1);
+  });
+
+  test('a new booking ten days after an old failure is tried six times before the webhook pauses', async () => {
+    seed({ failingSince: ago(10 * DAY), attempts: 0 });
+    for (let attempt = 1; attempt <= 5; attempt++) {
+      expect(await hw.attemptDelivery('d1')).toBe('retry');
+      expect(hook().status).toBe('active');
+      expect(rows()[0]).toMatchObject({ status: 'pending', attempts: attempt });
+      jest.setSystemTime(new Date(rows()[0].next_attempt_at));
+    }
+    expect(inAppNotify).not.toHaveBeenCalled();
+    expect(await hw.attemptDelivery('d1')).toBe('failed');
+    expect(hook().status).toBe('paused');
+    expect(inAppNotify).toHaveBeenCalledTimes(1);
+  });
+
+  test('a busy webhook that never works is paused soon after 3 days', async () => {
+    seed({ pendingRows: 0 });
+    let hours = 0;
+    for (; hours < 5 * 24 && hook().status === 'active'; hours++) {
+      jest.setSystemTime(new Date(NOW.getTime() + hours * 60 * MIN));
+      const now = new Date().toISOString();
+      if (hours % 6 === 0) rows().push({ id: `b${hours}`, webhook_id: 'wh-1', host_id: HOST, event: 'booking.confirmed', event_key: `b${hours}`, status: 'pending', attempts: 0, next_attempt_at: now, payload: { id: `evt_b${hours}` }, created_at: now });
+      await hw.processDue();
+    }
+    expect(hook().status).toBe('paused');
+    expect(hours).toBeGreaterThan(3 * 24);
+    expect(hours).toBeLessThanOrEqual(3 * 24 + 7); // the next booking to run out of tries
+    expect(NotificationEngine.send).toHaveBeenCalledTimes(1);
   });
 });
 
@@ -149,14 +180,46 @@ describe('pruneDeliveries', () => {
     expect(await hw.pruneDeliveries()).toBe(1);
   });
 
-  test('throws when the delete fails, so the job is recorded as failed', async () => {
+  const deleteFailsWith = (code) => {
     const real = db.from.bind(db);
     jest.spyOn(db, 'from').mockImplementation((t) => {
       const b = real(t);
-      if (t === 'host_webhook_deliveries') b.delete = () => ({ lt: () => ({ select: async () => ({ data: null, error: { code: 'XX000' } }) }) });
+      if (t === 'host_webhook_deliveries') b.delete = () => ({ lt: () => ({ select: async () => ({ data: null, error: { code, message: code } }) }) });
       return b;
     });
+  };
+
+  test('throws when the delete fails, so the job is recorded as failed', async () => {
+    seed();
+    deleteFailsWith('XX000');
     await expect(hw.pruneDeliveries()).rejects.toBeTruthy();
+  });
+
+  // server.js hands pruneDeliveries itself to runIfDue, so this is the job end to end.
+  const runJob = () => {
+    jest.spyOn(db, 'rpc').mockResolvedValue({ data: true, error: null }); // the job lock is free
+    return runIfDue('host-webhooks-prune', DAY, () => hw.pruneDeliveries(), { retryOnError: true });
+  };
+  const jobRun = () => db._rows('job_runs')[0];
+
+  test.each(['PGRST205', '42P01'])('before the migration (%s) the job is recorded as skipped and waits a day', async (code) => {
+    seed();
+    deleteFailsWith(code);
+    expect(await runJob()).toEqual({ skipped: 'no_table' });
+    expect(jobRun()).toMatchObject({ name: 'host-webhooks-prune', last_outcome: 'skipped:no_table', last_error: null, last_run_at: NOW.toISOString() });
+  });
+
+  test('any other error still marks the job as failed', async () => {
+    seed();
+    deleteFailsWith('XX000');
+    await expect(runJob()).rejects.toBeTruthy();
+    expect(jobRun().last_outcome).toBe('error');
+  });
+
+  test('a normal run is recorded as ok', async () => {
+    seed();
+    expect(await runJob()).toBe(0);
+    expect(jobRun().last_outcome).toBe('ok');
   });
 });
 

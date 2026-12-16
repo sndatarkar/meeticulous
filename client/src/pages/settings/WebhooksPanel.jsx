@@ -78,7 +78,7 @@ function WebhookForm({ webhook, focusFirst, onSubmit, onCancel, children }) {
       <div>
         <Label htmlFor={`${id}-url`}>Webhook URL</Label>
         <FieldStyle.Provider value="filled">
-          <Input ref={urlRef} id={`${id}-url`} type="url" inputMode="url" autoCapitalize="none" autoCorrect="off" autoComplete="off" spellCheck={false}
+          <Input ref={urlRef} id={`${id}-url`} type="url" inputMode="url" autoCapitalize="none" autoCorrect="off" autoComplete="off" spellCheck={false} data-clarity-mask="true"
             placeholder="https://" className="!text-[16px]" value={url} invalid={!!errors.url} aria-invalid={!!errors.url}
             aria-describedby={cn(errors.url && `${id}-url-error`, `${id}-url-hint`)}
             onChange={(e) => { setUrl(e.target.value); setErrors((x) => ({ ...x, url: null })); }} />
@@ -127,7 +127,7 @@ function SecretOnce({ value, mayFocus, onDone }) {
     <div className="mt-4 rounded-md bg-cream p-4">
       <h4 ref={titleRef} tabIndex={-1} className="mb-0 font-sans text-[14px] font-semibold text-ink outline-none">Your signing secret</h4>
       <p className="mb-0 mt-1 text-[13px] text-muted">Only for tools that ask for a signing secret. Most do not.</p>
-      <p data-ph-mask className="mb-0 mt-3 select-all break-all text-[14px] font-medium text-ink">{value}</p>
+      <p data-ph-mask data-clarity-mask="true" className="mb-0 mt-3 select-all break-all text-[14px] font-medium text-ink">{value}</p>
       <p className="mb-0 mt-3 text-[13px] font-medium text-ink">Copy this now. We will not show it again.</p>
       <div className="mt-3 flex flex-wrap gap-2">
         <Button size="lg" variant="secondary" onClick={copy}><Copy className="h-4 w-4" strokeWidth={2} aria-hidden="true" />Copy</Button>
@@ -222,8 +222,8 @@ function WebhookRow({ webhook, deleteOnly, secret, onSecret, onChange, onGone })
     <li ref={rowRef} className="py-4 first:pt-0 last:pb-0">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <h3 ref={titleRef} id={titleId} tabIndex={-1} title={webhook.url} className="mb-0 truncate font-sans text-[14px] font-semibold text-ink outline-none lg:text-[15px]">
-            <span>{host}</span><span data-ph-mask className="font-normal text-faint">{rest}</span>
+          <h3 ref={titleRef} id={titleId} tabIndex={-1} className="mb-0 truncate font-sans text-[14px] font-semibold text-ink outline-none lg:text-[15px]">
+            <span>{host}</span><span data-ph-mask data-clarity-mask="true" className="font-normal text-faint">{rest}</span>
           </h3>
           <p className="mb-0 mt-0.5 text-[13px] text-muted">{webhook.events.map(eventLabel).join(', ')}</p>
         </div>

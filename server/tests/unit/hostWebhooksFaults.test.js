@@ -61,6 +61,12 @@ describe('1. an unreadable secret is our fault', () => {
     expect(NotificationEngine.send).not.toHaveBeenCalled();
   });
 
+  test('its last attempt does not pause either', async () => {
+    seed({ secret: BAD, failingSince: ago(5 * DAY), delivery: { attempts: 5 } });
+    expect(await hw.attemptDelivery('d1')).toBe('failed');
+    expect(hook()).toMatchObject({ status: 'active', failing_since: ago(5 * DAY) });
+  });
+
   test('a fresh webhook gets no failing_since either', async () => {
     seed({ secret: BAD });
     await hw.attemptDelivery('d1');
@@ -104,7 +110,7 @@ describe('3. a late failure from the old URL', () => {
 
 describe('2. pausing keeps the reason a row failed', () => {
   test('a pending row with a last_error keeps it; a clean one gets webhook_paused', async () => {
-    seed({ failingSince: ago(3 * DAY + 60000) });
+    seed({ failingSince: ago(3 * DAY + 60000), delivery: { attempts: 5 } });
     rows().push({ id: 'd2', webhook_id: 'wh-1', host_id: HOST, event: 'booking.confirmed', event_key: 'k2', status: 'pending', attempts: 2, last_error: 'timeout', next_attempt_at: ago(-HOUR), payload: {}, created_at: NOW.toISOString() });
     await hw.attemptDelivery('d1');
     expect(hook().status).toBe('paused');
@@ -114,7 +120,7 @@ describe('2. pausing keeps the reason a row failed', () => {
   });
 
   test('a clean pending row is marked webhook_paused', async () => {
-    seed({ failingSince: ago(3 * DAY + 60000) });
+    seed({ failingSince: ago(3 * DAY + 60000), delivery: { attempts: 5 } });
     rows().push({ id: 'd2', webhook_id: 'wh-1', host_id: HOST, event: 'booking.confirmed', event_key: 'k2', status: 'pending', attempts: 0, last_error: null, next_attempt_at: ago(-HOUR), payload: {}, created_at: NOW.toISOString() });
     await hw.attemptDelivery('d1');
     expect(rows().find((r) => r.id === 'd2')).toMatchObject({ status: 'failed', last_error: 'webhook_paused' });
@@ -130,7 +136,7 @@ describe('2. pausing keeps the reason a row failed', () => {
 
 describe('3. paused notice copy', () => {
   test('email and bell say what happened and that missed bookings are not sent later', async () => {
-    seed({ failingSince: ago(3 * DAY + 60000) });
+    seed({ failingSince: ago(3 * DAY + 60000), delivery: { attempts: 5 } });
     await hw.attemptDelivery('d1');
     const bell = inAppNotify.mock.calls[0][0].body;
     expect(bell).toMatch(/has not accepted our booking updates for 3 days/);

@@ -310,6 +310,19 @@ describe('POST /:id/test', () => {
     const t = /t=(\d+)/.exec(headers['Meeticulous-Signature'])[1];
     expect(headers['Meeticulous-Signature']).toBe(sign('whsec_a', t, body)); // a paused webhook can be tested
     expect(db._rows('host_webhook_deliveries')).toHaveLength(0);
+  });
+
+  test('a good test clears the failing clock but does not resume a paused webhook', async () => {
+    hooks()[1].failing_since = '2026-12-02T00:00:00.000Z';
+    expect((await api('post', `/${W1}/test`)).body.ok).toBe(true);
+    expect(hooks()[0]).toMatchObject({ status: 'paused', failing_since: null });
+    expect(hooks()[0].updated_at).toBeTruthy();
+    expect(hooks()[1].failing_since).toBe('2026-12-02T00:00:00.000Z'); // another host's webhook
+  });
+
+  test('a good test of an address replaced mid-send leaves the clock alone', async () => {
+    postJson.mockImplementation(async () => { hooks()[0].url = url(7); return { ok: true, statusCode: 200, error: null }; });
+    await api('post', `/${W1}/test`);
     expect(hooks()[0].failing_since).toBe('2026-12-01T00:00:00.000Z');
   });
 
@@ -318,7 +331,8 @@ describe('POST /:id/test', () => {
     const res = await api('post', `/${W1}/test`);
     expect(res.status).toBe(200);
     expect(res.body).toEqual({ ok: false, status_code: 500, error: 'http_error' });
-    expect(hooks()[0].failing_since).toBe('2026-12-01T00:00:00.000Z');
+    expect(hooks()[0]).toMatchObject({ status: 'paused', failing_since: '2026-12-01T00:00:00.000Z' });
+    expect(hooks()[0].updated_at).toBeUndefined(); // a failed test changes nothing
     postJson.mockResolvedValue({ ok: false, statusCode: null, error: 'blocked_address' });
     expect((await api('post', `/${W1}/test`)).body).toEqual({ ok: false, status_code: null, error: 'blocked_address' });
   });

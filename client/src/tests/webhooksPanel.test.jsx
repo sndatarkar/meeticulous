@@ -211,6 +211,21 @@ describe('Webhooks card: a saved one', () => {
     expect(await screen.findByText('whsec_two')).toBeInTheDocument();
   });
 
+  it('hides the URL path, the URL field and the secret from session recordings', async () => {
+    api.getHostWebhooks.mockResolvedValue(reply({ webhooks: [hook()] }));
+    api.rotateHostWebhookSecret.mockResolvedValue({ data: { secret: 'whsec_two' } });
+    show();
+    const path = await screen.findByText('/abc123');
+    expect(document.querySelector('[title*="abc123"]')).toBeNull(); // a tooltip would carry the whole URL
+    await userEvent.click(screen.getByRole('button', { name: 'Edit' }));
+    const field = screen.getByLabelText('Webhook URL');
+    await userEvent.click(screen.getByRole('button', { name: 'New signing secret' }));
+    await userEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Make a new one' }));
+    const secret = await screen.findByText('whsec_two');
+    for (const el of [path, field, secret]) expect(el.getAttribute('data-clarity-mask')).toBe('true');
+    for (const el of [path, secret]) expect(el.hasAttribute('data-ph-mask')).toBe(true); // PostHog masks every input by itself
+  });
+
   it('keeps the webhook, says why and returns to Delete when deleting fails', async () => {
     api.getHostWebhooks.mockResolvedValue(reply({ webhooks: [hook()] }));
     api.deleteHostWebhook.mockRejectedValue(httpError(500));

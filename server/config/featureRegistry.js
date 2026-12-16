@@ -210,6 +210,7 @@ const SAFETY_KEYS = [
   // to mean everyone, including plans that bypass kill switches. Analytics
   // degrades; bookings never do.
   'analytics_ingest',
+  'host_webhooks',      // sends guest name, email and phone to outside tools: off means off for every plan
 ];
 
 module.exports = { REGISTRY, KEYS, SAFETY_KEYS };
