@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 238" width="1200" height="752" role="img" aria-label="Content Marketing for Financial Advisors: A 2026 Guide" style="display:block;width:100%;height:100%;">
+  <rect width="380" height="238" fill="#4A051A"/>
+  
+      <rect x="18" y="18" width="344" height="202" fill="none" stroke="#FF9FB0" stroke-opacity="0.4" stroke-width="1"/>
+      <rect x="24" y="24" width="332" height="190" fill="none" stroke="#FF9FB0" stroke-opacity="0.18" stroke-width="1"/>
+      <!-- Compounding nested editorial arches -->
+      <path d="M 106 214 V 118 A 84 84 0 0 1 274 118 V 214 Z" fill="#7A0A28"/>
+      <path d="M 134 214 V 124 A 56 56 0 0 1 246 124 V 214 Z" fill="#960D32"/>
+      <path d="M 160 214 V 134 A 30 30 0 0 1 220 134 V 214 Z" fill="#F6C35A"/>
+      <!-- Sweeping trust ribbon -->
+      <path d="M 48 168 C 110 88, 270 88, 332 168" fill="none" stroke="#FFE4EA" stroke-width="4" stroke-linecap="round" stroke-dasharray="1 10"/>
+      <circle cx="190" cy="108" r="10" fill="#4A051A"/>
+      <text x="190" y="46" text-anchor="middle" font-family="ui-monospace,monospace" font-size="9" fill="#FF9FB0" letter-spacing="2.5">COMPOUNDING TRUST · 2026</text>
+    
+</svg>

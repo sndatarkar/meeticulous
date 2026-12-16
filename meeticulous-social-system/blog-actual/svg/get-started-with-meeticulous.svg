@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 238" width="1200" height="752" role="img" aria-label="Get Started with Meeticulous: A Beginner's Setup Guide" style="display:block;width:100%;height:100%;">
+  <rect width="380" height="238" fill="#4A051A"/>
+  
+      <rect x="18" y="18" width="344" height="202" fill="none" stroke="#FF9FB0" stroke-opacity="0.32" stroke-width="1"/>
+      <!-- Flat 2D 3-step onboarding blocks -->
+      <rect x="52" y="146" width="64" height="54" rx="8" fill="#7A0A28"/>
+      <rect x="158" y="112" width="64" height="88" rx="8" fill="#960D32"/>
+      <rect x="264" y="72" width="64" height="128" rx="8" fill="#F6C35A"/>
+      <!-- Free-flowing abstract arc connecting step 1 -> 2 -> 3 -->
+      <path d="M 28 164 C 102 152, 134 74, 190 96 C 242 116, 256 44, 356 54" fill="none" stroke="#FF9FB0" stroke-width="6" stroke-linecap="round"/>
+      <circle cx="84" cy="146" r="6" fill="#FFE4EA"/>
+      <circle cx="190" cy="112" r="6" fill="#FFE4EA"/>
+      <circle cx="296" cy="72" r="8" fill="#4A051A"/>
+      <text x="34" y="42" font-family="ui-monospace,monospace" font-size="9" fill="#FF9FB0" opacity="0.72" letter-spacing="2">PLATE 02 / FIRST SETUP</text>
+    
+</svg>
