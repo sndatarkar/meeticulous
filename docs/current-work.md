@@ -1,6 +1,15 @@
 # Current Work — Meeticulous
 _Last updated: 2026-12-16_
 
+## Host booking webhooks (release/2026-12) — 2026-12-16
+
+> **Status: PR against `release/2026-12`, shipped OFF.** Spec: `docs/superpowers/specs/2026-12-16-host-webhooks-design.md`.
+
+- Pro hosts (limit from `limits.webhooks`, 3) get signed `booking.confirmed` / `rescheduled` / `cancelled` events at their own HTTPS URL; six tries over about 24 hours, paused after 3 days without success, deliveries deleted after 30 days. Settings → Integrations → Webhooks.
+- **Flag `host_webhooks` is OFF** and fails closed. **Migration v3.263 is PENDING** (needs the founder's yes; apply on both DBs).
+- **Privacy wording approved by the founder on 2026-12-16:** one new sentence (plus "That tool may store your details outside India.") at the end of the "Between hosts and guests" item in `Privacy.jsx` section 4. The page's "Last updated" date (10 December 2026) was not changed.
+- Help article is a draft at `docs/drafts-help/webhooks.md` (kept out of `docs/help/` so it is not listed, in the sitemap, or in the support bot until launch).
+
 ## Search console, step 1 (release/2026-12) — 2026-12-16
 
 > **Status: PR against `release/2026-12`.** Plan: `docs/superpowers/specs/2026-12-16-search-console-design.md`. Migration v3.260 applied live 2026-12-16.
