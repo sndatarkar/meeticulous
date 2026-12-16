@@ -27,7 +27,7 @@ const features = [
     icon: GitBranch,
     title: 'Custom Integrations',
     description:
-      'Connect your existing tools through our open API and webhooks.',
+      'Google Calendar, Google Meet, and Razorpay work today. An open API and webhooks are planned.',
   },
   {
     icon: Headphones,
