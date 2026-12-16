@@ -99,8 +99,8 @@ const TOOLS = [
   { name: 'Google Meet', logo: '/images/logos/google-meet.svg', sub: 'Video link on every online session' },
   { name: 'WhatsApp', logo: '/images/logos/whatsapp.svg', sub: 'Reminders on autopilot' },
   { name: 'Razorpay', logo: razorpayLogo, sub: 'Payments and refunds' },
-  { name: 'PhonePe', logo: '/images/logos/phonepe.svg', sub: 'Instant UPI payments' },
-  { name: 'Gmail', logo: '/images/logos/gmail.svg', sub: 'Automatic confirmation emails' },
+  { name: 'PhonePe (UPI)', logo: '/images/logos/phonepe.svg', sub: 'UPI payments, through Razorpay' },
+  { name: 'Email', logo: '/images/logos/email.svg', sub: 'Automatic confirmation emails' },
 ];
 
 // Bento impact metrics.
