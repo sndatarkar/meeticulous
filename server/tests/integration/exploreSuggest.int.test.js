@@ -18,7 +18,7 @@ app.use('/api/explore', exploreRoutes);
 
 const chain = (resolved) => {
   const o = {};
-  for (const m of ['select', 'eq', 'not', 'limit']) o[m] = jest.fn().mockReturnValue(o);
+  for (const m of ['select', 'eq', 'not', 'limit', 'gt']) o[m] = jest.fn().mockReturnValue(o);
   o.then = (res, rej) => Promise.resolve(resolved).then(res, rej);
   return o;
 };

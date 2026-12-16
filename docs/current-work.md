@@ -1,6 +1,15 @@
 # Current Work — Meeticulous
 _Last updated: 2026-12-16_
 
+## Search console, step 1 (release/2026-12) — 2026-12-16
+
+> **Status: PR against `release/2026-12`.** Plan: `docs/superpowers/specs/2026-12-16-search-console-design.md`. Migration v3.260 applied live 2026-12-16.
+
+- `/admin/search`: every service with its score and place, why it has that score, try any search, hide a listing or a host, pin to place 1 to 3. Permissions `search.view` and `search.manage` (super admin and operations; staff get them at their next login).
+- The console ranks with the same code as guests (`exploreSearch.explain`), so it cannot disagree with Explore.
+- The never-launched `/admin/explore` page and its routes are deleted; their tables never existed on the live database.
+- **Next:** new 75/25 ranker behind a flag (step 2), impressions and linked clicks (step 3), weights editor (step 4).
+
 ## Explore hub, stage 1 (release/2026-12) — 2026-12-16
 
 > **Status: PR against `release/2026-12`.** Spec: `docs/superpowers/specs/2026-12-16-explore-hub-design.md`. Needs the server half (PR #728) merged first.

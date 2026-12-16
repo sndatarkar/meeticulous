@@ -157,16 +157,17 @@ const FIELDS = [[3, 'title'], [2, 'labels'], [2, 'host'], [1, 'desc']];
 function rank(entries, groups, requireAll) {
   const out = [];
   for (const e of entries) {
-    const fields = FIELDS.map(([w, k]) => [w, e[k] || '', wordsOf(e[k] || '')]);
+    const fields = FIELDS.map(([w, k]) => [w, e[k] || '', wordsOf(e[k] || ''), k]);
     let matched = 0;
     let weight = 0;
+    const hits = []; // which field each word matched, for the admin console
     for (const g of groups) {
       const hit = fields.find(([, s, ws]) => g.some((alt) => altHit(s, ws, alt)));
-      if (hit) { matched++; weight += hit[0]; }
+      if (hit) { matched++; weight += hit[0]; hits.push({ word: g[0], field: hit[3] }); }
     }
     if (groups.length && (requireAll ? matched < groups.length : matched === 0)) continue;
     const mult = matched ? 1 + 0.3 * (weight / matched - 1) : 1;
-    out.push({ entry: e, card: e.card, matched, mult, eff: e.eff || 0, final: mult * (e.eff || 0) });
+    out.push({ entry: e, card: e.card, matched, mult, hits, eff: e.eff || 0, final: mult * (e.eff || 0) });
   }
   // Relevance breaks ties BEFORE quality, so unscored services (eff 0) still
   // order by how well they match instead of arbitrarily.
@@ -253,17 +254,53 @@ function match(catalog, { category = '', service = '', q = '', city = '', mode =
 
   return {
     ranked,
+    eligible: filtered, // what the guest's own filters allow, before any fallback
     parsed: { text: p.text, location: p.location ? titleCase(p.location) : '', mode: p.mode, rest: p.rest },
     applied: { city: location ? cityLabel(location) : '', mode: modeFilter },
     match: how,
   };
 }
 
-function search(catalog, options = {}) {
-  const { ranked, ...found } = match(catalog, options);
-  const cards = ranked.map((x) => x.card);
-  const browsing = !Object.values(options).some(Boolean);
-  return { cards: (browsing ? diversify(cards) : cards).slice(0, MAX_RESULTS), ...found };
+// A pin belongs to the topic words only, so "Resume" and "best resume in Nagpur"
+// share one pin. Empty = browsing.
+const pinKey = (q) => parseQuery(q).text && norm(trimStopwords(norm(parseQuery(q).rest)));
+
+const pinFor = (e, key, now) => (e.pins || []).find((p) =>
+  p.query === key && Date.parse(p.starts) <= now && now < Date.parse(p.ends));
+
+// Puts pinned listings at their places. A pin only ever moves a listing the guest's
+// filters already allow. When nothing matched the words, the pins ARE the answer.
+function applyPins({ ranked, eligible, match: how, ...found }, q, now) {
+  const key = pinKey(q);
+  const pins = eligible.map((entry) => ({ entry, pin: pinFor(entry, key, now) })).filter((x) => x.pin)
+    .sort((a, b) => a.pin.position - b.pin.position);
+  if (!pins.length) return { rows: ranked.map((r) => ({ ...r, pinned: false })), match: how, ...found };
+
+  const pinned = new Set(pins.map((x) => x.entry));
+  const unanswered = how === 'none' || how === 'relaxed_topic';
+  const rows = unanswered ? [] : ranked.filter((r) => !pinned.has(r.entry)).map((r) => ({ ...r, pinned: false }));
+  for (const { entry, pin } of pins) {
+    const own = ranked.find((r) => r.entry === entry)
+      || { entry, card: entry.card, matched: 0, mult: 0, hits: [], eff: entry.eff || 0, final: 0 };
+    rows.splice(pin.position - 1, 0, { ...own, pinned: true });
+  }
+  return { rows, match: unanswered ? 'exact' : how, ...found };
+}
+
+// The final order with the reason for every place. `search` is this, cards only.
+function explain(catalog, options = {}, now = Date.now()) {
+  const found = match(catalog, options);
+  if (!Object.values(options).some(Boolean)) {
+    const byCard = new Map(found.ranked.map((r) => [r.card, r]));
+    found.ranked = diversify(found.ranked.map((r) => r.card)).map((c) => byCard.get(c));
+  }
+  const { rows, ...rest } = applyPins(found, options.q, now);
+  return { rows: rows.slice(0, MAX_RESULTS), ...rest };
+}
+
+function search(catalog, options = {}, now = Date.now()) {
+  const { rows, ...found } = explain(catalog, options, now);
+  return { cards: rows.map((r) => r.card), ...found };
 }
 
 // Suggestions while typing: the best matching host, then up to two services. Only
@@ -289,4 +326,4 @@ function suggest(catalog, q) {
   return out;
 }
 
-module.exports = { search, suggest, parseQuery, diversify, facetsOf, norm, cityOf, MAX_RESULTS };
+module.exports = { search, explain, pinKey, suggest, parseQuery, diversify, facetsOf, norm, cityOf, MAX_RESULTS };
