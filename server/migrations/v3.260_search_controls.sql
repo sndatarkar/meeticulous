@@ -4,7 +4,9 @@
 --
 --   search_hidden  a service, or a host and everything they sell, kept out of
 --                  Explore search, suggestions and Popular picks. Their own pages
---                  still work. This is not an account ban.
+--                  still work. This is not an account ban. The other item types are
+--                  allowed for when those become searchable; the API takes only
+--                  'service' and 'host' until then.
 --   search_pins    a service held at place 1 to 3 for one search, or for browsing
 --                  (query = ''). Every pin ends. The two EXCLUDE constraints stop
 --                  two pins sharing a place, or one service being pinned twice for
@@ -21,7 +23,7 @@ CREATE EXTENSION IF NOT EXISTS btree_gist;  -- already present since v2.5
 
 CREATE TABLE IF NOT EXISTS public.search_hidden (
   id               uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  item_type        text NOT NULL CHECK (item_type IN ('service', 'host')),
+  item_type        text NOT NULL CHECK (item_type IN ('service', 'host', 'course', 'product', 'membership')),
   item_id          uuid NOT NULL,
   reason           text NOT NULL CHECK (char_length(btrim(reason)) BETWEEN 3 AND 300),
   created_by_email text,

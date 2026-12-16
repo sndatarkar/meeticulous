@@ -78,7 +78,8 @@ async function load(table, columns) {
     loadHidden(),
   ]);
   if (items.error) throw items.error;
-  const rows = (items.data || []).filter((row) => row.slug && !hidden.has(`host:${row.host_id}`));
+  const rows = (items.data || []).filter((row) => row.slug && !hidden.has(`host:${row.host_id}`)
+    && !hidden.has(`${table === 'courses' ? 'course' : 'product'}:${row.id}`));
   const isPaid = (row) => Number(row.price) > 0;
   // A check that breaks hides paid items only; free ones need no check.
   const sellers = await readySellers(rows.filter(isPaid).map((row) => row.host_id)).catch(() => new Set());

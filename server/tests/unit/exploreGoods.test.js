@@ -47,6 +47,13 @@ test('a host hidden in the search console sells nothing here', async () => {
   tables.courses = { data: [item({ price: 0 }), item({ id: 'other', host_id: 'h2', price: 0 })] };
   expect(idsOf(await loadCourses())).toEqual(['other']);
 });
+test('a hidden course or product is left out on its own', async () => {
+  tables.search_hidden = { data: [{ item_type: 'product', item_id: 'i1' }, { item_type: 'course', item_id: 'i2' }] };
+  tables.courses = { data: [item({ price: 0 }), item({ id: 'i2', price: 0 })] };
+  tables.products = { data: [item({ price: 0 }), item({ id: 'i2', price: 0 })] };
+  expect(idsOf(await loadCourses())).toEqual(['i1']);
+  expect(idsOf(await loadProducts())).toEqual(['i2']);
+});
 test('a failed read is thrown, so an empty list is never saved', async () => {
   tables.courses = { data: null, error: { message: 'down' } };
   await expect(loadCourses()).rejects.toEqual({ message: 'down' });
