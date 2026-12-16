@@ -15,7 +15,7 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
-import { Briefcase, Search, User, X } from 'lucide-react';
+import { Briefcase, ChevronDown, Search, User, X } from 'lucide-react';
 import useFocusTrap from '../community/useFocusTrap';
 import { useExploreMobileLayout } from '../guest/ExploreRecommendations';
 import { MODE_OPTIONS, PRICE_OPTIONS, TYPE_FILTERS } from '../../config/exploreTypes';
@@ -102,7 +102,7 @@ function SearchForm({ type, fields, search, layout = 'bar', inputRef }) {
   const queryField = (
     <div className={`relative flex min-w-0 items-center gap-[var(--space-2)] text-left ${solo && !sheet
       ? 'flex-1 px-[var(--space-5)] py-[var(--space-3)] sm:px-[var(--space-6)]'
-      : `${fieldBox} ${fieldState} ${sheet ? '' : 'lg:flex-[1.7]'}`}`}>
+      : `${fieldBox} ${fieldState} ${sheet ? '' : 'lg:flex-[2.2]'}`}`}>
       <div className="min-w-0 flex-1">
         <label htmlFor={`${id}-q`} className={solo ? 'sr-only' : 'block text-xs font-semibold text-[var(--fg-1)]'}>
           {solo ? START_LABEL : 'Search'}
@@ -114,7 +114,7 @@ function SearchForm({ type, fields, search, layout = 'bar', inputRef }) {
           value={draft}
           onChange={event => { setDraft(event.target.value); setActive(-1); setListOpen(true); suggest(event.target.value); }}
           onKeyDown={onKeyDown}
-          placeholder={solo ? 'Try “mock interview online” or “career coach in Pune”' : 'Service, person or city'}
+          placeholder={solo ? 'Try “mock interview” or “SEO in Nagpur”' : 'Service or person'}
           className={`block w-full ${bareInput} text-ellipsis leading-normal !text-[var(--fg-1)] placeholder:text-[var(--fg-2)] ${solo ? 'text-base sm:text-lg' : 'text-base'}`} />
       </div>
       {draft && (
@@ -134,10 +134,11 @@ function SearchForm({ type, fields, search, layout = 'bar', inputRef }) {
         onChange={event => onFilter(field.key === 'category'
           ? { category: event.target.value, service: '' }
           : { [field.key]: event.target.value })}
-        className={`block w-full cursor-pointer appearance-none ${bareInput} !bg-none text-ellipsis text-base leading-normal ${field.value ? '!text-[var(--fg-1)]' : '!text-[var(--fg-2)]'}`}>
+        className={`block w-full cursor-pointer appearance-none ${bareInput} !bg-none !pr-[var(--space-6)] text-ellipsis text-base leading-normal ${field.value ? '!text-[var(--fg-1)]' : '!text-[var(--fg-2)]'}`}>
         <option value="">{field.any}</option>
         {field.options.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}
       </select>
+      <ChevronDown size={16} aria-hidden="true" className="pointer-events-none absolute bottom-[var(--space-4)] right-[var(--space-4)] text-[var(--fg-2)]" />
     </div>
   ));
 
@@ -351,20 +352,17 @@ export default function ExploreSearch({ type, filters, facets, onSearch, onFilte
         <>
           {compact}
           {open && !mobile && (
-            <>
-              {createPortal(
-                <div aria-hidden="true" className="fixed inset-0 z-40 bg-[var(--bg-overlay)]" />,
-                slot.closest('nav')?.parentElement || document.body,
-              )}
-              <div ref={panelRef} onKeyDown={event => { if (event.key === 'Escape') close(); }}
-                className="explore-search-panel absolute left-1/2 top-full mt-[var(--space-4)] w-[min(64rem,calc(100vw-2rem))] -translate-x-1/2">
-                <SearchForm type={type} fields={fields} search={search} inputRef={panelInputRef} />
-              </div>
-            </>
+            <div ref={panelRef} onKeyDown={event => { if (event.key === 'Escape') close(); }}
+              className="explore-search-panel absolute left-1/2 top-full mt-[var(--space-4)] w-[min(64rem,calc(100vw-2rem))] -translate-x-1/2">
+              <SearchForm type={type} fields={fields} search={search} inputRef={panelInputRef} />
+            </div>
           )}
         </>,
         slot,
       )}
+
+      {/* Rendered in the page, not the body: #root isolates, so a body overlay would dim the top bar too. */}
+      {open && !mobile && <div aria-hidden="true" className="fixed inset-0 z-40 bg-[var(--bg-overlay)]" />}
 
       {open && mobile && (
         <SearchSheet onClose={close} inputRef={panelInputRef}>
