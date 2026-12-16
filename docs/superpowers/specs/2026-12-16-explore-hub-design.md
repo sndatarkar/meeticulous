@@ -1,37 +1,43 @@
-# Explore hub: one discovery page, five tabs
+# Explore hub: one search box, the right page, its own filters
 
-**Status:** DRAFT, awaiting founder approval
+**Status:** Flow approved by the founder in the mockup, 2026-12-16. This document awaits approval.
 **Date:** 2026-12-16
 **Base read:** `release/2026-12` at `8673bb31`
+**Mockup:** https://claude.ai/artifact/D2SDRRqaV9fbJZ2m7NuGTJ (private to the founder, sample listings)
 
 ## 1. Intent
 
-A guest who wants to find someone to book should have one place to go. Today there are three
-(`/explore`, `/find`, `/search`), and nowhere to browse courses, products, memberships or hosts
-across the platform.
+A guest should have one place to find someone to book, or something to learn from or download.
+Today there are three pages (`/explore`, `/find`, `/search`), and nowhere to browse courses, products,
+memberships or hosts across the platform.
+
+The founder's idea: **start like Google, continue like Airbnb.** One simple box first. After searching,
+the guest lands on the page that fits, with filters on top. On scroll the bar docks into the top bar,
+as Find does now.
 
 **Goals**
-- One discovery page at `/explore`, using the Find design.
-- Tabs for Hosts, Products, Courses and Memberships, each with a short link to market.
-- The same search words behave the same way on every tab.
+- One entry page at `/explore` with Find's design and a single search box.
+- A search goes straight to the best-fitting page.
+- Guests can switch between pages without retyping, and each page has only filters that make sense there.
+- Short links to market each page.
 
 **Non-goals**
 - Changing the service quality formula (`compute_service_score`).
 - Any database schema change.
-- AI search, paid placement, date or availability search.
+- AI search, paid placement, date or availability search, rating filters (no service has a review yet).
 
-**This has failed if** a guest opens a tab that looks abandoned, opens an item they cannot buy, or
-lands on a dead old link.
+**This has failed if** a guest lands on the wrong page with no obvious way across, opens a page that
+looks abandoned, opens an item they cannot buy, or hits a dead old link.
 
 ## 2. What exists today
 
 | Page | Behaviour |
 |---|---|
-| `/explore` | Calls `GET /api/explore`. Old design. In the sitemap, prerender list, emails and most site links. |
-| `/find` | Calls the **same** `GET /api/explore`. New design plus recommendation rows. Not in the sitemap. |
+| `/explore` | Calls `GET /api/explore`. Old design, one search box. In the sitemap, prerender list, emails and most site links. |
+| `/find` | Calls the **same** `GET /api/explore`. New design, three fields, docking bar, recommendation rows. Not in the sitemap. |
 | `/search` | No search of its own. Sends the text to `/explore?q=`. Its "AI Mode" does nothing. Reached from the navbar icon. |
 
-So there is one ranking engine already: `server/lib/exploreSearch.js` (words, synonyms, city,
+There is one ranking engine already: `server/lib/exploreSearch.js` (words, synonyms, city,
 online/offline) multiplied by `service_scores.effective_score`.
 
 **Problems found**
@@ -54,77 +60,135 @@ counted only where the host's KYC is approved with a PAN)
 | Memberships | 2 | 2 |
 
 Last 30 days: 717 listing loads logged (inflated by problem 5), 48 with typed words, 18 card clicks.
-No service has a review yet.
 
 ## 3. Approaches
 
 | | Approach | Trade-off |
 |---|---|---|
-| **A (chosen)** | Find design at `/explore`, tabs as `/explore/<type>`, one API with a `type` option | Keeps the address Google and our emails already use. Old addresses redirect. |
-| B | Same page, but at `/find` | Clearer word, but every link, email, sitemap and prerender entry changes and Google relearns the page. |
+| **A (chosen)** | Start page, then straight to the best-fitting page | Fewest steps. Can guess wrong, so every tab shows its match count. |
+| B | Start page, then an "All" page grouped by type | Never guesses, but adds a step before filters. Proposed, then dropped by the founder. |
 | C | One mixed list of everything | Service scores come from bookings and calendars. Courses and products have neither, so a mixed order would be arbitrary. |
 
-A follows the founder's route design (pages under `/explore`, short links redirecting to them).
+**Address:** `/explore`, not `/find`. Google, our emails and most site links already use it.
 
 ## 4. Addresses
 
 | Page | Address | Short links |
 |---|---|---|
-| Services | `/explore` | none (`/services` is the professions directory) |
+| Start | `/explore` | |
+| Services | `/explore/services` | none (`/services` is the professions directory) |
 | Hosts | `/explore/hosts` | `/hosts`, `/host` |
 | Products | `/explore/products` | `/products`, `/product` |
 | Courses | `/explore/courses` | `/courses`, `/course` |
 | Memberships | `/explore/memberships` | `/memberships`, `/membership` |
 | Retired | `/find`, `/search` → `/explore` | |
 
-- Redirects live in `client/vercel.json`, match the exact path only, and keep the query string
-  (`utm_*`, `q`, `category`, `service`, `page`). Host pages such as `/<username>/courses` are untouched.
-- Each redirect starts as **302**. Change it to **301** once its page has been live for 2 to 4 weeks
-  without an address change. Browsers remember a 301, so a mistake is hard to undo.
-- `/find` and `/search` also get an in-app redirect that keeps the query, because links clicked
-  inside the app never reach Vercel.
+This changes the founder's earlier route design in one place: Services moves from `/explore` to
+`/explore/services`, because `/explore` is now the start page.
 
-**Reserved names.** Five of the eight words are already reserved on the server. `course`,
+**Filters live in the address**, so any view can be shared or reloaded:
+`q`, `category` (profession), `city`, `mode` (`online` or `offline`), `kind` (product type),
+`price` (`free`, `under-1000`, `1000-plus`), `page`. `category` and `service` keep their current names.
+
+**Old `/explore` links keep working**
+- `/explore?category=…&service=…` (used by the professions directory) → `/explore/services` with the same query.
+- `/explore?q=…` (used by `/solutions` and the old search page) → the best-fitting page (section 6).
+- These happen in the app, replacing the history entry so Back does not bounce.
+
+**Short links and retired pages**
+- Redirects live in `client/vercel.json`, match the exact path only, and keep the query string
+  (`utm_*`, `q`, filters). Host pages such as `/<username>/courses` are untouched.
+- Each starts as **302**. Change it to **301** once its page has been live for 2 to 4 weeks without an
+  address change. Browsers remember a 301, so a mistake is hard to undo.
+- `/find` and `/search` also get an in-app redirect that keeps the query, because links clicked inside
+  the app never reach Vercel. `/find` with filters goes to `/explore/services`.
+
+**Reserved names.** Five of the eight short-link words are already reserved on the server. `course`,
 `membership` and `memberships` are not, and nobody has taken them. Add those three to
 `server/config/reservedNamespaces.js` in stage 1. Do **not** add a word to the client list
 (`client/src/config/reservedSegments.js`) before its redirect ships: the edge would stop returning a
 real 404 for it and serve an empty page with status 200.
 
-## 5. The page
+## 5. The pages
+
+### 5.1 Start page, `/explore`
 
 ```
- [ Service, person or city               ] [ Profession      ] (Search)
-   Mock interview in Nagpur
+                 Meeticulous
+   Book 1:1 services with coaches, therapists...
+ [ Try "yoga in Nagpur" or "resume template"    (Search) ]
+      Services   Hosts   Courses   Products
 
- Services   Hosts   Products   Courses          <- only open tabs are shown
-
- 22 services
- Also for "yoga": 2 courses · 1 host            <- only with a typed search
-
- [card] [card] [card] [card]
- [card] [card] [card] [card]
- Popular picks  · Based on your last search · Free services · ...
+ Popular picks          [card] [card] [card] [card]  See all
+ Hosts to meet          ...
+ Courses to start with  ...
+ Ready to download      ...
 ```
 
-- **Main box:** label "What are you looking for?", placeholder "Mock interview in Nagpur". The engine
-  already reads the city and online/offline from the words.
-- **Profession box:** an exact profession name or slug stays a filter. Anything else is added to the
-  main search words, so "lawyer" reaches the synonyms.
-- **Date box:** removed on desktop and in the mobile sheet.
-- **Tabs:** real links with `aria-current="page"`. Switching keeps `q` and `category`, and drops
-  `service` and `page`.
-- **"Also for" line:** counts of exact matches in other open tabs. Hidden when there are none.
-- **"Trending services"** becomes **"Popular picks"**. Bring "Trending" back only when it uses real
-  click or booking data.
-- Recommendation rows appear on the Services tab only.
-- The navbar search icon goes to `/explore`. The navbar's docked search, now keyed to `/find`, is
-  keyed to `/explore` and its tabs.
-- Loading, error, empty and fallback messages keep today's behaviour. An empty search offers
-  "Clear filters".
+- Find's hero (wordmark, line, spacing) with **one** search box instead of three fields.
+- Buttons under the box open each page directly. Only open pages are shown.
+- Rows below: 8 popular services, then 4 each for the other open pages. "Based on your last search" and
+  "Based on your last booked service" stay, as on Find today.
+- "Trending services" becomes **"Popular picks"**. Bring "Trending" back only when it uses real click or
+  booking data.
+- An empty search does nothing. A single letter shows the current "at least 2 characters" message.
 
-**Cards**
+### 5.2 Suggestions while typing
 
-| Tab | Shows | Opens |
+- Appear after 2 characters and a 250 ms pause: first "Search '…'", then up to 1 host, 2 services,
+  1 course and 1 product.
+- Picking an item opens **that exact page**. Enter or the first row runs the search.
+- Arrow keys move, Enter picks, Escape closes. If suggestions fail or are slow, search still works.
+
+### 5.3 Results page, `/explore/<type>`
+
+```
+ [ Search: yoga | Profession | City: Nagpur | Where | Price  (Search) ]
+ Services 2    Hosts 1    Courses 1    Products 1
+ Services for "yoga"                      Clear search and filters
+ 2 services found in Nagpur
+ [card] [card]
+ More services to explore
+ [card] [card] [card] [card]
+```
+
+| Page | Filters |
+|---|---|
+| Services | Profession, City, Where (online or in person), Price |
+| Hosts | Profession, City, Where |
+| Courses | Profession, Price |
+| Products | Profession, Type, Price |
+| Memberships (later) | Profession, Price |
+
+- A filter applies as soon as it is chosen. All are native selects, so phones show their own picker.
+- **Profession** lists only professions that have listings. "Lawyer" typed in the box still works through synonyms.
+- **City** lists the cities of listed hosts. **Type** lists the product types in use.
+- **Price** bands apply to rupee prices. Items in another currency show under "Any price" only. Free is free in any currency.
+- A city or "online / in person" typed in the box moves into its filter: "yoga in Nagpur" becomes
+  search "yoga", City "Nagpur". On a page without that filter it is remembered and ignored.
+- **Tabs** are real links with `aria-current="page"` and the number of matches.
+- **Switching tabs** keeps the search words, profession and city. Where, Price and Type are kept only
+  if the new page has that filter. City is remembered for the visit even while on Courses or Products.
+- **No results:** say so, and offer buttons to the tabs that do have matches.
+- **"More … to explore"** shows up to 8 other items below a search or filter, so a short list never
+  looks empty. It is clearly a separate section.
+- Sorting controls are left out: with 22 services there is little to sort.
+
+### 5.4 Docking bar
+
+- When the search bar scrolls out of view, a compact version appears in the top bar with a short
+  summary ("yoga | Profession | Nagpur"). On the start page it reads "What are you looking for?".
+- Clicking it opens the full bar with all filters under the top bar and dims the page. Escape, clicking
+  outside or scrolling back to the top closes it, and focus returns to the compact bar.
+- Reuse Find's existing docking code and animation. The navbar behaviour now keyed to `/find` is keyed
+  to `/explore` and everything under it.
+- On phones the filters stack in two columns, and the compact bar opens Find's existing full-screen
+  sheet with the new filters.
+- Motion is off when the device asks for reduced motion.
+
+### 5.5 Cards
+
+| Page | Shows | Opens |
 |---|---|---|
 | Services | as today | `/<username>/<slug>` |
 | Hosts | photo, name, profession, city, number of services, lowest price | `/<username>` |
@@ -134,13 +198,53 @@ real 404 for it and serve an empty page with status 200.
 
 Reuse `FindServiceCard` and its layout. The UI follows `design-system/BRAND_RULES.md`.
 
-## 6. Search and ranking
+## 6. Search
 
-`GET /api/explore` gains `type=services|hosts|products|courses|memberships`. Missing means
-`services`, so existing callers are unchanged. An unknown type returns 400. No new endpoint.
+### 6.1 Choosing the page
 
-**Same for every type:** query parsing, synonyms, word matching, field weights and the "partial match"
-fallback.
+For a search from the start page, or any `/explore?q=…` link, the first rule that fits wins. Only open
+pages with at least one match are considered.
+
+1. **A type word:** "course" or "class" → Courses. "template", "PDF", "ebook" or "guide" → Products.
+   "host" → Hosts. "membership" → Memberships.
+2. **A host's name:** every search word starts a word in one host's name → Hosts.
+3. **The strongest match:** best average word match, where a title counts 3, profession or host name 2,
+   description 1. Quality scores play no part here.
+4. **A tie, or no match anywhere** → Services.
+
+| Search | Opens |
+|---|---|
+| yoga in Nagpur | Services, City set to Nagpur |
+| resume template | Products |
+| react course | Courses |
+| a host's first name | Hosts |
+| lawyer | Services |
+
+A search from a results page **stays on that page** if it has matches, unless the guest typed a type word.
+
+Type words are ignored when matching on other pages, so "react course" still finds React services. On
+Products they also match the product's type.
+
+### 6.2 API
+
+`GET /api/explore` gains:
+- `type=services|hosts|products|courses|memberships|auto`. Missing means `services`, so existing callers
+  are unchanged. `auto` applies section 6.1. Unknown values return 400.
+- `city`, `mode`, `kind`, `price` filters. Invalid values return 400.
+- In the response: `type` (the page chosen), `meta.counts` (matches per type, for the tabs) and
+  `filters.parsed.rest` (the words left after removing city and mode).
+
+`GET /api/explore/suggest?q=` is new, and returns at most 5 items. It has its own limit of 60 requests a
+minute per IP, because typing would use up the 30 a minute allowed for searches. Over the limit it
+returns an empty list. It is never written to `search_events`.
+
+The client holds the list of open pages. The server leaves closed types out of `auto`, counts and
+suggestions through one shared constant on its side; a test keeps the two lists equal.
+
+### 6.3 Ranking
+
+Query parsing, synonyms, word matching and field weights are the same for every type. Today's fallback
+messages ("No exact match, showing the closest") stay.
 
 | Type | Order |
 |---|---|
@@ -151,18 +255,16 @@ fallback.
 
 - **Popularity factor:** `1 + min(purchase_count, 10) / 20`, so 1.0 to 1.5. A title match is worth 1.6
   and a description match 1.0, so sales alone never lift a weak match above a title match.
-- **City and online/offline** filter Services and Hosts only. On the other tabs those words are
-  understood and ignored, because the item is delivered online.
-- **Two per host:** when there is no search, profession or service filter, the first 8 places hold at
-  most 2 items per host. Skipped items follow in their normal order. If too few hosts exist to fill
-  8 places, the remaining places use the normal order. It runs before paging, so nothing repeats or
-  disappears between pages. A typed search is always pure best match. Not applied to Hosts or
-  Memberships, which already show one card per host.
+- **Two per host:** with no search or filter, the first 8 places on Services, Products and Courses (and
+  in Popular picks) hold at most 2 items per host. Skipped items follow in their normal order. If too few
+  hosts exist to fill 8 places, the rest use the normal order. It runs before paging, so nothing repeats
+  or disappears between pages. A typed search is always pure best match.
 - **Hosts limit:** a host with no active service does not appear. Today all 8 have one.
 
-**Who and what is listed**
+### 6.4 Who and what is listed
+
 - Host: role `host`, verified, not banned, has a username. Same rule as services today.
-- The Hosts tab also requires `profiles.is_indexable`, the rule the sitemap already uses.
+- Hosts page and host suggestions also require `profiles.is_indexable`, the rule the sitemap already uses.
 - Item: active. Membership: programme and tier both live, and `community_memberships` on.
 - **Paid goods:** shown only when the host passes `sellerReadiness` (approved KYC with PAN, valid GSTIN
   where needed), because checkout refuses otherwise. Free items need no KYC. Add a batched version in
@@ -170,21 +272,22 @@ fallback.
 - A membership with no joinable tier is hidden.
 - KYC and GSTIN details never appear in the response.
 
-**Speed:** one cached catalogue per type (120 seconds), searched in memory as today. Other catalogues
-are read for the "Also for" line only when words were typed. If one fails, leave it out of the line;
-the main results must still load.
+### 6.5 Speed and logging
 
-**Logging**
-- Recommendation requests send `log=0` and are not written to `search_events`.
-- `type` is stored in the existing `filters` JSON.
-- `explore_clicks.service_id` points at `services`, so only service cards log clicks for now. Click
-  data for other types would need a migration and is out of scope.
+- One cached catalogue per type (120 seconds), searched in memory as today. If another type's catalogue
+  fails, leave its count out. The main results must still load.
+- Recommendation and start-page requests send `log=0` and are not written to `search_events`.
+- The chosen `type` is stored in the existing `filters` JSON.
+- `explore_clicks.service_id` points at `services`, so only service cards log clicks for now. Click data
+  for other types would need a migration and is out of scope.
 
 ## 7. Search engines
 
-- `/explore` and each open tab are indexable, with their own title, description, canonical and
-  breadcrumb. Any address with `q`, `category`, `service` or `page`, and any empty tab, is `noindex`.
-- When a tab opens, add it to the sitemap (`sitemapService.js`), `client/scripts/prerender.mjs`, both
+- `/explore` and each open page are indexable, with their own title, description, canonical and
+  breadcrumb. Any address with a search, filter or `page`, and any empty page, is `noindex`.
+- `/explore` is about discovering everything; `/explore/services` is about booking 1:1 sessions. Their
+  titles and text must differ so they do not compete.
+- When a page opens, add it to the sitemap (`sitemapService.js`), `client/scripts/prerender.mjs`, both
   `pageDates.json` files and `client/public/llms.txt`.
 - Short links never appear in the sitemap.
 - The homepage `SearchAction` points to `/explore?q={search_term_string}`.
@@ -194,43 +297,54 @@ the main results must still load.
 
 Each stage is its own PR into the open release branch.
 
-**Stage 1: merge.** Find design at `/explore`; `/find` and `/search` redirect; the fixes in section 2;
-two-per-host rule; three reserved names. Delete `Search.jsx` and the old Explore page. Keep
-`components/guest/ServiceCard.jsx`, which the presentation deck still uses.
+**Stage 1: start page and Services.** `/explore` start page, `/explore/services` with filters and docking,
+suggestions (hosts and services), old links and redirects for `/find` and `/search`, the fixes in section 2,
+the two-per-host rule and the three reserved names. No tabs yet, because only one page is open. Delete
+`Search.jsx` and the old Explore page. Keep `components/guest/ServiceCard.jsx`, which the presentation
+deck still uses. The navbar search icon goes to `/explore`.
 
-**Stage 2: Hosts, Products, Courses.** API types, tabs, cards, redirects and search-engine entries.
+**Stage 2: Hosts, Products, Courses.** Tabs with counts, choosing the page, the three pages with filters
+and cards, short links and search-engine entries.
 
 **Stage 3: Memberships.** Opens when it passes the mark below.
 
-**Opening mark:** at least **6 real items from 3 hosts**, counted by the rules in section 6. Hosts,
+In stage 1, host suggestions open the host's profile directly.
+
+**Opening mark:** at least **6 real items from 3 hosts**, counted by the rules in section 6.4. Hosts,
 Products and Courses pass today. Memberships does not (2 hosts).
 
-A tab, its address, its short links and its sitemap entry ship in the same PR. No "coming soon" tabs
-and no feature flags: undoing a tab means reverting its PR.
+A page, its tab, short links and sitemap entry ship in the same PR. No "coming soon" tabs and no feature
+flags: undoing a page means reverting its PR.
 
 **Before stage 2 ships, the founder needs to:**
 1. Unpublish the ₹1 payment-test course, product and membership tier.
 2. Check listings that look like placeholders: one course title, and one product published twice.
    Courses has only 7 items, so losing two would drop it below the mark.
 3. Decide which of the 8 hosts should be public. Four have no products or courses, and some look like
-   team or second accounts. Setting `is_indexable` to false hides one from the Hosts tab.
+   team or second accounts. Setting `is_indexable` to false hides one from the Hosts page.
 
 ## 9. Tests
 
 **Server**
-- No `type` gives the same response as today; an unknown type gives 400.
-- Two-per-host: correct first 8, nothing lost or repeated across pages, off when searching.
+- No `type` gives the same response as today; unknown `type` or filter values give 400.
+- `auto`: every row of the table in 6.1, a tie, no match, and a named type with no matches.
+- Each filter alone and combined; counts equal the totals of each page.
+- City and mode words are moved out of the search words, and do not empty Courses or Products.
+- Two-per-host: correct first 8, nothing lost or repeated across pages, off when searching or filtering.
 - Hosts: one entry per host, in order of best service.
 - Paid item hidden when the seller is not ready or the check fails; free item still shown.
-- City words do not empty the Courses tab.
-- `log=0` writes nothing.
-- A failed secondary catalogue does not break the main results.
+- Suggestions: at most 5, nothing hidden leaks in, over the limit returns an empty list, nothing is logged.
+- `log=0` writes nothing. A failed secondary catalogue does not break the main results.
 
 **Client**
-- An unknown profession becomes search words; a known one stays a filter.
-- Switching tabs keeps `q` and `category`.
-- `/find?q=x&utm_source=y` and `/search?q=x` arrive at `/explore` with the query intact.
-- One sync test: every open tab has a route, redirects, a sitemap entry and a prerender entry.
+- A search from the start page lands on the returned page, with city and mode in their filters.
+- Switching tabs keeps and drops the right filters; City returns after visiting Courses.
+- A search on a results page stays there when it has matches.
+- `/find?q=x&utm_source=y`, `/search?q=x` and `/explore?category=a&service=b` arrive with the query intact,
+  and Back works.
+- Docking: appears, opens, closes with Escape, returns focus.
+- Server and client lists of open pages match, and every open page has a route, sitemap entry and prerender
+  entry. Every page with short links has its redirects.
 - Existing Find tests move to Explore.
 
 **By hand:** phone and desktop, keyboard only, and each short link with a `utm_source` tag.
@@ -238,15 +352,19 @@ and no feature flags: undoing a tab means reverting its PR.
 ## 10. How we'll know it worked
 
 Compare 30 days after stage 1 with the 30 days before: typed searches (48) and card clicks (18).
-Do not compare total loads, because the old figure includes automatic requests.
+Do not compare total loads, because the old figure includes automatic requests. After stage 2, also watch
+how often guests switch tabs straight after a search. Often means the page choice is wrong.
 
-## 11. Decisions to confirm
+## 11. Decisions
 
 | Decision | Source |
 |---|---|
+| Find's design, one box on the start page, straight to the fitting page, filters on top, docking bar | Founder, 2026-12-16 |
 | Pages under `/explore`, short links, eight protected words | Founder's route design |
-| Redirects start temporary, then become permanent | Proposed. Differs from the route design, which made them permanent at once. |
-| Hosts, Products and Courses open together in stage 2 | Proposed |
-| Opening mark of 6 items from 3 hosts | Proposed |
+| `/explore/services` and the start page at `/explore` | Shown in the approved mockup |
+| Page-choosing rules, filters per page, what is kept when switching | Shown in the approved mockup |
+| A named type with no matches falls through to the next rule | Proposed. The mockup opens the empty page instead. |
+| Redirects start temporary, then become permanent | Proposed. Differs from the route design. |
+| Stage order, and the opening mark of 6 items from 3 hosts | Proposed |
 | Paid goods hidden until the host can sell | Proposed |
 | Two per host in the first 8 when browsing | Proposed |
