@@ -164,3 +164,15 @@
   .xs-submit:hover { background: var(--action-primary-hover); }
   .xs-chip:hover input:not(:checked) + span { background: var(--bg-blush); }
 }
+
+/* ── Pager: the current page's loop of the thread is drawn, once ── */
+.pager-ink { stroke-dasharray: 1 1.2; animation: pager-ink var(--dur-slow) var(--ease-out); }
+@keyframes pager-ink { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+.pager-loop:focus-visible { outline: none; }
+.pager-loop:focus-visible path { color: var(--fg-brand); }
+
+/* ── Host card ── */
+/* The thread is drawn again, once, when the card is hovered or focused. */
+.xs-thread { stroke: var(--mt-rose); stroke-dasharray: 1 1.1; }
+.group:is(:hover, :focus-visible) .xs-thread { animation: xs-thread var(--dur-thread) var(--ease-out); }
+@keyframes xs-thread { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }

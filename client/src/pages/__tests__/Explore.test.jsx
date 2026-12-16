@@ -245,7 +245,7 @@ describe('the other pages, from the start page', () => {
     for (const name of ['Hosts to meet', 'Courses to start with', 'Ready to download']) {
       expect(await screen.findByRole('region', { name: `${name}, swipe to browse` })).toBeTruthy();
     }
-    expect(screen.getByText('1 service')).toBeTruthy(); // still a host card
+    expect(screen.getByText(/Visit/)).toBeTruthy(); // still a host card
     vi.unstubAllGlobals();
   });
 

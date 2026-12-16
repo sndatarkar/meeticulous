@@ -8,21 +8,20 @@ jest.mock('../../config/supabase', () => require('./helpers').makeSbMock());
 jest.mock('../../lib/exploreTypes', () => ({
   ...jest.requireActual('../../lib/exploreTypes'), OPEN_TYPES: ['services', 'hosts', 'courses', 'products'],
 }));
-jest.mock('../../services/nextAvailable', () => ({ nextFor: jest.fn() }));
+jest.mock('../../services/featureFlags', () => ({ isFeatureEnabled: jest.fn() }));
 jest.mock('../../services/exploreGoods', () => ({ loadCourses: jest.fn(), loadProducts: jest.fn() }));
 
 const request = require('supertest');
 const express = require('express');
 const { supabaseAdmin } = require('../../config/supabase');
 const { loadCourses, loadProducts } = require('../../services/exploreGoods');
-const { nextFor } = require('../../services/nextAvailable');
+const { isFeatureEnabled } = require('../../services/featureFlags');
 const controller = require('../../controllers/exploreController');
 
 const app = express();
 // Handlers without their rate limits, which these many calls would reach.
 app.get('/api/explore', controller.listServices);
 app.get('/api/explore/suggest', controller.getSuggestions);
-app.get('/api/explore/next', controller.getNextAvailable);
 const limited = express();
 limited.get('/', controller.serveStaleOrEmpty);
 const get = (qs) => request(app).get(`/api/explore?${qs}`);
@@ -37,20 +36,20 @@ const good = (type, id, title, over = {}) => ({
   title: title.toLowerCase(), labels: 'advocate', host: 'asha rao', desc: '', ...over,
 });
 
-let servicesAnswer; let insert; let bookings;
+let servicesAnswer; let insert; let programs;
 beforeEach(() => {
   require('../../services/responseCache').clear();
   servicesAnswer = { data: [service('resume', 'Resume review'), service('seo', 'SEO call', { name: 'Bala K', username: 'bala', location: 'Nagpur' })], error: null };
   loadCourses.mockReset().mockResolvedValue([good('courses', 'react', 'React basics'), good('courses', 'cv', 'Resume writing')]);
   loadProducts.mockReset().mockResolvedValue([
     good('products', 'kit', 'Resume kit', { kind: 'template', labels: 'template' }), good('products', 'gst', 'GST notes', { kind: 'pdf', labels: 'pdf' })]);
-  bookings = [];
-  nextFor.mockReset().mockResolvedValue({ date: null });
+  programs = { data: [], error: null };
+  isFeatureEnabled.mockReset().mockResolvedValue(true);
   insert = jest.fn().mockResolvedValue({ error: null });
   supabaseAdmin.from.mockReset().mockImplementation((table) => {
     const c = { insert };
     for (const m of ['select', 'eq', 'not', 'limit', 'gt', 'in']) c[m] = () => c;
-    c.then = (ok, no) => Promise.resolve(table === 'services' ? servicesAnswer : { data: table === 'bookings' ? bookings : [], error: null }).then(ok, no);
+    c.then = (ok, no) => Promise.resolve(table === 'services' ? servicesAnswer : table === 'community_membership_programs' ? programs : { data: [], error: null }).then(ok, no);
     return c;
   });
 });
@@ -64,22 +63,25 @@ test('each type answers with its own items; only services keeps the old name', a
   }
 });
 
-test('a host card: linked accounts as yes or no, and only real bookings', async () => {
+test('a host card: linked accounts as yes or no, and how many of each thing they offer', async () => {
   Object.assign(servicesAnswer.data[0].profiles, { google_id: 'g-SECRET', linkedin_verified_at: null, cover_image: 'cover.jpg' });
-  bookings = [{ host_id: 'h1', razorpay_payment_id: 'pay_1' }, { host_id: 'h1', razorpay_payment_id: null },
-    { host_id: 'h1', razorpay_payment_id: 'pay_demo_9' }, { host_id: 'h1', guest_email: 'x@demo.meeticulous.test' }];
+  programs.data = [{ host_id: 'h1', tiers: [{ status: 'live' }, { status: 'live' }, { status: 'draft' }] }];
   const { body } = await get('type=hosts&q=asha');
-  expect(body.items[0]).toMatchObject({ hostUsername: 'asha', google: true, linkedin: false, cover: 'cover.jpg', bookings: 2 });
-  expect(JSON.stringify(body)).not.toMatch(/SECRET|hostId|hostFacts|demo/);
+  expect(body.items[0]).toMatchObject({ hostUsername: 'asha', google: true, linkedin: false, cover: 'cover.jpg',
+    serviceCount: 1, courseCount: 2, productCount: 2, membershipCount: 2 });
+  expect(JSON.stringify(body)).not.toMatch(/SECRET|hostFacts/);
 });
 
-test('next day: only for hosts Explore lists, and only when there is one', async () => {
-  servicesAnswer.data[1].host_id = 'h2';
-  nextFor.mockImplementation(async (id) => (id === 'h1' ? { date: '2026-12-19', timezone: 'Asia/Kolkata' } : { date: null }));
-  const { body } = await request(app).get('/api/explore/next?hosts=asha,bala,stranger,asha');
-  expect(body).toEqual({ next: { asha: { date: '2026-12-19', timezone: 'Asia/Kolkata' } } });
-  expect(nextFor.mock.calls.map(([id]) => id)).toEqual(['h1', 'h2']);
-  expect((await request(app).get('/api/explore/next')).body).toEqual({ next: {} });
+test('memberships: none while the feature is off, unknown when they cannot be read', async () => {
+  programs.data = [{ host_id: 'h1', tiers: [{ status: 'live' }] }];
+  isFeatureEnabled.mockResolvedValue(false);
+  expect((await get('type=hosts&q=asha')).body.items[0].membershipCount).toBe(0);
+  require('../../services/responseCache').clear();
+  isFeatureEnabled.mockResolvedValue(true);
+  programs = { data: null, error: { message: 'down' } };
+  const quiet = jest.spyOn(console, 'error').mockImplementation(() => {});
+  expect((await get('type=hosts&q=asha')).body.items[0].membershipCount).toBeNull();
+  quiet.mockRestore();
 });
 
 test('counts equal the total of each page for the same search and filters', async () => {
