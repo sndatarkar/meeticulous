@@ -25,6 +25,7 @@ function parseWebhookUrl(raw) {
   if (isIp ? isPrivateOrReservedIp(host) : (!host.includes('.') || /\.(localhost|local|internal|localdomain|home|lan)$/.test(host))) {
     return { ok: false, message: 'Use a public website link, not one on a private network' };
   }
+  if (u.href.length > MAX_URL_LENGTH) return { ok: false, message: 'That link is too long' }; // after percent-encoding
   return { ok: true, url: u.href };
 }
 
@@ -33,6 +34,10 @@ function parseWebhookUrl(raw) {
  * response is destroyed unread so a slow body cannot hold the caller.
  */
 async function postJson(url, body, headers, { timeoutMs = 10000 } = {}) {
+  // The saved URL is re-checked at send time: rules can tighten after a host saved it.
+  const parsed = parseWebhookUrl(url);
+  if (!parsed.ok) return { ok: false, statusCode: null, error: 'blocked_address' };
+  url = parsed.url;
   const ctrl = new AbortController();
   let timer;
   const timedOut = new Promise((resolve) => {
