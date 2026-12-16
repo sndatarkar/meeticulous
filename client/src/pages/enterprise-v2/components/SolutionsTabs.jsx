@@ -8,6 +8,7 @@ import {
   Puzzle,
   ShieldCheck,
   Check,
+  Clock,
 } from 'lucide-react'
 import { DEFAULT_THEME_COLOR } from '../../../utils/themeUtils';
 
@@ -57,6 +58,8 @@ softColor: '#FDE7F8',
   },
 ]
 
+// A feature is a string, or { text, planned: true } when it has no working
+// backend yet. Drop the flag only in the PR that ships it.
 const tabContent = {
   scheduling: {
     title: 'Scheduling',
@@ -93,11 +96,11 @@ const tabContent = {
       'Manage online and offline payments, invoicing, deposits, and subscriptions.',
     features: [
       'Razorpay integration',
-      'Stripe and Cashfree support',
       'GST-compliant invoicing',
       'Offline payment recording',
       'Subscriptions and recurring billing',
       'Advance, deposit, and split payments',
+      { text: 'Stripe and Cashfree support', planned: true },
     ],
   },
 
@@ -107,11 +110,12 @@ const tabContent = {
       'Connect Meeticulous with the tools your organization already uses.',
     features: [
       'Google Calendar synchronization',
-      'Microsoft Outlook integration',
-      'Zoom and Google Meet links',
-      'WhatsApp Business API',
-      'REST API and webhook access',
-      'ERP and CRM connectors',
+      'Google Meet links',
+      { text: 'Microsoft Outlook integration', planned: true },
+      { text: 'Zoom links', planned: true },
+      { text: 'WhatsApp Business API', planned: true },
+      { text: 'REST API and webhook access', planned: true },
+      { text: 'ERP and CRM connectors', planned: true },
     ],
   },
 
@@ -137,9 +141,9 @@ const tabContent = {
       'White-label booking pages',
       'Custom domain and brand styling',
       'Multi-language booking experience',
-      'Email and WhatsApp notifications',
-      'SMS appointment reminders',
+      'Email notifications',
       'Invoices, receipts, and customer portal',
+      { text: 'WhatsApp and SMS reminders', planned: true },
     ],
   },
 }
@@ -234,21 +238,32 @@ const ActiveIcon = activeItem.icon
             </div>
 
             <div className="solutionsTabs__features">
-              {content.features.map((feature, index) => (
+              {content.features.map((feature, index) => {
+                const { text, planned } = feature.text ? feature : { text: feature }
+                const Icon = planned ? Clock : Check
+
+                return (
                 <motion.div
-                  key={feature}
+                  key={text}
                   className="solutionsFeature"
                   initial={{ opacity: 0, y: 8 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: index * 0.04 }}
                 >
                   <span className="solutionsFeature__check">
-                    <Check size={14} strokeWidth={2.4} />
+                    <Icon size={14} strokeWidth={2.4} />
                   </span>
 
-                  <span>{feature}</span>
+                  <span>{text}</span>
+
+                  {planned && (
+                    <span className="mt-badge mt-badge--s mt-badge--brand">
+                      Planned
+                    </span>
+                  )}
                 </motion.div>
-              ))}
+                )
+              })}
             </div>
           </motion.div>
         </AnimatePresence>

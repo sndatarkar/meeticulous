@@ -15,11 +15,11 @@ export const faqs = [
   },
   {
     q: 'Can we use our own WhatsApp Business API?',
-    a: 'Yes. You can connect your own WhatsApp Business API sender for confirmations, reminders, and updates.',
+    a: 'Not yet. Connecting your own WhatsApp Business API sender is planned. Confirmations, reminders, and updates go out by email today.',
   },
   {
     q: 'Can we use our own Razorpay account?',
-    a: 'Yes. Connect your own Razorpay, Stripe, or Cashfree account so payments settle directly to you.',
+    a: 'Not yet. Customers pay through the Meeticulous Razorpay checkout and we pay out to your bank account. Connecting your own Razorpay, Stripe, or Cashfree account is planned.',
   },
   {
     q: 'Can staff have different permissions?',
@@ -31,7 +31,7 @@ export const faqs = [
   },
   {
     q: 'Can you build custom integrations?',
-    a: 'Yes. We build integrations with your ERP, CRM, and internal systems using REST APIs and webhooks.',
+    a: 'Yes, as scoped custom work. Tell us which systems you use and we will scope it with you. Ready-made ERP and CRM connectors, a REST API, and webhooks are planned, not available today.',
   },
   {
     q: 'Do you offer SLAs?',
@@ -43,11 +43,11 @@ export const faqs = [
   },
   {
     q: 'Do you provide API documentation?',
-    a: 'Yes. REST API documentation and webhook references are provided for your integration work.',
+    a: 'Not yet. A public REST API and webhooks are planned, and documentation will be published with them.',
   },
   {
     q: 'Can we integrate our ERP?',
-    a: 'Yes. ERP integration is scoped and built during implementation.',
+    a: 'There is no ready-made ERP connector today; it is planned. We can scope an ERP integration with you as custom work.',
   },
   {
     q: 'Does it support multiple languages?',
@@ -67,7 +67,7 @@ export const faqs = [
   },
   {
     q: 'How are reminders sent?',
-    a: 'Reminders are automated over email, WhatsApp, and SMS to reduce no-shows.',
+    a: 'Reminders are automated over email to reduce no-shows. WhatsApp and SMS reminders are planned.',
   },
   {
     q: 'Is our data secure?',
