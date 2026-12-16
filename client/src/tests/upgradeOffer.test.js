@@ -1,0 +1,50 @@
+// The upgrade page must quote what checkout charges and only sell what Starter lacks.
+import { describe, it, expect } from 'vitest';
+import { BENEFITS, PLAN_DIFFERENCES, breakEven, chargeFor, offerFor } from '../pages/upgrade/offerModel';
+
+const PRO = { slug: 'premium', monthly_price: 168.64, annual_price: 1016.1 };
+
+describe('chargeFor', () => {
+  it('yearly Pro is the founding price while spots are open, the standard price after', () => {
+    expect(chargeFor(PRO, 'annual', true)).toBe(899);
+    expect(chargeFor(PRO, 'annual', false)).toBe(1199);
+  });
+  it('monthly is the same either way', () => {
+    expect(chargeFor(PRO, 'monthly', true)).toBe(199);
+    expect(chargeFor(PRO, 'monthly', false)).toBe(199);
+  });
+  it('founding never applies to another plan', () => {
+    expect(chargeFor({ ...PRO, slug: 'creator' }, 'annual', true)).toBe(1199);
+  });
+});
+
+it('breakEven rounds up, so the claim is never optimistic', () => {
+  expect(breakEven(899, 'annual')).toBe(833);
+  expect(breakEven(1199, 'annual')).toBe(1111);
+  expect(breakEven(199, 'monthly')).toBe(2212);
+});
+
+describe('offerFor', () => {
+  it.each([
+    ['social', 'social'], ['theme', 'theme'], ['crm_cap', 'clients'], ['booking_caps', 'caps'],
+    ['category', 'categories'], ['insights_demand', 'insights'], ['intel-moves', 'insights'],
+    ['commission', 'commission'], ['direct', 'commission'], [undefined, 'commission'],
+    ['constructor', 'commission'],
+  ])('?src=%s leads with %s', (src, lead) => {
+    const o = offerFor(src);
+    expect(o.lead).toBe(lead);
+    expect(o.headline).toBeTruthy();
+    const keys = o.benefits.map((b) => b.key);
+    expect(keys).toHaveLength(3);
+    expect(keys).not.toContain(lead); // the headline already says it
+    expect(lead === 'commission' || keys[0] === 'commission').toBe(true);
+  });
+});
+
+it('only sells real differences', () => {
+  const labels = PLAN_DIFFERENCES.map((r) => r.label);
+  expect(labels).toContain('Social links');
+  expect(labels).not.toContain('24-hour and 1-hour reminders');
+  expect(labels.some((l) => /price/i.test(l))).toBe(false);
+  expect(Object.values(BENEFITS).some((b) => /1-hour/i.test(b))).toBe(false);
+});
