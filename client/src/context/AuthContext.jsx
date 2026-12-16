@@ -195,8 +195,10 @@ export const AuthProvider = ({ children }) => {
 
   // Phone OTP login. The server returns a fully serialized profile WITH session
   // tokens, so we can persist it directly (no /me round-trip needed).
-  const loginWithOtp = async (phone, otp) => {
-    const { data } = await apiVerifyOtpLogin({ phone, otp });
+  const loginWithOtp = (phone, otp) => verifyLogin({ phone, otp });
+  const loginWithCourseEmail = (email, otp, name) => verifyLogin({ email, otp, name, purpose: 'course_email' });
+  const verifyLogin = async (credentials) => {
+    const { data } = await apiVerifyOtpLogin(credentials);
     localStorage.setItem('user', JSON.stringify(data));
     setUser(data);
     return data;
@@ -367,7 +369,7 @@ export const AuthProvider = ({ children }) => {
     <AuthContext.Provider value={{
       user, loading, login, loginUnified,
       mode, setMode,
-      loginWithPhone, loginWithOtp, setPassword,
+      loginWithPhone, loginWithOtp, loginWithCourseEmail, setPassword,
       registerAsUser,
       connectGoogleCalendar,
       startVendorGoogleAuth, startLinkedinHostAuth, connectLinkedin, adoptSession,
