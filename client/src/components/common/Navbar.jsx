@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { createPortal } from 'react-dom';
+import './exploreNavbarLogo.css';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import useAppearance from '../../hooks/useAppearance';
@@ -210,10 +211,12 @@ const CommunitySuffix = () => {
 
 // ── Photo avatar (host) — real profile photo with initials fallback ──────────
 // Literal size classes (never interpolated) so Tailwind's JIT emits them.
-const PhotoAvatar = ({ user, className = 'h-11 w-11' }) =>
-  user?.profile_image ? (
+const PhotoAvatar = ({ user, className = 'h-11 w-11' }) => {
+  const [failedPhoto, setFailedPhoto] = useState(null);
+  return user?.profile_image && failedPhoto !== user.profile_image ? (
     <img
       src={user.profile_image}
+      onError={() => setFailedPhoto(user.profile_image)}
       alt={user?.name || 'Profile'}
       className={`${className} rounded-full object-cover flex-shrink-0`}
     />
@@ -225,6 +228,7 @@ const PhotoAvatar = ({ user, className = 'h-11 w-11' }) =>
       {user?.name ? user.name[0].toUpperCase() : 'U'}
     </span>
   );
+};
 
 // ── Brand avatar (guest) — always the brand mark, never initials/photo ───────
 // Guests have no profile image; the spec calls for the brand mark every time.
@@ -532,6 +536,15 @@ const Navbar = ({ compact = false }) => {
   const appearance = useAppearance();
   const location = useLocation();
   const onCommunity = location.pathname.startsWith('/community');
+  const onFind = location.pathname.replace(/\/+$/, '') === '/find';
+  const [findScrolled, setFindScrolled] = useState(false);
+  useEffect(() => {
+    if (!onFind) return undefined;
+    const updateShadow = () => setFindScrolled(window.scrollY > 0);
+    updateShadow();
+    window.addEventListener('scroll', updateShadow, { passive: true });
+    return () => window.removeEventListener('scroll', updateShadow);
+  }, [onFind]);
   const compactNavbar = compact || /^\/[^/]+\/products?\/[^/]+(?:\/checkout)?\/*$/i.test(location.pathname);
 
   const [menuOpen,    setMenuOpen]    = useState(false);
@@ -666,13 +679,16 @@ const Navbar = ({ compact = false }) => {
       Skip to content
     </a>
     <nav
-      className="bg-white/95 backdrop-blur-sm border-b border-gray-200/80 shadow-[0_1px_8px_rgba(0,0,0,0.05)]"
+      className={`bg-white/95 backdrop-blur-sm border-b border-gray-200/80 xl:[&:has(#explore-navbar-filter:not(:empty))_.navbar-center-links]:invisible ${onFind ? 'pb-0.5 pt-px md:border-transparent md:bg-[var(--bg-surface)] motion-safe:transition-shadow' : 'shadow-[0_1px_8px_rgba(0,0,0,0.05)]'} ${onFind && findScrolled ? '[box-shadow:var(--shadow-md)] max-xl:[&:has(#explore-navbar-filter:not(:empty))]:shadow-none' : ''}`}
       aria-label="Main navigation"
     >
-      <div className="mx-auto max-w-7xl px-5 sm:px-8">
+      <div className={`mx-auto max-w-7xl ${onFind ? 'px-8 sm:px-12 md:max-w-none' : 'px-5 sm:px-8'}`}>
         {/* ── Desktop bar — matches the hero container (max-w-7xl) so the logo
             lines up with the hero heading's left edge. ───────────────────────── */}
-        <div className="flex items-stretch h-14">
+        <div
+          className={`flex items-stretch ${onFind && findScrolled ? 'h-16' : 'h-14'} ${onFind ? 'pt-2 motion-safe:transition-[height] motion-safe:duration-200' : ''}`}
+          data-navbar-main-row
+        >
 
           {/* Logo */}
           <Link
@@ -680,13 +696,23 @@ const Navbar = ({ compact = false }) => {
             className="flex items-center gap-2 shrink-0 pr-4 hover:no-underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 rounded"
             aria-label="Meeticulous — home"
           >
-            <NavbarLogo appearance={appearance} />
+            {onFind ? (
+              <svg className="explore-nav-ee" viewBox="-3.4 3.1 161.2 100.9" aria-hidden="true"
+                fill="none" strokeWidth="19" strokeLinecap="round" strokeLinejoin="round">
+                <defs>
+                  <path id="explore-nav-ee-path" pathLength="1" transform="translate(-4.8 0) skewX(5)"
+                    d="M14 63 C30 62 55 56 62 44 C68 30 55 18 42 22 C25 27 18 50 22 68 C26 86 50 92 72 78 C90 66 110 58 122 46 C130 34 118 18 104 22 C88 27 80 50 84 68 C88 86 112 92 138 74" />
+                </defs>
+                <use href="#explore-nav-ee-path" className="explore-nav-ee__base" />
+                <use href="#explore-nav-ee-path" className="explore-nav-ee__trace" />
+              </svg>
+            ) : <NavbarLogo appearance={appearance} />}
             {onCommunity && <CommunitySuffix />}
           </Link>
 
           {/* Center nav (desktop only) */}
-          <div className="hidden md:flex items-stretch flex-1 justify-start">
-            {compactNavbar ? null : showPublicNav ? <PublicCenterNav /> : navItems.map((item) => {
+          <div className="navbar-center-links hidden md:flex items-stretch flex-1 justify-start">
+            {compactNavbar || onFind ? null : showPublicNav ? <PublicCenterNav /> : navItems.map((item) => {
               const active = isActive(item);
               const Icon   = item.icon;
               return (
@@ -734,8 +760,19 @@ const Navbar = ({ compact = false }) => {
             })}
           </div>
 
+          {onFind && <div id="explore-navbar-filter-trigger" className="ml-auto self-center empty:hidden sm:hidden" />}
+
+          {onFind && !user && (
+            <Link
+              to="/login"
+              className="ml-auto hidden h-[var(--control-m)] shrink-0 place-items-center self-center rounded-full border-2 border-[var(--border-brand)] bg-[var(--bg-surface)] px-[var(--space-4)] text-[length:var(--text-body-s)] font-semibold text-[var(--fg-brand)] transition-colors hover:bg-[var(--bg-blush)] hover:no-underline sm:grid md:h-[var(--space-9)]"
+            >
+              Login
+            </Link>
+          )}
+
           {/* Right actions */}
-          <div className="flex items-center gap-1 ml-auto">
+          {!onFind && <div className="flex items-center gap-1 ml-auto">
 
             {/* Search — always-on creator discovery entry point → /search */}
             <Link
@@ -942,14 +979,19 @@ const Navbar = ({ compact = false }) => {
             >
               {menuOpen ? <X size={20} /> : <Menu size={20} />}
             </button>}
-          </div>
+          </div>}
         </div>
+
+        {onFind && (
+          <div id="explore-navbar-filter"
+            className="absolute inset-x-0 top-full border-b border-[var(--border-1)] bg-[var(--bg-surface)] px-[var(--space-4)] py-[var(--space-4)] empty:hidden sm:px-[var(--space-3)] md:px-[var(--space-5)] [box-shadow:var(--shadow-md)] xl:shadow-none xl:left-1/2 xl:right-auto xl:top-[calc(50%+0.5px)] xl:w-full xl:max-w-3xl xl:-translate-x-1/2 xl:-translate-y-1/2 xl:border-0 xl:bg-transparent xl:p-0" />
+        )}
 
         {/* ── Mobile drawer + backdrop ───────────────────────────────────────── */}
         {/* Portaled to <body>: the nav's backdrop-blur makes it a containing block
             for fixed descendants, which would otherwise clamp the drawer to the
             56px bar height. Portaling resolves `fixed` against the viewport. */}
-        {!compactNavbar && menuOpen && createPortal(
+        {!compactNavbar && !onFind && menuOpen && createPortal(
           <>
             {/* Backdrop: dims + blocks the page behind the drawer (below the bar) */}
             <div
