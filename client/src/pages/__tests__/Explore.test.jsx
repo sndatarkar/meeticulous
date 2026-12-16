@@ -1,35 +1,151 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, fireEvent } from '@testing-library/react';
-import { MemoryRouter } from 'react-router-dom';
+import { render, screen, fireEvent, within } from '@testing-library/react';
+import { MemoryRouter, Routes, Route, useLocation, useNavigate } from 'react-router-dom';
 import Explore from '../Explore';
-import { getExploreServices, getExploreCategories } from '../../services/api';
+import { ExploreCardCarousel } from '../../components/guest/ExploreRecommendations';
+import { getExploreServices, getGuestBookings } from '../../services/api';
+import { useAuth } from '../../context/AuthContext';
 
-vi.mock('../../services/api', () => ({ getExploreServices: vi.fn(), getExploreCategories: vi.fn(), logExploreClick: vi.fn() }));
+vi.mock('../../services/api', () => ({
+  getExploreServices: vi.fn(), getGuestBookings: vi.fn(), logExploreClick: vi.fn(),
+  getExploreSuggestions: vi.fn().mockResolvedValue({ data: { suggestions: [] } }),
+}));
+vi.mock('../../context/AuthContext', () => ({ useAuth: vi.fn() }));
+const seo = vi.fn();
+vi.mock('../../components/common/Seo', () => ({ default: props => { seo(props); return null; } }));
+
+const Where = () => {
+  const location = useLocation();
+  const navigate = useNavigate();
+  return <><span data-testid="where">{location.pathname + location.search}</span><button onClick={() => navigate(-1)}>Back</button></>;
+};
+const open = path => render(
+  <MemoryRouter initialEntries={['/pricing', path]} initialIndex={1}>
+    <Where />
+    <Routes>
+      <Route path="/pricing" element={<p>Pricing page</p>} />
+      <Route path="/explore" element={<Explore />} />
+      <Route path="/explore/services" element={<p>Results page</p>} />
+    </Routes>
+  </MemoryRouter>,
+);
+const where = () => screen.getByTestId('where').textContent;
+const cards = (count, name = 'Pick') => Array.from({ length: count }, (_, i) => ({ id: `${name}-${i}`, title: `${name} ${i}`, price: 500 }));
+const reply = services => ({ data: { services, meta: { total: services.length, totalPages: 1, page: 1 } } });
 
 beforeEach(() => {
-  vi.resetAllMocks();
-  getExploreCategories.mockResolvedValue({ data: { categories: [] } });
+  vi.clearAllMocks();
+  sessionStorage.clear();
+  useAuth.mockReturnValue({});
+  getExploreServices.mockResolvedValue(reply(cards(8)));
 });
 
-describe('Explore search failures', () => {
-  it('distinguishes a failed request from no matches and retries the same search', async () => {
-    getExploreServices.mockRejectedValueOnce(new Error('Network Error')).mockResolvedValueOnce({ data: {
-      services: [{ id: 'code', title: 'Code review', hostName: 'Sample developer', hostUsername: 'sample', slug: 'code-review', price: 0 }],
-      meta: { total: 1, totalPages: 1, page: 1 },
-    } });
-    render(<MemoryRouter initialEntries={['/explore?q=coding']}><Explore /></MemoryRouter>);
-    expect(await screen.findByRole('alert')).toBeTruthy();
-    expect(screen.queryByText('No services found')).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
-    expect(await screen.findByText('Code review')).toBeTruthy();
-    expect(getExploreServices).toHaveBeenLastCalledWith(expect.objectContaining({ q: 'coding' }), expect.anything());
-    expect(screen.queryByRole('alert')).toBeNull();
+describe('<Explore> start page', () => {
+  it('searching opens the results page, and Back returns here', async () => {
+    open('/explore?utm_source=ig');
+    const box = screen.getByRole('combobox', { name: 'What are you looking for?' });
+    fireEvent.change(box, { target: { value: 'yoga in Nagpur' } });
+    fireEvent.submit(box.closest('form'));
+    expect(where()).toBe('/explore/services?q=yoga+in+Nagpur&utm_source=ig');
+    fireEvent.click(screen.getByText('Back'));
+    expect(where()).toBe('/explore?utm_source=ig');
+    expect(await screen.findByRole('heading', { name: 'Popular picks' })).toBeTruthy();
   });
 
-  it('shows no matches only after a successful empty response', async () => {
-    getExploreServices.mockResolvedValue({ data: { services: [], meta: { total: 0, totalPages: 0, page: 1 } } });
-    render(<MemoryRouter initialEntries={['/explore?q=coding']}><Explore /></MemoryRouter>);
-    expect(await screen.findByText('No services found')).toBeTruthy();
-    expect(screen.queryByRole('alert')).toBeNull();
+  it.each([
+    ['/explore?q=yoga&utm_source=ig', '/explore/services?q=yoga&utm_source=ig'],
+    ['/explore?category=advocate&service=legal', '/explore/services?category=advocate&service=legal'],
+    ['/explore?page=2', '/explore/services?page=2'],
+  ])('old link %s opens %s, and Back leaves Explore', (from, to) => {
+    open(from);
+    expect(where()).toBe(to);
+    fireEvent.click(screen.getByText('Back'));
+    expect(screen.getByText('Pricing page')).toBeTruthy();
+  });
+
+  it('shows eight popular picks, then rows from the last search and last booking', async () => {
+    useAuth.mockReturnValue({ user: { id: 'guest-1' } });
+    sessionStorage.setItem('meeticulous:explore-search:guest-1', JSON.stringify({ q: 'design' }));
+    getGuestBookings.mockResolvedValue({ data: [
+      { service_id: 'past', status: 'completed', created_at: '2026-12-01', services: { title: 'Yoga' } },
+      { service_id: 'recent', status: 'confirmed', created_at: '2026-12-02', services: { title: 'Career coaching' } },
+      { service_id: 'cancelled', status: 'cancelled', created_at: '2026-12-03', services: { title: 'Legal guidance' } },
+    ] });
+    getExploreServices.mockImplementation(({ q, page }) => Promise.resolve(reply(
+      q === 'design' ? [{ id: 'design', title: 'Portfolio review' }]
+        : q === 'Career coaching' ? [{ id: 'recent', title: 'Career coaching' }, { id: 'related', title: 'Interview practice' }]
+          : page === 2 ? [{ id: 'discover', title: 'Photography' }]
+            : cards(8),
+    )));
+    open('/explore');
+    const searchRow = await screen.findByRole('region', { name: 'Based on your last search' });
+    const bookingRow = await screen.findByRole('region', { name: 'Based on your last booked service' });
+    expect(within(searchRow).getByText('Portfolio review')).toBeTruthy();
+    expect(within(bookingRow).getByText('Interview practice')).toBeTruthy();
+    expect(within(bookingRow).queryByText('Career coaching')).toBeNull();
+    expect(screen.getAllByRole('heading', { level: 3 })[7].textContent).toBe('Pick 7');
+    expect(within(await screen.findByRole('region', { name: 'More to explore' })).getByText('Photography')).toBeTruthy();
+    expect(screen.queryByText('Trending services')).toBeNull();
+    for (const [params] of getExploreServices.mock.calls) expect(params.log).toBe(0);
+  });
+
+  it('offers a retry when the picks fail, and search still works', async () => {
+    getExploreServices.mockRejectedValueOnce(new Error('offline'));
+    open('/explore');
+    fireEvent.click(await screen.findByRole('button', { name: 'Try again' }));
+    expect(await screen.findByText('Pick 0')).toBeTruthy();
+    expect(screen.getByRole('combobox', { name: 'What are you looking for?' })).toBeTruthy();
+  });
+
+  it('offers the same retry when the API is rate-limited, and stays indexable', async () => {
+    getExploreServices.mockResolvedValueOnce({ data: { services: [], meta: { rateLimited: true } } });
+    open('/explore');
+    expect(await screen.findByRole('button', { name: 'Try again' })).toBeTruthy();
+    expect(seo.mock.calls.at(-1)[0].robots).toBeUndefined();
+  });
+
+  it('links to all services and to hosting', async () => {
+    open('/explore');
+    await screen.findByText('Pick 0');
+    expect(screen.getByRole('link', { name: 'See all services' })).toHaveAttribute('href', '/explore/services');
+    expect(screen.getByRole('link', { name: /Become a host/ })).toHaveAttribute('href', '/become-a-host');
+  });
+
+  it('is indexable unless there is nothing to book', async () => {
+    const { unmount } = open('/explore');
+    await screen.findByText('Pick 0');
+    expect(seo.mock.calls.at(-1)[0].robots).toBeUndefined();
+    unmount();
+    getExploreServices.mockResolvedValue(reply([]));
+    open('/explore');
+    await vi.waitFor(() => expect(seo.mock.calls.at(-1)[0].robots).toBe('noindex, follow'));
+  });
+});
+
+describe('card carousel', () => {
+  const items = Array.from({ length: 8 }, (_, index) => ({ id: `item-${index}`, title: `Service ${index + 1}` }));
+  const setup = mobile => {
+    render(<MemoryRouter><ExploreCardCarousel title="Recommended services" items={items} offset={0} mobile={mobile} /></MemoryRouter>);
+    const row = screen.getByRole('region', { name: 'Recommended services' });
+    return {
+      titles: () => within(row).getAllByRole('heading', { level: 3 }).map(card => card.textContent),
+      next: () => fireEvent.click(within(row).getByRole('button', { name: /Next cards/ })),
+    };
+  };
+
+  it('advances by three cards on desktop and keeps one card in view', () => {
+    const { titles, next } = setup(false);
+    expect(titles()).toEqual(['Service 1', 'Service 2', 'Service 3', 'Service 4']);
+    next();
+    expect(titles()).toEqual(['Service 4', 'Service 5', 'Service 6', 'Service 7']);
+    next();
+    expect(titles()).toEqual(['Service 5', 'Service 6', 'Service 7', 'Service 8']);
+  });
+
+  it('shows one card per slide on phones', () => {
+    const { titles, next } = setup(true);
+    expect(titles()).toEqual(['Service 1']);
+    next();
+    expect(titles()).toEqual(['Service 2']);
   });
 });

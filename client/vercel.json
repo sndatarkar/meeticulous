@@ -46,6 +46,16 @@
       "statusCode": 301
     },
     {
+      "source": "/find",
+      "destination": "/explore",
+      "statusCode": 302
+    },
+    {
+      "source": "/search",
+      "destination": "/explore",
+      "statusCode": 302
+    },
+    {
       "source": "/my-bookings",
       "destination": "/user/my-bookings",
       "statusCode": 301

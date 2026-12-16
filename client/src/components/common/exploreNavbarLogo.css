@@ -1,4 +1,4 @@
-/* /find navbar: the ee redraws once on hover or focus, in its own colour.
+/* Explore navbar: the ee redraws once on hover or focus, in its own colour.
    BRAND_RULES: never recolour the logo or add effects. */
 .explore-nav-ee {
   display: block;
