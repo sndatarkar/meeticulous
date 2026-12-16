@@ -19,7 +19,7 @@ export default function FilterMenu({ id, field, open, instant, anchor, active, s
   useLayoutEffect(() => {
     const trigger = anchor();
     if (open && trigger) {
-      const x = Math.max(0, Math.min(trigger.offsetLeft, trigger.offsetParent.clientWidth - WIDTH));
+      const x = Math.max(0, Math.min(trigger.offsetLeft, trigger.parentElement.clientWidth - WIDTH));
       setPlace({ x, origin: trigger.offsetLeft - x + trigger.offsetWidth / 2, height: listRef.current?.scrollHeight || 0 });
       setGliding(wasOpen.current);
     }
