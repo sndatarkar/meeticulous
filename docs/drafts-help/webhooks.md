@@ -22,7 +22,7 @@ Webhooks send each new booking to a tool you already use, such as a spreadsheet,
 5. Click **Save**. You will see a signing secret once. Copy it and keep it safe. You only need it if someone builds a custom tool for you.
 6. Click **Send test**. Your tool receives a sample booking from "Test Guest". Check that it arrived.
 
-You can add up to 3 webhooks. Use **Edit** to change one and **Delete** to remove it. **New signing secret** replaces the secret if you think it leaked.
+You can add up to 3 webhooks. Use **Edit** to change one and **Delete** to remove it. To replace the secret if you think it leaked, open **Edit** and click **New signing secret**. The old one stops working at once.
 
 ### Make, Pabbly Connect and Zapier
 
@@ -45,7 +45,7 @@ Each one carries:
 - the meeting link, for online sessions
 - who cancelled, for a cancellation
 
-We never send our fees, taxes, payout figures, payment IDs or the guest's notes.
+We do not send a breakdown of our fees, taxes or payouts, payment IDs, or the guest's notes. The amount is the total the guest paid.
 
 An unpaid booking that is still waiting for payment sends nothing. It is sent once the payment arrives.
 
@@ -55,17 +55,19 @@ We try again if your tool is down or does not answer. We try six times over abou
 
 If nothing has worked for 3 days, we pause that webhook and send you an email and a notice in the app. Fix your tool, then click **Resume** in Settings.
 
-Bookings made while a webhook is paused are not sent later. Add them to your tool by hand if you need them.
+Anything that happens while a webhook is paused is not sent later. The same goes for anything still waiting to be sent again when it is paused. Add those to your tool by hand if you need them.
 
 ## Recent deliveries
 
-Under **Recent** you see the latest events with a status: **Sending**, **Retrying**, **Delivered** or **Failed**. Use **Show all** to see more. We keep this list for 30 days.
+**Recent** shows your last 20 events, each with a status: **Sending**, **Retrying**, **Delivered** or **Failed**. Use **Show all** to see them all. We delete delivery records after 30 days.
 
 ## Your duty to guests
 
 Each event holds a guest's name, email and phone. You are sending that to a tool you chose, so you are responsible for how it is used. Only connect tools you trust, keep access to them limited, and use the details only to serve the booking. Our [privacy policy](/privacy) tells guests this.
 
 ## For developers
+
+The address must use `https` on the standard port, with no username or password in it, and must be a public address (not localhost or a private network).
 
 Meeticulous sends an HTTPS `POST` with a JSON body. Reply with any `2xx` status within 10 seconds. Redirects are not followed and count as a failure.
 
@@ -106,7 +108,7 @@ A retry sends the same body and the same `id`. Store the `id` and ignore one you
 
 - `Meeticulous-Event`: the event type.
 - `Meeticulous-Delivery`: the same value as `id`.
-- `Meeticulous-Signature`: `t=<unix seconds>,v1=<hex>`. The hex value is an HMAC-SHA256 of `<t>.<raw body>`, made with your signing secret (it starts with `whsec_`).
+- `Meeticulous-Signature`: `t=<unix seconds>,v1=<hex>`. The hex value is an HMAC-SHA256 of `<t>.<raw body>`, made with your signing secret. Use the whole secret as the key, including the `whsec_` part.
 
 ### Check the signature (Node)
 
