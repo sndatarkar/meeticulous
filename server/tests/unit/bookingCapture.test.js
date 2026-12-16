@@ -37,6 +37,15 @@ const chainOf = (result) => {
   return c;
 };
 
+// The finaliser reads the booking row first, then updates it. `read` is the
+// booking-time snapshot in the DB; returns the update chain for assertions.
+const mockBooking = (read, updateResult) => {
+  const updateChain = chainOf(updateResult);
+  updateChain.single = jest.fn(() => Promise.resolve(read));
+  supabaseAdmin.from.mockReturnValue(updateChain);
+  return updateChain;
+};
+
 // v4 marketplace snapshot: free-plan host, ₹1000, 5% GST-inclusive commission.
 const PRICING = {
   service_price: 1000, commission_applied: 50, commission_gst: 7.63, commission_taxable: 42.37,
@@ -44,14 +53,13 @@ const PRICING = {
   platform_fee_amount: 10, platform_fee_gst: 1.8, customer_total: 1011.8, host_id: 'h1',
 };
 
-beforeEach(() => jest.clearAllMocks());
+beforeEach(() => { jest.clearAllMocks(); supabaseAdmin.from.mockReset(); });
 
 test('finalises payout with the real fee subtracted + posts the ledger', async () => {
-  const chain = chainOf({ data: [{ id: 'b1', host_id: 'h1', services: { title: 'X' } }], error: null });
-  supabaseAdmin.from.mockReturnValue(chain);
+  const chain = mockBooking({ data: PRICING, error: null }, { data: [{ id: 'b1', host_id: 'h1', services: { title: 'X' } }], error: null });
 
   const r = await finalizeBookingCapture({
-    bookingId: 'b1', paymentId: 'pay_1', feePaise: 2360, taxPaise: 360, pricing: PRICING,
+    bookingId: 'b1', paymentId: 'pay_1', feePaise: 2360, taxPaise: 360,
   });
 
   // fee 2360p = ₹23.60 (incl ₹3.60 tax) → excl-tax ₹20.00
@@ -74,10 +82,9 @@ test('finalises payout with the real fee subtracted + posts the ledger', async (
 });
 
 test('no fee available → payout finalises without subtracting a fee (fee=0)', async () => {
-  const chain = chainOf({ data: [{ id: 'b1' }], error: null });
-  supabaseAdmin.from.mockReturnValue(chain);
+  const chain = mockBooking({ data: PRICING, error: null }, { data: [{ id: 'b1' }], error: null });
 
-  await finalizeBookingCapture({ bookingId: 'b1', paymentId: 'pay_1', pricing: PRICING });
+  await finalizeBookingCapture({ bookingId: 'b1', paymentId: 'pay_1' });
 
   expect(chain.patch.razorpay_fee_actual).toBe(0);
   expect(chain.patch.razorpay_tax_actual).toBe(0);
@@ -85,13 +92,10 @@ test('no fee available → payout finalises without subtracting a fee (fee=0)', 
 });
 
 test('legacy row without TDS/TCS/taxable snapshot → recomputed at default rate', async () => {
-  const chain = chainOf({ data: [{ id: 'b1' }], error: null });
-  supabaseAdmin.from.mockReturnValue(chain);
-
-  // Pre-v3.93 snapshot: no tds_amount / tcs_amount / commission_taxable.
-  const legacy = { service_price: 1000, commission_applied: 50, commission_gst: 7.63,
-    platform_fee_amount: 10, platform_fee_gst: 1.8, customer_total: 1011.8, host_id: 'h1' };
-  await finalizeBookingCapture({ bookingId: 'b1', paymentId: 'pay_1', pricing: legacy });
+  // Pre-v3.93 row: tds_amount / tcs_amount / commission_taxable are NULL.
+  const legacy = { ...PRICING, tds_amount: null, tcs_amount: null, commission_taxable: null };
+  const chain = mockBooking({ data: legacy, error: null }, { data: [{ id: 'b1' }], error: null });
+  await finalizeBookingCapture({ bookingId: 'b1', paymentId: 'pay_1' });
 
   expect(chain.patch.tds_amount).toBe(10);        // 1% of 1000, recomputed
   expect(chain.patch.tcs_amount).toBe(10);
@@ -100,25 +104,43 @@ test('legacy row without TDS/TCS/taxable snapshot → recomputed at default rate
 });
 
 test('idempotent: zero rows transitioned → updated null, no ledger post', async () => {
-  const chain = chainOf({ data: [], error: null });
-  supabaseAdmin.from.mockReturnValue(chain);
+  mockBooking({ data: PRICING, error: null }, { data: [], error: null });
 
-  const r = await finalizeBookingCapture({ bookingId: 'b1', paymentId: 'pay_1', feePaise: 100, pricing: PRICING });
+  const r = await finalizeBookingCapture({ bookingId: 'b1', paymentId: 'pay_1', feePaise: 100 });
 
   expect(r.updated).toBeNull();
   expect(postSafe).not.toHaveBeenCalled();
 });
 
 test('skips the ledger for a row without a customer_total snapshot', async () => {
-  const chain = chainOf({ data: [{ id: 'b1' }], error: null });
-  supabaseAdmin.from.mockReturnValue(chain);
+  mockBooking({ data: { ...PRICING, customer_total: 0 }, error: null }, { data: [{ id: 'b1' }], error: null });
 
-  await finalizeBookingCapture({
-    bookingId: 'b1', paymentId: 'pay_1', feePaise: 100,
-    pricing: { ...PRICING, customer_total: 0 },
-  });
+  await finalizeBookingCapture({ bookingId: 'b1', paymentId: 'pay_1', feePaise: 100 });
 
   expect(postSafe).not.toHaveBeenCalled();
+});
+
+// 2026-12-15: verifyPayment and the reconciler passed a partial `pricing` object
+// without tds_amount / tcs_amount, so a live booking was finalised at the legacy
+// default rates instead of the amounts snapshotted at booking. Amounts here are
+// deliberately non-statutory (rates are asserted only in pricingEngineWithholding).
+test('withholding comes from the booking row, even if a caller passes a partial pricing object', async () => {
+  const row = { ...PRICING, tds_amount: 37, tcs_amount: 0 };
+  const chain = mockBooking({ data: row, error: null }, { data: [{ id: 'b1' }], error: null });
+  const { tds_amount, tcs_amount, commission_taxable, ...partial } = PRICING; // eslint-disable-line no-unused-vars
+
+  await finalizeBookingCapture({ bookingId: 'b1', paymentId: 'pay_1', pricing: partial });
+
+  expect(chain.patch).toMatchObject({ tds_amount: 37, tcs_amount: 0 });
+  expect(chain.patch.vendor_amount).toBe(calculateVendorPayout(1000, 50, 0, 37, 0));
+  expect(orderPaymentEntry).toHaveBeenCalledWith(expect.objectContaining({ tds_amount: 37, tcs_amount: 0 }));
+});
+
+test('a failed booking read throws, so a captured payment is retried and not reported as already paid', async () => {
+  mockBooking({ data: null, error: { code: '57014', message: 'statement timeout' } }, { data: [], error: null });
+
+  await expect(finalizeBookingCapture({ bookingId: 'b1', paymentId: 'pay_1' }))
+    .rejects.toMatchObject({ message: 'statement timeout' });
 });
 
 describe('recordBookingRefund', () => {
