@@ -2,9 +2,9 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Status:** DRAFT, waiting for the founder.
+**Status:** APPROVED by the founder, 2026-12-16, with Hosts opening in this stage (Task 8 included).
 
-**Goal:** Open Courses and Products in Explore, with tabs, match counts, and a search that goes straight to the page that fits. Hosts is written as a last, separate task.
+**Goal:** Open Courses and Products in Explore, with tabs, match counts, and a search that goes straight to the page that fits. Open Hosts in the same stage, as its own task.
 
 **Architecture:** Each type gets its own cached list, in the same entry shape the services search already uses, so one search engine serves all of them. The API searches every open type on each request, which gives the tab counts and lets it choose the page. On the client, the one results page takes a `type`.
 
@@ -19,7 +19,6 @@
 | Merge the search console (`feat/search-console`) into the release branch | Other session | It is changing `exploreSearch.js` now, and adds "hide this host from search", which the new lists must respect |
 | Unpublish "Live payment test course", "Live payment test product" and the ₹1 membership tier | Founder | Guests would see them on the new pages |
 | Check the "tarak mehta" course and the second "harishchandragad Trek" product (`harishchandragad-trek-2`) | Founder | They look like placeholders |
-| Choose whether Hosts opens now (Task 8) | Founder | See below |
 
 **Live supply, 2026-12-16,** by the rules in spec section 6.4. The opening mark is 6 items from 3 hosts.
 
@@ -29,7 +28,7 @@
 | Courses | 7 from 4 hosts | 6 from 3 | Yes, with nothing to spare |
 | Hosts | 8 | 4, if `aastha-nikhare-29`, `snd`, `team` and `tithi` are left out | **Not without those four** |
 
-**Recommendation:** hold Hosts until 6 real hosts are listed. Until then a person's name still works: suggestions open their profile, and Services finds their sessions.
+**Founder's decision:** open Hosts now. All 8 hosts are listed. Any of them can be hidden later in the search console, but hiding all four would take Hosts below the opening mark.
 
 ## Global Constraints
 
@@ -358,9 +357,7 @@ test('sitemap lists every open page and no short link', …);   // server
 - [ ] **Step 4: Run** both commands. Expected: PASS.
 - [ ] **Step 5: Commit** `feat(explore): open Courses and Products`, then run `node scripts/pageDates.mjs --write` from `client/` and commit the two date files.
 
-### Task 8: Hosts page (only if the founder opens it)
-
-Skip this task if Hosts waits. Nothing before it depends on it.
+### Task 8: Hosts page
 
 **Files:**
 - Modify: `server/lib/exploreSearch.js`, `server/controllers/exploreController.js`, every file in Task 7
