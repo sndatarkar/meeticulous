@@ -19,9 +19,9 @@ const { explain, pinKey } = require('../lib/exploreSearch');
 const { resolve } = require('../lib/exploreResolve');
 const { everythingIn } = require('../lib/exploreRank');
 const { trustItems, MAX_TRUST } = require('../lib/exploreTrust');
-const { loadCourses, loadProducts } = require('../services/exploreGoods');
+const { OPEN_TYPES } = require('../lib/exploreTypes');
 const { breakdown } = require('../lib/scoreBreakdown');
-const { buildCatalog, bustCatalog, liveRanker, controlRows } = require('./exploreController');
+const { buildCatalog, loadLists, bustCatalog, liveRanker, controlRows } = require('./exploreController');
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const DAY = 864e5;
@@ -130,7 +130,7 @@ function orderFor(ranker, lists, options) {
   const catalog = lists.services;
   const everything = everythingIn(lists);
   const { controls: { category, service, price, q } } =
-    resolve(lists, { ...options, type: 'services', ranker }, ['services']);
+    resolve(lists, { ...options, type: 'services', ranker }, OPEN_TYPES);
   return { ...explain(catalog, { ...options, q, category, service, price, ranker, everything }), price, category };
 }
 
@@ -141,10 +141,10 @@ const trySearch = async (req, res) => {
   try {
     const text = (v, max) => String(v || '').trim().slice(0, max);
     const options = { q: text(req.query.q, 80), city: text(req.query.city, 60), mode: text(req.query.mode, 10), price: text(req.query.price, 12) };
-    const [services, courses, products, live] = await Promise.all([
-      buildCatalog(), loadCourses().catch(() => []), loadProducts().catch(() => []), liveRanker(),
-    ]);
-    const lists = { services, courses, products };
+    // Words are judged on every page, as for a guest. Services are read fresh, so a
+    // change made here shows at once.
+    const [services, { lists: cached }, live] = await Promise.all([buildCatalog(), loadLists(), liveRanker()]);
+    const lists = { ...cached, services };
     const shown = { old: '', new: 'v2' }[req.query.ranker] ?? live;
     const other = shown ? '' : 'v2';
     const found = orderFor(shown, lists, options);

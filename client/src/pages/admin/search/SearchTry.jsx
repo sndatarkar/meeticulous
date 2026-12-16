@@ -75,7 +75,7 @@ export default function SearchTry() {
             ))}
           </div>
           {result.corrected && <p className="text-[13px] adm-t2 mb-1">Typing error corrected. Searched for “{result.corrected}”.</p>}
-          <p className="text-[13px] adm-t2 mb-3">{result.total} {result.total === 1 ? 'result' : 'results'}. {MATCH[result.match]}</p>
+          <p className="text-[13px] adm-t2 mb-3">{result.total} {result.total === 1 ? 'result' : 'results'}. {MATCH[result.match]}{result.applied?.price || result.applied?.category ? ` Read as filters: ${[result.applied.price, result.applied.category].filter(Boolean).join(', ')}.` : ''}</p>
           <Table columns={columnsFor(result.ranker)} rows={result.results} rowKey={(r) => r.id}
             empty={<Empty title="No results">A guest searching for this finds nothing.</Empty>} />
         </div>

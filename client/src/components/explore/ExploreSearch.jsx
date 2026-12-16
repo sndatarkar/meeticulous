@@ -313,6 +313,10 @@ export default function ExploreSearch({ type, filters, facets, onSearch, onFilte
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState(filters.q);
   const [message, setMessage] = useState('');
+  // The start page's sheet: choosing a filter would leave for the results and close it, so
+  // filters wait here until Search. Elsewhere they apply at once.
+  const [staged, setStaged] = useState({});
+  const staging = !type && open && mobile;
   const { items, suggest, clear } = useSuggestions();
 
   // Follow the address: Back, "Clear search" and a typed city moving to its filter.
@@ -327,18 +331,21 @@ export default function ExploreSearch({ type, filters, facets, onSearch, onFilte
     }
   }, [docked]);
 
-  const close = () => { setOpen(false); clear(); barRef.current?.focus(); };
+  const close = () => { setOpen(false); setStaged({}); clear(); barRef.current?.focus(); };
   const submit = () => {
     const q = draft.trim();
     if (q.length === 1) { setMessage('Enter at least 2 characters to search.'); return; }
     setMessage('');
-    if (!q && !type) return;
+    const chosen = Object.values(staged).some(Boolean);
+    if (!q && !type && !chosen) return;
     setOpen(false);
-    onSearch(q);
+    setStaged({});
+    if (chosen) onFilter({ ...staged, q }); else onSearch(q);
   };
 
   // Words typed but not searched yet count too: the box must not promise what the list ignores.
   const applyFilter = patch => {
+    if (staging) { setStaged(current => ({ ...current, ...patch })); return; }
     const words = draft.trim();
     const pending = words !== filters.q && words.length !== 1 && !('q' in patch);
     onFilter?.(pending ? { ...patch, q: words } : patch);
@@ -349,7 +356,7 @@ export default function ExploreSearch({ type, filters, facets, onSearch, onFilte
     setDraft: value => { setDraft(value); setMessage(''); },
     openSuggestion: url => { setOpen(false); navigate(url); },
   };
-  const fields = filterFields(type || 'services', filters, facets);
+  const fields = filterFields(type || 'services', { ...filters, ...staged }, facets);
   // Where is the one left out for room in the bar, but a filter that is on is never hidden.
   const barFields = fields.length > 3 ? fields.filter(field => field.key !== 'mode' || field.value) : fields;
 
