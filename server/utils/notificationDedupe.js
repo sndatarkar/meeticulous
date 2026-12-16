@@ -24,4 +24,12 @@ async function alreadyNotified({ event, destination, dedupeKey, sinceDays } = {}
   return Array.isArray(data) && data.length > 0;
 }
 
-module.exports = { alreadyNotified };
+/**
+ * First caller for this key wins, for the life of this process. alreadyNotified reads a log
+ * row that is written after the send, so two webhooks landing together both pass it.
+ * ponytail: in-memory, right for our one server; needs a DB claim if we ever run two.
+ */
+const claimed = new Set();
+const claimOnce = (key) => (claimed.has(key) ? false : !!claimed.add(key));
+
+module.exports = { alreadyNotified, claimOnce };

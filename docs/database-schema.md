@@ -767,3 +767,7 @@ Items previously listed here as pending are now live:
   with a link wait for an admin), `blog_reactions` (one per post per browser), view `blog_reaction_totals`, and `blogs.summary` (jsonb,
   written "Key takeaways"). Service role only. Without it the blog page hides comments and reactions and
   posts load without a summary. Rollback in file header.
+
+- **v3.258** (`v3.258_new_email_events.sql`) — **NOT APPLIED**. Turns email on for `MEMBERSHIP_NEW_POST`, `MEMBERSHIP_NEW_MEMBER`,
+  `MEMBERSHIP_RENEWED`, `MEMBERSHIP_PAYMENT_FAILED` and `COMMUNITY_COLLABORATOR_ADDED` (bell only until now). Until it runs those five stay
+  bell-only; nothing else depends on it. Rollback in file header.

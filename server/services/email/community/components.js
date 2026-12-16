@@ -349,6 +349,7 @@ function CommunityTopicPills({ topics = [], top = 16 } = {}) {
  * - Right strip: Maroon separated by a 1.5px dashed perforated seam
  *   with circular VIP session stamps (pink filled, marigold open).
  */
+// totalStamps: 0 → no stamp strip; no perksLine and renewalLine → that part is left out.
 function MemberPassCard({
   tierName = 'Inner Circle',
   hostName = 'Shubham Datarkar',
@@ -375,7 +376,7 @@ function MemberPassCard({
 
   return block(
     table(`<tr>
-      <td class="mt-stack" width="70%" valign="top" bgcolor="${C.inverse}" style="background:${C.inverse};border-radius:20px 0 0 20px;padding:20px 22px;color:${C.surface};">
+      <td class="mt-stack" width="${totalStamps ? '70%' : '100%'}" valign="top" bgcolor="${C.inverse}" style="background:${C.inverse};border-radius:${totalStamps ? '20px 0 0 20px' : '20px'};padding:20px 22px;color:${C.surface};">
         ${table(`<tr>
           <td valign="middle">
             <span style="display:inline-block;width:30px;height:30px;border-radius:${R.pill};background:${C.pink};text-align:center;font-family:${F};font-size:13px;font-weight:800;line-height:30px;color:${C.inverse};">ee</span>
@@ -395,16 +396,16 @@ function MemberPassCard({
             <td valign="middle" align="right" style="font-family:${F};font-size:16px;font-weight:800;color:${C.pink};white-space:nowrap;">${esc(priceLabel)}</td>
           </tr>`)}
         </div>
-        <div style="margin-top:14px;padding-top:10px;border-top:1px solid ${C.maroon800};">
+        ${perksLine || renewalLine ? `<div style="margin-top:14px;padding-top:10px;border-top:1px solid ${C.maroon800};">
           <div style="font-family:${F};font-size:11.5px;font-weight:400;line-height:1.4;color:${C.blush};">${esc(perksLine)}</div>
           <div style="margin-top:4px;font-family:${F};font-size:10.5px;font-weight:700;letter-spacing:0.08em;color:${C.pink};">${esc(renewalLine)}</div>
-        </div>
+        </div>` : ''}
       </td>
-      <td class="mt-stack" width="30%" valign="middle" align="center" bgcolor="${C.primary}" style="background:${C.primary};border-left:2px dashed ${C.pink};border-radius:0 20px 20px 0;padding:16px 12px;text-align:center;">
+      ${totalStamps ? `<td class="mt-stack" width="30%" valign="middle" align="center" bgcolor="${C.primary}" style="background:${C.primary};border-left:2px dashed ${C.pink};border-radius:0 20px 20px 0;padding:16px 12px;text-align:center;">
         <div style="font-family:${F};font-size:10px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:${C.blush};margin-bottom:8px;">VIP PASS</div>
         ${table(stampRows.join(''), 'margin:0 auto;', 'width="auto"')}
         <div style="margin-top:8px;font-family:${F};font-size:10px;font-weight:600;color:${C.pink};">${filledStamps}/${totalStamps} perks</div>
-      </td>
+      </td>` : ''}
     </tr>`),
     top
   );

@@ -17,6 +17,7 @@ jest.mock('../../services/razorpayConfig', () => ({ getClient: jest.fn() }));
 jest.mock('../../services/featureFlags', () => ({ isFeatureEnabled: jest.fn() }));
 jest.mock('../../services/ledger/postingService', () => ({ postSafe: jest.fn() }));
 jest.mock('../../services/routeAutoPayoutService', () => ({ createHeldTransferForSale: jest.fn() }));
+jest.mock('../../services/courseEmails', () => ({ sendCourseEnrolled: jest.fn() }));
 jest.mock('../../utils/logger', () => ({ auditLog: jest.fn(), securityLog: jest.fn() }));
 
 const { supabaseAdmin } = require('../../config/supabase');
@@ -63,6 +64,15 @@ const buy = (o = {}) => materializeCoursePurchase({
   course: { id: 'c1', host_id: 'h1' },
   notes: { course_price: 1000, platform_fee: 0, commission_pct: 5, gst_rate: 0.18, buyer_id: 'b1' },
   orderId: 'order_1', paymentId: 'pay_1', ...o,
+});
+
+test('the buyer is emailed once: on the new purchase, not when the webhook finds it again', async () => {
+  const { sendCourseEnrolled } = require('../../services/courseEmails');
+  await buy(); await flush();
+  expect(sendCourseEnrolled).toHaveBeenCalledWith(expect.objectContaining({ courseId: 'c1', buyerId: 'b1', amountInr: 1000 }));
+  st.existing = { id: 'cp-1' };
+  await buy(); await flush();
+  expect(sendCourseEnrolled).toHaveBeenCalledTimes(1);
 });
 
 describe('withholding (tds_tcs_v2 engine)', () => {

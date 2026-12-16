@@ -1541,6 +1541,129 @@ const TEMPLATES = [
     cta_label: '', cta_url: '',
   },
 
+  // ── New in the 2026-12 redesign ───────────────────────────────────────────────
+  // Moments that had no email before. Every value is real data from the sender; a part with
+  // no data drops out. Tests: tests/unit/newEmails.test.js.
+
+  {
+    event_key: 'BOOKING_PAYMENT_FAILED_CUSTOMER', audience: 'all', category: 'Booking', sender_key: 'bookings',
+    name: 'Payment Failed — Customer', subject: 'Your payment of {{amount_due}} did not go through',
+    preview_text: 'Your booking is not confirmed yet. Try again to keep your slot.',
+    email_category: 'Action Needed',
+    email_reason: 'You received this email because a payment for your booking on Meeticulous could not be completed.',
+    html_content:
+      design({ family: 'transactional', status: 'failed', label: 'Action required' }) +
+      hero('Your payment did not go through', 'Hi {{first_name}}, your slot for {{service_name}} with {{vendor_name}} is not confirmed yet. We are holding it for a short while, so try again now to keep it.') +
+      D.EmailPaymentSummary({ amount: '{{amount_due}}', status: 'failed', statusLabel: 'Failed', rows: [
+        ['Service', '{{service_name}}'], ['Requested slot', '{{booking_date}} at {{booking_time}} {{booking_tz}}'], ['Reference', '{{booking_ref}}'],
+      ] }) +
+      '{{#reason}}' + small('What the payment company told us: {{reason}}') + '{{/reason}}' +
+      CTA +
+      D.EmailNotice({ title: 'Was money taken from your account?', body: 'If your bank took the amount for a failed payment, it normally goes back to the same account within 5 to 7 working days. Reply to this email if it does not. Already paid on a second try? Then your booking confirmation is on its way and you can ignore this email.' }),
+    cta_label: 'Retry payment', cta_url: '{{resume_url}}',
+  },
+
+  {
+    event_key: 'HOST_PAGE_READY', audience: 'all', category: 'Onboarding', sender_key: 'tithi',
+    name: 'Host — Booking Page Ready', subject: 'You are live. Your booking page is ready',
+    preview_text: '{{page_label}} is open. Put it where your clients already find you.',
+    email_category: 'Page Live',
+    email_reason: 'You received this because you published your Meeticulous booking page.',
+    html_content:
+      design({ family: 'lifecycle', style: 'wordmark', tag: 'You are live', icon: 'users', second: { label: 'Open dashboard', key: 'dashboard_url' } }) +
+      top('Officially bookable, {{first_name}}.', 'Your booking page is live{{#service_name}} with {{service_name}} ready for guests. Send your link and let people pick their own time.{{/service_name}}{{^service_name}}. Add a service with a price, and guests can start booking.{{/service_name}}') +
+      mascot('ankur-pal-celebrate', 'Ankur and Pal, Meeticulous mascots, celebrating', 'Your booking link', '{{page_label}}') + CTA +
+      D.EmailFeatureSteps({ title: 'Three places your link works hardest', steps: [
+        { title: 'WhatsApp greeting or status', description: 'It answers "are you free this week?" for you.' },
+        { title: 'Instagram bio and LinkedIn profile', description: 'People can book while they are already looking at your work.' },
+        { title: 'Your email signature', description: 'One quiet "Book a session with me" line.' },
+      ] }) + C.signOff('Tithi', 'Meeticulous'),
+    cta_label: 'View your booking page', cta_url: '{{page_url}}',
+  },
+
+  {
+    event_key: 'COURSE_ENROLLED', audience: 'all', category: 'Courses', sender_key: 'bookings',
+    name: 'Course Enrolled — Buyer', subject: 'You are in: {{course_title}}',
+    preview_text: 'Your seat is ready. Start whenever you like.',
+    email_category: 'Enrolled',
+    email_reason: 'You received this because you enrolled in a course on Meeticulous.',
+    html_content:
+      life('Courses', 'message-circle') + top('Welcome in, {{first_name}}.', 'Your seat in {{course_title}} by {{host_name}} is ready.') +
+      D.EmailDetails([['Course', '{{course_title}}'], ['Host', '{{host_name}}'], ['Paid', '{{amount_label}}']]) +
+      '{{#shared_folder}}' + D.EmailNotice({ title: 'How you get in', body: 'Your host shares the folder with the Google email you gave at checkout. It usually arrives within a day.' }) + '{{/shared_folder}}' +
+      CTA + small('You will find it any time under My courses in your account. Stuck somewhere? Reply to this email and we will help.'),
+    cta_label: 'Open your course', cta_url: '{{course_url}}',
+  },
+
+  // At most one a day per host per member (membershipNotify.newPost); the bell shows every post.
+  {
+    event_key: 'MEMBERSHIP_NEW_POST', audience: 'all', category: 'Community', sender_key: 'community',
+    name: 'Membership — New Members-Only Post', subject: '{{host_name}} posted for {{#tier_name}}{{tier_name}} {{/tier_name}}members',
+    preview_text: 'A new members-only post is open to you.',
+    email_category: 'Community Update',
+    email_reason: 'You received this because you are a member of {{host_name}} on Meeticulous.',
+    html_content:
+      community({ word: 'Circle', pill: 'Members only', icon: 'users' }) + hero('{{host_name}} posted for {{#tier_name}}{{tier_name}} {{/tier_name}}members', 'Hi {{first_name}}, your membership opens this one for you.') +
+      G.CommunityQuote({ name: '{{host_name}}', initials: '{{host_initials}}', body: '{{excerpt}}', context: '{{thread_title}}', contextKey: 'thread_title' }) +
+      CTA + small('We send at most one of these a day for each host you are a member of.'),
+    cta_label: 'Read the post', cta_url: '{{community_url}}',
+  },
+
+  {
+    event_key: 'MEMBERSHIP_NEW_MEMBER', audience: 'all', category: 'Community', sender_key: 'community',
+    name: 'Membership — New Member (Host)', subject: '{{member_name}} picked up your {{tier_name}} pass',
+    preview_text: '{{member_line}}',
+    email_category: 'New Member',
+    email_reason: 'You received this because someone joined your membership on Meeticulous.',
+    html_content:
+      community({ word: 'Circle', pill: 'New member', icon: 'users', tone: 'success', second: { label: 'Post for members', key: 'community_url' } }) +
+      hero('{{member_name}} picked up your {{tier_name}} pass', 'Hi {{first_name}}. {{member_line}} Here is the pass {{member_name}} now holds.') +
+      G.MemberPassCard({ tierName: '{{tier_name}}', hostName: '{{host_name}}', hostInitials: '{{host_initials}}', memberSince: 'Held by {{member_name}}', priceLabel: '{{price_label}}', statusLabel: 'NEW MEMBER', perksLine: '', renewalLine: '', totalStamps: 0 }),
+    cta_label: 'View your members', cta_url: '{{website_url}}/dashboard/memberships',
+  },
+
+  {
+    event_key: 'MEMBERSHIP_RENEWED', audience: 'all', category: 'Payments', sender_key: 'payments',
+    name: 'Membership — Renewed', subject: 'Your {{tier_name}} pass with {{host_name}} has renewed',
+    preview_text: '{{amount_charged}} charged. Next renewal on {{renews_on}}.',
+    email_category: 'Renewed',
+    email_reason: 'You received this billing confirmation for your membership on Meeticulous.',
+    html_content:
+      community({ word: 'Circle', pill: 'Renewed', icon: 'badge-check', tone: 'success' }) + hero('Your {{tier_name}} pass has renewed', 'Hi {{first_name}}, your membership with {{host_name}} is good for another {{period_word}}. Members-only posts stay open to you.') +
+      G.MemberPassCard({ tierName: '{{tier_name}}', hostName: '{{host_name}}', hostInitials: '{{host_initials}}', memberSince: '{{member_since}}', priceLabel: '{{price_label}}', statusLabel: 'ACTIVE', perksLine: '', renewalLine: '', totalStamps: 0 }) +
+      D.EmailDetails([['Charged', '{{amount_charged}}'], ['Next renewal', '{{renews_on}}']]),
+    cta_label: 'Open my memberships', cta_url: '{{website_url}}/user/memberships',
+  },
+
+  // will_retry: Razorpay is still retrying. Without it the retries have run out.
+  {
+    event_key: 'MEMBERSHIP_PAYMENT_FAILED', audience: 'all', category: 'Payments', sender_key: 'payments',
+    name: 'Membership — Payment Failed', subject: 'Your {{tier_name}} membership payment did not go through',
+    preview_text: '{{#access_until}}You keep your access until {{access_until}}.{{/access_until}}{{^access_until}}Here is what you can do.{{/access_until}}',
+    email_category: 'Action Needed',
+    email_reason: 'You received this email because a renewal payment for your membership on Meeticulous could not be completed.',
+    html_content:
+      design({ family: 'transactional', status: 'failed', label: 'Action required' }) +
+      hero('Your membership payment did not go through', 'Hi {{first_name}}, we could not charge {{amount_due}} for your {{tier_name}} membership with {{host_name}}.') +
+      '{{#will_retry}}' + para('We will try again automatically. Please check that your card or UPI account has enough balance and that the automatic payment is still switched on there.') + '{{/will_retry}}' +
+      '{{^will_retry}}' + para('We have stopped trying for this payment. Once your access ends, you can join again any time from the membership page.') + '{{/will_retry}}' +
+      '{{#access_until}}' + D.EmailNotice({ title: 'Your access', body: 'Members-only posts stay open to you until {{access_until}}.' }) + '{{/access_until}}' + CTA,
+    cta_label: '{{#will_retry}}Open my memberships{{/will_retry}}{{^will_retry}}View the membership page{{/will_retry}}', cta_url: '{{action_url}}',
+  },
+
+  {
+    event_key: 'COMMUNITY_COLLABORATOR_ADDED', audience: 'all', category: 'Community', sender_key: 'community',
+    name: 'Community — Added as Co-author', subject: '{{actor_name}} added you as a co-author',
+    preview_text: 'Your name now shows next to theirs on this post.',
+    email_category: 'Community Update',
+    email_reason: 'You received this because you were added as a co-author in the Meeticulous community.',
+    html_content:
+      community({ word: 'Crew', pill: 'Co-author', icon: 'users' }) + hero('{{actor_name}} added you as a co-author', 'Hi {{first_name}}, your name now shows next to theirs on this post.') +
+      G.CommunityQuote({ name: '{{actor_name}}', initials: '{{actor_initials}}', body: '{{excerpt}}', context: '{{thread_title}}', contextKey: 'thread_title' }) +
+      CTA + small('Were you not expecting this? Reply to this email and we will help.'),
+    cta_label: 'View the post', cta_url: '{{community_url}}',
+  },
+
 ];
 
 module.exports = TEMPLATES;
