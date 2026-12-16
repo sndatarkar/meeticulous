@@ -83,6 +83,9 @@ Direction: **Loop & Slot**. A rounded calendar slot is the layout module, the ee
   badge (white `mt-ee-mark-white`). Also the motif source. Founder decision 2026-12-09.
   Rasters live in `assets/06-favicon/ee/` (rendered from the official SVGs, never redrawn).
 - Clear space = ¼ of mark width. Minimum 16px on screen. Never stretch, rotate, recolour, add effects, or move the dot.
+- **One exception, Explore only** (founder call 2026-12-16): on `/explore` the ee in the hero wordmark is redrawn in
+  eight accent colours (`--ee-trace-*`), and the top-bar ee does the same on hover or focus. At rest, and with
+  reduced motion, both show the official colours. Nowhere else.
 
 ## Icons
 - Lucide (`lucide-static@0.460.0`), 2px round stroke, sizes 16/20/24/32, `currentColor`. No filled sets, no emoji.
