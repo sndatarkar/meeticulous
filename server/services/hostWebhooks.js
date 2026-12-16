@@ -320,15 +320,19 @@ async function attemptDelivery(deliveryId) {
       try {
         await adminAlert({
           subject: 'A host webhook secret cannot be read',
-          lines: [`Webhook: ${hook.id}`, 'Its signing secret did not decrypt, so nothing is being sent. Check GOOGLE_TOKEN_KEY on the server.'],
-          key: `host_webhook_secret:${hook.id}:${nowIso.slice(0, 10)}`,
+          lines: [
+            `First affected webhook: ${hook.id} (host ${row.host_id})`,
+            'Its signing secret did not decrypt, so nothing is being sent to it. Check GOOGLE_TOKEN_KEY on the server. Other webhooks may be affected too.',
+          ],
+          key: 'webhook_secret_unavailable', // our fault, hits every webhook at once: one alert a day in total
+          cooldownMs: 24 * 60 * 60 * 1000,
           category: 'bookings',
         });
       } catch (e) { console.error('[hostWebhooks] alert failed:', e.code || 'error'); }
       return final ? 'failed' : 'retry';
     }
     logErr(await supabaseAdmin.from('host_webhooks').update({ failing_since: nowIso, updated_at: nowIso })
-      .eq('id', hook.id).is('failing_since', null));
+      .eq('id', hook.id).eq('url', hook.url).is('failing_since', null)); // not if the host saved a new address mid-send
     await pauseIfStale(hook.id);
     return final ? 'failed' : 'retry';
   } catch (e) {

@@ -8,10 +8,10 @@ const { protect, requireHost } = require('../middleware/authMiddleware');
 const { attachPlan } = require('../middleware/planMiddleware');
 const { requireFeature } = require('../middleware/requireFeature');
 const { makeRateLimitStore } = require('../middleware/rateLimitStore');
-const { skipWhenOpen } = require('../middleware/security');
+const { skipWhenLoadTest } = require('../middleware/security');
 const c = require('../controllers/hostWebhookController');
 
-// 10 test sends an hour per host (same shape as the community hourly caps).
+// 10 test sends an hour per host (shaped like the community hourly caps, but kept on during an open-access window).
 const testLimiter = rateLimit({
   store: makeRateLimitStore('host_webhook_test'),
   windowMs: 60 * 60 * 1000,
@@ -20,7 +20,7 @@ const testLimiter = rateLimit({
   legacyHeaders: false,
   keyGenerator: (req) => req.user?.id || req.ip,
   message: { message: 'Too many test sends. Please try again later.' },
-  skip: skipWhenOpen,
+  skip: skipWhenLoadTest, // not skipWhenOpen: this cap also protects other people's servers from us
 });
 
 router.use(protect, requireHost, requireFeature('host_webhooks'), attachPlan);

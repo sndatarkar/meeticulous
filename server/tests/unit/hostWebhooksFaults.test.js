@@ -67,12 +67,12 @@ describe('1. an unreadable secret is our fault', () => {
     expect(hook().failing_since).toBeNull();
   });
 
-  test('alerts an admin once per webhook per day, with no URL or secret', async () => {
+  test('alerts an admin once a day in total, with no URL or secret', async () => {
     seed({ secret: BAD });
     await hw.attemptDelivery('d1');
     expect(adminAlert).toHaveBeenCalledTimes(1);
     const arg = adminAlert.mock.calls[0][0];
-    expect(arg.key).toBe('host_webhook_secret:wh-1:2026-12-16');
+    expect(arg).toMatchObject({ key: 'webhook_secret_unavailable', cooldownMs: 24 * 60 * 60 * 1000 });
     expect(JSON.stringify(arg)).not.toMatch(/SECRET-PATH|hooks\.example\.com|whsec_|enc:v1/);
   });
 
@@ -87,6 +87,18 @@ describe('1. an unreadable secret is our fault', () => {
     await hw.attemptDelivery('d1');
     expect(adminAlert).not.toHaveBeenCalled();
     expect(hook().failing_since).toBe(NOW.toISOString());
+  });
+});
+
+describe('3. a late failure from the old URL', () => {
+  test('does not start the failing clock of the new URL', async () => {
+    seed();
+    postJson.mockImplementation(async () => {
+      hook().url = 'https://new.example.com/x'; // the host saved a new address while this send was in flight
+      return { ok: false, statusCode: 500, error: 'http_error' };
+    });
+    await hw.attemptDelivery('d1');
+    expect(hook().failing_since).toBeNull();
   });
 });
 
