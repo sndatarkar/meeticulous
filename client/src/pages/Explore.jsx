@@ -71,7 +71,7 @@ function ExploreStart({ params }) {
       <section className="grid content-center px-[var(--space-5)] py-[var(--space-9)] text-center sm:min-h-[min(40rem,calc(100svh-9rem))] sm:px-[var(--space-8)]">
         <img src="/brand/ds/01-logo/wordmark/mt-wordmark-full-color.svg" alt="Meeticulous" width={5104} height={814}
           fetchpriority="high" className="mx-auto block h-auto w-full max-w-3xl" />
-        <h1 className="mx-auto mb-[var(--space-8)] mt-[var(--space-5)] max-w-3xl font-sans text-[length:clamp(1.0625rem,2.4vw,1.6rem)] font-normal leading-snug tracking-normal text-[var(--fg-2)] [text-wrap:balance]">
+        <h1 className="mx-auto mb-[var(--space-8)] mt-[var(--space-5)] max-w-3xl font-sans text-[length:clamp(1.0625rem,2.4vw,1.6rem)] font-normal leading-snug tracking-normal !text-[var(--fg-2)] [text-wrap:balance]">
           Book 1:1 services with mentors, consultants, coaches &amp; more
         </h1>
         <div className="mx-auto w-full max-w-3xl">
