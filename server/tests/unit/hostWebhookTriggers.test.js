@@ -15,6 +15,7 @@ jest.mock('../../services/planService', () => ({
   resolveVendorPlan: () => 'explorer',
   getPlan: jest.fn().mockResolvedValue({ commission_percentage: 0 }),
   getRate: jest.fn().mockResolvedValue(0),
+  reminderWindowsForPlan: jest.fn().mockResolvedValue([]),
   rescheduleNotifyForPlan: jest.fn().mockResolvedValue(false),
   isFreeSlug: jest.fn(() => false),
 }));
@@ -89,7 +90,9 @@ test('free booking sends booking.confirmed, even with confirmation_emails OFF', 
 
 test('paid booking sends nothing at creation (it fires after payment)', async () => {
   wireCreate({ price: 500 });
-  await createBooking(createReq(), res());
+  const r = res();
+  await createBooking(createReq(), r);
+  expect(r.status).toHaveBeenCalledWith(201);
   await flushAll();
   expect(enqueueBookingEvent).not.toHaveBeenCalled();
 });
@@ -110,7 +113,7 @@ const wireReschedule = (before, after) => {
   });
 };
 const before = {
-  id: 'b1', host_id: 'h1', guest_id: 'g1', status: 'confirmed', reschedule_count: 0,
+  id: 'b1', host_id: 'h1', guest_id: 'g1', status: 'confirmed', payment_status: 'paid', reschedule_count: 0,
   scheduled_at: '2098-12-01T05:00:00.000Z', services: { duration: 30, grace_period_minutes: 10 },
   'profiles!bookings_host_id_fkey': { id: 'h1', reschedule_fee: 0 },
 };
@@ -125,6 +128,23 @@ test('reschedule sends booking.rescheduled with the old start and the new update
   expect(enqueueBookingEvent).toHaveBeenCalledWith('booking.rescheduled', 'b1', {
     previousStart: '2098-12-01T05:00:00.000Z', changeKey: '2026-12-16T10:00:00.000Z',
   });
+});
+
+test('a host moving the booking also sends booking.rescheduled', async () => {
+  wireReschedule(before, after);
+  await rescheduleBooking({ params: { id: 'b1' }, user: { id: 'h1' }, body: { scheduled_at: after.scheduled_at }, protocol: 'https', get: () => 'api.test' }, res());
+  await flushAll();
+  expect(enqueueBookingEvent).toHaveBeenCalledWith('booking.rescheduled', 'b1', expect.objectContaining({ previousStart: before.scheduled_at }));
+});
+
+test('rescheduling an unpaid hold sends nothing', async () => {
+  const unpaid = { ...before, payment_status: 'unpaid' };
+  wireReschedule(unpaid, { ...unpaid, updated_at: after.updated_at });
+  const r = res();
+  await rescheduleBooking({ params: { id: 'b1' }, user: { id: 'g1' }, body: { scheduled_at: after.scheduled_at }, protocol: 'https', get: () => 'api.test' }, r);
+  expect(r.json).toHaveBeenCalledTimes(1);
+  await flushAll();
+  expect(enqueueBookingEvent).not.toHaveBeenCalled();
 });
 
 test('reschedule still answers 200 when enqueueBookingEvent rejects', async () => {
@@ -174,6 +194,7 @@ test('cancel still resolves when enqueueBookingEvent rejects', async () => {
 
 // ── expireStalePendingBookings: unpaid holds, never an event ──
 test('the stale-hold reaper sends nothing', async () => {
+  const log = jest.spyOn(console, 'log').mockImplementation(() => {});
   mockFrom.mockImplementation(() => {
     const chain = {
       update: jest.fn(() => chain), eq: jest.fn(() => chain), lt: jest.fn(() => chain), select: jest.fn(() => chain),
@@ -182,6 +203,7 @@ test('the stale-hold reaper sends nothing', async () => {
     return chain;
   });
   await expect(expireStalePendingBookings()).resolves.toEqual({ expired: 1 });
+  log.mockRestore();
   await flushAll();
   expect(enqueueBookingEvent).not.toHaveBeenCalled();
 });
@@ -196,7 +218,7 @@ const wireAdmin = (current, updated) => mockFrom.mockImplementation(() => {
   return chain;
 });
 const adminCall = async (body) => {
-  jest.spyOn(console, 'error').mockImplementation(() => {}); const r = res(); await updateBooking({ params: { id: 'b1' }, body, user: { id: 'a1' } }, r); await flushAll(); return r; };
+  const errSpy = jest.spyOn(console, 'error').mockImplementation(() => {}); const r = res(); await updateBooking({ params: { id: 'b1' }, body, user: { id: 'a1' } }, r); await flushAll(); errSpy.mockRestore(); return r; };
 
 test('admin moving a paid booking into cancelled sends booking.cancelled by admin', async () => {
   wireAdmin({ status: 'confirmed' }, { id: 'b1', status: 'cancelled', payment_status: 'paid' });

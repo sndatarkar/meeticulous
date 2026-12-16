@@ -120,8 +120,11 @@ async function sendBookingConfirmation({ bookingId, invoiceRef = null }) {
   }
 
   // Host webhook: the meeting link is saved (or the calendar step failed/was skipped).
-  runInBackground('bookingConfirmation:host-webhook', () =>
-    require('./hostWebhooks').enqueueBookingEvent('booking.confirmed', bookingId));
+  // Only a paid, live booking: resend_confirmation can reach here for an unpaid hold.
+  if (booking.payment_status === 'paid' && booking.status !== 'cancelled') {
+    runInBackground('bookingConfirmation:host-webhook', () =>
+      require('./hostWebhooks').enqueueBookingEvent('booking.confirmed', bookingId));
+  }
 
   // 2) BOOKING_CONFIRMED to guest + host (email + WhatsApp).
   const d = new Date(booking.scheduled_at);
