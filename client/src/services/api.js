@@ -825,6 +825,8 @@ export const adminModerateBlogComment = (id, status) => API.patch(`/admin/blog-c
 // Ranked SERVICE listing. `config` carries an AbortController signal so a newer
 // keystroke can cancel an in-flight request.
 export const getExploreServices   = (params, config = {}) => API.get('/explore', { params, ...config });
+// Up to 1 host + 2 services while typing: { suggestions: [{ type, title, subtitle, url }] }.
+export const getExploreSuggestions = (q, config = {}) => API.get('/explore/suggest', { params: { q }, ...config });
 // Fire-and-forget click log via sendBeacon (survives the page navigation the click triggers).
 export const logExploreClick = (payload) => {
   try {
