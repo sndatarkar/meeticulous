@@ -10,6 +10,12 @@ _Last updated: 2026-12-16_
 - The never-launched `/admin/explore` page and its routes are deleted; their tables never existed on the live database.
 - **Next:** new 75/25 ranker behind a flag (step 2), impressions and linked clicks (step 3), weights editor (step 4).
 
+## Explore: split bar and filters from words (release/2026-12) — 2026-12-16
+
+- On scroll the top bar splits into the words, Profession, City and Price (Courses: Profession, Price; Products: Profession, Type, Price). Where shows there only while it is set. The start page gets the same bar with the Services filters. Phones keep the full-screen sheet.
+- Typed words become filters (`server/lib/exploreResolve.js`, fixed rules): "free", "under 1000", "above 1000", exact profession names, and product types on Products. A filter that would make the results worse is not applied, and a search an admin has pinned keeps its words.
+- Not built: a Date filter. It needs every host's calendar, and the old one never filtered anything.
+
 ## Explore hub, stage 2 (release/2026-12) — 2026-12-16
 
 > **Status: PR against `release/2026-12`.** Plan: `docs/superpowers/plans/2026-12-16-explore-hub-stage-2.md`. Built on the search console branch (PR #733), which merges first.
