@@ -9,6 +9,7 @@ import { useEffect, useState } from 'react';
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import ExploreSearch from '../components/explore/ExploreSearch';
 import CardGrid, { LoadError } from '../components/explore/CardGrid';
+import Wordmark from '../components/explore/Wordmark';
 import ExploreTabs from '../components/explore/ExploreTabs';
 import ExploreRecommendations, { ExploreCardCarousel, useExploreMobileLayout } from '../components/guest/ExploreRecommendations';
 import Seo from '../components/common/Seo';
@@ -75,8 +76,7 @@ function Hero({ params, filters = NO_FILTERS }) {
   const navigate = useNavigate();
   return (
     <section className="grid content-center px-[var(--space-5)] py-[var(--space-9)] text-center sm:min-h-[min(40rem,calc(100svh-9rem))] sm:px-[var(--space-8)]">
-      <img src="/brand/ds/01-logo/wordmark/mt-wordmark-full-color.svg" alt="Meeticulous" width={5104} height={814}
-        fetchpriority="high" className="mx-auto block h-auto w-full max-w-3xl" />
+      <Wordmark />
       <h1 className="mx-auto mb-[var(--space-8)] mt-[var(--space-5)] max-w-3xl font-sans text-[length:clamp(1.0625rem,2.4vw,1.6rem)] font-normal leading-snug tracking-normal !text-[var(--fg-2)] [text-wrap:balance]">
         Book 1:1 services, take a course or download a template
       </h1>
