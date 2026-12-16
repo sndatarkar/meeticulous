@@ -17,8 +17,9 @@ const { safeError } = require('../utils/httpError');
 const { audit } = require('../services/auditService');
 const { explain, pinKey } = require('../lib/exploreSearch');
 const { resolve } = require('../lib/exploreResolve');
+const { OPEN_TYPES } = require('../lib/exploreTypes');
 const { breakdown } = require('../lib/scoreBreakdown');
-const { buildCatalog, bustCatalog, controlRows } = require('./exploreController');
+const { buildCatalog, loadLists, bustCatalog, controlRows } = require('./exploreController');
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const DAY = 864e5;
@@ -124,9 +125,10 @@ const trySearch = async (req, res) => {
     const text = (v, max) => String(v || '').trim().slice(0, max);
     const q = text(req.query.q, 80);
     const options = { q, city: text(req.query.city, 60), mode: text(req.query.mode, 10), price: text(req.query.price, 12) };
-    // Words like "free" become filters here exactly as they do for a guest.
-    const catalog = await buildCatalog();
-    const { controls: { category, service, price, q: words } } = resolve({ services: catalog }, { ...options, type: 'services' }, ['services']);
+    // Words like "free" become filters here exactly as they do for a guest, which is
+    // judged on every page. Services are read fresh, so a change made here shows at once.
+    const [catalog, { lists }] = await Promise.all([buildCatalog(), loadLists()]);
+    const { controls: { category, service, price, q: words } } = resolve({ ...lists, services: catalog }, { ...options, type: 'services' }, OPEN_TYPES);
     const { rows, parsed, applied, match } = explain(catalog, { ...options, q: words, category, service, price });
     res.json({
       match, parsed, applied: { ...applied, price: price || '', category: category || '' }, total: rows.length,
