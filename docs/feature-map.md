@@ -196,7 +196,7 @@
 - **DB Tables:** `profiles` (extends `auth.users`), `otp_codes`
 - **Session Storage:** `localStorage['user']` = `{ token, refresh_token, id, name, email, role, username, plan, ... }`
 - **Auto-refresh:** 401 interceptor in `api.js` calls `supabase.auth.refreshSession()`
-- **Host LinkedIn login** (flag `host_linkedin_login`, fails closed): `POST /api/auth/linkedin/host` (`linkedinHostAuth`), client `LinkedinAuthDone.jsx` (`/auth/linkedin/done`), `startLinkedinHostAuth` in `AuthContext.jsx`, button `components/ContinueWithLinkedIn.jsx` (HostLogin, BecomeAHost, onboarding/GoogleStart, HomeHero, InviteLanding)
+- **Host LinkedIn login** (flag `host_linkedin_login`, fails closed): `POST /api/auth/linkedin/host` (`linkedinHostAuth`), client `LinkedinAuthDone.jsx` (`/auth/linkedin/done`), `startLinkedinHostAuth` in `AuthContext.jsx`, button `components/ContinueWithLinkedIn.jsx` (HostLogin, BecomeAHost, onboarding/GoogleStart, HomeHero, InviteLanding). **Connect LinkedIn** (signed-in host, LinkedIn Verified badge page): `connectLinkedin` in `AuthContext.jsx` → same `/auth/linkedin/done` → `POST /api/auth/linkedin/verify`; keeps the host's session
 - **Related:** OTP Verification, Admin Auth
 
 ---

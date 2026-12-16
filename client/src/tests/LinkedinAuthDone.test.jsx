@@ -20,18 +20,21 @@ const h = vi.hoisted(() => {
     }),
     linkedinHostAuth: vi.fn(async () => { calls.push('api'); return { data: { profile: { id: 'p1' }, new: '0' } }; }),
     adoptSession: vi.fn(async () => { calls.push('adopt'); return {}; }),
+    verifyLinkedin: vi.fn(async () => { calls.push('verify'); return { data: { linkedin_verified: true, badgeAwarded: true } }; }),
+    updateUser: vi.fn(),
   };
 });
 
 vi.mock('../services/supabaseClient', () => ({
   getSupabase: () => Promise.resolve({ auth: { exchangeCodeForSession: h.exchange, signOut: h.signOut, setSession: h.setSession } }),
 }));
-vi.mock('../services/api', () => ({ linkedinHostAuth: h.linkedinHostAuth }));
-vi.mock('../context/AuthContext', () => ({ useAuth: () => ({ adoptSession: h.adoptSession }) }));
+vi.mock('../services/api', () => ({ linkedinHostAuth: h.linkedinHostAuth, verifyLinkedin: h.verifyLinkedin }));
+vi.mock('../context/AuthContext', () => ({ useAuth: () => ({ adoptSession: h.adoptSession, updateUser: h.updateUser }) }));
 vi.mock('react-hot-toast', () => ({ default: { success: vi.fn(), error: vi.fn() } }));
 vi.mock('../components/common/Seo', () => ({ default: () => null }));
 vi.mock('../components/loaders/MeeticulousLoader', () => ({ SlotPeekaboo: () => null }));
 
+import toast from 'react-hot-toast';
 import LinkedinAuthDone from '../pages/LinkedinAuthDone';
 
 let landed = null;
@@ -108,6 +111,65 @@ describe('success', () => {
     expect(h.exchange).toHaveBeenCalledTimes(1);
     expect(h.linkedinHostAuth).toHaveBeenCalledTimes(1);
     expect(h.adoptSession).toHaveBeenCalledTimes(1);
+  });
+});
+
+// The badge page's "Connect LinkedIn": the host is already signed in, so this path
+// must never touch their session — success or failure.
+describe('connect mode (already signed-in host)', () => {
+  const BADGE = '/dashboard/grow/badges/linkedin-verified';
+  const USER = JSON.stringify({ id: 'p1', token: 'keep' });
+  beforeEach(() => {
+    localStorage.setItem('user', USER);
+    sessionStorage.setItem('li_host_auth', JSON.stringify({ link: true, back: BADGE }));
+  });
+  const expectSessionUntouched = () => {
+    expect(localStorage.getItem('user')).toBe(USER);
+    [h.signOut, h.setSession, h.exchange, h.adoptSession, h.linkedinHostAuth].forEach((f) => expect(f).not.toHaveBeenCalled());
+    expect(sessionStorage.getItem('li_host_auth')).toBeNull();
+  };
+
+  test('success → server verify, profile updated, back on the badge page', async () => {
+    renderAt('/auth/linkedin/done#access_token=hat&refresh_token=hrt');
+    await landedAt(BADGE);
+    expect(h.verifyLinkedin).toHaveBeenCalledTimes(1);
+    expect(h.updateUser).toHaveBeenCalledWith({ linkedin_verified: true });
+    expect(toast.success).toHaveBeenCalled();
+    expect(window.location.hash).toBe('');
+    expectSessionUntouched();
+  });
+
+  test('cancelled on LinkedIn → back with an error, no verify', async () => {
+    renderAt('/auth/linkedin/done?error=access_denied');
+    await landedAt(BADGE);
+    expect(h.verifyLinkedin).not.toHaveBeenCalled();
+    expect(toast.error).toHaveBeenCalledWith('LinkedIn was not connected.');
+    expectSessionUntouched();
+  });
+
+  test('identity already linked to THIS host → verify still awards', async () => {
+    renderAt('/auth/linkedin/done#error=invalid_request&error_code=identity_already_exists');
+    await landedAt(BADGE);
+    expect(h.verifyLinkedin).toHaveBeenCalledTimes(1);
+    expect(toast.success).toHaveBeenCalled();
+    expectSessionUntouched();
+  });
+
+  test('identity linked to ANOTHER account → says so', async () => {
+    h.verifyLinkedin.mockRejectedValueOnce(apiError(400));
+    renderAt('/auth/linkedin/done#error=invalid_request&error_code=identity_already_exists');
+    await landedAt(BADGE);
+    expect(toast.error).toHaveBeenCalledWith('That LinkedIn is already connected to another Meeticulous account.');
+    expectSessionUntouched();
+  });
+
+  test('server failure → generic error; unsafe back path falls back to /dashboard', async () => {
+    sessionStorage.setItem('li_host_auth', JSON.stringify({ link: true, back: '//evil.com' }));
+    h.verifyLinkedin.mockRejectedValueOnce(new Error('Network Error'));
+    renderAt('/auth/linkedin/done#access_token=hat&refresh_token=hrt');
+    await landedAt('/dashboard');
+    expect(toast.error).toHaveBeenCalledWith("Couldn't connect LinkedIn. Please try again.");
+    expectSessionUntouched();
   });
 });
 
