@@ -98,6 +98,269 @@ export const themeFor = (category) => CATEGORY_THEME[category] || CATEGORY_THEME
 
 export const BLOG_POSTS = [
 {
+  "slug": "rank-higher-on-meeticulous-explore",
+  "title": "How to Rank Higher on Explore: A Meeticulous Host Guide",
+  "date": "Feb 1, 2027",
+  "icons": [
+    "chart",
+    "target",
+    "megaphone"
+  ],
+  "author": "Shubham Datarkar",
+  "readMins": 10,
+  "category": "Guide",
+  "image": null,
+  "excerpt": "How Meeticulous Explore orders listings, and what hosts can do to rank higher: better titles, a cover image, honest reviews and open days. No paid boosts.",
+  "summary": [
+    "About three quarters of your rank comes from how well your listing matches what the guest typed. Fix your title first.",
+    "The rest is trust: reviews, different buyers, a complete listing, few cancellations and a verified profile.",
+    "Nobody can pay for a higher place, and your plan makes no difference.",
+    "Most hosts can finish the checklist in this guide in about 45 minutes."
+  ],
+  "body": [
+    {
+      "p": "To rank higher on Meeticulous Explore, put the exact words your guests search for in your service title, write a description of at least 150 characters, add a cover image, collect honest reviews and keep open days in your week. Explore orders listings mostly by how well they match the search, then by how trusted the listing and host are. You cannot pay for a higher place, and being on Pro does not move you up."
+    },
+    {
+      "p": "I am Shubham, the founder of Meeticulous. This guide explains the order in plain words and gives you a checklist you can finish in one sitting. The factors below are the ones in use on 1 February 2027. We adjust them as we learn what helps guests, so treat the habits here as more lasting than any one detail."
+    },
+    {
+      "h2": "How does Explore decide which listing comes first?"
+    },
+    {
+      "p": "Explore gives each listing a score out of 100. About three quarters of it is the match between your listing and the guest's search. The remaining quarter is trust. Trust counts in proportion to the match, so a well-known host with a half-relevant listing cannot pass a newer host whose listing is exactly what the guest asked for."
+    },
+    {
+      "table": {
+        "head": [
+          "Factor, most important first",
+          "What Explore looks at"
+        ],
+        "rows": [
+          [
+            "1. Match with the search",
+            "Your title, your name, your category and your description. The title counts most."
+          ],
+          [
+            "2. Guest reviews",
+            "Your average rating and how many reviews you have."
+          ],
+          [
+            "3. Different buyers",
+            "How many different people booked and completed, or bought. Paid counts for more than free."
+          ],
+          [
+            "3. Listing quality (tied)",
+            "Cover image, clear title, full description and category."
+          ],
+          [
+            "5. Few cancellations",
+            "How often you, the host, cancel."
+          ],
+          [
+            "5. Host profile (tied)",
+            "Photo with a bio, a verified account and a social link."
+          ],
+          [
+            "7. Smaller signals",
+            "Open days in your week, visitors from other websites, and whether the listing is new."
+          ]
+        ]
+      }
+    },
+    {
+      "p": "When a guest browses without typing anything, every listing matches equally, so trust sets the order. Both halves are worth your time."
+    },
+    {
+      "h2": "What does not affect your rank?"
+    },
+    {
+      "ul": [
+        "<b>Money.</b> There is no boost, bid or featured fee, and nobody can pay for a higher place.",
+        "<b>Your plan.</b> Starter and Pro hosts are ranked by the same rules.",
+        "<b>A high or low price.</b> Set the price that suits your work.",
+        "<b>Who is searching.</b> On the same results page, everyone who makes the same search with the same filters sees the same order."
+      ]
+    },
+    {
+      "p": "Our team can place up to three listings at the top of a search for a limited time. Those cards say \"Team pick\", hosts cannot buy the spot, and we do not pick listings owned by our own team."
+    },
+    {
+      "h2": "Step 1: Write a title with the words guests type"
+    },
+    {
+      "p": "Your title is the strongest thing you control. Explore checks it for each word in the search, gives extra weight to rarer words, and rewards a title that contains the guest's phrase as they typed it. A title like \"1:1 Session\" matches almost nothing a guest would type."
+    },
+    {
+      "table": {
+        "head": [
+          "Instead of this",
+          "Write this"
+        ],
+        "rows": [
+          [
+            "1:1 Session",
+            "Mock Interview for Backend Developers"
+          ],
+          [
+            "Let's talk",
+            "Career Guidance Call for Freshers"
+          ],
+          [
+            "Consultation",
+            "GST Registration Consultation"
+          ],
+          [
+            "Training",
+            "Personal Training Session for Beginners"
+          ]
+        ]
+      }
+    },
+    {
+      "ul": [
+        "<b>Lead with the service, then say who it is for.</b> \"Resume Review for Data Analysts\" works harder than \"Expert Guidance\".",
+        "<b>Use your guest's word, not the industry's.</b> If clients ask for a \"diet plan\", do not title it \"nutritional protocol\".",
+        "<b>Say each thing once.</b> Repeating a word earns nothing extra. \"SEO SEO SEO Expert\" only looks like spam.",
+        "<b>Do not worry about typing errors.</b> If a guest types \"mocinterview\", Explore looks for \"mock interview\" and tells them so."
+      ]
+    },
+    {
+      "p": "Other marketplaces give similar advice. eBay lists how closely a listing matches the buyer's search terms among the things its Best Match order considers, and asks for a [clear, concise title with correct spelling](https://www.ebay.com/help/selling/listings/listing-tips/optimising-listings-best-match?id=4166)."
+    },
+    {
+      "h2": "Step 2: Fill in the description and category"
+    },
+    {
+      "p": "A full description helps twice. Its words can match a search that your title misses, and a description of 150 characters or more counts towards listing quality. That is only two or three sentences, so write for the reader and not for the counter."
+    },
+    {
+      "p": "A simple order works for most services: who it is for, what happens in the session, what the guest leaves with. For example: \"For final-year students and freshers preparing for backend roles. We run one full technical round, then spend 15 minutes on what to fix. You leave with written feedback and a practice plan.\""
+    },
+    {
+      "p": "Pick the category that fits the service itself. It is searched too. Check the profession on your profile as well, because guests can filter Explore by it."
+    },
+    {
+      "h2": "Step 3: Add a cover image"
+    },
+    {
+      "p": "This is the easiest win on the list. When we checked our active services on 16 December 2026, only 7 of 37 had a cover image. The other 30 were missing a part of listing quality that takes a few minutes to fix, and their cards showed a plain placeholder."
+    },
+    {
+      "p": "Use a bright, uncluttered photo of you at work, or of the result a guest gets. Keep text off the image, because cards are small on a phone and the title already sits below."
+    },
+    {
+      "h2": "Step 4: Earn reviews from real guests"
+    },
+    {
+      "p": "Reviews are the largest part of trust. Explore looks at your rating together with the number of reviews, so one 5-star review does not beat forty that average 4.8. A listing with no reviews gets a middle score, not zero, so new hosts are not pushed to the bottom."
+    },
+    {
+      "p": "Reviews also help guests decide. Research from Northwestern University's Spiegel Research Center found that a product with five reviews was [270% more likely to be bought](https://spiegel.medill.northwestern.edu/How-Online-Reviews-Influence-Sales) than one with none, and that the benefit of each extra review falls quickly after the first five. That study covered retail products, not sessions, but it points to a sensible first goal: your first five honest reviews."
+    },
+    {
+      "ul": [
+        "<b>Ask soon after the session,</b> while the guest still remembers what helped. Only guests who completed a booking can review you.",
+        "<b>Ask everyone, not just happy guests.</b> Never offer a discount or a gift for a good rating.",
+        "<b>Make it easy.</b> Our [message templates for asking customers for reviews](/blog/how-to-ask-customers-for-reviews) are free to copy."
+      ]
+    },
+    {
+      "h2": "Step 5: Keep your promises and your calendar"
+    },
+    {
+      "p": "When you cancel on a guest, your reliability falls. When a guest cancels, it does not count against you. The best protection is a calendar you can trust: connect Google Calendar, add buffer time, and block your holidays before someone books them."
+    },
+    {
+      "p": "Keep at least three open days in your week if you can, because open days are a small factor too. You do not need long hours. Three evenings count as three open days."
+    },
+    {
+      "h2": "Step 6: Complete your host profile"
+    },
+    {
+      "ul": [
+        "<b>Add a clear photo and a bio of two or three sentences.</b> You need both for this part to count.",
+        "<b>Verify one account.</b> Open Badges in your dashboard, then connect LinkedIn or verify your business email. Each takes about a minute.",
+        "<b>Add a social link</b> that a guest can use to see your work."
+      ]
+    },
+    {
+      "h2": "Step 7: Bring your own visitors"
+    },
+    {
+      "p": "Explore counts how many different outside websites send visitors to your page. It is a small factor, but sharing your link also brings bookings, and bookings from different people count for more than anything else on this step. Put your link in your Instagram bio, your LinkedIn profile, your own website and your Google Business Profile. Our guide to [getting clients](/blog/how-to-get-clients) compares seven channels."
+    },
+    {
+      "h2": "A 45-minute checklist to rank higher on Explore"
+    },
+    {
+      "steps": [
+        "<b>Search like a guest (5 minutes).</b> Open [Explore](/explore) and type what a guest would type. Note where you appear and which titles come first.",
+        "<b>Rewrite your titles (10 minutes).</b> Put the service first, then who it is for.",
+        "<b>Extend your descriptions (10 minutes).</b> Go past 150 characters: who, what happens, what they get.",
+        "<b>Add cover images (10 minutes).</b> One for every active service.",
+        "<b>Finish your profile (5 minutes).</b> Photo, bio, social link and one verified account.",
+        "<b>Check your week (2 minutes).</b> Three or more open days, with holidays blocked.",
+        "<b>Message your last three guests (3 minutes).</b> Ask each for an honest review."
+      ]
+    },
+    {
+      "p": "Changes to your listing usually show in Explore within a few minutes. Search again the next day and compare."
+    },
+    {
+      "h2": "Mistakes that hold listings back"
+    },
+    {
+      "ul": [
+        "<b>Booking your own services through friends.</b> Ten bookings from one friend count as one buyer, and free ones count for less. It costs effort and moves little.",
+        "<b>Copying the same service five times.</b> From a host's third result on, close rivals move ahead. One strong listing beats five thin ones.",
+        "<b>Stuffing the title with keywords.</b> It does not raise the score, and guests skip it.",
+        "<b>Changing everything every day.</b> Make one round of changes, then give it two weeks."
+      ]
+    },
+    {
+      "h2": "How is this different from other marketplaces?"
+    },
+    {
+      "p": "The ideas are common. Airbnb, for example, says that [quality, popularity, price and location](https://www.airbnb.co.in/help/article/39) heavily influence how a listing appears in its search. On Meeticulous, your price is not a ranking factor, and city matters only when a guest types or chooses one. We chose that because a good session is not better for being cheaper, and most sessions can happen online."
+    },
+    {
+      "info": {
+        "title": "Not on Meeticulous yet?",
+        "text": "You need a verified host page with at least one active service to appear in Explore. [Become a host](/become-a-host) on the free Starter plan, then follow the [beginner's setup guide](/blog/get-started-with-meeticulous)."
+      }
+    },
+    {
+      "faq": [
+        {
+          "q": "Can I pay to rank higher on Meeticulous Explore?",
+          "a": "No. Meeticulous does not sell positions in Explore. There is no boost, bid or featured fee, and Starter and Pro hosts are ranked by the same rules."
+        },
+        {
+          "q": "How long does it take to rank higher on Explore?",
+          "a": "Changes to a Meeticulous title, description or cover image usually show in Explore within a few minutes. Reviews and bookings build up more slowly, so allow a few weeks before you judge the result."
+        },
+        {
+          "q": "Do new hosts get a fair chance on Explore?",
+          "a": "Yes. On Meeticulous Explore, the match with the guest's search counts for about three quarters of the score, a listing without reviews gets a middle review score, and listings in their first 30 days get a small extra allowance."
+        },
+        {
+          "q": "Does cancelling a booking lower my rank on Explore?",
+          "a": "It can, if you are the one who cancels. Meeticulous counts cancellations made by the host. Cancellations made by a guest do not count against the host."
+        },
+        {
+          "q": "Why is my service not showing on Explore?",
+          "a": "A service appears on Meeticulous Explore only if it is active and its host is verified and in good standing. It may also be missing because the guest's filters, such as price or city, do not fit it, or because its title and description do not contain the words searched."
+        },
+        {
+          "q": "Does a lower price help me rank higher?",
+          "a": "No. Price is not a ranking factor on Meeticulous Explore. It matters only when a guest uses the price filter, which hides listings outside the chosen range."
+        }
+      ]
+    }
+  ]
+},
+{
   "slug": "get-started-with-meeticulous",
   "title": "Get Started with Meeticulous: A Beginner's Setup Guide",
   "date": "Dec 10, 2026",
