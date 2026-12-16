@@ -14,7 +14,6 @@ import ServiceCard from '../components/guest/FindServiceCard';
 import Pagination from '../components/guest/Pagination';
 import ExploreRecommendations, { ExploreCardCarousel, useExploreMobileLayout } from '../components/guest/ExploreRecommendations';
 import Seo from '../components/common/Seo';
-import '../components/common/exploreNavbarLogo.css';
 import { useAuth } from '../context/AuthContext';
 import { ogCard } from '../config/ogImages';
 import { SITE_URL, collectionPageJsonLd, breadcrumbJsonLd } from '../utils/seo';
@@ -89,6 +88,18 @@ function FindFull() {
   const reqRef   = useRef(0);
   const abortRef = useRef(null);
 
+  const resultsRef = useRef(null);
+  const [searchCount, setSearchCount] = useState(0);
+  // The desktop hero fills the screen, so a search would change results out of sight.
+  // Next frame: the URL change makes ScrollToTop jump to 0 first.
+  useEffect(() => {
+    if (!searchCount) return undefined;
+    const frame = requestAnimationFrame(() => {
+      const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+      resultsRef.current?.scrollIntoView?.({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [searchCount]);
   const filterAnchorRef = useRef(null);
   const filterFormRef = useRef(null);
   const filterStartRect = useRef(null);
@@ -293,6 +304,7 @@ function FindFull() {
       service: nextCategory === category ? service : '',
       page: '1',
     });
+    if (!mobile) setSearchCount(count => count + 1);
   };
   const shortQueryMessage = !showSamples && rejectedQuery === inputVal.trim()
     ? <p role="alert" className="mt-1 text-sm text-[var(--fg-brand)]">Enter at least 2 characters to search.</p>
@@ -690,30 +702,8 @@ function FindFull() {
               alt="Meeticulous"
               width={5104}
               height={814}
-              className="explore-wordmark-image block h-auto w-full"
+              className="block h-auto w-full"
             />
-            <svg
-              viewBox="0 0 5104.24 814.24"
-              aria-hidden="true"
-              className="explore-wordmark-ee pointer-events-none absolute inset-0 h-full w-full overflow-visible"
-              fill="none"
-              strokeWidth="19"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <defs>
-                {/* Match the ee position and scale in the bundled wordmark. */}
-                <path
-                  id="explore-wordmark-ee-path"
-                  pathLength="1"
-                  transform="translate(864.62 216.62) scale(6.180556) translate(-4 -10) translate(-4.8 0) skewX(5)"
-                  d="M14 63 C30 62 55 56 62 44 C68 30 55 18 42 22 C25 27 18 50 22 68 C26 86 50 92 72 78 C90 66 110 58 122 46 C130 34 118 18 104 22 C88 27 80 50 84 68 C88 86 112 92 138 74"
-                />
-              </defs>
-              <use href="#explore-wordmark-ee-path" className="explore-wordmark-ee__base" />
-              <use href="#explore-wordmark-ee-path" className="explore-wordmark-ee__trace explore-wordmark-ee__glow" />
-              <use href="#explore-wordmark-ee-path" className="explore-wordmark-ee__trace" />
-            </svg>
           </Link>
           <p className="mx-auto mt-[var(--space-4)] w-full max-w-3xl text-[var(--fg-2)] [container-type:inline-size]">
             <span className="block text-[length:clamp(1.125rem,3.4cqi,1.65rem)] leading-snug [text-wrap:balance]">
@@ -755,7 +745,7 @@ function FindFull() {
         </div>
       </section>
 
-      <div className="mx-auto w-[calc(100%-var(--space-5))] max-w-7xl space-y-[var(--space-8)] pb-[var(--space-9)] pt-[var(--space-6)] sm:w-[calc(100%-var(--space-8))]">
+      <div ref={resultsRef} className="mx-auto w-[calc(100%-var(--space-5))] max-w-7xl scroll-mt-32 space-y-[var(--space-8)] pb-[var(--space-9)] pt-[var(--space-6)] sm:w-[calc(100%-var(--space-8))]">
 
         {!mobile && (
           <div>

@@ -94,6 +94,13 @@ test('access promise is positive and does not say "as long as it is on Meeticulo
   expect(screen.getAllByText('Pay once, rewatch any time').length).toBeGreaterThan(0);
 });
 
+test('a free course never mentions paying', async () => {
+  renderAt(course({ price: 0 }));
+  await ready();
+  expect(screen.getAllByText('Rewatch any time').length).toBeGreaterThan(0);
+  expect(document.body.textContent).not.toMatch(/Pay once/);
+});
+
 test('price block: no fee note; compare price struck through with a floored percent chip', async () => {
   const { unmount, container } = renderAt(course({ compare_price: 1499 }));
   await ready();

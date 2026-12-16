@@ -69,3 +69,13 @@ test('uses the branded cover when the service image cannot load', () => {
   expect(screen.queryByRole('img', { name: 'Offline Meeting' })).toBeNull();
   expect(screen.getByText('Meeticulous')).toBeInTheDocument();
 });
+
+test('price uses Indian comma grouping', () => {
+  renderCard({ price: 149999 });
+  expect(screen.getByText('1,49,999').parentElement.textContent).toBe('₹1,49,999');
+});
+
+test('"1:1 …" category slugs get their colon back', () => {
+  renderCard({ category: '11-mentorship' });
+  expect(screen.getByText('1:1 mentorship')).toBeInTheDocument();
+});

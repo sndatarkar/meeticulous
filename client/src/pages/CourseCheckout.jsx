@@ -12,6 +12,7 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import { ArrowLeft, ArrowRight, ListVideo, UserRound } from "lucide-react";
 import toast from "react-hot-toast";
 import RenamedHostRedirect from "../components/common/RenamedHostRedirect";
+import { HostPhoto } from "../components/common/HostAvatar";
 import Seo from "../components/common/Seo";
 import {
   getCoursePublic, getCourseContent, sendOtp, createCourseOrder, verifyCoursePayment, enrollFreeCourse,
@@ -330,7 +331,7 @@ export default function CourseCheckout() {
               </div>
             )}
             <Link to={`/${username}`} className="flex items-center gap-2 border-t border-maroon-100 pt-2 text-xs text-neutral-700">
-              {host.profile_image ? <img src={host.profile_image} alt="" className="h-6 w-6 rounded-full object-cover" /> : <UserRound size={17} aria-hidden="true" />}
+              <HostPhoto src={host.profile_image} className="h-6 w-6 rounded-full object-cover" fallback={<UserRound size={17} aria-hidden="true" />} />
               <span className="break-words">By <strong>{hostName}</strong></span>
             </Link>
             <dl className="space-y-1.5 rounded-xl bg-[var(--course-tint)] p-2.5 text-[13px] tabular-nums">
