@@ -19,12 +19,16 @@ const { decrypt } = require('../utils/cryptoTokens');
 const { normalizeIndianMobile } = require('../utils/kycCrypto');
 const planService = require('./planService');
 const { isFeatureEnabled } = require('./featureFlags');
+const NotificationEngine = require('./notificationEngine');
+const { inAppNotify } = require('../utils/inAppNotify');
 
 const EVENTS = ['booking.confirmed', 'booking.rescheduled', 'booking.cancelled'];
 const RETRY_MINUTES = [5, 15, 60, 240, 1120]; // after failure 1..5; failure 6 is final
 const MAX_ATTEMPTS = RETRY_MINUTES.length + 1;
 const LEASE_MS = 2 * 60 * 1000;
 const DEFAULT_TZ = 'Asia/Kolkata';
+const PAUSE_AFTER_MS = 3 * 24 * 60 * 60 * 1000; // no success for 3 days
+const KEEP_DELIVERIES_MS = 30 * 24 * 60 * 60 * 1000;
 
 const minutesFromNow = (m) => new Date(Date.now() + m * 60000).toISOString();
 
@@ -148,6 +152,62 @@ async function enqueueBookingEvent(type, bookingId, opts = {}) {
   }
 }
 
+/** Tell the host their webhook was paused: an email and a bell, each on its own so one failing keeps the other. */
+async function notifyPaused(w, pausedAt) {
+  let host = '';
+  try { host = new URL(w.url).hostname; } catch (_) { /* the notice still goes without it */ } // never the full URL: its path is often a secret
+  try {
+    const { data: p, error } = await supabaseAdmin.from('profiles').select('name, email, username').eq('id', w.host_id).maybeSingle();
+    if (error) throw error;
+    if (p?.email) {
+      await NotificationEngine.send({
+        event: 'HOST_WEBHOOK_PAUSED',
+        data: {
+          email: p.email, name: p.name,
+          emailData: { first_name: (p.name || '').split(' ')[0] || 'there', webhook_host: host },
+          emailUser: { name: p.name, email: p.email, username: p.username },
+          recipientUserId: w.host_id,
+        },
+      });
+    }
+  } catch (e) { console.error('[hostWebhooks] pause email failed:', e.code || 'error'); }
+  try {
+    inAppNotify({
+      userId: w.host_id, role: 'host', type: 'HOST_WEBHOOK_PAUSED',
+      title: 'Webhook paused',
+      body: `${host || 'Your webhook address'} has not accepted bookings for 3 days, so we stopped sending. Fix it and resume.`,
+      link: '/dashboard/settings/integrations', data: { webhookId: w.id },
+      dedupeKey: `host_webhook_paused:${w.id}:${pausedAt}`, // the pause time: a resume then a second pause still gets a notice
+    });
+  } catch (e) { console.error('[hostWebhooks] pause bell failed:', e.code || 'error'); }
+}
+
+/**
+ * After a failure is recorded: pause the webhook once failing_since, as stored, is 3 days old.
+ * The conditional active -> paused update decides who notifies; matching failing_since too
+ * means a success that cleared it a moment ago wins. Never rejects.
+ */
+async function pauseIfStale(webhookId) {
+  try {
+    const { data: w, error } = await supabaseAdmin.from('host_webhooks')
+      .select('id, host_id, url, status, failing_since').eq('id', webhookId).maybeSingle();
+    if (error) throw error;
+    if (!w || w.status !== 'active' || !w.failing_since || Date.now() - new Date(w.failing_since).getTime() < PAUSE_AFTER_MS) return;
+    const pausedAt = new Date().toISOString();
+    const { data: won, error: pauseErr } = await supabaseAdmin.from('host_webhooks')
+      .update({ status: 'paused', updated_at: pausedAt })
+      .eq('id', w.id).eq('status', 'active').eq('failing_since', w.failing_since).select('id');
+    if (pauseErr) throw pauseErr;
+    if (!won || !won.length) return; // another caller paused it, or a success cleared the clock
+    const { error: failErr } = await supabaseAdmin.from('host_webhook_deliveries')
+      .update({ status: 'failed', last_error: 'webhook_paused' }).eq('webhook_id', w.id).eq('status', 'pending');
+    if (failErr) console.error('[hostWebhooks] update failed:', failErr.code || 'error');
+    await notifyPaused(w, pausedAt);
+  } catch (e) {
+    console.error('[hostWebhooks] pause failed:', e.code || 'error');
+  }
+}
+
 /** One send of one stored delivery. Never rejects. */
 async function attemptDelivery(deliveryId) {
   try {
@@ -219,6 +279,7 @@ async function attemptDelivery(deliveryId) {
     }).eq('id', row.id).eq('status', 'pending').eq('attempts', attempt)); // an in-flight failure must not undo a pause
     logErr(await supabaseAdmin.from('host_webhooks').update({ failing_since: nowIso, updated_at: nowIso })
       .eq('id', hook.id).is('failing_since', null));
+    await pauseIfStale(hook.id);
     return final ? 'failed' : 'retry';
   } catch (e) {
     console.error('[hostWebhooks] attempt failed:', e.code || 'error');
@@ -228,6 +289,7 @@ async function attemptDelivery(deliveryId) {
 
 /** The 5-minute job: send every pending delivery whose time has come. */
 async function processDue(limit = 50) {
+  if (!(await isFeatureEnabled('host_webhooks'))) return { sent: 0, failed: 0 }; // flag off: no delivery query at all
   const { data: due, error } = await supabaseAdmin
     .from('host_webhook_deliveries').select('id').eq('status', 'pending')
     .lte('next_attempt_at', new Date().toISOString()).order('next_attempt_at', { ascending: true }).limit(limit);
@@ -239,4 +301,12 @@ async function processDue(limit = 50) {
   };
 }
 
-module.exports = { EVENTS, webhookLimit, buildPayload, sign, enqueueBookingEvent, attemptDelivery, processDue, newSecret };
+/** Daily clean-up: delivery rows hold guest details, so they go after 30 days. Runs with the flag off too. */
+async function pruneDeliveries() {
+  const { data, error } = await supabaseAdmin.from('host_webhook_deliveries')
+    .delete().lt('created_at', new Date(Date.now() - KEEP_DELIVERIES_MS).toISOString()).select('id');
+  if (error) throw error;
+  return (data || []).length;
+}
+
+module.exports = { EVENTS, webhookLimit, pruneDeliveries, buildPayload, sign, enqueueBookingEvent, attemptDelivery, processDue, newSecret };
