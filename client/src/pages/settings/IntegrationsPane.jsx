@@ -1,4 +1,5 @@
-// Settings → Integrations (Kept). Only Google Calendar is real: connecting is the
+// Settings → Integrations (Kept). Two are real: webhooks (WebhooksPanel, behind the
+// host_webhooks flag) and Google Calendar. Connecting the calendar is the
 // existing OAuth redirect (getGoogleAuthUrl) and connected state rides on
 // user.google_calendar_connected. There is no disconnect endpoint, so a connected
 // calendar points the host at Google to revoke access (same as before).
@@ -11,6 +12,7 @@ import { getGoogleAuthUrl } from '../../services/api';
 import { Button } from '../../components/dashboard/ui';
 import { Panel } from '../../components/dashboard/ui/v2';
 import SettingsShell from './SettingsShell';
+import WebhooksPanel from './WebhooksPanel';
 
 // Names only: these have no backend. Shown so a host knows we heard them.
 const SOON = ['Zoom', 'Outlook Calendar', 'Apple Calendar', 'Zapier', 'Meta Pixel', 'Zoho CRM'];
@@ -55,6 +57,9 @@ export default function IntegrationsPane() {
           </div>
         </Panel>
       )}
+
+      {/* `=== true`, not `!== false`: a flag still loading, or missing, keeps it hidden. */}
+      {flags.host_webhooks === true && <WebhooksPanel />}
 
       <Panel title="Coming later" subtitle="Need one of these sooner? Tell us from Help.">
         <ul className="mb-0 flex list-none flex-wrap gap-2 p-0">

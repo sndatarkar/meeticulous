@@ -123,8 +123,40 @@ const DEMAND = (pro) => (pro
     byHour: Array.from({ length: 24 }, (_, hour) => ({ hour, bookings: { 9: 1, 10: 3, 11: 2, 12: 1, 14: 2, 15: 3, 16: 1, 20: 1 }[hour] || 0 })) }
   : { locked: true });
 
+// Settings → Integrations → Webhooks. Pro has data; Starter's plan includes none (limit 0).
+const WEBHOOKS = [
+  { id: 'wh-1', url: 'https://hook.eu1.make.com/k3v9x2q7m1b8w5t4z6n0', events: ['booking.confirmed', 'booking.rescheduled', 'booking.cancelled'], status: 'active' },
+  { id: 'wh-2', url: 'https://connect.pabbly.com/workflow/sendwebhookdata/example-old-link', events: ['booking.confirmed'], status: 'paused' },
+];
+const sent = (i, mins, event, guest_name, status, attempts) => ({
+  id: `wd-${i}`, event: `booking.${event}`, guest_name, status, attempts, created_at: new Date(Date.now() - mins * 60_000).toISOString() });
+const HOST_WEBHOOKS = (pro) => ({
+  limit: pro ? 3 : 0,
+  webhooks: pro ? WEBHOOKS : [],
+  deliveries: pro ? [
+    sent(1, 0, 'confirmed', 'Aarav Shah', 'pending', 0), sent(2, 12, 'confirmed', 'Meera Iyer', 'delivered', 1),
+    sent(3, 64, 'cancelled', 'Kabir Rao', 'pending', 2), sent(4, 190, 'rescheduled', 'Ananya Gupta', 'delivered', 1),
+    sent(5, 1500, 'confirmed', null, 'failed', 6), sent(6, 2900, 'confirmed', 'Rohan Das', 'delivered', 1),
+    sent(7, 4400, 'cancelled', 'Ishita Menon', 'delivered', 2),
+  ] : [],
+});
+/** Answers for webhook writes, shaped like the API's. undefined = not a webhook path. Nothing is kept. */
+export const previewWebhookWrite = (method, path, body = {}) => {
+  const [, root, id, action] = path.split('/');
+  if (root !== 'host-webhooks') return undefined;
+  const secret = 'whsec_preview_only_4f8a1c9e7b2d6035';
+  if (action === 'secret') return { secret };
+  // The paused one answers with an error, so both test results can be seen.
+  if (action === 'test') return id === 'wh-2' ? { ok: false, status_code: 404, error: 'http_error' } : { ok: true, status_code: 200, error: null };
+  if (method === 'DELETE') return '';
+  if (body.url !== undefined && !/^https:\/\//.test(body.url)) return { __previewError: 400, message: 'Use a link that starts with https://' };
+  const base = WEBHOOKS.find((w) => w.id === id) || { id: id || `wh-${Date.now()}`, status: 'active' };
+  return { webhook: { ...base, ...body }, ...(id ? {} : { secret }) };
+};
+
 // ?dash_state=empty — a brand-new host: no bookings, nothing paid.
 const EMPTY = (pro) => ({
+  '/host-webhooks': { ...HOST_WEBHOOKS(pro), webhooks: [], deliveries: [] },
   '/bookings/host': [],
   '/vendor/intelligence/overview': {
     ...OVERVIEW(pro), headline: { netRevenue: 0, paidBookings: 0, profileViews: null, viewToBook: null },
@@ -231,7 +263,7 @@ export const buildFixtures = ({ pro = false } = {}) => ({
     dashboard_v2: true, dashboard_sections_v2: true, console_v2: true, payouts: true, earnings: true,
     transactions: true, services: true, coupons: true, digital_products: true, community: true,
     community_v2: true, community_memberships: true, availability_editor: true, google_calendar: true,
-    course_purchase: true, badges_v2: true,
+    course_purchase: true, badges_v2: true, host_webhooks: true,
   },
   '/notifications': { notifications: [
     { id: 'n1', type: 'booking_new', title: 'New booking', body: 'Aarav Shah booked Funnel Teardown', link: '/dashboard/bookings', created_at: at(0, 9, 12), read_at: null, data: {} },
@@ -279,6 +311,7 @@ export const buildFixtures = ({ pro = false } = {}) => ({
   '/vendor/intelligence/audience': AUDIENCE(pro),
   '/vendor/intelligence/demand': DEMAND(pro),
   '/vendor/badges': { badges: BADGES },
+  '/host-webhooks': HOST_WEBHOOKS(pro),
   ...buildCrmFixtures(),
   ...GROW(growCase()),
   ...buildMoneyFixtures(),

@@ -1016,6 +1016,16 @@ export const crmAddNote           = (id, body)       => API.post(`/crm/customers
 export const crmDeleteNote        = (id, noteId)     => API.delete(`/crm/customers/${id}/notes/${noteId}`);
 export const crmUpdateAttributes  = (id, data)       => API.patch(`/crm/customers/${id}/attributes`, data);
 
+// ── Host webhooks (Settings → Integrations) ───────────────────
+// NOT /webhooks: that path takes incoming provider webhooks. The signing secret
+// comes back only from create and rotate; never store it.
+export const getHostWebhooks         = ()         => API.get('/host-webhooks');
+export const createHostWebhook       = (data)     => API.post('/host-webhooks', data); // { url, events }
+export const updateHostWebhook       = (id, data) => API.patch(`/host-webhooks/${id}`, data);
+export const deleteHostWebhook       = (id)       => API.delete(`/host-webhooks/${id}`);
+export const rotateHostWebhookSecret = (id)       => API.post(`/host-webhooks/${id}/secret`);
+export const testHostWebhook         = (id)       => API.post(`/host-webhooks/${id}/test`);
+
 // ── Admin: Host 360° ──────────────────────────────────────────
 // Super-admin operational command-center for a single host. All routes are
 // requireAdmin(<perm>)-gated server-side; the bas_admin token is attached
