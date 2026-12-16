@@ -41,9 +41,11 @@ export default function SearchSheet({ open, onClose, fields, search, label, plac
   const inputRef = useRef(null);
   useEffect(() => {
     if (!open) return undefined;
-    const previous = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    return () => { document.body.style.overflow = previous; };
+    // On the root, as Navbar does: locking the body sent the page back to its top.
+    const root = document.documentElement;
+    const previous = root.style.overflow;
+    root.style.overflow = 'hidden';
+    return () => { root.style.overflow = previous; };
   }, [open]);
 
   return createPortal(
