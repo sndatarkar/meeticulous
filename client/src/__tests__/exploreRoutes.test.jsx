@@ -43,6 +43,13 @@ describe('Explore hub wiring', () => {
     expect(RESERVED_FIRST_SEGMENTS).toContain(source.slice(1));
   });
 
+  it('a host’s own pages keep their addresses', () => {
+    for (const path of ['/:profileSlug/courses', '/:profileSlug/products']) expect(app).toContain(`path="${path}" element={<HostProfile`);
+    const { redirects } = JSON.parse(read('vercel.json'));
+    // Exact sources only: nothing that could also match /asha/courses.
+    for (const rule of redirects.filter(({ destination }) => destination.startsWith('/explore'))) expect(rule.source).toMatch(/^\/[a-z]+$/);
+  });
+
   it('a page that is still closed has no short link yet', () => {
     for (const word of ['membership', 'memberships']) expect(RESERVED_FIRST_SEGMENTS).not.toContain(word);
   });

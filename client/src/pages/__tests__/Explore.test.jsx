@@ -2,6 +2,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent, within } from '@testing-library/react';
 import { MemoryRouter, Routes, Route, useLocation, useNavigate } from 'react-router-dom';
 import Explore from '../Explore';
+import ExploreResults from '../ExploreResults';
 import { ExploreCardCarousel } from '../../components/guest/ExploreRecommendations';
 import { getExploreServices, getGuestBookings } from '../../services/api';
 import { useAuth } from '../../context/AuthContext';
@@ -54,6 +55,7 @@ beforeEach(() => {
 
 describe('<Explore> start page', () => {
   it('searching opens the results page, and Back returns here', async () => {
+    getExploreServices.mockImplementation(({ type }) => Promise.resolve({ data: { ...reply(cards(8)).data, type: type === 'auto' ? 'services' : type } }));
     open('/explore?utm_source=ig');
     const box = screen.getByRole('combobox', { name: 'What are you looking for?' });
     fireEvent.change(box, { target: { value: 'yoga in Nagpur' } });
@@ -131,6 +133,29 @@ describe('<Explore> start page', () => {
     getExploreServices.mockResolvedValue(reply([]));
     open('/explore');
     await vi.waitFor(() => expect(seo.mock.calls.at(-1)[0].robots).toBe('noindex, follow'));
+  });
+});
+
+describe('from the start page to the chosen page, together', () => {
+  it('shows the results from the one request that chose the page', async () => {
+    getExploreServices.mockImplementation(({ type }) => Promise.resolve({ data: type === 'auto'
+      ? { type: 'courses', items: [{ id: 'c', title: 'React from scratch', url: '/asha/courses/react' }], meta: { total: 1, totalPages: 1, match: 'exact', counts: {} },
+        filters: { parsed: { text: 'react course', location: 'Nagpur', mode: '', rest: 'react course' }, applied: { city: 'Nagpur', mode: '' } } }
+      : { type: type || 'services', items: [], services: cards(8), meta: {} } }));
+    render(
+      <MemoryRouter initialEntries={['/explore']}>
+        <Where />
+        <Routes><Route path="/explore" element={<Explore />} /><Route path="/explore/courses" element={<ExploreResults type="courses" />} /></Routes>
+      </MemoryRouter>,
+    );
+    const box = screen.getByRole('combobox', { name: 'What are you looking for?' });
+    fireEvent.change(box, { target: { value: 'react course in Nagpur' } });
+    fireEvent.submit(box.closest('form'));
+    expect(await screen.findByText('React from scratch')).toBeTruthy();
+    expect(where()).toBe('/explore/courses?q=react+course&city=Nagpur');
+    expect(getExploreServices.mock.calls.filter(([params]) => params.log !== 0)).toHaveLength(1);
+    fireEvent.click(screen.getByText('Back'));
+    expect(where()).toBe('/explore');
   });
 });
 

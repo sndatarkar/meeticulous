@@ -31,9 +31,10 @@ export default function CardGrid({ type, items, loading = false, dim = false, co
   );
 }
 
+// data-load-error: scripts/prerender.mjs must never save this state as the page.
 export function LoadError({ type, onRetry }) {
   return (
-    <div role="alert" className="rounded-xl border border-[var(--border-1)] bg-[var(--bg-page)] px-[var(--space-6)] py-[var(--space-11)] text-center">
+    <div role="alert" data-load-error className="rounded-xl border border-[var(--border-1)] bg-[var(--bg-page)] px-[var(--space-6)] py-[var(--space-11)] text-center">
       <p className="m-0 font-heading text-lg font-bold text-[var(--fg-heading)]">We couldn’t load the {TYPES[type].many}</p>
       <p className="m-0 mt-[var(--space-2)] text-sm text-[var(--fg-2)]">They may be unavailable for a moment. Please try again.</p>
       <button type="button" onClick={onRetry} className="mt-btn mt-btn--primary mt-[var(--space-5)]">Try again</button>
