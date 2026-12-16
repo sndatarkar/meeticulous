@@ -1,5 +1,5 @@
 // exploreSearch: deterministic query parse + in-memory match/rank + fallbacks.
-const { search, parseQuery, diversify, facetsOf, suggest, norm, cityOf } = require('../../lib/exploreSearch');
+const { search, parseQuery, diversify, facetsOf, suggest, explain, pinKey, norm, cityOf } = require('../../lib/exploreSearch');
 
 // Minimal catalog entry, shaped like exploreController.toEntry().
 const entry = (id, o = {}) => ({
@@ -202,5 +202,62 @@ describe('suggest', () => {
   test('fallback results are not suggestions', () => {
     expect(suggest(cat, 'zzz')).toEqual([]);
     expect(suggest(cat, 'zzz in Nagpur')).toEqual([]);
+  });
+});
+
+describe('pins', () => {
+  const NOW = Date.parse('2026-12-20T00:00:00Z');
+  const pin = (query, position, o = {}) =>
+    ({ query, position, starts: '2026-12-01T00:00:00Z', ends: '2026-12-31T00:00:00Z', ...o });
+  const withPins = (pins) => CATALOG.map((e) => ({ ...e, pins: pins[e.card.id] || [] }));
+  const run = (pins, o) => search(withPins(pins), o, NOW);
+
+  test('a pin puts its listing at that place, only for its search', () => {
+    const pins = { advocate: [pin('review', 1)] };
+    expect(ids(run(pins, { q: 'review' }))).toEqual(['advocate', 'code', 'resume']);
+    expect(ids(run(pins, { q: 'resume' }))).toEqual(['resume']);
+    expect(ids(run(pins, {}))[0]).toBe('code');
+  });
+  test('case, filler words and city words do not stop a pin', () => {
+    expect(ids(run({ mock: [pin('resume', 1)] }, { q: 'best Resume in Nagpur' }))[0]).toBe('mock');
+  });
+  test('two pins keep their places and nothing repeats', () => {
+    const r = ids(run({ ca: [pin('', 2)], resume: [pin('', 1)] }, {}));
+    expect(r.slice(0, 2)).toEqual(['resume', 'ca']);
+    expect(new Set(r).size).toBe(CATALOG.length);
+    expect(r).toHaveLength(CATALOG.length);
+  });
+  test('only between its dates', () => {
+    const r = (o) => ids(run({ resume: [pin('', 1, o)] }, {}))[0];
+    expect(r({ ends: '2026-12-19T00:00:00Z' })).toBe('code');
+    expect(r({ starts: '2026-12-21T00:00:00Z' })).toBe('code');
+    expect(r({})).toBe('resume');
+  });
+  test('never against a filter the guest chose', () => {
+    const pins = { resume: [pin('review', 1)] }; // online, Pune
+    expect(ids(run(pins, { q: 'review', mode: 'offline' }))).not.toContain('resume');
+    expect(ids(run(pins, { q: 'review', price: 'free' }))).toEqual([]);
+  });
+  test('a pin answers a search that had no match, as a real match', () => {
+    const r = run({ code: [pin('zzzz', 1)] }, { q: 'zzzz' });
+    expect(ids(r)).toEqual(['code']);
+    expect(r.match).toBe('exact');
+  });
+  test('pinKey: what is stored is what a search looks up', () => {
+    expect(pinKey('  Best Resume in Nagpur ')).toBe('resume');
+    expect(pinKey('1:1 Session')).toBe('1 1 session');
+    expect(pinKey('Nagpur')).toBe('');
+    expect(pinKey('')).toBe('');
+  });
+});
+
+describe('explain', () => {
+  test('same order as search, with why each listing is there', () => {
+    const r = explain(CATALOG, { q: 'resume review' });
+    expect(r.rows.map((x) => x.card.id)).toEqual(ids(search(CATALOG, { q: 'resume review' })));
+    const top = r.rows[0];
+    expect(top.hits).toEqual([{ word: 'resume', field: 'title' }, { word: 'review', field: 'title' }]);
+    expect(top.final).toBeCloseTo(top.mult * top.eff);
+    expect(top.pinned).toBe(false);
   });
 });
