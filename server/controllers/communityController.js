@@ -865,7 +865,9 @@ const mentionSuggest = handle(async (req, res) => {
 // GET /link-preview?url= — SSRF-safe OpenGraph preview for FB/X-style link cards in the feed.
 const { parse: parseHtml } = require('node-html-parser');
 const { isBlockedHost, isCompetitorHost } = require('../services/community/text');
+const { safeGetText } = require('../lib/safeFetch');
 const LINK_PREVIEW_CACHE = new Map(); // url -> { data, exp }
+// Early exit for plainly local hosts. The real SSRF guard is lib/safeFetch, which checks resolved addresses.
 const PRIVATE_HOST_RE = /^(localhost|127\.|10\.|192\.168\.|169\.254\.|0\.0\.0\.0|\[?::1\]?|172\.(1[6-9]|2\d|3[01])\.)|\.(local|internal|localhost)$/i;
 
 const linkPreview = handle(async (req, res) => {
@@ -890,14 +892,14 @@ const linkPreview = handle(async (req, res) => {
 
   let data = { url: cacheKey, domain: host, title: host, description: null, image: null };
   try {
-    const resp = await fetch(cacheKey, {
-      redirect: 'follow',
-      signal: AbortSignal.timeout(3500),
+    const { text } = await safeGetText(cacheKey, {
+      timeoutMs: 3500,
+      maxBytes: 480000, // enough for the 120k characters parsed below, even at 4 bytes each
+      accept: (r) => r.statusCode >= 200 && r.statusCode < 300 && (r.headers['content-type'] || '').includes('text/html'),
       headers: { 'User-Agent': 'MeeticulousLinkPreview/1.0 (+https://meeticulous.com)', Accept: 'text/html' },
     });
-    const ct = resp.headers.get('content-type') || '';
-    if (resp.ok && ct.includes('text/html')) {
-      const html = (await resp.text()).slice(0, 120000);
+    if (text !== null) {
+      const html = text.slice(0, 120000);
       const root = parseHtml(html);
       const meta = (k) => (
         root.querySelector(`meta[property="${k}"]`)?.getAttribute('content')
