@@ -78,6 +78,12 @@ describe('the bar, in the page and in the top bar', () => {
     expect(dock.previousElementSibling.style.height).toBe('');
   });
 
+  it('leaving the page while it is pinned works', () => {
+    const { unmount } = setup();
+    scrollTo(-900);
+    expect(() => unmount()).not.toThrow();
+  });
+
   it('with reduced motion it is either here or there', () => {
     vi.stubGlobal('matchMedia', query => ({ matches: query.includes('reduced-motion'), addEventListener() {}, removeEventListener() {} }));
     setup();

@@ -17,6 +17,7 @@ const NARROW_OVER = 130; // px of scroll the width takes, some of it after the b
 export default function useBarProgress({ markRef, dockRef, onMove }) {
   useEffect(() => {
     const dock = dockRef.current;
+    const mark = markRef.current; // kept: on the way out the refs are already empty
     const nav = document.querySelector('[data-navbar-main-row]')?.closest('nav');
     if (!nav) return undefined; // nothing to become part of
     const reduced = window.matchMedia?.(REDUCED);
@@ -27,13 +28,13 @@ export default function useBarProgress({ markRef, dockRef, onMove }) {
     const hold = (on) => {
       if (on === held) return;
       held = on;
-      markRef.current.style.height = on ? `${dock.offsetHeight}px` : '';
+      mark.style.height = on ? `${dock.offsetHeight}px` : '';
       dock.style.width = on ? `${dock.getBoundingClientRect().width}px` : '';
       dock.toggleAttribute('data-held', on);
     };
     const measure = () => { hold(false); rest = parseFloat(getComputedStyle(dock).top) || 0; last = -1; update(); };
     const update = () => {
-      const top = markRef.current.getBoundingClientRect().top; // where it would be, were it not resting
+      const top = mark.getBoundingClientRect().top; // where it would be, were it not resting
       hold(top - rest < -HOLD_AFTER);
       const start = Math.min(top + window.scrollY - rest, 120); // distance the change is spread over
       const gone = start - (top - rest);
