@@ -46,6 +46,16 @@ test('markHalted notifies the host — email + in-app SUBSCRIPTION_HALTED', asyn
   expect(data.emailData.plan_name).toBe('creator');
 });
 
+// Pro runs until the paid period ends (planService.resolveVendorPlan), so a failed charge
+// does not pause anything.
+test('the in-app notice names the plan and never says it is paused', async () => {
+  require('../../services/planService').getPlan.mockResolvedValueOnce({ name: 'Pro' });
+  await svc.markHalted({ id: 'sub_x' });
+  const { inApp, emailData } = notifySend.mock.calls.find((c) => c[0].event === 'SUBSCRIPTION_HALTED')[0].data;
+  expect(inApp.body).toBe("We couldn't charge your Pro renewal. Update your payment method to keep Pro.");
+  expect(emailData.plan_name).toBe('Pro');
+});
+
 test('markHalted with no matching host sends nothing', async () => {
   // Re-mock profiles.update to return an empty row set for this case.
   const { supabaseAdmin } = require('../../config/supabase');
