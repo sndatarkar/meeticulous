@@ -19,7 +19,6 @@ const razorpayConfig = require('./razorpayConfig');
 const { trackServer } = require('../utils/trackServer');
 const { resolveGuestId } = require('../utils/posthog');
 const { finalizeBookingCapture } = require('./bookingCapture');
-const { resolveBookingServicePrice } = require('../lib/pricingEngine');
 const { sendBookingConfirmation } = require('./bookingConfirmation');
 // Same GST/commission invoice generators the verify + webhook paths use, so a
 // reconciler-healed booking mints a real invoice instead of the dashboard fallback.
@@ -87,15 +86,6 @@ async function reconcile() {
         paymentId: captured.id,
         feePaise: captured.fee,
         taxPaise: captured.tax,
-        pricing: {
-          commission_applied: b.commission_applied,
-          commission_gst: b.commission_gst,
-          platform_fee_amount: b.platform_fee_amount,
-          platform_fee_gst: b.platform_fee_gst,
-          customer_total: b.customer_total,
-          host_id: b.host_id,
-          service_price: resolveBookingServicePrice(b),
-        },
       });
       if (!paid) continue; // someone else won the transition
 

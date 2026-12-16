@@ -32,39 +32,24 @@ const isMissingCol = (err) => /Could not find the|column.*does not exist/i.test(
  * @param {string}  a.paymentId       razorpay_payment_id
  * @param {number} [a.feePaise]       Razorpay fee in paise (INCLUDES tax). Omit if unknown.
  * @param {number} [a.taxPaise]       Razorpay tax in paise.
- * @param {object} [a.pricing]        pre-fetched snapshot to avoid a DB read:
- *   { commission_applied, commission_gst, platform_fee_amount, platform_fee_gst,
- *     customer_total, host_id, service_price }
  * @returns {Promise<{updated:object|null, vendorAmount?:number, feeExclTax?:number, tax?:number}>}
  *          updated is the booking row after the transition, or null if no row
  *          transitioned (already paid / cancelled / not found).
  */
-async function finalizeBookingCapture({ bookingId, paymentId, feePaise, taxPaise, pricing }) {
-  let snap = pricing;
-  if (!snap) {
-    const BASE_COLS = 'commission_applied, commission_gst, commission_taxable, tds_amount, tcs_amount, platform_fee_amount, platform_fee_gst, customer_total, host_id, services(price)';
-    let { data: bk, error: bkErr } = await supabaseAdmin
-      .from('bookings')
-      .select(`${BASE_COLS}, service_price, discount_amount, platform_fee_gross`)
-      .eq('id', bookingId)
-      .single();
-    if (bkErr && isMissingCol(bkErr)) {
-      ({ data: bk } = await supabaseAdmin.from('bookings').select(BASE_COLS).eq('id', bookingId).single());
-    }
-    if (!bk) return { updated: null };
-    snap = {
-      commission_applied: bk.commission_applied,
-      commission_gst: bk.commission_gst,
-      commission_taxable: bk.commission_taxable,
-      tds_amount: bk.tds_amount,
-      tcs_amount: bk.tcs_amount,
-      platform_fee_amount: bk.platform_fee_amount,
-      platform_fee_gst: bk.platform_fee_gst,
-      customer_total: bk.customer_total,
-      host_id: bk.host_id,
-      service_price: resolveBookingServicePrice(bk),
-    };
-  }
+async function finalizeBookingCapture({ bookingId, paymentId, feePaise, taxPaise }) {
+  // Always read the booking-time snapshot here. Callers used to pass their own
+  // copy to save a read, and two of them left out tds_amount / tcs_amount, so
+  // those bookings were finalised at the legacy default withholding rates
+  // (found on a live booking, 2026-12-15).
+  const BASE_COLS = 'commission_applied, commission_gst, commission_taxable, tds_amount, tcs_amount, platform_fee_amount, platform_fee_gst, customer_total, host_id, services(price)';
+  const read = (cols) => supabaseAdmin.from('bookings').select(cols).eq('id', bookingId).single();
+  let { data: bk, error: bkErr } = await read(`${BASE_COLS}, service_price, discount_amount, platform_fee_gross`);
+  if (bkErr && isMissingCol(bkErr)) ({ data: bk, error: bkErr } = await read(BASE_COLS));
+  // PGRST116 = no such row. Any other read error must surface: the payment is
+  // already captured, and "no row" reads as "already paid" to the callers.
+  if (bkErr && bkErr.code !== 'PGRST116') throw bkErr;
+  if (!bk) return { updated: null };
+  const snap = { ...bk, service_price: resolveBookingServicePrice(bk) };
 
   const feeTotal = feePaise != null ? Number(feePaise) / 100 : 0;
   let tax = taxPaise != null ? Number(taxPaise) / 100 : 0;
