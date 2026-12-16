@@ -130,6 +130,12 @@ describe('a list that fails to load', () => {
   });
 });
 
+test('typed price, profession and product type come back as filters, and are logged as such', async () => {
+  const { body } = await get('type=auto&q=free+resume+template');
+  expect(body).toMatchObject({ type: 'products', filters: { q: 'free resume template', parsed: { rest: 'resume' }, applied: { price: 'free', kind: 'template', category: '' } } });
+  expect(insert.mock.calls[0][0]).toMatchObject({ query: 'free resume template', filters: { price: 'free', kind: 'template' } });
+});
+
 test('logging: type, whether it was chosen, and item_id for anything but a service', async () => {
   await get('type=auto&q=react+course');
   expect(insert).toHaveBeenCalledTimes(1);

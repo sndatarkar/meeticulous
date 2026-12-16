@@ -399,4 +399,4 @@ function suggestGood(catalog, q, type) {
   return [{ type: name.toLowerCase(), title: card.title, subtitle: `${name} by ${card.hostName || card.hostUsername}`, url: card.url }];
 }
 
-module.exports = { search, searchHosts, explain, pinKey, suggest, suggestGood, parseQuery, diversify, facetsOf, typeWordOf, norm, cityOf, MAX_RESULTS };
+module.exports = { search, searchHosts, explain, pinKey, suggest, suggestGood, parseQuery, diversify, facetsOf, typeWordOf, trimStopwords, wordsOf, norm, cityOf, MAX_RESULTS };

@@ -7,9 +7,9 @@
 const { supabaseAdmin } = require('../config/supabase');
 const responseCache = require('../services/responseCache');
 const { setPublicCache } = require('../utils/httpCache');
-const { search, searchHosts, suggest, suggestGood, facetsOf, typeWordOf, norm, cityOf } = require('../lib/exploreSearch');
-const { OPEN_TYPES, TYPE_FILTERS, PRODUCT_KINDS } = require('../lib/exploreTypes');
-const { chooseType, PEOPLE } = require('../lib/exploreChoose');
+const { suggest, suggestGood, facetsOf, norm, cityOf } = require('../lib/exploreSearch');
+const { OPEN_TYPES, PRODUCT_KINDS } = require('../lib/exploreTypes');
+const { resolve, listOf } = require('../lib/exploreResolve');
 const { loadCourses, loadProducts } = require('../services/exploreGoods');
 const { controlRows, loadHidden } = require('../services/searchControls');
 
@@ -159,7 +159,6 @@ async function buildCatalog() {
 
 // One cached list per type. Hosts are read from the services list.
 const LISTS = { services: buildCatalog, courses: loadCourses, products: loadProducts };
-const listOf = (type) => (type === 'hosts' ? 'services' : type);
 const openLists = () => [...new Set(OPEN_TYPES.map(listOf))];
 
 // { services: entry[], courses: entry[], … } for the open types. A list that fails to
@@ -229,29 +228,9 @@ const paginate = (ranked, page, limit) => {
 // honour the same filters.
 function buildResponse(lists, controls) {
   const { category, service, q, price, kind, page, limit } = controls;
-  const found = {};
-  const counts = {};
-  const named = typeWordOf(q);
-  for (const name of OPEN_TYPES) {
-    const list = lists[listOf(name)];
-    if (!list) continue;
-    // Each page searches with the filters it has, so a tab's count is what the tab shows.
-    const options = { q, named: name === named, ...Object.fromEntries(TYPE_FILTERS[name].map((key) => [key, controls[key]])) };
-    const result = name === 'hosts' ? searchHosts(list, options) : search(list, options);
-    found[name] = { ...result, total: result.cards.length };
-    // Real matches only: "here is everything else" is not a match.
-    counts[name] = result.match === 'exact' || result.match === 'partial' ? result.cards.length : 0;
-  }
-  // A city or "in person" typed now, or a filter the guest can see. On Courses and
-  // Products a remembered city is in the address but not on the page.
-  const seen = found.services || {};
-  const typed = seen.parsed?.location || seen.parsed?.mode === 'offline';
-  const filtered = (!controls.prefer || PEOPLE.includes(controls.prefer)) && (seen.applied?.city || seen.applied?.mode === 'offline');
-  const type = controls.type !== 'auto' ? controls.type : chooseType({
-    q, found, prefer: controls.prefer, place: Boolean(typed || filtered), open: OPEN_TYPES,
-    hostNames: (lists.services || []).filter((e) => e.hostIndexable).map((e) => norm(e.card.hostName)),
-  });
-  if (!found[type]) return null; // the one list this answer needs is missing
+  const answer = resolve(lists, controls, OPEN_TYPES);
+  if (!answer) return null; // the one list this answer needs is missing
+  const { type, found, counts, controls: used } = answer;
   const { cards, parsed, applied, match } = found[type];
   const { total, totalPages, start, items } = paginate(cards, page, limit);
   return {
@@ -264,7 +243,11 @@ function buildResponse(lists, controls) {
       meta: { page, limit, total, totalPages, hasMore: page < totalPages, match, counts },
       // `parsed`: what was understood from the typed words. `applied`: the city and
       // mode actually asked for, typed or chosen, even when results had to relax them.
-      filters: { category, service, q, price, kind, parsed, applied },
+      // price, category, service and kind include what was read from the words.
+      filters: {
+        category, service, q, price, kind, parsed,
+        applied: { ...applied, price: used.price, category: used.category, service: used.service, kind: used.kind },
+      },
       facets: facetsOf(lists[listOf(type)].filter((e) => type !== 'hosts' || e.hostIndexable)),
     },
   };
@@ -289,12 +272,11 @@ async function listServices(req, res) {
     const { body, start } = answer;
 
     if (req.query.log !== '0') {
-      const { category, service, price, kind } = controls;
-      const { parsed, applied } = body.filters;
+      const { parsed, applied: { city, mode, price, category, service, kind } } = body.filters;
       logSearchEvent(req, {
         q: controls.q,
         filters: {
-          type: body.type, auto: controls.type === 'auto', category, service, price, kind, ...parsed, applied, match: body.meta.match,
+          type: body.type, auto: controls.type === 'auto', category, service, price, kind, ...parsed, applied: { city, mode }, match: body.meta.match,
         },
         page: controls.page,
         // Only services are named service_id; explore_clicks and the admin console join on it.
