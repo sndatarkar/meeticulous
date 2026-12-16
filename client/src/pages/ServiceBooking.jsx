@@ -1,3 +1,4 @@
+import OtpVerification, { useOtpCooldown } from "../components/ui/OtpVerification";
 import { useState, useEffect, useRef, useMemo } from "react";
 import { useParams, Link, useSearchParams } from "react-router-dom";
 import { BadgeCheck, ChevronDown, ChevronLeft } from "lucide-react";
@@ -31,7 +32,7 @@ import { fireCelebration } from "../utils/celebration";
 import loadRazorpay from "../utils/loadRazorpay";
 import { SlotPulse, AgentDuty } from "../components/loaders/MeeticulousLoader";
 import CancellationPolicyNote from "../components/booking/CancellationPolicyNote";
-import { INDIAN_STATES } from "../lib/indianStates";
+import BillingStateInput from "../components/ui/BillingStateInput";
 import { toastError } from '../utils/toastError';
 import { slotPartsInTz } from '../utils/slotDeepLink';
 import { formatInrPrice } from '../components/profile/ProfileIcons';
@@ -226,65 +227,6 @@ const FloatingInput = ({ id, label, type = "text", value, onChange, required, au
   </div>
 );
 
-// 6-box OTP entry. Keeps the parent's joined string in sync (so verify +
-// auto-submit are unchanged); auto-advances focus and pops each box on entry.
-const OTP_LEN = 6;
-const OtpBoxes = ({ value, onChange, tc }) => {
-  const refs = useRef([]);
-  const [pop, setPop] = useState(-1);
-  const focus = (i) => refs.current[Math.max(0, Math.min(OTP_LEN - 1, i))]?.focus();
-
-  const handleChange = (i, e) => {
-    const digits = e.target.value.replace(/\D/g, "");
-    if (!digits) return;
-    if (digits.length === 1) {
-      onChange((value.slice(0, i) + digits + value.slice(i + 1)).slice(0, OTP_LEN));
-      setPop(i);
-      window.setTimeout(() => setPop((p) => (p === i ? -1 : p)), 180);
-      if (i < OTP_LEN - 1) focus(i + 1);
-    } else {
-      const next = (value.slice(0, i) + digits).slice(0, OTP_LEN);
-      onChange(next);
-      focus(next.length);
-    }
-  };
-  const handleKeyDown = (i, e) => {
-    if (e.key === "Backspace") {
-      e.preventDefault();
-      if (value[i]) onChange(value.slice(0, i) + value.slice(i + 1));
-      else if (i > 0) { onChange(value.slice(0, i - 1) + value.slice(i)); focus(i - 1); }
-    } else if (e.key === "ArrowLeft") focus(i - 1);
-    else if (e.key === "ArrowRight") focus(i + 1);
-  };
-  const handlePaste = (e) => {
-    e.preventDefault();
-    const digits = (e.clipboardData.getData("text") || "").replace(/\D/g, "").slice(0, OTP_LEN);
-    if (digits) { onChange(digits); focus(digits.length); }
-  };
-
-  return (
-    <div className="flex justify-center gap-2 sm:gap-2.5" onPaste={handlePaste}>
-      {Array.from({ length: OTP_LEN }).map((_, i) => (
-        <input
-          key={i}
-          ref={(el) => (refs.current[i] = el)}
-          type="text"
-          inputMode="numeric"
-          maxLength={1}
-          autoComplete={i === 0 ? "one-time-code" : "off"}
-          value={value[i] || ""}
-          onChange={(e) => handleChange(i, e)}
-          onKeyDown={(e) => handleKeyDown(i, e)}
-          onFocus={(e) => e.target.select()}
-          autoFocus={i === 0}
-          className={`w-11 h-14 sm:w-12 text-center text-2xl font-bold rounded border-2 outline-none transition-colors ${pop === i ? "otp-pop" : ""}`}
-          style={{ borderColor: value[i] ? tc : "var(--color-line)", color: "#111827" }}
-        />
-      ))}
-    </div>
-  );
-};
-
 // Props are only used by the website widget (pages/embed/EmbedBooking.jsx):
 //   prefill      { name, email, phone } from the host's page — fills EMPTY fields only
 //   onConfirmed  called once with a PII-free summary when the booking is confirmed
@@ -341,9 +283,8 @@ const ServiceBooking = ({ prefill = null, onConfirmed = null, onHostLoaded = nul
     gstin: user?.billing_details?.gstin || "",
     pan: user?.billing_details?.pan || "",
   });
-  const [stateOpen, setStateOpen] = useState(false); // state combobox dropdown
   const [showBilling, setShowBilling] = useState(false); // reveal optional billing address / GSTIN / notes
-  const [resendIn, setResendIn] = useState(0); // OTP resend cooldown (seconds)
+  const [resendIn, setResendIn] = useOtpCooldown();
   const [invoiceRef, setInvoiceRef] = useState(null); // {id, token}
 
   const [otp, setOtp] = useState("");
@@ -1115,13 +1056,6 @@ const ServiceBooking = ({ prefill = null, onConfirmed = null, onHostLoaded = nul
     ? host.theme_color
     : (seededTheme || DEFAULT_THEME_COLOR);
   const textOnTheme = getContrastColor(tc);
-
-  // OTP resend cooldown tick.
-  useEffect(() => {
-    if (resendIn <= 0) return undefined;
-    const t = setTimeout(() => setResendIn((s) => s - 1), 1000);
-    return () => clearTimeout(t);
-  }, [resendIn]);
 
   // Masked phone for the verify screen: dial code + last 4, middle dotted.
   const maskedPhone = (() => {
@@ -1908,49 +1842,12 @@ const ServiceBooking = ({ prefill = null, onConfirmed = null, onHostLoaded = nul
                       detail is optional and tucked behind the toggle below. */}
                   <div>
                   <label htmlFor="bk-state" className={bkLabelCls}>State{isPaid && <span style={{ color: "#e42527" }}> *</span>}</label>
-                  <div className="relative">
-                    <input
-                      id="bk-state"
-                      placeholder="Start typing your state…"
-                      autoComplete="off"
-                      className="fb-input fb-input--sm"
-                      value={billing.state}
-                      onFocus={() => setStateOpen(true)}
-                      onBlur={() => setTimeout(() => setStateOpen(false), 120)}
-                      onChange={(e) => {
-                        // Case/space-insensitive: a typed "maharashtra" used to leave
-                        // state_code empty and the Continue button silently disabled.
-                        const typed = e.target.value;
-                        const hit = INDIAN_STATES.find((s) => s.name.toLowerCase() === typed.trim().toLowerCase());
-                        setStateOpen(true);
-                        setBilling((b) => ({ ...b, state: hit ? hit.name : typed, state_code: hit?.code || "" }));
-                      }}
-                    />
-                    {stateOpen && billing.state.trim().length >= 3 && (() => {
-                      const q = billing.state.trim().toLowerCase();
-                      const matches = INDIAN_STATES.filter((s) => s.name.toLowerCase().includes(q));
-                      if (!matches.length) return null;
-                      return (
-                        <ul className="absolute left-0 right-0 top-full z-30 mt-1 max-h-56 overflow-y-auto rounded-lg border border-gray-100 bg-white py-1 shadow-lg">
-                          {matches.map((s) => (
-                            <li key={s.code}>
-                              <button
-                                type="button"
-                                className="block w-full px-3 py-1.5 text-left text-sm hover:bg-gray-50"
-                                onMouseDown={(e) => e.preventDefault()}
-                                onClick={() => {
-                                  setBilling((b) => ({ ...b, state: s.name, state_code: s.code }));
-                                  setStateOpen(false);
-                                }}
-                              >
-                                {s.name}
-                              </button>
-                            </li>
-                          ))}
-                        </ul>
-                      );
-                    })()}
-                  </div>
+                  <BillingStateInput
+                    id="bk-state"
+                    value={billing.state}
+                    required={isPaid}
+                    onChange={(state, state_code) => setBilling((prev) => ({ ...prev, state, state_code }))}
+                  />
                   </div>
 
                   {/* GST toggle sits under State; its fields open full width below the grid. */}
@@ -2011,79 +1908,12 @@ const ServiceBooking = ({ prefill = null, onConfirmed = null, onHostLoaded = nul
 
           {/* STEP: otp */}
           {!finalizing && step === "otp" && (
-            <div className="bg-white border-2 border-[color:var(--color-line)] rounded-2xl p-4 sm:p-6">
-              <button
-                onClick={() => setStep("details")}
-                className="text-sm text-gray-400 hover:text-gray-600 flex items-center gap-1 mb-6"
-              >
-                <svg
-                  className="w-4 h-4"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M15 19l-7-7 7-7"
-                  />
-                </svg>{" "}
-                Back
-              </button>
-              <div className="max-w-md mx-auto text-center">
-              {otpViaWhatsApp ? (<>
-              <div className="w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4"
-                style={{ background: "#25D3661f" }}>
-                <svg className="w-8 h-8" fill="#25D366" viewBox="0 0 24 24">
-                  <path d="M17.5 14.4c-.3-.15-1.7-.84-2-.94s-.46-.15-.65.15-.75.94-.92 1.13-.34.22-.63.07a8.2 8.2 0 0 1-2.4-1.48 9 9 0 0 1-1.67-2.06c-.17-.3 0-.46.13-.6s.3-.35.44-.53a2 2 0 0 0 .3-.5.55.55 0 0 0 0-.52c-.08-.15-.65-1.56-.9-2.14s-.47-.48-.65-.49h-.56a1.06 1.06 0 0 0-.77.36 3.25 3.25 0 0 0-1 2.4 5.66 5.66 0 0 0 1.18 3 12.9 12.9 0 0 0 4.94 4.37c.69.3 1.23.48 1.65.61a4 4 0 0 0 1.82.11 3 3 0 0 0 2-1.39 2.44 2.44 0 0 0 .17-1.39c-.07-.13-.26-.2-.55-.35zM12 2a10 10 0 0 0-8.6 15.06L2 22l5.06-1.33A10 10 0 1 0 12 2z" />
-                </svg>
-              </div>
-              <h2 className="text-xl font-display font-extrabold mb-2" style={{ color: tc }}>Check WhatsApp</h2>
-              <p className="text-sm text-gray-500 mb-6">
-                We sent a 6-digit code to <strong>{maskedPhone}</strong> on WhatsApp.
-              </p>
-              </>) : (<>
-              <div className="w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4"
-                style={{ background: `${tc}18` }}>
-                <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24" style={{ color: tc }}>
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
-                    d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
-                </svg>
-              </div>
-              <h2 className="text-xl font-display font-extrabold mb-2" style={{ color: tc }}>Check your email</h2>
-              <p className="text-sm text-muted mb-6">
-                We sent a 6-digit code to <strong>{email}</strong>. Not there in a minute? Check your spam folder.
-              </p>
-              </>)}
-              <OtpBoxes value={otp} onChange={setOtp} tc={tc} />
-              <button
-                onClick={handleVerifyAndBook}
-                disabled={verifying || otp.length !== 6}
-                className="btn rounded-full mt-6 w-full py-3 font-bold text-sm transition-opacity hover:opacity-85 disabled:!bg-gray-200 disabled:!text-gray-500 disabled:cursor-not-allowed"
-                style={{ background: tc, color: textOnTheme }}
-              >
-                {verifying
-                  ? "Verifying..."
-                  : isPaid
-                    ? "Verify & Continue to Payment"
-                    : "Verify & Confirm Booking"}
-              </button>
-              {resendIn > 0 ? (
-                <p className="mt-3 text-xs text-gray-400">
-                  Resend code in 0:{String(resendIn).padStart(2, "0")}
-                </p>
-              ) : (
-                <button
-                  onClick={handleSendOtp}
-                  className="mt-3 text-xs font-medium hover:opacity-70"
-                  style={{ color: tc }}
-                >
-                  Didn't receive it? Resend code
-                </button>
-              )}
-              </div>{/* end max-w-md center wrapper */}
-            </div>
+            <OtpVerification
+              tc={tc} otpViaWhatsApp={otpViaWhatsApp} maskedPhone={maskedPhone} email={email}
+              otp={otp} setOtp={setOtp} verifying={verifying} otpSending={otpSending} resendIn={resendIn}
+              onBack={() => setStep("details")} onVerify={handleVerifyAndBook} onResend={handleSendOtp}
+              verifyLabel={isPaid ? "Verify & Continue to Payment" : "Verify & Confirm Booking"}
+            />
           )}
 
           {/* STEP: payment */}

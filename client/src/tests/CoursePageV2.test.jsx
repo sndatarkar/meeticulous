@@ -62,7 +62,7 @@ test('shows "Be one of the first learners" under 10 learners and "64 learners" a
 test('no rating number until 3+ ratings: never "0.0/5" or "No ratings yet"', async () => {
   const { container, unmount } = renderAt(course({ purchase_count: 64 }));
   await ready();
-  expect(container.querySelector('.cd-slim-pill').textContent).toBe('New course');
+  expect(container.querySelector('.cd-slim-pill').textContent).toBe('Paid course');
   expect(document.body.textContent).not.toMatch(/0\.0\/5|No ratings yet/);
   expect(document.body.textContent).not.toMatch(/\b[0-5]\.\d\b/);
   expect(document.body.textContent).not.toMatch(/rating(s)? \(/i);
@@ -114,7 +114,7 @@ test('nav pills and sections share one order; access steps are an ordered list',
   await ready();
   const pills = [...container.querySelectorAll('.sd-section-nav a')].map((a) => a.getAttribute('href').slice(1));
   const secs = [...container.querySelectorAll('[data-cd-section]')].map((s) => s.id);
-  expect(pills).toEqual(['content', 'learn', 'access', 'host', 'faq']);
+  expect(pills).toEqual(['content', 'learn', 'includes', 'access', 'host', 'faq']);
   expect(secs).toEqual(pills);
   expect(container.querySelector('#access ol.cd-steps li')).toBeTruthy();
 });
@@ -181,7 +181,7 @@ test('no element text contains an emoji', async () => {
   expect(document.body.textContent).not.toMatch(/\p{Extended_Pictographic}/u);
 });
 
-test('signed-in guest: the bottom bar hides once the inline card CTA is on screen', async () => {
+test('signed-in guest: only the end card hides the mobile enrollment bar', async () => {
   auth.user = { id: 'u1' };
   const observers = [];
   vi.stubGlobal('IntersectionObserver', class {
@@ -191,14 +191,15 @@ test('signed-in guest: the bottom bar hides once the inline card CTA is on scree
   });
   const { container } = renderAt(course());
   await ready();
-  const cta = container.querySelector('.cd-mobile-card .cd-ctas');
+  expect(container.querySelector('.cd-mobile-card')).toBeNull();
+  const cta = container.querySelector('.cd-end-buy .cd-ctas');
   const obs = observers.find((o) => o.els.includes(cta));
   expect(obs).toBeTruthy();
   act(() => obs.cb([{ isIntersecting: true, target: cta }]));
   expect(container.querySelector('.mt-buybar').className).toMatch(/is-hidden/);
 });
 
-test('bottom bar shows price + Enroll on first screen when the inline CTA is below the fold', async () => {
+test('bottom bar shows price + Enroll while the end card CTA is off screen', async () => {
   const observers = [];
   vi.stubGlobal('IntersectionObserver', class {
     constructor(cb) { this.cb = cb; this.els = []; observers.push(this); }
@@ -207,7 +208,7 @@ test('bottom bar shows price + Enroll on first screen when the inline CTA is bel
   });
   const { container } = renderAt(course());
   await ready();
-  const obs = observers.find((o) => o.els.some((el) => el.closest?.('.cd-mobile-card')));
+  const obs = observers.find((o) => o.els.some((el) => el.closest?.('.cd-end-buy')));
   expect(obs).toBeTruthy();
   act(() => obs.cb(obs.els.map((target) => ({ isIntersecting: false, target }))));
   const bar = container.querySelector('.mt-buybar');
@@ -223,6 +224,8 @@ test('mobile end card: full buy card after the last section, Enroll links to che
   const end = container.querySelector('.cd-end');
   expect(end).toBeTruthy();
   expect(end.className).toMatch(/lg:hidden/);
+  expect(end.querySelector('.sd-booking-thumb-pills')).toBeNull();
+  expect(end.querySelector('.sd-booking-thumb-collapse').style.maxHeight).toBe('');
   expect(end.compareDocumentPosition(container.querySelector('.cd-main'))).toBe(Node.DOCUMENT_POSITION_PRECEDING);
   expect(end.textContent).toMatch(/₹999/);
   expect(end.textContent).toMatch(/33% off/);
@@ -248,6 +251,20 @@ test('trust strip content: mode, line, learners (no empty rating cell)', async (
   expect(strip.textContent).toMatch(/Every part plays on this page/);
   expect(strip.textContent).not.toMatch(/No ratings yet|0\.0\/5/);
   expect(strip.textContent).toMatch(/Be one of the first learners/);
+  expect(strip.textContent).toMatch(/2 parts/);
+});
+
+test('mobile action takes enrolled learners to the player', async () => {
+  auth.user = { id: 'u2' };
+  getCourseContent.mockResolvedValue({ data: course() });
+  const { container } = renderAt(course());
+  await ready();
+  const player = container.querySelector('.cd-player');
+  player.scrollIntoView = vi.fn();
+  const action = container.querySelector('.mt-buybar button');
+  expect(action.textContent).toContain('Start watching');
+  fireEvent.click(action);
+  expect(player.scrollIntoView).toHaveBeenCalled();
 });
 
 describe('online course, owned', () => {
@@ -277,4 +294,23 @@ describe('online course, owned', () => {
     renderAt(course({ delivery_mode: 'online', host_id: 'h1' }));
     expect((await screen.findAllByText('Shared with g@example.com')).length).toBeGreaterThan(0);
   });
+});
+
+test('free course shows authored details and sanitized overview', async () => {
+  const { container } = renderAt(course({ price: 0, total: 0, public_details: {
+    language: 'Hindi', lesson_minutes: [15, 20], overview: '<p>Welcome learners</p><script>bad()</script>',
+    audience: ['Designers'], outcomes: ['Test a prototype'], prerequisites: ['A browser'],
+    included_items: ['Exercise files'], important_note: 'Bring a notebook',
+    faqs: [{ question: 'Can I follow along?', answer: 'Yes, use the files.' }],
+  } }));
+  await ready();
+  expect(container.querySelector('.cd-slim-pill').textContent).toBe('Free course');
+  const stats = container.querySelector('.cd-strip').textContent;
+  expect(stats).toContain('2 parts');
+  expect(stats).not.toContain('Hindi');
+  for (const text of ['Welcome learners', '35 min', '15 min', 'Test a prototype', 'A browser', 'Designers', 'Exercise files', 'Bring a notebook', 'Can I follow along?']) {
+    expect(container.textContent).toContain(text);
+  }
+  expect(container.querySelector('a[href="#includes"]')).toBeTruthy();
+  expect(container.textContent).not.toMatch(/bad\(\)|Instant access after payment/);
 });

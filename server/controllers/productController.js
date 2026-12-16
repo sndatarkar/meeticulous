@@ -2,7 +2,6 @@
 const { supabaseAdmin } = require('../config/supabase');
 const { safeError } = require('../utils/httpError');
 const otpStore = require('../utils/otpStore');
-const { identifierOf } = require('../utils/bookingGrant');
 const crypto = require('crypto');
 const { round2 } = require('../lib/pricingEngine');
 const { sortHostOrder, applyHostOrder } = require('../services/catalogOrder');
@@ -91,44 +90,14 @@ const cleanFaqs = (arr) => {
     .slice(0, 15);
 };
 
-const RICH_FIELD_KEYS = [
-  'short_description', 'long_description', 'included_items',
-  'preview_images', 'faqs', 'important_note',
-];
-const V29_ERR_RE = /\b(product_url|file_name|file_size_bytes)\b/i;
-
-const hasAnyRichField = (obj) => RICH_FIELD_KEYS.some((k) => k in obj);
-
-const stripRichFields = (obj) => {
-  const {
-    short_description: _sd, long_description: _ld, included_items: _inc,
-    preview_images: _pi, faqs: _fq, important_note: _in, ...rest
-  } = obj;
-  return rest;
-};
-
-const stripV29Fields = (obj) => {
-  const { product_url: _u, file_name: _n, file_size_bytes: _s, ...rest } = obj;
-  return rest;
-};
-
-// Smart two-tier schema fallback:
-// - If rich v3.256 fields were sent and the error doesn't specifically blame a v2.9 column,
-//   strip rich fields first (preserving v2.9 columns on DBs that already have v2.9).
-// - Otherwise (or if that retry still hits a missing-column error), strip both rich + v2.9 fields.
+// Older schemas may lack optional file metadata. Never discard required product content.
 const runWithProductFallbacks = async (payload, exec) => {
-  let result = await exec(payload);
-  if (!isSchemaMissing(result.error)) return result;
-  if (hasAnyRichField(payload) && !V29_ERR_RE.test(result.error?.message || '')) {
-    const withoutRich = stripRichFields(payload);
-    result = await exec(withoutRich);
-    if (!isSchemaMissing(result.error)) return result;
-    return exec(stripV29Fields(withoutRich));
-  }
-  return exec(stripV29Fields(stripRichFields(payload)));
+  const result = await exec(payload);
+  if (!isSchemaMissing(result.error) || !/\b(product_url|file_name|file_size_bytes)\b/i.test(result.error.message || '')) return result;
+  const { product_url, file_name, file_size_bytes, ...rest } = payload;
+  return exec(rest);
 };
 
-// ── POST /api/products ────────────────────────────────────────
 const createProduct = async (req, res) => {
   try {
     const {
@@ -328,7 +297,7 @@ const freeDownload = async (req, res) => {
     // Identity check: signed-in users skip OTP (matching ServiceBooking bookDirectly);
     // anonymous guests must prove ownership with a verified single-use OTP.
     if (!buyerId) {
-      const otpResult = await otpStore.verify(identifierOf({ email: buyerEmail, phone: buyer_phone }), otp);
+      const otpResult = await otpStore.verify(buyerEmail, otp);
       if (!otpResult.valid) {
         return res.status(400).json({ message: 'Invalid or expired code' });
       }

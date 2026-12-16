@@ -9,7 +9,7 @@
 // When you add a top-level route to App.jsx, add its first segment here.
 export const RESERVED_FIRST_SEGMENTS = [
   'login', 'logout', 'signin', 'signup', 'register', 'forgot-password', 'reset-password',
-  'help', 'about', 'careers', 'privacy', 'terms', 'refund', 'unsubscribe', 'support', 'explore', 'changelog', 'blog', 'blogs', 'pricing', 'services', 'features',
+  'help', 'about', 'careers', 'privacy', 'terms', 'refund', 'unsubscribe', 'support', 'explore', 'find', 'changelog', 'blog', 'blogs', 'pricing', 'services', 'features',
   // SEO discovery hubs (pages/Solutions.jsx, pages/Compare.jsx) — link every /for/* + /compare/* landing page.
   'solutions', 'compare',
   // Legal document set — see components/common/LegalLayout.jsx POLICIES.
