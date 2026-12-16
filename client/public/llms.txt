@@ -15,7 +15,8 @@ Key facts:
 
 - [Home](https://meeticulous.com/): What Meeticulous is — features, pricing and how booking works.
 - [Pricing](https://meeticulous.com/pricing): Full plan comparison — Starter and Pro.
-- [Explore](https://meeticulous.com/explore): Browse bookable services across professions.
+- [Explore](https://meeticulous.com/explore): Search for someone to book, by service, person or city.
+- [Browse services](https://meeticulous.com/explore/services): Every bookable 1:1 service, filtered by profession, city, online or in person, and price.
 - [Services directory](https://meeticulous.com/services): Services grouped by profession.
 - [Become a host](https://meeticulous.com/become-a-host): Why and how to start taking bookings on Meeticulous.
 - [Enterprise](https://meeticulous.com/enterprise): For teams, studios and larger practices.
