@@ -3,7 +3,8 @@
 //   1. a type word ("react course"), if that page has an exact match
 //   2. the page the guest is on, if it has a match
 //   3. a host's name
-//   4. the page with the strongest word match; quality scores play no part. Asking for a
+//   4. the page with the strongest word match; quality scores play no part. Hosts takes no
+//      part either: it finds the same words as Services, but cannot filter by price. Asking for a
 //      city or "in person" means a person, so courses and products do not compete:
 //      "lawyer in Delhi" is better answered by lawyers online than by a lawyer's PDF
 //   5. Services
@@ -29,7 +30,7 @@ function chooseType({ q, found, hostNames = [], prefer = '', place = false, open
 
   let best = 'services';
   let top = 0;
-  const running = place ? open.filter((type) => PEOPLE.includes(type)) : open;
+  const running = open.filter((type) => type !== 'hosts' && (!place || PEOPLE.includes(type)));
   for (const type of running) if (has(type) && found[type].strength > top) { best = type; top = found[type].strength; }
   return best;
 }

@@ -24,6 +24,8 @@ import { getExploreServices } from '../services/api';
 const PAGE_SIZE = 12;
 const MORE_SIZE = 8;
 const NO_FACETS = { professions: [], cities: [], kinds: [] };
+// Filters the API may find in the typed words, besides city and mode.
+const READ_FROM_WORDS = ['price', 'category', 'service', 'kind'];
 const itemsOf = data => data?.items || data?.services || [];
 
 // Results that are not what was asked for say so.
@@ -92,11 +94,15 @@ export default function ExploreResults({ type }) {
       }
       setAnswer(data);
       setStatus('ready');
-      // "yoga in Nagpur" → search "yoga", City "Nagpur". Replaced, not pushed, so Back still
-      // leaves the page, and not fetched again, so one search is logged once.
+      // "free yoga in Nagpur" → search "yoga", Price "Free", City "Nagpur". Replaced, not pushed, so
+      // Back still leaves the page, and not fetched again, so one search is logged once.
       const { parsed, applied } = data.filters || {};
-      if (typeof parsed?.rest === 'string' && applied && (parsed.location || ['online', 'offline'].includes(parsed.mode))) {
-        const tidy = { ...filters, q: parsed.rest, city: applied.city || filters.city, mode: applied.mode || filters.mode };
+      const read = READ_FROM_WORDS.filter(name => applied?.[name] !== undefined && applied[name] !== filters[name]);
+      if (typeof parsed?.rest === 'string' && applied && (parsed.location || ['online', 'offline'].includes(parsed.mode) || read.length)) {
+        const tidy = {
+          ...filters, ...Object.fromEntries(read.map(name => [name, applied[name]])),
+          q: parsed.rest, city: applied.city || filters.city, mode: applied.mode || filters.mode,
+        };
         const tidyKey = `${type}:${JSON.stringify(tidy)}`;
         if (tidyKey !== key) {
           settledKey.current = tidyKey;
@@ -154,7 +160,8 @@ export default function ExploreResults({ type }) {
   const shown = new Set(items.map(item => item.id));
   const extra = more.filter(item => !shown.has(item.id)).slice(0, MORE_SIZE);
 
-  const heading = filters.q ? `${label} for “${filters.q}”` : searching ? `Matching ${many}` : `All ${many}`;
+  const profession = filters.category && answer?.facets?.professions?.find(item => item.slug === filters.category)?.label;
+  const heading = filters.q ? `${label} for “${filters.q}”` : profession ? `${profession} ${many}` : searching ? `Matching ${many}` : `All ${many}`;
   // Only directory links (/services/<profession>) set this one, so it has no box of its own.
   const serviceName = filters.service.replace(/-/g, ' ');
   const { parsed, applied } = result?.filters || {};
