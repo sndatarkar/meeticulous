@@ -36,8 +36,11 @@ export const courseRating = (course = {}) => {
 };
 const safeUrl = (u) => (/^https?:\/\//i.test(String(u || '')) ? u : null);
 
+const PAY_ONCE = 'Pay once, rewatch any time';
+// Nothing is paid for a free course, so its copy never mentions paying.
+const FREE_COPY = { [PAY_ONCE]: 'Rewatch any time', 'Instant access after payment': 'Instant access after enrollment' };
 const TRUST = {
-  watch: ['Watch on phone or laptop, at your pace', 'Pay once, rewatch any time', 'Instant access after payment'],
+  watch: ['Watch on phone or laptop, at your pace', PAY_ONCE, 'Instant access after payment'],
   online: ['Folder shared to your Google account', 'Open it any time from Your courses', 'Host notes and updates in one place'],
 };
 
@@ -169,7 +172,7 @@ export default function CourseBuyCard({
 
         <ul className="sd-trust-list">
           {TRUST[online ? 'online' : 'watch'].map((t) => (
-            <li key={t}><span className="sd-trust-ico"><Check size={16} aria-hidden="true" /></span><span>{free && t === 'Instant access after payment' ? 'Instant access after enrollment' : t}</span></li>
+            <li key={t}><span className="sd-trust-ico"><Check size={16} aria-hidden="true" /></span><span>{(free && FREE_COPY[t]) || t}</span></li>
           ))}
         </ul>
       </div>
@@ -208,7 +211,7 @@ export function CourseMobileBar({ course, hidden, onEnroll, content = null, onli
     );
   }
   return (
-    <StickyBuyBar figure={priceLabel(course.price)} note="Pay once, rewatch any time" hidden={hidden}>
+    <StickyBuyBar figure={priceLabel(course.price)} note={free ? FREE_COPY[PAY_ONCE] : PAY_ONCE} hidden={hidden}>
       <button type="button" onClick={onEnroll} tabIndex={tab} className="mt-btn">
         {free ? 'Get it free' : 'Enroll now'}
       </button>

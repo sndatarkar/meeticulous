@@ -9,6 +9,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Check, FolderOpen, ListVideo, Lock, MonitorPlay, Play } from 'lucide-react';
 import FaqAccordion from '../FaqAccordion';
+import { HostPhoto } from '../common/HostAvatar';
 import { SectionNavIcon, MtCheckIcon, getInitials } from '../service/ServiceDetailLoopParts';
 import { coursePath } from '../../utils/seo';
 import { priceLabel } from './CourseBuyCard';
@@ -21,7 +22,7 @@ const NAV_ICON = { overview: 'overview', includes: 'deliverables', audience: 'ho
 
 export const Avatar = ({ host }) => (
   <span className="cd-avatar">
-    {host?.profile_image ? <img src={host.profile_image} alt="" /> : getInitials(host?.name)}
+    <HostPhoto src={host?.profile_image} fallback={getInitials(host?.name)} />
   </span>
 );
 
@@ -192,9 +193,7 @@ export default function CourseSections({
             <div className="sd-host-avatar-col">
               <div className="sd-host-avatar-wrap">
                 <div className="sd-host-avatar">
-                  {host?.profile_image
-                    ? <img src={host.profile_image} alt={[host.name, host.profession].filter(Boolean).join(', ')} />
-                    : <span>{getInitials(host?.name)}</span>}
+                  <HostPhoto src={host?.profile_image} alt={[host.name, host.profession].filter(Boolean).join(', ')} fallback={<span>{getInitials(host?.name)}</span>} />
                 </div>
                 {host?.is_verified === true && (
                   <span className="sd-host-verified" role="img" aria-label="Verified host" title="Verified host">

@@ -1,99 +1,21 @@
-.explore-nav-ee,
-.explore-wordmark-ee {
-  /* Accent colors inspired by the Rajmudra illustration reference. */
-  --ee-trace-orange: #fe5100;
-  --ee-trace-pink: #f20d78;
-  --ee-trace-yellow: #ffc01e;
-  --ee-trace-teal: #0e9384;
-  --ee-trace-purple: #8b35f2;
-  --ee-trace-red: #f12a48;
-  --ee-trace-aqua: #5fd0c4;
-  --ee-trace-lavender: #6b5cc6;
-  --ee-trace-cycle: calc(var(--dur-thread) * 8);
-}
-
+/* /find navbar: the ee redraws once on hover or focus, in its own colour.
+   BRAND_RULES: never recolour the logo or add effects. */
 .explore-nav-ee {
   display: block;
   width: auto;
   height: var(--space-9);
+  stroke: var(--mt-maroon);
 }
 
-.explore-nav-ee__base { stroke: var(--mt-maroon); }
+.explore-nav-ee__trace { stroke-dasharray: 1 1.1; }
 
-.explore-wordmark-image {
-  /* The inline SVG supplies the ee between the M and the t. */
-  clip-path: polygon(0 0, 15.5% 0, 15.5% 100%, 0 100%, 0 0, 34% 0, 100% 0, 100% 100%, 35% 100%, 35% 65%, 34% 65%, 34% 0);
-}
-
-.explore-wordmark-ee {
-  --ee-wordmark-step: 1.5s;
-  --ee-trace-cycle: calc(var(--ee-wordmark-step) * 8);
-}
-
-.explore-wordmark-ee__base {
-  stroke: #e0506f;
-  animation: explore-ee-trace-colors var(--ee-trace-cycle) step-end var(--ee-wordmark-step) infinite;
-}
-
-.explore-wordmark-ee__trace {
-  stroke: var(--ee-trace-orange);
-  stroke-dasharray: 1 1.1;
-  stroke-dashoffset: 1.05;
-  animation:
-    explore-wordmark-ee-trace var(--ee-wordmark-step) linear infinite,
-    explore-ee-trace-colors var(--ee-trace-cycle) step-end infinite;
-}
-
-@keyframes explore-wordmark-ee-trace {
-  from { stroke-dashoffset: 1.05; }
-  85%, to { stroke-dashoffset: 0; }
-}
-
-.explore-wordmark-ee__glow {
-  filter: blur(4px);
-  opacity: .4;
-}
-
-.explore-nav-ee__trace {
-  stroke: var(--ee-trace-orange);
-  stroke-dasharray: 1 1.1;
-  stroke-dashoffset: 1.05;
-}
-
-a:is(:hover, :focus-visible) .explore-nav-ee__base {
-  animation: explore-ee-trace-colors var(--ee-trace-cycle) step-end var(--dur-thread) infinite;
-}
-
-a:is(:hover, :focus-visible) .explore-nav-ee__trace {
-  animation:
-    explore-ee-trace var(--dur-thread) linear infinite,
-    explore-ee-trace-colors var(--ee-trace-cycle) step-end infinite;
-}
+a:is(:hover, :focus-visible) .explore-nav-ee__trace { animation: explore-ee-trace var(--dur-thread) linear; }
 
 @keyframes explore-ee-trace {
   from { stroke-dashoffset: 1.05; }
   to { stroke-dashoffset: 0; }
 }
 
-@keyframes explore-ee-trace-colors {
-  0%, 100% { stroke: var(--ee-trace-orange); }
-  12.5% { stroke: var(--ee-trace-pink); }
-  25% { stroke: var(--ee-trace-yellow); }
-  37.5% { stroke: var(--ee-trace-teal); }
-  50% { stroke: var(--ee-trace-lavender); }
-  62.5% { stroke: var(--ee-trace-red); }
-  75% { stroke: var(--ee-trace-purple); }
-  87.5% { stroke: var(--ee-trace-aqua); }
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .explore-wordmark-image { clip-path: none; }
-  .explore-wordmark-ee { display: none; }
-
-  a:is(:hover, :focus-visible) .explore-nav-ee__base { animation: none; }
-
-  a:is(:hover, :focus-visible) .explore-nav-ee__trace {
-    animation: none;
-    stroke-dasharray: none;
-  }
+  a:is(:hover, :focus-visible) .explore-nav-ee__trace { animation: none; }
 }
