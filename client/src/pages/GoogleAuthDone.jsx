@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { useAuth } from '../context/AuthContext';
+import { getSupabase } from '../services/supabaseClient';
 import Seo from '../components/common/Seo';
 import { SlotPeekaboo } from '../components/loaders/MeeticulousLoader';
 import { isInternalPath } from '../utils/safePath';
@@ -33,7 +34,20 @@ const GoogleAuthDone = () => {
       return;
     }
 
-    adoptSession({ token, refresh_token: refresh })
+    // Google returns a server-minted session. Replace any stale browser
+    // session before subscribing to auth events or opening the dashboard.
+    getSupabase()
+      .then(async (sb) => {
+        const { data, error } = await sb.auth.setSession({
+          access_token: token,
+          refresh_token: refresh,
+        });
+        if (error || !data?.session) throw error || new Error('Missing Google session');
+        return adoptSession({
+          token: data.session.access_token,
+          refresh_token: data.session.refresh_token,
+        });
+      })
       .then(() => {
         toast.success(
           isNew ? 'Welcome to Meeticulous!'

@@ -29,7 +29,6 @@ const { trackServer } = require("../utils/trackServer");
 const manageBookingToken = require("../utils/manageBookingToken");
 const { runInBackground } = require("../utils/background");
 const otpStore = require("../utils/otpStore");
-const { identifierOf } = require("../utils/bookingGrant");
 const { sendProductDownloadEmail } = require("../utils/productEmail");
 const { generateInvoice } = require("../services/invoiceService");
 
@@ -941,12 +940,9 @@ const createProductOrder = async (req, res) => {
     }
     // A signed-in buyer skips the OTP (same rule as ServiceBooking's bookDirectly):
     // the session already proves identity and verify-product links the purchase
-    // to req.user.id. Anonymous buyers verify against the SAME identifier the OTP
-    // was issued under. send-otp is phone-first (normalizePhone(phone) || email),
-    // so the product page's WhatsApp-keyed code must be verified phone-first too —
-    // verifying by email alone broke every purchase where the buyer supplied a phone.
+    // to req.user.id. Guests verify the email receiving the download link.
     if (!req.user?.id) {
-      const otpResult = await otpStore.verify(identifierOf({ email: buyerEmail, phone: buyer_phone }), otp);
+      const otpResult = await otpStore.verify(buyerEmail, otp);
       if (!otpResult.valid) {
         return res.status(400).json({ message: otpResult.reason || 'Invalid or expired code' });
       }
