@@ -132,20 +132,25 @@ const controlRows = ({ data, error }) => {
   return data || [];
 };
 
+// Everything kept out of search, as "type:id" keys. Every catalogue (services now,
+// courses and products later) must drop its own items AND those of a hidden host.
+const loadHidden = async () => new Set(
+  controlRows(await supabaseAdmin.from('search_hidden').select('item_type, item_id'))
+    .map((r) => `${r.item_type}:${r.item_id}`));
+
 const bustCatalog = () => responseCache.bust(CATALOG_KEY);
 
 // One DB read (+ four tiny lookups) builds the whole searchable catalog.
 async function buildCatalog() {
-  const [svcRes, profRes, catRes, hiddenRes, pinRes] = await Promise.all([
+  const [svcRes, profRes, catRes, hidden, pinRes] = await Promise.all([
     baseQuery().limit(CATALOG_CAP),
     supabaseAdmin.from('categories').select('slug, label'),
     supabaseAdmin.from('service_categories').select('primary_category, slug, name'),
-    supabaseAdmin.from('search_hidden').select('item_type, item_id'),
+    loadHidden(),
     supabaseAdmin.from('search_pins').select('query, service_id, position, starts_at, ends_at')
       .gt('ends_at', new Date().toISOString()),
   ]);
   if (svcRes.error) throw svcRes.error; // thrown → not cached; outer catch returns 500
-  const hidden = new Set(controlRows(hiddenRes).map((r) => `${r.item_type}:${r.item_id}`));
   const pins = new Map();
   for (const r of controlRows(pinRes)) {
     const pin = { query: r.query, position: r.position, starts: r.starts_at, ends: r.ends_at };
@@ -379,5 +384,5 @@ module.exports = {
   listServices, serveStaleOrEmpty, getSuggestions, logClick,
   getFeatured, getCategories, getCollections, getSponsored,
   // For the admin search console: the same catalogue guests search, read fresh.
-  buildCatalog, bustCatalog, controlRows,
+  buildCatalog, bustCatalog, controlRows, loadHidden,
 };
