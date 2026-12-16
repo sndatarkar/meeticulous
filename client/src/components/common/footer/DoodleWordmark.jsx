@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { DOODLES } from "./doodleArt";
+import { playMascotSound, preloadMascotSounds } from "./mascotSound";
 import "./doodleWordmark.css";
 
 /* Footer signature: "Meeticulous" in chalky dry-brush letters on the dark
@@ -11,11 +12,14 @@ import "./doodleWordmark.css";
      Without JS / IntersectionObserver they simply show — the "armed" class
      that hides them is only added on mount.
    - Idle: creatures blink, bob, peck and peek.
-   - Click a creature → it hops and says a line. Click a doodle → it pops and
-     falls again from the top. Hover a letter → it jiggles.
-   - prefers-reduced-motion: everything renders static (see the CSS).
-   Purely decorative: the whole block is aria-hidden; the real brand name and
-   links live in Footer.jsx. */
+   - Click (or Enter / Space on) a creature → its own short reaction + sound, and
+     it says a line. Sound only ever plays on a click, never on hover or load.
+   - Click a doodle → it pops and falls again from the top. Hover a letter → it
+     jiggles.
+   - prefers-reduced-motion: everything renders static (see the CSS); sound and
+     the line still answer the click.
+   The four creatures are real buttons. Everything else is decorative and
+   aria-hidden; the real brand name and links live in Footer.jsx. */
 
 const WORD = "Meeticulous";
 
@@ -25,6 +29,7 @@ const CREW = {
   // M — wide cap; the mascot is as wide as the letter, centred on its box
   0: {
     key: "m1",
+    name: "Blue axolotl",
     src: "/home/footer1.webp",
     dims: [180, 147],
     line: "Booked solid. Literally.",
@@ -33,6 +38,7 @@ const CREW = {
   // second "e"
   2: {
     key: "m2",
+    name: "Sleepy orange cat",
     src: "/home/footer2.webp",
     dims: [180, 133],
     line: "Paid before class? Love it.",
@@ -41,6 +47,7 @@ const CREW = {
   // first "u"
   6: {
     key: "m3",
+    name: "Green sprout",
     src: "/home/footer3.webp",
     dims: [180, 182],
     line: "Reminder sent. Beep boop.",
@@ -49,6 +56,7 @@ const CREW = {
   // second "u"
   9: {
     key: "m4",
+    name: "Purple star with a laptop",
     src: "/home/footer4.webp",
     dims: [180, 168],
     line: "Wake me for the next booking.",
@@ -72,28 +80,57 @@ const DRIFT = [
 ];
 
 function Critter({ crew, talking, onTalk, children }) {
+  const img = crew.src && {
+    src: crew.src, alt: "", loading: "lazy", decoding: "async", sizes: "(min-width: 1024px) 110px, 52px",
+    width: crew.dims?.[0], height: crew.dims?.[1],
+    srcSet: `${crew.src.replace(/\.webp$/, "-60.webp")} 60w, ${crew.src.replace(/\.webp$/, "-110.webp")} 110w, ${crew.src} 180w`,
+  };
   return (
-    <span
+    <button
+      type="button"
+      aria-label={crew.name}
       className={`dw-critter dw-critter--${crew.key}${crew.src ? " dw-critter--img" : ""}${talking ? " is-talking" : ""}`}
       style={crew.style}
       onClick={(e) => {
         e.stopPropagation();
+        const el = e.currentTarget;
+        playMascotSound(crew.key);
+        // Restart the CSS reaction on every click, in the same frame as the sound.
+        // Set on the DOM (not React state) because a re-render can't replay an
+        // animation whose class is already there.
+        el.removeAttribute("data-react");
+        void el.offsetWidth;
+        el.setAttribute("data-react", "");
         onTalk(crew.key);
       }}
     >
       <span className="dw-critter-body">
-        {crew.src ? (
-          <img
-            src={crew.src} alt="" loading="lazy" decoding="async" sizes="(min-width: 1024px) 110px, 52px"
-            width={crew.dims?.[0]} height={crew.dims?.[1]}
-            srcSet={`${crew.src.replace(/\.webp$/, "-60.webp")} 60w, ${crew.src.replace(/\.webp$/, "-110.webp")} 110w, ${crew.src} 180w`}
-          />
-        ) : (
-          children
+        {/* Ear / leaf cut-outs of the same image. Hidden at rest, so the artwork is
+            untouched; shown only while the reaction moves them. */}
+        {crew.key === "m2" && <img {...img} className="dw-part dw-part--ear" />}
+        {crew.key === "m3" && <img {...img} className="dw-part dw-part--leaf-l" />}
+        {crew.key === "m3" && <img {...img} className="dw-part dw-part--leaf-r" />}
+        {img ? <img {...img} className="dw-art" /> : children}
+        {crew.key === "m2" && (
+          // Open eyes laid over the sleeping ones for the half-second it wakes up
+          <svg className="dw-eyes" viewBox="0 0 180 133" focusable="false">
+            {[[44.5, 91], [78.5, 82]].map(([x, y]) => (
+              <g key={x}>
+                <ellipse className="dw-eye-lid" cx={x} cy={y} rx="7.4" ry="5.4" />
+                <g className="dw-eye">
+                  <ellipse className="dw-eye-ball" cx={x} cy={y} rx="3.3" ry="4.2" />
+                  <circle className="dw-eye-shine" cx={x + 1.1} cy={y - 1.5} r="1.1" />
+                </g>
+              </g>
+            ))}
+          </svg>
         )}
       </span>
-      {talking && <span className="dw-bubble">{crew.line}</span>}
-    </span>
+      {crew.key === "m4" && [1, 2, 3].map((n) => (
+        <span key={n} className={`dw-sparkle dw-sparkle--${n}`}>{DOODLES.spark}</span>
+      ))}
+      {talking && <span className="dw-bubble" aria-hidden="true">{crew.line}</span>}
+    </button>
   );
 }
 
@@ -128,6 +165,10 @@ export default function DoodleWordmark() {
     return () => io.disconnect();
   }, []);
 
+  useEffect(() => {
+    if (inView) preloadMascotSounds();
+  }, [inView]);
+
   useEffect(() => () => {
     clearTimeout(talkTimer.current);
     clearTimeout(popTimer.current);
@@ -153,11 +194,12 @@ export default function DoodleWordmark() {
   return (
     <div
       ref={ref}
-      aria-hidden="true"
+      role="group"
+      aria-label="Meeticulous mascots"
       className={`dw${armed ? " is-armed" : ""}${inView ? " is-in" : ""}`}
     >
       {/* Chalk texture: speckled holes + a slightly rough edge */}
-      <svg className="dw-defs" width="0" height="0" focusable="false">
+      <svg className="dw-defs" aria-hidden="true" width="0" height="0" focusable="false">
         <filter id="dw-chalk" x="-5%" y="-5%" width="110%" height="110%" colorInterpolationFilters="sRGB">
           <feTurbulence type="fractalNoise" baseFrequency="0.7" numOctaves="2" seed="7" result="noise" />
           {/* alpha = 19 − 25·noise: a sharp cut-off, so only the brightest noise
@@ -177,7 +219,7 @@ export default function DoodleWordmark() {
       </svg>
 
       <div className="dw-stage">
-        <div className="dw-doodles">
+        <div className="dw-doodles" aria-hidden="true">
           {DRIFT.map((dd) => (
             <span
               key={`${dd.id}-${gen[dd.id] || 0}`}
@@ -201,7 +243,7 @@ export default function DoodleWordmark() {
             const crew = CREW[i];
             return (
               <span key={i} className="dw-letter" style={{ "--i": i }}>
-                <span className="dw-glyph">{ch}</span>
+                <span className="dw-glyph" aria-hidden="true">{ch}</span>
                 {crew && (
                   <Critter crew={crew} talking={talking === crew.key} onTalk={talk}>
                     {!crew.src && crew.Art && <crew.Art />}
@@ -217,6 +259,10 @@ export default function DoodleWordmark() {
           })}
         </p>
 
+        {/* Speaks the clicked mascot's line; the visual bubble is aria-hidden */}
+        <span className="sr-only" role="status">
+          {Object.values(CREW).find((c) => c.key === talking)?.line}
+        </span>
       </div>
     </div>
   );
