@@ -96,6 +96,8 @@ const CITY_ALIASES = {
 const canonCity = (c) => CITY_ALIASES[c] || c;
 const cityForms = (c) => [c, ...Object.keys(CITY_ALIASES).filter((a) => CITY_ALIASES[a] === c)];
 const titleCase = (s) => s.replace(/\b[a-z]/g, (ch) => ch.toUpperCase());
+// The one display name for a city, so facets and `applied.city` always agree.
+const cityLabel = (c) => titleCase(canonCity(c));
 
 // Host location is free text ("Nagpur, Maharashtra"); the city is the first part.
 function cityOf(location) {
@@ -108,7 +110,17 @@ function cityOf(location) {
 const hasPhrase = (s, p) => ` ${s} `.includes(` ${p} `);
 const dropPhrase = (s, p) => ` ${s} `.split(` ${p} `).join(' ').replace(/\s+/g, ' ').trim();
 
-// "Mock Interview offline Nagpur" → { tokens:['mock','interview'], location:'Nagpur', mode:'offline' }
+// What is left to show in the search box once city and mode moved into their own
+// filters: "yoga in Nagpur" → "yoga". Only the ends are trimmed, so a phrase like
+// "speak in public" stays whole.
+function trimStopwords(s) {
+  const ws = wordsOf(s);
+  while (ws.length && STOPWORDS.has(ws[0])) ws.shift();
+  while (ws.length && STOPWORDS.has(ws[ws.length - 1])) ws.pop();
+  return ws.join(' ');
+}
+
+// "Mock Interview offline Nagpur" → { tokens:['mock','interview'], location:'nagpur', mode:'offline', rest:'mock interview' }
 function parseQuery(q, catalogCities = []) {
   let s = norm(q);
   let mode = '';
@@ -123,7 +135,9 @@ function parseQuery(q, catalogCities = []) {
     if (hasPhrase(s, c)) { location = canonCity(c); s = dropPhrase(s, c); break; }
   }
   const tokens = [...new Set(wordsOf(s).filter((t) => t.length > 1 && !STOPWORDS.has(t)))];
-  return { tokens, text: tokens.join(' '), location, mode };
+  // Nothing taken out → the query exactly as typed ("1:1 Session" keeps its colon).
+  const rest = location || mode ? trimStopwords(s) : String(q || '').trim();
+  return { tokens, text: tokens.join(' '), location, mode, rest };
 }
 
 // One alternative (a query word or a synonym) against one field.
@@ -161,6 +175,44 @@ function rank(entries, groups, requireAll) {
     (b.card.reviewCount || 0) - (a.card.reviewCount || 0));
 }
 
+// Bands are in rupees. A listing in another currency can still be free, but is
+// never placed in a rupee band; one with no price set matches only "any".
+function priceMatches(card, band) {
+  if (!band) return true;
+  if (card.price == null) return false;
+  if (band === 'free') return card.price === 0;
+  if (card.currency !== 'INR') return false;
+  return band === 'under-1000' ? card.price < 1000 : card.price >= 1000;
+}
+
+// Browsing only: at most `perHost` cards per host in the first `first` places, so
+// one busy host cannot fill the top of the page. Skipped cards follow in their
+// normal order; with too few hosts to fill the places, the order just continues.
+function diversify(cards, { first = 8, perHost = 2 } = {}) {
+  const top = [];
+  const rest = [];
+  const seen = new Map();
+  for (const c of cards) {
+    const n = seen.get(c.hostUsername) || 0;
+    if (top.length < first && n < perHost) { top.push(c); seen.set(c.hostUsername, n + 1); } else rest.push(c);
+  }
+  return [...top, ...rest];
+}
+
+// Filter choices: only professions and cities that have a listing right now.
+function facetsOf(catalog) {
+  const profs = new Map();
+  const cities = new Set();
+  for (const e of catalog || []) {
+    if (e.prof) profs.set(e.prof, e.profLabel || titleCase(norm(e.prof)));
+    if (e.city) cities.add(cityLabel(e.city));
+  }
+  return {
+    professions: [...profs].map(([slug, label]) => ({ slug, label })).sort((a, b) => a.label.localeCompare(b.label)),
+    cities: [...cities].sort(),
+  };
+}
+
 const locMatches = (loc, city) => cityForms(city).some((c) => hasPhrase(loc || '', c));
 
 // Never dead-end. Each step only runs if the one before found nothing:
@@ -168,38 +220,50 @@ const locMatches = (loc, city) => cityForms(city).some((c) => hasPhrase(loc || '
 //   partial          at least one topic word hits ("closest matches")
 //   relaxed_topic    drop the topic, keep location/mode ("other services in Nagpur")
 //   relaxed_location nothing in that city → online services, which work anywhere
-function search(catalog, { category = '', service = '', q = '' } = {}) {
+//
+// category, service and price are strict: no step ever drops them. City and mode
+// can come from the typed words or from their filters; typed words win.
+function match(catalog, { category = '', service = '', q = '', city = '', mode = '', price = '' } = {}) {
   const pool = (catalog || []).filter((e) =>
-    (!category || e.prof === category) && (!service || e.svc === service));
+    (!category || e.prof === category) && (!service || e.svc === service) && priceMatches(e.card, price));
   const p = parseQuery(q, (catalog || []).map((e) => e.city));
   const groups = p.tokens.map((t) => [t, ...(SYNONYMS[t] || [])]);
-  const modeFilter = p.mode === 'online' || p.mode === 'offline' ? p.mode : '';
+  const modeFilter = [p.mode, mode].find((m) => m === 'online' || m === 'offline') || '';
+  const location = p.location || canonCity(norm(String(city).split(',')[0]));
   const filtered = pool.filter((e) =>
-    (!p.location || locMatches(e.loc, p.location)) && (!modeFilter || e.mode === modeFilter));
+    (!location || locMatches(e.loc, location)) && (!modeFilter || e.mode === modeFilter));
 
-  let match = 'exact';
+  let how = 'exact';
   let ranked = rank(filtered, groups, true);
   if (!ranked.length && groups.length) {
-    match = 'partial';
+    how = 'partial';
     ranked = rank(filtered, groups, false);
   }
-  if (!ranked.length && groups.length && (p.location || modeFilter)) {
-    match = 'relaxed_topic';
+  if (!ranked.length && groups.length && (location || modeFilter)) {
+    how = 'relaxed_topic';
     ranked = rank(filtered, [], true);
   }
-  if (!ranked.length && p.location && modeFilter !== 'offline') {
-    match = 'relaxed_location';
+  if (!ranked.length && location && modeFilter !== 'offline') {
+    how = 'relaxed_location';
     const online = pool.filter((e) => e.mode === 'online');
     ranked = rank(online, groups, true);
     if (!ranked.length && groups.length) ranked = rank(online, groups, false);
   }
-  if (!ranked.length) match = 'none';
+  if (!ranked.length) how = 'none';
 
   return {
-    cards: ranked.slice(0, MAX_RESULTS).map((x) => x.card),
-    parsed: { text: p.text, location: p.location ? titleCase(p.location) : '', mode: p.mode },
-    match,
+    ranked,
+    parsed: { text: p.text, location: p.location ? titleCase(p.location) : '', mode: p.mode, rest: p.rest },
+    applied: { city: location ? cityLabel(location) : '', mode: modeFilter },
+    match: how,
   };
 }
 
-module.exports = { search, parseQuery, norm, cityOf, MAX_RESULTS };
+function search(catalog, options = {}) {
+  const { ranked, ...found } = match(catalog, options);
+  const cards = ranked.map((x) => x.card);
+  const browsing = !Object.values(options).some(Boolean);
+  return { cards: (browsing ? diversify(cards) : cards).slice(0, MAX_RESULTS), ...found };
+}
+
+module.exports = { search, parseQuery, diversify, facetsOf, norm, cityOf, MAX_RESULTS };
