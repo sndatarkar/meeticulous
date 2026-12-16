@@ -24,7 +24,7 @@ const phases = [
   },
   {
     title: 'Requirement Mapping',
-    desc: 'Detailed mapping of departments, roles, permissions, and booking requirements across all locations.',
+    desc: 'Detailed mapping of your teams, services, and booking requirements.',
     color: '#6C4CF1',
     softColor: '#F0ECFF',
     icon: ClipboardList,
@@ -52,21 +52,21 @@ const phases = [
   },
   {
     title: 'Testing',
-    desc: 'Full regression testing, UAT with your team, and performance validation across all branches.',
+    desc: 'Full testing, including acceptance testing with your team, before anything goes live.',
     color: '#347CEF',
     softColor: '#EAF2FF',
     icon: ShieldCheck,
   },
   {
     title: 'Training',
-    desc: 'On-site and virtual training sessions for all staff levels with comprehensive documentation.',
+    desc: 'Training sessions for your team, with documentation to keep.',
     color: '#8055EF',
     softColor: '#F1ECFF',
     icon: GraduationCap,
   },
   {
     title: 'Launch',
-    desc: 'Go-live with 24/7 support during the critical launch window and ongoing optimization.',
+    desc: 'Go-live with close support through the launch window, then ongoing improvements.',
     color: '#42A62A',
     softColor: '#EDF8E9',
     icon: Rocket,
@@ -140,7 +140,7 @@ export function Timeline() {
           </h2>
 
           <p className="timelineSection__subtitle">
-            Follow our proven eight-phase enterprise implementation
+            Follow our eight-phase enterprise implementation
             journey from the first conversation to launch.
           </p>
         </motion.div>

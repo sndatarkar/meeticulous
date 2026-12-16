@@ -10,7 +10,7 @@ const supportItems = [
   'Technical Consulting',
   'Integration Consulting',
   'Custom Development',
-  'SLA Guarantee',
+  'SLA Terms by Contract',
 ]
 
 export function Support() {

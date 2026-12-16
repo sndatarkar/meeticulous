@@ -16,9 +16,9 @@ const industries = [
   {
     icon: HeartPulse,
     title: 'Healthcare',
-    desc: 'Multi-department appointments, referrals, and patient communication across sites.',
+    desc: 'Patient appointments, follow-ups, and communication.',
     feature:
-      'Department and location calendars, approval flows, and automated reminders reduce no-shows.',
+      'Automatic email reminders help reduce no-shows. Department calendars and approval flows are planned.',
     featured: true,
     color: '#E11D48',
     softColor: '#FFF1F2',
@@ -27,9 +27,9 @@ const industries = [
   {
     icon: GraduationCap,
     title: 'Education',
-    desc: 'Counselling, admissions, and faculty slots across campuses.',
+    desc: 'Counselling, admissions, and faculty slots.',
     feature:
-      'Round-robin assignment and per-department calendars route students to the right staff.',
+      'Students book open slots online. Round-robin assignment and department calendars are planned.',
     color: '#4F46E5',
     softColor: '#EEF2FF',
     shadowColor: 'rgba(79, 70, 229, 0.18)',
@@ -37,9 +37,9 @@ const industries = [
   {
     icon: Dumbbell,
     title: 'Fitness',
-    desc: 'Class schedules, trainer availability, and equipment booking across branches.',
+    desc: 'Trainer availability and one-to-one sessions.',
     feature:
-      'Resource and equipment booking with recurring schedules keeps every location in sync.',
+      'Weekly hours and time off keep trainer slots accurate. Equipment and branch booking are planned.',
     color: '#16A34A',
     softColor: '#ECFDF5',
     shadowColor: 'rgba(22, 163, 74, 0.18)',
@@ -47,9 +47,9 @@ const industries = [
   {
     icon: Building2,
     title: 'Corporate',
-    desc: 'Internal scheduling, HR interviews, and facility bookings at scale.',
+    desc: 'Internal scheduling and HR interviews.',
     feature:
-      'Role-based access and approval hierarchy match your reporting structure.',
+      'Google Calendar sync and Meet links set up each meeting. Role-based access and approvals are planned.',
     color: DEFAULT_THEME_COLOR,
     softColor: '#EFF6FF',
     shadowColor: 'rgba(37, 99, 235, 0.18)',
@@ -57,9 +57,9 @@ const industries = [
   {
     icon: Landmark,
     title: 'Government',
-    desc: 'High-volume citizen appointments with audit and compliance requirements.',
+    desc: 'Citizen appointments with a clear booking record.',
     feature:
-      'Audit logs, permissions, and data export support accountability and record-keeping.',
+      'Every appointment stays in your booking history. Audit logs and staff permissions are planned.',
     color: '#D97706',
     softColor: '#FFFBEB',
     shadowColor: 'rgba(217, 119, 6, 0.18)',
@@ -67,9 +67,9 @@ const industries = [
   {
     icon: BriefcaseBusiness,
     title: 'Consulting',
-    desc: 'Client sessions across consultants, time zones, and billing terms.',
+    desc: 'Client sessions across time zones.',
     feature:
-      'Advance payments, invoices, and calendar sync handle scheduling and revenue together.',
+      'Advance payments and calendar sync handle scheduling and revenue together.',
     color: '#1DA1F2',
     softColor: '#FFF1F4',
     shadowColor: 'rgba(124, 58, 237, 0.18)',
@@ -77,9 +77,9 @@ const industries = [
   {
     icon: Hotel,
     title: 'Hospitality',
-    desc: 'Bookings across properties with branded guest communication.',
+    desc: 'Guest bookings with clear communication.',
     feature:
-      'White-label pages, custom domains, and automatic email updates keep guests informed.',
+      'Automatic email updates keep guests informed. White-label pages and custom domains are planned.',
     color: '#36D8FF',
     softColor: '#ECFEFF',
     shadowColor: 'rgba(8, 145, 178, 0.18)',
@@ -87,9 +87,9 @@ const industries = [
   {
     icon: Sparkles,
     title: 'Beauty',
-    desc: 'Salon and spa chains with staff, services, and buffer rules per branch.',
+    desc: 'Salon and spa bookings with services and buffer time.',
     feature:
-      'Buffer rules, shift planning, and location calendars prevent overbooking.',
+      'Buffer rules and time off prevent overbooking. Shift planning and location calendars are planned.',
     color: '#DB2777',
     softColor: '#FDF2F8',
     shadowColor: 'rgba(219, 39, 119, 0.18)',
