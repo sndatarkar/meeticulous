@@ -167,10 +167,10 @@ describe('docked search on phones', () => {
     fireEvent.click(compact());
     const sheet = screen.getByRole('dialog', { name: 'Search' });
     for (const name of ['Profession', 'City', 'Where', 'Price']) expect(within(sheet).getByRole('group', { name })).toBeTruthy();
-    expect(document.body.style.overflow).toBe('hidden');
+    expect(document.documentElement.style.overflow).toBe('hidden');
     fireEvent.click(within(sheet).getByRole('button', { name: 'Close search' }));
     expect(screen.queryByRole('dialog')).toBeNull();
-    expect(document.body.style.overflow).toBe('');
+    expect(document.documentElement.style.overflow).toBe('');
   });
 
   it('in the page, a button says how many filters are on and opens the sheet', () => {

@@ -687,7 +687,7 @@ const Navbar = ({ compact = false }) => {
         {/* ── Desktop bar — matches the hero container (max-w-7xl) so the logo
             lines up with the hero heading's left edge. ───────────────────────── */}
         <div
-          className={`flex items-stretch ${onExplore && exploreScrolled ? 'h-16' : 'h-14'} ${onExplore ? 'pt-2 motion-safe:transition-[height] motion-safe:duration-200' : ''}`}
+          className={`flex items-stretch ${onExplore ? 'h-16 pt-2' : 'h-14'}`} // Explore: one height, so scrolling never nudges the page
           data-navbar-main-row
         >
 

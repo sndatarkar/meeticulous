@@ -22,6 +22,7 @@ import { KIND_OPTIONS, MODE_OPTIONS, PRICE_OPTIONS, TYPES } from '../../config/e
 import QueryField from './QueryField';
 import SearchBar from './SearchBar';
 import SearchSheet from './SearchSheet';
+import motionMs from './motionMs';
 import useSuggestions from './useSuggestions';
 import './exploreSearch.css';
 
@@ -67,7 +68,7 @@ function usePresence(open) {
   const [present, setPresent] = useState(open);
   useEffect(() => {
     if (open) { setPresent(true); return undefined; }
-    const leave = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--dur-base')) || 0;
+    const leave = motionMs('--dur-base');
     if (!leave) { setPresent(false); return undefined; }
     const timer = setTimeout(() => setPresent(false), leave);
     return () => clearTimeout(timer);
