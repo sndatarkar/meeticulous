@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 238" width="1200" height="752" role="img" aria-label="How to Get Clients for Digital Marketing (Agency Guide)" style="display:block;width:100%;height:100%;">
+  <rect width="380" height="238" fill="#FAF5EE"/>
+  
+      <!-- Geometric agency signal prism -->
+      <polygon points="74,52 74,186 196,119" fill="#960D32"/>
+      <!-- Three radiating flat 2D campaign beams -->
+      <path d="M 196 119 L 334 52" stroke="#F6C35A" stroke-width="18" stroke-linecap="round"/>
+      <path d="M 196 119 L 334 119" stroke="#E0506F" stroke-width="18" stroke-linecap="round"/>
+      <path d="M 196 119 L 334 186" stroke="#1D2B7B" stroke-width="18" stroke-linecap="round"/>
+      <circle cx="196" cy="119" r="14" fill="#FAF5EE" stroke="#2B0A14" stroke-width="3"/>
+      <text x="28" y="34" font-family="ui-monospace,monospace" font-size="9" fill="#2B0A14" opacity="0.58" letter-spacing="2">AGENCY · ACQUISITION</text>
+    
+</svg>
