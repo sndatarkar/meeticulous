@@ -771,6 +771,9 @@ Items previously listed here as pending are now live:
   written "Key takeaways"). Service role only. Without it the blog page hides comments and reactions and
   posts load without a summary. Rollback in file header.
 
+- **v3.259** (`v3.259_service_score_visible_reviews.sql`) — **NOT APPLIED YET.** Replaces `compute_service_score` so the Explore
+  quality score counts only `visible`, `guest_to_host` reviews, then recomputes every score. Before it, 15 hidden demo reviews and 4
+  host-written reviews raised 8 of the 22 searchable services. No code depends on it. Undo: re-run the v3.72 function and recompute.
 - **v3.258** (`v3.258_new_email_events.sql`) — **APPLIED 2026-12-16** on the Meeticulous DB (founder-requested) and verified: the five rows went from email off to on, no other row changed. Turns email on for `MEMBERSHIP_NEW_POST`, `MEMBERSHIP_NEW_MEMBER`,
   `MEMBERSHIP_RENEWED`, `MEMBERSHIP_PAYMENT_FAILED` and `COMMUNITY_COLLABORATOR_ADDED` (bell only before). They start sending
   once the code with their templates reaches `main`. Rollback in file header.
