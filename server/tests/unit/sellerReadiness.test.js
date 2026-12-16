@@ -81,6 +81,14 @@ describe('readySellers', () => {
     supabaseAdmin.from.mockImplementation(bulk);
     expect((await readySellers(['h1', 'h1'])).has('h1')).toBe(single.ready);
   });
+  test('keeps hosts apart', async () => {
+    const rows = {
+      kyc_submissions: [{ user_id: 'no', status: 'pending', pan_number: 'enc' }, { user_id: 'yes', status: 'approved', pan_number: 'enc' }],
+      profiles: [{ id: 'yes' }, { id: 'no' }, { id: 'gst', host_entity_type: 'company_firm_llp' }],
+    };
+    supabaseAdmin.from.mockImplementation((table) => { const c = { select: () => c, in: async () => ({ data: rows[table], error: null }) }; return c; });
+    expect([...await readySellers(['no', 'yes', 'gst'])]).toEqual(['yes']);
+  });
   test('a failed read makes nobody ready', async () => {
     fail = true;
     supabaseAdmin.from.mockImplementation(bulk);

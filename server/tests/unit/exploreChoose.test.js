@@ -38,7 +38,14 @@ test('nothing anywhere, or only fallbacks → Services', () => {
 test('prefer keeps the guest where they are when that page has matches', () => {
   expect(choose('resume', { services: hit(3), courses: hit(1) }, { prefer: 'courses' })).toBe('courses');
   expect(choose('resume', { services: hit(3) }, { prefer: 'courses' })).toBe('services');
-  expect(choose('resume', { services: hit(0, 'relaxed_location', 9), products: hit(3) }, { prefer: 'services' })).toBe('products');
+  expect(choose('resume', { services: none, products: hit(3) }, { prefer: 'services' })).toBe('products');
+});
+test('a place means a person: a course or product never wins over the Services fallback', () => {
+  const found = { services: hit(0, 'relaxed_location', 3), hosts: hit(0, 'relaxed_location', 2), products: hit(2) };
+  expect(choose('lawyer in Delhi', found, { place: true })).toBe('services');
+  expect(choose('lawyer in Delhi', found, { place: true, prefer: 'services' })).toBe('services');
+  expect(choose('lawyer template in Delhi', found, { place: true })).toBe('products'); // asked for by name
+  expect(choose('lawyer', found, { place: true, prefer: 'products' })).toBe('products'); // already there
 });
 test('a type word beats prefer', () => {
   expect(choose('resume template', { courses: hit(3), products: hit(3) }, { prefer: 'courses' })).toBe('products');

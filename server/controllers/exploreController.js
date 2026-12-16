@@ -7,9 +7,9 @@
 const { supabaseAdmin } = require('../config/supabase');
 const responseCache = require('../services/responseCache');
 const { setPublicCache } = require('../utils/httpCache');
-const { search, searchHosts, suggest, suggestGood, facetsOf, norm, cityOf } = require('../lib/exploreSearch');
+const { search, searchHosts, suggest, suggestGood, facetsOf, typeWordOf, norm, cityOf } = require('../lib/exploreSearch');
 const { OPEN_TYPES, TYPE_FILTERS, PRODUCT_KINDS } = require('../lib/exploreTypes');
-const { chooseType } = require('../lib/exploreChoose');
+const { chooseType, PEOPLE } = require('../lib/exploreChoose');
 const { loadCourses, loadProducts } = require('../services/exploreGoods');
 const { controlRows, loadHidden } = require('../services/searchControls');
 
@@ -231,18 +231,24 @@ function buildResponse(lists, controls) {
   const { category, service, q, price, kind, page, limit } = controls;
   const found = {};
   const counts = {};
+  const named = typeWordOf(q);
   for (const name of OPEN_TYPES) {
     const list = lists[listOf(name)];
     if (!list) continue;
     // Each page searches with the filters it has, so a tab's count is what the tab shows.
-    const options = { q, ...Object.fromEntries(TYPE_FILTERS[name].map((key) => [key, controls[key]])) };
+    const options = { q, named: name === named, ...Object.fromEntries(TYPE_FILTERS[name].map((key) => [key, controls[key]])) };
     const result = name === 'hosts' ? searchHosts(list, options) : search(list, options);
     found[name] = { ...result, total: result.cards.length };
     // Real matches only: "here is everything else" is not a match.
     counts[name] = result.match === 'exact' || result.match === 'partial' ? result.cards.length : 0;
   }
+  // A city or "in person" typed now, or a filter the guest can see. On Courses and
+  // Products a remembered city is in the address but not on the page.
+  const seen = found.services || {};
+  const typed = seen.parsed?.location || seen.parsed?.mode === 'offline';
+  const filtered = (!controls.prefer || PEOPLE.includes(controls.prefer)) && (seen.applied?.city || seen.applied?.mode === 'offline');
   const type = controls.type !== 'auto' ? controls.type : chooseType({
-    q, found, prefer: controls.prefer, open: OPEN_TYPES,
+    q, found, prefer: controls.prefer, place: Boolean(typed || filtered), open: OPEN_TYPES,
     hostNames: (lists.services || []).filter((e) => e.hostIndexable).map((e) => norm(e.card.hostName)),
   });
   if (!found[type]) return null; // the one list this answer needs is missing
@@ -314,10 +320,11 @@ async function serveStaleOrEmpty(req, res) {
   try {
     const controls = parseControls(req);
     if (controls.error) return res.status(400).json({ message: controls.error });
-    const answer = buildResponse(await peekLists(), controls);
+    const lists = await peekLists();
+    const answer = buildResponse(lists, controls);
     if (answer) {
       const { body } = answer;
-      setPublicCache(res, 120);
+      if (Object.keys(lists).length === openLists().length) setPublicCache(res, 120);
       return res.json({ ...body, meta: { ...body.meta, stale: true } });
     }
     const { category, service, q, price, page, limit } = controls;

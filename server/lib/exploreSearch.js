@@ -18,7 +18,8 @@ const MAX_RESULTS = 96; // hard cap → at most 8 pages of 12
 
 // Lowercase, collapse anything non-alphanumeric to single spaces. Slugs
 // ("mock-interview"), usernames ("priya_s") and "1:1" all become plain words.
-const norm = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+// "e-book" is one word.
+const norm = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim().replace(/\be (books?)\b/g, 'e$1');
 const wordsOf = (s) => (s ? s.split(' ') : []);
 
 const STOPWORDS = new Set([
@@ -75,8 +76,10 @@ const SYNONYMS = {
 
 // Words that name a page rather than a topic: "react course", "resume template".
 // They choose the page (lib/exploreChoose.js) and may lift a listing, but a listing
-// is never left out for missing one. The exception is a word that is also a product
-// type ("pdf"): on a list that has that type, it filters like any other word.
+// is never left out for missing one. Two exceptions, where it filters like any word:
+//   - it is also a product type ("pdf") and the list has that type;
+//   - the query is nothing but type words, on a page they do not name. "courses" lists
+//     all courses (`named: true`), but it is not a match for every service.
 const TYPE_WORDS = {
   course: 'courses', courses: 'courses', class: 'courses', classes: 'courses',
   template: 'products', templates: 'products', pdf: 'products', pdfs: 'products',
@@ -85,9 +88,7 @@ const TYPE_WORDS = {
 };
 const isTypeWord = (w) => Object.hasOwn(TYPE_WORDS, w);
 const singular = (w) => (w.startsWith('class') ? 'class' : w.replace(/s$/, ''));
-// "e-book" is one word.
-const queryWords = (q) => ` ${norm(q)} `.replace(/ e (books?) /g, ' e$1 ').trim();
-const typeWordOf = (q) => TYPE_WORDS[wordsOf(queryWords(q)).find(isTypeWord)] || '';
+const typeWordOf = (q) => TYPE_WORDS[wordsOf(norm(q)).find(isTypeWord)] || '';
 
 // Phrase → meeting_mode. Longest phrases first so "in person" wins before "in"
 // is dropped as a stopword. 'hybrid' is stripped but not filtered on: no
@@ -140,7 +141,7 @@ function trimStopwords(s) {
 
 // "Mock Interview offline Nagpur" → { tokens:['mock','interview'], location:'nagpur', mode:'offline', rest:'mock interview' }
 function parseQuery(q, catalogCities = []) {
-  let s = queryWords(q);
+  let s = norm(q);
   let mode = '';
   for (const [phrase, m] of MODE_PHRASES) {
     if (hasPhrase(s, phrase)) { mode = mode || m; s = dropPhrase(s, phrase); }
@@ -253,13 +254,14 @@ const locMatches = (loc, city) => cityForms(city).some((c) => hasPhrase(loc || '
 //
 // category, service, kind and price are strict: no step ever drops them. City and mode
 // can come from the typed words or from their filters; typed words win.
-function match(catalog, { category = '', service = '', q = '', city = '', mode = '', price = '', kind = '' } = {}) {
+function match(catalog, { category = '', service = '', q = '', city = '', mode = '', price = '', kind = '', named = false } = {}) {
   const pool = (catalog || []).filter((e) =>
     (!category || e.prof === category) && (!service || e.svc === service) && (!kind || e.kind === kind) && priceMatches(e.card, price));
   const p = parseQuery(q, (catalog || []).map((e) => e.city));
-  const kinds = new Set(pool.map((e) => e.kind));
+  const kinds = new Set((catalog || []).map((e) => e.kind));
+  const onlyTypeWords = p.tokens.every(isTypeWord);
   const groups = p.tokens.map((t) => (isTypeWord(t)
-    ? { alts: [t, singular(t)], optional: !kinds.has(singular(t)) }
+    ? { alts: [t, singular(t)], optional: !kinds.has(singular(t)) && (named || !onlyTypeWords) }
     : { alts: [t, ...(SYNONYMS[t] || [])], optional: false }));
   const topic = groups.some((g) => !g.optional);
   const modeFilter = [p.mode, mode].find((m) => m === 'online' || m === 'offline') || '';
@@ -273,11 +275,13 @@ function match(catalog, { category = '', service = '', q = '', city = '', mode =
     how = 'partial';
     ranked = rank(filtered, groups, false);
   }
-  if (!ranked.length && topic && (location || modeFilter)) {
+  // Nothing here belongs to a place, so a place offers no other choice.
+  const placed = pool.some((e) => e.mode !== null);
+  if (!ranked.length && topic && placed && (location || modeFilter)) {
     how = 'relaxed_topic';
     ranked = rank(filtered, [], true);
   }
-  if (!ranked.length && location && modeFilter !== 'offline') {
+  if (!ranked.length && placed && location && modeFilter !== 'offline') {
     how = 'relaxed_location';
     const online = pool.filter((e) => e.mode === 'online');
     ranked = rank(online, groups, true);
@@ -365,8 +369,8 @@ function searchHosts(catalog, options = {}) {
 // real matches count; a fallback ("other services in Nagpur") is not a suggestion,
 // and neither is everything we have for a word that only names a page ("course").
 function suggest(catalog, q) {
-  const { ranked, match: how, strength } = match(catalog, { q });
-  if ((how !== 'exact' && how !== 'partial') || (!strength && typeWordOf(q))) return [];
+  const { ranked, match: how } = match(catalog, { q });
+  if (how !== 'exact' && how !== 'partial') return [];
   const out = [];
   const host = ranked.map((x) => x.entry).find((e) => e.hostIndexable && e.card.hostUsername);
   if (host) {
@@ -387,8 +391,9 @@ function suggest(catalog, q) {
 
 // The best matching course or product, or none.
 function suggestGood(catalog, q, type) {
-  const { ranked, strength } = match(catalog, { q });
-  if (!ranked.length || (!strength && typeWordOf(q) !== type)) return [];
+  const named = typeWordOf(q) === type;
+  const { ranked, strength } = match(catalog, { q, named });
+  if (!ranked.length || (!strength && !named)) return [];
   const { card } = ranked[0];
   const name = type === 'courses' ? 'Course' : 'Product';
   return [{ type: name.toLowerCase(), title: card.title, subtitle: `${name} by ${card.hostName || card.hostUsername}`, url: card.url }];
