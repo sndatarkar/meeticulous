@@ -271,6 +271,7 @@ describe('GET /api/explore — type, filters, facets, log', () => {
     ], [{ slug: 'photographer', label: 'Photographer' }, { slug: 'advocate', label: 'Advocate' }, { slug: 'chef', label: 'Chef' }]);
     const res = await request(app).get('/api/explore?category=photographer');
     expect(res.body.services).toHaveLength(1);
+    expect(res.body.services[0].profession).toBe('Photographer'); // what a card shows under the name
     expect(res.body.facets.cities).toEqual(['Bangalore', 'Pune']);
     expect(res.body.facets.professions).toEqual([
       { slug: 'advocate', label: 'Advocate' }, { slug: 'photographer', label: 'Photographer' },

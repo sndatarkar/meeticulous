@@ -1,6 +1,8 @@
 import { Link } from 'react-router-dom';
-import { ArrowRight, BadgeCheck } from 'lucide-react';
+import { BadgeCheck } from 'lucide-react';
 import { HostAvatar } from '../common/HostAvatar';
+import CardAction from '../guest/CardAction';
+import { TYPES } from '../../config/exploreTypes';
 
 const priceText = from => (from === 0 ? 'Free sessions' : `From ₹${from.toLocaleString('en-IN')}`);
 
@@ -23,9 +25,7 @@ export default function HostCard({ host }) {
           {fromPrice != null && <span className="block truncate font-semibold tabular-nums">{priceText(fromPrice)}</span>}
           <span className="block truncate text-[var(--fg-2)]">{`${serviceCount} service${serviceCount === 1 ? '' : 's'}`}</span>
         </span>
-        <span className="grid size-[var(--space-9)] shrink-0 place-items-center rounded-full bg-[var(--action-primary)] text-[var(--fg-on-brand)] transition-colors group-hover:bg-[var(--action-primary-hover)]">
-          <ArrowRight size={16} aria-hidden="true" />
-        </span>
+        <CardAction>{TYPES.hosts.action}</CardAction>
       </div>
     </Link>
   );

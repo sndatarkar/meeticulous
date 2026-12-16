@@ -7,7 +7,7 @@ import { logExploreClick } from '../../../services/api';
 vi.mock('../../../services/api', () => ({ logExploreClick: vi.fn() }));
 beforeEach(() => vi.clearAllMocks());
 const show = (type, item) => render(<MemoryRouter><CardGrid type={type} items={[item]} /></MemoryRouter>);
-const base = { id: 'x', title: 'SEO basics', price: 499, currency: 'INR', hostName: 'Asha', hostUsername: 'asha' };
+const base = { id: 'x', title: 'SEO basics', price: 499, currency: 'INR', hostName: 'Asha', hostUsername: 'asha', profession: 'Advocate' };
 
 describe('<CardGrid>', () => {
   it('a course shows lessons and the crossed-out price, and logs no service click', () => {
@@ -16,7 +16,8 @@ describe('<CardGrid>', () => {
     expect(link).toHaveAttribute('href', '/asha/courses/seo');
     expect(screen.getByText('8 lessons')).toBeTruthy();
     expect(link.querySelector('s').textContent).toBe('₹999');
-    expect(screen.getByText('View course')).toBeTruthy();
+    expect(screen.getByText('Buy it')).toBeTruthy();
+    expect(screen.getByText('Advocate')).toBeTruthy();
     expect(link.textContent).not.toMatch(/per session/);
     fireEvent.click(link);
     expect(logExploreClick).not.toHaveBeenCalled();
@@ -33,7 +34,8 @@ describe('<CardGrid>', () => {
     show('products', { ...base, price: 0, url: '/asha/products/seo', kindLabel: 'Template' });
     expect(screen.getByText('Template')).toBeTruthy();
     expect(screen.getByText('Free')).toBeTruthy();
-    expect(screen.getByText('View product')).toBeTruthy();
+    expect(screen.getByText('Get it')).toBeTruthy(); // nothing to buy
+    expect(screen.getByText('Advocate')).toBeTruthy();
   });
   it('a service card still logs its click', () => {
     show('services', { ...base, slug: 'seo' });
@@ -47,6 +49,7 @@ describe('<CardGrid>', () => {
     expect(screen.getByRole('heading', { name: 'Asha Rao' })).toBeTruthy();
     expect(screen.getByText('Advocate, Nagpur')).toBeTruthy();
     expect(screen.getByText('2 services')).toBeTruthy();
+    expect(screen.getByText('See profile')).toBeTruthy();
     if (text) expect(screen.getByText(text)).toBeTruthy();
     else expect(document.body.textContent).not.toMatch(/From|Free/);
   });
