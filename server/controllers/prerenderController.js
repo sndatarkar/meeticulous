@@ -825,8 +825,11 @@ async function resolveCatalogMeta(kind, username, key, depth = 0) {
   const site = trimSlash(SITE_URL);
   const { resolveCatalogItem, loadProductSeoExtras } = require('../services/catalogSlug');
   const isMissingCol = (e) => e && (e.code === '42703' || /Could not find the|column .* does not exist/i.test(e.message || ''));
-  const firstCols = kind === 'courses' ? COURSE_COLS_V247 : kind === 'products' ? CATALOG_COLS.productsRich : CATALOG_COLS[kind];
+  const firstCols = kind === 'courses' ? 'public_details, ' + COURSE_COLS_V247 : kind === 'products' ? CATALOG_COLS.productsRich : CATALOG_COLS[kind];
   let { data: row, error: rowErr } = await resolveCatalogItem(kind, host.id, key, firstCols);
+  if (kind === 'courses' && rowErr?.message?.includes('public_details')) {
+    ({ data: row, error: rowErr } = await resolveCatalogItem(kind, host.id, key, COURSE_COLS_V247));
+  }
   if ((kind === 'courses' || kind === 'products') && isMissingCol(rowErr)) {
     ({ data: row } = await resolveCatalogItem(kind, host.id, key, CATALOG_COLS[kind]));
   }

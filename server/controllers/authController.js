@@ -244,7 +244,7 @@ const ensureGuestProfile = async (email, name = "Guest") => {
   // 1. Profile already exists → done.
   const { data: existing } = await supabaseAdmin
     .from("profiles")
-    .select("id, name, email, role, username")
+    .select("id, name, email, role, username, is_host")
     .eq("email", normalizedEmail)
     .maybeSingle();
   if (existing) return existing;
@@ -303,7 +303,7 @@ const ensureGuestProfile = async (email, name = "Guest") => {
   } catch (_) {
     const { data: again } = await supabaseAdmin
       .from("profiles")
-      .select("id, name, email, role, username")
+      .select("id, name, email, role, username, is_host")
       .eq("id", userId)
       .maybeSingle();
     return again || null;
@@ -1027,10 +1027,29 @@ const normalizePhone = (p) => {
 };
 const otpIdentifier = ({ email, phone }) => normalizePhone(phone) || (email || "").toLowerCase().trim();
 
+// Course sign-in proves only the mailbox. Never resolve or link the contact
+// phone from checkout, and never accept a booking code as a login code.
+const courseMailbox = body => {
+  const email = typeof body.email === 'string' ? body.email.trim().toLowerCase() : '';
+  if (body.phone || !require('validator/lib/isEmail')(email) ||
+      require('../services/email/placeholderEmail').isPlaceholderEmail(email)) return null;
+  return email;
+};
+
 // POST /api/auth/send-otp — sends OTP to guest's phone (WhatsApp) + email
 const sendOtp = async (req, res) => {
   try {
     const { email, name, phone, purpose } = req.body;
+    if (purpose === 'course_email') {
+      const mailbox = courseMailbox(req.body);
+      if (!mailbox) return res.status(400).json({ message: 'Enter a valid email address.' });
+      const otp = otpStore.generate();
+      const stored = await otpStore.set(mailbox, otp, 'login');
+      if (!stored?.ok) return res.status(429).json({ message: stored?.reason || 'Please try again later.' });
+      const sent = await sendOtpNotification({ email: mailbox, otp });
+      if (!sent?.emailSent) return res.status(503).json({ message: 'Could not send the email code. Please try again.' });
+      return res.json({ message: 'Verification code sent', channels: { email: true, whatsapp: false } });
+    }
     const normalizedPhone = normalizePhone(phone);
     // Login mints a full session (verifyOtpLogin) and is a phone/WhatsApp flow:
     // key the code on the phone, deliver it ONLY to the phone, and store it under
@@ -1306,6 +1325,19 @@ const loginWithPhone = async (req, res) => {
 // session so the user is logged in.
 const verifyOtpLogin = async (req, res) => {
   try {
+    if (req.body.purpose === 'course_email') {
+      const mailbox = courseMailbox(req.body);
+      if (!mailbox || typeof req.body.otp !== 'string' || !/^\d{6}$/.test(req.body.otp))
+        return res.status(400).json({ message: 'Enter your email and six-digit code.' });
+      const result = await otpStore.verify(mailbox, req.body.otp, 'login');
+      if (!result.valid) return res.status(400).json({ message: result.reason });
+      const profile = await ensureGuestProfile(mailbox, String(req.body.name || 'Guest').trim().slice(0, 100));
+      if (!profile || profile.role !== 'guest' || profile.is_host || profile.email !== mailbox)
+        return res.status(409).json({ message: 'Please sign in with your existing account before enrolling.' });
+      const session = await mintSessionForEmail(mailbox);
+      if (session.user?.id !== profile.id) return res.status(403).json({ message: 'Unable to verify this account.' });
+      return res.json(await serializeProfile(profile, session));
+    }
     const { phone, otp } = req.body;
     const normalized = normalizePhone(phone);
     if (!normalized || !otp)

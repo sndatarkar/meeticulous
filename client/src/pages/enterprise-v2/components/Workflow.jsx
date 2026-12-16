@@ -7,8 +7,8 @@ import {
   Calendar,
   CheckCircle2,
   CreditCard,
+  Mail,
   MapPin,
-  MessageCircle,
   UserCheck,
   X,
 } from 'lucide-react'
@@ -17,7 +17,7 @@ const steps = [
   {
     icon: Calendar,
     label: 'Customer',
-    desc: 'Books an appointment online or through WhatsApp.',
+    desc: 'Books an appointment online.',
   },
   {
     icon: MapPin,
@@ -47,7 +47,7 @@ const steps = [
   {
     icon: CreditCard,
     label: 'Payment',
-    desc: 'Secure payment through Razorpay, Stripe or Cashfree.',
+    desc: 'Secure payment through Razorpay. Stripe and Cashfree are planned.',
   },
   {
     icon: CheckCircle2,
@@ -55,9 +55,9 @@ const steps = [
     desc: 'The booking confirmation is generated automatically.',
   },
   {
-    icon: MessageCircle,
-    label: 'WhatsApp',
-    desc: 'The customer receives booking details on WhatsApp.',
+    icon: Mail,
+    label: 'Email',
+    desc: 'The customer receives booking details by email. WhatsApp is planned.',
   },
   {
     icon: BarChart3,
@@ -174,7 +174,7 @@ export function Workflow() {
 
                     <p>
                       Keep customers informed through confirmations and
-                      automatic WhatsApp reminders.
+                      automatic email reminders.
                     </p>
                   </div>
                 </div>

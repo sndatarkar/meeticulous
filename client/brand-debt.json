@@ -188,6 +188,10 @@
   "components/common/Markdown.jsx": {
     "offPalette": 7
   },
+  "components/common/MobileActionBar.jsx": {
+    "offPalette": 1,
+    "shadow": 1
+  },
   "components/common/MobileTabBar.jsx": {
     "shadow": 1
   },
@@ -250,6 +254,9 @@
   },
   "components/dashboard/GoLiveChecklist.jsx": {
     "radius": 1
+  },
+  "components/dashboard/ListingFields.jsx": {
+    "colour": 1
   },
   "components/dashboard/NextStepCard.jsx": {
     "offPalette": 14
@@ -412,6 +419,13 @@
   "components/solutions/SolutionsHeroVisual.jsx": {
     "colour": 2
   },
+  "components/ui/BillingStateInput.jsx": {
+    "offPalette": 2
+  },
+  "components/ui/OtpVerification.jsx": {
+    "colour": 3,
+    "offPalette": 6
+  },
   "components/ui/polaroid-line-carousel.jsx": {
     "colour": 41
   },
@@ -459,7 +473,7 @@
     "rawErrorToast": 1
   },
   "pages/Blog.jsx": {
-    "offPalette": 8
+    "offPalette": 7
   },
   "pages/Bookings.jsx": {
     "shadow": 1
@@ -625,16 +639,15 @@
     "shadow": 1
   },
   "pages/ServiceBooking.jsx": {
-    "colour": 35,
-    "offPalette": 93,
+    "colour": 32,
+    "offPalette": 85,
     "font": 1,
     "radius": 1,
     "shadow": 4
   },
   "pages/ServiceDetail.jsx": {
     "colour": 9,
-    "offPalette": 45,
-    "shadow": 1
+    "offPalette": 44
   },
   "pages/Stats.jsx": {
     "radius": 2
@@ -989,14 +1002,11 @@
   "pages/catalog/CatalogList.jsx": {
     "offPalette": 12
   },
-  "pages/catalog/CourseEditor.jsx": {
-    "radius": 1
-  },
   "pages/catalog/KeptKit.jsx": {
     "radius": 13
   },
   "pages/catalog/ProductEditor.jsx": {
-    "radius": 4
+    "radius": 2
   },
   "pages/catalog/TierEditor.jsx": {
     "radius": 1,
@@ -1522,7 +1532,6 @@
     "colour": 7
   },
   "pages/services/ServiceForm.jsx": {
-    "colour": 1,
     "radius": 3,
     "rawErrorToast": 1
   },

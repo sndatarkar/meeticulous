@@ -16,7 +16,7 @@ const PRESETS = [
 export default function CancellationPolicyField({ value = 'standard', onChange, isFree }) {
   return (
     <div>
-      <label className="mb-1.5 block text-sm font-semibold text-ink">Cancellation policy</label>
+      <label className="mb-1.5 block text-sm font-semibold text-ink">Cancellation policy <span className="text-red-500">*</span></label>
       <div className="space-y-2">
         {PRESETS.map((p) => {
           const locked = p.pro && isFree;
