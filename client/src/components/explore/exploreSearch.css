@@ -10,6 +10,7 @@
   --p: 0; --w: 0; --full: 72px;
   position: sticky; z-index: 55; top: 72px; height: var(--full); width: 100%; max-width: 64rem; margin-inline: auto;
   pointer-events: none;
+  contain: layout style; /* reshaping the bar never asks the page to lay out again */
 }
 .xs-dock[data-solo] { --full: 64px; width: calc(100% - var(--space-8)); max-width: 54rem; }
 .xs-bar {
@@ -25,7 +26,7 @@
 
 /* Below 1280px the top bar has no room beside the logo: it grows by a row as the bar
    arrives. From 1280px the bar lands in the top bar itself. */
-.xs-strip { position: fixed; z-index: -1; top: 60px; left: 0; right: 0; height: 72px; background: var(--bg-surface); box-shadow: var(--shadow-md); clip-path: inset(0 0 -40px 0); opacity: calc((var(--p) - .5) * 2); }
+.xs-strip { position: absolute; z-index: -1; top: -12px; left: calc(50% - 50vw); width: 100vw; height: 72px; background: var(--bg-surface); box-shadow: var(--shadow-md); clip-path: inset(0 0 -40px 0); opacity: calc((var(--p) - .5) * 2); }
 @media (min-width: 1280px) {
   .xs-dock { top: 10px; }
   .xs-strip { display: none; }
@@ -46,7 +47,8 @@
 .xs-query .xs-input::placeholder { color: var(--fg-2); opacity: 1; }
 .xs-clear { display: grid; flex: none; width: var(--control-m); height: var(--control-m); place-items: center; border-radius: var(--radius-pill); color: var(--fg-2); transition: color var(--dur-fast) ease; }
 .xs-submit {
-  display: grid; flex: none; width: 48px; height: 48px; place-items: center; border-radius: var(--radius-pill);
+  /* Always a true circle: the site gives every button a minimum height. */
+  display: grid; flex: none; width: 48px; height: 48px; min-width: 0; min-height: 0; padding: 0; place-items: center; border-radius: 50%;
   background: var(--action-primary); color: var(--fg-on-brand);
   transition: background-color var(--dur-fast) ease, scale var(--dur-fast) var(--ease-out);
 }

@@ -21,6 +21,7 @@ export default function useBarProgress({ markRef, dockRef, onMove }) {
     const reduced = window.matchMedia?.(REDUCED);
     let rest = 0;
     let last = -1;
+    let shownEdge = '';
     const measure = () => { rest = parseFloat(getComputedStyle(dock).top) || 0; last = -1; update(); };
     const update = () => {
       const top = markRef.current.getBoundingClientRect().top; // where it would be, were it not resting
@@ -32,10 +33,11 @@ export default function useBarProgress({ markRef, dockRef, onMove }) {
       if (p + w === last) return;
       if (last >= 0) onMove();
       last = p + w;
-      for (const element of [dock, nav]) {
-        element.style.setProperty('--p', p.toFixed(4));
-        element.style.setProperty('--w', w.toFixed(4));
-      }
+      dock.style.setProperty('--p', p.toFixed(3));
+      dock.style.setProperty('--w', w.toFixed(3));
+      // The top bar only shows its edge at the very end, so it is left alone until then.
+      const edge = clamp((p - 0.85) / 0.15).toFixed(2);
+      if (edge !== shownEdge) { shownEdge = edge; nav.style.setProperty('--edge', edge); }
       setJoined(p > 0.6);
     };
     measure();
@@ -44,8 +46,7 @@ export default function useBarProgress({ markRef, dockRef, onMove }) {
     return () => {
       window.removeEventListener('scroll', update);
       window.removeEventListener('resize', measure);
-      nav.style.removeProperty('--p');
-      nav.style.removeProperty('--w');
+      nav.style.removeProperty('--edge');
     };
   }, [markRef, dockRef, onMove]);
   return joined;
