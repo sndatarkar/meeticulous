@@ -338,3 +338,12 @@
 - **Client:** `pages/community/*`, `components/community/*`, `services/communityApi.js`, `utils/communitySeo.js` (JSON-LD, parity-tested against `server/tests/fixtures/community-jsonld.json`); admin `pages/admin/community/*`; edge bot routing for `/community` in `client/middleware.js`.
 - **DB:** 18 `community_*` tables (v3.185). Counters are trigger-owned — never write them from app code.
 - **Launch checklist:** name Grievance Officer (`CommunityGuidelines.jsx` placeholders), daily moderation owner, seed 20–30 posts with early access, re-add the llms.txt community line, then flip `community` + `community_writes`.
+
+## 21. Host booking webhooks (Pro) — built 2026-12-16, flag `host_webhooks` OFF
+- **Spec / plan:** `docs/superpowers/specs/2026-12-16-host-webhooks-design.md`.
+- **Server:** `routes/hostWebhookRoutes.js` → `controllers/hostWebhookController.js` at `/api/host-webhooks` (NOT `/api/webhooks`, which is incoming provider hooks); `services/hostWebhooks.js` (store, sign, send, retry; `enqueueBookingEvent` is called in the background from the booking code); `lib/webhookHttp.js` (the one outbound helper; refuses private addresses at connection time); retry job in `server.js` every 5 min.
+- **Client:** `pages/settings/WebhooksPanel.jsx` + `webhooksModel.js` (Settings → Integrations).
+- **Rules:** limit from `subscription_plans.limits.webhooks`, never hardcoded; a webhook failure never blocks a booking; no commission, GST, TDS/TCS, payout or Razorpay data in the payload; guest phone IS sent at booking time (founder, 2026-12-16; exception noted in `lib/contactVisibility.js`).
+- **DB:** `host_webhooks`, `host_webhook_deliveries` (v3.260, **pending**, see `database-schema.md`).
+- **Before launch:** apply v3.260 with the founder's yes; privacy sentence in `Privacy.jsx` section 4 is approved (2026-12-16); decide whether to bump the page's "Last updated" date; publish the help article (draft at `docs/drafts-help/webhooks.md`, not yet in `docs/help/`); then flip the flag.
+
