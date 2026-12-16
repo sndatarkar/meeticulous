@@ -85,3 +85,11 @@ test('no profession yet: nothing stands in for it', () => {
   renderCard({ category: '11-mentorship' });
   expect(screen.queryByText(/mentorship/)).toBeNull();
 });
+
+test('a team pick says so, and other cards do not', () => {
+  const { unmount } = renderCard({ teamPick: true });
+  expect(screen.getByText('Team pick')).toBeInTheDocument();
+  unmount();
+  renderCard();
+  expect(screen.queryByText('Team pick')).toBeNull();
+});
