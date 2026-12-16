@@ -84,6 +84,11 @@ describe('staticEntries', () => {
     // host-profile patterns are never in the map (they'd swallow /section/slug paths)
     expect(Object.keys(dates).some((k) => k.startsWith('/:'))).toBe(false);
   });
+  test('lists the Explore hub, not the pages it replaced', () => {
+    const locs = staticEntries(SITE).map((e) => e.loc);
+    expect(locs).toEqual(expect.arrayContaining([`${SITE}/explore`, `${SITE}/explore/services`]));
+    expect(locs.some((loc) => /\/(find|search)$/.test(loc))).toBe(false);
+  });
   test('a page with no known date gets no <lastmod> rather than a made-up one', () => {
     let mod;
     jest.isolateModules(() => {
