@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 238" width="1200" height="752" role="img" aria-label="Digital Product Selling Website: 5 Platforms Compared" style="display:block;width:100%;height:100%;">
+  <rect width="380" height="238" fill="#EFE8E1"/>
+  
+      <rect x="0" y="0" width="380" height="238" fill="#EFE8E1"/>
+      <!-- 5 vertical comparison pillars, one clear maroon/marigold winner -->
+      <rect x="44" y="114" width="44" height="84" rx="6" fill="#D4C9BE"/>
+      <rect x="106" y="96" width="44" height="102" rx="6" fill="#C4B7AA"/>
+      <rect x="168" y="50" width="44" height="148" rx="6" fill="#960D32"/>
+      <rect x="230" y="104" width="44" height="94" rx="6" fill="#C4B7AA"/>
+      <rect x="292" y="124" width="44" height="74" rx="6" fill="#D4C9BE"/>
+      <circle cx="190" cy="76" r="12" fill="#F6C35A"/>
+      <line x1="28" y1="198" x2="352" y2="198" stroke="#2B0A14" stroke-width="2"/>
+      <text x="28" y="34" font-family="ui-monospace,monospace" font-size="9" fill="#2B0A14" opacity="0.6" letter-spacing="2">COMPARISON · 5 PLATFORMS</text>
+    
+</svg>

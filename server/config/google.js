@@ -46,7 +46,7 @@ const buildOAuthClient = (accessToken, refreshToken) => {
 //     returning host lands straight through. New users still see consent on their
 //     FIRST authorization (Google requires it) and first-grant still returns a
 //     refresh token, so nothing is lost.
-//   • 'consent' (signup / calendar reconnect / legacy-scope revoke) → forces a
+//   • 'consent' (signup / calendar reconnect) → forces a
 //     fresh refresh token when we actually need to (re)issue one.
 const getAuthUrl = (state, { prompt } = {}) => {
   return oauth2Client.generateAuthUrl({
@@ -64,27 +64,6 @@ const getAuthUrl = (state, { prompt } = {}) => {
     scope: SCOPES,
     ...(state ? { state } : {}),
   });
-};
-
-// Revoke a Google refresh/access token at the OAuth endpoint. Used to retire
-// grants that still carry the removed full `auth/calendar` scope — nulling our
-// stored copy is NOT enough; the grant lives on the user's Google account and
-// keeps triggering the Security Center warning until it is revoked.
-// Best-effort by design: returns true/false, never throws. A 400 means the
-// token is already invalid/revoked, which is the desired end state anyway.
-const revokeToken = async (token) => {
-  if (!token) return false;
-  try {
-    const res = await fetch('https://oauth2.googleapis.com/revoke', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-      body: new URLSearchParams({ token }).toString(),
-    });
-    return res.ok || res.status === 400;
-  } catch (err) {
-    console.error('google.revokeToken failed (non-fatal):', err.message);
-    return false;
-  }
 };
 
 const getTokensFromCode = async (code) => {
@@ -221,7 +200,6 @@ module.exports = {
   oauth2Client,
   getAuthUrl,
   getTokensFromCode,
-  revokeToken,
   createCalendarEvent,
   updateCalendarEvent,
   deleteCalendarEvent,

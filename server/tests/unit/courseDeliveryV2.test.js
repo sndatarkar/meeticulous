@@ -14,6 +14,7 @@ jest.mock('../../services/razorpayConfig', () => ({
   getKeyId: async () => 'rzp_test',
 }));
 jest.mock('../../utils/logger', () => ({ auditLog: jest.fn(), securityLog: jest.fn() }));
+jest.mock('../../services/courseEmails', () => ({ sendCourseEnrolled: jest.fn() }));
 jest.mock('../../services/catalogSlug', () => ({ resolveCatalogItem: jest.fn(), UUID_RE: /./ }));
 
 const { supabaseAdmin } = require('../../config/supabase');

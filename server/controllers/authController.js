@@ -4,10 +4,10 @@ const {
   getAuthUrl,
   getTokensFromCode,
   getCalendarTimezone,
-  revokeToken,
   oauth2Client,
   hasCalendarScopes,
 } = require("../config/google");
+const { googleWritesAllowed } = require("../config/googleWriteGuard");
 const { google } = require("googleapis");
 const jwt = require("jsonwebtoken");
 const crypto = require("crypto");
@@ -565,7 +565,7 @@ async function seedAvailabilityTimezone(profileId, getGoogleTz, seedTz) {
 // Persist Google tokens (+ google_id when the column exists) on a profile and
 // best-effort seed the vendor's timezone from their Google Calendar settings.
 // calendarOk=false (host unticked the calendar boxes): store NO tokens, skip the
-// legacy revoke and timezone call, and record connected=false / skipped=false so
+// timezone call, and record connected=false / skipped=false so
 // onboarding still asks for the calendar. seedTz (browser timezone from the signed
 // state) seeds availability when Google's settings can't (denied / call failed).
 const attachGoogleToProfile = async (profileId, tokens, googleUser, { calendarOk, seedTz, alreadyConnected, identity } = {}) => {
@@ -591,6 +591,20 @@ const attachGoogleToProfile = async (profileId, tokens, googleUser, { calendarOk
     if (!alreadyConnected) await seedAvailabilityTimezone(profileId, () => null, seedTz);
     return;
   }
+  // Local server on the live DB: its encryption key differs from production's, so
+  // a token saved here is unreadable there. Sign-in carries on; the calendar
+  // connection (tokens + connected flag) is left exactly as it was.
+  if (!googleWritesAllowed()) {
+    console.warn("Google Calendar connection NOT saved: local server. Connect on the live site, or set ALLOW_LOCAL_GOOGLE_WRITES=true to test.");
+    if (identity) {
+      const { error } = await supabaseAdmin
+        .from("profiles").update({ google_id: googleUser.id || null }).eq("id", profileId);
+      if (error) console.error("google_id write (non-fatal):", error.message);
+    }
+    await seedAvailabilityTimezone(
+      profileId, () => getCalendarTimezone(tokens.access_token, tokens.refresh_token), seedTz);
+    return { hasRefresh: false, blocked: true };
+  }
   // Tokens are encrypted at rest (AES-256-GCM). Reads decrypt at point of use
   // in availabilityService + bookingController.
   const encAccess = encryptToken(tokens.access_token);
@@ -602,34 +616,18 @@ const attachGoogleToProfile = async (profileId, tokens, googleUser, { calendarOk
   // profiles stores only the connected flag now — the OAuth tokens live solely
   // in the server-only profile_private table (profiles.google_* is dropped in
   // v3.24, and was never anon-readable). Encrypted at rest (AES-256-GCM).
-  // Retire the PREVIOUS refresh token before storing the new one.
   //
-  // Hosts who consented before we narrowed scopes hold a grant that still
-  // includes the removed full `auth/calendar` scope. Overwriting our stored copy
-  // does not touch that grant — Google keeps serving the "remove risky access"
-  // warning until the old token is actually revoked at the OAuth endpoint.
-  // Google's remediation guidance is revoke-then-reconsent. We only revoke when
-  // Google issued a REPLACEMENT refresh token this round (the guard below) — which
-  // only happens on a consent-prompted flow (signup / calendar reconnect), never
-  // on a plain returning-host login. So the narrow-scope token replaces the legacy
-  // grant exactly when a fresh one exists, and returning logins are left untouched.
-  //
-  // Revoking a refresh token invalidates that token and the access tokens
-  // derived from it, not the separate token we are about to persist. Worst case
-  // (Google widens revocation to the whole grant) the host lands on the existing
-  // google_calendar_connected=false reconnect path — recoverable, not data loss.
-  // Best-effort: never let this block the login it is attached to.
-  try {
-    const prior = await profileSecrets.getGoogleTokens(profileId);
-    const priorRefresh = decryptToken(prior.google_refresh_token);
-    if (!encRefresh && priorRefresh) encRefresh = prior.google_refresh_token;
-    // Only when Google actually issued a replacement — revoking without one
-    // would leave the host with no working refresh token at all.
-    if (priorRefresh && tokens.refresh_token && priorRefresh !== tokens.refresh_token) {
-      await revokeToken(priorRefresh);
+  // Do NOT revoke the previous refresh token here. Google revokes the app's whole
+  // grant for that account, which also kills the token we are about to save: the
+  // host looks connected but every calendar call fails with invalid_grant
+  // (2026-12-15). The old token is simply replaced.
+  if (!encRefresh) {
+    try {
+      const prior = await profileSecrets.getGoogleTokens(profileId);
+      if (decryptToken(prior.google_refresh_token)) encRefresh = prior.google_refresh_token;
+    } catch (e) {
+      console.error("stored Google token read (non-fatal):", e.message);
     }
-  } catch (e) {
-    console.error("legacy Google token revoke (non-fatal):", e.message);
   }
 
   // Tokens are persisted ONLY to profile_private (RLS deny-all to anon/auth).
@@ -867,7 +865,7 @@ const googleCallback = async (req, res) => {
         // (account had granted before, so Google skipped consent). Bounce through
         // the consent screen ONCE (fc) to get one — otherwise the host looks
         // connected but no booking ever gets a calendar event or Meet link.
-        if (calendarOk && attached && !attached.hasRefresh && !statePayload?.fc) {
+        if (calendarOk && attached && !attached.hasRefresh && !attached.blocked && !statePayload?.fc) {
           const { iat, exp, ...rest } = statePayload || {}; // eslint-disable-line no-unused-vars
           const retryState = jwt.sign(
             { ...rest, fc: 1, ...(newFlag !== "0" ? { nf: newFlag } : {}) },
@@ -931,7 +929,9 @@ const googleCallback = async (req, res) => {
     if (!calendarOk) trackServer(targetId, "calendar_scope_denied", { source: ret && ret !== "/dashboard" ? "onboarding" : "dashboard" }, { req });
     // This flow forces consent, so a missing refresh token is rare — but never
     // tell the host "connected" when no booking could actually use the calendar.
-    const outcome = !calendarOk ? "denied" : (attached && !attached.hasRefresh ? "error&reason=no_refresh_token" : "connected");
+    const outcome = !calendarOk ? "denied"
+      : attached?.blocked ? "error&reason=local_server"
+      : (attached && !attached.hasRefresh ? "error&reason=no_refresh_token" : "connected");
     res.redirect(`${clientUrl}${ret || "/dashboard"}?google=${outcome}`);
   } catch (error) {
     console.error("google callback error:", error.message);

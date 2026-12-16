@@ -119,7 +119,7 @@ const IMPACT_STATS = [
 ];
 
 // Real, consented hosts only (data/testimonials.js). Invented quotes removed 2026-12-10.
-const TESTIMONIALS = pickTestimonials(['Performance Marketeer', 'Salesforce Developer'], 6);
+const TESTIMONIALS = pickTestimonials(['Performance Marketer', 'Salesforce Developer'], 6);
 
 // Sunrise comparison — night (without) → dawn (with).
 const WITHOUT = ['Endless DMs just to fix a time', 'No-shows quietly waste your day', 'Chasing the fee after the reading', 'Reminders sent by hand, one by one'];

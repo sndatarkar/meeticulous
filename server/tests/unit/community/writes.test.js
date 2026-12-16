@@ -8,6 +8,7 @@ jest.mock('../../../services/community/notify', () => ({
   onMentions: jest.fn().mockResolvedValue(undefined),
   onRemoved: jest.fn().mockResolvedValue(undefined),
   onAnswerAccepted: jest.fn().mockResolvedValue(undefined),
+  onCollaboratorsAdded: jest.fn().mockResolvedValue(undefined),
 }));
 let mockTithiId = null;
 jest.mock('../../../services/community/tithi', () => ({
@@ -42,7 +43,6 @@ const tithi = require('../../../services/community/tithi');
 const { bustSitemapCache } = require('../../../utils/sitemapCache');
 const ctrl = require('../../../controllers/communityController');
 const store = require('../../../services/community/store');
-const { inAppNotify } = require('../../../utils/inAppNotify');
 const { isFeatureEnabled } = require('../../../services/featureFlags');
 
 const db = supabaseAdmin.__db;
@@ -178,8 +178,7 @@ describe('createItem', () => {
       const ins = callsOn('community_post_collaborators', 'insert');
       expect(ins).toHaveLength(1);
       expect(arg(ins[0].ops, 'insert').map((row) => row.profile_id)).toEqual([C1, C2]);
-      expect(inAppNotify).toHaveBeenCalledTimes(2);
-      expect(inAppNotify.mock.calls[0][0].type).toBe('COMMUNITY_COLLABORATOR_ADDED');
+      expect(notify.onCollaboratorsAdded).toHaveBeenCalledWith(expect.objectContaining({ collaboratorIds: [C1, C2], actorId: ME }));
     });
 
     test('more than 2 -> 400 COLLAB_LIMIT, no post', async () => {
@@ -235,7 +234,7 @@ describe('createItem', () => {
       await ctrl.createItem(req({ kind: 'post', body: 'Hello there everyone', collaborator_ids: [C1, C2] }), r);
       expect(statusOf(r)).toBe(201);
       expect(callsOn('community_post_collaborators', 'insert')).toHaveLength(0);
-      expect(inAppNotify).not.toHaveBeenCalled();
+      expect(notify.onCollaboratorsAdded).not.toHaveBeenCalled();
     });
   });
 

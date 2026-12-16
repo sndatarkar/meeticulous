@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 96" width="240" height="192" role="img" aria-label="Ankur — Peeking Over UI Card">
+  <defs>
+    <radialGradient id="g-05-ankur-peeking-card" cx="38%" cy="30%" r="72%">
+      <stop offset="0%" stop-color="#84CC16"/>
+      <stop offset="100%" stop-color="#4D7C0F"/>
+    </radialGradient>
+    <clipPath id="peek-05-ankur-peeking-card"><rect x="0" y="0" width="120" height="82"/></clipPath>
+  </defs>
+  <g transform="">
+    <g clip-path="url(#peek-05-ankur-peeking-card)">
+      <g transform="translate(10 14)">
+        <path d="M 50 27 L 50 22" stroke="#15803D" stroke-width="2.6" stroke-linecap="round"/><ellipse cx="41.5" cy="19.5" rx="9.5" ry="4.8" fill="#22C55E" stroke="#2B0A14" stroke-width="1.4" transform="rotate(34 41.5 19.5)"/><ellipse cx="58.5" cy="20" rx="8.8" ry="4.5" fill="#4ADE80" stroke="#2B0A14" stroke-width="1.4" transform="rotate(-34 58.5 20)"/>
+        <rect x="22" y="26" width="56" height="53" rx="25" fill="url(#g-05-ankur-peeking-card)" stroke="#2B0A14" stroke-width="1.9"/>
+        <rect x="31" y="39" width="38" height="27" rx="13" fill="#ECFCCB"/>
+        <ellipse cx="37" cy="56" rx="3.4" ry="2" fill="#FF9FB0" opacity="0.68"/><ellipse cx="63" cy="56" rx="3.4" ry="2" fill="#FF9FB0" opacity="0.68"/>
+        <g fill="#1E1B2E"><ellipse cx="42" cy="50" rx="2.9" ry="4.6"/><circle cx="41" cy="48.5" r="1.1" fill="#FFFFFF"/><ellipse cx="58" cy="50" rx="2.9" ry="4.6"/><circle cx="57" cy="48.5" r="1.1" fill="#FFFFFF"/></g><path d="M 53.5 42.5 Q 58 40 62.5 42.5" stroke="#1E1B2E" stroke-width="1.9" stroke-linecap="round" fill="none"/>
+        <path d="M 45 56.5 Q 50 61.5 55 56.5" stroke="#1E1B2E" stroke-width="2.3" stroke-linecap="round" fill="none"/>
+        
+      </g>
+    </g>
+    <ellipse cx="36" cy="80" rx="8.5" ry="5" fill="#84CC16" stroke="#2B0A14" stroke-width="1.5"/>
+    <ellipse cx="84" cy="80" rx="8.5" ry="5" fill="#84CC16" stroke="#2B0A14" stroke-width="1.5"/>
+  </g>
+</svg>

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 238" width="1200" height="752" role="img" aria-label="Introducing Free AI Powered Appointment Booking App" style="display:block;width:100%;height:100%;">
+  <rect width="380" height="238" fill="#960D32"/>
+  
+      <rect x="18" y="18" width="344" height="202" fill="none" stroke="#FFE4EA" stroke-opacity="0.35" stroke-width="1"/>
+      <!-- Twin free-flowing abstract orbital loops -->
+      <ellipse cx="190" cy="119" rx="124" ry="44" fill="none" stroke="#FF9FB0" stroke-width="5" transform="rotate(-18 190 119)"/>
+      <ellipse cx="190" cy="119" rx="124" ry="44" fill="none" stroke="#F6C35A" stroke-width="5" transform="rotate(18 190 119)"/>
+      <!-- Luminous AI 4-point editorial star -->
+      <circle cx="190" cy="119" r="34" fill="#4A051A"/>
+      <path d="M 190 93 L 196 113 L 216 119 L 196 125 L 190 145 L 184 125 L 164 119 L 184 113 Z" fill="#F6C35A"/>
+      <text x="190" y="44" text-anchor="middle" font-family="ui-monospace,monospace" font-size="9" fill="#FFE4EA" letter-spacing="2.8">ANNOUNCEMENT · AI SCHEDULING</text>
+    
+</svg>

@@ -29,6 +29,7 @@ const { supabaseAdmin } = require('../../config/supabase');
 const { isFeatureEnabled } = require('../featureFlags');
 const notificationEngine = require('../notificationEngine');
 const { alreadyNotified } = require('../../utils/notificationDedupe');
+const { hotThreadData } = require('./hotThreads');
 
 const FLAG = 'community_email_onboarding';
 const HOUR_MS = 3600 * 1000;
@@ -51,14 +52,9 @@ async function alreadySent(event, userId) {
   return alreadyNotified({ event, dedupeKey: `${event}:${userId}` });
 }
 
-function emailDataFor(event, profile) {
-  // Placeholder for hot-this-week (COMMUNITY_ONBOARD_HOT). Real lookup lands
-  // alongside the content copy pass — the template exposes 9 placeholders so
-  // the resolver can fill them when they exist. If they are missing the row
-  // still renders ("{{hot1_title}}" becomes empty via placeholderResolver).
-  const base = { first_name: firstName(profile), community_url: `${BASE()}/community` };
-  return base;
-}
+const emailDataFor = (profile, extra = {}) => ({
+  first_name: firstName(profile), community_url: `${BASE()}/community`, alerts_url: `${BASE()}/community/alerts`, ...extra,
+});
 
 // Inline: called from controllers/communityController.js acceptTerms. The
 // `isFirstAcceptance` flag lets us skip re-sending when a user re-accepts a
@@ -75,7 +71,7 @@ async function sendWelcome(profile, { isFirstAcceptance = true } = {}) {
         email: profile.email,
         name: firstName(profile),
         audience: profile.is_host ? 'vendor' : 'customer',
-        emailData: emailDataFor('COMMUNITY_WELCOME', profile),
+        emailData: emailDataFor(profile),
         recipientUserId: profile.id,
         dedupeKey: `COMMUNITY_WELCOME:${profile.id}`,
       },
@@ -97,7 +93,14 @@ async function runSweep() {
         .select('user_id, created_at, email_replies, post_count, comment_count')
         .gte('created_at', sinceIso)
         .lt('created_at', untilIso);
-      if (error || !rows) continue;
+      if (error || !rows || !rows.length) continue;
+
+      // The threads email needs three real threads. Too quiet a week → no email.
+      let extra = {};
+      if (step.event === 'COMMUNITY_ONBOARD_HOT') {
+        extra = await hotThreadData().catch((e) => { console.error('[onboardingSequence.hotThreads]', e.message); return null; });
+        if (!extra) { skipped += rows.length; continue; }
+      }
 
       for (const m of rows) {
         if (m.email_replies === false) { skipped++; continue; }
@@ -117,7 +120,7 @@ async function runSweep() {
             email: profile.email,
             name: firstName(profile),
             audience: profile.is_host ? 'vendor' : 'customer',
-            emailData: emailDataFor(step.event, profile),
+            emailData: emailDataFor(profile, extra),
             recipientUserId: profile.id,
             dedupeKey: `${step.event}:${profile.id}`,
           },

@@ -32,7 +32,7 @@
 - **Key fns:** `createOrder`/`verifyPayment` (booking), `createProductOrder`/`verifyProductPayment`, `createVendorSubscription`/`verifySubscription`, `handleWebhook` (`payment.captured`/`failed`/`refund.processed`), `finalizeBookingCapture`, `computeBooking*` in `pricingEngine.js`.
 - **Invariants:**
   - **Razorpay is the source of truth; verify signatures server-side; never trust client pricing** — always snapshot.
-  - Webhook `payment.captured` **binds** before finalising: payment's `order_id` must equal the booking's `razorpay_order_id` **and** `amount` must equal `customer_total` (paise); **bail on any kinded payment** (`notes.kind`, e.g. `reschedule_fee`) so a fee capture can't flip the booking paid (audit C3).
+  - Webhook `payment.captured` **binds** before finalising: payment's `order_id` must equal the booking's `razorpay_order_id` **and** `amount` must equal `customer_total` (paise); **bail on any kinded payment** (`notes.kind`, e.g. `reschedule_fee`) so a fee capture can't flip the booking paid (audit C3). Exception: `course` payments go to `captureCourseOrder` (courseController), which fetches the Razorpay **order**, trusts only its notes, and checks the amount; a mismatch grants nothing and alerts an admin.
   - Pricing is caller-injected — **nothing about plans or rates is hardcoded** in `pricingEngine.js`. `commission% = plan row`; `commissionGst` is **extracted** (`commission − commission/(1+gstRate)`), not added. **TDS (194-O) + TCS (Sec 52) are flat 1% each on the base price**, govt's money, behind flag `tds_tcs_v2`. `payout = price − commission − razorpayFee − tds − tcs`.
   - A paid booking/product is **not our sale** — we invoice only our fee + commission.
 - **Tables/flags:** `bookings`, `product_purchases`, `plan_purchases`, `payout_requests`, ledger tables; flag `tds_tcs_v2`, `reschedule_fee`.
@@ -196,7 +196,7 @@
 - **DB Tables:** `profiles` (extends `auth.users`), `otp_codes`
 - **Session Storage:** `localStorage['user']` = `{ token, refresh_token, id, name, email, role, username, plan, ... }`
 - **Auto-refresh:** 401 interceptor in `api.js` calls `supabase.auth.refreshSession()`
-- **Host LinkedIn login** (flag `host_linkedin_login`, fails closed): `POST /api/auth/linkedin/host` (`linkedinHostAuth`), client `LinkedinAuthDone.jsx` (`/auth/linkedin/done`), `startLinkedinHostAuth` in `AuthContext.jsx`, button `components/ContinueWithLinkedIn.jsx` (HostLogin, BecomeAHost, onboarding/GoogleStart, HomeHero, InviteLanding)
+- **Host LinkedIn login** (flag `host_linkedin_login`, fails closed): `POST /api/auth/linkedin/host` (`linkedinHostAuth`), client `LinkedinAuthDone.jsx` (`/auth/linkedin/done`), `startLinkedinHostAuth` in `AuthContext.jsx`, button `components/ContinueWithLinkedIn.jsx` (HostLogin, BecomeAHost, onboarding/GoogleStart, HomeHero, InviteLanding). **Connect LinkedIn** (signed-in host, LinkedIn Verified badge page): `connectLinkedin` in `AuthContext.jsx` → same `/auth/linkedin/done` → `POST /api/auth/linkedin/verify`; keeps the host's session
 - **Related:** OTP Verification, Admin Auth
 
 ---
@@ -305,11 +305,12 @@
 
 ## 18. Blog (`/blog`) — DB-backed (v3.74), index redesign + paging 2026-07-16
 **Purpose:** Public build-in-public blog. Content lives in the `blogs` table; presentation (category colours, generated card/hero art) lives in the client.
-- **Primary (client):** `client/src/pages/Blog.jsx` (index `/blog`, paged), `client/src/pages/BlogPost.jsx` (`/blog/:slug`, split hero + dark reading body), `client/src/components/blog/BlogHeroThumbnail.jsx` (generated SVG art — used by BOTH the post hero and the index cards; takes its canvas as `w`/`h`)
+- **Primary (client):** `client/src/pages/Blog.jsx` (index `/blog`, paged), `client/src/pages/BlogPost.jsx` (`/blog/:slug`: hero image over the maroon seam, then contents list / article / sign-up ad; parts in `client/src/components/blog/`), `client/src/components/blog/BlogHeroThumbnail.jsx` (generated SVG art — used by BOTH the post hero and the index cards; takes its canvas as `w`/`h`)
 - **Presentation source:** `client/src/data/blogPosts.js` — `CATEGORY_THEME` (`band` = hero/CTA, `accent` = body links, `chip*` = index chips; `chipFg` doubles as the card hover colour `--card-hov`), `themeFor`, `AUTHOR_URL`. The `BLOG_POSTS` array is legacy seed data; live content comes from the API.
 - **Controller/API:** `server/controllers/blogController.js` → `GET /api/blogs` (returns **every** post in one payload — the index pages client-side off this), `GET /api/blogs/:slug`
-- **Admin:** `client/src/pages/admin/AdminBlogs.jsx` (route `/admin/content/blogs`), perm `cms.manage`
-- **DB Tables:** `blogs` (`body` = jsonb block array; migration v3.74)
+- **Comments + reactions (v3.257):** `server/controllers/blogCommentController.js` → `GET/POST /api/blogs/:slug/comments`, `POST /api/blogs/:slug/reaction`; admin `GET/PATCH /api/admin/blog-comments`. Signed-in people comment as their host or guest self; visitors enter a code sent to their email (otpStore type `blog_comment`, never a login). Comments are live at once; one with a link waits as `pending`. The updates box goes through `subscribeEmail` (emailPublicController)
+- **Admin:** `client/src/pages/admin/AdminBlogs.jsx` (route `/admin/content/blogs`) = held, live and rejected comments, perms `community.view` / `community.moderate`
+- **DB Tables:** `blogs` (`body` = jsonb block array; migration v3.74; `summary` v3.257), `blog_comments`, `blog_reactions`
 - **Paging:** `PER_PAGE = 13` in `Blog.jsx` (1 featured + 12 grid). URL-driven via `?page=N`, clamped; canonical follows the page
 - **Redirects:** `/blogs` + `/blogs/:slug` → `/blog*`. **Two layers, both needed:** `client/vercel.json` `redirects` (301 at the edge, for crawlers) and `BlogsRedirect` in `App.jsx` (local dev + in-app `<Link>` nav). `blogs` is in `client/src/config/reservedSegments.js`
 - **Styling landmine:** `.blog-link` in `index.css` draws the body-link hover underline as a **background-image**, not an `::after` — prose links wrap, and an absolute `::after` only covers the first line box

@@ -14,10 +14,11 @@
 
 const { supabaseAdmin } = require('../config/supabase');
 const NotificationEngine = require('./notificationEngine');
+const { formatInr } = require('../utils/bookingEmailExtras');
 
 const BASE = process.env.CLIENT_URL || 'https://meeticulous.com';
 const firstName = (name) => (String(name || '').trim().split(' ')[0] || 'there');
-const rupees = (n) => `₹${(Number(n) || 0).toFixed(2)}`;
+const rupees = (n) => formatInr(n, { decimals: 2 });
 const fmtDate = (ymd) => {
   try { return new Date(`${ymd}T00:00:00Z`).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }); }
   catch { return ymd; }
@@ -61,7 +62,7 @@ async function sendPayoutSent(booking, amount) {
   const { isFreeSlug, resolveVendorPlan } = require('./planService');
   const commission = Number(booking.commission_applied) || 0;
   const commissionLine = commission > 0 && isFreeSlug(resolveVendorPlan(host))
-    ? `${rupees(commission)} of this booking went to commission. On Pro it's ₹0.`
+    ? `${rupees(commission)} of this booking went to commission. On Pro it is 0% Meeticulous commission on appointments.`
     : '';
   await emit('PAYOUT_SENT', host, booking.host_id,
     { payout_amount: rupees(amount), dashboard_url: `${BASE}/dashboard/payments/payouts`, commission_line: commissionLine }, booking.id);

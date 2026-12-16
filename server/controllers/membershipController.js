@@ -412,7 +412,7 @@ const joinFree = async (req, res) => {
       return safeError(res, insErr);
     }
     await assignPassNumbers({ hostId, memberId: req.user.id, subId: sub?.id });
-    membershipNotify.newMember({ hostId, tierName: tier.name });
+    membershipNotify.newMember({ hostId, memberId: req.user.id, tierId: tier.id, tierName: tier.name, joinKey: sub?.id });
     res.status(201).json({ subscription: sub });
   } catch (error) { safeError(res, error); }
 };

@@ -16,3 +16,14 @@ export function slotHref(bookingUrl, iso) {
   if (!bookingUrl) return '#';
   return `${bookingUrl}${bookingUrl.includes('?') ? '&' : '?'}slot=${encodeURIComponent(iso)}`;
 }
+
+// "YYYY-MM-DD" + "HH:MM" on the host's wall clock -> UTC ISO (inverse of slotPartsInTz),
+// so a slot picked on the service page can deep-link into the booking flow (?slot=).
+export function wallClockToIso(dateStr, hhmm, tz) {
+  const [year, month, day] = String(dateStr || '').split('-').map(Number);
+  const [hour, minute] = String(hhmm || '').split(':').map(Number);
+  if (![year, month, day, hour, minute].every(Number.isFinite)) return null;
+  const fakeUTC = new Date(Date.UTC(year, month - 1, day, hour, minute, 0));
+  const inTz = new Date(`${fakeUTC.toLocaleString('sv', { timeZone: tz || 'Asia/Kolkata' }).replace(' ', 'T')}Z`);
+  return new Date(fakeUTC.getTime() + (fakeUTC.getTime() - inTz.getTime())).toISOString();
+}

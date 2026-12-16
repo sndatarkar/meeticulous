@@ -3,6 +3,7 @@
  *
  * renderLayout({ audience, ... }) dispatches:
  *   'cold'                        → renderColdLayout  (founder 1:1 note: no chrome)
+ *   body starting with <!--mt:…-->  → one of the three new families (emailShells.js)
  *   anything else                 → the branded shell
  *
  * Branded shell = cream page, one 24px card, a maroon header band carrying ONE brand sign,
@@ -30,6 +31,7 @@
 
 const { color: C, font: F, radius: R } = require('./emailTokens.generated');
 const { button, esc: escHtml, asset } = require('./emailComponents');
+const { readDesign, renderDesignShell } = require('./emailShells');
 
 const esc = (s) => String(s == null ? '' : s).replace(/"/g, '&quot;');
 
@@ -218,6 +220,8 @@ function renderLayout({
 } = {}) {
   const args = { audience, bodyHtml, previewText, ctaLabel, ctaUrl, emailCategory, header, reason, settings: settings || {}, data: data || {}, marketing };
   if (audience === 'cold') return renderColdLayout(args);
+  const marked = readDesign(bodyHtml);
+  if (marked) return renderDesignShell(marked, args);
   return renderBranded(args);
 }
 

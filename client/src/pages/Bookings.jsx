@@ -22,6 +22,7 @@ import { isPreviewEnabled, getPreviewBookings } from "../utils/previewData";
 import { useRegisterRefresh } from "../components/dashboard/ui/refreshContext";
 import { isFreePlan } from "../utils/themeUtils";
 import { toastError } from '../utils/toastError';
+import { formatInr } from '../utils/membershipPricing';
 
 const fmtDate = (iso) =>
   new Date(iso).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
@@ -328,8 +329,8 @@ export const BookingDetailModal = ({ booking, onClose, onAction, review, onRevie
                 <span className="inline-flex items-center gap-2 text-sm text-ink/50"><CreditCard className="h-4 w-4 text-primary/70" strokeWidth={2} />Payment Status</span>
                 <StatusBadge status={booking.payment_status} />
               </div>
-              <InfoRow icon={CreditCard} label="Amount" value={isFree ? "Free" : `₹${booking.services?.price}`} />
-              {booking.vendor_amount != null && <InfoRow icon={CreditCard} label="Your earnings" value={`₹${booking.vendor_amount}`} />}
+              <InfoRow icon={CreditCard} label="Amount" value={isFree ? "Free" : formatInr(booking.services?.price)} />
+              {booking.vendor_amount != null && <InfoRow icon={CreditCard} label="Your earnings" value={formatInr(booking.vendor_amount)} />}
               {/* Contextual upgrade nudge: a free host just paid 5% on this booking.
                   Reads the per-booking commission_applied snapshot (v1.7) — no new data. */}
               {isFreePlan(user?.plan) && Number(booking.commission_applied) > 0 && (
@@ -338,7 +339,7 @@ export const BookingDetailModal = ({ booking, onClose, onAction, review, onRevie
                   className="mt-1 flex items-center justify-between gap-3 rounded-xl border border-maroon/20 bg-maroon/5 px-3 py-2.5 transition-colors hover:bg-maroon/10"
                 >
                   <span className="text-sm text-ink/70">
-                    <span className="font-semibold text-maroon">₹{Math.round(Number(booking.commission_applied))}</span> went to platform commission (9%). Pro charges 0% Meeticulous platform commission.
+                    <span className="font-semibold text-maroon">{formatInr(Math.round(Number(booking.commission_applied)))}</span> went to platform commission (9%). Pro charges 0% Meeticulous platform commission.
                   </span>
                   <span className="shrink-0 whitespace-nowrap text-xs font-bold text-maroon">Upgrade →</span>
                 </Link>

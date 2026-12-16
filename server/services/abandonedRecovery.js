@@ -17,19 +17,78 @@
 const { supabaseAdmin } = require('../config/supabase');
 const NotificationEngine = require('./notificationEngine');
 const manageBookingToken = require('../utils/manageBookingToken');
+const { formatInr } = require('../utils/bookingEmailExtras');
+const { claimOnce } = require('../utils/notificationDedupe');
 
 const EVENT = 'BOOKING_ABANDONED_CUSTOMER';
+const FAILED_EVENT = 'BOOKING_PAYMENT_FAILED_CUSTOMER';
 const AFTER_MIN = Number(process.env.ABANDONED_RECOVERY_AFTER_MIN) || 25;
 const HOLD_MIN = Number(process.env.PENDING_BOOKING_HOLD_MIN) || 45;
 const BATCH = 100;
 
 /** Already emailed for this booking? (email_logs is the record.) */
-async function alreadySent(bookingId) {
+async function alreadySent(bookingId, event = EVENT) {
   const { data } = await supabaseAdmin
     .from('email_logs').select('id')
-    .eq('event_key', EVENT).eq('booking_id', bookingId)
+    .eq('event_key', event).eq('booking_id', bookingId)
     .limit(1).maybeSingle();
   return !!data;
+}
+
+/** What both unpaid-booking emails show. Low volume, so per-row lookups are fine. */
+async function heldBookingData(b) {
+  const [{ data: svc }, { data: host }] = await Promise.all([
+    supabaseAdmin.from('services').select('title').eq('id', b.service_id).maybeSingle(),
+    supabaseAdmin.from('profiles').select('name').eq('id', b.host_id).maybeSingle(),
+  ]);
+  const d = new Date(b.scheduled_at);
+  const tz = 'Asia/Kolkata';
+  const base = process.env.CLIENT_URL || 'https://meeticulous.com';
+  return {
+    first_name: (b.guest_name || '').split(' ')[0] || 'there',
+    service_name: (svc && svc.title) || 'your service',
+    vendor_name: (host && host.name) || 'your host',
+    booking_date: d.toLocaleDateString('en-IN', { timeZone: tz, weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }),
+    booking_day: d.toLocaleDateString('en-IN', { timeZone: tz, day: '2-digit' }),
+    booking_month: d.toLocaleDateString('en-IN', { timeZone: tz, month: 'short' }).toUpperCase(),
+    booking_year: d.toLocaleDateString('en-IN', { timeZone: tz, year: 'numeric' }),
+    booking_time: d.toLocaleTimeString('en-IN', { timeZone: tz, hour: '2-digit', minute: '2-digit' }),
+    resume_url: `${base}/manage-booking/${manageBookingToken.sign(b.id)}`,
+  };
+}
+
+/**
+ * "Your payment did not go through", from Razorpay's payment.failed webhook. One per booking,
+ * however many tries fail. Goes out at once (founder, 2026-12-16); the 25-minute email can
+ * still follow. `payment.notes` can be set from the browser, so the payment must belong to
+ * the order we created for this booking. Never throws, never writes to the booking.
+ */
+async function sendPaymentFailed({ bookingId, payment }) {
+  try {
+    const { data: b } = await supabaseAdmin.from('bookings')
+      .select('id, status, payment_status, razorpay_order_id, guest_email, guest_name, scheduled_at, service_id, host_id')
+      .eq('id', bookingId).maybeSingle();
+    if (!b?.guest_email || b.status !== 'pending' || b.payment_status !== 'unpaid') return;
+    if (!payment?.order_id || payment.order_id !== b.razorpay_order_id) return;
+    if (!claimOnce(`${FAILED_EVENT}:${b.id}`) || await alreadySent(b.id, FAILED_EVENT)) return;
+    await NotificationEngine.send({
+      event: FAILED_EVENT,
+      data: {
+        email: b.guest_email, phone: null, name: b.guest_name,
+        emailUser: { name: b.guest_name, email: b.guest_email },
+        emailData: {
+          ...await heldBookingData(b),
+          booking_tz: 'IST',
+          booking_ref: String(b.id).slice(0, 8).toUpperCase(),
+          amount_due: formatInr(Number(payment.amount) / 100),
+          reason: payment.error_description || '',
+        },
+        bookingId: b.id,
+      },
+    });
+  } catch (err) {
+    console.error('payment-failed email (non-fatal):', err.message);
+  }
 }
 
 async function processAbandonedRecovery() {
@@ -51,31 +110,12 @@ async function processAbandonedRecovery() {
       if (!b.guest_email) continue;
       if (await alreadySent(b.id)) continue;
 
-      // Enrich: service title + host name (low volume → per-row is fine).
-      const [{ data: svc }, { data: host }] = await Promise.all([
-        supabaseAdmin.from('services').select('title').eq('id', b.service_id).maybeSingle(),
-        supabaseAdmin.from('profiles').select('name').eq('id', b.host_id).maybeSingle(),
-      ]);
-      const d = new Date(b.scheduled_at);
-      const tz = 'Asia/Kolkata';
-      const base = process.env.CLIENT_URL || 'https://meeticulous.com';
-
       await NotificationEngine.send({
         event: EVENT,
         data: {
           email: b.guest_email, phone: null, name: b.guest_name,
           emailUser: { name: b.guest_name, email: b.guest_email },
-          emailData: {
-            first_name: (b.guest_name || '').split(' ')[0] || 'there',
-            service_name: (svc && svc.title) || 'your service',
-            vendor_name: (host && host.name) || 'your host',
-            booking_date: d.toLocaleDateString('en-IN', { timeZone: tz, weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }),
-            booking_day: d.toLocaleDateString('en-IN', { timeZone: tz, day: '2-digit' }),
-            booking_month: d.toLocaleDateString('en-IN', { timeZone: tz, month: 'short' }).toUpperCase(),
-            booking_year: d.toLocaleDateString('en-IN', { timeZone: tz, year: 'numeric' }),
-            booking_time: d.toLocaleTimeString('en-IN', { timeZone: tz, hour: '2-digit', minute: '2-digit' }),
-            resume_url: `${base}/manage-booking/${manageBookingToken.sign(b.id)}`,
-          },
+          emailData: await heldBookingData(b),
           bookingId: b.id,
         },
       });
@@ -89,4 +129,4 @@ async function processAbandonedRecovery() {
   }
 }
 
-module.exports = { processAbandonedRecovery, EVENT, AFTER_MIN };
+module.exports = { processAbandonedRecovery, sendPaymentFailed, EVENT, AFTER_MIN };

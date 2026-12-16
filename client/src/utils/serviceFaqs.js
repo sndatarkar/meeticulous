@@ -16,12 +16,14 @@ const inr = (n) => `₹${Number(n).toLocaleString('en-IN')}`;
 export function serviceFaqs({ service = {}, vendor = {} } = {}) {
   const name = service.title || 'this service';
   const provider = vendor.name;
+  const price = Number(service.price);
+  // A free service never asks the guest to pay. MIRRORED in server pageContentModel.serviceFaqs.
+  const free = !service.price_on_request && service.price != null && service.price !== '' && price === 0;
   const faqs = [{
     question: `How do I book ${name}?`,
-    answer: `Choose a time that suits you on this page and pay securely online.${provider ? ` Your session with ${provider} is confirmed instantly,` : ` Your booking is confirmed instantly,`} with reminders before it starts.`,
+    answer: `${free ? 'Choose a time that suits you on this page. It is free to book.' : 'Choose a time that suits you on this page and pay securely online.'}${provider ? ` Your session with ${provider} is confirmed instantly,` : ` Your booking is confirmed instantly,`} with reminders before it starts.`,
   }];
 
-  const price = Number(service.price);
   if (price > 0) {
     faqs.push({ question: `How much does ${name} cost?`, answer: `${name} costs ${inr(price)}, paid securely online when you book.` });
   } else if (service.price === 0) {
@@ -37,10 +39,12 @@ export function serviceFaqs({ service = {}, vendor = {} } = {}) {
     faqs.push({ question: `What's included in ${name}?`, answer: `${name} includes: ${inc.join(', ')}.` });
   }
 
-  faqs.push({
-    question: `Is payment secure?`,
-    answer: `Yes — payments are processed securely online and you receive booking confirmation and reminders automatically.`,
-  });
+  if (!free) {
+    faqs.push({
+      question: `Is payment secure?`,
+      answer: `Yes — payments are processed securely online and you receive booking confirmation and reminders automatically.`,
+    });
+  }
 
   return faqs;
 }

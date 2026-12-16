@@ -259,6 +259,20 @@ export const AuthProvider = ({ children }) => {
     if (error) { sessionStorage.removeItem('li_host_auth'); throw error; }
   };
 
+  // "Connect LinkedIn" for a host who is ALREADY signed in (the LinkedIn Verified
+  // badge): links LinkedIn to the current account, so unlike the door above it never
+  // clears the session. Returns on the same /auth/linkedin/done page (the only
+  // LinkedIn return URL Supabase allows); `link` in the stash tells it which job it is.
+  const connectLinkedin = async (back) => {
+    const sb = await getSupabase();
+    sessionStorage.setItem('li_host_auth', JSON.stringify({ link: true, back }));
+    const { error } = await sb.auth.linkIdentity({
+      provider: 'linkedin_oidc',
+      options: { redirectTo: `${window.location.origin}/auth/linkedin/done` },
+    });
+    if (error) { sessionStorage.removeItem('li_host_auth'); throw error; }
+  };
+
   // Adopt a session minted server-side (Google vendor auth): store tokens,
   // hydrate the profile via /auth/me, persist the merged shape.
   const adoptSession = async ({ token, refresh_token }) => {
@@ -356,7 +370,7 @@ export const AuthProvider = ({ children }) => {
       loginWithPhone, loginWithOtp, setPassword,
       registerAsUser,
       connectGoogleCalendar,
-      startVendorGoogleAuth, startLinkedinHostAuth, adoptSession,
+      startVendorGoogleAuth, startLinkedinHostAuth, connectLinkedin, adoptSession,
       becomeHost, cancelHosting,
       logout, updateUser,
     }}>

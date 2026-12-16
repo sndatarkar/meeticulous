@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 238" width="1200" height="752" role="img" aria-label="How to Get Coaching Clients in India (Coaches, Consultants)" style="display:block;width:100%;height:100%;">
+  <rect width="380" height="238" fill="#F7F1EB"/>
+  
+      <g stroke="#2B0A14" stroke-opacity="0.07" stroke-width="1">
+        <line x1="0" y1="119" x2="380" y2="119"/><line x1="190" y1="0" x2="190" y2="238"/>
+      </g>
+      <!-- Coach & Client twin flat circles bridged by ascending loop -->
+      <circle cx="116" cy="132" r="52" fill="#960D32"/>
+      <circle cx="264" cy="106" r="52" fill="#F6C35A"/>
+      <path d="M 38 188 C 110 188, 134 56, 190 119 C 246 182, 276 52, 346 52" fill="none" stroke="#2B0A14" stroke-width="6.5" stroke-linecap="round"/>
+      <circle cx="116" cy="132" r="14" fill="#FFE4EA"/>
+      <circle cx="264" cy="106" r="14" fill="#960D32"/>
+      <text x="28" y="34" font-family="ui-monospace,monospace" font-size="9" fill="#2B0A14" opacity="0.58" letter-spacing="2">COACHING · 1:1 CLARITY</text>
+    
+</svg>

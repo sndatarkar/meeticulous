@@ -220,7 +220,9 @@ const BADGES = [
     steps: [{ label: 'completed bookings', met: true, current: 62, target: 25, kind: 'count' }, { label: 'No bookings you cancelled in the last 90 days', met: false, current: 3, target: 0, kind: 'zero' }] },
   { id: 'b-mail', slug: 'custom-domain-email', name: 'Business Email Verified', description: 'Signs in with an email on their own business domain.', image_url: 'https://spquowzrefozmrzoszkf.supabase.co/storage/v1/object/public/images/badges/email-verified.png', earned: false, manual: false, warning: false,
     steps: [{ label: 'Sign in with an email on your own business domain', met: false, kind: 'flag' }] },
-  { id: 'b-top', slug: 'top-pick-by-bas-team', name: 'Top Pick by Meeticulous Team', description: '', image_url: '', earned: false, manual: true, warning: false, steps: [] },
+  { id: 'b-li', slug: 'linkedin-verified', name: 'LinkedIn Verified', description: 'This host has verified ownership of their LinkedIn account.', image_url: 'https://spquowzrefozmrzoszkf.supabase.co/storage/v1/object/public/images/badges/linkedin-verified-v2.png', earned: false, manual: false, warning: false,
+    earn_action: 'linkedin', steps: [{ label: 'Verify your LinkedIn', met: false, kind: 'flag' }] },
+  { id: 'b-top', slug: 'top-pick-by-meeticulous-team', name: 'Top Pick by Meeticulous Team', description: '', image_url: '', earned: false, manual: true, warning: false, steps: [] },
 ];
 
 export const buildFixtures = ({ pro = false } = {}) => ({
@@ -229,7 +231,7 @@ export const buildFixtures = ({ pro = false } = {}) => ({
     dashboard_v2: true, dashboard_sections_v2: true, console_v2: true, payouts: true, earnings: true,
     transactions: true, services: true, coupons: true, digital_products: true, community: true,
     community_v2: true, community_memberships: true, availability_editor: true, google_calendar: true,
-    course_purchase: true,
+    course_purchase: true, badges_v2: true,
   },
   '/notifications': { notifications: [
     { id: 'n1', type: 'booking_new', title: 'New booking', body: 'Aarav Shah booked Funnel Teardown', link: '/dashboard/bookings', created_at: at(0, 9, 12), read_at: null, data: {} },
@@ -243,10 +245,11 @@ export const buildFixtures = ({ pro = false } = {}) => ({
   '/vendor/payout/balance': { available: 0, clearing: 0, pendingCompletion: 1424.05, inflight: 0, paidOut: 10441.45, lifetimeEarned: 11865.5, heldForKyc: 0, payoutsBlocked: true },
   '/bookings/host': BOOKINGS,
   '/host/profile-views': { views: 465 },
+  '/plans/founding': { limit: 100, taken: 0, left: 100, open: true },
   '/plans': [
-    { slug: 'starter', name: 'Starter', monthly_price: 0, annual_price: 0, sort_order: 1, commission_percentage: 5,
+    { slug: 'starter', name: 'Starter', monthly_price: 0, annual_price: 0, sort_order: 1, commission_percentage: 9,
       limits: { services: -1, bookings_per_year: -1, digital_products: 3 }, support_type: 'email' },
-    { slug: 'premium', name: 'Pro', monthly_price: 999, annual_price: 9990, sort_order: 2, commission_percentage: 0,
+    { slug: 'premium', name: 'Pro', monthly_price: 168.64, annual_price: 1016.1, sort_order: 2, commission_percentage: 0,
       limits: { services: -1, bookings_per_year: -1, digital_products: -1 }, integrations: { calendar_apps: ['google_calendar'] }, support_type: 'priority' },
   ],
   '/host/availability': { host_id: 'host-preview', timezone: 'Asia/Kolkata', weekly: { mon: [['10:00', '18:00']], tue: [['10:00', '18:00']], wed: [['10:00', '18:00']] },
