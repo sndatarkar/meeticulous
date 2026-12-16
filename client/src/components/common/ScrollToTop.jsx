@@ -14,6 +14,8 @@ import { useLocation, useNavigationType } from "react-router-dom";
  * - PUSH / REPLACE (a normal link click) → scroll to the top.
  * - POP (browser Back/Forward) → restore the position the user left that
  *   entry at, so Back feels instant instead of dumping them at the top.
+ * - navigate(to, { state: { keepScroll: true } }) → stay put: the address changed, the place
+ *   didn't (Explore filters chosen from the docked search bar).
  * - An in-page #hash link still scrolls to its anchor (never yanked to top).
  * - useLayoutEffect runs before paint, so there's no visible jump.
  *
@@ -30,7 +32,7 @@ const positions = new Map();
 export default function ScrollToTop() {
   // Mounted once at the app root, so the site-wide page transitions ride along here.
   useViewTransitionLinks();
-  const { pathname, hash, key } = useLocation();
+  const { pathname, hash, key, state } = useLocation();
   const navType = useNavigationType(); // PUSH | POP | REPLACE
 
   // Take over from the browser's own (route-unaware) restoration.
@@ -89,10 +91,15 @@ export default function ScrollToTop() {
       }
     }
 
+    if (state?.keepScroll && navType !== "POP") {
+      positions.set(key, window.scrollY);
+      return;
+    }
+
     window.scrollTo(0, 0);
     document.documentElement.scrollTop = 0;
     document.body.scrollTop = 0;
-  }, [pathname, hash, key, navType]);
+  }, [pathname, hash, key, navType, state]);
 
   return null;
 }

@@ -536,15 +536,16 @@ const Navbar = ({ compact = false }) => {
   const appearance = useAppearance();
   const location = useLocation();
   const onCommunity = location.pathname.startsWith('/community');
-  const onFind = location.pathname.replace(/\/+$/, '') === '/find';
-  const [findScrolled, setFindScrolled] = useState(false);
+  // The Explore hub: its own search docks into this bar (components/explore/ExploreSearch.jsx).
+  const onExplore = /^\/explore(\/|$)/.test(location.pathname);
+  const [exploreScrolled, setExploreScrolled] = useState(false);
   useEffect(() => {
-    if (!onFind) return undefined;
-    const updateShadow = () => setFindScrolled(window.scrollY > 0);
+    if (!onExplore) return undefined;
+    const updateShadow = () => setExploreScrolled(window.scrollY > 0);
     updateShadow();
     window.addEventListener('scroll', updateShadow, { passive: true });
     return () => window.removeEventListener('scroll', updateShadow);
-  }, [onFind]);
+  }, [onExplore]);
   const compactNavbar = compact || /^\/[^/]+\/products?\/[^/]+(?:\/checkout)?\/*$/i.test(location.pathname);
 
   const [menuOpen,    setMenuOpen]    = useState(false);
@@ -679,14 +680,14 @@ const Navbar = ({ compact = false }) => {
       Skip to content
     </a>
     <nav
-      className={`bg-white/95 backdrop-blur-sm border-b border-gray-200/80 xl:[&:has(#explore-navbar-filter:not(:empty))_.navbar-center-links]:invisible ${onFind ? 'pb-0.5 pt-px md:border-transparent md:bg-[var(--bg-surface)] motion-safe:transition-shadow' : 'shadow-[0_1px_8px_rgba(0,0,0,0.05)]'} ${onFind && findScrolled ? '[box-shadow:var(--shadow-md)] max-xl:[&:has(#explore-navbar-filter:not(:empty))]:shadow-none' : ''}`}
+      className={`bg-white/95 backdrop-blur-sm border-b border-gray-200/80 xl:[&:has(#explore-navbar-filter:not(:empty))_.navbar-center-links]:invisible ${onExplore ? 'pb-0.5 pt-px md:border-transparent md:bg-[var(--bg-surface)] motion-safe:transition-shadow' : 'shadow-[0_1px_8px_rgba(0,0,0,0.05)]'} ${onExplore && exploreScrolled ? '[box-shadow:var(--shadow-md)] max-xl:[&:has(#explore-navbar-filter:not(:empty))]:shadow-none' : ''}`}
       aria-label="Main navigation"
     >
-      <div className={`mx-auto max-w-7xl ${onFind ? 'px-8 sm:px-12 md:max-w-none' : 'px-5 sm:px-8'}`}>
+      <div className={`mx-auto max-w-7xl ${onExplore ? 'px-8 sm:px-12 md:max-w-none' : 'px-5 sm:px-8'}`}>
         {/* ── Desktop bar — matches the hero container (max-w-7xl) so the logo
             lines up with the hero heading's left edge. ───────────────────────── */}
         <div
-          className={`flex items-stretch ${onFind && findScrolled ? 'h-16' : 'h-14'} ${onFind ? 'pt-2 motion-safe:transition-[height] motion-safe:duration-200' : ''}`}
+          className={`flex items-stretch ${onExplore && exploreScrolled ? 'h-16' : 'h-14'} ${onExplore ? 'pt-2 motion-safe:transition-[height] motion-safe:duration-200' : ''}`}
           data-navbar-main-row
         >
 
@@ -696,7 +697,7 @@ const Navbar = ({ compact = false }) => {
             className="flex items-center gap-2 shrink-0 pr-4 hover:no-underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 rounded"
             aria-label="Meeticulous — home"
           >
-            {onFind ? (
+            {onExplore ? (
               <svg className="explore-nav-ee" viewBox="-3.4 3.1 161.2 100.9" aria-hidden="true"
                 fill="none" strokeWidth="19" strokeLinecap="round" strokeLinejoin="round">
                 <defs>
@@ -711,7 +712,7 @@ const Navbar = ({ compact = false }) => {
 
           {/* Center nav (desktop only) */}
           <div className="navbar-center-links hidden md:flex items-stretch flex-1 justify-start">
-            {compactNavbar || onFind ? null : showPublicNav ? <PublicCenterNav /> : navItems.map((item) => {
+            {compactNavbar || onExplore ? null : showPublicNav ? <PublicCenterNav /> : navItems.map((item) => {
               const active = isActive(item);
               const Icon   = item.icon;
               return (
@@ -759,9 +760,9 @@ const Navbar = ({ compact = false }) => {
             })}
           </div>
 
-          {onFind && <div id="explore-navbar-filter-trigger" className="ml-auto self-center empty:hidden sm:hidden" />}
+          {onExplore && <div id="explore-navbar-filter-trigger" className="min-w-0 flex-1 self-center empty:hidden sm:hidden" />}
 
-          {onFind && !user && (
+          {onExplore && !user && (
             <Link
               to="/login"
               className="ml-auto hidden h-[var(--control-m)] shrink-0 place-items-center self-center rounded-full border-2 border-[var(--border-brand)] bg-[var(--bg-surface)] px-[var(--space-4)] text-[length:var(--text-body-s)] font-semibold text-[var(--fg-brand)] transition-colors hover:bg-[var(--bg-blush)] hover:no-underline sm:grid md:h-[var(--space-9)]"
@@ -771,16 +772,16 @@ const Navbar = ({ compact = false }) => {
           )}
 
           {/* Right actions */}
-          {!onFind && <div className="flex items-center gap-1 ml-auto">
+          <div className={`flex items-center gap-1 ${onExplore && !user ? 'ml-auto sm:ml-[var(--space-2)]' : 'ml-auto'}`}>
 
-            {/* Search — always-on creator discovery entry point → /search */}
-            <Link
-              to="/search"
+            {/* Search — always-on creator discovery entry point. Explore has its own search. */}
+            {!onExplore && <Link
+              to="/explore"
               aria-label="Search creators"
               className="p-2.5 rounded-full text-gray-500 hover:text-primary hover:bg-primary/5 transition-colors duration-150 outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 hover:no-underline"
             >
               <Search size={19} strokeWidth={1.7} />
-            </Link>
+            </Link>}
 
             {user ? (
               <>
@@ -956,7 +957,7 @@ const Navbar = ({ compact = false }) => {
                   <ChevronDown size={13} strokeWidth={2.5} className="text-gray-400" />
                 </Link>
               </>
-            ) : (
+            ) : onExplore ? null : (
               /* Public CTAs */
               <>
                 <Link
@@ -978,10 +979,10 @@ const Navbar = ({ compact = false }) => {
             >
               {menuOpen ? <X size={20} /> : <Menu size={20} />}
             </button>}
-          </div>}
+          </div>
         </div>
 
-        {onFind && (
+        {onExplore && (
           <div id="explore-navbar-filter"
             className="absolute inset-x-0 top-full border-b border-[var(--border-1)] bg-[var(--bg-surface)] px-[var(--space-4)] py-[var(--space-4)] empty:hidden sm:px-[var(--space-3)] md:px-[var(--space-5)] [box-shadow:var(--shadow-md)] xl:shadow-none xl:left-1/2 xl:right-auto xl:top-[calc(50%+0.5px)] xl:w-full xl:max-w-3xl xl:-translate-x-1/2 xl:-translate-y-1/2 xl:border-0 xl:bg-transparent xl:p-0" />
         )}
@@ -990,7 +991,7 @@ const Navbar = ({ compact = false }) => {
         {/* Portaled to <body>: the nav's backdrop-blur makes it a containing block
             for fixed descendants, which would otherwise clamp the drawer to the
             56px bar height. Portaling resolves `fixed` against the viewport. */}
-        {!compactNavbar && !onFind && menuOpen && createPortal(
+        {!compactNavbar && menuOpen && createPortal(
           <>
             {/* Backdrop: dims + blocks the page behind the drawer (below the bar) */}
             <div
