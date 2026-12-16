@@ -2,8 +2,9 @@ import { useRef } from 'react';
 
 // Keyboard for a select-only combobox (ARIA APG): focus stays on the trigger, the
 // options are pointed at. `open(index)` and `close()` are told they came from a key,
-// because keyboard actions never animate.
-export default function useListKeys({ options, isOpen, active, setActive, open, close, choose, selected }) {
+// because keyboard actions never animate. `typing`: the focus is in the menu's search box,
+// which keeps letters, Space, Home and End for itself.
+export default function useListKeys({ typing = false, options, isOpen, active, setActive, open, close, choose, selected }) {
   const typed = useRef({ text: '', timer: null });
   const last = options.length - 1;
 
@@ -22,12 +23,13 @@ export default function useListKeys({ options, isOpen, active, setActive, open, 
       if (!['ArrowDown', 'ArrowUp', 'Enter', ' '].includes(key) && !character) return;
       event.preventDefault();
       const hit = character ? find(key) : -1;
-      open(hit > -1 ? hit : Math.max(0, selected));
+      open(hit > -1 ? hit : Math.max(0, selected), character ? key : '');
       return;
     }
     const moves = {
       ArrowDown: Math.min(last, active + 1), ArrowUp: Math.max(0, active - 1), Home: 0, End: last,
     };
+    if (typing && (character || key === ' ' || key === 'Home' || key === 'End')) return;
     if (key in moves) { event.preventDefault(); setActive(moves[key]); }
     else if (key === 'Enter' || key === ' ') { event.preventDefault(); if (options[active]) choose(options[active].value); }
     else if (key === 'Escape') { event.preventDefault(); event.stopPropagation(); close(); }

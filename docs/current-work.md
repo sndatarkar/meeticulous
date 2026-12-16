@@ -21,7 +21,9 @@ _Last updated: 2026-12-16_
 
 ## Explore: split bar and filters from words (release/2026-12) — 2026-12-16
 
-- One search bar that travels: on scroll it moves and shrinks into the top bar, with the words and every filter (`SearchBar.jsx`, `useBarProgress.js`, which follows the scroll). On the start page the Services filters join it there. Below 1280px it sits in a row under the logo.
+- One search bar that travels: on scroll it moves and shrinks into the top bar, with the words and every filter (`SearchBar.jsx`, `useBarProgress.js`, which follows the scroll). On the start page it has the words only. Once settled it is pinned, so the footer does not push it out. Below 1280px it sits in a row under the logo.
+- Profession, City and Price are searchable (`FilterMenu.jsx`, `find` in `ExploreSearch.jsx`); every menu shows five rows. On phones the sheet shows five chips and a search box for longer lists.
+- Signed in on Explore, the corner shows the profile photo, a link to `/user`.
 - All filters share one menu that glides from one to the next (`FilterMenu.jsx`), replacing native selects. Phones: a filters button with a count, and a full-screen sheet with chips (`SearchSheet.jsx`).
 - Card buttons have fixed words per type: the rule is in `design-system/BRAND_RULES.md` ("Explore card buttons").
 - Host cards (`components/explore/HostCard.jsx`) show four counts. Courses and products count what Explore lists; memberships count live tiers of a live programme. A count that could not be read is a dash, never 0.
