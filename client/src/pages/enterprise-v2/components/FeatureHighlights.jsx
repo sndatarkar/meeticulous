@@ -10,18 +10,19 @@ import {
   Rocket,
 } from 'lucide-react'
 
+// `planned` = no working backend yet. Drop the flag only in the PR that ships it.
 const features = [
   {
     icon: Users,
-    title: 'Unlimited Staff',
+    title: 'Unlimited Staff', planned: true,
     description:
-      'Add unlimited team members across all locations with granular permissions.',
+      'Staff accounts with their own permissions are planned.',
   },
   {
     icon: MapPin,
-    title: 'Multiple Locations',
+    title: 'Multiple Locations', planned: true,
     description:
-      'Manage branches independently or as one unified organization.',
+      'Managing several branches from one account is planned.',
   },
   {
     icon: GitBranch,
@@ -37,21 +38,21 @@ const features = [
   },
   {
     icon: Server,
-    title: 'Dedicated Infrastructure',
+    title: 'Dedicated Infrastructure', planned: true,
     description:
-      'Run on isolated infrastructure designed for reliability and scale.',
+      'Running on your own isolated infrastructure is planned.',
   },
   {
     icon: Workflow,
     title: 'Custom Workflows',
     description:
-      'Create booking flows that match your exact business processes.',
+      'We can build booking flows around your process as scoped custom work.',
   },
   {
     icon: Shield,
-    title: 'Role-based Access',
+    title: 'Role-based Access', planned: true,
     description:
-      'Control access with fine-grained roles and team permissions.',
+      'Staff roles and permissions are planned.',
   },
   {
     icon: Rocket,
@@ -73,12 +74,12 @@ export function FeatureHighlights() {
           className="enterpriseFeatures__header"
         >
           <h2 className="enterpriseFeatures__title">
-            Enterprise-grade, from day one.
+            What you get, and what’s next.
           </h2>
 
           <p className="enterpriseFeatures__subtitle">
-            Everything your organization needs to manage bookings at scale,
-            with full control and visibility.
+            Anything marked Planned is not available yet. Custom
+            integrations and workflows are scoped with you.
           </p>
         </motion.div>
 
@@ -106,6 +107,12 @@ export function FeatureHighlights() {
   <h3 className="enterpriseFeatureCard__title">
     {feature.title}
   </h3>
+
+  {feature.planned && (
+    <span className="mt-badge mt-badge--s mt-badge--brand">
+      Planned
+    </span>
+  )}
 </div>
 
               </motion.article>

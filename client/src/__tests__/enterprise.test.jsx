@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, it, expect } from 'vitest';
+import { faqs } from '../pages/enterprise-v2/components/FAQ';
 import { toLeadPayload } from '../pages/enterprise-v2/components/EnterpriseForm';
 
 // The design form uses its own field names; the backend (enterpriseLeadController)
@@ -46,8 +47,20 @@ describe('toLeadPayload (enterprise form → backend contract)', () => {
 // /enterprise once advertised Zoom, Outlook, Stripe and others as working with no
 // backend behind them (2026-12-16). Every line naming one must say it is planned.
 // When one ships, remove it from UNBUILT in the same PR.
-describe('/enterprise does not present unbuilt integrations as working', () => {
-  const UNBUILT = /zoom|outlook|stripe|cashfree|whatsapp|\bsms\b|\bapis?\b|webhook|\berp\b/i;
+describe('/enterprise does not present unbuilt features as working', () => {
+  const UNBUILT = new RegExp([
+    // integrations
+    'zoom|outlook|stripe|cashfree|whatsapp|\\bsms\\b|\\bapis?\\b|webhook|\\berp\\b',
+    // teams: one account is one host with one calendar
+    'unlimited (staff|team)|multiple (locations|calendars)|multi-(location|team)|(each|every|all|location) (locations?|calendars?)',
+    'department|\\bbranch|round-robin|skill-based|\\brouted\\b|load balancing|approval|attendance|shift planning|hierarchy|delegation',
+    'role-based|permission|equipment|\\brooms?\\b|\\bresources?\\b|recurring (appointment|schedule)',
+    // payments, security, branding, hosting
+    'deposit|split payment|offline payment|corporate invoic|single sign|\\bsso\\b|audit|backups?\\b',
+    'white-label|custom domain|multi-language|multiple languages|dedicated (instance|infra)|isolated|private cloud|on-premise',
+    // service promises nobody has signed up to
+    '24/7|sla guarantee',
+  ].join('|'), 'i');
   const dir = path.resolve(__dirname, '../pages/enterprise-v2');
   const files = [...fs.readdirSync(path.join(dir, 'components')).map((f) => `components/${f}`), 'seo.js'];
 
@@ -61,5 +74,10 @@ describe('/enterprise does not present unbuilt integrations as working', () => {
       });
     }
     expect(hits).toEqual([]);
+  });
+
+  // The FAQ feeds the page's JSON-LD, so search engines quote these answers.
+  it('never answers "Yes" to a planned feature in the FAQ', () => {
+    expect(faqs.filter((f) => /^yes/i.test(f.a) && UNBUILT.test(f.q)).map((f) => f.q)).toEqual([]);
   });
 });
