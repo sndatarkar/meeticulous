@@ -1,9 +1,9 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { useAuth } from '../context/AuthContext';
 import { getSupabase } from '../services/supabaseClient';
-import { linkedinHostAuth } from '../services/api';
+import { linkedinHostAuth, verifyLinkedin } from '../services/api';
 import Seo from '../components/common/Seo';
 import { SlotPeekaboo } from '../components/loaders/MeeticulousLoader';
 import { isInternalPath } from '../utils/safePath';
@@ -12,15 +12,23 @@ import { isInternalPath } from '../utils/safePath';
 // (LinkedIn-specific copy — auth_failed reads "Google sign-in failed").
 const ERRORS = { 409: 'email_has_account', 503: 'linkedin_off' };
 
+const readStash = () => {
+  try { return JSON.parse(sessionStorage.getItem('li_host_auth') || '{}') || {}; } catch { return {}; /* storage blocked / bad JSON — the server defaults intent to login */ }
+};
+
 // /auth/linkedin/done — return page for the host LinkedIn door
 // (AuthContext.startLinkedinHostAuth → supabase signInWithOAuth linkedin_oidc).
 // The shared client uses the default implicit flow, so tokens arrive in the
 // FRAGMENT (#access_token=…&refresh_token=…); a PKCE ?code= is handled too in
 // case flowType ever changes. detectSessionInUrl is off, so we finish it here.
+// Also the return page for AuthContext.connectLinkedin (stash.link): a signed-in
+// host linking LinkedIn for the badge. Supabase has already linked it by the time
+// we land here, so that path ignores the URL tokens and keeps the host's session.
 const LinkedinAuthDone = () => {
-  const { adoptSession } = useAuth();
+  const { adoptSession, updateUser } = useAuth();
   const navigate = useNavigate();
   const ran = useRef(false);
+  const [stash] = useState(readStash);
 
   useEffect(() => {
     // Exactly once: a second /linkedin/host call could send a second welcome email.
@@ -32,18 +40,37 @@ const LinkedinAuthDone = () => {
     // Scrub code/tokens from the address bar immediately
     window.history.replaceState(null, '', '/auth/linkedin/done');
 
-    let stash = {};
-    try {
-      stash = JSON.parse(sessionStorage.getItem('li_host_auth') || '{}') || {};
-      sessionStorage.removeItem('li_host_auth');
-    } catch { /* storage blocked / bad JSON — the server defaults intent to login */ }
+    try { sessionStorage.removeItem('li_host_auth'); } catch { /* storage blocked */ }
+    const oauthErrs = [qs.get('error'), qs.get('error_code'), hash.get('error'), hash.get('error_code')];
+
+    if (stash.link) {
+      (async () => {
+        // "Already exists" may be this host's own earlier, interrupted attempt —
+        // the server checks whose it is, so ask it rather than fail here.
+        const exists = oauthErrs.includes('identity_already_exists');
+        try {
+          if (oauthErrs.includes('access_denied')) throw Object.assign(new Error('cancelled'), { copy: 'LinkedIn was not connected.' });
+          if (!exists && oauthErrs.some(Boolean)) throw new Error('oauth_error');
+          const { data: { badgeAwarded, ...profile } } = await verifyLinkedin();
+          updateUser(profile);
+          toast.success(badgeAwarded
+            ? 'LinkedIn connected. The badge is on your page'
+            : 'LinkedIn connected. The badge lands on your page within the hour.');
+        } catch (e) {
+          toast.error(e?.copy || (exists && e?.response?.status === 400
+            ? 'That LinkedIn is already connected to another Meeticulous account.'
+            : "Couldn't connect LinkedIn. Please try again."));
+        }
+        navigate(isInternalPath(stash.back) ? stash.back : '/dashboard', { replace: true });
+      })();
+      return;
+    }
 
     let sb = null;
     let token = null;
     (async () => {
       try {
         sb = await getSupabase();
-        const oauthErrs = [qs.get('error'), qs.get('error_code'), hash.get('error'), hash.get('error_code')];
         // access_denied = the host backed out on LinkedIn's consent screen.
         if (oauthErrs.includes('access_denied')) throw Object.assign(new Error('oauth_error'), { reason: 'linkedin_cancelled' });
         if (oauthErrs.some(Boolean)) throw new Error('oauth_error');
@@ -106,10 +133,10 @@ const LinkedinAuthDone = () => {
 
   return (
     <div className="h-[calc(100dvh-57px)] overflow-hidden flex items-center justify-center bg-cream">
-      <Seo title="Signing you in — Meeticulous" robots="noindex,nofollow" />
+      <Seo title={stash.link ? 'Connecting LinkedIn — Meeticulous' : 'Signing you in — Meeticulous'} robots="noindex,nofollow" />
       <div className="text-center">
-        <div className="mb-3 flex justify-center"><SlotPeekaboo label="Setting up your account" /></div>
-        <p className="text-sm text-muted">Setting up your account…</p>
+        <div className="mb-3 flex justify-center"><SlotPeekaboo label={stash.link ? 'Connecting LinkedIn' : 'Setting up your account'} /></div>
+        <p className="text-sm text-muted">{stash.link ? 'Connecting LinkedIn…' : 'Setting up your account…'}</p>
       </div>
     </div>
   );

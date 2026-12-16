@@ -44,6 +44,9 @@ describe('badgeModel', () => {
     expect(earnActionOf(B({ slug: 'a', earn_action: 'go_pro' }))?.to).toBe('/dashboard/upgrade');
     expect(earnActionOf(B({ slug: 'a', earn_action: 'go_pro', earned: true }))).toBeNull();
     expect(earnActionOf(B({ slug: 'a', earn_action: 'nope' }))).toBeNull();
+    // LinkedIn starts from the badge page itself; settings has no LinkedIn control.
+    expect(earnActionOf(B({ slug: 'a', earn_action: 'linkedin' }))).toMatchObject({ connect: true });
+    expect(earnActionOf(B({ slug: 'a', earn_action: 'linkedin' })).to).toBeUndefined();
   });
 
   test('next up: inline quick win beats a closer badge', () => {
