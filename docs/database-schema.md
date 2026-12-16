@@ -768,6 +768,6 @@ Items previously listed here as pending are now live:
   written "Key takeaways"). Service role only. Without it the blog page hides comments and reactions and
   posts load without a summary. Rollback in file header.
 
-- **v3.258** (`v3.258_new_email_events.sql`) — **NOT APPLIED**. Turns email on for `MEMBERSHIP_NEW_POST`, `MEMBERSHIP_NEW_MEMBER`,
-  `MEMBERSHIP_RENEWED`, `MEMBERSHIP_PAYMENT_FAILED` and `COMMUNITY_COLLABORATOR_ADDED` (bell only until now). Until it runs those five stay
-  bell-only; nothing else depends on it. Rollback in file header.
+- **v3.258** (`v3.258_new_email_events.sql`) — **APPLIED 2026-12-16** on the Meeticulous DB (founder-requested) and verified: the five rows went from email off to on, no other row changed. Turns email on for `MEMBERSHIP_NEW_POST`, `MEMBERSHIP_NEW_MEMBER`,
+  `MEMBERSHIP_RENEWED`, `MEMBERSHIP_PAYMENT_FAILED` and `COMMUNITY_COLLABORATOR_ADDED` (bell only before). They start sending
+  once the code with their templates reaches `main`. Rollback in file header.
