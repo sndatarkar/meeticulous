@@ -3,7 +3,7 @@ _Last updated: 2026-12-16_
 
 ## Search console, step 1 (release/2026-12) — 2026-12-16
 
-> **Status: PR against `release/2026-12`.** Plan: `docs/superpowers/specs/2026-12-16-search-console-design.md`. **Needs migration v3.260** before hide and pin work.
+> **Status: PR against `release/2026-12`.** Plan: `docs/superpowers/specs/2026-12-16-search-console-design.md`. Migration v3.260 applied live 2026-12-16.
 
 - `/admin/search`: every service with its score and place, why it has that score, try any search, hide a listing or a host, pin to place 1 to 3. Permissions `search.view` and `search.manage` (super admin and operations; staff get them at their next login).
 - The console ranks with the same code as guests (`exploreSearch.explain`), so it cannot disagree with Explore.
