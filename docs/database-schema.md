@@ -771,6 +771,8 @@ Items previously listed here as pending are now live:
   written "Key takeaways"). Service role only. Without it the blog page hides comments and reactions and
   posts load without a summary. Rollback in file header.
 
+- **v3.261** (`v3.261_score_new_listings.sql`) — **APPLIED 2026-12-16** on the Meeticulous DB (founder-requested) and verified: create, edit and hours each rescore (tested in a rolled-back transaction), existing scores unchanged. Two triggers give a service its Explore score when it is created or
+  edited, and when its host changes weekly hours. Before, that waited for the Friday pass or a first booking. No code depends on it. Undo in file header.
 - **v3.260** (`v3.260_search_controls.sql`) — **APPLIED 2026-12-16** on the Meeticulous DB (founder-requested) and verified: both tables empty, RLS on, no anon/authenticated access, pin clashes refused. Adds `search_hidden` (a service, or a host and all their listings, kept
   out of search, with a reason) and `search_pins` (a service held at place 1 to 3 for one search or for browsing, always with an end date;
   two EXCLUDE constraints stop clashes). Service role only. Undo: drop both tables.
