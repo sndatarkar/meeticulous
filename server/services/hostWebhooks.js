@@ -214,6 +214,39 @@ async function pauseIfStale(webhookId) {
   }
 }
 
+/**
+ * Sign and POST one payload. `hook` needs url and secret_enc. Never rejects (postJson never does).
+ * decrypt() returns '' on failure and HMAC accepts an empty key: never sign with it.
+ */
+async function sendSigned(hook, event, payload) {
+  const body = JSON.stringify(payload);
+  const timestamp = Math.floor(Date.now() / 1000);
+  const secret = decrypt(hook.secret_enc);
+  if (!secret) return { ok: false, statusCode: null, error: 'secret_unavailable' };
+  return postJson(hook.url, body, {
+    'Meeticulous-Event': event,
+    'Meeticulous-Delivery': payload.id,
+    'Meeticulous-Signature': sign(secret, timestamp, body),
+  });
+}
+
+/** The "Send a test" button: a booking.test event with obvious sample data, signed like a real one. Not stored. */
+async function sendTest(hook) {
+  const id = crypto.randomUUID();
+  const start = new Date(Date.now() + 24 * 60 * 60 * 1000);
+  const payload = buildPayload({
+    id, type: 'booking.test', createdAt: new Date().toISOString(), timezone: await hostTimezone(hook.host_id),
+    booking: {
+      id: '00000000-0000-4000-8000-000000000000', status: 'confirmed', scheduled_at: start.toISOString(),
+      guest_name: 'Test Guest', guest_email: 'test@example.com', guest_phone: '+910000000000',
+      customer_total: 0, meeting_link: null,
+      services: { id: null, title: 'Test booking', duration: 30, meeting_mode: 'online' },
+    },
+  });
+  const res = await sendSigned(hook, 'booking.test', payload);
+  return { ok: res.ok, status_code: res.statusCode ?? null, error: res.error || null };
+}
+
 /** One send of one stored delivery. Never rejects. */
 async function attemptDelivery(deliveryId) {
   try {
@@ -261,17 +294,7 @@ async function attemptDelivery(deliveryId) {
     if (!claimed || !claimed.length) return 'skipped';
 
     const attempt = row.attempts + 1;
-    const body = JSON.stringify(row.payload);
-    const timestamp = Math.floor(Date.now() / 1000);
-    // decrypt() returns '' on failure and HMAC accepts an empty key: never sign with it.
-    const secret = decrypt(hook.secret_enc);
-    const res = secret
-      ? await postJson(hook.url, body, {
-        'Meeticulous-Event': row.event,
-        'Meeticulous-Delivery': row.payload.id,
-        'Meeticulous-Signature': sign(secret, timestamp, body),
-      })
-      : { ok: false, statusCode: null, error: 'secret_unavailable' };
+    const res = await sendSigned(hook, row.event, row.payload);
     const logErr = ({ error }) => { if (error) console.error('[hostWebhooks] update failed:', error.code || 'error'); };
     const nowIso = new Date().toISOString();
 
@@ -336,4 +359,4 @@ async function pruneDeliveries() {
   return (data || []).length;
 }
 
-module.exports = { EVENTS, webhookLimit, pruneDeliveries, buildPayload, sign, enqueueBookingEvent, attemptDelivery, processDue, newSecret };
+module.exports = { EVENTS, webhookLimit, pruneDeliveries, buildPayload, sign, enqueueBookingEvent, attemptDelivery, processDue, newSecret, sendTest };
