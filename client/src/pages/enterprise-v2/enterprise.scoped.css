@@ -1557,6 +1557,10 @@
   color: #9333ea;
 }
 
+.ent-lp .workflowOrbit__nodeLabel + .workflowOrbit__nodeLabel {
+  margin-top: -6px;
+}
+
 .ent-lp .workflowOrbit__nodeLabel {
   max-width: 70px;
 
@@ -3301,18 +3305,6 @@
   font-weight: 750;
   line-height: 1.25;
   letter-spacing: -0.025em;
-}
-
-.ent-lp .deploymentCard__status {
-  flex-shrink: 0;
-  padding: 6px 9px;
-  border-radius: 999px;
-  background: #fff0e8;
-  color: var(--brand-primary);
-  font-size: 9px;
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
 }
 
 .ent-lp .deploymentCard p {
@@ -5839,11 +5831,6 @@
 
   .ent-lp .deploymentCard__heading {
     display: block;
-  }
-
-  .ent-lp .deploymentCard__status {
-    display: inline-flex;
-    margin-top: 10px;
   }
 
   .ent-lp .faqItem__button {

@@ -7,11 +7,11 @@ import { Plus } from 'lucide-react'
 export const faqs = [
   {
     q: 'What is an enterprise appointment booking app?',
-    a: 'An enterprise appointment booking app is scheduling software built for organizations with multiple teams, locations, and workflows. Meeticulous Enterprise provides configurable calendars, role-based access, payments, and integrations as booking infrastructure for your organization.',
+    a: 'An enterprise appointment booking app is scheduling software built for organizations with multiple teams, locations, and workflows. Meeticulous Enterprise covers online booking, payments, reminders, and calendar sync today. Multi-team and multi-location features are planned.',
   },
   {
     q: 'Can we use our own domain?',
-    a: 'Yes. Enterprise plans support custom domains and white-label booking pages so the experience carries your brand.',
+    a: 'Not yet. Custom domains and white-label booking pages are planned. Today you get your own page link on meeticulous.com with your theme colour and cover image.',
   },
   {
     q: 'Can we use our own WhatsApp Business API?',
@@ -23,11 +23,11 @@ export const faqs = [
   },
   {
     q: 'Can staff have different permissions?',
-    a: 'Yes. Permissions are role-based and configurable, with managers, department heads, and staff seeing only what they need.',
+    a: 'Not yet. Staff accounts with role-based permissions are planned. Today each account has one login and one calendar.',
   },
   {
     q: 'Can every location have separate calendars?',
-    a: 'Yes. Each location and department runs its own calendar with independent availability, staff, and services.',
+    a: 'Not within one account yet. Separate calendars for each location and department are planned. Today each account runs one calendar.',
   },
   {
     q: 'Can you build custom integrations?',
@@ -35,11 +35,11 @@ export const faqs = [
   },
   {
     q: 'Do you offer SLAs?',
-    a: 'Yes. Service-level agreements are available on enterprise plans, with priority support and a dedicated account manager.',
+    a: 'Service-level terms can be agreed in your enterprise contract, along with priority support and a dedicated account manager.',
   },
   {
     q: 'Can we self-host?',
-    a: 'Dedicated instance and private cloud deployments are available today; on-premise is on our roadmap.',
+    a: 'Not yet. Meeticulous runs on our managed cloud today. Dedicated instance, private cloud, and on-premise deployments are planned.',
   },
   {
     q: 'Do you provide API documentation?',
@@ -51,19 +51,19 @@ export const faqs = [
   },
   {
     q: 'Does it support multiple languages?',
-    a: 'Yes. Booking pages and communication can be configured for multiple languages.',
+    a: 'Not yet. Booking pages and emails are in English today. Support for multiple languages is planned.',
   },
   {
     q: 'Can we set approval workflows?',
-    a: 'Yes. Bookings can route through managers or department heads before they are confirmed.',
+    a: 'Not yet. Approval by managers or department heads is planned. Today a booking is confirmed as soon as it is paid, or straight away if it is free.',
   },
   {
     q: 'Do you support GST invoicing?',
-    a: 'Yes. GST-compliant invoices and corporate invoicing are supported.',
+    a: 'Partly. We issue GST invoices for the Meeticulous platform fee and your subscription. GST invoices for your own services are planned.',
   },
   {
     q: 'Can we book resources and equipment?',
-    a: 'Yes. Resource and equipment booking prevents double-booking of rooms, devices, and shared assets.',
+    a: 'Not yet. Booking for rooms, devices, and shared equipment is planned.',
   },
   {
     q: 'How are reminders sent?',
@@ -71,7 +71,7 @@ export const faqs = [
   },
   {
     q: 'Is our data secure?',
-    a: 'Data is stored encrypted with audit logs, configurable permissions, backups, and data export.',
+    a: 'ID details, bank details, and calendar access tokens are stored encrypted, and you can export your client list as CSV. Audit logs and staff permissions are planned.',
   },
   {
     q: 'How do we get started?',

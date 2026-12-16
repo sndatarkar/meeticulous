@@ -1,22 +1,22 @@
 import { motion } from 'framer-motion'
 
+// `planned` = we cannot deploy this way yet. Drop the flag only once we can.
 const deploymentOptions = [
   {
     title: 'Cloud',
     desc: 'Managed multi-tenant cloud. Fastest to launch, maintained and scaled by us.',
   },
   {
-    title: 'Dedicated Instance',
-    desc: 'An isolated instance for your organization with dedicated resources.',
+    title: 'Dedicated Instance', planned: true,
+    desc: 'Planned: an isolated instance for your organization only.',
   },
   {
-    title: 'Private Cloud',
-    desc: 'Deployment inside your own cloud account for data-residency and control.',
+    title: 'Private Cloud', planned: true,
+    desc: 'Planned: deployment inside your own cloud account.',
   },
   {
-    title: 'On-premise',
-    desc: 'Run within your own infrastructure.',
-    comingSoon: true,
+    title: 'On-premise', planned: true,
+    desc: 'Planned: run within your own infrastructure.',
   },
 ]
 
@@ -32,7 +32,7 @@ export function Deployment() {
           viewport={{ once: true }}
         >
           <h2 className="deploymentSection__title">
-            Deploy the way that fits your organization.
+            Managed cloud today, more options planned.
           </h2>
         </motion.div>
 
@@ -53,9 +53,9 @@ export function Deployment() {
               <div className="deploymentCard__heading">
                 <h3>{option.title}</h3>
 
-                {option.comingSoon && (
-                  <span className="deploymentCard__status">
-                    Coming soon
+                {option.planned && (
+                  <span className="mt-badge mt-badge--s mt-badge--brand">
+                    Planned
                   </span>
                 )}
               </div>
