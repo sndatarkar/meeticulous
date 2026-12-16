@@ -92,3 +92,14 @@ test('a list without trust facts still works', () => {
   const bare = CATALOG.map(({ trust, ...e }) => e); // eslint-disable-line no-unused-vars
   expect(explain(bare, { q: 'seo', ranker: 'v2' }).rows).toHaveLength(2);
 });
+
+test('a weak match that follows a full one does not stop a word becoming a filter', () => {
+  const { resolve } = require('../../lib/exploreResolve');
+  const services = [
+    { ...entry('a', { title: 'Code review', labels: 'Software Engineer' }), prof: 'software-engineer', profLabel: 'Software Engineer' },
+    { ...entry('b', { title: 'Review your engineer portfolio' }), prof: 'designer', profLabel: 'Designer' },
+  ];
+  const ask = (ranker) => resolve({ services }, { type: 'services', q: 'software engineer review', ranker }, ['services']);
+  expect(ask('v2').controls).toMatchObject({ category: 'software-engineer', q: 'review' });
+  expect(ask('').controls).toMatchObject({ category: 'software-engineer', q: 'review' });
+});

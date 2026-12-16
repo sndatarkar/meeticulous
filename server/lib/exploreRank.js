@@ -202,7 +202,7 @@ function rankByScore(entries, groups, requireAll, catalog) {
     const trust = e.trust?.points || 0;
     return {
       entry: e, card: e.card, matched: needed + extra.length, hits: [...hits, ...extra], strength: required.length ? tiers / required.length : 0,
-      mult: relevance, eff: trust, final: relevance * (RELEVANCE_POINTS + trust), phrase, extra: extra.length, needed,
+      mult: relevance, eff: trust, final: relevance * (RELEVANCE_POINTS + trust), phrase, extra: extra.length, needed, whole: needed === required.length,
     };
   });
 

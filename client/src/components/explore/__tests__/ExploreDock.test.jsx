@@ -134,6 +134,23 @@ describe('docked search on phones', () => {
     for (const name of ['Profession', 'City', 'Where', 'Price']) expect(within(screen.getByRole('dialog', { name: 'Search' })).getByLabelText(name)).toBeTruthy();
   });
 
+  it('on the start page the sheet gathers filters, and Search uses them all', () => {
+    setup({ type: null, filters: { ...FILTERS, q: '', city: '' } });
+    scrollTo(-200);
+    fireEvent.click(compact());
+    const sheet = () => within(screen.getByRole('dialog', { name: 'Search' }));
+    fireEvent.change(sheet().getByLabelText('City'), { target: { value: 'Nagpur' } });
+    fireEvent.change(sheet().getByLabelText('Price'), { target: { value: 'free' } });
+    expect(onFilter).not.toHaveBeenCalled();
+    expect(sheet().getByLabelText('City').value).toBe('Nagpur');
+    fireEvent.change(sheet().getByRole('combobox', { name: /looking for/ }), { target: { value: 'seo' } });
+    fireEvent.click(sheet().getByRole('button', { name: 'Search' }));
+    expect(onFilter).toHaveBeenCalledWith({ city: 'Nagpur', price: 'free', q: 'seo' });
+    expect(screen.queryByRole('dialog')).toBeNull();
+    fireEvent.click(compact());
+    expect(sheet().getByLabelText('City').value).toBe(''); // used up
+  });
+
   it('"Clear all" works on the start page, even with nothing to clear', () => {
     setup({ type: null, onFilter: undefined });
     scrollTo(-200);

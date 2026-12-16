@@ -349,9 +349,12 @@ function explain(catalog, { ranker, everything, ...options } = {}, now = Date.no
   return { rows: rows.slice(0, MAX_RESULTS), ...rest };
 }
 
+// A listing that has every word. The new ranking may list weaker ones after it.
+const isWhole = (row) => row.whole !== false;
+
 function search(catalog, options = {}, now = Date.now()) {
   const { rows, ...found } = explain(catalog, options, now);
-  return { cards: rows.map((r) => r.card), ...found };
+  return { cards: rows.map((r) => r.card), whole: rows.filter(isWhole).map((r) => r.card.id), ...found };
 }
 
 // Hosts come from the services list: a host ranks by their best matching service.
@@ -360,6 +363,7 @@ function searchHosts(catalog, options = {}) {
   const listed = (catalog || []).filter((e) => e.hostIndexable && e.card.hostUsername);
   const { ranked, eligible, ...found } = match(listed, options); // eslint-disable-line no-unused-vars
   const cards = new Map();
+  const whole = new Set(ranked.filter(isWhole).map((r) => r.entry.card.hostUsername));
   for (const { entry } of ranked) {
     const { hostUsername, hostName, hostAvatar } = entry.card;
     if (cards.has(hostUsername)) continue;
@@ -374,7 +378,7 @@ function searchHosts(catalog, options = {}) {
       url: `/${hostUsername}`,
     });
   }
-  return { cards: [...cards.values()].slice(0, MAX_RESULTS), ...found };
+  return { cards: [...cards.values()].slice(0, MAX_RESULTS), whole: [...whole], ...found };
 }
 
 // Suggestions while typing: the best matching host, then up to two services. Only

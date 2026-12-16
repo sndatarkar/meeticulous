@@ -47,6 +47,10 @@ export default function ExploreResults({ type }) {
   const filters = useMemo(() => readFilters(params), [params]);
   const key = `${type}:${JSON.stringify(filters)}`;
   const searching = hasSearch(filters, type);
+  // Filters the last search set by its words ("free seo"). They belong to those words, so
+  // they go when new words are searched. One the guest picks or changes is theirs and stays.
+  const fromWords = (state?.read || []).filter(name => filters[name]);
+  const remember = names => (names.length ? { read: names } : {});
 
   const [answer, setAnswer] = useState(null); // the last good API answer
   const [status, setStatus] = useState('loading'); // 'loading' | 'ready' | 'error'
@@ -60,13 +64,16 @@ export default function ExploreResults({ type }) {
     const next = { ...filters, page: 1, ...patch };
     // New words are a new search: don't keep it inside the one service a directory link chose.
     const newWords = next.q !== filters.q;
-    if (newWords) next.service = '';
+    if (newWords) {
+      next.service = '';
+      for (const name of fromWords) if (!(name in patch)) next[name] = '';
+    }
     const href = exploreHref(type, next, params);
     if (href === exploreHref(type, filters, params)) { window.scrollTo(0, 0); return; } // no duplicate step for Back
     // A filter refines what is on screen, so the docked bar and the place in the list stay.
     // New words may fit another page better, so the API is asked to choose. A filter never moves the guest.
     const moveTo = newWords && next.q ? { choose: true } : undefined;
-    navigate(href, { replace, state: replace ? { keepScroll: true } : moveTo });
+    navigate(href, { replace, state: replace ? { keepScroll: true, ...remember(newWords ? [] : fromWords.filter(name => !(name in patch))) } : moveTo });
   };
 
   useEffect(() => {
@@ -106,7 +113,8 @@ export default function ExploreResults({ type }) {
         const tidyKey = `${type}:${JSON.stringify(tidy)}`;
         if (tidyKey !== key) {
           settledKey.current = tidyKey;
-          navigate(exploreHref(type, tidy, params), { replace: true, state: { keepScroll: true } });
+          const set = read.filter(name => applied[name]);
+          navigate(exploreHref(type, tidy, params), { replace: true, state: { keepScroll: true, ...remember([...new Set([...fromWords, ...set])]) } });
         }
       }
     };
@@ -205,7 +213,7 @@ export default function ExploreResults({ type }) {
             onFilter={patch => go(patch, { replace: true })} />
         </div>
         <div className="mt-[var(--space-6)]">
-          <ExploreTabs type={type} filters={filters} counts={counts} extra={params} />
+          <ExploreTabs type={type} filters={filters} counts={counts} extra={params} state={remember(fromWords)} />
         </div>
 
         <div className="mb-[var(--space-6)] mt-[var(--space-8)] flex flex-wrap items-end justify-between gap-x-[var(--space-6)] gap-y-[var(--space-2)]">
@@ -244,7 +252,7 @@ export default function ExploreResults({ type }) {
               {elsewhere.length > 0 && (
                 <div className="mt-[var(--space-6)] flex flex-wrap justify-center gap-[var(--space-3)]">
                   {elsewhere.map(name => (
-                    <Link key={name} to={tabHref(name, filters, params)} className="mt-btn mt-btn--secondary">
+                    <Link key={name} to={tabHref(name, filters, params)} state={remember(fromWords)} className="mt-btn mt-btn--secondary">
                       {`See ${counts[name]} ${counts[name] === 1 ? TYPES[name].one : TYPES[name].many}`}
                     </Link>
                   ))}
