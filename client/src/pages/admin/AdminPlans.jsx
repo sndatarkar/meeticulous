@@ -27,6 +27,7 @@ const LIMIT_KEYS = [
   ['reminder_flows', 'Reminder flows'],
   ['followup_flows', 'Follow-up flows'],
   ['free_services', 'Free services'],
+  ['webhooks', 'Webhook URLs'],
 ];
 
 const FEATURE_KEYS = [
