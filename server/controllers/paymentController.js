@@ -8,7 +8,7 @@ const { securityLog, auditLog } = require("../utils/logger");
 const sendEmail = require("../utils/sendEmail");
 const { adminAlert } = require("../utils/adminAlert");
 const NotificationEngine = require("../services/notificationEngine");
-const { computeBreakdown, calculateVendorPayout, calculatePlatformFee, calculateCommission, calculateCommissionGst, calculateCommissionTaxable, calculateTds, calculateTcs, resolveWithholding, computeSubscriptionBreakdown, resolveBookingServicePrice, round2 } = require("../lib/pricingEngine");
+const { computeBreakdown, calculateVendorPayout, calculatePlatformFee, calculateCommission, calculateCommissionGst, calculateCommissionTaxable, calculateTds, calculateTcs, resolveWithholding, computeSubscriptionBreakdown, round2 } = require("../lib/pricingEngine");
 const planService = require("../services/planService");
 const foundingSpots = require("../services/foundingSpots");
 const platformConfig = require("../services/platformConfig");
@@ -367,15 +367,6 @@ const verifyPayment = async (req, res) => {
         bookingId: booking_id,
         paymentId: razorpay_payment_id,
         feePaise, taxPaise,
-        pricing: {
-          commission_applied: booking.commission_applied,
-          commission_gst: booking.commission_gst,
-          platform_fee_amount: booking.platform_fee_amount,
-          platform_fee_gst: booking.platform_fee_gst,
-          customer_total: booking.customer_total,
-          host_id: booking.host_id,
-          service_price: resolveBookingServicePrice(booking),
-        },
       });
       updated = r.updated;
     } catch (error) {
