@@ -680,7 +680,8 @@ const Navbar = ({ compact = false }) => {
       Skip to content
     </a>
     <nav
-      className={`bg-white/95 backdrop-blur-sm border-b border-gray-200/80 ${onExplore ? 'pb-0.5 pt-px md:border-transparent md:bg-[var(--bg-surface)] motion-safe:transition-shadow' : 'shadow-[0_1px_8px_rgba(0,0,0,0.05)]'} ${onExplore && exploreScrolled ? '[box-shadow:var(--shadow-md)]' : ''}`}
+      className={`bg-white/95 backdrop-blur-sm border-b border-gray-200/80 ${onExplore ? 'explore-nav pb-0.5 pt-px sm:border-transparent sm:bg-[var(--bg-surface)]' : 'shadow-[0_1px_8px_rgba(0,0,0,0.05)]'}`}
+      data-scrolled={(onExplore && exploreScrolled) || undefined}
       aria-label="Main navigation"
     >
       <div className={`mx-auto max-w-7xl ${onExplore ? 'px-8 sm:px-12 md:max-w-none' : 'px-5 sm:px-8'}`}>

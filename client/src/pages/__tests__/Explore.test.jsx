@@ -129,8 +129,8 @@ describe('<Explore> start page', () => {
 
   it('a filter chosen in the docked bar opens Services; with words, the page that fits is chosen', async () => {
     getExploreServices.mockResolvedValue({ data: { ...reply(cards(8)).data, facets: { professions: [], cities: ['Pune'] } } });
-    const row = document.body.appendChild(document.createElement('div'));
-    row.setAttribute('data-navbar-main-row', ''); // jsdom places everything at 0, so the bar is docked at once
+    const row = document.body.appendChild(document.createElement('nav'));
+    row.innerHTML = '<div data-navbar-main-row></div>'; // jsdom places everything at 0, so the bar is docked at once
     try {
       const first = open('/explore?utm_source=ig');
       await screen.findByText('Pick 0');
@@ -139,7 +139,7 @@ describe('<Explore> start page', () => {
       first.unmount();
       getExploreServices.mockReturnValue(new Promise(() => {}));
       open('/explore');
-      fireEvent.change(screen.getByRole('combobox', { name: 'Search' }), { target: { value: 'seo' } });
+      fireEvent.change(screen.getByRole('combobox', { name: /looking for/ }), { target: { value: 'seo' } });
       pick('Price', 'Free');
       expect(where()).toBe('/explore?q=seo&price=free');
     } finally { row.remove(); }

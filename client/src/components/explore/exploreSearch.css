@@ -1,39 +1,33 @@
-/* Search and filters of the Explore hub. Motion uses the design-system tokens, which are
-   0 with reduced motion. Moving parts animate transform and opacity only; the one
-   exception is the height of the filter menu, a small panel with nothing below it. */
+/* Search and filters of the Explore hub. Timed motion uses the design-system tokens, which
+   are 0 with reduced motion, on transform and opacity; the one exception is the height of
+   the filter menu, a small panel with nothing below it. */
 
-/* ── The bar ── */
-.xs-bar { position: relative; z-index: 20; height: 72px; }
-.xs-bar__shell {
-  position: absolute; inset: 0; transform-origin: 0 0;
-  border: 1px solid var(--border-2); border-radius: var(--radius-pill);
-  background: var(--bg-surface); box-shadow: var(--shadow-md);
+/* ── The bar ──
+   Where it is: sticky, so it scrolls with the page and comes to rest in the top bar.
+   What it looks like on the way: --p and --w, 0 to 1 (useBarProgress). Its size is layout,
+   on purpose: text must not be scaled, and only these few boxes are laid out again. */
+.xs-dock {
+  --p: 0; --w: 0; --full: 72px;
+  position: sticky; z-index: 55; top: 72px; height: var(--full); width: 100%; max-width: 64rem; margin-inline: auto;
+  pointer-events: none;
 }
+.xs-dock[data-solo] { --full: 64px; width: calc(100% - var(--space-8)); max-width: 54rem; }
+.xs-bar {
+  position: relative; margin-inline: auto; pointer-events: auto;
+  width: min(100%, calc(100% - (100% - 48rem) * var(--w)));
+  height: calc(var(--full) - (var(--full) - 48px) * var(--p));
+}
+.xs-bar__shell { position: absolute; inset: 0; border: 1px solid var(--border-2); border-radius: var(--radius-pill); background: var(--bg-surface); }
+/* Its shadow goes as it lands: in the top bar it is a part, not a card on it. */
+.xs-bar__shell::after { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: var(--shadow-md); opacity: calc(1 - var(--p)); }
 .xs-bar:focus-within .xs-bar__shell { border-color: var(--focus-ring-color); }
-.xs-bar__row { position: relative; display: flex; height: 100%; align-items: center; padding-right: var(--space-4); }
-.xs-bar[data-solo] { height: 64px; }
+.xs-bar__row { position: relative; display: flex; height: 100%; align-items: center; padding-right: calc(var(--space-4) - 6px * var(--p)); }
 
-/* Docked: the same element, held in the top bar. */
-.xs-bar[data-docked] {
-  position: fixed; z-index: 55; top: 72px; left: 0; right: 0;
-  width: min(48rem, calc(100vw - var(--space-8))); height: 48px; margin-inline: auto;
-}
-.xs-bar[data-docked] .xs-bar__shell { box-shadow: var(--shadow-sm); }
-.xs-bar[data-docked] .xs-bar__row { padding-right: 6px; }
-
-/* Below 1280px the top bar has no room beside the logo: it grows a second row. */
-.xs-strip {
-  position: fixed; z-index: 54; top: 60px; left: 0; right: 0; height: 72px;
-  background: var(--bg-surface); box-shadow: var(--shadow-md); clip-path: inset(0 0 -40px 0);
-  opacity: 0; transform: translateY(-8px); visibility: hidden; pointer-events: none;
-  transition: opacity var(--dur-fast) var(--ease-out), transform var(--dur-fast) var(--ease-out), visibility 0s var(--dur-fast);
-}
-.xs-strip[data-docked] {
-  opacity: 1; transform: none; visibility: visible;
-  transition: opacity var(--dur-base) var(--ease-out), transform var(--dur-base) var(--ease-out), visibility 0s;
-}
+/* Below 1280px the top bar has no room beside the logo: it grows by a row as the bar
+   arrives. From 1280px the bar lands in the top bar itself. */
+.xs-strip { position: fixed; z-index: -1; top: 60px; left: 0; right: 0; height: 72px; background: var(--bg-surface); box-shadow: var(--shadow-md); clip-path: inset(0 0 -40px 0); opacity: calc((var(--p) - .5) * 2); }
 @media (min-width: 1280px) {
-  .xs-bar[data-docked] { top: 10px; }
+  .xs-dock { top: 10px; }
   .xs-strip { display: none; }
 }
 
@@ -42,13 +36,14 @@
 .xs-bar__query > .xs-query { flex: 1; }
 .xs-query { display: flex; min-width: 0; align-items: center; gap: var(--space-2); }
 .xs-label { display: block; font-size: var(--text-caption); font-weight: var(--weight-semibold); line-height: 1.4; color: var(--fg-1); }
+/* The small labels fold away on the way up. */
+.xs-dock .xs-label:not(.sr-only) { height: calc(1.4em * (1 - var(--p))); overflow: hidden; opacity: calc(1 - 1.6 * var(--p)); }
 .xs-query .xs-input {
   display: block; width: 100%; min-height: 0; padding: 0; border: 0; outline: 0; box-shadow: none; background: transparent;
   font-size: 16px; line-height: 1.5; text-overflow: ellipsis; color: var(--fg-1);
 }
+.xs-dock:not([data-solo]) .xs-input { font-size: 15px; }
 .xs-query .xs-input::placeholder { color: var(--fg-2); opacity: 1; }
-.xs-bar[data-solo] .xs-input { font-size: 18px; }
-.xs-bar[data-docked] .xs-input { font-size: var(--text-body-s); }
 .xs-clear { display: grid; flex: none; width: var(--control-m); height: var(--control-m); place-items: center; border-radius: var(--radius-pill); color: var(--fg-2); transition: color var(--dur-fast) ease; }
 .xs-submit {
   display: grid; flex: none; width: 48px; height: 48px; place-items: center; border-radius: var(--radius-pill);
@@ -56,7 +51,7 @@
   transition: background-color var(--dur-fast) ease, scale var(--dur-fast) var(--ease-out);
 }
 .xs-submit:active { scale: .95; }
-.xs-bar[data-docked] .xs-submit { width: 36px; height: 36px; }
+.xs-dock .xs-submit { width: calc(48px - 12px * var(--p)); height: calc(48px - 12px * var(--p)); }
 
 /* ── Filters ── */
 .xs-glide {
@@ -74,17 +69,21 @@
 .xs-filter:hover::before, .xs-filter[aria-expanded=true]::before,
 .xs-filter:hover + .xs-filter::before, .xs-filter[aria-expanded=true] + .xs-filter::before { opacity: 0; }
 .xs-filter:focus-visible { outline: none; box-shadow: inset 0 0 0 3px var(--mt-rose); }
-.xs-value { display: block; overflow: hidden; font-size: 16px; line-height: 1.5; white-space: nowrap; text-overflow: ellipsis; color: var(--fg-2); }
+.xs-value { display: block; overflow: hidden; font-size: 15px; line-height: 1.5; white-space: nowrap; text-overflow: ellipsis; color: var(--fg-2); }
 .xs-filter[data-set] .xs-value { color: var(--fg-1); }
-.xs-name { display: none; }
+/* One line is left in the top bar. A filter that is set keeps its value and its label folds
+   away; one that is not keeps its name, which grows into the place of "Any city". */
+.xs-dock .xs-filter:not([data-set]) .xs-label {
+  height: auto; overflow: hidden; opacity: 1; white-space: nowrap; text-overflow: ellipsis;
+  font-size: calc(var(--text-caption) + (15px - var(--text-caption)) * var(--p));
+  color: color-mix(in srgb, var(--fg-2) calc(100% * var(--p)), var(--fg-1));
+}
+.xs-dock .xs-filter:not([data-set]) .xs-value { height: calc(1.5em * (1 - var(--p))); opacity: calc(1 - 1.8 * var(--p)); }
 .xs-chevron { flex: none; color: var(--fg-2); transition: rotate var(--dur-base) var(--ease-out); }
 .xs-filter[aria-expanded=true] .xs-chevron { rotate: 180deg; }
-/* Docked there is one line: a filter is called by its name until it has a value. */
-.xs-bar[data-docked] .xs-filter { padding-left: var(--space-5); }
-.xs-bar[data-docked] .xs-filter .xs-label, .xs-bar[data-docked] .xs-any { display: none; }
-.xs-bar[data-docked] .xs-name { display: inline; }
-.xs-bar[data-docked] .xs-value { font-size: var(--text-body-s); }
-.xs-bar[data-docked] .xs-filter[data-set] .xs-value { font-weight: var(--weight-semibold); }
+/* Start page: the filters unfold out of the words. */
+.xs-dock[data-solo] .xs-filter { flex: 0 0 calc(17% * var(--p)); padding-inline: calc(var(--space-5) * var(--p)) calc(var(--space-4) * var(--p)); overflow: hidden; opacity: calc((var(--p) - .4) / .6); }
+.xs-dock[data-solo] .xs-filter:not([data-set]) .xs-label { text-overflow: clip; } /* unveiled, not cut short */
 
 /* ── The shared menu ── */
 .xs-menu { position: absolute; left: 0; top: calc(100% + var(--space-3)); visibility: hidden; transition: visibility 0s var(--dur-fast); }
@@ -115,7 +114,7 @@
 /* ── Suggestions ── */
 .xs-suggest { margin: 0; padding: var(--space-3); list-style: none; text-align: left; border: 1px solid var(--border-1); border-radius: var(--radius-xl); background: var(--bg-surface); }
 .xs-suggest--bar { position: absolute; z-index: 30; top: calc(100% + var(--space-3)); left: 0; width: min(30rem, calc(100vw - var(--space-8))); box-shadow: var(--shadow-lg); transform-origin: 40px 0; animation: xs-pop var(--dur-base) var(--ease-out); }
-.xs-bar[data-solo] .xs-suggest--bar { width: 100%; }
+.xs-dock[data-solo] .xs-suggest--bar { width: min(36rem, calc(100vw - var(--space-8))); }
 .xs-suggest--flow { margin-top: var(--space-3); }
 .xs-suggest__item { display: flex; min-height: var(--control-l); align-items: center; gap: var(--space-4); padding: var(--space-2) var(--space-3); border-radius: var(--radius-md); cursor: pointer; }
 .xs-suggest__item[data-active] { background: var(--bg-sunken); }

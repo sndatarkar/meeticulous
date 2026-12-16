@@ -1,7 +1,8 @@
 /**
  * ExploreSearch.jsx — search and filters of the Explore hub.
  *
- * Tablets and desktops: SearchBar, one bar that travels into the top bar on scroll.
+ * Tablets and desktops: SearchBar, which becomes part of the top bar as the page scrolls.
+ * Render it directly inside the page's tall container (see SearchBar).
  * Phones: the words in the page, and a full-screen SearchSheet for the rest, also
  * opened from the top bar once the page has scrolled.
  *
@@ -148,14 +149,14 @@ export default function ExploreSearch({ type, filters, facets, onSearch, onFilte
   const label = type ? 'Search' : START_LABEL;
   const placeholder = type ? TYPES[type].placeholder : START_PLACEHOLDER;
 
-  if (!phone) return <SearchBar solo={!type} fields={fields} search={search} label={label} placeholder={placeholder} enabled />;
+  if (!phone) return <SearchBar solo={!type} fields={fields} search={search} label={label} placeholder={placeholder} />;
 
   const on = fields.filter(field => field.value).length;
   const summary = filters.q || (type ? 'Search' : START_LABEL);
   const slot = passed || open ? document.getElementById('explore-navbar-filter-trigger') : null;
   const openSheet = event => { openerRef.current = event.currentTarget; setOpen(true); };
   return (
-    <div ref={cardRef}>
+    <div ref={cardRef} className={type ? undefined : 'px-[var(--space-5)]'}>
       <form role="search" onSubmit={event => { event.preventDefault(); submit(); }} style={passed ? { visibility: 'hidden' } : undefined}
         className="flex items-center gap-[var(--space-3)]">
         <div className="xs-field min-w-0 flex-1">
