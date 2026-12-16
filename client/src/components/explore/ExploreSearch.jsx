@@ -6,24 +6,24 @@
  * in the top bar (slots in Navbar.jsx): a panel on desktop, a full-screen sheet on phones.
  *
  * Props:
- *   type     — null | 'services'
+ *   type     — null, or a key of TYPES (config/exploreTypes.js)
  *   filters  — readFilters() result: the address is the source of truth
- *   facets   — { professions: [{ slug, label }], cities: [string] } from the API
+ *   facets   — { professions: [{ slug, label }], cities: [string], kinds: [{ value, label }] } from the API
  *   onSearch(q)      — the guest searched ('' clears the words; never sent on the start page)
  *   onFilter(patch)  — a filter changed, applied at once (results pages only)
  */
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
-import { Briefcase, ChevronDown, Search, User, X } from 'lucide-react';
+import { Briefcase, ChevronDown, Download, GraduationCap, Search, User, X } from 'lucide-react';
 import useFocusTrap from '../community/useFocusTrap';
 import { useExploreMobileLayout } from '../guest/ExploreRecommendations';
-import { MODE_OPTIONS, PRICE_OPTIONS, TYPE_FILTERS } from '../../config/exploreTypes';
+import { KIND_OPTIONS, MODE_OPTIONS, PRICE_OPTIONS, TYPES } from '../../config/exploreTypes';
 import useDocked from './useDocked';
 import useSuggestions from './useSuggestions';
 import './exploreSearch.css';
 
-const NO_FILTERS = { q: '', category: '', service: '', city: '', mode: '', price: '' };
+const NO_FILTERS = { q: '', category: '', service: '', city: '', mode: '', price: '', kind: '' };
 const START_LABEL = 'What are you looking for?';
 const same = (a, b) => a.toLowerCase() === b.toLowerCase();
 
@@ -45,10 +45,14 @@ function filterFields(type, filters, facets) {
       label: 'City', any: 'Any city',
       ...withCurrent((facets?.cities || []).map(city => ({ value: city, label: city })), filters.city),
     },
+    kind: {
+      label: 'Type', any: 'Any type', value: filters.kind,
+      options: KIND_OPTIONS.filter(option => option.value === filters.kind || facets?.kinds?.some(kind => kind.value === option.value)),
+    },
     mode: { label: 'Where', any: 'Anywhere', options: MODE_OPTIONS, value: filters.mode },
     price: { label: 'Price', any: 'Any price', options: PRICE_OPTIONS, value: filters.price },
   };
-  return (TYPE_FILTERS[type] || []).map(key => {
+  return (TYPES[type]?.filters || []).map(key => {
     const field = all[key];
     const chosen = field.options.find(option => option.value === field.value);
     return { key, ...field, summary: chosen?.label || '' };
@@ -115,7 +119,7 @@ function SearchForm({ type, fields, search, layout = 'bar', inputRef }) {
           onChange={event => { setDraft(event.target.value); setActive(-1); setListOpen(true); suggest(event.target.value); }}
           onKeyDown={onKeyDown}
           onBlur={() => { setListOpen(false); setActive(-1); }}
-          placeholder={solo ? 'Try “mock interview” or “SEO in Nagpur”' : 'Service or person'}
+          placeholder={solo ? 'Try “mock interview” or “resume template”' : TYPES[type].placeholder}
           className={`block w-full ${bareInput} text-ellipsis leading-normal !text-[var(--fg-1)] placeholder:text-[var(--fg-2)] ${solo ? 'text-base sm:text-lg' : 'text-base'}`} />
       </div>
       {draft && (
@@ -128,8 +132,10 @@ function SearchForm({ type, fields, search, layout = 'bar', inputRef }) {
     </div>
   );
 
-  const selects = fields.map(field => (
-    <div key={field.key} className={`relative min-w-0 text-left ${fieldBox} ${fieldState} lg:flex-1 ${sheet ? '' : 'lg:before:absolute lg:before:left-0 lg:before:top-1/2 lg:before:h-[var(--space-8)] lg:before:w-px lg:before:-translate-y-1/2 lg:before:bg-[var(--border-2)]'}`}>
+  // Two columns on phones: an odd last filter takes the whole row.
+  const wide = index => (!sheet && fields.length % 2 && index === fields.length - 1 ? 'max-lg:col-span-2' : '');
+  const selects = fields.map((field, index) => (
+    <div key={field.key} className={`relative min-w-0 ${wide(index)} text-left ${fieldBox} ${fieldState} lg:flex-1 ${sheet ? '' : 'lg:before:absolute lg:before:left-0 lg:before:top-1/2 lg:before:h-[var(--space-8)] lg:before:w-px lg:before:-translate-y-1/2 lg:before:bg-[var(--border-2)]'}`}>
       <label htmlFor={`${id}-${field.key}`} className="block text-xs font-semibold text-[var(--fg-1)]">{field.label}</label>
       <select id={`${id}-${field.key}`} value={field.value}
         onChange={event => {
@@ -161,7 +167,7 @@ function SearchForm({ type, fields, search, layout = 'bar', inputRef }) {
         ? 'mt-[var(--space-3)]'
         : 'absolute inset-x-0 top-full z-30 mt-[var(--space-3)] max-w-3xl [box-shadow:var(--shadow-lg)]'}`}>
       {rows.map((row, index) => {
-        const Icon = { search: Search, host: User, service: Briefcase }[row.type] || Search;
+        const Icon = { search: Search, host: User, service: Briefcase, course: GraduationCap, product: Download }[row.type] || Search;
         return (
           <li key={row.url || 'search'} id={`${id}-option-${index}`} role="option" aria-selected={index === active}
             onPointerDown={event => event.preventDefault()}
