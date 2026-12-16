@@ -18,6 +18,10 @@
  * 15 min before scheduled_at and stays open forever after. Blocks bulk
  * pre-harvest of a far-future calendar while keeping "revealed once, revealed
  * for good".
+ *
+ * Exception: host booking webhooks (server/services/hostWebhooks.js) include the
+ * guest phone from the moment of booking, by founder decision of 2026-12-16
+ * (Pro hosts only). The dashboard rule above does not change.
  */
 
 const GRACE_MS = 15 * 60 * 1000;
