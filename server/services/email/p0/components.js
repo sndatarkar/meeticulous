@@ -32,8 +32,8 @@ const esc = (value) =>
 const safeUrl = (url) => {
   const s = String(url == null ? '' : url).trim();
   if (!s) return '#';
-  // A lone {{placeholder}}: our own template text, filled in (and escaped) at send time.
-  if (/^\{\{[a-z0-9_]+\}\}$/i.test(s)) return s;
+  // {{placeholder}} or {{placeholder}}/path: our own template text, filled in (and escaped) at send time.
+  if (/^\{\{[a-z0-9_]+\}\}(\/[\w\-./]*)?$/i.test(s)) return s;
   if (/^(https?:|mailto:|\/|#)/i.test(s)) return esc(s);
   return '#';
 };
@@ -155,7 +155,7 @@ function EmailHeader({
       ${swapImg(assets.ds('mt-wordmark-full-color'), assets.ds('mt-wordmark-inverse'), 132, 21, 'Meeticulous')}
     </td>
     <td valign="middle" align="right">
-      <span style="display:inline-block;padding:6px 13px;border-radius:${R.pill};background:${st.bg};font-family:${F};font-size:12px;font-weight:600;line-height:1.2;color:${st.fg};white-space:nowrap;">${pillIcon}${esc(pillText)}</span>
+      <span class="mt-pill" style="display:inline-block;padding:6px 13px;border-radius:${R.pill};background:${st.bg};font-family:${F};font-size:12px;font-weight:600;line-height:1.2;color:${st.fg};white-space:nowrap;">${pillIcon}${esc(pillText)}</span>
     </td>
   </tr>`)}
 </td></tr>`;
@@ -179,9 +179,9 @@ function EmailHeader({
   return `<tr><td bgcolor="${C.primary}" class="mt-px" style="background:${C.primary};padding:28px 36px;">
   ${table(`<tr>
     <td valign="middle" align="left">
-      <img src="${esc(assets.ds('mt-wordmark-inverse'))}" width="144" height="23" alt="Meeticulous" style="display:block;border:0;width:144px;height:23px;">
+      <img src="${esc(assets.ds('mt-wordmark-inverse'))}" width="144" height="23" alt="Meeticulous" class="mt-logo" style="display:block;border:0;width:144px;height:23px;">
     </td>
-    ${contextTag ? `<td valign="middle" align="right"><span style="display:inline-block;padding:5px 12px;border-radius:${R.pill};background:${C.primaryDark};font-family:${F};font-size:11px;font-weight:600;letter-spacing:0.05em;text-transform:uppercase;color:${C.textOnBrand};white-space:nowrap;">${tagIcon}${esc(contextTag)}</span></td>` : ''}
+    ${contextTag ? `<td valign="middle" align="right"><span class="mt-pill" style="display:inline-block;padding:5px 12px;border-radius:${R.pill};background:${C.primaryDark};font-family:${F};font-size:11px;font-weight:600;letter-spacing:0.05em;text-transform:uppercase;color:${C.textOnBrand};white-space:nowrap;">${tagIcon}${esc(contextTag)}</span></td>` : ''}
   </tr>`)}
 </td></tr>`;
 }

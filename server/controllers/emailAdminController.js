@@ -14,6 +14,7 @@ const CATEGORIES = ['Authentication', 'Security', 'Booking', 'Profile', 'Badge',
 
 // Sample placeholder values for previews + test sends.
 const SAMPLE = {
+  ...require('../services/email/emailFixtures').data,
   user_name: 'Asha Verma', first_name: 'Asha', last_name: 'Verma', email: 'asha@example.com',
   otp: '123456', service_name: 'SEO Consultation', vendor_name: 'Meeticulous Studio',
   vendor_phone: '+91 90000 00000', booking_id: 'BK-10293', booking_date: 'Mon, 21 Oct 2026',

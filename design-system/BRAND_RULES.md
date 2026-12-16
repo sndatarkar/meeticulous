@@ -91,7 +91,11 @@ Direction: **Loop & Slot**. A rounded calendar slot is the layout module, the ee
 ## Interaction
 - Hover: primary 600→700, outline/ghost get a pink-100 tint, cards lift 2px.
 - Press: one step darker plus translateY(1px).
-- Focus: 3px rose ring (`--focus-ring`) on everything. Never browser blue.
+- Focus: 3px rose ring (`--focus-ring`) on everything except checkboxes and radios. Never browser blue.
+- **Checkboxes and radios never get a ring, frame or box around them**, in any state (founder call
+  2026-12-15). Keyboard focus underlines the label instead. Use `.mt-check`.
+- **One-time-code boxes: the six slots are the only frame.** Never a border, ring or fill around the
+  group (founder call 2026-12-15). The active slot shows focus. Use `OtpSlots`.
 - Motion: 140–220ms `--ease-out`, fades plus 4–8px moves. The thread may draw in once on hero load. No bounces. Respect reduced motion.
 
 ## Voice
@@ -162,7 +166,7 @@ imagery). Pitch and guidelines: claude.ai/artifact/VKsrB9rmuxv2BN5rd3gGBH.
 - [ ] All corners rounded per the radius scale
 - [ ] Contrast ≥4.5:1 for body text (≥3:1 for large text), including text over hero decoration
 - [ ] Maroon only for brand + actions; errors/destructive use `--danger*`; product section titles ink
-- [ ] Focus ring visible on every interactive element
+- [ ] Focus ring visible on every interactive element (checkboxes and radios: underlined label, no ring)
 - [ ] Official logo files used, untouched
 - [ ] Visit is called what the customer calls it (appointment / session / booking)
 - [ ] Dashboard: no text under 12px (charts 11px), no bordered cards, one band, one mascot per

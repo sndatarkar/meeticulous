@@ -211,6 +211,26 @@ const clickLimiter = rateLimit({
   skip: skipWhenOpen,
 });
 
+// Blog comments and reactions — open to visitors without an account. A comment has two
+// steps for them (email me a code, then publish with it); each has its own hourly cap,
+// and wrong codes don't use up the publish one (otpStore limits those itself).
+const isPublishing = (req) => !!(req.user?.id || req.body?.otp);
+const perHourByIp = (name, max, message, opts = {}) => rateLimit({
+  store: makeRateLimitStore(name),
+  windowMs: 60 * 60 * 1000,
+  max,
+  standardHeaders: true,
+  legacyHeaders: false,
+  keyGenerator: ipKeyGenerator,
+  message: { message },
+  ...opts,
+  skip: (req) => skipWhenOpen() || !!opts.skip?.(req),
+});
+const blogCodeLimiter = perHourByIp('blog_code', 5, 'Too many codes requested. Please try again in an hour.', { skip: isPublishing });
+const blogCommentLimiter = perHourByIp('blog_comment', 5, 'You have posted a few comments already. Please try again in an hour.',
+  { skip: (req) => !isPublishing(req), skipFailedRequests: true });
+const blogReactionLimiter = perHourByIp('blog_reaction', 60, 'Too many reactions. Please try again later.');
+
 // Booking creation — public + fires email/WhatsApp notifications; cap per IP.
 const bookingLimiter = rateLimit({
   store: makeRateLimitStore('booking'),
@@ -522,6 +542,9 @@ module.exports = {
   slotsLimiter,
   searchLimiter,
   clickLimiter,
+  blogCodeLimiter,
+  blogCommentLimiter,
+  blogReactionLimiter,
   uploadLimiter,
   freeDownloadLimiter,
   freeDownloadIpLimiter,
