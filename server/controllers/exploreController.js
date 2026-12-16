@@ -12,6 +12,8 @@ const { OPEN_TYPES, TYPE_FILTERS, PRODUCT_KINDS } = require('../lib/exploreTypes
 const { chooseType, PEOPLE } = require('../lib/exploreChoose');
 const { loadCourses, loadProducts } = require('../services/exploreGoods');
 const { controlRows, loadHidden } = require('../services/searchControls');
+const { loadTrustInputs } = require('../services/exploreTrustInputs');
+const { trustOf } = require('../lib/exploreTrust');
 
 // Read-through cache TTL for the public catalog (matches host/service pages).
 const EXPLORE_CACHE_MS = 120 * 1000;
@@ -24,7 +26,7 @@ const CATALOG_CAP = 2000;
 // memory per request. Replaces the per-query `explore:v3:` keys, so pagination,
 // filters and every query share a single DB read per 120s. Bump the version
 // whenever toEntry's shape changes, so stored entries are never misread.
-const CACHE_PREFIX = 'explore:v7:';
+const CACHE_PREFIX = 'explore:v8:';
 
 const MODES = ['online', 'offline'];
 const PRICES = ['free', 'under-1000', '1000-plus'];
@@ -87,8 +89,9 @@ function logSearchEvent(req, { q, filters, page, results }) {
 function baseQuery() {
   return supabaseAdmin
     .from('services')
-    .select(`id, host_id, slug, title, description, short_description, meeting_mode, price, currency, category, thumbnail_url, rating, total_reviews,
-             profiles!inner(name, username, profile_image, is_verified, is_banned, location, primary_category, created_at, role, is_indexable),
+    .select(`id, host_id, slug, title, description, short_description, long_description, created_at, meeting_mode, price, currency, category, thumbnail_url, rating, total_reviews,
+             profiles!inner(name, username, profile_image, is_verified, is_banned, location, primary_category, created_at, role, is_indexable,
+               bio, social_links, linkedin_verified_at, business_email_verified_at),
              service_scores(effective_score, score_components)`)
     .eq('is_active', true)
     .eq('profiles.role', 'host')
@@ -102,7 +105,7 @@ function baseQuery() {
 // (service_categories.name) so guests can search "Chartered Accountant" or
 // "1:1 Session" rather than slugs. Reads precomputed service_scores.effective_score
 // (quality × penalties, baked at compute time); request time never scores.
-function toEntry(row, profLabel, svcLabel, pins) {
+function toEntry(row, profLabel, svcLabel, pins, facts) {
   const host = row.profiles || {};
   const prof = host.primary_category || '';
   const svc  = row.category || '';
@@ -123,6 +126,18 @@ function toEntry(row, profLabel, svcLabel, pins) {
     loc: norm(host.location),
     city: cityOf(host.location),
     pins: pins.get(row.id) || [], // checked against the clock on every search
+    // Points only: the bio, links and verification dates behind them stay here.
+    trust: trustOf({
+      listing: {
+        title: row.title, description: row.long_description || row.description || row.short_description,
+        cover: row.thumbnail_url, category: svc, createdAt: row.created_at,
+      },
+      host: {
+        photo: host.profile_image, bio: host.bio, social: host.social_links,
+        verified: Boolean(host.linkedin_verified_at || host.business_email_verified_at),
+      },
+      facts: facts.get(`service:${row.id}`),
+    }),
   };
 }
 
@@ -131,13 +146,14 @@ const bustCatalog = () => responseCache.bust(CACHE_PREFIX);
 
 // One DB read (+ four tiny lookups) builds the whole searchable catalog.
 async function buildCatalog() {
-  const [svcRes, profRes, catRes, hidden, pinRes] = await Promise.all([
+  const [svcRes, profRes, catRes, hidden, pinRes, facts] = await Promise.all([
     baseQuery().limit(CATALOG_CAP),
     supabaseAdmin.from('categories').select('slug, label'),
     supabaseAdmin.from('service_categories').select('primary_category, slug, name'),
     loadHidden(),
     supabaseAdmin.from('search_pins').select('query, service_id, position, starts_at, ends_at')
       .gt('ends_at', new Date().toISOString()),
+    loadTrustInputs(),
   ]);
   if (svcRes.error) throw svcRes.error; // thrown → not cached; outer catch returns 500
   const pins = new Map();
@@ -154,7 +170,7 @@ async function buildCatalog() {
   }
   return (svcRes.data || [])
     .filter((row) => !hidden.has(`service:${row.id}`) && !hidden.has(`host:${row.host_id}`))
-    .map((row) => toEntry(row, profLabel, svcLabel, pins));
+    .map((row) => toEntry(row, profLabel, svcLabel, pins, facts));
 }
 
 // One cached list per type. Hosts are read from the services list.
