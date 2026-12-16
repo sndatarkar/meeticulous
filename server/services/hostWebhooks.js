@@ -21,6 +21,7 @@ const planService = require('./planService');
 const { isFeatureEnabled } = require('./featureFlags');
 const NotificationEngine = require('./notificationEngine');
 const { inAppNotify } = require('../utils/inAppNotify');
+const { adminAlert } = require('../utils/adminAlert');
 
 const EVENTS = ['booking.confirmed', 'booking.rescheduled', 'booking.cancelled'];
 const RETRY_MINUTES = [5, 15, 60, 240, 1120]; // after failure 1..5; failure 6 is final
@@ -29,6 +30,7 @@ const LEASE_MS = 2 * 60 * 1000;
 const DEFAULT_TZ = 'Asia/Kolkata';
 const PAUSE_AFTER_MS = 3 * 24 * 60 * 60 * 1000; // no success for 3 days
 const KEEP_DELIVERIES_MS = 30 * 24 * 60 * 60 * 1000;
+const EXPIRE_PENDING_MS = 48 * 60 * 60 * 1000; // a row left pending this long (flag was off) is not sent
 
 const minutesFromNow = (m) => new Date(Date.now() + m * 60000).toISOString();
 
@@ -175,7 +177,7 @@ async function notifyPaused(w, pausedAt) {
     inAppNotify({
       userId: w.host_id, role: 'host', type: 'HOST_WEBHOOK_PAUSED',
       title: 'Webhook paused',
-      body: `${host || 'Your webhook address'} has not accepted bookings for 3 days, so we stopped sending. Fix it and resume.`,
+      body: `${host || 'Your webhook address'} has not accepted our booking updates for 3 days, so we stopped sending. Bookings made while it is paused will not be sent later. Fix it and resume.`,
       link: '/dashboard/settings/integrations', data: { webhookId: w.id },
       dedupeKey: `host_webhook_paused:${w.id}:${pausedAt}`, // the pause time: a resume then a second pause still gets a notice
     });
@@ -199,8 +201,12 @@ async function pauseIfStale(webhookId) {
       .eq('id', w.id).eq('status', 'active').eq('failing_since', w.failing_since).select('id');
     if (pauseErr) throw pauseErr;
     if (!won || !won.length) return; // another caller paused it, or a success cleared the clock
+    // Keep the reason a row already failed for; webhook_paused only where there is none.
+    const { error: reasonErr } = await supabaseAdmin.from('host_webhook_deliveries')
+      .update({ last_error: 'webhook_paused' }).eq('webhook_id', w.id).eq('status', 'pending').is('last_error', null);
+    if (reasonErr) console.error('[hostWebhooks] update failed:', reasonErr.code || 'error');
     const { error: failErr } = await supabaseAdmin.from('host_webhook_deliveries')
-      .update({ status: 'failed', last_error: 'webhook_paused' }).eq('webhook_id', w.id).eq('status', 'pending');
+      .update({ status: 'failed' }).eq('webhook_id', w.id).eq('status', 'pending');
     if (failErr) console.error('[hostWebhooks] update failed:', failErr.code || 'error');
     await notifyPaused(w, pausedAt);
   } catch (e) {
@@ -219,6 +225,15 @@ async function attemptDelivery(deliveryId) {
     // a sender that read the row just after another one claimed it.
     if (row.attempts > 0 && new Date(row.next_attempt_at) > new Date()) return 'skipped';
 
+    // Left pending while the switch was off: a booking from weeks ago must not reach the host now.
+    // Not the host's fault, so nothing is recorded against the webhook.
+    if (row.created_at && Date.now() - new Date(row.created_at).getTime() > EXPIRE_PENDING_MS) {
+      const { error } = await supabaseAdmin.from('host_webhook_deliveries')
+        .update({ status: 'failed', last_error: 'expired' }).eq('id', row.id).eq('status', 'pending');
+      if (error) console.error('[hostWebhooks] update failed:', error.code || 'error');
+      return 'skipped';
+    }
+
     // Six attempts is the ceiling even if a result update was lost after the sixth.
     if (row.attempts >= MAX_ATTEMPTS) {
       const { error } = await supabaseAdmin.from('host_webhook_deliveries').update({ status: 'failed' }).eq('id', row.id).eq('status', 'pending');
@@ -232,7 +247,7 @@ async function attemptDelivery(deliveryId) {
     if (hook.status !== 'active') {
       // Paused (an event queued just as it was paused): fail the row so it stops filling the batch.
       const { error } = await supabaseAdmin.from('host_webhook_deliveries')
-        .update({ status: 'failed', last_error: 'webhook_paused' }).eq('id', row.id).eq('status', 'pending');
+        .update({ status: 'failed', ...(row.last_error ? {} : { last_error: 'webhook_paused' }) }).eq('id', row.id).eq('status', 'pending');
       if (error) console.error('[hostWebhooks] update failed:', error.code || 'error');
       return 'skipped';
     }
@@ -277,6 +292,18 @@ async function attemptDelivery(deliveryId) {
       last_status_code: res.statusCode ?? null,
       last_error: res.error || 'network', // the code only: never the URL, secret or payload
     }).eq('id', row.id).eq('status', 'pending').eq('attempts', attempt)); // an in-flight failure must not undo a pause
+    if (res.error === 'secret_unavailable') {
+      // Our fault, not the host's: no failing clock, no pause. Tell an admin, once per webhook per day.
+      try {
+        await adminAlert({
+          subject: 'A host webhook secret cannot be read',
+          lines: [`Webhook: ${hook.id}`, 'Its signing secret did not decrypt, so nothing is being sent. Check GOOGLE_TOKEN_KEY on the server.'],
+          key: `host_webhook_secret:${hook.id}:${nowIso.slice(0, 10)}`,
+          category: 'bookings',
+        });
+      } catch (e) { console.error('[hostWebhooks] alert failed:', e.code || 'error'); }
+      return final ? 'failed' : 'retry';
+    }
     logErr(await supabaseAdmin.from('host_webhooks').update({ failing_since: nowIso, updated_at: nowIso })
       .eq('id', hook.id).is('failing_since', null));
     await pauseIfStale(hook.id);

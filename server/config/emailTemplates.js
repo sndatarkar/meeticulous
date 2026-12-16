@@ -392,8 +392,8 @@ const TEMPLATES = [
     email_reason: 'You received this email because a webhook on your Meeticulous account was paused.',
     html_content:
       design({ family: 'transactional', status: 'pending', label: 'Action required' }) +
-      hero('We paused your webhook, {{first_name}}.', '{{#webhook_host}}{{webhook_host}}{{/webhook_host}}{{^webhook_host}}Your webhook address{{/webhook_host}} has not been accepting bookings for 3 days, so we stopped sending to it.') +
-      D.EmailNotice({ title: 'Your bookings are not affected', body: 'Guests can still book and pay as usual. Only the messages to your address have stopped.' }) +
+      hero('We paused your webhook, {{first_name}}.', '{{#webhook_host}}{{webhook_host}}{{/webhook_host}}{{^webhook_host}}Your webhook address{{/webhook_host}} has not accepted our booking updates for 3 days, so we stopped sending to it.') +
+      D.EmailNotice({ title: 'Your bookings are not affected', body: 'Guests can still book and pay as usual. Only the messages to your address have stopped, and bookings made while it is paused will not be sent later.' }) +
       '<!--cta-->' +
       D.EmailParagraph('Fix the address, then turn the webhook back on in Settings, under Integrations.', { muted: true, size: 13 }),
     cta_label: 'Open settings', cta_url: '{{dashboard_url}}/settings/integrations',
