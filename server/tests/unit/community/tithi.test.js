@@ -6,9 +6,11 @@
 // test opts the model IN by setting mockAiConfigured and the text it should return.
 let mockAiConfigured = false;
 let mockAiResponse = '';
+let mockAiCalls = 0;
+process.env.AI_EXTRAS_ENABLED = 'true'; // these features are off by default (lib/aiExtras.js)
 jest.mock('../../../services/ai/anthropicClient', () => ({
   isConfigured: () => mockAiConfigured,
-  getClient: () => ({ messages: { create: async () => ({ content: [{ type: 'text', text: mockAiResponse }] }) } }),
+  getClient: () => ({ messages: { create: async () => { mockAiCalls += 1; return { content: [{ type: 'text', text: mockAiResponse }] }; } } }),
   MODELS: { generate: 'haiku', listing: 'sonnet' },
 }));
 jest.mock('../../../lib/botBudget', () => ({ tryConsume: async () => ({ allowed: true }) }));
@@ -48,6 +50,58 @@ beforeEach(() => {
   isFeatureEnabled.mockResolvedValue(true);
   mockAiConfigured = false;
   mockAiResponse = '';
+  mockAiCalls = 0;
+  tithi._resetNoteMemory();
+});
+
+// The poll re-offers every PR merged in the last 24h on each 5-minute tick. On 2026-12-16
+// that was ~1,300 Sonnet calls for ~10 posts, and it emptied the Anthropic credits.
+describe('the 5-minute poll does not pay twice for the same PR', () => {
+  beforeEach(() => {
+    mockAiConfigured = true;
+    store.getPostBySlug.mockResolvedValue(null);
+    store.getSpaceByKey.mockResolvedValue({ id: 'space-1' });
+    store.insertPost.mockResolvedValue({ id: 'post-1' });
+  });
+  afterEach(() => { jest.restoreAllMocks(); });
+
+  test('already posted -> duplicate with no model call', async () => {
+    mockAiResponse = 'Headline\n\nBody.';
+    store.getPostBySlug.mockResolvedValue({ id: 'existing' });
+    expect(await tithi.publishReleaseNote({ pr: PR, release: '2026-11' })).toEqual({ skipped: 'duplicate' });
+    expect(mockAiCalls).toBe(0);
+  });
+
+  test('judged not live -> asked once, then remembered', async () => {
+    mockAiResponse = '[[SKIP]]';
+    for (let i = 0; i < 3; i += 1) {
+      expect(await tithi.publishReleaseNote({ pr: PR, release: '2026-11' })).toEqual({ skipped: 'not_live' });
+    }
+    expect(mockAiCalls).toBe(1);
+  });
+
+  test('editing the PR (e.g. adding a Community line) asks again', async () => {
+    mockAiResponse = '[[SKIP]]';
+    await tithi.publishReleaseNote({ pr: PR, release: '2026-11' });
+    const res = await tithi.publishReleaseNote({ pr: PR_B, release: '2026-11' });
+    expect(res.posted).toBe(true);
+    expect(mockAiCalls).toBe(2);
+  });
+
+  test('a failed write waits an hour before it is retried', async () => {
+    jest.spyOn(console, 'warn').mockImplementation(() => {});
+    const t0 = Date.now();
+    const clock = jest.spyOn(Date, 'now').mockReturnValue(t0);
+    mockAiResponse = ''; // empty reply -> no safe copy
+    expect((await tithi.publishReleaseNote({ pr: PR, release: '2026-11' })).needsReview).toBe(true);
+    expect(await tithi.publishReleaseNote({ pr: PR, release: '2026-11' })).toEqual({ skipped: 'retry_later' });
+    expect(mockAiCalls).toBe(1);
+
+    clock.mockReturnValue(t0 + 60 * 60 * 1000 + 1);
+    mockAiResponse = 'Headline\n\nBody.';
+    expect((await tithi.publishReleaseNote({ pr: PR, release: '2026-11' })).posted).toBe(true);
+    expect(mockAiCalls).toBe(2);
+  });
 });
 
 describe('[[SKIP]] — model declines a not-live change instead of posting the hedge', () => {

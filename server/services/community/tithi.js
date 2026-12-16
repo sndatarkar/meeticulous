@@ -21,6 +21,7 @@
 
 const anthropicClient = require('../ai/anthropicClient');
 const botBudget = require('../../lib/botBudget');
+const { aiExtrasEnabled } = require('../../lib/aiExtras');
 const { isFeatureEnabled } = require('../featureFlags');
 const store = require('./store');
 const botService = require('../botService');
@@ -247,12 +248,26 @@ async function writeReleaseNote(pr, kind, month, brief = null) {
 const slugify = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 50) || 'release';
 const prSlug = (pr, kind) => `${slugify(cleanTitle(pr.title) || kind)}-pr-${pr.number}`;
 
+// The poll re-offers every PR merged in the last 24h on each 5-minute tick, so a PR that
+// produced no post must be remembered or it costs a Sonnet call per tick. Keyed on the PR
+// text: editing the PR (adding a `Community:` line) asks again straight away.
+// ponytail: in-memory, so a restart costs one extra call per PR; needs a DB row if we
+// ever run two instances.
+const NOTE_RETRY_MS = 60 * 60 * 1000; // a failed write (API error, budget, empty reply)
+const noteMemory = new Map(); // pr.number -> { text, skipped, until }
+const prText = (pr) => `${pr.title || ''}\n${pr.body || ''}`;
+const rememberNote = (pr, skipped, until) => noteMemory.set(pr.number, { text: prText(pr), skipped, until });
+function recallNote(pr) {
+  const m = noteMemory.get(pr.number);
+  return m && m.text === prText(pr) && Date.now() < m.until ? m.skipped : null;
+}
+
 /**
  * publishReleaseNote({ pr, release, approveFirst }) — the event entry point.
  *   pr: { number, title, body }   release: 'release/2026-11' | '2026-11'
  *   approveFirst: true -> return the draft for the approval queue instead of posting.
  * Returns one of:
- *   { skipped: 'flag_off' | 'no_identity' | 'author_skip' | 'not_announce' | 'not_live' | 'unavailable' | 'no_space' | 'duplicate' }
+ *   { skipped: 'flag_off' | 'no_identity' | 'author_skip' | 'not_announce' | 'not_live' | 'retry_later' | 'unavailable' | 'no_space' | 'duplicate' }
  *   { needsReview: true, kind, pr }   — announce-worthy but no safe copy; worker emails, never posts
  *   { draft: true, kind, headline, body }                       (approveFirst)
  *   { posted: true, postId, slug, kind, headline }              (published)
@@ -267,14 +282,34 @@ async function publishReleaseNote({ pr, release, approveFirst = false } = {}) {
   const gate = announceDecision(pr);
   if (!gate.announce) return { skipped: gate.reason };
 
+  // Both checks come BEFORE any model call: they are what keeps the poll free.
+  const remembered = recallNote(pr);
+  if (remembered) return { skipped: remembered };
+  if (!approveFirst) {
+    try {
+      // kind only reaches the slug when the title is empty; the post-write check below
+      // still covers that case and a webhook/poll race.
+      if (await store.getPostBySlug(prSlug(pr, kindFromPrefix(pr.title) || 'upgrade'))) return { skipped: 'duplicate' };
+    } catch (e) {
+      if (e.code === 'COMMUNITY_UNAVAILABLE') return { skipped: 'unavailable' };
+      throw e;
+    }
+  }
+
   const month = releaseLabel(release);
   const kind = await classifyPr(pr);
   const note = await writeReleaseNote(pr, kind, month, gate.brief);
   // Model judged the change isn't live yet (flagged-off / groundwork / partial) — nothing
   // to announce. Skip silently; do NOT email for review (it isn't review-worthy).
-  if (note === MODEL_SKIP) return { skipped: 'not_live' };
+  if (note === MODEL_SKIP) {
+    rememberNote(pr, 'not_live', Infinity);
+    return { skipped: 'not_live' };
+  }
   // No brief + no model = no safe copy. Never post a raw dev title; email for review.
-  if (!note) return { needsReview: true, kind, pr: { number: pr.number, title: pr.title } };
+  if (!note) {
+    rememberNote(pr, 'retry_later', Date.now() + NOTE_RETRY_MS);
+    return { needsReview: true, kind, pr: { number: pr.number, title: pr.title } };
+  }
   const { headline, body } = note;
 
   if (approveFirst) return { draft: true, kind, headline, body };
@@ -584,7 +619,9 @@ async function replyToMention({ item, comment = null } = {}) {
 
     // Cheap Haiku triage first: an out-of-scope ask goes straight to the team, no Sonnet
     // spend. Triage unavailable (no key / budget) -> null -> askBot decides on its own.
-    const cls = await replyGate.classify(question);
+    // AI extras off -> no model at all: hand the mention straight to the team.
+    const aiOff = !aiExtrasEnabled();
+    const cls = aiOff ? null : await replyGate.classify(question);
     const outOfScope = !!cls && cls.route === 'out_of_scope';
     const route = cls && ['comparison', 'feature'].includes(cls.route) ? cls.route : 'support';
 
@@ -592,7 +629,8 @@ async function replyToMention({ item, comment = null } = {}) {
     const audience = author ? (author.is_host ? 'host' : 'guest') : null;
     const res = outOfScope
       ? { escalate: true, escalateReason: 'out_of_scope' }
-      : await botService.askBot({ question, audience, channel: 'community' });
+      : aiOff ? { escalate: true, escalateReason: 'community' }
+        : await botService.askBot({ question, audience, channel: 'community' });
 
     let body;
     if (res.escalate) body = outOfScope ? OUT_OF_SCOPE_HANDOFF : COMMUNITY_HANDOFF;
@@ -631,6 +669,7 @@ module.exports = {
   classifyPr, kindFromPrefix, writeReleaseNote, briefNote,
   parseCommunityBlock, announceDecision, truncateWords,
   releaseLabel, cleanTitle, prSlug, publishReleaseNote, publishDeploymentNote,
+  _resetNoteMemory: () => noteMemory.clear(), // test-only
   replyToPost, replyToComment, replyToMention, escalateToTeam, personalizeLinks,
   _tithiUserId: tithiUserId,
 };
