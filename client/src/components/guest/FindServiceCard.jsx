@@ -1,11 +1,13 @@
 /**
- * ServiceCard.jsx — grid card for a single SERVICE (not a profile).
+ * ServiceCard.jsx — grid card for a single service, course or product (hosts: explore/HostCard).
  *
  * Props:
  *   service — flat card from GET /api/explore .services[]:
  *     { id, slug, title, description, price, currency, coverImage, hostName,
  *       hostUsername, hostAvatar, avgRating, reviewCount,
  *       url }
+ *     Courses add lessonCount and comparePrice; products add kindLabel.
+ *   type    — 'services' (default) | 'courses' | 'products'
  *   rank    — 1-based position in the current result set (for click analytics).
  *
  * Explore-only. HostProfile has its OWN local ServiceCard (defined inline there),
@@ -16,13 +18,14 @@ import { Link } from 'react-router-dom';
 import { Star, BadgeCheck, ArrowRight } from 'lucide-react';
 import { logExploreClick } from '../../services/api';
 import { HostAvatar } from '../common/HostAvatar';
+import { TYPES } from '../../config/exploreTypes';
 
-export default function ServiceCard({ service, rank, preview = false }) {
+export default function ServiceCard({ service, type = 'services', rank, preview = false }) {
   const {
     id, slug, title = '', description = '', price, currency = 'INR', coverImage,
     hostName = 'Host', hostUsername = '#', hostAvatar,
     avgRating, reviewCount = 0,
-    url, categoryLabel, category,
+    url, categoryLabel, category, lessonCount, comparePrice, kindLabel,
   } = service || {};
 
   const [failedCover, setFailedCover] = useState(null);
@@ -30,10 +33,14 @@ export default function ServiceCard({ service, rank, preview = false }) {
   const isFree    = !(price > 0);
   const priceText = isFree ? 'Free' : Number(price).toLocaleString('en-IN');
   // Slugs drop the colon of "1:1 …" ("11-mentorship").
-  const categoryText = categoryLabel || category?.replace(/^11[-_]/, '1:1 ').replace(/[-_]/g, ' ');
+  const categoryText = {
+    services: categoryLabel || category?.replace(/^11[-_]/, '1:1 ').replace(/[-_]/g, ' '),
+    courses: lessonCount > 0 ? `${lessonCount} lesson${lessonCount === 1 ? '' : 's'}` : '',
+    products: kindLabel,
+  }[type];
 
   const Card = preview ? 'article' : Link;
-  const linkProps = preview ? {} : { to, onClick: () => logExploreClick({ serviceId: id, rank }) };
+  const linkProps = preview ? {} : { to, onClick: type === 'services' ? () => logExploreClick({ serviceId: id, rank }) : undefined };
 
   return (
     <Card
@@ -51,11 +58,17 @@ export default function ServiceCard({ service, rank, preview = false }) {
 
         <div className="absolute inset-x-[var(--space-4)] top-[var(--space-4)] flex flex-wrap items-start justify-between gap-[var(--space-2)]">
           <span className="rounded-full bg-[var(--bg-surface)] px-[var(--space-4)] py-[var(--space-2)] text-[length:var(--text-body-s)] font-semibold [box-shadow:var(--shadow-sm)]">
-            {!isFree && <span className="sr-only">{`Price in ${currency} per session:`}</span>}
+            {!isFree && <span className="sr-only">{`Price in ${currency}${type === 'services' ? ' per session' : ''}:`}</span>}
             <span className="inline-flex items-baseline gap-[var(--space-1)] whitespace-nowrap tabular-nums">
               {!isFree && currency === 'INR' && <span aria-hidden="true">₹</span>}
               <span className={!isFree && currency === 'INR' ? '-translate-y-[var(--stroke-hairline)]' : undefined}>{priceText}</span>
             </span>
+            {comparePrice > 0 && (
+              <>
+                <span className="sr-only"> was </span>
+                <s className="ml-[var(--space-2)] font-normal tabular-nums text-[var(--fg-2)]">{`₹${comparePrice.toLocaleString('en-IN')}`}</s>
+              </>
+            )}
           </span>
           {reviewCount > 0 && (
             <span className="inline-flex items-center gap-[var(--space-2)] rounded-full bg-[var(--bg-surface)] px-[var(--space-4)] py-[var(--space-2)] text-[length:var(--text-body-s)] font-semibold [box-shadow:var(--shadow-sm)]">
@@ -93,7 +106,7 @@ export default function ServiceCard({ service, rank, preview = false }) {
             className="group/book inline-flex h-[var(--space-9)] shrink-0 items-center rounded-full bg-[var(--action-primary)] px-[var(--space-4)] text-[length:var(--text-body-s)] font-semibold text-[var(--fg-on-brand)] transition-colors hover:bg-[var(--action-primary-hover)]">
             <span className="grid grid-cols-[0fr] transition-[grid-template-columns] duration-[var(--dur-slow)] ease-[var(--ease-out)] group-hover/book:grid-cols-[1fr] group-focus-visible:grid-cols-[1fr]">
               <span className="min-w-0 overflow-hidden whitespace-nowrap">
-                <span className="pr-[var(--space-3)]">Schedule it</span>
+                <span className="pr-[var(--space-3)]">{TYPES[type].action}</span>
               </span>
             </span>
             <ArrowRight size={16} aria-hidden="true" className="shrink-0" />

@@ -6,7 +6,7 @@ import { getExploreSuggestions } from '../../../services/api';
 
 vi.mock('../../../services/api', () => ({ getExploreSuggestions: vi.fn() }));
 
-const EMPTY = { q: '', category: '', service: '', city: '', mode: '', price: '', page: 1 };
+const EMPTY = { q: '', category: '', service: '', city: '', mode: '', price: '', kind: '', page: 1 };
 const FACETS = { professions: [{ slug: 'advocate', label: 'Advocate' }], cities: ['Nagpur', 'Pune'] };
 const HOST = { type: 'host', title: 'Asha Rao', subtitle: 'Yoga teacher, Nagpur', url: '/asha' };
 const SERVICE = { type: 'service', title: 'Yoga at home', subtitle: 'Service by Asha Rao', url: '/asha/yoga' };
@@ -39,6 +39,24 @@ describe('<ExploreSearch>', () => {
     unmount();
     setup({ type: 'services' });
     for (const name of ['Profession', 'City', 'Where', 'Price']) expect(screen.getByLabelText(name)).toBeTruthy();
+  });
+
+  it('each page offers only its own filters', () => {
+    const labels = () => screen.getAllByRole('combobox').slice(1).map(select => select.labels[0].textContent);
+    const { unmount } = setup({ type: 'products', facets: { ...FACETS, kinds: [{ value: 'pdf', label: 'PDF' }] } });
+    expect(labels()).toEqual(['Profession', 'Type', 'Price']);
+    expect(within(screen.getByLabelText('Type')).getAllByRole('option').map(o => o.textContent)).toEqual(['Any type', 'PDF']);
+    unmount();
+    const courses = setup({ type: 'courses' });
+    expect(labels()).toEqual(['Profession', 'Price']);
+    courses.unmount();
+    setup({ type: 'hosts' });
+    expect(labels()).toEqual(['Profession', 'City', 'Where']);
+  });
+
+  it('names a product type that has no listings right now', () => {
+    setup({ type: 'products', facets: FACETS, filters: { ...EMPTY, kind: 'prompt_pack' } });
+    expect(screen.getByLabelText('Type').selectedOptions[0].textContent).toBe('Prompt Pack');
   });
 
   it('asks for suggestions 250ms after typing stops, from 2 characters', async () => {

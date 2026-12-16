@@ -1097,7 +1097,16 @@ function App() {
 
           {/* Explore hub: start page, then one results page per type (config/exploreTypes.js). */}
           <Route path="/explore" element={<Explore />} />
-          <Route path="/explore/services" element={<ExploreResults />} />
+          <Route path="/explore/services" element={<ExploreResults type="services" />} />
+          <Route path="/explore/hosts" element={<ExploreResults type="hosts" />} />
+          <Route path="/explore/courses" element={<ExploreResults type="courses" />} />
+          <Route path="/explore/products" element={<ExploreResults type="products" />} />
+          <Route path="/hosts" element={<ToExplore type="hosts" />} />
+          <Route path="/host" element={<ToExplore type="hosts" />} />
+          <Route path="/courses" element={<ToExplore type="courses" />} />
+          <Route path="/course" element={<ToExplore type="courses" />} />
+          <Route path="/products" element={<ToExplore type="products" />} />
+          <Route path="/product" element={<ToExplore type="products" />} />
           <Route path="/find" element={<ToExplore />} />
           <Route path="/search" element={<ToExplore />} />
 

@@ -316,6 +316,9 @@ Products and Courses pass today. Memberships does not (2 hosts).
 A page, its tab, short links and sitemap entry ship in the same PR. No "coming soon" tabs and no feature
 flags: undoing a page means reverting its PR.
 
+**Stage 2 update, 2026-12-16:** the founder opened Hosts with all 8 hosts, knowing that four look like team or second
+accounts and that hiding them would leave 4, below the mark. Any host can be hidden in the search console.
+
 **Before stage 2 ships, the founder needs to:**
 1. Unpublish the ₹1 payment-test course, product and membership tier.
 2. Check listings that look like placeholders: one course title, and one product published twice.
@@ -368,3 +371,8 @@ how often guests switch tabs straight after a search. Often means the page choic
 | Stage order, and the opening mark of 6 items from 3 hosts | Proposed |
 | Paid goods hidden until the host can sell | Proposed |
 | Two per host in the first 8 when browsing | Proposed |
+| Hosts opens in stage 2 with all 8 hosts | Founder, 2026-12-16 |
+| Tab counts show real matches only; a fallback counts 0 | Stage 2 plan |
+| A tie goes to Services only when it is one of the tied pages, else to the first tied tab | Stage 2 plan |
+| A type word needs an exact match on its page | Stage 2 plan |
+| City stays in the address on Courses and Products, with no effect there | Stage 2 plan |

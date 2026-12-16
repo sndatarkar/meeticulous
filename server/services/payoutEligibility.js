@@ -72,6 +72,16 @@ async function isPayoutEligible(hostId) {
   return { eligible: reasons.length === 0, accountId, activation, reasons };
 }
 
+// The selling rule itself, shared by the checkout check and the Explore lists so the
+// two can never disagree. See sellerReadiness.
+function missingToSell(kyc, host) {
+  const missing = [];
+  if (kyc?.status !== 'approved' || !kyc?.pan_number) missing.push('pan');
+  const gstin = host?.billing_details?.gstin;
+  if ((host?.host_entity_type === 'company_firm_llp' || gstin) && !isValidGstin(gstin)) missing.push('gstin');
+  return missing;
+}
+
 /**
  * Can this host SELL paid products, courses or memberships? (founder 2026-12-11)
  * Needs an approved KYC (same 'approved' as payouts) carrying a PAN, plus a valid
@@ -88,15 +98,29 @@ async function sellerReadiness(hostId) {
     supabaseAdmin.from('profiles').select('host_entity_type, billing_details').eq('id', hostId).maybeSingle(),
   ]);
   if (kycRes.error || profileRes.error) return { ready: false, missing: [] };
-  const kyc = kycRes.data; const host = profileRes.data;
-  const missing = [];
-  if (kyc?.status !== 'approved' || !kyc?.pan_number) missing.push('pan');
-  const gstin = host?.billing_details?.gstin;
-  if ((host?.host_entity_type === 'company_firm_llp' || gstin) && !isValidGstin(gstin)) missing.push('gstin');
+  const missing = missingToSell(kycRes.data, profileRes.data);
   return { ready: missing.length === 0, missing };
+}
+
+/**
+ * The same question for many hosts, in two queries. Fails closed like the single
+ * check: if either read fails, nobody is ready.
+ * @returns {Promise<Set<string>>} ids of the hosts who can sell
+ */
+async function readySellers(hostIds) {
+  const ids = [...new Set((hostIds || []).filter(Boolean))];
+  if (!ids.length) return new Set();
+  const [kycRes, profileRes] = await Promise.all([
+    supabaseAdmin.from('kyc_submissions').select('user_id, status, pan_number').in('user_id', ids),
+    supabaseAdmin.from('profiles').select('id, host_entity_type, billing_details').in('id', ids),
+  ]);
+  if (kycRes.error || profileRes.error) return new Set();
+  const kycOf = new Map((kycRes.data || []).map((row) => [row.user_id, row]));
+  // A host whose profile did not come back is not ready: the GST rule cannot be checked.
+  return new Set((profileRes.data || []).filter((host) => !missingToSell(kycOf.get(host.id), host).length).map((host) => host.id));
 }
 
 // Guest-safe refusal for a checkout on a host who cannot sell yet.
 const NOT_ACCEPTING_PAYMENTS = "This creator isn't accepting payments yet.";
 
-module.exports = { isPayoutEligible, getPayoutAccount, sellerReadiness, NOT_ACCEPTING_PAYMENTS, ACTIVATED };
+module.exports = { isPayoutEligible, getPayoutAccount, sellerReadiness, readySellers, NOT_ACCEPTING_PAYMENTS, ACTIVATED };
