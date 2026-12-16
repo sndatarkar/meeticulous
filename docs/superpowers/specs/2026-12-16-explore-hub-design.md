@@ -1,6 +1,6 @@
 # Explore hub: one search box, the right page, its own filters
 
-**Status:** Flow approved by the founder in the mockup, 2026-12-16. This document awaits approval.
+**Status:** APPROVED by the founder, 2026-12-16. Stage 1 plan: `docs/superpowers/plans/2026-12-16-explore-hub-stage-1.md`
 **Date:** 2026-12-16
 **Base read:** `release/2026-12` at `8673bb31`
 **Mockup:** https://claude.ai/artifact/D2SDRRqaV9fbJZ2m7NuGTJ (private to the founder, sample listings)
