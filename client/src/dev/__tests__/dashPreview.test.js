@@ -53,5 +53,10 @@ describe('dashPreview', () => {
     expect((await api.patch('/host-webhooks/wh-2', { status: 'active' })).data.webhook).toMatchObject({ id: 'wh-2', status: 'active' });
     await expect(api.post('/host-webhooks', { url: 'http://x.com', events: ['booking.confirmed'] }))
       .rejects.toMatchObject({ response: { status: 400, data: { message: 'Use a link that starts with https://' } } });
+    // The card reloads its list after a delete, so writes have to last until a page reload.
+    await api.delete('/host-webhooks/wh-2');
+    const { data: list } = await api.get('/host-webhooks');
+    expect(list.webhooks.map((w) => w.id)).not.toContain('wh-2');
+    expect(list.webhooks.map((w) => w.id)).toContain(data.webhook.id);
   });
 });

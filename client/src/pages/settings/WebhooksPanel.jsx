@@ -21,7 +21,10 @@ const DELIVERY_TONE = { Delivered: 'success', Retrying: 'warning', Sending: 'neu
 const RECENT = 5;
 
 // Update the screen first, then move focus: the target may only exist after the update.
-const thenFocus = (update, ref) => { flushSync(update); ref.current?.focus(); };
+// `allowed` is worked out before the update. A tap moves focus always; a finished request only
+// when focusIsFree, because the host may be typing in another form by then.
+const thenFocus = (update, ref, allowed = true) => { flushSync(update); if (allowed) ref.current?.focus(); };
+const focusIsFree = (area) => document.activeElement === document.body || !!area?.contains(document.activeElement);
 
 /* Why something went wrong, next to where it happened. The colour comes with an icon and words. */
 const Problem = ({ id, children }) => (
@@ -33,6 +36,7 @@ const Problem = ({ id, children }) => (
 /* ── Add / edit ────────────────────────────────────────────────────────── */
 function WebhookForm({ webhook, focusFirst, onSubmit, onCancel, children }) {
   const id = useId();
+  const formRef = useRef(null);
   const urlRef = useRef(null);
   const eventsRef = useRef(null);
   const saveRef = useRef(null);
@@ -65,12 +69,12 @@ function WebhookForm({ webhook, focusFirst, onSubmit, onCancel, children }) {
       const message = errorMessage(err, 'We could not save this. Please try again.');
       const aboutUrl = err?.response?.status === 400;
       thenFocus(() => { setSaving(false); setErrors(aboutUrl ? { url: message } : { form: message }); },
-        aboutUrl ? urlRef : saveRef);
+        aboutUrl ? urlRef : saveRef, focusIsFree(formRef.current));
     }
   };
 
   return (
-    <form onSubmit={submit} noValidate className="flex flex-col gap-4" aria-label={webhook ? 'Edit webhook' : 'Add a webhook'}>
+    <form ref={formRef} onSubmit={submit} noValidate className="flex flex-col gap-4" aria-label={webhook ? 'Edit webhook' : 'Add a webhook'}>
       <div>
         <Label htmlFor={`${id}-url`}>Webhook URL</Label>
         <FieldStyle.Provider value="filled">
@@ -112,9 +116,9 @@ function WebhookForm({ webhook, focusFirst, onSubmit, onCancel, children }) {
 }
 
 /* ── The signing secret, shown once ────────────────────────────────────── */
-function SecretOnce({ value, onDone }) {
+function SecretOnce({ value, mayFocus, onDone }) {
   const titleRef = useRef(null);
-  useEffect(() => { titleRef.current?.focus(); }, [value]);
+  useEffect(() => { if (mayFocus()) titleRef.current?.focus(); }, [value]); // eslint-disable-line react-hooks/exhaustive-deps
   const copy = async () => {
     try { await navigator.clipboard.writeText(value); toast.success('Signing secret copied'); }
     catch { toast.error('Could not copy. Select the text and copy it.'); }
@@ -134,7 +138,8 @@ function SecretOnce({ value, onDone }) {
 }
 
 /* ── One saved webhook ─────────────────────────────────────────────────── */
-function WebhookRow({ webhook, deleteOnly, secret, onSecret, onChange, onDeleted }) {
+function WebhookRow({ webhook, deleteOnly, secret, onSecret, onChange, onGone }) {
+  const rowRef = useRef(null);
   const titleId = useId();
   const titleRef = useRef(null);
   const editRef = useRef(null);
@@ -153,13 +158,24 @@ function WebhookRow({ webhook, deleteOnly, secret, onSecret, onChange, onDeleted
     if (!busy && document.activeElement === document.body) ranFrom.current?.focus();
   }, [busy]);
 
+  // The confirm sheet sits outside the row, so the button that started the request counts too.
+  const mayFocus = () => focusIsFree(rowRef.current) || document.activeElement === ranFrom.current;
+
+  // Deleted in another tab. A toast, because the row (and its note) is about to go.
+  const alreadyGone = (err) => {
+    if (err?.response?.status !== 404) return false;
+    toast.error('This webhook was already deleted.');
+    onGone(mayFocus());
+    return true;
+  };
+
   const run = async (name, request, fallback) => {
     ranFrom.current = document.activeElement;
     setBusy(name);
     setNote(null);
     let ok = true;
     try { await request(); }
-    catch (err) { ok = false; setNote({ ok, text: errorMessage(err, fallback) }); }
+    catch (err) { ok = false; if (!alreadyGone(err)) setNote({ ok, text: errorMessage(err, fallback) }); }
     setBusy(null);
     return ok;
   };
@@ -171,23 +187,25 @@ function WebhookRow({ webhook, deleteOnly, secret, onSecret, onChange, onDeleted
 
   const resume = () => run('resume', async () => {
     const { data } = await updateHostWebhook(webhook.id, { status: 'active' });
-    thenFocus(() => { onChange(data.webhook); setNote({ ok: true, text: 'Resumed. New bookings will be sent.' }); }, titleRef);
+    thenFocus(() => { onChange(data.webhook); setNote({ ok: true, text: 'Resumed. New bookings will be sent.' }); }, titleRef, mayFocus());
   }, 'We could not resume this. Please try again.');
 
   const save = async (fields) => {
-    const { data } = await updateHostWebhook(webhook.id, fields);
-    thenFocus(() => { onChange(data.webhook); setNote(null); setEditing(false); }, editRef);
+    let data;
+    try { ({ data } = await updateHostWebhook(webhook.id, fields)); }
+    catch (err) { if (alreadyGone(err)) return; throw err; }
+    thenFocus(() => { onChange(data.webhook); setNote(null); setEditing(false); }, editRef, mayFocus());
     toast.success('Webhook saved');
   };
 
   // Both confirm sheets: a success moves focus itself, a failure goes back to the button that asked.
-  const closeSheet = (ok, ref) => (ok ? setAsking(null) : thenFocus(() => setAsking(null), ref));
+  const closeSheet = (ok, ref) => (ok ? setAsking(null) : thenFocus(() => setAsking(null), ref, mayFocus()));
 
   const remove = async () => {
     const ok = await run('delete', async () => {
       try { await deleteHostWebhook(webhook.id); }
       catch (err) { if (err?.response?.status !== 404) throw err; } // already gone: same outcome
-      onDeleted();
+      onGone(mayFocus());
     }, 'We could not delete this. Please try again.');
     closeSheet(ok, deleteRef);
   };
@@ -201,7 +219,7 @@ function WebhookRow({ webhook, deleteOnly, secret, onSecret, onChange, onDeleted
   };
 
   return (
-    <li className="py-4 first:pt-0 last:pb-0">
+    <li ref={rowRef} className="py-4 first:pt-0 last:pb-0">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <h3 ref={titleRef} id={titleId} tabIndex={-1} title={webhook.url} className="mb-0 truncate font-sans text-[14px] font-semibold text-ink outline-none lg:text-[15px]">
@@ -251,7 +269,7 @@ function WebhookRow({ webhook, deleteOnly, secret, onSecret, onChange, onDeleted
         )}
       </div>
 
-      {secret && <SecretOnce value={secret} onDone={() => thenFocus(() => onSecret(null), titleRef)} />}
+      {secret && <SecretOnce value={secret} mayFocus={mayFocus} onDone={() => thenFocus(() => onSecret(null), titleRef)} />}
 
       <ConfirmSheet open={asking === 'delete'} danger title="Delete this webhook?" message={`We will stop sending your bookings to ${host}. You can add it again later.`}
         confirmLabel="Delete" busy={busy === 'delete'} onConfirm={remove} onClose={() => thenFocus(() => setAsking(null), deleteRef)} />
@@ -296,21 +314,41 @@ export default function WebhooksPanel() {
   const addRef = useRef(null);
   const [data, setData] = useState(undefined); // undefined = loading, null = failed
   const [adding, setAdding] = useState(false);
-  const [secret, setSecret] = useState(null); // { id, value }
+  const [secrets, setSecrets] = useState({}); // webhook id → its new secret, until "Done"
+  const changes = useRef(0); // how often the list changed here
+  const shown = useRef(false); // a list is on screen
 
-  const load = useCallback(() => getHostWebhooks()
-    .then(({ data: d }) => setData(d))
-    .catch(() => setData((now) => now || null)), []); // a failed refresh keeps what is on screen
+  const load = useCallback(() => {
+    const before = changes.current;
+    return getHostWebhooks()
+      .then(({ data: d }) => {
+        // Something was saved or deleted while this read was on its way: it may be out of date, so ask again.
+        if (changes.current !== before) return load();
+        shown.current = true;
+        return setData(d);
+      })
+      .catch(() => {
+        if (shown.current) toast.error('We could not refresh your webhooks.'); // keep the list
+        else setData(null);
+      });
+  }, []);
   useEffect(() => { load(); }, [load]);
   useRegisterRefresh(load);
 
-  const setHooks = (change) => setData((d) => ({ ...d, webhooks: change(d.webhooks) }));
+  const setHooks = (change) => { changes.current += 1; setData((d) => ({ ...d, webhooks: change(d.webhooks) })); };
+  const replace = (next) => (list) => list.map((x) => (x.id === next.id ? next : x));
+  const setSecret = (id, value) => setSecrets((all) => ({ ...all, [id]: value }));
   const create = async (fields) => {
     const { data: d } = await createHostWebhook(fields);
-    setHooks((list) => [...list, d.webhook]);
-    setSecret({ id: d.webhook.id, value: d.secret });
+    // A refresh during the save may have brought it already.
+    setHooks((list) => (list.some((x) => x.id === d.webhook.id) ? replace(d.webhook)(list) : [...list, d.webhook]));
+    setSecret(d.webhook.id, d.secret);
     setAdding(false);
     toast.success('Webhook saved');
+  };
+  const drop = (id, mayFocus) => {
+    thenFocus(() => { setHooks((list) => list.filter((x) => x.id !== id)); setSecret(id, null); }, headRef, mayFocus);
+    load(); // its deliveries went with it, so Recent has to be read again
   };
 
   const { limit, webhooks = [], deliveries = [] } = data || {};
@@ -345,10 +383,10 @@ export default function WebhooksPanel() {
         {webhooks.length > 0 && (
           <ul aria-label="Your webhooks" className={cn('mb-0 list-none divide-x-0 divide-y divide-solid divide-neutral-200 p-0', locked && 'mt-5')}>
             {webhooks.map((w) => (
-              <WebhookRow key={w.id} webhook={w} deleteOnly={locked} secret={secret?.id === w.id ? secret.value : null}
-                onSecret={(value) => setSecret(value && { id: w.id, value })}
-                onChange={(next) => setHooks((list) => list.map((x) => (x.id === next.id ? next : x)))}
-                onDeleted={() => thenFocus(() => setHooks((list) => list.filter((x) => x.id !== w.id)), headRef)} />
+              <WebhookRow key={w.id} webhook={w} deleteOnly={locked} secret={secrets[w.id]}
+                onSecret={(value) => setSecret(w.id, value)}
+                onChange={(next) => setHooks(replace(next))}
+                onGone={(mayFocus) => drop(w.id, mayFocus)} />
             ))}
           </ul>
         )}
