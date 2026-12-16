@@ -1,4 +1,5 @@
 const mockCreate = jest.fn();
+process.env.AI_EXTRAS_ENABLED = 'true'; // these features are off by default (lib/aiExtras.js)
 jest.mock('../../services/ai/anthropicClient', () => ({
   MODELS: { generate: 'haiku' },
   getClient: jest.fn(() => ({ messages: { create: mockCreate } })),

@@ -6,6 +6,7 @@
 
 const anthropicClient = require('../ai/anthropicClient');
 const botBudget = require('../../lib/botBudget');
+const { aiExtrasEnabled } = require('../../lib/aiExtras');
 
 // The ONLY pills the bot may ever emit. LLM output is intersected with these keys
 // (minus 'read', which is built dynamically from the cited source), so the model
@@ -43,6 +44,7 @@ function rulePills({ question, source, escalate, cited_sources } = {}) {
 // any error. Keys are intersected with the whitelist so garbage can't leak through.
 async function llmPills({ question, answer } = {}) {
   try {
+    if (!aiExtrasEnabled()) return [];
     const client = anthropicClient.getClient();
     if (!client) return [];
     const budget = await botBudget.tryConsume();

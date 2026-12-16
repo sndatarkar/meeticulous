@@ -7,6 +7,7 @@
 let mockAiConfigured = false;
 let mockAiResponse = '';
 let mockAiCalls = 0;
+process.env.AI_EXTRAS_ENABLED = 'true'; // these features are off by default (lib/aiExtras.js)
 jest.mock('../../../services/ai/anthropicClient', () => ({
   isConfigured: () => mockAiConfigured,
   getClient: () => ({ messages: { create: async () => { mockAiCalls += 1; return { content: [{ type: 'text', text: mockAiResponse }] }; } } }),
