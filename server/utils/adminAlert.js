@@ -44,10 +44,11 @@ const escapeHtml = (s) =>
  * @param {string}   [opts.link]     Optional review URL rendered as a branded CTA button.
  * @param {string}   [opts.category] Optional email_category for header pill + accent
  *                                   theme (e.g. 'Payment Receipt', 'Security Alert').
+ * @param {number}   [opts.cooldownMs] Throttle window for this key; defaults to 15 minutes.
  * @param {string}   [opts.to]       Recipient(s), comma-separated; defaults to ADMIN_ALERT_EMAIL.
  * @returns {Promise<{sent:boolean, reason?:string}>}
  */
-async function adminAlert({ subject, lines = [], key, link, category = '', to: toList } = {}) {
+async function adminAlert({ subject, lines = [], key, link, category = '', to: toList, cooldownMs = COOLDOWN_MS } = {}) {
   const to = recipients(toList);
   if (!to.length) return { sent: false, reason: 'no_recipient' };
   if (!subject) return { sent: false, reason: 'no_subject' };
@@ -55,7 +56,7 @@ async function adminAlert({ subject, lines = [], key, link, category = '', to: t
   const throttleKey = key || subject;
   const now = Date.now();
   const prev = lastSentAt.get(throttleKey);
-  if (prev && now - prev < COOLDOWN_MS) return { sent: false, reason: 'throttled' };
+  if (prev && now - prev < cooldownMs) return { sent: false, reason: 'throttled' };
   lastSentAt.set(throttleKey, now);
 
   // Render through the SAME branded shell the customer/host emails use
