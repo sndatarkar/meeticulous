@@ -83,6 +83,7 @@ test('a failed load offers a retry', async () => {
 test('detail explains the score and lists the history', async () => {
   api.adminGetSearchListing.mockResolvedValue({ data: {
     listing: LISTINGS[1],
+    trust: { points: 12.5, max: 25, live: false, items: [{ label: 'Guest reviews', points: 3.6, max: 6 }] },
     score: {
       quality: 30, effective: 18, computed_at: '2026-12-16T00:00:00Z', penalties: [{ label: 'Host inactive for 45 days', factor: 0.6 }],
       groups: [{ label: 'Bookings', points: 10, max: 25, items: [
@@ -100,13 +101,14 @@ test('detail explains the score and lists the history', async () => {
   expect(await screen.findByText(/30 of 100 points, × 0.6 \(host inactive for 45 days\) = 18.0/)).toBeInTheDocument();
   expect(api.adminGetSearchListing).toHaveBeenCalledWith('b');
   expect(screen.getByText('Not measured')).toBeInTheDocument();
+  expect(screen.getByText(/12.5 of 25 points. The new ranking is off/)).toBeInTheDocument();
   expect(screen.getByText('Hidden from search: Team test')).toBeInTheDocument();
 });
 
 test('try a search explains each place', async () => {
-  api.adminTrySearch.mockResolvedValue({ data: { match: 'partial', total: 2, results: [
+  api.adminTrySearch.mockResolvedValue({ data: { ranker: 'old', live: 'old', corrected: 'trainer', match: 'partial', total: 2, results: [
     { place: 1, id: 'a', title: 'Resume review', hostName: 'Asha', hits: [], matchStrength: 0, score: 26, total: 0, pinned: true },
-    { place: 2, id: 'b', title: 'Payment test', hostName: 'Asha', hits: [{ word: 'trainer', field: 'labels' }], matchStrength: 1.3, score: 26, total: 33.8, pinned: false },
+    { place: 2, otherPlace: 5, id: 'b', title: 'Payment test', hostName: 'Asha', hits: [{ word: 'trainer', field: 'labels' }], matchStrength: 1.3, score: 26, total: 33.8, pinned: false },
   ] } });
   show(<SearchTry />);
   fireEvent.change(screen.getByLabelText('Search words'), { target: { value: 'trainer' } });
@@ -115,6 +117,11 @@ test('try a search explains each place', async () => {
   expect(screen.getByText('1.30 × 26.0 = 33.8')).toBeInTheDocument();
   expect(screen.getByText(/No listing matched every word/)).toBeInTheDocument();
   expect(api.adminTrySearch).toHaveBeenCalledWith({ q: 'trainer', city: '', mode: '', price: '' });
+  expect(screen.getByText('(3 up here)')).toBeInTheDocument();
+  expect(screen.getByText(/Searched for “trainer”/)).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Old ranking (live now)' })).toHaveAttribute('aria-pressed', 'true');
+  fireEvent.click(screen.getByRole('button', { name: 'New ranking' }));
+  await waitFor(() => expect(api.adminTrySearch).toHaveBeenLastCalledWith({ q: 'trainer', city: '', mode: '', price: '', ranker: 'new' }));
 });
 
 test('pins and hidden items can be undone after a confirm', async () => {

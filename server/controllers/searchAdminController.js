@@ -17,8 +17,11 @@ const { safeError } = require('../utils/httpError');
 const { audit } = require('../services/auditService');
 const { explain, pinKey } = require('../lib/exploreSearch');
 const { resolve } = require('../lib/exploreResolve');
+const { everythingIn } = require('../lib/exploreRank');
+const { trustItems, MAX_TRUST } = require('../lib/exploreTrust');
+const { loadCourses, loadProducts } = require('../services/exploreGoods');
 const { breakdown } = require('../lib/scoreBreakdown');
-const { buildCatalog, bustCatalog, controlRows } = require('./exploreController');
+const { buildCatalog, bustCatalog, liveRanker, controlRows } = require('./exploreController');
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const DAY = 864e5;
@@ -72,17 +75,18 @@ async function loadControls() {
   return { hiddenRows: hidden, hidden: new Map(hidden.map((r) => [`${r.item_type}:${r.item_id}`, r])), pins: controlRows(pinRes) };
 }
 
-const browsePlaces = (catalog) => new Map(explain(catalog).rows.map((r, i) => [r.card.id, i + 1]));
+const browsePlaces = (catalog, ranker) => new Map(explain(catalog, { ranker }).rows.map((r, i) => [r.card.id, i + 1]));
 
 // GET /admin/search/listings
 const listListings = async (req, res) => {
   try {
-    const [rows, controls, catalog] = await Promise.all([
+    const [rows, controls, catalog, ranker] = await Promise.all([
       supabaseAdmin.from('services').select(SERVICE_COLUMNS).eq('is_active', true).limit(LIST_CAP).then(must),
       loadControls(),
       buildCatalog(),
+      liveRanker(),
     ]);
-    const ctx = { ...controls, places: browsePlaces(catalog) };
+    const ctx = { ...controls, places: browsePlaces(catalog, ranker) };
     const listings = (rows || []).map((r) => toListing(r, ctx))
       .sort((a, b) => (a.place || Infinity) - (b.place || Infinity) || (b.score || 0) - (a.score || 0));
     res.json({ listings });
@@ -96,42 +100,61 @@ const getListing = async (req, res) => {
     if (!UUID.test(id)) return bad(res, 'Invalid listing');
     const row = must(await supabaseAdmin.from('services').select(SERVICE_COLUMNS).eq('id', id).maybeSingle());
     if (!row) return res.status(404).json({ message: 'Listing not found' });
-    const [controls, catalog, history] = await Promise.all([
+    const [controls, catalog, ranker, history] = await Promise.all([
       loadControls(),
       buildCatalog(),
+      liveRanker(),
       supabaseAdmin.from('admin_audit_logs').select('id, action, admin_email, after, created_at')
         .like('action', 'search.%').in('resource_id', [id, row.host_id])
         .order('created_at', { ascending: false }).limit(20).then(must),
     ]);
     const score = (Array.isArray(row.service_scores) ? row.service_scores[0] : row.service_scores) || null;
+    const trust = catalog.find((e) => e.card.id === id)?.trust || null;
     res.json({
-      listing: toListing(row, { ...controls, places: browsePlaces(catalog) }),
+      listing: toListing(row, { ...controls, places: browsePlaces(catalog, ranker) }),
       score: score && {
         quality: Number(score.quality_score) || 0,
         effective: Number(score.effective_score) || 0,
         computed_at: score.computed_at,
         ...breakdown(score.score_components),
       },
+      // Points in the new ranking. Null when guests cannot find the listing at all.
+      trust: trust && { points: trust.points, max: MAX_TRUST, live: ranker === 'v2', items: trustItems(trust) },
       history: history || [],
     });
   } catch (error) { safeError(res, error); }
 };
 
-// GET /admin/search/try?q=&city=&mode=&price= — the order a guest would get, explained.
-// Never logged as a guest search.
+// One search in one ranking, with words like "free" read as filters exactly as for a guest.
+function orderFor(ranker, lists, options) {
+  const catalog = lists.services;
+  const everything = everythingIn(lists);
+  const { controls: { category, service, price, q } } =
+    resolve(lists, { ...options, type: 'services', ranker }, ['services']);
+  return { ...explain(catalog, { ...options, q, category, service, price, ranker, everything }), price, category };
+}
+
+// GET /admin/search/try?q=&city=&mode=&price=&ranker=old|new — the order a guest would
+// get, explained, next to the place each listing has in the other ranking. Without
+// `ranker`: the one guests get now. Never logged as a guest search.
 const trySearch = async (req, res) => {
   try {
     const text = (v, max) => String(v || '').trim().slice(0, max);
-    const q = text(req.query.q, 80);
-    const options = { q, city: text(req.query.city, 60), mode: text(req.query.mode, 10), price: text(req.query.price, 12) };
-    // Words like "free" become filters here exactly as they do for a guest.
-    const catalog = await buildCatalog();
-    const { controls: { category, service, price, q: words } } = resolve({ services: catalog }, { ...options, type: 'services' }, ['services']);
-    const { rows, parsed, applied, match } = explain(catalog, { ...options, q: words, category, service, price });
+    const options = { q: text(req.query.q, 80), city: text(req.query.city, 60), mode: text(req.query.mode, 10), price: text(req.query.price, 12) };
+    const [services, courses, products, live] = await Promise.all([
+      buildCatalog(), loadCourses().catch(() => []), loadProducts().catch(() => []), liveRanker(),
+    ]);
+    const lists = { services, courses, products };
+    const shown = { old: '', new: 'v2' }[req.query.ranker] ?? live;
+    const other = shown ? '' : 'v2';
+    const found = orderFor(shown, lists, options);
+    const places = new Map(orderFor(other, lists, options).rows.map((r, i) => [r.card.id, i + 1]));
     res.json({
-      match, parsed, applied: { ...applied, price: price || '', category: category || '' }, total: rows.length,
-      results: rows.slice(0, 24).map((r, i) => ({
-        place: i + 1,
+      ranker: shown ? 'new' : 'old', live: live ? 'new' : 'old',
+      match: found.match, corrected: found.corrected, parsed: found.parsed,
+      applied: { ...found.applied, price: found.price || '', category: found.category || '' }, total: found.rows.length,
+      results: found.rows.slice(0, 24).map((r, i) => ({
+        place: i + 1, otherPlace: places.get(r.card.id) || null,
         id: r.card.id, title: r.card.title, hostName: r.card.hostName, url: r.card.url,
         hits: r.hits, matchStrength: r.mult, score: r.eff, total: r.final, pinned: r.pinned,
       })),

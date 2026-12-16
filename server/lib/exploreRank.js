@@ -63,6 +63,19 @@ function indexOf(catalog) {
   return index;
 }
 
+// Every list as one, for the index above. The same lists give back the same array, so the
+// index is built once per catalogue load, not per search.
+const merged = new WeakMap();
+function everythingIn(lists) {
+  const parts = Object.values(lists).filter(Boolean);
+  if (parts.length < 2) return parts[0] || [];
+  const known = merged.get(parts[0]);
+  if (known && known.parts.length === parts.length && known.parts.every((p, i) => p === parts[i])) return known.all;
+  const all = parts.flat();
+  merged.set(parts[0], { parts, all });
+  return all;
+}
+
 // Letters added, dropped, changed or swapped between two words. Stops past `max`.
 function distance(a, b, max) {
   if (Math.abs(a.length - b.length) > max) return max + 1;
@@ -225,4 +238,4 @@ function easeCrowding(rows) {
   return out;
 }
 
-module.exports = { rankByScore, prepareWords, easeCrowding, RELEVANCE_POINTS };
+module.exports = { everythingIn, rankByScore, prepareWords, easeCrowding, RELEVANCE_POINTS };

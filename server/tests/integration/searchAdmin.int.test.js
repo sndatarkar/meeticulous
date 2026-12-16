@@ -171,3 +171,21 @@ test('permissions: operations can manage, support cannot look, view-only cannot 
     expect((await request(app)[verb](`/admin/search/${path}`).send({})).status).toBe(403);
   }
 });
+
+test('try a search shows either ranking, and each place in the other one', async () => {
+  db.services[1].title = 'Payment test resume';
+  db.services[1].service_scores.effective_score = 90;
+  const old = (await request(app).get('/admin/search/try?q=resume+review')).body;
+  expect(old).toMatchObject({ ranker: 'old', live: 'old' });
+  const next = (await request(app).get('/admin/search/try?q=resume+review&ranker=new')).body;
+  expect(next.ranker).toBe('new');
+  expect(next.results[0]).toMatchObject({ title: 'Resume review', place: 1, otherPlace: 1 });
+  expect(next.results[0].total).toBeCloseTo(next.results[0].matchStrength * (75 + next.results[0].score));
+});
+
+test('one listing: the trust points of the new ranking add up', async () => {
+  const { body } = await request(app).get(`/admin/search/listings/${id(1)}`);
+  expect(body.trust).toMatchObject({ max: 25, live: false });
+  expect(body.trust.items.reduce((n, i) => n + i.points, 0)).toBeCloseTo(body.trust.points, 1);
+  expect((await request(app).get(`/admin/search/listings/${id(3)}`)).body.trust).toBeNull(); // not in search
+});

@@ -163,6 +163,12 @@ describe('<ExploreResults>', () => {
     expect(screen.queryByRole('button', { name: 'Clear search and filters' })).toBeNull();
   });
 
+  it('says which words were searched after a typing error', async () => {
+    getExploreServices.mockResolvedValue(reply([card('a')], { meta: { corrected: 'mock interview' } }));
+    open('/explore/services?q=mocinterview');
+    expect((await screen.findByRole('status')).textContent).toBe('Showing results for mock interview.');
+  });
+
   it('says when it shows online services because the city has none', async () => {
     getExploreServices.mockResolvedValue(reply([card('a')], {
       meta: { match: 'relaxed_location' }, filters: { applied: { city: 'Delhi', mode: '' } },

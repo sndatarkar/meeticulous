@@ -14,6 +14,8 @@ const { loadCourses, loadProducts } = require('../services/exploreGoods');
 const { controlRows, loadHidden } = require('../services/searchControls');
 const { loadTrustInputs } = require('../services/exploreTrustInputs');
 const { trustOf } = require('../lib/exploreTrust');
+const { everythingIn } = require('../lib/exploreRank');
+const { isFeatureEnabled } = require('../services/featureFlags');
 
 // Read-through cache TTL for the public catalog (matches host/service pages).
 const EXPLORE_CACHE_MS = 120 * 1000;
@@ -240,6 +242,9 @@ const paginate = (ranked, page, limit) => {
   return { total, totalPages, start, items: ranked.slice(start, start + limit) };
 };
 
+// Which ranking guests get. The flag ships OFF and fails closed: any doubt keeps the old one.
+const liveRanker = async () => ((await isFeatureEnabled('explore_ranker_v2')) ? 'v2' : '');
+
 // One response shape for the live and the rate-limited path, so both always
 // honour the same filters.
 function buildResponse(lists, controls) {
@@ -247,7 +252,7 @@ function buildResponse(lists, controls) {
   const answer = resolve(lists, controls, OPEN_TYPES);
   if (!answer) return null; // the one list this answer needs is missing
   const { type, found, counts, controls: used } = answer;
-  const { cards, parsed, applied, match } = found[type];
+  const { cards, parsed, applied, match, corrected } = found[type];
   const { total, totalPages, start, items } = paginate(cards, page, limit);
   return {
     start,
@@ -256,7 +261,7 @@ function buildResponse(lists, controls) {
       items,
       ...(type === 'services' ? { services: items } : {}), // the original name, for existing callers
       // `match` tells the client when results are a fallback (partial / relaxed).
-      meta: { page, limit, total, totalPages, hasMore: page < totalPages, match, counts },
+      meta: { page, limit, total, totalPages, hasMore: page < totalPages, match, counts, corrected },
       // `parsed`: what was understood from the typed words. `applied`: the city and
       // mode actually asked for, typed or chosen, even when results had to relax them.
       // price, category, service and kind include what was read from the words.
@@ -282,8 +287,8 @@ async function listServices(req, res) {
     // Read-through cache (120s, Redis L1, fail-open) of the whole catalog. The
     // query is parsed deterministically ("Mock Interview offline Nagpur" →
     // topic/city/mode) and matched in memory — see lib/exploreSearch.js.
-    const { lists, errors } = await loadLists();
-    const answer = buildResponse(lists, controls);
+    const [{ lists, errors }, ranker] = await Promise.all([loadLists(), liveRanker()]);
+    const answer = buildResponse(lists, { ...controls, ranker });
     if (!answer) throw errors[listOf(controls.type)] || errors.services || new Error('list missing');
     const { body, start } = answer;
 
@@ -318,8 +323,8 @@ async function serveStaleOrEmpty(req, res) {
   try {
     const controls = parseControls(req);
     if (controls.error) return res.status(400).json({ message: controls.error });
-    const lists = await peekLists();
-    const answer = buildResponse(lists, controls);
+    const [lists, ranker] = await Promise.all([peekLists(), liveRanker()]);
+    const answer = buildResponse(lists, { ...controls, ranker });
     if (answer) {
       const { body } = answer;
       if (Object.keys(lists).length === openLists().length) setPublicCache(res, 120);
@@ -346,11 +351,12 @@ async function getSuggestions(req, res) {
   const q = String(req.query.q || '').trim().slice(0, 80);
   if (q.length < 2) return res.json({ suggestions: [] });
   try {
-    const { lists, errors } = await loadLists();
+    const [{ lists, errors }, ranker] = await Promise.all([loadLists(), liveRanker()]);
+    const how = { ranker, everything: everythingIn(lists) };
     const suggestions = [
-      ...suggest(lists.services, q),
-      ...suggestGood(lists.courses, q, 'courses'),
-      ...suggestGood(lists.products, q, 'products'),
+      ...suggest(lists.services, q, how),
+      ...suggestGood(lists.courses, q, 'courses', how),
+      ...suggestGood(lists.products, q, 'products', how),
     ];
     if (!Object.keys(errors).length) setPublicCache(res, 120);
     return res.json({ suggestions });
@@ -444,5 +450,5 @@ module.exports = {
   listServices, serveStaleOrEmpty, getSuggestions, logClick,
   getFeatured, getCategories, getCollections, getSponsored,
   // For the admin search console: the same catalogue guests search, read fresh.
-  buildCatalog, bustCatalog, controlRows, loadHidden,
+  buildCatalog, bustCatalog, liveRanker, controlRows, loadHidden,
 };
