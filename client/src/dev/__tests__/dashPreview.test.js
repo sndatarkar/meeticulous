@@ -38,4 +38,20 @@ describe('dashPreview', () => {
     expect(wrote.preview).toBe(true);
     expect(JSON.parse(localStorage.getItem('user')).token).toBe('dash-preview');
   });
+
+  it('answers webhook writes like the server would', async () => {
+    vi.stubEnv('VITE_DASH_PREVIEW', '1');
+    vi.stubEnv('MODE', 'development');
+    const { installDashPreview } = await import('../dashPreview');
+    const api = axios.create({ baseURL: 'http://localhost:9/api' });
+    installDashPreview(api);
+
+    const { data } = await api.post('/host-webhooks', { url: 'https://hook.make.com/x', events: ['booking.confirmed'] });
+    expect(data.webhook).toMatchObject({ url: 'https://hook.make.com/x', events: ['booking.confirmed'], status: 'active' });
+    expect(data.secret).toMatch(/^whsec_/);
+    expect((await api.post(`/host-webhooks/${data.webhook.id}/test`)).data.ok).toBe(true);
+    expect((await api.patch('/host-webhooks/wh-2', { status: 'active' })).data.webhook).toMatchObject({ id: 'wh-2', status: 'active' });
+    await expect(api.post('/host-webhooks', { url: 'http://x.com', events: ['booking.confirmed'] }))
+      .rejects.toMatchObject({ response: { status: 400, data: { message: 'Use a link that starts with https://' } } });
+  });
 });
