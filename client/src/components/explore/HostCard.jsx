@@ -8,6 +8,7 @@
 import { Link } from 'react-router-dom';
 import { BadgeCheck, Star } from 'lucide-react';
 import { HostAvatar, HostCover } from '../common/HostAvatar';
+import { TYPES } from '../../config/exploreTypes';
 
 const OFFERS = [['serviceCount', 'Service'], ['courseCount', 'Course'], ['productCount', 'Product'], ['membershipCount', 'Membership']];
 
@@ -56,9 +57,8 @@ export default function HostCard({ host }) {
             <path transform="translate(-4.8 0) skewX(5)" className="xs-thread" pathLength="1"
               d="M-1000 63 L14 63 C30 62 55 56 62 44 C68 30 55 18 42 22 C25 27 18 50 22 68 C26 86 50 92 72 78 C90 66 110 58 122 46 C130 34 118 18 104 22 C88 27 80 50 84 68 C88 86 112 92 138 74 C150 66 164 63 190 63 L480 63" />
           </svg>
-          {/* A long name shortens; the loops always keep their room. */}
-          <span className="relative inline-flex h-[var(--space-9)] max-w-[calc(100%-var(--space-10))] items-center whitespace-pre rounded-full bg-[var(--action-primary)] px-[var(--space-4)] text-[length:var(--text-caption)] font-semibold text-[var(--fg-on-brand)] transition-colors duration-[var(--dur-fast)] group-hover:bg-[var(--action-primary-hover)]">
-            {'Visit '}<span className="min-w-0 truncate">{name}</span>{'’s Page'}
+          <span className="relative inline-flex h-[var(--space-9)] items-center rounded-full bg-[var(--action-primary)] px-[var(--space-6)] text-[length:var(--text-body-s)] font-semibold text-[var(--fg-on-brand)] transition-colors duration-[var(--dur-fast)] group-hover:bg-[var(--action-primary-hover)]">
+            {TYPES.hosts.action}
           </span>
         </div>
       </div>

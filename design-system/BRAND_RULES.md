@@ -67,9 +67,9 @@ Direction: **Loop & Slot**. A rounded calendar slot is the layout module, the ee
   | Product | Get It |
   | Membership | Subscribe It |
   | Course | Learn It |
-  | Host | Visit <display name>’s Page |
+  | Host | Visit Profile |
 
-  Set in `client/src/config/exploreTypes.js` (`action`); the host's is in `components/explore/HostCard.jsx`.
+  Set in `client/src/config/exploreTypes.js` (`action`).
   Checkout and detail pages keep their own buttons.
 
 ## Shape & space
