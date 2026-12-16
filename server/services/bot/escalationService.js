@@ -13,6 +13,7 @@
 const { supabaseAdmin } = require('../../config/supabase');
 const anthropicClient = require('../ai/anthropicClient');
 const botBudget = require('../../lib/botBudget');
+const { aiExtrasEnabled } = require('../../lib/aiExtras');
 const otpStore = require('../../utils/otpStore');
 const notify = require('../../utils/notify');
 const sendEmail = require('../../utils/sendEmail');
@@ -52,7 +53,7 @@ async function summarize(conversationId, question, preHistory) {
     const transcript = history.length
       ? history.map((m) => `${m.role}: ${m.content}`).join('\n')
       : `user: ${redactPii(question)}`;
-    if (!anthropicClient.isConfigured()) return firstLine();
+    if (!aiExtrasEnabled() || !anthropicClient.isConfigured()) return firstLine();
     const budget = await botBudget.tryConsume();
     if (!budget.allowed) return firstLine();
     const client = anthropicClient.getClient();

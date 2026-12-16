@@ -11,6 +11,7 @@ const { HARD_HI, HARD_MR, HARD_EN, MILD, PHRASES_DIRECTED, THREATS } = require('
 const { detectSelfHarm, CRISIS_MSG } = require('./selfHarm');
 const anthropicClient = require('../ai/anthropicClient');
 const botBudget = require('../../lib/botBudget');
+const { aiExtrasEnabled } = require('../../lib/aiExtras');
 const { supabaseAdmin } = require('../../config/supabase');
 const ipBlocklist = require('../../lib/ipBlocklist');
 const botStrikes = require('../../lib/botStrikes');
@@ -219,7 +220,7 @@ async function classifyAbuse(msg) {
 async function dynamicRoast(msg, lang) {
   const fallback = () => cannedRoast(lang, msg);
   try {
-    if (!anthropicClient.isConfigured()) return fallback();
+    if (!aiExtrasEnabled() || !anthropicClient.isConfigured()) return fallback();
     const budget = await botBudget.tryConsume();
     if (!budget.allowed) return fallback();
     const client = anthropicClient.getClient();

@@ -1,5 +1,6 @@
 'use strict';
 
+process.env.AI_EXTRAS_ENABLED = 'true'; // these features are off by default (lib/aiExtras.js)
 jest.mock('../../../services/community/tithi', () => ({
   publishReleaseNote: jest.fn(),
   replyToPost: jest.fn(),
