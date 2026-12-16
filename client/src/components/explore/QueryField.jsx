@@ -16,8 +16,8 @@ export default function QueryField({ search, label, labelHidden, placeholder, in
 
   const closeList = () => { setListOpen(false); setActive(-1); clear(); };
   const choose = row => { closeList(); if (row.type === 'search') submit(); else openSuggestion(row.url); };
-  // Any search, also from the button beside the box, ends the suggestions.
-  useEffect(() => { setListOpen(false); setActive(-1); }, [search.submits]);
+  // A search from the button beside the box, or a filter, ends the suggestions too.
+  useEffect(() => { setListOpen(false); setActive(-1); }, [search.settled]);
 
   const onKeyDown = event => {
     if (event.key === 'Escape' && showList) {

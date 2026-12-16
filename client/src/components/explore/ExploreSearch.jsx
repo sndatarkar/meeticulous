@@ -102,7 +102,7 @@ export default function ExploreSearch({ type, filters, facets, onSearch, onFilte
   const sheet = usePresence(open && phone);
   const [draft, setDraft] = useState(filters.q);
   const [message, setMessage] = useState('');
-  const [submits, setSubmits] = useState(0);
+  const [settled, setSettled] = useState(0); // goes up with every search or filter: suggestions are over
   // The start page's sheet: choosing a filter would leave for the results and close it, so
   // filters wait here until Search. Elsewhere they apply at once.
   const [staged, setStaged] = useState({});
@@ -113,10 +113,10 @@ export default function ExploreSearch({ type, filters, facets, onSearch, onFilte
   useEffect(() => { setDraft(filters.q); setMessage(''); }, [filters]);
 
   const close = () => { setOpen(false); setStaged({}); clear(); openerRef.current?.focus(); };
+  const endSuggestions = () => { clear(); setSettled(count => count + 1); };
   const submit = () => {
     const q = draft.trim();
-    clear();
-    setSubmits(count => count + 1);
+    endSuggestions();
     if (q.length === 1) { setMessage('Enter at least 2 characters to search.'); return; }
     setMessage('');
     const chosen = Object.values(staged).some(Boolean);
@@ -135,9 +135,12 @@ export default function ExploreSearch({ type, filters, facets, onSearch, onFilte
   };
 
   const search = {
-    draft, submit, submits, message, items, suggest, clear,
+    draft, submit, settled, message, items, suggest, clear,
     setDraft: value => { setDraft(value); setMessage(''); },
-    pick: (field, value) => applyFilter(field.key === 'category' ? { category: value, service: '' } : { [field.key]: value }),
+    pick: (field, value) => {
+      endSuggestions();
+      applyFilter(field.key === 'category' ? { category: value, service: '' } : { [field.key]: value });
+    },
     openSuggestion: url => { setOpen(false); navigate(url); },
   };
   const fields = filterFields(type || 'services', { ...filters, ...staged }, facets);

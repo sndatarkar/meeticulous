@@ -170,8 +170,7 @@ describe('<ExploreSearch>', () => {
 
   it('shows a city that is not in the list, and matches case-insensitively when it is', () => {
     const { unmount } = setup({ type: 'services', filters: { ...EMPTY, city: 'Delhi' } });
-    const city = screen.getByLabelText('City');
-    expect(within(city).getByRole('option', { name: 'Delhi' }).selected).toBe(true);
+    expect(valueOf('City')).toBe('Delhi');
     unmount();
     setup({ type: 'services', filters: { ...EMPTY, city: 'nagpur' } });
     expect(valueOf('City')).toBe('Nagpur');
