@@ -407,3 +407,40 @@ describe('setPassword', () => {
     expect(r.status).toHaveBeenCalledWith(400);
   });
 });
+
+describe('course email sign-in', () => {
+  const email = 'buyer@example.com';
+  const body = { purpose: 'course_email', email, otp: '123456' };
+  test('sends a login code only to the email, and never to a contact phone', async () => {
+    const r = res();
+    await sendOtp(req({ purpose: 'course_email', email }), r);
+    expect(otpStore.set).toHaveBeenCalledWith(email, '123456', 'login');
+    expect(require('../../utils/notify').sendOtpNotification).toHaveBeenCalledWith({ email, otp: '123456' });
+    expect(r.json).toHaveBeenCalledWith(expect.objectContaining({ channels: { email: true, whatsapp: false } }));
+  });
+  test('rejects a mixed phone and email challenge', async () => {
+    await sendOtp(req({ ...body, phone: '9876543210' }), res());
+    expect(otpStore.set).not.toHaveBeenCalled();
+  });
+  test('invalid codes never create a session', async () => {
+    otpStore.verify.mockResolvedValueOnce({ valid: false, reason: 'Invalid' });
+    await verifyOtpLogin(req(body), res());
+    expect(mintSessionForEmail).not.toHaveBeenCalled();
+  });
+  test('a verified guest signs into the challenged mailbox', async () => {
+    otpStore.verify.mockResolvedValueOnce({ valid: true });
+    queueFrom(chain({ data: { ...GUEST, email } }));
+    mintSessionForEmail.mockResolvedValue({ access_token: 'tok', refresh_token: 'ref', user: { id: GUEST.id } });
+    const r = res();
+    await verifyOtpLogin(req(body), r);
+    expect(otpStore.verify).toHaveBeenCalledWith(email, body.otp, 'login');
+    expect(mintSessionForEmail).toHaveBeenCalledWith(email);
+    expect(r.json).toHaveBeenCalledWith(expect.objectContaining({ token: 'tok' }));
+  });
+  test.each(['host', 'superadmin'])('does not sign in a %s', async role => {
+    otpStore.verify.mockResolvedValueOnce({ valid: true });
+    queueFrom(chain({ data: { ...GUEST, email, role } }));
+    await verifyOtpLogin(req(body), res());
+    expect(mintSessionForEmail).not.toHaveBeenCalled();
+  });
+});

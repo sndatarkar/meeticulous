@@ -5,6 +5,7 @@
 const mockCalls = [];
 let mockExisting = null;      // result of the select-by-subscription-id
 let mockInsertErr = null;     // error returned by insert
+let mockSubSeq = [];          // per-read results for the subscriptions table, before mockExisting
 jest.mock('../../../config/supabase', () => {
   const chain = (table, op) => {
     const q = {
@@ -13,7 +14,7 @@ jest.mock('../../../config/supabase', () => {
       insert: (row) => { q._row = row; q._op = 'insert'; return q; },
       eq: (k, v) => { q._f[k] = v; return q; },
       in: () => q,
-      maybeSingle: async () => ({ data: mockExisting, error: null }),
+      maybeSingle: async () => ({ data: table === 'community_membership_subscriptions' && mockSubSeq.length ? mockSubSeq.shift() : mockExisting, error: null }),
     };
     // insert() resolves (no .single here) via thenable
     q.then = (res, rej) => {
@@ -36,6 +37,7 @@ jest.mock('../../../services/community/membershipNotify', () => ({
 jest.mock('../../../services/razorpayConfig', () => ({ getClient: jest.fn() }));
 
 const billing = require('../../../services/membershipBillingService');
+const membershipNotify = require('../../../services/community/membershipNotify');
 
 const sub = (over) => ({
   id: 'sub_1', current_end: 1893456000,
@@ -43,7 +45,7 @@ const sub = (over) => ({
   ...over,
 });
 
-beforeEach(() => { mockCalls.length = 0; mockExisting = null; mockInsertErr = null; });
+beforeEach(() => { mockCalls.length = 0; mockExisting = null; mockInsertErr = null; mockSubSeq = []; membershipNotify.newMember.mockClear(); });
 
 describe('activateFromSubscription', () => {
   test('ignores a subscription without membership notes', async () => {
@@ -76,6 +78,17 @@ describe('activateFromSubscription', () => {
     expect(r.activated).toBe(true);
     const upd = mockCalls.find((c) => c.op === 'update');
     expect(upd.patch).toMatchObject({ status: 'active', razorpay_subscription_id: 'sub_1', tier_id: 't1' });
+    expect(membershipNotify.newMember).toHaveBeenCalledTimes(1);
+  });
+
+  // Razorpay sends 'activated' and 'charged' together; on 2026-12-16 (first live member)
+  // both found no row, so the host was told "New member joined" twice.
+  test('two webhooks at once: the one that loses the insert does not announce the member again', async () => {
+    mockSubSeq = [null, { id: 'row1' }]; // no row at first; by the conflict, the other webhook wrote it
+    mockInsertErr = { code: '23505', message: 'duplicate key' };
+    const r = await billing.activateFromSubscription({ rzpSub: sub() });
+    expect(r.activated).toBe(true);
+    expect(membershipNotify.newMember).not.toHaveBeenCalled();
   });
 });
 

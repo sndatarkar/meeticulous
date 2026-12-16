@@ -1,3 +1,4 @@
+import MobileActionBar from "../components/common/MobileActionBar";
 /**
  * ServiceDetail — public service page at /:username/:slug
  * Sections: Hero · scrolling sections (Overview, Deliverables, Host, FAQ, Important Notes, Reviews) · Sticky sidebar
@@ -18,20 +19,16 @@ import { resolveServiceSeo, serviceGraphJsonLd, serviceSummary, SITE_URL } from 
 import { serviceFaqs } from '../utils/serviceFaqs';
 import { SlotPulse } from '../components/loaders/MeeticulousLoader';
 import { prerendered } from '../services/prerenderData';
+import DetailHostCard from '../components/common/DetailHostCard';
+import DetailSectionNav from '../components/common/DetailSectionNav';
 import { wallClockToIso } from '../utils/slotDeepLink';
-import '../styles/service-detail-upgrade.css';
 import {
-  getInitials,
   MtClockIcon,
   MtMeetIcon,
   MtMapIcon,
-  MtLayersIcon,
   MtVerifiedIcon,
-  MtCheckIcon,
   MtArrowRightIcon,
-  SectionNavIcon,
   RatingPill,
-  CamcalCount,
 } from '../components/service/ServiceDetailLoopParts';
 
 const PROFILE_THEME_VARS = [
@@ -248,140 +245,6 @@ const DeliverablesTab = ({ included = [], excluded = [] }) => (
     </div>
   </div>
 );
-
-// Rich host card (service "Host" section). Real signals only — no invented
-// response-rate/structured facts. Styled in Loop & Slot warm cream tokens.
-const HostTab = ({ vendor, totalServices = 0, totalBookings = 0, rating = 0, onBook }) => {
-  const [bioExpanded, setBioExpanded] = useState(false);
-  const [bioCanExpand, setBioCanExpand] = useState(false);
-  const bioRef = useRef(null);
-
-  useLayoutEffect(() => {
-    const bio = vendor?.bio || '';
-    if (!bio) { setBioCanExpand(false); return; }
-    const measure = () => {
-      const el = bioRef.current;
-      if (!el) return;
-      if (el.scrollHeight > 0 && el.clientHeight > 0) {
-        if (!bioExpanded) setBioCanExpand(el.scrollHeight > el.clientHeight + 1);
-      } else {
-        setBioCanExpand(bio.length > 150);
-      }
-    };
-    measure();
-    window.addEventListener('resize', measure);
-    return () => window.removeEventListener('resize', measure);
-  }, [vendor?.bio, bioExpanded]);
-
-  if (!vendor?.name) return <p className="text-faint text-sm">No host info.</p>;
-
-  // Clean single primary role — avoids duplicated "profession · tagline" clutter.
-  const primaryRole = vendor.profession || vendor.tagline || '';
-  // Years hosting from the join date, when the vendor payload carries it.
-  const years = vendor.created_at
-    ? Math.max(1, Math.floor((Date.now() - new Date(vendor.created_at).getTime()) / (365.25 * 864e5)))
-    : null;
-  const hasSignals = totalBookings > 0 || totalServices > 0 || Boolean(years);
-
-  return (
-    <div className="sd-host-card">
-      <div className="sd-host-top">
-        {/* Left column: circular avatar + verified seal + mobile rating pill directly below avatar */}
-        <div className="sd-host-avatar-col">
-          <div className="sd-host-avatar-wrap">
-            <div className="sd-host-avatar">
-              {vendor.profile_image
-                ? <img src={vendor.profile_image} alt={[vendor.name, vendor.profession].filter(Boolean).join(', ')} />
-                : <span>{getInitials(vendor.name)}</span>}
-            </div>
-            {vendor.is_verified && (
-              <span className="sd-host-verified" aria-label="Verified host" title="Verified host">
-                <MtCheckIcon size={12} />
-              </span>
-            )}
-          </div>
-          {rating > 0 && (
-            <div className="sd-host-rating-mobile">
-              <RatingPill rating={rating} />
-            </div>
-          )}
-        </div>
-
-        <div className="sd-host-info">
-          <div className="sd-host-name-row">
-            <h3 className="sd-host-name">{vendor.name}</h3>
-            {rating > 0 && (
-              <span className="sd-host-rating-desktop">
-                <RatingPill rating={rating} />
-              </span>
-            )}
-          </div>
-
-          {primaryRole && <p className="sd-host-role">{primaryRole}</p>}
-
-          {/* Signal strip — real data only */}
-          {hasSignals && (
-            <div className="sd-host-signals">
-              <CamcalCount count={totalBookings} tone="dark" />
-              {totalServices > 0 && (
-                <span className="sd-signal-item">
-                  <MtLayersIcon size={15} tone="dark" />
-                  <span>{totalServices} {totalServices === 1 ? 'service' : 'services'}</span>
-                </span>
-              )}
-              {years && (
-                <span className="sd-signal-item">
-                  <MtClockIcon size={15} tone="dark" />
-                  <span>{years} {years === 1 ? 'yr hosting' : 'yrs hosting'}</span>
-                </span>
-              )}
-            </div>
-          )}
-        </div>
-      </div>
-
-      {(vendor.bio || onBook || vendor.username) && (
-        <div className="sd-host-bottom">
-          {vendor.bio && (
-            <div className="sd-host-bio-col">
-              <p ref={bioRef} className={`sd-host-bio ${bioExpanded ? '' : 'is-clamped'}`}>
-                {vendor.bio}
-              </p>
-              {(bioCanExpand || bioExpanded) && (
-                <button
-                  type="button"
-                  className="sd-bio-toggle"
-                  aria-expanded={bioExpanded}
-                  onClick={() => setBioExpanded((e) => !e)}
-                >
-                  {bioExpanded ? 'Hide' : 'Read more'}
-                </button>
-              )}
-            </div>
-          )}
-
-          {/* Actions — desktop: stacked 172px col beside bio; mobile: side-by-side 2-col row */}
-          {(onBook || vendor.username) && (
-            <div className={`sd-host-actions${vendor.bio ? '' : ' sd-host-actions--no-bio'}`}>
-              {onBook && (
-                <button type="button" onClick={onBook} className="sd-host-btn-primary">
-                  <span>Book now</span>
-                  <MtArrowRightIcon size={14} />
-                </button>
-              )}
-              {vendor.username && (
-                <Link to={`/${vendor.username}`} className="sd-host-btn-outline">
-                  <span>Visit profile</span>
-                  <MtArrowRightIcon size={14} />
-                </Link>
-              )}
-            </div>
-          )}
-        </div>
-      )}
-    </div>
-  );
-};
 
 // ─── More from this host — the host's other active services (audit G-3) ────────
 // Real rows from the service payload (moreServices); internal links to each page.
@@ -1019,8 +882,6 @@ export default function ServiceDetail() {
   useMinimalFooter(!loading && (!!error || !data));
   useServiceChrome(loading || (!error && !!data));
   const [activeSection, setActiveSection] = useState('');
-  const sectionNavRef = useRef(null);
-  const sectionLinkRefs = useRef({});
   const scrollspyPauseUntilRef = useRef(0);
   const mobileBookingRef = useRef(null);
   const [mobileBookingInView, setMobileBookingInView] = useState(false);
@@ -1113,15 +974,6 @@ export default function ServiceDetail() {
     PROFILE_THEME_VARS.forEach((prop) => root.style.removeProperty(prop));
   }, []);
 
-  // Keep the active section pill centered horizontally inside the sticky nav.
-  useEffect(() => {
-    const nav = sectionNavRef.current;
-    const link = activeSection ? sectionLinkRefs.current[activeSection] : null;
-    if (!nav || !link || typeof nav.scrollTo !== 'function') return;
-    const targetLeft = link.offsetLeft - (nav.clientWidth - link.offsetWidth) / 2;
-    nav.scrollTo({ left: Math.max(0, targetLeft), behavior: motionOK ? 'smooth' : 'auto' });
-  }, [activeSection, motionOK]);
-
   // Hide the floating mobile bottom CTA bar the moment the 100dvh Booking Card enters view.
   useEffect(() => {
     const el = mobileBookingRef.current;
@@ -1204,7 +1056,7 @@ export default function ServiceDetail() {
     { id: 'host', label: 'Host', heading: 'Host',
       node: (
         <>
-          <HostTab vendor={vendor} totalServices={totalServices} totalBookings={totalBookings} rating={rating} onBook={handleBookNow} />
+          <DetailHostCard vendor={vendor} totalServices={totalServices} totalBookings={totalBookings} rating={rating} onBook={handleBookNow} />
           <AvailableSlotsPreview days={previewSlotDays} onViewAll={handleBookNow} />
           {vendor?.username && moreServices?.length > 0 && <MoreFromHost vendor={vendor} services={moreServices} />}
         </>
@@ -1350,29 +1202,12 @@ export default function ServiceDetail() {
               {/* No overflow-hidden on this wrapper — it confines position:sticky to
                   the card box, which stops the nav from sticking. The sections
                   container below keeps the bottom rounding clipped instead. */}
-              <nav ref={sectionNavRef} className="sd-section-nav" aria-label="Sections">
-                {sections.map(s => {
-                  const isActive = currentSection === s.id;
-                  return (
-                    <a
-                      key={s.id}
-                      ref={(el) => {
-                        if (el) sectionLinkRefs.current[s.id] = el;
-                        else delete sectionLinkRefs.current[s.id];
-                      }}
-                      href={`#${s.id}`}
-                      data-nav-id={s.id}
-                      aria-current={isActive ? 'true' : undefined}
-                      onClick={(e) => { e.preventDefault(); scrollToSection(s.id); }}
-                      className={`sd-section-nav-item${isActive ? ' is-active' : ''}`}
-                    >
-                      <span className="sd-section-nav-ico"><SectionNavIcon id={s.id} /></span>
-                      <span>{s.label}</span>
-                      {s.count > 0 && <span className="sd-section-nav-count">{s.count}</span>}
-                    </a>
-                  );
-                })}
-              </nav>
+              <DetailSectionNav
+                sections={sections}
+                activeSection={currentSection}
+                onSelect={scrollToSection}
+                motionOK={motionOK}
+              />
               <div className="divide-y divide-gray-100 overflow-hidden rounded-b-2xl">
                 {sections.map(s => (
                   <section key={s.id} id={s.id} data-section className="scroll-mt-28 p-6">
@@ -1417,10 +1252,7 @@ export default function ServiceDetail() {
       </div>
 
       {/* ── Mobile: sticky bottom CTA bar (hides when 100dvh Booking Card enters view) ── */}
-      <div
-        aria-hidden={mobileBookingInView}
-        className={`sd-floating-bar${mobileBookingInView ? ' is-hidden' : ''} lg:hidden fixed bottom-0 inset-x-0 z-40 flex items-center gap-3 bg-white border-t border-gray-200 shadow-[0_-4px_20px_rgba(0,0,0,0.06)] px-4 py-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))]`}
-      >
+      <MobileActionBar hidden={mobileBookingInView}>
         <button
           type="button"
           onClick={scrollToMobileBooking}
@@ -1452,7 +1284,7 @@ export default function ServiceDetail() {
           Book now
           <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
         </button>
-      </div>
+      </MobileActionBar>
     </div>
   );
 }
