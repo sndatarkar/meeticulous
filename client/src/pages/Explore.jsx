@@ -175,10 +175,10 @@ function ExploreStart({ params }) {
       <div className="mx-auto w-[calc(100%-var(--space-7))] max-w-7xl space-y-[var(--space-9)] pb-[var(--space-11)] sm:w-[calc(100%-var(--space-9))]">
         {!empty && (
           <section aria-labelledby="explore-picks">
-            <RowHeading id="explore-picks" title="Popular picks" type="services" />
+            <RowHeading id="explore-picks" title="Top services" type="services" />
             {failed ? <LoadError type="services" onRetry={() => setAttempt(current => current + 1)} />
               : mobile && services
-                ? <ExploreCardCarousel title="Popular picks, swipe to browse" items={picks} offset={0} mobile featured />
+                ? <ExploreCardCarousel title="Top services, swipe to browse" items={picks} offset={0} mobile featured />
                 : <CardGrid type="services" items={picks} loading={!services} count={mobile ? 1 : PICKS} />}
           </section>
         )}

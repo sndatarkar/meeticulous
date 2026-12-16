@@ -108,7 +108,7 @@ export function PinDialog({ listing, onClose, onDone }) {
   };
   return (
     <FormDialog title={`Pin “${listing.title}”`} submitLabel="Pin listing" onClose={onClose} onSubmit={save}
-      note="It takes this place when a guest types exactly this search, with or without a city, and it fits their filters.">
+      note="It takes this place when a guest types exactly this search, with or without a city, and it fits their filters. Guests see a “Team pick” label.">
       <Field label="For which search? Leave empty for browsing.">
         <input className="fb-input w-full" value={query} onChange={(e) => setQuery(e.target.value)} maxLength={80} placeholder="resume" />
       </Field>

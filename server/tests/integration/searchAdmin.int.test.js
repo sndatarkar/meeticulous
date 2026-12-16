@@ -48,7 +48,8 @@ beforeEach(() => {
   db = {
     services: [service(1, 'Resume review', 40), service(2, 'Mock interview', 30), service(3, 'Resume template help', 20, { is_verified: false })],
     profiles: [{ id: HOST, name: 'Asha' }],
-    search_hidden: [], search_pins: [], admin_audit_logs: [], categories: [], service_categories: [],
+    search_hidden: [], search_pins: [], admin_audit_logs: [],
+    badges: [{ id: 'team-badge', slug: 'team-member-of-meeticulous' }], vendor_badges: [], categories: [], service_categories: [],
   };
   supabaseAdmin.from.mockImplementation((table) => {
     let rows = db[table];
@@ -58,6 +59,7 @@ beforeEach(() => {
       select: () => q, order: () => q, limit: () => q, not: () => q, like: () => q,
       gt: (c, v) => { rows = rows.filter((r) => r[c] > v); return q; },
       in: (c, v) => { rows = rows.filter((r) => v.includes(r[c])); return q; },
+      is: (c, v) => { rows = rows.filter((r) => (r[c] ?? null) === v); return q; },
       eq: (c, v) => {
         const [a, b] = c.split('.');
         rows = rows.filter((r) => (b ? r[a]?.[b] : r[a]) === v);
@@ -128,6 +130,8 @@ test('pin: stored by topic, shown to guests, then removed', async () => {
   expect(made.body.pin.query).toBe('resume');
   expect(Date.parse(made.body.pin.ends_at) - Date.parse(made.body.pin.starts_at)).toBe(7 * 864e5);
   expect(await guestSees('&q=resume')).toEqual(['Mock interview', 'Resume review']);
+  const cards = (await request(app).get('/explore?log=0&q=resume')).body.services;
+  expect(cards.map((c) => Boolean(c.teamPick))).toEqual([true, false]); // guests are told
   const tried = await request(app).get('/admin/search/try?q=resume');
   expect(tried.body.results.map((r) => [r.title, r.pinned])).toEqual([['Mock interview', true], ['Resume review', false]]);
 
@@ -149,6 +153,38 @@ test.each([
   const res = await request(app).post('/admin/search/pins').send({ service_id: id(1), query: 'resume', position: 1, days: 30, ...over });
   expect(res.status).toBe(status);
   expect(db.search_pins).toEqual([]);
+});
+
+describe('our own listings cannot be team picks', () => {
+  const pin = () => request(app).post('/admin/search/pins').send({ service_id: id(1), query: 'resume', position: 1 });
+  const holds = (over = {}) => ({ vendor_id: HOST, badge_id: 'team-badge', revoked_at: null, ...over });
+
+  test('refused for a host with the team badge, allowed once it is revoked', async () => {
+    db.vendor_badges = [holds()];
+    const res = await pin();
+    expect(res.status).toBe(409);
+    expect(res.body.message).toMatch(/our own team/);
+    expect((await request(app).get('/admin/search/listings')).body.listings[0].team).toBe(true);
+    db.vendor_badges = [holds({ revoked_at: '2026-12-01' })];
+    expect((await pin()).status).toBe(201);
+  });
+
+  test('a pin made before the host joined the team stops working', async () => {
+    db.services.push({ ...service(4, 'Resume help', 1), host_id: id(7) });
+    await request(app).post('/admin/search/pins').send({ service_id: id(4), query: 'resume', position: 1 });
+    expect((await guestSees('&q=resume'))[0]).toBe('Resume help');
+    db.vendor_badges = [holds({ vendor_id: id(7) })];
+    cache.clear();
+    expect((await guestSees('&q=resume'))[0]).toBe('Resume review');
+  });
+
+  test('refused when the badge is missing, so we cannot tell', async () => {
+    const quiet = jest.spyOn(console, 'error').mockImplementation(() => {});
+    db.badges = [];
+    expect((await pin()).status).toBe(500);
+    expect(db.search_pins).toEqual([]);
+    quiet.mockRestore();
+  });
 });
 
 test('a taken place and a repeated listing get their own message', async () => {

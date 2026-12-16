@@ -11,7 +11,7 @@ const { suggest, suggestGood, facetsOf, professionName, norm, cityOf } = require
 const { OPEN_TYPES, PRODUCT_KINDS } = require('../lib/exploreTypes');
 const { resolve, listOf } = require('../lib/exploreResolve');
 const { loadCourses, loadProducts } = require('../services/exploreGoods');
-const { controlRows, loadHidden } = require('../services/searchControls');
+const { controlRows, loadHidden, loadTeamHosts } = require('../services/searchControls');
 
 // Read-through cache TTL for the public catalog (matches host/service pages).
 const EXPLORE_CACHE_MS = 120 * 1000;
@@ -140,8 +140,12 @@ async function buildCatalog() {
       .gt('ends_at', new Date().toISOString()),
   ]);
   if (svcRes.error) throw svcRes.error; // thrown → not cached; outer catch returns 500
+  // No pin for our own listings, even one made before the host got the team badge. If we
+  // cannot tell whose they are, no pin applies. Only asked when there is a pin.
+  const pinRows = controlRows(pinRes);
+  const team = pinRows.length ? await loadTeamHosts().catch((err) => { console.error('[explore.team]', err?.message || err); return null; }) : new Set();
   const pins = new Map();
-  for (const r of controlRows(pinRes)) {
+  for (const r of team ? pinRows : []) {
     const pin = { query: r.query, position: r.position, starts: r.starts_at, ends: r.ends_at };
     pins.set(r.service_id, [...(pins.get(r.service_id) || []), pin]);
   }
@@ -154,7 +158,7 @@ async function buildCatalog() {
   }
   return (svcRes.data || [])
     .filter((row) => !hidden.has(`service:${row.id}`) && !hidden.has(`host:${row.host_id}`))
-    .map((row) => toEntry(row, profLabel, svcLabel, pins));
+    .map((row) => toEntry(row, profLabel, svcLabel, team?.has(row.host_id) ? new Map() : pins));
 }
 
 // One cached list per type. Hosts are read from the services list.
