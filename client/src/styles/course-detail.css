@@ -8,11 +8,15 @@
 /* Room for the fixed mobile bottom bar. */
 @media (max-width: 1023px) { .cd-page { padding-bottom: 88px; } }
 
-/* ── Mobile end-of-page buy card: full screen, like the service page's end card ── */
+/* Mobile end-of-page card inherits the shared booking card surface and border. */
 .cd-end { margin-top: var(--space-6); }
-.cd-end .cd-card { display: flex; flex-direction: column; border: 0; box-shadow: none; background: transparent; } /* no box: blends into the page */
-.cd-end .cd-card-foot { background: transparent; border: 0; }
-.cd-end-buy { flex: none; } /* price + CTA last in the card */
+.cd-end .cd-card { display: flex; flex-direction: column; overflow: hidden; }
+.cd-end .sd-booking-body { padding: 16px; }
+.cd-end .cd-end-meta { gap: 6px; margin-bottom: 0; }
+.cd-end .sd-trust-list { margin-top: 12px; padding-top: 12px; gap: 8px; }
+.cd-end .cd-end-buy { flex: none; padding-top: 0; }
+.cd-end .cd-owned { margin: 0; font-size: 14px; }
+.cd-end .cd-ctas { margin-top: 12px; }
 .cd-end-host { display: flex; align-items: center; gap: 10px; margin-bottom: var(--space-3); font-size: 14px; color: var(--fg-2); }
 .cd-end-host a { color: var(--fg-1); font-weight: 600; text-underline-offset: 2px; }
 .cd-end-host .sd-host-verified-ico { color: var(--fg-brand); display: inline-flex; }
@@ -68,7 +72,7 @@
   gap: var(--space-4);
   max-width: 780px;
 }
-.cd-body, .cd-aside, .cd-mobile-card { position: relative; z-index: 2; min-width: 0; }
+.cd-body, .cd-aside { position: relative; z-index: 2; min-width: 0; }
 
 /* Blush, not pink: pink on maroon is 4.52:1 and drops to 3.4:1 over the ee. */
 .cd-crumbs { display: flex; flex-wrap: wrap; gap: 8px; font-size: 13px; font-weight: 600; color: var(--fg-on-brand-2); }
@@ -272,31 +276,15 @@
 }
 .cd-iconbtn:hover { background: var(--action-secondary-hover); }
 
-/* ── Slim maroon bar under the site header once the hero has scrolled away (lg+) ── */
-.cd-slim {
-  position: fixed; top: 56px; left: 0; right: 0; z-index: 30;
-  height: 56px; background: var(--bg-brand); color: var(--fg-on-brand);
-  box-shadow: var(--shadow-md);
-  display: none; align-items: center;
-  transform: translateY(-100%); opacity: 0; pointer-events: none;
-  transition: transform 200ms var(--ease-out), opacity 160ms var(--ease-out);
-}
-.cd-slim.is-on { transform: none; opacity: 1; pointer-events: auto; }
-/* No width here: .app-container sets it (centred, same as the page body). */
-.cd-slim-in { display: flex; align-items: center; gap: 16px; min-width: 0; }
-.cd-slim-title { font-family: var(--font-display); font-weight: 800; font-size: 18px; letter-spacing: -0.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.cd-slim-pill { flex: none; background: var(--bg-brand-strong); color: var(--fg-on-brand-accent); border-radius: var(--radius-pill); padding: 4px 12px; font-size: 12px; font-weight: 600; }
-.cd-slim-meta { flex: none; font-size: 13px; color: var(--fg-on-brand-2); white-space: nowrap; }
 @media (min-width: 1024px) {
   .cd-page { --cd-stick: 176px; } /* 56 header + 56 slim bar + ~58 pill row + 6 air */
-  .cd-slim { display: flex; }
   /* The slim bar sits under the header, so the section nav + card stick under both. */
   .cd-page.is-scrolled .sd-section-nav { top: 112px; }
   .cd-sticky { position: sticky; top: 72px; transition: top 200ms var(--ease-out); }
   .cd-page.is-scrolled .cd-sticky { top: 128px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .cd-slim, .cd-sticky, .cd-preview-disc { transition: none; }
+  .cd-sticky, .cd-preview-disc { transition: none; }
 }
 
 /* Dialog player */

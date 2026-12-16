@@ -17,7 +17,7 @@ vi.mock('../services/api', () => ({
   validateCourseCoupon: vi.fn(),
 }));
 vi.mock('../utils/loadRazorpay', () => ({ default: vi.fn().mockResolvedValue(true) }));
-const auth = vi.hoisted(() => ({ user: null, loginWithOtp: null, setMode: null }));
+const auth = vi.hoisted(() => ({ user: null, loginWithCourseEmail: null, setMode: null }));
 vi.mock('../context/AuthContext', () => ({ useAuth: () => auth }));
 
 import {
@@ -54,7 +54,10 @@ const renderAt = (data) => {
     </MemoryRouter>,
   );
 };
-const ready = () => screen.findByRole('heading', { level: 1, name: 'Your details' });
+const ready = async () => {
+  await screen.findByRole('heading', { level: 1, name: 'Your details' });
+  type(/^State/, 'Maharashtra');
+};
 const type = (label, value) => fireEvent.change(screen.getByLabelText(label), { target: { value } });
 let rzp;
 
@@ -62,7 +65,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   landed = null;
   auth.user = null;
-  auth.loginWithOtp = vi.fn().mockResolvedValue({ id: 'u1', name: 'Riya', phone: '9876543210' });
+  auth.loginWithCourseEmail = vi.fn().mockResolvedValue({ id: 'u1', name: 'Riya', phone: '9876543210' });
   auth.setMode = vi.fn();
   getCourseContent.mockRejectedValue({ response: { status: 403 } });
   sendOtp.mockResolvedValue({ data: {} });
@@ -74,21 +77,23 @@ beforeEach(() => {
 });
 afterEach(() => { delete window.Razorpay; });
 
-test('guest sees Details then Code after Continue (sendOtp called with purpose login)', async () => {
+test('guest receives and verifies an email OTP before paying', async () => {
   renderAt(course());
   await ready();
   type('Name', 'Riya');
-  type('WhatsApp number', '9876543210');
-  fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
-  expect(await screen.findByRole('heading', { level: 1, name: "Check it's you" })).toBeTruthy();
-  expect(sendOtp).toHaveBeenCalledWith({ phone: '9876543210', purpose: 'login' });
-  expect(screen.getByText("We'll send a 6-digit code to your WhatsApp. It signs you in, so this course lands in Your courses.")).toBeTruthy();
-  type('6-digit code', '123456');
-  await waitFor(() => expect(auth.loginWithOtp).toHaveBeenCalledWith('9876543210', '123456'));
+  type('Email', 'riya@example.com');
+  type('Mobile number', '9876543210');
+  fireEvent.click(screen.getByRole('button', { name: 'Send OTP' }));
+  expect(await screen.findByRole('heading', { level: 2, name: "Check your email" })).toBeTruthy();
+  expect(sendOtp).toHaveBeenCalledWith({ email: 'riya@example.com', purpose: 'course_email' });
+  expect(screen.getByText('riya@example.com')).toBeTruthy();
+  type('Digit 1 of 6', '123456');
+  fireEvent.click(screen.getByRole('button', { name: 'Verify email OTP' }));
+  await waitFor(() => expect(auth.loginWithCourseEmail).toHaveBeenCalledWith('riya@example.com', '123456', 'Riya'));
   expect(auth.setMode).toHaveBeenCalledWith('traveling');
   fireEvent.click(await screen.findByRole('button', { name: 'Pay ₹999' }));
   await waitFor(() => expect(createCourseOrder).toHaveBeenCalled());
-  expect(rzp.opts.prefill).toEqual({ name: 'Riya', email: undefined, contact: '9876543210' });
+  expect(rzp.opts.prefill).toEqual({ name: 'Riya', email: 'riya@example.com', contact: '9876543210' });
   expect(rzp.opts.theme.color).toBe('#123456');
 });
 
@@ -96,11 +101,10 @@ test('signed-in buyer skips the code step and creates the order', async () => {
   auth.user = { id: 'u1', name: 'Riya', phone: '9876543210', email: 'r@x.com' };
   renderAt(course());
   await ready();
-  expect(screen.queryByLabelText('WhatsApp number')).toBeNull();
-  expect(screen.getByText(/Signed in as/)).toBeTruthy();
+  expect(screen.getByLabelText('Mobile number').value).toBe('9876543210');
   fireEvent.click(screen.getByRole('button', { name: 'Pay ₹999' }));
   await waitFor(() => expect(createCourseOrder).toHaveBeenCalledWith({
-    course_id: 'c1', google_email: undefined, buyer_name: 'Riya', buyer_email: 'r@x.com',
+    course_id: 'c1', buyer_phone: '9876543210', buyer_state: 'Maharashtra', google_email: undefined, buyer_name: 'Riya', buyer_email: 'r@x.com',
   }));
   expect(sendOtp).not.toHaveBeenCalled();
   expect(rzp.open).toHaveBeenCalled();
@@ -117,14 +121,15 @@ test('online course blocks Continue until a valid Google email', async () => {
   renderAt(course({ delivery_mode: 'online' }));
   await ready();
   type('Name', 'Riya');
-  type('WhatsApp number', '9876543210');
-  fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
+  type('Email', 'riya@example.com');
+  type('Mobile number', '9876543210');
+  fireEvent.click(screen.getByRole('button', { name: 'Send OTP' }));
   expect(await screen.findByText(/Enter the Google email/)).toBeTruthy();
   type('Google email to share the course folder with', 'not-an-email');
-  fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Send OTP' }));
   expect(sendOtp).not.toHaveBeenCalled();
   type('Google email to share the course folder with', 'riya@gmail.com');
-  fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Send OTP' }));
   await waitFor(() => expect(sendOtp).toHaveBeenCalled());
 });
 
@@ -134,7 +139,7 @@ test('free course calls enrollFreeCourse, not createCourseOrder', async () => {
   await ready();
   fireEvent.click(screen.getByRole('button', { name: 'Get it free' }));
   await waitFor(() => expect(enrollFreeCourse).toHaveBeenCalledWith({
-    course_id: 'c1', google_email: undefined, buyer_name: 'Riya', buyer_email: undefined,
+    course_id: 'c1', buyer_phone: '9876543210', buyer_state: 'Maharashtra', google_email: undefined, buyer_name: 'Riya', buyer_email: undefined,
   }));
   expect(createCourseOrder).not.toHaveBeenCalled();
   expect(window.Razorpay).not.toHaveBeenCalled();
@@ -177,20 +182,26 @@ test('checkout is noindex', async () => {
   expect(document.head.querySelector('link[rel="canonical"]')?.getAttribute('href')).toMatch(/\/jane\/courses\/ux-101$/);
 });
 
-test('no step list and no platform fee row; shows the tax line and struck compare price', async () => {
+test('paid checkout shows the actual zero fee and struck compare price', async () => {
   renderAt(course({ compare_price: 1499 }));
   await ready();
   expect(screen.queryByRole('list', { name: 'Checkout steps' })).toBeNull();
   expect(screen.queryByText('Platform fee')).toBeNull();
-  expect(screen.getByText('Inclusive of all taxes')).toBeTruthy();
+  expect(screen.getByText('₹999 course + ₹0 Platform Fee (incl. GST)')).toBeTruthy();
   expect(screen.getByText('Course price')).toBeTruthy();
   expect(screen.getByText('₹1,499').tagName).toBe('S');
 });
 
+test('breakdown includes GST once when the server charges a fee', async () => {
+  renderAt(course({ total: 1009, platform_fee: 8.47, platform_fee_gst: 1.53 }));
+  await ready();
+  expect(screen.getByText('₹999 course + ₹10 Platform Fee (incl. GST)')).toBeTruthy();
+});
+
 const signedIn = () => { auth.user = { id: 'u1', name: 'Riya', phone: '9876543210' }; };
 const applyCode = async (code) => {
-  fireEvent.click(screen.getByRole('button', { name: /Have a promo code/ }));
-  type('Promo code', code);
+  expect(screen.getByRole('button', { name: 'Apply' }).disabled).toBe(true);
+  type('Coupon code', code);
   fireEvent.click(screen.getByRole('button', { name: 'Apply' }));
 };
 
@@ -203,6 +214,7 @@ test('a valid promo code shows the promo row + new total and is sent on create-o
   expect(await screen.findByText('Promo (SAVE200)')).toBeTruthy();
   expect(validateCourseCoupon).toHaveBeenCalledWith({ course_id: 'c1', code: 'save200' });
   expect(screen.getByText('−₹200')).toBeTruthy();
+  expect(screen.getByText('₹799 course + ₹0 Platform Fee (incl. GST)')).toBeTruthy();
   fireEvent.click(screen.getByRole('button', { name: 'Pay ₹799' }));
   await waitFor(() => expect(createCourseOrder).toHaveBeenCalledWith(expect.objectContaining({ course_id: 'c1', coupon_code: 'SAVE200' })));
 });
@@ -254,20 +266,20 @@ test('a code rejected at create-order clears the promo and shows the message', a
   expect(screen.getAllByText('This code has been fully used').length).toBeGreaterThan(0);
 });
 
-test('Remove returns to the Have a promo code link', async () => {
+test('Remove restores the empty coupon field', async () => {
   signedIn();
   validateCourseCoupon.mockResolvedValue({ data: { ok: true, discount: 200, total: 799, code: 'SAVE200' } });
   renderAt(course());
   await ready();
   await applyCode('SAVE200');
   fireEvent.click(await screen.findByRole('button', { name: 'Remove promo code' }));
-  expect(screen.getByRole('button', { name: /Have a promo code/ })).toBeTruthy();
+  expect(screen.getByPlaceholderText('Coupon code').value).toBe('');
   expect(screen.getByRole('button', { name: 'Pay ₹999' })).toBeTruthy();
 });
 
 test('a guest keeps the promo after signing in with the code', async () => {
   validateCourseCoupon.mockResolvedValue({ data: { ok: true, discount: 200, total: 799, code: 'SAVE200' } });
-  auth.loginWithOtp = vi.fn().mockImplementation(async () => {
+  auth.loginWithCourseEmail = vi.fn().mockImplementation(async () => {
     const u = { id: 'u1', name: 'Riya', phone: '9876543210' };
     auth.user = u; // real AuthContext setUser -> re-render with a user
     return u;
@@ -277,10 +289,12 @@ test('a guest keeps the promo after signing in with the code', async () => {
   await applyCode('SAVE200');
   await screen.findByText('Promo (SAVE200)');
   type('Name', 'Riya');
-  type('WhatsApp number', '9876543210');
-  fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
-  await screen.findByRole('heading', { level: 1, name: "Check it's you" });
-  type('6-digit code', '123456');
+  type('Email', 'riya@example.com');
+  type('Mobile number', '9876543210');
+  fireEvent.click(screen.getByRole('button', { name: 'Send OTP' }));
+  await screen.findByRole('heading', { level: 2, name: "Check your email" });
+  type('Digit 1 of 6', '123456');
+  fireEvent.click(screen.getByRole('button', { name: 'Verify email OTP' }));
   expect(await screen.findByRole('button', { name: 'Pay ₹799' })).toBeTruthy();
   expect(screen.getByText('Promo (SAVE200)')).toBeTruthy();
 });
@@ -297,16 +311,75 @@ test('an unrelated 400 at create-order keeps the promo', async () => {
   expect(screen.getByText('Promo (SAVE200)')).toBeTruthy();
 });
 
-test('WhatsApp number keeps 10 digits, drops a pasted +91, and a fixed field clears its error', async () => {
+test('Mobile number keeps 10 digits, drops a pasted +91, and a fixed field clears its error', async () => {
   renderAt(course());
   await ready();
   type('Name', 'Riya');
-  const phone = screen.getByLabelText('WhatsApp number');
+  type('Email', 'riya@example.com');
+  const phone = screen.getByLabelText('Mobile number');
   fireEvent.change(phone, { target: { value: '+91 98765 43210 77' } });
   expect(phone.value).toBe('9876543210');
   fireEvent.change(phone, { target: { value: '12345' } });
-  fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Send OTP' }));
   expect(await screen.findByText('Enter a 10-digit mobile number')).toBeTruthy();
   fireEvent.change(phone, { target: { value: '9876543210' } });
   expect(screen.queryByText('Enter a 10-digit mobile number')).toBeNull();
+});
+
+test('requires a recognized state before sending a guest code', async () => {
+  renderAt(course());
+  await screen.findByRole('heading', { name: 'Your details' });
+  type('Name', 'Riya');
+  type('Email', 'riya@example.com');
+  type('Mobile number', '9876543210');
+  type(/^State/, 'Mah');
+  fireEvent.click(screen.getByRole('button', { name: 'Send OTP' }));
+  expect(screen.getByText('Select your state')).toBeTruthy();
+  expect(sendOtp).not.toHaveBeenCalled();
+});
+
+test('paid checkout validates and submits an optional GSTIN', async () => {
+  signedIn();
+  renderAt(course());
+  await ready();
+  fireEvent.click(screen.getByRole('switch', { name: 'Add GST invoice details' }));
+  type('GSTIN', 'bad');
+  fireEvent.click(screen.getByRole('button', { name: 'Pay ₹999' }));
+  expect(screen.getByText('Enter a valid 15-character GSTIN')).toBeTruthy();
+  expect(createCourseOrder).not.toHaveBeenCalled();
+  type('GSTIN', '27abcde1234f1z5');
+  type('Address line 1', '10 Test Road');
+  type('Town or city', 'Pune');
+  type('Postal code', '411001');
+  fireEvent.click(screen.getByRole('button', { name: 'Pay ₹999' }));
+  await waitFor(() => expect(createCourseOrder).toHaveBeenCalledWith(expect.objectContaining({ buyer_gstin: '27ABCDE1234F1Z5' })));
+  await rzp.opts.handler({ razorpay_payment_id: 'p1', razorpay_order_id: 'o1', razorpay_signature: 's' });
+  expect(verifyCoursePayment).toHaveBeenCalledWith(expect.objectContaining({ buyer_address: '10 Test Road, Pune, 411001' }));
+});
+
+test('free checkout hides GST details', async () => {
+  renderAt(course({ price: 0, total: 0 }));
+  await ready();
+  expect(screen.queryByRole('switch', { name: 'Add GST invoice details' })).toBeNull();
+});
+
+test('free course requires email and a valid OTP before guest enrollment', async () => {
+  renderAt(course({ price: 0, total: 0 }));
+  await ready();
+  type('Name', 'Riya');
+  type('Mobile number', '9876543210');
+  fireEvent.click(screen.getByRole('button', { name: 'Send OTP' }));
+  expect(sendOtp).not.toHaveBeenCalled();
+  type('Email', 'riya@example.com');
+  fireEvent.click(screen.getByRole('button', { name: 'Send OTP' }));
+  await screen.findByText(/Enter the 6-digit OTP/);
+  auth.loginWithCourseEmail.mockRejectedValueOnce(new Error('Invalid OTP'));
+  type('Digit 1 of 6', '111111');
+  fireEvent.click(screen.getByRole('button', { name: 'Verify email OTP' }));
+  await waitFor(() => expect(screen.getByLabelText('Digit 1 of 6').value).toBe(''));
+  expect(enrollFreeCourse).not.toHaveBeenCalled();
+  type('Digit 1 of 6', '123456');
+  fireEvent.click(screen.getByRole('button', { name: 'Verify email OTP' }));
+  fireEvent.click(await screen.findByRole('button', { name: 'Get it free' }));
+  await waitFor(() => expect(enrollFreeCourse).toHaveBeenCalledWith(expect.objectContaining({ buyer_email: 'riya@example.com' })));
 });

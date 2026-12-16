@@ -43,11 +43,31 @@ async function upsertContacts(rows, cols) {
   return { data: out };
 }
 
-async function loadExistingByEmail() {
-  const data = await fetchAll(() => supabaseAdmin.from('contacts').select('*').order('id'));
+// Every column the row builders carry over from an existing contact. Consent lives
+// here: a column missing from this list would be re-written with its default.
+const EXISTING_COLS = 'id, email, name, phone, user_id, contact_type, attributes, source, '
+  + 'email_opt_in, whatsapp_opt_in, email_suppressed, whatsapp_suppressed';
+
+const indexByEmail = (rows) => {
   const map = new Map();
-  for (const c of data) if (c.email) map.set(norm(c.email), c);
+  for (const c of rows) if (c.email) map.set(norm(c.email), c);
   return map;
+};
+
+// Rows of `table` for these emails, in chunks so the `in (...)` list fits a URL.
+const EMAIL_CHUNK = 100;
+async function fetchByEmails(table, cols, emails) {
+  const rows = [];
+  for (let i = 0; i < emails.length; i += EMAIL_CHUNK) {
+    rows.push(...await fetchAll(() => supabaseAdmin.from(table).select(cols)
+      .in('email', emails.slice(i, i + EMAIL_CHUNK)).order('id')));
+  }
+  return rows;
+}
+
+async function loadExistingByEmail() {
+  const data = await fetchAll(() => supabaseAdmin.from('contacts').select(EXISTING_COLS).order('id'));
+  return indexByEmail(data);
 }
 
 /** Merge a source record into the working map, newest wins for display fields. */
@@ -168,14 +188,20 @@ function buildLeadContactRow(lead, prev = {}, now) {
   };
 }
 
-async function syncLeads() {
-  const leads = await fetchAll(() => supabaseAdmin.from('leads')
-    .select('id, email, name, phone, status, do_not_contact, contact_id, source, tags, profession, attributes')
-    .not('email', 'is', null).order('id'));
+const LEAD_SYNC_COLS = 'id, email, name, phone, status, do_not_contact, contact_id, source, tags, profession, attributes';
+
+/** Mirror email-bearing leads into contacts: all of them, or only those with `emails`. */
+async function syncLeads({ emails } = {}) {
+  const leads = emails
+    ? await fetchByEmails('leads', LEAD_SYNC_COLS, emails)
+    : await fetchAll(() => supabaseAdmin.from('leads')
+      .select(LEAD_SYNC_COLS).not('email', 'is', null).order('id'));
   const withEmail = leads.filter((l) => norm(l.email));
   if (!withEmail.length) return { upserted: 0, linked: 0 };
 
-  const existing = await loadExistingByEmail();
+  const existing = emails
+    ? indexByEmail(await fetchByEmails('contacts', EXISTING_COLS, [...new Set(withEmail.map((l) => norm(l.email)))]))
+    : await loadExistingByEmail();
   const now = new Date().toISOString();
 
   // Dedup leads by email (one contact per address); first lead wins.
@@ -199,4 +225,31 @@ async function syncLeads() {
   return { upserted: rows.length, linked };
 }
 
-module.exports = { sync, syncLeads, buildLeadContactRow, norm };
+// ── Recurring (hourly) variant ───────────────────────────────────────────────
+// Reads only leads whose updated_at moved since the last good run. A full pass every
+// 24h (and on the first run after a restart) catches anything written without bumping
+// updated_at. Anything that changes a lead's contact details, tags or Do Not Contact
+// state MUST bump updated_at, or its contact is only corrected by that daily pass.
+const FULL_EVERY_MS = 24 * 3600e3;
+const OVERLAP_MS = 5 * 60e3;   // clock skew between app servers
+const FULL_ABOVE = 1000;       // a bulk import: one full pass is cheaper than many lookups
+let lastFullAt = null;
+let syncedThrough = null;
+
+async function syncChangedLeads(now = Date.now()) {
+  let emails = null; // null = full pass
+  if (lastFullAt != null && now - lastFullAt < FULL_EVERY_MS) {
+    const since = new Date(syncedThrough - OVERLAP_MS).toISOString();
+    const changed = await fetchAll(() => supabaseAdmin.from('leads')
+      .select('id, email').not('email', 'is', null).gte('updated_at', since).order('id'));
+    emails = [...new Set(changed.map((l) => l.email).filter((e) => norm(e)))];
+    if (emails.length > FULL_ABOVE) emails = null;
+  }
+  const result = emails && !emails.length ? { upserted: 0, linked: 0 } : await syncLeads(emails ? { emails } : {});
+  if (result.error) return result; // marker stays put, so the next run retries
+  syncedThrough = now;
+  if (!emails) lastFullAt = now;
+  return result;
+}
+
+module.exports = { sync, syncLeads, syncChangedLeads, buildLeadContactRow, norm };
