@@ -27,12 +27,24 @@ describe('top bar on Explore', () => {
     expect(screen.getByRole('link', { name: 'Search creators' }).getAttribute('href')).toBe('/explore');
   });
 
-  it('a signed-in guest keeps notifications and the account menu', () => {
+  it('a signed-in guest keeps notifications, and the photo opens the guest dashboard', () => {
     auth.user = { id: 'g1', role: 'user', name: 'Guest' };
     setup('/explore/services');
     expect(screen.getByRole('button', { name: /^Notifications/ })).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Profile and account menu' })).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'Your guest dashboard' }).getAttribute('href')).toBe('/user');
+    expect(screen.queryByRole('button', { name: 'Profile and account menu' })).toBeNull();
     expect(screen.queryByRole('link', { name: 'Login' })).toBeNull();
+  });
+
+  it('a host gets their photo and the same way there; other pages keep the menu', () => {
+    auth.user = { id: 'h1', role: 'host', is_host: true, name: 'Asha', profile_image: 'asha.jpg' };
+    const { unmount } = setup('/explore');
+    const link = screen.getByRole('link', { name: 'Your guest dashboard' });
+    expect(link.getAttribute('href')).toBe('/user');
+    expect(link.querySelector('img').getAttribute('src')).toBe('asha.jpg');
+    unmount();
+    setup('/pricing');
+    expect(screen.getByRole('button', { name: 'Profile and account menu' })).toBeTruthy();
   });
 
   it('a signed-out guest can log in, and phones keep the menu', () => {

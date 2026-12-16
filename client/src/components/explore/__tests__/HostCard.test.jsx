@@ -16,7 +16,7 @@ test('who they are, all four counts, and the way to their page', () => {
   expect(screen.getByLabelText('Verified host')).toBeInTheDocument();
   expect(screen.getByText('Yoga Teacher, Pune')).toBeInTheDocument();
   expect(screen.getAllByRole('listitem').map(li => li.textContent)).toEqual(['2 Services', '0 Courses', '1 Product', '0 Memberships']);
-  expect(link.textContent).toContain('Visit Profile');
+  expect(link.textContent).toContain('Visit It');
 });
 
 test('a rating only once there are reviews', () => {

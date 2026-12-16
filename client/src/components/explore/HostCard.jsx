@@ -8,6 +8,7 @@
 import { Link } from 'react-router-dom';
 import { BadgeCheck, Star } from 'lucide-react';
 import { HostAvatar, HostCover } from '../common/HostAvatar';
+import CardAction from '../guest/CardAction';
 import { TYPES } from '../../config/exploreTypes';
 
 const OFFERS = [['serviceCount', 'Service'], ['courseCount', 'Course'], ['productCount', 'Product'], ['membershipCount', 'Membership']];
@@ -50,16 +51,15 @@ export default function HostCard({ host }) {
           ))}
         </ul>
 
-        {/* The thread runs out of the button, as on the ee itself. Official geometry, longer ends. */}
-        <div className="relative -mx-[var(--space-5)] mt-auto px-[var(--space-5)] py-[var(--space-5)]">
-          <svg aria-hidden="true" viewBox="-900 3 1070 101" preserveAspectRatio="xMaxYMid slice" fill="none" strokeWidth="13" strokeLinecap="round" strokeLinejoin="round"
+        {/* The thread passes behind the button, its loops in the clear on the left so they are
+            seen, and seen being drawn, with the button open too. Official geometry, longer ends. */}
+        <div className="relative -mx-[var(--space-5)] mt-auto flex justify-end px-[var(--space-5)] py-[var(--space-5)]">
+          <svg aria-hidden="true" viewBox="-40 3 1070 101" preserveAspectRatio="xMinYMid slice" fill="none" strokeWidth="13" strokeLinecap="round" strokeLinejoin="round"
             className="absolute inset-x-0 top-1/2 h-[var(--space-9)] w-full -translate-y-1/2">
             <path transform="translate(-4.8 0) skewX(5)" className="xs-thread" pathLength="1"
-              d="M-1000 63 L14 63 C30 62 55 56 62 44 C68 30 55 18 42 22 C25 27 18 50 22 68 C26 86 50 92 72 78 C90 66 110 58 122 46 C130 34 118 18 104 22 C88 27 80 50 84 68 C88 86 112 92 138 74 C150 66 164 63 190 63 L480 63" />
+              d="M-120 63 L14 63 C30 62 55 56 62 44 C68 30 55 18 42 22 C25 27 18 50 22 68 C26 86 50 92 72 78 C90 66 110 58 122 46 C130 34 118 18 104 22 C88 27 80 50 84 68 C88 86 112 92 138 74 C150 66 164 63 190 63 L1100 63" />
           </svg>
-          <span className="relative inline-flex h-[var(--space-9)] items-center rounded-full bg-[var(--action-primary)] px-[var(--space-6)] text-[length:var(--text-body-s)] font-semibold text-[var(--fg-on-brand)] transition-colors duration-[var(--dur-fast)] group-hover:bg-[var(--action-primary-hover)]">
-            {TYPES.hosts.action}
-          </span>
+          <span className="relative"><CardAction>{TYPES.hosts.action}</CardAction></span>
         </div>
       </div>
     </Link>
