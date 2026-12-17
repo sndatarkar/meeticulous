@@ -9,6 +9,7 @@ import { useEffect, useState } from 'react';
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import ExploreSearch from '../components/explore/ExploreSearch';
 import CardGrid, { LoadError } from '../components/explore/CardGrid';
+import Wordmark from '../components/explore/Wordmark';
 import ExploreTabs from '../components/explore/ExploreTabs';
 import ExploreRecommendations, { ExploreCardCarousel, useExploreMobileLayout } from '../components/guest/ExploreRecommendations';
 import Seo from '../components/common/Seo';
@@ -74,17 +75,20 @@ function TypeRow({ type, title, mobile }) {
 function Hero({ params, filters = NO_FILTERS }) {
   const navigate = useNavigate();
   return (
-    <section className="grid content-center px-[var(--space-5)] py-[var(--space-9)] text-center sm:min-h-[min(40rem,calc(100svh-9rem))] sm:px-[var(--space-8)]">
-      <img src="/brand/ds/01-logo/wordmark/mt-wordmark-full-color.svg" alt="Meeticulous" width={5104} height={814}
-        fetchpriority="high" className="mx-auto block h-auto w-full max-w-3xl" />
-      <h1 className="mx-auto mb-[var(--space-8)] mt-[var(--space-5)] max-w-3xl font-sans text-[length:clamp(1.0625rem,2.4vw,1.6rem)] font-normal leading-snug tracking-normal !text-[var(--fg-2)] [text-wrap:balance]">
-        Book 1:1 services, take a course or download a template
-      </h1>
-      <div className="mx-auto w-full min-w-0 max-w-3xl">
-        <ExploreSearch type={null} filters={filters} facets={null} onSearch={q => navigate(chooseHref(q, params))} />
-        <div className="mt-[var(--space-6)]"><ExploreTabs type={null} filters={NO_FILTERS} extra={params} /></div>
+    // Not one box around it all: the search bar stays on top only as far as its parent reaches.
+    <>
+      <div className="px-[var(--space-5)] pt-[var(--space-9)] text-center sm:px-[var(--space-8)] sm:pt-[max(var(--space-9),calc((min(40rem,100svh-9rem)-21rem)/2))]">
+        <Wordmark />
+        <h1 className="mx-auto mb-[var(--space-8)] mt-[var(--space-5)] max-w-3xl font-sans text-[length:clamp(1.0625rem,2.4vw,1.6rem)] font-normal leading-snug tracking-normal !text-[var(--fg-2)] [text-wrap:balance]">
+          Book 1:1 services, take a course or download a template
+        </h1>
       </div>
-    </section>
+      <ExploreSearch type={null} filters={filters}
+        onSearch={q => navigate(chooseHref({ ...filters, q }, params))} />
+      <div className="mx-auto min-w-0 max-w-3xl px-[var(--space-5)] pb-[var(--space-9)] pt-[var(--space-6)] sm:px-0 sm:pb-[max(var(--space-9),calc((min(40rem,100svh-9rem)-21rem)/2))]">
+        <ExploreTabs type={null} filters={NO_FILTERS} extra={params} />
+      </div>
+    </>
   );
 }
 

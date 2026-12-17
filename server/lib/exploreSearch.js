@@ -117,6 +117,8 @@ const cityForms = (c) => [c, ...Object.keys(CITY_ALIASES).filter((a) => CITY_ALI
 const titleCase = (s) => s.replace(/\b[a-z]/g, (ch) => ch.toUpperCase());
 // The one display name for a city, so facets and `applied.city` always agree.
 const cityLabel = (c) => titleCase(canonCity(c));
+// What guests read for a profession slug, also when its label is missing.
+const professionName = (slug, labels) => (slug ? labels.get(slug) || titleCase(norm(slug)) : '');
 
 // Host location is free text ("Nagpur, Maharashtra"); the city is the first part.
 function cityOf(location) {
@@ -343,6 +345,16 @@ function search(catalog, options = {}, now = Date.now()) {
   return { cards: rows.map((r) => (r.pinned ? { ...r.card, teamPick: true } : r.card)), ...found };
 }
 
+// A host's rating is that of all their reviews, so a service with one review weighs one.
+function ratingOf(entries) {
+  const reviews = entries.reduce((n, e) => n + (e.card.reviewCount || 0), 0);
+  const sum = entries.reduce((n, e) => n + (e.card.avgRating || 0) * (e.card.reviewCount || 0), 0);
+  return { reviewCount: reviews, avgRating: reviews ? Math.round((sum / reviews) * 10) / 10 : null };
+}
+
+// How many of a list are this host's. null when the list did not load: not known, not none.
+const countOf = (list, username) => (list ? list.filter((e) => e.card.hostUsername === username).length : null);
+
 // Hosts come from the services list: a host ranks by their best matching service.
 // Pins belong to services, so they do not move hosts.
 function searchHosts(catalog, options = {}) {
@@ -353,13 +365,15 @@ function searchHosts(catalog, options = {}) {
     const { hostUsername, hostName, hostAvatar } = entry.card;
     if (cards.has(hostUsername)) continue;
     const own = listed.filter((e) => e.card.hostUsername === hostUsername);
-    const rupees = own.filter((e) => e.card.currency === 'INR' && e.card.price != null).map((e) => e.card.price);
     cards.set(hostUsername, {
       id: hostUsername, hostName, hostUsername, hostAvatar,
       profession: entry.profLabel || '',
       city: entry.city ? cityLabel(entry.city) : '',
       serviceCount: own.length,
-      fromPrice: rupees.length ? Math.min(...rupees) : null,
+      courseCount: countOf(options.courses, hostUsername),
+      productCount: countOf(options.products, hostUsername),
+      ...ratingOf(own),
+      ...entry.hostFacts,
       url: `/${hostUsername}`,
     });
   }
@@ -400,4 +414,4 @@ function suggestGood(catalog, q, type) {
   return [{ type: name.toLowerCase(), title: card.title, subtitle: `${name} by ${card.hostName || card.hostUsername}`, url: card.url }];
 }
 
-module.exports = { search, searchHosts, explain, pinKey, suggest, suggestGood, parseQuery, diversify, facetsOf, typeWordOf, norm, cityOf, MAX_RESULTS };
+module.exports = { search, searchHosts, explain, pinKey, suggest, suggestGood, parseQuery, diversify, facetsOf, typeWordOf, trimStopwords, wordsOf, professionName, norm, cityOf, MAX_RESULTS };

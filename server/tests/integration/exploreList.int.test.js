@@ -136,7 +136,8 @@ describe('GET /api/explore', () => {
     const res = await request(app).get('/api/explore?q=' + encodeURIComponent('wedding photographer in person pune'));
     expect(res.status).toBe(200);
     expect(res.body.services.map(s => s.id)).toEqual(['pune-off']);
-    expect(res.body.filters.parsed).toEqual({ text: 'wedding photographer', location: 'Pune', mode: 'offline', rest: 'wedding photographer' });
+    expect(res.body.filters.parsed).toEqual({ text: 'wedding', location: 'Pune', mode: 'offline', rest: 'wedding' });
+    expect(res.body.filters.applied).toEqual({ city: 'Pune', mode: 'offline', category: 'photographer', service: '', price: '', kind: '' });
   });
 
   test('q under 2 chars is ignored (no ilike filter)', async () => {
@@ -270,6 +271,7 @@ describe('GET /api/explore — type, filters, facets, log', () => {
     ], [{ slug: 'photographer', label: 'Photographer' }, { slug: 'advocate', label: 'Advocate' }, { slug: 'chef', label: 'Chef' }]);
     const res = await request(app).get('/api/explore?category=photographer');
     expect(res.body.services).toHaveLength(1);
+    expect(res.body.services[0].profession).toBe('Photographer'); // what a card shows under the name
     expect(res.body.facets.cities).toEqual(['Bangalore', 'Pune']);
     expect(res.body.facets.professions).toEqual([
       { slug: 'advocate', label: 'Advocate' }, { slug: 'photographer', label: 'Photographer' },
@@ -280,7 +282,7 @@ describe('GET /api/explore — type, filters, facets, log', () => {
     mockDb([row()]);
     const res = await request(app).get('/api/explore?q=wedding&city=delhi');
     expect(res.body.meta.match).toBe('relaxed_location');
-    expect(res.body.filters.applied).toEqual({ city: 'Delhi', mode: '' });
+    expect(res.body.filters.applied).toMatchObject({ city: 'Delhi', mode: '' });
     expect(res.body.services).toHaveLength(1);
   });
 
