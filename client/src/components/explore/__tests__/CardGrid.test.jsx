@@ -16,7 +16,7 @@ describe('<CardGrid>', () => {
     expect(link).toHaveAttribute('href', '/asha/courses/seo');
     expect(screen.getByText('8 lessons')).toBeTruthy();
     expect(link.querySelector('s').textContent).toBe('₹999');
-    expect(screen.getByText('Buy it')).toBeTruthy();
+    expect(screen.getByText('Learn It')).toBeTruthy();
     expect(screen.getByText('Advocate')).toBeTruthy();
     expect(link.textContent).not.toMatch(/per session/);
     fireEvent.click(link);
@@ -34,24 +34,14 @@ describe('<CardGrid>', () => {
     show('products', { ...base, price: 0, url: '/asha/products/seo', kindLabel: 'Template' });
     expect(screen.getByText('Template')).toBeTruthy();
     expect(screen.getByText('Free')).toBeTruthy();
-    expect(screen.getByText('Get it')).toBeTruthy(); // nothing to buy
+    expect(screen.getByText('Get It')).toBeTruthy();
     expect(screen.getByText('Advocate')).toBeTruthy();
   });
   it('a service card still logs its click', () => {
     show('services', { ...base, slug: 'seo' });
-    expect(screen.getByText('Schedule it')).toBeTruthy();
+    expect(screen.getByText('Schedule It')).toBeTruthy();
     fireEvent.click(screen.getByRole('link'));
     expect(logExploreClick).toHaveBeenCalledWith({ serviceId: 'x', rank: 1 });
-  });
-  it.each([[499, 'From ₹499'], [0, 'Free sessions'], [null, null]])('a host whose lowest price is %s reads "%s"', (fromPrice, text) => {
-    show('hosts', { id: 'asha', hostName: 'Asha Rao', hostUsername: 'asha', profession: 'Advocate', city: 'Nagpur', serviceCount: 2, fromPrice, url: '/asha' });
-    expect(screen.getByRole('link')).toHaveAttribute('href', '/asha');
-    expect(screen.getByRole('heading', { name: 'Asha Rao' })).toBeTruthy();
-    expect(screen.getByText('Advocate, Nagpur')).toBeTruthy();
-    expect(screen.getByText('2 services')).toBeTruthy();
-    expect(screen.getByText('See profile')).toBeTruthy();
-    if (text) expect(screen.getByText(text)).toBeTruthy();
-    else expect(document.body.textContent).not.toMatch(/From|Free/);
   });
   it('the load error names what is missing', () => {
     render(<LoadError type="courses" onRetry={() => {}} />);

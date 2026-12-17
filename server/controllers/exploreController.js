@@ -15,8 +15,6 @@ const { loadTrustInputs } = require('../services/exploreTrustInputs');
 const { trustOf } = require('../lib/exploreTrust');
 const { everythingIn } = require('../lib/exploreRank');
 const { isFeatureEnabled } = require('../services/featureFlags');
-const { nextFor } = require('../services/nextAvailable');
-const { realRows } = require('../lib/demoPayment');
 const { controlRows, loadHidden, loadTeamHosts } = require('../services/searchControls');
 
 // Read-through cache TTL for the public catalog (matches host/service pages).
@@ -95,7 +93,7 @@ function baseQuery() {
     .from('services')
     .select(`id, host_id, slug, title, description, short_description, long_description, created_at, meeting_mode, price, currency, category, thumbnail_url, rating, total_reviews,
              profiles!inner(name, username, profile_image, is_verified, is_banned, location, primary_category, created_at, role, is_indexable,
-                            cover_image, google_id, linkedin_verified_at, bio, social_links, business_email_verified_at),
+                            cover_image, linkedin_verified_at, bio, social_links, business_email_verified_at),
              service_scores(effective_score, score_components)`)
     .eq('is_active', true)
     .eq('profiles.role', 'host')
@@ -109,7 +107,7 @@ function baseQuery() {
 // (service_categories.name) so guests can search "Chartered Accountant" or
 // "1:1 Session" rather than slugs. Reads precomputed service_scores.effective_score
 // (quality × penalties, baked at compute time); request time never scores.
-function toEntry(row, profLabel, svcLabel, pins, bookings, facts) {
+function toEntry(row, profLabel, svcLabel, pins, memberships, facts) {
   const host = row.profiles || {};
   const prof = host.primary_category || '';
   const svc  = row.category || '';
@@ -120,13 +118,10 @@ function toEntry(row, profLabel, svcLabel, pins, bookings, facts) {
     prof,
     profLabel: profLabel.get(prof) || '',
     svc,
-    hostId: row.host_id,
-    // For host cards. Whether an account is linked, never which one.
+    // For host cards.
     hostFacts: {
       cover: host.cover_image || null,
-      google: Boolean(host.google_id),
-      linkedin: Boolean(host.linkedin_verified_at),
-      bookings: bookings.get(row.host_id) || 0,
+      membershipCount: memberships ? memberships.get(row.host_id) || 0 : null,
     },
     // Host opted out of being found as a person; their services stay searchable.
     hostIndexable: host.is_indexable !== false,
@@ -185,21 +180,20 @@ async function buildCatalog() {
     if (!svcLabel.has(r.slug)) svcLabel.set(r.slug, r.name); // slug-only fallback
   }
   const rows = (svcRes.data || []).filter((row) => !hidden.has(`service:${row.id}`) && !hidden.has(`host:${row.host_id}`));
-  const bookings = await completedBookings([...new Set(rows.map((row) => row.host_id).filter(Boolean))]).catch(() => new Map());
-  return rows.map((row) => toEntry(row, profLabel, svcLabel, team?.has(row.host_id) ? new Map() : pins, bookings, facts));
+  const memberships = await liveMemberships([...new Set(rows.map((row) => row.host_id).filter(Boolean))]).catch(() => null);
+  return rows.map((row) => toEntry(row, profLabel, svcLabel, team?.has(row.host_id) ? new Map() : pins, memberships, facts));
 }
 
-// Completed bookings per host, for the host cards. Seeded demo rows never count. A failed
-// read is no number, not a wrong one.
-// ponytail: reads the rows and counts here; move to a SQL count past ~5,000 bookings.
-async function completedBookings(hostIds) {
+// Live membership tiers per host, for the host cards: the ones their page offers. null when
+// we could not read them, so a card never says 0 for "don't know".
+async function liveMemberships(hostIds) {
   const counts = new Map();
-  if (!hostIds.length) return counts;
-  const { data, error } = await supabaseAdmin.from('bookings')
-    .select('host_id, razorpay_payment_id, guest_email')
-    .in('host_id', hostIds).eq('status', 'completed').limit(5000);
-  if (error) { console.error('[explore.bookings]', error.message); return counts; }
-  for (const row of realRows(data)) counts.set(row.host_id, (counts.get(row.host_id) || 0) + 1);
+  if (!hostIds.length || !(await isFeatureEnabled('community_memberships'))) return counts;
+  const { data, error } = await supabaseAdmin.from('community_membership_programs')
+    .select('host_id, tiers:community_membership_tiers(status)')
+    .in('host_id', hostIds).eq('status', 'live');
+  if (error) { console.error('[explore.memberships]', error.message); return null; }
+  for (const { host_id, tiers } of data || []) counts.set(host_id, (tiers || []).filter((t) => t.status === 'live').length);
   return counts;
 }
 
@@ -394,25 +388,6 @@ async function getSuggestions(req, res) {
   }
 }
 
-// ── GET /api/explore/next?hosts=asha,bala ─────────────────────
-// The first day each host can be booked, for the host cards on screen (12 at most). Asked
-// after the cards are up, because it may have to look at their calendars. Only hosts that
-// Explore lists; anyone else, or any failure, is simply missing from the answer.
-async function getNextAvailable(req, res) {
-  const asked = [...new Set(String(req.query.hosts || '').split(',').map((u) => u.trim()).filter(Boolean))].slice(0, DEFAULT_LIMIT);
-  if (!asked.length) return res.json({ next: {} });
-  try {
-    const { lists } = await loadLists();
-    const ids = new Map((lists.services || []).filter((e) => e.hostIndexable).map((e) => [e.card.hostUsername, e.hostId]));
-    const found = await Promise.all(asked.filter((u) => ids.get(u)).map(async (u) => [u, await nextFor(ids.get(u))]));
-    setPublicCache(res, 120);
-    return res.json({ next: Object.fromEntries(found.filter(([, day]) => day.date)) });
-  } catch (err) {
-    console.error('[explore.getNextAvailable]', err);
-    return res.json({ next: {} });
-  }
-}
-
 // ── POST /api/explore/click ───────────────────────────────────
 // navigator.sendBeacon target when a card is clicked. Fire-and-forget insert.
 async function logClick(req, res) {
@@ -494,7 +469,7 @@ async function getSponsored(req, res) {
 }
 
 module.exports = {
-  listServices, serveStaleOrEmpty, getSuggestions, getNextAvailable, logClick,
+  listServices, serveStaleOrEmpty, getSuggestions, logClick,
   getFeatured, getCategories, getCollections, getSponsored,
   // For the admin search console: the same catalogue guests search, read fresh.
   buildCatalog, loadLists, bustCatalog, liveRanker, controlRows, loadHidden,

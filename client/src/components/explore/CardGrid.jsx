@@ -2,14 +2,16 @@ import ServiceCard from '../guest/FindServiceCard';
 import HostCard from './HostCard';
 import { TYPES } from '../../config/exploreTypes';
 
-const grid = 'grid grid-cols-1 gap-x-[var(--space-5)] gap-y-[var(--space-6)] sm:grid-cols-2 lg:grid-cols-4';
+const base = 'grid grid-cols-1 gap-x-[var(--space-5)] gap-y-[var(--space-6)] sm:grid-cols-2';
+// Four a row. Host cards need about 280px each, so small laptops get three.
+const columns = type => `${base} ${type === 'hosts' ? 'lg:grid-cols-3 xl:grid-cols-4' : 'lg:grid-cols-4'}`;
 
 // Cards of one type, or their placeholders while the first answer is on its way.
 // `dim` keeps the previous results readable while the next ones load.
 export default function CardGrid({ type, items, loading = false, dim = false, count = 8, rankOffset = 0 }) {
   if (loading) {
     return (
-      <div className={grid} aria-busy="true">
+      <div className={columns(type)} aria-busy="true">
         {Array.from({ length: count }, (_, index) => (
           <div key={index} aria-hidden="true" className="rounded-xl border border-[var(--border-1)] p-[var(--space-4)] motion-safe:animate-pulse">
             <div className="aspect-[4/3] rounded-md bg-[var(--bg-sunken)]" />
@@ -22,7 +24,7 @@ export default function CardGrid({ type, items, loading = false, dim = false, co
     );
   }
   return (
-    <div className={`${grid} xs-results transition-opacity duration-150 ${dim ? 'opacity-60' : ''}`}>
+    <div className={`${columns(type)} xs-results transition-opacity duration-150 ${dim ? 'opacity-60' : ''}`}>
       {items.map((item, index) => (type === 'hosts'
         ? <HostCard key={item.id} host={item} />
         : <ServiceCard key={item.id || index} type={type} service={item} rank={rankOffset + index + 1} />

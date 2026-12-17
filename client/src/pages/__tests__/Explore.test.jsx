@@ -7,7 +7,6 @@ import { ExploreCardCarousel } from '../../components/guest/ExploreRecommendatio
 import { getExploreServices, getGuestBookings } from '../../services/api';
 import { useAuth } from '../../context/AuthContext';
 import { takeAnswer } from '../../utils/exploreAnswer';
-import { pick } from '../../components/explore/__tests__/filters';
 
 vi.mock('../../services/api', () => ({
   getExploreServices: vi.fn(), getGuestBookings: vi.fn(), logExploreClick: vi.fn(),
@@ -127,24 +126,6 @@ describe('<Explore> start page', () => {
     expect(ee.querySelectorAll('use')).toHaveLength(3); // resting colour, glow, trace
   });
 
-  it('a filter chosen in the docked bar opens Services; with words, the page that fits is chosen', async () => {
-    getExploreServices.mockResolvedValue({ data: { ...reply(cards(8)).data, facets: { professions: [], cities: ['Pune'] } } });
-    const row = document.body.appendChild(document.createElement('nav'));
-    row.innerHTML = '<div data-navbar-main-row></div>'; // jsdom places everything at 0, so the bar is docked at once
-    try {
-      const first = open('/explore?utm_source=ig');
-      await screen.findByText('Pick 0');
-      pick('City', 'Pune');
-      expect(where()).toBe('/explore/services?city=Pune&utm_source=ig');
-      first.unmount();
-      getExploreServices.mockReturnValue(new Promise(() => {}));
-      open('/explore');
-      fireEvent.change(screen.getByRole('combobox', { name: /looking for/ }), { target: { value: 'seo' } });
-      pick('Price', 'Free');
-      expect(where()).toBe('/explore?q=seo&price=free');
-    } finally { row.remove(); }
-  });
-
   it('links to all services and to hosting', async () => {
     open('/explore');
     await screen.findByText('Pick 0');
@@ -245,7 +226,7 @@ describe('the other pages, from the start page', () => {
     for (const name of ['Hosts to meet', 'Courses to start with', 'Ready to download']) {
       expect(await screen.findByRole('region', { name: `${name}, swipe to browse` })).toBeTruthy();
     }
-    expect(screen.getByText('1 service')).toBeTruthy(); // still a host card
+    expect(screen.getByText(/Visit/)).toBeTruthy(); // still a host card
     vi.unstubAllGlobals();
   });
 

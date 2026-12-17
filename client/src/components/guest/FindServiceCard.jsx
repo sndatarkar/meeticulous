@@ -40,7 +40,7 @@ export default function ServiceCard({ service, type = 'services', rank, preview 
     courses: lessonCount > 0 ? `${lessonCount} lesson${lessonCount === 1 ? '' : 's'}` : '',
     products: kindLabel,
   }[type];
-  const { action, free } = TYPES[type];
+  const { action } = TYPES[type];
 
   const Card = preview ? 'article' : Link;
   const linkProps = preview ? {} : { to, onClick: type === 'services' ? () => logExploreClick({ serviceId: id, rank }) : undefined };
@@ -112,7 +112,7 @@ export default function ServiceCard({ service, type = 'services', rank, preview 
               {profession && <span className="block truncate text-[length:var(--text-caption)] leading-[var(--lh-caption)] text-[var(--fg-2)]">{profession}</span>}
             </div>
           </div>
-          <CardAction disabled={preview}>{isFree && free ? free : action}</CardAction>
+          <CardAction disabled={preview}>{action}</CardAction>
         </div>
       </div>
     </Card>

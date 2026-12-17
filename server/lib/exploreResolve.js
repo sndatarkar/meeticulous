@@ -107,7 +107,7 @@ function searchAll(lists, controls, open) {
     if (!list) continue;
     // Each page searches with the filters it has, so a tab's count is what the tab shows.
     const options = { q: controls.q, named: name === named, ranker: controls.ranker, everything, ...Object.fromEntries(TYPE_FILTERS[name].map((key) => [key, controls[key]])) };
-    const result = name === 'hosts' ? searchHosts(list, options) : search(list, options);
+    const result = name === 'hosts' ? searchHosts(list, { ...options, courses: lists.courses, products: lists.products }) : search(list, options);
     found[name] = { ...result, total: result.cards.length };
   }
   return found;
