@@ -26,6 +26,13 @@ function looksLikeQuestion(text) {
   return QUESTION_RE.test(s) || PROBLEM_RE.test(s);
 }
 
+// For someone who tagged Tithi while the model is off: are they asking for anything? Words
+// only. A missed question is worse than an extra request, so it also counts short asks
+// ("refund?"), money and account words, and common Hindi ones. Greetings, thanks and
+// plain statements fall out.
+const ASK_RE = /\?|^\W*(is|are|am|do|does|did|will|has|have)\b|\b(how|what|why|who|when|where|which|can|could|would|should|able to|any way|possible|anyone know|please|pls|plz|need|want|refund\w*|cancel\w*|delete\w*|charged|deducted|money|paid|pay|payments?|payouts?|otp|log ?in|kyc|invoices?|kaise|kya|kyu|kyun|nahi|chahiye|madad)\b/i;
+const asksSomething = (text) => ASK_RE.test(String(text || '')) || PROBLEM_RE.test(String(text || ''));
+
 // ── Tier 1 — tiny Haiku triage. Returns { answerable, route } or null (→ caller stays
 // silent). Budget-gated; a handful of output tokens via a forced tool.
 const CLASSIFY_SYSTEM = [
@@ -116,6 +123,6 @@ function appendCta(answer, route) {
 }
 
 module.exports = {
-  looksLikeQuestion, classify, decide, appendCta,
+  looksLikeQuestion, asksSomething, classify, decide, appendCta,
   _resetSilenced: () => silenced.clear(), // test-only
 };
