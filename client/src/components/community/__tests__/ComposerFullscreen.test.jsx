@@ -11,7 +11,7 @@ vi.mock('../../../services/analytics', () => ({ analytics: { track: vi.fn() }, E
 const auth = { user: { id: 'u1', name: 'Asha', is_host: true } };
 vi.mock('../../../context/AuthContext', () => ({ useAuth: () => auth }));
 
-import { createItem, getMe, getSpaces } from '../../../services/communityApi';
+import { createItem, getMe, getSpaces, searchMentions } from '../../../services/communityApi';
 import { getAvailableSlots, getMyMembership, getMyServices } from '../../../services/api';
 import ComposerForm from '../ComposerForm';
 
@@ -136,10 +136,70 @@ describe('ComposerForm fullscreen', () => {
     expect(onClose).not.toHaveBeenCalled();
     confirm.mockRestore();
   });
+});
 
-  it('lets a host with a live membership choose who sees the post', async () => {
-    getMyMembership.mockResolvedValueOnce({ data: { program: { status: 'live', tiers: [{ id: 't1', name: 'Inner circle', type: 'paid', status: 'live', price_inr: 499 }] } } });
-    setup();
-    expect(await screen.findByText('Who can see this?')).toBeInTheDocument();
+// Founder, 2026-12-17: several open boxes at once squashed the writing area.
+const MEMBERSHIP = { data: { program: { status: 'live', tiers: [{ id: 't1', name: 'Inner circle', type: 'paid', status: 'live', price_inr: 499 }] } } };
+describe.each(['fullscreen', 'page'])('ComposerForm panels (%s)', (variant) => {
+  const open = async () => {
+    render(<MemoryRouter><ComposerForm variant={variant} defaultKind="post" onClose={vi.fn()} /></MemoryRouter>);
+    return screen.findByLabelText(/on your mind/i);
+  };
+  const tool = (name) => screen.getByRole('button', { name });
+  const search = () => screen.queryByLabelText('Search members');
+  const pickAastha = async () => {
+    await userEvent.click(tool(/^Add collaborators/));
+    await userEvent.type(search(), 'aas');
+    await userEvent.click(await screen.findByRole('button', { name: /aastha-n/i }));
+  };
+  beforeEach(() => {
+    searchMentions.mockResolvedValue({ members: [{ id: 'a1', name: 'Aastha Nikhare', username: 'aastha-n' }, { id: 'a2', name: 'Aastha Dadure', username: 'aastha-d' }] });
+  });
+
+  it('closes the collaborator box once someone is picked, and reopens it for a second', async () => {
+    await open();
+    await pickAastha();
+    expect(search()).toBeNull();
+    expect(screen.getByRole('button', { name: 'Remove Aastha Nikhare' })).toBeInTheDocument();
+    await userEvent.click(tool(/^Add collaborators/));
+    expect(search()).toBeInTheDocument();
+  });
+
+  it('keeps one box open at a time, and what was typed in the other', async () => {
+    await open();
+    await userEvent.click(tool('Create a poll'));
+    await userEvent.type(screen.getByPlaceholderText('Choice 1'), 'Sat');
+    await userEvent.type(screen.getByPlaceholderText('Choice 2'), 'Sun');
+    await userEvent.click(tool(/^Add collaborators/));
+    expect(screen.queryByPlaceholderText('Choice 1')).toBeNull();
+    expect(search()).toBeInTheDocument();
+    await userEvent.click(tool('Edit poll: 2 choices'));
+    expect(search()).toBeNull();
+    expect(screen.getByPlaceholderText('Choice 1').value).toBe('Sat');
+  });
+
+  it('folds the open box away when you go back to writing', async () => {
+    const body = await open();
+    await userEvent.click(tool(/^Add collaborators/));
+    await userEvent.click(body);
+    expect(search()).toBeNull();
+  });
+
+  it('picks who can see the post from a card icon in the toolbar', async () => {
+    getMyMembership.mockResolvedValue(MEMBERSHIP);
+    const body = await open();
+    await userEvent.type(body, 'For members');
+    await userEvent.click(await screen.findByRole('button', { name: 'Who can see this: Everyone' }));
+    await userEvent.click(screen.getByRole('radio', { name: /Inner circle/ }));
+    expect(tool('Who can see this: Inner circle members')).toBeInTheDocument();
+    await userEvent.type(screen.getByLabelText(/Teaser line/), 'Join to read');
+    await userEvent.click(tool('Post'));
+    expect(createItem).toHaveBeenCalledWith(expect.objectContaining({ audience: 'tier', audience_tier_id: 't1', teaser_line: 'Join to read' }));
+  });
+
+  it('shows no card icon to a host without a live membership', async () => {
+    getMyMembership.mockResolvedValue({ data: { program: null } });
+    await open();
+    expect(screen.queryByRole('button', { name: /^Who can see this/ })).toBeNull();
   });
 });
