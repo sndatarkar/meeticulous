@@ -300,9 +300,9 @@ const MenuLinks = ({ items, user, onNavigate }) =>
 
 // ── Badge pill ────────────────────────────────────────────────────────────────
 
-const BadgePill = ({ count }) =>
+const BadgePill = ({ count, place = '-top-1.5 -right-2' }) =>
   count > 0 ? (
-    <span className="absolute -top-1.5 -right-2 min-w-[15px] h-[15px] px-0.5 rounded-full bg-primary text-white text-[9px] font-bold flex items-center justify-center leading-none pointer-events-none">
+    <span className={`absolute ${place} min-w-[15px] h-[15px] px-0.5 rounded-full bg-primary text-white text-[9px] font-bold flex items-center justify-center leading-none pointer-events-none`}>
       {count > 99 ? '99+' : count}
     </span>
   ) : null;
@@ -785,7 +785,7 @@ const Navbar = ({ compact = false }) => {
           )}
 
           {/* Right actions */}
-          <div className={`flex items-center gap-1 ${onExplore && !user ? 'ml-auto sm:ml-[var(--space-2)]' : onExploreStart ? 'ml-auto md:ml-[var(--space-5)]' : 'ml-auto'}`}>
+          <div className={`flex items-center gap-1 max-[379px]:gap-0 [&>*]:shrink-0 ${onExplore && !user ? 'ml-auto sm:ml-[var(--space-2)]' : onExploreStart ? 'ml-auto md:ml-[var(--space-5)]' : 'ml-auto'}`}>
 
             {/* Search — always-on creator discovery entry point. Explore has its own search. */}
             {!onExplore && <Link
@@ -818,7 +818,8 @@ const Navbar = ({ compact = false }) => {
                     aria-haspopup="dialog"
                   >
                     <Bell size={19} strokeWidth={1.7} />
-                    <BadgePill count={badges.notifications} />
+                    {/* On the bell, not on the padded button's corner, where it floated off it. */}
+                    <BadgePill count={badges.notifications} place="right-1 top-1" />
                   </button>
 
                   {/* Notifications panel */}

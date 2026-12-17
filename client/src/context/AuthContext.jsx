@@ -1,4 +1,5 @@
 import { createContext, useContext, useState, useEffect, useRef } from 'react';
+import { clearAllDrafts } from '../utils/formDrafts';
 import { analytics, EVENTS } from '../services/analytics';
 import { personProps } from '../services/analytics/person';
 import { registerUser, loginUser, loginUnified as apiLoginUnified, loginWithPhone as apiLoginWithPhone, verifyOtpLogin as apiVerifyOtpLogin, setUserPassword, getGoogleAuthUrl, getVendorGoogleUrl, recordInviteVisit, getMe, becomeHost as apiBecomeHost, cancelHosting as apiCancelHosting } from '../services/api';
@@ -349,6 +350,7 @@ export const AuthProvider = ({ children }) => {
     }
     // The next sign-in is a new session: the booking-alerts prompt may show again.
     try { sessionStorage.removeItem('mt_push_prompt_dismissed'); } catch { /* private mode */ }
+    clearAllDrafts(); // half-filled forms don't stay behind on a shared computer
     await clearSession();
     window.location.assign(opts.to || (!isPrivate ? pathname + search : wasHost ? '/login?as=host' : '/'));
   };

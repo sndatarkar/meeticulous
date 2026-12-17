@@ -14,6 +14,7 @@ import { markLinkShared } from '../../services/api';
 import { Drawer, PageHeading, cn } from '../../components/dashboard/ui/v2';
 import { activeGrowTab, growTabs, pageUrl } from './growModel';
 import useFeatureFlags from '../../hooks/useFeatureFlags';
+import useHeldLayout from '../../hooks/useHeldLayout';
 
 /* Copy the public booking link. Ticks the setup checklist's "share" step with the
  * same localStorage key + share signal Today and GoLiveChecklist use. */
@@ -140,7 +141,7 @@ const BottomSheet = ({ open, onClose, title, footer, children, bodyClassName = '
           <motion.div key="grow-sheet-backdrop" className="fixed inset-0 z-[100] bg-ink/45" aria-hidden="true" onClick={onClose}
             initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.2 }} />
           <motion.section key="grow-sheet" role="dialog" aria-modal="true" aria-label={title}
-            className="dash-v2 fixed inset-x-0 bottom-0 z-[101] flex max-h-[92dvh] flex-col overflow-hidden rounded-t-[32px] bg-white shadow-[var(--shadow-lg)]"
+            className="dash-v2 fixed inset-x-0 bottom-[var(--kb-inset)] z-[101] flex max-h-[calc(92dvh-var(--kb-inset))] flex-col overflow-hidden rounded-t-[32px] bg-white shadow-[var(--shadow-lg)]"
             initial={from} animate={{ y: 0, opacity: 1 }} exit={{ ...from, transition: { duration: 0.18, ease: EASE } }}
             transition={{ duration: 0.26, ease: EASE }}
             drag="y" dragControls={drag} dragListener={false} dragConstraints={{ top: 0, bottom: 0 }} dragElastic={{ top: 0, bottom: 0.7 }}
@@ -164,16 +165,16 @@ const BottomSheet = ({ open, onClose, title, footer, children, bodyClassName = '
     document.body,
   );
 };
-export const Sheet = (props) => (useIsDesktop() ? <Drawer {...props} /> : <BottomSheet {...props} />);
+export const Sheet = (props) => (useHeldLayout(useIsDesktop(), props.open) ? <Drawer {...props} /> : <BottomSheet {...props} />);
 
 /* ── PinnedBar — the screen's one main action, in the thumb zone. ─────────
  * Portalled to <body> so it sits OUTSIDE the shell's PullToRefresh (inside it,
  * the bar scrolled with the page — Clients hit this). Phone only: it rests on
- * the bottom tab bar (77px + safe area), clear of the raised Grow button. */
+ * the bottom tab bar, or on the keyboard while it is up (--dock-bottom). */
 export const PinnedBar = ({ children, show = true }) => createPortal(
   <AnimatePresence>
     {show && (
-      <motion.div key="grow-pinned" className="dash-v2 fixed inset-x-0 bottom-[calc(77px+env(safe-area-inset-bottom,0px))] z-30 border-t border-neutral-200 bg-white/95 px-4 py-3 backdrop-blur lg:hidden"
+      <motion.div key="grow-pinned" className="dash-v2 fixed inset-x-0 bottom-[var(--dock-bottom)] z-30 border-t border-neutral-200 bg-white/95 px-4 py-3 backdrop-blur lg:hidden"
         initial={{ y: 16, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 16, opacity: 0 }} transition={{ duration: 0.2, ease: EASE }}>
         {children}
       </motion.div>

@@ -22,6 +22,7 @@
  * a booking is an activation problem, not a dormancy one (that track is
  * services/activationNudges.js).
  */
+const firstNameOf = require('../utils/firstName');
 const { supabaseAdmin } = require('../config/supabase');
 const { isFeatureEnabled } = require('./featureFlags');
 const notificationEngine = require('./notificationEngine');
@@ -81,7 +82,7 @@ async function runDormancyNudges() {
 
     if (await alreadyNudged(stage.event, p.email)) { skipped++; continue; }
 
-    const firstName = (p.name || '').trim().split(/\s+/)[0] || 'there';
+    const firstName = firstNameOf(p.name, 'there');
     const dashboardUrl = `${process.env.CLIENT_URL || 'https://meeticulous.com'}/dashboard`;
 
     await notificationEngine.send({

@@ -13,6 +13,7 @@
  *
  * WhatsApp template params (all events): [ firstName, deepLink ].
  */
+const firstNameOf = require('../utils/firstName');
 const { supabaseAdmin } = require('../config/supabase');
 const { isFeatureEnabled } = require('./featureFlags');
 const notificationEngine = require('./notificationEngine');
@@ -79,7 +80,7 @@ async function runActivationNudges() {
         username = p?.username;
         if (!username) { skipped++; continue; }
       }
-      const firstName = (h.name || '').trim().split(/\s+/)[0] || 'there';
+      const firstName = firstNameOf(h.name, 'there');
       const link = rule.link(username);
 
       // Engine gates each channel on the event's is_active + whatsapp_enabled /

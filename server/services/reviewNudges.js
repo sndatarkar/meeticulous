@@ -16,6 +16,7 @@
  * Reviews land in the `reviews` table (booking_id + reviewer_id + rating).
  * A booking is considered already-reviewed if ANY review row exists for its id.
  */
+const firstNameOf = require('../utils/firstName');
 const { supabaseAdmin } = require('../config/supabase');
 const { isFeatureEnabled } = require('./featureFlags');
 const notificationEngine = require('./notificationEngine');
@@ -74,7 +75,7 @@ async function runReviewNudges() {
       .from('profiles').select('name, username').eq('id', b.host_id).maybeSingle();
     if (!host) { skipped++; continue; }
 
-    const firstName = (b.guest_name || '').trim().split(/\s+/)[0] || 'there';
+    const firstName = firstNameOf(b.guest_name, 'there');
     const reviewUrl = `${BASE()}/${host.username || ''}?review=${b.id}`;
 
     await notificationEngine.send({

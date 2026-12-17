@@ -11,9 +11,10 @@ import {
 import ComingSoonTeaser from "../components/dashboard/ComingSoonTeaser";
 import useAddNewRoute from "../hooks/useAddNewRoute";
 import useFeatureFlags from "../hooks/useFeatureFlags";
+import useFormDraft from "../hooks/useFormDraft";
 import {
   KeptPage, KeptHeader, KeptList, KeptRow, RowThumb, RowSwitch, IconAction, KeptEditor, KeptEmpty,
-  KeptError, KeptSkeleton, PinnedAction, pinnedBtn, primaryBtn,
+  KeptError, KeptSkeleton, PinnedAction, pinnedBtn, primaryBtn, DraftNotice,
 } from "./catalog/KeptKit";
 import { formatInr } from "../utils/membershipPricing";
 
@@ -44,6 +45,8 @@ export default function HostCoupons() {
   const [coupons, setCoupons] = useState(null); // null = loading
   const [loadError, setLoadError] = useState(null); // 'disabled' | 'error'
   const [form, setForm] = useState(emptyForm);
+  // Saved, cancelled or closed, the form goes back to empty and the draft with it.
+  const draft = useFormDraft({ name: "coupon:new", base: emptyForm, value: form, restore: setForm });
   const [showForm, setShowForm] = useState(false);
   const [saving, setSaving] = useState(false);
   const [confirmDel, setConfirmDel] = useState(null); // coupon row
@@ -149,6 +152,8 @@ export default function HostCoupons() {
 
   // Form fields, shared by the legacy card and the Kept editor.
   const couponFields = (
+          <div className="space-y-4">
+            <DraftNotice draft={draft} />
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <FormField label="Code" htmlFor="c-code" required hint="3–24 letters, numbers, - or _">
                 <Input id="c-code" value={form.code} onChange={set("code")} placeholder="WELCOME10"
@@ -174,6 +179,7 @@ export default function HostCoupons() {
                 <Input id="c-exp" type="date" min={todayIST()} value={form.expires_at} onChange={set("expires_at")} />
               </FormField>
             </div>
+          </div>
   );
 
   if (kept) {

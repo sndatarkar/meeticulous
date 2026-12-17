@@ -24,6 +24,7 @@ import {
 import {
   BandPrimary, ClientsProPreview, isLapsing, lastSeen, noShowWord, press, waLink,
 } from './ClientsV2';
+import firstNameOf from '../utils/firstName';
 
 const lower = (s) => String(s || '').toLowerCase();
 const fmtDate = (iso) => new Date(iso).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
@@ -41,7 +42,7 @@ export const lastVisit = (history, now = Date.now()) => history
 
 // The prefilled "come back" message. Pure, tested.
 export const bookAgainText = (name, url, lapsing) => {
-  const first = (name || '').trim().split(/\s+/)[0];
+  const first = firstNameOf(name);
   const hi = first ? `Hi ${first}` : 'Hi';
   return lapsing
     ? `${hi}, it's been a while! Here's my booking link if you'd like to come back: ${url}`
@@ -364,7 +365,7 @@ const ClientDetail = () => {
           fixed child to them instead of the screen. */}
       {sendLink && createPortal(
         <div aria-hidden={!collapsed}
-          className={cn('fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom,0px)+76px)] z-30 bg-cream/90 px-4 pb-4 pt-2 backdrop-blur-md lg:hidden',
+          className={cn('fixed inset-x-0 bottom-[var(--dock-bottom)] z-30 bg-cream/90 px-4 pb-4 pt-2 backdrop-blur-md lg:hidden',
             'transition-[transform,opacity] ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transform-none',
             collapsed ? 'translate-y-0 opacity-100 duration-200' : 'pointer-events-none translate-y-3 opacity-0 duration-150')}>
           <a href={sendLink} target="_blank" rel="noreferrer" tabIndex={collapsed ? 0 : -1}

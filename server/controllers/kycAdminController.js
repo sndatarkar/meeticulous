@@ -4,6 +4,7 @@
  * Sensitive numbers stay masked even for admins; verification is done by eye
  * against the document images (served as short-lived signed URLs).
  */
+const firstNameOf = require('../utils/firstName');
 const { supabaseAdmin } = require('../config/supabase');
 const { safeError } = require('../utils/httpError');
 const { maskPan, maskAadhaar, maskAccount, maskPhone } = require('../utils/kycCrypto');
@@ -161,7 +162,7 @@ const decideKyc = async (req, res) => {
           email: data.email,
           name: data.full_name,
           emailData: {
-            first_name: (data.full_name || '').split(' ')[0],
+            first_name: firstNameOf(data.full_name),
             review_note: data.review_note || 'Please review the requirements and resubmit.',
             support_email: 'team@meeticulous.com',
           },
