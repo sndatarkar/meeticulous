@@ -256,6 +256,7 @@ h2.font-sans:where(:not(.for-page *):not(.feature-page-dark *)) {
   --adm-accent: var(--maroon-600);
   --adm-th-bg: var(--neutral-50);
   --adm-hover: var(--pink-100);
+  --adm-skeleton: var(--neutral-300); /* loading blocks: must show on white cards AND the cream page */
   --adm-header-bg: var(--neutral-0);
   --adm-ok: var(--green-600);      --adm-ok-bg: var(--green-100);
   --adm-warn: var(--marigold-800); --adm-warn-bg: var(--marigold-100);
@@ -272,6 +273,7 @@ h2.font-sans:where(:not(.for-page *):not(.feature-page-dark *)) {
   --adm-text-3: #71717a;
   --adm-th-bg: #1c1c20;
   --adm-hover: rgba(255, 255, 255, 0.05);
+  --adm-skeleton: rgba(255, 255, 255, 0.14);
   --adm-header-bg: rgba(23, 23, 26, 0.95);
   --adm-ok: #4ade80;      --adm-ok-bg: rgba(34, 197, 94, 0.12);
   --adm-warn: #fbbf24;    --adm-warn-bg: rgba(245, 158, 11, 0.12);
