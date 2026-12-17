@@ -3,8 +3,9 @@
 // object the SEO and GEO scorers read. Pure — no I/O. See docs/seo-scoring-framework.md.
 
 const { flattenJsonLd } = require('../seoParse');
+const { HOST_DATA_TYPES } = require('../pageClassify');
 
-const ENTITY_TYPES = ['Organization', 'Person', 'ProfilePage', 'Service', 'LocalBusiness', 'Product', 'Article', 'BlogPosting'];
+const ENTITY_TYPES = ['Organization', 'Person', 'ProfilePage', 'Service', 'LocalBusiness', 'Product', 'Course', 'Article', 'BlogPosting'];
 const GENERIC_H1 = new Set(['meeticulous', 'home', 'welcome', 'untitled', 'services', 'profile']);
 
 const lc = (s) => String(s || '').toLowerCase();
@@ -55,7 +56,7 @@ function bodyFrom(page) {
     jsonLd: flattenJsonLd(raw.jsonLd || []),
     entity: null,
     evidence: { reviewCount: 0, avgRating: 0 },
-    source: page.page_type === 'host' || page.page_type === 'service' ? 'meta-only' : 'crawled',
+    source: HOST_DATA_TYPES.has(page.page_type) ? 'meta-only' : 'crawled',
   };
 }
 

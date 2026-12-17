@@ -7,10 +7,14 @@
 const { supabaseAdmin } = require('../config/supabase');
 const responseCache = require('../services/responseCache');
 const { setPublicCache } = require('../utils/httpCache');
-const { search, searchHosts, suggest, suggestGood, facetsOf, typeWordOf, norm, cityOf } = require('../lib/exploreSearch');
-const { OPEN_TYPES, TYPE_FILTERS, PRODUCT_KINDS } = require('../lib/exploreTypes');
-const { chooseType, PEOPLE } = require('../lib/exploreChoose');
+const { suggest, suggestGood, facetsOf, professionName, norm, cityOf } = require('../lib/exploreSearch');
+const { OPEN_TYPES, PRODUCT_KINDS } = require('../lib/exploreTypes');
+const { resolve, listOf } = require('../lib/exploreResolve');
 const { loadCourses, loadProducts } = require('../services/exploreGoods');
+const { loadTrustInputs } = require('../services/exploreTrustInputs');
+const { trustOf } = require('../lib/exploreTrust');
+const { everythingIn } = require('../lib/exploreRank');
+const { isFeatureEnabled } = require('../services/featureFlags');
 const { controlRows, loadHidden, loadTeamHosts } = require('../services/searchControls');
 
 // Read-through cache TTL for the public catalog (matches host/service pages).
@@ -24,7 +28,7 @@ const CATALOG_CAP = 2000;
 // memory per request. Replaces the per-query `explore:v3:` keys, so pagination,
 // filters and every query share a single DB read per 120s. Bump the version
 // whenever toEntry's shape changes, so stored entries are never misread.
-const CACHE_PREFIX = 'explore:v7:';
+const CACHE_PREFIX = 'explore:v10:';
 
 const MODES = ['online', 'offline'];
 const PRICES = ['free', 'under-1000', '1000-plus'];
@@ -87,8 +91,9 @@ function logSearchEvent(req, { q, filters, page, results }) {
 function baseQuery() {
   return supabaseAdmin
     .from('services')
-    .select(`id, host_id, slug, title, description, short_description, meeting_mode, price, currency, category, thumbnail_url, rating, total_reviews,
-             profiles!inner(name, username, profile_image, is_verified, is_banned, location, primary_category, created_at, role, is_indexable),
+    .select(`id, host_id, slug, title, description, short_description, long_description, created_at, meeting_mode, price, currency, category, thumbnail_url, rating, total_reviews,
+             profiles!inner(name, username, profile_image, is_verified, is_banned, location, primary_category, created_at, role, is_indexable,
+                            cover_image, linkedin_verified_at, bio, social_links, business_email_verified_at),
              service_scores(effective_score, score_components)`)
     .eq('is_active', true)
     .eq('profiles.role', 'host')
@@ -102,17 +107,22 @@ function baseQuery() {
 // (service_categories.name) so guests can search "Chartered Accountant" or
 // "1:1 Session" rather than slugs. Reads precomputed service_scores.effective_score
 // (quality × penalties, baked at compute time); request time never scores.
-function toEntry(row, profLabel, svcLabel, pins) {
+function toEntry(row, profLabel, svcLabel, pins, memberships, facts) {
   const host = row.profiles || {};
   const prof = host.primary_category || '';
   const svc  = row.category || '';
-  const card = toCard(row);
+  const card = { ...toCard(row), profession: professionName(prof, profLabel) };
   return {
     card,
     eff: Number(scoreOf(row)?.effective_score) || 0,
     prof,
     profLabel: profLabel.get(prof) || '',
     svc,
+    // For host cards.
+    hostFacts: {
+      cover: host.cover_image || null,
+      membershipCount: memberships ? memberships.get(row.host_id) || 0 : null,
+    },
     // Host opted out of being found as a person; their services stay searchable.
     hostIndexable: host.is_indexable !== false,
     mode: card.meetingMode,
@@ -123,6 +133,18 @@ function toEntry(row, profLabel, svcLabel, pins) {
     loc: norm(host.location),
     city: cityOf(host.location),
     pins: pins.get(row.id) || [], // checked against the clock on every search
+    // Points only: the bio, links and verification dates behind them stay here.
+    trust: trustOf({
+      listing: {
+        title: row.title, description: row.long_description || row.description || row.short_description,
+        cover: row.thumbnail_url, category: svc, createdAt: row.created_at,
+      },
+      host: {
+        photo: host.profile_image, bio: host.bio, social: host.social_links,
+        verified: Boolean(host.linkedin_verified_at || host.business_email_verified_at),
+      },
+      facts: facts.get(`service:${row.id}`),
+    }),
   };
 }
 
@@ -131,13 +153,14 @@ const bustCatalog = () => responseCache.bust(CACHE_PREFIX);
 
 // One DB read (+ four tiny lookups) builds the whole searchable catalog.
 async function buildCatalog() {
-  const [svcRes, profRes, catRes, hidden, pinRes] = await Promise.all([
+  const [svcRes, profRes, catRes, hidden, pinRes, facts] = await Promise.all([
     baseQuery().limit(CATALOG_CAP),
     supabaseAdmin.from('categories').select('slug, label'),
     supabaseAdmin.from('service_categories').select('primary_category, slug, name'),
     loadHidden(),
     supabaseAdmin.from('search_pins').select('query, service_id, position, starts_at, ends_at')
       .gt('ends_at', new Date().toISOString()),
+    loadTrustInputs(),
   ]);
   if (svcRes.error) throw svcRes.error; // thrown → not cached; outer catch returns 500
   // No pin for our own listings, even one made before the host got the team badge. If we
@@ -156,14 +179,26 @@ async function buildCatalog() {
     svcLabel.set(`${r.primary_category}|${r.slug}`, r.name);
     if (!svcLabel.has(r.slug)) svcLabel.set(r.slug, r.name); // slug-only fallback
   }
-  return (svcRes.data || [])
-    .filter((row) => !hidden.has(`service:${row.id}`) && !hidden.has(`host:${row.host_id}`))
-    .map((row) => toEntry(row, profLabel, svcLabel, team?.has(row.host_id) ? new Map() : pins));
+  const rows = (svcRes.data || []).filter((row) => !hidden.has(`service:${row.id}`) && !hidden.has(`host:${row.host_id}`));
+  const memberships = await liveMemberships([...new Set(rows.map((row) => row.host_id).filter(Boolean))]).catch(() => null);
+  return rows.map((row) => toEntry(row, profLabel, svcLabel, team?.has(row.host_id) ? new Map() : pins, memberships, facts));
+}
+
+// Live membership tiers per host, for the host cards: the ones their page offers. null when
+// we could not read them, so a card never says 0 for "don't know".
+async function liveMemberships(hostIds) {
+  const counts = new Map();
+  if (!hostIds.length || !(await isFeatureEnabled('community_memberships'))) return counts;
+  const { data, error } = await supabaseAdmin.from('community_membership_programs')
+    .select('host_id, tiers:community_membership_tiers(status)')
+    .in('host_id', hostIds).eq('status', 'live');
+  if (error) { console.error('[explore.memberships]', error.message); return null; }
+  for (const { host_id, tiers } of data || []) counts.set(host_id, (tiers || []).filter((t) => t.status === 'live').length);
+  return counts;
 }
 
 // One cached list per type. Hosts are read from the services list.
 const LISTS = { services: buildCatalog, courses: loadCourses, products: loadProducts };
-const listOf = (type) => (type === 'hosts' ? 'services' : type);
 const openLists = () => [...new Set(OPEN_TYPES.map(listOf))];
 
 // { services: entry[], courses: entry[], … } for the open types. A list that fails to
@@ -229,34 +264,17 @@ const paginate = (ranked, page, limit) => {
   return { total, totalPages, start, items: ranked.slice(start, start + limit) };
 };
 
+// Which ranking guests get. The flag ships OFF and fails closed: any doubt keeps the old one.
+const liveRanker = async () => ((await isFeatureEnabled('explore_ranker_v2')) ? 'v2' : '');
+
 // One response shape for the live and the rate-limited path, so both always
 // honour the same filters.
 function buildResponse(lists, controls) {
   const { category, service, q, price, kind, page, limit } = controls;
-  const found = {};
-  const counts = {};
-  const named = typeWordOf(q);
-  for (const name of OPEN_TYPES) {
-    const list = lists[listOf(name)];
-    if (!list) continue;
-    // Each page searches with the filters it has, so a tab's count is what the tab shows.
-    const options = { q, named: name === named, ...Object.fromEntries(TYPE_FILTERS[name].map((key) => [key, controls[key]])) };
-    const result = name === 'hosts' ? searchHosts(list, options) : search(list, options);
-    found[name] = { ...result, total: result.cards.length };
-    // Real matches only: "here is everything else" is not a match.
-    counts[name] = result.match === 'exact' || result.match === 'partial' ? result.cards.length : 0;
-  }
-  // A city or "in person" typed now, or a filter the guest can see. On Courses and
-  // Products a remembered city is in the address but not on the page.
-  const seen = found.services || {};
-  const typed = seen.parsed?.location || seen.parsed?.mode === 'offline';
-  const filtered = (!controls.prefer || PEOPLE.includes(controls.prefer)) && (seen.applied?.city || seen.applied?.mode === 'offline');
-  const type = controls.type !== 'auto' ? controls.type : chooseType({
-    q, found, prefer: controls.prefer, place: Boolean(typed || filtered), open: OPEN_TYPES,
-    hostNames: (lists.services || []).filter((e) => e.hostIndexable).map((e) => norm(e.card.hostName)),
-  });
-  if (!found[type]) return null; // the one list this answer needs is missing
-  const { cards, parsed, applied, match } = found[type];
+  const answer = resolve(lists, controls, OPEN_TYPES);
+  if (!answer) return null; // the one list this answer needs is missing
+  const { type, found, counts, controls: used } = answer;
+  const { cards, parsed, applied, match, corrected } = found[type];
   const { total, totalPages, start, items } = paginate(cards, page, limit);
   return {
     start,
@@ -265,10 +283,14 @@ function buildResponse(lists, controls) {
       items,
       ...(type === 'services' ? { services: items } : {}), // the original name, for existing callers
       // `match` tells the client when results are a fallback (partial / relaxed).
-      meta: { page, limit, total, totalPages, hasMore: page < totalPages, match, counts },
+      meta: { page, limit, total, totalPages, hasMore: page < totalPages, match, counts, corrected },
       // `parsed`: what was understood from the typed words. `applied`: the city and
       // mode actually asked for, typed or chosen, even when results had to relax them.
-      filters: { category, service, q, price, kind, parsed, applied },
+      // price, category, service and kind include what was read from the words.
+      filters: {
+        category, service, q, price, kind, parsed,
+        applied: { ...applied, price: used.price, category: used.category, service: used.service, kind: used.kind },
+      },
       facets: facetsOf(lists[listOf(type)].filter((e) => type !== 'hosts' || e.hostIndexable)),
     },
   };
@@ -287,18 +309,17 @@ async function listServices(req, res) {
     // Read-through cache (120s, Redis L1, fail-open) of the whole catalog. The
     // query is parsed deterministically ("Mock Interview offline Nagpur" →
     // topic/city/mode) and matched in memory — see lib/exploreSearch.js.
-    const { lists, errors } = await loadLists();
-    const answer = buildResponse(lists, controls);
+    const [{ lists, errors }, ranker] = await Promise.all([loadLists(), liveRanker()]);
+    const answer = buildResponse(lists, { ...controls, ranker });
     if (!answer) throw errors[listOf(controls.type)] || errors.services || new Error('list missing');
     const { body, start } = answer;
 
     if (req.query.log !== '0') {
-      const { category, service, price, kind } = controls;
-      const { parsed, applied } = body.filters;
+      const { parsed, applied: { city, mode, price, category, service, kind } } = body.filters;
       logSearchEvent(req, {
         q: controls.q,
         filters: {
-          type: body.type, auto: controls.type === 'auto', category, service, price, kind, ...parsed, applied, match: body.meta.match,
+          type: body.type, auto: controls.type === 'auto', category, service, price, kind, ...parsed, applied: { city, mode }, match: body.meta.match,
         },
         page: controls.page,
         // Only services are named service_id; explore_clicks and the admin console join on it.
@@ -324,8 +345,8 @@ async function serveStaleOrEmpty(req, res) {
   try {
     const controls = parseControls(req);
     if (controls.error) return res.status(400).json({ message: controls.error });
-    const lists = await peekLists();
-    const answer = buildResponse(lists, controls);
+    const [lists, ranker] = await Promise.all([peekLists(), liveRanker()]);
+    const answer = buildResponse(lists, { ...controls, ranker });
     if (answer) {
       const { body } = answer;
       if (Object.keys(lists).length === openLists().length) setPublicCache(res, 120);
@@ -352,11 +373,12 @@ async function getSuggestions(req, res) {
   const q = String(req.query.q || '').trim().slice(0, 80);
   if (q.length < 2) return res.json({ suggestions: [] });
   try {
-    const { lists, errors } = await loadLists();
+    const [{ lists, errors }, ranker] = await Promise.all([loadLists(), liveRanker()]);
+    const how = { ranker, everything: everythingIn(lists) };
     const suggestions = [
-      ...suggest(lists.services, q),
-      ...suggestGood(lists.courses, q, 'courses'),
-      ...suggestGood(lists.products, q, 'products'),
+      ...suggest(lists.services, q, how),
+      ...suggestGood(lists.courses, q, 'courses', how),
+      ...suggestGood(lists.products, q, 'products', how),
     ];
     if (!Object.keys(errors).length) setPublicCache(res, 120);
     return res.json({ suggestions });
@@ -450,5 +472,5 @@ module.exports = {
   listServices, serveStaleOrEmpty, getSuggestions, logClick,
   getFeatured, getCategories, getCollections, getSponsored,
   // For the admin search console: the same catalogue guests search, read fresh.
-  buildCatalog, bustCatalog, controlRows, loadHidden,
+  buildCatalog, loadLists, bustCatalog, liveRanker, controlRows, loadHidden,
 };

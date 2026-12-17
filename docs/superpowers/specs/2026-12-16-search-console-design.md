@@ -1,6 +1,6 @@
 # Search console: control, measure and weight search from super admin
 
-**Status:** APPROVED by the founder, 2026-12-16. Step 1 is built on `feat/search-console`. Steps 2 to 4 are not started.
+**Status:** APPROVED by the founder, 2026-12-16. Step 1 is merged. Step 2 is built on `feat/search-ranker`, switched off. Steps 3 and 4 are not started.
 **Date:** 2026-12-16
 **Builds on:** [Explore hub spec](2026-12-16-explore-hub-design.md) (PR #727) and the research report
 [Search ranking for Meeticulous](https://claude.ai/artifact/S4473pPncqEGbX4CjGkkyg)
@@ -104,6 +104,18 @@ it goes.
 - **Price, plan and payment never add points.** A Pro host does not rank higher for being Pro.
 - **No signal guesses.** Missing evidence gives a neutral value where the host could not have it yet
   (reviews, clicks). It gives zero where the host can fix it (cover image, social link).
+
+### As built (step 2, 2026-12-16)
+
+- **Files:** `server/lib/exploreRank.js` (relevance), `server/lib/exploreTrust.js` (trust), `explore_trust_inputs()` (v3.262, facts only).
+- **Switch:** feature flag `explore_ranker_v2`, off by default and off if it cannot be read.
+- **Relevance, 75 points:** words 63, phrase in the title 12. The report's 8 points for "right type" went to words, because
+  every type now has its own page. Field weights: title 1, host name 0.9, category 0.8, description 0.3 (short and long
+  are searched as one text).
+- **Sales count different buyers.** A buyer whose orders were all free counts for a quarter.
+- **Only cancellations made by the host cost points.** A cancellation with nobody recorded does not.
+- **Meta title and description are not searched yet.** No active service had one.
+- **Filters typed as words** ("free", "under 500") are read by `exploreResolve.js`, before ranking.
 
 ### Changing weights
 1. Edit a draft in `/admin/search/weights`. The points must still add up to 100.
