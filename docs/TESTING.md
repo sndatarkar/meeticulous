@@ -244,10 +244,10 @@ describe('myFunction', () => {
 ```js
 const { computeBreakdown } = require('../../lib/pricingEngine');
 
-test('free plan: 5% commission on ₹100 service', () => {
-  const result = computeBreakdown(100, 5, 10, 0.18);
-  expect(result.commission).toBe(5);
-  expect(result.customerTotal).toBe(111.80);
+test('Starter: 9% commission on a ₹1,000 appointment', () => {
+  const result = computeBreakdown({ servicePrice: 1000, commissionPercentage: 9, platformFee: 10, gstRate: 0.18 });
+  expect(result.commission).toBe(90);
+  expect(result.customerTotal).toBe(1010);
 });
 ```
 
