@@ -1,6 +1,6 @@
 ---
 name: ship-release
-description: "Meeticulous end-of-day ship: merge the current release/YYYY-MM branch into main in ONE merge commit, wait for CI + Render + Vercel deploys, smoke-test prod, then clean up stale branches and worktrees. Use when the founder says /ship-release, 'ship the release', 'end of day merge', or 'run the cleanup of the day'."
+description: "Meeticulous end-of-day ship: merge the current release/YYYY-MM branch into main in ONE merge commit, wait for CI + Render + Vercel deploys, smoke-test prod, clean up stale branches and worktrees, then write the testing team's document (release-test-plan). Use when the founder says /ship-release, 'ship the release', 'end of day merge', or 'run the cleanup of the day'."
 trigger: /ship-release
 ---
 
@@ -173,7 +173,13 @@ git branch -f $REL origin/$REL 2>/dev/null; git branch -f main origin/main 2>/de
 Never delete a branch checked out in a worktree, or a local-only branch with commits not on
 origin — list those instead.
 
-## 7. Report
+## 7. Test document
+Only when this ship merged something, and step 5 passed (Render live, Vercel `READY`, smoke test good):
+invoke the `release-test-plan` skill for the release PR. It writes the testing team's document.
+- Deploy or smoke test failed → skip it, and say so in the report.
+- The document failing never undoes or blocks the ship: report it and carry on.
+
+## 8. Report
 One table: commits shipped (PR numbers), CI, Render, Vercel (deployment READY + pre-render
 `rendered / over budget`, and whether a warm-API redeploy was needed), smoke test (codes + sizes),
-branches deleted / kept (with why), and anything that needs the founder.
+branches deleted / kept (with why), the test document link (or why there is none), and anything that needs the founder.
