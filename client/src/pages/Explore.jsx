@@ -74,17 +74,18 @@ function TypeRow({ type, title, mobile }) {
 // The whole first screen: the line, the box, two buttons and space (founder: as bare as Google's
 // homepage, 2026-12-17). New things go below the fold or into the box's ideas, not here.
 // The padding fills the screen around them: 4.25rem is the top bar, the rest what they take up.
+// Phones: the same space above and below (founder, 2026-12-17).
 function Hero({ params, filters = NO_FILTERS }) {
   const navigate = useNavigate();
   const search = (q, plain) => navigate(chooseHref({ ...filters, q, plain }, params));
   return (
     // Not one box around it all: the search bar stays on top only as far as its parent reaches.
     <>
-      <div className="px-[var(--space-5)] pb-[var(--space-8)] pt-[4.5rem] text-center sm:pb-[var(--space-9)] sm:pt-[max(var(--space-9),calc((100svh-4.25rem-21rem)*.42))]">
+      <div className="px-[var(--space-5)] pb-[var(--space-8)] pt-[max(var(--space-9),calc((100svh-24.25rem)/2))] text-center sm:pb-[var(--space-9)] sm:pt-[max(var(--space-9),calc((100svh-4.25rem-21rem)*.42))]">
         <Headline />
       </div>
       <ExploreSearch type={null} filters={filters} onSearch={q => search(q)} onSurprise={q => search(q, '1')} />
-      <div aria-hidden="true" className="h-[max(var(--space-9),calc(100svh-29rem))] sm:h-[max(var(--space-9),calc((100svh-4.25rem-21rem)*.58))]" />
+      <div aria-hidden="true" className="h-[max(var(--space-9),calc((100svh-24.25rem)/2))] sm:h-[max(var(--space-9),calc((100svh-4.25rem-21rem)*.58))]" />
     </>
   );
 }

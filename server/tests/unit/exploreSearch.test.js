@@ -367,6 +367,15 @@ describe('searchHosts', () => {
       .toMatchObject({ avgRating: 4.3, reviewCount: 4, cover: 'c.jpg', membershipCount: 2 });
     expect(searchHosts([rated('c', null, 0)], {}).cards[0]).toMatchObject({ avgRating: null, reviewCount: 0 });
   });
+  test('plain leaves picks out, and browsing stays mixed', () => {
+    const pins = [{ query: 'yoga', position: 1, starts: '2020-01-01', ends: '2099-01-01' }];
+    const list = [svc('a', 'asha', { title: 'yoga' }), { ...svc('b', 'bala', { title: 'yoga' }), pins }];
+    expect(search(list, { q: 'yoga' }).cards[0]).toMatchObject({ id: 'b', teamPick: true });
+    expect(search(list, { q: 'yoga', plain: true }).cards.some((c) => c.teamPick)).toBe(false);
+    expect(list[1].pins).toBe(pins);
+    const ids = (o) => search(LIST, o).cards.map((c) => c.id);
+    expect(ids({ plain: true })).toEqual(ids({}));
+  });
   test('counts what else they offer; a list that did not load is not a zero', () => {
     const own = { card: { hostUsername: 'asha' } };
     expect(searchHosts([svc('a', 'asha', { title: 'a' })], { courses: [own, own, { card: { hostUsername: 'bala' } }], products: [] }).cards[0])
