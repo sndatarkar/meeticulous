@@ -22292,7 +22292,7 @@ export const BLOG_POSTS = [
         "h2": "What he actually bought"
       },
       {
-        "p": "The honest answer is: a booking page, and, because he is on Pro, 0% platform commission on every appointment he takes. We do not take a cut of Atish's counselling fees. If he books ₹40,000 of sessions this month, ₹40,000 reaches Atish. We already charged him for the year, and charging twice for the same thing is how you end up with a [pricing model you have to defend in a thread](/blog/zero-commission-bet)."
+        "p": "The honest answer is: a booking page, and, because he is on Pro, 0% platform commission on every appointment he takes. We do not take a cut of Atish's counselling fees. If he books ₹40,000 of sessions this month, our commission on it is ₹0; only the payment gateway fee and statutory TDS/TCS come off. We already charged him for the year, and charging twice for the same thing is how you end up with a [pricing model you have to defend in a thread](/blog/zero-commission-bet)."
       },
       {
         "p": "He also bought the boring things. [GST invoices](/blog/gst-invoices-host-verification-mobile) that his accountant will not send back. [Payments that reconcile](/blog/the-ledger-nobody-asked-for). Reminders that reach the parent, not just the student. None of it is exciting. All of it is the difference between a booking page and a business."
@@ -24150,7 +24150,7 @@ export const BLOG_POSTS = [
         "p": "Publish a service with a price, share your page, and the ordering above is the default: real availability, payment in the flow, automatic confirmation, WhatsApp reminder, GST invoice. Bookings arrive paid. There is no screenshot."
       },
       {
-        "p": "You keep the whole fee, because we do not take [a commission](/blog/zero-commission-bet) on your work."
+        "p": "On Pro we take [0% platform commission](/blog/zero-commission-bet) on your appointments. The free Starter plan takes 9%, only when you get paid. The gateway fee and TDS/TCS apply on both plans."
       },
       {
         "faq": [

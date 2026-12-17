@@ -45,8 +45,13 @@ const CALENDAR_APPS = ['google_calendar', 'zoom', 'ical'];
 const AUTO_DEBIT_THRESHOLD = 15000;
 const grossWithGst = (price) => Math.round((Number(price) || 0) * 1.18);
 
+// Commission % per surface (subscription_plans.commission_rates) — what checkout charges.
+const RATE_KEYS = [['appointments', 'Appointments'], ['products', 'Products'], ['courses', 'Courses'], ['memberships', 'Memberships']];
+// A legacy row without the map is charged its scalar on every surface.
+const ratesOf = (plan) => Object.fromEntries(RATE_KEYS.map(([k]) => [k, Number(plan?.commission_rates?.[k] ?? plan?.commission_percentage) || 0]));
+
 const EMPTY_PLAN = {
-  name: '', annual_price: 0, monthly_price: 0, billing_cycle: 'yearly', commission_percentage: 0,
+  name: '', annual_price: 0, monthly_price: 0, billing_cycle: 'yearly', commission_rates: ratesOf(null),
   support_type: 'standard',
   limits: Object.fromEntries(LIMIT_KEYS.map(([k]) => [k, 0])),
   features: Object.fromEntries(FEATURE_KEYS.map((k) => [k, false])),
@@ -86,7 +91,7 @@ const AdminPlans = () => {
       annual_price: Number(plan.annual_price),
       monthly_price: Number(plan.monthly_price) || 0,
       billing_cycle: plan.billing_cycle || 'yearly',
-      commission_percentage: Number(plan.commission_percentage),
+      commission_rates: ratesOf(plan),
       support_type: plan.support_type || 'standard',
       limits: { ...EMPTY_PLAN.limits, ...(plan.limits || {}) },
       features: { ...EMPTY_PLAN.features, ...(plan.features || {}) },
@@ -186,7 +191,7 @@ const AdminPlans = () => {
               </div>
               <p className="text-2xl font-extrabold adm-t1 mb-0.5">₹{Number(plan.annual_price).toLocaleString('en-IN')}<span className="text-xs font-medium adm-t3"> / year</span></p>
               <p className="text-sm font-bold adm-t2 mb-1">{Number(plan.monthly_price) > 0 ? <>₹{Number(plan.monthly_price).toLocaleString('en-IN')}<span className="text-xs font-medium adm-t3"> / month</span></> : <span className="text-xs font-medium adm-t3">no monthly price set</span>}</p>
-              <p className="text-xs adm-t2 mb-3">Commission: <strong>{Number(plan.commission_percentage)}%</strong> · {plan.subscriber_count} subscriber{plan.subscriber_count === 1 ? '' : 's'}</p>
+              <p className="text-xs adm-t2 mb-3">Commission: {RATE_KEYS.map(([k, label], n) => <span key={k}>{n > 0 && ', '}{label.toLowerCase()} <strong>{ratesOf(plan)[k]}%</strong></span>)} · {plan.subscriber_count} subscriber{plan.subscriber_count === 1 ? '' : 's'}</p>
               <div className="text-xs adm-t2 space-y-1 border-t adm-border pt-3 mb-4">
                 {LIMIT_KEYS.map(([k, label]) => (
                   <div key={k} className="flex justify-between">
@@ -263,9 +268,15 @@ const AdminPlans = () => {
               <div><label className="block text-xs font-semibold adm-t3 mb-1">Price (₹/mo)</label>
                 <input type="number" min="0" className="fb-input text-sm" value={form.monthly_price}
                   onChange={(e) => setForm((f) => ({ ...f, monthly_price: Number(e.target.value) }))} /></div>
-              <div><label className="block text-xs font-semibold adm-t3 mb-1">Commission %</label>
-                <input type="number" min="0" max="100" step="0.5" className="fb-input text-sm" value={form.commission_percentage}
-                  onChange={(e) => setForm((f) => ({ ...f, commission_percentage: Number(e.target.value) }))} /></div>
+            </div>
+            <p className="text-xs font-semibold adm-t3 mb-1">Commission % (GST included)</p>
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4">
+              {RATE_KEYS.map(([k, label]) => (
+                <label key={k} className="block text-xs adm-t3">{label}
+                  <input type="number" min="0" max="100" step="0.5" className="fb-input text-sm mt-1" value={form.commission_rates[k]}
+                    onChange={(e) => setForm((f) => ({ ...f, commission_rates: { ...f.commission_rates, [k]: Number(e.target.value) } }))} />
+                </label>
+              ))}
             </div>
 
             {(grossWithGst(form.annual_price) > AUTO_DEBIT_THRESHOLD || grossWithGst(form.monthly_price) > AUTO_DEBIT_THRESHOLD) && (

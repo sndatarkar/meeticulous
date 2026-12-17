@@ -50,7 +50,8 @@ if (process.env.VERCEL && process.env.VERCEL_ENV !== 'production') {
 const PORT = 4173;
 const ORIGIN = `http://localhost:${PORT}`;
 
-const DEFAULT_TITLE = 'Meeticulous — booked & paid at 0% commission';
+// The title every route starts with: read from the built shell so the wait below can't go stale.
+const DEFAULT_TITLE = readFileSync(join(DIST, 'spa-shell.html'), 'utf8').match(/<title>([^<]*)<\/title>/)?.[1] || '';
 
 // 15s was enough locally and timed out on a cold Vercel builder. A first pass at
 // 30s runs 4-wide; anything that misses is retried serially at 60s on a now-idle
