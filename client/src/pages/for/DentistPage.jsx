@@ -105,8 +105,8 @@ const TOOLS = [
   { name: 'Google Meet', logo: '/images/logos/google-meet.svg', sub: 'Auto Meet links for online consults' },
   { name: 'WhatsApp', logo: '/images/logos/whatsapp.svg', sub: 'Appointment reminders on autopilot' },
   { name: 'Razorpay', logo: razorpayLogo, sub: 'Online payments and refunds' },
-  { name: 'PhonePe', logo: '/images/logos/phonepe.svg', sub: 'Accept instant UPI payments' },
-  { name: 'Gmail', logo: '/images/logos/gmail.svg', sub: 'Confirmation emails, sent automatically' },
+  { name: 'PhonePe (UPI)', logo: '/images/logos/phonepe.svg', sub: 'UPI payments, through Razorpay' },
+  { name: 'Email', logo: '/images/logos/email.svg', sub: 'Confirmation emails, sent automatically' },
 ];
 
 // Impact — verifiable, admin-focused. No clinical/outcome claims.

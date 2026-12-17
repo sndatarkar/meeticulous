@@ -782,6 +782,8 @@ export const getLeaderboard        = (params)            => API.get('/leaderboar
 export const getMyLeaderboardRank  = (params)            => API.get('/leaderboard/me', { params });
 export const getList               = (slug)              => API.get(`/lists/${encodeURIComponent(slug)}`);
 export const getListsIndex         = ()                  => API.get('/lists');
+export const getBadgeIndex         = ()                  => API.get('/badges');
+export const getBadgePage          = (slug)              => API.get(`/badges/${encodeURIComponent(slug)}`);
 export const getMyKarma            = ()                  => API.get('/vendor/karma');
 export const setLeaderboardListing = (listed)            => API.put('/vendor/karma/leaderboard', { listed });
 export const adminGetKarma         = (profileId, subject) => API.get(`/admin/karma/${profileId}`, { params: { subject } });

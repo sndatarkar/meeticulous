@@ -244,6 +244,8 @@ const parseControls = (req) => {
   const type  = String(req.query.type  || '').trim() || 'services';
   const prefer = String(req.query.prefer || '').trim(); // with type=auto: the page the guest is on
 
+  const plain = req.query.plain === '1'; // the order without team picks
+
   let error = null;
   // `service` REQUIRES `category`: service slugs are only unique per profession
   // (v3.60 pair model), so a slug-only filter could leak across professions.
@@ -254,7 +256,7 @@ const parseControls = (req) => {
   else if (mode && !MODES.includes(mode)) error = 'mode must be online or offline';
   else if (price && !PRICES.includes(price)) error = `price must be one of: ${PRICES.join(', ')}`;
 
-  return { error, type, prefer, category, service, q, city, mode, price, kind, page, limit };
+  return { error, type, prefer, category, service, q, city, mode, price, kind, plain, page, limit };
 };
 
 const paginate = (ranked, page, limit) => {
@@ -319,7 +321,7 @@ async function listServices(req, res) {
       logSearchEvent(req, {
         q: controls.q,
         filters: {
-          type: body.type, auto: controls.type === 'auto', category, service, price, kind, ...parsed, applied: { city, mode }, match: body.meta.match,
+          type: body.type, auto: controls.type === 'auto', ...(controls.plain && { plain: true }), category, service, price, kind, ...parsed, applied: { city, mode }, match: body.meta.match,
         },
         page: controls.page,
         // Only services are named service_id; explore_clicks and the admin console join on it.

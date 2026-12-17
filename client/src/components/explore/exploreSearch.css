@@ -14,7 +14,7 @@
 }
 /* Long at rest: pinned, so the footer cannot push it out (useBarProgress). */
 .xs-dock[data-held] { position: fixed; left: 0; right: 0; }
-.xs-dock[data-solo] { --full: 56px; width: calc(100% - var(--space-8)); max-width: 54rem; }
+.xs-dock[data-solo] { --full: 56px; width: calc(100% - var(--space-8)); max-width: 42.5rem; }
 .xs-bar {
   position: relative; margin-inline: auto; pointer-events: auto;
   width: min(100%, calc(100% - (100% - 48rem) * var(--w)));
@@ -56,7 +56,16 @@
 }
 .xs-submit:active { scale: .95; }
 .xs-dock .xs-submit { width: calc(48px - 12px * var(--p)); height: calc(48px - 12px * var(--p)); }
-.xs-dock[data-solo] .xs-submit { width: calc(40px - 4px * var(--p)); height: calc(40px - 4px * var(--p)); }
+.xs-dock[data-solo] .xs-bar { width: 100%; }
+/* Grows as a circle, never an oval. */
+.xs-dock[data-solo] .xs-submit { width: calc(36px * var(--p)); height: calc(36px * var(--p)); opacity: var(--p); overflow: hidden; }
+.xs-lead { flex: none; width: calc(18px * (1 - var(--p))); margin-left: calc(var(--space-7) * (1 - var(--p))); opacity: calc(1 - var(--p)); color: var(--fg-2); }
+.xs-dock[data-solo] .xs-bar__query { position: static; padding-left: calc(var(--space-4) + var(--space-4) * var(--p)); }
+/* Surprise Me: softer than Search It beside it. */
+.mt-btn.xs-surprise { --_bg: var(--bg-blush); --_fg: var(--fg-brand); }
+.mt-btn.xs-surprise:hover { --_bg: var(--pink-300); }
+/* The changing half of the start page's headline. */
+.xs-line { animation: xs-rise var(--dur-slow) var(--ease-out); }
 
 /* ── Filters ── */
 .xs-glide {
@@ -123,7 +132,8 @@
 /* ── Suggestions ── */
 .xs-suggest { margin: 0; padding: var(--space-3); list-style: none; text-align: left; border: 1px solid var(--border-1); border-radius: var(--radius-xl); background: var(--bg-surface); }
 .xs-suggest--bar { position: absolute; z-index: 30; top: calc(100% + var(--space-3)); left: 0; width: min(30rem, calc(100vw - var(--space-8))); box-shadow: var(--shadow-lg); transform-origin: 40px 0; animation: xs-pop var(--dur-base) var(--ease-out); }
-.xs-dock[data-solo] .xs-suggest--bar { width: min(36rem, calc(100vw - var(--space-8))); }
+.xs-dock[data-solo] .xs-suggest--bar { width: 100%; }
+.xs-dock[data-solo] .xs-suggest__item { min-height: var(--control-m); padding-block: 0; } /* the ideas fit a small laptop's first screen */
 .xs-suggest--flow { margin-top: var(--space-3); }
 .xs-suggest__item { display: flex; min-height: var(--control-l); align-items: center; gap: var(--space-4); padding: var(--space-2) var(--space-3); border-radius: var(--radius-md); cursor: pointer; }
 .xs-suggest__item[data-active] { background: var(--bg-sunken); }
