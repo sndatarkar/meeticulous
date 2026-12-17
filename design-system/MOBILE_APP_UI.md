@@ -215,6 +215,10 @@ is shipped on host-lab Bookings.
 The main action (Confirm, Book, Pay, Add) is a **full-width pill**, fixed just
 above the tab bar, always reachable. One per screen.
 
+Place it with `bottom-[var(--dock-bottom)]` (client `index.css`), never a pixel number: it
+rests on the tab bar, and on the keyboard while that is open. The keyboard state is
+`html.kb-open` + `--kb-inset`, set by `client/src/utils/keyboard.js`; don't read it from focus.
+
 ```jsx
 <div className="fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+64px)] px-4">
   <button className="w-full rounded-full bg-maroon py-3.5 text-[14px] font-bold text-white
