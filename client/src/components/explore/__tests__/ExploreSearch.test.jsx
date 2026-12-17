@@ -21,7 +21,7 @@ const setup = (props = {}) => render(
     <Where />
   </MemoryRouter>,
 );
-const box = () => screen.getByRole('combobox', { name: /What are you looking for|^Search$/ });
+const box = () => screen.getByRole('combobox', { name: /What do you need|^Search$/ });
 const type = value => fireEvent.change(box(), { target: { value } });
 const wait = ms => act(async () => { await vi.advanceTimersByTimeAsync(ms); });
 
