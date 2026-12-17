@@ -10,6 +10,7 @@
  * only. Never throws — a side-effect of booking confirmation.
  */
 
+const firstNameOf = require('../utils/firstName');
 const { supabaseAdmin } = require('../config/supabase');
 const planService = require('./planService');
 const { inAppNotify } = require('../utils/inAppNotify');
@@ -39,7 +40,7 @@ async function maybeNudgeRepeatClient({ host, booking }) {
       .in('status', ['confirmed', 'completed']);
     if (!count) return { sent: false, reason: 'first_visit' };
 
-    const first = (booking.guest_name || 'A client').split(' ')[0];
+    const first = firstNameOf(booking.guest_name, 'A client');
     inAppNotify({
       userId: booking.host_id, role: 'host', type: 'REPEAT_CLIENT_NUDGE',
       title: `${first} booked again 🎉`,

@@ -130,6 +130,14 @@
 }
 .cd-strip-cell strong { font-family: var(--font-display); font-weight: 800; font-size: 22px; color: var(--fg-1); line-height: 1.1; }
 .cd-strip-first { font-weight: 600; color: var(--fg-1); }
+/* Desktop: mode, line, duration, parts and learners stay on one row. */
+@media (min-width: 1024px) {
+  .cd-strip { flex-wrap: nowrap; }
+  .cd-strip-mode { flex-basis: 112px; padding: 16px 10px; }
+  .cd-strip-line { flex: 2 1 150px; padding: 14px 16px; font-size: 13px; }
+  .cd-strip-cell { flex: 1 1 92px; padding: 14px 8px; }
+  .cd-strip-cell strong { font-size: 18px; }
+}
 /* Mobile: same grid as the service page's .sd-mobile-trust-list: two columns, 10/8 gaps,
    11.5px icon + text cells. Mode + learners share row 1, the line and the rating follow. */
 @media (max-width: 639px) {

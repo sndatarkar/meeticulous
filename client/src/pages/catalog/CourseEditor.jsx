@@ -14,6 +14,7 @@ import { FormField, Input, Textarea, ConfirmSheet, SegmentedControl } from '../.
 import { EditorPage, EditorSection, KeptError, KeptSkeleton, IconAction, quietBtn } from './KeptKit';
 import { courseDuration } from '../../utils/courseDuration';
 import { sampleCourse } from './sampleCourse';
+import useFormDraft from '../../hooks/useFormDraft';
 import SellerKycNotice from '../../components/dashboard/SellerKycNotice';
 
 const emptyDetails = { overview: '', language: '', outcomes: [], included_items: [], audience: [], prerequisites: [], faqs: [], important_note: '' };
@@ -66,6 +67,7 @@ export default function CourseEditor() {
   const { canCreate } = useCourseGate();
 
   const [form, setForm] = useState(() => sample ? fromRow(sampleCourse) : emptyForm);
+  const [base, setBase] = useState(form); // the form as it opened
   const [status, setStatus] = useState(sourceId ? 'loading' : 'ready');
   const requiredMark = <span className="text-red-500" aria-hidden="true">*</span>;
   const [saving, setSaving] = useState(false);
@@ -82,6 +84,7 @@ export default function CourseEditor() {
         const initial = fromRow(hit);
         if (duplicateId) initial.title += ' (copy)';
         setForm(initial);
+        setBase(initial);
         setStatus('ready');
       })
       .catch(() => setStatus('error'));
@@ -95,6 +98,12 @@ export default function CourseEditor() {
     getCourseBuyers(id).then(({ data }) => setBuyers(data || [])).catch(() => setBuyersError(true));
   };
   useEffect(() => { if (showBuyers) loadBuyers(); }, [showBuyers, id]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const draft = useFormDraft({
+    name: `course:${isEdit ? 'edit' : duplicateId ? 'copy' : 'new'}:${sourceId || ''}`,
+    base, value: form, restore: setForm, ready: status === 'ready' && !sample,
+  });
+  const cancel = () => { draft.clear(); navigate(backTo); };
 
   // Free plan / kill-switch: the list page shows the upgrade teaser instead.
   if (!canCreate) return <Navigate to="/dashboard/courses" replace />;
@@ -150,6 +159,7 @@ export default function CourseEditor() {
       };
       if (isEdit) { await updateCourse(id, payload); toast.success('Course updated!'); }
       else { await createCourse(payload); toast.success('Course created!'); }
+      draft.clear();
       navigate(backTo);
     } catch (err) {
       const data = err.response?.data;
@@ -160,7 +170,7 @@ export default function CourseEditor() {
   };
 
   const doDelete = async () => {
-    try { await deleteCourse(id); toast.success('Course deleted'); navigate('/dashboard/courses'); }
+    try { await deleteCourse(id); draft.clear(); toast.success('Course deleted'); navigate('/dashboard/courses'); }
     catch { toast.error('Failed to delete'); }
   };
 
@@ -169,7 +179,7 @@ export default function CourseEditor() {
       title={isEdit ? (form.title.trim() || 'Edit course') : 'New course'}
       sub={sample ? 'Local sample only. Publishing is disabled.' : isEdit ? 'Changes show on your page as soon as you save.' : 'Save your course, then enable it on the Courses page.'}
       formId="course-form" saving={saving} saveLabel={isEdit ? 'Save changes' : 'Create course'}
-      onCancel={() => navigate(backTo)} onDelete={isEdit && status === 'ready' ? () => setConfirmDelete(true) : undefined}>
+      draft={draft} onCancel={cancel} onDelete={isEdit && status === 'ready' ? () => setConfirmDelete(true) : undefined}>
       {body}
     </EditorPage>
   );

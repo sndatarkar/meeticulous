@@ -83,7 +83,7 @@ const WHATSAPP_OPT_OUT_EXEMPT = new Set(['BOOKING_OTP', 'WHATSAPP_VERIFY_OTP']);
 // Vendor-recipient lifecycle events that don't carry a _VENDOR suffix.
 // (Hosts own profiles, plans, badges/metrics — these always reach a vendor.)
 const VENDOR_EVENTS = new Set([
-  'VENDOR_WELCOME', 'HOST_PAGE_READY',
+  'VENDOR_WELCOME', 'HOST_PAGE_READY', 'HOST_WEBHOOK_PAUSED',
   'MEMBERSHIP_NEW_MEMBER',
   'PROFILE_COMPLETION_REMINDER', 'PROFILE_VERIFIED', 'PROFILE_REJECTED',
   'KYC_APPROVED', 'KYC_REJECTED', 'KYC_EARN_NUDGE',

@@ -36,6 +36,10 @@ const RULES = [
   { why: 'stale Starter rate (Starter is 9%)', re: /5% commission per paid booking|Half of Topmate/i },
   { why: 'no region claim: DB is eu-west-2, API Singapore', re: /servers in Mumbai|hosted in (India )?\(?Mumbai|Mumbai hosting/i },
   { why: 'not built: Zoom links', re: /Google Meet or Zoom links|Zoom links? automatically/i },
+  // Google is the only calendar with a sync backend. Copy that says so ("coming soon", "on our roadmap") passes.
+  { why: 'not built: Outlook calendar sync', re: /^(?!.*(coming soon|coming later|on the way|roadmap|planned)).*(name: ['"](Microsoft )?Outlook|\b(sync|connect|integrat|works? with)[^.?'"]*\bOutlook\b|\bOutlook\b[^.?'"]{0,40}\b(sync|integration))/i },
+  { why: 'not built: public API, Zapier app, or a big tool catalogue', re: /\b(through|via|using|with) our (REST )?API\b|\bAPI and Zapier\b|[\d,]{3,}\+ more (tools|apps|integrations)\b/i },
+  { why: 'not an integration: we send email, we do not connect to Gmail', re: /name: ['"]Gmail['"]/ },
   { why: 'not built: SMS reminders', re: /\b(SMS (and|\+) (email|WhatsApp)|(email|WhatsApp),? (and|\+) SMS) reminders|automatic SMS/i },
   { why: 'only invoice to a guest is for the ₹10 Platform Fee', re: /GST invoice (generated |is generated )?(automatically|for every (payment|booking|appointment))|(handles|generates) GST invoic|Automatic GST invoices|keep what (they|you) earn/i },
   { why: 'not built: deposits / partial payment', re: /pay a deposit|deposits? (paid|collected) upfront|or a deposit|deposit-based/i },

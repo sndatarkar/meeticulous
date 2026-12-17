@@ -63,6 +63,8 @@ const PERMISSIONS = [
   'feedback.view', 'feedback.manage',
   // Community moderation (reports, hide/remove, pins, member badges/bans, spaces)
   'community.view', 'community.moderate',
+  // Search console (/admin/search): see scores; hide and pin listings
+  'search.view', 'search.manage',
   // System
   'settings.manage', 'branding.manage', 'flags.manage',
   'integrations.view', 'integrations.manage',
@@ -113,6 +115,7 @@ const ROLES = {
       'reviews.moderate',
       'community.view', 'community.moderate',
       'feedback.view', 'feedback.manage',
+      'search.view', 'search.manage',
       'health.view',
       'audit.view',
     ],

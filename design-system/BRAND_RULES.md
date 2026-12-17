@@ -57,7 +57,20 @@ Direction: **Loop & Slot**. A rounded calendar slot is the layout module, the ee
 - Display/headings: **Bricolage Grotesque 800**, tracking −3% to −4.5%. Marketing display headlines are maroon; product-page section and page titles are ink (`--fg-heading`, see *Colour roles*).
 - Body/UI: **Poppins** 400/500/600.
 - Accent: **Instrument Serif italic**, at most one phrase per layout, at ×1.08 size. Only the human half of a headline. Never in buttons, nav or body.
-- Sentence case everywhere. No ALL CAPS except overlines.
+- Sentence case everywhere. No ALL CAPS except overlines. One exception: the Explore card buttons below.
+- **Explore card buttons** (founder rule 2026-12-17). Every card on every Explore page uses these exact words,
+  capitals included, whether the item is free or paid. No other wording, and no new type without a line here.
+
+  | Card | Button |
+  |---|---|
+  | Service | Schedule It |
+  | Product | Get It |
+  | Membership | Subscribe It |
+  | Course | Learn It |
+  | Host | Visit It |
+
+  Set in `client/src/config/exploreTypes.js` (`action`).
+  Checkout and detail pages keep their own buttons.
 
 ## Shape & space
 - Nothing is square-cornered. Radii: inputs 8 (`--radius-input`, a rectangle, PR #411) · slots 20 · cards 24 · dialogs 32 · buttons/tags/badges pill.
@@ -68,7 +81,7 @@ Direction: **Loop & Slot**. A rounded calendar slot is the layout module, the ee
 - A form field is one box: the framed `.mt-input` carries the border/background; its inner `input`/`textarea`/`select` is bare (no border, fill, shadow or radius of its own). Never give a nested control its own chrome — it draws a second grey box inside the field. Guarded in `components.css`.
 
 ## Signature elements
-- **ee thread** (`assets/02-ee/`): ONE per layout, bleeding off an edge, behind content. Never under body text, never rotated, never two at once. One exception: the dashboard InsightBand runs its thread on a diagonal (founder call 2026-11-25).
+- **ee thread** (`assets/02-ee/`): ONE per layout, bleeding off an edge, behind content. Never under body text, never rotated, never two at once. One exception: the dashboard InsightBand runs its thread on a diagonal (founder call 2026-11-25). Second exception: every Explore host card has its own thread, running behind its button in `--mt-pink` and redrawn in 600ms on hover (founder design 2026-12-17). Third: the Explore page switcher is one thread of ten loops, the current page's loop in its own colour (founder call 2026-12-17).
 - **ee clip** (About gallery only, founder call 2026-12-08): the official ee (`assets/02-ee/mt-ee-rose.svg`), turned 90°, is the clip that holds each print on the polaroid line, hung on a maroon string at the clip's own weight (5px). The ONE sanctioned rotation of the ee mark: never turned anywhere else, never redrawn or recoloured. Guarded by `client/src/tests/brandDebt.test.js`.
 - **Pink dot** = booked/live. It is data, not decoration.
 - **Slot cell** states: empty (outline) · open (soft rose: `--status-open` pink-100 fill, `--status-open-line` pink-300 edge, maroon label; hover blush + rose edge) · booked (maroon + pink dot) · busy (hatched) · selected (rose ring). Open slots moved from marigold to rose/blush on 2026-12-10 (founder call).
@@ -83,6 +96,9 @@ Direction: **Loop & Slot**. A rounded calendar slot is the layout module, the ee
   badge (white `mt-ee-mark-white`). Also the motif source. Founder decision 2026-12-09.
   Rasters live in `assets/06-favicon/ee/` (rendered from the official SVGs, never redrawn).
 - Clear space = ¼ of mark width. Minimum 16px on screen. Never stretch, rotate, recolour, add effects, or move the dot.
+- **One exception, Explore only** (founder call 2026-12-16): on `/explore` the ee of “Meeticulous” in the headline is redrawn in
+  eight accent colours (`--ee-trace-*`), and the top-bar ee does the same on hover or focus. At rest, and with
+  reduced motion, both show the official colours. Nowhere else.
 
 ## Icons
 - Lucide (`lucide-static@0.460.0`), 2px round stroke, sizes 16/20/24/32, `currentColor`. No filled sets, no emoji.
@@ -97,6 +113,7 @@ Direction: **Loop & Slot**. A rounded calendar slot is the layout module, the ee
 - **One-time-code boxes: the six slots are the only frame.** Never a border, ring or fill around the
   group (founder call 2026-12-15). The active slot shows focus. Use `OtpSlots`.
 - Motion: 140–220ms `--ease-out`, fades plus 4–8px moves. The thread may draw in once on hero load. No bounces. Respect reduced motion.
+  One element moving between two places (the Explore search bar into the top bar) may take `--dur-slow`, transform only.
 
 ## Voice
 - Warm, calm, confident. Speak to "you". Short sentences.

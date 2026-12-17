@@ -30,7 +30,7 @@ export default function BottomSheet({ open, onClose, title, children, footer, cl
           <motion.div key="sheet-bd" className="fixed inset-0 z-[70] bg-ink/40 sm:hidden" aria-hidden="true" onClick={onClose}
             initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.18 }} />
           <motion.div key="sheet" ref={ref} tabIndex={-1} role="dialog" aria-modal="true" aria-label={title}
-            className={cn('dash-v2 fixed inset-x-0 bottom-0 z-[71] flex max-h-[92dvh] flex-col rounded-t-[28px] bg-white pt-2 outline-none sm:hidden', className)}
+            className={cn('dash-v2 fixed inset-x-0 bottom-[var(--kb-inset)] z-[71] flex max-h-[calc(92dvh-var(--kb-inset))] flex-col rounded-t-[28px] bg-white pt-2 outline-none sm:hidden', className)}
             initial={reduce ? { opacity: 0 } : { y: '100%' }} animate={reduce ? { opacity: 1 } : { y: 0 }} exit={reduce ? { opacity: 0 } : { y: '100%' }}
             transition={{ duration: 0.26, ease: EASE }}
             drag={reduce ? false : 'y'} dragConstraints={{ top: 0, bottom: 0 }} dragElastic={{ top: 0, bottom: 0.6 }}

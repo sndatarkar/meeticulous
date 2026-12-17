@@ -21,6 +21,7 @@
  * resolveInApp to the fix events (KYC approved, service added) is a clean fast-follow.
  */
 
+const firstName = require('../../utils/firstName');
 const { supabaseAdmin } = require('../../config/supabase');
 const { isFeatureEnabled } = require('../featureFlags');
 const { inAppNotify } = require('../../utils/inAppNotify');
@@ -29,7 +30,7 @@ const FLAG = 'tithi_proactive';
 const PLAN_EXPIRY_DAYS = 3;
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-const firstNameOf = (name) => String(name || '').trim().split(/\s+/)[0] || 'there';
+const firstNameOf = (name) => firstName(name, 'there');
 
 // 09:00–20:00 Asia/Kolkata (IST = UTC+5:30), regardless of server TZ (mirrors activationNudges).
 function withinQuietHours(now = new Date()) {

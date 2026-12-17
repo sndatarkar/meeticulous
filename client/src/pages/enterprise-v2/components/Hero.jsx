@@ -23,9 +23,9 @@ export function Hero() {
             </h1>
 
             <p className="enterpriseHero__description">
-              Meeticulous Enterprise helps organizations manage teams,
-              locations, bookings, payments, and customer communication through
-              an appointment booking platform designed around their workflow.
+              Meeticulous Enterprise helps organizations manage bookings,
+              payments, and customer communication through an appointment
+              booking platform set up around their workflow.
             </p>
           </motion.div>
 

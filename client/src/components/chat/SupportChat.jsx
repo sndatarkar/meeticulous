@@ -104,12 +104,17 @@ const Bubble = ({ m }) => {
   );
 };
 
+// The message being typed, kept when the chat closes or the Help page swaps its phone and
+// desktop layouts. Memory only: gone on refresh and on log out (which reloads the page).
+let unsent = '';
+
 // `frame` (optional) replaces the outer box classes, so a host page can size and
 // style the chat for its own layout (Kept Help hub). Guests' /user/chat passes none.
 export default function SupportChat({ frame } = {}) {
   const [thread, setThread] = useState(null);
   const [messages, setMessages] = useState([]);
-  const [input, setInput] = useState('');
+  const [input, setInput] = useState(unsent);
+  useEffect(() => { unsent = input; }, [input]);
   const [loading, setLoading] = useState(true);
   const [sending, setSending] = useState(false);
   const [hours, setHours] = useState({ open: true, label: '' });

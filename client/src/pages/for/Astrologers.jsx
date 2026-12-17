@@ -48,7 +48,6 @@ import useLenis from '../../hooks/useLenis';
 import { SITE_URL, professionGraphJsonLd } from '../../utils/seo';
 import { FREE_PLAN, PREMIUM_PLAN, PREMIUM_ANNUAL_SAVE_PCT } from '../../data/plans';
 import razorpayLogo from '../enterprise-v2/assets/logo/razorpay.png';
-import outlookLogo from '../enterprise-v2/assets/logo/outlook.svg';
 import meetLogo from '../enterprise-v2/assets/logo/meet.svg';
 import calendarLogo from '../enterprise-v2/assets/logo/calendar.svg';
 import OperatorCredit from '../../components/common/OperatorCredit';
@@ -56,6 +55,7 @@ import PageGuides from '../../components/common/PageGuides';
 import PageByline from '../../components/common/PageByline';
 import ForFaqIntro from '../../components/common/ForFaqIntro';
 import { pickTestimonials } from '../../data/testimonials';
+import firstNameOf from '../../utils/firstName';
 
 const WHATSAPP_LOGO = '/for/astrologers/whatsapp.svg'; // green WhatsApp mark (public asset)
 
@@ -107,7 +107,6 @@ const TOOLS = [
   { name: 'Google Calendar', logo: calendarLogo, sub: 'Busy times blocked, bookings added to your calendar' },
   { name: 'WhatsApp', logo: WHATSAPP_LOGO, sub: 'Send reminders and updates' },
   { name: 'Google Meet', logo: meetLogo, sub: 'Auto-add a video link to every reading' },
-  { name: 'Outlook', logo: outlookLogo, sub: 'Keep your calendar in sync' },
   { name: 'Razorpay', logo: razorpayLogo, sub: 'Payments and refunds' },
 ];
 
@@ -298,7 +297,7 @@ function TestimonialPicker() {
                   {p.name.charAt(0)}
                 </span>
               )}
-              <span className={`text-[11px] font-semibold leading-tight ${on ? 'text-[color:var(--ca-primary)]' : 'text-slate-500'}`}>{p.name.split(' ')[0]}</span>
+              <span className={`text-[11px] font-semibold leading-tight ${on ? 'text-[color:var(--ca-primary)]' : 'text-slate-500'}`}>{firstNameOf(p.name)}</span>
             </button>
           );
         })}
@@ -579,7 +578,7 @@ export default function Astrologers() {
           </div>
           <Reveal delay={0.08} className="relative mt-12 overflow-hidden rounded-[24px] p-6 sm:p-8" style={{ background: "linear-gradient(160deg, var(--ca-cream), var(--mt-white))", border: '1px solid rgba(76,29,149,0.08)' }}>
             <Constellation aria-hidden className="absolute -right-4 -top-2 w-44 opacity-50" stroke="rgba(76,29,149,0.35)" dot="#4C1D95" />
-            <div className="relative grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="relative grid gap-4 sm:grid-cols-2">
               {TOOLS.map((t, i) => (
                 <Reveal key={t.name} delay={(i % 3) * 0.06}>
                   <div className="flex items-center gap-3.5 rounded-2xl border border-black/[0.07] bg-white px-4 py-3.5 transition-colors hover:border-[color:var(--ca-primary)]/30">

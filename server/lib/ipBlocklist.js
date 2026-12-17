@@ -15,6 +15,7 @@
  * Thresholds + the master kill-switch live in config/ipBlockConfig.js.
  */
 
+const net = require('net');
 const config = require('../config/ipBlockConfig');
 
 // ── In-memory caches ──────────────────────────────────────────
@@ -39,22 +40,43 @@ const normalizeIp = (ip) => String(ip == null ? '' : ip).trim();
 // Refuse to treat such an address as banned, and refuse to create a new ban for
 // one, from any source (manual admin action included) — there is no legitimate
 // case for blocking a private address.
+//
+// lib/safeFetch.js relies on the same list to keep outbound requests off the private
+// network. Documentation ranges (e.g. 203.0.113.0/24) are left out: they reach nothing.
+const PRIVATE_RANGES = new net.BlockList();
+for (const [ip, prefix] of [
+  ['0.0.0.0', 8],      // "this host"
+  ['10.0.0.0', 8],     // RFC1918
+  ['100.64.0.0', 10],  // carrier-grade NAT, also used inside cloud networks
+  ['127.0.0.0', 8],    // loopback
+  ['169.254.0.0', 16], // link-local, cloud metadata
+  ['172.16.0.0', 12],  // RFC1918
+  ['192.0.0.0', 24],   // IETF protocol assignments
+  ['192.168.0.0', 16], // RFC1918
+  ['198.18.0.0', 15],  // benchmarking
+  ['224.0.0.0', 4],    // multicast
+  ['240.0.0.0', 4],    // reserved + broadcast
+]) {
+  PRIVATE_RANGES.addSubnet(ip, prefix, 'ipv4'); // BlockList matches ::ffff:a.b.c.d against these too
+  // The same range written inside a NAT64 (64:ff9b::/96) or 6to4 (2002::/16) address.
+  const hex = Buffer.from(ip.split('.').map(Number)).toString('hex').replace(/^(.{4})/, '$1:');
+  PRIVATE_RANGES.addSubnet(`64:ff9b::${hex}`, 96 + prefix, 'ipv6');
+  PRIVATE_RANGES.addSubnet(`2002:${hex}::`, 16 + prefix, 'ipv6');
+}
+for (const [ip, prefix] of [
+  ['::', 96],          // unspecified, loopback, IPv4-compatible
+  ['64:ff9b:1::', 48], // local-use NAT64
+  ['100::', 64],       // discard
+  ['fc00::', 7],       // unique local
+  ['fe80::', 10],      // link-local
+  ['fec0::', 10],      // site-local (deprecated)
+  ['ff00::', 8],       // multicast
+]) PRIVATE_RANGES.addSubnet(ip, prefix, 'ipv6');
+
 function isPrivateOrReservedIp(ip) {
-  const k = normalizeIp(ip).replace(/^::ffff:/i, '');
-  if (!k) return false;
-  if (k === '::1' || k === '127.0.0.1') return true;
-  if (/^fc[0-9a-f]{2}:|^fd[0-9a-f]{2}:/i.test(k)) return true; // IPv6 ULA fc00::/7
-  if (/^fe80:/i.test(k)) return true; // IPv6 link-local
-  const m = k.match(/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/);
-  if (!m) return false;
-  const a = Number(m[1]);
-  const b = Number(m[2]);
-  if (a === 10) return true;               // 10.0.0.0/8
-  if (a === 127) return true;               // 127.0.0.0/8 (loopback)
-  if (a === 172 && b >= 16 && b <= 31) return true; // 172.16.0.0/12
-  if (a === 192 && b === 168) return true;  // 192.168.0.0/16
-  if (a === 169 && b === 254) return true;  // 169.254.0.0/16 (link-local)
-  return false;
+  const k = normalizeIp(ip).replace(/%.*$/, ''); // drop an IPv6 zone id (fe80::1%eth0)
+  const family = net.isIP(k);
+  return family !== 0 && PRIVATE_RANGES.check(k, family === 6 ? 'ipv6' : 'ipv4');
 }
 
 // ── DB store seam ─────────────────────────────────────────────

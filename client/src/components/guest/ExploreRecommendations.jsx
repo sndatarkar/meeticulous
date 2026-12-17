@@ -2,12 +2,12 @@ import { useEffect, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { getExploreServices, getGuestBookings } from '../../services/api';
 import ServiceCard from './FindServiceCard';
+import HostCard from '../explore/HostCard';
 
 const ROW_SIZE = 8;
 const CARDS_PER_VIEW = 4;
 const SLIDE_DURATION = 440;
 const MOBILE_QUERY = '(max-width: 639px)';
-const TRENDING_SERVICES = 'Trending services';
 const LAST_SEARCH = 'Based on your last search';
 const LAST_BOOKED_SERVICE = 'Based on your last booked service';
 const TOP_RATED = 'Top-rated services';
@@ -29,11 +29,13 @@ export function useExploreMobileLayout() {
   return mobile;
 }
 
-export function ExploreCardCarousel({ title, items, preview, offset, mobile, featured = false }) {
+export function ExploreCardCarousel({ title, items, type = 'services', offset, mobile, featured = false }) {
   const railRef = useRef(null);
   const slideFrame = useRef(null);
   const [batch, setBatch] = useState(0);
   useEffect(() => () => cancelAnimationFrame(slideFrame.current), []);
+  // Phones swipe every row; the arrows stay for keyboard and desktop.
+  const swipe = featured || mobile;
   const cardsPerView = mobile ? 1 : CARDS_PER_VIEW;
   const cardsPerStep = mobile ? 1 : 3;
   const lastStart = Math.max(0, items.length - cardsPerView);
@@ -52,7 +54,7 @@ export function ExploreCardCarousel({ title, items, preview, offset, mobile, fea
       rail.scrollLeft = left;
       return;
     }
-    if (featured) {
+    if (swipe) {
       rail.scrollTo({ left, behavior: 'smooth' });
       return;
     }
@@ -92,20 +94,20 @@ export function ExploreCardCarousel({ title, items, preview, offset, mobile, fea
       <div className="relative flex items-center">
         {featured && renderArrow(ChevronLeft, -1, 'Previous')}
         <div ref={railRef}
-          onScroll={featured ? ({ currentTarget }) => {
+          onScroll={swipe ? ({ currentTarget }) => {
             const [first, second] = currentTarget.children;
             if (second) {
               setBatch(Math.round(currentTarget.scrollLeft / (second.offsetLeft - first.offsetLeft)));
             }
           } : undefined}
-          className={`relative flex min-w-0 flex-1 gap-[var(--space-5)] ${featured ? 'snap-x snap-mandatory overflow-x-auto overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden' : 'overflow-hidden'}`}>
+          className={`relative flex min-w-0 flex-1 gap-[var(--space-5)] ${swipe ? 'snap-x snap-mandatory overflow-x-auto overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden' : 'overflow-hidden'}`}>
           {items.map((item, index) => {
             const hidden = index < firstVisible || index >= firstVisible + cardsPerView;
             return (
-              <div key={preview ? index : item.id || item.url} aria-hidden={hidden || undefined}
+              <div key={item.id || item.url} aria-hidden={hidden || undefined}
                 inert={hidden ? '' : undefined}
                 className="grid w-full min-w-0 shrink-0 snap-start sm:w-[calc((100%-3*var(--space-5))/4)]">
-                <ServiceCard service={item} preview={preview} rank={offset + index + 1} />
+                {type === 'hosts' ? <HostCard host={item} /> : <ServiceCard type={type} service={item} rank={offset + index + 1} />}
               </div>
             );
           })}
@@ -116,47 +118,12 @@ export function ExploreCardCarousel({ title, items, preview, offset, mobile, fea
   );
 }
 
-function previewRows(items, lastSearch) {
-  const remaining = [...items];
-  const take = (matches, includeOtherServices = true) => {
-    const ordered = remaining.filter(matches);
-    if (includeOtherServices) ordered.push(...remaining.filter(item => !matches(item)));
-    const row = [];
-    const seen = new Set();
-    for (const item of ordered) {
-      if (seen.has(item.id)) continue;
-      row.push(item);
-      seen.add(item.id);
-      remaining.splice(remaining.indexOf(item), 1);
-      if (row.length === ROW_SIZE) break;
-    }
-    return row;
-  };
-  const free = take(isFree, false);
-  const topRated = take(isTopRated, false);
-  const query = lastSearch?.q?.toLowerCase();
-  return [
-    { title: TRENDING_SERVICES, items: take(item => item.avgRating >= 4.9) },
-    {
-      title: LAST_SEARCH,
-      items: take(item => lastSearch
-        ? (lastSearch.category && item.category === lastSearch.category)
-          || (query && `${item.title} ${item.description}`.toLowerCase().includes(query))
-        : item.category === 'design'),
-    },
-    { title: LAST_BOOKED_SERVICE, items: take(item => item.category === 'career') },
-    { title: TOP_RATED, items: topRated },
-    { title: FREE_SERVICES, items: free },
-    { title: DISCOVER_MORE, items: remaining.slice(0, ROW_SIZE) },
-  ];
-}
-
-export default function ExploreRecommendations({ preview, userId, lastSearch, firstCards, remainingCards, mobile }) {
+export default function ExploreRecommendations({ userId, lastSearch, firstCards, remainingCards, mobile }) {
   const [booking, setBooking] = useState(null);
   const [suggestions, setSuggestions] = useState(null);
 
   useEffect(() => {
-    if (!userId || preview) return undefined;
+    if (!userId) return undefined;
     let active = true;
     getGuestBookings().then(({ data }) => {
       if (!active || !Array.isArray(data)) return;
@@ -166,16 +133,16 @@ export default function ExploreRecommendations({ preview, userId, lastSearch, fi
       if (latest) setBooking({ userId, id: latest.service_id, title: latest.services.title });
     }).catch(() => {});
     return () => { active = false; };
-  }, [userId, preview]);
+  }, [userId]);
 
   const lastBooking = userId && booking?.userId === userId ? booking : null;
 
   useEffect(() => {
-    if (preview) return undefined;
     const controller = new AbortController();
     const options = { signal: controller.signal };
     const fetchItems = (params, personalized = false) =>
-      getExploreServices({ limit: ROW_SIZE, ...params }, options).then(({ data }) => {
+      // Nobody typed these: log: 0 keeps them out of the guest search data.
+      getExploreServices({ limit: ROW_SIZE, ...params, log: 0 }, options).then(({ data }) => {
         if (personalized && ['none', 'relaxed_topic', 'relaxed_location'].includes(data.meta?.match)) return [];
         return data.services || [];
       }).catch(() => []);
@@ -191,7 +158,7 @@ export default function ExploreRecommendations({ preview, userId, lastSearch, fi
       }
     });
     return () => controller.abort();
-  }, [preview, userId, lastSearch, lastBooking]);
+  }, [userId, lastSearch, lastBooking]);
 
   const current = suggestions?.userId === userId && suggestions?.lastSearch === lastSearch
     && suggestions?.lastBooking === lastBooking ? suggestions : null;
@@ -211,21 +178,19 @@ export default function ExploreRecommendations({ preview, userId, lastSearch, fi
     .sort((a, b) => b.avgRating - a.avgRating || b.reviewCount - a.reviewCount)
     .slice(0, ROW_SIZE);
   const other = discover.filter(item => !free.includes(item) && !topRated.includes(item));
-  const trending = other.slice(0, ROW_SIZE);
 
-  const rows = preview ? previewRows(remainingCards, lastSearch) : [
-    { title: TRENDING_SERVICES, items: trending },
+  const rows = [
     { title: LAST_SEARCH, items: searched },
     { title: LAST_BOOKED_SERVICE, items: booked },
     { title: TOP_RATED, items: topRated },
     { title: FREE_SERVICES, items: free },
-    { title: DISCOVER_MORE, items: other.slice(trending.length) },
+    { title: DISCOVER_MORE, items: other.slice(0, ROW_SIZE) },
   ];
 
   let offset = firstCards.length;
   return rows.filter(row => row.items.length > 0).map(row => {
     const start = offset;
     offset += row.items.length;
-    return <ExploreCardCarousel key={`${row.title}-${mobile}`} {...row} preview={preview} offset={start} mobile={mobile} />;
+    return <ExploreCardCarousel key={`${row.title}-${mobile}`} {...row} offset={start} mobile={mobile} />;
   });
 }

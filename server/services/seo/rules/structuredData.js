@@ -3,6 +3,11 @@
 const EXPECTED_TYPES = {
   host: ['Person', 'ProfilePage'],
   service: ['Service', 'Product'],
+  product: ['Product'],
+  course: ['Course'],
+  product_list: ['CollectionPage'],
+  course_list: ['CollectionPage'],
+  membership: ['CollectionPage'],
   blog: ['Article', 'BlogPosting'],
 };
 const typesOf = (entry) => {

@@ -91,8 +91,8 @@ const TOOLS = [
   { name: 'Google Meet', logo: '/images/logos/google-meet.svg' },
   { name: 'WhatsApp', logo: '/images/logos/whatsapp.svg' },
   { name: 'Razorpay', logo: razorpayLogo },
-  { name: 'PhonePe', logo: '/images/logos/phonepe.svg' },
-  { name: 'Gmail', logo: '/images/logos/gmail.svg' },
+  { name: 'PhonePe (UPI)', logo: '/images/logos/phonepe.svg' },
+  { name: 'Email', logo: '/images/logos/email.svg' },
 ];
 
 const METRICS = [

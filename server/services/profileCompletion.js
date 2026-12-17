@@ -9,6 +9,7 @@
  * No migration. Never throws.
  */
 
+const firstNameOf = require('../utils/firstName');
 const { supabaseAdmin } = require('../config/supabase');
 const NotificationEngine = require('./notificationEngine');
 
@@ -52,7 +53,7 @@ async function processProfileCompletion() {
           email: p.email, name: p.name,
           emailUser: { name: p.name, email: p.email, username: p.username },
           emailData: {
-            first_name: (p.name || '').split(' ')[0] || 'there',
+            first_name: firstNameOf(p.name, 'there'),
             slug: p.onboarding_slug || p.username || '',
             dashboard_url: `${base}/dashboard`,
           },

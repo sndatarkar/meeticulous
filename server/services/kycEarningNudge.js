@@ -15,6 +15,7 @@
  *   • Skips free (₹0) bookings — nothing was earned, nothing to withdraw.
  */
 
+const firstNameOf = require('../utils/firstName');
 const { supabaseAdmin } = require('../config/supabase');
 const { inAppNotify } = require('../utils/inAppNotify');
 const NotificationEngine = require('./notificationEngine');
@@ -83,7 +84,7 @@ async function maybeSendFirstEarningKycNudge({ host, booking }) {
         name: host.name,
         emailUser: { name: host.name, email: host.email },
         emailData: {
-          first_name: (host.name || '').split(' ')[0] || 'there',
+          first_name: firstNameOf(host.name, 'there'),
           earned_amount: earnedAmount(booking),
           kyc_url: `${base}/dashboard/kyc`,
         },

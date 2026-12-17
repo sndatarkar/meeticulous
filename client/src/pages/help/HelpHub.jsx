@@ -173,11 +173,11 @@ export default function HelpHub() {
   if (view === 'chat') {
     // Pushed full-screen conversation, pinned between the top bar and the tab bar
     // so the composer is always above the tab bar, whatever sits above the page.
-    // The bottom padding clears KeptTabBar's raised Grow button (28px above the bar).
+    // While the keyboard is up it rests on the keyboard instead (--dock-bottom).
     // Portaled: PullToRefresh's transform would otherwise trap position:fixed.
     return createPortal(
       <motion.div initial={reduce ? false : { x: 28, opacity: 0.6 }} animate={{ x: 0, opacity: 1 }} transition={{ duration: 0.22, ease: EASE }}
-        className="dash fixed inset-x-0 bottom-[calc(77px+env(safe-area-inset-bottom,0px))] top-[calc(56px+env(safe-area-inset-top,0px))] z-30 flex flex-col gap-1 bg-cream px-4 pb-8">
+        className="dash fixed inset-x-0 bottom-[var(--dock-bottom)] top-[calc(56px+env(safe-area-inset-top,0px))] z-30 flex flex-col gap-1 bg-cream px-4 pb-3">
         <button type="button" onClick={() => setParams((p) => { const n = new URLSearchParams(p); n.delete('view'); n.delete('thread'); return n; }, { replace: true })}
           className={cn('-ml-2 inline-flex min-h-[44px] w-fit shrink-0 items-center gap-0.5 rounded-[12px] pl-1 pr-3 text-[15px] font-semibold text-maroon active:bg-blush', focus)}>
           <ChevronLeft className="h-5 w-5" strokeWidth={2.2} aria-hidden="true" /> Help

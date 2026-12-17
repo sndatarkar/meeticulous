@@ -5,6 +5,7 @@ import App from './App';
 import { AuthProvider } from './context/AuthContext';
 import { FeatureProvider } from './context/FeatureContext';
 import installDomTranslateGuard from './utils/domTranslateGuard';
+import watchKeyboard from './utils/keyboard';
 import './utils/installPrompt'; // catch beforeinstallprompt before lazy chunks load
 import './index.css';
 
@@ -12,6 +13,7 @@ import './index.css';
 // text-node swaps that browser / in-app translation performs, which otherwise
 // crash React 18 mid-commit — our #1 mobile crash on the homepage. See the util.
 installDomTranslateGuard();
+watchKeyboard();
 
 // NOTE: PostHog is no longer wired via <PostHogProvider> here. posthog-js (~67 kB
 // gzip) was the single largest item in the initial bundle on EVERY page. It is now

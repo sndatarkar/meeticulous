@@ -106,7 +106,7 @@ const TOOLS = [
   { name: 'Google Meet', logo: '/images/logos/google-meet.svg' },
   { name: 'Razorpay', logo: razorpayLogo },
   { name: 'WhatsApp', logo: '/images/logos/whatsapp.svg' },
-  { name: 'Gmail', logo: '/images/logos/gmail.svg' },
+  { name: 'Email', logo: '/images/logos/email.svg' },
 ];
 
 // Light-green impact band.

@@ -8,11 +8,11 @@ const URL = `${SITE_URL}/enterprise`;
 
 export const ENT_SEO = {
   title: 'Enterprise Appointment Booking App | Meeticulous Enterprise',
-  description: 'Meeticulous Enterprise is an appointment booking app for organizations — configurable calendars, multiple locations, role-based access, payments, and integrations, built around your workflow.',
+  description: 'Meeticulous Enterprise is an appointment booking app for organizations: online booking, Razorpay payments, calendar sync, and a setup scoped to your workflow.',
   canonical: URL,
-  keywords: 'appointment booking app, enterprise appointment booking app, enterprise scheduling software, appointment booking software, multi-location booking software, franchise scheduling software, business scheduling platform',
+  keywords: 'appointment booking app, enterprise appointment booking app, enterprise scheduling software, appointment booking software, business scheduling platform',
   ogTitle: 'Enterprise Appointment Booking App — Meeticulous Enterprise',
-  ogDescription: 'Booking infrastructure for organizations with multiple teams, locations, and workflows.',
+  ogDescription: 'Online booking, payments, and calendar sync, set up around your organization.',
 };
 
 const softwareApplicationJsonLd = () => ({

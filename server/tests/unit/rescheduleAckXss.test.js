@@ -32,6 +32,7 @@ jest.mock('../../services/platformConfig', () => ({
 jest.mock('../../lib/pricingEngine', () => ({
   computeBreakdown: () => ({ platformFee: 10, commission: 0, vendorPayout: 100, gst: 1.8, customerTotal: 111.8 }),
 }));
+jest.mock('../../services/hostWebhooks', () => ({ enqueueBookingEvent: jest.fn().mockResolvedValue() }));
 jest.mock('../../services/availabilityService', () => ({
   validateSlot: jest.fn().mockResolvedValue({ ok: true }),
 }));
@@ -273,4 +274,13 @@ test('GET only shows the page; POST confirms', () => {
   const src = require('fs').readFileSync(require.resolve('../../routes/bookingRoutes'), 'utf8');
   expect(src).toMatch(/router\.get\('\/:id\/confirm-reschedule'.*showRescheduleConfirm\)/);
   expect(src).toMatch(/router\.post\('\/:id\/confirm-reschedule'.*confirmReschedule\)/);
+});
+
+describe('host webhooks', () => {
+  test('confirmReschedule (guest acknowledgement) sends no webhook event', async () => {
+    wireSupabase(makeBooking('Intro'));
+    await confirmReschedule({ params: { id: 'b1' }, query: { token: 'valid-token' } }, makeRes());
+    await new Promise((r) => setImmediate(r));
+    expect(require('../../services/hostWebhooks').enqueueBookingEvent).not.toHaveBeenCalled();
+  });
 });

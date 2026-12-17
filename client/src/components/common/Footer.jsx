@@ -54,6 +54,7 @@ const COLUMNS = [
       { t: 'FAQ', href: '/#faq' },
       { t: 'Solutions', href: '/solutions' },
       { t: 'Compare', href: '/compare' },
+      { t: 'Host badges', href: '/badges' },
       { t: 'Changelog', href: '/changelog' },
       { t: 'Report a bug', href: '/report-a-bug' },
     ],
