@@ -166,6 +166,7 @@ export default function ComposerForm({ variant = 'modal', onClose, onCreated, de
   const fullRef = useRef(null);
   const kbInset = useKeyboardInset();
   const collabRef = useRef(null);
+  const attachRef = useRef(null);
 
   // Full-screen composer: the body grows with its text so photos and collaborators
   // follow it in ONE scroll area (a fixed-height box scrolled inside the page and
@@ -180,6 +181,10 @@ export default function ComposerForm({ variant = 'modal', onClose, onCreated, de
   useEffect(() => {
     if (collabOpen) collabRef.current?.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' });
   }, [collabOpen]);
+  // Same for a poll, service or slot panel.
+  useEffect(() => {
+    if (attachMode !== 'none') attachRef.current?.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' });
+  }, [attachMode]);
 
   // Esc closes the full-screen composer; Tab stays within it. (Esc inside an open
   // mention list is swallowed there, so it closes the list first, not the sheet.)
@@ -285,7 +290,8 @@ export default function ComposerForm({ variant = 'modal', onClose, onCreated, de
   const text = `${title} ${body}`;
   const nudge = MENTION.test(text) && COMPLAINT.test(text);
   // The modal wrapper reads this to ask before discarding a draft on Esc / backdrop / Close.
-  if (dirtyRef) dirtyRef.current = !!(title.trim() || body.trim() || photos.length || collaborators.length);
+  const dirty = !!(title.trim() || body.trim() || photos.length || collaborators.length || cleanPollOpts.length || slotTimes.length);
+  if (dirtyRef) dirtyRef.current = dirty;
 
   const addFiles = async (list) => {
     setPhotoErr('');
@@ -373,12 +379,13 @@ export default function ComposerForm({ variant = 'modal', onClose, onCreated, de
   const spaceChosen = eligible.some((s) => s.key === space);
   const toggleTitle = () => {
     if (thread) { setKind('post'); setTitle(''); return; }
-    setKind('thread'); setFormat('text'); setCardTheme(''); setThemeOpen(false);
+    setKind('thread'); setFormat('text'); setAttachMode('none'); setCardTheme(''); setThemeOpen(false);
     // A thread lives in a space: ask for it now instead of quietly picking one.
     if (!spaceChosen) setAudienceOpen(true);
   };
   const toggleFormat = (f) => {
     if (thread) { setKind('post'); setTitle(''); }
+    setAttachMode('none'); // a question or announcement can't also be a poll
     setFormat(format === f ? 'text' : f);
   };
   const pageHeading = thread ? 'New thread' : 'New post';
@@ -562,17 +569,171 @@ export default function ComposerForm({ variant = 'modal', onClose, onCreated, de
     </form>
   );
 
+  // ── Attachments: one list of tools and one set of panels for BOTH composers. The phone
+  // toolbar used to keep its own list and never got these three.
+  const attachTools = [
+    { mode: 'poll', label: 'Create a poll', Icon: BarChart2 },
+    ...(user?.is_host ? [
+      { mode: 'service', label: 'Tag a service', Icon: Briefcase },
+      { mode: 'slot_drop', label: 'Drop open slots', Icon: CalendarClock },
+    ] : []),
+  ];
+  const toggleAttach = (mode) => {
+    setFormat('text'); // one or the other: a poll posts as a poll, not as a question
+    setAttachMode((m) => (m === mode ? 'none' : mode));
+  };
+  const attachPanel = attachMode !== 'none' && (
+    <>
+      {/* Inline Poll Builder */}
+      {attachMode === 'poll' && (
+        <div className="flex flex-col gap-2 rounded-2xl border border-line bg-cream p-3.5">
+          <div className="flex items-center justify-between">
+            <span className="text-[12.5px] font-semibold text-ink">Poll options</span>
+            <button type="button" onClick={() => setAttachMode('none')} className="min-h-11 px-2 text-[12px] font-semibold text-muted hover:text-maroon lg:min-h-0 lg:px-0">Remove</button>
+          </div>
+          {pollOptions.map((opt, idx) => (
+            <div key={idx} className="flex items-center gap-2">
+              <input
+                type="text"
+                maxLength={80}
+                value={opt}
+                onChange={(e) => setPollOptions((prev) => prev.map((v, i) => (i === idx ? e.target.value : v)))}
+                placeholder={`Choice ${idx + 1}`}
+                className="h-11 min-w-0 flex-1 rounded-xl border lg:h-9 border-line bg-white px-3 text-[13px] text-ink outline-none placeholder:text-muted focus:border-maroon"
+              />
+              {pollOptions.length > 2 && (
+                <button
+                  type="button"
+                  aria-label={`Remove choice ${idx + 1}`}
+                  onClick={() => setPollOptions((prev) => prev.filter((_, i) => i !== idx))}
+                  className="grid h-11 w-11 shrink-0 place-items-center rounded-lg lg:h-8 lg:w-8 text-muted hover:bg-blush hover:text-maroon"
+                >
+                  <X size={15} aria-hidden="true" />
+                </button>
+              )}
+            </div>
+          ))}
+          <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+            {pollOptions.length < 4 ? (
+              <button
+                type="button"
+                onClick={() => setPollOptions((prev) => [...prev, ''])}
+                className="inline-flex h-11 items-center gap-1 rounded-lg lg:h-7 bg-white px-2.5 text-[12px] font-semibold text-maroon hover:bg-blush"
+              >
+                <Plus size={13} aria-hidden="true" />Add choice
+              </button>
+            ) : <span />}
+            <div className="inline-flex items-center gap-1">
+              {[[24, '1 day'], [72, '3 days'], [168, '7 days']].map(([h, lbl]) => (
+                <button
+                  key={h}
+                  type="button"
+                  onClick={() => setPollDuration(h)}
+                  className={`h-11 rounded-lg px-2.5 text-[12px] lg:h-7 lg:text-[11.5px] font-semibold transition-colors ${
+                    pollDuration === h ? 'bg-maroon text-white' : 'bg-white text-muted hover:text-ink'
+                  }`}
+                >
+                  {lbl}
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Inline Service / Slot Drop Picker (hosts) */}
+      {(attachMode === 'service' || attachMode === 'slot_drop') && (
+        <div className="flex flex-col gap-2.5 rounded-2xl border border-line bg-cream p-3.5">
+          <div className="flex items-center justify-between">
+            <span className="text-[12.5px] font-semibold text-ink">
+              {attachMode === 'slot_drop' ? 'Drop open time slots' : 'Attach a service'}
+            </span>
+            <button type="button" onClick={() => setAttachMode('none')} className="min-h-11 px-2 text-[12px] font-semibold text-muted hover:text-maroon lg:min-h-0 lg:px-0">Remove</button>
+          </div>
+
+          {myServices.length === 0 ? (
+            <p className="text-[12.5px] text-muted">No published services found yet. Add a service in your dashboard first.</p>
+          ) : (
+            <div className="flex flex-wrap gap-1.5">
+              {myServices.map((s) => (
+                <button
+                  key={s.id}
+                  type="button"
+                  onClick={() => setSelectedServiceId(s.id)}
+                  className={`min-h-11 rounded-lg px-3 text-[12px] lg:h-8 lg:min-h-0 font-semibold transition-colors ${
+                    selectedServiceId === s.id ? 'bg-blush text-maroon' : 'bg-white text-ink hover:bg-blush/50'
+                  }`}
+                >
+                  {s.title}
+                </button>
+              ))}
+            </div>
+          )}
+
+          {attachMode === 'slot_drop' && myServices.length > 0 && (
+            <div className="flex flex-col gap-2 border-t border-line pt-2.5">
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <label htmlFor="slot-drop-date" className="text-[12px] font-semibold text-muted">Date</label>
+                  <input
+                    id="slot-drop-date"
+                    type="date"
+                    min={new Date().toISOString().slice(0, 10)}
+                    value={slotDate}
+                    onChange={(e) => setSlotDate(e.target.value)}
+                    className="h-11 rounded-lg border lg:h-8 border-line bg-white px-2.5 text-[12.5px] text-ink outline-none focus:border-maroon"
+                  />
+                </div>
+                <span className="text-[12px] font-medium text-muted tabular-nums">
+                  {slotTimes.length} / {MAX_SLOTS} selected
+                </span>
+              </div>
+
+              {slotsLoading ? (
+                <p className="text-[12px] text-muted">Checking your open slots…</p>
+              ) : availSlots.length === 0 ? (
+                <p className="text-[12px] text-muted">No open slots on this date — try another day.</p>
+              ) : (
+                <div className="flex flex-wrap gap-1.5">
+                  {availSlots.map((tm) => {
+                    const picked = slotTimes.includes(tm);
+                    const maxed = !picked && slotTimes.length >= MAX_SLOTS;
+                    return (
+                      <button
+                        key={tm}
+                        type="button"
+                        disabled={maxed}
+                        aria-pressed={picked}
+                        onClick={() => toggleSlotTime(tm)}
+                        className={`h-11 rounded-lg border lg:h-8 px-2.5 text-[12px] font-semibold transition-colors disabled:opacity-40 ${
+                          picked
+                            ? 'border-pink-300 mt-c-open-tint text-ink'
+                            : 'border-line bg-white text-ink hover:border-maroon/40 hover:bg-blush/30'
+                        }`}
+                      >
+                        {fmtHHMM(tm)}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+      )}
+    </>
+  );
+
   // Full-screen mobile composer (v2): X / you / audience / Post header, borderless canvas
   // with starter chips, and a keyboard-aware bottom toolbar that holds the post types.
   if (variant === 'fullscreen') {
     // Threads need a space the user picked, not the first eligible one.
     const needSpace = thread && !spaceChosen;
     const audienceLabel = needSpace ? 'Choose a space' : (effSpace ? (eligible.find((s) => s.key === effSpace)?.name || 'Space') : 'Main feed');
-    const dirty = !!(title.trim() || body.trim() || photos.length || collaborators.length);
     // Close, Esc: ask before throwing away a draft (the modal does the same via dirtyRef).
     const closeFull = () => { if (dirty && !window.confirm('Discard this draft?')) return; onClose?.(); };
     const me = { display_name: user?.name || user?.first_name || 'You', avatar_url: user?.profile_image || null, role: user?.is_host ? 'host' : 'guest' };
-    const tool = (on) => `grid h-11 w-11 place-items-center rounded-xl ${on ? 'bg-blush text-maroon' : 'text-ink hover:bg-blush/50 hover:text-maroon'}`;
+    const tool = (on) => `grid h-11 w-11 shrink-0 place-items-center rounded-xl ${on ? 'bg-blush text-maroon' : 'text-ink hover:bg-blush/50 hover:text-maroon'}`;
     return (
       <>
         {/* Keyboard that overlays (iOS): shrink the sheet to sit above it, so the
@@ -616,7 +777,7 @@ export default function ComposerForm({ variant = 'modal', onClose, onCreated, de
           </div>
 
           {!body.trim() && (
-            <div className="dash-noscrollbar flex gap-1.5 overflow-x-auto px-4 pb-3">
+            <div className="flex gap-1.5 overflow-x-auto px-4 pb-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
               {STARTER_PROMPTS.map((p) => (
                 <button key={p.label} type="button" onClick={() => { setBody(p.text); bodyRef.current?.focus(); }} className="shrink-0 rounded-lg bg-cream px-2.5 py-1.5 text-[12px] font-medium text-muted hover:bg-blush/50 hover:text-maroon">
                   {p.label}
@@ -627,8 +788,11 @@ export default function ComposerForm({ variant = 'modal', onClose, onCreated, de
 
           {err && <p role="alert" className="mt-hint mt-field--error px-4 pb-2">{err}</p>}
 
+          {/* Was only shown on desktop: a photo that was too big just never appeared. */}
+          {photoErr && <p role="alert" className="mt-hint mt-field--error px-4 pb-2">{photoErr}</p>}
+
           {photos.length > 0 && (
-            <div className="mt-composer-full__photos dash-noscrollbar">
+            <div className="mt-composer-full__photos [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
               {photos.map((p, i) => (
                 <div key={p.id} className={`mt-composer-full__thumb ${p.busy ? 'is-busy' : ''}`}>
                   {p.preview ? <img src={p.preview} alt={`Photo ${i + 1}`} /> : <ImagePlus size={24} aria-hidden="true" />}
@@ -643,6 +807,8 @@ export default function ComposerForm({ variant = 'modal', onClose, onCreated, de
               ))}
             </div>
           )}
+
+          {attachPanel && <div ref={attachRef} className="px-4 pb-3">{attachPanel}</div>}
 
           {collabOn && collabOpen && (
             <div ref={collabRef} className="border-t border-line px-4 py-3">
@@ -692,6 +858,9 @@ export default function ComposerForm({ variant = 'modal', onClose, onCreated, de
               <button type="button" onClick={() => fileRef.current?.click()} aria-label="Add photo" className={tool(false)}><Image size={20} aria-hidden="true" /></button>
               <button type="button" onClick={toggleTitle} aria-pressed={thread} aria-label={thread ? 'Remove title' : 'Add title (makes a thread)'} className={tool(thread)}><Type size={20} aria-hidden="true" /></button>
               <button type="button" onClick={() => toggleFormat('question')} aria-pressed={!thread && format === 'question'} aria-label="Ask as a question" className={tool(!thread && format === 'question')}><CircleHelp size={20} aria-hidden="true" /></button>
+              {attachTools.map(({ mode, label, Icon }) => (
+                <button key={mode} type="button" onClick={() => toggleAttach(mode)} aria-pressed={attachMode === mode} aria-label={label} className={tool(attachMode === mode)}><Icon size={20} aria-hidden="true" /></button>
+              ))}
               {isOfficial(member) && (
                 <button type="button" onClick={() => toggleFormat('announcement')} aria-pressed={!thread && format === 'announcement'} aria-label="Post as announcement" className={tool(!thread && format === 'announcement')}><Megaphone size={20} aria-hidden="true" /></button>
               )}
@@ -969,143 +1138,7 @@ export default function ComposerForm({ variant = 'modal', onClose, onCreated, de
                   </div>
                 )}
 
-                {/* Inline Poll Builder */}
-                {attachMode === 'poll' && (
-                  <div className="flex flex-col gap-2 rounded-2xl border border-line bg-cream p-3.5">
-                    <div className="flex items-center justify-between">
-                      <span className="text-[12.5px] font-semibold text-ink">Poll options</span>
-                      <button type="button" onClick={() => setAttachMode('none')} className="text-[12px] font-semibold text-muted hover:text-maroon">Remove</button>
-                    </div>
-                    {pollOptions.map((opt, idx) => (
-                      <div key={idx} className="flex items-center gap-2">
-                        <input
-                          type="text"
-                          maxLength={80}
-                          value={opt}
-                          onChange={(e) => setPollOptions((prev) => prev.map((v, i) => (i === idx ? e.target.value : v)))}
-                          placeholder={`Choice ${idx + 1}`}
-                          className="h-9 flex-1 rounded-xl border border-line bg-white px-3 text-[13px] text-ink outline-none placeholder:text-muted focus:border-maroon"
-                        />
-                        {pollOptions.length > 2 && (
-                          <button
-                            type="button"
-                            aria-label={`Remove choice ${idx + 1}`}
-                            onClick={() => setPollOptions((prev) => prev.filter((_, i) => i !== idx))}
-                            className="grid h-8 w-8 shrink-0 place-items-center rounded-lg text-muted hover:bg-blush hover:text-maroon"
-                          >
-                            <X size={15} aria-hidden="true" />
-                          </button>
-                        )}
-                      </div>
-                    ))}
-                    <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
-                      {pollOptions.length < 4 ? (
-                        <button
-                          type="button"
-                          onClick={() => setPollOptions((prev) => [...prev, ''])}
-                          className="inline-flex h-7 items-center gap-1 rounded-lg bg-white px-2.5 text-[12px] font-semibold text-maroon hover:bg-blush"
-                        >
-                          <Plus size={13} aria-hidden="true" />Add choice
-                        </button>
-                      ) : <span />}
-                      <div className="inline-flex items-center gap-1">
-                        {[[24, '1 day'], [72, '3 days'], [168, '7 days']].map(([h, lbl]) => (
-                          <button
-                            key={h}
-                            type="button"
-                            onClick={() => setPollDuration(h)}
-                            className={`h-7 rounded-lg px-2.5 text-[11.5px] font-semibold transition-colors ${
-                              pollDuration === h ? 'bg-maroon text-white' : 'bg-white text-muted hover:text-ink'
-                            }`}
-                          >
-                            {lbl}
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-                  </div>
-                )}
-
-                {/* Inline Service / Slot Drop Picker (hosts) */}
-                {(attachMode === 'service' || attachMode === 'slot_drop') && (
-                  <div className="flex flex-col gap-2.5 rounded-2xl border border-line bg-cream p-3.5">
-                    <div className="flex items-center justify-between">
-                      <span className="text-[12.5px] font-semibold text-ink">
-                        {attachMode === 'slot_drop' ? 'Drop open time slots' : 'Attach a service'}
-                      </span>
-                      <button type="button" onClick={() => setAttachMode('none')} className="text-[12px] font-semibold text-muted hover:text-maroon">Remove</button>
-                    </div>
-
-                    {myServices.length === 0 ? (
-                      <p className="text-[12.5px] text-muted">No published services found yet. Add a service in your dashboard first.</p>
-                    ) : (
-                      <div className="flex flex-wrap gap-1.5">
-                        {myServices.map((s) => (
-                          <button
-                            key={s.id}
-                            type="button"
-                            onClick={() => setSelectedServiceId(s.id)}
-                            className={`h-8 rounded-lg px-3 text-[12px] font-semibold transition-colors ${
-                              selectedServiceId === s.id ? 'bg-blush text-maroon' : 'bg-white text-ink hover:bg-blush/50'
-                            }`}
-                          >
-                            {s.title}
-                          </button>
-                        ))}
-                      </div>
-                    )}
-
-                    {attachMode === 'slot_drop' && myServices.length > 0 && (
-                      <div className="flex flex-col gap-2 border-t border-line pt-2.5">
-                        <div className="flex items-center justify-between gap-2">
-                          <div className="flex items-center gap-2">
-                            <label htmlFor="slot-drop-date" className="text-[12px] font-semibold text-muted">Date</label>
-                            <input
-                              id="slot-drop-date"
-                              type="date"
-                              min={new Date().toISOString().slice(0, 10)}
-                              value={slotDate}
-                              onChange={(e) => setSlotDate(e.target.value)}
-                              className="h-8 rounded-lg border border-line bg-white px-2.5 text-[12.5px] text-ink outline-none focus:border-maroon"
-                            />
-                          </div>
-                          <span className="text-[12px] font-medium text-muted tabular-nums">
-                            {slotTimes.length} / {MAX_SLOTS} selected
-                          </span>
-                        </div>
-
-                        {slotsLoading ? (
-                          <p className="text-[12px] text-muted">Checking your open slots…</p>
-                        ) : availSlots.length === 0 ? (
-                          <p className="text-[12px] text-muted">No open slots on this date — try another day.</p>
-                        ) : (
-                          <div className="flex flex-wrap gap-1.5">
-                            {availSlots.map((tm) => {
-                              const picked = slotTimes.includes(tm);
-                              const maxed = !picked && slotTimes.length >= MAX_SLOTS;
-                              return (
-                                <button
-                                  key={tm}
-                                  type="button"
-                                  disabled={maxed}
-                                  aria-pressed={picked}
-                                  onClick={() => toggleSlotTime(tm)}
-                                  className={`h-8 rounded-lg border px-2.5 text-[12px] font-semibold transition-colors disabled:opacity-40 ${
-                                    picked
-                                      ? 'border-pink-300 mt-c-open-tint text-ink'
-                                      : 'border-line bg-white text-ink hover:border-maroon/40 hover:bg-blush/30'
-                                  }`}
-                                >
-                                  {fmtHHMM(tm)}
-                                </button>
-                              );
-                            })}
-                          </div>
-                        )}
-                      </div>
-                    )}
-                  </div>
-                )}
+                {attachPanel}
 
                 {canGate && (
                   <div className="flex flex-col gap-2 rounded-2xl bg-cream p-3">
@@ -1212,49 +1245,22 @@ export default function ComposerForm({ variant = 'modal', onClose, onCreated, de
                   >
                     <CircleHelp size={19} aria-hidden="true" />
                   </button>
-                  <button
-                    type="button"
-                    aria-pressed={attachMode === 'poll'}
-                    onClick={() => setAttachMode((m) => (m === 'poll' ? 'none' : 'poll'))}
-                    title="Create a poll"
-                    aria-label="Create a poll"
-                    style={{ minHeight: 0 }}
-                    className={`grid h-9 w-9 place-items-center rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose ${
-                      attachMode === 'poll' ? 'bg-blush text-maroon' : 'text-muted hover:bg-cream hover:text-maroon'
-                    }`}
-                  >
-                    <BarChart2 size={19} aria-hidden="true" />
-                  </button>
-                  {user?.is_host && (
-                    <>
-                      <button
-                        type="button"
-                        aria-pressed={attachMode === 'service'}
-                        onClick={() => setAttachMode((m) => (m === 'service' ? 'none' : 'service'))}
-                        title="Tag a service"
-                        aria-label="Tag a service"
-                        style={{ minHeight: 0 }}
-                        className={`grid h-9 w-9 place-items-center rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose ${
-                          attachMode === 'service' ? 'bg-blush text-maroon' : 'text-muted hover:bg-cream hover:text-maroon'
-                        }`}
-                      >
-                        <Briefcase size={18} aria-hidden="true" />
-                      </button>
-                      <button
-                        type="button"
-                        aria-pressed={attachMode === 'slot_drop'}
-                        onClick={() => setAttachMode((m) => (m === 'slot_drop' ? 'none' : 'slot_drop'))}
-                        title="Drop open slots"
-                        aria-label="Drop open slots"
-                        style={{ minHeight: 0 }}
-                        className={`grid h-9 w-9 place-items-center rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose ${
-                          attachMode === 'slot_drop' ? 'bg-blush text-maroon' : 'text-muted hover:bg-cream hover:text-maroon'
-                        }`}
-                      >
-                        <CalendarClock size={18} aria-hidden="true" />
-                      </button>
-                    </>
-                  )}
+                  {attachTools.map(({ mode, label, Icon }) => (
+                    <button
+                      key={mode}
+                      type="button"
+                      aria-pressed={attachMode === mode}
+                      onClick={() => toggleAttach(mode)}
+                      title={label}
+                      aria-label={label}
+                      style={{ minHeight: 0 }}
+                      className={`grid h-9 w-9 place-items-center rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose ${
+                        attachMode === mode ? 'bg-blush text-maroon' : 'text-muted hover:bg-cream hover:text-maroon'
+                      }`}
+                    >
+                      <Icon size={mode === 'poll' ? 19 : 18} aria-hidden="true" />
+                    </button>
+                  ))}
                   <button
                     type="button"
                     disabled={!canCreative}

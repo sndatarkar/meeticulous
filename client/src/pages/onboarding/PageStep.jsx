@@ -18,6 +18,7 @@ import LivePreviewCard from './LivePreviewCard';
 import { PERSONAS } from './personas';
 import { AgentMarch, SlotPulse } from '../../components/loaders/MeeticulousLoader';
 import { takeHeroSlug } from '../../utils/heroSlug';
+import firstNameOf from '../../utils/firstName';
 
 // Persona chip dot — one hue per persona. Static class strings so Tailwind's
 // JIT keeps them; do NOT build these class names dynamically.
@@ -95,7 +96,7 @@ const PageStep = () => {
     return () => { alive = false; };
   }, []);
 
-  const firstName = (snap?.name || '').trim().split(/\s+/)[0];
+  const firstName = firstNameOf(snap?.name);
 
   // ── Link editor (availability logic carried over from SlugClaim) ──────────
   const [editing, setEditing] = useState(false);

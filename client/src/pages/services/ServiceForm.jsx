@@ -22,6 +22,8 @@ import { fieldError } from '../../utils/apiError';
 import { useFeature } from '../../context/FeatureContext';
 import useFeatureFlags from '../../hooks/useFeatureFlags';
 import { formatInr } from '../../utils/membershipPricing';
+import useFormDraft from '../../hooks/useFormDraft';
+import { DraftNotice } from '../catalog/KeptKit';
 
 // Card shells. Kept (dashboard_v2): a borderless white 24px card on cream; the
 // legacy look keeps the bordered Card. Module-level so a re-render never swaps
@@ -216,6 +218,16 @@ export default function ServiceForm({ initialData, serviceId }) {
     }
     return empty();
   });
+  const [opened] = useState(form); // the form before anything was typed
+  const draft = useFormDraft({
+    name: isEdit ? `service:edit:${serviceId}` : 'service:new',
+    base: { ...opened, map_link: user?.map_link || '' },
+    value: { ...form, map_link: mapLink },
+    // The category picks itself once the list loads (below): not something they typed.
+    ignore: ['category'],
+    restore: ({ map_link, ...f }) => { setForm((now) => ({ ...f, category: f.category || now.category })); setMapLink(map_link); },
+  });
+  const cancel = () => { draft.clear(); navigate(backTo); };
 
   const [saving, setSaving] = useState(false);
   const [svcCats, setSvcCats] = useState([]);   // [{ id, name, slug }] for the host's profession
@@ -346,6 +358,7 @@ export default function ServiceForm({ initialData, serviceId }) {
         await svcCreate(payload);
         toast.success('Service created!');
       }
+      draft.clear();
       navigate(backTo);
     } catch (err) {
       // Surface the first field-level validation error instead of the generic
@@ -381,7 +394,7 @@ export default function ServiceForm({ initialData, serviceId }) {
             </div>
             {/* Desktop: Save + Cancel in the header (the form runs full width). */}
             <div className="hidden shrink-0 items-center gap-2 lg:flex">
-              <Button type="button" variant="secondary" onClick={() => navigate(backTo)}>Cancel</Button>
+              <Button type="button" variant="secondary" onClick={cancel}>Cancel</Button>
               <Button type="submit" disabled={saving} className="min-w-[140px]">
                 {saving ? 'Saving…' : isEdit ? 'Save changes' : 'Publish service'}
               </Button>
@@ -400,6 +413,8 @@ export default function ServiceForm({ initialData, serviceId }) {
           />
         </>
       )}
+
+      {draft.restored && <div className="mb-6"><DraftNotice draft={draft} /></div>}
 
       {/* ── ABOVE THE FOLD: Basic info ── */}
       <Box className="mb-6 p-6">
@@ -662,19 +677,19 @@ export default function ServiceForm({ initialData, serviceId }) {
       {/* Submit bar */}
       {!kept && (
         <div className="sticky bottom-0 z-20 -mx-4 flex items-center justify-between gap-4 border-t border-neutral-200 bg-white/95 px-4 py-4 backdrop-blur sm:-mx-6 sm:px-6">
-          <Button type="button" variant="secondary" onClick={() => navigate('/dashboard/services')}>Cancel</Button>
+          <Button type="button" variant="secondary" onClick={cancel}>Cancel</Button>
           <Button type="submit" disabled={saving} className="min-w-[140px]">
             {saving ? 'Saving…' : isEdit ? 'Save Changes' : 'Publish Service'}
           </Button>
         </div>
       )}
 
-      {/* Kept phone + tablet: Save pinned in the thumb zone above the tab bar,
-          clear of its raised centre button. Portalled, since transformed shell wrappers would otherwise
+      {/* Kept phone + tablet: Save pinned in the thumb zone, on the tab bar (or on
+          the keyboard while it is up). Portalled, since transformed shell wrappers would otherwise
           pin it to themselves; the form attribute keeps the button submitting
           this form from outside it. */}
       {kept && createPortal(
-        <div className="fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom,0px)+76px)] z-30 flex gap-2 bg-cream/90 px-4 pb-9 pt-2 backdrop-blur-md lg:hidden">
+        <div className="fixed inset-x-0 bottom-[var(--dock-bottom)] z-30 flex gap-2 bg-cream/90 px-4 pb-3 pt-2 backdrop-blur-md lg:hidden">
           <button type="submit" form="service-form" disabled={saving}
             className={cn('flex h-12 flex-1 items-center justify-center rounded-[12px] bg-maroon text-[15px] font-semibold text-white active:bg-maroon-dark disabled:opacity-60', KEPT_PRESS)}>
             {saving ? 'Saving…' : isEdit ? 'Save changes' : 'Publish service'}

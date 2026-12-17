@@ -14,12 +14,15 @@ import {
   FieldStyle,
 } from "../components/dashboard/ui";
 import useFeatureFlags from "../hooks/useFeatureFlags";
+import useFormDraft from "../hooks/useFormDraft";
 import {
   KeptPage, KeptHeader, CardGrid, PhotoCard, CardSwitch, KeptEmpty,
-  KeptError, KeptSkeleton, KeptCard, PinnedAction, pinnedBtn, primaryBtn, quietBtn,
+  KeptError, KeptSkeleton, KeptCard, PinnedAction, pinnedBtn, primaryBtn, quietBtn, DraftNotice,
 } from "./catalog/KeptKit";
 import { MAX_TIERS, tierSlots } from "./catalog/TierEditor";
 import { formatInr } from "../utils/membershipPricing";
+
+const EMPTY_PROGRAM = { name: "", blurb: "", cover_url: "" };
 
 // Tiers are added and edited on their own routes (catalog/TierEditor).
 const ADD_TIER = "/dashboard/memberships/tier/add-new";
@@ -43,7 +46,8 @@ export default function Memberships() {
   const navigate = useNavigate();
   const [program, setProgram] = useState(null);
   const [loadError, setLoadError] = useState(false);
-  const [form, setForm] = useState({ name: "", blurb: "", cover_url: "" });
+  const [form, setForm] = useState(EMPTY_PROGRAM);
+  const [base, setBase] = useState(EMPTY_PROGRAM); // the form as last loaded or saved
   const [confirmDelete, setConfirmDelete] = useState(null);
   const [saving, setSaving] = useState(false);
   const [publishing, setPublishing] = useState(false);
@@ -55,6 +59,8 @@ export default function Memberships() {
   const [, tick] = useState(0);
   const [members, setMembers] = useState(null);
   const [fetched, setFetched] = useState(false); // first load finished (Kept skeleton)
+  const loaded = useRef(false);
+  const draft = useFormDraft({ name: "membership", base, value: form, restore: setForm, ready: fetched && !loadError });
   // Kept look (dashboard_v2). Same state and handlers; only the shell differs.
   const { flags } = useFeatureFlags();
   const kept = !!flags?.dashboard_v2;
@@ -65,9 +71,16 @@ export default function Memberships() {
       const { data } = await getMyMembership();
       setProgram(data.program || null);
       if (data.program) {
-        setForm({ name: data.program.name, blurb: data.program.blurb || "", cover_url: data.program.cover_url || "" });
+        // First load only: turning a tier on or off reloads the program, and used to
+        // wipe a name or blurb that was typed but not saved yet.
+        if (!loaded.current) {
+          const opened = { name: data.program.name, blurb: data.program.blurb || "", cover_url: data.program.cover_url || "" };
+          setForm(opened);
+          setBase(opened);
+        }
         getHostMembers().then(({ data: m }) => setMembers(m)).catch(() => {});
       }
+      loaded.current = true;
     } catch { setLoadError(true); }
     finally { setFetched(true); }
   };
@@ -110,6 +123,7 @@ export default function Memberships() {
     try {
       const { data } = await saveMembership(form);
       setProgram(data.program);
+      setBase(form);
       setSavedAt(Date.now());
       toast.success("Saved");
     } catch (e) {
@@ -184,6 +198,7 @@ export default function Memberships() {
                   </button>
                 </div>
               )}
+              <DraftNotice draft={draft} />
               <FieldStyle.Provider value="filled">
                 <div className="space-y-1">
                   <FormField label="Program name">

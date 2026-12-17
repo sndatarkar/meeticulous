@@ -19,6 +19,7 @@ import {
 import toast from 'react-hot-toast';
 import { SkeletonRows } from '../../../components/admin/ui/Skeleton';
 import { toastError } from '../../../utils/toastError';
+import firstNameOf from '../../../utils/firstName';
 
 const MSG_TONE = { sent: 'ok', delivered: 'ok', read: 'ok', queued: 'neutral', processing: 'neutral', failed: 'danger', bounced: 'danger', skipped: 'warn' };
 const TABS = [['activity', 'Timeline'], ['messages', 'Messages'], ['notes', 'Notes'], ['followups', 'Follow-ups']];
@@ -696,7 +697,7 @@ function QuickAction({ icon: Icon, label, onClick, color = 'card', size = 'lg' }
 
 // ── Composer bits (shared) ────────────────────────────────────
 function leadValueFor(key, lead) {
-  const first = (lead.name || '').trim().split(/\s+/)[0] || '';
+  const first = firstNameOf(lead.name);
   const map = { first_name: first, name: lead.name || '', business_name: lead.business_name || '', profession: lead.profession || '', city: lead.city || '', email: lead.email || '', phone: lead.phone || '' };
   return map[key] ?? '';
 }

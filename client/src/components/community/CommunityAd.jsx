@@ -4,6 +4,7 @@ import toast from 'react-hot-toast';
 import { useAuth } from '../../context/AuthContext';
 import { analytics, EVENTS } from '../../services/analytics';
 import { TESTIMONIALS } from '../../data/testimonials';
+import firstNameOf from '../../utils/firstName';
 
 // Real, consented host testimonials (single source of truth; see data/testimonials.js —
 // FTC/ASCI: genuine quotes only, no invented numbers). Picked by name so a quote pulled
@@ -20,7 +21,7 @@ const testimonial = (name) => TESTIMONIALS.find((t) => t.name === name) || TESTI
 // partner Pro hosts were shown "upgrade to Pro" ads (pricing v2 bug list).
 const PAID = new Set(['premium', 'premium_founding', 'creator', 'professional', 'supreme']);
 const isProPlan = (plan) => PAID.has(String(plan || '').toLowerCase());
-const firstName = (name) => String(name || '').trim().split(/\s+/)[0] || 'there';
+const firstName = (name) => firstNameOf(name, 'there');
 
 // The sidebar ad is permanent — no dismiss control. (It used to carry a per-tab
 // hide, but the single ⋯ glyph read as a menu and hid the whole ad on one click.)

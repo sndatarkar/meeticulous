@@ -56,11 +56,11 @@ export default function KeptSheet({ open, onClose, title, sub, children, footer,
   return createPortal(
     <AnimatePresence>
       {open && (
-        <div className="dash fixed inset-0 z-[80] flex items-end justify-center lg:items-center lg:p-6">
+        <div className="dash fixed inset-0 z-[80] flex items-end justify-center pb-[var(--kb-inset)] lg:items-center lg:p-6">
           <motion.div key="bg" aria-hidden="true" className="absolute inset-0 bg-ink/40" onClick={onClose}
             initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.18 }} />
           <motion.div key="sheet" ref={ref} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby={titleId}
-            className={cn('relative flex max-h-[92dvh] w-full flex-col bg-white outline-none',
+            className={cn('relative flex max-h-[calc(92dvh-var(--kb-inset))] w-full flex-col bg-white outline-none',
               'rounded-t-[28px] lg:max-h-[86dvh] lg:max-w-[560px] lg:rounded-[32px] lg:shadow-[var(--shadow-lg)]', className)}
             {...motionProps}>
             <div className="shrink-0 touch-none select-none pt-2 lg:pt-0" onPointerDown={(e) => phone && drag.start(e)}>

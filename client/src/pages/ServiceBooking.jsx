@@ -36,6 +36,7 @@ import BillingStateInput from "../components/ui/BillingStateInput";
 import { toastError } from '../utils/toastError';
 import { slotPartsInTz } from '../utils/slotDeepLink';
 import { formatInrPrice } from '../components/profile/ProfileIcons';
+import firstNameOf from "../utils/firstName";
 
 const MONTHS = [
   "January",
@@ -1582,7 +1583,7 @@ const ServiceBooking = ({ prefill = null, onConfirmed = null, onHostLoaded = nul
                         <>
                           {calendarUnverified && timeSlots.length > 0 && (
                             <div className="mb-3 text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">
-                              We couldn't reach {host.name?.split(" ")[0] || "the host"}'s calendar just now — these times may be subject to confirmation.
+                              We couldn't reach {firstNameOf(host.name, "the host")}'s calendar just now — these times may be subject to confirmation.
                             </div>
                           )}
                           {timeSlots.length === 0 ? (
@@ -1623,7 +1624,7 @@ const ServiceBooking = ({ prefill = null, onConfirmed = null, onHostLoaded = nul
                   ) : (
                     <div className="flex flex-col items-center justify-center h-full text-center py-8">
                       <p className="text-sm font-medium text-gray-600">Pick a day to begin</p>
-                      <p className="text-xs text-gray-400 mt-1">We'll show you {host.name?.split(" ")[0] || "the host"}'s open times.</p>
+                      <p className="text-xs text-gray-400 mt-1">We'll show you {firstNameOf(host.name, "the host")}'s open times.</p>
                     </div>
                   )}
                 </div>
@@ -2067,7 +2068,7 @@ const ServiceBooking = ({ prefill = null, onConfirmed = null, onHostLoaded = nul
                     BOOKING CONFIRMED
                   </div>
                   <h2 className="font-display font-extrabold leading-[1.02] tracking-tight bas-fade" style={{ fontSize: "clamp(38px,5vw,54px)" }}>You&rsquo;re<br />booked.</h2>
-                  <p className="font-serif italic mt-2 text-xl bas-fade" style={{ opacity: 0.92 }}>See you soon{firstName ? `, ${firstName}` : ""}.</p>
+                  <p className="font-serif italic mt-2 text-xl bas-fade" style={{ opacity: 0.92 }}>See you soon{firstName ? `, ${firstNameOf(`${firstName} ${lastName}`)}` : ""}.</p>
                   <p className="mt-4 text-sm leading-relaxed max-w-xs bas-fade" style={{ opacity: 0.85 }}>
                     Your time with <strong style={{ opacity: 1 }}>{host.name}</strong> is reserved. Everything&rsquo;s ready — details are on the right.
                   </p>
