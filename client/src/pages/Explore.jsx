@@ -10,6 +10,8 @@ import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import ExploreSearch from '../components/explore/ExploreSearch';
 import CardGrid, { LoadError } from '../components/explore/CardGrid';
 import Headline from '../components/explore/Headline';
+import ThreadArt from '../components/explore/ThreadArt';
+import useHeroScene from '../components/explore/useHeroScene';
 import ExploreRecommendations, { ExploreCardCarousel, useExploreMobileLayout } from '../components/guest/ExploreRecommendations';
 import Seo from '../components/common/Seo';
 import { useAuth } from '../context/AuthContext';
@@ -71,21 +73,28 @@ function TypeRow({ type, title, mobile }) {
   );
 }
 
-// The whole first screen: the line, the box, two buttons and space (founder: as bare as Google's
-// homepage, 2026-12-17). New things go below the fold or into the box's ideas, not here.
+// The whole first screen: the headline, the box, two buttons, and one line that draws what the
+// headline or the guest's words say (founder: as bare as Google's homepage, 2026-12-17). New
+// things go below the fold or into the box's ideas, not here.
 // The padding fills the screen around them: 4.25rem is the top bar, the rest what they take up.
-// Phones: the same space above and below (founder, 2026-12-17).
+// Phones: more of it below, where the drawing stands, so the whole looks centred.
 function Hero({ params, filters = NO_FILTERS }) {
   const navigate = useNavigate();
+  const phone = useExploreMobileLayout();
+  const [draft, setDraft] = useState(filters.q);
+  const { art, words } = useHeroScene(draft);
   const search = (q, plain) => navigate(chooseHref({ ...filters, q, plain }, params));
   return (
     // Not one box around it all: the search bar stays on top only as far as its parent reaches.
     <>
-      <div className="px-[var(--space-5)] pb-[var(--space-8)] pt-[max(var(--space-9),calc((100svh-24.25rem)/2))] text-center sm:pb-[var(--space-9)] sm:pt-[max(var(--space-9),calc((100svh-4.25rem-21rem)*.42))]">
-        <Headline />
+      <div className="px-[var(--space-5)] pb-[var(--space-8)] pt-[max(var(--space-9),calc((100svh-24.25rem)*.36))] text-center sm:pb-[var(--space-9)] sm:pt-[max(var(--space-9),calc((100svh-4.25rem-21rem)*.42))]">
+        <Headline words={words} colour={art.colour} />
       </div>
-      <ExploreSearch type={null} filters={filters} onSearch={q => search(q)} onSurprise={q => search(q, '1')} />
-      <div aria-hidden="true" className="h-[max(var(--space-9),calc((100svh-24.25rem)/2))] sm:h-[max(var(--space-9),calc((100svh-4.25rem-21rem)*.58))]" />
+      <ExploreSearch type={null} filters={filters} onSearch={q => search(q)} onSurprise={q => search(q, '1')}
+        onDraft={setDraft} accent={art.colour} />
+      <div className="relative [overflow-x:clip] h-[max(8rem,calc((100svh-24.25rem)*.64))] sm:h-[max(8rem,calc((100svh-4.25rem-21rem)*.58))]">
+        <ThreadArt scene={art} phone={phone} />
+      </div>
     </>
   );
 }

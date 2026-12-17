@@ -14,11 +14,13 @@
  *   onFilter(patch)  — a filter changed, applied at once
  *   onSurprise(q)    — start page: the same search in plain order, with no team picks (or ads,
  *                      once there are any). With an empty box it opens Moments instead.
+ *   onDraft(words)   — start page: the words in the box changed, before any search
+ *   accent           — start page: the colour of the box's edge
  */
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
-import { Search, SlidersHorizontal } from 'lucide-react';
+import { ArrowRight, Search, SlidersHorizontal } from 'lucide-react';
 import { useExploreMobileLayout } from '../guest/ExploreRecommendations';
 import { KIND_OPTIONS, MODE_OPTIONS, PRICE_OPTIONS, TYPES } from '../../config/exploreTypes';
 import QueryField from './QueryField';
@@ -96,7 +98,7 @@ function usePassed(ref, enabled) {
   return passed;
 }
 
-export default function ExploreSearch({ type, filters, facets, onSearch, onFilter, onSurprise }) {
+export default function ExploreSearch({ type, filters, facets, onSearch, onFilter, onSurprise, onDraft, accent }) {
   const navigate = useNavigate();
   const phone = useExploreMobileLayout();
   const cardRef = useRef(null);
@@ -111,6 +113,8 @@ export default function ExploreSearch({ type, filters, facets, onSearch, onFilte
 
   // Follow the address: Back, "Clear search" and a typed city moving to its filter.
   useEffect(() => { setDraft(filters.q); setMessage(''); }, [filters]);
+
+  useEffect(() => { onDraft?.(draft); }, [draft, onDraft]);
 
   const close = () => { setOpen(false); clear(); openerRef.current?.focus(); };
   const endSuggestions = () => { clear(); setSettled(count => count + 1); };
@@ -148,11 +152,11 @@ export default function ExploreSearch({ type, filters, facets, onSearch, onFilte
   const buttons = !type && (
     <div className="mt-[var(--space-7)] flex justify-center gap-[var(--space-4)] px-[var(--space-5)]">
       <button type="button" onClick={() => submit(onSurprise)} className="mt-btn xs-surprise min-w-[8.25rem]">Surprise Me</button>
-      <button type="button" onClick={() => submit()} className="mt-btn mt-btn--primary min-w-[8.25rem]">Search It</button>
+      <button type="button" onClick={() => submit()} className="mt-btn mt-btn--primary min-w-[8.25rem]">Search It<ArrowRight size={18} aria-hidden="true" /></button>
     </div>
   );
 
-  if (!phone) return <><SearchBar solo={!type} fields={fields} search={search} label={label} placeholder={placeholder} />{buttons}</>;
+  if (!phone) return <><SearchBar solo={!type} accent={accent} fields={fields} search={search} label={label} placeholder={placeholder} />{buttons}</>;
 
   const on = fields.filter(field => field.value).length;
   const summary = filters.q || (type ? 'Search' : START_LABEL);
@@ -162,7 +166,7 @@ export default function ExploreSearch({ type, filters, facets, onSearch, onFilte
     <div ref={cardRef} className={type ? undefined : 'px-[var(--space-5)]'}>
       <form role="search" onSubmit={event => { event.preventDefault(); submit(); }} style={passed ? { visibility: 'hidden' } : undefined}
         className="flex items-center gap-[var(--space-3)]">
-        <div className="xs-field relative flex min-w-0 flex-1 items-center gap-[var(--space-4)]">
+        <div className="xs-field relative flex min-w-0 flex-1 items-center gap-[var(--space-4)]" style={accent ? { '--scene': accent } : undefined}>
           {!type && <Search size={18} aria-hidden="true" className="shrink-0 text-[var(--fg-2)]" />}
           <div className="min-w-0 flex-1">
             <QueryField search={search} label={label} labelHidden placeholder={placeholder} listClass="xs-suggest--bar">
