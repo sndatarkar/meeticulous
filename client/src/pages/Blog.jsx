@@ -1,225 +1,285 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
+import { ArrowRight, Search } from 'lucide-react';
 import { getBlogs } from '../services/api';
-import Seo from "../components/common/Seo";
-import { ogCard } from "../config/ogImages";
-import { SITE_URL, collectionPageJsonLd, breadcrumbJsonLd } from "../utils/seo";
+import { prerendered } from '../services/prerenderData';
+import Seo from '../components/common/Seo';
+import { ogCard } from '../config/ogImages';
+import { SITE_URL, collectionPageJsonLd, breadcrumbJsonLd } from '../utils/seo';
 import { heroIllo } from './BlogPost';
 import { blogImageProps } from '../utils/blogImage';
+import { BLOG_TOPICS, topicOf, START_HERE, BY_PROFESSION, PRODUCT_STEPS, FREE_TOOLS } from '../data/blogIndex';
+import './blogList.css';
 
-// /blog — index of posts. Content now lives in the `blogs` table and is served
-// by GET /api/blogs (see server/controllers/blogController.js). Presentation
-// Card art reuses the illustration the post hero uses, so index and post agree.
+// /blog — the list page (approved pitch, 2026-12-17). Posts come from GET /api/blogs;
+// how they are grouped lives in data/blogIndex.js.
 //
-// Paging is client-side: GET /api/blogs returns every post in one payload, so
-// slicing here costs nothing and needs no API change. Revisit if the post count
-// ever outgrows a single response.
-// ponytail: 13 = 1 featured + 12 in the 3-col grid (4 rows).
-const PER_PAGE = 13;
+// Search and topics filter the one payload in the browser. The topic is in the URL
+// (?topic=reviews) so it can be shared; every view is canonical to /blog.
+const ROWS_AT_FIRST = 7;
+const WRAP = 'mx-auto w-full max-w-[1160px] px-5';
+const H2 = 'm-0 font-display text-[30px] font-extrabold leading-[1.05] tracking-tight text-maroon sm:text-[44px]';
 
-// Card bits, modelled on a "rest = art + title, hover = summary slides up" card.
-const Overline = ({ children }) => (
-  <span className="text-[11px] font-bold uppercase tracking-wide text-maroon">{children}</span>
+const meta = (post) => [topicOf(post.slug).label, post.readMins && `${post.readMins} min`].filter(Boolean).join(' · ');
+
+// The post's own art, whole. No art → the post's official illustration on blush.
+const Art = ({ post, sizes, lead = false, className = '' }) => (
+  <img
+    {...blogImageProps(post.image || heroIllo(post.slug), sizes)}
+    alt=""
+    width="1600"
+    height="1067"
+    loading={lead ? 'eager' : 'lazy'}
+    fetchPriority={lead ? 'high' : undefined}
+    className={`block aspect-[3/2] bg-blush ${post.image ? 'object-cover' : 'object-contain p-[6%]'} ${className}`}
+  />
 );
 
-const ReadMore = () => (
-  <span className="mt-auto inline-flex items-center gap-1 pt-4 text-sm font-semibold text-maroon">
-    Read
-    <svg viewBox="0 0 24 24" className="h-4 w-4 transition-transform duration-150 group-hover:translate-x-0.5" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M5 12h14M13 6l6 6-6 6" />
-    </svg>
-  </span>
-);
-
-// Pager. Real <Link>s, not buttons — a page is a URL, so it stays
-// middle-clickable, shareable and crawlable.
-const PageLink = ({ to, disabled, children, label }) =>
-  disabled ? (
-    <span aria-disabled="true" className="rounded-lg px-3 py-2 text-sm font-semibold text-gray-300">
-      {children}
-    </span>
-  ) : (
-    <Link
-      to={to}
-      aria-label={label}
-      className="rounded-lg px-3 py-2 text-sm font-semibold text-gray-600 transition-colors hover:bg-black/[0.04] hover:text-ink"
-    >
-      {children}
+const PostRow = ({ post, hidden }) => (
+  <li hidden={hidden}>
+    <Link to={`/blog/${post.slug}`} className="group flex flex-wrap items-baseline gap-x-6 gap-y-1 border-b border-neutral-200 py-[18px]">
+      <span className="w-[104px] text-sm text-muted">{post.date}</span>
+      <span className="min-w-0 flex-[1_1_300px] font-display text-xl font-extrabold leading-tight tracking-tight text-ink transition-colors duration-150 group-hover:text-maroon">{post.title}</span>
+      <span className="w-[190px] text-sm text-muted">{meta(post)}</span>
     </Link>
-  );
-
-const Pager = ({ page, totalPages }) => {
-  if (totalPages <= 1) return null;
-  const href = (n) => (n === 1 ? '/blog' : `/blog?page=${n}`);
-  return (
-    <nav aria-label="Blog pages" className="mt-10 flex items-center justify-center gap-1 sm:mt-12">
-      <PageLink to={href(page - 1)} disabled={page === 1} label="Previous page">
-        ← Prev
-      </PageLink>
-      {Array.from({ length: totalPages }, (_, i) => i + 1).map((n) => (
-        <Link
-          key={n}
-          to={href(n)}
-          aria-label={`Page ${n}`}
-          aria-current={n === page ? 'page' : undefined}
-          className={
-            n === page
-              ? 'rounded-lg bg-ink px-3.5 py-2 text-sm font-semibold text-white'
-              : 'rounded-lg px-3.5 py-2 text-sm font-semibold text-gray-600 transition-colors hover:bg-black/[0.04] hover:text-ink'
-          }
-        >
-          {n}
-        </Link>
-      ))}
-      <PageLink to={href(page + 1)} disabled={page === totalPages} label="Next page">
-        Next →
-      </PageLink>
-    </nav>
-  );
-};
-
-// Card art: the post's own image if it has one, else its official brand
-// illustration (same mapping the post hero uses — heroIllo in BlogPost).
-// `lead` = the featured card: it is the page's largest paint, so it must not lazy-load.
-const CardVisual = ({ post, sizes, lead = false, className = '' }) => (
-  <div className={`relative overflow-hidden bg-blush ${className}`}>
-    <img
-      {...blogImageProps(post.image || heroIllo(post.slug), sizes)}
-      alt=""
-      loading={lead ? 'eager' : 'lazy'}
-      fetchPriority={lead ? 'high' : undefined}
-      className={post.image ? 'absolute inset-0 h-full w-full object-cover' : 'absolute inset-0 h-full w-full object-contain p-6'}
-    />
-  </div>
+  </li>
 );
 
 const Blog = () => {
-  const [posts, setPosts] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [searchParams] = useSearchParams();
+  // Build-time copy baked into the prerendered page: content on the first frame.
+  const [posts, setPosts] = useState(() => prerendered('/blogs')?.posts || []);
+  const [status, setStatus] = useState(posts.length ? 'ready' : 'loading'); // loading | ready | error
+  const [query, setQuery] = useState('');
+  const [showAll, setShowAll] = useState(false);
+  const [params, setParams] = useSearchParams();
 
   useEffect(() => {
-    const prev = document.title;
-    document.title = 'Blog · Meeticulous';
-    return () => { document.title = prev; };
-  }, []);
-
-  useEffect(() => {
+    let alive = true;
     getBlogs()
-      .then((res) => setPosts(res.data.posts || []))
-      .catch(() => setPosts([]))
-      .finally(() => setLoading(false));
+      .then((res) => { if (alive) { setPosts(res.data.posts || []); setStatus('ready'); } })
+      .catch(() => { if (alive) setStatus((s) => (s === 'ready' ? s : 'error')); });
+    return () => { alive = false; };
   }, []);
 
-  // Paging swaps the list in place, so without this page 2 opens halfway down.
-  const pageParam = searchParams.get('page');
-  useEffect(() => { window.scrollTo(0, 0); }, [pageParam]);
+  const topics = useMemo(() => BLOG_TOPICS
+    .map((t) => ({ ...t, count: posts.filter((p) => topicOf(p.slug).key === t.key).length }))
+    .filter((t) => t.count), [posts]);
+  const topic = topics.find((t) => t.key === params.get('topic'));
+  const pickTopic = (key) => setParams(key ? { topic: key } : {}, { replace: true, state: { keepScroll: true } });
 
-  // Page 1 is /blog; later pages are /blog?page=N. Junk or out-of-range values
-  // clamp to a real page rather than rendering an empty list.
-  const totalPages = Math.max(1, Math.ceil(posts.length / PER_PAGE));
-  const page = Math.min(Math.max(1, parseInt(searchParams.get('page'), 10) || 1), totalPages);
-  const [featured, ...rest] = posts.slice((page - 1) * PER_PAGE, page * PER_PAGE);
+  const q = query.trim().toLowerCase();
+  const filtering = Boolean(q || topic);
+  const hits = filtering
+    ? posts.filter((p) => (!topic || topicOf(p.slug).key === topic.key)
+      && (!q || `${p.title} ${p.excerpt || ''} ${topicOf(p.slug).label}`.toLowerCase().includes(q)))
+    : [];
 
-  const postItems = posts
-    .filter((p) => p && p.slug && p.title)
-    .map((p) => ({ name: p.title, url: `/blog/${p.slug}` }));
+  const bySlug = new Map(posts.map((p) => [p.slug, p]));
+  const find = (items) => items.map((i) => ({ ...i, post: bySlug.get(i.slug) })).filter((i) => i.post);
+  const [lead] = posts;
+  const startHere = START_HERE.map((s) => bySlug.get(s)).filter((p) => p && p !== lead);
+  const cards = find(BY_PROFESSION.cards);
+  const links = find(BY_PROFESSION.links);
+  const steps = find(PRODUCT_STEPS);
+
+  const description = 'Guides on getting booked and paid, reducing no-shows, online payments, and growing your booking business. Practical tips from Meeticulous.';
+  const name = 'Meeticulous Blog — Booking & Business Growth Tips';
 
   return (
-    <div className="app-container blog-page py-12 sm:py-16">
+    <div className="blog-page bg-cream text-ink">
       <Seo
-        title="Meeticulous Blog — Booking & Business Growth Tips"
-        description="Guides on getting booked and paid, reducing no-shows, online payments, and growing your booking business. Practical tips from Meeticulous."
+        title={name}
+        description={description}
         image={ogCard('blog-index')}
-        canonical={page === 1 ? `${SITE_URL}/blog` : `${SITE_URL}/blog?page=${page}`}
+        canonical={`${SITE_URL}/blog`}
         jsonLd={[
           collectionPageJsonLd({
-            name: 'Meeticulous Blog — Booking & Business Growth Tips',
-            description: 'Guides on getting booked and paid, reducing no-shows, online payments, and growing your booking business. Practical tips from Meeticulous.',
-            url: '/blog',
-            items: postItems,
+            name, description, url: '/blog',
+            items: posts.filter((p) => p.slug && p.title).map((p) => ({ name: p.title, url: `/blog/${p.slug}` })),
           }),
           breadcrumbJsonLd({ items: [{ name: 'Home', path: '/' }, { name: 'Blog', path: '/blog' }] }),
         ]}
       />
-      <div className="mx-auto max-w-6xl">
-        {/* Header */}
-        <header className="text-center">
-          <h1 className="font-heading text-3xl font-extrabold tracking-tight text-ink sm:text-5xl">
-            The Meeticulous blog
-          </h1>
-          <p className="mx-auto mt-4 max-w-xl text-[15px] leading-relaxed text-gray-500 sm:text-base">
-            Build logs, product thinking and engineering notes as we build a
-            booking platform with 0% platform commission on Pro — in the open.
-          </p>
-        </header>
 
-        {loading ? (
-          <div className="mt-12 space-y-6 sm:mt-16">
-            <div className="page-card h-40 animate-pulse bg-black/[0.03]" />
-            <div className="grid gap-6 sm:grid-cols-2">
-              <div className="page-card h-32 animate-pulse bg-black/[0.03]" />
-              <div className="page-card h-32 animate-pulse bg-black/[0.03]" />
-            </div>
-          </div>
-        ) : posts.length === 0 ? (
-          <p className="mt-16 text-center text-[15px] text-gray-500">
-            No posts yet — check back soon.
+      <header className="bl-hero">
+        <img src="/brand/ds/02-ee/mt-ee-thread-pink.svg" alt="" width="690" height="85" className="bl-thread" />
+        <div className={`relative ${WRAP}`}>
+          <p className="m-0 mb-3 text-[15px] font-medium text-blush">The Meeticulous blog</p>
+          <h1 className="m-0 font-display font-extrabold text-white">
+            More clients.{' '}
+            <span className="block font-serif text-[1.08em] font-normal italic tracking-tight text-pink">Less chasing.</span>
+          </h1>
+          <p className="mt-5 max-w-[480px] text-lg text-blush">
+            Plain guides for people in India who sell their time, from the first client to the fiftieth.
           </p>
-        ) : (
-          <>
-            {/* Featured post: art left, story right. */}
-            <Link
-              to={`/blog/${featured.slug}`}
-              className="group mt-12 grid overflow-hidden rounded-2xl border border-black/10 bg-white transition-colors duration-150 hover:border-maroon/50 sm:mt-16 md:grid-cols-2"
-            >
-              <CardVisual lead post={featured} sizes="(min-width: 768px) 560px, 100vw" className="aspect-[16/9] md:aspect-auto md:min-h-[20rem]" />
-              <div className="flex flex-col p-6 sm:p-8">
-                <Overline>Featured · {featured.category}</Overline>
-                <h2 className="mt-3 font-heading text-2xl font-bold leading-snug tracking-tight text-ink sm:text-3xl">
-                  {featured.title}
-                </h2>
-                <p className="mt-3 text-[15px] leading-relaxed text-gray-600">{featured.excerpt}</p>
-                <ReadMore />
+          <label className="mt-input mt-8 max-w-[560px]" style={{ height: 'var(--control-l)' }}>
+            <Search size={20} aria-hidden="true" className="shrink-0 text-faint" />
+            <input
+              type="search"
+              aria-label="Search the guides"
+              placeholder="Try yoga, GST or reviews"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+            />
+          </label>
+          {topics.length > 1 && (
+            <div role="group" aria-label="Topics" className="mt-5 flex flex-wrap gap-2.5">
+              {[{ key: '', label: 'All', count: posts.length }, ...topics].map((t) => {
+                const on = t.key === (topic?.key || '');
+                return (
+                  <button
+                    key={t.key || 'all'}
+                    type="button"
+                    aria-pressed={on}
+                    onClick={() => pickTopic(on ? '' : t.key)}
+                    className={`bl-tint bl-press h-11 rounded-full px-[18px] text-[15px] font-medium ${on ? 'bg-pink text-maroon-800' : 'bg-maroon-dark text-white hover:bg-maroon-800'}`}
+                  >
+                    {t.label} <span className="font-normal">{t.count}</span>
+                  </button>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      </header>
+
+      {!posts.length ? (
+        <div className={`relative -mt-[72px] pb-24 ${WRAP}`}>
+          <div className="min-h-[420px] rounded-xl bg-white p-8 sm:p-12" aria-busy={status === 'loading'}>
+            {status === 'loading' && <div className="h-72 animate-pulse rounded-lg bg-blush motion-reduce:animate-none" />}
+            {status === 'error' && <p className="text-muted">The guides did not load. Refresh the page to try again.</p>}
+            {status === 'ready' && <p className="text-muted">No guides yet. Check back soon.</p>}
+          </div>
+        </div>
+      ) : filtering ? (
+        <section className={`relative -mt-[72px] pb-24 ${WRAP}`}>
+          <div className="rounded-xl bg-white px-5 py-8 sm:px-12">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div role="status"><h2 className="m-0 font-display text-[28px] font-extrabold leading-tight tracking-tight text-maroon">
+                {hits.length} {hits.length === 1 ? 'guide' : 'guides'}{topic ? ` · ${topic.label}` : ''}{q ? ` for “${query.trim()}”` : ''}
+              </h2></div>
+              <button type="button" className="mt-btn mt-btn--secondary" onClick={() => { setQuery(''); pickTopic(''); }}>Show everything</button>
+            </div>
+            {hits.length
+              ? <ul className="m-0 mt-3 list-none p-0">{hits.map((p) => <PostRow key={p.slug} post={p} />)}</ul>
+              : <p className="mt-5 text-muted">No guide on that yet. Try a shorter word, or pick a topic above.</p>}
+          </div>
+        </section>
+      ) : (
+        <>
+          <section className={`relative -mt-[72px] grid gap-6 ${startHere.length ? 'lg:grid-cols-[1.15fr_1fr]' : ''} ${WRAP}`}>
+            <Link to={`/blog/${lead.slug}`} className="bl-card bl-press group flex min-w-0 flex-col overflow-hidden rounded-xl bg-white">
+              <Art lead post={lead} sizes="(min-width: 1024px) 590px, calc(100vw - 40px)" className="w-full" />
+              <div className="flex flex-col gap-3 px-6 pb-8 pt-7 sm:px-8">
+                <span className="text-sm font-medium text-muted">New · {meta(lead)}</span>
+                <h2 className="m-0 font-display text-[26px] font-extrabold leading-[1.08] tracking-tight text-ink transition-colors duration-150 group-hover:text-maroon sm:text-4xl">{lead.title}</h2>
+                <span className="text-muted">{lead.excerpt}</span>
               </div>
             </Link>
-
-            {/* Rest: art + title at rest; the summary slides up over the card on
-                hover/focus. The panel repeats the title, so it is aria-hidden. */}
-            {rest.length > 0 && (
-              <div className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-                {rest.map((post) => (
-                  <Link
-                    key={post.slug}
-                    to={`/blog/${post.slug}`}
-                    className="group relative flex flex-col overflow-hidden rounded-2xl border border-black/10 bg-white transition-colors duration-150 hover:border-maroon/50"
-                  >
-                    <CardVisual post={post} sizes="(min-width: 1024px) 380px, (min-width: 640px) 50vw, 100vw" className="aspect-[16/9]" />
-                    <div className="flex flex-1 flex-col p-5">
-                      <Overline>{post.category}</Overline>
-                      <h2 className="mt-2 font-heading text-lg font-bold leading-snug tracking-tight text-ink">
-                        {post.title}
-                      </h2>
-                    </div>
-                    <div
-                      aria-hidden="true"
-                      className="absolute inset-0 flex translate-y-full flex-col bg-white p-6 transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-y-0 group-focus-visible:translate-y-0 motion-reduce:transition-none"
-                    >
-                      <Overline>{post.category}</Overline>
-                      <p className="mt-2 font-heading text-lg font-bold leading-snug tracking-tight text-ink">{post.title}</p>
-                      <p className="mt-3 line-clamp-6 text-sm leading-relaxed text-gray-600">{post.excerpt}</p>
-                      <ReadMore />
-                    </div>
-                  </Link>
-                ))}
+            {startHere.length > 0 && (
+              <div className="flex min-w-0 flex-col gap-3 rounded-xl bg-white px-5 pb-5 pt-7">
+                <h2 className="m-0 px-2 font-display text-[28px] font-extrabold tracking-tight text-maroon">Start here</h2>
+                <ul className="m-0 flex flex-1 list-none flex-col justify-between gap-2 p-0">
+                  {startHere.map((p) => (
+                    <li key={p.slug}>
+                      <Link to={`/blog/${p.slug}`} className="bl-tint bl-press group flex items-center gap-4 rounded-lg p-2 hover:bg-pink-50">
+                        <Art post={p} sizes="132px" className="w-24 shrink-0 rounded-md sm:w-[132px]" />
+                        <span className="flex min-w-0 flex-col gap-1.5">
+                          <span className="font-display text-lg font-extrabold leading-tight tracking-tight text-ink transition-colors duration-150 group-hover:text-maroon">{p.title}</span>
+                          <span className="text-xs font-medium text-muted">{meta(p)}</span>
+                        </span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
               </div>
             )}
+          </section>
 
-            <Pager page={page} totalPages={totalPages} />
-          </>
-        )}
+          {cards.length > 0 && (
+            <section className={`pt-24 ${WRAP}`}>
+              <h2 className={H2}>Guides for your work</h2>
+              <ul className="m-0 mt-8 grid list-none gap-6 p-0 sm:grid-cols-2 lg:grid-cols-3">
+                {cards.map(({ label, post }) => (
+                  <li key={post.slug} className="flex">
+                    <Link to={`/blog/${post.slug}`} className="bl-card bl-press group flex w-full flex-col overflow-hidden rounded-xl bg-white">
+                      <Art post={post} sizes="(min-width: 1024px) 358px, (min-width: 640px) 50vw, calc(100vw - 40px)" className="w-full" />
+                      <span className="flex flex-col gap-2 px-6 pb-6 pt-5">
+                        <span className="font-display text-[26px] font-extrabold leading-[1.1] tracking-tight text-ink">{label}</span>
+                        <span className="text-[15px] leading-normal text-muted transition-colors duration-150 group-hover:text-maroon">{post.title}</span>
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+              {links.length > 0 && (
+                <div className="mt-7 flex flex-wrap items-center gap-2.5">
+                  <span className="mr-1.5 text-[15px] text-muted">Also for</span>
+                  {links.map(({ label, post }) => (
+                    <Link key={post.slug} to={`/blog/${post.slug}`} className="bl-tint bl-press inline-flex h-11 items-center rounded-full border-2 border-neutral-200 px-5 text-[15px] font-medium text-maroon hover:bg-pink-100">{label}</Link>
+                  ))}
+                </div>
+              )}
+            </section>
+          )}
 
-      </div>
+          {steps.length > 0 && (
+            <section className="mt-24 bg-blush py-20">
+              <div className={WRAP}>
+                <h2 className={H2}>Sell what you know, step by step</h2>
+                <p className="mt-3.5 max-w-[560px] text-neutral-700">Turn notes, sheets and batch classes into something that sells while you work. Read them in order.</p>
+                <ol className="m-0 mt-8 grid list-none gap-4 p-0 sm:grid-cols-2 lg:grid-cols-3">
+                  {steps.map(({ label, post }, i) => (
+                    <li key={post.slug} className="flex">
+                      <Link to={`/blog/${post.slug}`} className="bl-tint bl-press flex w-full gap-[18px] rounded-lg bg-white p-[22px] hover:bg-pink-50">
+                        <span aria-hidden="true" className="min-w-[26px] font-display text-4xl font-extrabold leading-none text-maroon">{i + 1}</span>
+                        <span className="flex flex-col gap-1.5">
+                          <span className="font-display text-xl font-extrabold leading-tight tracking-tight text-ink">{label}</span>
+                          <span className="text-sm leading-normal text-muted">{post.title}{post.readMins ? ` · ${post.readMins} min` : ''}</span>
+                        </span>
+                      </Link>
+                    </li>
+                  ))}
+                </ol>
+              </div>
+            </section>
+          )}
+
+          {/* Every post is linked here, the folded rows too, so crawlers reach them all. */}
+          <section className={`py-24 ${WRAP}`}>
+            <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2 border-b-2 border-ink pb-5">
+              <h2 className={H2}>Newest first</h2>
+              <span className="text-[15px] text-muted">{posts.length} {posts.length === 1 ? 'guide' : 'guides'}</span>
+            </div>
+            <ul className="m-0 list-none p-0">
+              {posts.map((p, i) => <PostRow key={p.slug} post={p} hidden={!showAll && i >= ROWS_AT_FIRST} />)}
+            </ul>
+            {!showAll && posts.length > ROWS_AT_FIRST && (
+              <button type="button" className="mt-btn mt-btn--secondary mt-7" onClick={() => setShowAll(true)}>Show all {posts.length} guides</button>
+            )}
+          </section>
+        </>
+      )}
+
+      {/* On cream, not maroon: the site footer below opens with a maroon band. */}
+      <section className="pb-24">
+        <div className={WRAP}>
+          <h2 className={H2}>Free tools</h2>
+          <ul className="m-0 mt-7 grid list-none gap-4 p-0 md:grid-cols-3">
+            {FREE_TOOLS.map((t) => (
+              <li key={t.to} className="flex">
+                <Link to={t.to} className="bl-tint bl-press flex w-full items-center justify-between gap-4 rounded-xl bg-white p-6 text-maroon hover:bg-pink-50">
+                  <span className="flex flex-col gap-1">
+                    <span className="font-display text-xl font-extrabold tracking-tight text-ink">{t.label}</span>
+                    <span className="text-sm leading-normal text-muted">{t.text}</span>
+                  </span>
+                  <ArrowRight size={20} aria-hidden="true" className="shrink-0" />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
     </div>
   );
 };
