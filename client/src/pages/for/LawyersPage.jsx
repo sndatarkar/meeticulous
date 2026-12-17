@@ -105,8 +105,8 @@ const TOOLS = [
   { name: 'Google Calendar', icon: 'google-calendar', sub: 'Busy times blocked, bookings added to your calendar' },
   { name: 'WhatsApp Automation', logo: '/images/logos/whatsapp.svg', sub: 'Reminders and updates on autopilot' },
   { name: 'Razorpay', logo: razorpayLogo, sub: 'Online payments and refunds' },
-  { name: 'PhonePe', logo: '/images/logos/phonepe.svg', sub: 'Accept instant UPI payments' },
-  { name: 'Gmail', logo: '/images/logos/gmail.svg', sub: 'Booking confirmation emails, automatic' },
+  { name: 'PhonePe (UPI)', logo: '/images/logos/phonepe.svg', sub: 'UPI payments, through Razorpay' },
+  { name: 'Email', logo: '/images/logos/email.svg', sub: 'Booking confirmation emails, automatic' },
   { name: 'Client Records', logo: '/favicon.svg', sub: 'Every client, note and history in one place' },
 ];
 
@@ -477,7 +477,7 @@ export default function LawyersPage() {
           <Reveal delay={0.08} className="mt-12 overflow-hidden rounded-[16px] border bg-white shadow-[0_20px_50px_-34px_rgba(31,19,21,0.4)]" style={{ borderColor: 'rgba(127,29,29,0.18)' }}>
             <div className="flex items-center justify-between px-6 py-4 text-white" style={{ background: 'var(--ca-primary)' }}>
               <span className="font-heading text-sm font-bold tracking-wide">The Schedule — Connected Tools</span>
-              <span className="hidden text-xs text-white/70 sm:inline">Six integrations, no setup fee</span>
+              <span className="hidden text-xs text-white/70 sm:inline">No setup fee</span>
             </div>
             <div className="grid gap-px sm:grid-cols-2 lg:grid-cols-3" style={{ background: 'rgba(127,29,29,0.12)' }}>
               {TOOLS.map((t) => (
