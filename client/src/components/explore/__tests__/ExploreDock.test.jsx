@@ -40,7 +40,7 @@ afterEach(() => { vi.restoreAllMocks(); vi.unstubAllGlobals(); });
 
 const bar = () => document.querySelector('.xs-bar');
 const progress = () => document.querySelector('.xs-dock').style.getPropertyValue('--p');
-const box = () => screen.getByRole('combobox', { name: /^Search$|looking for/ });
+const box = () => screen.getByRole('combobox', { name: /^Search$|do you need/ });
 
 describe('the bar, in the page and in the top bar', () => {
   it('follows the scroll: in the page, part of the way, in the top bar, and back', () => {
@@ -291,7 +291,7 @@ describe('docked search on phones', () => {
   it('the start page’s sheet has the words only', () => {
     setup({ type: null, filters: { ...FILTERS, q: '', city: '' } });
     scrollTo(-200);
-    expect(compact().textContent).toBe('What are you looking for?');
+    expect(compact().textContent).toBe('What do you need?');
     fireEvent.click(compact());
     expect(within(screen.getByRole('dialog', { name: 'Search' })).queryByRole('group')).toBeNull();
   });
@@ -302,7 +302,7 @@ describe('docked search on phones', () => {
     fireEvent.click(compact());
     const sheet = screen.getByRole('dialog', { name: 'Search' });
     expect(() => fireEvent.click(within(sheet).getByRole('button', { name: 'Clear all' }))).not.toThrow();
-    expect(within(sheet).getByRole('combobox', { name: /looking for|Search/ }).value).toBe('');
+    expect(within(sheet).getByRole('combobox', { name: /do you need|Search/ }).value).toBe('');
   });
 
   it('"Clear all" empties the box and every filter', () => {

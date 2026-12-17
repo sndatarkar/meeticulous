@@ -36,7 +36,7 @@ const good = (type, id, title, over = {}) => ({
   title: title.toLowerCase(), labels: 'advocate', host: 'asha rao', desc: '', ...over,
 });
 
-let servicesAnswer; let insert; let programs;
+let servicesAnswer; let insert; let programs; let pinned;
 beforeEach(() => {
   require('../../services/responseCache').clear();
   servicesAnswer = { data: [service('resume', 'Resume review'), service('seo', 'SEO call', { name: 'Bala K', username: 'bala', location: 'Nagpur' })], error: null };
@@ -44,12 +44,13 @@ beforeEach(() => {
   loadProducts.mockReset().mockResolvedValue([
     good('products', 'kit', 'Resume kit', { kind: 'template', labels: 'template' }), good('products', 'gst', 'GST notes', { kind: 'pdf', labels: 'pdf' })]);
   programs = { data: [], error: null };
+  pinned = [];
   isFeatureEnabled.mockReset().mockResolvedValue(true);
   insert = jest.fn().mockResolvedValue({ error: null });
   supabaseAdmin.from.mockReset().mockImplementation((table) => {
     const c = { insert };
-    for (const m of ['select', 'eq', 'not', 'limit', 'gt', 'in']) c[m] = () => c;
-    c.then = (ok, no) => Promise.resolve(table === 'services' ? servicesAnswer : table === 'community_membership_programs' ? programs : { data: [], error: null }).then(ok, no);
+    for (const m of ['select', 'eq', 'not', 'limit', 'gt', 'in', 'is', 'maybeSingle']) c[m] = () => c;
+    c.then = (ok, no) => Promise.resolve(table === 'services' ? servicesAnswer : table === 'community_membership_programs' ? programs : { data: table === 'search_pins' ? pinned : table === 'badges' ? { id: 'team' } : [], error: null }).then(ok, no);
     return c;
   });
 });
@@ -82,6 +83,17 @@ test('memberships: none while the feature is off, unknown when they cannot be re
   const quiet = jest.spyOn(console, 'error').mockImplementation(() => {});
   expect((await get('type=hosts&q=asha')).body.items[0].membershipCount).toBeNull();
   quiet.mockRestore();
+});
+
+test('plain=1 is the order without team picks', async () => {
+  pinned = [{ query: 'call', service_id: 'seo', position: 1, starts_at: '2020-01-01', ends_at: '2099-01-01' }];
+  servicesAnswer.data[0].title = 'Resume call';
+  const ids = async (qs) => (await get(`q=call&log=0${qs}`)).body.items;
+  expect((await ids('')).find((x) => x.id === 'seo').teamPick).toBe(true);
+  const plain = await ids('&plain=1');
+  expect(plain).toHaveLength(2);
+  expect(plain.some((x) => x.teamPick)).toBe(false);
+  expect((await ids('')).some((x) => x.teamPick)).toBe(true); // the cached list is untouched
 });
 
 test('counts equal the total of each page for the same search and filters', async () => {

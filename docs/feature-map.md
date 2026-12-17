@@ -305,13 +305,13 @@
 
 ## 18. Blog (`/blog`) — DB-backed (v3.74), index redesign + paging 2026-07-16
 **Purpose:** Public build-in-public blog. Content lives in the `blogs` table; presentation (category colours, generated card/hero art) lives in the client.
-- **Primary (client):** `client/src/pages/Blog.jsx` (index `/blog`, paged), `client/src/pages/BlogPost.jsx` (`/blog/:slug`: hero image over the maroon seam, then contents list / article / sign-up ad; parts in `client/src/components/blog/`), `client/src/components/blog/BlogHeroThumbnail.jsx` (generated SVG art — used by BOTH the post hero and the index cards; takes its canvas as `w`/`h`)
+- **Primary (client):** `client/src/pages/Blog.jsx` (index `/blog`; groupings in `client/src/data/blogIndex.js`), `client/src/pages/BlogPost.jsx` (`/blog/:slug`: hero image over the maroon seam, then contents list / article / sign-up ad; parts in `client/src/components/blog/`), `client/src/components/blog/BlogHeroThumbnail.jsx` (generated SVG art — used by BOTH the post hero and the index cards; takes its canvas as `w`/`h`)
 - **Presentation source:** `client/src/data/blogPosts.js` — `CATEGORY_THEME` (`band` = hero/CTA, `accent` = body links, `chip*` = index chips; `chipFg` doubles as the card hover colour `--card-hov`), `themeFor`, `AUTHOR_URL`. The `BLOG_POSTS` array is legacy seed data; live content comes from the API.
 - **Controller/API:** `server/controllers/blogController.js` → `GET /api/blogs` (returns **every** post in one payload — the index pages client-side off this), `GET /api/blogs/:slug`
 - **Comments + reactions (v3.257):** `server/controllers/blogCommentController.js` → `GET/POST /api/blogs/:slug/comments`, `POST /api/blogs/:slug/reaction`; admin `GET/PATCH /api/admin/blog-comments`. Signed-in people comment as their host or guest self; visitors enter a code sent to their email (otpStore type `blog_comment`, never a login). Comments are live at once; one with a link waits as `pending`. The updates box goes through `subscribeEmail` (emailPublicController)
 - **Admin:** `client/src/pages/admin/AdminBlogs.jsx` (route `/admin/content/blogs`) = held, live and rejected comments, perms `community.view` / `community.moderate`
 - **DB Tables:** `blogs` (`body` = jsonb block array; migration v3.74; `summary` v3.257), `blog_comments`, `blog_reactions`
-- **Paging:** `PER_PAGE = 13` in `Blog.jsx` (1 featured + 12 grid). URL-driven via `?page=N`, clamped; canonical follows the page
+- **List page:** no paging. Search and `?topic=` filter in the browser and stay canonical to `/blog`; every post is linked in "Newest first", folded rows included. Topics come from `blogClusters.js` tags via `topicOf()`; edit "Start here", professions and steps in `blogIndex.js`
 - **Redirects:** `/blogs` + `/blogs/:slug` → `/blog*`. **Two layers, both needed:** `client/vercel.json` `redirects` (301 at the edge, for crawlers) and `BlogsRedirect` in `App.jsx` (local dev + in-app `<Link>` nav). `blogs` is in `client/src/config/reservedSegments.js`
 - **Styling landmine:** `.blog-link` in `index.css` draws the body-link hover underline as a **background-image**, not an `::after` — prose links wrap, and an absolute `::after` only covers the first line box
 - **Tests:** `client/src/pages/__tests__/Blog.test.jsx` (paging, clamp, pager, byline)
@@ -344,10 +344,10 @@
 - **Server:** `routes/hostWebhookRoutes.js` → `controllers/hostWebhookController.js` at `/api/host-webhooks` (NOT `/api/webhooks`, which is incoming provider hooks); `services/hostWebhooks.js` (store, sign, send, retry; `enqueueBookingEvent` is called in the background from the booking code); `lib/webhookHttp.js` (the one outbound helper; refuses private addresses at connection time); retry job in `server.js` every 5 min.
 - **Client:** `pages/settings/WebhooksPanel.jsx` + `webhooksModel.js` (Settings → Integrations).
 - **Rules:** limit from `subscription_plans.limits.webhooks`, never hardcoded; a webhook failure never blocks a booking; no commission, GST, TDS/TCS, payout or Razorpay data in the payload; guest phone IS sent at booking time (founder, 2026-12-16; exception noted in `lib/contactVisibility.js`).
-- **DB:** `host_webhooks`, `host_webhook_deliveries` (v3.263, **pending**, see `database-schema.md`).
+- **DB:** `host_webhooks`, `host_webhook_deliveries` (v3.263, applied 2026-12-17, see `database-schema.md`).
 - **Erasure:** when erasing a guest by hand, also remove their rows from `host_webhook_deliveries`: their name, email and phone are in `payload`, kept for up to 30 days.
-- **Before launch (checklist; nothing here is done yet):**
-  1. Apply `v3.263` on both DBs with the founder's yes (see `database-schema.md`). Then confirm: `limits.webhooks` is 3 on `premium` and `premium_founding`; the service role can read both tables; and the next `host-webhooks-prune` run in `job_runs` says `ok`. Until the migration it says `skipped:no_table`, and the next run can be up to 24 hours later.
+- **Before launch (checklist; only the migration in step 1 is done):**
+  1. Done 2026-12-17: `v3.263` applied, `limits.webhooks` is 3 on `premium` and `premium_founding`, the service role can read both tables. Still to confirm after the ship: the next `host-webhooks-prune` run in `job_runs` says `ok`. Until the migration it says `skipped:no_table`, and the next run can be up to 24 hours later.
   2. Privacy page: the new sentence is approved (2026-12-16). Set the page's "Last updated" date (`Privacy.jsx`, currently 10 December 2026) and decide whether users need extra notice of the change (policy section 12, "Changes to this Policy").
   3. Publish the help article: `git mv docs/drafts-help/webhooks.md docs/help/webhooks.md`; add `{ slug: 'webhooks', category: 'Hosts' }` to `client/src/content/helpDocsList.js`; add `'webhooks'` to `HELP_DOC_SLUGS` in `server/services/sitemapService.js` (and check `sitemapService.test.js`); optionally add it to the top-articles list in `client/scripts/llmsTxt.mjs`. Re-check the Make / Pabbly / Zapier steps and bump `last_verified`.
   4. Fix text that says the opposite once live: `docs/help/feature-overview.md:30` ("No Zapier, public API, or webhooks"), `docs/help/whats-not-supported-yet.md:9-11`, `server/scripts/data/botFaqs.json:63-64` ("do you integrate with zapier?" answered "Not yet"). Other live text found by search: `client/src/pages/enterprise-v2/components/FAQ.jsx:34,46`, `FeatureHighlights.jsx:31`, `Integrations.jsx:27` (Webhooks `planned: true`), `SolutionsTabs.jsx:120` (all say webhooks are "planned" on /enterprise); `client/src/pages/ProfileSetup.jsx:109` (Zapier in `MORE_INTEGRATIONS`, "Coming soon"); `client/src/pages/for/ArchitectPage.jsx:565` ("through our API and Zapier": there is no public API); `client/src/data/blogPosts.js:6205` (comparison row, check it still reads right). Note `IntegrationsPane.jsx` no longer lists Zapier as coming later (already done).
@@ -357,3 +357,18 @@
   8. Confirm the release is live on both Render (API) and Vercel (site).
   9. Turn the `host_webhooks` flag ON. It is global: every host sees the card at once, and every Pro host can use it. So do step 10 straight away, and be ready to turn the flag off again.
   10. Send one real test from a Pro account into Make or similar and confirm it arrives and is signed.
+
+## 22. Public badge pages (`/badges`) — built 2026-12-17
+
+`/badges` lists every badge a host can hold; `/badges/:slug` shows the first three hosts to earn it on a podium, then every holder in order.
+
+| Piece | File |
+|---|---|
+| Who is listed, order, SEO payload | `server/services/badgeDirectory.js` |
+| Words for each badge (API + crawler HTML) | `server/config/badgeCopy.js` (change it when a `badge_rules` row changes) |
+| API `GET /api/badges`, `/api/badges/:slug`, and `/prerender/badges` HTML | `server/controllers/badgeDirectoryController.js` |
+| Pages | `client/src/pages/badges/` |
+| Crawler routing | `client/middleware.js` (same branch as `/lists`) |
+| Sitemap | `sitemap-lists.xml` (index + badges with 5 or more holders) |
+
+Founder rulings (2026-12-17): places go to whoever earned the badge first; hosts hidden from the karma leaderboard are still listed here; a reschedule is not a cancellation; a free booking counts. Not shown: `needs-improvement`, the team-member badge, negative and archived badges, and holders with no public page.

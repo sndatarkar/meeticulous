@@ -339,7 +339,9 @@ function applyPins({ ranked, eligible, match: how, ...found }, q, now) {
 }
 
 // The final order with the reason for every place. `search` is this, cards only.
-function explain(catalog, { ranker, everything, ...options } = {}, now = Date.now()) {
+// `plain` (Surprise Me) leaves team picks out; ads, once there are any, go the same way. It is
+// not something the guest asked for, so it is kept apart from the options that end browsing.
+function explain(catalog, { plain = false, ranker, everything, ...options } = {}, now = Date.now()) {
   const found = match(catalog, { ...options, ranker, everything });
   if (Object.values(options).some(Boolean)) {
     if (ranker === 'v2' && found.parsed.text) found.ranked = easeCrowding(found.ranked);
@@ -347,7 +349,7 @@ function explain(catalog, { ranker, everything, ...options } = {}, now = Date.no
     const byCard = new Map(found.ranked.map((r) => [r.card, r]));
     found.ranked = diversify(found.ranked.map((r) => r.card)).map((c) => byCard.get(c));
   }
-  const { rows, ...rest } = applyPins(found, options.q, now);
+  const { rows, ...rest } = applyPins(plain ? { ...found, eligible: [] } : found, options.q, now);
   return { rows: rows.slice(0, MAX_RESULTS), ...rest };
 }
 

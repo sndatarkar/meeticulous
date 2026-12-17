@@ -472,9 +472,6 @@
     "shadow": 1,
     "rawErrorToast": 1
   },
-  "pages/Blog.jsx": {
-    "offPalette": 7
-  },
   "pages/Bookings.jsx": {
     "shadow": 1
   },
@@ -1127,7 +1124,7 @@
   },
   "pages/for/ArchitectPage.jsx": {
     "colour": 35,
-    "offPalette": 37,
+    "offPalette": 36,
     "radius": 10,
     "shadow": 4,
     "lowContrast": 2
