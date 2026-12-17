@@ -13,6 +13,7 @@
 // Postgres (FTS tsvector + pg_trgm for typos) and keep this parser in front.
 
 const { PRODUCT_KINDS } = require('./exploreTypes');
+const { rankByScore, prepareWords, easeCrowding } = require('./exploreRank');
 
 const MAX_RESULTS = 96; // hard cap → at most 8 pages of 12
 
@@ -256,15 +257,22 @@ const locMatches = (loc, city) => cityForms(city).some((c) => hasPhrase(loc || '
 //
 // category, service, kind and price are strict: no step ever drops them. City and mode
 // can come from the typed words or from their filters; typed words win.
-function match(catalog, { category = '', service = '', q = '', city = '', mode = '', price = '', kind = '', named = false } = {}) {
+//
+// `ranker: 'v2'` scores with lib/exploreRank.js instead of rank(), and corrects typing
+// errors. `everything` is all lists together, for judging words. The rest is shared.
+function match(catalog, { category = '', service = '', q = '', city = '', mode = '', price = '', kind = '', named = false, ranker = '', everything = catalog } = {}) {
   const pool = (catalog || []).filter((e) =>
     (!category || e.prof === category) && (!service || e.svc === service) && (!kind || e.kind === kind) && priceMatches(e.card, price));
   const p = parseQuery(q, (catalog || []).map((e) => e.city));
   const kinds = new Set((catalog || []).map((e) => e.kind));
-  const onlyTypeWords = p.tokens.every(isTypeWord);
-  const groups = p.tokens.map((t) => (isTypeWord(t)
-    ? { alts: [t, singular(t)], optional: !kinds.has(singular(t)) && (named || !onlyTypeWords) }
-    : { alts: [t, ...(SYNONYMS[t] || [])], optional: false }));
+  const v2 = ranker === 'v2';
+  const understood = (t) => isTypeWord(t) || Object.hasOwn(SYNONYMS, t);
+  const words = v2 ? prepareWords(p.tokens, everything || [], understood) : p.tokens.map((word) => ({ word, factor: 1 }));
+  const onlyTypeWords = words.every((w) => isTypeWord(w.word));
+  const groups = words.map(({ word: t, factor }) => (isTypeWord(t)
+    ? { factor, alts: [t, singular(t)], optional: !kinds.has(singular(t)) && (named || !onlyTypeWords) }
+    : { factor, alts: [t, ...(SYNONYMS[t] || [])], optional: false }));
+  const order = v2 ? (list, wanted, all) => rankByScore(list, wanted, all, everything || []) : rank;
   const topic = groups.some((g) => !g.optional);
   const modeFilter = [p.mode, mode].find((m) => m === 'online' || m === 'offline') || '';
   const location = p.location || canonCity(norm(String(city).split(',')[0]));
@@ -272,22 +280,22 @@ function match(catalog, { category = '', service = '', q = '', city = '', mode =
     ((!location || locMatches(e.loc, location)) && (!modeFilter || e.mode === modeFilter)));
 
   let how = 'exact';
-  let ranked = rank(filtered, groups, true);
+  let ranked = order(filtered, groups, true);
   if (!ranked.length && topic) {
     how = 'partial';
-    ranked = rank(filtered, groups, false);
+    ranked = order(filtered, groups, false);
   }
   // Nothing here belongs to a place, so a place offers no other choice.
   const placed = pool.some((e) => e.mode !== null);
   if (!ranked.length && topic && placed && (location || modeFilter)) {
     how = 'relaxed_topic';
-    ranked = rank(filtered, [], true);
+    ranked = order(filtered, [], true);
   }
   if (!ranked.length && placed && location && modeFilter !== 'offline') {
     how = 'relaxed_location';
     const online = pool.filter((e) => e.mode === 'online');
-    ranked = rank(online, groups, true);
-    if (!ranked.length && topic) ranked = rank(online, groups, false);
+    ranked = order(online, groups, true);
+    if (!ranked.length && topic) ranked = order(online, groups, false);
   }
   if (!ranked.length) how = 'none';
 
@@ -296,6 +304,8 @@ function match(catalog, { category = '', service = '', q = '', city = '', mode =
     eligible: filtered, // what the guest's own filters allow, before any fallback
     parsed: { text: p.text, location: p.location ? titleCase(p.location) : '', mode: p.mode, rest: p.rest },
     applied: { city: location ? cityLabel(location) : '', mode: modeFilter },
+    // The words searched instead of a typing error, to tell the guest. Empty when none.
+    corrected: words.some((w) => w.typed) ? words.map((w) => w.word).join(' ') : '',
     match: how,
     // 0 to 3: how well the best listing answers the words. A fallback answers none.
     strength: how === 'exact' || how === 'partial' ? Math.max(0, ...ranked.map((r) => r.strength)) : 0,
@@ -329,9 +339,11 @@ function applyPins({ ranked, eligible, match: how, ...found }, q, now) {
 }
 
 // The final order with the reason for every place. `search` is this, cards only.
-function explain(catalog, options = {}, now = Date.now()) {
-  const found = match(catalog, options);
-  if (!Object.values(options).some(Boolean)) {
+function explain(catalog, { ranker, everything, ...options } = {}, now = Date.now()) {
+  const found = match(catalog, { ...options, ranker, everything });
+  if (Object.values(options).some(Boolean)) {
+    if (ranker === 'v2' && found.parsed.text) found.ranked = easeCrowding(found.ranked);
+  } else {
     const byCard = new Map(found.ranked.map((r) => [r.card, r]));
     found.ranked = diversify(found.ranked.map((r) => r.card)).map((c) => byCard.get(c));
   }
@@ -339,10 +351,13 @@ function explain(catalog, options = {}, now = Date.now()) {
   return { rows: rows.slice(0, MAX_RESULTS), ...rest };
 }
 
+// A listing that has every word. The new ranking may list weaker ones after it.
+const isWhole = (row) => row.whole !== false;
+
 function search(catalog, options = {}, now = Date.now()) {
   const { rows, ...found } = explain(catalog, options, now);
   // A pinned card says so: guests see a "Team pick" label.
-  return { cards: rows.map((r) => (r.pinned ? { ...r.card, teamPick: true } : r.card)), ...found };
+  return { cards: rows.map((r) => (r.pinned ? { ...r.card, teamPick: true } : r.card)), whole: rows.filter(isWhole).map((r) => r.card.id), ...found };
 }
 
 // A host's rating is that of all their reviews, so a service with one review weighs one.
@@ -361,6 +376,7 @@ function searchHosts(catalog, options = {}) {
   const listed = (catalog || []).filter((e) => e.hostIndexable && e.card.hostUsername);
   const { ranked, eligible, ...found } = match(listed, options); // eslint-disable-line no-unused-vars
   const cards = new Map();
+  const whole = new Set(ranked.filter(isWhole).map((r) => r.entry.card.hostUsername));
   for (const { entry } of ranked) {
     const { hostUsername, hostName, hostAvatar } = entry.card;
     if (cards.has(hostUsername)) continue;
@@ -377,14 +393,14 @@ function searchHosts(catalog, options = {}) {
       url: `/${hostUsername}`,
     });
   }
-  return { cards: [...cards.values()].slice(0, MAX_RESULTS), ...found };
+  return { cards: [...cards.values()].slice(0, MAX_RESULTS), whole: [...whole], ...found };
 }
 
 // Suggestions while typing: the best matching host, then up to two services. Only
 // real matches count; a fallback ("other services in Nagpur") is not a suggestion,
 // and neither is everything we have for a word that only names a page ("course").
-function suggest(catalog, q) {
-  const { ranked, match: how } = match(catalog, { q });
+function suggest(catalog, q, { ranker, everything } = {}) {
+  const { ranked, match: how } = match(catalog, { q, ranker, everything });
   if (how !== 'exact' && how !== 'partial') return [];
   const out = [];
   const host = ranked.map((x) => x.entry).find((e) => e.hostIndexable && e.card.hostUsername);
@@ -405,9 +421,9 @@ function suggest(catalog, q) {
 }
 
 // The best matching course or product, or none.
-function suggestGood(catalog, q, type) {
+function suggestGood(catalog, q, type, { ranker, everything } = {}) {
   const named = typeWordOf(q) === type;
-  const { ranked, strength } = match(catalog, { q, named });
+  const { ranked, strength } = match(catalog, { q, named, ranker, everything });
   if (!ranked.length || (!strength && !named)) return [];
   const { card } = ranked[0];
   const name = type === 'courses' ? 'Course' : 'Product';
