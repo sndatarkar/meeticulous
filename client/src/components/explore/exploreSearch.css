@@ -34,6 +34,11 @@
   .xs-strip { display: none; }
 }
 
+/* In the top bar, an open list or filter menu dims the page under the top bar (z 50), so the
+   search stands out. The scrim takes the click that closes it: a card is not opened by accident. */
+.xs-scrim { position: fixed; inset: 0; z-index: 45; background: var(--bg-overlay); opacity: 0; pointer-events: none; transition: opacity var(--dur-base) var(--ease-out); }
+.xs-dock[data-docked]:has(.xs-suggest, .xs-menu[data-open]) + .xs-scrim { opacity: .75; pointer-events: auto; }
+
 /* ── Words ── */
 .xs-bar__query { position: relative; display: flex; min-width: 0; height: 100%; flex: 1.7; align-items: center; padding-left: var(--space-7); text-align: left; }
 .xs-bar__query > .xs-query { flex: 1; }
