@@ -645,10 +645,6 @@
   "pages/SubmitReview.jsx": {
     "rawErrorToast": 1
   },
-  "pages/TemplatesIndex.jsx": {
-    "radius": 1,
-    "shadow": 1
-  },
   "pages/Testimonials.jsx": {
     "rawErrorToast": 2
   },
