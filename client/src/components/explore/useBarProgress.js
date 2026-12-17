@@ -49,6 +49,7 @@ export default function useBarProgress({ markRef, dockRef, onMove }) {
       // The top bar only shows its edge at the very end, so it is left alone until then.
       const edge = clamp((p - 0.85) / 0.15).toFixed(2);
       if (edge !== shownEdge) { shownEdge = edge; nav.style.setProperty('--edge', edge); }
+      dock.toggleAttribute('data-docked', p === 1);
       nav.toggleAttribute('data-joining', p > 0.3); // the start page's links make room
     };
     measure();
