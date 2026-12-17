@@ -46,12 +46,13 @@ export default function TrackedResults({ answer, items, view, own, rankOffset = 
     if (now.items.length) for (const card of root.current?.firstElementChild?.children || []) observer?.observe(card);
 
     // Leaving the page or the tab: the last chance to report.
-    const leave = () => { if (document.visibilityState === 'hidden') track.send(); };
-    document.addEventListener('visibilitychange', leave);
+    const leave = () => track.send();
+    const hide = () => { if (document.visibilityState === 'hidden') leave(); };
+    document.addEventListener('visibilitychange', hide);
     window.addEventListener('pagehide', leave);
     track.cardAt = cardAt;
     return () => {
-      document.removeEventListener('visibilitychange', leave);
+      document.removeEventListener('visibilitychange', hide);
       window.removeEventListener('pagehide', leave);
       observer?.disconnect();
       timers.forEach(clearTimeout);
