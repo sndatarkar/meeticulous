@@ -42,14 +42,15 @@ async function main() {
       body: p.body || [],
       category: p.category || null,
       author: p.author || 'Meeticulous Team',
-      image: p.image || null,
       icons: p.icons || [],
       read_mins: p.readMins || null,
       status: 'published',
       published_at: publishedAt && !isNaN(publishedAt) ? publishedAt.toISOString() : null,
       updated_at: new Date().toISOString(),
     };
-    // og_image only when the seed has one, so a full seed never wipes a card set elsewhere.
+    // Images only when the seed has one, so a full seed never wipes art set elsewhere
+    // (post image: setBlogImage.js).
+    if (p.image) row.image = p.image;
     if (p.ogImage) row.og_image = p.ogImage;
     if (p.summary) row.summary = p.summary; // needs v3.257
     const { error } = await supabaseAdmin.from('blogs').upsert(row, { onConflict: 'slug' });
