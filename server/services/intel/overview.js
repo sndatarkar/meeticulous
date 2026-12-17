@@ -23,7 +23,8 @@ const DAY = 24 * 60 * 60 * 1000;
  * Commission leak — the conversion block, and the only one that must be exactly
  * right, because it is an argument for spending money.
  *
- * Counts what the host ACTUALLY paid (commission_applied on their own rows), so
+ * Counts what the host ACTUALLY paid (commission_applied on their own rows,
+ * GST-inclusive, so commission_gst is not added again), so
  * a Pro host correctly sees ₹0 rather than a hypothetical. The "would have
  * kept" figure is the same number: on Starter it is what they paid, and that is
  * precisely what Pro would have kept for them.
@@ -43,7 +44,7 @@ function commissionLeak(bookings = [], { proYearly = 1199, now = Date.now() } = 
     const at = Date.parse(b.paid_at || b.created_at);
     return Number.isFinite(at) && at >= since;
   });
-  const commission = round2(paid.reduce((s, b) => s + n(b.commission_applied) + n(b.commission_gst), 0));
+  const commission = round2(paid.reduce((s, b) => s + n(b.commission_applied), 0));
 
   // Run-rate over the window the data actually spans, not a flat 12× of one
   // month — a host two months in would otherwise be shown a wild projection.

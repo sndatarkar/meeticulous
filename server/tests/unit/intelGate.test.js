@@ -40,6 +40,13 @@ const build = () => buildOverview(bookings, { now: NOW });
 
 beforeEach(() => jest.clearAllMocks());
 
+describe('commission leak', () => {
+  it('counts commission_applied once: its GST is already inside', () => {
+    // 120 + 60 + 225 + 60 + 45. Adding commission_gst on top told a 9% host they paid 10.4%.
+    expect(build().commissionLeak.commissionPaid).toBe(510);
+  });
+});
+
 describe('the limit comes from the plan row', () => {
   it('asks subscription_plans for insights, not for a plan slug', () => {
     // CLAUDE.md: limits ALWAYS come from subscription_plans.limits. An
