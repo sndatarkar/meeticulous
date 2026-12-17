@@ -357,3 +357,18 @@
   8. Confirm the release is live on both Render (API) and Vercel (site).
   9. Turn the `host_webhooks` flag ON. It is global: every host sees the card at once, and every Pro host can use it. So do step 10 straight away, and be ready to turn the flag off again.
   10. Send one real test from a Pro account into Make or similar and confirm it arrives and is signed.
+
+## 22. Public badge pages (`/badges`) — built 2026-12-17
+
+`/badges` lists every badge a host can hold; `/badges/:slug` shows the first three hosts to earn it on a podium, then every holder in order.
+
+| Piece | File |
+|---|---|
+| Who is listed, order, SEO payload | `server/services/badgeDirectory.js` |
+| Words for each badge (API + crawler HTML) | `server/config/badgeCopy.js` (change it when a `badge_rules` row changes) |
+| API `GET /api/badges`, `/api/badges/:slug`, and `/prerender/badges` HTML | `server/controllers/badgeDirectoryController.js` |
+| Pages | `client/src/pages/badges/` |
+| Crawler routing | `client/middleware.js` (same branch as `/lists`) |
+| Sitemap | `sitemap-lists.xml` (index + badges with 5 or more holders) |
+
+Founder rulings (2026-12-17): places go to whoever earned the badge first; hosts hidden from the karma leaderboard are still listed here; a reschedule is not a cancellation; a free booking counts. Not shown: `needs-improvement`, the team-member badge, negative and archived badges, and holders with no public page.
