@@ -5,6 +5,7 @@
  * and the auto-complete paths). Best-effort — never throws, never blocks completion.
  * processFollowups (Task 4): the leader-elected cron that fires due rows.
  */
+const firstNameOf = require('../../utils/firstName');
 const { supabaseAdmin } = require('../../config/supabase');
 const featureFlags = require('../featureFlags');
 const planService = require('../planService');
@@ -123,7 +124,7 @@ const sendRow = async (row) => {
       // have no dynamic button-URL option — the deep-link must live in the message text.
       templateParams: [cleanParam(p.guest_name) || 'there', cleanParam(p.host_name) || 'your host', deepLink],
       emailData: {
-        first_name: (p.guest_name || '').split(' ')[0],
+        first_name: firstNameOf(p.guest_name),
         vendor_name: p.host_name, service_name: p.service_title, profile_url: deepLink,
       },
       emailUser: { name: p.guest_name, email: p.guest_email },

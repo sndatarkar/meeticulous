@@ -3,6 +3,7 @@
 // Admin/support side of support chat — the ops console. Gated by requireAdmin
 // (support.view for reads, support.assign for writes) on the isolated admin token.
 
+const firstNameOf = require('../utils/firstName');
 const { safeError } = require('../utils/httpError');
 const chat = require('../services/supportChatService');
 const context = require('../services/supportContextService');
@@ -18,7 +19,7 @@ const adminId = (req) => req.admin?.id || req.admin?.email || 'admin';
 // Customer-facing display name: the warm support persona for this admin.
 const persona = (req) => personaFor(req.admin?.email, req.admin?.name);
 
-const firstName = (full) => (full ? String(full).trim().split(/\s+/)[0] : null);
+const firstName = (full) => firstNameOf(full) || null;
 
 // GET /api/admin/support/queue?filter=waiting|mine|all|resolved&q=&page=
 const queue = async (req, res) => {

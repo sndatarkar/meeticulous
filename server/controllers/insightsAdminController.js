@@ -6,6 +6,7 @@
 // in the UI (a server-side PostHog query API is deferred — see docs).
 //
 // Auth: gated by requireAdmin('analytics.view') in adminRoutes.
+const firstNameOf = require('../utils/firstName');
 const { supabaseAdmin } = require('../config/supabase');
 const { fetchAll } = require('../lib/fetchAll');
 const { realRows } = require('../lib/demoPayment');
@@ -230,7 +231,7 @@ const testSendActivationNudges = async (req, res) => {
     const email = String(req.body?.email || '').trim();
     const phone = String(req.body?.phone || '').replace(/\D/g, '');
     if (!email && !phone) return res.status(400).json({ message: 'Provide an email and/or phone.' });
-    const first = (String(req.body?.name || 'there').trim().split(/\s+/)[0]) || 'there';
+    const first = firstNameOf(req.body?.name, 'there');
 
     let apiKey = null;
     if (phone) {

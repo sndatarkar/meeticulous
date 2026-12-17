@@ -12,6 +12,7 @@
  * the database (jsonb does not keep key order), so the first send and every retry are
  * byte-identical; only the signature timestamp changes.
  */
+const firstNameOf = require('../utils/firstName');
 const crypto = require('crypto');
 const { supabaseAdmin } = require('../config/supabase');
 const { postJson } = require('../lib/webhookHttp');
@@ -166,7 +167,7 @@ async function notifyPaused(w, pausedAt) {
         event: 'HOST_WEBHOOK_PAUSED',
         data: {
           email: p.email, name: p.name,
-          emailData: { first_name: (p.name || '').split(' ')[0] || 'there', webhook_host: host },
+          emailData: { first_name: firstNameOf(p.name, 'there'), webhook_host: host },
           emailUser: { name: p.name, email: p.email, username: p.username },
           recipientUserId: w.host_id,
         },

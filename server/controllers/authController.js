@@ -1,3 +1,4 @@
+const firstNameOf = require('../utils/firstName');
 const { supabaseAdmin, signInWithPassword, mintSessionForEmail } = require("../config/supabase");
 const { safeError } = require('../utils/httpError');
 const {
@@ -292,7 +293,7 @@ const ensureGuestProfile = async (email, name = "Guest") => {
           email: normalizedEmail,
           name: profile.name,
           emailUser: { name: profile.name, email: normalizedEmail, username: profile.username },
-          emailData: { first_name: profile.first_name || (profile.name || "").split(" ")[0] || "there" },
+          emailData: { first_name: profile.first_name || firstNameOf(profile.name, "there") },
           recipientUserId: profile.id,
         },
       });
@@ -421,7 +422,7 @@ const registerVendor = async (req, res) => {
           email: profile.email,
           name: profile.name,
           emailUser: { name: profile.name, email: profile.email, username: profile.username },
-          emailData: { first_name: profile.first_name || (profile.name || "").split(" ")[0] || "there" },
+          emailData: { first_name: profile.first_name || firstNameOf(profile.name, "there") },
           recipientUserId: profile.id,
         },
       });
@@ -721,7 +722,7 @@ const onNewHostCreated = async ({ profile, email, method, statePayload, req }) =
         email,
         name: profile.name,
         emailUser: { name: profile.name, email, username: profile.username },
-        emailData: { first_name: profile.first_name || (profile.name || "").split(" ")[0] || "there" },
+        emailData: { first_name: profile.first_name || firstNameOf(profile.name, "there") },
         recipientUserId: profileId,
       },
     });
@@ -994,7 +995,7 @@ const registerUser = async (req, res) => {
           email: profile.email,
           name: profile.name,
           emailUser: { name: profile.name, email: profile.email, username: profile.username },
-          emailData: { first_name: profile.first_name || (profile.name || "").split(" ")[0] || "there" },
+          emailData: { first_name: profile.first_name || firstNameOf(profile.name, "there") },
           recipientUserId: profile.id,
         },
       });

@@ -4,6 +4,7 @@
 // the engine does not add a second bell row). Callers fire-and-forget; nothing here ever throws.
 // Deliberate simplification of §14 coalescing: first event per hour notifies, the rest are skipped.
 
+const firstNameOf = require('../../utils/firstName');
 const { supabaseAdmin } = require('../../config/supabase');
 const { inAppNotify } = require('../../utils/inAppNotify');
 const notificationEngine = require('../notificationEngine');
@@ -23,7 +24,7 @@ const rows = async (q) => { const { data, error } = await q; if (error) throw ne
 // Same display rule as serializeAuthor: guest -> first name or "Member"; host -> name. Never phone/email.
 const displayName = (p) => (!p ? 'Someone' : p.is_host ? (p.name?.trim() || p.username || 'A host') : (p.first_name?.trim() || 'Member'));
 const initials = (name) => name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => [...w][0]).join('').toUpperCase();
-const firstName = (p) => (p.is_host ? (p.name || '').trim().split(/\s+/)[0] : p.first_name?.trim()) || 'there';
+const firstName = (p) => (p.is_host ? firstNameOf(p.name) : p.first_name?.trim()) || 'there';
 
 // Eligible recipients among `ids`: has a profile, not banned, not an AI account. -> Map id -> {profile, member}
 async function loadRecipients(ids, extraProfileIds = [], { allowBanned = false } = {}) {

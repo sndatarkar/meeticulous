@@ -25,6 +25,7 @@
  *
  * All sends fire-and-forget. A failure is logged, never thrown.
  */
+const firstNameOf = require('../../utils/firstName');
 const { supabaseAdmin } = require('../../config/supabase');
 const { isFeatureEnabled } = require('../featureFlags');
 const notificationEngine = require('../notificationEngine');
@@ -44,7 +45,7 @@ const STEPS = [
 ];
 
 const BASE = () => process.env.CLIENT_URL || 'https://meeticulous.com';
-const firstName = (p) => (p?.is_host ? (p.name || '').trim().split(/\s+/)[0] : p?.first_name?.trim()) || 'there';
+const firstName = (p) => (p?.is_host ? firstNameOf(p.name) : p?.first_name?.trim()) || 'there';
 
 // Once per (event, user). notification_logs has no recipient_user_id column, so
 // the send stamps `dedupe_key: <event>:<userId>` into payload and we match on it.

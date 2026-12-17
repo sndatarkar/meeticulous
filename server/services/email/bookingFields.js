@@ -7,7 +7,7 @@
  */
 'use strict';
 
-const firstWord = (s) => String(s || '').trim().split(/\s+/)[0] || '';
+const firstNameOf = require('../../utils/firstName');
 
 const durationLabel = (min) => {
   const n = Math.round(Number(min));
@@ -25,9 +25,9 @@ const bookingFields = ({ scheduledAt, tz = 'Asia/Kolkata', durationMin, hostName
   const part = (opts) => (Number.isNaN(d.getTime()) ? '' : d.toLocaleDateString('en-IN', { timeZone: tz, ...opts }));
   return {
     host_name: hostName || 'Host',
-    host_first_name: firstWord(hostName) || 'there',
+    host_first_name: firstNameOf(hostName, 'there'),
     guest_name: guestName || 'Guest',
-    guest_first_name: firstWord(guestName) || 'there',
+    guest_first_name: firstNameOf(guestName, 'there'),
     day_of_week: part({ weekday: 'short' }),
     day_number: part({ day: 'numeric' }),
     month_label: part({ month: 'short' }),

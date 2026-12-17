@@ -6,6 +6,7 @@
  */
 'use strict';
 
+const firstNameOf = require('../utils/firstName');
 const { supabaseAdmin } = require('../config/supabase');
 const planService = require('./planService');
 const platformConfig = require('./platformConfig');
@@ -560,7 +561,7 @@ async function markHalted(rzpSub) {
   // this is the un-gated email + in-app the host always gets.) Never throws.
   const host = hosts && hosts[0];
   if (host) {
-    const firstName = (host.name || '').split(' ')[0] || 'there';
+    const firstName = firstNameOf(host.name, 'there');
     // The plan's display name ("Pro"), not its slug ("premium").
     let planName = host.plan || 'plan';
     try { planName = (await planService.getPlan(host.plan))?.name || planName; } catch (_) { /* keep the slug */ }
