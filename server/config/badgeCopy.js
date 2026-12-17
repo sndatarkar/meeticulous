@@ -178,4 +178,11 @@ const copyFor = (badge) => {
   };
 };
 
-module.exports = { GROUPS, HIDDEN_BADGES, ORDER, copyFor };
+// /badges: the questions a visitor has about badges in general.
+const indexFaqs = (total, manual) => [
+  { q: 'How does a host earn a badge?', a: `${total - manual} of the ${total} badges arrive on their own once a host meets the rule, usually within the hour. Our team gives the other ${manual} by hand, for work a rule can’t measure.` },
+  { q: 'Can a host lose a badge?', a: 'Yes. An automatic badge goes away when its rule stops being true, such as after the host cancels on a guest.' },
+  { q: 'Can a host buy a badge?', a: 'No badge is sold. Founding Member is the one tied to a plan: it marks the first 100 hosts on Pro.' },
+];
+
+module.exports = { indexFaqs, GROUPS, HIDDEN_BADGES, ORDER, copyFor };

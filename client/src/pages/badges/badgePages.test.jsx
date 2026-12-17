@@ -21,7 +21,7 @@ beforeEach(() => { auth.user = null; vi.clearAllMocks(); });
 
 describe('/badges', () => {
   it('filters by group and links each badge to its page', async () => {
-    getBadgeIndex.mockResolvedValue({ data: { badges: [badge('alpha'), badge('beta', { group: 'Quality' })], groups: ['Trust', 'Quality'], seo } });
+    getBadgeIndex.mockResolvedValue({ data: { badges: [badge('alpha'), badge('beta', { group: 'Quality' })], groups: ['Trust', 'Quality'], faqs: [{ q: 'Q?', a: 'A.' }], seo } });
     render(<MemoryRouter><BadgesIndex /></MemoryRouter>);
     expect((await screen.findByRole('link', { name: /alpha/ })).getAttribute('href')).toBe('/badges/alpha');
     fireEvent.click(screen.getByRole('button', { name: /Quality/ }));
