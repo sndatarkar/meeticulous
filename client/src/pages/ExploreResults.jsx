@@ -180,6 +180,8 @@ export default function ExploreResults({ type }) {
   const { parsed, applied } = result?.filters || {};
   const asked = { city: applied?.city || parsed?.location || filters.city, mode: applied?.mode || parsed?.mode || filters.mode };
   const note = ready && items.length ? fallbackNote(meta.match, filters.q, asked, many) : '';
+  // Typing errors are fixed openly: say what was searched instead.
+  const corrected = ready && items.length && !meta.match?.startsWith('relaxed') ? meta.corrected || '' : '';
   const count = meta.total ?? items.length;
   const inCity = asked.city && !note && TYPES[type].filters.includes('city') ? ` in ${asked.city}` : '';
   const countText = status === 'error' ? 'Search is unavailable for a moment'
@@ -238,6 +240,7 @@ export default function ExploreResults({ type }) {
           </button>
         )}
 
+        {corrected && <p role="status" className="m-0 mb-[var(--space-4)] text-sm text-[var(--fg-2)]">Showing results for <strong className="text-[var(--fg-1)]">{corrected}</strong>.</p>}
         {note && (
           <p role="status" className="m-0 mb-[var(--space-6)] rounded-md bg-[var(--bg-blush)] px-[var(--space-5)] py-[var(--space-4)] text-sm text-[var(--fg-1)]">{note}</p>
         )}

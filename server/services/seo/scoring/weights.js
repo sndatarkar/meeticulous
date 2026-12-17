@@ -7,6 +7,9 @@
 const PROFILE_BY_TYPE = {
   static: 'content', unknown: 'content',
   blog: 'blog', service: 'service', host: 'profile',
+  // All of these sell one thing from one host, like a service page.
+  product: 'service', course: 'service', membership: 'service',
+  product_list: 'profile', course_list: 'profile',
 };
 
 const SEO = {
