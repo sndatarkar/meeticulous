@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, fireEvent, within } from '@testing-library/react';
+import { act, render, screen, fireEvent, within } from '@testing-library/react';
 import { MemoryRouter, Routes, Route, useLocation, useNavigate } from 'react-router-dom';
 import Explore from '../Explore';
 import ExploreResults from '../ExploreResults';
@@ -57,7 +57,7 @@ describe('<Explore> start page', () => {
   it('searching opens the results page, and Back returns here', async () => {
     getExploreServices.mockImplementation(({ type }) => Promise.resolve({ data: { ...reply(cards(8)).data, type: type === 'auto' ? 'services' : type } }));
     open('/explore?utm_source=ig');
-    const box = screen.getByRole('combobox', { name: 'What are you looking for?' });
+    const box = screen.getByRole('combobox', { name: 'What do you need?' });
     fireEvent.change(box, { target: { value: 'yoga in Nagpur' } });
     fireEvent.submit(box.closest('form'));
     await vi.waitFor(() => expect(where()).toBe('/explore/services?q=yoga+in+Nagpur&utm_source=ig'));
@@ -108,7 +108,7 @@ describe('<Explore> start page', () => {
     open('/explore');
     fireEvent.click(await screen.findByRole('button', { name: 'Try again' }));
     expect(await screen.findByText('Pick 0')).toBeTruthy();
-    expect(screen.getByRole('combobox', { name: 'What are you looking for?' })).toBeTruthy();
+    expect(screen.getByRole('combobox', { name: 'What do you need?' })).toBeTruthy();
   });
 
   it('offers the same retry when the API is rate-limited, and stays indexable', async () => {
@@ -118,12 +118,44 @@ describe('<Explore> start page', () => {
     expect(seo.mock.calls.at(-1)[0].robots).toBeUndefined();
   });
 
-  it('the ee in the wordmark changes colour; screen readers still hear one logo', () => {
+  it('the headline moves on by itself, and reads as one steady sentence', () => {
+    vi.useFakeTimers();
+    try {
+      open('/explore');
+      const heading = screen.getByRole('heading', { level: 1 });
+      expect(heading.querySelector('.sr-only').textContent).toMatch(/^Find someone or something Meeticulous: book 1:1 services/);
+      const shown = heading.querySelector('[aria-hidden]');
+      expect(shown.textContent).toContain('to fix your SEO');
+      act(() => vi.advanceTimersByTime(4000));
+      expect(shown.textContent).toContain('to learn system design');
+      screen.getByRole('combobox', { name: 'What do you need?' }).focus(); // the guest is searching: it waits
+      act(() => vi.advanceTimersByTime(12000));
+      expect(shown.textContent).toContain('to learn system design');
+    } finally { vi.useRealTimers(); }
+  });
+
+  it('Surprise Me: the same search without picks, or Moments when the box is empty', () => {
+    const { unmount } = open('/explore?utm_source=ig');
+    getExploreServices.mockReturnValue(new Promise(() => {}));
+    fireEvent.change(screen.getByRole('combobox', { name: 'What do you need?' }), { target: { value: 'seo' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Surprise Me' }));
+    expect(where()).toBe('/explore?q=seo&plain=1&utm_source=ig');
+    expect(getExploreServices).toHaveBeenLastCalledWith(expect.objectContaining({ type: 'auto', q: 'seo', plain: '1' }), expect.anything());
+    unmount();
     open('/explore');
-    expect(screen.getAllByRole('img', { name: 'Meeticulous' })).toHaveLength(1);
-    const ee = document.querySelector('svg.explore-wordmark-ee');
-    expect(ee.getAttribute('aria-hidden')).toBe('true');
-    expect(ee.querySelectorAll('use')).toHaveLength(3); // resting colour, glow, trace
+    fireEvent.click(screen.getByRole('button', { name: 'Search It' })); // nothing to search for
+    expect(where()).toBe('/explore');
+    fireEvent.click(screen.getByRole('button', { name: 'Surprise Me' }));
+    expect(where()).toBe('/moments');
+  });
+
+  it('the empty box offers ideas, and one tap searches for it', () => {
+    open('/explore');
+    getExploreServices.mockReturnValue(new Promise(() => {}));
+    fireEvent.focus(screen.getByRole('combobox', { name: 'What do you need?' }));
+    expect(screen.getAllByRole('option').map(option => option.textContent)).toEqual(['SEO consultation', 'Mock interview', 'System design', 'Resume template']);
+    fireEvent.click(screen.getByRole('option', { name: 'Mock interview' }));
+    expect(where()).toBe('/explore?q=Mock+interview');
   });
 
   it('links to all services and to hosting', async () => {
@@ -156,7 +188,7 @@ describe('from the start page to the chosen page, together', () => {
         <Routes><Route path="/explore" element={<Explore />} /><Route path="/explore/courses" element={<ExploreResults type="courses" />} /></Routes>
       </MemoryRouter>,
     );
-    const box = screen.getByRole('combobox', { name: 'What are you looking for?' });
+    const box = screen.getByRole('combobox', { name: 'What do you need?' });
     fireEvent.change(box, { target: { value: 'react course in Nagpur' } });
     fireEvent.submit(box.closest('form'));
     expect(await screen.findByText('React from scratch')).toBeTruthy();
@@ -198,7 +230,7 @@ describe('a search with no page yet', () => {
     getExploreServices.mockReturnValue(new Promise(() => {}));
     open('/explore?q=yoga');
     expect(seo.mock.calls.at(-1)[0].robots).toBe('noindex, follow');
-    expect(screen.getByRole('combobox', { name: 'What are you looking for?' }).value).toBe('yoga');
+    expect(screen.getByRole('combobox', { name: 'What do you need?' }).value).toBe('yoga');
   });
 });
 
@@ -207,11 +239,9 @@ describe('the other pages, from the start page', () => {
     ? { data: { type: params.type, items: [{ id: params.type, title: `A ${params.type} item`, hostName: 'Asha Rao', hostUsername: 'asha', serviceCount: 1, url: '/asha' }], meta: {} } }
     : reply(cards(8)));
 
-  it('has a button for each page and a row of four for each', async () => {
+  it('has a row of four for each', async () => {
     getExploreServices.mockImplementation(byType);
     open('/explore');
-    const pages = screen.getByRole('navigation', { name: 'Explore pages' });
-    expect(within(pages).getAllByRole('link').map(link => link.textContent)).toEqual(['Services', 'Hosts', 'Courses', 'Products']);
     for (const [name, href] of [['Hosts to meet', 'hosts'], ['Courses to start with', 'courses'], ['Ready to download', 'products']]) {
       const row = await screen.findByRole('region', { name });
       expect(within(row).getByRole('link', { name: `See all ${href}` })).toHaveAttribute('href', `/explore/${href}`);
