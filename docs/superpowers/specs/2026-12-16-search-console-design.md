@@ -136,6 +136,15 @@ it goes.
 - No names, emails or IP addresses are stored with search data. Rows are deleted after 12 months, and
   daily totals are kept.
 
+### As built (step 3, 2026-12-17)
+
+- One table, `search_views` (v3.264), holds each view with its seen and opened cards. It replaces the `search_id` columns and
+  the `search_daily` table below: at today's traffic the totals are worked out on request. Add daily totals past about 5,000 views a day.
+- Only the results pages are tracked. The rows on the Explore start page are not, and purchases are not linked yet.
+- Email addresses and long numbers typed into the search box are replaced before storing.
+- A signed-in host's own listings, admins and bots are left out. A host browsing signed out still counts.
+- The old `search_events` and `explore_clicks` logging still runs, and the console does not use it.
+
 ## 7. Database
 
 One migration per step, recorded in `docs/database-schema.md`. All tables are service-role only.

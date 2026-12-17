@@ -5,26 +5,26 @@
  *
  * It must be a direct child of the page's tall container, or it cannot stay on top.
  *
- * Start page (solo): only the words at first; the filters unfold from them on the way up.
+ * Start page (solo): the words only, there and in the top bar.
  */
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { ChevronDown, Search } from 'lucide-react';
-import FilterMenu from './FilterMenu';
+import FilterMenu, { optionsFor } from './FilterMenu';
 import QueryField from './QueryField';
 import useBarProgress from './useBarProgress';
 import useListKeys from './useListKeys';
 
-function Filter({ field, hidden, menuId, isOpen, active, setActive, onOpen, onClose, onChoose, register, onHover }) {
-  const options = [{ value: '', label: field.any }, ...field.options];
+function Filter({ field, query, menuId, isOpen, active, setActive, onOpen, onClose, onChoose, register, onHover }) {
+  const options = optionsFor(field, isOpen ? query : '');
   const selected = options.findIndex(option => option.value === field.value);
   const onKeyDown = useListKeys({
     options, isOpen, active, setActive, selected, choose: onChoose,
-    open: index => onOpen(index, true), close: () => onClose(true),
+    open: (index, typed) => (field.find && typed ? onOpen(0, true, typed) : onOpen(index, true)), close: () => onClose(true),
   });
   return (
-    <button type="button" role="combobox" ref={register} inert={hidden ? '' : undefined} aria-hidden={hidden || undefined} data-set={field.value ? '' : undefined}
+    <button type="button" role="combobox" ref={register} data-set={field.value ? '' : undefined}
       aria-label={field.label} aria-haspopup="listbox" aria-expanded={isOpen} aria-controls={menuId}
-      aria-activedescendant={isOpen ? `${menuId}-${active}` : undefined}
+      aria-activedescendant={isOpen && options.length ? `${menuId}-${active}` : undefined}
       className="xs-filter" onKeyDown={onKeyDown} onPointerEnter={onHover}
       onClick={() => (isOpen ? onClose(false) : onOpen(Math.max(0, selected), false))}>
       <span className="min-w-0 flex-1">
@@ -45,12 +45,18 @@ export default function SearchBar({ solo, fields, search, label, placeholder }) 
   const [menu, setMenu] = useState({ key: '', open: false, instant: false });
   const [active, setActive] = useState(0);
   const [hovered, setHovered] = useState('');
+  const [query, setQuery] = useState(''); // typed in the menu's own search box
   const field = fields.find(item => item.key === menu.key);
 
-  const close = useCallback((instant = false) => setMenu(current => (current.open ? { ...current, open: false, instant } : current)), []);
+  // Focus goes from the menu's search box back to its filter, never nowhere.
+  const close = useCallback((instant = false) => {
+    const { activeElement } = document;
+    if (activeElement?.closest('.xs-menu')) triggers.current[activeElement.closest('.xs-menu').dataset.field]?.focus({ preventScroll: true });
+    setMenu(current => (current.open ? { ...current, open: false, instant } : current));
+  }, []);
   // An open menu hangs from a filter that is now changing place.
   const onMove = useCallback(() => { close(true); setHovered(''); }, [close]);
-  const joined = useBarProgress({ markRef, dockRef, onMove });
+  useBarProgress({ markRef, dockRef, onMove });
   const anchor = useCallback(() => triggers.current[menu.key], [menu.key]);
 
   useEffect(() => {
@@ -73,21 +79,22 @@ export default function SearchBar({ solo, fields, search, label, placeholder }) 
             style={lit ? { width: lit.offsetWidth, transform: `translateX(${lit.offsetLeft}px)` } : undefined} />
           <div className="xs-bar__query" onPointerEnter={() => setHovered('')}>
             <QueryField search={search} label={label} labelHidden={solo}
-              placeholder={solo && joined ? 'Search' : placeholder} onOpen={() => close()} listClass="xs-suggest--bar" />
+              placeholder={placeholder} onOpen={() => close()} listClass="xs-suggest--bar" />
           </div>
           {fields.map(item => (
-            <Filter key={item.key} field={item} hidden={solo && !joined} menuId={menuId} isOpen={menu.open && menu.key === item.key}
+            <Filter key={item.key} field={item} query={query} menuId={menuId} isOpen={menu.open && menu.key === item.key}
               active={active} setActive={setActive}
               register={element => { triggers.current[item.key] = element; }}
               onHover={() => setHovered(item.key)}
-              onOpen={(index, instant) => { setActive(index); setMenu({ key: item.key, open: true, instant }); }}
+              onOpen={(index, instant, typed = '') => { setActive(index); setQuery(typed); setMenu({ key: item.key, open: true, instant }); }}
               onClose={close}
               onChoose={value => { close(); search.pick(item, value); }} />
           ))}
           <button type="submit" aria-label="Search" className="xs-submit"><Search size={18} aria-hidden="true" /></button>
         </form>
         <FilterMenu id={menuId} field={field} open={menu.open} instant={menu.instant} anchor={anchor}
-          active={active} setActive={setActive} onChoose={value => { close(); search.pick(field, value); }} />
+          active={active} setActive={setActive} query={query} setQuery={value => { setQuery(value); setActive(0); }}
+          onClose={close} onChoose={value => { close(); search.pick(field, value); }} />
         </div>
       </div>
     </>

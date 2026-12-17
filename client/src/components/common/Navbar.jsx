@@ -694,9 +694,9 @@ const Navbar = ({ compact = false }) => {
 
           {/* Logo */}
           <Link
-            to="/"
+            to={onExplore ? '/explore' : '/'}
             className="flex items-center gap-2 shrink-0 pr-4 hover:no-underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 rounded"
-            aria-label="Meeticulous — home"
+            aria-label={onExplore ? 'Explore — start page' : 'Meeticulous — home'}
           >
             {onExplore ? (
               <svg className="explore-nav-ee" viewBox="-3.4 3.1 161.2 100.9" aria-hidden="true"
@@ -877,7 +877,15 @@ const Navbar = ({ compact = false }) => {
                   )}
                 </div>
 
-                {/* Profile avatar + dropdown */}
+                {/* Explore: the photo goes straight to the guest dashboard, hosts included
+                    (founder, 2026-12-17). Opening it switches a host to the guest view. */}
+                {onExplore ? (
+                  <Link to="/user" aria-label="Your guest dashboard"
+                    className="rounded-full p-1 outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 hover:no-underline">
+                    <PhotoAvatar user={user} className="h-9 w-9 text-sm" />
+                  </Link>
+                ) : (
+                /* Profile avatar + dropdown */
                 <div ref={dropdownRef} className="relative">
                   <button
                     onClick={() => { setDropdownOpen(o => !o); setNotifOpen(false); setMenuOpen(false); }}
@@ -940,6 +948,7 @@ const Navbar = ({ compact = false }) => {
                     </div>
                   )}
                 </div>
+                )}
               </>
             ) : compactNavbar ? (
               <>

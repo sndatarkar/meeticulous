@@ -209,6 +209,18 @@ const suggestLimiter = rateLimit({
   skip: skipWhenOpen,
 });
 
+// What guests saw and opened on a results page (v3.264). One view sends a few reports.
+const viewLimiter = rateLimit({
+  store: makeRateLimitStore('view'),
+  windowMs: 60 * 1000,
+  max: 60,
+  standardHeaders: true,
+  legacyHeaders: false,
+  keyGenerator: ipKeyGenerator,
+  handler: (_req, res) => res.status(204).end(), // dropped quietly: the guest did nothing wrong
+  skip: skipWhenOpen,
+});
+
 // Explore click log — public navigator.sendBeacon write into explore_clicks. The
 // global apiLimiter (100/min) is bypassable by IP rotation and still let a single
 // IP push ~144k inserts/day (audit F-04). Cap per IP well above real browsing (a
@@ -556,6 +568,7 @@ module.exports = {
   searchLimiter,
   suggestLimiter,
   clickLimiter,
+  viewLimiter,
   blogCodeLimiter,
   blogCommentLimiter,
   blogReactionLimiter,

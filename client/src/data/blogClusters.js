@@ -15,6 +15,8 @@ export const POST_TAGS = {
   'how-to-market-digital-products': ['dp-pillar', 'digital-products', 'dp-4', 'dp-3'],
   // Beginner guide: rides the get-clients cluster (pillar links up; it's the next step after signup).
   'get-started-with-meeticulous': ['get-clients'],
+  // Scheduled for 1 Feb 2027. True only while explore_ranker_v2 is on; keep it in step with lib/exploreRank.js.
+  'rank-higher-on-meeticulous-explore': ['get-clients', 'discovery'],
   'how-to-get-clients': ['get-clients'],
   'how-to-get-clients-as-a-consultant': ['get-clients', 'gc-7', 'gc-6'],
   'how-to-get-clients-for-digital-marketing': ['get-clients', 'gc-0', 'gc-6'],

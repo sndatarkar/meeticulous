@@ -12,7 +12,9 @@
   pointer-events: none;
   contain: layout style; /* reshaping the bar never asks the page to lay out again */
 }
-.xs-dock[data-solo] { --full: 64px; width: calc(100% - var(--space-8)); max-width: 54rem; }
+/* Long at rest: pinned, so the footer cannot push it out (useBarProgress). */
+.xs-dock[data-held] { position: fixed; left: 0; right: 0; }
+.xs-dock[data-solo] { --full: 56px; width: calc(100% - var(--space-8)); max-width: 54rem; }
 .xs-bar {
   position: relative; margin-inline: auto; pointer-events: auto;
   width: min(100%, calc(100% - (100% - 48rem) * var(--w)));
@@ -54,6 +56,7 @@
 }
 .xs-submit:active { scale: .95; }
 .xs-dock .xs-submit { width: calc(48px - 12px * var(--p)); height: calc(48px - 12px * var(--p)); }
+.xs-dock[data-solo] .xs-submit { width: calc(40px - 4px * var(--p)); height: calc(40px - 4px * var(--p)); }
 
 /* ── Filters ── */
 .xs-glide {
@@ -83,9 +86,6 @@
 .xs-dock .xs-filter:not([data-set]) .xs-value { height: calc(1.5em * (1 - var(--p))); opacity: calc(1 - 1.8 * var(--p)); }
 .xs-chevron { flex: none; color: var(--fg-2); transition: rotate var(--dur-base) var(--ease-out); }
 .xs-filter[aria-expanded=true] .xs-chevron { rotate: 180deg; }
-/* Start page: the filters unfold out of the words. */
-.xs-dock[data-solo] .xs-filter { flex: 0 0 calc(17% * var(--p)); padding-inline: calc(var(--space-5) * var(--p)) calc(var(--space-4) * var(--p)); overflow: hidden; opacity: calc((var(--p) - .4) / .6); }
-.xs-dock[data-solo] .xs-filter:not([data-set]) .xs-label { text-overflow: clip; } /* unveiled, not cut short */
 
 /* ── The shared menu ── */
 .xs-menu { position: absolute; left: 0; top: calc(100% + var(--space-3)); visibility: hidden; transition: visibility 0s var(--dur-fast); }
@@ -97,9 +97,16 @@
   transition: opacity var(--dur-fast) var(--ease-out), transform var(--dur-fast) var(--ease-out);
 }
 .xs-menu[data-open] .xs-menu__panel { opacity: 1; transform: none; transition-duration: var(--dur-base); }
-.xs-menu__clip { max-height: 380px; overflow: hidden; }
+/* Five rows. */
+.xs-menu { --rows: calc(5 * var(--control-m) + 2 * var(--space-3)); }
+.xs-menu__find { display: flex; align-items: center; gap: var(--space-3); margin: var(--space-3) var(--space-3) 0; padding: 0 var(--space-4); border: 1px solid var(--border-2); border-radius: var(--radius-pill); color: var(--fg-2); }
+.xs-menu__find:focus-within { border-color: var(--focus-ring-color); }
+.xs-menu__find input { min-width: 0; min-height: 0; height: 40px; flex: 1; padding: 0; border: 0; outline: 0; box-shadow: none; background: transparent; font-size: 16px; color: var(--fg-1); }
+.xs-menu__find input::placeholder { color: var(--fg-2); opacity: 1; font-size: var(--text-body-s); }
+.xs-menu__none { margin: 0; padding: 0 var(--space-6) var(--space-5); font-size: var(--text-body-s); color: var(--fg-2); }
+.xs-menu__clip { max-height: var(--rows); overflow: hidden; }
 .xs-menu[data-gliding] .xs-menu__clip { transition: height var(--dur-base) var(--ease-out); }
-.xs-menu__list { position: relative; max-height: 380px; margin: 0; padding: var(--space-3); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--border-2) transparent; list-style: none; }
+.xs-menu__list { position: relative; max-height: var(--rows); margin: 0; padding: var(--space-3); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--border-2) transparent; list-style: none; }
 .xs-menu[data-gliding] .xs-menu__list { animation: xs-swap var(--dur-base) var(--ease-out); }
 .xs-menu__item {
   display: flex; min-height: var(--control-m); align-items: center; justify-content: space-between; gap: var(--space-4);
@@ -146,14 +153,15 @@
 }
 @starting-style { .xs-sheet { transform: translateY(100%); } }
 .xs-sheet[data-leaving] { transform: translateY(100%); transition-duration: var(--dur-base); pointer-events: none; }
-.xs-chip > span {
-  display: inline-flex; min-height: var(--control-m); align-items: center; padding: 0 var(--space-5); border: 1px solid var(--border-2); border-radius: var(--radius-pill);
-  background: var(--bg-surface); font-size: var(--text-body-s); font-weight: var(--weight-medium); color: var(--fg-1); cursor: pointer;
-  transition: background-color var(--dur-fast) ease, border-color var(--dur-fast) ease, color var(--dur-fast) ease, scale var(--dur-fast) var(--ease-out);
-}
-.xs-chip:active > span { scale: .97; }
-.xs-chip input:checked + span { border-color: var(--action-primary); background: var(--action-primary); color: var(--fg-on-brand); }
-.xs-chip input:focus-visible + span { text-decoration: underline; text-underline-offset: 4px; }
+/* A filter's options, under its row. Five and a half show, so it is clear there are more. */
+.xs-options { padding-bottom: var(--space-4); animation: xs-swap var(--dur-base) var(--ease-out); }
+.xs-options .xs-menu__find { margin: 0 var(--space-5) var(--space-3); }
+.xs-options__list { max-height: calc(5.5 * var(--control-m)); overflow-y: auto; padding: 0 var(--space-3); }
+.xs-option { position: relative; display: flex; min-height: var(--control-m); align-items: center; justify-content: space-between; gap: var(--space-4); padding: 0 var(--space-4); border-radius: var(--radius-md); font-size: var(--text-body-s); color: var(--fg-1); cursor: pointer; }
+.xs-option__check { flex: none; opacity: 0; color: var(--fg-brand); }
+.xs-option:has(input:checked) { font-weight: var(--weight-semibold); color: var(--fg-brand); background: var(--bg-blush); }
+.xs-option input:checked ~ .xs-option__check { opacity: 1; }
+.xs-option:has(input:focus-visible) > span { text-decoration: underline; text-underline-offset: 4px; }
 
 /* ── Results: new ones arrive, rather than swap ── */
 .xs-results { animation: xs-results var(--dur-base) var(--ease-out); }
@@ -162,5 +170,19 @@
 @media (hover: hover) and (pointer: fine) {
   .xs-clear:hover { color: var(--fg-brand); }
   .xs-submit:hover { background: var(--action-primary-hover); }
-  .xs-chip:hover input:not(:checked) + span { background: var(--bg-blush); }
 }
+
+/* ── Pager: the current page's loop of the thread is drawn, once ── */
+.pager-ink { stroke-dasharray: 1 1.2; animation: pager-ink var(--dur-slow) var(--ease-out); }
+@keyframes pager-ink { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+.pager-loop:focus-visible { outline: none; }
+.pager-loop:focus-visible path { color: var(--fg-brand); }
+
+/* ── Host card ── */
+/* The thread is drawn again, once, when the card is hovered or focused. Light rose and
+   600ms are the founder's call, 2026-12-17. */
+.xs-thread { stroke: var(--mt-pink); stroke-dasharray: 1 1.1; }
+@media (prefers-reduced-motion: no-preference) {
+  .group:is(:hover, :focus-visible) .xs-thread { animation: xs-thread 600ms var(--ease-out); }
+}
+@keyframes xs-thread { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
