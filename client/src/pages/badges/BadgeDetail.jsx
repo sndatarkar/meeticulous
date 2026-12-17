@@ -92,7 +92,7 @@ export default function BadgeDetail() {
     );
   }
 
-  const { badge, holders, related, seo } = state.data;
+  const { badge, holders, related, updated_on: updated, seo } = state.data;
   const total = badge.holders;
   const isHost = user?.role === 'host' || user?.is_host;
   const mine = user?.username ? holders.find((h) => h.username === user.username) : null;
@@ -154,7 +154,7 @@ export default function BadgeDetail() {
           <section className="bdp-sec" aria-labelledby="bdp-everyone">
             <div className="bdp-wrap">
               <h2 id="bdp-everyone" className="bdp-h2">Everyone who has it</h2>
-              <p className="bdp-sub">In the order they earned it.</p>
+              <p className="bdp-sub">In the order they earned it. Last earned on {updated}.</p>
               <HolderTable holders={holders} />
               {total > holders.length && <p className="bdp-note">Showing the first {holders.length} of {total}.</p>}
             </div>

@@ -34,23 +34,29 @@ const getPage = async (req, res) => {
 
 const badgeList = (badges) => `<ul>${badges.map((b) => `<li>${link(`/badges/${b.slug}`, b.name)}: ${esc(b.how)} (${held(b.holders)})</li>`).join('')}</ul>`;
 
-const indexBody = ({ badges, groups, seo }) => [
+const questions = (title, faqs) => `<section><h2>${title}</h2>${faqs.map((f) => `<h3>${esc(f.q)}</h3><p>${esc(f.a)}</p>`).join('')}</section>`;
+const updatedLine = (on) => (on ? `<p>Last badge earned on ${esc(on)}.</p>` : '');
+
+const indexBody = ({ badges, groups, faqs, seo, updated_on }) => [
   '<h1>Host badges and who earned them first</h1>',
   `<p>${esc(seo.description)}</p>`,
+  updatedLine(updated_on),
   ...groups.map((g) => `<section><h2>${esc(g)}</h2>${badgeList(badges.filter((b) => b.group === g))}</section>`),
-  `<p>${link('/leaderboard', 'See the live leaderboard')}</p>`,
+  questions('How badges work', faqs),
+  `<p>${link('/leaderboard', 'See the live leaderboard')}. ${link('/explore', 'Find a host')}.</p>`,
 ].join('\n');
 
-const pageBody = ({ badge, holders, related }) => [
+const pageBody = ({ badge, holders, related, updated_on }) => [
   `<h1>${esc(badge.name)} badge</h1>`,
   `<p>${esc(badge.lead)}</p>`,
   `<p>${esc(`${held(badge.holders).replace(/^./, (x) => x.toUpperCase())}.`)}</p>`,
+  updatedLine(updated_on),
   holders.length
     ? `<section><h2>Everyone who has it</h2><p>In the order they earned it.</p><ol>${holders.map((h) => `<li>${link(`/${h.username}`, h.name)}: ${[h.profession, h.city, `earned ${h.earned_on}`].filter(Boolean).map(esc).join(', ')}</li>`).join('')}</ol></section>`
     : '<section><h2>All three places are open</h2><p>The first three hosts to earn this badge take them.</p></section>',
   `<section><h2>${badge.manual ? 'How it’s given' : 'How to earn it'}</h2><ol>${badge.steps.map((s) => `<li>${esc(s)}</li>`).join('')}</ol></section>`,
   `<section><h2>What it tells a guest</h2><p>${esc(badge.why)}</p></section>`,
-  `<section><h2>Questions</h2>${badge.faqs.map((f) => `<h3>${esc(f.q)}</h3><p>${esc(f.a)}</p>`).join('')}</section>`,
+  questions('Questions', badge.faqs),
   `<section><h2>More badges</h2>${badgeList(related)}</section>`,
   `<p>${link('/badges', 'All badges')}</p>`,
 ].join('\n');

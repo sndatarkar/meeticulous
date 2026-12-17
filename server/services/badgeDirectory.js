@@ -15,8 +15,9 @@ const { supabaseAdmin } = require('../config/supabase');
 const { fetchAll } = require('../lib/fetchAll');
 const { HIDDEN_USERNAMES } = require('./karma/karmaService');
 const { LEADERBOARD_MIN_INDEXABLE } = require('../config/karmaRules');
+const { orgNode } = require('../controllers/prerenderController');
 const { titleCase } = require('./lists/listNaming');
-const { GROUPS, HIDDEN_BADGES, ORDER, copyFor } = require('../config/badgeCopy');
+const { GROUPS, HIDDEN_BADGES, ORDER, copyFor, indexFaqs } = require('../config/badgeCopy');
 
 const SITE = String(process.env.SITE_URL || 'https://meeticulous.com').replace(/\/+$/, '');
 const RARITIES = ['common', 'uncommon', 'rare', 'very_rare', 'legendary'];
@@ -81,9 +82,19 @@ const crumbs = (items) => ({
   '@type': 'BreadcrumbList',
   itemListElement: items.map(([name, path], i) => ({ '@type': 'ListItem', position: i + 1, name, item: `${SITE}${path}` })),
 });
-const collection = ({ name, description, url, items }) => ({
+const faqPage = (faqs) => ({
   '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+});
+// The latest award among these holders: when the page last changed for a reader.
+const newest = (holders) => holders.map((h) => h.assigned_at).sort().pop() || null;
+// The list plus its publisher (the canonical Organization node), as on /lists.
+const collection = ({ name, description, url, items, updated }) => ({ '@context': 'https://schema.org', '@graph': [{
   '@type': 'CollectionPage',
+  publisher: { '@id': `${SITE}/#organization` },
+  author: { '@id': `${SITE}/#organization` },
+  ...(updated ? { dateModified: updated } : {}),
   name,
   description,
   url,
@@ -93,7 +104,7 @@ const collection = ({ name, description, url, items }) => ({
     numberOfItems: items.length,
     itemListElement: items.map((it, i) => ({ '@type': 'ListItem', position: i + 1, name: it.name, url: `${SITE}${it.path}` })),
   },
-});
+}, orgNode(SITE)] });
 
 const INDEX_TITLE = 'Host Badges and Who Earned Them First | Meeticulous';
 const INDEX_DESC = 'Every badge a host can earn on Meeticulous, what it takes to get it, and the people who already have it.';
@@ -102,7 +113,11 @@ async function getBadgeIndex() {
   const badges = await publicBadges();
   const holders = await holdersByBadge(badges.map((b) => b.id));
   const cards = badges.map((b) => card(b, holders.get(b.id)));
+  const faqs = indexFaqs(cards.length, cards.filter((c) => c.manual).length);
+  const updated = newest([...holders.values()].flat());
   return {
+    updated_on: updated && day(updated),
+    faqs,
     badges: cards,
     groups: GROUPS.filter((g) => cards.some((c) => c.group === g)),
     seo: {
@@ -110,7 +125,8 @@ async function getBadgeIndex() {
       description: INDEX_DESC,
       canonical: `${SITE}/badges`,
       robots: 'index,follow',
-      collection: collection({ name: 'Host badges', description: INDEX_DESC, url: `${SITE}/badges`, items: cards.map((c) => ({ name: c.name, path: `/badges/${c.slug}` })) }),
+      collection: collection({ name: 'Host badges', description: INDEX_DESC, url: `${SITE}/badges`, items: cards.map((c) => ({ name: c.name, path: `/badges/${c.slug}` })), updated }),
+      faq: faqPage(faqs),
       breadcrumb: crumbs([['Home', '/'], ['Badges', '/badges']]),
     },
   };
@@ -141,7 +157,9 @@ async function getBadgePage(slug) {
   const url = `${SITE}/badges/${badge.slug}`;
   const title = `${badge.name} Badge: How Hosts Earn It`;
   const description = `${c.lead} See who earned the ${badge.name} badge first, and how a host gets it.`;
+  const updated = newest(all);
   return {
+    updated_on: updated && day(updated),
     badge: { ...card(badge, all), lead: c.lead, cta: c.cta, steps: c.steps, why: c.why, faqs: c.faqs },
     holders,
     related: related.map((b) => card(b, byBadge.get(b.id))),
@@ -151,12 +169,8 @@ async function getBadgePage(slug) {
       canonical: url,
       // Thin boards stay out of search until enough hosts hold the badge (same bar as the leaderboard).
       robots: all.length >= LEADERBOARD_MIN_INDEXABLE ? 'index,follow' : 'noindex,follow',
-      collection: collection({ name: `${badge.name} badge`, description, url, items: holders.map((h) => ({ name: h.name, path: `/${h.username}` })) }),
-      faq: {
-        '@context': 'https://schema.org',
-        '@type': 'FAQPage',
-        mainEntity: c.faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
-      },
+      collection: collection({ name: `${badge.name} badge`, description, url, items: holders.map((h) => ({ name: h.name, path: `/${h.username}` })), updated }),
+      faq: faqPage(c.faqs),
       breadcrumb: crumbs([['Home', '/'], ['Badges', '/badges'], [badge.name, `/badges/${badge.slug}`]]),
     },
   };
