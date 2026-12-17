@@ -11,6 +11,9 @@ const { suggest, suggestGood, facetsOf, professionName, norm, cityOf } = require
 const { OPEN_TYPES, PRODUCT_KINDS } = require('../lib/exploreTypes');
 const { resolve, listOf } = require('../lib/exploreResolve');
 const { loadCourses, loadProducts } = require('../services/exploreGoods');
+const { loadTrustInputs } = require('../services/exploreTrustInputs');
+const { trustOf } = require('../lib/exploreTrust');
+const { everythingIn } = require('../lib/exploreRank');
 const { isFeatureEnabled } = require('../services/featureFlags');
 const { controlRows, loadHidden, loadTeamHosts } = require('../services/searchControls');
 
@@ -25,7 +28,7 @@ const CATALOG_CAP = 2000;
 // memory per request. Replaces the per-query `explore:v3:` keys, so pagination,
 // filters and every query share a single DB read per 120s. Bump the version
 // whenever toEntry's shape changes, so stored entries are never misread.
-const CACHE_PREFIX = 'explore:v7:';
+const CACHE_PREFIX = 'explore:v10:';
 
 const MODES = ['online', 'offline'];
 const PRICES = ['free', 'under-1000', '1000-plus'];
@@ -88,8 +91,9 @@ function logSearchEvent(req, { q, filters, page, results }) {
 function baseQuery() {
   return supabaseAdmin
     .from('services')
-    .select(`id, host_id, slug, title, description, short_description, meeting_mode, price, currency, category, thumbnail_url, rating, total_reviews,
-             profiles!inner(name, username, profile_image, is_verified, is_banned, location, primary_category, created_at, role, is_indexable, cover_image),
+    .select(`id, host_id, slug, title, description, short_description, long_description, created_at, meeting_mode, price, currency, category, thumbnail_url, rating, total_reviews,
+             profiles!inner(name, username, profile_image, is_verified, is_banned, location, primary_category, created_at, role, is_indexable,
+                            cover_image, linkedin_verified_at, bio, social_links, business_email_verified_at),
              service_scores(effective_score, score_components)`)
     .eq('is_active', true)
     .eq('profiles.role', 'host')
@@ -103,7 +107,7 @@ function baseQuery() {
 // (service_categories.name) so guests can search "Chartered Accountant" or
 // "1:1 Session" rather than slugs. Reads precomputed service_scores.effective_score
 // (quality × penalties, baked at compute time); request time never scores.
-function toEntry(row, profLabel, svcLabel, pins, memberships) {
+function toEntry(row, profLabel, svcLabel, pins, memberships, facts) {
   const host = row.profiles || {};
   const prof = host.primary_category || '';
   const svc  = row.category || '';
@@ -129,6 +133,18 @@ function toEntry(row, profLabel, svcLabel, pins, memberships) {
     loc: norm(host.location),
     city: cityOf(host.location),
     pins: pins.get(row.id) || [], // checked against the clock on every search
+    // Points only: the bio, links and verification dates behind them stay here.
+    trust: trustOf({
+      listing: {
+        title: row.title, description: row.long_description || row.description || row.short_description,
+        cover: row.thumbnail_url, category: svc, createdAt: row.created_at,
+      },
+      host: {
+        photo: host.profile_image, bio: host.bio, social: host.social_links,
+        verified: Boolean(host.linkedin_verified_at || host.business_email_verified_at),
+      },
+      facts: facts.get(`service:${row.id}`),
+    }),
   };
 }
 
@@ -137,13 +153,14 @@ const bustCatalog = () => responseCache.bust(CACHE_PREFIX);
 
 // One DB read (+ four tiny lookups) builds the whole searchable catalog.
 async function buildCatalog() {
-  const [svcRes, profRes, catRes, hidden, pinRes] = await Promise.all([
+  const [svcRes, profRes, catRes, hidden, pinRes, facts] = await Promise.all([
     baseQuery().limit(CATALOG_CAP),
     supabaseAdmin.from('categories').select('slug, label'),
     supabaseAdmin.from('service_categories').select('primary_category, slug, name'),
     loadHidden(),
     supabaseAdmin.from('search_pins').select('query, service_id, position, starts_at, ends_at')
       .gt('ends_at', new Date().toISOString()),
+    loadTrustInputs(),
   ]);
   if (svcRes.error) throw svcRes.error; // thrown → not cached; outer catch returns 500
   // No pin for our own listings, even one made before the host got the team badge. If we
@@ -164,7 +181,7 @@ async function buildCatalog() {
   }
   const rows = (svcRes.data || []).filter((row) => !hidden.has(`service:${row.id}`) && !hidden.has(`host:${row.host_id}`));
   const memberships = await liveMemberships([...new Set(rows.map((row) => row.host_id).filter(Boolean))]).catch(() => null);
-  return rows.map((row) => toEntry(row, profLabel, svcLabel, team?.has(row.host_id) ? new Map() : pins, memberships));
+  return rows.map((row) => toEntry(row, profLabel, svcLabel, team?.has(row.host_id) ? new Map() : pins, memberships, facts));
 }
 
 // Live membership tiers per host, for the host cards: the ones their page offers. null when
@@ -247,6 +264,9 @@ const paginate = (ranked, page, limit) => {
   return { total, totalPages, start, items: ranked.slice(start, start + limit) };
 };
 
+// Which ranking guests get. The flag ships OFF and fails closed: any doubt keeps the old one.
+const liveRanker = async () => ((await isFeatureEnabled('explore_ranker_v2')) ? 'v2' : '');
+
 // One response shape for the live and the rate-limited path, so both always
 // honour the same filters.
 function buildResponse(lists, controls) {
@@ -254,7 +274,7 @@ function buildResponse(lists, controls) {
   const answer = resolve(lists, controls, OPEN_TYPES);
   if (!answer) return null; // the one list this answer needs is missing
   const { type, found, counts, controls: used } = answer;
-  const { cards, parsed, applied, match } = found[type];
+  const { cards, parsed, applied, match, corrected } = found[type];
   const { total, totalPages, start, items } = paginate(cards, page, limit);
   return {
     start,
@@ -263,7 +283,7 @@ function buildResponse(lists, controls) {
       items,
       ...(type === 'services' ? { services: items } : {}), // the original name, for existing callers
       // `match` tells the client when results are a fallback (partial / relaxed).
-      meta: { page, limit, total, totalPages, hasMore: page < totalPages, match, counts },
+      meta: { page, limit, total, totalPages, hasMore: page < totalPages, match, counts, corrected },
       // `parsed`: what was understood from the typed words. `applied`: the city and
       // mode actually asked for, typed or chosen, even when results had to relax them.
       // price, category, service and kind include what was read from the words.
@@ -289,8 +309,8 @@ async function listServices(req, res) {
     // Read-through cache (120s, Redis L1, fail-open) of the whole catalog. The
     // query is parsed deterministically ("Mock Interview offline Nagpur" →
     // topic/city/mode) and matched in memory — see lib/exploreSearch.js.
-    const { lists, errors } = await loadLists();
-    const answer = buildResponse(lists, controls);
+    const [{ lists, errors }, ranker] = await Promise.all([loadLists(), liveRanker()]);
+    const answer = buildResponse(lists, { ...controls, ranker });
     if (!answer) throw errors[listOf(controls.type)] || errors.services || new Error('list missing');
     const { body, start } = answer;
 
@@ -325,8 +345,8 @@ async function serveStaleOrEmpty(req, res) {
   try {
     const controls = parseControls(req);
     if (controls.error) return res.status(400).json({ message: controls.error });
-    const lists = await peekLists();
-    const answer = buildResponse(lists, controls);
+    const [lists, ranker] = await Promise.all([peekLists(), liveRanker()]);
+    const answer = buildResponse(lists, { ...controls, ranker });
     if (answer) {
       const { body } = answer;
       if (Object.keys(lists).length === openLists().length) setPublicCache(res, 120);
@@ -353,11 +373,12 @@ async function getSuggestions(req, res) {
   const q = String(req.query.q || '').trim().slice(0, 80);
   if (q.length < 2) return res.json({ suggestions: [] });
   try {
-    const { lists, errors } = await loadLists();
+    const [{ lists, errors }, ranker] = await Promise.all([loadLists(), liveRanker()]);
+    const how = { ranker, everything: everythingIn(lists) };
     const suggestions = [
-      ...suggest(lists.services, q),
-      ...suggestGood(lists.courses, q, 'courses'),
-      ...suggestGood(lists.products, q, 'products'),
+      ...suggest(lists.services, q, how),
+      ...suggestGood(lists.courses, q, 'courses', how),
+      ...suggestGood(lists.products, q, 'products', how),
     ];
     if (!Object.keys(errors).length) setPublicCache(res, 120);
     return res.json({ suggestions });
@@ -451,5 +472,5 @@ module.exports = {
   listServices, serveStaleOrEmpty, getSuggestions, logClick,
   getFeatured, getCategories, getCollections, getSponsored,
   // For the admin search console: the same catalogue guests search, read fresh.
-  buildCatalog, loadLists, bustCatalog, controlRows, loadHidden,
+  buildCatalog, loadLists, bustCatalog, liveRanker, controlRows, loadHidden,
 };
