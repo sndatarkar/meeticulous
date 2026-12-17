@@ -14,6 +14,7 @@
 // entity:{type,name,author,sameAs,dates}, evidence:{reviewCount,avgRating} }.
 
 const { roleFor, serviceSummary } = require('./catalogSeo');
+const { parse } = require('./seoParse');
 const SITE_URL = (process.env.SITE_URL || 'https://meeticulous.com').replace(/\/$/, '');
 
 const clean = (s) => (s == null ? null : String(s).replace(/\s+/g, ' ').trim() || null);
@@ -483,6 +484,30 @@ function serviceContent(payload) {
   };
 }
 
+// Product, course, list and membership pages. `body` is the HTML our page builder serves to
+// search engines (prerenderController.catalogBody), read like any fetched page, so the
+// score can never drift from what is on the page. `m` is the resolver's answer.
+function catalogContent(m, body) {
+  try {
+    const { host = {} } = m.payload || {};
+    const page = parse(`<body>${body}</body>`);
+    const reviews = m.extras?.reviews || [];
+    return {
+      headings: page.headings, images: page.images, wordCount: page.wordCount,
+      bodyText: page.bodyText.slice(0, 4000), faqs: m.faqs || [],
+      links: { internal: [...new Set(page.links.internal)], external: sameAsFrom(host) },
+      entity: {
+        type: m.tab ? 'CollectionPage' : m.kind === 'courses' ? 'Course' : 'Product',
+        name: clean(m.item?.title || m.program?.name || page.h1[0]), author: clean(host.name), sameAs: sameAsFrom(host),
+        dates: { published: m.item?.created_at || null, updated: m.item?.updated_at || m.program?.updated_at || latestUpdate(m.items) || null },
+      },
+      evidence: { reviewCount: reviews.length, avgRating: m.extras?.avgRating || 0 },
+    };
+  } catch {
+    return null; // same fail-soft rule as build()
+  }
+}
+
 // payload is the SAME object the prerender resolver returns (outcome.payload). Fail
 // soft: an unknown type or empty payload returns null so the crawler falls back to
 // meta-only signals rather than throwing mid-crawl.
@@ -497,4 +522,4 @@ function build(pageType, payload) {
   }
 }
 
-module.exports = { build, sameAsFrom, profileFaqs, serviceFaqs, catalogFaqs, catalogSections, updatedLabel, latestUpdate };
+module.exports = { build, catalogContent, sameAsFrom, profileFaqs, serviceFaqs, catalogFaqs, catalogSections, updatedLabel, latestUpdate };
