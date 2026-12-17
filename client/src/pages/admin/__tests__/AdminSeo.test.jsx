@@ -70,6 +70,12 @@ describe('AdminSeo control center', () => {
     expect(screen.getByText(/low CTR/i)).toBeTruthy();
   });
 
+  it.each([['products', 'product,product_list'], ['courses', 'course,course_list'], ['memberships', 'membership']])('%s has its own list', async (view, type) => {
+    renderAt(view);
+    await waitFor(() => expect(api.adminSeoList).toHaveBeenLastCalledWith(expect.objectContaining({ type })));
+    expect(await screen.findByText('Career Coaching')).toBeTruthy();
+  });
+
   it('services list renders a page row and opens the inspector with a "why not 100" breakdown', async () => {
     renderAt('services');
     await waitFor(() => expect(screen.getByText('Career Coaching')).toBeTruthy());
