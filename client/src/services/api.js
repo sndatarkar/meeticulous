@@ -838,6 +838,7 @@ export const logExploreClick = (payload) => {
 // ── Search console (admin) ────────────────────────────────────
 export const adminGetSearchListings = ()       => API.get('/admin/search/listings');
 export const adminGetSearchListing  = (id)     => API.get(`/admin/search/listings/${id}`);
+export const adminGetSearchReport   = (days)   => API.get('/admin/search/report', { params: { days } });
 export const adminTrySearch         = (params) => API.get('/admin/search/try', { params });
 export const adminGetSearchHidden   = ()       => API.get('/admin/search/hidden');
 export const adminHideFromSearch    = (data)   => API.post('/admin/search/hidden', data);

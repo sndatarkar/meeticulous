@@ -350,6 +350,8 @@ const AdminPlans  = lazy(() => import('./pages/admin/AdminPlans'));
 const AdminAddons = lazy(() => import('./pages/admin/AdminAddons'));
 const AdminCategories = lazy(() => import('./pages/admin/AdminCategories'));
 const AdminServiceCategories = lazy(() => import('./pages/admin/AdminServiceCategories'));
+const SearchOverview  = lazy(() => import('./pages/admin/search/SearchOverview'));
+const SearchQueries   = lazy(() => import('./pages/admin/search/SearchQueries'));
 const SearchListings  = lazy(() => import('./pages/admin/search/SearchListings'));
 const SearchListingDetail = lazy(() => import('./pages/admin/search/SearchListingDetail'));
 const SearchTry       = lazy(() => import('./pages/admin/search/SearchTry'));
@@ -973,7 +975,8 @@ function App() {
           <Route path="/admin/referrals" element={<AdminWrapper><AdminReferrals /></AdminWrapper>} />
           <Route path="/admin/invite-links" element={<AdminWrapper><AdminInviteLinks /></AdminWrapper>} />
           <Route path="/admin/professions" element={<AdminWrapper><AdminCategories /></AdminWrapper>} />
-          <Route path="/admin/search" element={<Navigate to="/admin/search/listings" replace />} />
+          <Route path="/admin/search" element={<AdminWrapper><SearchOverview /></AdminWrapper>} />
+          <Route path="/admin/search/queries" element={<AdminWrapper><SearchQueries /></AdminWrapper>} />
           <Route path="/admin/search/listings" element={<AdminWrapper><SearchListings /></AdminWrapper>} />
           <Route path="/admin/search/listings/service/:id" element={<AdminWrapper><SearchListingDetail /></AdminWrapper>} />
           <Route path="/admin/search/try" element={<AdminWrapper><SearchTry /></AdminWrapper>} />
