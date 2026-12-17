@@ -82,7 +82,7 @@ export const PATH_LABELS = {
   settings:'General Settings', payment:'Payment Settings', plans:'Subscription Plans', addons:'Addons',
   providers:'Hosts', active:'Active', suspended:'Suspended', host360:'Host 360°', guest360:'Guest 360°',
   referrals:'Refer & Earn', 'invite-links':'Invite Links',
-  professions:'Professions', search:'Guest Search', listings:'Listings', try:'Try a Search', pins:'Pins', hidden:'Hidden', insights:'Marketing Insights', activation:'Host Activation',
+  professions:'Professions', search:'Guest Search', listings:'Listings', queries:'Searches', try:'Try a Search', pins:'Pins', hidden:'Hidden', insights:'Marketing Insights', activation:'Host Activation',
   kyc:'KYC', approved:'Approved', rejected:'Rejected',
   finance:'Finance', journal:'Journal', ledger:'Ledger', transactions:'Transactions', payouts:'Payouts', earnings:'Host Earnings', refunds:'Refunds',
   gst:'GST', invoices:'Invoices', issues:'Action Center', reconciliation:'Reconciliation', itc:'ITC', returns:'Returns', exports:'CA Exports',
@@ -140,6 +140,8 @@ export const NAV = [
     { label:'Service Categories', icon:'layers',    to:'/admin/services/categories', perm:'services.view' },
     { label:'Professions',        icon:'layers',    to:'/admin/professions', perm:'settings.manage' },
     { key:'search-console-mod', label:'Guest Search', icon:'search', children:[
+      { label:'Overview',         to:'/admin/search', exact:true, perm:'search.view' },
+      { label:'Searches',         to:'/admin/search/queries', perm:'search.view' },
       { label:'Listings',         to:'/admin/search/listings', perm:'search.view' },
       { label:'Try a Search',     to:'/admin/search/try', perm:'search.view' },
       { label:'Pins',             to:'/admin/search/pins', perm:'search.view' },

@@ -344,6 +344,8 @@ const searchAdmin = require('../controllers/searchAdminController');
 router.get('/search/listings',     requireAdmin('search.view'),   searchAdmin.listListings);
 router.get('/search/listings/:id', requireAdmin('search.view'),   searchAdmin.getListing);
 router.get('/search/try',          requireAdmin('search.view'),   searchAdmin.trySearch);
+const { getReport } = require('../controllers/searchViewController');
+router.get('/search/report',       requireAdmin('search.view'),   getReport);
 router.get('/search/hidden',       requireAdmin('search.view'),   searchAdmin.listHidden);
 router.post('/search/hidden',      requireAdmin('search.manage'), searchAdmin.hide);
 router.delete('/search/hidden/:id', requireAdmin('search.manage'), searchAdmin.unhide);
