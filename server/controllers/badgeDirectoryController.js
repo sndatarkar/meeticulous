@@ -48,7 +48,7 @@ const pageBody = ({ badge, holders, related }) => [
   holders.length
     ? `<section><h2>Everyone who has it</h2><p>In the order they earned it.</p><ol>${holders.map((h) => `<li>${link(`/${h.username}`, h.name)}: ${[h.profession, h.city, `earned ${h.earned_on}`].filter(Boolean).map(esc).join(', ')}</li>`).join('')}</ol></section>`
     : '<section><h2>All three places are open</h2><p>The first three hosts to earn this badge take them.</p></section>',
-  `<section><h2>How to earn it</h2><ol>${badge.steps.map((s) => `<li>${esc(s)}</li>`).join('')}</ol></section>`,
+  `<section><h2>${badge.manual ? 'How it’s given' : 'How to earn it'}</h2><ol>${badge.steps.map((s) => `<li>${esc(s)}</li>`).join('')}</ol></section>`,
   `<section><h2>What it tells a guest</h2><p>${esc(badge.why)}</p></section>`,
   `<section><h2>Questions</h2>${badge.faqs.map((f) => `<h3>${esc(f.q)}</h3><p>${esc(f.a)}</p>`).join('')}</section>`,
   `<section><h2>More badges</h2>${badgeList(related)}</section>`,
