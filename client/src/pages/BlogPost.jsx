@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { Link2, Search } from 'lucide-react';
 import { AUTHOR, blogAuthor } from '../data/blogPosts';
+import { isRetiredPath } from '../data/retiredPosts';
 import { getBlogBySlug } from '../services/api';
 import { isNotFoundError } from '../utils/fetchError';
 import ErrorPage from './ErrorPage';
@@ -107,6 +108,7 @@ export const rich = (text, accent) => {
     const st = linkStyle(accent);
     out.push(
       bold !== undefined ? <strong key={k++}>{rich(bold, accent)}</strong>
+      : isRetiredPath(href) ? label // the post it pointed at is gone: keep the words, drop the link
       : href.startsWith('/')
         ? <Link key={k++} to={href} style={st} className="blog-link">{label}</Link>
         : <a key={k++} href={href} target="_blank" rel="noopener noreferrer" style={st} className="blog-link">{label}</a>,
