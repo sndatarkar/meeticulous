@@ -19,6 +19,7 @@ import { ICON_LINKEDIN, ICON_X, linkedinShare, xShare } from '../components/blog
 import { EeStroke } from '../components/loaders/MeeticulousLoader';
 import { prerendered } from '../services/prerenderData';
 import { DEFAULT_THEME_COLOR } from '../utils/themeUtils';
+import { blogImageProps } from '../utils/blogImage';
 import '../components/blog/blogPost.css';
 
 // /blog/:slug — the post page (approved design, 2026-12-14). A centred maroon hero
@@ -69,7 +70,11 @@ const HeroImage = ({ post }) => {
     <div className="bp-hero px-5 sm:px-6">
       <div className={`bp-hero__card ${peek ? 'is-peek' : ''}`}>
         {post.image
-          ? <div><img src={post.image} alt={post.title} fetchPriority="high" className="h-auto w-full" /></div>
+          ? <div>
+              {/* Blog art is 3:2; width/height hold its space until it loads. */}
+              <img {...blogImageProps(post.image, '(min-width: 896px) 832px, calc(100vw - 56px)')}
+                alt={post.title} width="1600" height="1067" fetchPriority="high" className="h-auto w-full" />
+            </div>
           : (
             <div className="grid place-items-center bg-blush px-8 py-10 sm:py-12">
               <img src={heroIllo(post.slug)} alt="" width="320" height="320" className="h-auto w-full max-w-[200px] sm:max-w-[280px]" />

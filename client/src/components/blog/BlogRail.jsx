@@ -56,7 +56,7 @@ const Solid = ({ d, size }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d={d} /></svg>
 );
 const AUTHOR_LINKS = [
-  { label: 'Meeticulous profile', href: FOUNDER.path, icon: <img src="/brand/ds/02-ee/mt-ee-maroon.svg" alt="" className="h-[11.5px] w-auto" /> },
+  { label: 'Meeticulous profile', href: FOUNDER.path, icon: <img src="/brand/ds/02-ee/mt-ee-maroon.svg" alt="" width="18" height="11.5" className="h-[11.5px] w-auto" /> },
   { label: 'LinkedIn', href: profile('linkedin.com'), icon: <Solid d={ICON_LINKEDIN} size={15} /> },
   { label: 'X', href: profile('x.com'), icon: <Solid d={ICON_X} size={14} /> },
   { label: 'Website', href: profile('shubhamdatarkar.com'), icon: <Globe size={16} aria-hidden="true" /> },
@@ -65,7 +65,7 @@ const AUTHOR_LINKS = [
 // Founder-written posts only: nobody else has a portrait or bio on file.
 export const AuthorCard = () => (
   <section aria-label="About the author" className="my-8 grid gap-5 rounded-xl border border-neutral-200 bg-white px-5 py-4 sm:grid-cols-[120px_1fr]">
-    <img src="/blog/author-shubham.webp" alt="Shubham N Datarkar" width="120" height="120" loading="lazy"
+    <img src="/blog/author-shubham-240.webp" alt="Shubham N Datarkar" width="120" height="120" loading="lazy"
       className="mt-0.5 h-[120px] w-[120px] rounded-md object-cover" />
     <div>
       <p className="flex flex-wrap items-baseline gap-1.5">
@@ -99,7 +99,7 @@ export const BlogInlineAd = () => (
       <span className="mt-2 text-[15px] leading-snug text-blush">One link for your bookings, payments and reminders. Free to start.</span>
       <span className="bp-inad__cta">Get your booking link <ArrowRight size={18} aria-hidden="true" /></span>
     </span>
-    <img src="/about/mascot-pal.png" alt="" width="400" height="400" loading="lazy" className="bp-inad__pal" />
+    <img src="/blog/mascot-pal.webp" alt="" width="368" height="368" loading="lazy" className="bp-inad__pal" />
   </Link>
 );
 
@@ -120,7 +120,7 @@ export const BlogAd = () => {
   return (
     <aside className="bp-rail overflow-hidden rounded-xl bg-maroon text-white" aria-label="Start with Meeticulous">
       <div className="flex items-center gap-3 bg-blush px-4 py-3.5 text-ink">
-        <img src="/about/mascot-pal.png" alt="" width="46" height="46" loading="lazy" className="h-[46px] w-[46px] shrink-0" />
+        <img src="/blog/mascot-pal.webp" alt="" width="46" height="46" loading="lazy" className="h-[46px] w-[46px] shrink-0" />
         <figure>
           <blockquote className="text-[13px] font-medium leading-snug">“{PROOF.quote}”</blockquote>
           <figcaption className="mt-1 text-xs text-muted">{PROOF.name}, {PROOF.role}</figcaption>
