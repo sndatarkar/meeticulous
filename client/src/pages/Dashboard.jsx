@@ -14,6 +14,7 @@ import ConversionFunnel from '../components/dashboard/ConversionFunnel';
 import { useRegisterRefresh } from '../components/dashboard/ui/refreshContext';
 import { isPreviewEnabled, getPreviewBookings, getPreviewPayoutBalance } from '../utils/previewData';
 import toast from 'react-hot-toast';
+import firstNameOf from '../utils/firstName';
 
 /* ==========================================================================
  * Overview — reference layout.
@@ -399,7 +400,7 @@ const WeeklyCalendar = ({ bookings = [], status = 'ready', onRetry, onOpenBookin
                         className={cn('block w-full truncate rounded px-1 py-0.5 text-left text-[8px] font-semibold text-ink', (STATUS[b.styleKey] || STATUS.purple).card)}
                         title={`${b.name} · ${b.time}`}
                       >
-                        {b.name.split(' ')[0]}
+                        {firstNameOf(b.name)}
                       </button>
                     ))}
                   </div>
@@ -533,7 +534,7 @@ const Dashboard = () => {
   if (!isHost) return <Navigate to="/user" replace />;
 
   const displayName = user?.name || 'Mohini Daf';
-  const firstName = displayName.trim().split(/\s+/)[0] || 'Mohini';
+  const firstName = firstNameOf(displayName, 'Mohini');
 
   // A count is a real figure only once bookings have loaded; otherwise '—' so an
   // unavailable backend is never shown as a genuine 0.

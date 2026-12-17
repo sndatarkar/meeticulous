@@ -15,6 +15,7 @@
  *   • Email carries a ~200-char preview only, never the whole thread.
  */
 
+const firstNameOf = require('../utils/firstName');
 const { supabaseAdmin } = require('../config/supabase');
 const { broadcastTopic } = require('../utils/realtimeBroadcast');
 const { notifChannelTopic } = require('../utils/notifChannel');
@@ -66,7 +67,7 @@ async function fanOut({ thread, event, dedupeKey, title, body, emailData }) {
         emailUser: { name: profile.name, email: profile.email },
         recipientUserId: thread.user_id,
         emailData: {
-          first_name: (profile.name || '').split(' ')[0] || 'there',
+          first_name: firstNameOf(profile.name, 'there'),
           reference: thread.reference,
           chat_url: `${base}${link}`,
           ...emailData,

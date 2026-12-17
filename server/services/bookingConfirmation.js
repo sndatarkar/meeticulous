@@ -20,6 +20,7 @@
  * additionally self-guards on an already-present meeting_link.
  */
 
+const firstNameOf = require('../utils/firstName');
 const { supabaseAdmin } = require('../config/supabase');
 const NotificationEngine = require('./notificationEngine');
 const { createCalendarEvent } = require('../config/google');
@@ -214,7 +215,7 @@ async function sendBookingConfirmation({ bookingId, invoiceRef = null }) {
       data: {
         email: host.email, phone: host.phone, name: host.name,
         emailUser: { name: host.name, email: host.email, username: host.username },
-        emailData: { ...emailData, first_name: (host.name || '').split(' ')[0] || 'there' },
+        emailData: { ...emailData, first_name: firstNameOf(host.name, 'there') },
         recipientUserId: booking.host_id, bookingId: booking.id,
       },
     });

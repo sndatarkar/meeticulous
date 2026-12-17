@@ -15,6 +15,7 @@ import { useFeature } from '../../context/FeatureContext';
 import ThumbnailCropper from '../../components/common/ThumbnailCropper';
 import { FormField, Input, Textarea, ConfirmSheet, cn } from '../../components/dashboard/ui';
 import { EditorPage, EditorSection, KeptError, KeptSkeleton, IconAction, quietBtn } from './KeptKit';
+import useFormDraft from '../../hooks/useFormDraft';
 import SellerKycNotice from '../../components/dashboard/SellerKycNotice';
 
 export const MAX_TIERS = 3;
@@ -55,6 +56,7 @@ export default function TierEditor() {
   const back = '/dashboard/memberships';
 
   const [form, setForm] = useState(null);
+  const [base, setBase] = useState(null); // the form as it opened
   const [slots, setSlots] = useState({ paid: false, free: false });
   const [status, setStatus] = useState('loading'); // loading | ready | missing | full | noProgram | error
   const [saving, setSaving] = useState(false);
@@ -70,16 +72,22 @@ export default function TierEditor() {
         if (isEdit) {
           const hit = tiers.find((t) => String(t.id) === String(id));
           if (!hit) { setStatus('missing'); return; }
-          setForm(fromTier(hit)); setStatus('ready'); return;
+          setForm(fromTier(hit)); setBase(fromTier(hit)); setStatus('ready'); return;
         }
         const s = tierSlots(tiers);
         setSlots(s);
         if (!s.paid && !s.free) { setStatus('full'); return; }
-        setForm(emptyForm(s.paid ? 'paid' : 'free')); setStatus('ready');
+        const empty = emptyForm(s.paid ? 'paid' : 'free');
+        setForm(empty); setBase(empty); setStatus('ready');
       })
       .catch(() => setStatus('error'));
   };
   useEffect(() => { if (on) load(); }, [on, id]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const draft = useFormDraft({
+    name: `tier:${isEdit ? `edit:${id}` : 'new'}`, base, value: form, restore: setForm, ready: status === 'ready',
+  });
+  const cancel = () => { draft.clear(); navigate(back); };
 
   if (!on || status === 'noProgram' || status === 'full') return <Navigate to={back} replace />;
 
@@ -110,6 +118,7 @@ export default function TierEditor() {
       if (isEdit) await updateMembershipTier(id, payload);
       else await addMembershipTier({ ...payload, type: form.type });
       toast.success(isEdit ? 'Tier saved' : 'Tier added. Turn it on when you are ready.');
+      draft.clear();
       navigate(back);
     } catch (err) {
       toast.error(err?.response?.data?.message || 'Could not save tier');
@@ -119,7 +128,7 @@ export default function TierEditor() {
   };
 
   const doDelete = async () => {
-    try { await deleteMembershipTier(id); toast.success('Tier deleted'); navigate(back); }
+    try { await deleteMembershipTier(id); draft.clear(); toast.success('Tier deleted'); navigate(back); }
     catch (err) { toast.error(err?.response?.data?.message || 'Could not delete'); }
   };
 
@@ -128,7 +137,7 @@ export default function TierEditor() {
       title={isEdit ? (form?.name.trim() || 'Edit tier') : 'New tier'}
       sub={isEdit ? 'Members see changes as soon as you save.' : 'Members pick a tier when they join. Up to 2 paid tiers, plus 1 free.'}
       formId="tier-form" saving={saving} saveLabel={isEdit ? 'Save changes' : 'Add tier'}
-      onCancel={() => navigate(back)} onDelete={isEdit && status === 'ready' ? () => setConfirmDelete(true) : undefined}
+      draft={draft} onCancel={cancel} onDelete={isEdit && status === 'ready' ? () => setConfirmDelete(true) : undefined}
       deleteLabel="Delete tier">
       {body}
     </EditorPage>

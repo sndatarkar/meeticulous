@@ -17,6 +17,7 @@ import { PASS_FAMILIES, passKey } from '../../utils/passStyles';
 // all 12 every 10s. Never active in a production build.
 const DEV_KEYS = PASS_FAMILIES.flatMap((f) => f.colourways.map((c) => passKey(f.id, c)));
 import { passView } from '../../utils/memberPass';
+import firstNameOf from '../../utils/firstName';
 
 const fmtDate = (iso) =>
   iso ? new Date(iso).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : null;
@@ -155,7 +156,7 @@ export default function MembershipDetail({ host, data, tier, tierSlug, services 
                     })}
                   </ul>
                 ) : (
-                  <p className="mp2-empty">New drops land here as {host.name.split(' ')[0]} posts them.</p>
+                  <p className="mp2-empty">New drops land here as {firstNameOf(host.name)} posts them.</p>
                 )}
               </div>
 
@@ -173,7 +174,7 @@ export default function MembershipDetail({ host, data, tier, tierSlug, services 
           {live.length > 0 && (
             <section className="mp2-sec" aria-labelledby="mp2-live">
               <div className="mp2-head">
-                <h2 id="mp2-live" className="mp2-h">Live with {host.name.split(' ')[0]}</h2>
+                <h2 id="mp2-live" className="mp2-h">Live with {firstNameOf(host.name)}</h2>
                 <p className="mp2-sub">Book a one-to-one session when you need it.</p>
               </div>
               <div className="mp-slots mp2-slots">

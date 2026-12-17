@@ -1,6 +1,7 @@
 import { Zap } from "lucide-react";
 import { Avatar } from "./LpKit";
 import { PROFILES } from "./lpData";
+import firstNameOf from '../../utils/firstName';
 
 const NOTES = [
   { t: "New booking", v: "₹1,200", c: "var(--c-emerald)" },
@@ -37,7 +38,7 @@ export default function LpFlash() {
               <Avatar src={me.img} name={me.name} className="h-12 w-12 rounded-[16px]" />
               <div className="min-w-0">
                 <div className="truncate font-heading text-sm font-bold text-ink">{me.name}</div>
-                <div className="truncate text-xs text-neutral-500">meeticulous.com/{me.name.split(" ")[0].toLowerCase()}</div>
+                <div className="truncate text-xs text-neutral-500">meeticulous.com/{firstNameOf(me.name).toLowerCase()}</div>
               </div>
             </div>
             <div className="flex flex-col gap-1.5">

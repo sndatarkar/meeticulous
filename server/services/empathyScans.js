@@ -25,6 +25,7 @@
  * event is an invitation — sending it again every 3 bad reviews would
  * stop reading as private.
  */
+const firstNameOf = require('../utils/firstName');
 const { supabaseAdmin } = require('../config/supabase');
 const { isFeatureEnabled } = require('./featureFlags');
 const notificationEngine = require('./notificationEngine');
@@ -38,7 +39,7 @@ function withinQuietHours(now = new Date()) {
   return istHour >= 9 && istHour < 20;
 }
 
-const firstName = (full) => (full || '').trim().split(/\s+/)[0] || 'there';
+const firstName = (full) => firstNameOf(full, 'there');
 
 async function alreadySent(event, email) {
   if (!email) return true;

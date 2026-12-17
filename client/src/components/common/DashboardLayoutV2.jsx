@@ -44,6 +44,7 @@ import useDashboardChrome from '../../hooks/useDashboardChrome';
 import PullToRefresh from '../dashboard/ui/PullToRefresh';
 import { RefreshProvider } from '../dashboard/ui/refreshContext';
 import '../dashboard/ui/tokens.css';
+import firstNameOf from '../../utils/firstName';
 
 const RAIL = 232;      // expanded (Kept: 13.5px rows, compact enough for 768px-tall screens)
 const RAIL_MIN = 64;   // icon only
@@ -279,7 +280,7 @@ const TopbarV2 = ({ user, plan, planStyle, initial, logout, onHome, home = '/das
         <span className="font-sans text-[12.5px] font-medium leading-tight tracking-normal text-muted lg:font-display lg:text-[24px] lg:font-extrabold lg:tracking-[-0.03em] lg:text-maroon">
           {greetingFor()}{user?.name ? ',' : ''}
         </span>
-        {user?.name && <span className="truncate text-[19px] leading-tight lg:text-[24px]">{user.name.trim().split(/\s+/)[0]}</span>}
+        {user?.name && <span className="truncate text-[19px] leading-tight lg:text-[24px]">{firstNameOf(user.name)}</span>}
       </h1>
     )}
     <div className="ml-auto flex shrink-0 items-center gap-2">

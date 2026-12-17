@@ -113,24 +113,22 @@ export default function SettingsShell({ pane, root = false, bare = false, title,
     </div>
   );
 
-  if (desktop) {
-    return (
-      <div className="grid grid-cols-[minmax(260px,300px)_minmax(0,1fr)] items-start gap-6">
+  // One tree at both sizes: two separate returns remounted the pane when the window
+  // crossed the breakpoint, and whatever was half-typed in it was gone.
+  // Phone sub-screen: pushed in from the right (a short, brand-eased slide). Under
+  // reduced motion, and on desktop, it simply appears.
+  return (
+    <div className={desktop ? 'grid grid-cols-[minmax(260px,300px)_minmax(0,1fr)] items-start gap-6' : undefined}>
+      {desktop && (
         <div className="sticky top-[72px] flex flex-col gap-3">
           <p className="mb-0 px-1 font-display text-[20px] font-extrabold tracking-[-0.03em] text-maroon">Settings</p>
           <SettingsList compact active={pane} />
         </div>
-        <div className="min-w-0 max-w-[760px]">{body}</div>
-      </div>
-    );
-  }
-
-  // Phone sub-screen: pushed in from the right (a short, brand-eased slide). Under
-  // reduced motion it simply appears.
-  return (
-    <motion.div initial={reduce ? false : { x: 28, opacity: 0.6 }} animate={{ x: 0, opacity: 1 }}
-      transition={{ duration: 0.22, ease: EASE }}>
-      {body}
-    </motion.div>
+      )}
+      <motion.div className="min-w-0 lg:max-w-[760px]" initial={reduce || desktop ? false : { x: 28, opacity: 0.6 }} animate={{ x: 0, opacity: 1 }}
+        transition={{ duration: 0.22, ease: EASE }}>
+        {body}
+      </motion.div>
+    </div>
   );
 }

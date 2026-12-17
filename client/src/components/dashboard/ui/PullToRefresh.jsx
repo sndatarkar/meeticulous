@@ -5,7 +5,7 @@ import { useRefreshRunner } from './refreshContext';
 import { cn } from './cn';
 
 /* Native-style pull-to-refresh for the mobile dashboard/guest shells. Touch only
- * (< lg); on desktop it renders children untouched. The pull translates the page
+ * (< lg). The pull translates the page
  * content down and reveals a spinner; releasing past the threshold runs the
  * page's registered refetch (or a soft reload as a fallback).
  *
@@ -20,6 +20,7 @@ const DAMP = 0.5;       // rubber-band: content moves half the finger distance
 export function PullToRefresh({ onRefresh, scrollerRef, children }) {
   const runner = useRefreshRunner();
   const isMobile = useIsMobile('(max-width: 1023px)');
+  const pageRef = useRef(null);
   const [pull, setPull] = useState(0);
   const [refreshing, setRefreshing] = useState(false);
   const startY = useRef(null);
@@ -35,6 +36,13 @@ export function PullToRefresh({ onRefresh, scrollerRef, children }) {
 
     const onStart = (e) => {
       if (refreshingRef.current) return;
+      // A drag inside an open sheet is that sheet's (swipe to close), not a pull on
+      // the page behind it. And a page with a form on it has nothing to refetch: the
+      // fallback is a reload, which would throw away what was typed.
+      if (e.target.closest?.('[aria-modal="true"]') || (!onRefresh && runner && !runner.canRefresh(pageRef.current))) {
+        startY.current = null;
+        return;
+      }
       startY.current = scrollTop() <= 0 ? e.touches[0].clientY : null;
     };
     const onMove = (e) => {
@@ -76,14 +84,15 @@ export function PullToRefresh({ onRefresh, scrollerRef, children }) {
     };
   }, [isMobile, scrollerRef, onRefresh, runner]);
 
-  if (!isMobile) return children;
-
   const settling = startY.current == null; // animate back when not actively dragging
   const ready = pull >= THRESHOLD;
 
+  // One tree at every width: returning bare `children` on desktop made React throw the
+  // whole page away (and every half-filled form on it) when the window crossed 1024px.
+  // `contents` keeps these wrappers out of the desktop layout.
   return (
-    <div className="relative">
-      <div
+    <div className={isMobile ? 'relative' : 'contents'}>
+      {isMobile && <div
         className="pointer-events-none absolute inset-x-0 top-0 flex justify-center"
         style={{ transform: `translateY(${pull - 40}px)`, opacity: Math.min(pull / THRESHOLD, 1), transition: settling ? 'opacity .2s' : 'none' }}
         aria-hidden={!refreshing}
@@ -95,8 +104,11 @@ export function PullToRefresh({ onRefresh, scrollerRef, children }) {
             <ArrowDown className={cn('h-5 w-5 transition-transform', ready && 'rotate-180')} strokeWidth={2.2} />
           )}
         </span>
-      </div>
-      <div style={{ transform: `translateY(${pull}px)`, transition: settling ? 'transform .2s' : 'none' }}>
+      </div>}
+      {/* No transform at rest: even translateY(0) pins a page's position:fixed children
+          (a dialog, say) to this box instead of the screen. */}
+      <div ref={pageRef} className={isMobile ? undefined : 'contents'}
+        style={isMobile ? { transform: pull ? `translateY(${pull}px)` : undefined, transition: settling ? 'transform .2s' : 'none' } : undefined}>
         {children}
       </div>
     </div>

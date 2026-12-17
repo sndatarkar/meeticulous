@@ -11,6 +11,7 @@
  * host per 2-day window) so an hourly cron doesn't spam. No migration. Never throws.
  */
 
+const firstNameOf = require('../utils/firstName');
 const { supabaseAdmin } = require('../config/supabase');
 const NotificationEngine = require('./notificationEngine');
 const { isFreeSlug, getPlan } = require('./planService');
@@ -90,7 +91,7 @@ async function fanOut(rows, now) {
         email: p.email, name: p.name,
         emailUser: { name: p.name, email: p.email },
         emailData: {
-          first_name: (p.name || '').split(' ')[0] || 'there',
+          first_name: firstNameOf(p.name, 'there'),
           plan_name: await planLabel(p.plan),
           days_left: daysLeft,
           expiry_date: expiry.toLocaleDateString('en-IN', { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short', year: 'numeric' }),

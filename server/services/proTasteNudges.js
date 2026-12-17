@@ -20,6 +20,7 @@
  * row has an approved campaign + whatsapp_enabled (seeded OFF). Never throws.
  */
 
+const firstNameOf = require('../utils/firstName');
 const { supabaseAdmin } = require('../config/supabase');
 const NotificationEngine = require('./notificationEngine');
 const planService = require('./planService');
@@ -109,7 +110,7 @@ async function processProTasteNudges({ now = Date.now() } = {}) {
         if (bellErr) { out.skipped++; continue; }
 
         if (event && host.email) {
-          const firstName = (host.name || '').split(' ')[0] || 'there';
+          const firstName = firstNameOf(host.name, 'there');
           const link = key === 'started' ? `${BASE()}/dashboard/bookings` : `${BASE()}/dashboard/upgrade?src=taste_${key}`;
           const reminded = key === 'ending' ? await remindedCount(host.id, firstAt) : 0;
           const spotsLine = spotsLeft != null ? `${spotsLeft} of 100 founding spots left.` : '';
