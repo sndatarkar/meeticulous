@@ -1,0 +1,13 @@
+/* /blog list page (approved pitch, 2026-12-17). Tokens only. */
+.bl-hero{position:relative;overflow:hidden;background:var(--mt-maroon);padding:56px 0 136px}
+.bl-hero h1{font-size:clamp(44px,6.4vw,76px);line-height:.98;letter-spacing:-.04em}
+/* The page's one ee thread. It sits beside the headline, so it needs a wide screen. */
+.bl-thread{display:none;position:absolute;right:-150px;top:96px;width:690px;height:auto}
+@media (min-width:1200px){.bl-thread{display:block}}
+.bl-card{transition:transform var(--dur-base) var(--ease-out),box-shadow var(--dur-base) var(--ease-out)}
+.bl-tint{transition:background-color var(--dur-fast) ease}
+.bl-press:active{transform:translateY(1px)}
+@media (hover:hover) and (pointer:fine){.bl-card:hover{transform:translateY(-2px);box-shadow:var(--shadow-md)}}
+@media (prefers-reduced-motion:reduce){.bl-card:hover{transform:none}}
+/* Chrome draws its own blue clear cross; "Show everything" already clears the search. */
+.bl-hero input::-webkit-search-cancel-button{display:none}

@@ -7,15 +7,16 @@ const ICONS = { search: Search, host: User, service: Briefcase, course: Graduati
 
 export default function QueryField({ search, label, labelHidden, placeholder, inputRef, inputClass = '', listClass = '', onOpen, children }) {
   const id = useId();
-  const { draft, setDraft, submit, message, items, suggest, clear, openSuggestion } = search;
+  const { draft, setDraft, submit, message, items, suggest, clear, openSuggestion, ideas = [], openIdea } = search;
   const [listOpen, setListOpen] = useState(false);
   const [active, setActive] = useState(-1);
   const words = draft.trim();
-  const showList = listOpen && words.length >= 2;
-  const rows = showList ? [{ type: 'search', title: `Search “${words}”` }, ...items] : [];
+  const showList = listOpen && (words.length >= 2 || (!words && ideas.length > 0));
+  // An empty box may offer ideas; with words in it, the search itself and what matches.
+  const rows = !showList ? [] : words ? [{ type: 'search', title: `Search “${words}”` }, ...items] : ideas.map(title => ({ type: 'idea', title }));
 
   const closeList = () => { setListOpen(false); setActive(-1); clear(); };
-  const choose = row => { closeList(); if (row.type === 'search') submit(); else openSuggestion(row.url); };
+  const choose = row => { closeList(); if (row.type === 'search') submit(); else if (row.type === 'idea') openIdea(row.title); else openSuggestion(row.url); };
   // A search from the button beside the box, or a filter, ends the suggestions too.
   useEffect(() => { setListOpen(false); setActive(-1); }, [search.settled]);
 
@@ -43,7 +44,8 @@ export default function QueryField({ search, label, labelHidden, placeholder, in
             aria-activedescendant={active > -1 ? `${id}-option-${active}` : undefined}
             aria-describedby={message ? `${id}-message` : undefined}
             value={draft} placeholder={placeholder} className={`xs-input ${inputClass}`}
-            onFocus={onOpen}
+            onFocus={() => { onOpen?.(); if (!words && ideas.length) setListOpen(true); }}
+            onClick={() => { if (!words && ideas.length) setListOpen(true); }}
             onChange={event => { setDraft(event.target.value); setActive(-1); setListOpen(true); suggest(event.target.value); }}
             onKeyDown={onKeyDown}
             onBlur={() => { setListOpen(false); setActive(-1); }} />
@@ -62,7 +64,7 @@ export default function QueryField({ search, label, labelHidden, placeholder, in
           {rows.map((row, index) => {
             const Icon = ICONS[row.type] || Search;
             return (
-              <li key={row.url || 'search'} id={`${id}-option-${index}`} role="option" aria-selected={index === active}
+              <li key={row.url || row.title} id={`${id}-option-${index}`} role="option" aria-selected={index === active}
                 data-active={index === active || undefined} className="xs-suggest__item"
                 onPointerDown={event => event.preventDefault()}
                 onClick={() => choose(row)}

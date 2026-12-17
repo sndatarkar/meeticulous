@@ -101,8 +101,8 @@ const TOOLS = [
   { name: 'Google Calendar', icon: 'google-calendar' },
   { name: 'WhatsApp', logo: '/images/logos/whatsapp.svg' },
   { name: 'Razorpay', logo: razorpayLogo },
-  { name: 'PhonePe', logo: '/images/logos/phonepe.svg' },
-  { name: 'Gmail', logo: '/images/logos/gmail.svg' },
+  { name: 'PhonePe (UPI)', logo: '/images/logos/phonepe.svg' },
+  { name: 'Email', logo: '/images/logos/email.svg' },
   { name: 'Client Records', logo: '/favicon.svg' },
 ];
 
