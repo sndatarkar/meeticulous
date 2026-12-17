@@ -299,9 +299,9 @@ const MenuLinks = ({ items, user, onNavigate }) =>
 
 // ── Badge pill ────────────────────────────────────────────────────────────────
 
-const BadgePill = ({ count }) =>
+const BadgePill = ({ count, place = '-top-1.5 -right-2' }) =>
   count > 0 ? (
-    <span className="absolute -top-1.5 -right-2 min-w-[15px] h-[15px] px-0.5 rounded-full bg-primary text-white text-[9px] font-bold flex items-center justify-center leading-none pointer-events-none">
+    <span className={`absolute ${place} min-w-[15px] h-[15px] px-0.5 rounded-full bg-primary text-white text-[9px] font-bold flex items-center justify-center leading-none pointer-events-none`}>
       {count > 99 ? '99+' : count}
     </span>
   ) : null;
@@ -796,7 +796,7 @@ const Navbar = ({ compact = false }) => {
                 {/* Notifications bell */}
                 {/* Phone: not `relative`, so the panel anchors to the full-width nav, not the
                     bell (which sits mid-bar and pushed the panel off the left edge). */}
-                <div ref={notifRef} className="sm:relative">
+                <div ref={notifRef} className="shrink-0 sm:relative">
                   <button
                     onClick={() => { setNotifOpen(o => !o); setDropdownOpen(false); setMenuOpen(false); }}
                     className="relative p-2.5 rounded-full text-gray-500 hover:text-primary hover:bg-primary/5 transition-colors duration-150 outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"
@@ -805,7 +805,8 @@ const Navbar = ({ compact = false }) => {
                     aria-haspopup="dialog"
                   >
                     <Bell size={19} strokeWidth={1.7} />
-                    <BadgePill count={badges.notifications} />
+                    {/* On the bell, not on the padded button's corner, where it floated off it. */}
+                    <BadgePill count={badges.notifications} place="right-1 top-1" />
                   </button>
 
                   {/* Notifications panel */}

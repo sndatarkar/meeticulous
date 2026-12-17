@@ -67,8 +67,8 @@ export const SwitchRow = ({ checked, onChange, label, detail }) => (
 );
 
 /* Pinned save. Portaled to <body> so it sits OUTSIDE PullToRefresh (whose
- * transform would trap position:fixed) and floats above KeptTabBar's raised Grow
- * button on phones (77px bar + 28px rise + a gap). Desktop: bottom of the window. */
+ * transform would trap position:fixed) and floats just above the tab bar on phones,
+ * or above the keyboard while it is up (--dock-bottom). Desktop: bottom of the window. */
 export const SaveBar = ({ show, saving, onSave, onDiscard }) => {
   const reduce = useReducedMotion();
   return createPortal(
@@ -77,7 +77,7 @@ export const SaveBar = ({ show, saving, onSave, onDiscard }) => {
         <motion.div key="save" role="region" aria-label="Unsaved changes"
           initial={reduce ? { opacity: 0 } : { opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }}
           exit={reduce ? { opacity: 0 } : { opacity: 0, y: 16 }} transition={{ duration: 0.2, ease: EASE }}
-          className="dash fixed inset-x-3 bottom-[calc(116px+env(safe-area-inset-bottom,0px))] z-[60] mx-auto flex max-w-[560px] items-center gap-2 rounded-[20px] bg-white p-2.5 pl-4 shadow-[var(--shadow-lg)] lg:bottom-6 lg:left-[calc(232px+2rem)] lg:right-8 lg:mx-0 lg:max-w-[760px]">
+          className="dash fixed inset-x-3 bottom-[calc(var(--dock-bottom)+12px)] z-[60] mx-auto flex max-w-[560px] items-center gap-2 rounded-[20px] bg-white p-2.5 pl-4 shadow-[var(--shadow-lg)] lg:bottom-6 lg:left-[calc(232px+2rem)] lg:right-8 lg:mx-0 lg:max-w-[760px]">
           <p className="mb-0 min-w-0 flex-1 truncate text-[14px] font-semibold text-ink">Unsaved changes</p>
           <Button type="button" variant="ghost" size="sm" onClick={onDiscard} disabled={saving}>Discard</Button>
           <Button type="button" size="sm" onClick={onSave} disabled={saving}>{saving ? 'Saving…' : 'Save'}</Button>
@@ -91,7 +91,10 @@ export const SaveBar = ({ show, saving, onSave, onDiscard }) => {
 export default function AccountPane({ root = false }) {
   const { user, updateUser } = useAuth();
   const desktop = useIsDesktop();
-  const base = useMemo(() => pick(user), [user]);
+  // Keyed on the values, not on `user`: a background token refresh hands us a new user
+  // object with the same details, and the reset below used to wipe unsaved edits.
+  const saved = JSON.stringify(pick(user));
+  const base = useMemo(() => JSON.parse(saved), [saved]);
   const [form, setForm] = useState(base);
   const [saving, setSaving] = useState(false);
   useEffect(() => setForm(base), [base]);

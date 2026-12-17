@@ -55,6 +55,7 @@ import PageGuides from '../../components/common/PageGuides';
 import PageByline from '../../components/common/PageByline';
 import ForFaqIntro from '../../components/common/ForFaqIntro';
 import { pickTestimonials } from '../../data/testimonials';
+import firstNameOf from '../../utils/firstName';
 
 const WHATSAPP_LOGO = '/for/astrologers/whatsapp.svg'; // green WhatsApp mark (public asset)
 
@@ -296,7 +297,7 @@ function TestimonialPicker() {
                   {p.name.charAt(0)}
                 </span>
               )}
-              <span className={`text-[11px] font-semibold leading-tight ${on ? 'text-[color:var(--ca-primary)]' : 'text-slate-500'}`}>{p.name.split(' ')[0]}</span>
+              <span className={`text-[11px] font-semibold leading-tight ${on ? 'text-[color:var(--ca-primary)]' : 'text-slate-500'}`}>{firstNameOf(p.name)}</span>
             </button>
           );
         })}

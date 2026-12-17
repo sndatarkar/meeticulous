@@ -22,6 +22,7 @@ import { useMessageChime } from '../../hooks/useMessageChime';
 import { REASON_GROUPS } from '../../utils/supportReasons';
 import MeetDropdown from '../../components/ui/MeetDropdown';
 import { mergeMessages } from '../../utils/supportMessages';
+import firstNameOf from '../../utils/firstName';
 
 const FILTERS = [
   { id: 'mine', label: 'My inbox' },
@@ -503,7 +504,7 @@ export default function AdminSupportChat() {
     const waitRow = { waitingOnUs: t.status === 'waiting' || (t.status === 'assigned' && (t.admin_unread || 0) > 0), waitingSince: t.last_message_at };
     const wmin = waitMinutes(waitRow, now);
     const wlvl = slaLevel(wmin);
-    const firstName = (context?.profile?.name || 'the customer').split(' ')[0];
+    const firstName = firstNameOf(context?.profile?.name, 'the customer');
     return (
       // Fixed-height workspace: the page itself doesn't scroll — only the message
       // list does. Composer, quick replies + sidebar stay put. Height = viewport

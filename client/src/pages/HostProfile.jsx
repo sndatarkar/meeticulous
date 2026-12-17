@@ -94,6 +94,7 @@ import '../styles/membership.css';
 import MembershipDetail from '../components/profile/MembershipDetail';
 import MembershipCheckout from '../components/profile/MembershipCheckout';
 import { findTierBySlug } from '../utils/membershipPricing';
+import firstNameOf from '../utils/firstName';
 
 // Production base for canonical/OG (Vercel env overrides the apex default).
 const SEO_SITE = import.meta.env?.VITE_PUBLIC_SITE_URL || SITE_URL;
@@ -549,7 +550,7 @@ const ProfileFeed = ({ host, onStatsChange }) => {
                   <div className="hp-community-author-meta">
                   <div className="hp-community-author-names">
                     {[{ id: 'host', display_name: host?.name, is_verified: host?.is_verified, profile_url: null }, ...(post.collaborators || [])].map((p, i, all) => {
-                      const first = String(p.display_name || '').trim().split(/\s+/)[0];
+                      const first = firstNameOf(p.display_name);
                       // ALL-CAPS Google names ('AASTHA NIKHARE') read as shouting next to the host's.
                       const nm = all.length > 1
                         ? (first === first.toUpperCase() ? first.charAt(0) + first.slice(1).toLowerCase() : first)
@@ -974,7 +975,7 @@ const HostProfile = ({ tab = 'services', membershipPage = null } = {}) => {
   const tc = host && isValidHex(host.theme_color) ? host.theme_color : DEFAULT_THEME_COLOR;
   const social = host?.social_links || {};
   const badges = badgeList;
-  const firstName = (host?.name || '').trim().split(/\s+/)[0] || 'the host';
+  const firstName = firstNameOf(host?.name, 'the host');
   const hostAlt = [host?.name, host?.profession].filter(Boolean).join(', ');
 
   const SOCIAL_ORDER = [

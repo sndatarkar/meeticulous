@@ -3,7 +3,8 @@ import { createContext, useContext, useRef, useCallback, useEffect } from 'react
 /* Lets a page hand its own refetch to the shell's pull-to-refresh without prop
  * drilling. The provider lives in each dashboard/guest shell; a page registers
  * its loader with useRegisterRefresh(fn). If no page registers (a static page),
- * the pull falls back to a soft reload so the gesture is never a dead end. */
+ * the pull falls back to a soft reload so the gesture is never a dead end — unless
+ * the page has something to fill in, which a reload would lose. */
 const RefreshContext = createContext(null);
 
 export const RefreshProvider = ({ children }) => {
@@ -20,8 +21,11 @@ export const RefreshProvider = ({ children }) => {
     window.location.reload();
   }, []);
 
+  const canRefresh = useCallback((page) => !!handlerRef.current
+    || !page?.querySelector('input, textarea, select, [contenteditable="true"]'), []);
+
   return (
-    <RefreshContext.Provider value={{ register, run }}>
+    <RefreshContext.Provider value={{ register, run, canRefresh }}>
       {children}
     </RefreshContext.Provider>
   );
