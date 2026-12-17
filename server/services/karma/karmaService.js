@@ -264,5 +264,5 @@ async function setListed(hostId, listed) {
 
 module.exports = {
   setListed,
-  getHostKarma, publicHostKarma, getAdminKarma, adjust, getLeaderboard, invalidate, slugify, PERIODS, fromPriceBy,
+  getHostKarma, publicHostKarma, getAdminKarma, adjust, getLeaderboard, invalidate, slugify, PERIODS, fromPriceBy, HIDDEN_USERNAMES,
 };
