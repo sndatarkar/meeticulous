@@ -356,11 +356,22 @@ describe('searchHosts', () => {
     expect(users(searchHosts(LIST, {}))).not.toContain('chitra');
     expect(searchHosts([LIST[3]], {}).match).toBe('none');
   });
-  test('count and lowest rupee price cover all their services, not only the matches', () => {
+  test('the count covers all their services, not only the matches', () => {
     const [bala, asha] = searchHosts(LIST, { q: 'yoga' }).cards;
-    expect(asha).toMatchObject({ id: 'asha', profession: 'Coach', city: 'Nagpur', serviceCount: 2, fromPrice: 499, url: '/asha' });
-    expect(bala).toMatchObject({ city: '', serviceCount: 1, fromPrice: null });
-    expect(searchHosts(LIST, {}).cards[2].fromPrice).toBe(0);
+    expect(asha).toMatchObject({ id: 'asha', profession: 'Coach', city: 'Nagpur', serviceCount: 2, url: '/asha' });
+    expect(bala).toMatchObject({ city: '', serviceCount: 1 });
+  });
+  test('rating over all their reviews, and the facts of their card', () => {
+    const rated = (id, avgRating, reviewCount) => { const e = svc(id, 'asha', { title: id }); return { ...e, card: { ...e.card, avgRating, reviewCount }, hostFacts: { cover: 'c.jpg', membershipCount: 2 } }; };
+    expect(searchHosts([rated('a', 5, 1), rated('b', 4, 3), rated('c', null, 0)], {}).cards[0])
+      .toMatchObject({ avgRating: 4.3, reviewCount: 4, cover: 'c.jpg', membershipCount: 2 });
+    expect(searchHosts([rated('c', null, 0)], {}).cards[0]).toMatchObject({ avgRating: null, reviewCount: 0 });
+  });
+  test('counts what else they offer; a list that did not load is not a zero', () => {
+    const own = { card: { hostUsername: 'asha' } };
+    expect(searchHosts([svc('a', 'asha', { title: 'a' })], { courses: [own, own, { card: { hostUsername: 'bala' } }], products: [] }).cards[0])
+      .toMatchObject({ serviceCount: 1, courseCount: 2, productCount: 0 });
+    expect(searchHosts([svc('a', 'asha', { title: 'a' })], {}).cards[0]).toMatchObject({ courseCount: null, productCount: null });
   });
   test('a pinned service does not move its host', () => {
     const pins = [{ query: '', position: 1, starts: '2020-01-01', ends: '2999-01-01' }];

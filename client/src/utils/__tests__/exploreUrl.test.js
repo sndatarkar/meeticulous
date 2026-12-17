@@ -50,6 +50,7 @@ describe('exploreUrl', () => {
   });
 
   it('a search with no page yet stays on /explore, which chooses one', () => {
-    expect(chooseHref('react course', new URLSearchParams('utm_source=ig'))).toBe('/explore?q=react+course&utm_source=ig');
+    expect(chooseHref({ q: 'react course' }, new URLSearchParams('utm_source=ig'))).toBe('/explore?q=react+course&utm_source=ig');
+    expect(chooseHref({ q: 'seo', city: 'Pune' })).toBe('/explore?q=seo&city=Pune');
   });
 });

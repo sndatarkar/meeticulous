@@ -58,7 +58,7 @@ export default function SearchTry() {
       {busy && !result && <SkeletonRows rows={5} />}
       {result && (
         <div aria-live="polite">
-          <p className="text-[13px] adm-t2 mb-3">{result.total} {result.total === 1 ? 'result' : 'results'}. {MATCH[result.match]}</p>
+          <p className="text-[13px] adm-t2 mb-3">{result.total} {result.total === 1 ? 'result' : 'results'}. {MATCH[result.match]}{result.applied?.price || result.applied?.category ? ` Read as filters: ${[result.applied.price, result.applied.category].filter(Boolean).join(', ')}.` : ''}</p>
           <Table columns={COLUMNS} rows={result.results} rowKey={(r) => r.id}
             empty={<Empty title="No results">A guest searching for this finds nothing.</Empty>} />
         </div>

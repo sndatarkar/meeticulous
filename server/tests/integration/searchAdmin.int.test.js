@@ -139,6 +139,13 @@ test('pin: stored by topic, shown to guests, then removed', async () => {
   expect(await guestSees('&q=resume')).toEqual(['Resume review']);
 });
 
+test('try a search reads words as filters exactly as guests get them', async () => {
+  for (const q of ['free resume', 'resume under 1000', 'mock interview']) {
+    const tried = await request(app).get(`/admin/search/try?q=${encodeURIComponent(q)}`);
+    expect([q, tried.body.results.map((r) => r.title)]).toEqual([q, await guestSees(`&q=${encodeURIComponent(q)}`)]);
+  }
+});
+
 test.each([
   [{ position: 4 }, 400], [{ days: 0 }, 400], [{ days: 400 }, 400], [{ query: 'Pune' }, 400],
   [{ service_id: 'x' }, 400], [{ service_id: id(3) }, 409], // unverified host: guests cannot find it
