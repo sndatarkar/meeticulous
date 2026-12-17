@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 
 const auth = { user: null };
@@ -34,6 +34,18 @@ describe('top bar on Explore', () => {
     expect(screen.getByRole('link', { name: 'Your guest dashboard' }).getAttribute('href')).toBe('/user');
     expect(screen.queryByRole('button', { name: 'Profile and account menu' })).toBeNull();
     expect(screen.queryByRole('link', { name: 'Login' })).toBeNull();
+  });
+
+  it('the start page has a link to each list, also in the phone menu; the lists have their tabs', () => {
+    const { unmount } = setup('/explore');
+    const names = ['Services', 'Hosts', 'Courses', 'Products'];
+    expect(within(screen.getByRole('navigation', { name: 'Explore pages' })).getAllByRole('link').map(link => link.textContent)).toEqual(names);
+    fireEvent.click(screen.getByRole('button', { name: 'Open navigation menu' }));
+    const menu = within(document.getElementById('mobile-menu'));
+    for (const name of names) expect(menu.getByRole('link', { name }).getAttribute('href')).toBe(`/explore/${name.toLowerCase()}`);
+    unmount();
+    setup('/explore/services');
+    expect(screen.queryByRole('navigation', { name: 'Explore pages' })).toBeNull();
   });
 
   it('the ee goes to the Explore start page; elsewhere the logo goes home', () => {
