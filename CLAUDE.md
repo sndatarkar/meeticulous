@@ -67,6 +67,7 @@ a second skill that covers the same ground just burns tokens. Not listed = don't
 | Review a diff | `code-review` at low/medium; auth/payment diff → also `security-review` |
 | Full audit / big cleanup | `PROJECT_AUDIT_GUIDE.md` (not a skill) |
 | End-of-day release → main | `ship-release` (only when the founder says so) |
+| Test document for the testing team | `release-test-plan` (`ship-release` runs it after a good deploy) |
 | PDF / shareable doc | `make-pdf` / `anthropic-skills:docs` |
 
 **Costly — only when the user asks by name:** `code-review` max/ultra, Workflow, `deep-research`,
