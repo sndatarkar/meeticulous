@@ -99,6 +99,7 @@ export default function SearchBar({ solo, fields, search, label, placeholder }) 
           onClose={close} onChoose={value => { close(); search.pick(field, value); }} />
         </div>
       </div>
+      <div aria-hidden="true" className="xs-scrim" />
     </>
   );
 }

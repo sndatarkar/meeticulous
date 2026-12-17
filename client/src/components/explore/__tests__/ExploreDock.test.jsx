@@ -65,6 +65,18 @@ describe('the bar, in the page and in the top bar', () => {
     expect(top.style.getPropertyValue('--edge')).toBe('');
   });
 
+  it('is marked once it is in the top bar, so an open list can dim the page behind it', () => {
+    setup();
+    const dock = document.querySelector('.xs-dock');
+    expect(dock.nextElementSibling.className).toBe('xs-scrim');
+    scrollTo(60);
+    expect(dock.hasAttribute('data-docked')).toBe(false);
+    scrollTo(0);
+    expect(dock.hasAttribute('data-docked')).toBe(true);
+    scrollTo(300);
+    expect(dock.hasAttribute('data-docked')).toBe(false);
+  });
+
   it('is pinned once it has long been at rest, so the footer cannot push it out', () => {
     setup();
     const dock = document.querySelector('.xs-dock');
