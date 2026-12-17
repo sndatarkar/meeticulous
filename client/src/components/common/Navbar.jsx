@@ -680,22 +680,23 @@ const Navbar = ({ compact = false }) => {
       Skip to content
     </a>
     <nav
-      className={`bg-white/95 backdrop-blur-sm border-b border-gray-200/80 xl:[&:has(#explore-navbar-filter:not(:empty))_.navbar-center-links]:invisible ${onExplore ? 'pb-0.5 pt-px md:border-transparent md:bg-[var(--bg-surface)] motion-safe:transition-shadow' : 'shadow-[0_1px_8px_rgba(0,0,0,0.05)]'} ${onExplore && exploreScrolled ? '[box-shadow:var(--shadow-md)] max-xl:[&:has(#explore-navbar-filter:not(:empty))]:shadow-none' : ''}`}
+      className={`bg-white/95 backdrop-blur-sm border-b border-gray-200/80 ${onExplore ? 'explore-nav pb-0.5 pt-px sm:border-transparent sm:bg-[var(--bg-surface)]' : 'shadow-[0_1px_8px_rgba(0,0,0,0.05)]'}`}
+      data-scrolled={(onExplore && exploreScrolled) || undefined}
       aria-label="Main navigation"
     >
       <div className={`mx-auto max-w-7xl ${onExplore ? 'px-8 sm:px-12 md:max-w-none' : 'px-5 sm:px-8'}`}>
         {/* ── Desktop bar — matches the hero container (max-w-7xl) so the logo
             lines up with the hero heading's left edge. ───────────────────────── */}
         <div
-          className={`flex items-stretch ${onExplore && exploreScrolled ? 'h-16' : 'h-14'} ${onExplore ? 'pt-2 motion-safe:transition-[height] motion-safe:duration-200' : ''}`}
+          className={`flex items-stretch ${onExplore ? 'h-16 pt-2' : 'h-14'}`} // Explore: one height, so scrolling never nudges the page
           data-navbar-main-row
         >
 
           {/* Logo */}
           <Link
-            to="/"
+            to={onExplore ? '/explore' : '/'}
             className="flex items-center gap-2 shrink-0 pr-4 hover:no-underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 rounded"
-            aria-label="Meeticulous — home"
+            aria-label={onExplore ? 'Explore — start page' : 'Meeticulous — home'}
           >
             {onExplore ? (
               <svg className="explore-nav-ee" viewBox="-3.4 3.1 161.2 100.9" aria-hidden="true"
@@ -704,6 +705,7 @@ const Navbar = ({ compact = false }) => {
                   <path id="explore-nav-ee-path" pathLength="1" transform="translate(-4.8 0) skewX(5)"
                     d="M14 63 C30 62 55 56 62 44 C68 30 55 18 42 22 C25 27 18 50 22 68 C26 86 50 92 72 78 C90 66 110 58 122 46 C130 34 118 18 104 22 C88 27 80 50 84 68 C88 86 112 92 138 74" />
                 </defs>
+                <use href="#explore-nav-ee-path" className="explore-nav-ee__base" />
                 <use href="#explore-nav-ee-path" className="explore-nav-ee__trace" />
               </svg>
             ) : <NavbarLogo appearance={appearance} />}
@@ -875,7 +877,15 @@ const Navbar = ({ compact = false }) => {
                   )}
                 </div>
 
-                {/* Profile avatar + dropdown */}
+                {/* Explore: the photo goes straight to the guest dashboard, hosts included
+                    (founder, 2026-12-17). Opening it switches a host to the guest view. */}
+                {onExplore ? (
+                  <Link to="/user" aria-label="Your guest dashboard"
+                    className="rounded-full p-1 outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 hover:no-underline">
+                    <PhotoAvatar user={user} className="h-9 w-9 text-sm" />
+                  </Link>
+                ) : (
+                /* Profile avatar + dropdown */
                 <div ref={dropdownRef} className="relative">
                   <button
                     onClick={() => { setDropdownOpen(o => !o); setNotifOpen(false); setMenuOpen(false); }}
@@ -938,6 +948,7 @@ const Navbar = ({ compact = false }) => {
                     </div>
                   )}
                 </div>
+                )}
               </>
             ) : compactNavbar ? (
               <>
@@ -981,11 +992,6 @@ const Navbar = ({ compact = false }) => {
             </button>}
           </div>
         </div>
-
-        {onExplore && (
-          <div id="explore-navbar-filter"
-            className="absolute inset-x-0 top-full border-b border-[var(--border-1)] bg-[var(--bg-surface)] px-[var(--space-4)] py-[var(--space-4)] empty:hidden sm:px-[var(--space-3)] md:px-[var(--space-5)] [box-shadow:var(--shadow-md)] xl:shadow-none xl:left-1/2 xl:right-auto xl:top-[calc(50%+0.5px)] xl:w-full xl:max-w-3xl xl:-translate-x-1/2 xl:-translate-y-1/2 xl:border-0 xl:bg-transparent xl:p-0" />
-        )}
 
         {/* ── Mobile drawer + backdrop ───────────────────────────────────────── */}
         {/* Portaled to <body>: the nav's backdrop-blur makes it a containing block

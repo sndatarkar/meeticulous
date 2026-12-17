@@ -4,6 +4,7 @@ import { MemoryRouter, Routes, Route, useLocation, useNavigate } from 'react-rou
 import ExploreResults from '../ExploreResults';
 import { OPEN_TYPES, TYPES } from '../../config/exploreTypes';
 import { getExploreServices } from '../../services/api';
+import { pick, valueOf } from '../../components/explore/__tests__/filters';
 
 vi.mock('../../services/api', () => ({
   getExploreServices: vi.fn(), logExploreClick: vi.fn(),
@@ -53,11 +54,55 @@ describe('<ExploreResults>', () => {
     await waitFor(() => expect(where()).toBe('/explore/services?q=yoga&city=Nagpur&mode=offline&utm_source=ig'));
     expect(await screen.findByRole('heading', { level: 1, name: 'Services for “yoga”' })).toBeTruthy();
     expect(screen.getByText('1 service found in Nagpur')).toBeTruthy();
-    expect(screen.getByLabelText('City').value).toBe('Nagpur');
-    expect(screen.getByLabelText('Where').value).toBe('offline');
+    expect(valueOf('City')).toBe('Nagpur');
+    expect(valueOf('Where')).toBe('In person');
     expect(listCalls()).toHaveLength(1);
     fireEvent.click(screen.getByText('Back'));
     expect(screen.getByText('Start page')).toBeTruthy();
+  });
+
+  it('price, profession and type read from the words move into their filters, without a second request', async () => {
+    getExploreServices.mockResolvedValue({ data: { type: 'products', items: [card('a')], meta: { total: 1, totalPages: 1, match: 'exact', counts: {} },
+      facets: { professions: [{ slug: 'advocate', label: 'Advocate' }], cities: [], kinds: [{ value: 'pdf', label: 'PDF' }] },
+      filters: { parsed: { text: 'will', location: '', mode: '', rest: 'will' }, applied: { city: '', mode: '', price: 'free', category: 'advocate', service: '', kind: 'pdf' } } } });
+    open('/explore/products?q=free+advocate+will+pdf');
+    await waitFor(() => expect(where()).toBe('/explore/products?q=will&category=advocate&price=free&kind=pdf'));
+    expect(valueOf('Price')).toBe('Free');
+    expect(valueOf('Type')).toBe('PDF');
+    expect(listCalls()).toHaveLength(1);
+  });
+
+  it('a filter read from the words goes when new words are searched; one the guest chose stays', async () => {
+    getExploreServices.mockImplementation(({ q }) => Promise.resolve({ data: { ...reply([card('a')]).data, type: 'services',
+      filters: q === 'free advocate' ? { parsed: { text: '', location: '', mode: '', rest: '' }, applied: { city: '', mode: '', price: 'free', category: 'advocate', service: '', kind: '' } } : {} } }));
+    open('/explore/services?city=Pune&q=free+advocate');
+    await waitFor(() => expect(where()).toBe('/explore/services?category=advocate&city=Pune&price=free'));
+    pick('Price', 'Under ₹1,000'); // now the guest's own
+    await waitFor(() => expect(where()).toContain('price=under-1000'));
+    const box = screen.getByRole('combobox', { name: 'Search' });
+    fireEvent.change(box, { target: { value: 'yoga' } });
+    fireEvent.submit(box.closest('form'));
+    await waitFor(() => expect(where()).toBe('/explore/services?q=yoga&city=Pune&price=under-1000'));
+  });
+
+  it('that is remembered across tabs too', async () => {
+    const answer = { ...reply([card('a')]).data, filters: { parsed: { text: 'will', location: '', mode: '', rest: 'will' }, applied: { price: 'free' } } };
+    getExploreServices.mockImplementation(({ type }) => Promise.resolve({ data: { ...answer, type: type === 'auto' ? 'courses' : type, items: [card('a')] } }));
+    open('/explore/services?q=free+will');
+    await waitFor(() => expect(where()).toBe('/explore/services?q=will&price=free'));
+    fireEvent.click(screen.getByRole('link', { name: /^Courses/ }));
+    await waitFor(() => expect(where()).toBe('/explore/courses?q=will&price=free'));
+    const box = screen.getByRole('combobox', { name: 'Search' });
+    getExploreServices.mockReturnValue(new Promise(() => {}));
+    fireEvent.change(box, { target: { value: 'yoga' } });
+    fireEvent.submit(box.closest('form'));
+    expect(where()).toBe('/explore/courses?q=yoga');
+  });
+
+  it('with only a profession, the heading names it', async () => {
+    getExploreServices.mockResolvedValue(reply([card('a')]));
+    open('/explore/services?category=advocate');
+    expect(await screen.findByRole('heading', { level: 1, name: 'Advocate services' })).toBeTruthy();
   });
 
   it('a new search keeps the filters and returns to page 1', async () => {
@@ -73,7 +118,7 @@ describe('<ExploreResults>', () => {
   it('choosing a filter updates the address and the results', async () => {
     open('/explore/services?q=yoga');
     await screen.findByText('Service a');
-    fireEvent.change(screen.getByLabelText('Price'), { target: { value: 'free' } });
+    pick('Price', 'Free');
     expect(where()).toBe('/explore/services?q=yoga&price=free');
     await waitFor(() => expect(listCalls().at(-1)[0]).toMatchObject({ price: 'free' }));
   });
@@ -81,7 +126,7 @@ describe('<ExploreResults>', () => {
   it('searching the same words again adds nothing to Back', async () => {
     open('/explore/services?q=yoga');
     await screen.findByText('Service a');
-    fireEvent.change(screen.getByLabelText('City'), { target: { value: 'Pune' } });
+    pick('City', 'Pune');
     fireEvent.submit(screen.getByRole('combobox', { name: 'Search' }).closest('form'));
     expect(where()).toBe('/explore/services?q=yoga&city=Pune');
     fireEvent.click(screen.getByText('Back'));
@@ -92,7 +137,7 @@ describe('<ExploreResults>', () => {
     open('/explore/services');
     await screen.findByText('Service a');
     fireEvent.change(screen.getByRole('combobox', { name: 'Search' }), { target: { value: 'yoga' } });
-    fireEvent.change(screen.getByLabelText('City'), { target: { value: 'Nagpur' } });
+    pick('City', 'Nagpur');
     expect(where()).toBe('/explore/services?q=yoga&city=Nagpur');
     expect(screen.queryByRole('listbox')).toBeNull();
   });
@@ -108,7 +153,7 @@ describe('<ExploreResults>', () => {
   it('a filter keeps the scroll position, so the docked panel stays open', async () => {
     open('/explore/services');
     await screen.findByText('Service a');
-    fireEvent.change(screen.getByLabelText('City'), { target: { value: 'Pune' } });
+    pick('City', 'Pune');
     expect(screen.getByTestId('state').textContent).toBe('{"keepScroll":true}');
   });
 
@@ -146,6 +191,12 @@ describe('<ExploreResults>', () => {
     expect(screen.queryByRole('button', { name: 'Clear search and filters' })).toBeNull();
   });
 
+  it('says which words were searched after a typing error', async () => {
+    getExploreServices.mockResolvedValue(reply([card('a')], { meta: { corrected: 'mock interview' } }));
+    open('/explore/services?q=mocinterview');
+    expect((await screen.findByRole('status')).textContent).toBe('Showing results for mock interview.');
+  });
+
   it('says when it shows online services because the city has none', async () => {
     getExploreServices.mockResolvedValue(reply([card('a')], {
       meta: { match: 'relaxed_location' }, filters: { applied: { city: 'Delhi', mode: '' } },
@@ -154,7 +205,7 @@ describe('<ExploreResults>', () => {
     expect((await screen.findByRole('status')).textContent)
       .toBe('No services in Delhi yet. Showing online services you can book from anywhere.');
     expect(screen.queryByText(/found in Delhi/)).toBeNull();
-    expect(screen.getByLabelText('City').selectedOptions[0].textContent).toBe('Delhi');
+    expect(valueOf('City')).toBe('Delhi');
   });
 
   it('separates a failed request from no matches, and retries the same search', async () => {
@@ -290,7 +341,7 @@ describe('<ExploreResults> across pages', () => {
     await screen.findByText('Service a');
     getExploreServices.mockReturnValue(new Promise(() => {}));
     fireEvent.click(tab('Courses'));
-    expect(screen.getByLabelText('Profession').selectedOptions[0].textContent).toBe('Advocate');
+    expect(valueOf('Profession')).toBe('Advocate');
   });
 
   it('City returns after visiting Courses, where it does nothing', async () => {
@@ -299,13 +350,13 @@ describe('<ExploreResults> across pages', () => {
     await screen.findByText('services result');
     fireEvent.click(tab('Courses'));
     await screen.findByText('courses result');
-    expect(screen.queryByLabelText('City')).toBeNull();
+    expect(screen.queryByRole('combobox', { name: 'City' })).toBeNull();
     expect(screen.getByRole('heading', { level: 1, name: 'All courses' })).toBeTruthy();
     expect(screen.getByText('1 course found')).toBeTruthy();
     expect(screen.queryByText('Clear search and filters')).toBeNull();
     fireEvent.click(tab('Services'));
     await screen.findByText('services result');
-    expect(screen.getByLabelText('City').value).toBe('Nagpur');
+    expect(valueOf('City')).toBe('Nagpur');
   });
 
   it('no matches: offers the pages that have some', async () => {
@@ -327,7 +378,7 @@ describe('<ExploreResults> across pages', () => {
   it.each(OPEN_TYPES)('%s has its own title, canonical and breadcrumb', async type => {
     getExploreServices.mockImplementation(typed());
     open(`/explore/${type}`);
-    await screen.findByText(type === 'hosts' ? 'Asha' : `${type} result`);
+    await screen.findByRole('heading', { name: type === 'hosts' ? 'Asha' : `${type} result` });
     const { title, canonical, jsonLd, robots: index } = seo.mock.calls.at(-1)[0];
     expect(title).toBe(TYPES[type].title);
     expect(canonical).toMatch(new RegExp(`/explore/${type}$`));
@@ -378,7 +429,7 @@ describe('a new search from a results page', () => {
     open('/explore/services');
     await screen.findByText('services result');
     fireEvent.change(screen.getByRole('combobox', { name: 'Search' }), { target: { value: 'resume template' } });
-    fireEvent.change(screen.getByLabelText('Price'), { target: { value: 'free' } });
+    pick('Price', 'Free');
     await waitFor(() => expect(listCalls().at(-1)[0]).toMatchObject({ type: 'services', q: 'resume template', price: 'free' }));
     expect(where()).toBe('/explore/services?q=resume+template&price=free');
   });
