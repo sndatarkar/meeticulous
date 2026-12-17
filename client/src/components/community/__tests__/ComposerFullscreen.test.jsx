@@ -12,7 +12,7 @@ const auth = { user: { id: 'u1', name: 'Asha', is_host: true } };
 vi.mock('../../../context/AuthContext', () => ({ useAuth: () => auth }));
 
 import { createItem, getMe, getSpaces } from '../../../services/communityApi';
-import { getAvailableSlots, getMyServices } from '../../../services/api';
+import { getAvailableSlots, getMyMembership, getMyServices } from '../../../services/api';
 import ComposerForm from '../ComposerForm';
 
 const SPACES = [
@@ -135,5 +135,11 @@ describe('ComposerForm fullscreen', () => {
     expect(confirm).toHaveBeenCalled();
     expect(onClose).not.toHaveBeenCalled();
     confirm.mockRestore();
+  });
+
+  it('lets a host with a live membership choose who sees the post', async () => {
+    getMyMembership.mockResolvedValueOnce({ data: { program: { status: 'live', tiers: [{ id: 't1', name: 'Inner circle', type: 'paid', status: 'live', price_inr: 499 }] } } });
+    setup();
+    expect(await screen.findByText('Who can see this?')).toBeInTheDocument();
   });
 });
