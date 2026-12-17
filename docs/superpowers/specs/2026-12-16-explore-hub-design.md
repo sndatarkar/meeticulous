@@ -377,6 +377,7 @@ how often guests switch tabs straight after a search. Often means the page choic
 | Host card: cover, photo, standard verified tick by the name, and four counts (services, courses, products, memberships), zeros included. No price, bookings, next slot or linked-account badges | Founder, 2026-12-17 |
 | The page switcher is one continuous ee thread; the current page's loop keeps its colour | Founder, 2026-12-17 |
 | Start page bar: words only, also in the top bar, where just its size changes. The bar stays over the footer | Founder, 2026-12-17 |
+| On every Explore page the corner ee goes to `/explore`, not the website's homepage | Founder, 2026-12-17 |
 | Profession, City and Price are searchable selects showing five options | Founder, 2026-12-17 |
 | Typed price, profession and product type become filters, like city already does | Founder, 2026-12-16 |
 | A price search never opens Hosts, which has no price filter | Follows from the above |
