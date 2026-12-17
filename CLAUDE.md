@@ -145,7 +145,7 @@ migration or schema work, and record each new migration there (not here).
 - Live DB: Meeticulous `spquowzrefozmrzoszkf` (the only one reachable). Supabase MCP may be the wrong
   account — use the sbp token in `server/.env` + Management API.
 - **Applied 2026-12-09:** `v3.191_support_sla` (the SLA job had been erroring on the missing column), `v3.234_revoke_anon_truncate` (TRUNCATE grants 302 → 0, verified). `v3.237_support_p0` (support notify events/templates + escalation SLA cols). `v3.238_support_category` (support_threads.category + CHECK). `v3.239_support_p1b` (ai_brief cols + private `support` bucket; 1 attachment moved). `v3.240_support_lifecycle` (support lifecycle timestamps + backfill). `v3.241_support_notes` (sender CHECK + note). `v3.242_support_p2c` (2026-12-10: support_holidays + nudged_at). `v3.243_community_post_embeds` (2026-12-10: table #577 shipped without).
-- **Not applied:** `v3.203_admin_token_version` (admin session revocation inert until it is).
+- **Nothing pending as of 2026-12-17** (checked live: v3.203, v3.259 to v3.265 are all in).
 - **Closed 2026-12-09:** the TRUNCATE gap (v3.234).
 - New function the browser calls needs an explicit GRANT; every new view sets `security_invoker = true`;
   every `SECURITY DEFINER` pins `search_path = public, pg_temp` (guarded by `tests/unit/lockdownAnonRpcMigration.test.js`).
