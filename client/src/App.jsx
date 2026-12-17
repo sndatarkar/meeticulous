@@ -211,6 +211,8 @@ const GrowKarma = lazy(() => import('./pages/grow/GrowKarma'));
 const Leaderboard = lazy(() => import('./pages/leaderboard/Leaderboard'));
 const ListPage = lazy(() => import('./pages/lists/ListPage'));
 const ListsIndex = lazy(() => import('./pages/lists/ListsIndex'));
+const BadgesIndex = lazy(() => import('./pages/badges/BadgesIndex'));
+const BadgeDetail = lazy(() => import('./pages/badges/BadgeDetail'));
 // badges_v2 (ships OFF): trophy shelf + a page per badge.
 const BadgeShelf = lazy(() => import('./pages/grow/badges/BadgeShelf'));
 const BadgePage = lazy(() => import('./pages/grow/badges/BadgePage'));
@@ -844,6 +846,9 @@ function App() {
           {/* Weekly static "Best X in Y" lists (snapshot frozen every Sunday; crawlers get server HTML). */}
           <Route path="/lists" element={<ListsIndex />} />
           <Route path="/lists/:slug" element={<ListPage />} />
+          {/* Every host badge + who earned each one first (crawlers get server HTML). */}
+          <Route path="/badges" element={<BadgesIndex />} />
+          <Route path="/badges/:slug" element={<BadgeDetail />} />
           <Route path="/unsubscribe" element={<Unsubscribe />} />
           {/* Customers never register — accounts are created automatically
               during booking (phone OTP). Old signup URL redirects home. */}

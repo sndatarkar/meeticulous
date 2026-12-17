@@ -9,8 +9,7 @@ import { useEffect, useState } from 'react';
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import ExploreSearch from '../components/explore/ExploreSearch';
 import CardGrid, { LoadError } from '../components/explore/CardGrid';
-import Wordmark from '../components/explore/Wordmark';
-import ExploreTabs from '../components/explore/ExploreTabs';
+import Headline from '../components/explore/Headline';
 import ExploreRecommendations, { ExploreCardCarousel, useExploreMobileLayout } from '../components/guest/ExploreRecommendations';
 import Seo from '../components/common/Seo';
 import { useAuth } from '../context/AuthContext';
@@ -72,22 +71,21 @@ function TypeRow({ type, title, mobile }) {
   );
 }
 
+// The whole first screen: the line, the box, two buttons and space (founder: as bare as Google's
+// homepage, 2026-12-17). New things go below the fold or into the box's ideas, not here.
+// The padding fills the screen around them: 4.25rem is the top bar, the rest what they take up.
+// Phones: the same space above and below (founder, 2026-12-17).
 function Hero({ params, filters = NO_FILTERS }) {
   const navigate = useNavigate();
+  const search = (q, plain) => navigate(chooseHref({ ...filters, q, plain }, params));
   return (
     // Not one box around it all: the search bar stays on top only as far as its parent reaches.
     <>
-      <div className="px-[var(--space-5)] pt-[var(--space-9)] text-center sm:px-[var(--space-8)] sm:pt-[max(var(--space-9),calc((min(40rem,100svh-9rem)-21rem)/2))]">
-        <Wordmark />
-        <h1 className="mx-auto mb-[var(--space-8)] mt-[var(--space-5)] max-w-3xl font-sans text-[length:clamp(1.0625rem,2.4vw,1.6rem)] font-normal leading-snug tracking-normal !text-[var(--fg-2)] [text-wrap:balance]">
-          Book 1:1 services, take a course or download a template
-        </h1>
+      <div className="px-[var(--space-5)] pb-[var(--space-8)] pt-[max(var(--space-9),calc((100svh-24.25rem)/2))] text-center sm:pb-[var(--space-9)] sm:pt-[max(var(--space-9),calc((100svh-4.25rem-21rem)*.42))]">
+        <Headline />
       </div>
-      <ExploreSearch type={null} filters={filters}
-        onSearch={q => navigate(chooseHref({ ...filters, q }, params))} />
-      <div className="mx-auto min-w-0 max-w-3xl px-[var(--space-5)] pb-[var(--space-9)] pt-[var(--space-6)] sm:px-0 sm:pb-[max(var(--space-9),calc((min(40rem,100svh-9rem)-21rem)/2))]">
-        <ExploreTabs type={null} filters={NO_FILTERS} extra={params} />
-      </div>
+      <ExploreSearch type={null} filters={filters} onSearch={q => search(q)} onSurprise={q => search(q, '1')} />
+      <div aria-hidden="true" className="h-[max(var(--space-9),calc((100svh-24.25rem)/2))] sm:h-[max(var(--space-9),calc((100svh-4.25rem-21rem)*.58))]" />
     </>
   );
 }

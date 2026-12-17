@@ -6,6 +6,7 @@ import { useAuth } from '../../context/AuthContext';
 import useAppearance from '../../hooks/useAppearance';
 import useSwipeClose from '../../hooks/useSwipeClose';
 import useLiveNotifications from '../../hooks/useLiveNotifications';
+import { OPEN_TYPES, TYPES } from '../../config/exploreTypes';
 import { isHost, routeRole } from '../../utils/roleRoutes';
 import { getNotifications, markAllNotificationsRead, markNotificationRead, getGuestBookings } from '../../services/api';
 import { getPlanBorderLabel, normalizePlan, GIFTED_PRO_LABEL } from '../../utils/themeUtils';
@@ -538,6 +539,7 @@ const Navbar = ({ compact = false }) => {
   const onCommunity = location.pathname.startsWith('/community');
   // The Explore hub: its own search docks into this bar (components/explore/ExploreSearch.jsx).
   const onExplore = /^\/explore(\/|$)/.test(location.pathname);
+  const onExploreStart = /^\/explore\/?$/.test(location.pathname);
   const [exploreScrolled, setExploreScrolled] = useState(false);
   useEffect(() => {
     if (!onExplore) return undefined;
@@ -764,17 +766,26 @@ const Navbar = ({ compact = false }) => {
 
           {onExplore && <div id="explore-navbar-filter-trigger" className="min-w-0 flex-1 self-center empty:hidden sm:hidden" />}
 
+          {/* Start page: the way to each list, as small as Google's. They step aside when the search bar arrives. */}
+          {onExploreStart && (
+            <nav aria-label="Explore pages" className="explore-nav__links ml-auto hidden items-center gap-[var(--space-7)] self-center md:flex">
+              {OPEN_TYPES.map(type => (
+                <Link key={type} to={`/explore/${type}`} className="inline-flex min-h-[var(--control-m)] items-center text-[length:var(--text-body-s)] !text-[var(--neutral-700)] hover:!text-[var(--fg-brand)]">{TYPES[type].label}</Link>
+              ))}
+            </nav>
+          )}
+
           {onExplore && !user && (
             <Link
               to="/login"
-              className="ml-auto hidden h-[var(--control-m)] shrink-0 place-items-center self-center rounded-full border-2 border-[var(--border-brand)] bg-[var(--bg-surface)] px-[var(--space-4)] text-[length:var(--text-body-s)] font-semibold text-[var(--fg-brand)] transition-colors hover:bg-[var(--bg-blush)] hover:no-underline sm:grid md:h-[var(--space-9)]"
+              className={`${onExploreStart ? 'md:ml-[var(--space-7)]' : ''} ml-auto hidden h-[var(--control-m)] shrink-0 place-items-center self-center rounded-full border-2 border-[var(--border-brand)] bg-[var(--bg-surface)] px-[var(--space-4)] text-[length:var(--text-body-s)] font-semibold text-[var(--fg-brand)] transition-colors hover:bg-[var(--bg-blush)] hover:no-underline sm:grid md:h-[var(--space-9)]`}
             >
               Login
             </Link>
           )}
 
           {/* Right actions */}
-          <div className={`flex items-center gap-1 ${onExplore && !user ? 'ml-auto sm:ml-[var(--space-2)]' : 'ml-auto'}`}>
+          <div className={`flex items-center gap-1 ${onExplore && !user ? 'ml-auto sm:ml-[var(--space-2)]' : onExploreStart ? 'ml-auto md:ml-[var(--space-5)]' : 'ml-auto'}`}>
 
             {/* Search — always-on creator discovery entry point. Explore has its own search. */}
             {!onExplore && <Link
@@ -1015,6 +1026,13 @@ const Navbar = ({ compact = false }) => {
               data-lenis-prevent
               aria-label="Mobile navigation"
             >
+            {onExplore && (
+              <div className="px-2 pt-2">
+                {OPEN_TYPES.map(type => (
+                  <Link key={type} to={`/explore/${type}`} className="flex min-h-[var(--control-m)] items-center rounded-lg px-3 text-[13px] font-semibold text-ink hover:bg-primary/5 hover:text-primary hover:no-underline">{TYPES[type].label}</Link>
+                ))}
+              </div>
+            )}
             {/* Nav links */}
             <div className="pt-2 space-y-0.5 px-1">
               {navItems.map((item) => {

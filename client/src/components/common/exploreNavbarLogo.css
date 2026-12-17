@@ -30,10 +30,7 @@ a:is(:hover, :focus-visible) .explore-nav-ee__trace {
     explore-ee-colours var(--ee-cycle) step-end infinite;
 }
 
-.explore-wordmark-image {
-  /* The inline SVG supplies the ee between the M and the t. */
-  clip-path: polygon(0 0, 15.5% 0, 15.5% 100%, 0 100%, 0 0, 34% 0, 100% 0, 100% 100%, 35% 100%, 35% 65%, 34% 65%, 34% 0);
-}
+.explore-wordmark-ee { display: inline-block; width: auto; height: .66em; margin: 0 -.03em 0 .015em; overflow: visible; vertical-align: -.04em; }
 
 .explore-wordmark-ee__base {
   stroke: var(--mt-rose);
@@ -44,11 +41,6 @@ a:is(:hover, :focus-visible) .explore-nav-ee__trace {
   animation:
     explore-ee-trace-rest var(--ee-step) linear infinite,
     explore-ee-colours var(--ee-cycle) step-end infinite;
-}
-
-.explore-wordmark-ee__glow {
-  filter: blur(4px);
-  opacity: .4;
 }
 
 @keyframes explore-ee-trace {
@@ -72,10 +64,10 @@ a:is(:hover, :focus-visible) .explore-nav-ee__trace {
   87.5% { stroke: var(--ee-trace-aqua); }
 }
 
-/* No motion: the plain official logo, in its own colours. */
+/* No motion: the ee in its own rose. */
 @media (prefers-reduced-motion: reduce) {
-  .explore-wordmark-image { clip-path: none; }
-  .explore-wordmark-ee { display: none; }
+  .explore-wordmark-ee__base { animation: none; }
+  .explore-wordmark-ee__trace { display: none; }
   a:is(:hover, :focus-visible) .explore-nav-ee > use { animation: none; }
 }
 
@@ -89,3 +81,7 @@ a:is(:hover, :focus-visible) .explore-nav-ee__trace {
 .explore-nav[data-scrolled]::after { opacity: 1; }
 @media (min-width: 640px) { .explore-nav::after, .explore-nav[data-scrolled]::after { opacity: 0; transition: none; } }
 @media (min-width: 1280px) { .explore-nav::after, .explore-nav[data-scrolled]::after { opacity: var(--edge, 0); } }
+
+/* The start page's links, until the search bar arrives (useBarProgress.js). */
+.explore-nav__links { transition: opacity var(--dur-fast) ease, visibility 0s; }
+.explore-nav[data-joining] .explore-nav__links { opacity: 0; visibility: hidden; transition: opacity var(--dur-fast) ease, visibility 0s var(--dur-fast); }
