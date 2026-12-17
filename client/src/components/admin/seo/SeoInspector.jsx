@@ -4,9 +4,10 @@
 import { useState, useEffect } from 'react';
 import Ic from '../Ic';
 import { IC } from '../adminNav';
-import { Badge, Skeleton } from '../ui';
+import { Badge } from '../ui';
 import { adminSeoPage } from '../../../services/api';
 import Drawer from './Drawer';
+import { InspectorLoading, LoadFailed } from './SeoLoading';
 import { ScoreDonut, ScoreBar, Delta, SectionTitle, scoreTone, toneColor, fmtNum, fmtPct, fmtPos, EVIDENCE_LABEL } from './seoShared';
 
 const TIER_TONE = { HIGH: 'danger', MEDIUM: 'warn', LOW: 'neutral' };
@@ -87,6 +88,7 @@ export default function SeoInspector({ pageId, onClose }) {
   const [page, setPage] = useState(null);
   const [loading, setLoading] = useState(true);
   const [activeQuery, setActiveQuery] = useState(null);
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     let alive = true;
@@ -96,7 +98,7 @@ export default function SeoInspector({ pageId, onClose }) {
       .catch(() => { if (alive) setPage(null); })
       .finally(() => { if (alive) setLoading(false); });
     return () => { alive = false; };
-  }, [pageId]);
+  }, [pageId, attempt]);
 
   const g = page?.gsc;
   const q = activeQuery;
@@ -115,9 +117,9 @@ export default function SeoInspector({ pageId, onClose }) {
       )}
     >
       {loading ? (
-        <div className="space-y-3"><Skeleton className="h-20" /><Skeleton className="h-40" /><Skeleton className="h-40" /></div>
+        <InspectorLoading />
       ) : !page ? (
-        <p className="adm-t3 text-sm">Could not load this page.</p>
+        <LoadFailed what="This page" onRetry={() => setAttempt((n) => n + 1)} />
       ) : (
         <>
           {/* Header scores */}
