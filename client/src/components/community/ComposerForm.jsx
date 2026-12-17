@@ -599,14 +599,14 @@ export default function ComposerForm({ variant = 'modal', onClose, onCreated, de
                 value={opt}
                 onChange={(e) => setPollOptions((prev) => prev.map((v, i) => (i === idx ? e.target.value : v)))}
                 placeholder={`Choice ${idx + 1}`}
-                className="h-11 min-w-0 flex-1 rounded-xl border lg:h-9 border-line bg-white px-3 text-[13px] text-ink outline-none placeholder:text-muted focus:border-maroon"
+                className="h-11 min-w-0 flex-1 rounded-sm lg:rounded-xl border lg:h-9 border-line bg-white px-3 text-[13px] text-ink outline-none placeholder:text-muted focus:border-maroon"
               />
               {pollOptions.length > 2 && (
                 <button
                   type="button"
                   aria-label={`Remove choice ${idx + 1}`}
                   onClick={() => setPollOptions((prev) => prev.filter((_, i) => i !== idx))}
-                  className="grid h-11 w-11 shrink-0 place-items-center rounded-lg lg:h-8 lg:w-8 text-muted hover:bg-blush hover:text-maroon"
+                  className="grid h-11 w-11 shrink-0 place-items-center rounded-sm lg:rounded-lg lg:h-8 lg:w-8 text-muted hover:bg-blush hover:text-maroon"
                 >
                   <X size={15} aria-hidden="true" />
                 </button>
@@ -618,7 +618,7 @@ export default function ComposerForm({ variant = 'modal', onClose, onCreated, de
               <button
                 type="button"
                 onClick={() => setPollOptions((prev) => [...prev, ''])}
-                className="inline-flex h-11 items-center gap-1 rounded-lg lg:h-7 bg-white px-2.5 text-[12px] font-semibold text-maroon hover:bg-blush"
+                className="inline-flex h-11 items-center gap-1 rounded-sm lg:rounded-lg lg:h-7 bg-white px-2.5 text-[12px] font-semibold text-maroon hover:bg-blush"
               >
                 <Plus size={13} aria-hidden="true" />Add choice
               </button>
@@ -629,7 +629,7 @@ export default function ComposerForm({ variant = 'modal', onClose, onCreated, de
                   key={h}
                   type="button"
                   onClick={() => setPollDuration(h)}
-                  className={`h-11 rounded-lg px-2.5 text-[12px] lg:h-7 lg:text-[11.5px] font-semibold transition-colors ${
+                  className={`h-11 rounded-sm lg:rounded-lg px-2.5 text-[12px] lg:h-7 lg:text-[11.5px] font-semibold transition-colors ${
                     pollDuration === h ? 'bg-maroon text-white' : 'bg-white text-muted hover:text-ink'
                   }`}
                 >
@@ -660,7 +660,7 @@ export default function ComposerForm({ variant = 'modal', onClose, onCreated, de
                   key={s.id}
                   type="button"
                   onClick={() => setSelectedServiceId(s.id)}
-                  className={`min-h-11 rounded-lg px-3 text-[12px] lg:h-8 lg:min-h-0 font-semibold transition-colors ${
+                  className={`min-h-11 rounded-sm lg:rounded-lg px-3 text-[12px] lg:h-8 lg:min-h-0 font-semibold transition-colors ${
                     selectedServiceId === s.id ? 'bg-blush text-maroon' : 'bg-white text-ink hover:bg-blush/50'
                   }`}
                 >
@@ -681,7 +681,7 @@ export default function ComposerForm({ variant = 'modal', onClose, onCreated, de
                     min={new Date().toISOString().slice(0, 10)}
                     value={slotDate}
                     onChange={(e) => setSlotDate(e.target.value)}
-                    className="h-11 rounded-lg border lg:h-8 border-line bg-white px-2.5 text-[12.5px] text-ink outline-none focus:border-maroon"
+                    className="h-11 rounded-sm lg:rounded-lg border lg:h-8 border-line bg-white px-2.5 text-[12.5px] text-ink outline-none focus:border-maroon"
                   />
                 </div>
                 <span className="text-[12px] font-medium text-muted tabular-nums">
@@ -705,7 +705,7 @@ export default function ComposerForm({ variant = 'modal', onClose, onCreated, de
                         disabled={maxed}
                         aria-pressed={picked}
                         onClick={() => toggleSlotTime(tm)}
-                        className={`h-11 rounded-lg border lg:h-8 px-2.5 text-[12px] font-semibold transition-colors disabled:opacity-40 ${
+                        className={`h-11 rounded-sm lg:rounded-lg border lg:h-8 px-2.5 text-[12px] font-semibold transition-colors disabled:opacity-40 ${
                           picked
                             ? 'border-pink-300 mt-c-open-tint text-ink'
                             : 'border-line bg-white text-ink hover:border-maroon/40 hover:bg-blush/30'
@@ -722,6 +722,39 @@ export default function ComposerForm({ variant = 'modal', onClose, onCreated, de
         </div>
       )}
     </>
+  );
+
+  // Members-only posts: also a desktop-only control until 2026-12.
+  const gatePanel = canGate && (
+    <div className="flex flex-col gap-2 rounded-2xl bg-cream p-3">
+      <div className="flex items-center justify-between gap-2">
+        <label className="text-[12.5px] font-semibold text-ink" htmlFor="composer-audience">Who can see this?</label>
+        <MeetDropdown
+          id="composer-audience"
+          size="sm"
+          placement="top-end"
+          ariaLabel="Who can see this?"
+          value={audience === 'tier' ? audienceTierId : audience}
+          onChange={pickAudience}
+          options={[
+            { value: 'public', label: 'Everyone' },
+            ...(hasLiveFree ? [{ value: 'free_subscribers', label: 'Free subscribers' }] : []),
+            ...liveTiers.filter((t) => t.type === 'paid').map((t) => ({
+              value: t.id, label: `${t.name} (${formatInr(t.price_inr)}/mo)`,
+            })),
+          ]}
+        />
+      </div>
+      {audience !== 'public' && (
+        <input
+          className="h-11 w-full rounded-sm lg:h-9 lg:rounded-xl border border-line bg-white px-3 text-[12.5px] text-ink outline-none placeholder:text-muted focus:border-maroon"
+          maxLength={200}
+          value={teaserLine}
+          onChange={(e) => setTeaserLine(e.target.value)}
+          placeholder="Teaser line for non-members (optional)"
+        />
+      )}
+    </div>
   );
 
   // Full-screen mobile composer (v2): X / you / audience / Post header, borderless canvas
@@ -809,6 +842,7 @@ export default function ComposerForm({ variant = 'modal', onClose, onCreated, de
           )}
 
           {attachPanel && <div ref={attachRef} className="px-4 pb-3">{attachPanel}</div>}
+          {gatePanel && <div className="px-4 pb-3">{gatePanel}</div>}
 
           {collabOn && collabOpen && (
             <div ref={collabRef} className="border-t border-line px-4 py-3">
@@ -853,8 +887,9 @@ export default function ComposerForm({ variant = 'modal', onClose, onCreated, de
           )}
 
           <div className="mt-composer-full__toolbar items-center">
-            {/* Icon tools (44px): the post types live here now, not in tabs above the text. */}
-            <div className="flex min-w-0 items-center gap-0.5 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            {/* Icon tools (44px): the post types live here now, not in tabs above the text.
+                On a narrow phone the row scrolls sideways; the fade at its edge says so. */}
+            <div className="flex min-w-0 flex-1 items-center gap-0.5 overflow-x-auto pr-6 [mask-image:linear-gradient(to_right,#000_calc(100%-24px),transparent)] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
               <button type="button" onClick={() => fileRef.current?.click()} aria-label="Add photo" className={tool(false)}><Image size={20} aria-hidden="true" /></button>
               <button type="button" onClick={toggleTitle} aria-pressed={thread} aria-label={thread ? 'Remove title' : 'Add title (makes a thread)'} className={tool(thread)}><Type size={20} aria-hidden="true" /></button>
               <button type="button" onClick={() => toggleFormat('question')} aria-pressed={!thread && format === 'question'} aria-label="Ask as a question" className={tool(!thread && format === 'question')}><CircleHelp size={20} aria-hidden="true" /></button>
@@ -875,7 +910,8 @@ export default function ComposerForm({ variant = 'modal', onClose, onCreated, de
               )}
             </div>
             <span aria-live="polite" className={`shrink-0 pr-2 text-[12px] tabular-nums ${body.length > max ? 'mt-counter--over font-semibold text-error-fg' : 'text-muted'}`}>
-              {fmtCount(body.length)} / {fmtCount(max)}
+              {/* Nothing to count yet: leave the room to the tools. */}
+              {body.length > 0 && `${fmtCount(body.length)} / ${fmtCount(max)}`}
             </span>
             <input ref={fileRef} type="file" accept={TYPES.join(',')} multiple hidden onChange={(e) => addFiles(e.target.files)} />
           </div>
@@ -1140,37 +1176,7 @@ export default function ComposerForm({ variant = 'modal', onClose, onCreated, de
 
                 {attachPanel}
 
-                {canGate && (
-                  <div className="flex flex-col gap-2 rounded-2xl bg-cream p-3">
-                    <div className="flex items-center justify-between gap-2">
-                      <label className="text-[12.5px] font-semibold text-ink" htmlFor="composer-audience">Who can see this?</label>
-                      <MeetDropdown
-                        id="composer-audience"
-                        size="sm"
-                        placement="top-end"
-                        ariaLabel="Who can see this?"
-                        value={audience === 'tier' ? audienceTierId : audience}
-                        onChange={pickAudience}
-                        options={[
-                          { value: 'public', label: 'Everyone' },
-                          ...(hasLiveFree ? [{ value: 'free_subscribers', label: 'Free subscribers' }] : []),
-                          ...liveTiers.filter((t) => t.type === 'paid').map((t) => ({
-                            value: t.id, label: `${t.name} (${formatInr(t.price_inr)}/mo)`,
-                          })),
-                        ]}
-                      />
-                    </div>
-                    {audience !== 'public' && (
-                      <input
-                        className="h-9 w-full rounded-xl border border-line bg-white px-3 text-[12.5px] text-ink outline-none placeholder:text-muted focus:border-maroon"
-                        maxLength={200}
-                        value={teaserLine}
-                        onChange={(e) => setTeaserLine(e.target.value)}
-                        placeholder="Teaser line for non-members (optional)"
-                      />
-                    )}
-                  </div>
-                )}
+                {gatePanel}
               </div>
 
               {/* Inline Mascot Creative Card Swatch Picker (≤ 140 chars, text-only) */}
