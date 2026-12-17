@@ -774,7 +774,7 @@ const Navbar = ({ compact = false }) => {
           )}
 
           {/* Right actions */}
-          <div className={`flex items-center gap-1 ${onExplore && !user ? 'ml-auto sm:ml-[var(--space-2)]' : 'ml-auto'}`}>
+          <div className={`flex items-center gap-1 max-[379px]:gap-0 [&>*]:shrink-0 ${onExplore && !user ? 'ml-auto sm:ml-[var(--space-2)]' : 'ml-auto'}`}>
 
             {/* Search — always-on creator discovery entry point. Explore has its own search. */}
             {!onExplore && <Link
@@ -798,7 +798,7 @@ const Navbar = ({ compact = false }) => {
                 {/* Notifications bell */}
                 {/* Phone: not `relative`, so the panel anchors to the full-width nav, not the
                     bell (which sits mid-bar and pushed the panel off the left edge). */}
-                <div ref={notifRef} className="shrink-0 sm:relative">
+                <div ref={notifRef} className="sm:relative">
                   <button
                     onClick={() => { setNotifOpen(o => !o); setDropdownOpen(false); setMenuOpen(false); }}
                     className="relative p-2.5 rounded-full text-gray-500 hover:text-primary hover:bg-primary/5 transition-colors duration-150 outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"
