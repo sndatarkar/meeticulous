@@ -9,7 +9,8 @@
 import { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import Ic from '../Ic';
 import { IC } from '../adminNav';
-import { Card, Skeleton, Btn } from '../ui';
+import { Card, Btn } from '../ui';
+import { NetworkLoading, LoadFailed } from './SeoLoading';
 import { adminSeoLinkGraph } from '../../../services/api';
 import SeoInspector from './SeoInspector';
 import MeetDropdown from '../../ui/MeetDropdown';
@@ -440,15 +441,8 @@ export default function SeoNetwork() {
   }, [state.data]);
 
   // ── Render ──────────────────────────────────────────────────────────────────
-  if (state.loading) return <Skeleton className="h-[70vh]" />;
-  if (state.error) {
-    return (
-      <Card className="text-sm">
-        <p className="adm-t2 mb-3">{state.error}</p>
-        <Btn size="sm" variant="outline" icon="refresh" onClick={load}>Retry</Btn>
-      </Card>
-    );
-  }
+  if (state.loading) return <NetworkLoading />;
+  if (state.error) return <LoadFailed what="The link network" onRetry={load} />;
   if (!state.data?.nodes?.length) {
     return (
       <Card className="text-center py-10">
