@@ -51,6 +51,7 @@ const PRODUCT_MENU = [
     { label: 'Notifications',     href: '/features/notifications',     desc: 'Automatic WhatsApp + email reminders',      icon: Bell,             tone: 'amber' },
     { label: 'Availability',      href: '/features/availability',      desc: 'Buffers, limits and hours that fit you',    icon: Clock,            tone: 'violet' },
     { label: 'Reviews & ratings', href: '/features/reviews',           desc: 'Collect reviews that win more bookings',    icon: Star,             tone: 'pink' },
+    { label: 'Analytics',         href: '/features/analytics',         desc: 'See earnings, bookings and repeat clients', icon: TrendingUp,       tone: 'orange' },
     { label: 'Explore',           href: '/explore',                    desc: 'Get discovered in the marketplace',         icon: Search,           tone: 'teal' },
   ] },
 ];
@@ -109,6 +110,7 @@ const RESOURCES_MENU = [
   { header: 'Get started', items: [
     { label: 'How it works',        href: '/how-it-works',        desc: 'The 3-minute setup',  icon: Sparkles },
     { label: 'Earnings calculator', href: '/earnings-calculator', desc: 'See what you keep',    icon: TrendingUp },
+    { label: 'Message templates',   href: '/templates',           desc: 'Copy, edit and send', icon: MessageCircle },
     { label: 'Documentation',       href: '/help/docs',           desc: 'Guides & how-tos',    icon: BookOpen },
   ] },
   { header: 'Discover', items: [

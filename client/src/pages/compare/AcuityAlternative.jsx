@@ -543,8 +543,8 @@ export default function AcuityAlternative() {
             </li>
           </ul>
           <p className="mt-6 text-sm text-[var(--ct-body)]">
-            Still choosing? Read our guide to the{' '}
-            <Link to="/blog/best-appointment-booking-apps-india" className="font-semibold text-[var(--ct-ink)] underline underline-offset-4">appointment booking apps people use in India</Link>.
+            Decided already? Here is{' '}
+            <Link to="/blog/get-started-with-meeticulous" className="font-semibold text-[var(--ct-ink)] underline underline-offset-4">how to get set up on Meeticulous</Link>.
           </p>
         </div>
       </section>

@@ -21,7 +21,7 @@ app.use('/api/services-directory', servicesDirectoryRoutes);
 
 // Awaitable chain stub: every listed fluent method returns `this`, and awaiting
 // the object resolves `resolved`.
-const awaitable = (resolved, methods = ['select', 'eq', 'not', 'order', 'limit']) => {
+const awaitable = (resolved, methods = ['select', 'eq', 'not', 'order', 'limit', 'range']) => {
   const obj = {};
   methods.forEach((m) => { obj[m] = jest.fn().mockReturnValue(obj); });
   obj.then = (resolve, reject) => Promise.resolve(resolved).then(resolve, reject);
