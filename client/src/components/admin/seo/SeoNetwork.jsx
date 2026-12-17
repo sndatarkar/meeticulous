@@ -16,12 +16,14 @@ import MeetDropdown from '../../ui/MeetDropdown';
 
 // Muted categorical hues — distinct but restrained so the graph stays airy on both themes.
 const TYPE_COLOR = { static: '#8fa0b8', blog: '#2fb39b', service: '#5b8def', host: '#FF9FB0', unknown: '#b6bfca', other: '#b6bfca' };
-const TYPE_LABEL = { static: 'Static & landing', blog: 'Blog post', service: 'Service page', host: 'Host profile', unknown: 'Other', other: 'Other' };
-const TYPE_ORDER = ['static', 'blog', 'service', 'host', 'other'];
+const TYPE_LABEL = { static: 'Static & landing', blog: 'Blog post', service: 'Service page', host: 'Host profile', product: 'Product', product_list: 'Product list', course: 'Course', course_list: 'Course list', membership: 'Membership', unknown: 'Other', other: 'Other' };
+const TYPE_ORDER = ['static', 'blog', 'service', 'host', 'product', 'product_list', 'course', 'course_list', 'membership', 'other'];
 // Page-type priority for the anchored layout — which pages earn the 8 outer slots.
 const TYPE_PRIORITY = { static: 1, blog: 2, service: 3, host: 4, unknown: 5, other: 5 };
 const ORPHAN = '#e0a458', ERRC = '#e5534b';
-const typeColor = (t) => TYPE_COLOR[t] || TYPE_COLOR.other;
+// A host's products, courses and memberships share the profile colour.
+const HOST_PAGES = new Set(['product', 'product_list', 'course', 'course_list', 'membership']);
+const typeColor = (t) => TYPE_COLOR[HOST_PAGES.has(t) ? 'host' : t] || TYPE_COLOR.other;
 const typeLabel = (t) => TYPE_LABEL[t] || 'Other';
 
 // Physics (spring-electrical); forces scale by a cooling alpha so the graph settles.

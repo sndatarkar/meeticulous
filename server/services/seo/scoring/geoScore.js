@@ -3,6 +3,10 @@
 // retrieve and cite the page. NOT any engine's ranking formula. Weighted dimensions
 // then hard caps, same shape as seoScore. Evidence levels per docs/seo-scoring-framework.md.
 const { geoWeights, profileFor } = require('./weights');
+const { HOST_DATA_TYPES } = require('../pageClassify');
+
+// Only these pages can show guest reviews.
+const REVIEWED_TYPES = new Set(['host', 'service', 'product']);
 
 const clamp = (n) => Math.max(0, Math.min(100, Math.round(n)));
 
@@ -64,18 +68,22 @@ const DIMS = [
     key: 'evidence', label: 'Evidence', evidence: 'industry',
     fn: (s) => {
       let sc = 0; const miss = [];
+      const noReviews = HOST_DATA_TYPES.has(s.type) && !REVIEWED_TYPES.has(s.type);
       if (s.stats >= 3) sc += 0.35; else miss.push('few concrete statistics');
       if (s.externalCitations >= 2) sc += 0.4; else if (s.externalCitations >= 1) sc += 0.2; else miss.push('no citations to sources');
-      if (s.quotes >= 1) sc += 0.15; else miss.push('no quotations');
-      if (s.reviewCount >= 3) sc += 0.15; // first-party proof (service/profile)
+      if (noReviews) sc /= 0.75; // no review points to win here, so the rest is worth the full score
+      else {
+        if (s.quotes >= 1) sc += 0.15; else miss.push('no quotations');
+        if (s.reviewCount >= 3) sc += 0.15; // first-party proof (service/profile/product)
+      }
       sc = Math.min(1, sc);
       // Profile/service pages get their evidence from the host's own data, not from
       // writing: citations = the host's social links (sameAs), quotations = visible
       // guest reviews. Blog-style advice ("cite reputable sources") misleads there.
-      if (s.type === 'host' || s.type === 'service') {
+      if (HOST_DATA_TYPES.has(s.type)) {
         const todo = [];
         if (s.externalCitations < 2) todo.push('add 2+ social or website links in profile settings (Instagram, LinkedIn, YouTube, website)');
-        if (s.quotes < 1 || s.reviewCount < 3) todo.push('collect 3+ guest reviews');
+        if (!noReviews && (s.quotes < 1 || s.reviewCount < 3)) todo.push('collect 3+ guest reviews');
         const reason = todo.length ? `Thin supporting evidence: ${miss.join(', ') || 'few reviews'}.` : 'Backed by reviews, social links and concrete figures.';
         return { score: sc, reason, fix: todo.length ? `${todo.join('; ')}.`.replace(/^./, (c) => c.toUpperCase()) : null };
       }
