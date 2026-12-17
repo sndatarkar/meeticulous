@@ -253,9 +253,7 @@ const paginate = (ranked, page, limit) => {
 // honour the same filters.
 function buildResponse(lists, controls) {
   const { category, service, q, price, kind, page, limit } = controls;
-  const shown = controls.plain && lists.services
-    ? { ...lists, services: lists.services.map((entry) => ({ ...entry, pins: [] })) } : lists;
-  const answer = resolve(shown, controls, OPEN_TYPES);
+  const answer = resolve(lists, controls, OPEN_TYPES);
   if (!answer) return null; // the one list this answer needs is missing
   const { type, found, counts, controls: used } = answer;
   const { cards, parsed, applied, match } = found[type];

@@ -23,7 +23,7 @@ _Last updated: 2026-12-16_
 
 - `/explore` opens on a headline, the search box and two buttons, like Google's homepage (`Hero` in `pages/Explore.jsx`). Keep it that bare: new things go below the fold or into the box's ideas (`IDEAS` in `ExploreSearch.jsx`).
 - The headline (`components/explore/Headline.jsx`) changes every 4 seconds, waits while the guest searches, and reads as one steady sentence to screen readers and search engines. Its lines are `NEEDS`.
-- Surprise Me: `plain=1` in the address and the API drops team picks (`buildResponse` in `exploreController.js`). When ads exist, they must be dropped there too. New words clear it.
+- Surprise Me: `plain=1` in the address; `explain()` in `lib/exploreSearch.js` leaves team picks out. The cached lists are never copied or changed for it. When ads exist, they must be dropped there too. New words clear it.
 - The ranking rules are the same either way, and normal results keep their "Team pick" label.
 
 ## Explore: split bar and filters from words (release/2026-12) — 2026-12-16

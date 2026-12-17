@@ -104,7 +104,7 @@ function searchAll(lists, controls, open) {
     if (!list) continue;
     // Each page searches with the filters it has, so a tab's count is what the tab shows.
     const options = { q: controls.q, named: name === named, ...Object.fromEntries(TYPE_FILTERS[name].map((key) => [key, controls[key]])) };
-    const result = name === 'hosts' ? searchHosts(list, { ...options, courses: lists.courses, products: lists.products }) : search(list, options);
+    const result = name === 'hosts' ? searchHosts(list, { ...options, courses: lists.courses, products: lists.products }) : search(list, { ...options, plain: controls.plain });
     found[name] = { ...result, total: result.cards.length };
   }
   return found;
@@ -124,7 +124,7 @@ function isPinned(services, q, now = Date.now()) {
 function resolve(lists, asked, open) {
   let controls = asked;
   let found = searchAll(lists, controls, open);
-  const readable = () => Boolean(controls.q) && !isPinned(lists.services, controls.q);
+  const readable = () => Boolean(controls.q) && (controls.plain || !isPinned(lists.services, controls.q));
 
   // Judged on every page that has prices, whichever was asked for, so an address opened
   // again is read the same way. Hosts has none: it would call any price a match.
