@@ -31,6 +31,11 @@ router.get('/lists', require('../controllers/prerenderLists').renderIndex);
 router.get('/lists/:slug', require('../controllers/prerenderLists').renderList);
 router.use('/lists', (req, res) => res.status(404).send('Not found'));
 
+// /prerender/badges/<slug>: who earned each badge first. MUST stay above /:username.
+router.get('/badges', require('../controllers/badgeDirectoryController').renderIndex);
+router.get('/badges/:slug', require('../controllers/badgeDirectoryController').renderPage);
+router.use('/badges', (req, res) => res.status(404).send('Not found'));
+
 router.get('/:username', renderProfileMeta);
 
 // GET /prerender/:username/products|courses|membership — profile tab meta shell.
