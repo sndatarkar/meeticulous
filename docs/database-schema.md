@@ -771,6 +771,14 @@ Items previously listed here as pending are now live:
   written "Key takeaways"). Service role only. Without it the blog page hides comments and reactions and
   posts load without a summary. Rollback in file header.
 
+- **v3.265** (`v3.265_seo_crawl_retention.sql`) — **NOT APPLIED YET.** Nightly clean-up of SEO check history, function `prune_seo_crawls()`: page details emptied after
+  7 days, page rows and issues deleted after 90. The two newest finished runs, the run list and the score history are always kept. Undo in file header.
+- **v3.264** (`v3.264_search_views.sql`) — **APPLIED 2026-12-17.** Table `search_views` (one row per Explore results view: words, filters, cards seen, cards opened),
+  functions `log_search_view(jsonb)` and `search_report(int)`, and a nightly job that deletes rows after 12 months. Service role only, no visitor,
+  account or IP data. Undo in file header.
+- **v3.262** (`v3.262_explore_trust_inputs.sql`) — **APPLIED 2026-12-16** on the Meeticulous DB (founder-requested) and verified: 79 rows, readable by the server, refused to the public key. Function `explore_trust_inputs()`: counts per service, product and course
+  (different buyers, host cancellations, visible guest reviews, open days, outside sites) for the new Explore ranking. Service role only, no
+  personal data. Without it every listing gets neutral trust. Undo in file header.
 - **v3.261** (`v3.261_score_new_listings.sql`) — **APPLIED 2026-12-16** on the Meeticulous DB (founder-requested) and verified: create, edit and hours each rescore (tested in a rolled-back transaction), existing scores unchanged. Two triggers give a service its Explore score when it is created or
   edited, and when its host changes weekly hours. Before, that waited for the Friday pass or a first booking. No code depends on it. Undo in file header.
 - **v3.260** (`v3.260_search_controls.sql`) — **APPLIED 2026-12-16** on the Meeticulous DB (founder-requested) and verified: both tables empty, RLS on, no anon/authenticated access, pin clashes refused. Adds `search_hidden` (a service, or a host and all their listings, kept

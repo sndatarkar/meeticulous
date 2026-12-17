@@ -782,6 +782,8 @@ export const getLeaderboard        = (params)            => API.get('/leaderboar
 export const getMyLeaderboardRank  = (params)            => API.get('/leaderboard/me', { params });
 export const getList               = (slug)              => API.get(`/lists/${encodeURIComponent(slug)}`);
 export const getListsIndex         = ()                  => API.get('/lists');
+export const getBadgeIndex         = ()                  => API.get('/badges');
+export const getBadgePage          = (slug)              => API.get(`/badges/${encodeURIComponent(slug)}`);
 export const getMyKarma            = ()                  => API.get('/vendor/karma');
 export const setLeaderboardListing = (listed)            => API.put('/vendor/karma/leaderboard', { listed });
 export const adminGetKarma         = (profileId, subject) => API.get(`/admin/karma/${profileId}`, { params: { subject } });
@@ -838,6 +840,7 @@ export const logExploreClick = (payload) => {
 // ── Search console (admin) ────────────────────────────────────
 export const adminGetSearchListings = ()       => API.get('/admin/search/listings');
 export const adminGetSearchListing  = (id)     => API.get(`/admin/search/listings/${id}`);
+export const adminGetSearchReport   = (days)   => API.get('/admin/search/report', { params: { days } });
 export const adminTrySearch         = (params) => API.get('/admin/search/try', { params });
 export const adminGetSearchHidden   = ()       => API.get('/admin/search/hidden');
 export const adminHideFromSearch    = (data)   => API.post('/admin/search/hidden', data);

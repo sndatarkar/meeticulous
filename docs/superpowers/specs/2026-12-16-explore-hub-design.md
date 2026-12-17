@@ -371,6 +371,20 @@ how often guests switch tabs straight after a search. Often means the page choic
 | Stage order, and the opening mark of 6 items from 3 hosts | Proposed |
 | Paid goods hidden until the host can sell | Proposed |
 | Two per host in the first 8 when browsing | Proposed |
+| On scroll the search bar itself moves into the top bar with its filters, and all filters share one animated menu; phones get chips in a sheet (replaces native selects and 5.4) | Founder, 2026-12-16 |
+| On card hover the arrow opens into the action. Under the name: the host's profession only | Founder, 2026-12-16 |
+| Button words are fixed per card type, free or paid: Schedule It, Get It, Subscribe It (stage 3), Learn It, Visit It. The rule is in `design-system/BRAND_RULES.md` | Founder, 2026-12-17 |
+| Host card: cover, photo, standard verified tick by the name, and four counts (services, courses, products, memberships), zeros included. No price, bookings, next slot or linked-account badges | Founder, 2026-12-17 |
+| The page switcher is one continuous ee thread; the current page's loop keeps its colour | Founder, 2026-12-17 |
+| The start page's first screen is as bare as Google's homepage: a headline, the box, two buttons, space. Nothing is added there; lists start below the fold | Founder, 2026-12-17 |
+| Headline: "Find someone / something Meeticulous" + a changing line. Someone = a person, something = a course or download. No italics | Founder, 2026-12-17 |
+| Search It (right) searches. Surprise Me (left) is the same search in plain order, without team picks or future ads (`plain=1`); with an empty box it opens `/moments`. The page does not mention the difference | Founder, 2026-12-17 |
+| Links to the four lists sit in the top bar on the start page (in the menu on phones) and step aside when the search bar arrives | Founder, 2026-12-17 |
+| Start page bar: words only, also in the top bar, where just its size changes. The bar stays over the footer | Founder, 2026-12-17 |
+| On every Explore page the corner ee goes to `/explore`, not the website's homepage | Founder, 2026-12-17 |
+| Profession, City and Price are searchable selects showing five options | Founder, 2026-12-17 |
+| Typed price, profession and product type become filters, like city already does | Founder, 2026-12-16 |
+| A price search never opens Hosts, which has no price filter | Follows from the above |
 | Hosts opens in stage 2 with all 8 hosts | Founder, 2026-12-16 |
 | Tab counts show real matches only; a fallback counts 0 | Stage 2 plan |
 | A tie goes to Services only when it is one of the tied pages, else to the first tied tab | Stage 2 plan |

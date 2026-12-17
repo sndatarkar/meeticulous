@@ -291,10 +291,10 @@
 
 ## 17. Service Categories — redesign (branch `feat/service-categories`)
 **Purpose:** Profession-scoped categories for services; each service stores a validated `(category, primary_category)` pair, feeding both host UX and public SEO landing pages.
-- **Primary (server):** `server/lib/serviceCategory.js` (`resolveAndValidateCategory` → `{ok,value,primary}`), `serviceCategoryController.js` (admin CRUD + cached public list), `servicesDirectoryController.js` (SEO landing payloads), `exploreController.js` (`listServices` — one cached list per type, `explore:v7:*`; tab counts; `type=auto`), `lib/exploreChoose.js` (which page a search opens), `services/exploreGoods.js` (courses and products as search entries; paid ones only while `payoutEligibility.readySellers` says the host can sell), `services/searchControls.js` (hidden items, shared by every list), `searchAdminController.js` (search console: scores, hide, pins, try a search) + `server/lib/scoreBreakdown.js` + `server/lib/exploreSearch.js` (deterministic query parse: topic words + city + mode, synonyms, prefix match, exact→partial→relaxed fallbacks surfaced as `meta.match`)
+- **Primary (server):** `server/lib/serviceCategory.js` (`resolveAndValidateCategory` → `{ok,value,primary}`), `serviceCategoryController.js` (admin CRUD + cached public list), `servicesDirectoryController.js` (SEO landing payloads), `exploreController.js` (`listServices` — one cached list per type, `explore:v7:*`; tab counts; `type=auto`), `lib/exploreResolve.js` (one search across every page; typed price, profession and product type become filters), `lib/exploreChoose.js` (which page a search opens), `services/exploreGoods.js` (courses and products as search entries; paid ones only while `payoutEligibility.readySellers` says the host can sell), `services/searchControls.js` (hidden items, shared by every list), `searchAdminController.js` (search console: scores, hide, pins, try a search) + `server/lib/scoreBreakdown.js`; new ranking behind flag `explore_ranker_v2`: `server/lib/exploreRank.js` + `exploreTrust.js` + `server/services/exploreTrustInputs.js` + `server/lib/exploreSearch.js` (deterministic query parse: topic words + city + mode, synonyms, prefix match, exact→partial→relaxed fallbacks surfaced as `meta.match`)
 - **Writers (both stamp the pair, with 42703 schema fallback):** `serviceController.js` (`/api/services`), `hostController.js` (`/api/host/services`, `PUT /api/host/categories` — profession change de-categorises services and returns `services_cleared`)
 - **Routes:** `/api/service-categories/*` (public, cached `svccat:`), `/api/admin/service-categories/*` (admin, 4 mutations bust `svccat:`+`svcdir:`+sitemap cache), `/api/services-directory` + `/api/services-directory/:profession` (cached `svcdir:`), `/api/explore` (`type`, `prefer`, `kind`, `category`/`service` params — `service` requires `category` else 400)
-- **Client:** `ServiceCategoryPicker` (dashboard `ServiceForm` + onboarding `FirstServiceStep`), `CategoriesSection.jsx` (profile settings, shows `services_cleared` toast), Explore hub: `pages/Explore.jsx` (`/explore` start page), `pages/ExploreResults.jsx` (`/explore/{services,hosts,courses,products}`), `components/explore/*` (search bar, filters, suggestions, docking, tabs, cards), `config/exploreTypes.js` + `utils/exploreUrl.js` (open types, address ↔ filters), search console `pages/admin/search/*` (`/admin/search/{listings,try,pins,hidden}`), `ServicesDirectory.jsx` (`/services`) + `ProfessionServices.jsx` (`/services/:profession`) with `ServiceCategoryCard` + `professionIcons.js`
+- **Client:** `ServiceCategoryPicker` (dashboard `ServiceForm` + onboarding `FirstServiceStep`), `CategoriesSection.jsx` (profile settings, shows `services_cleared` toast), Explore hub: `pages/Explore.jsx` (`/explore` start page), `pages/ExploreResults.jsx` (`/explore/{services,hosts,courses,products}`), `components/explore/*` (search bar, filters, suggestions, docking, tabs, cards), `config/exploreTypes.js` + `utils/exploreUrl.js` (open types, address ↔ filters), search console `pages/admin/search/*` (`/admin/search`, `/admin/search/{queries,listings,try,pins,hidden}`; tracking: `components/explore/TrackedResults.jsx` + `utils/searchView.js` → `searchViewController.js`), `ServicesDirectory.jsx` (`/services`) + `ProfessionServices.jsx` (`/services/:profession`) with `ServiceCategoryCard` + `professionIcons.js`
 - **DB Tables:** `services` (`category`, `primary_category`), `service_categories` (`primary_category`, `slug`, `name`, `description`, `icon`)
 - **Migration:** `v3.60_service_category_integrity.sql` — composite FK + CHECK + SEO columns. **PENDING both DBs**
 - **Seed:** `server/config/serviceCategorySeed.js` + `server/scripts/seedServiceCategories.js` (gap-fills `description`; re-run after v3.60)
@@ -357,3 +357,18 @@
   8. Confirm the release is live on both Render (API) and Vercel (site).
   9. Turn the `host_webhooks` flag ON. It is global: every host sees the card at once, and every Pro host can use it. So do step 10 straight away, and be ready to turn the flag off again.
   10. Send one real test from a Pro account into Make or similar and confirm it arrives and is signed.
+
+## 22. Public badge pages (`/badges`) — built 2026-12-17
+
+`/badges` lists every badge a host can hold; `/badges/:slug` shows the first three hosts to earn it on a podium, then every holder in order.
+
+| Piece | File |
+|---|---|
+| Who is listed, order, SEO payload | `server/services/badgeDirectory.js` |
+| Words for each badge (API + crawler HTML) | `server/config/badgeCopy.js` (change it when a `badge_rules` row changes) |
+| API `GET /api/badges`, `/api/badges/:slug`, and `/prerender/badges` HTML | `server/controllers/badgeDirectoryController.js` |
+| Pages | `client/src/pages/badges/` |
+| Crawler routing | `client/middleware.js` (same branch as `/lists`) |
+| Sitemap | `sitemap-lists.xml` (index + badges with 5 or more holders) |
+
+Founder rulings (2026-12-17): places go to whoever earned the badge first; hosts hidden from the karma leaderboard are still listed here; a reschedule is not a cancellation; a free booking counts. Not shown: `needs-improvement`, the team-member badge, negative and archived badges, and holders with no public page.

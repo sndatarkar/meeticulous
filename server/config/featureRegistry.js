@@ -111,6 +111,8 @@ const REGISTRY = [
   // Opt-in (ships OFF — seeded disabled in v3.204, and enabled:false here so the registry
   // upsert creates it OFF even before the migration runs).
   { key: 'coupons',              label: 'Coupons',              category: 'Payments', scope: 'both',     enabled: false, description: 'Host discount codes applied at checkout. Off = codes are rejected and no discount is applied.' },
+  // Opt-in (ships OFF; also fail-closed in featureFlags). Changes the order guests see.
+  { key: 'explore_ranker_v2',    label: 'New Explore Ranking',  category: 'Operations', scope: 'both',    enabled: false, description: 'Order Explore by how well a listing matches the search (75 points) and how trusted it is (25 points), and correct typing errors. Off = the old order. Compare both in Guest Search → Try a Search before switching.' },
   { key: 'review_submission',    label: 'Review Submission',    category: 'Engagement', scope: 'both', description: 'Guests and hosts review each other after a completed booking. Off = all new reviews blocked (both directions).' },
   { key: 'customer_bookings',    label: 'Customer Booking History', category: 'Engagement', scope: 'customer', description: 'Guest "my bookings" dashboard. Off = page hidden.' },
 
