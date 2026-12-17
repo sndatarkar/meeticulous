@@ -5,7 +5,7 @@ import { getBlogs } from '../services/api';
 import { prerendered } from '../services/prerenderData';
 import Seo from '../components/common/Seo';
 import { ogCard } from '../config/ogImages';
-import { SITE_URL, collectionPageJsonLd, breadcrumbJsonLd } from '../utils/seo';
+import { SITE_URL, collectionPageJsonLd, breadcrumbJsonLd, organizationJsonLd } from '../utils/seo';
 import { heroIllo } from './BlogPost';
 import { blogImageProps } from '../utils/blogImage';
 import { BLOG_TOPICS, topicOf, START_HERE, BY_PROFESSION, PRODUCT_STEPS, FREE_TOOLS } from '../data/blogIndex';
@@ -93,6 +93,7 @@ const Blog = () => {
         image={ogCard('blog-index')}
         canonical={`${SITE_URL}/blog`}
         jsonLd={[
+          organizationJsonLd(),
           collectionPageJsonLd({
             name, description, url: '/blog',
             items: posts.filter((p) => p.slug && p.title).map((p) => ({ name: p.title, url: `/blog/${p.slug}` })),
