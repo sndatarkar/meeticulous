@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ArrowLeft, BarChart2, Briefcase, CalendarClock, ChevronDown, CircleAlert, CircleHelp, Headset, Image, ImagePlus, LayoutGrid, Megaphone, Plus, Type, UserPlus, X } from 'lucide-react';
+import { ArrowLeft, BarChart2, Briefcase, CalendarClock, ChevronDown, CircleAlert, CircleHelp, Headset, IdCard, Image, ImagePlus, LayoutGrid, Megaphone, Plus, Type, UserPlus, X } from 'lucide-react';
 import { createItem, getMe, getSpaces } from '../../services/communityApi';
 import useKeyboardInset from './useKeyboardInset';
 import MeetDropdown from '../ui/MeetDropdown';
@@ -130,15 +130,28 @@ export default function ComposerForm({ variant = 'modal', onClose, onCreated, de
   const [photoErr, setPhotoErr] = useState('');
   const [busy, setBusy] = useState(false);
   const [banned, setBanned] = useState(false);
-  const [audienceOpen, setAudienceOpen] = useState(false);
-  const [intentOpen, setIntentOpen] = useState(false);
-  const [spaceOpen, setSpaceOpen] = useState(false);
+  // One box open at a time: 'attach' | 'collab' | 'theme' | 'gate' | 'space' | null.
+  // Two or three at once squashed the writing area. A box that closes keeps what is in
+  // it, and shows as a small chip (extras, below).
+  const [panel, setPanel] = useState(null);
+  const panelSetter = (name) => (next) => setPanel((p) => {
+    const on = typeof next === 'function' ? next(p === name) : next;
+    if (on) return name;
+    return p === name ? null : p;
+  });
+  const audienceOpen = panel === 'space';
+  const setAudienceOpen = panelSetter('space');
+  const spaceOpen = audienceOpen;
+  const setSpaceOpen = setAudienceOpen;
+  const gateOpen = panel === 'gate';
   const [titleOpen, setTitleOpen] = useState(defaultKind === 'thread');
   const [dragging, setDragging] = useState(false);
   // Rich Meeticulous composer attachments: 'none' | 'poll' | 'service' | 'slot_drop'
   const [attachMode, setAttachMode] = useState('none');
+  const attachOpen = panel === 'attach' && attachMode !== 'none';
   const [cardTheme, setCardTheme] = useState('');
-  const [themeOpen, setThemeOpen] = useState(false);
+  const themeOpen = panel === 'theme';
+  const setThemeOpen = panelSetter('theme');
   const [pollOptions, setPollOptions] = useState(['', '']);
   const [pollDuration, setPollDuration] = useState(24);
   const [myServices, setMyServices] = useState([]);
@@ -154,7 +167,8 @@ export default function ComposerForm({ variant = 'modal', onClose, onCreated, de
   // Collaborators (community_collaborators): up to 2 credited co-authors.
   const collabOn = useFeature('community_collaborators');
   const [collaborators, setCollaborators] = useState([]);
-  const [collabOpen, setCollabOpen] = useState(false);
+  const collabOpen = panel === 'collab';
+  const setCollabOpen = panelSetter('collab');
   // Membership audience gate (M3). Only hosts with a live program can gate a post.
   const membershipsOn = useFeature('community_memberships');
   const [program, setProgram] = useState(null);
@@ -183,8 +197,8 @@ export default function ComposerForm({ variant = 'modal', onClose, onCreated, de
   }, [collabOpen]);
   // Same for a poll, service or slot panel.
   useEffect(() => {
-    if (attachMode !== 'none') attachRef.current?.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' });
-  }, [attachMode]);
+    if (attachOpen) attachRef.current?.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' });
+  }, [attachOpen, attachMode]);
 
   // Esc closes the full-screen composer; Tab stays within it. (Esc inside an open
   // mention list is swallowed there, so it closes the list first, not the sheet.)
@@ -580,9 +594,12 @@ export default function ComposerForm({ variant = 'modal', onClose, onCreated, de
   ];
   const toggleAttach = (mode) => {
     setFormat('text'); // one or the other: a poll posts as a poll, not as a question
-    setAttachMode((m) => (m === mode ? 'none' : mode));
+    // The open one's button takes it off the post; a folded one's opens it again.
+    if (attachOpen && attachMode === mode) { setAttachMode('none'); setPanel(null); return; }
+    setAttachMode(mode);
+    setPanel('attach');
   };
-  const attachPanel = attachMode !== 'none' && (
+  const attachPanel = attachOpen && (
     <>
       {/* Inline Poll Builder */}
       {attachMode === 'poll' && (
@@ -724,30 +741,71 @@ export default function ComposerForm({ variant = 'modal', onClose, onCreated, de
     </>
   );
 
-  // Members-only posts: also a desktop-only control until 2026-12.
-  const gatePanel = canGate && (
-    <div className="flex flex-col gap-2 rounded-2xl bg-cream p-3">
-      <div className="flex items-center justify-between gap-2">
-        <label className="text-[12.5px] font-semibold text-ink" htmlFor="composer-audience">Who can see this?</label>
-        <MeetDropdown
-          id="composer-audience"
-          size="sm"
-          placement="top-end"
-          ariaLabel="Who can see this?"
-          value={audience === 'tier' ? audienceTierId : audience}
-          onChange={pickAudience}
-          options={[
-            { value: 'public', label: 'Everyone' },
-            ...(hasLiveFree ? [{ value: 'free_subscribers', label: 'Free subscribers' }] : []),
-            ...liveTiers.filter((t) => t.type === 'paid').map((t) => ({
-              value: t.id, label: `${t.name} (${formatInr(t.price_inr)}/mo)`,
-            })),
-          ]}
-        />
+  // What is on the post but folded away: one line of chips, so the text keeps the room.
+  const attachChip = {
+    poll: cleanPollOpts.length >= 2 ? `poll: ${cleanPollOpts.length} choices` : 'poll',
+    service: `service: ${selectedService?.title || 'none picked'}`,
+    slot_drop: `open slots: ${slotTimes.length || 'none picked'}`,
+  }[attachMode];
+  const pickCollaborators = (next) => {
+    if (next.length > collaborators.length) setPanel(null); // picked: the box has done its job
+    setCollaborators(next);
+  };
+  const foldedAttach = attachMode !== 'none' && !attachOpen;
+  const foldedPeople = collabOn && !collabOpen && collaborators.length > 0;
+  const extras = (foldedAttach || foldedPeople) && (
+    <div className="flex shrink-0 flex-wrap gap-2">
+      {foldedAttach && (
+        <span className="mt-collab-chip">
+          <button type="button" style={{ minHeight: 0 }} onClick={() => setPanel('attach')} className="min-w-0 truncate bg-transparent p-0 pl-2 font-semibold text-maroon">
+            {attachValid ? 'Edit' : 'Finish'} {attachChip}
+          </button>
+          <button type="button" aria-label="Remove attachment" onClick={() => setAttachMode('none')} className="mt-collab-chip__x"><X size={14} strokeWidth={2.5} aria-hidden="true" /></button>
+        </span>
+      )}
+      {foldedPeople && collaborators.map((c) => (
+        <span key={c.id} className="mt-collab-chip">
+          <Avatar author={{ display_name: c.name, avatar_url: c.avatar_url, role: 'host' }} size="s" />
+          <span className="min-w-0 truncate">{c.name}</span>
+          <button type="button" aria-label={`Remove ${c.name}`} onClick={() => setCollaborators((l) => l.filter((x) => x.id !== c.id))} className="mt-collab-chip__x"><X size={14} strokeWidth={2.5} aria-hidden="true" /></button>
+        </span>
+      ))}
+    </div>
+  );
+
+  // Who can see this (hosts with a live membership): a card icon in the toolbar, with a
+  // dot when the post is for members, and a menu that opens upward from the bar.
+  const gateOptions = [
+    { value: 'public', label: 'Everyone' },
+    ...(hasLiveFree ? [{ value: 'free_subscribers', label: 'Free subscribers' }] : []),
+    ...liveTiers.filter((t) => t.type === 'paid').map((t) => ({ value: t.id, label: `${t.name} members`, price: `${formatInr(t.price_inr)}/mo` })),
+  ];
+  const gateValue = audience === 'tier' ? audienceTierId : audience;
+  const gateButton = (className) => canGate && (
+    <button type="button" onClick={() => setPanel((p) => (p === 'gate' ? null : 'gate'))} aria-haspopup="dialog" aria-expanded={gateOpen}
+      aria-label={`Who can see this: ${gateOptions.find((o) => o.value === gateValue)?.label || 'Everyone'}`} title="Who can see this"
+      style={{ minHeight: 0 }} className={`relative ${className(gateOpen || audience !== 'public')}`}>
+      <IdCard size={19} aria-hidden="true" />
+      {audience !== 'public' && <span aria-hidden="true" className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-maroon ring-2 ring-white" />}
+    </button>
+  );
+  const gateMenu = canGate && gateOpen && (
+    <div role="dialog" aria-label="Who can see this?" className="absolute bottom-[calc(100%+8px)] left-3 right-3 z-30 rounded-xl border border-line bg-white p-2 shadow-lg lg:left-5 lg:right-auto lg:w-[300px]">
+      <p className="mb-1 px-2.5 pt-1 text-[12.5px] font-semibold text-ink">Who can see this?</p>
+      <div role="radiogroup" aria-label="Who can see this?">
+        {gateOptions.map((o) => (
+          <button key={o.value} type="button" role="radio" aria-checked={gateValue === o.value} style={{ minHeight: 0 }}
+            onClick={() => { pickAudience(o.value); if (o.value === 'public') setPanel(null); }}
+            className={`flex h-11 w-full items-center gap-2 rounded-lg px-2.5 text-left text-[13.5px] transition-colors lg:h-9 lg:text-[12.5px] ${gateValue === o.value ? 'bg-blush font-semibold text-maroon' : 'font-medium text-ink hover:bg-cream'}`}>
+            <span className="min-w-0 flex-1 truncate">{o.label}</span>
+            {o.price && <span className="shrink-0 tabular-nums text-muted">{o.price}</span>}
+          </button>
+        ))}
       </div>
       {audience !== 'public' && (
         <input
-          className="h-11 w-full rounded-sm lg:h-9 lg:rounded-xl border border-line bg-white px-3 text-[12.5px] text-ink outline-none placeholder:text-muted focus:border-maroon"
+          aria-label="Teaser line for non-members (optional)"
+          className="mt-2 h-11 w-full rounded-sm border border-line bg-white px-3 text-[12.5px] text-ink outline-none placeholder:text-muted focus:border-maroon lg:h-9"
           maxLength={200}
           value={teaserLine}
           onChange={(e) => setTeaserLine(e.target.value)}
@@ -771,7 +829,7 @@ export default function ComposerForm({ variant = 'modal', onClose, onCreated, de
       <>
         {/* Keyboard that overlays (iOS): shrink the sheet to sit above it, so the
             toolbar rests on the keyboard and the scroll area gives up the space. */}
-        <div ref={fullRef} className="mt-composer-full" role="dialog" aria-modal="true" aria-label={pageHeading} onKeyDown={(e) => (e.key === 'Escape' ? closeFull() : onFullKey(e))}
+        <div ref={fullRef} className="mt-composer-full" role="dialog" aria-modal="true" aria-label={pageHeading} onKeyDown={(e) => { if (e.key !== 'Escape') onFullKey(e); else if (panel) setPanel(null); else closeFull(); }}
           style={kbInset ? { bottom: kbInset } : undefined}>
           <header className="mt-composer-full__head">
             <button type="button" onClick={closeFull} aria-label="Close composer" className="grid h-10 w-10 shrink-0 place-items-center rounded-xl text-ink hover:bg-blush/50"><X size={20} aria-hidden="true" /></button>
@@ -805,7 +863,7 @@ export default function ComposerForm({ variant = 'modal', onClose, onCreated, de
 
           <div className="relative">
             {/* eslint-disable-next-line jsx-a11y/no-autofocus -- a composer the user tapped into to write */}
-            <textarea ref={bodyRef} autoFocus rows={4} aria-label={thread ? 'Details' : "What's on your mind?"} placeholder="Share a win, ask about pricing, or swap a playbook…" value={body} onChange={mention.onChange} onKeyDown={mention.onKeyDown} {...mention.aria} className="mt-composer-full__body" />
+            <textarea ref={bodyRef} autoFocus rows={4} onFocus={() => setPanel(null)} aria-label={thread ? 'Details' : "What's on your mind?"} placeholder="Share a win, ask about pricing, or swap a playbook…" value={body} onChange={mention.onChange} onKeyDown={mention.onKeyDown} {...mention.aria} className="mt-composer-full__body" />
             {mention.list}
           </div>
 
@@ -842,12 +900,12 @@ export default function ComposerForm({ variant = 'modal', onClose, onCreated, de
           )}
 
           {attachPanel && <div ref={attachRef} className="px-4 pb-3">{attachPanel}</div>}
-          {gatePanel && <div className="px-4 pb-3">{gatePanel}</div>}
+          {extras && <div className="px-4 pb-3">{extras}</div>}
 
           {collabOn && collabOpen && (
             <div ref={collabRef} className="border-t border-line px-4 py-3">
               <span className="mb-2 block text-[13px] font-semibold text-ink">Collaborators <span className="font-normal text-muted">(up to 2)</span></span>
-              <CollaboratorPicker value={collaborators} onChange={setCollaborators} selfId={user?.id} />
+              <CollaboratorPicker value={collaborators} onChange={pickCollaborators} selfId={user?.id} />
             </div>
           )}
           </div>
@@ -886,7 +944,8 @@ export default function ComposerForm({ variant = 'modal', onClose, onCreated, de
             </div>
           )}
 
-          <div className="mt-composer-full__toolbar items-center">
+          <div className="mt-composer-full__toolbar relative items-center">
+            {gateMenu}
             {/* Icon tools (44px): the post types live here now, not in tabs above the text.
                 On a narrow phone the row scrolls sideways; the fade at its edge says so. */}
             <div className="flex min-w-0 flex-1 items-center gap-0.5 overflow-x-auto pr-6 [mask-image:linear-gradient(to_right,#000_calc(100%-24px),transparent)] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
@@ -902,6 +961,7 @@ export default function ComposerForm({ variant = 'modal', onClose, onCreated, de
               {canCreative && (
                 <button type="button" aria-pressed={themeOpen || !!cardTheme} aria-label="Card background" onClick={() => setThemeOpen((o) => !o)} className={`${tool(themeOpen || !!cardTheme)} text-[14px] font-bold`}>Aa</button>
               )}
+              {gateButton(tool)}
               {collabOn && (
                 <button type="button" aria-pressed={collabOpen} aria-label={`Add collaborators${collaborators.length ? ` (${collaborators.length} added)` : ''}`} onClick={() => setCollabOpen((o) => !o)} className={`relative ${tool(collabOpen)}`}>
                   <UserPlus size={20} aria-hidden="true" />
@@ -990,6 +1050,7 @@ export default function ComposerForm({ variant = 'modal', onClose, onCreated, de
               onDragOver={(e) => { e.preventDefault(); setDragging(true); }}
               onDragLeave={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) setDragging(false); }}
               onDrop={onDropFiles}
+              onKeyDown={(e) => { if (e.key === 'Escape') setPanel(null); }}
               className={`flex h-full w-full flex-col overflow-hidden rounded-3xl border bg-white transition-colors ${
                 dragging ? 'border-maroon ring-2 ring-rose/30' : 'border-line'
               }`}
@@ -1040,8 +1101,8 @@ export default function ComposerForm({ variant = 'modal', onClose, onCreated, de
 
               {/* Pure Borderless Writing Canvas — optional + Add title above, counter tucked bottom-right */}
               <div
-                className="flex min-h-0 flex-1 flex-col gap-3 overflow-hidden px-6 py-3"
-                onClick={() => { setSpaceOpen(false); }}
+                className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto px-6 py-3"
+                onClick={() => { setPanel((p) => (p === 'space' || p === 'gate' ? null : p)); }}
               >
                 {(thread || titleOpen) ? (
                   <div className="flex shrink-0 items-center gap-2 border-b border-line pb-2.5">
@@ -1076,7 +1137,9 @@ export default function ComposerForm({ variant = 'modal', onClose, onCreated, de
                   </button>
                 )}
 
-                <div className="relative flex min-h-0 flex-1 flex-col">
+                {/* Never shorter than a few lines: the canvas scrolls instead. Squashed, the
+                    text ran under the photos. */}
+                <div className="relative flex min-h-[140px] flex-1 shrink-0 flex-col">
                   <textarea
                     id="composer-body"
                     aria-label={thread ? 'Details' : "What's on your mind?"}
@@ -1084,6 +1147,7 @@ export default function ComposerForm({ variant = 'modal', onClose, onCreated, de
                     aria-invalid={!!err || undefined}
                     value={body}
                     placeholder="Share your thoughts…"
+                    onFocus={() => setPanel(null)}
                     className="min-h-0 w-full flex-1 resize-none border-0 bg-transparent p-0 pb-6 text-[16px] leading-relaxed text-ink outline-none placeholder:text-muted/75 focus:ring-0"
                     {...bodyProps}
                   />
@@ -1170,13 +1234,13 @@ export default function ComposerForm({ variant = 'modal', onClose, onCreated, de
                         Done
                       </button>
                     </div>
-                    <CollaboratorPicker value={collaborators} onChange={setCollaborators} selfId={user?.id} />
+                    <CollaboratorPicker value={collaborators} onChange={pickCollaborators} selfId={user?.id} />
                   </div>
                 )}
 
-                {attachPanel}
+                {attachPanel && <div className="shrink-0">{attachPanel}</div>}
 
-                {gatePanel}
+                {extras}
               </div>
 
               {/* Inline Mascot Creative Card Swatch Picker (≤ 140 chars, text-only) */}
@@ -1226,8 +1290,9 @@ export default function ComposerForm({ variant = 'modal', onClose, onCreated, de
               )}
 
               {/* Single Unified Bottom Bar: Photo · Question · Poll · Service · Slot drop · Aa Creative · Collaborators left · Space + Post CTA right */}
-              <div className="flex shrink-0 items-center justify-between gap-3 border-t border-line px-5 py-3.5">
-                <div className="flex items-center gap-1">
+              <div className="relative flex shrink-0 items-center justify-between gap-3 border-t border-line px-5 py-3.5">
+                {gateMenu}
+                <div className="flex min-w-0 items-center gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden [&>button]:shrink-0">
                   <button
                     type="button"
                     onClick={() => fileRef.current?.click()}
@@ -1281,6 +1346,9 @@ export default function ComposerForm({ variant = 'modal', onClose, onCreated, de
                   >
                     Aa
                   </button>
+                  {gateButton((on) => `grid h-9 w-9 place-items-center rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose ${
+                    on ? 'bg-blush text-maroon' : 'text-muted hover:bg-cream hover:text-maroon'
+                  }`)}
                   {collabOn && (
                     <button
                       type="button"
@@ -1298,7 +1366,7 @@ export default function ComposerForm({ variant = 'modal', onClose, onCreated, de
                   <input ref={fileRef} type="file" accept={TYPES.join(',')} multiple hidden onChange={(e) => addFiles(e.target.files)} />
                 </div>
 
-                <div className="flex items-center gap-2">
+                <div className="flex shrink-0 items-center gap-2">
                   {/* Single destination dropdown next to Post button: Main feed or a Space (opens upward cleanly) */}
                   <div className="relative">
                     <button
