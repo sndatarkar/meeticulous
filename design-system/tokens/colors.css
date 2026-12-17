@@ -28,6 +28,11 @@
   --neutral-700:#4D3634; --neutral-800:#34201F; --neutral-900:#2B0A14;
   /* ── Marigold ramp ──────────────────────────────── */
   --marigold-100:#FDF0D2; --marigold-300:#F9D684; --marigold-400:#F6C35A; --marigold-600:#C68A12; --marigold-800:#5A3A00;
+  /* ── Explore ee ─────────────────────────────────────
+     The colours the ee is redrawn in on Explore (hero, and top bar on hover).
+     Founder call 2026-12-16. That animation only: never text, fills or chrome. */
+  --ee-trace-orange:#FE5100; --ee-trace-pink:#F20D78; --ee-trace-yellow:#FFC01E; --ee-trace-teal:#0E9384;
+  --ee-trace-lavender:#6B5CC6; --ee-trace-red:#F12A48; --ee-trace-purple:#8B35F2; --ee-trace-aqua:#5FD0C4;
   /* ── Category accents ───────────────────────────────
      One hue per catalog kind: a light ground (-bg) + a vivid icon (-fg).
      A deliberate EXTENSION beyond the core palette — it adds orange/violet/

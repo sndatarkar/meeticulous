@@ -11,6 +11,7 @@ import { X } from 'lucide-react';
 import ExploreSearch from '../components/explore/ExploreSearch';
 import ExploreTabs from '../components/explore/ExploreTabs';
 import CardGrid, { LoadError } from '../components/explore/CardGrid';
+import TrackedResults from '../components/explore/TrackedResults';
 import Pagination from '../components/guest/Pagination';
 import Seo from '../components/common/Seo';
 import { useAuth } from '../context/AuthContext';
@@ -24,6 +25,8 @@ import { getExploreServices } from '../services/api';
 const PAGE_SIZE = 12;
 const MORE_SIZE = 8;
 const NO_FACETS = { professions: [], cities: [], kinds: [] };
+// Filters the API may find in the typed words, besides city and mode.
+const READ_FROM_WORDS = ['price', 'category', 'service', 'kind'];
 const itemsOf = data => data?.items || data?.services || [];
 
 // Results that are not what was asked for say so.
@@ -45,12 +48,17 @@ export default function ExploreResults({ type }) {
   const filters = useMemo(() => readFilters(params), [params]);
   const key = `${type}:${JSON.stringify(filters)}`;
   const searching = hasSearch(filters, type);
+  // Filters the last search set by its words ("free seo"). They belong to those words, so
+  // they go when new words are searched. One the guest picks or changes is theirs and stays.
+  const fromWords = (state?.read || []).filter(name => filters[name]);
+  const remember = names => (names.length ? { read: names } : {});
 
   const [answer, setAnswer] = useState(null); // the last good API answer
   const [status, setStatus] = useState('loading'); // 'loading' | 'ready' | 'error'
   const [attempt, setAttempt] = useState(0);
   const [more, setMore] = useState([]);
   const settledKey = useRef(null);
+  const asking = useRef(null); // what the answer on screen was asked for, before the address is tidied
   // The router keeps this component between tabs: an answer for another page is not ours to show.
   const result = answer && (answer.type || 'services') === type ? answer : null;
 
@@ -58,13 +66,16 @@ export default function ExploreResults({ type }) {
     const next = { ...filters, page: 1, ...patch };
     // New words are a new search: don't keep it inside the one service a directory link chose.
     const newWords = next.q !== filters.q;
-    if (newWords) next.service = '';
+    if (newWords) {
+      next.service = '';
+      for (const name of fromWords) if (!(name in patch)) next[name] = '';
+    }
     const href = exploreHref(type, next, params);
     if (href === exploreHref(type, filters, params)) { window.scrollTo(0, 0); return; } // no duplicate step for Back
     // A filter refines what is on screen, so the docked bar and the place in the list stay.
     // New words may fit another page better, so the API is asked to choose. A filter never moves the guest.
     const moveTo = newWords && next.q ? { choose: true } : undefined;
-    navigate(href, { replace, state: replace ? { keepScroll: true } : moveTo });
+    navigate(href, { replace, state: replace ? { keepScroll: true, ...remember(newWords ? [] : fromWords.filter(name => !(name in patch))) } : moveTo });
   };
 
   useEffect(() => {
@@ -90,17 +101,23 @@ export default function ExploreResults({ type }) {
         navigate(exploreHref(type, { ...filters, page: totalPages }, params), { replace: true });
         return;
       }
+      asking.current = filters;
       setAnswer(data);
       setStatus('ready');
-      // "yoga in Nagpur" → search "yoga", City "Nagpur". Replaced, not pushed, so Back still
-      // leaves the page, and not fetched again, so one search is logged once.
+      // "free yoga in Nagpur" → search "yoga", Price "Free", City "Nagpur". Replaced, not pushed, so
+      // Back still leaves the page, and not fetched again, so one search is logged once.
       const { parsed, applied } = data.filters || {};
-      if (typeof parsed?.rest === 'string' && applied && (parsed.location || ['online', 'offline'].includes(parsed.mode))) {
-        const tidy = { ...filters, q: parsed.rest, city: applied.city || filters.city, mode: applied.mode || filters.mode };
+      const read = READ_FROM_WORDS.filter(name => applied?.[name] !== undefined && applied[name] !== filters[name]);
+      if (typeof parsed?.rest === 'string' && applied && (parsed.location || ['online', 'offline'].includes(parsed.mode) || read.length)) {
+        const tidy = {
+          ...filters, ...Object.fromEntries(read.map(name => [name, applied[name]])),
+          q: parsed.rest, city: applied.city || filters.city, mode: applied.mode || filters.mode,
+        };
         const tidyKey = `${type}:${JSON.stringify(tidy)}`;
         if (tidyKey !== key) {
           settledKey.current = tidyKey;
-          navigate(exploreHref(type, tidy, params), { replace: true, state: { keepScroll: true } });
+          const set = read.filter(name => applied[name]);
+          navigate(exploreHref(type, tidy, params), { replace: true, state: { keepScroll: true, ...remember([...new Set([...fromWords, ...set])]) } });
         }
       }
     };
@@ -137,6 +154,7 @@ export default function ExploreResults({ type }) {
   }, [filters, user?.id]);
 
   const items = itemsOf(result);
+  const { q: query = '', page: viewPage = 1, ...viewFilters } = asking.current || {};
   const meta = result?.meta || {};
   const ready = status === 'ready' && Boolean(result);
   const lastPage = filters.page >= (meta.totalPages || 0);
@@ -154,7 +172,8 @@ export default function ExploreResults({ type }) {
   const shown = new Set(items.map(item => item.id));
   const extra = more.filter(item => !shown.has(item.id)).slice(0, MORE_SIZE);
 
-  const heading = filters.q ? `${label} for “${filters.q}”` : searching ? `Matching ${many}` : `All ${many}`;
+  const profession = filters.category && answer?.facets?.professions?.find(item => item.slug === filters.category)?.label;
+  const heading = filters.q ? `${label} for “${filters.q}”` : profession ? `${profession} ${many}` : searching ? `Matching ${many}` : `All ${many}`;
   // Only directory links (/services/<profession>) set this one, so it has no box of its own.
   const serviceName = filters.service.replace(/-/g, ' ');
   const { parsed, applied } = result?.filters || {};
@@ -190,13 +209,11 @@ export default function ExploreResults({ type }) {
       />
 
       <div className="mx-auto w-[calc(100%-var(--space-7))] max-w-7xl pb-[var(--space-11)] pt-[var(--space-6)] sm:w-[calc(100%-var(--space-9))]">
-        <div className="mx-auto max-w-5xl">
-          <ExploreSearch type={type} filters={filters} facets={answer?.facets || NO_FACETS}
-            onSearch={q => go({ q })}
-            onFilter={patch => go(patch, { replace: true })} />
-        </div>
+        <ExploreSearch type={type} filters={filters} facets={answer?.facets || NO_FACETS}
+          onSearch={q => go({ q })}
+          onFilter={patch => go(patch, { replace: true })} />
         <div className="mt-[var(--space-6)]">
-          <ExploreTabs type={type} filters={filters} counts={counts} extra={params} />
+          <ExploreTabs type={type} filters={filters} counts={counts} extra={params} state={remember(fromWords)} />
         </div>
 
         <div className="mb-[var(--space-6)] mt-[var(--space-8)] flex flex-wrap items-end justify-between gap-x-[var(--space-6)] gap-y-[var(--space-2)]">
@@ -224,6 +241,8 @@ export default function ExploreResults({ type }) {
           <p role="status" className="m-0 mb-[var(--space-6)] rounded-md bg-[var(--bg-blush)] px-[var(--space-5)] py-[var(--space-4)] text-sm text-[var(--fg-1)]">{note}</p>
         )}
 
+        <TrackedResults answer={status === 'ready' ? result : null} items={items} own={user?.username}
+          view={{ type, query, filters: viewFilters, page: viewPage }} rankOffset={(viewPage - 1) * PAGE_SIZE}>
         {status === 'error' ? <LoadError type={type} onRetry={() => setAttempt(current => current + 1)} />
           : ready && items.length === 0 ? (
             <div className="rounded-xl bg-[var(--bg-page)] px-[var(--space-6)] py-[var(--space-11)] text-center">
@@ -234,7 +253,7 @@ export default function ExploreResults({ type }) {
               {elsewhere.length > 0 && (
                 <div className="mt-[var(--space-6)] flex flex-wrap justify-center gap-[var(--space-3)]">
                   {elsewhere.map(name => (
-                    <Link key={name} to={tabHref(name, filters, params)} className="mt-btn mt-btn--secondary">
+                    <Link key={name} to={tabHref(name, filters, params)} state={remember(fromWords)} className="mt-btn mt-btn--secondary">
                       {`See ${counts[name]} ${counts[name] === 1 ? TYPES[name].one : TYPES[name].many}`}
                     </Link>
                   ))}
@@ -242,9 +261,10 @@ export default function ExploreResults({ type }) {
               )}
             </div>
           ) : (
-            <CardGrid type={type} items={items} loading={!result} dim={status === 'loading'} count={PAGE_SIZE}
+            <CardGrid key={items.map(item => item.id).join()} type={type} items={items} loading={!result} dim={status === 'loading'} count={PAGE_SIZE}
               rankOffset={(filters.page - 1) * PAGE_SIZE} />
           )}
+        </TrackedResults>
 
         {ready && meta.totalPages > 1 && (
           <Pagination page={filters.page} totalPages={meta.totalPages} hrefFor={page => exploreHref(type, { ...filters, page }, params)} />
