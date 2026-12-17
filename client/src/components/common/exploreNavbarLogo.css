@@ -7,7 +7,7 @@
 .explore-nav-ee {
   display: block;
   width: auto;
-  height: var(--space-9);
+  height: calc(var(--space-9) * .85); /* 15% smaller in the same bar: founder, 2026-12-17 */
 }
 
 .explore-nav-ee__base { stroke: var(--mt-maroon); }

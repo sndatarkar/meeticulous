@@ -694,9 +694,9 @@ const Navbar = ({ compact = false }) => {
 
           {/* Logo */}
           <Link
-            to="/"
+            to={onExplore ? '/explore' : '/'}
             className="flex items-center gap-2 shrink-0 pr-4 hover:no-underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 rounded"
-            aria-label="Meeticulous — home"
+            aria-label={onExplore ? 'Explore — start page' : 'Meeticulous — home'}
           >
             {onExplore ? (
               <svg className="explore-nav-ee" viewBox="-3.4 3.1 161.2 100.9" aria-hidden="true"

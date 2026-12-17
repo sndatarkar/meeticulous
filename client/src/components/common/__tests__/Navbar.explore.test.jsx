@@ -36,6 +36,14 @@ describe('top bar on Explore', () => {
     expect(screen.queryByRole('link', { name: 'Login' })).toBeNull();
   });
 
+  it('the ee goes to the Explore start page; elsewhere the logo goes home', () => {
+    const { unmount } = setup('/explore/services');
+    expect(screen.getByRole('link', { name: 'Explore — start page' }).getAttribute('href')).toBe('/explore');
+    unmount();
+    setup('/pricing');
+    expect(screen.getByRole('link', { name: 'Meeticulous — home' }).getAttribute('href')).toBe('/');
+  });
+
   it('a host gets their photo and the same way there; other pages keep the menu', () => {
     auth.user = { id: 'h1', role: 'host', is_host: true, name: 'Asha', profile_image: 'asha.jpg' };
     const { unmount } = setup('/explore');
