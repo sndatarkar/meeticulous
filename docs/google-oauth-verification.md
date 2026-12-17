@@ -1,6 +1,13 @@
 # Google OAuth Verification — Submission Runbook
 
-Project: **meeticulous-web-app** (number `979443533557`)
+Live project: **Meeticulous**, id `meeticulous-513107` (number `545806566509`), confirmed 2026-12-17 from the live
+server's `GOOGLE_CLIENT_ID`. Branding verified; **data access NOT verified**. Everything below about
+`meeticulous-web-app` (number `979443533557`) is the older project, which the live site no longer uses: its review
+does not carry over.
+
+> **2026-12-17:** the app now asks for `calendar.events.owned` instead of `calendar.events`. Before submitting, the
+> Data Access page must list `calendar.events.owned` and not `calendar.events`.
+
 Verification path: **sensitive scopes** (no CASA audit — see "Scope inventory" below)
 
 ## Status
@@ -53,9 +60,9 @@ in ONE consent screen at host sign-in — there is no separate "connect calendar
 
 | Scope | Sensitivity | What the code does with it |
 |---|---|---|
-| `calendar.events` | Sensitive | Create / reschedule / cancel the booking event + generate the Meet link (`createCalendarEvent`, `updateCalendarEvent`, `deleteCalendarEvent`) |
-| `calendar.freebusy` | Sensitive | Read the host's busy intervals so booked slots disappear from the public availability grid (`getFreeBusy`) |
-| `calendar.settings.readonly` | Sensitive | Read the host's calendar timezone once at signup to seed `availability.timezone` (`getCalendarTimezone`) |
+| `calendar.events.owned` | Sensitive | Create / reschedule / cancel the booking event + generate the Meet link (`createCalendarEvent`, `updateCalendarEvent`, `deleteCalendarEvent`) |
+| `calendar.freebusy` | Non-sensitive in the live console | Read the host's busy intervals so booked slots disappear from the public availability grid (`getFreeBusy`) |
+| `calendar.settings.readonly` | Non-sensitive in the live console | Read the host's calendar timezone once at signup to seed `availability.timezone` (`getCalendarTimezone`) |
 | `openid` / `email` / `profile` | Non-sensitive | Identity — host accounts have no password |
 
 Full `calendar` was deliberately dropped: it is RESTRICTED, forces a CASA audit, and
@@ -113,7 +120,7 @@ Setup checklist for the account:
 
 Google rejects Drive links routinely — reviewers open them logged-out from outside the
 org. **Upload to YouTube as Unlisted or Public.** Then update the link in
-[Cloud Console → Data Access](https://console.cloud.google.com/auth/scopes?project=meeticulous-web-app)
+[Cloud Console → Data Access](https://console.cloud.google.com/auth/scopes?project=meeticulous-513107)
 **and** paste it in the email reply. They check the console field, not just the mail.
 
 The video must show, in one unbroken take:
@@ -122,7 +129,7 @@ The video must show, in one unbroken take:
 2. The OAuth consent screen, with **app name and client ID legible**
 3. Each of the three Calendar scopes being granted
 4. The app *using* the data from each scope:
-   - Create a booking → event lands on the host's Google Calendar with a Meet link (`calendar.events`)
+   - Create a booking → event lands on the host's Google Calendar with a Meet link (`calendar.events.owned`)
    - Show the availability grid hiding a busy slot (`calendar.freebusy`)
    - Show the timezone seeded on the availability screen (`calendar.settings.readonly`)
 
@@ -172,7 +179,7 @@ Subject: **Re: Verification for project 979443533557 (meeticulous-web-app)**
 >    *(Please use this URL, not `/login` — that is the separate guest entry point.)*
 > 2. Click **Continue with Google** and sign in with the test account above.
 > 3. The Google consent screen appears, requesting:
->    - `calendar.events` — to create, reschedule and cancel the booking event on the
+>    - `calendar.events.owned` — to create, reschedule and cancel the booking event on the
 >      host's calendar and attach a Google Meet link.
 >    - `calendar.freebusy` — to read the host's busy intervals so already-occupied times
 >      are hidden from the public booking page.

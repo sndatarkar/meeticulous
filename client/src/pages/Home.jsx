@@ -427,7 +427,7 @@ const FAQ_JSONLD = {
    server/config/google.js (3 sensitive scopes, nothing more). Shown in the
    Trust & security section; also part of the Google OAuth verification story. */
 const GOOGLE_SCOPES = [
-  { name: "Calendar events", scope: "calendar.events", desc: "Creates, reschedules and cancels booking events on your calendar — with Google Meet links attached." },
+  { name: "Calendar events", scope: "calendar.events.owned", desc: "Creates, reschedules and cancels booking events on your calendar — with Google Meet links attached." },
   { name: "Free/busy times", scope: "calendar.freebusy", desc: "Reads when you're busy so already-taken slots are hidden from your public booking page." },
   { name: "Calendar settings", scope: "calendar.settings.readonly", desc: "Reads your calendar's timezone once, to set your availability correctly." },
 ];

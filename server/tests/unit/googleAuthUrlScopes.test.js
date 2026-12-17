@@ -25,7 +25,8 @@ describe('getAuthUrl — scopes actually requested', () => {
   });
 
   it('still requests the three granular calendar scopes', () => {
-    expect(scopes).toContain('https://www.googleapis.com/auth/calendar.events');
+    expect(scopes).toContain('https://www.googleapis.com/auth/calendar.events.owned');
+    expect(scopes).not.toContain('https://www.googleapis.com/auth/calendar.events'); // all calendars: wider than we use
     expect(scopes).toContain('https://www.googleapis.com/auth/calendar.freebusy');
     expect(scopes).toContain('https://www.googleapis.com/auth/calendar.settings.readonly');
   });

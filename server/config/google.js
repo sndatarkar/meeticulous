@@ -13,13 +13,18 @@ const oauth2Client = new google.auth.OAuth2(
 //
 // Narrowed from the full `calendar` (RESTRICTED) scope to the three "sensitive"
 // scopes the code actually uses: create/reschedule/cancel events + Meet
-// (calendar.events), availability (calendar.freebusy), and signup timezone
+// (calendar.events.owned), availability (calendar.freebusy), and signup timezone
 // (calendar.settings.readonly). Dropping full `calendar` removes the
 // "permanently delete all your calendars" consent line and keeps Google
 // verification on the lighter sensitive-scope path (no CASA audit). Existing
 // host refresh tokens granted under full `calendar` keep working (superset).
+//
+// 2026-12-17: calendar.events (all calendars) -> calendar.events.owned (calendars the
+// host owns). We only ever write to the host's `primary` calendar, and Google's review
+// rejects a wider scope than the app uses. Hosts who granted calendar.events before
+// keep working: hasCalendarScopes accepts both.
 const SCOPES = [
-  'https://www.googleapis.com/auth/calendar.events',
+  'https://www.googleapis.com/auth/calendar.events.owned',
   'https://www.googleapis.com/auth/calendar.freebusy',
   'https://www.googleapis.com/auth/calendar.settings.readonly',
   'openid',
@@ -180,7 +185,8 @@ const deleteCalendarEvent = async (accessToken, refreshToken, eventId) => {
 };
 
 // True only when Google actually granted calendar access on this token. A host is
-// "calendar connected" iff the granted scope string holds events + freebusy, or the
+// "calendar connected" iff the granted scope string holds events (owned, or the wider
+// calendar.events from before 2026-12-17) + freebusy, or the
 // legacy full `calendar` scope (matched as a whole token, not a prefix).
 // settings.readonly is optional. Missing `scope` means we can't prove a grant → false.
 const hasCalendarScopes = (tokens) => {
@@ -191,7 +197,8 @@ const hasCalendarScopes = (tokens) => {
   const granted = new Set(tokens.scope.split(/\s+/));
   if (granted.has('https://www.googleapis.com/auth/calendar')) return true;
   return (
-    granted.has('https://www.googleapis.com/auth/calendar.events') &&
+    (granted.has('https://www.googleapis.com/auth/calendar.events.owned') ||
+      granted.has('https://www.googleapis.com/auth/calendar.events')) &&
     granted.has('https://www.googleapis.com/auth/calendar.freebusy')
   );
 };

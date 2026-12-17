@@ -4,7 +4,8 @@
 
 const { hasCalendarScopes } = require('../../config/google');
 
-const EVENTS = 'https://www.googleapis.com/auth/calendar.events';
+const OWNED = 'https://www.googleapis.com/auth/calendar.events.owned'; // what we ask for since 2026-12-17
+const EVENTS = 'https://www.googleapis.com/auth/calendar.events'; // granted by hosts who connected before
 const FREEBUSY = 'https://www.googleapis.com/auth/calendar.freebusy';
 const SETTINGS = 'https://www.googleapis.com/auth/calendar.settings.readonly';
 const LEGACY = 'https://www.googleapis.com/auth/calendar';
@@ -19,6 +20,14 @@ describe('hasCalendarScopes', () => {
 
   test('full scope string (events + freebusy + settings + identity) is true', () => {
     expect(hasCalendarScopes({ scope: `${EVENTS} ${FREEBUSY} ${SETTINGS} openid email profile` })).toBe(true);
+  });
+
+  test('owned events + freebusy is true', () => {
+    expect(hasCalendarScopes({ scope: `${OWNED} ${FREEBUSY}` })).toBe(true);
+  });
+
+  test('owned events without freebusy is false', () => {
+    expect(hasCalendarScopes({ scope: `${OWNED} ${SETTINGS}` })).toBe(false);
   });
 
   test('events + freebusy only is true (settings.readonly is optional)', () => {

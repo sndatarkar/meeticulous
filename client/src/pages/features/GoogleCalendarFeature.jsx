@@ -28,7 +28,7 @@
 //     attendee when they gave an email, sendUpdates:'all'.
 //   • reschedule → events.patch (same Meet link); cancel → events.delete.
 //   • one-way only: editing/deleting the event in Google does NOT change the booking.
-//   • scopes: calendar.events, calendar.freebusy, calendar.settings.readonly
+//   • scopes: calendar.events.owned, calendar.freebusy, calendar.settings.readonly
 //     (timezone), openid/email/profile. No Gmail/Drive/Contacts.
 //   • no in-app disconnect: revoke in Google Account settings or ask support.
 //   • "2 calendar integrations" (plans.js) is NOT used: limits.calendar_integrations
