@@ -908,6 +908,9 @@ function itemBody(m) {
   return out.filter(Boolean).join('\n');
 }
 
+// Body of any catalogue page, from either resolver. The SEO check reads this.
+const catalogBody = (m) => (m.tab ? tabBody(m) : itemBody(m));
+
 const renderCatalogMeta = async (req, res) => {
   try {
     const { username, kind, key } = req.params;
@@ -1048,7 +1051,7 @@ const renderServiceMeta = async (req, res) => {
 module.exports = {
   renderProfileMeta, renderServiceMeta, resolveProfileMeta, resolveServiceMeta,
   renderProfileTabMeta, resolveProfileTabMeta,
-  renderCatalogMeta, resolveCatalogMeta, renderLegacyCatalogRedirect,
+  renderCatalogMeta, resolveCatalogMeta, catalogBody, renderLegacyCatalogRedirect,
   // shared with prerenderCommunity.js
   buildHtml, esc, SITE_URL, orgNode,
   // pure graph builders — mirror client seo.js; exercised by the parity test

@@ -10,6 +10,7 @@
 // "pain free back programme" still finds the programme of that name.
 const { search, searchHosts, pinKey, facetsOf, trimStopwords, typeWordOf, norm, wordsOf } = require('./exploreSearch');
 const { chooseType, PEOPLE } = require('./exploreChoose');
+const { everythingIn } = require('./exploreRank');
 const { TYPE_FILTERS } = require('./exploreTypes');
 
 // Removes a stretch of the typed text, then filler words left at the ends. Works on the
@@ -93,17 +94,19 @@ const asGood = (a, b) => Boolean(b?.total) && quality(b) >= quality(a);
 const losesNone = (a, b, counts = () => true) => {
   if (a?.match !== 'exact') return true;
   const kept = new Set((b?.cards || []).map((card) => card.id));
-  return a.cards.every((card) => kept.has(card.id) || !counts(card));
+  const whole = new Set(a.whole); // only listings that have every word can be "lost"
+  return a.cards.every((card) => kept.has(card.id) || !whole.has(card.id) || !counts(card));
 };
 
 function searchAll(lists, controls, open) {
   const found = {};
   const named = typeWordOf(controls.q);
+  const everything = everythingIn(lists);
   for (const name of open) {
     const list = lists[listOf(name)];
     if (!list) continue;
     // Each page searches with the filters it has, so a tab's count is what the tab shows.
-    const options = { q: controls.q, named: name === named, ...Object.fromEntries(TYPE_FILTERS[name].map((key) => [key, controls[key]])) };
+    const options = { q: controls.q, named: name === named, ranker: controls.ranker, everything, ...Object.fromEntries(TYPE_FILTERS[name].map((key) => [key, controls[key]])) };
     const result = name === 'hosts' ? searchHosts(list, { ...options, courses: lists.courses, products: lists.products }) : search(list, { ...options, plain: controls.plain });
     found[name] = { ...result, total: result.cards.length };
   }

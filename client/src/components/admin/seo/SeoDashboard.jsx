@@ -11,8 +11,8 @@ import { adminSeoDashboard } from '../../../services/api';
 import SeoInspector from './SeoInspector';
 import { ScoreChip, fmtNum, fmtPos, scoreTone, toneColor } from './seoShared';
 
-const TYPE_VIEW = { service: 'services', host: 'profiles', blog: 'blogs', static: 'pages', unknown: 'pages' };
-const TYPE_LABEL = { service: 'Services', host: 'Profiles', blog: 'Blog', static: 'Pages', unknown: 'Other' };
+const TYPE_VIEW = { service: 'services', host: 'profiles', product: 'products', product_list: 'products', course: 'courses', course_list: 'courses', membership: 'memberships', blog: 'blogs', static: 'pages', unknown: 'pages' };
+const TYPE_LABEL = { service: 'Services', host: 'Profiles', product: 'Products', product_list: 'Product lists', course: 'Courses', course_list: 'Course lists', membership: 'Memberships', blog: 'Blog', static: 'Pages', unknown: 'Other' };
 
 export default function SeoDashboard() {
   const [data, setData] = useState(null);

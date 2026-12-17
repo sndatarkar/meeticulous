@@ -22,7 +22,7 @@ export default function SearchListingDetail() {
 
   if (failed) return <LoadError onRetry={load} />;
   if (!data) return <SkeletonRows rows={6} />;
-  const { listing, score, history } = data;
+  const { listing, score, trust, history } = data;
   const Dialog = dialog === 'pin' ? PinDialog : HideDialog;
 
   return (
@@ -49,9 +49,28 @@ export default function SearchListingDetail() {
       {listing.hidden && <p className="text-[13px] adm-t2 mb-6">Hidden because: {listing.hidden.reason}</p>}
       {listing.pins.length > 0 && <p className="text-[13px] adm-t2 mb-6">{listing.pins.map((p) => `${pinLabel(p)}, until ${fmtDate(p.ends_at)}`).join('. ')}</p>}
 
+      {trust && (
+        <>
+          <h2 className="text-lg font-bold adm-t1 mb-1">Trust in the new ranking</h2>
+          <p className="text-[13px] adm-t3 mb-4">
+            {trust.points.toFixed(1)} of {trust.max} points. {trust.live ? 'Guests see this ranking now.' : 'The new ranking is off, so this does not affect guests yet.'}
+          </p>
+          <Card className="rounded-xl p-5 mb-8">
+            <ul className="grid md:grid-cols-2 gap-x-8 gap-y-2 text-[13px]">
+              {trust.items.map((i) => (
+                <li key={i.label} className="flex justify-between gap-4">
+                  <span className={i.points ? 'adm-t1' : 'adm-t3'}>{i.label}</span>
+                  <span className="tabular-nums adm-t2 whitespace-nowrap">{i.points.toFixed(1)} / {i.max}</span>
+                </li>
+              ))}
+            </ul>
+          </Card>
+        </>
+      )}
+
       {score && (
         <>
-          <h2 className="text-lg font-bold adm-t1 mb-1">Where the points come from</h2>
+          <h2 className="text-lg font-bold adm-t1 mb-1">{trust?.live ? 'Old score, no longer used' : 'Where the points come from'}</h2>
           <p className="text-[13px] adm-t3 mb-4">
             {score.quality} of 100 points
             {score.penalties.map((p) => `, × ${p.factor} (${p.label.toLowerCase()})`).join('')}
