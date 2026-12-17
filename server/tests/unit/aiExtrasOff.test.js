@@ -11,7 +11,7 @@ jest.mock('../../services/ai/anthropicClient', () => ({
 jest.mock('../../config/supabase', () => ({ supabaseAdmin: { from: () => { throw new Error('no db in this test'); } } }));
 jest.mock('../../lib/botBudget', () => ({ tryConsume: async () => ({ allowed: true }), _reset: () => {} }));
 jest.mock('../../services/featureFlags', () => ({ isFeatureEnabled: jest.fn(async () => true) }));
-jest.mock('../../services/botService', () => ({ askBot: jest.fn() }));
+jest.mock('../../services/botService', () => ({ answerWithoutAi: jest.fn(async () => null), askBot: jest.fn() }));
 jest.mock('../../services/bot/gapResolver', () => ({ resolveCoveredGaps: jest.fn() }));
 jest.mock('../../services/community/notify', () => ({ onMentions: jest.fn() }));
 jest.mock('../../services/community/store', () => ({
@@ -50,6 +50,29 @@ test('an @tithi mention goes to the team without asking the bot', async () => {
   expect(askBot).not.toHaveBeenCalled();
   expect(record).toHaveBeenCalledTimes(1);
   expect(store.insertComment.mock.calls[0][0].body).toMatch(/pulling in the team[\s\S]*@team/i);
+});
+
+test('an @tithi question the docs can answer is answered, and nobody is tagged', async () => {
+  const bot = require('../../services/botService');
+  bot.answerWithoutAi.mockResolvedValueOnce('You can delete your account.\n\nThe full answer is here: meeticulous.com/help/docs/deleting-your-account');
+  const record = jest.spyOn(require('../../services/bot/escalationService'), 'recordAndNotify').mockResolvedValue({});
+  record.mockClear(); store.insertComment.mockClear();
+  const res = await require('../../services/community/tithi').replyToMention({
+    item: { id: 'p1', slug: 's', author_id: 'm1', body: 'hi', status: 'visible' },
+    comment: { id: 'c3', author_id: 'm1', body: '@tithi how to remove my host account', status: 'visible' },
+  });
+  expect(res).toMatchObject({ replied: true, escalated: false, tagged: false });
+  expect(bot.answerWithoutAi).toHaveBeenLastCalledWith('how to remove my host account', { community: true });
+  expect(record).not.toHaveBeenCalled();
+  expect(store.insertComment.mock.calls[0][0].body).toContain('/help/docs/deleting-your-account');
+});
+
+test('community replies have their own switch', () => {
+  const { aiExtrasEnabled, communityRepliesEnabled } = require('../../lib/aiExtras');
+  expect([aiExtrasEnabled(), communityRepliesEnabled()]).toEqual([false, false]);
+  process.env.COMMUNITY_AI_REPLIES_ENABLED = 'true';
+  expect([aiExtrasEnabled(), communityRepliesEnabled()]).toEqual([false, true]);
+  delete process.env.COMMUNITY_AI_REPLIES_ENABLED;
 });
 
 test('thanking or greeting Tithi gets no reply and no support request', async () => {
