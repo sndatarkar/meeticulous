@@ -23,6 +23,8 @@ const MODELS = {
 
 let _client;
 
+const { reportAiFailure } = require('./aiOutage');
+
 const isConfigured = () => Boolean(process.env.ANTHROPIC_API_KEY);
 
 const getClient = () => {
@@ -30,6 +32,13 @@ const getClient = () => {
   if (!_client) {
     const Anthropic = require('@anthropic-ai/sdk');
     _client = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
+    // Every caller handles its own failure; this only watches for ones we must be told about.
+    const create = _client.messages.create.bind(_client.messages);
+    _client.messages.create = (...args) => {
+      const reply = create(...args);
+      reply?.catch?.((e) => { reportAiFailure(e); });
+      return reply;
+    };
   }
   return _client;
 };
