@@ -192,6 +192,7 @@ app.use('/api/explore',     require('./routes/exploreRoutes'));
 app.use('/api/blogs',       require('./routes/blogRoutes'));
 app.use('/api/community', require('./routes/communityRoutes')); // community feed + threads (flag-gated, writes need terms)
 app.use('/api/vendors',        require('./routes/badgePublicRoutes'));
+app.use('/api/badges',         require('./routes/badgeDirectoryRoutes')); // public badge pages (/badges, /badges/<slug>)
 app.use('/api/leaderboard',    require('./routes/leaderboardRoutes')); // public leaderboard (flag `leaderboard`)
 app.use('/api/lists',          require('./routes/listRoutes')); // weekly "Best X in Y" lists (flag `leaderboard`)
 app.use('/api/feature-flags',  require('./routes/featureFlagRoutes'));

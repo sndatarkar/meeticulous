@@ -3,12 +3,13 @@
 // BASE approval level. Protection can only ever DEMOTE (AUTO→REVIEW→DO_NOT), never
 // promote (spec §2d/§2e) — so a bug in one layer can't make an unsafe change safer.
 const gen = require('./generators');
+const { HOST_DATA_TYPES } = require('../pageClassify');
 
 // Only rules listed here produce a proposal. Everything else is reported by the
 // audit but has no automated fix path in Phase 2 (conservative by design).
 const PLANS = {
-  'technical.missing_canonical': { field: 'canonical',        gen: gen.canonical,   base: 'AUTO',   target: (t) => (t === 'host' || t === 'service' ? 'prerender' : 'meta_builder') },
-  'onpage.missing_description':  { field: 'meta_description',  gen: gen.description, base: 'REVIEW', target: (t) => (t === 'host' || t === 'service' ? 'db_field' : 'meta_builder') },
+  'technical.missing_canonical': { field: 'canonical',        gen: gen.canonical,   base: 'AUTO',   target: (t) => (HOST_DATA_TYPES.has(t) ? 'prerender' : 'meta_builder') },
+  'onpage.missing_description':  { field: 'meta_description',  gen: gen.description, base: 'REVIEW', target: (t) => (HOST_DATA_TYPES.has(t) ? 'db_field' : 'meta_builder') },
   'images.missing_alt':          { field: 'alt',              gen: gen.alt,         base: 'REVIEW', target: () => 'content' },
   'onpage.missing_h1':           { field: 'h1',               gen: gen.contentPack, base: 'REVIEW', target: () => 'content' },
   'content.generic_h1':          { field: 'h1',               gen: gen.contentPack, base: 'REVIEW', target: () => 'content' },
@@ -29,7 +30,7 @@ const planForRule = (ruleKey) => PLANS[ruleKey] || null;
 // blast-radius caps; mutated as AUTO fixes are granted.
 function classify(issue, page, plan, counters, caps) {
   let level = plan.base;
-  const ugc = page.page_type === 'host' || page.page_type === 'service';
+  const ugc = HOST_DATA_TYPES.has(page.page_type);
 
   // UGC pages: never auto-change user-generated identity/content — REVIEW at most.
   if (ugc) level = demote(level, 'REVIEW');

@@ -13,7 +13,8 @@ const content = require('./content');
 const cannibalization = require('./cannibalization');
 const GROUPS = [onpage, technical, indexability, links, images, structuredData, sitemap, gsc, semantic, content, cannibalization];
 
-const SHOULD_INDEX_TYPES = new Set(['host', 'service', 'blog', 'static']);
+const { HOST_DATA_TYPES } = require('../pageClassify');
+const SHOULD_INDEX_TYPES = new Set([...HOST_DATA_TYPES, 'blog', 'static']);
 
 function buildContext(pages, sitemapUrls, gscByUrl = new Map()) {
   const titleCounts = new Map();

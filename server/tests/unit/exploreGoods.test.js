@@ -61,7 +61,7 @@ test('a failed read is thrown, so an empty list is never saved', async () => {
 test('course card: link, lessons, and a compare price only above the price', async () => {
   tables.courses = { data: [item({ compare_price: '999', course_lessons: [{ count: 8 }] }), item({ compare_price: '499' })] };
   const [a, b] = await loadCourses();
-  expect(a.card).toMatchObject({ url: '/asha/courses/react', price: 499, currency: 'INR', lessonCount: 8, comparePrice: 999 });
+  expect(a.card).toMatchObject({ url: '/asha/courses/react', price: 499, currency: 'INR', lessonCount: 8, comparePrice: 999, profession: 'Advocate' });
   expect(b.card).toMatchObject({ lessonCount: 0, comparePrice: null });
   expect(a).toMatchObject({ mode: null, prof: 'advocate', profLabel: 'Advocate' });
 });

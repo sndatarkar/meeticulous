@@ -488,6 +488,16 @@ const listEntries = (rows, siteUrl) => {
   ];
 };
 
+// Public badge pages (/badges/<slug>): only the ones with enough holders to index.
+// Never rethrows: a badge read must not 500 the host/service/blog sitemaps.
+const fetchBadgePaths = async () => {
+  try { return await require('./badgeDirectory').indexableBadgePaths(); } catch (e) {
+    logger.error({ event: 'sitemap.badges_error', message: e.message });
+    return [];
+  }
+};
+const badgeEntries = (paths, siteUrl) => paths.map((p) => ({ loc: `${trimSlash(siteUrl)}${p}`, changefreq: 'weekly', priority: '0.5' }));
+
 const fetchCommunity = async () => {
   if (!(await isFeatureEnabled('community').catch(() => false))) return [];
   try {
@@ -516,7 +526,7 @@ const fetchCommunity = async () => {
 
 module.exports = {
   // pure
-  trimSlash, hostUrl, serviceUrl, toLastmod, STATIC_ROUTES, staticEntries, hostEntries, hostTabEntries, catalogItemEntries, serviceEntries, professionEntries, blogEntries, communityEntries, listEntries,
+  trimSlash, hostUrl, serviceUrl, toLastmod, STATIC_ROUTES, staticEntries, hostEntries, hostTabEntries, catalogItemEntries, serviceEntries, professionEntries, blogEntries, communityEntries, listEntries, badgeEntries,
   // db
-  fetchHosts, fetchHostTabs, fetchCatalogItems, fetchServices, fetchProfessions, fetchBlogs, fetchCommunity, fetchLists,
+  fetchHosts, fetchHostTabs, fetchCatalogItems, fetchServices, fetchProfessions, fetchBlogs, fetchCommunity, fetchLists, fetchBadgePaths,
 };

@@ -621,6 +621,9 @@ async function replyToMention({ item, comment = null } = {}) {
     // spend. Triage unavailable (no key / budget) -> null -> askBot decides on its own.
     // AI extras off -> no model at all: hand the mention straight to the team.
     const aiOff = !aiExtrasEnabled();
+    // Without a model to judge it, only a question or a problem is worth a person's time:
+    // "thanks @tithi" must not become a support request.
+    if (aiOff && !replyGate.asksSomething(question)) return { skipped: 'not_a_question' };
     const cls = aiOff ? null : await replyGate.classify(question);
     const outOfScope = !!cls && cls.route === 'out_of_scope';
     const route = cls && ['comparison', 'feature'].includes(cls.route) ? cls.route : 'support';

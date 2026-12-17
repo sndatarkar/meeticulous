@@ -8,12 +8,14 @@ jest.mock('../../config/supabase', () => require('./helpers').makeSbMock());
 jest.mock('../../lib/exploreTypes', () => ({
   ...jest.requireActual('../../lib/exploreTypes'), OPEN_TYPES: ['services', 'hosts', 'courses', 'products'],
 }));
+jest.mock('../../services/featureFlags', () => ({ isFeatureEnabled: jest.fn() }));
 jest.mock('../../services/exploreGoods', () => ({ loadCourses: jest.fn(), loadProducts: jest.fn() }));
 
 const request = require('supertest');
 const express = require('express');
 const { supabaseAdmin } = require('../../config/supabase');
 const { loadCourses, loadProducts } = require('../../services/exploreGoods');
+const { isFeatureEnabled } = require('../../services/featureFlags');
 const controller = require('../../controllers/exploreController');
 
 const app = express();
@@ -34,18 +36,21 @@ const good = (type, id, title, over = {}) => ({
   title: title.toLowerCase(), labels: 'advocate', host: 'asha rao', desc: '', ...over,
 });
 
-let servicesAnswer; let insert;
+let servicesAnswer; let insert; let programs; let pinned;
 beforeEach(() => {
   require('../../services/responseCache').clear();
   servicesAnswer = { data: [service('resume', 'Resume review'), service('seo', 'SEO call', { name: 'Bala K', username: 'bala', location: 'Nagpur' })], error: null };
   loadCourses.mockReset().mockResolvedValue([good('courses', 'react', 'React basics'), good('courses', 'cv', 'Resume writing')]);
   loadProducts.mockReset().mockResolvedValue([
     good('products', 'kit', 'Resume kit', { kind: 'template', labels: 'template' }), good('products', 'gst', 'GST notes', { kind: 'pdf', labels: 'pdf' })]);
+  programs = { data: [], error: null };
+  pinned = [];
+  isFeatureEnabled.mockReset().mockResolvedValue(true);
   insert = jest.fn().mockResolvedValue({ error: null });
   supabaseAdmin.from.mockReset().mockImplementation((table) => {
     const c = { insert };
-    for (const m of ['select', 'eq', 'not', 'limit', 'gt']) c[m] = () => c;
-    c.then = (ok, no) => Promise.resolve(table === 'services' ? servicesAnswer : { data: [], error: null }).then(ok, no);
+    for (const m of ['select', 'eq', 'not', 'limit', 'gt', 'in', 'is', 'maybeSingle']) c[m] = () => c;
+    c.then = (ok, no) => Promise.resolve(table === 'services' ? servicesAnswer : table === 'community_membership_programs' ? programs : { data: table === 'search_pins' ? pinned : table === 'badges' ? { id: 'team' } : [], error: null }).then(ok, no);
     return c;
   });
 });
@@ -57,6 +62,38 @@ test('each type answers with its own items; only services keeps the old name', a
     expect(body.items.map((x) => x.id).sort()).toEqual([...ids].sort());
     expect('services' in body).toBe(type === 'services');
   }
+});
+
+test('a host card: the cover, and how many of each thing they offer', async () => {
+  servicesAnswer.data[0].profiles.cover_image = 'cover.jpg';
+  programs.data = [{ host_id: 'h1', tiers: [{ status: 'live' }, { status: 'live' }, { status: 'draft' }] }];
+  const { body } = await get('type=hosts&q=asha');
+  expect(body.items[0]).toMatchObject({ hostUsername: 'asha', cover: 'cover.jpg',
+    serviceCount: 1, courseCount: 2, productCount: 2, membershipCount: 2 });
+  expect(JSON.stringify(body)).not.toMatch(/hostFacts/);
+});
+
+test('memberships: none while the feature is off, unknown when they cannot be read', async () => {
+  programs.data = [{ host_id: 'h1', tiers: [{ status: 'live' }] }];
+  isFeatureEnabled.mockResolvedValue(false);
+  expect((await get('type=hosts&q=asha')).body.items[0].membershipCount).toBe(0);
+  require('../../services/responseCache').clear();
+  isFeatureEnabled.mockResolvedValue(true);
+  programs = { data: null, error: { message: 'down' } };
+  const quiet = jest.spyOn(console, 'error').mockImplementation(() => {});
+  expect((await get('type=hosts&q=asha')).body.items[0].membershipCount).toBeNull();
+  quiet.mockRestore();
+});
+
+test('plain=1 is the order without team picks', async () => {
+  pinned = [{ query: 'call', service_id: 'seo', position: 1, starts_at: '2020-01-01', ends_at: '2099-01-01' }];
+  servicesAnswer.data[0].title = 'Resume call';
+  const ids = async (qs) => (await get(`q=call&log=0${qs}`)).body.items;
+  expect((await ids('')).find((x) => x.id === 'seo').teamPick).toBe(true);
+  const plain = await ids('&plain=1');
+  expect(plain).toHaveLength(2);
+  expect(plain.some((x) => x.teamPick)).toBe(false);
+  expect((await ids('')).some((x) => x.teamPick)).toBe(true); // the cached list is untouched
 });
 
 test('counts equal the total of each page for the same search and filters', async () => {
@@ -128,6 +165,12 @@ describe('a list that fails to load', () => {
     expect((await get('type=products')).body.items).toHaveLength(2);
     expect((await get('type=hosts')).status).toBe(500);
   });
+});
+
+test('typed price, profession and product type come back as filters, and are logged as such', async () => {
+  const { body } = await get('type=auto&q=free+resume+template');
+  expect(body).toMatchObject({ type: 'products', filters: { q: 'free resume template', parsed: { rest: 'resume' }, applied: { price: 'free', kind: 'template', category: '' } } });
+  expect(insert.mock.calls[0][0]).toMatchObject({ query: 'free resume template', filters: { price: 'free', kind: 'template' } });
 });
 
 test('logging: type, whether it was chosen, and item_id for anything but a service', async () => {

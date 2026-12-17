@@ -52,6 +52,28 @@ test('an @tithi mention goes to the team without asking the bot', async () => {
   expect(store.insertComment.mock.calls[0][0].body).toMatch(/pulling in the team[\s\S]*@team/i);
 });
 
+test('thanking or greeting Tithi gets no reply and no support request', async () => {
+  const escalation = require('../../services/bot/escalationService');
+  const record = jest.spyOn(escalation, 'recordAndNotify').mockResolvedValue({});
+  record.mockClear(); store.insertComment.mockClear();
+  const { replyToMention } = require('../../services/community/tithi');
+  const item = { id: 'p1', slug: 's', author_id: 'm1', body: 'hi', status: 'visible' };
+  for (const body of ['thanks @tithi!', 'goooood morningggg @tithi', '@tithi this is great', '@tithi welcome to our community 🎉']) {
+    expect(await replyToMention({ item, comment: { id: 'c2', author_id: 'm1', body, status: 'visible' } })).toEqual({ skipped: 'not_a_question' });
+  }
+  expect(record).not.toHaveBeenCalled();
+  expect(store.insertComment).not.toHaveBeenCalled();
+});
+
+test('anyone who asks for something still reaches a person', () => {
+  const { asksSomething } = require('../../services/community/replyGate');
+  // The first five are real comments that tagged her.
+  for (const t of ['Can you book hotel for me?', 'Can you help', 'How to get more appointments?', "isn't helping either", 'can you help',
+    'refund?', 'please call me', 'is my booking confirmed', 'money got deducted twice', 'delete my account', 'login nahi ho raha']) {
+    expect([t, asksSomething(t)]).toEqual([t, true]);
+  }
+});
+
 test('handoff summary is the visitor\'s own first line', async () => {
   const { summarize } = require('../../services/bot/escalationService');
   expect(await summarize('c1', 'Need a GST invoice', [{ role: 'user', content: 'x' }])).toBe('Need a GST invoice');
