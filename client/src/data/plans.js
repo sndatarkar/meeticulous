@@ -36,6 +36,7 @@ export const PRO_COMMISSION_PCT = 0;
 export const STARTER_GOODS_COMMISSION_PCT = 12;
 export const PRO_GOODS_COMMISSION_PCT = 6;
 export const STARTER_COMMISSION_RATE = STARTER_COMMISSION_PCT / 100;
+export const PRO_COMMISSION_RATE = PRO_COMMISSION_PCT / 100;
 
 /**
  * Commission lines for a plan row from GET /api/plans, at the rates checkout
