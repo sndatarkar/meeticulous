@@ -8,4 +8,8 @@
 // bring them back. Not covered: abuseGuard.classifyAbuse, the support chat's safety check.
 const aiExtrasEnabled = () => process.env.AI_EXTRAS_ENABLED === 'true';
 
-module.exports = { aiExtrasEnabled };
+// Tithi's AI replies in the community have their own switch, so they can be on while the
+// other extras stay off.
+const communityRepliesEnabled = () => process.env.COMMUNITY_AI_REPLIES_ENABLED === 'true' || aiExtrasEnabled();
+
+module.exports = { aiExtrasEnabled, communityRepliesEnabled };

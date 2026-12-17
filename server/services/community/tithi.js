@@ -21,7 +21,7 @@
 
 const anthropicClient = require('../ai/anthropicClient');
 const botBudget = require('../../lib/botBudget');
-const { aiExtrasEnabled } = require('../../lib/aiExtras');
+const { communityRepliesEnabled } = require('../../lib/aiExtras');
 const { isFeatureEnabled } = require('../featureFlags');
 const store = require('./store');
 const botService = require('../botService');
@@ -437,6 +437,14 @@ async function escalateToTeam({ post, author, question, reason }) {
   } catch (_) { /* email/record is best-effort; the holding reply already went out */ }
 }
 
+// An answer that costs nothing, or null. In an AI outage the gate cannot judge a post, so it
+// says no; a post that reads like a question may still have a ready answer.
+const freeReply = async (question) => {
+  const answer = await botService.answerWithoutAi(question, { community: true });
+  return answer ? { answer, escalate: false } : null;
+};
+const freeAnswer = (decision, question) => (decision.reason === 'classify_unavailable' ? freeReply(question) : null);
+
 /**
  * replyToPost({ post }) — first-responder reply to a member post.
  *   post: a community_posts row ({ id, author_id, body, slug, status }).
@@ -462,18 +470,21 @@ async function replyToPost({ post } = {}) {
     // question for us, and route the genuine ones. OFF = legacy (first-respond to every
     // eligible post, which hands greetings and intros to human support).
     let route = 'support';
+    let free = null;
     if (replyGateEnabled()) {
       // A member already replied → don't talk over them.
       if ((post.comment_count || 0) >= 1) return { skipped: 'human_answered' };
       const decision = await replyGate.decide({ body: post.body });
-      if (!decision.act) return { skipped: 'gate', reason: decision.reason };
+      if (!decision.act) free = await freeAnswer(decision, post.body);
+      if (!decision.act && !free) return { skipped: 'gate', reason: decision.reason };
       route = decision.route;
     }
 
     const author = post.author_id ? await store.getProfile(post.author_id) : null;
     const audience = author ? (author.is_host ? 'host' : 'guest') : null;
 
-    const res = await botService.askBot({ question: post.body, audience, channel: 'community' });
+    const res = free || await botService.askBot({ question: post.body, audience, channel: 'community' });
+    if (res.escalate && res.aiDown) return { skipped: 'ai_unavailable' }; // nobody asked her: stay quiet, tag no one
     // Can't ground it → honest community handoff (not the doc-centric support line).
     let body = res.escalate ? COMMUNITY_HANDOFF : String(res.answer || '').trim();
     if (!body) return { skipped: 'empty' };
@@ -536,17 +547,20 @@ async function replyToComment({ comment } = {}) {
 
     // Relevance gate (Phase 2 is gate-on only; the sweep never reaches here with it off).
     let route = 'support';
+    let free = null;
     if (replyGateEnabled()) {
       if (await store.countReplies(comment.id)) return { skipped: 'human_answered' }; // someone already answered
       const decision = await replyGate.decide({ body: comment.body });
-      if (!decision.act) return { skipped: 'gate', reason: decision.reason };
+      if (!decision.act) free = await freeAnswer(decision, comment.body);
+      if (!decision.act && !free) return { skipped: 'gate', reason: decision.reason };
       route = decision.route;
     }
 
     const author = comment.author_id ? await store.getProfile(comment.author_id) : null;
     const audience = author ? (author.is_host ? 'host' : 'guest') : null;
 
-    const res = await botService.askBot({ question: comment.body, audience, channel: 'community' });
+    const res = free || await botService.askBot({ question: comment.body, audience, channel: 'community' });
+    if (res.escalate && res.aiDown) return { skipped: 'ai_unavailable' };
     // Can't ground it → honest community handoff (not the doc-centric support line).
     let body = res.escalate ? COMMUNITY_HANDOFF : String(res.answer || '').trim();
     if (!body) return { skipped: 'empty' };
@@ -619,8 +633,8 @@ async function replyToMention({ item, comment = null } = {}) {
 
     // Cheap Haiku triage first: an out-of-scope ask goes straight to the team, no Sonnet
     // spend. Triage unavailable (no key / budget) -> null -> askBot decides on its own.
-    // AI extras off -> no model at all: hand the mention straight to the team.
-    const aiOff = !aiExtrasEnabled();
+    // AI replies off -> no model: prices, ready-made answers and help articles first, then the team.
+    const aiOff = !communityRepliesEnabled();
     // Without a model to judge it, only a question or a problem is worth a person's time:
     // "thanks @tithi" must not become a support request.
     if (aiOff && !replyGate.asksSomething(question)) return { skipped: 'not_a_question' };
@@ -632,7 +646,7 @@ async function replyToMention({ item, comment = null } = {}) {
     const audience = author ? (author.is_host ? 'host' : 'guest') : null;
     const res = outOfScope
       ? { escalate: true, escalateReason: 'out_of_scope' }
-      : aiOff ? { escalate: true, escalateReason: 'community' }
+      : aiOff ? (await freeReply(question)) || { escalate: true, escalateReason: 'community' }
         : await botService.askBot({ question, audience, channel: 'community' });
 
     let body;

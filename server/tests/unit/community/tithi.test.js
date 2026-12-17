@@ -26,7 +26,7 @@ jest.mock('../../../services/community/store', () => ({
   countRepliesByAuthor: jest.fn(),
   insertComment: jest.fn(),
 }));
-jest.mock('../../../services/botService', () => ({ askBot: jest.fn() }));
+jest.mock('../../../services/botService', () => ({ askBot: jest.fn(), answerWithoutAi: jest.fn() }));
 jest.mock('../../../services/community/replyGate', () => ({ decide: jest.fn(), classify: jest.fn(), appendCta: jest.fn((a) => a) }));
 jest.mock('../../../services/bot/escalationService', () => ({ recordAndNotify: jest.fn() }));
 jest.mock('../../../services/community/notify', () => ({ onMentions: jest.fn() }));
@@ -602,5 +602,37 @@ describe('personalizeLinks', () => {
   });
   test('a real path is never rewritten', () => {
     expect(tithi.personalizeLinks('meeticulous.com/pricing', { username: 'aastha' })).toBe('meeticulous.com/pricing');
+  });
+});
+
+describe('when the AI cannot be reached', () => {
+  const Q = { id: 'p9', author_id: 'm1', body: 'how to delete my host account', slug: 's', status: 'visible', comment_count: 0 };
+  beforeEach(() => {
+    store.countCommentsByAuthorOnPost.mockResolvedValue(0);
+    store.getProfile.mockResolvedValue({ is_host: true });
+    store.insertComment.mockResolvedValue({ id: 'cm9' });
+    replyGate.decide.mockResolvedValue({ act: false, route: 'not_for_us', reason: 'classify_unavailable' });
+  });
+
+  test('a question with a matching article is answered from it', async () => {
+    botService.answerWithoutAi.mockResolvedValue('Here: meeticulous.com/help/docs/deleting-your-account');
+    expect(await tithi.replyToPost({ post: Q })).toMatchObject({ replied: true, escalated: false, tagged: false });
+    expect(botService.askBot).not.toHaveBeenCalled();
+  });
+
+  test('without one she stays quiet and tags nobody', async () => {
+    botService.answerWithoutAi.mockResolvedValue(null);
+    expect(await tithi.replyToPost({ post: Q })).toEqual({ skipped: 'gate', reason: 'classify_unavailable' });
+    replyGate.decide.mockResolvedValue({ act: true, route: 'support' });
+    botService.askBot.mockResolvedValue({ answer: 'x', escalate: true, aiDown: true });
+    expect(await tithi.replyToPost({ post: Q })).toEqual({ skipped: 'ai_unavailable' });
+    expect(store.insertComment).not.toHaveBeenCalled();
+    expect(escalationService.recordAndNotify).not.toHaveBeenCalled();
+  });
+
+  test('a post judged "not for us" never triggers the free lookup', async () => {
+    replyGate.decide.mockResolvedValue({ act: false, route: 'not_for_us', reason: 'not_for_us' });
+    expect(await tithi.replyToPost({ post: Q })).toMatchObject({ skipped: 'gate' });
+    expect(botService.answerWithoutAi).not.toHaveBeenCalled();
   });
 });
