@@ -38,7 +38,7 @@ function withQuery(path, filters, extra) {
 export const exploreHref = (type, filters = {}, extra) => withQuery(`/explore/${type}`, filters, extra);
 
 // A search that has not been given a page yet: /explore finds the one that fits.
-export const chooseHref = (q, extra) => withQuery('/explore', { q }, extra);
+export const chooseHref = (filters, extra) => withQuery('/explore', filters, extra);
 
 // Switching pages keeps the words, profession and city. City stays in the address even
 // where it does nothing, so it is back on Services. Other filters need a box on the new page.
