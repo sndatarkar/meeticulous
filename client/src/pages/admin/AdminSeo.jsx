@@ -1,5 +1,5 @@
 // AdminSeo.jsx — /admin/seo control center. A secondary rail switches between the
-// Dashboard, list-first views (Services / Profiles / Blog / Pages) each with a
+// Dashboard, list-first views (Services / Profiles / Products / Courses / Memberships / Blog / Pages) each with a
 // right-side inspector drawer, and the operational tabs (Issues / Fixes / Search
 // Console). View is the :view route param so every tab is a real, linkable URL.
 import MeetDropdown from '../../components/ui/MeetDropdown';
@@ -134,6 +134,9 @@ export default function AdminSeo() {
       {view === 'dashboard' && <SeoDashboard />}
       {view === 'services' && <SeoList type="service" />}
       {view === 'profiles' && <SeoList type="host" />}
+      {view === 'products' && <SeoList type="product,product_list" />}
+      {view === 'courses' && <SeoList type="course,course_list" />}
+      {view === 'memberships' && <SeoList type="membership" />}
       {view === 'blogs' && <SeoList type="blog" />}
       {view === 'pages' && <SeoList type="static,unknown" />}
       {view === 'network' && <SeoNetwork />}

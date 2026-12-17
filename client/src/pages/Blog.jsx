@@ -5,6 +5,7 @@ import Seo from "../components/common/Seo";
 import { ogCard } from "../config/ogImages";
 import { SITE_URL, collectionPageJsonLd, breadcrumbJsonLd } from "../utils/seo";
 import { heroIllo } from './BlogPost';
+import { blogImageProps } from '../utils/blogImage';
 
 // /blog — index of posts. Content now lives in the `blogs` table and is served
 // by GET /api/blogs (see server/controllers/blogController.js). Presentation
@@ -79,12 +80,14 @@ const Pager = ({ page, totalPages }) => {
 
 // Card art: the post's own image if it has one, else its official brand
 // illustration (same mapping the post hero uses — heroIllo in BlogPost).
-const CardVisual = ({ post, className = '' }) => (
+// `lead` = the featured card: it is the page's largest paint, so it must not lazy-load.
+const CardVisual = ({ post, sizes, lead = false, className = '' }) => (
   <div className={`relative overflow-hidden bg-blush ${className}`}>
     <img
-      src={post.image || heroIllo(post.slug)}
+      {...blogImageProps(post.image || heroIllo(post.slug), sizes)}
       alt=""
-      loading="lazy"
+      loading={lead ? 'eager' : 'lazy'}
+      fetchPriority={lead ? 'high' : undefined}
       className={post.image ? 'absolute inset-0 h-full w-full object-cover' : 'absolute inset-0 h-full w-full object-contain p-6'}
     />
   </div>
@@ -170,7 +173,7 @@ const Blog = () => {
               to={`/blog/${featured.slug}`}
               className="group mt-12 grid overflow-hidden rounded-2xl border border-black/10 bg-white transition-colors duration-150 hover:border-maroon/50 sm:mt-16 md:grid-cols-2"
             >
-              <CardVisual post={featured} className="aspect-[16/9] md:aspect-auto md:min-h-[20rem]" />
+              <CardVisual lead post={featured} sizes="(min-width: 768px) 560px, 100vw" className="aspect-[16/9] md:aspect-auto md:min-h-[20rem]" />
               <div className="flex flex-col p-6 sm:p-8">
                 <Overline>Featured · {featured.category}</Overline>
                 <h2 className="mt-3 font-heading text-2xl font-bold leading-snug tracking-tight text-ink sm:text-3xl">
@@ -191,7 +194,7 @@ const Blog = () => {
                     to={`/blog/${post.slug}`}
                     className="group relative flex flex-col overflow-hidden rounded-2xl border border-black/10 bg-white transition-colors duration-150 hover:border-maroon/50"
                   >
-                    <CardVisual post={post} className="aspect-[16/9]" />
+                    <CardVisual post={post} sizes="(min-width: 1024px) 380px, (min-width: 640px) 50vw, 100vw" className="aspect-[16/9]" />
                     <div className="flex flex-1 flex-col p-5">
                       <Overline>{post.category}</Overline>
                       <h2 className="mt-2 font-heading text-lg font-bold leading-snug tracking-tight text-ink">

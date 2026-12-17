@@ -15,8 +15,18 @@ const MATCH = {
   none: 'Guests see “no results”.',
 };
 
-const COLUMNS = [
+// Where the listing stands in the other ranking, and which way it moved.
+function Move({ from, to }) {
+  if (!from) return <span className="adm-t3">Not shown</span>;
+  const by = from - to;
+  return <span>{from}{by !== 0 && <span className="adm-t3"> ({by > 0 ? `${by} up here` : `${-by} down here`})</span>}</span>;
+}
+
+const RANKERS = [['old', 'Old ranking'], ['new', 'New ranking']];
+
+const columnsFor = (ranker) => [
   { key: 'place', label: 'Place', className: 'w-16 tabular-nums' },
+  { key: 'otherPlace', label: 'Other order', className: 'whitespace-nowrap tabular-nums', render: (r) => <Move from={r.otherPlace} to={r.place} /> },
   { key: 'title', label: 'Listing', render: (r) => (
     <div className="min-w-[180px]">
       <Link to={`/admin/search/listings/service/${r.id}`} className="font-semibold adm-t1 hover:underline">{r.title}</Link>
@@ -25,8 +35,8 @@ const COLUMNS = [
   ) },
   { key: 'why', label: 'Why it is here', render: (r) => (r.pinned ? <Badge tone="info">Pinned</Badge>
     : r.hits.length ? r.hits.map((h) => `“${h.word}” in ${FIELD[h.field]}`).join(', ') : 'Score only') },
-  { key: 'total', label: 'Match × score', className: 'whitespace-nowrap tabular-nums', render: (r) => (r.pinned ? '–'
-    : `${r.matchStrength.toFixed(2)} × ${r.score.toFixed(1)} = ${r.total.toFixed(1)}`) },
+  { key: 'total', label: ranker === 'new' ? 'Match × (75 + trust)' : 'Match × score', className: 'whitespace-nowrap tabular-nums', render: (r) => (r.pinned ? '–'
+    : `${r.matchStrength.toFixed(2)} × ${ranker === 'new' ? `(75 + ${r.score.toFixed(1)})` : r.score.toFixed(1)} = ${r.total.toFixed(1)}`) },
 ];
 
 export default function SearchTry() {
@@ -34,17 +44,16 @@ export default function SearchTry() {
   const [result, setResult] = useState(null);
   const [busy, setBusy] = useState(false);
   const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }));
-  const run = async (e) => {
-    e.preventDefault();
+  const run = async (ranker) => {
     setBusy(true);
-    try { setResult((await adminTrySearch(form)).data); } catch (err) { toastError(err, 'The search did not run. Please try again.'); }
+    try { setResult((await adminTrySearch(ranker ? { ...form, ranker } : form)).data); } catch (err) { toastError(err, 'The search did not run. Please try again.'); }
     setBusy(false);
   };
 
   return (
     <div>
       <PageHeader title="Try a search" subtitle="See what guests get and why. Searches here are not counted as guest searches." />
-      <form onSubmit={run} className="flex flex-wrap gap-2 mb-6">
+      <form onSubmit={(e) => { e.preventDefault(); run(result?.ranker); }} className="flex flex-wrap gap-2 mb-6">
         <input type="search" className="fb-input flex-1 min-w-[200px]" aria-label="Search words" placeholder="resume review in Nagpur" value={form.q} onChange={set('q')} maxLength={80} />
         <input className="fb-input w-36" aria-label="City" placeholder="Any city" value={form.city} onChange={set('city')} maxLength={60} />
         <select className="fb-input w-36" aria-label="Where" value={form.mode} onChange={set('mode')}>
@@ -58,8 +67,16 @@ export default function SearchTry() {
       {busy && !result && <SkeletonRows rows={5} />}
       {result && (
         <div aria-live="polite">
+          <div className="flex flex-wrap items-center gap-2 mb-3">
+            {RANKERS.map(([key, label]) => (
+              <Btn key={key} size="sm" variant={result.ranker === key ? 'primary' : 'outline'} aria-pressed={result.ranker === key} disabled={busy} onClick={() => run(key)}>
+                {label}{result.live === key ? ' (live now)' : ''}
+              </Btn>
+            ))}
+          </div>
+          {result.corrected && <p className="text-[13px] adm-t2 mb-1">Typing error corrected. Searched for “{result.corrected}”.</p>}
           <p className="text-[13px] adm-t2 mb-3">{result.total} {result.total === 1 ? 'result' : 'results'}. {MATCH[result.match]}{result.applied?.price || result.applied?.category ? ` Read as filters: ${[result.applied.price, result.applied.category].filter(Boolean).join(', ')}.` : ''}</p>
-          <Table columns={COLUMNS} rows={result.results} rowKey={(r) => r.id}
+          <Table columns={columnsFor(result.ranker)} rows={result.results} rowKey={(r) => r.id}
             empty={<Empty title="No results">A guest searching for this finds nothing.</Empty>} />
         </div>
       )}
