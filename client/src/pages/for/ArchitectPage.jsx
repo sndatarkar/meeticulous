@@ -34,7 +34,7 @@ import { useState, useRef, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
-  ArrowRight, Check, X, Plus, ArrowUpRight,
+  ArrowRight, Check, X, Plus,
   CalendarCheck, LayoutDashboard, MessagesSquare, MessageCircle, BellRing, Wallet,
   Landmark, FileText, Lock, BadgePercent, Zap, Share2, ShieldCheck,
   Compass, PenTool,Home,Hammer, Box,
@@ -114,8 +114,8 @@ const TOOLS = [
   { name: 'Google Calendar', icon: 'google-calendar', sub: 'Busy times blocked, bookings added to your calendar' },
   { name: 'Razorpay', logo: razorpayLogo, sub: 'Payments and refunds' },
   { name: 'WhatsApp', logo: '/images/logos/whatsapp.svg', sub: 'Reminders and updates on autopilot' },
-  { name: 'PhonePe', logo: '/images/logos/phonepe.svg', sub: 'Accept instant UPI payments' },
-  { name: 'Gmail', logo: '/images/logos/gmail.svg', sub: 'Confirmation emails, sent automatically' },
+  { name: 'PhonePe (UPI)', logo: '/images/logos/phonepe.svg', sub: 'UPI payments, through Razorpay' },
+  { name: 'Email', logo: '/images/logos/email.svg', sub: 'Confirmation emails, sent automatically' },
   { name: 'Google Meet', lucide: Video, sub: 'Auto-add a video link to bookings' },
 ];
 
@@ -561,12 +561,6 @@ export default function ArchitectPage() {
               </Reveal>
             ))}
           </div>
-          <Reveal delay={0.1} className="mt-10 text-center text-sm text-slate-500">
-            Plus 2,000+ more tools through our API and Zapier —{' '}
-            <Link to={START} className="inline-flex items-center gap-1 font-semibold hover:no-underline" style={{ color: 'var(--ca-accent)' }}>
-              Explore integrations <ArrowUpRight size={14} />
-            </Link>
-          </Reveal>
         </div>
       </section>
 

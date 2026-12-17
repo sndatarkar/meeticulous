@@ -7,6 +7,18 @@
 // to average for a given type, so a bodiless host page isn't marked down on
 // `content`/`internal_linking` dimensions it can't have.
 
+// Pages a host's catalogue gets: one per product and course, the two list pages, and the
+// membership page. Keyed by the address: /:username/:tab and /:username/:tab/:slug.
+const CATALOG_TYPE = {
+  products: { item: 'product', list: 'product_list' },
+  courses: { item: 'course', list: 'course_list' },
+  membership: { list: 'membership' },
+};
+const CATALOG_TYPES = new Set(Object.values(CATALOG_TYPE).flatMap((t) => Object.values(t)));
+// Pages built from host data. The crawler reads these from our own page builder instead of
+// fetching them, so checks that need a fetched body do not apply.
+const HOST_DATA_TYPES = new Set(['host', 'service', ...CATALOG_TYPES]);
+
 // The seven per-page scoring dimensions (richer than the 5 site-snapshot columns).
 const DIMENSIONS = [
   'crawlability', 'indexability', 'metadata',
@@ -30,11 +42,11 @@ const CATEGORY_DIMENSION = {
 // images), so content/internal_linking/structured-body dimensions don't apply and
 // must not drag their overall down. Static/blog are full-body. 'unknown' is audited
 // for the basics only — never invent a richer type just to run more rules (spec §1c).
+const HOST_DATA_DIMENSIONS = ['crawlability', 'indexability', 'metadata', 'structured_data', 'semantic'];
 const DIMENSIONS_BY_TYPE = {
   static:  DIMENSIONS,
   blog:    DIMENSIONS,
-  host:    ['crawlability', 'indexability', 'metadata', 'structured_data', 'semantic'],
-  service: ['crawlability', 'indexability', 'metadata', 'structured_data', 'semantic'],
+  ...Object.fromEntries([...HOST_DATA_TYPES].map((t) => [t, HOST_DATA_DIMENSIONS])),
   unknown: ['crawlability', 'indexability'],
 };
 
@@ -42,6 +54,7 @@ const DIMENSIONS_BY_TYPE = {
 // function so a sub-category split (e.g. profession vs host) is a one-line change.
 const CATEGORY_BY_TYPE = {
   static: 'Static', host: 'Profiles', service: 'Services', blog: 'Blog',
+  product: 'Products', product_list: 'Products', course: 'Courses', course_list: 'Courses', membership: 'Memberships',
 };
 
 const dimensionForCategory = (cat) => CATEGORY_DIMENSION[cat] || 'metadata';
@@ -49,6 +62,7 @@ const dimensionsForType = (type) => DIMENSIONS_BY_TYPE[type] || DIMENSIONS_BY_TY
 const categoryForType = (type) => CATEGORY_BY_TYPE[type] || 'Other';
 
 module.exports = {
+  CATALOG_TYPE, CATALOG_TYPES, HOST_DATA_TYPES,
   DIMENSIONS, DIMENSIONS_BY_TYPE, CATEGORY_DIMENSION,
   dimensionForCategory, dimensionsForType, categoryForType,
 };

@@ -170,6 +170,7 @@ app.use('/api/products',    require('./routes/productRoutes'));
 app.use('/api/courses',     require('./routes/courseRoutes'));
 app.use('/api/memberships', require('./routes/membershipRoutes'));
 app.use('/api/crm',         require('./routes/crmRoutes'));
+app.use('/api/host-webhooks', require('./routes/hostWebhookRoutes')); // a host's own booking webhooks (not /api/webhooks)
 app.use('/api/upload',      require('./routes/uploadRoutes'));
 app.use('/api/vendor',      require('./routes/vendorRoutes'));
 app.use('/api/referrals',   require('./routes/referralRoutes'));
@@ -191,6 +192,7 @@ app.use('/api/explore',     require('./routes/exploreRoutes'));
 app.use('/api/blogs',       require('./routes/blogRoutes'));
 app.use('/api/community', require('./routes/communityRoutes')); // community feed + threads (flag-gated, writes need terms)
 app.use('/api/vendors',        require('./routes/badgePublicRoutes'));
+app.use('/api/badges',         require('./routes/badgeDirectoryRoutes')); // public badge pages (/badges, /badges/<slug>)
 app.use('/api/leaderboard',    require('./routes/leaderboardRoutes')); // public leaderboard (flag `leaderboard`)
 app.use('/api/lists',          require('./routes/listRoutes')); // weekly "Best X in Y" lists (flag `leaderboard`)
 app.use('/api/feature-flags',  require('./routes/featureFlagRoutes'));
@@ -349,6 +351,17 @@ scheduleCron(async () => {
   try { await runLocked('followups', () => processFollowups(), { leaseMs: 10 * 60 * 1000 }); }
   catch (err) { console.error('Follow-up cron error:', err.message); }
 }, FOLLOWUP_INTERVAL_MIN * 60 * 1000);
+
+// Host booking webhooks: retry what failed. With the host_webhooks flag off processDue does nothing.
+const HOST_WEBHOOK_INTERVAL_MIN = 5;
+scheduleCron(async () => {
+  try {
+    await runLocked('host-webhooks', async () => {
+      const r = await require('./services/hostWebhooks').processDue();
+      if (r.sent || r.failed) console.log(`Host webhooks: ${r.sent} sent, ${r.failed} failed`);
+    }, { leaseMs: 10 * 60 * 1000 });
+  } catch (err) { console.error('Host webhook cron error:', err.message); }
+}, HOST_WEBHOOK_INTERVAL_MIN * 60 * 1000);
 
 // Reap stale unpaid 'pending' bookings (security audit H-2).
 const PENDING_REAP_INTERVAL_MIN = Number(process.env.PENDING_REAP_INTERVAL_MIN) || 10;
@@ -627,6 +640,8 @@ const SCHEDULED_JOBS = [
   // A safety device on a 500 MB tier shared with the booking tables, not
   // housekeeping: it is what stops analytics growing until a booking write fails.
   { name: 'intel-prune', min: 24 * 60, retryOnError: true, run: () => require('./services/intelPrune').runIntelPrune() },
+  // Delivery rows hold guest details, so this runs with the host_webhooks flag off too. Idempotent.
+  { name: 'host-webhooks-prune', min: 24 * 60, retryOnError: true, run: () => require('./services/hostWebhooks').pruneDeliveries() },
   { name: 'subscription-expiry', min: 6 * 60, run: () => require('./services/subscriptionExpiry').processSubscriptionExpiry() },
   // Gifted Pro: T-7/T-1 "ends soon" + close/downgrade/"expired" (access itself ends via resolveVendorPlan).
   { name: 'plan-gift-expiry', min: 60, run: () => require('./services/planGiftService').processGiftExpiry() },

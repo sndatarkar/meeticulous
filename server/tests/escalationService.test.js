@@ -1,6 +1,7 @@
 'use strict';
 // Pure-helper coverage for escalationService. Its heavy deps are mocked so we can load
 // the module without env/DB — we only exercise the deterministic reference + OTP key.
+process.env.AI_EXTRAS_ENABLED = 'true'; // these features are off by default (lib/aiExtras.js)
 jest.mock('../config/supabase', () => ({ supabaseAdmin: {} }));
 jest.mock('../services/ai/anthropicClient', () => ({ isConfigured: () => false, getClient: () => null, MODELS: {} }));
 jest.mock('../lib/botBudget', () => ({ tryConsume: async () => ({ allowed: false }) }));

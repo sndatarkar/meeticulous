@@ -103,8 +103,8 @@ const TOOLS_LEFT = [
 ];
 const TOOLS_RIGHT = [
   { name: 'Razorpay', logo: razorpayLogo, sub: 'Online payments and refunds' },
-  { name: 'PhonePe', logo: '/images/logos/phonepe.svg', sub: 'Accept instant UPI payments' },
-  { name: 'Gmail', logo: '/images/logos/gmail.svg', sub: 'Booking confirmation emails, automatic' },
+  { name: 'PhonePe (UPI)', logo: '/images/logos/phonepe.svg', sub: 'UPI payments, through Razorpay' },
+  { name: 'Email', logo: '/images/logos/email.svg', sub: 'Booking confirmation emails, automatic' },
 ];
 const TOOLS_ALL = [...TOOLS_LEFT, ...TOOLS_RIGHT];
 

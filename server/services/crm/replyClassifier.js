@@ -9,6 +9,7 @@
 
 const anthropicClient = require('../ai/anthropicClient');
 const botBudget = require('../../lib/botBudget');
+const { aiExtrasEnabled } = require('../../lib/aiExtras');
 
 const INTENTS = ['interested', 'question', 'not_now', 'unsubscribe', 'angry', 'auto_reply', 'other'];
 // Soft opt-out ("please stop emailing me") auto-suppresses only above this; a
@@ -18,9 +19,18 @@ const MAX_CHARS = 4000;
 
 const FALLBACK = Object.freeze({ intent: 'other', confidence: 0, summary: '' });
 
+// Without the model, a plain "unsubscribe" / "please stop emailing me" must still opt the
+// person out. First line only and the whole line must match, so quoted footers and
+// "stop by tomorrow" don't count; anything subtler is left for a human in the Desk queue.
+const PLAIN_OPT_OUT = /^(please\s+)?(unsubscribe(\s+me)?|stop|opt\s*-?\s*out|remove me(\s+from\s+[\w\s]+)?|(stop|don'?t)\s+(email|mail|contact|messag)(ing)?e?(\s+me)?(\s+again)?)(\s+please)?[\s.!]*$/i;
+const isPlainOptOut = (body) => PLAIN_OPT_OUT.test(body.split('\n')[0].trim());
+
 async function classifyReply({ subject, text } = {}) {
   const body = String(text || '').trim().slice(0, MAX_CHARS);
   if (!body) return FALLBACK;
+  if (!aiExtrasEnabled()) {
+    return isPlainOptOut(body) ? { intent: 'unsubscribe', confidence: 1, summary: 'Asked to stop emails.' } : FALLBACK;
+  }
   try {
     const client = anthropicClient.getClient();
     if (!client) return FALLBACK;

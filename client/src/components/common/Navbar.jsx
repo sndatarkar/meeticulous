@@ -6,6 +6,7 @@ import { useAuth } from '../../context/AuthContext';
 import useAppearance from '../../hooks/useAppearance';
 import useSwipeClose from '../../hooks/useSwipeClose';
 import useLiveNotifications from '../../hooks/useLiveNotifications';
+import { OPEN_TYPES, TYPES } from '../../config/exploreTypes';
 import { isHost, routeRole } from '../../utils/roleRoutes';
 import { getNotifications, markAllNotificationsRead, markNotificationRead, getGuestBookings } from '../../services/api';
 import { getPlanBorderLabel, normalizePlan, GIFTED_PRO_LABEL } from '../../utils/themeUtils';
@@ -299,9 +300,9 @@ const MenuLinks = ({ items, user, onNavigate }) =>
 
 // ── Badge pill ────────────────────────────────────────────────────────────────
 
-const BadgePill = ({ count }) =>
+const BadgePill = ({ count, place = '-top-1.5 -right-2' }) =>
   count > 0 ? (
-    <span className="absolute -top-1.5 -right-2 min-w-[15px] h-[15px] px-0.5 rounded-full bg-primary text-white text-[9px] font-bold flex items-center justify-center leading-none pointer-events-none">
+    <span className={`absolute ${place} min-w-[15px] h-[15px] px-0.5 rounded-full bg-primary text-white text-[9px] font-bold flex items-center justify-center leading-none pointer-events-none`}>
       {count > 99 ? '99+' : count}
     </span>
   ) : null;
@@ -536,15 +537,17 @@ const Navbar = ({ compact = false }) => {
   const appearance = useAppearance();
   const location = useLocation();
   const onCommunity = location.pathname.startsWith('/community');
-  const onFind = location.pathname.replace(/\/+$/, '') === '/find';
-  const [findScrolled, setFindScrolled] = useState(false);
+  // The Explore hub: its own search docks into this bar (components/explore/ExploreSearch.jsx).
+  const onExplore = /^\/explore(\/|$)/.test(location.pathname);
+  const onExploreStart = /^\/explore\/?$/.test(location.pathname);
+  const [exploreScrolled, setExploreScrolled] = useState(false);
   useEffect(() => {
-    if (!onFind) return undefined;
-    const updateShadow = () => setFindScrolled(window.scrollY > 0);
+    if (!onExplore) return undefined;
+    const updateShadow = () => setExploreScrolled(window.scrollY > 0);
     updateShadow();
     window.addEventListener('scroll', updateShadow, { passive: true });
     return () => window.removeEventListener('scroll', updateShadow);
-  }, [onFind]);
+  }, [onExplore]);
   const compactNavbar = compact || /^\/[^/]+\/products?\/[^/]+(?:\/checkout)?\/*$/i.test(location.pathname);
 
   const [menuOpen,    setMenuOpen]    = useState(false);
@@ -679,24 +682,25 @@ const Navbar = ({ compact = false }) => {
       Skip to content
     </a>
     <nav
-      className={`bg-white/95 backdrop-blur-sm border-b border-gray-200/80 xl:[&:has(#explore-navbar-filter:not(:empty))_.navbar-center-links]:invisible ${onFind ? 'pb-0.5 pt-px md:border-transparent md:bg-[var(--bg-surface)] motion-safe:transition-shadow' : 'shadow-[0_1px_8px_rgba(0,0,0,0.05)]'} ${onFind && findScrolled ? '[box-shadow:var(--shadow-md)] max-xl:[&:has(#explore-navbar-filter:not(:empty))]:shadow-none' : ''}`}
+      className={`bg-white/95 backdrop-blur-sm border-b border-gray-200/80 ${onExplore ? 'explore-nav pb-0.5 pt-px sm:border-transparent sm:bg-[var(--bg-surface)]' : 'shadow-[0_1px_8px_rgba(0,0,0,0.05)]'}`}
+      data-scrolled={(onExplore && exploreScrolled) || undefined}
       aria-label="Main navigation"
     >
-      <div className={`mx-auto max-w-7xl ${onFind ? 'px-8 sm:px-12 md:max-w-none' : 'px-5 sm:px-8'}`}>
+      <div className={`mx-auto max-w-7xl ${onExplore ? 'px-8 sm:px-12 md:max-w-none' : 'px-5 sm:px-8'}`}>
         {/* ── Desktop bar — matches the hero container (max-w-7xl) so the logo
             lines up with the hero heading's left edge. ───────────────────────── */}
         <div
-          className={`flex items-stretch ${onFind && findScrolled ? 'h-16' : 'h-14'} ${onFind ? 'pt-2 motion-safe:transition-[height] motion-safe:duration-200' : ''}`}
+          className={`flex items-stretch ${onExplore ? 'h-16 pt-2' : 'h-14'}`} // Explore: one height, so scrolling never nudges the page
           data-navbar-main-row
         >
 
           {/* Logo */}
           <Link
-            to="/"
+            to={onExplore ? '/explore' : '/'}
             className="flex items-center gap-2 shrink-0 pr-4 hover:no-underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 rounded"
-            aria-label="Meeticulous — home"
+            aria-label={onExplore ? 'Explore — start page' : 'Meeticulous — home'}
           >
-            {onFind ? (
+            {onExplore ? (
               <svg className="explore-nav-ee" viewBox="-3.4 3.1 161.2 100.9" aria-hidden="true"
                 fill="none" strokeWidth="19" strokeLinecap="round" strokeLinejoin="round">
                 <defs>
@@ -712,7 +716,7 @@ const Navbar = ({ compact = false }) => {
 
           {/* Center nav (desktop only) */}
           <div className="navbar-center-links hidden md:flex items-stretch flex-1 justify-start">
-            {compactNavbar || onFind ? null : showPublicNav ? <PublicCenterNav /> : navItems.map((item) => {
+            {compactNavbar || onExplore ? null : showPublicNav ? <PublicCenterNav /> : navItems.map((item) => {
               const active = isActive(item);
               const Icon   = item.icon;
               return (
@@ -760,28 +764,37 @@ const Navbar = ({ compact = false }) => {
             })}
           </div>
 
-          {onFind && <div id="explore-navbar-filter-trigger" className="ml-auto self-center empty:hidden sm:hidden" />}
+          {onExplore && <div id="explore-navbar-filter-trigger" className="min-w-0 flex-1 self-center empty:hidden sm:hidden" />}
 
-          {onFind && !user && (
+          {/* Start page: the way to each list, as small as Google's. They step aside when the search bar arrives. */}
+          {onExploreStart && (
+            <nav aria-label="Explore pages" className="explore-nav__links ml-auto hidden items-center gap-[var(--space-7)] self-center md:flex">
+              {OPEN_TYPES.map(type => (
+                <Link key={type} to={`/explore/${type}`} className="inline-flex min-h-[var(--control-m)] items-center text-[length:var(--text-body-s)] !text-[var(--neutral-700)] hover:!text-[var(--fg-brand)]">{TYPES[type].label}</Link>
+              ))}
+            </nav>
+          )}
+
+          {onExplore && !user && (
             <Link
               to="/login"
-              className="ml-auto hidden h-[var(--control-m)] shrink-0 place-items-center self-center rounded-full border-2 border-[var(--border-brand)] bg-[var(--bg-surface)] px-[var(--space-4)] text-[length:var(--text-body-s)] font-semibold text-[var(--fg-brand)] transition-colors hover:bg-[var(--bg-blush)] hover:no-underline sm:grid md:h-[var(--space-9)]"
+              className={`${onExploreStart ? 'md:ml-[var(--space-7)]' : ''} ml-auto hidden h-[var(--control-m)] shrink-0 place-items-center self-center rounded-full border-2 border-[var(--border-brand)] bg-[var(--bg-surface)] px-[var(--space-4)] text-[length:var(--text-body-s)] font-semibold text-[var(--fg-brand)] transition-colors hover:bg-[var(--bg-blush)] hover:no-underline sm:grid md:h-[var(--space-9)]`}
             >
               Login
             </Link>
           )}
 
           {/* Right actions */}
-          {!onFind && <div className="flex items-center gap-1 ml-auto">
+          <div className={`flex items-center gap-1 max-[379px]:gap-0 [&>*]:shrink-0 ${onExplore && !user ? 'ml-auto sm:ml-[var(--space-2)]' : onExploreStart ? 'ml-auto md:ml-[var(--space-5)]' : 'ml-auto'}`}>
 
-            {/* Search — always-on creator discovery entry point → /search */}
-            <Link
-              to="/search"
+            {/* Search — always-on creator discovery entry point. Explore has its own search. */}
+            {!onExplore && <Link
+              to="/explore"
               aria-label="Search creators"
               className="p-2.5 rounded-full text-gray-500 hover:text-primary hover:bg-primary/5 transition-colors duration-150 outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 hover:no-underline"
             >
               <Search size={19} strokeWidth={1.7} />
-            </Link>
+            </Link>}
 
             {user ? (
               <>
@@ -805,7 +818,8 @@ const Navbar = ({ compact = false }) => {
                     aria-haspopup="dialog"
                   >
                     <Bell size={19} strokeWidth={1.7} />
-                    <BadgePill count={badges.notifications} />
+                    {/* On the bell, not on the padded button's corner, where it floated off it. */}
+                    <BadgePill count={badges.notifications} place="right-1 top-1" />
                   </button>
 
                   {/* Notifications panel */}
@@ -875,7 +889,15 @@ const Navbar = ({ compact = false }) => {
                   )}
                 </div>
 
-                {/* Profile avatar + dropdown */}
+                {/* Explore: the photo goes straight to the guest dashboard, hosts included
+                    (founder, 2026-12-17). Opening it switches a host to the guest view. */}
+                {onExplore ? (
+                  <Link to="/user" aria-label="Your guest dashboard"
+                    className="rounded-full p-1 outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 hover:no-underline">
+                    <PhotoAvatar user={user} className="h-9 w-9 text-sm" />
+                  </Link>
+                ) : (
+                /* Profile avatar + dropdown */
                 <div ref={dropdownRef} className="relative">
                   <button
                     onClick={() => { setDropdownOpen(o => !o); setNotifOpen(false); setMenuOpen(false); }}
@@ -938,6 +960,7 @@ const Navbar = ({ compact = false }) => {
                     </div>
                   )}
                 </div>
+                )}
               </>
             ) : compactNavbar ? (
               <>
@@ -957,7 +980,7 @@ const Navbar = ({ compact = false }) => {
                   <ChevronDown size={13} strokeWidth={2.5} className="text-gray-400" />
                 </Link>
               </>
-            ) : (
+            ) : onExplore ? null : (
               /* Public CTAs */
               <>
                 <Link
@@ -979,19 +1002,14 @@ const Navbar = ({ compact = false }) => {
             >
               {menuOpen ? <X size={20} /> : <Menu size={20} />}
             </button>}
-          </div>}
+          </div>
         </div>
-
-        {onFind && (
-          <div id="explore-navbar-filter"
-            className="absolute inset-x-0 top-full border-b border-[var(--border-1)] bg-[var(--bg-surface)] px-[var(--space-4)] py-[var(--space-4)] empty:hidden sm:px-[var(--space-3)] md:px-[var(--space-5)] [box-shadow:var(--shadow-md)] xl:shadow-none xl:left-1/2 xl:right-auto xl:top-[calc(50%+0.5px)] xl:w-full xl:max-w-3xl xl:-translate-x-1/2 xl:-translate-y-1/2 xl:border-0 xl:bg-transparent xl:p-0" />
-        )}
 
         {/* ── Mobile drawer + backdrop ───────────────────────────────────────── */}
         {/* Portaled to <body>: the nav's backdrop-blur makes it a containing block
             for fixed descendants, which would otherwise clamp the drawer to the
             56px bar height. Portaling resolves `fixed` against the viewport. */}
-        {!compactNavbar && !onFind && menuOpen && createPortal(
+        {!compactNavbar && menuOpen && createPortal(
           <>
             {/* Backdrop: dims + blocks the page behind the drawer (below the bar) */}
             <div
@@ -1009,6 +1027,13 @@ const Navbar = ({ compact = false }) => {
               data-lenis-prevent
               aria-label="Mobile navigation"
             >
+            {onExplore && (
+              <div className="px-2 pt-2">
+                {OPEN_TYPES.map(type => (
+                  <Link key={type} to={`/explore/${type}`} className="flex min-h-[var(--control-m)] items-center rounded-lg px-3 text-[13px] font-semibold text-ink hover:bg-primary/5 hover:text-primary hover:no-underline">{TYPES[type].label}</Link>
+                ))}
+              </div>
+            )}
             {/* Nav links */}
             <div className="pt-2 space-y-0.5 px-1">
               {navItems.map((item) => {

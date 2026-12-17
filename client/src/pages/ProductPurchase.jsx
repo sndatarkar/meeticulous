@@ -4,6 +4,7 @@ import '../styles/listing-overview.css';
 import OtpVerification, { useOtpCooldown } from "../components/ui/OtpVerification";
 import DetailSummary from "../components/common/DetailSummary";
 import DetailHostCard from '../components/common/DetailHostCard';
+import { HostPhoto } from '../components/common/HostAvatar';
 import DetailSectionNav from "../components/common/DetailSectionNav";
 import { useState, useEffect, useLayoutEffect, useRef } from "react";
 import { ArrowLeft, ArrowRight, ChevronDown, Download, FileText, Package, ShieldCheck, ShoppingBag, Tag, UserRound } from "lucide-react";
@@ -116,7 +117,8 @@ function MobileProductSummary({ product, cover, hostName, productType, productPr
               <div className="sd-mobile-footer-amount">{productPrice}</div>
               <div className="sd-mobile-footer-sub">{isFree ? "No payment required" : fees > 0 ? `Total ${total} incl. fee` : "No extra fees"}</div>
             </div>
-            <Link to={checkoutPath} className="sd-mobile-footer-cta hover:no-underline">{action}<ArrowRight size={16} aria-hidden="true" /></Link>
+            <Link to={checkoutPath} className="sd-mobile-footer-cta hover:no-underline hover:brightness-95"
+              style={{ background: "var(--profile-accent)", color: "var(--profile-accent-text)" }}>{action}<ArrowRight size={16} aria-hidden="true" /></Link>
           </div>
         </div>
       </section>
@@ -562,11 +564,8 @@ const ProductPurchase = ({ checkoutPage = false }) => {
                   </>
                 )}
                 <Link to={`/${username}`} className="mt-3 flex items-center gap-2 border-t border-maroon-100 pt-3 text-sm text-neutral-700 hover:text-[color:var(--product-accent-ink)]">
-                  {host?.profile_image ? (
-                    <img src={host.profile_image} alt="" width={28} height={28} className="h-7 w-7 shrink-0 rounded-full object-cover" />
-                  ) : (
-                    <UserRound size={17} aria-hidden="true" />
-                  )}
+                  <HostPhoto src={host?.profile_image} className="h-7 w-7 shrink-0 rounded-full object-cover"
+                    fallback={<UserRound size={17} aria-hidden="true" />} />
                   <span className="break-words">By <strong>{hostName}</strong></span>
                 </Link>
                 <div className="mt-4 rounded-xl bg-[var(--profile-accent-light)] p-3">
@@ -608,8 +607,9 @@ const ProductPurchase = ({ checkoutPage = false }) => {
             <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2 text-sm lg:mt-4 lg:gap-x-5">
               <span className="inline-flex items-center gap-2"><Download size={17} aria-hidden="true" /> {deliveryLabel}</span>
               <Link to={`/${username}`} className="inline-flex items-center gap-2 text-white hover:text-white hover:underline max-lg:order-last max-lg:w-full lg:border-l lg:border-white/30 lg:pl-4">
-                {host?.profile_image && <img src={host.profile_image} alt="" className="h-6 w-6 rounded-full object-cover lg:hidden" />}
-                <UserRound size={17} className={host?.profile_image ? "hidden lg:block" : ""} aria-hidden="true" /> By {hostName}
+                <span className="lg:hidden"><HostPhoto src={host?.profile_image} className="h-6 w-6 rounded-full object-cover"
+                  fallback={<UserRound size={17} aria-hidden="true" />} /></span>
+                <UserRound size={17} className="hidden lg:block" aria-hidden="true" /> By {hostName}
               </Link>
               {Number(product.purchase_count) > 0 && (
                 <span className="inline-flex items-center gap-1 lg:gap-2 lg:border-l lg:border-white/30 lg:pl-4">

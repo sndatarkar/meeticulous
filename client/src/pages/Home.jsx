@@ -109,7 +109,7 @@ const HOME_JSONLD = [
     description: "Appointment booking software for creators, pros & bros — scheduling, booking and payment, and appointment reminders in one link.",
     potentialAction: {
       "@type": "SearchAction",
-      target: `${SITE_URL}/search?q={search_term_string}`,
+      target: `${SITE_URL}/explore?q={search_term_string}`,
       "query-input": "required name=search_term_string",
     },
   },

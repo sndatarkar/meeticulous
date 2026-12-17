@@ -15,6 +15,7 @@ import { FormField, Input, Select, Textarea, ConfirmSheet } from '../../componen
 import { EditorPage, EditorSection, KeptError, KeptSkeleton } from './KeptKit';
 import SellerKycNotice from '../../components/dashboard/SellerKycNotice';
 import useProductGate from './useProductGate';
+import useFormDraft from '../../hooks/useFormDraft';
 
 export const PRODUCT_TYPES = [
   { value: 'pdf', label: 'PDF' },
@@ -68,6 +69,7 @@ export default function ProductEditor() {
   const { canCreate, plansLoaded } = useProductGate();
 
   const [form, setForm] = useState(emptyForm);
+  const [base, setBase] = useState(emptyForm); // the form as it opened
   const [status, setStatus] = useState(sourceId ? 'loading' : 'ready'); // loading | ready | missing | error
   const [original, setOriginal] = useState(null);
   const [saving, setSaving] = useState(false);
@@ -83,12 +85,20 @@ export default function ProductEditor() {
         if (!hit) return setStatus('missing');
         const fields = fromRow(hit);
         if (isEdit) setOriginal(fields);
-        setForm(isEdit ? fields : { ...fields, title: ('Copy of ' + fields.title).slice(0, 200) });
+        const opened = isEdit ? fields : { ...fields, title: ('Copy of ' + fields.title).slice(0, 200) };
+        setForm(opened);
+        setBase(opened);
         setStatus('ready');
       })
       .catch(() => setStatus('error'));
   };
   useEffect(() => { if (sourceId) load(); }, [sourceId, isEdit]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const draft = useFormDraft({
+    name: `product:${isEdit ? 'edit' : sourceId ? 'copy' : 'new'}:${sourceId || ''}`,
+    base, value: form, restore: setForm, ready: status === 'ready',
+  });
+  const cancel = () => { draft.clear(); navigate(backTo); };
 
   // A plan without products sees the upsell on the list, not an empty form.
   if (!isEdit && plansLoaded && !canCreate) return <Navigate to="/dashboard/products" replace />;
@@ -151,6 +161,7 @@ export default function ProductEditor() {
       if (enabling) payload.is_active = true;
       if (isEdit) { await updateProduct(id, payload); toast.success(enabling ? 'Product enabled!' : 'Product updated!'); }
       else { await createProduct(payload); toast.success('Product created!'); }
+      draft.clear();
       navigate(backTo);
     } catch (err) {
       const data = err.response?.data;
@@ -167,7 +178,7 @@ export default function ProductEditor() {
   };
 
   const doDelete = async () => {
-    try { await deleteProduct(id); toast.success('Product deleted'); navigate('/dashboard/products'); }
+    try { await deleteProduct(id); draft.clear(); toast.success('Product deleted'); navigate('/dashboard/products'); }
     catch { toast.error('Failed to delete'); }
   };
 
@@ -176,7 +187,7 @@ export default function ProductEditor() {
       title={isEdit ? (form.title.trim() || 'Edit product') : 'New product'}
       sub={enabling ? 'Review the required details before publishing.' : isEdit ? 'Changes show on your page as soon as you save.' : 'Guests can buy it as soon as you save.'}
       formId="product-form" saving={saving || fileUploading} saveLabel={enabling ? 'Save and enable' : isEdit ? 'Save changes' : 'Create product'}
-      onCancel={() => navigate(backTo)} onDelete={isEdit && status === 'ready' ? () => setConfirmDelete(true) : undefined}>
+      draft={draft} onCancel={cancel} onDelete={isEdit && status === 'ready' ? () => setConfirmDelete(true) : undefined}>
       {enabling && status === 'ready' && (
         <p role="status" className="mb-4 rounded-xl bg-blush px-4 py-3 text-sm text-maroon">
           To enable this product, complete or review these fields: {state.enableFields.join(', ')}.

@@ -9,7 +9,9 @@
 // When you add a top-level route to App.jsx, add its first segment here.
 export const RESERVED_FIRST_SEGMENTS = [
   'login', 'logout', 'signin', 'signup', 'register', 'forgot-password', 'reset-password',
-  'help', 'about', 'careers', 'privacy', 'terms', 'refund', 'unsubscribe', 'support', 'explore', 'find', 'changelog', 'blog', 'blogs', 'pricing', 'services', 'features',
+  'help', 'about', 'careers', 'privacy', 'terms', 'refund', 'unsubscribe', 'support', 'explore', 'find',
+  'hosts', 'host', 'courses', 'course', 'products', 'product', // short links to the Explore pages
+  'changelog', 'blog', 'blogs', 'pricing', 'services', 'features',
   // SEO discovery hubs (pages/Solutions.jsx, pages/Compare.jsx) — link every /for/* + /compare/* landing page.
   'solutions', 'compare',
   // Legal document set — see components/common/LegalLayout.jsx POLICIES.
@@ -21,6 +23,7 @@ export const RESERVED_FIRST_SEGMENTS = [
   'press', // press / media kit (pages/Press.jsx)
   'stats', // "by the numbers" fast-facts page (pages/Stats.jsx)
   'lists', // weekly "Best <profession> in <city>" lists (pages/lists/) — server HTML for crawlers
+  'badges', // every host badge and who earned it first (pages/badges/) — server HTML for crawlers
   'leaderboard', // public karma leaderboards (pages/leaderboard/) — /leaderboard/:profession/:city
   'appointment-booking-software', // SEO landing (pages/AppointmentBookingSoftware.jsx)
   'become-a-host', 'login-as-vendor', 'vendor', 'vendor-register', 'auth',

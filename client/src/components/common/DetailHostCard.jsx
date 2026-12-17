@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import {
   getInitials, MtClockIcon, MtLayersIcon, MtCheckIcon, MtArrowRightIcon, RatingPill, CamcalCount,
 } from '../service/ServiceDetailLoopParts';
+import { HostPhoto } from './HostAvatar';
 import '../../styles/service-detail-upgrade.css';
 
 const DetailHostCard = ({ vendor, totalServices = 0, totalBookings = 0, rating = 0, onBook, checkoutPath }) => {
@@ -44,9 +45,8 @@ const DetailHostCard = ({ vendor, totalServices = 0, totalBookings = 0, rating =
         <div className="sd-host-avatar-col">
           <div className="sd-host-avatar-wrap">
             <div className="sd-host-avatar">
-              {vendor.profile_image
-                ? <img src={vendor.profile_image} alt={[vendor.name, vendor.profession].filter(Boolean).join(', ')} />
-                : <span>{getInitials(vendor.name)}</span>}
+              <HostPhoto src={vendor.profile_image} alt={[vendor.name, vendor.profession].filter(Boolean).join(', ')}
+                fallback={<span>{getInitials(vendor.name)}</span>} />
             </div>
             {vendor.is_verified && (
               <span className="sd-host-verified" aria-label="Verified host" title="Verified host">

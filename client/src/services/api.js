@@ -471,7 +471,6 @@ export const updateService    = (id, data)       => API.put(`/host/services/${id
 export const deleteService    = (id)             => API.delete(`/host/services/${id}`);
 export const setAvailability  = (data)           => API.put('/host/availability', data);
 export const getAvailability  = ()               => API.get('/host/availability');
-export const searchVendors    = (q)              => API.get('/host/search', { params: { q } });
 // Profile views (v3.205): public beacon on profile load + the host's own count.
 export const recordProfileView = (username)      => API.post(`/host/${encodeURIComponent(username)}/view`).catch(() => {});
 export const getMyProfileViews = ()              => API.get('/host/profile-views');
@@ -783,6 +782,8 @@ export const getLeaderboard        = (params)            => API.get('/leaderboar
 export const getMyLeaderboardRank  = (params)            => API.get('/leaderboard/me', { params });
 export const getList               = (slug)              => API.get(`/lists/${encodeURIComponent(slug)}`);
 export const getListsIndex         = ()                  => API.get('/lists');
+export const getBadgeIndex         = ()                  => API.get('/badges');
+export const getBadgePage          = (slug)              => API.get(`/badges/${encodeURIComponent(slug)}`);
 export const getMyKarma            = ()                  => API.get('/vendor/karma');
 export const setLeaderboardListing = (listed)            => API.put('/vendor/karma/leaderboard', { listed });
 export const adminGetKarma         = (profileId, subject) => API.get(`/admin/karma/${profileId}`, { params: { subject } });
@@ -825,6 +826,8 @@ export const adminModerateBlogComment = (id, status) => API.patch(`/admin/blog-c
 // Ranked SERVICE listing. `config` carries an AbortController signal so a newer
 // keystroke can cancel an in-flight request.
 export const getExploreServices   = (params, config = {}) => API.get('/explore', { params, ...config });
+// Up to 1 host + 2 services while typing: { suggestions: [{ type, title, subtitle, url }] }.
+export const getExploreSuggestions = (q, config = {}) => API.get('/explore/suggest', { params: { q }, ...config });
 // Fire-and-forget click log via sendBeacon (survives the page navigation the click triggers).
 export const logExploreClick = (payload) => {
   try {
@@ -833,34 +836,18 @@ export const logExploreClick = (payload) => {
     if (navigator.sendBeacon) navigator.sendBeacon(`${base}/explore/click`, body);
   } catch { /* analytics best-effort */ }
 };
-export const getExploreFeatured   = ()        => API.get('/explore/featured');
-export const getExploreCategories = ()        => API.get('/explore/categories');
-export const getExploreCollections= ()        => API.get('/explore/collections');
-export const getExploreSponsored  = (keyword) => API.get('/explore/sponsored', { params: { keyword } });
 
-// ── Explore (admin) ───────────────────────────────────────────
-export const adminGetExploreFeatured        = ()         => API.get('/admin/explore/featured');
-export const adminCreateExploreFeatured     = (data)     => API.post('/admin/explore/featured', data);
-export const adminUpdateExploreFeatured     = (id, data) => API.put(`/admin/explore/featured/${id}`, data);
-export const adminDeleteExploreFeatured     = (id)       => API.delete(`/admin/explore/featured/${id}`);
-
-export const adminGetExploreCollections     = ()         => API.get('/admin/explore/collections');
-export const adminCreateExploreCollection   = (data)     => API.post('/admin/explore/collections', data);
-export const adminUpdateExploreCollection   = (id, data) => API.put(`/admin/explore/collections/${id}`, data);
-export const adminAddToExploreCollection    = (id, data) => API.post(`/admin/explore/collections/${id}/vendors`, data);
-export const adminRemoveFromExploreCollection = (id, vendorId) => API.delete(`/admin/explore/collections/${id}/vendors/${vendorId}`);
-
-export const adminGetExploreBoosts          = ()         => API.get('/admin/explore/boosts');
-export const adminCreateExploreBoost        = (data)     => API.post('/admin/explore/boosts', data);
-export const adminRevokeExploreBoost        = (id)       => API.delete(`/admin/explore/boosts/${id}`);
-
-export const adminGetExploreVerified        = ()         => API.get('/admin/explore/verified');
-export const adminGrantExploreVerified      = (data)     => API.post('/admin/explore/verified', data);
-export const adminRevokeExploreVerified     = (id)       => API.delete(`/admin/explore/verified/${id}`);
-
-export const adminGetExploreKeywords        = ()         => API.get('/admin/explore/keywords');
-export const adminCreateExploreKeyword      = (data)     => API.post('/admin/explore/keywords', data);
-export const adminRevokeExploreKeyword      = (id)       => API.delete(`/admin/explore/keywords/${id}`);
+// ── Search console (admin) ────────────────────────────────────
+export const adminGetSearchListings = ()       => API.get('/admin/search/listings');
+export const adminGetSearchListing  = (id)     => API.get(`/admin/search/listings/${id}`);
+export const adminGetSearchReport   = (days)   => API.get('/admin/search/report', { params: { days } });
+export const adminTrySearch         = (params) => API.get('/admin/search/try', { params });
+export const adminGetSearchHidden   = ()       => API.get('/admin/search/hidden');
+export const adminHideFromSearch    = (data)   => API.post('/admin/search/hidden', data);
+export const adminUnhideFromSearch  = (id)     => API.delete(`/admin/search/hidden/${id}`);
+export const adminGetSearchPins     = ()       => API.get('/admin/search/pins');
+export const adminCreateSearchPin   = (data)   => API.post('/admin/search/pins', data);
+export const adminDeleteSearchPin   = (id)     => API.delete(`/admin/search/pins/${id}`);
 
 // ── Feature flags ─────────────────────────────────────────────
 export const getFeatureFlags    = ()             => API.get('/feature-flags');
@@ -1014,6 +1001,16 @@ export const crmGetNotes          = (id)             => API.get(`/crm/customers/
 export const crmAddNote           = (id, body)       => API.post(`/crm/customers/${id}/notes`, { body });
 export const crmDeleteNote        = (id, noteId)     => API.delete(`/crm/customers/${id}/notes/${noteId}`);
 export const crmUpdateAttributes  = (id, data)       => API.patch(`/crm/customers/${id}/attributes`, data);
+
+// ── Host webhooks (Settings → Integrations) ───────────────────
+// NOT /webhooks: that path takes incoming provider webhooks. The signing secret
+// comes back only from create and rotate; never store it.
+export const getHostWebhooks         = ()         => API.get('/host-webhooks');
+export const createHostWebhook       = (data)     => API.post('/host-webhooks', data); // { url, events }
+export const updateHostWebhook       = (id, data) => API.patch(`/host-webhooks/${id}`, data);
+export const deleteHostWebhook       = (id)       => API.delete(`/host-webhooks/${id}`);
+export const rotateHostWebhookSecret = (id)       => API.post(`/host-webhooks/${id}/secret`);
+export const testHostWebhook         = (id)       => API.post(`/host-webhooks/${id}/test`);
 
 // ── Admin: Host 360° ──────────────────────────────────────────
 // Super-admin operational command-center for a single host. All routes are

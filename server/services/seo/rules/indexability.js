@@ -1,5 +1,6 @@
 // server/services/seo/rules/indexability.js
 // Detection only. GSC SOP escalation triggers — indexability signals.
+const { HOST_DATA_TYPES } = require('../pageClassify');
 const SOFT_MIN = Number(process.env.SEO_SOFT_404_WORDS) || 100;
 const normalize = (u) => (u || '').replace(/\/$/, '').toLowerCase();
 
@@ -17,7 +18,7 @@ function check(p, ctx) {
     push('indexability.canonical_sitemap_mismatch', { canonical: p.canonical });
   if (p.httpStatus === 200 && p.wordCount < SOFT_MIN && !(p.robots && p.robots.includes('noindex')) && p.bodyCrawled !== false)
     push('indexability.soft_404', { wordCount: p.wordCount });
-  if ((p.pageType === 'host' || p.pageType === 'service') && p.title && ctx.homepageTitle && p.title === ctx.homepageTitle)
+  if (HOST_DATA_TYPES.has(p.pageType) && p.title && ctx.homepageTitle && p.title === ctx.homepageTitle)
     push('indexability.prerender_regression', { title: p.title });
   // A body-crawled page (static/blog) that serves the generic SHELL <title> — the one
   // shared by many pages (ctx.shellTitle) — was not prerendered for non-JS clients:
@@ -26,7 +27,7 @@ function check(p, ctx) {
   // cannibalization on an identical title). e.g. /services/:slug profession pages.
   if (p.httpStatus === 200 && p.bodyCrawled !== false && p.title && ctx.shellTitle
       && p.title === ctx.shellTitle
-      && p.pageType !== 'host' && p.pageType !== 'service')
+      && !HOST_DATA_TYPES.has(p.pageType))
     push('onpage.unrendered_title', { title: p.title });
   return out;
 }

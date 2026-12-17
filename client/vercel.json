@@ -46,6 +46,46 @@
       "statusCode": 301
     },
     {
+      "source": "/find",
+      "destination": "/explore",
+      "statusCode": 302
+    },
+    {
+      "source": "/search",
+      "destination": "/explore",
+      "statusCode": 302
+    },
+    {
+      "source": "/hosts",
+      "destination": "/explore/hosts",
+      "statusCode": 302
+    },
+    {
+      "source": "/host",
+      "destination": "/explore/hosts",
+      "statusCode": 302
+    },
+    {
+      "source": "/courses",
+      "destination": "/explore/courses",
+      "statusCode": 302
+    },
+    {
+      "source": "/course",
+      "destination": "/explore/courses",
+      "statusCode": 302
+    },
+    {
+      "source": "/products",
+      "destination": "/explore/products",
+      "statusCode": 302
+    },
+    {
+      "source": "/product",
+      "destination": "/explore/products",
+      "statusCode": 302
+    },
+    {
       "source": "/my-bookings",
       "destination": "/user/my-bookings",
       "statusCode": 301

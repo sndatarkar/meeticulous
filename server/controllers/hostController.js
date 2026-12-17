@@ -4,7 +4,6 @@ const { safeError } = require('../utils/httpError');
 const { setPublicCache } = require('../utils/httpCache');
 const responseCache = require('../services/responseCache');
 const { bustPublicReadCaches } = require('../services/publicCacheBust');
-const { sanitizeLikeTerm } = require("../utils/searchSanitize");
 
 // Server-side read-through cache TTL for the assembled public host profile.
 const HOST_PROFILE_CACHE_MS = Number(process.env.HOST_PROFILE_CACHE_MS) || 120_000;
@@ -966,44 +965,6 @@ const getServiceBySlug = async (req, res) => {
   }
 };
 
-// GET /api/host/search?q= -- Task 11: search vendors and services
-const duplicateSearchVendors = async (req, res) => {
-  try {
-    const { q = "" } = req.query;
-    if (!q.trim()) return res.json({ vendors: [], services: [] });
-
-    const safe = sanitizeLikeTerm(q);
-    if (!safe) return res.json({ vendors: [], services: [] });
-    const term = `%${safe}%`;
-
-    // Search vendor profiles
-    const { data: vendors } = await supabaseAdmin
-      .from("profiles")
-      .select(
-        "id, name, username, profession, tagline, bio, profile_image, is_verified",
-      )
-      .eq("role", "host")
-      .or(
-        `name.ilike.${term},profession.ilike.${term},tagline.ilike.${term},bio.ilike.${term}`,
-      )
-      .limit(10);
-
-    // Search services
-    const { data: services } = await supabaseAdmin
-      .from("services")
-      .select(
-        "id, title, description, price, duration, slug, thumbnail_url, profiles!services_host_id_fkey(name, username, profile_image)",
-      )
-      .eq("is_active", true)
-      .or(`title.ilike.${term},description.ilike.${term}`)
-      .limit(10);
-
-    res.json({ vendors: vendors || [], services: services || [] });
-  } catch (error) {
-    safeError(res, error);
-  }
-};
-
 // GET /api/host/availability -- Task: return existing availability for dashboard
 const getAvailability = async (req, res) => {
   try {
@@ -1015,43 +976,6 @@ const getAvailability = async (req, res) => {
     if (error && error.code !== "PGRST116")
       return safeError(res, error);
     res.json(data || null);
-  } catch (error) {
-    safeError(res, error);
-  }
-};
-
-// Duplicate legacy block below is kept inert by using distinct names.
-
-// GET /api/host/search?q= -- Task 11
-const searchVendors = async (req, res) => {
-  try {
-    const { q = "" } = req.query;
-    if (!q.trim()) return res.json({ vendors: [], services: [] });
-    const safe = sanitizeLikeTerm(q);
-    if (!safe) return res.json({ vendors: [], services: [] });
-    const term = `%${safe}%`;
-
-    const { data: vendors } = await supabaseAdmin
-      .from("profiles")
-      .select(
-        "id, name, username, profession, tagline, bio, profile_image, is_verified",
-      )
-      .eq("role", "host")
-      .or(
-        `name.ilike.${term},profession.ilike.${term},tagline.ilike.${term},bio.ilike.${term}`,
-      )
-      .limit(10);
-
-    const { data: services } = await supabaseAdmin
-      .from("services")
-      .select(
-        "id, title, description, price, duration, slug, thumbnail_url, profiles!services_host_id_fkey(name, username, profile_image)",
-      )
-      .eq("is_active", true)
-      .or(`title.ilike.${term},description.ilike.${term}`)
-      .limit(10);
-
-    res.json({ vendors: vendors || [], services: services || [] });
   } catch (error) {
     safeError(res, error);
   }
@@ -1093,7 +1017,6 @@ module.exports = {
   setAvailability,
   getAvailability,
   getServiceBySlug,
-  searchVendors,
   validateWeeklySchedule, // exported for unit testing (P1-10)
   cleanBackgroundKey, // exported for unit testing
   cleanImageUrl, // exported for unit testing (audit H1)

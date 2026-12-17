@@ -13,6 +13,7 @@ import GuestRoute from './components/common/GuestRoute';
 import AnalyticsBridge from './components/common/AnalyticsBridge';
 import ConsentBanner from './components/common/ConsentBanner';
 import ScrollToTop from './components/common/ScrollToTop';
+import ToExplore from './components/explore/ToExplore';
 import ForHeroFit from './components/common/ForHeroFit';
 import RouteErrorBoundary from './components/common/RouteErrorBoundary';
 import { SlotPeekaboo } from './components/loaders/MeeticulousLoader';
@@ -118,7 +119,6 @@ const ChangelogRelease = lazy(() => import('./pages/ChangelogRelease'));
 const Pricing        = lazy(() => import('./pages/Pricing'));
 const AppointmentBookingSoftware = lazy(() => import('./pages/AppointmentBookingSoftware'));
 const Blog           = lazy(() => import('./pages/Blog'));
-const Search         = lazy(() => import('./pages/Search'));
 const WallOfLove     = lazy(() => import('./pages/WallOfLove'));
 const SubmitReview   = lazy(() => import('./pages/SubmitReview'));
 const Opening        = lazy(() => import('./pages/Opening'));
@@ -211,6 +211,8 @@ const GrowKarma = lazy(() => import('./pages/grow/GrowKarma'));
 const Leaderboard = lazy(() => import('./pages/leaderboard/Leaderboard'));
 const ListPage = lazy(() => import('./pages/lists/ListPage'));
 const ListsIndex = lazy(() => import('./pages/lists/ListsIndex'));
+const BadgesIndex = lazy(() => import('./pages/badges/BadgesIndex'));
+const BadgeDetail = lazy(() => import('./pages/badges/BadgeDetail'));
 // badges_v2 (ships OFF): trophy shelf + a page per badge.
 const BadgeShelf = lazy(() => import('./pages/grow/badges/BadgeShelf'));
 const BadgePage = lazy(() => import('./pages/grow/badges/BadgePage'));
@@ -311,7 +313,7 @@ const AdminCampaigns     = lazy(() => import('./pages/admin/AdminCampaigns'));
 const AdminBadges        = lazy(() => import('./pages/admin/AdminBadges'));
 const BadgeShowcase      = lazy(() => import('./pages/BadgeShowcase'));
 const Explore         = lazy(() => import('./pages/Explore'));
-const Find            = lazy(() => import('./pages/Find'));
+const ExploreResults  = lazy(() => import('./pages/ExploreResults'));
 const ServicesDirectory  = lazy(() => import('./pages/services/ServicesDirectory'));
 const ProfessionServices = lazy(() => import('./pages/services/ProfessionServices'));
 const ProfessionLanding  = lazy(() => import('./pages/for/ProfessionLanding'));
@@ -350,7 +352,13 @@ const AdminPlans  = lazy(() => import('./pages/admin/AdminPlans'));
 const AdminAddons = lazy(() => import('./pages/admin/AdminAddons'));
 const AdminCategories = lazy(() => import('./pages/admin/AdminCategories'));
 const AdminServiceCategories = lazy(() => import('./pages/admin/AdminServiceCategories'));
-const AdminExplore    = lazy(() => import('./pages/admin/AdminExplore'));
+const SearchOverview  = lazy(() => import('./pages/admin/search/SearchOverview'));
+const SearchQueries   = lazy(() => import('./pages/admin/search/SearchQueries'));
+const SearchListings  = lazy(() => import('./pages/admin/search/SearchListings'));
+const SearchListingDetail = lazy(() => import('./pages/admin/search/SearchListingDetail'));
+const SearchTry       = lazy(() => import('./pages/admin/search/SearchTry'));
+const SearchPins      = lazy(() => import('./pages/admin/search/SearchControls').then((m) => ({ default: m.SearchPins })));
+const SearchHidden    = lazy(() => import('./pages/admin/search/SearchControls').then((m) => ({ default: m.SearchHidden })));
 
 // Admin — System (M1: RBAC foundation)
 const AdminStaff = lazy(() => import('./pages/admin/AdminStaff'));
@@ -787,7 +795,6 @@ function App() {
           <Route path="/changelog/:version" element={<ChangelogRelease />} />
           <Route path="/pricing" element={<Pricing />} />
           <Route path="/appointment-booking-software" element={<AppointmentBookingSoftware />} />
-          <Route path="/search" element={<Search />} />
           <Route path="/wall-of-love" element={<WallOfLove />} />
           {/* Review Meeticulous itself — page handles its own sign-in (host Google / guest OTP). */}
           <Route path="/submit-review" element={<SubmitReview />} />
@@ -839,6 +846,9 @@ function App() {
           {/* Weekly static "Best X in Y" lists (snapshot frozen every Sunday; crawlers get server HTML). */}
           <Route path="/lists" element={<ListsIndex />} />
           <Route path="/lists/:slug" element={<ListPage />} />
+          {/* Every host badge + who earned each one first (crawlers get server HTML). */}
+          <Route path="/badges" element={<BadgesIndex />} />
+          <Route path="/badges/:slug" element={<BadgeDetail />} />
           <Route path="/unsubscribe" element={<Unsubscribe />} />
           {/* Customers never register — accounts are created automatically
               during booking (phone OTP). Old signup URL redirects home. */}
@@ -970,7 +980,13 @@ function App() {
           <Route path="/admin/referrals" element={<AdminWrapper><AdminReferrals /></AdminWrapper>} />
           <Route path="/admin/invite-links" element={<AdminWrapper><AdminInviteLinks /></AdminWrapper>} />
           <Route path="/admin/professions" element={<AdminWrapper><AdminCategories /></AdminWrapper>} />
-          <Route path="/admin/explore"     element={<AdminWrapper><AdminExplore /></AdminWrapper>} />
+          <Route path="/admin/search" element={<AdminWrapper><SearchOverview /></AdminWrapper>} />
+          <Route path="/admin/search/queries" element={<AdminWrapper><SearchQueries /></AdminWrapper>} />
+          <Route path="/admin/search/listings" element={<AdminWrapper><SearchListings /></AdminWrapper>} />
+          <Route path="/admin/search/listings/service/:id" element={<AdminWrapper><SearchListingDetail /></AdminWrapper>} />
+          <Route path="/admin/search/try" element={<AdminWrapper><SearchTry /></AdminWrapper>} />
+          <Route path="/admin/search/pins" element={<AdminWrapper><SearchPins /></AdminWrapper>} />
+          <Route path="/admin/search/hidden" element={<AdminWrapper><SearchHidden /></AdminWrapper>} />
 
           {/* People */}
           <Route path="/admin/host360" element={<AdminWrapper><Host360List /></AdminWrapper>} />
@@ -1087,9 +1103,20 @@ function App() {
           <Route path="/admin/settings" element={<AdminWrapper><AdminSettings /></AdminWrapper>} />
           <Route path="/admin/settings/payment" element={<AdminWrapper><AdminPaymentSettings /></AdminWrapper>} />
 
-          {/* Explore page */}
+          {/* Explore hub: start page, then one results page per type (config/exploreTypes.js). */}
           <Route path="/explore" element={<Explore />} />
-          <Route path="/find" element={<Find />} />
+          <Route path="/explore/services" element={<ExploreResults type="services" />} />
+          <Route path="/explore/hosts" element={<ExploreResults type="hosts" />} />
+          <Route path="/explore/courses" element={<ExploreResults type="courses" />} />
+          <Route path="/explore/products" element={<ExploreResults type="products" />} />
+          <Route path="/hosts" element={<ToExplore type="hosts" />} />
+          <Route path="/host" element={<ToExplore type="hosts" />} />
+          <Route path="/courses" element={<ToExplore type="courses" />} />
+          <Route path="/course" element={<ToExplore type="courses" />} />
+          <Route path="/products" element={<ToExplore type="products" />} />
+          <Route path="/product" element={<ToExplore type="products" />} />
+          <Route path="/find" element={<ToExplore />} />
+          <Route path="/search" element={<ToExplore />} />
 
           {/* Services directory — public SEO (profession-scoped listing pages) */}
           <Route path="/services" element={<ServicesDirectory />} />

@@ -2,6 +2,7 @@
 
 // Guards the fallback sarcasm pool: it must actually use the whole pool (the old
 // code was pinned to index 0) and be deterministic per message.
+process.env.AI_EXTRAS_ENABLED = 'true'; // these features are off by default (lib/aiExtras.js)
 jest.mock('../config/supabase', () => ({ supabaseAdmin: {} }));
 jest.mock('../lib/ipBlocklist', () => ({ isBlocked: () => false, recordAttack: async () => {} }));
 jest.mock('../lib/botStrikes', () => ({ add: async () => 1, _reset: () => {} }));

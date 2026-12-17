@@ -69,3 +69,27 @@ test('uses the branded cover when the service image cannot load', () => {
   expect(screen.queryByRole('img', { name: 'Offline Meeting' })).toBeNull();
   expect(screen.getByText('Meeticulous')).toBeInTheDocument();
 });
+
+test('price uses Indian comma grouping', () => {
+  renderCard({ price: 149999 });
+  expect(screen.getByText('1,49,999').parentElement.textContent).toBe('₹1,49,999');
+});
+
+test('under the name: the host’s profession, never the service category', () => {
+  renderCard({ category: '11-mentorship', profession: 'Career Coach' });
+  expect(screen.getByText('Career Coach')).toBeInTheDocument();
+  expect(screen.queryByText(/mentorship/)).toBeNull();
+});
+
+test('no profession yet: nothing stands in for it', () => {
+  renderCard({ category: '11-mentorship' });
+  expect(screen.queryByText(/mentorship/)).toBeNull();
+});
+
+test('a team pick says so, and other cards do not', () => {
+  const { unmount } = renderCard({ teamPick: true });
+  expect(screen.getByText('Team pick')).toBeInTheDocument();
+  unmount();
+  renderCard();
+  expect(screen.queryByText('Team pick')).toBeNull();
+});

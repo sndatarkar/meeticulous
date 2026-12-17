@@ -2,6 +2,7 @@
 // pure URL/entry mappers plus fetchProfessions (its .from is stubbed per test).
 jest.mock('../../config/supabase', () => ({ supabaseAdmin: { from: jest.fn() } }));
 
+const { OPEN_TYPES } = require('../../lib/exploreTypes');
 const { supabaseAdmin } = require('../../config/supabase');
 const {
   toLastmod, hostUrl, serviceUrl, staticEntries, hostEntries, hostTabEntries, catalogItemEntries, serviceEntries, professionEntries, blogEntries,
@@ -83,6 +84,12 @@ describe('staticEntries', () => {
     expect(byLoc[`${SITE}/glossary/no-show`]).toBe(dates['/glossary/:slug']);
     // host-profile patterns are never in the map (they'd swallow /section/slug paths)
     expect(Object.keys(dates).some((k) => k.startsWith('/:'))).toBe(false);
+  });
+  test('lists the Explore hub, not the pages it replaced', () => {
+    const locs = staticEntries(SITE).map((e) => e.loc);
+    expect(locs).toEqual(expect.arrayContaining([`${SITE}/explore`, ...OPEN_TYPES.map((t) => `${SITE}/explore/${t}`)]));
+    for (const short of ['hosts', 'host', 'courses', 'course', 'products', 'product']) expect(locs).not.toContain(`${SITE}/${short}`);
+    expect(locs.some((loc) => /\/(find|search)$/.test(loc))).toBe(false);
   });
   test('a page with no known date gets no <lastmod> rather than a made-up one', () => {
     let mod;

@@ -472,9 +472,6 @@
     "shadow": 1,
     "rawErrorToast": 1
   },
-  "pages/Blog.jsx": {
-    "offPalette": 7
-  },
   "pages/Bookings.jsx": {
     "shadow": 1
   },
@@ -519,10 +516,6 @@
   },
   "pages/EarningsCalculator.jsx": {
     "radius": 1
-  },
-  "pages/Explore.jsx": {
-    "offPalette": 2,
-    "radius": 2
   },
   "pages/Feedback.jsx": {
     "rawErrorToast": 1
@@ -635,9 +628,6 @@
     "offPalette": 9,
     "rawErrorToast": 1
   },
-  "pages/Search.jsx": {
-    "shadow": 1
-  },
   "pages/ServiceBooking.jsx": {
     "colour": 32,
     "offPalette": 85,
@@ -725,10 +715,6 @@
   "pages/admin/AdminDisputes.jsx": {
     "offPalette": 3,
     "rawErrorToast": 2
-  },
-  "pages/admin/AdminExplore.jsx": {
-    "colour": 1,
-    "offPalette": 3
   },
   "pages/admin/AdminFAQ.jsx": {
     "offPalette": 2
@@ -1138,7 +1124,7 @@
   },
   "pages/for/ArchitectPage.jsx": {
     "colour": 35,
-    "offPalette": 37,
+    "offPalette": 36,
     "radius": 10,
     "shadow": 4,
     "lowContrast": 2

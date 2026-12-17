@@ -4,17 +4,18 @@ import { useAuth } from '../../context/AuthContext';
 import { useFeature } from '../../context/FeatureContext';
 import ComposerForm from '../../components/community/ComposerForm';
 import { SITE_URL } from '../../utils/seo';
+import useIsMobile from '../../hooks/useIsMobile';
 import { TITLE_SUFFIX } from './CommunityLayout';
 import '../../styles/community-v2.css';
 
-const isMobile = () => typeof window !== 'undefined' && window.matchMedia?.('(max-width: 1023px)')?.matches;
-
 // Full-viewport split-screen composer on desktop (fixed left studio panel + centered
 // live feed-card preview stage on warm cream — zero page scrolling). Mobile keeps the
-// full-screen keyboard-aware composer.
+// full-screen keyboard-aware composer. Both return the same ComposerForm in the same
+// place, so resizing the window switches the layout and keeps the draft.
 export default function NewPost() {
   const { user } = useAuth();
   const v2 = useFeature('community_v2');
+  const mobile = useIsMobile('(max-width: 1023px)');
   const navigate = useNavigate();
   const [params] = useSearchParams();
 
@@ -25,7 +26,7 @@ export default function NewPost() {
   const spaceKey = params.get('space') || '';
   const heading = kind === 'thread' ? 'New thread' : 'New post';
 
-  if (v2 && isMobile()) {
+  if (v2 && mobile) {
     return (
       <>
         <Seo title={`${heading}${TITLE_SUFFIX}`} canonical={`${SITE_URL}/community/new`} robots="noindex,follow" />

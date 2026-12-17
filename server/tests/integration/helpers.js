@@ -23,6 +23,7 @@ const makeSbMock = () => {
     delete:      jest.fn().mockReturnThis(),
     upsert:      jest.fn().mockReturnThis(),
     eq:          jest.fn().mockReturnThis(),
+    gt:          jest.fn().mockReturnThis(),
     neq:         jest.fn().mockReturnThis(),
     order:       jest.fn().mockReturnThis(),
     range:       jest.fn().mockReturnThis(),

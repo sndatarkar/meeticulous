@@ -11,6 +11,7 @@
  * Kill-switch: the `birthday_greetings` feature flag. Off → nothing sends.
  * Best-effort throughout — a birthday send must never break the tick.
  */
+const firstNameOf = require('../utils/firstName');
 const { supabaseAdmin } = require('../config/supabase');
 const featureFlags = require('./featureFlags');
 const NotificationEngine = require('./notificationEngine');
@@ -57,7 +58,7 @@ async function processBirthdays(now = Date.now()) {
         data: {
           email: p.email,
           name: p.name,
-          emailData: { first_name: (p.name || '').split(' ')[0] || 'there', name: p.name },
+          emailData: { first_name: firstNameOf(p.name, 'there'), name: p.name },
           emailUser: { name: p.name, email: p.email },
           recipientUserId: p.id,
         },

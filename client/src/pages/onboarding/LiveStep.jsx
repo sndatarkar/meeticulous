@@ -9,6 +9,7 @@ import useOnboardingGuard from './useOnboardingGuard';
 import OnboardingStepper from './OnboardingStepper';
 import WhatsAppVerify from '../../components/whatsapp/WhatsAppVerify';
 import { AgentMarch } from '../../components/loaders/MeeticulousLoader';
+import firstNameOf from '../../utils/firstName';
 
 const card = 'rounded-[16px] border border-black/5 bg-white shadow-[0_8px_30px_rgba(26,26,26,0.04)]';
 
@@ -126,7 +127,7 @@ const LiveStep = () => {
     );
   }
 
-  const firstName = (name || '').trim().split(/\s+/)[0];
+  const firstName = firstNameOf(name);
   const tasks = [
     {
       key: 'page',
