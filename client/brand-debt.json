@@ -472,9 +472,6 @@
     "shadow": 1,
     "rawErrorToast": 1
   },
-  "pages/Blog.jsx": {
-    "offPalette": 7
-  },
   "pages/Bookings.jsx": {
     "shadow": 1
   },
