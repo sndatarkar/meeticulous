@@ -12,6 +12,8 @@
  *   facets   — { professions: [{ slug, label }], cities: [string], kinds: [{ value, label }] } from the API
  *   onSearch(q)      — the guest searched ('' clears the words; never sent on the start page)
  *   onFilter(patch)  — a filter changed, applied at once
+ *   onSurprise(q)    — start page: the same search in plain order, with no team picks (or ads,
+ *                      once there are any). With an empty box it opens Moments instead.
  */
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
@@ -27,8 +29,9 @@ import useSuggestions from './useSuggestions';
 import './exploreSearch.css';
 
 const NO_FILTERS = { q: '', category: '', service: '', city: '', mode: '', price: '', kind: '' };
-const START_LABEL = 'What are you looking for?';
-const START_PLACEHOLDER = 'Try “mock interview” or “resume template”';
+const START_LABEL = 'What do you need?';
+// Shown in the empty box on the start page.
+const IDEAS = ['SEO consultation', 'Mock interview', 'System design', 'Resume template'];
 const same = (a, b) => a.toLowerCase() === b.toLowerCase();
 
 // A value the list doesn't have (a city with no hosts, a profession from an old link)
@@ -93,7 +96,7 @@ function usePassed(ref, enabled) {
   return passed;
 }
 
-export default function ExploreSearch({ type, filters, facets, onSearch, onFilter }) {
+export default function ExploreSearch({ type, filters, facets, onSearch, onFilter, onSurprise }) {
   const navigate = useNavigate();
   const phone = useExploreMobileLayout();
   const cardRef = useRef(null);
@@ -111,14 +114,14 @@ export default function ExploreSearch({ type, filters, facets, onSearch, onFilte
 
   const close = () => { setOpen(false); clear(); openerRef.current?.focus(); };
   const endSuggestions = () => { clear(); setSettled(count => count + 1); };
-  const submit = () => {
-    const q = draft.trim();
+  const submit = (run = onSearch, words = draft) => {
+    const q = words.trim();
     endSuggestions();
     if (q.length === 1) { setMessage('Enter at least 2 characters to search.'); return; }
     setMessage('');
-    if (!q && !type) return;
+    if (!q && !type) { if (run === onSurprise) navigate('/moments'); return; }
     setOpen(false);
-    onSearch(q);
+    run(q);
   };
 
   // Words typed but not searched yet count too: the box must not promise what the list ignores.
@@ -129,19 +132,27 @@ export default function ExploreSearch({ type, filters, facets, onSearch, onFilte
   };
 
   const search = {
-    draft, submit, settled, message, items, suggest, clear,
+    draft, submit: () => submit(), settled, message, items, suggest, clear,
     setDraft: value => { setDraft(value); setMessage(''); },
     pick: (field, value) => {
       endSuggestions();
       applyFilter(field.key === 'category' ? { category: value, service: '' } : { [field.key]: value });
     },
+    ideas: type ? [] : IDEAS,
+    openIdea: words => { setDraft(words); submit(onSearch, words); },
     openSuggestion: url => { setOpen(false); navigate(url); },
   };
   const fields = type ? filterFields(type, filters, facets) : [];
   const label = type ? 'Search' : START_LABEL;
-  const placeholder = type ? TYPES[type].placeholder : START_PLACEHOLDER;
+  const placeholder = type ? TYPES[type].placeholder : START_LABEL;
+  const buttons = !type && (
+    <div className="mt-[var(--space-7)] flex justify-center gap-[var(--space-4)] px-[var(--space-5)]">
+      <button type="button" onClick={() => submit(onSurprise)} className="mt-btn xs-surprise min-w-[8.25rem]">Surprise Me</button>
+      <button type="button" onClick={() => submit()} className="mt-btn mt-btn--primary min-w-[8.25rem]">Search It</button>
+    </div>
+  );
 
-  if (!phone) return <SearchBar solo={!type} fields={fields} search={search} label={label} placeholder={placeholder} />;
+  if (!phone) return <><SearchBar solo={!type} fields={fields} search={search} label={label} placeholder={placeholder} />{buttons}</>;
 
   const on = fields.filter(field => field.value).length;
   const summary = filters.q || (type ? 'Search' : START_LABEL);
@@ -151,10 +162,13 @@ export default function ExploreSearch({ type, filters, facets, onSearch, onFilte
     <div ref={cardRef} className={type ? undefined : 'px-[var(--space-5)]'}>
       <form role="search" onSubmit={event => { event.preventDefault(); submit(); }} style={passed ? { visibility: 'hidden' } : undefined}
         className="flex items-center gap-[var(--space-3)]">
-        <div className="xs-field min-w-0 flex-1">
-          <QueryField search={search} label={label} labelHidden placeholder={placeholder} listClass="xs-suggest--bar">
-            <button type="submit" aria-label="Search" className="xs-submit"><Search size={18} aria-hidden="true" /></button>
-          </QueryField>
+        <div className="xs-field relative flex min-w-0 flex-1 items-center gap-[var(--space-4)]">
+          {!type && <Search size={18} aria-hidden="true" className="shrink-0 text-[var(--fg-2)]" />}
+          <div className="min-w-0 flex-1">
+            <QueryField search={search} label={label} labelHidden placeholder={placeholder} listClass="xs-suggest--bar">
+              {type && <button type="submit" aria-label="Search" className="xs-submit"><Search size={18} aria-hidden="true" /></button>}
+            </QueryField>
+          </div>
         </div>
         {type && (
           <button type="button" onClick={openSheet} aria-label={on ? `Filters, ${on} on` : 'Filters'} className="xs-filters">
@@ -163,6 +177,7 @@ export default function ExploreSearch({ type, filters, facets, onSearch, onFilte
           </button>
         )}
       </form>
+      {buttons}
 
       {slot && createPortal(
         <button type="button" aria-expanded={open} aria-label={`Edit search: ${summary}`} onClick={openSheet} className="xs-compact">
