@@ -80,11 +80,14 @@ async function getPage(id) {
   // Previous-crawl comparison: same URL in the prior done crawl, re-scored (spec §7).
   let previous = null;
   try {
-    const prevCrawl = unwrap(await supabaseAdmin.from('seo_crawls').select('id').eq('status', 'done').lt('id', page.crawl_id).order('id', { ascending: false }).limit(1));
+    // By date: crawl ids are random, so their order says nothing about time.
+    const thisCrawl = unwrap(await supabaseAdmin.from('seo_crawls').select('started_at').eq('id', page.crawl_id).maybeSingle());
+    const prevCrawl = thisCrawl && unwrap(await supabaseAdmin.from('seo_crawls').select('id').eq('status', 'done').lt('started_at', thisCrawl.started_at).order('started_at', { ascending: false }).limit(1));
     const prevId = prevCrawl?.[0]?.id;
     if (prevId) {
       const prevPage = unwrap(await supabaseAdmin.from('seo_crawl_pages').select('*').eq('crawl_id', prevId).eq('url', page.url).maybeSingle());
-      if (prevPage) {
+      // Details older than a week are emptied (v3.265); scoring an empty page would show a false rise.
+      if (prevPage && Object.keys(prevPage.raw_signals || {}).length) {
         const prevIssues = unwrap(await supabaseAdmin.from('seo_issues').select('severity,category,rule_key').eq('page_id', prevPage.id));
         const prevDec = (prevIssues || []).map((i) => ({ severity: i.severity, category: i.category, ruleKey: i.rule_key }));
         const prevScored = v2.scorePage(prevPage, { issues: prevDec, gsc: null, queries: [], robots });
