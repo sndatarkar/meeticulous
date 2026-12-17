@@ -1,5 +1,5 @@
-import { useRef, useState } from "react";
-import { Link } from "react-router-dom";
+import { useEffect, useRef, useState } from "react";
+import { Link, useLocation } from "react-router-dom";
 import { Check, Copy } from "lucide-react";
 import Seo from "../components/common/Seo";
 import { TEMPLATE_SECTIONS, TEMPLATE_FAQS } from "../data/messageTemplates";
@@ -39,7 +39,15 @@ function TemplateCard({ title, text }) {
   );
 }
 
-const TemplatesIndex = () => (
+export default function TemplatesIndex() {
+  // Most visits here are /templates#section from another page. This page loads lazily, so
+  // ScrollToTop looks for the section before it exists; look again once it does.
+  const { hash } = useLocation();
+  useEffect(() => {
+    if (hash) document.getElementById(hash.slice(1))?.scrollIntoView();
+  }, [hash]);
+
+  return (
   <div className="min-h-dvh bg-canvas text-ink">
     <Seo
       title="Free Message & Policy Templates for Businesses — Meeticulous"
@@ -111,6 +119,5 @@ const TemplatesIndex = () => (
       </section>
     </div>
   </div>
-);
-
-export default TemplatesIndex;
+  );
+}
