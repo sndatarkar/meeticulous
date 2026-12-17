@@ -67,7 +67,7 @@ export default function SeoNetwork() {
   useEffect(() => { load(); }, [load]);
 
   const presentTypes = useMemo(() => {
-    const set = new Set((state.data?.nodes || []).map((n) => (TYPE_COLOR[n.page_type] ? n.page_type : 'other')));
+    const set = new Set((state.data?.nodes || []).map((n) => (TYPE_LABEL[n.page_type] ? n.page_type : 'other')));
     return TYPE_ORDER.filter((t) => set.has(t));
   }, [state.data]);
 
@@ -210,7 +210,7 @@ export default function SeoNetwork() {
     const th = themeRef.current;
     const rgba = (c, al) => `rgba(${c[0]},${c[1]},${c[2]},${al})`;
     const rgb = (c) => `rgb(${c[0]},${c[1]},${c[2]})`;
-    const dim = (t) => cat && (TYPE_COLOR[t] ? t : 'other') !== cat;
+    const dim = (t) => cat && (TYPE_LABEL[t] ? t : 'other') !== cat;
 
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, W, H);
