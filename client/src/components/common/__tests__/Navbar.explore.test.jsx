@@ -15,25 +15,44 @@ const setup = path => render(<MemoryRouter initialEntries={[path]}><Navbar /></M
 beforeEach(() => { auth.user = null; });
 
 describe('top bar on Explore', () => {
-  it.each(['/explore', '/explore/', '/explore/services'])('%s has the docked-search slots and no search icon', path => {
+  it.each(['/explore', '/explore/', '/explore/services'])('%s has the docked-search slot and no search icon', path => {
     const { container } = setup(path);
-    expect(container.querySelector('#explore-navbar-filter')).toBeTruthy();
     expect(container.querySelector('#explore-navbar-filter-trigger')).toBeTruthy();
     expect(screen.queryByRole('link', { name: 'Search creators' })).toBeNull();
   });
 
   it.each(['/explorers', '/pricing'])('%s keeps the normal bar, whose search icon opens Explore', path => {
     const { container } = setup(path);
-    expect(container.querySelector('#explore-navbar-filter')).toBeNull();
+    expect(container.querySelector('#explore-navbar-filter-trigger')).toBeNull();
     expect(screen.getByRole('link', { name: 'Search creators' }).getAttribute('href')).toBe('/explore');
   });
 
-  it('a signed-in guest keeps notifications and the account menu', () => {
+  it('a signed-in guest keeps notifications, and the photo opens the guest dashboard', () => {
     auth.user = { id: 'g1', role: 'user', name: 'Guest' };
     setup('/explore/services');
     expect(screen.getByRole('button', { name: /^Notifications/ })).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Profile and account menu' })).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'Your guest dashboard' }).getAttribute('href')).toBe('/user');
+    expect(screen.queryByRole('button', { name: 'Profile and account menu' })).toBeNull();
     expect(screen.queryByRole('link', { name: 'Login' })).toBeNull();
+  });
+
+  it('the ee goes to the Explore start page; elsewhere the logo goes home', () => {
+    const { unmount } = setup('/explore/services');
+    expect(screen.getByRole('link', { name: 'Explore — start page' }).getAttribute('href')).toBe('/explore');
+    unmount();
+    setup('/pricing');
+    expect(screen.getByRole('link', { name: 'Meeticulous — home' }).getAttribute('href')).toBe('/');
+  });
+
+  it('a host gets their photo and the same way there; other pages keep the menu', () => {
+    auth.user = { id: 'h1', role: 'host', is_host: true, name: 'Asha', profile_image: 'asha.jpg' };
+    const { unmount } = setup('/explore');
+    const link = screen.getByRole('link', { name: 'Your guest dashboard' });
+    expect(link.getAttribute('href')).toBe('/user');
+    expect(link.querySelector('img').getAttribute('src')).toBe('asha.jpg');
+    unmount();
+    setup('/pricing');
+    expect(screen.getByRole('button', { name: 'Profile and account menu' })).toBeTruthy();
   });
 
   it('a signed-out guest can log in, and phones keep the menu', () => {
