@@ -145,7 +145,7 @@ export default function ExploreSearch({ type, filters, facets, onSearch, onFilte
 
   const on = fields.filter(field => field.value).length;
   const summary = filters.q || (type ? 'Search' : START_LABEL);
-  const slot = passed || open ? document.getElementById('explore-navbar-filter-trigger') : null;
+  const slot = passed ? document.getElementById('explore-navbar-filter-trigger') : null;
   const openSheet = event => { openerRef.current = event.currentTarget; setOpen(true); };
   return (
     <div ref={cardRef} className={type ? undefined : 'px-[var(--space-5)]'}>

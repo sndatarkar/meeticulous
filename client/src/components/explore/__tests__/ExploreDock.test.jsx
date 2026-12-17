@@ -255,17 +255,26 @@ describe('docked search on phones', () => {
     expect(screen.getByRole('dialog', { name: 'Search' })).toBeTruthy();
   });
 
-  it('a long list shows five, always the chosen one, and finds the rest', () => {
+  it('a filter is a row with its choice; it opens into its options, one row at a time', () => {
     const professions = Array.from({ length: 20 }, (_, i) => ({ slug: `p${i}`, label: `Job ${i}` }));
-    setup({ facets: { ...FACETS, professions }, filters: { ...FILTERS, category: 'p15' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Filters, 2 on' }));
-    const group = within(screen.getByRole('group', { name: 'Profession' }));
-    expect(group.getAllByRole('radio')).toHaveLength(7); // any, five, and the chosen one
-    expect(group.getByRole('radio', { name: 'Job 15' }).checked).toBe(true);
-    fireEvent.change(group.getByRole('searchbox', { name: 'Search professions' }), { target: { value: '18' } });
-    fireEvent.click(group.getByRole('radio', { name: 'Job 18' }));
+    setup({ facets: { ...FACETS, professions } });
+    fireEvent.click(screen.getByRole('button', { name: 'Filters, 1 on' }));
+    const row = name => within(screen.getByRole('group', { name }));
+    const header = name => row(name).getByRole('button');
+    expect(screen.queryAllByRole('radio')).toEqual([]);
+    expect(header('City').textContent).toBe('City Nagpur');
+    expect(header('Price').textContent).toBe('Price Any price');
+    fireEvent.click(header('City'));
+    expect(row('City').getByRole('radio', { name: 'Nagpur' }).checked).toBe(true);
+    expect(row('City').queryByRole('searchbox')).toBeNull(); // all of it fits
+    fireEvent.click(header('Profession'));
+    expect(row('City').queryAllByRole('radio')).toEqual([]);
+    expect(row('Profession').getAllByRole('radio')).toHaveLength(21);
+    fireEvent.change(row('Profession').getByRole('searchbox', { name: 'Search professions' }), { target: { value: 'job 18' } });
+    expect(row('Profession').getAllByRole('radio')).toHaveLength(1);
+    fireEvent.click(row('Profession').getByRole('radio', { name: 'Job 18' }), { detail: 1 });
     expect(onFilter).toHaveBeenCalledWith({ category: 'p18', service: '' });
-    expect(within(screen.getByRole('group', { name: 'Price' })).queryByRole('searchbox')).toBeNull(); // all of it fits
+    expect(screen.queryAllByRole('radio')).toEqual([]); // a tap chooses and closes
   });
 
   it('searching from the sheet closes it', () => {

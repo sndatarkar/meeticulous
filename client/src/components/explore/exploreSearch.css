@@ -103,7 +103,6 @@
 .xs-menu__find:focus-within { border-color: var(--focus-ring-color); }
 .xs-menu__find input { min-width: 0; min-height: 0; height: 40px; flex: 1; padding: 0; border: 0; outline: 0; box-shadow: none; background: transparent; font-size: 16px; color: var(--fg-1); }
 .xs-menu__find input::placeholder { color: var(--fg-2); opacity: 1; font-size: var(--text-body-s); }
-.xs-menu__find--sheet { margin: 0 0 var(--space-4); background: var(--bg-surface); }
 .xs-menu__none { margin: 0; padding: 0 var(--space-6) var(--space-5); font-size: var(--text-body-s); color: var(--fg-2); }
 .xs-menu__clip { max-height: var(--rows); overflow: hidden; }
 .xs-menu[data-gliding] .xs-menu__clip { transition: height var(--dur-base) var(--ease-out); }
@@ -154,14 +153,15 @@
 }
 @starting-style { .xs-sheet { transform: translateY(100%); } }
 .xs-sheet[data-leaving] { transform: translateY(100%); transition-duration: var(--dur-base); pointer-events: none; }
-.xs-chip > span {
-  display: inline-flex; min-height: var(--control-m); align-items: center; padding: 0 var(--space-5); border: 1px solid var(--border-2); border-radius: var(--radius-pill);
-  background: var(--bg-surface); font-size: var(--text-body-s); font-weight: var(--weight-medium); color: var(--fg-1); cursor: pointer;
-  transition: background-color var(--dur-fast) ease, border-color var(--dur-fast) ease, color var(--dur-fast) ease, scale var(--dur-fast) var(--ease-out);
-}
-.xs-chip:active > span { scale: .97; }
-.xs-chip input:checked + span { border-color: var(--action-primary); background: var(--action-primary); color: var(--fg-on-brand); }
-.xs-chip input:focus-visible + span { text-decoration: underline; text-underline-offset: 4px; }
+/* A filter's options, under its row. Five and a half show, so it is clear there are more. */
+.xs-options { padding-bottom: var(--space-4); animation: xs-swap var(--dur-base) var(--ease-out); }
+.xs-options .xs-menu__find { margin: 0 var(--space-5) var(--space-3); }
+.xs-options__list { max-height: calc(5.5 * var(--control-m)); overflow-y: auto; padding: 0 var(--space-3); }
+.xs-option { position: relative; display: flex; min-height: var(--control-m); align-items: center; justify-content: space-between; gap: var(--space-4); padding: 0 var(--space-4); border-radius: var(--radius-md); font-size: var(--text-body-s); color: var(--fg-1); cursor: pointer; }
+.xs-option__check { flex: none; opacity: 0; color: var(--fg-brand); }
+.xs-option:has(input:checked) { font-weight: var(--weight-semibold); color: var(--fg-brand); background: var(--bg-blush); }
+.xs-option input:checked ~ .xs-option__check { opacity: 1; }
+.xs-option:has(input:focus-visible) > span { text-decoration: underline; text-underline-offset: 4px; }
 
 /* ── Results: new ones arrive, rather than swap ── */
 .xs-results { animation: xs-results var(--dur-base) var(--ease-out); }
@@ -170,7 +170,6 @@
 @media (hover: hover) and (pointer: fine) {
   .xs-clear:hover { color: var(--fg-brand); }
   .xs-submit:hover { background: var(--action-primary-hover); }
-  .xs-chip:hover input:not(:checked) + span { background: var(--bg-blush); }
 }
 
 /* ── Pager: the current page's loop of the thread is drawn, once ── */
