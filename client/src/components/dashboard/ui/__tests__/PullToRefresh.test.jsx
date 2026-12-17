@@ -2,23 +2,24 @@ import { useState } from 'react';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { PullToRefresh } from '../PullToRefresh';
-import { RefreshProvider, useNoPullRefresh } from '../refreshContext';
+import { RefreshProvider, useRegisterRefresh } from '../refreshContext';
 import { mockViewport } from '../../../../tests/viewport';
 
 let view;
 afterEach(() => { view?.restore(); view = null; });
 
-function Form({ guarded }) {
+function Form() {
   const [v, setV] = useState('');
-  if (guarded) return <GuardedForm />;
   return <input aria-label="Title" value={v} onChange={(e) => setV(e.target.value)} />;
 }
-function GuardedForm() { useNoPullRefresh(); return <p>Form</p>; }
 
-const pull = () => {
-  fireEvent.touchStart(window, { touches: [{ clientY: 10 }] });
-  fireEvent.touchMove(window, { touches: [{ clientY: 400 }] });
-  fireEvent.touchEnd(window);
+// Drag down from `el`, and say whether the page followed the finger.
+const pull = (el) => {
+  fireEvent.touchStart(el, { touches: [{ clientY: 10 }] });
+  fireEvent.touchMove(el, { touches: [{ clientY: 400 }] });
+  const moved = /translateY/.test(screen.getByTestId('page').parentElement.style.transform);
+  fireEvent.touchEnd(el);
+  return moved;
 };
 
 describe('PullToRefresh', () => {
@@ -44,15 +45,26 @@ describe('PullToRefresh', () => {
     expect(container.querySelector('[aria-hidden="true"]')).not.toBe(null);
   });
 
-  it('refreshes a page that can refresh, and never reloads one with a form in it', () => {
+  it('never pulls a page with a form on it: with no refetch, the fallback is a reload', () => {
+    view = mockViewport(375);
+    render(<RefreshProvider><PullToRefresh><div data-testid="page"><Form /></div></PullToRefresh></RefreshProvider>);
+    expect(pull(screen.getByTestId('page'))).toBe(false);
+  });
+
+  it('still refreshes a page that registered a refetch, search box and all', () => {
+    view = mockViewport(375);
+    const refetch = vi.fn(async () => {});
+    const List = () => { useRegisterRefresh(refetch); return <Form />; };
+    render(<RefreshProvider><PullToRefresh><div data-testid="page"><List /></div></PullToRefresh></RefreshProvider>);
+    expect(pull(screen.getByTestId('page'))).toBe(true);
+    expect(refetch).toHaveBeenCalledTimes(1);
+  });
+
+  it('leaves a drag inside an open sheet to the sheet', () => {
     view = mockViewport(375);
     const onRefresh = vi.fn(async () => {});
-    const first = render(<RefreshProvider><PullToRefresh onRefresh={onRefresh}><Form /></PullToRefresh></RefreshProvider>);
-    pull();
-    expect(onRefresh).toHaveBeenCalledTimes(1);
-    first.unmount();
-    render(<RefreshProvider><PullToRefresh onRefresh={onRefresh}><Form guarded /></PullToRefresh></RefreshProvider>);
-    pull();
-    expect(onRefresh).toHaveBeenCalledTimes(1);
+    render(<><PullToRefresh onRefresh={onRefresh}><div data-testid="page">Feed</div></PullToRefresh><div role="dialog" aria-modal="true">Sheet</div></>);
+    expect(pull(screen.getByRole('dialog'))).toBe(false);
+    expect(onRefresh).not.toHaveBeenCalled();
   });
 });
