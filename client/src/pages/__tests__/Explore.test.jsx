@@ -118,6 +118,14 @@ describe('<Explore> start page', () => {
     expect(seo.mock.calls.at(-1)[0].robots).toBeUndefined();
   });
 
+  it('the ee in the wordmark changes colour; screen readers still hear one logo', () => {
+    open('/explore');
+    expect(screen.getAllByRole('img', { name: 'Meeticulous' })).toHaveLength(1);
+    const ee = document.querySelector('svg.explore-wordmark-ee');
+    expect(ee.getAttribute('aria-hidden')).toBe('true');
+    expect(ee.querySelectorAll('use')).toHaveLength(3); // resting colour, glow, trace
+  });
+
   it('links to all services and to hosting', async () => {
     open('/explore');
     await screen.findByText('Pick 0');
@@ -218,7 +226,7 @@ describe('the other pages, from the start page', () => {
     for (const name of ['Hosts to meet', 'Courses to start with', 'Ready to download']) {
       expect(await screen.findByRole('region', { name: `${name}, swipe to browse` })).toBeTruthy();
     }
-    expect(screen.getByText('1 service')).toBeTruthy(); // still a host card
+    expect(screen.getByText(/Visit/)).toBeTruthy(); // still a host card
     vi.unstubAllGlobals();
   });
 

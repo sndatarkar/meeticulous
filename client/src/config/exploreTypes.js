@@ -3,31 +3,32 @@
 export const OPEN_TYPES = ['services', 'hosts', 'courses', 'products'];
 
 // Everything that differs between the results pages. `filters` are the ones that make
-// sense there, in display order; the server keeps the same lists.
+// sense there, in display order; the server keeps the same lists. `action` is the card's
+// button: fixed wording, free or paid (design-system/BRAND_RULES.md, "Explore card buttons").
 export const TYPES = {
   services: {
-    label: 'Services', one: 'service', many: 'services', action: 'Schedule it',
+    label: 'Services', one: 'service', many: 'services', action: 'Schedule It',
     placeholder: 'Service or person',
     filters: ['category', 'city', 'mode', 'price'],
     title: 'Book 1:1 Services Online or In Person — Meeticulous',
     description: 'Browse 1:1 sessions with mentors, consultants and coaches. Filter by profession, city and price, then book in minutes.',
   },
   hosts: {
-    label: 'Hosts', one: 'host', many: 'hosts',
+    label: 'Hosts', one: 'host', many: 'hosts', action: 'Visit It',
     placeholder: 'Name or profession',
     filters: ['category', 'city', 'mode'],
     title: 'Find Mentors, Consultants and Coaches — Meeticulous',
     description: 'Meet the people you can book on Meeticulous. Filter by profession, city, and online or in person.',
   },
   courses: {
-    label: 'Courses', one: 'course', many: 'courses', action: 'View course',
+    label: 'Courses', one: 'course', many: 'courses', action: 'Learn It',
     placeholder: 'Topic or person',
     filters: ['category', 'price'],
     title: 'Online Courses by Working Professionals — Meeticulous',
     description: 'Learn from people who do the work. Browse courses by profession and price, and start with a free one.',
   },
   products: {
-    label: 'Products', one: 'product', many: 'products', action: 'View product',
+    label: 'Products', one: 'product', many: 'products', action: 'Get It',
     placeholder: 'Topic or person',
     filters: ['category', 'kind', 'price'],
     title: 'Templates, eBooks and Guides to Download — Meeticulous',

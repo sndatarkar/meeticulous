@@ -1,21 +1,91 @@
-/* Explore navbar: the ee redraws once on hover or focus, in its own colour.
-   BRAND_RULES: never recolour the logo or add effects. */
+/* The ee on Explore changes colour: on its own in the hero wordmark, and on hover or
+   focus in the top bar. A founder exception to "never recolour the logo", on Explore
+   only (2026-12-16, BRAND_RULES → Logo). Colours: --ee-trace-* in design-system/tokens. */
+.explore-nav-ee { --ee-step: var(--dur-thread); --ee-cycle: calc(var(--ee-step) * 8); }
+.explore-wordmark-ee { --ee-step: 1.5s; --ee-cycle: calc(var(--ee-step) * 8); }
+
 .explore-nav-ee {
   display: block;
   width: auto;
-  height: var(--space-9);
-  stroke: var(--mt-maroon);
+  height: calc(var(--space-9) * .85); /* 15% smaller in the same bar: founder, 2026-12-17 */
 }
 
-.explore-nav-ee__trace { stroke-dasharray: 1 1.1; }
+.explore-nav-ee__base { stroke: var(--mt-maroon); }
 
-a:is(:hover, :focus-visible) .explore-nav-ee__trace { animation: explore-ee-trace var(--dur-thread) linear; }
+.explore-nav-ee__trace,
+.explore-wordmark-ee__trace {
+  stroke: var(--ee-trace-orange);
+  stroke-dasharray: 1 1.1;
+  stroke-dashoffset: 1.05;
+}
+
+/* Each colour is drawn over the one before it: the base follows one step behind. */
+a:is(:hover, :focus-visible) .explore-nav-ee__base {
+  animation: explore-ee-colours var(--ee-cycle) step-end var(--ee-step) infinite;
+}
+
+a:is(:hover, :focus-visible) .explore-nav-ee__trace {
+  animation:
+    explore-ee-trace var(--ee-step) linear infinite,
+    explore-ee-colours var(--ee-cycle) step-end infinite;
+}
+
+.explore-wordmark-image {
+  /* The inline SVG supplies the ee between the M and the t. */
+  clip-path: polygon(0 0, 15.5% 0, 15.5% 100%, 0 100%, 0 0, 34% 0, 100% 0, 100% 100%, 35% 100%, 35% 65%, 34% 65%, 34% 0);
+}
+
+.explore-wordmark-ee__base {
+  stroke: var(--mt-rose);
+  animation: explore-ee-colours var(--ee-cycle) step-end var(--ee-step) infinite;
+}
+
+.explore-wordmark-ee__trace {
+  animation:
+    explore-ee-trace-rest var(--ee-step) linear infinite,
+    explore-ee-colours var(--ee-cycle) step-end infinite;
+}
+
+.explore-wordmark-ee__glow {
+  filter: blur(4px);
+  opacity: .4;
+}
 
 @keyframes explore-ee-trace {
   from { stroke-dashoffset: 1.05; }
   to { stroke-dashoffset: 0; }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  a:is(:hover, :focus-visible) .explore-nav-ee__trace { animation: none; }
+@keyframes explore-ee-trace-rest {
+  from { stroke-dashoffset: 1.05; }
+  85%, to { stroke-dashoffset: 0; }
 }
+
+@keyframes explore-ee-colours {
+  0%, 100% { stroke: var(--ee-trace-orange); }
+  12.5% { stroke: var(--ee-trace-pink); }
+  25% { stroke: var(--ee-trace-yellow); }
+  37.5% { stroke: var(--ee-trace-teal); }
+  50% { stroke: var(--ee-trace-lavender); }
+  62.5% { stroke: var(--ee-trace-red); }
+  75% { stroke: var(--ee-trace-purple); }
+  87.5% { stroke: var(--ee-trace-aqua); }
+}
+
+/* No motion: the plain official logo, in its own colours. */
+@media (prefers-reduced-motion: reduce) {
+  .explore-wordmark-image { clip-path: none; }
+  .explore-wordmark-ee { display: none; }
+  a:is(:hover, :focus-visible) .explore-nav-ee > use { animation: none; }
+}
+
+/* The top bar's edge on Explore. From tablets up it appears with the search bar's arrival
+   (--edge, set by components/explore/useBarProgress.js): until then the bar slides over one
+   plain surface, so it joins the top bar instead of crossing a line. */
+.explore-nav::after {
+  content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  box-shadow: var(--shadow-md); opacity: 0; transition: opacity var(--dur-base) var(--ease-out);
+}
+.explore-nav[data-scrolled]::after { opacity: 1; }
+@media (min-width: 640px) { .explore-nav::after, .explore-nav[data-scrolled]::after { opacity: 0; transition: none; } }
+@media (min-width: 1280px) { .explore-nav::after, .explore-nav[data-scrolled]::after { opacity: var(--edge, 0); } }
