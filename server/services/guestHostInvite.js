@@ -13,6 +13,7 @@
  * (dedup on email_logs). No migration. Never throws.
  */
 
+const firstNameOf = require('../utils/firstName');
 const { supabaseAdmin } = require('../config/supabase');
 const NotificationEngine = require('./notificationEngine');
 
@@ -66,7 +67,7 @@ async function processGuestHostInvites() {
           email, name,
           emailUser: { name, email },
           emailData: {
-            first_name: name.split(' ')[0] || 'there',
+            first_name: firstNameOf(name, 'there'),
             completed_count: count,
             become_host_url: `${base}/become-a-host`,
           },

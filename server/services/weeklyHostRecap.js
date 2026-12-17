@@ -19,6 +19,7 @@
  *     template (external). Wire it in once that campaign exists.
  */
 
+const firstNameOf = require('../utils/firstName');
 const { supabaseAdmin } = require('../config/supabase');
 const NotificationEngine = require('./notificationEngine');
 const { inAppNotify } = require('../utils/inAppNotify');
@@ -124,7 +125,7 @@ async function sendWeeklyRecaps({ force = false } = {}) {
           email: host.email, name: host.name, audience: 'vendor',
           emailUser: { name: host.name, email: host.email, username: host.username },
           emailData: {
-            first_name: (host.name || '').split(' ')[0] || 'there',
+            first_name: firstNameOf(host.name, 'there'),
             earned_amount: s.earnings > 0 ? inr(s.earnings) : '',
             bookings_count: String(s.bookings), upcoming_count: String(s.upcoming),
           },

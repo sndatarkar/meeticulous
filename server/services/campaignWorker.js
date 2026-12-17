@@ -10,6 +10,7 @@
  * here per channel (defence in depth over segment resolution).
  */
 'use strict';
+const firstNameOf = require('../utils/firstName');
 const { supabaseAdmin } = require('../config/supabase');
 const communicationEngine = require('./email/communicationEngine');
 const aisensy = require('./aisensyService');
@@ -84,7 +85,7 @@ async function processDue() {
           await mark(rcpt.id, 'failed', 'whatsapp_not_configured'); failed++; continue;
         }
         if (!(await claim(rcpt.id))) continue; // another worker is sending this one
-        const cdata = { first_name: (contact.name || '').split(' ')[0], name: contact.name, ...(contact.attributes || {}) };
+        const cdata = { first_name: firstNameOf(contact.name), name: contact.name, ...(contact.attributes || {}) };
         const params = waTemplates.buildParams(waTpl, cdata);
         const r = await aisensy.sendCampaign({
           apiKey: waProvider.api_key, campaignName: waTpl.aisensy_campaign_name,
@@ -108,7 +109,7 @@ async function processDue() {
       // later tick / the next UTC day picks it up, rather than burn it as failed.
       if (emailBudget <= 0) continue;
       if (!(await claim(rcpt.id))) continue; // another worker is enqueuing this one
-      const data = { first_name: (contact.name || '').split(' ')[0], name: contact.name, email: contact.email, ...(contact.attributes || {}) };
+      const data = { first_name: firstNameOf(contact.name), name: contact.name, email: contact.email, ...(contact.attributes || {}) };
       // Custom (composer) campaign carries its own compiled body; template-based
       // campaign carries a template_id. enqueueCampaignEmail accepts either.
       const custom = !campaign.template_id && campaign.html_content;

@@ -13,6 +13,7 @@
  */
 'use strict';
 
+const firstNameOf = require('../utils/firstName');
 const { supabaseAdmin } = require('../config/supabase');
 const planService = require('./planService');
 
@@ -199,7 +200,7 @@ async function releaseDue(nowMs = Date.now()) {
         const { data: referrer } = await supabaseAdmin
           .from('profiles').select('id, name, email').eq('id', r.referrer_id).maybeSingle();
         if (referrer) {
-          const firstName = (referrer.name || '').split(' ')[0] || 'there';
+          const firstName = firstNameOf(referrer.name, 'there');
           const amount = `₹${Number(r.reward_value).toLocaleString('en-IN')}`;
           await require('./notificationEngine').send({
             event: 'REFERRAL_REWARD_RELEASED',
