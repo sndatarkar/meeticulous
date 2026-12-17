@@ -77,6 +77,8 @@ export default function SearchBar({ solo, fields, search, label, placeholder }) 
           onSubmit={event => { event.preventDefault(); close(); search.submit(); }}>
           <span aria-hidden="true" className="xs-glide" data-on={lit ? '' : undefined}
             style={lit ? { width: lit.offsetWidth, transform: `translateX(${lit.offsetLeft}px)` } : undefined} />
+          {/* Start page: an icon in the box, buttons under it. The round button comes in the top bar. */}
+          {solo && <Search size={18} aria-hidden="true" className="xs-lead" />}
           <div className="xs-bar__query" onPointerEnter={() => setHovered('')}>
             <QueryField search={search} label={label} labelHidden={solo}
               placeholder={placeholder} onOpen={() => close()} listClass="xs-suggest--bar" />
@@ -90,7 +92,7 @@ export default function SearchBar({ solo, fields, search, label, placeholder }) 
               onClose={close}
               onChoose={value => { close(); search.pick(item, value); }} />
           ))}
-          <button type="submit" aria-label="Search" className="xs-submit"><Search size={18} aria-hidden="true" /></button>
+          <button type="submit" aria-label="Search" tabIndex={solo ? -1 : undefined} className="xs-submit"><Search size={18} aria-hidden="true" /></button>
         </form>
         <FilterMenu id={menuId} field={field} open={menu.open} instant={menu.instant} anchor={anchor}
           active={active} setActive={setActive} query={query} setQuery={value => { setQuery(value); setActive(0); }}

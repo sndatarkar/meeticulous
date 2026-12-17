@@ -68,6 +68,7 @@ export default function ExploreResults({ type }) {
     const newWords = next.q !== filters.q;
     if (newWords) {
       next.service = '';
+      next.plain = ''; // belonged to the old words
       for (const name of fromWords) if (!(name in patch)) next[name] = '';
     }
     const href = exploreHref(type, next, params);
@@ -124,11 +125,11 @@ export default function ExploreResults({ type }) {
 
     const held = takeAnswer(pathname + search);
     if (held) { settle(held); return undefined; }
-    const { q, category, service, city, mode, price, kind, page } = filters;
+    const { q, category, service, city, mode, price, kind, plain, page } = filters;
     setStatus('loading');
     getExploreServices({
       type: choose ? 'auto' : type, ...(choose ? { prefer: type } : {}),
-      q, category, service, city, mode, price, kind, page, limit: PAGE_SIZE,
+      q, category, service, city, mode, price, kind, ...(plain ? { plain } : {}), page, limit: PAGE_SIZE,
     }, { signal: controller.signal })
       .then(({ data }) => { if (!controller.signal.aborted) settle(data); })
       .catch(() => {
