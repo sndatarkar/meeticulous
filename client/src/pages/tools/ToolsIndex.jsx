@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import { CalendarX, Receipt, Wallet, ArrowRight } from "lucide-react";
 import Seo from "../../components/common/Seo";
-import { SITE_URL, collectionPageJsonLd, breadcrumbJsonLd } from "../../utils/seo";
+import { SITE_URL, collectionPageJsonLd, breadcrumbJsonLd, organizationJsonLd } from "../../utils/seo";
 
 /**
  * /tools — hub for Meeticulous's free calculators. A thin, crawlable index that
@@ -39,6 +39,7 @@ const ToolsIndex = () => (
       description="Free calculators for people who sell their time: work out the cost of no-shows, GST on your services, and your earnings on each plan. No sign-up needed."
       canonical={CANONICAL}
       jsonLd={[
+        organizationJsonLd(),
         collectionPageJsonLd({
           name: "Tools & calculators",
           description: "Free calculators for Indian professionals — no-show cost, GST on services, and earnings.",

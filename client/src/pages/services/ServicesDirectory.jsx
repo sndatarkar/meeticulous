@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import Seo from '../../components/common/Seo';
 import { ogCard } from '../../config/ogImages';
-import { SITE_URL, collectionPageJsonLd, breadcrumbJsonLd } from '../../utils/seo';
+import { SITE_URL, collectionPageJsonLd, breadcrumbJsonLd, organizationJsonLd } from '../../utils/seo';
 import { getServicesDirectory } from '../../services/api';
 import { iconFor } from '../../config/professionIcons';
 import { EeStroke } from '../../components/loaders/MeeticulousLoader';
@@ -27,6 +27,7 @@ export default function ServicesDirectory() {
         image={ogCard('services')}
         canonical={`${SITE_URL}/services`}
         jsonLd={[
+          organizationJsonLd(),
           collectionPageJsonLd({
             name: 'Browse Services by Profession | Meeticulous',
             description: 'Find bookable services from photographers, coaches, designers, tutors and more — compare professionals and book online.',
@@ -39,6 +40,11 @@ export default function ServicesDirectory() {
       <h1 className="font-heading text-[2.1rem] font-extrabold leading-[1.12] tracking-tight text-ink xl:text-[2.7rem]">
         What do you want to get done?
       </h1>
+      <p className="mt-4 max-w-2xl text-[15px] leading-relaxed text-ink">
+        Pick a profession to see the services people book, then compare hosts by price and reviews.
+        Every host on Meeticulous sets their own price and hours. You choose a time, pay online if
+        the service has a price, and get a confirmation by email, and on WhatsApp where available.
+      </p>
       {groups === null ? (
         <div className="py-16 flex justify-center"><EeStroke label="Loading services" /></div>
       ) : (
@@ -67,6 +73,15 @@ export default function ServicesDirectory() {
           </section>
         ))
       )}
+      <section className="mt-14 max-w-2xl" aria-labelledby="services-help">
+        <h2 id="services-help" className="font-heading text-xl font-bold text-ink">Before you book</h2>
+        <h3 className="mt-5 text-base font-semibold text-ink">Do I need an account?</h3>
+        <p className="mt-1 text-[15px] leading-relaxed text-ink">No. We confirm it is you with a 6-digit code when you book. See <Link to="/help/docs/booking-a-service" className="font-semibold text-maroon underline underline-offset-4">how booking works</Link>.</p>
+        <h3 className="mt-5 text-base font-semibold text-ink">Can I meet in person?</h3>
+        <p className="mt-1 text-[15px] leading-relaxed text-ink">Yes, when the host offers it. Use the city and In person filters on <Link to="/explore/services" className="font-semibold text-maroon underline underline-offset-4">all services</Link>.</p>
+        <h3 className="mt-5 text-base font-semibold text-ink">What if my plans change?</h3>
+        <p className="mt-1 text-[15px] leading-relaxed text-ink">You can cancel from your confirmation email. The refund depends on how early you cancel; read the <Link to="/help/docs/reschedule-or-cancel" className="font-semibold text-maroon underline underline-offset-4">cancellation guide</Link>.</p>
+      </section>
     </div>
   );
 }
