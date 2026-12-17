@@ -11,7 +11,7 @@ const { isOpenAccess } = require('../config/openAccessWindow');
 const { makeRateLimitStore } = require('./rateLimitStore');
 const { getClientIp } = require('../lib/clientIp');
 const ipBlocklist = require('../lib/ipBlocklist');
-const { isExempt: isIpGuardExempt, isPublicHostRead } = require('./ipGuard');
+const { isExempt: isIpGuardExempt, isPublicHostRead, isPrerenderBuild } = require('./ipGuard');
 
 // Shared IP-keyed generator: every per-IP limiter below must resolve through
 // getClientIp() (which honours CLIENT_IP_HEADER behind an edge proxy), not
@@ -28,6 +28,12 @@ const ipKeyGenerator = (req) => getClientIp(req) || req.ip;
 // requests to these specific routes are skipped; every other endpoint (including
 // the OTHER routes under /api/host/*) keeps the 100/min cap.
 const isPublicSeoGet = (req) => req.method === 'GET' && (isIpGuardExempt(req) || isPublicHostRead(req));
+
+// The website build reads ~140 API paths in a few minutes from one IP. ipGuard already
+// trusts it by its secret header and never bans it, but these two general limits still
+// refused it (429), and real product and course pages were saved for crawlers as "not
+// found" (2026-12-17). Reads only: a write with the token is limited like any other.
+const isTrustedBuildGet = (req) => req.method === 'GET' && isPrerenderBuild(req);
 
 // Load-test bypass: a single JMeter IP would trip every per-IP limiter
 // instantly. Off by default (isLoadTestMode() is false) → every limiter
@@ -102,7 +108,7 @@ const apiLimiter = rateLimit({
   legacyHeaders: false,
   keyGenerator: ipKeyGenerator,
   message: { message: 'Too many requests. Please slow down.' },
-  skip: (req) => skipWhenOpen() || isPublicSeoGet(req),
+  skip: (req) => skipWhenOpen() || isPublicSeoGet(req) || isTrustedBuildGet(req),
 });
 
 // Admin data endpoints: a DoS/enumeration backstop, NOT a throttle on the working
@@ -452,7 +458,7 @@ const speedLimiter = slowDown({
   maxDelayMs: 2000,                         // never add more than 2s, ever
   validate: { delayMs: false },             // silence express-slow-down v2 notice
   keyGenerator: ipKeyGenerator,
-  skip: skipWhenOpen,
+  skip: (req) => skipWhenOpen() || isTrustedBuildGet(req),
 });
 
 // Permissions-Policy — deny powerful features the app never uses.
@@ -554,6 +560,7 @@ module.exports = {
   skipWhenOpen,
   ipKeyGenerator,
   isPublicSeoGet,
+  isTrustedBuildGet,
   authLimiter,
   otpLimiter,
   apiLimiter,
