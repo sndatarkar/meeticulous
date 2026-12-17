@@ -790,7 +790,7 @@ export default function ComposerForm({ variant = 'modal', onClose, onCreated, de
     </button>
   );
   const gateMenu = canGate && gateOpen && (
-    <div role="dialog" aria-label="Who can see this?" className="absolute bottom-[calc(100%+8px)] left-3 right-3 z-30 rounded-xl border border-line bg-white p-2 shadow-lg lg:left-5 lg:right-auto lg:w-[300px]">
+    <div role="dialog" aria-label="Who can see this?" className="absolute bottom-[calc(100%+8px)] left-3 right-3 z-30 rounded-xl border border-line bg-white p-2 shadow-lg sm:left-auto sm:w-[300px] lg:right-5">
       <p className="mb-1 px-2.5 pt-1 text-[12.5px] font-semibold text-ink">Who can see this?</p>
       <div role="radiogroup" aria-label="Who can see this?">
         {gateOptions.map((o) => (
@@ -961,7 +961,6 @@ export default function ComposerForm({ variant = 'modal', onClose, onCreated, de
               {canCreative && (
                 <button type="button" aria-pressed={themeOpen || !!cardTheme} aria-label="Card background" onClick={() => setThemeOpen((o) => !o)} className={`${tool(themeOpen || !!cardTheme)} text-[14px] font-bold`}>Aa</button>
               )}
-              {gateButton(tool)}
               {collabOn && (
                 <button type="button" aria-pressed={collabOpen} aria-label={`Add collaborators${collaborators.length ? ` (${collaborators.length} added)` : ''}`} onClick={() => setCollabOpen((o) => !o)} className={`relative ${tool(collabOpen)}`}>
                   <UserPlus size={20} aria-hidden="true" />
@@ -969,6 +968,8 @@ export default function ComposerForm({ variant = 'modal', onClose, onCreated, de
                 </button>
               )}
             </div>
+            {/* Outside the scrolling row, so it is never hidden past the edge. */}
+            {gateButton(tool)}
             <span aria-live="polite" className={`shrink-0 pr-2 text-[12px] tabular-nums ${body.length > max ? 'mt-counter--over font-semibold text-error-fg' : 'text-muted'}`}>
               {/* Nothing to count yet: leave the room to the tools. */}
               {body.length > 0 && `${fmtCount(body.length)} / ${fmtCount(max)}`}
@@ -1290,9 +1291,9 @@ export default function ComposerForm({ variant = 'modal', onClose, onCreated, de
               )}
 
               {/* Single Unified Bottom Bar: Photo · Question · Poll · Service · Slot drop · Aa Creative · Collaborators left · Space + Post CTA right */}
-              <div className="relative flex shrink-0 items-center justify-between gap-3 border-t border-line px-5 py-3.5">
+              <div className="relative flex shrink-0 flex-wrap items-center justify-between gap-x-3 gap-y-2 border-t border-line px-5 py-3.5">
                 {gateMenu}
-                <div className="flex min-w-0 items-center gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden [&>button]:shrink-0">
+                <div className="flex items-center gap-1">
                   <button
                     type="button"
                     onClick={() => fileRef.current?.click()}
@@ -1346,9 +1347,6 @@ export default function ComposerForm({ variant = 'modal', onClose, onCreated, de
                   >
                     Aa
                   </button>
-                  {gateButton((on) => `grid h-9 w-9 place-items-center rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose ${
-                    on ? 'bg-blush text-maroon' : 'text-muted hover:bg-cream hover:text-maroon'
-                  }`)}
                   {collabOn && (
                     <button
                       type="button"
@@ -1366,7 +1364,11 @@ export default function ComposerForm({ variant = 'modal', onClose, onCreated, de
                   <input ref={fileRef} type="file" accept={TYPES.join(',')} multiple hidden onChange={(e) => addFiles(e.target.files)} />
                 </div>
 
-                <div className="flex shrink-0 items-center gap-2">
+                <div className="ml-auto flex shrink-0 items-center gap-2">
+                  {/* Who sees it, next to where it goes. */}
+                  {gateButton((on) => `grid h-9 w-9 place-items-center rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose ${
+                    on ? 'bg-blush text-maroon' : 'text-muted hover:bg-cream hover:text-maroon'
+                  }`)}
                   {/* Single destination dropdown next to Post button: Main feed or a Space (opens upward cleanly) */}
                   <div className="relative">
                     <button
