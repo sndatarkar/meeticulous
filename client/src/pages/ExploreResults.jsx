@@ -11,6 +11,7 @@ import { X } from 'lucide-react';
 import ExploreSearch from '../components/explore/ExploreSearch';
 import ExploreTabs from '../components/explore/ExploreTabs';
 import CardGrid, { LoadError } from '../components/explore/CardGrid';
+import TrackedResults from '../components/explore/TrackedResults';
 import Pagination from '../components/guest/Pagination';
 import Seo from '../components/common/Seo';
 import { useAuth } from '../context/AuthContext';
@@ -51,6 +52,7 @@ export default function ExploreResults({ type }) {
   const [attempt, setAttempt] = useState(0);
   const [more, setMore] = useState([]);
   const settledKey = useRef(null);
+  const asking = useRef(null); // what the answer on screen was asked for, before the address is tidied
   // The router keeps this component between tabs: an answer for another page is not ours to show.
   const result = answer && (answer.type || 'services') === type ? answer : null;
 
@@ -90,6 +92,7 @@ export default function ExploreResults({ type }) {
         navigate(exploreHref(type, { ...filters, page: totalPages }, params), { replace: true });
         return;
       }
+      asking.current = filters;
       setAnswer(data);
       setStatus('ready');
       // "yoga in Nagpur" → search "yoga", City "Nagpur". Replaced, not pushed, so Back still
@@ -137,6 +140,7 @@ export default function ExploreResults({ type }) {
   }, [filters, user?.id]);
 
   const items = itemsOf(result);
+  const { q: query = '', page: viewPage = 1, ...viewFilters } = asking.current || {};
   const meta = result?.meta || {};
   const ready = status === 'ready' && Boolean(result);
   const lastPage = filters.page >= (meta.totalPages || 0);
@@ -224,6 +228,8 @@ export default function ExploreResults({ type }) {
           <p role="status" className="m-0 mb-[var(--space-6)] rounded-md bg-[var(--bg-blush)] px-[var(--space-5)] py-[var(--space-4)] text-sm text-[var(--fg-1)]">{note}</p>
         )}
 
+        <TrackedResults answer={status === 'ready' ? result : null} items={items} own={user?.username}
+          view={{ type, query, filters: viewFilters, page: viewPage }} rankOffset={(viewPage - 1) * PAGE_SIZE}>
         {status === 'error' ? <LoadError type={type} onRetry={() => setAttempt(current => current + 1)} />
           : ready && items.length === 0 ? (
             <div className="rounded-xl bg-[var(--bg-page)] px-[var(--space-6)] py-[var(--space-11)] text-center">
@@ -245,6 +251,7 @@ export default function ExploreResults({ type }) {
             <CardGrid type={type} items={items} loading={!result} dim={status === 'loading'} count={PAGE_SIZE}
               rankOffset={(filters.page - 1) * PAGE_SIZE} />
           )}
+        </TrackedResults>
 
         {ready && meta.totalPages > 1 && (
           <Pagination page={filters.page} totalPages={meta.totalPages} hrefFor={page => exploreHref(type, { ...filters, page }, params)} />
