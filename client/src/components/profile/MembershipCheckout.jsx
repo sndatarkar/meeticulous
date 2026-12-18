@@ -292,7 +292,7 @@ export default function MembershipCheckout({ host, data, tier, tierSlug, onReloa
         const v = billingView(tier, b);
         return (
           <button key={b} type="button" role="radio" aria-checked={view.billing === b} className="ck-plan" onClick={() => setBilling(b)}>
-            <span className="ck-plan__dot" aria-hidden="true" />
+            <Check className="ck-plan__tick" size={18} strokeWidth={3} aria-hidden="true" />
             <span className="ck-plan__name">{b === 'yearly' ? 'Yearly' : 'Monthly'}{b === 'yearly' && v.savingsPct > 0 && <em>Save {v.savingsPct}%</em>}</span>
             <span className="ck-plan__price"><b>{v.label}</b>{b === 'yearly' ? ' / year' : ' / month'}</span>
           </button>
@@ -391,7 +391,7 @@ export default function MembershipCheckout({ host, data, tier, tierSlug, onReloa
         {!plans && !view.free && (
           <div className="ck-gap ck-plans">
             <div className="ck-plan" aria-checked="true" role="radio">
-              <span className="ck-plan__dot" aria-hidden="true" />
+              <Check className="ck-plan__tick" size={18} strokeWidth={3} aria-hidden="true" />
               <span className="ck-plan__name">{isUpgrade ? `${tier.name}, ${cycle.toLowerCase()}` : cycle}</span>
               <span className="ck-plan__price"><b>{view.label}</b>{view.billing === 'yearly' ? ' / year' : ' / month'}</span>
             </div>
