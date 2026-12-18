@@ -55,9 +55,8 @@ test('checkout requires a recognized state for typed and selected values', async
   const send = screen.getByRole('button', { name: 'Send OTP' });
   type(state, 'ma');
   expect(screen.queryByText('Maharashtra')).toBeNull();
+  // Only one state starts with "mah", so it is picked by itself (BillingStateInput).
   type(state, 'mah');
-  expect(send.disabled).toBe(true);
-  fireEvent.click(screen.getByRole('button', { name: 'Maharashtra' }));
   expect(state.value).toBe('Maharashtra');
   expect(send.disabled).toBe(true);
   type(phone, '123');
