@@ -5,7 +5,7 @@
  * presentation-only. Display/illustration only — real pricing is server-side.
  */
 import { computeMorBreakdown, CALC_PLANS, DEFAULT_GST_RATE } from './morPricing';
-import { PREMIUM_PLAN } from '../data/plans';
+import { PREMIUM_PLAN, STARTER_COMMISSION_PCT, PRO_COMMISSION_PCT } from '../data/plans';
 
 const round2 = (n) => Math.round((Number(n) + Number.EPSILON) * 100) / 100;
 
@@ -141,8 +141,8 @@ export function platformFeesPerYear(earning, sessionsPerMonth) {
   return [
     { key: 'topmate-own', name: 'Topmate, your own link', fee: topmate(TOPMATE_FEES.ownLink), note: '10% of sales + 18% GST on the fee' },
     { key: 'topmate-marketplace', name: 'Topmate, marketplace sale', fee: topmate(TOPMATE_FEES.marketplace), note: '20% of sales + 18% GST on the fee' },
-    { key: 'free', name: 'Meeticulous · Starter', fee: freeCommissionPerYear(earning, sessionsPerMonth), note: '9% per paid appointment' },
-    { key: 'premium', name: 'Meeticulous · Pro', fee: round2(ANNUAL_FEE.premium + proBandCommissionPerYear(earning, sessionsPerMonth)), note: 'Flat yearly plan, 0% commission on appointments' },
+    { key: 'free', name: 'Meeticulous · Starter', fee: freeCommissionPerYear(earning, sessionsPerMonth), note: `${STARTER_COMMISSION_PCT}% per paid appointment` },
+    { key: 'premium', name: 'Meeticulous · Pro', fee: round2(ANNUAL_FEE.premium + proBandCommissionPerYear(earning, sessionsPerMonth)), note: `Flat yearly plan, ${PRO_COMMISSION_PCT}% commission on appointments` },
   ];
 }
 

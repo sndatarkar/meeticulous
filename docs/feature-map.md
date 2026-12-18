@@ -216,9 +216,9 @@
 **Purpose:** Subscription plans with feature gates and commission tiers.
 - **Primary:** `planMiddleware.js`, `paymentController.js` (subscribePlan/verifySubscription)
 - **Client:** `UpgradePlan.jsx`
-- **Plans:** `explorer` (free), `creator` (₹999/yr), `professional` (₹3,650/yr)
+- **Plans:** `free` (Starter, ₹0), `premium` (Pro, ₹199/mo or ₹1,199/yr incl. GST)
 - **DB Tables:** `profiles` (plan, plan_expires_at), `plan_purchases`
-- **Commission:** Explorer (after 30-day grace) = 5% of amount above ₹200. Paid plans = 0%.
+- **Commission:** Starter 9% of appointments, 12% of products/courses/memberships; Pro 0% / 6% (goods all-in). Stored in `subscription_plans.commission_rates`, read through `planService.getRate`, edited in Admin → Plans; website copy in `client/src/data/plans.js`.
 - **Related:** Pricing Engine, Payments
 
 ---

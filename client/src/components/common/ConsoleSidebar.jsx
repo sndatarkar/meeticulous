@@ -547,7 +547,7 @@ export const needsKyc = (user) => computeBadges(user).verification > 0;
  *  Bottom slot — one docked card, tier-aware.
  * ------------------------------------------------------------------ */
 const SLOTS = {
-  free:         { variant: 'upgrade',   to: '/dashboard/upgrade',   icon: Sparkles, cta: 'Go Premium',           title: 'Go Pro',              sub: '0% commission, the Clients CRM and follow-ups — under ₹4 a day.' },
+  free:         { variant: 'upgrade',   to: '/dashboard/upgrade',   icon: Sparkles, cta: 'Go Premium',           title: 'Go Pro',              sub: '0% commission on appointments, the Clients CRM and follow-ups — under ₹4 a day.' },
   premium:      { variant: 'refer',     to: '/dashboard/referrals', icon: Gift,     cta: 'Invite a host',        title: 'Refer & Earn',        sub: 'Invite a host — you both get paid when they go live.' },
   creator:      { variant: 'refer',     to: '/dashboard/referrals', icon: Gift,     cta: 'Invite a host',        title: 'Refer & Earn',        sub: 'Invite a host — you both get paid when they go live.' },
   professional: { variant: 'refer',     to: '/dashboard/referrals', icon: Gift,     cta: 'Invite a host',        title: 'Refer & Earn',        sub: 'Invite a host — you both get paid when they go live.' },

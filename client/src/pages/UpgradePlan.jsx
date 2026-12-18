@@ -19,6 +19,7 @@ import UpgradeOffer from "./upgrade/UpgradeOffer";
 import { chargeFor } from "./upgrade/offerModel";
 import GiftedProCard from "../components/dashboard/GiftedProCard";
 import PlanComparison from "../components/pricing/PlanComparison";
+import { commissionLines } from "../data/plans";
 import { DEFAULT_THEME_COLOR } from '../utils/themeUtils';
 import { validPlan, clearPlanIntent } from '../utils/planIntent';
 import { toastError } from '../utils/toastError';
@@ -46,7 +47,7 @@ const featureLines = (plan) => {
     lim(L.services, "services"),
     L.bookings_per_year === -1 ? "Unlimited bookings" : `${(L.bookings_per_year ?? 0).toLocaleString("en-IN")} bookings / year`,
     lim(L.digital_products, "digital products"),
-    Number(plan.commission_percentage) > 0 ? `${Number(plan.commission_percentage)}% commission` : "0% commission", // only Pro is 0% (plans.js)
+    ...commissionLines(plan),
   ];
   const cals = plan.integrations?.calendar_apps || [];
   if (cals.length) lines.push(`Calendars: ${cals.map((c) => c.replace(/_/g, " ")).join(", ")}`);
