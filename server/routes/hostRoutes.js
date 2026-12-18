@@ -21,7 +21,7 @@ const { validate, serviceWriteRules, updateProfileRules } = require('../middlewa
 
 router.get('/availability', protect, getAvailability); // GET current availability for dashboard
 router.put('/profile', protect, requireHost, ...updateProfileRules, validate, updateProfile);
-router.get('/categories', protect, getMyCategories);
+router.get('/categories', protect, attachPlan, getMyCategories);
 router.put('/categories', protect, requireHost, attachPlan, updateCategories);
 router.put('/username', protect, requireHost, changeUsername);  // gated, rate-limited username change
 // #534: dead slug-less create path — the live one is POST /api/services

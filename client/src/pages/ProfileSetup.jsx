@@ -545,7 +545,6 @@ const ProfileSetup = ({ embedded = false } = {}) => {
               <div className="space-y-4">
                 <FormField label="Category" className="mb-0">
                   <CategoriesSection
-                    plan={plan}
                     onSaved={(data) => updateUser({ ...user, primary_category: data.primary_category, categories: data.categories })}
                   />
                 </FormField>
