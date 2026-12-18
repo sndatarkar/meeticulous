@@ -166,7 +166,10 @@ describe('ServiceBooking — checkout frame', () => {
     const sheet = (await screen.findByText('Your booking')).closest('dialog');
     expect(within(sheet).getByText('Your booking')).toBeTruthy();
     expect(within(sheet).getByText('₹500')).toBeTruthy();
-    expect(within(sheet).getByText('₹8.47 + ₹1.53 GST')).toBeTruthy();
+    expect(within(sheet).getByText('Platform Fee')).toBeTruthy();
+    expect(within(sheet).getByText('₹8.47')).toBeTruthy();
+    expect(within(sheet).getByText('GST on Platform Fee (18%)')).toBeTruthy();
+    expect(within(sheet).getByText('₹1.53')).toBeTruthy();
     expect(within(sheet).getByText('Inclusive of all taxes')).toBeTruthy();
     expect(within(sheet).getByText('₹510')).toBeTruthy();
     expect(within(sheet).getByText(/full refund if you cancel 24h or more before/i)).toBeTruthy();
@@ -308,7 +311,7 @@ describe('ServiceBooking — payment', () => {
     createBooking.mockResolvedValue({ data: { id: 'b1', customer_total: 510 } });
     createPaymentOrder.mockResolvedValue(ORDER);
     await toDetails({ service: PAID, extra: PAID_EXTRA });
-    fireEvent.click(screen.getByRole('button', { name: /continue to pay ₹510/i }));
+    fireEvent.click(screen.getByRole('button', { name: /swipe to pay\. pay ₹510/i }));
     await waitFor(() => expect(razorpay.open).toHaveBeenCalledTimes(1));
     expect(createPaymentOrder).toHaveBeenCalledWith({ booking_id: 'b1', guest_email: 'riya@example.com' });
     expect(countOf(EVENTS.CHECKOUT_STARTED)).toBe(1);
@@ -319,11 +322,11 @@ describe('ServiceBooking — payment', () => {
     createBooking.mockResolvedValue({ data: { id: 'b1', customer_total: 510 } });
     createPaymentOrder.mockResolvedValue(ORDER);
     await toDetails({ service: PAID, extra: PAID_EXTRA });
-    fireEvent.click(screen.getByRole('button', { name: /continue to pay/i }));
+    fireEvent.click(screen.getByRole('button', { name: /swipe to pay/i }));
     await waitFor(() => expect(razorpay.open).toHaveBeenCalled());
     razorpay.options.modal.ondismiss();
     await screen.findByText('Payment not finished');
-    expect(screen.getByRole('button', { name: 'Pay ₹510' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /swipe to pay\. pay ₹510/i })).toBeTruthy();
     // Back leaves for the profile: it never reopens the form, which could book twice.
     expect(screen.getByRole('link', { name: 'Back' }).getAttribute('href')).toBe('/jane-vendor');
   });
@@ -332,9 +335,9 @@ describe('ServiceBooking — payment', () => {
     signIn();
     createBooking.mockResolvedValue({ data: { id: 'b1', customer_total: 610 } });
     await toDetails({ service: PAID, extra: PAID_EXTRA });
-    fireEvent.click(screen.getByRole('button', { name: /continue to pay ₹510/i }));
+    fireEvent.click(screen.getByRole('button', { name: /swipe to pay\. pay ₹510/i }));
     await screen.findByText('Check the new total');
-    expect(screen.getByRole('button', { name: 'Pay ₹610' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /swipe to pay\. pay ₹610/i })).toBeTruthy();
     expect(razorpay.open).not.toHaveBeenCalled();
   });
 
@@ -343,10 +346,31 @@ describe('ServiceBooking — payment', () => {
     createBooking.mockResolvedValue({ data: { id: 'b1', customer_total: 510 } });
     createPaymentOrder.mockRejectedValue({ response: { status: 409, data: { message: 'This slot is no longer available.' } } });
     await toDetails({ service: PAID, extra: PAID_EXTRA });
-    fireEvent.click(screen.getByRole('button', { name: /continue to pay/i }));
+    fireEvent.click(screen.getByRole('button', { name: /swipe to pay/i }));
     await screen.findByText('That time was just taken');
     fireEvent.click(screen.getByRole('button', { name: 'Pick another time' }));
     await screen.findByText('When works for you?');
+  });
+
+  test('on a phone, paying takes a swipe: a plain tap does not open Razorpay', async () => {
+    signIn();
+    createBooking.mockResolvedValue({ data: { id: 'b1', customer_total: 510 } });
+    await toDetails({ service: PAID, extra: PAID_EXTRA });
+    const swipe = screen.getByRole('button', { name: /swipe to pay\. pay ₹510/i });
+    fireEvent.click(swipe, { detail: 1 }); // a finger tap
+    expect(createBooking).not.toHaveBeenCalled();
+    fireEvent.keyDown(swipe, { key: 'Enter' }); // keyboards and screen readers still can
+    await waitFor(() => expect(createBooking).toHaveBeenCalledTimes(1));
+  });
+
+  test('confirming shows the crew filling one slot after another', async () => {
+    signIn();
+    createBooking.mockResolvedValue({ data: { id: 'b4', customer_total: 0 } });
+    await toDetails({ extra: { feeOnly: false } });
+    fireEvent.click(screen.getByRole('button', { name: 'Confirm booking' }));
+    await screen.findByText('Locking in your booking');
+    expect(screen.getByText('Pal')).toBeTruthy();
+    expect(screen.queryByText('Rupy')).toBeNull(); // nothing to pay, so no payment job
   });
 
   test('a free booking ends on a readable "You’re booked."', async () => {
@@ -433,7 +457,7 @@ describe('ServiceBooking — funnel step analytics', () => {
     createBooking.mockResolvedValue({ data: { id: 'b2', customer_total: 118 } });
     await toDetails();
     expect(countOf(EVENTS.BOOKING_SLOT_PICKED)).toBe(1);
-    fireEvent.click(screen.getByRole('button', { name: /confirm booking|continue to pay/i }));
+    fireEvent.click(screen.getByRole('button', { name: /confirm booking|swipe to pay/i }));
     await waitFor(() => expect(countOf(EVENTS.BOOKING_PAYMENT_SHOWN)).toBe(1), { timeout: 5000 });
     expect(sendOtp).not.toHaveBeenCalled();
     expect(countOf(EVENTS.BOOKING_OTP_SENT)).toBe(0);
@@ -444,7 +468,7 @@ describe('ServiceBooking — funnel step analytics', () => {
     mockUser = { id: 'u1', email: 'riya@example.com' };
     createBooking.mockRejectedValue({ response: { status: 500 } });
     await toDetails();
-    fireEvent.click(screen.getByRole('button', { name: /confirm booking|continue to pay/i }));
+    fireEvent.click(screen.getByRole('button', { name: /confirm booking|swipe to pay/i }));
     await waitFor(() => expect(countOf(EVENTS.BOOKING_CREATE_FAILED)).toBe(1));
     expect(propsOf(EVENTS.BOOKING_CREATE_FAILED)[0]).toEqual({ service_id: 's1', host_id: 'v1', status: 500, logged_in: true });
   });
