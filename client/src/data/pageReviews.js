@@ -12,7 +12,7 @@
 // changed its source (data/pageDates.json, from `node scripts/pageDates.mjs --write`).
 // REVIEWED_DEFAULT is only the fallback for a path neither knows. Help docs use their
 // own `last_verified` front-matter instead (see content/helpDocs.js).
-import PAGE_DATES from './pageDates.json';
+import PAGE_DATES from './pageDates.json' with { type: 'json' };
 
 export const FOUNDER = {
   name: 'Shubham Datarkar',

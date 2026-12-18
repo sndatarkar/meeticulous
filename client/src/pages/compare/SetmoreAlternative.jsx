@@ -552,8 +552,8 @@ const SetmoreAlternative = () => {
         <div className="mx-auto max-w-3xl">
           <h2 id="faq-title" className={H2}>{S.name} alternative: <span className="text-primary-cta">your questions</span></h2>
           <p className={`mt-5 text-base leading-relaxed ${MUTED}`}>
-            Weighing more than two tools? Read our guide to{' '}
-            <Link to="/blog/best-appointment-booking-apps-india" className={TEXT_LINK}>appointment booking apps in India</Link>.
+            Weighing more than two tools? See{' '}
+            <Link to="/compare" className={TEXT_LINK}>every booking tool we compare</Link>.
           </p>
           <div className="mt-10 border-t border-[color:var(--mg-line)]">
             {FAQ.map((f) => (

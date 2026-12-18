@@ -46,4 +46,18 @@ async function fetchUrl(url, { retry = true } = {}) {
   }
 }
 
-module.exports = { fetchUrl, DEFAULT_UA };
+// Status of a link target, headers only, redirect not followed. status null = no answer.
+async function checkLink(url) {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), TIMEOUT_MS);
+  try {
+    const res = await fetch(url, { method: 'HEAD', redirect: 'manual', headers: { 'User-Agent': DEFAULT_UA }, signal: ctrl.signal });
+    return { status: res.status, location: res.headers.get('location') };
+  } catch {
+    return { status: null, location: null };
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+module.exports = { fetchUrl, checkLink, DEFAULT_UA };

@@ -45,10 +45,9 @@ const ROWS = [
 
 // Guides people read while comparing, answered in ₹.
 const GUIDES = [
-  { title: 'Best appointment booking apps in India', href: '/blog/best-appointment-booking-apps-india' },
-  { title: 'Calendly pricing in India (₹, GST, free plan)', href: '/blog/calendly-pricing-india' },
-  { title: 'Can you take UPI payments on Calendly?', href: '/blog/calendly-upi-payments' },
-  { title: 'Topmate commission and fees explained', href: '/blog/topmate-commission' },
+  { title: 'How to get set up on Meeticulous', href: '/blog/get-started-with-meeticulous' },
+  { title: 'How to get clients: 7 channels ranked', href: '/blog/how-to-get-clients' },
+  { title: 'Platforms for selling digital products in India', href: '/blog/best-platform-to-sell-digital-products-india' },
   { title: 'What you keep on each plan: earnings calculator', href: '/earnings-calculator' },
 ];
 

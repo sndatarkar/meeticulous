@@ -26,9 +26,9 @@ export default function PageGuides({ pathname, titleSizeClassName = "text-2xl" }
         <h2 id="page-guides-title" className={`font-heading ${titleSizeClassName} font-extrabold text-ink`}>Guides</h2>
         <ul className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {guides.map((g) => (
-            <li key={g.slug}>
+            <li key={g.to || g.slug}>
               <Link
-                to={`/blog/${g.slug}`}
+                to={g.to || `/blog/${g.slug}`}
                 className="group flex h-full items-start justify-between gap-3 rounded-[24px] border border-black/5 bg-white p-5 shadow-[0_8px_30px_rgba(26,26,26,0.04)] transition-colors hover:border-primary/30 hover:no-underline"
               >
                 <span className="font-heading text-[15px] font-bold leading-snug text-ink">{g.title}</span>
