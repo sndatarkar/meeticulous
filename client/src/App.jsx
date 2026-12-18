@@ -694,7 +694,7 @@ function App() {
   // course checkout (/:u/courses/:slug/checkout|enrolled) are focused checkouts: the
   // host's own bar (CheckoutFrame), no global navbar or footer. Terms and refund links
   // live in its refund policy sheet.
-  const isBookingPage = /^\/[^/]+\/(?:booking\/[^/]+|products\/[^/]+\/checkout|courses?\/[^/]+\/(?:checkout|enrolled))\/?$/.test(location.pathname);
+  const isBookingPage = /^\/[^/]+\/(?:booking\/[^/]+|products\/[^/]+\/checkout|courses?\/[^/]+\/(?:checkout|enrolled)|membership\/[^/]+\/checkout)\/?$/.test(location.pathname);
 
   const hideNavbar =
     chromeHidden ||

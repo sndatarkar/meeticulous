@@ -1,0 +1,158 @@
+/**
+ * tests/MembershipCheckout.test.jsx
+ * Membership checkout on the shared frame: details → code → Razorpay opens by itself
+ * (paid) or the join runs (free) → crew → "You're in". jsdom has no media queries,
+ * so this is the phone layout: the pay button is the swipe (keyboard/AT click works).
+ */
+import { render, screen, waitFor, fireEvent } from '@testing-library/react';
+import { vi } from 'vitest';
+import { MemoryRouter, Route, Routes } from 'react-router-dom';
+
+const auth = { user: null, loginWithOtp: vi.fn(), setMode: vi.fn(), logout: vi.fn() };
+vi.mock('../context/AuthContext', () => ({ useAuth: () => auth }));
+vi.mock('../services/api', () => ({
+  sendOtp: vi.fn(),
+  updateMe: vi.fn().mockResolvedValue({}),
+  joinMembership: vi.fn().mockResolvedValue({ data: {} }),
+  createMembershipSubscription: vi.fn(),
+  syncMembershipSubscription: vi.fn().mockResolvedValue({ data: {} }),
+  verifyMembershipUpgrade: vi.fn().mockResolvedValue({ data: {} }),
+}));
+vi.mock('../utils/loadRazorpay', () => ({ default: vi.fn().mockResolvedValue(true) }));
+
+import { sendOtp, joinMembership, createMembershipSubscription, syncMembershipSubscription } from '../services/api';
+import MembershipCheckout from '../components/profile/MembershipCheckout';
+
+const HOST = { name: 'Shubham Datarkar', username: 'sndatarkar', profile_image: '', theme_color: '#960D32' };
+const FREE = { id: 'free1', name: 'Friends', type: 'free', price_inr: null, perks: ['Weekly notes'], position: 0 };
+const PREMIUM = { id: 'paid1', name: 'Premium', type: 'paid', price_inr: 499, price_inr_yearly: 4990, perks: ['Private posts', 'Monthly Q&A'], position: 1 };
+const FOUNDING = { id: 'paid2', name: 'Founding', type: 'paid', price_inr: 1499, perks: [], position: 2 };
+const data = (viewer = null) => ({ program: { name: 'Inner Loop', pass_family: 'groovy' }, tiers: [FREE, PREMIUM, FOUNDING], posts: [], member_count: 3, viewer_membership: viewer });
+
+const renderCheckout = ({ tier = PREMIUM, slug = 'premium', viewer = null, url, onReload } = {}) => {
+  const reload = onReload || vi.fn().mockResolvedValue();
+  const utils = render(
+    <MemoryRouter initialEntries={[url || `/sndatarkar/membership/${slug}/checkout?billing=monthly`]}>
+      <Routes>
+        <Route path="/:u/membership/:t/checkout" element={<MembershipCheckout host={HOST} data={data(viewer)} tier={tier} tierSlug={slug} onReload={reload} />} />
+      </Routes>
+    </MemoryRouter>,
+  );
+  return { ...utils, reload };
+};
+
+const fillDetails = () => {
+  fireEvent.change(screen.getByLabelText('Your name'), { target: { value: 'Riya Sharma' } });
+  fireEvent.change(screen.getByLabelText('Mobile number'), { target: { value: '9876543210' } });
+};
+
+let rzp;
+beforeEach(() => {
+  vi.clearAllMocks();
+  auth.user = null;
+  auth.loginWithOtp.mockResolvedValue({ id: 'u1', name: 'Riya Sharma', phone: '+919876543210' });
+  sendOtp.mockResolvedValue({ data: { channels: { whatsapp: true } } });
+  createMembershipSubscription.mockResolvedValue({ data: { key: 'k', subscription_id: 'sub_1', cadence: 'monthly' } });
+  rzp = null;
+  window.Razorpay = vi.fn(function Rzp(o) { rzp = o; this.open = vi.fn(); });
+});
+
+describe('membership checkout', () => {
+  test('summary is the full price breakdown; the guest name lands on the pass', () => {
+    renderCheckout();
+    expect(screen.getByText('Step 1 of 2')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: /Show summary, total ₹499/ })); // the phone's price button
+    expect(screen.getByText('Premium, monthly')).toBeTruthy();
+    expect(screen.getByText('Platform Fee')).toBeTruthy();
+    expect(screen.getByText('Inclusive of all taxes')).toBeTruthy();
+    expect(screen.getByText('Your name here')).toBeTruthy();
+    fireEvent.change(screen.getByLabelText('Your name'), { target: { value: 'Riya Sharma' } });
+    expect(screen.getAllByText('Riya Sharma').length).toBeGreaterThan(0);
+  });
+
+  test('missing details: errors under the fields, focus moves to the first one', async () => {
+    renderCheckout();
+    fireEvent.click(screen.getByRole('button', { name: 'Send my code' }));
+    expect(await screen.findByText('Enter your name')).toBeTruthy();
+    expect(screen.getByText('Enter your mobile number')).toBeTruthy();
+    expect(document.activeElement.id).toBe('mb-name');
+    expect(sendOtp).not.toHaveBeenCalled();
+  });
+
+  test('paid guest: the code opens Razorpay by itself with the chosen cycle; closing it shows "Payment not finished"', async () => {
+    renderCheckout();
+    fireEvent.click(screen.getByRole('radio', { name: /Yearly/ }));
+    fillDetails();
+    fireEvent.click(screen.getByRole('button', { name: 'Send my code' }));
+    await waitFor(() => expect(sendOtp).toHaveBeenCalledWith({ phone: '9876543210', purpose: 'login' }));
+    fireEvent.change(await screen.findByLabelText('6-digit code'), { target: { value: '123456' } });
+    await waitFor(() => expect(createMembershipSubscription).toHaveBeenCalledWith('paid1', 'yearly'));
+    expect(auth.setMode).toHaveBeenCalledWith('traveling');
+    expect(window.Razorpay).toHaveBeenCalledWith(expect.objectContaining({ subscription_id: 'sub_1' }));
+    rzp.modal.ondismiss();
+    expect(await screen.findByText('Payment not finished')).toBeTruthy();
+  });
+
+  test('paid: after the payment the success screen stays, even when the reload shows the tier as held', async () => {
+    auth.user = { id: 'u1', name: 'Riya Sharma', phone: '+919876543210' };
+    let held = false;
+    const { rerender } = renderCheckout({ onReload: vi.fn(async () => { held = true; }) });
+    fireEvent.click(screen.getByRole('button', { name: /Swipe to pay/ }));
+    await waitFor(() => expect(rzp).toBeTruthy());
+    await rzp.handler({ razorpay_payment_id: 'pay_1' });
+    expect(syncMembershipSubscription).toHaveBeenCalledWith('sub_1');
+    expect(await screen.findByText('Setting up your membership')).toBeTruthy();
+    expect(held).toBe(true);
+    rerender(
+      <MemoryRouter initialEntries={['/sndatarkar/membership/premium/checkout']}>
+        <Routes>
+          <Route path="/:u/membership/:t/checkout" element={<MembershipCheckout host={HOST} data={data({ tier_id: 'paid1', status: 'active' })} tier={PREMIUM} tierSlug="premium" onReload={vi.fn()} />} />
+        </Routes>
+      </MemoryRouter>,
+    );
+    expect(await screen.findByText(/You.re in\./, {}, { timeout: 5000 })).toBeTruthy();
+    expect(screen.queryByText(/Cancel .* first/)).toBeNull();
+  }, 10000);
+
+  test('free guest: the code joins at once, no Razorpay', async () => {
+    renderCheckout({ tier: FREE, slug: 'friends' });
+    fireEvent.click(screen.getByRole('button', { name: /Show summary, total Free/ }));
+    expect(screen.queryByText('Platform Fee')).toBeNull();
+    fillDetails();
+    fireEvent.click(screen.getByRole('button', { name: 'Send my code' }));
+    fireEvent.change(await screen.findByLabelText('6-digit code'), { target: { value: '123456' } });
+    await waitFor(() => expect(joinMembership).toHaveBeenCalledWith('free1'));
+    expect(createMembershipSubscription).not.toHaveBeenCalled();
+    expect(window.Razorpay).not.toHaveBeenCalled();
+  });
+
+  test('a wrong code clears the slots and charges nothing', async () => {
+    auth.loginWithOtp.mockRejectedValueOnce({ response: { status: 400, data: { message: 'Invalid code' } } });
+    renderCheckout();
+    fillDetails();
+    fireEvent.click(screen.getByRole('button', { name: 'Send my code' }));
+    fireEvent.change(await screen.findByLabelText('6-digit code'), { target: { value: '123456' } });
+    await waitFor(() => expect(screen.getByLabelText('6-digit code').value).toBe(''));
+    expect(createMembershipSubscription).not.toHaveBeenCalled();
+  });
+
+  test('upgrade: the amount is shown before paying; a different server quote stops for a look', async () => {
+    auth.user = { id: 'u1', name: 'Riya Sharma' };
+    const end = new Date(Date.now() + 18 * 86400000 - 60000).toISOString();
+    createMembershipSubscription.mockResolvedValue({ data: { upgrade: true, key: 'k', razorpay_order_id: 'o1', amount: 114960, currency: 'INR', due_now_inr: 1149.6, credit_inr: 349.4, from_tier: { name: 'Premium' } } });
+    renderCheckout({ tier: FOUNDING, slug: 'founding', viewer: { tier_id: 'paid1', status: 'active', billing_cadence: 'monthly', current_period_end: end } });
+    expect(screen.getByText('Move up to Founding')).toBeTruthy();
+    expect(screen.queryByRole('radio', { name: /Yearly/ })).toBeNull(); // no cycle switch on an upgrade
+    expect(screen.getAllByText('₹1,199.60').length).toBeGreaterThan(0);
+    fireEvent.click(screen.getByRole('button', { name: /Swipe to pay/ }));
+    expect(await screen.findByText('Check the new total')).toBeTruthy();
+    expect(window.Razorpay).not.toHaveBeenCalled();
+  });
+
+  test('a cheaper tier than the one held sends them to cancel first', () => {
+    auth.user = { id: 'u1', name: 'Riya Sharma' };
+    renderCheckout({ viewer: { tier_id: 'paid2', status: 'active' } });
+    expect(screen.getByText('Move to Premium')).toBeTruthy();
+    expect(createMembershipSubscription).not.toHaveBeenCalled();
+  });
+});
