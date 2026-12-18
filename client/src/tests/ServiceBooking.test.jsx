@@ -29,6 +29,9 @@ vi.mock('react-hot-toast', () => {
   return { default: toast, toast, Toaster: () => null };
 });
 
+// Confetti draws on a canvas, which jsdom does not have.
+vi.mock('../utils/celebration', () => ({ fireCelebration: vi.fn() }));
+
 let mockUser = null; // guest by default
 vi.mock('../context/AuthContext', () => ({
   useAuth: () => ({ user: mockUser }),
