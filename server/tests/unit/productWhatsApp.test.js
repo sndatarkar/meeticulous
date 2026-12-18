@@ -80,6 +80,13 @@ describe('notifyProductWhatsApp', () => {
     expect(host.data.phone).toBe('+919800000000');
     expect(host.data.templateParams).toEqual(['Shubham', 'Riya Sharma', 'The Playbook', '₹499', expect.stringMatching(/\/dashboard\/products$/)]);
     expect(host.data.recipientUserId).toBe('h1');
+    expect(host.data.emailData).toMatchObject({ headline: 'A new sale', action: 'bought', price_note: ' (₹499)', list_noun: 'sale' });
+  });
+
+  test('a new free download is worded as a download, not a sale', async () => {
+    await notifyProductWhatsApp({ product, buyer: { name: 'Riya' }, downloadToken: 'tok', isFree: true });
+    const [host] = NotificationEngine.send.mock.calls.map((c) => c[0]);
+    expect(host.data.emailData).toMatchObject({ headline: 'A new download', action: 'downloaded', price_note: ' for free', list_noun: 'download', amount: 'free' });
   });
 
   test('a re-sent free link skips the host alert; no phone skips the buyer WhatsApp', async () => {
