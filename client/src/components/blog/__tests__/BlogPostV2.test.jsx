@@ -75,12 +75,16 @@ describe('contents list', () => {
   });
 
   it('shows the section being read in full and every other row on one line', async () => {
+    // jsdom puts every heading at top 0 (above the reading line), so which row is "being read"
+    // raced the headings' first paint. Put them below the line: the first row is the one read.
+    const box = vi.spyOn(Element.prototype, 'getBoundingClientRect').mockReturnValue({ top: 2000, bottom: 2040, left: 0, right: 0, width: 0, height: 40, x: 0, y: 2000 });
     await open();
     const links = within(screen.getByRole('navigation', { name: 'On this page' })).getAllByRole('link');
     const cut = links.map((a) => a.querySelector('.bp-toc__text').classList.contains('is-cut'));
     expect(cut).toEqual([false, true, true]);
     expect(links[0]).not.toHaveAttribute('title');
     expect(links[1]).toHaveAttribute('title', 'Pick a niche');
+    box.mockRestore();
   });
 });
 

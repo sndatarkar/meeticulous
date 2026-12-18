@@ -260,8 +260,9 @@ const PUBLIC_COLS = `compare_price, ${V247_PUBLIC_COLS}`;
 const getCoursePublic = async (req, res) => {
   try {
     const { username, slug } = req.params;
+    // plan + plan_expires_at only decide show_branding; they never leave the server.
     const { data: host } = await supabaseAdmin
-      .from('profiles').select('id').eq('username', username).single();
+      .from('profiles').select('id, plan, plan_expires_at').eq('username', username).single();
     if (!host) return res.status(404).json({ message: 'Course not found' });
 
     // slug → id → legacy slug (v3.229); the payload's slug is the canonical one.
@@ -287,6 +288,8 @@ const getCoursePublic = async (req, res) => {
       });
     res.json({
       ...data, delivery_mode: data.delivery_mode === 'online' ? 'online' : 'watch', course_lessons: lessons, lesson_count: lessons.length,
+      // The checkout's "Powered by Meeticulous" pill, as on the host page: Pro hides it.
+      ...(data.profiles && { profiles: { ...data.profiles, show_branding: planService.showsBranding(host) } }),
       compare_price: sanitizeCompare(data.compare_price, price),
       platform_fee: 0, platform_fee_gst: 0, gst_rate: cfg.gstRate,
       total: round2(price),
@@ -617,7 +620,7 @@ const materializeCoursePurchase = async ({ course, notes, orderId, paymentId }) 
     }, 'commission_course');
   } catch (e) { securityLog('course_commission_invoice_failed', { purchase_id: purchase.id, reason: e.message }); }
   runInBackground('course:enrolled-email', () => sendCourseEnrolled({
-    courseId: course.id, email: notes.buyer_email, name: notes.buyer_name, buyerId: notes.buyer_id,
+    courseId: course.id, email: notes.buyer_email, phone: notes.buyer_phone, name: notes.buyer_name, buyerId: notes.buyer_id,
     amountInr: courseOrderTotals(notes).expectedPaise / 100, // what the buyer was charged
   }));
   return { reused: false, purchase };
@@ -799,7 +802,7 @@ const enrollFreeCourse = async (req, res) => {
     }
     await supabaseAdmin.rpc('increment_course_purchase_count', { row_id: course_id });
     runInBackground('course:enrolled-email', () => sendCourseEnrolled({
-      courseId: course_id, email: row.buyer_email, name: row.buyer_name, buyerId: req.user.id,
+      courseId: course_id, email: row.buyer_email, phone: row.buyer_phone, name: row.buyer_name, buyerId: req.user.id,
     }));
     auditLog('COURSE_ENROLLED_FREE', req.user.id, { course_id, coupon_id: coupon?.id || null });
     res.json({ course_id });
