@@ -1437,37 +1437,45 @@ const ServiceBooking = ({ prefill = null, onConfirmed = null, onHostLoaded = nul
     const icon = { size: 20, strokeWidth: 2, "aria-hidden": true };
     screen = (
       <>
-        <span className="ck-tick" aria-hidden="true"><Check size={28} strokeWidth={3} /></span>
-        <h2 className="ck-done">You&rsquo;re booked.</h2>
+        <div className="ck-donehead">
+          <span className="ck-tick" aria-hidden="true"><Check size={22} strokeWidth={3} /></span>
+          <h2 className="ck-done">You&rsquo;re booked.</h2>
+        </div>
         <p className="ck-see">See you soon{name.trim() ? `, ${firstNameOf(name)}` : ""}.</p>
         <div className="ck-ticket">
-          <span className="ck-dot">Booked</span>
-          <b>{dayText}, {formatTime(selectedTime)}</b>
-          <span>{service.title} with {host.name}, {service.duration} min</span>
+          <div className="ck-ticket__top">
+            <span className="ck-dot">Booked</span>
+            <span>{service.duration} min · {confirmation.meeting_link ? "Online" : isOffline ? "In person" : "Online"}</span>
+          </div>
+          <div className="ck-ticket__when">
+            <div><small>Date</small><b>{dayText}</b></div>
+            <div><small>Time</small><b>{formatTime(selectedTime)}</b><span>to {formatTime(getEndTime(selectedTime))}, {zoneName}</span></div>
+          </div>
+          <p className="ck-ticket__what">{service.title} with {host.name}</p>
         </div>
-        <div>
+        <div className="ck-boxes">
           {confirmation.meeting_link ? (
-            <div className="ck-item">
+            <div className="ck-box">
               <Video {...icon} />
-              <div><b>Meeting link</b><span>{confirmation.meeting_link.replace(/^https?:\/\//, "")}</span></div>
-              <a className="ck-link" href={confirmation.meeting_link} target="_blank" rel="noreferrer">Join</a>
+              <b>Meeting link</b>
+              <span>{confirmation.meeting_link.replace(/^https?:\/\//, "")}</span>
+              <a className="ck-link ck-link--plain" href={confirmation.meeting_link} target="_blank" rel="noreferrer">Join</a>
             </div>
           ) : isOffline ? (
-            <div className="ck-item">
+            <div className="ck-box">
               <MapPin {...icon} />
-              <div><b>Where</b><span>{venueText}</span></div>
-              {mapLink && <a className="ck-link" href={mapLink} target="_blank" rel="noreferrer">Directions</a>}
+              <b>Where</b>
+              <span>{venueText}</span>
+              {mapLink && <a className="ck-link ck-link--plain" href={mapLink} target="_blank" rel="noreferrer">Directions</a>}
             </div>
           ) : null}
-          <div className="ck-item">
+          <div className="ck-box">
             <ReceiptText {...icon} />
-            <div>
-              <b>Booking {receiptData.receiptId}</b>
-              {isPaidBooking && <span>{rupees(confirmation.customer_total)} paid with Razorpay</span>}
-            </div>
+            <b>Booking number</b>
+            <span>{receiptData.receiptId}{isPaidBooking ? ` · ${rupees(confirmation.customer_total)} paid` : ""}</span>
             {invoiceRef
-              ? <a className="ck-link" href={invoiceUrl(invoiceRef.id, invoiceRef.token)} target="_blank" rel="noreferrer">Invoice</a>
-              : isPaidBooking && <button type="button" className="ck-link" onClick={() => downloadReceipt(receiptData)}>Receipt</button>}
+              ? <a className="ck-link ck-link--plain" href={invoiceUrl(invoiceRef.id, invoiceRef.token)} target="_blank" rel="noreferrer">Invoice</a>
+              : isPaidBooking && <button type="button" className="ck-link ck-link--plain" onClick={() => downloadReceipt(receiptData)}>Receipt</button>}
           </div>
         </div>
         <ul className="ck-after">
