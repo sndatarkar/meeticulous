@@ -171,6 +171,7 @@ const PRERENDER_ROUTES = [
   '/inaugurators',
   '/press',
   '/stats',
+  '/newsletter',
   '/wall-of-love',
   '/careers',
   // KEEP IN SYNC with careersContent.js `jobs` slugs (it imports lucide-react,
