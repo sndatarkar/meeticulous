@@ -26,6 +26,8 @@ import { downloadReceipt } from "../utils/receipt";
 import { fireCelebration } from "../utils/celebration";
 import loadRazorpay from "../utils/loadRazorpay";
 import { SlotPulse } from "../components/loaders/MeeticulousLoader";
+import ServerRoomMascot, { MASCOT_META } from "../components/loaders/ServerRoomMascot";
+import SwipeToPay from "../components/checkout/SwipeToPay";
 import CheckoutFrame, { CheckoutButton, useCheckoutWide } from "../components/checkout/CheckoutFrame";
 import CheckoutSheet from "../components/checkout/CheckoutSheet";
 import { cancellationSegments } from "../lib/cancellationPolicy";
@@ -99,34 +101,31 @@ const wallClockToUTC = (year, month, day, hour, minute, tz) => {
   return new Date(fakeUTC.getTime() + offsetMs).toISOString();
 };
 
-// Labour-illusion: a short "wrapping up" screen between the action (pay / verify)
-// and the confirmed view. Operational transparency — makes the result feel
-// earned and reassures the guest that real work is happening.
-const FINALIZE_STEPS_PAID = [
-  "Confirming your payment",
-  "Securing your spot",
-  "Sending your confirmation",
-  "Adding it to your calendar",
-];
-const FINALIZE_STEPS_FREE = [
-  "Securing your spot",
-  "Sending your confirmation",
-  "Adding it to your calendar",
+// Labour-illusion: a short screen between paying and the booked view. Each job is a slot
+// owned by one of the four mascots (BRAND_RULES: Rupy = money, Pal = bookings, Ankur =
+// growth/sending, Tara = calendar and insights). A slot is empty while it waits, open
+// (blush) while its mascot works, and booked (host colour + pink dot) when done. It
+// doubles as cover for the payment check running underneath.
+const FINALIZE_JOBS = [
+  { agent: "rupy", doing: "Rupy is checking your payment", done: "Payment received", paidOnly: true },
+  { agent: "pal", doing: "Pal is holding your slot", done: "Your slot is held" },
+  { agent: "ankur", doing: "Ankur is sending your confirmation", done: "Confirmation sent" },
+  { agent: "tara", doing: "Tara is adding it to your calendar", done: "Calendar invite ready" },
 ];
 
 const FinalizingScreen = ({ isPaid, task, onDone }) => {
-  const steps = isPaid ? FINALIZE_STEPS_PAID : FINALIZE_STEPS_FREE;
+  const jobs = FINALIZE_JOBS.filter((j) => isPaid || !j.paidOnly);
   const [active, setActive] = useState(0);
   useEffect(() => {
     let cancelled = false;
-    const STEP_MS = 620;
-    const timers = steps.map((_, i) =>
+    const STEP_MS = 700;
+    const timers = jobs.map((_, i) =>
       setTimeout(() => { if (!cancelled) setActive(i + 1); }, (i + 1) * STEP_MS),
     );
     // The animation doubles as cover for the background work (e.g. payment
     // verify). Reveal only once BOTH the min animation time and the task settle.
     const minDelay = new Promise((res) => {
-      timers.push(setTimeout(res, steps.length * STEP_MS + 300));
+      timers.push(setTimeout(res, jobs.length * STEP_MS + 300));
     });
     const work = task || Promise.resolve({ ok: true });
     Promise.all([work, minDelay]).then(([result]) => {
@@ -135,18 +134,27 @@ const FinalizingScreen = ({ isPaid, task, onDone }) => {
     return () => { cancelled = true; timers.forEach(clearTimeout); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+  const now = jobs[Math.min(active, jobs.length - 1)];
   return (
-    <div className="ck-mid" role="status">
-      <img className="ck-pal" src="/about/mascot-pal.png" alt="" width="84" height="84" />
-      <h2>Pal is confirming your slot</h2>
-      <ul className="ck-steps">
-        {steps.map((label, i) => (
-          <li key={label} className={i < active ? "is-done" : undefined}>
-            <i><Check size={14} strokeWidth={3} aria-hidden="true" /></i>
-            {label}
-          </li>
-        ))}
-      </ul>
+    <div className="ck-crew" role="status" aria-live="polite">
+      <h2>Locking in your booking</h2>
+      <p className="ck-sub">{active < jobs.length ? `${now.doing}…` : "All done. Opening your booking…"}</p>
+      <ol className="ck-crew__slots">
+        {jobs.map((j, i) => {
+          const state = i < active ? "done" : i === active ? "work" : "wait";
+          return (
+            <li key={j.agent} className={`ck-crew__slot is-${state}`}>
+              <ServerRoomMascot agent={j.agent} size={56} expression={state === "done" ? "excited" : "happy"} withShadow={false} />
+              <span className="ck-crew__text">
+                <b>{MASCOT_META[j.agent].name}</b>
+                <span>{state === "done" ? j.done : state === "work" ? "Working on it" : "Up next"}</span>
+              </span>
+              {state === "work" && <i className="ck-crew__bar" aria-hidden="true" />}
+            </li>
+          );
+        })}
+      </ol>
+      <p className="ck-crew__count">{Math.min(active, jobs.length)} of {jobs.length} done</p>
     </div>
   );
 };
@@ -1189,14 +1197,14 @@ const ServiceBooking = ({ prefill = null, onConfirmed = null, onHostLoaded = nul
           <>
             <div><span>{service.title}</span><span>{rupees(service.price)}</span></div>
             {bookingFee > 0 && (
-              <div>
-                <span>Platform Fee{feeGst > 0 && <small>{rupees(Math.round((bookingFee - feeGst) * 100) / 100)} + {rupees(feeGst)} GST</small>}</span>
-                <span>{rupees(bookingFee)}</span>
-              </div>
+              <>
+                <div><span>Platform Fee</span><span>{rupees(Math.round((bookingFee - feeGst) * 100) / 100)}</span></div>
+                {feeGst > 0 && <div><span>GST on Platform Fee ({Math.round(fees.gstRate * 100)}%)</span><span>{rupees(feeGst)}</span></div>}
+              </>
             )}
             {appliedCoupon && (
               <div className="ck-good">
-                <span>Coupon {appliedCoupon.code}</span>
+                <span>Discount ({appliedCoupon.code})</span>
                 <span>−{rupees(Math.round(couponDiscount * 100) / 100)}</span>
               </div>
             )}
@@ -1243,7 +1251,9 @@ const ServiceBooking = ({ prefill = null, onConfirmed = null, onHostLoaded = nul
   ) : <p className="ck-note">Free to cancel. We&rsquo;ll never spam you.</p>;
 
   // ── What each step shows, and its one main button ──
-  let screen, action, note = null, dockInfo = null;
+  let screen, action, note = null, dockInfo = null, dockAction;
+  // Phone only: paying takes a swipe (SwipeToPay); desktop and the widget keep the button.
+  const swipe = (label, onConfirm, busy) => (!wide && !embedded ? <SwipeToPay label={label} onConfirm={onConfirm} busy={busy} /> : null);
   // "Step 2 of 3": the code step is skipped for a signed-in guest; paying is part of the last step.
   const FLOW = ["time", "details", ...(user ? [] : ["otp"])];
   const stepNo = step === "payment" ? FLOW.length : FLOW.indexOf(step) + 1;
@@ -1368,6 +1378,7 @@ const ServiceBooking = ({ prefill = null, onConfirmed = null, onHostLoaded = nul
         {otpSending || verifying ? "Please wait…" : !user ? "Send my code" : payLabel ? `Continue to pay ${totalText}` : "Confirm booking"}
       </CheckoutButton>
     );
+    if (user && payLabel) dockAction = swipe(`Pay ${totalText}`, handleSendOtp, otpSending || verifying);
     note = <>{!user ? <p className="ck-next">Next: a <b>6-digit code</b> to your {otpViaWhatsApp ? "WhatsApp" : "email"}</p> : secure}{policyNote}</>;
   } else if (step === "otp") {
     screen = (
@@ -1416,6 +1427,7 @@ const ServiceBooking = ({ prefill = null, onConfirmed = null, onHostLoaded = nul
     action = gone
       ? <CheckoutButton onClick={pickAnotherTime}>Pick another time</CheckoutButton>
       : <CheckoutButton busy={paymentLoading} onClick={() => handlePayment()}>{paymentLoading ? "Opening payment…" : `Pay ${totalText}`}</CheckoutButton>;
+    if (!gone) dockAction = swipe(`Pay ${totalText}`, () => handlePayment(), paymentLoading);
     note = gone ? null : <>{secure}{policyNote}</>;
   } else if (step === "confirmed" && confirmation) {
     const scheduledISO = wallClockToUTC(
@@ -1481,7 +1493,7 @@ const ServiceBooking = ({ prefill = null, onConfirmed = null, onHostLoaded = nul
               <Video {...icon} />
               <b>Meeting link</b>
               <span>{confirmation.meeting_link.replace(/^https?:\/\//, "")}</span>
-              <a className="ck-link ck-link--plain" href={confirmation.meeting_link} target="_blank" rel="noreferrer">Join</a>
+              <a className="ck-link ck-link--plain" href={confirmation.meeting_link} target="_blank" rel="noreferrer">Join It</a>
             </div>
           ) : isOffline ? (
             <div className="ck-box">
@@ -1532,7 +1544,7 @@ const ServiceBooking = ({ prefill = null, onConfirmed = null, onHostLoaded = nul
       <CheckoutFrame byline="Services by" host={host} back={back} embedded={embedded}
         progress={(STEPS.indexOf(step) + 1) / STEPS.length} total={totalText}
         stepKey={finalizing ? "finalizing" : payError ? "pay-error" : step}
-        summary={summary} action={action} note={note} sheetNote={policyNote} dockInfo={dockInfo}>
+        summary={summary} action={action} dockAction={dockAction} note={note} sheetNote={policyNote} dockInfo={dockInfo}>
         {screen}
       </CheckoutFrame>
       <CheckoutSheet open={monthOpen} onClose={() => setMonthOpen(false)} title="Pick a day">{calendar}</CheckoutSheet>
