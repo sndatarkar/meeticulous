@@ -4,6 +4,7 @@
 // ponytail: naive in-Node groupBy; ceiling ~5k bookings/host. Add an aggregation
 // RPC (Phase 8) only if a host crosses that.
 
+const crypto = require('crypto');
 const { supabaseAdmin } = require('../config/supabase');
 const { customerKey, displayFromKey } = require('../utils/customerKey');
 
@@ -83,20 +84,56 @@ const shape = (c, crmRow) => ({
 const maskPhone = (p) => (p ? `•••••• ${String(p).replace(/\D/g, '').slice(-4)}` : p);
 const withMaskedPhone = (c) => ({ ...c, phone: maskPhone(c.phone) });
 
-// List a host's clients. Options: { q, page, pageSize, sort:'ltv'|'recent', filter:'lapsed', maxClients, maskPhones }
-// maxClients: -1 = unlimited (paid plans + admin callers). A positive N caps the
-// result to the N most-recent clients — the free Starter plan's "your 10 most recent
-// clients". This is a MONETIZATION gate on the host's OWN customers, not a privacy
-// boundary, so a soft view cap is correct.
-const listClients = async (hostId, { q = '', page = 1, pageSize = 50, sort = 'recent', filter = null, maxClients = -1, maskPhones = false } = {}) => {
-  const nowMs = Date.now();
+// Opaque, host-scoped stand-in for a customer_key on masked (Starter) rows: the
+// real key is 'p:<full phone>', so sending it would undo the phone mask. Stable per
+// (host, key) so the client can hand it back to /customers/resolve.
+// SUPABASE_JWT_SECRET is only "recommended" in validateEnv; the service-role key is
+// critical, so it is the fallback (same chain as utils/notifChannel.js).
+const KEY_SECRET = () =>
+  process.env.SUPABASE_JWT_SECRET || process.env.SUPABASE_SERVICE_ROLE_KEY || 'crm-public-key-dev';
+const publicKey = (hostId, key) =>
+  'h:' + crypto.createHmac('sha256', KEY_SECRET()).update(`${hostId}|${key}`).digest('base64url').slice(0, 22);
+
+// A host's paid clients (aggregates), most-recent first, capped to maxClients
+// (-1 = everyone). This ORDER + CAP is the Starter gate: every CRM read routes
+// through it before any search, filter or lookup, so client N+1 is unreachable.
+const rankedClients = async (hostId, maxClients = -1) => {
   const { data: bookings, error } = await supabaseAdmin
     .from('bookings').select(BOOKING_COLS).eq('host_id', hostId);
   if (error) throw error;
-
-  const byKey = aggregate(bookings || [], nowMs);
   // Only clients with at least one PAID booking are "real" CRM clients.
-  let clients = [...byKey.values()].filter((c) => c.bookings_count > 0);
+  const all = [...aggregate(bookings || [], Date.now()).values()]
+    .filter((c) => c.bookings_count > 0)
+    .sort((a, b) => new Date(b.last_booking_at || 0) - new Date(a.last_booking_at || 0));
+  const hiddenCount = maxClients >= 0 ? Math.max(0, all.length - maxClients) : 0;
+  return { clients: maxClients >= 0 ? all.slice(0, maxClients) : all, hiddenCount };
+};
+
+// True when the client is inside the host's plan cap (always true when uncapped).
+const isWithinCap = async (hostId, key, maxClients) => {
+  if (maxClients == null || maxClients < 0) return true;
+  const { clients } = await rankedClients(hostId, maxClients);
+  return clients.some((c) => c.customer_key === key);
+};
+
+// Resolve an 'h:' key back to the real customer_key among the host's capped clients.
+const keyFromPublic = async (hostId, pub, maxClients) => {
+  const { clients } = await rankedClients(hostId, maxClients);
+  const hit = clients.find((c) => publicKey(hostId, c.customer_key) === pub);
+  return hit ? hit.customer_key : null;
+};
+
+// List a host's clients. Options: { q, page, pageSize, sort:'ltv'|'recent', filter:'lapsed', maxClients, maskPhones }
+// maxClients: -1 = unlimited (paid plans + admin callers). A positive N caps the
+// result to the N most-recent clients — the Starter plan's "your N most recent
+// clients", N = the live limits.crm value. The cap is applied FIRST, then the
+// phone mask (phone + customer_key), then search / filter, so neither search nor
+// the lapsed filter can reach client N+1 and a masked row never carries the number.
+const listClients = async (hostId, { q = '', page = 1, pageSize = 50, sort = 'recent', filter = null, maxClients = -1, maskPhones = false } = {}) => {
+  const nowMs = Date.now();
+  // hidden_count lets the list say "you have 23 — see all on Pro" instead of
+  // silently hiding clients (docs/host-lifecycle-nurture.md stage 11).
+  const { clients, hiddenCount } = await rankedClients(hostId, maxClients);
 
   // Attach persisted crm_customers rows (host-scoped) so known clients carry their handle.
   const keys = clients.map((c) => c.customer_key);
@@ -108,7 +145,10 @@ const listClients = async (hostId, { q = '', page = 1, pageSize = 50, sort = 're
   }
 
   let shaped = clients.map((c) => shape(c, crmByKey.get(c.customer_key)));
+  if (maskPhones) shaped = shaped.map((c) => ({ ...withMaskedPhone(c), customer_key: publicKey(hostId, c.customer_key) }));
 
+  // Search runs on what the host can see: on Starter that is the masked phone, so
+  // the last 4 digits still find a client but the full number does not.
   if (q) {
     const needle = q.toLowerCase();
     shaped = shaped.filter((c) =>
@@ -121,25 +161,12 @@ const listClients = async (hostId, { q = '', page = 1, pageSize = 50, sort = 're
       c.last_booking_at && new Date(c.last_booking_at).getTime() < cutoff);
   }
 
-  // Recency order first — it defines WHICH clients the free cap keeps ("most recent N").
-  shaped.sort((a, b) => new Date(b.last_booking_at || 0) - new Date(a.last_booking_at || 0));
-
-  // Free-plan cap: keep only the N most-recent clients. ponytail: caps the surfaced
-  // list AND the CSV export (both route through here); getClient is not independently
-  // capped, but the hidden clients' ids are never returned here, so a free host has no
-  // way to address client N+1 — a monetization gate, not a data-protection boundary.
-  // hidden_count lets the list say "you have 23 — see all on Pro" instead of
-  // silently hiding clients (docs/host-lifecycle-nurture.md stage 11).
-  const hiddenCount = maxClients >= 0 ? Math.max(0, shaped.length - maxClients) : 0;
-  if (maxClients >= 0) shaped = shaped.slice(0, maxClients);
-
   // Display sort — LTV re-orders the (capped) set; recency is already applied above.
   if (sort === 'ltv') shaped.sort((a, b) => b.total_spent - a.total_spent);
 
   const total = shaped.length;
   const start = (page - 1) * pageSize;
-  const pageRows = shaped.slice(start, start + pageSize);
-  return { clients: maskPhones ? pageRows.map(withMaskedPhone) : pageRows, total, page, pageSize, hidden_count: hiddenCount };
+  return { clients: shaped.slice(start, start + pageSize), total, page, pageSize, hidden_count: hiddenCount };
 };
 
 // Idempotent: resolve or create the crm_customers row for (host, key). Used before
@@ -200,9 +227,13 @@ const getClient = async (hostId, customerId, { maskPhones = false } = {}) => {
     reviews = rv || [];
   }
   if (maskPhones) {
-    return { customer: withMaskedPhone(customer), history: history.map((b) => ({ ...b, guest_phone: maskPhone(b.guest_phone) })), reviews };
+    const masked = { ...withMaskedPhone(customer), customer_key: publicKey(hostId, customer.customer_key) };
+    return { customer: masked, history: history.map((b) => ({ ...b, guest_phone: maskPhone(b.guest_phone) })), reviews };
   }
   return { customer, history, reviews };
 };
 
-module.exports = { listClients, getClient, resolveClientHandle, ensureCustomer, aggregate, LAPSE_DAYS };
+module.exports = {
+  listClients, getClient, resolveClientHandle, ensureCustomer, aggregate, LAPSE_DAYS,
+  publicKey, isWithinCap, keyFromPublic,
+};
