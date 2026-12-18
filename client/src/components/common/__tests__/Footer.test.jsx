@@ -87,6 +87,21 @@ describe('<Footer>', () => {
     expect(spy).toHaveBeenCalledTimes(1);
   });
 
+  test('phone accordion opens one column at a time', () => {
+    renderFooter();
+    const head = (name) => screen.getByRole('navigation', { name }).querySelector('button');
+    const list = (name) => screen.getByRole('navigation', { name }).querySelector('ul');
+    fireEvent.click(head('Product'));
+    expect(head('Product').getAttribute('aria-expanded')).toBe('true');
+    expect(list('Product').className).toMatch(/(^| )block( |$)/);
+    fireEvent.click(head('Explore'));
+    expect(head('Explore').getAttribute('aria-expanded')).toBe('true');
+    expect(head('Product').getAttribute('aria-expanded')).toBe('false');
+    expect(list('Product').className).toMatch(/(^| )hidden( |$)/);
+    fireEvent.click(head('Explore'));
+    expect(head('Explore').getAttribute('aria-expanded')).toBe('false');
+  });
+
   test('copyright year is the current year', () => {
     renderFooter();
     expect(screen.getByText(new RegExp(`© ${new Date().getFullYear()} Meeticulous`))).toBeTruthy();

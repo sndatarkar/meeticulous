@@ -177,7 +177,7 @@ const Socials = ({ only }) => (
 export default function Footer({ variant = 'full', showSignupCta = true }) {
   const year = new Date().getFullYear();
   const minimal = variant === 'minimal';
-  const [open, setOpen] = useState({}); // mobile accordion state per column
+  const [open, setOpen] = useState(null); // phone accordion: one open column at a time
 
   return (
     <footer className={`relative overflow-hidden bg-maroon-dark px-5 pt-7 text-white sm:px-8 sm:pt-9 lg:pt-10 ${minimal ? 'pb-4' : 'pb-0'}`}>
@@ -229,20 +229,20 @@ export default function Footer({ variant = 'full', showSignupCta = true }) {
             </div>
 
             {COLUMNS.map((col) => {
-              const isOpen = !!open[col.title];
+              const isOpen = open === col.title;
               return (
-                <nav key={col.title} aria-label={col.title} className="border-t border-white/10 py-3 sm:border-0 sm:py-0">
+                <nav key={col.title} aria-label={col.title} className="border-t border-white/10 sm:border-0">
                   {/* Small pink overline on tablet + desktop; a tap-to-open row on phones */}
                   <button
                     type="button"
-                    onClick={() => setOpen((o) => ({ ...o, [col.title]: !o[col.title] }))}
+                    onClick={() => setOpen((o) => (o === col.title ? null : col.title))}
                     aria-expanded={isOpen}
-                    className="flex w-full items-center justify-between text-left text-xs font-semibold uppercase tracking-[0.08em] text-pink sm:pointer-events-none sm:cursor-default"
+                    className="flex min-h-[44px] w-full items-center justify-between text-left text-xs font-semibold uppercase tracking-[0.08em] text-pink sm:pointer-events-none sm:cursor-default"
                   >
                     {col.title}
                     <ChevronDown size={16} className={`transition-transform sm:hidden ${isOpen ? 'rotate-180' : ''}`} />
                   </button>
-                  <ul className={`mt-3 space-y-2 sm:mt-4 ${isOpen ? 'block' : 'hidden'} sm:block`}>
+                  <ul className={`space-y-2 pb-3 sm:mt-4 sm:pb-0 ${isOpen ? 'block' : 'hidden'} sm:block`}>
                     {col.links.map((l) => (
                       <li key={l.t}>
                         {l.href ? (
