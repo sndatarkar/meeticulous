@@ -19,6 +19,8 @@ test('a plan limit shows the server message and a See Pro link', () => {
   shown();
   expect(screen.getByText(/Starter allows 3 products\./)).toBeTruthy();
   expect(screen.getByRole('link', { name: 'See Pro' }).getAttribute('href')).toBe('/dashboard/upgrade?src=limit');
+  // The toast is ink; maroon on ink is ~2:1. A light token keeps the link readable.
+  expect(screen.getByRole('link', { name: 'See Pro' }).className).not.toMatch(/text-maroon/);
 });
 
 test('an AI-writes limit (429, upgrade_required) links to Pro too', () => {

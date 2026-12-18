@@ -30,11 +30,12 @@ export function errorMessage(err, fallback) {
 // A plan limit (the server sets upgrade_required: planMiddleware, hostController, the AI
 // writes quota) is the moment to offer Pro: the toast carries a "See Pro" link. Only
 // that flag decides it, so a 403 on someone else's resource stays a plain error.
-// (.js file, so createElement rather than JSX. The Toaster sits inside the router.)
+// (.js file, so createElement rather than JSX. The Toaster sits inside the router.
+// The toast is ink (--bg-inverse): the link is blush, since maroon on ink is ~2:1.)
 export function toastError(err, fallback, opts) {
   const msg = errorMessage(err, fallback);
   if (err?.response?.data?.upgrade_required !== true) return toast.error(msg, opts);
   return toast.error((t) => h('span', null, msg, ' ',
-    h(Link, { to: '/dashboard/upgrade?src=limit', onClick: () => toast.dismiss(t.id), className: 'font-semibold text-maroon underline' }, 'See Pro')),
+    h(Link, { to: '/dashboard/upgrade?src=limit', onClick: () => toast.dismiss(t.id), className: 'font-semibold text-blush underline' }, 'See Pro')),
   { duration: 6000, ...opts });
 }

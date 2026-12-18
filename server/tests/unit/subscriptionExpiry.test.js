@@ -81,7 +81,7 @@ test('gifted host → no "renew" nudge (the gift sends its own ending notice)', 
 // Audit F13: an auto-renewing mandate renews itself; "your plan ends" is only for
 // hosts whose plan will NOT renew (cancelled, halted, pending, or no mandate).
 test('active mandate 7 days out → no send', async () => {
-  wire({ profiles: [host({ plan: 'premium', subscription_status: 'active' })] });
+  wire({ profiles: [host({ plan: 'premium', subscription_status: 'active', razorpay_subscription_id: 'sub_1' })] });
   const r = await processSubscriptionExpiry();
   expect(r).toEqual({ sent: 0 });
   expect(NotificationEngine.send).not.toHaveBeenCalled();
@@ -107,4 +107,11 @@ test('the template says the plan ends and names what Starter changes, from varia
   expect(all).toContain('{{commission_pct}}% commission');
   expect(all).toContain('{{crm_limit}} most recent clients');
   expect(all).not.toMatch(/renews on/i);
+});
+
+// Legacy one-time annual payers were backfilled 'active' with NO mandate: nothing will
+// renew them, so they still need the warning.
+test('active status without a mandate still gets the warning', async () => {
+  wire({ profiles: [host({ plan: 'premium', subscription_status: 'active', razorpay_subscription_id: null })] });
+  expect(await processSubscriptionExpiry()).toEqual({ sent: 1 });
 });
