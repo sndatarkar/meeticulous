@@ -1249,7 +1249,7 @@ const ServiceBooking = ({ prefill = null, onConfirmed = null, onHostLoaded = nul
   const stepNo = step === "payment" ? FLOW.length : FLOW.indexOf(step) + 1;
   const count = stepNo > 0 && <p className="ck-count">Step {stepNo} of {FLOW.length}</p>;
   // One line under the main button: what happens when it is pressed.
-  const secure = payLabelSafe() && <p className="ck-next"><Lock size={13} strokeWidth={2.2} aria-hidden="true" /> Secure payment by <b>Razorpay</b> · UPI, cards, net banking</p>;
+  const secure = payLabelSafe() && <p className="ck-next"><Lock size={13} strokeWidth={2.2} aria-hidden="true" /> Secure payment via <b>Razorpay</b></p>;
   const payLabel = isPaid && total > 0;
   function payLabelSafe() { return isPaid && total > 0; }
 
