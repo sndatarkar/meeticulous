@@ -132,15 +132,18 @@ export default function PlanCheckout({ mode = 'dashboard' }) {
 
   // After Razorpay's success callback: sync, then trust only the server's profile. A
   // webhook can lag, and a failed read is not a success: no advance, no navigation.
+  // `plan` in both payloads is the EFFECTIVE plan (an expired Pro reads free), so
+  // "done" only shows once the server really enforces Pro; billing_plan is the raw row.
   const confirmPro = async () => {
     try {
       const { data } = await syncSubscription();
-      if (data?.profile) updateUser?.({ plan: data.profile.plan, plan_expires_at: data.profile.plan_expires_at, billing_cadence: data.profile.billing_cadence, subscription_status: data.profile.subscription_status });
+      if (data?.profile) updateUser?.({ plan: data.profile.plan, billing_plan: data.profile.billing_plan, plan_expires_at: data.profile.plan_expires_at, billing_cadence: data.profile.billing_cadence, subscription_status: data.profile.subscription_status });
     } catch { /* the webhook will finalize */ }
     let fresh;
     try { ({ data: fresh } = await getMe()); } catch { return false; }
     if (!fresh || isFreePlan(fresh.plan)) return false;
     if (onboarding) await advanceToLive();
+    updateUser?.(fresh);
     setMe(fresh);
     return true;
   };

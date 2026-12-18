@@ -1,6 +1,7 @@
 import { useState, useEffect, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import toast from 'react-hot-toast';
+import { toastError } from '../../utils/toastError';
 import { Check, Lock } from 'lucide-react';
 import { getCategories, hostGetCategories, hostUpdateCategories } from '../../services/api';
 import { getCategoryRules, groupCategories } from '../../utils/categoryUtils';
@@ -71,7 +72,7 @@ const CategoriesSection = ({ onSaved }) => {
       }
       onSaved?.(data);
     } catch (err) {
-      toast.error(err.response?.data?.message || 'Could not save categories');
+      toastError(err, 'Could not save categories'); // a plan limit links to Pro
     } finally {
       setSaving(false);
     }

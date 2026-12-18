@@ -556,7 +556,10 @@ const updateProfile = async (req, res) => {
       await cleanupReplacedImage(existingProfile?.cover_image, updates.cover_image);
     }
 
-    res.json(result.data);
+    // The client merges this row into the session user: send the EFFECTIVE plan, as
+    // serializeProfile does, or saving the page would put an expired Pro back on Pro
+    // screens (audit F6). billing_plan keeps the raw value for the billing screens.
+    res.json({ ...result.data, plan: planService.resolveVendorPlan(result.data), billing_plan: result.data.plan || 'free' });
   } catch (error) {
     safeError(res, error);
   }

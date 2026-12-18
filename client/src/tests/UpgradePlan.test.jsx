@@ -132,6 +132,67 @@ describe('UpgradePlanV2 — the offer a Starter host sees', () => {
     expect(await screen.findByText('Plan & billing', { selector: 'h1' })).toBeTruthy();
     expect(screen.queryByRole('button', { name: /get pro for/i })).toBeNull();
   });
+
+  // Audit F6: an expired Pro is Starter to the app (plan: free) but billing_plan still
+  // says premium. They get the offer, worded as a renewal, never a dead "Your plan" card.
+  test('a lapsed Pro gets the Starter offer with a Renew Pro button', async () => {
+    show({ plan: 'free', billing_plan: 'premium', plan_expires_at: '2020-01-01T00:00:00Z' });
+    fireEvent.click(await screen.findByRole('button', { name: /renew pro for ₹899/i }));
+    expect((await screen.findByTestId('checkout')).textContent).toBe('/dashboard/upgrade/checkout?cadence=annual&src=direct');
+    expect(screen.queryByText('Your plan', { selector: 'div' })).toBeNull();
+  });
+
+  // Renewal day: plan_expires_at = the period end, so `plan` reads free until the charge
+  // webhook lands. An active mandate is about to renew: keep the billing view, never
+  // offer "Renew Pro" (a second payment).
+  test('an active mandate in the renewal window keeps the billing view', async () => {
+    show({ plan: 'free', billing_plan: 'premium', has_payment_mandate: true, subscription_status: 'active', plan_expires_at: '2020-01-01T00:00:00Z' });
+    expect(await screen.findByText('Plan & billing', { selector: 'h1' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /renew pro/i })).toBeNull();
+    expect(screen.getAllByRole('button', { name: 'Cancel auto-renew' }).length).toBeGreaterThan(0);
+  });
+
+  test('a host who was never on Pro still reads Get Pro', async () => {
+    show({ plan: 'free', billing_plan: 'free' });
+    expect(await screen.findByRole('button', { name: /get pro for ₹899/i })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /renew pro/i })).toBeNull();
+  });
+});
+
+// Audit F21 + section G: the billing sheet and the cancel dialog tell the truth.
+describe('UpgradePlan — billing facts', () => {
+  const ROWS = [
+    { slug: 'free', name: 'Starter', sort_order: 1, annual_price: 0, monthly_price: 0, commission_rates: { appointments: 9 }, limits: { crm: 50 } },
+    { slug: 'premium', name: 'Pro', sort_order: 2, annual_price: 1016.1, monthly_price: 168.64, commission_rates: { appointments: 0 }, limits: { crm: -1 } },
+  ];
+  const payer = (over = {}) => ({
+    plan: 'premium', billing_plan: 'premium', has_payment_mandate: true, subscription_status: 'active',
+    billing_cadence: 'annual', plan_expires_at: '2031-03-01T00:00:00Z', ...over,
+  });
+  const show = (user) => {
+    getPublicPlans.mockResolvedValue({ data: ROWS });
+    useAuth.mockReturnValue({ user, updateUser: vi.fn() });
+    render(<MemoryRouter><UpgradePlan embedded /></MemoryRouter>);
+  };
+
+  test('a founding member renews at the founding price, not Pro', async () => {
+    show(payer({ plan: 'premium_founding', billing_plan: 'premium_founding' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'View details' }));
+    expect(await screen.findByText(/₹761\.86 \+ ₹137\.13 GST/)).toBeTruthy();
+  });
+
+  test('a Pro host renews at the Pro row price', async () => {
+    show(payer());
+    fireEvent.click(await screen.findByRole('button', { name: 'View details' }));
+    expect(await screen.findByText(/₹1,016\.1 \+ ₹182\.9 GST/)).toBeTruthy();
+    expect(screen.queryByText(/Upgrade to a higher plan/)).toBeNull();
+  });
+
+  test('the cancel dialog says what Starter changes, from the free row', async () => {
+    show(payer());
+    fireEvent.click(await screen.findByRole('button', { name: 'Cancel auto-renew' }));
+    expect(await screen.findByText(/you move to Starter: 9% on appointments, 50 most recent clients, phone numbers masked/)).toBeTruthy();
+  });
 });
 
 // F5 (renewal grace): plan_expires_at runs 3 days past the cycle end. The page
