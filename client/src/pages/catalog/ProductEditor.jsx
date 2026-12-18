@@ -7,6 +7,7 @@ import { overviewHtml, overviewText } from '../../utils/productOverview';
 import { useEffect, useState } from 'react';
 import { Navigate, useLocation, useNavigate, useParams } from 'react-router-dom';
 import toast from 'react-hot-toast';
+import { toastError } from '../../utils/toastError';
 import {
   getMyProducts, createProduct, updateProduct, deleteProduct, uploadProductFile,
 } from '../../services/api';
@@ -179,7 +180,7 @@ export default function ProductEditor() {
 
   const doDelete = async () => {
     try { await deleteProduct(id); draft.clear(); toast.success('Product deleted'); navigate('/dashboard/products'); }
-    catch (err) { toast.error(err?.response?.data?.message || 'Failed to delete'); setConfirmDelete(false); } // 409 = sold, hide instead
+    catch (err) { toastError(err, 'Could not delete'); setConfirmDelete(false); } // 409 = sold, hide instead
   };
 
   const page = (body) => (

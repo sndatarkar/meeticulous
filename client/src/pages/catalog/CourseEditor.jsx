@@ -6,6 +6,7 @@ import { overviewHtml, overviewText } from '../../utils/productOverview';
 import { useEffect, useState } from 'react';
 import { Navigate, useLocation, useNavigate, useParams } from 'react-router-dom';
 import toast from 'react-hot-toast';
+import { toastError } from '../../utils/toastError';
 import { Copy, Plus, Trash2 } from 'lucide-react';
 import { getMyCourses, createCourse, updateCourse, deleteCourse, getCourseBuyers } from '../../services/api';
 import { useFeature } from '../../context/FeatureContext';
@@ -171,7 +172,7 @@ export default function CourseEditor() {
 
   const doDelete = async () => {
     try { await deleteCourse(id); draft.clear(); toast.success('Course deleted'); navigate('/dashboard/courses'); }
-    catch (err) { toast.error(err?.response?.data?.message || 'Failed to delete'); setConfirmDelete(false); } // 409 = sold, hide instead
+    catch (err) { toastError(err, 'Could not delete'); setConfirmDelete(false); } // 409 = sold, hide instead
   };
 
   const page = (body) => (
