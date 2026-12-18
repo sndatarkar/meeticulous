@@ -1,15 +1,16 @@
 // The host's own plan checkout on the shared frame (CheckoutFrame), Meeticulous as the
-// seller. DESIGN PROPOSAL (2026-12-18): mounted on preview routes only, awaiting the
-// founder's approval before it replaces UpgradePlan's billing sheet and PlansStep.
+// seller. Approved by the founder on 2026-12-18 (now-vs-proposed artifact XRWMFMen…).
 //
-//   mode="dashboard"   a Starter host buying Pro from /dashboard/upgrade
-//   mode="onboarding"  the last onboarding step: Starter (go live free) or Pro
+//   mode="dashboard"   /dashboard/upgrade/checkout: a host buying Pro or switching
+//                      cadence. Full screen; the offer page (/dashboard/upgrade) sends
+//                      hosts here with ?cadence= and ?src= (the funnel trigger).
+//   mode="onboarding"  /vendor-register/:slug/plan: Pro or Starter (go live free).
 //
 // Money rules kept: prices come from subscription_plans (getPublicPlans), GST on top,
 // the founding row is picked by the server (createSubscription), nothing about cards
 // is stored. Every amount here is display only.
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { Check, CreditCard, Lock, ReceiptText, Sparkles } from 'lucide-react';
 import toast from 'react-hot-toast';
 import CheckoutFrame, { CheckoutButton, useCheckoutWide } from '../../components/checkout/CheckoutFrame';
@@ -20,7 +21,10 @@ import { useAuth } from '../../context/AuthContext';
 import { getPublicPlans, createSubscription, syncSubscription, getMe, activateFreePlan, advanceToLive } from '../../services/api';
 import useFoundingSpots from '../../hooks/useFoundingSpots';
 import loadRazorpay from '../../utils/loadRazorpay';
-import { DEFAULT_THEME_COLOR } from '../../utils/themeUtils';
+import { DEFAULT_THEME_COLOR, isFreePlan } from '../../utils/themeUtils';
+import { fireCelebration } from '../../utils/celebration';
+import { analytics, EVENTS } from '../../services/analytics';
+import { needsCalendar } from '../onboarding/needsCalendar';
 import { FOUNDING, STARTER_COMMISSION_PCT, STARTER_GOODS_COMMISSION_PCT } from '../../data/plans';
 import { breakEven } from './offerModel';
 import firstNameOf from '../../utils/firstName';
@@ -105,6 +109,8 @@ const Field = ({ id, label, error, hint, ok, wideRow, children }) => (
 export default function PlanCheckout({ mode = 'dashboard' }) {
   const onboarding = mode === 'onboarding';
   const { slug } = useParams();
+  const [params] = useSearchParams();
+  const trigger = params.get('src') || 'direct'; // which prompt sent the host here
   const navigate = useNavigate();
   const wide = useCheckoutWide();
   const { user, updateUser } = useAuth();
@@ -113,17 +119,24 @@ export default function PlanCheckout({ mode = 'dashboard' }) {
   const [me, setMe] = useState(user);
   // 'starter' | 'annual' | 'monthly'
   // Pro yearly is picked first everywhere; Starter is the last, quiet option (founder, 2026-12-18).
-  const [choice, setChoice] = useState('annual');
+  const [choice, setChoice] = useState(params.get('cadence') === 'monthly' ? 'monthly' : 'annual');
   const [step, setStep] = useState('plan'); // plan → billing → payment (not finished) → done
   const [busy, setBusy] = useState(false);
   const [finalizing, setFinalizing] = useState(null); // the payment check's promise
+  const [stuck, setStuck] = useState(false); // paid, but the plan is not active yet
   const [billing, setBilling] = useState({ name: '', state: '', state_code: '', gstin: '', pan: '', address: '' });
   const [more, setMore] = useState(false);
   const [errors, setErrors] = useState({});
   const subCache = useRef({});
 
-  useEffect(() => {
+  // A failed or empty load must never strand the host: the page offers Retry (and, in
+  // onboarding, going live free, which needs no plan list).
+  const loadPlans = () => {
+    setPlans(null);
     getPublicPlans().then((r) => setPlans(r.data || [])).catch(() => setPlans([]));
+  };
+  useEffect(() => {
+    loadPlans();
     getMe().then((r) => setMe(r.data)).catch(() => {});
   }, []);
   useEffect(() => {
@@ -140,13 +153,50 @@ export default function PlanCheckout({ mode = 'dashboard' }) {
   const monthly = priceLines(pro || {}, 'monthly', false);
   const renews = renewDate(cadence);
 
+  // Onboarding: hosts without a working Google Calendar get the (skippable) calendar
+  // screen before /live. The server step is already 6 by then, so there is no loop.
   const goNext = (profile) => navigate(onboarding
-    ? `/vendor-register/${slug}/${profile?.google_calendar_connected === false ? 'calendar' : 'live'}`
+    ? `/vendor-register/${slug}/${needsCalendar(profile) ? 'calendar' : 'live'}`
     : '/dashboard');
 
   const goFree = async () => {
     setBusy(true);
-    try { await activateFreePlan(); goNext(me); } catch (e) { toast.error(e.response?.data?.message || 'Could not publish your page'); setBusy(false); }
+    try {
+      await activateFreePlan();
+      fireCelebration();
+      toast.success('You’re live!');
+      goNext(me);
+    } catch (e) { toast.error(e.response?.data?.message || 'Could not publish your page'); setBusy(false); }
+  };
+
+  // After Razorpay's success callback: sync, then trust only the server's profile. A
+  // webhook can lag, and a failed read is not a success: no advance, no navigation.
+  const confirmPro = async () => {
+    try {
+      const { data } = await syncSubscription();
+      if (data?.profile) updateUser?.({ plan: data.profile.plan, plan_expires_at: data.profile.plan_expires_at, billing_cadence: data.profile.billing_cadence, subscription_status: data.profile.subscription_status });
+    } catch { /* the webhook will finalize */ }
+    let fresh;
+    try { ({ data: fresh } = await getMe()); } catch { return false; }
+    if (!fresh || isFreePlan(fresh.plan)) return false;
+    if (onboarding) await advanceToLive();
+    setMe(fresh);
+    return true;
+  };
+  const finalize = () => {
+    setStuck(false);
+    setFinalizing((async () => {
+      if (await confirmPro()) return { ok: true };
+      if (import.meta.env?.MODE !== 'test') await new Promise((r) => setTimeout(r, 2000));
+      return { ok: await confirmPro() };
+    })());
+  };
+  const finished = ({ ok }) => {
+    setFinalizing(null);
+    if (!ok) { setStuck(true); return; }
+    if (!onboarding) analytics.track(EVENTS.UPGRADE_COMPLETED, { trigger, cadence, plan: 'premium' });
+    else fireCelebration();
+    setStep('done');
   };
 
   const pay = async () => {
@@ -158,12 +208,18 @@ export default function PlanCheckout({ mode = 'dashboard' }) {
     if (Object.keys(errs).length) { if (errs.gstin || errs.pan) setMore(true); return; }
     if (!(await loadRazorpay())) { toast.error('Payment gateway failed to load'); return; }
     setBusy(true);
+    if (!onboarding) analytics.track(EVENTS.UPGRADE_STARTED, { trigger, cadence, plan: 'premium' });
     try {
+      // Reuse a subscription already made for this cadence (a retry after closing
+      // Razorpay, or webhook lag): never mint a second one.
       const key = `premium:${cadence}`;
       let sub = subCache.current[key];
       if (!sub) {
         ({ data: sub } = await createSubscription({ plan: 'premium', cadence, billing }));
         subCache.current[key] = sub;
+        if (sub.free_days > 0) {
+          toast.success(`${sub.free_days} free day${sub.free_days === 1 ? '' : 's'} credited from your current plan${sub.forfeited > 0 ? ` (${rupees(sub.forfeited)} excess forfeited)` : ''}.`, { duration: 6000 });
+        }
       }
       new window.Razorpay({
         key: sub.key,
@@ -172,16 +228,7 @@ export default function PlanCheckout({ mode = 'dashboard' }) {
         description: `Pro, ${cadence === 'annual' ? 'yearly' : 'monthly'} (auto-renews)`,
         prefill: { name: me?.name, email: me?.email, ...(me?.phone && { contact: me.phone }) },
         theme: { color: DEFAULT_THEME_COLOR },
-        handler: () => {
-          setFinalizing((async () => {
-            try {
-              const { data } = await syncSubscription();
-              if (data?.profile) updateUser?.({ plan: data.profile.plan, plan_expires_at: data.profile.plan_expires_at, billing_cadence: data.profile.billing_cadence, subscription_status: data.profile.subscription_status });
-              if (onboarding) await advanceToLive();
-              return { ok: true };
-            } catch { return { ok: false }; }
-          })());
-        },
+        handler: () => { setBusy(false); finalize(); },
         modal: { ondismiss: () => { setBusy(false); setStep('payment'); } },
       }).open();
     } catch (e) {
@@ -224,10 +271,30 @@ export default function PlanCheckout({ mode = 'dashboard' }) {
   const secure = <p className="ck-next"><Lock size={13} strokeWidth={2.2} aria-hidden="true" /> Secure payment via <b>Razorpay</b></p>;
 
   let screen; let action; let note = null; let dockAction; let dockInfo = null;
-  if (!plans) {
-    screen = <div className="ck-mid"><p className="ck-sub">Loading plans…</p></div>;
-  } else if (finalizing) {
-    screen = <Crew task={finalizing} onDone={() => { setFinalizing(null); setStep('done'); }} />;
+  if (finalizing) {
+    screen = <Crew task={finalizing} onDone={finished} />;
+  } else if (stuck) {
+    // Paid, but the server doesn't show Pro yet (webhook lag or a failed read).
+    screen = (
+      <div className="ck-mid" role="alert">
+        <img className="ck-mascot" src="/about/mascot-rupy.png" alt="" width="96" height="96" />
+        <h2>Still confirming your payment</h2>
+        <p className="ck-sub">Razorpay has your payment. Switching on Pro can take a minute. Please <b>don&rsquo;t pay again</b>.</p>
+      </div>
+    );
+    action = <CheckoutButton onClick={finalize}>Check again</CheckoutButton>;
+    note = <p className="ck-next">Still stuck? Write to <a href="mailto:team@meeticulous.com">team@meeticulous.com</a></p>;
+  } else if (!plans) {
+    screen = <div className="ck-mid" aria-busy="true"><p className="ck-sub">Loading plans…</p></div>;
+  } else if (!pro) {
+    screen = (
+      <div className="ck-mid" role="alert">
+        <h2>Couldn&rsquo;t load the plans</h2>
+        <p className="ck-sub">{onboarding ? 'Try again, or go live free now and upgrade later.' : 'Check your connection and try again.'}</p>
+        {onboarding && <button type="button" className="ck-link" disabled={busy} onClick={goFree}>{busy ? 'Publishing…' : 'Go live free'}</button>}
+      </div>
+    );
+    action = <CheckoutButton onClick={loadPlans}>Try again</CheckoutButton>;
   } else if (step === 'plan') {
     // Pricing that shows the value of Pro (founder, 2026-12-18), with honest numbers only:
     //  • Order and default: Pro yearly first and picked; Starter last, as a quiet row.
@@ -243,9 +310,9 @@ export default function PlanCheckout({ mode = 'dashboard' }) {
       { id: 'annual', name: 'Pro yearly', price: rupees(r2(yearly.total / 12)), was: rupees(monthly.total), per: '/ month', tag: `Save ${savePct}%`,
         sub: `${rupees(yearly.total)} billed yearly · save ${rupees(save)}`,
         extra: yearly.discount > 0 ? `Founding price for life · ${founding?.left} spots left` : null },
-      { id: 'monthly', name: 'Pro monthly', price: rupees(monthly.total), per: '/ month', sub: `${rupees(monthlyYear)} a year` },
+      monthly.base > 0 && { id: 'monthly', name: 'Pro monthly', price: rupees(monthly.total), per: '/ month', sub: `${rupees(monthlyYear)} a year` },
       ...(onboarding ? [{ id: 'starter', name: 'Starter', price: '₹0', per: '', sub: STARTER_FEES }] : []),
-    ];
+    ].filter(Boolean);
     const tiles = opts.filter((o) => o.id !== 'starter');
     const starter = opts.find((o) => o.id === 'starter');
     const pick = (o, cls = 'ck-opt') => (
@@ -345,11 +412,11 @@ export default function PlanCheckout({ mode = 'dashboard' }) {
           <p className="ck-ticket__what">0% commission on appointments, starting with your next booking</p>
         </div>
         <div className="ck-boxes">
-          <div className="ck-box"><ReceiptText {...icon} /><b>GST invoice</b><span>{rupees(lines?.total)} paid · emailed to you</span><a className="ck-link ck-link--plain" href="/dashboard/money">View invoice</a></div>
-          <div className="ck-box"><CreditCard {...icon} /><b>Subscription</b><span>Auto-renews via Razorpay</span><a className="ck-link ck-link--plain" href="/dashboard/upgrade">Manage</a></div>
+          <div className="ck-box"><ReceiptText {...icon} /><b>GST invoice</b><span>{rupees(lines?.total)} paid · in your Invoices</span><Link className="ck-link ck-link--plain" to="/dashboard/invoices">View invoice</Link></div>
+          <div className="ck-box"><CreditCard {...icon} /><b>Subscription</b><span>Auto-renews via Razorpay</span><Link className="ck-link ck-link--plain" to="/dashboard/upgrade">Manage</Link></div>
         </div>
         <ul className="ck-after">
-          <li><b>Now:</b> Pro tools are on, and your invoice is on the way to {me?.email || 'your email'}.</li>
+          <li><b>Now:</b> Pro tools are on. Your GST invoice is in Invoices.</li>
           <li><b>Next booking:</b> 0% commission, and a WhatsApp reminder to your guest.</li>
           <li><b>{fmtDay(renews)}:</b> renews by itself. Cancel before then in Plan &amp; billing.</li>
         </ul>
@@ -359,17 +426,18 @@ export default function PlanCheckout({ mode = 'dashboard' }) {
     note = <p className="ck-next"><Sparkles size={13} strokeWidth={2.2} aria-hidden="true" /> Try <b>Insights</b>: forecasts and win-back lists are open now</p>;
   }
 
-  const back = finalizing || step === 'done' ? null
+  // No way back once money moved: going back could start a second subscription.
+  const back = finalizing || stuck || step === 'done' ? null
     : step === 'billing' ? { onClick: () => setStep('plan') }
     : step === 'payment' ? { onClick: () => setStep('billing'), label: 'Edit details' }
     : onboarding ? { to: `/vendor-register/${slug}/preview` }
-    : { to: '/dashboard/settings', label: 'Close', close: true };
+    : { to: '/dashboard/upgrade', label: 'Close', close: true };
   const order = ['plan', 'billing', 'payment', 'done'];
 
   return (
     <CheckoutFrame host={{ meeticulous: true }} back={back} sheetTitle="Your plan"
       progress={finalizing ? 0.9 : (order.indexOf(step) + 1) / order.length} total={totalText}
-      stepKey={finalizing ? 'finalizing' : step} summary={summary}
+      stepKey={finalizing ? 'finalizing' : stuck ? 'stuck' : step} summary={summary}
       action={finalizing ? null : action} dockAction={dockAction} note={finalizing ? null : note} dockInfo={dockInfo}>
       {screen}
     </CheckoutFrame>
