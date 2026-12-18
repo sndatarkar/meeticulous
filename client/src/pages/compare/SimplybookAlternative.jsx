@@ -574,8 +574,8 @@ const SimplybookAlternative = () => {
             ))}
           </ul>
           <p className="mt-8 text-sm leading-relaxed text-[color:var(--navy-soft)]">
-            See <Link to="/compare" className={LINK}>every booking tool compared side by side</Link>, or read{' '}
-            <Link to="/blog/best-appointment-booking-apps-india" className={LINK}>our guide to appointment booking apps in India</Link>.
+            See <Link to="/compare" className={LINK}>every booking tool compared side by side</Link>, or{' '}
+            <Link to="/blog/get-started-with-meeticulous" className={LINK}>how to get set up on Meeticulous</Link>.
           </p>
         </div>
       </section>

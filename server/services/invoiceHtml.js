@@ -1,5 +1,5 @@
 'use strict';
-const { seller } = require('../config/sellerIdentity');
+const { seller, isCommissionSource } = require('../config/sellerIdentity');
 const { fiscalYearLabel } = require('./invoiceService');
 const stateService = require('./stateService');
 const A = require('./invoiceAssets');
@@ -58,7 +58,7 @@ function buildTaxInvoiceHTML(inv = {}) {
   const s = { ...seller, ...(inv.seller_snapshot || {}) };
   const type = inv.source_type;
   const isSub = type === 'subscription';
-  const isCom = type === 'commission';
+  const isCom = isCommissionSource(type);
   const isRsf = type === 'reschedule';
   const isPrd = type === 'product';
   const itemDesc = isSub ? 'Meeticulous — subscription plan'

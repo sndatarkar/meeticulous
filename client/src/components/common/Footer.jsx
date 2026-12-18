@@ -33,6 +33,7 @@ const COLUMNS = [
       { t: 'Payments', href: '/features/payments' },
       { t: 'Reminders', href: '/features/notifications' },
       { t: 'Google Calendar', href: '/features/google-calendar' },
+      { t: 'Analytics', href: '/features/analytics' },
       { t: 'Pricing', href: '/pricing' },
     ],
   },
@@ -40,6 +41,7 @@ const COLUMNS = [
     title: 'Company',
     links: [
       { t: 'About Us', href: '/about' },
+      { t: 'Our agents', href: '/agents' },
       { t: 'Careers', href: '/careers' },
       { t: 'Blog', href: '/blog' },
       { t: 'Press', href: '/press' },
@@ -51,6 +53,7 @@ const COLUMNS = [
     links: [
       { t: 'Help Center', href: '/help' },
       { t: 'Documentation', href: '/help/docs' },
+      { t: 'Templates', href: '/templates' },
       { t: 'FAQ', href: '/#faq' },
       { t: 'Solutions', href: '/solutions' },
       { t: 'Compare', href: '/compare' },

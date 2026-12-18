@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import ErrorPage from '../ErrorPage';
 import Seo from '../../components/common/Seo';
-import { SITE_URL, faqJsonLd } from '../../utils/seo';
+import { SITE_URL, faqJsonLd, organizationJsonLd } from '../../utils/seo';
 import ServiceCategoryCard from '../../components/services/ServiceCategoryCard';
 import { getProfessionServices } from '../../services/api';
 import { professionSeo, cardBlurb, withArticle } from './professionSeoContent';
@@ -96,7 +96,7 @@ export default function ProfessionServices() {
         description={description}
         canonical={canonical}
         robots={robots}
-        jsonLd={faqLd ? [...jsonLd, faqLd] : jsonLd}
+        jsonLd={[...jsonLd, organizationJsonLd(), ...(faqLd ? [faqLd] : [])]}
       />
       <nav className="mb-6 text-sm text-neutral-500">
         <Link to="/services" className="hover:underline">Services</Link> / {prof.label}

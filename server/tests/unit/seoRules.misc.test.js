@@ -65,3 +65,36 @@ test('cannibalization still flags two real pages with near-identical titles', ()
   const ctx = buildContext([home, a, b], new Set());
   expect(cannibal.siteCheck(ctx).map((i) => i.ruleKey)).toContain('content.potential_cannibalization');
 });
+
+describe('links to pages outside the crawl (ctx.linkStatus)', () => {
+  const at = (path) => `https://meeticulous.com${path}`;
+  const src = { url: at('/a'), pageType: 'static', httpStatus: 200, inSitemap: false, bodyCrawled: true, images: [],
+    links: { internal: [at('/blog/old'), at('/blog/old#x'), at('/blog/older/'), at('/gone'), at('/login'), at('/no-answer')], external: [] } };
+  const status = new Map([
+    [at('/blog/old'), { status: 301, location: '/blog' }], [at('/blog/older'), { status: 301, location: '/blog' }],
+    [at('/gone'), { status: 404 }], [at('/login'), { status: 200 }], [at('/no-answer'), { status: null }],
+  ]);
+  const found = links.check(src, buildContext([src], new Set(), new Map(), status));
+
+  test('redirected targets make one issue per page, each target once', () => {
+    const r = found.filter((i) => i.ruleKey === 'links.redirected_internal');
+    expect(r).toHaveLength(1);
+    expect(r[0].evidence.links.map((l) => l.href)).toEqual([at('/blog/old'), at('/blog/older')]);
+  });
+  test('a 404 target is broken; a live or unanswered one is not', () => {
+    expect(found.filter((i) => i.ruleKey === 'links.broken_internal').map((i) => i.evidence.href)).toEqual([at('/gone')]);
+  });
+  test('a link to a section counts as a link to the page', () => {
+    const from = { ...src, links: { internal: [at('/templates#reminders')], external: [] } };
+    const target = { url: at('/templates'), pageType: 'static', httpStatus: 200, inSitemap: true, bodyCrawled: true, images: [], links: { internal: [], external: [] } };
+    expect(links.check(target, buildContext([from, target], new Set())).map((i) => i.ruleKey)).not.toContain('links.orphan_page');
+  });
+});
+
+test('slow_response ignores pages built in-process (that time is our database, not the page)', () => {
+  const technical = require('../../services/seo/rules/technical');
+  const p = { url: 'https://meeticulous.com/jane', httpStatus: 200, canonical: 'https://meeticulous.com/jane', viewport: 'v', responseMs: 4000 };
+  const keys = (page) => technical.check(page, {}).map((i) => i.ruleKey);
+  expect(keys({ ...p, bodyCrawled: false })).not.toContain('technical.slow_response');
+  expect(keys({ ...p, bodyCrawled: true })).toContain('technical.slow_response');
+});
