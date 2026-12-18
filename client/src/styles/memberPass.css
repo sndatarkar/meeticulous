@@ -132,7 +132,6 @@
 .mpass-d-perks li { display: flex; gap: var(--space-3); align-items: flex-start; font-size: 14px; color: var(--mt-ink); }
 .mpass-d-perks svg { color: var(--mt-maroon); flex-shrink: 0; margin-top: 2px; }
 
-
 /* ── Fill: the pass takes its parent's height (tier page, matched to the plan
    card) and grows wider than 1.586:1. The design unit follows the height, so
    the face keeps the design's proportions and the art simply runs wider. ── */
@@ -149,7 +148,6 @@
 .mpass--groovy .mpass-perks-wrap { align-self: flex-start; margin-top: calc(2 * var(--cq)); padding: calc(1.6 * var(--cq)) calc(2.6 * var(--cq)); border-radius: calc(2.4 * var(--cq)); background: var(--pass-dock-bg); max-width: 72%; }
 .mpass--groovy .mpass-perks-wrap .mpass-perks { margin-top: 0; }
 .mpass--mascot .mpass-perks { padding-right: calc(34 * var(--cq)); }
-
 
 /* Fit-to-width title (tier page): one line; the span's font size is set in JS
    so the text spans the pass's full text width. */
@@ -191,26 +189,12 @@
 .mpass--stamp .mpass-strip { align-content: center; gap: calc(4 * var(--cq)); }
 .mpass--stamp .mpass-stamps { width: calc(15 * var(--cq)); gap: calc(1.4 * var(--cq)); }
 
-/* Checkout: back pill in the pass's top-left (ee sits top-right). */
-.mpass-back { display: inline-flex; align-items: center; gap: 4px; height: calc(7 * var(--cq)); padding: 0 calc(3.2 * var(--cq)); border-radius: var(--radius-pill); background: var(--pass-pill-bg); color: var(--pass-pill-fg); border: 1.25px solid var(--pass-pill-fg); font: 700 calc(3.4 * var(--cq))/1 var(--font-sans); text-decoration: none; position: relative; z-index: 3; }
-.mpass-back:hover { opacity: .9; }
-.mpass-back:focus-visible { outline: 3px solid var(--mt-rose); outline-offset: 2px; }
 /* Checkout pass: billing switch top-right, the price alone and big in the foot. */
 .host-profile .mpass-top .mp-toggle { background: var(--pass-pill-bg); border: 1.25px solid var(--pass-pill-fg); position: relative; z-index: 3; }
 .host-profile .mpass-top .mp-toggle button { color: var(--pass-pill-fg); }
 .host-profile .mpass-top .mp-toggle button[aria-pressed='true'] { background: var(--pass-det-bg); color: var(--pass-det-fg); }
-.mpass-foot--price { display: flex; align-items: baseline; gap: calc(1.6 * var(--cq)); border-top: 0; position: relative; z-index: 3; }
-.mpass-foot--price strong { font: var(--weight-black) calc(13 * var(--cq))/1 var(--font-display); letter-spacing: -0.03em; color: var(--pass-fg); }
-.mpass-foot--price > span { font-size: calc(4 * var(--cq)); font-weight: 700; color: var(--pass-fg); }
-.mpass-foot--price .odo span { font: inherit; letter-spacing: inherit; color: inherit; }
-.mpass .mpass-foot--price { justify-content: flex-start; }
 .host-profile .mpass-top .mp-toggle button[aria-pressed='true'] { background: var(--pass-pill-fg); color: var(--pass-pill-bg); }
 
-/* Checkout: no rule across the pass (it cut through the mascot). */
-.mpass .mpass-foot--price { border-top: 0; }
 .mpass-host--link { color: inherit; text-decoration: none; position: relative; z-index: 3; }
 .mpass-host--link:hover .mpass-hostname { text-decoration: underline; text-underline-offset: 3px; }
 .mpass-host--link:focus-visible { outline: 3px solid var(--mt-rose); outline-offset: 2px; border-radius: var(--radius-input); }
-/* Back pill: same height as the small billing switch, ink with white text. */
-.mpass .mpass-back { height: 32px; padding: 0 var(--space-4); font: 700 12px/1 var(--font-sans); background: var(--mt-ink); color: var(--mt-white); border: 0; }
-.host-profile .mpass .mpass-back { font-family: var(--font-sans); font-size: 11.5px; font-weight: 600; letter-spacing: normal; } /* = .mp-toggle--sm */

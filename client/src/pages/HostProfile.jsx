@@ -1078,6 +1078,21 @@ const HostProfile = ({ tab = 'services', membershipPage = null } = {}) => {
   const memberTier = membershipPage && membership ? findTierBySlug(membership.tiers, tierSlug) : null;
   if (membershipPage && host && membership && !memberTier)
     return <Navigate to={`/${profileSlug}/membership`} replace />;
+  // The tier checkout is the shared checkout frame on its own: no profile header,
+  // tabs or footer (App.jsx hides the site bar for it too).
+  if (membershipPage === 'checkout' && host && membership && memberTier)
+    return (
+      <>
+        {seo && <Seo {...seo} robots="noindex" />}
+        <MembershipCheckout
+          host={{ ...host, username: host.username || profileSlug }}
+          data={membership}
+          tier={memberTier}
+          tierSlug={tierSlug}
+          onReload={reloadMembership}
+        />
+      </>
+    );
 
   const toContentTop = () => {
     const el = document.getElementById('offerings');
