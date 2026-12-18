@@ -30,8 +30,8 @@ jest.mock('../../utils/posthog', () => ({ capture: jest.fn(), resolveGuestId: je
 jest.mock('../../utils/trackServer', () => ({ trackServer: jest.fn() }));
 // Run the deferred task inline so the email path is exercised in-test.
 jest.mock('../../utils/background', () => ({ runInBackground: (label, fn) => { fn(); } }));
-jest.mock('../../utils/otpStore', () => ({ verify: jest.fn() }));
-jest.mock('../../utils/productEmail', () => ({ sendProductDownloadEmail: jest.fn() }));
+jest.mock('../../utils/otpStore', () => ({ verifyContact: jest.fn() }));
+jest.mock('../../utils/productEmail', () => ({ sendProductDownloadEmail: jest.fn(), notifyProductWhatsApp: jest.fn() }));
 jest.mock('../../services/ledger/postingService', () => ({ postSafe: jest.fn() }));
 jest.mock('../../services/invoiceService', () => ({ generateInvoice: jest.fn() }));
 jest.mock('../../lib/subscriptionPricing', () => ({

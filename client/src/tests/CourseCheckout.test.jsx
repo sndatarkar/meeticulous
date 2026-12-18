@@ -22,7 +22,8 @@ vi.mock('../services/api', () => ({
 }));
 vi.mock('../utils/loadRazorpay', () => ({ default: vi.fn().mockResolvedValue(true) }));
 // The mascot crew only waits for its task here (its own timing is not under test).
-vi.mock('../components/checkout/CheckoutCrew', () => ({
+vi.mock('../components/checkout/CheckoutCrew', async (orig) => ({
+  ...(await orig()),
   default: function Crew({ task, onDone }) {
     useEffect(() => { Promise.resolve(task).then(onDone); }, []); // eslint-disable-line react-hooks/exhaustive-deps
     return <p>Getting your course ready</p>;

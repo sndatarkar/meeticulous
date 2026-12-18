@@ -26,7 +26,7 @@ import { downloadReceipt } from "../utils/receipt";
 import { fireCelebration } from "../utils/celebration";
 import loadRazorpay from "../utils/loadRazorpay";
 import { SlotPulse } from "../components/loaders/MeeticulousLoader";
-import CheckoutCrew from "../components/checkout/CheckoutCrew";
+import CheckoutCrew, { CheckoutField } from "../components/checkout/CheckoutCrew";
 import SwipeToPay from "../components/checkout/SwipeToPay";
 import CheckoutFrame, { CheckoutButton, useCheckoutWide } from "../components/checkout/CheckoutFrame";
 import CheckoutSheet from "../components/checkout/CheckoutSheet";
@@ -101,11 +101,7 @@ const wallClockToUTC = (year, month, day, hour, minute, tz) => {
   return new Date(fakeUTC.getTime() + offsetMs).toISOString();
 };
 
-// Labour-illusion: a short screen between paying and the booked view. Each job is a slot
-// owned by one of the four mascots (BRAND_RULES: Rupy = money, Pal = bookings, Ankur =
-// growth/sending, Tara = calendar and insights). A slot is empty while it waits, open
-// (blush) while its mascot works, and booked (host colour + pink dot) when done. It
-// doubles as cover for the payment check running underneath.
+// Labour-illusion jobs (CheckoutCrew): one slot per mascot.
 const FINALIZE_JOBS = [
   { agent: "rupy", doing: "Rupy is checking your payment", done: "Payment received", paidOnly: true },
   { agent: "pal", doing: "Pal is holding your slot", done: "Your slot is held" },
@@ -125,15 +121,7 @@ const splitPhone = (value) => {
   return { code, number: code ? raw.slice(code.length) : raw.replace(/^\+/, "") };
 };
 
-// One form field: label, an underline that takes the host's colour on focus (never a
-// box), then the hint or the error.
-const Field = ({ id, label, error, hint, ok = false, wideRow = false, children }) => (
-  <div className={`ck-field${wideRow ? " ck-wide" : ""}${error ? " ck-field--bad" : ok ? " ck-field--ok" : ""}`}>
-    <label htmlFor={id}>{label}</label>
-    <div className="ck-line">{children}</div>
-    {(error || hint) && <p id={`${id}-hint`} className="ck-hint" role={error ? "alert" : undefined}>{error || hint}</p>}
-  </div>
-);
+const Field = CheckoutField;
 
 // Props are only used by the website widget (pages/embed/EmbedBooking.jsx):
 //   prefill      { name, email, phone } from the host's page — fills EMPTY fields only

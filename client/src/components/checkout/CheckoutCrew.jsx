@@ -1,20 +1,22 @@
-// The confirming screen every checkout shows between paying and the success screen: one
-// slot per mascot (BRAND_RULES: Rupy = money, Pal = bookings, Ankur = growth/sending,
-// Tara = calendar and insights). A slot is empty while it waits, open (blush) while its
-// mascot works, and booked (host colour + pink dot) when done. It doubles as cover for
-// the payment check running underneath: onDone fires once BOTH the animation and `task`
-// have settled. Styles: checkout.css (.ck-crew).
+// Labour-illusion: a short screen between paying and the done view. Each job is a slot
+// owned by one of the four mascots (BRAND_RULES: Rupy = money, Pal = bookings, Ankur =
+// growth/sending, Tara = calendar and insights). A slot is empty while it waits, open
+// (blush) while its mascot works, and booked (host colour + pink dot) when done. It
+// doubles as cover for the payment check running underneath.
+//
+// `task` (optional) is a promise the screen awaits before revealing: it must resolve to
+// { ok: true } or { ok: false, error } and never reject. Styles: .ck-crew in checkout.css.
 import { useEffect, useState } from 'react';
 import ServerRoomMascot, { MASCOT_META } from '../loaders/ServerRoomMascot';
 
 const STEP_MS = 700;
 
-/** jobs: [{ agent, doing, done }] */
-export default function CheckoutCrew({ title, jobs, task, onDone, doneText = 'All done. Opening it now…' }) {
+export default function CheckoutCrew({ title, jobs, doneText, task, onDone }) {
   const [active, setActive] = useState(0);
   useEffect(() => {
     let cancelled = false;
     const timers = jobs.map((_, i) => setTimeout(() => { if (!cancelled) setActive(i + 1); }, (i + 1) * STEP_MS));
+    // Reveal only once BOTH the minimum animation time and the task have settled.
     const minDelay = new Promise((res) => { timers.push(setTimeout(res, jobs.length * STEP_MS + 300)); });
     Promise.all([task || Promise.resolve({ ok: true }), minDelay]).then(([result]) => {
       if (!cancelled) onDone(result || { ok: true });
@@ -46,3 +48,13 @@ export default function CheckoutCrew({ title, jobs, task, onDone, doneText = 'Al
     </div>
   );
 }
+
+/** One form field: label, an underline that takes the host's colour on focus (never a
+ *  box), then the hint or the error. */
+export const CheckoutField = ({ id, label, error, hint, ok = false, wideRow = false, children }) => (
+  <div className={`ck-field${wideRow ? ' ck-wide' : ''}${error ? ' ck-field--bad' : ok ? ' ck-field--ok' : ''}`}>
+    <label htmlFor={id}>{label}</label>
+    <div className="ck-line">{children}</div>
+    {(error || hint) && <p id={`${id}-hint`} className="ck-hint" role={error ? 'alert' : undefined}>{error || hint}</p>}
+  </div>
+);
