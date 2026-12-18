@@ -8,12 +8,16 @@
  *    the next charge would re-grant Pro.
  */
 const { isFreeSlug } = require('./planService');
+const { FOUNDING_SLUG } = require('./foundingSpots');
 
 const LIVE_MANDATE = new Set(['active', 'pending', 'authenticated']);
 
 function checkPlanAssignment({ admin, plan, profile }) {
   const free = isFreeSlug(plan?.slug);
-  if (plan?.active === false && !free && !(admin?.permissions || []).includes('*')) {
+  // Founding Pro's row is archived only so it never shows as self-serve; it is a
+  // live offer until the first 100 hosts (founder 2026-12-18), not a hidden tier.
+  const hidden = plan?.active === false && !free && plan?.slug !== FOUNDING_SLUG;
+  if (hidden && !(admin?.permissions || []).includes('*')) {
     return { ok: false, status: 403, message: `Only a super admin can assign ${plan.name}.` };
   }
   // Any state in which Razorpay can still charge: active, a renewal in retry
