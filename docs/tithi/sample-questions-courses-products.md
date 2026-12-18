@@ -26,7 +26,7 @@ pricing reply (English only, see "Known misroutes"); `human` = the question cont
 | 5 | Course vs digital product? | A product is a file the buyer downloads (PDF, template, audio). A course is video lessons watched inside the buyer's account, no download, no expiry. | selling-video-courses | doc |
 | 6 | How do I sell a course? | Dashboard → **Courses** → **Add a course**: title, language, price, summary, lessons (title + YouTube/Vimeo/Drive link + duration), overview, FAQ. Save, then switch it on: **new courses start hidden**. Paid courses need approved KYC. | selling-video-courses | doc |
 | 7 | Commission on courses? | **12% on Starter, 6% on Pro, everything included** (gateway fee and TDS/TCS on us). You keep 88% / 94%: ₹880 or ₹940 on ₹1,000. No Platform Fee for the buyer. | selling-video-courses, pricing-and-commission | pricing (all 7 phrasings) |
-| 8 | Can I offer a course for free? | Yes, set the price to 0. Learners still sign in with a code to enrol. A 100% promo code also works on a paid course. | selling-video-courses | doc (formal phrasing: pricing, see misroutes) |
+| 8 | Can I offer a course for free? | Yes, set the price to 0. Learners still sign in with a code to enrol. A 100% promo code also works on a paid course. | selling-video-courses | doc |
 | 9 | Course refund? | No self-serve refund. The team reviews each request, may consult the host. Full refund if charged twice or a fault on our side stops you watching; change of mind may be declined. A full refund removes the course. Contact Help; terms at `/refund`. | buying-video-courses, `client/src/pages/Refund.jsx` §6 | human ("refund" phrasings) / doc |
 | 10 | When do I get paid for course sales? | Automatically, no withdraw button: each sale is held 7 days, then sent to your bank via Razorpay Route, once KYC is done and the payout account is active. **See gap G1.** | selling-video-courses, getting-paid | doc |
 | 11 | Payment failed while buying a course | A failed payment doesn't enrol you or keep your money. Try again. If money left your account, don't pay again; contact Help with amount and date. | buying-video-courses | doc |
@@ -38,7 +38,7 @@ pricing reply (English only, see "Known misroutes"); `human` = the question cont
 | 17 | Certificate? | No. Meeticulous doesn't issue course certificates. **Gap G4.** | buying-video-courses, whats-not-supported-yet | doc |
 | 18 | Review a course? | Not yet; reviews are for completed bookings. **Gap G5.** | buying-video-courses, whats-not-supported-yet | doc |
 | 19 | Course invoice? | Not from Meeticulous today: no Meeticulous fee on a course, so no GST invoice; the enrolment email and Razorpay receipt are the record. Business buyers can contact Help. **Gap G2.** | buying-video-courses, gst-invoices | doc |
-| 20 | Change the course price after publishing? | Yes. New buyers pay the new price; existing buyers keep access and aren't charged again. | selling-video-courses | **pricing: wrong** (see misroutes) |
+| 20 | Change the course price after publishing? | Yes. New buyers pay the new price; existing buyers keep access and aren't charged again. | selling-video-courses | doc |
 | 21 | See who bought my course? | **Courses** page shows the enrolment count. For a Drive course, open it to see **Buyers to share with** (name, Google email, date). Watch courses show a count only. | selling-video-courses | doc |
 | 22 | How many courses can I create? | Unlimited, on Starter and Pro. | selling-video-courses | doc |
 | 23 | What can I upload / size limit? | No video upload: each lesson is a YouTube, Vimeo or Google Drive link, so no video size limit on our side. Thumbnail: JPG/PNG/WEBP up to 2 MB. Use Unlisted on YouTube, "Anyone with the link" on Drive. | selling-video-courses | doc |
@@ -57,14 +57,14 @@ pricing reply (English only, see "Known misroutes"); `human` = the question cont
 | 1 | What is a digital product? | A file a host sells or gives away from their page (ebook, PDF, template, worksheet, audio). The buyer pays or claims it and gets a secure download link. | selling-digital-products | doc |
 | 2 | How does buying work? | **Buy now** / **Get it for free** → name, email, WhatsApp (and state if paid) → code sent to WhatsApp and email (skipped if signed in) → pay via Razorpay. The link shows at checkout and is emailed. | buying-digital-products | doc |
 | 3 | How do I sell one? | Dashboard → **Products** → **Add a product**: title, type, price, description, overview, FAQ, what's included, upload the file. Save: it's live straight away. Paid products need approved KYC. | selling-digital-products | doc |
-| 4 | Free digital product? | Yes, set the price to 0; buyers verify with a code and download without paying. | selling-digital-products | doc (formal phrasing: pricing, see misroutes) |
+| 4 | Free digital product? | Yes, set the price to 0; buyers verify with a code and download without paying. | selling-digital-products | doc |
 | 5 | File types and size? | **Up to 2 MB**; PDF, DOC/DOCX, PPT/PPTX, XLS/XLSX, ZIP, EPUB, MP3, PNG, JPG. Content must match the extension. **No video**: use a course. Thumbnail: JPG/PNG/WEBP up to 2 MB. _(Resolves the "under 2 MB but recordings" contradiction: audio recordings as MP3 under 2 MB yes, video no.)_ | selling-digital-products | doc |
 | 6 | Download link expired | On the product's checkout page: **Already bought it? Get your link again**, enter the purchase email and the code sent to it, get a fresh link (24 h, 3 downloads). No need to contact the host. _(Resolves the contradiction: "contact the creator" was wrong.)_ | buying-digital-products | doc |
 | 7 | Paid but no link | Wait a few minutes, check spam, then **Already bought it? Get your link again**. Don't pay again. Then contact Help with the payment ID. | buying-digital-products | doc |
 | 8 | Payment failed | Purchase not completed, no link. A failed debit usually reverses on its own. Try again; if money doesn't come back, contact Help. | buying-digital-products | doc |
 | 9 | Share the link / other device? | Any of your devices, while the link is valid and downloads remain. Don't share it: every download someone else makes uses one of your 3. | buying-digital-products | doc |
 | 10 | Commission on products? | **12% on Starter, 6% on Pro, everything included**: keep 88% / 94% (₹880 / ₹940 on ₹1,000). | selling-digital-products, pricing-and-commission | pricing (6 of 7) / doc |
-| 11 | Change price after publishing? | Yes. New buyers pay the new price; past buyers unaffected. | selling-digital-products | **pricing: wrong** (see misroutes) |
+| 11 | Change price after publishing? | Yes. New buyers pay the new price; past buyers unaffected. | selling-digital-products | doc |
 | 12 | Replace the file? | Yes, any time. Every download from then on, including new links for earlier buyers, gets the new file. | selling-digital-products | doc |
 | 13 | Hide or delete? | **Disable** (hide): off your page, no new buyers, past buyers can still download and get new links. **Delete**: permanent, removes purchase records, past buyers lose the file. Hide if anyone bought it. _(Resolves the "if activation is available" hedge.)_ | selling-digital-products | doc |
 | 14 | Who bought my product? | **Products** page shows purchase counts; every sale or free download emails you and rings the dashboard bell with the buyer's name and amount. No buyer list yet. **Gap G6.** | selling-digital-products | doc |
@@ -111,23 +111,22 @@ these docs as chunked by `seedKnowledgeBase.js`, for all 420 phrasings.
 - No `bot_faqs` row was added: FAQ answers are fixed English text, so they would answer a
   Hinglish question in English, and FTS already finds every answer.
 
-## Known misroutes (need a founder decision: code change)
+## Pricing layer fixes
 
 `pricingReply` in `server/services/botService.js` runs before retrieval and catches any question
 with a price word (`price`, `charge`, `fee`, `commission`, `cut`, `percent`…). Its replies are
 fixed English text.
 
-- **Fixed here (copy only):** the "Two plans" overview it gives for commission questions said only
+- **Overview copy:** the "Two plans" overview it gives for commission questions said only
   "9% on appointments", so "commission on courses?" got a wrong number. It now gives 12% / 6% on
   products, courses and memberships, everything included, and no Platform Fee on goods.
-- **Still wrong, 16 phrasings:** "change the price" questions (Courses Q20 ×7, Products Q11 ×7)
-  get the plans overview instead of "yes, you can change it". "…free of charge?" (Courses Q8a,
-  Products Q4a) gets the Starter-plan reply. Proposed fix (not applied: it changes bot routing):
-  return `null` from `pricingReply` when the question is about changing a price or making an item
-  free, so it falls through to the docs, e.g.
-  `if (/\b(change|edit|update|badal\w*|free of charge)\b/.test(nq) && /\b(course|product|service|membership)s?\b/.test(nq)) return null;`
-- The pricing and FAQ layers answer in English even when the guest wrote Hinglish. Only the
-  model path follows the guest's language.
+- **Routing (approved by the founder 2026-12-18):** questions about changing a course, product,
+  service or membership price, or making one free of charge, now skip the canned reply and go to
+  the help docs. Before, 16 phrasings (Courses Q8a, Q20 ×7; Products Q4a, Q11 ×7) got the plans
+  overview. Guard: `ITEM_RE` + `ITEM_HOWTO_RE`; tests in `server/tests/unit/botService.test.js`.
+- **Still English-only:** the 20 phrasings the pricing layer still answers (Courses Q7 ×7, Products
+  Q10 ×6, Q16 ×6, Q30a) get a correct answer, but in English even when the guest wrote Hinglish.
+  Only the model path follows the guest's language.
 
 ## Gaps (the product can't answer these yet: not guesses)
 
