@@ -36,13 +36,14 @@
 /* ── Columns ── */
 .ck-cols { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 24px; max-width: 1120px; margin: 0 auto; padding: 24px; align-items: start; }
 .ck-card { min-width: 0; padding: 24px; border-radius: 24px; background: var(--bg-surface); }
-.ck-step { display: flex; flex-direction: column; min-height: clamp(508px, calc(100dvh - 112px), 620px); }
+/* Cards end above the floating "Powered by" pill (36px + 16px from the bottom). */
+.ck-step { display: flex; flex-direction: column; min-height: clamp(508px, calc(100dvh - 140px), 620px); }
 .ck-step > * { animation: ck-in var(--dur-base) var(--ease-out) backwards; }
 @keyframes ck-in { from { opacity: 0; transform: translateY(6px); } }
 .ck-step > h2 { font-size: 26px; }
 .ck-sub { color: var(--fg-2); font-size: 14px; }
 .ck-step > .ck-sub { margin-top: 6px; }
-.ck-sum { position: sticky; top: 87px; display: flex; flex-direction: column; min-height: clamp(508px, calc(100dvh - 112px), 620px); }
+.ck-sum { position: sticky; top: 87px; display: flex; flex-direction: column; min-height: clamp(508px, calc(100dvh - 140px), 620px); }
 .ck--embed .ck-sum { position: static; }
 .ck-sum__foot { margin-top: auto; padding-top: 16px; }
 
@@ -185,7 +186,7 @@
 @media (min-width: 900px) and (max-height: 720px) {
   .ck-cols { padding-block: 16px; }
   .ck-card { padding: 20px; }
-  .ck-step, .ck-sum { min-height: min(508px, calc(100dvh - 96px)); }
+  .ck-step, .ck-sum { min-height: calc(100dvh - 140px); }
   .ck-sum { top: 79px; }
   .ck-day { height: 44px; }
   .ck-form { gap: 12px 16px; margin-top: 14px; }
