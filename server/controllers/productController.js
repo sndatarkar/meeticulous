@@ -31,7 +31,11 @@ const extractObjectKey = (fileUrl) => {
 // Mint a short-lived signed URL for the product file. Works whether the bucket
 // is public or private, so it is safe to ship before flipping the bucket private.
 // Returns null on failure (caller maps that to a 404).
+// A host may paste an external File URL (e.g. Google Drive) instead of uploading.
+// That is not in our bucket, so there is nothing to sign: hand it back as-is
+// (the editor already warns hosts that external links can be shared).
 const signProductFile = async (fileUrl) => {
+  if (/^https?:\/\//i.test(fileUrl) && !fileUrl.includes(`/object/public/${PRODUCTS_BUCKET}/`)) return fileUrl;
   const objectKey = extractObjectKey(fileUrl);
   const { data: signed, error } = await supabaseAdmin.storage
     .from(PRODUCTS_BUCKET)
@@ -239,6 +243,11 @@ const getProduct = async (req, res) => {
   } catch (error) { safeError(res, error); }
 };
 
+// A lapsed grant (24 h or 3 downloads) is self-serve: the product checkout page
+// has "Already bought it? Get your link again" (resendDownloadLink below).
+const LAPSED_LINK_HELP = (why) =>
+  `${why} Open the product page and choose "Already bought it? Get your link again" for a fresh link.`;
+
 // ── GET /api/products/download/:token ────────────────────────
 // Secure file download — validates token, returns file_url, increments download_count
 const downloadProduct = async (req, res) => {
@@ -253,13 +262,9 @@ const downloadProduct = async (req, res) => {
     if (error || !purchase) return res.status(404).json({ message: 'Download link not found or expired' });
     if (purchase.payment_status !== 'paid') return res.status(403).json({ message: 'Payment not completed' });
     if (new Date(purchase.download_token_expires_at) < new Date())
-      return res.status(410).json({ message: 'Download link has expired. Contact the seller for a new link.' });
+      return res.status(410).json({ message: LAPSED_LINK_HELP('This download link has expired.') });
     if (purchase.download_count >= 3)
-      return res.status(410).json({ message: 'Download limit reached (3 downloads). Contact the seller.' });
-
-    // Increment download count
-    await supabaseAdmin.from('product_purchases')
-      .update({ download_count: purchase.download_count + 1 }).eq('id', purchase.id);
+      return res.status(410).json({ message: LAPSED_LINK_HELP('This link has been used 3 times, the limit.') });
 
     const fileUrl = purchase.products?.file_url;
     if (!fileUrl) return res.status(404).json({ message: 'File not found. Contact the seller.' });
@@ -267,6 +272,11 @@ const downloadProduct = async (req, res) => {
     // Mint a short-lived signed URL instead of leaking the public storage URL.
     const signedUrl = await signProductFile(fileUrl);
     if (!signedUrl) return res.status(404).json({ message: 'File not found. Contact the seller.' });
+
+    // Count the download only once there is a file to hand over, so a failed
+    // lookup never spends one of the buyer's 3 downloads.
+    await supabaseAdmin.from('product_purchases')
+      .update({ download_count: purchase.download_count + 1 }).eq('id', purchase.id);
 
     // Return the signed URL — frontend redirects to it
     res.json({

@@ -1,0 +1,103 @@
+'use strict';
+/**
+ * GET /api/products/download/:token
+ *   - an uploaded file (our `products` bucket) is served through a short-lived signed URL;
+ *   - an external File URL the host pasted (e.g. Google Drive) is returned as-is,
+ *     not fed to Storage signing (which 404'd every paid buyer);
+ *   - an expired link or a spent 3-download grant points the buyer at the
+ *     self-serve "Get your link again" on the product page, not at the seller.
+ */
+jest.mock('../../config/supabase', () => ({ supabaseAdmin: { from: jest.fn(), storage: { from: jest.fn() } } }));
+jest.mock('../../utils/httpError', () => ({ safeError: (res, e) => res.status(500).json({ message: String((e && e.message) || e) }) }));
+
+const { supabaseAdmin } = require('../../config/supabase');
+const { downloadProduct } = require('../../controllers/productController');
+
+const res = () => {
+  const r = {};
+  r.status = jest.fn().mockReturnValue(r);
+  r.json = jest.fn().mockReturnValue(r);
+  return r;
+};
+
+const FUTURE = new Date(Date.now() + 60 * 60 * 1000).toISOString();
+const PAST = new Date(Date.now() - 60 * 1000).toISOString();
+
+let update;
+let createSignedUrl;
+const setup = (purchase) => {
+  update = jest.fn(() => ({ eq: () => Promise.resolve({}) }));
+  supabaseAdmin.from.mockImplementation(() => ({
+    select: () => ({ eq: () => ({ single: () => Promise.resolve({ data: purchase, error: null }) }) }),
+    update,
+  }));
+  createSignedUrl = jest.fn((key) => Promise.resolve({ data: { signedUrl: `https://signed/${key}` }, error: null }));
+  supabaseAdmin.storage.from.mockReturnValue({ createSignedUrl });
+};
+
+const purchase = (fileUrl, over = {}) => ({
+  id: 'pur_1', payment_status: 'paid', download_token_expires_at: FUTURE, download_count: 0,
+  products: { file_url: fileUrl, title: 'Guide' }, ...over,
+});
+
+const call = async () => {
+  const r = res();
+  await downloadProduct({ params: { token: 'tok' } }, r);
+  return r;
+};
+
+beforeEach(() => jest.clearAllMocks());
+
+describe('downloadProduct — file location', () => {
+  test('uploaded file in our products bucket is signed', async () => {
+    setup(purchase('https://x.supabase.co/storage/v1/object/public/products/h1/guide.pdf'));
+    const r = await call();
+    expect(createSignedUrl).toHaveBeenCalledWith('h1/guide.pdf', 60);
+    expect(r.json).toHaveBeenCalledWith(expect.objectContaining({ file_url: 'https://signed/h1/guide.pdf', downloads_remaining: 2 }));
+  });
+
+  test('bare storage key is signed', async () => {
+    setup(purchase('h1/guide.pdf'));
+    const r = await call();
+    expect(createSignedUrl).toHaveBeenCalledWith('h1/guide.pdf', 60);
+    expect(r.json).toHaveBeenCalledWith(expect.objectContaining({ file_url: 'https://signed/h1/guide.pdf' }));
+  });
+
+  test('external File URL is returned as-is, never signed', async () => {
+    const drive = 'https://drive.google.com/file/d/abc/view?usp=sharing';
+    setup(purchase(drive));
+    const r = await call();
+    expect(createSignedUrl).not.toHaveBeenCalled();
+    expect(r.status).not.toHaveBeenCalled();
+    expect(r.json).toHaveBeenCalledWith(expect.objectContaining({ file_url: drive, title: 'Guide', downloads_remaining: 2 }));
+    expect(update).toHaveBeenCalledWith({ download_count: 1 });
+  });
+
+  test('a file that cannot be signed 404s without spending a download', async () => {
+    setup(purchase('h1/missing.pdf'));
+    createSignedUrl.mockResolvedValueOnce({ data: null, error: { message: 'not found' } });
+    const r = await call();
+    expect(r.status).toHaveBeenCalledWith(404);
+    expect(update).not.toHaveBeenCalled();
+  });
+});
+
+describe('downloadProduct — lapsed grant points at self-serve resend', () => {
+  test('expired link', async () => {
+    setup(purchase('h1/guide.pdf', { download_token_expires_at: PAST }));
+    const r = await call();
+    expect(r.status).toHaveBeenCalledWith(410);
+    const { message } = r.json.mock.calls[0][0];
+    expect(message).toMatch(/Already bought it\? Get your link again/);
+    expect(message).not.toMatch(/seller/i);
+  });
+
+  test('3-download limit reached', async () => {
+    setup(purchase('h1/guide.pdf', { download_count: 3 }));
+    const r = await call();
+    expect(r.status).toHaveBeenCalledWith(410);
+    const { message } = r.json.mock.calls[0][0];
+    expect(message).toMatch(/Already bought it\? Get your link again/);
+    expect(message).not.toMatch(/seller/i);
+  });
+});
