@@ -234,8 +234,15 @@ const updateCourse = async (req, res) => {
 };
 
 // ── DELETE /api/courses/:id ───────────────────────────────────
+// A sold course is never deleted: course_purchases is ON DELETE CASCADE, so it
+// would take buyer access and the sale rows payouts/ledger/withholding read.
 const deleteCourse = async (req, res) => {
   try {
+    const { count, error: soldErr } = await supabaseAdmin.from('course_purchases')
+      .select('id', { count: 'exact', head: true })
+      .eq('course_id', req.params.id).in('payment_status', ['paid', 'refunded']);
+    if (soldErr) return safeError(res, soldErr); // fail closed: unsure = keep it
+    if (count > 0) return res.status(409).json({ message: 'People have bought this. Hide it instead so they keep access.' });
     const { error } = await supabaseAdmin.from('courses')
       .delete().eq('id', req.params.id).eq('host_id', req.user.id);
     if (error) return safeError(res, error);
