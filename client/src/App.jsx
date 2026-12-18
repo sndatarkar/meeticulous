@@ -689,8 +689,14 @@ function App() {
   const profileMatch = /^\/([^/]+)\/?(?:(?:products|courses|membership)\/?)?$/.exec(location.pathname);
   const isProfilePath = !!profileMatch && !RESERVED_FIRST_SEGMENTS.includes(profileMatch[1].toLowerCase());
 
+  // Guest booking page (/:profileSlug/booking/:serviceSlug) is a focused checkout: the
+  // host's own bar (CheckoutFrame), no global navbar or footer. Terms and refund links
+  // live in its refund policy sheet.
+  const isBookingPage = /^\/[^/]+\/booking\/[^/]+\/?$/.test(location.pathname);
+
   const hideNavbar =
     chromeHidden ||
+    isBookingPage ||
     isProfilePath ||
     (communityV2 && inCommunityShell(location.pathname)) ||
     location.pathname.startsWith('/dashboard') ||
@@ -719,15 +725,11 @@ function App() {
     location.pathname === '/login-as-vendor' ||
     location.pathname === '/become-a-host';
 
-  // Guest booking page (/:profileSlug/booking/:serviceSlug) gets a stripped-down
-  // footer — CTA band + legal bar only, no link columns — so checkout stays focused.
-  const isBookingPage = /^\/[^/]+\/booking\/[^/]+\/?$/.test(location.pathname);
-
   const isProductPage = /^\/[^/]+\/(?:products?|courses?)\/[^/]+(?:\/(?:checkout|enrolled))?\/*$/i.test(location.pathname);
   // Signed-in users get the footer on public pages too: every app shell
   // (/dashboard, /user, /admin, /vendor-register, community shell…) is already
   // covered by hideNavbar, so a session alone is no reason to drop it.
-  const hideFooter = (hideNavbar || isAuthPage) && !isBookingPage;
+  const hideFooter = hideNavbar || isAuthPage;
 
   // Support bot rides along on public + host surfaces, but not admin, onboarding,
   // auth, or the stripped error/offline chrome.
@@ -756,7 +758,7 @@ function App() {
       {/* Keep error / offline pages a clean single card — consent is still
           surfaced on every normal page. */}
       {!chromeHidden && (
-        <ConsentBanner variant={location.pathname.startsWith('/lp') ? 'slim' : 'full'} />
+        <ConsentBanner variant={location.pathname.startsWith('/lp') || isBookingPage ? 'slim' : 'full'} />
       )}
       {!hideNavbar && <Navbar compact={serviceChrome} />}
       {/* The ONE <main> landmark for every route (pages and shells render <div>s);
@@ -1273,7 +1275,7 @@ function App() {
           state's minimal footer (useMinimalFooter) still renders there. */}
       {footerMode === 'minimal'
         ? !chromeHidden && !location.pathname.startsWith('/admin') && <Footer variant="minimal" />
-        : !isProductPage && !serviceChrome && !hideFooter && <Footer variant={isBookingPage ? 'minimal' : 'full'} showSignupCta={!/^\/(?:how-it-works|enterprise)\/*$/i.test(location.pathname)} />}
+        : !isProductPage && !serviceChrome && !hideFooter && <Footer variant="full" showSignupCta={!/^\/(?:how-it-works|enterprise)\/*$/i.test(location.pathname)} />}
       </RouteErrorBoundary>
       {!hideBot && (
         <Suspense fallback={null}>
