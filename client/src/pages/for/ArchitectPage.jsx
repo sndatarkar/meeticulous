@@ -883,7 +883,7 @@ export default function ArchitectPage() {
             ))}
           </div>
           <div className="mt-12 flex flex-col items-center justify-between gap-3 border-t border-black/5 pt-6 text-center sm:flex-row sm:text-left">
-            <p className="text-xs text-slate-500">© 2026 Meeticulous. <OperatorCredit /></p>
+            <p className="text-xs text-slate-500">© {new Date().getFullYear()} Meeticulous. <OperatorCredit /></p>
             <p className="text-xs text-slate-500">Made for India&apos;s architects &amp; interior designers</p>
           </div>
         </div>

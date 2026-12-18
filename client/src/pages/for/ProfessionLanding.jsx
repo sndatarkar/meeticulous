@@ -41,7 +41,7 @@ const NAV = [
   { label: 'Pricing', href: '#pricing' },
   { label: 'FAQ', href: '#faq' },
 ];
-const YEAR = 2026;
+const YEAR = new Date().getFullYear();
 
 /* ── Minimal page footer — brand line + accent trust line + "Made for India's …" ── */
 function ForFooter({ madeFor, label }) {

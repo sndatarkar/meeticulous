@@ -249,7 +249,7 @@ const SidebarBody = ({ sections, plan, badges, activeTo, onNavigate, collapsed =
               <Sparkles className="h-3 w-3 shrink-0" strokeWidth={2.4} />
               View changelog
             </a>
-            <p className="px-1.5 pt-0.5 text-[9.5px] font-medium text-ink/30">© 2026 Meeticulous</p>
+            <p className="px-1.5 pt-0.5 text-[9.5px] font-medium text-ink/30">© {new Date().getFullYear()} Meeticulous</p>
           </>
         )}
       </div>
