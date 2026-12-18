@@ -17,17 +17,22 @@ const isSuperAdmin = () => {
   try { return sessionCan(JSON.parse(localStorage.getItem('bas_admin') || 'null'), '*'); } catch { return false; }
 };
 
+// Every key the server reads (planService.getLimit). Keys no code enforces say so, so
+// an admin never edits a number expecting it to change something (audit F22).
 const LIMIT_KEYS = [
   ['services', 'Services'],
-  ['bookings_per_year', 'Bookings / year'],
+  ['bookings_per_year', 'Bookings / year — not enforced'],
   ['digital_products', 'Digital products'],
   ['categories', 'Service categories'],
-  ['calendar_integrations', 'Calendar integrations'],
-  ['profile_theme_colors', 'Theme colors'],
+  ['calendar_integrations', 'Calendar integrations — not enforced'],
+  ['profile_theme_colors', 'Theme colors — not enforced'],
   ['reminder_flows', 'Reminder flows'],
   ['followup_flows', 'Follow-up flows'],
   ['free_services', 'Free services'],
   ['webhooks', 'Webhook URLs'],
+  ['crm', 'Client CRM (most-recent clients, -1 all)'],
+  ['ai_generations', 'AI writes per 30 days'],
+  ['insights', 'Creator Intelligence (-1 on, 0 off)'],
 ];
 
 const FEATURE_KEYS = [
@@ -289,8 +294,8 @@ const AdminPlans = () => {
             <p className="text-xs font-bold adm-t3r mb-2">Limits <span className="normal-case font-normal">(-1 = unlimited)</span></p>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4">
               {LIMIT_KEYS.map(([k, label]) => (
-                <div key={k}><label className="block text-[10px] font-semibold adm-t3 mb-1">{label}</label>
-                  <input type="number" min="-1" className="fb-input text-sm" value={form.limits[k] ?? 0}
+                <div key={k}><label htmlFor={`limit-${k}`} className="block text-[10px] font-semibold adm-t3 mb-1">{label}</label>
+                  <input id={`limit-${k}`} type="number" min="-1" className="fb-input text-sm" value={form.limits[k] ?? 0}
                     onChange={(e) => setForm((f) => ({ ...f, limits: { ...f.limits, [k]: Number(e.target.value) } }))} /></div>
               ))}
             </div>
@@ -314,7 +319,7 @@ const AdminPlans = () => {
               ))}
             </div>
 
-            <p className="text-xs font-bold adm-t3r mb-2">Feature toggles</p>
+            <p className="text-xs font-bold adm-t3r mb-2">Feature toggles <span className="normal-case font-normal">Display only — no code reads these.</span></p>
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-x-4 gap-y-1.5 mb-4 text-[12px] adm-t2">
               {FEATURE_KEYS.map((k) => (
                 <label key={k} className="flex items-center gap-1.5">
