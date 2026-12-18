@@ -8,6 +8,9 @@ const planService = require('../services/planService');
 
 // Pricing v2 §4 item 2: the full phone number in the CRM is Pro-only.
 const masksPhones = (req) => planService.isFreeSlug(req.vendorPlan || planService.FREE_PLAN);
+// The host's client cap: the live limits.crm value (Starter) or -1 (unlimited).
+// requireCrm has already blocked crm 0/absent. Every handler reads it from here.
+const capOf = (req) => req.vendorPlanData?.limits?.crm ?? -1;
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const NOTE_MAX = 5000;
@@ -17,9 +20,8 @@ const fail = (res, err, msg) => { console.error('crm:', msg, err?.message || err
 const listCustomers = async (req, res) => {
   try {
     const { q = '', page = '1', sort = 'recent', filter = null } = req.query;
-    // Free plan sees its N most-recent clients (limits.crm); paid = -1 (unlimited).
-    // requireCrm has already blocked crm 0/absent, so this is 10 (free) or -1 (paid).
-    const maxClients = req.vendorPlanData?.limits?.crm ?? -1;
+    // Free plan sees its N most-recent clients (the live limits.crm value); paid = -1.
+    const maxClients = capOf(req);
     const out = await crmService.listClients(req.user.id, {
       q: String(q), page: Math.max(1, parseInt(page, 10) || 1), sort, filter, maxClients,
       maskPhones: masksPhones(req),
@@ -32,6 +34,8 @@ const listCustomers = async (req, res) => {
 const getCustomer = async (req, res) => {
   try {
     if (!UUID_RE.test(req.params.id)) return res.status(404).json({ message: 'Client not found.' });
+    const cust = await ownedCustomer(req);
+    if (!cust) return res.status(404).json({ message: 'Client not found.' });
     const detail = await crmService.getClient(req.user.id, req.params.id, { maskPhones: masksPhones(req) });
     if (!detail) return res.status(404).json({ message: 'Client not found.' });
     return res.json(detail);
@@ -43,8 +47,7 @@ const exportCsv = async (req, res) => {
   try {
     // Export honours the same plan cap as the list — a free host exports only their
     // N most-recent clients, a paid host exports everything (maxClients -1).
-    const maxClients = req.vendorPlanData?.limits?.crm ?? -1;
-    const { clients } = await crmService.listClients(req.user.id, { pageSize: 100000, sort: 'ltv', maxClients, maskPhones: masksPhones(req) });
+    const { clients } = await crmService.listClients(req.user.id, { pageSize: 100000, sort: 'ltv', maxClients: capOf(req), maskPhones: masksPhones(req) });
     const esc = (v) => {
       const s = v == null ? '' : String(v);
       return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
@@ -63,27 +66,38 @@ const exportCsv = async (req, res) => {
 // get a note/attribute. The client calls this to obtain a stable UUID handle
 // before opening the detail page. Host-scoped; key travels in the BODY (no PII
 // in URLs). ensureCustomer is idempotent.
+// A capped (Starter) host's list carries opaque 'h:' keys, resolved back only among
+// its capped clients; a raw 'p:' / 'e:' key is accepted only from an uncapped host,
+// so a Starter host cannot open client N+1 by typing their phone number.
 const resolveCustomer = async (req, res) => {
   try {
-    const key = String(req.body?.customer_key || '').trim();
-    if (!/^[pe]:/.test(key)) return res.status(400).json({ message: 'Invalid client key.' });
+    const raw = String(req.body?.customer_key || '').trim();
+    if (!/^[peh]:/.test(raw)) return res.status(400).json({ message: 'Invalid client key.' });
+    const cap = capOf(req);
+    let key = null;
+    if (raw.startsWith('h:')) key = await crmService.keyFromPublic(req.user.id, raw, cap);
+    else if (cap === -1) key = raw;
+    if (!key) return res.status(404).json({ message: 'Client not found.' });
     const row = await crmService.ensureCustomer(req.user.id, key);
     return res.json({ id: row.id });
   } catch (err) { return fail(res, err, 'Could not open client.'); }
 };
 
 // Resolve the :id (a crm_customers handle OR a guest profile id) to a host-owned
-// row, or null. Shares getClient's resolver so notes/attributes work on the same
-// profile-id links that open the detail page.
-const ownedCustomer = async (hostId, id) => {
-  if (!UUID_RE.test(id)) return null;
-  return crmService.resolveClientHandle(hostId, id);
+// row inside the host's plan cap, or null. Shares getClient's resolver so
+// notes/attributes work on the same profile-id links that open the detail page.
+const ownedCustomer = async (req) => {
+  const hostId = req.user.id;
+  if (!UUID_RE.test(req.params.id)) return null;
+  const row = await crmService.resolveClientHandle(hostId, req.params.id);
+  if (!row) return null;
+  return (await crmService.isWithinCap(hostId, row.customer_key, capOf(req))) ? row : null;
 };
 
 // POST /api/crm/customers/:id/notes  { body, booking_id? }
 const addNote = async (req, res) => {
   try {
-    const cust = await ownedCustomer(req.user.id, req.params.id);
+    const cust = await ownedCustomer(req);
     if (!cust) return res.status(404).json({ message: 'Client not found.' });
     const body = String(req.body?.body || '').trim();
     if (!body) return res.status(400).json({ message: 'Note cannot be empty.' });
@@ -107,7 +121,7 @@ const addNote = async (req, res) => {
 // GET /api/crm/customers/:id/notes
 const listNotes = async (req, res) => {
   try {
-    const cust = await ownedCustomer(req.user.id, req.params.id);
+    const cust = await ownedCustomer(req);
     if (!cust) return res.status(404).json({ message: 'Client not found.' });
     const { data, error } = await supabaseAdmin
       .from('crm_notes').select('*').eq('customer_id', cust.id).eq('host_id', req.user.id)
@@ -120,7 +134,7 @@ const listNotes = async (req, res) => {
 // DELETE /api/crm/customers/:id/notes/:noteId
 const deleteNote = async (req, res) => {
   try {
-    const cust = await ownedCustomer(req.user.id, req.params.id);
+    const cust = await ownedCustomer(req);
     if (!cust) return res.status(404).json({ message: 'Client not found.' });
     const { data, error } = await supabaseAdmin
       .from('crm_notes').delete().eq('id', req.params.noteId).eq('host_id', req.user.id)
@@ -134,7 +148,7 @@ const deleteNote = async (req, res) => {
 // PATCH /api/crm/customers/:id/attributes  { tags?, ... } — shallow-merge into jsonb.
 const patchAttributes = async (req, res) => {
   try {
-    const cust = await ownedCustomer(req.user.id, req.params.id);
+    const cust = await ownedCustomer(req);
     if (!cust) return res.status(404).json({ message: 'Client not found.' });
     const incoming = req.body && typeof req.body === 'object' ? req.body : {};
     if (Array.isArray(incoming.tags)) {
@@ -145,6 +159,8 @@ const patchAttributes = async (req, res) => {
       .from('crm_customers').update({ attributes: merged, updated_at: new Date().toISOString() })
       .eq('id', cust.id).eq('host_id', req.user.id).select('*').single();
     if (error) throw error;
+    // The row's customer_key is 'p:<phone>': swap it for the opaque key on Starter.
+    if (masksPhones(req)) return res.json({ ...data, customer_key: crmService.publicKey(req.user.id, data.customer_key) });
     return res.json(data);
   } catch (err) { return fail(res, err, 'Could not update client.'); }
 };

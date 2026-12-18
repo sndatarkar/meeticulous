@@ -52,10 +52,10 @@ const FEATURE_SLUGS = [
 const HELP_DOC_SLUGS = [
   'booking-a-service', 'signing-in-with-your-phone', 'otp-problems',
   'is-my-booking-confirmed', 'reschedule-or-cancel', 'refunds-and-failed-payments',
-  'leaving-a-review', 'buying-digital-products', 'your-profile-and-email-preferences',
+  'leaving-a-review', 'buying-digital-products', 'buying-video-courses', 'your-profile-and-email-preferences',
   'becoming-a-host', 'creating-and-managing-services', 'availability-and-google-calendar',
   'getting-paid', 'plans-and-upgrading', 'why-am-i-not-getting-bookings',
-  'your-username-and-booking-link', 'branding-and-theme-colours', 'selling-digital-products',
+  'your-username-and-booking-link', 'branding-and-theme-colours', 'selling-digital-products', 'selling-video-courses',
   'reminders-notifications-and-badges', 'kyc-and-verification',
   'what-is-meeticulous', 'pricing-and-commission',
   'is-my-payment-and-data-safe', 'whats-not-supported-yet',

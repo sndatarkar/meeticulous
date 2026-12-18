@@ -16,10 +16,11 @@ vi.mock('../services/api', () => ({
 vi.mock('react-hot-toast', () => ({ default: Object.assign(() => {}, { success: () => {}, error: () => {} }) }));
 vi.mock('../utils/celebration', () => ({ fireCelebration: vi.fn() }));
 vi.mock('../utils/loadRazorpay', () => ({ default: vi.fn(() => Promise.resolve(true)) }));
-vi.mock('../context/AuthContext', () => ({ useAuth: () => ({ user: null, updateUser: vi.fn() }) }));
+const updateUser = vi.fn();
+vi.mock('../context/AuthContext', () => ({ useAuth: () => ({ user: null, updateUser }) }));
 vi.mock('../services/analytics', () => ({ analytics: { track: vi.fn() }, EVENTS: { UPGRADE_STARTED: 's', UPGRADE_COMPLETED: 'c' } }));
 
-import { getPublicPlans, createSubscription, getMe, advanceToLive } from '../services/api';
+import { getPublicPlans, createSubscription, getMe, advanceToLive, syncSubscription } from '../services/api';
 import { analytics } from '../services/analytics';
 import PlanCheckout, { priceLines } from '../pages/upgrade/PlanCheckout';
 
@@ -111,4 +112,33 @@ test('after paying, the dashboard never calls advanceToLive', async () => {
   expect(await screen.findByText(/You’re on Pro\./, {}, { timeout: 5000 })).toBeInTheDocument();
   expect(advanceToLive).not.toHaveBeenCalled();
   expect(analytics.track).toHaveBeenCalledWith('c', { trigger: 'commission', cadence: 'annual', plan: 'premium' });
+}, 10000);
+
+// Audit F6: the sync profile carries the EFFECTIVE plan and the raw billing_plan. A
+// payment that has not switched Pro on yet (effective plan still free) is never "done".
+test('a sync that still reads free waits; billing_plan reaches the session', async () => {
+  getMe.mockResolvedValue({ data: { name: 'Riya', plan: 'free', billing_details: { state: 'Maharashtra', state_code: 'MH' } } });
+  show();
+  fireEvent.click(await screen.findByRole('button', { name: 'Continue' }));
+  fireEvent.click(await screen.findByRole('button', { name: 'Pay ₹899' }));
+  await waitFor(() => expect(rzp).toBeTruthy());
+  syncSubscription.mockResolvedValue({ data: { profile: { plan: 'free', billing_plan: 'premium', plan_expires_at: '2020-01-01T00:00:00Z' } } });
+  getMe.mockResolvedValue({ data: { name: 'Riya', plan: 'free', billing_plan: 'premium' } });
+  rzp.handler();
+  expect(await screen.findByText(/Still confirming your payment/, {}, { timeout: 5000 })).toBeInTheDocument();
+  expect(screen.queryByText(/You’re on Pro\./)).toBeNull();
+  expect(updateUser).toHaveBeenCalledWith(expect.objectContaining({ plan: 'free', billing_plan: 'premium' }));
+}, 10000);
+
+test('once Pro is on, the whole fresh profile refreshes the session', async () => {
+  getMe.mockResolvedValue({ data: { name: 'Riya', plan: 'free', billing_details: { state: 'Maharashtra', state_code: 'MH' } } });
+  show();
+  fireEvent.click(await screen.findByRole('button', { name: 'Continue' }));
+  fireEvent.click(await screen.findByRole('button', { name: 'Pay ₹899' }));
+  await waitFor(() => expect(rzp).toBeTruthy());
+  const fresh = { name: 'Riya', plan: 'premium', billing_plan: 'premium', subscription_status: 'active' };
+  getMe.mockResolvedValue({ data: fresh });
+  rzp.handler();
+  expect(await screen.findByText(/You’re on Pro\./, {}, { timeout: 5000 })).toBeInTheDocument();
+  expect(updateUser).toHaveBeenCalledWith(fresh);
 }, 10000);

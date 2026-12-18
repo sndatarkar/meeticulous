@@ -240,7 +240,8 @@ const ProPreview = ({ go }) => (
     <div className="grid grid-cols-2 gap-2 sm:gap-3">
       <GhostCard title="Revenue forecast" line="Confirmed money, then the next 30 days" shape="bars" />
       <GhostCard title="Win-back list" line="Guests who haven't booked lately" shape="rows" />
-      <GhostCard title="Peer benchmarks" line="How you compare with similar hosts" soon />
+      {/* Peer benchmarks are not built (2026-12-18), so the fourth card is Audience, which is. */}
+      <GhostCard title="Audience" line="New vs returning guests, your top clients" shape="rows" />
       <GhostCard title="Weekly moves" line="One suggested action each week" soon />
     </div>
   </section>

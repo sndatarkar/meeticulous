@@ -16,7 +16,7 @@ jest.mock('../../services/ai/anthropicClient', () => ({ isConfigured: jest.fn(()
 // regenerateCount backs the NEW per-session regenerate-cap query
 // (.eq('session_id', ...).eq('kind', 'regenerate')) — distinct from
 // ownedSessionIds, which backs the ownership check (.eq('kind', 'generate')).
-const state = { count: 0, insertErr: null, ownedSessionIds: [], missingTableErr: null, insertedRows: [], countErr: null, sessionIdQueryCount: 0, regenerateCount: 0 };
+const state = { count: 0, windowRegenerates: 0, deletedIds: [], insertErr: null, ownedSessionIds: [], missingTableErr: null, insertedRows: [], countErr: null, sessionIdQueryCount: 0, regenerateCount: 0 };
 jest.mock('../../config/supabase', () => {
   const q = () => {
     const calls = { eq: [] };
@@ -38,9 +38,18 @@ jest.mock('../../config/supabase', () => {
       }
       if (sessionEq) return res({ count: state.ownedSessionIds.includes(sessionEq[1]) ? 1 : 0, error: null });
       if (state.countErr) return res({ count: null, error: { message: state.countErr } });
-      return res({ count: state.count, error: null });
+      // Quota-window count: kind='generate' alone, or every kind (no kind filter).
+      if (kindEq && kindEq[1] === 'generate') return res({ count: state.count, error: null });
+      return res({ count: state.count + state.windowRegenerates, error: null });
     };
-    o.insert = jest.fn((row) => { state.insertedRows.push(row); return Promise.resolve({ error: state.insertErr }); });
+    // insert(row).select('id').single() → { data: { id } }: the reserved usage row.
+    o.insert = jest.fn((row) => {
+      state.insertedRows.push(row);
+      const id = `row-${state.insertedRows.length}`;
+      const single = () => Promise.resolve(state.insertErr ? { data: null, error: state.insertErr } : { data: { id }, error: null });
+      return { select: () => ({ single }) };
+    });
+    o.delete = jest.fn(() => ({ eq: jest.fn((field, value) => { state.deletedIds.push(value); return Promise.resolve({ error: null }); }) }));
     return o;
   };
   return { supabaseAdmin: { from: jest.fn(q) } };
@@ -59,7 +68,7 @@ const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
 const MAX_REGENERATIONS_PER_SESSION = 8;
 
 beforeEach(() => {
-  state.count = 0; state.insertErr = null; state.ownedSessionIds = [];
+  state.count = 0; state.windowRegenerates = 0; state.deletedIds = []; state.insertErr = null; state.ownedSessionIds = [];
   state.missingTableErr = null; state.insertedRows = [];
   state.countErr = null; state.sessionIdQueryCount = 0; state.regenerateCount = 0;
   generateListing.mockReset(); planService.getLimit.mockReset();
@@ -95,6 +104,7 @@ test('429 when generate quota exhausted', async () => {
   expect(payload.current_plan).toBe('starter');
   expect(payload.limit).toBe(1);
   expect(payload.unlock_at).toBeTruthy();
+  expect(payload.upgrade_required).toBe(true); // the toast offers Pro (audit F16)
 });
 
 test('200 generate returns fields + new session_id, consumes quota', async () => {
@@ -111,18 +121,54 @@ test('200 generate returns fields + new session_id, consumes quota', async () =>
 
 const OWNED_SESSION_ID = '22222222-2222-2222-2222-222222222222'; // must be a real UUID: the column is UUID NOT NULL
 
-test('regenerate with an OWNED session_id does not check quota', async () => {
-  planService.getLimit.mockResolvedValue(1);
-  state.count = 5; // over limit, but an owned regenerate must ignore it
+test('Pro (unlimited) regenerate with an OWNED session_id never 429s on the quota', async () => {
+  planService.getLimit.mockResolvedValue(-1);
+  state.count = 500;
   state.ownedSessionIds.push(OWNED_SESSION_ID); // a prior 'generate' row for this host+session exists
   generateListing.mockResolvedValue({ fields: okFields, model: 'claude-sonnet-5' });
   const res = mkRes();
-  await generateAiListing({ user: { id: 'h1' }, vendorPlan: 'starter', body: { title: 'X', session_id: OWNED_SESSION_ID } }, res);
+  await generateAiListing({ user: { id: 'h1' }, vendorPlan: 'premium', body: { title: 'X', session_id: OWNED_SESSION_ID } }, res);
   expect(res.status).toHaveBeenCalledWith(200);
   expect(generateListing).toHaveBeenCalledWith(expect.objectContaining({ regenerate: true }));
   const payload = res.json.mock.calls[0][0];
-  expect(payload.session_id).toBe(OWNED_SESSION_ID); // reuses the owned session, no fresh quota unit
-  expect(state.insertedRows[0].kind).toBe('regenerate'); // no 'generate' unit consumed
+  expect(payload.session_id).toBe(OWNED_SESSION_ID); // reuses the owned session
+  expect(state.insertedRows[0].kind).toBe('regenerate');
+});
+
+// Audit B / F11: on a capped plan every AI write counts, regenerates included,
+// and the usage row is reserved BEFORE the AI call and given back if it fails.
+test('Starter at 9 generates + 1 regenerate → the next regenerate is 429', async () => {
+  planService.getLimit.mockResolvedValue(10);
+  state.count = 9; state.windowRegenerates = 1;
+  state.ownedSessionIds.push(OWNED_SESSION_ID);
+  const res = mkRes();
+  await generateAiListing({ user: { id: 'h1' }, vendorPlan: 'starter', body: { title: 'X', session_id: OWNED_SESSION_ID } }, res);
+  expect(res.status).toHaveBeenCalledWith(429);
+  expect(generateListing).not.toHaveBeenCalled();
+});
+
+test('Starter at 9, AI call fails → the reserved write is given back', async () => {
+  planService.getLimit.mockResolvedValue(10);
+  state.count = 9;
+  generateListing.mockImplementation(async () => {
+    expect(state.insertedRows).toHaveLength(1); // reserved before the call
+    throw new Error('AI_UNAVAILABLE');
+  });
+  const res = mkRes();
+  await generateAiListing({ user: { id: 'h1' }, vendorPlan: 'starter', body: { title: 'X' } }, res);
+  expect(res.status).toHaveBeenCalledWith(503);
+  expect(state.insertedRows).toHaveLength(1);
+  expect(state.deletedIds).toEqual(['row-1']); // usage back to 9
+});
+
+test('a successful write keeps its reserved row', async () => {
+  planService.getLimit.mockResolvedValue(10);
+  generateListing.mockResolvedValue({ fields: okFields, model: 'claude-sonnet-5' });
+  const res = mkRes();
+  await generateAiListing({ user: { id: 'h1' }, vendorPlan: 'starter', body: { title: 'X' } }, res);
+  expect(res.status).toHaveBeenCalledWith(200);
+  expect(state.insertedRows).toHaveLength(1);
+  expect(state.deletedIds).toEqual([]);
 });
 
 test('regenerate at the per-session cap returns 429, generateListing not called', async () => {
@@ -133,6 +179,7 @@ test('regenerate at the per-session cap returns 429, generateListing not called'
   await generateAiListing({ user: { id: 'h1' }, vendorPlan: 'starter', body: { title: 'X', session_id: OWNED_SESSION_ID } }, res);
   expect(res.status).toHaveBeenCalledWith(429);
   expect(res.json.mock.calls[0][0].message).toMatch(/regeneration limit/i);
+  expect(res.json.mock.calls[0][0].upgrade_required).toBeUndefined(); // a per-draft cap, not a plan limit
   expect(generateListing).not.toHaveBeenCalled();
 });
 

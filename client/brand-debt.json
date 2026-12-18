@@ -242,9 +242,6 @@
   "components/dashboard/BookingDetail.jsx": {
     "radius": 7
   },
-  "components/dashboard/CategoriesSection.jsx": {
-    "rawErrorToast": 1
-  },
   "components/dashboard/DashboardKycBanner.jsx": {
     "radius": 3
   },
@@ -479,7 +476,7 @@
   "pages/CatalogV2.jsx": {
     "radius": 25,
     "shadow": 2,
-    "rawErrorToast": 3
+    "rawErrorToast": 1
   },
   "pages/ClientDetail.jsx": {
     "radius": 18
@@ -624,7 +621,7 @@
   },
   "pages/ServiceDetail.jsx": {
     "colour": 9,
-    "offPalette": 44
+    "offPalette": 39
   },
   "pages/Stats.jsx": {
     "radius": 2
@@ -1306,7 +1303,7 @@
     "radius": 5
   },
   "pages/grow/GrowReviews.jsx": {
-    "radius": 4,
+    "radius": 3,
     "rawErrorToast": 2
   },
   "pages/grow/GrowShell.jsx": {
@@ -1315,7 +1312,7 @@
   },
   "pages/grow/YourPage.jsx": {
     "colour": 7,
-    "radius": 14,
+    "radius": 13,
     "shadow": 1
   },
   "pages/guest/GuestKit.jsx": {

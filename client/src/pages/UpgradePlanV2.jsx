@@ -10,7 +10,10 @@ import SettingsShell from './settings/SettingsShell';
 
 const UpgradePlanV2 = () => {
   const { user } = useAuth();
-  if (isFreePlan(user?.plan) && !user?.gift) return <UpgradePlan embedded offer />;
+  // An active mandate on renewal day reads free (plan_expires_at = period end) until the
+  // charge webhook lands: it is about to renew, so it keeps the billing view, not the offer.
+  const renewing = user?.has_payment_mandate && user?.subscription_status === 'active';
+  if (isFreePlan(user?.plan) && !user?.gift && !renewing) return <UpgradePlan embedded offer />;
   return (
     <SettingsShell pane="plan" sub="Your plan, what Pro adds, and how you pay.">
       <UpgradePlan embedded />

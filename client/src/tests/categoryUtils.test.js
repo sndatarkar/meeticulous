@@ -1,17 +1,21 @@
 import { describe, it, expect } from 'vitest';
 import { getCategoryRules, groupCategories, categoryLabel } from '../utils/categoryUtils';
 
+// Rules come from the plan's live limits.categories value (GET /host/categories
+// returns it): 0 = locked, N = up to N, -1 = unlimited. No plan slugs.
 describe('getCategoryRules', () => {
-  it('locks free/starter/explorer', () => {
-    expect(getCategoryRules('starter')).toEqual({ locked: true, max: 1 });
-    expect(getCategoryRules('explorer')).toEqual({ locked: true, max: 1 });
-    expect(getCategoryRules(undefined)).toEqual({ locked: true, max: 1 });
+  it('-1 is unlimited', () => {
+    expect(getCategoryRules(-1)).toEqual({ locked: false, max: Infinity });
   });
-  it('creator can manage 1', () => {
-    expect(getCategoryRules('creator')).toEqual({ locked: false, max: 1 });
+  it('a positive limit allows that many', () => {
+    expect(getCategoryRules(1)).toEqual({ locked: false, max: 1 });
+    expect(getCategoryRules(3)).toEqual({ locked: false, max: 3 });
   });
-  it('professional can manage 3', () => {
-    expect(getCategoryRules('professional')).toEqual({ locked: false, max: 3 });
+  it('0 is locked', () => {
+    expect(getCategoryRules(0)).toEqual({ locked: true, max: 0 });
+  });
+  it('a missing limit is locked (fail closed; the server decides anyway)', () => {
+    expect(getCategoryRules(undefined).locked).toBe(true);
   });
 });
 

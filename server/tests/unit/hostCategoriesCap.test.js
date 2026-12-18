@@ -27,7 +27,7 @@ jest.mock('../../config/supabase', () => ({
   },
 }));
 
-const { updateCategories } = require('../../controllers/hostController');
+const { updateCategories, getMyCategories } = require('../../controllers/hostController');
 
 const res = () => { const r = {}; r.status = jest.fn(() => r); r.json = jest.fn(() => r); return r; };
 const call = (vendorPlan, categories) => {
@@ -55,4 +55,16 @@ test('Pro: unlimited categories are saved', async () => {
   expect(r.status).not.toHaveBeenCalled();
   expect(mockUpdated.categories).toEqual(['yoga', 'fitness', 'nutrition']);
   expect(r.json).toHaveBeenCalledWith(expect.objectContaining({ services_cleared: 0 }));
+});
+
+// Audit B / F4: the dashboard reads its category rule from this GET, not from a
+// retired plan-slug list, so the plan's live limit travels with the categories.
+test('GET returns the plan limit with the categories', async () => {
+  mockUpdated = { categories: ['yoga'] };
+  const r = res();
+  await getMyCategories({ user: { id: 'h1' }, vendorPlan: 'premium' }, r);
+  expect(r.json).toHaveBeenCalledWith(expect.objectContaining({ primary_category: 'yoga', categories: ['yoga'], limit: -1 }));
+  const r2 = res();
+  await getMyCategories({ user: { id: 'h1' }, vendorPlan: 'free' }, r2);
+  expect(r2.json.mock.calls[0][0].limit).toBe(1);
 });

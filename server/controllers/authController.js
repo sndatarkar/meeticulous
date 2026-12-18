@@ -156,7 +156,12 @@ const serializeProfile = async (profile, session) => {
   is_host:                  !!profile.is_host,
   // Signup timestamp — the cohort key for analytics identify (client analytics/person.js).
   created_at:               profile.created_at || null,
-  plan:                     profile.plan || 'free',
+  // `plan` is the EFFECTIVE plan, the one the server enforces: an expired Pro reads
+  // `free`, so every client gate (`user.plan`) matches what the API allows (audit F6).
+  // `billing_plan` is the raw row value, for the billing screens only (renewal price,
+  // "Renew Pro"); never gate a feature on it.
+  plan:                     planService.resolveVendorPlan(profile),
+  billing_plan:             profile.plan || 'free',
   plan_expires_at:          profile.plan_expires_at || null,
   billing_cadence:          profile.billing_cadence || null,
   subscription_status:      profile.subscription_status || null,
