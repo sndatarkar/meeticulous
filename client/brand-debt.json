@@ -242,9 +242,6 @@
   "components/dashboard/BookingDetail.jsx": {
     "radius": 7
   },
-  "components/dashboard/CategoriesSection.jsx": {
-    "rawErrorToast": 1
-  },
   "components/dashboard/DashboardKycBanner.jsx": {
     "radius": 3
   },
@@ -479,7 +476,7 @@
   "pages/CatalogV2.jsx": {
     "radius": 25,
     "shadow": 2,
-    "rawErrorToast": 3
+    "rawErrorToast": 1
   },
   "pages/ClientDetail.jsx": {
     "radius": 18
