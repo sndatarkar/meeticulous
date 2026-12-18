@@ -10,7 +10,7 @@ vi.mock('../../components/common/Seo', () => ({
 import { getBlogs } from '../../services/api';
 import Blog from '../Blog';
 import { BLOG_POSTS } from '../../data/blogPosts';
-import { BLOG_TOPICS, topicOf, START_HERE, BY_PROFESSION, PRODUCT_STEPS } from '../../data/blogIndex';
+import { BLOG_TOPICS, topicOf, START_HERE, HELPFUL, SEARCH_HINT, BY_PROFESSION, PRODUCT_STEPS } from '../../data/blogIndex';
 
 const post = (slug, extra = {}) => ({
   slug, title: `Title of ${slug}`, excerpt: 'Excerpt.', date: 'Dec 10, 2026', readMins: 5, image: null, ...extra,
@@ -36,6 +36,7 @@ const section = async (name) => (await screen.findByRole('heading', { name })).c
 const postLinks = (el) => [...el.querySelectorAll('a[href^="/blog/"]')].map((a) => a.getAttribute('href').slice(6));
 
 beforeEach(() => {
+  window.history.replaceState(null, '', '/blog');
   getBlogs.mockReset();
   getBlogs.mockResolvedValue({ data: { posts: POSTS } });
 });
@@ -93,6 +94,42 @@ describe('Blog list', () => {
     expect(screen.getByText(/No guide on that yet/)).toBeInTheDocument();
   });
 
+  it('offers good first reads when nothing is close, and the closest guides when something is', async () => {
+    getBlogs.mockResolvedValue({ data: { posts: [...HELPFUL.map((s) => post(s)), post('y', { title: 'Yoga classes' })] } });
+    await renderAt('/blog?q=zzz');
+    expect((await screen.findByRole('status')).textContent).toContain('0 guides for “zzz”');
+    expect(postLinks(screen.getByRole('status').closest('section'))).toEqual(HELPFUL);
+    fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'yoga zzz' } });
+    expect(screen.getByText(/No exact match/)).toBeInTheDocument();
+    expect(postLinks(screen.getByRole('status').closest('section'))).toEqual(['y']);
+  });
+
+  it('looks in every topic when the picked one has no match', async () => {
+    getBlogs.mockResolvedValue({ data: { posts: [post(START_HERE[1]), post('how-to-start-online-yoga-classes', { title: 'Yoga classes' })] } });
+    await renderAt('/blog?topic=reviews&q=yoga');
+    expect((await screen.findByRole('status')).textContent).toContain('0 guides');
+    expect(postLinks(screen.getByRole('status').closest('section'))).toEqual(['how-to-start-online-yoga-classes']);
+  });
+
+  it('brings up the calculator that fits the search, once', async () => {
+    await renderAt('/blog?q=no-shows');
+    const tools = await screen.findByRole('list', { name: 'Matching tools' });
+    expect(within(tools).getByRole('link')).toHaveAttribute('href', '/tools/no-show-cost-calculator');
+    expect(screen.getAllByRole('link', { name: /No-show cost calculator/ })).toHaveLength(1);
+  });
+
+  it('keeps the search in the address, without a router page view per letter, and reopens it', async () => {
+    const { unmount } = await renderAt();
+    fireEvent.change(await screen.findByRole('searchbox'), { target: { value: 'title' } });
+    expect(window.location.search).toBe('?q=title');
+    expect(screen.getByTestId('where').textContent).toBe('');
+    fireEvent.click(screen.getByRole('button', { name: 'Reviews 3' }));
+    expect(screen.getByTestId('where').textContent).toBe('?topic=reviews&q=title');
+    unmount();
+    await renderAt('/blog?q=title');
+    expect(screen.getByRole('searchbox').value).toBe('title');
+  });
+
   it('uses the post art, or the official illustration without one', async () => {
     const image = 'https://x/blog/a-1b2c3d4e-1600.webp';
     getBlogs.mockResolvedValue({ data: { posts: [post('a', { image }), post(START_HERE[0])] } });
@@ -114,7 +151,7 @@ describe('Blog list', () => {
 describe('blogIndex', () => {
   it('only names real posts, each once per section', () => {
     const real = new Set(BLOG_POSTS.map((p) => p.slug));
-    const lists = [START_HERE, [...BY_PROFESSION.cards, ...BY_PROFESSION.links].map((i) => i.slug), PRODUCT_STEPS.map((i) => i.slug)];
+    const lists = [START_HERE, HELPFUL, [...BY_PROFESSION.cards, ...BY_PROFESSION.links].map((i) => i.slug), PRODUCT_STEPS.map((i) => i.slug)];
     lists.forEach((l) => {
       expect(l.filter((s) => !real.has(s))).toEqual([]);
       expect(new Set(l).size).toBe(l.length);

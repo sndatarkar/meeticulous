@@ -1,9 +1,12 @@
 /* /blog list page (approved pitch, 2026-12-17). Tokens only. */
-.bl-hero{position:relative;overflow:hidden;background:var(--mt-maroon);padding:56px 0 136px}
-.bl-hero h1{font-size:clamp(44px,6.4vw,76px);line-height:.98;letter-spacing:-.04em}
-/* The page's one ee thread. It sits beside the headline, so it needs a wide screen. */
-.bl-thread{display:none;position:absolute;right:-150px;top:96px;width:690px;height:auto}
-@media (min-width:1200px){.bl-thread{display:block}}
+/* One short band: headline beside search, topics in one row. The first card starts 24px under it
+   (the sections below overlap the band by 72px). */
+.bl-hero{background:var(--mt-maroon);padding:28px 0 90px}
+.bl-hero h1{font-size:clamp(30px,4.4vw,52px);line-height:1.05;letter-spacing:-.04em}
+/* On a phone the row scrolls sideways and runs off the edge, so it never stacks. The 6px keeps focus rings whole. */
+.bl-topics{display:flex;gap:10px;margin:10px -20px 0;padding:6px 20px;overflow-x:auto;scrollbar-width:none}
+.bl-topics::-webkit-scrollbar{display:none}
+@media (min-width:1024px){.bl-hero{padding-top:40px}.bl-topics{margin-top:18px}}
 .bl-card{transition:transform var(--dur-base) var(--ease-out),box-shadow var(--dur-base) var(--ease-out)}
 .bl-tint{transition:background-color var(--dur-fast) ease}
 .bl-press:active{transform:translateY(1px)}
