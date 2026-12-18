@@ -108,6 +108,14 @@
   "review and pay" screen: once the booking exists Razorpay opens by itself, if the server's total is the
   one the guest was shown. `payment` is what shows when that window closes, fails, the total changed
   (`review`) or the slot went (`gone`, "Pick another time").
+- **Membership checkout** (`/:username/membership/:tierSlug/checkout`, same frame, "Membership by"):
+  `client/src/components/profile/MembershipCheckout.jsx`, rendered alone by `HostProfile.jsx`
+  (no profile chrome). Left: the member pass with the guest's name + benefits, then `details` →
+  `code` (guests) or one `confirm` step (signed in) → Razorpay / free join → crew → done. Right: the
+  price breakdown (tier, Platform Fee ₹0, upgrade credit). Money path unchanged:
+  `utils/membershipCheckout.js` (`expectDueInr` stops an upgrade whose server quote differs from the
+  preview in `membershipPricing.previewUpgrade`). The listing's quick-join pop-up is gone: a guest's
+  Join/Subscribe and `?join=` go to this page; a signed-in free join stays one tap.
 - **API Calls:**
   - `GET /api/host/:username/:slug` — load service + host
   - `GET /api/bookings/slots?host_id=&date=` — booked slots
