@@ -692,7 +692,9 @@ function App() {
   // Guest booking page (/:profileSlug/booking/:serviceSlug) is a focused checkout: the
   // host's own bar (CheckoutFrame), no global navbar or footer. Terms and refund links
   // live in its refund policy sheet.
-  const isBookingPage = /^\/[^/]+\/booking\/[^/]+\/?$/.test(location.pathname);
+  const isBookingPage = /^\/[^/]+\/booking\/[^/]+\/?$/.test(location.pathname)
+    // The membership checkout sits on the same frame.
+    || /^\/[^/]+\/membership\/[^/]+\/checkout\/?$/.test(location.pathname);
 
   const hideNavbar =
     chromeHidden ||
