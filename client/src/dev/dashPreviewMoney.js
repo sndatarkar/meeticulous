@@ -15,7 +15,7 @@ let n = 0;
 const paid = (days, svc, extra = {}) => {
   n += 1;
   const s = SVC[svc];
-  const commission = Math.round(s.price * 0.05 * 100) / 100;
+  const commission = Math.round(s.price * 0.09 * 100) / 100;
   return {
     id: `tx-${String(n).padStart(4, '0')}-preview`, host_id: 'host-preview',
     guest_name: GUESTS[n % GUESTS.length], guest_email: `guest${n}@example.com`, guest_phone: '+910000000000',

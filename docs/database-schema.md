@@ -423,7 +423,7 @@ Added to the existing `bookings` table (old rows keep original snapshots):
 | completed_at | TIMESTAMPTZ | stamped on completeBooking |
 | revenue_recognized_at | TIMESTAMPTZ | |
 | settled_at | TIMESTAMPTZ | P2 |
-| commission_gst | NUMERIC(12,2) | 18% of commission, vendor-borne (money model v3) |
+| commission_gst | NUMERIC(12,2) | GST **inside** `commission_applied` (money model v4: commission is GST-inclusive) — never add the two |
 | razorpay_tax_actual | NUMERIC(12,2) | fee stored split (fee_actual + tax_actual) |
 | commission_percentage | NUMERIC(5,2) | snapshot |
 | vendor_plan_type | TEXT | snapshot |

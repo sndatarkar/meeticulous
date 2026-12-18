@@ -111,7 +111,7 @@ const TOOLS = [
 
 // Impact — verifiable, admin-focused. No clinical/outcome claims.
 const METRICS = [
-  { value: '0%', label: 'Commission on Pro', desc: 'Every consult fee stays with the practice.', icon: BadgePercent },
+  { value: '0%', label: 'Commission on Pro', desc: 'No Meeticulous platform commission on your consult fees.', icon: BadgePercent },
   { value: '< 5 min', label: 'To go live', desc: 'Set up your services and share a booking page.', icon: Sparkles },
   { value: '24/7', label: 'Always open to book', desc: 'Patients book or reschedule any time — no calls.', icon: CalendarCheck },
 ];

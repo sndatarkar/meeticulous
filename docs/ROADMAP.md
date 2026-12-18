@@ -40,8 +40,8 @@
 
 ### Pricing Model ✅
 - Platform fee (admin-configurable, default ₹10)
-- 18% GST on platform fee
-- Commission: 5% (free), 0% (paid plans)
+- Platform fee includes 18% GST
+- Commission: Starter 9% of appointments, 12% of products/courses/memberships; Pro 0% / 6%
 - Full money model: customer total, vendor amount, GST, Razorpay fee
 
 ### Authentication ✅

@@ -13,6 +13,7 @@ import { INDIAN_STATES } from '../../lib/indianStates';
 import { AgentMarch, SlotPulse } from '../../components/loaders/MeeticulousLoader';
 import FoundingNote from '../../components/pricing/FoundingNote';
 import { needsCalendar } from './needsCalendar';
+import { commissionLines } from '../../data/plans';
 import { DEFAULT_THEME_COLOR } from '../../utils/themeUtils';
 
 const GST_RATE = 0.18; // display only — server is authoritative
@@ -25,7 +26,7 @@ const featureLines = (plan) => {
   const lines = [
     lim(L.services, 'services'),
     L.bookings_per_year === -1 ? 'Unlimited bookings' : `${(L.bookings_per_year ?? 0).toLocaleString('en-IN')} bookings / year`,
-    Number(plan.commission_percentage) > 0 ? `${Number(plan.commission_percentage)}% commission` : '0% commission', // only Pro is 0% (plans.js)
+    ...commissionLines(plan),
   ];
   if (plan.support_type) lines.push(`${plan.support_type.replace(/_/g, ' ')} support`);
   return lines;
