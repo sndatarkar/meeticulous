@@ -20,6 +20,11 @@ describe('gstExceptions.detectRowIssues (seller state 21)', () => {
     expect(typesOf(detectRowIssues(r))).toContain('MISSING_GSTIN');
   });
 
+  test.each(['commission_product', 'commission_course', 'commission_membership'])(
+    'goods commission invoice (%s) with no GSTIN → MISSING_GSTIN', (t) => {
+      expect(typesOf(detectRowIssues({ ...clean, source_type: t }))).toContain('MISSING_GSTIN');
+    });
+
   test('total ≠ taxable+GST → TAX_MISMATCH with amount', () => {
     const r = { ...clean, total: 999 };
     const iss = detectRowIssues(r);
