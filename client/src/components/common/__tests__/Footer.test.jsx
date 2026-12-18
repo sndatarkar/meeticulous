@@ -62,15 +62,20 @@ describe('<Footer>', () => {
     });
   });
 
-  test('Legal column: legal links, operator line and support email', () => {
+  test('Legal column: legal links; bar: © left, socials middle, operator credit right', () => {
     renderFooter();
     const legal = screen.getByRole('navigation', { name: 'Legal' });
     expect([...legal.querySelectorAll('a')].map((a) => a.getAttribute('href')))
       .toEqual(['/terms', '/privacy', '/refund', '/guest-terms', '/host-agreement', '/host-fees']);
     // Company ownership line — required by the Google OAuth verification checklist.
     expect(screen.getByText('Operated and Hand crafted by the humans of Rajmudra Media LLP')).toBeTruthy();
-    const mail = screen.getAllByRole('link').find((a) => a.getAttribute('href') === 'mailto:team@meeticulous.com');
-    expect(mail).toBeTruthy();
+    // No tagline under the logo any more.
+    expect(screen.queryByText(/The calm way to sell your time/)).toBeNull();
+  });
+
+  test('Back to top is hidden on desktop', () => {
+    renderFooter();
+    expect(screen.getByRole('button', { name: /Back to top/ }).className).toContain('lg:hidden');
   });
 
   test('"Cookie settings" reopens the consent banner', () => {
@@ -87,7 +92,7 @@ describe('<Footer>', () => {
     expect(screen.getByText(new RegExp(`© ${new Date().getFullYear()} Meeticulous`))).toBeTruthy();
   });
 
-  test('social links go to the brand accounts as safe external links', () => {
+  test('bar shows only LinkedIn, Facebook, Instagram, X, linking the brand accounts', () => {
     renderFooter();
     const want = {
       Instagram: 'https://www.instagram.com/meeticulousapp/',
@@ -95,13 +100,15 @@ describe('<Footer>', () => {
       LinkedIn: 'https://www.linkedin.com/company/meeticulous/',
       Facebook: 'https://www.facebook.com/meeticulousapp',
     };
-    ['WhatsApp', ...Object.keys(want)].forEach((name) => {
+    Object.keys(want).forEach((name) => {
       const link = screen.getByLabelText(name);
       expect(link.tagName).toBe('A');
       expect(link.getAttribute('target')).toBe('_blank');
       expect(link.getAttribute('rel')).toContain('noopener');
-      if (want[name]) expect(link.getAttribute('href')).toBe(want[name]);
+      expect(link.getAttribute('href')).toBe(want[name]);
     });
+    expect(screen.queryByLabelText('WhatsApp')).toBeNull();
+    expect(screen.queryByLabelText('Email')).toBeNull();
   });
 
   test('uses the official inverse wordmark and closes on the doodle wordmark, cut at the bottom', () => {
