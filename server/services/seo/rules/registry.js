@@ -28,6 +28,7 @@ const REGISTRY = {
   'indexability.prerender_regression':       { category: 'indexability', severity: 'P0', confidence: 0.7, autoFixable: false, title: 'Prerender regression (homepage title)' },
   // links / images / structured data / sitemap
   'links.broken_internal':     { category: 'links',          severity: 'P1', confidence: 1,   autoFixable: false, title: 'Broken internal link' },
+  'links.redirected_internal': { category: 'links',          severity: 'P3', confidence: 1,   autoFixable: false, title: 'Links to a page that redirects' },
   'links.orphan_page':         { category: 'internal_linking', severity: 'P2', confidence: 0.7, autoFixable: false, title: 'Orphan page (no internal links)' },
   'images.missing_alt':        { category: 'onpage',         severity: 'P3', confidence: 1,   autoFixable: true,  title: 'Images missing alt text' },
   'schema.missing':            { category: 'structured_data', severity: 'P3', confidence: 0.7, autoFixable: false, title: 'No structured data' },
@@ -47,6 +48,7 @@ const REGISTRY = {
   'gsc.soft_404':               { category: 'indexability', severity: 'P1', confidence: 0.9, autoFixable: false, title: 'Google reports soft 404' },
   'gsc.crawled_not_indexed':    { category: 'indexability', severity: 'P2', confidence: 0.8, autoFixable: false, title: 'Crawled — currently not indexed (GSC)' },
   'gsc.indexable_mismatch':     { category: 'indexability', severity: 'P2', confidence: 0.7, autoFixable: false, title: 'We flag indexable but Google has not indexed it' },
+  'gsc.unknown_to_google':     { category: 'indexability', severity: 'P4', confidence: 0.6, autoFixable: false, title: 'Waiting for Google — not visited yet (GSC)' },
   'gsc.discovered_not_indexed': { category: 'indexability', severity: 'P4', confidence: 0.6, autoFixable: false, title: 'Discovered — not yet indexed (GSC)' },
 };
 module.exports = { REGISTRY };

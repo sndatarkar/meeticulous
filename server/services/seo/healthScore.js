@@ -11,19 +11,26 @@ const CATEGORIES = ['technical', 'onpage', 'indexability', 'internal_linking', '
 const clamp = (n) => Math.max(0, Math.min(100, Math.round(n)));
 
 // ── Site-level snapshot score (persisted per crawl) ──────────────────────────
-function score(issues = []) {
-  const deducted = {}; const breakdown = {};
-  for (const c of CATEGORIES) { deducted[c] = 0; breakdown[c] = []; }
+// The average page, not the sum: adding every penalty up pinned a 255-page site at 0
+// whatever its quality (27 overall on 2026-12-17). Each page loses at most 100 per category.
+function score(issues = [], pageCount = 1) {
+  const byPage = {}; const breakdown = {};
+  for (const c of CATEGORIES) { byPage[c] = new Map(); breakdown[c] = []; }
   for (const i of issues) {
     const c = CATEGORIES.includes(i.category) ? i.category : 'onpage'; // semantic/links/schema fold into onpage at site level
-    deducted[c] += PENALTY[i.severity] ?? 1;
+    byPage[c].set(i.affectedUrl, (byPage[c].get(i.affectedUrl) || 0) + (PENALTY[i.severity] ?? 1));
     breakdown[c].push({ ruleKey: i.ruleKey, severity: i.severity, penalty: PENALTY[i.severity] ?? 1 });
   }
-  const technical = clamp(100 - deducted.technical);
-  const onpage = clamp(100 - deducted.onpage);
-  const indexability = clamp(100 - deducted.indexability);
-  const internal_linking = clamp(100 - deducted.internal_linking);
-  const content = clamp(100 - deducted.content);
+  const average = (c) => {
+    let lost = 0;
+    for (const penalty of byPage[c].values()) lost += Math.min(100, penalty);
+    return clamp(100 - lost / Math.max(1, pageCount));
+  };
+  const technical = average('technical');
+  const onpage = average('onpage');
+  const indexability = average('indexability');
+  const internal_linking = average('internal_linking');
+  const content = average('content');
   const overall = clamp((technical + onpage + indexability + internal_linking + content) / 5);
   return { overall, technical, onpage, content, indexability, internal_linking, breakdown };
 }

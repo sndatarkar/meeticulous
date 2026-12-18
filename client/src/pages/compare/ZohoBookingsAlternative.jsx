@@ -552,8 +552,8 @@ export default function ZohoBookingsAlternative() {
         <div className="mx-auto max-w-3xl">
           <h2 className={H2}>Zoho Bookings alternative: your <span className="text-primary-cta">questions</span></h2>
           <p className="mt-5 text-base text-[color:var(--zb-muted)]">
-            Every fee is listed on our <Link to="/host-fees" className={INLINE_LINK}>host fees page</Link>. Comparing more tools? Read our guide to{' '}
-            <Link to="/blog/best-appointment-booking-apps-india" className={INLINE_LINK}>appointment booking apps in India</Link>.
+            Every fee is listed on our <Link to="/host-fees" className={INLINE_LINK}>host fees page</Link>. Comparing more tools? See{' '}
+            <Link to="/compare" className={INLINE_LINK}>every booking tool we compare</Link>.
           </p>
           <div className="mt-10 border-t border-black/10">
             {FAQ.map((f, i) => (

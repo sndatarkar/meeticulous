@@ -1,6 +1,7 @@
 // server/services/seo/seoCrawler.js
 const sm = require('../sitemapService');
-const { fetchUrl } = require('./seoFetch');
+const { fetchUrl, checkLink } = require('./seoFetch');
+const { linkKey } = require('./rules/links');
 const { parse, flattenJsonLd } = require('./seoParse');
 const { buildContext, runRules, runSiteRules } = require('./rules');
 const { prioritize } = require('./prioritize');
@@ -132,6 +133,19 @@ async function pool(items, n, worker) {
   return results;
 }
 
+// Links can point at pages that are not in the sitemap, so the crawl never sees them.
+// That is how 271 links to retired blog posts went unnoticed (2026-12-17).
+const MAX_LINK_CHECKS = Number(process.env.SEO_LINK_CHECK_MAX) || 400;
+async function checkLinks(pages) {
+  const crawled = new Set(pages.map((p) => linkKey(p.url)));
+  const targets = [...new Set(pages.flatMap((p) => p.links?.internal || []).map(linkKey))]
+    .filter((u) => u.startsWith(`${SITE_URL}/`) && !crawled.has(u));
+  if (targets.length > MAX_LINK_CHECKS) console.warn(`[seo-crawl] ${targets.length} link targets, checking ${MAX_LINK_CHECKS}`);
+  const list = targets.slice(0, MAX_LINK_CHECKS);
+  const results = await pool(list, CONCURRENCY, checkLink);
+  return new Map(list.map((u, i) => [u, results[i]]));
+}
+
 async function _execute(crawlId, seeds) {
   // ponytail: distinct name from the outer runIfDue('seo-crawl', ...) lock in
   // server.js — same name here would collide with jobLock's _inFlight guard
@@ -142,12 +156,12 @@ async function _execute(crawlId, seeds) {
     const sitemapUrls = new Set(seeds.map((s) => s.url));
     const pages = await pool(seeds, CONCURRENCY, crawlOne);
     const gscByUrl = await loadGscMap();
-    const ctx = buildContext(pages, sitemapUrls, gscByUrl);
+    const ctx = buildContext(pages, sitemapUrls, gscByUrl, await checkLinks(pages));
     let issues = [];
     for (const p of pages) issues.push(...runRules(p, ctx));
     issues.push(...runSiteRules(ctx));
     issues = issues.map((i) => ({ ...i, ...prioritize(i, ctx) }));
-    const scores = score(issues);
+    const scores = score(issues, pages.length);
     await persist.saveResults(crawlId, pages, issues, scores);
     await persist.finishCrawl(crawlId, { status: 'done', counts: { url_count: seeds.length, page_count: pages.length, issue_count: issues.length } });
     return { pages, issues, scores };
