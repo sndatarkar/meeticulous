@@ -7,7 +7,7 @@ import { Link } from 'react-router-dom';
 import { Sparkles, ArrowRight } from 'lucide-react';
 import Seo from '../components/common/Seo';
 import { MOMENTS, FEATURED } from '../data/moments';
-import { collectionPageJsonLd, breadcrumbJsonLd } from '../utils/seo';
+import { collectionPageJsonLd, breadcrumbJsonLd, organizationJsonLd } from '../utils/seo';
 
 // Fixed share card for the archive index — constant, unlike the featured
 // moment's art which changes as moments are added. Upload once to the CDN.
@@ -37,6 +37,7 @@ export default function Moments() {
           description="A little archive of the days the world stopped to watch. Meeticulous moments, doodle-style."
           canonical="https://meeticulous.com/moments"
           jsonLd={[
+            organizationJsonLd(),
             collectionPageJsonLd({
               name: 'Moments',
               description: 'A little archive of the days the world stopped to watch. Meeticulous moments, doodle-style.',

@@ -6,6 +6,12 @@ import { rich } from '../BlogPost';
 const html = (text) => renderToStaticMarkup(<MemoryRouter>{rich(text, '#000')}</MemoryRouter>);
 
 describe('rich', () => {
+  it('keeps the words but drops the link when the post was retired', () => {
+    const out = html('See [fees](/blog/topmate-commission) and [clients](/blog/how-to-get-clients).');
+    expect(out).toContain('See fees and <a');
+    expect(out).not.toContain('topmate-commission');
+    expect(out).toContain('href="/blog/how-to-get-clients"');
+  });
   it('renders <b> as strong, not literal tags', () => {
     const out = html('<b>You make it once.</b> Then sell it.');
     expect(out).toContain('<strong>You make it once.</strong> Then sell it.');

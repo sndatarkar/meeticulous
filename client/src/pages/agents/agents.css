@@ -59,3 +59,11 @@
 .agents-legend b::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 999px; margin-right: 4px; background: var(--c); }
 @media (max-width: 640px) { .agents-hud { padding: 12px 14px 10px; gap: 8px; } .agents-hud h1 { font-size: 1rem; } }
 @media (prefers-reduced-motion: reduce) { .agents-spr.zz { animation: none; opacity: .8; } .agents-bar i, .agents-tag { transition: none; } }
+
+/* who they are: closed by default so the game keeps the screen */
+.agents-about { pointer-events: auto; font-size: .82rem; line-height: 1.5; }
+.agents-about[open] { max-height: min(50dvh, 420px); overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; }
+.agents-about summary { display: flex; align-items: center; min-height: 44px; margin: -6px 0; font-weight: 600; color: var(--mt-maroon, #960D32); cursor: pointer; }
+.agents-about summary:focus-visible { outline: 3px solid var(--mt-maroon, #960D32); outline-offset: 2px; border-radius: 8px; }
+.agents-about h2 { margin: 10px 0 0; font-size: .85rem; font-weight: 700; }
+.agents-about a { color: var(--mt-maroon, #960D32); text-decoration: underline; text-underline-offset: 3px; }

@@ -171,6 +171,36 @@
       "statusCode": 301
     },
     {
+      "source": "/blog/how-to-avoid-double-booking-appointments",
+      "destination": "/blog",
+      "statusCode": 301
+    },
+    {
+      "source": "/blog/start-private-practice-psychologist-india",
+      "destination": "/blog",
+      "statusCode": 301
+    },
+    {
+      "source": "/blog/doctor-consultation-fee-india",
+      "destination": "/blog",
+      "statusCode": 301
+    },
+    {
+      "source": "/blog/iim-resume-template",
+      "destination": "/blog",
+      "statusCode": 301
+    },
+    {
+      "source": "/blog/meeting-notice-format",
+      "destination": "/blog",
+      "statusCode": 301
+    },
+    {
+      "source": "/blog/welcome-message-new-employee",
+      "destination": "/blog",
+      "statusCode": 301
+    },
+    {
       "source": "/blog/mbbs-abroad-counselling-developer-mentorship-salesforce-career",
       "destination": "/blog",
       "statusCode": 301

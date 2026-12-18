@@ -264,11 +264,10 @@ Admin sub-roles: `superadmin`, `operations`, `finance`, `support`, `content`, `t
 
 Paid plans bill **monthly or annually**, auto-renewing via Razorpay Subscriptions (GST charged on top). Prices and limits are **admin-editable** in **Admin → Subscription Plans** — the table below is the default shape, not a source of truth.
 
-| Plan | Commission | Services | Products |
-|---|---|---|---|
-| Starter (free) | 5% | 3 | 0 |
-| Creator | 0% | 15 | 5 |
-| Professional | 0% | Unlimited | Unlimited |
+| Plan | Commission on appointments | Commission on products, courses, memberships |
+|---|---|---|
+| Starter (free) | 9% | 12%, all-in |
+| Pro | 0% | 6%, all-in |
 
 Switching tier or cadence prorates remaining value into free days on the new plan. For going live with subscription billing + webhooks, see [docs/razorpay-webhook-setup.md](docs/razorpay-webhook-setup.md) and [docs/payment-model.md](docs/payment-model.md).
 

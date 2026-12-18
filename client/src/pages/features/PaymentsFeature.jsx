@@ -35,7 +35,7 @@ import Reveal from '../../components/home/Reveal';
 import Seo from '../../components/common/Seo';
 import { ogCard } from '../../config/ogImages';
 import { SITE_URL, professionGraphJsonLd } from '../../utils/seo';
-import { FREE_PLAN, PREMIUM_PLAN } from '../../data/plans';
+import { FREE_PLAN, PREMIUM_PLAN, STARTER_COMMISSION_PCT, PRO_COMMISSION_PCT } from '../../data/plans';
 import { TESTIMONIALS as ALL_TESTIMONIALS } from '../../data/testimonials';
 import PageGuides from '../../components/common/PageGuides';
 import PageByline from '../../components/common/PageByline';
@@ -70,7 +70,7 @@ const PROOF = [
   { k: 'Checkout', v: 'UPI, cards, netbanking, wallets' },
   { k: 'Security', v: 'Every payment signature-verified on our servers' },
   { k: 'Paperwork', v: 'GST invoice for the Meeticulous platform fee; you invoice your own service' },
-  { k: 'Commission', v: `0% on ${PREMIUM_PLAN.name}` },
+  { k: 'Commission', v: `${PRO_COMMISSION_PCT}% on ${PREMIUM_PLAN.name} appointments` },
 ];
 
 const LEDGER = [
@@ -247,7 +247,7 @@ function KeepCalculator() {
             </div>
             <dl className={`mt-5 space-y-2 text-sm ${i === 1 ? 'text-neutral-600' : 'text-cream/65'}`}>
               <div className="flex justify-between"><dt>Your client pays</dt><dd className="tabular-nums">{inr(p.b.guestPays)}</dd></div>
-              <div className="flex justify-between"><dt>Platform commission ({i === 1 ? '0%' : '9%'})</dt><dd className="tabular-nums">− {inr(p.b.commission)}</dd></div>
+              <div className="flex justify-between"><dt>Platform commission ({i === 1 ? PRO_COMMISSION_PCT : STARTER_COMMISSION_PCT}%)</dt><dd className="tabular-nums">− {inr(p.b.commission)}</dd></div>
               <div className="flex justify-between"><dt>Gateway (indicative ~{GATEWAY_PCT}%)</dt><dd className="tabular-nums">− {inr(p.b.gateway)}</dd></div>
               <div className="flex justify-between"><dt>Statutory TDS 0.1% (indicative; +0.5% TCS if GST-reg.)</dt><dd className="tabular-nums">− {inr(p.b.tds + p.b.tcs)}</dd></div>
             </dl>

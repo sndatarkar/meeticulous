@@ -14,7 +14,7 @@
  */
 
 const { isValidGstin } = require('../stateService');
-const { seller } = require('../../config/sellerIdentity');
+const { seller, isCommissionSource } = require('../../config/sellerIdentity');
 const { formatInr } = require('../../utils/bookingEmailExtras');
 
 const SEVERITY = { HIGH: 'high', MEDIUM: 'medium', LOW: 'low' };
@@ -39,7 +39,7 @@ function detectRowIssues(row, sellerStateCode = seller.stateCode) {
     add('INVALID_GSTIN', SEVERITY.HIGH, `Buyer GSTIN "${row.buyer_gstin}" is malformed`);
   }
   // A commission invoice bills the HOST; a missing GSTIN blocks the host's ITC.
-  if (row.source_type === 'commission' && !row.buyer_gstin) {
+  if (isCommissionSource(row.source_type) && !row.buyer_gstin) {
     add('MISSING_GSTIN', SEVERITY.MEDIUM, 'Host commission invoice has no buyer GSTIN (blocks host ITC)');
   }
   const diff = Math.abs(total - (taxable + cgst + sgst + igst));
@@ -117,6 +117,31 @@ async function buildIssues({ from, to } = {}) {
       }
     }
   } catch (e) { console.error('[gstExceptions] txn-without-invoice scan failed (non-fatal):', e.message); }
+
+  // Goods sales that carried commission but have no BAS-COM invoice to the host
+  // (minting is best-effort at capture). One table at a time so a schema gap in one
+  // never hides the others.
+  const invoiced = new Set(rows.map((r) => `${r.source_type}:${r.source_id}`));
+  for (const [table, sourceType, dateCol, label] of [
+    ['product_purchases', 'commission_product', 'created_at', 'product sale'],
+    ['course_purchases', 'commission_course', 'created_at', 'course sale'],
+    ['membership_charges', 'commission_membership', 'paid_at', 'membership charge'],
+  ]) {
+    try {
+      let q = supabaseAdmin.from(table).select('id').eq('payment_status', 'paid').gt('commission_taxable', 0);
+      if (from) q = q.gte(dateCol, from);
+      if (to) q = q.lt(dateCol, to);
+      const { data } = await q;
+      for (const s of data || []) {
+        if (invoiced.has(`${sourceType}:${s.id}`)) continue;
+        issues.push({
+          type: 'TXN_WITHOUT_INVOICE', severity: SEVERITY.HIGH,
+          message: `Paid ${label} with commission has no commission invoice to the host (needs backfill)`,
+          amount: null, sourceType, sourceId: s.id,
+        });
+      }
+    } catch (e) { console.error(`[gstExceptions] ${table} commission-invoice scan failed (non-fatal):`, e.message); }
+  }
 
   // Overlay resolution status.
   let statusMap = new Map();

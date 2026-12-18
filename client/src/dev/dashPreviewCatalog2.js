@@ -1,13 +1,13 @@
 // Catalog upgrade (2026-11-27) preview data, layered over ./dashPreviewCatalog.js:
 //   services gain the server's host_earnings ("You'll get" = price less a made-up
-//   5% commission, preview only), and membership tiers gain cover_url +
+//   9% Starter commission, preview only), and membership tiers gain cover_url +
 //   description (v3.228) and a free third tier. Every figure is made up.
 // Only the default catalog state is touched; the 'empty' / 'error' / 'worst' /
 // 'partial' modes of dashPreviewCatalog stay exactly as they were.
 import { catalogFixtures } from './dashPreviewCatalog';
 
 const IMG = (name) => `/images/hero/${name}-hero-wide.webp`;
-const earn = (s) => (s.price_on_request ? null : Math.round(Number(s.price || 0) * 95) / 100);
+const earn = (s) => (s.price_on_request ? null : Math.round(Number(s.price || 0) * 91) / 100);
 
 export function catalogUpgradeFixtures() {
   let mode = '';

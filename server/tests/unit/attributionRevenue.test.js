@@ -14,6 +14,13 @@ describe('computeRevenuePaise', () => {
     expect(subTimes).toEqual(['2025-01-01']);
   });
 
+  test('counts a Starter booking’s commission, ex-GST', () => {
+    const { paise } = computeRevenuePaise({
+      bookings: [{ platform_fee_amount: 8.47, commission_applied: 90, commission_gst: 13.73, status: 'completed' }],
+    });
+    expect(paise).toBe(8474); // 8.47 + (90 − 13.73)
+  });
+
   test('drops cancelled / no_show / refunded booking fees', () => {
     const { paise } = computeRevenuePaise({
       bookings: [

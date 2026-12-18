@@ -1069,7 +1069,7 @@ export const BLOG_POSTS = [
       "h2": "How to reply to a Google review"
     },
     {
-      "p": "A Google review reply is public. You are writing to the reviewer and to every stranger reading your profile before they book. Google's own guidance on [managing customer reviews](https://support.google.com/business/answer/3474050?hl=en) asks owners to keep replies personal and constructive, never share the reviewer's private details, and invite an unhappy reviewer to contact you directly. Reviews and replies sit on your Business Profile, the same place a [booking button on Google Business Profile](/blog/book-button-google-business-profile) goes."
+      "p": "A Google review reply is public. You are writing to the reviewer and to every stranger reading your profile before they book. Google's own guidance on [managing customer reviews](https://support.google.com/business/answer/3474050?hl=en) asks owners to keep replies personal and constructive, never share the reviewer's private details, and invite an unhappy reviewer to contact you directly. Reviews and replies sit on your Business Profile, the same place your booking link goes."
     },
     {
       "ul": [
@@ -1099,7 +1099,7 @@ export const BLOG_POSTS = [
       "h2": "How to thank a client after the first session"
     },
     {
-      "p": "The first session is when a new client decides if they will come back. A short note that evening, with one detail from the session, does more than any discount. If you already send a booking confirmation, this is the natural message after it. The [appointment confirmation message](/blog/appointment-confirmation-message) guide covers the one that comes before."
+      "p": "The first session is when a new client decides if they will come back. A short note that evening, with one detail from the session, does more than any discount. If you already send a booking confirmation, this is the natural message after it. These [appointment confirmation messages](/templates#confirmations) cover the one that comes before."
     },
     {
       "ul": [
@@ -1255,7 +1255,7 @@ export const BLOG_POSTS = [
       "p": "Show the inside of the product, not the cover. A carousel of three real pages from your planner sells better than a mock-up of the planner on a marble table."
     },
     {
-      "p": "Post the problem the product solves, in your client's words. \"Board exam in 40 days and no revision plan?\" is a better first line than \"New launch\". Then send people to one link in your bio that takes UPI. If you are setting that up, here is how to put a [booking link in your Instagram bio](/blog/booking-link-instagram-bio) that handles both sessions and products."
+      "p": "Post the problem the product solves, in your client's words. \"Board exam in 40 days and no revision plan?\" is a better first line than \"New launch\". Then send people to one link in your bio that takes UPI. If you are setting that up, here is how to put a [booking link in your Instagram bio](/features/booking-pages) that handles both sessions and products."
     },
     {
       "p": "Instagram's job here is to fill your WhatsApp list. Every post should end with the free checklist, not the paid product."
@@ -1795,7 +1795,7 @@ export const BLOG_POSTS = [
       "p": "Life coaching is personal, so the first clients come through trust, not ads. Talk about your niche in the places that group already gathers: a parents' WhatsApp group, a corporate alumni network, a yoga studio community. Share one useful idea a week. When someone replies with their own situation, offer a short call."
     },
     {
-      "p": "If you are still deciding what to charge, read our guide on [how to price coaching services in India](/blog/how-to-price-coaching-services-india) before your first call, so the number does not come out of your mouth as a nervous guess. Life coaches can also see how a [booking page for life coaches](/for/life-coaches) handles slots and payment."
+      "p": "If you are still deciding what to charge, try our [earnings calculator](/earnings-calculator) before your first call, so the number does not come out of your mouth as a nervous guess. Life coaches can also see how a [booking page for life coaches](/for/life-coaches) handles slots and payment."
     },
     {
       "h2": "Free 20-minute discovery call or paid first session?"
@@ -1890,7 +1890,7 @@ export const BLOG_POSTS = [
       "p": "Once someone says yes, do not lose them in \"which time suits you?\" messages and a UPI screenshot hunt. Send one link where they pick a slot and pay. That is what [Meeticulous for business consultants](/for/business-consultant) and coaches does: the client books, pays by UPI or card through Razorpay, and gets WhatsApp and email reminders. Starter is free, with a 9% Meeticulous platform commission on appointments and 12% on products, courses and memberships. Pro is ₹199 a month or ₹1,199 a year with 0% commission on appointments and 6% on products, courses and memberships, everything included. Clients pay a ₹10 Platform Fee, GST included."
     },
     {
-      "p": "If one-on-one sessions are your plan, our guide on [how to become a paid mentor](/blog/how-to-become-paid-mentor) covers setting up mentoring as a service."
+      "p": "If one-on-one sessions are your plan, our [setup guide](/blog/get-started-with-meeticulous) covers publishing your first service."
     },
     {
       "faq": [
@@ -2067,10 +2067,10 @@ export const BLOG_POSTS = [
       "p": "Two free channels do most of the work for local professionals: Google Business Profile and Instagram."
     },
     {
-      "p": "<b>Google Business Profile.</b> When someone searches \"physiotherapist near me\" or \"CA in Wakad\", Google shows a map with a short list of businesses. Google says [businesses with complete and accurate information are easier to match with the right searches](https://support.google.com/business/answer/7091?hl=en), and that review count and score count towards local ranking. So fill every field, pick the right category, add photos, and collect reviews steadily. Then add a booking button so the searcher can book without calling: see [how to add a booking button on Google Business Profile](/blog/book-button-google-business-profile)."
+      "p": "<b>Google Business Profile.</b> When someone searches \"physiotherapist near me\" or \"CA in Wakad\", Google shows a map with a short list of businesses. Google says [businesses with complete and accurate information are easier to match with the right searches](https://support.google.com/business/answer/7091?hl=en), and that review count and score count towards local ranking. So fill every field, pick the right category, add photos, and collect reviews steadily. Then add your [booking page](/features/booking-pages) link so the searcher can book without calling."
     },
     {
-      "p": "<b>Instagram.</b> Instagram works when people can see your work: fitness, makeup, design, coaching. Post what a client gets, not what you did. Then fix the bio. Most profiles lose clients at \"DM for details\". Put a [booking link in your Instagram bio](/blog/booking-link-instagram-bio) so a follower can go from a Reel to a paid slot in two taps."
+      "p": "<b>Instagram.</b> Instagram works when people can see your work: fitness, makeup, design, coaching. Post what a client gets, not what you did. Then fix the bio. Most profiles lose clients at \"DM for details\". Put a [booking link in your Instagram bio](/features/booking-pages) so a follower can go from a Reel to a paid slot in two taps."
     },
     {
       "h2": "How do you get clients through LinkedIn?"
@@ -2416,7 +2416,7 @@ export const BLOG_POSTS = [
       "p": "A digital marketer who works for \"any business that wants to grow\" has the same trouble as the businesses they pitch to. Nobody remembers someone who markets to everyone."
     },
     {
-      "p": "This guide is for Indian freelance digital marketers and small agencies who want paying clients, not for businesses looking for a marketing plan (for that, read [digital marketing for startups](/blog/digital-marketing-for-startups)). The short answer: pick one niche, open every conversation with a free audit, make a paid strategy call your first sale, and show proof from your own work. It sits inside our wider guide on [how to get clients](/blog/how-to-get-clients) for any service business."
+      "p": "This guide is for Indian freelance digital marketers and small agencies who want paying clients, not for businesses looking for a marketing plan. The short answer: pick one niche, open every conversation with a free audit, make a paid strategy call your first sale, and show proof from your own work. It sits inside our wider guide on [how to get clients](/blog/how-to-get-clients) for any service business."
     },
     {
       "h2": "How do you get clients for digital marketing when you are just starting?"
@@ -2479,7 +2479,7 @@ export const BLOG_POSTS = [
       }
     },
     {
-      "p": "Watch the rules before you pick. CAs and lawyers have strict limits on advertising, so your offer there is a clean website and search presence, not loud ads. If you are new to any of these, our playbooks for [dentists](/blog/digital-marketing-for-dentists) and [restaurants](/blog/digital-marketing-for-restaurants) show what the owner already expects."
+      "p": "Watch the rules before you pick. CAs and lawyers have strict limits on advertising, so your offer there is a clean website and search presence, not loud ads. If you are new to any of these, our playbooks for [architects](/blog/digital-marketing-for-architects) and [law firms](/blog/seo-marketing-for-law-firms) show how the work changes by trade."
     },
     {
       "h2": "Why does a free audit work as the opener?"
@@ -2579,7 +2579,7 @@ export const BLOG_POSTS = [
       "p": "Charge for scope, not for hours, and write the scope down. A local SEO retainer might cover a profile setup, a set number of posts per month and review replies. An ads retainer usually separates your fee from the ad spend, which the client pays to Meta or Google directly."
     },
     {
-      "p": "Take an advance before the month starts. Monthly work billed at the end of the month is how freelancers end up chasing four clients for three invoices. Our guide on [collecting payments from clients in India](/blog/collect-payments-from-clients-india) covers the UPI and invoice side."
+      "p": "Take an advance before the month starts. Monthly work billed at the end of the month is how freelancers end up chasing four clients for three invoices. See how [payments at booking](/features/payments) work with UPI and cards."
     },
     {
       "h2": "Where does Meeticulous fit?"
@@ -2966,7 +2966,7 @@ export const BLOG_POSTS = [
       "p": "Ask for 30% to 50% before you start, paid by UPI or card through a payment link, with the balance due on delivery. Put this in your first message about price, not after the work is done."
     },
     {
-      "p": "Most Indian clients accept an advance if you ask plainly and early. What causes trouble is asking late. \"Sir, payment kab tak?\" after delivery is a much weaker position than \"Advance of ₹3,000 confirms your slot\" before you start. Our guide on [advance payment for appointments](/blog/advance-payment-for-appointments) covers the exact wording, and if a balance is already pending, use these scripts on [how to ask a client for payment politely](/blog/how-to-ask-client-for-payment-politely)."
+      "p": "Most Indian clients accept an advance if you ask plainly and early. What causes trouble is asking late. \"Sir, payment kab tak?\" after delivery is a much weaker position than \"Advance of ₹3,000 confirms your slot\" before you start. You can also [take payment at booking](/features/payments), and if a balance is already pending, use these [payment reminder messages](/templates#payment-reminders)."
     },
     {
       "info": {
@@ -3324,7 +3324,7 @@ export const BLOG_POSTS = [
       ]
     },
     {
-      "p": "While you are in the profile, check that clients can book from it too. The guide to adding a [booking button on Google Business Profile](/blog/book-button-google-business-profile) shows how, so a stranger who reads your reviews can book in the same place."
+      "p": "While you are in the profile, check that clients can book from it too. Add your [booking page](/features/booking-pages) link there, so a stranger who reads your reviews can book in the same place."
     },
     {
       "h2": "How do you ask for testimonials for your website?"
@@ -3570,7 +3570,7 @@ export const BLOG_POSTS = [
       "h2": "Where Meeticulous fits"
     },
     {
-      "p": "The best moment to ask is right after a session, which is usually when you are already starting the next one. On Meeticulous, clients get [appointment confirmation messages](/blog/appointment-confirmation-message) and reminders on WhatsApp and email, and only a guest who actually booked can leave a [review](/features/reviews) for that booking, which then shows on your public profile. Starter is free with a 9% platform commission. Pro is ₹199 a month or ₹1,199 a year, with 0% commission on appointments."
+      "p": "The best moment to ask is right after a session, which is usually when you are already starting the next one. On Meeticulous, clients get [appointment confirmation messages](/features/notifications) and reminders on WhatsApp and email, and only a guest who actually booked can leave a [review](/features/reviews) for that booking, which then shows on your public profile. Starter is free with a 9% platform commission. Pro is ₹199 a month or ₹1,199 a year, with 0% commission on appointments."
     },
     {
       "faq": [
@@ -11320,7 +11320,7 @@ export const BLOG_POSTS = [
       ]
     },
     {
-      "p": "The trainers who fill their calendar fastest remove friction. A curious lead who has to text, wait, negotiate a time, and figure out payment often just... doesn't. Make [booking an appointment online](/blog/how-to-book-an-appointment-online) a two-tap job and more of them stick. The same logic turns any skill into income — see [how to become a paid mentor](/blog/how-to-become-paid-mentor)."
+      "p": "The trainers who fill their calendar fastest remove friction. A curious lead who has to text, wait, negotiate a time, and figure out payment often just... doesn't. Make [booking an appointment online](/features/online-scheduling) a two-tap job and more of them stick. The same logic turns any skill into income — see [how to get coaching clients](/blog/how-to-get-coaching-clients)."
     },
     {
       "h2": "How to get clients as a fitness trainer and keep them past month one"
@@ -11386,13 +11386,13 @@ export const BLOG_POSTS = [
       }
     },
     {
-      "p": "Price to your city and your niche, not to the cheapest trainer nearby. For a baseline, [most personal trainers earn between about $19 and $33 an hour](https://nfpt.com/how-much-do-personal-trainers-make/), with specialists and online coaches well above that — in India, convert that logic to a per-session rate that fits your market, then set your package discount on top. One rule: never discount so hard that a package earns you less per hour than a single session. A discount should reward commitment, not punish you. For Indian rates, see [how much personal trainers charge in India](/blog/personal-trainer-charges-india)."
+      "p": "Price to your city and your niche, not to the cheapest trainer nearby. For a baseline, [most personal trainers earn between about $19 and $33 an hour](https://nfpt.com/how-much-do-personal-trainers-make/), with specialists and online coaches well above that — in India, convert that logic to a per-session rate that fits your market, then set your package discount on top. One rule: never discount so hard that a package earns you less per hour than a single session. A discount should reward commitment, not punish you. To test a rate, try the [earnings calculator](/earnings-calculator)."
     },
     {
       "h2": "How to take fitness bookings online"
     },
     {
-      "p": "Take fitness bookings online with a single link that shows your open slots, collects payment, and sends the reminders for you. This is the difference between a hobby and a business. When your calendar runs itself, you coach more and admin less. Add a short health and goals form as well; these [intake questions for trainers](/blog/client-intake-form-questions) are a good start."
+      "p": "Take fitness bookings online with a single link that shows your open slots, collects payment, and sends the reminders for you. This is the difference between a hobby and a business. When your calendar runs itself, you coach more and admin less. Add a short health and goals form as well; these [intake questions for trainers](/templates#intake-questions) are a good start."
     },
     {
       "p": "A good setup does four things without you touching it:"
@@ -11411,7 +11411,7 @@ export const BLOG_POSTS = [
     {
       "info": {
         "title": "The quiet win: you stop asking to be paid",
-        "text": "When payment is built into the booking, the most awkward conversation in the job disappears — chasing the fee. If you still bill by hand, here is [how to ask a client for payment politely](/blog/how-to-ask-client-for-payment-politely). But the calmer fix is to collect at booking so the ask never happens."
+        "text": "When payment is built into the booking, the most awkward conversation in the job disappears — chasing the fee. If you still bill by hand, here are [polite payment reminder messages](/templates#payment-reminders). But the calmer fix is to collect at booking so the ask never happens."
       }
     },
     {
@@ -11421,7 +11421,7 @@ export const BLOG_POSTS = [
       "p": "The moment you have more than a handful of clients, the admin compounds. Reschedules, package tracking, invoices, chasing payment, remembering who is due. This is the point where good trainers quietly burn out — not from the training, but from the machinery around it."
     },
     {
-      "p": "Coaching people is the job. Chasing bookings should not be. Put your slots online, let clients book and pay themselves, and protect the hours that actually make you money. Start with [how to book an appointment online](/blog/how-to-book-an-appointment-online), then see [Meeticulous's plans](/pricing) to run the whole thing from one link."
+      "p": "Coaching people is the job. Chasing bookings should not be. Put your slots online, let clients book and pay themselves, and protect the hours that actually make you money. Start with [how online scheduling works](/features/online-scheduling), then see [Meeticulous's plans](/pricing) to run the whole thing from one link."
     },
     {
       "faq": [
@@ -11435,7 +11435,7 @@ export const BLOG_POSTS = [
         },
         {
           "q": "How do I get my first clients with no reputation?",
-          "a": "Start with your own network and offer a low-risk taster session. Ask every early client for one referral, and make your booking link visible everywhere — bio, WhatsApp, a poster QR code — so interested people can act immediately. Start with a [booking link in your Instagram bio](/blog/booking-link-instagram-bio)."
+          "a": "Start with your own network and offer a low-risk taster session. Ask every early client for one referral, and make your booking link visible everywhere — bio, WhatsApp, a poster QR code — so interested people can act immediately. Start with a [booking link in your Instagram bio](/features/booking-pages)."
         },
         {
           "q": "What is the easiest way to take bookings and payment?",
@@ -14417,7 +14417,7 @@ export const BLOG_POSTS = [
       "h2": "How much to charge for an online yoga class in India"
     },
     {
-      "p": "There is no official fee scale for yoga teachers, and rates differ by city, experience and the kind of class. Instead of copying a number, build your price from four inputs: the income you want, the hours you can teach, the batch size you can manage, and what similar teachers charge. For a nearby benchmark, see [how much personal trainers charge in India](/blog/personal-trainer-charges-india)."
+      "p": "There is no official fee scale for yoga teachers, and rates differ by city, experience and the kind of class. Instead of copying a number, build your price from four inputs: the income you want, the hours you can teach, the batch size you can manage, and what similar teachers charge. To test a price, try the [earnings calculator](/earnings-calculator)."
     },
     {
       "steps": [
@@ -14492,13 +14492,13 @@ export const BLOG_POSTS = [
       "cite": "Monthly fee notice (Hinglish)"
     },
     {
-      "p": "For polite reminder wording when someone pays late, see our [payment reminder messages](/blog/payment-reminder-message)."
+      "p": "For polite reminder wording when someone pays late, see our [payment reminder messages](/templates#payment-reminders)."
     },
     {
       "h2": "Sharing Zoom and Meet links on WhatsApp safely"
     },
     {
-      "p": "Class links get forwarded. A link that reaches non-paying people fills your gallery with strangers and makes paying students feel cheated. If WhatsApp is also where students book, see this guide to [managing class bookings on WhatsApp](/blog/manage-appointments-on-whatsapp)."
+      "p": "Class links get forwarded. A link that reaches non-paying people fills your gallery with strangers and makes paying students feel cheated. If WhatsApp is also where students book, see how [WhatsApp reminders](/features/notifications) work."
     },
     {
       "ul": [
@@ -14513,7 +14513,7 @@ export const BLOG_POSTS = [
       "h2": "Health intake: ask before the first class"
     },
     {
-      "p": "Online students cannot be adjusted by hand, so you need to know their health history before they start. Keep the form short and ask about recent surgery, back or knee injuries, blood pressure, pregnancy, and any condition a doctor has asked them to watch. Advise anyone with a medical condition to check with their doctor first. Our list of [client intake form questions](/blog/client-intake-form-questions) has a ready set you can adapt."
+      "p": "Online students cannot be adjusted by hand, so you need to know their health history before they start. Keep the form short and ask about recent surgery, back or knee injuries, blood pressure, pregnancy, and any condition a doctor has asked them to watch. Advise anyone with a medical condition to check with their doctor first. Our list of [client intake questions](/templates#intake-questions) has a ready set you can adapt."
     },
     {
       "h2": "How to promote online yoga classes with Instagram and WhatsApp"
@@ -14532,7 +14532,7 @@ export const BLOG_POSTS = [
       ]
     },
     {
-      "p": "Our guide to [putting a booking link in your Instagram bio](/blog/booking-link-instagram-bio) shows how to send profile visitors straight to a trial-class slot."
+      "p": "Put your [booking page](/features/booking-pages) link in your Instagram bio to send profile visitors straight to a trial-class slot."
     },
     {
       "h2": "How to get yoga clients after your first batch fills"
@@ -14559,7 +14559,7 @@ export const BLOG_POSTS = [
       "h2": "Yoga teacher income in India: a quick way to estimate yours"
     },
     {
-      "p": "Income depends on how full your batches are. A simple estimate: (students per batch x monthly fee x number of batches) plus (1:1 sessions x session fee), minus platform, payment and software costs. With the example above, one full batch of 10 at ₹1,500 plus eight 1:1 sessions at ₹900 comes to ₹22,200 before costs. A second full batch roughly doubles the group income without doubling your preparation. Teaching online is one of several ways to [make money from home in India](/blog/how-to-make-money-from-home-india)."
+      "p": "Income depends on how full your batches are. A simple estimate: (students per batch x monthly fee x number of batches) plus (1:1 sessions x session fee), minus platform, payment and software costs. With the example above, one full batch of 10 at ₹1,500 plus eight 1:1 sessions at ₹900 comes to ₹22,200 before costs. A second full batch roughly doubles the group income without doubling your preparation. Teaching online is one of several ways to earn from home; [digital products](/blog/digital-products) are another."
     },
     {
       "h2": "Where Meeticulous fits"
@@ -16168,7 +16168,7 @@ export const BLOG_POSTS = [
       "p": "A digital product is anything you make once, deliver as a file or a login, and sell again and again without shipping a box. E-books, online courses, Notion templates, Lightroom presets, Excel models, stock photos and paid memberships all count. Physical retail pays for manufacturing, storage and delivery on every unit. A digital product pays for those once."
     },
     {
-      "p": "One honest catch: files are easy to copy. Expiring download links, watermarks and a buyer check at checkout are a cost of doing business here, not extras. On Meeticulous, each buyer confirms a [WhatsApp one-time code](/blog/product-otp-and-verification-badges) before the download."
+      "p": "One honest catch: files are easy to copy. Expiring download links, watermarks and a buyer check at checkout are a cost of doing business here, not extras. On Meeticulous, each buyer confirms a WhatsApp one-time code before the download."
     },
     {
       "h2": "Which type of digital product should you make first?"
@@ -16248,7 +16248,7 @@ export const BLOG_POSTS = [
       }
     },
     {
-      "p": "The maths is simple. A percentage cut is cheaper while sales are small and uneven. A monthly fee gets cheaper as volume grows. We compare Gumroad, Etsy, Shopify and Meeticulous fee by fee, in rupees, in [the best platform to sell digital products in India](/blog/best-platform-to-sell-digital-products-india). For one worked commission example, see [what Topmate keeps per ₹1,000](/blog/topmate-commission)."
+      "p": "The maths is simple. A percentage cut is cheaper while sales are small and uneven. A monthly fee gets cheaper as volume grows. We compare Gumroad, Etsy, Shopify and Meeticulous fee by fee, in rupees, in [the best platform to sell digital products in India](/blog/best-platform-to-sell-digital-products-india). For one comparison, see [Topmate and Meeticulous side by side](/compare/topmate-alternative)."
     },
     {
       "h2": "How should you price a digital product?"
@@ -16330,7 +16330,7 @@ export const BLOG_POSTS = [
         },
         {
           "q": "How do I deliver digital products to customers?",
-          "a": "Use automatic delivery: the file or login goes out the moment payment succeeds. Use expiring download links so files are not passed around, and send a follow-up message with access instructions and a contact for help. Meeticulous added [downloadable products](/blog/homepage-emails-and-downloadable-products) so the file goes out from the same page clients book you on."
+          "a": "Use automatic delivery: the file or login goes out the moment payment succeeds. Use expiring download links so files are not passed around, and send a follow-up message with access instructions and a contact for help. Meeticulous has [downloadable products](/features/digital-products), so the file goes out from the same page clients book you on."
         }
       ]
     }
@@ -19382,7 +19382,7 @@ export const BLOG_POSTS = [
       "h2": "Advertising limits Indian advocates must respect"
     },
     {
-      "p": "In India, your channel choice is also an ethics choice: advocates may not advertise or solicit, so organic, informational visibility is the compliant path. [Rule 36 of the Bar Council of India rules bars advocates from soliciting work or advertising](https://ksandk.com/regulatory/indian-lawyers-no-ads-allowed-per-bar-council-rules/), directly or indirectly; a 2008 amendment permits only a passive website listing name, contact details, qualifications, and areas of practice. That pushes Indian lawyers toward SEO and educational content — [and away from aggressive paid solicitation](/blog/marketing-for-banking-services). When in doubt, confirm with your state bar council. To see what a plain consultation listing looks like in practice, here are some [online family lawyer consultation listings](/blog/family-lawyer-architect-financial-advisor-consultation-online)."
+      "p": "In India, your channel choice is also an ethics choice: advocates may not advertise or solicit, so organic, informational visibility is the compliant path. [Rule 36 of the Bar Council of India rules bars advocates from soliciting work or advertising](https://ksandk.com/regulatory/indian-lawyers-no-ads-allowed-per-bar-council-rules/), directly or indirectly; a 2008 amendment permits only a passive website listing name, contact details, qualifications, and areas of practice. That pushes Indian lawyers toward SEO and educational content — and away from aggressive paid solicitation. When in doubt, confirm with your state bar council. To see what a plain consultation listing can look like, see [booking pages for lawyers](/for/lawyers)."
     },
     {
       "h2": "How to get clients as a lawyer in India without breaking Rule 36"
@@ -19408,13 +19408,13 @@ export const BLOG_POSTS = [
       "h2": "Practice-area pages and local SEO win the searches that convert"
     },
     {
-      "p": "The two highest-leverage SEO assets for any firm are dedicated practice-area landing pages and a fully optimized Google Business Profile, because they capture the two ways clients search: by problem and by place. A page built around one service and one city — \"child custody lawyer in Pune\" — matches commercial intent far better than a generic homepage. Meanwhile, a complete Google Business Profile with accurate categories, photos, and consistent name-address-phone citations is what surfaces you in the local map pack for \"near me\" searches. Reviews are decisive here; most clients read them before they ever call, so a steady, ethical review habit lifts conversions directly. A [Google Business Profile booking button](/blog/book-button-google-business-profile) also lets a client request a consultation from the listing itself."
+      "p": "The two highest-leverage SEO assets for any firm are dedicated practice-area landing pages and a fully optimized Google Business Profile, because they capture the two ways clients search: by problem and by place. A page built around one service and one city — \"child custody lawyer in Pune\" — matches commercial intent far better than a generic homepage. Meanwhile, a complete Google Business Profile with accurate categories, photos, and consistent name-address-phone citations is what surfaces you in the local map pack for \"near me\" searches. Reviews are decisive here; most clients read them before they ever call, so a steady, ethical review habit lifts conversions directly. A booking link on your Google Business Profile also lets a client request a consultation from the listing itself."
     },
     {
       "h2": "Marketing for criminal defense lawyers"
     },
     {
-      "p": "Marketing for criminal defense lawyers rewards urgency and locality above all — prospects search on a phone, often after hours, and hire quickly, so mobile-ready pages, click-to-call buttons, and near-instant response matter more than polish. Criminal defense also carries some of the lowest paid-search costs in legal (see the CPC table below), which makes strong local SEO [paired with fast intake](/become-a-host) an efficient combination. The firm that answers in minutes usually wins the case the firm that answers tomorrow never hears about. If enquiries land on WhatsApp after hours, an [away message for your business](/blog/whatsapp-business-away-message) holds the lead until you reply."
+      "p": "Marketing for criminal defense lawyers rewards urgency and locality above all — prospects search on a phone, often after hours, and hire quickly, so mobile-ready pages, click-to-call buttons, and near-instant response matter more than polish. Criminal defense also carries some of the lowest paid-search costs in legal (see the CPC table below), which makes strong local SEO [paired with fast intake](/become-a-host) an efficient combination. The firm that answers in minutes usually wins the case the firm that answers tomorrow never hears about. If enquiries land on WhatsApp after hours, an [away message for your business](/templates#away-messages) holds the lead until you reply."
     },
     {
       "h2": "PPC marketing for lawyers: know the economics before you bid"
@@ -19487,7 +19487,7 @@ export const BLOG_POSTS = [
       ]
     },
     {
-      "p": "Because AEO is educational and passive, [it also sits comfortably inside India's advertising rules](/blog/digital-marketing-for-doctors) — making it one of the few high-growth levers Indian advocates can pursue without ethics risk."
+      "p": "Because AEO is educational and passive, it also sits comfortably inside India's advertising rules — making it one of the few high-growth levers Indian advocates can pursue without ethics risk."
     },
     {
       "h2": "Conclusion: start local, publish answers, get cited"
@@ -19550,10 +19550,10 @@ export const BLOG_POSTS = [
         "h2": "Why marketing for architects works differently"
       },
       {
-        "p": "Marketing for architects is about proof, not persuasion. A new home or office fit-out is a large, infrequent, emotional purchase, so [clients research for weeks and shortlist firms whose past projects look like the outcome they want](/blog/digital-marketing-for-real-estate-companies). That makes your marketing job narrow: get discovered by people already in a buying window, then show enough finished work to earn the enquiry."
+        "p": "Marketing for architects is about proof, not persuasion. A new home or office fit-out is a large, infrequent, emotional purchase, so clients research for weeks and shortlist firms whose past projects look like the outcome they want. That makes your marketing job narrow: get discovered by people already in a buying window, then show enough finished work to earn the enquiry."
       },
       {
-        "p": "Referrals still matter, but they are unpredictable and cap you at your existing network's reach. Digital marketing does not replace referrals. It makes you findable to the referred prospect who Googles your name, and to the stranger who never would have heard it. Some architects also sell a paid first session, like the [online plot feasibility consultation](/blog/family-lawyer-architect-financial-advisor-consultation-online) one Nagpur architect lists on Meeticulous."
+        "p": "Referrals still matter, but they are unpredictable and cap you at your existing network's reach. Digital marketing does not replace referrals. It makes you findable to the referred prospect who Googles your name, and to the stranger who never would have heard it. Some architects also sell a paid first session, such as an online plot feasibility consultation."
       },
       {
         "h2": "Digital marketing for interior designers: the same visual logic"
@@ -19568,7 +19568,7 @@ export const BLOG_POSTS = [
         "h2": "Turn your portfolio into case-study pages that convert"
       },
       {
-        "p": "[Your strongest marketing asset is a set of project pages, not a homepage slideshow](/blog/content-marketing-for-brand-awareness). One analysis of over 2,300 architecture firm websites [found that 87% of homepages carried fewer than 500 words](https://www.archmark.co/marketing-for-architects-the-ultimate-guide) — beautiful, but invisible to search and thin on the detail buyers want. A gallery says you can design. A case study proves you can manage a brief, a budget, and a build."
+        "p": "Your strongest marketing asset is a set of project pages, not a homepage slideshow. One analysis of over 2,300 architecture firm websites [found that 87% of homepages carried fewer than 500 words](https://www.archmark.co/marketing-for-architects-the-ultimate-guide) — beautiful, but invisible to search and thin on the detail buyers want. A gallery says you can design. A case study proves you can manage a brief, a budget, and a build."
       },
       {
         "p": "Give each signature project its own indexable page and structure it the same way every time:"
@@ -19588,16 +19588,16 @@ export const BLOG_POSTS = [
         "h2": "Show your work on Instagram, Pinterest and Houzz"
       },
       {
-        "p": "[Visual platforms are your top-of-funnel](/blog/digital-marketing-for-travel-and-tourism), and Instagram is the anchor for both architects and designers. Post finished projects, process and detail shots consistently, and treat the grid as a curated portfolio rather than a diary. Reels of a walkthrough or a build sequence travel further than static images and reach people outside your follower count."
+        "p": "Visual platforms are your top-of-funnel, and Instagram is the anchor for both architects and designers. Post finished projects, process and detail shots consistently, and treat the grid as a curated portfolio rather than a diary. Reels of a walkthrough or a build sequence travel further than static images and reach people outside your follower count."
       },
       {
-        "p": "Match the platform to intent. Instagram builds brand and recognition. Pinterest and Houzz catch homeowners mid-research who are actively collecting ideas and shortlisting professionals. Cross-post the same shoot to all three, and always link back to the full case-study page so browsing turns into an enquiry. If you take paid consultations, a [booking link in your Instagram bio](/blog/booking-link-instagram-bio) turns a profile visit into a scheduled call."
+        "p": "Match the platform to intent. Instagram builds brand and recognition. Pinterest and Houzz catch homeowners mid-research who are actively collecting ideas and shortlisting professionals. Cross-post the same shoot to all three, and always link back to the full case-study page so browsing turns into an enquiry. If you take paid consultations, a [booking link in your Instagram bio](/features/booking-pages) turns a profile visit into a scheduled call."
       },
       {
         "h2": "Get found locally: SEO and Google Business Profile"
       },
       {
-        "p": "Local search is where high-intent enquiries actually convert, because most projects are geographically bound. Optimize your [Google Business Profile](/blog/book-button-google-business-profile) first: complete every field, add your service area, and post fresh project photos regularly. Reviews are the lever most firms underuse — one local-SEO guide for architects notes that [studios often need only 10 to 30 reviews to rank competitively on Google Maps](https://tinyhousedigital.com/studio-notes/google-business-profile-for-architects/) in their city. Ask every satisfied client, on a schedule."
+        "p": "Local search is where high-intent enquiries actually convert, because most projects are geographically bound. Optimize your Google Business Profile first: complete every field, add your service area, and post fresh project photos regularly. Reviews are the lever most firms underuse — one local-SEO guide for architects notes that [studios often need only 10 to 30 reviews to rank competitively on Google Maps](https://tinyhousedigital.com/studio-notes/google-business-profile-for-architects/) in their city. Ask every satisfied client, on a schedule."
       },
       {
         "p": "On the website side, target city and service keywords such as \"architects in [city]\" or \"interior designer in [city]\" across your service and location pages. Be patient: search-optimized content [typically takes three to six months to gain traction](https://archmarketing.org/digital-marketing-for-architects/), so start now rather than when the pipeline runs dry. Keep your name, address, and phone number identical across every directory and listing."
@@ -19863,16 +19863,16 @@ export const BLOG_POSTS = [
         "h2": "Why content marketing matters for financial advisors"
       },
       {
-        "p": "Content marketing works for advisors because it converts complex, high-stakes decisions into confidence — and confidence is what makes someone hand you their savings. Financial services sit squarely in [Google's \"Your Money or Your Life\" category](/blog/marketing-for-banking-services), where demonstrated expertise decides who gets seen. The upside is measurable: content creation generates [about $6,500 in revenue per new client on average, according to 2024 Kitces research](https://smartasset.com/advisor-resources/wealth-management-content-marketing), more than referrals. Yet [80% of financial advisors have no defined marketing strategy](https://www.assetmark.com/resources/blog/financial-advisor-marketing-strategies/), which means consistent, useful content is still a genuine edge rather than table stakes."
+        "p": "Content marketing works for advisors because it converts complex, high-stakes decisions into confidence — and confidence is what makes someone hand you their savings. Financial services sit squarely in Google's \"Your Money or Your Life\" category, where demonstrated expertise decides who gets seen. The upside is measurable: content creation generates [about $6,500 in revenue per new client on average, according to 2024 Kitces research](https://smartasset.com/advisor-resources/wealth-management-content-marketing), more than referrals. Yet [80% of financial advisors have no defined marketing strategy](https://www.assetmark.com/resources/blog/financial-advisor-marketing-strategies/), which means consistent, useful content is still a genuine edge rather than table stakes."
       },
       {
-        "p": "The catch is time. Strong niches usually take a few years of steady publishing to gain momentum, so treat content as a compounding asset, not a campaign. Pick one audience — business owners near retirement, salaried NRIs, first-generation equity investors — and speak only to them. To see niche advisors taking paid calls, look at this [financial advisor consultation online](/blog/family-lawyer-architect-financial-advisor-consultation-online)."
+        "p": "The catch is time. Strong niches usually take a few years of steady publishing to gain momentum, so treat content as a compounding asset, not a campaign. Pick one audience — business owners near retirement, salaried NRIs, first-generation equity investors — and speak only to them. To set up paid calls of your own, start with a [booking page](/features/booking-pages)."
       },
       {
         "h2": "What content to create — and in what format"
       },
       {
-        "p": "The highest-return formats for advisors are educational blogs, an email newsletter, and [short video](/blog/content-marketing-for-brand-awareness), because each turns a complicated money question into a plain-language answer. Email newsletters and blogs are the formats most advisors already lean on, and search remains the engine that brings strangers to them. Video is the fastest-growing lever: [89% of people say a video has convinced them to buy a product or service](https://www.savvywealth.com/blog-posts/content-marketing-financial-advisors-playbook), and a two-minute explainer on \"how STP works\" or \"should I prepay my home loan\" often outperforms a 1,500-word post for a busy prospect."
+        "p": "The highest-return formats for advisors are educational blogs, an email newsletter, and short video, because each turns a complicated money question into a plain-language answer. Email newsletters and blogs are the formats most advisors already lean on, and search remains the engine that brings strangers to them. Video is the fastest-growing lever: [89% of people say a video has convinced them to buy a product or service](https://www.savvywealth.com/blog-posts/content-marketing-financial-advisors-playbook), and a two-minute explainer on \"how STP works\" or \"should I prepay my home loan\" often outperforms a 1,500-word post for a busy prospect."
       },
       {
         "p": "A simple content stack to run:"
@@ -19880,7 +19880,7 @@ export const BLOG_POSTS = [
       {
         "ol": [
           "Explainers — evergreen posts that translate one concept (SIP vs. lump sum, LTCG, Section 80C) into a client-friendly answer.",
-          "Newsletter — a fortnightly digest that keeps you top-of-mind through a long decision cycle; [email remains one of the highest-ROI channels in marketing](/blog/email-marketing-for-customer-acquisition).",
+          "Newsletter — a fortnightly digest that keeps you top-of-mind through a long decision cycle; it reaches people who already chose to hear from you.",
           "Lead magnets — a checklist or calculator that trades genuine value for a contact detail and starts the nurture sequence."
         ]
       },
@@ -19891,7 +19891,7 @@ export const BLOG_POSTS = [
         "p": "Content marketing for accountants follows the same trust-led logic, and the payoff is comparable: one agency found its accounting clients averaged [107% more conversions year on year](https://www.practiceweb.co.uk/guides/complete-guide-content-marketing-accountants/) after committing to consistent content. The demand signal is broad — [92% of online marketers are shifting focus toward content marketing](https://oneims.com/blog/content-marketing-accountants-simple-steps) — but accountants have an unfair advantage: recurring, high-anxiety questions. Tax deadlines, GST filings, new-vs-old regime maths, and audit thresholds repeat every year and every client."
       },
       {
-        "p": "Build a library around those predictable questions. A CA firm that owns \"how to file ITR for freelance income\" or \"GST registration for a small business\" earns qualified traffic long after the post is written — and positions the partner as the obvious person to call. When that call comes, price it with our guide to [consultation fees in India](/blog/consultation-fees-india)."
+        "p": "Build a library around those predictable questions. A CA firm that owns \"how to file ITR for freelance income\" or \"GST registration for a small business\" earns qualified traffic long after the post is written — and positions the partner as the obvious person to call. When that call comes, price it with our [earnings calculator](/earnings-calculator)."
       },
       {
         "h2": "Working inside India's compliance limits"
@@ -19963,7 +19963,7 @@ export const BLOG_POSTS = [
         }
       },
       {
-        "p": "For accountants and advisors, this is a rare opening. General finance sites chase broad keywords; you can own narrow, high-intent questions — \"tax on NRI mutual funds\" or \"advance tax due dates\" — with content precise enough for an AI to cite verbatim. As more prospects ask a chatbot before they ask a person, being the cited source is the new front page. Niche [recruitment agencies win AI shortlists](/blog/marketing-for-recruitment-agencies) the same way. The India context makes this even more valuable. With [over 53 million Indians investing through mutual funds and demat accounts past 150 million](https://www.iconixlive.com/post/digital-marketing-for-financial-advisors-and-wealth-managers-in-india-2025-building-a-client-pipeli), a flood of first-time investors is asking basic questions in plain language — exactly the queries AEO-optimized explainers answer."
+        "p": "For accountants and advisors, this is a rare opening. General finance sites chase broad keywords; you can own narrow, high-intent questions — \"tax on NRI mutual funds\" or \"advance tax due dates\" — with content precise enough for an AI to cite verbatim. As more prospects ask a chatbot before they ask a person, being the cited source is the new front page. Other niche service firms win AI shortlists the same way. The India context makes this even more valuable. With [over 53 million Indians investing through mutual funds and demat accounts past 150 million](https://www.iconixlive.com/post/digital-marketing-for-financial-advisors-and-wealth-managers-in-india-2025-building-a-client-pipeli), a flood of first-time investors is asking basic questions in plain language — exactly the queries AEO-optimized explainers answer."
       },
       {
         "h2": "The bottom line"
@@ -19988,7 +19988,7 @@ export const BLOG_POSTS = [
         "faq": [
           {
             "q": "How do financial advisors do content marketing?",
-            "a": "Start with a defined niche, then publish educational explainers, an email newsletter, and short video answering your clients' real questions. Keep it consistent — content is a compounding asset that pays off over years, not weeks. If you are starting from scratch, set up the paid offer with [this online consultation business guide](/blog/start-online-consultation-practice-india)."
+            "a": "Start with a defined niche, then publish educational explainers, an email newsletter, and short video answering your clients' real questions. Keep it consistent — content is a compounding asset that pays off over years, not weeks. If you are starting from scratch, set up the paid offer with [this beginner's setup guide](/blog/get-started-with-meeticulous)."
           },
           {
             "q": "Can financial advisors advertise in India?",
@@ -22292,7 +22292,7 @@ export const BLOG_POSTS = [
         "h2": "What he actually bought"
       },
       {
-        "p": "The honest answer is: a booking page, and, because he is on Pro, 0% platform commission on every appointment he takes. We do not take a cut of Atish's counselling fees. If he books ₹40,000 of sessions this month, ₹40,000 reaches Atish. We already charged him for the year, and charging twice for the same thing is how you end up with a [pricing model you have to defend in a thread](/blog/zero-commission-bet)."
+        "p": "The honest answer is: a booking page, and, because he is on Pro, 0% platform commission on every appointment he takes. We do not take a cut of Atish's counselling fees. If he books ₹40,000 of sessions this month, our commission on it is ₹0; only the payment gateway fee and statutory TDS/TCS come off. We already charged him for the year, and charging twice for the same thing is how you end up with a [pricing model you have to defend in a thread](/blog/zero-commission-bet)."
       },
       {
         "p": "He also bought the boring things. [GST invoices](/blog/gst-invoices-host-verification-mobile) that his accountant will not send back. [Payments that reconcile](/blog/the-ledger-nobody-asked-for). Reminders that reach the parent, not just the student. None of it is exciting. All of it is the difference between a booking page and a business."
@@ -24150,7 +24150,7 @@ export const BLOG_POSTS = [
         "p": "Publish a service with a price, share your page, and the ordering above is the default: real availability, payment in the flow, automatic confirmation, WhatsApp reminder, GST invoice. Bookings arrive paid. There is no screenshot."
       },
       {
-        "p": "You keep the whole fee, because we do not take [a commission](/blog/zero-commission-bet) on your work."
+        "p": "On Pro we take [0% platform commission](/blog/zero-commission-bet) on your appointments. The free Starter plan takes 9%, only when you get paid. The gateway fee and TDS/TCS apply on both plans."
       },
       {
         "faq": [

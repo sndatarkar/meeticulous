@@ -36,6 +36,27 @@ const slugify = (text) =>
   String(text).toLowerCase().trim()
     .replace(/[^\w\s-]/g, '').replace(/[\s_]+/g, '-').replace(/--+/g, '-').slice(0, 50);
 
+// Commission %: checkout reads commission_rates[surface] first and falls back to
+// the commission_percentage scalar (planService.getRate). Every write goes through
+// here so the two can't disagree: the scalar always equals the appointments rate.
+const RATE_SURFACES = ['appointments', 'products', 'courses', 'memberships'];
+const validRate = (v) => v !== null && v !== '' && Number.isFinite(Number(v)) && Number(v) >= 0 && Number(v) <= 100;
+
+/** Pure. Request body + the row's current map → the columns to write, or { error }. */
+const commissionPatch = (body, currentRates) => {
+  const sent = body.commission_rates && typeof body.commission_rates === 'object' ? body.commission_rates : {};
+  const picked = Object.fromEntries(RATE_SURFACES.filter((k) => k in sent).map((k) => [k, sent[k]]));
+  if ('commission_percentage' in body && !('appointments' in picked)) {
+    if (!validRate(body.commission_percentage)) return { error: 'Commission must be a number from 0 to 100' };
+    if (!currentRates && !Object.keys(picked).length) return { commission_percentage: Number(body.commission_percentage) };
+    picked.appointments = body.commission_percentage;
+  }
+  if (!Object.keys(picked).length) return {};
+  if (!Object.values(picked).every(validRate)) return { error: 'Commission must be a number from 0 to 100' };
+  const rates = { ...(currentRates || {}), ...Object.fromEntries(Object.entries(picked).map(([k, v]) => [k, Number(v)])) };
+  return { commission_rates: rates, ...(rates.appointments != null ? { commission_percentage: rates.appointments } : {}) };
+};
+
 const countActive = async (excludeId = null) => {
   let q = supabaseAdmin.from('subscription_plans').select('id', { count: 'exact', head: true }).eq('active', true);
   if (excludeId) q = q.neq('id', excludeId);
@@ -70,8 +91,10 @@ const listPlans = async (req, res) => {
 // ── POST /api/admin/plans ────────────────────────────────────────
 const createPlan = async (req, res) => {
   try {
-    const { name, annual_price, monthly_price, billing_cycle, commission_percentage, limits, features, integrations, support_type, active } = req.body;
+    const { name, annual_price, monthly_price, billing_cycle, limits, features, integrations, support_type, active } = req.body;
     if (!name) return res.status(400).json({ message: 'Plan name is required' });
+    const commission = commissionPatch(req.body, null);
+    if (commission.error) return res.status(400).json({ message: commission.error });
 
     if (active !== false) {
       const activeCount = await countActive();
@@ -90,7 +113,8 @@ const createPlan = async (req, res) => {
         annual_price: Number(annual_price) || 0,
         monthly_price: Number(monthly_price) || 0,
         billing_cycle: billing_cycle || 'yearly',
-        commission_percentage: Number(commission_percentage) || 0,
+        commission_percentage: 0,
+        ...commission,
         limits: limits || {},
         features: features || {},
         integrations: integrations || {},
@@ -114,7 +138,7 @@ const createPlan = async (req, res) => {
 // ── PUT /api/admin/plans/:id ─────────────────────────────────────
 const updatePlan = async (req, res) => {
   try {
-    const allowed = ['name', 'annual_price', 'monthly_price', 'billing_cycle', 'commission_percentage', 'limits', 'features', 'integrations', 'support_type'];
+    const allowed = ['name', 'annual_price', 'monthly_price', 'billing_cycle', 'limits', 'features', 'integrations', 'support_type'];
     const updates = { updated_at: new Date().toISOString() };
     for (const k of allowed) if (k in req.body) updates[k] = req.body[k];
     if (updates.name) updates.slug = req.body.keep_slug ? undefined : undefined; // slug is stable after creation — code references it
@@ -124,7 +148,10 @@ const updatePlan = async (req, res) => {
     // amount. Compare against the stored row — the client always sends both
     // prices, so "key present" alone would needlessly recreate plans every save.
     const { data: current } = await supabaseAdmin
-      .from('subscription_plans').select('annual_price, monthly_price').eq('id', req.params.id).maybeSingle();
+      .from('subscription_plans').select('*').eq('id', req.params.id).maybeSingle();
+    const commission = commissionPatch(req.body, current?.commission_rates);
+    if (commission.error) return res.status(400).json({ message: commission.error });
+    Object.assign(updates, commission);
     if ('monthly_price' in updates && current && Number(updates.monthly_price) !== Number(current.monthly_price)) {
       updates.razorpay_plan_id_monthly = null;
     }
@@ -194,6 +221,8 @@ const clonePlan = async (req, res) => {
         annual_price: src.annual_price, monthly_price: src.monthly_price || 0,
         billing_cycle: src.billing_cycle,
         commission_percentage: src.commission_percentage,
+        // Without the map a cloned Pro would charge its 0% appointments scalar on goods too.
+        ...(src.commission_rates ? { commission_rates: src.commission_rates } : {}),
         limits: src.limits, features: src.features, integrations: src.integrations,
         support_type: src.support_type, active: false,
         sort_order: (maxSort?.sort_order || 0) + 1,
@@ -379,8 +408,8 @@ const publicPlans = async (req, res) => {
     setPublicCache(res, 300);
     res.json([...plans.values()].filter((p) => p.active !== false)
       .sort((a, b) => (a.sort_order || 0) - (b.sort_order || 0))
-      .map(({ id, name, slug, sort_order, annual_price, monthly_price, billing_cycle, commission_percentage, limits, features, integrations, support_type }) =>
-        ({ id, name, slug, sort_order, annual_price, monthly_price: Number(monthly_price) || 0, billing_cycle, commission_percentage, limits, features, integrations, support_type })));
+      .map(({ id, name, slug, sort_order, annual_price, monthly_price, billing_cycle, commission_percentage, commission_rates, limits, features, integrations, support_type }) =>
+        ({ id, name, slug, sort_order, annual_price, monthly_price: Number(monthly_price) || 0, billing_cycle, commission_percentage, commission_rates, limits, features, integrations, support_type })));
   } catch (err) {
     safeError(res, err);
   }

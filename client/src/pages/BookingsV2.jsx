@@ -470,7 +470,7 @@ const Earnings = ({ b, freePlan }) => {
           {freePlan && commission > 0 && (
             <Link to="/dashboard/upgrade?src=booking_commission"
               className={cn('mt-3 flex items-center justify-between gap-3 rounded-[12px] bg-cream px-3 py-2.5 text-[13.5px] text-muted transition hover:bg-blush', ring)}>
-              <span><span className="font-semibold text-maroon">{inr(Math.round(commission))}</span> went to platform commission (9%). Pro charges 0% Meeticulous platform commission.</span>
+              <span><span className="font-semibold text-maroon">{inr(Math.round(commission))}</span> went to platform commission{b.commission_percentage != null && ` (${Number(b.commission_percentage)}%)`}. Pro charges 0% Meeticulous platform commission on appointments.</span>
               <span className="shrink-0 font-semibold text-maroon">Upgrade</span>
             </Link>
           )}
