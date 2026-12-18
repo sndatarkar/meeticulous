@@ -228,6 +228,9 @@ const requireCrm = async (req, res, next) => {
   try {
     const plan = req.vendorPlan || FREE_PLAN;
     const planData = req.vendorPlanData || await planService.getPlan(plan);
+    // Keep it on the request: the CRM handlers read the cap from vendorPlanData,
+    // and an empty one would read as unlimited.
+    req.vendorPlanData = planData;
     const limit = planData.limits?.crm ?? 0;
     if (limit === -1 || limit > 0) return next();
     return blockResponse(res, {
