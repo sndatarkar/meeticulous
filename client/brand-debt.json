@@ -419,9 +419,6 @@
   "components/solutions/SolutionsHeroVisual.jsx": {
     "colour": 2
   },
-  "components/ui/BillingStateInput.jsx": {
-    "offPalette": 2
-  },
   "components/ui/OtpVerification.jsx": {
     "colour": 3,
     "offPalette": 6
@@ -627,13 +624,6 @@
   "pages/ReviewPage.jsx": {
     "offPalette": 9,
     "rawErrorToast": 1
-  },
-  "pages/ServiceBooking.jsx": {
-    "colour": 32,
-    "offPalette": 85,
-    "font": 1,
-    "radius": 1,
-    "shadow": 4
   },
   "pages/ServiceDetail.jsx": {
     "colour": 9,

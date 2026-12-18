@@ -332,7 +332,8 @@ test('requires a recognized state before sending a guest code', async () => {
   type('Name', 'Riya');
   type('Email', 'riya@example.com');
   type('Mobile number', '9876543210');
-  type(/^State/, 'Mah');
+  // Two states start with "Utt", so nothing is picked until the buyer chooses one.
+  type(/^State/, 'Utt');
   fireEvent.click(screen.getByRole('button', { name: 'Send OTP' }));
   expect(screen.getByText('Select your state')).toBeTruthy();
   expect(sendOtp).not.toHaveBeenCalled();

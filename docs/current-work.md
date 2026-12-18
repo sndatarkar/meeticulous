@@ -1,5 +1,16 @@
 # Current Work — Meeticulous
-_Last updated: 2026-12-16_
+_Last updated: 2026-12-18_
+
+
+## Service checkout redesign (release/2026-12) — 2026-12-18
+
+> **Status: PR against `release/2026-12`, no flag (founder: replace directly).** Mockup the founder approved: claude.ai/artifact/UZ9dVqWfXzvQb8ibSPgF9Z.
+
+- `/:username/booking/:service` now runs on the shared `CheckoutFrame`. Desktop fits one screen; on a phone the main button is pinned at the bottom and the price opens the summary.
+- No separate pay screen: Razorpay opens right after the code (or Continue for a signed-in guest).
+- One name field; the state field is shown only for paid bookings and fills in after 3 letters.
+- Fixed on the way: "You're booked." was maroon on maroon; times reloaded (and a tapped slot vanished) when the host's reviews arrived; the local fallback times flashed before the real ones.
+- **Next:** products, courses, memberships and the host plan onto the same frame.
 
 ## Host booking webhooks (release/2026-12) — 2026-12-16
 

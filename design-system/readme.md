@@ -68,6 +68,7 @@ Naming: `mt-<family>-<variant>-<tone|ground>.svg`
 - **Motion:** calm. Use `--ease-out` with 140–220ms durations for state changes, and fades plus small 4–8px translates. The thread may "draw" in once on hero load (stroke-dashoffset, 1200ms, `--ease-loop`). No bounces, no infinite loops. Respect `prefers-reduced-motion`.
 - **Transparency:** only for the dialog overlay (`--bg-overlay`, ink at 48%).
 - **Status logic:** booked = maroon cell + pink dot · open = soft rose/blush pill · busy = hatched neutral · selected = rose ring.
+- **Checkout (2026-12-17, founder):** one frame for every checkout (`client/src/components/checkout/CheckoutFrame.jsx`, `client/src/styles/checkout.css`). Form fields there are a label over an underline that turns the host's colour on focus, never a box. The billing state is a search field that picks the state by itself once 3 letters match only one (`BillingStateInput`). "Powered by Meeticulous" is a small floating pill, desktop only, hidden for Pro.
 - **Community additions (2026-11):** `--text-micro` (11px, small-badge labels only) · `--badge-s` / `--avatar-s` / `--avatar-m` sizes · `.mt-badge--s` (20px) with `--official` (maroon) and `--ai` (ink) tones · `.mt-avatar` (40px, `--s` 32px; `--brand`, `--ink`, `--neutral` tones; initials or a cover `img`) · `.mt-input--textarea` + `.mt-input textarea` · `.mt-menu` / `.mt-menu__item` (floating list, shadow-lg) · `.mt-tab[aria-disabled=true]` (dimmed "soon" tab). Mirrored by hand in `client/src/styles/brand.css`.
 
 ## ICONOGRAPHY

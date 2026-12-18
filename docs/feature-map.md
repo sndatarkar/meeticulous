@@ -97,9 +97,17 @@
 
 ## 2. Service Booking Flow
 **Purpose:** Full guest booking journey — date/time selection, details form, OTP, payment, confirmation.
-- **Primary:** `client/src/pages/ServiceBooking.jsx`
+- **Primary:** `client/src/pages/ServiceBooking.jsx`, laid out by the shared checkout frame
+  `client/src/components/checkout/CheckoutFrame.jsx` (+ `CheckoutSheet.jsx`, `styles/checkout.css`).
+  The frame is meant for every checkout (products, courses, memberships, host plan next): host bar
+  ("Services by <name>"), step on the left, summary + main button on the right on desktop; on a phone
+  the price button opens the summary sheet and the main button is pinned at the bottom. No global
+  navbar or footer on this route (App.jsx `isBookingPage`). Fields are underlines, never boxes.
 - **Route:** `/:username/booking/:serviceSlug`
-- **Steps:** `time` → `details` → `otp` (guests only) → `payment` (paid) → `confirmed`
+- **Steps:** `time` → `details` → `otp` (guests only) → `payment` (paid) → `confirmed`. There is no
+  "review and pay" screen: once the booking exists Razorpay opens by itself, if the server's total is the
+  one the guest was shown. `payment` is what shows when that window closes, fails, the total changed
+  (`review`) or the slot went (`gone`, "Pick another time").
 - **API Calls:**
   - `GET /api/host/:username/:slug` — load service + host
   - `GET /api/bookings/slots?host_id=&date=` — booked slots
