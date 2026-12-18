@@ -4,7 +4,7 @@
  * LOAD_TEST_MODE (off by default, never in prod) so JMeter can exercise the
  * payment-verify path without a real client-side checkout.
  *
- * Mock preamble mirrors verifySubscription.test.js so paymentController imports.
+ * Mock preamble lets paymentController import without live dependencies.
  */
 jest.mock('../../config/supabase', () => ({ supabaseAdmin: { from: jest.fn() } }));
 jest.mock('../../utils/logger', () => ({ securityLog: jest.fn(), auditLog: jest.fn() }));

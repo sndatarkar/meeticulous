@@ -44,7 +44,11 @@ async function recentlySent(email) {
 async function processSubscriptionExpiry() {
   try {
     const now = Date.now();
-    const horizon = new Date(now + 8 * DAY_MS).toISOString();
+    // plan_expires_at runs RENEWAL_GRACE_DAYS past the cycle end (F5), so reach
+    // that much further to catch a T-7 cycle end; the date shown and the day count
+    // use current_period_end (the real cycle end) — see fanOut.
+    const { RENEWAL_GRACE_DAYS } = require('./subscriptionService');
+    const horizon = new Date(now + (8 + RENEWAL_GRACE_DAYS) * DAY_MS).toISOString();
     const nowIso = new Date(now).toISOString();
 
     const { data: rows, error } = await supabaseAdmin

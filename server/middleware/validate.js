@@ -78,15 +78,6 @@ const verifyPaymentRules = [
   body('razorpay_signature').trim().notEmpty().isLength({ max: 200 }),
 ];
 
-// Shape-only: any non-empty slug. The plan must NOT be enumerated here — a
-// hardcoded list silently 400s every new or renamed tier (this rule blocked
-// `premium` at launch), and the controller already rejects an unknown or
-// unpriced slug by reading the row from subscription_plans.
-const subscribePlanRules = [
-  body('plan').trim().notEmpty().isLength({ max: 50 }).matches(/^[a-z0-9_]+$/)
-    .withMessage('Invalid plan'),
-];
-
 // ── Product validators ────────────────────────────────────────
 // URLs are stored and later rendered as <a href> / used as download targets, so
 // they must be http(s) only — reject javascript: and data: schemes (stored-XSS /
@@ -229,7 +220,7 @@ module.exports = {
   validate,
   registerRules, loginRules, otpSendRules, otpVerifyRules,
   createBookingRules, rescheduleRules,
-  createOrderRules, verifyPaymentRules, subscribePlanRules,
+  createOrderRules, verifyPaymentRules,
   createProductRules, updateProductRules, productRequiredFields,
   updateProfileRules, createServiceRules, serviceWriteRules,
 };

@@ -133,3 +133,26 @@ describe('UpgradePlanV2 — the offer a Starter host sees', () => {
     expect(screen.queryByRole('button', { name: /get pro for/i })).toBeNull();
   });
 });
+
+// F5 (renewal grace): plan_expires_at runs 3 days past the cycle end. The page
+// shows the cycle end (current_period_end) as the renewal date, and a host inside
+// the grace (cycle ended, Razorpay still retrying) is not told they have expired.
+describe('UpgradePlan — renewal date vs the 3-day grace', () => {
+  const DAY = 86400000;
+  const at = (days) => new Date(Date.now() + days * DAY - 60000).toISOString();
+  const showFor = async (user) => {
+    useAuth.mockReturnValue({ user: { plan: 'premium', billing_cadence: 'monthly', ...user }, updateUser: vi.fn() });
+    render(<MemoryRouter><UpgradePlan /></MemoryRouter>);
+    await waitFor(() => expect(screen.getAllByRole('button', { name: /pro/i }).length).toBeGreaterThan(0));
+  };
+
+  test('renews on the cycle end, not the grace end', async () => {
+    await showFor({ current_period_end: at(10), plan_expires_at: at(13) });
+    expect(screen.getByText(/renews in 10 days/i)).toBeTruthy();
+  });
+
+  test('inside the grace the plan is not shown as expired', async () => {
+    await showFor({ current_period_end: at(-1), plan_expires_at: at(2) });
+    expect(screen.queryByText(/expired/i)).toBeNull();
+  });
+});
