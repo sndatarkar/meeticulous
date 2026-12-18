@@ -875,14 +875,18 @@ const syncVendorSubscription = async (req, res) => {
 const cancelVendorSubscription = async (req, res) => {
   try {
     const { data: prof } = await supabaseAdmin.from("profiles")
-      .select("razorpay_subscription_id, subscription_status").eq("id", req.user.id).single();
+      .select("razorpay_subscription_id, subscription_status, current_period_end, plan_expires_at").eq("id", req.user.id).single();
     if (!prof?.razorpay_subscription_id) {
       return res.status(400).json({ message: "No active subscription to cancel." });
     }
     await razorpaySubscriptions.cancelSubscription(prof.razorpay_subscription_id, true);
-    await supabaseAdmin.from("profiles")
-      .update({ subscription_status: "cancelled", updated_at: new Date().toISOString() })
-      .eq("id", req.user.id);
+    // Access runs to the end of the paid cycle, without the renewal grace (F5):
+    // nothing will be retried after a cancel.
+    const cancelPatch = { subscription_status: "cancelled", updated_at: new Date().toISOString() };
+    if (prof.current_period_end && (!prof.plan_expires_at || new Date(prof.current_period_end) < new Date(prof.plan_expires_at))) {
+      cancelPatch.plan_expires_at = prof.current_period_end;
+    }
+    await supabaseAdmin.from("profiles").update(cancelPatch).eq("id", req.user.id);
     auditLog('SUBSCRIPTION_CANCELLED', req.user.id, { subscription_id: prof.razorpay_subscription_id });
     // Churn: host cancelled their own subscription. PostHog-only.
     phCapture(req.user.id, "subscription_cancelled", { subscription_id: prof.razorpay_subscription_id, source: "user" });
@@ -1543,7 +1547,8 @@ const handleWebhook = async (req, res) => {
           await svc.markHalted(rzpSub);
           securityLog('WEBHOOK_SUBSCRIPTION_HALTED', { subscription_id: rzpSub.id });
         } else if (event.event === 'subscription.pending' && svc.markPending) {
-          // Memberships only: a failed renewal starts the access grace window.
+          // A failed renewal Razorpay is retrying. Pro: status only, the 3-day
+          // renewal grace covers the retries (F5). Memberships: starts their grace.
           await svc.markPending(rzpSub);
           securityLog('WEBHOOK_SUBSCRIPTION_PENDING', { subscription_id: rzpSub.id });
         } else if (event.event === 'subscription.cancelled') {

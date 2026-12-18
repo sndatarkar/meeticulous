@@ -27,6 +27,12 @@ const PENDING_AUTH_STATES = ['authenticated'];
 // depending on the (mutable) plan list price. Kept comfortably above the ₹1–5
 // auth debit and far below the cheapest paid plan.
 const AUTH_TOKEN_MAX_RUPEES = 10;
+// F5 (founder decision 2026-12-18): a live mandate keeps the plan for 3 days past
+// the cycle end, so a renewal Razorpay is still retrying never drops a paying host
+// onto Starter. Stored as data (plan_expires_at = cycle end + grace) so every
+// resolveVendorPlan caller stays unchanged. Cancel and halt remove it.
+const RENEWAL_GRACE_DAYS = 3;
+const DAY_MS = 86400000;
 
 /**
  * Activate or renew a vendor's plan from a Razorpay subscription (+ optional
@@ -90,8 +96,11 @@ async function activateFromSubscription({ rzpSub, rzpPayment = null }) {
   if (countErr) throw countErr;
   const isInitial = (priorCount || 0) === 0;
 
-  let periodEndIso = unixToIso(rzpSub.current_end) ||
+  // periodEndIso = the real cycle end (current_period_end, receipts); accessEndIso
+  // = cycle end + the renewal grace (plan_expires_at, the access gate).
+  const periodEndIso = unixToIso(rzpSub.current_end) ||
     new Date(Date.now() + (cadence === 'monthly' ? 30 : 365) * 24 * 3600 * 1000).toISOString();
+  let accessEndIso = new Date(new Date(periodEndIso).getTime() + RENEWAL_GRACE_DAYS * DAY_MS).toISOString();
   const nowIso = new Date().toISOString();
 
   // A gifted host who starts paying is charged now and the gift ends (founder
@@ -105,8 +114,8 @@ async function activateFromSubscription({ rzpSub, rzpPayment = null }) {
   const { data: existing } = await supabaseAdmin
     .from('profiles').select('plan_expires_at').eq('id', vendorId).maybeSingle();
   const isGiftEnd = !!endedGift && new Date(endedGift.ends_at).getTime() === new Date(existing?.plan_expires_at).getTime();
-  if (existing?.plan_expires_at && !isGiftEnd && new Date(existing.plan_expires_at) > new Date(periodEndIso)) {
-    periodEndIso = existing.plan_expires_at;
+  if (existing?.plan_expires_at && !isGiftEnd && new Date(existing.plan_expires_at) > new Date(accessEndIso)) {
+    accessEndIso = existing.plan_expires_at;
   }
 
   // Grant / extend access (idempotent — safe to repeat).
@@ -116,7 +125,7 @@ async function activateFromSubscription({ rzpSub, rzpPayment = null }) {
     subscription_status: 'active',
     razorpay_subscription_id: rzpSub.id,
     current_period_end: periodEndIso,
-    plan_expires_at: periodEndIso,
+    plan_expires_at: accessEndIso,
     plan_updated_at: nowIso,
     plan_activated_at: nowIso,
     updated_at: nowIso,
@@ -567,15 +576,38 @@ async function crmSubEvent(rzpSubId, type, title, meta = {}, opts = {}) {
   } catch (e) { console.error('[crm] subscription lifecycle hook failed (non-fatal):', e.message); }
 }
 
-/** subscription.halted — repeated charge failure. Keep plan flag, mark halted. */
+// The profile holding this mandate (period end + access end), read before a
+// lifecycle write. Scoped to the mandate id: a gifted host never holds one.
+async function mandateProfile(subId) {
+  const { data } = await supabaseAdmin.from('profiles')
+    .select('id, current_period_end, plan_expires_at').eq('razorpay_subscription_id', subId).maybeSingle();
+  return data || null;
+}
+
+/** subscription.pending — a renewal charge failed and Razorpay is retrying. The
+ *  renewal grace already covers the retries, so only the status changes. */
+async function markPending(rzpSub) {
+  if (!rzpSub?.id) return;
+  await supabaseAdmin.from('profiles')
+    .update({ subscription_status: 'pending', updated_at: new Date().toISOString() })
+    .eq('razorpay_subscription_id', rzpSub.id);
+}
+
+/** subscription.halted — retries exhausted. Mark halted and end access now (F5):
+ *  the renewal grace only exists while Razorpay can still collect. */
 async function markHalted(rzpSub) {
   if (!rzpSub?.id) return;
+  const nowIso = new Date().toISOString();
+  const prof = await mandateProfile(rzpSub.id);
+  // least(plan_expires_at, now): never move an already-past end later.
+  const accessEnd = prof?.plan_expires_at && new Date(prof.plan_expires_at) < new Date(nowIso)
+    ? prof.plan_expires_at : nowIso;
   const { data: hosts } = await supabaseAdmin.from('profiles')
-    .update({ subscription_status: 'halted', updated_at: new Date().toISOString() })
+    .update({ subscription_status: 'halted', plan_expires_at: accessEnd, updated_at: nowIso })
     .eq('razorpay_subscription_id', rzpSub.id)
     .select('id, name, email, plan');
-  // Transactional notice to the host: a failed renewal used to be silent. The plan itself
-  // is not paused: it runs until plan_expires_at.
+  // Transactional notice to the host: a failed renewal used to be silent. Access
+  // has ended (retries are exhausted); paying again restores it.
   // (The CRM WhatsApp nudge below is gated by the crm_admin_sends kill-switch —
   // this is the un-gated email + in-app the host always gets.) Never throws.
   const host = hosts && hosts[0];
@@ -608,14 +640,18 @@ async function markHalted(rzpSub) {
 }
 
 /**
- * subscription.cancelled — access is retained until current_period_end;
- * resolveVendorPlan() downgrades to starter once plan_expires_at passes.
+ * subscription.cancelled — access is retained until current_period_end, with no
+ * renewal grace (F5): nothing will be retried, so plan_expires_at drops back to
+ * the cycle end. resolveVendorPlan() downgrades to starter once it passes.
  */
 async function markCancelled(rzpSub) {
   if (!rzpSub?.id) return;
-  await supabaseAdmin.from('profiles')
-    .update({ subscription_status: 'cancelled', updated_at: new Date().toISOString() })
-    .eq('razorpay_subscription_id', rzpSub.id);
+  const prof = await mandateProfile(rzpSub.id);
+  const patch = { subscription_status: 'cancelled', updated_at: new Date().toISOString() };
+  if (prof?.current_period_end && (!prof.plan_expires_at || new Date(prof.current_period_end) < new Date(prof.plan_expires_at))) {
+    patch.plan_expires_at = prof.current_period_end;
+  }
+  await supabaseAdmin.from('profiles').update(patch).eq('razorpay_subscription_id', rzpSub.id);
   await crmSubEvent(rzpSub.id, 'subscription_cancelled', 'Subscription cancelled (churn)', {}, {
     followUp: { key: 'auto:churn', title: 'Win back — subscription cancelled', dueInDays: 1 },
     // Enrol into the win-back OFFER sequence (Tithi nudge → Sujata offer → WA → call).
@@ -623,4 +659,4 @@ async function markCancelled(rzpSub) {
   });
 }
 
-module.exports = { activateFromSubscription, recordSubscriptionCharge, ensureSubscriptionInvoice, sendSubscriptionReceiptEmail, resendReceiptForPayment, backfillSubscriptionPayments, backfillMissingInvoices, markHalted, markCancelled, ACTIVE_STATES, PENDING_AUTH_STATES };
+module.exports = { activateFromSubscription, recordSubscriptionCharge, ensureSubscriptionInvoice, sendSubscriptionReceiptEmail, resendReceiptForPayment, backfillSubscriptionPayments, backfillMissingInvoices, markHalted, markPending, markCancelled, ACTIVE_STATES, PENDING_AUTH_STATES, RENEWAL_GRACE_DAYS };

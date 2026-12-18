@@ -259,3 +259,20 @@ describe('createVendorSubscription — archived plans are not self-serve purchas
     expect(razorpaySubscriptions.createSubscription).not.toHaveBeenCalled();
   });
 });
+
+// F5: a host who cancels keeps access to the end of the paid cycle, with no
+// renewal grace (nothing will be retried).
+describe('cancelVendorSubscription', () => {
+  test('drops the renewal grace: plan_expires_at back to current_period_end', async () => {
+    const patches = [];
+    wireProfiles(
+      { razorpay_subscription_id: 'sub_LIVE', subscription_status: 'active',
+        current_period_end: '2027-01-10T00:00:00.000Z', plan_expires_at: '2027-01-13T00:00:00.000Z' },
+      jest.fn((p) => { patches.push(p); return { eq: jest.fn(() => Promise.resolve({ error: null })) }; }),
+    );
+    const res = mockRes();
+    await ctrl.cancelVendorSubscription({ user: { id: 'vendor-1' }, body: {}, ip: '127.0.0.1' }, res);
+    expect(razorpaySubscriptions.cancelSubscription).toHaveBeenCalledWith('sub_LIVE', true);
+    expect(patches[0]).toMatchObject({ subscription_status: 'cancelled', plan_expires_at: '2027-01-10T00:00:00.000Z' });
+  });
+});
