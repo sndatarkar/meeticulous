@@ -10,6 +10,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link, Navigate, useParams } from "react-router-dom";
 import { Check, Download, Lock, Mail, ReceiptText } from "lucide-react";
 import toast from "react-hot-toast";
+import { toastError } from "../utils/toastError";
 import {
   getProductPublic, sendOtp, createProductOrder, verifyProductPayment,
   freeDownloadProduct, downloadProduct, resendProductLink, validateCoupon,
@@ -122,6 +123,7 @@ export default function ProductCheckout() {
   const facts = [type, fileSize(product.file_size_bytes)].filter(Boolean).join(" · ");
   const productUrl = productPathFor(username, product.slug || key);
   const resend = mode === "resend";
+  const signedIn = !!user && !resend;
 
   // ── Actions ──
   const sendCode = async () => {
@@ -133,6 +135,8 @@ export default function ProductCheckout() {
     setErrors(bad);
     const first = Object.keys(bad)[0];
     if (first) { document.getElementById(`pc-${first}`)?.focus(); return; }
+    // Signed in: the session proves who they are (the server skips the code), as in booking.
+    if (signedIn) { await handleVerify(""); return; }
     setBusy(true);
     try {
       // Like booking: the code goes to WhatsApp and email, keyed on the phone. The lost-link
@@ -144,17 +148,17 @@ export default function ProductCheckout() {
       setResendIn(30);
       setStep("otp");
     } catch (err) {
-      toast.error(err.response?.data?.message || "Failed to send code");
+      toastError(err, "Failed to send code");
     } finally { setBusy(false); }
   };
 
-  const handleVerify = async () => {
+  const handleVerify = async (code = otp) => {
     if (busy) return;
     setBusy(true); setOtpError("");
-    const buyer = { product_id: product.id, buyer_name: name.trim(), buyer_email: email.trim().toLowerCase(), buyer_phone: fullPhone, buyer_state: billing.state, otp };
+    const buyer = { product_id: product.id, buyer_name: name.trim(), buyer_email: email.trim().toLowerCase(), buyer_phone: fullPhone, buyer_state: billing.state, otp: code };
     try {
       if (resend) {
-        const { data } = await resendProductLink({ product_id: product.id, buyer_email: buyer.buyer_email, otp });
+        const { data } = await resendProductLink({ product_id: product.id, buyer_email: buyer.buyer_email, otp: code });
         if (data.download_token) { setDownloadToken(data.download_token); setStep("done"); }
         else { toast.success(data.message || "If you bought it, a new link is on its way."); setMode("buy"); setStep("details"); }
       } else if (isFree) {
@@ -169,12 +173,17 @@ export default function ProductCheckout() {
         setOrder(data);
         setStep("payment");
         // Razorpay opens by itself when the server's total is the one shown.
-        if (Number(data.total) === total) openRazorpay(data);
+        if (Number(data.total) === total) await openRazorpay(data);
         else setPayState("review");
       }
     } catch (err) {
       const msg = err.response?.data?.message || "That code didn't work.";
-      if (err.response?.data?.field === "coupon_code") { setCoupon(null); setCouponMsg(msg); setStep("details"); toast.error(msg); }
+      const field = err.response?.data?.field;
+      // A field the server refused goes back to that field, under it.
+      const at = { buyer_gstin: "gstin", buyer_address: "address", buyer_state: "state" }[field];
+      if (field === "coupon_code") { setCoupon(null); setCouponMsg(msg); setStep("details"); toast.error(msg); }
+      else if (at) { setErrors({ [at]: msg }); if (at !== "state") setShowBilling(true); setStep("details"); }
+      else if (signedIn && step === "details") toast.error(msg);
       else setOtpError(msg);
     } finally { setBusy(false); }
   };
@@ -231,7 +240,7 @@ export default function ProductCheckout() {
       if (url) window.open(url, "_blank", "noopener,noreferrer");
       else toast.error("Download link is invalid. Contact the seller.");
     } catch (err) {
-      toast.error(err.response?.data?.message || "Download failed");
+      toastError(err, "Download failed");
     } finally { setDownloading(false); }
   };
 
@@ -297,7 +306,9 @@ export default function ProductCheckout() {
   let screen, action = null, note = null, dockAction;
   const swipe = (label, fn) => (!wide ? <SwipeToPay label={label} onConfirm={fn} busy={busy} /> : null);
   const secure = <p className="ck-next"><Lock size={13} strokeWidth={2.2} aria-hidden="true" /> Secure payment via <b>Razorpay</b></p>;
-  const count = (n) => <p className="ck-count">Step {n} of 2</p>;
+  // "Step 1 of 2": a signed-in buyer has no code step, so their checkout is one step.
+  const steps = signedIn ? 1 : 2;
+  const count = (n) => steps > 1 && <p className="ck-count">Step {n} of {steps}</p>;
 
   if (finalizing) {
     screen = <CheckoutCrew title={isFree ? "Getting your download ready" : "Wrapping up your order"} doneText="All done. Opening your download…"
@@ -352,10 +363,10 @@ export default function ProductCheckout() {
           )}
           {!isFree && (showBilling ? (
             <>
-              <Field id="pc-gstin" label="GSTIN (optional)">
+              <Field id="pc-gstin" label="GSTIN (optional)" error={errors.gstin}>
                 <input id="pc-gstin" autoComplete="off" autoCapitalize="characters" value={billing.gstin} onChange={(e) => setBilling((b) => ({ ...b, gstin: e.target.value.toUpperCase() }))} />
               </Field>
-              <Field id="pc-address" label="Billing address (optional)">
+              <Field id="pc-address" label="Billing address (optional)" error={errors.address}>
                 <input id="pc-address" autoComplete="street-address" maxLength={255} value={billing.address} onChange={(e) => setBilling((b) => ({ ...b, address: e.target.value }))} />
               </Field>
             </>
@@ -367,8 +378,12 @@ export default function ProductCheckout() {
         </form>
       </>
     );
-    action = <CheckoutButton busy={busy} onClick={sendCode}>{busy ? "Please wait…" : "Send my code"}</CheckoutButton>;
-    note = <><p className="ck-next">Next: a <b>6-digit code</b> to your {resend ? "email" : "WhatsApp and email"}{!isFree && !resend ? ", then pay" : ""}</p>{!resend && policy}</>;
+    const label = signedIn ? (isFree ? "Get my download" : `Continue to pay ${totalText}`) : "Send my code";
+    action = <CheckoutButton busy={busy} onClick={sendCode}>{busy ? "Please wait…" : label}</CheckoutButton>;
+    if (signedIn && !isFree) dockAction = swipe(`Pay ${totalText}`, sendCode);
+    note = signedIn
+      ? <>{!isFree && secure}{policy}</>
+      : <><p className="ck-next">Next: a <b>6-digit code</b> to your {resend ? "email" : "WhatsApp and email"}{!isFree && !resend ? ", then pay" : ""}</p>{!resend && policy}</>;
   } else if (step === "otp") {
     screen = (
       <div className="ck-mid">
@@ -395,7 +410,7 @@ export default function ProductCheckout() {
     screen = (
       <div className="ck-mid" aria-live="polite">
         <img className="ck-mascot" src="/about/mascot-rupy.png" alt="" width="96" height="96" />
-        {count(2)}
+        {count(steps)}
         <h2>{{ opening: "Opening payment", review: "Check the new total" }[payState] || "Payment not finished"}</h2>
         <p className="ck-sub">
           {{ opening: "Razorpay will open in a moment.", review: <>The total is now <b>{rupees(order?.total)}</b>. Nothing has been charged.</> }[payState]
@@ -456,7 +471,7 @@ export default function ProductCheckout() {
     : step === "otp" ? { onClick: () => { if (!busy) setStep("details"); } }
     : resend ? { onClick: () => setMode("buy") }
     : { to: productUrl };
-  const order_ = ["details", "otp", ...(isFree ? [] : ["payment"]), "done"];
+  const order_ = ["details", ...(signedIn ? [] : ["otp"]), ...(isFree ? [] : ["payment"]), "done"];
 
   return (
     <>
