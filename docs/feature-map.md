@@ -47,6 +47,7 @@
 
 ### Subscriptions / Plans
 - **Entry:** `server/controllers/paymentController.js` (`createVendorSubscription`/`verifySubscription`), `server/services/planService.js`, `server/services/subscriptionReconciler.js`, `server/middleware/planMiddleware.js`; client `UpgradePlan.jsx`.
+- **Checkout (2026-12-18):** paying for Pro happens only in `client/src/pages/upgrade/PlanCheckout.jsx` on the shared frame (Meeticulous wordmark, `host={{ meeticulous: true }}`). Dashboard: `/dashboard/upgrade/checkout?cadence=&src=`, full screen; the offer page, plan cards, cadence switch, gifted-Pro confirm and `?plan=` intent in `UpgradePlan.jsx` all navigate there. Onboarding: `/vendor-register/:slug/plan` (`PlansStep.jsx` = guard + `PlanCheckout mode="onboarding"`, Starter last = go live free). Pro yearly is picked first; both Pro options show a monthly price to the paisa. After Razorpay's success the plan is trusted only once `getMe` shows a non-free plan (webhook lag / failed read → "Still confirming", never `advanceToLive`).
 - **Key fns:** `attachPlan` (sets `req.vendorPlan`), `checkServiceLimit`, `activateFromSubscription` (charge webhook), `releaseOrphan`.
 - **Invariants:**
   - **Limits always come from `subscription_plans.limits`** — never hardcode (`planMiddleware.js` reads `planData.limits?.services`).

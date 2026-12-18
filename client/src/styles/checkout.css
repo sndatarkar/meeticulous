@@ -252,6 +252,61 @@
 .ck-powered { position: fixed; right: 20px; bottom: 16px; z-index: 10; display: inline-flex; align-items: center; gap: 7px; height: 36px; padding: 0 14px; border-radius: 999px; background: var(--bg-surface); box-shadow: var(--shadow-md); color: var(--fg-2); font-size: 12.5px; text-decoration: none; }
 .ck-powered img { width: auto; height: 15px; }
 
+
+/* ── Plan checkout (Meeticulous is the seller) ── */
+.ck-host--mt { justify-content: center; }
+.ck-host--mt img { display: block; width: auto; height: 22px; }
+/* Plan options: tiles side by side; the picked one fills with the brand colour, like a
+   picked day or time. No radio dot. */
+.ck-opts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 20px; }
+.ck-opt { display: flex; flex-direction: column; align-items: flex-start; min-height: 150px; padding: 18px; border-radius: 20px; background: var(--bg-page); color: var(--fg-1); text-align: left; transition: background var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out), transform var(--dur-fast) var(--ease-out); }
+.ck-opt:active { transform: scale(0.98); }
+/* Desktop: the tag sits under the name, and every head keeps room for it, so the prices line up. */
+.ck-opt__head { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-height: 46px; font-size: 15px; }
+.ck-opt__head b { font-weight: 600; }
+.ck-opt__head em { padding: 2px 8px; border-radius: 999px; background: var(--warning-bg); color: var(--marigold-800); font-size: 12px; font-style: normal; font-weight: 600; }
+.ck-opt__price { display: flex; align-items: baseline; gap: 4px; margin-top: 10px; }
+.ck-opt__price b { font-family: var(--font-display); font-size: 30px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.05; }
+.ck-opt__price span, .ck-opt__sub { color: var(--fg-2); font-size: 13px; }
+.ck-opt__sub { margin-top: auto; padding-top: 10px; line-height: 1.4; }
+.ck-opt[aria-checked='true'] { background: var(--ck); color: var(--ck-on); }
+.ck-opt[aria-checked='true'] :is(.ck-opt__price span, .ck-opt__sub) { color: color-mix(in srgb, var(--ck-on) 82%, transparent); }
+.ck-opt[aria-checked='true'] .ck-opt__head em { background: var(--bg-surface); color: var(--ck-ink); }
+.ck-opt__price s { margin-right: 4px; color: var(--fg-3); font-size: 15px; font-weight: 500; }
+.ck-opt[aria-checked='true'] .ck-opt__price s { color: color-mix(in srgb, var(--ck-on) 65%, transparent); }
+.ck-opt__sub i { display: block; margin-top: 6px; font-style: normal; font-weight: 600; color: var(--ck-ink); }
+.ck-opt[aria-checked='true'] .ck-opt__sub i { color: var(--ck-on); }
+/* Starter: the last option, one quiet row under the Pro tiles. */
+.ck-opt--free { grid-column: 1 / -1; display: grid; grid-template-areas: 'head price' 'sub price'; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0 12px; min-height: 0; padding: 12px 18px; background: transparent; box-shadow: inset 0 0 0 1.5px var(--border-1); }
+.ck-opt--free .ck-opt__head { grid-area: head; min-height: 0; }
+.ck-opt--free:not([aria-checked='true']) { grid-template-areas: 'head price'; }
+.ck-opt--free .ck-opt__price { grid-area: price; margin: 0; }
+.ck-opt--free .ck-opt__price b { font-size: 20px; }
+.ck-opt--free .ck-opt__sub { grid-area: sub; padding: 0; }
+.ck-loss { margin-top: 16px !important; padding: 12px 16px; border-radius: 16px; background: var(--warning-bg); color: var(--marigold-800); font-size: 13.5px; }
+/* Only the picked option explains itself; the rest show name and price. */
+.ck-opt:not([aria-checked='true']) :is(.ck-opt__sub, .ck-opt__price s) { display: none; }
+.ck-adds { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 16px; margin: 20px 0 0; padding: 0; list-style: none; font-size: 14px; }
+.ck-adds li { display: flex; align-items: center; gap: 8px; }
+.ck-adds svg { flex: none; color: var(--ck-ink); }
+.ck-renew { margin-top: 10px !important; color: var(--fg-2); font-size: 12.5px; }
+@media (hover: hover) and (pointer: fine) {
+  .ck-opt:not([aria-checked='true']):hover { background: var(--ck-tint-2); }
+}
+@media (max-width: 899px) {
+  /* Phone: one row each, name and terms left, price right. */
+  .ck-opts { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .ck-opt { display: grid; grid-template-areas: 'head price' 'sub price'; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 2px 12px; min-height: 0; padding: 14px 16px; background: var(--bg-surface); }
+  .ck-opt__head { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 4px 8px; min-height: 0; grid-area: head; }
+  .ck-opt__price { flex-direction: column; align-items: flex-end; gap: 0; grid-area: price; margin: 0; }
+  .ck-opt__price b { font-size: 24px; }
+  .ck-opt__price span { font-size: 12px; }
+  .ck-opt__sub { grid-area: sub; padding: 0; font-size: 12.5px; }
+  .ck-opt--free:not([aria-checked='true']) { background: transparent; }
+  .ck-opt:not([aria-checked='true']) { grid-template-areas: 'head price'; padding-block: 12px; }
+  .ck-adds { grid-template-columns: minmax(0, 1fr); }
+}
+
 @media (hover: hover) and (pointer: fine) {
   .ck-slot:hover, .ck-day:not([disabled]):hover, .ck-back:hover, .ck-icon:not([disabled]):hover, .ck-total:hover { background: var(--ck-tint-2); }
   .ck-go:not([disabled]):hover { background: var(--ck-hover); color: var(--ck-on); text-decoration: none; }
