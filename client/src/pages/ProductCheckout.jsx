@@ -62,8 +62,7 @@ export default function ProductCheckout() {
   const [email, setEmail] = useState(user?.email || "");
   const [dialCode, setDialCode] = useState("+91");
   const [phone, setPhone] = useState("");
-  const [billing, setBilling] = useState({ state: "", state_code: "", gstin: "", address: "" });
-  const [showBilling, setShowBilling] = useState(false);
+  const [billing, setBilling] = useState({ state: "", state_code: "" });
   const [errors, setErrors] = useState({});
   const clearError = (k) => setErrors((e) => (e[k] ? { ...e, [k]: undefined } : e));
   const [otp, setOtp] = useState("");
@@ -167,7 +166,7 @@ export default function ProductCheckout() {
         startFinalize(null);
       } else {
         const { data } = await createProductOrder({
-          ...buyer, buyer_gstin: billing.gstin, buyer_address: billing.address.trim(),
+          ...buyer,
           coupon_code: coupon?.code || undefined,
         });
         setOrder(data);
@@ -180,9 +179,10 @@ export default function ProductCheckout() {
       const msg = err.response?.data?.message || "That code didn't work.";
       const field = err.response?.data?.field;
       // A field the server refused goes back to that field, under it.
-      const at = { buyer_gstin: "gstin", buyer_address: "address", buyer_state: "state" }[field];
+      // The server tags any billing refusal buyer_gstin; with no GSTIN sent it is the state.
+      const at = { buyer_gstin: "state", buyer_state: "state" }[field];
       if (field === "coupon_code") { setCoupon(null); setCouponMsg(msg); setStep("details"); toast.error(msg); }
-      else if (at) { setErrors({ [at]: msg }); if (at !== "state") setShowBilling(true); setStep("details"); }
+      else if (at) { setErrors({ [at]: msg }); setStep("details"); }
       else if (signedIn && step === "details") toast.error(msg);
       else setOtpError(msg);
     } finally { setBusy(false); }
@@ -356,23 +356,11 @@ export default function ProductCheckout() {
             <input id="pc-phone" type="tel" inputMode="tel" autoComplete="tel-national" placeholder="98765 43210" value={phone} onChange={(e) => { setPhone(e.target.value); clearError("phone"); }} />
           </Field>
           {!isFree && (
-            <Field id="pc-state" label="State" error={errors.state} hint="Needed for your GST invoice." ok={!!billing.state_code} wideRow>
+            <Field id="pc-state" label="State" error={errors.state} hint="For tax records." ok={!!billing.state_code} wideRow>
               <BillingStateInput id="pc-state" value={billing.state} required invalid={!!errors.state} describedBy="pc-state-hint"
                 onChange={(state, state_code) => { setBilling((b) => ({ ...b, state, state_code })); clearError("state"); }} />
             </Field>
           )}
-          {!isFree && (showBilling ? (
-            <>
-              <Field id="pc-gstin" label="GSTIN (optional)" error={errors.gstin}>
-                <input id="pc-gstin" autoComplete="off" autoCapitalize="characters" value={billing.gstin} onChange={(e) => setBilling((b) => ({ ...b, gstin: e.target.value.toUpperCase() }))} />
-              </Field>
-              <Field id="pc-address" label="Billing address (optional)" error={errors.address}>
-                <input id="pc-address" autoComplete="street-address" maxLength={255} value={billing.address} onChange={(e) => setBilling((b) => ({ ...b, address: e.target.value }))} />
-              </Field>
-            </>
-          ) : (
-            <button type="button" className="ck-link ck-link--plain justify-self-start" onClick={() => setShowBilling(true)}>+ Add GSTIN</button>
-          ))}
           <button type="button" className={`ck-link ck-link--plain ${isFree ? "ck-wide " : ""}justify-self-start`} onClick={() => { setMode("resend"); setErrors({}); }}>Already bought it? Get your link again</button>
           <button type="submit" hidden aria-hidden="true" tabIndex={-1} />
         </form>
