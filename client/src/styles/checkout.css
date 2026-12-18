@@ -161,19 +161,21 @@
 .ck-ticket__what { margin-top: 14px !important; padding-top: 12px; border-top: 1px solid color-mix(in srgb, var(--ck-on) 35%, transparent); font-size: 14px; font-weight: 500; }
 /* Meeting link and booking number: two boxes side by side. */
 .ck-boxes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-.ck-box { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-width: 0; padding: 14px 16px; border-radius: 16px; background: var(--bg-page); font-size: 14px; }
-.ck-box > svg { margin-bottom: 6px; color: var(--ck-ink); }
-/* Icon and title on one line (membership, 2026-12-18): a shorter box. */
-.ck-box .ck-box__head { display: flex; align-items: center; gap: 8px; margin-bottom: 2px; color: var(--fg-1); font-size: 14px; }
-.ck-box__head svg { flex: none; color: var(--ck-ink); }
+/* Icon and title share the first line; the rest runs full width under them. */
+.ck-box { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto auto 1fr; align-items: center; gap: 2px 8px; min-width: 0; padding: 14px 16px; border-radius: 16px; background: var(--bg-page); font-size: 14px; }
+.ck-box > svg { color: var(--ck-ink); }
+.ck-box > :not(svg, b) { grid-column: 1 / -1; justify-self: start; }
 .ck-box b { font-weight: 600; }
 .ck-box span { max-width: 100%; color: var(--fg-2); font-size: 13px; overflow-wrap: anywhere; }
-.ck-box .ck-link { min-height: 32px; margin-top: auto; padding-top: 6px; }
+.ck-box .ck-link { align-self: end; min-height: 32px; padding-top: 4px; }
 .ck-dot { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; }
 .ck-dot::before { width: 10px; height: 10px; border-radius: 999px; background: var(--status-booked); content: ''; }
 .ck-links { display: flex; flex-wrap: wrap; gap: 0 12px; margin: 4px -6px 0; }
 
 /* ── Summary ── */
+/* A course's picture across the top of the summary card (founder, 2026-12-18). */
+.ck-cover { display: grid; place-items: center; aspect-ratio: 16 / 9; margin-bottom: 16px; overflow: hidden; border-radius: 16px; background: var(--ck-tint); color: var(--ck-ink); }
+.ck-cover img { width: 100%; height: 100%; object-fit: cover; }
 .ck-what__head { display: flex; align-items: center; gap: 14px; }
 .ck-thumb { display: grid; flex: none; width: 64px; height: 64px; place-items: center; overflow: hidden; border-radius: 16px; background: var(--ck-tint); }
 .ck-thumb img { width: 100%; height: 100%; object-fit: cover; }
@@ -304,11 +306,25 @@
   .ck-swipe:not(.is-touched):not(.is-off) .ck-swipe__thumb { animation: ck-nudge 1.6s var(--ease-out) 0.6s 3; }
   @keyframes ck-nudge { 0%, 60%, 100% { translate: 0; } 30% { translate: 28px; } }
   .ck-otp { margin: 20px auto 8px; }
-  .ck-done { font-size: 34px !important; }
-  .ck-tick { width: 38px; height: 38px; }
-  .ck-ticket { margin: 14px 0 10px; padding: 16px 18px; }
-  .ck-ticket__when b { font-size: 24px; }
+  /* Success on a phone: compact, so the ticket, both boxes and "what next" sit above the
+     pinned button on a 740px-tall screen (founder, 2026-12-18). */
+  .ck-donehead { gap: 10px; }
+  .ck-done { font-size: 28px !important; }
+  .ck-tick { width: 32px; height: 32px; }
+  .ck-tick svg { width: 18px; height: 18px; }
+  .ck-see { margin-top: 2px !important; font-size: 18px; }
+  .ck-ticket { margin: 12px 0 8px; padding: 12px 16px; border-radius: 18px; }
+  .ck-ticket__when { margin-top: 8px; }
+  .ck-ticket__when b { font-size: 22px; }
+  .ck-ticket__when span { font-size: 12px; }
   .ck-ticket__when > div + div { padding-left: 14px; }
+  .ck-ticket__what { margin-top: 8px !important; padding-top: 8px; overflow: hidden; font-size: 13px; text-overflow: ellipsis; white-space: nowrap; }
+  .ck-boxes { gap: 8px; }
+  .ck-box { padding: 10px 12px; font-size: 13.5px; }
+  .ck-box span { font-size: 12.5px; }
+  .ck-box .ck-link { min-height: 28px; padding-top: 2px; }
+  .ck-after { margin-top: 8px; padding: 8px 12px; font-size: 12.5px; }
+  .ck-after li { padding: 2px 0; }
   /* The phone step has no card, so the boxes are white on the cream page. */
   .ck-box, .ck-after { background: var(--bg-surface); }
   .ck--embed .ck-sum { margin-top: 20px; }
