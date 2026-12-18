@@ -89,10 +89,15 @@ const notifyProductWhatsApp = async ({
             emailData: {
               host_first_name: firstNameOf(host.name, 'there'), buyer_name: buyer.name || 'Someone',
               product_title: product.title || 'your product', amount: amountText, dashboard_url: link,
-              // A free download is not a sale: the template words it from these.
+              // A free download is not a sale: the template (config/emailTemplates.js)
+              // words it from these.
+              first_name: firstNameOf(host.name, 'there'),
+              status: isFree ? 'confirmed' : 'paid',
+              status_label: isFree ? 'New download' : 'New sale',
+              is_paid: isFree ? '' : '1',
               headline: isFree ? 'A new download' : 'A new sale',
               action: isFree ? 'downloaded' : 'bought',
-              price_note: isFree ? ' for free' : ` (${amountText})`,
+              price_note: isFree ? ' for free' : '', // the paid amount sits in the summary box
               list_noun: isFree ? 'download' : 'sale',
             },
             emailUser: { email: host.email, name: host.name },
