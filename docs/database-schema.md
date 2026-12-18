@@ -771,6 +771,11 @@ Items previously listed here as pending are now live:
   written "Key takeaways"). Service role only. Without it the blog page hides comments and reactions and
   posts load without a summary. Rollback in file header.
 
+- **v3.268** (`v3.268_revoke_browser_reads.sql`) — **Not applied.** Host plans audit F2 (2026-12-18): revokes SELECT on
+  `public.bookings` and `public.availability` from `anon` and `authenticated`, so a signed-in host can no longer read every
+  guest's phone straight from PostgREST. The browser never reads these tables (no `supabase.from(` or realtime table in
+  `client/src`); the API uses the service role and is unaffected. Apply on live only on the founder's go, then probe
+  `GET /rest/v1/bookings?select=guest_phone` with a host token: expect `42501`. Rollback in file header.
 - **v3.267** (`v3.267_course_whatsapp.sql`) — **APPLIED 2026-12-18** on the Meeticulous DB (founder-requested) and verified: `COURSE_ENROLLED` campaign = `Course Enrolled - Customer`, email on. **whatsapp_enabled flipped ON 2026-12-18** by the founder ahead of Meta approval; nothing leaves on WhatsApp until a `notification_providers` row is active (0 today). Gives `COURSE_ENROLLED` its AiSensy
   campaign `Course Enrolled - Customer` (inserts the row if missing); WhatsApp stays OFF until Meta approves the template, then
   `UPDATE notification_events SET whatsapp_enabled = true WHERE event_key = 'COURSE_ENROLLED'`. Safe before or after the deploy. Undo in file header.
