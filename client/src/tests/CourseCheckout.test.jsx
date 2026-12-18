@@ -440,19 +440,16 @@ test('requires a recognized state before sending a guest code on a paid course',
   expect(sendOtp).not.toHaveBeenCalled();
 });
 
-test('paid checkout validates and submits an optional GSTIN and billing address', async () => {
+test('paid checkout promises no invoice and asks for no GSTIN (no Meeticulous invoice on goods)', async () => {
   signedIn();
   renderAt(course());
   await ready();
-  click('+ Add GSTIN for your invoice');
-  type('GSTIN (optional)', 'bad');
+  expect(screen.queryByText(/invoice/i)).toBeNull();
+  expect(screen.queryByRole('button', { name: /GSTIN/ })).toBeNull();
+  expect(screen.getByText('For tax records.')).toBeTruthy();
   click('Pay ₹999');
-  expect(screen.getByText('Enter a valid 15-character GSTIN')).toBeTruthy();
-  expect(createCourseOrder).not.toHaveBeenCalled();
-  type('GSTIN (optional)', '27abcde1234f1z5');
-  type('Billing address (optional)', '10 Test Road, Pune 411001');
-  click('Pay ₹999');
-  await waitFor(() => expect(createCourseOrder).toHaveBeenCalledWith(expect.objectContaining({ buyer_gstin: '27ABCDE1234F1Z5' })));
+  await waitFor(() => expect(createCourseOrder).toHaveBeenCalled());
+  expect(createCourseOrder.mock.calls[0][0]).not.toHaveProperty('buyer_gstin');
   await payNow();
-  expect(verifyCoursePayment).toHaveBeenCalledWith(expect.objectContaining({ buyer_address: '10 Test Road, Pune 411001' }));
+  expect(verifyCoursePayment.mock.calls[0][0]).not.toHaveProperty('buyer_address');
 });

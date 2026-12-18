@@ -148,12 +148,13 @@ export default function CourseEnrolled() {
             <ReceiptText {...icon} />
             <b>{paid ? "Receipt" : "Your course"}</b>
             <span>{paid ? `${rupees(receipt.amount_paid)} paid${on ? ` · ${on}` : ""}` : receipt ? "Free, nothing to pay" : "In My courses"}</span>
-            {paid ? <Link className="ck-link ck-link--plain" to="/user/invoices">Invoice</Link> : <Link className="ck-link ck-link--plain" to="/user/courses">Open My courses</Link>}
+            {/* No Meeticulous invoice for a course (goods carry no Platform Fee). */}
+            <Link className="ck-link ck-link--plain" to="/user/courses">Open My courses</Link>
           </div>
         </div>
         <ul className="ck-after">
           {receipt && (receipt.receipt_phone || receipt.receipt_email) && (
-            <li><b>Now:</b> your confirmation and course link are on the way{receipt.receipt_phone ? <> on WhatsApp to {receipt.receipt_phone}</> : null}{receipt.receipt_phone && receipt.receipt_email ? " and" : ""}{receipt.receipt_email ? <> to {receipt.receipt_email}</> : null}{paid ? ", with your invoice" : ""}.</li>
+            <li><b>Now:</b> your confirmation and course link are on the way{receipt.receipt_phone ? <> on WhatsApp to {receipt.receipt_phone}</> : null}{receipt.receipt_phone && receipt.receipt_email ? " and" : ""}{receipt.receipt_email ? <> to {receipt.receipt_email}</> : null}.</li>
           )}
           {online
             ? <li><b>Within a day:</b> {hostName} shares the Drive folder with {access.google_email || "your Google email"}.</li>
