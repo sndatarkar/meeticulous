@@ -1452,10 +1452,6 @@
     "shadow": 3,
     "rawErrorToast": 4
   },
-  "pages/onboarding/PlansStep.jsx": {
-    "offPalette": 26,
-    "rawErrorToast": 2
-  },
   "pages/onboarding/ProgressBar.jsx": {
     "offPalette": 3
   },
