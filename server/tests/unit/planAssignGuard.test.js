@@ -42,3 +42,10 @@ test.each(['pending', 'authenticated'])('Starter over a %s mandate is refused to
   const r = checkPlanAssignment({ admin: SUPER, plan: STARTER, profile: { subscription_status: status, razorpay_subscription_id: 'sub_1' } });
   expect(r).toMatchObject({ ok: false, status: 409 });
 });
+
+// Founder 2026-12-18: Founding Pro is a live offer until the first 100 hosts, not
+// a hidden tier — its row is archived only so it never shows as self-serve.
+test('Founding Pro is not a hidden tier: any plans.manage admin may assign it', () => {
+  expect(checkPlanAssignment({ admin: OPS, plan: { slug: 'premium_founding', name: 'Pro (Founding)', active: false }, profile: {} }))
+    .toEqual({ ok: true });
+});
