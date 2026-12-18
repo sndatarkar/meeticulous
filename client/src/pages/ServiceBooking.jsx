@@ -1145,11 +1145,28 @@ const ServiceBooking = ({ prefill = null, onConfirmed = null, onHostLoaded = nul
   const bookingFee = confirmation?.customer_total != null
     ? Number(confirmation.platform_fee_amount || 0) + Number(confirmation.platform_fee_gst || 0)
     : fees.bookingFee;
+  // Fee lines: the server's snapshot once the booking exists, else today's fee settings.
+  const feeGst = confirmation?.customer_total != null
+    ? Number(confirmation.platform_fee_gst || 0)
+    : Math.round((fees.bookingFee - fees.platformFee) * 100) / 100;
   const summary = (
     <>
       <div className="ck-what">
-        {wide || embedded ? <h1>{service.title}</h1> : <p>{service.title}</p>}
-        <p>{facts}{service.total_bookings > 0 ? ` · ${service.total_bookings} booked` : ""}</p>
+        {/* Desktop: the service's picture beside its name (the camera+calendar mark when it has none).
+            Beside, not above: it uses the card's width and adds no height. */}
+        <div className="ck-what__head">
+          {(wide || embedded) && (
+            <div className="ck-thumb">
+              {service.thumbnail_url
+                ? <img src={service.thumbnail_url} alt="" />
+                : <img className="ck-thumb__mark" src="/brand/ds/04-illustrations/mt-camcal-maroon.svg" alt="" />}
+            </div>
+          )}
+          <div>
+            {wide || embedded ? <h1>{service.title}</h1> : <p>{service.title}</p>}
+            <p>{facts}{service.total_bookings > 0 ? ` · ${service.total_bookings} booked` : ""}</p>
+          </div>
+        </div>
         {service.description && <p className="ck-desc">{service.description}</p>}
         {step === "time" && (
           <Link to={`/${profileSlug}/${serviceSlug}`} className="ck-link ck-link--plain">Read more</Link>
@@ -1171,7 +1188,12 @@ const ServiceBooking = ({ prefill = null, onConfirmed = null, onHostLoaded = nul
         {isPaid && (
           <>
             <div><span>{service.title}</span><span>{rupees(service.price)}</span></div>
-            {bookingFee > 0 && <div><span>Platform Fee, incl. GST</span><span>{rupees(bookingFee)}</span></div>}
+            {bookingFee > 0 && (
+              <div>
+                <span>Platform Fee{feeGst > 0 && <small>{rupees(Math.round((bookingFee - feeGst) * 100) / 100)} + {rupees(feeGst)} GST</small>}</span>
+                <span>{rupees(bookingFee)}</span>
+              </div>
+            )}
             {appliedCoupon && (
               <div className="ck-good">
                 <span>Coupon {appliedCoupon.code}</span>
@@ -1200,7 +1222,7 @@ const ServiceBooking = ({ prefill = null, onConfirmed = null, onHostLoaded = nul
         )}
       </div>
       <div className="ck-sumtotal">
-        <span>{confirmation?.payment_status === "paid" ? "Paid" : "Total"}</span>
+        <span>{confirmation?.payment_status === "paid" ? "Paid" : "Total"}{isPaid && <small>Inclusive of all taxes</small>}</span>
         <b>{totalText}</b>
       </div>
     </>

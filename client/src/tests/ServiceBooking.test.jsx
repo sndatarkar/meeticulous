@@ -166,7 +166,8 @@ describe('ServiceBooking — checkout frame', () => {
     const sheet = (await screen.findByText('Your booking')).closest('dialog');
     expect(within(sheet).getByText('Your booking')).toBeTruthy();
     expect(within(sheet).getByText('₹500')).toBeTruthy();
-    expect(within(sheet).getByText('Platform Fee, incl. GST')).toBeTruthy();
+    expect(within(sheet).getByText('₹8.47 + ₹1.53 GST')).toBeTruthy();
+    expect(within(sheet).getByText('Inclusive of all taxes')).toBeTruthy();
     expect(within(sheet).getByText('₹510')).toBeTruthy();
     expect(within(sheet).getByText(/full refund if you cancel 24h or more before/i)).toBeTruthy();
   });
