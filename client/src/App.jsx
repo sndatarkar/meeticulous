@@ -87,6 +87,7 @@ const GstCalculator = lazy(() => import('./pages/tools/GstCalculator'));
 const Glossary = lazy(() => import('./pages/Glossary'));
 const GlossaryTerm = lazy(() => import('./pages/GlossaryTerm'));
 const Press = lazy(() => import('./pages/Press'));
+const Newsletter = lazy(() => import('./pages/Newsletter'));
 const Stats = lazy(() => import('./pages/Stats'));
 const Unsubscribe    = lazy(() => import('./pages/Unsubscribe'));
 const About          = lazy(() => import('./pages/About'));
@@ -844,6 +845,7 @@ function App() {
           <Route path="/glossary" element={<Glossary />} />
           <Route path="/glossary/:slug" element={<GlossaryTerm />} />
           <Route path="/press" element={<Press />} />
+          <Route path="/newsletter" element={<Newsletter />} />
           <Route path="/stats" element={<Stats />} />
           {/* Public leaderboards (flag `leaderboard`; the API 404s while off). "all" = every profession. */}
           <Route path="/leaderboard" element={<Leaderboard />} />
