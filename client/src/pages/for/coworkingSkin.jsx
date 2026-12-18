@@ -22,6 +22,7 @@ import PageGuides from '../../components/common/PageGuides';
 import PageByline from '../../components/common/PageByline';
 import { V2Integrations, V2Pricing, V2About } from './v2Sections';
 import ForFaqIntro from '../../components/common/ForFaqIntro';
+import FooterFade from '../../components/common/footer/FooterFade';
 import {
   ArrowRight, Plus, Link2, CreditCard, Armchair, CalendarX, CalendarCheck, Quote,
 } from 'lucide-react';
@@ -356,15 +357,11 @@ export default function CoworkingSections({ data, wrap, Counter, icons, routeSta
       </section>
 
       {/* ════════ FINAL CTA — the front door ════════ */}
-      <section className="relative w-full overflow-hidden px-5 py-16 text-center sm:px-8 lg:py-20" style={{ background: 'var(--v2-dark)' }}>
+      <section className="ft-fade-pad relative w-full overflow-hidden px-5 py-16 text-center sm:px-8 lg:py-20" style={{ background: 'var(--v2-dark)' }}>
+        <FooterFade />
         <div className="relative mx-auto w-full lg:w-[70%]">
           <h2 className="relative mx-auto font-heading text-[clamp(1.9rem,3.8vw,2.8rem)] font-extrabold leading-tight tracking-[-0.02em] text-white">{finalCta.headline}</h2>
           <p className="relative mx-auto mt-4 text-[15px] leading-relaxed text-white/65">{finalCta.subline}</p>
-          <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row sm:gap-4">
-            <Link to={routeStart} className={`relative mt-9 inline-flex items-center gap-2 rounded-full px-7 py-3.5 text-sm font-semibold hover:no-underline ${FOCUS}`} style={{ background: '#fff', color: 'var(--v2-accent-ink)' }}>
-            {finalCta.ctaText} <ArrowRight size={16} />
-          </Link>
-          </div>
         </div>
       </section>
     </>

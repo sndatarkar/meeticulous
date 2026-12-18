@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowUp, ArrowUpRight, ChevronDown } from 'lucide-react';
+import { ArrowUp, ArrowUpRight, ChevronDown, Lock, MessageCircle, RotateCcw } from 'lucide-react';
 import OperatorCredit from './OperatorCredit';
 import DoodleWordmark from './footer/DoodleWordmark';
 import { openConsentSettings } from './ConsentBanner';
@@ -58,7 +58,6 @@ const COLUMNS = [
   {
     title: 'For hosts',
     links: [
-      { t: 'Become a host', href: '/become-a-host' },
       { t: 'How it works', href: '/how-it-works' },
       { t: 'Comparison', href: '/compare' },
       { t: 'Earnings calculator', href: '/earnings-calculator' },
@@ -160,7 +159,8 @@ const LINK =
   'relative text-sm text-white/85 transition-colors hover:text-secondary hover:no-underline after:absolute after:-bottom-0.5 after:left-0 after:h-px after:w-full after:origin-left after:scale-x-0 after:bg-secondary after:transition-transform after:duration-300 hover:after:scale-x-100 motion-reduce:after:transition-none';
 // Column links run one size smaller than body so six columns sit on one row.
 const COL_LINK = LINK.replace('text-sm ', 'text-sm lg:text-[13.5px] ');
-const BADGE = 'ml-1.5 inline-block rounded-full bg-pink px-2 py-px align-[2px] text-[10px] font-semibold leading-4 text-maroon-dark';
+// One colour on the maroon (founder 2026-12-18): badges are plain words in blush, never pills.
+const BADGE = 'text-[12.5px] text-blush/75';
 
 // WhatsApp link shared by the Company column and the socials list.
 const WHATSAPP = () => SOCIALS.find((s) => s.name === 'WhatsApp').href;
@@ -173,7 +173,7 @@ function ColumnHeading({ title, isOpen, onToggle }) {
       type="button"
       onClick={onToggle}
       aria-expanded={isOpen}
-      className="flex min-h-[44px] w-full items-center justify-between text-left text-xs font-semibold uppercase tracking-[0.08em] text-pink sm:pointer-events-none sm:min-h-0 sm:cursor-default"
+      className="flex min-h-[44px] w-full items-center justify-between text-left text-xs font-semibold uppercase tracking-[0.08em] text-blush/75 sm:pointer-events-none sm:min-h-0 sm:cursor-default"
     >
       {title}
       <ChevronDown size={16} className={`transition-transform sm:hidden ${isOpen ? 'rotate-180' : ''}`} />
@@ -201,24 +201,86 @@ const Socials = ({ only, strong = false }) => (
   </div>
 );
 
-export default function Footer({ variant = 'full', showSignupCta = true }) {
+// Compact footer for pages a guest reaches through a host (profile, service,
+// product, course, membership, host badges). Cream + maroon only, so it never
+// fights the host's own colours; no sign-up band. It answers what a paying guest
+// checks — is payment safe, what are the refund rules, where do I get help —
+// then signs off quietly (founder-approved 2026-12-18).
+const TRUST = [
+  { Icon: Lock, title: 'Secure payment', body: <>UPI, cards and net banking via Razorpay</> },
+  { Icon: RotateCcw, title: 'Clear refund rules', body: <><Link to="/refund" className="text-maroon underline">Refund policy</Link> and <Link to="/guest-terms" className="text-maroon underline">guest booking terms</Link></> },
+  { Icon: MessageCircle, title: 'Help with a booking', body: <><Link to="/help" className="text-maroon underline">Help centre</Link> or {EMAIL}</> },
+];
+const GUEST_LEGAL = [
+  { t: 'Privacy', href: '/privacy' },
+  { t: 'Terms', href: '/terms' },
+  { t: 'Refund', href: '/refund' },
+  { t: 'Guest agreement', href: '/guest-terms' },
+  { t: 'Help centre', href: '/help' },
+];
+
+function CompactFooter({ stickyBar }) {
+  const year = new Date().getFullYear();
+  return (
+    // stickyBar: service / product / course pages pin a price bar to the bottom
+    // on phones; leave room so it never covers the footer.
+    <footer className={`border-t border-ink/10 bg-cream px-5 text-ink sm:px-8 ${stickyBar ? 'pb-[calc(6rem+env(safe-area-inset-bottom))] lg:pb-0' : ''}`}>
+      <div className="mx-auto max-w-6xl">
+        <ul className="grid gap-4 border-b border-ink/10 py-6 sm:grid-cols-3">
+          {TRUST.map(({ Icon, title, body }) => (
+            <li key={title} className="flex items-start gap-3">
+              <span aria-hidden="true" className="grid h-9 w-9 flex-none place-items-center rounded-full bg-blush text-maroon">
+                <Icon size={18} />
+              </span>
+              <div>
+                <p className="text-sm font-semibold">{title}</p>
+                <p className="mt-0.5 text-[13px] text-neutral-600">{body}</p>
+              </div>
+            </li>
+          ))}
+        </ul>
+        <div className="flex flex-col gap-3 py-4 sm:flex-row sm:items-center sm:justify-between">
+          <p className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[13px] text-neutral-600">
+            Powered by
+            <Link to="/" aria-label="Meeticulous home" className="hover:no-underline">
+              <img src={`${DS}/01-logo/wordmark/mt-wordmark-full-color.svg`} alt="Meeticulous" width={110} height={18} className="h-[18px] w-auto" />
+            </Link>
+            <Link to={ROUTE_START} className="font-semibold text-maroon hover:no-underline">Create your own booking page, free →</Link>
+          </p>
+          <nav aria-label="Legal" className="flex flex-wrap gap-x-5 gap-y-1.5 text-[13px]">
+            {GUEST_LEGAL.map((l) => (
+              <Link key={l.t} to={l.href} className="text-ink hover:text-maroon hover:no-underline">{l.t}</Link>
+            ))}
+          </nav>
+        </div>
+        <p className="pb-5 text-xs text-neutral-600">
+          © {year} Meeticulous · <OperatorCredit />
+        </p>
+      </div>
+    </footer>
+  );
+}
+
+export default function Footer({ variant = 'full', showSignupCta = true, stickyBar = false }) {
   const year = new Date().getFullYear();
   const minimal = variant === 'minimal';
   const [open, setOpen] = useState(null); // phone accordion: one open column at a time
+
+  if (variant === 'compact') return <CompactFooter stickyBar={stickyBar} />;
 
   return (
     <footer className="relative overflow-hidden bg-maroon-dark px-5 pb-4 pt-7 text-white sm:px-8 sm:pt-9 lg:pt-10">
       <div aria-hidden className="pointer-events-none absolute inset-0" style={{ backgroundImage: `url("${GRID_TILE}")`, backgroundSize: '40px 40px', backgroundPosition: 'center top', maskImage: GRID_FADE, WebkitMaskImage: GRID_FADE }} />
 
-      {/* Closing CTA — an oversized maroon strip across the top of the footer
-          (bleeds past the footer's side + top padding). The whole strip is one
-          link to sign-up; the last thing people see is the next step. */}
+      {/* Closing CTA — the one CTA in the footer: oversized type on the footer's
+          own maroon, divided from the columns by a hairline (one colour, no
+          lighter stripe — founder 2026-12-18). The whole strip links to sign-up. */}
       {!minimal && showSignupCta && (
         <Link
           to={ROUTE_START}
-          className="group relative z-[1] -mx-5 -mt-7 mb-9 block bg-maroon px-5 text-cream hover:text-cream hover:no-underline sm:-mx-8 sm:-mt-9 sm:mb-11 sm:px-8 lg:-mt-10"
+          className="group relative z-[1] -mx-5 -mt-7 mb-9 block border-b border-white/10 px-5 text-cream hover:text-cream hover:no-underline sm:-mx-8 sm:-mt-9 sm:mb-11 sm:px-8 lg:-mt-10"
         >
-          <span className="mx-auto flex max-w-6xl items-center justify-center gap-4 py-8 sm:gap-6 sm:py-12 lg:gap-10 lg:py-16">
+          <span className="mx-auto flex max-w-6xl items-center justify-center gap-4 py-8 sm:gap-6 sm:py-10 lg:gap-10 lg:py-12">
             <span className="whitespace-nowrap font-display text-[clamp(1.25rem,7.4vw,7.75rem)] font-extrabold leading-[0.95] tracking-[-0.045em]">
               Get started for free
             </span>
@@ -273,8 +335,8 @@ export default function Footer({ variant = 'full', showSignupCta = true }) {
                           /* soon: no page yet — plain text, never a dead link */
                           <span className="text-sm text-white/70 lg:text-[13.5px]">{l.t}</span>
                         )}
-                        {l.soon && <span className={BADGE}>Soon</span>}
-                        {l.badge && <span className={BADGE}>{l.badge}</span>}
+                        {l.soon && <span className={BADGE}> · Soon</span>}
+                        {l.badge && <span className={BADGE}> · {l.badge}</span>}
                       </li>
                     ))}
                   </ul>
