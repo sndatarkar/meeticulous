@@ -50,11 +50,12 @@ export function CheckoutButton({ busy = false, disabled = false, children, ...re
  * @param {node}   summary     what is being bought, and the price lines
  * @param {node}   action      the main button (or link)
  * @param {node}   note        small print under the button
+ * @param {node}   sheetNote   small print in the phone's summary sheet (default: note)
  * @param {node}   dockInfo    one line above the button, phone only
  */
 export default function CheckoutFrame({
   byline, host, back, progress = 0, total, stepKey, summary, sheetTitle = 'Your booking',
-  action, note, dockInfo, embedded = false, children,
+  action, note, sheetNote = note, dockInfo, embedded = false, children,
 }) {
   const wide = useCheckoutWide();
   const [sheetOpen, setSheetOpen] = useState(false);
@@ -143,7 +144,7 @@ export default function CheckoutFrame({
 
       <CheckoutSheet open={sheetOpen && !wide && !embedded} onClose={() => setSheetOpen(false)} title={sheetTitle}>
         {summary}
-        {note}
+        {sheetNote}
       </CheckoutSheet>
     </div>
   );

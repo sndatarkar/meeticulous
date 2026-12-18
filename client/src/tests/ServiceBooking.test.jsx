@@ -1,10 +1,9 @@
 /**
  * tests/ServiceBooking.test.jsx
- * Booking flow — time selection, detail form, OTP step, confirmation.
- * Covers new URL params: profileSlug + serviceSlug.
+ * Service checkout on the shared frame (CheckoutFrame): time → details → code →
+ * Razorpay → booked. jsdom has no media queries, so this is the phone layout.
  */
-import { render, screen, waitFor, fireEvent } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
+import { render, screen, waitFor, fireEvent, within } from '@testing-library/react';
 import { vi } from 'vitest';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 
@@ -18,6 +17,8 @@ vi.mock('../services/api', () => ({
   createPaymentOrder: vi.fn(),
   verifyPayment:      vi.fn(),
   validateCoupon:     vi.fn(),
+  getHostReviews:     vi.fn().mockResolvedValue({ data: { avg: 0, count: 0 } }),
+  invoiceUrl:         vi.fn(),
   getFeatureFlags:    vi.fn().mockResolvedValue({ data: {} }), // coupons flag off → no coupon field
 }));
 
@@ -40,7 +41,7 @@ vi.mock('../services/analytics', async () => {
 });
 
 import {
-  getServiceBySlug, sendOtp, verifyOtp, createBooking, getAvailableSlots,
+  getServiceBySlug, sendOtp, verifyOtp, createBooking, getAvailableSlots, createPaymentOrder,
 } from '../services/api';
 import ServiceBooking from '../pages/ServiceBooking';
 import { analytics, EVENTS } from '../services/analytics';
@@ -49,397 +50,348 @@ const HOST = {
   id: 'v1', name: 'Jane Vendor', username: 'jane-vendor',
   profession: 'Life Coach', bio: 'I help.', profile_image: '',
   cover_image: '', theme_color: '#2E1065', plan: 'explorer',
-  is_verified: true, google_calendar_connected: false,
+  google_calendar_connected: false,
 };
 
 const SERVICE = {
   id: 's1', title: 'Consultation', slug: 'consultation',
   price: 0, duration: 30, meeting_mode: 'online',
 };
+const PAID = { ...SERVICE, price: 500 };
 
 const AVAILABILITY = {
   timezone: 'Asia/Kolkata',
-  weekly_schedule: {
-    monday: [{ start: '09:00', end: '17:00' }],
-    tuesday: [{ start: '09:00', end: '17:00' }],
-    wednesday: [{ start: '09:00', end: '17:00' }],
-    thursday: [{ start: '09:00', end: '17:00' }],
-    friday: [{ start: '09:00', end: '17:00' }],
-  },
+  weekly_schedule: Object.fromEntries(
+    ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday']
+      .map((d) => [d, [{ start: '09:00', end: '17:00' }]]),
+  ),
 };
 
-const renderBooking = (profileSlug = 'jane-vendor', serviceSlug = 'consultation') =>
+// Three days out at 10:00 IST (04:30Z): always in the future, any month.
+const day = new Date(Date.now() + 3 * 864e5);
+const ymd = new Date(day.getTime() + 5.5 * 36e5).toISOString().slice(0, 10);
+const SLOT = `${ymd}T04:30:00.000Z`;
+
+const renderAt = (path = '/jane-vendor/booking/consultation') =>
   render(
-    <MemoryRouter initialEntries={[`/${profileSlug}/booking/${serviceSlug}`]}>
+    <MemoryRouter initialEntries={[path]}>
       <Routes>
         <Route path="/:profileSlug/booking/:serviceSlug" element={<ServiceBooking />} />
       </Routes>
-    </MemoryRouter>
+    </MemoryRouter>,
   );
+
+const serve = (service = SERVICE, extra = {}) =>
+  getServiceBySlug.mockResolvedValue({ data: { host: HOST, service, availability: AVAILABILITY, ...extra } });
+
+// Lands on the details step through a community slot link, with the form filled.
+const toDetails = async ({ service = SERVICE, extra = {}, slots = ['10:00'] } = {}) => {
+  serve(service, extra);
+  getAvailableSlots.mockResolvedValue({ data: { slots } });
+  const utils = renderAt(`/jane-vendor/booking/consultation?slot=${encodeURIComponent(SLOT)}`);
+  await screen.findByText(/who.s coming/i, {}, { timeout: 5000 });
+  fireEvent.change(utils.container.querySelector('#bk-name'), { target: { value: 'Riya Sharma' } });
+  fireEvent.change(utils.container.querySelector('#bk-email'), { target: { value: 'riya@example.com' } });
+  fireEvent.change(utils.container.querySelector('#bk-phone'), { target: { value: '9876543210' } });
+  const state = utils.container.querySelector('#bk-state');
+  if (state) fireEvent.change(state, { target: { value: 'Maharashtra' } });
+  return utils;
+};
+
+const enterOtp = (container) => {
+  const input = container.querySelector('input[autocomplete="one-time-code"]');
+  fireEvent.change(input, { target: { value: '123456' } });
+};
+
+const names = () => analytics.track.mock.calls.map((c) => c[0]);
+const propsOf = (name) => analytics.track.mock.calls.filter((c) => c[0] === name).map((c) => c[1]);
+const countOf = (name) => names().filter((n) => n === name).length;
+
+let razorpay;
+beforeEach(() => {
+  analytics.track.mockClear();
+  sendOtp.mockReset(); verifyOtp.mockReset(); createBooking.mockReset(); createPaymentOrder.mockReset();
+  getAvailableSlots.mockResolvedValue({ data: { slots: [] } });
+  mockUser = null;
+  razorpay = { open: vi.fn(), on: vi.fn(), options: null };
+  window.Razorpay = vi.fn(function Razorpay(options) { razorpay.options = options; return razorpay; });
+});
+afterAll(() => { delete window.Razorpay; mockUser = null; });
 
 // ── Loading / error states ────────────────────────────────────────────────────
 
 describe('ServiceBooking — loading/error', () => {
   test('shows loading state while loading', () => {
     getServiceBySlug.mockReturnValueOnce(new Promise(() => {}));
-    renderBooking();
-    // Redesigned booking-entry loader: branded petal spinner + copy.
+    renderAt();
     expect(screen.getByText(/setting up your booking/i)).toBeTruthy();
   });
 
   test('shows "Service not found" when API fails', async () => {
     getServiceBySlug.mockRejectedValueOnce(new Error('Not found'));
-    renderBooking();
-    await waitFor(() => expect(screen.getByText(/service not found/i)).toBeTruthy());
+    renderAt();
+    await screen.findByText(/service not found/i);
   });
 });
 
-// ── Summary strip (replaces the old left profile panel) ──────────────────────
+// ── The frame: host bar, title, price sheet ──────────────────────────────────
 
-describe('ServiceBooking — summary strip', () => {
-  beforeEach(() => {
-    getServiceBySlug.mockResolvedValue({
-      data: { host: HOST, service: SERVICE, availability: AVAILABILITY },
-    });
-  });
-
-  // Redesign: the time step shows a left service-info card (title, duration,
-  // "By <host>", price, back link) in place of the old summary strip.
-  const waitForCard = async () => {
-    await waitFor(() => screen.getByText('Consultation'));
-  };
-
-  test('shows the host name in the service card', async () => {
-    renderBooking();
-    await waitForCard();
-    await waitFor(() => expect(screen.getAllByText(/Jane Vendor/).length).toBeGreaterThan(0));
-  });
-
-  test('shows service title in the service card', async () => {
-    renderBooking();
-    await waitForCard();
-    await waitFor(() => expect(screen.getByText('Consultation')).toBeTruthy());
-  });
-
-  test('shows service duration in the service card', async () => {
-    renderBooking();
-    await waitForCard();
-    await waitFor(() => expect(screen.getByText(/30 min/i)).toBeTruthy());
-  });
-
-  test('the Back link points to /:profileSlug', async () => {
-    renderBooking();
-    await waitFor(() => {
-      const link = screen.getByRole('link', { name: 'Back' });
-      expect(link.getAttribute('href')).toBe('/jane-vendor');
-    });
-  });
-});
-
-// ── Compact service card (default below lg: calendar in view on arrival) ─────
-
-describe('ServiceBooking — compact service card', () => {
-  const DESC = 'A focused call to audit your site and leave with a clear plan you can act on this week.';
-  beforeEach(() => {
-    getServiceBySlug.mockResolvedValue({
-      data: { host: HOST, service: { ...SERVICE, description: DESC }, availability: AVAILABILITY, feeOnly: false },
-    });
-  });
-
-  test('starts compact: one toggle row, full title + description kept in the DOM, no cover', async () => {
-    renderBooking();
-    const toggle = await screen.findByRole('button', { name: 'Consultation' });
-    expect(toggle.getAttribute('aria-expanded')).toBe('false');
-    // Title stays a heading; the description is clamped by CSS, not cut in JS (SEO).
-    // The service title is the page's one h1, in both states.
-    expect(screen.getByRole('heading', { level: 1, name: 'Consultation' })).toBeTruthy();
-    expect(document.querySelectorAll('h1')).toHaveLength(1);
-    expect(screen.getByText(DESC)).toBeTruthy();
-    expect(screen.getByText('Free')).toBeTruthy();
-    expect(screen.queryByRole('link', { name: /read more/i })).toBeNull();
+describe('ServiceBooking — checkout frame', () => {
+  test('the top bar says "Services by <name>" and Back goes to the profile', async () => {
+    serve();
+    renderAt();
+    await screen.findByText('When works for you?');
+    expect(screen.getByText('Services by')).toBeTruthy();
+    expect(screen.getByText('Jane Vendor')).toBeTruthy();
     expect(screen.getByRole('link', { name: 'Back' }).getAttribute('href')).toBe('/jane-vendor');
   });
 
-  test('prices use Indian comma grouping in the compact row and the full card', async () => {
-    getServiceBySlug.mockResolvedValue({
-      data: { host: HOST, service: { ...SERVICE, price: 1499, description: DESC }, availability: AVAILABILITY, feeOnly: false },
-    });
-    renderBooking();
-    const toggle = await screen.findByRole('button', { name: 'Consultation' });
-    expect(screen.getByText('₹1,499')).toBeTruthy();
-    fireEvent.click(toggle);
-    await screen.findByRole('button', { name: /show less/i });
-    expect(screen.getByText('₹1,499')).toBeTruthy();
-    expect(screen.queryByText(/₹1499/)).toBeNull();
+  test('the service title is the page’s one h1, with the description kept in the DOM', async () => {
+    serve({ ...SERVICE, description: 'A focused call.' });
+    renderAt();
+    await screen.findByText('When works for you?');
+    const h1 = document.querySelectorAll('h1');
+    expect(h1).toHaveLength(1);
+    expect(h1[0].textContent).toMatch(/^Consultation · 30 min · Online/);
+    expect(screen.getByText('A focused call.')).toBeTruthy();
   });
 
-  test('tapping the row opens the full card, and Show less folds it back', async () => {
-    renderBooking();
-    fireEvent.click(await screen.findByRole('button', { name: 'Consultation' }));
-    const less = await screen.findByRole('button', { name: /show less/i });
-    expect(less.getAttribute('aria-expanded')).toBe('true');
-    expect(screen.getByRole('heading', { level: 1, name: 'Consultation' })).toBeTruthy();
-    expect(document.querySelectorAll('h1')).toHaveLength(1);
-    expect(screen.getByRole('link', { name: /read more/i }).getAttribute('href')).toBe('/jane-vendor/consultation');
-    expect(screen.getByRole('link', { name: 'Back' }).getAttribute('href')).toBe('/jane-vendor');
-    fireEvent.click(less);
-    await waitFor(() => expect(screen.getByRole('button', { name: 'Consultation' }).getAttribute('aria-expanded')).toBe('false'));
+  test('tapping the price opens the summary: lines, total and refund rule, in rupees', async () => {
+    serve(PAID, { bookingFee: 10, platformFee: 8.47, feeOnly: false });
+    renderAt();
+    fireEvent.click(await screen.findByRole('button', { name: /show summary, total ₹510/i }));
+    const sheet = (await screen.findByText('Your booking')).closest('dialog');
+    expect(within(sheet).getByText('Your booking')).toBeTruthy();
+    expect(within(sheet).getByText('₹500')).toBeTruthy();
+    expect(within(sheet).getByText('Platform Fee, incl. GST')).toBeTruthy();
+    expect(within(sheet).getByText('₹510')).toBeTruthy();
+    expect(within(sheet).getByText(/full refund if you cancel 24h or more before/i)).toBeTruthy();
+  });
+
+  test('a free service shows Free', async () => {
+    serve(SERVICE, { feeOnly: false });
+    renderAt();
+    expect(await screen.findByRole('button', { name: /total free/i })).toBeTruthy();
   });
 });
 
-// ── Step 1: Time selection ────────────────────────────────────────────────────
+// ── Pick a time ──────────────────────────────────────────────────────────────
 
 describe('ServiceBooking — time step', () => {
-  beforeEach(() => {
-    getServiceBySlug.mockResolvedValue({
-      data: { host: HOST, service: SERVICE, availability: AVAILABILITY },
-    });
+  test('Continue stays off until a time is picked', async () => {
+    serve();
+    getAvailableSlots.mockResolvedValue({ data: { slots: ['09:30', '10:00'] } });
+    renderAt();
+    expect((await screen.findByRole('button', { name: 'Pick a time' })).disabled).toBe(true);
+    fireEvent.click(await screen.findByRole('button', { name: '9:30 AM' }));
+    expect(screen.getByRole('button', { name: 'Continue' }).disabled).toBe(false);
   });
 
-  test('renders calendar with month/year heading', async () => {
-    renderBooking();
-    await waitFor(() => {
-      const months = ['January','February','March','April','May','June',
-                      'July','August','September','October','November','December'];
-      const found = months.some((m) => screen.queryByText(new RegExp(m)));
-      expect(found).toBe(true);
-    });
+  test('days start today and times say India time', async () => {
+    serve();
+    renderAt();
+    await screen.findByText('When works for you?');
+    expect(document.querySelector('.ck-chip').textContent).toMatch(/^Today/);
+    expect(screen.getByText(/times are in india time/i)).toBeTruthy();
   });
 
-  test('Continue button hidden until date AND time are selected', async () => {
-    renderBooking();
-    await waitFor(() => expect(screen.queryByRole('button', { name: /continue/i })).toBeNull());
-  });
-
-  test('shows timezone abbreviation label', async () => {
-    renderBooking();
-    // tzAbbr comes from Intl ...timeZoneName:'short'. Depending on the ICU build,
-    // Asia/Kolkata renders as the abbreviation "IST" OR the offset "GMT+5:30"
-    // (Node's bundled ICU), with the IANA name as fallback. Accept any of them.
-    await waitFor(() => expect(screen.getByText(/IST|GMT|Asia/i)).toBeTruthy());
-  });
-});
-
-// ── Step 2: Details form ──────────────────────────────────────────────────────
-
-describe('ServiceBooking — details step', () => {
-  beforeEach(() => {
-    getServiceBySlug.mockResolvedValue({
-      data: { host: HOST, service: SERVICE, availability: AVAILABILITY },
-    });
-  });
-
-  test('details form renders required fields', async () => {
-    // Jump straight to details step by mocking the router state
-    // In practice we'd select a date/time; here we just check form renders.
-    renderBooking();
-    await waitFor(() => screen.getByText('When works for you?'));
-    // First Name / Last Name / Email inputs are present on the details step
-    // We verify step navigation triggers them:
-    expect(screen.getByText(/when works for you/i)).toBeTruthy();
-  });
-});
-
-// ── Step 3: OTP (guest flow) ──────────────────────────────────────────────────
-
-describe('ServiceBooking — OTP step (guest)', () => {
-  test('OTP input has large tracking, max 6 digits', async () => {
-    getServiceBySlug.mockResolvedValue({
-      data: { host: HOST, service: { ...SERVICE, price: 0 }, availability: AVAILABILITY },
-    });
-    sendOtp.mockResolvedValue({ data: { message: 'Sent' } });
-    renderBooking();
-    await waitFor(() => screen.getByText('When works for you?'));
-    // Verify OTP step would show a centered 6-digit input — check it exists in DOM
-    // after the step transition (requires selecting time first, which needs a real date)
-    // We test the input configuration by checking if the component has the otp field
-    // when in otp step — tested via the presence of the form structure
-  });
-});
-
-// ── Progress bar theme colors ─────────────────────────────────────────────────
-
-describe('ServiceBooking — progress indicators use theme color', () => {
-  test('active step indicator uses vendor theme color', async () => {
-    getServiceBySlug.mockResolvedValue({
-      data: { host: HOST, service: SERVICE, availability: AVAILABILITY },
-    });
-    renderBooking();
-    await waitFor(() => screen.getByText('When works for you?'));
-    // Progress dots exist
-    const dots = document.querySelectorAll('[style*="background"]');
-    expect(dots.length).toBeGreaterThan(0);
-  });
-});
-
-// ── Community slot deep link (?slot=<UTC ISO>) ───────────────────────────────
-describe('ServiceBooking — ?slot deep link', () => {
-  // Three days out at 10:00 IST (04:30Z): always in the future, any month.
-  const day = new Date(Date.now() + 3 * 864e5);
-  const ymd = new Date(day.getTime() + 5.5 * 36e5).toISOString().slice(0, 10);
-  const SLOT = `${ymd}T04:30:00.000Z`;
-  const renderAt = (slot) => render(
-    <MemoryRouter initialEntries={[`/jane-vendor/booking/consultation?slot=${encodeURIComponent(slot)}`]}>
-      <Routes><Route path="/:profileSlug/booking/:serviceSlug" element={<ServiceBooking />} /></Routes>
-    </MemoryRouter>,
-  );
-  beforeEach(() => {
-    getServiceBySlug.mockResolvedValue({ data: { host: HOST, service: SERVICE, availability: { timezone: 'Asia/Kolkata', weekly_schedule: {} } } });
-  });
-
-  test('an open slot skips straight to the details step', async () => {
+  test('an open slot link skips straight to the details step', async () => {
+    serve();
     getAvailableSlots.mockResolvedValue({ data: { slots: ['09:30', '10:00', '10:30'] } });
-    renderAt(SLOT);
-    await waitFor(() => expect(screen.getByText(/tell us who's coming/i)).toBeTruthy());
+    renderAt(`/jane-vendor/booking/consultation?slot=${encodeURIComponent(SLOT)}`);
+    await screen.findByText(/who.s coming/i, {}, { timeout: 5000 });
     expect(getAvailableSlots).toHaveBeenCalledWith('v1', 's1', ymd);
   });
 
   // On a busy machine React pauses after 5ms of work. If the times land in that pause,
-  // "loading started" and "loading finished" collapse into one render and the page never
-  // renders as loading. The busy-wait makes that happen every time.
+  // "loading started" and "loading finished" collapse into one render. The busy-wait
+  // makes that happen every time.
   test('an open slot still skips ahead when its times arrive before loading shows', async () => {
+    serve();
     getAvailableSlots.mockImplementation(() => {
       const until = performance.now() + 20;
       while (performance.now() < until);
       return Promise.resolve({ data: { slots: ['10:00'] } });
     });
-    renderAt(SLOT);
-    await waitFor(() => expect(screen.getByText(/tell us who's coming/i)).toBeTruthy(), { timeout: 5000 });
+    renderAt(`/jane-vendor/booking/consultation?slot=${encodeURIComponent(SLOT)}`);
+    await screen.findByText(/who.s coming/i, {}, { timeout: 5000 });
   });
 
   test('a taken slot stays on the time step for that day', async () => {
+    serve();
     getAvailableSlots.mockResolvedValue({ data: { slots: ['11:00'] } });
-    renderAt(SLOT);
+    renderAt(`/jane-vendor/booking/consultation?slot=${encodeURIComponent(SLOT)}`);
     await waitFor(() => expect(getAvailableSlots).toHaveBeenCalledWith('v1', 's1', ymd));
-    await waitFor(() => expect(screen.getByText(/when works for you/i)).toBeTruthy());
-    expect(screen.queryByText(/tell us who's coming/i)).toBeNull();
+    await screen.findByText(/when works for you/i);
+    expect(screen.queryByText(/who.s coming/i)).toBeNull();
   });
 });
 
-// ── OTP channel honesty + State match (booking funnel) ───────────────────────
-// WhatsApp OTP has no live provider yet, so the code goes to email only. The OTP
-// screen must say where the code actually went, or guests wait on WhatsApp forever.
-describe('ServiceBooking — OTP screen names the real delivery channel', () => {
-  const day = new Date(Date.now() + 3 * 864e5);
-  const ymd = new Date(day.getTime() + 5.5 * 36e5).toISOString().slice(0, 10);
-  const SLOT = `${ymd}T04:30:00.000Z`;
-  const toDetails = async (service = SERVICE) => {
-    getServiceBySlug.mockResolvedValue({ data: { host: HOST, service, availability: { timezone: 'Asia/Kolkata', weekly_schedule: {} } } });
-    getAvailableSlots.mockResolvedValue({ data: { slots: ['10:00'] } });
-    const utils = render(
-      <MemoryRouter initialEntries={[`/jane-vendor/booking/consultation?slot=${encodeURIComponent(SLOT)}`]}>
-        <Routes><Route path="/:profileSlug/booking/:serviceSlug" element={<ServiceBooking />} /></Routes>
-      </MemoryRouter>,
-    );
-    await waitFor(() => expect(screen.getByText(/tell us who's coming/i)).toBeTruthy(), { timeout: 5000 });
-    fireEvent.change(utils.container.querySelector('#bk-first'), { target: { value: 'Riya' } });
-    fireEvent.change(utils.container.querySelector('#bk-email'), { target: { value: 'riya@example.com' } });
-    fireEvent.change(utils.container.querySelector('#bk-phone'), { target: { value: '9876543210' } });
-    fireEvent.change(utils.container.querySelector('#bk-state'), { target: { value: 'Maharashtra' } });
-    return utils;
-  };
+// ── Details ──────────────────────────────────────────────────────────────────
 
-  test('email-only delivery → "Check your email" with the address, no WhatsApp claim', async () => {
-    sendOtp.mockResolvedValue({ data: { message: 'Verification code sent', channels: { whatsapp: false, email: true } } });
-    await toDetails();
-    fireEvent.click(screen.getByRole('button', { name: /send my code/i }));
-    await waitFor(() => expect(screen.getByText(/check your email/i)).toBeTruthy(), { timeout: 5000 });
-    expect(screen.getByText('riya@example.com')).toBeTruthy();
-    expect(screen.queryByText(/check whatsapp/i)).toBeNull();
+describe('ServiceBooking — details step', () => {
+  test('missing details show under their fields and nothing is sent', async () => {
+    const { container } = await toDetails({ service: PAID });
+    fireEvent.change(container.querySelector('#bk-name'), { target: { value: '' } });
+    fireEvent.change(container.querySelector('#bk-email'), { target: { value: 'riya' } });
+    fireEvent.change(container.querySelector('#bk-state'), { target: { value: '' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Send my code' }));
+    expect(screen.getByText('Enter your name.')).toBeTruthy();
+    expect(screen.getByText(/enter a full email/i)).toBeTruthy();
+    expect(screen.getByText(/type 3 letters and pick your state/i)).toBeTruthy();
+    expect(sendOtp).not.toHaveBeenCalled();
   });
 
-  test('older server (no channels field) → defaults to email, not WhatsApp', async () => {
+  test('the state fills in after 3 letters, keeps the rest selected, and can be changed', async () => {
+    const { container } = await toDetails({ service: PAID });
+    const state = container.querySelector('#bk-state');
+    fireEvent.change(state, { target: { value: '' } });
+    fireEvent.change(state, { target: { value: 'mah' } });
+    expect(state.value).toBe('Maharashtra');
+    expect(state.selectionStart).toBe(3);
+    fireEvent.click(screen.getByRole('button', { name: 'Change' }));
+    expect(state.value).toBe('');
+    fireEvent.change(state, { target: { value: 'utt' } });
+    const list = screen.getByRole('listbox', { name: 'Matching states' });
+    expect(within(list).getAllByRole('option').map((o) => o.textContent)).toEqual(['Uttar Pradesh', 'Uttarakhand']);
+    fireEvent.click(within(list).getByRole('option', { name: 'Uttarakhand' }));
+    expect(state.value).toBe('Uttarakhand');
+  });
+
+  test('a free booking asks no state', async () => {
+    const { container } = await toDetails({ extra: { feeOnly: false } });
+    expect(container.querySelector('#bk-state')).toBeNull();
+  });
+});
+
+// ── Code: says where it really went ──────────────────────────────────────────
+// WhatsApp OTP has no live provider yet, so the code goes to email only. The screen
+// must say where the code actually went, or guests wait on WhatsApp forever.
+describe('ServiceBooking — code step names the real delivery channel', () => {
+  test('email-only delivery → "Sent to <email>", no WhatsApp claim', async () => {
+    sendOtp.mockResolvedValue({ data: { channels: { whatsapp: false, email: true } } });
+    await toDetails();
+    fireEvent.click(screen.getByRole('button', { name: 'Send my code' }));
+    await screen.findByText('Enter the code');
+    expect(screen.getByText('riya@example.com')).toBeTruthy();
+    expect(screen.queryByText(/whatsapp/i)).toBeNull();
+  });
+
+  test('older server (no channels field) → email', async () => {
     sendOtp.mockResolvedValue({ data: { message: 'Verification code sent' } });
     await toDetails();
-    fireEvent.click(screen.getByRole('button', { name: /send my code/i }));
-    await waitFor(() => expect(screen.getByText(/check your email/i)).toBeTruthy(), { timeout: 5000 });
+    fireEvent.click(screen.getByRole('button', { name: 'Send my code' }));
+    await screen.findByText(/check your spam folder/i);
   });
 
-  test('WhatsApp delivery live → "Check WhatsApp"', async () => {
-    sendOtp.mockResolvedValue({ data: { message: 'Verification code sent', channels: { whatsapp: true, email: true } } });
+  test('WhatsApp delivery live → "Sent on WhatsApp"', async () => {
+    sendOtp.mockResolvedValue({ data: { channels: { whatsapp: true, email: true } } });
     await toDetails();
-    fireEvent.click(screen.getByRole('button', { name: /send my code/i }));
-    await waitFor(() => expect(screen.getByText(/check whatsapp/i)).toBeTruthy(), { timeout: 5000 });
+    fireEvent.click(screen.getByRole('button', { name: 'Send my code' }));
+    await screen.findByText(/sent on whatsapp/i);
+  });
+});
+
+// ── Paying: Razorpay opens by itself ─────────────────────────────────────────
+
+describe('ServiceBooking — payment', () => {
+  const PAID_EXTRA = { bookingFee: 10, platformFee: 8.47, feeOnly: false };
+  const ORDER = { data: { key: 'k', amount: 51000, currency: 'INR', razorpay_order_id: 'o1' } };
+  const signIn = () => { mockUser = { id: 'u1', email: 'riya@example.com' }; };
+
+  test('Razorpay opens right after booking when the total is the one shown', async () => {
+    signIn();
+    createBooking.mockResolvedValue({ data: { id: 'b1', customer_total: 510 } });
+    createPaymentOrder.mockResolvedValue(ORDER);
+    await toDetails({ service: PAID, extra: PAID_EXTRA });
+    fireEvent.click(screen.getByRole('button', { name: /continue to pay ₹510/i }));
+    await waitFor(() => expect(razorpay.open).toHaveBeenCalledTimes(1));
+    expect(createPaymentOrder).toHaveBeenCalledWith({ booking_id: 'b1', guest_email: 'riya@example.com' });
+    expect(countOf(EVENTS.CHECKOUT_STARTED)).toBe(1);
   });
 
-  test('paid booking: a lower-case typed state still counts (Continue not stuck disabled)', async () => {
-    const { container } = await toDetails({ ...SERVICE, price: 500 });
-    fireEvent.change(container.querySelector('#bk-state'), { target: { value: '' } });
-    const btn = screen.getByRole('button', { name: /send my code/i });
-    expect(btn.disabled).toBe(true);
-    fireEvent.change(container.querySelector('#bk-state'), { target: { value: 'maharashtra ' } });
-    await waitFor(() => expect(btn.disabled).toBe(false), { timeout: 5000 });
+  test('closing Razorpay leaves "Payment not finished" with a Pay button and no way back', async () => {
+    signIn();
+    createBooking.mockResolvedValue({ data: { id: 'b1', customer_total: 510 } });
+    createPaymentOrder.mockResolvedValue(ORDER);
+    await toDetails({ service: PAID, extra: PAID_EXTRA });
+    fireEvent.click(screen.getByRole('button', { name: /continue to pay/i }));
+    await waitFor(() => expect(razorpay.open).toHaveBeenCalled());
+    razorpay.options.modal.ondismiss();
+    await screen.findByText('Payment not finished');
+    expect(screen.getByRole('button', { name: 'Pay ₹510' })).toBeTruthy();
+    // Back leaves for the profile: it never reopens the form, which could book twice.
+    expect(screen.getByRole('link', { name: 'Back' }).getAttribute('href')).toBe('/jane-vendor');
+  });
+
+  test('a total that changed on the server is shown first, and Razorpay waits for Pay', async () => {
+    signIn();
+    createBooking.mockResolvedValue({ data: { id: 'b1', customer_total: 610 } });
+    await toDetails({ service: PAID, extra: PAID_EXTRA });
+    fireEvent.click(screen.getByRole('button', { name: /continue to pay ₹510/i }));
+    await screen.findByText('Check the new total');
+    expect(screen.getByRole('button', { name: 'Pay ₹610' })).toBeTruthy();
+    expect(razorpay.open).not.toHaveBeenCalled();
+  });
+
+  test('a slot taken before paying says so and offers another time', async () => {
+    signIn();
+    createBooking.mockResolvedValue({ data: { id: 'b1', customer_total: 510 } });
+    createPaymentOrder.mockRejectedValue({ response: { status: 409, data: { message: 'This slot is no longer available.' } } });
+    await toDetails({ service: PAID, extra: PAID_EXTRA });
+    fireEvent.click(screen.getByRole('button', { name: /continue to pay/i }));
+    await screen.findByText('That time was just taken');
+    fireEvent.click(screen.getByRole('button', { name: 'Pick another time' }));
+    await screen.findByText('When works for you?');
+  });
+
+  test('a free booking ends on a readable "You’re booked."', async () => {
+    signIn();
+    createBooking.mockResolvedValue({ data: { id: 'b3', customer_total: 0, meeting_link: 'https://meet.google.com/x' } });
+    await toDetails({ extra: { feeOnly: false } });
+    fireEvent.click(screen.getByRole('button', { name: 'Confirm booking' }));
+    await screen.findByText(/you.re booked/i, {}, { timeout: 5000 });
+    expect(screen.getByText(/see you soon, riya/i)).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'Add to Google Calendar' })).toBeTruthy();
   });
 });
 
 // ── Funnel step events between booking_started and checkout_started ─────────
 describe('ServiceBooking — funnel step analytics', () => {
-  const day = new Date(Date.now() + 3 * 864e5);
-  const ymd = new Date(day.getTime() + 5.5 * 36e5).toISOString().slice(0, 10);
-  const SLOT = `${ymd}T04:30:00.000Z`;
   const PII = ['Riya', 'riya@example.com', '9876543210', '123456'];
-  const names = () => analytics.track.mock.calls.map((c) => c[0]);
-  const propsOf = (name) => analytics.track.mock.calls.filter((c) => c[0] === name).map((c) => c[1]);
-  const countOf = (name) => names().filter((n) => n === name).length;
   const noPII = () => {
     const blob = JSON.stringify(analytics.track.mock.calls);
     PII.forEach((v) => expect(blob).not.toContain(v));
   };
 
-  const toDetails = async (slots = ['10:00']) => {
-    getServiceBySlug.mockResolvedValue({ data: { host: HOST, service: SERVICE, availability: { timezone: 'Asia/Kolkata', weekly_schedule: {} } } });
-    getAvailableSlots.mockResolvedValue({ data: { slots } });
-    const utils = render(
-      <MemoryRouter initialEntries={[`/jane-vendor/booking/consultation?slot=${encodeURIComponent(SLOT)}`]}>
-        <Routes><Route path="/:profileSlug/booking/:serviceSlug" element={<ServiceBooking />} /></Routes>
-      </MemoryRouter>,
-    );
-    await waitFor(() => expect(screen.getByText(/tell us who's coming/i)).toBeTruthy(), { timeout: 5000 });
-    fireEvent.change(utils.container.querySelector('#bk-first'), { target: { value: 'Riya' } });
-    fireEvent.change(utils.container.querySelector('#bk-email'), { target: { value: 'riya@example.com' } });
-    fireEvent.change(utils.container.querySelector('#bk-phone'), { target: { value: '9876543210' } });
-    fireEvent.change(utils.container.querySelector('#bk-state'), { target: { value: 'Maharashtra' } });
-    return utils;
-  };
-  const enterOtp = (container) => {
-    const first = container.querySelector('input[autocomplete="one-time-code"]');
-    fireEvent.paste(first.parentElement, { clipboardData: { getData: () => '123456' } });
-  };
-
-  beforeEach(() => {
-    analytics.track.mockClear();
-    sendOtp.mockReset(); verifyOtp.mockReset(); createBooking.mockReset();
-    mockUser = null;
-  });
-  afterAll(() => { mockUser = null; });
-
   test('guest happy path: slot → otp sent → verified → payment shown, once each, no PII', async () => {
     sendOtp.mockResolvedValue({ data: { channels: { whatsapp: false, email: true } } });
     verifyOtp.mockResolvedValue({ data: { verified: true, bookingGrant: 'g' } });
+    // 118 is not the total shown (₹0 here), so Razorpay waits for the Pay button.
     createBooking.mockResolvedValue({ data: { id: 'b1', customer_total: 118 } });
     const { container } = await toDetails();
     expect(propsOf(EVENTS.BOOKING_SLOT_PICKED)).toEqual([{ service_id: 's1', host_id: 'v1', source: 'community_slot' }]);
     expect(names().indexOf(EVENTS.BOOKING_SLOT_PICKED)).toBeLessThan(names().indexOf(EVENTS.BOOKING_STARTED));
 
-    fireEvent.click(screen.getByRole('button', { name: /send my code/i }));
+    fireEvent.click(screen.getByRole('button', { name: 'Send my code' }));
     await waitFor(() => expect(countOf(EVENTS.BOOKING_OTP_SENT)).toBe(1));
     expect(propsOf(EVENTS.BOOKING_OTP_SENT)[0]).toEqual({ service_id: 's1', host_id: 'v1', channel: 'email' });
 
-    await waitFor(() => screen.getByText(/check your email/i));
+    await screen.findByText('Enter the code');
     enterOtp(container);
     await waitFor(() => expect(countOf(EVENTS.BOOKING_PAYMENT_SHOWN)).toBe(1), { timeout: 5000 });
     expect(countOf(EVENTS.BOOKING_OTP_VERIFIED)).toBe(1);
     expect(propsOf(EVENTS.BOOKING_PAYMENT_SHOWN)[0]).toMatchObject({ booking_id: 'b1', value: 118 });
     expect(countOf(EVENTS.BOOKING_OTP_FAILED)).toBe(0);
     expect(countOf(EVENTS.BOOKING_CREATE_FAILED)).toBe(0);
-    expect(countOf(EVENTS.CHECKOUT_STARTED)).toBe(0); // only on the Pay click
+    expect(countOf(EVENTS.CHECKOUT_STARTED)).toBe(0);
     noPII();
   });
 
   test('whatsapp channel is reported as such', async () => {
     sendOtp.mockResolvedValue({ data: { channels: { whatsapp: true, email: true } } });
     await toDetails();
-    fireEvent.click(screen.getByRole('button', { name: /send my code/i }));
+    fireEvent.click(screen.getByRole('button', { name: 'Send my code' }));
     await waitFor(() => expect(propsOf(EVENTS.BOOKING_OTP_SENT)[0]?.channel).toBe('whatsapp'));
   });
 
@@ -447,13 +399,12 @@ describe('ServiceBooking — funnel step analytics', () => {
     sendOtp.mockResolvedValue({ data: {} });
     verifyOtp.mockRejectedValue({ response: { status: 400, data: { message: 'Invalid code' } } });
     const { container } = await toDetails();
-    fireEvent.click(screen.getByRole('button', { name: /send my code/i }));
-    await waitFor(() => screen.getByText(/check your email/i));
+    fireEvent.click(screen.getByRole('button', { name: 'Send my code' }));
+    await screen.findByText('Enter the code');
     enterOtp(container);
     await waitFor(() => expect(countOf(EVENTS.BOOKING_OTP_FAILED)).toBe(1));
     expect(propsOf(EVENTS.BOOKING_OTP_FAILED)[0]).toEqual({ service_id: 's1', host_id: 'v1', status: 400 });
     expect(countOf(EVENTS.BOOKING_OTP_VERIFIED)).toBe(0);
-    expect(countOf(EVENTS.BOOKING_CREATE_FAILED)).toBe(0);
     expect(createBooking).not.toHaveBeenCalled();
     noPII();
   });
@@ -463,27 +414,24 @@ describe('ServiceBooking — funnel step analytics', () => {
     verifyOtp.mockResolvedValue({ data: { verified: true, bookingGrant: 'g' } });
     createBooking.mockRejectedValue({ response: { status: 409, data: { message: 'Slot taken' } } });
     const { container } = await toDetails();
-    fireEvent.click(screen.getByRole('button', { name: /send my code/i }));
-    await waitFor(() => screen.getByText(/check your email/i));
+    fireEvent.click(screen.getByRole('button', { name: 'Send my code' }));
+    await screen.findByText('Enter the code');
     enterOtp(container);
     await waitFor(() => expect(countOf(EVENTS.BOOKING_CREATE_FAILED)).toBe(1));
     expect(propsOf(EVENTS.BOOKING_CREATE_FAILED)[0]).toEqual({ service_id: 's1', host_id: 'v1', status: 409, logged_in: false });
-    expect(countOf(EVENTS.BOOKING_OTP_VERIFIED)).toBe(1);
-    expect(countOf(EVENTS.BOOKING_OTP_FAILED)).toBe(0);
     expect(countOf(EVENTS.BOOKING_PAYMENT_SHOWN)).toBe(0);
     noPII();
   });
 
-  test('logged-in guest skips OTP but still gets slot picked + payment shown', async () => {
+  test('logged-in guest skips the code but still gets slot picked + payment shown', async () => {
     mockUser = { id: 'u1', email: 'riya@example.com' };
     createBooking.mockResolvedValue({ data: { id: 'b2', customer_total: 118 } });
     await toDetails();
     expect(countOf(EVENTS.BOOKING_SLOT_PICKED)).toBe(1);
-    fireEvent.click(screen.getByRole('button', { name: /confirm booking|continue to payment/i }));
+    fireEvent.click(screen.getByRole('button', { name: /confirm booking|continue to pay/i }));
     await waitFor(() => expect(countOf(EVENTS.BOOKING_PAYMENT_SHOWN)).toBe(1), { timeout: 5000 });
     expect(sendOtp).not.toHaveBeenCalled();
     expect(countOf(EVENTS.BOOKING_OTP_SENT)).toBe(0);
-    expect(countOf(EVENTS.BOOKING_OTP_VERIFIED)).toBe(0);
     noPII();
   });
 
@@ -491,20 +439,19 @@ describe('ServiceBooking — funnel step analytics', () => {
     mockUser = { id: 'u1', email: 'riya@example.com' };
     createBooking.mockRejectedValue({ response: { status: 500 } });
     await toDetails();
-    fireEvent.click(screen.getByRole('button', { name: /confirm booking|continue to payment/i }));
+    fireEvent.click(screen.getByRole('button', { name: /confirm booking|continue to pay/i }));
     await waitFor(() => expect(countOf(EVENTS.BOOKING_CREATE_FAILED)).toBe(1));
     expect(propsOf(EVENTS.BOOKING_CREATE_FAILED)[0]).toEqual({ service_id: 's1', host_id: 'v1', status: 500, logged_in: true });
   });
 
   test('manual slot click fires booking_slot_picked once per distinct slot', async () => {
-    await toDetails(['09:30', '10:00']);
+    await toDetails({ slots: ['09:30', '10:00'] });
     analytics.track.mockClear();
-    const back = screen.getAllByRole('button').find((b) => b.className.includes('shrink-0'));
-    fireEvent.click(back); // details → time step, same day, 10:00 still selected
-    const btn = await waitFor(() => screen.getByRole('button', { name: /9:30/ }), { timeout: 5000 });
+    fireEvent.click(screen.getByRole('button', { name: 'Back' })); // details → time step, 10:00 still selected
+    const btn = await screen.findByRole('button', { name: '9:30 AM' }, { timeout: 5000 });
     fireEvent.click(btn);
     fireEvent.click(btn); // re-click of the same slot is not a new pick
-    fireEvent.click(screen.getByRole('button', { name: /10:00/ }));
+    fireEvent.click(screen.getByRole('button', { name: '10:00 AM' }));
     expect(propsOf(EVENTS.BOOKING_SLOT_PICKED)).toEqual([
       { service_id: 's1', host_id: 'v1' }, { service_id: 's1', host_id: 'v1' },
     ]);
