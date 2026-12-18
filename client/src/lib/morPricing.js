@@ -20,6 +20,10 @@
  * server. Assumes the standard 18% GST rate; exempt/RCM categories differ.
  */
 
+import {
+  STARTER_COMMISSION_PCT, PRO_COMMISSION_PCT, STARTER_GOODS_COMMISSION_PCT, PRO_GOODS_COMMISSION_PCT,
+} from '../data/plans.js';
+
 const round2 = (n) => Math.round((Number(n) + Number.EPSILON) * 100) / 100;
 
 export const DEFAULT_GST_RATE = 0.18;
@@ -86,22 +90,22 @@ export function computeMorBreakdown({
 export const CALC_PLANS = [
   {
     key: 'free', name: 'Starter',
-    charge: { bookingCharge: 10, commissionRate: 0.09, pgRate: 0.02, absorbsPg: false },
-    goodsRate: 0.12, band: null,          // products / courses / memberships; no monthly band
+    charge: { bookingCharge: 10, commissionRate: STARTER_COMMISSION_PCT / 100, pgRate: 0.02, absorbsPg: false },
+    goodsRate: STARTER_GOODS_COMMISSION_PCT / 100, band: null,          // products / courses / memberships; no monthly band
     monthly: 0, maxServicePrice: null,
-    note: 'Free forever · 9% per booking',
+    note: `Free forever · ${STARTER_COMMISSION_PCT}% per booking`,
   },
   {
     key: 'premium', name: 'Pro',
-    charge: { bookingCharge: 10, commissionRate: 0, pgRate: 0.02, absorbsPg: false },
-    goodsRate: 0.06,                      // all-in (founder 2026-12-11, v3.252)
+    charge: { bookingCharge: 10, commissionRate: PRO_COMMISSION_PCT / 100, pgRate: 0.02, absorbsPg: false },
+    goodsRate: PRO_GOODS_COMMISSION_PCT / 100,               // all-in (founder 2026-12-11, v3.252)
     // No monthly band (founder ruling 2026-11-28): 0% on appointments however much
     // the host earns. The `band` hook stays for a plan that ever sets one.
     band: null,
     // GST-INCLUSIVE, matching data/plans.js — this is subtracted from monthly
     // income, so it must be the amount actually charged, not the ex-GST base.
     monthly: 199, maxServicePrice: null,
-    note: '0% commission · ₹199/mo',
+    note: `${PRO_COMMISSION_PCT}% on appointments · ₹199/mo`,
   },
 ];
 

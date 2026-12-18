@@ -18,7 +18,7 @@ vi.mock('../services/api', () => ({
 }));
 vi.mock('../context/AuthContext', () => ({ useAuth: () => ({ user: null }) }));
 
-import { getProductPublic, getCoursePublic, resolveUsername, sendOtp } from '../services/api';
+import { getProductPublic, getCoursePublic, resolveUsername } from '../services/api';
 import ProductPurchase from '../pages/ProductPurchase';
 import CoursePage from '../pages/CoursePage';
 
@@ -31,7 +31,6 @@ const Where = () => { const l = useLocation(); return <div data-testid="where">{
 const renderAt = (path) => render(
   <MemoryRouter initialEntries={[path]}>
     <Routes>
-      <Route path="/:profileSlug/products/:productSlug/checkout" element={<ProductPurchase checkoutPage />} />
       <Route path="/:profileSlug/products/:productSlug" element={<><ProductPurchase /><Where /></>} />
       <Route path="/:username/courses/:slug" element={<><CoursePage /><Where /></>} />
       <Route path="/:profileSlug/product/:productSlug" element={<><ProductPurchase /><Where /></>} />
@@ -42,49 +41,6 @@ const renderAt = (path) => render(
 const ldTypes = () => [JSON.parse(document.querySelector('script[type="application/ld+json"]').textContent)].flat()[0]['@graph'].map((n) => n['@type']);
 
 beforeEach(() => vi.clearAllMocks());
-
-test('checkout requires a recognized state for typed and selected values', async () => {
-  getProductPublic.mockResolvedValue({ data: PRODUCT });
-  renderAt('/jane/products/brand-kit/checkout');
-  const state = await screen.findByLabelText(/^State/);
-  const type = (input, value) => fireEvent.change(input, { target: { value } });
-  type(screen.getByPlaceholderText('Enter your name'), 'Test Buyer');
-  type(screen.getByPlaceholderText('Enter your email'), 'buyer@example.com');
-  const phone = screen.getByLabelText(/WhatsApp number/);
-  expect(phone.required).toBe(true);
-  const send = screen.getByRole('button', { name: 'Send OTP' });
-  type(state, 'ma');
-  expect(screen.queryByText('Maharashtra')).toBeNull();
-  type(state, 'mah');
-  expect(send.disabled).toBe(true);
-  fireEvent.click(screen.getByRole('button', { name: 'Maharashtra' }));
-  expect(state.value).toBe('Maharashtra');
-  expect(send.disabled).toBe(true);
-  type(phone, '123');
-  expect(send.disabled).toBe(true);
-  type(phone, '+91 98765 43210');
-  expect(send.disabled).toBe(false);
-  type(state, 'unknown');
-  expect(send.disabled).toBe(true);
-  type(state, ' goa ');
-  expect(state.value).toBe('Goa');
-  expect(send.disabled).toBe(false);
-
-  sendOtp.mockResolvedValueOnce({ data: {} });
-  fireEvent.click(send);
-  await screen.findByRole('heading', { name: 'Check your email' });
-  expect(screen.getByText(/Resend code in/)).toBeTruthy();
-  expect(screen.getAllByRole('textbox')).toHaveLength(6);
-  expect(sendOtp).toHaveBeenCalledWith({ email: 'buyer@example.com', name: 'Test Buyer' });
-  expect(screen.getByRole('complementary').textContent).toContain(PRODUCT.title);
-  const verify = screen.getByRole('button', { name: 'Verify & Continue to Payment' });
-  expect(verify.disabled).toBe(true);
-  fireEvent.paste(screen.getByLabelText('Digit 1 of 6'), { clipboardData: { getData: () => '123456' } });
-  expect(verify.disabled).toBe(false);
-  fireEvent.click(screen.getByRole('button', { name: 'Back' }));
-  expect(screen.getByLabelText(/^State/).value).toBe('Goa');
-  expect(screen.getByLabelText(/WhatsApp number/).value).toBe('+91 98765 43210');
-});
 
 describe('product page', () => {
   test('renders host-authored details in the corresponding product sections', async () => {

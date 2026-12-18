@@ -711,6 +711,25 @@ const TEMPLATES = [
   },
 
   // ── Payout / settlement lifecycle (host-facing) ──────────────────────────
+  // A product sale or free download, to the host (product checkout, founder 2026-12-18). One
+  // template for both: utils/productEmail.js fills status / status_label / headline /
+  // action / price_note / list_noun / is_paid, so a free download is never called a sale.
+  {
+    event_key: 'PRODUCT_SOLD_VENDOR', audience: 'all', category: 'Products', sender_key: 'payments',
+    name: 'Product — New Sale or Download', subject: '{{buyer_name}} {{action}} {{product_title}}',
+    preview_text: 'The download link is already in their inbox.',
+    email_category: 'New Sale',
+    email_reason: 'You received this email because someone got your product on Meeticulous.',
+    html_content:
+      design({ family: 'transactional', status: '{{status}}', label: '{{status_label}}' }) +
+      hero('{{headline}}, {{first_name}}.', '{{buyer_name}} just {{action}} {{product_title}}{{price_note}}. The download link is already in their inbox.') +
+      `{{#is_paid}}${D.EmailPaymentSummary({ amount: '{{amount}}', status: 'paid', statusLabel: 'Paid', rows: [['Product', '{{product_title}}'], ['Buyer', '{{buyer_name}}']] })}{{/is_paid}}` +
+      `{{^is_paid}}${D.EmailDetails([['Product', '{{product_title}}'], ['Buyer', '{{buyer_name}}'], ['Price', 'Free']])}{{/is_paid}}` +
+      '<!--cta-->' +
+      small('Every {{list_noun}} is listed in your dashboard.'),
+    cta_label: 'Open your dashboard', cta_url: '{{dashboard_url}}',
+  },
+
   {
     event_key: 'PAYOUT_SENT', audience: 'all', category: 'Payments', sender_key: 'payments',
     name: 'Payout — On The Way', subject: '{{payout_amount}} is on its way to your bank',

@@ -5,17 +5,19 @@ import { getBlogs } from '../services/api';
 import { prerendered } from '../services/prerenderData';
 import Seo from '../components/common/Seo';
 import { ogCard } from '../config/ogImages';
-import { SITE_URL, collectionPageJsonLd, breadcrumbJsonLd } from '../utils/seo';
+import { SITE_URL, collectionPageJsonLd, breadcrumbJsonLd, organizationJsonLd } from '../utils/seo';
 import { heroIllo } from './BlogPost';
 import { blogImageProps } from '../utils/blogImage';
-import { BLOG_TOPICS, topicOf, START_HERE, BY_PROFESSION, PRODUCT_STEPS, FREE_TOOLS } from '../data/blogIndex';
+import { searchPosts, wordsOf } from '../utils/blogSearch';
+import { BLOG_TOPICS, topicOf, START_HERE, HELPFUL, SEARCH_HINT, BY_PROFESSION, PRODUCT_STEPS, FREE_TOOLS } from '../data/blogIndex';
 import './blogList.css';
 
 // /blog — the list page (approved pitch, 2026-12-17). Posts come from GET /api/blogs;
 // how they are grouped lives in data/blogIndex.js.
 //
-// Search and topics filter the one payload in the browser. The topic is in the URL
-// (?topic=reviews) so it can be shared; every view is canonical to /blog.
+// Search and topics filter the one payload in the browser. Both are in the URL
+// (?topic=reviews&q=google) so a view can be shared and Back returns to it; every view
+// is canonical to /blog.
 const ROWS_AT_FIRST = 7;
 const WRAP = 'mx-auto w-full max-w-[1160px] px-5';
 const H2 = 'm-0 font-display text-[30px] font-extrabold leading-[1.05] tracking-tight text-maroon sm:text-[44px]';
@@ -35,6 +37,16 @@ const Art = ({ post, sizes, lead = false, className = '' }) => (
   />
 );
 
+const ToolLink = ({ tool, className = '' }) => (
+  <Link to={tool.to} className={`bl-tint bl-press flex w-full items-center justify-between gap-4 rounded-xl p-6 text-maroon ${className}`}>
+    <span className="flex flex-col gap-1">
+      <span className="font-display text-xl font-extrabold tracking-tight text-ink">{tool.label}</span>
+      <span className="text-sm leading-normal text-muted">{tool.text}</span>
+    </span>
+    <ArrowRight size={20} aria-hidden="true" className="shrink-0" />
+  </Link>
+);
+
 const PostRow = ({ post, hidden }) => (
   <li hidden={hidden}>
     <Link to={`/blog/${post.slug}`} className="group flex flex-wrap items-baseline gap-x-6 gap-y-1 border-b border-neutral-200 py-[18px]">
@@ -49,9 +61,9 @@ const Blog = () => {
   // Build-time copy baked into the prerendered page: content on the first frame.
   const [posts, setPosts] = useState(() => prerendered('/blogs')?.posts || []);
   const [status, setStatus] = useState(posts.length ? 'ready' : 'loading'); // loading | ready | error
-  const [query, setQuery] = useState('');
-  const [showAll, setShowAll] = useState(false);
   const [params, setParams] = useSearchParams();
+  const [query, setQuery] = useState(() => params.get('q') || '');
+  const [showAll, setShowAll] = useState(false);
 
   useEffect(() => {
     let alive = true;
@@ -65,16 +77,34 @@ const Blog = () => {
     .map((t) => ({ ...t, count: posts.filter((p) => topicOf(p.slug).key === t.key).length }))
     .filter((t) => t.count), [posts]);
   const topic = topics.find((t) => t.key === params.get('topic'));
-  const pickTopic = (key) => setParams(key ? { topic: key } : {}, { replace: true, state: { keepScroll: true } });
-
-  const q = query.trim().toLowerCase();
-  const filtering = Boolean(q || topic);
-  const hits = filtering
-    ? posts.filter((p) => (!topic || topicOf(p.slug).key === topic.key)
-      && (!q || `${p.title} ${p.excerpt || ''} ${topicOf(p.slug).label}`.toLowerCase().includes(q)))
-    : [];
+  const show = (key, text) => {
+    setQuery(text);
+    setParams({ ...(key && { topic: key }), ...(text.trim() && { q: text.trim() }) }, { replace: true, state: { keepScroll: true } });
+  };
+  // Past the router on purpose: every router URL change is counted as a page view, so going
+  // through it would log one per letter. Back still reads the real address.
+  const type = (text) => {
+    setQuery(text);
+    const url = new URL(window.location.href);
+    if (text.trim()) url.searchParams.set('q', text.trim()); else url.searchParams.delete('q');
+    try { window.history.replaceState(window.history.state, '', url); } catch { /* Safari limits how often; the search itself still works */ }
+  };
 
   const bySlug = new Map(posts.map((p) => [p.slug, p]));
+  const q = query.trim();
+  const filtering = Boolean(q || topic);
+  const inTopic = topic ? posts.filter((p) => topicOf(p.slug).key === topic.key) : posts;
+  const labelOf = (slug) => topicOf(slug).label;
+  const hits = q ? searchPosts(inTopic, q, labelOf).hits : inTopic;
+  const tools = q ? FREE_TOOLS.filter((t) => wordsOf(q).some((w) => t.words.includes(w))) : [];
+  const otherTools = FREE_TOOLS.filter((t) => !tools.includes(t));
+  // Nothing matched: offer the closest guides from every topic, or three good first reads.
+  let closest = [];
+  if (q && !hits.length) {
+    const wide = searchPosts(posts, q, labelOf);
+    closest = [...wide.hits, ...wide.near].slice(0, 3);
+  }
+  const suggested = closest.length ? closest : HELPFUL.map((s) => bySlug.get(s)).filter(Boolean);
   const find = (items) => items.map((i) => ({ ...i, post: bySlug.get(i.slug) })).filter((i) => i.post);
   const [lead] = posts;
   const startHere = START_HERE.map((s) => bySlug.get(s)).filter((p) => p && p !== lead);
@@ -93,6 +123,7 @@ const Blog = () => {
         image={ogCard('blog-index')}
         canonical={`${SITE_URL}/blog`}
         jsonLd={[
+          organizationJsonLd(),
           collectionPageJsonLd({
             name, description, url: '/blog',
             items: posts.filter((p) => p.slug && p.title).map((p) => ({ name: p.title, url: `/blog/${p.slug}` })),
@@ -102,28 +133,28 @@ const Blog = () => {
       />
 
       <header className="bl-hero">
-        <img src="/brand/ds/02-ee/mt-ee-thread-pink.svg" alt="" width="690" height="85" className="bl-thread" />
-        <div className={`relative ${WRAP}`}>
-          <p className="m-0 mb-3 text-[15px] font-medium text-blush">The Meeticulous blog</p>
-          <h1 className="m-0 font-display font-extrabold text-white">
-            More clients.{' '}
-            <span className="block font-serif text-[1.08em] font-normal italic tracking-tight text-pink">Less chasing.</span>
-          </h1>
-          <p className="mt-5 max-w-[480px] text-lg text-blush">
-            Plain guides for people in India who sell their time, from the first client to the fiftieth.
-          </p>
-          <label className="mt-input mt-8 max-w-[560px]" style={{ height: 'var(--control-l)' }}>
-            <Search size={20} aria-hidden="true" className="shrink-0 text-faint" />
-            <input
-              type="search"
-              aria-label="Search the guides"
-              placeholder="Try yoga, GST or reviews"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-            />
-          </label>
+        <div className={WRAP}>
+          <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between lg:gap-12">
+            <div>
+              <h1 className="m-0 font-display font-extrabold text-white">
+                More clients.{' '}
+                <span className="font-serif text-[1.08em] font-normal italic tracking-tight text-pink">Less chasing.</span>
+              </h1>
+              <p className="mb-0 mt-2 text-blush sm:text-lg">Plain guides for people in India who sell their time.</p>
+            </div>
+            <label className="mt-input w-full lg:max-w-[420px]" style={{ height: 'var(--control-l)' }}>
+              <Search size={20} aria-hidden="true" className="shrink-0 text-faint" />
+              <input
+                type="search"
+                aria-label="Search the guides"
+                placeholder={SEARCH_HINT}
+                value={query}
+                onChange={(e) => type(e.target.value)}
+              />
+            </label>
+          </div>
           {topics.length > 1 && (
-            <div role="group" aria-label="Topics" className="mt-5 flex flex-wrap gap-2.5">
+            <div role="group" aria-label="Topics" className="bl-topics">
               {[{ key: '', label: 'All', count: posts.length }, ...topics].map((t) => {
                 const on = t.key === (topic?.key || '');
                 return (
@@ -131,8 +162,8 @@ const Blog = () => {
                     key={t.key || 'all'}
                     type="button"
                     aria-pressed={on}
-                    onClick={() => pickTopic(on ? '' : t.key)}
-                    className={`bl-tint bl-press h-11 rounded-full px-[18px] text-[15px] font-medium ${on ? 'bg-pink text-maroon-800' : 'bg-maroon-dark text-white hover:bg-maroon-800'}`}
+                    onClick={() => show(on ? '' : t.key, query)}
+                    className={`bl-tint bl-press h-11 shrink-0 rounded-full px-[18px] text-[15px] font-medium ${on ? 'bg-pink text-maroon-800' : 'bg-maroon-dark text-white hover:bg-maroon-800'}`}
                   >
                     {t.label} <span className="font-normal">{t.count}</span>
                   </button>
@@ -156,13 +187,21 @@ const Blog = () => {
           <div className="rounded-xl bg-white px-5 py-8 sm:px-12">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div role="status"><h2 className="m-0 font-display text-[28px] font-extrabold leading-tight tracking-tight text-maroon">
-                {hits.length} {hits.length === 1 ? 'guide' : 'guides'}{topic ? ` · ${topic.label}` : ''}{q ? ` for “${query.trim()}”` : ''}
+                {hits.length} {hits.length === 1 ? 'guide' : 'guides'}{topic ? ` · ${topic.label}` : ''}{q ? ` for “${q}”` : ''}
               </h2></div>
-              <button type="button" className="mt-btn mt-btn--secondary" onClick={() => { setQuery(''); pickTopic(''); }}>Show everything</button>
+              <button type="button" className="mt-btn mt-btn--secondary" onClick={() => show('', '')}>Show everything</button>
             </div>
-            {hits.length
-              ? <ul className="m-0 mt-3 list-none p-0">{hits.map((p) => <PostRow key={p.slug} post={p} />)}</ul>
-              : <p className="mt-5 text-muted">No guide on that yet. Try a shorter word, or pick a topic above.</p>}
+            {tools.length > 0 && (
+              <ul aria-label="Matching tools" className="m-0 mt-5 flex list-none flex-col gap-3 p-0">
+                {tools.map((t) => <li key={t.to}><ToolLink tool={t} className="bg-blush hover:bg-pink-100" /></li>)}
+              </ul>
+            )}
+            {!hits.length && (
+              <p className="mb-0 mt-5 text-muted">
+                {closest.length ? 'No exact match. These guides come closest:' : 'No guide on that yet. These are good places to start:'}
+              </p>
+            )}
+            <ul className="m-0 mt-3 list-none p-0">{(hits.length ? hits : suggested).map((p) => <PostRow key={p.slug} post={p} />)}</ul>
           </div>
         </section>
       ) : (
@@ -199,14 +238,14 @@ const Blog = () => {
           {cards.length > 0 && (
             <section className={`pt-24 ${WRAP}`}>
               <h2 className={H2}>Guides for your work</h2>
-              <ul className="m-0 mt-8 grid list-none gap-6 p-0 sm:grid-cols-2 lg:grid-cols-3">
+              <ul className="m-0 mt-6 grid list-none gap-3 p-0 sm:mt-8 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3">
                 {cards.map(({ label, post }) => (
                   <li key={post.slug} className="flex">
-                    <Link to={`/blog/${post.slug}`} className="bl-card bl-press group flex w-full flex-col overflow-hidden rounded-xl bg-white">
-                      <Art post={post} sizes="(min-width: 1024px) 358px, (min-width: 640px) 50vw, calc(100vw - 40px)" className="w-full" />
-                      <span className="flex flex-col gap-2 px-6 pb-6 pt-5">
-                        <span className="font-display text-[26px] font-extrabold leading-[1.1] tracking-tight text-ink">{label}</span>
-                        <span className="text-[15px] leading-normal text-muted transition-colors duration-150 group-hover:text-maroon">{post.title}</span>
+                    <Link to={`/blog/${post.slug}`} className="bl-card bl-press group flex w-full items-center gap-4 overflow-hidden rounded-xl bg-white p-3 sm:flex-col sm:items-stretch sm:gap-0 sm:p-0">
+                      <Art post={post} sizes="(min-width: 1024px) 358px, (min-width: 640px) 50vw, 96px" className="w-24 shrink-0 max-sm:rounded-md sm:w-full" />
+                      <span className="flex min-w-0 flex-col gap-1 sm:gap-2 sm:px-6 sm:pb-6 sm:pt-5">
+                        <span className="text-sm font-semibold text-maroon">{label}</span>
+                        <span className="font-display text-lg font-extrabold leading-tight tracking-tight text-ink transition-colors duration-150 group-hover:text-maroon sm:text-2xl sm:leading-[1.15]">{post.title}</span>
                       </span>
                     </Link>
                   </li>
@@ -262,24 +301,16 @@ const Blog = () => {
       )}
 
       {/* On cream, not maroon: the site footer below opens with a maroon band. */}
-      <section className="pb-24">
+      {otherTools.length > 0 && <section className="pb-24">
         <div className={WRAP}>
           <h2 className={H2}>Free tools</h2>
           <ul className="m-0 mt-7 grid list-none gap-4 p-0 md:grid-cols-3">
-            {FREE_TOOLS.map((t) => (
-              <li key={t.to} className="flex">
-                <Link to={t.to} className="bl-tint bl-press flex w-full items-center justify-between gap-4 rounded-xl bg-white p-6 text-maroon hover:bg-pink-50">
-                  <span className="flex flex-col gap-1">
-                    <span className="font-display text-xl font-extrabold tracking-tight text-ink">{t.label}</span>
-                    <span className="text-sm leading-normal text-muted">{t.text}</span>
-                  </span>
-                  <ArrowRight size={20} aria-hidden="true" className="shrink-0" />
-                </Link>
-              </li>
+            {otherTools.map((t) => (
+              <li key={t.to} className="flex"><ToolLink tool={t} className="bg-white hover:bg-pink-50" /></li>
             ))}
           </ul>
         </div>
-      </section>
+      </section>}
     </div>
   );
 };

@@ -65,6 +65,9 @@ jest.mock('../../../services/routeAutoPayoutService', () => ({
   createHeldTransferForSale: (...a) => mockHeldTransfer(...a),
 }));
 
+const mockComInvoice = jest.fn(async () => ({ id: 'inv1' }));
+jest.mock('../../../services/commissionInvoice', () => ({ generateCommissionInvoice: (...a) => mockComInvoice(...a) }));
+
 const charges = require('../../../services/membershipCharges');
 
 const rzpSub = { id: 'sub_1', notes: { kind: 'membership', member_id: 'm1', host_id: 'h1', tier_id: 't1' } };
@@ -74,6 +77,7 @@ const rzpPayment = { id: 'pay_1', amount: 49900, fee: 1178, tax: 212, created_at
 beforeEach(() => {
   inserted.length = 0; mockInsertErr = null; mockWithholdingOn = false; mockPanRow = null;
   mockLoadTest = false;
+  mockComInvoice.mockClear().mockResolvedValue({ id: 'inv1' });
   mockPostSafe.mockClear(); mockHeldTransfer.mockClear().mockResolvedValue({ ok: true });
   mockPaymentsFetch.mockReset().mockResolvedValue({ id: 'pay_up1', fee: 0, tax: 0 });
   mockHost = { id: 'h1', plan: 'free', host_entity_type: 'individual_huf', billing_details: {} };
@@ -256,5 +260,31 @@ describe('a new charge row joins the ledger and the Route payout rail', () => {
     const r = await charges.recordSubscriptionCharge({ rzpSub, rzpPayment });
     await flush();
     expect(r.recorded).toBe(true);
+  });
+});
+
+describe('commission tax invoice (BAS → host)', () => {
+  test('a new charge with commission mints one invoice keyed on the charge row', async () => {
+    await charges.recordSubscriptionCharge({ rzpSub, rzpPayment, subscriptionRow: { id: 'row1' } });
+    expect(mockComInvoice).toHaveBeenCalledTimes(1);
+    const [row, sourceType] = mockComInvoice.mock.calls[0];
+    expect(sourceType).toBe('commission_membership');
+    expect(row.id).toBe('charge1');
+    expect(row.host_id).toBe('h1');
+    expect(row.razorpay_payment_id).toBe('pay_1');
+    expect(row.commission_taxable).toBeGreaterThan(0);
+    expect(row.commission_gst).toBeGreaterThan(0);
+  });
+
+  test('a redelivered webhook (duplicate row) mints nothing', async () => {
+    mockInsertErr = { code: '23505', message: 'duplicate key' };
+    await charges.recordSubscriptionCharge({ rzpSub, rzpPayment, subscriptionRow: { id: 'row1' } });
+    expect(mockComInvoice).not.toHaveBeenCalled();
+  });
+
+  test('an invoicing failure never costs the member the charge record', async () => {
+    mockComInvoice.mockRejectedValueOnce(new Error('rpc down'));
+    const out = await charges.recordSubscriptionCharge({ rzpSub, rzpPayment, subscriptionRow: { id: 'row1' } });
+    expect(out).toEqual({ recorded: true, id: 'charge1' });
   });
 });

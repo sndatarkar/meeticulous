@@ -109,3 +109,29 @@ test('order-MDR that nets to zero (host-borne 5000) is NOT emitted as a cost', a
   const body = r.json.mock.calls[0][0];
   expect(body.entries.map((e) => e.type)).toEqual(['platform_fee']); // no razorpay_charge
 });
+
+test('goods sales take their commission gross/gst + URL from the goods commission invoice', async () => {
+  process.env.SYNC_REVENUE_TOKEN = 'secret';
+  const ent = (id, source_type, source_id) => ({ id, journal_date: '2026-12-10', source_type, source_id, description: `${source_type} ${source_id}` });
+  const lines = (id) => [
+    { journal_entry_id: id, debit: 0, credit: 50.75, chart_of_accounts: { code: '4100' } },
+    { journal_entry_id: id, debit: 0, credit: 9.13, chart_of_accounts: { code: '2100' } },
+  ];
+  const inv = (id, source_type, source_id) => ({ id, access_token: `t-${id}`, source_type, source_id, total: 59.88, cgst: 0, sgst: 0, igst: 9.13 });
+  mockTables({
+    journal_entries: { data: [ent('P', 'PRODUCT_PAYMENT', 'pp1'), ent('C', 'COURSE_PAYMENT', 'cp1'), ent('M', 'MEMBERSHIP_PAYMENT', 'mc1')], error: null },
+    journal_lines: { data: [...lines('P'), ...lines('C'), ...lines('M')], error: null },
+    invoices: { data: [
+      inv('IP', 'commission_product', 'pp1'), inv('IC', 'commission_course', 'cp1'), inv('IM', 'commission_membership', 'mc1'),
+    ], error: null },
+  });
+  const r = res();
+  await exportRevenue(req({ token: 'secret', query: { since: '2026-12-01', until: '2026-12-13' } }), r);
+  const byId = Object.fromEntries(r.json.mock.calls[0][0].entries.map((e) => [e.journal_id, e]));
+  for (const [e, i] of [['P', 'IP'], ['C', 'IC'], ['M', 'IM']]) {
+    expect(byId[`${e}:commission`]).toMatchObject({
+      type: 'commission', gross: 59.88, gst: 9.13,
+      invoice_url: `https://api.meeticulous.com/api/invoices/${i}?token=t-${i}`,
+    });
+  }
+});

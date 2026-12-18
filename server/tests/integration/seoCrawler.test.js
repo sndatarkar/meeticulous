@@ -1,8 +1,9 @@
 // server/tests/integration/seoCrawler.test.js
 jest.mock('../../services/seo/seoFetch', () => ({
+  checkLink: jest.fn(async () => ({ status: 301, location: '/blog' })),
   fetchUrl: jest.fn(async (url) => ({
     status: 200, finalUrl: url, redirectChain: [], responseMs: 50, contentType: 'text/html',
-    headers: {}, body: `<title>${url}</title><h1>${url}</h1><meta name="description" content="${'d'.repeat(150)}">`, error: null,
+    headers: {}, body: `<title>${url}</title><h1>${url}</h1><a href="/blog/retired">Old</a><meta name="description" content="${'d'.repeat(150)}">`, error: null,
   })),
 }));
 jest.mock('../../controllers/prerenderController', () => ({
@@ -52,7 +53,7 @@ jest.mock('../../config/supabase', () => ({ supabaseAdmin: { from: jest.fn() } }
 const { supabaseAdmin } = require('../../config/supabase');
 const persist = require('../../services/seo/seoPersist');
 const { runLocked } = require('../../utils/jobLock');
-const { fetchUrl } = require('../../services/seo/seoFetch');
+const { fetchUrl, checkLink } = require('../../services/seo/seoFetch');
 const { resolveProfileMeta, resolveServiceMeta } = require('../../controllers/prerenderController');
 const { run, seedUrls, crawlOne } = require('../../services/seo/seoCrawler');
 
@@ -108,6 +109,8 @@ describe('seoCrawler', () => {
     const [, pages, issues, scores] = persist.saveResults.mock.calls[0];
     expect(pages.length).toBeGreaterThan(0);
     expect(Array.isArray(issues)).toBe(true);
+    expect(checkLink.mock.calls.map(([u]) => u)).toEqual(['https://meeticulous.com/blog/retired']); // asked once
+    expect(issues.some((i) => i.ruleKey === 'links.redirected_internal')).toBe(true);
     expect(scores.overall).toBeLessThanOrEqual(100);
   });
 

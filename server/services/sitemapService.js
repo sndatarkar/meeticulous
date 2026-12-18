@@ -20,6 +20,7 @@ const communityStore = require('./community/store');
 const { spaceIndexable } = require('./community/indexable');
 const { MIN_REAL_HOSTS_TO_INDEX_PROFESSION, realHostCountsByProfession } = require('../lib/professionIndexing');
 const { logger } = require('../utils/logger');
+const { fetchAll } = require('../lib/fetchAll');
 
 // ── Pure helpers ─────────────────────────────────────────────────────────────
 
@@ -432,10 +433,11 @@ const fetchServices = async () => {
 // below the threshold the page is noindex, so listing it would sitemap a noindex URL.
 const fetchProfessions = async () => {
   const [sc, prof, realHosts] = await Promise.all([
-    supabaseAdmin
+    fetchAll(() => supabaseAdmin // over 1,000 rows: a plain select silently loses professions
       .from('service_categories')
       .select('primary_category, updated_at')
-      .eq('is_active', true),
+      .eq('is_active', true)
+      .order('id')),
     supabaseAdmin
       .from('categories')
       .select('slug')
