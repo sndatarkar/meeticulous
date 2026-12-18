@@ -1,20 +1,13 @@
-/* Footer top strips: the oversized "Get started for free" CTA and the tilted
-   pink keyword marquee under it (Footer.jsx). The track holds two identical
-   copies of the keyword list and slides by -50%, so the loop is seamless. */
+/* Site footer signature (Footer.jsx, full variant): the chalk "Meeticulous"
+   with the doodle crew, set larger than DoodleWordmark's default and cut by the
+   footer's bottom edge. "Meeticulous" is ≈6.4em wide (doodleWordmark.css), so
+   13.75vw spans ~88% of the viewport; the negative bottom margin lets the
+   wrapper's overflow clip the lower part of the letters.
+   (The tilted keyword marquee that lived here was removed in the 2026-12-18
+   footer redesign: strips are out of the brand language.) */
 
-.ft-marquee-track {
-  display: flex;
-  width: max-content;
-  animation: ft-marquee 48s linear infinite;
-  will-change: transform;
-}
-.ft-marquee:hover .ft-marquee-track { animation-play-state: paused; }
-
-@keyframes ft-marquee {
-  from { transform: translate3d(0, 0, 0); }
-  to { transform: translate3d(-50%, 0, 0); }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .ft-marquee-track { animation-duration: 160s; }
+.ft-name { overflow: hidden; }
+.ft-name .dw-stage {
+  font-size: clamp(3.5rem, 13.75vw, 15rem);
+  margin-bottom: -0.26em;
 }

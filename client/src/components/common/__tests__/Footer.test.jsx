@@ -1,114 +1,150 @@
-import { describe, test, expect, afterEach } from 'vitest';
-import { render, screen, cleanup } from '@testing-library/react';
+import { describe, test, expect, afterEach, vi } from 'vitest';
+import { render, screen, cleanup, fireEvent } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import Footer from '../Footer';
 
 afterEach(cleanup);
 
 const renderFooter = () => render(<MemoryRouter><Footer /></MemoryRouter>);
+const href = (name) => screen.getByRole('link', { name }).getAttribute('href');
 
 describe('<Footer>', () => {
-  test('brand column + four link columns (Product, Company, Resources, Legal)', () => {
+  test('brand column + six link columns (Product, Explore, Resources, Company, Help, Legal)', () => {
     renderFooter();
     expect(screen.getByRole('button', { name: 'Meeticulous' })).toBeTruthy();
     expect(screen.getByText(/All rights reserved/i)).toBeTruthy();
-    ['Product', 'Company', 'Resources', 'Legal'].forEach((name) => {
+    ['Product', 'Explore', 'Resources', 'Company', 'Help', 'Legal'].forEach((name) => {
       expect(screen.getByRole('navigation', { name })).toBeTruthy();
     });
-    expect(screen.getByRole('link', { name: 'Pricing' }).getAttribute('href')).toBe('/pricing');
-    expect(screen.getByRole('link', { name: 'About Us' }).getAttribute('href')).toBe('/about');
-    // The old CTA band is gone.
-    expect(screen.queryByText(/Power up your/i)).toBeNull();
+    expect(href('About')).toBe('/about');
+    // Pricing sits in Company, not Product (founder call 2026-12-18).
+    const product = screen.getByRole('navigation', { name: 'Product' });
+    expect(product.querySelector('a[href="/pricing"]')).toBeNull();
+    expect(screen.getByRole('navigation', { name: 'Company' }).querySelector('a[href="/pricing"]')).toBeTruthy();
   });
 
-  test('opens on the "Get started for free" strip and a keyword marquee', () => {
+  test('opens on the big "Get started for free" CTA, with no keyword marquee', () => {
     const { container } = renderFooter();
     expect(screen.getByRole('link', { name: /Get started for free/i }).getAttribute('href')).toBe('/become-a-host');
-    // Old CTA band copy is gone.
-    expect(screen.queryByText(/Ready to get booked and paid/i)).toBeNull();
-    // Keyword run is rendered twice for the seamless loop; the copy is hidden from AT.
-    expect(container.querySelectorAll('.ft-marquee-track > ul')).toHaveLength(2);
-    expect(container.querySelector('.ft-marquee-track > ul[aria-hidden="true"]')).toBeTruthy();
-    expect(screen.getAllByText('UPI payments')).toHaveLength(2);
-  });
-
-  test('minimal variant has no CTA strip or marquee', () => {
-    const { container } = render(<MemoryRouter><Footer variant="minimal" /></MemoryRouter>);
-    expect(screen.queryByRole('link', { name: /Get started for free/i })).toBeNull();
     expect(container.querySelector('.ft-marquee')).toBeNull();
   });
 
-  test('links the Solutions + Compare discovery hubs (no per-profession sitemap)', () => {
-    const { container } = renderFooter();
-    // Discovery lives on dedicated hub pages; the footer links into them in
-    // static HTML so the crawler reaches /for/* + /compare/* via those hubs.
-    expect(screen.getByRole('link', { name: 'Solutions' }).getAttribute('href')).toBe('/solutions');
-    expect(screen.getByRole('link', { name: 'Compare' }).getAttribute('href')).toBe('/compare');
-    // No per-profession links.
-    expect(container.querySelector('a[href="/for/doctors-india"]')).toBeNull();
-    // Still no newsletter form.
-    expect(screen.queryByRole('button', { name: /join/i })).toBeNull();
+  test('links the pages no menu reached before', () => {
+    renderFooter();
+    expect(href('Services')).toBe('/explore/services');
+    expect(href('By profession')).toBe('/services');
+    expect(href('Solutions')).toBe('/solutions');
+    expect(href('Curated lists')).toBe('/lists');
+    expect(href('Tools')).toBe('/tools');
+    expect(href('Glossary')).toBe('/glossary');
+    expect(href('Meeticulous in numbers')).toBe('/stats');
+    expect(href('Booking software guide')).toBe('/appointment-booking-software');
+    expect(href('Enterprise')).toBe('/enterprise');
+    expect(href('Support')).toBe('/support');
+    // /compare is the hub that carries links to every /compare/* page.
+    expect(href('Compare tools')).toBe('/compare');
   });
 
-  test('drops redundant links that duplicate the CTA and the navbar', () => {
+  test('Resources opens with Community, Blog, Tools', () => {
     renderFooter();
-    expect(screen.queryByRole('link', { name: 'Be a Host' })).toBeNull();
-    expect(screen.queryByRole('link', { name: 'Host log in' })).toBeNull();
+    const links = [...screen.getByRole('navigation', { name: 'Resources' }).querySelectorAll('a')].map((a) => a.textContent);
+    expect(links.slice(0, 3)).toEqual(['Community', 'Blog', 'Tools']);
   });
 
-  test('legal strip has the legal + support links, operator line and support email', () => {
+  test('badges only on Courses, Products (New) and Careers (Hiring)', () => {
     renderFooter();
-    expect(screen.getByRole('link', { name: 'FAQ' }).getAttribute('href')).toBe('/#faq');
-    expect(screen.getByRole('link', { name: 'Documentation' }).getAttribute('href')).toBe('/help/docs');
-    expect(screen.getByRole('link', { name: 'Terms' }).getAttribute('href')).toBe('/terms');
-    expect(screen.getByRole('link', { name: 'Privacy' }).getAttribute('href')).toBe('/privacy');
-    expect(screen.getByRole('link', { name: 'Refund' }).getAttribute('href')).toBe('/refund');
+    expect(screen.getAllByText('New')).toHaveLength(2);
+    expect(screen.getAllByText('Hiring')).toHaveLength(1);
+    const explore = screen.getByRole('navigation', { name: 'Explore' });
+    ['Courses', 'Products'].forEach((t) => {
+      const li = [...explore.querySelectorAll('li')].find((x) => x.querySelector('a')?.textContent === t);
+      expect(li.textContent).toBe(`${t}New`);
+    });
+  });
+
+  test('Legal column: legal links; bar: © left, socials middle, operator credit right', () => {
+    renderFooter();
+    const legal = screen.getByRole('navigation', { name: 'Legal' });
+    expect([...legal.querySelectorAll('a')].map((a) => a.getAttribute('href')))
+      .toEqual(['/terms', '/privacy', '/refund', '/guest-terms', '/host-agreement', '/host-fees']);
     // Company ownership line — required by the Google OAuth verification checklist.
-    // Plain text since the move to Rajmudra Media LLP (no backlink any more).
     expect(screen.getByText('Operated and Hand crafted by the humans of Rajmudra Media LLP')).toBeTruthy();
-    expect(screen.queryByRole('link', { name: /timewheel/i })).toBeNull();
-    const mail = screen
-      .getAllByRole('link')
-      .find((a) => a.getAttribute('href') === 'mailto:team@meeticulous.com');
-    expect(mail).toBeTruthy();
+    // No tagline under the logo any more.
+    expect(screen.queryByText(/The calm way to sell your time/)).toBeNull();
   });
 
-  test('social links are safe external links with aria-labels', () => {
+  test('Back to top is hidden on desktop', () => {
     renderFooter();
-    // All active brand socials render as safe external links (placeholder handle
-    // until the real URLs land — see Footer SOCIALS).
-    ['WhatsApp', 'Instagram', 'X', 'LinkedIn', 'Facebook'].forEach((name) => {
+    expect(screen.getByRole('button', { name: /Back to top/ }).className).toContain('lg:hidden');
+  });
+
+  test('"Cookie settings" reopens the consent banner', () => {
+    renderFooter();
+    const spy = vi.fn();
+    window.addEventListener('consent:open', spy);
+    fireEvent.click(screen.getByRole('button', { name: 'Cookie settings' }));
+    window.removeEventListener('consent:open', spy);
+    expect(spy).toHaveBeenCalledTimes(1);
+  });
+
+  test('phone accordion opens one column at a time', () => {
+    renderFooter();
+    const head = (name) => screen.getByRole('navigation', { name }).querySelector('button');
+    const list = (name) => screen.getByRole('navigation', { name }).querySelector('ul');
+    fireEvent.click(head('Product'));
+    expect(head('Product').getAttribute('aria-expanded')).toBe('true');
+    expect(list('Product').className).toMatch(/(^| )block( |$)/);
+    fireEvent.click(head('Explore'));
+    expect(head('Explore').getAttribute('aria-expanded')).toBe('true');
+    expect(head('Product').getAttribute('aria-expanded')).toBe('false');
+    expect(list('Product').className).toMatch(/(^| )hidden( |$)/);
+    fireEvent.click(head('Explore'));
+    expect(head('Explore').getAttribute('aria-expanded')).toBe('false');
+  });
+
+  test('copyright year is the current year', () => {
+    renderFooter();
+    expect(screen.getByText(new RegExp(`© ${new Date().getFullYear()} Meeticulous`))).toBeTruthy();
+  });
+
+  test('bar shows only LinkedIn, Facebook, Instagram, X, linking the brand accounts', () => {
+    renderFooter();
+    const want = {
+      Instagram: 'https://www.instagram.com/meeticulousapp/',
+      X: 'https://x.com/meeticulous',
+      LinkedIn: 'https://www.linkedin.com/company/meeticulous/',
+      Facebook: 'https://www.facebook.com/meeticulousapp',
+    };
+    Object.keys(want).forEach((name) => {
       const link = screen.getByLabelText(name);
       expect(link.tagName).toBe('A');
       expect(link.getAttribute('target')).toBe('_blank');
       expect(link.getAttribute('rel')).toContain('noopener');
+      expect(link.getAttribute('href')).toBe(want[name]);
     });
+    expect(screen.queryByLabelText('WhatsApp')).toBeNull();
+    expect(screen.queryByLabelText('Email')).toBeNull();
   });
 
-  test('uses the official inverse wordmark and closes on the doodle wordmark', () => {
+  test('uses the official inverse wordmark and closes on the doodle wordmark, cut at the bottom', () => {
     const { container } = renderFooter();
     expect(screen.getByRole('button', { name: 'Meeticulous' }).querySelector('img').getAttribute('src'))
       .toBe('/brand/ds/01-logo/wordmark/mt-wordmark-inverse.svg');
-    // Chalk "Meeticulous" signature: letters are hidden from assistive tech, the
-    // four mascots on them are real buttons.
-    const glyphs = [...container.querySelectorAll('.dw-word .dw-glyph')];
+    const glyphs = [...container.querySelectorAll('.ft-name .dw-word .dw-glyph')];
     expect(glyphs.map((g) => g.textContent).join('')).toBe('Meeticulous');
     glyphs.forEach((g) => expect(g.getAttribute('aria-hidden')).toBe('true'));
     expect(container.querySelectorAll('.dw-word button[aria-label]')).toHaveLength(4);
   });
 
-  test('minimal variant keeps brand + legal bar but drops columns, socials, newsletter', () => {
-    render(<MemoryRouter><Footer variant="minimal" /></MemoryRouter>);
-    // brand + copyright survive
+  test('minimal variant keeps brand + legal bar but drops CTA, columns, socials', () => {
+    const { container } = render(<MemoryRouter><Footer variant="minimal" /></MemoryRouter>);
     expect(screen.getByRole('button', { name: 'Meeticulous' })).toBeTruthy();
     expect(screen.getByRole('navigation', { name: 'Legal' })).toBeTruthy();
-    // legal bar survives (operator credit + a legal link); Bolt attribution removed
     expect(screen.getByText('Operated and Hand crafted by the humans of Rajmudra Media LLP')).toBeTruthy();
-    expect(screen.queryByRole('link', { name: /^Bolt/ })).toBeNull();
     expect(screen.getByRole('link', { name: 'Terms' }).getAttribute('href')).toBe('/terms');
-    // link columns + socials + newsletter are gone
+    expect(screen.queryByRole('link', { name: /Get started for free/i })).toBeNull();
     expect(screen.queryByRole('link', { name: 'About' })).toBeNull();
     expect(screen.queryByLabelText('Instagram')).toBeNull();
-    expect(screen.queryByRole('button', { name: /join/i })).toBeNull();
+    expect(container.querySelector('.ft-name')).toBeNull();
   });
 });
