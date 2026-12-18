@@ -919,10 +919,15 @@ const createProductOrder = async (req, res) => {
     }
 
     const { data: product } = await supabaseAdmin
-      .from("products").select("id, title, price, host_id, is_active").eq("id", product_id).single();
+      .from("products").select("id, title, price, host_id, is_active, file_url").eq("id", product_id).single();
 
     if (!product || !product.is_active) return res.status(404).json({ message: "Product not found" });
     if (product.price === 0) return res.status(400).json({ message: "This product is free" });
+    // Nothing to deliver = nothing to sell: without a file the buyer would pay
+    // for a download link that 404s (downloadProduct serves only file_url).
+    if (!product.file_url) {
+      return res.status(400).json({ message: "This product isn't available to buy yet. The seller hasn't added its file.", code: 'product_no_file' });
+    }
     // Paid goods need the host's approved KYC (PAN) + GSTIN if registered (founder 2026-12-11).
     if (!(await payoutEligibility.sellerReadiness(product.host_id)).ready) {
       return res.status(403).json({ message: payoutEligibility.NOT_ACCEPTING_PAYMENTS, code: 'seller_not_ready' });

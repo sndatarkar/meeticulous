@@ -11,7 +11,7 @@ jest.mock('../../config/supabase', () => ({ supabaseAdmin: { from: jest.fn(), st
 jest.mock('../../utils/httpError', () => ({ safeError: (res, e) => res.status(500).json({ message: String((e && e.message) || e) }) }));
 
 const { supabaseAdmin } = require('../../config/supabase');
-const { downloadProduct } = require('../../controllers/productController');
+const { downloadProduct, freeDownload } = require('../../controllers/productController');
 
 const res = () => {
   const r = {};
@@ -99,5 +99,21 @@ describe('downloadProduct — lapsed grant points at self-serve resend', () => {
     const { message } = r.json.mock.calls[0][0];
     expect(message).toMatch(/Already bought it\? Get your link again/);
     expect(message).not.toMatch(/seller/i);
+  });
+});
+
+describe('freeDownload — no file, no token', () => {
+  test('a product with only a Product URL (no File URL) is refused before any purchase row', async () => {
+    const insert = jest.fn();
+    supabaseAdmin.from.mockImplementation(() => ({
+      select: () => ({ eq: () => ({ single: () => Promise.resolve({
+        data: { id: 'prod_1', title: 'Guide', price: 0, host_id: 'h1', file_url: null, product_url: 'https://shop.example.com/guide' },
+      }) }) }),
+      insert,
+    }));
+    const r = res();
+    await freeDownload({ user: { id: 'u1' }, body: { product_id: 'prod_1', buyer_email: 'b@x.com' } }, r);
+    expect(r.status).toHaveBeenCalledWith(404);
+    expect(insert).not.toHaveBeenCalled();
   });
 });
