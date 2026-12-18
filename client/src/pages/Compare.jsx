@@ -8,8 +8,9 @@
 import { Link } from 'react-router-dom';
 import { ArrowRight, Check, X } from 'lucide-react';
 import Seo from '../components/common/Seo';
+import PageByline from '../components/common/PageByline';
 import { ogCard } from '../config/ogImages';
-import { SITE_URL, collectionPageJsonLd, breadcrumbJsonLd } from '../utils/seo';
+import { SITE_URL, collectionPageJsonLd, breadcrumbJsonLd, marketingEntityJsonLd } from '../utils/seo';
 import { COMPETITOR_LIST, CHECKED_LABEL } from '../data/competitors';
 import { FREE_PLAN, PREMIUM_PLAN, PLAN_MATRIX } from '../data/plans';
 
@@ -76,6 +77,7 @@ export default function Compare() {
         jsonLd={[
           collectionPageJsonLd({ name: TITLE, description: DESCRIPTION, url: '/compare', items }),
           breadcrumbJsonLd({ items: [{ name: 'Home', path: '/' }, { name: 'Compare', path: '/compare' }] }),
+          marketingEntityJsonLd('/compare'),
         ]}
       />
 
@@ -94,6 +96,7 @@ export default function Compare() {
             An honest, side-by-side look at the booking tools people compare us with. Prices are
             as each company publishes them.
           </p>
+          <PageByline inline />
           <div className="mt-8 flex flex-wrap gap-3">
             <Link to="/become-a-host" className="rounded-full bg-ink px-6 py-3 text-sm font-semibold text-white shadow-[0_8px_30px_rgba(26,26,26,0.12)] hover:no-underline hover:opacity-90">
               Start free

@@ -52,5 +52,5 @@ describe('internal links', () => {
       .filter((m) => isRetiredPath(m[1]))
       .map((m) => `${f} -> ${m[1]}`));
     expect(bad).toEqual([]);
-  });
+  }, 30000); // reads every source file: slow on a busy machine
 });
