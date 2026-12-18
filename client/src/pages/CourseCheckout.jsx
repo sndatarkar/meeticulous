@@ -22,7 +22,7 @@ import OtpSlots from "../components/common/OtpSlots";
 import { useOtpCooldown } from "../components/ui/OtpVerification";
 import BillingStateInput from "../components/ui/BillingStateInput";
 import CheckoutFrame, { CheckoutButton, useCheckoutWide } from "../components/checkout/CheckoutFrame";
-import CheckoutCrew from "../components/checkout/CheckoutCrew";
+import CheckoutCrew, { CheckoutField as Field } from "../components/checkout/CheckoutCrew";
 import SwipeToPay from "../components/checkout/SwipeToPay";
 import {
   getCoursePublic, getCourseContent, sendOtp, createCourseOrder, verifyCoursePayment, enrollFreeCourse,
@@ -51,15 +51,6 @@ const cleanPhone = (v) => {
   if (d.length > 10 && d.startsWith("0")) d = d.slice(1);
   return d.slice(0, 10);
 };
-
-// One form field: label, an underline that takes the host's colour on focus (never a box), then the hint or the error.
-const Field = ({ id, label, error, hint, ok = false, wideRow = false, children }) => (
-  <div className={`ck-field${wideRow ? " ck-wide" : ""}${error ? " ck-field--bad" : ok ? " ck-field--ok" : ""}`}>
-    <label htmlFor={id}>{label}</label>
-    <div className="ck-line">{children}</div>
-    {(error || hint) && <p id={`${id}-hint`} className="ck-hint" role={error ? "alert" : undefined}>{error || hint}</p>}
-  </div>
-);
 
 // The confirming screen: one slot per mascot (BRAND_RULES roles).
 const crewJobs = ({ paid, online, parts }) => [

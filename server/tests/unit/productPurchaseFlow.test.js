@@ -33,8 +33,8 @@ jest.mock('../../utils/posthog', () => ({ capture: jest.fn(), resolveGuestId: je
 jest.mock('../../utils/trackServer', () => ({ trackServer: jest.fn() }));
 // Run the deferred task inline so the email path is exercised in-test.
 jest.mock('../../utils/background', () => ({ runInBackground: (label, fn) => { fn(); } }));
-jest.mock('../../utils/otpStore', () => ({ verify: jest.fn() }));
-jest.mock('../../utils/productEmail', () => ({ sendProductDownloadEmail: jest.fn() }));
+jest.mock('../../utils/otpStore', () => ({ verifyContact: jest.fn() }));
+jest.mock('../../utils/productEmail', () => ({ sendProductDownloadEmail: jest.fn(), notifyProductWhatsApp: jest.fn() }));
 jest.mock('../../services/ledger/postingService', () => ({ postSafe: jest.fn() }));
 jest.mock('../../services/invoiceService', () => ({ generateInvoice: jest.fn() }));
 // Withholding is covered in productRoutePayouts.test.js; here it is zeroed (rates 0
@@ -88,7 +88,7 @@ describe('createProductOrder — OTP gate + order notes', () => {
   };
 
   test('rejects when the OTP is invalid — no order, no charge', async () => {
-    otpStore.verify.mockResolvedValue({ valid: false, reason: 'Invalid or expired code' });
+    otpStore.verifyContact.mockResolvedValue({ valid: false, reason: 'Invalid or expired code' });
     wireProduct();
     const r = res();
     await createProductOrder({ body: { product_id: 'prod_1', buyer_email: 'b@x.com', otp: '000000' }, ip: '1.1.1.1' }, r);
@@ -101,11 +101,11 @@ describe('createProductOrder — OTP gate + order notes', () => {
     const r = res();
     await createProductOrder({ body: { product_id: 'prod_1', buyer_email: 'not-an-email', otp: '123456' } }, r);
     expect(r.status).toHaveBeenCalledWith(400);
-    expect(otpStore.verify).not.toHaveBeenCalled();
+    expect(otpStore.verifyContact).not.toHaveBeenCalled();
   });
 
   test('valid OTP bakes the verified buyer + price snapshot into the order notes', async () => {
-    otpStore.verify.mockResolvedValue({ valid: true });
+    otpStore.verifyContact.mockResolvedValue({ valid: true });
     wireProduct();
     const r = res();
     await createProductOrder({
@@ -115,7 +115,7 @@ describe('createProductOrder — OTP gate + order notes', () => {
       },
     }, r);
 
-    expect(otpStore.verify).toHaveBeenCalledWith('b@x.com', '123456');
+    expect(otpStore.verifyContact).toHaveBeenCalledWith({ email: 'b@x.com', phone: '+91', otp: '123456' });
     expect(ordersCreate).toHaveBeenCalledTimes(1);
     const notes = ordersCreate.mock.calls[0][0].notes;
     expect(notes).toMatchObject({
@@ -128,7 +128,7 @@ describe('createProductOrder — OTP gate + order notes', () => {
   });
 
   test('host without approved KYC/PAN → 403, guest-safe message, no order', async () => {
-    otpStore.verify.mockResolvedValue({ valid: true });
+    otpStore.verifyContact.mockResolvedValue({ valid: true });
     wireProduct();
     mockSeller.ready = false;
     const r = res();
@@ -141,7 +141,7 @@ describe('createProductOrder — OTP gate + order notes', () => {
   });
 
   test('free products are rejected (paid path only)', async () => {
-    otpStore.verify.mockResolvedValue({ valid: true });
+    otpStore.verifyContact.mockResolvedValue({ valid: true });
     supabaseAdmin.from.mockImplementation(() => ({
       select: () => ({ eq: () => ({ single: () => Promise.resolve({ data: { ...product, price: 0 } }) }) }),
     }));
