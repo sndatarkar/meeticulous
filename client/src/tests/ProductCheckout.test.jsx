@@ -126,16 +126,21 @@ test('a wrong code shows the server reason under the slots', async () => {
   expect(await screen.findByText('Invalid OTP. 2 attempt(s) left.')).toBeTruthy();
 });
 
-test('a refused GSTIN goes back to the GSTIN field', async () => {
+test('paid: no invoice promise, no GSTIN; a refused billing state goes back to the State field', async () => {
   sendOtp.mockResolvedValue({ data: {} });
-  createProductOrder.mockRejectedValue({ response: { data: { message: 'Enter a valid GSTIN.', field: 'buyer_gstin' } } });
+  // The server tags any billing refusal buyer_gstin (paymentController createProductOrder).
+  createProductOrder.mockRejectedValue({ response: { data: { message: 'Pick your state.', field: 'buyer_gstin' } } });
   renderAt(PAID);
   await fill();
+  // No Meeticulous invoice comes with goods (no Platform Fee), so none is promised.
+  expect(screen.queryByText(/invoice/i)).toBeNull();
+  expect(screen.queryByRole('button', { name: /GSTIN/ })).toBeNull();
   fireEvent.click(screen.getByRole('button', { name: 'Send my code' }));
   await screen.findByText('Enter the code');
   fireEvent.change(screen.getByLabelText('6-digit code'), { target: { value: '123456' } });
-  expect(await screen.findByText('Enter a valid GSTIN.')).toBeTruthy();
-  expect(screen.getByLabelText('GSTIN (optional)')).toBeTruthy();
+  expect(await screen.findByText('Pick your state.')).toBeTruthy();
+  expect(screen.getByLabelText(/^State/)).toBeTruthy();
+  expect(createProductOrder.mock.calls[0][0]).not.toHaveProperty('buyer_gstin');
 });
 
 test('coupon: the discount is its own line and the order carries the code', async () => {
