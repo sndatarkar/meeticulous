@@ -143,3 +143,43 @@ test('F-10: rejects reschedule with 409 once original session start time has pas
   expect(r.json).toHaveBeenCalledWith(expect.objectContaining({ message: expect.stringMatching(/started or ended/i) }));
   expect(updateCalendarEvent).not.toHaveBeenCalled();
 });
+
+// Audit B / F10: booking caps bind guests on a reschedule too. The host moving
+// their own booking is not capped (caps protect the host from guests).
+describe('booking caps on reschedule (Pro host)', () => {
+  // Same mock as wire(), but availability carries cap_per_day: 1 and every count
+  // query sees one booking already on the target day.
+  const wireCapped = (booking) => mockFrom.mockImplementation(() => {
+    const chain = {
+      select: jest.fn(() => chain), eq: jest.fn(() => chain), neq: jest.fn(() => chain),
+      gte: jest.fn(() => chain), lte: jest.fn(() => chain), lt: jest.fn(() => chain), order: jest.fn(() => chain),
+      ilike: jest.fn(() => chain), update: jest.fn(() => chain),
+      single: jest.fn().mockResolvedValue({ data: booking, error: null }),
+      maybeSingle: jest.fn().mockResolvedValue({ data: { timezone: 'Asia/Kolkata', buffer_minutes: 0, cap_per_day: 1 } }),
+      then: (resolve) => resolve({ data: [], error: null, count: 1 }),
+    };
+    return chain;
+  });
+
+  test('guest moving onto a full day → 409, nothing moves', async () => {
+    featureFlags.isFeatureEnabled.mockResolvedValue(true);
+    wireCapped(baseBooking);
+    const r = res();
+    await rescheduleBooking({ params: { id: 'b1' }, user: { id: 'g1' }, body: { scheduled_at: futureISO } }, r);
+    expect(r.status).toHaveBeenCalledWith(409);
+    expect(r.json).toHaveBeenCalledWith(expect.objectContaining({ message: expect.stringMatching(/day/i) }));
+    expect(updateCalendarEvent).not.toHaveBeenCalled();
+  });
+
+  test('host moving the same booking onto a full day → not capped', async () => {
+    featureFlags.isFeatureEnabled.mockResolvedValue(true);
+    wireCapped(baseBooking);
+    const r = res();
+    await rescheduleBooking({
+      params: { id: 'b1' }, user: { id: 'h1' }, body: { scheduled_at: futureISO },
+      protocol: 'https', get: () => 'api.test',
+    }, r);
+    expect(r.status).not.toHaveBeenCalledWith(409);
+    expect(updateCalendarEvent).toHaveBeenCalled();
+  });
+});
