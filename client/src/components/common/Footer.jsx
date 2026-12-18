@@ -154,17 +154,60 @@ const LINK =
 const COL_LINK = LINK.replace('text-sm ', 'text-sm lg:text-[13.5px] ');
 const BADGE = 'ml-1.5 inline-block rounded-full bg-pink px-2 py-px align-[2px] text-[10px] font-semibold leading-4 text-maroon-dark';
 
+// "Get in touch" column (founder 2026-12-18): a person to write to, where we
+// are, and how payments are handled. Address = the operating address used in
+// email footers (registered office 440030 belongs on invoices only).
+const WHATSAPP = () => SOCIALS.find((s) => s.name === 'WhatsApp').href;
+const ADDRESS = ['Eureka Coworking, 2nd Floor,', 'Mate Square, Nagpur 440022,', 'Maharashtra, India'];
+
+const ContactColumn = ({ isOpen, onToggle }) => (
+  <nav aria-label="Get in touch" className="border-t border-white/10 sm:border-0">
+    <ColumnHeading title="Get in touch" isOpen={isOpen} onToggle={onToggle} />
+    <div className={`space-y-4 pb-4 sm:mt-4 sm:pb-0 ${isOpen ? 'block' : 'hidden'} sm:block`}>
+      <ul className="space-y-2">
+        <li><a href={`mailto:${EMAIL}`} className={COL_LINK}>{EMAIL}</a></li>
+        <li>
+          <a href={WHATSAPP()} target="_blank" rel="noopener noreferrer" className={COL_LINK}>WhatsApp us →</a>
+        </li>
+      </ul>
+      <address className="text-sm not-italic leading-snug text-blush lg:text-[13.5px]">
+        {ADDRESS.map((l) => <span key={l} className="block">{l}</span>)}
+      </address>
+      <p className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-blush/30 px-2.5 py-1 text-[11px] text-blush">
+        <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-pink" />
+        Payments secured by Razorpay
+      </p>
+    </div>
+  </nav>
+);
+
+// Column heading: small pink overline on tablet + desktop; a 44px tap-to-open
+// row on phones (one column open at a time).
+function ColumnHeading({ title, isOpen, onToggle }) {
+  return (
+    <button
+      type="button"
+      onClick={onToggle}
+      aria-expanded={isOpen}
+      className="flex min-h-[44px] w-full items-center justify-between text-left text-xs font-semibold uppercase tracking-[0.08em] text-pink sm:pointer-events-none sm:min-h-0 sm:cursor-default"
+    >
+      {title}
+      <ChevronDown size={16} className={`transition-transform sm:hidden ${isOpen ? 'rotate-180' : ''}`} />
+    </button>
+  );
+}
+
 // The full footer shows these four, centred in the bottom bar (founder 2026-12-18).
 const BAR_SOCIALS = ['LinkedIn', 'Facebook', 'Instagram', 'X'];
 
-const Socials = ({ only }) => (
+const Socials = ({ only, strong = false }) => (
   <div className="flex flex-wrap gap-2">
     {(only ? only.map((n) => SOCIALS.find((s) => s.name === n)) : SOCIALS).filter((s) => s?.href).map((s) => {
       const ext = s.href.startsWith('http');
       return (
         <a key={s.name} href={s.href} aria-label={s.name} {...(ext ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
           style={{ '--brand': s.color }}
-          className="flex h-8 w-8 items-center justify-center rounded-[16px] border border-white/15 text-white/55 transition-colors hover:border-[var(--brand)] hover:text-[var(--brand)] hover:no-underline">
+          className={`flex items-center justify-center rounded-[16px] border transition-colors hover:border-[var(--brand)] hover:text-[var(--brand)] hover:no-underline ${strong ? 'h-9 w-9 border-white/30 text-white/85' : 'h-8 w-8 border-white/15 text-white/55'}`}>
           <svg viewBox="0 0 24 24" className="h-4 w-4" fill="currentColor" aria-hidden="true">
             <path d={s.d} />
           </svg>
@@ -221,27 +264,15 @@ export default function Footer({ variant = 'full', showSignupCta = true }) {
             </nav>
           </div>
         ) : (
-          <div className="grid sm:grid-cols-3 sm:gap-x-8 sm:gap-y-10 lg:grid-cols-[minmax(0,11rem)_repeat(6,minmax(0,1fr))] lg:gap-7">
-            <div className="pb-5 sm:col-span-3 sm:pb-0 lg:col-span-1">
-              <button type="button" onClick={scrollTop}>
-                <img src={`${DS}/01-logo/wordmark/mt-wordmark-inverse.svg`} alt="Meeticulous" width={176} height={28} className="h-7 w-auto" />
-              </button>
-            </div>
+          /* No logo column (founder 2026-12-18): the chalk wordmark at the bottom
+             signs the footer. Seven columns on desktop; Get in touch is a little wider for the address. */
+          <div className="grid sm:grid-cols-4 sm:gap-x-8 sm:gap-y-10 lg:grid-cols-[repeat(6,minmax(0,1fr))_minmax(0,1.3fr)] lg:gap-7">
 
             {COLUMNS.map((col) => {
               const isOpen = open === col.title;
               return (
                 <nav key={col.title} aria-label={col.title} className="border-t border-white/10 sm:border-0">
-                  {/* Small pink overline on tablet + desktop; a tap-to-open row on phones */}
-                  <button
-                    type="button"
-                    onClick={() => setOpen((o) => (o === col.title ? null : col.title))}
-                    aria-expanded={isOpen}
-                    className="flex min-h-[44px] w-full items-center justify-between text-left text-xs font-semibold uppercase tracking-[0.08em] text-pink sm:pointer-events-none sm:cursor-default"
-                  >
-                    {col.title}
-                    <ChevronDown size={16} className={`transition-transform sm:hidden ${isOpen ? 'rotate-180' : ''}`} />
-                  </button>
+                  <ColumnHeading title={col.title} isOpen={isOpen} onToggle={() => setOpen((o) => (o === col.title ? null : col.title))} />
                   <ul className={`space-y-2 pb-3 sm:mt-4 sm:pb-0 ${isOpen ? 'block' : 'hidden'} sm:block`}>
                     {col.links.map((l) => (
                       <li key={l.t}>
@@ -261,6 +292,7 @@ export default function Footer({ variant = 'full', showSignupCta = true }) {
                 </nav>
               );
             })}
+            <ContactColumn isOpen={open === 'Get in touch'} onToggle={() => setOpen((o) => (o === 'Get in touch' ? null : 'Get in touch'))} />
           </div>
         )}
 
@@ -278,7 +310,7 @@ export default function Footer({ variant = 'full', showSignupCta = true }) {
              operator credit in the right corner. Back to top on phone/tablet only. */
           <div className="mt-8 flex flex-col gap-3 border-t border-white/10 pt-4 text-xs text-white/70 sm:mt-10 lg:grid lg:grid-cols-[1fr_auto_1fr] lg:items-center lg:gap-6">
             <div className="lg:order-2">
-              <Socials only={BAR_SOCIALS} />
+              <Socials only={BAR_SOCIALS} strong />
             </div>
             <span className="lg:order-1">© {year} Meeticulous. All rights reserved.</span>
             {/* Visible site-wide: part of the Google OAuth verification checklist. */}
