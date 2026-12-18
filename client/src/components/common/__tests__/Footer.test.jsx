@@ -9,18 +9,19 @@ const renderFooter = () => render(<MemoryRouter><Footer /></MemoryRouter>);
 const href = (name) => screen.getByRole('link', { name }).getAttribute('href');
 
 describe('<Footer>', () => {
-  test('seven columns, no logo column (Product … Legal, Get in touch)', () => {
+  test('seven single-purpose columns, no logo column', () => {
     renderFooter();
     expect(screen.queryByRole('button', { name: 'Meeticulous' })).toBeNull();
     expect(screen.getByText(/All rights reserved/i)).toBeTruthy();
-    ['Product', 'Explore', 'Resources', 'Company', 'Help', 'Legal', 'Get in touch'].forEach((name) => {
+    ['Features', 'For hosts', 'Explore', 'Resources', 'Company', 'Help & contact', 'Legal'].forEach((name) => {
       expect(screen.getByRole('navigation', { name })).toBeTruthy();
     });
     expect(href('About')).toBe('/about');
-    // Pricing sits in Company, not Product (founder call 2026-12-18).
-    const product = screen.getByRole('navigation', { name: 'Product' });
-    expect(product.querySelector('a[href="/pricing"]')).toBeNull();
-    expect(screen.getByRole('navigation', { name: 'Company' }).querySelector('a[href="/pricing"]')).toBeTruthy();
+    // Pricing sits with the other "for hosts" pages, not in Features.
+    expect(screen.getByRole('navigation', { name: 'Features' }).querySelector('a[href="/pricing"]')).toBeNull();
+    expect(screen.getByRole('navigation', { name: 'For hosts' }).querySelector('a[href="/pricing"]')).toBeTruthy();
+    // At most 10 links per column (founder rule).
+    screen.getAllByRole('navigation').forEach((n) => expect(n.querySelectorAll('ul > li').length).toBeLessThanOrEqual(10));
   });
 
   test('opens on the big "Get started for free" CTA, with no keyword marquee', () => {
@@ -33,7 +34,7 @@ describe('<Footer>', () => {
     renderFooter();
     expect(href('Services')).toBe('/explore/services');
     expect(href('By profession')).toBe('/services');
-    expect(href('Solutions')).toBe('/solutions');
+    expect(href('Industries')).toBe('/solutions');
     expect(href('Curated lists')).toBe('/lists');
     expect(href('Tools')).toBe('/tools');
     expect(href('Glossary')).toBe('/glossary');
@@ -90,21 +91,23 @@ describe('<Footer>', () => {
   test('phone accordion opens one column at a time', () => {
     renderFooter();
     const head = (name) => screen.getByRole('navigation', { name }).querySelector('button');
-    const list = (name) => screen.getByRole('navigation', { name }).querySelector('ul');
-    fireEvent.click(head('Product'));
-    expect(head('Product').getAttribute('aria-expanded')).toBe('true');
-    expect(list('Product').className).toMatch(/(^| )block( |$)/);
+    const list = (name) => screen.getByRole('navigation', { name }).querySelector('button + div');
+    fireEvent.click(head('Features'));
+    expect(head('Features').getAttribute('aria-expanded')).toBe('true');
+    expect(list('Features').className).toMatch(/(^| )block( |$)/);
     fireEvent.click(head('Explore'));
     expect(head('Explore').getAttribute('aria-expanded')).toBe('true');
-    expect(head('Product').getAttribute('aria-expanded')).toBe('false');
-    expect(list('Product').className).toMatch(/(^| )hidden( |$)/);
+    expect(head('Features').getAttribute('aria-expanded')).toBe('false');
+    expect(list('Features').className).toMatch(/(^| )hidden( |$)/);
     fireEvent.click(head('Explore'));
     expect(head('Explore').getAttribute('aria-expanded')).toBe('false');
   });
 
-  test('Get in touch: email, WhatsApp, Nagpur address, Razorpay line', () => {
+  test('Help & contact: help links, then email, WhatsApp, Nagpur address, Razorpay line', () => {
     renderFooter();
-    const col = screen.getByRole('navigation', { name: 'Get in touch' });
+    const col = screen.getByRole('navigation', { name: 'Help & contact' });
+    expect(col.querySelector('a[href="/help"]')).toBeTruthy();
+    expect(col.querySelector('a[href="/support"]')).toBeTruthy();
     expect(col.querySelector('a[href="mailto:team@meeticulous.com"]').textContent).toBe('team@meeticulous.com');
     const wa = [...col.querySelectorAll('a')].find((a) => /WhatsApp us/.test(a.textContent));
     expect(wa.getAttribute('href')).toMatch(/^https:\/\/wa\.me\//);
@@ -115,7 +118,7 @@ describe('<Footer>', () => {
 
   test('column headings drop the 44px phone tap height from tablet up', () => {
     renderFooter();
-    const head = screen.getByRole('navigation', { name: 'Product' }).querySelector('button');
+    const head = screen.getByRole('navigation', { name: 'Features' }).querySelector('button');
     expect(head.className).toContain('min-h-[44px]');
     expect(head.className).toContain('sm:min-h-0');
   });
