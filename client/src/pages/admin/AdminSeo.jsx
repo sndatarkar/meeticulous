@@ -274,7 +274,8 @@ function FixesTab() {
     setGenerating(true);
     try {
       const { data } = await adminSeoGenerateFixes();
-      if (data.skipped) toast(data.skipped); else toast.success(`Proposed ${data.proposed} fix(es)`);
+      if (data.skipped) toast(data.skipped); else if (data.proposed) toast.success(`${data.proposed} new ${data.proposed === 1 ? 'proposal' : 'proposals'}`);
+      else toast(data.already ? 'Nothing new. Every fix is already in the list.' : 'Nothing to fix in the latest crawl.');
       await load();
     } catch (e) { toast.error(e.response?.data?.message || 'Failed to generate proposals'); } finally { setGenerating(false); }
   };
