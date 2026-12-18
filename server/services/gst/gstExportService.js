@@ -17,7 +17,7 @@ const crypto = require('crypto');
 const archiver = require('archiver');
 const ExcelJS = require('exceljs');
 const { round2 } = require('../../lib/pricingEngine');
-const { seller } = require('../../config/sellerIdentity');
+const { seller, isCommissionSource } = require('../../config/sellerIdentity');
 const engine = require('./gstEngine');
 const { buildIssues } = require('./gstExceptions');
 const { reconcile } = require('./gstReconcile');
@@ -78,12 +78,12 @@ async function buildFiles({ range, packType, actorEmail }) {
 
   // Customer/vendor GSTIN aggregations.
   const custMap = new Map();
-  for (const r of rows.filter((x) => x.source_type !== 'commission' && x.buyer_gstin)) {
+  for (const r of rows.filter((x) => !isCommissionSource(x.source_type) && x.buyer_gstin)) {
     const g = custMap.get(r.buyer_gstin) || { gstin: r.buyer_gstin, name: r.buyer_name, taxable: 0, gst: 0, count: 0 };
     g.taxable += num(r.taxable_value); g.gst += num(r.cgst) + num(r.sgst) + num(r.igst); g.count += 1; custMap.set(r.buyer_gstin, g);
   }
   const vendMap = new Map();
-  for (const r of rows.filter((x) => x.source_type === 'commission')) {
+  for (const r of rows.filter((x) => isCommissionSource(x.source_type))) {
     const k = r.buyer_gstin || `NO-GSTIN:${r.buyer_name}`;
     const g = vendMap.get(k) || { gstin: r.buyer_gstin || '', name: r.buyer_name, taxable: 0, gst: 0, count: 0 };
     g.taxable += num(r.taxable_value); g.gst += num(r.cgst) + num(r.sgst) + num(r.igst); g.count += 1; vendMap.set(k, g);
