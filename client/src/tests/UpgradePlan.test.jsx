@@ -9,7 +9,7 @@
  */
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { vi, beforeEach } from 'vitest';
-import { MemoryRouter } from 'react-router-dom';
+import { MemoryRouter, Routes, Route, useLocation } from 'react-router-dom';
 
 vi.mock('../services/api', () => ({
   getPublicPlans: vi.fn(),
@@ -24,7 +24,7 @@ vi.mock('../utils/loadRazorpay', () => ({ default: vi.fn(() => Promise.resolve(t
 vi.mock('../components/common/BackButton', () => ({ default: () => <div>Back</div> }));
 
 import { useAuth } from '../context/AuthContext';
-import { createSubscription, getPublicPlans } from '../services/api';
+import { getPublicPlans } from '../services/api';
 import UpgradePlan from '../pages/UpgradePlan';
 import UpgradePlanV2 from '../pages/UpgradePlanV2';
 
@@ -34,6 +34,15 @@ const PLANS = [
   { id: '2', slug: 'creator', name: 'Pro (Partner)', sort_order: 2, annual_price: 1499, monthly_price: 229,    limits: { digital_products: -1 } },
   { id: '3', slug: 'premium', name: 'Pro',           sort_order: 3, annual_price: 3050, monthly_price: 338.13, limits: { digital_products: -1 } },
 ];
+
+// Paying moved to the shared checkout (2026-12-18): these pages only send hosts there.
+const Checkout = () => { const l = useLocation(); return <div data-testid="checkout">{l.pathname + l.search}</div>; };
+const withCheckout = (page) => (
+  <Routes>
+    <Route path="/dashboard/upgrade" element={page} />
+    <Route path="/dashboard/upgrade/checkout" element={<Checkout />} />
+  </Routes>
+);
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -76,19 +85,19 @@ describe('UpgradePlan — tier-aware CTAs', () => {
 });
 
 describe('UpgradePlan — ?plan= preselect from a public Go Pro CTA', () => {
-  test('a free host arriving with ?plan=premium gets the billing step opened and the intent cleared', async () => {
+  test('a free host arriving with ?plan=premium is sent to checkout and the intent cleared', async () => {
     sessionStorage.setItem('mt_plan_intent', 'premium');
     useAuth.mockReturnValue({ user: { plan: 'free' }, updateUser: vi.fn() });
-    render(<MemoryRouter initialEntries={['/dashboard/upgrade?plan=premium']}><UpgradePlan /></MemoryRouter>);
-    await waitFor(() => expect(screen.getByText('Billing details')).toBeTruthy());
+    render(<MemoryRouter initialEntries={['/dashboard/upgrade?plan=premium']}>{withCheckout(<UpgradePlan />)}</MemoryRouter>);
+    expect((await screen.findByTestId('checkout')).textContent).toBe('/dashboard/upgrade/checkout?cadence=annual&src=direct');
     expect(sessionStorage.getItem('mt_plan_intent')).toBeNull();
   });
 
   test('a host already on Pro is not pushed into checkout', async () => {
     useAuth.mockReturnValue({ user: { plan: 'premium' }, updateUser: vi.fn() });
-    render(<MemoryRouter initialEntries={['/dashboard/upgrade?plan=premium']}><UpgradePlan /></MemoryRouter>);
+    render(<MemoryRouter initialEntries={['/dashboard/upgrade?plan=premium']}>{withCheckout(<UpgradePlan />)}</MemoryRouter>);
     await waitFor(() => expect(screen.getAllByText('Current Plan').length).toBeGreaterThan(0));
-    expect(screen.queryByText('Billing details')).toBeNull();
+    expect(screen.queryByTestId('checkout')).toBeNull();
   });
 });
 
@@ -100,7 +109,7 @@ describe('UpgradePlanV2 — the offer a Starter host sees', () => {
   const show = (user, url = '/dashboard/upgrade') => {
     getPublicPlans.mockResolvedValue({ data: LIVE });
     useAuth.mockReturnValue({ user, updateUser: vi.fn() });
-    render(<MemoryRouter initialEntries={[url]}><UpgradePlanV2 /></MemoryRouter>);
+    render(<MemoryRouter initialEntries={[url]}>{withCheckout(<UpgradePlanV2 />)}</MemoryRouter>);
   };
 
   test('quotes the founding price checkout charges, leads with what was clicked, and has no Starter card', async () => {
@@ -111,18 +120,11 @@ describe('UpgradePlanV2 — the offer a Starter host sees', () => {
     expect(screen.queryByText('Free plan')).toBeNull();
   });
 
-  test('the billing step needs only the state, then sends the chosen plan to checkout', async () => {
-    createSubscription.mockRejectedValue(new Error('stop here'));
-    show({ plan: 'free', name: 'Riya' });
-    fireEvent.click(await screen.findByRole('button', { name: /get pro for ₹899/i }));
-    const pay = await screen.findByRole('button', { name: 'Pay ₹899' });
-    expect(pay).toBeDisabled();
-    fireEvent.change(screen.getByRole('combobox', { name: /state/i }), { target: { value: '27' } });
-    expect(pay).toBeEnabled();
-    fireEvent.click(pay);
-    await waitFor(() => expect(createSubscription).toHaveBeenCalledWith(expect.objectContaining({
-      plan: 'premium', cadence: 'annual', billing: expect.objectContaining({ state_code: '27', name: 'Riya' }),
-    })));
+  test('Get Pro opens the checkout with the chosen cadence and the funnel source', async () => {
+    show({ plan: 'free', name: 'Riya' }, '/dashboard/upgrade?src=social');
+    fireEvent.click(await screen.findByRole('button', { name: 'Monthly' }));
+    fireEvent.click(await screen.findByRole('button', { name: /get pro for ₹199/i }));
+    expect((await screen.findByTestId('checkout')).textContent).toBe('/dashboard/upgrade/checkout?cadence=monthly&src=social');
   });
 
   test('gifted and paying hosts keep the billing view', async () => {

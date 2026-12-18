@@ -144,6 +144,8 @@ const GoogleStart     = lazy(() => import('./pages/onboarding/GoogleStart'));
 const PageStep        = lazy(() => import('./pages/onboarding/PageStep'));
 const ServiceStep     = lazy(() => import('./pages/onboarding/ServiceStep'));
 const PlansStep       = lazy(() => import('./pages/onboarding/PlansStep'));
+// The host plan checkout on the shared frame (2026-12-18). Onboarding reaches it through PlansStep.
+const PlanCheckout    = lazy(() => import('./pages/upgrade/PlanCheckout'));
 const CalendarStep    = lazy(() => import('./pages/onboarding/CalendarStep'));
 const LiveStep        = lazy(() => import('./pages/onboarding/LiveStep'));
 
@@ -948,6 +950,7 @@ function App() {
           <Route path="/dashboard/grow/badges/:slug" element={<DashboardWrapper><GrowBadgePageRoute /></DashboardWrapper>} />
           <Route path="/dashboard/grow/karma" element={<DashboardWrapper><GrowKarmaRoute /></DashboardWrapper>} />
           <Route path="/dashboard/upgrade" element={<DashboardWrapper><UpgradeRoute /></DashboardWrapper>} />
+          <Route path="/dashboard/upgrade/checkout" element={<HostRoute><PlanCheckout /></HostRoute>} />
           <Route path="/dashboard/payments/payouts" element={<DashboardWrapper><PayoutsRoute /></DashboardWrapper>} />
           <Route path="/dashboard/referrals" element={<DashboardWrapper><ReferralsRoute /></DashboardWrapper>} />
           <Route path="/dashboard/payments/transactions" element={<DashboardWrapper><TransactionsRoute /></DashboardWrapper>} />

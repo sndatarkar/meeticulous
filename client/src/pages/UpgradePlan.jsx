@@ -1,17 +1,14 @@
-import { useState, useEffect, useCallback, useMemo } from "react";
-import { Link, useSearchParams } from "react-router-dom";
-import { Wallet, MessageCircle, BellRing, Users, Sparkles, Building2, ArrowRight, ChevronDown } from "lucide-react";
+import { useState, useEffect, useMemo } from "react";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { Wallet, MessageCircle, BellRing, Users, Sparkles, Building2, ArrowRight } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
-import { getPublicPlans, createSubscription, syncSubscription, cancelSubscription } from "../services/api";
+import { getPublicPlans, cancelSubscription } from "../services/api";
 import toast from "react-hot-toast";
 import BackButton from "../components/common/BackButton";
-import { PageHeader, Card, Button, buttonClasses, cn, Sheet, ConfirmSheet, Input, FormField, FieldStyle } from "../components/dashboard/ui";
-import KeptSheet from "../components/dashboard/ui/KeptSheet";
+import { PageHeader, Card, Button, buttonClasses, cn, Sheet, ConfirmSheet } from "../components/dashboard/ui";
 import { PageHeading as PageHeadingV2, SubNav } from "../components/dashboard/ui/v2";
 import { SETTINGS_NAV } from "./dashboardNav";
 import { planLabel, normalizePlan, GIFTED_PRO_LABEL } from "../utils/themeUtils";
-import loadRazorpay from "../utils/loadRazorpay";
-import { INDIAN_STATES } from "../lib/indianStates";
 import { analytics, EVENTS } from "../services/analytics";
 import FoundingNote from "../components/pricing/FoundingNote";
 import useFoundingSpots from "../hooks/useFoundingSpots";
@@ -20,7 +17,6 @@ import { chargeFor } from "./upgrade/offerModel";
 import GiftedProCard from "../components/dashboard/GiftedProCard";
 import PlanComparison from "../components/pricing/PlanComparison";
 import { commissionLines } from "../data/plans";
-import { DEFAULT_THEME_COLOR } from '../utils/themeUtils';
 import { validPlan, clearPlanIntent } from '../utils/planIntent';
 import { toastError } from '../utils/toastError';
 
@@ -62,35 +58,30 @@ const Check = () => (
 );
 
 // `offer`: the Starter view (UpgradePlanV2) — the Pro offer replaces the plan cards;
-// checkout, the billing step and the toasts below are shared.
+// both send hosts to the shared checkout (/dashboard/upgrade/checkout) to pay.
 const UpgradePlan = ({ embedded = false, offer = false } = {}) => {
   const { user, updateUser } = useAuth();
+  const navigate = useNavigate();
   // Which prompt sent the host here (?src=taste_ending, commission, …) — the
   // conversion funnel's trigger key (docs/host-lifecycle-nurture.md).
   const [params] = useSearchParams();
   const trigger = params.get("src") || "direct";
-  // ?plan=premium from a public "Go Pro" CTA: preselect that plan (open its
-  // billing step). Selection only — the price still comes from the server.
+  // ?plan=premium from a public "Go Pro" CTA: open the checkout for that plan.
+  // Selection only — the price still comes from the server.
   const wantedPlan = validPlan(params.get("plan"));
+  // Buying or switching cadence happens on the shared checkout (PlanCheckout, founder
+  // 2026-12-18): full screen, billing details, Razorpay, confirming and the receipt.
+  const goCheckout = (c, opts) => navigate(`/dashboard/upgrade/checkout?cadence=${c}&src=${encodeURIComponent(trigger)}`, opts);
   const [plans, setPlans] = useState([]);
   const [loading, setLoading] = useState(true);
   const [cadence, setCadence] = useState("annual"); // 'monthly' | 'annual'
   const founding = useFoundingSpots();               // undefined = loading, null = closed
-  const [paying, setPaying] = useState(null);        // plan slug
   const [cancelling, setCancelling] = useState(false);
   const [confirmCancel, setConfirmCancel] = useState(false);
   const [showDetails, setShowDetails] = useState(false); // subscription details drawer
-  const [pendingPlan, setPendingPlan] = useState(null); // plan awaiting billing details
   // Gifted Pro host about to pay: confirm "charge now, gift ends" first (founder rule).
   const [confirmKeep, setConfirmKeep] = useState(null); // plan
-  const [billing, setBilling] = useState({
-    name: user?.billing_details?.name || user?.name || "",
-    address: user?.billing_details?.address || "",
-    state: user?.billing_details?.state || "",
-    state_code: user?.billing_details?.state_code || "",
-    gstin: user?.billing_details?.gstin || "",
-    pan: user?.billing_details?.pan || "",
-  });
+
 
   // Alias resolution lives in themeUtils — see the note in Products.jsx.
   const currentPlan = normalizePlan(user?.plan);
@@ -127,7 +118,7 @@ const UpgradePlan = ({ embedded = false, offer = false } = {}) => {
   useEffect(() => {
     if (loading || !wantedPlan || gift) return;
     const plan = plans.find((p) => p.slug === wantedPlan);
-    if (plan && isPaid(plan) && plan.slug !== currentPlan) setPendingPlan(plan);
+    if (plan && isPaid(plan) && plan.slug !== currentPlan) goCheckout(cadence, { replace: true });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [loading]);
 
@@ -135,60 +126,11 @@ const UpgradePlan = ({ embedded = false, offer = false } = {}) => {
     if (!loading && !onPaidPlan) analytics.track(EVENTS.UPGRADE_PROMPT_VIEWED, { trigger });
   }, [loading, onPaidPlan, trigger]);
 
-  const handleUpgrade = useCallback(async (plan) => {
-    const price = priceFor(plan, cadence);
-    if (!(price > 0)) {
-      toast.error(`No ${cadence} price for this plan.`);
-      return;
-    }
-    const loaded = await loadRazorpay();
-    if (!loaded) return toast.error("Payment gateway failed to load");
 
-    analytics.track(EVENTS.UPGRADE_STARTED, { trigger, cadence, plan: plan.slug });
-    setPaying(plan.slug);
-    try {
-      const { data: sub } = await createSubscription({ plan: plan.slug, cadence, billing });
-      if (sub.free_days > 0) {
-        toast.success(`${sub.free_days} free day${sub.free_days === 1 ? "" : "s"} credited from your current plan${sub.forfeited > 0 ? ` (${inr(sub.forfeited)} excess forfeited)` : ""}.`, { duration: 6000 });
-      }
-      const options = {
-        key: sub.key,
-        subscription_id: sub.subscription_id,
-        name: "Meeticulous",
-        description: `${planLabel(plan.slug, plan.name)} — ${cadence} (auto-renews)`,
-        handler: async () => {
-          try {
-            const { data } = await syncSubscription();
-            if (data?.profile) {
-              updateUser({
-                plan: data.profile.plan,
-                plan_expires_at: data.profile.plan_expires_at,
-                billing_cadence: data.profile.billing_cadence,
-                subscription_status: data.profile.subscription_status,
-              });
-            }
-            analytics.track(EVENTS.UPGRADE_COMPLETED, { trigger, cadence, plan: plan.slug });
-            toast.success(`🎉 ${planLabel(plan.slug, plan.name)} active — renews ${cadence}.`);
-          } catch {
-            toast.success("Mandate set up. Activation may take a moment — refresh shortly.");
-          }
-        },
-        prefill: { name: user?.name, email: user?.email, ...(user?.phone && { contact: user.phone }) },
-        theme: { color: DEFAULT_THEME_COLOR },
-      };
-      new window.Razorpay(options).open();
-    } catch (err) {
-      toastError(err, "Failed to start subscription");
-    } finally {
-      setPaying(null);
-    }
-  }, [cadence, user, updateUser, billing, trigger]);
-
-  const closeBilling = useCallback(() => setPendingPlan(null), []);
   const offerPlan = plans.find((p) => p.slug === recommendedSlug) || null;
   const startOffer = (placement) => {
     analytics.track(EVENTS.UPGRADE_CTA_CLICKED, { trigger, cadence, placement });
-    setPendingPlan(offerPlan);
+    goCheckout(cadence);
   };
 
   const doCancel = async () => {
@@ -217,7 +159,7 @@ const UpgradePlan = ({ embedded = false, offer = false } = {}) => {
     <div className={embedded ? '' : 'mx-auto max-w-6xl'}>
       {offer ? (
         <UpgradeOffer plan={offerPlan} loading={loading || founding === undefined} founding={founding}
-          cadence={cadence} onCadence={setCadence} src={trigger} busy={!!paying} onUpgrade={startOffer} />
+          cadence={cadence} onCadence={setCadence} src={trigger} busy={false} onUpgrade={startOffer} />
       ) : (
       <>
       {!embedded && <BackButton />}
@@ -407,9 +349,8 @@ const UpgradePlan = ({ embedded = false, offer = false } = {}) => {
                 ) : !paid ? (
                   <div className={cn("py-2.5 text-center text-sm", embedded ? "rounded-[12px] bg-cream text-neutral-500" : "rounded-xl border border-neutral-200 text-neutral-400")}>{embedded ? "Free plan" : "Default plan"}</div>
                 ) : (
-                  <Button full onClick={() => (gift ? setConfirmKeep(plan) : setPendingPlan(plan))} disabled={paying === plan.slug || !cadenceAvailable}>
-                    {paying === plan.slug ? "Opening payment…"
-                      : !cadenceAvailable ? "Annual billing only"
+                  <Button full onClick={() => (gift ? setConfirmKeep(plan) : goCheckout(cadence))} disabled={!cadenceAvailable}>
+                    {!cadenceAvailable ? "Annual billing only"
                       : gift && isCurrentTier ? "Keep Pro after your gift"
                       : isCurrentTier ? `Switch to ${cadence}`
                       : (plan.sort_order ?? 0) < myOrder ? `Downgrade to ${planLabel(plan.slug, plan.name)}`
@@ -461,80 +402,6 @@ const UpgradePlan = ({ embedded = false, offer = false } = {}) => {
       </>
       )}
 
-      <KeptSheet
-        open={!!pendingPlan}
-        onClose={closeBilling}
-        title="Billing details"
-        sub="For your GST invoice."
-        footer={
-          <Button
-            full
-            size="lg"
-            disabled={!billing.state_code}
-            onClick={() => {
-              const plan = pendingPlan;
-              setPendingPlan(null);
-              handleUpgrade(plan);
-            }}
-          >
-            {offer && pendingPlan ? `Pay ${inr(chargeFor(pendingPlan, cadence, !!founding))}` : "Continue to payment"}
-          </Button>
-        }
-      >
-        <FieldStyle.Provider value="filled">
-          {offer && pendingPlan && (
-            <p className="mb-4 flex items-baseline justify-between gap-3 rounded-md bg-cream px-4 py-3 text-[14px] text-ink">
-              <span>Pro, billed {cadence === "annual" ? "yearly" : "monthly"}</span>
-              <span className="font-semibold">{inr(chargeFor(pendingPlan, cadence, !!founding))} incl. GST</span>
-            </p>
-          )}
-          <FormField label="Name on invoice" htmlFor="bill-name">
-            <Input id="bill-name" autoComplete="name" value={billing.name} onChange={(e) => setBilling((b) => ({ ...b, name: e.target.value }))} />
-          </FormField>
-          <FormField label="State" htmlFor="bill-state" required hint="Decides which GST applies.">
-            {/* Native on purpose: 36 states in a bottom sheet. The branded list opened clipped
-                under the Pay button; phones get their own picker, desktop gets type-to-find. */}
-            <span className="relative block">
-              <select
-                id="bill-state"
-                autoComplete="address-level1"
-                value={billing.state_code}
-                onChange={(e) => {
-                  const code = e.target.value;
-                  const name = INDIAN_STATES.find((s) => s.code === code)?.name || "";
-                  setBilling((b) => ({ ...b, state_code: code, state: name }));
-                }}
-                className="block h-11 w-full cursor-pointer appearance-none rounded-sm border-0 bg-cream py-0 pl-3.5 pr-10 text-[14.5px] text-ink focus:bg-white focus:outline-none focus:ring-[3px] focus:ring-rose"
-              >
-                <option value="">Select your state…</option>
-                {INDIAN_STATES.map((s) => (
-                  <option key={s.code} value={s.code}>{s.name}</option>
-                ))}
-              </select>
-              <ChevronDown className="pointer-events-none absolute right-3 top-3 h-5 w-5 text-muted" strokeWidth={2} aria-hidden="true" />
-            </span>
-          </FormField>
-          {/* Optional on purpose: checkout only needs the state. Open when already filled. */}
-          <details open={!!(user?.billing_details?.address || user?.billing_details?.gstin || user?.billing_details?.pan)}>
-            <summary className="flex min-h-[44px] cursor-pointer items-center rounded-sm text-[14px] font-semibold text-maroon focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-rose">
-              Add address, GSTIN or PAN (optional)
-            </summary>
-            <div className="pt-2">
-              <FormField label="Billing address" htmlFor="bill-address">
-                <Input id="bill-address" autoComplete="street-address" value={billing.address} onChange={(e) => setBilling((b) => ({ ...b, address: e.target.value }))} />
-              </FormField>
-              <div className="grid grid-cols-2 gap-3">
-                <FormField label="GSTIN" htmlFor="bill-gstin">
-                  <Input id="bill-gstin" autoCapitalize="characters" value={billing.gstin} onChange={(e) => setBilling((b) => ({ ...b, gstin: e.target.value.toUpperCase() }))} />
-                </FormField>
-                <FormField label="PAN" htmlFor="bill-pan">
-                  <Input id="bill-pan" autoCapitalize="characters" value={billing.pan} onChange={(e) => setBilling((b) => ({ ...b, pan: e.target.value.toUpperCase() }))} />
-                </FormField>
-              </div>
-            </div>
-          </details>
-        </FieldStyle.Provider>
-      </KeptSheet>
 
       {/* Subscription details drawer — consolidates status, renewal price, billing
           period switch and upgrade path (the retention + upsell surface). All data
@@ -587,7 +454,7 @@ const UpgradePlan = ({ embedded = false, offer = false } = {}) => {
                   <dd className="flex items-center gap-2">
                     <span className="font-medium text-neutral-800">{renewCadence === "monthly" ? "Monthly" : "12 months"}</span>
                     {canSwitch && (
-                      <Button variant="secondary" size="sm" onClick={() => { setCadence(otherCadence); setShowDetails(false); setPendingPlan(myPlan); }}>
+                      <Button variant="secondary" size="sm" onClick={() => { setShowDetails(false); goCheckout(otherCadence); }}>
                         Change
                       </Button>
                     )}
@@ -612,7 +479,7 @@ const UpgradePlan = ({ embedded = false, offer = false } = {}) => {
         message={confirmKeep ? `Your gifted Pro ends today and you'll be charged ${inr(chargeFor(confirmKeep, cadence, !!founding))} (${cadence}, incl. GST) now. Pro carries on with no gap.` : ""}
         confirmLabel="Continue"
         cancelLabel="Keep my gift for now"
-        onConfirm={() => { const plan = confirmKeep; setConfirmKeep(null); setPendingPlan(plan); }}
+        onConfirm={() => { setConfirmKeep(null); goCheckout(cadence); }}
         onClose={() => setConfirmKeep(null)}
       />
 

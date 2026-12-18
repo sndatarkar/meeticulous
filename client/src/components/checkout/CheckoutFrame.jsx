@@ -100,10 +100,17 @@ export default function CheckoutFrame({
             {back?.to && <Link to={back.to} className="ck-back" aria-label={back.label || 'Back'}>{backBody}</Link>}
             {back?.onClick && <button type="button" onClick={back.onClick} className="ck-back" aria-label={back.label || 'Back'}>{backBody}</button>}
           </div>
-          <div className="ck-host">
-            <HostAvatar src={host?.profile_image} name={host?.name} themeColor={host?.theme_color} size={36} eager decorative />
-            <p><span>{byline}</span> <b>{host?.name}</b></p>
-          </div>
+          {/* Meeticulous is the seller (the host's own plan): its wordmark, no host. */}
+          {host?.meeticulous ? (
+            <div className="ck-host ck-host--mt">
+              <img src="/brand/ds/01-logo/wordmark/mt-wordmark-full-color.svg" alt="Meeticulous" />
+            </div>
+          ) : (
+            <div className="ck-host">
+              <HostAvatar src={host?.profile_image} name={host?.name} themeColor={host?.theme_color} size={36} eager decorative />
+              <p><span>{byline}</span> <b>{host?.name}</b></p>
+            </div>
+          )}
           {wide || embedded ? (
             <p className="ck-safe"><Lock size={16} strokeWidth={2} aria-hidden="true" />Secure checkout</p>
           ) : (
