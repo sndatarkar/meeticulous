@@ -240,9 +240,9 @@ export default function PlanCheckout({ mode = 'dashboard' }) {
         <div className="ck-opts" role="radiogroup" aria-label="Plan">
           {opts.map((o) => (
             <button key={o.id} type="button" role="radio" aria-checked={choice === o.id} className="ck-opt" onClick={() => setChoice(o.id)}>
-              <span className="ck-opt__dot" aria-hidden="true" />
-              <span className="ck-opt__text"><b>{o.name}{o.tag && <em>{o.tag}</em>}</b><span>{o.sub}</span></span>
+              <span className="ck-opt__head"><b>{o.name}</b>{o.tag && <em>{o.tag}</em>}</span>
               <span className="ck-opt__price"><b>{o.price}</b>{o.per && <span>{o.per}</span>}</span>
+              <span className="ck-opt__sub">{o.sub}</span>
             </button>
           ))}
         </div>
