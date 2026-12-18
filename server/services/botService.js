@@ -343,11 +343,16 @@ const PRICING = {
 // Commission/percent/"cut" (and common typos: "charg", "commision") are pricing too —
 // "do u charg commision from sellers" fell through to the model, which said Starter is 0%.
 const PRICING_INTENT = /\bpric\w*|\bcosts?\b|\bcharg\w*|\bfees?\b|\bhow much\b|\bper (?:month|year)\b|\bmonthly\b|\byearly\b|\bannual\b|\bsubscription\b|\bupgrade\b|\brupees?\b|\brs\b|\bcomm?iss?ions?\b|\bpercent\w*|\bcut\b/;
+const ITEM_RE = /\b(?:courses?|products?|services?|memberships?)\b/;
+const ITEM_HOWTO_RE = /\b(?:change|changing|edit|update|badal\w*|free of charge)\b/;
 const pricingReply = (question) => {
   const nq = normalize(question);
   if (!nq) return null;
   const raw = String(question || '').toLowerCase();
   if (!PRICING_INTENT.test(nq) && !raw.includes('₹') && !raw.includes('%')) return null;
+  // Changing an item's price, or making an item free, is a how-to the help docs answer
+  // (in the guest's language): "Can I change my course price?" is not a plans question.
+  if (ITEM_RE.test(nq) && ITEM_HOWTO_RE.test(nq)) return null;
   // Legacy tier names still arrive from older blog posts and comparison pages,
   // so they route to the plan that replaced them rather than falling through.
   // NOT bare "host": every host asking about Starter says "host", and that word used to
