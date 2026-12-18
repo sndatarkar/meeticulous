@@ -15,6 +15,7 @@ const planService = require('../services/planService');
 const { validateCategorySelection } = require('../lib/categoryRules');
 const { resolveAndValidateCategory, clearHostServiceCategories } = require('../lib/serviceCategory');
 const { canActivateMore, canAddFreeService } = require('../middleware/planMiddleware');
+const { resolveCancellationPolicy } = require('../lib/cancellationPolicy');
 const { isBackgroundKey } = require('../config/backgroundKeys');
 const cleanBackgroundKey = (v) => (isBackgroundKey(v) ? v : null);
 
@@ -922,8 +923,10 @@ const getServiceBySlug = async (req, res) => {
       .single();
 
     if (!host) return res.status(404).json({ message: "Host not found" });
-    // Read only to decide the "Powered by" badge; never sent to the client.
+    // Read only to decide the "Powered by" badge and the cancellation policy below;
+    // never sent to the client.
     host.show_branding = planService.showsBranding(host);
+    const hostIsPro = !planService.isFreeSlug(planService.resolveVendorPlan(host));
     delete host.plan_expires_at;
 
     const { data: service } = await supabaseAdmin
@@ -935,6 +938,12 @@ const getServiceBySlug = async (req, res) => {
       .single();
 
     if (!service) return res.status(404).json({ message: "Service not found" });
+
+    // Audit B / F15: checkout shows the policy the booking will snapshot (same
+    // resolver as createBooking), not the stored row — while the flag is OFF, or
+    // for a host no longer on Pro, that is the default tiers.
+    const cancelFlagOn = await require("../services/featureFlags").isFeatureEnabled("pro_cancellation_policy");
+    service.cancellation_policy = resolveCancellationPolicy({ service, isPro: hostIsPro, flagOn: cancelFlagOn });
 
     const { data: availability } = await supabaseAdmin
       .from("availability")
