@@ -12,6 +12,7 @@ import { Panel, cn, fmtDay, fmtTime } from '../../components/dashboard/ui/v2';
 import { byMonth, payoutState } from './moneyModel';
 import { MoneyEmpty, PaymentDetail, PaymentRow, ring, tappable } from './MoneyV2';
 import { Sheet } from './Sheet';
+import { fetchAllPages } from '../../utils/fetchAllPages';
 
 const PAGE_SIZE = 20;
 const EXPORT_LIMIT = 500;
@@ -110,8 +111,7 @@ export default function TransactionsTab({ verified }) {
   const exportCsv = async () => {
     setExporting(true);
     try {
-      const { data } = await getTransactions(params({ page: 1, limit: EXPORT_LIMIT }));
-      const list = data?.data || [];
+      const list = await fetchAllPages((page, limit) => getTransactions(params({ page, limit })).then(({ data }) => data?.data || []), EXPORT_LIMIT);
       if (!list.length) { toast.error('No transactions to export.'); return; }
       const url = URL.createObjectURL(new Blob([toCsv(list, { verified })], { type: 'text/csv;charset=utf-8;' }));
       const a = document.createElement('a');

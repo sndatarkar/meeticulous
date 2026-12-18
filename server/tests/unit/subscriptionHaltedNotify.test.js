@@ -25,6 +25,8 @@ jest.mock('../../config/supabase', () => ({
 jest.mock('../../services/planService', () => ({ normalizeSlug: (s) => s, getPlan: jest.fn() }));
 jest.mock('../../services/platformConfig', () => ({ getConfig: jest.fn(() => Promise.resolve({})) }));
 jest.mock('../../services/notificationEngine', () => ({ send: jest.fn(() => Promise.resolve()) }));
+// markHalted re-checks the live status (a stale halt must not end paid access).
+jest.mock('../../services/razorpaySubscriptions', () => ({ fetchSubscription: jest.fn(() => Promise.resolve({ status: 'halted' })) }));
 jest.mock('../../utils/posthog', () => ({ capture: jest.fn(), resolveGuestId: jest.fn() }));
 
 const { send: notifySend } = require('../../services/notificationEngine');

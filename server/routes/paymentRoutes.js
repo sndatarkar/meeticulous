@@ -2,7 +2,6 @@ const express = require('express');
 const router = express.Router();
 const {
   createOrder, verifyPayment,
-  subscribePlan, verifySubscription,
   createVendorSubscription, syncVendorSubscription, cancelVendorSubscription,
   createProductOrder, verifyProductPayment,
   createRescheduleFeeOrder,
@@ -26,11 +25,6 @@ router.post('/webhook', handleWebhook);
 // unaffected (optionalProtect never rejects).
 router.post('/create-order', paymentLimiter, optionalProtect, requireFeature('razorpay_payment'), createOrder);
 router.post('/verify', paymentLimiter, verifyPayment);
-
-// Plan subscriptions (vendor must be logged in)
-// Legacy one-time order flow (retained as a fallback for vendors who decline a mandate)
-router.post('/subscribe', paymentLimiter, protect, requireFeature('plan_upgrade'), subscribePlan);
-router.post('/verify-subscription', paymentLimiter, protect, verifySubscription);
 
 // Auto-renewing subscriptions (Razorpay Subscriptions API)
 router.post('/subscription/create', paymentLimiter, protect, requireFeature('plan_upgrade'), createVendorSubscription);
