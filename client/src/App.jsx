@@ -261,6 +261,7 @@ const EmbedList     = lazy(() => import('./pages/embed/EmbedBooking').then((m) =
 const EmbedService  = lazy(() => import('./pages/embed/EmbedBooking').then((m) => ({ default: m.EmbedService })));
 const ServiceDetail   = lazy(() => import('./pages/ServiceDetail'));
 const ProductPurchase = lazy(() => import('./pages/ProductPurchase'));
+const ProductCheckout = lazy(() => import('./pages/ProductCheckout'));
 
 // Admin — Dashboard
 const SuperDashboard = lazy(() => import('./pages/admin/SuperDashboard'));
@@ -692,7 +693,7 @@ function App() {
   // Guest booking page (/:profileSlug/booking/:serviceSlug) is a focused checkout: the
   // host's own bar (CheckoutFrame), no global navbar or footer. Terms and refund links
   // live in its refund policy sheet.
-  const isBookingPage = /^\/[^/]+\/booking\/[^/]+\/?$/.test(location.pathname);
+  const isBookingPage = /^\/[^/]+\/(?:booking\/[^/]+|products\/[^/]+\/checkout)\/?$/.test(location.pathname);
 
   const hideNavbar =
     chromeHidden ||
@@ -1210,7 +1211,9 @@ function App() {
               (slug → id → legacy slug) and replaces the URL with the canonical
               slug URL in ONE hop; the edge 301s real requests the same way. */}
           <Route path="/:profileSlug/products/:productSlug" element={<ProductPurchase />} />
-          <Route path="/:profileSlug/products/:productSlug/checkout" element={<ProductPurchase key="product-checkout" checkoutPage />} />
+          <Route path="/:profileSlug/products/:productSlug/checkout" element={<ProductCheckout />} />
+          {/* DESIGN BRANCH ONLY: the old checkout, for now-vs-proposed screenshots. Remove before the PR. */}
+          <Route path="/:profileSlug/products/:productSlug/checkout-old" element={<ProductPurchase key="product-checkout" checkoutPage />} />
           <Route path="/:username/courses/:slug" element={<CoursePage />} />
           <Route path="/:username/courses/:slug/checkout" element={<CourseCheckout />} />
           <Route path="/:username/courses/:slug/enrolled" element={<CourseEnrolled />} />
