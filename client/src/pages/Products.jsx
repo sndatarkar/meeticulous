@@ -16,6 +16,7 @@ import {
   KeptError, KeptSkeleton, primaryBtn,
 } from "./catalog/KeptKit";
 import toast from "react-hot-toast";
+import { toastError } from "../utils/toastError";
 import {
   PageHeader, Card, Button, StatusBadge, EmptyState, ErrorState, ConfirmSheet, Fab,
 } from "../components/dashboard/ui";
@@ -76,8 +77,10 @@ const Products = () => {
       toast.success("Product deleted");
       setConfirmDelete(null);
       fetchProducts();
-    } catch {
-      toast.error("Failed to delete");
+    } catch (err) {
+      // 409 when it has sold: the server says to hide it instead.
+      toastError(err, "Could not delete");
+      setConfirmDelete(null);
     }
   };
 

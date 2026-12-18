@@ -171,7 +171,7 @@ export default function CourseEditor() {
 
   const doDelete = async () => {
     try { await deleteCourse(id); draft.clear(); toast.success('Course deleted'); navigate('/dashboard/courses'); }
-    catch { toast.error('Failed to delete'); }
+    catch (err) { toastError(err, 'Could not delete'); setConfirmDelete(false); } // 409 = sold, hide instead
   };
 
   const page = (body) => (
