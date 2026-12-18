@@ -81,7 +81,7 @@ Direction: **Loop & Slot**. A rounded calendar slot is the layout module, the ee
 - A form field is one box: the framed `.mt-input` carries the border/background; its inner `input`/`textarea`/`select` is bare (no border, fill, shadow or radius of its own). Never give a nested control its own chrome — it draws a second grey box inside the field. Guarded in `components.css`.
 
 ## Signature elements
-- **ee thread** (`assets/02-ee/`): ONE per layout, bleeding off an edge, behind content. Never under body text, never rotated, never two at once. One exception: the dashboard InsightBand runs its thread on a diagonal (founder call 2026-11-25). Second exception: every Explore host card has its own thread, running behind its button in `--mt-pink` and redrawn in 600ms on hover (founder design 2026-12-17). Third: the Explore page switcher is one thread of ten loops, the current page's loop in its own colour (founder call 2026-12-17).
+- **ee thread** (`assets/02-ee/`): ONE per layout, bleeding off an edge, behind content. Never under body text, never rotated, never two at once. One exception: the dashboard InsightBand runs its thread on a diagonal (founder call 2026-11-25). Second exception: every Explore host card has its own thread, running behind its button in `--mt-pink` and redrawn in 600ms on hover (founder design 2026-12-17). Third: the Explore page switcher is one thread of ten loops, the current page's loop in its own colour (founder call 2026-12-17). Fourth: the Explore start page has one line across the first screen that draws what the headline says (founder call 2026-12-17). One line that never lifts, the weight of the headline's ee, beside or under the search box and never behind words. New drawings: `client/src/components/explore/threadScenes.js`.
 - **ee clip** (About gallery only, founder call 2026-12-08): the official ee (`assets/02-ee/mt-ee-rose.svg`), turned 90°, is the clip that holds each print on the polaroid line, hung on a maroon string at the clip's own weight (5px). The ONE sanctioned rotation of the ee mark: never turned anywhere else, never redrawn or recoloured. Guarded by `client/src/tests/brandDebt.test.js`.
 - **Pink dot** = booked/live. It is data, not decoration.
 - **Slot cell** states: empty (outline) · open (soft rose: `--status-open` pink-100 fill, `--status-open-line` pink-300 edge, maroon label; hover blush + rose edge) · booked (maroon + pink dot) · busy (hatched) · selected (rose ring). Open slots moved from marigold to rose/blush on 2026-12-10 (founder call).
@@ -96,9 +96,10 @@ Direction: **Loop & Slot**. A rounded calendar slot is the layout module, the ee
   badge (white `mt-ee-mark-white`). Also the motif source. Founder decision 2026-12-09.
   Rasters live in `assets/06-favicon/ee/` (rendered from the official SVGs, never redrawn).
 - Clear space = ¼ of mark width. Minimum 16px on screen. Never stretch, rotate, recolour, add effects, or move the dot.
-- **One exception, Explore only** (founder call 2026-12-16): on `/explore` the ee of “Meeticulous” in the headline is redrawn in
-  eight accent colours (`--ee-trace-*`), and the top-bar ee does the same on hover or focus. At rest, and with
-  reduced motion, both show the official colours. Nowhere else.
+- **One exception, Explore only** (founder call 2026-12-16): on `/explore` the ee of “Meeticulous” in the headline and the
+  line under it share one accent colour per scene (`--ee-trace-*`), and the search box's edge takes a little of it. The
+  words around the ee are ink and the page stays white (founder, 2026-12-17). The top-bar ee runs through the accents on
+  hover or focus and is maroon at rest. With reduced motion the headline's ee and the line are rose. Nowhere else.
 
 ## Icons
 - Lucide (`lucide-static@0.460.0`), 2px round stroke, sizes 16/20/24/32, `currentColor`. No filled sets, no emoji.
