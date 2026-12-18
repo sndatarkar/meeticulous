@@ -35,3 +35,10 @@ test('an active tier by a non-super admin is fine', () => {
 test('an inactive FREE row (e.g. starter_legacy) is not treated as a hidden paid tier', () => {
   expect(checkPlanAssignment({ admin: OPS, plan: { slug: 'starter_legacy', name: 'Starter (legacy)', active: false }, profile: {} })).toEqual({ ok: true });
 });
+
+// Review fix: a renewal in retry ('pending') or a switch waiting for its first
+// charge ('authenticated') is still a live mandate that will re-grant Pro.
+test.each(['pending', 'authenticated'])('Starter over a %s mandate is refused too', (status) => {
+  const r = checkPlanAssignment({ admin: SUPER, plan: STARTER, profile: { subscription_status: status, razorpay_subscription_id: 'sub_1' } });
+  expect(r).toMatchObject({ ok: false, status: 409 });
+});
