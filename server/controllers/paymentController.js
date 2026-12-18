@@ -860,7 +860,8 @@ const syncVendorSubscription = async (req, res) => {
     const { data: updated } = await supabaseAdmin.from("profiles")
       .select("id, plan, plan_expires_at, billing_cadence, subscription_status, current_period_end")
       .eq("id", req.user.id).single();
-    res.json({ status: rzpSub.status, profile: updated });
+    // Same rule as serializeProfile: `plan` effective, `billing_plan` raw (audit F6).
+    res.json({ status: rzpSub.status, profile: updated && { ...updated, plan: planService.resolveVendorPlan(updated), billing_plan: updated.plan || 'free' } });
   } catch (error) {
     safeError(res, error);
   }
