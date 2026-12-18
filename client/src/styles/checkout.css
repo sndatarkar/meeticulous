@@ -34,17 +34,16 @@
 .ck-bar i { display: block; height: 100%; background: var(--ck); transform-origin: left; transition: transform var(--dur-slow) var(--ease-out); }
 
 /* ── Columns ── */
-.ck-cols { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 24px; max-width: 1120px; margin: 0 auto; padding: 24px; align-items: start; }
+/* Both sides are as tall as the taller of them, never stretched to fill the screen. */
+.ck-cols { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 24px; max-width: 1120px; margin: 0 auto; padding: 24px; align-items: stretch; }
 .ck-card { min-width: 0; padding: 24px; border-radius: 24px; background: var(--bg-surface); }
-/* Cards end above the floating "Powered by" pill (36px + 16px from the bottom). */
-.ck-step { display: flex; flex-direction: column; min-height: clamp(508px, calc(100dvh - 140px), 620px); }
+.ck-step { display: flex; flex-direction: column; }
 .ck-step > * { animation: ck-in var(--dur-base) var(--ease-out) backwards; }
 @keyframes ck-in { from { opacity: 0; transform: translateY(6px); } }
 .ck-step > h2 { font-size: 26px; }
 .ck-sub { color: var(--fg-2); font-size: 14px; }
 .ck-step > .ck-sub { margin-top: 6px; }
-.ck-sum { position: sticky; top: 87px; display: flex; flex-direction: column; min-height: clamp(508px, calc(100dvh - 140px), 620px); }
-.ck--embed .ck-sum { position: static; }
+.ck-sum { display: flex; flex-direction: column; }
 .ck-sum__foot { margin-top: auto; padding-top: 16px; }
 
 /* ── Buttons and links ── */
@@ -70,15 +69,17 @@
 .ck-row > div { display: flex; }
 .ck-cal { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; text-align: center; }
 .ck-cal small { padding: 4px 0; color: var(--fg-3); font-size: 12px; }
-.ck-day { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 50px; border-radius: 14px; font-weight: 500; line-height: 1.1; transition: background var(--dur-fast) var(--ease-out), transform var(--dur-fast) var(--ease-out); }
+/* Square days. */
+.ck-day { display: flex; flex-direction: column; align-items: center; justify-content: center; aspect-ratio: 1; border-radius: 14px; font-weight: 500; line-height: 1.1; transition: background var(--dur-fast) var(--ease-out), transform var(--dur-fast) var(--ease-out); }
 .ck-day em { color: var(--ck-ink); font-size: 11px; font-style: normal; font-weight: 600; }
 .ck-day[disabled] { color: var(--fg-disabled); font-weight: 400; cursor: default; }
 .ck-day[disabled] em { color: inherit; }
-.ck-times { min-height: 0; max-height: max(260px, calc(100dvh - 330px)); margin: 0 -8px; padding: 2px 8px; overflow-y: auto; }
-.ck--embed .ck-times { max-height: none; }
+/* The times column takes the calendar's height and scrolls inside it, so a long day never makes the card taller. */
+.ck-timecol { display: flex; flex-direction: column; height: 0; min-height: 100%; }
+.ck-times { flex: 1; min-height: 0; margin: 0 -8px; padding: 2px 8px; overflow-y: auto; }
 .ck-part { margin: 14px 0 8px !important; color: var(--fg-2); font-size: 13px; font-weight: 500; }
 .ck-part:first-child { margin-top: 0 !important; }
-.ck-slots { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.ck-slots { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .ck-slot { height: 48px; border-radius: 14px; background: var(--ck-tint); color: var(--ck-ink); font-size: 14px; font-variant-numeric: tabular-nums; font-weight: 600; white-space: nowrap; transition: background var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out), transform var(--dur-fast) var(--ease-out); }
 .ck-slot:active, .ck-day:not([disabled]):active, .ck-chip:active { transform: scale(0.97); }
 .ck-slot--wait { background: var(--bg-sunken); animation: pulse 1.4s ease-in-out infinite; }
@@ -97,7 +98,9 @@
 .ck-field { position: relative; min-width: 0; }
 .ck-field > label { display: block; color: var(--fg-2); font-size: 13px; font-weight: 500; }
 .ck-line { display: flex; align-items: center; gap: 8px; min-height: 46px; padding: 0 2px; box-shadow: inset 0 -1.5px 0 var(--border-2); transition: box-shadow var(--dur-fast) var(--ease-out); }
+.ck-field--ok .ck-line { box-shadow: inset 0 -1.5px 0 var(--success); }
 .ck-line:focus-within { box-shadow: inset 0 -2.5px 0 var(--ck); }
+.ck-field:focus-within > label { color: var(--ck-ink); }
 .ck-field--bad .ck-line { box-shadow: inset 0 -2.5px 0 var(--danger); }
 /* Beats the app-wide input border, fill and focus ring (unlayered in index.css). */
 .ck .ck-line :is(input, select, textarea), .ck-sheet .ck-line input { flex: 1; width: 100%; min-width: 0; min-height: 44px; padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; color: var(--fg-1); font-family: var(--font-body); font-size: 16px; line-height: 1.4; outline: none; }
@@ -118,6 +121,16 @@
 .ck-steps li i { display: grid; width: 24px; height: 24px; place-items: center; border-radius: 999px; background: var(--bg-sunken); color: transparent; }
 .ck-steps li.is-done { color: var(--fg-1); }
 .ck-steps li.is-done i { background: var(--ck); color: var(--ck-on); }
+.ck-count { margin-bottom: 6px !important; color: var(--ck-ink); font-size: 13px; font-weight: 600; }
+.ck-next { display: block; margin-top: 10px !important; color: var(--fg-2); font-size: 12.5px; text-align: center; }
+.ck-next b { color: var(--fg-1); font-weight: 600; }
+.ck-next svg { display: inline; margin: -2px 2px 0 0; vertical-align: middle; }
+.ck-mascot { display: block; width: 96px; height: 96px; margin: 0 auto 8px; object-fit: contain; }
+.ck-tick { display: grid; width: 56px; height: 56px; margin-bottom: 14px; place-items: center; border-radius: 999px; background: var(--success-bg); color: var(--success); animation: ck-pop 0.5s var(--ease-out) both; }
+@keyframes ck-pop { from { opacity: 0; transform: scale(0.6); } }
+.ck-after { margin: 14px 0 0; padding: 12px 16px; border-radius: 16px; background: var(--bg-page); list-style: none; font-size: 13.5px; }
+.ck-after li { padding: 3px 0; }
+.ck-after b { font-weight: 600; }
 .ck-pal { display: block; width: 84px; height: 84px; margin: 0 auto 10px; object-fit: contain; }
 
 /* ── Booked ── */
@@ -178,17 +191,9 @@
 :is(.ck-day, .ck-chip)[aria-pressed='true'] :is(em, b) { background: var(--ck); color: var(--ck-on); }
 
 /* Use a tall screen; stay on one screen on a short laptop. */
-@media (min-width: 900px) and (min-height: 760px) {
-  .ck-day { height: 60px; }
-  .ck-cal { gap: 6px; }
-  .ck-slot { height: 54px; }
-}
 @media (min-width: 900px) and (max-height: 720px) {
   .ck-cols { padding-block: 16px; }
   .ck-card { padding: 20px; }
-  .ck-step, .ck-sum { min-height: calc(100dvh - 140px); }
-  .ck-sum { top: 79px; }
-  .ck-day { height: 44px; }
   .ck-form { gap: 12px 16px; margin-top: 14px; }
   .ck-done { font-size: 36px !important; }
   .ck-ticket { margin-top: 14px; padding: 18px 20px; }
@@ -205,7 +210,9 @@
   .ck-cols { display: block; padding: 18px 16px calc(var(--page-dock, 0px) + 18px); }
   .ck-card.ck-step { min-height: 0; padding: 0; border-radius: 0; background: none; }
   .ck-pick { display: block; margin-top: 14px; }
-  .ck-times { max-height: none; overflow: visible; }
+  .ck-timecol { height: auto; min-height: 0; }
+  .ck-times { overflow: visible; }
+  .ck-slots { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .ck-slot { height: 54px; border-radius: 16px; background: var(--bg-surface); font-size: 15px; }
   .ck-form { grid-template-columns: minmax(0, 1fr); margin-top: 16px; }
   .ck-line { min-height: 48px; }
@@ -217,7 +224,7 @@
   .ck-ticket { margin: 14px 0 6px; padding: 18px 20px; }
   .ck-ticket b { font-size: 28px; }
   .ck-item { padding: 8px 0; }
-  .ck--embed .ck-sum { min-height: 0; margin-top: 20px; }
+  .ck--embed .ck-sum { margin-top: 20px; }
   .ck--embed .ck-safe { font-size: 0; }
 
   .ck-dock { position: fixed; right: 0; bottom: var(--kb-inset, 0px); left: 0; z-index: 30; padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px)); border-top: 1px solid var(--border-1); background: var(--bg-surface); }
