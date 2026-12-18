@@ -320,7 +320,9 @@ const freeDownload = async (req, res) => {
 
     if (!product) return res.status(404).json({ message: 'Product not found' });
     if (product.price !== 0) return res.status(400).json({ message: 'This product requires payment' });
-    if (!product.file_url && !product.product_url) return res.status(404).json({ message: 'File not available' });
+    // Only file_url is ever served (downloadProduct); product_url is a page link,
+    // so a product without a file would hand out a token that 404s.
+    if (!product.file_url) return res.status(404).json({ message: 'File not available' });
 
     // Email the secure link (deferred) — same delivery the paid path uses, so the
     // "a copy has been sent to you" promise on the page holds for free products too.
