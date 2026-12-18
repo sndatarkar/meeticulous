@@ -132,6 +132,20 @@ describe('guest self-reschedule is Pro-only (host plan)', () => {
     expect(sent.find((a) => a.event === 'BOOKING_RESCHEDULED_CUSTOMER')).toMatchObject({ data: { email: 'asha@x.com', phone: null } });
     expect(sent.find((a) => a.event === 'BOOKING_RESCHEDULED_VENDOR')).toBeUndefined();
   });
+  // Audit F19: WhatsApp is a Pro perk only when email can carry the notice. A guest
+  // with only a phone must still hear that the host moved their booking.
+  test('Starter host moves a phone-only guest\'s booking → the notice goes to the phone', async () => {
+    featureFlags.isFeatureEnabled.mockResolvedValue(true);
+    planService.rescheduleNotifyForPlan.mockResolvedValueOnce(false);
+    wire({ ...baseBooking, guest_email: null, guest_phone: '9990001111' });
+    const r = res();
+    await rescheduleBooking({
+      params: { id: 'b1' }, user: { id: 'h1' }, body: { scheduled_at: futureISO },
+      protocol: 'https', get: () => 'api.test',
+    }, r);
+    const sent = NotificationEngine.send.mock.calls.map((c) => c[0]);
+    expect(sent.find((a) => a.event === 'BOOKING_RESCHEDULED_CUSTOMER')).toMatchObject({ data: { phone: '9990001111' } });
+  });
 });
 
 test('F-10: rejects reschedule with 409 once original session start time has passed', async () => {

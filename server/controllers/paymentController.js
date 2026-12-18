@@ -1010,10 +1010,18 @@ const createRescheduleFeeOrder = async (req, res) => {
     const { booking_id } = req.body;
     const { data: booking } = await supabaseAdmin
       .from("bookings")
-      .select("id, guest_id, reschedule_count, profiles!bookings_host_id_fkey(reschedule_fee)")
+      .select("id, guest_id, reschedule_count, profiles!bookings_host_id_fkey(reschedule_fee, plan, plan_expires_at)")
       .eq("id", booking_id).single();
     if (!booking) return res.status(404).json({ message: "Booking not found" });
     if (req.user?.id !== booking.guest_id) return res.status(403).json({ message: "Not authorized" });
+    // Same gate as rescheduleBooking: a guest of a Starter host (or a lapsed Pro) cannot
+    // reschedule, so never take a fee for a move that will then be refused (audit F20).
+    if (planService.isFreeSlug(planService.resolveVendorPlan(booking["profiles!bookings_host_id_fkey"] || {}))) {
+      return res.status(403).json({
+        message: "This host doesn't offer self-serve rescheduling. Please contact them to move your booking.",
+        code: "GUEST_RESCHEDULE_PRO_ONLY",
+      });
+    }
     const featureFlags = require('../services/featureFlags');
     if (!(await featureFlags.isFeatureEnabled('reschedule_fee'))) {
       return res.status(400).json({ message: 'Reschedule fee is not enabled', fee: 0 });
