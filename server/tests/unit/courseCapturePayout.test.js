@@ -19,6 +19,7 @@ jest.mock('../../services/ledger/postingService', () => ({ postSafe: jest.fn() }
 jest.mock('../../services/routeAutoPayoutService', () => ({ createHeldTransferForSale: jest.fn() }));
 jest.mock('../../services/courseEmails', () => ({ sendCourseEnrolled: jest.fn() }));
 jest.mock('../../utils/logger', () => ({ auditLog: jest.fn(), securityLog: jest.fn() }));
+jest.mock('../../services/commissionInvoice', () => ({ generateCommissionInvoice: jest.fn(() => Promise.resolve({ id: 'inv-1' })) }));
 
 const { supabaseAdmin } = require('../../config/supabase');
 const platformConfig = require('../../services/platformConfig');
@@ -154,5 +155,30 @@ describe('capture hooks', () => {
     await flush();
     expect(postSafe).not.toHaveBeenCalled();
     expect(route.createHeldTransferForSale).not.toHaveBeenCalled();
+  });
+});
+
+describe('commission tax invoice (BAS → host)', () => {
+  const { generateCommissionInvoice } = require('../../services/commissionInvoice');
+
+  test('a new purchase with commission mints one invoice keyed on the purchase', async () => {
+    await buy();
+    expect(generateCommissionInvoice).toHaveBeenCalledTimes(1);
+    const [row, sourceType] = generateCommissionInvoice.mock.calls[0];
+    expect(sourceType).toBe('commission_course');
+    expect(row).toEqual(expect.objectContaining({
+      id: 'cp-1', host_id: 'h1', razorpay_payment_id: 'pay_1', commission_taxable: 42.37, commission_gst: 7.63,
+    }));
+  });
+
+  test('a reused purchase mints nothing again', async () => {
+    st.existing = { id: 'cp-1' };
+    await buy();
+    expect(generateCommissionInvoice).not.toHaveBeenCalled();
+  });
+
+  test('an invoicing failure never breaks the access grant', async () => {
+    generateCommissionInvoice.mockRejectedValueOnce(new Error('rpc down'));
+    await expect(buy()).resolves.toEqual(expect.objectContaining({ reused: false }));
   });
 });
