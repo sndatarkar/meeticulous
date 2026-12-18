@@ -26,7 +26,7 @@ import { downloadReceipt } from "../utils/receipt";
 import { fireCelebration } from "../utils/celebration";
 import loadRazorpay from "../utils/loadRazorpay";
 import { SlotPulse } from "../components/loaders/MeeticulousLoader";
-import ServerRoomMascot, { MASCOT_META } from "../components/loaders/ServerRoomMascot";
+import CheckoutCrew, { CheckoutField } from "../components/checkout/CheckoutCrew";
 import SwipeToPay from "../components/checkout/SwipeToPay";
 import CheckoutFrame, { CheckoutButton, useCheckoutWide } from "../components/checkout/CheckoutFrame";
 import CheckoutSheet from "../components/checkout/CheckoutSheet";
@@ -101,63 +101,13 @@ const wallClockToUTC = (year, month, day, hour, minute, tz) => {
   return new Date(fakeUTC.getTime() + offsetMs).toISOString();
 };
 
-// Labour-illusion: a short screen between paying and the booked view. Each job is a slot
-// owned by one of the four mascots (BRAND_RULES: Rupy = money, Pal = bookings, Ankur =
-// growth/sending, Tara = calendar and insights). A slot is empty while it waits, open
-// (blush) while its mascot works, and booked (host colour + pink dot) when done. It
-// doubles as cover for the payment check running underneath.
+// Labour-illusion jobs (CheckoutCrew): one slot per mascot.
 const FINALIZE_JOBS = [
   { agent: "rupy", doing: "Rupy is checking your payment", done: "Payment received", paidOnly: true },
   { agent: "pal", doing: "Pal is holding your slot", done: "Your slot is held" },
   { agent: "ankur", doing: "Ankur is sending your confirmation", done: "Confirmation sent" },
   { agent: "tara", doing: "Tara is adding it to your calendar", done: "Calendar invite ready" },
 ];
-
-const FinalizingScreen = ({ isPaid, task, onDone }) => {
-  const jobs = FINALIZE_JOBS.filter((j) => isPaid || !j.paidOnly);
-  const [active, setActive] = useState(0);
-  useEffect(() => {
-    let cancelled = false;
-    const STEP_MS = 700;
-    const timers = jobs.map((_, i) =>
-      setTimeout(() => { if (!cancelled) setActive(i + 1); }, (i + 1) * STEP_MS),
-    );
-    // The animation doubles as cover for the background work (e.g. payment
-    // verify). Reveal only once BOTH the min animation time and the task settle.
-    const minDelay = new Promise((res) => {
-      timers.push(setTimeout(res, jobs.length * STEP_MS + 300));
-    });
-    const work = task || Promise.resolve({ ok: true });
-    Promise.all([work, minDelay]).then(([result]) => {
-      if (!cancelled) onDone(result || { ok: true });
-    });
-    return () => { cancelled = true; timers.forEach(clearTimeout); };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-  const now = jobs[Math.min(active, jobs.length - 1)];
-  return (
-    <div className="ck-crew" role="status" aria-live="polite">
-      <h2>Locking in your booking</h2>
-      <p className="ck-sub">{active < jobs.length ? `${now.doing}…` : "All done. Opening your booking…"}</p>
-      <ol className="ck-crew__slots">
-        {jobs.map((j, i) => {
-          const state = i < active ? "done" : i === active ? "work" : "wait";
-          return (
-            <li key={j.agent} className={`ck-crew__slot is-${state}`}>
-              <ServerRoomMascot agent={j.agent} size={56} expression={state === "done" ? "excited" : "happy"} withShadow={false} />
-              <span className="ck-crew__text">
-                <b>{MASCOT_META[j.agent].name}</b>
-                <span>{state === "done" ? j.done : state === "work" ? "Working on it" : "Up next"}</span>
-              </span>
-              {state === "work" && <i className="ck-crew__bar" aria-hidden="true" />}
-            </li>
-          );
-        })}
-      </ol>
-      <p className="ck-crew__count">{Math.min(active, jobs.length)} of {jobs.length} done</p>
-    </div>
-  );
-};
 
 const EMAIL_OK = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 
@@ -171,15 +121,7 @@ const splitPhone = (value) => {
   return { code, number: code ? raw.slice(code.length) : raw.replace(/^\+/, "") };
 };
 
-// One form field: label, an underline that takes the host's colour on focus (never a
-// box), then the hint or the error.
-const Field = ({ id, label, error, hint, ok = false, wideRow = false, children }) => (
-  <div className={`ck-field${wideRow ? " ck-wide" : ""}${error ? " ck-field--bad" : ok ? " ck-field--ok" : ""}`}>
-    <label htmlFor={id}>{label}</label>
-    <div className="ck-line">{children}</div>
-    {(error || hint) && <p id={`${id}-hint`} className="ck-hint" role={error ? "alert" : undefined}>{error || hint}</p>}
-  </div>
-);
+const Field = CheckoutField;
 
 // Props are only used by the website widget (pages/embed/EmbedBooking.jsx):
 //   prefill      { name, email, phone } from the host's page — fills EMPTY fields only
@@ -1264,7 +1206,7 @@ const ServiceBooking = ({ prefill = null, onConfirmed = null, onHostLoaded = nul
   function payLabelSafe() { return isPaid && total > 0; }
 
   if (finalizing) {
-    screen = <FinalizingScreen isPaid={isPaid} task={finalizeTaskRef.current} onDone={completeFinalize} />;
+    screen = <CheckoutCrew title="Locking in your booking" doneText="All done. Opening your booking…" jobs={FINALIZE_JOBS.filter((j) => isPaid || !j.paidOnly)} task={finalizeTaskRef.current} onDone={completeFinalize} />;
   } else if (payError) {
     // Payment verify failed after the instant move — smart by failure type.
     screen = (

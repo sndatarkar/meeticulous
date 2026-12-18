@@ -183,6 +183,30 @@ Personal confirmation after a review goes live. Email-only, warm.
 
 ---
 
+## Product checkout events (v3.266, 2026-12-18)
+
+### `Product Download Ready - Guest`
+- Event: `PRODUCT_DOWNLOAD_READY` (WhatsApp only; the link email is sent separately)
+- Fires: a paid product purchase is verified (or the webhook catches it), or a free download is claimed
+- Params: `[{{1}} = buyer first name, {{2}} = product title, {{3}} = host name, {{4}} = download link]`
+- Body suggestion:
+  ```
+  Hi {{1}}, your copy of {{2}} by {{3}} is ready. Download it here
+  (3 downloads, the link works for 24 hours): {{4}}
+  ```
+
+### `Product Sold - Vendor`
+- Event: `PRODUCT_SOLD_VENDOR` (also email + bell)
+- Fires: a new paid sale or a new free download (not a re-sent link)
+- Params: `[{{1}} = host first name, {{2}} = buyer name, {{3}} = product title, {{4}} = amount ("₹499" or "free"), {{5}} = dashboard link]`
+- Body suggestion:
+  ```
+  Hi {{1}}, {{2}} just got {{3}} ({{4}}). See the sale in your
+  dashboard: {{5}}
+  ```
+
+---
+
 ## Not wired for WhatsApp (intentional)
 
 | Event | Why email-only |
