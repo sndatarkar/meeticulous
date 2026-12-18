@@ -28,7 +28,7 @@ jest.mock('../../utils/profileSecrets', () => ({}));
 jest.mock('../../utils/posthog', () => ({ capture: jest.fn(), resolveGuestId: jest.fn(() => 'guest') }));
 jest.mock('../../utils/trackServer', () => ({ trackServer: jest.fn() }));
 jest.mock('../../utils/background', () => ({ runInBackground: (label, fn) => { fn(); } }));
-jest.mock('../../utils/otpStore', () => ({ verify: jest.fn() }));
+jest.mock('../../utils/otpStore', () => ({ verifyContact: jest.fn() }));
 jest.mock('../../services/featureFlags', () => ({ isFeatureEnabled: jest.fn(() => Promise.resolve(true)) }));
 jest.mock('../../services/couponService', () => ({ validate: jest.fn(), redeem: jest.fn(), computeDiscount: jest.fn() }));
 jest.mock('../../lib/subscriptionPricing', () => ({ cadencePrice: jest.fn(), cadenceGross: jest.fn(), cadencePeriodDays: jest.fn(), computeSwitch: jest.fn(), normCadence: jest.fn() }));
@@ -51,7 +51,7 @@ beforeEach(() => {
   razorpayConfig.getKeyId.mockResolvedValue('key_x');
   razorpayConfig.getClient.mockResolvedValue({ orders: { create: ordersCreate } });
   platformConfig.getConfig.mockResolvedValue({ platformFee: 10, gstRate: 0.18, tdsRate: 0, tdsRateNoPan: 0, tcsRate: 0 });
-  otpStore.verify.mockResolvedValue({ valid: true });
+  otpStore.verifyContact.mockResolvedValue({ valid: true });
   featureFlags.isFeatureEnabled.mockResolvedValue(true);
   supabaseAdmin.from.mockImplementation((table) => {
     if (table === 'products') return { select: () => ({ eq: () => ({ single: () => Promise.resolve({ data: product }) }) }) };
@@ -108,12 +108,12 @@ test('no coupon → full list price, no coupon fields in the notes', async () =>
 test('a signed-in buyer skips the WhatsApp code and is carried in the notes', async () => {
   const r = res();
   await createProductOrder({ user: { id: 'u_9' }, body: body({ otp: undefined }) }, r);
-  expect(otpStore.verify).not.toHaveBeenCalled();
+  expect(otpStore.verifyContact).not.toHaveBeenCalled();
   expect(ordersCreate.mock.calls[0][0].notes.buyer_id).toBe('u_9');
 });
 
 test('a guest still needs a valid code', async () => {
-  otpStore.verify.mockResolvedValue({ valid: false, reason: 'Invalid or expired code' });
+  otpStore.verifyContact.mockResolvedValue({ valid: false, reason: 'Invalid or expired code' });
   const r = res();
   await createProductOrder({ body: body() }, r);
   expect(r.status).toHaveBeenCalledWith(400);

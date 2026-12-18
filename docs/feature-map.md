@@ -234,9 +234,11 @@
 ## 11. Digital Products
 **Purpose:** Hosts sell downloadable digital products.
 - **Primary:** `productController.js`, `productRoutes.js`
-- **Client:** `Products.jsx` for the dashboard and `ProductPurchase.jsx` for public product details and checkout.
-- **Public routes:** `/:username/product/:productId` and `/:username/products/:productId` for details, and `/:username/product/:productId/checkout` for checkout.
-- **API routes:** `/api/products/*`, `POST /api/payment/create-product-order`, and `POST /api/payment/verify-product`. Checkout verifies the WhatsApp number before issuing a free download or creating a paid order. The free download accepts an optional `buyer_state`, which the checkout UI requires. The paid order accepts `buyer_state`, `buyer_gstin`, and an optional `buyer_address` of up to 255 characters for the invoice.
+- **Client:** `Products.jsx` for the dashboard, `ProductPurchase.jsx` for the public product page (and its download step, opened by the email link `?dl=`), and `ProductCheckout.jsx` for checkout on the shared checkout frame (`components/checkout/*`, same as service booking, 2026-12-18).
+- **Public routes:** `/:username/products/:productSlug` (and the old `/:username/product/:id`) for details; `/:username/products/:productSlug/checkout` for checkout (no site navbar/footer, App.jsx `isBookingPage`).
+- **Checkout steps:** details → code (guests only) → Razorpay opens by itself when the server's total is the one shown → confirming (CheckoutCrew) → done. Free products skip State and payment. Lost link: "Already bought it? Get your link again" (email code → `POST /api/products/resend-link`).
+- **API routes:** `/api/products/*`, `POST /api/payment/create-product-order`, `POST /api/payment/verify-product`, `POST /api/bookings/coupon/validate` (with `product_id`, coupon preview). The code is sent to WhatsApp and email and keyed on the phone, like booking (`otpStore.verifyContact`, which still accepts an email-keyed code); a signed-in buyer skips it. The paid order takes `buyer_state`, `buyer_gstin`, an optional `buyer_address` (≤255 chars) and `coupon_code`.
+- **Notifications:** the link email (`utils/productEmail.js`), plus `PRODUCT_DOWNLOAD_READY` (buyer link on WhatsApp) and `PRODUCT_SOLD_VENDOR` (host sale alert: email + bell + WhatsApp) from `notifyProductWhatsApp`, on a new paid sale (verify-product or the webhook) or free download. WhatsApp is switched per event in `notification_events` (v3.266); templates in `docs/aisensy-template-spec.md`.
 - **DB Tables:** `products`, `product_purchases`
 - **Plan limit:** Starter allows three active products. Pro allows unlimited products.
 - **Related:** Payments, Plan Management
