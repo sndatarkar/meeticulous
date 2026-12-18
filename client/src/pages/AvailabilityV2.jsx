@@ -400,7 +400,7 @@ const BookingLimits = ({ ed, isFree }) => (
     <div className="mt-5 border-t border-neutral-200/70 pt-4 text-[13px] text-muted">
       {isFree
         ? <p className="mb-0">Limits are a Pro feature. <Link to="/dashboard/upgrade?src=booking_caps" className="font-semibold text-maroon underline-offset-2 hover:underline">See Pro</Link></p>
-        : <p className="mb-0">{capsSentence(ed.caps)} A booking that would break a limit is simply not offered.</p>}
+        : <p className="mb-0">{capsSentence(ed.caps)} When a day or week is full, guests who pick it are asked to choose another time.</p>}
     </div>
   </Panel>
 );

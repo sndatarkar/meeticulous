@@ -1,10 +1,12 @@
-// Client-side mirror of the server's category plan rules (UX only — the server
-// at PUT /host/categories is authoritative). Plan slugs: starter/creator/professional.
-export function getCategoryRules(plan) {
-  const p = (plan || '').toLowerCase();
-  if (p === 'creator') return { locked: false, max: 1 };
-  if (p === 'professional') return { locked: false, max: 3 };
-  return { locked: true, max: 1 }; // starter / explorer / unknown = free, locked
+// Client-side mirror of the server's category rule (UX only — PUT /host/categories
+// is authoritative). `limit` is the plan's live limits.categories value, returned by
+// GET /host/categories: 0 = locked, N = up to N, -1 = unlimited. A missing value
+// is treated as locked.
+export function getCategoryRules(limit) {
+  if (limit === -1) return { locked: false, max: Infinity };
+  const n = Number(limit);
+  if (!Number.isFinite(n) || n <= 0) return { locked: true, max: 0 };
+  return { locked: false, max: n };
 }
 
 // [{ group, items: [...] }] grouped by group_label, preserving first-seen order.

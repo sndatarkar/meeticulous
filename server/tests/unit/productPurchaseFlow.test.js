@@ -74,7 +74,7 @@ beforeEach(() => {
 
 // ── createProductOrder ────────────────────────────────────────
 describe('createProductOrder — OTP gate + order notes', () => {
-  const product = { id: 'prod_1', title: 'Guide', price: 199, host_id: 'h1', is_active: true };
+  const product = { id: 'prod_1', title: 'Guide', price: 199, host_id: 'h1', is_active: true, file_url: 'h1/guide.pdf' };
   const ordersCreate = jest.fn().mockResolvedValue({ id: 'order_1', amount: 20900, currency: 'INR' });
 
   const wireProduct = () => {
@@ -149,6 +149,19 @@ describe('createProductOrder — OTP gate + order notes', () => {
     const r = res();
     await createProductOrder({ body: { product_id: 'prod_1', buyer_email: 'b@x.com', otp: '123456' } }, r);
     expect(r.status).toHaveBeenCalledWith(400);
+    expect(ordersCreate).not.toHaveBeenCalled();
+  });
+
+  test('a product with no file is not sold (buyer would pay for a dead link)', async () => {
+    otpStore.verifyContact.mockResolvedValue({ valid: true });
+    supabaseAdmin.from.mockImplementation(() => ({
+      select: () => ({ eq: () => ({ single: () => Promise.resolve({ data: { ...product, file_url: null } }) }) }),
+    }));
+    razorpayConfig.getClient.mockResolvedValue({ orders: { create: ordersCreate } });
+    const r = res();
+    await createProductOrder({ body: { product_id: 'prod_1', buyer_email: 'b@x.com', otp: '123456' } }, r);
+    expect(r.status).toHaveBeenCalledWith(400);
+    expect(r.json).toHaveBeenCalledWith(expect.objectContaining({ code: 'product_no_file' }));
     expect(ordersCreate).not.toHaveBeenCalled();
   });
 });

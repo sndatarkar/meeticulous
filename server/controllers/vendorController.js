@@ -11,7 +11,7 @@ const platformConfig = require('../services/platformConfig');
 const { formatInr } = require('../utils/bookingEmailExtras');
 const { computeSettlementBalance } = require('../services/settlementService');
 const { sanitizeLikeTerm } = require('../utils/searchSanitize');
-const { canActivateMore } = require('../middleware/planMiddleware');
+const { canActivateMore, canAddFreeService } = require('../middleware/planMiddleware');
 const { parseListRange } = require('../utils/pagination');
 const { redactBookingContact } = require('../lib/contactVisibility');
 const planService = require('../services/planService');
@@ -195,7 +195,7 @@ const toggleService = async (req, res) => {
     // Fetch current status
     const { data: service, error: fetchError } = await supabaseAdmin
       .from('services')
-      .select('id, is_active, host_id')
+      .select('id, is_active, host_id, price')
       .eq('id', req.params.id)
       .eq('host_id', req.user.id)
       .single();
@@ -208,6 +208,12 @@ const toggleService = async (req, res) => {
     if (!service.is_active) {
       const gate = await canActivateMore(req.user.id, 'services');
       if (!gate.ok) return res.status(gate.status).json({ message: gate.message, upgrade_required: true });
+      // Audit B / F7: a ₹0 service entering the active set also counts against
+      // limits.free_services, same as the host / service-controller paths.
+      if (Number(service.price ?? 0) === 0) {
+        const freeGate = await canAddFreeService(req.user.id, { excludeId: req.params.id });
+        if (!freeGate.ok) return res.status(freeGate.status).json({ message: freeGate.message, upgrade_required: true });
+      }
     }
 
     const { data, error } = await supabaseAdmin

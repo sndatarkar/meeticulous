@@ -28,7 +28,7 @@ const OLD_FIELDS = {
   PAYOUT_VERIFICATION_NEEDED: ['first_name', 'dashboard_url'],
   REFERRAL_REWARD_RELEASED: ['reward_amount', 'first_name', 'dashboard_url'],
   // days_left → the date alone: the old subject read "renews in 1 days" on the last day.
-  SUBSCRIPTION_EXPIRING: ['plan_name', 'expiry_date', 'first_name', 'renew_url'],
+  SUBSCRIPTION_EXPIRING: ['plan_name', 'expiry_date', 'first_name', 'renew_url', 'commission_pct', 'crm_limit'],
   SUBSCRIPTION_HALTED: ['plan_name', 'first_name', 'dashboard_url'],
   SUBSCRIPTION_PURCHASED: ['plan_name', 'first_name', 'amount_charged', 'expiry_date', 'invoice_url', 'dashboard_url'],
   SUBSCRIPTION_RENEWED: ['plan_name', 'first_name', 'amount_charged', 'expiry_date', 'invoice_url', 'dashboard_url'],

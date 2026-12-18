@@ -40,7 +40,9 @@ const useOnScreen = (ref, ready) => {
   return on;
 };
 
-export default function UpgradeOffer({ plan, loading, founding, cadence, onCadence, src, busy, onUpgrade }) {
+// `renew`: a host whose Pro lapsed. Same offer and checkout; the buttons say "Renew Pro".
+export default function UpgradeOffer({ plan, loading, founding, cadence, onCadence, src, busy, onUpgrade, renew = false }) {
+  const verb = renew ? 'Renew Pro' : 'Get Pro';
   const { headline, benefits } = offerFor(src);
   const ctaRef = useRef(null);
   const ready = !loading && !!plan;
@@ -106,7 +108,7 @@ export default function UpgradeOffer({ plan, loading, founding, cadence, onCaden
 
               <div ref={ctaRef} className="mt-5">
                 <Button full size="lg" className="h-12 text-[15px]" disabled={busy} onClick={() => onUpgrade('card')}>
-                  {busy ? 'Opening payment…' : <>Get Pro for {inr(charge)} <ArrowRight className="h-4 w-4" strokeWidth={2.4} aria-hidden="true" /></>}
+                  {busy ? 'Opening payment…' : <>{verb} for {inr(charge)} <ArrowRight className="h-4 w-4" strokeWidth={2.4} aria-hidden="true" /></>}
                 </Button>
               </div>
               <p className="mb-0 mt-3 text-center text-[12.5px] text-muted">
@@ -163,7 +165,7 @@ export default function UpgradeOffer({ plan, loading, founding, cadence, onCaden
             Pro, per {unit}
           </p>
           <button type="button" disabled={busy} onClick={() => onUpgrade('pinned')} className={buttonClasses({ size: 'lg', className: 'shrink-0' })}>
-            {busy ? 'Opening payment…' : 'Get Pro'}
+            {busy ? 'Opening payment…' : verb}
           </button>
         </div>
       </PinnedBar>

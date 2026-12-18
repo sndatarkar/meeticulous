@@ -211,6 +211,9 @@ const serviceWriteRules = [
   // Per-service "Price on request" — hides the fee publicly + books as a no-payment
   // enquiry (host quotes offline). Controller coerces to boolean.
   body('price_on_request').optional().isBoolean().withMessage('price_on_request must be a boolean'),
+  // Strict: the controllers gate the false→true transition with `=== true`, so a
+  // string "true" would activate a service while skipping the plan caps.
+  body('is_active').optional().isBoolean({ strict: true }).withMessage('is_active must be true or false'),
 ];
 
 module.exports = {

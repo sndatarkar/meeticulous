@@ -103,9 +103,12 @@ test('paid state → ticket amount, receipt box, WhatsApp + email note', async (
   expect(screen.getAllByText('₹799').length).toBeGreaterThan(0);
   expect(screen.getByText('Receipt')).toBeTruthy();
   expect(screen.getByText('₹799 paid · 11 Dec')).toBeTruthy();
-  expect(href('Invoice')).toBe('/user/invoices');
+  // No Meeticulous invoice comes with a course: no Invoice link, no invoice promise.
+  expect(screen.queryByRole('link', { name: 'Invoice' })).toBeNull();
+  expect(href('Open My courses')).toBe('/user/courses');
   const now = screen.getByText(/^Now:/).closest('li');
-  expect(now.textContent).toMatch(/on WhatsApp to \+91 98765 43210 and to r@x\.com, with your invoice/);
+  expect(now.textContent).toMatch(/on WhatsApp to \+91 98765 43210 and to r@x\.com\.$/);
+  expect(screen.queryByText(/invoice/i)).toBeNull();
   expect(screen.getByText(/Happy learning, Riya/)).toBeTruthy();
 });
 

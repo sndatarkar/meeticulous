@@ -12,8 +12,14 @@ vi.mock('../services/api', () => ({
   // Flags off → the legacy shell these tests were written for (Kept is dashboard_v2).
   getFeatureFlags: vi.fn(() => Promise.resolve({ data: {} })),
 }));
-// FeatureGate → render children so the gated sections (Overview, FAQ, etc.) show.
-vi.mock('../components/common/FeatureGate', () => ({ default: ({ children }) => children }));
+// FeatureGate → render children so the gated sections (Overview, FAQ, etc.) show,
+// except flags a test switches off through mockOffFlags.
+const { mockOffFlags, mockAuth } = vi.hoisted(() => ({ mockOffFlags: new Set(), mockAuth: {} }));
+// No provider by default (useAuth() → {}), as before; a test may set mockAuth.user.
+vi.mock('../context/AuthContext', () => ({ useAuth: () => mockAuth }));
+vi.mock('../components/common/FeatureGate', () => ({
+  default: ({ flag, children, fallback = null }) => (mockOffFlags.has(flag) ? fallback : children),
+}));
 
 import { hostGetCategories, listServiceCategories } from '../services/api';
 import ServiceForm from '../pages/services/ServiceForm';
@@ -26,6 +32,8 @@ const SERVICE_CATS = [
 
 beforeEach(() => {
   vi.clearAllMocks();
+  mockOffFlags.clear();
+  delete mockAuth.user;
   hostGetCategories.mockResolvedValue({ data: { categories: ['photographer'], primary_category: 'photographer' } });
   listServiceCategories.mockResolvedValue({ data: { categories: SERVICE_CATS } });
 });
@@ -91,4 +99,22 @@ test('Price on request expands the explanation below the checkbox', async () => 
   expect(toggle.compareDocumentPosition(help) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   fireEvent.click(toggle);
   expect(screen.queryByText(/Guests book without paying/)).toBeNull();
+});
+
+// Audit B / F15: the presets only mean something once pro_cancellation_policy is
+// on (the booking uses the default tiers until then), so the picker hides.
+describe('cancellation policy picker follows its flag', () => {
+  const paid = { ...completeService, price: 500 };
+  beforeEach(() => { mockAuth.user = { plan: 'premium', fee_only_mode: false }; });
+  test('flag OFF → no policy picker', async () => {
+    mockOffFlags.add('pro_cancellation_policy');
+    render(<MemoryRouter><ServiceForm serviceId="abc" initialData={paid} /></MemoryRouter>);
+    await screen.findByLabelText('Category');
+    expect(screen.queryByText(/Cancellation policy/)).toBeNull();
+  });
+  test('flag ON → picker shows on a paid service', async () => {
+    render(<MemoryRouter><ServiceForm serviceId="abc" initialData={paid} /></MemoryRouter>);
+    await screen.findByLabelText('Category');
+    expect(screen.getByText(/Cancellation policy/)).toBeInTheDocument();
+  });
 });

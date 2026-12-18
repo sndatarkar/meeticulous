@@ -231,7 +231,9 @@ describe('login', () => {
     const r = res();
     await login(req({ email: 'jane@vendor.com', password: 'pass123' }), r);
     const payload = r.json.mock.calls[0][0];
-    expect(payload.plan).toBe('explorer');
+    // plan is the EFFECTIVE plan (legacy 'explorer' → 'free'); the raw row value is billing_plan (audit F6).
+    expect(payload.plan).toBe('free');
+    expect(payload.billing_plan).toBe('explorer');
     expect(payload.token).toBe('tok');
   });
 });
@@ -402,7 +404,9 @@ describe('getMe', () => {
     const r = res();
     await getMe(req({}, { id: 'vendor-uuid' }), r);
     const payload = r.json.mock.calls[0][0];
-    expect(payload.plan).toBe('explorer');
+    // plan is the EFFECTIVE plan (legacy 'explorer' → 'free'); the raw row value is billing_plan (audit F6).
+    expect(payload.plan).toBe('free');
+    expect(payload.billing_plan).toBe('explorer');
     expect(payload.role).toBe('host');
   });
 
