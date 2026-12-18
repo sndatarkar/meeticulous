@@ -69,6 +69,7 @@ export default function ProductCheckout() {
   const [otpError, setOtpError] = useState("");
   const [resendIn, setResendIn] = useOtpCooldown();
   const [busy, setBusy] = useState(false);
+  const [viaWhatsApp, setViaWhatsApp] = useState(false); // where the code went (server says)
   const [order, setOrder] = useState(null);
   const [payState, setPayState] = useState("opening"); // 'opening' | 'closed' | 'review'
   const [finalizing, setFinalizing] = useState(false);
@@ -134,7 +135,10 @@ export default function ProductCheckout() {
     if (first) { document.getElementById(`pc-${first}`)?.focus(); return; }
     setBusy(true);
     try {
-      await sendOtp({ email: email.trim().toLowerCase(), name: name.trim() });
+      // Like booking: the code goes to WhatsApp and email, keyed on the phone. The lost-link
+      // flow has no phone, so its code is keyed on the email the purchase was made with.
+      const { data } = await sendOtp({ email: email.trim().toLowerCase(), name: name.trim(), ...(resend ? {} : { phone: fullPhone }) });
+      setViaWhatsApp(!resend && !!data?.channels?.whatsapp);
       if (step === "otp") toast.success("New code sent");
       setOtp(""); setOtpError(""); autoTried.current = "";
       setResendIn(30);
@@ -254,7 +258,7 @@ export default function ProductCheckout() {
         <Download size={20} strokeWidth={2} aria-hidden="true" />
         <div>
           <b>Instant download</b>
-          <span>Link by email, 3 downloads within 24 hours</span>
+          <span>Link on WhatsApp and email, 3 downloads within 24 hours</span>
         </div>
       </div>
       <div className="ck-lines">
@@ -326,7 +330,7 @@ export default function ProductCheckout() {
       <>
         {count(1)}
         <h2>Where should we send it?</h2>
-        <p className="ck-sub">Your download link and receipt go to this email.</p>
+        <p className="ck-sub">Your download link and receipt come to your WhatsApp and email.</p>
         <form className="ck-form" noValidate onSubmit={(e) => { e.preventDefault(); sendCode(); }}>
           <Field id="pc-name" label="Your name" error={errors.name} ok={!!name.trim()} wideRow>
             <input id="pc-name" autoComplete="name" placeholder="e.g. Riya Sharma" value={name} onChange={(e) => { setName(e.target.value); clearError("name"); }} />
@@ -364,13 +368,13 @@ export default function ProductCheckout() {
       </>
     );
     action = <CheckoutButton busy={busy} onClick={sendCode}>{busy ? "Please wait…" : "Send my code"}</CheckoutButton>;
-    note = <><p className="ck-next">Next: a <b>6-digit code</b> to your email{!isFree && !resend ? ", then pay" : ""}</p>{!resend && policy}</>;
+    note = <><p className="ck-next">Next: a <b>6-digit code</b> to your {resend ? "email" : "WhatsApp and email"}{!isFree && !resend ? ", then pay" : ""}</p>{!resend && policy}</>;
   } else if (step === "otp") {
     screen = (
       <div className="ck-mid">
         {!resend && count(2)}
         <h2>Enter the code</h2>
-        <p className="ck-sub">Sent to <b>{email}</b>. Not there in a minute? Check your spam folder.</p>
+        <p className="ck-sub">{viaWhatsApp ? <>Sent on WhatsApp to <b>{dialCode} {phone}</b> and to <b>{email}</b></> : <>Sent to <b>{email}</b>. Not there in a minute? Check your spam folder.</>}</p>
         <OtpSlots className="ck-otp" value={otp} autoFocus aria-label="6-digit code" disabled={busy}
           onChange={(e) => { setOtp(e.target.value.replace(/\D/g, "").slice(0, 6)); setOtpError(""); }} />
         {otpError ? <p className="ck-sub" role="alert" style={{ color: "var(--danger)" }}>{otpError}</p>
@@ -378,7 +382,7 @@ export default function ProductCheckout() {
         <button type="button" className="ck-link" disabled={resendIn > 0 || busy} onClick={sendCode}>
           {resendIn > 0 ? `Send it again in 0:${String(resendIn).padStart(2, "0")}` : "Send it again"}
         </button>
-        <button type="button" className="ck-link" disabled={busy} onClick={() => setStep("details")}>Change email</button>
+        <button type="button" className="ck-link" disabled={busy} onClick={() => setStep("details")}>{viaWhatsApp ? "Change number" : "Change email"}</button>
       </div>
     );
     action = (
@@ -427,7 +431,7 @@ export default function ProductCheckout() {
           <div className="ck-box">
             <Mail size={20} strokeWidth={2} aria-hidden="true" />
             <b>Sent to</b>
-            <span>{email || "your email"}</span>
+            <span>{email || "your email"}{phone ? <><br />WhatsApp {dialCode} {phone}</> : null}</span>
           </div>
           <div className="ck-box">
             <ReceiptText size={20} strokeWidth={2} aria-hidden="true" />
@@ -436,7 +440,7 @@ export default function ProductCheckout() {
           </div>
         </div>
         <ul className="ck-after">
-          <li><b>Now:</b> download it here. The same link is in your email.</li>
+          <li><b>Now:</b> download it here. The same link is on your WhatsApp and in your email.</li>
           <li><b>Lost it later?</b> Open this page and choose &ldquo;Get your link again&rdquo;.</li>
         </ul>
         <div className="ck-links">
