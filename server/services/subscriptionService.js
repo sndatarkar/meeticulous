@@ -34,6 +34,15 @@ const AUTH_TOKEN_MAX_RUPEES = 10;
 const RENEWAL_GRACE_DAYS = 3;
 const DAY_MS = 86400000;
 
+// True when plan_expires_at runs past current_period_end by at most the renewal
+// grace — i.e. the extra days are the grace this module added, safe to remove on
+// cancel. A longer end (admin comp, gift, a stale cycle end) is never cut.
+const graceOnly = (p) => {
+  if (!p?.current_period_end || !p?.plan_expires_at) return false;
+  const extra = Date.parse(p.plan_expires_at) - Date.parse(p.current_period_end);
+  return extra > 0 && extra <= RENEWAL_GRACE_DAYS * DAY_MS;
+};
+
 /**
  * Activate or renew a vendor's plan from a Razorpay subscription (+ optional
  * payment entity). Idempotent. Grants access on every active sub; records a
@@ -597,6 +606,13 @@ async function markPending(rzpSub) {
  *  the renewal grace only exists while Razorpay can still collect. */
 async function markHalted(rzpSub) {
   if (!rzpSub?.id) return;
+  // A late or redelivered halt must not end access the host has since paid for:
+  // ask Razorpay for the live state and skip if it is no longer halted. If the
+  // fetch fails we trust the event (the halt is what Razorpay last told us).
+  try {
+    const live = await require('./razorpaySubscriptions').fetchSubscription(rzpSub.id);
+    if (live?.status && live.status !== 'halted') return;
+  } catch (e) { console.error('markHalted: live status check failed (applying the halt):', e.message); }
   const nowIso = new Date().toISOString();
   const prof = await mandateProfile(rzpSub.id);
   // least(plan_expires_at, now): never move an already-past end later.
@@ -648,9 +664,7 @@ async function markCancelled(rzpSub) {
   if (!rzpSub?.id) return;
   const prof = await mandateProfile(rzpSub.id);
   const patch = { subscription_status: 'cancelled', updated_at: new Date().toISOString() };
-  if (prof?.current_period_end && (!prof.plan_expires_at || new Date(prof.current_period_end) < new Date(prof.plan_expires_at))) {
-    patch.plan_expires_at = prof.current_period_end;
-  }
+  if (graceOnly(prof)) patch.plan_expires_at = prof.current_period_end;
   await supabaseAdmin.from('profiles').update(patch).eq('razorpay_subscription_id', rzpSub.id);
   await crmSubEvent(rzpSub.id, 'subscription_cancelled', 'Subscription cancelled (churn)', {}, {
     followUp: { key: 'auto:churn', title: 'Win back — subscription cancelled', dueInDays: 1 },
@@ -659,4 +673,4 @@ async function markCancelled(rzpSub) {
   });
 }
 
-module.exports = { activateFromSubscription, recordSubscriptionCharge, ensureSubscriptionInvoice, sendSubscriptionReceiptEmail, resendReceiptForPayment, backfillSubscriptionPayments, backfillMissingInvoices, markHalted, markPending, markCancelled, ACTIVE_STATES, PENDING_AUTH_STATES, RENEWAL_GRACE_DAYS };
+module.exports = { activateFromSubscription, recordSubscriptionCharge, ensureSubscriptionInvoice, sendSubscriptionReceiptEmail, resendReceiptForPayment, backfillSubscriptionPayments, backfillMissingInvoices, markHalted, markPending, markCancelled, ACTIVE_STATES, PENDING_AUTH_STATES, RENEWAL_GRACE_DAYS, graceOnly };

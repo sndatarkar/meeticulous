@@ -479,8 +479,10 @@ const createVendorSubscription = async (req, res) => {
     if (prof?.razorpay_subscription_id && ["pending", "authenticated"].includes(prof.subscription_status)) {
       try {
         const existingSub = await razorpaySubscriptions.fetchSubscription(prof.razorpay_subscription_id);
-        // Razorpay subscription states before the first successful charge.
-        const PRE_AUTH_STATES = ["created", "authenticated", "pending"];
+        // Razorpay states a checkout can still complete. Not 'pending': that is a
+        // live mandate whose charge failed (a Pro renewal in retry, profile marked
+        // by markPending) — checkout can't re-authorise it, so replace it instead.
+        const PRE_AUTH_STATES = ["created", "authenticated"];
         const n = existingSub?.notes || {};
         const sameTarget =
           PRE_AUTH_STATES.includes(existingSub?.status) &&
@@ -579,9 +581,13 @@ const createVendorSubscription = async (req, res) => {
       // checkout keep the tier for a whole period unpaid, because releaseOrphan
       // deliberately retains plan_expires_at.
       const grantedEnd = new Date(nowMs + (switchInfo?.creditDays || 0) * 86400000).toISOString();
+      // The new mandate's first charge falls due at grantedEnd: give it the same
+      // renewal grace as any live mandate (F5) so a UPI pre-debit retry doesn't
+      // drop a paying, mid-switch host onto Starter.
+      const accessEnd = new Date(Date.parse(grantedEnd) + subscriptionService.RENEWAL_GRACE_DAYS * 86400000).toISOString();
       const { error: upErr } = await supabaseAdmin.from("profiles").update({
         plan: planRecord.slug, billing_cadence: cadence, subscription_status: "pending",
-        razorpay_subscription_id: subscription.id, current_period_end: grantedEnd, plan_expires_at: grantedEnd,
+        razorpay_subscription_id: subscription.id, current_period_end: grantedEnd, plan_expires_at: accessEnd,
         plan_updated_at: nowIso, updated_at: nowIso,
       }).eq("id", req.user.id);
       // Razorpay subscription already created — a silent profile-update failure
@@ -654,9 +660,7 @@ const cancelVendorSubscription = async (req, res) => {
     // Access runs to the end of the paid cycle, without the renewal grace (F5):
     // nothing will be retried after a cancel.
     const cancelPatch = { subscription_status: "cancelled", updated_at: new Date().toISOString() };
-    if (prof.current_period_end && (!prof.plan_expires_at || new Date(prof.current_period_end) < new Date(prof.plan_expires_at))) {
-      cancelPatch.plan_expires_at = prof.current_period_end;
-    }
+    if (subscriptionService.graceOnly(prof)) cancelPatch.plan_expires_at = prof.current_period_end;
     await supabaseAdmin.from("profiles").update(cancelPatch).eq("id", req.user.id);
     auditLog('SUBSCRIPTION_CANCELLED', req.user.id, { subscription_id: prof.razorpay_subscription_id });
     // Churn: host cancelled their own subscription. PostHog-only.

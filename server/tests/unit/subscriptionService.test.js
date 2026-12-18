@@ -17,6 +17,7 @@ jest.mock('../../services/razorpaySubscriptions', () => ({
   getClient: jest.fn(() => Promise.resolve({ payments: { fetch: jest.fn(() => Promise.resolve({ fee: 2360, tax: 360 })) } })),
   fetchPayment: jest.fn(() => Promise.resolve({ fee: 2360, tax: 360 })),
   fetchSubscriptionInvoices: jest.fn(() => Promise.resolve([])),
+  fetchSubscription: jest.fn(() => Promise.resolve({ status: 'halted' })),
 }));
 jest.mock('../../services/ledger/journalTemplates', () => ({ subscriptionPaymentEntry: jest.fn(() => ({ lines: [] })) }));
 jest.mock('../../services/ledger/postingService', () => ({ postSafe: jest.fn(() => Promise.resolve()) }));
@@ -333,6 +334,25 @@ describe('renewal grace', () => {
     const { updates } = wireLifecycle({ ...ROW, plan_expires_at: past });
     await svc.markHalted({ id: 'sub_123' });
     expect(updates.find((x) => x.patch.subscription_status === 'halted').patch.plan_expires_at).toBe(past);
+  });
+
+  // Review fix: Razorpay redelivers a halt we 500'd on; if the host paid in the
+  // meantime the live subscription is active again and the stale halt must not
+  // end the access they just paid for.
+  test('a stale halt (live subscription active again) changes nothing', async () => {
+    require('../../services/razorpaySubscriptions').fetchSubscription.mockResolvedValueOnce({ status: 'active' });
+    const { updates } = wireLifecycle({ ...ROW, plan_expires_at: new Date(Date.now() + 30 * 86400000).toISOString() });
+    await svc.markHalted({ id: 'sub_123' });
+    expect(updates).toHaveLength(0);
+  });
+
+  // Review fix: cancel removes only the grace this code adds. A longer end set
+  // elsewhere (an admin comp, a gift, a stale cycle end) is never cut to a date.
+  test('cancel leaves an end further out than cycle end + grace alone', async () => {
+    const far = '2031-01-01T00:00:00.000Z';
+    const { updates } = wireLifecycle({ ...ROW, plan_expires_at: far });
+    await svc.markCancelled({ id: 'sub_123' });
+    expect(updates.find((x) => x.patch.subscription_status === 'cancelled').patch).not.toHaveProperty('plan_expires_at');
   });
 
   test('pending only marks status', async () => {

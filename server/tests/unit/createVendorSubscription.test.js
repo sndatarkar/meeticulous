@@ -55,6 +55,8 @@ jest.mock('../../services/subscriptionService', () => ({
   activateFromSubscription: jest.fn(),
   ACTIVE_STATES: ['active'],
   PENDING_AUTH_STATES: ['authenticated'],
+  RENEWAL_GRACE_DAYS: 3,
+  graceOnly: (...a) => jest.requireActual('../../services/subscriptionService').graceOnly(...a),
 }));
 jest.mock('../../services/ledger/journalTemplates', () => ({}));
 jest.mock('../../services/ledger/postingService', () => ({ postSafe: jest.fn(() => Promise.resolve()) }));
@@ -186,6 +188,26 @@ describe('createVendorSubscription — pending re-click idempotency (double-char
     expect(res.json.mock.calls[0][0].subscription_id).toBe('sub_AUTH');
   });
 
+  // Review fix: profile 'pending' now also means "Pro renewal failing, Razorpay
+  // retrying" (markPending). Razorpay's 'pending' is a live mandate whose charge
+  // failed — checkout can't re-authorise it, so reusing it would leave the host
+  // unable to pay again until the halt. Only created/authenticated are reused.
+  test('re-click while the mandate is failing a renewal (Razorpay pending) replaces it', async () => {
+    wireProfiles({
+      plan: 'premium', subscription_status: 'pending', current_period_end: null,
+      plan_expires_at: null, plan_activated_at: null, razorpay_subscription_id: 'sub_FAILING', billing_cadence: 'annual',
+      billing_details: BILLING,
+    });
+    razorpaySubscriptions.fetchSubscription.mockResolvedValue({
+      id: 'sub_FAILING', status: 'pending', notes: { vendor_id: 'vendor-1', plan: 'premium', cadence: 'annual' },
+    });
+    const res = mockRes();
+    await ctrl.createVendorSubscription(makeReq({ plan: 'premium', cadence: 'annual', billing: BILLING }), res);
+    expect(razorpaySubscriptions.cancelSubscription).toHaveBeenCalledWith('sub_FAILING', false);
+    expect(razorpaySubscriptions.createSubscription).toHaveBeenCalled();
+    expect(res.json.mock.calls[0][0].subscription_id).toBe('sub_NEW');
+  });
+
   test('re-click with a DIFFERENT cadence while PENDING falls through to cancel+create (legitimate change, not idempotent)', async () => {
     const prof = {
       plan: 'starter',
@@ -274,5 +296,26 @@ describe('cancelVendorSubscription', () => {
     await ctrl.cancelVendorSubscription({ user: { id: 'vendor-1' }, body: {}, ip: '127.0.0.1' }, res);
     expect(razorpaySubscriptions.cancelSubscription).toHaveBeenCalledWith('sub_LIVE', true);
     expect(patches[0]).toMatchObject({ subscription_status: 'cancelled', plan_expires_at: '2027-01-10T00:00:00.000Z' });
+  });
+});
+
+// Review fix: a switch grants the credit days up front; the new mandate's first
+// charge falls due at that end. Give it the same 3-day renewal grace so a UPI
+// pre-debit retry doesn't drop a paying, mid-switch host onto Starter.
+describe('createVendorSubscription — switch', () => {
+  test('the credit end gets the renewal grace on plan_expires_at; current_period_end stays the credit end', async () => {
+    const patches = [];
+    wireProfiles(
+      { plan: 'premium', subscription_status: 'active', razorpay_subscription_id: 'sub_OLD', billing_cadence: 'monthly',
+        current_period_end: new Date(Date.now() + 10 * 86400000).toISOString(),
+        plan_expires_at: new Date(Date.now() + 13 * 86400000).toISOString(),
+        plan_activated_at: new Date(Date.now() - 20 * 86400000).toISOString(), billing_details: BILLING },
+      jest.fn((p) => { patches.push(p); return { eq: jest.fn(() => Promise.resolve({ error: null })) }; }),
+    );
+    const res = mockRes();
+    await ctrl.createVendorSubscription(makeReq({ plan: 'premium', cadence: 'annual', billing: BILLING }), res);
+    const sw = patches.find((p) => p.razorpay_subscription_id === 'sub_NEW');
+    expect(sw).toBeTruthy();
+    expect(new Date(sw.plan_expires_at) - new Date(sw.current_period_end)).toBe(3 * 86400000);
   });
 });
