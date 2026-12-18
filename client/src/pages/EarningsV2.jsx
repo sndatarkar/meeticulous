@@ -69,7 +69,7 @@ const EarningsV2 = () => {
         <Tile label="Net earnings" value={inr(net, { compact: true })} accent hint="Your share, after fees" />
         <Tile label="Gross revenue" value={inr(gross, { compact: true })} hint="Before platform fee" />
         <Tile label="Paid bookings" value={paid.length} hint="In this period" />
-        <Tile label="Commission paid" value={inr(commissionPaid, { compact: true })} hint="Platform fee to date" />
+        <Tile label="Commission paid" value={inr(commissionPaid, { compact: true })} hint="On appointments, to date" />
       </div>
 
       <Panel title="Revenue trend"><EarningsTrendChart paid={paid} /></Panel>

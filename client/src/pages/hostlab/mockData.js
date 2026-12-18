@@ -156,8 +156,8 @@ export const bookings = BK.map(([d, h, m, ci, si, status, payment], i) => {
     client_id: client.id,
     services: { id: service.id, title: service.title, duration: service.duration, price: service.price },
     amount: payment === 'refunded' ? 0 : service.price,
-    // Starter pays 5%, Pro pays nothing — so the fee has to read the plan.
-    // A flat 5% here made Ananya, who is on Pro, pay ₹3.3k of commission on
+    // Starter pays 9%, Pro pays nothing — so the fee has to read the plan.
+    // A flat rate here made Ananya, who is on Pro, pay ₹3.3k of commission on
     // Transactions while Earnings told her she had paid ₹0. One host, two
     // pages, two answers.
     platform_fee: COMMISSION_RATE && service.price ? Math.round(service.price * COMMISSION_RATE) : 0,

@@ -29,9 +29,9 @@ describe('overviewBand', () => {
 });
 
 describe('revenue', () => {
-  it('hides ₹0 deduction lines and folds GST into its line', () => {
-    const lines = deductionLines({ commission: 50, commissionGst: 9, platformFee: 0, platformFeeGst: 0, razorpayFee: 0, refunded: 20 });
-    expect(lines.map(([l, v]) => [l, v])).toEqual([['Commission', 59], ['Refunded', 20]]);
+  it('hides ₹0 deduction lines and never adds the GST that is already inside commission', () => {
+    const lines = deductionLines({ commission: 50, commissionGst: 7.63, platformFee: 0, platformFeeGst: 0, razorpayFee: 0, refunded: 20 });
+    expect(lines.map(([l, v]) => [l, v])).toEqual([['Commission', 50], ['Refunded', 20]]);
   });
   it('labels months as people say them, with a year only across years', () => {
     expect(monthSeries([{ month: '2026-10' }, { month: '2026-11' }]).map((m) => m.label)).toEqual(['Oct', 'Nov']);

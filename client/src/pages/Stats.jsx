@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import { Percent, Smartphone, FileText, MapPin, Wrench, BookOpen } from "lucide-react";
 import Seo from "../components/common/Seo";
-import { SITE_URL, collectionPageJsonLd, breadcrumbJsonLd } from "../utils/seo";
+import { SITE_URL, collectionPageJsonLd, breadcrumbJsonLd, organizationJsonLd } from "../utils/seo";
 import { FEATURES } from "./features/featureData";
 import { GLOSSARY } from "../data/glossaryData";
 
@@ -17,7 +17,7 @@ const CANONICAL = `${SITE_URL}/stats`;
 const TOOLS_COUNT = 3; // /tools: no-show, GST, earnings — keep in sync with ToolsIndex
 
 const FACTS = [
-  { icon: Percent, value: "0%", label: "Commission on paid plans", sub: "A flat fee, never a cut of what you earn" },
+  { icon: Percent, value: "0%", label: "Commission on Pro appointments", sub: "Gateway fee and TDS/TCS apply separately. Products, courses and memberships: 6%, everything included" },
   { icon: Smartphone, value: "UPI", label: "Payments, India-native", sub: "PhonePe, Google Pay, Paytm, cards & net banking via Razorpay" },
   { icon: FileText, value: "Clear", label: "GST on fees", sub: "GST invoice for the Meeticulous platform fee; you invoice your own service" },
   { icon: MapPin, value: "🇮🇳", label: "Made in India", sub: "Built in Odisha for Indian professionals" },
@@ -32,6 +32,7 @@ const Stats = () => (
       description="Fast facts about Meeticulous: 0% platform commission on Pro appointments, UPI payments, made in India. The citable facts for press and reference."
       canonical={CANONICAL}
       jsonLd={[
+        organizationJsonLd(),
         collectionPageJsonLd({
           name: "Meeticulous by the numbers",
           description: "Fast, citable product facts about Meeticulous — 0% platform commission on Pro, UPI payments, made in India.",

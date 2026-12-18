@@ -16,7 +16,7 @@ const GROUPS = [onpage, technical, indexability, links, images, structuredData, 
 const { HOST_DATA_TYPES } = require('../pageClassify');
 const SHOULD_INDEX_TYPES = new Set([...HOST_DATA_TYPES, 'blog', 'static']);
 
-function buildContext(pages, sitemapUrls, gscByUrl = new Map()) {
+function buildContext(pages, sitemapUrls, gscByUrl = new Map(), linkStatus = new Map()) {
   const titleCounts = new Map();
   const descCounts = new Map();
   const internalLinkTargets = new Set();
@@ -26,7 +26,7 @@ function buildContext(pages, sitemapUrls, gscByUrl = new Map()) {
   for (const p of pages) {
     if (p.title) titleCounts.set(p.title, (titleCounts.get(p.title) || 0) + 1);
     if (p.metaDescription) descCounts.set(p.metaDescription, (descCounts.get(p.metaDescription) || 0) + 1);
-    for (const l of p.links?.internal || []) internalLinkTargets.add(l.replace(/\/$/, ''));
+    for (const l of p.links?.internal || []) internalLinkTargets.add(links.linkKey(l)); // /templates#reminders links to /templates
     if (p.url === siteUrl || p.url === `${siteUrl}/`) { homepageTitle = p.title; homepageUrl = p.url; }
   }
   // Shell title = the SPA's built index.html <title>, which un-prerendered routes
@@ -39,7 +39,7 @@ function buildContext(pages, sitemapUrls, gscByUrl = new Map()) {
   for (const [t, c] of titleCounts) { if (c > shellMax) { shellMax = c; shellTitle = t; } }
   if (shellMax < SHELL_TITLE_MIN) shellTitle = null;
   return { pages, sitemapUrls: sitemapUrls || new Set(), titleCounts, descCounts,
-    internalLinkTargets, homepageTitle, homepageUrl, shellTitle, SHOULD_INDEX_TYPES, gscByUrl };
+    internalLinkTargets, homepageTitle, homepageUrl, shellTitle, SHOULD_INDEX_TYPES, gscByUrl, linkStatus };
 }
 
 function decorate(raw) {

@@ -62,13 +62,14 @@ export default function ConsentBanner({ variant = 'full' }) {
     </div>
   );
 
-  // Landing pages keep a thin bottom bar until the visitor opens Customize.
+  // Landing pages and checkout keep a thin bottom bar until the visitor opens Customize.
+  // --page-dock: the height of a checkout's pinned button, so the bar never covers it.
   if (variant === 'slim' && view === 'main') {
     return (
       <div
         role="dialog"
         aria-label="Cookie settings"
-        className="fixed inset-x-0 bottom-0 z-[9999] flex flex-wrap items-center justify-center gap-x-4 gap-y-2 border-t border-black/10 bg-white/95 px-4 pt-2.5 pb-[calc(0.625rem+env(safe-area-inset-bottom,0px))] text-xs text-ink shadow-[0_-2px_12px_rgba(0,0,0,0.08)] backdrop-blur"
+        className="fixed inset-x-0 bottom-[var(--page-dock,0px)] z-[9999] flex flex-wrap items-center justify-center gap-x-4 gap-y-2 border-t border-black/10 bg-white/95 px-4 pt-2.5 pb-[calc(0.625rem+env(safe-area-inset-bottom,0px))] text-xs text-ink shadow-[0_-2px_12px_rgba(0,0,0,0.08)] backdrop-blur"
       >
         <span>We use cookies to run the site and, if you agree, for analytics and ads. <a href="/privacy" className="underline underline-offset-2">Privacy Policy</a></span>
         <div className="w-full max-w-[300px]">{actions}</div>

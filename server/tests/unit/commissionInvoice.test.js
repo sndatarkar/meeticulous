@@ -68,3 +68,36 @@ test('host name lookup failure still mints with a fallback name', async () => {
   expect(mockGen.mock.calls[0][0].buyer.name).toBe('Host');
   expect(result).toEqual({ id: 'com-1', access_token: 'tok-c' });
 });
+
+// Goods sales (product / course / membership) carry commission too. Their invoices
+// key on the sale row's id under their own source type, so they never collide with
+// a booking's 'commission' row or a product's own 'product' fee invoice.
+test.each(['commission_product', 'commission_course', 'commission_membership'])(
+  'a %s sale mints under its own source type, same host buyer', async (sourceType) => {
+    supabaseAdmin.from.mockReturnValue(profileChain({ data: { name: 'Goods Host', billing_details: { gstin: '27ABCDE1234F1Z5', state_code: '27' } } }));
+    await generateCommissionInvoice({ id: 'sale-1', host_id: 'h1', razorpay_payment_id: 'pay_9', commission_taxable: 50.75, commission_gst: 9.13 }, sourceType);
+    const arg = mockGen.mock.calls[0][0];
+    expect(arg.sourceType).toBe(sourceType);
+    expect(arg.sourceId).toBe('sale-1');
+    expect(arg.paymentId).toBe('pay_9');
+    expect(arg.buyer).toEqual(expect.objectContaining({ name: 'Goods Host', gstin: '27ABCDE1234F1Z5', stateCode: '27' }));
+    expect(arg.taxableValue).toBe(50.75);
+    expect(arg.gstAmount).toBe(9.13);
+  });
+
+test('goods commission source types share the BAS-COM series and commission SAC', () => {
+  const { SERIES, SAC_COMMISSION, isCommissionSource } = jest.requireActual('../../config/sellerIdentity');
+  for (const t of ['commission', 'commission_product', 'commission_course', 'commission_membership']) {
+    expect(SERIES[t]).toEqual(SERIES.commission);
+    expect(isCommissionSource(t)).toBe(true);
+  }
+  expect(SERIES.commission.prefix).toBe('BAS-COM');
+  expect(SAC_COMMISSION).toBeTruthy();
+  for (const t of ['booking', 'product', 'subscription', 'reschedule', undefined, null]) expect(isCommissionSource(t)).toBe(false);
+});
+
+test('seeded demo money never takes a real invoice serial', async () => {
+  const result = await generateCommissionInvoice({ id: 's', host_id: 'h1', razorpay_payment_id: 'pay_demo_1', commission_taxable: 10, commission_gst: 1.8 }, 'commission_course');
+  expect(result).toBeNull();
+  expect(mockGen).not.toHaveBeenCalled();
+});

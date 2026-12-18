@@ -16,7 +16,7 @@ import loadRazorpay from './loadRazorpay';
 import { DEFAULT_THEME_COLOR } from './themeUtils';
 
 export async function startMembershipJoin({
-  tier, billing = 'monthly', programName, user, onPaid, onUnverified, onDismiss,
+  tier, billing = 'monthly', programName, user, onPaid, onUnverified, onDismiss, expectDueInr,
 }) {
   if (tier.type === 'free') {
     await joinMembership(tier.id);
@@ -29,6 +29,11 @@ export async function startMembershipJoin({
   const prefill = { name: user?.name, email: user?.email, contact: user?.phone };
   const modal = { ondismiss: () => onDismiss?.() };
 
+  // The page showed a preview of the upgrade amount. If the server's quote differs
+  // (a day turned over, the price changed), stop and let the member see it first.
+  if (sub.upgrade && expectDueInr != null && Math.abs(Number(sub.due_now_inr) - Number(expectDueInr)) >= 0.01) {
+    return { opened: false, review: true, upgrade: true, dueNowInr: Number(sub.due_now_inr) };
+  }
   if (sub.upgrade) {
     new window.Razorpay({
       key: sub.key,

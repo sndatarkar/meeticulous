@@ -67,7 +67,7 @@ export const difference = {
     { title: "Reminders where clients read them", body: "Booking confirmations and reminders go out on WhatsApp as well as email, so fewer sessions are missed." },
     { title: "Clear GST on fees", body: "Meeticulous issues a GST invoice for its own platform fee; you invoice your own service." },
     { title: "Synced with Google Calendar", body: "Your availability stays in step with the calendar you already use, so you don't get double-booked." },
-    { title: "Pricing, stated plainly", body: "Start free on Starter, which takes a small commission on paid bookings. On Pro, commission is 0%." },
+    { title: "Pricing, stated plainly", body: "Start free on Starter, which takes a small commission on paid bookings. On Pro, commission on appointments is 0%." },
   ],
 };
 
@@ -195,7 +195,7 @@ export const faq = {
     },
     {
       q: "Does Meeticulous take a commission?",
-      a: "The free Starter plan takes a small commission on paid bookings. On Pro, commission is 0%. The current rates are on the pricing page.",
+      a: "The free Starter plan takes a small commission on what you sell. Pro takes 0% on appointments and a lower commission on products, courses and memberships. The current rates are on the pricing page.",
     },
     {
       q: "Do clients get reminders?",

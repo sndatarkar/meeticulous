@@ -7,7 +7,7 @@
 const mockSeller = { ready: true, missing: [] };
 jest.mock('../../services/payoutEligibility', () => ({ ...jest.requireActual('../../services/payoutEligibility'), sellerReadiness: jest.fn(async () => mockSeller) }));
 jest.mock('../../config/supabase', () => ({ supabaseAdmin: { from: jest.fn(), rpc: jest.fn() } }));
-jest.mock('../../services/planService', () => ({ hostRate: jest.fn().mockResolvedValue(10) }));
+jest.mock('../../services/planService', () => ({ hostRate: jest.fn().mockResolvedValue(10), showsBranding: jest.fn((p) => p.plan !== 'pro') }));
 jest.mock('../../services/platformConfig', () => ({ getConfig: jest.fn().mockResolvedValue({ platformFee: 10, gstRate: 0.18 }) }));
 const mockOrdersCreate = jest.fn().mockResolvedValue({ id: 'order_1', amount: 40000, currency: 'INR' });
 const mockOrdersFetch = jest.fn();
@@ -147,6 +147,23 @@ describe('compare_price', () => {
     const r2 = res();
     await getCoursePublic({ params: { username: 'u', slug: 's' } }, r2);
     expect(r2.json.mock.calls[0][0].compare_price).toBeNull();
+  });
+
+  test('public payload: the host carries show_branding (Pro hides it), never the plan', async () => {
+    const pick = (plan) => supabaseAdmin.from.mockImplementation(() => ({ select: (cols) => {
+      expect(cols).toMatch(/plan_expires_at/);
+      return { eq: () => ({ single: () => ({ data: { id: 'h1', plan, plan_expires_at: null } }) }) };
+    } }));
+    resolveCatalogItem.mockResolvedValue({ error: null, data: { id: 'c1', price: 500, course_lessons: [], profiles: { name: 'Jane', username: 'jane' } } });
+    pick('pro');
+    const r = res();
+    await getCoursePublic({ params: { username: 'u', slug: 's' } }, r);
+    expect(r.json.mock.calls[0][0].profiles).toEqual({ name: 'Jane', username: 'jane', show_branding: false });
+    pick('free');
+    const r2 = res();
+    await getCoursePublic({ params: { username: 'u', slug: 's' } }, r2);
+    expect(r2.json.mock.calls[0][0].profiles.show_branding).toBe(true);
+    expect(JSON.stringify(r2.json.mock.calls[0][0])).not.toMatch(/plan/);
   });
 
   test('public payload: missing compare_price column falls back to the v3.247 shape (keeps delivery_mode)', async () => {
