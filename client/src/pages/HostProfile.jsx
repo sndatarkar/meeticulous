@@ -1742,7 +1742,7 @@ const HostProfile = ({ tab = 'services', membershipPage = null } = {}) => {
             </div>
           </div>
 
-          <Footer />
+          <Footer variant="compact" />
 
           {/* Floating Bottom-Right macOS Ankur Dock (clamps above Footer, hidden on Pro white-label) */}
           <AnkurDock
