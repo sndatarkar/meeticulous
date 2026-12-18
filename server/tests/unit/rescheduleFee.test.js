@@ -96,3 +96,42 @@ test('2nd reschedule but reschedule_fee flag off → free', async () => {
   expect(r.status).not.toHaveBeenCalledWith(402);
   expect(mockPost).not.toHaveBeenCalled();
 });
+
+// Audit F20: a Starter host's guest cannot reschedule (GUEST_RESCHEDULE_PRO_ONLY), so the
+// fee order must refuse too, or the guest pays and is then refused.
+describe('createRescheduleFeeOrder follows the host plan', () => {
+  const { createRescheduleFeeOrder } = require('../../controllers/paymentController');
+  const feeBooking = (host) => ({ id: 'b1', guest_id: 'g1', reschedule_count: 1, 'profiles!bookings_host_id_fkey': { reschedule_fee: 10, ...host } });
+
+  test('Starter host → 403 GUEST_RESCHEDULE_PRO_ONLY, no order', async () => {
+    const create = jest.fn();
+    razorpayConfig.getClient.mockResolvedValue({ orders: { create } });
+    wire(feeBooking({ plan: 'free', plan_expires_at: null }));
+    const r = res();
+    await createRescheduleFeeOrder({ body: { booking_id: 'b1' }, user: { id: 'g1' } }, r);
+    expect(r.status).toHaveBeenCalledWith(403);
+    expect(r.json).toHaveBeenCalledWith(expect.objectContaining({ code: 'GUEST_RESCHEDULE_PRO_ONLY' }));
+    expect(create).not.toHaveBeenCalled();
+  });
+
+  test('expired Pro host → refused the same way', async () => {
+    const create = jest.fn();
+    razorpayConfig.getClient.mockResolvedValue({ orders: { create } });
+    wire(feeBooking({ plan: 'premium', plan_expires_at: '2020-01-01T00:00:00Z' }));
+    const r = res();
+    await createRescheduleFeeOrder({ body: { booking_id: 'b1' }, user: { id: 'g1' } }, r);
+    expect(r.status).toHaveBeenCalledWith(403);
+    expect(create).not.toHaveBeenCalled();
+  });
+
+  test('live Pro host → the order is created', async () => {
+    const create = jest.fn().mockResolvedValue({ id: 'order_1', amount: 1000, currency: 'INR' });
+    razorpayConfig.getClient.mockResolvedValue({ orders: { create } });
+    razorpayConfig.getKeyId = jest.fn().mockResolvedValue('k');
+    wire(feeBooking({ plan: 'premium', plan_expires_at: '2099-01-01T00:00:00Z' }));
+    const r = res();
+    await createRescheduleFeeOrder({ body: { booking_id: 'b1' }, user: { id: 'g1' } }, r);
+    expect(create).toHaveBeenCalled();
+    expect(r.json).toHaveBeenCalledWith(expect.objectContaining({ razorpay_order_id: 'order_1' }));
+  });
+});

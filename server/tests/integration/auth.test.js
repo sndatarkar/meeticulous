@@ -135,7 +135,9 @@ describe('POST /api/auth/login', () => {
     });
     const res = await request(app).post('/api/auth/login').send({ email: 'jane@vendor.com', password: 'pass123' });
     expect(res.status).toBe(200);
-    expect(res.body.plan).toBe('explorer');
+    // plan is the EFFECTIVE plan (legacy 'explorer' → 'free'); the raw row value is billing_plan (audit F6).
+    expect(res.body.plan).toBe('free');
+    expect(res.body.billing_plan).toBe('explorer');
     expect(res.body.role).toBe('host');
   });
 });
@@ -203,7 +205,9 @@ describe('GET /api/auth/me', () => {
       .get('/api/auth/me')
       .set('Authorization', 'Bearer vendor-token');
     expect(res.status).toBe(200);
-    expect(res.body.plan).toBe('explorer');
+    // plan is the EFFECTIVE plan (legacy 'explorer' → 'free'); the raw row value is billing_plan (audit F6).
+    expect(res.body.plan).toBe('free');
+    expect(res.body.billing_plan).toBe('explorer');
     expect(res.body.role).toBe('host');
   });
 });

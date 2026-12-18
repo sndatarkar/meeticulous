@@ -294,6 +294,15 @@ async function attemptDelivery(deliveryId) {
       return 'skipped';
     }
 
+    // The plan is read again at send time: a retry queued on Pro must not go out once the
+    // host's plan allows no webhooks (audit F23). Dropped, not held against the webhook.
+    if ((await webhookLimit(row.host_id)) === 0) {
+      const { error } = await supabaseAdmin.from('host_webhook_deliveries')
+        .update({ status: 'failed', last_error: 'plan_limit' }).eq('id', row.id).eq('status', 'pending');
+      if (error) console.error('[hostWebhooks] update failed:', error.code || 'error');
+      return 'skipped';
+    }
+
     const { data: claimed, error: claimErr } = await supabaseAdmin
       .from('host_webhook_deliveries')
       .update({ attempts: row.attempts + 1, next_attempt_at: new Date(Date.now() + LEASE_MS).toISOString() })

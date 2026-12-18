@@ -1873,12 +1873,14 @@ const rescheduleBooking = async (req, res) => {
       // [host, guest, service, newTime] (same shape as customerParams/vendorParams,
       // no actionLink → exactly 4). The ack/confirm link stays in email + in-app.
       const rescheduleCtx = { guestName: booking.guest_name, serviceTitle: s?.title, hostName: host.name, when: newWhen };
-      // Guest email always goes; the WhatsApp leg (phone) only inside the Pro gate.
-      if (booking.guest_email || (rescheduleNotify && booking.guest_phone)) {
+      // Guest email always goes. The WhatsApp leg is a Pro perk only when email can
+      // carry the notice: a phone-only guest always hears their booking moved (audit F19).
+      const guestPhone = (rescheduleNotify || !booking.guest_email) ? booking.guest_phone : null;
+      if (booking.guest_email || guestPhone) {
         await NotificationEngine.send({
           event: "BOOKING_RESCHEDULED_CUSTOMER",
           data: {
-            email: booking.guest_email, phone: rescheduleNotify ? booking.guest_phone : null, name: booking.guest_name,
+            email: booking.guest_email, phone: guestPhone, name: booking.guest_name,
             templateParams: customerParams(rescheduleCtx),
             emailData: { ...rescheduleData, ack_url: isHostReschedule ? ackUrl : "" },
             emailUser: { name: booking.guest_name, email: booking.guest_email },

@@ -10,7 +10,7 @@ const mockProfile = { row: null };
 jest.mock('../../config/supabase', () => {
   const chain = (table) => {
     const q = {
-      select: () => q, eq: () => q, in: () => q, order: () => q,
+      select: () => q, eq: () => q, in: () => q, neq: () => q, order: () => q,
       limit: async () => ({ data: table === 'bookings' ? mockBookings.rows : [] }),
       maybeSingle: async () => ({ data: mockProfile.row }),
     };

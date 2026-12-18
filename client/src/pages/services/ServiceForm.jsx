@@ -5,11 +5,12 @@ import { RichEditor, TagInput, FAQBuilder } from '../../components/dashboard/Lis
  * Handles: basic info, thumbnail crop/zoom, rich text, inclusions/exclusions, FAQ builder, notes.
  */
 import { useState, useCallback, useEffect } from 'react';
-import { useNavigate, useLocation } from 'react-router-dom';
+import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { createPortal } from 'react-dom';
 import { ChevronLeft, MapPin, AlertTriangle } from 'lucide-react';
 import { svcCreate, svcUpdate, uploadImage, hostGetCategories, listServiceCategories, hostSuggestServiceCategory, aiGenerateListing, updateProfile, getPriceBenchmark } from '../../services/api';
 import toast from 'react-hot-toast';
+import { toastError } from '../../utils/toastError';
 import { TrendingUp } from 'lucide-react';
 import FeatureGate from '../../components/common/FeatureGate';
 import ThumbnailCropper from '../../components/common/ThumbnailCropper';
@@ -270,11 +271,12 @@ export default function ServiceForm({ initialData, serviceId }) {
   const [aiFields, setAiFields]   = useState(() => new Set());
   const [aiSession, setAiSession] = useState(null);
   const [aiError, setAiError]     = useState('');
+  const [aiUpgrade, setAiUpgrade] = useState(false); // the AI writes quota is a plan limit
   const [aiTweak, setAiTweak]     = useState('');
 
   const runBolt = async (regenerate = false) => {
     if (!BOLT_ENABLED || !form.title.trim() || aiLoading) return;
-    setAiLoading(true); setAiError('');
+    setAiLoading(true); setAiError(''); setAiUpgrade(false);
     try {
       const body = { title: form.title, category: form.category || undefined, price: form.price || undefined, duration: form.duration || undefined };
       if (regenerate && aiSession) { body.session_id = aiSession; if (aiTweak.trim()) body.tweak = aiTweak.trim(); }
@@ -284,6 +286,7 @@ export default function ServiceForm({ initialData, serviceId }) {
       setAiSession(data.session_id);
     } catch (e) {
       setAiError(e?.response?.data?.message || 'AI writing failed. You can fill the form manually.');
+      setAiUpgrade(e?.response?.data?.upgrade_required === true);
     } finally { setAiLoading(false); }
   };
 
@@ -364,7 +367,9 @@ export default function ServiceForm({ initialData, serviceId }) {
       // Surface the first field-level validation error instead of the generic
       // "Validation failed", so a save that trips a field cap tells the host
       // which field + why. (shared helper — see utils/apiError.js)
-      toast.error(fieldError(err, 'Failed to save'));
+      // A plan limit gets the toast with the "See Pro" link (audit F16).
+      if (err?.response?.data?.upgrade_required) toastError(err, 'Failed to save');
+      else toast.error(fieldError(err, 'Failed to save'));
     } finally {
       setSaving(false);
     }
@@ -441,7 +446,7 @@ export default function ServiceForm({ initialData, serviceId }) {
                 </div>
               </div>
               <Input type="text" value={form.title} maxLength={60} required onChange={e => set('title', e.target.value)} placeholder="e.g. SEO Consultancy by Shubham Datarkar" />
-              {aiError && <p className="mt-1 text-xs text-red-500">{aiError}</p>}
+              {aiError && <p className="mt-1 text-xs text-red-500">{aiError}{aiUpgrade && <> <Link to="/dashboard/upgrade?src=limit" className="font-semibold text-maroon underline">See Pro</Link></>}</p>}
               {aiFields.size > 0 && !aiError && !aiLoading && (
                 <p className="mt-1 text-xs text-maroon">
                   ✨ Tithi filled {aiFields.size} field{aiFields.size === 1 ? '' : 's'} — review and edit before saving.

@@ -104,6 +104,7 @@ test('429 when generate quota exhausted', async () => {
   expect(payload.current_plan).toBe('starter');
   expect(payload.limit).toBe(1);
   expect(payload.unlock_at).toBeTruthy();
+  expect(payload.upgrade_required).toBe(true); // the toast offers Pro (audit F16)
 });
 
 test('200 generate returns fields + new session_id, consumes quota', async () => {
@@ -178,6 +179,7 @@ test('regenerate at the per-session cap returns 429, generateListing not called'
   await generateAiListing({ user: { id: 'h1' }, vendorPlan: 'starter', body: { title: 'X', session_id: OWNED_SESSION_ID } }, res);
   expect(res.status).toHaveBeenCalledWith(429);
   expect(res.json.mock.calls[0][0].message).toMatch(/regeneration limit/i);
+  expect(res.json.mock.calls[0][0].upgrade_required).toBeUndefined(); // a per-draft cap, not a plan limit
   expect(generateListing).not.toHaveBeenCalled();
 });
 

@@ -8,6 +8,10 @@ jest.mock('../../services/planService', () => ({
   // The renewal email reads the plan's display name straight from the row, so a
   // rename never leaves a stale label in a customer-facing send.
   getPlan: jest.fn(async (slug) => ({ slug, name: slug === 'premium' ? 'Pro' : 'Pro (Partner)' })),
+  // What Starter changes, read from the free row (never literals in the email).
+  FREE_PLAN: 'free',
+  getRate: jest.fn(async (slug, surface) => (slug === 'free' && surface === 'appointments' ? 9 : 0)),
+  getLimit: jest.fn(async (slug, key) => (slug === 'free' && key === 'crm' ? 50 : -1)),
 }));
 
 jest.mock('../../services/planGiftService', () => ({ giftedHostIds: jest.fn(async () => new Set()) }));
@@ -95,4 +99,42 @@ test('a T-7 cycle end is found and shown even with the 3-day grace on plan_expir
   expect(NotificationEngine.send.mock.calls[0][0].data.emailData.days_left).toBe(7);
   const [, horizon] = lte.find(([col]) => col === 'plan_expires_at');
   expect(new Date(horizon).getTime()).toBeGreaterThan(Date.now() + 10 * DAY);
+});
+
+// Audit F13: an auto-renewing mandate renews itself; "your plan ends" is only for
+// hosts whose plan will NOT renew (cancelled, halted, pending, or no mandate).
+test('active mandate 7 days out → no send', async () => {
+  wire({ profiles: [host({ plan: 'premium', subscription_status: 'active', razorpay_subscription_id: 'sub_1' })] });
+  const r = await processSubscriptionExpiry();
+  expect(r).toEqual({ sent: 0 });
+  expect(NotificationEngine.send).not.toHaveBeenCalled();
+});
+
+test('cancelled 7 days out → one send carrying the Starter terms from the plan rows', async () => {
+  wire({ profiles: [host({ plan: 'premium', subscription_status: 'cancelled' })] });
+  const r = await processSubscriptionExpiry();
+  expect(r).toEqual({ sent: 1 });
+  expect(NotificationEngine.send.mock.calls[0][0].data.emailData).toMatchObject({ commission_pct: 9, crm_limit: 50 });
+});
+
+test('halted and pending still get the warning', async () => {
+  wire({ profiles: [host({ id: 'h1', email: 'a@example.com', subscription_status: 'halted' }), host({ id: 'h2', email: 'b@example.com', subscription_status: 'pending' })] });
+  const r = await processSubscriptionExpiry();
+  expect(r).toEqual({ sent: 2 });
+});
+
+test('the template says the plan ends and names what Starter changes, from variables', () => {
+  const t = require('../../config/emailTemplates').find((x) => x.event_key === 'SUBSCRIPTION_EXPIRING');
+  const all = `${t.subject} ${t.preview_text} ${t.html_content}`;
+  expect(all).toMatch(/ends on \{\{expiry_date\}\}/);
+  expect(all).toContain('{{commission_pct}}% commission');
+  expect(all).toContain('{{crm_limit}} most recent clients');
+  expect(all).not.toMatch(/renews on/i);
+});
+
+// Legacy one-time annual payers were backfilled 'active' with NO mandate: nothing will
+// renew them, so they still need the warning.
+test('active status without a mandate still gets the warning', async () => {
+  wire({ profiles: [host({ plan: 'premium', subscription_status: 'active', razorpay_subscription_id: null })] });
+  expect(await processSubscriptionExpiry()).toEqual({ sent: 1 });
 });
