@@ -16,7 +16,7 @@ import UpgradeOffer from "./upgrade/UpgradeOffer";
 import { chargeFor } from "./upgrade/offerModel";
 import GiftedProCard from "../components/dashboard/GiftedProCard";
 import PlanComparison from "../components/pricing/PlanComparison";
-import { commissionLines } from "../data/plans";
+import { commissionLines, FOUNDING } from "../data/plans";
 import { validPlan, clearPlanIntent } from '../utils/planIntent';
 import { toastError } from '../utils/toastError';
 
@@ -157,7 +157,22 @@ const UpgradePlan = ({ embedded = false, offer = false } = {}) => {
   // Only show the manage panel for a REAL auto-renew mandate. Legacy one-time
   // annual vendors are 'active' but have no mandate — they re-subscribe via the
   // plan cards below (which migrates them onto auto-renew rails).
-  const hasActiveSub = user?.has_payment_mandate && (status === "active" || status === "cancelled") && currentPlan !== "starter";
+  const hasActiveSub = user?.has_payment_mandate && (status === "active" || status === "cancelled") && !isFreePlan(user?.plan);
+
+  // The plan on the mandate, as the row knows it (no normalizePlan: premium_founding must
+  // find its own price, not Pro's). /api/plans lists only buyable rows and the founding
+  // row is archived, so it falls back to the founding price checkout charges (FOUNDING).
+  const billingSlug = user?.billing_plan || user?.plan;
+  const billingRow = plans.find((p) => p.slug === billingSlug)
+    || (billingSlug === "premium_founding" && plans.find((p) => p.slug === "premium")
+      ? { ...plans.find((p) => p.slug === "premium"), slug: billingSlug, annual_price: Math.round((FOUNDING.yearly / (1 + GST_RATE)) * 100) / 100 }
+      : null);
+  // What moving to Starter changes, from the free row already on the page (cancel confirm).
+  const freeRow = plans.find((p) => isFreePlan(p.slug));
+  const fmtLong = (d) => d.toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" });
+  const starterLine = freeRow
+    ? ` After ${expiry ? fmtLong(expiry) : "this period"} you move to Starter: ${Number(freeRow.commission_rates?.appointments ?? freeRow.commission_percentage) || 0}% on appointments, ${freeRow.limits?.crm ?? 0} most recent clients, phone numbers masked.`
+    : "";
 
   return (
     <div className={embedded ? '' : 'mx-auto max-w-6xl'}>
@@ -412,7 +427,7 @@ const UpgradePlan = ({ embedded = false, offer = false } = {}) => {
           is already loaded; no extra fetch. */}
       <Sheet open={showDetails} onClose={() => setShowDetails(false)} side="right" title="Subscription details">
         {(() => {
-          const myPlan = plans.find((p) => p.slug === currentPlan);
+          const myPlan = billingRow;
           const renewCadence = user?.billing_cadence || cadence;
           const base = myPlan ? priceFor(myPlan, renewCadence) : 0;
           const tax = Math.round(base * GST_RATE * 100) / 100;
@@ -421,7 +436,7 @@ const UpgradePlan = ({ embedded = false, offer = false } = {}) => {
           const canSwitch = myPlan && priceFor(myPlan, otherCadence) > 0;
           return (
             <div className="px-2 pb-4">
-              <p className="mb-1 text-lg font-semibold text-neutral-900">{planLabel(currentPlan, currentPlan)}</p>
+              <p className="mb-1 text-lg font-semibold text-neutral-900">{planLabel(billingSlug, myPlan?.name || currentPlan)}</p>
 
               <div className={cn("mb-5 rounded-xl p-4 text-sm", status === "cancelled" ? "bg-blush" : "bg-pink-50")}>
                 <p className="font-semibold text-neutral-800">
@@ -465,13 +480,6 @@ const UpgradePlan = ({ embedded = false, offer = false } = {}) => {
                   </dd>
                 </div>
               </dl>
-
-              <p className="mt-5 text-sm text-neutral-500">
-                Need more resources?{" "}
-                <button type="button" className="font-semibold text-primary hover:opacity-80" onClick={() => setShowDetails(false)}>
-                  Upgrade to a higher plan.
-                </button>
-              </p>
             </div>
           );
         })()}
@@ -490,7 +498,7 @@ const UpgradePlan = ({ embedded = false, offer = false } = {}) => {
       <ConfirmSheet
         open={confirmCancel}
         title="Cancel auto-renew?"
-        message="You keep full access until the end of your current billing period. Auto-renewal will stop."
+        message={`You keep full access until the end of your current billing period. Auto-renewal will stop.${starterLine}`}
         confirmLabel="Cancel auto-renew"
         cancelLabel="Keep plan"
         onConfirm={doCancel}
