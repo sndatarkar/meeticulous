@@ -1,5 +1,5 @@
 ---
-last_verified: 2026-11-12
+last_verified: 2026-12-18
 verified_against: server/routes/invoiceRoutes.js, server/services/invoiceService.js
 product_area: invoices
 ---
@@ -19,7 +19,10 @@ A GST tax invoice, not just a payment receipt. Each invoice carries:
 ## What gets an invoice
 
 - Your **Pro subscription** payments.
-- Your **bookings** (and digital products) where tax applies.
+- Your **bookings** where tax applies (the Platform Fee).
+- For hosts: a **commission invoice** for the Meeticulous commission on your sales.
+
+Digital products, video courses and memberships don't come with a Meeticulous GST invoice for the buyer today: there's no Meeticulous fee on them, so the confirmation email and Razorpay's payment receipt are the buyer's record.
 
 ## Where to find yours
 
