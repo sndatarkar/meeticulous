@@ -78,5 +78,13 @@ const SERIES = {
   reschedule:   { code: 'RSF', prefix: 'BAS-RSF' },  // guest-paid reschedule fee
   product:      { code: 'PRD', prefix: 'BAS-PRD' },  // digital-product platform fee
 };
+// Commission on goods sales (product / course / membership) is the same supply as a
+// booking's commission, so it shares the BAS-COM series and SAC. Its own source_type
+// keeps (source_type, source_id) unique: a product purchase already owns a 'product'
+// fee invoice, and 'commission' source_ids are booking ids.
+// CA to confirm: per-sale vs monthly consolidated (Rule 47), SAC, one shared series.
+const GOODS_COMMISSION_SOURCES = ['commission_product', 'commission_course', 'commission_membership'];
+for (const t of GOODS_COMMISSION_SOURCES) SERIES[t] = SERIES.commission;
+const isCommissionSource = (t) => t === 'commission' || GOODS_COMMISSION_SOURCES.includes(t);
 
-module.exports = { seller, SAC_SUBSCRIPTION, SAC_BOOKING, SAC_COMMISSION, SAC_RESCHEDULE, SAC_PRODUCT, SERIES };
+module.exports = { seller, SAC_SUBSCRIPTION, SAC_BOOKING, SAC_COMMISSION, SAC_RESCHEDULE, SAC_PRODUCT, SERIES, isCommissionSource };

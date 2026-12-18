@@ -12,7 +12,7 @@ const { safeError } = require('../utils/httpError');
 const { supabaseAdmin } = require('../config/supabase');
 const { audit } = require('../services/auditService');
 const { hasPermission } = require('../lib/adminPermissions');
-const { seller, SAC_SUBSCRIPTION, SERIES } = require('../config/sellerIdentity');
+const { seller, SAC_SUBSCRIPTION, SERIES, isCommissionSource } = require('../config/sellerIdentity');
 const { DEFAULTS } = require('../lib/pricingEngine');
 const period = require('../services/gst/gstPeriod');
 const engine = require('../services/gst/gstEngine');
@@ -294,7 +294,7 @@ const getReport = async (req, res) => {
         return res.json({ period: range, ...(await reconcileService.reconcile({ from: range.from, to: range.to })) });
       case 'customer-gstin': {
         const map = new Map();
-        for (const r of rows.filter((x) => x.source_type !== 'commission' && x.buyer_gstin)) {
+        for (const r of rows.filter((x) => !isCommissionSource(x.source_type) && x.buyer_gstin)) {
           const g = map.get(r.buyer_gstin) || { gstin: r.buyer_gstin, name: r.buyer_name, taxable: 0, gst: 0, count: 0 };
           g.taxable += Number(r.taxable_value) || 0; g.gst += (Number(r.cgst) || 0) + (Number(r.sgst) || 0) + (Number(r.igst) || 0); g.count += 1;
           map.set(r.buyer_gstin, g);
@@ -304,7 +304,7 @@ const getReport = async (req, res) => {
       case 'vendor-gstin': {
         // Host commission invoices: the host is the counterparty carrying the GSTIN.
         const map = new Map();
-        for (const r of rows.filter((x) => x.source_type === 'commission')) {
+        for (const r of rows.filter((x) => isCommissionSource(x.source_type))) {
           const k = r.buyer_gstin || `NO-GSTIN:${r.buyer_name}`;
           const g = map.get(k) || { gstin: r.buyer_gstin || null, name: r.buyer_name, taxable: 0, gst: 0, count: 0 };
           g.taxable += Number(r.taxable_value) || 0; g.gst += (Number(r.cgst) || 0) + (Number(r.sgst) || 0) + (Number(r.igst) || 0); g.count += 1;
