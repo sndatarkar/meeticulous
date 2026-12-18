@@ -7,10 +7,8 @@
 .bl-topics{display:flex;gap:10px;margin:10px -20px 0;padding:6px 20px;overflow-x:auto;scrollbar-width:none}
 .bl-topics::-webkit-scrollbar{display:none}
 @media (min-width:1024px){.bl-hero{padding-top:40px}.bl-topics{margin-top:18px}}
-.bl-card{transition:transform var(--dur-base) var(--ease-out),box-shadow var(--dur-base) var(--ease-out)}
+/* Cards never lift on hover (founder, 2026-12-18): the title turning maroon is the hover sign. */
 .bl-tint{transition:background-color var(--dur-fast) ease}
 .bl-press:active{transform:translateY(1px)}
-@media (hover:hover) and (pointer:fine){.bl-card:hover{transform:translateY(-2px);box-shadow:var(--shadow-md)}}
-@media (prefers-reduced-motion:reduce){.bl-card:hover{transform:none}}
 /* Chrome draws its own blue clear cross; "Show everything" already clears the search. */
 .bl-hero input::-webkit-search-cancel-button{display:none}
