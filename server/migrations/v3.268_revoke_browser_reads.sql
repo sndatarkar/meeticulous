@@ -13,7 +13,8 @@
 -- Roll back: grant SELECT on the same two tables back to the two browser roles
 -- (only if a browser read is ever added on purpose, with RLS reviewed first).
 --
--- Status: NOT APPLIED. Apply on live only on the founder's go.
+-- Status: APPLIED 2026-12-18 on the live Meeticulous DB (founder's go). Verified:
+-- anon/authenticated hold no SELECT on either table; service_role still does.
 
 REVOKE SELECT ON TABLE public.bookings FROM anon, authenticated;
 REVOKE SELECT ON TABLE public.availability FROM anon, authenticated;
