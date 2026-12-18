@@ -155,6 +155,8 @@ async function generateAiListing(req, res) {
           return res.status(429).json({
             message: `You've used your ${limit} AI generation${limit === 1 ? '' : 's'} for the ${plan} plan.`,
             current_plan: plan, limit, unlock_at: unlockAt,
+            // A plan limit (Pro writes without a cap): the client toast links to Pro.
+            upgrade_required: true,
           });
         }
       }

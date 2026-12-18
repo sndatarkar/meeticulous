@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import toast from 'react-hot-toast';
+import { toastError } from '../../utils/toastError';
 import { ArrowLeft, ArrowRight, Clock, Loader2, Repeat, MapPin, Sparkles, Video } from 'lucide-react';
 import {
   activateFreePlan,
@@ -126,7 +127,8 @@ const ServiceStep = () => {
     } catch (error) {
       const status = error.response?.status;
       const msg = error.response?.data?.message;
-      if (status === 429) toast.error(msg || "You've used your AI writing for now — your title works fine on its own.");
+      if (error.response?.data?.upgrade_required) toastError(error); // AI writes quota: links to Pro
+      else if (status === 429) toast.error(msg || "You've used your AI writing for now — your title works fine on its own.");
       else if (status === 503) toast.error('AI writing is unavailable right now — your title works fine on its own.');
       else toast.error(msg || 'Tithi could not write that — try a clearer title.');
     } finally {
