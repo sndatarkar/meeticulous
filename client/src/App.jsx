@@ -1212,8 +1212,6 @@ function App() {
               slug URL in ONE hop; the edge 301s real requests the same way. */}
           <Route path="/:profileSlug/products/:productSlug" element={<ProductPurchase />} />
           <Route path="/:profileSlug/products/:productSlug/checkout" element={<ProductCheckout />} />
-          {/* DESIGN BRANCH ONLY: the old checkout, for now-vs-proposed screenshots. Remove before the PR. */}
-          <Route path="/:profileSlug/products/:productSlug/checkout-old" element={<ProductPurchase key="product-checkout" checkoutPage />} />
           <Route path="/:username/courses/:slug" element={<CoursePage />} />
           <Route path="/:username/courses/:slug/checkout" element={<CourseCheckout />} />
           <Route path="/:username/courses/:slug/enrolled" element={<CourseEnrolled />} />
