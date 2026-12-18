@@ -66,7 +66,8 @@ jest.mock('../../services/bookingCapture', () => ({
 }));
 jest.mock('../../services/bookingConfirmation', () => ({ sendBookingConfirmation: jest.fn().mockResolvedValue() }));
 jest.mock('../../services/subscriptionService', () => ({
-  ACTIVE_STATES: ['active', 'authenticated'],
+  ACTIVE_STATES: ['active'],
+  PENDING_AUTH_STATES: ['authenticated'],
   activateFromSubscription: jest.fn().mockResolvedValue(), markHalted: jest.fn(), markCancelled: jest.fn(),
 }));
 jest.mock('../../services/membershipBillingService', () => ({

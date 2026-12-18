@@ -17,7 +17,11 @@ const { computeSubscriptionBreakdown, round2 } = require('../lib/pricingEngine')
 const { normCadence } = require('../lib/subscriptionPricing');
 
 const unixToIso = (sec) => (sec ? new Date(Number(sec) * 1000).toISOString() : null);
-const ACTIVE_STATES = ['active', 'authenticated'];
+// Only a CHARGED subscription grants the plan. 'authenticated' means the mandate
+// is authorised but nothing has been charged yet (a deferred start_at, or a UPI
+// AutoPay mandate before its first debit): it is followed, never activated (F1).
+const ACTIVE_STATES = ['active'];
+const PENDING_AUTH_STATES = ['authenticated'];
 // UPI-AutoPay mandate-registration "auth" captures are a fixed nominal debit
 // (₹1–5). An absolute ceiling separates them from any real plan charge without
 // depending on the (mutable) plan list price. Kept comfortably above the ₹1–5
@@ -40,6 +44,21 @@ async function activateFromSubscription({ rzpSub, rzpPayment = null }) {
   const planSlug = planService.normalizeSlug(notes.plan);
   const cadence = normCadence(notes.cadence) || 'monthly';
   if (!vendorId || !notes.plan) return { activated: false, reason: 'missing subscription notes' };
+
+  // F1: no plan before a real charge. An authorised-but-uncharged mandate, or a
+  // ₹1–5 UPI mandate-auth token, only records the mandate so the reconciler keeps
+  // following it. plan / plan_expires_at / current_period_end stay untouched, so a
+  // switching host keeps the credit days already granted. Scoped to the profile's
+  // own mandate so a late webhook for a replaced subscription can't re-point it.
+  const isAuthToken = rzpPayment?.amount != null && Number(rzpPayment.amount) / 100 <= AUTH_TOKEN_MAX_RUPEES;
+  if (rzpSub.status !== 'active' || isAuthToken) {
+    await supabaseAdmin.from('profiles').update({
+      razorpay_subscription_id: rzpSub.id,
+      subscription_status: 'authenticated',
+      updated_at: new Date().toISOString(),
+    }).eq('id', vendorId).eq('razorpay_subscription_id', rzpSub.id);
+    return { activated: false, reason: 'awaiting first charge' };
+  }
 
   const paymentId = rzpPayment?.id || null;
 
@@ -604,4 +623,4 @@ async function markCancelled(rzpSub) {
   });
 }
 
-module.exports = { activateFromSubscription, recordSubscriptionCharge, ensureSubscriptionInvoice, sendSubscriptionReceiptEmail, resendReceiptForPayment, backfillSubscriptionPayments, backfillMissingInvoices, markHalted, markCancelled, ACTIVE_STATES };
+module.exports = { activateFromSubscription, recordSubscriptionCharge, ensureSubscriptionInvoice, sendSubscriptionReceiptEmail, resendReceiptForPayment, backfillSubscriptionPayments, backfillMissingInvoices, markHalted, markCancelled, ACTIVE_STATES, PENDING_AUTH_STATES };
