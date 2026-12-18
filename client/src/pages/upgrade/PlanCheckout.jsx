@@ -16,7 +16,7 @@ import toast from 'react-hot-toast';
 import CheckoutFrame, { CheckoutButton, useCheckoutWide } from '../../components/checkout/CheckoutFrame';
 import SwipeToPay from '../../components/checkout/SwipeToPay';
 import BillingStateInput from '../../components/ui/BillingStateInput';
-import ServerRoomMascot, { MASCOT_META } from '../../components/loaders/ServerRoomMascot';
+import CheckoutCrew, { CheckoutField as Field } from '../../components/checkout/CheckoutCrew';
 import { useAuth } from '../../context/AuthContext';
 import { getPublicPlans, createSubscription, syncSubscription, getMe, activateFreePlan, advanceToLive } from '../../services/api';
 import useFoundingSpots from '../../hooks/useFoundingSpots';
@@ -66,46 +66,6 @@ const JOBS = [
   { agent: 'ankur', doing: 'Ankur is sending your invoice', done: 'Invoice sent' },
   { agent: 'tara', doing: 'Tara is opening your insights', done: 'Insights ready' },
 ];
-function Crew({ task, onDone }) {
-  const [active, setActive] = useState(0);
-  useEffect(() => {
-    let off = false;
-    const t = JOBS.map((_, i) => setTimeout(() => !off && setActive(i + 1), (i + 1) * 700));
-    const min = new Promise((r) => t.push(setTimeout(r, JOBS.length * 700 + 300)));
-    Promise.all([task, min]).then(([res]) => !off && onDone(res));
-    return () => { off = true; t.forEach(clearTimeout); };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-  const now = JOBS[Math.min(active, JOBS.length - 1)];
-  return (
-    <div className="ck-crew" role="status" aria-live="polite">
-      <h2>Switching on Pro</h2>
-      <p className="ck-sub">{active < JOBS.length ? `${now.doing}…` : 'All done. Opening your plan…'}</p>
-      <ol className="ck-crew__slots">
-        {JOBS.map((j, i) => {
-          const s = i < active ? 'done' : i === active ? 'work' : 'wait';
-          return (
-            <li key={j.agent} className={`ck-crew__slot is-${s}`}>
-              <ServerRoomMascot agent={j.agent} size={56} expression={s === 'done' ? 'excited' : 'happy'} withShadow={false} />
-              <span className="ck-crew__text"><b>{MASCOT_META[j.agent].name}</b><span>{s === 'done' ? j.done : s === 'work' ? 'Working on it' : 'Up next'}</span></span>
-              {s === 'work' && <i className="ck-crew__bar" aria-hidden="true" />}
-            </li>
-          );
-        })}
-      </ol>
-      <p className="ck-crew__count">{Math.min(active, JOBS.length)} of {JOBS.length} done</p>
-    </div>
-  );
-}
-
-const Field = ({ id, label, error, hint, ok, wideRow, children }) => (
-  <div className={`ck-field${wideRow ? ' ck-wide' : ''}${error ? ' ck-field--bad' : ok ? ' ck-field--ok' : ''}`}>
-    <label htmlFor={id}>{label}</label>
-    <div className="ck-line">{children}</div>
-    {(error || hint) && <p id={`${id}-hint`} className="ck-hint" role={error ? 'alert' : undefined}>{error || hint}</p>}
-  </div>
-);
-
 export default function PlanCheckout({ mode = 'dashboard' }) {
   const onboarding = mode === 'onboarding';
   const { slug } = useParams();
@@ -272,7 +232,7 @@ export default function PlanCheckout({ mode = 'dashboard' }) {
 
   let screen; let action; let note = null; let dockAction; let dockInfo = null;
   if (finalizing) {
-    screen = <Crew task={finalizing} onDone={finished} />;
+    screen = <CheckoutCrew title="Switching on Pro" jobs={JOBS} doneText="All done. Opening your plan…" task={finalizing} onDone={finished} />;
   } else if (stuck) {
     // Paid, but the server doesn't show Pro yet (webhook lag or a failed read).
     screen = (
@@ -326,7 +286,7 @@ export default function PlanCheckout({ mode = 'dashboard' }) {
       <>
         {count(1)}
         <h2>{onboarding ? 'Go live on Pro' : 'Choose how you pay for Pro'}</h2>
-        <p className="ck-sub">0% commission. Pays for itself at {rupees(breakEven(yearly.total, 'annual'))} a month in bookings.</p>
+        <p className="ck-sub">0% commission on Pro. Pays for itself at {rupees(breakEven(yearly.total, 'annual'))} a month in bookings.</p>
         <div className="ck-opts" role="radiogroup" aria-label="Plan">
           {tiles.map((o) => pick(o))}
           {starter && pick(starter, 'ck-opt ck-opt--free')}
@@ -409,7 +369,7 @@ export default function PlanCheckout({ mode = 'dashboard' }) {
             <div><small>Plan</small><b>Pro</b><span>{lines?.discount > 0 ? 'Founding price, locked for life' : 'All Pro tools'}</span></div>
             <div><small>Renews</small><b>{renews.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}</b><span>{renews.getFullYear()} · {rupees(lines?.total)}</span></div>
           </div>
-          <p className="ck-ticket__what">0% commission on appointments, starting with your next booking</p>
+          <p className="ck-ticket__what">0% commission on Pro, starting with your next booking</p>
         </div>
         <div className="ck-boxes">
           <div className="ck-box"><ReceiptText {...icon} /><b>GST invoice</b><span>{rupees(lines?.total)} paid · in your Invoices</span><Link className="ck-link ck-link--plain" to="/dashboard/invoices">View invoice</Link></div>
@@ -417,7 +377,7 @@ export default function PlanCheckout({ mode = 'dashboard' }) {
         </div>
         <ul className="ck-after">
           <li><b>Now:</b> Pro tools are on. Your GST invoice is in Invoices.</li>
-          <li><b>Next booking:</b> 0% commission, and a WhatsApp reminder to your guest.</li>
+          <li><b>Next booking:</b> 0% commission on Pro, and a WhatsApp reminder to your guest.</li>
           <li><b>{fmtDay(renews)}:</b> renews by itself. Cancel before then in Plan &amp; billing.</li>
         </ul>
       </>
