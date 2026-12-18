@@ -497,7 +497,7 @@ export default function YourPage() {
               <UsernameField user={user} onChanged={(u) => updateUser({ ...user, username: u })} />
               <div className="flex flex-col gap-1.5">
                 <p className="mb-0 text-[13px] font-semibold text-ink lg:text-[14px]">Category</p>
-                <CategoriesSection plan={plan}
+                <CategoriesSection
                   onSaved={(data) => updateUser({ ...user, primary_category: data.primary_category, categories: data.categories })} />
               </div>
             </div>

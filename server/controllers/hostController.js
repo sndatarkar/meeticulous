@@ -561,9 +561,11 @@ const updateProfile = async (req, res) => {
   }
 };
 
-// GET /api/host/categories — current host's primary + categories
+// GET /api/host/categories — current host's primary + categories, plus the plan's
+// category limit (0 locked, N, -1 unlimited) so the dashboard needs no slug list.
 const getMyCategories = async (req, res) => {
   try {
+    const limit = await planService.getLimit(req.vendorPlan || planService.FREE_PLAN, 'categories');
     const { data, error } = await supabaseAdmin
       .from('profiles')
       .select('primary_category, categories')
@@ -573,6 +575,7 @@ const getMyCategories = async (req, res) => {
     res.json({
       primary_category: data?.primary_category || null,
       categories: Array.isArray(data?.categories) ? data.categories : [],
+      limit,
     });
   } catch (error) {
     safeError(res, error);
