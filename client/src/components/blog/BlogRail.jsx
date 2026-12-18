@@ -58,6 +58,9 @@ const TocRow = ({ open, children }) => {
 export const BlogToc = ({ headings }) => {
   const [active, setActive] = useState(0);
   const [offset, setOffset] = useState(0);
+  // After a click the page glides past other headings; hold the clicked row open until it
+  // stops, so the rows in between don't open and close one after another.
+  const held = useRef({ until: 0, timer: 0 });
 
   useEffect(() => {
     let frame = 0;
@@ -70,10 +73,20 @@ export const BlogToc = ({ headings }) => {
       });
       setActive(current);
     };
-    const onScroll = () => { if (!frame) frame = requestAnimationFrame(update); };
+    const hold = held.current;
+    const onScroll = () => {
+      if (hold.until) {
+        // Released 150ms after the last scroll event, or after 2s if the page never moves.
+        clearTimeout(hold.timer);
+        hold.timer = setTimeout(() => { hold.until = 0; update(); }, 150);
+        if (Date.now() < hold.until) return;
+        hold.until = 0;
+      }
+      if (!frame) frame = requestAnimationFrame(update);
+    };
     update();
     window.addEventListener('scroll', onScroll, { passive: true });
-    return () => { window.removeEventListener('scroll', onScroll); cancelAnimationFrame(frame); };
+    return () => { window.removeEventListener('scroll', onScroll); cancelAnimationFrame(frame); clearTimeout(hold.timer); };
   }, [headings]);
 
   // Every row above the open one is a single line, so the marker's place is known before
@@ -88,7 +101,7 @@ export const BlogToc = ({ headings }) => {
         <ol>
           {headings.map((h, i) => (
             <li key={h.id}>
-              <a href={`#${h.id}`} title={i === active ? undefined : h.label} aria-current={i === active ? 'true' : undefined}>
+              <a href={`#${h.id}`} onClick={() => { held.current.until = Date.now() + 2000; setActive(i); }} title={i === active ? undefined : h.label} aria-current={i === active ? 'true' : undefined}>
                 <TocRow open={i === active}>{i + 1}. {h.label}</TocRow>
               </a>
             </li>
