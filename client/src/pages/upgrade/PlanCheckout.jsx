@@ -50,9 +50,9 @@ const renewDate = (cadence) => {
 };
 
 // Starter's commission, as the founder wants it said (2026-12-18).
-const STARTER_FEES = `Free · ${STARTER_COMMISSION_PCT}% on appointments, ${STARTER_GOODS_COMMISSION_PCT}% on the rest`;
+const STARTER_FEES = `${STARTER_COMMISSION_PCT}% on appointments, ${STARTER_GOODS_COMMISSION_PCT}% on the rest`;
 
-const PRO_ADDS = ['0% commission on appointments', 'WhatsApp reminders on every booking', 'Guests reschedule themselves', 'Your full client book, with history'];
+const PRO_ADDS = ['WhatsApp reminders on every booking', 'Guests reschedule themselves', 'Your full client book, with history'];
 
 // Confirming: one slot per mascot (BRAND_RULES: Rupy money, Pal bookings, Ankur sending, Tara insights).
 const JOBS = [
@@ -238,10 +238,10 @@ export default function PlanCheckout({ mode = 'dashboard' }) {
     const save = r2(monthlyYear - yearly.total);
     const savePct = Math.round((1 - yearly.total / monthlyYear) * 100);
     const opts = [
-      { id: 'annual', name: 'Pro yearly', price: rupees(r2(yearly.total / 12)), was: rupees(monthly.total), per: '/ month', tag: `Best value · save ${savePct}%`,
-        sub: `Billed yearly at ${rupees(yearly.total)}. You save ${rupees(save)} a year.`,
-        extra: yearly.discount > 0 ? `Founding price, locked for life · ${founding?.left} of ${founding?.limit} spots left` : null },
-      { id: 'monthly', name: 'Pro monthly', price: rupees(monthly.total), per: '/ month', sub: `Billed monthly. ${rupees(monthlyYear)} a year.` },
+      { id: 'annual', name: 'Pro yearly', price: rupees(r2(yearly.total / 12)), was: rupees(monthly.total), per: '/ month', tag: `Save ${savePct}%`,
+        sub: `${rupees(yearly.total)} billed yearly · save ${rupees(save)}`,
+        extra: yearly.discount > 0 ? `Founding price for life · ${founding?.left} spots left` : null },
+      { id: 'monthly', name: 'Pro monthly', price: rupees(monthly.total), per: '/ month', sub: `${rupees(monthlyYear)} a year` },
       ...(onboarding ? [{ id: 'starter', name: 'Starter', price: '₹0', per: '', sub: STARTER_FEES }] : []),
     ];
     const tiles = opts.filter((o) => o.id !== 'starter');
@@ -257,7 +257,7 @@ export default function PlanCheckout({ mode = 'dashboard' }) {
       <>
         {count(1)}
         <h2>{onboarding ? 'Go live on Pro' : 'Choose how you pay for Pro'}</h2>
-        <p className="ck-sub">0% commission on appointments. Pro pays for itself once you take {rupees(breakEven(yearly.total, 'annual'))} a month in paid appointments.</p>
+        <p className="ck-sub">0% commission. Pays for itself at {rupees(breakEven(yearly.total, 'annual'))} a month in bookings.</p>
         <div className="ck-opts" role="radiogroup" aria-label="Plan">
           {tiles.map((o) => pick(o))}
           {starter && pick(starter, 'ck-opt ck-opt--free')}
@@ -267,7 +267,7 @@ export default function PlanCheckout({ mode = 'dashboard' }) {
             {PRO_ADDS.map((t) => <li key={t}><Check size={16} strokeWidth={2.4} aria-hidden="true" />{t}</li>)}
           </ul>
         ) : (
-          <p className="ck-loss">On Starter, ₹10,000 of appointments costs you {rupees(10000 * STARTER_COMMISSION_PCT / 100)} in commission. On Pro it costs ₹0.</p>
+          <p className="ck-loss">₹10,000 in bookings: {rupees(10000 * STARTER_COMMISSION_PCT / 100)} commission on Starter, ₹0 on Pro.</p>
         )}
       </>
     );

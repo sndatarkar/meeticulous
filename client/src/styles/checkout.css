@@ -236,10 +236,13 @@
 /* Starter: the last option, one quiet row under the Pro tiles. */
 .ck-opt--free { grid-column: 1 / -1; display: grid; grid-template-areas: 'head price' 'sub price'; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0 12px; min-height: 0; padding: 12px 18px; background: transparent; box-shadow: inset 0 0 0 1.5px var(--border-1); }
 .ck-opt--free .ck-opt__head { grid-area: head; min-height: 0; }
+.ck-opt--free:not([aria-checked='true']) { grid-template-areas: 'head price'; }
 .ck-opt--free .ck-opt__price { grid-area: price; margin: 0; }
 .ck-opt--free .ck-opt__price b { font-size: 20px; }
 .ck-opt--free .ck-opt__sub { grid-area: sub; padding: 0; }
 .ck-loss { margin-top: 16px !important; padding: 12px 16px; border-radius: 16px; background: var(--warning-bg); color: var(--marigold-800); font-size: 13.5px; }
+/* Only the picked option explains itself; the rest show name and price. */
+.ck-opt:not([aria-checked='true']) :is(.ck-opt__sub, .ck-opt__price s) { display: none; }
 .ck-adds { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 16px; margin: 20px 0 0; padding: 0; list-style: none; font-size: 14px; }
 .ck-adds li { display: flex; align-items: center; gap: 8px; }
 .ck-adds svg { flex: none; color: var(--ck-ink); }
@@ -257,6 +260,7 @@
   .ck-opt__price span { font-size: 12px; }
   .ck-opt__sub { grid-area: sub; padding: 0; font-size: 12.5px; }
   .ck-opt--free:not([aria-checked='true']) { background: transparent; }
+  .ck-opt:not([aria-checked='true']) { grid-template-areas: 'head price'; padding-block: 12px; }
   .ck-adds { grid-template-columns: minmax(0, 1fr); }
 }
 
