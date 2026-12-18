@@ -50,7 +50,7 @@ async function processSubscriptionExpiry() {
 
     const { data: rows, error } = await supabaseAdmin
       .from('profiles')
-      .select('id, name, email, plan, plan_expires_at, current_period_end, subscription_status')
+      .select('id, name, email, plan, plan_expires_at, current_period_end, subscription_status, razorpay_subscription_id')
       .not('plan_expires_at', 'is', null)
       .gte('plan_expires_at', nowIso).lte('plan_expires_at', horizon)
       .limit(500);
@@ -58,7 +58,7 @@ async function processSubscriptionExpiry() {
       // Legacy schema without current_period_end → retry without it.
       if (/current_period_end/.test(error.message)) {
         const retry = await supabaseAdmin
-          .from('profiles').select('id, name, email, plan, plan_expires_at, subscription_status')
+          .from('profiles').select('id, name, email, plan, plan_expires_at, subscription_status, razorpay_subscription_id')
           .not('plan_expires_at', 'is', null).gte('plan_expires_at', nowIso).lte('plan_expires_at', horizon).limit(500);
         if (retry.error) { console.error('sub expiry scan:', retry.error.message); return { sent: 0 }; }
         return await fanOut(retry.data || [], now);
@@ -89,7 +89,8 @@ async function fanOut(rows, now) {
     if (!p.email || isFreeSlug(p.plan) || gifted.has(p.id)) continue;
     // An active mandate renews itself: no "your plan ends" mail every cycle (audit
     // F13). Cancelled, halted, pending or no mandate at all will lapse: warn them.
-    if (p.subscription_status === 'active') continue;
+    // ('active' with no mandate = a legacy one-time annual payer: nothing renews it.)
+    if (p.subscription_status === 'active' && p.razorpay_subscription_id) continue;
     const expiry = new Date(p.current_period_end || p.plan_expires_at);
     const daysLeft = Math.ceil((expiry.getTime() - now) / DAY_MS);
     if (!SEND_ON_DAYS.has(daysLeft)) continue;

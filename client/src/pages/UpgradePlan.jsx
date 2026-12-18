@@ -88,7 +88,10 @@ const UpgradePlan = ({ embedded = false, offer = false } = {}) => {
   // plan on the row / mandate, for billing facts only. A free effective plan over a paid
   // billing plan = a lapsed Pro: the offer reads "Renew Pro".
   const currentPlan = normalizePlan(user?.plan);
-  const lapsedPro = isFreePlan(user?.plan) && !!user?.billing_plan && !isFreePlan(user.billing_plan);
+  // An active mandate is never lapsed: on renewal day the plan reads free until the charge
+  // lands, and "Renew Pro" there would start a second subscription.
+  const lapsedPro = isFreePlan(user?.plan) && !!user?.billing_plan && !isFreePlan(user.billing_plan)
+    && !(user?.has_payment_mandate && user?.subscription_status === "active");
   const gift = user?.gift || null; // complimentary Pro from the team (session payload)
   // Current tier rank, used to tell upgrades from downgrades. Falls back to 0
   // when the current plan isn't in the public list (e.g. an archived/admin tier)
@@ -157,7 +160,9 @@ const UpgradePlan = ({ embedded = false, offer = false } = {}) => {
   // Only show the manage panel for a REAL auto-renew mandate. Legacy one-time
   // annual vendors are 'active' but have no mandate — they re-subscribe via the
   // plan cards below (which migrates them onto auto-renew rails).
-  const hasActiveSub = user?.has_payment_mandate && (status === "active" || status === "cancelled") && !isFreePlan(user?.plan);
+  // The mandate's plan (billing_plan), not the effective one: on renewal day the effective
+  // plan reads free for a moment and the manage panel must not vanish.
+  const hasActiveSub = user?.has_payment_mandate && (status === "active" || status === "cancelled") && !isFreePlan(user?.billing_plan || user?.plan);
 
   // The plan on the mandate, as the row knows it (no normalizePlan: premium_founding must
   // find its own price, not Pro's). /api/plans lists only buyable rows and the founding

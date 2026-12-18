@@ -142,6 +142,16 @@ describe('UpgradePlanV2 — the offer a Starter host sees', () => {
     expect(screen.queryByText('Your plan', { selector: 'div' })).toBeNull();
   });
 
+  // Renewal day: plan_expires_at = the period end, so `plan` reads free until the charge
+  // webhook lands. An active mandate is about to renew: keep the billing view, never
+  // offer "Renew Pro" (a second payment).
+  test('an active mandate in the renewal window keeps the billing view', async () => {
+    show({ plan: 'free', billing_plan: 'premium', has_payment_mandate: true, subscription_status: 'active', plan_expires_at: '2020-01-01T00:00:00Z' });
+    expect(await screen.findByText('Plan & billing', { selector: 'h1' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /renew pro/i })).toBeNull();
+    expect(screen.getAllByRole('button', { name: 'Cancel auto-renew' }).length).toBeGreaterThan(0);
+  });
+
   test('a host who was never on Pro still reads Get Pro', async () => {
     show({ plan: 'free', billing_plan: 'free' });
     expect(await screen.findByRole('button', { name: /get pro for ₹899/i })).toBeTruthy();

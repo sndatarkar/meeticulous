@@ -27,8 +27,8 @@ const DAY_MS = 86400000;
 const NONE_TTL_MS = 10 * 60 * 1000;
 const _cache = new Map(); // hostId -> { at, value: ISO string | null }
 
-/** created_at of the host's first booking that got past an unpaid hold (any status but
- *  `pending`), or null. A cancelled first booking still started the taste: cancelling it
+/** created_at of the host's first booking that got past an unpaid hold (not `pending`,
+ *  and not an unpaid hold the stale-hold reaper cancelled), or null. A cancelled first booking still started the taste: cancelling it
  *  must not restart the 60 days (audit F23). */
 async function firstBookingAt(hostId) {
   if (!hostId) return null;
@@ -38,7 +38,7 @@ async function firstBookingAt(hostId) {
   try {
     const { data } = await supabaseAdmin
       .from('bookings').select('created_at')
-      .eq('host_id', hostId).neq('status', 'pending')
+      .eq('host_id', hostId).neq('status', 'pending').neq('payment_status', 'unpaid')
       .order('created_at', { ascending: true }).limit(1);
     value = data?.[0]?.created_at || null;
   } catch (_) { /* fail-open: treated as not started */ }
