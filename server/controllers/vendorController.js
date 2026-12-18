@@ -13,6 +13,8 @@ const { computeSettlementBalance } = require('../services/settlementService');
 const { sanitizeLikeTerm } = require('../utils/searchSanitize');
 const { canActivateMore } = require('../middleware/planMiddleware');
 const { parseListRange } = require('../utils/pagination');
+const { redactBookingContact } = require('../lib/contactVisibility');
+const planService = require('../services/planService');
 
 // ─── TRANSACTIONS ─────────────────────────────────────────────────────────────
 
@@ -29,8 +31,10 @@ const getTransactions = async (req, res) => {
       dateTo = '',
     } = req.query;
 
-    const from = (parseInt(page) - 1) * parseInt(limit);
-    const to   = from + parseInt(limit) - 1;
+    // Capped: an uncapped limit let one call pull a host's whole history (F2).
+    const pageSize = Math.min(100, Math.max(1, parseInt(limit) || 20));
+    const from = (Math.max(1, parseInt(page) || 1) - 1) * pageSize;
+    const to   = from + pageSize - 1;
 
     // Vendors only see PAID bookings here too — an unpaid/pending booking is a
     // lead, visible to Admin only, not the vendor's transaction history. This
@@ -39,7 +43,7 @@ const getTransactions = async (req, res) => {
     // confirmed/completed/cancelled) may still narrow within paid bookings.
     let query = supabaseAdmin
       .from('bookings')
-      .select('*, services(title, price, duration)', { count: 'exact' })
+      .select('*, services(title, price, duration, meeting_mode)', { count: 'exact' })
       .eq('host_id', req.user.id)
       .eq('payment_status', 'paid')
       .order('created_at', { ascending: sort === 'asc' })
@@ -63,7 +67,15 @@ const getTransactions = async (req, res) => {
     const { data, error, count } = await query;
     if (error) return safeError(res, error);
 
-    res.json({ data: data || [], total: count || 0, page: parseInt(page), limit: parseInt(limit) });
+    // Same guest-phone rule as the bookings list (contactVisibility): hidden
+    // until 15 min before the session. Plan resolved once for the whole page.
+    const { data: host } = await supabaseAdmin
+      .from('profiles').select('plan, plan_expires_at').eq('id', req.user.id).single();
+    const hostPlan = planService.resolveVendorPlan(host || {});
+    const now = Date.now();
+    const rows = (data || []).map((b) => redactBookingContact(b, { role: 'host', plan: hostPlan }, now));
+
+    res.json({ data: rows, total: count || 0, page: Math.max(1, parseInt(page) || 1), limit: pageSize });
   } catch (error) {
     safeError(res, error);
   }
