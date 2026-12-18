@@ -66,15 +66,25 @@ describe('<Footer>', () => {
     ['Membership', 'Marketplace'].forEach((t) => {
       expect(linkIn('Explore', t)).toBeUndefined();
       const li = [...col('Explore').querySelectorAll('li')].find((x) => x.textContent.startsWith(t));
-      expect(li.textContent).toBe(`${t}Soon`);
+      expect(li.textContent).toBe(`${t} · Soon`);
     });
   });
 
   test('badges: Products + Courses (New), Changelog (New), Careers (Hiring), Membership + Marketplace (Soon)', () => {
     renderFooter();
-    expect(screen.getAllByText('New')).toHaveLength(3);
-    expect(screen.getAllByText('Hiring')).toHaveLength(1);
-    expect(screen.getAllByText('Soon')).toHaveLength(2);
+    // Plain words in blush, not pink pills (one colour on the maroon).
+    expect(screen.getAllByText('· New')).toHaveLength(3);
+    expect(screen.getAllByText('· Hiring')).toHaveLength(1);
+    expect(screen.getAllByText('· Soon')).toHaveLength(2);
+    screen.getAllByText(/^· /).forEach((el) => expect(el.className).not.toMatch(/bg-pink|rounded-full/));
+  });
+
+  test('one CTA: the band; no second "Become a host" link, no lighter stripe', () => {
+    renderFooter();
+    const signups = screen.getAllByRole('link').filter((a) => a.getAttribute('href') === '/become-a-host');
+    expect(signups).toHaveLength(1);
+    expect(signups[0].className).not.toContain('bg-maroon');
+    expect(col('Features').querySelector('button').className).not.toContain('text-pink');
   });
 
   test('"WhatsApp us" in Company opens WhatsApp in a new tab', () => {
@@ -159,5 +169,27 @@ describe('<Footer>', () => {
       .toEqual(['/terms', '/privacy', '/refund', '/guest-terms', '/host-agreement', '/host-fees']);
     expect(screen.queryByRole('link', { name: /Get started for free/i })).toBeNull();
     expect(screen.queryByLabelText('Instagram')).toBeNull();
+  });
+  test('compact variant (host pages): trust row, guest legal, Powered by, no sign-up band, no columns', () => {
+    const { container } = render(<MemoryRouter><Footer variant="compact" /></MemoryRouter>);
+    ['Secure payment', 'Clear refund rules', 'Help with a booking'].forEach((t) => expect(screen.getByText(t)).toBeTruthy());
+    const legal = screen.getByRole('navigation', { name: 'Legal' });
+    expect([...legal.querySelectorAll('a')].map((a) => a.getAttribute('href')))
+      .toEqual(['/privacy', '/terms', '/refund', '/guest-terms', '/help']);
+    // Guests never see host-only documents here.
+    expect(container.querySelector('a[href="/host-agreement"]')).toBeNull();
+    expect(container.querySelector('a[href="/host-fees"]')).toBeNull();
+    expect(screen.queryByRole('link', { name: /Get started for free/i })).toBeNull();
+    expect(screen.getByRole('link', { name: /Create your own booking page/ }).getAttribute('href')).toBe('/become-a-host');
+    expect(screen.queryByRole('navigation', { name: 'Features' })).toBeNull();
+    expect(screen.getByText(/Operated and Hand crafted by the humans of Rajmudra Media LLP/)).toBeTruthy();
+  });
+
+  test('compact variant leaves room for a pinned price bar only when asked', () => {
+    const { container, unmount } = render(<MemoryRouter><Footer variant="compact" stickyBar /></MemoryRouter>);
+    expect(container.querySelector('footer').className).toContain('pb-[calc(6rem+env(safe-area-inset-bottom))]');
+    unmount();
+    const r = render(<MemoryRouter><Footer variant="compact" /></MemoryRouter>);
+    expect(r.container.querySelector('footer').className).not.toContain('6rem');
   });
 });
