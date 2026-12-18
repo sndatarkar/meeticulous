@@ -444,12 +444,14 @@ export default function MembershipCheckout({ host, data, tier, tierSlug, onReloa
         )}
         <div className="ck-boxes">
           <div className="ck-box">
-            <span className="ck-box__head"><FileText size={20} strokeWidth={2} aria-hidden="true" /><b>Member posts</b></span>
+            <FileText size={20} strokeWidth={2} aria-hidden="true" />
+            <b>Member posts</b>
             <span>Everything for {tier.name} members is open now.</span>
             <Link className="ck-link ck-link--plain" to={base}>Read them</Link>
           </div>
           <div className="ck-box">
-            <span className="ck-box__head"><CreditCard size={20} strokeWidth={2} aria-hidden="true" /><b>{view.free ? 'Membership' : 'Billing'}</b></span>
+            <CreditCard size={20} strokeWidth={2} aria-hidden="true" />
+            <b>{view.free ? 'Membership' : 'Billing'}</b>
             <span>{view.free ? 'Move up or leave any time.' : 'Change plan or cancel any time.'}</span>
             <Link className="ck-link ck-link--plain" to="/user/memberships">Manage</Link>
           </div>
