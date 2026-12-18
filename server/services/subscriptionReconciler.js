@@ -24,7 +24,10 @@ const subscriptionService = require('./subscriptionService');
 // How long a mandate may sit un-authorized before it's treated as abandoned.
 // UPI AutoPay authorization completes within minutes, so an hour is generous.
 const PENDING_TTL_MIN = Number(process.env.SUBSCRIPTION_PENDING_TTL_MIN || 60);
-const PRE_AUTH_STATES = ['created', 'authenticated', 'pending'];
+// Only a mandate that was never authorised can be abandoned. 'authenticated'
+// (authorised, deferred start) and 'pending' (a renewal charge failed, Razorpay
+// is retrying — markPending, F5) are live mandates and are never released.
+const RELEASABLE_STATES = ['created'];
 
 // platform_settings row holding the last-run summary, surfaced read-only in
 // Admin → Settings → Payment so an operator can see orphan cleanup activity.
@@ -89,7 +92,7 @@ async function reconcile() {
         await subscriptionService.markHalted(rzpSub);
       } else if (['cancelled', 'expired', 'completed'].includes(rzpSub.status)) {
         await subscriptionService.markCancelled(rzpSub);
-      } else if (PRE_AUTH_STATES.includes(rzpSub.status) && ageMs > ttlMs) {
+      } else if (RELEASABLE_STATES.includes(rzpSub.status) && ageMs > ttlMs) {
         // Mandate never authorized within the grace window → abandoned. Cancel
         // the dangling mandate and free the vendor to retry.
         await releaseOrphan(p.id, p.razorpay_subscription_id, { cancel: true });

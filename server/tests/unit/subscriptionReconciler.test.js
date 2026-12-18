@@ -116,6 +116,21 @@ describe('subscriptionReconciler — orphan cleanup', () => {
     expect(r).toEqual({ healed: 0, released: 0, recorded: 0, invoiced: 0 });
   });
 
+  // F5: markPending puts a renewing host in 'pending' while Razorpay retries a
+  // failed renewal (Razorpay status 'pending'). That mandate is live — releasing
+  // it would cancel a paying host's subscription an hour into the retries.
+  test('a renewal in retry (Razorpay pending) is never released', async () => {
+    const updates = wire([{ id: 'v7', razorpay_subscription_id: 'sub_RETRY', updated_at: iso(5 * HOUR) }]);
+    razorpaySubscriptions.fetchSubscription.mockResolvedValue({ id: 'sub_RETRY', status: 'pending' });
+
+    const { reconcile } = require('../../services/subscriptionReconciler');
+    const r = await reconcile();
+
+    expect(razorpaySubscriptions.cancelSubscription).not.toHaveBeenCalled();
+    expect(updates).toHaveLength(0);
+    expect(r).toEqual({ healed: 0, released: 0, recorded: 0, invoiced: 0 });
+  });
+
   test('the pending scan also follows rows recorded as authenticated', async () => {
     const scans = [];
     wire([]);
