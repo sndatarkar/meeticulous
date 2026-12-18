@@ -49,11 +49,11 @@ import {
 } from '../../data/plans';
 import ToolLogo from './toolLogos';
 import razorpayLogo from '../enterprise-v2/assets/logo/razorpay.png';
-import OperatorCredit from '../../components/common/OperatorCredit';
 import PageGuides from '../../components/common/PageGuides';
 import PageByline from '../../components/common/PageByline';
 import ForFaqIntro from '../../components/common/ForFaqIntro';
 import { pickTestimonials } from '../../data/testimonials';
+import FooterFade from '../../components/common/footer/FooterFade';
 
 const START = '/become-a-host';      // real host signup funnel
 const LOGIN = '/login?as=host'; // host login (Google-only door)
@@ -149,34 +149,6 @@ const FAQ = [
   { q: 'Is there a free plan?', a: 'Yes. The Starter plan is free forever — an online booking page, unlimited slots and bookings, UPI payments, and 24-hour and 1-hour reminders — with a 9% commission per paid appointment. Pro takes appointment commission to 0% and adds WhatsApp automation and growth tools.' },
 ];
 
-const FOOTER_COLS = [
-  { title: 'Product', links: [
-    { label: 'Features', href: '#features' },
-    { label: 'Pricing', to: '/pricing' },
-    { label: 'Integrations', href: '#features' },
-    { label: "What's New", to: '/changelog' },
-  ] },
-  { title: 'For Businesses', links: [
-    { label: 'Sports & Turf', to: '/for/sports-turf' },
-    { label: 'Chartered Accountants', to: '/for/chartered-accountants' },
-    { label: 'Consultants', to: '/for/business-consultant' },
-    { label: 'Salons', to: '/for/salon' },
-    { label: 'Fitness', to: '/for/fitness' },
-    { label: 'More professions', to: '/solutions' },
-  ] },
-  { title: 'Resources', links: [
-    { label: 'Blog', to: '/blog' },
-    { label: 'Help Centre', to: '/help' },
-    { label: 'FAQs', href: '#faq' },
-    { label: 'How It Works', href: '#how' },
-  ] },
-  { title: 'Company', links: [
-    { label: 'About', to: '/about' },
-    { label: 'Contact', to: '/contact' },
-    { label: 'Privacy', to: '/privacy' },
-    { label: 'Terms', to: '/terms' },
-  ] },
-];
 
 /* ─────────────────────────────  PRIMITIVES  ────────────────────────────── */
 
@@ -813,7 +785,8 @@ export default function SportsTurf() {
       </section>
 
       {/* ═══════════════ 13 · FINAL CTA (floodlit) ═══════════════ */}
-      <section className="relative overflow-hidden px-5 py-24 text-center sm:px-8" style={{ background: 'radial-gradient(120% 120% at 50% 0%, #123A24 0%, #0B0F12 60%)' }}>
+      <section className="ft-fade-pad relative overflow-hidden px-5 py-24 text-center sm:px-8" style={{ background: 'radial-gradient(120% 120% at 50% 0%, #123A24 0%, #0B0F12 60%)' }}>
+        <FooterFade />
         <div aria-hidden className="pointer-events-none absolute -top-16 left-1/2 h-56 w-[42rem] -translate-x-1/2 rounded-full" style={{ background: 'radial-gradient(closest-side, rgba(163,230,53,0.18), transparent)' }} />
         <div className="relative mx-auto w-full lg:w-[70%]">
 
@@ -824,40 +797,11 @@ export default function SportsTurf() {
             Set up your booking page today and give players a simpler way to reserve a slot.
           </Reveal>
           <Reveal delay={0.14} className="mt-8">
-            <CtaButton to={START} className="!px-8 !py-4">Start for Free <ArrowRight size={16} /></CtaButton>
           </Reveal>
           <Reveal as="p" delay={0.18} className="mt-4 text-xs text-white/60">No credit card required</Reveal>
         </div>
       </section>
 
-      {/* ═══════════════ 14 · FOOTER ═══════════════ */}
-      <footer className="border-t border-black/5 px-5 py-16 sm:px-8" style={{ background: "var(--mt-white)" }}>
-        <div className="mx-auto max-w-7xl">
-          <div className="grid gap-10 lg:grid-cols-[1.4fr_repeat(4,1fr)]">
-            <div>
-              <div className="font-heading text-lg font-extrabold text-[color:var(--ca-ink)]">Meeticulous</div>
-              <p className="mt-2 max-w-xs text-sm text-neutral-500">The simpler way to take slot bookings.</p>
-              <CtaButton to={START} className="mt-5">Start for Free <ArrowRight size={15} /></CtaButton>
-            </div>
-            {FOOTER_COLS.map((col) => (
-              <div key={col.title}>
-                <div className="text-xs font-bold uppercase tracking-wide text-neutral-600">{col.title}</div>
-                <ul className="mt-4 space-y-2.5">
-                  {col.links.map((l) => (
-                    <li key={l.label}>
-                      <NavLink item={l} className="text-sm text-neutral-600 transition-colors hover:text-[color:var(--ca-primary)] hover:no-underline" />
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))}
-          </div>
-          <div className="mt-12 flex flex-col items-center justify-between gap-3 border-t border-black/5 pt-6 text-center sm:flex-row sm:text-left">
-            <p className="text-xs text-neutral-500">© {new Date().getFullYear()} Meeticulous. <OperatorCredit /></p>
-            <p className="text-xs text-neutral-500">Made for India&apos;s turf &amp; sports venues</p>
-          </div>
-        </div>
-      </footer>
     </div>
   );
 }

@@ -734,7 +734,16 @@ function App() {
   // Signed-in users get the footer on public pages too: every app shell
   // (/dashboard, /user, /admin, /vendor-register, community shell…) is already
   // covered by hideNavbar, so a session alone is no reason to drop it.
-  const hideFooter = hideNavbar || isAuthPage;
+  // Profession pages (/for/*) draw their own navbar but use the site footer
+  // (footer redesign 2026-12-18): their final section fades into it.
+  const isForPage = location.pathname.startsWith('/for/');
+  const hideFooter = (hideNavbar && !isForPage) || isAuthPage;
+  // Pages a guest reaches through a host get the compact footer (cream, guest
+  // legal links, "Powered by"): service, product and course pages and a host's
+  // badge page. Host profiles render it themselves (HostProfile.jsx).
+  const hostBadges = /^\/([^/]+)\/badges\/?$/.exec(location.pathname);
+  const isHostBadgesPage = !!hostBadges && !RESERVED_FIRST_SEGMENTS.includes(hostBadges[1].toLowerCase());
+  const compactFooter = isProductPage || serviceChrome || isHostBadgesPage;
 
   // Support bot rides along on public + host surfaces, but not admin, onboarding,
   // auth, or the stripped error/offline chrome.
@@ -1282,7 +1291,9 @@ function App() {
           state's minimal footer (useMinimalFooter) still renders there. */}
       {footerMode === 'minimal'
         ? !chromeHidden && !location.pathname.startsWith('/admin') && <Footer variant="minimal" />
-        : !isProductPage && !serviceChrome && !hideFooter && <Footer variant="full" showSignupCta={!/^\/(?:how-it-works|enterprise)\/*$/i.test(location.pathname)} />}
+        : !hideFooter && (compactFooter
+          ? <Footer variant="compact" stickyBar={!isHostBadgesPage} />
+          : <Footer variant="full" showSignupCta={!/^\/(?:how-it-works|enterprise)\/*$/i.test(location.pathname)} />)}
       </RouteErrorBoundary>
       {!hideBot && (
         <Suspense fallback={null}>
