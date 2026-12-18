@@ -4,7 +4,6 @@ import { ArrowUp, ArrowUpRight, ChevronDown } from 'lucide-react';
 import OperatorCredit from './OperatorCredit';
 import DoodleWordmark from './footer/DoodleWordmark';
 import { openConsentSettings } from './ConsentBanner';
-import './footer/footerStrips.css';
 
 const EMAIL = 'team@meeticulous.com';
 
@@ -20,111 +19,109 @@ const GRID_TILE =
   "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 40 40'%3E%3Cpath d='M40 0V40H0' fill='none' stroke='%23FFFFFF' stroke-opacity='0.05' stroke-width='1'/%3E%3C/svg%3E";
 const GRID_FADE = 'radial-gradient(ellipse 80% 75% at 50% 40%, #000 35%, transparent 100%)';
 
-// Site footer link map (footer redesign, founder-approved 2026-12-18). The
-// footer is the site map: every public page that no menu reaches lives here, so
-// the navbar can shrink later. Every href is a real route in App.jsx.
-// One job per column, at most 10 links each (founder rule):
-//   Features — what the product does · For hosts — evaluate and sign up ·
-//   Explore — find and book (guests) · Resources — learn and join in ·
-//   Company — who we are · Help & contact — get a person · Legal.
-// `badge` is used sparingly, only where the founder asked for one.
+// Site footer link map — the founder's final list (2026-12-18), plus the
+// additions he approved. Six columns, at most 9 links each. Every internal href
+// is a real route in App.jsx. `soon: true` = no page yet: shown as plain text
+// with a "Soon" badge, never a dead link. `badge` only where the founder asked.
 // /compare and /solutions are hubs that carry crawlable links to every
 // /compare/* and /for/* page — keep both linked.
+const PARENT_COMPANY = 'https://rajmudramedia.com/?utm_source=meeticulous&utm_medium=footer&utm_campaign=parent_company';
 const COLUMNS = [
   {
     title: 'Features',
     links: [
-      { t: 'Online scheduling', href: '/features/online-scheduling' },
       { t: 'Booking pages', href: '/features/booking-pages' },
       { t: 'Payments', href: '/features/payments' },
       { t: 'Reminders', href: '/features/notifications' },
-      { t: 'Google Calendar', href: '/features/google-calendar' },
-      { t: 'Availability', href: '/features/availability' },
       { t: 'Client management', href: '/features/client-management' },
-      { t: 'Reviews & ratings', href: '/features/reviews' },
+      { t: 'Products', href: '/features/digital-products' },
       { t: 'Analytics', href: '/features/analytics' },
-      { t: 'Digital products', href: '/features/digital-products' },
+      { t: 'AI agents', href: '/agents' },
+      { t: 'Online scheduling', href: '/features/online-scheduling' },
+      { t: 'Google Calendar', href: '/features/google-calendar' },
+    ],
+  },
+  {
+    title: 'Explore',
+    links: [
+      { t: 'Hosts', href: '/explore/hosts' },
+      { t: 'Services', href: '/explore/services' },
+      { t: 'Products', href: '/explore/products', badge: 'New' },
+      { t: 'Courses', href: '/explore/courses', badge: 'New' },
+      { t: 'Membership', soon: true },
+      { t: 'Categories', href: '/services' },
+      { t: 'Leaderboards', href: '/leaderboard' },
+      { t: 'Marketplace', soon: true },
+      { t: 'Curated lists', href: '/lists' },
     ],
   },
   {
     title: 'For hosts',
     links: [
       { t: 'Become a host', href: '/become-a-host' },
-      { t: 'Log in', href: '/login' },
-      { t: 'Pricing', href: '/pricing' },
       { t: 'How it works', href: '/how-it-works' },
-      { t: 'Industries', href: '/solutions' },
+      { t: 'Comparison', href: '/compare' },
+      { t: 'Earnings calculator', href: '/earnings-calculator' },
+      { t: 'Pricing', href: '/pricing' },
       { t: 'Enterprise', href: '/enterprise' },
-      { t: 'Templates', href: '/templates' },
-      { t: 'Compare tools', href: '/compare' },
-      { t: 'Booking software guide', href: '/appointment-booking-software' },
-    ],
-  },
-  {
-    title: 'Explore',
-    links: [
-      { t: 'Everything', href: '/explore' },
-      { t: 'Services', href: '/explore/services' },
-      { t: 'Hosts', href: '/explore/hosts' },
-      { t: 'By profession', href: '/services' },
-      { t: 'Courses', href: '/explore/courses', badge: 'New' },
-      { t: 'Products', href: '/explore/products', badge: 'New' },
-      { t: 'Curated lists', href: '/lists' },
-      { t: 'Leaderboard', href: '/leaderboard' },
-      { t: 'Host badges', href: '/badges' },
+      { t: 'Host fee schedule', href: '/host-fees' },
+      { t: 'Industries', href: '/solutions' },
+      { t: 'Log in', href: '/login' },
     ],
   },
   {
     title: 'Resources',
     links: [
-      { t: 'Community', href: '/community' },
-      { t: 'Blog', href: '/blog' },
-      { t: 'Tools', href: '/tools' },
-      { t: 'Guides & docs', href: '/help/docs' },
+      { t: 'Newsletter', href: '/newsletter' },
+      { t: 'Blogs', href: '/blog' },
+      { t: 'Guides', href: '/help/docs' },
+      { t: 'Free tools', href: '/tools' },
       { t: 'Glossary', href: '/glossary' },
-      { t: "What's new", href: '/changelog' },
+      { t: 'Moments', href: '/moments' },
+      { t: 'Changelog', href: '/changelog', badge: 'New' },
+      { t: 'Community', href: '/community' },
+      { t: 'Templates', href: '/templates' },
     ],
   },
   {
     title: 'Company',
     links: [
       { t: 'About', href: '/about' },
-      { t: 'Our agents', href: '/agents' },
-      { t: 'Careers', href: '/careers', badge: 'Hiring' },
-      { t: 'Press', href: '/press' },
       { t: 'Wall of love', href: '/wall-of-love' },
-      { t: 'Inaugurators', href: '/inaugurators' },
-      { t: 'Moments', href: '/moments' },
-      { t: 'Meeticulous in numbers', href: '/stats' },
-    ],
-  },
-  {
-    // Links first, then the contact block (ContactBlock).
-    title: 'Help & contact',
-    contact: true,
-    links: [
-      { t: 'Help Center', href: '/help' },
-      { t: 'Support', href: '/support' },
-      { t: 'Report a bug', href: '/report-a-bug' },
+      { t: 'Careers', href: '/careers', badge: 'Hiring' },
+      { t: 'Parent company', href: PARENT_COMPANY },
+      { t: 'Press', href: '/press' },
+      { t: 'Our numbers', href: '/stats' },
       { t: 'Contact us', href: '/contact' },
+      { t: 'Inaugurators', href: '/inaugurators' },
+      { t: 'WhatsApp us', whatsapp: true },
     ],
   },
   {
-    title: 'Legal',
+    title: 'Legal & others',
     links: [
-      { t: 'Terms', href: '/terms' },
       { t: 'Privacy', href: '/privacy' },
+      { t: 'Terms', href: '/terms' },
       { t: 'Refund', href: '/refund' },
-      { t: 'Guest Booking Terms', href: '/guest-terms' },
-      { t: 'Host Agreement', href: '/host-agreement' },
-      { t: 'Host Fee Schedule', href: '/host-fees' },
+      { t: 'Host agreement', href: '/host-agreement' },
+      { t: 'Guest agreement', href: '/guest-terms' },
+      { t: 'Help centre', href: '/help' },
+      { t: 'Support', href: '/support' },
       { t: 'Cookie settings', onClick: openConsentSettings },
+      { t: 'Report a bug', href: '/report-a-bug' },
     ],
   },
 ];
 
 // The minimal footer shows the legal links as one row.
-const LEGAL = COLUMNS.find((c) => c.title === 'Legal').links.filter((l) => l.href);
+const LEGAL = [
+  { t: 'Terms', href: '/terms' },
+  { t: 'Privacy', href: '/privacy' },
+  { t: 'Refund', href: '/refund' },
+  { t: 'Guest Booking Terms', href: '/guest-terms' },
+  { t: 'Host Agreement', href: '/host-agreement' },
+  { t: 'Host Fee Schedule', href: '/host-fees' },
+];
 
 // Brand-icon paths (simple-icons, 24x24, fill=currentColor). Email uses a heroicons envelope glyph.
 // href: null = account not created yet; the icon stays hidden until a URL is set.
@@ -165,30 +162,8 @@ const LINK =
 const COL_LINK = LINK.replace('text-sm ', 'text-sm lg:text-[13.5px] ');
 const BADGE = 'ml-1.5 inline-block rounded-full bg-pink px-2 py-px align-[2px] text-[10px] font-semibold leading-4 text-maroon-dark';
 
-// Contact block at the foot of the "Help & contact" column (founder
-// 2026-12-18): a person to write to, where we are, and how payments are
-// handled. Address = the operating address used in email footers (registered
-// office 440030 belongs on invoices only).
+// WhatsApp link shared by the Company column and the socials list.
 const WHATSAPP = () => SOCIALS.find((s) => s.name === 'WhatsApp').href;
-const ADDRESS = ['Eureka Coworking, 2nd Floor,', 'Mate Square, Nagpur 440022,', 'Maharashtra, India'];
-
-const ContactBlock = () => (
-  <div className="mt-4 space-y-3 border-t border-white/10 pt-4">
-    <ul className="space-y-2">
-      <li><a href={`mailto:${EMAIL}`} className={COL_LINK}>{EMAIL}</a></li>
-      <li>
-        <a href={WHATSAPP()} target="_blank" rel="noopener noreferrer" className={COL_LINK}>WhatsApp us →</a>
-      </li>
-    </ul>
-    <address className="text-sm not-italic leading-snug text-blush lg:text-[13.5px]">
-      {ADDRESS.map((l) => <span key={l} className="block">{l}</span>)}
-    </address>
-    <p className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-blush/30 px-2.5 py-1 text-[11px] text-blush">
-      <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-pink" />
-      Payments secured by Razorpay
-    </p>
-  </div>
-);
 
 // Column heading: small pink overline on tablet + desktop; a 44px tap-to-open
 // row on phones (one column open at a time).
@@ -232,7 +207,7 @@ export default function Footer({ variant = 'full', showSignupCta = true }) {
   const [open, setOpen] = useState(null); // phone accordion: one open column at a time
 
   return (
-    <footer className={`relative overflow-hidden bg-maroon-dark px-5 pt-7 text-white sm:px-8 sm:pt-9 lg:pt-10 ${minimal ? 'pb-4' : 'pb-0'}`}>
+    <footer className="relative overflow-hidden bg-maroon-dark px-5 pb-4 pt-7 text-white sm:px-8 sm:pt-9 lg:pt-10">
       <div aria-hidden className="pointer-events-none absolute inset-0" style={{ backgroundImage: `url("${GRID_TILE}")`, backgroundSize: '40px 40px', backgroundPosition: 'center top', maskImage: GRID_FADE, WebkitMaskImage: GRID_FADE }} />
 
       {/* Closing CTA — an oversized maroon strip across the top of the footer
@@ -273,34 +248,36 @@ export default function Footer({ variant = 'full', showSignupCta = true }) {
             </nav>
           </div>
         ) : (
-          /* No logo column (founder 2026-12-18): the chalk wordmark at the bottom
-             signs the footer. Seven columns on desktop; Help & contact is a
-             little wider for the address. */
-          <div className="grid sm:grid-cols-4 sm:gap-x-8 sm:gap-y-10 lg:grid-cols-[repeat(5,minmax(0,1fr))_minmax(0,1.35fr)_minmax(0,1fr)] lg:gap-7">
+          /* No logo column (founder 2026-12-18): the chalk wordmark under the
+             columns signs the footer. Six columns on desktop, three on tablet. */
+          <div className="grid sm:grid-cols-3 sm:gap-x-8 sm:gap-y-10 lg:grid-cols-6 lg:gap-8">
 
             {COLUMNS.map((col) => {
               const isOpen = open === col.title;
               return (
-                <nav key={col.title} aria-label={col.title} className={`border-t border-white/10 sm:border-0 ${col.contact ? 'sm:col-span-2 lg:col-span-1' : ''}`}>
+                <nav key={col.title} aria-label={col.title} className="border-t border-white/10 sm:border-0">
                   <ColumnHeading title={col.title} isOpen={isOpen} onToggle={() => setOpen((o) => (o === col.title ? null : col.title))} />
                   <div className={`pb-3 sm:mt-4 sm:pb-0 ${isOpen ? 'block' : 'hidden'} sm:block`}>
                   <ul className="space-y-2">
                     {col.links.map((l) => (
                       <li key={l.t}>
-                        {l.href ? (
-                          <FLink href={l.href} className={COL_LINK}>
+                        {l.href || l.whatsapp ? (
+                          <FLink href={l.href || WHATSAPP()} className={COL_LINK}>
                             {l.t}
                           </FLink>
-                        ) : (
+                        ) : l.onClick ? (
                           <button type="button" onClick={l.onClick} className={`${COL_LINK} text-left leading-[inherit] min-h-0`}>
                             {l.t}
                           </button>
+                        ) : (
+                          /* soon: no page yet — plain text, never a dead link */
+                          <span className="text-sm text-white/70 lg:text-[13.5px]">{l.t}</span>
                         )}
+                        {l.soon && <span className={BADGE}>Soon</span>}
                         {l.badge && <span className={BADGE}>{l.badge}</span>}
                       </li>
                     ))}
                   </ul>
-                  {col.contact && <ContactBlock />}
                   </div>
                 </nav>
               );
@@ -318,9 +295,16 @@ export default function Footer({ variant = 'full', showSignupCta = true }) {
             Meeticulous
           </p>
         ) : (
-          /* Full footer bar: © in the left corner, socials in the middle, the
-             operator credit in the right corner. Back to top on phone/tablet only. */
-          <div className="mt-8 flex flex-col gap-3 border-t border-white/10 pt-4 text-xs text-white/70 sm:mt-10 lg:grid lg:grid-cols-[1fr_auto_1fr] lg:items-center lg:gap-6">
+          <>
+            {/* Brand signature: the chalk "Meeticulous" with the doodle crew on
+                it, at its own size, whole (founder 2026-12-18). */}
+            <div className="mt-8 sm:mt-10">
+              <DoodleWordmark />
+            </div>
+            {/* Bar under the wordmark: © in the left corner, socials in the
+                middle, the operator credit in the right corner. Back to top on
+                phone/tablet only. */}
+            <div className="mt-3 flex flex-col gap-3 border-t border-white/10 pt-4 text-xs text-white/70 sm:mt-4 lg:grid lg:grid-cols-[1fr_auto_1fr] lg:items-center lg:gap-6">
             <div className="lg:order-2">
               <Socials only={BAR_SOCIALS} strong />
             </div>
@@ -330,7 +314,8 @@ export default function Footer({ variant = 'full', showSignupCta = true }) {
               <OperatorCredit />
             </span>
             <BackToTop className="lg:hidden" />
-          </div>
+            </div>
+          </>
         )}
 
         {minimal && (
@@ -341,13 +326,6 @@ export default function Footer({ variant = 'full', showSignupCta = true }) {
         )}
       </div>
 
-      {/* Brand signature: the chalk "Meeticulous" with the doodle crew on it,
-          set large and cut by the footer's bottom edge. */}
-      {!minimal && (
-        <div className="ft-name -mx-5 mt-6 sm:-mx-8 sm:mt-8">
-          <DoodleWordmark />
-        </div>
-      )}
     </footer>
   );
 }
