@@ -9,6 +9,7 @@ jest.mock('../../services/planService', () => ({
   getPlan: jest.fn(),
   normalizeSlug: jest.fn((s) => s),
   clearCache: jest.fn(),
+  isFreeSlug: (s) => ['free', 'starter', 'explorer', 'starter_legacy'].includes(String(s || '').toLowerCase()),
 }));
 jest.mock('../../services/planGiftService', () => ({ getActiveGift: jest.fn().mockResolvedValue(null) }));
 
@@ -22,11 +23,11 @@ const mockRes = () => { const r = {}; r.status = jest.fn(() => r); r.json = jest
 
 // Supports the pre-update read (.select().eq().maybeSingle() → current plan)
 // and the update (.update().eq().select().single() → updated row).
-const chain = (currentPlan, updatedRow) => {
+const chain = (currentPlan, updatedRow, extra = {}) => {
   const c = {};
   c.select = jest.fn(() => c);
   c.eq = jest.fn(() => c);
-  c.maybeSingle = jest.fn(() => Promise.resolve({ data: { plan: currentPlan }, error: null }));
+  c.maybeSingle = jest.fn(() => Promise.resolve({ data: { plan: currentPlan, ...extra }, error: null }));
   c.update = jest.fn(() => c);
   c.single = jest.fn(() => Promise.resolve({ data: updatedRow, error: null }));
   return c;
@@ -84,4 +85,37 @@ test('assignPlan 409s on a host with an active gifted Pro and does not touch the
   expect(res.status).toHaveBeenCalledWith(409);
   expect(supabaseAdmin.from).not.toHaveBeenCalled();
   expect(audit).not.toHaveBeenCalled();
+});
+
+// F18: hidden tiers are super-admin only; Starter over a live mandate is refused.
+const ops = { id: 'adm2', email: 'o@x.com', role: 'operations', permissions: ['plans.manage'] };
+
+test('assignPlan: a hidden tier by a non-super admin is 403 and writes nothing', async () => {
+  planService.getPlan.mockResolvedValue({ slug: 'supreme', name: 'Supreme', annual_price: 0, active: false });
+  const c = chain('starter', null);
+  supabaseAdmin.from.mockReturnValue(c);
+  const res = mockRes();
+  await ctrl.assignPlan({ admin: ops, body: { vendor_id: 'h4', plan_slug: 'supreme' } }, res);
+  expect(res.status).toHaveBeenCalledWith(403);
+  expect(c.update).not.toHaveBeenCalled();
+  expect(audit).not.toHaveBeenCalled();
+});
+
+test('assignPlan: a super admin may assign a hidden tier', async () => {
+  planService.getPlan.mockResolvedValue({ slug: 'supreme', name: 'Supreme', annual_price: 0, active: false });
+  supabaseAdmin.from.mockReturnValue(chain('starter', { id: 'h5', plan: 'supreme', plan_expires_at: null }));
+  const res = mockRes();
+  await ctrl.assignPlan({ admin: { ...admin, permissions: ['*'] }, body: { vendor_id: 'h5', plan_slug: 'supreme' } }, res);
+  expect(res.status).not.toHaveBeenCalled();
+  expect(audit).toHaveBeenCalled();
+});
+
+test('assignPlan: Starter over a live mandate is 409 and writes nothing', async () => {
+  planService.getPlan.mockResolvedValue({ slug: 'free', name: 'Starter', annual_price: 0, active: true });
+  const c = chain('premium', null, { subscription_status: 'active', razorpay_subscription_id: 'sub_1' });
+  supabaseAdmin.from.mockReturnValue(c);
+  const res = mockRes();
+  await ctrl.assignPlan({ admin: ops, body: { vendor_id: 'h6', plan_slug: 'free' } }, res);
+  expect(res.status).toHaveBeenCalledWith(409);
+  expect(c.update).not.toHaveBeenCalled();
 });
