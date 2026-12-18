@@ -148,3 +148,39 @@ describe('UpgradePlanV2 — the offer a Starter host sees', () => {
     expect(screen.queryByRole('button', { name: /renew pro/i })).toBeNull();
   });
 });
+
+// Audit F21 + section G: the billing sheet and the cancel dialog tell the truth.
+describe('UpgradePlan — billing facts', () => {
+  const ROWS = [
+    { slug: 'free', name: 'Starter', sort_order: 1, annual_price: 0, monthly_price: 0, commission_rates: { appointments: 9 }, limits: { crm: 50 } },
+    { slug: 'premium', name: 'Pro', sort_order: 2, annual_price: 1016.1, monthly_price: 168.64, commission_rates: { appointments: 0 }, limits: { crm: -1 } },
+  ];
+  const payer = (over = {}) => ({
+    plan: 'premium', billing_plan: 'premium', has_payment_mandate: true, subscription_status: 'active',
+    billing_cadence: 'annual', plan_expires_at: '2031-03-01T00:00:00Z', ...over,
+  });
+  const show = (user) => {
+    getPublicPlans.mockResolvedValue({ data: ROWS });
+    useAuth.mockReturnValue({ user, updateUser: vi.fn() });
+    render(<MemoryRouter><UpgradePlan embedded /></MemoryRouter>);
+  };
+
+  test('a founding member renews at the founding price, not Pro', async () => {
+    show(payer({ plan: 'premium_founding', billing_plan: 'premium_founding' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'View details' }));
+    expect(await screen.findByText(/₹761\.86 \+ ₹137\.13 GST/)).toBeTruthy();
+  });
+
+  test('a Pro host renews at the Pro row price', async () => {
+    show(payer());
+    fireEvent.click(await screen.findByRole('button', { name: 'View details' }));
+    expect(await screen.findByText(/₹1,016\.1 \+ ₹182\.9 GST/)).toBeTruthy();
+    expect(screen.queryByText(/Upgrade to a higher plan/)).toBeNull();
+  });
+
+  test('the cancel dialog says what Starter changes, from the free row', async () => {
+    show(payer());
+    fireEvent.click(await screen.findByRole('button', { name: 'Cancel auto-renew' }));
+    expect(await screen.findByText(/you move to Starter: 9% on appointments, 50 most recent clients, phone numbers masked/)).toBeTruthy();
+  });
+});
