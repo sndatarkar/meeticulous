@@ -607,9 +607,6 @@
   "pages/Privacy.jsx": {
     "offPalette": 3
   },
-  "pages/ProductPurchase.jsx": {
-    "rawErrorToast": 5
-  },
   "pages/ProfileSetup.jsx": {
     "colour": 8,
     "radius": 4,
