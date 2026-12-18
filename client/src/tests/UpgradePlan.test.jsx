@@ -113,9 +113,9 @@ describe('UpgradePlanV2 — the offer a Starter host sees', () => {
   };
 
   test('quotes the founding price checkout charges, leads with what was clicked, and has no Starter card', async () => {
-    show({ plan: 'free', plan_expires_at: '2031-11-01T00:00:00Z' }, '/dashboard/upgrade?src=social');
+    show({ plan: 'free', plan_expires_at: '2031-11-01T00:00:00Z' }, '/dashboard/upgrade?src=theme');
     expect(await screen.findByRole('button', { name: /get pro for ₹899/i })).toBeTruthy();
-    expect(screen.getByRole('heading', { level: 1 }).textContent).toMatch(/15 social links/i);
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toMatch(/18 colours/i);
     expect(screen.queryByText(/renews in \d+ days/i)).toBeNull();
     expect(screen.queryByText('Free plan')).toBeNull();
   });
