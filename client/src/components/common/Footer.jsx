@@ -22,13 +22,17 @@ const GRID_FADE = 'radial-gradient(ellipse 80% 75% at 50% 40%, #000 35%, transpa
 
 // Site footer link map (footer redesign, founder-approved 2026-12-18). The
 // footer is the site map: every public page that no menu reaches lives here, so
-// the navbar can shrink later. Every href is a real route in App.jsx. `badge`
-// is used sparingly, only where the founder asked for one.
-// /compare stays in Resources: it is the hub that carries crawlable links to
-// every /compare/* page. /solutions (hub for /for/*) is linked from the navbar.
+// the navbar can shrink later. Every href is a real route in App.jsx.
+// One job per column, at most 10 links each (founder rule):
+//   Features — what the product does · For hosts — evaluate and sign up ·
+//   Explore — find and book (guests) · Resources — learn and join in ·
+//   Company — who we are · Help & contact — get a person · Legal.
+// `badge` is used sparingly, only where the founder asked for one.
+// /compare and /solutions are hubs that carry crawlable links to every
+// /compare/* and /for/* page — keep both linked.
 const COLUMNS = [
   {
-    title: 'Product',
+    title: 'Features',
     links: [
       { t: 'Online scheduling', href: '/features/online-scheduling' },
       { t: 'Booking pages', href: '/features/booking-pages' },
@@ -43,6 +47,20 @@ const COLUMNS = [
     ],
   },
   {
+    title: 'For hosts',
+    links: [
+      { t: 'Become a host', href: '/become-a-host' },
+      { t: 'Log in', href: '/login' },
+      { t: 'Pricing', href: '/pricing' },
+      { t: 'How it works', href: '/how-it-works' },
+      { t: 'Industries', href: '/solutions' },
+      { t: 'Enterprise', href: '/enterprise' },
+      { t: 'Templates', href: '/templates' },
+      { t: 'Compare tools', href: '/compare' },
+      { t: 'Booking software guide', href: '/appointment-booking-software' },
+    ],
+  },
+  {
     title: 'Explore',
     links: [
       { t: 'Everything', href: '/explore' },
@@ -54,7 +72,6 @@ const COLUMNS = [
       { t: 'Curated lists', href: '/lists' },
       { t: 'Leaderboard', href: '/leaderboard' },
       { t: 'Host badges', href: '/badges' },
-      { t: 'Moments', href: '/moments' },
     ],
   },
   {
@@ -63,11 +80,7 @@ const COLUMNS = [
       { t: 'Community', href: '/community' },
       { t: 'Blog', href: '/blog' },
       { t: 'Tools', href: '/tools' },
-      { t: 'Templates', href: '/templates' },
       { t: 'Guides & docs', href: '/help/docs' },
-      { t: 'How it works', href: '/how-it-works' },
-      { t: 'Compare tools', href: '/compare' },
-      { t: 'Booking software guide', href: '/appointment-booking-software' },
       { t: 'Glossary', href: '/glossary' },
       { t: "What's new", href: '/changelog' },
     ],
@@ -77,25 +90,23 @@ const COLUMNS = [
     links: [
       { t: 'About', href: '/about' },
       { t: 'Our agents', href: '/agents' },
-      { t: 'Enterprise', href: '/enterprise' },
-      { t: 'Solutions', href: '/solutions' },
-      { t: 'Pricing', href: '/pricing' },
-      { t: 'Wall of love', href: '/wall-of-love' },
-      { t: 'Inaugurators', href: '/inaugurators' },
-      { t: 'Meeticulous in numbers', href: '/stats' },
       { t: 'Careers', href: '/careers', badge: 'Hiring' },
       { t: 'Press', href: '/press' },
+      { t: 'Wall of love', href: '/wall-of-love' },
+      { t: 'Inaugurators', href: '/inaugurators' },
+      { t: 'Moments', href: '/moments' },
+      { t: 'Meeticulous in numbers', href: '/stats' },
     ],
   },
   {
-    title: 'Help',
+    // Links first, then the contact block (ContactBlock).
+    title: 'Help & contact',
+    contact: true,
     links: [
       { t: 'Help Center', href: '/help' },
       { t: 'Support', href: '/support' },
-      { t: 'Contact', href: '/contact' },
       { t: 'Report a bug', href: '/report-a-bug' },
-      { t: 'Become a host', href: '/become-a-host' },
-      { t: 'Log in', href: '/login' },
+      { t: 'Contact us', href: '/contact' },
     ],
   },
   {
@@ -154,31 +165,29 @@ const LINK =
 const COL_LINK = LINK.replace('text-sm ', 'text-sm lg:text-[13.5px] ');
 const BADGE = 'ml-1.5 inline-block rounded-full bg-pink px-2 py-px align-[2px] text-[10px] font-semibold leading-4 text-maroon-dark';
 
-// "Get in touch" column (founder 2026-12-18): a person to write to, where we
-// are, and how payments are handled. Address = the operating address used in
-// email footers (registered office 440030 belongs on invoices only).
+// Contact block at the foot of the "Help & contact" column (founder
+// 2026-12-18): a person to write to, where we are, and how payments are
+// handled. Address = the operating address used in email footers (registered
+// office 440030 belongs on invoices only).
 const WHATSAPP = () => SOCIALS.find((s) => s.name === 'WhatsApp').href;
 const ADDRESS = ['Eureka Coworking, 2nd Floor,', 'Mate Square, Nagpur 440022,', 'Maharashtra, India'];
 
-const ContactColumn = ({ isOpen, onToggle }) => (
-  <nav aria-label="Get in touch" className="border-t border-white/10 sm:border-0">
-    <ColumnHeading title="Get in touch" isOpen={isOpen} onToggle={onToggle} />
-    <div className={`space-y-4 pb-4 sm:mt-4 sm:pb-0 ${isOpen ? 'block' : 'hidden'} sm:block`}>
-      <ul className="space-y-2">
-        <li><a href={`mailto:${EMAIL}`} className={COL_LINK}>{EMAIL}</a></li>
-        <li>
-          <a href={WHATSAPP()} target="_blank" rel="noopener noreferrer" className={COL_LINK}>WhatsApp us →</a>
-        </li>
-      </ul>
-      <address className="text-sm not-italic leading-snug text-blush lg:text-[13.5px]">
-        {ADDRESS.map((l) => <span key={l} className="block">{l}</span>)}
-      </address>
-      <p className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-blush/30 px-2.5 py-1 text-[11px] text-blush">
-        <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-pink" />
-        Payments secured by Razorpay
-      </p>
-    </div>
-  </nav>
+const ContactBlock = () => (
+  <div className="mt-4 space-y-3 border-t border-white/10 pt-4">
+    <ul className="space-y-2">
+      <li><a href={`mailto:${EMAIL}`} className={COL_LINK}>{EMAIL}</a></li>
+      <li>
+        <a href={WHATSAPP()} target="_blank" rel="noopener noreferrer" className={COL_LINK}>WhatsApp us →</a>
+      </li>
+    </ul>
+    <address className="text-sm not-italic leading-snug text-blush lg:text-[13.5px]">
+      {ADDRESS.map((l) => <span key={l} className="block">{l}</span>)}
+    </address>
+    <p className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-blush/30 px-2.5 py-1 text-[11px] text-blush">
+      <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-pink" />
+      Payments secured by Razorpay
+    </p>
+  </div>
 );
 
 // Column heading: small pink overline on tablet + desktop; a 44px tap-to-open
@@ -265,15 +274,17 @@ export default function Footer({ variant = 'full', showSignupCta = true }) {
           </div>
         ) : (
           /* No logo column (founder 2026-12-18): the chalk wordmark at the bottom
-             signs the footer. Seven columns on desktop; Get in touch is a little wider for the address. */
-          <div className="grid sm:grid-cols-4 sm:gap-x-8 sm:gap-y-10 lg:grid-cols-[repeat(6,minmax(0,1fr))_minmax(0,1.3fr)] lg:gap-7">
+             signs the footer. Seven columns on desktop; Help & contact is a
+             little wider for the address. */
+          <div className="grid sm:grid-cols-4 sm:gap-x-8 sm:gap-y-10 lg:grid-cols-[repeat(5,minmax(0,1fr))_minmax(0,1.35fr)_minmax(0,1fr)] lg:gap-7">
 
             {COLUMNS.map((col) => {
               const isOpen = open === col.title;
               return (
-                <nav key={col.title} aria-label={col.title} className="border-t border-white/10 sm:border-0">
+                <nav key={col.title} aria-label={col.title} className={`border-t border-white/10 sm:border-0 ${col.contact ? 'sm:col-span-2 lg:col-span-1' : ''}`}>
                   <ColumnHeading title={col.title} isOpen={isOpen} onToggle={() => setOpen((o) => (o === col.title ? null : col.title))} />
-                  <ul className={`space-y-2 pb-3 sm:mt-4 sm:pb-0 ${isOpen ? 'block' : 'hidden'} sm:block`}>
+                  <div className={`pb-3 sm:mt-4 sm:pb-0 ${isOpen ? 'block' : 'hidden'} sm:block`}>
+                  <ul className="space-y-2">
                     {col.links.map((l) => (
                       <li key={l.t}>
                         {l.href ? (
@@ -289,10 +300,11 @@ export default function Footer({ variant = 'full', showSignupCta = true }) {
                       </li>
                     ))}
                   </ul>
+                  {col.contact && <ContactBlock />}
+                  </div>
                 </nav>
               );
             })}
-            <ContactColumn isOpen={open === 'Get in touch'} onToggle={() => setOpen((o) => (o === 'Get in touch' ? null : 'Get in touch'))} />
           </div>
         )}
 
