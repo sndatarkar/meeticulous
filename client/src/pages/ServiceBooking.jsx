@@ -26,7 +26,7 @@ import { downloadReceipt } from "../utils/receipt";
 import { fireCelebration } from "../utils/celebration";
 import loadRazorpay from "../utils/loadRazorpay";
 import { SlotPulse } from "../components/loaders/MeeticulousLoader";
-import ServerRoomMascot, { MASCOT_META } from "../components/loaders/ServerRoomMascot";
+import CheckoutCrew from "../components/checkout/CheckoutCrew";
 import SwipeToPay from "../components/checkout/SwipeToPay";
 import CheckoutFrame, { CheckoutButton, useCheckoutWide } from "../components/checkout/CheckoutFrame";
 import CheckoutSheet from "../components/checkout/CheckoutSheet";
@@ -112,52 +112,6 @@ const FINALIZE_JOBS = [
   { agent: "ankur", doing: "Ankur is sending your confirmation", done: "Confirmation sent" },
   { agent: "tara", doing: "Tara is adding it to your calendar", done: "Calendar invite ready" },
 ];
-
-const FinalizingScreen = ({ isPaid, task, onDone }) => {
-  const jobs = FINALIZE_JOBS.filter((j) => isPaid || !j.paidOnly);
-  const [active, setActive] = useState(0);
-  useEffect(() => {
-    let cancelled = false;
-    const STEP_MS = 700;
-    const timers = jobs.map((_, i) =>
-      setTimeout(() => { if (!cancelled) setActive(i + 1); }, (i + 1) * STEP_MS),
-    );
-    // The animation doubles as cover for the background work (e.g. payment
-    // verify). Reveal only once BOTH the min animation time and the task settle.
-    const minDelay = new Promise((res) => {
-      timers.push(setTimeout(res, jobs.length * STEP_MS + 300));
-    });
-    const work = task || Promise.resolve({ ok: true });
-    Promise.all([work, minDelay]).then(([result]) => {
-      if (!cancelled) onDone(result || { ok: true });
-    });
-    return () => { cancelled = true; timers.forEach(clearTimeout); };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-  const now = jobs[Math.min(active, jobs.length - 1)];
-  return (
-    <div className="ck-crew" role="status" aria-live="polite">
-      <h2>Locking in your booking</h2>
-      <p className="ck-sub">{active < jobs.length ? `${now.doing}…` : "All done. Opening your booking…"}</p>
-      <ol className="ck-crew__slots">
-        {jobs.map((j, i) => {
-          const state = i < active ? "done" : i === active ? "work" : "wait";
-          return (
-            <li key={j.agent} className={`ck-crew__slot is-${state}`}>
-              <ServerRoomMascot agent={j.agent} size={56} expression={state === "done" ? "excited" : "happy"} withShadow={false} />
-              <span className="ck-crew__text">
-                <b>{MASCOT_META[j.agent].name}</b>
-                <span>{state === "done" ? j.done : state === "work" ? "Working on it" : "Up next"}</span>
-              </span>
-              {state === "work" && <i className="ck-crew__bar" aria-hidden="true" />}
-            </li>
-          );
-        })}
-      </ol>
-      <p className="ck-crew__count">{Math.min(active, jobs.length)} of {jobs.length} done</p>
-    </div>
-  );
-};
 
 const EMAIL_OK = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 
@@ -1264,7 +1218,7 @@ const ServiceBooking = ({ prefill = null, onConfirmed = null, onHostLoaded = nul
   function payLabelSafe() { return isPaid && total > 0; }
 
   if (finalizing) {
-    screen = <FinalizingScreen isPaid={isPaid} task={finalizeTaskRef.current} onDone={completeFinalize} />;
+    screen = <CheckoutCrew title="Locking in your booking" doneText="All done. Opening your booking…" jobs={FINALIZE_JOBS.filter((j) => isPaid || !j.paidOnly)} task={finalizeTaskRef.current} onDone={completeFinalize} />;
   } else if (payError) {
     // Payment verify failed after the instant move — smart by failure type.
     screen = (
