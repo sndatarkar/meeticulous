@@ -40,18 +40,6 @@ export function CheckoutButton({ busy = false, disabled = false, children, ...re
   );
 }
 
-/** One form field: label, an underline that takes the host's colour on focus (never a
- *  box), then the hint or the error. */
-export function CheckoutField({ id, label, error, hint, ok = false, wideRow = false, children }) {
-  return (
-    <div className={`ck-field${wideRow ? ' ck-wide' : ''}${error ? ' ck-field--bad' : ok ? ' ck-field--ok' : ''}`}>
-      <label htmlFor={id}>{label}</label>
-      <div className="ck-line">{children}</div>
-      {(error || hint) && <p id={`${id}-hint`} className="ck-hint" role={error ? 'alert' : undefined}>{error || hint}</p>}
-    </div>
-  );
-}
-
 /**
  * @param {string} byline      "Services by", "Courses by", …
  * @param {object} host        { name, profile_image, theme_color, show_branding }

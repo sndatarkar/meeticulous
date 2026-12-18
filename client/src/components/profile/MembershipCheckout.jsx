@@ -19,8 +19,8 @@ import { toastError } from '../../utils/toastError';
 import { startMembershipJoin } from '../../utils/membershipCheckout';
 import { billingView, nextRenewal, normBilling, previewUpgrade } from '../../utils/membershipPricing';
 import { DEFAULT_THEME_COLOR, isValidHex, applyProfileTheme } from '../../utils/themeUtils';
-import CheckoutFrame, { CheckoutButton, CheckoutField, useCheckoutWide } from '../checkout/CheckoutFrame';
-import CheckoutCrew from '../checkout/CheckoutCrew';
+import CheckoutFrame, { CheckoutButton, useCheckoutWide } from '../checkout/CheckoutFrame';
+import CheckoutCrew, { CheckoutField } from '../checkout/CheckoutCrew';
 import SwipeToPay from '../checkout/SwipeToPay';
 import OtpSlots from '../common/OtpSlots';
 import MemberPass from '../membership/MemberPass';
@@ -113,7 +113,16 @@ export default function MembershipCheckout({ host, data, tier, tierSlug, onReloa
     if (email.trim() && !EMAIL_OK.test(email.trim())) next.email = 'Check your email';
     if (!isPhone(phone)) next.phone = 'Enter your mobile number';
     setErrs(next);
-    if (Object.keys(next).length) return;
+    const bad = Object.keys(next)[0];
+    if (bad) {
+      // On a phone the fields sit under the pass: take them to the first one that needs
+      // fixing. Focusing opens the keyboard, and utils/keyboard.js scrolls it clear of
+      // the pinned button; the explicit scroll covers desktop and a closed keyboard.
+      const el = document.getElementById(`mb-${bad}`);
+      el?.scrollIntoView?.({ block: 'center', behavior: 'smooth' });
+      el?.focus({ preventScroll: true });
+      return;
+    }
     setBusy(true);
     try {
       const { data: sent } = await sendOtp({ phone, purpose: 'login' });
