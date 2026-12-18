@@ -209,6 +209,33 @@
 .ck-powered { position: fixed; right: 20px; bottom: 16px; z-index: 10; display: inline-flex; align-items: center; gap: 7px; height: 36px; padding: 0 14px; border-radius: 999px; background: var(--bg-surface); box-shadow: var(--shadow-md); color: var(--fg-2); font-size: 12.5px; text-decoration: none; }
 .ck-powered img { width: auto; height: 15px; }
 
+
+/* ── Plan checkout (Meeticulous is the seller) ── */
+.ck-host--mt { justify-content: center; }
+.ck-host--mt img { display: block; width: auto; height: 22px; }
+/* Plan options: one tap picks, the dot shows which. */
+.ck-opts { display: grid; gap: 10px; margin-top: 20px; }
+.ck-opt { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 72px; padding: 14px 18px; border: 2px solid transparent; border-radius: 20px; background: var(--bg-page); text-align: left; transition: background var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out), transform var(--dur-fast) var(--ease-out); }
+.ck-opt:active { transform: scale(0.99); }
+.ck-opt[aria-checked='true'] { border-color: var(--ck); background: var(--ck-tint); }
+.ck-opt__dot { flex: none; width: 20px; height: 20px; border: 2px solid var(--border-2); border-radius: 999px; transition: border var(--dur-fast) var(--ease-out); }
+.ck-opt[aria-checked='true'] .ck-opt__dot { border: 6px solid var(--ck); }
+.ck-opt__text { display: flex; flex: 1; flex-direction: column; min-width: 0; }
+.ck-opt__text b { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 16px; font-weight: 600; }
+.ck-opt__text em { padding: 2px 8px; border-radius: 999px; background: var(--marigold-100, var(--warning-bg)); color: var(--marigold-800); font-size: 12px; font-style: normal; font-weight: 600; }
+.ck-opt__text > span { color: var(--fg-2); font-size: 13px; }
+.ck-opt__price { display: flex; flex: none; flex-direction: column; align-items: flex-end; }
+.ck-opt__price b { font-family: var(--font-display); font-size: 22px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.1; }
+.ck-opt__price span { color: var(--fg-2); font-size: 12px; }
+.ck-adds { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 16px; margin: 20px 0 0; padding: 0; list-style: none; font-size: 14px; }
+.ck-adds li { display: flex; align-items: center; gap: 8px; }
+.ck-adds svg { flex: none; color: var(--ck-ink); }
+.ck-renew { margin-top: 10px !important; color: var(--fg-2); font-size: 12.5px; }
+@media (max-width: 899px) {
+  .ck-opt { background: var(--bg-surface); }
+  .ck-adds { grid-template-columns: minmax(0, 1fr); }
+}
+
 @media (hover: hover) and (pointer: fine) {
   .ck-slot:hover, .ck-day:not([disabled]):hover, .ck-back:hover, .ck-icon:not([disabled]):hover, .ck-total:hover { background: var(--ck-tint-2); }
   .ck-go:not([disabled]):hover { background: var(--ck-hover); color: var(--ck-on); text-decoration: none; }

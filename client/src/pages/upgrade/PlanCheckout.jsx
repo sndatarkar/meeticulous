@@ -1,0 +1,349 @@
+// The host's own plan checkout on the shared frame (CheckoutFrame), Meeticulous as the
+// seller. DESIGN PROPOSAL (2026-12-18): mounted on preview routes only, awaiting the
+// founder's approval before it replaces UpgradePlan's billing sheet and PlansStep.
+//
+//   mode="dashboard"   a Starter host buying Pro from /dashboard/upgrade
+//   mode="onboarding"  the last onboarding step: Starter (go live free) or Pro
+//
+// Money rules kept: prices come from subscription_plans (getPublicPlans), GST on top,
+// the founding row is picked by the server (createSubscription), nothing about cards
+// is stored. Every amount here is display only.
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { useNavigate, useParams } from 'react-router-dom';
+import { Check, CreditCard, Lock, ReceiptText, Sparkles } from 'lucide-react';
+import toast from 'react-hot-toast';
+import CheckoutFrame, { CheckoutButton, useCheckoutWide } from '../../components/checkout/CheckoutFrame';
+import SwipeToPay from '../../components/checkout/SwipeToPay';
+import BillingStateInput from '../../components/ui/BillingStateInput';
+import ServerRoomMascot, { MASCOT_META } from '../../components/loaders/ServerRoomMascot';
+import { useAuth } from '../../context/AuthContext';
+import { getPublicPlans, createSubscription, syncSubscription, getMe, activateFreePlan, advanceToLive } from '../../services/api';
+import useFoundingSpots from '../../hooks/useFoundingSpots';
+import loadRazorpay from '../../utils/loadRazorpay';
+import { DEFAULT_THEME_COLOR } from '../../utils/themeUtils';
+import { FOUNDING, STARTER_COMMISSION_PCT } from '../../data/plans';
+import firstNameOf from '../../utils/firstName';
+import '../../styles/checkout.css';
+
+const GST = 0.18; // subscription_plans stores the ex-GST base
+const rupees = (n) => `₹${Number(n || 0).toLocaleString('en-IN', { minimumFractionDigits: Number.isInteger(n) ? 0 : 2, maximumFractionDigits: 2 })}`;
+const r2 = (n) => Math.round(n * 100) / 100;
+const GSTIN_OK = /^\d{2}[A-Z]{5}\d{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/;
+const fmtDay = (d) => d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+
+/** Every line the summary shows: base, founding discount, GST, total (GST-inclusive). */
+export const priceLines = (plan, cadence, foundingOpen) => {
+  const base = Number(cadence === 'monthly' ? plan?.monthly_price : plan?.annual_price) || 0;
+  if (foundingOpen && cadence === 'annual' && plan?.slug === 'premium') {
+    const net = r2(FOUNDING.yearly / (1 + GST));
+    return { base, discount: r2(base - net), gst: r2(FOUNDING.yearly - net), total: FOUNDING.yearly };
+  }
+  const total = Math.round(base * (1 + GST));
+  return { base, discount: 0, gst: r2(total - base), total };
+};
+
+const renewDate = (cadence) => {
+  const d = new Date();
+  if (cadence === 'monthly') d.setMonth(d.getMonth() + 1); else d.setFullYear(d.getFullYear() + 1);
+  return d;
+};
+
+const PRO_ADDS = ['0% commission on appointments', 'WhatsApp reminders on every booking', 'Guests reschedule themselves', 'Your full client book, with history'];
+
+// Confirming: one slot per mascot (BRAND_RULES: Rupy money, Pal bookings, Ankur sending, Tara insights).
+const JOBS = [
+  { agent: 'rupy', doing: 'Rupy is checking your payment', done: 'Payment received' },
+  { agent: 'pal', doing: 'Pal is switching on Pro', done: 'Pro is on' },
+  { agent: 'ankur', doing: 'Ankur is sending your invoice', done: 'Invoice sent' },
+  { agent: 'tara', doing: 'Tara is opening your insights', done: 'Insights ready' },
+];
+function Crew({ task, onDone }) {
+  const [active, setActive] = useState(0);
+  useEffect(() => {
+    let off = false;
+    const t = JOBS.map((_, i) => setTimeout(() => !off && setActive(i + 1), (i + 1) * 700));
+    const min = new Promise((r) => t.push(setTimeout(r, JOBS.length * 700 + 300)));
+    Promise.all([task, min]).then(([res]) => !off && onDone(res));
+    return () => { off = true; t.forEach(clearTimeout); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  const now = JOBS[Math.min(active, JOBS.length - 1)];
+  return (
+    <div className="ck-crew" role="status" aria-live="polite">
+      <h2>Switching on Pro</h2>
+      <p className="ck-sub">{active < JOBS.length ? `${now.doing}…` : 'All done. Opening your plan…'}</p>
+      <ol className="ck-crew__slots">
+        {JOBS.map((j, i) => {
+          const s = i < active ? 'done' : i === active ? 'work' : 'wait';
+          return (
+            <li key={j.agent} className={`ck-crew__slot is-${s}`}>
+              <ServerRoomMascot agent={j.agent} size={56} expression={s === 'done' ? 'excited' : 'happy'} withShadow={false} />
+              <span className="ck-crew__text"><b>{MASCOT_META[j.agent].name}</b><span>{s === 'done' ? j.done : s === 'work' ? 'Working on it' : 'Up next'}</span></span>
+              {s === 'work' && <i className="ck-crew__bar" aria-hidden="true" />}
+            </li>
+          );
+        })}
+      </ol>
+      <p className="ck-crew__count">{Math.min(active, JOBS.length)} of {JOBS.length} done</p>
+    </div>
+  );
+}
+
+const Field = ({ id, label, error, hint, ok, wideRow, children }) => (
+  <div className={`ck-field${wideRow ? ' ck-wide' : ''}${error ? ' ck-field--bad' : ok ? ' ck-field--ok' : ''}`}>
+    <label htmlFor={id}>{label}</label>
+    <div className="ck-line">{children}</div>
+    {(error || hint) && <p id={`${id}-hint`} className="ck-hint" role={error ? 'alert' : undefined}>{error || hint}</p>}
+  </div>
+);
+
+export default function PlanCheckout({ mode = 'dashboard' }) {
+  const onboarding = mode === 'onboarding';
+  const { slug } = useParams();
+  const navigate = useNavigate();
+  const wide = useCheckoutWide();
+  const { user, updateUser } = useAuth();
+  const founding = useFoundingSpots();
+  const [plans, setPlans] = useState(null);
+  const [me, setMe] = useState(user);
+  // 'starter' | 'annual' | 'monthly'
+  // Onboarding opens on Starter: Free is the front door (founder, 2026-11-03).
+  const [choice, setChoice] = useState(onboarding ? 'starter' : 'annual');
+  const [step, setStep] = useState('plan'); // plan → billing → payment (not finished) → done
+  const [busy, setBusy] = useState(false);
+  const [finalizing, setFinalizing] = useState(null); // the payment check's promise
+  const [billing, setBilling] = useState({ name: '', state: '', state_code: '', gstin: '', address: '' });
+  const [more, setMore] = useState(false);
+  const [errors, setErrors] = useState({});
+  const subCache = useRef({});
+
+  useEffect(() => {
+    getPublicPlans().then((r) => setPlans(r.data || [])).catch(() => setPlans([]));
+    getMe().then((r) => setMe(r.data)).catch(() => {});
+  }, []);
+  useEffect(() => {
+    const bd = me?.billing_details || {};
+    setBilling((b) => ({ ...b, name: b.name || bd.name || me?.name || '', state: b.state || bd.state || '', state_code: b.state_code || bd.state_code || '', gstin: b.gstin || bd.gstin || '', address: b.address || bd.address || '' }));
+  }, [me]);
+
+  const pro = plans?.find((p) => p.slug === 'premium') || null;
+  const cadence = choice === 'monthly' ? 'monthly' : 'annual';
+  const isPro = choice !== 'starter';
+  const lines = useMemo(() => (pro ? priceLines(pro, cadence, !!founding) : null), [pro, cadence, founding]);
+  const totalText = isPro && lines ? rupees(lines.total) : '₹0';
+  const yearly = priceLines(pro || {}, 'annual', !!founding);
+  const monthly = priceLines(pro || {}, 'monthly', false);
+  const renews = renewDate(cadence);
+
+  const goNext = (profile) => navigate(onboarding
+    ? `/vendor-register/${slug}/${profile?.google_calendar_connected === false ? 'calendar' : 'live'}`
+    : '/dashboard');
+
+  const goFree = async () => {
+    setBusy(true);
+    try { await activateFreePlan(); goNext(me); } catch (e) { toast.error(e.response?.data?.message || 'Could not publish your page'); setBusy(false); }
+  };
+
+  const pay = async () => {
+    const errs = {};
+    if (!billing.state_code) errs.state = 'Pick your state. It decides which GST applies.';
+    if (billing.gstin && !GSTIN_OK.test(billing.gstin)) errs.gstin = 'That GSTIN doesn’t look right. It has 15 characters.';
+    setErrors(errs);
+    if (Object.keys(errs).length) { if (errs.gstin) setMore(true); return; }
+    if (!(await loadRazorpay())) { toast.error('Payment gateway failed to load'); return; }
+    setBusy(true);
+    try {
+      const key = `premium:${cadence}`;
+      let sub = subCache.current[key];
+      if (!sub) {
+        ({ data: sub } = await createSubscription({ plan: 'premium', cadence, billing }));
+        subCache.current[key] = sub;
+      }
+      new window.Razorpay({
+        key: sub.key,
+        subscription_id: sub.subscription_id,
+        name: 'Meeticulous',
+        description: `Pro, ${cadence === 'annual' ? 'yearly' : 'monthly'} (auto-renews)`,
+        prefill: { name: me?.name, email: me?.email, ...(me?.phone && { contact: me.phone }) },
+        theme: { color: DEFAULT_THEME_COLOR },
+        handler: () => {
+          setFinalizing((async () => {
+            try {
+              const { data } = await syncSubscription();
+              if (data?.profile) updateUser?.({ plan: data.profile.plan, plan_expires_at: data.profile.plan_expires_at, billing_cadence: data.profile.billing_cadence, subscription_status: data.profile.subscription_status });
+              if (onboarding) await advanceToLive();
+              return { ok: true };
+            } catch { return { ok: false }; }
+          })());
+        },
+        modal: { ondismiss: () => { setBusy(false); setStep('payment'); } },
+      }).open();
+    } catch (e) {
+      toast.error(e.response?.data?.message || 'Could not start the payment');
+      setBusy(false);
+    }
+  };
+
+  // ── Summary: what is being bought, every charge on its own line ──
+  const summary = (
+    <>
+      <div className="ck-what">
+        <div className="ck-what__head">
+          {wide && <div className="ck-thumb"><img className="ck-thumb__mark" src="/brand/ds/04-illustrations/mt-camcal-maroon.svg" alt="" /></div>}
+          <div>
+            {wide ? <h1>{isPro ? 'Meeticulous Pro' : 'Meeticulous Starter'}</h1> : <p>{isPro ? 'Meeticulous Pro' : 'Meeticulous Starter'}</p>}
+            <p>{isPro ? `Billed ${cadence === 'annual' ? 'yearly' : 'monthly'} · renews ${fmtDay(renews)}` : `Free · ${STARTER_COMMISSION_PCT}% only when you get paid`}</p>
+          </div>
+        </div>
+      </div>
+      {isPro && lines && (
+        <div className="ck-lines">
+          <div><span>Pro, {cadence === 'annual' ? '1 year' : '1 month'}</span><span>{rupees(lines.base)}</span></div>
+          {lines.discount > 0 && (
+            <div className="ck-good"><span>Founding offer<small>Locked for life · {founding?.left} of {founding?.limit} spots left</small></span><span>−{rupees(lines.discount)}</span></div>
+          )}
+          <div><span>GST (18%)</span><span>{rupees(lines.gst)}</span></div>
+        </div>
+      )}
+      <div className="ck-sumtotal">
+        <span>{step === 'done' ? 'Paid' : isPro ? 'Due today' : 'Total'}{isPro && <small>Inclusive of all taxes</small>}</span>
+        <b>{totalText}</b>
+      </div>
+      {isPro && <p className="ck-renew">Then {rupees(lines?.total)} every {cadence === 'annual' ? 'year' : 'month'}. Cancel anytime in Plan &amp; billing.</p>}
+    </>
+  );
+
+  const swipe = (label, fn) => (!wide ? <SwipeToPay label={label} onConfirm={fn} busy={busy} /> : null);
+  const count = (n) => <p className="ck-count">Step {n} of 2</p>;
+  const secure = <p className="ck-next"><Lock size={13} strokeWidth={2.2} aria-hidden="true" /> Secure payment via <b>Razorpay</b></p>;
+
+  let screen; let action; let note = null; let dockAction; let dockInfo = null;
+  if (!plans) {
+    screen = <div className="ck-mid"><p className="ck-sub">Loading plans…</p></div>;
+  } else if (finalizing) {
+    screen = <Crew task={finalizing} onDone={() => { setFinalizing(null); setStep('done'); }} />;
+  } else if (step === 'plan') {
+    const opts = [
+      ...(onboarding ? [{ id: 'starter', name: 'Starter', price: '₹0', per: '', sub: `Free forever · ${STARTER_COMMISSION_PCT}% only when you get paid` }] : []),
+      { id: 'annual', name: 'Pro yearly', price: rupees(yearly.total), per: '/ year', sub: yearly.discount > 0 ? `Founding price, locked for life. Then ${rupees(FOUNDING.nextYearly)}.` : `Same as ${rupees(Math.round(yearly.total / 12))} a month`, tag: yearly.discount > 0 ? `${founding?.left} spots left` : 'Best value' },
+      { id: 'monthly', name: 'Pro monthly', price: rupees(monthly.total), per: '/ month', sub: 'Pay as you go. Cancel any month.' },
+    ];
+    screen = (
+      <>
+        {count(1)}
+        <h2>{onboarding ? 'How do you want to go live?' : 'Choose how you pay for Pro'}</h2>
+        <p className="ck-sub">{onboarding ? 'Start free, or go Pro and pay 0% commission on appointments.' : 'Prices include 18% GST. Switch or cancel any time.'}</p>
+        <div className="ck-opts" role="radiogroup" aria-label="Plan">
+          {opts.map((o) => (
+            <button key={o.id} type="button" role="radio" aria-checked={choice === o.id} className="ck-opt" onClick={() => setChoice(o.id)}>
+              <span className="ck-opt__dot" aria-hidden="true" />
+              <span className="ck-opt__text"><b>{o.name}{o.tag && <em>{o.tag}</em>}</b><span>{o.sub}</span></span>
+              <span className="ck-opt__price"><b>{o.price}</b>{o.per && <span>{o.per}</span>}</span>
+            </button>
+          ))}
+        </div>
+        {isPro && (
+          <ul className="ck-adds" aria-label="What Pro adds">
+            {PRO_ADDS.map((t) => <li key={t}><Check size={16} strokeWidth={2.4} aria-hidden="true" />{t}</li>)}
+          </ul>
+        )}
+      </>
+    );
+    action = isPro
+      ? <CheckoutButton onClick={() => setStep('billing')}>Continue</CheckoutButton>
+      : <CheckoutButton busy={busy} onClick={goFree}>{busy ? 'Publishing…' : 'Go live free'}</CheckoutButton>;
+    note = isPro ? <p className="ck-next">Next: <b>billing details</b> for your GST invoice</p> : <p className="ck-next">Your page goes live now. Upgrade any time.</p>;
+    dockInfo = <><b>{opts.find((o) => o.id === choice)?.name}</b><span>{totalText}{isPro ? ` ${cadence === 'annual' ? '/ year' : '/ month'}` : ''}</span></>;
+  } else if (step === 'billing') {
+    screen = (
+      <>
+        {count(2)}
+        <h2>Billing details</h2>
+        <p className="ck-sub">For your GST invoice. We save them for next time.</p>
+        <form className="ck-form" noValidate onSubmit={(e) => { e.preventDefault(); pay(); }}>
+          <Field id="pc-name" label="Name on invoice" ok={!!billing.name.trim()} wideRow>
+            <input id="pc-name" autoComplete="name" value={billing.name} onChange={(e) => setBilling((b) => ({ ...b, name: e.target.value }))} />
+          </Field>
+          <Field id="pc-state" label="State" error={errors.state} hint="Decides which GST applies." ok={!!billing.state_code} wideRow>
+            <BillingStateInput id="pc-state" value={billing.state} required invalid={!!errors.state} describedBy="pc-state-hint"
+              onChange={(state, state_code) => { setBilling((b) => ({ ...b, state, state_code })); setErrors((x) => ({ ...x, state: undefined })); }} />
+          </Field>
+          {more ? (
+            <>
+              <Field id="pc-gstin" label="GSTIN (optional)" error={errors.gstin} hint="Claim GST back on your plan." ok={GSTIN_OK.test(billing.gstin)}>
+                <input id="pc-gstin" autoCapitalize="characters" value={billing.gstin} onChange={(e) => { setBilling((b) => ({ ...b, gstin: e.target.value.toUpperCase() })); setErrors((x) => ({ ...x, gstin: undefined })); }} />
+              </Field>
+              <Field id="pc-address" label="Billing address (optional)">
+                <input id="pc-address" autoComplete="street-address" value={billing.address} onChange={(e) => setBilling((b) => ({ ...b, address: e.target.value }))} />
+              </Field>
+            </>
+          ) : (
+            <button type="button" className="ck-link ck-link--plain ck-wide justify-self-start" onClick={() => setMore(true)}>+ Add GSTIN or address</button>
+          )}
+          <button type="submit" hidden aria-hidden="true" tabIndex={-1} />
+        </form>
+      </>
+    );
+    action = <CheckoutButton busy={busy} onClick={pay}>{busy ? 'Opening payment…' : `Pay ${totalText}`}</CheckoutButton>;
+    dockAction = swipe(`Pay ${totalText}`, pay);
+    note = <>{secure}<p className="ck-note">Renews {fmtDay(renews)}. Cancel anytime; Pro stays until then.</p></>;
+  } else if (step === 'payment') {
+    screen = (
+      <div className="ck-mid" aria-live="polite">
+        <img className="ck-mascot" src="/about/mascot-rupy.png" alt="" width="96" height="96" />
+        {count(2)}
+        <h2>Payment not finished</h2>
+        <p className="ck-sub">You&rsquo;re still on Starter and nothing has been charged. Your billing details are saved, so you can pay now.</p>
+      </div>
+    );
+    action = <CheckoutButton busy={busy} onClick={pay}>{busy ? 'Opening payment…' : `Pay ${totalText}`}</CheckoutButton>;
+    dockAction = swipe(`Pay ${totalText}`, pay);
+    note = <>{secure}{onboarding && <p className="ck-note"><button type="button" onClick={goFree}>Go live free instead</button></p>}</>;
+  } else if (step === 'done') {
+    const icon = { size: 20, strokeWidth: 2, 'aria-hidden': true };
+    screen = (
+      <>
+        <div className="ck-donehead">
+          <span className="ck-tick" aria-hidden="true"><Check size={22} strokeWidth={3} /></span>
+          <h2 className="ck-done">You&rsquo;re on Pro.</h2>
+        </div>
+        <p className="ck-see">Welcome aboard{me?.name ? `, ${firstNameOf(me.name)}` : ''}.</p>
+        <div className="ck-ticket">
+          <div className="ck-ticket__top"><span className="ck-dot">Active</span><span>Billed {cadence === 'annual' ? 'yearly' : 'monthly'}</span></div>
+          <div className="ck-ticket__when">
+            <div><small>Plan</small><b>Pro</b><span>{lines?.discount > 0 ? 'Founding price, locked for life' : 'All Pro tools'}</span></div>
+            <div><small>Renews</small><b>{renews.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}</b><span>{renews.getFullYear()} · {rupees(lines?.total)}</span></div>
+          </div>
+          <p className="ck-ticket__what">0% commission on appointments, starting with your next booking</p>
+        </div>
+        <div className="ck-boxes">
+          <div className="ck-box"><ReceiptText {...icon} /><b>GST invoice</b><span>{rupees(lines?.total)} paid · emailed to you</span><a className="ck-link ck-link--plain" href="/dashboard/money">View invoice</a></div>
+          <div className="ck-box"><CreditCard {...icon} /><b>Subscription</b><span>Auto-renews via Razorpay</span><a className="ck-link ck-link--plain" href="/dashboard/upgrade">Manage</a></div>
+        </div>
+        <ul className="ck-after">
+          <li><b>Now:</b> Pro tools are on, and your invoice is on the way to {me?.email || 'your email'}.</li>
+          <li><b>Next booking:</b> 0% commission, and a WhatsApp reminder to your guest.</li>
+          <li><b>{fmtDay(renews)}:</b> renews by itself. Cancel before then in Plan &amp; billing.</li>
+        </ul>
+      </>
+    );
+    action = <CheckoutButton onClick={() => goNext(me)}>{onboarding ? 'See my live page' : 'Go to my dashboard'}</CheckoutButton>;
+    note = <p className="ck-next"><Sparkles size={13} strokeWidth={2.2} aria-hidden="true" /> Try <b>Insights</b>: forecasts and win-back lists are open now</p>;
+  }
+
+  const back = finalizing || step === 'done' ? null
+    : step === 'billing' ? { onClick: () => setStep('plan') }
+    : step === 'payment' ? { onClick: () => setStep('billing'), label: 'Edit details' }
+    : onboarding ? { to: `/vendor-register/${slug}/preview` }
+    : { to: '/dashboard/settings', label: 'Close', close: true };
+  const order = ['plan', 'billing', 'payment', 'done'];
+
+  return (
+    <CheckoutFrame host={{ meeticulous: true }} back={back} sheetTitle="Your plan"
+      progress={finalizing ? 0.9 : (order.indexOf(step) + 1) / order.length} total={totalText}
+      stepKey={finalizing ? 'finalizing' : step} summary={summary}
+      action={finalizing ? null : action} dockAction={dockAction} note={finalizing ? null : note} dockInfo={dockInfo}>
+      {screen}
+    </CheckoutFrame>
+  );
+}
