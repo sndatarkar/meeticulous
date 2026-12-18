@@ -361,6 +361,260 @@ export const BLOG_POSTS = [
   ]
 },
 {
+  "slug": "checkout-redesign-case-study",
+  "title": "Checkout Redesign: How We Rebuilt All 5 Meeticulous Checkouts",
+  "date": "Dec 18, 2026",
+  "icons": [
+    "wallet",
+    "layers",
+    "check"
+  ],
+  "author": "Shubham Datarkar",
+  "readMins": 9,
+  "category": "Product",
+  "image": null,
+  "excerpt": "Why we rebuilt every Meeticulous checkout on one shared frame: what changed for bookings, products, courses, memberships and Pro, with before and after shots.",
+  "summary": [
+    "Meeticulous had five checkouts built at different times. On 18 December 2026 all five moved onto one shared checkout frame.",
+    "On a computer, each step fits one screen: the step on the left, the price and the main button on the right. On a phone, the main button stays pinned at the bottom.",
+    "Every charge now sits on its own line, and the total says \"Inclusive of all taxes\". No fee appears for the first time at the payment window.",
+    "Razorpay opens by itself only when the server's total matches the total the guest was shown. Otherwise the guest sees the new total first."
+  ],
+  "body": [
+    {
+      "p": "A checkout redesign is worth doing when the same buyer sees a different form, a different price layout and a different button every time they pay. That was Meeticulous until this week. On 18 December 2026 we moved all five of our checkouts onto one shared frame: booking a service, buying a digital product, enrolling in a course, joining a membership, and a host upgrading to Pro. Same top bar, same fields, same summary, same way to pay."
+    },
+    {
+      "p": "I am Shubham, the founder of Meeticulous. This post explains what was wrong, what we changed, why we made each call, and how we built it in one day without touching the money logic. Every screenshot below was taken on the live site, before and after the release."
+    },
+    {
+      "img": {
+        "src": "https://spquowzrefozmrzoszkf.supabase.co/storage/v1/object/public/images/blog/checkout-rebuild-service-desktop-43eb4de8.webp",
+        "alt": "Meeticulous service booking checkout on a computer, before and after the redesign",
+        "caption": "Service booking on a computer. Before: site menu on top, one combined price line. After: a checkout top bar, the step on the left, every charge on the right."
+      }
+    },
+    {
+      "h2": "Why did we redesign our checkout?"
+    },
+    {
+      "p": "We redesigned our checkout because five checkouts had grown up separately, and a guest could not tell they were on the same platform. Service booking had its own calendar and price card. Product checkout said \"Complete your purchase\" with boxed fields and a GST toggle. Course checkout said \"Your details\" with a coupon box in the left column. Membership checkout sat inside the host's profile page with the site's big sign-up banner underneath it. The host plan used a pop-up sheet."
+    },
+    {
+      "p": "Each one worked. Together they made buyers learn checkout again every time, and they made every fix five fixes. When one checkout got a better state field or clearer fee line, the other four did not."
+    },
+    {
+      "p": "The research agrees that this kind of friction costs money. Baymard Institute puts the average online cart abandonment rate at about 70%, and in its survey 17% of shoppers who left did so because the checkout was too long or complicated ([Baymard Institute](https://baymard.com/blog/cart-abandonment-rate)). The largest checkout-related reason was extra costs shown too late. Both were things we could fix."
+    },
+    {
+      "info": {
+        "title": "The goal we set",
+        "text": "On a computer, as much as possible above the fold: no step should need a scroll on a 1440×800 or 1366×650 screen. On a phone, it should feel like an app, not a web page."
+      }
+    },
+    {
+      "h2": "What changed in the new checkout?"
+    },
+    {
+      "p": "The new checkout changed the frame, the fields, the price summary and the payment step. Here is the short version for all five checkouts."
+    },
+    {
+      "table": {
+        "head": [
+          "Part",
+          "Before",
+          "After"
+        ],
+        "rows": [
+          [
+            "Top of the page",
+            "Full site menu, or the host's profile header",
+            "A checkout bar: Back, \"Services by <host>\", Secure checkout, and a progress line"
+          ],
+          [
+            "Layout on a computer",
+            "Different on every checkout",
+            "The step on the left, the summary and main button on the right"
+          ],
+          [
+            "Layout on a phone",
+            "Long scrolling page",
+            "Price button in the corner opens the summary; main button pinned at the bottom"
+          ],
+          [
+            "Fields",
+            "Boxed fields, a separate first and last name in places",
+            "Underlined fields, one name field, errors under the field"
+          ],
+          [
+            "State for the invoice",
+            "A dropdown or free text",
+            "A search that picks the state after 3 letters when only one matches"
+          ],
+          [
+            "Price",
+            "One line, such as \"₹999 service + ₹10 Platform Fee\"",
+            "Every charge on its own line, then a total marked \"Inclusive of all taxes\""
+          ],
+          [
+            "Sign-in code",
+            "\"Send OTP\", email only on some checkouts",
+            "\"Send my code\": a 6-digit code, the same step everywhere"
+          ],
+          [
+            "Payment",
+            "A separate pay screen after the code",
+            "Razorpay opens by itself once the server agrees on the total"
+          ],
+          [
+            "Site footer",
+            "Shown on most checkouts",
+            "Hidden on every checkout"
+          ]
+        ]
+      }
+    },
+    {
+      "img": {
+        "src": "https://spquowzrefozmrzoszkf.supabase.co/storage/v1/object/public/images/blog/checkout-rebuild-service-phone-157890c0.webp",
+        "alt": "Meeticulous service booking on a phone, before and after: a month grid became a row of swipeable days",
+        "caption": "Service booking on a phone. The month grid became a row of days you swipe, with the full month one tap away. The main button now stays at the bottom."
+      }
+    },
+    {
+      "h2": "Why underlines instead of boxes?"
+    },
+    {
+      "p": "We use underlined fields instead of boxed fields because a form made of boxes looks like work before you type a word. An underline says \"write here\" and nothing more. Our design system already said fields should be calm, and the boxed checkout fields were the loudest thing on the page."
+    },
+    {
+      "quote": "We are not doing boxes. We are just doing underlines.",
+      "cite": "Shubham Datarkar, founder, during the checkout review"
+    },
+    {
+      "p": "The same rule removed glows and shadows from the checkout. Buttons, days and time slots are flat. A picked day is a solid square in our maroon, which reads instantly on a small screen. Cards that sit side by side have equal height, and they never stretch to fill empty space."
+    },
+    {
+      "p": "Each field asks for the least we need. Google's web.dev guide on payment forms makes the same point: use the right autofill values, and do not show billing fields most people never need ([web.dev](https://web.dev/articles/payment-and-address-form-best-practices)). That is why GSTIN and the billing address now sit behind \"+ Add GSTIN for your invoice\", and free products and courses ask for no state at all."
+    },
+    {
+      "h2": "Why show every charge on its own line?"
+    },
+    {
+      "p": "We show every charge on its own line because a fee that appears for the first time in the payment window feels like a trick, even when it was always there. The old service checkout said \"₹999 service + ₹10 Platform Fee (incl. GST)\" in small grey text. The new summary lists the service at ₹999, the Platform Fee at ₹8.47 and the GST on that fee at ₹1.53, then the total of ₹1,009, \"Inclusive of all taxes\"."
+    },
+    {
+      "p": "Nothing about the price changed. Only how plainly we say it. Baymard's survey found that extra costs at checkout were the top reason shoppers left a purchase ([Baymard Institute](https://baymard.com/blog/cart-abandonment-rate)). If you sell on Meeticulous, the price your guest sees before they type anything is the price they pay. You can see how the fee works on our [pricing page](/pricing)."
+    },
+    {
+      "img": {
+        "src": "https://spquowzrefozmrzoszkf.supabase.co/storage/v1/object/public/images/blog/checkout-rebuild-product-desktop-36ba271c.webp",
+        "alt": "Meeticulous digital product checkout on a computer, before and after the redesign",
+        "caption": "Product checkout. The GST toggle and boxed fields are gone. The summary, coupon and \"Send my code\" button sit together on the right."
+      }
+    },
+    {
+      "h2": "How does paying work now?"
+    },
+    {
+      "p": "Paying now takes one step fewer. After the guest enters the 6-digit code, Razorpay opens by itself. There is no separate \"pay now\" screen to tap through first."
+    },
+    {
+      "p": "There is one safety rule behind that. The checkout opens Razorpay on its own only when the total the server calculated is exactly the total the guest was shown. If the two differ, because a coupon expired or a price changed, the guest sees the new total and presses Pay themselves. Nobody is ever charged a figure they did not see. Pricing is always worked out on our server, never in the browser."
+    },
+    {
+      "ul": [
+        "<b>Payment not finished:</b> if the guest closes Razorpay, they land on a calm screen with Rupy, our mascot, and a Pay button. Nothing is lost.",
+        "<b>Swipe to pay on phones:</b> a swipe is harder to trigger by accident than a tap while scrolling.",
+        "<b>Confirming:</b> while we check the payment with Razorpay, the guest sees our four-mascot crew instead of a spinner.",
+        "<b>Done:</b> each checkout ends on its own short line: \"You're booked.\", \"It's yours.\", \"You're enrolled.\", \"You're in.\" or \"You're on Pro.\""
+      ]
+    },
+    {
+      "img": {
+        "src": "https://spquowzrefozmrzoszkf.supabase.co/storage/v1/object/public/images/blog/checkout-rebuild-course-phone-6b4d3882.webp",
+        "alt": "Meeticulous course checkout on a phone, before and after the redesign",
+        "caption": "Course checkout on a phone. The code now arrives on WhatsApp, with email as the fallback, and the main button stays pinned at the bottom."
+      }
+    },
+    {
+      "h2": "What is different for each of the five checkouts?"
+    },
+    {
+      "p": "All five share the frame, but each kept what only it needs."
+    },
+    {
+      "ol": [
+        "<b>Service booking:</b> days swipe sideways with the full month in a sheet, and times are split into morning and afternoon. The booked screen has the meeting link, the receipt, change or cancel, and Add to Google Calendar.",
+        "<b>Digital products:</b> \"Already bought it? Get your link again\" is its own small flow, so a buyer who lost the download link never pays twice. Free products skip payment entirely. Read more about [selling digital products online](/blog/how-to-sell-digital-products-online).",
+        "<b>Courses:</b> the code goes to WhatsApp first, with email as the fallback. The success page shows the course as a ticket in the host's colour, and a course you already own says \"It's already yours.\"",
+        "<b>Memberships:</b> the member pass fills in the guest's name as they type. Monthly and yearly are two cards. Upgrades show the amount up front, and the checkout stops on \"Check the new total\" if our server's figure differs.",
+        "<b>Host plan (Pro):</b> Pro yearly comes first and is already picked, with the monthly price shown to the paisa (₹74.92). Starter's button during sign-up reads \"Go live free\"."
+      ]
+    },
+    {
+      "img": {
+        "src": "https://spquowzrefozmrzoszkf.supabase.co/storage/v1/object/public/images/blog/checkout-rebuild-membership-desktop-782b11d1.webp",
+        "alt": "Meeticulous membership checkout on a computer, before and after the redesign",
+        "caption": "Membership checkout. Before, it sat inside the profile page above a big sign-up banner. After, it uses the same frame as every other checkout."
+      }
+    },
+    {
+      "h2": "How did we build it in one day?"
+    },
+    {
+      "p": "We built it in one day by agreeing on screens before writing code, and by doing one checkout properly before copying it four times."
+    },
+    {
+      "steps": [
+        "<b>Mock it up first.</b> We drew one checkout as a clickable mockup and argued over it: underlines, no glow, square days, where the price goes on a phone.",
+        "<b>Build the service checkout on its own.</b> It has the hardest parts (a calendar, time slots, refunds), so its frame became the shared one.",
+        "<b>Screenshot before building the rest.</b> For product, course, membership and Pro, each got a screens-first review showing every step on a computer and a phone. Nothing was built until the screens were approved.",
+        "<b>Build four in parallel.</b> Each checkout was its own change, reusing the shared frame, the field, the summary and the confirming screen.",
+        "<b>Leave the money logic alone.</b> Pricing, orders, payment checks, coupons, invoices and tax handling were not rewritten. Only the screens around them changed.",
+        "<b>Ship together, then test.</b> All five went live in one release, followed by a test plan for our team to run on real iPhones and Android phones."
+      ]
+    },
+    {
+      "p": "We fixed two old bugs on the way. On service booking, the time list reloaded when the host's reviews finished loading, so a slot you had just tapped could vanish. On memberships, a page refresh right after a successful payment could turn \"You're in\" into \"Cancel your current tier first\". Both are gone."
+    },
+    {
+      "h2": "What we still have to prove"
+    },
+    {
+      "p": "We have not measured the effect yet. The redesign went live on 18 December 2026, and a fair comparison needs a few weeks of real bookings. We will publish the numbers: how many guests who start a checkout finish it, on a computer and on a phone."
+    },
+    {
+      "p": "If you host on Meeticulous, you do not need to do anything. Every service, product, course and membership you sell now uses the new checkout. If you are thinking about selling your time or your work online, you can [set up your page for free](/become-a-host), or start with our [getting started guide](/blog/get-started-with-meeticulous)."
+    },
+    {
+      "faqTitle": "Questions about the checkout redesign",
+      "faq": [
+        {
+          "q": "What makes a good checkout flow?",
+          "a": "A good checkout flow asks only for what it needs, shows the full price before the buyer types anything, keeps the main button in the same place on every step, and never charges a figure the buyer did not see. Baymard Institute's research suggests most checkouts can be far shorter than they are."
+        },
+        {
+          "q": "Why does the Meeticulous checkout hide the site menu and footer?",
+          "a": "The Meeticulous checkout hides the site menu and footer so the buyer sees only the purchase. Links that lead away from the checkout are a distraction at the moment someone is about to pay."
+        },
+        {
+          "q": "Did the price of anything change with the redesign?",
+          "a": "No. The Meeticulous checkout redesign changed how prices are shown, not what they are. Each charge, including the Platform Fee and the GST on it, now sits on its own line above the total."
+        },
+        {
+          "q": "Why does Razorpay open by itself?",
+          "a": "Razorpay opens by itself after the code because the guest has already seen and agreed to the total. It only does this when the server's total matches the total on screen; otherwise the guest sees the new total and presses Pay."
+        },
+        {
+          "q": "Do hosts need to change anything after the checkout redesign?",
+          "a": "No. Every Meeticulous service, product, course and membership moved to the new checkout automatically on 18 December 2026. Prices, coupons and payouts work as before."
+        }
+      ]
+    }
+  ]
+},
+{
   "slug": "get-started-with-meeticulous",
   "title": "Get Started with Meeticulous: A Beginner's Setup Guide",
   "date": "Dec 10, 2026",
