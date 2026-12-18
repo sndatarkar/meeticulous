@@ -15,6 +15,8 @@ export const POST_TAGS = {
   'how-to-market-digital-products': ['dp-pillar', 'digital-products', 'dp-4', 'dp-3'],
   // Beginner guide: rides the get-clients cluster (pillar links up; it's the next step after signup).
   'get-started-with-meeticulous': ['get-clients'],
+  // Product story (Dec 2026): the five checkouts moved onto one frame.
+  'checkout-redesign-case-study': ['dp-pillar', 'digital-products', 'get-paid'],
   // Scheduled for 1 Feb 2027. True only while explore_ranker_v2 is on; keep it in step with lib/exploreRank.js.
   'rank-higher-on-meeticulous-explore': ['get-clients', 'discovery'],
   'how-to-get-clients': ['get-clients'],
@@ -173,7 +175,7 @@ export const BLOG_CLUSTERS = [
   { key: 'dp-pillar', keyword: 'digital products', pillar: 'digital-products',
     tags: ['dp-pillar'], priority: 134,
     description: 'What digital products are, and how to make, sell and market them from India.',
-    priorityLinks: [] },
+    priorityLinks: ['checkout-redesign-case-study'] },
   { key: 'get-clients', keyword: 'how to get clients', pillar: 'how-to-get-clients',
     tags: ['get-clients'], priority: 133,
     description: 'Finding and winning paying clients as an Indian solo professional, by profession.',
