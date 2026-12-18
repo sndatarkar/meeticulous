@@ -65,7 +65,9 @@ async function reconcile() {
   const { data: pending } = await supabaseAdmin
     .from('profiles')
     .select('id, razorpay_subscription_id, updated_at')
-    .eq('subscription_status', 'pending')
+    // 'authenticated' rows (mandate authorised, first charge not yet taken) stay
+    // in the scan so a missed subscription.charged webhook is still healed.
+    .in('subscription_status', ['pending', 'authenticated'])
     .not('razorpay_subscription_id', 'is', null)
     .limit(100);
 
@@ -80,6 +82,9 @@ async function reconcile() {
       if (subscriptionService.ACTIVE_STATES.includes(rzpSub.status)) {
         const r = await subscriptionService.activateFromSubscription({ rzpSub });
         if (r.activated) healed++;
+      } else if (subscriptionService.PENDING_AUTH_STATES.includes(rzpSub.status)) {
+        // Authorised mandate, no charge yet (e.g. a switch's deferred start_at).
+        // Not abandoned → never released; not paid → never activated (F1).
       } else if (rzpSub.status === 'halted') {
         await subscriptionService.markHalted(rzpSub);
       } else if (['cancelled', 'expired', 'completed'].includes(rzpSub.status)) {

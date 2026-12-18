@@ -41,7 +41,10 @@ const RZP_SUB = {
 
 // Build a per-table mock. priorPayment toggles the idempotency branch.
 const wireSupabase = ({ priorPayment = null, priorCount = 0 } = {}) => {
-  const profileUpdate = jest.fn(() => ({ eq: jest.fn(() => Promise.resolve({ data: null, error: null })) }));
+  const profileUpdate = jest.fn(() => {
+    const chain = { eq: jest.fn(() => chain), then: (resolve) => resolve({ data: null, error: null }) };
+    return chain;
+  });
   const insert = jest.fn(() => ({ select: () => ({ single: () => Promise.resolve({ data: { id: 'pay-row-1' }, error: null }) }) }));
 
   supabaseAdmin.from.mockImplementation((table) => {
@@ -140,15 +143,43 @@ describe('activateFromSubscription', () => {
     expect(alert).toBeTruthy();
   });
 
-  test('UPI mandate-auth token charge (amount << plan price) grants access but books no charge', async () => {
-    const { profileUpdate, insert } = wireSupabase({ priorPayment: null, priorCount: 0 });
-    // amount is in paise: ₹1.18 auth token, well below the ₹99 monthly plan price.
+  // F1: a mandate that is only authorised (or a ₹1–5 UPI auth token) is not a
+  // payment. Record the mandate so the reconciler can follow it, grant nothing.
+  test('authenticated mandate (no charge yet) records the sub but grants nothing', async () => {
+    const { profileUpdate, insert } = wireSupabase();
+    const r = await svc.activateFromSubscription({ rzpSub: { ...RZP_SUB, status: 'authenticated', current_end: null } });
+    expect(r).toEqual({ activated: false, reason: 'awaiting first charge' });
+    const patch = profileUpdate.mock.calls[0][0];
+    expect(patch).toMatchObject({ razorpay_subscription_id: 'sub_123', subscription_status: 'authenticated' });
+    expect(patch).not.toHaveProperty('plan');
+    expect(patch).not.toHaveProperty('plan_expires_at');
+    expect(patch).not.toHaveProperty('current_period_end');
+    expect(insert).not.toHaveBeenCalled();
+    expect(notifySend).not.toHaveBeenCalled();
+  });
+
+  test('UPI auth-token payment (₹1.18) grants nothing', async () => {
+    const { profileUpdate, insert } = wireSupabase();
     const r = await svc.activateFromSubscription({ rzpSub: RZP_SUB, rzpPayment: { id: 'pay_auth', amount: 118 } });
-    expect(r.activated).toBe(true);
-    expect(profileUpdate).toHaveBeenCalled();
+    expect(r.activated).toBe(false);
+    expect(profileUpdate.mock.calls[0][0]).not.toHaveProperty('plan');
     expect(insert).not.toHaveBeenCalled();   // no phantom plan-price row from a ₹1 token
   });
 
+  test('active sub with a real charge still activates', async () => {
+    const { profileUpdate } = wireSupabase();
+    const r = await svc.activateFromSubscription({ rzpSub: RZP_SUB, rzpPayment: { id: 'pay_1', amount: 19900 } });
+    expect(r.activated).toBe(true);
+    expect(profileUpdate.mock.calls.at(-1)[0].plan).toBe('creator');
+  });
+
+  test('ACTIVE_STATES is active only; authenticated is a pending-auth state', () => {
+    expect(svc.ACTIVE_STATES).toEqual(['active']);
+    expect(svc.PENDING_AUTH_STATES).toEqual(['authenticated']);
+  });
+
+  // subscription.activated fires after the first charge (status active), so a
+  // missing payment entity on an ACTIVE sub still grants access.
   test('activation without a payment entity grants access but records no charge', async () => {
     const { profileUpdate, insert } = wireSupabase({ priorPayment: null, priorCount: 0 });
     const r = await svc.activateFromSubscription({ rzpSub: RZP_SUB }); // no rzpPayment

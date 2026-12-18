@@ -53,7 +53,8 @@ jest.mock('../../services/razorpaySubscriptions', () => ({
 }));
 jest.mock('../../services/subscriptionService', () => ({
   activateFromSubscription: jest.fn(),
-  ACTIVE_STATES: ['active', 'authenticated'],
+  ACTIVE_STATES: ['active'],
+  PENDING_AUTH_STATES: ['authenticated'],
 }));
 jest.mock('../../services/ledger/journalTemplates', () => ({}));
 jest.mock('../../services/ledger/postingService', () => ({ postSafe: jest.fn(() => Promise.resolve()) }));
@@ -166,6 +167,23 @@ describe('createVendorSubscription — pending re-click idempotency (double-char
       'vendor-1',
       expect.objectContaining({ subscription_id: 'sub_EXISTING', plan: 'premium', cadence: 'annual' })
     );
+  });
+
+  // F1: an authorised-but-uncharged mandate is now recorded as 'authenticated'
+  // rather than activated. A re-click must still reuse it, not mint a second one.
+  test('re-click while AUTHENTICATED (authorised, not yet charged) reuses the existing mandate', async () => {
+    wireProfiles({
+      plan: 'starter', subscription_status: 'authenticated', current_period_end: null,
+      plan_expires_at: null, plan_activated_at: null, razorpay_subscription_id: 'sub_AUTH', billing_cadence: null,
+    });
+    razorpaySubscriptions.fetchSubscription.mockResolvedValue({
+      id: 'sub_AUTH', status: 'authenticated', notes: { vendor_id: 'vendor-1', plan: 'premium', cadence: 'annual' },
+    });
+    const res = mockRes();
+    await ctrl.createVendorSubscription(makeReq({ plan: 'premium', cadence: 'annual' }), res);
+    expect(razorpaySubscriptions.cancelSubscription).not.toHaveBeenCalled();
+    expect(razorpaySubscriptions.createSubscription).not.toHaveBeenCalled();
+    expect(res.json.mock.calls[0][0].subscription_id).toBe('sub_AUTH');
   });
 
   test('re-click with a DIFFERENT cadence while PENDING falls through to cancel+create (legitimate change, not idempotent)', async () => {

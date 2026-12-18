@@ -704,7 +704,8 @@ const createVendorSubscription = async (req, res) => {
     // duplicate. Genuine switches (status='active', via isSwitch) or a DIFFERENT
     // plan/cadence fall through to the cancel+create path below. (Mirrors
     // verifySubscription's "already processed → return success" idempotency.)
-    if (prof?.razorpay_subscription_id && prof.subscription_status === "pending") {
+    // 'authenticated' = authorised, first charge not yet taken (F1): same guard.
+    if (prof?.razorpay_subscription_id && ["pending", "authenticated"].includes(prof.subscription_status)) {
       try {
         const existingSub = await razorpaySubscriptions.fetchSubscription(prof.razorpay_subscription_id);
         // Razorpay subscription states before the first successful charge.
@@ -850,6 +851,9 @@ const syncVendorSubscription = async (req, res) => {
       return res.json({ status: "none" });
     }
     const rzpSub = await razorpaySubscriptions.fetchSubscription(prof.razorpay_subscription_id);
+    // Only a charged ('active') subscription grants the plan. 'authenticated'
+    // (mandate authorised, nothing charged yet) grants nothing: the charge
+    // webhook or the reconciler activates it once Razorpay takes the money (F1).
     if (subscriptionService.ACTIVE_STATES.includes(rzpSub.status)) {
       await subscriptionService.activateFromSubscription({ rzpSub });
     } else if (rzpSub.status === "halted") {
