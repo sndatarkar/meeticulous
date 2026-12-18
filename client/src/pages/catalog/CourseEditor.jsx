@@ -6,6 +6,7 @@ import { overviewHtml, overviewText } from '../../utils/productOverview';
 import { useEffect, useState } from 'react';
 import { Navigate, useLocation, useNavigate, useParams } from 'react-router-dom';
 import toast from 'react-hot-toast';
+import { toastError } from '../../utils/toastError';
 import { Copy, Plus, Trash2 } from 'lucide-react';
 import { getMyCourses, createCourse, updateCourse, deleteCourse, getCourseBuyers } from '../../services/api';
 import { useFeature } from '../../context/FeatureContext';
@@ -162,8 +163,7 @@ export default function CourseEditor() {
       draft.clear();
       navigate(backTo);
     } catch (err) {
-      const data = err.response?.data;
-      toast.error(data?.message || 'Failed to save', data?.upgrade_required ? { duration: 5000 } : undefined);
+      toastError(err, 'Failed to save'); // a plan limit carries the "See Pro" link (audit F16)
     } finally {
       setSaving(false);
     }
