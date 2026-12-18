@@ -280,7 +280,7 @@ export default function Footer({ variant = 'full', showSignupCta = true, stickyB
           to={ROUTE_START}
           className="group relative z-[1] -mx-5 -mt-7 mb-9 block border-b border-white/10 px-5 text-cream hover:text-cream hover:no-underline sm:-mx-8 sm:-mt-9 sm:mb-11 sm:px-8 lg:-mt-10"
         >
-          <span className="mx-auto flex max-w-6xl items-center justify-center gap-4 py-8 sm:gap-6 sm:py-12 lg:gap-10 lg:py-16">
+          <span className="mx-auto flex max-w-6xl items-center justify-center gap-4 py-8 sm:gap-6 sm:py-10 lg:gap-10 lg:py-12">
             <span className="whitespace-nowrap font-display text-[clamp(1.25rem,7.4vw,7.75rem)] font-extrabold leading-[0.95] tracking-[-0.045em]">
               Get started for free
             </span>
