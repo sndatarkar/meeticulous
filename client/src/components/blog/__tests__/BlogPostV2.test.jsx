@@ -75,7 +75,14 @@ describe('contents list', () => {
   });
 
   it('shows the section being read in full and every other row on one line', async () => {
+    // jsdom puts every heading at top 0, so whether the first or the last counts as
+    // "being read" depended on render timing (it failed on CI). Place them for real:
+    // the first at the top, the rest further down the page.
+    const rect = vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function place() {
+      return { top: this.id === '1-pick-a-niche' ? 0 : 2000, bottom: 0, left: 0, right: 0, width: 0, height: 0 };
+    });
     await open();
+    rect.mockRestore();
     const links = within(screen.getByRole('navigation', { name: 'On this page' })).getAllByRole('link');
     const cut = links.map((a) => a.querySelector('.bp-toc__text').classList.contains('is-cut'));
     expect(cut).toEqual([false, true, true]);
