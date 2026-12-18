@@ -205,6 +205,20 @@ Personal confirmation after a review goes live. Email-only, warm.
   dashboard: {{5}}
   ```
 
+## Course checkout events (v3.267, 2026-12-18)
+
+### `Course Enrolled - Customer`
+- Event: `COURSE_ENROLLED` (also email). `whatsapp_enabled` switched ON by the founder on 2026-12-18, ahead of Meta approval
+- Fires: a new course purchase is verified (or the webhook catches it), or a free enrolment
+- Params: `[{{1}} = buyer name, {{2}} = course title, {{3}} = host name, {{4}} = amount ("₹1,999" or "Free"), {{5}} = course link]`
+- Body suggestion:
+  ```
+  Hi {{1}}, you're enrolled in {{2}} by {{3}}.
+  Paid: {{4}}
+  Open your course: {{5}}
+  Keep this message to find your course any time. – Meeticulous
+  ```
+
 ---
 
 ## Not wired for WhatsApp (intentional)
