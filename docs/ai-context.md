@@ -33,22 +33,28 @@ result = await supabaseAdmin.from('table').insert(safePayload);
 
 ### Pricing Engine
 - All pricing in `server/lib/pricingEngine.js` — pure functions, no DB access
-- Platform fee tiers: free=₹0, ₹1-199=₹2, ₹200-499=₹5, ₹500+=₹10
-- Commission: paid plans=0%, free plan after 30-day grace = 5% of amount above ₹200
+- Platform Fee: flat ₹10 **GST included**, on appointments of ₹300 or more only (none on products, courses, memberships)
+- **Commission (GST-inclusive). Source of truth: `subscription_plans.commission_rates`, read only through `planService.getRate(slug, surface)`:**
+
+  | | Appointments | Products, courses, memberships |
+  |---|---|---|
+  | Starter (`free`) | 9% | 12% all-in |
+  | Pro (`premium`, `premium_founding`) | 0%, no monthly limit | 6% all-in |
+
+  Appointments: the host also bears the gateway fee and TDS/TCS. All-in: the host keeps exactly 88% / 94% and Meeticulous bears both.
+  `commission_percentage` is only the fallback scalar and always equals the appointments rate. The website's copy of these numbers is
+  `client/src/data/plans.js`; `client/src/__tests__/commissionRates.test.js` fails if the two differ. Never type a rate anywhere else.
+- `commission_gst` is the tax already **inside** `commission_applied` — never add the two
 - Snapshots written to `bookings`: `vendor_amount`, `platform_fee_amount`, `commission_applied`
 - Never recalculate pricing from current settings — always read snapshots from booking row
 
 ### Plan Enforcement
-- DB slugs: `starter` (free), `creator`, `professional` — shown in the UI as the
-  final brand names **Starter / Host+ / Studio** (slugs kept unchanged on purpose, #194).
-- Pricing (source of truth = `subscription_plans`): Starter ₹0 · Host+ (`creator`)
-  ₹229/mo, ₹1,499/yr · Studio (`professional`) ₹555/mo, ₹3,650/yr. `supreme` is a
-  hidden god-tier (inactive).
+- Two public plans (source of truth = `subscription_plans`): **Starter** (`free`) ₹0 · **Pro** (`premium`)
+  ₹199/mo or ₹1,199/yr, GST included. Every other row (`creator`, `professional`, `starter`, `supreme`, …) is
+  inactive; Host+ and Studio are retired names.
 - Limits/features come from `subscription_plans.limits` — NEVER hardcode. Enforced in
   `planMiddleware.js`, checked in `bookingController.js`.
-- Starter: 3 services, 300 bookings/yr, 1 digital product, 5% commission over ₹200.
-  Host+ / Studio: 0% commission; Studio is unlimited everything.
-- Expired paid plan → falls back to `starter` silently.
+- Expired paid plan → falls back to `free` silently.
 
 ### Theme System
 - Each host has a `theme_color` hex (plan-gated palette)

@@ -38,26 +38,24 @@ Think Topmate.io or Cal.com, but with an opinionated Indian payment stack (Razor
 **1. Subscription Plans**
 | Plan | Price | Key Limits |
 |---|---|---|
-| Starter (free) | ₹0/yr | 3 services, 0 products, 20 bookings/month |
-| Creator | ₹999/yr | 15 services, 5 products, unlimited bookings |
-| Professional | ₹3,650/yr | Unlimited everything |
+| Starter (free) | ₹0 | See `subscription_plans.limits` |
+| Pro | ₹199/month or ₹1,199/yr, GST included | See `subscription_plans.limits` |
 
 **2. Platform Fee**
-- Every booking has a flat platform fee (currently ₹10, admin-editable)
-- Platform fee is charged to the guest on top of the service price
-- 18% GST applied on the platform fee (passed through, not platform revenue)
+- Flat ₹10 (admin-editable), GST included, on appointments of ₹300 or more
+- Charged to the guest on top of the service price; none on products, courses or memberships
 
 **3. Commission**
-- Starter plan hosts pay 5% commission on each booking
-- Creator and Professional hosts pay 0% commission
-- Commission is calculated on the service price and stored as a snapshot on the booking row
+- Starter: 9% of appointments, 12% of products, courses and memberships
+- Pro: 0% of appointments, 6% of products, courses and memberships
+- The goods rates are all-in: Meeticulous covers the gateway fee and TDS/TCS from them
+- GST-inclusive, calculated on the price and stored as a snapshot on each sale
 
-**Money flow example (free host, ₹100 service):**
+**Money flow example (Starter host, ₹1,000 appointment, PAN on file, not GST-registered):**
 ```
-Guest pays:   ₹111.80  (₹100 service + ₹10 platform fee + ₹1.80 GST)
-Vendor gets:  ₹92.66   (₹100 − 5% commission − actual Razorpay fee)
-Platform gets: ₹15.14  (₹10 fee + ₹5 commission − GST liability)
-Razorpay fee: ~₹2.34   (borne by vendor, recorded from actual API response)
+Guest pays:    ₹1,010.00  (₹1,000 + ₹10 Platform Fee, GST included)
+Host gets:     ₹888.80    (₹1,000 − ₹90 commission − ~₹20.20 gateway − ₹1 TDS)
+Platform keeps: ₹84.74    (₹8.47 fee + ₹76.27 commission, both ex-GST)
 ```
 
 ---

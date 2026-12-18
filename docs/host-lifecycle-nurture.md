@@ -4,9 +4,9 @@ Companion to [`free-vs-pro-audit.md`](free-vs-pro-audit.md). This is the message
 host hears, on which channel, at which stage. It sells Pro by letting hosts *experience* it
 first, then telling them plainly what they'll lose.
 
-**Strategy recap:** Free = acquisition scheduler (5% commission). New hosts get **WhatsApp
+**Strategy recap:** Free = acquisition scheduler (9% commission on appointments). New hosts get **WhatsApp
 reminders + reschedule alerts for 60 days, counted from their first booking**. The first 100 Pro
-hosts pay **₹999/yr, locked for life**, then Pro yearly is ₹1,499.
+hosts pay **₹899/yr, locked for life**, then Pro yearly is ₹1,199.
 
 ---
 

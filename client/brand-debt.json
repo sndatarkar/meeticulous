@@ -419,9 +419,6 @@
   "components/solutions/SolutionsHeroVisual.jsx": {
     "colour": 2
   },
-  "components/ui/BillingStateInput.jsx": {
-    "offPalette": 2
-  },
   "components/ui/OtpVerification.jsx": {
     "colour": 3,
     "offPalette": 6
@@ -610,9 +607,6 @@
   "pages/Privacy.jsx": {
     "offPalette": 3
   },
-  "pages/ProductPurchase.jsx": {
-    "rawErrorToast": 5
-  },
   "pages/ProfileSetup.jsx": {
     "colour": 8,
     "radius": 4,
@@ -628,13 +622,6 @@
     "offPalette": 9,
     "rawErrorToast": 1
   },
-  "pages/ServiceBooking.jsx": {
-    "colour": 32,
-    "offPalette": 85,
-    "font": 1,
-    "radius": 1,
-    "shadow": 4
-  },
   "pages/ServiceDetail.jsx": {
     "colour": 9,
     "offPalette": 44
@@ -644,10 +631,6 @@
   },
   "pages/SubmitReview.jsx": {
     "rawErrorToast": 1
-  },
-  "pages/TemplatesIndex.jsx": {
-    "radius": 1,
-    "shadow": 1
   },
   "pages/Testimonials.jsx": {
     "rawErrorToast": 2
@@ -1468,10 +1451,6 @@
     "radius": 3,
     "shadow": 3,
     "rawErrorToast": 4
-  },
-  "pages/onboarding/PlansStep.jsx": {
-    "offPalette": 26,
-    "rawErrorToast": 2
   },
   "pages/onboarding/ProgressBar.jsx": {
     "offPalette": 3

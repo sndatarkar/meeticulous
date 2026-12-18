@@ -16,7 +16,8 @@ import Pagination from '../components/guest/Pagination';
 import Seo from '../components/common/Seo';
 import { useAuth } from '../context/AuthContext';
 import { ogCard } from '../config/ogImages';
-import { SITE_URL, breadcrumbJsonLd, collectionPageJsonLd } from '../utils/seo';
+import { SITE_URL, breadcrumbJsonLd, collectionPageJsonLd, faqJsonLd, organizationJsonLd } from '../utils/seo';
+import { EXPLORE_FAQS } from '../data/exploreFaqs';
 import { OPEN_TYPES, TYPES } from '../config/exploreTypes';
 import { exploreHref, hasSearch, readFilters, tabHref } from '../utils/exploreUrl';
 import { holdAnswer, takeAnswer } from '../utils/exploreAnswer';
@@ -197,6 +198,8 @@ export default function ExploreResults({ type }) {
   const { page: pageNumber, ...controls } = filters;
   const noindex = Object.values(controls).some(Boolean) || pageNumber > 1 || (ready && items.length === 0);
 
+  const help = EXPLORE_FAQS[type];
+
   return (
     <div className="min-h-screen bg-[var(--bg-surface)]">
       <Seo
@@ -208,7 +211,10 @@ export default function ExploreResults({ type }) {
         jsonLd={[
           collectionPageJsonLd({ name: title, description, url: path }),
           breadcrumbJsonLd({ items: [{ name: 'Home', path: '/' }, { name: 'Explore', path: '/explore' }, { name: label, path }] }),
-        ]}
+          organizationJsonLd(),
+          // Schema only where the reader sees the questions.
+          !noindex && faqJsonLd({ faqs: help.faqs }),
+        ].filter(Boolean)}
       />
 
       <div className="mx-auto w-[calc(100%-var(--space-7))] max-w-7xl pb-[var(--space-11)] pt-[var(--space-6)] sm:w-[calc(100%-var(--space-9))]">
@@ -278,6 +284,23 @@ export default function ExploreResults({ type }) {
           <section aria-labelledby="explore-more" className="mt-[var(--space-11)]">
             <h2 id="explore-more" className="m-0 mb-[var(--space-6)] font-heading text-[length:var(--text-h4)] text-[var(--fg-heading)]">{`More ${many} to explore`}</h2>
             <CardGrid type={type} items={extra} rankOffset={items.length} />
+          </section>
+        )}
+
+        {!noindex && (
+          <section aria-labelledby="explore-help" className="mt-[var(--space-11)] border-t-2 border-[var(--border-1)] pt-[var(--space-9)]">
+            <h2 id="explore-help" className="m-0 font-heading text-[length:var(--text-h4)] text-[var(--fg-heading)]">{help.title}</h2>
+            <div className="mt-[var(--space-6)] grid gap-x-[var(--space-9)] gap-y-[var(--space-7)] md:grid-cols-2">
+              {help.faqs.map(({ q, a, to, link }) => (
+                <div key={q}>
+                  <h3 className="m-0 text-[length:var(--text-body)] font-semibold text-[var(--fg-heading)]">{q}</h3>
+                  <p className="m-0 mt-[var(--space-2)] text-[length:var(--text-body-s)] leading-relaxed text-[var(--fg-2)]">
+                    {a}
+                    {to && <>{' '}<Link to={to} className="font-semibold text-[var(--fg-brand)] underline underline-offset-4">{link}</Link></>}
+                  </p>
+                </div>
+              ))}
+            </div>
           </section>
         )}
       </div>

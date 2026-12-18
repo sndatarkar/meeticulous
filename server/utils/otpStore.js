@@ -213,4 +213,18 @@ const cleanup = async () => {
   if (error) throw new Error(`otp cleanup failed: ${error.message}`);
 };
 
-module.exports = { set, verify, cleanup, generate, generateAlnum, ALNUM, MAX_ATTEMPTS, MAX_SENDS, TTL_MS, LOCKOUT_MS };
+// Checkout codes: /auth/send-otp keys the code on the phone when one is given (booking,
+// and product checkout since 2026-12-18), else on the email. Try the phone first, and the
+// email only when no phone code exists, so a code requested by an older screen (email-keyed)
+// still works during a deploy. A wrong phone code is NOT retried on the email: that would
+// hand out extra attempts.
+const verifyContact = async ({ email, phone, otp }) => {
+  const key = require('./bookingGrant').normalizePhone(phone);
+  if (key) {
+    const r = await verify(key, otp);
+    if (r.valid || !/^No OTP found/.test(r.reason || '')) return r;
+  }
+  return verify(email, otp);
+};
+
+module.exports = { set, verify, verifyContact, cleanup, generate, generateAlnum, ALNUM, MAX_ATTEMPTS, MAX_SENDS, TTL_MS, LOCKOUT_MS };

@@ -15,7 +15,7 @@ vi.mock('../../../utils/loadRazorpay', () => ({ default: vi.fn().mockResolvedVal
 vi.mock('react-hot-toast', () => ({ default: { success: vi.fn(), error: vi.fn() } }));
 
 import { ProfileMembership } from '../ProfileTabs';
-import { sendOtp, joinMembership, createMembershipSubscription } from '../../../services/api';
+import { joinMembership, createMembershipSubscription } from '../../../services/api';
 
 const data = {
   program: { name: 'The Engineering Desk' },
@@ -43,15 +43,7 @@ const renderAt = (url = '/aastha/membership') => {
   return { onReload };
 };
 
-const signInThroughSheet = async () => {
-  fireEvent.change(screen.getByLabelText('Name'), { target: { value: 'Riya' } });
-  fireEvent.change(screen.getByLabelText('WhatsApp number'), { target: { value: '9876543210' } });
-  fireEvent.click(screen.getByRole('button', { name: 'Send me a code' }));
-  await waitFor(() => expect(sendOtp).toHaveBeenCalledWith({ phone: '9876543210', purpose: 'login' }));
-  fireEvent.change(await screen.findByLabelText('6-digit code'), { target: { value: '123456' } });
-};
-
-describe('membership quick join', () => {
+describe('membership listing joins', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     auth.user = null;
@@ -76,47 +68,21 @@ describe('membership quick join', () => {
     delete data.tiers[1].price_inr_yearly;
   });
 
-  test('?join=Premium (guest) opens the sheet, signs in, then pays inline monthly', async () => {
-    const { onReload } = renderAt('/aastha/membership?join=Premium');
-    expect(await screen.findByRole('dialog', { name: 'Your details' })).toBeTruthy();
-
-    await signInThroughSheet();
-    await waitFor(() => expect(auth.loginWithOtp).toHaveBeenCalledWith('9876543210', '123456'));
-    expect(auth.setMode).toHaveBeenCalledWith('traveling');
-
-    fireEvent.click(await within(screen.getByRole('dialog')).findByRole('button', { name: 'Subscribe' }));
-    await waitFor(() => expect(createMembershipSubscription).toHaveBeenCalledWith('paid1', 'monthly'));
-    expect(window.Razorpay).toHaveBeenCalledWith(expect.objectContaining({
-      subscription_id: 'sub_1',
-      prefill: expect.objectContaining({ name: 'Riya', contact: '+919876543210' }),
-    }));
-    await waitFor(() => expect(onReload).toHaveBeenCalled());
-  });
-
-  test('a free tier joins straight after the code, with no second tap', async () => {
+  test('a guest\'s Join free goes to that tier\'s checkout, no pop-up', async () => {
     renderAt();
     fireEvent.click(within(screen.getByRole('article', { name: 'Subscriber membership' })).getByRole('button', { name: 'Join free' }));
-    await signInThroughSheet();
-    await waitFor(() => expect(joinMembership).toHaveBeenCalledWith('free1'));
+    await waitFor(() => expect(where.pathname).toBe('/aastha/membership/subscriber/checkout'));
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(joinMembership).not.toHaveBeenCalled();
+  });
+
+  test('?join=Premium from a locked Community post goes to that tier\'s checkout', async () => {
+    renderAt('/aastha/membership?join=Premium');
+    await waitFor(() => expect(where.pathname).toBe('/aastha/membership/premium/checkout'));
     expect(createMembershipSubscription).not.toHaveBeenCalled();
   });
 
-  test('a wrong code clears the box and does not join', async () => {
-    auth.loginWithOtp.mockRejectedValueOnce({ response: { status: 400, data: { message: 'Invalid code' } } });
-    renderAt('/aastha/membership?join=Premium');
-    await screen.findByRole('dialog', { name: 'Your details' });
-    await signInThroughSheet();
-    await waitFor(() => expect(screen.getByLabelText('6-digit code').value).toBe(''));
-    expect(createMembershipSubscription).not.toHaveBeenCalled();
-  });
-
-  test('?join=Premium from a locked Community post opens that tier once, then drops the param', async () => {
-    renderAt('/aastha/membership?join=Premium');
-    expect(await screen.findByRole('dialog', { name: 'Your details' })).toBeTruthy();
-    await waitFor(() => expect(where.search).toBe(''));
-  });
-
-  test('a signed-in viewer skips the sheet and joins in one tap', async () => {
+  test('a signed-in viewer joins a free tier in one tap, in place', async () => {
     auth.user = { id: 'u1', name: 'Riya' };
     renderAt();
     fireEvent.click(within(screen.getByRole('article', { name: 'Subscriber membership' })).getByRole('button', { name: 'Join free' }));

@@ -1,252 +1,162 @@
+// Onboarding's plan step = the shared plan checkout (PlanCheckout, mode "onboarding",
+// 2026-12-18). Pro yearly is picked first, Starter goes live free, and a paid plan only
+// advances to /live once the server shows it active.
 import { render, screen, waitFor, fireEvent, act } from '@testing-library/react';
 import { MemoryRouter, Routes, Route } from 'react-router-dom';
 import { vi, test, expect, beforeEach, describe } from 'vitest';
 
 vi.mock('../services/api', () => ({
   getPublicPlans: vi.fn(),
+  getFoundingSpots: vi.fn(() => Promise.resolve({ data: { open: true, limit: 100, taken: 0, left: 100 } })),
   activateFreePlan: vi.fn(() => Promise.resolve({ data: {} })),
   advanceToLive: vi.fn(() => Promise.resolve({ data: {} })),
   createSubscription: vi.fn(() => Promise.resolve({ data: { key: 'k', subscription_id: 'sub_1' } })),
   syncSubscription: vi.fn(() => Promise.resolve({ data: {} })),
-  getMe: vi.fn(() =>
-    Promise.resolve({ data: { name: 'Test Host', email: 'host@example.com', plan: 'premium' } })
-  ),
-  // useOnboardingGuard: stepCompleted=6 → RESUME[6]=undefined → target=null → no redirect
-  getOnboardingStatus: vi.fn(() =>
-    Promise.resolve({ data: { stepCompleted: 6, isComplete: false, slug: 'test' } })
-  ),
+  getMe: vi.fn(),
+  // useOnboardingGuard: stepCompleted=6 → no redirect
+  getOnboardingStatus: vi.fn(() => Promise.resolve({ data: { stepCompleted: 6, isComplete: false, slug: 'test' } })),
 }));
 vi.mock('react-hot-toast', () => ({ default: Object.assign(() => {}, { success: () => {}, error: () => {} }) }));
-// The publish celebration draws to a canvas (canvas-confetti); jsdom has no 2d
-// context → an unhandled clearRect(null) error fails `vitest run`. Stub it out.
+// canvas-confetti needs a 2d context jsdom doesn't have.
 vi.mock('../utils/celebration', () => ({ fireCelebration: vi.fn() }));
+vi.mock('../utils/loadRazorpay', () => ({ default: vi.fn(() => Promise.resolve(true)) }));
+vi.mock('../context/AuthContext', () => ({ useAuth: () => ({ user: null, updateUser: vi.fn() }) }));
+vi.mock('../services/analytics', () => ({ analytics: { track: vi.fn() }, EVENTS: {} }));
 
-import {
-  getPublicPlans,
-  activateFreePlan,
-  advanceToLive,
-  createSubscription,
-  syncSubscription,
-  getMe,
-} from '../services/api';
+import { getPublicPlans, activateFreePlan, advanceToLive, createSubscription, syncSubscription, getMe } from '../services/api';
 import PlansStep from '../pages/onboarding/PlansStep';
 
-// Two plans since v3.165. Pro (premium) is the only paid row → the
-// hero, chosen by price rather than a hardcoded slug. Starter is the free fallback.
 const PLANS = [
-  { slug: 'free', name: 'Starter', monthly_price: 0, annual_price: 0, limits: { services: -1, bookings_per_year: -1 }, commission_percentage: 5 },
-  { slug: 'premium', name: 'Pro', monthly_price: 338.13, annual_price: 3050, limits: { services: -1, bookings_per_year: -1 }, commission_percentage: 0 },
+  { slug: 'free', name: 'Starter', monthly_price: 0, annual_price: 0, limits: {} },
+  { slug: 'premium', name: 'Pro', monthly_price: 168.64, annual_price: 1016.1, limits: {} },
 ];
-
-// GST billing details on the host (#805): choosePaid now requires a place-of-supply
-// state_code before creating the mandate, and passes a billing snapshot to
-// createSubscription. The host's saved billing_details satisfy the gate.
 const BILL = { state_code: 'MH', state: 'Maharashtra', name: 'Test Host' };
+const HOST = { name: 'Test Host', email: 'host@example.com', plan: 'free', google_calendar_connected: true, billing_details: BILL };
 
-// Render the plans step alongside a sentinel /live route so we can assert navigation.
 const renderStep = () => render(
-  <MemoryRouter initialEntries={['/vendor-register/test/plans']}>
+  <MemoryRouter initialEntries={['/vendor-register/test/plan']}>
     <Routes>
-      <Route path="/vendor-register/:slug/plans" element={<PlansStep />} />
+      <Route path="/vendor-register/:slug/plan" element={<PlansStep />} />
       <Route path="/vendor-register/:slug/live" element={<div data-testid="live-page">live</div>} />
       <Route path="/vendor-register/:slug/calendar" element={<div data-testid="calendar-page">calendar</div>} />
     </Routes>
-  </MemoryRouter>
+  </MemoryRouter>,
 );
 
+let rzp; // the options the page handed to Razorpay
 beforeEach(() => {
   vi.clearAllMocks();
   getPublicPlans.mockResolvedValue({ data: PLANS });
-  getMe.mockResolvedValue({ data: { name: 'Test Host', email: 'host@example.com', plan: 'premium', google_calendar_connected: true, billing_details: BILL } });
-  // Use a function (not arrow) so `new window.Razorpay(opts)` works as a constructor.
-  window.Razorpay = function () { return { open: vi.fn() }; };
-  // Guard checks window.location.pathname for the current segment.
-  Object.defineProperty(window, 'location', {
-    writable: true,
-    value: { ...window.location, pathname: '/vendor-register/test/plans' },
-  });
+  getMe.mockResolvedValue({ data: HOST });
+  rzp = null;
+  window.Razorpay = function RazorpayMock(opts) { rzp = opts; return { open: vi.fn() }; };
+  // Desktop layout: the main button is a plain button (phones swipe to pay).
+  window.matchMedia = vi.fn((q) => ({ matches: q.includes('min-width'), media: q, addEventListener: vi.fn(), removeEventListener: vi.fn() }));
+  Object.defineProperty(window, 'location', { writable: true, value: { ...window.location, pathname: '/vendor-register/test/plan' } });
 });
 
-test('Starter is the primary card; Pro is offered below it', async () => {
+const payYearly = async () => {
   renderStep();
-  await waitFor(() => screen.getByText('Pro'));           // Pro card
-  expect(screen.getByText('₹3,599')).toBeInTheDocument();    // annual price
-  expect(screen.getByRole('button', { name: /Publish on Starter/ })).toBeInTheDocument(); // free primary
-});
+  await screen.findByRole('radio', { name: /pro yearly/i });
+  fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
+  fireEvent.click(await screen.findByRole('button', { name: 'Pay ₹899' }));
+  await waitFor(() => expect(createSubscription).toHaveBeenCalled());
+};
 
-test('hero "go live" opens a Pro ANNUAL subscription', async () => {
+test('Pro yearly is picked first, shown per month to the paisa; Starter is the last option', async () => {
   renderStep();
-  await waitFor(() => screen.getByText('Pro'));
-  fireEvent.click(screen.getByRole('button', { name: /go live/ }));
-  await waitFor(() => expect(createSubscription).toHaveBeenCalledWith({ plan: 'premium', cadence: 'annual', billing: BILL }));
+  const yearly = await screen.findByRole('radio', { name: /pro yearly/i });
+  expect(yearly).toHaveAttribute('aria-checked', 'true');
+  expect(yearly.textContent).toMatch('₹74.92');
+  const radios = screen.getAllByRole('radio').map((r) => r.textContent);
+  expect(radios[radios.length - 1]).toMatch(/^Starter/);
 });
 
-test('renders other plans + monthly/annual cadence toggle in the drawer', async () => {
+test('Pro yearly opens an annual subscription with the saved billing details', async () => {
+  await payYearly();
+  expect(createSubscription).toHaveBeenCalledWith(expect.objectContaining({
+    plan: 'premium', cadence: 'annual', billing: expect.objectContaining({ state_code: 'MH' }),
+  }));
+});
+
+test('Pro monthly passes the monthly cadence', async () => {
   renderStep();
-  await waitFor(() => screen.getByText('Pro'));
-  fireEvent.click(screen.getByRole('button', { name: /See all plans/ }));
-  await waitFor(() => screen.getAllByText('Pro').length > 0);
-  expect(screen.getByRole('button', { name: 'Monthly' })).toBeInTheDocument();
-  expect(screen.getByRole('button', { name: /Annual/ })).toBeInTheDocument();
+  fireEvent.click(await screen.findByRole('radio', { name: /pro monthly/i }));
+  fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
+  fireEvent.click(await screen.findByRole('button', { name: 'Pay ₹199' }));
+  await waitFor(() => expect(createSubscription).toHaveBeenCalledWith(expect.objectContaining({ cadence: 'monthly' })));
 });
 
-test('drawer paid plan opens an auto-renew subscription with the selected cadence', async () => {
-  renderStep();
-  await waitFor(() => screen.getByText('Pro'));
-  fireEvent.click(screen.getByRole('button', { name: /See all plans/ }));
-  await waitFor(() => screen.getAllByText('Pro').length > 0);
-  fireEvent.click(screen.getByRole('button', { name: 'Choose Pro' }));
-  await waitFor(() => expect(createSubscription).toHaveBeenCalledWith({ plan: 'premium', cadence: 'annual', billing: BILL }));
-});
-
-test('switching to monthly passes monthly cadence', async () => {
-  renderStep();
-  await waitFor(() => screen.getByText('Pro'));
-  fireEvent.click(screen.getByRole('button', { name: /See all plans/ }));
-  await waitFor(() => screen.getAllByText('Pro').length > 0);
-  fireEvent.click(screen.getByRole('button', { name: 'Monthly' }));
-  fireEvent.click(screen.getByRole('button', { name: 'Choose Pro' }));
-  await waitFor(() => expect(createSubscription).toHaveBeenCalledWith({ plan: 'premium', cadence: 'monthly', billing: BILL }));
-});
-
-describe('free plan path', () => {
-  test('calls activateFreePlan then navigates to /live', async () => {
+describe('Starter (go live free)', () => {
+  test('calls activateFreePlan then navigates to /live, without advanceToLive', async () => {
     renderStep();
-    await waitFor(() => screen.getByText('Pro'));
-    fireEvent.click(screen.getByRole('button', { name: /Publish on Starter/ }));
-    await waitFor(() => expect(activateFreePlan).toHaveBeenCalled());
-    // After navigation the /live sentinel route renders
+    fireEvent.click(await screen.findByRole('radio', { name: /starter/i }));
+    fireEvent.click(screen.getByRole('button', { name: 'Go live free' }));
     await waitFor(() => expect(screen.getByTestId('live-page')).toBeInTheDocument());
+    expect(activateFreePlan).toHaveBeenCalled();
+    expect(advanceToLive).not.toHaveBeenCalled();
   });
 
-  test('goNext goes to /calendar when the host has no working calendar', async () => {
-    getMe.mockResolvedValue({ data: { name: 'Test Host', email: 'host@example.com', plan: 'premium', google_calendar_connected: false, billing_details: BILL } });
+  test('goes to /calendar when the host has no working calendar', async () => {
+    getMe.mockResolvedValue({ data: { ...HOST, google_calendar_connected: false } });
     renderStep();
-    await waitFor(() => screen.getByText('Pro'));
-    fireEvent.click(screen.getByRole('button', { name: /Publish on Starter/ }));
+    fireEvent.click(await screen.findByRole('radio', { name: /starter/i }));
+    fireEvent.click(screen.getByRole('button', { name: 'Go live free' }));
     await waitFor(() => expect(screen.getByTestId('calendar-page')).toBeInTheDocument());
-    expect(screen.queryByTestId('live-page')).toBeNull();
-  });
-
-  test('does NOT call advanceToLive or markOnboardingComplete on free path', async () => {
-    renderStep();
-    await waitFor(() => screen.getByText('Pro'));
-    fireEvent.click(screen.getByRole('button', { name: /Publish on Starter/ }));
-    await waitFor(() => expect(activateFreePlan).toHaveBeenCalled());
-    // Navigates but does NOT call advanceToLive (activate-free handles step advance server-side)
-    expect(advanceToLive).not.toHaveBeenCalled();
   });
 });
 
-describe('paid plan success path', () => {
-  // Helper: installs a window.Razorpay constructor that captures the options object.
-  const makeRazorpayCapture = () => {
-    let captured = null;
-    window.Razorpay = function RazorpayMock(opts) {
-      captured = opts;
-      return { open: vi.fn() };
-    };
-    return () => captured;
-  };
-
-  test('handler calls syncSubscription → getMe → advanceToLive → navigate /live when plan is active', async () => {
-    const getCapture = makeRazorpayCapture();
-    // Both mount + handler getMe calls return a paid plan
-    getMe.mockResolvedValue({ data: { name: 'Test Host', email: 'host@example.com', plan: 'premium', google_calendar_connected: true, billing_details: BILL } });
-
-    renderStep();
-    await waitFor(() => screen.getByText('Pro'));
-    fireEvent.click(screen.getByRole('button', { name: /go live/ }));
-    await waitFor(() => expect(createSubscription).toHaveBeenCalled());
-
-    const opts = getCapture();
-    expect(opts?.handler).toBeTypeOf('function');
-
-    // Simulate Razorpay success callback
-    await act(async () => {
-      await opts.handler();
-    });
-
+describe('after paying', () => {
+  test('server shows Pro → advanceToLive, "You’re on Pro", then the live page', async () => {
+    await payYearly();
+    getMe.mockResolvedValue({ data: { ...HOST, plan: 'premium' } });
+    await act(async () => { rzp.handler(); });
+    expect(await screen.findByText(/You’re on Pro\./, {}, { timeout: 5000 })).toBeInTheDocument();
     expect(syncSubscription).toHaveBeenCalled();
-    // getMe called at least twice: once on mount, once in handler
-    expect(getMe).toHaveBeenCalledTimes(2);
     expect(advanceToLive).toHaveBeenCalled();
-    // /live page renders after navigation
+    fireEvent.click(screen.getByRole('button', { name: 'See my live page' }));
     await waitFor(() => expect(screen.getByTestId('live-page')).toBeInTheDocument());
-  });
+  }, 10000);
 
-  test('handler does NOT navigate or call advanceToLive when getMe shows plan not yet active (webhook lag)', async () => {
-    const getCapture = makeRazorpayCapture();
-    // Both mount and handler getMe calls return no/free plan → webhook lag scenario
-    getMe.mockResolvedValue({ data: { name: 'Test Host', email: 'host@example.com', plan: null, billing_details: BILL } });
-
-    renderStep();
-    await waitFor(() => screen.getByText('Pro'));
-    fireEvent.click(screen.getByRole('button', { name: /go live/ }));
-    await waitFor(() => expect(createSubscription).toHaveBeenCalled());
-
-    const opts = getCapture();
-    await act(async () => {
-      await opts.handler();
-    });
-
-    expect(syncSubscription).toHaveBeenCalled();
+  test('webhook lag (plan still free) → no advance, "Still confirming", never /live', async () => {
+    await payYearly();
+    await act(async () => { rzp.handler(); });
+    expect(await screen.findByText('Still confirming your payment', {}, { timeout: 5000 })).toBeInTheDocument();
     expect(advanceToLive).not.toHaveBeenCalled();
-    // Still on plans page — live page NOT rendered
     expect(screen.queryByTestId('live-page')).toBeNull();
-  });
+  }, 10000);
 
-  test('handler does NOT navigate or call advanceToLive when getMe ERRORS after payment (transient failure)', async () => {
-    const getCapture = makeRazorpayCapture();
-    // Mount getMe resolves (so the page renders); the post-payment getMe rejects.
-    getMe
-      .mockResolvedValueOnce({ data: { name: 'Test Host', email: 'host@example.com', plan: 'premium', google_calendar_connected: true, billing_details: BILL } })
-      .mockRejectedValue(new Error('network'));
-
-    renderStep();
-    await waitFor(() => screen.getByText('Pro'));
-    fireEvent.click(screen.getByRole('button', { name: /go live/ }));
-    await waitFor(() => expect(createSubscription).toHaveBeenCalled());
-
-    const opts = getCapture();
-    await act(async () => {
-      await opts.handler();
-    });
-
-    // A transient getMe error must NOT be treated as success: no optimistic advance…
+  test('a failed profile read after paying is not treated as success', async () => {
+    await payYearly();
+    getMe.mockRejectedValue(new Error('network'));
+    await act(async () => { rzp.handler(); });
+    expect(await screen.findByText('Still confirming your payment', {}, { timeout: 5000 })).toBeInTheDocument();
     expect(advanceToLive).not.toHaveBeenCalled();
-    // …and no optimistic navigation to /live.
-    expect(screen.queryByTestId('live-page')).toBeNull();
+  }, 10000);
+
+  test('closing Razorpay shows "Payment not finished"; paying again reuses the same subscription', async () => {
+    await payYearly();
+    act(() => rzp.modal.ondismiss());
+    expect(await screen.findByText('Payment not finished')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Pay ₹899' }));
+    await waitFor(() => expect(rzp).toBeTruthy());
+    expect(createSubscription).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('plans fail to load', () => {
+  test('shows Try again + Go live free instead of a dead screen', async () => {
+    getPublicPlans.mockResolvedValue({ data: [] });
+    renderStep();
+    expect(await screen.findByText(/Couldn’t load the plans/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
+    await waitFor(() => expect(getPublicPlans).toHaveBeenCalledTimes(2));
   });
 
-  test('Razorpay options include modal.ondismiss', async () => {
-    const getCapture = makeRazorpayCapture();
-
+  test('Go live free works with no plans loaded', async () => {
+    getPublicPlans.mockRejectedValue(new Error('down'));
     renderStep();
-    await waitFor(() => screen.getByText('Pro'));
-    fireEvent.click(screen.getByRole('button', { name: /go live/ }));
-    await waitFor(() => expect(createSubscription).toHaveBeenCalled());
-
-    const opts = getCapture();
-    expect(opts?.modal?.ondismiss).toBeTypeOf('function');
-  });
-
-  test('paid handler does NOT call markOnboardingComplete (only navigates to /live via advanceToLive)', async () => {
-    const getCapture = makeRazorpayCapture();
-    getMe.mockResolvedValue({ data: { name: 'Test Host', email: 'host@example.com', plan: 'premium', google_calendar_connected: true, billing_details: BILL } });
-
-    renderStep();
-    await waitFor(() => screen.getByText('Pro'));
-    fireEvent.click(screen.getByRole('button', { name: /go live/ }));
-    await waitFor(() => expect(createSubscription).toHaveBeenCalled());
-
-    const opts = getCapture();
-    await act(async () => {
-      await opts.handler();
-    });
-
-    expect(advanceToLive).toHaveBeenCalled();
-    // markOnboardingComplete is NOT in the mock → confirm /live is reached, not /dashboard
-    await waitFor(() => expect(screen.getByTestId('live-page')).toBeInTheDocument());
+    fireEvent.click(await screen.findByRole('button', { name: 'Go live free' }));
+    await waitFor(() => expect(activateFreePlan).toHaveBeenCalled());
   });
 });

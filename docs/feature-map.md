@@ -47,6 +47,7 @@
 
 ### Subscriptions / Plans
 - **Entry:** `server/controllers/paymentController.js` (`createVendorSubscription`/`verifySubscription`), `server/services/planService.js`, `server/services/subscriptionReconciler.js`, `server/middleware/planMiddleware.js`; client `UpgradePlan.jsx`.
+- **Checkout (2026-12-18):** paying for Pro happens only in `client/src/pages/upgrade/PlanCheckout.jsx` on the shared frame (Meeticulous wordmark, `host={{ meeticulous: true }}`). Dashboard: `/dashboard/upgrade/checkout?cadence=&src=`, full screen; the offer page, plan cards, cadence switch, gifted-Pro confirm and `?plan=` intent in `UpgradePlan.jsx` all navigate there. Onboarding: `/vendor-register/:slug/plan` (`PlansStep.jsx` = guard + `PlanCheckout mode="onboarding"`, Starter last = go live free). Pro yearly is picked first; both Pro options show a monthly price to the paisa. After Razorpay's success the plan is trusted only once `getMe` shows a non-free plan (webhook lag / failed read → "Still confirming", never `advanceToLive`).
 - **Key fns:** `attachPlan` (sets `req.vendorPlan`), `checkServiceLimit`, `activateFromSubscription` (charge webhook), `releaseOrphan`.
 - **Invariants:**
   - **Limits always come from `subscription_plans.limits`** — never hardcode (`planMiddleware.js` reads `planData.limits?.services`).
@@ -97,9 +98,25 @@
 
 ## 2. Service Booking Flow
 **Purpose:** Full guest booking journey — date/time selection, details form, OTP, payment, confirmation.
-- **Primary:** `client/src/pages/ServiceBooking.jsx`
+- **Primary:** `client/src/pages/ServiceBooking.jsx`, laid out by the shared checkout frame
+  `client/src/components/checkout/CheckoutFrame.jsx` (+ `CheckoutSheet.jsx`, `styles/checkout.css`).
+  The frame is meant for every checkout (products, courses, memberships, host plan next): host bar
+  ("Services by <name>"), step on the left, summary + main button on the right on desktop; on a phone
+  the price button opens the summary sheet and the main button is pinned at the bottom. No global
+  navbar or footer on this route (App.jsx `isBookingPage`). Fields are underlines, never boxes.
 - **Route:** `/:username/booking/:serviceSlug`
-- **Steps:** `time` → `details` → `otp` (guests only) → `payment` (paid) → `confirmed`
+- **Steps:** `time` → `details` → `otp` (guests only) → `payment` (paid) → `confirmed`. There is no
+  "review and pay" screen: once the booking exists Razorpay opens by itself, if the server's total is the
+  one the guest was shown. `payment` is what shows when that window closes, fails, the total changed
+  (`review`) or the slot went (`gone`, "Pick another time").
+- **Membership checkout** (`/:username/membership/:tierSlug/checkout`, same frame, "Membership by"):
+  `client/src/components/profile/MembershipCheckout.jsx`, rendered alone by `HostProfile.jsx`
+  (no profile chrome). Left: the member pass with the guest's name + benefits, then `details` →
+  `code` (guests) or one `confirm` step (signed in) → Razorpay / free join → crew → done. Right: the
+  price breakdown (tier, Platform Fee ₹0, upgrade credit). Money path unchanged:
+  `utils/membershipCheckout.js` (`expectDueInr` stops an upgrade whose server quote differs from the
+  preview in `membershipPricing.previewUpgrade`). The listing's quick-join pop-up is gone: a guest's
+  Join/Subscribe and `?join=` go to this page; a signed-in free join stays one tap.
 - **API Calls:**
   - `GET /api/host/:username/:slug` — load service + host
   - `GET /api/bookings/slots?host_id=&date=` — booked slots
@@ -216,9 +233,9 @@
 **Purpose:** Subscription plans with feature gates and commission tiers.
 - **Primary:** `planMiddleware.js`, `paymentController.js` (subscribePlan/verifySubscription)
 - **Client:** `UpgradePlan.jsx`
-- **Plans:** `explorer` (free), `creator` (₹999/yr), `professional` (₹3,650/yr)
+- **Plans:** `free` (Starter, ₹0), `premium` (Pro, ₹199/mo or ₹1,199/yr incl. GST)
 - **DB Tables:** `profiles` (plan, plan_expires_at), `plan_purchases`
-- **Commission:** Explorer (after 30-day grace) = 5% of amount above ₹200. Paid plans = 0%.
+- **Commission:** Starter 9% of appointments, 12% of products/courses/memberships; Pro 0% / 6% (goods all-in). Stored in `subscription_plans.commission_rates`, read through `planService.getRate`, edited in Admin → Plans; website copy in `client/src/data/plans.js`.
 - **Related:** Pricing Engine, Payments
 
 ---
@@ -226,9 +243,11 @@
 ## 11. Digital Products
 **Purpose:** Hosts sell downloadable digital products.
 - **Primary:** `productController.js`, `productRoutes.js`
-- **Client:** `Products.jsx` for the dashboard and `ProductPurchase.jsx` for public product details and checkout.
-- **Public routes:** `/:username/product/:productId` and `/:username/products/:productId` for details, and `/:username/product/:productId/checkout` for checkout.
-- **API routes:** `/api/products/*`, `POST /api/payment/create-product-order`, and `POST /api/payment/verify-product`. Checkout verifies the WhatsApp number before issuing a free download or creating a paid order. The free download accepts an optional `buyer_state`, which the checkout UI requires. The paid order accepts `buyer_state`, `buyer_gstin`, and an optional `buyer_address` of up to 255 characters for the invoice.
+- **Client:** `Products.jsx` for the dashboard, `ProductPurchase.jsx` for the public product page (and its download step, opened by the email link `?dl=`), and `ProductCheckout.jsx` for checkout on the shared checkout frame (`components/checkout/*`, same as service booking, 2026-12-18).
+- **Public routes:** `/:username/products/:productSlug` (and the old `/:username/product/:id`) for details; `/:username/products/:productSlug/checkout` for checkout (no site navbar/footer, App.jsx `isBookingPage`).
+- **Checkout steps:** details → code (guests only) → Razorpay opens by itself when the server's total is the one shown → confirming (CheckoutCrew) → done. Free products skip State and payment. Lost link: "Already bought it? Get your link again" (email code → `POST /api/products/resend-link`).
+- **API routes:** `/api/products/*`, `POST /api/payment/create-product-order`, `POST /api/payment/verify-product`, `POST /api/bookings/coupon/validate` (with `product_id`, coupon preview). The code is sent to WhatsApp and email and keyed on the phone, like booking (`otpStore.verifyContact`, which still accepts an email-keyed code); a signed-in buyer skips it. The paid order takes `buyer_state`, `buyer_gstin`, an optional `buyer_address` (≤255 chars) and `coupon_code`.
+- **Notifications:** the link email (`utils/productEmail.js`), plus `PRODUCT_DOWNLOAD_READY` (buyer link on WhatsApp) and `PRODUCT_SOLD_VENDOR` (host sale alert: email + bell + WhatsApp) from `notifyProductWhatsApp`, on a new paid sale (verify-product or the webhook) or free download. WhatsApp is switched per event in `notification_events` (v3.266); templates in `docs/aisensy-template-spec.md`.
 - **DB Tables:** `products`, `product_purchases`
 - **Plan limit:** Starter allows three active products. Pro allows unlimited products.
 - **Related:** Payments, Plan Management
@@ -311,7 +330,7 @@
 - **Comments + reactions (v3.257):** `server/controllers/blogCommentController.js` → `GET/POST /api/blogs/:slug/comments`, `POST /api/blogs/:slug/reaction`; admin `GET/PATCH /api/admin/blog-comments`. Signed-in people comment as their host or guest self; visitors enter a code sent to their email (otpStore type `blog_comment`, never a login). Comments are live at once; one with a link waits as `pending`. The updates box goes through `subscribeEmail` (emailPublicController)
 - **Admin:** `client/src/pages/admin/AdminBlogs.jsx` (route `/admin/content/blogs`) = held, live and rejected comments, perms `community.view` / `community.moderate`
 - **DB Tables:** `blogs` (`body` = jsonb block array; migration v3.74; `summary` v3.257), `blog_comments`, `blog_reactions`
-- **List page:** no paging. Search and `?topic=` filter in the browser and stay canonical to `/blog`; every post is linked in "Newest first", folded rows included. Topics come from `blogClusters.js` tags via `topicOf()`; edit "Start here", professions and steps in `blogIndex.js`
+- **List page:** no paging. Search (`?q=`, matching in `client/src/utils/blogSearch.js`: any word order, related words, one typo) and `?topic=` filter in the browser and stay canonical to `/blog`; every post is linked in "Newest first", folded rows included. Topics come from `blogClusters.js` tags via `topicOf()`; edit "Start here", professions and steps in `blogIndex.js`
 - **Redirects:** `/blogs` + `/blogs/:slug` → `/blog*`. **Two layers, both needed:** `client/vercel.json` `redirects` (301 at the edge, for crawlers) and `BlogsRedirect` in `App.jsx` (local dev + in-app `<Link>` nav). `blogs` is in `client/src/config/reservedSegments.js`
 - **Styling landmine:** `.blog-link` in `index.css` draws the body-link hover underline as a **background-image**, not an `::after` — prose links wrap, and an absolute `::after` only covers the first line box
 - **Tests:** `client/src/pages/__tests__/Blog.test.jsx` (paging, clamp, pager, byline)
@@ -372,3 +391,20 @@
 | Sitemap | `sitemap-lists.xml` (index + badges with 5 or more holders) |
 
 Founder rulings (2026-12-17): places go to whoever earned the badge first; hosts hidden from the karma leaderboard are still listed here; a reschedule is not a cancellation; a free booking counts. Not shown: `needs-improvement`, the team-member badge, negative and archived badges, and holders with no public page.
+
+## 23. Course checkout — on the shared checkout frame, 2026-12-18
+
+`/:username/courses/:slug/checkout` and `/enrolled` use `CheckoutFrame` like service booking ("Courses by <name>", no site navbar/footer: App.jsx `isBookingPage`).
+
+| Piece | File |
+|---|---|
+| Checkout steps: details → 6-digit code (guests) → Razorpay opens by itself → mascot crew → `/enrolled` | `client/src/pages/CourseCheckout.jsx` |
+| Success screen (ticket, two boxes, what next; course picture across the summary) | `client/src/pages/CourseEnrolled.jsx` |
+| Confirming screen (one slot per mascot), shared with service booking | `client/src/components/checkout/CheckoutCrew.jsx` |
+| Money (unchanged) | `courseController.js`: `createCourseOrder`, `verifyCoursePayment`, `enrollFreeCourse`, `validateCourseCoupon` |
+| Buyer message, email + WhatsApp (`COURSE_ENROLLED`, v3.267) | `server/services/courseEmails.js` |
+
+- **Code:** WhatsApp first (`sendOtp {phone:+91…, purpose:'login'}` → `loginWithOtp`, the phone sign-in of /login and memberships). When the server says WhatsApp can't deliver (`channels.whatsapp` false: no live provider), the code goes to the email (`purpose:'course_email'` → `loginWithCourseEmail`).
+- **Free course:** no State, no GSTIN. Paid: State required, GSTIN + one billing-address line optional.
+- `getCoursePublic` sends `profiles.show_branding` (plan read server-side, never sent) for the "Powered by" pill.
+

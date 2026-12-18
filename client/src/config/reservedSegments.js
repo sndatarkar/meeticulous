@@ -21,6 +21,7 @@ export const RESERVED_FIRST_SEGMENTS = [
   'glossary', // booking & scheduling glossary (pages/Glossary.jsx + /glossary/:slug)
   'templates', // message & policy templates hub (pages/TemplatesIndex.jsx)
   'press', // press / media kit (pages/Press.jsx)
+  'newsletter', // newsletter sign-up (pages/Newsletter.jsx), linked from the site footer
   'stats', // "by the numbers" fast-facts page (pages/Stats.jsx)
   'lists', // weekly "Best <profession> in <city>" lists (pages/lists/) — server HTML for crawlers
   'badges', // every host badge and who earned it first (pages/badges/) — server HTML for crawlers

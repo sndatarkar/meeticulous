@@ -87,6 +87,7 @@ const GstCalculator = lazy(() => import('./pages/tools/GstCalculator'));
 const Glossary = lazy(() => import('./pages/Glossary'));
 const GlossaryTerm = lazy(() => import('./pages/GlossaryTerm'));
 const Press = lazy(() => import('./pages/Press'));
+const Newsletter = lazy(() => import('./pages/Newsletter'));
 const Stats = lazy(() => import('./pages/Stats'));
 const Unsubscribe    = lazy(() => import('./pages/Unsubscribe'));
 const About          = lazy(() => import('./pages/About'));
@@ -144,6 +145,8 @@ const GoogleStart     = lazy(() => import('./pages/onboarding/GoogleStart'));
 const PageStep        = lazy(() => import('./pages/onboarding/PageStep'));
 const ServiceStep     = lazy(() => import('./pages/onboarding/ServiceStep'));
 const PlansStep       = lazy(() => import('./pages/onboarding/PlansStep'));
+// The host plan checkout on the shared frame (2026-12-18). Onboarding reaches it through PlansStep.
+const PlanCheckout    = lazy(() => import('./pages/upgrade/PlanCheckout'));
 const CalendarStep    = lazy(() => import('./pages/onboarding/CalendarStep'));
 const LiveStep        = lazy(() => import('./pages/onboarding/LiveStep'));
 
@@ -261,6 +264,7 @@ const EmbedList     = lazy(() => import('./pages/embed/EmbedBooking').then((m) =
 const EmbedService  = lazy(() => import('./pages/embed/EmbedBooking').then((m) => ({ default: m.EmbedService })));
 const ServiceDetail   = lazy(() => import('./pages/ServiceDetail'));
 const ProductPurchase = lazy(() => import('./pages/ProductPurchase'));
+const ProductCheckout = lazy(() => import('./pages/ProductCheckout'));
 
 // Admin — Dashboard
 const SuperDashboard = lazy(() => import('./pages/admin/SuperDashboard'));
@@ -689,8 +693,15 @@ function App() {
   const profileMatch = /^\/([^/]+)\/?(?:(?:products|courses|membership)\/?)?$/.exec(location.pathname);
   const isProfilePath = !!profileMatch && !RESERVED_FIRST_SEGMENTS.includes(profileMatch[1].toLowerCase());
 
+  // Guest booking page (/:profileSlug/booking/:serviceSlug), the product checkout and the
+  // course checkout (/:u/courses/:slug/checkout|enrolled) are focused checkouts: the
+  // host's own bar (CheckoutFrame), no global navbar or footer. Terms and refund links
+  // live in its refund policy sheet.
+  const isBookingPage = /^\/[^/]+\/(?:booking\/[^/]+|products\/[^/]+\/checkout|courses?\/[^/]+\/(?:checkout|enrolled)|membership\/[^/]+\/checkout)\/?$/.test(location.pathname);
+
   const hideNavbar =
     chromeHidden ||
+    isBookingPage ||
     isProfilePath ||
     (communityV2 && inCommunityShell(location.pathname)) ||
     location.pathname.startsWith('/dashboard') ||
@@ -719,15 +730,11 @@ function App() {
     location.pathname === '/login-as-vendor' ||
     location.pathname === '/become-a-host';
 
-  // Guest booking page (/:profileSlug/booking/:serviceSlug) gets a stripped-down
-  // footer — CTA band + legal bar only, no link columns — so checkout stays focused.
-  const isBookingPage = /^\/[^/]+\/booking\/[^/]+\/?$/.test(location.pathname);
-
   const isProductPage = /^\/[^/]+\/(?:products?|courses?)\/[^/]+(?:\/(?:checkout|enrolled))?\/*$/i.test(location.pathname);
   // Signed-in users get the footer on public pages too: every app shell
   // (/dashboard, /user, /admin, /vendor-register, community shell…) is already
   // covered by hideNavbar, so a session alone is no reason to drop it.
-  const hideFooter = (hideNavbar || isAuthPage) && !isBookingPage;
+  const hideFooter = hideNavbar || isAuthPage;
 
   // Support bot rides along on public + host surfaces, but not admin, onboarding,
   // auth, or the stripped error/offline chrome.
@@ -756,7 +763,7 @@ function App() {
       {/* Keep error / offline pages a clean single card — consent is still
           surfaced on every normal page. */}
       {!chromeHidden && (
-        <ConsentBanner variant={location.pathname.startsWith('/lp') ? 'slim' : 'full'} />
+        <ConsentBanner variant={location.pathname.startsWith('/lp') || isBookingPage ? 'slim' : 'full'} />
       )}
       {!hideNavbar && <Navbar compact={serviceChrome} />}
       {/* The ONE <main> landmark for every route (pages and shells render <div>s);
@@ -838,6 +845,7 @@ function App() {
           <Route path="/glossary" element={<Glossary />} />
           <Route path="/glossary/:slug" element={<GlossaryTerm />} />
           <Route path="/press" element={<Press />} />
+          <Route path="/newsletter" element={<Newsletter />} />
           <Route path="/stats" element={<Stats />} />
           {/* Public leaderboards (flag `leaderboard`; the API 404s while off). "all" = every profession. */}
           <Route path="/leaderboard" element={<Leaderboard />} />
@@ -944,6 +952,7 @@ function App() {
           <Route path="/dashboard/grow/badges/:slug" element={<DashboardWrapper><GrowBadgePageRoute /></DashboardWrapper>} />
           <Route path="/dashboard/grow/karma" element={<DashboardWrapper><GrowKarmaRoute /></DashboardWrapper>} />
           <Route path="/dashboard/upgrade" element={<DashboardWrapper><UpgradeRoute /></DashboardWrapper>} />
+          <Route path="/dashboard/upgrade/checkout" element={<HostRoute><PlanCheckout /></HostRoute>} />
           <Route path="/dashboard/payments/payouts" element={<DashboardWrapper><PayoutsRoute /></DashboardWrapper>} />
           <Route path="/dashboard/referrals" element={<DashboardWrapper><ReferralsRoute /></DashboardWrapper>} />
           <Route path="/dashboard/payments/transactions" element={<DashboardWrapper><TransactionsRoute /></DashboardWrapper>} />
@@ -1208,7 +1217,7 @@ function App() {
               (slug → id → legacy slug) and replaces the URL with the canonical
               slug URL in ONE hop; the edge 301s real requests the same way. */}
           <Route path="/:profileSlug/products/:productSlug" element={<ProductPurchase />} />
-          <Route path="/:profileSlug/products/:productSlug/checkout" element={<ProductPurchase key="product-checkout" checkoutPage />} />
+          <Route path="/:profileSlug/products/:productSlug/checkout" element={<ProductCheckout />} />
           <Route path="/:username/courses/:slug" element={<CoursePage />} />
           <Route path="/:username/courses/:slug/checkout" element={<CourseCheckout />} />
           <Route path="/:username/courses/:slug/enrolled" element={<CourseEnrolled />} />
@@ -1273,7 +1282,7 @@ function App() {
           state's minimal footer (useMinimalFooter) still renders there. */}
       {footerMode === 'minimal'
         ? !chromeHidden && !location.pathname.startsWith('/admin') && <Footer variant="minimal" />
-        : !isProductPage && !serviceChrome && !hideFooter && <Footer variant={isBookingPage ? 'minimal' : 'full'} showSignupCta={!/^\/(?:how-it-works|enterprise)\/*$/i.test(location.pathname)} />}
+        : !isProductPage && !serviceChrome && !hideFooter && <Footer variant="full" showSignupCta={!/^\/(?:how-it-works|enterprise)\/*$/i.test(location.pathname)} />}
       </RouteErrorBoundary>
       {!hideBot && (
         <Suspense fallback={null}>

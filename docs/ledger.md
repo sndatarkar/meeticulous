@@ -44,6 +44,9 @@ only the booking fee + commission + subscription, each net of GST.
 
 ## Worked example A — a booking (₹1,000 service)
 
+> The figures below predate pricing v2 and show how the accounts balance, not today's rates. Today: guest pays
+> ₹1,010, Starter commission is 9% (₹90 = ₹76.27 revenue + ₹13.73 GST). See [payment-model.md](payment-model.md) §4.
+
 Guest always pays **₹1,011.80** = price 1000 + fee 10 + GST-on-fee 1.80.
 Gateway MDR ≈ ₹20.24. Paid-plan host (0% commission), payout **₹959.76**.
 

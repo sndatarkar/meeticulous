@@ -12,6 +12,11 @@ function check(p, ctx) {
   const out = [];
   const push = (ruleKey, evidence) => out.push({ ruleKey, affectedUrl: p.url, evidence });
 
+  const state = cs(g);
+  // Never crawled yet: nothing is wrong with the page, Google just has not been. One
+  // low-priority note, not a fault (these were 31 of 44 "P2"s on 2026-12-17).
+  if (state.includes('unknown to google')) push('gsc.unknown_to_google', { coverageState: g.coverage_state });
+
   if (g.google_canonical && norm(g.google_canonical) !== norm(p.url) &&
       (!g.user_canonical || norm(g.google_canonical) !== norm(g.user_canonical))) {
     push('gsc.google_chose_different_canonical', { googleCanonical: g.google_canonical, userCanonical: g.user_canonical });
@@ -25,8 +30,10 @@ function check(p, ctx) {
   if (cs(g).includes('discovered') && cs(g).includes('not indexed')) {
     push('gsc.discovered_not_indexed', { coverageState: g.coverage_state });
   }
-  if (p.indexable === true && g.coverage_state && !isIndexed(cs(g))) {
-    push('gsc.indexable_mismatch', { coverageState: g.coverage_state, ourIndexable: true });
+  // Only for a state no rule above explained (redirect, noindex, duplicate…), so one page
+  // never counts twice. Google's last visit is in the evidence: it may predate our fix.
+  if (p.indexable === true && g.coverage_state && !isIndexed(state) && !out.length) {
+    push('gsc.indexable_mismatch', { coverageState: g.coverage_state, ourIndexable: true, googleLastCrawl: g.last_crawl_time || null });
   }
   return out;
 }
