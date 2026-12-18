@@ -32,12 +32,10 @@ One-line positioning the team settled on: *"the calm way to sell your time."*
 
 ## Plans and pricing
 
-Database slugs are `starter` / `creator` / `professional`; the **brand names shown in the UI are Starter / Host+ / Studio** (slugs were deliberately kept to avoid a risky rename).
+Two public plans. Every other `subscription_plans` row is inactive (Host+ and Studio are retired names).
 
-- **Starter** — ₹0. 3 services, 300 bookings/yr, 1 digital product, **5% commission** on amounts over ₹200 (after a 30-day grace period).
-- **Host+** (`creator`) — ₹229/mo or ₹1,499/yr. 0% commission.
-- **Studio** (`professional`) — ₹555/mo or ₹3,650/yr. 0% commission, unlimited everything.
-- There is a hidden `supreme` god-tier (inactive).
+- **Starter** (`free`) — ₹0. Commission 9% of appointments, 12% of products, courses and memberships.
+- **Pro** (`premium`) — ₹199/mo or ₹1,199/yr, GST included. Commission 0% of appointments, 6% of products, courses and memberships.
 
 > ⚠️ **Pricing numbers drift between docs.** The live source of truth is the `subscription_plans` table, not any doc or hardcoded constant. Some older docs still show the previous ₹999/₹3,650 figures. Always confirm against the DB.
 

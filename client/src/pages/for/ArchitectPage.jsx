@@ -121,7 +121,7 @@ const TOOLS = [
 
 // Drawing title-block impact readout — honest host stats (no fabricated counts).
 const IMPACT_STATS = [
-  { value: '0%', label: 'Commission on Pro', desc: 'Every consultation fee stays with your studio.', icon: BadgePercent },
+  { value: '0%', label: 'Commission on Pro', desc: 'No Meeticulous platform commission on your consultation fees.', icon: BadgePercent },
   { value: '< 5 min', label: 'To go live', desc: 'Set up your services and share your booking page.', icon: Compass },
   { value: '24/7', label: 'Online booking', desc: 'Clients book any time — no email tag, no calls.', icon: CalendarCheck },
   { value: 'GST', label: 'Auto invoices', desc: 'Generated for every paid booking, automatically.', icon: FileText },

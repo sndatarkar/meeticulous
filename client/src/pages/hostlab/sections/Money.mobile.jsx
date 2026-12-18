@@ -1,3 +1,4 @@
+import { STARTER_COMMISSION_PCT, STARTER_COMMISSION_RATE } from '../../../data/plans';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowDownToLine, Building2, CalendarDays, ChevronLeft, ChevronRight, Clock, Search } from 'lucide-react';
@@ -33,7 +34,7 @@ function Earnings({ periods, windowFor }) {
   ];
   const ranked = [...mock.services, ...mock.products, ...mock.courses]
     .filter((item) => item.revenue_30d > 0).sort((a, b) => b.revenue_30d - a.revenue_30d);
-  const commission = Math.round(mock.YEAR_REVENUE * 0.05);
+  const commission = Math.round(mock.YEAR_REVENUE * STARTER_COMMISSION_RATE);
   const savings = commission - mock.PRO_YEARLY;
   return (
     <div className="flex flex-col gap-4">
@@ -75,7 +76,7 @@ function Earnings({ periods, windowFor }) {
         <div className="earnings-plan-summary">
           <div className="earnings-plan-savings"><span>{savings === 0 ? 'Both plans cost the same' : `You save with ${savings > 0 ? 'Pro' : 'Starter'}`}</span><strong>{inr(Math.abs(savings))}</strong></div>
           <dl className="earnings-plan-costs">
-            <div><dt><strong>Starter</strong><span>5% commission</span></dt><dd>{inr(commission)}</dd></div>
+            <div><dt><strong>Starter</strong><span>{STARTER_COMMISSION_PCT}% commission</span></dt><dd>{inr(commission)}</dd></div>
             <div><dt><strong>Pro</strong><span>Annual plan price</span></dt><dd>{inr(mock.PRO_YEARLY)}</dd></div>
           </dl>
         </div>
