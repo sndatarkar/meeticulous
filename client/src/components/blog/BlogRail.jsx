@@ -1,5 +1,5 @@
 // The pieces around a blog post: contents list, author card, sign-up ad.
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ArrowRight, Check, Globe } from 'lucide-react';
 import { FOUNDER } from '../../data/pageReviews';
@@ -10,10 +10,57 @@ import { ICON_LINKEDIN, ICON_X } from './shareIcons';
 // The section being read is the last heading above this line (px from the top).
 const READING_LINE = 120;
 
+// Each row in the contents list is one line, cut with an ellipsis; the section being read
+// opens to its full title. The row's height moves between the two, so nothing jumps.
+const OPEN_MS = 220; // matches --dur-base
+const ROW_PX = 30; // a one-line row: 6px + 18px line + 6px, as in blogPost.css .bp-toc a
+const still = () => typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+
+const TocRow = ({ open, children }) => {
+  const clip = useRef(null);
+  const text = useRef(null);
+  const first = useRef(true);
+
+  useLayoutEffect(() => {
+    const box = clip.current;
+    const words = text.current;
+    if (!box || !words) return undefined;
+    // First paint: no animation, just the right state.
+    if (first.current) {
+      first.current = false;
+      words.classList.toggle('is-cut', !open);
+      return undefined;
+    }
+    const from = box.offsetHeight;
+    // The full title has to be laid out to measure it, opening or closing.
+    words.classList.remove('is-cut');
+    const to = open ? words.offsetHeight : parseFloat(getComputedStyle(words).lineHeight) || from;
+    const settle = () => {
+      box.style.height = '';
+      words.classList.toggle('is-cut', !open);
+    };
+    if (from === to || still()) { settle(); return undefined; }
+    box.style.height = `${from}px`;
+    void box.offsetHeight; // start the move from where the row is now
+    box.style.height = `${to}px`;
+    // A timer, not transitionend: it also fires when the row is off screen or the tab is hidden.
+    const done = setTimeout(settle, OPEN_MS + 40);
+    return () => clearTimeout(done);
+  }, [open]);
+
+  return (
+    <span ref={clip} className="bp-toc__clip">
+      <span ref={text} className="bp-toc__text">{children}</span>
+    </span>
+  );
+};
+
 export const BlogToc = ({ headings }) => {
   const [active, setActive] = useState(0);
   const [offset, setOffset] = useState(0);
-  const listRef = useRef(null);
+  // After a click the page glides past other headings; hold the clicked row open until it
+  // stops, so the rows in between don't open and close one after another.
+  const held = useRef({ until: 0, timer: 0 });
 
   useEffect(() => {
     let frame = 0;
@@ -26,23 +73,37 @@ export const BlogToc = ({ headings }) => {
       });
       setActive(current);
     };
-    const onScroll = () => { if (!frame) frame = requestAnimationFrame(update); };
+    const hold = held.current;
+    const onScroll = () => {
+      if (hold.until) {
+        // Released 150ms after the last scroll event, or after 2s if the page never moves.
+        clearTimeout(hold.timer);
+        hold.timer = setTimeout(() => { hold.until = 0; update(); }, 150);
+        if (Date.now() < hold.until) return;
+        hold.until = 0;
+      }
+      if (!frame) frame = requestAnimationFrame(update);
+    };
     update();
     window.addEventListener('scroll', onScroll, { passive: true });
-    return () => { window.removeEventListener('scroll', onScroll); cancelAnimationFrame(frame); };
+    return () => { window.removeEventListener('scroll', onScroll); cancelAnimationFrame(frame); clearTimeout(hold.timer); };
   }, [headings]);
 
-  useEffect(() => { setOffset(listRef.current?.children[active]?.offsetTop || 0); }, [active, headings]);
+  // Every row above the open one is a single line, so the marker's place is known before
+  // the rows finish moving: it travels with them instead of chasing them.
+  useEffect(() => { setOffset(active * ROW_PX); }, [active]);
 
   return (
     <nav className="bp-toc" aria-label="On this page">
       <p className="mt-overline mb-3 text-maroon">On this page</p>
       <div className="relative">
         <span className="bp-toc__mark" aria-hidden="true" style={{ transform: `translateY(${offset}px)` }} />
-        <ol ref={listRef}>
+        <ol>
           {headings.map((h, i) => (
             <li key={h.id}>
-              <a href={`#${h.id}`} aria-current={i === active ? 'true' : undefined}>{i + 1}. {h.label}</a>
+              <a href={`#${h.id}`} onClick={() => { held.current.until = Date.now() + 2000; setActive(i); }} title={i === active ? undefined : h.label} aria-current={i === active ? 'true' : undefined}>
+                <TocRow open={i === active}>{i + 1}. {h.label}</TocRow>
+              </a>
             </li>
           ))}
         </ol>
