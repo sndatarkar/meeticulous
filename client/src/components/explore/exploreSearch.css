@@ -23,6 +23,8 @@
 .xs-bar__shell { position: absolute; inset: 0; border: 1px solid var(--border-2); border-radius: var(--radius-pill); background: var(--bg-surface); }
 /* Its shadow goes as it lands: in the top bar it is a part, not a card on it. */
 .xs-bar__shell::after { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: var(--shadow-md); opacity: calc(1 - var(--p)); }
+/* Start page: the edge takes a little of the drawing's colour (exploreHero.css). */
+.xs-dock[data-solo] .xs-bar__shell, .xs-field[style] { border-color: color-mix(in srgb, var(--scene) 40%, var(--border-2)); transition: border-color var(--dur-slow) ease; }
 .xs-bar:focus-within .xs-bar__shell { border-color: var(--focus-ring-color); }
 .xs-bar__row { position: relative; display: flex; height: 100%; align-items: center; padding-right: calc(var(--space-4) - 6px * var(--p)); }
 
@@ -69,8 +71,6 @@
 /* Surprise Me: softer than Search It beside it. */
 .mt-btn.xs-surprise { --_bg: var(--bg-blush); --_fg: var(--fg-brand); }
 .mt-btn.xs-surprise:hover { --_bg: var(--pink-300); }
-/* The changing half of the start page's headline. */
-.xs-line { animation: xs-rise var(--dur-slow) var(--ease-out); }
 
 /* ── Filters ── */
 .xs-glide {

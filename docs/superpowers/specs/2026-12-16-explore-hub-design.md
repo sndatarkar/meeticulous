@@ -377,6 +377,7 @@ how often guests switch tabs straight after a search. Often means the page choic
 | Host card: cover, photo, standard verified tick by the name, and four counts (services, courses, products, memberships), zeros included. No price, bookings, next slot or linked-account badges | Founder, 2026-12-17 |
 | The page switcher is one continuous ee thread; the current page's loop keeps its colour | Founder, 2026-12-17 |
 | The start page's first screen is as bare as Google's homepage: a headline, the box, two buttons, space. Nothing is added there; lists start below the fold | Founder, 2026-12-17 |
+| One thick line draws what the headline says, left and right of the box (under the buttons on phones), and follows typed words. It and the headline's ee share one accent per scene; the other words are ink and the page stays white | Founder, 2026-12-17 |
 | Headline: "Find someone / something Meeticulous" + a changing line. Someone = a person, something = a course or download. No italics | Founder, 2026-12-17 |
 | Search It (right) searches. Surprise Me (left) is the same search in plain order, without team picks or future ads (`plain=1`); with an empty box it opens `/moments`. The page does not mention the difference | Founder, 2026-12-17 |
 | In the top bar, an open search list or filter menu dims the page behind it; the top bar stays bright and a click outside only closes it | Founder, 2026-12-17 |
