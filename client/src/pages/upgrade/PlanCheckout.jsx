@@ -13,6 +13,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { Check, CreditCard, Lock, ReceiptText, Sparkles } from 'lucide-react';
 import toast from 'react-hot-toast';
+import { toastError } from '../../utils/toastError';
 import CheckoutFrame, { CheckoutButton, useCheckoutWide } from '../../components/checkout/CheckoutFrame';
 import SwipeToPay from '../../components/checkout/SwipeToPay';
 import BillingStateInput from '../../components/ui/BillingStateInput';
@@ -126,7 +127,7 @@ export default function PlanCheckout({ mode = 'dashboard' }) {
       fireCelebration();
       toast.success('You’re live!');
       goNext(me);
-    } catch (e) { toast.error(e.response?.data?.message || 'Could not publish your page'); setBusy(false); }
+    } catch (e) { toastError(e, 'Could not publish your page'); setBusy(false); }
   };
 
   // After Razorpay's success callback: sync, then trust only the server's profile. A
@@ -192,7 +193,7 @@ export default function PlanCheckout({ mode = 'dashboard' }) {
         modal: { ondismiss: () => { setBusy(false); setStep('payment'); } },
       }).open();
     } catch (e) {
-      toast.error(e.response?.data?.message || 'Could not start the payment');
+      toastError(e, 'Could not start the payment');
       setBusy(false);
     }
   };
