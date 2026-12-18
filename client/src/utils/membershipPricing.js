@@ -64,3 +64,19 @@ export const tierSlugFor = (tiers = [], tier) => {
 };
 
 export const formatInr = inr;
+
+/**
+ * What moving up from a paid tier costs today: a preview only. It mirrors
+ * server/lib/membershipProration.js quoteUpgrade; the server's own quote (sent back
+ * when the order is made) is the amount charged, and the page re-checks against it.
+ */
+export function previewUpgrade({ currentPriceInr = 0, newPriceInr, periodEndIso, now = new Date(), cycleDays = 30 }) {
+  const r2 = (n) => Math.round(n * 100) / 100;
+  const cur = Math.max(0, Number(currentPriceInr) || 0);
+  const next = Number(newPriceInr) || 0;
+  const end = new Date(periodEndIso).getTime();
+  const left = Number.isFinite(end) ? Math.ceil((end - now.getTime()) / 86400000) : 0;
+  const days = left > 0 ? Math.min(left, cycleDays) : 0;
+  const creditInr = cur > 0 ? Math.min(cur, r2((cur * days) / cycleDays)) : 0;
+  return { creditInr, dueNowInr: Math.max(0, r2(next - creditInr)), remainingDays: days };
+}

@@ -108,6 +108,14 @@
   "review and pay" screen: once the booking exists Razorpay opens by itself, if the server's total is the
   one the guest was shown. `payment` is what shows when that window closes, fails, the total changed
   (`review`) or the slot went (`gone`, "Pick another time").
+- **Membership checkout** (`/:username/membership/:tierSlug/checkout`, same frame, "Membership by"):
+  `client/src/components/profile/MembershipCheckout.jsx`, rendered alone by `HostProfile.jsx`
+  (no profile chrome). Left: the member pass with the guest's name + benefits, then `details` →
+  `code` (guests) or one `confirm` step (signed in) → Razorpay / free join → crew → done. Right: the
+  price breakdown (tier, Platform Fee ₹0, upgrade credit). Money path unchanged:
+  `utils/membershipCheckout.js` (`expectDueInr` stops an upgrade whose server quote differs from the
+  preview in `membershipPricing.previewUpgrade`). The listing's quick-join pop-up is gone: a guest's
+  Join/Subscribe and `?join=` go to this page; a signed-in free join stays one tap.
 - **API Calls:**
   - `GET /api/host/:username/:slug` — load service + host
   - `GET /api/bookings/slots?host_id=&date=` — booked slots
@@ -234,9 +242,11 @@
 ## 11. Digital Products
 **Purpose:** Hosts sell downloadable digital products.
 - **Primary:** `productController.js`, `productRoutes.js`
-- **Client:** `Products.jsx` for the dashboard and `ProductPurchase.jsx` for public product details and checkout.
-- **Public routes:** `/:username/product/:productId` and `/:username/products/:productId` for details, and `/:username/product/:productId/checkout` for checkout.
-- **API routes:** `/api/products/*`, `POST /api/payment/create-product-order`, and `POST /api/payment/verify-product`. Checkout verifies the WhatsApp number before issuing a free download or creating a paid order. The free download accepts an optional `buyer_state`, which the checkout UI requires. The paid order accepts `buyer_state`, `buyer_gstin`, and an optional `buyer_address` of up to 255 characters for the invoice.
+- **Client:** `Products.jsx` for the dashboard, `ProductPurchase.jsx` for the public product page (and its download step, opened by the email link `?dl=`), and `ProductCheckout.jsx` for checkout on the shared checkout frame (`components/checkout/*`, same as service booking, 2026-12-18).
+- **Public routes:** `/:username/products/:productSlug` (and the old `/:username/product/:id`) for details; `/:username/products/:productSlug/checkout` for checkout (no site navbar/footer, App.jsx `isBookingPage`).
+- **Checkout steps:** details → code (guests only) → Razorpay opens by itself when the server's total is the one shown → confirming (CheckoutCrew) → done. Free products skip State and payment. Lost link: "Already bought it? Get your link again" (email code → `POST /api/products/resend-link`).
+- **API routes:** `/api/products/*`, `POST /api/payment/create-product-order`, `POST /api/payment/verify-product`, `POST /api/bookings/coupon/validate` (with `product_id`, coupon preview). The code is sent to WhatsApp and email and keyed on the phone, like booking (`otpStore.verifyContact`, which still accepts an email-keyed code); a signed-in buyer skips it. The paid order takes `buyer_state`, `buyer_gstin`, an optional `buyer_address` (≤255 chars) and `coupon_code`.
+- **Notifications:** the link email (`utils/productEmail.js`), plus `PRODUCT_DOWNLOAD_READY` (buyer link on WhatsApp) and `PRODUCT_SOLD_VENDOR` (host sale alert: email + bell + WhatsApp) from `notifyProductWhatsApp`, on a new paid sale (verify-product or the webhook) or free download. WhatsApp is switched per event in `notification_events` (v3.266); templates in `docs/aisensy-template-spec.md`.
 - **DB Tables:** `products`, `product_purchases`
 - **Plan limit:** Starter allows three active products. Pro allows unlimited products.
 - **Related:** Payments, Plan Management
@@ -380,3 +390,20 @@
 | Sitemap | `sitemap-lists.xml` (index + badges with 5 or more holders) |
 
 Founder rulings (2026-12-17): places go to whoever earned the badge first; hosts hidden from the karma leaderboard are still listed here; a reschedule is not a cancellation; a free booking counts. Not shown: `needs-improvement`, the team-member badge, negative and archived badges, and holders with no public page.
+
+## 23. Course checkout — on the shared checkout frame, 2026-12-18
+
+`/:username/courses/:slug/checkout` and `/enrolled` use `CheckoutFrame` like service booking ("Courses by <name>", no site navbar/footer: App.jsx `isBookingPage`).
+
+| Piece | File |
+|---|---|
+| Checkout steps: details → 6-digit code (guests) → Razorpay opens by itself → mascot crew → `/enrolled` | `client/src/pages/CourseCheckout.jsx` |
+| Success screen (ticket, two boxes, what next; course picture across the summary) | `client/src/pages/CourseEnrolled.jsx` |
+| Confirming screen (one slot per mascot), shared with service booking | `client/src/components/checkout/CheckoutCrew.jsx` |
+| Money (unchanged) | `courseController.js`: `createCourseOrder`, `verifyCoursePayment`, `enrollFreeCourse`, `validateCourseCoupon` |
+| Buyer message, email + WhatsApp (`COURSE_ENROLLED`, v3.267) | `server/services/courseEmails.js` |
+
+- **Code:** WhatsApp first (`sendOtp {phone:+91…, purpose:'login'}` → `loginWithOtp`, the phone sign-in of /login and memberships). When the server says WhatsApp can't deliver (`channels.whatsapp` false: no live provider), the code goes to the email (`purpose:'course_email'` → `loginWithCourseEmail`).
+- **Free course:** no State, no GSTIN. Paid: State required, GSTIN + one billing-address line optional.
+- `getCoursePublic` sends `profiles.show_branding` (plan read server-side, never sent) for the "Powered by" pill.
+
