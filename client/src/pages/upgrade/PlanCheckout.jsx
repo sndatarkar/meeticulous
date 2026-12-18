@@ -29,6 +29,7 @@ import '../../styles/checkout.css';
 const GST = 0.18; // subscription_plans stores the ex-GST base
 const rupees = (n) => `₹${Number(n || 0).toLocaleString('en-IN', { minimumFractionDigits: Number.isInteger(n) ? 0 : 2, maximumFractionDigits: 2 })}`;
 const r2 = (n) => Math.round(n * 100) / 100;
+const PAN_OK = /^[A-Z]{5}\d{4}[A-Z]$/;
 const GSTIN_OK = /^\d{2}[A-Z]{5}\d{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/;
 const fmtDay = (d) => d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
 
@@ -116,7 +117,7 @@ export default function PlanCheckout({ mode = 'dashboard' }) {
   const [step, setStep] = useState('plan'); // plan → billing → payment (not finished) → done
   const [busy, setBusy] = useState(false);
   const [finalizing, setFinalizing] = useState(null); // the payment check's promise
-  const [billing, setBilling] = useState({ name: '', state: '', state_code: '', gstin: '', address: '' });
+  const [billing, setBilling] = useState({ name: '', state: '', state_code: '', gstin: '', pan: '', address: '' });
   const [more, setMore] = useState(false);
   const [errors, setErrors] = useState({});
   const subCache = useRef({});
@@ -127,7 +128,7 @@ export default function PlanCheckout({ mode = 'dashboard' }) {
   }, []);
   useEffect(() => {
     const bd = me?.billing_details || {};
-    setBilling((b) => ({ ...b, name: b.name || bd.name || me?.name || '', state: b.state || bd.state || '', state_code: b.state_code || bd.state_code || '', gstin: b.gstin || bd.gstin || '', address: b.address || bd.address || '' }));
+    setBilling((b) => ({ ...b, name: b.name || bd.name || me?.name || '', state: b.state || bd.state || '', state_code: b.state_code || bd.state_code || '', gstin: b.gstin || bd.gstin || '', pan: b.pan || bd.pan || '', address: b.address || bd.address || '' }));
   }, [me]);
 
   const pro = plans?.find((p) => p.slug === 'premium') || null;
@@ -152,8 +153,9 @@ export default function PlanCheckout({ mode = 'dashboard' }) {
     const errs = {};
     if (!billing.state_code) errs.state = 'Pick your state. It decides which GST applies.';
     if (billing.gstin && !GSTIN_OK.test(billing.gstin)) errs.gstin = 'That GSTIN doesn’t look right. It has 15 characters.';
+    if (billing.pan && !PAN_OK.test(billing.pan)) errs.pan = 'That PAN doesn’t look right. It has 10 characters, like ABCDE1234F.';
     setErrors(errs);
-    if (Object.keys(errs).length) { if (errs.gstin) setMore(true); return; }
+    if (Object.keys(errs).length) { if (errs.gstin || errs.pan) setMore(true); return; }
     if (!(await loadRazorpay())) { toast.error('Payment gateway failed to load'); return; }
     setBusy(true);
     try {
@@ -295,12 +297,16 @@ export default function PlanCheckout({ mode = 'dashboard' }) {
               <Field id="pc-gstin" label="GSTIN (optional)" error={errors.gstin} hint="Claim GST back on your plan." ok={GSTIN_OK.test(billing.gstin)}>
                 <input id="pc-gstin" autoCapitalize="characters" value={billing.gstin} onChange={(e) => { setBilling((b) => ({ ...b, gstin: e.target.value.toUpperCase() })); setErrors((x) => ({ ...x, gstin: undefined })); }} />
               </Field>
-              <Field id="pc-address" label="Billing address (optional)">
+              {/* PAN stays optional (founder, 2026-12-18). */}
+              <Field id="pc-pan" label="PAN (optional)" error={errors.pan} ok={PAN_OK.test(billing.pan)}>
+                <input id="pc-pan" autoCapitalize="characters" maxLength={10} value={billing.pan} onChange={(e) => { setBilling((b) => ({ ...b, pan: e.target.value.toUpperCase() })); setErrors((x) => ({ ...x, pan: undefined })); }} />
+              </Field>
+              <Field id="pc-address" label="Billing address (optional)" wideRow>
                 <input id="pc-address" autoComplete="street-address" value={billing.address} onChange={(e) => setBilling((b) => ({ ...b, address: e.target.value }))} />
               </Field>
             </>
           ) : (
-            <button type="button" className="ck-link ck-link--plain ck-wide justify-self-start" onClick={() => setMore(true)}>+ Add GSTIN or address</button>
+            <button type="button" className="ck-link ck-link--plain ck-wide justify-self-start" onClick={() => setMore(true)}>+ Add GSTIN, PAN or address</button>
           )}
           <button type="submit" hidden aria-hidden="true" tabIndex={-1} />
         </form>
