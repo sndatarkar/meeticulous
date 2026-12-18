@@ -105,7 +105,7 @@ export default function BillingStateInput({ id, value, onChange, required = fals
           </button>
         )}
       </div>
-      <ul id={listId} role="listbox" aria-label="States" hidden={!matches.length}
+      <ul id={listId} role="listbox" aria-label="Matching states" hidden={!matches.length}
         className="mt-state-list absolute left-0 right-0 top-full z-30 mt-1 max-h-72 overflow-y-auto rounded-md bg-white p-1.5 shadow-lg">
         {matches.map((state, i) => (
           <li

@@ -407,7 +407,10 @@ const ServiceBooking = ({ prefill = null, onConfirmed = null, onHostLoaded = nul
       setSlotsDate(d);
     });
     return () => { cancelled = true; };
-  }, [selectedDate, host, service]);
+    // By id: the host object is replaced when its reviews arrive, and that must not
+    // reload the times under the guest's finger (the slot they tapped would vanish).
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectedDate, host?.id, service?.id]);
 
   // Per-host theme → CSS vars (--profile-accent etc.) for the whole flow
   useEffect(() => {
@@ -1027,6 +1030,9 @@ const ServiceBooking = ({ prefill = null, onConfirmed = null, onHostLoaded = nul
   // Server list is authoritative (includes Google busy + blocked dates);
   // local computation is the deploy-skew fallback only.
   const timeSlots = serverSlots ?? getTimeSlots();
+  // Until this day's times have arrived, show the placeholders: the render between
+  // picking a day and the fetch starting would otherwise flash the local fallback.
+  const slotsPending = slotsLoading || slotsDate !== selectedDate;
   const isOffline = service.meeting_mode === "offline";
   const facts = `${service.duration} min · ${isOffline ? "In person" : "Online"}`;
   const zoneName = hostTz === "Asia/Kolkata" ? "India time" : tzAbbr;
@@ -1094,8 +1100,8 @@ const ServiceBooking = ({ prefill = null, onConfirmed = null, onHostLoaded = nul
   ) : (
     <div>
       <div className="ck-row"><b>{selectedDate.toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long" })}</b></div>
-      <div className="ck-times" aria-busy={slotsLoading}>
-        {slotsLoading ? (
+      <div className="ck-times" aria-busy={slotsPending}>
+        {slotsPending ? (
           <div className="ck-slots" aria-hidden="true">
             {Array.from({ length: 6 }, (_, i) => <div key={i} className="ck-slot ck-slot--wait" />)}
           </div>
@@ -1479,7 +1485,7 @@ const ServiceBooking = ({ prefill = null, onConfirmed = null, onHostLoaded = nul
       <CheckoutFrame byline="Services by" host={host} back={back} embedded={embedded}
         progress={(STEPS.indexOf(step) + 1) / STEPS.length} total={totalText}
         stepKey={finalizing ? "finalizing" : payError ? "pay-error" : step}
-        summary={summary} action={action} note={note} dockInfo={dockInfo}>
+        summary={summary} action={action} note={note} sheetNote={policyNote} dockInfo={dockInfo}>
         {screen}
       </CheckoutFrame>
       <CheckoutSheet open={monthOpen} onClose={() => setMonthOpen(false)} title="Pick a day">{calendar}</CheckoutSheet>
