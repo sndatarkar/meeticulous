@@ -14,7 +14,6 @@ import {
 import { applyProfileTheme, DEFAULT_THEME_COLOR, getContrastRatio, isValidHex, shadeHex } from "../utils/themeUtils";
 import { useMinimalFooter } from "../context/ChromeContext";
 import Seo from "../components/common/Seo";
-import PoweredByMeeticulous from "../components/common/PoweredByMeeticulous";
 import ProductHeroArtwork from "../components/booking/ProductHeroArtwork";
 import { SITE_URL, productGraphJsonLd, productMeta, productPath as productPathFor, catalogRobots } from "../utils/seo";
 import { catalogFaqs, updatedLabel } from "../utils/profileFaqs";
@@ -582,11 +581,6 @@ const ProductPurchase = () => {
             productPrice={productPrice} isFree={isFree} fees={fee + gst}
             formattedTotal={formattedTotal} checkoutPath={`${productPath}/checkout`}
           />
-        )}
-        {(
-          <footer className="max-lg:pb-[calc(4rem+env(safe-area-inset-bottom))] lg:mr-[calc(19rem+1.25rem)] xl:mr-[calc(21rem+1.25rem)]">
-            <PoweredByMeeticulous />
-          </footer>
         )}
       </div>
     </div>
