@@ -380,3 +380,20 @@
 | Sitemap | `sitemap-lists.xml` (index + badges with 5 or more holders) |
 
 Founder rulings (2026-12-17): places go to whoever earned the badge first; hosts hidden from the karma leaderboard are still listed here; a reschedule is not a cancellation; a free booking counts. Not shown: `needs-improvement`, the team-member badge, negative and archived badges, and holders with no public page.
+
+## 23. Course checkout — on the shared checkout frame, 2026-12-18
+
+`/:username/courses/:slug/checkout` and `/enrolled` use `CheckoutFrame` like service booking ("Courses by <name>", no site navbar/footer: App.jsx `isBookingPage`).
+
+| Piece | File |
+|---|---|
+| Checkout steps: details → 6-digit code (guests) → Razorpay opens by itself → mascot crew → `/enrolled` | `client/src/pages/CourseCheckout.jsx` |
+| Success screen (ticket, two boxes, what next; course picture across the summary) | `client/src/pages/CourseEnrolled.jsx` |
+| Confirming screen (one slot per mascot), shared with service booking | `client/src/components/checkout/CheckoutCrew.jsx` |
+| Money (unchanged) | `courseController.js`: `createCourseOrder`, `verifyCoursePayment`, `enrollFreeCourse`, `validateCourseCoupon` |
+| Buyer message, email + WhatsApp (`COURSE_ENROLLED`, v3.267) | `server/services/courseEmails.js` |
+
+- **Code:** WhatsApp first (`sendOtp {phone:+91…, purpose:'login'}` → `loginWithOtp`, the phone sign-in of /login and memberships). When the server says WhatsApp can't deliver (`channels.whatsapp` false: no live provider), the code goes to the email (`purpose:'course_email'` → `loginWithCourseEmail`).
+- **Free course:** no State, no GSTIN. Paid: State required, GSTIN + one billing-address line optional.
+- `getCoursePublic` sends `profiles.show_branding` (plan read server-side, never sent) for the "Powered by" pill.
+

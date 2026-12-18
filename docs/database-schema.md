@@ -771,6 +771,9 @@ Items previously listed here as pending are now live:
   written "Key takeaways"). Service role only. Without it the blog page hides comments and reactions and
   posts load without a summary. Rollback in file header.
 
+- **v3.267** (`v3.267_course_whatsapp.sql`) — **PENDING** (written 2026-12-18, course checkout PR). Gives `COURSE_ENROLLED` its AiSensy
+  campaign `Course Enrolled - Customer` (inserts the row if missing); WhatsApp stays OFF until Meta approves the template, then
+  `UPDATE notification_events SET whatsapp_enabled = true WHERE event_key = 'COURSE_ENROLLED'`. Safe before or after the deploy. Undo in file header.
 - **v3.265** (`v3.265_seo_crawl_retention.sql`) — **APPLIED 2026-12-17** on the Meeticulous DB (founder-requested, told that the clean-up cannot be undone) and verified: nightly job `seo-crawl-retention` active at 21:00 UTC, function closed to the public key; first clean-up the following night. Nightly clean-up of SEO check history, function `prune_seo_crawls()`: page details emptied after
   7 days, page rows and issues deleted after 90. The two newest finished runs, the run list and the score history are always kept. Undo in file header.
 - **v3.264** (`v3.264_search_views.sql`) — **APPLIED 2026-12-17.** Table `search_views` (one row per Explore results view: words, filters, cards seen, cards opened),
