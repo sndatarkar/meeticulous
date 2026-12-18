@@ -9,7 +9,6 @@ import DOMPurify from 'dompurify';
 import { svcGetPublicByProfile, getAvailableSlots } from '../services/api';
 import { applyProfileTheme, isValidHex, DEFAULT_THEME_COLOR } from '../utils/themeUtils';
 import Seo from '../components/common/Seo';
-import PoweredByMeeticulous from '../components/common/PoweredByMeeticulous';
 import RenamedHostRedirect from '../components/common/RenamedHostRedirect';
 import ErrorPage from './ErrorPage';
 import TransientError from '../components/error/TransientError';
@@ -1248,7 +1247,6 @@ export default function ServiceDetail() {
           onBookNow={handleBookNow}
         />
 
-        <PoweredByMeeticulous />
       </div>
 
       {/* ── Mobile: sticky bottom CTA bar (hides when 100dvh Booking Card enters view) ── */}

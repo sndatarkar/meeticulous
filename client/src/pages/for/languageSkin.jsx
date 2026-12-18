@@ -28,6 +28,7 @@ import PageByline from '../../components/common/PageByline';
 import { V2Integrations, V2Pricing, V2About } from './v2Sections';
 import { ArrowRight, Check, X, Globe2, Link2, CreditCard, Languages, Plane } from 'lucide-react';
 import ForFaqIntro from '../../components/common/ForFaqIntro';
+import FooterFade from '../../components/common/footer/FooterFade';
 
 const FOCUS = 'focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-rose';
 const CARD = 'rounded-[24px] border-2 border-[rgba(30,42,36,0.1)]';
@@ -326,15 +327,13 @@ export default function LanguageSections({ data, wrap, Counter, icons, routeStar
       </section>
 
       {/* ════════ FINAL CTA — a passport cover ════════ */}
-      <section>
+      <section className="relative overflow-hidden ft-fade-pad">
+        <FooterFade />
         <div className={`relative mx-auto w-full overflow-hidden  p-3`} style={{ background: 'var(--v2-dark)' }}>
           <div className="border-2 px-6 py-16 text-center sm:px-10" style={{ borderColor: 'rgba(233,196,106,0.5)' }}>
 
             <h2 className="mx-auto font-heading text-[clamp(1.9rem,3.8vw,2.8rem)] font-extrabold leading-tight tracking-[-0.02em] text-white w-full lg:w-[70%]">{finalCta.headline}</h2>
             <p className="mx-auto mt-4 text-[15px] leading-relaxed text-white/70 w-full lg:w-[70%]">{finalCta.subline}</p>
-            <Link to={routeStart} className={`mt-9 inline-flex items-center gap-2 rounded-full px-7 py-3.5 text-sm font-bold hover:no-underline ${FOCUS}`} style={{ background: GOLD, color: 'var(--v2-dark)' }}>
-              {finalCta.ctaText} <ArrowRight size={16} />
-            </Link>
           </div>
         </div>
       </section>

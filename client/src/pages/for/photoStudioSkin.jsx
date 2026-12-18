@@ -21,6 +21,7 @@ import PageGuides from '../../components/common/PageGuides';
 import PageByline from '../../components/common/PageByline';
 import { V2Integrations, V2Pricing, V2About } from './v2Sections';
 import ForFaqIntro from '../../components/common/ForFaqIntro';
+import FooterFade from '../../components/common/footer/FooterFade';
 import {
   ArrowRight, Check, X, Plus, Quote, ChevronsLeftRight,
   Link2, CreditCard, CalendarCheck,
@@ -358,14 +359,12 @@ export default function StudioSections({ data, wrap, Counter, icons, routeStart 
       </section>
 
       {/* ════════ FINAL CTA — viewfinder ════════ */}
-      <section>
+      <section className="relative overflow-hidden ft-fade-pad">
+        <FooterFade />
         <div className={`group relative mx-auto w-full overflow-hidden  px-6 py-20 text-center sm:px-10`} style={{ background: 'var(--v2-dark)' }}>
           <Corners tone="rgba(255,255,255,0.35)" hover={false} inset="inset-6" size="h-8 w-8" />
           <h2 className="mx-auto font-heading text-[clamp(1.9rem,3.8vw,2.8rem)] font-extrabold leading-tight tracking-[-0.02em] text-white w-full lg:w-[70%]">{finalCta.headline}</h2>
           <p className="mx-auto mt-4 text-[15px] leading-relaxed text-white/65 w-full lg:w-[70%]">{finalCta.subline}</p>
-            <Link to={routeStart} className={`mt-9 inline-flex items-center gap-2 rounded-full px-7 py-3.5 text-sm font-semibold text-white hover:no-underline ${FOCUS}`} style={{ background: 'var(--v2-accent-cta)' }}>
-            {finalCta.ctaText} <ArrowRight size={16} />
-          </Link>
         </div>
       </section>
     </>
