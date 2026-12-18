@@ -20,6 +20,8 @@
 
 // /services slug -> matching /for/:slug marketing landing, where one exists.
 // Cross-linking to these both helps the guest AND de-orphans the /for pages.
+import { PLATFORM_FEE_FLOOR_INR, PLATFORM_FEE_INR } from '../../data/plans';
+
 const FOR_LANDING = {
   photographer: 'photographers',
   videographer: 'photographers',
@@ -78,6 +80,18 @@ function genIntro(label, services) {
 // Hand-tuned copy for the highest-value professions. `intro` and `faqs` fully
 // override the generator; omit either to keep the generated version.
 const OVERRIDES = {
+  'software-engineer': {
+    intro:
+      'Book a working software engineer for an hour instead of hunting for answers alone. On Meeticulous you can get a mock interview, a system design session, a code or resume review, career guidance, or help building a website or chatbot. Compare engineers by what they offer, their price and their reviews, pick a time, and meet online.',
+    faqs: [
+      { q: 'What can I ask a software engineer to help with?', a: 'Common sessions are mock interviews, system design practice, code and portfolio reviews, career guidance, and help with a website or app. Open an engineer’s page to see exactly what they offer and how long each session is.' },
+      { q: 'How do I book a software engineer online?', a: 'Pick a service below, open an engineer’s page, choose a date and time, and confirm with the 6-digit code we send by WhatsApp and email. You do not need an account first.' },
+      { q: 'How much does a session cost?', a: `Each engineer sets their own price, and you see it before you pay. On appointments of ₹${PLATFORM_FEE_FLOOR_INR} or more, a Platform Fee of ₹${PLATFORM_FEE_INR} (GST included) is added at checkout.` },
+      { q: 'How should I prepare for a mock interview?', a: 'Tell the engineer the role, the company type and your experience when you book. Keep your resume ready to share, test your microphone and screen sharing, and note two or three topics you find hard so the time goes there.' },
+      { q: 'Are the engineers verified?', a: 'Hosts verify their identity before they can receive payouts, and reviews come from people who booked them.' },
+      { q: 'What if I need to cancel?', a: 'Cancel from the manage booking link in your confirmation email. Under the standard policy you get 100% of the service price back 24 hours or more before the session, and 50% between 6 and 24 hours.' },
+    ],
+  },
   'life-coach': {
     intro:
       'A life coach helps you get unstuck — setting clearer goals, building better habits, and staying accountable week to week. On Meeticulous you can browse life coaches, compare their coaching styles, prices and client reviews, and book a session online in minutes. Whether you want a one-off clarity call or ongoing 1:1 coaching, you choose the time, pay securely, and get instant confirmation on WhatsApp and email.',

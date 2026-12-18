@@ -2,8 +2,9 @@ import { useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { Check, Copy } from "lucide-react";
 import Seo from "../components/common/Seo";
+import PageByline from "../components/common/PageByline";
 import { TEMPLATE_SECTIONS, TEMPLATE_FAQS } from "../data/messageTemplates";
-import { SITE_URL, collectionPageJsonLd, breadcrumbJsonLd, faqJsonLd } from "../utils/seo";
+import { SITE_URL, collectionPageJsonLd, breadcrumbJsonLd, faqJsonLd, marketingEntityJsonLd } from "../utils/seo";
 
 /**
  * /templates — copy-ready messages and policies, written out on the page. They used to
@@ -62,6 +63,7 @@ export default function TemplatesIndex() {
         }),
         breadcrumbJsonLd({ items: [{ name: "Home", path: "/" }, { name: "Templates", path: "/templates" }] }),
         faqJsonLd({ faqs: TEMPLATE_FAQS }),
+        marketingEntityJsonLd("/templates"),
       ]}
     />
 
@@ -72,6 +74,7 @@ export default function TemplatesIndex() {
         reschedule and get paid. Copy one, change the words in square brackets, and send it on
         WhatsApp, SMS or email.
       </p>
+      <PageByline inline />
 
       <nav aria-label="Template types" className="mt-8">
         <ul className="flex flex-wrap gap-2">
