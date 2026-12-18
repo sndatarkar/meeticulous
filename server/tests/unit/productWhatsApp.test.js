@@ -80,7 +80,7 @@ describe('notifyProductWhatsApp', () => {
     expect(host.data.phone).toBe('+919800000000');
     expect(host.data.templateParams).toEqual(['Shubham', 'Riya Sharma', 'The Playbook', '₹499', expect.stringMatching(/\/dashboard\/products$/)]);
     expect(host.data.recipientUserId).toBe('h1');
-    expect(host.data.emailData).toMatchObject({ headline: 'A new sale', action: 'bought', price_note: ' (₹499)', list_noun: 'sale' });
+    expect(host.data.emailData).toMatchObject({ headline: 'A new sale', action: 'bought', price_note: '', status_label: 'New sale', is_paid: '1', list_noun: 'sale' });
   });
 
   test('a new free download is worded as a download, not a sale', async () => {
@@ -98,4 +98,29 @@ describe('notifyProductWhatsApp', () => {
     NotificationEngine.send.mockRejectedValueOnce(new Error('down'));
     await expect(notifyProductWhatsApp({ product, buyer: { phone: '+919876543210' }, downloadToken: 't' })).resolves.toBeUndefined();
   });
+});
+
+describe('PRODUCT_SOLD_VENDOR email (config/emailTemplates.js)', () => {
+  const { renderEmail } = require('../../services/email/communicationEngine');
+  const TT = require('../../config/emailTemplates');
+  const tpl = (Array.isArray(TT) ? TT : TT.TEMPLATES).find((t) => t.event_key === 'PRODUCT_SOLD_VENDOR');
+  const sent = async (isFree) => {
+    await notifyProductWhatsApp({ product, buyer: { name: 'Riya Sharma' }, downloadToken: 't', isFree, amount: 499 });
+    return NotificationEngine.send.mock.calls.find((c) => c[0].event === 'PRODUCT_SOLD_VENDOR')[0].data.emailData;
+  };
+  const product = { id: 'p1', host_id: 'h1', title: 'The Playbook', profiles: { username: 'snd', name: 'Shubham Datarkar' } };
+
+  test('is on the new transactional design (light only), not the old layout', () => {
+    expect(tpl.html_content).toMatch(/^<!--mt:\{"family":"transactional"/);
+  });
+
+  test.each([[false, 'Riya Sharma bought The Playbook', /New sale/, /₹499/], [true, 'Riya Sharma downloaded The Playbook', /New download/, /for free/]])(
+    'isFree=%s renders every field', async (isFree, subject, label, money) => {
+      const r = renderEmail(tpl, { data: await sent(isFree), settings: {}, audience: 'vendor' });
+      expect(r.missing).toEqual([]);
+      expect(r.subject).toBe(subject);
+      expect(r.html).toMatch(label);
+      expect(r.html).toMatch(money);
+      expect(r.html).not.toMatch(isFree ? /sale is listed/ : /download is listed/);
+    });
 });
