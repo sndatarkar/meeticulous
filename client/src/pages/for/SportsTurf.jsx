@@ -853,7 +853,7 @@ export default function SportsTurf() {
             ))}
           </div>
           <div className="mt-12 flex flex-col items-center justify-between gap-3 border-t border-black/5 pt-6 text-center sm:flex-row sm:text-left">
-            <p className="text-xs text-neutral-500">© 2026 Meeticulous. <OperatorCredit /></p>
+            <p className="text-xs text-neutral-500">© {new Date().getFullYear()} Meeticulous. <OperatorCredit /></p>
             <p className="text-xs text-neutral-500">Made for India&apos;s turf &amp; sports venues</p>
           </div>
         </div>
