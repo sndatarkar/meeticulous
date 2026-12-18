@@ -8,7 +8,7 @@ const { sortHostOrder, applyHostOrder } = require('../services/catalogOrder');
 const { withGuestPrices } = require('../services/guestPrice');
 const platformConfig = require('../services/platformConfig');
 const stateService = require('../services/stateService');
-const { sendProductDownloadEmail } = require('../utils/productEmail');
+const { sendProductDownloadEmail, notifyProductWhatsApp } = require('../utils/productEmail');
 const { runInBackground } = require('../utils/background');
 const { canActivateMore } = require('../middleware/planMiddleware');
 const { resolveCatalogItem } = require('../services/catalogSlug');
@@ -297,7 +297,7 @@ const freeDownload = async (req, res) => {
     // Identity check: signed-in users skip OTP (matching ServiceBooking bookDirectly);
     // anonymous guests must prove ownership with a verified single-use OTP.
     if (!buyerId) {
-      const otpResult = await otpStore.verify(buyerEmail, otp);
+      const otpResult = await otpStore.verifyContact({ email: buyerEmail, phone: buyer_phone, otp });
       if (!otpResult.valid) {
         return res.status(400).json({ message: 'Invalid or expired code' });
       }
@@ -314,11 +314,17 @@ const freeDownload = async (req, res) => {
 
     // Email the secure link (deferred) — same delivery the paid path uses, so the
     // "a copy has been sent to you" promise on the page holds for free products too.
-    const emailLink = (downloadToken) => runInBackground('product:free-download-email', () =>
-      sendProductDownloadEmail({
-        to: buyerEmail, username: product.profiles?.username, productId: product.id,
-        productTitle: product.title, hostName: product.profiles?.name, downloadToken, isFree: true,
+    // The same link on WhatsApp; the host hears about a NEW download only, not a re-send.
+    const emailLink = (downloadToken, alertHost = false) => {
+      runInBackground('product:free-download-email', () =>
+        sendProductDownloadEmail({
+          to: buyerEmail, username: product.profiles?.username, productId: product.id,
+          productTitle: product.title, hostName: product.profiles?.name, downloadToken, isFree: true,
+        }));
+      runInBackground('product:whatsapp', () => notifyProductWhatsApp({
+        product, buyer: { name: buyer_name, phone: buyer_phone }, downloadToken, isFree: true, alertHost,
       }));
+    };
 
     // Dedupe: reuse a still-valid token for the same product+email instead of
     // spawning a new purchase row on every call (anti-spam / DB-bloat guard).
@@ -356,7 +362,7 @@ const freeDownload = async (req, res) => {
       }
     } catch (_) { /* non-fatal counter */ }
 
-    emailLink(downloadToken);
+    emailLink(downloadToken, true);
     res.json({ download_token: downloadToken, purchase_id: purchase?.id || null, purchase });
   } catch (error) { safeError(res, error); }
 };
