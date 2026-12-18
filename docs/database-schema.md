@@ -771,7 +771,7 @@ Items previously listed here as pending are now live:
   written "Key takeaways"). Service role only. Without it the blog page hides comments and reactions and
   posts load without a summary. Rollback in file header.
 
-- **v3.267** (`v3.267_course_whatsapp.sql`) — **PENDING** (written 2026-12-18, course checkout PR). Gives `COURSE_ENROLLED` its AiSensy
+- **v3.267** (`v3.267_course_whatsapp.sql`) — **APPLIED 2026-12-18** on the Meeticulous DB (founder-requested) and verified: `COURSE_ENROLLED` campaign = `Course Enrolled - Customer`, whatsapp_enabled false, email on. Gives `COURSE_ENROLLED` its AiSensy
   campaign `Course Enrolled - Customer` (inserts the row if missing); WhatsApp stays OFF until Meta approves the template, then
   `UPDATE notification_events SET whatsapp_enabled = true WHERE event_key = 'COURSE_ENROLLED'`. Safe before or after the deploy. Undo in file header.
 - **v3.265** (`v3.265_seo_crawl_retention.sql`) — **APPLIED 2026-12-17** on the Meeticulous DB (founder-requested, told that the clean-up cannot be undone) and verified: nightly job `seo-crawl-retention` active at 21:00 UTC, function closed to the public key; first clean-up the following night. Nightly clean-up of SEO check history, function `prune_seo_crawls()`: page details emptied after
