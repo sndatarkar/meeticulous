@@ -36,6 +36,12 @@ export const START_HERE = [
   'how-to-thank-customers-for-feedback',
 ];
 
+// Offered when a search finds nothing close.
+export const HELPFUL = ['get-started-with-meeticulous', 'how-to-get-clients', 'how-to-ask-customers-for-reviews'];
+
+// Every word named here must find a guide (tested).
+export const SEARCH_HINT = 'Try yoga, lawyer or reviews';
+
 // "Guides for your work": `cards` get a picture, `links` are the buttons under them.
 export const BY_PROFESSION = {
   cards: [
@@ -67,8 +73,9 @@ export const PRODUCT_STEPS = [
   { label: 'Find buyers', slug: 'how-to-market-digital-products' },
 ];
 
+// `words` bring a tool up in search, in the singular.
 export const FREE_TOOLS = [
-  { label: 'Earnings calculator', to: '/earnings-calculator', text: 'See what your hours could bring in.' },
-  { label: 'No-show cost calculator', to: '/tools/no-show-cost-calculator', text: 'See what missed bookings cost.' },
-  { label: 'GST calculator', to: '/tools/gst-calculator', text: 'Work out GST on what you charge.' },
+  { label: 'Earnings calculator', to: '/earnings-calculator', text: 'See what your hours could bring in.', words: ['earning', 'earn', 'income', 'calculator', 'price', 'pricing', 'fee', 'charge', 'rate'] },
+  { label: 'No-show cost calculator', to: '/tools/no-show-cost-calculator', text: 'See what missed bookings cost.', words: ['noshow', 'missed', 'cancellation', 'calculator'] },
+  { label: 'GST calculator', to: '/tools/gst-calculator', text: 'Work out GST on what you charge.', words: ['gst', 'tax', 'calculator'] },
 ];

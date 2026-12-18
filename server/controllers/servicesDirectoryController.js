@@ -5,6 +5,7 @@
  */
 const { supabaseAdmin } = require('../config/supabase');
 const { safeError } = require('../utils/httpError');
+const { fetchAll } = require('../lib/fetchAll');
 const responseCache = require('../services/responseCache');
 const { setPublicCache } = require('../utils/httpCache');
 const { MIN_REAL_HOSTS_TO_INDEX_PROFESSION, fetchInternalHostIds } = require('../lib/professionIndexing');
@@ -24,8 +25,8 @@ const listProfessions = async (req, res) => {
         supabaseAdmin.from('categories')
           .select('slug, label, group_label, sort_order').eq('status', 'active')
           .order('sort_order', { ascending: true }),
-        supabaseAdmin.from('service_categories')
-          .select('primary_category').eq('is_active', true),
+        fetchAll(() => supabaseAdmin.from('service_categories') // over 1,000 rows
+          .select('primary_category').eq('is_active', true).order('id')),
       ]);
       if (pErr) throw pErr;
       if (cErr) throw cErr;

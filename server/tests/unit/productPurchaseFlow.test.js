@@ -293,6 +293,34 @@ describe('verifyProductPayment — trusts order notes', () => {
     expect(total('debit')).toBe(total('credit'));
   });
 
+  // Commission tax invoice (BAS → host): one per sale with commission, keyed on the
+  // purchase id under its own source type. supabase 'profiles' is unwired here, so the
+  // host name falls back to 'Host' — the invoice still mints (best-effort lookup).
+  test('a sale with commission mints exactly one commission invoice to the host', async () => {
+    const notes = { product_id: 'prod_1', product_price: 499, platform_fee: 0, platform_fee_gst: 0,
+      commission_pct: 12, buyer_email: 'buyer@x.com', buyer_name: 'Bee', buyer_phone: '+91' };
+    wire({ notes, amount: 49900, fee: 1178, tax: 180 });
+    await verifyProductPayment({ body: reqBody }, res());
+    const com = generateInvoice.mock.calls.map((c) => c[0]).filter((a) => a.sourceType === 'commission_product');
+    expect(com).toHaveLength(1);
+    expect(com[0]).toEqual(expect.objectContaining({ sourceId: 'pp1', paymentId: 'pay_1', taxableValue: 50.75, gstAmount: 9.13 }));
+    expect(com[0].buyer.name).toBe('Host');                // the host, never the buyer
+    // Fee-free sale: no 'product' platform-fee invoice alongside it.
+    expect(generateInvoice.mock.calls.filter((c) => c[0].sourceType === 'product')).toHaveLength(0);
+  });
+
+  test('a sale without commission mints no commission invoice', async () => {
+    wire();                                               // goodNotes: no commission_pct
+    await verifyProductPayment({ body: reqBody }, res());
+    expect(generateInvoice.mock.calls.filter((c) => c[0].sourceType === 'commission_product')).toHaveLength(0);
+  });
+
+  test('a replayed verify for an existing purchase mints nothing again', async () => {
+    wire({ existing: { id: 'pp0', download_token: 'tok-existing' }, notes: { ...goodNotes, commission_pct: 12 } });
+    await verifyProductPayment({ body: reqBody }, res());
+    expect(generateInvoice).not.toHaveBeenCalled();
+  });
+
   test('an order created before pricing v2 (no commission_pct in notes) takes no commission', async () => {
     const getInserted = wire({ fee: 1204, tax: 184 });   // goodNotes: no commission_pct
     await verifyProductPayment({ body: reqBody }, res());

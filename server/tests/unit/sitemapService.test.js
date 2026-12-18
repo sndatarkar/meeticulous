@@ -231,7 +231,7 @@ describe('fetchProfessions', () => {
   // Awaitable fluent chain: .select()/.eq() return `this`; awaiting resolves `resolved`.
   const awaitable = (resolved) => {
     const obj = {};
-    ['select', 'eq', 'not'].forEach((m) => { obj[m] = jest.fn().mockReturnValue(obj); });
+    ['select', 'eq', 'not', 'order', 'range'].forEach((m) => { obj[m] = jest.fn().mockReturnValue(obj); });
     obj.then = (resolve, reject) => Promise.resolve(resolved).then(resolve, reject);
     return obj;
   };

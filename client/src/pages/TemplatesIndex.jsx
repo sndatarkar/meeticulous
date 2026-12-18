@@ -1,116 +1,126 @@
-import { Link } from "react-router-dom";
-import { ArrowRight } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { Link, useLocation } from "react-router-dom";
+import { Check, Copy } from "lucide-react";
 import Seo from "../components/common/Seo";
-import { SITE_URL, collectionPageJsonLd, breadcrumbJsonLd } from "../utils/seo";
+import PageByline from "../components/common/PageByline";
+import { TEMPLATE_SECTIONS, TEMPLATE_FAQS } from "../data/messageTemplates";
+import { SITE_URL, collectionPageJsonLd, breadcrumbJsonLd, faqJsonLd, marketingEntityJsonLd } from "../utils/seo";
 
 /**
- * /templates — hub for the copy-paste message and policy templates that live as
- * blog posts. Groups them by the job the reader is doing (confirm, remind, get
- * paid, reschedule…) so each template post is one click from a crawlable index.
- * No URLs move: every card links to its existing /blog/:slug.
- * CollectionPage + BreadcrumbList JSON-LD, like /tools.
+ * /templates — copy-ready messages and policies, written out on the page. They used to
+ * be links to blog posts; those posts were retired, so the text lives here now
+ * (data/messageTemplates.js). Section ids are linked from other pages.
  */
 
 const CANONICAL = `${SITE_URL}/templates`;
+const DESCRIPTION = "Copy-paste WhatsApp, SMS and email templates for Indian service businesses: confirmations, reminders, payment follow-ups, cancellations and policies.";
 
-const GROUPS = [
-  {
-    title: "Confirm and remind",
-    items: [
-      { slug: "appointment-confirmation-message", title: "Appointment confirmation messages", desc: "WhatsApp, SMS and email confirmations with the payment receipt line." },
-      { slug: "appointment-reminder-templates", title: "Appointment reminder templates", desc: "30+ WhatsApp reminders for clinics, salons, tutors and coaches, in English and Hindi." },
-      { slug: "whatsapp-business-away-message", title: "WhatsApp Business away messages", desc: "After-hours, holiday and busy replies that still take bookings." },
-    ],
-  },
-  {
-    title: "Reschedule, cancel and set policies",
-    items: [
-      { slug: "appointment-cancellation-reschedule-message", title: "Cancellation and reschedule messages", desc: "For when you cancel, and for when your client does." },
-      { slug: "cancellation-policy-template", title: "Cancellation and no-show policy templates", desc: "Copy-ready policies with ₹ examples for clinics, coaches, tutors and salons." },
-    ],
-  },
-  {
-    title: "Get paid",
-    items: [
-      { slug: "payment-reminder-message", title: "Payment reminder messages", desc: "A polite-to-firm sequence for WhatsApp and email." },
-      { slug: "payment-reminder-message-hindi", title: "Payment reminder messages in Hindi", desc: "Devanagari and Hinglish versions you can paste into WhatsApp." },
-      { slug: "tuition-fee-reminder-message", title: "Tuition fee reminder messages", desc: "Monthly fee reminders for tutors and coaching classes." },
-      { slug: "how-to-ask-client-for-payment-politely", title: "How to ask a client for payment politely", desc: "Email, WhatsApp and call scripts for overdue invoices." },
-    ],
-  },
-  {
-    title: "Before the session",
-    items: [
-      { slug: "client-intake-form-questions", title: "Client intake form questions", desc: "Question banks for coaches, therapists and consultants." },
-      { slug: "please-share-anything-that-will-help-prepare-for-our-meeting", title: "What to write in a booking form's notes field", desc: "Example answers for the 'please share anything that will help prepare' box." },
-    ],
-  },
-  {
-    title: "Interviews and meetings",
-    items: [
-      { slug: "interview-calling-message", title: "Interview calling messages", desc: "Invitation templates for email, SMS and WhatsApp." },
-      { slug: "how-to-acknowledge-interview-email", title: "How to acknowledge an interview email", desc: "Replies to accept, decline or ask for details." },
-      { slug: "interview-schedule-template", title: "Interview schedule template", desc: "A simple format for planning interview days." },
-      { slug: "meeting-invitation-templates", title: "Meeting invitation templates", desc: "Office, society and school invitations, including Hindi." },
-    ],
-  },
-];
+function TemplateCard({ title, text }) {
+  const [copied, setCopied] = useState(false);
+  const timer = useRef(null);
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch {
+      return; // clipboard blocked: the text is on the page to select by hand
+    }
+    setCopied(true);
+    clearTimeout(timer.current);
+    timer.current = setTimeout(() => setCopied(false), 2000);
+  };
+  return (
+    <li className="flex flex-col rounded-xl bg-white p-5 sm:p-6">
+      <h3 className="font-display text-lg font-extrabold text-ink">{title}</h3>
+      <p className="mt-3 flex-1 whitespace-pre-line break-words text-[15px] leading-relaxed text-ink">{text}</p>
+      <button type="button" onClick={copy} aria-label={`Copy: ${title}`} className="mt-btn mt-btn--secondary mt-btn--s mt-5 self-start">
+        {copied ? <Check size={16} aria-hidden /> : <Copy size={16} aria-hidden />}
+        <span aria-live="polite">{copied ? "Copied" : "Copy message"}</span>
+      </button>
+    </li>
+  );
+}
 
-const ALL = GROUPS.flatMap((g) => g.items);
+export default function TemplatesIndex() {
+  // Most visits here are /templates#section from another page. This page loads lazily, so
+  // ScrollToTop looks for the section before it exists; look again once it does.
+  const { hash } = useLocation();
+  useEffect(() => {
+    if (hash) document.getElementById(hash.slice(1))?.scrollIntoView();
+  }, [hash]);
 
-const TemplatesIndex = () => (
+  return (
   <div className="min-h-dvh bg-canvas text-ink">
     <Seo
       title="Free Message & Policy Templates for Businesses — Meeticulous"
-      description="Copy-paste WhatsApp, SMS and email templates for Indian service businesses: confirmations, reminders, payment follow-ups, cancellations and policies."
+      description={DESCRIPTION}
       canonical={CANONICAL}
       jsonLd={[
         collectionPageJsonLd({
-          name: "Message & policy templates",
+          name: "Message and policy templates",
           description: "Free WhatsApp, SMS and email templates for Indian professionals and small service businesses.",
           url: CANONICAL,
-          items: ALL.map((t) => ({ url: `/blog/${t.slug}`, name: t.title })),
+          items: TEMPLATE_SECTIONS.map((s) => ({ url: `/templates#${s.id}`, name: s.title })),
         }),
         breadcrumbJsonLd({ items: [{ name: "Home", path: "/" }, { name: "Templates", path: "/templates" }] }),
+        faqJsonLd({ faqs: TEMPLATE_FAQS }),
+        marketingEntityJsonLd("/templates"),
       ]}
     />
 
-    <div className="mx-auto max-w-4xl px-5 py-14 sm:px-8">
-      <h1 className="font-heading text-3xl font-extrabold leading-tight sm:text-4xl">Free message &amp; policy templates</h1>
-      <p className="mt-3 max-w-2xl text-neutral-600">
-        Copy-paste messages for the parts of running a practice that eat your day: confirming,
-        reminding, rescheduling and getting paid. Written for WhatsApp first, with SMS, email and
-        Hindi versions where they help.
+    <div className="mx-auto max-w-5xl px-5 py-14 sm:px-8 sm:py-20">
+      <h1 className="max-w-3xl font-display text-4xl font-extrabold leading-[1.05] tracking-tight text-maroon sm:text-5xl">Free message and policy templates</h1>
+      <p className="mt-5 max-w-2xl text-lg leading-relaxed">
+        These are ready-to-send messages for people who work by appointment: confirm, remind,
+        reschedule and get paid. Copy one, change the words in square brackets, and send it on
+        WhatsApp, SMS or email.
       </p>
+      <PageByline inline />
 
-      {GROUPS.map((g) => (
-        <section key={g.title} className="mt-10">
-          <h2 className="font-heading text-xl font-bold">{g.title}</h2>
-          <div className="mt-4 grid gap-4 sm:grid-cols-2">
-            {g.items.map((t) => (
-              <Link
-                key={t.slug}
-                to={`/blog/${t.slug}`}
-                className="group rounded-[24px] border border-black/5 bg-white p-5 shadow-[0_8px_30px_rgba(26,26,26,0.04)] transition-colors hover:border-primary/30 hover:no-underline"
-              >
-                <h3 className="font-heading text-base font-bold text-ink">{t.title}</h3>
-                <p className="mt-1.5 text-sm text-neutral-600">{t.desc}</p>
-                <span className="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-primary-cta">
-                  Open template <ArrowRight size={14} className="transition group-hover:translate-x-0.5" />
-                </span>
-              </Link>
-            ))}
-          </div>
+      <nav aria-label="Template types" className="mt-8">
+        <ul className="flex flex-wrap gap-2">
+          {TEMPLATE_SECTIONS.map((s) => (
+            <li key={s.id}>
+              <a href={`#${s.id}`} className="inline-flex min-h-[44px] items-center rounded-full bg-blush px-4 text-sm font-semibold text-maroon transition-colors hover:bg-pink hover:no-underline">{s.short}</a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+
+      {TEMPLATE_SECTIONS.map((s) => (
+        <section key={s.id} id={s.id} aria-labelledby={`${s.id}-title`} className="scroll-mt-24 pt-16">
+          <h2 id={`${s.id}-title`} className="max-w-3xl font-display text-2xl font-extrabold leading-tight tracking-tight sm:text-3xl">{s.title}</h2>
+          <p className="mt-3 max-w-2xl leading-relaxed">{s.answer}</p>
+          <ul className="mt-6 grid gap-4 md:grid-cols-2">
+            {s.items.map((t) => <TemplateCard key={t.title} {...t} />)}
+          </ul>
         </section>
       ))}
 
-      <p className="mt-12 text-sm text-neutral-500">
-        Tired of sending these by hand? A <Link to="/features/booking-pages" className="text-primary-cta hover:underline">booking page</Link> sends
-        confirmations and <Link to="/features/notifications" className="text-primary-cta hover:underline">WhatsApp reminders</Link> for
-        you, and takes payment before the session.
-      </p>
+      <section aria-labelledby="templates-faq" className="pt-16">
+        <h2 id="templates-faq" className="font-display text-2xl font-extrabold tracking-tight sm:text-3xl">Questions about these templates</h2>
+        <dl className="mt-6 max-w-3xl space-y-6">
+          {TEMPLATE_FAQS.map((f) => (
+            <div key={f.q}>
+              <dt className="font-semibold">{f.q}</dt>
+              <dd className="mt-1.5 leading-relaxed">{f.a}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+
+      <section aria-labelledby="templates-next" className="mt-16 rounded-xl bg-blush p-6 sm:p-8">
+        <h2 id="templates-next" className="font-display text-2xl font-extrabold tracking-tight text-maroon">Tired of sending these by hand?</h2>
+        <p className="mt-3 max-w-2xl leading-relaxed">
+          A <Link to="/features/booking-pages" className="font-semibold text-maroon underline underline-offset-4">booking page</Link> sends
+          confirmations and <Link to="/features/notifications" className="font-semibold text-maroon underline underline-offset-4">WhatsApp reminders</Link> for
+          you, and <Link to="/features/payments" className="font-semibold text-maroon underline underline-offset-4">takes payment</Link> before
+          the session. To see what missed bookings cost, try the <Link to="/tools/no-show-cost-calculator" className="font-semibold text-maroon underline underline-offset-4">no-show
+          cost calculator</Link>. For messages after the session, read how to <Link to="/blog/how-to-ask-customers-for-reviews" className="font-semibold text-maroon underline underline-offset-4">ask
+          for reviews</Link> and how to <Link to="/blog/how-to-thank-customers-for-feedback" className="font-semibold text-maroon underline underline-offset-4">thank
+          customers for feedback</Link>.
+        </p>
+      </section>
     </div>
   </div>
-);
-
-export default TemplatesIndex;
+  );
+}

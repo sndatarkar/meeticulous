@@ -1,6 +1,6 @@
 // server/tests/unit/seoRules.gsc.test.js
 const { check } = require('../../services/seo/rules/gsc');
-const { buildContext } = require('../../services/seo/rules/index');
+const { buildContext, runRules } = require('../../services/seo/rules/index');
 
 const url = 'https://meeticulous.com/jane';
 const page = (over = {}) => ({ url, pageType: 'host', httpStatus: 200, indexable: true, ...over });
@@ -41,10 +41,20 @@ describe('gsc rules', () => {
     expect(keys).toContain('gsc.discovered_not_indexed');
   });
 
-  test('indexable_mismatch: we say indexable, Google has not indexed it', () => {
-    const ctx = ctxFor({ coverage_state: 'Crawled - currently not indexed' });
-    const keys = check(page({ indexable: true }), ctx).map((i) => i.ruleKey);
-    expect(keys).toContain('gsc.indexable_mismatch');
+  test('indexable_mismatch: Google saw a redirect we no longer serve', () => {
+    const ctx = ctxFor({ coverage_state: 'Page with redirect', last_crawl_time: '2026-12-04T00:00:00Z' });
+    const [issue, ...rest] = check(page({ indexable: true }), ctx);
+    expect(rest).toEqual([]);
+    expect(issue.ruleKey).toBe('gsc.indexable_mismatch');
+    expect(issue.evidence.googleLastCrawl).toBe('2026-12-04T00:00:00Z');
+  });
+
+  test('a page Google has not visited is one P4 note, not a P2', () => {
+    for (const coverage_state of ['URL is unknown to Google', 'Discovered - currently not indexed']) {
+      const issues = runRules(page({ title: 't', canonical: url, metaDescription: 'd', viewport: 'v', bodyCrawled: false }), ctxFor({ coverage_state }))
+        .filter((i) => i.ruleKey.startsWith('gsc.'));
+      expect(issues.map((i) => i.severity)).toEqual(['P4']);
+    }
   });
 
   test('Submitted and indexed → zero gsc.* issues', () => {
@@ -58,9 +68,8 @@ describe('gsc rules', () => {
     expect(keys).not.toContain('gsc.indexable_mismatch');
   });
 
-  test('Crawled - currently not indexed still fires indexable_mismatch', () => {
+  test('one page never counts twice for the same Google state', () => {
     const ctx = ctxFor({ coverage_state: 'Crawled - currently not indexed' });
-    const keys = check(page({ indexable: true }), ctx).map((i) => i.ruleKey);
-    expect(keys).toContain('gsc.indexable_mismatch');
+    expect(check(page({ indexable: true }), ctx).map((i) => i.ruleKey)).toEqual(['gsc.crawled_not_indexed']);
   });
 });

@@ -74,7 +74,7 @@ export const POST_TAGS = {
   'iim-resume-template': ['career-guide'],
   'welcome-message-new-employee': ['career-guide'],
   'how-to-make-money-from-home-india': ['earn-online'],
-  'how-to-become-freelance-personal-trainer': ['earn-online'],
+  'how-to-become-freelance-personal-trainer': ['earn-online', 'start-practice'],
   'how-to-list-property-on-airbnb': ['earn-online'],
   'payment-aggregators-india-consultants': ['india-service'],
   'best-psychologists-therapists-hyderabad': ['india-service'],

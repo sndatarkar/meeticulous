@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import { Percent, Smartphone, FileText, MapPin, Wrench, BookOpen } from "lucide-react";
 import Seo from "../components/common/Seo";
-import { SITE_URL, collectionPageJsonLd, breadcrumbJsonLd } from "../utils/seo";
+import { SITE_URL, collectionPageJsonLd, breadcrumbJsonLd, organizationJsonLd } from "../utils/seo";
 import { FEATURES } from "./features/featureData";
 import { GLOSSARY } from "../data/glossaryData";
 
@@ -32,6 +32,7 @@ const Stats = () => (
       description="Fast facts about Meeticulous: 0% platform commission on Pro appointments, UPI payments, made in India. The citable facts for press and reference."
       canonical={CANONICAL}
       jsonLd={[
+        organizationJsonLd(),
         collectionPageJsonLd({
           name: "Meeticulous by the numbers",
           description: "Fast, citable product facts about Meeticulous — 0% platform commission on Pro, UPI payments, made in India.",
