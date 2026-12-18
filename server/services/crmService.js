@@ -104,7 +104,9 @@ const rankedClients = async (hostId, maxClients = -1) => {
   // Only clients with at least one PAID booking are "real" CRM clients.
   const all = [...aggregate(bookings || [], Date.now()).values()]
     .filter((c) => c.bookings_count > 0)
-    .sort((a, b) => new Date(b.last_booking_at || 0) - new Date(a.last_booking_at || 0));
+    // Tie-break on the key so the cap cuts at the same client on every call.
+    .sort((a, b) => (new Date(b.last_booking_at || 0) - new Date(a.last_booking_at || 0))
+      || a.customer_key.localeCompare(b.customer_key));
   const hiddenCount = maxClients >= 0 ? Math.max(0, all.length - maxClients) : 0;
   return { clients: maxClients >= 0 ? all.slice(0, maxClients) : all, hiddenCount };
 };

@@ -102,3 +102,15 @@ describe('crmService.listClients — cap holds on search, filter and keys', () =
     expect(out.clients[0].customer_key).toBe('p:9000000002');
   });
 });
+
+describe('crmService.listClients — stable cut point', () => {
+  test('clients with the same last booking time are ordered the same way every call', async () => {
+    const same = daysAgo(3);
+    const at = (name, phone) => ({ ...paid(name, phone, 3), scheduled_at: same });
+    mockBookings = [at('B', '9000000002'), at('A', '9000000001')];
+    const one = await listClients('h1', { maxClients: 1 });
+    mockBookings = [at('A', '9000000001'), at('B', '9000000002')];
+    const two = await listClients('h1', { maxClients: 1 });
+    expect(one.clients[0].name).toBe(two.clients[0].name);
+  });
+});
