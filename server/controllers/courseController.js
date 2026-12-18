@@ -607,6 +607,15 @@ const materializeCoursePurchase = async ({ course, notes, orderId, paymentId }) 
     } catch (e) { console.warn('Course coupon claim failed:', e.message); }
   }
   await payCourseSale(purchase, paymentId);
+  // Commission tax invoice to the host (BAS-COM), from the snapshot this sale was
+  // charged at (payoutRow — the row may predate those columns). Best-effort: never
+  // blocks access; skips itself when there is no commission.
+  try {
+    await require('../services/commissionInvoice').generateCommissionInvoice({
+      id: purchase.id, host_id: course.host_id, razorpay_payment_id: paymentId,
+      paid_at: purchase.created_at, commission_taxable: payoutRow.commission_taxable, commission_gst: payoutRow.commission_gst,
+    }, 'commission_course');
+  } catch (e) { securityLog('course_commission_invoice_failed', { purchase_id: purchase.id, reason: e.message }); }
   runInBackground('course:enrolled-email', () => sendCourseEnrolled({
     courseId: course.id, email: notes.buyer_email, name: notes.buyer_name, buyerId: notes.buyer_id,
     amountInr: courseOrderTotals(notes).expectedPaise / 100, // what the buyer was charged
