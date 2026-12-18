@@ -22,6 +22,7 @@ import useFoundingSpots from '../../hooks/useFoundingSpots';
 import loadRazorpay from '../../utils/loadRazorpay';
 import { DEFAULT_THEME_COLOR } from '../../utils/themeUtils';
 import { FOUNDING, STARTER_COMMISSION_PCT, STARTER_GOODS_COMMISSION_PCT } from '../../data/plans';
+import { breakEven } from './offerModel';
 import firstNameOf from '../../utils/firstName';
 import '../../styles/checkout.css';
 
@@ -110,8 +111,8 @@ export default function PlanCheckout({ mode = 'dashboard' }) {
   const [plans, setPlans] = useState(null);
   const [me, setMe] = useState(user);
   // 'starter' | 'annual' | 'monthly'
-  // Onboarding opens on Starter: Free is the front door (founder, 2026-11-03).
-  const [choice, setChoice] = useState(onboarding ? 'starter' : 'annual');
+  // Pro yearly is picked first everywhere; Starter is the last, quiet option (founder, 2026-12-18).
+  const [choice, setChoice] = useState('annual');
   const [step, setStep] = useState('plan'); // plan → billing → payment (not finished) → done
   const [busy, setBusy] = useState(false);
   const [finalizing, setFinalizing] = useState(null); // the payment check's promise
@@ -226,30 +227,47 @@ export default function PlanCheckout({ mode = 'dashboard' }) {
   } else if (finalizing) {
     screen = <Crew task={finalizing} onDone={() => { setFinalizing(null); setStep('done'); }} />;
   } else if (step === 'plan') {
+    // Pricing that shows the value of Pro (founder, 2026-12-18), with honest numbers only:
+    //  • Order and default: Pro yearly first and picked; Starter last, as a quiet row.
+    //  • Decoy: Pro monthly sits beside yearly with its yearly cost, so yearly reads as the deal.
+    //  • Anchor: yearly shows monthly's price struck through, and the real saving.
+    //  • Loss: the commission Starter keeps taking, and where Pro pays for itself.
+    //  • Scarcity: the live founding count, never a timer.
+    // Both Pro options lead with a monthly price, exact to the paisa (₹899 / 12 = ₹74.92), never rounded.
+    const monthlyYear = r2(monthly.total * 12);
+    const save = r2(monthlyYear - yearly.total);
+    const savePct = Math.round((1 - yearly.total / monthlyYear) * 100);
     const opts = [
+      { id: 'annual', name: 'Pro yearly', price: rupees(r2(yearly.total / 12)), was: rupees(monthly.total), per: '/ month', tag: `Best value · save ${savePct}%`,
+        sub: `Billed yearly at ${rupees(yearly.total)}. You save ${rupees(save)} a year.`,
+        extra: yearly.discount > 0 ? `Founding price, locked for life · ${founding?.left} of ${founding?.limit} spots left` : null },
+      { id: 'monthly', name: 'Pro monthly', price: rupees(monthly.total), per: '/ month', sub: `Billed monthly. ${rupees(monthlyYear)} a year.` },
       ...(onboarding ? [{ id: 'starter', name: 'Starter', price: '₹0', per: '', sub: STARTER_FEES }] : []),
-      // Both Pro options lead with a monthly price, exact to the paisa (₹899 / 12 = ₹74.92), never rounded.
-      { id: 'annual', name: 'Pro yearly', price: rupees(r2(yearly.total / 12)), per: '/ month', sub: `Billed yearly at ${rupees(yearly.total)}.${yearly.discount > 0 ? ` Founding price, locked for life. Then ${rupees(FOUNDING.nextYearly)} a year.` : ''}`, tag: yearly.discount > 0 ? `${founding?.left} spots left` : 'Best value' },
-      { id: 'monthly', name: 'Pro monthly', price: rupees(monthly.total), per: '/ month', sub: `Billed monthly at ${rupees(monthly.total)}. Cancel any month.` },
     ];
+    const tiles = opts.filter((o) => o.id !== 'starter');
+    const starter = opts.find((o) => o.id === 'starter');
+    const pick = (o, cls = 'ck-opt') => (
+      <button key={o.id} type="button" role="radio" aria-checked={choice === o.id} className={cls} onClick={() => setChoice(o.id)}>
+        <span className="ck-opt__head"><b>{o.name}</b>{o.tag && <em>{o.tag}</em>}</span>
+        <span className="ck-opt__price">{o.was && <s aria-label={`was ${o.was}`}>{o.was}</s>}<b>{o.price}</b>{o.per && <span>{o.per}</span>}</span>
+        <span className="ck-opt__sub">{o.sub}{o.extra && <i>{o.extra}</i>}</span>
+      </button>
+    );
     screen = (
       <>
         {count(1)}
-        <h2>{onboarding ? 'How do you want to go live?' : 'Choose how you pay for Pro'}</h2>
-        <p className="ck-sub">{onboarding ? 'Start free, or go Pro and pay 0% commission on appointments.' : 'Prices include 18% GST. Switch or cancel any time.'}</p>
+        <h2>{onboarding ? 'Go live on Pro' : 'Choose how you pay for Pro'}</h2>
+        <p className="ck-sub">0% commission on appointments. Pro pays for itself once you take {rupees(breakEven(yearly.total, 'annual'))} a month in paid appointments.</p>
         <div className="ck-opts" role="radiogroup" aria-label="Plan">
-          {opts.map((o) => (
-            <button key={o.id} type="button" role="radio" aria-checked={choice === o.id} className="ck-opt" onClick={() => setChoice(o.id)}>
-              <span className="ck-opt__head"><b>{o.name}</b>{o.tag && <em>{o.tag}</em>}</span>
-              <span className="ck-opt__price"><b>{o.price}</b>{o.per && <span>{o.per}</span>}</span>
-              <span className="ck-opt__sub">{o.sub}</span>
-            </button>
-          ))}
+          {tiles.map((o) => pick(o))}
+          {starter && pick(starter, 'ck-opt ck-opt--free')}
         </div>
-        {isPro && (
+        {isPro ? (
           <ul className="ck-adds" aria-label="What Pro adds">
             {PRO_ADDS.map((t) => <li key={t}><Check size={16} strokeWidth={2.4} aria-hidden="true" />{t}</li>)}
           </ul>
+        ) : (
+          <p className="ck-loss">On Starter, ₹10,000 of appointments costs you {rupees(10000 * STARTER_COMMISSION_PCT / 100)} in commission. On Pro it costs ₹0.</p>
         )}
       </>
     );
