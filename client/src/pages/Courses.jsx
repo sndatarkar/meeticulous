@@ -61,7 +61,11 @@ const Courses = () => {
       toast.success("Course deleted");
       setConfirmDelete(null);
       fetchCourses();
-    } catch { toast.error("Failed to delete"); }
+    } catch (err) {
+      // 409 when it has sold: the server says to hide it instead.
+      toast.error(err?.response?.data?.message || "Failed to delete");
+      setConfirmDelete(null);
+    }
   };
   const handleToggle = async (c) => {
     try {

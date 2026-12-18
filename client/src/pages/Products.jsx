@@ -76,8 +76,10 @@ const Products = () => {
       toast.success("Product deleted");
       setConfirmDelete(null);
       fetchProducts();
-    } catch {
-      toast.error("Failed to delete");
+    } catch (err) {
+      // 409 when it has sold: the server says to hide it instead.
+      toast.error(err?.response?.data?.message || "Failed to delete");
+      setConfirmDelete(null);
     }
   };
 
