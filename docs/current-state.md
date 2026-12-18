@@ -48,10 +48,9 @@ _Last updated: 2026-11-04 (Nov 2026 section: LinkedIn login, calendar guarantee,
 - Review display
 
 ### Pricing
-- Platform fee tiers: ₹0/₹2/₹5/₹10
-- Commission: 5% of amount above ₹200 (free plan, after 30-day grace)
-- Paid plans: 0% commission
-- Plan limits enforced (services, bookings/month, products)
+- Platform Fee: flat ₹10 GST included, on appointments of ₹300 or more
+- Commission: Starter 9% of appointments, 12% of products/courses/memberships; Pro 0% / 6% (the goods rates are all-in)
+- Plan limits enforced from `subscription_plans.limits`
 
 ### Host KYC (v3.68)
 - 4-step flow at `/dashboard/kyc/flow` (personal → bank → live selfie → PAN/Aadhaar docs), gates payouts

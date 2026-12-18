@@ -14,6 +14,7 @@
  * Revenue is stored in paise (integer minor units) to avoid float drift.
  */
 const { supabaseAdmin } = require('../../config/supabase');
+const { platformNetFromBooking } = require('../../lib/pricingEngine');
 const { normalizePhone } = require('../aisensyService');
 const contactsService = require('../contactsService');
 const rules = require('./lifecycleRules');
@@ -49,7 +50,7 @@ function computeRevenuePaise({ subs = [], bookings = [] } = {}) {
   }
   for (const b of bookings) {
     if (b.status && DEAD_BOOKING.has(String(b.status).toLowerCase())) continue;
-    paise += toPaise(b.platform_fee_amount);
+    paise += toPaise(platformNetFromBooking(b)); // platform fee + commission, both ex-GST
   }
   return { paise, subTimes };
 }
@@ -173,7 +174,7 @@ async function refreshRevenue() {
     for (const l of leads) {
       const [{ data: subs }, { data: bks }, { data: profile }] = await Promise.all([
         supabaseAdmin.from('subscription_payments').select('total_charged, paid_at, status').eq('vendor_id', l.profile_id),
-        supabaseAdmin.from('bookings').select('platform_fee_amount, status').eq('host_id', l.profile_id).eq('payment_status', 'paid'),
+        supabaseAdmin.from('bookings').select('platform_fee_amount, commission_applied, commission_gst, status').eq('host_id', l.profile_id).eq('payment_status', 'paid'),
         supabaseAdmin.from('profiles').select('plan, razorpay_subscription_id, plan_activated_at').eq('id', l.profile_id).maybeSingle(),
       ]);
 

@@ -26,7 +26,7 @@ const PERIODS = [
 
 // Pure, tested: the deduction lines worth showing — ₹0 lines hidden.
 export const deductionLines = (s) => [
-  ['Commission', (s.commission || 0) + (s.commissionGst || 0), 'Including GST'],
+  ['Commission', s.commission || 0, 'Including GST'], // commissionGst is already inside it
   ['Platform fee', (s.platformFee || 0) + (s.platformFeeGst || 0), 'Including GST'],
   ['Payment gateway', s.razorpayFee || 0, 'Fee and tax'],
   ['Refunded', s.refunded || 0, 'Returned to guests'],
@@ -202,7 +202,7 @@ const IntelRevenue = () => {
   const s = data?.summary;
   const has = s && s.bookings > 0;
   const kept = has && s.gross > 0 ? Math.round((s.net / s.gross) * 100) : null;
-  const commission = has ? (s.commission || 0) + (s.commissionGst || 0) : 0;
+  const commission = has ? s.commission || 0 : 0;
   const pending = data?.settlement?.pending || 0;
 
   const band = !data ? null : has ? (

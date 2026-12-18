@@ -1140,7 +1140,7 @@ const P2_TEMPLATES = [
         'Discover more with Meeticulous Pro',
         'When your calendar gets busy, Pro pays for itself',
       ],
-      preheader: 'Lower platform commission, deeper insights, and priority tools built for growing hosts.',
+      preheader: '0% platform commission on appointments, deeper insights, and priority tools for growing hosts.',
       emotionalTone: 'Calm, confident, zero hype',
       rationale: 'Frames Pro around real host growth rather than artificial urgency.',
     },
@@ -1170,7 +1170,7 @@ const P2_TEMPLATES = [
         EmailHero({
           headline: `Your calendar is picking up speed, ${d.first_name}.`,
           subtext:
-            'Starter is built to get you live cleanly. Once bookings become a steady weekly rhythm, Pro gives you lower platform commission and deeper analytics so more of your work stays with you.',
+            'Starter is built to get you live cleanly. Once bookings become a steady weekly rhythm, Pro takes 0% Meeticulous platform commission on appointments (Starter takes 9%) and adds deeper analytics.',
           variant: 'lifecycle',
         }) +
         EmailIllustration({

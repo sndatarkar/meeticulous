@@ -73,6 +73,15 @@ describe('contents list', () => {
     expect(links).toHaveLength(3);
     links.forEach((a) => expect(container.querySelector(a.getAttribute('href').replace('#1', '#\\31 '))).not.toBeNull());
   });
+
+  it('shows the section being read in full and every other row on one line', async () => {
+    await open();
+    const links = within(screen.getByRole('navigation', { name: 'On this page' })).getAllByRole('link');
+    const cut = links.map((a) => a.querySelector('.bp-toc__text').classList.contains('is-cut'));
+    expect(cut).toEqual([false, true, true]);
+    expect(links[0]).not.toHaveAttribute('title');
+    expect(links[1]).toHaveAttribute('title', 'Pick a niche');
+  });
 });
 
 describe('article', () => {
