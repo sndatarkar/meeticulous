@@ -9,11 +9,11 @@ const renderFor = (slug) =>
 
 describe('RelatedPosts', () => {
   it('renders 1-4 blog links, never a self-link', () => {
-    const { container } = renderFor('zero-commission-bet');
+    const { container } = renderFor('digital-products');
     const links = container.querySelectorAll('a[href^="/blog/"]');
     expect(links.length).toBeGreaterThan(0);
     expect(links.length).toBeLessThanOrEqual(4);
-    links.forEach((a) => expect(a.getAttribute('href')).not.toBe('/blog/zero-commission-bet'));
+    links.forEach((a) => expect(a.getAttribute('href')).not.toBe('/blog/digital-products'));
   });
 
   it('renders nothing for an unknown slug', () => {

@@ -56,40 +56,9 @@ async function generateBookingInvoice(bk) {
   });
 }
 
-// Mint the commission tax invoice — BAS's platform service TO the host (v4).
-// Only when commission was charged (free-plan bookings). Best-effort, idempotent
-// (one COM row per booking id). buyer = the host; POS is the host's billing state
-// (from profiles.billing_details) so a registered host's GSTIN drives their ITC
-// and the CGST/SGST-vs-IGST split, falling back to the seller state only when the
-// host has no billing state on record.
-async function generateCommissionInvoice(bk) {
-  const taxable = Number(bk.commission_taxable) || 0;
-  if (taxable <= 0) return null; // paid plans have no commission → nothing to invoice
-  let hostName = 'Host';
-  let hostBilling = {};
-  try {
-    const { data: h } = await supabaseAdmin
-      .from('profiles').select('*').eq('id', bk.host_id).single();
-    hostName = h?.business_name || h?.name || h?.full_name || 'Host';
-    hostBilling = h?.billing_details || {};
-  } catch (_) { /* non-fatal — fall back to 'Host' + seller-state POS */ }
-  return generateInvoice({
-    sourceType: 'commission',
-    sourceId: bk.id,
-    paymentId: bk.razorpay_payment_id || bk.payment_id || null,
-    issuedAt: bk.paid_at || new Date().toISOString(),
-    buyer: {
-      name: hostName,
-      address: hostBilling.address || null,
-      stateCode: hostBilling.state_code || null,
-      stateName: hostBilling.state || null,
-      gstin: hostBilling.gstin || null,
-      pan: hostBilling.pan || null,
-    },
-    taxableValue: taxable,
-    gstAmount: Number(bk.commission_gst) || 0,
-  });
-}
+// Commission tax invoice (BAS → host) lives in services/commissionInvoice so goods
+// captures (product / course / membership) mint it the same way.
+const { generateCommissionInvoice } = require('../services/commissionInvoice');
 
 // Annual plan price in paise, read from subscription_plans (DB-driven, spec v1.1)
 const getPlanPricePaise = async (slug) => {
@@ -1362,6 +1331,15 @@ const materializeProductPurchase = async ({ product, notes, orderId, paymentId, 
       });
     } catch (e) { console.error('product invoice (non-fatal):', e.message); }
   }
+  // Commission tax invoice to the host (BAS-COM), from the amounts this sale was
+  // charged at — not the row, which may lack the v3.231 columns on an older schema.
+  // Best-effort: never blocks delivery; skips itself when there is no commission.
+  try {
+    await generateCommissionInvoice({
+      id: purchase.id, host_id: product.host_id, razorpay_payment_id: paymentId,
+      paid_at: purchase.created_at, commission_taxable: commissionTaxable, commission_gst: commissionGst,
+    }, 'commission_product');
+  } catch (e) { console.error('product commission invoice (non-fatal):', e.message); }
 
   return { reused: false, downloadToken, purchase };
 };
