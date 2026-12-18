@@ -223,7 +223,7 @@ const EmbedCard = ({ username, color, isPro }) => {
 };
 
 /* ── Social links — a row per platform; tap to edit in a sheet. ─────────── */
-const SocialCard = ({ form, setSocial, isPro }) => {
+const SocialCard = ({ form, setSocial }) => {
   const [editing, setEditing] = useState(null);
   const [draft, setDraft] = useState('');
   const p = SOCIAL_PLATFORMS.find((x) => x.key === editing);
@@ -235,7 +235,7 @@ const SocialCard = ({ form, setSocial, isPro }) => {
       <CardHead title={<span id="yp-social">Social links</span>} sub={filled ? `${filled} on your page. Empty ones stay hidden.` : 'Only links you fill in show on your page.'} />
       <FeatureGate flag="social_links" fallback={<p className="mb-0 px-5 pb-5 pt-3 text-[14px] text-muted sm:px-6">Social links are switched off right now.</p>}>
         <ul className="mt-3 divide-y divide-neutral-200 border-t border-neutral-200">
-          {SOCIAL_PLATFORMS.filter((pl) => !(pl.pro && !isPro)).map((pl) => {
+          {SOCIAL_PLATFORMS.map((pl) => {
             const val = String(form.social_links?.[pl.key] || '').trim();
             return (
               <li key={pl.key}>
@@ -249,19 +249,6 @@ const SocialCard = ({ form, setSocial, isPro }) => {
               </li>
             );
           })}
-          {/* Pro platforms on a free plan: one row that names them, not eleven locked rows. */}
-          {!isPro && (
-            <li>
-              <Link to="/dashboard/upgrade?src=social" className={rowBase}>
-                <Lock className="h-4 w-4 shrink-0 text-maroon" strokeWidth={2.2} />
-                <span className="min-w-0 flex-1">
-                  <span className="block truncate text-[14.5px] font-semibold text-ink">{SOCIAL_PLATFORMS.filter((x) => x.pro).length} more on Pro</span>
-                  <span className="block truncate text-[12.5px] text-muted">{SOCIAL_PLATFORMS.filter((x) => x.pro).map((x) => x.label.replace(/ \(.*\)$/, '')).join(', ')}</span>
-                </span>
-                <span className="shrink-0 rounded-[8px] bg-pink-100 px-2 py-0.5 text-[12px] font-semibold text-maroon">Pro</span>
-              </Link>
-            </li>
-          )}
         </ul>
       </FeatureGate>
       <Sheet open={!!p} onClose={() => setEditing(null)} title={p?.label || ''} width="sm:w-[420px]"
@@ -503,7 +490,7 @@ export default function YourPage() {
             </div>
           </section>
 
-          <SocialCard form={form} setSocial={setSocial} isPro={isPro} />
+          <SocialCard form={form} setSocial={setSocial} />
           <ColourCard form={form} setColour={(v) => set('theme_color', v)} plan={plan} />
 
           {/* Desktop save bar: sticks to the bottom of the window while there are edits. */}
