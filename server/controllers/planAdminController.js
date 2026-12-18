@@ -12,6 +12,7 @@ const planService = require('../services/planService');
 const razorpaySubscriptions = require('../services/razorpaySubscriptions');
 const { audit } = require('../services/auditService');
 const planGiftService = require('../services/planGiftService');
+const { checkPlanAssignment } = require('../services/planAssignGuard');
 
 const RULES = { min_active_plans: 2, max_active_plans: 3 };
 
@@ -274,8 +275,12 @@ const assignPlan = async (req, res) => {
 
     // Snapshot the current plan BEFORE the update for the audit before/after.
     const { data: prev } = await supabaseAdmin
-      .from('profiles').select('plan').eq('id', vendor_id).maybeSingle();
+      .from('profiles').select('plan, subscription_status, razorpay_subscription_id').eq('id', vendor_id).maybeSingle();
     const previousPlan = prev?.plan || null;
+
+    // F18: hidden tiers are super-admin only; Starter over a live mandate is refused.
+    const guard = checkPlanAssignment({ admin: req.admin, plan, profile: prev });
+    if (!guard.ok) return res.status(guard.status).json({ message: guard.message });
 
     const isFree = Number(plan.annual_price) === 0;
     const { data, error } = await supabaseAdmin

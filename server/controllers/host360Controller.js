@@ -722,6 +722,10 @@ const assignHostPlan = async (req, res) => {
     if (await require('../services/planGiftService').getActiveGift(host.id))
       return res.status(409).json({ message: 'Host has an active gifted Pro — revoke the gift first.' });
 
+    // F18: hidden tiers are super-admin only; Starter over a live mandate is refused.
+    const guard = require('../services/planAssignGuard').checkPlanAssignment({ admin: req.admin, plan, profile: host });
+    if (!guard.ok) return res.status(guard.status).json({ message: guard.message });
+
     const isFree = Number(plan.annual_price) === 0;
     const now = new Date().toISOString();
     const { data, error } = await supabaseAdmin.from('profiles')

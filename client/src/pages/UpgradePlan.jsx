@@ -149,6 +149,10 @@ const UpgradePlan = ({ embedded = false, offer = false } = {}) => {
 
   const expiry = user?.plan_expires_at ? new Date(user.plan_expires_at) : null;
   const daysLeft = expiry ? Math.ceil((expiry - new Date()) / (1000 * 60 * 60 * 24)) : 0;
+  // plan_expires_at runs 3 days past the cycle end (renewal grace, F5): the
+  // renewal / next-charge date is the cycle end, current_period_end.
+  const renewsOn = user?.current_period_end ? new Date(user.current_period_end) : expiry;
+  const renewDays = renewsOn ? Math.ceil((renewsOn - new Date()) / (1000 * 60 * 60 * 24)) : 0;
   const status = user?.subscription_status;
   // Only show the manage panel for a REAL auto-renew mandate. Legacy one-time
   // annual vendors are 'active' but have no mandate — they re-subscribe via the
@@ -173,7 +177,7 @@ const UpgradePlan = ({ embedded = false, offer = false } = {}) => {
           </p>
           <p className="mb-0 mt-1 text-[13px] text-muted lg:text-[14px]">
             {gift && expiry && daysLeft > 0 ? `Free until ${expiry.toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" })}.`
-              : !gift && onPaidPlan && expiry && daysLeft > 0 ? `Renews in ${daysLeft} day${daysLeft === 1 ? "" : "s"}${user?.billing_cadence ? `, billed ${user.billing_cadence === "annual" ? "yearly" : "monthly"}` : ""}.`
+              : !gift && onPaidPlan && renewsOn && renewDays > 0 ? `Renews in ${renewDays} day${renewDays === 1 ? "" : "s"}${user?.billing_cadence ? `, billed ${user.billing_cadence === "annual" ? "yearly" : "monthly"}` : ""}.`
               : expiry && daysLeft <= 0 ? <span className="font-semibold text-error-fg">Expired. Pick a plan below to keep your Pro tools.</span>
               : onPaidPlan ? "Active." : "Free forever. Upgrade any time."}
           </p>
@@ -181,8 +185,8 @@ const UpgradePlan = ({ embedded = false, offer = false } = {}) => {
             <div className="mt-4 flex flex-col gap-3 border-t border-neutral-200/70 pt-4 sm:flex-row sm:items-center sm:justify-between">
               <p className="mb-0 text-[13.5px] text-ink lg:text-[14px]">
                 {status === "cancelled"
-                  ? <>Auto-renew is off. Access ends {expiry ? expiry.toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" }) : "at the end of this period"}.</>
-                  : <>Auto-renew is on. Next charge {expiry ? expiry.toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" }) : "at the end of this period"}.</>}
+                  ? <>Auto-renew is off. Access ends {renewsOn ? renewsOn.toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" }) : "at the end of this period"}.</>
+                  : <>Auto-renew is on. Next charge {renewsOn ? renewsOn.toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" }) : "at the end of this period"}.</>}
               </p>
               <div className="flex shrink-0 items-center gap-2">
                 <Button variant="secondary" size="sm" onClick={() => setShowDetails(true)}>View details</Button>
@@ -202,7 +206,7 @@ const UpgradePlan = ({ embedded = false, offer = false } = {}) => {
           <>
             You're on the <span className="font-semibold text-neutral-700">{gift ? GIFTED_PRO_LABEL : planLabel(currentPlan, currentPlan)}</span> plan
             {gift && expiry && daysLeft > 0 && ` · free until ${expiry.toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" })}`}
-            {!gift && onPaidPlan && expiry && daysLeft > 0 && ` · renews in ${daysLeft} day${daysLeft === 1 ? "" : "s"}`}
+            {!gift && onPaidPlan && renewsOn && renewDays > 0 && ` · renews in ${renewDays} day${renewDays === 1 ? "" : "s"}`}
             {expiry && daysLeft <= 0 && <span className="text-red-500"> · expired</span>}
             {user?.billing_cadence && ` · ${user.billing_cadence}`}
           </>

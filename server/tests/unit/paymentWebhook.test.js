@@ -66,8 +66,9 @@ jest.mock('../../services/bookingCapture', () => ({
 }));
 jest.mock('../../services/bookingConfirmation', () => ({ sendBookingConfirmation: jest.fn().mockResolvedValue() }));
 jest.mock('../../services/subscriptionService', () => ({
-  ACTIVE_STATES: ['active', 'authenticated'],
-  activateFromSubscription: jest.fn().mockResolvedValue(), markHalted: jest.fn(), markCancelled: jest.fn(),
+  ACTIVE_STATES: ['active'],
+  PENDING_AUTH_STATES: ['authenticated'],
+  activateFromSubscription: jest.fn().mockResolvedValue(), markHalted: jest.fn(), markPending: jest.fn(), markCancelled: jest.fn(),
 }));
 jest.mock('../../services/membershipBillingService', () => ({
   activateFromSubscription: jest.fn().mockResolvedValue(), markHalted: jest.fn(), markPending: jest.fn(), markCancelled: jest.fn(),
@@ -111,6 +112,17 @@ const mkReq = (eventObj, { signature, eventId } = {}) => {
 const mkRes = () => { const r = {}; r.status = jest.fn(() => r); r.json = jest.fn(() => r); return r; };
 
 beforeEach(() => { jest.clearAllMocks(); mockInserts.length = 0; mockBookingRow = null; });
+
+// F5: a failed Pro renewal (Razorpay retrying) only marks the host pending; the
+// 3-day renewal grace on plan_expires_at covers the retries.
+test('subscription.pending for a Pro mandate routes to subscriptionService.markPending', async () => {
+  const subSvc = require('../../services/subscriptionService');
+  const rzpSub = { id: 'sub_pro', status: 'pending', notes: { vendor_id: 'v1', plan: 'premium' } };
+  const r = mkRes();
+  await handleWebhook(mkReq({ event: 'subscription.pending', payload: { subscription: { entity: rzpSub } } }), r);
+  expect(subSvc.markPending).toHaveBeenCalledWith(rzpSub);
+  expect(require('../../services/membershipBillingService').markPending).not.toHaveBeenCalled();
+});
 
 test('rejects a bad signature with 400 and logs NO event', async () => {
   const r = mkRes();

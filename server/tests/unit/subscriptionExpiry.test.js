@@ -73,3 +73,26 @@ test('gifted host → no "renew" nudge (the gift sends its own ending notice)', 
   expect(planGiftService.giftedHostIds).toHaveBeenCalledWith(['h1']);
   expect(NotificationEngine.send).not.toHaveBeenCalled();
 });
+
+// F5: plan_expires_at now runs 3 days past the cycle end (renewal grace), so the
+// scan window must reach far enough to catch a T-7 cycle end, and the date shown
+// is the cycle end, not the grace end.
+test('a T-7 cycle end is found and shown even with the 3-day grace on plan_expires_at', async () => {
+  const lte = [];
+  supabaseAdmin.from.mockImplementation((table) => {
+    const c = {};
+    ['select', 'eq', 'not', 'gte', 'gt', 'limit'].forEach((m) => { c[m] = () => c; });
+    c.lte = (col, v) => { lte.push([col, v]); return c; };
+    const res = table === 'profiles'
+      ? { data: [host({ current_period_end: expiryIn(7), plan_expires_at: expiryIn(10) })], error: null }
+      : { data: null, error: null };
+    c.maybeSingle = () => Promise.resolve(res);
+    c.then = (r, j) => Promise.resolve(res).then(r, j);
+    return c;
+  });
+  const r = await processSubscriptionExpiry();
+  expect(r).toEqual({ sent: 1 });
+  expect(NotificationEngine.send.mock.calls[0][0].data.emailData.days_left).toBe(7);
+  const [, horizon] = lte.find(([col]) => col === 'plan_expires_at');
+  expect(new Date(horizon).getTime()).toBeGreaterThan(Date.now() + 10 * DAY);
+});
