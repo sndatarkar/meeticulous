@@ -21,7 +21,7 @@ import { getPublicPlans, createSubscription, syncSubscription, getMe, activateFr
 import useFoundingSpots from '../../hooks/useFoundingSpots';
 import loadRazorpay from '../../utils/loadRazorpay';
 import { DEFAULT_THEME_COLOR } from '../../utils/themeUtils';
-import { FOUNDING, STARTER_COMMISSION_PCT } from '../../data/plans';
+import { FOUNDING, STARTER_COMMISSION_PCT, STARTER_GOODS_COMMISSION_PCT } from '../../data/plans';
 import firstNameOf from '../../utils/firstName';
 import '../../styles/checkout.css';
 
@@ -47,6 +47,9 @@ const renewDate = (cadence) => {
   if (cadence === 'monthly') d.setMonth(d.getMonth() + 1); else d.setFullYear(d.getFullYear() + 1);
   return d;
 };
+
+// Starter's commission, as the founder wants it said (2026-12-18).
+const STARTER_FEES = `Free · ${STARTER_COMMISSION_PCT}% on appointments, ${STARTER_GOODS_COMMISSION_PCT}% on the rest`;
 
 const PRO_ADDS = ['0% commission on appointments', 'WhatsApp reminders on every booking', 'Guests reschedule themselves', 'Your full client book, with history'];
 
@@ -192,7 +195,7 @@ export default function PlanCheckout({ mode = 'dashboard' }) {
           {wide && <div className="ck-thumb"><img className="ck-thumb__mark" src="/brand/ds/04-illustrations/mt-camcal-maroon.svg" alt="" /></div>}
           <div>
             {wide ? <h1>{isPro ? 'Meeticulous Pro' : 'Meeticulous Starter'}</h1> : <p>{isPro ? 'Meeticulous Pro' : 'Meeticulous Starter'}</p>}
-            <p>{isPro ? `Billed ${cadence === 'annual' ? 'yearly' : 'monthly'} · renews ${fmtDay(renews)}` : `Free · ${STARTER_COMMISSION_PCT}% only when you get paid`}</p>
+            <p>{isPro ? `Billed ${cadence === 'annual' ? 'yearly' : 'monthly'} · renews ${fmtDay(renews)}` : STARTER_FEES}</p>
           </div>
         </div>
       </div>
@@ -224,9 +227,10 @@ export default function PlanCheckout({ mode = 'dashboard' }) {
     screen = <Crew task={finalizing} onDone={() => { setFinalizing(null); setStep('done'); }} />;
   } else if (step === 'plan') {
     const opts = [
-      ...(onboarding ? [{ id: 'starter', name: 'Starter', price: '₹0', per: '', sub: `Free forever · ${STARTER_COMMISSION_PCT}% only when you get paid` }] : []),
-      { id: 'annual', name: 'Pro yearly', price: rupees(yearly.total), per: '/ year', sub: yearly.discount > 0 ? `Founding price, locked for life. Then ${rupees(FOUNDING.nextYearly)}.` : `Same as ${rupees(Math.round(yearly.total / 12))} a month`, tag: yearly.discount > 0 ? `${founding?.left} spots left` : 'Best value' },
-      { id: 'monthly', name: 'Pro monthly', price: rupees(monthly.total), per: '/ month', sub: 'Pay as you go. Cancel any month.' },
+      ...(onboarding ? [{ id: 'starter', name: 'Starter', price: '₹0', per: '', sub: STARTER_FEES }] : []),
+      // Both Pro options lead with a monthly price, exact to the paisa (₹899 / 12 = ₹74.92), never rounded.
+      { id: 'annual', name: 'Pro yearly', price: rupees(r2(yearly.total / 12)), per: '/ month', sub: `Billed yearly at ${rupees(yearly.total)}.${yearly.discount > 0 ? ` Founding price, locked for life. Then ${rupees(FOUNDING.nextYearly)} a year.` : ''}`, tag: yearly.discount > 0 ? `${founding?.left} spots left` : 'Best value' },
+      { id: 'monthly', name: 'Pro monthly', price: rupees(monthly.total), per: '/ month', sub: `Billed monthly at ${rupees(monthly.total)}. Cancel any month.` },
     ];
     screen = (
       <>
@@ -253,7 +257,7 @@ export default function PlanCheckout({ mode = 'dashboard' }) {
       ? <CheckoutButton onClick={() => setStep('billing')}>Continue</CheckoutButton>
       : <CheckoutButton busy={busy} onClick={goFree}>{busy ? 'Publishing…' : 'Go live free'}</CheckoutButton>;
     note = isPro ? <p className="ck-next">Next: <b>billing details</b> for your GST invoice</p> : <p className="ck-next">Your page goes live now. Upgrade any time.</p>;
-    dockInfo = <><b>{opts.find((o) => o.id === choice)?.name}</b><span>{totalText}{isPro ? ` ${cadence === 'annual' ? '/ year' : '/ month'}` : ''}</span></>;
+    dockInfo = <><b>{opts.find((o) => o.id === choice)?.name}</b><span>{isPro ? `${opts.find((o) => o.id === choice)?.price} / month${cadence === 'annual' ? `, billed yearly at ${totalText}` : ''}` : totalText}</span></>;
   } else if (step === 'billing') {
     screen = (
       <>
