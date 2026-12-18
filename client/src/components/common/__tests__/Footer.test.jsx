@@ -9,11 +9,11 @@ const renderFooter = () => render(<MemoryRouter><Footer /></MemoryRouter>);
 const href = (name) => screen.getByRole('link', { name }).getAttribute('href');
 
 describe('<Footer>', () => {
-  test('brand column + six link columns (Product, Explore, Resources, Company, Help, Legal)', () => {
+  test('seven columns, no logo column (Product … Legal, Get in touch)', () => {
     renderFooter();
-    expect(screen.getByRole('button', { name: 'Meeticulous' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Meeticulous' })).toBeNull();
     expect(screen.getByText(/All rights reserved/i)).toBeTruthy();
-    ['Product', 'Explore', 'Resources', 'Company', 'Help', 'Legal'].forEach((name) => {
+    ['Product', 'Explore', 'Resources', 'Company', 'Help', 'Legal', 'Get in touch'].forEach((name) => {
       expect(screen.getByRole('navigation', { name })).toBeTruthy();
     });
     expect(href('About')).toBe('/about');
@@ -102,6 +102,24 @@ describe('<Footer>', () => {
     expect(head('Explore').getAttribute('aria-expanded')).toBe('false');
   });
 
+  test('Get in touch: email, WhatsApp, Nagpur address, Razorpay line', () => {
+    renderFooter();
+    const col = screen.getByRole('navigation', { name: 'Get in touch' });
+    expect(col.querySelector('a[href="mailto:team@meeticulous.com"]').textContent).toBe('team@meeticulous.com');
+    const wa = [...col.querySelectorAll('a')].find((a) => /WhatsApp us/.test(a.textContent));
+    expect(wa.getAttribute('href')).toMatch(/^https:\/\/wa\.me\//);
+    expect(wa.getAttribute('rel')).toContain('noopener');
+    expect(col.querySelector('address').textContent).toMatch(/Nagpur 440022/);
+    expect(col.textContent).toContain('Payments secured by Razorpay');
+  });
+
+  test('column headings drop the 44px phone tap height from tablet up', () => {
+    renderFooter();
+    const head = screen.getByRole('navigation', { name: 'Product' }).querySelector('button');
+    expect(head.className).toContain('min-h-[44px]');
+    expect(head.className).toContain('sm:min-h-0');
+  });
+
   test('copyright year is the current year', () => {
     renderFooter();
     expect(screen.getByText(new RegExp(`© ${new Date().getFullYear()} Meeticulous`))).toBeTruthy();
@@ -126,10 +144,8 @@ describe('<Footer>', () => {
     expect(screen.queryByLabelText('Email')).toBeNull();
   });
 
-  test('uses the official inverse wordmark and closes on the doodle wordmark, cut at the bottom', () => {
+  test('closes on the doodle wordmark, cut at the bottom', () => {
     const { container } = renderFooter();
-    expect(screen.getByRole('button', { name: 'Meeticulous' }).querySelector('img').getAttribute('src'))
-      .toBe('/brand/ds/01-logo/wordmark/mt-wordmark-inverse.svg');
     const glyphs = [...container.querySelectorAll('.ft-name .dw-word .dw-glyph')];
     expect(glyphs.map((g) => g.textContent).join('')).toBe('Meeticulous');
     glyphs.forEach((g) => expect(g.getAttribute('aria-hidden')).toBe('true'));
