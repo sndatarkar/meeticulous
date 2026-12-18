@@ -251,7 +251,6 @@ const ServiceBooking = ({ prefill = null, onConfirmed = null, onHostLoaded = nul
   const [slotsDate, setSlotsDate] = useState(null); // the selectedDate the loaded slots belong to
   const [slotsLoading, setSlotsLoading] = useState(false); // skeleton while slots fetch
   const [finalizing, setFinalizing] = useState(false);     // labour-illusion screen
-  const [finalizeMsg, setFinalizeMsg] = useState("");
   const [payError, setPayError] = useState(null);          // {type:'server'|'network'} after verify fail
   const finalizeTaskRef = useRef(null); // optional promise the finalize screen awaits
 
@@ -260,9 +259,8 @@ const ServiceBooking = ({ prefill = null, onConfirmed = null, onHostLoaded = nul
   // resolve to { ok: true } on success or { ok: false, error } on failure, and
   // must never reject. The animation doubles as cover for that work so the
   // transition feels instant instead of waiting on a network round-trip.
-  const triggerFinalize = (msg, task = null) => {
+  const triggerFinalize = (_msg, task = null) => {
     finalizeTaskRef.current = task;
-    setFinalizeMsg(msg || "");
     setPayError(null);
     setFinalizing(true);
   };
@@ -276,8 +274,7 @@ const ServiceBooking = ({ prefill = null, onConfirmed = null, onHostLoaded = nul
       setPayError({ type: isNetwork ? "network" : "server" });
       return;
     }
-    setStep("confirmed");
-    if (finalizeMsg) toast.success(finalizeMsg);
+    setStep("confirmed"); // the booked screen says it; no toast on top of it
   };
 
   // Funnel: the payment step rendered. Razorpay opens by itself right after, so
