@@ -12,7 +12,7 @@
 // the server's quote and stops for a look when they differ.
 import { useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { Check, CreditCard, FileText, Lock } from 'lucide-react';
+import { CalendarClock, Check, CreditCard, FileText, Lock, Users } from 'lucide-react';
 import { sendOtp, updateMe } from '../../services/api';
 import { useAuth } from '../../context/AuthContext';
 import { toastError } from '../../utils/toastError';
@@ -196,14 +196,23 @@ export default function MembershipCheckout({ host, data, tier, tierSlug, onReloa
             </div>
           )}
           <div>
-            {wide ? <h1>{tier.name}</h1> : <p>{tier.name}</p>}
-            <p>{program?.name}{view.free ? ' · Free' : ` · ${cycle}`}</p>
+            {wide ? <h1>{tier.name} membership</h1> : <p>{tier.name} membership</p>}
+            <p>{program?.name}{Number(data.member_count) > 0 ? ` · ${data.member_count} ${Number(data.member_count) === 1 ? 'member' : 'members'}` : ''}</p>
           </div>
+        </div>
+        {tier.description && <p className="ck-desc">{tier.description}</p>}
+        {(step === 'details' || step === 'confirm') && <Link to={passHref} className="ck-link ck-link--plain">See every benefit</Link>}
+      </div>
+      <div className="ck-when">
+        <CalendarClock size={20} strokeWidth={2} aria-hidden="true" />
+        <div>
+          <b>{view.free ? 'Free forever' : isUpgrade ? `Renews ${renewsOn}` : `Next charge ${renewsOn}`}</b>
+          <span>{view.free ? 'No card needed' : `${cycle} by AutoPay · cancel any time`}</span>
         </div>
       </div>
       <div className="ck-lines">
         <div>
-          <span>{tier.name}{view.free ? '' : `, ${cycle.toLowerCase()}`}</span>
+          <span>{tier.name}{view.free ? '' : `, ${cycle.toLowerCase()}`}{view.billing === 'yearly' && view.savingsInr > 0 && !isUpgrade && <small>{rupees(view.perMonth)} a month · saves {rupees(view.savingsInr)}</small>}</span>
           <span>{view.free ? 'Free' : rupees(view.amount)}</span>
         </div>
         {quote && quote.creditInr > 0 && (
@@ -212,17 +221,13 @@ export default function MembershipCheckout({ host, data, tier, tierSlug, onReloa
             <span>−{rupees(Math.max(0, view.amount - due))}</span>
           </div>
         )}
+        {!view.free && <div><span>Platform Fee</span><span>₹0</span></div>}
       </div>
       <div className="ck-sumtotal">
         <span>{settled ? (view.free ? 'Joined' : 'Paid') : 'Due today'}{!view.free && <small>Inclusive of all taxes</small>}</span>
         <b>{totalText}</b>
       </div>
-      {!view.free && (
-        <p className="ck-renew">
-          Then {view.label} every {view.billing === 'yearly' ? 'year' : 'month'} from {renewsOn}.
-          {view.billing === 'yearly' && view.savingsInr > 0 && !isUpgrade ? ` Saves ${rupees(view.savingsInr)} on monthly.` : ''}
-        </p>
-      )}
+      {!view.free && <p className="ck-renew">Then {view.label} every {view.billing === 'yearly' ? 'year' : 'month'} from {renewsOn}.</p>}
     </>
   );
 
@@ -230,30 +235,45 @@ export default function MembershipCheckout({ host, data, tier, tierSlug, onReloa
   // once they're in. Pass colourways belong on pass surfaces only (BRAND_RULES), so
   // the pass carries them and the frame around it stays in the host's colour.
   const holder = (me || user)?.name || name.trim();
-  const pass = (
-    <div className="ck-passcol">
-      <MemberPass
-        showPrice={false}
-        view={passView({
-          tier, program,
-          host: { name: host.name, username: host.username, avatar_url: host.profile_image || null },
-          membership: settled ? { status: 'active', started_at: new Date().toISOString(), billing_cadence: view.billing === 'yearly' ? 'annual' : 'monthly' } : null,
-          billing: view.billing,
-        })}
-        foot={(
-          <div className="mpass-foot">
-            <span className="mpass-meta">
-              <span className="ck-holder">{holder || 'Your name here'}</span>
-              <span className="mpass-exp">{settled ? (view.free ? 'Member · free forever' : `Member · renews ${renewsOn}`) : view.free ? 'Free forever' : `${view.label} ${view.billing === 'yearly' ? 'a year' : 'a month'} · cancel anytime`}</span>
-            </span>
-          </div>
-        )}
-      />
-      {tier.perks?.length > 0 && (
-        <ul className="ck-perks">
-          {tier.perks.map((p) => <li key={p}><Check size={16} strokeWidth={2.4} aria-hidden="true" />{p}</li>)}
-        </ul>
+  const passEl = (
+    <MemberPass
+      showPrice={false}
+      view={passView({
+        tier, program,
+        host: { name: host.name, username: host.username, avatar_url: host.profile_image || null },
+        membership: settled ? { status: 'active', started_at: new Date().toISOString(), billing_cadence: view.billing === 'yearly' ? 'annual' : 'monthly' } : null,
+        billing: view.billing,
+      })}
+      foot={(
+        <div className="mpass-foot">
+          <span className="mpass-meta">
+            <span className="ck-holder">{holder || 'Your name here'}</span>
+            <span className="mpass-exp">{settled ? (view.free ? 'Member · free forever' : `Member · renews ${renewsOn}`) : view.free ? 'Free forever' : `${view.label} ${view.billing === 'yearly' ? 'a year' : 'a month'} · cancel anytime`}</span>
+          </span>
+        </div>
       )}
+    />
+  );
+  const seats = tier.seats?.showLeft && tier.seats.left != null ? `${tier.seats.left} of ${tier.max_members} seats left` : null;
+  const members = Number(data.member_count) > 0 ? `${data.member_count} ${Number(data.member_count) === 1 ? 'member is' : 'members are'} already in` : null;
+  // The top of the step: the pass beside what it opens. Once they're in, the side
+  // says so instead.
+  const hero = (side) => (
+    <div className="ck-hero">
+      <div className="ck-hero__pass">{passEl}</div>
+      <div className="ck-hero__side">
+        {side || (
+          <>
+            <p className="ck-hero__label">What you get</p>
+            {tier.perks?.length > 0 && (
+              <ul className="ck-perks">
+                {tier.perks.slice(0, 5).map((p) => <li key={p}><Check size={16} strokeWidth={2.6} aria-hidden="true" />{p}</li>)}
+              </ul>
+            )}
+            {(seats || members) && <p className="ck-hero__meta"><Users size={15} strokeWidth={2.2} aria-hidden="true" />{[members, seats].filter(Boolean).join(' · ')}</p>}
+          </>
+        )}
+      </div>
     </div>
   );
 
@@ -304,6 +324,7 @@ export default function MembershipCheckout({ host, data, tier, tierSlug, onReloa
   } else if (step === 'details') {
     screen = (
       <>
+        {hero()}
         {count}
         <h2>Your details</h2>
         <p className="ck-sub">Your membership lives on this number. You&rsquo;ll sign in with it.</p>
@@ -351,6 +372,7 @@ export default function MembershipCheckout({ host, data, tier, tierSlug, onReloa
     const who = me || user;
     screen = (
       <>
+        {hero()}
         <h2>{isUpgrade ? `Move up to ${tier.name}` : view.free ? `Join ${program?.name || tier.name}` : 'Confirm your membership'}</h2>
         <p className="ck-sub">
           Signed in as <b>{who?.name || who?.phone || who?.email}</b>.{' '}
@@ -402,11 +424,15 @@ export default function MembershipCheckout({ host, data, tier, tierSlug, onReloa
     const who = me || user;
     screen = (
       <>
-        <div className="ck-donehead">
-          <span className="ck-tick" aria-hidden="true"><Check size={22} strokeWidth={3} /></span>
-          <h2 className="ck-done">You&rsquo;re in.</h2>
-        </div>
-        <p className="ck-see">Welcome to {program?.name || `${hostFirst}'s circle`}{who?.name ? `, ${firstName(who.name)}` : ''}.</p>
+        {hero(
+          <>
+            <div className="ck-donehead">
+              <span className="ck-tick" aria-hidden="true"><Check size={22} strokeWidth={3} /></span>
+              <h2 className="ck-done">You&rsquo;re in.</h2>
+            </div>
+            <p className="ck-see">Welcome to {program?.name || `${hostFirst}'s circle`}{who?.name ? `, ${firstName(who.name)}` : ''}.</p>
+          </>,
+        )}
         <div className="ck-boxes">
           <div className="ck-box">
             <span className="ck-box__head"><FileText size={20} strokeWidth={2} aria-hidden="true" /><b>Member posts</b></span>
@@ -436,8 +462,6 @@ export default function MembershipCheckout({ host, data, tier, tierSlug, onReloa
     : { to: passHref };
   const progress = settled ? (step === 'done' ? 1 : 0.85) : step === 'payment' ? 0.7 : (stepNo || 1) / (FLOW.length + 1);
 
-  const withPass = !held && !isDowngrade && ['details', 'confirm', 'done', ...(wide ? ['code'] : [])].includes(step);
-  if (withPass) screen = <div className="ck-mgrid">{pass}<div className="ck-mmain">{screen}</div></div>;
 
   return (
     <CheckoutFrame byline="Membership by" host={host} back={back} progress={progress} total={totalText}

@@ -200,11 +200,15 @@
 .ck-sumtotal b { font-family: var(--font-display); font-size: 26px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.1; }
 
 /* ── Membership (2026-12-18): perks, billing choice, renewal line ── */
-.ck-mgrid { display: grid; grid-template-columns: 290px minmax(0, 1fr); gap: 32px; flex: 1; }
-.ck-mmain .ck-plans { grid-template-columns: minmax(0, 1fr); }
-.ck-mmain { display: flex; flex-direction: column; min-width: 0; }
-.ck-mmain > .ck-mid { margin: auto; }
-.ck-passcol { display: flex; flex-direction: column; gap: 4px; }
+/* The pass beside what it opens, on a tint of the host colour. */
+.ck-hero { display: grid; grid-template-columns: 272px minmax(0, 1fr); align-items: center; gap: 24px; margin-bottom: 22px; padding: 14px 22px 14px 14px; border-radius: 24px; background: var(--ck-tint); }
+.ck-hero__side { min-width: 0; }
+.ck-hero__label { margin-bottom: 8px !important; color: var(--ck-ink); font-size: 13px; font-weight: 600; }
+.ck-hero .ck-perks { margin: 0; gap: 7px; font-size: 14px; }
+.ck-hero__meta { display: flex; align-items: center; gap: 6px; margin-top: 12px !important; color: var(--fg-2); font-size: 13px; }
+.ck-hero__meta svg { flex: none; color: var(--ck-ink); }
+.ck-hero .ck-donehead { gap: 12px; }
+.ck-hero .ck-see { font-size: 20px; }
 .ck-holder { display: block; font-family: var(--font-display); font-size: 17px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.15; }
 .ck-perks { display: grid; gap: 6px; margin: 12px 0 0; padding: 0; list-style: none; font-size: 13.5px; }
 .ck-perks li { display: flex; align-items: flex-start; gap: 8px; color: var(--fg-1); }
@@ -230,7 +234,7 @@
 .ck-explain b { color: var(--fg-1); }
 .ck-tick--mid { margin: 0 auto 12px; }
 @media (hover: hover) and (pointer: fine) { .ck-plan:not([aria-checked='true']):hover { background: var(--ck-tint-2); } }
-@media (max-width: 899px) { .ck-plan { background: var(--bg-surface); } .ck-explain { background: var(--bg-surface); } .ck-mgrid { grid-template-columns: minmax(0, 1fr); gap: 18px; } .ck-mmain .ck-plans { grid-template-columns: repeat(2, minmax(0, 1fr)); } .ck-passcol .ck-perks { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 12px; margin-top: 10px; font-size: 13px; } }
+@media (max-width: 899px) { .ck-plan { background: var(--bg-surface); } .ck-explain { background: var(--bg-surface); } .ck-hero { grid-template-columns: minmax(0, 1fr); gap: 14px; margin: 0 -4px 20px; padding: 10px 10px 16px; } .ck-hero__side { padding: 0 8px; } .ck-hero .ck-perks { display: flex; flex-wrap: wrap; gap: 6px; font-size: 13px; } .ck-hero .ck-perks li { align-items: center; gap: 4px; padding: 5px 10px 5px 8px; border-radius: 999px; background: var(--bg-surface); line-height: 1.3; } .ck-hero .ck-perks svg { margin: 0; width: 14px; height: 14px; } .ck-hero__label { display: none; } .ck-hero__meta { margin-top: 10px !important; } }
 
 /* ── Sheet ── */
 .ck-sheet { width: min(440px, calc(100vw - 32px)); max-height: 86dvh; margin: auto; padding: 0; overflow: auto; overscroll-behavior: contain; border: 0; border-radius: 28px; outline: none; background: var(--bg-surface); box-shadow: var(--shadow-lg); opacity: 0; transform: scale(0.97); transition: transform var(--dur-base) var(--ease-out), opacity var(--dur-fast) var(--ease-out), overlay var(--dur-base) allow-discrete, display var(--dur-base) allow-discrete; }
