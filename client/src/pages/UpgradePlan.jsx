@@ -8,7 +8,7 @@ import BackButton from "../components/common/BackButton";
 import { PageHeader, Card, Button, buttonClasses, cn, Sheet, ConfirmSheet } from "../components/dashboard/ui";
 import { PageHeading as PageHeadingV2, SubNav } from "../components/dashboard/ui/v2";
 import { SETTINGS_NAV } from "./dashboardNav";
-import { planLabel, normalizePlan, GIFTED_PRO_LABEL } from "../utils/themeUtils";
+import { planLabel, normalizePlan, isFreePlan, GIFTED_PRO_LABEL } from "../utils/themeUtils";
 import { analytics, EVENTS } from "../services/analytics";
 import FoundingNote from "../components/pricing/FoundingNote";
 import useFoundingSpots from "../hooks/useFoundingSpots";
@@ -84,7 +84,11 @@ const UpgradePlan = ({ embedded = false, offer = false } = {}) => {
 
 
   // Alias resolution lives in themeUtils — see the note in Products.jsx.
+  // `user.plan` is the EFFECTIVE plan (an expired Pro reads free); `billing_plan` is the
+  // plan on the row / mandate, for billing facts only. A free effective plan over a paid
+  // billing plan = a lapsed Pro: the offer reads "Renew Pro".
   const currentPlan = normalizePlan(user?.plan);
+  const lapsedPro = isFreePlan(user?.plan) && !!user?.billing_plan && !isFreePlan(user.billing_plan);
   const gift = user?.gift || null; // complimentary Pro from the team (session payload)
   // Current tier rank, used to tell upgrades from downgrades. Falls back to 0
   // when the current plan isn't in the public list (e.g. an archived/admin tier)
@@ -159,7 +163,7 @@ const UpgradePlan = ({ embedded = false, offer = false } = {}) => {
     <div className={embedded ? '' : 'mx-auto max-w-6xl'}>
       {offer ? (
         <UpgradeOffer plan={offerPlan} loading={loading || founding === undefined} founding={founding}
-          cadence={cadence} onCadence={setCadence} src={trigger} busy={false} onUpgrade={startOffer} />
+          cadence={cadence} onCadence={setCadence} src={trigger} busy={false} onUpgrade={startOffer} renew={lapsedPro} />
       ) : (
       <>
       {!embedded && <BackButton />}

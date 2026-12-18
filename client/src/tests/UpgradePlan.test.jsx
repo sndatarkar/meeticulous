@@ -132,4 +132,19 @@ describe('UpgradePlanV2 — the offer a Starter host sees', () => {
     expect(await screen.findByText('Plan & billing', { selector: 'h1' })).toBeTruthy();
     expect(screen.queryByRole('button', { name: /get pro for/i })).toBeNull();
   });
+
+  // Audit F6: an expired Pro is Starter to the app (plan: free) but billing_plan still
+  // says premium. They get the offer, worded as a renewal, never a dead "Your plan" card.
+  test('a lapsed Pro gets the Starter offer with a Renew Pro button', async () => {
+    show({ plan: 'free', billing_plan: 'premium', plan_expires_at: '2020-01-01T00:00:00Z' });
+    fireEvent.click(await screen.findByRole('button', { name: /renew pro for ₹899/i }));
+    expect((await screen.findByTestId('checkout')).textContent).toBe('/dashboard/upgrade/checkout?cadence=annual&src=direct');
+    expect(screen.queryByText('Your plan', { selector: 'div' })).toBeNull();
+  });
+
+  test('a host who was never on Pro still reads Get Pro', async () => {
+    show({ plan: 'free', billing_plan: 'free' });
+    expect(await screen.findByRole('button', { name: /get pro for ₹899/i })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /renew pro/i })).toBeNull();
+  });
 });
