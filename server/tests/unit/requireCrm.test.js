@@ -50,3 +50,16 @@ describe('requireCrm (Studio gate)', () => {
     expect(res.status).toHaveBeenCalledWith(403);
   });
 });
+
+// Audit B review: when attachPlan fell back to FREE without plan data, the CRM
+// controller read limits.crm as absent → uncapped. requireCrm must leave the plan
+// data it fetched on the request so every handler sees the cap.
+test('stores the fetched plan data on the request', async () => {
+  const planService = require('../../services/planService');
+  planService.getPlan.mockResolvedValueOnce({ limits: { crm: 50 } });
+  const req = { vendorPlan: 'free' };
+  const next = jest.fn();
+  await requireCrm(req, mockRes(), next);
+  expect(next).toHaveBeenCalled();
+  expect(req.vendorPlanData).toEqual({ limits: { crm: 50 } });
+});

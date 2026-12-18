@@ -23,6 +23,7 @@ import Seo from '../components/common/Seo';
 import ErrorPage from './ErrorPage';
 import TransientError from '../components/error/TransientError';
 import { isNotFoundError } from '../utils/fetchError';
+import { SOCIAL_ORDER } from '../utils/socialLinks';
 import {
   resolveProfileSeo,
   profileTabSeo,
@@ -978,17 +979,6 @@ const HostProfile = ({ tab = 'services', membershipPage = null } = {}) => {
   const firstName = firstNameOf(host?.name, 'the host');
   const hostAlt = [host?.name, host?.profession].filter(Boolean).join(', ');
 
-  const SOCIAL_ORDER = [
-    'instagram',
-    'youtube',
-    'linkedin',
-    'facebook',
-    'twitter',
-    'whatsapp',
-    'website',
-    'github',
-    'email',
-  ];
   const socialLinks = SOCIAL_ORDER.filter((k) => social[k])
     .map((k) => ({ key: k, href: safeUrl(social[k], k === 'email') }))
     .filter(({ href }) => href !== '#');

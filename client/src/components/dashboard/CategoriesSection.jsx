@@ -6,9 +6,11 @@ import { getCategories, hostGetCategories, hostUpdateCategories } from '../../se
 import { getCategoryRules, groupCategories } from '../../utils/categoryUtils';
 import { SlotPulse } from '../loaders/MeeticulousLoader';
 
-// Plan-gated category management. Free = locked. Creator = swap 1. Pro = up to 3.
-const CategoriesSection = ({ plan, onSaved }) => {
-  const rules = getCategoryRules(plan);
+// Plan-gated category management. The rule comes from the plan's limits.categories
+// value that GET /host/categories returns: 0 = locked, 1 = swap, N = up to N, -1 = any.
+const CategoriesSection = ({ onSaved }) => {
+  const [limit, setLimit] = useState(0);
+  const rules = getCategoryRules(limit);
   const [active, setActive] = useState([]);
   const [primary, setPrimary] = useState(null);
   const [selected, setSelected] = useState([]); // includes primary
@@ -18,9 +20,16 @@ const CategoriesSection = ({ plan, onSaved }) => {
   useEffect(() => {
     Promise.all([getCategories(), hostGetCategories()])
       .then(([a, mine]) => {
+        const m = mine.data || {};
+        const { max } = getCategoryRules(m.limit);
         setActive(a.data || []);
-        setPrimary(mine.data?.primary_category || null);
-        setSelected(mine.data?.categories?.length ? mine.data.categories : (mine.data?.primary_category ? [mine.data.primary_category] : []));
+        setLimit(m.limit);
+        setPrimary(m.primary_category || null);
+        // A host whose plan dropped (e.g. Pro lapsed to Starter) may hold more than
+        // the cap allows: keep the primary first and trim, so Save is valid as-is.
+        const saved = m.categories?.length ? m.categories : (m.primary_category ? [m.primary_category] : []);
+        const ordered = m.primary_category ? [m.primary_category, ...saved.filter((s) => s !== m.primary_category)] : saved;
+        setSelected(max > 0 && ordered.length > max ? ordered.slice(0, max) : saved);
       })
       .catch(() => toast.error('Failed to load categories'))
       .finally(() => setLoading(false));
@@ -92,7 +101,7 @@ const CategoriesSection = ({ plan, onSaved }) => {
         <>
           <p className="text-xs text-neutral-500">
             {rules.max === 1
-              ? 'Tap a category to change your primary.'
+              ? 'Swap your category: tap one to make it your primary.'
               : `Choose up to ${rules.max}. Tap "Make primary" to set the main one.`}
           </p>
           <div className="space-y-4">

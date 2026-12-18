@@ -597,13 +597,17 @@ export default function ServiceForm({ initialData, serviceId }) {
               </div>
             </FeatureGate>
 
-            {/* Cancellation policy (P4) — paid services only; free bookings cancel any time. */}
+            {/* Cancellation policy (P4) — paid services only; free bookings cancel any time.
+                Hidden while pro_cancellation_policy is off: every booking then uses the
+                default tiers, so a preset picked here would not be what guests get. */}
             {!feeOnly && (form.price_on_request || (parseFloat(form.price) || 0) > 0) && (
-              <CancellationPolicyField
-                value={form.cancellation_preset}
-                onChange={(v) => set('cancellation_preset', v)}
-                isFree={normalizePlan(user?.plan) === 'free'}
-              />
+              <FeatureGate flag="pro_cancellation_policy">
+                <CancellationPolicyField
+                  value={form.cancellation_preset}
+                  onChange={(v) => set('cancellation_preset', v)}
+                  isFree={normalizePlan(user?.plan) === 'free'}
+                />
+              </FeatureGate>
             )}
 
             {/* Thumbnail */}
