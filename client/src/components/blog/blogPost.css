@@ -31,6 +31,10 @@
 .bp-toc a{display:block;padding:6px 8px 6px 14px;font-size:13px;line-height:18px;color:var(--fg-2);border-radius:var(--radius-input);transition:color 140ms ease}
 .bp-toc a:hover,.bp-toc a[aria-current]{color:var(--fg-brand)}
 .bp-toc a[aria-current]{font-weight:600}
+.bp-toc__clip{display:block;overflow:hidden;transition:height var(--dur-base) var(--ease-out)}
+.bp-toc__text{display:block}
+/* One line with an ellipsis. Wrapping stays on, so opening only adds lines below; line 1 never reflows. */
+.bp-toc__text.is-cut{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:1;overflow:hidden}
 .bp-toc__mark{position:absolute;left:-.5px;top:7px;width:3px;height:16px;border-radius:999px;background:var(--mt-maroon);transition:transform 300ms var(--ease-out)}
 .bp-prose [id]{scroll-margin-top:88px}
 
@@ -92,5 +96,5 @@ input.bp-slider:focus-visible{border:0;outline:none;border-radius:999px;box-shad
 @media (prefers-reduced-motion:reduce){
   .bp-hero__card,.bp-hero__card.is-peek,.bp-hero__card:hover,.bp-hero__card:hover img{opacity:1;transform:none!important;-webkit-mask-image:none;mask-image:none}
   .bp-inad:active{transform:none}
-  .bp-hero__card,.bp-hero__card img,.bp-sum__body,.bp-toc__mark,.bp-link{transition:none;animation:none}
+  .bp-hero__card,.bp-hero__card img,.bp-sum__body,.bp-toc__mark,.bp-toc__clip,.bp-link{transition:none;animation:none}
 }
