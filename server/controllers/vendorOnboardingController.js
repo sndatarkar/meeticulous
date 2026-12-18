@@ -325,11 +325,17 @@ const advanceToLive = async (vendorId) => {
 
 // Free plan: activate explorer, then advance to /live (NOT complete).
 // onboarding_completed is NOT set here — only markComplete sets it.
+// A host already on an active paid plan (a Pro host re-running onboarding, or
+// one who paid before picking "free") keeps it: this used to overwrite a paying
+// host's Pro with Starter (F12).
 const activateFreePlan = async (vendorId) => {
-  await supabaseAdmin
-    .from("profiles")
-    .update({ plan: planService.FREE_PLAN, plan_activated_at: new Date().toISOString() })
-    .eq("id", vendorId);
+  const current = await getActivePlan(vendorId);
+  if (!current || planService.isFreeSlug(current)) {
+    await supabaseAdmin
+      .from("profiles")
+      .update({ plan: planService.FREE_PLAN, plan_activated_at: new Date().toISOString() })
+      .eq("id", vendorId);
+  }
   return advanceToLive(vendorId);
 };
 
