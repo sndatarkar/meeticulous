@@ -154,9 +154,12 @@ const LINK =
 const COL_LINK = LINK.replace('text-sm ', 'text-sm lg:text-[13.5px] ');
 const BADGE = 'ml-1.5 inline-block rounded-full bg-pink px-2 py-px align-[2px] text-[10px] font-semibold leading-4 text-maroon-dark';
 
-const Socials = () => (
+// The full footer shows these four, centred in the bottom bar (founder 2026-12-18).
+const BAR_SOCIALS = ['LinkedIn', 'Facebook', 'Instagram', 'X'];
+
+const Socials = ({ only }) => (
   <div className="flex flex-wrap gap-2">
-    {SOCIALS.filter((s) => s.href).map((s) => {
+    {(only ? only.map((n) => SOCIALS.find((s) => s.name === n)) : SOCIALS).filter((s) => s?.href).map((s) => {
       const ext = s.href.startsWith('http');
       return (
         <a key={s.name} href={s.href} aria-label={s.name} {...(ext ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
@@ -218,17 +221,11 @@ export default function Footer({ variant = 'full', showSignupCta = true }) {
             </nav>
           </div>
         ) : (
-          <div className="grid sm:grid-cols-3 sm:gap-x-8 sm:gap-y-10 lg:grid-cols-[minmax(0,14rem)_repeat(6,minmax(0,1fr))] lg:gap-7">
-            <div className="pb-5 sm:col-span-3 sm:flex sm:flex-wrap sm:items-start sm:justify-between sm:gap-4 sm:pb-0 lg:col-span-1 lg:block">
-              <div>
-                <button type="button" onClick={scrollTop}>
-                  <img src={`${DS}/01-logo/wordmark/mt-wordmark-inverse.svg`} alt="Meeticulous" width={176} height={28} className="h-7 w-auto" />
-                </button>
-                <p className="mt-3 max-w-[15rem] text-sm text-blush">The calm way to sell your time: booked, paid and reminded.</p>
-              </div>
-              <div className="mt-4 sm:mt-0 lg:mt-5">
-                <Socials />
-              </div>
+          <div className="grid sm:grid-cols-3 sm:gap-x-8 sm:gap-y-10 lg:grid-cols-[minmax(0,11rem)_repeat(6,minmax(0,1fr))] lg:gap-7">
+            <div className="pb-5 sm:col-span-3 sm:pb-0 lg:col-span-1">
+              <button type="button" onClick={scrollTop}>
+                <img src={`${DS}/01-logo/wordmark/mt-wordmark-inverse.svg`} alt="Meeticulous" width={176} height={28} className="h-7 w-auto" />
+              </button>
             </div>
 
             {COLUMNS.map((col) => {
@@ -277,9 +274,18 @@ export default function Footer({ variant = 'full', showSignupCta = true }) {
             Meeticulous
           </p>
         ) : (
-          /* Full footer: the © line under the columns. */
-          <div className="mt-8 flex flex-col gap-1.5 border-t border-white/10 pt-4 text-xs text-white/70 sm:mt-10 sm:flex-row sm:items-center sm:justify-between sm:gap-2">
-            <BottomLine year={year} />
+          /* Full footer bar: © in the left corner, socials in the middle, the
+             operator credit in the right corner. Back to top on phone/tablet only. */
+          <div className="mt-8 flex flex-col gap-3 border-t border-white/10 pt-4 text-xs text-white/70 sm:mt-10 lg:grid lg:grid-cols-[1fr_auto_1fr] lg:items-center lg:gap-6">
+            <div className="lg:order-2">
+              <Socials only={BAR_SOCIALS} />
+            </div>
+            <span className="lg:order-1">© {year} Meeticulous. All rights reserved.</span>
+            {/* Visible site-wide: part of the Google OAuth verification checklist. */}
+            <span className="lg:order-3 lg:text-right">
+              <OperatorCredit />
+            </span>
+            <BackToTop className="lg:hidden" />
           </div>
         )}
 
@@ -302,20 +308,27 @@ export default function Footer({ variant = 'full', showSignupCta = true }) {
   );
 }
 
-// © · operator credit (visible site-wide: part of the Google OAuth verification
-// checklist, the homepage must identify the operator) · back to top.
+// Minimal footer's bottom row: © · operator credit (visible site-wide: part of
+// the Google OAuth verification checklist, the homepage must identify the
+// operator) · back to top.
 function BottomLine({ year }) {
   return (
     <>
       <span>© {year} Meeticulous. All rights reserved.</span>
       <OperatorCredit />
-      <button
-        type="button"
-        onClick={scrollTop}
-        className="inline-flex w-fit items-center gap-1.5 text-white/70 transition-colors hover:text-white"
-      >
-        Back to top <ArrowUp size={14} />
-      </button>
+      <BackToTop />
     </>
+  );
+}
+
+function BackToTop({ className = '' }) {
+  return (
+    <button
+      type="button"
+      onClick={scrollTop}
+      className={`inline-flex w-fit items-center gap-1.5 text-white/70 transition-colors hover:text-white ${className}`}
+    >
+      Back to top <ArrowUp size={14} />
+    </button>
   );
 }
