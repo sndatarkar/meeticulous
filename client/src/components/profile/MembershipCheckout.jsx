@@ -1,55 +1,102 @@
 // /:username/membership/:tierSlug/checkout?billing=monthly|yearly
-// Same shape as the booking checkout (ServiceBooking): a summary on one side, one
-// step at a time on the other — verify your WhatsApp number (guests only), pay via
-// Razorpay (UPI AutoPay / cards), done. The server prices everything; this page
-// only shows the tier's own monthly or yearly figure and never sends an amount.
+// On the one checkout frame (CheckoutFrame), like service booking: the step on the
+// left, the summary with the main button on the right; on a phone, one job per screen
+// with the button pinned at the bottom and the total in the top bar.
+//
+//   Guest:      your details → the code → Razorpay opens by itself (paid) or the
+//               membership starts (free) → the crew → you're in.
+//   Signed in:  one confirm step → Razorpay / join → the crew → you're in.
+//
+// The server prices everything; this page sends a tier and a billing cycle, never an
+// amount. The upgrade figure shown is a preview: startMembershipJoin compares it with
+// the server's quote and stops for a look when they differ.
 import { useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { ArrowLeft, Check, ShieldCheck } from 'lucide-react';
+import { Check, CreditCard, FileText, Lock } from 'lucide-react';
 import { sendOtp, updateMe } from '../../services/api';
 import { useAuth } from '../../context/AuthContext';
 import { toastError } from '../../utils/toastError';
 import { startMembershipJoin } from '../../utils/membershipCheckout';
-import { billingView, formatInr, nextRenewal, normBilling } from '../../utils/membershipPricing';
-import { BillingToggle } from './MembershipUi';
-import Odometer from '../membership/Odometer';
-import MemberPass from '../membership/MemberPass';
+import { billingView, nextRenewal, normBilling, previewUpgrade } from '../../utils/membershipPricing';
+import { DEFAULT_THEME_COLOR, isValidHex, applyProfileTheme } from '../../utils/themeUtils';
+import CheckoutFrame, { CheckoutButton, CheckoutField, useCheckoutWide } from '../checkout/CheckoutFrame';
+import CheckoutCrew from '../checkout/CheckoutCrew';
+import SwipeToPay from '../checkout/SwipeToPay';
 import OtpSlots from '../common/OtpSlots';
+import MemberPass from '../membership/MemberPass';
 import { passView } from '../../utils/memberPass';
 
+const EMAIL_OK = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 const isPhone = (v) => String(v || '').replace(/\D/g, '').length >= 10;
-const fmtDate = (d) => d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+const rupees = (n) => {
+  const v = Number(n || 0);
+  const paise = !Number.isInteger(v); // ₹1,199.60, never ₹1,199.6
+  return `₹${v.toLocaleString('en-IN', { minimumFractionDigits: paise ? 2 : 0, maximumFractionDigits: 2 })}`;
+};
+const fmtDate = (d) => new Date(d).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+const firstName = (n) => String(n || '').trim().split(/\s+/)[0];
+
+const crewJobs = (paid, hostFirst) => [
+  ...(paid ? [{ agent: 'rupy', doing: 'Rupy is checking your payment', done: 'Payment received' }] : []),
+  { agent: 'pal', doing: 'Pal is making your pass', done: 'Your pass is ready' },
+  { agent: 'ankur', doing: `Ankur is telling ${hostFirst} you joined`, done: `${hostFirst} knows you're in` },
+  { agent: 'tara', doing: 'Tara is opening member posts', done: 'Member posts are open' },
+];
 
 export default function MembershipCheckout({ host, data, tier, tierSlug, onReload }) {
-  const { user, loginWithOtp, setMode } = useAuth();
+  const { user, loginWithOtp, setMode, logout } = useAuth();
+  const wide = useCheckoutWide();
   const [params, setParams] = useSearchParams();
   const [billing, setBillingState] = useState(normBilling(params.get('billing')));
   const [me, setMe] = useState(user || null);
-  const [step, setStep] = useState(user ? 'pay' : 'phone'); // phone | code | pay | done
+  const [step, setStep] = useState(user ? 'confirm' : 'details'); // details | code | confirm | payment | crew | done
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
-  // Field errors show under their field, not as toasts.
   const [errs, setErrs] = useState({});
   const [otp, setOtp] = useState('');
+  const [otpVia, setOtpVia] = useState('whatsapp');
   const [busy, setBusy] = useState(false);
+  const [payState, setPayState] = useState(null); // opening | closed | review
+  const [reviewDue, setReviewDue] = useState(null);
+  const [task, setTask] = useState(null);
   const verifying = useRef(false);
 
-  const { program, tiers = [], viewer_membership: mine } = data;
+  const { program, tiers = [], viewer_membership: liveMine } = data;
+  // Once paid, the reload makes this tier "held": keep the membership as it was when
+  // checkout began, so the page doesn't swap the success screen for "already on it".
+  const settled = step === 'crew' || step === 'done';
+  const frozen = useRef(liveMine);
+  if (!settled) frozen.current = liveMine;
+  const mine = frozen.current;
+
   const view = billingView(tier, billing);
   const base = `/${host.username}/membership`;
   const passHref = `${base}/${tierSlug}`;
-  // Once this checkout has paid, the reload makes the tier 'held' — keep the done panel.
-  const held = mine?.tier_id === tier.id && step !== 'done';
+  const hostFirst = firstName(host.name) || 'Your host';
+  const held = !settled && mine?.tier_id === tier.id;
   const heldTier = mine ? tiers.find((t) => t.id === mine.tier_id) : null;
   const heldPrice = heldTier && heldTier.type !== 'free' ? Number(heldTier.price_inr) || 0 : 0;
   const price = view.free ? 0 : Number(tier.price_inr) || 0;
   const isUpgrade = !!mine && !held && heldPrice > 0 && price > heldPrice;
-  const isDowngrade = !!mine && !held && price <= heldPrice && heldPrice > 0;
+  const isDowngrade = !!mine && !held && heldPrice > 0 && price <= heldPrice;
+  const quote = isUpgrade
+    ? previewUpgrade({ currentPriceInr: heldPrice, newPriceInr: price, periodEndIso: mine.current_period_end })
+    : null;
+  const due = view.free ? 0 : quote ? (reviewDue ?? quote.dueNowInr) : view.amount;
+  const totalText = view.free ? 'Free' : rupees(due);
+  const renewsOn = isUpgrade && mine?.current_period_end ? fmtDate(mine.current_period_end) : fmtDate(nextRenewal(view.billing));
+  // Billing can be switched only on a fresh join: an upgrade keeps the cycle already paid.
+  const canSwitch = !view.free && view.hasYearly && !isUpgrade && (step === 'details' || step === 'confirm');
 
-  // A signed-in viewer arriving (or signing in elsewhere) skips the code step.
+  // Host colour for the frame, as the booking page does.
   useEffect(() => {
-    if (user && (step === 'phone' || step === 'code')) { setMe(user); setStep('pay'); }
+    applyProfileTheme(document.documentElement, isValidHex(host.theme_color) ? host.theme_color : DEFAULT_THEME_COLOR);
+  }, [host.theme_color]);
+
+  // Signing in elsewhere mid-checkout skips the details and code steps.
+  useEffect(() => {
+    if (user && !verifying.current && (step === 'details' || step === 'code')) { setMe(user); setStep('confirm'); }
   }, [user, step]);
 
   const setBilling = (b) => {
@@ -59,18 +106,18 @@ export default function MembershipCheckout({ host, data, tier, tierSlug, onReloa
     setParams(next, { replace: true });
   };
 
-  const sendCode = async (e) => {
-    e?.preventDefault();
+  const sendCode = async () => {
     if (busy) return;
     const next = {};
     if (!name.trim()) next.name = 'Enter your name';
-    if (email && !/^\S+@\S+\.\S+$/.test(email)) next.email = 'Check your email';
-    if (!isPhone(phone)) next.phone = 'Enter your WhatsApp number';
+    if (email.trim() && !EMAIL_OK.test(email.trim())) next.email = 'Check your email';
+    if (!isPhone(phone)) next.phone = 'Enter your mobile number';
     setErrs(next);
     if (Object.keys(next).length) return;
     setBusy(true);
     try {
-      await sendOtp({ phone, purpose: 'login' });
+      const { data: sent } = await sendOtp({ phone, purpose: 'login' });
+      setOtpVia(sent?.channels?.whatsapp === false ? 'sms' : 'whatsapp');
       setOtp('');
       setStep('code');
     } catch (err) {
@@ -80,7 +127,43 @@ export default function MembershipCheckout({ host, data, tier, tierSlug, onReloa
     }
   };
 
-  // Verify the moment all six digits land, like /login. A wrong code clears the box.
+  const finish = () => {
+    setTask(Promise.resolve(onReload?.()).catch(() => {}));
+    setStep('crew');
+    setBusy(false);
+  };
+
+  // Free: join at once. Paid: Razorpay opens over the current screen; closing it lands
+  // on "Payment not finished". The webhook is the source of truth for the membership.
+  const pay = async (who = me) => {
+    setBusy(true);
+    if (!view.free) { setPayState('opening'); setStep('payment'); }
+    try {
+      const r = await startMembershipJoin({
+        tier,
+        billing: view.billing,
+        programName: program?.name,
+        user: who,
+        expectDueInr: quote ? due : undefined,
+        onPaid: async () => finish(),
+        onUnverified: async (err) => {
+          toastError(err, "Payment taken, but the upgrade did not apply. We're on it.");
+          setBusy(false);
+          setPayState('closed');
+          await onReload?.();
+        },
+        onDismiss: () => { setBusy(false); setPayState('closed'); },
+      });
+      if (r.joined) finish();
+      if (r.review) { setReviewDue(r.dueNowInr); setPayState('review'); setBusy(false); }
+    } catch (e) {
+      toastError(e, 'Could not start your membership');
+      setBusy(false);
+      setPayState(view.free ? null : 'closed');
+    }
+  };
+
+  // Verify the moment all six digits land. A wrong code clears the slots.
   useEffect(() => {
     if (step !== 'code' || otp.length !== 6 || verifying.current) return;
     verifying.current = true;
@@ -88,191 +171,281 @@ export default function MembershipCheckout({ host, data, tier, tierSlug, onReloa
     loginWithOtp(phone, otp)
       .then(async (who) => {
         setMode?.('traveling');
-        // A new guest has no name yet: save the one typed here (best effort).
         if (name.trim() && !who?.name) { try { await updateMe({ name: name.trim() }); } catch { /* keep going */ } }
         // Name + email prefill Razorpay; the email is not saved to the account here.
-        setMe({ ...who, name: who?.name || name.trim(), email: email.trim() || who?.email });
-        setStep('pay');
+        const u = { ...who, name: who?.name || name.trim(), email: email.trim() || who?.email };
+        setMe(u);
+        // They asked to join: no second tap. Razorpay opens (or the free join runs) now.
+        await pay(u);
       })
-      .catch((err) => { toastError(err, 'That code did not work'); setOtp(''); })
-      .finally(() => { verifying.current = false; setBusy(false); });
+      .catch((err) => { toastError(err, 'That code did not work'); setOtp(''); setBusy(false); })
+      .finally(() => { verifying.current = false; });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [otp, step]);
 
-  const pay = async () => {
-    setBusy(true);
-    try {
-      const r = await startMembershipJoin({
-        tier,
-        billing: view.billing,
-        programName: program?.name,
-        user: me,
-        onPaid: async () => { setStep('done'); setBusy(false); await onReload?.(); },
-        onUnverified: async (err) => {
-          toastError(err, "Payment taken, but the upgrade did not apply. We're on it.");
-          setBusy(false);
-          await onReload?.();
-        },
-        onDismiss: () => setBusy(false),
-      });
-      if (r.joined) { setStep('done'); setBusy(false); await onReload?.(); }
-    } catch (e) {
-      toastError(e, 'Could not start your membership');
-      setBusy(false);
-    }
-  };
+  // ── Summary: beside the step on desktop, in the price sheet on a phone ──
+  const cover = tier.cover_url || program?.cover_url;
+  const cycle = view.billing === 'yearly' ? 'Yearly' : 'Monthly';
+  const summary = (
+    <>
+      <div className="ck-what">
+        <div className="ck-what__head">
+          {wide && (
+            <div className="ck-thumb">
+              {cover ? <img src={cover} alt="" /> : <img className="ck-thumb__mark" src="/brand/ds/04-illustrations/mt-camcal-maroon.svg" alt="" />}
+            </div>
+          )}
+          <div>
+            {wide ? <h1>{tier.name}</h1> : <p>{tier.name}</p>}
+            <p>{program?.name}{view.free ? ' · Free' : ` · ${cycle}`}</p>
+          </div>
+        </div>
+      </div>
+      <div className="ck-lines">
+        <div>
+          <span>{tier.name}{view.free ? '' : `, ${cycle.toLowerCase()}`}</span>
+          <span>{view.free ? 'Free' : rupees(view.amount)}</span>
+        </div>
+        {quote && quote.creditInr > 0 && (
+          <div className="ck-good">
+            <span>Credit: {quote.remainingDays} days left on {heldTier?.name}</span>
+            <span>−{rupees(Math.max(0, view.amount - due))}</span>
+          </div>
+        )}
+      </div>
+      <div className="ck-sumtotal">
+        <span>{settled ? (view.free ? 'Joined' : 'Paid') : 'Due today'}{!view.free && <small>Inclusive of all taxes</small>}</span>
+        <b>{totalText}</b>
+      </div>
+      {!view.free && (
+        <p className="ck-renew">
+          Then {view.label} every {view.billing === 'yearly' ? 'year' : 'month'} from {renewsOn}.
+          {view.billing === 'yearly' && view.savingsInr > 0 && !isUpgrade ? ` Saves ${rupees(view.savingsInr)} on monthly.` : ''}
+        </p>
+      )}
+    </>
+  );
 
-  const renewsOn = fmtDate(nextRenewal(view.billing));
+  // The member pass, filling in as they go: their name on it while they type, Active
+  // once they're in. Pass colourways belong on pass surfaces only (BRAND_RULES), so
+  // the pass carries them and the frame around it stays in the host's colour.
+  const holder = (me || user)?.name || name.trim();
+  const pass = (
+    <div className="ck-passcol">
+      <MemberPass
+        showPrice={false}
+        view={passView({
+          tier, program,
+          host: { name: host.name, username: host.username, avatar_url: host.profile_image || null },
+          membership: settled ? { status: 'active', started_at: new Date().toISOString(), billing_cadence: view.billing === 'yearly' ? 'annual' : 'monthly' } : null,
+          billing: view.billing,
+        })}
+        foot={(
+          <div className="mpass-foot">
+            <span className="mpass-meta">
+              <span className="ck-holder">{holder || 'Your name here'}</span>
+              <span className="mpass-exp">{settled ? (view.free ? 'Member · free forever' : `Member · renews ${renewsOn}`) : view.free ? 'Free forever' : `${view.label} ${view.billing === 'yearly' ? 'a year' : 'a month'} · cancel anytime`}</span>
+            </span>
+          </div>
+        )}
+      />
+      {tier.perks?.length > 0 && (
+        <ul className="ck-perks">
+          {tier.perks.map((p) => <li key={p}><Check size={16} strokeWidth={2.4} aria-hidden="true" />{p}</li>)}
+        </ul>
+      )}
+    </div>
+  );
+
+  const plans = canSwitch && (
+    <div className="ck-plans" role="radiogroup" aria-label="Billing">
+      {['monthly', 'yearly'].map((b) => {
+        const v = billingView(tier, b);
+        return (
+          <button key={b} type="button" role="radio" aria-checked={view.billing === b} className="ck-plan" onClick={() => setBilling(b)}>
+            <span className="ck-plan__dot" aria-hidden="true" />
+            <span className="ck-plan__name">{b === 'yearly' ? 'Yearly' : 'Monthly'}{b === 'yearly' && v.savingsPct > 0 && <em>Save {v.savingsPct}%</em>}</span>
+            <span className="ck-plan__price"><b>{v.label}</b>{b === 'yearly' ? ' / year' : ' / month'}</span>
+          </button>
+        );
+      })}
+    </div>
+  );
+
+  // ── What each step shows, and its one main button ──
+  let screen, action = null, note = null, dockAction;
+  const swipe = (label, onConfirm) => (!wide ? <SwipeToPay label={label} onConfirm={onConfirm} busy={busy} /> : null);
+  const secure = !view.free && <p className="ck-next"><Lock size={13} strokeWidth={2.2} aria-hidden="true" /> Secure payment via <b>Razorpay</b></p>;
+  const cancelNote = !view.free
+    ? <p className="ck-note">Renews by UPI AutoPay or card. Cancel any time; access stays until the paid period ends.</p>
+    : <p className="ck-note">Nothing to pay. Leave any time.</p>;
+  const FLOW = user || me ? ['confirm'] : ['details', 'code'];
+  const stepNo = FLOW.indexOf(step) + 1;
+  const count = FLOW.length > 1 && stepNo > 0 && <p className="ck-count">Step {stepNo} of {FLOW.length}</p>;
+  const payWord = isUpgrade ? `Pay ${totalText}` : view.free ? 'Join free' : `Pay ${totalText}`;
+
+  if (held) {
+    screen = (
+      <div className="ck-mid">
+        <span className="ck-tick ck-tick--mid" aria-hidden="true"><Check size={22} strokeWidth={3} /></span>
+        <h2>You&rsquo;re already on {tier.name}</h2>
+        <p className="ck-sub">Everything for {tier.name} members is open to you.</p>
+      </div>
+    );
+    action = <Link className="ck-go" to={passHref}>Open your pass</Link>;
+  } else if (isDowngrade) {
+    screen = (
+      <div className="ck-mid">
+        <h2>Move to {tier.name}</h2>
+        <p className="ck-sub">Cancel {heldTier?.name} first. It stays active until the period you have paid for ends; then you can join {tier.name}.</p>
+      </div>
+    );
+    action = <Link className="ck-go" to="/user/memberships">Your memberships</Link>;
+  } else if (step === 'details') {
+    screen = (
+      <>
+        {count}
+        <h2>Your details</h2>
+        <p className="ck-sub">Your membership lives on this number. You&rsquo;ll sign in with it.</p>
+        {plans && <div className="ck-gap">{plans}</div>}
+        <form className="ck-form" noValidate onSubmit={(e) => { e.preventDefault(); sendCode(); }}>
+          <CheckoutField id="mb-name" label="Your name" error={errs.name} ok={!!name.trim()} wideRow>
+            <input id="mb-name" autoComplete="name" placeholder="e.g. Riya Sharma" value={name}
+              onChange={(e) => { setName(e.target.value); setErrs((x) => ({ ...x, name: null })); }} />
+          </CheckoutField>
+          <CheckoutField id="mb-email" label="Email" error={errs.email} ok={EMAIL_OK.test(email.trim())}>
+            <input id="mb-email" type="email" inputMode="email" autoComplete="email" placeholder="you@example.com" value={email}
+              onChange={(e) => { setEmail(e.target.value); setErrs((x) => ({ ...x, email: null })); }} />
+          </CheckoutField>
+          <CheckoutField id="mb-phone" label="Mobile number" error={errs.phone} ok={isPhone(phone)}>
+            <span className="ck-affix">+91</span>
+            <input id="mb-phone" type="tel" inputMode="tel" autoComplete="tel-national" placeholder="98765 43210" value={phone}
+              onChange={(e) => { setPhone(e.target.value); setErrs((x) => ({ ...x, phone: null })); }} />
+          </CheckoutField>
+          <button type="submit" hidden aria-hidden="true" tabIndex={-1} />
+        </form>
+      </>
+    );
+    action = <CheckoutButton busy={busy} onClick={sendCode}>{busy ? 'Please wait…' : 'Send my code'}</CheckoutButton>;
+    note = <><p className="ck-next">Next: a <b>6-digit code</b> on WhatsApp{view.free ? ', then you\u2019re in' : ', then payment'}</p>{wide && cancelNote}</>;
+  } else if (step === 'code') {
+    screen = (
+      <div className="ck-mid">
+        {count}
+        <h2>Enter the code</h2>
+        <p className="ck-sub">Sent {otpVia === 'whatsapp' ? 'on WhatsApp ' : ''}to <b>+91 {phone.replace(/\D/g, '').slice(-10)}</b></p>
+        <OtpSlots className="ck-otp" value={otp} autoFocus aria-label="6-digit code" disabled={busy}
+          onChange={(e) => setOtp(e.target.value.replace(/\D/g, '').slice(0, 6))} />
+        <p className="ck-sub">Paste the whole code or type it in. It checks itself.</p>
+        <button type="button" className="ck-link" disabled={busy} onClick={sendCode}>Send it again</button>
+        <button type="button" className="ck-link" disabled={busy} onClick={() => setStep('details')}>Change number</button>
+      </div>
+    );
+    action = (
+      <CheckoutButton busy={busy} disabled={otp.length !== 6} onClick={() => setOtp((o) => o)}>
+        {busy ? 'Checking…' : view.free ? 'Verify and join' : `Verify and pay ${totalText}`}
+      </CheckoutButton>
+    );
+    note = <>{secure || <p className="ck-next">Next: <b>you&rsquo;re in</b></p>}{wide && cancelNote}</>;
+  } else if (step === 'confirm') {
+    const who = me || user;
+    screen = (
+      <>
+        <h2>{isUpgrade ? `Move up to ${tier.name}` : view.free ? `Join ${program?.name || tier.name}` : 'Confirm your membership'}</h2>
+        <p className="ck-sub">
+          Signed in as <b>{who?.name || who?.phone || who?.email}</b>.{' '}
+          <button type="button" className="ck-inline" onClick={() => logout?.()}>Not you?</button>
+        </p>
+        {plans && <div className="ck-gap">{plans}</div>}
+        {!plans && !view.free && (
+          <div className="ck-gap ck-plans">
+            <div className="ck-plan" aria-checked="true" role="radio">
+              <span className="ck-plan__dot" aria-hidden="true" />
+              <span className="ck-plan__name">{isUpgrade ? `${tier.name}, ${cycle.toLowerCase()}` : cycle}</span>
+              <span className="ck-plan__price"><b>{view.label}</b>{view.billing === 'yearly' ? ' / year' : ' / month'}</span>
+            </div>
+          </div>
+        )}
+        {isUpgrade && (
+          <p className="ck-explain">
+            Your {heldTier?.name} pass moves to {tier.name} today. You pay <b>{totalText}</b> now: {tier.name}&rsquo;s price less
+            what is left of {heldTier?.name} ({quote.remainingDays} days). From {renewsOn} it&rsquo;s {view.label} a month.
+          </p>
+        )}
+      </>
+    );
+    action = <CheckoutButton busy={busy} onClick={() => pay()}>{busy ? 'Opening…' : payWord}</CheckoutButton>;
+    if (!view.free) dockAction = swipe(payWord, () => pay());
+    note = <>{secure}{cancelNote}</>;
+  } else if (step === 'payment') {
+    screen = (
+      <div className="ck-mid" aria-live="polite">
+        <img className="ck-mascot" src="/about/mascot-rupy.png" alt="" width="96" height="96" />
+        <h2>{{ opening: 'Opening payment', review: 'Check the new total' }[payState] || 'Payment not finished'}</h2>
+        <p className="ck-sub">
+          {{
+            opening: 'Razorpay will open in a moment.',
+            review: <>Today&rsquo;s amount is now <b>{totalText}</b>. Nothing has been charged.</>,
+          }[payState] || <>Your membership starts once you pay. Nothing has been charged.</>}
+        </p>
+      </div>
+    );
+    action = <CheckoutButton busy={busy} onClick={() => pay()}>{busy ? 'Opening payment…' : `Pay ${totalText}`}</CheckoutButton>;
+    dockAction = swipe(`Pay ${totalText}`, () => pay());
+    note = <>{secure}{cancelNote}</>;
+  } else if (step === 'crew') {
+    screen = (
+      <CheckoutCrew title="Setting up your membership" jobs={crewJobs(!view.free, hostFirst)} task={task}
+        doneText="All done. Opening your pass…" onDone={() => setStep('done')} />
+    );
+  } else {
+    const who = me || user;
+    screen = (
+      <>
+        <div className="ck-donehead">
+          <span className="ck-tick" aria-hidden="true"><Check size={22} strokeWidth={3} /></span>
+          <h2 className="ck-done">You&rsquo;re in.</h2>
+        </div>
+        <p className="ck-see">Welcome to {program?.name || `${hostFirst}'s circle`}{who?.name ? `, ${firstName(who.name)}` : ''}.</p>
+        <div className="ck-boxes">
+          <div className="ck-box">
+            <FileText size={20} strokeWidth={2} aria-hidden="true" />
+            <b>Member posts</b>
+            <span>Everything for {tier.name} members is open now.</span>
+            <Link className="ck-link ck-link--plain" to={base}>Read them</Link>
+          </div>
+          <div className="ck-box">
+            <CreditCard size={20} strokeWidth={2} aria-hidden="true" />
+            <b>{view.free ? 'Your memberships' : 'Billing'}</b>
+            <span>{view.free ? 'Move up or leave any time.' : 'Change plan or cancel any time.'}</span>
+            <Link className="ck-link ck-link--plain" to="/user/memberships">Manage</Link>
+          </div>
+        </div>
+        <ul className="ck-after">
+          <li><b>Now:</b> your pass is live and member posts are unlocked.</li>
+          {!view.free && <li><b>Before each charge:</b> a heads-up from your bank or UPI app.</li>}
+          <li><b>Any time:</b> {view.free ? 'leave' : 'cancel'} in one tap; access stays {view.free ? 'until you go' : 'until the paid period ends'}.</li>
+        </ul>
+      </>
+    );
+    action = <Link className="ck-go" to={`${passHref}?welcome=1`}>Open your pass</Link>;
+  }
+
+  const back = step === 'crew' ? null
+    : step === 'done' ? { to: base, label: 'Close', close: true }
+    : step === 'code' ? { onClick: () => { if (!busy) setStep('details'); } }
+    : step === 'payment' && payState !== 'opening' ? { onClick: () => { setPayState(null); setStep('confirm'); } }
+    : { to: passHref };
+  const progress = settled ? (step === 'done' ? 1 : 0.85) : step === 'payment' ? 0.7 : (stepNo || 1) / (FLOW.length + 1);
+
+  const withPass = !held && !isDowngrade && ['details', 'confirm', 'done', ...(wide ? ['code'] : [])].includes(step);
+  if (withPass) screen = <div className="ck-mgrid">{pass}<div className="ck-mmain">{screen}</div></div>;
 
   return (
-    <div className="mp-enter">
-      <div className="mp-checkout">
-        {/* ── Summary ── */}
-        <section className="mp-panel flex flex-col gap-5" aria-label="Order summary">
-          <MemberPass
-            back={(
-              <Link to={passHref} className="mpass-back" aria-label={`Back to ${tier.name}`}>
-                <ArrowLeft size={14} aria-hidden="true" /> Back
-              </Link>
-            )}
-            showPrice={false}
-            hostHref={base}
-            topRight={step !== 'done' && !held && view.hasYearly
-              ? <BillingToggle view={view} onChange={setBilling} small label="Billing cycle" />
-              : null}
-            foot={(
-              <div className="mpass-foot mpass-foot--price">
-                <strong><Odometer value={view.free ? 'Free' : view.label} /></strong>
-                {!view.free && <span>{view.unit}</span>}
-              </div>
-            )}
-            view={passView({
-              tier, program, host: { name: host.name, username: host.username, avatar_url: host.profile_image || null },
-              // Just paid: show the pass as active; numbers arrive with the next reload.
-              membership: step === 'done' ? { status: 'active', billing_cadence: view.billing === 'yearly' ? 'annual' : 'monthly' } : null,
-              billing: view.billing,
-            })}
-          />
-          <dl className="mp-rows">
-            <div><dt>Plan</dt><dd>{tier.name}</dd></div>
-            <div><dt>Billing</dt><dd>{view.free ? 'Free' : view.billing === 'yearly' ? 'Yearly' : 'Monthly'}</dd></div>
-            {!view.free && !isUpgrade && <div><dt>Next renewal</dt><dd>{renewsOn}</dd></div>}
-            <div className="mp-total">
-              <dt>Due today</dt>
-              <dd>
-                {/* Yearly: twelve monthly payments, struck through, then the yearly price. */}
-                {!view.free && !isUpgrade && view.billing === 'yearly' && view.savingsInr > 0 && (
-                  <s className="mp-was">{formatInr(view.amount + view.savingsInr)}</s>
-                )}
-                {view.free ? 'Free' : isUpgrade ? 'The difference' : view.label}
-              </dd>
-            </div>
-          </dl>
-          {!view.free && (
-            <p className="mp-note">
-              {isUpgrade
-                ? 'You pay the difference for the days left on your current tier; Razorpay shows the exact amount before you pay. The new plan renews when your current period ends.'
-                : `Renews ${view.billing === 'yearly' ? 'every year' : 'every month'} at ${view.label} by UPI AutoPay or card. Cancel in one tap from Your memberships; access stays until the paid period ends.`}
-            </p>
-          )}
-        </section>
-
-        {/* ── Steps ── */}
-        <section className="mp-panel" aria-label="Checkout">
-
-          {held ? (
-            <div className="mp-done">
-              <h2 className="mp-h2" style={{ marginBottom: 0 }}>You're already on {tier.name}</h2>
-              <Link to={passHref} className="mp-btn">Open your pass</Link>
-            </div>
-          ) : isDowngrade ? (
-            <div className="flex flex-col gap-4">
-              <h2 className="mp-h2" style={{ marginBottom: 0 }}>Move to {tier.name}</h2>
-              <p className="mp-note">
-                Cancel your current tier ({heldTier?.name}) first. It stays active until the period you have paid for ends; then you can join {tier.name}.
-              </p>
-              <Link to="/user/memberships" className="mp-btn mp-btn--outline">Your memberships</Link>
-            </div>
-          ) : step === 'phone' ? (
-            <form onSubmit={sendCode} className="flex flex-col gap-4">
-              <h2 className="mp-h2" style={{ marginBottom: 0 }}>Your details</h2>
-              <label className="mt-field">
-                <span className="mt-label">Name</span>
-                <span className="mt-input">
-                  <input type="text" autoComplete="name" value={name} onChange={(e) => { setName(e.target.value); setErrs((x) => ({ ...x, name: null })); }} placeholder="e.g. Riya Sharma" aria-invalid={!!errs.name} aria-label="Name" />
-                </span>
-              </label>
-              {errs.name && <p className="mp-field-err" role="alert">{errs.name}</p>}
-              <label className="mt-field">
-                <span className="mt-label">Email</span>
-                <span className="mt-input">
-                  <input type="email" autoComplete="email" value={email} onChange={(e) => { setEmail(e.target.value); setErrs((x) => ({ ...x, email: null })); }} placeholder="you@example.com" aria-invalid={!!errs.email} aria-label="Email" />
-                </span>
-              </label>
-              {errs.email && <p className="mp-field-err" role="alert">{errs.email}</p>}
-              <label className="mt-field">
-                <span className="mt-label">WhatsApp number</span>
-                <span className="mt-input">
-                  <span className="mt-affix">+91</span>
-                  <input
-                    type="tel" inputMode="tel" autoComplete="tel-national"
-                    value={phone} onChange={(e) => { setPhone(e.target.value); setErrs((x) => ({ ...x, phone: null })); }}
-                    placeholder="98xxx xxxxx" aria-invalid={!!errs.phone} aria-label="WhatsApp number"
-                  />
-                </span>
-              </label>
-              {errs.phone && <p className="mp-field-err" role="alert">{errs.phone}</p>}
-              <button type="submit" disabled={busy} className="mp-btn mp-btn--block mp-btn--l">
-                {busy ? 'Sending…' : 'Send me a code'}
-              </button>
-            </form>
-          ) : step === 'code' ? (
-            <div className="flex flex-col gap-4">
-              <div>
-                <h2 className="mp-h2" style={{ marginBottom: 4 }}>Check WhatsApp</h2>
-                <p className="mp-note">We sent a 6-digit code on WhatsApp to <b>+91 {phone.replace(/\D/g, '').slice(-10)}</b>.</p>
-              </div>
-              <OtpSlots
-                value={otp}
-                onChange={(e) => setOtp(e.target.value.replace(/\D/g, '').slice(0, 6))}
-                aria-label="6-digit code"
-                className="mp-otp-slots"
-                autoFocus
-              />
-              {busy && <p className="mp-note">Checking…</p>}
-              <div className="flex justify-between">
-                <button type="button" className="mp-linkbtn" onClick={() => setStep('phone')}>Change number</button>
-                <button type="button" className="mp-linkbtn" disabled={busy} onClick={sendCode}>Resend code</button>
-              </div>
-            </div>
-          ) : step === 'pay' ? (
-            <div className="flex flex-col gap-4">
-              <div>
-                <h2 className="mp-h2" style={{ marginBottom: 4 }}>{view.free ? 'One tap to join' : 'One last step'}</h2>
-                {me && <p className="mp-note">Signed in as {me.name || me.phone || me.email}</p>}
-              </div>
-              <button type="button" disabled={busy} onClick={pay} className="mp-btn mp-btn--block mp-btn--l">
-                {busy ? 'Opening…' : view.free ? 'Join free' : 'Subscribe'}
-              </button>
-              {!view.free && (
-                <p className="mp-trust flex items-center justify-center gap-2">
-                  <ShieldCheck size={14} aria-hidden="true" />
-                  Secured by Razorpay · UPI AutoPay, GPay, PhonePe and cards
-                </p>
-              )}
-            </div>
-          ) : (
-            <div className="mp-done" role="status">
-              <span className="mp-done-mark"><Check size={30} strokeWidth={2.4} aria-hidden="true" /></span>
-              <h2 className="mp-h2" style={{ marginBottom: 0 }}>You're in</h2>
-              <p className="mp-note">
-                Your {tier.name} pass is active{view.free ? '' : `. Next charge ${renewsOn}`}. Everything for members is open now.
-              </p>
-              <Link to={`${passHref}?welcome=1`} className="mp-btn mp-btn--l">Open your pass</Link>
-            </div>
-          )}
-        </section>
-      </div>
-    </div>
+    <CheckoutFrame byline="Membership by" host={host} back={back} progress={progress} total={totalText}
+      stepKey={`${step}-${payState || ''}`} summary={summary} sheetTitle="Your membership"
+      action={action} dockAction={dockAction} note={note} sheetNote={cancelNote}>
+      {screen}
+    </CheckoutFrame>
   );
 }
