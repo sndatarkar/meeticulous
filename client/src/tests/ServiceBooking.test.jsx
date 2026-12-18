@@ -355,6 +355,7 @@ describe('ServiceBooking — payment', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Confirm booking' }));
     await screen.findByText(/you.re booked/i, {}, { timeout: 5000 });
     expect(screen.getByText(/see you soon, riya/i)).toBeTruthy();
+    expect(screen.getByText(/on the way to/i)).toBeTruthy();
     expect(screen.getByRole('link', { name: 'Add to Google Calendar' })).toBeTruthy();
   });
 });

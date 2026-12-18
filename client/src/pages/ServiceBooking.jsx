@@ -2,7 +2,7 @@ import { useOtpCooldown } from "../components/ui/OtpVerification";
 import OtpSlots from "../components/common/OtpSlots";
 import { useState, useEffect, useRef, useMemo } from "react";
 import { useParams, Link, useSearchParams } from "react-router-dom";
-import { CalendarDays, Check, ChevronLeft, ChevronRight, Mail, MapPin, ReceiptText, Video } from "lucide-react";
+import { CalendarDays, Check, ChevronLeft, ChevronRight, Lock, MapPin, ReceiptText, Video } from "lucide-react";
 import {
   getServiceBySlug,
   sendOtp,
@@ -151,6 +151,8 @@ const FinalizingScreen = ({ isPaid, task, onDone }) => {
   );
 };
 
+const EMAIL_OK = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
+
 // Country dial codes offered on the phone field (India default).
 const DIAL_CODES = ["+91", "+1", "+44", "+971"];
 
@@ -163,8 +165,8 @@ const splitPhone = (value) => {
 
 // One form field: label, an underline that takes the host's colour on focus (never a
 // box), then the hint or the error.
-const Field = ({ id, label, error, hint, wideRow = false, children }) => (
-  <div className={`ck-field${wideRow ? " ck-wide" : ""}${error ? " ck-field--bad" : ""}`}>
+const Field = ({ id, label, error, hint, ok = false, wideRow = false, children }) => (
+  <div className={`ck-field${wideRow ? " ck-wide" : ""}${error ? " ck-field--bad" : ok ? " ck-field--ok" : ""}`}>
     <label htmlFor={id}>{label}</label>
     <div className="ck-line">{children}</div>
     {(error || hint) && <p id={`${id}-hint`} className="ck-hint" role={error ? "alert" : undefined}>{error || hint}</p>}
@@ -751,7 +753,7 @@ const ServiceBooking = ({ prefill = null, onConfirmed = null, onHostLoaded = nul
   const handleSendOtp = async () => {
     const bad = {};
     if (!name.trim()) bad.name = "Enter your name.";
-    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email.trim())) bad.email = "Enter a full email, like riya@example.com.";
+    if (!EMAIL_OK.test(email.trim())) bad.email = "Enter a full email, like riya@example.com.";
     if (!isPhoneValid) bad.phone = "Enter a valid mobile number.";
     if (isPaid && !billing.state_code) bad.state = "Type 3 letters and pick your state.";
     setErrors(bad);
@@ -1083,7 +1085,8 @@ const ServiceBooking = ({ prefill = null, onConfirmed = null, onHostLoaded = nul
       ))}
     </div>
   );
-  const parts = [
+  // Desktop: one list in two columns beside the calendar. Phone: grouped by part of day.
+  const parts = wide || embedded ? [["", timeSlots]].filter(([, list]) => list.length) : [
     ["Morning", timeSlots.filter((t) => parseInt(t, 10) < 12)],
     ["Afternoon", timeSlots.filter((t) => parseInt(t, 10) >= 12 && parseInt(t, 10) < 17)],
     ["Evening", timeSlots.filter((t) => parseInt(t, 10) >= 17)],
@@ -1095,7 +1098,7 @@ const ServiceBooking = ({ prefill = null, onConfirmed = null, onHostLoaded = nul
       <p className="ck-sub">We&rsquo;ll show you {hostFirst}&rsquo;s open times.</p>
     </div>
   ) : (
-    <div>
+    <div className="ck-timecol">
       <div className="ck-row"><b>{selectedDate.toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long" })}</b></div>
       <div className="ck-times" aria-busy={slotsPending}>
         {slotsPending ? (
@@ -1114,8 +1117,8 @@ const ServiceBooking = ({ prefill = null, onConfirmed = null, onHostLoaded = nul
               </div>
             )}
             {parts.map(([label, list]) => (
-              <div key={label}>
-                <p className="ck-part">{label}</p>
+              <div key={label || "all"}>
+                {label && <p className="ck-part">{label}</p>}
                 <div className="ck-slots">
                   {list.map((t) => (
                     <button key={t} type="button" className="ck-slot" aria-pressed={selectedTime === t}
@@ -1219,7 +1222,14 @@ const ServiceBooking = ({ prefill = null, onConfirmed = null, onHostLoaded = nul
 
   // ── What each step shows, and its one main button ──
   let screen, action, note = null, dockInfo = null;
+  // "Step 2 of 3": the code step is skipped for a signed-in guest; paying is part of the last step.
+  const FLOW = ["time", "details", ...(user ? [] : ["otp"])];
+  const stepNo = step === "payment" ? FLOW.length : FLOW.indexOf(step) + 1;
+  const count = stepNo > 0 && <p className="ck-count">Step {stepNo} of {FLOW.length}</p>;
+  // One line under the main button: what happens when it is pressed.
+  const secure = payLabelSafe() && <p className="ck-next"><Lock size={13} strokeWidth={2.2} aria-hidden="true" /> Secure payment by <b>Razorpay</b> · UPI, cards, net banking</p>;
   const payLabel = isPaid && total > 0;
+  function payLabelSafe() { return isPaid && total > 0; }
 
   if (finalizing) {
     screen = <FinalizingScreen isPaid={isPaid} task={finalizeTaskRef.current} onDone={completeFinalize} />;
@@ -1245,6 +1255,7 @@ const ServiceBooking = ({ prefill = null, onConfirmed = null, onHostLoaded = nul
     screen = (
       <>
         {!wide && !embedded && <h1 className="ck-svc">{service.title} · {facts}</h1>}
+        {count}
         {!wide && !embedded && service.description && <p className="sr-only">{service.description}</p>}
         <div className="ck-head">
           <h2>When works for you?</h2>
@@ -1268,25 +1279,27 @@ const ServiceBooking = ({ prefill = null, onConfirmed = null, onHostLoaded = nul
         {selectedTime ? "Continue" : "Pick a time"}
       </CheckoutButton>
     );
-    note = wide || embedded ? policyNote : null;
+    const next = <p className="ck-next">Next: <b>your details</b>{user ? "" : ", then a quick code"}</p>;
+    note = wide || embedded ? <>{next}{policyNote}</> : next;
     dockInfo = selectedTime
       ? <><b>{dayText}, {formatTime(selectedTime)}</b><span>{service.duration} min</span></>
       : <span>Choose a day and a time</span>;
   } else if (step === "details") {
     screen = (
       <>
+        {count}
         <h2>Who&rsquo;s coming?</h2>
         <p className="ck-sub">We&rsquo;ll send your booking details and reminders here.</p>
         <form className="ck-form" noValidate onSubmit={(e) => { e.preventDefault(); handleSendOtp(); }}>
-          <Field id="bk-name" label="Your name" error={errors.name} wideRow>
+          <Field id="bk-name" label="Your name" error={errors.name} ok={!!name.trim()} wideRow>
             <input id="bk-name" autoComplete="name" placeholder="e.g. Riya Sharma" value={name}
               onChange={(e) => { setName(e.target.value); clearError("name"); }} />
           </Field>
-          <Field id="bk-email" label="Email" error={errors.email}>
+          <Field id="bk-email" label="Email" error={errors.email} ok={EMAIL_OK.test(email.trim())}>
             <input id="bk-email" type="email" inputMode="email" autoComplete="email" placeholder="you@example.com" value={email}
               onChange={(e) => { setEmail(e.target.value); clearError("email"); }} />
           </Field>
-          <Field id="bk-phone" label="Mobile number" error={errors.phone}>
+          <Field id="bk-phone" label="Mobile number" error={errors.phone} ok={isPhoneValid}>
             <select aria-label="Country code" value={dialCode} onChange={(e) => setDialCode(e.target.value)}>
               {DIAL_CODES.map((c) => <option key={c} value={c}>{c}</option>)}
             </select>
@@ -1295,7 +1308,7 @@ const ServiceBooking = ({ prefill = null, onConfirmed = null, onHostLoaded = nul
           </Field>
           {/* State = place of supply for the GST invoice. Only a paid booking has one. */}
           {isPaid && (
-            <Field id="bk-state" label="State" error={errors.state} hint="Needed for your GST invoice." wideRow>
+            <Field id="bk-state" label="State" error={errors.state} hint="Needed for your GST invoice." ok={!!billing.state_code} wideRow>
               <BillingStateInput id="bk-state" value={billing.state} required invalid={!!errors.state} describedBy="bk-state-hint"
                 onChange={(state, state_code) => { setBilling((prev) => ({ ...prev, state, state_code })); clearError("state"); }} />
             </Field>
@@ -1333,16 +1346,18 @@ const ServiceBooking = ({ prefill = null, onConfirmed = null, onHostLoaded = nul
         {otpSending || verifying ? "Please wait…" : !user ? "Send my code" : payLabel ? `Continue to pay ${totalText}` : "Confirm booking"}
       </CheckoutButton>
     );
-    note = policyNote;
+    note = <>{!user ? <p className="ck-next">Next: a <b>6-digit code</b> to your {otpViaWhatsApp ? "WhatsApp" : "email"}</p> : secure}{policyNote}</>;
   } else if (step === "otp") {
     screen = (
       <div className="ck-mid">
+        {count}
         <h2>Enter the code</h2>
         <p className="ck-sub">
           {otpViaWhatsApp ? <>Sent on WhatsApp to <b>{maskedPhone}</b></> : <>Sent to <b>{email}</b>. Not there in a minute? Check your spam folder.</>}
         </p>
         <OtpSlots className="ck-otp" value={otp} autoFocus aria-label="6-digit code" disabled={verifying}
           onChange={(e) => setOtp(e.target.value.replace(/\D/g, "").slice(0, 6))} />
+        <p className="ck-sub">Paste the whole code or type it in. It checks itself.</p>
         <button type="button" className="ck-link" disabled={resendIn > 0 || otpSending || verifying} onClick={handleSendOtp}>
           {resendIn > 0 ? `Send it again in 0:${String(resendIn).padStart(2, "0")}` : "Send it again"}
         </button>
@@ -1356,13 +1371,16 @@ const ServiceBooking = ({ prefill = null, onConfirmed = null, onHostLoaded = nul
         {verifying ? "Checking…" : payLabel ? `Verify and pay ${totalText}` : "Verify and book"}
       </CheckoutButton>
     );
-    note = policyNote;
+    note = <>{secure}{policyNote}</>;
   } else if (step === "payment") {
     // No separate "review and pay" screen: Razorpay opens by itself over this one.
     // It is what the guest sees when that window is closed, fails, or can't open.
     const gone = payState === "gone";
     screen = (
       <div className="ck-mid" aria-live="polite">
+        {/* Rupy looks after money (BRAND_RULES mascots). */}
+        <img className="ck-mascot" src="/about/mascot-rupy.png" alt="" width="96" height="96" />
+        {count}
         <h2>{{ opening: "Opening payment", review: "Check the new total", gone: "That time was just taken" }[payState] || "Payment not finished"}</h2>
         <p className="ck-sub">
           {{
@@ -1376,7 +1394,7 @@ const ServiceBooking = ({ prefill = null, onConfirmed = null, onHostLoaded = nul
     action = gone
       ? <CheckoutButton onClick={pickAnotherTime}>Pick another time</CheckoutButton>
       : <CheckoutButton busy={paymentLoading} onClick={() => handlePayment()}>{paymentLoading ? "Opening payment…" : `Pay ${totalText}`}</CheckoutButton>;
-    note = gone ? null : policyNote;
+    note = gone ? null : <>{secure}{policyNote}</>;
   } else if (step === "confirmed" && confirmation) {
     const scheduledISO = wallClockToUTC(
       selectedDate.getFullYear(), selectedDate.getMonth(), selectedDate.getDate(),
@@ -1419,6 +1437,7 @@ const ServiceBooking = ({ prefill = null, onConfirmed = null, onHostLoaded = nul
     const icon = { size: 20, strokeWidth: 2, "aria-hidden": true };
     screen = (
       <>
+        <span className="ck-tick" aria-hidden="true"><Check size={28} strokeWidth={3} /></span>
         <h2 className="ck-done">You&rsquo;re booked.</h2>
         <p className="ck-see">See you soon{name.trim() ? `, ${firstNameOf(name)}` : ""}.</p>
         <div className="ck-ticket">
@@ -1441,10 +1460,6 @@ const ServiceBooking = ({ prefill = null, onConfirmed = null, onHostLoaded = nul
             </div>
           ) : null}
           <div className="ck-item">
-            <Mail {...icon} />
-            <div><b>Confirmation sent</b><span>{email}. We&rsquo;ll remind you 24h and 1h before.</span></div>
-          </div>
-          <div className="ck-item">
             <ReceiptText {...icon} />
             <div>
               <b>Booking {receiptData.receiptId}</b>
@@ -1455,6 +1470,11 @@ const ServiceBooking = ({ prefill = null, onConfirmed = null, onHostLoaded = nul
               : isPaidBooking && <button type="button" className="ck-link" onClick={() => downloadReceipt(receiptData)}>Receipt</button>}
           </div>
         </div>
+        <ul className="ck-after">
+          <li><b>Now:</b> your confirmation{isPaidBooking ? " and invoice are" : " is"} on the way to {email}.</li>
+          <li><b>Before it:</b> a reminder a day ahead, and another an hour before.</li>
+          <li><b>On the day:</b> {confirmation.meeting_link ? "join from the link here or in your email." : isOffline ? "the address is here and in your email." : "the details are in your email."}</li>
+        </ul>
         <div className="ck-links">
           {confirmation?.manage_token && <Link className="ck-link" to={`/manage-booking/${confirmation.manage_token}`}>Change or cancel</Link>}
           <a className="ck-link" href={buildICS({ ...calEvent, uid: confirmation.id })} download={`${service.title.replace(/\s+/g, "-")}.ics`}>Download .ics</a>
