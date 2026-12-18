@@ -152,6 +152,7 @@ const canActivateMore = async (hostId, kind) => {
 //   - activate an inactive free service → excludeId = id (it isn't counted yet)
 //   - edit an active service down to ₹0 → excludeId = id (don't double-count self)
 // Returns { ok:true } or { ok:false, status, message }. Fails CLOSED on error.
+// ponytail: count→insert race lets parallel creates pass; add a DB trigger if anyone exploits it
 const canAddFreeService = async (hostId, { excludeId = null } = {}) => {
   try {
     const { data: profile } = await supabaseAdmin
