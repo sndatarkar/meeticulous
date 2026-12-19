@@ -11,6 +11,56 @@
 //   New → destination board · Improved → KM stone · Fixed → turn sign · Security → shield.
 export const RELEASES = [
   {
+    version: '2.6.0',
+    date: 'Dec 19, 2026',
+    title: 'One checkout for everything, a new footer and fairer plans',
+    tags: ['New', 'Improved'],
+    points: [
+      'One calm checkout — booking a service, buying a product or course, joining a membership and upgrading to Pro now share the same clean checkout.',
+      'Fairer plans — social links and testimonials are unlimited on every plan, Pro keeps working for 3 days while a renewal payment is retried, and every plan limit now shows you the way to Pro.',
+      'Safer products and courses — downloads from a linked file work, an expired link points straight to “Get your link again”, and a course or product that has sold can no longer be deleted by mistake.',
+      'A new footer — six tidy columns across the site, every profession page on it, a short footer on host pages, and a new newsletter page.',
+    ],
+  },
+  {
+    version: '2.5.0',
+    date: 'Dec 17, 2026',
+    title: 'A new Explore, badge pages and a fresh blog',
+    tags: ['New', 'Improved'],
+    points: [
+      'One Explore page — search hosts, services, courses and products in one place, with filters, suggestions and a start page as simple as a search box.',
+      'Badge pages — every badge has its own public page, with a podium for the first hosts to earn it.',
+      'A fresh blog — a new list page with search and topics, and sharper images that load faster on phones.',
+      'Smarter help — Tithi now answers from our help articles before handing you to the team.',
+      'Smoother on phones — six reported display bugs fixed, plus a calmer post composer in the community.',
+    ],
+  },
+  {
+    version: '2.4.0',
+    date: 'Dec 16, 2026',
+    title: 'Redesigned emails, a new invoice and the Pro offer up front',
+    tags: ['Improved', 'New'],
+    points: [
+      'Every email redesigned — more than 100 booking, payment, community and reminder emails now share one clean new look.',
+      'A redesigned GST tax invoice, easier to read and file.',
+      'Blog posts you can talk back to — comments and reactions from verified readers.',
+      'Richer course and product pages — overviews, outcomes, what’s included and FAQs, and a sticky price bar on phones.',
+      'Prices read the Indian way — amounts like ₹1,00,000 everywhere.',
+      'Starter hosts now see what Pro adds before the plan table.',
+    ],
+  },
+  {
+    version: '2.3.0',
+    date: 'Dec 12, 2026',
+    title: 'Product coupons and a faster homepage',
+    tags: ['New', 'Improved'],
+    points: [
+      'Coupons on digital products — your discount codes now work on products too.',
+      'Signed-in buyers skip the extra verification code when buying a product.',
+      'A faster, steadier homepage — right-sized images and fonts that no longer make the page jump as it loads.',
+    ],
+  },
+  {
     version: '2.2.0',
     date: 'Dec 11, 2026',
     title: 'Member passes, a new course page and faster pages',
@@ -177,3 +227,26 @@ export const releaseIso = (r) => {
 };
 
 export const findRelease = (version) => SORTED_RELEASES.find((r) => r.version === version);
+
+// People who worked on a release: credited on /changelog/:version and as a face
+// stack beside the version number on each road sign. Photos are the person's own
+// Meeticulous profile photo, copied into /public/changelog/people. No photo ->
+// initials. `href` = their public Meeticulous page.
+export const PEOPLE = {
+  shubham: { name: 'Shubham Datarkar', role: 'Principal Engineer', photo: '/changelog/people/shubham.webp', href: '/sndatarkar' },
+  aastha: { name: 'Aastha Nikhare', role: 'Product Designer', photo: '/changelog/people/aastha.webp', href: '/aastha-nikhare' },
+  mohini: { name: 'Mohini Daf', role: 'Web Designer' },
+};
+
+// Every release credits the core team. Mohini worked on the Tithi (chatbot)
+// releases 1.3.0 and 1.4.0, so those also credit her.
+// A release can list its own people with `people: ['shubham', …]`.
+const CORE_TEAM = ['shubham', 'aastha'];
+const MOHINI_RELEASES = new Set(['1.4.0', '1.3.0']);
+
+export const peopleFor = (r) => {
+  const keys = r?.people || [...CORE_TEAM, ...(MOHINI_RELEASES.has(r?.version) ? ['mohini'] : [])];
+  return keys.map((k) => PEOPLE[k]).filter(Boolean);
+};
+
+export const initialsOf = (name) => String(name || '').split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0].toUpperCase()).join('');

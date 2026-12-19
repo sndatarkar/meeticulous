@@ -4,6 +4,119 @@ All significant changes are recorded here by sprint. Most recent first.
 
 ---
 
+## [Release 2026-12, 2026-12-18 → 2026-12-19] — public release 2.6.0
+Shipped to main in #781 (2026-12-18) and #798 (2026-12-19).
+
+### Added
+- One shared checkout frame for services, products, courses, memberships and the host plan (#774, #775, #777, #778, #780).
+- Commission tax invoice for product, course and membership sales (#772); new signature on all invoices (#771).
+- New main footer: six columns, compact cream footer on host / service / product / course pages, site footer on all 34 `/for/*` pages, `/newsletter` sample page (#779, #782, #783, #784, #786, #789, #776).
+- Explore start-page headline thread (#764); SEO answer content on Explore, services, templates and agents pages (#768).
+- Blog: checkout redesign case study (#795); one-line article contents list (#773); smarter blog search and phone cards (#770).
+- Tithi help: two new course articles and corrected product articles; item price-change questions route to the docs (#787).
+
+### Changed
+- Plan entitlements (host plans audit 2026-12-18, plans in #785):
+  - Plan A (#793): Pro is granted only after the first real charge, not on mandate authorisation; 3-day renewal grace for live mandates, none after cancel or halt; transactions API hides the guest phone outside the 15-minute window and caps pages at 100 rows; `activate-free` never downgrades a paying host; legacy one-time purchase routes removed; only a super admin can assign hidden tiers (Founding Pro exempt), and moving a host with a live mandate to Starter is refused.
+  - Plan B (#791): Starter CRM cap applied before search, opaque client keys, cap on detail/notes/attributes; free-service cap on every activate path; booking caps hold on guest reschedules, per-guest cap counts upcoming bookings; AI regenerates count toward the Starter quota; categories unlock from `limits.categories`; testimonials unlimited and all 15 social links free on every plan; cancellation presets hidden while `pro_cancellation_policy` is OFF.
+  - Plan C (#794): the profile payload carries the effective plan plus `billing_plan`; "See Pro" link on every plan-limit error; renewal warning only for plans that will not renew; founding renewal price; phone-only guests hear about host reschedules; no reschedule fee when the reschedule is refused; admin plan editor gains `crm`, `ai_generations`, `insights`.
+  - Public copy (#790): benchmarks and the social-links row removed from /pricing and the upgrade offer; help articles updated.
+- Commission: one set of rates across pricing, dashboards, admin and docs, with a guard test (#769).
+- Course and product checkout no longer promise a GST invoice; buyer State kept for the tax split (#792).
+
+### Fixed
+- Product downloads from an external File URL; lapsed-link errors point to "Get your link again"; a product with no file cannot be sold (#788).
+- Deleting a course or product that has sold is refused (409), so purchases are not wiped (#796).
+- 271 dead blog links repaired and false crawler issues stopped (#765).
+- Blog post OG card: `checkout-redesign-case-study` had no `og_image`, which failed the production prerender; set to the post's hero image on live (2026-12-19).
+
+### Flags
+- `route_sale_payouts` turned ON 2026-12-18 (founder); no host Route account is activated yet, so nothing has moved.
+
+### Migrations
+- Applied live: v3.266 (product WhatsApp), v3.267 (course WhatsApp), v3.268 (revoke browser reads on `bookings` and `availability`).
+
+---
+
+## [Release 2026-12, 2026-12-17] — public release 2.5.0
+Shipped to main in #757, #761 and #763.
+
+### Added
+- Explore: one page for hosts, services, courses and products with filters, suggestions, docking and a split bar on scroll; Hosts, Courses and Products pages; a bare first screen with Surprise Me; page dims while search is open (#728, #729, #734, #735, #738, #749, #755).
+- Search ranking by relevance and trust — flag `explore_ranker_v2` OFF (#737); Explore view tracking (#744); admin search console to see scores, hide and pin (#733); team-pick label, never our own listings (#739).
+- Host webhooks for bookings (Pro) — flag `host_webhooks` OFF (#740).
+- Public badge pages with a podium (#750); new blog list page (#751); blog post on ranking on Explore, scheduled for 1 Feb 2027 (#741).
+- SEO scores for products, courses and memberships (#745); release test document skill (#758).
+
+### Changed
+- Tithi answers from the help docs before tagging the team (#752); only @tithi tags that ask something go to support (#748).
+- Right-sized WebP blog images (#746); nightly clean-up of old SEO check data (#747).
+- Enterprise and `/for` pages label unbuilt integrations as planned and stop claiming Outlook, an API, Zapier and Gmail (#722, #724, #726, #743).
+- AI: Tithi's repeat Claude calls stopped and AI use limited (#732).
+
+### Fixed
+- Six reported mobile UI bugs and the same bugs elsewhere; calmer post composer (#756).
+- Open host search closed; new listings scored at once (#736).
+- Link previews kept off private addresses (#731).
+- Prerender retries refused requests and never bakes a page as "not found" from one failure (#759).
+- SEO admin: lists load reliably (#760); fix proposals save (#762).
+- Catalog display issues on Find, course and product pages (#725).
+
+### Migrations
+- Applied live: v3.259 (service score, visible reviews), v3.260 (search controls), v3.261 (score new listings), v3.262 (Explore trust inputs), v3.263 (host webhooks), v3.264 (search views), v3.265 (SEO crawl retention).
+
+---
+
+## [Release 2026-12, 2026-12-15 → 2026-12-16] — public release 2.4.0
+Shipped to main in #699 (2026-12-15), #717 and #723 (2026-12-16).
+
+### Added
+- New email design system and every email redesigned: 13 booking/code/security, 20 money/KYC/plan/gift/support, 44 lifecycle plus the weekly summary, 28 community/festival/direct, and 8 that were missing (#696, #703, #705, #706, #709, #713).
+- GST tax invoice redesigned in Loop & Slot (#686).
+- Blog post page with verified comments and reactions (#688).
+- Pro offer page shown to Starter hosts first (#711).
+- `/find` page, richer course and product pages and editors (#718); sticky price and CTA bar on product and course pages (#692); compact booking header (#694); compact host service card (#691).
+- Leaderboard profile sheet: verified tick and "from ₹…" price (#695); mascot sounds and reactions in the footer (#721).
+- Meeticulous social media system (#714).
+
+### Changed
+- Rupee amounts with Indian comma grouping on the client and in server messages (#697, #698).
+- Colour roles: maroon brand, ink headings, danger errors, AA contrast (#689); honest empty states and plainer public copy (#693).
+- CRM jobs and sales report read only what changed (#719).
+
+### Fixed
+- Bookings keep booking-time TDS/TCS when the payment is captured (#699, hotfix to main).
+- Memberships recognise paying members again (#720).
+- Courses grant access when only the Razorpay webhook arrives (#685).
+- Renewal failure no longer tells hosts their plan is paused (#710).
+- Google Calendar: local servers can't break live connections (#700); a reconnect keeps the new token (#708).
+- Shared slot link no longer stalls (#702); live preview frames our own pages (#704); floating UI no longer covers content on phones (#690).
+- Tithi's community relevance gate on by default (#683); release-note logging (#684); LinkedIn connects from the badge page (#712); intern-reported bugs across KYC, catalog, blog and creator pages (#687).
+
+### Migrations
+- Applied live: v3.257 (blog comments), v3.258 (new email events; badges drop BAS name).
+
+---
+
+## [Release 2026-12, 2026-12-12] — public release 2.3.0
+Shipped to main in #672, #676, #679 and #681.
+
+### Added
+- Product system v2: rich product fields (backend and SEO; no editor UI yet), product coupons, signed-in buyers skip the code, verified product reviews and a buyer downloads endpoint (#671).
+
+### Changed
+- Responsive homepage images; profile badge and tab contrast (#678).
+- Hero fonts: metric-matched fallbacks, `font-display: optional`, preloads and explicit image sizes (#675, #680).
+
+### Fixed
+- Valid ARD manifest and eager desktop hero image (#673).
+- SEO admin reads the newest finished crawl (#674); profile Evidence advice points to social links and reviews (#677).
+
+### Migrations
+- Applied live: v3.256 (product system).
+
+---
+
 ## [Release 2026-12, 2026-12-10 → 2026-12-11] — public release 2.2.0
 
 ### Added
