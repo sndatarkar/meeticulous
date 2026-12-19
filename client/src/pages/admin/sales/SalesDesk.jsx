@@ -1,5 +1,6 @@
 import { useEffect, useState, useCallback } from 'react';
 import toast from 'react-hot-toast';
+import { toastError } from '../../../utils/toastError';
 import { PageHeader, Card, Skeleton } from '../../../components/admin/ui';
 import LeadDrawer from './LeadDrawer';
 import { crmGetDesk, crmSetStatus, crmCreateFollowUp, crmJobStatus, crmRunJob } from '../../../services/api';
@@ -121,7 +122,7 @@ export function RunNowBar({ onDone }) {
       if (data?.ran) { toast.success('Done'); onDone?.(); }
       else toast('Already running — try again in a minute');
     } catch (e) {
-      toast.error(e.response?.data?.message || 'Run failed');
+      toastError(e, 'running that job');
     } finally { setBusy(null); loadJobs(); }
   };
 
@@ -131,7 +132,7 @@ export function RunNowBar({ onDone }) {
       <span className="adm-t3">Refresh data:</span>
       {jobs.map((j) => (
         <button key={j.key} type="button" disabled={!!busy} onClick={() => run(j.key)}
-          className="px-3 py-1 rounded-full border border-gray-200 hover:border-maroon/50 adm-t2 disabled:opacity-50">
+          className="px-3 py-1 rounded-full border border-neutral-200 hover:border-maroon/50 adm-t2 disabled:opacity-50">
           {busy === j.key ? 'Running…' : j.label}
           <span className="adm-t3 ml-1.5">{j.lastRunAt ? relTime(j.lastRunAt) : 'never'}</span>
         </button>
