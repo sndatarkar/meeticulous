@@ -21,8 +21,8 @@ const ChangelogRelease = () => {
   // A point reads "Lead — detail". The lead becomes an H3 so the page has real
   // structure; a point with no dash stays plain text.
   const people = peopleFor(r);
-  // Schema credits the human team only; each links to their own Meeticulous page.
-  const authors = people.filter((p) => p.name !== 'Tithi').map((p) => ({
+  // Each credited person is an Article author, linked to their own Meeticulous page.
+  const authors = people.map((p) => ({
     ...(p.href ? { id: `${SITE_URL}${p.href}#person`, url: `${SITE_URL}${p.href}` } : {}),
     name: p.name, jobTitle: p.role,
   }));
