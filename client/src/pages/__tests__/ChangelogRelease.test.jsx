@@ -41,14 +41,13 @@ describe('Changelog credits', () => {
     expect(screen.queryByText('Tithi')).toBeNull();
   });
 
-  it('credits Mohini and Tithi on chatbot releases, and lists the team as JSON-LD authors', () => {
+  it('credits Mohini on chatbot releases, and lists the team as JSON-LD authors', () => {
     renderAt('2.5.0');
-    expect(screen.getByRole('link', { name: 'Tithi' })).toBeInTheDocument();
     expect(screen.getByText('Mohini Daf')).toBeInTheDocument();
     expect(screen.getByText('Web Designer')).toBeInTheDocument();
     const ld = [...document.head.querySelectorAll('script[type="application/ld+json"]')].map((e) => e.textContent).join('');
     expect(ld).toContain('"jobTitle":"Principal Engineer"');
-    expect(ld).not.toContain('"name":"Tithi"');
+    expect(ld).toContain('"name":"Mohini Daf"');
   });
 
   it('shows at most 3 faces on a sign, then +N', () => {
