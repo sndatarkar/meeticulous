@@ -49,6 +49,7 @@ import {
 import Reveal from '../../components/home/Reveal';
 import { Scale as ScaleArt } from 'lucide-react';
 import Seo from '../../components/common/Seo';
+import { ogCard } from '../../config/ogImages';
 import useLenis from '../../hooks/useLenis';
 import { SITE_URL, professionGraphJsonLd } from '../../utils/seo';
 import {
@@ -314,6 +315,7 @@ export default function LawyersPage() {
         themeColor="#7F1D1D"
         ogTitle={seo.ogTitle}
         ogDescription={seo.ogDescription}
+        image={ogCard('for-lawyers')}
         jsonLd={jsonLd}
       />
 

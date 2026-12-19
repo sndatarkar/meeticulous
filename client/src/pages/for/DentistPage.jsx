@@ -47,6 +47,7 @@ import Reveal from '../../components/home/Reveal';
 import { Smile as SmileArt, CalendarCheck as CalendarArt, BellRing as BellArt } from 'lucide-react';
 import IconArt from '../../components/common/IconArt';
 import Seo from '../../components/common/Seo';
+import { ogCard } from '../../config/ogImages';
 import useLenis from '../../hooks/useLenis';
 import { SITE_URL, professionGraphJsonLd } from '../../utils/seo';
 import {
@@ -315,6 +316,7 @@ export default function DentistPage() {
         themeColor="#0369A1"
         ogTitle={seo.ogTitle}
         ogDescription={seo.ogDescription}
+        image={ogCard('for-dentists')}
         jsonLd={jsonLd}
       />
 

@@ -39,6 +39,7 @@ import {
 } from 'lucide-react';
 import Reveal from '../../components/home/Reveal';
 import Seo from '../../components/common/Seo';
+import { ogCard } from '../../config/ogImages';
 import useLenis from '../../hooks/useLenis';
 import { SITE_URL, professionGraphJsonLd } from '../../utils/seo';
 import {
@@ -310,6 +311,7 @@ export default function Dermatologists() {
         themeColor="#0E7490"
         ogTitle={seo.ogTitle}
         ogDescription={seo.ogDescription}
+        image={ogCard('for-dermatologists')}
         jsonLd={jsonLd}
       />
 

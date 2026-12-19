@@ -43,6 +43,7 @@ import {
 } from 'lucide-react';
 import Reveal from '../../components/home/Reveal';
 import Seo from '../../components/common/Seo';
+import { ogCard } from '../../config/ogImages';
 import IconArt from '../../components/common/IconArt';
 import useLenis from '../../hooks/useLenis';
 import { SITE_URL, professionGraphJsonLd } from '../../utils/seo';
@@ -398,6 +399,7 @@ export default function Astrologers() {
         themeColor="#4C1D95"
         ogTitle={seo.ogTitle}
         ogDescription={seo.ogDescription}
+        image={ogCard('for-astrologers')}
         jsonLd={jsonLd}
       />
 

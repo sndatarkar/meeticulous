@@ -49,7 +49,7 @@ export default function Solutions() {
       <Seo
         title={TITLE}
         description={DESCRIPTION}
-        image={ogCard('services')}
+        image={ogCard('solutions')}
         canonical={`${SITE_URL}/solutions`}
         jsonLd={[
           collectionPageJsonLd({ name: TITLE, description: DESCRIPTION, url: '/solutions', items: jsonLdItems }),

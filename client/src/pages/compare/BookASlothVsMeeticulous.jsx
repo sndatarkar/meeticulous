@@ -83,7 +83,7 @@ export default function BookASlothVsMeeticulous() {
         title={`${heading} | Pricing and features`}
         description={description}
         canonical={canonical}
-        image={ogCard('services')}
+        image={ogCard('lp-bookasloth-vs-meeticulous')}
         jsonLd={comparisonGraphJsonLd({ canonical, name: heading, description, breadcrumbName: heading, faqs })}
       />
       <div className="mx-auto max-w-7xl">

@@ -43,6 +43,7 @@ import {
 import Reveal from '../../components/home/Reveal';
 import { Calculator as CalculatorArt } from 'lucide-react';
 import Seo from '../../components/common/Seo';
+import { ogCard } from '../../config/ogImages';
 import useLenis from '../../hooks/useLenis';
 import { SITE_URL, professionGraphJsonLd } from '../../utils/seo';
 import {
@@ -324,6 +325,7 @@ export default function CharteredAccountants() {
         themeColor="#1E3A5F"
         ogTitle={seo.ogTitle}
         ogDescription={seo.ogDescription}
+        image={ogCard('for-chartered-accountants')}
         jsonLd={jsonLd}
       />
 

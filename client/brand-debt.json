@@ -431,6 +431,9 @@
     "offPalette": 4,
     "rawErrorToast": 1
   },
+  "config/ogManifest.js": {
+    "colour": 18
+  },
   "data/blogPosts.js": {
     "colour": 63
   },

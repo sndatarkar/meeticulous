@@ -20,6 +20,7 @@ import Reveal from '../../components/home/Reveal';
 import { ArrowRight, Check, Sparkles, ShieldCheck, Plus } from 'lucide-react';
 import useLenis from '../../hooks/useLenis';
 import Seo from '../../components/common/Seo';
+import { ogCard } from '../../config/ogImages';
 import PageGuides from '../../components/common/PageGuides';
 import PageByline from '../../components/common/PageByline';
 import ErrorPage from '../ErrorPage';
@@ -296,7 +297,7 @@ function ProfessionLandingV1() {
         themeColor={theme.primary}
         ogTitle={seo.ogTitle}
         ogDescription={seo.ogDescription}
-        image={seo.ogImage}
+        image={seo.ogImage || ogCard(`for-${data.slug}`)}
         jsonLd={jsonLd}
       />
       <IndustryNavbar items={NAV} style={{ '--ca-primary': 'var(--lp-accent-cta)', '--ca-ink': 'var(--lp-primary)', '--ca-cream': 'var(--lp-tint)' }} />
