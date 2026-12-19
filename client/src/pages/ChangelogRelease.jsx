@@ -3,7 +3,7 @@ import { ArrowLeft, ArrowRight, Check } from 'lucide-react';
 import Seo from "../components/common/Seo";
 import { ogCard } from "../config/ogImages";
 import { SITE_URL, articleGraphJsonLd, clipTitle } from "../utils/seo";
-import { SORTED_RELEASES, findRelease, releaseIso } from '../data/changelog';
+import { SORTED_RELEASES, findRelease, releaseIso, peopleFor, initialsOf } from '../data/changelog';
 
 // /changelog/:version — one release, plain and readable. Reached from a road
 // sign on /changelog. Unknown version -> 404 via <Navigate> (same as MomentPage).
@@ -20,6 +20,12 @@ const ChangelogRelease = () => {
   const description = `What changed in Meeticulous v${r.version} (${r.date}): ${r.points[0]}`;
   // A point reads "Lead — detail". The lead becomes an H3 so the page has real
   // structure; a point with no dash stays plain text.
+  const people = peopleFor(r);
+  // Each credited person is an Article author, linked to their own Meeticulous page.
+  const authors = people.map((p) => ({
+    ...(p.href ? { id: `${SITE_URL}${p.href}#person`, url: `${SITE_URL}${p.href}` } : {}),
+    name: p.name, jobTitle: p.role,
+  }));
   const split = (p) => { const i = p.indexOf(' — '); return i > 0 ? [p.slice(0, i), p.slice(i + 3)] : [null, p]; };
 
   return (
@@ -39,6 +45,7 @@ const ChangelogRelease = () => {
             description,
             image: ogCard('changelog'),
             datePublished: iso,
+            author: authors,
             breadcrumb: [
               { name: 'Home', path: '/' },
               { name: 'Changelog', path: '/changelog' },
@@ -89,6 +96,34 @@ const ChangelogRelease = () => {
               })}
             </ul>
           </section>
+
+          {people.length > 0 && (
+            <section className="mt-card mt-card--outline mt-6 !gap-0 !p-6 sm:!p-8" aria-labelledby="cl-people">
+              <h2 id="cl-people" className="text-[11px] font-semibold uppercase tracking-[0.18em] text-maroon">
+                People who worked on this update
+              </h2>
+              <ul className="mt-5 grid gap-4 sm:grid-cols-2">
+                {people.map((p) => {
+                  const face = (
+                    <span className="mt-avatar" aria-hidden="true">
+                      {p.photo ? <img src={p.photo} alt="" width="40" height="40" loading="lazy" decoding="async" /> : initialsOf(p.name)}
+                    </span>
+                  );
+                  return (
+                    <li key={p.name} className="flex items-center gap-3">
+                      {face}
+                      <span className="min-w-0">
+                        {p.href
+                          ? <Link to={p.href} className="block font-semibold text-ink hover:text-maroon">{p.name}</Link>
+                          : <span className="block font-semibold text-ink">{p.name}</span>}
+                        <span className="block text-sm text-ink/70">{p.role}</span>
+                      </span>
+                    </li>
+                  );
+                })}
+              </ul>
+            </section>
+          )}
 
           {(newer || older) && (
             <nav className="mt-10 flex flex-wrap justify-between gap-3" aria-label="Other releases">
