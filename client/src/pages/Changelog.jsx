@@ -5,7 +5,7 @@ import Seo from "../components/common/Seo";
 import { ogCard } from "../config/ogImages";
 import { SITE_URL, collectionPageJsonLd, breadcrumbJsonLd, marketingEntityJsonLd } from "../utils/seo";
 import PageByline from "../components/common/PageByline";
-import { SORTED_RELEASES, releaseIso } from '../data/changelog';
+import { SORTED_RELEASES, releaseIso, peopleFor, initialsOf } from '../data/changelog';
 
 const LATEST_ISO = releaseIso(SORTED_RELEASES[0]);
 import './changelog.css';
@@ -54,6 +54,25 @@ const mobileD = (h) => {
   return d;
 };
 
+// The people who worked on a release, as overlapping faces: at most 3, then "+N".
+// Decorative here (the whole sign is one link); the release page names them.
+const MAX_FACES = 3;
+export const Faces = ({ people }) => {
+  if (!people.length) return null;
+  const shown = people.slice(0, MAX_FACES);
+  const more = people.length - shown.length;
+  return (
+    <span className="cl-faces" aria-hidden="true">
+      {shown.map((p) => (
+        <span key={p.name} className="cl-face">
+          {p.photo ? <img src={p.photo} alt="" width="32" height="32" loading="lazy" decoding="async" /> : initialsOf(p.name)}
+        </span>
+      ))}
+      {more > 0 && <span className="cl-face cl-face--more">+{more}</span>}
+    </span>
+  );
+};
+
 const Sign = ({ r }) => {
   const kind = SIGN_KIND[r.tags[0]] || 'board';
   return (
@@ -62,7 +81,10 @@ const Sign = ({ r }) => {
       {kind === 'shield' && <span className="cl-shield" aria-hidden="true"><ShieldCheck size={24} strokeWidth={2} /></span>}
       {kind === 'stone' && <span className="cl-stone-cap" aria-hidden="true">KM</span>}
       <span className="cl-plate">
-        <span className="cl-plate__v">v{r.version}</span>
+        <span className="cl-plate__top">
+          <span className="cl-plate__v">v{r.version}</span>
+          <Faces people={peopleFor(r)} />
+        </span>
         <h2 className="cl-plate__title">{r.title}</h2>
         <span className="cl-plate__meta">
           <time dateTime={releaseIso(r)}>{r.date}</time>
