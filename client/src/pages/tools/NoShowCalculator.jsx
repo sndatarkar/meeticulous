@@ -2,6 +2,7 @@ import { useState, useMemo } from "react";
 import { Link } from "react-router-dom";
 import { CalendarX, TrendingDown, BellRing, ArrowRight } from "lucide-react";
 import Seo from "../../components/common/Seo";
+import { ogCard } from "../../config/ogImages";
 import { SITE_URL, toolAppJsonLd } from "../../utils/seo";
 import { noShowCost } from "../../lib/noShowCalc";
 
@@ -89,6 +90,7 @@ const NoShowCalculator = () => {
         title="No-Show Cost Calculator — What Missed Appointments Cost You"
         description="Free calculator: see what appointment no-shows cost your business per year, and how much upfront payment and reminders could recover. Built for Indian professionals."
         canonical={CANONICAL}
+        image={ogCard("tools-no-show-calculator")}
         jsonLd={toolAppJsonLd({
           canonical: CANONICAL,
           name: "No-Show Cost Calculator",

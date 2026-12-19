@@ -72,7 +72,7 @@ export default function Compare() {
       <Seo
         title={TITLE}
         description={DESCRIPTION}
-        image={ogCard('services')}
+        image={ogCard('compare')}
         canonical={`${SITE_URL}/compare`}
         jsonLd={[
           collectionPageJsonLd({ name: TITLE, description: DESCRIPTION, url: '/compare', items }),
