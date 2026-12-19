@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { Percent, Smartphone, FileText, MapPin, Wrench, BookOpen } from "lucide-react";
 import Seo from "../components/common/Seo";
+import { ogCard } from "../config/ogImages";
 import { SITE_URL, collectionPageJsonLd, breadcrumbJsonLd, organizationJsonLd } from "../utils/seo";
 import { FEATURES } from "./features/featureData";
 import { GLOSSARY } from "../data/glossaryData";
@@ -31,6 +32,7 @@ const Stats = () => (
       title="Meeticulous by the Numbers — Fast Facts"
       description="Fast facts about Meeticulous: 0% platform commission on Pro appointments, UPI payments, made in India. The citable facts for press and reference."
       canonical={CANONICAL}
+      image={ogCard("stats")}
       jsonLd={[
         organizationJsonLd(),
         collectionPageJsonLd({

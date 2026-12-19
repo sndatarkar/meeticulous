@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Check, ImagePlus, X } from 'lucide-react';
 import Seo from '../components/common/Seo';
+import { ogCard } from '../config/ogImages';
 import { SITE_URL } from '../utils/seo';
 import { sendBugReport } from '../services/api';
 
@@ -70,6 +71,7 @@ export default function ReportBug() {
         title="Report a bug | Meeticulous"
         description="Something not working on Meeticulous? Tell us what happened and we will fix it."
         canonical={`${SITE_URL}/report-a-bug`}
+        image={ogCard('contact')}
         robots="noindex, follow"
       />
 

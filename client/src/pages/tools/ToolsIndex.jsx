@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { CalendarX, Receipt, Wallet, ArrowRight } from "lucide-react";
 import Seo from "../../components/common/Seo";
+import { ogCard } from "../../config/ogImages";
 import { SITE_URL, collectionPageJsonLd, breadcrumbJsonLd, organizationJsonLd } from "../../utils/seo";
 
 /**
@@ -38,6 +39,7 @@ const ToolsIndex = () => (
       title="Free Tools & Calculators for Professionals — Meeticulous"
       description="Free calculators for people who sell their time: work out the cost of no-shows, GST on your services, and your earnings on each plan. No sign-up needed."
       canonical={CANONICAL}
+      image={ogCard("tools")}
       jsonLd={[
         organizationJsonLd(),
         collectionPageJsonLd({
