@@ -17,6 +17,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
+    "og:generate": "node scripts/generateOgCards.mjs",
+    "og:stamp": "node scripts/stampOgHeads.mjs",
     "og:check": "node scripts/checkOgImages.mjs"
   },
   "dependencies": {

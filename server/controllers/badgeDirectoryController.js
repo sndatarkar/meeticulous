@@ -65,7 +65,9 @@ const html = (res, { seo }, bodyHtml) => {
   res.set('Content-Type', 'text/html');
   res.set('Cache-Control', CACHE);
   return res.send(buildHtml({
-    title: seo.title, description: seo.description, canonical: seo.canonical, robots: seo.robots,
+    title: seo.title, description: seo.description, canonical: seo.canonical,
+    image: `${SITE}/og/badges-default.jpg`, cardImage: true,
+    robots: seo.robots,
     jsonLd: seo.collection, faqJsonLd: seo.faq, breadcrumbJsonLd: seo.breadcrumb, bodyHtml,
   }));
 };

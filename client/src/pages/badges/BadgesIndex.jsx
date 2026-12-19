@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import Seo from '../../components/common/Seo';
+import { ogCard } from '../../config/ogImages';
 import TransientError from '../../components/error/TransientError';
 import { getBadgeIndex } from '../../services/api';
 import { useAuth } from '../../context/AuthContext';
@@ -34,7 +35,7 @@ export default function BadgesIndex() {
 
   return (
     <div className="bdp">
-      {seo && <Seo title={seo.title} description={seo.description} canonical={seo.canonical} robots={seo.robots} jsonLd={[seo.collection, seo.faq, seo.breadcrumb]} />}
+      {seo && <Seo title={seo.title} description={seo.description} canonical={seo.canonical} image={ogCard('badges-default')} robots={seo.robots} jsonLd={[seo.collection, seo.faq, seo.breadcrumb]} />}
       <header className="bdp-hero">
         <img className="bdp-thread" src="/brand/ds/02-ee/mt-ee-thread-pink.svg" alt="" />
         <div className="bdp-wrap">

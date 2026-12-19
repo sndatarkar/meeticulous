@@ -41,6 +41,7 @@ import Reveal from '../../components/home/Reveal';
 import { Trophy as TrophyArt } from 'lucide-react';
 import IconArt from '../../components/common/IconArt';
 import Seo from '../../components/common/Seo';
+import { ogCard } from '../../config/ogImages';
 import useLenis from '../../hooks/useLenis';
 import { SITE_URL, professionGraphJsonLd } from '../../utils/seo';
 import {
@@ -356,6 +357,7 @@ export default function SportsTurf() {
         themeColor="#15803D"
         ogTitle={seo.ogTitle}
         ogDescription={seo.ogDescription}
+        image={ogCard('for-sports-turf')}
         jsonLd={jsonLd}
       />
 
