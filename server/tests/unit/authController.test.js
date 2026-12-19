@@ -428,9 +428,9 @@ describe('normalizeSeedTimezone', () => {
       expect(normalizeSeedTimezone(v)).toBe('Asia/Kolkata');
     }
   });
-  test('a genuine non-UTC Google timezone is kept', () => {
-    expect(normalizeSeedTimezone('Asia/Kolkata')).toBe('Asia/Kolkata');
-    expect(normalizeSeedTimezone('America/New_York')).toBe('America/New_York');
-    expect(normalizeSeedTimezone('Europe/London')).toBe('Europe/London');
+  test('any Google or browser timezone still seeds IST', () => {
+    for (const v of ['Asia/Kolkata', 'America/New_York', 'Europe/London']) {
+      expect(normalizeSeedTimezone(v)).toBe('Asia/Kolkata');
+    }
   });
 });
