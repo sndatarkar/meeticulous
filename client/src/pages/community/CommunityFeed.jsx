@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { CircleHelp, Image, MessagesSquare, SquarePen } from 'lucide-react';
 import Seo from '../../components/common/Seo';
+import { ogCard } from '../../config/ogImages';
 import ErrorPage from '../ErrorPage';
 import { useInfiniteScroll } from '../../components/dashboard/ui/useInfiniteScroll';
 import { getFeed } from '../../services/communityApi';
@@ -62,6 +63,7 @@ export default function CommunityFeed() {
         title={title}
         description={SITE_DESC}
         canonical={`${SITE_URL}/community`}
+        image={ogCard('community-default')}
         robots="index,follow"
         jsonLd={[
           collectionPageJsonLd({

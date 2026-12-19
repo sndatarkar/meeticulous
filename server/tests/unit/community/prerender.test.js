@@ -144,7 +144,8 @@ describe('resolveCommunityItem', () => {
     const { buildHtmlArgs: a } = await resolveCommunityItem('t', p.slug);
     expect(a.title).toBe('Pricing tips — Meeticulous Community');
     expect(a.canonical).toBe(`https://meeticulous.com/community/t/${p.slug}`);
-    expect(a.image).toBeUndefined();
+    expect(a.image).toBe('https://meeticulous.com/og/community-default.jpg');
+    expect(a.cardImage).toBe(true);
     expect(a.breadcrumbJsonLd['@type']).toBe('BreadcrumbList');
     expect(types(a.jsonLd)).toEqual(['DiscussionForumPosting']);
   });

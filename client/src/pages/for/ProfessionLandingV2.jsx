@@ -25,6 +25,7 @@ import {
 } from 'lucide-react';
 import useLenis from '../../hooks/useLenis';
 import Seo from '../../components/common/Seo';
+import { ogCard } from '../../config/ogImages';
 import PageGuides from '../../components/common/PageGuides';
 import PageByline from '../../components/common/PageByline';
 import { SITE_URL, faqJsonLd } from '../../utils/seo';
@@ -296,7 +297,7 @@ export default function ProfessionLandingV2() {
       <Seo
         title={seo.title} description={seo.description} keywords={seo.keywords} canonical={canonical}
         robots="index, follow, max-image-preview:large, max-snippet:-1" siteName="Meeticulous" locale="en_IN"
-        themeColor={design.ink} ogTitle={seo.ogTitle} ogDescription={seo.ogDescription} image={seo.ogImage} jsonLd={jsonLd}
+        themeColor={design.ink} ogTitle={seo.ogTitle} ogDescription={seo.ogDescription} image={seo.ogImage || ogCard(`for-${data.slug}`)} jsonLd={jsonLd}
       />
 
       {/* ── Header ── */}
