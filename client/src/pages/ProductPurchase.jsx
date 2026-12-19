@@ -14,6 +14,7 @@ import {
 import { applyProfileTheme, DEFAULT_THEME_COLOR, getContrastRatio, isValidHex, shadeHex } from "../utils/themeUtils";
 import { useMinimalFooter } from "../context/ChromeContext";
 import Seo from "../components/common/Seo";
+import { ogCard } from "../config/ogImages";
 import ProductHeroArtwork from "../components/booking/ProductHeroArtwork";
 import { SITE_URL, productGraphJsonLd, productMeta, productPath as productPathFor, catalogRobots } from "../utils/seo";
 import { catalogFaqs, updatedLabel } from "../utils/profileFaqs";
@@ -294,7 +295,7 @@ const ProductPurchase = () => {
         title={meta.title}
         description={meta.description}
         canonical={canonical}
-        image={product.thumbnail_url || host?.profile_image || `${SITE_URL}/og-image.png`}
+        image={product.thumbnail_url || ogCard("digital-product-default")}
         robots={catalogRobots(host || {}, isPreview)}
         jsonLd={[productGraphJsonLd({ product, username, siteUrl: SITE_URL, faqs })]}
       />

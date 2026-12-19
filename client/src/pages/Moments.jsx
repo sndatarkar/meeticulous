@@ -6,12 +6,11 @@ import { useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { Sparkles, ArrowRight } from 'lucide-react';
 import Seo from '../components/common/Seo';
+import { ogCard } from '../config/ogImages';
 import { MOMENTS, FEATURED } from '../data/moments';
 import { collectionPageJsonLd, breadcrumbJsonLd, organizationJsonLd } from '../utils/seo';
 
-// Fixed share card for the archive index — constant, unlike the featured
-// moment's art which changes as moments are added. Upload once to the CDN.
-const OG_IMAGE = 'https://company-assets.meeticulous.in/images/moments/moments-og.png';
+const OG_IMAGE = ogCard('moments');
 
 export default function Moments() {
   const rest = MOMENTS.slice(1);

@@ -3,6 +3,7 @@ import toast from 'react-hot-toast';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { ChevronLeft, ChevronRight, LogIn, Plus } from 'lucide-react';
 import Seo from '../../components/common/Seo';
+import { ogCard } from '../../config/ogImages';
 import ErrorPage from '../ErrorPage';
 import { acceptAnswer, deleteComment, deleteItem, getComments, getItem, updateComment, updateItem } from '../../services/communityApi';
 import { analytics, EVENTS } from '../../services/analytics';
@@ -216,7 +217,7 @@ export default function CommunityItem() {
         description={flat(item.body).slice(0, 155) || headlineOf(item)}
         canonical={`${SITE_URL}${item.url}`}
         robots={item.is_indexable ? 'index,follow' : 'noindex,follow'}
-        image={item.media?.[0]?.url}
+        image={item.media?.[0]?.url || ogCard('community-default')}
         ogType="article"
         jsonLd={[
           // Google: a Q&A page uses QAPage instead of (not alongside) DiscussionForumPosting.

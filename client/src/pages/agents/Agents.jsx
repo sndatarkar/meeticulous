@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { useHideChrome } from '../../context/ChromeContext';
 import Seo from '../../components/common/Seo';
+import { ogCard } from '../../config/ogImages';
 import { SITE_URL, collectionPageJsonLd, breadcrumbJsonLd, organizationJsonLd } from '../../utils/seo';
 import { startTerritory } from './territory';
 import './agents.css';
@@ -29,6 +30,7 @@ export default function Agents() {
         title="Meet the Meeticulous Agents — Pal, Rupy, Ankur & Tara"
         description="Pal books, Rupy collects payments, Ankur follows up on WhatsApp and Tara reads your numbers. Watch the four Meeticulous agents claim the page."
         canonical={`${SITE_URL}/agents`}
+        image={ogCard('agents')}
         jsonLd={[
           organizationJsonLd(),
           { ...collectionPageJsonLd({

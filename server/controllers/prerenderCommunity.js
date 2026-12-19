@@ -73,6 +73,8 @@ const resolveCommunityHome = gated(async () => {
       title: 'Meeticulous Community',
       description: HOME_DESC,
       canonical,
+      image: abs('/og/community-default.jpg'),
+      cardImage: true,
       robots: 'index,follow',
       jsonLd: collectionLd('Meeticulous Community', canonical, HOME_DESC, items),
       breadcrumbJsonLd: communityBreadcrumbJsonLd(null, null, SITE),
@@ -102,6 +104,8 @@ const resolveCommunitySpace = gated(async (key) => {
       title: `${space.name}${SUFFIX}`,
       description,
       canonical,
+      image: abs('/og/community-default.jpg'),
+      cardImage: true,
       robots: indexable ? 'index,follow' : 'noindex,follow',
       jsonLd: collectionLd(space.name, canonical, description, items),
       breadcrumbJsonLd: communityBreadcrumbJsonLd(null, space, SITE),
@@ -159,7 +163,8 @@ const resolveCommunityItem = gated(async (prefix, slug) => {
       title: `${label(item)}${SUFFIX}`,
       description: flat(item.body).slice(0, 155) || headlineOf(item),
       canonical: abs(item.url),
-      image: item.media[0]?.url, // undefined -> buildHtml's site default card
+      image: item.media[0]?.url || abs('/og/community-default.jpg'),
+      cardImage: !item.media[0]?.url,
       robots: item.is_indexable ? 'index,follow' : 'noindex,follow',
       // Google: a Q&A page uses QAPage instead of (not alongside) DiscussionForumPosting.
       jsonLd: qaPageJsonLd(item, comments, SITE) || discussionForumPostingJsonLd(item, comments, SITE),
@@ -187,6 +192,8 @@ const resolveCommunityGuidelines = gated(async () => {
       title: `Community guidelines${SUFFIX}`,
       description,
       canonical,
+      image: abs('/og/community-default.jpg'),
+      cardImage: true,
       robots: 'index,follow',
       breadcrumbJsonLd: communityBreadcrumbJsonLd({ title: 'Community guidelines', url: '/community/guidelines' }, null, SITE),
       bodyHtml: [

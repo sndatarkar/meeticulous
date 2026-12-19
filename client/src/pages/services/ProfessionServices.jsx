@@ -3,6 +3,8 @@ import { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import ErrorPage from '../ErrorPage';
 import Seo from '../../components/common/Seo';
+import { ogCard } from '../../config/ogImages';
+import { OG_CARDS } from '../../config/ogManifest';
 import { SITE_URL, faqJsonLd, organizationJsonLd } from '../../utils/seo';
 import ServiceCategoryCard from '../../components/services/ServiceCategoryCard';
 import { getProfessionServices } from '../../services/api';
@@ -78,8 +80,9 @@ export default function ProfessionServices() {
       })),
     }] : []),
   ] : undefined;
+  const ogImg = OG_CARDS[`for-${profession}`] ? ogCard(`for-${profession}`) : ogCard('services-directory');
   const seo = (
-    <Seo title={`Book ${withArticle(label)} online | Meeticulous`} description={description} canonical={canonical} robots={robots} jsonLd={jsonLd} />
+    <Seo title={`Book ${withArticle(label)} online | Meeticulous`} description={description} canonical={canonical} image={ogImg} robots={robots} jsonLd={jsonLd} />
   );
 
   if (data?.notFound) return <ErrorPage code={404} />;
@@ -95,6 +98,7 @@ export default function ProfessionServices() {
         title={`Book ${withArticle(label)} online | Meeticulous`}
         description={description}
         canonical={canonical}
+        image={ogImg}
         robots={robots}
         jsonLd={[...jsonLd, organizationJsonLd(), ...(faqLd ? [faqLd] : [])]}
       />
