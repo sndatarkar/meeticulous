@@ -496,3 +496,31 @@ describe('HostProfile — elevation features', () => {
     expect(document.querySelector('.hp-pill-rating-high')).toBeTruthy();
   });
 });
+
+// Audit B / F8 (founder ruling 2026-12-18): social links are free on every plan
+// and every saved link shows on the page, not only the original nine.
+describe('HostProfile — every saved social link renders', () => {
+  test('TikTok and Telegram links show on the public profile', async () => {
+    getHostProfile.mockResolvedValueOnce({
+      data: {
+        host: { ...HOST, plan: 'free', social_links: { tiktok: 'https://tiktok.com/@jane', telegram: 'https://t.me/jane' } },
+        services: SERVICES,
+      },
+    });
+    renderProfile();
+    await screen.findAllByText('Jane Vendor');
+    const hrefs = [...document.querySelectorAll('a')].map((a) => a.getAttribute('href'));
+    expect(hrefs).toContain('https://tiktok.com/@jane');
+    expect(hrefs).toContain('https://t.me/jane');
+  });
+
+  test('an unsafe link is still dropped', async () => {
+    getHostProfile.mockResolvedValueOnce({
+      data: { host: { ...HOST, social_links: { tiktok: 'javascript:alert(1)' } }, services: SERVICES },
+    });
+    renderProfile();
+    await screen.findAllByText('Jane Vendor');
+    const hrefs = [...document.querySelectorAll('a')].map((a) => a.getAttribute('href') || '');
+    expect(hrefs.some((h) => h.startsWith('javascript:'))).toBe(false);
+  });
+});

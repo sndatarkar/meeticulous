@@ -24,6 +24,7 @@ import PageByline from '../../components/common/PageByline';
 import { V2Integrations, V2Pricing, V2About } from './v2Sections';
 import { ArrowRight, Check, FileText, ChevronDown, Mail, CircleCheck } from 'lucide-react';
 import ForFaqIntro from '../../components/common/ForFaqIntro';
+import FooterFade from '../../components/common/footer/FooterFade';
 
 const FOCUS = 'focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-rose';
 const CARD = 'rounded-[24px] border-2 border-[rgba(43,10,20,0.1)]';
@@ -345,15 +346,11 @@ export default function FreelanceSections({ data, wrap, Counter, icons, routeSta
       </section>
 
       {/* ════════ FINAL CTA — a laptop ════════ */}
-      <section className="relative w-full overflow-hidden px-5 py-16 text-center sm:px-8 lg:py-20" style={{ background: "var(--mt-ink)" }}>
+      <section className="ft-fade-pad relative w-full overflow-hidden px-5 py-16 text-center sm:px-8 lg:py-20" style={{ background: "var(--mt-ink)" }}>
+        <FooterFade />
         <div className="relative mx-auto w-full lg:w-[70%]">
           <h2 className="mx-auto font-heading text-[clamp(1.9rem,3.8vw,2.8rem)] font-extrabold leading-tight tracking-[-0.02em] text-white">{finalCta.headline}</h2>
           <p className="mx-auto mt-4 text-[15px] leading-relaxed text-white/70">{finalCta.subline}</p>
-          <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row sm:gap-4">
-            <Link to={routeStart} className={`inline-flex items-center gap-2 rounded-full px-7 py-3.5 text-sm font-bold hover:no-underline ${FOCUS}`} style={{ background: MINT, color: 'var(--v2-dark)' }}>
-                {finalCta.ctaText} <ArrowRight size={16} />
-              </Link>
-          </div>
         </div>
       </section>
     </>

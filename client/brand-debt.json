@@ -242,9 +242,6 @@
   "components/dashboard/BookingDetail.jsx": {
     "radius": 7
   },
-  "components/dashboard/CategoriesSection.jsx": {
-    "rawErrorToast": 1
-  },
   "components/dashboard/DashboardKycBanner.jsx": {
     "radius": 3
   },
@@ -479,7 +476,7 @@
   "pages/CatalogV2.jsx": {
     "radius": 25,
     "shadow": 2,
-    "rawErrorToast": 3
+    "rawErrorToast": 1
   },
   "pages/ClientDetail.jsx": {
     "radius": 18
@@ -624,7 +621,7 @@
   },
   "pages/ServiceDetail.jsx": {
     "colour": 9,
-    "offPalette": 44
+    "offPalette": 39
   },
   "pages/Stats.jsx": {
     "radius": 2
@@ -1107,62 +1104,59 @@
   },
   "pages/for/ArchitectPage.jsx": {
     "colour": 35,
-    "offPalette": 36,
+    "offPalette": 31,
     "radius": 10,
-    "shadow": 4,
+    "shadow": 3,
     "lowContrast": 2
   },
   "pages/for/Astrologers.jsx": {
     "colour": 37,
     "offPalette": 23,
     "radius": 10,
-    "shadow": 12,
-    "lowContrast": 2
+    "shadow": 11,
+    "lowContrast": 1
   },
   "pages/for/BusinessConsultants.jsx": {
     "colour": 26,
     "radius": 11,
-    "shadow": 12,
+    "shadow": 11,
     "lowContrast": 1
   },
   "pages/for/CharteredAccountants.jsx": {
     "colour": 13,
-    "offPalette": 39,
+    "offPalette": 34,
     "radius": 18,
-    "shadow": 9
+    "shadow": 8
   },
   "pages/for/DentistPage.jsx": {
     "colour": 11,
-    "offPalette": 35,
+    "offPalette": 30,
     "radius": 9,
-    "shadow": 8
+    "shadow": 7
   },
   "pages/for/Dermatologists.jsx": {
     "colour": 16,
-    "offPalette": 29,
+    "offPalette": 24,
     "radius": 7,
-    "shadow": 4
+    "shadow": 3
   },
   "pages/for/EntSpecialists.jsx": {
     "colour": 14,
-    "offPalette": 39,
+    "offPalette": 34,
     "radius": 14,
-    "shadow": 9
-  },
-  "pages/for/ForPageFooter.jsx": {
-    "offPalette": 6
+    "shadow": 8
   },
   "pages/for/GeneralPhysicians.jsx": {
     "colour": 19,
-    "offPalette": 35,
+    "offPalette": 30,
     "radius": 10,
-    "shadow": 4
+    "shadow": 2
   },
   "pages/for/Gynecologists.jsx": {
     "colour": 18,
-    "offPalette": 32,
+    "offPalette": 27,
     "radius": 12,
-    "shadow": 3
+    "shadow": 2
   },
   "pages/for/IndustryNavbar.jsx": {
     "radius": 1,
@@ -1176,37 +1170,37 @@
   "pages/for/LifeCoaches.jsx": {
     "colour": 18,
     "radius": 6,
-    "shadow": 5
+    "shadow": 4
   },
   "pages/for/Nutritionists.jsx": {
     "colour": 24,
-    "offPalette": 40,
+    "offPalette": 35,
     "radius": 11,
-    "shadow": 7
+    "shadow": 6
   },
   "pages/for/Ophthalmologists.jsx": {
     "colour": 18,
-    "offPalette": 40,
+    "offPalette": 35,
     "radius": 13,
-    "shadow": 7
+    "shadow": 6
   },
   "pages/for/Pediatricians.jsx": {
     "colour": 16,
-    "offPalette": 30,
+    "offPalette": 25,
     "radius": 10,
-    "shadow": 3
+    "shadow": 2
   },
   "pages/for/Physiotherapists.jsx": {
     "colour": 23,
     "radius": 13,
-    "shadow": 5,
+    "shadow": 3,
     "lowContrast": 1
   },
   "pages/for/ProfessionLanding.jsx": {
     "colour": 1,
     "radius": 9,
     "shadow": 7,
-    "lowContrast": 3
+    "lowContrast": 2
   },
   "pages/for/ProfessionLandingV2.jsx": {
     "colour": 5,
@@ -1217,14 +1211,14 @@
   "pages/for/SalonPage.jsx": {
     "colour": 11,
     "radius": 4,
-    "shadow": 4,
+    "shadow": 3,
     "lowContrast": 1
   },
   "pages/for/Spas.jsx": {
     "colour": 15,
-    "offPalette": 32,
+    "offPalette": 27,
     "radius": 7,
-    "shadow": 5
+    "shadow": 4
   },
   "pages/for/SportsTurf.jsx": {
     "colour": 76,
@@ -1234,9 +1228,9 @@
   },
   "pages/for/Veterinarians.jsx": {
     "colour": 18,
-    "offPalette": 39,
+    "offPalette": 34,
     "radius": 10,
-    "shadow": 8
+    "shadow": 7
   },
   "pages/for/coachSkin.jsx": {
     "colour": 24,
@@ -1245,17 +1239,17 @@
     "lowContrast": 1
   },
   "pages/for/conferenceSkin.jsx": {
-    "colour": 20,
+    "colour": 19,
     "radius": 17
   },
   "pages/for/coworkingSkin.jsx": {
-    "colour": 20,
+    "colour": 19,
     "radius": 18,
     "shadow": 1,
     "lowContrast": 1
   },
   "pages/for/creatorSkin.jsx": {
-    "colour": 30,
+    "colour": 29,
     "radius": 11,
     "shadow": 1
   },
@@ -1309,7 +1303,7 @@
     "radius": 5
   },
   "pages/grow/GrowReviews.jsx": {
-    "radius": 4,
+    "radius": 3,
     "rawErrorToast": 2
   },
   "pages/grow/GrowShell.jsx": {
@@ -1318,7 +1312,7 @@
   },
   "pages/grow/YourPage.jsx": {
     "colour": 7,
-    "radius": 14,
+    "radius": 13,
     "shadow": 1
   },
   "pages/guest/GuestKit.jsx": {

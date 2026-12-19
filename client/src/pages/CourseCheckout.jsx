@@ -41,7 +41,6 @@ const digits = (v) => String(v || "").replace(/\D/g, "");
 // Phone-only accounts carry a placeholder address that receives nothing: never show or send it.
 const realEmail = (v) => (/@users\.meeticulous\.app$/i.test(String(v || "")) ? "" : String(v || ""));
 const isEmail = (v) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(v || "").trim());
-const GSTIN_RE = /^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/;
 const MODE_LABEL = { watch: "Watch on Meeticulous", online: "Google Drive folder" };
 
 // Indian mobile: digits only, a pasted +91 / 0 prefix dropped, capped at 10.
@@ -72,8 +71,7 @@ export default function CourseCheckout() {
   const [loading, setLoading] = useState(true);
   const [step, setStep] = useState("details"); // details | code | payment
   const [payState, setPayState] = useState(null); // opening | null (closed / failed)
-  const [form, setForm] = useState({ name: user?.name || "", phone: cleanPhone(user?.phone || ""), email: realEmail(user?.email), google: "", gstin: "", address: "" });
-  const [showGst, setShowGst] = useState(false);
+  const [form, setForm] = useState({ name: user?.name || "", phone: cleanPhone(user?.phone || ""), email: realEmail(user?.email), google: "" });
   const [buyerState, setBuyerState] = useState({ name: "", code: "" });
   const [errors, setErrors] = useState({});
   const [otp, setOtp] = useState("");
@@ -164,7 +162,7 @@ export default function CourseCheckout() {
   const parts = course.lesson_count ?? course.course_lessons?.length;
   const facts = [parts > 0 && `${parts} ${parts === 1 ? "part" : "parts"}`, MODE_LABEL[online ? "online" : "watch"]].filter(Boolean).join(" · ");
   const set = (k) => (e) => {
-    const v = k === "phone" ? cleanPhone(e.target.value) : k === "gstin" ? e.target.value.toUpperCase().trim() : e.target.value;
+    const v = k === "phone" ? cleanPhone(e.target.value) : e.target.value;
     setForm((f) => ({ ...f, [k]: v }));
     setErrors((er) => (er[k] ? { ...er, [k]: undefined } : er)); // a fixed field drops its error
   };
@@ -175,7 +173,6 @@ export default function CourseCheckout() {
     if (!/^[6-9]\d{9}$/.test(form.phone)) e.phone = form.phone ? "Enter a 10-digit mobile number" : "Enter your mobile number";
     if (!free && !buyerState.code) e.state = "Choose your state";
     if ((guest || form.email.trim()) && !isEmail(form.email)) e.email = form.email ? "Check this email" : "Enter your email";
-    if (!free && form.gstin && !GSTIN_RE.test(form.gstin)) e.gstin = "Enter a valid 15-character GSTIN";
     if (online && !isEmail(form.google)) e.google = "Enter the Google email to share the folder with";
     setErrors(e);
     return Object.keys(e).length === 0;
@@ -214,7 +211,6 @@ export default function CourseCheckout() {
     google_email: online ? form.google.trim() : undefined,
     buyer_phone: form.phone,
     buyer_state: buyerState.name || undefined,
-    ...(!free && form.gstin && { buyer_gstin: form.gstin }),
     buyer_name: form.name.trim() || who?.name,
     buyer_email: form.email.trim() || realEmail(who?.email) || undefined,
     coupon_code: coupon?.code,
@@ -253,7 +249,6 @@ export default function CourseCheckout() {
             razorpay_payment_id: resp.razorpay_payment_id,
             razorpay_order_id: resp.razorpay_order_id,
             razorpay_signature: resp.razorpay_signature,
-            ...(form.address.trim() && { buyer_address: form.address.trim().slice(0, 255) }),
           }).then(() => ({ ok: true }), (err) => ({ ok: false, err })),
         }),
         prefill: { name: b.buyer_name, email: b.buyer_email, contact: form.phone || who?.phone },
@@ -434,7 +429,7 @@ export default function CourseCheckout() {
           <Field id="cc-name" label="Your name" error={errors.name} ok={!!form.name.trim()} wideRow>
             <input id="cc-name" autoComplete="name" placeholder="e.g. Riya Sharma" value={form.name} onChange={set("name")} />
           </Field>
-          <Field id="cc-email" label="Email" error={errors.email} hint={errors.email ? null : "Receipt and invoice"} ok={isEmail(form.email)}>
+          <Field id="cc-email" label="Email" error={errors.email} hint={errors.email ? null : "Your confirmation"} ok={isEmail(form.email)}>
             <input id="cc-email" type="email" inputMode="email" autoComplete="email" placeholder="you@example.com" value={form.email} onChange={set("email")} />
           </Field>
           <Field id="cc-phone" label="WhatsApp number" error={errors.phone} hint={errors.phone ? null : "Your code and course link"} ok={/^[6-9]\d{9}$/.test(form.phone)}>
@@ -446,25 +441,14 @@ export default function CourseCheckout() {
               <input id="cc-google" type="email" inputMode="email" autoComplete="off" placeholder="you@gmail.com" value={form.google} onChange={set("google")} />
             </Field>
           )}
-          {/* State = place of supply for the GST invoice. Only a paid course has one. */}
+          {/* State = place of supply, kept on the purchase for tax records. No
+              Meeticulous invoice comes with a course (no Platform Fee on goods). */}
           {!free && (
-            <Field id="cc-state" label="State" error={errors.state} hint="Needed for your GST invoice." ok={!!buyerState.code} wideRow>
+            <Field id="cc-state" label="State" error={errors.state} hint="For tax records." ok={!!buyerState.code} wideRow>
               <BillingStateInput id="cc-state" value={buyerState.name} required invalid={!!errors.state} describedBy="cc-state-hint"
                 onChange={(name, code) => { setBuyerState({ name, code }); if (code) setErrors((er) => ({ ...er, state: undefined })); }} />
             </Field>
           )}
-          {!free && (showGst ? (
-            <>
-              <Field id="cc-gstin" label="GSTIN (optional)" error={errors.gstin}>
-                <input id="cc-gstin" autoComplete="off" autoCapitalize="characters" value={form.gstin} onChange={set("gstin")} />
-              </Field>
-              <Field id="cc-address" label="Billing address (optional)">
-                <input id="cc-address" autoComplete="street-address" maxLength={255} value={form.address} onChange={set("address")} />
-              </Field>
-            </>
-          ) : (
-            <button type="button" className="ck-link ck-link--plain ck-wide justify-self-start" onClick={() => setShowGst(true)}>+ Add GSTIN for your invoice</button>
-          ))}
           {/* Enter in any field submits; the visible button lives in the frame. */}
           <button type="submit" hidden aria-hidden="true" tabIndex={-1} />
         </form>

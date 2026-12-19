@@ -1637,6 +1637,19 @@ const rescheduleBooking = async (req, res) => {
     const isHostReschedule = req.user?.id === booking.host_id;
     const isGuestReschedule = !isHostReschedule;
 
+    // Audit B / F10: the host's booking caps (Pro, v3.213) bind a guest moving
+    // their booking just as they bind a new one. No guest identity is passed —
+    // a move does not change how many bookings the guest holds — and the booking
+    // being moved is left out of the day / week counts. The host moving a
+    // booking from the dashboard is not capped.
+    if (isGuestReschedule) {
+      const capCheck = await checkBookingCaps({
+        supabaseAdmin, hostId: booking.host_id, hostProfile: hostOf(booking), avail,
+        scheduledAt: scheduled_at, excludeBookingId: req.params.id,
+      });
+      if (!capCheck.allowed) return res.status(409).json({ message: capCheck.message });
+    }
+
     // Reschedule fee — platform-kept, "first reschedule free". A guest's first
     // move (reschedule_count 0) is always free; from the second onward, if the
     // reschedule_fee flag is ON and the vendor set a fee > 0, a valid Razorpay
@@ -1860,12 +1873,14 @@ const rescheduleBooking = async (req, res) => {
       // [host, guest, service, newTime] (same shape as customerParams/vendorParams,
       // no actionLink → exactly 4). The ack/confirm link stays in email + in-app.
       const rescheduleCtx = { guestName: booking.guest_name, serviceTitle: s?.title, hostName: host.name, when: newWhen };
-      // Guest email always goes; the WhatsApp leg (phone) only inside the Pro gate.
-      if (booking.guest_email || (rescheduleNotify && booking.guest_phone)) {
+      // Guest email always goes. The WhatsApp leg is a Pro perk only when email can
+      // carry the notice: a phone-only guest always hears their booking moved (audit F19).
+      const guestPhone = (rescheduleNotify || !booking.guest_email) ? booking.guest_phone : null;
+      if (booking.guest_email || guestPhone) {
         await NotificationEngine.send({
           event: "BOOKING_RESCHEDULED_CUSTOMER",
           data: {
-            email: booking.guest_email, phone: rescheduleNotify ? booking.guest_phone : null, name: booking.guest_name,
+            email: booking.guest_email, phone: guestPhone, name: booking.guest_name,
             templateParams: customerParams(rescheduleCtx),
             emailData: { ...rescheduleData, ack_url: isHostReschedule ? ackUrl : "" },
             emailUser: { name: booking.guest_name, email: booking.guest_email },

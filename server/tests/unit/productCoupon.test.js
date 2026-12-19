@@ -42,7 +42,7 @@ const couponService = require('../../services/couponService');
 const { createProductOrder } = require('../../controllers/paymentController');
 
 const res = () => { const r = {}; r.status = jest.fn().mockReturnValue(r); r.json = jest.fn().mockReturnValue(r); return r; };
-const product = { id: 'prod_1', title: 'Guide', price: 400, host_id: 'h1', is_active: true };
+const product = { id: 'prod_1', title: 'Guide', price: 400, host_id: 'h1', is_active: true, file_url: 'h1/guide.pdf' };
 const ordersCreate = jest.fn().mockResolvedValue({ id: 'order_1', amount: 30000, currency: 'INR' });
 const body = (extra = {}) => ({ product_id: 'prod_1', buyer_email: 'b@x.com', buyer_name: 'Bee', buyer_phone: '+91 98765 43210', otp: '123456', ...extra });
 

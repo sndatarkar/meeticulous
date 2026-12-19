@@ -96,7 +96,7 @@ export const PREMIUM_PLAN = {
     "Guests reschedule themselves + reschedule alerts",
     "Client CRM: every client, full history & export",
     "Day-21 rebook automation",
-    "Creator Intelligence: forecast, win-back, benchmarks",
+    "Creator Intelligence: forecast, win-back, audience & demand",
     "Booking caps per day, week and guest",
     "Unlimited AI service writing",
     "Priority support",
@@ -176,6 +176,10 @@ export const PREMIUM_USD_ANNUAL_SAVE_PCT = Math.round((1 - PREMIUM_PLAN_USD.year
  * contactVisibility (15-min window) · theme palettes (hostController) · booking
  * caps (lib/bookingCaps) · limits.ai_generations · limits.insights · support_type.
  *
+ * Equal on both plans, so no row (founder 2026-12-18): social links (all 15 on
+ * every plan). Peer benchmarks are not built and stay off this page until there
+ * are enough hosts per profession; tests/planMatrixHonesty.test.js guards both.
+ *
  * Deliberately ABSENT (spec §6): calendar integrations (limits.calendar_integrations
  * is read by no server code), support response times, custom cancellation presets
  * (behind the OFF pro_cancellation_policy flag), and Explore priority (not built
@@ -252,7 +256,7 @@ export const PLAN_MATRIX = [
       { label: "Day-21 rebook automation", free: false, premium: true },
       { label: "Booking caps per day, week & guest", free: false, premium: true },
       { label: "AI service writing", free: limited("10 generations a month"), premium: "Unlimited" },
-      { label: "Creator Intelligence — forecast, win-back, benchmarks, audience, cohorts, moves", free: false, premium: true },
+      { label: "Creator Intelligence — forecast, win-back, audience, demand, cohorts, moves", free: false, premium: true },
     ],
   },
   {
@@ -260,7 +264,6 @@ export const PLAN_MATRIX = [
     rows: [
       { label: "Testimonials & guest reviews", free: "Unlimited", premium: "Unlimited" },
       { label: "Page colours", free: limited("4 brand colours"), premium: "18 colours" },
-      { label: "Social links", free: limited("4 — Instagram, Facebook, LinkedIn, email"), premium: "All 15" },
       { label: "Community forum + Tithi", free: true, premium: true },
       { label: "Support", free: "Email", premium: "Priority queue" },
     ],

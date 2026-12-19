@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { X } from 'lucide-react';
+import { Link2, X } from 'lucide-react';
+import { socialLabel } from '../../utils/socialLinks';
 import { MtArrowRight, MtMoon, MtSun, MtVerified } from './ProfileIcons';
 
 const EE_PINK = '/brand/ds/02-ee/mt-ee-pink.svg';
@@ -403,9 +404,9 @@ export default function ProfileIdentityCard({
         {socialLinks.length > 0 && (
           <div className="hp-social-row" aria-label="Social profiles">
             {socialLinks.map(({ key, href }) => {
+              // Platforms without a drawn glyph get a plain link mark.
               const path = SOCIAL_PATHS[key];
-              if (!path) return null;
-              const label = key.charAt(0).toUpperCase() + key.slice(1);
+              const label = socialLabel(key);
               return (
                 <a
                   key={key}
@@ -416,19 +417,23 @@ export default function ProfileIdentityCard({
                   title={label}
                   aria-label={label}
                 >
-                  <svg
-                    width="15"
-                    height="15"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="1.9"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    viewBox="0 0 24 24"
-                    aria-hidden="true"
-                  >
-                    {path}
-                  </svg>
+                  {path ? (
+                    <svg
+                      width="15"
+                      height="15"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="1.9"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      viewBox="0 0 24 24"
+                      aria-hidden="true"
+                    >
+                      {path}
+                    </svg>
+                  ) : (
+                    <Link2 width={15} height={15} strokeWidth={1.9} aria-hidden="true" />
+                  )}
                 </a>
               );
             })}
