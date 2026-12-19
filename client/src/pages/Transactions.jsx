@@ -12,6 +12,7 @@ import { isPreviewEnabled, getPreviewTransactions, filterPreviewTransactions } f
 import { PageHeading, SubNav } from "../components/dashboard/ui/v2";
 import { MONEY_NAV } from "./dashboardNav";
 import MeetDropdown from "../components/ui/MeetDropdown";
+import { fetchAllPages } from '../utils/fetchAllPages';
 
 /* ==========================================================================
  * Transactions — redesigned content area (the host console shell/ConsoleSidebar
@@ -372,8 +373,7 @@ const Transactions = ({ embedded = false } = {}) => {
       if (isPreviewEnabled()) {
         rows = filterPreviewTransactions(getPreviewTransactions() || [], { search, status, dateFrom: dateFromFor(dateRange), sort });
       } else {
-        const { data: res } = await getTransactions(params({ page: 1, limit: EXPORT_LIMIT }));
-        rows = res.data || [];
+        rows = await fetchAllPages((page, limit) => getTransactions(params({ page, limit })).then(({ data: res }) => res?.data || []), EXPORT_LIMIT);
       }
       if (rows.length === 0) { toast.error("No transactions to export."); return; }
       const esc = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;

@@ -506,16 +506,18 @@ const TEMPLATES = [
 
   {
     event_key: 'SUBSCRIPTION_EXPIRING', audience: 'all', category: 'Subscription', sender_key: 'payments',
-    name: 'Premium Expiring', subject: 'Your {{plan_name}} plan renews on {{expiry_date}}',
-    preview_text: 'Stay on {{plan_name}} to keep 0% commission on appointments.',
+    // Sent only when the plan will NOT renew (no active mandate). Starter's terms come
+    // from the free plan row: commission_pct, crm_limit (subscriptionExpiry.js).
+    name: 'Premium Expiring', subject: 'Your {{plan_name}} plan ends on {{expiry_date}}',
+    preview_text: 'Renew to keep 0% commission on appointments.',
     email_category: 'Action Needed',
-    email_reason: 'You received this email because your Meeticulous subscription is due to renew soon.',
+    email_reason: 'You received this email because your Meeticulous plan ends soon and is not set to renew.',
     html_content:
-      design({ family: 'transactional', status: 'pending', label: 'Renews soon' }) +
-      hero('Your {{plan_name}} plan renews on {{expiry_date}}', 'Hi {{first_name}}, stay on {{plan_name}} and you keep 0% commission on appointments.') +
-      D.EmailDetails([['Plan', '{{plan_name}}'], ['Renews on', '{{expiry_date}}']]) +
+      design({ family: 'transactional', status: 'pending', label: 'Ends soon' }) +
+      hero('Your {{plan_name}} plan ends on {{expiry_date}}.', 'Hi {{first_name}}, it is not set to renew. After that, appointments carry {{commission_pct}}% commission, the client list shows your {{crm_limit}} most recent clients with phone numbers masked, and Day-21 rebook stops.') +
+      D.EmailDetails([['Plan', '{{plan_name}}'], ['Ends on', '{{expiry_date}}']]) +
       '<!--cta-->' +
-      D.EmailNotice({ tone: 'warning', title: 'What if it lapses?', body: 'You move to Starter, and its commission on appointments comes back. Your services, bookings and clients stay exactly as they are.' }),
+      D.EmailNotice({ tone: 'warning', title: 'Nothing is deleted', body: 'Your services, bookings and clients stay exactly as they are. Renew any time to get the Pro tools back.' }),
     cta_label: 'Renew {{plan_name}}', cta_url: '{{renew_url}}',
   },
 

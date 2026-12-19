@@ -20,7 +20,6 @@ import Reveal from '../../components/home/Reveal';
 import { ArrowRight, Check, Sparkles, ShieldCheck, Plus } from 'lucide-react';
 import useLenis from '../../hooks/useLenis';
 import Seo from '../../components/common/Seo';
-import OperatorCredit from '../../components/common/OperatorCredit';
 import PageGuides from '../../components/common/PageGuides';
 import PageByline from '../../components/common/PageByline';
 import ErrorPage from '../ErrorPage';
@@ -33,6 +32,7 @@ import { getProfessionLanding } from './professionLandingData';
 import ProfessionLandingV2 from './ProfessionLandingV2';
 import { getV2Landing } from './professionLandingV2Data';
 import ForFaqIntro from '../../components/common/ForFaqIntro';
+import FooterFade from '../../components/common/footer/FooterFade';
 
 const ROUTE_START = '/become-a-host';
 const NAV = [
@@ -41,27 +41,7 @@ const NAV = [
   { label: 'Pricing', href: '#pricing' },
   { label: 'FAQ', href: '#faq' },
 ];
-const YEAR = 2026;
 
-/* ── Minimal page footer — brand line + accent trust line + "Made for India's …" ── */
-function ForFooter({ madeFor, label }) {
-  return (
-    <footer className="border-t border-black/10 px-5 py-12 text-center sm:px-8" style={{ background: 'var(--lp-primary)' }}>
-      <div className="mx-auto max-w-3xl">
-        <div className="text-lg font-bold text-white">Meeticulous</div>
-        <p className="mt-2 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-sm text-white/60">
-          <span>© {YEAR} All rights reserved.</span>
-        </p>
-        <p className="mt-4 text-sm font-semibold" style={{ color: 'var(--lp-accent)' }}>
-          <OperatorCredit />
-        </p>
-        <p className="mt-4 text-xs uppercase tracking-[0.18em] text-white/40">
-          Made for {madeFor || `India's ${label}`}
-        </p>
-      </div>
-    </footer>
-  );
-}
 
 /* ── Single-open, smoothly-animated FAQ accordion (fixes native <details>).
       Two columns on sm+, odd/even split — same layout as the dedicated /for pages. ── */
@@ -642,9 +622,10 @@ function ProfessionLandingV1() {
 
       {/* ════════════════ FINAL CTA (dark, themed, urgency) ════════════════ */}
       <section
-        className="px-5 py-24 text-center text-white sm:px-8"
+        className="relative overflow-hidden ft-fade-pad px-5 py-24 text-center text-white sm:px-8"
         style={{ background: 'linear-gradient(160deg, var(--lp-hero-from), var(--lp-hero-to))' }}
       >
+        <FooterFade />
         <div className="mx-auto w-full lg:w-[70%]">
 
           {finalCta.urgency && (
@@ -659,14 +640,10 @@ function ProfessionLandingV1() {
             {finalCta.subline}
           </Reveal>
           <Reveal delay={0.18} className="mt-8">
-            <Link to={ROUTE_START} className="inline-flex items-center justify-center gap-2 rounded-full px-8 py-4 text-sm font-semibold text-white shadow-lg transition-all hover:no-underline" style={{ background: 'var(--lp-accent-cta)' }}>
-              {finalCta.ctaText} <ArrowRight size={16} />
-            </Link>
           </Reveal>
         </div>
       </section>
 
-      <ForFooter madeFor={madeFor} label={label} />
     </div>
   );
 }

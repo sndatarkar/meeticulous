@@ -1,6 +1,6 @@
 ---
-last_verified: 2026-12-09
-verified_against: server/services/planService.js, server/middleware/planMiddleware.js, client/src/App.jsx
+last_verified: 2026-12-18
+verified_against: server/services/planService.js, server/middleware/planMiddleware.js, server/services/subscriptionService.js, client/src/data/plans.js
 product_area: plans
 ---
 
@@ -10,8 +10,8 @@ Meeticulous has two plans: **Starter** and **Pro**. See the [pricing](/pricing) 
 
 ## The plans
 
-- **Starter** — free forever. Unlimited services, bookings and digital products, your booking page, online payments, 24-hour and 1-hour booking reminders, video courses, coupons and GST invoices. We take **9%** of appointments (**12%** of products, courses and memberships, everything included) when you actually get paid, and nothing when you don't.
-- **Pro** — **₹199 a month**, or **₹1,199 a year** (about ₹3 a day — pay for six months, get twelve). Appointment commission drops to **0%**, with no monthly limit, and products, courses and memberships to **6%**, everything included. You also get the full Client CRM, guest self-reschedule and reschedule alerts, day-21 rebook automation, Creator Intelligence, booking caps, all 18 page colours and 15 social links, unlimited AI service writing, and priority support.
+- **Starter** — free forever. Unlimited services, bookings and digital products, your booking page, online payments, 24-hour and 1-hour booking reminders, video courses, coupons, GST invoices, all 15 social links on your page and unlimited testimonials. We take **9%** of appointments (**12%** of products, courses and memberships, everything included) when you actually get paid, and nothing when you don't.
+- **Pro** — **₹199 a month**, or **₹1,199 a year** (about ₹3 a day — pay for six months, get twelve). Appointment commission drops to **0%**, with no monthly limit, and products, courses and memberships to **6%**, everything included. You also get the full Client CRM, guest self-reschedule and reschedule alerts, day-21 rebook automation, Creator Intelligence, booking caps, all 18 page colours, unlimited AI service writing, and priority support.
 
 All prices include GST. Exact figures and the full comparison live on the [pricing](/pricing) page.
 
@@ -31,6 +31,8 @@ No. Both plans include unlimited services, unlimited bookings and unlimited digi
 
 Starter caps a few things: **service categories** (1 — your primary profession), **AI service writing** (10 generations a month), **free (₹0) services** (2), and the **Client CRM** (your 50 most recent clients). A free service is meant as a taster — a free discovery call — rather than a way to run a whole business at no cost; list more than a couple and you either set a price or move to Pro. Pro removes these caps.
 
+Social links and testimonials are not capped on either plan: every host can add all 15 social links and as many testimonials as they like.
+
 ## What does "0% commission" mean?
 
 On Pro we take no percentage of your appointment price, however much you earn, and 6% of products, courses and memberships. On appointments you keep the rest, minus the payment-gateway fee and any statutory taxes. On products, courses and memberships the rate is everything included — gateway fees and taxes are on us, so you keep exactly 94% on Pro (88% on Starter); your invoice shows the full breakdown. On Starter, 9% applies per appointment and 12% on products, courses and memberships. A separate flat ₹10 **Platform Fee** (GST included) is paid by your guest on appointments of ₹300 or more, on both plans — never on free services, products, courses or memberships; see [pricing and commission](/help/docs/pricing-and-commission).
@@ -49,15 +51,19 @@ Yes. Switching applies your unused time as free days on the new cadence, so you 
 
 ## Does my subscription renew automatically?
 
-Yes. Pro renews automatically at the end of each period until you cancel. You will get a reminder email before it renews.
+Yes. Pro renews automatically at the end of each period until you cancel, and you get a receipt each time it renews.
+
+## What if my renewal payment fails?
+
+Pro stays on for up to **3 days** after your renewal date while Razorpay retries the payment. If a retry goes through, nothing changes. If it has not gone through by then, or the retries run out sooner, your account moves to Starter; nothing is deleted, and you can subscribe again from the **Upgrade** page.
 
 ## Cancelling
 
-You can cancel any time — there is no lock-in beyond the billing period you have already paid for. Your plan stays active until that period ends, then your account returns to Starter.
+You can cancel any time — there is no lock-in beyond the billing period you have already paid for. Your plan stays active until that period ends, then your account returns to Starter. The 3-day renewal grace does not apply after you cancel: Pro ends on the last day you paid for.
 
 ## What happens when my plan expires or I cancel?
 
-Your account returns to the free Starter plan. **Nothing is deleted.** Your services, bookings, clients, digital products, earnings history, and booking link all stay exactly as they are — you simply lose the Pro features (0% appointment commission, the Client CRM, the extra automation) until you resubscribe.
+Your account returns to the free Starter plan. **Nothing is deleted.** Your services, bookings, clients, digital products, earnings history, and booking link all stay exactly as they are — you simply lose the Pro features until you resubscribe. In practice that means: appointments carry Starter's 9% commission (12% on products, courses and memberships), your client list shows your 50 most recent clients with phone numbers masked to the last 4 digits, day-21 rebook stops, guests can no longer reschedule themselves, and Creator Intelligence is locked again. Your social links and testimonials stay on your page exactly as they are.
 
 ## Will I lose my services, clients or digital products?
 
@@ -79,7 +85,7 @@ Yes. Renewing early extends your existing period rather than replacing it.
 
 ## Will I get a reminder before my subscription expires?
 
-Yes — we email you before your plan renews or lapses, so a renewal is never a surprise.
+If your plan is set to end (you cancelled, or a renewal could not be collected), we email you before it ends. A plan that is renewing normally does not get a warning email, just the receipt when it renews.
 
 ## My plan shows as free after I paid
 

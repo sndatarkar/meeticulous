@@ -7,6 +7,7 @@ import { overviewHtml, overviewText } from '../../utils/productOverview';
 import { useEffect, useState } from 'react';
 import { Navigate, useLocation, useNavigate, useParams } from 'react-router-dom';
 import toast from 'react-hot-toast';
+import { toastError } from '../../utils/toastError';
 import {
   getMyProducts, createProduct, updateProduct, deleteProduct, uploadProductFile,
 } from '../../services/api';
@@ -171,7 +172,9 @@ export default function ProductEditor() {
       const fieldMsg = Array.isArray(data?.errors) && data.errors.length
         ? data.errors.map((x) => x.message).join(' · ')
         : null;
-      toast.error(fieldMsg || data?.message || 'Failed to save', data?.upgrade_required ? { duration: 5000 } : undefined);
+      // A plan limit gets the toast with the "See Pro" link (audit F16).
+      if (data?.upgrade_required) toastError(err, 'Failed to save');
+      else toast.error(fieldMsg || data?.message || 'Failed to save');
     } finally {
       setSaving(false);
     }
@@ -179,7 +182,7 @@ export default function ProductEditor() {
 
   const doDelete = async () => {
     try { await deleteProduct(id); draft.clear(); toast.success('Product deleted'); navigate('/dashboard/products'); }
-    catch { toast.error('Failed to delete'); }
+    catch (err) { toastError(err, 'Could not delete'); setConfirmDelete(false); } // 409 = sold, hide instead
   };
 
   const page = (body) => (

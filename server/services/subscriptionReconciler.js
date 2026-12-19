@@ -24,7 +24,10 @@ const subscriptionService = require('./subscriptionService');
 // How long a mandate may sit un-authorized before it's treated as abandoned.
 // UPI AutoPay authorization completes within minutes, so an hour is generous.
 const PENDING_TTL_MIN = Number(process.env.SUBSCRIPTION_PENDING_TTL_MIN || 60);
-const PRE_AUTH_STATES = ['created', 'authenticated', 'pending'];
+// Only a mandate that was never authorised can be abandoned. 'authenticated'
+// (authorised, deferred start) and 'pending' (a renewal charge failed, Razorpay
+// is retrying — markPending, F5) are live mandates and are never released.
+const RELEASABLE_STATES = ['created'];
 
 // platform_settings row holding the last-run summary, surfaced read-only in
 // Admin → Settings → Payment so an operator can see orphan cleanup activity.
@@ -65,7 +68,9 @@ async function reconcile() {
   const { data: pending } = await supabaseAdmin
     .from('profiles')
     .select('id, razorpay_subscription_id, updated_at')
-    .eq('subscription_status', 'pending')
+    // 'authenticated' rows (mandate authorised, first charge not yet taken) stay
+    // in the scan so a missed subscription.charged webhook is still healed.
+    .in('subscription_status', ['pending', 'authenticated'])
     .not('razorpay_subscription_id', 'is', null)
     .limit(100);
 
@@ -80,11 +85,14 @@ async function reconcile() {
       if (subscriptionService.ACTIVE_STATES.includes(rzpSub.status)) {
         const r = await subscriptionService.activateFromSubscription({ rzpSub });
         if (r.activated) healed++;
+      } else if (subscriptionService.PENDING_AUTH_STATES.includes(rzpSub.status)) {
+        // Authorised mandate, no charge yet (e.g. a switch's deferred start_at).
+        // Not abandoned → never released; not paid → never activated (F1).
       } else if (rzpSub.status === 'halted') {
         await subscriptionService.markHalted(rzpSub);
       } else if (['cancelled', 'expired', 'completed'].includes(rzpSub.status)) {
         await subscriptionService.markCancelled(rzpSub);
-      } else if (PRE_AUTH_STATES.includes(rzpSub.status) && ageMs > ttlMs) {
+      } else if (RELEASABLE_STATES.includes(rzpSub.status) && ageMs > ttlMs) {
         // Mandate never authorized within the grace window → abandoned. Cancel
         // the dangling mandate and free the vendor to retry.
         await releaseOrphan(p.id, p.razorpay_subscription_id, { cancel: true });

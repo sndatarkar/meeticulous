@@ -530,6 +530,30 @@ describe('pricingReply — 2026-12-09 routing fixes', () => {
   });
 });
 
+// 2026-12-18 sample-question set (docs/tithi/sample-questions-courses-products.md):
+// changing an item's price, or making an item free, is a how-to for the help docs —
+// the plans overview answered "Can I change my course price?" with plan prices.
+describe('pricingReply — item price changes and free items go to the docs', () => {
+  test.each([
+    'Can I change the price of my course after publishing it?',
+    'Edit course price?',
+    'Course ka price baad mein badal sakte hain kya?',
+    'Course publish karne ke baad price change kar sakta hoon?',
+    'Product ki price kaise change karun?',
+    'Is it possible to change the price of a digital product after it has been published?',
+    'Is it possible to offer a course free of charge?',
+    'Is it possible to offer a digital product free of charge?',
+  ])('%s → null', (q) => {
+    expect(pricingReply(q)).toBeNull();
+  });
+  test('commission and plan questions about goods stay deterministic', () => {
+    expect(pricingReply('How much commission does Meeticulous take on course sales?')).toMatch(/12%/);
+    expect(pricingReply('Digital product bechne pe Meeticulous kitna commission leta hai?')).toMatch(/12%/);
+    expect(pricingReply('Does the buyer pay any extra fee on a digital product?')).toMatch(/no Platform Fee/);
+    expect(pricingReply('is starter free of charge')).toMatch(/₹0, free forever/);
+  });
+});
+
 describe('the AI is down (no credits)', () => {
   const { AI_DOWN_HANDOFF } = require('../../services/botService');
   const doc = chunk({ source_file: 'docs/help/deleting-your-account.md', heading: 'Deleting your account', content: '## Deleting your account\nOur team removes it for you.' });

@@ -527,8 +527,6 @@ export const getAvailableSlots = (host_id, service_id, date) =>
 // ── Payments ──────────────────────────────────────────────────
 export const createPaymentOrder   = (data) => API.post('/payment/create-order', data);
 export const verifyPayment        = (data) => API.post('/payment/verify', data);
-export const subscribePlan        = (data) => API.post('/payment/subscribe', data);
-export const verifySubscription   = (data) => API.post('/payment/verify-subscription', data);
 // Auto-renewing subscriptions (Razorpay Subscriptions)
 export const createSubscription   = (data) => API.post('/payment/subscription/create', data);
 export const syncSubscription     = ()     => API.post('/payment/subscription/sync');
