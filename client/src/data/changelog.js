@@ -238,14 +238,14 @@ export const PEOPLE = {
   mohini: { name: 'Mohini Daf', role: 'Web Designer' },
 };
 
-// Every release credits the core team. Releases that upgraded Tithi (the chatbot)
-// also credit Mohini, who worked on those upgrades.
+// Every release credits the core team. Mohini worked on the Tithi (chatbot)
+// releases 1.3.0 and 1.4.0, so those also credit her.
 // A release can list its own people with `people: ['shubham', …]`.
 const CORE_TEAM = ['shubham', 'aastha'];
-const CHATBOT_RELEASES = new Set(['2.6.0', '2.5.0', '2.4.0', '2.0.0', '1.4.0', '1.3.0']);
+const MOHINI_RELEASES = new Set(['1.4.0', '1.3.0']);
 
 export const peopleFor = (r) => {
-  const keys = r?.people || [...CORE_TEAM, ...(CHATBOT_RELEASES.has(r?.version) ? ['mohini'] : [])];
+  const keys = r?.people || [...CORE_TEAM, ...(MOHINI_RELEASES.has(r?.version) ? ['mohini'] : [])];
   return keys.map((k) => PEOPLE[k]).filter(Boolean);
 };
 

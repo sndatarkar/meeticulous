@@ -41,8 +41,11 @@ describe('Changelog credits', () => {
     expect(screen.queryByText('Tithi')).toBeNull();
   });
 
-  it('credits Mohini on chatbot releases, and lists the team as JSON-LD authors', () => {
-    renderAt('2.5.0');
+  it('credits Mohini on 1.3.0 and 1.4.0 only, and lists the team as JSON-LD authors', () => {
+    const { unmount } = renderAt('2.5.0');
+    expect(screen.queryByText('Mohini Daf')).toBeNull();
+    unmount();
+    renderAt('1.3.0');
     expect(screen.getByText('Mohini Daf')).toBeInTheDocument();
     expect(screen.getByText('Web Designer')).toBeInTheDocument();
     const ld = [...document.head.querySelectorAll('script[type="application/ld+json"]')].map((e) => e.textContent).join('');
