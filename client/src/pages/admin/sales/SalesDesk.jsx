@@ -1,8 +1,9 @@
 import { useEffect, useState, useCallback } from 'react';
 import toast from 'react-hot-toast';
+import { toastError } from '../../../utils/toastError';
 import { PageHeader, Card, Skeleton } from '../../../components/admin/ui';
 import LeadDrawer from './LeadDrawer';
-import { crmGetDesk, crmSetStatus, crmCreateFollowUp } from '../../../services/api';
+import { crmGetDesk, crmSetStatus, crmCreateFollowUp, crmJobStatus, crmRunJob } from '../../../services/api';
 import { relTime } from './salesConstants';
 import { confirmDialog } from '../../../components/admin/ui/ConfirmDialog';
 
@@ -106,6 +107,40 @@ function QueueSection({ q, data, onOpen, onAction }) {
   );
 }
 
+// Run-now buttons: the CRM jobs run on slow timers (they once cost ~315k DB calls
+// a day), so the team refreshes right before working the desk. Never sends email.
+export function RunNowBar({ onDone }) {
+  const [jobs, setJobs] = useState([]);
+  const [busy, setBusy] = useState(null);
+  const loadJobs = useCallback(() => { crmJobStatus().then(({ data }) => setJobs(data || [])).catch(() => {}); }, []);
+  useEffect(() => { loadJobs(); }, [loadJobs]);
+
+  const run = async (key) => {
+    setBusy(key);
+    try {
+      const { data } = await crmRunJob(key);
+      if (data?.ran) { toast.success('Done'); onDone?.(); }
+      else toast('Already running — try again in a minute');
+    } catch (e) {
+      toastError(e, 'running that job');
+    } finally { setBusy(null); loadJobs(); }
+  };
+
+  if (!jobs.length) return null;
+  return (
+    <div className="flex flex-wrap items-center gap-2 mb-4 text-[12px]">
+      <span className="adm-t3">Refresh data:</span>
+      {jobs.map((j) => (
+        <button key={j.key} type="button" disabled={!!busy} onClick={() => run(j.key)}
+          className="px-3 py-1 rounded-full border border-neutral-200 hover:border-maroon/50 adm-t2 disabled:opacity-50">
+          {busy === j.key ? 'Running…' : j.label}
+          <span className="adm-t3 ml-1.5">{j.lastRunAt ? relTime(j.lastRunAt) : 'never'}</span>
+        </button>
+      ))}
+    </div>
+  );
+}
+
 export default function SalesDesk() {
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -156,6 +191,8 @@ export default function SalesDesk() {
           </div>
         }
       />
+
+      <RunNowBar onDone={load} />
 
       {error ? (
         <Card className="rounded-2xl p-8 text-center">

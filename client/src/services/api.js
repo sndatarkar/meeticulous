@@ -897,6 +897,8 @@ export const crmImportCommit     = (rows, listId) =>
   batchedImport((body) => API.post('/admin/crm/import/commit', body), rows, listId);
 export const crmLeadsExportCsv   = (params)      => API.get('/admin/crm/leads/export.csv', { params, responseType: 'blob' });
 export const crmRefreshAttribution = ()          => API.post('/admin/crm/attribution/refresh');
+export const crmJobStatus         = ()            => API.get('/admin/crm/jobs');
+export const crmRunJob            = (key)         => API.post(`/admin/crm/jobs/${key}/run`);
 export const crmListTemplates    = (channel)     => API.get('/admin/crm/templates', { params: channel ? { channel } : {} });
 export const crmCreateTemplate   = (data)        => API.post('/admin/crm/templates', data);
 export const crmUpdateTemplate   = (id, data)    => API.patch(`/admin/crm/templates/${id}`, data);

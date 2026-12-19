@@ -4,6 +4,8 @@ import { describe, test, expect, vi, beforeEach } from 'vitest';
 // Mock the API + the drawer (its LeadPanel deps are irrelevant to the action logic).
 vi.mock('../services/api', () => ({
   crmGetDesk: vi.fn(),
+  crmJobStatus: vi.fn(() => Promise.resolve({ data: [] })),
+  crmRunJob: vi.fn(),
   crmSetStatus: vi.fn(() => Promise.resolve({ data: {} })),
   crmCreateFollowUp: vi.fn(() => Promise.resolve({ data: {} })),
 }));
