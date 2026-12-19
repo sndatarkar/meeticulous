@@ -530,6 +530,15 @@ const refreshAttribution = async (req, res) => {
   try { res.json(await attribution.run()); } catch (e) { safeError(res, e); }
 };
 
+// ── Run now (manual CRM jobs; never send — see services/crm/manualRun.js) ──
+const jobStatus = async (req, res) => {
+  try { res.json(await require('../services/crm/manualRun').status()); } catch (e) { safeError(res, e); }
+};
+const runJob = async (req, res) => {
+  try { res.json(await require('../services/crm/manualRun').runNow(req.params.key)); }
+  catch (e) { e?.status ? res.status(e.status).json({ message: e.message }) : safeError(res, e); }
+};
+
 // ── Cold Calling (call queue + outcomes) ─────────────────────
 // Service errors carry .status (400/404) with a safe, user-facing message.
 const coldCallError = (res, e) => (e?.status ? res.status(e.status).json({ message: e.message }) : safeError(res, e));
@@ -595,7 +604,7 @@ module.exports = {
   getRelationships, completeRecommendation, snoozeRecommendation, dismissRecommendation,
   listFollowUps, createFollowUp, completeFollowUp, cancelFollowUp,
   listSequences, createSequence, enroll,
-  bulk, importPreview, importCommit, exportCsv, refreshAttribution, cleanEmail,
+  bulk, importPreview, importCommit, exportCsv, refreshAttribution, jobStatus, runJob, cleanEmail,
   listLists, createList, getListById,
   listTemplates, createTemplate, updateTemplate, deleteTemplate,
   listTags, createTag, updateTag, deleteTag,
