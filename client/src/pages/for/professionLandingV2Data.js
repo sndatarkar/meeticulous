@@ -21,6 +21,7 @@
  */
 
 import { DEFAULT_THEME_COLOR } from '../../utils/themeUtils.js';
+import { ogCard } from '../../config/ogImages.js';
 
 export const V2_LANDING = {
   'driving-schools': {
@@ -57,7 +58,7 @@ export const V2_LANDING = {
       ogTitle: 'Still booking driving lessons over phone calls? Fix it for ₹4/day.',
       ogDescription:
         'Learners pick a lesson slot, pay online, and get reminded — automatically. The booking page every driving school in India should already have.',
-      ogImage: 'https://company-assets.meeticulous.in/images/seo/for-driving-schools-og-1200x630.jpg',
+      ogImage: ogCard('for-driving-schools'),
     },
 
     // ── Hero ──────────────────────────────────────────────────────────────────
@@ -213,7 +214,7 @@ export const V2_LANDING = {
       ogTitle: 'Still answering "is the hall free?" all day? Fix it for ₹4/day.',
       ogDescription:
         'Organisers see live availability, book your hall, pay online, and the date locks — automatically. The booking page every conference venue in India should already have.',
-      ogImage: 'https://company-assets.meeticulous.in/images/seo/for-conference-halls-og-1200x630.jpg',
+      ogImage: ogCard('for-conference-halls'),
     },
 
     // ── Hero ──────────────────────────────────────────────────────────────────
@@ -368,7 +369,7 @@ export const V2_LANDING = {
       ogTitle: 'Still booking shoots over Instagram DMs? Fix it for ₹4/day.',
       ogDescription:
         'Clients pick a slot, pay online, and the date locks — automatically. The booking link every photo studio in India should already have in its bio.',
-      ogImage: 'https://company-assets.meeticulous.in/images/seo/for-photo-studios-og-1200x630.jpg',
+      ogImage: ogCard('for-photo-studios'),
     },
 
     // ── Hero ──────────────────────────────────────────────────────────────────
@@ -518,7 +519,7 @@ export const V2_LANDING = {
       ogTitle: 'Still scheduling coaching sessions over WhatsApp? Fix it for ₹4/day.',
       ogDescription:
         'Clients pick a time, pay before the session, and get reminded — automatically. The booking page every coach in India should already have.',
-      ogImage: 'https://company-assets.meeticulous.in/images/seo/for-coaches-og-1200x630.jpg',
+      ogImage: ogCard('for-coaches'),
     },
 
     // ── Hero ──────────────────────────────────────────────────────────────────
@@ -678,7 +679,7 @@ export const V2_LANDING = {
       ogTitle: 'Still negotiating your rate in the DMs? Get paid before the call.',
       ogDescription:
         'One link in your bio: followers and brands pick a slot, pay upfront and book a call with you. The creator booking page that runs itself, from ₹4/day.',
-      ogImage: 'https://company-assets.meeticulous.in/images/seo/for-content-creators-og-1200x630.jpg',
+      ogImage: ogCard('for-content-creators'),
     },
 
     // ── Hero ──────────────────────────────────────────────────────────────────
@@ -838,7 +839,7 @@ export const V2_LANDING = {
       ogTitle: 'Still chasing tuition fees on WhatsApp? Let parents pay before the class.',
       ogDescription:
         'Parents and students pick a slot, pay online and get reminded — automatically. The class booking page every Indian tutor should already have, from ₹4/day.',
-      ogImage: 'https://company-assets.meeticulous.in/images/seo/for-educators-og-1200x630.jpg',
+      ogImage: ogCard('for-educators'),
     },
 
     // ── Hero ──────────────────────────────────────────────────────────────────
@@ -994,7 +995,7 @@ export const V2_LANDING = {
       ogTitle: 'Your calendar should keep time. Take lesson and gig bookings for ₹4/day.',
       ogDescription:
         'Students and organisers pick a slot, pay upfront and get reminded — automatically. The booking page every Indian musician should already have.',
-      ogImage: 'https://company-assets.meeticulous.in/images/seo/for-musicians-og-1200x630.jpg',
+      ogImage: ogCard('for-musicians'),
     },
 
     // ── Hero ──────────────────────────────────────────────────────────────────
@@ -1154,7 +1155,7 @@ export const V2_LANDING = {
       ogTitle: 'Teaching a language, not chasing payments. Fix your lesson bookings for ₹4/day.',
       ogDescription:
         'Learners pick a time, pay for the lesson upfront and show up. The booking page every language tutor in India should already have.',
-      ogImage: 'https://company-assets.meeticulous.in/images/seo/for-language-teachers-og-1200x630.jpg',
+      ogImage: ogCard('for-language-teachers'),
     },
 
     // ── Hero ──────────────────────────────────────────────────────────────────
@@ -1308,7 +1309,7 @@ export const V2_LANDING = {
       ogTitle: 'Still booking your coworking space over WhatsApp? Fix it for ₹4/day.',
       ogDescription:
         'Members book a desk or meeting room, pay online, and get reminded — automatically. The booking page every coworking space in India should already have.',
-      ogImage: 'https://company-assets.meeticulous.in/images/seo/for-coworking-spaces-og-1200x630.jpg',
+      ogImage: ogCard('for-coworking-spaces'),
     },
 
     // ── Hero ──────────────────────────────────────────────────────────────────
@@ -1469,7 +1470,7 @@ export const V2_LANDING = {
       ogTitle: 'Still chasing freelance clients for payment? Fix it for ₹4/day.',
       ogDescription:
         'Clients book your call, pay an advance upfront, and get reminded — automatically. The booking + payment link every freelancer in India should already have.',
-      ogImage: 'https://company-assets.meeticulous.in/images/seo/for-freelancers-og-1200x630.jpg',
+      ogImage: ogCard('for-freelancers'),
     },
 
     // ── Hero ──────────────────────────────────────────────────────────────────

@@ -16,6 +16,7 @@ import { useAuth } from "../context/AuthContext";
 import { useServiceChrome } from "../context/ChromeContext";
 import toast from "react-hot-toast";
 import Seo from "../components/common/Seo";
+import { ogCard } from "../config/ogImages";
 import Dialog from "../components/community/Dialog";
 import CourseBuyCard, { CourseMobileBar, courseRating } from "../components/course/CourseBuyCard";
 import { useAnyInView } from "../components/common/StickyBuyBar";
@@ -203,7 +204,7 @@ const CoursePage = () => {
         title={meta.title}
         description={meta.description}
         canonical={`${SITE_URL}${path}`}
-        image={course.thumbnail_url || host.profile_image || `${SITE_URL}/og-image.png`}
+        image={course.thumbnail_url || ogCard("online-course-default")}
         robots={catalogRobots(host, searchParams.get("preview") === "1")}
         jsonLd={[courseGraphJsonLd({ course, username, siteUrl: SITE_URL, faqs })]}
       />

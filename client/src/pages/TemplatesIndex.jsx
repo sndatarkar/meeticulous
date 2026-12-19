@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { Check, Copy } from "lucide-react";
 import Seo from "../components/common/Seo";
+import { ogCard } from "../config/ogImages";
 import PageByline from "../components/common/PageByline";
 import { TEMPLATE_SECTIONS, TEMPLATE_FAQS } from "../data/messageTemplates";
 import { SITE_URL, collectionPageJsonLd, breadcrumbJsonLd, faqJsonLd, marketingEntityJsonLd } from "../utils/seo";
@@ -54,6 +55,7 @@ export default function TemplatesIndex() {
       title="Free Message & Policy Templates for Businesses — Meeticulous"
       description={DESCRIPTION}
       canonical={CANONICAL}
+      image={ogCard("templates")}
       jsonLd={[
         collectionPageJsonLd({
           name: "Message and policy templates",

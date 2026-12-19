@@ -120,6 +120,8 @@ async function resolveList(slug) {
       title: list.title,
       description: list.description,
       canonical,
+      image: abs('/og/lists-default.jpg'),
+      cardImage: true,
       robots: list.indexable ? 'index,follow' : 'noindex,follow',
       jsonLd: ld.collection,
       faqJsonLd: ld.faq,
@@ -142,6 +144,8 @@ async function resolveIndex() {
       title: INDEX_TITLE,
       description: INDEX_DESC,
       canonical,
+      image: abs('/og/lists-default.jpg'),
+      cardImage: true,
       robots: lists.length ? 'index,follow' : 'noindex,follow',
       jsonLd: {
         '@context': 'https://schema.org', '@type': 'CollectionPage', name: 'Lists', url: canonical, description: INDEX_DESC,
