@@ -227,3 +227,26 @@ export const releaseIso = (r) => {
 };
 
 export const findRelease = (version) => SORTED_RELEASES.find((r) => r.version === version);
+
+// People who worked on a release: credited on /changelog/:version and as a face
+// stack beside the version number on each road sign. Photos are the person's own
+// Meeticulous profile photo, copied into /public/changelog/people. No photo ->
+// initials. `href` = their public Meeticulous page.
+export const PEOPLE = {
+  shubham: { name: 'Shubham Datarkar', role: 'Principal Engineer', photo: '/changelog/people/shubham.webp', href: '/sndatarkar' },
+  aastha: { name: 'Aastha Nikhare', role: 'Product Designer', photo: '/changelog/people/aastha.webp', href: '/aastha-nikhare' },
+  mohini: { name: 'Mohini Daf', role: 'Web Designer' },
+};
+
+// Every release credits the core team. Mohini worked on the Tithi (chatbot)
+// releases 1.3.0 and 1.4.0, so those also credit her.
+// A release can list its own people with `people: ['shubham', …]`.
+const CORE_TEAM = ['shubham', 'aastha'];
+const MOHINI_RELEASES = new Set(['1.4.0', '1.3.0']);
+
+export const peopleFor = (r) => {
+  const keys = r?.people || [...CORE_TEAM, ...(MOHINI_RELEASES.has(r?.version) ? ['mohini'] : [])];
+  return keys.map((k) => PEOPLE[k]).filter(Boolean);
+};
+
+export const initialsOf = (name) => String(name || '').split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0].toUpperCase()).join('');
