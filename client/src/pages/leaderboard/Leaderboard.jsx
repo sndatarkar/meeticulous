@@ -2,6 +2,7 @@ import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { ArrowRight, ChevronDown, Star, Tag, X } from 'lucide-react';
 import Seo from '../../components/common/Seo';
+import { ogCard } from '../../config/ogImages';
 import { SITE_URL, collectionPageJsonLd, breadcrumbJsonLd, faqJsonLd } from '../../utils/seo';
 import { getLeaderboard, getMyLeaderboardRank } from '../../services/api';
 import { useAuth } from '../../context/AuthContext';
@@ -281,6 +282,7 @@ export default function Leaderboard() {
           title={seo.title}
           description={seo.description}
           canonical={canonical}
+          image={ogCard('leaderboard-default')}
           robots={isHub && period === '90d' ? 'index,follow' : 'noindex,follow'}
           jsonLd={[
             collectionPageJsonLd({ name: seo.h1, description: seo.description, url: path, items: hosts.slice(0, 20).map((h) => ({ name: h.name, url: `/${h.username}` })) }),

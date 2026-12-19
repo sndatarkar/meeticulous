@@ -259,7 +259,7 @@ export default function AppointmentBookingSoftware() {
         locale="en_IN"
         ogTitle="Appointment Booking Software that books, bills and reminds for you"
         ogDescription="One link for scheduling, payments and reminders — free to start. Built for professionals in India."
-        image={ogCard("home")}
+        image={ogCard("appointment-booking-software")}
         jsonLd={[...JSON_LD, marketingEntityJsonLd("/appointment-booking-software")]}
       />
 

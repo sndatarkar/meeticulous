@@ -44,6 +44,7 @@ import Reveal from '../../components/home/Reveal';
 import { PencilRuler as PencilRulerArt, Building2 as BuildingArt } from 'lucide-react';
 import IconArt from '../../components/common/IconArt';
 import Seo from '../../components/common/Seo';
+import { ogCard } from '../../config/ogImages';
 import useLenis from '../../hooks/useLenis';
 import { SITE_URL, professionGraphJsonLd } from '../../utils/seo';
 import {
@@ -348,6 +349,7 @@ export default function ArchitectPage() {
         themeColor="#334155"
         ogTitle={seo.ogTitle}
         ogDescription={seo.ogDescription}
+        image={ogCard('for-architects')}
         jsonLd={jsonLd}
       />
 

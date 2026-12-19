@@ -1,6 +1,7 @@
 import { useParams, Link } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
 import Seo from "../components/common/Seo";
+import { ogCard } from "../config/ogImages";
 import PageByline from "../components/common/PageByline";
 import { SITE_URL, glossaryTermJsonLd, trimMeta } from "../utils/seo";
 import { glossaryBySlug, GLOSSARY } from "../data/glossaryData";
@@ -33,6 +34,7 @@ const GlossaryTerm = () => {
         title={titleFor(entry.term)}
         description={trimMeta(entry.def)}
         canonical={canonical}
+        image={ogCard("glossary-term")}
         jsonLd={glossaryTermJsonLd({
           slug: entry.slug,
           term: entry.term,

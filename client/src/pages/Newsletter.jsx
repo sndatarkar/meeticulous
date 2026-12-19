@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { BookOpen, Sparkles, Heart, ArrowRight } from "lucide-react";
 import Seo from "../components/common/Seo";
+import { ogCard } from "../config/ogImages";
 import { subscribeNewsletter } from "../services/api";
 import { SITE_URL, organizationJsonLd, breadcrumbJsonLd, faqJsonLd } from "../utils/seo";
 
@@ -90,6 +91,7 @@ const Newsletter = () => (
       title="Newsletter — Booking tips & product news | Meeticulous"
       description="The Meeticulous newsletter: booking and payment guides for people who sell their time, new features explained, and host stories. Free, unsubscribe anytime."
       canonical={CANONICAL}
+      image={ogCard("newsletter")}
       jsonLd={[
         organizationJsonLd(),
         breadcrumbJsonLd({ items: [{ name: "Home", path: "/" }, { name: "Newsletter", path: "/newsletter" }] }),
