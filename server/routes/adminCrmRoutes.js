@@ -51,6 +51,8 @@ router.post('/import/commit', manage, c.importCommit);
 router.get('/leads/export.csv', view, c.exportCsv);
 router.post('/leads/bulk', manage, c.bulk);
 router.post('/attribution/refresh', manage, c.refreshAttribution);
+router.get('/jobs', view, c.jobStatus); // Run-now buttons: last run of each CRM job
+router.post('/jobs/:key/run', manage, c.runJob);
 
 // Lists (cold contact pools)
 router.get('/lists', view, c.listLists);

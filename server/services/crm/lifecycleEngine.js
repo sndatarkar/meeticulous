@@ -413,11 +413,17 @@ async function churnLapsedLeads(now = Date.now()) {
   return { churned };
 }
 
-/** Cron tick. Leader-elected by the caller. */
-async function run() {
+/**
+ * Cron tick. Leader-elected by the caller.
+ * quiet: true is the admin "Run now" button. It scores and moves leads but enrolls
+ * no sequence, skips the churn sweep (which enrolls win-back) and opens tasks with
+ * remind off, so a manual run never leads to an email. Skipped enrolls are not lost:
+ * the next automatic run still sees them as not enrolled.
+ */
+async function run({ quiet = false } = {}) {
   const now = Date.now();
   // Churn lapsed money-state leads first — they are not part of the "open" scan below.
-  const churn = DRYRUN ? { churned: 0 } : await churnLapsedLeads(now);
+  const churn = (DRYRUN || quiet) ? { churned: 0 } : await churnLapsedLeads(now);
   const leads = await loadOpenLeads(now);
   if (!leads.length) return { scanned: 0, moved: 0, enrolled: 0, tasks: 0, churned: churn.churned, dryRun: DRYRUN };
   const ctxMap = await loadAccountCtx(leads);
@@ -450,14 +456,14 @@ async function run() {
         await followUpService.create({
           leadId: lead.id, ownerAdminId: lead.owner_admin_id || null,
           title: `New opportunity: ${lead.business_name || lead.name || 'lead'} (${d.intent} intent, score ${d.score})`,
-          dueAt: new Date(now).toISOString(), remind: true, createdBy: 'lifecycle',
+          dueAt: new Date(now).toISOString(), remind: !quiet, createdBy: 'lifecycle',
         });
         tasks++;
       }
 
       // Best-effort enroll, ONCE per lead per sequence. A prior enrollment (in any
       // state) means we've already run this nurture — don't resurrect it.
-      if (d.enroll) {
+      if (d.enroll && !quiet) {
         const seqId = await resolveSeq(d.enroll);
         if (seqId && !(await enrollmentStatus(seqId, lead.id))) {
           // Advancing to a new onboarding gap → stop the previous gap's sequence.
