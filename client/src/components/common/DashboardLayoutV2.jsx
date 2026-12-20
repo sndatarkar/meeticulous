@@ -23,7 +23,7 @@ import { useEffect, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import {
   Home, CalendarDays, Users, MessagesSquare, Package, CalendarRange,
-  CreditCard, TrendingUp, Settings, ChevronRight, PanelLeft, Sparkles,
+  CreditCard, TrendingUp, Settings, ChevronRight, PanelLeft,
   LifeBuoy, Plus,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
@@ -45,6 +45,7 @@ import PullToRefresh from '../dashboard/ui/PullToRefresh';
 import { RefreshProvider } from '../dashboard/ui/refreshContext';
 import '../dashboard/ui/tokens.css';
 import firstNameOf from '../../utils/firstName';
+import WhatsNew from './WhatsNew';
 
 const RAIL = 232;      // expanded (Kept: 13.5px rows, compact enough for 768px-tall screens)
 const RAIL_MIN = 64;   // icon only
@@ -237,21 +238,8 @@ const SidebarBody = ({ sections, plan, badges, activeTo, onNavigate, collapsed =
       </nav>
 
       <div className="shrink-0 border-t-2 border-neutral-200 px-2 py-1.5">
-        {collapsed ? (
-          <a href="/changelog" target="_blank" rel="noreferrer" title="View changelog"
-            className={cn('mx-auto grid h-7 w-7 place-items-center rounded-sm text-ink/35 transition hover:bg-blush hover:text-maroon', ring)}>
-            <Sparkles className="h-3.5 w-3.5" strokeWidth={2.2} />
-          </a>
-        ) : (
-          <>
-            <a href="/changelog" target="_blank" rel="noreferrer"
-              className={cn('flex items-center gap-1.5 rounded-xs px-1.5 py-1 text-[11px] font-semibold text-ink/50 transition hover:bg-blush hover:text-maroon', ring)}>
-              <Sparkles className="h-3 w-3 shrink-0" strokeWidth={2.4} />
-              View changelog
-            </a>
-            <p className="px-1.5 pt-0.5 text-[9.5px] font-medium text-ink/30">© {new Date().getFullYear()} Meeticulous</p>
-          </>
-        )}
+        <WhatsNew collapsed={collapsed} ring={ring} />
+        {!collapsed && <p className="px-1.5 pt-0.5 text-[9.5px] font-medium text-ink/30">© {new Date().getFullYear()} Meeticulous</p>}
       </div>
     </>
   );

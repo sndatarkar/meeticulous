@@ -518,3 +518,25 @@ export const peopleFor = (r) => {
 };
 
 export const initialsOf = (name) => String(name || '').split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0].toUpperCase()).join('');
+
+// Release names ("towns" on the /changelog road trip), oldest first. `window`
+// is the half-month cycle the name covers. Add the next one when its first
+// release ships.
+export const RELEASE_NAMES = [
+  { name: 'Agni', window: 'Oct 29 – Nov 15, 2026', meaning: 'Fire, energy, transformation' },
+  { name: 'Brahmastra', window: 'Nov 16 – 30, 2026', meaning: 'Supreme power' },
+  { name: 'Chakra', window: 'Dec 1 – 15, 2026', meaning: 'Precision, movement, continuity' },
+  { name: 'Dhanush', window: 'Dec 16 – 31, 2026', meaning: 'Strength, focus, direction' },
+];
+
+export const CATEGORIES = ['New', 'Improved', 'Fixed', 'Security'];
+
+// Does a release match the trip planner? `kind` = a category or 'all';
+// `query` = free text, every word must appear in the title or a line.
+export const releaseMatches = (r, kind = 'all', query = '') => {
+  if (kind !== 'all' && !r.sections?.[kind]?.length) return false;
+  const words = query.toLowerCase().split(/\s+/).filter(Boolean);
+  if (!words.length) return true;
+  const hay = [r.version, r.name, r.title, ...r.points].join(' ').toLowerCase();
+  return words.every((w) => hay.includes(w));
+};
