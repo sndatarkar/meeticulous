@@ -256,7 +256,7 @@ export default function BlogSeoPricing({ startLabel = "Get Started - Free", head
         yearly={yearly}
         onToggle={setYearly}
         chip={yearly ? `Save ${proSave}` : undefined}
-        perks={["0% platform commission", "Cancel anytime", "No contracts", "Every new feature"]}
+        perks={["0% platform commission on Pro", "Cancel anytime", "No contracts", "Every new feature"]}
         Heading={headingAs}
       />
       <PlanCard
