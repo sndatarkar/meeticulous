@@ -540,3 +540,28 @@ export const releaseMatches = (r, kind = 'all', query = '') => {
   const hay = [r.version, r.name, r.title, ...r.points].join(' ').toLowerCase();
   return words.every((w) => hay.includes(w));
 };
+
+// Which mascot fronts a release page: the domain most of its lines are about
+// (BRAND_RULES "Mascots": Rupy = money, Pal = bookings, Tara = insights / Pro,
+// Ankur = growth). Counted by keywords per line; a tie goes to the earlier
+// mascot in MASCOTS order.
+export const MASCOTS = [
+  { key: 'rupy', name: 'Rupy', words: /pay|payout|commission|invoice|gst|tds|tcs|kyc|fee|price|pricing|refund|checkout|earning|money|discount|coupon|membership|course|product|plan|₹/i },
+  { key: 'pal', name: 'Pal', words: /book|calendar|slot|schedule|availability|reminder|guest|meet link|time off|reschedul|cancel|session/i },
+  { key: 'tara', name: 'Tara', words: /insight|dashboard|pro\b|explore|search|analytics|views|funnel|tithi|notification|figures|numbers/i },
+  { key: 'ankur', name: 'Ankur', words: /badge|profile|community|blog|share|onboarding|footer|go-live|collaborator|your page|public page|homepage|launch/i },
+];
+// Picked by hand for the releases so far; the keyword count is the fallback for
+// a new release without an entry here.
+const MASCOT_BY_VERSION = {
+  '1.3.3': 'rupy', '1.3.2': 'rupy', '1.3.1': 'tara', '1.3.0': 'ankur',
+  '1.2.3': 'rupy', '1.2.2': 'ankur', '1.2.1': 'tara', '1.2.0': 'pal',
+  '1.1.6': 'pal', '1.1.5': 'ankur', '1.1.4': 'tara', '1.1.3': 'pal', '1.1.2': 'pal', '1.1.1': 'tara', '1.1.0': 'rupy',
+  '1.0.3': 'tara', '1.0.2': 'pal', '1.0.1': 'ankur', '1.0.0': 'ankur',
+};
+export const mascotFor = (r) => {
+  const picked = MASCOTS.find((m) => m.key === MASCOT_BY_VERSION[r?.version]);
+  if (picked) return picked;
+  const score = MASCOTS.map((m) => (r?.points || []).filter((p) => m.words.test(p)).length);
+  return MASCOTS[score.indexOf(Math.max(...score))];
+};

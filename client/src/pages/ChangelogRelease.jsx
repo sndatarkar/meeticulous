@@ -4,7 +4,7 @@ import Seo from "../components/common/Seo";
 import { ogCard } from "../config/ogImages";
 import { SITE_URL, articleGraphJsonLd, clipTitle } from "../utils/seo";
 import './changelog.css';
-import { SORTED_RELEASES, RENAMED_VERSIONS, findRelease, releaseIso, peopleFor, initialsOf } from '../data/changelog';
+import { SORTED_RELEASES, RENAMED_VERSIONS, findRelease, mascotFor, releaseIso, peopleFor, initialsOf } from '../data/changelog';
 
 // /changelog/:version — one release, plain and readable. Reached from a road
 // sign on /changelog. Unknown version -> 404 via <Navigate> (same as MomentPage).
@@ -23,6 +23,7 @@ const ChangelogRelease = () => {
   const older = SORTED_RELEASES[idx + 1];
   const path = `/changelog/${r.version}`;
   const iso = releaseIso(r);
+  const mascot = mascotFor(r);
   const description = `What changed in Meeticulous v${r.version} (${r.date}): ${r.points[0]}`;
   const people = peopleFor(r);
   // Each credited person is an Article author, linked to their own Meeticulous page.
@@ -65,6 +66,8 @@ const ChangelogRelease = () => {
 
           {/* Hero: the stop's sign */}
           <header className="cl-hero mt-6">
+            <img src={`/about/mascot-${mascot.key}.png`} alt="" aria-hidden="true" width="400" height="400"
+              className="cl-hero__mascot" decoding="async" />
             <p className="cl-hero__over">{r.name ? `${r.name} · ` : ''}<time dateTime={iso}>{r.date}</time></p>
             <h1 className="cl-hero__v">v{r.version}</h1>
             <p className="cl-hero__title">{r.title}</p>
@@ -139,6 +142,7 @@ const ChangelogRelease = () => {
                       <span className="cl-next__dir"><ArrowLeft size={14} strokeWidth={2.4} aria-hidden="true" /> Previous stop</span>
                       <span className="cl-next__v">v{older.version}</span>
                       <span className="cl-next__t">{older.title}</span>
+                      <img src={`/about/mascot-${mascotFor(older).key}.png`} alt="" aria-hidden="true" width="72" height="72" loading="lazy" decoding="async" className="cl-next__mascot" />
                     </Link>
                   ) : <span />}
                   {newer && (
@@ -146,6 +150,7 @@ const ChangelogRelease = () => {
                       <span className="cl-next__dir">Next stop <ArrowRight size={14} strokeWidth={2.4} aria-hidden="true" /></span>
                       <span className="cl-next__v">v{newer.version}</span>
                       <span className="cl-next__t">{newer.title}</span>
+                      <img src={`/about/mascot-${mascotFor(newer).key}.png`} alt="" aria-hidden="true" width="72" height="72" loading="lazy" decoding="async" className="cl-next__mascot" />
                     </Link>
                   )}
                 </nav>
