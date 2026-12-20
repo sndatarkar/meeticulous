@@ -449,7 +449,7 @@ const TodaySchedule = ({ todays, onOpen, go }) => {
 /* ── New host (zero bookings ever): no 0 / ₹0 tiles. One quiet card until traffic
  * arrives; with page views, only that figure. ───────────────────────────────── */
 export const NewHostNumbers = ({ views, onOpen }) => (views > 0
-  ? <Tile label="Page views" value={views.toLocaleString('en-IN')} hint="page views this week" onClick={onOpen} />
+  ? <Tile label="Page views" value={views.toLocaleString('en-IN')} hint="page views so far" onClick={onOpen} />
   : <Panel title="Your numbers"><p className="mb-0 text-[14px] text-muted">Views, bookings and earnings show up here once people start visiting your page.</p></Panel>);
 
 /* ── Recent bookings — latest four, status as a word. ─────────────────────── */
