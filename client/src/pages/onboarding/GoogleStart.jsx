@@ -3,6 +3,7 @@ import { Check } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import Seo from '../../components/common/Seo';
 import ContinueWithLinkedIn from '../../components/ContinueWithLinkedIn';
+import useFeatureFlags from '../../hooks/useFeatureFlags';
 import { Wordmark } from './OnboardingStepper';
 
 // Inline Google "G" logo SVG — no external file dependency.
@@ -29,6 +30,9 @@ const GoogleIcon = () => (
 
 const TRUST = ['Free to start', 'No card needed', 'Google Calendar synced'];
 
+const googleCta =
+  'mt-8 inline-flex min-h-[48px] items-center justify-center gap-2.5 rounded-full border border-black/10 bg-white px-7 py-3 text-[15px] font-semibold text-ink shadow-[0_8px_30px_rgba(26,26,26,0.06)] transition hover:-translate-y-0.5 hover:shadow-[0_24px_60px_-28px_rgba(26,26,26,0.35)]';
+
 /**
  * GoogleStart — the sole entry point for host onboarding.
  *
@@ -45,6 +49,8 @@ const TRUST = ['Free to start', 'No card needed', 'Google Calendar synced'];
  */
 const GoogleStart = () => {
   const { startVendorGoogleAuth } = useAuth();
+  const { flags, ready } = useFeatureFlags();
+  const v2 = flags.onboarding_v2 === true;
 
   return (
     <div className="min-h-screen bg-canvas font-sans text-ink">
@@ -56,17 +62,28 @@ const GoogleStart = () => {
             Your booking page, <span className="text-primary-cta">live</span> in 2 minutes.
           </h1>
           <p className="mt-4 max-w-md text-base text-muted">
-            Sign in with Google. We build your page from your name and photo, you add one service, and guests can book you today.
+            {v2
+              ? 'Pick what you do and your first service, see your page, then sign in with Google to publish it.'
+              : 'Sign in with Google. We build your page from your name and photo, you add one service, and guests can book you today.'}
           </p>
 
+          {ready === false ? (
+            // Holds the button's space until flags load, so the wrong button never flashes.
+            <span aria-hidden="true" className={`${googleCta} invisible`}>Continue with Google</span>
+          ) : v2 ? (
+            <Link to="/start" className={googleCta}>
+              Get started — it's free
+            </Link>
+          ) : (
           <button
             type="button"
             onClick={() => startVendorGoogleAuth('signup')}
-            className="mt-8 inline-flex min-h-[48px] items-center justify-center gap-2.5 rounded-full border border-black/10 bg-white px-7 py-3 text-[15px] font-semibold text-ink shadow-[0_8px_30px_rgba(26,26,26,0.06)] transition hover:-translate-y-0.5 hover:shadow-[0_24px_60px_-28px_rgba(26,26,26,0.35)]"
+            className={googleCta}
           >
             <GoogleIcon />
             Continue with Google
           </button>
+          )}
           <ContinueWithLinkedIn intent="signup" className="mt-3 inline-flex min-h-[48px] items-center justify-center gap-2.5 rounded-full border border-black/10 bg-white px-7 py-3 text-[15px] font-semibold text-ink transition hover:-translate-y-0.5" />
 
           <ul className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-sm text-muted">
