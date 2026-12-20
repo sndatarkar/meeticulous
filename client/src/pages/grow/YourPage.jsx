@@ -10,7 +10,6 @@
 // this page edits (the server ignores keys it is not sent).
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { QRCodeCanvas } from 'qrcode.react';
 import {
   Camera, Check, ChevronRight, Copy, Download, ExternalLink, Eye, Lock, QrCode, Share2,
 } from 'lucide-react';
@@ -18,6 +17,7 @@ import toast from 'react-hot-toast';
 import { useAuth } from '../../context/AuthContext';
 import { getAvailability, getMyKyc, getMyServices, updateProfile } from '../../services/api';
 import ImageCropper from '../../components/common/ImageCropper';
+import QrShareKit from '../../components/qr-system/QrShareKit';
 import FeatureGate from '../../components/common/FeatureGate';
 import UsernameField from '../../components/dashboard/UsernameField';
 import CategoriesSection from '../../components/dashboard/CategoriesSection';
@@ -93,27 +93,6 @@ export const PagePreview = ({ form, username, frameClassName = 'h-[560px]' }) =>
 };
 
 /* ── Share kit — copy, WhatsApp, QR, open. ───────────────────────────────── */
-const QrBlock = ({ url, username }) => {
-  const wrap = useRef(null);
-  const download = () => {
-    const canvas = wrap.current?.querySelector('canvas');
-    if (!canvas) return;
-    const a = document.createElement('a');
-    a.href = canvas.toDataURL('image/png');
-    a.download = `${username || 'booking-page'}-qr.png`;
-    a.click();
-  };
-  return (
-    <div className="flex flex-col items-center gap-3 py-2">
-      <div ref={wrap} className="rounded-[20px] bg-white p-4 ring-1 ring-neutral-200">
-        <QRCodeCanvas value={url} size={200} marginSize={0} fgColor="#2B0A14" />
-      </div>
-      <p className="mb-0 max-w-[30ch] text-center text-[13px] text-muted">Print it on a flyer or your counter. Scanning opens your booking page.</p>
-      <button type="button" onClick={download} className={btnSoft}><Download className="h-4 w-4" strokeWidth={2.2} /> Download PNG</button>
-    </div>
-  );
-};
-
 const ShareRows = ({ url, onCopy, onQr }) => {
   const nativeShare = typeof navigator !== 'undefined' && !!navigator.share;
   const rows = [
@@ -544,8 +523,8 @@ export default function YourPage() {
       <Sheet open={sheet === 'share'} onClose={() => setSheet(null)} title="Share your page">
         {url && <ShareRows url={url} onCopy={() => { copy(); setSheet(null); }} onQr={() => setSheet('qr')} />}
       </Sheet>
-      <Sheet open={sheet === 'qr'} onClose={() => setSheet(null)} title="QR code" width="sm:w-[420px]">
-        {url && <QrBlock url={url} username={user?.username} />}
+      <Sheet open={sheet === 'qr'} onClose={() => setSheet(null)} title="QR code" width="sm:w-[480px]">
+        {url && <QrShareKit url={url} username={user?.username} name={form.name} profession={form.profession} />}
       </Sheet>
     </GrowShell>
   );
