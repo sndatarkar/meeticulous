@@ -20,13 +20,11 @@ const planService = require("../services/planService");
 const inviteService = require("../services/inviteService");
 const { SAFETY_KEYS } = require("../config/featureRegistry");
 
-// Meeticulous is India-first: a Google Calendar left on its default UTC is not
-// a real location signal, and seeding it makes the host's slots render in UTC so
-// guests see times that look hours in the past ("old times" bug). Treat UTC/GMT
-// (or no value) as "no signal" and fall back to the platform default IST; a
-// genuine non-UTC Google timezone is still honoured for hosts truly elsewhere.
-const normalizeSeedTimezone = (googleTz) =>
-  (!googleTz || /^(Etc\/)?(UTC|GMT)$/i.test(googleTz)) ? "Asia/Kolkata" : googleTz;
+// Every new host starts on IST (founder, 2026-12-19). Google Calendar and browser
+// time zones are not trusted for the seed: a calendar left on New York or UTC put a
+// Nagpur host's slots in EST, so guests saw times hours off. Hosts elsewhere change
+// it on their availability page. Kept as one function so every seed path agrees.
+const normalizeSeedTimezone = () => "Asia/Kolkata";
 
 // Browser-reported IANA timezone from the sign-in URL: accept only a string of
 // <=64 chars that Intl recognises (query parsing can hand us arrays/objects).
