@@ -192,13 +192,13 @@ const ProAdBand = ({ proPlan, go }) => {
   );
 };
 
-const GrowBand = ({ username, views, onCopy }) => {
+const GrowBand = ({ username, views, onCopy, isNew }) => {
   const url = username ? `${window.location.origin}/${username}` : null;
   const share = url ? `https://wa.me/?text=${encodeURIComponent(`Book a session with me: ${url}`)}` : null;
   return (
-    <InsightBand mascot="ankur" compact className="sm:py-5" eyebrow="Your calendar is open"
-      title={<>Nothing booked yet. <em className={serif}>Let&apos;s change that.</em></>}
-      sub={views ? `${views.toLocaleString('en-IN')} people have seen your page. Put your link where your audience already is.` : 'Put your link where your audience already is: bio, WhatsApp status, email signature.'}
+    <InsightBand mascot="ankur" compact className="sm:py-5" eyebrow={isNew ? 'Your page is live' : 'Your calendar is open'}
+      title={isNew ? 'Send your booking link to five people.' : <>Nothing booked yet. <em className={serif}>Let&apos;s change that.</em></>}
+      sub={isNew ? 'Most first bookings come from people who already know you. One message each is enough.' : views ? `${views.toLocaleString('en-IN')} people have seen your page. Put your link where your audience already is.` : 'Put your link where your audience already is: bio, WhatsApp status, email signature.'}
       actions={(
         <>
           <BandPrimary onClick={onCopy}><Copy className="h-4 w-4" strokeWidth={2.4} /> Copy booking link</BandPrimary>
@@ -211,8 +211,10 @@ const GrowBand = ({ username, views, onCopy }) => {
 export const TodayBand = ({ bookings, isFree, proPlan, username, views, onOpen, onCopy, go }) => {
   const focus = focusBooking(bookings);
   if (focus) return <BookingBand focus={focus} onOpen={onOpen} />;
-  if (isFree) return <ProAdBand proPlan={proPlan} go={go} />;
-  return <GrowBand username={username} views={views} onCopy={onCopy} />;
+  // New host = zero bookings ever (the host bookings list is every status): share first, Pro ad after the first booking.
+  const isNew = bookings.length === 0;
+  if (isFree && !isNew) return <ProAdBand proPlan={proPlan} go={go} />;
+  return <GrowBand username={username} views={views} onCopy={onCopy} isNew={isNew} />;
 };
 
 // -my-2: the app-wide button floor makes this 40px tall; pulled up so its text sits on
