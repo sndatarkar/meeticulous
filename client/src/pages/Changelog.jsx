@@ -82,7 +82,7 @@ const Sign = ({ r }) => {
       {kind === 'stone' && <span className="cl-stone-cap" aria-hidden="true">KM</span>}
       <span className="cl-plate">
         <span className="cl-plate__top">
-          <span className="cl-plate__v">v{r.version}</span>
+          <span className="cl-plate__v">v{r.version}{r.name ? ` · ${r.name}` : ''}</span>
           <Faces people={peopleFor(r)} />
         </span>
         <h2 className="cl-plate__title">{r.title}</h2>
