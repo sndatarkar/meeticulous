@@ -135,6 +135,7 @@ const LiveStep = () => {
   }
 
   const firstName = firstNameOf(name);
+  const calDone = !!user?.google_calendar_connected;
   const tasks = [
     {
       key: 'page',
@@ -143,7 +144,15 @@ const LiveStep = () => {
       sub: published ? `Guests can book ${serviceTitle || 'you'} now` : 'Guests can’t book until your page has one',
       action: !published && { label: 'Add service', onClick: () => navigate('/dashboard/services') },
     },
-    { key: 'cal', done: true, title: 'Google Calendar connected', sub: 'Bookings land on your calendar, no double-booking' },
+    {
+      key: 'cal',
+      // Real state, not assumed: LinkedIn hosts and hosts who untick calendar
+      // access on Google's consent screen are not connected.
+      done: calDone,
+      title: calDone ? 'Google Calendar connected' : 'Connect Google Calendar',
+      sub: 'Bookings land on your calendar, no double-booking',
+      action: !calDone && { label: 'Connect', onClick: () => navigate('/dashboard/availability') },
+    },
     {
       key: 'wa',
       done: waDone,
