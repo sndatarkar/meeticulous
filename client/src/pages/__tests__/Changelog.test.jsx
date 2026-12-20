@@ -88,3 +88,15 @@ describe('share text', () => {
     expect(tweetLength('–')).toBe(1);
   });
 });
+
+describe('town easter eggs', () => {
+  it('done towns grow for 4 taps, settle on the 5th, and never scroll', () => {
+    Element.prototype.scrollIntoView = () => { throw new Error('scrolled'); };
+    const { container } = renderPage();
+    const agni = screen.getByRole('button', { name: /^Agni, done/ });
+    [1, 2, 3, 4].forEach((n) => { fireEvent.click(agni); expect(agni.getAttribute('data-fx')).toBe(String(n)); });
+    fireEvent.click(agni);
+    expect(agni.hasAttribute('data-fx')).toBe(false);
+    expect(container).toBeTruthy();
+  });
+});
