@@ -154,7 +154,7 @@ export const getGoogleAuthUrl = (returnPath)  => API.get('/auth/google', returnP
 const browserTz = () => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || undefined; } catch { return undefined; } };
 // timeout: a hung network leaves the signup button stuck on "Opening Google…"
 // forever otherwise — fail after 15s so the UI can toast + re-enable.
-export const getVendorGoogleUrl = (intent = 'login', invite) => API.get('/auth/google/vendor', { timeout: 15000, params: { intent, ...(invite ? { invite } : {}), ...(browserTz() ? { tz: browserTz() } : {}), ...(getAttribution() || {}) } });
+export const getVendorGoogleUrl = (intent = 'login', invite, draft) => API.get('/auth/google/vendor', { timeout: 15000, params: { intent, ...(invite ? { invite } : {}), ...(draft ? { draft } : {}), ...(browserTz() ? { tz: browserTz() } : {}), ...(getAttribution() || {}) } });
 export const sendOtp          = (data)         => API.post('/auth/send-otp', data);
 export const verifyOtp        = (data)         => API.post('/auth/verify-otp', data);
 // Phone-primary user login
@@ -429,6 +429,7 @@ export const whatsappVerifyOtp    = (phone, otp)       => API.post('/whatsapp/ve
 export const activateFreePlan     = ()                 => API.post('/onboarding/activate-free');
 export const advanceToLive        = ()                 => API.post('/onboarding/advance-to-live');
 export const markOnboardingComplete = ()               => API.post('/onboarding/mark-complete');
+export const saveOnboardingGoal   = (data)             => API.post('/onboarding/save-goal', data);
 
 // ── Categories / professions ──────────────────────────────────
 export const getCategories       = ()        => API.get('/categories');
