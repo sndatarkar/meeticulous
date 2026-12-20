@@ -280,11 +280,6 @@ const Changelog = () => {
                   <span className="cl-route__pin" aria-hidden="true">
                     {here ? <MapPin size={16} strokeWidth={2.4} /> : <Check size={16} strokeWidth={3} />}
                   </span>
-                  {stamp === t.name && (
-                    <span className="cl-route__meaning" aria-hidden="true">
-                      <b>{t.name}</b>{t.meaning}
-                    </span>
-                  )}
                   <span className="cl-route__name">{t.name}</span>
                   <span className="cl-route__when">{here ? 'You are here' : t.window.replace(/, \d{4}$/, '')}</span>
                 </button>
