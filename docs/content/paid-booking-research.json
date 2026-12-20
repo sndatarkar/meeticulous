@@ -699,6 +699,31 @@
       "value": "No randomised trial found on deposits reducing no-shows; article labels no-show math as illustration",
       "source_url": "https://ideas.repec.org/a/eee/hepoli/v122y2018i4p412-421.html",
       "checked_on": "2026-12-20"
+    },
+    "square_countries": {
+      "value": "Square card payments available in US, Canada, Australia, Japan, UK, Ireland, France, Spain — not India",
+      "source_url": "https://square.com/help/us/en/article/4956",
+      "checked_on": "2026-12-20"
+    },
+    "paypal_india_domestic": {
+      "value": "PayPal ended domestic (within-India) payments from 1 April 2021; cross-border continues (company statement reported by Reuters/TechCrunch)",
+      "source_url": "https://techcrunch.com/2021/02/04/paypal-is-shutting-down-domestic-payments-business-in-india",
+      "checked_on": "2026-12-20"
+    },
+    "meeticulous_founding_offer": {
+      "value": "Pro yearly ₹899 for first 100 Pro hosts; open, 0 of 100 taken",
+      "source_url": "https://api.meeticulous.com/api/plans/founding",
+      "checked_on": "2026-12-20"
+    },
+    "meeticulous_refund_tiers": {
+      "value": "Standard policy: 100% refund 24h+, 50% at 6–24h, none <6h; guest no-show not refunded",
+      "source_url": "https://meeticulous.com/help/docs/refunds-and-failed-payments",
+      "checked_on": "2026-12-20"
+    },
+    "review_round": {
+      "value": "Independent subagent review 2026-12-20: fixed Square/PayPal India reality, per-app fields, Zoho/SimplyBook contradictions, Calendly modelled as Free + link, method-box assumptions, TDS/TCS note, profession rows (fitness, astrologers, lawyers/CAs), keywords (scheduling, advance payment, Razorpay fees, Calendly price in rupees), crore formatting, GST healthcare exemption + ITC, both Pro break-evens, founding offer, guest no-show",
+      "source_url": "docs/content/paid-booking-article-plan.md",
+      "checked_on": "2026-12-20"
     }
   },
   "spot_check": {

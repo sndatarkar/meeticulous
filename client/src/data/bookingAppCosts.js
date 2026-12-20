@@ -42,7 +42,8 @@ export const APP_COSTS = [
     { upTo: 100, plan: 'Free + Razorpay link', monthly: 0 },
     { upTo: Infinity, plan: 'Growth, yearly + link', monthly: sub(19.99, { cur: 'usd' }) },
   ] },
-  { name: 'Calendly', group: 'link', commission: 0, tiers: [{ upTo: Infinity, plan: 'Standard, yearly + link', monthly: sub(10, { cur: 'usd' }) }] },
+  // Free has one event type and unlimited bookings; Standard ($10) is only needed for in-app card payments.
+  { name: 'Calendly', group: 'link', commission: 0, tiers: [{ upTo: Infinity, plan: 'Free + Razorpay link', monthly: 0 }] },
   { name: 'SimplyBook.me', group: 'link', commission: 0, tiers: [
     { upTo: 10, plan: 'Free + Razorpay link', monthly: 0 },
     { upTo: 100, plan: 'Basic, yearly + link', monthly: sub(11.9, { cur: 'eur' }) },
