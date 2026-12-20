@@ -148,7 +148,7 @@ function PlanCard({
   Heading,
 }) {
   return (
-    <div className={`rounded-3xl bg-white ${STUB_MASK}`}>
+    <div className={`rounded-3xl border-2 border-black/10 bg-white ${STUB_MASK}`}>
       <div className="grid lg:grid-cols-[2fr_3fr]">
         {/* LEFT — the stub: plan, price, CTA */}
         <div className="flex flex-col p-7 sm:p-10">
