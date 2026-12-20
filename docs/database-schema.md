@@ -771,6 +771,8 @@ Items previously listed here as pending are now live:
   written "Key takeaways"). Service role only. Without it the blog page hides comments and reactions and
   posts load without a summary. Rollback in file header.
 
+- **v3.269** (`v3.269_onboarding_goal.sql`) — **APPLIED 2026-12-20** on the Meeticulous DB (founder approved) and verified: `profiles.onboarding_goal` (text, 4-value CHECK), `monthly_client_target` (smallint 1–30), `onboarding_draft` (jsonb); anon/authenticated cannot SELECT them. Signup v2 (build first, Google last): the draft rides the Google sign-in state and is stored once for a host still onboarding, then cleared after publish. Code keeps a schema fallback. Rollback in file header.
+
 - **v3.268** (`v3.268_revoke_browser_reads.sql`) — **APPLIED 2026-12-18** on the Meeticulous DB (founder's go) and verified: anon/authenticated hold no SELECT on `bookings` or `availability` (service_role still does); `/rest/v1/bookings` and `/rest/v1/availability` with the anon key return `42501`; `GET /api/host/sndatarkar` still 200. Checked first: no RLS policy references these tables, the invoker views `host_activation` / `vendor_metrics` are not readable by browser roles, `explore_trust_inputs` is not executable by them. Host plans audit F2 (2026-12-18): revokes SELECT on
   `public.bookings` and `public.availability` from `anon` and `authenticated`, so a signed-in host can no longer read every
   guest's phone straight from PostgREST. The browser never reads these tables (no `supabase.from(` or realtime table in
