@@ -80,34 +80,38 @@ const fire = (x, y, level) => {
 };
 
 // ── Brahmastra: arrows that land at random spots ────────────────────────
-const ARROW = (len) => `<svg width="${len}" height="12" viewBox="0 0 ${len} 12" style="display:block;overflow:visible">
-  <line x1="0" y1="6" x2="${len - 10}" y2="6" stroke="var(--mt-maroon)" stroke-width="2.5" stroke-linecap="round"/>
-  <path d="M${len - 12} 0 L${len} 6 L${len - 12} 12 Z" fill="var(--mt-maroon)"/>
-  <path d="M0 6 L-6 0 M0 6 L-6 12 M5 6 L-1 0 M5 6 L-1 12" stroke="var(--mt-rose)" stroke-width="2" stroke-linecap="round"/>
+const ARROW = (len) => `<svg width="${len}" height="6" viewBox="0 0 ${len} 6" style="display:block;overflow:visible">
+  <line x1="0" y1="3" x2="${len - 5}" y2="3" stroke="var(--mt-maroon)" stroke-width="1.25" stroke-linecap="round"/>
+  <path d="M${len - 6} 0.5 L${len} 3 L${len - 6} 5.5 Z" fill="var(--mt-maroon)"/>
+  <path d="M0 3 L-3 0.5 M0 3 L-3 5.5 M3 3 L0 0.5 M3 3 L0 5.5" stroke="var(--mt-rose)" stroke-width="1" stroke-linecap="round"/>
 </svg>`;
+const ARROW_STAY = 12500; // ms an arrow stays stuck where it landed
 const ARROW_COUNTS = [6, 8, 16, 32];
 const arrows = (x, y, level) => {
   const n = ARROW_COUNTS[level - 1];
-  const len = 34 + level * 6;
+  const len = 18 + level * 2;
   const w = window.innerWidth;
   const h = window.innerHeight;
   for (let i = 0; i < n; i += 1) {
     const tx = rand(w * 0.05, w * 0.95);
     const ty = rand(h * 0.08, h * 0.92);
     const ang = (Math.atan2(ty - y, tx - x) * 180) / Math.PI;
-    const a = spawn(ARROW(len), x, y, `margin:-6px 0 0 -${len}px;transform-origin:${len}px 6px`);
+    const a = spawn(ARROW(len), x, y, `margin:-3px 0 0 -${len}px;transform-origin:${len}px 3px`);
     const delay = i * (220 / n) * level;
+    // fly ~0.5s, wobble as it sticks, stay ~12s, fade
+    const total = 500 + ARROW_STAY + 600;
+    const at = (ms) => ms / total;
+    const to = `translate(${tx - x}px,${ty - y}px)`;
     run(a, [
       { transform: `translate(0,0) rotate(${ang}deg)`, opacity: 0, offset: 0 },
-      { transform: `translate(0,0) rotate(${ang}deg)`, opacity: 1, offset: 0.05 },
-      // flight
-      { transform: `translate(${tx - x}px,${ty - y}px) rotate(${ang}deg)`, opacity: 1, offset: 0.35 },
-      // the hit: a small shake as it sticks
-      { transform: `translate(${tx - x}px,${ty - y}px) rotate(${ang + 4}deg)`, opacity: 1, offset: 0.4 },
-      { transform: `translate(${tx - x}px,${ty - y}px) rotate(${ang}deg)`, opacity: 1, offset: 0.45 },
-      { transform: `translate(${tx - x}px,${ty - y}px) rotate(${ang}deg)`, opacity: 1, offset: 0.85 },
-      { transform: `translate(${tx - x}px,${ty - y}px) rotate(${ang}deg)`, opacity: 0, offset: 1 },
-    ], { duration: 1800, delay, easing: 'cubic-bezier(0.4,0,0.2,1)' });
+      { transform: `translate(0,0) rotate(${ang}deg)`, opacity: 1, offset: at(40) },
+      { transform: `${to} rotate(${ang}deg)`, opacity: 1, offset: at(500) },
+      { transform: `${to} rotate(${ang + 5}deg)`, opacity: 1, offset: at(580) },
+      { transform: `${to} rotate(${ang - 3}deg)`, opacity: 1, offset: at(660) },
+      { transform: `${to} rotate(${ang}deg)`, opacity: 1, offset: at(740) },
+      { transform: `${to} rotate(${ang}deg)`, opacity: 1, offset: at(500 + ARROW_STAY) },
+      { transform: `${to} rotate(${ang}deg)`, opacity: 0, offset: 1 },
+    ], { duration: total, delay, easing: 'cubic-bezier(0.4,0,0.2,1)' });
   }
 };
 
@@ -144,10 +148,16 @@ const chakras = (x, y, level) => {
   for (let i = 0; i < level; i += 1) {
     const stops = Array.from({ length: 3 + level }, () => [rand(w * 0.05, w * 0.95) - x, rand(h * 0.1, h * 0.9) - y]);
     const path = [[0, 0], ...stops, [0, 0]];
-    const frames = path.map(([dx, dy], k) => ({
-      transform: `translate(${dx}px,${dy}px) rotate(${k * 360}deg) scale(${k === 0 || k === path.length - 1 ? 0.4 : 1})`,
-      opacity: 1,
-    }));
+    // 3D: each waypoint has a depth (scale), a tilt (rotateX/Y) and spin, so
+    // the wheel seems to roll toward and away from you as it roams.
+    const frames = path.map(([dx, dy], k) => {
+      const home = k === 0 || k === path.length - 1;
+      const depth = home ? 0.4 : rand(0.55, 1.5);
+      return {
+        transform: `translate(${dx}px,${dy}px) perspective(600px) rotateX(${home ? 0 : rand(-65, 65).toFixed(0)}deg) rotateY(${home ? 0 : rand(-70, 70).toFixed(0)}deg) rotateZ(${k * 360}deg) scale(${depth.toFixed(2)})`,
+        opacity: home ? 0.9 : 1,
+      };
+    });
     const c = spawn(WHEEL(s), x, y, `margin:-${s / 2}px`);
     run(c, frames, { duration: 1400 + level * 600, delay: i * 160, easing: 'ease-in-out' });
   }
