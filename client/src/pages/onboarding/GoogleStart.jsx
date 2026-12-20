@@ -49,7 +49,8 @@ const googleCta =
  */
 const GoogleStart = () => {
   const { startVendorGoogleAuth } = useAuth();
-  const v2 = useFeatureFlags().flags.onboarding_v2 === true;
+  const { flags, ready } = useFeatureFlags();
+  const v2 = flags.onboarding_v2 === true;
 
   return (
     <div className="min-h-screen bg-canvas font-sans text-ink">
@@ -61,10 +62,15 @@ const GoogleStart = () => {
             Your booking page, <span className="text-primary-cta">live</span> in 2 minutes.
           </h1>
           <p className="mt-4 max-w-md text-base text-muted">
-            Sign in with Google. We build your page from your name and photo, you add one service, and guests can book you today.
+            {v2
+              ? 'Pick what you do and your first service, see your page, then sign in with Google to publish it.'
+              : 'Sign in with Google. We build your page from your name and photo, you add one service, and guests can book you today.'}
           </p>
 
-          {v2 ? (
+          {ready === false ? (
+            // Holds the button's space until flags load, so the wrong button never flashes.
+            <span aria-hidden="true" className={`${googleCta} invisible`}>Continue with Google</span>
+          ) : v2 ? (
             <Link to="/start" className={googleCta}>
               Get started — it's free
             </Link>
