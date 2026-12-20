@@ -1,5 +1,5 @@
 import { Link, Navigate, useParams } from 'react-router-dom';
-import { ArrowLeft, ArrowRight, Check } from 'lucide-react';
+import { ArrowLeft, ArrowRight } from 'lucide-react';
 import Seo from "../components/common/Seo";
 import { ogCard } from "../config/ogImages";
 import { SITE_URL, articleGraphJsonLd, clipTitle } from "../utils/seo";
@@ -20,8 +20,6 @@ const ChangelogRelease = () => {
   const path = `/changelog/${r.version}`;
   const iso = releaseIso(r);
   const description = `What changed in Meeticulous v${r.version} (${r.date}): ${r.points[0]}`;
-  // A point reads "Lead — detail". The lead becomes an H3 so the page has real
-  // structure; a point with no dash stays plain text.
   const people = peopleFor(r);
   // Each credited person is an Article author, linked to their own Meeticulous page.
   const authors = people.map((p) => ({
@@ -55,90 +53,102 @@ const ChangelogRelease = () => {
           }),
         ]}
       />
-      <div className="app-container py-12 sm:py-16">
-        <article className="mx-auto max-w-3xl">
+      <div className="app-container py-10 sm:py-14">
+        <article className="mx-auto max-w-5xl">
           <Link to="/changelog" className="mt-btn mt-btn--ghost mt-btn--s hover:no-underline">
             <ArrowLeft size={16} strokeWidth={2} aria-hidden="true" /> All releases
           </Link>
 
-          <header className="mt-8">
-            <div className="flex flex-wrap items-center gap-2">
+          {/* Hero: the stop's sign */}
+          <header className="cl-hero mt-6">
+            <p className="cl-hero__over">{r.name ? `${r.name} · ` : ''}<time dateTime={iso}>{r.date}</time></p>
+            <h1 className="cl-hero__v">v{r.version}</h1>
+            <p className="cl-hero__title">{r.title}</p>
+            <div className="cl-hero__counts">
               {r.tags.map((t) => (
-                <span key={t} className={`cl-cat cl-cat--${t.toLowerCase()}`}>{t}</span>
+                <span key={t} className="cl-hero__count"><b>{r.sections[t].length}</b> {t.toLowerCase()}</span>
               ))}
-              <time dateTime={iso} className="text-sm text-ink/70">{r.date}</time>
             </div>
-            <h1 className="mt-4 font-display text-5xl font-extrabold tracking-[-0.04em] text-maroon sm:text-7xl">
-              v{r.version}
-            </h1>
-            <p className="mt-3 font-display text-xl font-extrabold tracking-[-0.02em] text-ink sm:text-2xl">
-              {r.name && <span className="text-maroon">{r.name} · </span>}{r.title}
-            </p>
           </header>
 
-          <section className="mt-card mt-card--outline mt-10 !gap-0 !p-6 sm:!p-8" aria-labelledby="cl-what">
-            <h2 id="cl-what" className="text-[11px] font-semibold uppercase tracking-[0.18em] text-maroon">
-              What changed
-            </h2>
-            {r.tags.map((t) => (
-              <div key={t} className="mt-6">
-                <h3 className="m-0"><span className={`cl-cat cl-cat--${t.toLowerCase()}`}>{t}</span></h3>
-                <ul className="mt-3 space-y-4">
-                  {r.sections[t].map((p) => (
-                    <li key={p} className="flex gap-4 text-[15px] leading-relaxed text-ink sm:text-base">
-                      <span className="mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-full bg-maroon text-pink" aria-hidden="true">
-                        <Check size={16} strokeWidth={2.5} />
-                      </span>
-                      <span>{p}</span>
+          <div className="mt-8 grid gap-8 lg:grid-cols-[220px_minmax(0,1fr)] lg:gap-12">
+            {/* Side rail: jump to a category, the people, the next stops */}
+            <aside className="cl-rail">
+              <nav aria-label="On this release">
+                <p className="cl-rail__label">On this stop</p>
+                <ul className="mt-2 space-y-1">
+                  {r.tags.map((t) => (
+                    <li key={t}>
+                      <a href={`#${t.toLowerCase()}`} className="cl-rail__link">
+                        <span className={`cl-dot cl-dot--${t.toLowerCase()}`} aria-hidden="true" />
+                        {t}<span className="ml-auto text-ink/50">{r.sections[t].length}</span>
+                      </a>
                     </li>
                   ))}
                 </ul>
-              </div>
-            ))}
-          </section>
+              </nav>
 
-          {people.length > 0 && (
-            <section className="mt-card mt-card--outline mt-6 !gap-0 !p-6 sm:!p-8" aria-labelledby="cl-people">
-              <h2 id="cl-people" className="text-[11px] font-semibold uppercase tracking-[0.18em] text-maroon">
-                People who worked on this update
-              </h2>
-              <ul className="mt-5 grid gap-4 sm:grid-cols-2">
-                {people.map((p) => {
-                  const face = (
-                    <span className="mt-avatar" aria-hidden="true">
-                      {p.photo ? <img src={p.photo} alt="" width="40" height="40" loading="lazy" decoding="async" /> : initialsOf(p.name)}
-                    </span>
-                  );
-                  return (
-                    <li key={p.name} className="flex items-center gap-3">
-                      {face}
-                      <span className="min-w-0">
-                        {p.href
-                          ? <Link to={p.href} className="block font-semibold text-ink hover:text-maroon">{p.name}</Link>
-                          : <span className="block font-semibold text-ink">{p.name}</span>}
-                        <span className="block text-sm text-ink/70">{p.role}</span>
-                      </span>
-                    </li>
-                  );
-                })}
-              </ul>
-            </section>
-          )}
-
-          {(newer || older) && (
-            <nav className="mt-10 flex flex-wrap justify-between gap-3" aria-label="Other releases">
-              {older ? (
-                <Link to={`/changelog/${older.version}`} className="mt-btn mt-btn--secondary hover:no-underline">
-                  <ArrowLeft size={16} strokeWidth={2} aria-hidden="true" /> v{older.version}
-                </Link>
-              ) : <span />}
-              {newer && (
-                <Link to={`/changelog/${newer.version}`} className="mt-btn mt-btn--secondary hover:no-underline">
-                  v{newer.version} <ArrowRight size={16} strokeWidth={2} aria-hidden="true" />
-                </Link>
+              {people.length > 0 && (
+                <section className="mt-8" aria-labelledby="cl-people">
+                  <h2 id="cl-people" className="cl-rail__label">People who worked on this update</h2>
+                  <ul className="mt-3 space-y-3">
+                    {people.map((p) => (
+                      <li key={p.name} className="flex items-center gap-3">
+                        <span className="mt-avatar mt-avatar--s" aria-hidden="true">
+                          {p.photo ? <img src={p.photo} alt="" width="32" height="32" loading="lazy" decoding="async" /> : initialsOf(p.name)}
+                        </span>
+                        <span className="min-w-0 text-sm leading-tight">
+                          {p.href
+                            ? <Link to={p.href} className="block font-semibold text-ink hover:text-maroon">{p.name}</Link>
+                            : <span className="block font-semibold text-ink">{p.name}</span>}
+                          <span className="block text-ink/70">{p.role}</span>
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                </section>
               )}
-            </nav>
-          )}
+            </aside>
+
+            {/* What changed */}
+            <div aria-label="What changed" className="min-w-0">
+              {r.tags.map((t) => (
+                <section key={t} id={t.toLowerCase()} className="cl-group">
+                  <h3 className="cl-group__head">
+                    <span className={`cl-cat cl-cat--${t.toLowerCase()}`}>{t}</span>
+                    <span className="text-sm font-medium text-ink/60">{r.sections[t].length} {r.sections[t].length === 1 ? 'change' : 'changes'}</span>
+                  </h3>
+                  <ul className="cl-group__list">
+                    {r.sections[t].map((p) => (
+                      <li key={p} className="cl-item">
+                        <span className={`cl-dot cl-dot--${t.toLowerCase()}`} aria-hidden="true" />
+                        <span>{p}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              ))}
+
+              {(newer || older) && (
+                <nav className="cl-next" aria-label="Other releases">
+                  {older ? (
+                    <Link to={`/changelog/${older.version}`} className="cl-next__card">
+                      <span className="cl-next__dir"><ArrowLeft size={14} strokeWidth={2.4} aria-hidden="true" /> Previous stop</span>
+                      <span className="cl-next__v">v{older.version}</span>
+                      <span className="cl-next__t">{older.title}</span>
+                    </Link>
+                  ) : <span />}
+                  {newer && (
+                    <Link to={`/changelog/${newer.version}`} className="cl-next__card cl-next__card--end">
+                      <span className="cl-next__dir">Next stop <ArrowRight size={14} strokeWidth={2.4} aria-hidden="true" /></span>
+                      <span className="cl-next__v">v{newer.version}</span>
+                      <span className="cl-next__t">{newer.title}</span>
+                    </Link>
+                  )}
+                </nav>
+              )}
+            </div>
+          </div>
         </article>
       </div>
     </div>
