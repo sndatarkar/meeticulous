@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import toast from 'react-hot-toast';
-import { Bell, Clock, House, LayoutGrid, ListFilter, Lock, Plus, Search, SquarePen, UserRound } from 'lucide-react';
+import { Bell, Clock, House, LayoutGrid, Lock, Plus, Search, SquarePen, UserRound } from 'lucide-react';
 import { getSpaces } from '../../services/communityApi';
 import { getNotifications } from '../../services/api';
 import { SpaceIcon } from '../../components/community/ItemCard';
@@ -82,23 +82,19 @@ export default function CommunityLayout({ active, onCompose, aside, footer, chil
   const [unread, setUnread] = useState(0);
   const [spacesOpen, setSpacesOpen] = useState(false); // mobile: grid tile → spaces sheet
   const [spaceQuery, setSpaceQuery] = useState(''); // live filter inside the spaces sheet
-  const [filterOpen, setFilterOpen] = useState(false); // mobile: bottom-bar filter sheet
   // Both sheets stay mounted while they slide out; see useSheet.
   const spacesSheet = useSheet(spacesOpen);
-  const filterSheet = useSheet(filterOpen);
   const [searchFocused, setSearchFocused] = useState(false); // desktop search dropdown
   const [searchQuery, setSearchQuery] = useState('');
   const [recent, setRecent] = useState([]);
   const searchRef = useRef(null);
-  const [sp] = useSearchParams();
-  const curTab = sp.get('tab') || 'everyone';
   const tag = COMMUNITY_TAG;
 
   // ⌘K / Ctrl-K focuses the top-bar search; Esc blurs it and closes any sheet.
   useEffect(() => {
     const onKey = (e) => {
       if ((e.metaKey || e.ctrlKey) && (e.key === 'k' || e.key === 'K')) { e.preventDefault(); searchRef.current?.focus(); }
-      else if (e.key === 'Escape') { searchRef.current?.blur(); setSpacesOpen(false); setFilterOpen(false); }
+      else if (e.key === 'Escape') { searchRef.current?.blur(); setSpacesOpen(false); }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
@@ -169,19 +165,6 @@ export default function CommunityLayout({ active, onCompose, aside, footer, chil
             <img src="/brand/meeticulous-wordmark.svg" alt="Meeticulous" width="110" height="18" className="h-[18px] w-auto" />
             <span className="rounded-full bg-pink-100 px-2 py-0.5 text-xs font-semibold text-maroon">{tag}</span>
           </Link>
-          <button
-            type="button"
-            onClick={() => setFilterOpen(true)}
-            aria-label="Filter the feed"
-            aria-expanded={filterOpen}
-            className={`grid h-11 w-11 place-items-center rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-maroon/40 ${curTab !== 'everyone' ? 'text-maroon' : 'text-ink'}`}
-          >
-            {/* The tap target stays 44px; only the painted tile is 36px, so the fill has
-                room to breathe inside the bar instead of meeting its top and bottom edges. */}
-            <span className="grid h-9 w-9 place-items-center rounded-xl bg-cream">
-              <ListFilter size={18} aria-hidden="true" />
-            </span>
-          </button>
         </header>
       )}
 
@@ -442,9 +425,8 @@ export default function CommunityLayout({ active, onCompose, aside, footer, chil
           >
             <House size={22} aria-hidden="true" />Home
           </Link>
-          {/* Spaces sits in the bar and Filter in the header, swapped from the other way
-              round: spaces is the one people reach for while reading, so it belongs under
-              the thumb, and filtering the feed is a per-page setting that lives with it. */}
+          {/* Spaces sits in the bar: it is the one people reach for while reading, so it
+              belongs under the thumb. Feed tabs and the audience filter live in the feed's own rail. */}
           <button type="button" onClick={() => { setSpaceQuery(''); setSpacesOpen(true); }} aria-label="Browse spaces" aria-expanded={spacesOpen} className={`flex min-h-[44px] flex-1 flex-col items-center justify-center gap-0.5 py-2 text-[11px] font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-maroon/40 ${active !== 'feed' && active !== 'alerts' ? 'text-maroon' : 'text-muted'}`}>
             <LayoutGrid size={22} aria-hidden="true" />Spaces
           </button>
@@ -475,23 +457,6 @@ export default function CommunityLayout({ active, onCompose, aside, footer, chil
             <UserRound size={22} aria-hidden="true" />Profile
           </button>
         </nav>
-      )}
-
-      {/* Mobile feed-filter sheet — opened by the bottom-bar Filter icon. Options
-          drive the feed via the ?tab= param, so no shared state is needed. */}
-      {v2 && filterSheet.mounted && (
-        <div className="mt-bsheet lg:hidden" data-phase={filterSheet.phase} role="dialog" aria-modal="true" aria-label="Filter the feed">
-          <div className="mt-bsheet__scrim" onClick={() => setFilterOpen(false)} />
-          <div className="mt-bsheet__panel">
-            <div className="mt-bsheet__grip" />
-            <h2 className="px-1 pb-1 font-display text-base font-extrabold text-ink">Show</h2>
-            <nav aria-label="Feed filter" className="flex flex-col">
-              {[{ key: 'everyone', label: 'Everyone', to: '/community' }, { key: 'updates', label: 'Updates', to: '/community?tab=updates' }].map((o) => (
-                <Link key={o.key} to={o.to} onClick={() => setFilterOpen(false)} aria-current={curTab === o.key ? 'page' : undefined} className={navCls(curTab === o.key)}>{o.label}</Link>
-              ))}
-            </nav>
-          </div>
-        </div>
       )}
 
       {v2 && <ProfileDrawer open={drawerOpen} onClose={() => setDrawerOpen(false)} user={user} />}

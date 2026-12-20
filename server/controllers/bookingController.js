@@ -1844,7 +1844,7 @@ const rescheduleBooking = async (req, res) => {
     const host = hostOf(booking);
     // Pro perk: reschedule alerts (WhatsApp + the host's email) fire only for
     // plans with unlimited reminder flows — strictly paid since pricing v2 (§4
-    // item 8: the 60-day Pro taste covers WhatsApp REMINDERS only). The GUEST
+    // item 8: the Pro taste covers WhatsApp REMINDERS only). The GUEST
     // always gets a plain email — their booking moved, they must hear about it —
     // and both sides get the in-app notice below.
     const rescheduleNotify = await rescheduleAlertsAllowed(host, booking.host_id);
@@ -2082,7 +2082,7 @@ const reminderFlagFor = (windowHours) =>
 // every lead-time (it shows the actual scheduled time), so callers don't pass
 // the window — only the cron's flag bookkeeping differs.
 // WhatsApp booking reminders are a paid perk. Free (Starter) hosts get them during
-// their 60-day "Pro taste", counted from their first confirmed booking (see
+// their "Pro taste" (length is per host: proTaste.tasteDaysFor), counted from their first confirmed booking (see
 // services/proTaste.js); after that their reminders fall back to email. Paid/comped
 // plans always keep WhatsApp. Suppressing `phone` on a reminder send makes
 // NotificationEngine skip the WhatsApp attempt (it only fires when data.phone is set)
@@ -2090,7 +2090,7 @@ const reminderFlagFor = (windowHours) =>
 const whatsappRemindersAllowed = (host, hostId) => proTaste.tasteActive(host, hostId);
 
 // Reschedule alerts (WhatsApp + host email): strictly paid (pricing v2 §4 item 8).
-// The 60-day Pro taste no longer extends to them — it covers WhatsApp reminders only.
+// The Pro taste no longer extends to them — it covers WhatsApp reminders only.
 // `_hostId` kept so every caller's signature is unchanged.
 const rescheduleAlertsAllowed = async (host, _hostId) =>
   planService.rescheduleNotifyForPlan(planService.resolveVendorPlan(host));
@@ -2459,5 +2459,5 @@ module.exports = {
   processReminders,
   fireDueReminders,
   bookingEmailData, // exported for unit testing (offline map-link surfacing)
-  whatsappRemindersAllowed, rescheduleAlertsAllowed, // exported for unit testing (60-day Pro taste)
+  whatsappRemindersAllowed, rescheduleAlertsAllowed, // exported for unit testing (Pro taste, per-host length)
 };

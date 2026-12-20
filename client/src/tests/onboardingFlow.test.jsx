@@ -88,21 +88,21 @@ describe('PageStep — your page', () => {
     expect(screen.getByText(/Reserved for you/i)).toBeTruthy();
   });
 
-  test('no photo blocks "Claim my link" until one is uploaded and saved', async () => {
+  test('no photo never blocks: the mascot stands in, and an upload still saves', async () => {
     api.getOnboardingStatus.mockResolvedValue({
       data: { stepCompleted: 1, isComplete: false, slug: 'priya-x4k9', name: 'Priya Sharma', primaryCategory: null, profileImage: null },
     });
     api.updateMe.mockResolvedValue({ data: {} });
     renderAt('/vendor-register/priya-x4k9/claim');
-    await screen.findByText(/Add a clear photo of you to continue/i);
+    await screen.findByText(/Ankur stands in until you add yours/i);
     const claim = screen.getByRole('button', { name: /Claim my link/i });
-    expect(claim).toBeDisabled();
+    expect(claim).not.toBeDisabled();
 
     fireEvent.click(screen.getByRole('button', { name: /Add photo/i }));
     fireEvent.click(screen.getByRole('button', { name: /Fake upload/i }));
 
     await waitFor(() => expect(api.updateMe).toHaveBeenCalledWith({ profile_image: 'https://img/new.jpg' }));
-    await waitFor(() => expect(claim).not.toBeDisabled());
+    expect(await screen.findByText(/Looks great/i)).toBeTruthy();
   });
 
   test('Continue is blocked until a category is picked, then claims → saves → goes to service', async () => {
@@ -284,6 +284,14 @@ describe('LiveStep — you are live', () => {
     await waitFor(() => expect(api.markOnboardingComplete).toHaveBeenCalled());
     expect(fireCelebration).not.toHaveBeenCalled();
     expect(screen.getByRole('button', { name: /Add service/i })).toBeTruthy();
+  });
+
+  test('calendar task reflects the real connection, not a hard-coded tick', async () => {
+    // The mocked user has no google_calendar_connected → must offer Connect.
+    renderAt('/vendor-register/priya-x4k9/live', { published: true });
+    expect(await screen.findByText(/Connect Google Calendar/i)).toBeTruthy();
+    expect(screen.queryByText(/Google Calendar connected/i)).toBeNull();
+    expect(screen.getByRole('button', { name: /^Connect$/i })).toBeTruthy();
   });
 
   test('WhatsApp share links out with the page URL', async () => {

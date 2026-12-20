@@ -142,6 +142,9 @@ const LinkedinAuthDone = lazy(() => import('./pages/LinkedinAuthDone'));
 
 // Vendor Onboarding (Google-first 7-step flow)
 const GoogleStart     = lazy(() => import('./pages/onboarding/GoogleStart'));
+// Signup v2 (founder 2026-12-20): build first, Google last. Behind onboarding_v2.
+const SignupV2        = lazy(() => import('./pages/onboarding/v2/SignupV2'));
+const PublishV2       = lazy(() => import('./pages/onboarding/v2/PublishV2'));
 const PageStep        = lazy(() => import('./pages/onboarding/PageStep'));
 const ServiceStep     = lazy(() => import('./pages/onboarding/ServiceStep'));
 const PlansStep       = lazy(() => import('./pages/onboarding/PlansStep'));
@@ -156,6 +159,8 @@ const AdminLogin = lazy(() => import('./pages/AdminLogin'));
 // Host Lab — the host-dashboard redesign prototype. Sample data only, no auth,
 // no API, not linked from any nav. Lazy, so it costs nothing until visited.
 const HostLab = lazy(() => import('./pages/hostlab/HostLab'));
+// QR Design System Playground — isolated modular QR & print design exploration route.
+const QrDesignSystemPlayground = lazy(() => import('./pages/preview/QrDesignSystemPlayground'));
 
 // Vendor dashboard
 const Dashboard   = lazy(() => import('./pages/Dashboard'));
@@ -465,6 +470,14 @@ function ClientsListRoute() {
 }
 
 // dashboard_v2: the graduated Today page replaces the Overview on the flag path.
+// /start is the v2 signup; with the flag off it sends hosts to today's flow.
+function SignupV2Route() {
+  const { flags } = useFeatureFlags();
+  // Local review only: /start?preview opens the flow with the flag off (never in prod builds).
+  if (import.meta.env.DEV && new URLSearchParams(window.location.search).has('preview')) return <SignupV2 />;
+  if (!Object.keys(flags).length) return null; // flags still loading
+  return flags.onboarding_v2 ? <SignupV2 /> : <Navigate to="/vendor-register" replace />;
+}
 function DashboardHomeRoute() {
   const { flags } = useFeatureFlags();
   return flags.dashboard_v2 ? <TodayV2 /> : <Dashboard />;
@@ -707,6 +720,7 @@ function App() {
     location.pathname.startsWith('/dashboard') ||
     // Host Lab prototype ships its own rail + topbar, same as the real console.
     location.pathname.startsWith('/host-lab') ||
+    location.pathname.startsWith('/preview/qr-design-system') ||
     // Guest console (/user/*) ships its own shell + topbar (GuestLayout → Kept shell),
     // so the global navbar must not also render — otherwise two headers stack and
     // the guest sees two identity blocks (account name vs booking name).
@@ -714,6 +728,7 @@ function App() {
     location.pathname.startsWith('/admin') ||
     location.pathname.startsWith('/super-dashboard') ||
     location.pathname.startsWith('/vendor-register') ||
+    location.pathname.startsWith('/start') ||
     location.pathname.startsWith('/lp') ||
     location.pathname.startsWith('/for/') ||
     location.pathname === '/become-a-host' ||
@@ -753,7 +768,9 @@ function App() {
     location.pathname.startsWith('/admin') ||
     location.pathname.startsWith('/super-dashboard') ||
     location.pathname.startsWith('/vendor-register') ||
+    location.pathname.startsWith('/start') ||
     location.pathname.startsWith('/host-lab') ||
+    location.pathname.startsWith('/preview/qr-design-system') ||
     location.pathname === '/backstage';
 
   return (
@@ -887,6 +904,8 @@ function App() {
               resume/upgrade safety net, not a forced step (paywall deferred to
               the dashboard). About + WhatsApp were folded into PreviewStep. */}
           <Route path="/vendor-register" element={<GoogleStart />} />
+          <Route path="/start" element={<SignupV2Route />} />
+          <Route path="/start/publish" element={<PublishV2 />} />
           {/* 3-screen flow: Your page → First service → Live. /claim, /category and
               /category/all all render PageStep so old resume links keep working. */}
           <Route path="/vendor-register/:slug/claim"    element={<PageStep />} />
@@ -975,6 +994,7 @@ function App() {
               DashboardWrapper/HostRoute: it is a design artefact, not a host
               surface, so it needs no session and touches no real account. */}
           <Route path="/host-lab/*" element={<HostLab />} />
+          <Route path="/preview/qr-design-system" element={<QrDesignSystemPlayground />} />
 
           {/* Super Dashboard (main admin entry) */}
           <Route path="/super-dashboard" element={<AdminWrapper><SuperDashboard /></AdminWrapper>} />
