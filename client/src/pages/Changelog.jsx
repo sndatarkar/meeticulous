@@ -217,12 +217,9 @@ const Changelog = () => {
       />
       <div className="app-container py-12 sm:py-16">
         <header className="mx-auto max-w-3xl text-center">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-maroon">
-            Product updates
-          </p>
-          <h1 className="mt-3 font-display text-4xl font-extrabold tracking-[-0.035em] text-maroon sm:text-6xl">
+          <h1 className="font-display text-4xl font-extrabold tracking-[-0.035em] text-maroon sm:text-6xl">
             The road so far.{' '}
-            <span className="font-serif font-normal italic tracking-[-0.02em] text-rose sm:whitespace-nowrap">One stop at a time.</span>
+            <span className="sm:whitespace-nowrap">One stop at a time.</span>
           </h1>
           <p className="mx-auto mt-4 max-w-xl text-[15px] leading-relaxed text-ink/70 sm:text-base">
             Every improvement we’ve shipped to help you get booked and get paid, newest first.
