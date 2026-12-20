@@ -3,13 +3,14 @@ import { ArrowLeft, ArrowRight, Check } from 'lucide-react';
 import Seo from "../components/common/Seo";
 import { ogCard } from "../config/ogImages";
 import { SITE_URL, articleGraphJsonLd, clipTitle } from "../utils/seo";
-import { SORTED_RELEASES, findRelease, releaseIso, peopleFor, initialsOf } from '../data/changelog';
+import { SORTED_RELEASES, RENAMED_VERSIONS, findRelease, releaseIso, peopleFor, initialsOf } from '../data/changelog';
 
 // /changelog/:version — one release, plain and readable. Reached from a road
 // sign on /changelog. Unknown version -> 404 via <Navigate> (same as MomentPage).
 const ChangelogRelease = () => {
   const { version } = useParams();
   const r = findRelease(version);
+  if (!r && RENAMED_VERSIONS[version]) return <Navigate to={`/changelog/${RENAMED_VERSIONS[version]}`} replace />;
   if (!r) return <Navigate to="/404" replace />;
 
   const idx = SORTED_RELEASES.indexOf(r);
@@ -26,7 +27,6 @@ const ChangelogRelease = () => {
     ...(p.href ? { id: `${SITE_URL}${p.href}#person`, url: `${SITE_URL}${p.href}` } : {}),
     name: p.name, jobTitle: p.role,
   }));
-  const split = (p) => { const i = p.indexOf(' — '); return i > 0 ? [p.slice(0, i), p.slice(i + 3)] : [null, p]; };
 
   return (
     <div className="bg-cream">
@@ -71,7 +71,7 @@ const ChangelogRelease = () => {
               v{r.version}
             </h1>
             <p className="mt-3 font-display text-xl font-extrabold tracking-[-0.02em] text-ink sm:text-2xl">
-              {r.title}
+              {r.name && <span className="text-maroon">{r.name} · </span>}{r.title}
             </p>
           </header>
 
@@ -79,22 +79,21 @@ const ChangelogRelease = () => {
             <h2 id="cl-what" className="text-[11px] font-semibold uppercase tracking-[0.18em] text-maroon">
               What changed
             </h2>
-            <ul className="mt-5 space-y-5">
-              {r.points.map((p) => {
-                const [lead, rest] = split(p);
-                return (
-                  <li key={p} className="flex gap-4 text-[15px] leading-relaxed text-ink sm:text-base">
-                    <span className="mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-full bg-maroon text-pink" aria-hidden="true">
-                      <Check size={16} strokeWidth={2.5} />
-                    </span>
-                    <span>
-                      {lead && <h3 className="font-display text-lg font-extrabold tracking-[-0.02em] text-ink">{lead}</h3>}
-                      {rest}
-                    </span>
-                  </li>
-                );
-              })}
-            </ul>
+            {r.tags.map((t) => (
+              <div key={t} className="mt-6">
+                <h3 className="font-display text-lg font-extrabold tracking-[-0.02em] text-ink">{t}</h3>
+                <ul className="mt-3 space-y-4">
+                  {r.sections[t].map((p) => (
+                    <li key={p} className="flex gap-4 text-[15px] leading-relaxed text-ink sm:text-base">
+                      <span className="mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-full bg-maroon text-pink" aria-hidden="true">
+                        <Check size={16} strokeWidth={2.5} />
+                      </span>
+                      <span>{p}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
           </section>
 
           {people.length > 0 && (
