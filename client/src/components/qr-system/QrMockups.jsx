@@ -46,7 +46,7 @@ export function QrPhysicalMockups({ config }) {
       {/* 1. RECEPTION DESK — QR 02 + BG 03 */}
       <article className="flex flex-col rounded-xl bg-white p-4" style={{ border: `1.5px solid ${BRAND_COLORS.border}` }}>
         <div
-          className="relative flex h-[340px] flex-col items-center justify-end overflow-hidden rounded-lg px-6 pb-8 pt-6"
+          className="relative flex min-h-[340px] flex-col items-center justify-end overflow-hidden rounded-lg px-6 pb-8 pt-6"
           style={{ backgroundColor: 'var(--neutral-100)' }}
         >
           {/* Architectural wall & soft warm wooden desk plane */}
@@ -94,7 +94,7 @@ export function QrPhysicalMockups({ config }) {
       {/* 2. CLINIC COUNTER — QR 01 + BG 01 */}
       <article className="flex flex-col rounded-xl bg-white p-4" style={{ border: `1.5px solid ${BRAND_COLORS.border}` }}>
         <div
-          className="relative flex h-[340px] flex-col items-center justify-end overflow-hidden rounded-lg px-6 pb-8 pt-6"
+          className="relative flex min-h-[340px] flex-col items-center justify-end overflow-hidden rounded-lg px-6 pb-8 pt-6"
           style={{ backgroundColor: 'var(--neutral-100)' }}
         >
           {/* Clean architectural clinic stone counter */}
@@ -136,7 +136,7 @@ export function QrPhysicalMockups({ config }) {
       {/* 3. ACRYLIC STAND — QR 03 + BG 02 */}
       <article className="flex flex-col rounded-xl bg-white p-4" style={{ border: `1.5px solid ${BRAND_COLORS.border}` }}>
         <div
-          className="relative flex h-[340px] flex-col items-center justify-end overflow-hidden rounded-lg px-6 pb-8 pt-6"
+          className="relative flex min-h-[340px] flex-col items-center justify-end overflow-hidden rounded-lg px-6 pb-8 pt-6"
           style={{ backgroundColor: 'var(--neutral-100)' }}
         >
           {/* Studio terrazzo surface */}
@@ -179,7 +179,7 @@ export function QrPhysicalMockups({ config }) {
       {/* 4. PROFESSIONAL OFFICE — QR 02 + BG 01 */}
       <article className="flex flex-col rounded-xl bg-white p-4" style={{ border: `1.5px solid ${BRAND_COLORS.border}` }}>
         <div
-          className="relative flex h-[340px] flex-col items-center justify-end overflow-hidden rounded-lg px-6 pb-8 pt-6"
+          className="relative flex min-h-[340px] flex-col items-center justify-end overflow-hidden rounded-lg px-6 pb-8 pt-6"
           style={{ backgroundColor: 'var(--neutral-100)' }}
         >
           {/* Matte architectural desk surface */}

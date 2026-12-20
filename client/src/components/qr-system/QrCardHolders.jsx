@@ -9,6 +9,7 @@
  * - `countertop`: Portrait 100 × 150 mm (2:3 aspect ratio)
  * - `visiting`:   Landscape 89 × 51 mm (3.5" × 2" standard business card)
  */
+import { useLayoutEffect, useRef, useState } from 'react';
 import { ArrowDown, QrCode as QrIcon, Wifi } from 'lucide-react';
 import { BRAND_ASSETS, BRAND_COLORS, tint } from './qrTokens';
 
@@ -568,10 +569,13 @@ export function Holder03ConversionCountertop({
 /**
  * Unified modular dispatcher — renders any holder ID with any QR slot.
  */
-export function QrCardHolder({ holderId = 'bg-01', ...props }) {
+// Each holder is laid out for a natural width. Squeezed narrower, its fixed aspect ratio
+// would crop its own content (QR, CTA, footer), so below that width it renders at the
+// natural size and is scaled down whole. Above it, it fills the space as before.
+const NATURAL_WIDTH = { countertop: 300, visiting: 400 };
+
+function pickHolder(holderId, props) {
   switch (holderId) {
-    case 'bg-01':
-      return <Holder01Minimal {...props} />;
     case 'bg-02':
       return <Holder02BrandExperience {...props} />;
     case 'bg-03':
@@ -579,4 +583,22 @@ export function QrCardHolder({ holderId = 'bg-01', ...props }) {
     default:
       return <Holder01Minimal {...props} />;
   }
+}
+
+export function QrCardHolder({ holderId = 'bg-01', ...props }) {
+  const ref = useRef(null);
+  const [scale, setScale] = useState(1);
+  const base = NATURAL_WIDTH[props.format] || NATURAL_WIDTH.countertop;
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el || typeof ResizeObserver === 'undefined') return undefined;
+    const ro = new ResizeObserver(([e]) => setScale(Math.min(1, e.contentRect.width / base)));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [base]);
+  return (
+    <div ref={ref} className="w-full">
+      <div style={scale < 1 ? { width: base, zoom: scale } : undefined}>{pickHolder(holderId, props)}</div>
+    </div>
+  );
 }
