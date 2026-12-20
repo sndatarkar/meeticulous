@@ -4,7 +4,7 @@ import { MessageCircle, ArrowRight } from 'lucide-react';
 /**
  * TasteCountdown — free→Pro urgency nudge for the WhatsApp "taste" window.
  *
- * A free host gets automatic WhatsApp reminders free for 60 days from their first
+ * A free host gets automatic WhatsApp reminders free for 14 days (60 for early hosts) from their first
  * booking (services/proTaste.js), then they switch off. Counting the days down —
  * and, once it lapses, saying plainly that reminders are now off — turns an
  * invisible perk expiry into a reason to upgrade before guests start no-showing.

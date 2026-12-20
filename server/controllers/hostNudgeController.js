@@ -15,7 +15,7 @@ const DEFAULT_COOLDOWN = 14;
 // `kyc` is never dismissible — money is stuck until payouts are set up, so it stays.
 const DISMISSIBLE = new Set(['upgrade', 'share', 'legacy', 'taste', 'calendar']);
 
-// The free host's 60-day Pro taste, for the dashboard countdown card
+// The free host's Pro taste (14 days; 60 if grandfathered), for the dashboard countdown card
 // (services/proTaste.js). null for paid hosts and hosts with no booking yet.
 // endedDaysAgo lets the card say "WhatsApp reminders are off" for a while after.
 async function tasteFor(hostId) {

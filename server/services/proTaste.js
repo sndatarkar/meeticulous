@@ -1,10 +1,11 @@
 'use strict';
 
 /**
- * proTaste.js — the 60-day "Pro taste" for free (Starter) hosts.
+ * proTaste.js — the 14-day "Pro taste" for free (Starter) hosts (60 days for
+ * hosts grandfathered in: first booking before GRANDFATHER_CUTOFF).
  *
  * A free host gets one Pro perk — WhatsApp booking reminders (pricing v2 §4 item
- * 8: reschedule alerts are strictly paid now) — for TASTE_DAYS counted from their
+ * 8: reschedule alerts are strictly paid now) — for tasteDaysFor() days counted from their
  * FIRST CONFIRMED BOOKING (not signup:
  * most hosts take weeks to land a booking, and a taste spent with no guests is a
  * taste never felt). After that those perks are Pro-only; paid/comped plans always
@@ -18,7 +19,12 @@
 const { supabaseAdmin } = require('../config/supabase');
 const planService = require('./planService');
 
-const TASTE_DAYS = 60;
+// Founder decision 2026-12-20: new hosts get 14 days (a short trial with a deadline
+// converts better). A host whose first booking is BEFORE the cutover keeps the 60
+// days they were promised — never shorten a trial already given. 2026-12-21 00:00 IST.
+const TASTE_DAYS = 14;
+const GRANDFATHERED_TASTE_DAYS = 60;
+const GRANDFATHER_CUTOFF = Date.parse('2026-12-21T00:00:00+05:30');
 const DAY_MS = 86400000;
 
 // First booking never changes once it exists, so a found anchor is cached for the
@@ -29,7 +35,7 @@ const _cache = new Map(); // hostId -> { at, value: ISO string | null }
 
 /** created_at of the host's first booking that got past an unpaid hold (not `pending`,
  *  and not an unpaid hold the stale-hold reaper cancelled), or null. A cancelled first booking still started the taste: cancelling it
- *  must not restart the 60 days (audit F23). */
+ *  must not restart the trial (audit F23). */
 async function firstBookingAt(hostId) {
   if (!hostId) return null;
   const hit = _cache.get(hostId);
@@ -46,10 +52,15 @@ async function firstBookingAt(hostId) {
   return value;
 }
 
+/** Pure: length of the taste for a host whose first booking was at firstAt. */
+function tasteDaysFor(firstAt) {
+  return firstAt && new Date(firstAt).getTime() < GRANDFATHER_CUTOFF ? GRANDFATHERED_TASTE_DAYS : TASTE_DAYS;
+}
+
 /** Pure: when the taste ends for a given first-booking time (null if not started). */
 function tasteEndsAt(firstAt) {
   if (!firstAt) return null;
-  return new Date(new Date(firstAt).getTime() + TASTE_DAYS * DAY_MS);
+  return new Date(new Date(firstAt).getTime() + tasteDaysFor(firstAt) * DAY_MS);
 }
 
 /** Pure: does this host get the taste perks right now? */
@@ -84,4 +95,4 @@ function daysLeft(firstAt, now = Date.now()) {
 
 const clearCache = () => _cache.clear();
 
-module.exports = { TASTE_DAYS, firstBookingAt, tasteEndsAt, tasteActiveSync, tasteActive, daysLeft, clearCache };
+module.exports = { TASTE_DAYS, tasteDaysFor, firstBookingAt, tasteEndsAt, tasteActiveSync, tasteActive, daysLeft, clearCache };
