@@ -48,7 +48,7 @@ const rows = [
   ['Commission on appointments', `${commission.free} on ${FREE_PLAN.name}, ${proAppointmentRate} on ${PREMIUM_PLAN.name}`, sloth.commission],
   ['Commission on products, courses & memberships', `${goodsCommission.free} on ${FREE_PLAN.name}, ${goodsCommission.premium} on ${PREMIUM_PLAN.name}`, 'See Book A Sloth pricing'],
   ['Booking payments', 'UPI and cards via Razorpay', sloth.payments],
-  ['WhatsApp reminders', `First 60 days of bookings on ${FREE_PLAN.name}; every booking on ${PREMIUM_PLAN.name}`, sloth.whatsapp],
+  ['WhatsApp reminders', `First 14 days of bookings on ${FREE_PLAN.name}; every booking on ${PREMIUM_PLAN.name}`, sloth.whatsapp],
   ['GST invoices', 'For the Meeticulous platform fee; you invoice your own service', 'Available on both plans'],
   ['Online and in-person appointments', 'Available on both plans', sloth.appointments],
   ['Digital products', 'Unlimited on both plans', sloth.digitalProducts],
@@ -69,7 +69,7 @@ const faqs = [
   },
   {
     q: 'How do WhatsApp reminders work on the free plans?',
-    a: `Meeticulous ${FREE_PLAN.name} includes WhatsApp reminders for your first 60 days of bookings. Book A Sloth lists WhatsApp reminders as limited on its free plan. Both paid plans include WhatsApp reminders.`,
+    a: `Meeticulous ${FREE_PLAN.name} includes WhatsApp reminders for your first 14 days of bookings. Book A Sloth lists WhatsApp reminders as limited on its free plan. Both paid plans include WhatsApp reminders.`,
   },
 ];
 

@@ -67,7 +67,7 @@ export const FREE_PLAN = {
     "Unlimited services & bookings",
     "Booking page + UPI payments",
     "24-hour and 1-hour reminders",
-    "WhatsApp reminders for your first 60 days of bookings",
+    "WhatsApp reminders for your first 14 days of bookings",
     "Online & in-person appointments",
     "Unlimited digital products, video courses & coupons",
     "Day-3 rebook automation",
@@ -170,7 +170,7 @@ export const PREMIUM_USD_ANNUAL_SAVE_PCT = Math.round((1 - PREMIUM_PLAN_USD.year
  * Honesty rule — never list what the server doesn't enforce. Each row maps to a
  * real gate: commission_rates · the ₹300 fee floor (pricingEngine) ·
  * limits.free_services · limits.categories · limits.reminder_flows ·
- * WhatsApp reminders (60-day taste, services/proTaste.js) · guest self-reschedule
+ * WhatsApp reminders (14-day taste, services/proTaste.js) · guest self-reschedule
  * + reschedule alerts (bookingController) · limits.crm (free = 50 most recent,
  * phones masked to the last 4 digits) · limits.followup_flows (day-3 / day-21) ·
  * contactVisibility (15-min window) · theme palettes (hostController) · booking
@@ -240,7 +240,7 @@ export const PLAN_MATRIX = [
     rows: [
       { label: "Confirmations & cancellation notices (email + WhatsApp)", free: true, premium: true },
       { label: "24-hour and 1-hour reminders", free: true, premium: true },
-      { label: "WhatsApp reminders", free: limited("Free for 60 days from your first booking, then email reminders"), premium: "Always" },
+      { label: "WhatsApp reminders", free: limited("Free for 14 days from your first booking, then email reminders"), premium: "Always" },
       { label: "You can reschedule a booking", free: true, premium: true },
       { label: "Guests reschedule themselves", free: false, premium: true },
       { label: "Guest gets the new time by email", free: true, premium: true },
