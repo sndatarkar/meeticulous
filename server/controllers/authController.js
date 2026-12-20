@@ -917,7 +917,9 @@ const googleCallback = async (req, res) => {
       trackServer(profileId, "auth_completed", { method: "google", new: newFlag }, { req });
       return res.redirect(
         `${clientUrl}/auth/google/done#access_token=${encodeURIComponent(session.access_token)}` +
-        `&refresh_token=${encodeURIComponent(session.refresh_token)}&new=${newFlag}`,
+        `&refresh_token=${encodeURIComponent(session.refresh_token)}&new=${newFlag}` +
+        // Signup v2: tell the client a pre-sign-in page is waiting to be published.
+        (statePayload?.od ? "&draft=1" : ""),
       );
     }
 
