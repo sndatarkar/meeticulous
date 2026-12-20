@@ -138,7 +138,7 @@ export default function QrDesignSystemPlayground() {
       <header
         className="sticky top-0 z-30 border-b backdrop-blur-sm"
         style={{
-          backgroundColor: 'rgba(251, 245, 243, 0.94)',
+          backgroundColor: 'color-mix(in srgb, var(--mt-cream) 94%, transparent)',
           borderColor: BRAND_COLORS.border,
         }}
       >
@@ -166,7 +166,7 @@ export default function QrDesignSystemPlayground() {
               <a
                 key={item.id}
                 href={`#${item.id}`}
-                className="rounded-full px-3 py-1 transition-colors hover:bg-[#FFE4EA]"
+                className="rounded-full px-3 py-1 transition-colors hover:bg-blush"
                 style={{ color: BRAND_COLORS.ink }}
               >
                 {item.label}
@@ -179,7 +179,7 @@ export default function QrDesignSystemPlayground() {
       <main className="mx-auto max-w-[1280px] px-5 pb-20 pt-8">
         {/* Hero Banner */}
         <section
-          className="relative overflow-hidden rounded-[28px] px-6 py-8 sm:px-10 sm:py-10"
+          className="relative overflow-hidden rounded-3xl px-6 py-8 sm:px-10 sm:py-10"
           style={{ backgroundColor: BRAND_COLORS.maroon, color: BRAND_COLORS.white }}
         >
           <img
@@ -217,10 +217,10 @@ export default function QrDesignSystemPlayground() {
 
             <div className="lg:col-span-4 lg:flex lg:justify-end">
               <div
-                className="rounded-[20px] p-4"
+                className="rounded-lg p-4"
                 style={{
                   backgroundColor: BRAND_COLORS.maroonDark,
-                  border: '1.5px solid rgba(255, 228, 234, 0.25)',
+                  border: '1.5px solid color-mix(in srgb, var(--mt-blush) 25%, transparent)',
                 }}
               >
                 <div className="flex items-center gap-2 text-[12px] font-semibold text-white">
@@ -242,8 +242,8 @@ export default function QrDesignSystemPlayground() {
                         key={s.id}
                         className="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-semibold"
                         style={{
-                          backgroundColor: v?.ok ? '#E3F4EA' : '#FDE8E6',
-                          color: v?.ok ? '#17603C' : '#A1290A',
+                          backgroundColor: v?.ok ? 'var(--green-100)' : 'var(--red-100)',
+                          color: v?.ok ? 'var(--green-700)' : 'var(--red-700)',
                         }}
                       >
                         {v?.ok ? <CheckCircle2 className="h-3 w-3" /> : <AlertCircle className="h-3 w-3" />}
@@ -260,7 +260,7 @@ export default function QrDesignSystemPlayground() {
         {/* Live Configurator Bar */}
         <section
           aria-label="Live QR system configurator"
-          className="mt-6 rounded-[24px] bg-white p-5 sm:p-6"
+          className="mt-6 rounded-xl bg-white p-5 sm:p-6"
           style={{ border: `1.5px solid ${BRAND_COLORS.border}` }}
         >
           <div className="flex flex-wrap items-center justify-between gap-3 border-b pb-4" style={{ borderColor: BRAND_COLORS.slotLine }}>
@@ -272,7 +272,7 @@ export default function QrDesignSystemPlayground() {
               {isPlaceholderUrl && (
                 <span
                   className="rounded-full px-2.5 py-0.5 text-[11px] font-semibold"
-                  style={{ backgroundColor: '#FDF0D2', color: '#5A3A00' }}
+                  style={{ backgroundColor: 'var(--marigold-100)', color: 'var(--marigold-800)' }}
                 >
                   Sample Placeholder URL (not live production)
                 </span>
@@ -307,7 +307,7 @@ export default function QrDesignSystemPlayground() {
               <button
                 type="button"
                 onClick={resetSample}
-                className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[12px] font-semibold transition-colors hover:bg-[#FFE4EA]"
+                className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[12px] font-semibold transition-colors hover:bg-blush"
                 style={{
                   backgroundColor: BRAND_COLORS.cream,
                   color: BRAND_COLORS.ink,
@@ -330,7 +330,7 @@ export default function QrDesignSystemPlayground() {
                 type="url"
                 value={config.url}
                 onChange={(e) => handleUrlChange(e.target.value)}
-                className="mt-1.5 w-full rounded-[10px] px-3 py-2 text-[13px] outline-none focus:ring-2 focus:ring-[#E0506F]"
+                className="mt-1.5 w-full rounded-sm px-3 py-2 text-[13px] outline-none focus:ring-2 focus:ring-rose"
                 style={{
                   border: `1.5px solid ${BRAND_COLORS.border}`,
                   backgroundColor: BRAND_COLORS.cream,
@@ -348,7 +348,7 @@ export default function QrDesignSystemPlayground() {
                 type="text"
                 value={config.hostName}
                 onChange={(e) => setConfig((p) => ({ ...p, hostName: e.target.value }))}
-                className="mt-1.5 w-full rounded-[10px] px-3 py-2 text-[13px] outline-none focus:ring-2 focus:ring-[#E0506F]"
+                className="mt-1.5 w-full rounded-sm px-3 py-2 text-[13px] outline-none focus:ring-2 focus:ring-rose"
                 style={{
                   border: `1.5px solid ${BRAND_COLORS.border}`,
                   backgroundColor: BRAND_COLORS.cream,
@@ -366,7 +366,7 @@ export default function QrDesignSystemPlayground() {
                 type="text"
                 value={config.hostRole}
                 onChange={(e) => setConfig((p) => ({ ...p, hostRole: e.target.value }))}
-                className="mt-1.5 w-full rounded-[10px] px-3 py-2 text-[13px] outline-none focus:ring-2 focus:ring-[#E0506F]"
+                className="mt-1.5 w-full rounded-sm px-3 py-2 text-[13px] outline-none focus:ring-2 focus:ring-rose"
                 style={{
                   border: `1.5px solid ${BRAND_COLORS.border}`,
                   backgroundColor: BRAND_COLORS.cream,
@@ -377,14 +377,14 @@ export default function QrDesignSystemPlayground() {
 
             {/* NFC toggle */}
             <div className="flex flex-col justify-end md:col-span-2">
-              <label className="flex cursor-pointer items-center gap-2 rounded-[10px] px-3 py-2 text-[12.5px] font-semibold"
+              <label className="flex cursor-pointer items-center gap-2 rounded-sm px-3 py-2 text-[12.5px] font-semibold"
                 style={{ border: `1.5px solid ${BRAND_COLORS.border}`, backgroundColor: BRAND_COLORS.cream }}
               >
                 <input
                   type="checkbox"
                   checked={config.showNfc}
                   onChange={(e) => setConfig((p) => ({ ...p, showNfc: e.target.checked }))}
-                  className="accent-[#960D32]"
+                  className="accent-maroon"
                 />
                 <span>Show NFC cue</span>
               </label>
@@ -430,7 +430,7 @@ export default function QrDesignSystemPlayground() {
               return (
                 <article
                   key={style.id}
-                  className="flex flex-col justify-between rounded-[24px] bg-white p-6"
+                  className="flex flex-col justify-between rounded-xl bg-white p-6"
                   style={{ border: `1.5px solid ${BRAND_COLORS.border}` }}
                 >
                   <div>
@@ -444,8 +444,8 @@ export default function QrDesignSystemPlayground() {
                       <span
                         className="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-semibold"
                         style={{
-                          backgroundColor: v?.ok ? '#E3F4EA' : BRAND_COLORS.cream,
-                          color: v?.ok ? '#17603C' : BRAND_COLORS.muted,
+                          backgroundColor: v?.ok ? 'var(--green-100)' : BRAND_COLORS.cream,
+                          color: v?.ok ? 'var(--green-700)' : BRAND_COLORS.muted,
                         }}
                       >
                         {v?.ok ? <CheckCircle2 className="h-3.5 w-3.5" /> : <QrIcon className="h-3.5 w-3.5" />}
@@ -465,10 +465,10 @@ export default function QrDesignSystemPlayground() {
 
                     {/* Equal-size QR presentation box */}
                     <div
-                      className="mt-5 flex items-center justify-center rounded-[20px] p-5"
+                      className="mt-5 flex items-center justify-center rounded-lg p-5"
                       style={{ backgroundColor: BRAND_COLORS.cream, border: `1px solid ${BRAND_COLORS.slotLine}` }}
                     >
-                      <div className="w-[220px] overflow-hidden rounded-[16px] bg-white p-2 shadow-sm">
+                      <div className="w-[220px] overflow-hidden rounded-md bg-white p-2 shadow-sm">
                         <QrCode
                           styleId={style.id}
                           value={config.url}
@@ -481,11 +481,11 @@ export default function QrDesignSystemPlayground() {
 
                     {/* Engineering telemetry */}
                     <dl className="mt-4 grid grid-cols-2 gap-2 text-[12px]">
-                      <div className="rounded-[12px] p-2.5" style={{ backgroundColor: BRAND_COLORS.cream }}>
+                      <div className="rounded-sm p-2.5" style={{ backgroundColor: BRAND_COLORS.cream }}>
                         <dt className="font-medium" style={{ color: BRAND_COLORS.muted }}>Min physical size</dt>
                         <dd className="m-0 mt-0.5 font-semibold">{style.minPhysicalMm} × {style.minPhysicalMm} mm</dd>
                       </div>
-                      <div className="rounded-[12px] p-2.5" style={{ backgroundColor: BRAND_COLORS.cream }}>
+                      <div className="rounded-sm p-2.5" style={{ backgroundColor: BRAND_COLORS.cream }}>
                         <dt className="font-medium" style={{ color: BRAND_COLORS.muted }}>Quiet zone</dt>
                         <dd className="m-0 mt-0.5 font-semibold">{style.quietZoneModules} modules (ISO)</dd>
                       </div>
@@ -506,7 +506,7 @@ export default function QrDesignSystemPlayground() {
                     <button
                       type="button"
                       onClick={() => downloadQrPng(style.id, config)}
-                      className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-full px-3 py-2 text-[12px] font-semibold transition-colors hover:bg-[#FFE4EA]"
+                      className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-full px-3 py-2 text-[12px] font-semibold transition-colors hover:bg-blush"
                       style={{
                         backgroundColor: BRAND_COLORS.cream,
                         color: BRAND_COLORS.ink,
@@ -537,7 +537,7 @@ export default function QrDesignSystemPlayground() {
             {HOLDER_STYLES.map((holder) => (
               <article
                 key={holder.id}
-                className="flex flex-col justify-between rounded-[24px] bg-white p-5"
+                className="flex flex-col justify-between rounded-xl bg-white p-5"
                 style={{ border: `1.5px solid ${BRAND_COLORS.border}` }}
               >
                 <div>
@@ -563,7 +563,7 @@ export default function QrDesignSystemPlayground() {
                   </p>
 
                   {/* Holder preview with EMPTY QR slot */}
-                  <div className="mt-4 flex items-center justify-center rounded-[18px] p-4" style={{ backgroundColor: BRAND_COLORS.cream }}>
+                  <div className="mt-4 flex items-center justify-center rounded-lg p-4" style={{ backgroundColor: BRAND_COLORS.cream }}>
                     <div className={format === 'visiting' ? 'w-full max-w-[310px]' : 'w-full max-w-[260px]'}>
                       <QrCardHolder holderId={holder.id} config={config} format={format} qrSlot={null} />
                     </div>
@@ -575,7 +575,7 @@ export default function QrDesignSystemPlayground() {
                   <button
                     type="button"
                     onClick={() => downloadCardAsset(holder.id, null, config, format, 'svg')}
-                    className="inline-flex flex-1 items-center justify-center gap-1 rounded-full px-2.5 py-1.5 text-[11.5px] font-semibold transition-colors hover:bg-[#FFE4EA]"
+                    className="inline-flex flex-1 items-center justify-center gap-1 rounded-full px-2.5 py-1.5 text-[11.5px] font-semibold transition-colors hover:bg-blush"
                     style={{ backgroundColor: BRAND_COLORS.cream, border: `1px solid ${BRAND_COLORS.border}` }}
                   >
                     <Download className="h-3 w-3" /> SVG
@@ -583,7 +583,7 @@ export default function QrDesignSystemPlayground() {
                   <button
                     type="button"
                     onClick={() => downloadCardAsset(holder.id, null, config, format, 'png')}
-                    className="inline-flex flex-1 items-center justify-center gap-1 rounded-full px-2.5 py-1.5 text-[11.5px] font-semibold transition-colors hover:bg-[#FFE4EA]"
+                    className="inline-flex flex-1 items-center justify-center gap-1 rounded-full px-2.5 py-1.5 text-[11.5px] font-semibold transition-colors hover:bg-blush"
                     style={{ backgroundColor: BRAND_COLORS.cream, border: `1px solid ${BRAND_COLORS.border}` }}
                   >
                     <Download className="h-3 w-3" /> PNG
@@ -617,7 +617,7 @@ export default function QrDesignSystemPlayground() {
             {HOLDER_STYLES.map((h) => (
               <div
                 key={h.id}
-                className="rounded-[14px] px-4 py-2.5 text-center"
+                className="rounded-md px-4 py-2.5 text-center"
                 style={{ backgroundColor: BRAND_COLORS.white, border: `1.5px solid ${BRAND_COLORS.border}` }}
               >
                 <span className="text-[11px] font-bold uppercase tracking-[0.06em]" style={{ color: BRAND_COLORS.maroon }}>
@@ -654,7 +654,7 @@ export default function QrDesignSystemPlayground() {
                     return (
                       <article
                         key={`${qr.id}-${holder.id}`}
-                        className="flex flex-col justify-between rounded-[24px] bg-white p-4"
+                        className="flex flex-col justify-between rounded-xl bg-white p-4"
                         style={{
                           border: rec
                             ? `2px solid ${BRAND_COLORS.maroon}`
@@ -681,7 +681,7 @@ export default function QrDesignSystemPlayground() {
                           </div>
 
                           <div
-                            className="flex items-center justify-center rounded-[18px] p-3.5"
+                            className="flex items-center justify-center rounded-lg p-3.5"
                             style={{ backgroundColor: BRAND_COLORS.cream }}
                           >
                             <div className={format === 'visiting' ? 'w-full max-w-[300px]' : 'w-full max-w-[260px]'}>
@@ -708,7 +708,7 @@ export default function QrDesignSystemPlayground() {
                           <button
                             type="button"
                             onClick={() => downloadCardAsset(holder.id, qr.id, config, format, 'svg')}
-                            className="inline-flex flex-1 items-center justify-center gap-1 rounded-full px-2 py-1.5 text-[11px] font-semibold transition-colors hover:bg-[#FFE4EA]"
+                            className="inline-flex flex-1 items-center justify-center gap-1 rounded-full px-2 py-1.5 text-[11px] font-semibold transition-colors hover:bg-blush"
                             style={{ backgroundColor: BRAND_COLORS.cream, border: `1px solid ${BRAND_COLORS.border}` }}
                           >
                             <Download className="h-3 w-3" /> SVG
@@ -716,7 +716,7 @@ export default function QrDesignSystemPlayground() {
                           <button
                             type="button"
                             onClick={() => downloadCardAsset(holder.id, qr.id, config, format, 'png')}
-                            className="inline-flex flex-1 items-center justify-center gap-1 rounded-full px-2 py-1.5 text-[11px] font-semibold transition-colors hover:bg-[#FFE4EA]"
+                            className="inline-flex flex-1 items-center justify-center gap-1 rounded-full px-2 py-1.5 text-[11px] font-semibold transition-colors hover:bg-blush"
                             style={{ backgroundColor: BRAND_COLORS.cream, border: `1px solid ${BRAND_COLORS.border}` }}
                           >
                             <Download className="h-3 w-3" /> PNG
@@ -766,7 +766,7 @@ export default function QrDesignSystemPlayground() {
             {TOP_RECOMMENDATIONS.map((rec) => (
               <article
                 key={rec.comboId}
-                className="flex flex-col justify-between rounded-[24px] bg-white p-6"
+                className="flex flex-col justify-between rounded-xl bg-white p-6"
                 style={{ border: `2px solid ${BRAND_COLORS.maroon}` }}
               >
                 <div>
@@ -797,7 +797,7 @@ export default function QrDesignSystemPlayground() {
 
           {/* Detailed Comparison Table */}
           <div
-            className="mt-8 overflow-x-auto rounded-[24px] bg-white p-5"
+            className="mt-8 overflow-x-auto rounded-xl bg-white p-5"
             style={{ border: `1.5px solid ${BRAND_COLORS.border}` }}
           >
             <h3 className="m-0 mb-4 font-display text-[19px] font-extrabold tracking-[-0.025em]">
@@ -851,7 +851,7 @@ export default function QrDesignSystemPlayground() {
             {Object.values(PRINT_SPECS).map((ps) => (
               <div
                 key={ps.id}
-                className="rounded-[20px] bg-white p-5"
+                className="rounded-lg bg-white p-5"
                 style={{ border: `1.5px solid ${BRAND_COLORS.border}` }}
               >
                 <div className="flex items-center justify-between">

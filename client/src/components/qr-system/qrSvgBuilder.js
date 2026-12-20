@@ -7,7 +7,7 @@
  *
  * All three styles encode the exact same configurable URL via `buildQrMatrix`.
  */
-import { BRAND_COLORS } from './qrTokens.js';
+import { BRAND_HEX } from './qrTokens.js';
 import {
   buildQrMatrix,
   getSafeCenterBox,
@@ -41,13 +41,13 @@ function buildMinimalSvg(value, { sizePx = 280, quietZone = 4 } = {}) {
   const matrix = buildQrMatrix(value, 'Q');
   const { size, modules, finderOrigins } = matrix;
   const total = size + quietZone * 2;
-  const ink = BRAND_COLORS.ink;
+  const ink = BRAND_HEX.ink;
 
   const parts = [];
   parts.push(
     `<svg xmlns="http://www.w3.org/2000/svg" width="${sizePx}" height="${sizePx}" viewBox="0 0 ${total} ${total}" shape-rendering="geometricPrecision" role="img" aria-label="Meeticulous QR Code — Signature Minimal">`
   );
-  parts.push(`<rect width="${total}" height="${total}" fill="#FFFFFF"/>`);
+  parts.push(`<rect width="${total}" height="${total}" fill="${BRAND_HEX.white}"/>`);
 
   // Finder patterns — crisp architectural geometry (1:1:3:1:1 ratio preserved)
   for (const f of finderOrigins) {
@@ -98,15 +98,15 @@ function buildSignatureSvg(value, { sizePx = 280, quietZone = 4 } = {}) {
   const total = size + quietZone * 2;
   const centerBox = getSafeCenterBox(size, 0.21);
 
-  const ink = BRAND_COLORS.ink;
-  const maroon = BRAND_COLORS.maroon;
-  const blush = BRAND_COLORS.blush;
+  const ink = BRAND_HEX.ink;
+  const maroon = BRAND_HEX.maroon;
+  const blush = BRAND_HEX.blush;
 
   const parts = [];
   parts.push(
     `<svg xmlns="http://www.w3.org/2000/svg" width="${sizePx}" height="${sizePx}" viewBox="0 0 ${total} ${total}" shape-rendering="geometricPrecision" role="img" aria-label="Meeticulous QR Code — Meeticulous Signature">`
   );
-  parts.push(`<rect width="${total}" height="${total}" fill="#FFFFFF"/>`);
+  parts.push(`<rect width="${total}" height="${total}" fill="${BRAND_HEX.white}"/>`);
 
   // Custom Loop & Slot finder patterns (rounded 20%-scale frames in Meeticulous maroon)
   for (const f of finderOrigins) {
@@ -184,7 +184,7 @@ function buildSignatureSvg(value, { sizePx = 280, quietZone = 4 } = {}) {
   const innerY = by + pad;
   const innerW = bw - pad * 2;
 
-  parts.push(`<rect x="${bx}" y="${by}" width="${bw}" height="${bw}" rx="1.25" fill="#FFFFFF"/>`);
+  parts.push(`<rect x="${bx}" y="${by}" width="${bw}" height="${bw}" rx="1.25" fill="${BRAND_HEX.white}"/>`);
   parts.push(
     `<rect x="${innerX.toFixed(2)}" y="${innerY.toFixed(2)}" width="${innerW.toFixed(2)}" height="${innerW.toFixed(2)}" rx="1.0" fill="${blush}" stroke="${maroon}" stroke-width="0.2"/>`
   );
@@ -233,16 +233,16 @@ function buildPeriodicSvg(
   const total = size + offset * 2;
   const centerBox = getSafeCenterBox(size, 0.22);
 
-  const ink = BRAND_COLORS.ink;
-  const maroon = BRAND_COLORS.maroon;
-  const rose = BRAND_COLORS.rose;
-  const pinkSoft = BRAND_COLORS.pinkSoft;
+  const ink = BRAND_HEX.ink;
+  const maroon = BRAND_HEX.maroon;
+  const rose = BRAND_HEX.rose;
+  const pinkSoft = BRAND_HEX.pinkSoft;
 
   const parts = [];
   parts.push(
     `<svg xmlns="http://www.w3.org/2000/svg" width="${sizePx}" height="${sizePx}" viewBox="0 0 ${total} ${total}" shape-rendering="geometricPrecision" role="img" aria-label="Meeticulous QR Code — Periodic Identity">`
   );
-  parts.push(`<rect width="${total}" height="${total}" fill="#FFFFFF"/>`);
+  parts.push(`<rect width="${total}" height="${total}" fill="${BRAND_HEX.white}"/>`);
 
   // Subtle architectural periodic-table corner brackets strictly outside the 4-module quiet zone
   const tickLen = 2.2;
@@ -300,7 +300,7 @@ function buildPeriodicSvg(
   const safeNum = escapeXml(elementNumber || '09');
   const safeSym = escapeXml(elementCode || 'Mt');
 
-  parts.push(`<rect x="${bx}" y="${by}" width="${bw}" height="${bw}" rx="0.9" fill="#FFFFFF"/>`);
+  parts.push(`<rect x="${bx}" y="${by}" width="${bw}" height="${bw}" rx="0.9" fill="${BRAND_HEX.white}"/>`);
   parts.push(
     `<rect x="${ix.toFixed(2)}" y="${iy.toFixed(2)}" width="${iw.toFixed(2)}" height="${iw.toFixed(2)}" rx="0.65" fill="${pinkSoft}" stroke="${maroon}" stroke-width="0.26"/>`
   );

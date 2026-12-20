@@ -44,27 +44,27 @@ export function QrPhysicalMockups({ config }) {
   return (
     <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
       {/* 1. RECEPTION DESK — QR 02 + BG 03 */}
-      <article className="flex flex-col rounded-[24px] bg-white p-4" style={{ border: `1.5px solid ${BRAND_COLORS.border}` }}>
+      <article className="flex flex-col rounded-xl bg-white p-4" style={{ border: `1.5px solid ${BRAND_COLORS.border}` }}>
         <div
-          className="relative flex h-[340px] flex-col items-center justify-end overflow-hidden rounded-[18px] px-6 pb-8 pt-6"
-          style={{ backgroundColor: '#F3ECE6' }}
+          className="relative flex h-[340px] flex-col items-center justify-end overflow-hidden rounded-lg px-6 pb-8 pt-6"
+          style={{ backgroundColor: 'var(--neutral-100)' }}
         >
           {/* Architectural wall & soft warm wooden desk plane */}
           <div
             className="pointer-events-none absolute inset-x-0 bottom-0 h-[108px]"
             style={{
-              backgroundColor: '#D6BFA9',
-              borderTop: '2px solid #C5AA90',
+              backgroundColor: 'var(--neutral-200)',
+              borderTop: '2px solid var(--neutral-300)',
             }}
           />
           {/* Subtle ambient desk shadow under wooden stand */}
           <div
             className="pointer-events-none absolute bottom-[44px] h-[18px] w-[176px] rounded-full opacity-30"
-            style={{ backgroundColor: '#2B0A14', filter: 'blur(8px)' }}
+            style={{ backgroundColor: 'var(--mt-ink)', filter: 'blur(8px)' }}
           />
           {/* Countertop stand card */}
           <div className="relative z-10 w-[172px] origin-bottom transition-transform duration-200 hover:-translate-y-1">
-            <div className="overflow-hidden rounded-[18px] shadow-[0_14px_28px_rgba(43,10,20,0.18)]">
+            <div className="overflow-hidden rounded-lg [box-shadow:var(--shadow-lg)]">
               <QrCardHolder
                 holderId="bg-03"
                 config={config}
@@ -74,11 +74,11 @@ export function QrPhysicalMockups({ config }) {
             </div>
             {/* Solid walnut slotted tabletop base */}
             <div
-              className="mx-auto -mt-1.5 h-[16px] w-[144px] rounded-b-[10px] rounded-t-[4px]"
+              className="mx-auto -mt-1.5 h-[16px] w-[144px] rounded-b-sm rounded-t-xs"
               style={{
-                backgroundColor: '#5B3E2B',
-                borderTop: '2px solid #75513A',
-                boxShadow: '0 4px 10px rgba(43,10,20,0.22)',
+                backgroundColor: 'var(--neutral-800)',
+                borderTop: '2px solid var(--neutral-700)',
+                boxShadow: 'var(--shadow-md)',
               }}
             />
           </div>
@@ -92,26 +92,26 @@ export function QrPhysicalMockups({ config }) {
       </article>
 
       {/* 2. CLINIC COUNTER — QR 01 + BG 01 */}
-      <article className="flex flex-col rounded-[24px] bg-white p-4" style={{ border: `1.5px solid ${BRAND_COLORS.border}` }}>
+      <article className="flex flex-col rounded-xl bg-white p-4" style={{ border: `1.5px solid ${BRAND_COLORS.border}` }}>
         <div
-          className="relative flex h-[340px] flex-col items-center justify-end overflow-hidden rounded-[18px] px-6 pb-8 pt-6"
-          style={{ backgroundColor: '#F7F5F2' }}
+          className="relative flex h-[340px] flex-col items-center justify-end overflow-hidden rounded-lg px-6 pb-8 pt-6"
+          style={{ backgroundColor: 'var(--neutral-100)' }}
         >
           {/* Clean architectural clinic stone counter */}
           <div
             className="pointer-events-none absolute inset-x-0 bottom-0 h-[108px]"
             style={{
-              backgroundColor: '#EAE4DE',
-              borderTop: '2px solid #DDD4CC',
+              backgroundColor: 'var(--neutral-200)',
+              borderTop: '2px solid var(--neutral-300)',
             }}
           />
           {/* Minimal architectural brass/matte-ink easel base */}
           <div
             className="pointer-events-none absolute bottom-[44px] h-[16px] w-[172px] rounded-full opacity-20"
-            style={{ backgroundColor: '#2B0A14', filter: 'blur(7px)' }}
+            style={{ backgroundColor: 'var(--mt-ink)', filter: 'blur(7px)' }}
           />
           <div className="relative z-10 w-[172px] origin-bottom transition-transform duration-200 hover:-translate-y-1">
-            <div className="overflow-hidden rounded-[18px] shadow-[0_12px_24px_rgba(43,10,20,0.12)]">
+            <div className="overflow-hidden rounded-lg [box-shadow:var(--shadow-lg)]">
               <QrCardHolder
                 holderId="bg-01"
                 config={config}
@@ -120,7 +120,7 @@ export function QrPhysicalMockups({ config }) {
               />
             </div>
             <div
-              className="mx-auto -mt-1 h-[12px] w-[132px] rounded-b-[8px] rounded-t-[3px]"
+              className="mx-auto -mt-1 h-[12px] w-[132px] rounded-b-xs rounded-t-xs"
               style={{ backgroundColor: BRAND_COLORS.ink }}
             />
           </div>
@@ -134,27 +134,27 @@ export function QrPhysicalMockups({ config }) {
       </article>
 
       {/* 3. ACRYLIC STAND — QR 03 + BG 02 */}
-      <article className="flex flex-col rounded-[24px] bg-white p-4" style={{ border: `1.5px solid ${BRAND_COLORS.border}` }}>
+      <article className="flex flex-col rounded-xl bg-white p-4" style={{ border: `1.5px solid ${BRAND_COLORS.border}` }}>
         <div
-          className="relative flex h-[340px] flex-col items-center justify-end overflow-hidden rounded-[18px] px-6 pb-8 pt-6"
-          style={{ backgroundColor: '#F5ECEA' }}
+          className="relative flex h-[340px] flex-col items-center justify-end overflow-hidden rounded-lg px-6 pb-8 pt-6"
+          style={{ backgroundColor: 'var(--neutral-100)' }}
         >
           {/* Studio terrazzo surface */}
           <div
             className="pointer-events-none absolute inset-x-0 bottom-0 h-[108px]"
             style={{
-              backgroundColor: '#EBDCD9',
-              borderTop: '2px solid #D9C4C0',
+              backgroundColor: 'var(--neutral-200)',
+              borderTop: '2px solid var(--neutral-300)',
             }}
           />
           {/* Clear 4mm acrylic magnetic block housing */}
-          <div className="relative z-10 w-[184px] rounded-[24px] bg-white/60 p-2 shadow-[0_18px_36px_rgba(43,10,20,0.18)] ring-2 ring-white/90 transition-transform duration-200 hover:-translate-y-1">
+          <div className="relative z-10 w-[184px] rounded-xl bg-white/60 p-2 [box-shadow:var(--shadow-lg)] ring-2 ring-white/90 transition-transform duration-200 hover:-translate-y-1">
             {/* Acrylic corner magnets (subtle metallic dots outside card) */}
-            <span className="pointer-events-none absolute left-1.5 top-1.5 h-1.5 w-1.5 rounded-full bg-[#B39A96]" />
-            <span className="pointer-events-none absolute right-1.5 top-1.5 h-1.5 w-1.5 rounded-full bg-[#B39A96]" />
-            <span className="pointer-events-none absolute bottom-1.5 left-1.5 h-1.5 w-1.5 rounded-full bg-[#B39A96]" />
-            <span className="pointer-events-none absolute bottom-1.5 right-1.5 h-1.5 w-1.5 rounded-full bg-[#B39A96]" />
-            <div className="overflow-hidden rounded-[18px]">
+            <span className="pointer-events-none absolute left-1.5 top-1.5 h-1.5 w-1.5 rounded-full bg-neutral-400" />
+            <span className="pointer-events-none absolute right-1.5 top-1.5 h-1.5 w-1.5 rounded-full bg-neutral-400" />
+            <span className="pointer-events-none absolute bottom-1.5 left-1.5 h-1.5 w-1.5 rounded-full bg-neutral-400" />
+            <span className="pointer-events-none absolute bottom-1.5 right-1.5 h-1.5 w-1.5 rounded-full bg-neutral-400" />
+            <div className="overflow-hidden rounded-lg">
               <QrCardHolder
                 holderId="bg-02"
                 config={config}
@@ -165,7 +165,7 @@ export function QrPhysicalMockups({ config }) {
           </div>
           {/* Thick acrylic base thickness rim */}
           <div
-            className="relative z-10 -mt-1 h-[10px] w-[188px] rounded-b-[10px] border border-white/80 bg-white/50 shadow-sm"
+            className="relative z-10 -mt-1 h-[10px] w-[188px] rounded-b-sm border border-white/80 bg-white/50 shadow-sm"
           />
         </div>
         <MockupCaption
@@ -177,21 +177,21 @@ export function QrPhysicalMockups({ config }) {
       </article>
 
       {/* 4. PROFESSIONAL OFFICE — QR 02 + BG 01 */}
-      <article className="flex flex-col rounded-[24px] bg-white p-4" style={{ border: `1.5px solid ${BRAND_COLORS.border}` }}>
+      <article className="flex flex-col rounded-xl bg-white p-4" style={{ border: `1.5px solid ${BRAND_COLORS.border}` }}>
         <div
-          className="relative flex h-[340px] flex-col items-center justify-end overflow-hidden rounded-[18px] px-6 pb-8 pt-6"
-          style={{ backgroundColor: '#EFECE8' }}
+          className="relative flex h-[340px] flex-col items-center justify-end overflow-hidden rounded-lg px-6 pb-8 pt-6"
+          style={{ backgroundColor: 'var(--neutral-100)' }}
         >
           {/* Matte architectural desk surface */}
           <div
             className="pointer-events-none absolute inset-x-0 bottom-0 h-[108px]"
             style={{
-              backgroundColor: '#34201F',
-              borderTop: '2px solid #4D3634',
+              backgroundColor: 'var(--neutral-800)',
+              borderTop: '2px solid var(--neutral-700)',
             }}
           />
           <div className="relative z-10 w-[172px] origin-bottom transition-transform duration-200 hover:-translate-y-1">
-            <div className="overflow-hidden rounded-[18px] shadow-[0_16px_32px_rgba(0,0,0,0.3)]">
+            <div className="overflow-hidden rounded-lg [box-shadow:var(--shadow-lg)]">
               <QrCardHolder
                 holderId="bg-01"
                 config={config}
@@ -200,8 +200,8 @@ export function QrPhysicalMockups({ config }) {
               />
             </div>
             <div
-              className="mx-auto -mt-1 h-[11px] w-[124px] rounded-b-[8px]"
-              style={{ backgroundColor: '#7D635F' }}
+              className="mx-auto -mt-1 h-[11px] w-[124px] rounded-b-xs"
+              style={{ backgroundColor: 'var(--neutral-500)' }}
             />
           </div>
         </div>
@@ -215,16 +215,16 @@ export function QrPhysicalMockups({ config }) {
 
       {/* 5. VISITING CARD — Horizontal 89 × 51 mm pair (spans 2 cols on desktop) */}
       <article
-        className="flex flex-col rounded-[24px] bg-white p-4 md:col-span-2"
+        className="flex flex-col rounded-xl bg-white p-4 md:col-span-2"
         style={{ border: `1.5px solid ${BRAND_COLORS.border}` }}
       >
         <div
-          className="relative flex min-h-[340px] flex-col items-center justify-center gap-6 overflow-hidden rounded-[18px] p-6 sm:flex-row"
+          className="relative flex min-h-[340px] flex-col items-center justify-center gap-6 overflow-hidden rounded-lg p-6 sm:flex-row"
           style={{ backgroundColor: BRAND_COLORS.cream }}
         >
           {/* Tactile visiting card #1: Minimal (QR 01 × BG 01) */}
           <div className="w-full max-w-[290px] transition-transform duration-200 hover:-translate-y-1">
-            <div className="overflow-hidden rounded-[18px] shadow-[0_14px_30px_rgba(43,10,20,0.12)]">
+            <div className="overflow-hidden rounded-lg [box-shadow:var(--shadow-lg)]">
               <QrCardHolder
                 holderId="bg-01"
                 config={config}
@@ -239,7 +239,7 @@ export function QrPhysicalMockups({ config }) {
 
           {/* Tactile visiting card #2: Brand Experience (QR 02 × BG 02) */}
           <div className="w-full max-w-[290px] transition-transform duration-200 hover:-translate-y-1">
-            <div className="overflow-hidden rounded-[18px] shadow-[0_14px_30px_rgba(150,13,50,0.2)]">
+            <div className="overflow-hidden rounded-lg [box-shadow:var(--shadow-lg)]">
               <QrCardHolder
                 holderId="bg-02"
                 config={config}

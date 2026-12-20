@@ -8,6 +8,7 @@
 import { useMemo } from 'react';
 import jsQR from 'jsqr';
 import { buildQrSvg } from './qrSvgBuilder';
+import { BRAND_HEX } from './qrTokens';
 
 /**
  * Core reusable QR component.
@@ -79,7 +80,7 @@ export async function verifyQrSvgInBrowser(styleId, value, options = {}) {
         canvas.width = dim;
         canvas.height = dim;
         const ctx = canvas.getContext('2d', { willReadFrequently: true });
-        ctx.fillStyle = '#FFFFFF';
+        ctx.fillStyle = BRAND_HEX.white;
         ctx.fillRect(0, 0, dim, dim);
         ctx.drawImage(img, 0, 0, dim, dim);
 
