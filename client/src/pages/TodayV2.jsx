@@ -199,7 +199,7 @@ const GrowBand = ({ username, views, onCopy, isNew }) => {
   return (
     <InsightBand mascot="ankur" compact className="sm:py-5" eyebrow={isNew ? 'Your page is live' : 'Your calendar is open'}
       title={isNew ? 'Send your booking link to five people.' : <>Nothing booked yet. <em className={serif}>Let&apos;s change that.</em></>}
-      sub={isNew ? 'Most first bookings come from people who already know you. One message each is enough.' : views ? `${views.toLocaleString('en-IN')} people have seen your page. Put your link where your audience already is.` : 'Put your link where your audience already is: bio, WhatsApp status, email signature.'}
+      sub={isNew ? 'Start with people who already know your work. One message each is enough.' : views ? `${views.toLocaleString('en-IN')} people have seen your page. Put your link where your audience already is.` : 'Put your link where your audience already is: bio, WhatsApp status, email signature.'}
       actions={(
         <>
           <BandPrimary onClick={onCopy}><Copy className="h-4 w-4" strokeWidth={2.4} /> Copy booking link</BandPrimary>

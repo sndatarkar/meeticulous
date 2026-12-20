@@ -49,7 +49,8 @@ const BecomeAHost = () => {
   const { startVendorGoogleAuth, user } = useAuth();
   const [loading, setLoading] = useState(false);
   const linkedinOn = useLinkedinEnabled();
-  const v2 = useFeatureFlags().flags.onboarding_v2 === true;
+  const { flags, ready: flagsReady } = useFeatureFlags();
+  const v2 = flags.onboarding_v2 === true;
   const location = useLocation();
   const navigate = useNavigate();
 
@@ -112,7 +113,10 @@ const BecomeAHost = () => {
             </p>
           )}
 
-          {v2 ? (
+          {flagsReady === false ? (
+            // Holds the button's space until flags load, so the wrong button never flashes.
+            <span aria-hidden="true" className={`${googleCta} invisible`}>Continue with Google</span>
+          ) : v2 ? (
             <Link
               to="/start"
               className={googleCta}
