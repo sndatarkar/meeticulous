@@ -20,7 +20,8 @@ import {
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { useAuth } from '../context/AuthContext';
-import { getPayoutBalance, getHostBookings, getMyProfileViews, getMyKyc, getMyServices, getAvailability, getPublicPlans, markLinkShared } from '../services/api';
+import { getPayoutBalance, getHostBookings, getMyProfileViews, getMyKyc, getMyServices, getAvailability, getPublicPlans, markLinkShared, getOnboardingStatus } from '../services/api';
+import { personaForSlug } from './onboarding/personas';
 import { isFreePlan } from '../utils/themeUtils';
 import SetupGuide, { buildSetupSteps } from '../components/dashboard/SetupGuide';
 import BookingDetail, { BookingDetailFooter } from '../components/dashboard/BookingDetail';
@@ -452,6 +453,24 @@ export const NewHostNumbers = ({ views, onOpen }) => (views > 0
   ? <Tile label="Page views" value={views.toLocaleString('en-IN')} hint="page views so far" onClick={onOpen} />
   : <Panel title="Your numbers"><p className="mb-0 text-[14px] text-muted">Views, bookings and earnings show up here once people start visiting your page.</p></Panel>);
 
+/* ── New host: one tip, chosen by the goal they picked at /start. ─────────── */
+const GOAL_TIPS = {
+  first_clients: { text: 'Add the paid session people book after the free call.', cta: 'Add a paid session', to: '/dashboard/services' },
+  no_back_and_forth: { text: 'Put your booking link in your WhatsApp Business quick reply.', cta: 'Copy booking link', copy: true },
+  paid_upfront: { text: 'Verify payouts so paid bookings reach your bank.', cta: 'Verify now', to: '/dashboard/kyc' },
+  fuller_week: { text: 'Add a photo and a one-line intro so new people pick you.', cta: 'Edit your page', to: '/dashboard/profile' },
+};
+export const GoalTip = ({ goal, category, go, onCopy }) => {
+  const tip = GOAL_TIPS[goal] || GOAL_TIPS.first_clients; // missing goal = first_clients
+  const plural = personaForSlug(category)?.plural;
+  return (
+    <Panel title={plural ? `For ${plural}` : 'For you'}>
+      <p className="mb-3 text-[14px] text-ink">{tip.text}</p>
+      <button type="button" onClick={tip.copy ? onCopy : () => go(tip.to)} className={linkBtn}>{tip.cta} <ArrowRight className="h-4 w-4" strokeWidth={2.4} /></button>
+    </Panel>
+  );
+};
+
 /* ── Recent bookings — latest four, status as a word. ─────────────────────── */
 const RecentBookings = ({ bookings, onOpen, go }) => {
   // Up to eight, newest first (founder call, 2026-11-25).
@@ -499,6 +518,7 @@ const TodayV2 = () => {
   const [status, setStatus] = useState('loading'); // loading | ready | error
   const [openId, setOpenId] = useState(null);
   const [proPlan, setProPlan] = useState(null);
+  const [onb, setOnb] = useState(null);
   const isFree = isFreePlan(user?.plan);
 
   const load = useCallback(() => {
@@ -524,6 +544,7 @@ const TodayV2 = () => {
       .catch(() => setStatus('error'));
   }, []);
   useEffect(() => { load(); }, [load]);
+  useEffect(() => { getOnboardingStatus().then((r) => setOnb(r?.data ?? null)).catch(() => {}); }, []);
 
   const series = useMemo(() => revenueSeries(bookings), [bookings]);
   const thisMonth = series.at(-1)?.revenue || 0;
@@ -604,6 +625,8 @@ const TodayV2 = () => {
         {loading ? sk('h-[220px]') : <TodayBand bookings={bookings} isFree={isFree} proPlan={proPlan} username={user?.username} views={views} onOpen={setOpenId} onCopy={copyLink} go={go} />}
         {loading ? sk('h-[220px]') : <TodaySchedule todays={todays} onOpen={setOpenId} go={go} />}
       </section>
+
+      {!loading && bookings.length === 0 && <GoalTip goal={onb?.goal} category={onb?.primaryCategory} go={go} onCopy={copyLink} />}
 
       <section aria-label="Your week and numbers" className="grid grid-cols-1 gap-4 lg:grid-cols-2 lg:gap-5">
         {!loading && bookings.length === 0 ? <div className="lg:col-span-2"><NewHostNumbers views={views} onOpen={() => go(pageTo)} /></div> : <>
