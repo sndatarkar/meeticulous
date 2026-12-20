@@ -19,6 +19,7 @@ import { PERSONAS } from './personas';
 import { AgentMarch, SlotPulse } from '../../components/loaders/MeeticulousLoader';
 import { takeHeroSlug } from '../../utils/heroSlug';
 import firstNameOf from '../../utils/firstName';
+import { useAuth } from '../../context/AuthContext';
 
 // Persona chip dot — one hue per persona. Static class strings so Tailwind's
 // JIT keeps them; do NOT build these class names dynamically.
@@ -96,7 +97,12 @@ const PageStep = () => {
     return () => { alive = false; };
   }, []);
 
-  const firstName = firstNameOf(snap?.name);
+  // The signed-in user already carries name + photo. Fall back to it so a slow or
+  // failed status call never shows "Your name" or drops the photo check.
+  const { user: me } = useAuth() || {};
+  const shownName = snap?.name || me?.name || '';
+  const shownPhoto = snap?.profileImage || me?.profile_image || null;
+  const firstName = firstNameOf(shownName);
 
   // ── Link editor (availability logic carried over from SlugClaim) ──────────
   const [editing, setEditing] = useState(false);
@@ -212,7 +218,7 @@ const PageStep = () => {
   // ── Photo (required): a page with a face gets booked. Google's photo counts;
   // only once status loaded, so a status blip never locks the host out.
   const [cropOpen, setCropOpen] = useState(false);
-  const needPhoto = !!snap && !snap.profileImage;
+  const needPhoto = !!(snap || me) && !shownPhoto;
   const onPhoto = async (url) => {
     setCropOpen(false);
     try {
@@ -263,8 +269,8 @@ const PageStep = () => {
   }
 
   const preview = {
-    displayName: snap?.name || '',
-    photoUrl: snap?.profileImage || null,
+    displayName: shownName,
+    photoUrl: shownPhoto,
     coverUrl: snap?.coverImage || null,
     slug,
     personaLabel: picked?.label,
@@ -309,11 +315,11 @@ const PageStep = () => {
               <button
                 type="button"
                 onClick={() => setCropOpen(true)}
-                aria-label={snap?.profileImage ? 'Change your photo' : 'Add your photo'}
+                aria-label={shownPhoto ? 'Change your photo' : 'Add your photo'}
                 className="relative flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-md bg-primary-light text-primary"
               >
-                {snap?.profileImage
-                  ? <img src={snap.profileImage} alt="" referrerPolicy="no-referrer" className="h-full w-full object-cover" />
+                {shownPhoto
+                  ? <img src={shownPhoto} alt="" referrerPolicy="no-referrer" className="h-full w-full object-cover" />
                   : <Camera className="h-6 w-6" />}
               </button>
               <div className="min-w-0 flex-1">
@@ -327,7 +333,7 @@ const PageStep = () => {
                 onClick={() => setCropOpen(true)}
                 className="inline-flex min-h-[40px] shrink-0 items-center gap-1 px-1 text-sm font-semibold text-primary-cta hover:opacity-80"
               >
-                <Camera className="h-3.5 w-3.5" /> {snap?.profileImage ? 'Change' : 'Add photo'}
+                <Camera className="h-3.5 w-3.5" /> {shownPhoto ? 'Change' : 'Add photo'}
               </button>
             </section>
             )}
@@ -335,8 +341,8 @@ const PageStep = () => {
               <ImageCropper
                 aspect={1}
                 folder="profiles"
-                currentUrl={snap?.profileImage || ''}
-                name={snap?.name || ''}
+                currentUrl={shownPhoto || ''}
+                name={shownName}
                 onUploaded={onPhoto}
                 onClose={() => setCropOpen(false)}
                 label="Profile Photo"
