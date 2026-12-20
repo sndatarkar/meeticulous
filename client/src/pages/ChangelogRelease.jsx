@@ -3,6 +3,7 @@ import { ArrowLeft, ArrowRight, Check } from 'lucide-react';
 import Seo from "../components/common/Seo";
 import { ogCard } from "../config/ogImages";
 import { SITE_URL, articleGraphJsonLd, clipTitle } from "../utils/seo";
+import './changelog.css';
 import { SORTED_RELEASES, RENAMED_VERSIONS, findRelease, releaseIso, peopleFor, initialsOf } from '../data/changelog';
 
 // /changelog/:version — one release, plain and readable. Reached from a road
@@ -63,7 +64,7 @@ const ChangelogRelease = () => {
           <header className="mt-8">
             <div className="flex flex-wrap items-center gap-2">
               {r.tags.map((t) => (
-                <span key={t} className="mt-badge mt-badge--brand"><span className="mt-badge__dot" />{t}</span>
+                <span key={t} className={`cl-cat cl-cat--${t.toLowerCase()}`}>{t}</span>
               ))}
               <time dateTime={iso} className="text-sm text-ink/70">{r.date}</time>
             </div>
@@ -81,7 +82,7 @@ const ChangelogRelease = () => {
             </h2>
             {r.tags.map((t) => (
               <div key={t} className="mt-6">
-                <h3 className="font-display text-lg font-extrabold tracking-[-0.02em] text-ink">{t}</h3>
+                <h3 className="m-0"><span className={`cl-cat cl-cat--${t.toLowerCase()}`}>{t}</span></h3>
                 <ul className="mt-3 space-y-4">
                   {r.sections[t].map((p) => (
                     <li key={p} className="flex gap-4 text-[15px] leading-relaxed text-ink sm:text-base">
