@@ -271,3 +271,21 @@
 .cl-next__v { font: var(--weight-black) 22px/1 var(--font-display); letter-spacing: -0.03em; color: var(--mt-maroon); }
 .cl-next__t { font-size: var(--text-body-s); color: var(--fg-2); }
 @media (prefers-reduced-motion: reduce) { .cl-rail__link, .cl-next__card { transition: none; } }
+/* Release mascot, picked by what most of the release is about. Out of the flow. */
+.cl-hero { position: relative; overflow: hidden; }
+.cl-hero > :not(.cl-hero__mascot) { position: relative; }
+.cl-hero__mascot {
+  position: absolute; right: 16px; bottom: -8px; width: 120px; height: auto;
+  pointer-events: none; user-select: none;
+}
+@media (min-width: 640px) { .cl-hero__mascot { width: 200px; right: 40px; } }
+@media (min-width: 1024px) { .cl-hero__mascot { width: 260px; right: 56px; bottom: -16px; } }
+@media (max-width: 639px) { .cl-hero__title, .cl-hero__counts { padding-right: 96px; } }
+/* Small mascot of the neighbouring release, in the card's empty side */
+.cl-next__card { position: relative; overflow: hidden; padding-right: 96px; }
+.cl-next__card--end { padding-right: var(--space-5); padding-left: 96px; }
+.cl-next__mascot { position: absolute; right: 12px; bottom: -6px; width: 72px; height: auto; pointer-events: none; }
+.cl-next__card--end .cl-next__mascot { right: auto; left: 12px; }
+@media (hover: hover) { .cl-next__card:hover .cl-next__mascot { transform: translateY(-3px); } }
+.cl-next__mascot { transition: transform var(--dur-base) var(--ease-out); }
+@media (prefers-reduced-motion: reduce) { .cl-next__mascot { transition: none; } }

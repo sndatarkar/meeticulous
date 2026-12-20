@@ -3,7 +3,7 @@ import { render, screen, fireEvent } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import Changelog from '../Changelog';
 import WhatsNew from '../../components/common/WhatsNew';
-import { SORTED_RELEASES, RELEASE_NAMES, releaseMatches } from '../../data/changelog';
+import { SORTED_RELEASES, RELEASE_NAMES, MASCOTS, releaseMatches, mascotFor } from '../../data/changelog';
 import { buildRss } from '../../../scripts/changelogRss.mjs';
 
 beforeAll(() => {
@@ -68,5 +68,12 @@ describe('changelog RSS', () => {
     expect(xml.match(/<item>/g).length).toBe(SORTED_RELEASES.length);
     expect(xml).toContain(`/changelog/${SORTED_RELEASES[0].version}</guid>`);
     expect(xml).not.toMatch(/<li>/);
+  });
+});
+
+describe('release mascot', () => {
+  it('every release gets one of the four mascots; a new one falls back to keywords', () => {
+    SORTED_RELEASES.forEach((r) => expect(MASCOTS).toContain(mascotFor(r)));
+    expect(mascotFor({ version: '9.0.0', points: ['Fixed a payout.', 'Changed the commission.', 'Added a badge.'] }).key).toBe('rupy');
   });
 });
