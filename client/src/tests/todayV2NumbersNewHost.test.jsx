@@ -12,7 +12,7 @@ describe('NewHostNumbers', () => {
   it('views but no booking: only the page-views figure', () => {
     render(<NewHostNumbers views={12} onOpen={vi.fn()} />);
     expect(screen.getByText('12')).toBeTruthy();
-    expect(screen.getByText('page views this week')).toBeTruthy();
+    expect(screen.getByText('page views so far')).toBeTruthy();
     expect(screen.queryByText('Your numbers')).toBeNull();
   });
 });
