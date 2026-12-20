@@ -1,0 +1,36 @@
+/* Signup v2 (/start). Motion follows BRAND_RULES: 140–320ms ease-out, small
+   moves, nothing starts hidden for reduced-motion users. */
+.sv2-in { animation: sv2-in 320ms cubic-bezier(.23, 1, .32, 1) both; }
+.sv2-in-2 { animation: sv2-in 320ms cubic-bezier(.23, 1, .32, 1) 60ms both; }
+.sv2-in-3 { animation: sv2-in 320ms cubic-bezier(.23, 1, .32, 1) 120ms both; }
+.sv2-in-4 { animation: sv2-in 320ms cubic-bezier(.23, 1, .32, 1) 170ms both; }
+@keyframes sv2-in { from { opacity: 0; transform: translateY(8px); } }
+
+.sv2-press { transition: transform 140ms cubic-bezier(.23, 1, .32, 1), background-color 160ms ease, border-color 160ms ease; }
+.sv2-press:active { transform: scale(.97); }
+
+/* The aha: a sample guest books 10:30, then three alerts land. */
+.sv2-pick { animation: sv2-pick 500ms cubic-bezier(.23, 1, .32, 1) 700ms both; }
+.sv2-book { animation: sv2-book 400ms cubic-bezier(.23, 1, .32, 1) 1500ms both; }
+.sv2-n1 { animation: sv2-note 420ms cubic-bezier(.23, 1, .32, 1) 2100ms both; }
+.sv2-n2 { animation: sv2-note 420ms cubic-bezier(.23, 1, .32, 1) 2380ms both; }
+.sv2-n3 { animation: sv2-note 420ms cubic-bezier(.23, 1, .32, 1) 2620ms both; }
+.sv2-n4 { animation: sv2-in 400ms cubic-bezier(.23, 1, .32, 1) 3200ms both; }
+@keyframes sv2-pick { from { border-color: var(--mt-pink); } }
+@keyframes sv2-book { from { opacity: 0; transform: scale(.92); } }
+@keyframes sv2-note { from { opacity: 0; transform: translateY(-12px) scale(.98); } }
+
+/* One-line chip row that scrolls sideways (service ideas). */
+.sv2-row { scrollbar-width: none; scroll-snap-type: x proximity; }
+.sv2-row::-webkit-scrollbar { display: none; }
+.sv2-row > * { flex-shrink: 0; scroll-snap-align: start; }
+
+/* Client dial: horizontal ruler with snap. */
+.sv2-ruler { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; padding: 8px calc(50% - 22px) 0; scrollbar-width: none; }
+.sv2-ruler::-webkit-scrollbar { display: none; }
+.sv2-mark { flex: 0 0 44px; scroll-snap-align: center; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .sv2-in, .sv2-in-2, .sv2-in-3, .sv2-in-4, .sv2-pick, .sv2-book, .sv2-n1, .sv2-n2, .sv2-n3, .sv2-n4 { animation: none; }
+  .sv2-press { transition: none; }
+}
