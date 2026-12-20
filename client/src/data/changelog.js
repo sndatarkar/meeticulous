@@ -1,215 +1,483 @@
-// /changelog releases — public "What's New". Marketing-facing product updates.
+// /changelog releases — the public record of what changed in Meeticulous.
 // Pure ESM data (no JSX/lucide) so scripts/prerender.mjs can import it to bake
 // every /changelog/:version page. History starts at the Nov 1, 2026 launch;
 // add new releases on top.
 //
-// `version` is semver (major.minor.patch) and doubles as the URL slug:
-// /changelog/1.0.0. KEEP IN SYNC with CHANGELOG_VERSIONS in
-// server/services/sitemapService.js (mirrored by hand, like MOMENT_SLUGS).
+// VERSIONING (approved 2026-12-20, docs/CHANGELOG.md "Versioning"):
+//   - A release NAME is a half-month cycle (1st–15th, 16th–end), named A→Z:
+//     Agni, Brahmastra, Chakra, Dhanush, Eklavya, Falcon, Garuda, Himalaya,
+//     Indra, Jatayu, Kavach, Lakshya, Meru, Nandi, Ojas, Pushpak, Qila, Rudra,
+//     Surya, Trishul, Utkarsh, Vayu, Waman, Xitij, Yamuna, Zorawar.
+//   - One name = one MINOR version (Agni 1.0, Brahmastra 1.1 …).
+//   - A PATCH = one production ship (or a tight cluster of ship days) inside it.
+//   - `date` = the day the last change in the entry reached production
+//     (merge to main), never a merge-to-release date.
+//   - A feature behind a feature flag is listed only from the release in which
+//     the flag was switched on. Built-but-off features are never listed.
 //
-// The FIRST tag picks the road sign on /changelog:
+// `version` doubles as the URL slug: /changelog/1.0.0. KEEP IN SYNC with
+// CHANGELOG_DATES in server/services/sitemapService.js (mirrored by hand).
+// Version numbers retired by the 2026-12-20 renumbering redirect via
+// RENAMED_VERSIONS below.
+//
+// `sections` uses only New / Improved / Fixed / Deprecated / Security. `tags`
+// and `points` are derived from it. The FIRST non-empty section picks the road
+// sign on /changelog:
 //   New → destination board · Improved → KM stone · Fixed → turn sign · Security → shield.
-export const RELEASES = [
+// PR numbers for every line live in docs/CHANGELOG.md, not here.
+const SECTION_ORDER = ['New', 'Improved', 'Fixed', 'Deprecated', 'Security'];
+
+const RAW_RELEASES = [
+  // ── Dhanush (1.3) · Dec 16–31, 2026 ─────────────────────────────────────
   {
-    version: '2.6.0',
-    date: 'Dec 19, 2026',
-    title: 'One checkout for everything, a new footer and fairer plans',
-    tags: ['New', 'Improved'],
-    points: [
-      'One calm checkout — booking a service, buying a product or course, joining a membership and upgrading to Pro now share the same clean checkout.',
-      'Fairer plans — social links and testimonials are unlimited on every plan, Pro keeps working for 3 days while a renewal payment is retried, and every plan limit now shows you the way to Pro.',
-      'Safer products and courses — downloads from a linked file work, an expired link points straight to “Get your link again”, and a course or product that has sold can no longer be deleted by mistake.',
-      'A new footer — six tidy columns across the site, every profession page on it, a short footer on host pages, and a new newsletter page.',
-    ],
+    version: '1.3.3', name: 'Dhanush', date: 'Dec 19, 2026',
+    title: 'Fairer plan limits and share cards',
+    sections: {
+      Improved: [
+        'Social links and testimonials are now unlimited on every plan.',
+        'Pro now keeps working for 3 days while a failed renewal payment is retried.',
+        'Every plan-limit message now links to the Pro plan.',
+        'Added branded preview cards when public pages are shared on WhatsApp, LinkedIn, Facebook and X.',
+        'Updated the footer: one colour, every profession page listed, and a short footer on host pages.',
+      ],
+      Fixed: [
+        'Fixed downloads of products that use a linked file URL.',
+        'Fixed course and product checkout promising a GST invoice that is not issued.',
+        'Fixed a course or product that has already sold being deletable.',
+        'Fixed guests without an email address not being told when their booking was moved.',
+        'Fixed the dashboard showing Pro after the plan had expired.',
+      ],
+      Security: [
+        'Guest phone numbers in host transactions now stay hidden until shortly before the booking.',
+      ],
+    },
   },
   {
-    version: '2.5.0',
-    date: 'Dec 17, 2026',
-    title: 'A new Explore, badge pages and a fresh blog',
-    tags: ['New', 'Improved'],
-    points: [
-      'One Explore page — search hosts, services, courses and products in one place, with filters, suggestions and a start page as simple as a search box.',
-      'Badge pages — every badge has its own public page, with a podium for the first hosts to earn it.',
-      'A fresh blog — a new list page with search and topics, and sharper images that load faster on phones.',
-      'Smarter help — Tithi now answers from our help articles before handing you to the team.',
-      'Smoother on phones — six reported display bugs fixed, plus a calmer post composer in the community.',
-    ],
+    version: '1.3.2', name: 'Dhanush', date: 'Dec 18, 2026',
+    title: 'One checkout for everything',
+    sections: {
+      New: [
+        'Added one shared checkout for service bookings, products, courses, memberships and Pro.',
+        'Added a commission tax invoice for product, course and membership sales.',
+        'Added question-and-answer sections to Explore results and service pages.',
+      ],
+      Improved: [
+        'Pricing pages, dashboards and admin now show the same commission rates.',
+        'Improved blog search: every word must match, related words count, and empty results suggest guides.',
+        'Updated the site footer to six columns with links to every Explore page.',
+      ],
+      Fixed: [
+        'Fixed blog links that pointed at retired posts.',
+      ],
+    },
   },
   {
-    version: '2.4.0',
-    date: 'Dec 16, 2026',
-    title: 'Redesigned emails, a new invoice and the Pro offer up front',
-    tags: ['Improved', 'New'],
-    points: [
-      'Every email redesigned — more than 100 booking, payment, community and reminder emails now share one clean new look.',
-      'A redesigned GST tax invoice, easier to read and file.',
-      'Blog posts you can talk back to — comments and reactions from verified readers.',
-      'Richer course and product pages — overviews, outcomes, what’s included and FAQs, and a sticky price bar on phones.',
-      'Prices read the Indian way — amounts like ₹1,00,000 everywhere.',
-      'Starter hosts now see what Pro adds before the plan table.',
-    ],
+    version: '1.3.1', name: 'Dhanush', date: 'Dec 17, 2026',
+    title: 'A new Explore, badge pages and a new blog list',
+    sections: {
+      New: [
+        'Added one Explore page to search services, hosts, courses and products, with filters and suggestions.',
+        'Added public badge pages with a podium for the first hosts to earn each badge.',
+        'Added a new blog list page with search and topics.',
+      ],
+      Improved: [
+        'Team picks on Explore are now labelled, and Meeticulous’s own accounts are never picked.',
+        'Tithi now answers from help articles before passing you to the team.',
+        'Blog pages load right-sized images on phones.',
+        'Marketing pages now mark integrations that are not built yet as Planned, or no longer list them.',
+      ],
+      Fixed: [
+        'Fixed the phone keyboard hiding buttons and the tab bar, and forms being cleared by pull-to-refresh.',
+        'Fixed names showing as “Dr.” in greetings and emails.',
+      ],
+      Security: [
+        'Link previews no longer fetch addresses on private networks.',
+      ],
+    },
   },
   {
-    version: '2.3.0',
-    date: 'Dec 12, 2026',
-    title: 'Product coupons and a faster homepage',
-    tags: ['New', 'Improved'],
-    points: [
-      'Coupons on digital products — your discount codes now work on products too.',
-      'Signed-in buyers skip the extra verification code when buying a product.',
-      'A faster, steadier homepage — right-sized images and fonts that no longer make the page jump as it loads.',
-    ],
+    version: '1.3.0', name: 'Dhanush', date: 'Dec 16, 2026',
+    title: 'Redesigned emails, a new invoice and member access fixes',
+    sections: {
+      New: [
+        'Added emails for a failed guest payment, a host page going live, new members-only posts and new members.',
+        'Added a Pro offer page that Starter hosts see first when they choose Upgrade.',
+        'Added overviews, outcomes, included items and FAQs to course and product pages.',
+        'Added a new blog post page with comments and reactions from verified readers.',
+      ],
+      Improved: [
+        'Moved 77 emails, including community and festival emails, to the new email design.',
+        'Updated the GST tax invoice layout.',
+        'Rupee amounts now use Indian digit grouping, for example ₹1,00,000.',
+        'The booking page opens with a compact header so the calendar is visible straight away.',
+        'Product and course pages keep the price and Buy button in view while you scroll.',
+        'Connect LinkedIn on a badge page now links your account and returns you to the badge.',
+      ],
+      Fixed: [
+        'Fixed paying members being unable to open members-only posts or see their memberships.',
+        'Fixed hosts being told their plan was paused when a renewal payment failed.',
+        'Fixed unsubscribe having no effect on six community emails.',
+        'Fixed the first membership payment being reported as a renewal.',
+        'Fixed course access not opening when only the payment confirmation from Razorpay arrived.',
+        'Fixed hosts’ Google connection being dropped after reconnecting.',
+        'Fixed shared slot links stalling on the calendar.',
+        'Fixed floating buttons covering content on phones.',
+        'Fixed TDS/TCS amounts set at booking being lost when the payment was captured.',
+      ],
+    },
+  },
+
+  // ── Chakra (1.2) · Dec 1–15, 2026 ───────────────────────────────────────
+  {
+    version: '1.2.3', name: 'Chakra', date: 'Dec 12, 2026',
+    title: 'Member passes, a new course page and richer products',
+    sections: {
+      New: [
+        'Added member passes: each membership tier has a pass, its own page, a checkout with yearly billing and a member number.',
+        'Added joining a membership from the host’s page after confirming a one-time code sent by email.',
+        'Added a new course page and checkout with delivery options, a compare-at price and course promo codes.',
+        'Added richer product pages: included items, previews, FAQs, product discount codes, verified reviews and a Downloads library for buyers.',
+        'Added a public Report a bug page.',
+      ],
+      Improved: [
+        'Changed commission on products, courses and memberships to all-in (Starter 12%, Pro 6%): the gateway fee, GST on commission and TDS/TCS now come out of it.',
+        'Selling paid products, courses and memberships now requires completed KYC.',
+        'Your payout balance now includes product, course and membership earnings.',
+        'Notifications are now grouped by day, and pop-up messages match the new design.',
+        'The homepage loads faster with responsive images and preloaded fonts.',
+      ],
+      Fixed: [
+        'Fixed membership access staying open after a full refund or after a failed renewal’s grace period.',
+        'Fixed disputed product, course and membership sales being counted as payable.',
+        'Fixed the booking code screen naming WhatsApp when the code was sent by email.',
+      ],
+      Security: [
+        'An IP address is now blocked only after repeated attack patterns, not after a single suspicious request.',
+      ],
+    },
   },
   {
-    version: '2.2.0',
-    date: 'Dec 11, 2026',
-    title: 'Member passes, a new course page and faster pages',
-    tags: ['New', 'Improved'],
-    points: [
-      'Member passes — every membership tier now has its own colourful pass, with a full tier page and a one-page checkout that keeps your pass in view.',
-      'Join in one step — subscribe to a membership right from the host’s page, verifying your WhatsApp number in place.',
-      'A new course page — a clearer course page and checkout, delivery options, a compare-at price and course promo codes.',
-      'Notifications grouped by day, smoother on-brand toasts and a public Report a bug page.',
-      'Faster pages — a much lighter homepage and calmer font loading, plus page transitions and swipe-to-close sheets on phones.',
-    ],
+    version: '1.2.2', name: 'Chakra', date: 'Dec 10, 2026',
+    title: 'New public pages and a lighter homepage',
+    sections: {
+      Improved: [
+        'Redesigned all five public profile tabs and the service page: new sidebar, host card, sticky navigation and a mobile booking screen.',
+        'Added page transitions on the public site and swipe-to-close sheets on phones; the site can be installed to the home screen.',
+        'The homepage now loads about 0.25 MB of images instead of 9.5 MB, and text no longer jumps when fonts load.',
+        'Open slots now show in soft rose; marigold marks highlights only.',
+        'Book now and slot tiles in community posts open the booking page, and choosing a slot skips straight to details.',
+      ],
+      Fixed: [
+        'Fixed bookings being created without a Google Meet link after a host signed in again.',
+        'Fixed login codes not arriving when the main email provider reached its daily limit.',
+        'Fixed star ratings counting sample reviews; only real reviews and consented testimonials are shown.',
+      ],
+    },
   },
   {
-    version: '2.1.0',
-    date: 'Dec 8, 2026',
-    title: 'Fresher emails and a calmer checkout',
-    tags: ['Improved', 'New'],
-    points: [
-      'Redesigned emails — every booking, payment and reminder email now shares one clean Meeticulous look, with help and policy links in the footer.',
-      'A calmer product checkout — pick your state from a searchable list, see your billing address on the GST invoice, and the Platform Fee and its GST shown on separate lines.',
-      'Clearer plans everywhere — Starter is 9% on appointments; Pro is 0% Meeticulous platform commission on appointments.',
-      'Say hello to the crew — our four mascots now have names: Tara, Rupy, Ankur and Pal.',
-    ],
+    version: '1.2.1', name: 'Chakra', date: 'Dec 9, 2026',
+    title: 'A better support experience',
+    sections: {
+      New: [
+        'Added support notifications: hosts get a bell alert and an email when the team replies to or resolves their request.',
+        'Added support topics, expected reply times, a rating after a request is resolved, and a Reopen button.',
+        'Added browser push alerts for new bookings, with an unread badge on the app icon.',
+        'Added a Meeticulous app icon for browser tabs and home-screen installs.',
+      ],
+      Improved: [
+        'Every 404 and 403 now uses the branded error page, and signed-in screens show a clear “no access” page.',
+        'Improved contrast and keyboard navigation on public pages, with a skip link and a visible focus ring.',
+        'Signing up with Google or LinkedIn now keeps the username you claimed and your Go Pro choice.',
+        '/support now opens Help, or the dashboard chat for hosts.',
+      ],
+      Fixed: [
+        'Fixed new hosts being unable to publish a first service whose title another host had already used.',
+        'Fixed the onboarding preview not showing the default cover and mascot.',
+        'Fixed Tithi forgetting earlier messages in a chat and losing hand-offs to the team.',
+      ],
+    },
   },
   {
-    version: '2.0.0',
-    date: 'Nov 25, 2026',
-    title: 'Meeticulous 2.0 — it all comes together',
-    tags: ['New'],
-    points: [
-      'A premium host home — a redesigned Today that shows your whole day at a glance, with what needs you up front.',
-      'Everything since 1.1, together — memberships, Creator Intelligence, the new community, Tithi, courses, coupons, cancellation policies and more, now in one polished place.',
-      'A fresh coat throughout — rounder cards, calmer colours and quicker pages, end to end.',
-    ],
+    version: '1.2.0', name: 'Chakra', date: 'Dec 8, 2026',
+    title: 'Booking widget, badges and redesigned emails',
+    sections: {
+      New: [
+        'Added an inline booking widget: paste one snippet, or install the WordPress plugin, to show your booking page on your own site.',
+        'Added badges for a business email, tenure, a featured testimonial and five-star reviews, with a Grow › Badges tab that shows your progress.',
+      ],
+      Improved: [
+        'All emails now share one design, with Help, Privacy, Terms and Refunds links in the footer.',
+        'Improved the product checkout: pick your state from a searchable list, see your billing address on the GST invoice, and see the Platform Fee and its GST on separate lines.',
+        'Every pricing page now states the same plans and fees.',
+        'Onboarding asks one question per screen, and the username check now matches what can be saved.',
+        'Signed-in visitors can open the homepage; an Open App button takes them to their dashboard.',
+        'Cancelled bookings now record who cancelled.',
+        'Named our four mascots: Tara, Rupy, Ankur and Pal.',
+      ],
+      Fixed: [
+        'Fixed new sign-ups failing at account creation.',
+        'Fixed the review dialog not opening for guests on mobile.',
+        'Fixed paid bookings showing “Free to cancel”.',
+      ],
+      Security: [
+        'Tightened access to phone numbers and the checks on billing and payouts.',
+        'Authenticator apps now show “Meeticulous” as the issuer for admin two-factor codes.',
+      ],
+    },
+  },
+
+  // ── Brahmastra (1.1) · Nov 16–30, 2026 ──────────────────────────────────
+  {
+    version: '1.1.6', name: 'Brahmastra', date: 'Nov 28, 2026',
+    title: 'A new guest area and simpler fees',
+    sections: {
+      New: [
+        'Added a redesigned guest area: your next session up front, Upcoming, Past and Cancelled bookings, and one page per booking with every action.',
+        'Added cookie settings with Customize, Reject and Accept, and separate Analytics and Marketing choices.',
+      ],
+      Improved: [
+        'Changed the guest Platform Fee to ₹10 including GST, with no fee on appointments under ₹300 or on products and courses.',
+        'Changed commission on appointments: Starter 9%, Pro 0% Meeticulous platform commission.',
+        'Tithi now replies to @mentions in any community reply thread and hands requests it can’t help with to the team.',
+        'Starter is shown again under Pro in the homepage pricing section.',
+        'Redesigned the account menu with your cover and photo, compact rows, and a fit for short screens.',
+      ],
+      Security: [
+        'The Meta Pixel now loads only after a visitor allows Marketing cookies.',
+      ],
+    },
   },
   {
-    version: '1.7.0',
-    date: 'Nov 23, 2026',
-    title: 'A smoother booking, and sharing the credit',
-    tags: ['Improved', 'New'],
-    points: [
-      'A smoother booking flow — a clearer two-column time step, a tidier calendar and an up-front price breakdown.',
-      'Share the credit — tag up to two collaborators on a community post, shown on the post and on their profile.',
-      'A redesigned host profile — a warmer creator card, grid cards and a community feed.',
-      'Cleaner forms everywhere — simpler, lighter fields across sign-in, booking and your dashboard.',
-    ],
+    version: '1.1.5', name: 'Brahmastra', date: 'Nov 27, 2026',
+    title: 'Products, courses and memberships on your page',
+    sections: {
+      New: [
+        'Added Products, Courses and Membership tabs to public host pages, each with its own link.',
+      ],
+      Improved: [
+        'Service cards now show “You’ll get ₹X” after commission.',
+        'Product and course links now use readable addresses, such as /name/products/slug.',
+        'Dashboard metrics on phones show one per row, with no clipped labels.',
+      ],
+      Fixed: [
+        'Fixed adding a new service or course from the Catalog doing nothing.',
+        'Fixed the bottom tab bar being hidden behind pinned page buttons on phones.',
+        'Fixed a white strip on the right edge of the dashboard on phones.',
+      ],
+    },
   },
   {
-    version: '1.6.0',
-    date: 'Nov 19, 2026',
-    title: 'A redesigned dashboard',
-    tags: ['Improved', 'New'],
-    points: [
-      'A redesigned host dashboard — cleaner Today, Bookings, Catalog, Clients, Money, Schedule and Settings, all on your real data.',
-      'A rebuilt community feed — one clean layout, smoother reactions and spaces.',
-      'Membership upgrades that pro-rate — move a member up a tier and we only charge the difference.',
-    ],
+    version: '1.1.4', name: 'Brahmastra', date: 'Nov 26, 2026',
+    title: 'The redesigned host dashboard',
+    sections: {
+      New: [
+        'Added time off for part of a day, with a private reason; guests can no longer book inside it.',
+        'Added a Your page editor in Grow, with a phone preview and a share kit (copy link, WhatsApp, QR code).',
+      ],
+      Improved: [
+        'Redesigned the host dashboard: one highlight band per page, larger type and borderless cards.',
+        'Schedule: tap a day to edit hours, see your week at a glance, and pick days off on a calendar.',
+        'Bookings: your next booking up top, payment status on every row, search and a filter sheet.',
+        'Clients: contact-style rows, win-back suggestions and a client profile with one-tap Message, Call and Email.',
+        'Money: balance first, a payout timeline grouped by bank deposit, and a per-payment breakdown of commission, fees and tax.',
+        'Insights: Overview, Revenue, Audience and Demand are now tabs on one page.',
+        'Settings: one grouped list for Account, Notifications, Integrations, Plan & billing and Verification.',
+        'Catalog: everything you sell in one list with type tabs, your own order and the price guests pay; coupons are now called Discounts.',
+        'Updated the earnings calculator and pricing cards.',
+      ],
+      Fixed: [
+        'Fixed pull-to-refresh on the host dashboard triggering mid-page on phones.',
+      ],
+    },
   },
   {
-    version: '1.5.0',
-    date: 'Nov 17, 2026',
-    title: 'Memberships and Creator Intelligence',
-    tags: ['New', 'Improved'],
-    points: [
-      'Memberships — turn your regulars into a paid membership with recurring billing and member-only spaces and content.',
-      'Creator Intelligence (Pro) — a dashboard that shows where your bookings come from, who your audience is, what’s in demand and how your revenue is tracking.',
-      'Clearer tax handling — statutory, correctly-calculated tax on every booking.',
-    ],
+    version: '1.1.3', name: 'Brahmastra', date: 'Nov 25, 2026',
+    title: 'Calendars, bookings and availability on phones',
+    sections: {
+      New: [
+        'Added a Connected calendars card on Availability for Google Calendar; Apple and Outlook are marked as coming soon.',
+      ],
+      Improved: [
+        'Bookings now has filterable stat cards, status pills with icons, and appointment cards on phones.',
+        'Availability on phones shows one card per day, with Booking rules and Daily limits adjusted by − and + buttons.',
+        'Dropdowns across the site now use one picker, with a searchable state list for billing.',
+        'Today now shows a bookings-by-source chart and Meet and WhatsApp buttons on bookings; Starter hosts see a Pro offer.',
+      ],
+    },
   },
   {
-    version: '1.4.0',
-    date: 'Nov 14, 2026',
-    title: 'Sell more — courses, codes and proof',
-    tags: ['New', 'Improved'],
-    points: [
-      'Discount codes — create coupons and let guests apply them at checkout.',
-      'Video courses (Pro) — sell on-demand video courses right from your page.',
-      'Cancellation policies (Pro) — pick a per-service policy, shown to guests up front at checkout.',
-      'Booking caps (Pro) — set how many bookings you’ll take in a day so you never over-commit.',
-      'A testimonials wall — collect and show client proof on your page.',
-      'A redesigned confirmation email — clearer details to cut no-shows.',
-      'A friendlier dashboard — a setup checklist, cleaner stat cards, and your assigned account manager in view.',
-    ],
+    version: '1.1.2', name: 'Brahmastra', date: 'Nov 21, 2026',
+    title: 'A clearer booking step and post collaborators',
+    sections: {
+      New: [
+        'Added collaborators on community posts: tag up to two hosts who worked on a post with you.',
+      ],
+      Improved: [
+        'The booking time step now shows service details on the left and the calendar and times on the right, in one column on phones.',
+        'Updated the host profile card, grid cards and community feed.',
+        'Form fields across the site now have the label above and a single bottom border.',
+      ],
+    },
   },
   {
-    version: '1.3.0',
-    date: 'Nov 11, 2026',
-    title: 'Meet Tithi, a mobile home screen and warmer emails',
-    seoTitle: 'Meeticulous v1.3.0 — Meet Tithi and a mobile home screen',
-    tags: ['New', 'Improved', 'Security'],
-    points: [
-      'Meet Tithi, your Chief of Staff — in-thread help that answers questions, handles reschedules and cancellations, and loops in a human the moment she can’t.',
-      'A native-app feel on mobile — a bottom tab bar and pull-to-refresh on both the host and guest dashboards.',
-      'Smarter, warmer emails — gentle win-back notes, review nudges and festival greetings, now on WhatsApp too.',
-      'A fresh community — a mobile-first feed with threaded replies, @mentions, contributor profiles and a UPI tip jar.',
-      'Safer by default — a top-to-bottom security pass that locks down your data and payouts.',
-    ],
+    version: '1.1.1', name: 'Brahmastra', date: 'Nov 19, 2026',
+    title: 'Numbers that line up',
+    sections: {
+      Improved: [
+        'Dashboard headings and figures now line up across every section.',
+        'Rebuilt the community feed on the new design.',
+      ],
+    },
   },
   {
-    version: '1.2.1',
-    date: 'Nov 9, 2026',
-    title: 'Smoother sign-in and faster support',
-    tags: ['Improved', 'Fixed'],
-    points: [
-      'A tidier sign-in — one-time codes now drop into clean digit slots.',
-      'Faster help — we alert the team the moment a support chat has been waiting too long.',
-      'Polished home, careers and about pages.',
-      'Community tidy-up — clearer house rules and smoother replies.',
-    ],
+    version: '1.1.0', name: 'Brahmastra', date: 'Nov 18, 2026',
+    title: 'Memberships, discount codes and a new dashboard',
+    sections: {
+      New: [
+        'Added memberships: hosts offer paid tiers with members-only posts, and guests subscribe monthly.',
+        'Added discount codes for services.',
+        'Added a redesigned host dashboard: Today, Bookings, Catalog, Clients, Money, Schedule, Grow and Settings on one layout with your real data.',
+        'Added Insights: Overview, Revenue, Audience and Demand, plus community Activity, Answer and Spaces views.',
+        'Added emails that ask guests for a review, send festival greetings and nudge hosts who have gone quiet.',
+      ],
+      Improved: [
+        'TDS and TCS on host earnings now use the statutory rates (0.1% and 0.5%) instead of a flat 1% each.',
+        'The host profile header now uses a text tab rail on desktop and a photo drawer with a bottom tab bar on phones.',
+        'Updated profession pages with new hero images and corrected colours.',
+        'The guest area now matches the host dashboard’s styling.',
+      ],
+      Fixed: [
+        'Fixed the About page crashing on load.',
+        'Fixed opening a client from a booking showing “not found”.',
+      ],
+    },
+  },
+
+  // ── Agni (1.0) · Oct 29 – Nov 15, 2026 (launch) ────────────────────────
+  {
+    version: '1.0.3', name: 'Agni', date: 'Nov 15, 2026',
+    title: 'Courses, dashboard insights and Tithi on your bookings',
+    sections: {
+      New: [
+        'Added video courses: Pro hosts sell courses and guests buy them from the host’s page.',
+        'Added cancellation and refund terms at checkout, shown before guests pay.',
+        'Added a plan comparison, a commission-paid meter and profile view counts to the dashboard.',
+        'Added a views-to-bookings funnel for Pro hosts.',
+        'Added a way to report a completed session that didn’t happen.',
+        'Added your account manager’s card to the dashboard.',
+        'Tithi can now look up your bookings, refunds and payouts, and resend confirmations and invoices on request.',
+      ],
+      Improved: [
+        'The booking confirmation email now shows the cancellation terms; free bookings no longer show an invoice line.',
+        'The dashboard sidebar is now one column, with money pages grouped together.',
+        'Updated dashboard stat cards and setup progress.',
+        'Public pages load faster under traffic spikes.',
+      ],
+      Fixed: [
+        'Fixed Tithi replies appearing only after a refresh; they now show within seconds.',
+        'Fixed dead links and wheel scrolling in the guest area.',
+        'Fixed the phone field resetting on the profile page.',
+      ],
+    },
   },
   {
-    version: '1.2.0',
-    date: 'Nov 5, 2026',
-    title: 'Gifting, LinkedIn and a palette of your own',
-    tags: ['New', 'Improved'],
-    points: [
-      'Sign in with LinkedIn — hosts can now join and sign in with LinkedIn, alongside Google.',
-      'Gift Pro — send someone complimentary Pro, extend it, or pay it forward.',
-      'Make your page yours — a 16-colour profile palette for Pro hosts.',
-      'Steadier payouts — behind-the-scenes work so your money reaches you reliably.',
-      'Bigger uploads — profile and service images up to 5MB.',
-    ],
+    version: '1.0.2', name: 'Agni', date: 'Nov 12, 2026',
+    title: 'One login, a mobile app shell and safer data',
+    sections: {
+      New: [
+        'Added a single login page for hosts and guests.',
+        'Added a bottom tab bar and pull-to-refresh to the host and guest dashboards on phones.',
+        'Added a go-live checklist to the dashboard home.',
+        'Added a KYC prompt on every dashboard page, showing how much money is waiting for you.',
+        'Added booking counts and a free-intro button to public profiles.',
+      ],
+      Improved: [
+        'One-time codes are now entered in separate digit boxes.',
+        'The booking time step now groups times by time of day.',
+        'Updated the Settings page.',
+        'The support team is now alerted when a chat has waited too long.',
+      ],
+      Fixed: [
+        'Fixed contacts who had opted out being subscribed again.',
+        'Fixed a rare duplicate payout transfer.',
+        'Fixed booking lists showing the other party’s contact details.',
+      ],
+      Security: [
+        'Restricted public access to profile data, enforced a Content Security Policy, and rate-limited public forms and one-time codes.',
+        'Updated server dependencies with known vulnerabilities.',
+        'Matured earnings are now held until KYC is approved.',
+      ],
+    },
   },
   {
-    version: '1.1.0',
-    date: 'Nov 2, 2026',
-    title: 'A fresh new look',
-    tags: ['Improved', 'New'],
-    points: [
-      'A whole new look — our home, about, careers and pricing pages now wear the new Meeticulous design.',
-      'Pro pricing in US dollars — visiting from outside India? You now see Pro priced in USD.',
-      'Simpler plans — it’s just Starter and Pro now; the old Host+ and Studio names are gone.',
-      'Friendlier emails — booking and account emails now open with an illustrated header.',
-      'New dashboard icons — the host dashboard sidebar has a fresh, easier-to-scan icon set.',
-      'Cleaner sign-in pages — signing in and signing up now match the new design.',
-    ],
+    version: '1.0.1', name: 'Agni', date: 'Nov 4, 2026',
+    title: 'A new design, LinkedIn sign-in and Community',
+    sections: {
+      New: [
+        'Added Community, where hosts and guests post and reply.',
+        'Added LinkedIn sign-in for hosts.',
+        'Added a 60-day reminder trial: Starter hosts get reminders and reschedule alerts for 60 days from their first confirmed booking, with a countdown on the dashboard.',
+        'Added a founding-price offer for the first 100 Pro hosts, with the spots left shown on pricing and upgrade pages.',
+        'Added gifted Pro: hosts can receive complimentary Pro, extend it by sharing, and pay it forward.',
+        'Added Pro pricing in US dollars for visitors outside India.',
+        'Added a 16-colour profile palette for Pro hosts.',
+        'Added a calendar step to onboarding.',
+        'Added share images for host profiles and services.',
+        'Added a page for reviewing Meeticulous itself.',
+      ],
+      Improved: [
+        'Redesigned the home, about, careers and pricing pages.',
+        'Redesigned the host dashboard, booking page, service page and host profile.',
+        'Redesigned the sign-in and sign-up pages.',
+        'Booking and account emails now use a new layout with illustrated headers.',
+        'Raised the image upload limit from 2 MB to 5 MB.',
+      ],
+      Fixed: [
+        'Fixed Google Calendar showing as connected when calendar access had not been granted.',
+        'Fixed Pro hosts being locked out of Customers and Products.',
+        'Fixed old blog links; removed posts now redirect to the blog.',
+      ],
+      Security: [
+        'Restricted anonymous access to internal database functions and views.',
+      ],
+    },
   },
   {
-    version: '1.0.0',
-    date: 'Nov 1, 2026',
+    version: '1.0.0', name: 'Agni', date: 'Nov 1, 2026',
     title: 'Meeticulous is here',
-    tags: ['New'],
-    points: [
-      'Your own booking page — one link that shows who you are and what people can book with you.',
-      'Get paid when people book — guests pay online with UPI or card, and the money comes to you.',
-      'Calendar sync and reminders — bookings land on your Google Calendar, and everyone gets a reminder before the session.',
-    ],
+    sections: {
+      New: [
+        'Launched Meeticulous: hosts publish services, guests book them, and payments go through Razorpay.',
+        'Added one-click unsubscribe to marketing and lifecycle emails.',
+      ],
+      Improved: [
+        'Renamed the plans to Starter and Pro.',
+        'Account and booking emails now come from Meeticulous addresses and land in the Primary inbox; replies go to the team.',
+        'Redesigned host onboarding into three screens.',
+        'New usernames now default to your email handle plus four characters.',
+        'Renamed the support assistant to Tithi.',
+      ],
+      Fixed: [
+        'Fixed “Chat with Tithi” on the Help page not opening the assistant.',
+      ],
+    },
   },
 ];
+
+export const RELEASES = RAW_RELEASES.map((r) => {
+  const tags = SECTION_ORDER.filter((s) => r.sections[s]?.length);
+  return { ...r, tags, points: tags.flatMap((s) => r.sections[s]) };
+});
+
+// Version numbers used before the 2026-12-20 renumbering whose slug no longer
+// exists → the release that now holds that content. /changelog/<old> redirects.
+// (Old 1.0.0, 1.1.0, 1.2.0, 1.2.1 and 1.3.0 are reused by the new scheme and
+// now show the new release of that number.)
+export const RENAMED_VERSIONS = {
+  '1.4.0': '1.0.3', '1.5.0': '1.1.0', '1.6.0': '1.1.1', '1.7.0': '1.1.2',
+  '2.0.0': '1.1.3', '2.1.0': '1.2.0', '2.2.0': '1.2.3', '2.3.0': '1.2.3',
+  '2.4.0': '1.3.0', '2.5.0': '1.3.1', '2.6.0': '1.3.3',
+};
 
 // Sort by date, newest first. `new Date('Jul 19, 2026')` parses the display
 // string fine; sort is stable so same-day entries keep their authored order.
@@ -239,10 +507,10 @@ export const PEOPLE = {
 };
 
 // Every release credits the core team. Mohini worked on the Tithi (chatbot)
-// releases 1.3.0 and 1.4.0, so those also credit her.
+// releases 1.0.2 and 1.0.3 (numbered 1.3.0 and 1.4.0 before the renumbering), so those also credit her.
 // A release can list its own people with `people: ['shubham', …]`.
 const CORE_TEAM = ['shubham', 'aastha'];
-const MOHINI_RELEASES = new Set(['1.4.0', '1.3.0']);
+const MOHINI_RELEASES = new Set(['1.0.2', '1.0.3']);
 
 export const peopleFor = (r) => {
   const keys = r?.people || [...CORE_TEAM, ...(MOHINI_RELEASES.has(r?.version) ? ['mohini'] : [])];
