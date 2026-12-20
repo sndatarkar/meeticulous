@@ -374,14 +374,18 @@ export const BLOG_POSTS = [
   "category": "Comparison",
   "image": null,
   "ogImage": "https://meeticulous.com/og/blog-paid-appointment-booking-apps-india.jpg",
-  "excerpt": "11 paid appointment booking apps compared in ₹ for Indian independent professionals: real monthly cost, UPI at booking, GST invoices and reminders.",
+  "excerpt": "Apps where clients pay by UPI when they book, compared in ₹ for Indian independent professionals: free-to-start plans, commission, GST and reminders.",
   "summary": [
+    "“Paid appointment” means your client pays when booking, not that you pay for the app. Meeticulous Starter and Topmate are free to start and charge only when a client pays.",
     "If your clients pay in rupees, pick an app where they pay by UPI inside the booking. Only five of the eleven apps here can do that.",
     "At 50 paid bookings of ₹1,000 a month, those five cost between ₹1,280 (Meeticulous Pro) and ₹7,080 (Topmate) a month. Commission is what makes the gap, not the subscription.",
     "Calendly, Cal.com, Setmore, Picktime, Appointy and SimplyBook.me cannot take UPI at booking. You would add a separate payment link, and clients can book without paying.",
     "None of the apps we checked issues a GST invoice to your client for your fee. If you are GST-registered, you still raise that invoice yourself."
   ],
   "body": [
+    {
+      "p": "<b>What “paid appointment” means here:</b> an appointment your client pays for when they book. You do not have to pay to use these apps. Several, including Meeticulous, are free to start and charge only when a client pays you."
+    },
     {
       "p": "<b>Short answer:</b> if you are an independent professional in India and your clients pay in rupees, choose an app where the client pays by UPI inside the booking, before the slot is confirmed. Of the eleven apps below, five do that: Meeticulous, Topmate and SuperProfile with UPI built in, and Zoho Bookings and DaySchedule through your own Razorpay account. That is paid appointment booking for Indians: rupee prices, UPI at booking, and a client who has paid before you block the hour."
     },
@@ -460,7 +464,7 @@ export const BLOG_POSTS = [
           "Commission per booking",
           "WhatsApp reminders",
           "GST invoice to your client",
-          "Free plan takes payments"
+          "Free to start with paid bookings"
         ],
         "rows": [
           [
@@ -662,9 +666,6 @@ export const BLOG_POSTS = [
       "p": "Three things stand out. Commission-only apps are cheap to start and expensive to grow: Topmate takes the same 14.2% at every volume. Flat-fee apps get cheaper per booking as you grow. And the six tools at the bottom look cheapest only because the payment happens outside the booking, which is the problem this article is about."
     },
     {
-      "p": "Change the numbers below to match your practice."
-    },
-    {
       "calc": "paid-booking-cost"
     },
     {
@@ -762,7 +763,7 @@ export const BLOG_POSTS = [
       "p": "<b>Strengths:</b> pay-at-booking by UPI without opening your own gateway account; 0% platform commission on Pro; email reminders 24 hours and 1 hour before; TDS (0.1% with PAN) and TCS (0.5%, only if GST-registered) worked out for you and shown on your dashboard."
     },
     {
-      "p": "<b>Limits:</b> WhatsApp reminders are listed on both plans but are not sending yet; only email reminders go out today. Payouts wait until your KYC is complete. Meeticulous issues a GST invoice for its own commission, not for your fee to your client. It is a young product with no marketplace audience of the size Topmate has."
+      "p": "<b>Limits:</b> WhatsApp reminders are listed on both plans but are not sending yet; only email reminders go out today. Payouts wait until your KYC is complete. Meeticulous issues a GST invoice for its own commission, not for your fee to your client. It is single-host (no multi-staff or round-robin), syncs with Google Calendar only (no Outlook or iCloud), has no mobile app, Zapier or public API, and is built for clients paying in India. It is also a young product with no marketplace audience of the size Topmate has. Full list: [what Meeticulous does not do yet](/help/docs/whats-not-supported-yet)."
     },
     {
       "p": "<b>Choose it if</b> your clients pay in rupees and you take more than about ₹1,111 of paid bookings a month, the point where Pro yearly costs less than Starter’s 9%."
@@ -963,7 +964,7 @@ export const BLOG_POSTS = [
             "Zoho for a multi-staff clinic that can run its own Razorpay and WhatsApp Business; Meeticulous for a solo doctor taking paid online consultations."
           ],
           [
-            "[Tutors](/for/tutors)",
+            "Tutors",
             "DaySchedule",
             "Meeticulous Pro",
             "DaySchedule’s WhatsApp reminders and 0% commission suit regular sessions; Meeticulous if you would rather not run your own gateway."
@@ -1026,6 +1027,7 @@ export const BLOG_POSTS = [
         "If you need WhatsApp reminders today, DaySchedule and Zoho Bookings send them now; ours are not switched on yet.",
         "If you want a marketplace to bring you clients, Topmate has a far larger one.",
         "If you run a clinic with several staff sharing one calendar, Zoho Bookings is built for that.",
+        "If you need a mobile app, Zapier, a public API or Outlook sync, Meeticulous does not have them yet.",
         "If you need a GST invoice to your client generated for you, no app here does that, including ours."
       ]
     },
@@ -1036,6 +1038,10 @@ export const BLOG_POSTS = [
       "faqTitle": "Paid appointment booking in India: FAQ",
       "faq": [
         {
+          "q": "Do I have to pay to use a paid appointment booking app?",
+          "a": "No. “Paid appointment” means your client pays when booking, not that you pay for the app. Meeticulous Starter and Topmate are free to start and take a commission only when a client pays. A monthly plan, such as Meeticulous Pro at ₹199, makes sense once that commission costs you more."
+        },
+        {
           "q": "Which appointment booking app takes UPI payments at booking in India?",
           "a": "Of the eleven apps we checked, Meeticulous, Topmate and SuperProfile take UPI inside the booking with no gateway account of your own. Zoho Bookings (Premium) and DaySchedule take UPI through your own Razorpay or Cashfree account. Calendly, Cal.com, Setmore, Picktime and Appointy do not offer UPI."
         },
@@ -1044,8 +1050,8 @@ export const BLOG_POSTS = [
           "a": "Not inside Calendly. Its payments run through Stripe or PayPal on the paid Standard plan, and Stripe on Calendly does not take INR. Calendly’s community team confirmed in December 2025 that UPI is not supported. The workaround is a separate Razorpay link, which lets clients book without paying."
         },
         {
-          "q": "How much is Calendly in rupees?",
-          "a": "Calendly Standard, the cheapest plan with payments, is US$10 a seat a month billed yearly. At the ECB rate of 18 December 2026 that is about ₹923, or about ₹1,134 once you add 18% GST and a typical 3.5% + GST forex markup on an Indian credit card."
+          "q": "Is Zoho Bookings cheaper than Calendly in India?",
+          "a": "Yes, for paid bookings. Zoho Bookings Premium, the plan that takes payments, is ₹540 a user a month billed yearly plus GST, about ₹637. Calendly Standard is US$10 billed yearly, about ₹1,134 with GST and a typical card forex markup. Zoho also connects to Razorpay for UPI; Calendly does not."
         },
         {
           "q": "What commission does Topmate charge?",
@@ -1065,7 +1071,7 @@ export const BLOG_POSTS = [
         },
         {
           "q": "How do refunds and no-shows work when clients pay at booking?",
-          "a": "You set the policy. On Meeticulous, a client who cancels in the refundable window gets your price back and you receive nothing; if you cancel, the client is refunded in full. On Topmate you can keep the fee for no-shows on non-refundable sessions. DaySchedule refunds are done by hand in your Razorpay dashboard."
+          "a": "Under Meeticulous’s standard policy, a client who cancels 24 hours or more ahead gets 100% of your price back, 6 to 24 hours ahead 50%, and under 6 hours nothing; if you cancel, they get a full refund. On Topmate you can keep the fee for no-shows on non-refundable sessions. DaySchedule refunds are done by hand in your Razorpay dashboard."
         },
         {
           "q": "When do I get paid?",

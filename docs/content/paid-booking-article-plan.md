@@ -36,6 +36,26 @@ Conventions copied from `best-platform-to-sell-digital-products-india` (the last
 `author: "Shubham N Datarkar"`, `category: "Comparison"`, `icons` (3), `readMins`, `image: null`, `ogImage`,
 `excerpt` ≤160 chars (doubles as meta description), `summary` (Key takeaways), date like `Jan 5, 2027`.
 
+## Framing: "paid appointment" (founder question, 2026-12-20)
+
+"Paid appointment booking app" can read as "an app the host pays for". The post keeps the exact keyword in
+the H1 but defines it in the first line ("an appointment your client pays for … several, including
+Meeticulous, are free to start"), in the first Key takeaway, the excerpt ("Apps where clients pay by UPI
+when they book"), a master-table column "Free to start with paid bookings", and an FAQ "Do I have to pay
+to use a paid appointment booking app?".
+
+## Taken from the DeepSeek draft (2026-12-20), after checking each point
+
+- Meeticulous limits from `docs/help/whats-not-supported-yet.md`: single host, Google Calendar only, no
+  mobile app, Zapier or public API, India-first. Linked to `/help/docs/whats-not-supported-yet`.
+- Standard refund tiers (100% at 24 h+, 50% at 6–24 h, 0 under 6 h) from `docs/help/refunds-and-failed-payments.md`.
+- FAQ "Is Zoho Bookings cheaper than Calendly in India?" (a brief keyword).
+
+Not taken: Book A Sloth rows (brand rule); Cosmofeed as a separate app (it now routes to SuperProfile);
+"WhatsApp reminders: Yes" for Meeticulous (not sending); DaySchedule in USD (Indians see ₹699 + GST);
+Topmate at 12% (leaves out GST on its fee); Appointy at Growth price below 100 bookings; a "JAMA 24% → 14%"
+reminder statistic we could not trace to a source.
+
 ## Components
 
 Existing and reused: `DataTable` (filter box, `ScrollTable` for mobile, `scope="col"`), FAQ `<details>`
