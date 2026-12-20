@@ -9,6 +9,7 @@ import { SORTED_RELEASES, RELEASE_NAMES, releaseMatches, releaseIso, peopleFor, 
 
 const LATEST_ISO = releaseIso(SORTED_RELEASES[0]);
 import './changelog.css';
+import { hasTownFx, playTownFx } from './changelogTownFx';
 
 // /changelog — public "What's New" as a road trip. A road switchbacks down the
 // page (left→right, right→left, …); each release is a road sign standing on it,
@@ -163,6 +164,20 @@ const Changelog = () => {
     }, 900);
   };
 
+  // Done towns: each tap plays that town's effect (no scrolling). Level 1–4
+  // grows the pin; the 5th tap settles it back to its tick.
+  const [fxLevel, setFxLevel] = useState({});
+  const taps = useRef({});
+  const tapTown = (name, e) => {
+    const n = (taps.current[name] || 0) + 1;
+    taps.current[name] = n;
+    const level = playTownFx(name, e.currentTarget.querySelector('.cl-route__pin'), n);
+    setFxLevel((m) => ({ ...m, [name]: level }));
+    clearTimeout(stampTimer.current);
+    setStamp(name);
+    stampTimer.current = setTimeout(() => setStamp(null), 1600);
+  };
+
   // Phone road follows the list's real height.
   useLayoutEffect(() => {
     const el = listRef.current;
@@ -257,7 +272,9 @@ const Changelog = () => {
             {RELEASE_NAMES.map((t, i) => {
               const here = i === RELEASE_NAMES.length - 1;
               return (
-                <button key={t.name} type="button" onClick={() => jumpTo(t.name)} disabled={!townsOn.has(t.name)}
+                <button key={t.name} type="button" disabled={!townsOn.has(t.name)}
+                  onClick={(e) => (hasTownFx(t.name) ? tapTown(t.name, e) : jumpTo(t.name))}
+                  data-fx={fxLevel[t.name] || undefined}
                   aria-label={`${t.name}, ${here ? 'current release' : 'done'} — ${t.meaning}`}
                   className={`cl-route__town ${here ? 'is-here' : 'is-done'} ${stamp === t.name ? 'is-stamped' : ''}`}>
                   <span className="cl-route__pin" aria-hidden="true">

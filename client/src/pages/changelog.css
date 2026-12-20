@@ -193,9 +193,9 @@
 .cl-route__name { font: var(--weight-black) 15px/1.1 var(--font-display); letter-spacing: -0.02em; color: var(--mt-ink); }
 .cl-route__when { font-size: 11px; line-height: 1.2; color: var(--fg-2); }
 .cl-route__town.is-here .cl-route__when { color: var(--mt-maroon); font-weight: var(--weight-semibold); }
-@media (hover: hover) { .cl-route__town:hover:not(:disabled) .cl-route__pin { transform: scale(1.12); } }
+@media (hover: hover) { .cl-route__town:hover:not(:disabled):not([data-fx]) .cl-route__pin { transform: scale(1.12); } }
 .cl-route__town.is-here:hover .cl-route__pin { background: var(--mt-maroon); }
-.cl-route__town:active:not(:disabled) .cl-route__pin { transform: scale(0.95); }
+.cl-route__town:active:not(:disabled):not([data-fx]) .cl-route__pin { transform: scale(0.95); }
 .cl-route__town:focus-visible { outline: none; box-shadow: var(--focus-ring); }
 .cl-route__town:disabled { opacity: 0.35; cursor: default; }
 @media (max-width: 480px) { .cl-route__when { display: none; } .cl-route__name { font-size: 12px; } }
@@ -344,3 +344,15 @@
   .cl-route__town.is-stamped .cl-route__pin > svg,
   .cl-route__meaning { animation: none; }
 }
+
+/* Town easter eggs: the pin grows with each tap (levels 1–4), then settles. */
+.cl-route__town[data-fx] .cl-route__pin { transition: transform 260ms cubic-bezier(0.34, 1.56, 0.64, 1); }
+.cl-route__town[data-fx="1"] .cl-route__pin { transform: scale(1.25); }
+.cl-route__town[data-fx="2"] .cl-route__pin { transform: scale(1.5); }
+.cl-route__town[data-fx="3"] .cl-route__pin { transform: scale(1.75); }
+.cl-route__town[data-fx="4"] .cl-route__pin { transform: scale(2); }
+.cl-route__town[data-fx="1"] .cl-route__pin, .cl-route__town[data-fx="2"] .cl-route__pin { background: var(--mt-rose); }
+.cl-route__town[data-fx="3"] .cl-route__pin, .cl-route__town[data-fx="4"] .cl-route__pin { background: var(--mt-marigold); color: var(--mt-maroon-dark); }
+.cl-route__town[data-fx] { z-index: 1; }
+.cl-route__town[data-fx].is-stamped .cl-route__pin { animation: none; }
+@media (prefers-reduced-motion: reduce) { .cl-route__town[data-fx] .cl-route__pin { transform: none; transition: none; } }
