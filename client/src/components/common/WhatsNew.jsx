@@ -52,7 +52,7 @@ const WhatsNew = ({ collapsed, ring = '' }) => {
         <div role="dialog" aria-label="What's new"
           className="absolute bottom-full left-0 z-50 mb-2 w-72 origin-bottom-left rounded-lg bg-white p-4 shadow-lg ring-2 ring-blush">
           <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-maroon">
-            v{latest.version}{latest.name ? ` · ${latest.name}` : ''} · {latest.date}
+            {latest.name ? `${latest.name} – ` : ''}v{latest.version} · {latest.date}
           </p>
           <p className="mt-1 font-display text-base font-extrabold tracking-[-0.02em] text-ink">{latest.title}</p>
           <ul className="mt-2 space-y-1.5 text-[13px] leading-snug text-ink/80">
