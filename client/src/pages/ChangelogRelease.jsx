@@ -4,6 +4,7 @@ import Seo from "../components/common/Seo";
 import { ogCard } from "../config/ogImages";
 import { SITE_URL, articleGraphJsonLd, clipTitle } from "../utils/seo";
 import './changelog.css';
+import ShareRelease from '../components/common/ShareRelease';
 import { SORTED_RELEASES, RENAMED_VERSIONS, findRelease, mascotFor, releaseIso, peopleFor, initialsOf } from '../data/changelog';
 
 // /changelog/:version — one release, plain and readable. Reached from a road
@@ -84,6 +85,8 @@ const ChangelogRelease = () => {
           <div className="mt-8 grid gap-8 lg:grid-cols-[220px_minmax(0,1fr)] lg:gap-12">
             {/* Side rail: jump to a category, the people, the next stops */}
             <aside className="cl-rail">
+              <p className="cl-rail__label">Share this stop</p>
+              <div className="mb-8 mt-3"><ShareRelease r={r} /></div>
               <nav aria-label="On this release">
                 <p className="cl-rail__label">On this stop</p>
                 <ul className="mt-2 space-y-1">

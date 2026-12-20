@@ -112,7 +112,7 @@ function PreviewStage({ spaceLabel, children }) {
 // The composer form + all its state. Rendered inside a Dialog (modal) by Composer.jsx,
 // or full-width with a live preview by the /community/new page (NewPost.jsx).
 // `variant`: 'modal' | 'page'. `dirtyRef` (modal): the wrapper reads it to confirm before closing.
-export default function ComposerForm({ variant = 'modal', onClose, onCreated, defaultKind, defaultSpaceKey, dirtyRef }) {
+export default function ComposerForm({ variant = 'modal', onClose, onCreated, defaultKind, defaultSpaceKey, defaultBody, dirtyRef }) {
   const { user } = useAuth();
   const v2 = useFeature('community_v2');
   const navigate = useNavigate();
@@ -123,7 +123,7 @@ export default function ComposerForm({ variant = 'modal', onClose, onCreated, de
   const [member, setMember] = useState(null);
   const [space, setSpace] = useState(defaultSpaceKey || '');
   const [title, setTitle] = useState('');
-  const [body, setBody] = useState('');
+  const [body, setBody] = useState(defaultBody || '');
   const [photos, setPhotos] = useState([]); // {id, preview, url?, width?, height?, busy}
   const [menu, setMenu] = useState(false);
   const [err, setErr] = useState('');

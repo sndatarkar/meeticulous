@@ -289,3 +289,15 @@
 @media (hover: hover) { .cl-next__card:hover .cl-next__mascot { transform: translateY(-3px); } }
 .cl-next__mascot { transition: transform var(--dur-base) var(--ease-out); }
 @media (prefers-reduced-motion: reduce) { .cl-next__mascot { transition: none; } }
+
+/* Share buttons (release page rail) */
+.cl-share {
+  display: grid; place-items: center; width: 44px; height: 44px;
+  border-radius: var(--radius-pill); border: 2px solid var(--mt-blush);
+  background: var(--mt-white); color: var(--mt-ink);
+  transition: border-color var(--dur-fast) var(--ease-out), transform var(--dur-fast) var(--ease-out);
+}
+@media (hover: hover) { .cl-share:hover { border-color: var(--mt-maroon); } }
+.cl-share:active { transform: scale(0.95); }
+.cl-share:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+@media (prefers-reduced-motion: reduce) { .cl-share { transition: none; } }
