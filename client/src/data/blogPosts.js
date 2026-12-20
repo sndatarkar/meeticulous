@@ -829,7 +829,7 @@ export const BLOG_POSTS = [
       "p": "<b>Payment at booking:</b> through your own Razorpay account (UPI comes from Razorpay’s checkout), Stripe, PayPal and others, one gateway at a time. Zoho takes no transaction fee."
     },
     {
-      "p": "<b>Strengths:</b> 0% commission, rupee billing, native WhatsApp notifications on Premium (up to three reminders), and per-user pricing that suits a clinic with a front desk. A 15-day Premium trial."
+      "p": "<b>Strengths:</b> no commission, rupee billing, native WhatsApp notifications on Premium (up to three reminders), and per-user pricing that suits a clinic with a front desk. A 15-day Premium trial."
     },
     {
       "p": "<b>Limits:</b> WhatsApp needs your own WhatsApp Business account, a verified Meta Business Manager and approved templates. You open and run your own Razorpay account, with its own KYC. Refunds are handled in the gateway. More in our [Zoho Bookings alternative comparison](/compare/zoho-bookings-alternative)."
@@ -850,7 +850,7 @@ export const BLOG_POSTS = [
       "p": "<b>Payment at booking:</b> through your own Razorpay or Cashfree account; the booking is confirmed when the payment succeeds. DaySchedule takes 0% and never holds the money."
     },
     {
-      "p": "<b>Strengths:</b> native WhatsApp reminders on paid plans, from DaySchedule’s number or your own (through the WhatsApp Cloud API, Wati or AiSensy); 0% commission."
+      "p": "<b>Strengths:</b> native WhatsApp reminders on paid plans, from DaySchedule’s number or your own (through the WhatsApp Cloud API, Wati or AiSensy); no commission."
     },
     {
       "p": "<b>Limits:</b> refunds are manual in your gateway dashboard; cancelling a booking does not refund it. Cancelling the subscription deletes your bookings and data."
@@ -931,7 +931,7 @@ export const BLOG_POSTS = [
       "p": "<b>Price in ₹:</b> free forever with unlimited appointments for up to 3 users. Starter is US$3 a user a month billed yearly (about ₹340), per [Picktime pricing](https://www.picktime.com/pricing). No trial, because the free plan is the trial."
     },
     {
-      "p": "<b>Payment at booking:</b> PayPal on the free plan; Stripe and Square from Starter. Picktime lists UPI under its Stripe connector, but Stripe does not offer UPI to India-based accounts. Its FAQ mentions a 0.5% commission on PayPal payments on Free and Starter, while other Picktime pages say 0%; we report the higher figure."
+      "p": "<b>Payment at booking:</b> PayPal on the free plan; Stripe and Square from Starter. Picktime lists UPI under its Stripe connector, but Stripe does not offer UPI to India-based accounts. Its FAQ says Picktime keeps 0.5% of PayPal payments on Free and Starter, while other Picktime pages say it keeps nothing; we report the higher figure."
     },
     {
       "p": "<b>Strengths:</b> unlimited appointments free, classes and resources, invoices on any plan."
@@ -1003,7 +1003,7 @@ export const BLOG_POSTS = [
             "Therapists and psychologists",
             "Meeticulous Pro",
             "Topmate",
-            "Paid by UPI before the session, 0% platform commission, payout after the session. Topmate if you want its marketplace and accept 10–20%."
+            "Paid by UPI before the session, no platform commission on Pro, payout after the session. Topmate if you want its marketplace and accept 10–20%."
           ],
           [
             "Coaches and consultants",
@@ -1021,7 +1021,7 @@ export const BLOG_POSTS = [
             "Tutors",
             "DaySchedule",
             "Meeticulous Pro",
-            "DaySchedule’s WhatsApp reminders and 0% commission suit regular sessions; Meeticulous if you would rather not run your own gateway."
+            "DaySchedule’s WhatsApp reminders and no commission suit regular sessions; Meeticulous if you would rather not run your own gateway."
           ],
           [
             "Yoga and fitness",
