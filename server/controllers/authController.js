@@ -483,10 +483,15 @@ const googleVendorAuth = (req, res) => {
   const att = require("../services/crm/attributionInput").cleanAttribution(req.query || {});
   // Browser timezone: fallback seed when Google Calendar can't supply one.
   const tz = validTz(req.query.tz);
+  // Signup v2: the page the host built before sign-in rides in the signed state,
+  // so it survives an in-app browser handing them to Chrome. Validated twice:
+  // here (decodeDraft) and again before it is stored.
+  const od = require("../utils/onboardingDraft").decodeDraft(req.query.draft);
   const state = jwt.sign(
-    { flow: "vendor_auth", intent, ...(invite ? { invite } : {}), ...(att ? { att } : {}), ...(tz ? { tz } : {}) },
+    { flow: "vendor_auth", intent, ...(invite ? { invite } : {}), ...(att ? { att } : {}), ...(tz ? { tz } : {}), ...(od ? { od } : {}) },
     OAUTH_STATE_SECRET,
-    { expiresIn: "15m" },
+    // 30 min with a draft: they may linger on Google's screen after building.
+    { expiresIn: od ? "30m" : "15m" },
   );
   // Never force the consent prompt on the public vendor flow — for signup OR login.
   // Google shows consent to a GENUINELY new user on their first grant anyway (it's
@@ -850,6 +855,16 @@ const googleCallback = async (req, res) => {
         await onNewHostCreated({ profile, email: googleEmail, method: "google", statePayload, req });
       }
 
+      // Signup v2: store the answers given before sign-in. Never overwrites a
+      // host whose page is already live (storeOnboardingDraft checks). Non-fatal.
+      if (statePayload?.od && profileId) {
+        try {
+          await require("./vendorOnboardingController").storeOnboardingDraft(profileId, statePayload.od);
+        } catch (e) {
+          console.error("storeOnboardingDraft (non-fatal):", e.message);
+        }
+      }
+
       // Re-attach Google tokens only when there's something to (re)store: a
       // brand-new host, a customer upgrading to host, an existing host who isn't
       // calendar-connected, or Google actually issued a fresh token this round.
@@ -902,7 +917,9 @@ const googleCallback = async (req, res) => {
       trackServer(profileId, "auth_completed", { method: "google", new: newFlag }, { req });
       return res.redirect(
         `${clientUrl}/auth/google/done#access_token=${encodeURIComponent(session.access_token)}` +
-        `&refresh_token=${encodeURIComponent(session.refresh_token)}&new=${newFlag}`,
+        `&refresh_token=${encodeURIComponent(session.refresh_token)}&new=${newFlag}` +
+        // Signup v2: tell the client a pre-sign-in page is waiting to be published.
+        (statePayload?.od ? "&draft=1" : ""),
       );
     }
 
