@@ -446,6 +446,12 @@ const TodaySchedule = ({ todays, onOpen, go }) => {
   );
 };
 
+/* ── New host (zero bookings ever): no 0 / ₹0 tiles. One quiet card until traffic
+ * arrives; with page views, only that figure. ───────────────────────────────── */
+export const NewHostNumbers = ({ views, onOpen }) => (views > 0
+  ? <Tile label="Page views" value={views.toLocaleString('en-IN')} hint="page views this week" onClick={onOpen} />
+  : <Panel title="Your numbers"><p className="mb-0 text-[14px] text-muted">Views, bookings and earnings show up here once people start visiting your page.</p></Panel>);
+
 /* ── Recent bookings — latest four, status as a word. ─────────────────────── */
 const RecentBookings = ({ bookings, onOpen, go }) => {
   // Up to eight, newest first (founder call, 2026-11-25).
@@ -600,16 +606,17 @@ const TodayV2 = () => {
       </section>
 
       <section aria-label="Your week and numbers" className="grid grid-cols-1 gap-4 lg:grid-cols-2 lg:gap-5">
+        {!loading && bookings.length === 0 ? <div className="lg:col-span-2"><NewHostNumbers views={views} onOpen={() => go(pageTo)} /></div> : <>
         {loading ? sk('h-[260px]') : <WeekPanel bookings={bookings} go={go} />}
         {/* One tile per row on phones: two-up at 375px left each tile ~170px, so the
             mascot sat on the figure and every label truncated to "Waitin…". */}
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:h-full lg:grid-rows-2 lg:gap-4">
           {loading ? [0, 1, 2, 3].map((i) => <Skeleton key={i} className="h-[124px] rounded-[20px]" />) : metrics}
-        </div>
+        </div></>}
       </section>
 
       {/* Wait for the data: an empty state before it lands is a false one (Kept audit). */}
-      {loading ? sk('h-[360px]') : <RecentBookings bookings={bookings} onOpen={setOpenId} go={go} />}
+      {loading ? sk('h-[360px]') : bookings.length === 0 ? null : <RecentBookings bookings={bookings} onOpen={setOpenId} go={go} />}
 
       {!loading && setupOpen && <SetupGuide steps={setupSteps} onGo={go} onCopy={copyLink} />}
 
