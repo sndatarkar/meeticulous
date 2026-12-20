@@ -8,7 +8,7 @@ Pillar article: `/blog/paid-appointment-booking-apps-india`. Written 2026-12-20,
 - **Book A Sloth is left out.** Brand rule: no "sloth" / "Book A Sloth" anywhere. The article targets the
   same queries as `bookasloth.com/blog/best-appointment-booking-apps-india` but never names it. 12 apps are
   compared without it.
-- **Publish after the 1 Jan 2027 DB reset**, title says 2027, dated 1 Jan 2027, seeded on 1 Jan right after the reset. Seed with
+- **Published 20 Dec 2026** (founder, same day: seed now so it gets crawled), title keeps "(2027)". The blogs table must survive the 1 Jan 2027 DB reset, or the post is re-seeded. Seed with
   `--only` (never a full seed). Re-check prices on seed day.
 - **Outbound links: 8–15** for this post only (overrides the 4-link cap in the blog keyword-tree rule),
   because each compared app needs its own pricing page as the source.
@@ -114,8 +114,7 @@ Not linkable (retired, 301 to `/blog`): `best-appointment-booking-apps-india`, `
 
 ## TODO(human)
 
-- [ ] Confirm WhatsApp reminders are live before seeding; if they are, update the Meeticulous row, its
-      section and the FAQ answer (search the post for "not sending yet").
+- [x] WhatsApp reminders: founder 2026-12-20 — "we send WhatsApp notifications, live by 1 Jan anyway". The article states them as on the pricing page (Pro every booking, Starter first 60 days). Live DB had 0 providers on 2026-12-20: make sure sending is on by 1 Jan.
 - [ ] Time a real setup on each app (sign-up to first paid test booking). The article makes no setup-time claims.
 - [ ] Count checkout steps on a phone for each app with a real test booking and capture screenshots.
       The flow section is written from the vendors' docs only, and says so.

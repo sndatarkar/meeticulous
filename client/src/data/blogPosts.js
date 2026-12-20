@@ -363,7 +363,7 @@ export const BLOG_POSTS = [
 {
   "slug": "paid-appointment-booking-apps-india",
   "title": "Paid Appointment Booking Apps in India: 11 Compared in ₹ (2027)",
-  "date": "Jan 1, 2027",
+  "date": "Dec 20, 2026",
   "icons": [
     "wallet",
     "scale",
@@ -395,7 +395,7 @@ export const BLOG_POSTS = [
     {
       "info": {
         "title": "How we compared",
-        "text": "Prices were checked on each vendor’s own pricing and help pages on 20 December 2026 and re-checked before publishing. Every ₹ figure includes 18% GST. Dollar and euro prices use the [ECB reference rates](https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html) of 18 December 2026 (US$1 = ₹92.31, €1 = ₹98.81), plus a 3.5% + GST card forex markup (what SBI Card and ICICI charge; some cards charge less). The gateway charge is [Razorpay’s standard 2% + GST](https://razorpay.com/pricing/); SuperProfile does not publish its rate, so we assume the same. Fees your client pays on top (such as Meeticulous’s or Topmate’s ₹10) and TDS/TCS are left out, because neither is a cost to you. Where a vendor does not publish a fact, the table says “Not stated”. Disclosure: Meeticulous is our product. We wrote its section to the same standard, limits included. Last updated: 1 January 2027."
+        "text": "Prices were checked on each vendor’s own pricing and help pages on 20 December 2026 and re-checked on publishing. Every ₹ figure includes 18% GST. Dollar and euro prices use the [ECB reference rates](https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html) of 18 December 2026 (US$1 = ₹92.31, €1 = ₹98.81), plus a 3.5% + GST card forex markup (what SBI Card and ICICI charge; some cards charge less). The gateway charge is [Razorpay’s standard 2% + GST](https://razorpay.com/pricing/); SuperProfile does not publish its rate, so we assume the same. Fees your client pays on top (such as Meeticulous’s or Topmate’s ₹10) and TDS/TCS are left out, because neither is a cost to you. Where a vendor does not publish a fact, the table says “Not stated”. Disclosure: Meeticulous is our product. We wrote its section to the same standard, limits included. Last updated: 20 December 2026."
       }
     },
     {
@@ -472,7 +472,7 @@ export const BLOG_POSTS = [
             "₹0 (Starter) or ₹199; ₹1,199 a year for Pro",
             "Yes, built in (Razorpay)",
             "9% on Starter, 0% on Pro (GST included)",
-            "On both plans, but not sending yet; email reminders are live",
+            "Yes: every booking on Pro, the first 60 days of bookings on Starter",
             "No; GST invoice for its own commission",
             "Yes"
           ],
@@ -766,10 +766,10 @@ export const BLOG_POSTS = [
       "p": "<b>How payment at booking works:</b> the client picks a slot and pays by UPI, card or netbanking on Razorpay’s checkout. The booking is confirmed only after the payment is verified. Your payout goes to your Razorpay linked account about 24 hours after the session. See [how UPI payments at booking work](/features/payments)."
     },
     {
-      "p": "<b>Strengths:</b> pay-at-booking by UPI without opening your own gateway account; 0% platform commission on Pro; email reminders 24 hours and 1 hour before; TDS and TCS worked out for you and shown on your dashboard."
+      "p": "<b>Strengths:</b> pay-at-booking by UPI without opening your own gateway account; 0% platform commission on Pro; WhatsApp and email reminders 24 hours and 1 hour before (WhatsApp on every booking on Pro, for your first 60 days of bookings on Starter); TDS and TCS worked out for you and shown on your dashboard."
     },
     {
-      "p": "<b>Limits:</b> WhatsApp reminders are listed on both plans but are not sending yet; only email reminders go out today. Payouts wait until your KYC is complete. Meeticulous issues a GST invoice for its own commission, not for your fee to your client. It is single-host (no multi-staff or round-robin), syncs with Google Calendar only (no Outlook or iCloud), has no mobile app, Zapier or public API, and is built for clients paying in India. It is also a young product with no marketplace audience of the size Topmate has. Full list: [what Meeticulous does not do yet](/help/docs/whats-not-supported-yet)."
+      "p": "<b>Limits:</b> payouts wait until your KYC is complete. Meeticulous issues a GST invoice for its own commission, not for your fee to your client. It is single-host (no multi-staff or round-robin), syncs with Google Calendar only (no Outlook or iCloud), has no mobile app, Zapier or public API, and is built for clients paying in India. It is also a young product with no marketplace audience of the size Topmate has. Full list: [what Meeticulous does not do yet](/help/docs/whats-not-supported-yet)."
     },
     {
       "p": "<b>Choose it if</b> your clients pay in rupees. Stay on Starter until your paid bookings pass about ₹1,111 a month (Pro yearly) or ₹2,212 a month (Pro monthly); above that, Pro costs less than the 9%."
@@ -988,7 +988,7 @@ export const BLOG_POSTS = [
       "h2": "Best paid booking app by profession"
     },
     {
-      "p": "Picks assume a solo professional with clients in India who should pay before the session. A clinic, a team or clients abroad change the answer, and the runner-up says how."
+      "p": "Picks assume a solo professional with clients in India who should pay before the session. A clinic, a team or clients abroad change the answer, and the runner-up says how. There is more for [therapists](/for/therapists) and [coaches](/for/coaches), plus guides on [getting coaching clients](/blog/how-to-get-coaching-clients) and [starting yoga classes online](/blog/how-to-start-online-yoga-classes)."
     },
     {
       "table": {
@@ -1000,16 +1000,16 @@ export const BLOG_POSTS = [
         ],
         "rows": [
           [
-            "[Therapists and psychologists](/for/therapists)",
+            "Therapists and psychologists",
             "Meeticulous Pro",
             "Topmate",
             "Paid by UPI before the session, 0% platform commission, payout after the session. Topmate if you want its marketplace and accept 10–20%."
           ],
           [
-            "[Coaches and consultants](/for/coaches)",
+            "Coaches and consultants",
             "Meeticulous Pro",
             "Calendly",
-            "Rupee clients pay at booking (and [how to get coaching clients](/blog/how-to-get-coaching-clients) in the first place). Calendly only if most clients pay in dollars by card."
+            "Rupee clients pay at booking. Calendly only if most clients pay in dollars by card."
           ],
           [
             "Doctors and clinics",
@@ -1027,7 +1027,7 @@ export const BLOG_POSTS = [
             "Yoga and fitness",
             "Meeticulous Pro",
             "Picktime",
-            "Paid sessions by UPI (see [how to start yoga classes online](/blog/how-to-start-online-yoga-classes)). Picktime if you mostly need a free class timetable and collect fees separately."
+            "Paid sessions by UPI. Picktime if you mostly need a free class timetable and collect fees separately."
           ],
           [
             "Fitness trainers",
@@ -1134,7 +1134,7 @@ export const BLOG_POSTS = [
         },
         {
           "q": "Do booking apps send WhatsApp appointment reminders?",
-          "a": "DaySchedule sends WhatsApp reminders on paid plans, Zoho Bookings on Premium with your own WhatsApp Business account, and SimplyBook.me through paid credits. Topmate sends a WhatsApp booking confirmation. Meeticulous lists WhatsApp reminders but they are not sending yet; email reminders go out 24 hours and 1 hour before."
+          "a": "DaySchedule sends WhatsApp reminders on paid plans, Zoho Bookings on Premium with your own WhatsApp Business account, and SimplyBook.me through paid credits. Topmate sends a WhatsApp booking confirmation. Meeticulous sends WhatsApp and email reminders 24 hours and 1 hour before: on every booking on Pro, and for your first 60 days of bookings on Starter."
         },
         {
           "q": "Do I need to issue a GST invoice for online consultations?",
