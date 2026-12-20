@@ -218,7 +218,7 @@ const PageStep = () => {
   // ── Photo (required): a page with a face gets booked. Google's photo counts;
   // only once status loaded, so a status blip never locks the host out.
   const [cropOpen, setCropOpen] = useState(false);
-  const needPhoto = !!(snap || me) && !shownPhoto;
+  // No photo never blocks: Ankur (the mascot) stands in until they add one.
   const onPhoto = async (url) => {
     setCropOpen(false);
     try {
@@ -232,7 +232,7 @@ const PageStep = () => {
 
   // ── Screen 1: claim the link now, so "claimed" is server truth ──────────
   const claimAndNext = async () => {
-    if (editing || saving || needPhoto) return;
+    if (editing || saving) return;
     setSaving(true);
     try {
       await claimOnboardingSlug(slug);
@@ -324,8 +324,8 @@ const PageStep = () => {
               </button>
               <div className="min-w-0 flex-1">
                 <p className="text-xs font-semibold uppercase tracking-wider text-muted">Your photo</p>
-                <p className={`mt-1 text-sm ${needPhoto ? 'text-warning-fg' : 'text-muted'}`}>
-                  {needPhoto ? 'Add a clear photo of you to continue.' : 'Looks great. Guests see this on your page.'}
+                <p className="mt-1 text-sm text-muted">
+                  {shownPhoto ? 'Looks great. Guests see this on your page.' : 'Ankur stands in until you add yours. Optional.'}
                 </p>
               </div>
               <button
@@ -512,13 +512,13 @@ const PageStep = () => {
       <div className="fixed inset-x-0 bottom-0 z-20 border-t border-black/5 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-5 py-3 sm:px-8">
           <span className="hidden text-sm text-muted sm:block">
-            {stage === 'link' ? (needPhoto ? 'Add your photo to continue.' : 'You can change your link later.') : picked ? 'Looking good.' : 'Pick what you do to continue.'}
+            {stage === 'link' ? 'You can change your link later.' : picked ? 'Looking good.' : 'Pick what you do to continue.'}
           </span>
           {stage === 'link' ? (
           <button
             type="button"
             onClick={claimAndNext}
-            disabled={editing || saving || needPhoto}
+            disabled={editing || saving}
             className="inline-flex min-h-[52px] w-full items-center justify-center gap-2 rounded-full bg-primary-cta px-7 py-3 text-[15px] font-semibold text-white disabled:cursor-not-allowed disabled:opacity-40 sm:ml-auto sm:w-auto"
           >
             {saving ? <><Loader2 className="h-4 w-4 animate-spin" /> Claiming…</> : <>Claim my link <ArrowRight className="h-4 w-4" /></>}
