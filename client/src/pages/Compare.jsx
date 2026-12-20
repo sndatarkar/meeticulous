@@ -46,6 +46,7 @@ const ROWS = [
 
 // Guides people read while comparing, answered in ₹.
 const GUIDES = [
+  { title: 'Paid appointment booking apps in India, compared in ₹', href: '/blog/paid-appointment-booking-apps-india' },
   { title: 'How to get set up on Meeticulous', href: '/blog/get-started-with-meeticulous' },
   { title: 'How to get clients: 7 channels ranked', href: '/blog/how-to-get-clients' },
   { title: 'Platforms for selling digital products in India', href: '/blog/best-platform-to-sell-digital-products-india' },
