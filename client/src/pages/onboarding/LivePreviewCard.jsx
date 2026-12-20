@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Video, MapPin, Repeat } from 'lucide-react';
 import { HostCover } from '../../components/common/HostAvatar';
+import { DEFAULT_AVATAR_IMAGE } from '../../utils/themeUtils';
 
 // Live preview of the host's future public page. Deliberately mirrors the real
 // HostProfile left card (client/src/pages/HostProfile.jsx): a 3:1 cover, a
@@ -30,8 +31,8 @@ const Avatar = ({ photoUrl, initial, className }) => {
   useEffect(() => setFailed(false), [photoUrl]);
   return (
     <div className={`flex items-center justify-center overflow-hidden bg-primary-light font-heading font-extrabold text-primary ${className}`}>
-      {photoUrl && !failed
-        ? <img src={photoUrl} alt="" referrerPolicy="no-referrer" onError={() => setFailed(true)} className="h-full w-full object-cover" />
+      {!failed
+        ? <img src={photoUrl || DEFAULT_AVATAR_IMAGE} alt="" referrerPolicy="no-referrer" onError={() => setFailed(true)} className="h-full w-full object-cover" />
         : initial}
     </div>
   );

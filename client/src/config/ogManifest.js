@@ -676,6 +676,15 @@ export const OG_CARDS = {
   },
 
   // ── Category 6: Brand Story, Proof, Releases & Moments ────────────────────
+  // Share card for one blog post (set as its ogImage); no route meta, the post page owns its head.
+  'blog-paid-appointment-booking-apps-india': {
+    archetype: 'monograph',
+    tone: 'cream',
+    kicker: 'Compared in ₹ · 2027',
+    line1: 'Paid booking apps',
+    line2: 'for Indian pros.',
+    illo: 'brand/ds/04-illustrations/mt-illo-payment-light.svg',
+  },
   'blog-index': {
     archetype: 'monograph',
     tone: 'cream',

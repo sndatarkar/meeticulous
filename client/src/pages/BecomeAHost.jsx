@@ -12,6 +12,7 @@ import PageByline from '../components/common/PageByline';
 import { PREMIUM_PLAN, STARTER_COMMISSION_PCT, PRO_COMMISSION_PCT, PRO_GOODS_COMMISSION_PCT, PLATFORM_FEE_INR, PLATFORM_FEE_FLOOR_INR } from '../data/plans';
 import { peekHeroSlug } from '../utils/heroSlug';
 import { savePlanIntent } from '../utils/planIntent';
+import useFeatureFlags from '../hooks/useFeatureFlags';
 
 const GoogleIcon = () => (
   <svg className="w-5 h-5" viewBox="0 0 24 24">
@@ -38,6 +39,9 @@ const Logo = ({ className = '' }) => (
   />
 );
 
+const googleCta =
+  'btn mt-5 flex w-full items-center justify-center gap-3 rounded-[16px] bg-ink py-3 text-sm font-semibold text-white shadow-[0_4px_14px_rgba(16,24,40,0.16)] transition-opacity hover:opacity-90';
+
 // /become-a-host — host signup. Google: one consent screen grants identity
 // + calendar access, the account is created automatically in the callback.
 // LinkedIn (Supabase linkedin_oidc) is offered too while host_linkedin_login is ON.
@@ -45,6 +49,8 @@ const BecomeAHost = () => {
   const { startVendorGoogleAuth, user } = useAuth();
   const [loading, setLoading] = useState(false);
   const linkedinOn = useLinkedinEnabled();
+  const { flags, ready: flagsReady } = useFeatureFlags();
+  const v2 = flags.onboarding_v2 === true;
   const location = useLocation();
   const navigate = useNavigate();
 
@@ -107,14 +113,26 @@ const BecomeAHost = () => {
             </p>
           )}
 
+          {flagsReady === false ? (
+            // Holds the button's space until flags load, so the wrong button never flashes.
+            <span aria-hidden="true" className={`${googleCta} invisible`}>Continue with Google</span>
+          ) : v2 ? (
+            <Link
+              to="/start"
+              className={googleCta}
+            >
+              Get started — it's free
+            </Link>
+          ) : (
           <button
-            onClick={handleGoogle}
-            disabled={loading}
-            className="btn mt-5 flex w-full items-center justify-center gap-3 rounded-[16px] bg-ink py-3 text-sm font-semibold text-white shadow-[0_4px_14px_rgba(16,24,40,0.16)] transition-opacity hover:opacity-90 disabled:opacity-50"
-          >
-            {loading ? <Spinner /> : <GoogleIcon />}
-            {loading ? 'Opening Google…' : 'Continue with Google'}
-          </button>
+              onClick={handleGoogle}
+              disabled={loading}
+              className={`${googleCta} disabled:opacity-50`}
+            >
+              {loading ? <Spinner /> : <GoogleIcon />}
+              {loading ? 'Opening Google…' : 'Continue with Google'}
+            </button>
+          )}
 
           {/* Secondary provider. LinkedIn is live behind host_linkedin_login (inert
               "Soon" button while OFF). Email sign-up hidden for now. */}

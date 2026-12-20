@@ -5,7 +5,7 @@ import Seo from '../../components/common/Seo';
 import { ogCard } from '../../config/ogImages';
 import ErrorPage from '../ErrorPage';
 import { useInfiniteScroll } from '../../components/dashboard/ui/useInfiniteScroll';
-import { getFeed } from '../../services/communityApi';
+import { getFeed, getTagThreads, getTags } from '../../services/communityApi';
 import { analytics, EVENTS } from '../../services/analytics';
 import { useAuth } from '../../context/AuthContext';
 import { useFeature } from '../../context/FeatureContext';
@@ -16,7 +16,7 @@ import { Avatar } from '../../components/community/AuthorChip';
 import useRequireLogin from '../../components/community/useRequireLogin';
 import useHiddenPosts from '../../components/community/useHiddenPosts';
 import ReportDialog from '../../components/community/ReportDialog';
-import MeetDropdown from '../../components/ui/MeetDropdown';
+import FeedRail, { AUDIENCES, byAudience, useRailPrefs } from '../../components/community/FeedRail';
 import CommunityLayout, { EmptyState, ListStatus, SITE_DESC, useCursorList } from './CommunityLayout';
 import FeedFinale from '../../components/community/FeedFinale';
 
@@ -31,19 +31,29 @@ export default function CommunityFeed() {
   const navigate = useNavigate();
   const requireLogin = useRequireLogin();
   const [params, setParams] = useSearchParams();
-  const tab = params.get('tab') === 'updates' ? 'updates' : 'everyone';
-  const list = useCursorList((cursor) => getFeed({ tab, cursor }), tab);
-  const sentinel = useInfiniteScroll(list.loadMore, { hasMore: list.hasMore, loading: list.loading });
   const { hide, isHidden } = useHiddenPosts();
+  // v2: tabs are "For you" + topics pinned in this browser (?topic=<tag>). Updates left
+  // the feed tabs (founder, 2026-12-19); the old layout keeps its Everyone/Updates pair.
+  const [rail, saveRail] = useRailPrefs();
+  const [tags, setTags] = useState([]);
+  useEffect(() => { if (v2) getTags().then((r) => setTags(r.tags || [])).catch(() => {}); }, [v2]);
+  const topic = v2 && params.get('topic') && rail.pins.includes(params.get('topic')) ? params.get('topic') : null;
+  const tab = !v2 && params.get('tab') === 'updates' ? 'updates' : 'everyone';
+  const listKey = topic ? `topic:${topic}` : tab;
+  const list = useCursorList((cursor) => (topic ? getTagThreads({ tag: topic, cursor }) : getFeed({ tab, cursor })), listKey);
+  // ponytail: audience filters the loaded pages client-side, so a page can come back
+  // short; move it into the feed query if Hosts/Guests pages start feeling thin.
+  const shown = list.items.filter((it) => !isHidden(it.id) && (!v2 || byAudience(rail.audience)(it)));
+  const sentinel = useInfiniteScroll(list.loadMore, { hasMore: list.hasMore, loading: list.loading });
   const [reportTarget, setReportTarget] = useState(null);
 
   const tracked = useRef(null);
   useEffect(() => {
-    if (list.status === 200 && tracked.current !== tab) {
-      tracked.current = tab;
-      analytics.track(EVENTS.COMMUNITY_VIEWED, { tab });
+    if (list.status === 200 && tracked.current !== listKey) {
+      tracked.current = listKey;
+      analytics.track(EVENTS.COMMUNITY_VIEWED, { tab: listKey });
     }
-  }, [list.status, tab]);
+  }, [list.status, listKey]);
 
   const compose = (kind = 'post') => {
     if (requireLogin()) navigate(`/community/new${kind && kind !== 'post' ? `?kind=${kind}` : ''}`);
@@ -74,20 +84,22 @@ export default function CommunityFeed() {
         ]}
       />
 
-      {/* v2: single clean headline + feed filter dropdown (middle cards & composer stay untouched). */}
+      {/* v2: one rail on every screen size — For you + pinned topics, the "+" picker,
+          then the one-line description with the audience it is filtered to. */}
       {v2 ? (
-        <div className="flex items-center justify-between gap-3 py-1">
-          <h1 className="m-0 font-display text-[15.5px] font-bold leading-snug tracking-tight text-ink">
-            Hosts and guests talking about sessions, pricing and the craft.
-          </h1>
-          <div className="relative hidden shrink-0 lg:block">
-            <MeetDropdown
-              size="sm"
-              ariaLabel="Filter the feed"
-              value={tab}
-              onChange={(v) => setParams(v === 'everyone' ? {} : { tab: v })}
-              options={TABS.map((t) => ({ value: t.key, label: `${t.label}${t.soon ? ' · soon' : ''}`, disabled: t.soon }))}
-            />
+        <div className="mt-card mt-card--feed gap-0 p-0">
+          <FeedRail
+            tags={tags}
+            prefs={rail}
+            save={saveRail}
+            active={topic || 'for-you'}
+            onSelect={(t) => setParams(t === 'for-you' ? {} : { topic: t })}
+          />
+          <div className="flex items-center justify-between gap-3 bg-cream px-4 py-2">
+            <h1 className="m-0 min-w-0 truncate font-sans text-[13px] font-medium !text-muted">
+              Hosts and guests talking about sessions, pricing and the craft.
+            </h1>
+            <span className="shrink-0 text-[13px] font-semibold text-maroon">{AUDIENCES.find((a) => a.key === rail.audience).label}</span>
           </div>
         </div>
       ) : (
@@ -121,21 +133,21 @@ export default function CommunityFeed() {
 
       {/* Desktop post box. Takes the feed card's density so it sits flush with the posts
           below it instead of in a roomier card of its own. */}
-      <div className={`${v2 ? 'hidden lg:flex ' : ''}mt-card mt-card--feed`}>
+      <div className="mt-card mt-card--feed">
         <div className="flex items-center gap-3">
           {user && <Avatar author={{ display_name: user.name || user.first_name, avatar_url: user.profile_image, role: user.is_host ? 'host' : 'guest' }} />}
           <button type="button" onClick={() => compose('post')} className="mt-input min-w-0 flex-1 cursor-text rounded-full text-left text-sm text-muted">
             Share something with the community
           </button>
         </div>
-        <div className="flex flex-wrap justify-end gap-1">
+        <div className={`flex flex-wrap gap-1 ${v2 ? "justify-start" : "justify-end"}`}>
           <button type="button" onClick={() => compose('photo')} className="mt-btn mt-btn--ghost mt-btn--s gap-2"><Image size={16} aria-hidden="true" />Photo</button>
           <button type="button" onClick={() => compose('question')} className="mt-btn mt-btn--ghost mt-btn--s gap-2"><CircleHelp size={16} aria-hidden="true" />Ask a question</button>
           <button type="button" onClick={() => compose('thread')} className="mt-btn mt-btn--ghost mt-btn--s gap-2"><MessagesSquare size={16} aria-hidden="true" />Start a thread</button>
         </div>
       </div>
 
-      {list.items.filter((it) => !isHidden(it.id)).map((it) => (
+      {shown.map((it) => (
         <ItemCard
           key={it.id}
           item={it}
@@ -147,7 +159,7 @@ export default function CommunityFeed() {
       ))}
       {reportTarget && <ReportDialog target={reportTarget} onClose={() => setReportTarget(null)} />}
       <ListStatus list={list} />
-      {list.status === 200 && !list.items.length && (
+      {list.status === 200 && !shown.length && !list.hasMore && (
         // The page header already carries this layout's one serif phrase.
         <EmptyState
           illo="mt-illo-group-light.svg"

@@ -44,6 +44,10 @@ export const getContrastColor = (hex) => {
 // aspect. Served from client/public/brand/.
 export const DEFAULT_COVER_IMAGE = '/brand/default-cover.webp';
 
+// Default profile photo until the host uploads one: Ankur, the onboarding
+// mascot (official file, BRAND_RULES mascots). Served from client/public/about/.
+export const DEFAULT_AVATAR_IMAGE = '/about/mascot-ankur.png';
+
 // ─── Plan-gated color palettes ───────────────────────────────────────────────
 
 // Starter (free) tier: 4 colours — the brand pair plus a deep maroon and slate.
