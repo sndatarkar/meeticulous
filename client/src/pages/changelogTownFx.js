@@ -79,11 +79,20 @@ const ARROW = (len) => `<svg width="${len}" height="6" viewBox="0 0 ${len} 6" st
   <path d="M${len - 6} 0.5 L${len} 3 L${len - 6} 5.5 Z" fill="var(--mt-maroon)"/>
   <path d="M0 3 L-3 0.5 M0 3 L-3 5.5 M3 3 L0 0.5 M3 3 L0 5.5" stroke="var(--mt-rose)" stroke-width="1" stroke-linecap="round"/>
 </svg>`;
-const ARROW_STAY = 12500; // ms an arrow stays stuck where it landed
+const ARROW_STAY = 3900; // ms stuck where it landed: fly 0.5s + stay + fade 0.6s = 5s
+const liveArrows = new Set();
 const ARROW_COUNTS = [6, 8, 16, 32];
 const arrows = (x, y, level) => {
   const n = ARROW_COUNTS[level - 1];
   const len = 18 + level * 2;
+  // a new volley clears the last one first
+  liveArrows.forEach((el) => {
+    el.getAnimations().forEach((an) => { an.commitStyles?.(); an.cancel(); });
+    el.style.opacity = '0';
+    el.style.transition = 'opacity 150ms ease-out';
+    setTimeout(() => el.remove(), 160);
+  });
+  liveArrows.clear();
   const w = window.innerWidth;
   const h = window.innerHeight;
   for (let i = 0; i < n; i += 1) {
@@ -93,6 +102,7 @@ const arrows = (x, y, level) => {
     const a = spawn(ARROW(len), x, y, `margin:-3px 0 0 -${len}px;transform-origin:${len}px 3px`);
     const delay = i * (220 / n) * level;
     // fly ~0.5s, wobble as it sticks, stay ~12s, fade
+    liveArrows.add(a);
     const total = 500 + ARROW_STAY + 600;
     const at = (ms) => ms / total;
     const to = `translate(${tx - x}px,${ty - y}px)`;
