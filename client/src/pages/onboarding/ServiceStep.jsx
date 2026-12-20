@@ -27,6 +27,8 @@ import MeetDropdown from '../../components/ui/MeetDropdown';
 // dashboard. Kept tiny on purpose: this screen exists to get ONE bookable
 // service live, not to be the full ServiceForm.
 const DURATIONS = [15, 30, 45, 60];
+// Tap-to-set starting prices ('' = free). The field below still takes any amount.
+const PRICES = ['', '499', '999', '1999'];
 
 const MODES = [
   { id: 'online_only',  label: 'Online',    Icon: Video },
@@ -346,9 +348,16 @@ const ServiceStep = () => {
               ) : (
                 <div>
                   <label htmlFor="svc-price" className="text-xs font-semibold uppercase tracking-wider text-muted">Price</label>
+                  <div className="mt-2.5 flex flex-wrap gap-2">
+                    {PRICES.map((p) => (
+                      <button key={p || 'free'} type="button" onClick={() => { setPrice(p); bump(); }} className={pillCls((price || '') === p)}>
+                        {p ? `₹${Number(p).toLocaleString('en-IN')}` : 'Free'}
+                      </button>
+                    ))}
+                  </div>
                   <div className="relative mt-2.5">
                     <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted">₹</span>
-                    <input id="svc-price" type="number" min={0} value={price} onChange={(e) => setPrice(e.target.value)} placeholder="1999" className={`${fieldCls} pl-7`} />
+                    <input id="svc-price" type="number" min={0} value={price} onChange={(e) => setPrice(e.target.value)} placeholder="Or type any amount" className={`${fieldCls} pl-7`} />
                   </div>
                 </div>
               )}
