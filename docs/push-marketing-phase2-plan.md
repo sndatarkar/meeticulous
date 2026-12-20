@@ -1,6 +1,8 @@
 # Marketing Push (Phase 2): Plan
 
-Status: **planned, not built.** Founder decisions locked 2026-12-09.
+Status (2026-12-20): **slices 1–4 built** (#599, #603, #612 live; #813 conversions; v3.244 + v3.245 applied),
+`marketing_push` ON since 2026-12-10. No campaign sent yet; rollout (§12) not started.
+Slice 4 = first Pro payment within 7 days of a tap (founder 2026-12-20). Decisions locked 2026-12-09.
 Builds on Phase 1, which is live: Web Push, `push_subscriptions` (v3.236), the
 `web_push` flag, image + 2 buttons (#545), and the alerts prompt (this PR).
 
@@ -169,7 +171,8 @@ bandwidth. The worker still sends in batches of 100 per tick.
 3. **Admin UI (BUILT — `AdminPushComposer.jsx`):** test send stamps a content fingerprint in `email_campaigns.design_json.push_tested` and `campaignService.launch` refuses `test_required` until it matches (any edit re-locks); `POST /api/admin/campaigns/:id/test-push` (campaigns.push) instead of a separate image route (uploads reuse `/admin/upload/image?folder=push`); audience = saved segments only (quick filters + scheduling later); stats = detail view chips (swiped, turned off, held by cap/consent, platforms, CTR per sent).
    Originally: the composer, image upload, previews, mandatory test send, reach line and stats.
    *Done when* the founder can compose → test → schedule → launch → read CTR in the browser.
-4. **Conversions:** the 7-day click→booking/upgrade/purchase join on the stats page.
+4. **Conversions (BUILT — `services/push/pushConversions.js`, #813):** first paid Pro payment within 7 days
+   after a tap; renewals and non-tappers don't count. Bookings/purchases dropped (founder 2026-12-20).
 
 Tests: server unit tests per slice (cap/quiet-hour/consent are pure functions with fake clocks), plus
 the existing `serviceWorker.test.js` harness extended for the click beacon.
