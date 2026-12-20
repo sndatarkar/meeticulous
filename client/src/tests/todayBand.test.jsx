@@ -23,14 +23,23 @@ describe('TodayBand', () => {
     expect(screen.getByText(/₹1,499 · Paid/)).toBeTruthy();
   });
 
-  it('shows the Pro ad with the GST-inclusive price when nothing is booked on a free plan', () => {
-    render(<TodayBand {...base} bookings={[]} />);
+  it('shows the Pro ad with the GST-inclusive price once a free host has a booking but nothing upcoming', () => {
+    render(<TodayBand {...base} bookings={[bk(-120)]} />);
     expect(screen.getByRole('button', { name: /upgrade to pro/i })).toBeTruthy();
     expect(screen.getByText(/₹1,179\/month · incl\. GST/)).toBeTruthy(); // 999 × 1.18
   });
 
-  it('shows the share card when nothing is booked on Pro', () => {
-    render(<TodayBand {...base} isFree={false} bookings={[]} />);
+  it('shows the share band, not the Pro ad, for a new free host with zero bookings', () => {
+    render(<TodayBand {...base} bookings={[]} />);
+    expect(screen.getByText('Your page is live')).toBeTruthy();
+    expect(screen.getByText('Send your booking link to five people.')).toBeTruthy();
+    expect(screen.getByRole('button', { name: /copy booking link/i })).toBeTruthy();
+    expect(screen.getByText(/share on whatsapp/i)).toBeTruthy();
+    expect(screen.queryByText(/upgrade to pro/i)).toBeNull();
+  });
+
+  it('shows the share card when only past bookings exist on Pro', () => {
+    render(<TodayBand {...base} isFree={false} bookings={[bk(-120)]} />);
     expect(screen.getByRole('button', { name: /copy booking link/i })).toBeTruthy();
     expect(screen.getByText(/465 people have seen your page/)).toBeTruthy();
     expect(screen.queryByText(/upgrade to pro/i)).toBeNull();
