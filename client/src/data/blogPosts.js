@@ -363,7 +363,7 @@ export const BLOG_POSTS = [
 {
   "slug": "paid-appointment-booking-apps-india",
   "title": "Paid Appointment Booking Apps in India: 11 Compared in ₹ (2027)",
-  "date": "Jan 5, 2027",
+  "date": "Jan 1, 2027",
   "icons": [
     "wallet",
     "scale",
@@ -395,7 +395,7 @@ export const BLOG_POSTS = [
     {
       "info": {
         "title": "How we compared",
-        "text": "Prices were checked on each vendor’s own pricing and help pages on 20 December 2026 and re-checked before publishing. Every ₹ figure includes 18% GST. Dollar and euro prices use the [ECB reference rates](https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html) of 18 December 2026 (US$1 = ₹92.31, €1 = ₹98.81), plus a 3.5% + GST card forex markup (what SBI Card and ICICI charge; some cards charge less). The gateway charge is [Razorpay’s standard 2% + GST](https://razorpay.com/pricing/); SuperProfile does not publish its rate, so we assume the same. Fees your client pays on top (such as Meeticulous’s or Topmate’s ₹10) and TDS/TCS are left out, because neither is a cost to you. Where a vendor does not publish a fact, the table says “Not stated”. Disclosure: Meeticulous is our product. We wrote its section to the same standard, limits included. Last updated: 5 January 2027."
+        "text": "Prices were checked on each vendor’s own pricing and help pages on 20 December 2026 and re-checked before publishing. Every ₹ figure includes 18% GST. Dollar and euro prices use the [ECB reference rates](https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html) of 18 December 2026 (US$1 = ₹92.31, €1 = ₹98.81), plus a 3.5% + GST card forex markup (what SBI Card and ICICI charge; some cards charge less). The gateway charge is [Razorpay’s standard 2% + GST](https://razorpay.com/pricing/); SuperProfile does not publish its rate, so we assume the same. Fees your client pays on top (such as Meeticulous’s or Topmate’s ₹10) and TDS/TCS are left out, because neither is a cost to you. Where a vendor does not publish a fact, the table says “Not stated”. Disclosure: Meeticulous is our product. We wrote its section to the same standard, limits included. Last updated: 1 January 2027."
       }
     },
     {

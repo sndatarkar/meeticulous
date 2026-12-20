@@ -47,7 +47,7 @@ const slugOf = (t) => String(t).toLowerCase().replace(/[^a-z0-9]+/g, '-').replac
 const post = {
   slug: 'paid-appointment-booking-apps-india',
   title: 'Paid Appointment Booking Apps in India: 11 Compared in ₹ (2027)',
-  date: 'Jan 5, 2027',
+  date: 'Jan 1, 2027',
   icons: ['wallet', 'scale', 'calendar'],
   author: 'Shubham N Datarkar',
   readMins: 18,
@@ -66,7 +66,7 @@ const post = {
     { p: '<b>What “paid appointment” means here:</b> an appointment your client pays for when they book. You do not have to pay to use these apps. Several, including Meeticulous, are free to start and charge only when a client pays you.' },
     { p: '<b>Short answer:</b> if you are an independent professional in India and your clients pay in rupees, choose an appointment scheduling app that takes advance payment: the client pays by UPI inside the booking. Of the eleven apps below, five do that: Meeticulous, Topmate and SuperProfile with UPI built in, and Zoho Bookings and DaySchedule through your own Razorpay account. That is paid appointment booking for Indians: rupee prices, UPI at booking, and a client who has paid before you block the hour.' },
     { p: 'The deciding factor is how your clients pay. Rupees by UPI points to the Indian tools. Dollars by card, from clients abroad, points to Calendly or Cal.com. After that, the cheapest choice depends on how many paid bookings you take each month, because commission grows with your bookings and a subscription does not.' },
-    { info: { title: 'How we compared', text: 'Prices were checked on each vendor’s own pricing and help pages on 20 December 2026 and re-checked before publishing. Every ₹ figure includes 18% GST. Dollar and euro prices use the [ECB reference rates](' + L.ecb + ') of 18 December 2026 (US$1 = ₹92.31, €1 = ₹98.81), plus a 3.5% + GST card forex markup (what SBI Card and ICICI charge; some cards charge less). The gateway charge is [Razorpay’s standard 2% + GST](' + L.razorpay + '); SuperProfile does not publish its rate, so we assume the same. Fees your client pays on top (such as Meeticulous’s or Topmate’s ₹10) and TDS/TCS are left out, because neither is a cost to you. Where a vendor does not publish a fact, the table says “Not stated”. Disclosure: Meeticulous is our product. We wrote its section to the same standard, limits included. Last updated: 5 January 2027.' } },
+    { info: { title: 'How we compared', text: 'Prices were checked on each vendor’s own pricing and help pages on 20 December 2026 and re-checked before publishing. Every ₹ figure includes 18% GST. Dollar and euro prices use the [ECB reference rates](' + L.ecb + ') of 18 December 2026 (US$1 = ₹92.31, €1 = ₹98.81), plus a 3.5% + GST card forex markup (what SBI Card and ICICI charge; some cards charge less). The gateway charge is [Razorpay’s standard 2% + GST](' + L.razorpay + '); SuperProfile does not publish its rate, so we assume the same. Fees your client pays on top (such as Meeticulous’s or Topmate’s ₹10) and TDS/TCS are left out, because neither is a cost to you. Where a vendor does not publish a fact, the table says “Not stated”. Disclosure: Meeticulous is our product. We wrote its section to the same standard, limits included. Last updated: 1 January 2027.' } },
     { itemList: { name: 'The 11 apps compared', items: [] } },
 
     { h2: 'Paid appointment booking apps in India compared' },
