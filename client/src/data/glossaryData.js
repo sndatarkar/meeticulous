@@ -150,7 +150,7 @@ export const GLOSSARY = [
     details: [
       'An appointment reminder is a short, automatic message that tells the client what, when and where: the service, date and time, and the address or video link. Its job is to catch bookings people made days ago and forgot. It also prompts a client who can no longer make it to reschedule early, while you can still fill the slot.',
       'Timing matters. A reminder a day before gives time to rearrange the day or move the booking. A reminder an hour before catches people who remembered the date but lost track of the time. In India a WhatsApp reminder is more likely to be seen quickly than an email, because WhatsApp is where clients already talk to their doctor, tutor or salon.',
-      'Meeticulous sends reminders automatically to both you and the client. The Starter plan sends a 24-hour reminder. Pro adds a second reminder 1 hour before. Reminders go out on email and WhatsApp; on the free plan, WhatsApp reminders run for the first 60 days after signup and then continue on email.',
+      'Meeticulous sends reminders automatically to both you and the client. The Starter plan sends a 24-hour reminder. Pro adds a second reminder 1 hour before. Reminders go out on email and WhatsApp; on the free plan, WhatsApp reminders run for the first 14 days after your first booking and then continue on email.',
     ],
     example: 'At 5 pm on Wednesday, a Lucknow tutor\'s student gets a WhatsApp reminder for Thursday\'s 5 pm physics class with the Google Meet link, and the tutor gets one too.',
     related: ['no-show', 'whatsapp-reminder'],
@@ -163,7 +163,7 @@ export const GLOSSARY = [
     details: [
       'A WhatsApp reminder is an appointment reminder sent on WhatsApp, usually alongside an email. Most Indian clients already talk to their tutor, clinic or salon on WhatsApp, so a reminder there is more likely to be read in time than one sitting in an inbox.',
       'Automated reminders from a business go through the WhatsApp Business Platform using pre-approved message templates. That is why they arrive from a business sender and follow the same format each time. Clients should be able to reply STOP to opt out, and a well-run system honours it.',
-      'Keep the message short: name, service, date, time, and the location or video link. Two reminders per booking is plenty. On Meeticulous reminders go to both you and the client. On the free Starter plan, WhatsApp reminders run for the first 60 days after signup, and the 24-hour reminder continues by email after that. Pro sends WhatsApp and email reminders 24 hours and 1 hour before every booking. STOP opt-outs are honoured.',
+      'Keep the message short: name, service, date, time, and the location or video link. Two reminders per booking is plenty. On Meeticulous reminders go to both you and the client. On the free Starter plan, WhatsApp reminders run for the first 14 days after your first booking, and the 24-hour reminder continues by email after that. Pro sends WhatsApp and email reminders 24 hours and 1 hour before every booking. STOP opt-outs are honoured.',
     ],
     example: 'A Bhopal patient gets a WhatsApp message the evening before: "Reminder: skin consultation tomorrow at 11:00 am at the clinic", and replies to the clinic only because she needs to move it.',
     related: ['reminder', 'no-show'],
