@@ -193,7 +193,7 @@
 .cl-route__name { font: var(--weight-black) 15px/1.1 var(--font-display); letter-spacing: -0.02em; color: var(--mt-ink); }
 .cl-route__when { font-size: 11px; line-height: 1.2; color: var(--fg-2); }
 .cl-route__town.is-here .cl-route__when { color: var(--mt-maroon); font-weight: var(--weight-semibold); }
-@media (hover: hover) { .cl-route__town:hover:not(:disabled) .cl-route__pin { transform: scale(1.12); background: var(--mt-blush); } }
+@media (hover: hover) { .cl-route__town:hover:not(:disabled) .cl-route__pin { transform: scale(1.12); } }
 .cl-route__town.is-here:hover .cl-route__pin { background: var(--mt-maroon); }
 .cl-route__town:active:not(:disabled) .cl-route__pin { transform: scale(0.95); }
 .cl-route__town:focus-visible { outline: none; box-shadow: var(--focus-ring); }
@@ -301,3 +301,46 @@
 .cl-share:active { transform: scale(0.95); }
 .cl-share:focus-visible { outline: none; box-shadow: var(--focus-ring); }
 @media (prefers-reduced-motion: reduce) { .cl-share { transition: none; } }
+
+/* ── Route pins: done = tick, current = pulse, tap = stamp + meaning ──── */
+.cl-route__town.is-done .cl-route__pin { background: var(--mt-maroon); color: var(--mt-white); }
+.cl-route__town.is-here .cl-route__pin { position: relative; }
+.cl-route__town.is-here .cl-route__pin::after {
+  content: ""; position: absolute; inset: -3px; border-radius: inherit;
+  box-shadow: 0 0 0 0 var(--mt-pink);
+  animation: cl-pulse 1.8s var(--ease-out) infinite;
+}
+@keyframes cl-pulse {
+  0%   { box-shadow: 0 0 0 0 var(--mt-pink); opacity: 1; }
+  100% { box-shadow: 0 0 0 16px var(--mt-pink); opacity: 0; }
+}
+/* the tick "stamps" down when tapped */
+.cl-route__town.is-stamped .cl-route__pin { animation: cl-stamp 420ms cubic-bezier(0.23, 1, 0.32, 1); }
+@keyframes cl-stamp {
+  0%   { transform: scale(1); }
+  35%  { transform: scale(1.35); }
+  70%  { transform: scale(0.92); }
+  100% { transform: scale(1); }
+}
+.cl-route__town.is-stamped .cl-route__pin > svg { animation: cl-tick 320ms cubic-bezier(0.23, 1, 0.32, 1); }
+@keyframes cl-tick { from { opacity: 0; transform: scale(0.4) rotate(-20deg); } to { opacity: 1; transform: none; } }
+
+/* what the name means, popping up from the pin */
+.cl-route__meaning {
+  position: absolute; bottom: calc(100% + 6px); left: 50%; z-index: 2;
+  display: flex; flex-direction: column; gap: 2px; width: max-content; max-width: 200px;
+  padding: var(--space-3) var(--space-4); border-radius: var(--radius-md);
+  background: var(--mt-ink); color: var(--mt-white); box-shadow: var(--shadow-md);
+  font-size: var(--text-caption); line-height: 1.35; text-align: center;
+  transform-origin: 50% 100%;
+  animation: cl-meaning 260ms cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+.cl-route__meaning b { font: var(--weight-black) 15px/1.1 var(--font-display); letter-spacing: -0.02em; color: var(--mt-pink); }
+@keyframes cl-meaning { from { opacity: 0; transform: translate(-50%, 6px) scale(0.9); } to { opacity: 1; transform: translate(-50%, 0) scale(1); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .cl-route__town.is-here .cl-route__pin::after,
+  .cl-route__town.is-stamped .cl-route__pin,
+  .cl-route__town.is-stamped .cl-route__pin > svg,
+  .cl-route__meaning { animation: none; }
+}
