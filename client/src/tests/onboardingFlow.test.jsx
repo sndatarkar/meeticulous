@@ -286,6 +286,14 @@ describe('LiveStep — you are live', () => {
     expect(screen.getByRole('button', { name: /Add service/i })).toBeTruthy();
   });
 
+  test('calendar task reflects the real connection, not a hard-coded tick', async () => {
+    // The mocked user has no google_calendar_connected → must offer Connect.
+    renderAt('/vendor-register/priya-x4k9/live', { published: true });
+    expect(await screen.findByText(/Connect Google Calendar/i)).toBeTruthy();
+    expect(screen.queryByText(/Google Calendar connected/i)).toBeNull();
+    expect(screen.getByRole('button', { name: /^Connect$/i })).toBeTruthy();
+  });
+
   test('WhatsApp share links out with the page URL', async () => {
     renderAt('/vendor-register/priya-x4k9/live', { published: true });
     const wa = await screen.findByRole('link', { name: /Share on WhatsApp/i });
