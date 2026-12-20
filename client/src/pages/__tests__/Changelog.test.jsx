@@ -3,7 +3,7 @@ import { render, screen, fireEvent } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import Changelog from '../Changelog';
 import WhatsNew from '../../components/common/WhatsNew';
-import { SORTED_RELEASES, RELEASE_NAMES, MASCOTS, releaseMatches, mascotFor } from '../../data/changelog';
+import { SORTED_RELEASES, RELEASE_NAMES, MASCOTS, releaseMatches, mascotFor, shareText, tweetLength } from '../../data/changelog';
 import { buildRss } from '../../../scripts/changelogRss.mjs';
 
 beforeAll(() => {
@@ -75,5 +75,16 @@ describe('release mascot', () => {
   it('every release gets one of the four mascots; a new one falls back to keywords', () => {
     SORTED_RELEASES.forEach((r) => expect(MASCOTS).toContain(mascotFor(r)));
     expect(mascotFor({ version: '9.0.0', points: ['Fixed a payout.', 'Changed the commission.', 'Added a badge.'] }).key).toBe('rupy');
+  });
+});
+
+describe('share text', () => {
+  it('every release fits a tweet with its link (23) and a blank line', () => {
+    SORTED_RELEASES.forEach((r) => expect(tweetLength(shareText(r)) + 25, r.version).toBeLessThanOrEqual(280));
+  });
+  it('counts ₹ and emoji as 2, Latin as 1', () => {
+    expect(tweetLength('ab')).toBe(2);
+    expect(tweetLength('₹')).toBe(2);
+    expect(tweetLength('–')).toBe(1);
   });
 });

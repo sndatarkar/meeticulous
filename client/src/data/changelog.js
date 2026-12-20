@@ -565,3 +565,28 @@ export const mascotFor = (r) => {
   const score = MASCOTS.map((m) => (r?.points || []).filter((p) => m.words.test(p)).length);
   return MASCOTS[score.indexOf(Math.max(...score))];
 };
+
+// ── Share text ─────────────────────────────────────────────────────────────
+// X counts a link as 23 characters and most non-Latin symbols (₹, emoji) as 2.
+// Twitter's weighting: these code-point ranges count 1, everything else 2.
+const LIGHT = [[0, 4351], [8192, 8205], [8208, 8223], [8242, 8247]];
+export const tweetLength = (text) => [...String(text)].reduce((n, ch) => {
+  const c = ch.codePointAt(0);
+  return n + (LIGHT.some(([a, b]) => c >= a && c <= b) ? 1 : 2);
+}, 0);
+const TWEET_MAX = 280;
+const URL_WEIGHT = 23;
+
+// "Meeticulous Dhanush – v1.3.1: A new Explore, …" plus as many of the
+// release's lines as fit, leaving room for the link.
+export const shareText = (r) => {
+  const head = `Meeticulous ${r.name ? `${r.name} – ` : ''}v${r.version}: ${r.title}`;
+  const room = TWEET_MAX - URL_WEIGHT - 2; // a blank line before the link
+  let text = head;
+  for (const p of r.points) {
+    const next = `${text}\n• ${p}`;
+    if (tweetLength(next) > room) break;
+    text = next;
+  }
+  return text;
+};
