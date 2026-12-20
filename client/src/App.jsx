@@ -156,6 +156,8 @@ const AdminLogin = lazy(() => import('./pages/AdminLogin'));
 // Host Lab — the host-dashboard redesign prototype. Sample data only, no auth,
 // no API, not linked from any nav. Lazy, so it costs nothing until visited.
 const HostLab = lazy(() => import('./pages/hostlab/HostLab'));
+// QR Design System Playground — isolated modular QR & print design exploration route.
+const QrDesignSystemPlayground = lazy(() => import('./pages/preview/QrDesignSystemPlayground'));
 
 // Vendor dashboard
 const Dashboard   = lazy(() => import('./pages/Dashboard'));
@@ -707,6 +709,7 @@ function App() {
     location.pathname.startsWith('/dashboard') ||
     // Host Lab prototype ships its own rail + topbar, same as the real console.
     location.pathname.startsWith('/host-lab') ||
+    location.pathname.startsWith('/preview/qr-design-system') ||
     // Guest console (/user/*) ships its own shell + topbar (GuestLayout → Kept shell),
     // so the global navbar must not also render — otherwise two headers stack and
     // the guest sees two identity blocks (account name vs booking name).
@@ -754,6 +757,7 @@ function App() {
     location.pathname.startsWith('/super-dashboard') ||
     location.pathname.startsWith('/vendor-register') ||
     location.pathname.startsWith('/host-lab') ||
+    location.pathname.startsWith('/preview/qr-design-system') ||
     location.pathname === '/backstage';
 
   return (
@@ -975,6 +979,7 @@ function App() {
               DashboardWrapper/HostRoute: it is a design artefact, not a host
               surface, so it needs no session and touches no real account. */}
           <Route path="/host-lab/*" element={<HostLab />} />
+          <Route path="/preview/qr-design-system" element={<QrDesignSystemPlayground />} />
 
           {/* Super Dashboard (main admin entry) */}
           <Route path="/super-dashboard" element={<AdminWrapper><SuperDashboard /></AdminWrapper>} />
