@@ -27,7 +27,7 @@ async function tasteFor(hostId) {
     if (!firstAt) return null;
     const endsAt = proTaste.tasteEndsAt(firstAt);
     const endedDaysAgo = Math.floor((Date.now() - endsAt.getTime()) / 86400000);
-    return { endsAt: endsAt.toISOString(), daysLeft: proTaste.daysLeft(firstAt), endedDaysAgo: endedDaysAgo >= 0 ? endedDaysAgo : null };
+    return { endsAt: endsAt.toISOString(), daysLeft: proTaste.daysLeft(firstAt), tasteDays: proTaste.tasteDaysFor(firstAt), endedDaysAgo: endedDaysAgo >= 0 ? endedDaysAgo : null };
   } catch (_) {
     return null; // fail soft — no card beats a broken dashboard
   }
@@ -84,4 +84,4 @@ const dismissHostNudge = async (req, res) => {
   return res.json({ ok: true, snooze_until: until });
 };
 
-module.exports = { getHostNudges, dismissHostNudge, COOLDOWN_DAYS, DISMISSIBLE };
+module.exports = { getHostNudges, dismissHostNudge, COOLDOWN_DAYS, DISMISSIBLE, tasteFor }; // tasteFor exported for tests

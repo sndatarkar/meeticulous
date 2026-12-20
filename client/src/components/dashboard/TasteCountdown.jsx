@@ -23,7 +23,8 @@ export default function TasteCountdown({ taste }) {
   // as a non-null number then); a long-dead window with no data shows nothing.
   if (!active && taste.endedDaysAgo == null) return null;
 
-  const urgent = active && daysLeft <= 7;
+  // Urgent window scales with the host's trial length (14-day trials: last 3 days).
+  const urgent = active && daysLeft <= (Number(taste.tasteDays) < 60 ? 3 : 7);
   const headline = active
     ? `WhatsApp reminders: ${daysLeft} day${daysLeft === 1 ? '' : 's'} left`
     : 'WhatsApp reminders are off';
