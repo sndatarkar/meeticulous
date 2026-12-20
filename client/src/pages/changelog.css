@@ -217,7 +217,7 @@
 }
 @media (min-width: 640px) { .cl-hero { padding: 40px 48px; } }
 .cl-hero__over { margin: 0; font: var(--weight-semibold) var(--text-body-s)/1 var(--font-body); color: var(--mt-pink); }
-.cl-hero .cl-hero__v { color: var(--mt-white); margin: var(--space-3) 0 0; font: var(--weight-black) clamp(48px, 9vw, 88px)/0.95 var(--font-display); letter-spacing: -0.045em; }
+.cl-hero .cl-hero__v { color: var(--mt-white); margin: var(--space-3) 0 0; font: var(--weight-black) clamp(40px, 7vw, 72px)/1 var(--font-display); letter-spacing: -0.045em; }
 .cl-hero__title { margin: var(--space-3) 0 0; max-width: 40ch; font: var(--weight-black) clamp(20px, 2.6vw, 28px)/1.2 var(--font-display); letter-spacing: -0.02em; color: var(--fg-on-brand-2); }
 .cl-hero__counts { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-6); }
 .cl-hero__count {

@@ -12,6 +12,9 @@ import { SORTED_RELEASES, RENAMED_VERSIONS, findRelease, mascotFor, releaseIso, 
 const CAT_NOUN = { New: ['New update', 'New updates'], Improved: ['Improvement', 'Improvements'], Fixed: ['Fix', 'Fixes'], Security: ['Security update', 'Security updates'], Deprecated: ['Deprecation', 'Deprecations'] };
 export const catLabel = (t, n) => `${n} ${(CAT_NOUN[t] || [t, t])[n === 1 ? 0 : 1]}`;
 
+// "Dhanush – v1.3.1": the release name leads every title.
+const label = (x) => (x?.name ? `${x.name} – v${x.version}` : `v${x.version}`);
+
 const ChangelogRelease = () => {
   const { version } = useParams();
   const r = findRelease(version);
@@ -35,7 +38,7 @@ const ChangelogRelease = () => {
   return (
     <div className="bg-cream">
       <Seo
-        title={clipTitle(r.seoTitle || `Meeticulous v${r.version} — ${r.title}`)}
+        title={clipTitle(r.seoTitle || `Meeticulous ${label(r)} — ${r.title}`)}
         description={description}
         image={ogCard('changelog')}
         canonical={`${SITE_URL}${path}`}
@@ -45,7 +48,7 @@ const ChangelogRelease = () => {
           articleGraphJsonLd({
             url: `${SITE_URL}${path}`,
             type: 'Article',
-            headline: `Meeticulous v${r.version} — ${r.title}`,
+            headline: `Meeticulous ${label(r)} — ${r.title}`,
             description,
             image: ogCard('changelog'),
             datePublished: iso,
@@ -68,8 +71,8 @@ const ChangelogRelease = () => {
           <header className="cl-hero mt-6">
             <img src={`/about/mascot-${mascot.key}.png`} alt="" aria-hidden="true" width="400" height="400"
               className="cl-hero__mascot" decoding="async" />
-            <p className="cl-hero__over">{r.name ? `${r.name} · ` : ''}<time dateTime={iso}>{r.date}</time></p>
-            <h1 className="cl-hero__v">v{r.version}</h1>
+            <p className="cl-hero__over"><time dateTime={iso}>{r.date}</time></p>
+            <h1 className="cl-hero__v">{label(r)}</h1>
             <p className="cl-hero__title">{r.title}</p>
             <div className="cl-hero__counts">
               {r.tags.map((t) => (
@@ -140,7 +143,7 @@ const ChangelogRelease = () => {
                   {older ? (
                     <Link to={`/changelog/${older.version}`} className="cl-next__card">
                       <span className="cl-next__dir"><ArrowLeft size={14} strokeWidth={2.4} aria-hidden="true" /> Previous stop</span>
-                      <span className="cl-next__v">v{older.version}</span>
+                      <span className="cl-next__v">{label(older)}</span>
                       <span className="cl-next__t">{older.title}</span>
                       <img src={`/about/mascot-${mascotFor(older).key}.png`} alt="" aria-hidden="true" width="72" height="72" loading="lazy" decoding="async" className="cl-next__mascot" />
                     </Link>
@@ -148,7 +151,7 @@ const ChangelogRelease = () => {
                   {newer && (
                     <Link to={`/changelog/${newer.version}`} className="cl-next__card cl-next__card--end">
                       <span className="cl-next__dir">Next stop <ArrowRight size={14} strokeWidth={2.4} aria-hidden="true" /></span>
-                      <span className="cl-next__v">v{newer.version}</span>
+                      <span className="cl-next__v">{label(newer)}</span>
                       <span className="cl-next__t">{newer.title}</span>
                       <img src={`/about/mascot-${mascotFor(newer).key}.png`} alt="" aria-hidden="true" width="72" height="72" loading="lazy" decoding="async" className="cl-next__mascot" />
                     </Link>
