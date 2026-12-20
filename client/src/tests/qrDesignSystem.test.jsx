@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest';
+import { beforeAll, describe, it, expect } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import { buildQrMatrix, getSafeCenterBox, isFinderZone } from '../components/qr-system/qrMatrix';
 import { buildQrSvg } from '../components/qr-system/qrSvgBuilder';
@@ -6,6 +6,10 @@ import { buildAssembledCardSvg } from '../components/qr-system/qrExport';
 import { QrCode } from '../components/qr-system/QrCodeStyles';
 import { QrCardHolder } from '../components/qr-system/QrCardHolders';
 import { DEFAULT_SAMPLE_CONFIG, HOLDER_STYLES, QR_STYLES } from '../components/qr-system/qrTokens';
+
+// Exports read brand tokens from the page's CSS; give the test page the white token
+// brand.css ships, so the exported SVG carries a real colour as it does in the browser.
+beforeAll(() => { document.documentElement.style.setProperty('--mt-white', '#FFFFFF'); });
 
 const SAMPLE_URL = DEFAULT_SAMPLE_CONFIG.url;
 const ALT_URL = 'https://meeticulous.com/demo/studio-kora?src=countertop';

@@ -1314,8 +1314,8 @@
     "shadow": 1
   },
   "pages/grow/YourPage.jsx": {
-    "colour": 7,
-    "radius": 13,
+    "colour": 6,
+    "radius": 12,
     "shadow": 1
   },
   "pages/guest/GuestKit.jsx": {

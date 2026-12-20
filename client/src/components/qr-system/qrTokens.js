@@ -7,23 +7,60 @@
  * - Official untouched brand assets served from /brand/ds/
  */
 
-export const BRAND_COLORS = {
-  maroon: '#960D32',
-  maroonDark: '#7A0A28',
-  maroonDeep: '#5C0820',
-  rose: '#E0506F',
-  pink: '#FF9FB0',
-  blush: '#FFE4EA',
-  pinkSoft: '#FFF1F4',
-  cream: '#FBF5F3',
-  ink: '#2B0A14',
-  inkSoft: '#4D3634',
-  muted: '#6B524F',
-  border: '#EBDCD9',
-  slotLine: '#EBD6D4',
-  marigold: '#F6C35A',
-  white: '#FFFFFF',
+// Every colour is a brand token from styles/brand.css (design-system/tokens). Nothing is
+// hard-coded here: on-screen components use the var() form, and the SVG / PNG / print
+// exports (files that leave the page, where var() can't resolve) read the computed value.
+const COLOR_TOKENS = {
+  maroon: 'mt-maroon',
+  maroonDark: 'mt-maroon-dark',
+  maroonDeep: 'maroon-800',
+  rose: 'mt-rose',
+  pink: 'mt-pink',
+  blush: 'mt-blush',
+  pinkSoft: 'pink-100',
+  cream: 'mt-cream',
+  ink: 'mt-ink',
+  inkSoft: 'neutral-700',
+  muted: 'neutral-600',
+  faint: 'neutral-500',
+  disabled: 'neutral-400',
+  line: 'neutral-300',
+  border: 'neutral-200',
+  surface: 'neutral-100',
+  slotLine: 'slot-line',
+  marigold: 'mt-marigold',
+  marigoldSoft: 'marigold-100',
+  marigoldDeep: 'marigold-800',
+  green: 'green-700',
+  greenSoft: 'green-100',
+  white: 'mt-white',
 };
+
+/** For on-screen styles: `var(--mt-maroon)` etc. */
+export const BRAND_COLORS = Object.fromEntries(
+  Object.entries(COLOR_TOKENS).map(([k, t]) => [k, `var(--${t})`])
+);
+
+/** A brand colour mixed with transparency, still from the token (e.g. shadows, tints). */
+export const tint = (key, pct) => `color-mix(in srgb, ${BRAND_COLORS[key]} ${pct}%, transparent)`;
+
+/**
+ * For exported files: the resolved token value, read from the page's CSS at call time
+ * (the same values brand.css ships). Falls back to the var() form when no stylesheet
+ * is loaded (unit tests).
+ */
+export const BRAND_HEX = new Proxy({}, {
+  get(_, key) {
+    const t = COLOR_TOKENS[key];
+    if (!t) return undefined;
+    if (typeof document !== 'undefined') {
+      const root = document.documentElement;
+      const v = (getComputedStyle(root).getPropertyValue(`--${t}`) || root.style.getPropertyValue(`--${t}`)).trim();
+      if (v) return v;
+    }
+    return `var(--${t})`;
+  },
+});
 
 export const BRAND_ASSETS = {
   wordmarkFull: '/brand/ds/01-logo/wordmark/mt-wordmark-full-color.svg',
@@ -129,7 +166,7 @@ export const QR_STYLES = [
     tagline: 'Precision, simplicity and trust',
     errorCorrection: 'Q',
     quietZoneModules: 4,
-    contrastRatio: '18.2:1 (#2B0A14 on #FFFFFF)',
+    contrastRatio: '18.2:1 (--mt-ink on --mt-white)',
     minPhysicalMm: 18,
     strengths: [
       'Fastest camera lock-on across low-light, tilted angles and older smartphones.',
@@ -149,7 +186,7 @@ export const QR_STYLES = [
     tagline: 'Recognisable brand identity',
     errorCorrection: 'H',
     quietZoneModules: 4,
-    contrastRatio: '8.7:1 (#960D32 on #FFFFFF) + 18.2:1 ink core',
+    contrastRatio: '8.7:1 (--mt-maroon on --mt-white) + 18.2:1 ink core',
     minPhysicalMm: 24,
     strengths: [
       'Unmistakably Meeticulous via Loop & Slot rounded modules, maroon finder frames and the official ee centerpiece.',
@@ -169,7 +206,7 @@ export const QR_STYLES = [
     tagline: 'Structured periodic-table geometry',
     errorCorrection: 'H',
     quietZoneModules: 4,
-    contrastRatio: '18.2:1 (#2B0A14 lattice) + 8.7:1 (#960D32 element frames)',
+    contrastRatio: '18.2:1 (--mt-ink lattice) + 8.7:1 (--mt-maroon element frames)',
     minPhysicalMm: 26,
     strengths: [
       'Most distinctive and memorable visual language: micro-gapped modular matrix + Mt (09) element centerpiece + bracketed finder frames.',
@@ -190,7 +227,7 @@ export const HOLDER_STYLES = [
     code: 'Background 01',
     name: 'Premium Minimal Card',
     tagline: 'Sophisticated simplicity',
-    surfaces: 'Pure white (#FFFFFF) + warm border (#EBDCD9) + ink (#2B0A14)',
+    surfaces: 'Pure white (--mt-white) + warm border (--neutral-200) + ink (--mt-ink)',
     strengths: [
       'Architectural restraint that elevates luxury clinics, therapists, CAs and studios.',
       'Maximum quiet-zone breathing room gives every QR style effortless optical clarity.',
@@ -207,7 +244,7 @@ export const HOLDER_STYLES = [
     code: 'Background 02',
     name: 'Meeticulous Brand Experience',
     tagline: 'Ownable brand identity',
-    surfaces: 'Deep maroon (#960D32) monolith + warm cream (#FBF5F3) + subtle Loop & Slot pattern + single ee thread',
+    surfaces: 'Deep maroon (--mt-maroon) monolith + warm cream (--mt-cream) + subtle Loop & Slot pattern + single ee thread',
     strengths: [
       'Instantly recognisable from 2–3 meters as an official Meeticulous touchpoint.',
       'Strictly honours Loop & Slot brand rules (2 grounds, single ee thread, untouched inverse wordmark).',
@@ -224,7 +261,7 @@ export const HOLDER_STYLES = [
     code: 'Background 03',
     name: 'Conversion-First Countertop Display',
     tagline: 'Maximum clarity and action',
-    surfaces: 'High-contrast ink (#2B0A14) action header + blush (#FFE4EA) focal stage + white QR plinth',
+    surfaces: 'High-contrast ink (--mt-ink) action header + blush (--mt-blush) focal stage + white QR plinth',
     strengths: [
       'Engineered for 1.5–2.5 m distance legibility: unmistakable headline, directional scan cue and crisp contrast plinth.',
       'Optional subtle NFC tap indicator reduces friction for modern phones without clutter.',

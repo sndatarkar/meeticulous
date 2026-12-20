@@ -10,7 +10,7 @@
  * - `visiting`:   Landscape 89 × 51 mm (3.5" × 2" standard business card)
  */
 import { ArrowDown, QrCode as QrIcon, Wifi } from 'lucide-react';
-import { BRAND_ASSETS, BRAND_COLORS } from './qrTokens';
+import { BRAND_ASSETS, BRAND_COLORS, tint } from './qrTokens';
 
 /**
  * Placeholder shown in Section B (Background Styles) to demonstrate that
@@ -19,7 +19,7 @@ import { BRAND_ASSETS, BRAND_COLORS } from './qrTokens';
 export function EmptyQrPlaceholder({ compact = false }) {
   return (
     <div
-      className="flex aspect-square w-full flex-col items-center justify-center rounded-[14px] border-2 border-dashed text-center"
+      className="flex aspect-square w-full flex-col items-center justify-center rounded-md border-2 border-dashed text-center"
       style={{
         borderColor: BRAND_COLORS.border,
         backgroundColor: BRAND_COLORS.cream,
@@ -57,7 +57,7 @@ export function Holder01Minimal({
   if (format === 'visiting') {
     return (
       <div
-        className={`relative flex w-full overflow-hidden rounded-[18px] bg-white font-sans ${className}`}
+        className={`relative flex w-full overflow-hidden rounded-lg bg-white font-sans ${className}`}
         style={{
           aspectRatio: '89 / 51',
           border: `1.5px solid ${BRAND_COLORS.border}`,
@@ -100,7 +100,7 @@ export function Holder01Minimal({
           className="flex w-[40%] shrink-0 items-center justify-center p-3"
           style={{ borderLeft: `1px solid ${BRAND_COLORS.slotLine}` }}
         >
-          <div className="aspect-square w-full max-w-[104px] overflow-hidden rounded-[12px] bg-white p-1">
+          <div className="aspect-square w-full max-w-[104px] overflow-hidden rounded-sm bg-white p-1">
             {qrSlot || <EmptyQrPlaceholder compact />}
           </div>
         </div>
@@ -111,7 +111,7 @@ export function Holder01Minimal({
   // Portrait Countertop Card (100 × 150 mm · 2:3)
   return (
     <div
-      className={`relative flex w-full flex-col justify-between overflow-hidden rounded-[24px] bg-white p-6 font-sans ${className}`}
+      className={`relative flex w-full flex-col justify-between overflow-hidden rounded-xl bg-white p-6 font-sans ${className}`}
       style={{
         aspectRatio: '2 / 3',
         border: `1.5px solid ${BRAND_COLORS.border}`,
@@ -136,7 +136,7 @@ export function Holder01Minimal({
       {/* Center: Dedicated archival QR stage */}
       <div className="my-3 flex flex-col items-center">
         <div
-          className="w-[74%] overflow-hidden rounded-[20px] bg-white p-2.5"
+          className="w-[74%] overflow-hidden rounded-lg bg-white p-2.5"
           style={{ border: `1.5px solid ${BRAND_COLORS.border}` }}
         >
           {qrSlot || <EmptyQrPlaceholder />}
@@ -204,7 +204,7 @@ export function Holder02BrandExperience({
   if (format === 'visiting') {
     return (
       <div
-        className={`relative flex w-full overflow-hidden rounded-[18px] font-sans ${className}`}
+        className={`relative flex w-full overflow-hidden rounded-lg font-sans ${className}`}
         style={{
           aspectRatio: '89 / 51',
           backgroundColor: BRAND_COLORS.maroon,
@@ -260,7 +260,7 @@ export function Holder02BrandExperience({
           className="relative z-10 flex w-[41%] shrink-0 items-center justify-center p-2.5"
           style={{ backgroundColor: BRAND_COLORS.cream }}
         >
-          <div className="aspect-square w-full max-w-[104px] overflow-hidden rounded-[14px] bg-white p-1.5 shadow-sm">
+          <div className="aspect-square w-full max-w-[104px] overflow-hidden rounded-md bg-white p-1.5 shadow-sm">
             {qrSlot || <EmptyQrPlaceholder compact />}
           </div>
         </div>
@@ -271,7 +271,7 @@ export function Holder02BrandExperience({
   // Portrait Countertop Card (100 × 150 mm · 2:3)
   return (
     <div
-      className={`relative flex w-full flex-col overflow-hidden rounded-[24px] font-sans ${className}`}
+      className={`relative flex w-full flex-col overflow-hidden rounded-xl font-sans ${className}`}
       style={{
         aspectRatio: '2 / 3',
         backgroundColor: BRAND_COLORS.cream,
@@ -328,10 +328,10 @@ export function Holder02BrandExperience({
       {/* Center: Pure white QR plinth bridging the maroon/cream horizon */}
       <div className="relative z-10 -mt-12 flex flex-1 flex-col items-center justify-between px-6 pb-5">
         <div
-          className="w-[78%] overflow-hidden rounded-[22px] bg-white p-2.5"
+          className="w-[78%] overflow-hidden rounded-xl bg-white p-2.5"
           style={{
             border: `2px solid ${BRAND_COLORS.white}`,
-            boxShadow: '0 10px 26px rgba(43, 10, 20, 0.12)',
+            boxShadow: 'var(--shadow-md)',
           }}
         >
           {qrSlot || <EmptyQrPlaceholder />}
@@ -386,7 +386,7 @@ export function Holder03ConversionCountertop({
   if (format === 'visiting') {
     return (
       <div
-        className={`relative flex w-full overflow-hidden rounded-[18px] bg-white font-sans ${className}`}
+        className={`relative flex w-full overflow-hidden rounded-lg bg-white font-sans ${className}`}
         style={{
           aspectRatio: '89 / 51',
           border: `2px solid ${BRAND_COLORS.ink}`,
@@ -431,7 +431,7 @@ export function Holder03ConversionCountertop({
             {showNfc && (
               <span
                 className="inline-flex items-center gap-1 rounded-full px-1.5 py-0.5 text-[7.5px] font-semibold"
-                style={{ backgroundColor: 'rgba(255,228,234,0.16)', color: BRAND_COLORS.blush }}
+                style={{ backgroundColor: tint('blush', 16), color: BRAND_COLORS.blush }}
               >
                 <Wifi className="h-2.5 w-2.5 rotate-90" strokeWidth={2.2} />
                 NFC
@@ -445,7 +445,7 @@ export function Holder03ConversionCountertop({
           className="flex w-[42%] shrink-0 items-center justify-center p-2.5"
           style={{ backgroundColor: BRAND_COLORS.blush }}
         >
-          <div className="aspect-square w-full max-w-[104px] overflow-hidden rounded-[12px] bg-white p-1.5 shadow-sm">
+          <div className="aspect-square w-full max-w-[104px] overflow-hidden rounded-sm bg-white p-1.5 shadow-sm">
             {qrSlot || <EmptyQrPlaceholder compact />}
           </div>
         </div>
@@ -456,7 +456,7 @@ export function Holder03ConversionCountertop({
   // Portrait Countertop Display (100 × 150 mm · 2:3)
   return (
     <div
-      className={`relative flex w-full flex-col overflow-hidden rounded-[24px] bg-white font-sans ${className}`}
+      className={`relative flex w-full flex-col overflow-hidden rounded-xl bg-white font-sans ${className}`}
       style={{
         aspectRatio: '2 / 3',
         border: `2px solid ${BRAND_COLORS.ink}`,
@@ -504,23 +504,23 @@ export function Holder03ConversionCountertop({
         {/* Subtle scan-frame corner brackets strictly outside the white QR plinth */}
         <div className="relative w-[80%] p-2">
           <span
-            className="pointer-events-none absolute left-0 top-0 h-4 w-4 rounded-tl-[10px] border-l-[3px] border-t-[3px]"
+            className="pointer-events-none absolute left-0 top-0 h-4 w-4 rounded-tl-sm border-l-[3px] border-t-[3px]"
             style={{ borderColor: BRAND_COLORS.maroon }}
           />
           <span
-            className="pointer-events-none absolute right-0 top-0 h-4 w-4 rounded-tr-[10px] border-r-[3px] border-t-[3px]"
+            className="pointer-events-none absolute right-0 top-0 h-4 w-4 rounded-tr-sm border-r-[3px] border-t-[3px]"
             style={{ borderColor: BRAND_COLORS.maroon }}
           />
           <span
-            className="pointer-events-none absolute bottom-0 left-0 h-4 w-4 rounded-bl-[10px] border-b-[3px] border-l-[3px]"
+            className="pointer-events-none absolute bottom-0 left-0 h-4 w-4 rounded-bl-sm border-b-[3px] border-l-[3px]"
             style={{ borderColor: BRAND_COLORS.maroon }}
           />
           <span
-            className="pointer-events-none absolute bottom-0 right-0 h-4 w-4 rounded-br-[10px] border-b-[3px] border-r-[3px]"
+            className="pointer-events-none absolute bottom-0 right-0 h-4 w-4 rounded-br-sm border-b-[3px] border-r-[3px]"
             style={{ borderColor: BRAND_COLORS.maroon }}
           />
 
-          <div className="overflow-hidden rounded-[18px] bg-white p-2 shadow-sm">
+          <div className="overflow-hidden rounded-lg bg-white p-2 shadow-sm">
             {qrSlot || <EmptyQrPlaceholder />}
           </div>
         </div>
