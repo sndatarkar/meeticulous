@@ -8,6 +8,10 @@ import { SORTED_RELEASES, RENAMED_VERSIONS, findRelease, releaseIso, peopleFor, 
 
 // /changelog/:version — one release, plain and readable. Reached from a road
 // sign on /changelog. Unknown version -> 404 via <Navigate> (same as MomentPage).
+// One pill per group: "3 New updates", "4 Improvements", "1 Fix".
+const CAT_NOUN = { New: ['New update', 'New updates'], Improved: ['Improvement', 'Improvements'], Fixed: ['Fix', 'Fixes'], Security: ['Security update', 'Security updates'], Deprecated: ['Deprecation', 'Deprecations'] };
+export const catLabel = (t, n) => `${n} ${(CAT_NOUN[t] || [t, t])[n === 1 ? 0 : 1]}`;
+
 const ChangelogRelease = () => {
   const { version } = useParams();
   const r = findRelease(version);
@@ -66,7 +70,7 @@ const ChangelogRelease = () => {
             <p className="cl-hero__title">{r.title}</p>
             <div className="cl-hero__counts">
               {r.tags.map((t) => (
-                <span key={t} className="cl-hero__count"><b>{r.sections[t].length}</b> {t.toLowerCase()}</span>
+                <span key={t} className="cl-hero__count">{catLabel(t, r.sections[t].length)}</span>
               ))}
             </div>
           </header>
@@ -115,8 +119,7 @@ const ChangelogRelease = () => {
               {r.tags.map((t) => (
                 <section key={t} id={t.toLowerCase()} className="cl-group">
                   <h3 className="cl-group__head">
-                    <span className={`cl-cat cl-cat--${t.toLowerCase()}`}>{t}</span>
-                    <span className="text-sm font-medium text-ink/60">{r.sections[t].length} {r.sections[t].length === 1 ? 'change' : 'changes'}</span>
+                    <span className={`cl-cat cl-cat--${t.toLowerCase()}`}>{catLabel(t, r.sections[t].length)}</span>
                   </h3>
                   <ul className="cl-group__list">
                     {r.sections[t].map((p) => (
