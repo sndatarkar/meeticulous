@@ -24,13 +24,15 @@ export default function NewPost() {
 
   const kind = params.get('kind') === 'thread' ? 'thread' : (params.get('kind') || 'post');
   const spaceKey = params.get('space') || '';
+  // ?text= prefills the post (share buttons, e.g. /changelog/:version). Capped so a link can't paste a wall.
+  const text = (params.get('text') || '').slice(0, 2000);
   const heading = kind === 'thread' ? 'New thread' : 'New post';
 
   if (v2 && mobile) {
     return (
       <>
         <Seo title={`${heading}${TITLE_SUFFIX}`} canonical={`${SITE_URL}/community/new`} robots="noindex,follow" />
-        <ComposerForm variant="fullscreen" defaultKind={kind} defaultSpaceKey={spaceKey} onClose={() => navigate('/community')} />
+        <ComposerForm variant="fullscreen" defaultKind={kind} defaultSpaceKey={spaceKey} defaultBody={text} onClose={() => navigate('/community')} />
       </>
     );
   }
@@ -38,7 +40,7 @@ export default function NewPost() {
   return (
     <>
       <Seo title={`${heading}${TITLE_SUFFIX}`} canonical={`${SITE_URL}/community/new`} robots="noindex,follow" />
-      <ComposerForm variant="page" defaultKind={kind} defaultSpaceKey={spaceKey} onClose={() => navigate('/community')} />
+      <ComposerForm variant="page" defaultKind={kind} defaultSpaceKey={spaceKey} defaultBody={text} onClose={() => navigate('/community')} />
     </>
   );
 }
