@@ -1,6 +1,8 @@
 # Marketing Push (Phase 2): Plan
 
-Status: **planned, not built.** Founder decisions locked 2026-12-09.
+Status (2026-12-20): **slices 1–3 built and live** (#599, #603, #612; v3.244 + v3.245 applied),
+`marketing_push` ON since 2026-12-10. No campaign sent yet; rollout (§12) not started.
+Slice 4 (conversions) deferred until after the 1 Jan 2027 launch. Decisions locked 2026-12-09.
 Builds on Phase 1, which is live: Web Push, `push_subscriptions` (v3.236), the
 `web_push` flag, image + 2 buttons (#545), and the alerts prompt (this PR).
 
