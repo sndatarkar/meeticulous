@@ -20,7 +20,8 @@
 --   ALTER TABLE public.profiles DROP COLUMN IF EXISTS onboarding_goal,
 --     DROP COLUMN IF EXISTS monthly_client_target, DROP COLUMN IF EXISTS onboarding_draft;
 --
--- Status: NOT APPLIED. Apply on both DBs; code keeps a schema fallback until then.
+-- Status: APPLIED 2026-12-20 on the live Meeticulous DB (founder approved). Verified:
+-- 3 columns present; anon/authenticated cannot SELECT onboarding_draft.
 
 ALTER TABLE public.profiles
   ADD COLUMN IF NOT EXISTS onboarding_goal text
