@@ -34,6 +34,7 @@ const ACCENT = DEFAULT_THEME_COLOR; // --mt-maroon, links and markers
 // not in the DB, because the page renders from the API and `blogs` has no column
 // for it. Unlisted posts keep `availability`. Never draw new ones (BRAND_RULES).
 const HERO_ILLO = {
+  'paid-appointment-booking-apps-india': 'payment',
   'digital-products': 'payment',
   'how-to-sell-digital-products-online': 'payment',
   'best-platform-to-sell-digital-products-india': 'payment',

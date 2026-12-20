@@ -8,7 +8,7 @@ Pillar article: `/blog/paid-appointment-booking-apps-india`. Written 2026-12-20,
 - **Book A Sloth is left out.** Brand rule: no "sloth" / "Book A Sloth" anywhere. The article targets the
   same queries as `bookasloth.com/blog/best-appointment-booking-apps-india` but never names it. 12 apps are
   compared without it.
-- **Publish after the 1 Jan 2027 DB reset**, title says 2027, dated 5 Jan 2027. Seed with
+- **Publish after the 1 Jan 2027 DB reset**, title says 2027, dated 1 Jan 2027, seeded on 1 Jan right after the reset. Seed with
   `--only` (never a full seed). Re-check prices on seed day.
 - **Outbound links: 8–15** for this post only (overrides the 4-link cap in the blog keyword-tree rule),
   because each compared app needs its own pricing page as the source.
@@ -34,7 +34,7 @@ Pillar article: `/blog/paid-appointment-booking-apps-india`. Written 2026-12-20,
 
 Conventions copied from `best-platform-to-sell-digital-products-india` (the last comparison post):
 `author: "Shubham N Datarkar"`, `category: "Comparison"`, `icons` (3), `readMins`, `image: null`, `ogImage`,
-`excerpt` ≤160 chars (doubles as meta description), `summary` (Key takeaways), date like `Jan 5, 2027`.
+`excerpt` ≤160 chars (doubles as meta description), `summary` (Key takeaways), date `Jan 1, 2027`.
 
 ## Framing: "paid appointment" (founder question, 2026-12-20)
 
