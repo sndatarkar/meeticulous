@@ -31,7 +31,7 @@ describe('ChangelogRelease SEO (audit M-6)', () => {
 
 describe('Changelog credits', () => {
   it('names the people who worked on a release, with roles', () => {
-    renderAt('2.3.0');
+    renderAt('1.2.3');
     expect(screen.getByRole('heading', { name: 'People who worked on this update' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Shubham Datarkar' })).toHaveAttribute('href', '/sndatarkar');
     expect(screen.getByText('Principal Engineer')).toBeInTheDocument();
@@ -41,11 +41,11 @@ describe('Changelog credits', () => {
     expect(screen.queryByText('Tithi')).toBeNull();
   });
 
-  it('credits Mohini on 1.3.0 and 1.4.0 only, and lists the team as JSON-LD authors', () => {
-    const { unmount } = renderAt('2.5.0');
+  it('credits Mohini on 1.0.2 and 1.0.3 only, and lists the team as JSON-LD authors', () => {
+    const { unmount } = renderAt('1.3.1');
     expect(screen.queryByText('Mohini Daf')).toBeNull();
     unmount();
-    renderAt('1.3.0');
+    renderAt('1.0.2');
     expect(screen.getByText('Mohini Daf')).toBeInTheDocument();
     expect(screen.getByText('Web Designer')).toBeInTheDocument();
     const ld = [...document.head.querySelectorAll('script[type="application/ld+json"]')].map((e) => e.textContent).join('');
