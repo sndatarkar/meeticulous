@@ -21,10 +21,11 @@ const planService = require('./planService');
 
 // Founder decision 2026-12-20: new hosts get 14 days (a short trial with a deadline
 // converts better). A host whose first booking is BEFORE the cutover keeps the 60
-// days they were promised — never shorten a trial already given. 2026-12-21 00:00 IST.
+// days they were promised — never shorten a trial already given. Cutover 1 Jan 2027 00:00 IST: the release reaches prod
+// before then and the live DB is reset that day, so no promised 60-day trial is ever shortened.
 const TASTE_DAYS = 14;
 const GRANDFATHERED_TASTE_DAYS = 60;
-const GRANDFATHER_CUTOFF = Date.parse('2026-12-21T00:00:00+05:30');
+const GRANDFATHER_CUTOFF = Date.parse('2027-01-01T00:00:00+05:30');
 const DAY_MS = 86400000;
 
 // First booking never changes once it exists, so a found anchor is cached for the

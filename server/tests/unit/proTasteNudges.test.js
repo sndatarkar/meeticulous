@@ -31,7 +31,7 @@ const NotificationEngine = require('../../services/notificationEngine');
 const { processProTasteNudges, stageFor } = require('../../services/proTasteNudges');
 
 const DAY = 86400000;
-// Hosts here first booked before the 21 Dec 2026 cutover (60-day taste); a 14-day host has its own test.
+// Hosts here first booked before the 1 Jan 2027 cutover (60-day taste); a 14-day host has its own test.
 const NOW = Date.parse('2026-12-01T06:00:00Z') + 60 * DAY;
 
 beforeEach(() => {

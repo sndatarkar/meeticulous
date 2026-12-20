@@ -35,13 +35,13 @@ beforeEach(() => {
 afterEach(() => nowSpy.mockRestore());
 
 describe('proTaste pure helpers', () => {
-  test('first booking before the 21 Dec 2026 IST cutover → 60-day taste (grandfathered)', () => {
-    expect(proTaste.tasteDaysFor('2026-12-20T18:29:59Z')).toBe(60);
+  test('first booking before the 1 Jan 2027 IST cutover → 60-day taste (grandfathered)', () => {
+    expect(proTaste.tasteDaysFor('2026-12-31T18:29:59Z')).toBe(60);
     expect(proTaste.tasteEndsAt('2026-12-01T00:00:00Z').toISOString()).toBe('2027-01-30T00:00:00.000Z');
     expect(proTaste.tasteEndsAt(null)).toBeNull();
   });
   test('first booking on/after the cutover → 14-day taste', () => {
-    expect(proTaste.tasteDaysFor('2026-12-20T18:30:00Z')).toBe(14);
+    expect(proTaste.tasteDaysFor('2026-12-31T18:30:00Z')).toBe(14);
     expect(proTaste.TASTE_DAYS).toBe(14);
     expect(proTaste.tasteEndsAt('2027-01-01T00:00:00Z').toISOString()).toBe('2027-01-15T00:00:00.000Z');
   });
