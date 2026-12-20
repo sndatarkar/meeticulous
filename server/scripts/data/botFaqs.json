@@ -175,7 +175,7 @@
   },
   {
     "pattern": "notify",
-    "answer": "Not sure what you're looking for — do you mean notifications or reminders for your bookings? Or something else about Meeticulous?\n\nQuick rundown: **booking confirmations, reschedules, and cancellations** go out automatically by email, and on WhatsApp where available. **Reminders:** both plans send one 24 hours and one 1 hour before a session. On Starter, WhatsApp reminders are free for 60 days from the first confirmed booking; **Pro** keeps them on always and adds WhatsApp reschedule alerts.\n\nWhat's the actual issue?",
+    "answer": "Not sure what you're looking for — do you mean notifications or reminders for your bookings? Or something else about Meeticulous?\n\nQuick rundown: **booking confirmations, reschedules, and cancellations** go out automatically by email, and on WhatsApp where available. **Reminders:** both plans send one 24 hours and one 1 hour before a session. On Starter, WhatsApp reminders are free for 14 days from the first confirmed booking; **Pro** keeps them on always and adds WhatsApp reschedule alerts.\n\nWhat's the actual issue?",
     "enabled": true,
     "category": "General"
   },

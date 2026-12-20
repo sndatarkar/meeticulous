@@ -1872,7 +1872,7 @@ PROFESSION_LANDING['yoga-instructors'] = {
     },
     {
       q: 'Do students get WhatsApp reminders?',
-      a: 'Yes. Reminders go to you and the student 24 hours before class on every plan, and Pro adds a reminder 1 hour before. On the free plan, WhatsApp reminders run for the first 60 days after signup and then continue by email.',
+      a: 'Yes. Reminders go to you and the student 24 hours before class on every plan, and Pro adds a reminder 1 hour before. On the free plan, WhatsApp reminders run for the first 14 days after your first booking and then continue by email.',
     },
     {
       q: 'How much does it cost?',
