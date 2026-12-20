@@ -1,0 +1,715 @@
+{
+  "article": "/blog/paid-appointment-booking-apps-india",
+  "checked_on": "2026-12-20",
+  "apps": [
+    {
+      "app": "Meeticulous",
+      "free_plan": {
+        "value": "Starter: ₹0, unlimited services and bookings, UPI payments, 9% commission per paid appointment (GST included)",
+        "source_url": "https://meeticulous.com/pricing",
+        "checked_on": "2026-12-20"
+      },
+      "cheapest_paid_plan": {
+        "value": "Pro: ₹199/month or ₹1,199/year, GST included; 0% platform commission on appointments",
+        "source_url": "https://meeticulous.com/pricing",
+        "checked_on": "2026-12-20"
+      },
+      "upi_at_booking": {
+        "value": "Yes, built in via Razorpay checkout; paid booking stays pending until payment is verified",
+        "source_url": "https://meeticulous.com/features/payments",
+        "checked_on": "2026-12-20"
+      },
+      "payment_gateways": {
+        "value": "Razorpay (Route payouts to host's linked account)",
+        "source_url": "https://meeticulous.com/host-fees",
+        "checked_on": "2026-12-20"
+      },
+      "platform_commission": {
+        "value": "Starter 9%, Pro 0% on appointments (GST-inclusive); guest pays ₹10 Platform Fee on appointments ≥ ₹300",
+        "source_url": "https://meeticulous.com/host-fees",
+        "checked_on": "2026-12-20"
+      },
+      "gateway_fee": {
+        "value": "Actual gateway charge on appointments borne by host, passed through at cost",
+        "source_url": "https://meeticulous.com/host-fees",
+        "checked_on": "2026-12-20"
+      },
+      "whatsapp_reminders": {
+        "value": "Listed on both plans; NOT sending in production (live DB 2026-12-20: 0 notification providers, 0 WhatsApp messages in 30 days). Email reminders 24h and 1h live.",
+        "source_url": "https://meeticulous.com/pricing",
+        "checked_on": "2026-12-20"
+      },
+      "gst_invoice_to_client": {
+        "value": "No. GST tax invoice issued to the host for Meeticulous's commission only; host invoices own service",
+        "source_url": "https://meeticulous.com/host-fees",
+        "checked_on": "2026-12-20"
+      },
+      "payout_timing": {
+        "value": "Razorpay Route transfer held until ~24 hours after the scheduled end, then released; KYC required",
+        "source_url": "https://meeticulous.com/host-fees",
+        "checked_on": "2026-12-20"
+      },
+      "no_show_refund": {
+        "value": "Host cancels/no-show: guest refunded in full. Guest cancels in refundable window: guest refunded the price, Platform Fee and processing not refunded",
+        "source_url": "https://meeticulous.com/host-fees",
+        "checked_on": "2026-12-20"
+      },
+      "free_trial": {
+        "value": "Not applicable (free Starter plan)",
+        "source_url": "https://meeticulous.com/pricing",
+        "checked_on": "2026-12-20"
+      },
+      "tds_tcs": {
+        "value": "TDS 0.1% (194-O, PAN on file; 5% without PAN); TCS 0.5% only if GST-registered",
+        "source_url": "https://meeticulous.com/host-fees",
+        "checked_on": "2026-12-20"
+      }
+    },
+    {
+      "app": "Topmate",
+      "free_plan": {
+        "value": "No subscription; commission only",
+        "source_url": "https://topmate.io/fees",
+        "checked_on": "2026-12-20"
+      },
+      "cheapest_paid_plan": {
+        "value": "None; Custom tier for ₹10L+/month creators",
+        "source_url": "https://topmate.io/pricing",
+        "checked_on": "2026-12-20"
+      },
+      "upi_at_booking": {
+        "value": "Yes: buyers pay when they book, by UPI or card in India",
+        "source_url": "https://topmate.io/for/therapists",
+        "checked_on": "2026-12-20"
+      },
+      "payment_gateways": {
+        "value": "Topmate collects: INR via PayU and Razorpay; international via Airwallex and Stripe",
+        "source_url": "https://topmate.io/features/meetings",
+        "checked_on": "2026-12-20"
+      },
+      "platform_commission": {
+        "value": "10% own link, 20% new buyer via marketplace; 18% GST on fee (INR)",
+        "source_url": "https://topmate.io/fees",
+        "checked_on": "2026-12-20"
+      },
+      "gateway_fee": {
+        "value": "Transaction charge min 2% INR (+GST), 3–6% international, from creator earnings; ₹1,000 own-link example keeps ₹880 before tax",
+        "source_url": "https://topmate.io/fees",
+        "checked_on": "2026-12-20"
+      },
+      "buyer_fee": {
+        "value": "₹0 up to ₹100, ₹5 for ₹101–199, ₹10 from ₹200",
+        "source_url": "https://topmate.io/fees",
+        "checked_on": "2026-12-20"
+      },
+      "whatsapp_reminders": {
+        "value": "WhatsApp booking confirmation native; reminders not stated",
+        "source_url": "https://topmate.io/features/meetings",
+        "checked_on": "2026-12-20"
+      },
+      "gst_invoice_to_client": {
+        "value": "Not stated; monthly consolidated tax invoice for Topmate's fee to creators with GSTIN",
+        "source_url": "https://topmate72420835211887570.freshdesk.com/support/solutions/articles/1070000141051-topmate-payout-guidelines",
+        "checked_on": "2026-12-20"
+      },
+      "payout_timing": {
+        "value": "INR withdrawals processed within 7 days of request; ₹20 fee below ₹500",
+        "source_url": "https://topmate72420835211887570.freshdesk.com/support/solutions/articles/1070000141051-topmate-payout-guidelines",
+        "checked_on": "2026-12-20"
+      },
+      "no_show_refund": {
+        "value": "Creator sets policy; keeps payment for no-shows on non-refundable sessions; buyer refunded if expert doesn't join",
+        "source_url": "https://topmate.io/refunds",
+        "checked_on": "2026-12-20"
+      },
+      "free_trial": {
+        "value": "Not applicable",
+        "source_url": "https://topmate.io/pricing",
+        "checked_on": "2026-12-20"
+      }
+    },
+    {
+      "app": "SuperProfile",
+      "note": {
+        "value": "Run by Cosmofeed Technologies; cosmofeed.com sign-ups route to SuperProfile",
+        "source_url": "https://cosmofeed.com/",
+        "checked_on": "2026-12-20"
+      },
+      "free_plan": {
+        "value": "₹0; cannot publish paid sessions (drafts only)",
+        "source_url": "https://superprofile.bio/in/pricing",
+        "checked_on": "2026-12-20"
+      },
+      "cheapest_paid_plan": {
+        "value": "Basic ₹499/month (₹99 first month) or ₹4,999/year, GST included",
+        "source_url": "https://superprofile.bio/in/pricing",
+        "checked_on": "2026-12-20"
+      },
+      "upi_at_booking": {
+        "value": "Yes, own checkout (UPI, cards, netbanking) after KYC",
+        "source_url": "https://superprofile.bio/products/bookings",
+        "checked_on": "2026-12-20"
+      },
+      "payment_gateways": {
+        "value": "SuperProfile's shared Cashfree merchant account in India; Stripe/PayPal etc outside India",
+        "source_url": "https://superprofile.bio/guides/payment-link-for-creators-india",
+        "checked_on": "2026-12-20"
+      },
+      "platform_commission": {
+        "value": "5% platform fee on sales + GST on fee (India)",
+        "source_url": "https://superprofile.bio/in/pricing",
+        "checked_on": "2026-12-20"
+      },
+      "gateway_fee": {
+        "value": "Processing fees deducted; rate Not stated",
+        "source_url": "https://cosmofeed.com/about/terms-and-conditions.html",
+        "checked_on": "2026-12-20"
+      },
+      "whatsapp_reminders": {
+        "value": "Not stated; confirmation and reminder emails",
+        "source_url": "https://iris.superprofile.bio/help/cosmofeed/articles/how-to-use-the-bookings-feature-in-superprofile",
+        "checked_on": "2026-12-20"
+      },
+      "gst_invoice_to_client": {
+        "value": "Not stated; buyer can download an invoice per purchase",
+        "source_url": "https://iris.superprofile.bio/help/cosmofeed/articles/help-for-your-customers",
+        "checked_on": "2026-12-20"
+      },
+      "payout_timing": {
+        "value": "T+1, min ₹50",
+        "source_url": "https://iris.superprofile.bio/help/cosmofeed/articles/what-should-i-do-if-my-payment-has-not-been-received-in-my-bank-account",
+        "checked_on": "2026-12-20"
+      },
+      "no_show_refund": {
+        "value": "Creator-set session policy; refunds via creator then support",
+        "source_url": "https://iris.superprofile.bio/help/cosmofeed/articles/how-do-i-get-a-refund-for-my-purchase",
+        "checked_on": "2026-12-20"
+      },
+      "free_trial": {
+        "value": "None; ₹99 first month",
+        "source_url": "https://iris.superprofile.bio/help/cosmofeed/articles/plans-billing",
+        "checked_on": "2026-12-20"
+      }
+    },
+    {
+      "app": "Zoho Bookings",
+      "free_plan": {
+        "value": "1 user, 1 event type, 1 calendar, no payments",
+        "source_url": "https://www.zoho.com/bookings/plan-comparison.html",
+        "checked_on": "2026-12-20"
+      },
+      "cheapest_paid_plan": {
+        "value": "Premium (needed for payments) ₹540/user/month yearly or ₹720 monthly, plus GST; Basic ₹360/₹480 has no payments",
+        "source_url": "https://www.zoho.com/bookings/pricing.html",
+        "checked_on": "2026-12-20"
+      },
+      "upi_at_booking": {
+        "value": "Via own Razorpay account on Premium",
+        "source_url": "https://help.zoho.com/portal/en/kb/bookings/integrations/payments/articles/bookings-configure-payments",
+        "checked_on": "2026-12-20"
+      },
+      "payment_gateways": {
+        "value": "Stripe, Authorize.Net, Forte, PayPal, Razorpay, Mercado Pago, 2checkout; one at a time",
+        "source_url": "https://help.zoho.com/portal/en/kb/bookings/integrations/payments/articles/bookings-configure-payments",
+        "checked_on": "2026-12-20"
+      },
+      "platform_commission": {
+        "value": "0%",
+        "source_url": "https://www.zoho.com/bookings/integrations/payment-gateway.html",
+        "checked_on": "2026-12-20"
+      },
+      "whatsapp_reminders": {
+        "value": "Native on Premium; needs own WhatsApp Business account and Meta verification",
+        "source_url": "https://www.zoho.com/bookings/integrations/whatsapp.html",
+        "checked_on": "2026-12-20"
+      },
+      "gst_invoice_to_client": {
+        "value": "Not stated",
+        "source_url": "https://www.zoho.com/bookings/integrations/payment-gateway.html",
+        "checked_on": "2026-12-20"
+      },
+      "payout_timing": {
+        "value": "Not stated (gateway's)",
+        "source_url": "https://help.zoho.com/portal/en/kb/bookings/integrations/payments/articles/bookings-configure-payments",
+        "checked_on": "2026-12-20"
+      },
+      "no_show_refund": {
+        "value": "Not stated for refunds; no-show notification trigger exists",
+        "source_url": "https://www.zoho.com/bookings/integrations/whatsapp.html",
+        "checked_on": "2026-12-20"
+      },
+      "free_trial": {
+        "value": "15-day Premium trial",
+        "source_url": "https://www.zoho.com/bookings/",
+        "checked_on": "2026-12-20"
+      }
+    },
+    {
+      "app": "DaySchedule",
+      "free_plan": {
+        "value": "One person, booking page, no payments or reminders",
+        "source_url": "https://dayschedule.com/docs/faq",
+        "checked_on": "2026-12-20"
+      },
+      "cheapest_paid_plan": {
+        "value": "Professional ₹699/user/month + 18% GST",
+        "source_url": "https://dayschedule.com/pricing",
+        "checked_on": "2026-12-20"
+      },
+      "upi_at_booking": {
+        "value": "Yes via own Razorpay or Cashfree; booking confirmed when payment succeeds",
+        "source_url": "https://dayschedule.com/docs/razorpay-payments",
+        "checked_on": "2026-12-20"
+      },
+      "payment_gateways": {
+        "value": "Stripe, PayPal, Razorpay, Cashfree (beta)",
+        "source_url": "https://dayschedule.com/docs/accept-payments",
+        "checked_on": "2026-12-20"
+      },
+      "platform_commission": {
+        "value": "0%",
+        "source_url": "https://dayschedule.com/docs/faq",
+        "checked_on": "2026-12-20"
+      },
+      "whatsapp_reminders": {
+        "value": "Native on paid plans; own number via WhatsApp Cloud API, Wati, AiSensy",
+        "source_url": "https://dayschedule.com/docs/whatsapp-reminders",
+        "checked_on": "2026-12-20"
+      },
+      "gst_invoice_to_client": {
+        "value": "Not stated; invoices own subscription with 18% GST",
+        "source_url": "https://dayschedule.com/docs/billing-and-plans",
+        "checked_on": "2026-12-20"
+      },
+      "payout_timing": {
+        "value": "Not stated (gateway's)",
+        "source_url": "https://dayschedule.com/docs/accept-payments",
+        "checked_on": "2026-12-20"
+      },
+      "no_show_refund": {
+        "value": "Manual refunds in gateway; cancel does not refund; mark no-show",
+        "source_url": "https://dayschedule.com/docs/reschedule-cancellation-policy",
+        "checked_on": "2026-12-20"
+      },
+      "free_trial": {
+        "value": "7 days on paid plans",
+        "source_url": "https://dayschedule.com/docs/billing-and-plans",
+        "checked_on": "2026-12-20"
+      }
+    },
+    {
+      "app": "Calendly",
+      "free_plan": {
+        "value": "1 event type, no payments, no automated reminders",
+        "source_url": "https://calendly.com/pricing",
+        "checked_on": "2026-12-20"
+      },
+      "cheapest_paid_plan": {
+        "value": "Standard US$10/seat/month billed yearly; monthly price not shown on live page",
+        "source_url": "https://calendly.com/pricing",
+        "checked_on": "2026-12-20"
+      },
+      "billing_currency": {
+        "value": "USD (GBP/EUR for UK/Eurozone); INR not offered",
+        "source_url": "https://calendly.com/help/currencies-and-your-calendly-subscription",
+        "checked_on": "2026-12-20"
+      },
+      "upi_at_booking": {
+        "value": "No (community manager, 16 Dec 2025)",
+        "source_url": "https://community.calendly.com/api-webhook-help-61/how-can-i-accept-upi-payments-for-india-bookings-in-calendly-without-setting-up-a-local-entity-5134",
+        "checked_on": "2026-12-20"
+      },
+      "payment_gateways": {
+        "value": "Stripe (AUD, CAD, EUR, GBP, USD) and PayPal on Standard+",
+        "source_url": "https://calendly.com/help/calendly-stripe",
+        "checked_on": "2026-12-20"
+      },
+      "platform_commission": {
+        "value": "Not stated; Calendly does not hold the money",
+        "source_url": "https://calendly.com/help/payments-faq",
+        "checked_on": "2026-12-20"
+      },
+      "whatsapp_reminders": {
+        "value": "None native; email/SMS workflows; WhatsApp via Callendar integration",
+        "source_url": "https://calendly.com/integration/callendar",
+        "checked_on": "2026-12-20"
+      },
+      "gst_invoice_to_client": {
+        "value": "Not stated",
+        "source_url": "https://calendly.com/help/payments-faq",
+        "checked_on": "2026-12-20"
+      },
+      "payout_timing": {
+        "value": "Not stated (gateway's)",
+        "source_url": "https://calendly.com/help/payments-faq",
+        "checked_on": "2026-12-20"
+      },
+      "no_show_refund": {
+        "value": "Cancellation policy on Standard+; refunds manual in Stripe/PayPal",
+        "source_url": "https://calendly.com/help/calendly-stripe",
+        "checked_on": "2026-12-20"
+      },
+      "free_trial": {
+        "value": "14 days",
+        "source_url": "https://calendly.com/pricing",
+        "checked_on": "2026-12-20"
+      }
+    },
+    {
+      "app": "Cal.com",
+      "free_plan": {
+        "value": "Individuals free forever; unlimited event types; Stripe/PayPal payments; workflows",
+        "source_url": "https://cal.com/pricing",
+        "checked_on": "2026-12-20"
+      },
+      "cheapest_paid_plan": {
+        "value": "Teams $12/user/month yearly, $16 monthly",
+        "source_url": "https://cal.com/pricing",
+        "checked_on": "2026-12-20"
+      },
+      "upi_at_booking": {
+        "value": "No; payment apps Stripe, PayPal, Cal Pay, HitPay, BTCPayServer",
+        "source_url": "https://cal.com/apps/categories/payment",
+        "checked_on": "2026-12-20"
+      },
+      "payment_gateways": {
+        "value": "Cal Pay, Stripe, PayPal, HitPay, BTCPayServer",
+        "source_url": "https://cal.com/features/payments",
+        "checked_on": "2026-12-20"
+      },
+      "platform_commission": {
+        "value": "No Cal.com fee stated for Stripe/PayPal; Cal Pay has application fees",
+        "source_url": "https://cal.com/help/cal-pay",
+        "checked_on": "2026-12-20"
+      },
+      "whatsapp_reminders": {
+        "value": "Workflow action by SMS or WhatsApp; WhatsApp text not customisable",
+        "source_url": "https://cal.com/help/workflows/workflowsoverview",
+        "checked_on": "2026-12-20"
+      },
+      "gst_invoice_to_client": {
+        "value": "Not stated",
+        "source_url": "https://cal.com/help/bookings/paid-bookings",
+        "checked_on": "2026-12-20"
+      },
+      "payout_timing": {
+        "value": "Not stated (gateway's)",
+        "source_url": "https://cal.com/help/cal-pay",
+        "checked_on": "2026-12-20"
+      },
+      "no_show_refund": {
+        "value": "Refund policy per link; no-show fee via saved Stripe card",
+        "source_url": "https://cal.com/help/bookings/paid-bookings",
+        "checked_on": "2026-12-20"
+      },
+      "free_trial": {
+        "value": "14 days on Teams",
+        "source_url": "https://cal.com/pricing",
+        "checked_on": "2026-12-20"
+      }
+    },
+    {
+      "app": "Setmore",
+      "free_plan": {
+        "value": "Up to 4 users, unlimited appointments, payments via Square/Stripe/PayPal/LawPay, email reminders",
+        "source_url": "https://www.setmore.com/pricing",
+        "checked_on": "2026-12-20"
+      },
+      "cheapest_paid_plan": {
+        "value": "Pro $5/user/month yearly, $12 monthly",
+        "source_url": "https://www.setmore.com/llm-info",
+        "checked_on": "2026-12-20"
+      },
+      "upi_at_booking": {
+        "value": "No",
+        "source_url": "https://support.setmore.com/en/articles/491039-take-payments-from-your-booking-page",
+        "checked_on": "2026-12-20"
+      },
+      "payment_gateways": {
+        "value": "Square, Stripe, PayPal, LawPay",
+        "source_url": "https://support.setmore.com/en/articles/491039-take-payments-from-your-booking-page",
+        "checked_on": "2026-12-20"
+      },
+      "platform_commission": {
+        "value": "0% ('never takes a cut')",
+        "source_url": "https://www.setmore.com/llm-info",
+        "checked_on": "2026-12-20"
+      },
+      "whatsapp_reminders": {
+        "value": "None; SMS reminders cannot be sent to India (+91)",
+        "source_url": "https://support.setmore.com/en/articles/7003313-sms-regulation-and-fair-usage-policy",
+        "checked_on": "2026-12-20"
+      },
+      "gst_invoice_to_client": {
+        "value": "Not stated",
+        "source_url": "https://www.setmore.com/pricing",
+        "checked_on": "2026-12-20"
+      },
+      "payout_timing": {
+        "value": "Not stated (gateway's)",
+        "source_url": "https://support.setmore.com/en/articles/491039-take-payments-from-your-booking-page",
+        "checked_on": "2026-12-20"
+      },
+      "no_show_refund": {
+        "value": "Cancellation policy; deposits on Pro; refunds not covered",
+        "source_url": "https://support.setmore.com/en/articles/491039-take-payments-from-your-booking-page",
+        "checked_on": "2026-12-20"
+      },
+      "free_trial": {
+        "value": "No trial; Pro 30-day refund",
+        "source_url": "https://www.setmore.com/pricing",
+        "checked_on": "2026-12-20"
+      }
+    },
+    {
+      "app": "Picktime",
+      "free_plan": {
+        "value": "Free forever, unlimited appointments, 3 users, PayPal payments only",
+        "source_url": "https://www.picktime.com/pricing",
+        "checked_on": "2026-12-20"
+      },
+      "cheapest_paid_plan": {
+        "value": "Starter US$3/user/month yearly, US$4 monthly",
+        "source_url": "https://www.picktime.com/pricing",
+        "checked_on": "2026-12-20"
+      },
+      "upi_at_booking": {
+        "value": "No: UPI listed under Stripe connector; Stripe does not offer UPI to India-based accounts",
+        "source_url": "https://www.picktime.com/features/payments",
+        "checked_on": "2026-12-20"
+      },
+      "payment_gateways": {
+        "value": "PayPal (all plans), Stripe and Square (Starter+)",
+        "source_url": "https://www.picktime.com/integrations",
+        "checked_on": "2026-12-20"
+      },
+      "platform_commission": {
+        "value": "Contradictory: FAQ 0.5% on PayPal (Free, Starter), 0% Pro; elsewhere 0% on any plan",
+        "source_url": "https://www.picktime.com/features/payments",
+        "checked_on": "2026-12-20"
+      },
+      "whatsapp_reminders": {
+        "value": "None (contact icon only)",
+        "source_url": "https://support.picktime.com/en/article/how-to-add-or-update-whatsapp-contact-info-on-your-picktime-booking-page-1v57mpd/",
+        "checked_on": "2026-12-20"
+      },
+      "gst_invoice_to_client": {
+        "value": "Invoices available; GST fields not stated",
+        "source_url": "https://www.picktime.com/features/invoice",
+        "checked_on": "2026-12-20"
+      },
+      "payout_timing": {
+        "value": "Not stated (gateway's)",
+        "source_url": "https://www.picktime.com/features/payments",
+        "checked_on": "2026-12-20"
+      },
+      "no_show_refund": {
+        "value": "Cancellation notice, deposits; refunds via provider",
+        "source_url": "https://support.picktime.com/en/article/how-to-set-a-booking-cancellation-notice-period-in-picktime-7sm86v/",
+        "checked_on": "2026-12-20"
+      },
+      "free_trial": {
+        "value": "None (free plan)",
+        "source_url": "https://www.picktime.com/pricing",
+        "checked_on": "2026-12-20"
+      }
+    },
+    {
+      "app": "Appointy",
+      "free_plan": {
+        "value": "1 staff, 5 services, 100 appointments/month, Square payments",
+        "source_url": "https://www.appointy.com/pricing/",
+        "checked_on": "2026-12-20"
+      },
+      "cheapest_paid_plan": {
+        "value": "Growth US$19.99/month yearly, $29.99 monthly; excl. taxes",
+        "source_url": "https://www.appointy.com/pricing/",
+        "checked_on": "2026-12-20"
+      },
+      "upi_at_booking": {
+        "value": "No (no Indian gateway)",
+        "source_url": "https://help.appointy.com/hc/en-us/articles/360034745631-Step-4-Integrate-with-a-payment-gateway",
+        "checked_on": "2026-12-20"
+      },
+      "payment_gateways": {
+        "value": "Square, Stripe, PayPal, Authorize.Net",
+        "source_url": "https://www.appointy.com/pricing/",
+        "checked_on": "2026-12-20"
+      },
+      "platform_commission": {
+        "value": "Not stated",
+        "source_url": "https://www.appointy.com/business-terms-of-service/",
+        "checked_on": "2026-12-20"
+      },
+      "whatsapp_reminders": {
+        "value": "None found; email and credit-based SMS",
+        "source_url": "https://help.appointy.com/hc/en-us/articles/215055486-How-to-send-text-alerts-to-reduce-No-Show",
+        "checked_on": "2026-12-20"
+      },
+      "gst_invoice_to_client": {
+        "value": "Tax by name and %; GST fields not stated",
+        "source_url": "https://help.appointy.com/hc/en-us/articles/360033355352-Charging-tax-for-your-services",
+        "checked_on": "2026-12-20"
+      },
+      "payout_timing": {
+        "value": "Not stated (gateway's)",
+        "source_url": "https://help.appointy.com/hc/en-us/articles/360034007372-Getting-started-with-online-payments-in-Appointy",
+        "checked_on": "2026-12-20"
+      },
+      "no_show_refund": {
+        "value": "Notice rules; refunds via Stripe/Square inside app",
+        "source_url": "https://help.appointy.com/hc/en-us/articles/360039594651-How-to-Process-or-Record-a-Refund-for-a-Booking-in-Appointy",
+        "checked_on": "2026-12-20"
+      },
+      "free_trial": {
+        "value": "14 days",
+        "source_url": "https://www.appointy.com/pricing/",
+        "checked_on": "2026-12-20"
+      }
+    },
+    {
+      "app": "SimplyBook.me",
+      "free_plan": {
+        "value": "10 bookings/month, 1 provider, no online payments",
+        "source_url": "https://simplybook.me/en/pricing",
+        "checked_on": "2026-12-20"
+      },
+      "cheapest_paid_plan": {
+        "value": "Basic €11.9/month yearly, €13.9 monthly (100 bookings)",
+        "source_url": "https://simplybook.me/en/pricing",
+        "checked_on": "2026-12-20"
+      },
+      "upi_at_booking": {
+        "value": "Not stated; India gateways PayPal, Skrill, 2Checkout, Braintree, CCAvenue, PayTabs, Adyen, HitPay",
+        "source_url": "https://simplybook.me/en/booking-system-features/payments/IN",
+        "checked_on": "2026-12-20"
+      },
+      "platform_commission": {
+        "value": "0%",
+        "source_url": "https://simplybook.me/en/pricing",
+        "checked_on": "2026-12-20"
+      },
+      "whatsapp_reminders": {
+        "value": "Native, US$8 per 100 credits, fixed templates",
+        "source_url": "https://simplybook.me/en/whatsapp-notifications",
+        "checked_on": "2026-12-20"
+      },
+      "gst_invoice_to_client": {
+        "value": "Invoices with tax rates; GST fields not stated",
+        "source_url": "https://help.simplybook.me/index.php/SBPay.me_integration",
+        "checked_on": "2026-12-20"
+      },
+      "payout_timing": {
+        "value": "Not stated",
+        "source_url": "https://help.simplybook.me/index.php/SBPay.me",
+        "checked_on": "2026-12-20"
+      },
+      "no_show_refund": {
+        "value": "Cancellation policy; deposits can be kept on no-show; in-app refunds on Premium",
+        "source_url": "https://help.simplybook.me/index.php/Accept_deposits_custom_feature",
+        "checked_on": "2026-12-20"
+      },
+      "free_trial": {
+        "value": "7 days",
+        "source_url": "https://simplybook.me/en/pricing",
+        "checked_on": "2026-12-20"
+      }
+    }
+  ],
+  "excluded": [
+    {
+      "app": "Book A Sloth",
+      "reason": "Founder decision 2026-12-20: brand rule, not named",
+      "checked_on": "2026-12-20"
+    },
+    {
+      "app": "Cosmofeed",
+      "reason": "No standalone 1:1 booking product; sign-ups route to SuperProfile (same company)",
+      "source_url": "https://cosmofeed.com/",
+      "checked_on": "2026-12-20"
+    }
+  ],
+  "sources": {
+    "razorpay": {
+      "value": "Standard 2% platform fee on UPI, domestic cards, netbanking, wallets; intl up to 3%; 18% GST on fee; T+2",
+      "source_url": "https://razorpay.com/pricing/",
+      "checked_on": "2026-12-20"
+    },
+    "cashfree": {
+      "value": "1.95% + taxes standard; UPI as per law",
+      "source_url": "https://www.cashfree.com/payment-gateway-charges/",
+      "checked_on": "2026-12-20"
+    },
+    "gst_oidar": {
+      "value": "Registered Indian recipient of foreign OIDAR/SaaS pays IGST under reverse charge; unregistered → foreign supplier liable",
+      "source_url": "https://www.gstcouncil.gov.in/sites/default/files/e-version-gst-flyers/51_GST_Flyer_Chapter42.pdf",
+      "checked_on": "2026-12-20"
+    },
+    "gst_rate_9984": {
+      "value": "18% (seen in search snippet of official schedule; PDF not opened)",
+      "source_url": "https://gstcouncil.gov.in/sites/default/files/2024-02/gstservicerates.pdf",
+      "checked_on": "2026-12-20"
+    },
+    "gst_threshold": {
+      "value": "Services ₹20 lakh; ₹10 lakh in Manipur, Mizoram, Nagaland, Tripura",
+      "source_url": "https://www.gstcouncil.gov.in/sites/default/files/e-version-gst-flyers/Registration_under_GST_Law_new.pdf",
+      "checked_on": "2026-12-20"
+    },
+    "npci_upi": {
+      "value": "November 2026: 24,715.00 mn transactions, ₹31,12,916.56 cr, 763 banks (verified in browser)",
+      "source_url": "https://www.npci.org.in/product/upi/product-statistics",
+      "checked_on": "2026-12-20"
+    },
+    "fx_ecb": {
+      "value": "18 Dec 2026: EUR/INR 98.8130, EUR/USD 1.0704 → USD/INR 92.31 (cross)",
+      "source_url": "https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html",
+      "checked_on": "2026-12-20"
+    },
+    "forex_markup_sbi": {
+      "value": "3.5% + applicable taxes",
+      "source_url": "https://www.sbicard.com/en/faq/international-limit.page",
+      "checked_on": "2026-12-20"
+    },
+    "forex_markup_icici": {
+      "value": "3.5% + GST (some premium cards lower)",
+      "source_url": "https://www.icici.bank.in/personal-banking/cards/credit-card/travel-easy/international-transactions",
+      "checked_on": "2026-12-20"
+    },
+    "stripe_upi_india": {
+      "value": "Stripe does not support UPI, netbanking, EMIs for India-based accounts",
+      "source_url": "https://support.stripe.com/questions/supported-payment-methods-currencies-and-businesses-for-stripe-accounts-in-india",
+      "checked_on": "2026-12-20"
+    },
+    "stripe_india_invite": {
+      "value": "Stripe India accounts invite-only",
+      "source_url": "https://support.stripe.com/questions/india-faq",
+      "checked_on": "2026-12-20"
+    },
+    "no_show_review": {
+      "value": "Average no-show ~23% (105 studies, mostly healthcare, not India) — not used in article",
+      "source_url": "https://ideas.repec.org/a/eee/hepoli/v122y2018i4p412-421.html",
+      "checked_on": "2026-12-20"
+    },
+    "sms_reminders_cochrane": {
+      "value": "SMS reminders: attendance 67.8% → 78.6% (RR 1.14) — not used in article",
+      "source_url": "https://www.cochrane.org/CD007458",
+      "checked_on": "2026-12-20"
+    },
+    "deposits_evidence": {
+      "value": "No randomised trial found on deposits reducing no-shows; article labels no-show math as illustration",
+      "source_url": "https://ideas.repec.org/a/eee/hepoli/v122y2018i4p412-421.html",
+      "checked_on": "2026-12-20"
+    }
+  },
+  "spot_check": {
+    "date": "2026-12-20",
+    "rechecked_live": [
+      "Zoho Bookings ₹540/₹720 (pricing page HTML)",
+      "Calendly Standard US$10 (pricing page JSON-LD)",
+      "DaySchedule ₹699 (INR toggle in browser)",
+      "SuperProfile ₹499 / ₹4,999 / 5% fee (browser)",
+      "Topmate 10% / 20% / 2% (browser)",
+      "NPCI Nov 2026 volume (browser)"
+    ]
+  }
+}

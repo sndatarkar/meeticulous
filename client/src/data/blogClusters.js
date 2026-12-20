@@ -32,6 +32,8 @@ export const POST_TAGS = {
   'how-to-thank-customers-for-feedback': ['client-reviews'],
   'how-to-ask-clients-for-feedback': ['client-reviews'],
   // India SEO batch (Oct 2026): own clusters so the batch links within itself.
+  // Pillar of india-pricing from Jan 2027 (the Oct posts it replaces are retired).
+  'paid-appointment-booking-apps-india': ['india-pricing', 'get-paid', 'no-shows'],
   'best-appointment-booking-apps-india': ['india-pricing'],
   'calendly-pricing-india': ['india-pricing'],
   'calendly-upi-payments': ['india-pricing', 'get-paid'],
@@ -190,7 +192,7 @@ export const BLOG_CLUSTERS = [
     tags: ['teaching'], priority: 131,
     description: 'Running tuition and yoga classes: setup, fees and fee reminders.',
     priorityLinks: ['tuition-fee-reminder-message', 'how-to-start-online-yoga-classes'] },
-  { key: 'india-pricing', keyword: 'booking tool pricing in India', pillar: 'best-appointment-booking-apps-india',
+  { key: 'india-pricing', keyword: 'booking tool pricing in India', pillar: 'paid-appointment-booking-apps-india',
     tags: ['india-pricing'], priority: 130,
     description: 'Booking and creator tools compared in rupees: pricing, commission, UPI.',
     priorityLinks: ['calendly-pricing-india', 'topmate-commission', 'calendly-upi-payments'] },
