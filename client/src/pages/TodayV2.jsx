@@ -519,6 +519,7 @@ const TodayV2 = () => {
   const [openId, setOpenId] = useState(null);
   const [proPlan, setProPlan] = useState(null);
   const [onb, setOnb] = useState(null);
+  const [onbDone, setOnbDone] = useState(false);
   const isFree = isFreePlan(user?.plan);
 
   const load = useCallback(() => {
@@ -544,7 +545,11 @@ const TodayV2 = () => {
       .catch(() => setStatus('error'));
   }, []);
   useEffect(() => { load(); }, [load]);
-  useEffect(() => { getOnboardingStatus().then((r) => setOnb(r?.data ?? null)).catch(() => {}); }, []);
+  // Only a host with zero bookings ever sees the tip, so only they fetch the goal.
+  useEffect(() => {
+    if (status !== 'ready' || bookings.length > 0) return;
+    getOnboardingStatus().then((r) => setOnb(r?.data ?? null)).catch(() => {}).finally(() => setOnbDone(true));
+  }, [status, bookings.length]);
 
   const series = useMemo(() => revenueSeries(bookings), [bookings]);
   const thisMonth = series.at(-1)?.revenue || 0;
@@ -626,7 +631,7 @@ const TodayV2 = () => {
         {loading ? sk('h-[220px]') : <TodaySchedule todays={todays} onOpen={setOpenId} go={go} />}
       </section>
 
-      {!loading && bookings.length === 0 && <GoalTip goal={onb?.goal} category={onb?.primaryCategory} go={go} onCopy={copyLink} />}
+      {!loading && onbDone && bookings.length === 0 && <GoalTip goal={onb?.goal} category={onb?.primaryCategory} go={go} onCopy={copyLink} />}
 
       <section aria-label="Your week and numbers" className="grid grid-cols-1 gap-4 lg:grid-cols-2 lg:gap-5">
         {!loading && bookings.length === 0 ? <div className="lg:col-span-2"><NewHostNumbers views={views} onOpen={() => go(pageTo)} /></div> : <>
