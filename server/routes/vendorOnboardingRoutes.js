@@ -10,6 +10,7 @@ const {
   advanceToLive,
   markComplete,
   getOnboardingStatus,
+  saveGoal,
   skipCalendar,
 } = require('../controllers/vendorOnboardingController');
 const { protect } = require('../middleware/authMiddleware');
@@ -77,6 +78,15 @@ router.post('/save-details', protect, async (req, res) => {
   try {
     const profile = await saveDetails(req.user.id, req.body || {});
     res.json({ ok: true, profile });
+  } catch (e) { res.status(400).json({ message: e.message }); }
+});
+
+// ── Protected: Save goal / monthly target (signup v2) ─────────────────────
+// POST /api/onboarding/save-goal  Body: { goal?, target?, clearDraft? }
+router.post('/save-goal', protect, async (req, res) => {
+  try {
+    const { goal, target, clearDraft } = req.body || {};
+    res.json({ ok: true, ...(await saveGoal(req.user.id, { goal, target, clearDraft: !!clearDraft })) });
   } catch (e) { res.status(400).json({ message: e.message }); }
 });
 
