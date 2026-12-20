@@ -122,6 +122,15 @@ function OdometerPrice({ value, currency, locale }) {
   );
 }
 
+/* Ticket stub (founder 2026-12-20, from a lifetime-licence card reference): price
+   stub on the LEFT, what's included on the RIGHT, split by a dashed perforation
+   with a half-circle notch cut top and bottom. The notches are a mask, so they
+   show whatever sits behind the card. Flat fill, no shadow (BRAND_RULES). On
+   mobile the halves stack and the perforation turns horizontal, no notches. */
+const STUB_MASK =
+  "lg:[mask-image:radial-gradient(circle_12px_at_40%_0,transparent_11px,#000_12px),radial-gradient(circle_12px_at_40%_100%,transparent_11px,#000_12px)] " +
+  "lg:[mask-size:100%_51%] lg:[mask-position:top,bottom] lg:[mask-repeat:no-repeat]";
+
 function PlanCard({
   plan,
   intro,
@@ -130,6 +139,7 @@ function PlanCard({
   locale,
   suffix,
   note,
+  perks,
   cta,
   ctaTo,
   yearly,
@@ -138,61 +148,73 @@ function PlanCard({
   Heading,
 }) {
   return (
-    <div className="overflow-hidden rounded-3xl border border-black/5 bg-white shadow-[0_24px_60px_-34px_rgba(61,5,22,0.4)]">
-      <div className="grid lg:grid-cols-[1.4fr_1fr]">
-        {/* LEFT — who it's for + what's included */}
-        <div className="p-7 sm:p-10">
-          <Heading className="font-display text-3xl font-extrabold tracking-tight text-ink sm:text-4xl">
-            {plan.name} Plan
-          </Heading>
-          <p className="mt-4 max-w-[480px] text-[15px] leading-relaxed text-muted">
-            {plan.persona.blurb}
-          </p>
-
-          <p className="mt-8 font-semibold text-maroon">
-            {intro.lead}{" "}
-            <span className="underline decoration-maroon/40 decoration-2 underline-offset-4">
-              {intro.accent}
-            </span>
-          </p>
-          <div className="mt-3 h-px w-full bg-black/5" />
-
-          <ul className="mt-5 grid gap-x-8 gap-y-3 sm:grid-cols-2">
-            {plan.features.map((f) => (
-              <li key={f} className="flex items-start gap-2.5 text-[15px] text-neutral-700">
-                <Check size={18} className="mt-0.5 flex-shrink-0 text-maroon" aria-hidden />
-                <span>{f}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
-
-        {/* RIGHT — price + CTA */}
-        <div className="flex flex-col justify-center border-t border-black/5 bg-cream p-7 text-center sm:p-10 lg:border-l lg:border-t-0">
-          <div className="flex items-center justify-between gap-3">
-            {onToggle && <BillToggle yearly={yearly} onChange={onToggle} />}
+    <div className={`rounded-3xl bg-white ${STUB_MASK}`}>
+      <div className="grid lg:grid-cols-[2fr_3fr]">
+        {/* LEFT — the stub: plan, price, CTA */}
+        <div className="flex flex-col p-7 sm:p-10">
+          <div className="flex flex-wrap items-center gap-3 leading-none">
+            <Heading className="mb-0 font-display text-2xl font-extrabold leading-none tracking-tight text-ink sm:text-3xl">
+              {plan.name} Plan
+            </Heading>
             {chip && (
-              <span className="ml-auto rounded-full bg-maroon/10 px-2.5 py-1 text-xs font-bold text-maroon">
+              <span className="rounded-full bg-maroon/10 px-2.5 py-1 text-xs font-bold text-maroon">
                 {chip}
               </span>
             )}
           </div>
 
-          <p className="mt-6 flex items-baseline justify-center gap-1.5">
-            <span className="font-display text-5xl font-extrabold text-ink sm:text-6xl">
+          <p className="mt-6 flex items-end gap-2">
+            <span className="font-display text-6xl font-extrabold leading-none text-ink sm:text-7xl">
               <OdometerPrice value={amount} currency={currency} locale={locale} />
             </span>
-            <span className="text-left text-sm font-semibold leading-tight text-muted">{suffix}</span>
+            <span className="pb-1 text-sm font-semibold leading-tight text-muted">{suffix}</span>
           </p>
-          <p className="mt-2 text-sm text-muted" aria-live={onToggle ? "polite" : undefined}>{note}</p>
+          <p className="mt-3 text-sm text-muted" aria-live={onToggle ? "polite" : undefined}>{note}</p>
+          {onToggle && (
+            <div className="mt-4">
+              <BillToggle yearly={yearly} onChange={onToggle} />
+            </div>
+          )}
 
-          <Link
-            to={ctaTo}
-            className="mt-7 inline-flex w-full items-center justify-center gap-1.5 rounded-full bg-maroon px-6 py-3.5 text-sm font-semibold text-white transition-opacity hover:opacity-90 hover:no-underline"
-          >
-            {cta}
-          </Link>
-          <p className="mt-4 text-xs text-muted">Cancel anytime. No contracts.</p>
+          <div className="mt-6 h-px w-full bg-black/10" />
+          <ul className="mt-5 grid grid-cols-2 gap-x-4 gap-y-3">
+            {perks.map((p) => (
+              <li key={p} className="flex items-start gap-2 text-[13px] text-neutral-700">
+                <Check size={15} className="mt-0.5 flex-shrink-0 text-maroon" aria-hidden />
+                <span>{p}</span>
+              </li>
+            ))}
+          </ul>
+          <div className="mt-5 h-px w-full bg-black/10" />
+
+          <div className="mt-6 flex flex-wrap items-center gap-4">
+            <Link
+              to={ctaTo}
+              className="inline-flex items-center justify-center rounded-full bg-maroon px-7 py-3.5 text-sm font-semibold text-white transition-opacity hover:opacity-90 hover:no-underline"
+            >
+              {cta}
+            </Link>
+            <span className="text-xs leading-snug text-muted">{plan.persona.blurb}</span>
+          </div>
+        </div>
+
+        {/* RIGHT — what's included, past the perforation */}
+        <div className="border-t-2 border-dashed border-black/15 p-7 sm:p-10 lg:border-l-2 lg:border-t-0">
+          <p className="text-sm font-semibold text-ink">
+            {intro.lead}{" "}
+            <span className="text-maroon underline decoration-maroon/40 decoration-2 underline-offset-4">
+              {intro.accent}
+            </span>
+          </p>
+          <div className="mt-3 h-px w-full bg-black/10" />
+          <ul className="mt-5 grid gap-x-8 gap-y-3 sm:grid-cols-2">
+            {plan.features.map((f) => (
+              <li key={f} className="flex items-start gap-2.5 text-[14px] text-neutral-700">
+                <Check size={16} className="mt-0.5 flex-shrink-0 text-maroon" aria-hidden />
+                <span>{f}</span>
+              </li>
+            ))}
+          </ul>
         </div>
       </div>
     </div>
@@ -234,6 +256,7 @@ export default function BlogSeoPricing({ startLabel = "Get Started - Free", head
         yearly={yearly}
         onToggle={setYearly}
         chip={yearly ? `Save ${proSave}` : undefined}
+        perks={["0% platform commission", "Cancel anytime", "No contracts", "Every new feature"]}
         Heading={headingAs}
       />
       <PlanCard
@@ -247,6 +270,7 @@ export default function BlogSeoPricing({ startLabel = "Get Started - Free", head
         cta={startLabel}
         ctaTo={ROUTE_START}
         chip="Always free"
+        perks={["No card needed", "Unlimited bookings", "Paid only when you are", "Upgrade anytime"]}
         Heading={headingAs}
       />
     </div>

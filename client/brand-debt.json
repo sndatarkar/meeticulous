@@ -326,9 +326,6 @@
     "radius": 3,
     "shadow": 2
   },
-  "components/home/BlogSeoPricing.jsx": {
-    "shadow": 1
-  },
   "components/home/HomeHero.jsx": {
     "colour": 2,
     "radius": 2,
