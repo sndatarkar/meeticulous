@@ -356,3 +356,9 @@
 .cl-route__town[data-fx] { z-index: 1; }
 .cl-route__town[data-fx].is-stamped .cl-route__pin { animation: none; }
 @media (prefers-reduced-motion: reduce) { .cl-route__town[data-fx] .cl-route__pin { transform: none; transition: none; } }
+/* Effects rise above the pin, so the meaning card drops below the name. */
+.cl-route__town[data-fx] .cl-route__meaning {
+  bottom: auto; top: calc(100% + 8px); transform-origin: 50% 0;
+  animation-name: cl-meaning-down;
+}
+@keyframes cl-meaning-down { from { opacity: 0; transform: translate(-50%, -6px) scale(0.9); } to { opacity: 1; transform: translate(-50%, 0) scale(1); } }
