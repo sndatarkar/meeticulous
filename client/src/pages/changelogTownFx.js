@@ -38,22 +38,16 @@ const run = (el, frames, opts) => {
 
 // ── Agni: a campfire on the pin ──────────────────────────────────────
 // Three layered flames (outer rose, mid marigold, inner pink) that flicker
-// upward, two crossed logs, and embers that drift up. Each tap = a bigger fire.
+// upward and embers that drift up. Each tap = a bigger fire.
 const FLAME = (w, h) => `<svg width="${w}" height="${h}" viewBox="0 0 40 60" preserveAspectRatio="none" style="display:block;overflow:visible">
   <path d="M20 0 C26 14 38 22 38 38 C38 50 30 60 20 60 C10 60 2 50 2 38 C2 26 12 22 14 10 C16 18 20 20 20 0Z" fill="var(--mt-rose)"/>
   <path d="M20 16 C24 26 31 31 31 42 C31 51 26 56 20 56 C14 56 9 51 9 42 C9 34 15 31 16 24 C18 30 20 30 20 16Z" fill="var(--mt-marigold)"/>
   <path d="M20 32 C22 38 25 41 25 47 C25 52 23 54 20 54 C17 54 15 52 15 47 C15 43 18 41 18 37 C19 40 20 40 20 32Z" fill="var(--mt-pink)"/>
 </svg>`;
-const LOGS = (w) => `<svg width="${w}" height="${w / 3}" viewBox="0 0 60 20" style="display:block">
-  <rect x="4" y="6" width="52" height="8" rx="4" fill="var(--mt-maroon-dark)" transform="rotate(-12 30 10)"/>
-  <rect x="4" y="6" width="52" height="8" rx="4" fill="var(--mt-maroon)" transform="rotate(12 30 10)"/>
-</svg>`;
 const fire = (x, y, level) => {
   const w = 26 + level * 14;
   const h = w * 1.5;
   const dur = 1700 + level * 250;
-  const logs = spawn(LOGS(w * 1.3), x, y, `margin:${-w * 0.2}px 0 0 ${-w * 0.65}px`);
-  run(logs, [{ opacity: 0 }, { opacity: 1, offset: 0.1 }, { opacity: 1, offset: 0.85 }, { opacity: 0 }], { duration: dur });
   const flame = spawn(FLAME(w, h), x, y, `margin:${-h - w * 0.05}px 0 0 ${-w / 2}px;transform-origin:50% 100%`);
   const flicker = [];
   for (let k = 0; k <= 10; k += 1) {

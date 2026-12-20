@@ -302,7 +302,7 @@
 .cl-share:focus-visible { outline: none; box-shadow: var(--focus-ring); }
 @media (prefers-reduced-motion: reduce) { .cl-share { transition: none; } }
 
-/* ── Route pins: done = tick, current = pulse, tap = stamp + meaning ──── */
+/* ── Route pins: done = tick, current = pulse, tap = stamp ──── */
 .cl-route__town.is-done .cl-route__pin { background: var(--mt-maroon); color: var(--mt-white); }
 .cl-route__town.is-here .cl-route__pin { position: relative; }
 .cl-route__town.is-here .cl-route__pin::after {
@@ -325,24 +325,11 @@
 .cl-route__town.is-stamped .cl-route__pin > svg { animation: cl-tick 320ms cubic-bezier(0.23, 1, 0.32, 1); }
 @keyframes cl-tick { from { opacity: 0; transform: scale(0.4) rotate(-20deg); } to { opacity: 1; transform: none; } }
 
-/* what the name means, popping up from the pin */
-.cl-route__meaning {
-  position: absolute; bottom: calc(100% + 6px); left: 50%; z-index: 2;
-  display: flex; flex-direction: column; gap: 2px; width: max-content; max-width: 200px;
-  padding: var(--space-3) var(--space-4); border-radius: var(--radius-md);
-  background: var(--mt-ink); color: var(--mt-white); box-shadow: var(--shadow-md);
-  font-size: var(--text-caption); line-height: 1.35; text-align: center;
-  transform-origin: 50% 100%;
-  animation: cl-meaning 260ms cubic-bezier(0.23, 1, 0.32, 1) both;
-}
-.cl-route__meaning b { font: var(--weight-black) 15px/1.1 var(--font-display); letter-spacing: -0.02em; color: var(--mt-pink); }
-@keyframes cl-meaning { from { opacity: 0; transform: translate(-50%, 6px) scale(0.9); } to { opacity: 1; transform: translate(-50%, 0) scale(1); } }
 
 @media (prefers-reduced-motion: reduce) {
   .cl-route__town.is-here .cl-route__pin::after,
   .cl-route__town.is-stamped .cl-route__pin,
-  .cl-route__town.is-stamped .cl-route__pin > svg,
-  .cl-route__meaning { animation: none; }
+  .cl-route__town.is-stamped .cl-route__pin > svg { animation: none; }
 }
 
 /* Town easter eggs: the pin grows with each tap (levels 1–4), then settles. */
@@ -356,9 +343,3 @@
 .cl-route__town[data-fx] { z-index: 1; }
 .cl-route__town[data-fx].is-stamped .cl-route__pin { animation: none; }
 @media (prefers-reduced-motion: reduce) { .cl-route__town[data-fx] .cl-route__pin { transform: none; transition: none; } }
-/* Effects rise above the pin, so the meaning card drops below the name. */
-.cl-route__town[data-fx] .cl-route__meaning {
-  bottom: auto; top: calc(100% + 8px); transform-origin: 50% 0;
-  animation-name: cl-meaning-down;
-}
-@keyframes cl-meaning-down { from { opacity: 0; transform: translate(-50%, -6px) scale(0.9); } to { opacity: 1; transform: translate(-50%, 0) scale(1); } }
