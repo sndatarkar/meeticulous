@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Coffee, CornerUpRight, Flag, Fuel, Milestone, MapPin, Mountain, Rss, Search, ShieldCheck, Tent, TreePine } from 'lucide-react';
+import { ArrowRight, Check, Coffee, CornerUpRight, Flag, Fuel, Milestone, MapPin, Mountain, Rss, Search, ShieldCheck, Tent, TreePine } from 'lucide-react';
 import Seo from "../components/common/Seo";
 import { ogCard } from "../config/ogImages";
 import { SITE_URL, collectionPageJsonLd, breadcrumbJsonLd, marketingEntityJsonLd } from "../utils/seo";
@@ -145,11 +145,22 @@ const Changelog = () => {
     try { localStorage.setItem('mt:changelog-seen', SORTED_RELEASES[0]?.version || ''); } catch { /* private mode */ }
   }, []);
 
+  // Tapping a town stamps its tick and shows what the name means, then drives
+  // there. Reduced motion: no stamp, no wait.
+  const [stamp, setStamp] = useState(null);
+  const stampTimer = useRef(0);
+  useEffect(() => () => clearTimeout(stampTimer.current), []);
   const jumpTo = (name) => {
     const el = document.getElementById(townId(name));
     if (!el) return;
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    el.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' });
+    clearTimeout(stampTimer.current);
+    if (reduce) { el.scrollIntoView({ behavior: 'auto', block: 'center' }); return; }
+    setStamp(name);
+    stampTimer.current = setTimeout(() => {
+      el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      stampTimer.current = setTimeout(() => setStamp(null), 600);
+    }, 900);
   };
 
   // Phone road follows the list's real height.
@@ -247,8 +258,16 @@ const Changelog = () => {
               const here = i === RELEASE_NAMES.length - 1;
               return (
                 <button key={t.name} type="button" onClick={() => jumpTo(t.name)} disabled={!townsOn.has(t.name)}
-                  className={`cl-route__town ${here ? 'is-here' : ''}`}>
-                  <span className="cl-route__pin" aria-hidden="true">{here ? <MapPin size={16} strokeWidth={2.4} /> : null}</span>
+                  aria-label={`${t.name}, ${here ? 'current release' : 'done'} — ${t.meaning}`}
+                  className={`cl-route__town ${here ? 'is-here' : 'is-done'} ${stamp === t.name ? 'is-stamped' : ''}`}>
+                  <span className="cl-route__pin" aria-hidden="true">
+                    {here ? <MapPin size={16} strokeWidth={2.4} /> : <Check size={16} strokeWidth={3} />}
+                  </span>
+                  {stamp === t.name && (
+                    <span className="cl-route__meaning" aria-hidden="true">
+                      <b>{t.name}</b>{t.meaning}
+                    </span>
+                  )}
                   <span className="cl-route__name">{t.name}</span>
                   <span className="cl-route__when">{here ? 'You are here' : t.window.replace(/, \d{4}$/, '')}</span>
                 </button>
