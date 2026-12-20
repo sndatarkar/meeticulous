@@ -15,7 +15,7 @@ const DEFAULT_COOLDOWN = 14;
 // `kyc` is never dismissible — money is stuck until payouts are set up, so it stays.
 const DISMISSIBLE = new Set(['upgrade', 'share', 'legacy', 'taste', 'calendar']);
 
-// The free host's 60-day Pro taste, for the dashboard countdown card
+// The free host's Pro taste (14 days; 60 if grandfathered), for the dashboard countdown card
 // (services/proTaste.js). null for paid hosts and hosts with no booking yet.
 // endedDaysAgo lets the card say "WhatsApp reminders are off" for a while after.
 async function tasteFor(hostId) {
@@ -27,7 +27,7 @@ async function tasteFor(hostId) {
     if (!firstAt) return null;
     const endsAt = proTaste.tasteEndsAt(firstAt);
     const endedDaysAgo = Math.floor((Date.now() - endsAt.getTime()) / 86400000);
-    return { endsAt: endsAt.toISOString(), daysLeft: proTaste.daysLeft(firstAt), endedDaysAgo: endedDaysAgo >= 0 ? endedDaysAgo : null };
+    return { endsAt: endsAt.toISOString(), daysLeft: proTaste.daysLeft(firstAt), tasteDays: proTaste.tasteDaysFor(firstAt), endedDaysAgo: endedDaysAgo >= 0 ? endedDaysAgo : null };
   } catch (_) {
     return null; // fail soft — no card beats a broken dashboard
   }
@@ -84,4 +84,4 @@ const dismissHostNudge = async (req, res) => {
   return res.json({ ok: true, snooze_until: until });
 };
 
-module.exports = { getHostNudges, dismissHostNudge, COOLDOWN_DAYS, DISMISSIBLE };
+module.exports = { getHostNudges, dismissHostNudge, COOLDOWN_DAYS, DISMISSIBLE, tasteFor }; // tasteFor exported for tests
