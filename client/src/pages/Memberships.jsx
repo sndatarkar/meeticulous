@@ -19,7 +19,7 @@ import {
   KeptPage, KeptHeader, CardGrid, PhotoCard, CardSwitch, KeptEmpty,
   KeptError, KeptSkeleton, KeptCard, PinnedAction, pinnedBtn, primaryBtn, quietBtn, DraftNotice,
 } from "./catalog/KeptKit";
-import { MAX_TIERS, tierSlots } from "./catalog/TierEditor";
+import { MAX_TIERS, MAX_PAID_TIERS, tierSlots } from "./catalog/TierEditor";
 import { formatInr } from "../utils/membershipPricing";
 
 const EMPTY_PROGRAM = { name: "", blurb: "", cover_url: "" };
@@ -45,6 +45,7 @@ export default function Memberships() {
   const on = useFeature("community_memberships");
   const navigate = useNavigate();
   const [program, setProgram] = useState(null);
+  const [tierLimits, setTierLimits] = useState({ maxTiers: MAX_TIERS, maxPaidTiers: MAX_PAID_TIERS });
   const [loadError, setLoadError] = useState(false);
   const [form, setForm] = useState(EMPTY_PROGRAM);
   const [base, setBase] = useState(EMPTY_PROGRAM); // the form as last loaded or saved
@@ -70,6 +71,12 @@ export default function Memberships() {
     try {
       const { data } = await getMyMembership();
       setProgram(data.program || null);
+      if (Number(data.max_tiers) > 0) {
+        setTierLimits({
+          maxTiers: Number(data.max_tiers),
+          maxPaidTiers: Number(data.max_paid_tiers) || Math.max(1, Number(data.max_tiers) - 1),
+        });
+      }
       if (data.program) {
         // First load only: turning a tier on or off reloads the program, and used to
         // wipe a name or blurb that was typed but not saved yet.
@@ -109,7 +116,7 @@ export default function Memberships() {
 
   const tiers = program?.tiers || [];
   const liveTiers = tiers.filter((t) => t.status === "live").length;
-  const slots = tierSlots(tiers);
+  const slots = tierSlots(tiers, tierLimits);
   const canAddTier = !!program && (slots.paid || slots.free);
   const openAddTier = () => navigate(ADD_TIER);
   const openEditTier = (t) => navigate(editTierPath(t));
@@ -174,7 +181,7 @@ export default function Memberships() {
     return (
       <KeptPage pinned={canAddTier}>
         <KeptHeader title="Memberships"
-          sub={!fetched ? "Loading your membership…" : program ? `${program.name} · ${isLive ? "live" : "draft"} · ${tiers.length} of ${MAX_TIERS} tiers` : "One program: up to 2 paid tiers and 1 free, billed monthly."}
+          sub={!fetched ? "Loading your membership…" : program ? `${program.name} · ${isLive ? "live" : "draft"} · ${tiers.length} of ${tierLimits.maxTiers} tiers` : `One program: up to ${tierLimits.maxPaidTiers} paid tiers and 1 free, billed monthly.`}
           action={canAddTier ? <button type="button" onClick={openAddTier} className={primaryBtn}><Plus className="h-4 w-4" strokeWidth={2.4} /> Add tier</button> : null} />
 
         {!fetched ? <KeptSkeleton rows={2} /> : loadError && !program ? (
@@ -236,7 +243,7 @@ export default function Memberships() {
                   action={<button type="button" onClick={openAddTier} className={primaryBtn}><Plus className="h-4 w-4" strokeWidth={2.4} /> Add a tier</button>} />
               ) : (
                 <section aria-label="Tiers" className="flex flex-col gap-3">
-                  <p className="mb-0 text-[13.5px] font-semibold text-muted">Tiers · {tiers.length} of {MAX_TIERS} · up to 2 paid and 1 free</p>
+                  <p className="mb-0 text-[13.5px] font-semibold text-muted">Tiers · {tiers.length} of {tierLimits.maxTiers} · up to {tierLimits.maxPaidTiers} paid and 1 free</p>
                   <CardGrid label="Your tiers">
                     {tiers.map((t) => {
                       const perks = Array.isArray(t.perks) ? t.perks : [];
@@ -302,7 +309,7 @@ export default function Memberships() {
   return (
     <div className="mx-auto max-w-2xl p-4 space-y-4">
       <BackButton />
-      <PageHeader title="Memberships" subtitle="Run one program: up to 2 paid tiers and 1 free." />
+      <PageHeader title="Memberships" subtitle={`Run one program: up to ${tierLimits.maxPaidTiers} paid tiers and 1 free.`} />
 
       {loadError && <ErrorState onRetry={fetchProgram} />}
 
@@ -332,7 +339,7 @@ export default function Memberships() {
       {program && (
         <Card className="space-y-3">
           <div className="flex items-center justify-between">
-            <h3 className="font-display text-lg">Tiers <span className="text-ink/50 text-sm">({tiers.length}/{MAX_TIERS})</span></h3>
+            <h3 className="font-display text-lg">Tiers <span className="text-ink/50 text-sm">({tiers.length}/{tierLimits.maxTiers})</span></h3>
             {canAddTier && (
               <Button variant="secondary" onClick={openAddTier}><Plus size={16} /> Add tier</Button>
             )}

@@ -183,8 +183,10 @@ async function generateAiListing(req, res) {
         });
       }
     }
-    if (isRegenerate) {
+    const isComped = typeof planService.isCompedSlug === 'function' && planService.isCompedSlug(plan);
+    if (isRegenerate && !isComped) {
       // Per-session cap so one draft can't call the model unbounded.
+      // Comped/internal tiers (Supreme) are exempt.
       const regenCount = await countRegeneratesInSession(hostId, session_id);
       if (regenCount >= MAX_REGENERATIONS_PER_SESSION) {
         return res.status(429).json({
