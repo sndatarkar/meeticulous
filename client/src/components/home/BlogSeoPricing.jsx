@@ -136,7 +136,7 @@ const compactLists = {
     "Bank payouts",
   ],
   premium: [
-    "0% appointment commission",
+    "0% appointment commission on Pro",
     "No monthly appointment cap",
     "6% on products & courses",
     "6% on memberships",

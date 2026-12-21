@@ -76,9 +76,9 @@ function Reviews({ username }) {
             <PetalSpinner size={44} color="var(--mt-maroon)" label="Loading reviews" />
           </div>
         ) : (
-          <div className="rounded-[var(--radius-card)] border-2 border-maroon-100 bg-white p-4 sm:p-7">
+          <div className="rounded-xl border-2 border-maroon-100 bg-white p-4 sm:p-7">
             <div className="grid items-center gap-5 border-b-2 border-maroon-100 pb-6 md:grid-cols-[330px_1fr] md:gap-8">
-              <div className="rounded-[var(--radius-card)] border-2 border-maroon-100 bg-cream p-4 sm:p-5">
+              <div className="rounded-xl border-2 border-maroon-100 bg-cream p-4 sm:p-5">
                 <div className="flex items-center gap-4">
                   <div className="relative shrink-0">
                     <Avatar large review={{ profiles: host }} />

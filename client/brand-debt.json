@@ -577,7 +577,7 @@
     "offPalette": 25
   },
   "pages/Memberships.jsx": {
-    "radius": 4,
+    "radius": 3,
     "rawErrorToast": 2
   },
   "pages/MomentPage.jsx": {
@@ -602,7 +602,7 @@
   },
   "pages/Pricing.jsx": {
     "colour": 3,
-    "radius": 7
+    "radius": 6
   },
   "pages/Privacy.jsx": {
     "offPalette": 3
@@ -623,8 +623,8 @@
     "rawErrorToast": 1
   },
   "pages/ServiceDetail.jsx": {
-    "colour": 9,
-    "offPalette": 39
+    "colour": 3,
+    "offPalette": 27
   },
   "pages/Stats.jsx": {
     "radius": 2
@@ -978,7 +978,6 @@
     "radius": 2
   },
   "pages/catalog/TierEditor.jsx": {
-    "radius": 1,
     "rawErrorToast": 2
   },
   "pages/community/CommunityActivity.jsx": {
