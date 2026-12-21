@@ -11,10 +11,9 @@ const openCount = (c) => [...c.querySelectorAll('[role="menu"]')].filter((m) => 
 describe('<PublicCenterNav> mega-menus', () => {
   test('renders the three mega-menu triggers + Pricing', () => {
     renderNav();
-    // Crimson nav redesign: Product→Features, "Who it's for"→Industries, and the
-    // Compare menu was dropped (see the crawlability note below).
-    ['Features', 'Industries', 'Resources'].forEach((name) =>
+    ['Product', "Who it's for", 'Resources'].forEach((name) =>
       expect(screen.getByRole('button', { name: new RegExp(name, 'i') })).toBeTruthy());
+    expect(screen.getByRole('link', { name: 'Company' }).getAttribute('href')).toBe('/about');
     expect(screen.getByRole('link', { name: 'Pricing' }).getAttribute('href')).toBe('/pricing');
   });
 
@@ -38,14 +37,14 @@ describe('<PublicCenterNav> mega-menus', () => {
   test('hovering a trigger opens exactly one panel', () => {
     const { container } = renderNav();
     const wrappers = container.querySelectorAll('[data-navmenu]');
-    fireEvent.mouseEnter(wrappers[0]); // Features
+    fireEvent.mouseEnter(wrappers[0]); // Product
     expect(openCount(container)).toBe(1);
   });
 
   test('switching triggers hands off — never two panels open at once', () => {
     const { container } = renderNav();
     const wrappers = container.querySelectorAll('[data-navmenu]');
-    fireEvent.mouseEnter(wrappers[0]); // Features
+    fireEvent.mouseEnter(wrappers[0]); // Product
     fireEvent.mouseEnter(wrappers[2]); // Resources — opening this must close Features
     expect(openCount(container)).toBe(1);
     // and it is Resources, not Product, that is open

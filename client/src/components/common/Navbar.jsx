@@ -131,8 +131,8 @@ const flat = (cols) => cols.flatMap((c) => c.items);
 
 // Mobile drawer: the same menus as collapsible accordions (flat, no columns).
 const MOBILE_SECTIONS = [
-  { label: 'Features',   icon: Sparkles, items: flat(PRODUCT_MENU) },
-  { label: 'Industries', icon: Award,    items: flat(WHOFOR_MENU) },
+  { label: 'Product',   icon: Sparkles, items: flat(PRODUCT_MENU) },
+  { label: "Who it's for", icon: Award, items: flat(WHOFOR_MENU) },
   { label: 'Resources',  icon: Layers,   items: flat(RESOURCES_MENU) },
 ];
 
@@ -354,14 +354,13 @@ const NavDropdown = ({ id, label, icon: Icon, align = 'left', wide = false, acti
         aria-expanded={open}
         aria-haspopup="menu"
         className={[
-          'group relative my-2 flex items-center gap-1.5 rounded-xl px-3 text-[11.9px] font-medium transition-colors outline-none lg:px-4 lg:text-[13.2px]',
+          'group relative my-2 flex items-center gap-1.5 rounded-xl px-3 text-[13px] font-medium transition-colors outline-none lg:px-3 lg:text-[13.5px]',
           'focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary',
-          open ? 'bg-primary-light/60 text-primary' : 'text-gray-600 hover:bg-primary-light/40 hover:text-primary',
+          open ? 'text-primary' : 'text-[#2B0A14] hover:text-primary',
         ].join(' ')}
       >
         {Icon && <Icon size={16} className={open ? 'text-primary' : 'text-gray-400 group-hover:text-primary/80'} />}
         {label}
-        <ChevronDown size={13} strokeWidth={2.5} className={`text-gray-400 transition-transform duration-200 ${open ? 'rotate-180' : ''}`} />
       </button>
       <div
         ref={panelRef}
@@ -513,11 +512,11 @@ export const PublicCenterNav = () => {
   const menuProps = { activeKey, onOpen: openMenu, onClose: closeMenu, align: 'center' };
   return (
     <>
-      <NavDropdown id="product" label="Features" {...menuProps}>
+      <NavDropdown id="product" label="Product" {...menuProps}>
         <MegaMenu sections={PRODUCT_MENU} colClass="w-56" compact promo={{ href: '/explore', title: 'Get discovered on Explore', desc: 'Publish your booking page to the marketplace and let new clients find and book you.', cta: 'Explore the marketplace' }} />
       </NavDropdown>
 
-      <NavDropdown id="whofor" label="Industries" wide {...menuProps}>
+      <NavDropdown id="whofor" label="Who it's for" wide {...menuProps}>
         <MegaMenu sections={WHOFOR_MENU} colClass="w-52" compact />
       </NavDropdown>
 
@@ -525,7 +524,11 @@ export const PublicCenterNav = () => {
         <MegaMenu sections={RESOURCES_MENU} compact />
       </NavDropdown>
 
-      <Link to="/pricing" className="my-2 flex items-center rounded-xl px-3 text-[11.9px] font-medium text-gray-600 lg:px-4 lg:text-[13.2px] transition-colors hover:bg-primary-light/40 hover:text-primary hover:no-underline">
+      <Link to="/about" className="my-2 flex items-center rounded-xl px-3 text-[13px] font-medium text-[#2B0A14] transition-colors hover:text-primary hover:no-underline lg:text-[13.5px]">
+        Company
+      </Link>
+
+      <Link to="/pricing" className="my-2 flex items-center rounded-xl px-3 text-[13px] font-medium text-[#2B0A14] transition-colors hover:text-primary hover:no-underline lg:text-[13.5px]">
         Pricing
       </Link>
     </>
@@ -579,6 +582,7 @@ const Navbar = ({ compact = false }) => {
   // "Open App" button into their space (the old HomeGate auto-redirect is gone).
   const onHome        = location.pathname === '/';
   const showPublicNav = !onCommunity && (!user || onHome);
+  const loggedOutPublic = !user && !onExplore && !compactNavbar && !onCommunity;
   const appHref       = user?.role === 'superadmin' ? '/super-dashboard'
                       : hostingView ? '/dashboard' : '/user';
 
@@ -684,22 +688,22 @@ const Navbar = ({ compact = false }) => {
       Skip to content
     </a>
     <nav
-      className={`bg-white/95 backdrop-blur-sm border-b border-gray-200/80 ${onExplore ? 'explore-nav pb-0.5 pt-px sm:border-transparent sm:bg-[var(--bg-surface)]' : 'shadow-[0_1px_8px_rgba(0,0,0,0.05)]'}`}
+      className={`${loggedOutPublic ? 'bg-transparent' : 'bg-white/95 backdrop-blur-sm border-b border-gray-200/80'} ${onExplore ? 'explore-nav pb-0.5 pt-px sm:border-transparent sm:bg-[var(--bg-surface)]' : loggedOutPublic ? '' : 'shadow-[0_1px_8px_rgba(0,0,0,0.05)]'}`}
       data-scrolled={(onExplore && exploreScrolled) || undefined}
       aria-label="Main navigation"
     >
-      <div className={`mx-auto max-w-7xl ${onExplore ? 'px-8 sm:px-12 md:max-w-none' : 'px-5 sm:px-8'}`}>
+      <div className={`mx-auto ${onExplore ? 'max-w-7xl px-8 sm:px-12 md:max-w-none' : loggedOutPublic ? 'max-w-[1360px] px-3 sm:px-5' : 'max-w-7xl px-5 sm:px-8'}`}>
         {/* ── Desktop bar — matches the hero container (max-w-7xl) so the logo
             lines up with the hero heading's left edge. ───────────────────────── */}
         <div
-          className={`flex items-stretch ${onExplore ? 'h-16 pt-2' : 'h-14'}`} // Explore: one height, so scrolling never nudges the page
+          className={`flex items-stretch ${onExplore ? 'h-16 pt-2' : loggedOutPublic ? 'h-[58px] rounded-b-[24px] border-x border-b border-[#E6DDE0] bg-white px-4 sm:px-7' : 'h-14'}`} // Explore: one height, so scrolling never nudges the page
           data-navbar-main-row
         >
 
           {/* Logo */}
           <Link
             to={onExplore ? '/explore' : '/'}
-            className="flex items-center gap-2 shrink-0 pr-4 hover:no-underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 rounded"
+            className={`flex items-center gap-2 shrink-0 hover:no-underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 rounded ${loggedOutPublic ? 'pr-5 lg:pr-7' : 'pr-4'}`}
             aria-label={onExplore ? 'Explore — start page' : 'Meeticulous — home'}
           >
             {onExplore ? (
@@ -790,7 +794,7 @@ const Navbar = ({ compact = false }) => {
           <div className={`flex items-center gap-1 max-[379px]:gap-0 [&>*]:shrink-0 ${onExplore && !user ? 'ml-auto sm:ml-[var(--space-2)]' : onExploreStart ? 'ml-auto md:ml-[var(--space-5)]' : 'ml-auto'}`}>
 
             {/* Search — always-on creator discovery entry point. Explore has its own search. */}
-            {!onExplore && <Link
+            {!onExplore && !loggedOutPublic && <Link
               to="/explore"
               aria-label="Search creators"
               className="p-2.5 rounded-full text-gray-500 hover:text-primary hover:bg-primary/5 transition-colors duration-150 outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 hover:no-underline"
@@ -985,9 +989,10 @@ const Navbar = ({ compact = false }) => {
             ) : onExplore ? null : (
               /* Public CTAs */
               <>
+                {loggedOutPublic && <Link to="/explore" className="hidden items-center whitespace-nowrap rounded-xl bg-[#FBF5F3] px-4 py-2.5 text-[12.5px] font-medium text-[#2B0A14] transition-colors hover:bg-[#FFE4EA] hover:no-underline lg:inline-flex">Find Experts</Link>}
                 <Link
                   to="/become-a-host"
-                  className="btn hidden md:inline-flex items-center whitespace-nowrap px-4 py-2 text-[11.9px] lg:px-5 lg:py-2.5 lg:text-[12.75px] font-semibold text-white bg-primary hover:bg-primary-dark transition-colors duration-150 shadow-sm outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 hover:no-underline"
+                  className="btn hidden lg:inline-flex items-center whitespace-nowrap rounded-xl px-4 py-2.5 text-[12.5px] font-medium text-white bg-primary hover:bg-primary-dark transition-colors duration-150 outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 hover:no-underline"
                 >
                   Get Started - Free
                 </Link>
