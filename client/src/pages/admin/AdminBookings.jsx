@@ -6,6 +6,7 @@ import { PageHeader, Skeleton } from '../../components/admin/ui';
 import MeetDropdown from '../../components/ui/MeetDropdown';
 import { DEFAULT_THEME_COLOR } from '../../utils/themeUtils';
 import { toastError } from '../../utils/toastError';
+import { earningsLines, platformRevenue, revenueSplit } from './bookingMoney';
 
 // ───────────────────────────────────────────────────────────────
 // Admin Bookings — support/operations console
@@ -135,10 +136,6 @@ const isAbandoned = (b) => b
 
 // ── Formatting helpers ────────────────────────────────────────────
 const inr = (n) => `₹${Number(n || 0).toLocaleString('en-IN')}`;
-// Platform's take on a booking = commission + platform fee. null when the
-// booking carries neither field (so the cell shows "—", not a fake ₹0).
-const platformRevenue = (b) => (b.commission_applied == null && b.platform_fee_amount == null)
-  ? null : (Number(b.commission_applied) || 0) + (Number(b.platform_fee_amount) || 0);
 const shortId = (id) => (id ? `#${String(id).slice(0, 8).toUpperCase()}` : '#—');
 const fmtDate = (d) => new Date(d).toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
 const fmtTime = (d) => new Date(d).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
@@ -484,15 +481,8 @@ const EarningsLine = ({ label, value, sign }) => (
   </div>
 );
 const EarningsCard = ({ b }) => {
-  const bookingAmount = b.customer_total ?? b.services?.price ?? null;
   const net = b.vendor_amount;
-  const lines = [
-    { label: 'Booking Amount',     value: bookingAmount,         sign: '+' },
-    { label: 'Razorpay Fees',      value: b.razorpay_fee_actual, sign: '−' },
-    { label: 'Platform Commission',value: b.commission_applied,  sign: '−' },
-    { label: 'GST on Commission',  value: b.commission_gst,      sign: '−' },
-    { label: 'Platform Fee',       value: b.platform_fee_amount, sign: '−' },
-  ];
+  const lines = earningsLines(b);
   return (
     <div className="rounded-xl border border-[color:color-mix(in_srgb,var(--green-100)_70%,transparent)] bg-gradient-to-br from-[color:color-mix(in_srgb,var(--green-100)_80%,transparent)] to-white p-4">
       <h4 className="flex items-center gap-1.5 text-[10.5px] font-boldr text-[var(--green-700)] mb-1.5">
@@ -757,21 +747,12 @@ const BookingDetailModal = ({ b, status, onClose, onEdit, onCancel, onDelete, on
   const showMarkComplete = !['completed', 'cancelled'].includes(b.status);
   const showCancel = !['cancelled', 'completed'].includes(b.status);
 
-  // Revenue split — 4 buckets that decompose the full customer payment, so
-  // they always sum to 100% of `total`. "Us" is the residual (platform net
-  // income after vendor payout, Razorpay's cut, and all GSTs to govt).
-  // Razorpay charges a ~2% PG fee + 18% GST on that fee, and keeps both
-  // (it remits its own GST). So razorpay_tax_actual belongs in Razorpay's
-  // bucket, NOT Govt. Govt = only the GSTs WE remit (commission + platform fee).
-  const vendorShare   = Number(b.vendor_amount) || 0;
-  const razorpayShare = (Number(b.razorpay_fee_actual) || 0) + (Number(b.razorpay_tax_actual) || 0);
-  const govtShare     = (Number(b.commission_gst) || 0) + (Number(b.platform_fee_gst) || 0);
-  const usShare       = Math.max(0, total - vendorShare - razorpayShare - govtShare);
+  const split = revenueSplit(b); // four buckets that add up to the customer payment
   const pieSegments = [
-    { label: 'Host',          value: vendorShare,   color: '#16a34a' }, // green
-    { label: 'Razorpay',        value: razorpayShare, color: '#f97316' }, // orange
-    { label: 'Govt (All GSTs)', value: govtShare,     color: '#ef4444' }, // red
-    { label: 'Us (Net Income)', value: usShare,       color: DEFAULT_THEME_COLOR }, // blue
+    { label: 'Host',          value: split.host,   color: '#16a34a' }, // green
+    { label: 'Razorpay',        value: split.razorpay, color: '#f97316' }, // orange
+    { label: 'Govt (GST, TDS, TCS)', value: split.govt,     color: '#ef4444' }, // red
+    { label: 'Us (Net Income)', value: split.us,       color: DEFAULT_THEME_COLOR }, // blue
   ];
 
   return (

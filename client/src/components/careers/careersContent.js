@@ -7,7 +7,7 @@ export const HIRING_EMAIL = 'team@meeticulous.com';
 
 export const company = {
   missionBlurb:
-    'We help India’s creators and professionals get booked and paid — without losing a cut to commission. Come build the calm way to get booked.',
+    'We help India’s creators and professionals get booked and paid, without the back-and-forth. Come build the calm way to get booked.',
   values: [
     { image: '/images/careers/ship-fast.webp', tone: 'border-[#f1d8d5] bg-[#fff2f2]', title: 'Ship fast, stay calm', body: 'Small team, real ownership. You’ll see your work live in days, not quarters.' },
     { image: '/images/careers/creators-first.webp', tone: 'border-[#e8dcf5] bg-[#f7f1ff]', title: 'Creators first', body: 'Every decision starts with the people who put food on the table with their craft.' },

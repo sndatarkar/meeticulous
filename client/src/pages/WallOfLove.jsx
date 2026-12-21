@@ -15,8 +15,9 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Heart, BadgeCheck } from 'lucide-react';
 import Seo from '../components/common/Seo';
+import { ogCard } from '../config/ogImages';
 import { getPlatformReviews } from '../services/api';
-import { collectionPageJsonLd, breadcrumbJsonLd, SITE_URL } from '../utils/seo';
+import { collectionPageJsonLd, breadcrumbJsonLd, SITE_URL, organizationJsonLd } from '../utils/seo';
 import { WALL_STORIES } from '../data/wallOfLove';
 
 // Avatar tint → our accent tokens (design-tokens.css / tailwind c-*).
@@ -118,7 +119,9 @@ export default function WallOfLove() {
         title="Wall of Love — Meeticulous"
         description="Verified reviews and real stories from Meeticulous hosts who publish services, get booked, and get paid."
         canonical={`${SITE_URL}/wall-of-love`}
+        image={ogCard('wall-of-love')}
         jsonLd={[
+          organizationJsonLd(),
           collectionPageJsonLd({
             name: 'Wall of Love — Meeticulous',
             description: 'Real words from Meeticulous hosts who publish services, get booked, and get paid.',

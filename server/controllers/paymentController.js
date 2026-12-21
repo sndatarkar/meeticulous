@@ -7,8 +7,7 @@ const { supabaseAdmin } = require("../config/supabase");
 const { securityLog, auditLog } = require("../utils/logger");
 const sendEmail = require("../utils/sendEmail");
 const { adminAlert } = require("../utils/adminAlert");
-const NotificationEngine = require("../services/notificationEngine");
-const { computeBreakdown, calculateVendorPayout, calculatePlatformFee, calculateCommission, calculateCommissionGst, calculateCommissionTaxable, calculateTds, calculateTcs, resolveWithholding, computeSubscriptionBreakdown, round2 } = require("../lib/pricingEngine");
+const { computeBreakdown, calculateVendorPayout, calculatePlatformFee, calculateCommission, calculateCommissionGst, calculateCommissionTaxable, calculateTds, calculateTcs, resolveWithholding, round2 } = require("../lib/pricingEngine");
 const planService = require("../services/planService");
 const foundingSpots = require("../services/foundingSpots");
 const platformConfig = require("../services/platformConfig");
@@ -29,7 +28,7 @@ const { trackServer } = require("../utils/trackServer");
 const manageBookingToken = require("../utils/manageBookingToken");
 const { runInBackground } = require("../utils/background");
 const otpStore = require("../utils/otpStore");
-const { sendProductDownloadEmail } = require("../utils/productEmail");
+const { sendProductDownloadEmail, notifyProductWhatsApp } = require("../utils/productEmail");
 const { generateInvoice } = require("../services/invoiceService");
 
 // Mint the platform-fee tax invoice for a paid booking (best-effort, idempotent).
@@ -56,40 +55,9 @@ async function generateBookingInvoice(bk) {
   });
 }
 
-// Mint the commission tax invoice — BAS's platform service TO the host (v4).
-// Only when commission was charged (free-plan bookings). Best-effort, idempotent
-// (one COM row per booking id). buyer = the host; POS is the host's billing state
-// (from profiles.billing_details) so a registered host's GSTIN drives their ITC
-// and the CGST/SGST-vs-IGST split, falling back to the seller state only when the
-// host has no billing state on record.
-async function generateCommissionInvoice(bk) {
-  const taxable = Number(bk.commission_taxable) || 0;
-  if (taxable <= 0) return null; // paid plans have no commission → nothing to invoice
-  let hostName = 'Host';
-  let hostBilling = {};
-  try {
-    const { data: h } = await supabaseAdmin
-      .from('profiles').select('*').eq('id', bk.host_id).single();
-    hostName = h?.business_name || h?.name || h?.full_name || 'Host';
-    hostBilling = h?.billing_details || {};
-  } catch (_) { /* non-fatal — fall back to 'Host' + seller-state POS */ }
-  return generateInvoice({
-    sourceType: 'commission',
-    sourceId: bk.id,
-    paymentId: bk.razorpay_payment_id || bk.payment_id || null,
-    issuedAt: bk.paid_at || new Date().toISOString(),
-    buyer: {
-      name: hostName,
-      address: hostBilling.address || null,
-      stateCode: hostBilling.state_code || null,
-      stateName: hostBilling.state || null,
-      gstin: hostBilling.gstin || null,
-      pan: hostBilling.pan || null,
-    },
-    taxableValue: taxable,
-    gstAmount: Number(bk.commission_gst) || 0,
-  });
-}
+// Commission tax invoice (BAS → host) lives in services/commissionInvoice so goods
+// captures (product / course / membership) mint it the same way.
+const { generateCommissionInvoice } = require('../services/commissionInvoice');
 
 // Annual plan price in paise, read from subscription_plans (DB-driven, spec v1.1)
 const getPlanPricePaise = async (slug) => {
@@ -424,234 +392,6 @@ const verifyPayment = async (req, res) => {
   }
 };
 
-// ── POST /api/payment/subscribe ──────────────────────────────
-const subscribePlan = async (req, res) => {
-  try {
-    const { plan } = req.body;
-    const planRecord = await planService.getPlan(plan);
-    if (!planRecord || planRecord.slug !== planService.normalizeSlug(plan) || !(Number(planRecord.annual_price) > 0)) {
-      return res.status(400).json({ message: "Invalid or free plan — nothing to purchase." });
-    }
-    // Archived rows (legacy partner price, internal Supreme) still renew for
-    // their existing subscribers but are never self-serve purchasable.
-    if (!planService.isSelfServable(planRecord)) {
-      return res.status(404).json({ message: "Plan not found" });
-    }
-    // GST is charged ON TOP of the plan price (PRD §5.2) — never embedded.
-    const { gstRate } = await platformConfig.getConfig();
-    const breakdown = computeSubscriptionBreakdown({ planPrice: Number(planRecord.annual_price), gstRate });
-    const amountPaise = Math.round(breakdown.totalCharged * 100);
-    const razorpay = await razorpayConfig.getClient();
-    const order = await razorpay.orders.create({
-      amount: amountPaise, currency: "INR",
-      receipt: `plan_${plan}_${req.user.id.slice(0, 10)}`,
-      notes: { vendor_id: req.user.id, plan, plan_price: breakdown.planPrice, gst: breakdown.gstAmount },
-    });
-    auditLog('SUBSCRIPTION_ORDER_CREATED', req.user.id, { plan, amount: amountPaise });
-    res.json({
-      razorpay_order_id: order.id, amount: order.amount, currency: order.currency, plan,
-      plan_price: breakdown.planPrice, gst_amount: breakdown.gstAmount, total: breakdown.totalCharged,
-    });
-  } catch (error) {
-    safeError(res, error);
-  }
-};
-
-// ── POST /api/payment/verify-subscription ───────────────────
-const verifySubscription = async (req, res) => {
-  try {
-    const { plan, razorpay_payment_id, razorpay_order_id, razorpay_signature } = req.body;
-
-    const keySecret = await razorpayConfig.getKeySecret();
-    if (!verifySignature(razorpay_order_id, razorpay_payment_id, razorpay_signature, keySecret)) {
-      securityLog('SUBSCRIPTION_SIGNATURE_INVALID', { userId: req.user.id, ip: req.ip });
-      return res.status(400).json({ message: "Payment verification failed." });
-    }
-
-    // SECURITY: the signature only proves the order/payment pair is genuine — not
-    // WHICH plan it was for. Fetch the order and confirm it was created for THIS
-    // vendor and the claimed plan, else a vendor could pay for a cheap plan and
-    // activate an expensive one.
-    let rzpOrder;
-    try {
-      const razorpay = await razorpayConfig.getClient();
-      rzpOrder = await razorpay.orders.fetch(razorpay_order_id);
-    } catch (_) {
-      return res.status(400).json({ message: "Order not found." });
-    }
-    if (String(rzpOrder?.notes?.vendor_id) !== String(req.user.id) ||
-        String(rzpOrder?.notes?.plan) !== String(plan)) {
-      securityLog('SUBSCRIPTION_ORDER_MISMATCH', { userId: req.user.id, order_id: razorpay_order_id, claimedPlan: plan, ip: req.ip });
-      return res.status(400).json({ message: "Payment does not match this plan." });
-    }
-
-    // Idempotency: if this payment was already processed, return success without
-    // re-activating / re-inserting / re-posting (prevents double subscription revenue).
-    const { data: priorPayment } = await supabaseAdmin
-      .from("subscription_payments")
-      .select("id")
-      .eq("razorpay_payment_id", razorpay_payment_id)
-      .maybeSingle();
-    if (priorPayment) {
-      const { data: existingProfile } = await supabaseAdmin
-        .from("profiles").select("id, name, email, plan, plan_expires_at").eq("id", req.user.id).single();
-      return res.json({ message: `Subscription already active`, profile: existingProfile });
-    }
-
-    // Annual billing per spec v1.1 (was incorrectly 30 days)
-    const expiresAt = new Date(Date.now() + 365 * 24 * 60 * 60 * 1000);
-    const { data: profile, error } = await supabaseAdmin
-      .from("profiles")
-      .update({ plan, plan_expires_at: expiresAt.toISOString(), plan_updated_at: new Date().toISOString(), plan_activated_at: new Date().toISOString() })
-      .eq("id", req.user.id).select("id, name, email, plan, plan_expires_at").single();
-
-    if (error) return safeError(res, error);
-
-    // Paying ends any gifted Pro (the paid year above already replaced its expiry).
-    await require("../services/planGiftService").endOnPaid(req.user.id);
-
-    await supabaseAdmin.from("plan_purchases").insert({
-      vendor_id: req.user.id, plan, amount_paid: await getPlanPricePaise(plan),
-      razorpay_order_id, razorpay_payment_id,
-      activated_at: new Date().toISOString(), expires_at: expiresAt.toISOString(),
-    });
-
-    // ── v2.8: subscription payment record + SUBSCRIPTION_PAYMENT ledger entry ──
-    // `breakdown` is read below (trackServer, receipt email, founder alert) after
-    // this block closes, so it must be declared in the outer scope — a `const`
-    // inside the try threw a ReferenceError right after the plan was activated.
-    let breakdown;
-    try {
-      const planRecord2 = await planService.getPlan(plan);
-      const { gstRate } = await platformConfig.getConfig();
-      breakdown = computeSubscriptionBreakdown({ planPrice: Number(planRecord2?.annual_price) || 0, gstRate });
-
-      // Actual gateway fee+tax — PLATFORM-borne for subscriptions (PRD §5.3)
-      let subFeeTotal = 0, subTax = 0;
-      try {
-        const razorpay = await razorpayConfig.getClient();
-        const payment = await razorpay.payments.fetch(razorpay_payment_id);
-        if (payment && payment.fee != null) subFeeTotal = Number(payment.fee) / 100;
-        if (payment && payment.tax != null) subTax = Number(payment.tax) / 100;
-      } catch (feeErr) {
-        console.error("Subscription fee fetch failed (recorded 0):", feeErr.message);
-      }
-      subTax = Math.min(subTax, subFeeTotal);
-      const subFeeExclTax = Math.max(0, Math.round((subFeeTotal - subTax) * 100) / 100);
-
-      const nowIso = new Date().toISOString();
-      const { data: subPayment, error: subErr } = await supabaseAdmin
-        .from("subscription_payments").insert({
-          vendor_id: req.user.id, plan_type: plan,
-          plan_price: breakdown.planPrice, gst_amount: breakdown.gstAmount, total_charged: breakdown.totalCharged,
-          razorpay_fee: subFeeExclTax, razorpay_tax: subTax,
-          razorpay_payment_id, razorpay_order_id,
-          paid_at: nowIso, revenue_recognized_at: nowIso,
-          billing_period_start: nowIso.slice(0, 10),
-          billing_period_end: expiresAt.toISOString().slice(0, 10),
-          status: "paid",
-        }).select().single();
-
-      if (subErr) {
-        if (subErr.code === "23505" || /duplicate key|unique constraint/i.test(subErr.message || "")) {
-          console.log("subscription_payments duplicate (replay) — skipping ledger post:", razorpay_payment_id);
-        } else {
-          console.error("subscription_payments insert failed (reconciler cannot heal this — investigate):", subErr.message);
-        }
-      } else {
-        const { subscriptionPaymentEntry } = require("../services/ledger/journalTemplates");
-        const { postSafe } = require("../services/ledger/postingService");
-        await postSafe({
-          sourceType: "SUBSCRIPTION_PAYMENT",
-          sourceId: subPayment.id,
-          journalDate: nowIso.slice(0, 10),
-          template: subscriptionPaymentEntry(subPayment),
-        });
-
-        // v3.67: GST tax invoice for the subscription (best-effort, idempotent).
-        try {
-          const { generateInvoice } = require("../services/invoiceService");
-          const { data: prof2 } = await supabaseAdmin
-            .from('profiles').select('name, billing_details').eq('id', req.user.id).maybeSingle();
-          const bd = prof2?.billing_details || {};
-          await generateInvoice({
-            sourceType: 'subscription', sourceId: subPayment.id, paymentId: razorpay_payment_id,
-            issuedAt: nowIso,
-            buyer: { name: bd.name || prof2?.name || 'Customer', address: bd.address || null,
-              stateCode: bd.state_code || null, stateName: bd.state || null, gstin: bd.gstin || null, pan: bd.pan || null },
-            taxableValue: breakdown.planPrice, gstAmount: breakdown.gstAmount,
-          });
-        } catch (e) { console.error('subscription invoice error (non-fatal):', e.message); }
-      }
-    } catch (subLedgerErr) {
-      console.error("Subscription ledger error (non-fatal):", subLedgerErr.message);
-    }
-
-    auditLog('SUBSCRIPTION_ACTIVATED', req.user.id, { plan, expires_at: expiresAt });
-
-    // CRM: real-time "became a customer" event + immediate paid promotion (the
-    // annual one-time path never flows through the webhook/renewal hook).
-    try {
-      await require('../services/crm/leadService').recordAccountEvent({
-        profileId: req.user.id, type: 'subscription_started',
-        title: `Subscribed — ${plan} (annual)`,
-        meta: { plan, cadence: 'annual', payment_id: razorpay_payment_id },
-        promoteToPaid: true, wonAt: new Date().toISOString(),
-      });
-    } catch (crmErr) { console.error('[crm] subscription event hook failed (non-fatal):', crmErr.message); }
-
-    trackServer(req.user.id, "subscription_purchased", {
-      plan,
-      cadence: "annual",
-      expires_at: expiresAt.toISOString(),
-    }, {
-      value: Number(breakdown?.totalCharged) || 0,
-      currency: "INR",
-      email: profile.email,
-      req,
-      eventId: razorpay_payment_id,
-      gaClientId: req.body?.ga_client_id,
-    });
-
-    // Premium activated email (queued, non-blocking)
-    try {
-      const planRecord = await planService.getPlan(plan);
-      NotificationEngine.send({
-        event: 'SUBSCRIPTION_PURCHASED',
-        data: {
-          email: profile.email,
-          emailUser: { name: profile.name, email: profile.email },
-          emailData: {
-            plan_name: planRecord?.name || plan,
-            amount_charged: `₹${(Number(breakdown?.totalCharged) || 0).toLocaleString('en-IN')}`,
-            invoice_url: '',
-            expiry_date: new Date(expiresAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' }),
-          },
-          recipientUserId: req.user.id,
-        },
-      }).catch((e) => console.error('subscription email error:', e.message));
-      // Founder alert (legacy one-time annual path). Auto-renew charges are
-      // alerted in subscriptionService.sendSubscriptionReceiptEmail instead.
-      adminAlert({
-        key: `sub_charge:${razorpay_payment_id || req.user.id}`,
-        category: 'Payment Receipt',
-        subject: `New subscription: ${planRecord?.name || plan}`,
-        lines: [
-          `${profile.name || 'A host'} (${profile.email || 'no email'})`,
-          `Plan: ${planRecord?.name || plan} (annual)`,
-          `Amount: ₹${(Number(breakdown?.totalCharged) || 0).toLocaleString('en-IN')}`,
-          'New purchase / upgrade.',
-        ],
-        link: `${process.env.CLIENT_URL || 'https://meeticulous.com'}/admin/host360/${req.user.id}`,
-      });
-    } catch (_) { /* non-fatal */ }
-
-    res.json({ message: `Successfully upgraded to ${plan}!`, profile });
-  } catch (error) {
-    safeError(res, error);
-  }
-};
-
 // ══ Auto-renewing subscriptions (Razorpay Subscriptions API) ══════════════════
 
 // ── POST /api/payment/subscription/create  { plan, cadence } ──────────────────
@@ -734,12 +474,15 @@ const createVendorSubscription = async (req, res) => {
     // syncSubscription re-checks the one already in flight instead of creating a
     // duplicate. Genuine switches (status='active', via isSwitch) or a DIFFERENT
     // plan/cadence fall through to the cancel+create path below. (Mirrors
-    // verifySubscription's "already processed → return success" idempotency.)
-    if (prof?.razorpay_subscription_id && prof.subscription_status === "pending") {
+    // the old verify path's "already processed → return success" idempotency.)
+    // 'authenticated' = authorised, first charge not yet taken (F1): same guard.
+    if (prof?.razorpay_subscription_id && ["pending", "authenticated"].includes(prof.subscription_status)) {
       try {
         const existingSub = await razorpaySubscriptions.fetchSubscription(prof.razorpay_subscription_id);
-        // Razorpay subscription states before the first successful charge.
-        const PRE_AUTH_STATES = ["created", "authenticated", "pending"];
+        // Razorpay states a checkout can still complete. Not 'pending': that is a
+        // live mandate whose charge failed (a Pro renewal in retry, profile marked
+        // by markPending) — checkout can't re-authorise it, so replace it instead.
+        const PRE_AUTH_STATES = ["created", "authenticated"];
         const n = existingSub?.notes || {};
         const sameTarget =
           PRE_AUTH_STATES.includes(existingSub?.status) &&
@@ -838,9 +581,13 @@ const createVendorSubscription = async (req, res) => {
       // checkout keep the tier for a whole period unpaid, because releaseOrphan
       // deliberately retains plan_expires_at.
       const grantedEnd = new Date(nowMs + (switchInfo?.creditDays || 0) * 86400000).toISOString();
+      // The new mandate's first charge falls due at grantedEnd: give it the same
+      // renewal grace as any live mandate (F5) so a UPI pre-debit retry doesn't
+      // drop a paying, mid-switch host onto Starter.
+      const accessEnd = new Date(Date.parse(grantedEnd) + subscriptionService.RENEWAL_GRACE_DAYS * 86400000).toISOString();
       const { error: upErr } = await supabaseAdmin.from("profiles").update({
         plan: planRecord.slug, billing_cadence: cadence, subscription_status: "pending",
-        razorpay_subscription_id: subscription.id, current_period_end: grantedEnd, plan_expires_at: grantedEnd,
+        razorpay_subscription_id: subscription.id, current_period_end: grantedEnd, plan_expires_at: accessEnd,
         plan_updated_at: nowIso, updated_at: nowIso,
       }).eq("id", req.user.id);
       // Razorpay subscription already created — a silent profile-update failure
@@ -881,6 +628,9 @@ const syncVendorSubscription = async (req, res) => {
       return res.json({ status: "none" });
     }
     const rzpSub = await razorpaySubscriptions.fetchSubscription(prof.razorpay_subscription_id);
+    // Only a charged ('active') subscription grants the plan. 'authenticated'
+    // (mandate authorised, nothing charged yet) grants nothing: the charge
+    // webhook or the reconciler activates it once Razorpay takes the money (F1).
     if (subscriptionService.ACTIVE_STATES.includes(rzpSub.status)) {
       await subscriptionService.activateFromSubscription({ rzpSub });
     } else if (rzpSub.status === "halted") {
@@ -891,7 +641,8 @@ const syncVendorSubscription = async (req, res) => {
     const { data: updated } = await supabaseAdmin.from("profiles")
       .select("id, plan, plan_expires_at, billing_cadence, subscription_status, current_period_end")
       .eq("id", req.user.id).single();
-    res.json({ status: rzpSub.status, profile: updated });
+    // Same rule as serializeProfile: `plan` effective, `billing_plan` raw (audit F6).
+    res.json({ status: rzpSub.status, profile: updated && { ...updated, plan: planService.resolveVendorPlan(updated), billing_plan: updated.plan || 'free' } });
   } catch (error) {
     safeError(res, error);
   }
@@ -902,14 +653,16 @@ const syncVendorSubscription = async (req, res) => {
 const cancelVendorSubscription = async (req, res) => {
   try {
     const { data: prof } = await supabaseAdmin.from("profiles")
-      .select("razorpay_subscription_id, subscription_status").eq("id", req.user.id).single();
+      .select("razorpay_subscription_id, subscription_status, current_period_end, plan_expires_at").eq("id", req.user.id).single();
     if (!prof?.razorpay_subscription_id) {
       return res.status(400).json({ message: "No active subscription to cancel." });
     }
     await razorpaySubscriptions.cancelSubscription(prof.razorpay_subscription_id, true);
-    await supabaseAdmin.from("profiles")
-      .update({ subscription_status: "cancelled", updated_at: new Date().toISOString() })
-      .eq("id", req.user.id);
+    // Access runs to the end of the paid cycle, without the renewal grace (F5):
+    // nothing will be retried after a cancel.
+    const cancelPatch = { subscription_status: "cancelled", updated_at: new Date().toISOString() };
+    if (subscriptionService.graceOnly(prof)) cancelPatch.plan_expires_at = prof.current_period_end;
+    await supabaseAdmin.from("profiles").update(cancelPatch).eq("id", req.user.id);
     auditLog('SUBSCRIPTION_CANCELLED', req.user.id, { subscription_id: prof.razorpay_subscription_id });
     // Churn: host cancelled their own subscription. PostHog-only.
     phCapture(req.user.id, "subscription_cancelled", { subscription_id: prof.razorpay_subscription_id, source: "user" });
@@ -940,19 +693,25 @@ const createProductOrder = async (req, res) => {
     }
     // A signed-in buyer skips the OTP (same rule as ServiceBooking's bookDirectly):
     // the session already proves identity and verify-product links the purchase
-    // to req.user.id. Guests verify the email receiving the download link.
+    // to req.user.id. Guests prove the code sent to their WhatsApp and email (keyed on
+    // the phone, like booking; see otpStore.verifyContact).
     if (!req.user?.id) {
-      const otpResult = await otpStore.verify(buyerEmail, otp);
+      const otpResult = await otpStore.verifyContact({ email: buyerEmail, phone: buyer_phone, otp });
       if (!otpResult.valid) {
         return res.status(400).json({ message: otpResult.reason || 'Invalid or expired code' });
       }
     }
 
     const { data: product } = await supabaseAdmin
-      .from("products").select("id, title, price, host_id, is_active").eq("id", product_id).single();
+      .from("products").select("id, title, price, host_id, is_active, file_url").eq("id", product_id).single();
 
     if (!product || !product.is_active) return res.status(404).json({ message: "Product not found" });
     if (product.price === 0) return res.status(400).json({ message: "This product is free" });
+    // Nothing to deliver = nothing to sell: without a file the buyer would pay
+    // for a download link that 404s (downloadProduct serves only file_url).
+    if (!product.file_url) {
+      return res.status(400).json({ message: "This product isn't available to buy yet. The seller hasn't added its file.", code: 'product_no_file' });
+    }
     // Paid goods need the host's approved KYC (PAN) + GSTIN if registered (founder 2026-12-11).
     if (!(await payoutEligibility.sellerReadiness(product.host_id)).ready) {
       return res.status(403).json({ message: payoutEligibility.NOT_ACCEPTING_PAYMENTS, code: 'seller_not_ready' });
@@ -1039,10 +798,18 @@ const createRescheduleFeeOrder = async (req, res) => {
     const { booking_id } = req.body;
     const { data: booking } = await supabaseAdmin
       .from("bookings")
-      .select("id, guest_id, reschedule_count, profiles!bookings_host_id_fkey(reschedule_fee)")
+      .select("id, guest_id, reschedule_count, profiles!bookings_host_id_fkey(reschedule_fee, plan, plan_expires_at)")
       .eq("id", booking_id).single();
     if (!booking) return res.status(404).json({ message: "Booking not found" });
     if (req.user?.id !== booking.guest_id) return res.status(403).json({ message: "Not authorized" });
+    // Same gate as rescheduleBooking: a guest of a Starter host (or a lapsed Pro) cannot
+    // reschedule, so never take a fee for a move that will then be refused (audit F20).
+    if (planService.isFreeSlug(planService.resolveVendorPlan(booking["profiles!bookings_host_id_fkey"] || {}))) {
+      return res.status(403).json({
+        message: "This host doesn't offer self-serve rescheduling. Please contact them to move your booking.",
+        code: "GUEST_RESCHEDULE_PRO_ONLY",
+      });
+    }
     const featureFlags = require('../services/featureFlags');
     if (!(await featureFlags.isFeatureEnabled('reschedule_fee'))) {
       return res.status(400).json({ message: 'Reschedule fee is not enabled', fee: 0 });
@@ -1362,6 +1129,15 @@ const materializeProductPurchase = async ({ product, notes, orderId, paymentId, 
       });
     } catch (e) { console.error('product invoice (non-fatal):', e.message); }
   }
+  // Commission tax invoice to the host (BAS-COM), from the amounts this sale was
+  // charged at — not the row, which may lack the v3.231 columns on an older schema.
+  // Best-effort: never blocks delivery; skips itself when there is no commission.
+  try {
+    await generateCommissionInvoice({
+      id: purchase.id, host_id: product.host_id, razorpay_payment_id: paymentId,
+      paid_at: purchase.created_at, commission_taxable: commissionTaxable, commission_gst: commissionGst,
+    }, 'commission_product');
+  } catch (e) { console.error('product commission invoice (non-fatal):', e.message); }
 
   return { reused: false, downloadToken, purchase };
 };
@@ -1454,6 +1230,11 @@ const verifyProductPayment = async (req, res) => {
       hostName: product.profiles?.name,
       downloadToken: issued.downloadToken,
       isFree: false,
+    }));
+    // Same link on WhatsApp, and the host's sale alert (each off until its event is switched on).
+    runInBackground("product:whatsapp", () => notifyProductWhatsApp({
+      product, buyer: { name: notes.buyer_name, phone: notes.buyer_phone },
+      downloadToken: issued.downloadToken, isFree: false, amount,
     }));
 
     trackServer(resolveGuestId({ guestId: buyerId, guestEmail: notes.buyer_email }), "product_purchased", {
@@ -1555,7 +1336,8 @@ const handleWebhook = async (req, res) => {
           await svc.markHalted(rzpSub);
           securityLog('WEBHOOK_SUBSCRIPTION_HALTED', { subscription_id: rzpSub.id });
         } else if (event.event === 'subscription.pending' && svc.markPending) {
-          // Memberships only: a failed renewal starts the access grace window.
+          // A failed renewal Razorpay is retrying. Pro: status only, the 3-day
+          // renewal grace covers the retries (F5). Memberships: starts their grace.
           await svc.markPending(rzpSub);
           securityLog('WEBHOOK_SUBSCRIPTION_PENDING', { subscription_id: rzpSub.id });
         } else if (event.event === 'subscription.cancelled') {
@@ -1875,6 +1657,10 @@ const handleWebhook = async (req, res) => {
               downloadToken: issued.downloadToken,
               isFree: false,
             }));
+            runInBackground("product:whatsapp", () => notifyProductWhatsApp({
+              product, buyer: { name: notes.buyer_name, phone: notes.buyer_phone },
+              downloadToken: issued.downloadToken, isFree: false, amount: Number(notes.product_price) || 0,
+            }));
             trackServer(resolveGuestId({ guestId: null, guestEmail: buyerEmail }), "product_purchased", {
               product_id: notes.product_id,
               host_id: product.host_id,
@@ -1947,7 +1733,7 @@ const handleWebhook = async (req, res) => {
 };
 
 module.exports = {
-  createOrder, buildBookingOrder, verifyPayment, signatureValid, subscribePlan, verifySubscription,
+  createOrder, buildBookingOrder, verifyPayment, signatureValid,
   createVendorSubscription, syncVendorSubscription, cancelVendorSubscription,
   createProductOrder, verifyProductPayment, createRescheduleFeeOrder, handleWebhook,
   generateBookingInvoice, generateCommissionInvoice,

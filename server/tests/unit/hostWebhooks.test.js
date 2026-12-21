@@ -265,6 +265,17 @@ describe('attemptDelivery', () => {
     expect(new Date(wh.updated_at).getTime()).toBeGreaterThan(0);
   });
 
+  // Audit F23: a retry queued while the host was on Pro must not go out once their
+  // plan no longer allows webhooks; the row is dropped, not held against the webhook.
+  test('a queued retry for a host now on Starter is not sent', async () => {
+    const row = await queueFailing();
+    planService.getPlan.mockResolvedValue({ limits: { webhooks: 0 } });
+    advance(5 * 60000);
+    expect(await hw.attemptDelivery(row.id)).toBe('skipped');
+    expect(postJson).toHaveBeenCalledTimes(1); // only the first send, made while on Pro
+    expect(row).toMatchObject({ status: 'failed', last_error: 'plan_limit' });
+  });
+
   test('a paused webhook is not sent to', async () => {
     seed({ webhook: { status: 'paused' } });
     db._rows('host_webhook_deliveries').push({ id: 'd', webhook_id: 'wh-1', host_id: HOST, event: 'booking.confirmed', event_key: 'k', status: 'pending', attempts: 0, next_attempt_at: NOW.toISOString(), payload: {} });

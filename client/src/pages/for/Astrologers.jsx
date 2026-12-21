@@ -43,6 +43,7 @@ import {
 } from 'lucide-react';
 import Reveal from '../../components/home/Reveal';
 import Seo from '../../components/common/Seo';
+import { ogCard } from '../../config/ogImages';
 import IconArt from '../../components/common/IconArt';
 import useLenis from '../../hooks/useLenis';
 import { SITE_URL, professionGraphJsonLd } from '../../utils/seo';
@@ -50,12 +51,12 @@ import { FREE_PLAN, PREMIUM_PLAN, PREMIUM_ANNUAL_SAVE_PCT } from '../../data/pla
 import razorpayLogo from '../enterprise-v2/assets/logo/razorpay.png';
 import meetLogo from '../enterprise-v2/assets/logo/meet.svg';
 import calendarLogo from '../enterprise-v2/assets/logo/calendar.svg';
-import OperatorCredit from '../../components/common/OperatorCredit';
 import PageGuides from '../../components/common/PageGuides';
 import PageByline from '../../components/common/PageByline';
 import ForFaqIntro from '../../components/common/ForFaqIntro';
 import { pickTestimonials } from '../../data/testimonials';
 import firstNameOf from '../../utils/firstName';
+import FooterFade from '../../components/common/footer/FooterFade';
 
 const WHATSAPP_LOGO = '/for/astrologers/whatsapp.svg'; // green WhatsApp mark (public asset)
 
@@ -152,32 +153,6 @@ const FAQ = [
   { q: 'Is there a free plan?', a: 'Yes. The Starter plan is free forever — an online booking page, unlimited services and bookings, UPI payments, and 24-hour and 1-hour reminders — with a 9% commission per paid appointment. Pro takes appointment commission to 0% and adds WhatsApp automation and growth tools.' },
 ];
 
-const FOOTER_COLS = [
-  { title: 'Product', links: [
-    { label: 'Features', href: '#features' },
-    { label: 'Pricing', to: '/pricing' },
-    { label: 'Integrations', href: '#features' },
-    { label: "What's New", to: '/changelog' },
-  ] },
-  { title: 'For Professionals', links: [
-    { label: 'Astrologers & Vedic Consultants', to: '/for/astrologers' },
-    { label: 'Dermatologists & Skin Clinics', to: '/for/dermatologists' },
-    { label: 'General Physicians & Clinics', to: '/for/doctors' },
-    { label: 'More professions', to: '/solutions' },
-  ] },
-  { title: 'Resources', links: [
-    { label: 'Blog', to: '/blog' },
-    { label: 'Help Centre', to: '/help' },
-    { label: 'FAQs', href: '#faq' },
-    { label: 'How It Works', href: '#how' },
-  ] },
-  { title: 'Company', links: [
-    { label: 'About', to: '/about' },
-    { label: 'Contact', to: '/contact' },
-    { label: 'Privacy', to: '/privacy' },
-    { label: 'Terms', to: '/terms' },
-  ] },
-];
 
 /* ─────────────────────────────  PRIMITIVES  ────────────────────────────── */
 
@@ -424,6 +399,7 @@ export default function Astrologers() {
         themeColor="#4C1D95"
         ogTitle={seo.ogTitle}
         ogDescription={seo.ogDescription}
+        image={ogCard('for-astrologers')}
         jsonLd={jsonLd}
       />
 
@@ -815,7 +791,8 @@ export default function Astrologers() {
       </section>
 
       {/* ═══════════════ 12 · FINAL CTA (violet night + gold glow) ═══════════════ */}
-      <section>
+      <section className="relative overflow-hidden ft-fade-pad">
+        <FooterFade />
         <div className="w-full overflow-hidden">
           <div className="relative overflow-hidden px-8 py-16 text-center sm:px-12 sm:py-20" style={{ background: 'radial-gradient(120% 120% at 50% 0%, #2c2166 0%, var(--ca-deep) 65%)' }}>
             <div className="cosmic-stars" aria-hidden />
@@ -829,12 +806,6 @@ export default function Astrologers() {
                 Set up your page in minutes and start taking paid bookings today — no credit card required.
               </Reveal>
               <Reveal delay={0.1} className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row sm:gap-4">
-                <Link to={START} className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-white px-7 py-3.5 text-sm font-bold transition-shadow hover:shadow-[0_18px_44px_-10px_rgba(0,0,0,0.5)] hover:no-underline sm:w-auto" style={{ color: 'var(--ca-primary)' }}>
-                  Launch My Page — Free <ArrowRight size={16} />
-                </Link>
-                <Link to="/team/book-a-demo-for-meeticulous" className="inline-flex w-full items-center justify-center gap-2 rounded-full border-2 border-white/30 px-6 py-3.5 text-sm font-semibold text-white transition-colors hover:border-white/60 hover:no-underline sm:w-auto">
-                  Book A Demo
-                </Link>
               </Reveal>
               <Reveal delay={0.14} className="mt-6 flex flex-wrap justify-center gap-x-5 gap-y-2">
                 {['No credit card', 'Free forever', '0% on Pro'].map((t) => (
@@ -846,36 +817,6 @@ export default function Astrologers() {
         </div>
       </section>
 
-      {/* ═══════════════ 13 · FOOTER (shared shell) ═══════════════ */}
-      <footer className="border-t border-white/10 px-5 py-14 sm:px-8" style={{ background: 'var(--ca-deep)' }}>
-        <div className="mx-auto max-w-6xl">
-          <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-5">
-            <div className="lg:col-span-1">
-              <div className="font-heading text-lg font-extrabold text-white">Meeticulous</div>
-              <p className="mt-3 max-w-xs text-sm leading-relaxed text-white/55">
-                The calm way for astrologers in India to get booked, paid and reminded.
-              </p>
-              <CtaButton to={START} className="mt-5 whitespace-nowrap">Start Free <ArrowRight size={15} /></CtaButton>
-            </div>
-            {FOOTER_COLS.map((col) => (
-              <div key={col.title}>
-                <div className="text-xs font-bold uppercase tracking-[0.18em] text-white/60">{col.title}</div>
-                <ul className="mt-4 space-y-2.5">
-                  {col.links.map((l) => (
-                    <li key={l.label}>
-                      <NavLink item={l} className="text-sm text-white/70 transition-colors hover:text-white hover:no-underline" />
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))}
-          </div>
-          <div className="mt-12 flex flex-col items-center justify-between gap-3 border-t border-white/10 pt-6 text-center sm:flex-row sm:text-left">
-            <p className="text-xs text-white/50">© {new Date().getFullYear()} Meeticulous · <OperatorCredit /></p>
-            <p className="text-xs uppercase tracking-[0.18em] text-white/60">Made for India&apos;s astrologers &amp; Vedic consultants</p>
-          </div>
-        </div>
-      </footer>
     </div>
   );
 }

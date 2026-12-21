@@ -10,7 +10,7 @@ jest.mock('../../../config/supabase', () => {
     const ops = [];
     const resolve = () => Promise.resolve((db.handlers[table] || (() => ({ data: [], error: null })))(ops));
     const c = { then: (ok, bad) => resolve().then(ok, bad), single: () => resolve(), maybeSingle: () => resolve() };
-    for (const m of ['select', 'eq', 'neq', 'in', 'or', 'is', 'gt', 'lt', 'lte', 'not', 'order', 'limit']) {
+    for (const m of ['select', 'eq', 'neq', 'in', 'or', 'is', 'gt', 'lt', 'lte', 'not', 'order', 'limit', 'range']) {
       c[m] = (...args) => { ops.push([m, ...args]); return c; };
     }
     return c;

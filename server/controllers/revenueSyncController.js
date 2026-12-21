@@ -38,6 +38,12 @@ const REVENUE = {
   4100: { type: 'commission', label: 'Commission', invoiceSource: 'commission' },
   4200: { type: 'subscription', label: 'Subscription', invoiceSource: 'subscription' },
 };
+// A goods sale's commission invoice keys on the sale id under its own source type.
+const GOODS_COMMISSION_SOURCE = {
+  PRODUCT_PAYMENT: 'commission_product',
+  COURSE_PAYMENT: 'commission_course',
+  MEMBERSHIP_PAYMENT: 'commission_membership',
+};
 
 function tokenValid(req) {
   const expected = process.env.SYNC_REVENUE_TOKEN;
@@ -153,7 +159,8 @@ async function exportRevenue(req, res) {
       for (const [code, def] of Object.entries(REVENUE)) {
         const rev = creditOf(code);
         if (rev <= 0) continue;
-        const inv = invByKey[`${def.invoiceSource}:${e.source_id}`];
+        const source = (code === '4100' && GOODS_COMMISSION_SOURCE[e.source_type]) || def.invoiceSource;
+        const inv = invByKey[`${source}:${e.source_id}`];
         // Invoice is authoritative per stream; else derive at the flat 18% rate.
         const gross = inv ? Number(inv.total) : rev * (1 + GST_RATE);
         const gst = inv ? Number(inv.cgst) + Number(inv.sgst) + Number(inv.igst) : rev * GST_RATE;

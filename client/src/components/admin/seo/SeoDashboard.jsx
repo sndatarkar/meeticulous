@@ -6,9 +6,10 @@ import { Link } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import Ic from '../Ic';
 import { IC } from '../adminNav';
-import { StatCard, Card, Skeleton, Badge } from '../ui';
+import { StatCard, Card, Badge } from '../ui';
 import { adminSeoDashboard } from '../../../services/api';
 import SeoInspector from './SeoInspector';
+import { DashboardLoading, LoadFailed } from './SeoLoading';
 import { ScoreChip, fmtNum, fmtPos, scoreTone, toneColor } from './seoShared';
 
 const TYPE_VIEW = { service: 'services', host: 'profiles', product: 'products', product_list: 'products', course: 'courses', course_list: 'courses', membership: 'memberships', blog: 'blogs', static: 'pages', unknown: 'pages' };
@@ -18,17 +19,21 @@ export default function SeoDashboard() {
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [selected, setSelected] = useState(null);
+  const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     let alive = true;
+    setLoading(true); setFailed(false);
     adminSeoDashboard()
       .then((res) => { if (alive) setData(res.data); })
-      .catch((e) => { if (alive) { toast.error(e.response?.data?.message || 'Failed to load dashboard'); setData(null); } })
+      .catch((e) => { if (alive) { toast.error(e.response?.data?.message || 'Failed to load dashboard'); setData(null); setFailed(true); } })
       .finally(() => { if (alive) setLoading(false); });
     return () => { alive = false; };
-  }, []);
+  }, [attempt]);
 
-  if (loading) return <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">{Array.from({ length: 8 }).map((_, i) => <Skeleton key={i} className="h-20" />)}</div>;
+  if (loading) return <DashboardLoading />;
+  if (failed) return <LoadFailed what="The SEO overview" onRetry={() => setAttempt((n) => n + 1)} />;
   if (!data || data.empty) return <Card>No crawl data yet — run a crawl to populate the control center.</Card>;
 
   const t = data.totals;

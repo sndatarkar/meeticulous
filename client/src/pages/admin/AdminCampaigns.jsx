@@ -19,11 +19,11 @@ const STATUS_TONE = { draft: 'neutral', scheduled: 'info',
   sending: 'warn', sent: 'ok',
   paused: 'info', failed: 'danger',
   // per-recipient states (campaign detail)
-  queued: 'neutral', delivered: 'ok', opened: 'info', clicked: 'ok', bounced: 'danger', skipped: 'neutral',
+  queued: 'neutral', delivered: 'ok', opened: 'info', clicked: 'ok', upgraded: 'ok', bounced: 'danger', skipped: 'neutral',
   dismissed: 'neutral', opted_out: 'danger' };
 
 // Push detail chips (slice 2 tracking): what the phone reported + why a send was held back.
-const PUSH_CHIPS = [['dismissed', 'Swiped away'], ['opted_out', 'Turned offers off'], ['clicked_a0', 'Tapped button'],
+const PUSH_CHIPS = [['converted_pro', 'Upgraded to Pro in 7 days'], ['dismissed', 'Swiped away'], ['opted_out', 'Turned offers off'], ['clicked_a0', 'Tapped button'],
   ['skip_opted_out', 'Opted out before send'], ['skip_frequency_cap_day', 'Held: had one today'],
   ['skip_frequency_cap_week', 'Held: 3 this week'], ['skip_no_devices', 'No device'],
   ['on_android', 'Android'], ['on_ios', 'iPhone'], ['on_desktop', 'Desktop']];
@@ -257,7 +257,9 @@ const AdminCampaigns = () => {
                       // Open/click rate against delivered — the number you actually read.
                       // Push has no delivery receipt (the protocol reports none): rate is per sent.
                       const d = (detailTarget.channel === 'push' ? detail.summary.sent : detail.summary.delivered) || 0;
-                      const pct = (k === 'opened' || k === 'clicked') && d ? ` (${Math.round((detail.summary[k] / d) * 100)}%)` : '';
+                      // Conversion rate is per tap: only tappers can convert (slice 4).
+                      const pct = (k === 'opened' || k === 'clicked') && d ? ` (${Math.round((detail.summary[k] / d) * 100)}%)`
+                        : k === 'converted_pro' && detail.summary.clicked ? ` (${Math.round((detail.summary[k] / detail.summary.clicked) * 100)}% of taps)` : '';
                       return (
                         <span key={k} className="text-[11px] px-2 py-1 rounded border adm-border adm-t2">
                           {label}: <span className="font-semibold adm-t1">{detail.summary[k]}{pct}</span>

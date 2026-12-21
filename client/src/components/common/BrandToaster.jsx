@@ -27,9 +27,12 @@ const TOAST_OPTIONS = {
   loading: { iconTheme: { primary: 'var(--mt-pink)', secondary: 'var(--neutral-600)' } },
 };
 
+// Rest above a checkout's pinned button (--page-dock, set by CheckoutFrame).
+const LIFT = { bottom: 'calc(16px + var(--page-dock, 0px))' };
+
 export default function BrandToaster() {
   return (
-    <Toaster position="bottom-right" gutter={10} toastOptions={TOAST_OPTIONS}>
+    <Toaster position="bottom-right" gutter={10} containerStyle={LIFT} toastOptions={TOAST_OPTIONS}>
       {(t) => (
         <ToastBar
           toast={t}

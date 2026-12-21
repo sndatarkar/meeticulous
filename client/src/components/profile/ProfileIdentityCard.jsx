@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { X } from 'lucide-react';
+import { Link2, X } from 'lucide-react';
+import { socialLabel } from '../../utils/socialLinks';
 import { MtArrowRight, MtMoon, MtSun, MtVerified } from './ProfileIcons';
+import { DEFAULT_AVATAR_IMAGE } from '../../utils/themeUtils';
 
 const EE_PINK = '/brand/ds/02-ee/mt-ee-pink.svg';
 
@@ -49,12 +51,6 @@ const SOCIAL_PATHS = {
       <polyline points="22,6 12,13 2,6" />
     </>
   ),
-};
-
-const getInitials = (name) => {
-  const parts = String(name || '').trim().split(/\s+/).filter(Boolean);
-  if (parts.length >= 2) return `${parts[0][0]}${parts[1][0]}`.toUpperCase();
-  return (parts[0]?.[0] || '?').toUpperCase();
 };
 
 /**
@@ -313,18 +309,14 @@ export default function ProfileIdentityCard({
       {/* Card body */}
       <div className="hp-identity-body">
         <div className="hp-avatar-wrap">
-          {host.profile_image ? (
-            <img
-              src={host.profile_image}
+          <img
+              src={host.profile_image || DEFAULT_AVATAR_IMAGE}
               alt={hostAlt}
               width={80}
               height={80}
               fetchpriority={isMobileSheet ? undefined : 'high'}
               decoding="async"
             />
-          ) : (
-            <span className="hp-avatar-initials">{getInitials(host.name)}</span>
-          )}
         </div>
 
         <NameTag className="hp-identity-name">
@@ -403,9 +395,9 @@ export default function ProfileIdentityCard({
         {socialLinks.length > 0 && (
           <div className="hp-social-row" aria-label="Social profiles">
             {socialLinks.map(({ key, href }) => {
+              // Platforms without a drawn glyph get a plain link mark.
               const path = SOCIAL_PATHS[key];
-              if (!path) return null;
-              const label = key.charAt(0).toUpperCase() + key.slice(1);
+              const label = socialLabel(key);
               return (
                 <a
                   key={key}
@@ -416,19 +408,23 @@ export default function ProfileIdentityCard({
                   title={label}
                   aria-label={label}
                 >
-                  <svg
-                    width="15"
-                    height="15"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="1.9"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    viewBox="0 0 24 24"
-                    aria-hidden="true"
-                  >
-                    {path}
-                  </svg>
+                  {path ? (
+                    <svg
+                      width="15"
+                      height="15"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="1.9"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      viewBox="0 0 24 24"
+                      aria-hidden="true"
+                    >
+                      {path}
+                    </svg>
+                  ) : (
+                    <Link2 width={15} height={15} strokeWidth={1.9} aria-hidden="true" />
+                  )}
                 </a>
               );
             })}

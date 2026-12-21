@@ -423,7 +423,7 @@ Added to the existing `bookings` table (old rows keep original snapshots):
 | completed_at | TIMESTAMPTZ | stamped on completeBooking |
 | revenue_recognized_at | TIMESTAMPTZ | |
 | settled_at | TIMESTAMPTZ | P2 |
-| commission_gst | NUMERIC(12,2) | 18% of commission, vendor-borne (money model v3) |
+| commission_gst | NUMERIC(12,2) | GST **inside** `commission_applied` (money model v4: commission is GST-inclusive) — never add the two |
 | razorpay_tax_actual | NUMERIC(12,2) | fee stored split (fee_actual + tax_actual) |
 | commission_percentage | NUMERIC(5,2) | snapshot |
 | vendor_plan_type | TEXT | snapshot |
@@ -771,7 +771,19 @@ Items previously listed here as pending are now live:
   written "Key takeaways"). Service role only. Without it the blog page hides comments and reactions and
   posts load without a summary. Rollback in file header.
 
+- **v3.270** (`v3.270_course_reviews.sql`) — **PENDING** (not applied). Verified course-enrollment reviews: `reviews.course_id` + `course_purchase_id` (FK, cascade), a CHECK that a course review targets nothing else and is guest_to_host, one review per course purchase, and a visible-by-course index. Course page reads reviews in a try/catch, so it works before the migration is applied.
+- **v3.269** (`v3.269_onboarding_goal.sql`) — **APPLIED 2026-12-20** on the Meeticulous DB (founder approved) and verified: `profiles.onboarding_goal` (text, 4-value CHECK), `monthly_client_target` (smallint 1–30), `onboarding_draft` (jsonb); anon/authenticated cannot SELECT them. Signup v2 (build first, Google last): the draft rides the Google sign-in state and is stored once for a host still onboarding, then cleared after publish. Code keeps a schema fallback. Rollback in file header.
+
+- **v3.268** (`v3.268_revoke_browser_reads.sql`) — **APPLIED 2026-12-18** on the Meeticulous DB (founder's go) and verified: anon/authenticated hold no SELECT on `bookings` or `availability` (service_role still does); `/rest/v1/bookings` and `/rest/v1/availability` with the anon key return `42501`; `GET /api/host/sndatarkar` still 200. Checked first: no RLS policy references these tables, the invoker views `host_activation` / `vendor_metrics` are not readable by browser roles, `explore_trust_inputs` is not executable by them. Host plans audit F2 (2026-12-18): revokes SELECT on
+  `public.bookings` and `public.availability` from `anon` and `authenticated`, so a signed-in host can no longer read every
+  guest's phone straight from PostgREST. The browser never reads these tables (no `supabase.from(` or realtime table in
+  `client/src`); the API uses the service role and is unaffected. Rollback: `GRANT SELECT ON public.bookings,
+  public.availability TO anon, authenticated;` (also in file header).
+- **v3.267** (`v3.267_course_whatsapp.sql`) — **APPLIED 2026-12-18** on the Meeticulous DB (founder-requested) and verified: `COURSE_ENROLLED` campaign = `Course Enrolled - Customer`, email on. **whatsapp_enabled flipped ON 2026-12-18** by the founder ahead of Meta approval; nothing leaves on WhatsApp until a `notification_providers` row is active (0 today). Gives `COURSE_ENROLLED` its AiSensy
+  campaign `Course Enrolled - Customer` (inserts the row if missing); WhatsApp stays OFF until Meta approves the template, then
+  `UPDATE notification_events SET whatsapp_enabled = true WHERE event_key = 'COURSE_ENROLLED'`. Safe before or after the deploy. Undo in file header.
 - **v3.265** (`v3.265_seo_crawl_retention.sql`) — **APPLIED 2026-12-17** on the Meeticulous DB (founder-requested, told that the clean-up cannot be undone) and verified: nightly job `seo-crawl-retention` active at 21:00 UTC, function closed to the public key; first clean-up the following night. Nightly clean-up of SEO check history, function `prune_seo_crawls()`: page details emptied after
+- **v3.266** (`v3.266_product_whatsapp.sql`) — **APPLIED 2026-12-18** on the Meeticulous DB (founder-requested) and verified: `PRODUCT_DOWNLOAD_READY` (buyer link on WhatsApp; email off, the link email is sent separately) and `PRODUCT_SOLD_VENDOR` (host sale/download alert: email + bell on), both WhatsApp OFF with campaign names `Product Download Ready - Guest` / `Product Sold - Vendor` until Meta approves. The host email template is in code (`config/emailTemplates.js`, new transactional design) and arrives by the boot sync; a hand-written old-layout row from the first version of this file was deleted the same day (never sent). Rollback in the file header.
   7 days, page rows and issues deleted after 90. The two newest finished runs, the run list and the score history are always kept. Undo in file header.
 - **v3.264** (`v3.264_search_views.sql`) — **APPLIED 2026-12-17.** Table `search_views` (one row per Explore results view: words, filters, cards seen, cards opened),
   functions `log_search_view(jsonb)` and `search_report(int)`, and a nightly job that deletes rows after 12 months. Service role only, no visitor,

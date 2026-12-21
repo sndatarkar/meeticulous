@@ -21,6 +21,7 @@ import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
 import { Reorder, useDragControls, motion, AnimatePresence } from 'framer-motion';
 import toast from 'react-hot-toast';
+import { toastError } from '../utils/toastError';
 import {
   Plus, CalendarClock, FileDown, BookOpen, Users, TicketPercent, Copy, GripVertical,
   Search, X, ExternalLink, ArrowUpDown, Check, AlertTriangle,
@@ -423,7 +424,7 @@ const CatalogV2 = () => {
         : (it.active ? `${it.title} is hidden from your page` : `${it.title} is on your page`));
     } catch (err) {
       flip(it.active);
-      toast.error(err?.response?.data?.message || 'Could not change that. Try again.');
+      toastError(err, 'Could not change that. Try again.'); // a plan limit links to Pro
     } finally { setBusyId(null); }
   };
 
@@ -434,7 +435,7 @@ const CatalogV2 = () => {
       toast.success(`Copied ${it.title}. The copy starts hidden.`);
       fetchAll();
     } catch (err) {
-      toast.error(err?.response?.data?.message || 'Could not duplicate that service.');
+      toastError(err, 'Could not duplicate that service.'); // a plan limit links to Pro
     } finally { setBusyId(null); }
   };
 

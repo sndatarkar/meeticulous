@@ -17,7 +17,6 @@ import { passStyleFor } from '../../utils/passStyles';
 import '../../styles/pass-tokens.css';
 import { useAuth } from '../../context/AuthContext';
 import FaqAccordion from '../FaqAccordion';
-import MembershipJoinSheet from './MembershipJoinSheet';
 import { coursePath, tierAnchors } from '../../utils/seo';
 import { toastError } from '../../utils/toastError';
 import {
@@ -316,7 +315,6 @@ export const ProfileMembership = ({ data, onReload }) => {
   const username = data?.host?.username || profileSlug || routeUser;
   const [joining, setJoining] = useState(null);
   // Tier whose quick-join sheet is open (guest, or a ?join= deep link from Community).
-  const [sheetTier, setSheetTier] = useState(null);
   const [billingById, setBillingById] = useState({});
   const [searchParams, setSearchParams] = useSearchParams();
   // DEV only: ?pass=<family>&shift=<n> previews every colourway on this page.
@@ -330,12 +328,12 @@ export const ProfileMembership = ({ data, onReload }) => {
   const heldTier = mine ? tiers.find((x) => x.id === mine.tier_id) : null;
   const heldPrice = heldTier && heldTier.type !== 'free' ? Number(heldTier.price_inr) || 0 : 0;
 
-  // `asUser` is the viewer the sheet just signed in: the auth context has not
-  // re-rendered with them yet when the sheet hands over.
-  const join = async (tier, asUser = user) => {
-    if (!asUser) {
-      // Guests join in place (phone code, then pay) instead of the /login wall.
-      setSheetTier(tier);
+  // A guest's join goes to the tier's checkout (the shared checkout frame: details,
+  // code, then join or pay). A signed-in member's free join stays one tap, here.
+  const checkoutOf = (tier) => `${base}/${anchors[tiers.indexOf(tier)] || tier.id}/checkout`;
+  const join = async (tier) => {
+    if (!user) {
+      navigate(checkoutOf(tier));
       return;
     }
     setJoining(tier.id);
@@ -344,7 +342,7 @@ export const ProfileMembership = ({ data, onReload }) => {
         tier,
         billing: 'monthly',
         programName: program?.name,
-        user: asUser,
+        user,
         onPaid: async ({ upgraded }) => {
           toast.success(upgraded ? `You're on ${tier.name}` : `Membership active — ${tier.name}`);
           await onReload();
@@ -377,7 +375,7 @@ export const ProfileMembership = ({ data, onReload }) => {
     const next = new URLSearchParams(searchParams);
     next.delete('join');
     setSearchParams(next, { replace: true });
-    if (tier && mine?.tier_id !== tier.id) setSheetTier(tier);
+    if (tier && mine?.tier_id !== tier.id) navigate(checkoutOf(tier), { replace: true });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [joinParam, tiers.length]);
 
@@ -664,19 +662,6 @@ export const ProfileMembership = ({ data, onReload }) => {
             })}
           </ul>
         </section>
-      )}
-      {sheetTier && (
-        <MembershipJoinSheet
-          tier={sheetTier}
-          programName={program?.name}
-          onClose={() => setSheetTier(null)}
-          onConfirm={async (who) => {
-            setSheetTier(null);
-            await join(sheetTier, who);
-            // A guest who just signed in now sees their own membership state.
-            if (!user) await onReload();
-          }}
-        />
       )}
     </div>
   );

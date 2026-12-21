@@ -126,12 +126,27 @@ describe('<Explore> start page', () => {
       expect(heading.querySelector('.sr-only').textContent).toMatch(/^Find someone or something Meeticulous: book 1:1 services/);
       const shown = heading.querySelector('[aria-hidden]');
       expect(shown.textContent).toContain('to fix your SEO');
-      act(() => vi.advanceTimersByTime(4000));
+      act(() => vi.advanceTimersByTime(5000));
       expect(shown.textContent).toContain('to learn system design');
       screen.getByRole('combobox', { name: 'What do you need?' }).focus(); // the guest is searching: it waits
-      act(() => vi.advanceTimersByTime(12000));
+      act(() => vi.advanceTimersByTime(15000));
       expect(shown.textContent).toContain('to learn system design');
+      expect(shown.textContent).not.toContain('to prep your interview');
     } finally { vi.useRealTimers(); }
+  });
+
+  it('the headline follows the words being typed, and keeps its own for words it has no drawing for', () => {
+    open('/explore');
+    const shown = screen.getByRole('heading', { level: 1 }).querySelector('[aria-hidden]');
+    const written = () => [...shown.querySelectorAll('.xh-words > span:last-child')].map(word => word.textContent);
+    const box = screen.getByRole('combobox', { name: 'What do you need?' });
+    expect(written()).toEqual(['one', 'to fix your SEO']);
+    fireEvent.change(box, { target: { value: 'cv review' } });
+    expect(written()).toEqual(['thing', 'to polish your resume']);
+    fireEvent.change(box, { target: { value: 'pottery' } });
+    expect(written()).toEqual(['one', 'to fix your SEO']);
+    fireEvent.change(box, { target: { value: '' } });
+    expect(written()).toEqual(['one', 'to fix your SEO']);
   });
 
   it('Surprise Me: the same search without picks, or Moments when the box is empty', () => {

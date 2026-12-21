@@ -78,15 +78,6 @@ const verifyPaymentRules = [
   body('razorpay_signature').trim().notEmpty().isLength({ max: 200 }),
 ];
 
-// Shape-only: any non-empty slug. The plan must NOT be enumerated here — a
-// hardcoded list silently 400s every new or renamed tier (this rule blocked
-// `premium` at launch), and the controller already rejects an unknown or
-// unpriced slug by reading the row from subscription_plans.
-const subscribePlanRules = [
-  body('plan').trim().notEmpty().isLength({ max: 50 }).matches(/^[a-z0-9_]+$/)
-    .withMessage('Invalid plan'),
-];
-
 // ── Product validators ────────────────────────────────────────
 // URLs are stored and later rendered as <a href> / used as download targets, so
 // they must be http(s) only — reject javascript: and data: schemes (stored-XSS /
@@ -220,13 +211,16 @@ const serviceWriteRules = [
   // Per-service "Price on request" — hides the fee publicly + books as a no-payment
   // enquiry (host quotes offline). Controller coerces to boolean.
   body('price_on_request').optional().isBoolean().withMessage('price_on_request must be a boolean'),
+  // Strict: the controllers gate the false→true transition with `=== true`, so a
+  // string "true" would activate a service while skipping the plan caps.
+  body('is_active').optional().isBoolean({ strict: true }).withMessage('is_active must be true or false'),
 ];
 
 module.exports = {
   validate,
   registerRules, loginRules, otpSendRules, otpVerifyRules,
   createBookingRules, rescheduleRules,
-  createOrderRules, verifyPaymentRules, subscribePlanRules,
+  createOrderRules, verifyPaymentRules,
   createProductRules, updateProductRules, productRequiredFields,
   updateProfileRules, createServiceRules, serviceWriteRules,
 };

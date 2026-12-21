@@ -231,7 +231,9 @@ describe('login', () => {
     const r = res();
     await login(req({ email: 'jane@vendor.com', password: 'pass123' }), r);
     const payload = r.json.mock.calls[0][0];
-    expect(payload.plan).toBe('explorer');
+    // plan is the EFFECTIVE plan (legacy 'explorer' → 'free'); the raw row value is billing_plan (audit F6).
+    expect(payload.plan).toBe('free');
+    expect(payload.billing_plan).toBe('explorer');
     expect(payload.token).toBe('tok');
   });
 });
@@ -402,7 +404,9 @@ describe('getMe', () => {
     const r = res();
     await getMe(req({}, { id: 'vendor-uuid' }), r);
     const payload = r.json.mock.calls[0][0];
-    expect(payload.plan).toBe('explorer');
+    // plan is the EFFECTIVE plan (legacy 'explorer' → 'free'); the raw row value is billing_plan (audit F6).
+    expect(payload.plan).toBe('free');
+    expect(payload.billing_plan).toBe('explorer');
     expect(payload.role).toBe('host');
   });
 
@@ -424,9 +428,9 @@ describe('normalizeSeedTimezone', () => {
       expect(normalizeSeedTimezone(v)).toBe('Asia/Kolkata');
     }
   });
-  test('a genuine non-UTC Google timezone is kept', () => {
-    expect(normalizeSeedTimezone('Asia/Kolkata')).toBe('Asia/Kolkata');
-    expect(normalizeSeedTimezone('America/New_York')).toBe('America/New_York');
-    expect(normalizeSeedTimezone('Europe/London')).toBe('Europe/London');
+  test('any Google or browser timezone still seeds IST', () => {
+    for (const v of ['Asia/Kolkata', 'America/New_York', 'Europe/London']) {
+      expect(normalizeSeedTimezone(v)).toBe('Asia/Kolkata');
+    }
   });
 });

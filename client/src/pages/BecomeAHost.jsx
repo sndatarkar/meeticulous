@@ -9,9 +9,10 @@ import ContinueWithLinkedIn, { useLinkedinEnabled } from '../components/Continue
 import { ogCard } from '../config/ogImages';
 import { SITE_URL, faqJsonLd, marketingEntityJsonLd } from '../utils/seo';
 import PageByline from '../components/common/PageByline';
-import { PREMIUM_PLAN, STARTER_COMMISSION_PCT, PRO_COMMISSION_PCT, PLATFORM_FEE_INR, PLATFORM_FEE_FLOOR_INR } from '../data/plans';
+import { PREMIUM_PLAN, STARTER_COMMISSION_PCT, PRO_COMMISSION_PCT, PRO_GOODS_COMMISSION_PCT, PLATFORM_FEE_INR, PLATFORM_FEE_FLOOR_INR } from '../data/plans';
 import { peekHeroSlug } from '../utils/heroSlug';
 import { savePlanIntent } from '../utils/planIntent';
+import useFeatureFlags from '../hooks/useFeatureFlags';
 
 const GoogleIcon = () => (
   <svg className="w-5 h-5" viewBox="0 0 24 24">
@@ -38,6 +39,9 @@ const Logo = ({ className = '' }) => (
   />
 );
 
+const googleCta =
+  'btn mt-5 flex w-full items-center justify-center gap-3 rounded-[16px] bg-ink py-3 text-sm font-semibold text-white shadow-[0_4px_14px_rgba(16,24,40,0.16)] transition-opacity hover:opacity-90';
+
 // /become-a-host — host signup. Google: one consent screen grants identity
 // + calendar access, the account is created automatically in the callback.
 // LinkedIn (Supabase linkedin_oidc) is offered too while host_linkedin_login is ON.
@@ -45,6 +49,8 @@ const BecomeAHost = () => {
   const { startVendorGoogleAuth, user } = useAuth();
   const [loading, setLoading] = useState(false);
   const linkedinOn = useLinkedinEnabled();
+  const { flags, ready: flagsReady } = useFeatureFlags();
+  const v2 = flags.onboarding_v2 === true;
   const location = useLocation();
   const navigate = useNavigate();
 
@@ -107,14 +113,26 @@ const BecomeAHost = () => {
             </p>
           )}
 
+          {flagsReady === false ? (
+            // Holds the button's space until flags load, so the wrong button never flashes.
+            <span aria-hidden="true" className={`${googleCta} invisible`}>Continue with Google</span>
+          ) : v2 ? (
+            <Link
+              to="/start"
+              className={googleCta}
+            >
+              Get started — it's free
+            </Link>
+          ) : (
           <button
-            onClick={handleGoogle}
-            disabled={loading}
-            className="btn mt-5 flex w-full items-center justify-center gap-3 rounded-[16px] bg-ink py-3 text-sm font-semibold text-white shadow-[0_4px_14px_rgba(16,24,40,0.16)] transition-opacity hover:opacity-90 disabled:opacity-50"
-          >
-            {loading ? <Spinner /> : <GoogleIcon />}
-            {loading ? 'Opening Google…' : 'Continue with Google'}
-          </button>
+              onClick={handleGoogle}
+              disabled={loading}
+              className={`${googleCta} disabled:opacity-50`}
+            >
+              {loading ? <Spinner /> : <GoogleIcon />}
+              {loading ? 'Opening Google…' : 'Continue with Google'}
+            </button>
+          )}
 
           {/* Secondary provider. LinkedIn is live behind host_linkedin_login (inert
               "Soon" button while OFF). Email sign-up hidden for now. */}
@@ -183,7 +201,7 @@ const STEPS = [
 
 export const HOST_FAQS = [
   { q: 'Is it free to become a host?', a: `Yes. The Starter plan costs ₹0 a month. Meeticulous takes a ${STARTER_COMMISSION_PCT}% platform commission on each paid booking, so you pay only when you earn.` },
-  { q: 'What does Pro cost, and what changes?', a: `Pro is ${inr(PREMIUM_PLAN.monthly)} a month or ${inr(PREMIUM_PLAN.yearly)} a year, GST included. You pay ${PRO_COMMISSION_PCT}% platform commission on appointments on Pro, and 6% on products, courses and memberships, everything included. WhatsApp reminders go out on every booking.` },
+  { q: 'What does Pro cost, and what changes?', a: `Pro is ${inr(PREMIUM_PLAN.monthly)} a month or ${inr(PREMIUM_PLAN.yearly)} a year, GST included. You pay ${PRO_COMMISSION_PCT}% platform commission on appointments on Pro, and ${PRO_GOODS_COMMISSION_PCT}% on products, courses and memberships, everything included. WhatsApp reminders go out on every booking.` },
   { q: 'When do I get paid?', a: 'The transfer is created when your guest pays and held until about 24 hours after the session ends. It is then released to your bank through Razorpay.' },
   { q: 'Do guests pay anything extra?', a: `On appointments of ${inr(PLATFORM_FEE_FLOOR_INR)} or more, guests pay a ${inr(PLATFORM_FEE_INR)} Platform Fee, GST included. It is shown before they pay.` },
   { q: 'Do I need a password?', a: 'No. You sign up with your Google account, which also connects your Google Calendar so busy times never get booked.' },
@@ -230,7 +248,7 @@ const HostPitch = () => (
           </div>
           <div className="mt-card mt-card--brand">
             <h3 className="font-display text-lg font-bold">Pro · {inr(PREMIUM_PLAN.monthly)} a month or {inr(PREMIUM_PLAN.yearly)} a year</h3>
-            <p className="text-sm leading-relaxed text-white/80">{PRO_COMMISSION_PCT}% platform commission on appointments on Pro, 6% on products, courses and memberships, everything included. GST included in the price.</p>
+            <p className="text-sm leading-relaxed text-white/80">{PRO_COMMISSION_PCT}% platform commission on appointments on Pro, {PRO_GOODS_COMMISSION_PCT}% on products, courses and memberships, everything included. GST included in the price.</p>
           </div>
         </div>
         <p className="mt-4 text-sm text-muted">

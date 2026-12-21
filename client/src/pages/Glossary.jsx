@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import Seo from "../components/common/Seo";
+import { ogCard } from "../config/ogImages";
 import PageByline from "../components/common/PageByline";
 import { SITE_URL, definedTermSetJsonLd, breadcrumbJsonLd } from "../utils/seo";
 import { GLOSSARY } from "../data/glossaryData";
@@ -20,6 +21,7 @@ const Glossary = () => (
       title="Booking & Scheduling Glossary — Meeticulous"
       description="Plain-English definitions of booking and scheduling terms — booking page, no-show, advance payment, buffer time, UPI, GST invoice and more. The Meeticulous glossary."
       canonical={CANONICAL}
+      image={ogCard("glossary")}
       jsonLd={[
         definedTermSetJsonLd({
           url: "/glossary",
