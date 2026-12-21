@@ -187,6 +187,28 @@ describe('YourPage — redesigned Instagram/Linktree editor', () => {
     });
   });
 
+  test('auto-saves unsaved edits before redirecting to Connect LinkedIn', async () => {
+    renderPage();
+    const bioInput = await screen.findByLabelText('Bio');
+    fireEvent.change(bioInput, { target: { value: 'Updated bio before OAuth.' } });
+
+    fireEvent.click(screen.getByRole('button', { name: /social links/i }));
+    fireEvent.click(await screen.findByRole('button', { name: /connect linkedin/i }));
+
+    await waitFor(() => {
+      expect(mocks.updateProfile).toHaveBeenCalledWith(expect.objectContaining({ bio: 'Updated bio before OAuth.' }));
+      expect(mocks.connectLinkedin).toHaveBeenCalledWith('/dashboard/grow/page');
+    });
+  });
+
+  test('clicking Share without a username opens the Booking link sheet directly', async () => {
+    mocks.user.username = '';
+    renderPage();
+    const shareBtns = await screen.findAllByRole('button', { name: /share/i });
+    fireEvent.click(shareBtns[0]);
+    expect(await screen.findByLabelText(/your handle/i)).toBeTruthy();
+  });
+
   test('Social links sheet allows manual LinkedIn link fallback and shows verified state when connected', async () => {
     renderPage();
     fireEvent.click(await screen.findByRole('button', { name: /social links/i }));
