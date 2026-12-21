@@ -2,12 +2,14 @@ const express = require('express');
 const router = express.Router();
 const {
   createReview, updateReview, getReceivedReviews, getHostReviews, getBookingReview,
-  getProductPurchaseReview, updateProductPurchaseReview,
+  getProductPurchaseReview, updateProductPurchaseReview, updateCoursePurchaseReview, getSubmittedReviews,
 } = require('../controllers/reviewController');
 const { protect } = require('../middleware/authMiddleware');
 const { requireFeature } = require('../middleware/requireFeature');
 
 router.post('/', protect, requireFeature('review_submission'), createReview);
+router.get('/mine/submitted', protect, getSubmittedReviews);
+router.put('/course-purchase/:id', protect, requireFeature('review_submission'), updateCoursePurchaseReview);
 router.get('/received', protect, getReceivedReviews);
 router.get('/booking/:id', protect, getBookingReview);
 router.put('/booking/:id', protect, requireFeature('review_submission'), updateReview);

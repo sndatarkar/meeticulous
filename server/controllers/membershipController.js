@@ -191,7 +191,7 @@ const addTier = async (req, res) => {
     const { data, error } = await writeTier((row) => supabaseAdmin.from('community_membership_tiers').insert(row).select().single(), {
       program_id: programId, name: String(name).slice(0, 80), type,
       price_inr: price, price_inr_yearly: yearly == null || yearly === '' ? null : Number(yearly),
-      perks: sanitizePerks(perks), position: count, status: 'draft',
+      perks: sanitizePerks(perks), position: count, status: req.body.status === 'live' ? 'live' : 'draft',
       badge: cleanBadge(req.body.badge),
       max_members: req.body.max_members == null || req.body.max_members === '' ? null : Number(req.body.max_members),
       pass_colourway: colourway,

@@ -537,9 +537,13 @@ export const createProductOrder   = (data) => API.post('/payment/create-product-
 export const verifyProductPayment = (data) => API.post('/payment/verify-product', data);
 
 // ── Reviews ───────────────────────────────────────────────────
+export const getPurchasedProducts = () => API.get('/products/purchased', { params: { view: 'reviews' } });
+export const updatePurchaseReview = (kind, id, data) => API.put(`/reviews/${kind}-purchase/${id}`, data);
+export const getSubmittedReviews = (page = 0) => API.get('/reviews/mine/submitted', { params: { page } });
 export const createReview       = (data)      => API.post('/reviews', data);
 export const updateReview       = (id, data)  => API.put(`/reviews/booking/${id}`, data);
 export const getReceivedReviews = (direction) => API.get('/reviews/received', { params: direction ? { direction } : {} });
+export const getProfileReviewPage = (username, page) => API.get(`/reviews/${username}`, { params: { page } });
 export const getHostReviews     = (username)  => API.get(`/reviews/${username}`);
 export const getBookingReview   = (id)        => API.get(`/reviews/booking/${id}`);
 // Reviews OF Meeticulous (one per signed-in account; public = approved + consented)

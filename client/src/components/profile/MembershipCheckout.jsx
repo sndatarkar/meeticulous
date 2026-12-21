@@ -12,7 +12,7 @@ import { toastError } from '../../utils/toastError';
 import { startMembershipJoin } from '../../utils/membershipCheckout';
 import { billingView, formatInr, nextRenewal, normBilling } from '../../utils/membershipPricing';
 import { BillingToggle } from './MembershipUi';
-import Odometer from '../membership/Odometer';
+import MembershipPrice from '../membership/Odometer';
 import MemberPass from '../membership/MemberPass';
 import OtpSlots from '../common/OtpSlots';
 import { passView } from '../../utils/memberPass';
@@ -142,7 +142,7 @@ export default function MembershipCheckout({ host, data, tier, tierSlug, onReloa
               : null}
             foot={(
               <div className="mpass-foot mpass-foot--price">
-                <strong><Odometer value={view.free ? 'Free' : view.label} /></strong>
+                <strong><MembershipPrice value={view.free ? 'Free' : view.label} /></strong>
                 {!view.free && <span>{view.unit}</span>}
               </div>
             )}
@@ -184,6 +184,11 @@ export default function MembershipCheckout({ host, data, tier, tierSlug, onReloa
             <div className="mp-done">
               <h2 className="mp-h2" style={{ marginBottom: 0 }}>You're already on {tier.name}</h2>
               <Link to={passHref} className="mp-btn">Open your pass</Link>
+            </div>
+          ) : tier.seats?.full && step !== 'done' ? (
+            <div>
+              <h2>This tier is full</h2>
+              <Link to={base} className="mp-linkbtn">View other tiers</Link>
             </div>
           ) : isDowngrade ? (
             <div className="flex flex-col gap-4">
