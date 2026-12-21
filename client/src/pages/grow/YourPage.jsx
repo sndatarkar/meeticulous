@@ -702,20 +702,30 @@ export default function YourPage() {
   const set = (key, v) => { setForm((f) => ({ ...f, [key]: v })); setDirty(true); };
 
   const save = async () => {
-    if (!form.name.trim()) { toast.error('Add your name first.'); return; }
+    if (!form.name.trim()) { toast.error('Add your name first.'); return false; }
     setSaving(true);
     try {
       const { data } = await updateProfile(pagePayload({ ...form, social_links: sanitizeSocialLinks(form.social_links) }));
       updateUser({ ...user, ...data, token: user.token, refresh_token: user.refresh_token });
       setDirty(false);
       toast.success('Your page is saved');
+      return true;
     } catch (err) {
       toast.error(fieldError(err, 'Could not save your page'));
+      return false;
     } finally {
       setSaving(false);
     }
   };
   const discard = () => { setForm(pageFields(user)); setDirty(false); };
+
+  const handleConnectLinkedin = async (back) => {
+    if (dirty) {
+      const ok = await save();
+      if (!ok) return;
+    }
+    await connectLinkedin?.(back);
+  };
 
   const url = pageUrl(user?.username);
   const copy = useCopyPageLink(user?.username, useCallback(() => setLinkShared(true), []));
@@ -736,7 +746,11 @@ export default function YourPage() {
   const lockedColours = CREATOR_COLORS.filter((c) => !availableColours.some((a) => a.hex === c.hex)).slice(0, 4);
 
   const openShare = (tab = 'share') => {
-    if (!url) { toast.error('Pick your booking link first.'); return; }
+    if (!url) {
+      toast.error('Pick your booking link first.');
+      setSheet('handle');
+      return;
+    }
     setShareTab(tab);
     setSheet('share');
   };
@@ -1046,7 +1060,7 @@ export default function YourPage() {
         onClose={() => setSheet(null)}
         socialLinks={form.social_links}
         linkedinVerified={!!user?.linkedin_verified}
-        onConnectLinkedin={connectLinkedin}
+        onConnectLinkedin={handleConnectLinkedin}
         onApply={(nextLinks) => set('social_links', nextLinks)}
       />
 
