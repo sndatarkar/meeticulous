@@ -18,11 +18,31 @@ const {
 } = require('../lib/membershipPass');
 const { hasAccessNow } = require('../services/community/entitlement');
 const payoutEligibility = require('../services/payoutEligibility');
+const planService = require('../services/planService');
 
 const MAX_TIERS = 3;
 
-// At most 2 PAID tiers; a 3rd tier is only allowed if it is the (one) free tier.
+// At most 2 PAID tiers on standard plans; a 3rd tier is only allowed if it is
+// the (one) free tier. Supreme allows 4 tiers (3 paid + 1 free) via
+// subscription_plans.limits.membership_tiers.
 const MAX_PAID_TIERS = 2;
+const SUPREME_DEFAULT_TIERS = 4;
+
+async function tierLimitsForHost(hostId) {
+  try {
+    const { data: profile } = await supabaseAdmin
+      .from('profiles').select('plan, plan_expires_at').eq('id', hostId).maybeSingle();
+    const slug = planService.resolveVendorPlan(profile || {});
+    const plan = await planService.getPlan(slug);
+    const configured = plan?.limits?.membership_tiers;
+    const maxTiers = typeof configured === 'number' && configured > 0
+      ? configured
+      : (planService.isCompedSlug(slug) ? SUPREME_DEFAULT_TIERS : MAX_TIERS);
+    return { maxTiers, maxPaidTiers: Math.max(1, maxTiers - 1) };
+  } catch (_) {
+    return { maxTiers: MAX_TIERS, maxPaidTiers: MAX_PAID_TIERS };
+  }
+}
 
 const publicTier = (t) => ({
   id: t.id, name: t.name, type: t.type, price_inr: t.price_inr,
@@ -111,7 +131,8 @@ const getMyMembership = async (req, res) => {
       return safeError(res, error);
     }
     if (program?.tiers) program.tiers.sort((a, b) => (a.position || 0) - (b.position || 0));
-    res.json({ program: program || null });
+    const { maxTiers, maxPaidTiers } = await tierLimitsForHost(req.user.id);
+    res.json({ program: program || null, max_tiers: maxTiers, max_paid_tiers: maxPaidTiers });
   } catch (error) { safeError(res, error); }
 };
 
@@ -178,14 +199,15 @@ const addTier = async (req, res) => {
     const colourway = cleanColourway(req.body.pass_colourway);
     if (colourway === undefined) return res.status(400).json({ message: 'Unknown pass colour.' });
 
-    // Caps: <=3 tiers per program, of which <=2 paid (so a 3rd must be the free one).
+    // Caps: <=maxTiers per program (default 3: 2 paid + 1 free; Supreme 4: 3 paid + 1 free).
     // The one-free-tier rule is the uq_membership_free_tier index (handled below).
+    const { maxTiers, maxPaidTiers } = await tierLimitsForHost(req.user.id);
     const { data: existing } = await supabaseAdmin
       .from('community_membership_tiers').select('type').eq('program_id', programId);
     const count = (existing || []).length;
-    if (count >= MAX_TIERS) return res.status(400).json({ message: `A program can have at most ${MAX_TIERS} tiers.` });
-    if (type === 'paid' && (existing || []).filter((t) => t.type === 'paid').length >= MAX_PAID_TIERS) {
-      return res.status(400).json({ message: `You can have at most ${MAX_PAID_TIERS} paid tiers. Add a free tier instead.` });
+    if (count >= maxTiers) return res.status(400).json({ message: `A program can have at most ${maxTiers} tiers.` });
+    if (type === 'paid' && (existing || []).filter((t) => t.type === 'paid').length >= maxPaidTiers) {
+      return res.status(400).json({ message: `You can have at most ${maxPaidTiers} paid tiers. Add a free tier instead.` });
     }
 
     const { data, error } = await writeTier((row) => supabaseAdmin.from('community_membership_tiers').insert(row).select().single(), {
