@@ -10,7 +10,6 @@
 // this page edits (the server ignores keys it is not sent).
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { QRCodeCanvas } from 'qrcode.react';
 import {
   Camera, Check, ChevronRight, Copy, Download, ExternalLink, Eye, Lock, QrCode, Share2,
 } from 'lucide-react';
@@ -18,6 +17,7 @@ import toast from 'react-hot-toast';
 import { useAuth } from '../../context/AuthContext';
 import { getAvailability, getMyKyc, getMyServices, updateProfile } from '../../services/api';
 import ImageCropper from '../../components/common/ImageCropper';
+import QrShareKit from '../../components/qr-system/QrShareKit';
 import FeatureGate from '../../components/common/FeatureGate';
 import UsernameField from '../../components/dashboard/UsernameField';
 import CategoriesSection from '../../components/dashboard/CategoriesSection';
@@ -93,27 +93,6 @@ export const PagePreview = ({ form, username, frameClassName = 'h-[560px]' }) =>
 };
 
 /* ── Share kit — copy, WhatsApp, QR, open. ───────────────────────────────── */
-const QrBlock = ({ url, username }) => {
-  const wrap = useRef(null);
-  const download = () => {
-    const canvas = wrap.current?.querySelector('canvas');
-    if (!canvas) return;
-    const a = document.createElement('a');
-    a.href = canvas.toDataURL('image/png');
-    a.download = `${username || 'booking-page'}-qr.png`;
-    a.click();
-  };
-  return (
-    <div className="flex flex-col items-center gap-3 py-2">
-      <div ref={wrap} className="rounded-[20px] bg-white p-4 ring-1 ring-neutral-200">
-        <QRCodeCanvas value={url} size={200} marginSize={0} fgColor="#2B0A14" />
-      </div>
-      <p className="mb-0 max-w-[30ch] text-center text-[13px] text-muted">Print it on a flyer or your counter. Scanning opens your booking page.</p>
-      <button type="button" onClick={download} className={btnSoft}><Download className="h-4 w-4" strokeWidth={2.2} /> Download PNG</button>
-    </div>
-  );
-};
-
 const ShareRows = ({ url, onCopy, onQr }) => {
   const nativeShare = typeof navigator !== 'undefined' && !!navigator.share;
   const rows = [
@@ -223,7 +202,7 @@ const EmbedCard = ({ username, color, isPro }) => {
 };
 
 /* ── Social links — a row per platform; tap to edit in a sheet. ─────────── */
-const SocialCard = ({ form, setSocial, isPro }) => {
+const SocialCard = ({ form, setSocial }) => {
   const [editing, setEditing] = useState(null);
   const [draft, setDraft] = useState('');
   const p = SOCIAL_PLATFORMS.find((x) => x.key === editing);
@@ -235,7 +214,7 @@ const SocialCard = ({ form, setSocial, isPro }) => {
       <CardHead title={<span id="yp-social">Social links</span>} sub={filled ? `${filled} on your page. Empty ones stay hidden.` : 'Only links you fill in show on your page.'} />
       <FeatureGate flag="social_links" fallback={<p className="mb-0 px-5 pb-5 pt-3 text-[14px] text-muted sm:px-6">Social links are switched off right now.</p>}>
         <ul className="mt-3 divide-y divide-neutral-200 border-t border-neutral-200">
-          {SOCIAL_PLATFORMS.filter((pl) => !(pl.pro && !isPro)).map((pl) => {
+          {SOCIAL_PLATFORMS.map((pl) => {
             const val = String(form.social_links?.[pl.key] || '').trim();
             return (
               <li key={pl.key}>
@@ -249,19 +228,6 @@ const SocialCard = ({ form, setSocial, isPro }) => {
               </li>
             );
           })}
-          {/* Pro platforms on a free plan: one row that names them, not eleven locked rows. */}
-          {!isPro && (
-            <li>
-              <Link to="/dashboard/upgrade?src=social" className={rowBase}>
-                <Lock className="h-4 w-4 shrink-0 text-maroon" strokeWidth={2.2} />
-                <span className="min-w-0 flex-1">
-                  <span className="block truncate text-[14.5px] font-semibold text-ink">{SOCIAL_PLATFORMS.filter((x) => x.pro).length} more on Pro</span>
-                  <span className="block truncate text-[12.5px] text-muted">{SOCIAL_PLATFORMS.filter((x) => x.pro).map((x) => x.label.replace(/ \(.*\)$/, '')).join(', ')}</span>
-                </span>
-                <span className="shrink-0 rounded-[8px] bg-pink-100 px-2 py-0.5 text-[12px] font-semibold text-maroon">Pro</span>
-              </Link>
-            </li>
-          )}
         </ul>
       </FeatureGate>
       <Sheet open={!!p} onClose={() => setEditing(null)} title={p?.label || ''} width="sm:w-[420px]"
@@ -497,13 +463,13 @@ export default function YourPage() {
               <UsernameField user={user} onChanged={(u) => updateUser({ ...user, username: u })} />
               <div className="flex flex-col gap-1.5">
                 <p className="mb-0 text-[13px] font-semibold text-ink lg:text-[14px]">Category</p>
-                <CategoriesSection plan={plan}
+                <CategoriesSection
                   onSaved={(data) => updateUser({ ...user, primary_category: data.primary_category, categories: data.categories })} />
               </div>
             </div>
           </section>
 
-          <SocialCard form={form} setSocial={setSocial} isPro={isPro} />
+          <SocialCard form={form} setSocial={setSocial} />
           <ColourCard form={form} setColour={(v) => set('theme_color', v)} plan={plan} />
 
           {/* Desktop save bar: sticks to the bottom of the window while there are edits. */}
@@ -557,8 +523,8 @@ export default function YourPage() {
       <Sheet open={sheet === 'share'} onClose={() => setSheet(null)} title="Share your page">
         {url && <ShareRows url={url} onCopy={() => { copy(); setSheet(null); }} onQr={() => setSheet('qr')} />}
       </Sheet>
-      <Sheet open={sheet === 'qr'} onClose={() => setSheet(null)} title="QR code" width="sm:w-[420px]">
-        {url && <QrBlock url={url} username={user?.username} />}
+      <Sheet open={sheet === 'qr'} onClose={() => setSheet(null)} title="QR code" width="sm:w-[480px]">
+        {url && <QrShareKit url={url} username={user?.username} name={form.name} profession={form.profession} />}
       </Sheet>
     </GrowShell>
   );

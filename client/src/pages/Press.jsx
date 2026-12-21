@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { Download, Mail, Building2, MapPin } from "lucide-react";
 import Seo from "../components/common/Seo";
+import { ogCard } from "../config/ogImages";
 import { SITE_URL, organizationJsonLd, breadcrumbJsonLd, ORG_SAME_AS } from "../utils/seo";
 
 /**
@@ -37,6 +38,7 @@ const Press = () => (
       title="Press & Media Kit — Meeticulous"
       description="Meeticulous press kit: company boilerplate, fast facts, brand assets and media contact. India-first booking & payments platform for professionals, with 0% platform commission on Pro."
       canonical={CANONICAL}
+      image={ogCard("press")}
       jsonLd={[
         organizationJsonLd(),
         breadcrumbJsonLd({ items: [{ name: "Home", path: "/" }, { name: "Press", path: "/press" }] }),

@@ -1,40 +1,29 @@
 import { localListingReviews } from '../dev/localListingReviews';
 import ListingReviews from '../components/ListingReviews';
-import GstInvoiceDetails, { billingAddressText } from "../components/ui/GstInvoiceDetails";
 import { overviewHtml, overviewText } from '../utils/productOverview';
 import '../styles/listing-overview.css';
-import OtpVerification, { useOtpCooldown } from "../components/ui/OtpVerification";
 import DetailSummary from "../components/common/DetailSummary";
 import DetailHostCard from '../components/common/DetailHostCard';
 import { HostPhoto } from '../components/common/HostAvatar';
 import DetailSectionNav from "../components/common/DetailSectionNav";
 import { useState, useEffect, useLayoutEffect, useRef } from "react";
-import { ArrowLeft, ArrowRight, ChevronDown, Download, FileText, Package, ShieldCheck, ShoppingBag, Tag, UserRound } from "lucide-react";
+import { ArrowRight, ChevronDown, Download, FileText, Package, ShieldCheck, ShoppingBag, Tag, UserRound } from "lucide-react";
 import { useParams, useSearchParams, useLocation, Link, Navigate } from "react-router-dom";
 import {
   getProductPublic,
-  sendOtp,
-  createProductOrder,
-  verifyProductPayment,
-  freeDownloadProduct,
   downloadProduct,
-  resendProductLink,
 } from "../services/api";
-import { useAuth } from "../context/AuthContext";
-import BillingStateInput from "../components/ui/BillingStateInput";
-import { analytics, EVENTS, gaClientId } from "../services/analytics";
-import useUtm from "../hooks/useUtm";
 import { applyProfileTheme, DEFAULT_THEME_COLOR, getContrastRatio, isValidHex, shadeHex } from "../utils/themeUtils";
 import { useMinimalFooter } from "../context/ChromeContext";
-import loadRazorpay from "../utils/loadRazorpay";
 import Seo from "../components/common/Seo";
-import PoweredByMeeticulous from "../components/common/PoweredByMeeticulous";
+import { ogCard } from "../config/ogImages";
 import ProductHeroArtwork from "../components/booking/ProductHeroArtwork";
 import { SITE_URL, productGraphJsonLd, productMeta, productPath as productPathFor, catalogRobots } from "../utils/seo";
 import { catalogFaqs, updatedLabel } from "../utils/profileFaqs";
 import RenamedHostRedirect from "../components/common/RenamedHostRedirect";
 import { SlotPulse } from "../components/loaders/MeeticulousLoader";
 import toast from "react-hot-toast";
+import { toastError } from "../utils/toastError";
 import StickyBuyBar from "../components/common/StickyBuyBar";
 
 const TYPE_LABELS = {
@@ -131,7 +120,9 @@ function MobileProductSummary({ product, cover, hostName, productType, productPr
   );
 }
 
-const ProductPurchase = ({ checkoutPage = false }) => {
+// The product page. Buying happens on ProductCheckout (/checkout, the shared checkout
+// frame); this page keeps only the download step that the email link (?dl=) opens.
+const ProductPurchase = () => {
   // productSlug may be an old id / legacy slug — the payload's slug is canonical
   // and the page replaces the URL with it (below).
   const { profileSlug: username, productSlug: productKey } = useParams();
@@ -139,7 +130,6 @@ const ProductPurchase = ({ checkoutPage = false }) => {
   const { search, pathname } = useLocation();
   // The old singular /:u/product/:key path renders this page too (App.jsx).
   const legacyPath = !pathname.includes('/products/');
-  const { user } = useAuth();
 
   const [product, setProduct] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -148,7 +138,7 @@ const ProductPurchase = ({ checkoutPage = false }) => {
   const [heroHidden, setHeroHidden] = useState(false);
 
   useEffect(() => {
-    if (!product || checkoutPage) return;
+    if (!product) return;
     const nav = document.getElementById("product-section-nav");
     const hero = document.getElementById("product-hero");
     const sections = PRODUCT_SECTIONS.map(({ id }) => document.getElementById(id)).filter(Boolean);
@@ -169,42 +159,16 @@ const ProductPurchase = ({ checkoutPage = false }) => {
       window.removeEventListener("scroll", updateScrollState);
       window.removeEventListener("resize", updateScrollState);
     };
-  }, [product, checkoutPage]);
+  }, [product]);
   // Not-found state gets the stripped minimal footer, header kept.
   useMinimalFooter(!loading && !product);
 
-  // step: 'details' | 'otp' | 'payment' | 'done'
+  // 'details' (the page) | 'done' (the download step, from the email link)
   const [step, setStep] = useState("details");
-  const [name, setName] = useState(user?.name || "");
-  const [email, setEmail] = useState(user?.email || "");
-  const buyerEmail = email.trim().toLowerCase();
-  const [phone, setPhone] = useState("");
-  const buyerPhone = phone.replace(/[\s\-().]/g, "");
-  const validPhone = /^\+?\d{8,15}$/.test(buyerPhone);
-  // Optional place-of-supply for the GST invoice on the platform fee.
-  const [showGstDetails, setShowGstDetails] = useState(false);
-  const [buyerState, setBuyerState] = useState({ name: "", code: "" });
-  const [gstin, setGstin] = useState("");
-  const [buyerAddress, setBuyerAddress] = useState({});
-  const [resendIn, setResendIn] = useOtpCooldown();
-  const [otp, setOtp] = useState("");
-  // Verify-step error, shown inline under the code box (a toast here landed on
-  // top of the Verify button on phones).
-  const [otpError, setOtpError] = useState("");
-  const [order, setOrder] = useState(null); // Razorpay order, created at the OTP step (paid)
-  const utm = useUtm(); // first-touch ad attribution → carried into the paid conversion event
-  const [otpSending, setOtpSending] = useState(false);
-  const [verifying, setVerifying] = useState(false);
-  const [paymentLoading, setPaymentLoading] = useState(false);
   const [downloadToken, setDownloadToken] = useState("");
   const [downloadInfo, setDownloadInfo] = useState(null);
   const [downloading, setDownloading] = useState(false);
 
-  // Lost-link recovery (re-issue a lapsed download link).
-  const [resendOpen, setResendOpen] = useState(false);
-  const [resendStage, setResendStage] = useState("idle"); // 'idle' | 'otp'
-  const [resendOtp, setResendOtp] = useState("");
-  const [resending, setResending] = useState(false);
 
   useEffect(() => {
     getProductPublic(username, productKey)
@@ -242,146 +206,7 @@ const ProductPurchase = ({ checkoutPage = false }) => {
     ? (product.total != null ? Number(product.total) : Number(product.price) + fee + gst)
     : 0;
 
-  const checkoutDetailsValid = Boolean(
-    name.trim() && /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email.trim()) && validPhone && buyerState.code,
-  );
 
-  const handleSendOtp = async () => {
-    if (!checkoutDetailsValid) {
-      toast.error("Enter your name, a valid email, WhatsApp number, and state");
-      return;
-    }
-    setOtpSending(true);
-    try {
-      await sendOtp({ email: buyerEmail, name });
-      toast.success("Verification code sent to your email!");
-      setOtp("");
-      setResendIn(30);
-      setOtpError("");
-      setStep("otp");
-    } catch (err) {
-      toast.error(err.response?.data?.message || "Failed to send code");
-    } finally {
-      setOtpSending(false);
-    }
-  };
-
-  const handleVerify = async () => {
-    if (otp.length !== 6) {
-      setOtpError("Enter the 6-digit code");
-      return;
-    }
-    setOtpError("");
-    setVerifying(true);
-    try {
-      if (Number(product.price) === 0) {
-        // Free product — the server verifies the OTP itself (single-use) and
-        // issues the download token only on a valid code.
-        const { data } = await freeDownloadProduct({
-          product_id: product.id,
-          buyer_name: name,
-          buyer_email: buyerEmail,
-          buyer_phone: buyerPhone,
-          buyer_state: buyerState.name,
-          otp,
-        });
-        setDownloadToken(data.download_token);
-        setStep("done");
-        toast.success("Download ready!");
-      } else {
-        // Paid product — the OTP is verified server-side as part of order
-        // creation, which also binds the verified buyer + the price-at-order
-        // into the Razorpay order. No separate verify-OTP round trip.
-        const { data } = await createProductOrder({
-          product_id: product.id,
-          buyer_name: name,
-          buyer_email: buyerEmail,
-          buyer_phone: buyerPhone,
-          buyer_state: buyerState.name,
-          buyer_gstin: showGstDetails ? gstin : "",
-          buyer_address: showGstDetails
-            ? billingAddressText(buyerAddress)
-            : "",
-          otp,
-        });
-        setOrder(data);
-        setStep("payment");
-      }
-    } catch (err) {
-      setOtpError(err.response?.data?.message || "Verification failed");
-    } finally {
-      setVerifying(false);
-    }
-  };
-
-  const handlePayment = async () => {
-    const loaded = await loadRazorpay();
-    if (!loaded) {
-      toast.error("Payment gateway failed to load");
-      return;
-    }
-    if (!order) {
-      toast.error("Please verify your email first");
-      setStep("details");
-      return;
-    }
-    setPaymentLoading(true);
-    try {
-      const options = {
-        key: order.key,
-        amount: order.amount,
-        currency: order.currency,
-        name: "Meeticulous",
-        description: product.title,
-        order_id: order.razorpay_order_id,
-        handler: async (response) => {
-          try {
-            // The server reads the buyer + amount from the order it created, so
-            // we only need to hand back the Razorpay payment proof.
-            const { data } = await verifyProductPayment({
-              product_id: product.id,
-              razorpay_payment_id: response.razorpay_payment_id,
-              razorpay_order_id: response.razorpay_order_id,
-              razorpay_signature: response.razorpay_signature,
-              ga_client_id: gaClientId(), // join server GA4 hit to this web session
-            });
-            setDownloadToken(data.download_token);
-            setStep("done");
-            toast.success("Payment successful!");
-            // Browser-side conversion for retargeting. Server CAPI/MP is the
-            // authoritative count; de-dupe on event_id = razorpay_payment_id.
-            analytics.track(EVENTS.PRODUCT_PURCHASED, {
-              product_id: product.id,
-              value: Number(total) || 0, currency: "INR",
-              event_id: response.razorpay_payment_id,
-              transaction_id: response.razorpay_payment_id, // GA4 purchase de-dupe key
-              ...utm,
-            });
-          } catch {
-            toast.error("Payment verification failed. Contact support.");
-          }
-        },
-        prefill: { name, email: buyerEmail, contact: buyerPhone },
-        theme: { color: hostAccent },
-        modal: {
-          ondismiss: () => {
-            setPaymentLoading(false);
-            toast("Payment cancelled — you can try again when ready.", { icon: "🫤" });
-          },
-        },
-      };
-      const rzp = new window.Razorpay(options);
-      rzp.on("payment.failed", (resp) => {
-        setPaymentLoading(false);
-        toast.error(resp?.error?.description || "Payment failed — please try again.");
-      });
-      rzp.open();
-    } catch (err) {
-      toast.error(err.response?.data?.message || "Failed to initiate payment");
-    } finally {
-      setPaymentLoading(false);
-    }
-  };
 
   const handleDownload = async () => {
     setDownloading(true);
@@ -395,55 +220,12 @@ const ProductPurchase = ({ checkoutPage = false }) => {
         toast.error("Download link is invalid. Contact the seller.");
       }
     } catch (err) {
-      toast.error(err.response?.data?.message || "Download failed");
+      toastError(err, "Download failed");
     } finally {
       setDownloading(false);
     }
   };
 
-  // ── Lost-link recovery ───────────────────────────────────────
-  const handleResendStart = async () => {
-    if (!email) {
-      toast.error("Enter the email you purchased with");
-      return;
-    }
-    setResending(true);
-    try {
-      await sendOtp({ email: buyerEmail, name });
-      setResendStage("otp");
-      toast.success("Verification code sent to your email");
-    } catch (err) {
-      toast.error(err.response?.data?.message || "Failed to send code");
-    } finally {
-      setResending(false);
-    }
-  };
-
-  const handleResendConfirm = async () => {
-    if (resendOtp.length !== 6) {
-      toast.error("Enter the 6-digit code");
-      return;
-    }
-    setResending(true);
-    try {
-      const { data } = await resendProductLink({
-        product_id: product.id,
-        buyer_email: buyerEmail,
-        otp: resendOtp,
-      });
-      if (data.download_token) {
-        setDownloadToken(data.download_token);
-        setStep("done");
-        toast.success("Download link restored!");
-      } else {
-        toast.success(data.message || "If a purchase exists, a link is on its way.");
-      }
-    } catch (err) {
-      toast.error(err.response?.data?.message || "Could not resend link");
-    } finally {
-      setResending(false);
-    }
-  };
 
   if (loading)
     return (
@@ -460,7 +242,7 @@ const ProductPurchase = ({ checkoutPage = false }) => {
 
   // An id or legacy slug in the URL → the canonical slug URL (keeps ?dl=…).
   if (product.slug && (product.slug !== productKey || legacyPath)) {
-    return <Navigate to={`${productPathFor(username, product.slug)}${checkoutPage ? "/checkout" : ""}${search}`} replace />;
+    return <Navigate to={`${productPathFor(username, product.slug)}${search}`} replace />;
   }
 
   const summary = product.short_description?.trim();
@@ -476,7 +258,7 @@ const ProductPurchase = ({ checkoutPage = false }) => {
   const accessNote = isFree
     ? "Verify your email to download for free. No payment is required."
     : "Verify your email and complete payment to get the download link.";
-  const showMobilePurchase = !checkoutPage && step === "details";
+  const showMobilePurchase = step === "details";
   const cover = product.thumbnail_url || product.cover_image;
   const productPath = productPathFor(username, product.slug || productKey);
   const meta = productMeta({ product, host: host || {} });
@@ -488,7 +270,7 @@ const ProductPurchase = ({ checkoutPage = false }) => {
 
 
   return (
-    <div ref={pageRef} className={`pp-page ${!checkoutPage && heroHidden ? "is-scrolled" : ""} relative isolate min-h-screen text-ink ${checkoutPage ? "bg-canvas" : "bg-canvas lg:bg-pink-100"}`}>
+    <div ref={pageRef} className={`pp-page ${heroHidden ? "is-scrolled" : ""} relative isolate min-h-screen text-ink bg-canvas lg:bg-pink-100`}>
       {/* Minimalist purchase fields: label above (already in the markup) + a clean
           bottom border instead of the heavy fb-input outline. Same colours; focus
           underlines in the product's accent. */}
@@ -515,22 +297,22 @@ const ProductPurchase = ({ checkoutPage = false }) => {
         title={meta.title}
         description={meta.description}
         canonical={canonical}
-        image={product.thumbnail_url || host?.profile_image || `${SITE_URL}/og-image.png`}
-        robots={checkoutPage ? "noindex" : catalogRobots(host || {}, isPreview)}
+        image={product.thumbnail_url || ogCard("digital-product-default")}
+        robots={catalogRobots(host || {}, isPreview)}
         jsonLd={[productGraphJsonLd({ product, username, siteUrl: SITE_URL, faqs })]}
       />
-      {!checkoutPage && (
+      {(
         <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[26rem] overflow-hidden bg-maroon sm:h-[29rem]">
           <ProductHeroArtwork />
         </div>
       )}
-      {!checkoutPage && (
+      {(
         <DetailSummary visible={heroHidden} title={product.title} badge={productType}>
           by {hostName} · {productPrice} · {deliveryLabel}
         </DetailSummary>
       )}
       <div className="app-container pb-12 pt-6 sm:pb-20 sm:pt-9">
-        {!checkoutPage && <nav aria-label="Breadcrumb" className="mb-3 flex items-center gap-x-2 text-sm text-blush max-lg:whitespace-nowrap max-lg:overflow-hidden lg:mb-5 lg:flex-wrap">
+        {<nav aria-label="Breadcrumb" className="mb-3 flex items-center gap-x-2 text-sm text-blush max-lg:whitespace-nowrap max-lg:overflow-hidden lg:mb-5 lg:flex-wrap">
           <Link to="/" className="text-blush hover:text-white hover:underline">Home</Link>
           <span aria-hidden="true">/</span>
           <Link to={`/${username}`} className="text-blush hover:text-white hover:underline">{hostName}</Link>
@@ -538,65 +320,8 @@ const ProductPurchase = ({ checkoutPage = false }) => {
           <span aria-current="page" className="break-words font-semibold text-white max-lg:truncate">{product.title}</span>
         </nav>}
 
-        <div className={checkoutPage ? "mx-auto grid max-w-[68rem] items-stretch gap-4 md:grid-cols-[minmax(14rem,0.9fr)_minmax(0,2.1fr)]" : "grid grid-cols-1 items-start gap-4 lg:gap-5 lg:grid-cols-[minmax(0,1fr)_19rem] xl:grid-cols-[minmax(0,1fr)_21rem] lg:grid-rows-[auto_1fr]"}>
-          {checkoutPage && (
-            <aside className="min-w-0 self-start overflow-hidden rounded-3xl border border-maroon-200 bg-white">
-              <div className="relative aspect-[16/10] w-full bg-[var(--profile-accent-light)]">
-                <img
-                  src={cover || "/service-og-default.jpg"}
-                  alt=""
-                  className="absolute inset-0 h-full w-full object-cover"
-                />
-                <Link to={productPath} aria-label="Back to product" className="absolute left-3 top-3 inline-flex items-center gap-1 rounded-full bg-white/95 px-3 py-1 text-xs font-semibold text-neutral-700 shadow-sm hover:bg-white hover:text-ink hover:no-underline">
-                  <ArrowLeft size={15} aria-hidden="true" /> Back
-                </Link>
-              </div>
-              <div className="p-5">
-                <h1 className="break-words font-heading text-xl font-bold !text-[color:var(--product-accent-ink)]">{product.title}</h1>
-                <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted">
-                  <span className="inline-flex items-center gap-1"><FileText size={14} aria-hidden="true" />{productType}</span>
-                  <span className="inline-flex items-center gap-1"><Download size={14} aria-hidden="true" />{deliveryLabel}</span>
-                </div>
-                {(summary || overview) && (
-                  <>
-                    <p className="mt-3 line-clamp-2 break-words text-sm leading-relaxed text-muted">{summary || overview}</p>
-                    <Link to={productPath} className="mt-1 inline-flex items-center gap-1 text-sm font-semibold text-[color:var(--product-accent-ink)]">
-                      Read more <ArrowRight size={14} aria-hidden="true" />
-                    </Link>
-                  </>
-                )}
-                <Link to={`/${username}`} className="mt-3 flex items-center gap-2 border-t border-maroon-100 pt-3 text-sm text-neutral-700 hover:text-[color:var(--product-accent-ink)]">
-                  <HostPhoto src={host?.profile_image} className="h-7 w-7 shrink-0 rounded-full object-cover"
-                    fallback={<UserRound size={17} aria-hidden="true" />} />
-                  <span className="break-words">By <strong>{hostName}</strong></span>
-                </Link>
-                <div className="mt-4 rounded-xl bg-[var(--profile-accent-light)] p-3">
-                  <dl className="space-y-2 text-sm tabular-nums">
-                    <div className="flex justify-between gap-2"><dt>Product price</dt><dd>{productPrice}</dd></div>
-                    {!isFree && fee > 0 && (
-                      <div className="flex justify-between gap-2"><dt>Booking fee</dt><dd>{formatPrice(fee)}</dd></div>
-                    )}
-                    {!isFree && gst > 0 && (
-                      <div className="flex justify-between gap-2"><dt>GST on fee</dt><dd>{formatPrice(gst)}</dd></div>
-                    )}
-                    <div className="flex justify-between gap-2 border-t border-maroon-200 pt-2 font-bold text-[color:var(--product-accent-ink)]">
-                      <dt>Total</dt><dd>{isFree ? productPrice : formattedTotal}</dd>
-                    </div>
-                  </dl>
-                  {isFree ? (
-                    <p className="mt-2 text-xs leading-relaxed text-muted">No payment is required.</p>
-                  ) : (fee > 0 || gst > 0) && (
-                    <p className="mt-2 text-xs leading-relaxed text-muted">
-                      {fee > 0 && gst > 0
-                        ? "The total includes the booking fee and GST on that fee."
-                        : fee > 0 ? "The total includes the booking fee." : "The total includes applicable GST."}
-                    </p>
-                  )}
-                </div>
-              </div>
-            </aside>
-          )}
-          {!checkoutPage && <header id="product-hero" className="min-w-0 pb-1 text-blush lg:pb-4 lg:col-start-1 lg:row-start-1">
+        <div className="grid grid-cols-1 items-start gap-4 lg:gap-5 lg:grid-cols-[minmax(0,1fr)_19rem] xl:grid-cols-[minmax(0,1fr)_21rem] lg:grid-rows-[auto_1fr]">
+          {<header id="product-hero" className="min-w-0 pb-1 text-blush lg:pb-4 lg:col-start-1 lg:row-start-1">
             <p className="hidden text-sm font-bold lg:block">{productType}</p>
             <h1 className="break-words font-heading text-3xl font-extrabold leading-tight tracking-tight !text-white sm:text-4xl lg:mt-2 lg:text-5xl">
               {product.title}
@@ -622,8 +347,8 @@ const ProductPurchase = ({ checkoutPage = false }) => {
             </div>
           </header>}
 
-          <div className={checkoutPage ? "min-w-0" : `min-w-0 space-y-4 ${showMobilePurchase && !cover ? "hidden lg:block" : ""} lg:col-start-2 lg:row-span-2 lg:row-start-1 ${step === "details" ? "product-sidebar lg:sticky lg:top-[calc(4.5rem+1px)] motion-safe:transition-[top] motion-safe:duration-200" : ""}`}>
-            {!checkoutPage && <>
+          <div className={`min-w-0 space-y-4 ${showMobilePurchase && !cover ? "hidden lg:block" : ""} lg:col-start-2 lg:row-span-2 lg:row-start-1 ${step === "details" ? "product-sidebar lg:sticky lg:top-[calc(4.5rem+1px)] motion-safe:transition-[top] motion-safe:duration-200" : ""}`}>
+            {<>
             <section id="product-purchase" aria-label="Purchase options" className="overflow-hidden rounded-3xl border border-maroon-100 bg-white shadow-lg">
               <div
                 className={`grid grid-rows-[1fr] transition-[grid-template-rows,opacity] duration-200 ease-out motion-reduce:transition-none ${heroHidden ? "lg:grid-rows-[0fr] lg:opacity-0" : ""}`}
@@ -671,229 +396,11 @@ const ProductPurchase = ({ checkoutPage = false }) => {
 
             <section
               id="product-checkout"
-              aria-label="Product checkout"
+              aria-label="Your download"
               tabIndex={-1}
-              hidden={!checkoutPage && step === "details"}
-              className={step === "otp" ? "min-w-0" : checkoutPage ? "h-full min-w-0 rounded-3xl border border-maroon-200 bg-white p-5 sm:p-6" : "fb-card min-w-0 scroll-mt-24 p-5 sm:p-6"}
+              hidden={step !== "done"}
+              className="fb-card min-w-0 scroll-mt-24 p-5 sm:p-6"
             >
-            {step === "otp" && (
-              <OtpVerification
-                tc={hostAccent} email={buyerEmail} otp={otp} setOtp={(v) => { setOtp(v); setOtpError(""); }}
-                verifying={verifying} otpSending={otpSending} resendIn={resendIn} error={otpError}
-                onBack={() => { setOtp(""); setStep("details"); }}
-                onVerify={handleVerify} onResend={handleSendOtp}
-                verifyLabel={isFree ? "Verify & Get Download" : "Verify & Continue to Payment"}
-              />
-            )}
-            {/* Step: details */}
-            {step === "details" && (
-              <>
-                <h2 className={checkoutPage ? "mb-2 font-heading text-2xl font-bold !text-[color:var(--product-accent-ink)]" : "mb-2 text-lg font-bold"}>
-                  {Number(product.price) === 0
-                    ? "Get this for free"
-                    : "Complete your purchase"}
-                </h2>
-                <p className="mb-5 text-sm leading-relaxed text-muted">{accessNote}</p>
-                <div className="space-y-4">
-                  <div className={checkoutPage ? "grid gap-x-5 gap-y-4 sm:grid-cols-2" : "grid grid-cols-1 gap-4"}>
-                    <div>
-                      <label htmlFor="product-name" className="block text-sm font-medium mb-1">
-                        Your Name <span aria-hidden="true" className="text-error-fg">*</span>
-                      </label>
-                      <input
-                        type="text"
-                        id="product-name"
-                        placeholder="Enter your name"
-                        autoComplete="name"
-                        required
-                        value={name}
-                        onChange={(e) => setName(e.target.value)}
-                        className="fb-input"
-                      />
-                    </div>
-                    <div>
-                      <label htmlFor="product-email" className="block text-sm font-medium mb-1">
-                        Email Address <span aria-hidden="true" className="text-error-fg">*</span>
-                      </label>
-                      <input
-                        type="email"
-                        id="product-email"
-                        placeholder="Enter your email"
-                        autoComplete="email"
-                        required
-                        value={email}
-                        onChange={(e) => setEmail(e.target.value)}
-                        className="fb-input"
-                      />
-                      <p className="text-xs text-muted mt-1">
-                        We’ll send your code and download link here.
-                      </p>
-                    </div>
-                    <div>
-                      <label htmlFor="product-phone" className="block text-sm font-medium mb-1">
-                        WhatsApp number <span aria-hidden="true" className="text-error-fg">*</span>
-                      </label>
-                      <input
-                        type="tel"
-                        id="product-phone"
-                        required
-                        autoComplete="tel"
-                        value={phone}
-                        onChange={(e) => setPhone(e.target.value)}
-                        placeholder="+91 98765 43210"
-                        className="fb-input"
-                      />
-                    </div>
-                    <div>
-                      <label htmlFor="product-state" className="block text-sm font-medium mb-1">
-                        State <span aria-hidden="true" className="text-error-fg">*</span>
-                      </label>
-                      <BillingStateInput
-                        id="product-state"
-                        required
-                        value={buyerState.name}
-                        onChange={(name, code) => setBuyerState({ name, code })}
-                      />
-                    </div>
-                  </div>
-                  {!isFree && (
-                    <GstInvoiceDetails prefix="product" showGstDetails={showGstDetails} setShowGstDetails={setShowGstDetails}
-                      gstin={gstin} setGstin={setGstin} buyerAddress={buyerAddress} setBuyerAddress={setBuyerAddress} />
-                  )}
-                  <button
-                    onClick={handleSendOtp}
-                    disabled={otpSending || !checkoutDetailsValid}
-                    className="btn w-full !rounded-full py-3 text-sm font-semibold transition-opacity hover:opacity-90 disabled:opacity-50"
-                    style={{ background: "var(--profile-accent)", color: "var(--profile-accent-text)" }}
-                  >
-                    {otpSending ? "Sending..." : "Send OTP"}
-                  </button>
-
-                  {/* Lost-link recovery */}
-                  <div className="text-center pt-1">
-                    {!resendOpen ? (
-                      <button
-                        type="button"
-                        onClick={() => setResendOpen(true)}
-                        className="text-xs text-muted hover:text-muted underline"
-                      >
-                        Already purchased? Resend my download link
-                      </button>
-                    ) : (
-                      <div className="bg-neutral-50 rounded-xl p-4 text-left mt-2">
-                        <p className="text-sm font-medium mb-2">Resend download link</p>
-                        {resendStage === "idle" ? (
-                          <>
-                            <p className="text-xs text-muted mb-3">
-                              We'll email a fresh link to the address you bought with above.
-                            </p>
-                            <button
-                              type="button"
-                              onClick={handleResendStart}
-                              disabled={resending || !email}
-                              className="btn w-full text-white py-2.5 text-sm font-semibold transition-opacity hover:opacity-90 disabled:opacity-50"
-                              style={{ background: "var(--profile-accent)", color: "var(--profile-accent-text)" }}
-                            >
-                              {resending ? "Sending..." : "Send verification code"}
-                            </button>
-                          </>
-                        ) : (
-                          <>
-                            <p className="text-xs text-muted mb-2">
-                              Enter the 6-digit code sent to <strong>{email}</strong>
-                            </p>
-                            <input
-                              type="text"
-                              aria-label="Email verification code"
-                              inputMode="numeric"
-                              autoComplete="one-time-code"
-                              maxLength={6}
-                              placeholder="000000"
-                              className="fb-input text-center tracking-[0.4em] font-mono mb-3"
-                              value={resendOtp}
-                              onChange={(e) => setResendOtp(e.target.value.replace(/\D/g, ""))}
-                            />
-                            <button
-                              type="button"
-                              onClick={handleResendConfirm}
-                              disabled={resending || resendOtp.length !== 6}
-                              className="btn w-full text-white py-2.5 text-sm font-semibold transition-opacity hover:opacity-90 disabled:opacity-50"
-                              style={{ background: "var(--profile-accent)", color: "var(--profile-accent-text)" }}
-                            >
-                              {resending ? "Verifying..." : "Verify & restore link"}
-                            </button>
-                          </>
-                        )}
-                      </div>
-                    )}
-                  </div>
-                </div>
-              </>
-            )}
-
-            {/* Step: payment */}
-            {step === "payment" && (
-              <div className="text-center max-w-xs mx-auto">
-                <div
-                  className="w-14 h-14 rounded-full flex items-center justify-center mx-auto mb-4"
-                  style={{ background: "var(--profile-accent-light)" }}
-                >
-                  <svg
-                    className="w-7 h-7"
-                    style={{ color: "var(--product-accent-ink)" }}
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth={2}
-                      d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"
-                    />
-                  </svg>
-                </div>
-                <h2 className="font-bold mb-1">Complete Payment</h2>
-                <p className="text-sm text-muted mb-5">
-                  You'll receive a secure download link after payment
-                </p>
-                <div className="bg-neutral-50 rounded-xl p-4 text-sm text-left mb-5">
-                  <div className="flex justify-between mb-1">
-                    <span className="text-muted">Product</span>
-                    <span>{formatPrice(Number(product.price))}</span>
-                  </div>
-                  {fee > 0 && (
-                    <div className="flex justify-between mb-1">
-                      <span className="text-muted">Platform Fee</span>
-                      <span>₹{fee}</span>
-                    </div>
-                  )}
-                  {gst > 0 && (
-                    <div className="flex justify-between mb-1">
-                      <span className="text-muted">GST on Platform Fee</span>
-                      <span>₹{gst}</span>
-                    </div>
-                  )}
-                  <div className="flex justify-between font-semibold text-base pt-2 border-t">
-                    <span>Total</span>
-                    <span style={{ color: "var(--product-accent-ink)" }}>{formattedTotal}</span>
-                  </div>
-                </div>
-                <button
-                  onClick={handlePayment}
-                  disabled={paymentLoading}
-                  className="btn w-full text-white py-3 text-sm font-semibold transition-opacity hover:opacity-90 disabled:opacity-50"
-                  style={{ background: "var(--profile-accent)", color: "var(--profile-accent-text)" }}
-                >
-                  {paymentLoading
-                    ? "Opening payment..."
-                    : `Pay ${formattedTotal} with Razorpay`}
-                </button>
-                <p className="text-xs text-muted mt-2">
-                  UPI · Card · Wallet accepted
-                </p>
-              </div>
-            )}
 
             {/* Step: done */}
             {step === "done" && (
@@ -943,7 +450,7 @@ const ProductPurchase = ({ checkoutPage = false }) => {
                 </button>
                 <p className="text-xs text-muted">
                   Link expires in 24 hours · Max 3 downloads · A copy has been
-                  sent to {email || "your email"}
+                  sent to your email
                 </p>
                 <Link
                   to={`/${username}`}
@@ -954,15 +461,10 @@ const ProductPurchase = ({ checkoutPage = false }) => {
                 </Link>
               </div>
             )}
-            {step === "details" && !isFree && (
-              <p className="mt-4 flex items-center justify-center gap-2 text-xs text-muted">
-                <ShieldCheck size={15} aria-hidden="true" /> Payments secured by Razorpay
-              </p>
-            )}
             </section>
           </div>
 
-          {!checkoutPage && <article className="min-w-0 rounded-3xl border border-maroon-100 bg-white shadow-sm lg:col-start-1 lg:row-start-2">
+          {<article className="min-w-0 rounded-3xl border border-maroon-100 bg-white shadow-sm lg:col-start-1 lg:row-start-2">
             <DetailSectionNav
               id="product-section-nav"
               label="Product sections"
@@ -1082,11 +584,6 @@ const ProductPurchase = ({ checkoutPage = false }) => {
             productPrice={productPrice} isFree={isFree} fees={fee + gst}
             formattedTotal={formattedTotal} checkoutPath={`${productPath}/checkout`}
           />
-        )}
-        {!checkoutPage && (
-          <footer className="max-lg:pb-[calc(4rem+env(safe-area-inset-bottom))] lg:mr-[calc(19rem+1.25rem)] xl:mr-[calc(21rem+1.25rem)]">
-            <PoweredByMeeticulous />
-          </footer>
         )}
       </div>
     </div>

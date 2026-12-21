@@ -224,3 +224,39 @@ describe('advanceToLive', () => {
     expect(update.onboarding_completed).toBeUndefined();
   });
 });
+
+// F12 (host plans audit 2026-12-18): /activate-free wrote plan='free' over a paying
+// host's Pro. It must only ever move a host with no active paid plan onto Starter.
+describe('activateFreePlan — never downgrades a paid plan', () => {
+  const wireFor = (profile) => {
+    const updates = [];
+    supabaseAdmin.from.mockImplementation(() => ({
+      select: () => ({ eq: () => ({ maybeSingle: () => Promise.resolve({ data: profile() }) }) }),
+      update: (payload) => {
+        updates.push(payload);
+        const done = Promise.resolve({ error: null });
+        done.select = () => ({ single: () => Promise.resolve({ data: { id: 'uid-1', onboarding_step_completed: 6 }, error: null }) });
+        return { eq: () => done };
+      },
+    }));
+    return updates;
+  };
+
+  test('a host on paid Pro keeps it and still advances to live', async () => {
+    const nextMonth = new Date(Date.now() + 30 * 86400000).toISOString();
+    const updates = wireFor(() => ({ plan: 'premium', plan_expires_at: nextMonth }));
+    const result = await ctrl.activateFreePlan('uid-1');
+    expect(updates.some((u) => 'plan' in u)).toBe(false);
+    expect(updates.find((u) => u.onboarding_step_completed === 6)).toBeDefined();
+    expect(result.onboarding_step_completed).toBe(6);
+  });
+
+  test('a brand-new host with no plan gets Starter', async () => {
+    let planned = false;
+    const updates = wireFor(() => (planned ? { plan: 'free', plan_expires_at: null } : { plan: null, plan_expires_at: null }));
+    const origPush = updates.push.bind(updates);
+    updates.push = (u) => { if (u.plan) planned = true; return origPush(u); };
+    await ctrl.activateFreePlan('uid-1');
+    expect(updates.find((u) => 'plan' in u)).toMatchObject({ plan: 'free' });
+  });
+});

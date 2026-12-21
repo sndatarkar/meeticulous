@@ -24,6 +24,7 @@ import Seo from '../components/common/Seo';
 import ErrorPage from './ErrorPage';
 import TransientError from '../components/error/TransientError';
 import { isNotFoundError } from '../utils/fetchError';
+import { SOCIAL_ORDER } from '../utils/socialLinks';
 import {
   resolveProfileSeo,
   profileTabSeo,
@@ -96,6 +97,7 @@ import MembershipDetail from '../components/profile/MembershipDetail';
 import MembershipCheckout from '../components/profile/MembershipCheckout';
 import { findTierBySlug } from '../utils/membershipPricing';
 import firstNameOf from '../utils/firstName';
+import { DEFAULT_AVATAR_IMAGE } from '../utils/themeUtils';
 
 // Production base for canonical/OG (Vercel env overrides the apex default).
 const SEO_SITE = import.meta.env?.VITE_PUBLIC_SITE_URL || SITE_URL;
@@ -123,12 +125,6 @@ const safeUrl = (value, isEmail = false) => {
   const v = String(value || '').trim();
   if (isEmail) return EMAIL_RE.test(v) ? `mailto:${v}` : '#';
   return /^https?:\/\//i.test(v) ? v : '#';
-};
-
-const getInitials = (name) => {
-  const parts = String(name || '').trim().split(/\s+/).filter(Boolean);
-  if (parts.length >= 2) return `${parts[0][0]}${parts[1][0]}`.toUpperCase();
-  return (parts[0]?.[0] || '?').toUpperCase();
 };
 
 const PRODUCT_TYPE_LABELS = {
@@ -540,11 +536,7 @@ const ProfileFeed = ({ host, onStatsChange }) => {
               <div className="hp-community-body-wrap">
                 <div className="hp-community-author">
                   <span className="hp-avatar-circle" style={{ width: 30, height: 30, fontSize: 11 }}>
-                    {host?.profile_image ? (
-                      <img src={host.profile_image} alt="" aria-hidden="true" />
-                    ) : (
-                      getInitials(host?.name)
-                    )}
+                    <img src={host?.profile_image || DEFAULT_AVATAR_IMAGE} alt="" aria-hidden="true" />
                   </span>
                   {/* One line: name + seal (and each collaborator + seal), time pinned right.
                       Collab posts use first names so both fit: "Shubham ✓ and Aastha ✓". */}
@@ -985,17 +977,6 @@ const HostProfile = ({ tab = 'services', membershipPage = null } = {}) => {
   const firstName = firstNameOf(host?.name, 'the host');
   const hostAlt = [host?.name, host?.profession].filter(Boolean).join(', ');
 
-  const SOCIAL_ORDER = [
-    'instagram',
-    'youtube',
-    'linkedin',
-    'facebook',
-    'twitter',
-    'whatsapp',
-    'website',
-    'github',
-    'email',
-  ];
   const socialLinks = SOCIAL_ORDER.filter((k) => social[k])
     .map((k) => ({ key: k, href: safeUrl(social[k], k === 'email') }))
     .filter(({ href }) => href !== '#');
@@ -1085,6 +1066,21 @@ const HostProfile = ({ tab = 'services', membershipPage = null } = {}) => {
   const memberTier = membershipPage && membership ? findTierBySlug(membership.tiers, tierSlug) : null;
   if (membershipPage && host && membership && !memberTier)
     return <Navigate to={`/${profileSlug}/membership`} replace />;
+  // The tier checkout is the shared checkout frame on its own: no profile header,
+  // tabs or footer (App.jsx hides the site bar for it too).
+  if (membershipPage === 'checkout' && host && membership && memberTier)
+    return (
+      <>
+        {seo && <Seo {...seo} robots="noindex" />}
+        <MembershipCheckout
+          host={{ ...host, username: host.username || profileSlug }}
+          data={membership}
+          tier={memberTier}
+          tierSlug={tierSlug}
+          onReload={reloadMembership}
+        />
+      </>
+    );
 
   const toContentTop = () => {
     const el = document.getElementById('offerings');
@@ -1239,17 +1235,13 @@ const HostProfile = ({ tab = 'services', membershipPage = null } = {}) => {
                 aria-label={`${host.name} — profile`}
               >
                 <span className="hp-avatar-circle" style={{ width: 36, height: 36, fontSize: 14 }}>
-                  {host.profile_image ? (
-                    <img
-                      src={host.profile_image}
-                      alt={hostAlt}
-                      width={36}
-                      height={36}
-                      decoding="async"
-                    />
-                  ) : (
-                    getInitials(host.name)
-                  )}
+                  <img
+                    src={host.profile_image || DEFAULT_AVATAR_IMAGE}
+                    alt={hostAlt}
+                    width={36}
+                    height={36}
+                    decoding="async"
+                  />
                 </span>
                 <span className="hp-header-name">{host.name}</span>
                 {host.is_verified && (
@@ -1269,17 +1261,13 @@ const HostProfile = ({ tab = 'services', membershipPage = null } = {}) => {
                 className="lg:hidden hp-mobile-host-trigger"
               >
                 <span className="hp-avatar-circle" style={{ width: 32, height: 32, fontSize: 12 }}>
-                  {host.profile_image ? (
-                    <img
-                      src={host.profile_image}
-                      alt={hostAlt}
-                      width={32}
-                      height={32}
-                      decoding="async"
-                    />
-                  ) : (
-                    getInitials(host.name)
-                  )}
+                  <img
+                    src={host.profile_image || DEFAULT_AVATAR_IMAGE}
+                    alt={hostAlt}
+                    width={32}
+                    height={32}
+                    decoding="async"
+                  />
                 </span>
                 <span className="hp-header-name" style={{ fontSize: 14 }}>
                   {host.name}
@@ -1712,7 +1700,7 @@ const HostProfile = ({ tab = 'services', membershipPage = null } = {}) => {
             </div>
           </div>
 
-          <Footer />
+          <Footer variant="compact" />
 
           {/* Floating Bottom-Right macOS Ankur Dock (clamps above Footer, hidden on Pro white-label) */}
           <AnkurDock

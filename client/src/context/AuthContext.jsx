@@ -226,7 +226,8 @@ export const AuthProvider = ({ children }) => {
 
   // Vendor Google auth: signup/login with one consent screen (identity +
   // calendar). The callback lands on /auth/google/done with session tokens.
-  const startVendorGoogleAuth = async (intent = 'login') => {
+  // `draft` (signup v2): the base64url page the host built before sign-in.
+  const startVendorGoogleAuth = async (intent = 'login', draft) => {
     // signup_started = the TRUE top of the signup funnel: the host clicked
     // "Continue with Google" to CREATE an account. Fire before the redirect so the
     // drop-off at Google's own screen is captured. Login clicks aren't signups, so
@@ -234,7 +235,7 @@ export const AuthProvider = ({ children }) => {
     // i.e. AFTER OAuth already succeeded — missing every pre-OAuth abandon.)
     if (intent === 'signup') analytics.track(EVENTS.SIGNUP_STARTED, {});
     // A live invite stash rides along; the server stamps it only on a brand-new profile.
-    const { data } = await getVendorGoogleUrl(intent, readInvite() || undefined);
+    const { data } = await getVendorGoogleUrl(intent, readInvite() || undefined, draft || undefined);
     window.location.href = data.url;
   };
 

@@ -1,5 +1,16 @@
 # Current Work — Meeticulous
-_Last updated: 2026-12-16_
+_Last updated: 2026-12-18_
+
+
+## Service checkout redesign (release/2026-12) — 2026-12-18
+
+> **Status: PR against `release/2026-12`, no flag (founder: replace directly).** Mockup the founder approved: claude.ai/artifact/UZ9dVqWfXzvQb8ibSPgF9Z.
+
+- `/:username/booking/:service` now runs on the shared `CheckoutFrame`. Desktop fits one screen; on a phone the main button is pinned at the bottom and the price opens the summary.
+- No separate pay screen: Razorpay opens right after the code (or Continue for a signed-in guest).
+- One name field; the state field is shown only for paid bookings and fills in after 3 letters.
+- Fixed on the way: "You're booked." was maroon on maroon; times reloaded (and a tapped slot vanished) when the host's reviews arrived; the local fallback times flashed before the real ones.
+- **Next:** products, courses, memberships and the host plan onto the same frame.
 
 ## Host booking webhooks (release/2026-12) — 2026-12-16
 
@@ -22,7 +33,8 @@ _Last updated: 2026-12-16_
 ## Explore: the first screen (release/2026-12) — 2026-12-17
 
 - `/explore` opens on a headline, the search box and two buttons, like Google's homepage (`Hero` in `pages/Explore.jsx`). Keep it that bare: new things go below the fold or into the box's ideas (`IDEAS` in `ExploreSearch.jsx`).
-- The headline (`components/explore/Headline.jsx`) changes every 4 seconds, waits while the guest searches, and reads as one steady sentence to screen readers and search engines. Its lines are `NEEDS`.
+- One line runs across it and draws what the headline says (`ThreadArt.jsx`). The line, the headline and the ee's colour change together every 5 seconds, or at once when the guest types a word that has a drawing. Scenes, words and drawings are in `components/explore/threadScenes.js`; add one there. Words without a drawing get plain loops.
+- It waits while the guest searches or has scrolled past, and stands still with reduced motion. Screen readers and search engines get one steady sentence.
 - Surprise Me: `plain=1` in the address; `explain()` in `lib/exploreSearch.js` leaves team picks out. The cached lists are never copied or changed for it. When ads exist, they must be dropped there too. New words clear it.
 - The ranking rules are the same either way, and normal results keep their "Team pick" label.
 

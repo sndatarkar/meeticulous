@@ -43,6 +43,7 @@ import Reveal from '../../components/home/Reveal';
 import { Briefcase as BriefcaseArt } from 'lucide-react';
 import IconArt from '../../components/common/IconArt';
 import Seo from '../../components/common/Seo';
+import { ogCard } from '../../config/ogImages';
 import useLenis from '../../hooks/useLenis';
 import { SITE_URL, professionGraphJsonLd } from '../../utils/seo';
 import {
@@ -51,11 +52,11 @@ import {
 } from '../../data/plans';
 import ToolLogo from './toolLogos';
 import razorpayLogo from '../enterprise-v2/assets/logo/razorpay.png';
-import OperatorCredit from '../../components/common/OperatorCredit';
 import PageGuides from '../../components/common/PageGuides';
 import PageByline from '../../components/common/PageByline';
 import ForFaqIntro from '../../components/common/ForFaqIntro';
 import { pickTestimonials } from '../../data/testimonials';
+import FooterFade from '../../components/common/footer/FooterFade';
 
 const START = '/become-a-host';      // real host signup funnel
 const LOGIN = '/login?as=host'; // host login (Google-only door)
@@ -151,33 +152,6 @@ const FAQ = [
   { q: 'Is there a free plan?', a: 'Yes. The Starter plan is free forever — an online booking page, unlimited services and bookings, UPI payments, and 24-hour and 1-hour reminders — with a 9% commission per paid appointment. Pro takes appointment commission to 0% and adds WhatsApp automation and growth tools.' },
 ];
 
-const FOOTER_COLS = [
-  { title: 'Product', links: [
-    { label: 'Features', href: '#features' },
-    { label: 'Pricing', to: '/pricing' },
-    { label: 'Integrations', href: '#features' },
-    { label: "What's New", to: '/changelog' },
-  ] },
-  { title: 'For Professionals', links: [
-    { label: 'Business Consultants', to: '/for/business-consultant' },
-    { label: 'Chartered Accountants', to: '/for/chartered-accountants' },
-    { label: 'Advocates & Law Firms', to: '/for/lawyers' },
-    { label: 'Architects & Designers', to: '/for/architects' },
-    { label: 'More professions', to: '/solutions' },
-  ] },
-  { title: 'Resources', links: [
-    { label: 'Blog', to: '/blog' },
-    { label: 'Help Centre', to: '/help' },
-    { label: 'FAQs', href: '#faq' },
-    { label: 'How It Works', href: '#how' },
-  ] },
-  { title: 'Company', links: [
-    { label: 'About', to: '/about' },
-    { label: 'Contact', to: '/contact' },
-    { label: 'Privacy', to: '/privacy' },
-    { label: 'Terms', to: '/terms' },
-  ] },
-];
 
 /* ─────────────────────────────  PRIMITIVES  ────────────────────────────── */
 
@@ -543,6 +517,7 @@ export default function BusinessConsultants() {
         themeColor="#1E293B"
         ogTitle={seo.ogTitle}
         ogDescription={seo.ogDescription}
+        image={ogCard('for-business-consultant')}
         jsonLd={jsonLd}
       />
 
@@ -924,7 +899,8 @@ export default function BusinessConsultants() {
       </section>
 
       {/* ═══════════════ 16 · FINAL CTA (dark business) ═══════════════ */}
-      <section className="relative w-full overflow-hidden px-5 py-16 text-center sm:px-8 lg:py-20" style={{ background: 'radial-gradient(120% 120% at 50% 0%, #334155 0%, #0F172A 60%)' }}>
+      <section className="ft-fade-pad relative w-full overflow-hidden px-5 py-16 text-center sm:px-8 lg:py-20" style={{ background: 'radial-gradient(120% 120% at 50% 0%, #334155 0%, #0F172A 60%)' }}>
+        <FooterFade />
         <div className="relative mx-auto w-full lg:w-[70%]">
           <Reveal as="h2" delay={0.06} className="font-heading text-3xl font-extrabold leading-tight tracking-tight text-white sm:text-4xl">
             Spend less time scheduling. <span style={{ color: AMBER }}>Spend more time advising.</span>
@@ -932,43 +908,10 @@ export default function BusinessConsultants() {
           <Reveal as="p" delay={0.1} className="mx-auto mt-4 text-base text-white/60">
             Set up your booking page today and give your clients a simpler way to work with you.
           </Reveal>
-          <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row sm:gap-4">
-            <Link to={START} className="inline-flex items-center justify-center gap-2 rounded-full px-8 py-4 text-sm font-semibold shadow-[0_10px_30px_-8px_rgba(245,158,11,0.6)] transition-opacity hover:opacity-90 hover:no-underline" style={{ background: AMBER, color: 'var(--ca-ink)' }}>
-              Start for Free <ArrowRight size={16} />
-            </Link>
-          </div>
           <Reveal as="p" delay={0.18} className="mt-4 text-xs text-white/60">No credit card required</Reveal>
         </div>
       </section>
 
-      {/* ═══════════════ 17 · FOOTER ═══════════════ */}
-      <footer className="border-t border-black/5 px-5 py-16 sm:px-8" style={{ background: "var(--mt-white)" }}>
-        <div className="mx-auto max-w-7xl">
-          <div className="grid gap-10 lg:grid-cols-[1.4fr_repeat(4,1fr)]">
-            <div>
-              <div className="font-heading text-lg font-extrabold text-[color:var(--ca-ink)]">Meeticulous</div>
-              <p className="mt-2 max-w-xs text-sm text-neutral-500">The simpler way to manage advisory calls.</p>
-              <CtaButton to={START} className="mt-5">Start for Free <ArrowRight size={15} /></CtaButton>
-            </div>
-            {FOOTER_COLS.map((col) => (
-              <div key={col.title}>
-                <div className="text-xs font-bold uppercase tracking-wide text-neutral-600">{col.title}</div>
-                <ul className="mt-4 space-y-2.5">
-                  {col.links.map((l) => (
-                    <li key={l.label}>
-                      <NavLink item={l} className="text-sm text-neutral-600 transition-colors hover:text-[color:var(--ca-primary)] hover:no-underline" />
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))}
-          </div>
-          <div className="mt-12 flex flex-col items-center justify-between gap-3 border-t border-black/5 pt-6 text-center sm:flex-row sm:text-left">
-            <p className="text-xs text-neutral-500">© 2026 Meeticulous. <OperatorCredit /></p>
-            <p className="text-xs text-neutral-500">Made for India&apos;s consultants &amp; advisory firms</p>
-          </div>
-        </div>
-      </footer>
     </div>
   );
 }

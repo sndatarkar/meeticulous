@@ -40,7 +40,9 @@ self.addEventListener('push', (event) => {
 
   const shown = self.registration.showNotification(d.title || 'Meeticulous', {
     body: d.body || '',
-    icon: httpsUrl(d.icon) || '/icons/ee/ee-192.png', // campaign thumbnail, else the ee
+    // Campaign thumbnail, else the ee. Android already shows the ee badge in the
+    // header, so a default ee icon there appears twice: skip it on Android.
+    icon: httpsUrl(d.icon) || (/Android/i.test(self.navigator.userAgent) ? undefined : '/icons/ee/ee-192.png'),
     badge: '/icons/ee/ee-badge-96.png',
     image: httpsUrl(d.image),
     actions: actions.map((a) => ({ action: a.action, title: String(a.title) })),

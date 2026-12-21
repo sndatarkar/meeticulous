@@ -325,11 +325,17 @@ const advanceToLive = async (vendorId) => {
 
 // Free plan: activate explorer, then advance to /live (NOT complete).
 // onboarding_completed is NOT set here — only markComplete sets it.
+// A host already on an active paid plan (a Pro host re-running onboarding, or
+// one who paid before picking "free") keeps it: this used to overwrite a paying
+// host's Pro with Starter (F12).
 const activateFreePlan = async (vendorId) => {
-  await supabaseAdmin
-    .from("profiles")
-    .update({ plan: planService.FREE_PLAN, plan_activated_at: new Date().toISOString() })
-    .eq("id", vendorId);
+  const current = await getActivePlan(vendorId);
+  if (!current || planService.isFreeSlug(current)) {
+    await supabaseAdmin
+      .from("profiles")
+      .update({ plan: planService.FREE_PLAN, plan_activated_at: new Date().toISOString() })
+      .eq("id", vendorId);
+  }
   return advanceToLive(vendorId);
 };
 
@@ -399,27 +405,38 @@ const sendPageReady = async (host) => {
 // step and (b) hydrate the live-preview card on PreviewStep without a second
 // round-trip. Additive fields (name/photo/persona) are safe to ignore in the
 // legacy guard consumer, which only reads slug/stepCompleted/isComplete.
+const STATUS_COLS = "onboarding_slug, onboarding_step_completed, onboarding_completed, name, profile_image, cover_image, primary_category, google_calendar_connected, calendar_skipped";
+const isMissingColumn = (e) => /Could not find the|column .* does not exist|does not exist/i.test(e?.message || "");
+
 const getOnboardingStatus = async (vendorId) => {
   const { data: profile, error } = await supabaseAdmin
     .from("profiles")
-    .select("onboarding_slug, onboarding_step_completed, onboarding_completed, name, profile_image, cover_image, primary_category, google_calendar_connected, calendar_skipped")
+    .select(STATUS_COLS + ", onboarding_draft, onboarding_goal, monthly_client_target")
     .eq("id", vendorId)
     .maybeSingle();
-
-  if (error || !profile) {
+  let row = profile;
+  // Schema fallback: before v3.269 is applied the new columns don't exist.
+  if (error && isMissingColumn(error)) {
+    ({ data: row } = await supabaseAdmin.from("profiles").select(STATUS_COLS).eq("id", vendorId).maybeSingle());
+  } else if (error) {
     return null;
   }
+  if (!row) return null;
+  const profile_ = row;
 
   return {
-    slug: profile.onboarding_slug,
-    stepCompleted: profile.onboarding_step_completed || 0,
-    isComplete: profile.onboarding_completed || false,
-    name: profile.name || null,
-    profileImage: profile.profile_image || null,
-    coverImage: profile.cover_image || null,
-    primaryCategory: profile.primary_category || null,
-    calendarConnected: !!profile.google_calendar_connected,
-    calendarSkipped: !!profile.calendar_skipped,
+    slug: profile_.onboarding_slug,
+    stepCompleted: profile_.onboarding_step_completed || 0,
+    isComplete: profile_.onboarding_completed || false,
+    name: profile_.name || null,
+    profileImage: profile_.profile_image || null,
+    coverImage: profile_.cover_image || null,
+    primaryCategory: profile_.primary_category || null,
+    calendarConnected: !!profile_.google_calendar_connected,
+    calendarSkipped: !!profile_.calendar_skipped,
+    draft: profile_.onboarding_draft || null,
+    goal: profile_.onboarding_goal || null,
+    monthlyTarget: profile_.monthly_client_target || null,
   };
 };
 
@@ -435,7 +452,52 @@ const skipCalendar = async (vendorId) => {
   trackServer(vendorId, "calendar_step_skipped", {});
 };
 
+// ─── Signup v2: answers given before Google sign-in ──────────────────────
+// Stored once by the Google callback, applied by the client, then cleared.
+// Never written for a host whose page is already live: their page wins.
+const { cleanDraft, GOALS } = require("../utils/onboardingDraft");
+
+const storeOnboardingDraft = async (vendorId, rawDraft) => {
+  const draft = cleanDraft(rawDraft);
+  if (!draft) return { stored: false, reason: "invalid" };
+  const { data: cur } = await supabaseAdmin
+    .from("profiles").select("onboarding_completed").eq("id", vendorId).maybeSingle();
+  if (cur?.onboarding_completed) return { stored: false, reason: "complete" };
+  const { error } = await supabaseAdmin
+    .from("profiles")
+    .update({
+      onboarding_draft: draft,
+      onboarding_goal: draft.goal,
+      monthly_client_target: draft.target,
+      updated_at: new Date().toISOString(),
+    })
+    .eq("id", vendorId);
+  if (error && isMissingColumn(error)) return { stored: false, reason: "schema" };
+  if (error) throw error;
+  return { stored: true, draft };
+};
+
+const saveGoal = async (vendorId, { goal, target, clearDraft } = {}) => {
+  const patch = { updated_at: new Date().toISOString() };
+  if (goal !== undefined) {
+    if (!GOALS.includes(goal)) throw new Error("Unknown goal");
+    patch.onboarding_goal = goal;
+  }
+  if (target !== undefined) {
+    const t = Number(target);
+    if (!Number.isInteger(t) || t < 1 || t > 30) throw new Error("Monthly target must be 1–30");
+    patch.monthly_client_target = t;
+  }
+  if (clearDraft) patch.onboarding_draft = null;
+  const { error } = await supabaseAdmin.from("profiles").update(patch).eq("id", vendorId);
+  if (error && isMissingColumn(error)) return { saved: false, reason: "schema" };
+  if (error) throw error;
+  return { saved: true };
+};
+
 module.exports = {
+  storeOnboardingDraft,
+  saveGoal,
   isValidSlug,
   slugAvailableForUser,
   generateUniqueSlug,

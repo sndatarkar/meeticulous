@@ -13,7 +13,7 @@ describe('PageGuides', () => {
     // Feature pages cap the strip at 3 guides (see PageGuides.jsx).
     const expected = PAGE_GUIDES['/features/payments'].slice(0, 3);
     expect(links).toHaveLength(expected.length);
-    expect(links[0].getAttribute('href')).toBe(`/blog/${expected[0].slug}`);
+    expect(links[0].getAttribute('href')).toBe(expected[0].to || `/blog/${expected[0].slug}`);
   });
   it('renders nothing on unmapped routes', () => {
     const { container } = at('/pricing');

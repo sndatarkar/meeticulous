@@ -4,6 +4,8 @@ import { render, screen, waitFor } from '@testing-library/react';
 import { vi, describe, test, expect, beforeEach } from 'vitest';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
 
+// Flags settled, onboarding_v2 off: the Google signup flow these tests cover.
+vi.mock('../hooks/useFeatureFlags', () => ({ default: () => ({ flags: {}, on: () => true, ready: true }) }));
 vi.mock('../services/api', () => ({ getOnboardingStatus: vi.fn() }));
 const mockUser = vi.fn();
 vi.mock('../context/AuthContext', () => ({

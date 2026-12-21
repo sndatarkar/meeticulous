@@ -43,7 +43,10 @@ import Reveal from '../../components/home/Reveal';
 import Seo from '../../components/common/Seo';
 import { ogCard } from '../../config/ogImages';
 import { SITE_URL, professionGraphJsonLd } from '../../utils/seo';
-import { FREE_PLAN, PREMIUM_PLAN } from '../../data/plans';
+import {
+  FREE_PLAN, PREMIUM_PLAN,
+  STARTER_GOODS_COMMISSION_PCT as STARTER_PRODUCT_PCT, PRO_GOODS_COMMISSION_PCT as PRO_PRODUCT_PCT,
+} from '../../data/plans';
 import { TESTIMONIALS as ALL_TESTIMONIALS } from '../../data/testimonials';
 import PageGuides from '../../components/common/PageGuides';
 import PageByline from '../../components/common/PageByline';
@@ -59,10 +62,6 @@ const HEAD_ACCENT = '#E9578A';   // Pal pink — heading accents on the light se
 const MIST = '#F6E3C6';          // cream body text on dark
 const LILAC = '#F6E3C6';         // cream light section background
 
-// Mirrors subscription_plans.commission_rates.products (pricing v2; Pro 6% all-in from 2026-12-11).
-// Change these if the DB changes.
-const STARTER_PRODUCT_PCT = 12;
-const PRO_PRODUCT_PCT = 6;
 const SAMPLE_PRODUCT_PRICE = 499;
 
 // Buyer-side money (pricing v2): products carry no booking fee — the buyer pays
@@ -109,7 +108,7 @@ const FAQ = [
   { q: 'How does the buyer get the file?', a: 'Right after payment, a download link appears on screen and a copy is emailed to them. The link works for 24 hours and up to 3 downloads. If it lapses, the buyer verifies their email with a code and gets a new one.' },
   { q: 'Do buyers need an account?', a: 'No. They enter their name, email and WhatsApp number, confirm a 6-digit code sent on WhatsApp, and pay. No password and no app.' },
   { q: 'What does the buyer pay?', a: 'Exactly your price. Digital products carry no Platform Fee, on either plan.' },
-  { q: 'Do you take a commission on product sales?', a: `Yes: 12% on ${FREE_PLAN.name} and 6% on ${PREMIUM_PLAN.name}, everything included. The gateway fee and taxes are on us, so you keep exactly 88% or 94% of each sale. Your invoice shows the full breakdown.` },
+  { q: 'Do you take a commission on product sales?', a: `Yes: ${STARTER_PRODUCT_PCT}% on ${FREE_PLAN.name} and ${PRO_PRODUCT_PCT}% on ${PREMIUM_PLAN.name}, everything included. The gateway fee and taxes are on us, so you keep exactly 88% or 94% of each sale. Your invoice shows the full breakdown.` },
   { q: 'How many products can I sell?', a: `As many as you like, on ${FREE_PLAN.name} and ${PREMIUM_PLAN.name}. There is no product cap on either plan.` },
   { q: 'Is there a GST invoice?', a: 'Digital products carry no buyer Platform Fee. Where GST applies to platform commission or host subscriptions, tax invoices are issued accordingly, and buyers receive a payment receipt from Razorpay.' },
   { q: 'Can a buyer get a refund?', a: 'Digital products are not refundable once a download link has been issued, as set out in our refund policy.' },

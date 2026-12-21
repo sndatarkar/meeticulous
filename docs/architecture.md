@@ -135,14 +135,15 @@ Logged-in guest: steps 3 + 4 skipped (bookDirectly())
 ## Pricing Flow
 
 ```
-Inputs:  service.price, platform fee (DB), GST rate (DB), plan commission %
+Inputs:  price, platform fee (DB), GST rate (DB), planService.getRate(plan, surface)
 
 computeBreakdown():
-  platformFee   = settings.fee                      (₹10 flat)
-  gst           = platformFee × gstRate             (₹1.80)
-  commission    = price × commissionPct / 100       (5% for free)
-  customerTotal = price + platformFee + gst
-  vendorAmount  = price − commission − razorpayFee  (finalised post-capture)
+  feeGross      = settings.fee, GST INCLUDED        (₹10; appointments of ₹300+ only)
+  platformFee   = feeGross / (1 + gstRate)          (₹8.47)   gst = the rest (₹1.53)
+  commission    = price × rate / 100, GST INCLUDED  (appointments: Starter 9, Pro 0 · goods: 12 / 6)
+  customerTotal = price + feeGross
+  vendorAmount  = appointments: price − commission − razorpayFee − TDS − TCS  (finalised post-capture)
+                  goods (allIn): price − commission
 
 Stored as immutable snapshot on bookings row — never recalculated.
 ```

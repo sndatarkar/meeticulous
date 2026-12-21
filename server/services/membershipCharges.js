@@ -166,6 +166,13 @@ async function insertCharge(row, context) {
         // and the admin alert surface it. Never cost the member their access.
         securityLog('membership_charge_rail_failed', { ...context, id, error: e.message });
       }
+      // Commission tax invoice to the host (BAS-COM), new rows only so a redelivered
+      // webhook cannot mint twice. Best-effort; skips itself when there is no commission.
+      try {
+        await require('./commissionInvoice').generateCommissionInvoice({ ...row, id }, 'commission_membership');
+      } catch (e) {
+        securityLog('membership_commission_invoice_failed', { ...context, id, error: e.message });
+      }
     }
     return { recorded: true, id };
   }

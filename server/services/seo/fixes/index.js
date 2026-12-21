@@ -37,7 +37,8 @@ async function generateProposals({ crawlId } = {}) {
   const { supabaseAdmin } = require('../../../config/supabase');
   const audit = require('../seoAuditService');
   const { runLocked } = require('../../../utils/jobLock');
-  return runLocked('seo-fix-plan', async () => {
+  const { fetchAll } = require('../../../lib/fetchAll');
+  const result = await runLocked('seo-fix-plan', async () => {
     const { crawlId: id, pages } = await audit.pageReports({ crawlId });
     if (!id) return { crawlId: null, proposed: 0, byLevel: {} };
     const pageByUrl = new Map(pages.map((p) => [p.url, p]));
@@ -59,24 +60,39 @@ async function generateProposals({ crawlId } = {}) {
       if (row) rows.push(row);
     }
 
-    const byLevel = {};
-    for (const r of rows) byLevel[r.approval_level] = (byLevel[r.approval_level] || 0) + 1;
-
-    if (rows.length) {
-      try {
-        const { error } = await supabaseAdmin.from('seo_fixes').upsert(rows, { onConflict: 'crawl_id,url,rule_key,field', ignoreDuplicates: false });
-        if (error) {
-          // 42P01 = undefined_table (migration not applied yet) → degrade to a no-op.
-          if (error.code === '42P01') return { crawlId: id, proposed: 0, byLevel: {}, skipped: 'seo_fixes table missing' };
-          throw error;
-        }
-      } catch (e) {
-        if (e && e.code === '42P01') return { crawlId: id, proposed: 0, byLevel: {}, skipped: 'seo_fixes table missing' };
-        throw e;
-      }
+    // Skip what is already there: anything proposed for this check (whatever was decided
+    // about it), and anything still open from an earlier one. An upsert can't do this: the
+    // unique index is on COALESCE(field, ''), which PostgREST can't name, and it would put
+    // approved and rejected proposals back to "proposed". runLocked keeps two runs apart.
+    const keyOf = (r) => JSON.stringify([r.url, r.rule_key, r.field || '']);
+    const { data: known, error: readErr } = await fetchAll(() => supabaseAdmin.from('seo_fixes')
+      .select('url,rule_key,field').or(`crawl_id.eq.${id},status.in.(proposed,approved)`).order('id'));
+    if (readErr) {
+      // 42P01 = undefined_table (migration not applied yet) → degrade to a no-op.
+      if (readErr.code === '42P01') return { crawlId: id, proposed: 0, byLevel: {}, skipped: 'seo_fixes table missing' };
+      throw readErr;
     }
-    return { crawlId: id, proposed: rows.length, byLevel };
-  });
+    const seen = new Set(known.map(keyOf));
+    const fresh = [];
+    let already = 0;
+    const inRun = new Set();
+    for (const r of rows) {
+      const k = keyOf(r);
+      if (inRun.has(k)) continue; // the same problem twice on one page
+      inRun.add(k);
+      if (seen.has(k)) already += 1; else fresh.push(r);
+    }
+    for (let i = 0; i < fresh.length; i += 200) {
+      const { error } = await supabaseAdmin.from('seo_fixes').insert(fresh.slice(i, i + 200));
+      if (error) throw error;
+    }
+
+    const byLevel = {};
+    for (const r of fresh) byLevel[r.approval_level] = (byLevel[r.approval_level] || 0) + 1;
+    return { crawlId: id, proposed: fresh.length, already, byLevel };
+  }, { release: true, leaseMs: 5 * 60 * 1000 });
+  // undefined = another run holds the lock (a double click).
+  return result || { crawlId: null, proposed: 0, byLevel: {}, skipped: 'Proposals are already being generated. Try again in a minute.' };
 }
 
 module.exports = { generateProposals, buildRow, DRY_RUN, SOURCE };

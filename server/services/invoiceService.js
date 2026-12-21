@@ -1,6 +1,6 @@
 'use strict';
 const { round2 } = require('../lib/pricingEngine');
-const { seller, SAC_SUBSCRIPTION, SAC_BOOKING, SAC_COMMISSION, SAC_RESCHEDULE, SAC_PRODUCT, SERIES } = require('../config/sellerIdentity');
+const { seller, SAC_SUBSCRIPTION, SAC_BOOKING, SAC_COMMISSION, SAC_RESCHEDULE, SAC_PRODUCT, SERIES, isCommissionSource } = require('../config/sellerIdentity');
 const stateService = require('./stateService');
 
 // Indian FY (Apr–Mar). 2-digit START year for the invoice serial (Jun 2026 -> '26').
@@ -77,7 +77,7 @@ async function generateInvoice({ sourceType, sourceId, paymentId = null, issuedA
       p_taxable_value: taxableV,
       p_cgst: cgst, p_sgst: sgst, p_igst: igst, p_total: total,
       p_place_of_supply: pos,
-      p_sac_code: SAC_FOR[sourceType],
+      p_sac_code: isCommissionSource(sourceType) ? SAC_COMMISSION : SAC_FOR[sourceType],
     };
     let { data, error } = await supabaseAdmin.rpc('create_invoice', { ...baseParams, p_gst_rate: gstRate });
     // Schema fallback: a DB still on the pre-v3.118 create_invoice (no p_gst_rate)

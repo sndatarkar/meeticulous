@@ -3,6 +3,7 @@ import { render, screen, fireEvent, waitFor, within } from '@testing-library/rea
 import { MemoryRouter, Routes, Route, useLocation, useNavigate } from 'react-router-dom';
 import ExploreResults from '../ExploreResults';
 import { OPEN_TYPES, TYPES } from '../../config/exploreTypes';
+import { EXPLORE_FAQS } from '../../data/exploreFaqs';
 import { getExploreServices } from '../../services/api';
 import { pick, valueOf } from '../../components/explore/__tests__/filters';
 
@@ -46,6 +47,19 @@ beforeEach(() => {
 });
 
 describe('<ExploreResults>', () => {
+  it.each(OPEN_TYPES)('answers common questions under plain %s, and not under a search', async (type) => {
+    const { unmount } = open(`/explore/${type}`);
+    const { title, faqs } = EXPLORE_FAQS[type];
+    const help = await screen.findByRole('region', { name: title });
+    expect(within(help).getAllByRole('heading', { level: 3 }).map(h => h.textContent)).toEqual(faqs.map(f => f.q));
+    expect(JSON.stringify(seo.mock.calls.at(-1)[0].jsonLd)).toContain('FAQPage');
+    unmount();
+    open(`/explore/${type}?q=seo`);
+    await waitFor(() => expect(robots()).toBe('noindex, follow'));
+    expect(screen.queryByRole('region', { name: title })).toBeNull();
+    expect(JSON.stringify(seo.mock.calls.at(-1)[0].jsonLd)).not.toContain('FAQPage');
+  });
+
   it('moves a typed city and mode into their filters without asking for the list twice', async () => {
     getExploreServices.mockImplementation(({ q }) => Promise.resolve(reply([card('a')], { filters: {
       parsed: { text: 'yoga', location: 'Nagpur', mode: 'offline', rest: 'yoga' }, applied: { city: 'Nagpur', mode: 'offline' },
