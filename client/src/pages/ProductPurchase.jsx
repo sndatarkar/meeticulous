@@ -1,4 +1,3 @@
-import { localListingReviews } from '../dev/localListingReviews';
 import ListingReviews from '../components/ListingReviews';
 import { overviewHtml, overviewText } from '../utils/productOverview';
 import '../styles/listing-overview.css';
@@ -572,7 +571,7 @@ const ProductPurchase = () => {
               </section>
               <section id="product-reviews" className="scroll-mt-32 py-6">
                 <h2 className="mb-4 font-heading text-xl font-extrabold tracking-tight !text-ink">Reviews</h2>
-                <ListingReviews username={username} key={product.id} reviews={localListingReviews(username, product.slug, 'product', product.reviews)} />
+                <ListingReviews username={username} key={product.id} reviews={product.reviews} />
               </section>
             </div>
           </article>}

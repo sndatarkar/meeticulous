@@ -1242,7 +1242,6 @@ function App() {
 
           {/* Public host/service pages — specific before dynamic */}
           <Route path="/:profileSlug/review" element={<ProfileReviews />} />
-          <Route path="/:profileSlug/reveiew" element={<ProfileReviews />} />
           <Route path="/:profileSlug/badges" element={<BadgeShowcase />} />
           {/* Catalog items: slug-only /:u/products/:slug and /:u/courses/:slug; the
               old singular paths render the same page, which resolves the key

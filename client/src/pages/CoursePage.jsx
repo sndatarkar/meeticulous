@@ -1,4 +1,3 @@
-import { localListingReviews } from "../dev/localListingReviews";
 import { ReviewStar } from "../components/ListingReviews";
 import DetailSummary from "../components/common/DetailSummary";
 /**
@@ -162,7 +161,7 @@ const CoursePage = () => {
   const faqs = catalogFaqs({ kind: "course", host, item: course });
   const sections = catalogSections({ kind: "course", host, item: course });
   const updated = updatedMonth(course.updated_at);
-  const reviews = localListingReviews(username, course.slug, "course", course.reviews) || [];
+  const reviews = course.reviews || [];
   const reviewCount = reviews.length || Number(course.rating_count ?? course.review_count) || 0;
   const stripRating = reviews.length
     ? courseRating({ avg_rating: reviews.reduce((sum, r) => sum + Number(r.rating), 0) / reviews.length, rating_count: reviews.length })
