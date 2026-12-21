@@ -259,7 +259,7 @@ describe('memberships', () => {
 
     test('failed charge: one email while retrying, one when it stops, then quiet', async () => {
       const p = people(); const s = rzpSub(p);
-      mockTables.community_membership_subscriptions = [{ id: 'row', razorpay_subscription_id: s.id, host_id: p.hostId, tier_id: 't1', current_period_end: '2026-12-18T05:30:00Z' }];
+      mockTables.community_membership_subscriptions = [{ id: 'row', razorpay_subscription_id: s.id, host_id: p.hostId, tier_id: 't1', current_period_end: '2030-12-18T05:30:00Z' }]; // future: access_until only renders while grace is ahead
       for (const status of ['pending', 'pending', 'halted', 'halted']) await billing.markHalted({ ...s, status });
       await flush();
       const sent = emails('MEMBERSHIP_PAYMENT_FAILED');
@@ -268,7 +268,7 @@ describe('memberships', () => {
       expect(first.missing.concat(last.missing)).toEqual([]);
       expect(first.html).toContain('try again automatically');
       expect(last.html).not.toContain('try again automatically');
-      expect(first.html).toContain('21 Dec 2026'); // period end + 3 days of grace
+      expect(first.html).toContain('21 Dec 2030'); // period end + 3 days of grace
       expect(sent[0].data.email).toBe('member@x.com');
     });
   });
