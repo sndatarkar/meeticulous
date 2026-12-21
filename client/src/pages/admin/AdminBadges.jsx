@@ -15,6 +15,12 @@ const STATUS_TONE = {
   archived: 'warn',
 };
 
+const BUILTIN_BADGE_ICONS = [
+  'email-verified', 'first-year-medal', 'five-stars-ring', 'google-verified', 'heart-chat',
+  'hundred-bookings-club', 'linkedin-verified', 'loved-by-regulars', 'needs-improvement',
+  'reliable-host', 'second-anniversary-cake', 'star-rosette', 'team-member', 'verified-seal', 'winged-star',
+];
+
 const EMPTY_FORM = {
   name: '', description: '', image_url: '', category_id: '',
   badge_type: 'automatic', is_negative: false, is_bas_team: false,
@@ -206,7 +212,7 @@ const AdminBadges = () => {
                     <td className="px-4 py-2.5">
                       <div className="flex items-center gap-2.5">
                         {b.image_url
-                          ? <img src={b.image_url} alt={b.name} className="w-8 h-8 rounded object-cover border adm-border" />
+                          ? <img src={b.image_url} alt={b.name} className="w-8 h-8 rounded object-contain border adm-border p-0.5" />
                           : <div className="w-8 h-8 rounded bg-gradient-to-br from-orange-100 to-amber-100 border adm-border flex items-center justify-center text-xs font-bold text-orange-500">{b.name[0]}</div>}
                         <span className="font-medium adm-t1">{b.name}</span>
                       </div>
@@ -314,9 +320,9 @@ const AdminBadges = () => {
                 <div>
                   <label className="block text-sm font-medium adm-t1 mb-1">Badge image</label>
                   <div className="flex items-center gap-3">
-                    <div className="w-16 h-16 rounded-xl border adm-border bg-[var(--adm-hover)] flex items-center justify-center overflow-hidden flex-shrink-0">
+                    <div className="w-16 h-16 rounded-xl border adm-border bg-[var(--adm-hover)] flex items-center justify-center overflow-hidden flex-shrink-0 p-1">
                       {form.image_url
-                        ? <img src={form.image_url} alt="badge" className="w-full h-full object-cover" />
+                        ? <img src={form.image_url} alt="badge" className="w-full h-full object-contain" />
                         : <span className="text-[10px] adm-t3 text-center px-1">No image</span>}
                     </div>
                     <div className="flex-1">
@@ -329,8 +335,26 @@ const AdminBadges = () => {
                         <button type="button" onClick={() => setForm((f) => ({ ...f, image_url: '' }))}
                           className="ml-2 text-[12px] text-red-500 hover:underline">Remove</button>
                       )}
-                      <p className="text-[11px] adm-t3 mt-1">PNG, JPG or WEBP, up to 2MB.</p>
+                      <p className="text-[11px] adm-t3 mt-1">Pick a built-in SVG below, or upload PNG/JPG/WEBP (up to 2MB).</p>
                     </div>
+                  </div>
+                  <div className="mt-2.5 flex flex-wrap gap-1.5">
+                    {BUILTIN_BADGE_ICONS.map((ic) => {
+                      const url = `/brand/badges/${ic}.svg`;
+                      const active = form.image_url === url;
+                      return (
+                        <button
+                          key={ic}
+                          type="button"
+                          title={ic}
+                          aria-label={`Select ${ic} icon`}
+                          onClick={() => setForm((f) => ({ ...f, image_url: url }))}
+                          className={`w-9 h-9 rounded-lg border p-1 flex items-center justify-center transition-colors ${active ? 'border-maroon bg-orange-50/60 ring-1 ring-maroon' : 'adm-border adm-hoverable'}`}
+                        >
+                          <img src={url} alt={ic} className="w-full h-full object-contain" />
+                        </button>
+                      );
+                    })}
                   </div>
                 </div>
                 <div><label className="block text-sm font-medium adm-t1 mb-1">Category</label>
