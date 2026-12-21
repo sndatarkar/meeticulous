@@ -186,7 +186,7 @@ export default function TierEditor() {
   });
   const typeBtn = (t, label, enabled) => (
     <button type="button" disabled={!enabled} aria-pressed={form.type === t} onClick={() => set('type', t)}
-      className={cn('h-11 flex-1 rounded-[var(--btn-radius)] px-4 text-sm font-semibold focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-rose disabled:cursor-not-allowed disabled:opacity-50 sm:flex-none',
+      className={cn('h-11 flex-1 rounded-full px-4 text-sm font-semibold focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-rose disabled:cursor-not-allowed disabled:opacity-50 sm:flex-none',
         form.type === t ? 'bg-maroon text-white' : 'bg-cream text-muted hover:bg-blush hover:text-maroon')}>
       {label}
     </button>
@@ -280,7 +280,7 @@ export default function TierEditor() {
           <button type="button" onClick={addPerk} className={quietBtn}><Plus className="h-4 w-4" strokeWidth={2.4} /> Add perk</button>
         )}
       </EditorSection>
-      <section className="flex items-center justify-between gap-4 rounded-[var(--radius-card)] bg-white p-5 sm:p-6">
+      <section className="flex items-center justify-between gap-4 rounded-xl bg-white p-5 sm:p-6">
         <h2 className="mb-0 font-display text-lg font-bold text-ink sm:text-xl">Visibility</h2>
         <Toggle label="Visibility" checked={(form.status ?? current?.status) === 'live'}
           onChange={visible => set('status', visible ? 'live' : 'draft')} />

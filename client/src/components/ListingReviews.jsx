@@ -19,7 +19,7 @@ function Stars({ rating, size }) {
     <span className="flex shrink-0 gap-0.5" role="img" aria-label={rating + ' out of 5 stars'}>
       {[1, 2, 3, 4, 5].map(n => (
         <span key={n} style={{ width: size, height: size }}
-          className={'grid place-items-center rounded-[var(--radius-xs)] text-white ' + (n <= Math.round(rating) ? 'bg-maroon' : 'bg-neutral-300')}>
+          className={'grid place-items-center rounded-xs text-white ' + (n <= Math.round(rating) ? 'bg-maroon' : 'bg-neutral-300')}>
           <ReviewStar size={size} />
         </span>
       ))}
@@ -94,7 +94,7 @@ export default function ListingReviews({ reviews, username }) {
     };
   }, [total]);
 
-  if (!total) return <p className="rounded-[var(--radius-card)] border-2 border-maroon-100 p-5 text-sm text-[var(--fg-2)]">No reviews yet.</p>;
+  if (!total) return <p className="rounded-xl border-2 border-maroon-100 p-5 text-sm text-[var(--fg-2)]">No reviews yet.</p>;
   const average = (reviews.reduce((sum, r) => sum + Number(r.rating), 0) / total).toFixed(1);
   const ordered = [...reviews].sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at));
   const move = direction => rail.current.scrollBy({
