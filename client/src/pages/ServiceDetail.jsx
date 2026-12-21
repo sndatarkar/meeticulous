@@ -1,4 +1,3 @@
-import { localListingReviews } from '../dev/localListingReviews';
 import ListingReviews from '../components/ListingReviews';
 import MobileActionBar from "../components/common/MobileActionBar";
 /**
@@ -878,7 +877,7 @@ export default function ServiceDetail() {
   // Real visible reviews only. services.rating / total_reviews are written by seed
   // scripts alone (nothing maintains them), so falling back to them put seeded stars
   // into the page and its aggregateRating JSON-LD (search readiness P0, 2026-12-10).
-  const displayReviews = localListingReviews(profileSlug, serviceSlug, 'service', reviews);
+  const displayReviews = reviews;
   const rating      = (reviews?.length && avgRating) || 0;
   const reviewCount = reviews?.length || 0;
   const bookings    = service.total_bookings || 0;

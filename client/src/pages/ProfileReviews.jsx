@@ -2,8 +2,7 @@ import PetalSpinner from '../components/common/PetalSpinner';
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ArrowRight, BriefcaseBusiness, Check, Clock, GraduationCap, Layers, Pencil, ShoppingBag } from 'lucide-react';
-import { getProfileReviewPage, getHostProfile, getHostProducts, getHostCourses } from '../services/api';
-import { hasLocalReviews, localProfileReviews } from '../dev/localListingReviews';
+import { getProfileReviewPage, getHostProfile } from '../services/api';
 import { Avatar, ReviewCard, ReviewStar } from '../components/ListingReviews';
 
 const filters = { All: Layers, Product: ShoppingBag, Service: BriefcaseBusiness, Course: GraduationCap };
@@ -11,12 +10,7 @@ const ratings = [5, 4, 3, 2, 1];
 
 async function profileData(username) {
   const { data: profile } = await getHostProfile(username);
-  if (!hasLocalReviews(username)) return { host: profile.host, samples: [] };
-  const [products, courses] = await Promise.all([getHostProducts(username), getHostCourses(username)]);
-  return {
-    host: profile.host,
-    samples: localProfileReviews(username, profile.services, products.data, courses.data),
-  };
+  return { host: profile.host };
 }
 
 export default function ProfileReviews() {
@@ -34,10 +28,10 @@ function Reviews({ username }) {
   useEffect(() => {
     let cancelled = false;
     async function load() {
-      const [{ data: first }, { host, samples }] = await Promise.all([
+      const [{ data: first }, { host }] = await Promise.all([
         getProfileReviewPage(username, 0), profileData(username),
       ]);
-      const reviews = [...samples, ...first.reviews];
+      const reviews = first.reviews;
       let page = first;
       for (let index = 1; page.hasMore && !cancelled; index++) {
         ({ data: page } = await getProfileReviewPage(username, index));
@@ -94,7 +88,7 @@ function Reviews({ username }) {
                   </div>
                 </div>
                 <div className="mt-4 flex flex-wrap gap-2 border-t-2 border-maroon-100 pt-4 text-xs font-semibold sm:text-sm">
-                  <Link to="/user/my-bookings" className="flex min-h-10 flex-auto items-center justify-center gap-1 rounded-full bg-maroon px-2 text-white hover:bg-maroon-dark">
+                  <Link to="/user/reviews" className="flex min-h-10 flex-auto items-center justify-center gap-1 rounded-full bg-maroon px-2 text-white hover:bg-maroon-dark">
                     Leave a review <Pencil size={16} />
                   </Link>
                   <Link to={`/${username}`} className="flex min-h-10 flex-auto items-center justify-center gap-1 rounded-full border-2 border-maroon-100 bg-blush px-2 text-maroon">

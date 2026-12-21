@@ -1,5 +1,4 @@
-import { localProfileReviews } from '../dev/localListingReviews';
-import { Fragment, useMemo, useState, useEffect, useRef } from 'react';
+import { Fragment, useState, useEffect, useRef } from 'react';
 import { useParams, useNavigate, Navigate, Link } from 'react-router-dom';
 import { isVanitySlug, VANITY_TARGET } from '../config/vanityRedirects';
 import {
@@ -807,7 +806,7 @@ const HostProfile = ({ tab = 'services', membershipPage = null } = {}) => {
   // Default Dark Loop & Slot ink; the membership page starts light so the pass colours lead.
   const [profileCardDark, setProfileCardDark] = useState(tab !== 'membership');
   useEffect(() => { setProfileCardDark(tab !== 'membership'); }, [tab]);
-  const [liveReviews, setReviewData] = useState(
+  const [reviewData, setReviewData] = useState(
     () => (seed && prerendered(`/reviews/${profileSlug}`)) || { reviews: [], count: 0, avg: 0 },
   );
   const [products, setProducts] = useState(
@@ -816,13 +815,6 @@ const HostProfile = ({ tab = 'services', membershipPage = null } = {}) => {
   const [courses, setCourses] = useState(
     () => (seed && prerendered(`/courses/host/${profileSlug}`)) || [],
   );
-  const samples = useMemo(() => localProfileReviews(profileSlug, services, products, courses),
-    [profileSlug, services, products, courses]);
-  const reviewData = samples.length ? {
-    reviews: [...samples, ...liveReviews.reviews],
-    count: liveReviews.count + samples.length,
-    avg: (liveReviews.avg * liveReviews.count + samples.reduce((sum, r) => sum + r.rating, 0)) / (liveReviews.count + samples.length),
-  } : liveReviews;
   const [membership, setMembership] = useState(
     () => (seed && prerendered(`/memberships/space/${profileSlug}`)) || null,
   );
@@ -1608,7 +1600,7 @@ const HostProfile = ({ tab = 'services', membershipPage = null } = {}) => {
                                       </div>
                                     </div>
                                     <span className="hp-pill hp-pill-success">
-                                      {r.sample ? 'Sample' : <><MtCheck size={16} /><span>Verified</span></>}
+                                      <MtCheck size={16} /><span>Verified</span>
                                     </span>
                                   </div>
                                   {r.comment && (
